@@ -1,0 +1,49 @@
+--- a/src/gallium/drivers/zink/zink_screen.c
++++ b/src/gallium/drivers/zink/zink_screen.c
+@@ -50,6 +50,13 @@
+ 
+ #include "util/u_cpu_detect.h"
+ 
++#if DETECT_OS_ANDROID && !defined(HAVE_LIBDRM)
++/* The launcher's Android build has no libdrm, but zink still imports the
++ * window's gralloc buffers as dma-bufs (DRM_PRIME_CAP_* below).
++ */
++#include "drm-uapi/drm.h"
++#endif
++
+ #ifdef HAVE_LIBDRM
+ #include <xf86drm.h>
+ #include <fcntl.h>
+@@ -1192,7 +1199,7 @@
+    }
+ 
+    caps->dmabuf =
+-#if defined(HAVE_LIBDRM) && (DETECT_OS_LINUX || DETECT_OS_BSD)
++#if (defined(HAVE_LIBDRM) || DETECT_OS_ANDROID) && (DETECT_OS_LINUX || DETECT_OS_BSD)
+       screen->info.have_KHR_external_memory_fd &&
+       screen->info.have_EXT_external_memory_dma_buf &&
+       screen->info.have_EXT_queue_family_foreign
+--- a/src/gallium/frontends/dri/dri_screen.c
++++ b/src/gallium/frontends/dri/dri_screen.c
+@@ -46,8 +46,12 @@
+ #include "state_tracker/st_context.h"
+ #include "driver_trace/tr_screen.h"
+ 
++#include "util/detect_os.h"
+ #ifdef HAVE_LIBDRM
+ #include <xf86drm.h>
++#elif DETECT_OS_ANDROID
++/* No libdrm on Android: DRM_PRIME_CAP_* for importing window buffers. */
++#include "drm-uapi/drm.h"
+ #endif
+ #define MSAA_VISUAL_MAX_SAMPLES 32
+ 
+@@ -641,7 +645,7 @@
+    screen->has_reset_status_query = pscreen->caps.device_reset_status_query;
+    screen->has_multibuffer = has_multibuffer;
+ 
+-#ifdef HAVE_LIBDRM
++#if defined(HAVE_LIBDRM) || DETECT_OS_ANDROID
+    unsigned dmabuf_caps = pscreen->caps.dmabuf;
+    if (dmabuf_caps & DRM_PRIME_CAP_IMPORT)
+       screen->dmabuf_import = true;

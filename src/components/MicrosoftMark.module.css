@@ -1,0 +1,25 @@
+.mark {
+  flex: none;
+}
+
+.red {
+  fill: var(--color-microsoft-red);
+}
+
+.green {
+  fill: var(--color-microsoft-green);
+}
+
+.blue {
+  fill: var(--color-microsoft-blue);
+}
+
+.yellow {
+  fill: var(--color-microsoft-yellow);
+}
+
+@media (forced-colors: active) {
+  .mark rect {
+    fill: CanvasText;
+  }
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-group-collapsed"
+description = "Enables the set_group_collapsed command without any pre-configured scope."
+commands.allow = ["set_group_collapsed"]
+
+[[permission]]
+identifier = "deny-set-group-collapsed"
+description = "Denies the set_group_collapsed command without any pre-configured scope."
+commands.deny = ["set_group_collapsed"]

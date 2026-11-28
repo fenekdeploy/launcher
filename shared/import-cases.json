@@ -1,0 +1,24 @@
+{
+  "about": "Known cases of bringing in from other launchers: files that stay behind and mods that are never in the catalog. Read by the launcher (src-tauri/src/mods/import/report.rs). Words only, no addresses.",
+  "leftBehind": [
+    {
+      "case": "tlauncher_skins",
+      "filePrefixes": ["tl_skin_cape", "tlskincape"]
+    }
+  ],
+  "notInCatalog": [
+    {
+      "case": "cheat",
+      "modIds": [
+        "meteor-client",
+        "wurst",
+        "aristois",
+        "bleachhack",
+        "liquidbounce",
+        "rusherhack",
+        "thunderhack",
+        "kamiblue"
+      ]
+    }
+  ]
+}

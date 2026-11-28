@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-faster-downloads"
+description = "Enables the faster_downloads command without any pre-configured scope."
+commands.allow = ["faster_downloads"]
+
+[[permission]]
+identifier = "deny-faster-downloads"
+description = "Denies the faster_downloads command without any pre-configured scope."
+commands.deny = ["faster_downloads"]

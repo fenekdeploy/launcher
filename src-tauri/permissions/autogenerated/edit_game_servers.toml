@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-edit-game-servers"
+description = "Enables the edit_game_servers command without any pre-configured scope."
+commands.allow = ["edit_game_servers"]
+
+[[permission]]
+identifier = "deny-edit-game-servers"
+description = "Denies the edit_game_servers command without any pre-configured scope."
+commands.deny = ["edit_game_servers"]

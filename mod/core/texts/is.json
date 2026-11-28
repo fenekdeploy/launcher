@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "5 mínútur eftir",
+  "parental.linkHidden": "[hlekkur falinn]",
+  "parental.oneMinuteLeft": "1 mínúta eftir",
+  "parental.scamHidden": "Falið: virðist vera svindl",
+  "rejoin.back": "Þér verður sjálfkrafa hleypt aftur inn í heiminn. Það þarf ekki að ýta á neitt.",
+  "rejoin.closed": "Gestgjafinn lokaði heiminum eða netþjónninn hrundi of oft. Hægt verður að tengjast aftur þegar heimurinn opnast á ný.",
+  "rejoin.closedTitle": "Heimurinn er lokaður",
+  "rejoin.menu": "Í valmynd",
+  "rejoin.title": "Verið er að endurræsa heiminn…",
+  "rejoin.waited": "Beðið í {time}",
+  "rejoin.why": "Netþjónn heimsins hrundi og ræsiforrit gestgjafans er að ræsa hann aftur.",
+  "shot.copied": "Afritað",
+  "shot.copy": "Afrita",
+  "shot.copyHint": "Afritaðu skjáskotið til að líma það inn í Discord eða Telegram",
+  "shot.failed": "Það tókst ekki",
+  "shot.friend": "Til vinar",
+  "shot.friendHint": "Sendu vini skjáskotið í gegnum ræsiforritið",
+  "shot.silent": "Ræsiforritið svarar ekki"
+}

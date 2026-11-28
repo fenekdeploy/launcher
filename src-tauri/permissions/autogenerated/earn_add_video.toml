@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-earn-add-video"
+description = "Enables the earn_add_video command without any pre-configured scope."
+commands.allow = ["earn_add_video"]
+
+[[permission]]
+identifier = "deny-earn-add-video"
+description = "Denies the earn_add_video command without any pre-configured scope."
+commands.deny = ["earn_add_video"]

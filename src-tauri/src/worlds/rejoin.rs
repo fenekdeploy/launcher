@@ -1,0 +1,178 @@
+//! "The world is restarting": while a room's world server restarts
+//! after a crash or a freeze, the launcher mod in each game of that room waits
+//! on a screen of its own instead of "Connection lost", and joins again once
+//! the world is open.
+//!
+//! The launcher tells it through [`FILE`] in the run's folder it shares with
+//! the mod (`-Dfenekskins.share`, made private before the game starts): the
+//! loopback address to join and the room's state, one per line. The mod joins
+//! only that address and only when the file says `open`; nothing a server says
+//! makes it join anything.
+
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use tauri::{AppHandle, Manager, Runtime};
+
+use super::app::Worlds;
+use crate::sync::lock;
+
+/// The file in the shared folder.
+pub const FILE: &str = "rejoin.txt";
+/// What the mod writes beside it once it joined again by itself.
+pub const REJOINED: &str = "rejoined";
+/// How often the room's state is looked at while a game of a room runs.
+const LOOK_EVERY: Duration = Duration::from_secs(3);
+/// Games of rooms followed at once at most.
+const MOST_RUNS: usize = 4;
+
+/// The room's state as the mod reads it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum State {
+    /// Nothing known: the mod keeps the game's own screen.
+    Unknown,
+    Restarting,
+    Open,
+    Closed,
+}
+
+impl State {
+    fn word(self) -> &'static str {
+        match self {
+            Self::Unknown => "unknown",
+            Self::Restarting => "restarting",
+            Self::Open => "open",
+            Self::Closed => "closed",
+        }
+    }
+}
+
+struct Run {
+    share: PathBuf,
+    room: String,
+    /// The port the game joined first: a guest's tunnel, which stays.
+    port: u16,
+    written: Option<String>,
+}
+
+static RUNS: Mutex<Vec<Run>> = Mutex::new(Vec::new());
+
+/// A game of `room` starts with `share` as its shared folder, joining
+/// 127.0.0.1:`port`.
+pub fn register(share: &Path, room: &str, port: u16) {
+    let mut runs = lock(&RUNS);
+    runs.retain(|r| r.share != share && r.share.is_dir());
+    if runs.len() >= MOST_RUNS {
+        runs.remove(0);
+    }
+    runs.push(Run {
+        share: share.to_owned(),
+        room: room.to_owned(),
+        port,
+        written: None,
+    });
+}
+
+/// The file's text: the address to join, then the state.
+pub fn text(port: Option<u16>, state: State) -> String {
+    match port {
+        Some(port) if port > 0 => format!("127.0.0.1:{port}\n{}\n", state.word()),
+        _ => format!("\n{}\n", state.word()),
+    }
+}
+
+/// Writes `text` into `share` whole: a temporary file renamed over the last.
+fn write(share: &Path, text: &str) -> bool {
+    if !share.is_dir() {
+        return false;
+    }
+    let part = share.join(format!("{FILE}.part"));
+    std::fs::write(&part, text).is_ok() && std::fs::rename(&part, share.join(FILE)).is_ok()
+}
+
+/// Whether the mod said it joined again by itself; the word is taken.
+fn rejoined(share: &Path) -> bool {
+    std::fs::remove_file(share.join(REJOINED)).is_ok()
+}
+
+/// Keeps each running game of a room told of its world's state.
+pub fn watch<R: Runtime>(app: &AppHandle<R>) {
+    let handle = app.clone();
+    tauri::async_runtime::spawn(async move {
+        loop {
+            tokio::time::sleep(LOOK_EVERY).await;
+            let rooms: Vec<(String, u16)> = {
+                let mut runs = lock(&RUNS);
+                runs.retain(|r| r.share.is_dir());
+                runs.iter().map(|r| (r.room.clone(), r.port)).collect()
+            };
+            if rooms.is_empty() {
+                continue;
+            }
+            let Some(worlds) = handle.try_state::<Arc<Worlds>>().map(|w| Arc::clone(&w)) else {
+                continue;
+            };
+            for (room, port) in rooms {
+                let (port, state) = match worlds.rejoin_look(&room) {
+                    Some(Look::Host { port, state }) => (Some(port), state),
+                    Some(Look::Guest(state)) => (Some(port), state),
+                    None => (None, State::Closed),
+                };
+                let text = text(port, state);
+                let mut runs = lock(&RUNS);
+                for run in runs.iter_mut().filter(|r| r.room == room) {
+                    if run.written.as_deref() != Some(text.as_str()) && write(&run.share, &text) {
+                        run.written = Some(text.clone());
+                    }
+                    if rejoined(&run.share) {
+                        crate::stats::duty(
+                            &handle.state::<crate::state::AppState>(),
+                            crate::stats::Duty::Rejoined,
+                        );
+                    }
+                }
+            }
+        }
+    });
+}
+
+/// What this computer knows of a room a game of it plays in.
+pub enum Look {
+    /// It hosts the room: the port of its door to the server (0 while it restarts).
+    Host { port: u16, state: State },
+    /// It is a guest: the latest room state from the guest's keep-alive poll.
+    Guest(State),
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_file_names_a_loopback_address_and_a_state_only() {
+        assert_eq!(
+            text(Some(41234), State::Restarting),
+            "127.0.0.1:41234\nrestarting\n"
+        );
+        assert_eq!(text(Some(0), State::Restarting), "\nrestarting\n");
+        assert_eq!(text(None, State::Closed), "\nclosed\n");
+        assert_eq!(text(Some(80), State::Open), "127.0.0.1:80\nopen\n");
+    }
+
+    #[test]
+    fn the_file_is_written_whole_and_the_mods_word_is_taken_once() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(write(dir.path(), "127.0.0.1:1\nopen\n"));
+        assert_eq!(
+            std::fs::read_to_string(dir.path().join(FILE)).unwrap(),
+            "127.0.0.1:1\nopen\n"
+        );
+        assert!(!dir.path().join("rejoin.txt.part").exists());
+        assert!(!rejoined(dir.path()));
+        std::fs::write(dir.path().join(REJOINED), "").unwrap();
+        assert!(rejoined(dir.path()));
+        assert!(!rejoined(dir.path()));
+        assert!(!write(&dir.path().join("gone"), "x"));
+    }
+}

@@ -1,0 +1,61 @@
+name: Check
+
+# The checks of every published version: the interface's type checks, lint, format and
+# tests, its build, and the Rust core compiled with its tests. GitHub's own machines only,
+# a read-only token and no secrets.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Interface and Rust core
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Linux packages
+        timeout-minutes: 15
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libdbus-1-dev \
+            libayatana-appindicator3-dev librsvg2-dev libasound2-dev
+
+      - name: Interface
+        run: |
+          npm ci
+          npm run i18n:check
+          npm run typecheck
+          npm run lint
+          npm run format:check
+          npm test
+          npm run build
+
+      - name: Rust core
+        run: |
+          rustup show active-toolchain || rustup toolchain install
+          cargo check --locked --all-targets --manifest-path src-tauri/Cargo.toml
+          cargo check --locked --all-targets --manifest-path crates/mod-meta/Cargo.toml
+          cargo check --locked --all-targets --manifest-path crates/setup/Cargo.toml
+          cargo check --locked --all-targets --manifest-path crates/data-place/Cargo.toml
+          cargo check --locked --all-targets --manifest-path crates/i18n-fmt/Cargo.toml
+          cargo check --locked --all-targets --manifest-path shared/skin-recipe/Cargo.toml
+          cargo check --locked --all-targets --manifest-path shared/apk-mark/Cargo.toml

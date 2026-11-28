@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-smooth-on"
+description = "Enables the smooth_on command without any pre-configured scope."
+commands.allow = ["smooth_on"]
+
+[[permission]]
+identifier = "deny-smooth-on"
+description = "Denies the smooth_on command without any pre-configured scope."
+commands.deny = ["smooth_on"]

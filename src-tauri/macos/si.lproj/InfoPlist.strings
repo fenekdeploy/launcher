@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "ලෝන්චරය මයික්‍රෆෝනය භාවිත කරන්නේ ඔබේ මිතුරන් සමඟ හඬ ඇමතුම්වලදී සහ මයික්‍රෆෝනය පරීක්ෂා කිරීමේදී පමණයි.";
+"NSLocalNetworkUsageDescription" = "ලෝන්චරය ඔබේ නිවසේ ජාලයේ ඇති Minecraft ලෝක සොයා, මිතුරන් සමඟ ක්‍රීඩා කිරීමට සහ හඬ ඇමතුම් ගැනීමට ඒවාට සෘජුවම සම්බන්ධ වෙයි. මෙම අවසරය නැතිවත් අන්තර්ජාලය ක්‍රියා කරයි.";

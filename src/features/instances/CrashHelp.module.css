@@ -1,0 +1,91 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.evidence {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  max-height: 12rem;
+  overflow: auto;
+  padding: var(--space-3);
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The crash helper: a framed block between the advice and the actions. */
+.helper {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.helper p {
+  margin: 0;
+}
+
+.helperTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.helperNote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+/* The badge and the card's "⋯" menu beside the title. */
+.aside {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The "⋯" at the card's far end, as on the installation's own header. */
+.aside > :last-child {
+  margin-inline-start: auto;
+}
+
+.lead {
+  margin: 0;
+}
+
+.tipNote {
+  color: var(--color-text-muted);
+}
+
+/* "Details": the exit code, the report's file and the log's lines, folded. */
+.fold summary {
+  cursor: pointer;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.fold[open] {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* A quiet text button lines its words up with the buttons above it. */
+.flush {
+  margin-inline-start: calc(-1 * var(--space-3));
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-world-copy"
+description = "Enables the world_copy command without any pre-configured scope."
+commands.allow = ["world_copy"]
+
+[[permission]]
+identifier = "deny-world-copy"
+description = "Denies the world_copy command without any pre-configured scope."
+commands.deny = ["world_copy"]

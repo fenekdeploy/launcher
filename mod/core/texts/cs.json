@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "Zbývá 5 minut",
+  "parental.linkHidden": "[odkaz skryt]",
+  "parental.oneMinuteLeft": "Zbývá 1 minuta",
+  "parental.scamHidden": "Skryto: vypadá to jako podvod",
+  "rejoin.back": "Do světa se vrátíte automaticky. Nemusíte na nic klikat.",
+  "rejoin.closed": "Hostitel zavřel svět nebo jeho server příliš často padal. Vrátit se můžete, až se svět znovu otevře.",
+  "rejoin.closedTitle": "Svět je zavřený",
+  "rejoin.menu": "Zpět do menu",
+  "rejoin.title": "Svět se restartuje…",
+  "rejoin.waited": "Čekáme {time}",
+  "rejoin.why": "Server světa spadl a hostitelův Launcher ho už znovu spouští.",
+  "shot.copied": "Zkopírováno",
+  "shot.copy": "Kopírovat",
+  "shot.copyHint": "Zkopírovat snímek obrazovky pro vložení do Discordu nebo Telegramu",
+  "shot.failed": "Nepovedlo se",
+  "shot.friend": "Kamarádovi",
+  "shot.friendHint": "Poslat snímek obrazovky kamarádovi přes Launcher",
+  "shot.silent": "Launcher neodpovídá"
+}

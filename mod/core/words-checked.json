@@ -1,0 +1,20 @@
+{
+  "about": "Hashes of the game mod's texts a judge passed (site/scripts/words.mjs).",
+  "pages": {
+    "mod.parental": {
+      "hash": "9a379b48678c36a8",
+      "by": "gemini-4-argon (translations after merge)",
+      "on": "2026-11-27"
+    },
+    "mod.rejoin": {
+      "hash": "53a8fa3611909ea3",
+      "by": "gemini-4-argon (translations after merge)",
+      "on": "2026-11-27"
+    },
+    "mod.shot": {
+      "hash": "812c2794fed3a3d6",
+      "by": "gemini-4-argon (translations after merge)",
+      "on": "2026-11-27"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-transfer-give-start"
+description = "Enables the transfer_give_start command without any pre-configured scope."
+commands.allow = ["transfer_give_start"]
+
+[[permission]]
+identifier = "deny-transfer-give-start"
+description = "Denies the transfer_give_start command without any pre-configured scope."
+commands.deny = ["transfer_give_start"]

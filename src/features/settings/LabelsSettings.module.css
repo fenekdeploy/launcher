@@ -1,0 +1,41 @@
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* A label: how it looks, its name, its colour and Delete in one row. */
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 8rem) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.item > [role='alertdialog'],
+.item > .problem {
+  grid-column: 1 / -1;
+}
+
+.preview {
+  justify-self: start;
+}
+
+.name,
+.color {
+  min-inline-size: 0;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.problem {
+  margin: 0;
+  color: var(--color-danger-text);
+  font-size: var(--font-size-sm);
+}

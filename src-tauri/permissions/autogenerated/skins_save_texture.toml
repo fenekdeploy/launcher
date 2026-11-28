@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-skins-save-texture"
+description = "Enables the skins_save_texture command without any pre-configured scope."
+commands.allow = ["skins_save_texture"]
+
+[[permission]]
+identifier = "deny-skins-save-texture"
+description = "Denies the skins_save_texture command without any pre-configured scope."
+commands.deny = ["skins_save_texture"]

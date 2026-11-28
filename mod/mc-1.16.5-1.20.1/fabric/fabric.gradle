@@ -1,0 +1,62 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.19.1'
+}
+
+// The Fabric jar for 1.15.2 to 1.20.1, a project in the folder named after the release it
+// is built against; its gradle.properties name the band (`band`) and the releases it
+// accepts (`fabric_range`). Fabric runs these releases with intermediary names, which
+// stay the same from release to release, so one jar serves them all. They run on Java 8,
+// so all of it is Java 8. The jars for 1.14.4 and for 1.15 to 1.15.1
+// (mc-1.14.4-1.15.2/fabric) are built by this script too: there a texture is registered
+// through a method that returns a value.
+base {
+    archivesName = "fenekskins-fabric-${band}"
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+sourceSets.main {
+    java.srcDir "${rootDir}/core/src/main/java"
+    java.srcDir "${rootDir}/mc-1.16.5-1.20.1/common/src/main/java"
+    java.srcDir "${rootDir}/mc-1.16.5-1.20.1/fabric/src/main/java"
+    resources.srcDir "${rootDir}/mc-1.16.5-1.20.1/common/src/main/resources"
+    resources.srcDir "${rootDir}/mc-1.16.5-1.20.1/fabric/src/main/resources"
+}
+
+// "Stop the broken thing", on only with -Dfenekskins.guard: for the jar built
+// against a release with its hooks (1.17 on), whose gradle.properties set `guard`. Its own
+// Mixin config (guard/fabric-tickable) also guards 1.16, where the level ticks each
+// tickable block entity itself.
+def guard = findProperty('guard') != null
+if (guard) {
+    sourceSets.main {
+        java.srcDir "${rootDir}/guard/mojang/java"
+        java.srcDir "${rootDir}/guard/bound/java"
+        java.srcDir "${rootDir}/guard/index/java"
+        java.srcDir "${rootDir}/guard/fabric-tickable/java"
+        resources.srcDir "${rootDir}/guard/fabric-tickable/resources"
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'minecraft', fabric_range
+    def mixins = guard ? '"fenekskins.mixins.json", "fenekskins.guard.mixins.json"' : '"fenekskins.mixins.json"'
+    inputs.property 'mixins', mixins
+    filesMatching('fabric.mod.json') {
+        expand version: project.version, minecraft: fabric_range, mixins: mixins
+    }
+}

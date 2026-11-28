@@ -1,0 +1,369 @@
+/* "Builds and joining" of a server in "My servers". */
+.owner {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.part {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-end: var(--space-4);
+  border-block-end: 1px solid var(--color-border-soft);
+}
+
+.part:last-of-type {
+  padding-block-end: 0;
+  border-block-end: 0;
+}
+
+.part > h4 {
+  margin: 0;
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.picture {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  flex: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.text {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.addRow {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  inline-size: 100%;
+  padding: var(--space-3);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.addRow:hover:not(:disabled) {
+  background: var(--color-hover);
+}
+
+.addRow:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.addRow strong {
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  padding-block: 2px;
+  padding-inline: var(--space-3) var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: var(--font-size-sm);
+}
+
+.chipX {
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.chipX:hover:not(:disabled) {
+  background: var(--color-hover);
+}
+
+.search {
+  display: grid;
+  gap: var(--space-2);
+  max-inline-size: 28rem;
+}
+
+.hits {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  list-style: none;
+}
+
+.hit {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  inline-size: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.hit:hover:not(:disabled) {
+  background: var(--color-hover);
+}
+
+.hitIcon {
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  flex: none;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  object-fit: cover;
+}
+
+.hitTitle {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dialog {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.nameField {
+  max-inline-size: 20rem;
+}
+
+.sub {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.codeInput {
+  max-inline-size: 12rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+}
+
+.found {
+  display: grid;
+  gap: 2px;
+}
+
+.found:empty {
+  display: none;
+}
+
+.ok {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  color: var(--color-accent-text);
+  font-size: var(--font-size-sm);
+}
+
+.bad {
+  color: var(--color-danger-text);
+  font-size: var(--font-size-sm);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(8rem, 14rem));
+  gap: var(--space-3);
+}
+
+.switches {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.pictureBox {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+}
+
+.pictureBox .picture {
+  inline-size: 4rem;
+  block-size: 4rem;
+}
+
+.end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.copyLines {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.copyLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.copyText {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.copyLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.copyValue {
+  justify-self: start;
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.copied {
+  grid-column: 1 / -1;
+  color: var(--color-accent-text);
+  font-size: var(--font-size-sm);
+}
+
+.copied:empty {
+  display: none;
+}
+
+/* The server's mods each Forge or NeoForge build lacks (stage 5). */
+.checks {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checkRow {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.checkName {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.checkName > bdi {
+  font-weight: 600;
+}
+
+.checkName > svg {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.missing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center;
+  margin: 0;
+  padding-inline-start: calc(16px + var(--space-2));
+}
+
+.missing code {
+  padding: 1px var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}

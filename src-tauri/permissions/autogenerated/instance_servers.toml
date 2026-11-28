@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-instance-servers"
+description = "Enables the instance_servers command without any pre-configured scope."
+commands.allow = ["instance_servers"]
+
+[[permission]]
+identifier = "deny-instance-servers"
+description = "Denies the instance_servers command without any pre-configured scope."
+commands.deny = ["instance_servers"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-worlds-update-room"
+description = "Enables the worlds_update_room command without any pre-configured scope."
+commands.allow = ["worlds_update_room"]
+
+[[permission]]
+identifier = "deny-worlds-update-room"
+description = "Denies the worlds_update_room command without any pre-configured scope."
+commands.deny = ["worlds_update_room"]

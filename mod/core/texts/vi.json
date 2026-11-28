@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "Còn 5 phút",
+  "parental.linkHidden": "[liên kết đã ẩn]",
+  "parental.oneMinuteLeft": "Còn 1 phút",
+  "parental.scamHidden": "Đã ẩn: có vẻ là lừa đảo",
+  "rejoin.back": "Bạn sẽ tự động vào lại thế giới, không cần nhấn gì cả.",
+  "rejoin.closed": "Chủ phòng đã đóng thế giới, hoặc máy chủ gặp sự cố quá nhiều lần. Bạn có thể quay lại khi thế giới mở lại.",
+  "rejoin.closedTitle": "Thế giới đã đóng",
+  "rejoin.menu": "Về menu",
+  "rejoin.title": "Thế giới đang khởi động lại…",
+  "rejoin.waited": "Đã chờ {time}",
+  "rejoin.why": "Máy chủ của thế giới đã gặp sự cố và trình khởi chạy của chủ phòng đang khởi động lại máy chủ.",
+  "shot.copied": "Đã sao chép",
+  "shot.copy": "Sao chép",
+  "shot.copyHint": "Sao chép ảnh chụp màn hình để dán vào Discord hoặc Telegram",
+  "shot.failed": "Không thành công",
+  "shot.friend": "Gửi cho bạn",
+  "shot.friendHint": "Gửi ảnh chụp màn hình cho bạn bè qua trình khởi chạy",
+  "shot.silent": "Trình khởi chạy không phản hồi"
+}

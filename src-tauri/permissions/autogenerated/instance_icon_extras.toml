@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-instance-icon-extras"
+description = "Enables the instance_icon_extras command without any pre-configured scope."
+commands.allow = ["instance_icon_extras"]
+
+[[permission]]
+identifier = "deny-instance-icon-extras"
+description = "Denies the instance_icon_extras command without any pre-configured scope."
+commands.deny = ["instance_icon_extras"]

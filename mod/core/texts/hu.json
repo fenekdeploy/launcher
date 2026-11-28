@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "Még 5 perc",
+  "parental.linkHidden": "[hivatkozás elrejtve]",
+  "parental.oneMinuteLeft": "Még 1 perc",
+  "parental.scamHidden": "Elrejtve: csalásnak tűnik",
+  "rejoin.back": "Automatikusan visszatér a világba. Nem kell semmit megnyomnia.",
+  "rejoin.closed": "A házigazda bezárta a világot, vagy a szerver túl gyakran összeomlott. Akkor térhet vissza, ha a világ újra megnyílik.",
+  "rejoin.closedTitle": "A világ zárva van",
+  "rejoin.menu": "Vissza a menübe",
+  "rejoin.title": "A világ újraindul…",
+  "rejoin.waited": "Várakozás: {time}",
+  "rejoin.why": "A világ szervere összeomlott, és a házigazda Launchere már újraindítja.",
+  "shot.copied": "Másolva",
+  "shot.copy": "Másolás",
+  "shot.copyHint": "Másold ki a képernyőképet, hogy beilleszthesd Discordba vagy Telegramba",
+  "shot.failed": "Nem sikerült",
+  "shot.friend": "Barátnak",
+  "shot.friendHint": "Küldd el a képernyőképet egy barátodnak a Launcheren keresztül",
+  "shot.silent": "A Launcher nem válaszol"
+}

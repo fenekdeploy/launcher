@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-earn-join"
+description = "Enables the earn_join command without any pre-configured scope."
+commands.allow = ["earn_join"]
+
+[[permission]]
+identifier = "deny-earn-join"
+description = "Denies the earn_join command without any pre-configured scope."
+commands.deny = ["earn_join"]

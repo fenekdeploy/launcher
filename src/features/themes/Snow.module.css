@@ -1,0 +1,76 @@
+/* Snow in winter: drifts of 4 px blocks and a few falling flakes. Pictures
+   only, drawn in the snow's colours of the light or dark look. */
+
+.ledge {
+  position: absolute;
+  inset-inline-start: var(--radius-lg);
+  inset-block-start: 1px;
+  /* An svg keeps its own width between two insets: it is given one. */
+  inline-size: calc(100% - 2 * var(--radius-lg));
+  z-index: 1;
+  block-size: 1rem;
+  overflow: visible;
+  pointer-events: none;
+  transform: translateY(-100%);
+}
+
+.full {
+  inset-inline-start: 0;
+  inline-size: 100%;
+}
+
+.snow {
+  fill: var(--color-snow);
+}
+
+.edge {
+  fill: none;
+  stroke: var(--color-snow-edge);
+  stroke-width: 1px;
+}
+
+.flakes {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  z-index: -1;
+  inline-size: 45%;
+  block-size: 5rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.flake {
+  position: absolute;
+  inset-block-start: -1rem;
+  inline-size: 7px;
+  block-size: 7px;
+  background: var(--color-snow-flake);
+  animation: fall 10s linear infinite;
+}
+
+.small {
+  inline-size: 5px;
+  block-size: 5px;
+}
+
+@keyframes fall {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(12rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flakes {
+    display: none;
+  }
+}
+
+/* The same when animations are off in "More → Themes". */
+:global(:root[data-motion='off']) .flakes {
+  display: none;
+}

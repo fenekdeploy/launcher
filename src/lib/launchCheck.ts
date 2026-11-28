@@ -1,0 +1,178 @@
+import type { ModsPackDue, ModsSetProblem } from './contracts';
+
+/** A launch waiting on the player's answer about what the mods' files say. */
+export interface LaunchQuestion {
+  instanceId: string;
+  problems: ModsSetProblem[];
+  answer: (start: boolean) => void;
+}
+
+type Listener = (question: LaunchQuestion | null) => void;
+
+const listeners = new Set<Listener>();
+let current: LaunchQuestion | null = null;
+/** The problems the player started with anyway, by installation, until the
+ * launcher closes: the same ones are not asked about again. */
+const accepted = new Map<string, string>();
+
+function emit(): void {
+  for (const listener of listeners) listener(current);
+}
+
+/** Hears each question (and `null` once it is answered). */
+export function onLaunchQuestion(listener: Listener): () => void {
+  listeners.add(listener);
+  listener(current);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/**
+ * Whether to start an installation the mods' own files say may not start
+ * a warning the player answers, not a block. Without problems, or
+ * with nothing on screen to ask with, it starts.
+ */
+export function askToStart(instanceId: string, problems: ModsSetProblem[]): Promise<boolean> {
+  const key = JSON.stringify(problems);
+  if (problems.length === 0 || listeners.size === 0 || accepted.get(instanceId) === key) {
+    return Promise.resolve(true);
+  }
+  // One question at a time; an older one is taken as declined.
+  current?.answer(false);
+  return new Promise((resolve) => {
+    const question: LaunchQuestion = {
+      instanceId,
+      problems,
+      answer: (start) => {
+        if (current !== question) return;
+        if (start) accepted.set(instanceId, key);
+        current = null;
+        emit();
+        resolve(start);
+      },
+    };
+    current = question;
+    emit();
+  });
+}
+
+/** A Play waiting on the player's answer about a new version of the pack by its code. */
+export interface PackQuestion {
+  instanceId: string;
+  due: ModsPackDue;
+  /** `true` starts the game, `false` does not now. */
+  answer: (start: boolean) => void;
+}
+
+type PackListener = (question: PackQuestion | null) => void;
+
+const packListeners = new Set<PackListener>();
+let packCurrent: PackQuestion | null = null;
+
+/** The longest Play waits to hear whether the pack has a new version. */
+export const PACK_WAIT_MS = 1500;
+
+function emitPack(): void {
+  for (const listener of packListeners) listener(packCurrent);
+}
+
+/** Hears each question about a pack's new version (and `null` once it is answered). */
+export function onPackQuestion(listener: PackListener): () => void {
+  packListeners.add(listener);
+  listener(packCurrent);
+  return () => {
+    packListeners.delete(listener);
+  };
+}
+
+/**
+ * Whether to start after asking about a new version of the pack by its code
+ * (stage 3): "Update and play" or "Play as it is". Play waits at most `PACK_WAIT_MS` to
+ * hear of one; offline, slow or failing, and with nothing on screen to ask with, it
+ * starts.
+ */
+export async function askPackUpdate(
+  instanceId: string,
+  find: () => Promise<ModsPackDue | null>,
+): Promise<boolean> {
+  if (packListeners.size === 0) return true;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<null>((resolve) => {
+    timer = setTimeout(() => {
+      resolve(null);
+    }, PACK_WAIT_MS);
+  });
+  const due = await Promise.race([find().catch(() => null), late]).finally(() => {
+    clearTimeout(timer);
+  });
+  if (due === null || packListeners.size === 0) return true;
+  // One question at a time; an older one is taken as not now.
+  packCurrent?.answer(false);
+  return new Promise((resolve) => {
+    const question: PackQuestion = {
+      instanceId,
+      due,
+      answer: (start) => {
+        if (packCurrent !== question) return;
+        packCurrent = null;
+        emitPack();
+        resolve(start);
+      },
+    };
+    packCurrent = question;
+    emitPack();
+  });
+}
+
+/** Who answers whether an installation has someone to play as: the main window. */
+interface PlayerGuard {
+  /** `null` asks for a new installation, which plays as the default player. */
+  has: (instanceId: string | null) => boolean;
+  missing: () => void;
+}
+
+let guard: PlayerGuard | null = null;
+
+/**
+ * Hands launches to `has` before they start: nobody plays as a made-up "Player", so an
+ * installation without a player calls `missing` (which opens Accounts) instead of
+ * starting.
+ */
+export function guardPlayers(next: PlayerGuard): () => void {
+  guard = next;
+  return () => {
+    if (guard === next) guard = null;
+  };
+}
+
+/** When a launch last found nobody to play as; 0 once Accounts has shown where to add one. */
+let wantedAt = 0;
+const wantedListeners = new Set<() => void>();
+
+/**
+ * Whether a launch just found nobody to play as, taken once: Accounts then shows where to
+ * add a player. Pressed on Accounts itself, Play would otherwise change nothing in sight.
+ */
+export function takePlayerWanted(): boolean {
+  const fresh = wantedAt !== 0 && Date.now() - wantedAt < 2000;
+  wantedAt = 0;
+  return fresh;
+}
+
+/** Calls `listener` each time a launch finds nobody to play as; returns the unsubscribe. */
+export function onPlayerWanted(listener: () => void): () => void {
+  wantedListeners.add(listener);
+  return () => {
+    wantedListeners.delete(listener);
+  };
+}
+
+/** Whether the installation can start as someone; when not, the window is told. */
+export function playerReady(instanceId: string | null): boolean {
+  if (guard === null || guard.has(instanceId)) return true;
+  wantedAt = Date.now();
+  guard.missing();
+  for (const listener of wantedListeners) listener();
+  return false;
+}

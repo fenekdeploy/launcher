@@ -1,0 +1,175 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Fenek Launcher",
+  "mainBinaryName": "launcher",
+  "identifier": "to.fenek.launcher",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "beforeBundleCommand": "node scripts/split-symbols.mjs",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "create": false,
+        "title": "Fenek Launcher",
+        "width": 1100,
+        "height": 720,
+        "minWidth": 820,
+        "minHeight": 560,
+        "center": true,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: gallery: http://gallery.localhost feed: http://feed.localhost https://files-mods.lapi.sh; font-src 'self'; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      "devCsp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: gallery: http://gallery.localhost feed: http://feed.localhost https://files-mods.lapi.sh; font-src 'self'; connect-src ipc: http://ipc.localhost ws://localhost:1420; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      "freezePrototype": false
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "appimage", "nsis", "app", "dmg"],
+    "publisher": "Fenek Launcher contributors",
+    "category": "Game",
+    "shortDescription": "Independent Minecraft: Java Edition launcher",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "homepage": "https://github.com/fenekdeploy/launcher",
+    "copyright": "Copyright 2026 Fenek Launcher contributors",
+    "longDescription": "An independent launcher for Minecraft: Java Edition. It installs releases with or without Forge, NeoForge, Fabric or Quilt and the Java each needs, signs in with a Microsoft account or starts the demo, and keeps backups of worlds. Not an official Minecraft product; not approved by or associated with Mojang or Microsoft.",
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "installerHooks": "./nsis/hooks.nsh"
+      }
+    },
+    "android": {
+      "minSdkVersion": 26
+    },
+    "macOS": {
+      "minimumSystemVersion": "11.0",
+      "dmg": {
+        "background": "macos/dmg-background.png",
+        "windowSize": {
+          "width": 660,
+          "height": 400
+        },
+        "appPosition": {
+          "x": 180,
+          "y": 172
+        },
+        "applicationFolderPosition": {
+          "x": 480,
+          "y": 172
+        }
+      },
+      "files": {
+        "Resources/en.lproj/InfoPlist.strings": "macos/en.lproj/InfoPlist.strings",
+        "Resources/ar.lproj/InfoPlist.strings": "macos/ar.lproj/InfoPlist.strings",
+        "Resources/az.lproj/InfoPlist.strings": "macos/az.lproj/InfoPlist.strings",
+        "Resources/bg.lproj/InfoPlist.strings": "macos/bg.lproj/InfoPlist.strings",
+        "Resources/bn.lproj/InfoPlist.strings": "macos/bn.lproj/InfoPlist.strings",
+        "Resources/bs.lproj/InfoPlist.strings": "macos/bs.lproj/InfoPlist.strings",
+        "Resources/cs.lproj/InfoPlist.strings": "macos/cs.lproj/InfoPlist.strings",
+        "Resources/da.lproj/InfoPlist.strings": "macos/da.lproj/InfoPlist.strings",
+        "Resources/de.lproj/InfoPlist.strings": "macos/de.lproj/InfoPlist.strings",
+        "Resources/el.lproj/InfoPlist.strings": "macos/el.lproj/InfoPlist.strings",
+        "Resources/es.lproj/InfoPlist.strings": "macos/es.lproj/InfoPlist.strings",
+        "Resources/et.lproj/InfoPlist.strings": "macos/et.lproj/InfoPlist.strings",
+        "Resources/fa.lproj/InfoPlist.strings": "macos/fa.lproj/InfoPlist.strings",
+        "Resources/fi.lproj/InfoPlist.strings": "macos/fi.lproj/InfoPlist.strings",
+        "Resources/fil.lproj/InfoPlist.strings": "macos/fil.lproj/InfoPlist.strings",
+        "Resources/fr.lproj/InfoPlist.strings": "macos/fr.lproj/InfoPlist.strings",
+        "Resources/gu.lproj/InfoPlist.strings": "macos/gu.lproj/InfoPlist.strings",
+        "Resources/he.lproj/InfoPlist.strings": "macos/he.lproj/InfoPlist.strings",
+        "Resources/hi.lproj/InfoPlist.strings": "macos/hi.lproj/InfoPlist.strings",
+        "Resources/hr.lproj/InfoPlist.strings": "macos/hr.lproj/InfoPlist.strings",
+        "Resources/hu.lproj/InfoPlist.strings": "macos/hu.lproj/InfoPlist.strings",
+        "Resources/id.lproj/InfoPlist.strings": "macos/id.lproj/InfoPlist.strings",
+        "Resources/is.lproj/InfoPlist.strings": "macos/is.lproj/InfoPlist.strings",
+        "Resources/it.lproj/InfoPlist.strings": "macos/it.lproj/InfoPlist.strings",
+        "Resources/ja.lproj/InfoPlist.strings": "macos/ja.lproj/InfoPlist.strings",
+        "Resources/ka.lproj/InfoPlist.strings": "macos/ka.lproj/InfoPlist.strings",
+        "Resources/kk.lproj/InfoPlist.strings": "macos/kk.lproj/InfoPlist.strings",
+        "Resources/km.lproj/InfoPlist.strings": "macos/km.lproj/InfoPlist.strings",
+        "Resources/ko.lproj/InfoPlist.strings": "macos/ko.lproj/InfoPlist.strings",
+        "Resources/lo.lproj/InfoPlist.strings": "macos/lo.lproj/InfoPlist.strings",
+        "Resources/lt.lproj/InfoPlist.strings": "macos/lt.lproj/InfoPlist.strings",
+        "Resources/lv.lproj/InfoPlist.strings": "macos/lv.lproj/InfoPlist.strings",
+        "Resources/mg.lproj/InfoPlist.strings": "macos/mg.lproj/InfoPlist.strings",
+        "Resources/mk.lproj/InfoPlist.strings": "macos/mk.lproj/InfoPlist.strings",
+        "Resources/ml.lproj/InfoPlist.strings": "macos/ml.lproj/InfoPlist.strings",
+        "Resources/mn.lproj/InfoPlist.strings": "macos/mn.lproj/InfoPlist.strings",
+        "Resources/ms.lproj/InfoPlist.strings": "macos/ms.lproj/InfoPlist.strings",
+        "Resources/my.lproj/InfoPlist.strings": "macos/my.lproj/InfoPlist.strings",
+        "Resources/nb.lproj/InfoPlist.strings": "macos/nb.lproj/InfoPlist.strings",
+        "Resources/ne.lproj/InfoPlist.strings": "macos/ne.lproj/InfoPlist.strings",
+        "Resources/nl.lproj/InfoPlist.strings": "macos/nl.lproj/InfoPlist.strings",
+        "Resources/pl.lproj/InfoPlist.strings": "macos/pl.lproj/InfoPlist.strings",
+        "Resources/ps.lproj/InfoPlist.strings": "macos/ps.lproj/InfoPlist.strings",
+        "Resources/pt-BR.lproj/InfoPlist.strings": "macos/pt-BR.lproj/InfoPlist.strings",
+        "Resources/pt-PT.lproj/InfoPlist.strings": "macos/pt-PT.lproj/InfoPlist.strings",
+        "Resources/ro.lproj/InfoPlist.strings": "macos/ro.lproj/InfoPlist.strings",
+        "Resources/ru.lproj/InfoPlist.strings": "macos/ru.lproj/InfoPlist.strings",
+        "Resources/si.lproj/InfoPlist.strings": "macos/si.lproj/InfoPlist.strings",
+        "Resources/sk.lproj/InfoPlist.strings": "macos/sk.lproj/InfoPlist.strings",
+        "Resources/sl.lproj/InfoPlist.strings": "macos/sl.lproj/InfoPlist.strings",
+        "Resources/sq.lproj/InfoPlist.strings": "macos/sq.lproj/InfoPlist.strings",
+        "Resources/sr.lproj/InfoPlist.strings": "macos/sr.lproj/InfoPlist.strings",
+        "Resources/sr-Latn.lproj/InfoPlist.strings": "macos/sr-Latn.lproj/InfoPlist.strings",
+        "Resources/sv.lproj/InfoPlist.strings": "macos/sv.lproj/InfoPlist.strings",
+        "Resources/ta.lproj/InfoPlist.strings": "macos/ta.lproj/InfoPlist.strings",
+        "Resources/te.lproj/InfoPlist.strings": "macos/te.lproj/InfoPlist.strings",
+        "Resources/th.lproj/InfoPlist.strings": "macos/th.lproj/InfoPlist.strings",
+        "Resources/tr.lproj/InfoPlist.strings": "macos/tr.lproj/InfoPlist.strings",
+        "Resources/uk.lproj/InfoPlist.strings": "macos/uk.lproj/InfoPlist.strings",
+        "Resources/ur.lproj/InfoPlist.strings": "macos/ur.lproj/InfoPlist.strings",
+        "Resources/uz.lproj/InfoPlist.strings": "macos/uz.lproj/InfoPlist.strings",
+        "Resources/vi.lproj/InfoPlist.strings": "macos/vi.lproj/InfoPlist.strings",
+        "Resources/zh-Hans.lproj/InfoPlist.strings": "macos/zh-Hans.lproj/InfoPlist.strings",
+        "Resources/zh-Hant.lproj/InfoPlist.strings": "macos/zh-Hant.lproj/InfoPlist.strings"
+      }
+    },
+    "linux": {
+      "deb": {
+        "section": "games",
+        "desktopTemplate": "linux/launcher.desktop",
+        "depends": [
+          "ca-certificates",
+          "libdbus-1-3",
+          "libasound2 (>= 1.1.0)",
+          "libayatana-appindicator3-1 | libappindicator3-1"
+        ],
+        "files": {
+          "/usr/share/keyrings/launcher-archive-keyring.asc": "linux/launcher-archive-keyring.asc",
+          "/etc/apt/sources.list.d/launcher.sources": "linux/launcher.sources"
+        }
+      },
+      "appimage": {
+        "bundleMediaFramework": false
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "",
+      "requireSignedVersion": true,
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

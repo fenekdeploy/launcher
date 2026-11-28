@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-earn-recheck"
+description = "Enables the earn_recheck command without any pre-configured scope."
+commands.allow = ["earn_recheck"]
+
+[[permission]]
+identifier = "deny-earn-recheck"
+description = "Denies the earn_recheck command without any pre-configured scope."
+commands.deny = ["earn_recheck"]

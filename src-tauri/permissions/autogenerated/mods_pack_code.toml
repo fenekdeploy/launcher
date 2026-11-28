@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-pack-code"
+description = "Enables the mods_pack_code command without any pre-configured scope."
+commands.allow = ["mods_pack_code"]
+
+[[permission]]
+identifier = "deny-mods-pack-code"
+description = "Denies the mods_pack_code command without any pre-configured scope."
+commands.deny = ["mods_pack_code"]

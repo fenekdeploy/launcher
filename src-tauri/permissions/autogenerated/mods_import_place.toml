@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-import-place"
+description = "Enables the mods_import_place command without any pre-configured scope."
+commands.allow = ["mods_import_place"]
+
+[[permission]]
+identifier = "deny-mods-import-place"
+description = "Denies the mods_import_place command without any pre-configured scope."
+commands.deny = ["mods_import_place"]

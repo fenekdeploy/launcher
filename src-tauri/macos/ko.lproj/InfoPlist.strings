@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "런처는 친구와 음성 통화를 하거나 마이크를 테스트할 때만 마이크를 사용해요.";
+"NSLocalNetworkUsageDescription" = "런처는 홈 네트워크에서 Minecraft 세계를 찾아 직접 연결해 친구와 함께 플레이하고 음성 통화를 할 수 있게 해요. 이 권한을 허용하지 않아도 인터넷은 사용할 수 있어요.";

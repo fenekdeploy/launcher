@@ -1,0 +1,1461 @@
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.rooms {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.room {
+  display: grid;
+  gap: var(--space-2);
+  height: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.roomName {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.status {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}
+
+.statusTitle {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.members {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nick {
+  font-family: var(--font-mono, monospace);
+  overflow-wrap: anywhere;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Preset, seed and max players: the seed takes the room, the count only its digits. */
+.seedRow > :nth-child(2) {
+  flex: 3 1 14rem;
+}
+
+.seedRow > :nth-child(3) {
+  flex: 0 1 9rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The EULA's box, and the question mark that opens the EULA right after its words. */
+.eula {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.eulaHelp {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    color var(--motion-duration) ease-out,
+    background var(--motion-duration) ease-out;
+}
+
+.eulaHelp:hover {
+  background: var(--color-hover);
+  color: var(--color-accent-text);
+}
+
+.eulaHelp:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.changes {
+  margin: var(--space-1) 0 0;
+  padding-inline-start: var(--space-4);
+  overflow-wrap: anywhere;
+}
+
+.threeWay {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-2);
+}
+
+.side {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.text {
+  max-height: 16rem;
+  margin: 0;
+  padding: var(--space-2);
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-family: var(--font-mono, monospace);
+  font-size: var(--font-size-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Concept A (A6.5): the list of worlds. */
+.signIn {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+/* A button with its icon alone (Refresh): square, its name in aria-label and title. */
+.iconOnly {
+  inline-size: var(--control-height);
+  padding-inline: 0;
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Import, computers and refresh: on the same line as Create and Join, at its end. */
+.actionTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+/* Rooms, then this computer's single-player worlds beside them while there is room. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@container screen (min-width: 56rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 22.5rem;
+  }
+}
+
+.column {
+  display: grid;
+  gap: var(--space-6);
+  min-inline-size: 0;
+}
+
+/* What this computer does now: one band, its tone the state's. */
+.band {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+/* Focused when the button that had the focus went with a state; it shows no ring. */
+.band:focus {
+  outline: none;
+}
+
+/* Tinted grounds keep a transparent edge, which forced colors draw. */
+.bandSuccess {
+  border-color: transparent;
+  background: var(--color-success-bg);
+}
+
+.bandWarning {
+  border-color: transparent;
+  background: var(--color-warning-bg);
+}
+
+.bandRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.bandText {
+  display: grid;
+  flex: 1 1 16rem;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.bandTitle {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.bandHint {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.bandProgress {
+  display: grid;
+  gap: var(--space-1);
+  margin-block-start: var(--space-1);
+}
+
+.bandActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.bandActions:empty {
+  display: none;
+}
+
+.bandWide {
+  display: grid;
+  flex: 1 1 100%;
+  gap: var(--space-2);
+}
+
+/* A notice on a tinted band keeps its own edge: on the surface, in its tone's color. */
+.bandSuccess .bandWide > *,
+.bandWarning .bandWide > * {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+}
+
+/* After too many crashes: the notice, then each way out with its button. */
+.rescue {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.bandWarning .bandWide > .rescue {
+  border: 0;
+  background: none;
+}
+
+.bandWarning .rescue > * {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+}
+
+.rescueList {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  list-style: none;
+}
+
+.rescueItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.rescueItem > p {
+  flex: 1 1 16rem;
+}
+
+/* Rooms and single-player worlds: the name and its facts, the meta under them, the
+   actions at the row's end once the list has room for them. */
+.roomList {
+  container: rows / inline-size;
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roomRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.125rem var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  transition: background-color var(--motion-duration) ease-out;
+}
+
+.roomRow:hover {
+  background: var(--color-hover);
+}
+
+/* The room's picture stands before its name and facts, as an installation's does. */
+.roomRow > :not(.roomTile) {
+  grid-column: 2;
+}
+
+.roomRow {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.roomTile {
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+.grow {
+  flex: 1;
+}
+
+/* The room icon's pictures: a few rows, the rest a scroll away. */
+.iconPicks {
+  max-block-size: 15rem;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.rowLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-inline-size: 0;
+}
+
+/* A name keeps its own direction and the side the screen's text starts from. */
+.rowName {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  text-align: match-parent;
+  overflow-wrap: anywhere;
+}
+
+.rowMeta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin-block-start: var(--space-1);
+}
+
+.rowNote {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.rowWide {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: var(--space-1);
+}
+
+/* Beside the facts only where both fit on their lines; under them otherwise. */
+@container rows (min-width: 44rem) {
+  /* The name and its facts take the room left by the actions, which stay on one line. */
+  .roomRow {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .roomRow .rowActions {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    align-self: center;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    margin: 0;
+  }
+
+  .roomRow .rowNote,
+  .roomRow .rowWide {
+    grid-column: 2 / -1;
+  }
+}
+
+/* Concept A (A6.5): a room's page. */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 2rem;
+  margin-inline-start: calc(-1 * var(--space-2));
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--motion-duration) ease-out;
+}
+
+.back:hover {
+  background: var(--color-hover);
+}
+
+.mirror {
+  flex: none;
+}
+
+:global([dir='rtl']) .mirror {
+  transform: scaleX(-1);
+}
+
+/* The room's actions: an icon button with its name for assistive technology. */
+.moreButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--control-height);
+  block-size: var(--control-height);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration) ease-out,
+    border-color var(--motion-duration) ease-out;
+}
+
+.moreButton:hover,
+.moreButton[aria-expanded='true'] {
+  border-color: var(--color-border-strong);
+  background: var(--color-hover);
+}
+
+.moreButton > span,
+.memberMore > span {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.roomHint {
+  display: grid;
+  gap: var(--space-1);
+  margin-block-start: calc(-1 * var(--space-2));
+}
+
+.description {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.panelHint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+/* What a press did, read out when it changes: an empty line takes no room, and stays
+   in place for the next words. */
+.live {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.live:empty {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* A question or a message under the head, as wide as the screen's text. */
+.headWide {
+  display: grid;
+  gap: var(--space-2);
+  max-inline-size: 45rem;
+}
+
+/* Members and mods, with the invite and backups beside them while there is room. */
+.roomColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@container screen (min-width: 60rem) {
+  .roomColumnsTwo {
+    grid-template-columns: minmax(0, 1fr) 25rem;
+  }
+}
+
+.memberList,
+.backupList {
+  container: rows / inline-size;
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.backupList:focus {
+  outline: none;
+}
+
+.memberRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  transition: background-color var(--motion-duration) ease-out;
+}
+
+.memberRow:hover,
+.backupRow:hover {
+  background: var(--color-hover);
+}
+
+/* A row with things to do with the member opens its menu on a press anywhere. */
+.memberActive {
+  cursor: pointer;
+}
+
+.memberMore {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+  color: var(--color-text-2);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration) ease-out,
+    border-color var(--motion-duration) ease-out;
+}
+
+.memberMore:hover,
+.memberMore[aria-expanded='true'] {
+  color: var(--color-text);
+  background: var(--color-surface);
+  border-color: var(--color-border-strong);
+}
+
+.memberMore:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* A former member: listed to those who manage the room, quieter than the rest. */
+.memberGone {
+  color: var(--color-text-muted);
+}
+
+.memberHead {
+  display: flex;
+}
+
+.memberText {
+  display: grid;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.memberName {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-align: match-parent;
+  overflow-wrap: anywhere;
+}
+
+.memberActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  grid-column: 2;
+}
+
+.memberRow .rowWide {
+  grid-column: 1 / -1;
+}
+
+@container rows (min-width: 26rem) {
+  .memberRow {
+    grid-template-columns: auto minmax(0, 1fr) fit-content(50%);
+  }
+
+  .memberActions {
+    grid-column: 3;
+    justify-content: flex-end;
+  }
+}
+
+.backupRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.125rem var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  transition: background-color var(--motion-duration) ease-out;
+}
+
+.backupWhen {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+@container rows (min-width: 18rem) {
+  .backupRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .backupRow .rowActions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    margin: 0;
+  }
+
+  .backupRow .rowWide {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The invite's choices, and the friend to send the code to. */
+.inviteForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.inviteForm > :not(button) {
+  flex: 1 1 8rem;
+  min-inline-size: 0;
+}
+
+.codeBox {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.codeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.code {
+  min-inline-size: 0;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+/* The update tools, unfolded from the mods panel. */
+.tools {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.toolsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.toolsRow > :first-child {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+}
+
+/* The world's mods by name, the first few and the rest on request. */
+.modChips {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.chipList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* What relay-only does, in one line, with More after it. */
+.privacyText {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+/* Underlined, so it reads as a link beside muted text and in contrast themes too. */
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration-thickness: 2px;
+}
+
+@media (forced-colors: active) {
+  .link {
+    color: LinkText;
+  }
+}
+
+/* No room yet (variant 1 of the Worlds board): what worlds with friends are, then the
+   three steps. */
+.welcome {
+  container: welcome / inline-size;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.heroPicture {
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  line-height: 0;
+}
+
+/* The picture beside the words once the column is wide enough for both. */
+@container welcome (min-width: 34rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.heroText {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.heroLead {
+  margin: 0;
+  max-inline-size: 36rem;
+  color: var(--color-text-2);
+  line-height: 1.55;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-1);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.stepIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.stepText {
+  display: grid;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.stepTitle {
+  font-weight: 600;
+}
+
+.stepDetail {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+
+/* Friends with the launcher open (variant 3): a card each. */
+.friendsNow {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.friendCard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+}
+
+/* The world a friend plays in: open it, or ask for an invite. A row of its own. */
+.friendWorld {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.friendAsked {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-success-text);
+  font-size: var(--font-size-sm);
+}
+
+.friendText {
+  display: grid;
+  flex: 1;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.friendNick {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Single-player worlds as tiles, each with its own icon. */
+.saveGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  grid-auto-rows: max-content;
+  gap: var(--space-3);
+  max-block-size: 36rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.save {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+}
+
+/* The save's map from above, or its icon on the panel's ground until then. */
+.savePicture {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  aspect-ratio: 2 / 1;
+  max-block-size: 10rem;
+  overflow: hidden;
+  border-block-end: 1px solid var(--color-border-soft);
+  background: var(--color-surface-sunken);
+}
+
+.saveMap {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.saveBadge {
+  position: absolute;
+  inset-block-end: var(--space-2);
+  inset-inline-start: var(--space-2);
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-sm);
+  image-rendering: pixelated;
+}
+
+.saveIcon {
+  display: block;
+  inline-size: 4rem;
+  block-size: 4rem;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  image-rendering: pixelated;
+}
+
+/* Name and facts, then Import beside them, or under them in a narrow tile. */
+.saveRow {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3);
+}
+
+.saveText {
+  display: grid;
+  flex: 1 1 10rem;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.saveAction {
+  flex: none;
+}
+
+/* A world from above on its room's page; square, as it is drawn. */
+.mapBox {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.mapPicture {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  image-rendering: pixelated;
+}
+
+/* What happened lately in the rooms. */
+.activity {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.eventIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-neutral-bg);
+  color: var(--color-neutral-text);
+}
+
+.eventIcon[data-tone='accent'] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.eventIcon[data-tone='danger'] {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+.eventText {
+  display: grid;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.eventWhat {
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+}
+
+.eventWhen {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* A button and its "?". */
+.withTip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+@media (forced-colors: active) {
+  .stepIcon,
+  .eventIcon {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* A server ad on the side: the feed's tile, never wider than a feed column. */
+.ad {
+  display: grid;
+  max-inline-size: 26rem;
+}
+
+/* Room settings: one row a thing, its name and state, its button at the end. */
+.manage {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.manageRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.manageText {
+  display: grid;
+  flex: 1 1 12rem;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.manageTitle {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+/* A setting's title and its "?". */
+.manageHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* A setting whose choices take the row's whole width under its title. */
+.manageBlock {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* The friends with commands in the game: a checkbox each. */
+.commandFriends {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.commandFriends legend {
+  margin-block-end: var(--space-2);
+  padding: 0;
+}
+
+.deleteText {
+  margin: 0 0 var(--space-3);
+  line-height: 1.5;
+}
+
+/* The server console: its lines in the mono font, newest at the end. */
+.console {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.consoleLog {
+  block-size: min(24rem, 50vh);
+  margin: 0;
+  padding: var(--space-3);
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+  list-style: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.consoleForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.consoleForm > :first-child {
+  flex: 1 1 16rem;
+}
+
+.consoleInput {
+  font-family: var(--font-mono);
+}
+
+/* ------------------------------------------------ before the launcher account */
+
+/* Worlds without the launcher account (variants 1 and 3 of the first-run board): the
+   own world and a server side by side once there is room, then what the account opens. */
+.firstRun {
+  container: first-run / inline-size;
+  display: grid;
+  gap: var(--space-6);
+}
+
+.paths {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+@container first-run (min-width: 46rem) {
+  .pathsTwo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.ownPath,
+.serverPath {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+/* The way that needs the account is the one to take first: it is outlined. */
+.ownPath {
+  overflow: hidden;
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+/* The picture takes the height the card has left beside a taller server card, so the
+   card ends with its words, not with empty space. It is cut to its box from the
+   middle and never spills onto the words. */
+.ownPicture {
+  position: relative;
+  flex: 1 1 auto;
+  min-block-size: clamp(9rem, 26cqi, 15rem);
+  overflow: hidden;
+  line-height: 0;
+}
+
+/* Beats PixelArt's `height: auto` whatever order the bundle puts the two files in. */
+.ownPicture > .ownArt {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.pathBody {
+  display: grid;
+  flex: none;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6) var(--space-6);
+}
+
+.serverPath {
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6) var(--space-6);
+}
+
+.pathTitle {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.pathText {
+  margin: 0;
+  max-inline-size: 36rem;
+  color: var(--color-text-2);
+  line-height: 1.55;
+}
+
+.pathNote {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Two of the feed's tiles side by side; one under the other when narrow. */
+.pathAds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-4) var(--space-3);
+  margin-block-start: var(--space-1);
+}
+
+/* Where the servers will be while they are asked for, or why they cannot come: the
+   tiles' shapes, unseen, keep the height the tiles will have; the words sit over them. */
+.pathWaiting {
+  position: relative;
+}
+
+.ghostTile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  visibility: hidden;
+}
+
+/* The words under a tile: its text on two lines, the server, its tags and address. */
+.ghostWords {
+  block-size: calc(2 * 1.35 * var(--font-size-md) + 3 * 1.5rem + 3 * var(--space-2));
+}
+
+.pathOver {
+  position: absolute;
+  inset: 0;
+}
+
+.pathOffline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+
+.pathOfflineIcon {
+  display: grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  margin-block-end: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+}
+
+.pathOfflineTitle {
+  font-weight: 600;
+}
+
+.pathOfflineText {
+  max-inline-size: 22rem;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.pathHint {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin: auto 0 0;
+  padding-block-start: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+
+.pathHint > svg {
+  flex: none;
+  margin-block-start: 0.125rem;
+}
+
+.opens {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.opensTitle {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.opensList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.opensItem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.opensText {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+/* Android: Create, the code key, ⋯ and refresh on one line. */
+:root[data-android] .actionRow {
+  flex-wrap: nowrap;
+}
+
+/* Android: a room's picture beside its name only; its facts and buttons take the
+   whole width under them. */
+:root[data-android] .roomRow {
+  padding-inline: var(--space-2);
+}
+
+:root[data-android] .roomTile {
+  grid-row: 1;
+  align-self: start;
+}
+
+:root[data-android] .roomRow > :not(.roomTile, .rowLine) {
+  grid-column: 1 / -1;
+}
+
+:root[data-android] .actionRow button {
+  white-space: nowrap;
+}
+
+:root[data-android] .actionTools {
+  flex-wrap: nowrap;
+}

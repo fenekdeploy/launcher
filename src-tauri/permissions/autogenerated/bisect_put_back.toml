@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-bisect-put-back"
+description = "Enables the bisect_put_back command without any pre-configured scope."
+commands.allow = ["bisect_put_back"]
+
+[[permission]]
+identifier = "deny-bisect-put-back"
+description = "Denies the bisect_put_back command without any pre-configured scope."
+commands.deny = ["bisect_put_back"]

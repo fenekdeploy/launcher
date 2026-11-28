@@ -1,0 +1,58 @@
+/* One Save for a section: it sticks to the bottom of the scrolling screen,
+   across the section's width, while something waits to be saved. */
+.bar {
+  position: sticky;
+  inset-block-end: var(--space-3);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-solid);
+  box-shadow: var(--shadow-float);
+}
+
+/* No changes: only its live region stays, unseen, so the next line is read out; out of
+   the flow, so the gap of the list it sits in is not doubled. */
+.hidden {
+  position: absolute;
+  inline-size: 1px;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  block-size: 0;
+  overflow: hidden;
+}
+
+.text {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-2);
+}
+
+.error {
+  flex: 1 1 100%;
+  order: 3;
+  margin: 0;
+  color: var(--color-danger-text);
+  font-size: var(--font-size-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+@media (forced-colors: active) {
+  .bar:not(.hidden) {
+    border-color: CanvasText;
+  }
+}

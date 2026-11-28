@@ -1,0 +1,75 @@
+diff --git a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
+index c7eee88..d4f3ad9 100644
+--- a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
++++ b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
+@@ -249,7 +249,12 @@ std::string process_uniform_declarations(const std::string& glslCode) {
+     result.reserve(glslCode.length());
+ 
+     while (scan_pos < length) {
+-        if (glslCode.compare(scan_pos, 7, "uniform") == 0) {
++        // The keyword only: not "uniform" inside a name such as RenderPearl's
++        // _uniform_instance_00_01, whose use in an expression with "==" or "=" was
++        // taken for a declaration with an initialiser and cut into "_uniform ...;".
++        const auto ident = [](char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '_'; };
++        if (glslCode.compare(scan_pos, 7, "uniform") == 0 && (scan_pos == 0 || !ident(glslCode[scan_pos - 1])) &&
++            (scan_pos + 7 >= length || !ident(glslCode[scan_pos + 7]))) {
+             if (scan_pos > chunk_start) {
+                 result.append(glslCode, chunk_start, scan_pos - chunk_start);
+             }
+@@ -346,6 +351,46 @@ std::string processOutColorLocations(const std::string& glslCode) {
+     return std::regex_replace(glslCode, pattern, replacement);
+ }
+ 
++// OpenGL ES 3 lets a fragment shader index an output array by a constant only, and Mali's
++// compiler holds to it ("S0015: Outputs declared as arrays may only be indexed by a
++// constant integral expression"); desktop GLSL does not, and the game's own shaders from
++// 26.x on fill `out vec4 coeff[N]` in a loop. Each such array becomes N outputs at the
++// same locations, the shader writes a plain array of the same name, and a new main()
++// copies it out after the shader's own, which keeps its returns and discards.
++std::string splitFragmentOutputArrays(const std::string& essl) {
++    static const std::regex outputArray(
++        R"(layout\s*\(\s*location\s*=\s*(\d+)\s*\)\s*out\s+((?:(?:highp|mediump|lowp)\s+)?\w+)\s+(\w+)\s*\[\s*(\d+)\s*\]\s*;)");
++    static const std::regex mainDecl(R"(\bvoid\s+main\s*\(\s*(?:void\s*)?\))");
++    std::string result;
++    std::string copies;
++    auto begin = essl.cbegin();
++    std::smatch m;
++    while (std::regex_search(begin, essl.cend(), m, outputArray)) {
++        const int location = std::stoi(m[1].str());
++        const std::string type = m[2].str();
++        const std::string name = m[3].str();
++        const int count = std::stoi(m[4].str());
++        result.append(begin, m[0].first);
++        if (count < 1 || count > 16) {
++            result.append(m[0].first, m[0].second);
++        } else {
++            for (int i = 0; i < count; ++i) {
++                const std::string one = "mg_" + name + "_" + std::to_string(i);
++                result += "layout(location = " + std::to_string(location + i) + ") out " + type + " " + one + ";\n";
++                copies += "    " + one + " = " + name + "[" + std::to_string(i) + "];\n";
++            }
++            result += type + " " + name + "[" + std::to_string(count) + "];";
++        }
++        begin = m[0].second;
++    }
++    result.append(begin, essl.cend());
++    if (copies.empty()) return essl;
++    if (!std::regex_search(result, m, mainDecl)) return essl;
++    result = std::regex_replace(result, mainDecl, "void mg_main()", std::regex_constants::format_first_only);
++    result += "\nvoid main()\n{\n    mg_main();\n" + copies + "}\n";
++    return result;
++}
++
+ std::string GLSLtoGLSLES(const char* glsl_code, GLenum glsl_type, uint essl_version, uint glsl_version,
+                          int& return_code) {
+     std::string sha256_string(glsl_code);
+@@ -868,6 +913,9 @@ std::string GLSLtoGLSLES_2(const char* glsl_code, GLenum glsl_type, uint essl_ve
+         essl = removeLayoutBinding(essl);
+     }
+     essl = processOutColorLocations(essl);
++    if (glsl_type == GL_FRAGMENT_SHADER) {
++        essl = splitFragmentOutputArrays(essl);
++    }
+     essl = forceSupporterOutput(essl);
+ 
+     LOG_D("Originally GLSL to GLSL ES Complete: \n%s", essl.c_str())

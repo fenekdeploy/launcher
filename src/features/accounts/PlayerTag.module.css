@@ -1,0 +1,24 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+/* The default player: a filled star, as a favourite is marked elsewhere. */
+.star {
+  color: var(--color-warning-text);
+  fill: currentcolor;
+}
+
+.launcher {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.name {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

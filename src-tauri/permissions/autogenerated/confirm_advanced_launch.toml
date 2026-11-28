@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-confirm-advanced-launch"
+description = "Enables the confirm_advanced_launch command without any pre-configured scope."
+commands.allow = ["confirm_advanced_launch"]
+
+[[permission]]
+identifier = "deny-confirm-advanced-launch"
+description = "Denies the confirm_advanced_launch command without any pre-configured scope."
+commands.deny = ["confirm_advanced_launch"]

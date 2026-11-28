@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-monitor-claim"
+description = "Enables the monitor_claim command without any pre-configured scope."
+commands.allow = ["monitor_claim"]
+
+[[permission]]
+identifier = "deny-monitor-claim"
+description = "Denies the monitor_claim command without any pre-configured scope."
+commands.deny = ["monitor_claim"]

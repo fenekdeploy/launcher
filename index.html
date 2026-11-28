@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Fenek Launcher</title>
+  </head>
+  <body>
+    <div id="root">
+      <!-- The launcher's own loading until the interface draws: the mark and the
+           crafting grid of Loading (src/components/Loading.tsx). Only the main window
+           shows it: the core marks that window's page with data-boot, its theme and
+           direction before any script here runs (src-tauri/src/lifecycle/look.rs). -->
+      <div class="boot" aria-hidden="true">
+        <img class="boot-mark" src="./shared/brand/mark.svg" alt="" draggable="false" />
+        <span class="boot-grid"
+          ><span></span><span></span><span></span><span></span><span></span><span></span
+          ><span></span><span></span><span></span
+        ></span>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

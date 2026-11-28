@@ -1,0 +1,268 @@
+/* A mod's links: what it needs on the start side, the mod in the middle, what
+   needs it on the end side, a quiet line from each card to the mod. Right to left flips the
+   sides by itself; a phone stacks them top to bottom. */
+
+.graph {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(8rem, 11rem) minmax(0, 1fr);
+  column-gap: var(--space-8);
+  align-items: center;
+  min-block-size: 6rem;
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.lines path {
+  fill: none;
+  stroke: var(--color-border-strong);
+  stroke-width: 1.5;
+}
+
+.lines .line_off {
+  stroke-dasharray: 4 4;
+}
+
+.lines .line_missing,
+.lines .line_wrong {
+  stroke: var(--color-warning-text);
+  stroke-dasharray: 4 4;
+}
+
+.side {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.heading {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.cards,
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cardRow {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+button.card {
+  cursor: pointer;
+}
+
+button.card:hover {
+  background: var(--color-hover);
+}
+
+button.card:focus-visible,
+.crumb:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.off {
+  border-style: dashed;
+}
+
+.missing,
+.wrong {
+  border-color: var(--color-warning-text);
+}
+
+.missing {
+  border-style: dashed;
+  background: var(--color-warning-bg);
+}
+
+.more {
+  justify-content: center;
+  color: var(--color-accent-text);
+  font-weight: 600;
+  background: var(--color-surface-sunken);
+  border-style: dashed;
+}
+
+.inList {
+  padding-block: var(--space-1);
+}
+
+.icon {
+  flex: none;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.cardText {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.cardName {
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.missing .note,
+.wrong .note {
+  color: var(--color-warning-text);
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.center {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-3);
+  text-align: center;
+  background: var(--color-accent-soft);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+}
+
+.centerIcon {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.centerName {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* "And N more" opened: every one, with a search, in a box that scrolls. */
+.listBox {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.listBox .list {
+  max-block-size: 18rem;
+  overflow-y: auto;
+}
+
+.path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: 0;
+  font-size: var(--font-size-sm);
+  list-style: none;
+}
+
+.path li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.path li + li::before {
+  color: var(--color-text-muted);
+  content: '›';
+}
+
+/* The arrow points the way the text goes. */
+:dir(rtl) .path li + li::before {
+  content: '‹';
+}
+
+.path [aria-current] {
+  font-weight: 600;
+}
+
+.crumb {
+  padding: 0;
+  color: var(--color-accent-text);
+  font: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.crumb:hover {
+  text-decoration: underline;
+}
+
+/* A phone (below 600 px, as App.module.css): what it needs, the mod, what needs it. */
+@media (max-width: 599px) {
+  .graph {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-6);
+  }
+
+  .center {
+    justify-self: center;
+    min-inline-size: 10rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .lines path {
+    stroke: CanvasText;
+  }
+
+  .center {
+    border-color: Highlight;
+  }
+}

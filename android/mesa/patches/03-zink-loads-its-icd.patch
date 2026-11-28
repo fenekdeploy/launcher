@@ -1,0 +1,47 @@
+--- a/src/gallium/drivers/zink/zink_screen.c
++++ b/src/gallium/drivers/zink/zink_screen.c
+@@ -3513,6 +3513,21 @@
+ 
+    u_trace_state_init();
+ 
++#if DETECT_OS_ANDROID
++   /* The launcher's own Turnip, loaded straight as an ICD with no Vulkan loader. */
++   const char *icd_path = os_get_option("ZINK_ICD_PATH");
++   if (icd_path && icd_path[0] == '/') {
++      screen->loader_lib = util_dl_open(icd_path);
++      if (screen->loader_lib) {
++         screen->vk_GetInstanceProcAddr = (PFN_vkGetInstanceProcAddr)util_dl_get_proc_address(screen->loader_lib, "vk_icdGetInstanceProcAddr");
++         if (!screen->vk_GetInstanceProcAddr)
++            goto fail;
++         goto icd_loaded;
++      }
++      mesa_loge("ZINK: failed to load the driver in ZINK_ICD_PATH");
++      goto fail;
++   }
++#endif
+    screen->loader_lib = util_dl_open(VK_LIBNAME);
+    if (!screen->loader_lib) {
+       if (!screen->driver_name_is_inferred)
+@@ -3528,6 +3543,9 @@
+          mesa_loge("ZINK: failed to get proc address");
+       goto fail;
+    }
++#if DETECT_OS_ANDROID
++icd_loaded:
++#endif
+ 
+    if (config) {
+       driParseConfigFiles(config->options, config->options_info,
+@@ -3553,6 +3571,12 @@
+    }
+    screen->instance = instance;
+    screen->instance_info = &instance_info;
++   if (!screen->vk_GetDeviceProcAddr)
++      screen->vk_GetDeviceProcAddr = (PFN_vkGetDeviceProcAddr)screen->vk_GetInstanceProcAddr(instance, "vkGetDeviceProcAddr");
++   if (!screen->vk_GetDeviceProcAddr) {
++      simple_mtx_unlock(&instance_lock);
++      goto fail;
++   }
+    simple_mtx_unlock(&instance_lock);
+ 
+    if (zink_debug & ZINK_DEBUG_VALIDATION) {

@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "还剩 5 分钟",
+  "parental.linkHidden": "[链接已隐藏]",
+  "parental.oneMinuteLeft": "还剩 1 分钟",
+  "parental.scamHidden": "已隐藏：疑似诈骗",
+  "rejoin.back": "您会自动重新进入世界，无需点击任何按钮。",
+  "rejoin.closed": "房主关闭了世界，或服务器崩溃过于频繁。请等世界重新开放后再回来。",
+  "rejoin.closedTitle": "世界已关闭",
+  "rejoin.menu": "返回菜单",
+  "rejoin.title": "世界正在重启…",
+  "rejoin.waited": "已等待 {time}",
+  "rejoin.why": "世界的服务器崩溃了，房主的启动器正在重新启动服务器。",
+  "shot.copied": "已复制",
+  "shot.copy": "复制",
+  "shot.copyHint": "复制截图，以便粘贴到 Discord 或 Telegram",
+  "shot.failed": "操作失败",
+  "shot.friend": "发给好友",
+  "shot.friendHint": "通过启动器将截图发给好友",
+  "shot.silent": "启动器未响应"
+}

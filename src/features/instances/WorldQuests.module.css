@@ -1,0 +1,70 @@
+/* A world's FTB Quests: each chapter begun with its bar. */
+.chapters {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chapter {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 12rem) minmax(0, 1fr) 4.5rem;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+.chapterIcon {
+  display: grid;
+  place-items: center;
+}
+
+.chapterTitle {
+  overflow-wrap: anywhere;
+}
+
+.chapterCount {
+  text-align: end;
+}
+
+.toolGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Whose progress a world played by several shows. */
+.whose {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.whoseLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.player {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+/* Who else in the room did a quest: their heads and names. */
+.doneBy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.doneByHeads {
+  display: inline-flex;
+  gap: 2px;
+}

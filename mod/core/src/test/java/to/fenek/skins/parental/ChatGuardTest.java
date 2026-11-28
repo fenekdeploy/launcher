@@ -1,0 +1,131 @@
+package to.fenek.skins.parental;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+class ChatGuardTest {
+    /** A small list in the launcher's format, with the words in escapes. */
+    static final String LIST = "{\"roots\":[\"\\u0445\\u0443\\u0439\",\"\\u043f\\u0438\\u0437\\u0434\",\"fuck\",\"shit\"],"
+        + "\"words\":[\"\\u0431\\u043b\\u044f\"],"
+        + "\"allow\":[\"shitake\"],"
+        + "\"scam\":[\"free robux\",\"\\u0431\\u0435\\u0441\\u043f\\u043b\\u0430\\u0442\\u043d\\u044b\\u0435 \\u0430\\u043b\\u043c\\u0430\\u0437\\u044b\",\"microsoft.com/link\"],"
+        + "\"tlds\":[\"com\",\"gg\",\"ru\",\"net\",\"xyz\"]}";
+
+    static ChatGuard.Lists lists() {
+        ChatGuard.Lists l = ChatGuard.parse(LIST);
+        assertNotNull(l);
+        return l;
+    }
+
+    static ChatGuard.Result check(String line) {
+        return ChatGuard.check(lists(), line, "ru_ru");
+    }
+
+    @Test
+    void swear_words_become_stars_and_the_rest_stays() {
+        ChatGuard.Result r = check("\u0442\u044b \u0445\u0443\u0439\u043b\u043e, \u0438\u0434\u0438 \u043e\u0442\u0441\u044e\u0434\u0430");
+        assertEquals(ChatGuard.Kind.CHANGED, r.kind);
+        assertEquals("\u0442\u044b *****, \u0438\u0434\u0438 \u043e\u0442\u0441\u044e\u0434\u0430", r.text);
+        assertEquals("what the ****", check("what the FUCK").text);
+        assertEquals(ChatGuard.Kind.KEPT, check("\u0433\u043e \u043a\u043e \u043c\u043d\u0435 \u043d\u0430 \u0431\u0430\u0437\u0443").kind);
+    }
+
+    @Test
+    void look_alike_letters_digits_and_spacing_are_seen_through() {
+        // Latin x, y with the other alphabet's short i; digits for letters; letters spaced out.
+        assertEquals("***", check("xy\u0439").text);
+        assertEquals("****", check("sh1t").text);
+        // Spaced letters keep their spaces.
+        assertEquals("* * * *", check("f u c k").text);
+        assertEquals("ok ***** ok", check("ok \u0445.\u0443.\u0439 ok").text);
+        // A word the writer already masked stays as written.
+        assertEquals(ChatGuard.Kind.KEPT, check("fu*k").kind);
+        // A whole word on the list, and an allowed one that starts like a root.
+        assertEquals("***", check("\u0431\u043b\u044f").text);
+        assertEquals(ChatGuard.Kind.KEPT, check("shitake soup").kind);
+        assertEquals(ChatGuard.Kind.KEPT, check("\u0431\u043b\u044e\u0434\u043e").kind);
+    }
+
+    @Test
+    void links_are_hidden_but_numbers_and_codes_are_not() {
+        assertEquals("\u0442\u0443\u0442: [\u0441\u0441\u044b\u043b\u043a\u0430 \u0441\u043a\u0440\u044b\u0442\u0430]", check("\u0442\u0443\u0442: free-stuff.xyz/get").text);
+        assertEquals("[\u0441\u0441\u044b\u043b\u043a\u0430 \u0441\u043a\u0440\u044b\u0442\u0430]", check("https://x").text);
+        assertEquals("[\u0441\u0441\u044b\u043b\u043a\u0430 \u0441\u043a\u0440\u044b\u0442\u0430]", check("discord.gg/abc").text);
+        assertEquals("[\u0441\u0441\u044b\u043b\u043a\u0430 \u0441\u043a\u0440\u044b\u0442\u0430]", check("www.example").text);
+        assertEquals(ChatGuard.Kind.KEPT, check("\u0432\u0435\u0440\u0441\u0438\u044f 1.21.4, 3.5 \u0441\u0435\u0440\u0434\u0435\u0447\u043a\u0430").kind);
+        assertEquals(ChatGuard.Kind.KEPT, check("\u043d\u0443 \u0442.\u0435. \u0434\u0430").kind);
+        // Our worlds' codes and the words around them stay.
+        String code = "\u043a\u043e\u0434 \u043e\u0442 \u043c\u0438\u0440\u0430: Ab3dEf5gH7iJ9kLmN0pQ2r";
+        assertEquals(ChatGuard.Kind.KEPT, check(code).kind);
+        assertEquals(ChatGuard.Kind.KEPT, check("\u043a\u043e\u0434 \u043f\u0440\u0438\u0433\u043b\u0430\u0448\u0435\u043d\u0438\u044f fuckshitfuckshit_ab-cd").kind);
+    }
+
+    @Test
+    void a_scam_hides_the_whole_line() {
+        ChatGuard.Result r = check("FREE R0BUX here!!!");
+        assertEquals(ChatGuard.Kind.HIDDEN, r.kind);
+        assertEquals("\u0421\u043a\u0440\u044b\u0442\u043e: \u043f\u043e\u0445\u043e\u0436\u0435 \u043d\u0430 \u043e\u0431\u043c\u0430\u043d", r.text);
+        assertEquals(ChatGuard.Kind.HIDDEN, check("\u0411\u0415\u0421\u041f\u041b\u0410\u0422\u041d\u042b\u0415   \u0430\u043b\u043c\u0430\u0437\u044b \u0442\u0443\u0442").kind);
+        assertEquals(ChatGuard.Kind.HIDDEN, check("go to microsoft.com/link and type the code").kind);
+        // Part of another word is not the phrase.
+        assertEquals(ChatGuard.Kind.KEPT, check("free robuxes are not a thing? no, freerobux").kind);
+        assertEquals("Hidden: looks like a scam", ChatGuard.check(lists(), "free robux", "en_us").text);
+    }
+
+    @Test
+    void an_unreadable_list_keeps_the_safe_chat_on_with_links_hidden() {
+        ChatGuard.Lists kept = lists();
+        assertTrue(ChatGuard.orEmpty(kept) == kept);
+        ChatGuard.Lists empty = ChatGuard.orEmpty(ChatGuard.parse("[]"));
+        assertNotNull(empty);
+        ChatGuard.Result link = ChatGuard.check(empty, "go to https://example.com now", "en_us");
+        assertEquals(ChatGuard.Kind.CHANGED, link.kind);
+        assertFalse(link.text.contains("example"));
+        assertEquals(ChatGuard.Kind.CHANGED, ChatGuard.check(empty, "www.example.com", "en_us").kind);
+        assertEquals(ChatGuard.Kind.KEPT, ChatGuard.check(empty, "hello there", "en_us").kind);
+    }
+
+    @Test
+    void junk_lists_are_refused_and_long_lines_are_bounded() {
+        assertNull(ChatGuard.parse("[]"));
+        assertNull(ChatGuard.parse("{\"roots\":\"x\"}"));
+        assertNull(ChatGuard.parse("{\"roots\":[1]}"));
+        assertNull(ChatGuard.parse("{\"roots\":[\"\"]}"));
+        StringBuilder big = new StringBuilder("{\"roots\":[");
+        for (int i = 0; i < ChatGuard.MAX_ENTRIES + 1; i++) {
+            big.append(i == 0 ? "" : ",").append("\"a").append(i).append('"');
+        }
+        assertNull(ChatGuard.parse(big.append("]}").toString()));
+        assertNotNull(ChatGuard.parse("{}"));
+        StringBuilder line = new StringBuilder();
+        for (int i = 0; i < 2000; i++) {
+            line.append("ok ");
+        }
+        // A very long line keeps its first part only, checked: the rest, never looked at,
+        // is never shown.
+        ChatGuard.Result longLine = check(line + "fuck");
+        assertEquals(ChatGuard.Kind.CHANGED, longLine.kind);
+        assertEquals(ChatGuard.MAX_LINE + 1, longLine.text.length());
+        assertFalse(longLine.text.contains("fuck"), "the tail is dropped");
+        ChatGuard.Result head = check("fuck " + line);
+        assertEquals(ChatGuard.Kind.CHANGED, head.kind);
+        assertTrue(head.text.startsWith("**** ok"), head.text.substring(0, 10));
+        assertEquals(ChatGuard.Kind.KEPT, check(line.substring(0, ChatGuard.MAX_LINE)).kind);
+        assertTrue(ChatGuard.isCode("Ab3dEf5gH7iJ9kLmN0pQ2r."));
+        assertFalse(ChatGuard.isCode("Ab3dEf5gH7iJ9kLmN0pQ2"));
+    }
+
+    @Test
+    void only_lines_people_wrote_are_chat() {
+        assertTrue(ChatGuard.chatKey("chat.type.text"));
+        assertTrue(ChatGuard.chatKey("commands.message.display.incoming"));
+        assertFalse(ChatGuard.chatKey("death.attack.player"));
+        assertFalse(ChatGuard.chatKey("screenshot.success"));
+        assertFalse(ChatGuard.chatKey(null));
+    }
+}

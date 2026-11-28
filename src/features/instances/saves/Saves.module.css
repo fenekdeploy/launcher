@@ -1,0 +1,344 @@
+/* The worlds of an installation: a row per world with its icon, its name
+   and line, "Play" and "…"; under 30rem "Play" keeps only its icon so the
+   name is not cut. */
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  container: saves / inline-size;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.icon,
+.iconLarge {
+  flex: none;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--radius-sm);
+  image-rendering: pixelated;
+}
+
+.iconLarge {
+  inline-size: 4rem;
+  block-size: 4rem;
+  border-radius: var(--radius-md);
+}
+
+.iconNone {
+  display: grid;
+  place-items: center;
+  background: var(--color-surface-sunken);
+  color: var(--color-text-2);
+}
+
+/* The name and line open the details: a button that reads as text. */
+.text {
+  display: grid;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.text:hover .name {
+  text-decoration: underline;
+}
+
+.text:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.name {
+  overflow: hidden;
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.line {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.play {
+  flex: none;
+}
+
+@container saves (max-width: 30rem) {
+  .playWord {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* «…»: an icon only, quiet until hovered or open. */
+.more {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-2);
+  cursor: pointer;
+}
+
+.more > span {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.more:hover,
+.more[aria-expanded='true'] {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.more:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.menu {
+  min-width: 12rem;
+}
+
+/* The line after a change, with "Bring back" at its end. */
+.told {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.allActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* The details: the icon and size, then the facts in two columns. */
+.infoHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seed {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.factList {
+  display: contents;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.code {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+/* The details with a map: the map from above beside the facts, under them when narrow. */
+.infoWrap {
+  container: info / inline-size;
+}
+
+.infoBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.infoBody.withMap {
+  grid-template-columns: 14rem minmax(0, 1fr);
+}
+
+@container info (max-width: 34rem) {
+  .infoBody.withMap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.map {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.mapBox {
+  aspect-ratio: 1;
+  max-inline-size: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.mapPicture {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  image-rendering: pixelated;
+}
+
+.mapCaption {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* A world's data packs: one switch a row, its kind after the name. */
+.packs {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pack {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.packName {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.packKind {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+}
+
+/* A world's difficulty, lock and cheats in its details. */
+.rules {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+}
+
+.rulesHeading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.rulesPart {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.rulesLabel {
+  font-size: var(--font-size-sm);
+}
+
+.rulesHint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.rulesDone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.rulesWritten {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Game rules: folded under the block's own rules, opened by their title. */
+.gameRules {
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.gameRules > summary {
+  inline-size: fit-content;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.gameRulesList {
+  display: grid;
+  gap: var(--space-3);
+  margin-block-start: var(--space-3);
+}

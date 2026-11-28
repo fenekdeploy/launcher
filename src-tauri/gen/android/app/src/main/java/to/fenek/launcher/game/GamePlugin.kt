@@ -1,0 +1,322 @@
+package to.fenek.launcher.game
+
+import android.app.Activity
+import android.app.ActivityManager
+import android.content.Context
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import android.os.Process
+import android.view.accessibility.AccessibilityManager
+import android.webkit.WebView
+import to.fenek.launcher.LauncherExit
+import app.tauri.annotation.Command
+import app.tauri.annotation.InvokeArg
+import app.tauri.annotation.TauriPlugin
+import app.tauri.plugin.Invoke
+import app.tauri.plugin.JSArray
+import app.tauri.plugin.JSObject
+import app.tauri.plugin.Plugin
+
+@InvokeArg
+class StartArgs {
+  lateinit var launch: String
+}
+
+@InvokeArg
+class ExitArgs {
+  var pid: Int = 0
+}
+
+// The core's way to the game screen (src-tauri/src/launch/android.rs). It runs in
+// the app's main process. No capability names this plugin, so the interface cannot call
+// it: only the core does, with a launch it compiled and checked.
+@TauriPlugin
+class GamePlugin(private val activity: Activity) : Plugin(activity) {
+  // A launch no game screen took (its process ended first) goes with the app's next
+  // start, and half a minute after it was kept: it carries the access token.
+  override fun load(webView: WebView) {
+    GameLaunch.forget(activity)
+    if (activity.intent?.action == ACTION_WORLDS) wanted = WORLDS
+    linkCode = codeOf(activity.intent)
+    takeLink = takeOf(activity.intent)
+  }
+
+  // The game screen's "Invite friends" (stage 15) brings the launcher back with
+  // ACTION_WORLDS; the interface then asks once which tab to open. Only that tab's name
+  // goes across: the launcher's activity is the app's entry, so any app could send the
+  // action, and all it does is open the Worlds tab.
+  @Volatile private var wanted: String? = null
+
+  override fun onNewIntent(intent: Intent) {
+    if (intent.action == ACTION_WORLDS) wanted = WORLDS
+    codeOf(intent)?.let { linkCode = it }
+    takeOf(intent)?.let { takeLink = it }
+  }
+
+  // A computer's sign-in code from https://oauth.lapi.sh/link?code=… (stage 6): Android
+  // opens that page in the app (App Links, verified against the server's assetlinks.json).
+  // Only the code goes across, and only when it looks like one; the core checks it again,
+  // and the player confirms on a screen that names the computer. Nothing is decided here.
+  @Volatile private var linkCode: String? = null
+
+  private fun codeOf(intent: Intent?): String? {
+    if (intent?.action != Intent.ACTION_VIEW) return null
+    val uri = intent.data ?: return null
+    if (uri.scheme != "https" || uri.host != LINK_HOST || uri.path != "/link") return null
+    val code = uri.getQueryParameter("code") ?: return null
+    return code.takeIf { it.length <= 16 && it.all { c -> c.isLetterOrDigit() || c == '-' } }
+  }
+
+  // A computer's QR code for an installation from https://fenek.to/take#…: Android
+  // opens that page in the app (App Links, verified against fenek.to's assetlinks.json).
+  // Only what follows `#` goes across, and only when it has the link's characters; the
+  // core reads it again and the computer's player confirms. Nothing is decided here.
+  @Volatile private var takeLink: String? = null
+
+  private fun takeOf(intent: Intent?): String? {
+    if (intent?.action != Intent.ACTION_VIEW) return null
+    val uri = intent.data ?: return null
+    if (uri.scheme != "https" || uri.host != TAKE_HOST || uri.path != "/take") return null
+    val fragment = uri.encodedFragment ?: return null
+    return fragment.takeIf { f ->
+      f.length <= 256 && f.all { c -> c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9' || c in "-_.,:[]" }
+    }
+  }
+
+  @Command
+  fun wantedTake(invoke: Invoke) {
+    val link = takeLink
+    takeLink = null
+    invoke.resolve(JSObject().put("fragment", link ?: ""))
+  }
+
+  @Command
+  fun wantedLink(invoke: Invoke) {
+    val code = linkCode
+    linkCode = null
+    invoke.resolve(JSObject().put("code", code ?: ""))
+  }
+
+  @Command
+  fun wantedScreen(invoke: Invoke) {
+    val screen = wanted
+    wanted = null
+    invoke.resolve(JSObject().put("screen", screen ?: ""))
+  }
+
+
+  @Command
+  fun start(invoke: Invoke) {
+    try {
+      val args = invoke.parseArgs(StartArgs::class.java)
+      // The core starts one game at a time: a game process still here is a leftover.
+      endLeftover(":game")
+      val keptAt = GameLaunch.keep(activity, args.launch)
+      // A new game screen in a task of its own: the task of a game that ended from outside
+      // (Stop in the launcher, Android's low-memory killer) is still there, and started
+      // into it Android would bring back the old screen from its saved state, which the
+      // game screen takes for the recent apps and closes, so the game never came.
+      activity.startActivity(
+        Intent(activity, GameActivity::class.java)
+          .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+      )
+      Handler(Looper.getMainLooper()).postDelayed({ GameLaunch.forget(activity, keptAt) }, FORGET_AFTER_MS)
+      invoke.resolve()
+    } catch (e: Exception) {
+      invoke.reject(e.javaClass.simpleName)
+    }
+  }
+
+  // One step of a mod loader's installer (stage 13): the core's ToolLaunch, kept for
+  // the `:tool` process (ToolService), which runs it and ends.
+  @Command
+  fun tool(invoke: Invoke) {
+    try {
+      val args = invoke.parseArgs(StartArgs::class.java)
+      endLeftover(":tool")
+      GameLaunch.keep(activity, args.launch, ToolLaunch.NAME)
+      activity.startService(Intent(activity, ToolService::class.java))
+      invoke.resolve()
+    } catch (e: Exception) {
+      invoke.reject(e.javaClass.simpleName)
+    }
+  }
+
+  // Why Android ended the launcher's own process last time (LauncherExit): fixed
+  // words, a signal, file names and Java class and method names only.
+  @Command
+  fun launcherExit(invoke: Invoke) {
+    try {
+      val args = invoke.parseArgs(ExitArgs::class.java)
+      val found = LauncherExit.of(activity, args.pid)
+      if (found == null) {
+        invoke.resolve(JSObject().put("reason", "unknown"))
+        return
+      }
+      val frames = JSArray()
+      for (frame in found.exit.frames) frames.put(frame)
+      val javaFrames = JSArray()
+      for (frame in found.javaFrames) javaFrames.put(frame)
+      val answer =
+        JSObject()
+          .put("reason", found.exit.reason)
+          .put("signal", found.exit.signal)
+          .put("frames", frames)
+          .put("javaFrames", javaFrames)
+      found.exception?.let { answer.put("exception", it) }
+      invoke.resolve(answer)
+    } catch (e: Exception) {
+      invoke.reject(e.javaClass.simpleName)
+    }
+  }
+
+  // Why Android ended a game or tool process that left no exit code (stage 10,
+  // GameExit): fixed words, a signal and file names only.
+  @Command
+  fun exitReason(invoke: Invoke) {
+    try {
+      val args = invoke.parseArgs(ExitArgs::class.java)
+      val found = GameExit.of(activity, args.pid)
+      if (found == null) {
+        invoke.resolve(JSObject().put("reason", "unknown"))
+        return
+      }
+      val frames = JSArray()
+      for (frame in found.frames) frames.put(frame)
+      invoke.resolve(JSObject().put("reason", found.reason).put("signal", found.signal).put("frames", frames))
+    } catch (e: Exception) {
+      invoke.reject(e.javaClass.simpleName)
+    }
+  }
+
+  // The phone's graphics chip by OpenGL ES's name, the Android version and the phone's
+  // maker and model, for a computer's "Give to the phone …?" (GameDevice).
+  @Command
+  fun device(invoke: Invoke) {
+    try {
+      invoke.resolve(
+        JSObject()
+          .put("gpu", GameDevice.gpu())
+          .put("android", GameDevice.android())
+          .put("model", GameDevice.model()),
+      )
+    } catch (e: Exception) {
+      invoke.reject(e.javaClass.simpleName)
+    }
+  }
+
+  // What the phone's Vulkan driver offers and the system build it was read on
+  // (VulkanCheck). An empty answer means the check did not finish.
+  @Command
+  fun vulkan(invoke: Invoke) {
+    try {
+      invoke.resolve(JSObject().put("answer", VulkanCheck.answer()).put("build", VulkanCheck.build()))
+    } catch (e: Exception) {
+      invoke.reject(e.javaClass.simpleName)
+    }
+  }
+
+  // The system build alone, to know whether the kept Vulkan check still holds;
+  // the core marks the phone as being checked before it asks for `vulkan`.
+  @Command
+  fun systemBuild(invoke: Invoke) {
+    try {
+      invoke.resolve(JSObject().put("build", VulkanCheck.build()))
+    } catch (e: Exception) {
+      invoke.reject(e.javaClass.simpleName)
+    }
+  }
+
+  // Whether a screen reader is on (src-tauri/src/launch/onboarding.rs): touch
+  // exploration is what TalkBack and the phone makers' own readers turn on. Off for sure
+  // lets the core skip Minecraft's first-start accessibility screen.
+  @Command
+  fun screenReader(invoke: Invoke) {
+    try {
+      val manager = activity.getSystemService(AccessibilityManager::class.java)
+      if (manager == null) {
+        invoke.reject("no accessibility service")
+        return
+      }
+      invoke.resolve(JSObject().put("on", manager.isEnabled && manager.isTouchExplorationEnabled))
+    } catch (e: Exception) {
+      invoke.reject(e.javaClass.simpleName)
+    }
+  }
+
+  // The licences of the game's libraries this APK carries, for the About screen: the
+  // engine's (assets/game/licenses, one folder per part, and versions.txt) and the Java
+  // runtime's (assets/game/jre/legal, one folder per module, the same text kept once).
+  // The core checks the answer again (src-tauri/src/game_licenses.rs).
+  @Command
+  fun licenses(invoke: Invoke) {
+    try {
+      val parts = JSArray()
+      var total = 0
+      fun read(path: String): ByteArray? {
+        val bytes = activity.assets.open(path).use { it.readBytes() }
+        return if (bytes.size > MAX_TEXT || total + bytes.size > MAX_TOTAL) null else bytes
+      }
+      fun text(path: String): String? =
+        read(path)?.let {
+          total += it.size
+          String(it, Charsets.UTF_8)
+        }
+      fun part(name: String, files: List<Pair<String, String>>) {
+        if (files.isEmpty()) return
+        val list = JSArray()
+        for ((file, body) in files) list.put(JSObject().put("name", file).put("text", body))
+        parts.put(JSObject().put("name", name).put("files", list))
+      }
+      val engine = "$GAME_ASSETS/licenses"
+      for (name in activity.assets.list(engine).orEmpty().sorted()) {
+        val inside = activity.assets.list("$engine/$name").orEmpty().sorted()
+        part(name, inside.mapNotNull { file -> text("$engine/$name/$file")?.let { file to it } })
+      }
+      val legal = "$GAME_ASSETS/jre/legal"
+      val seen = HashSet<String>()
+      val jre = ArrayList<Pair<String, String>>()
+      for (module in activity.assets.list(legal).orEmpty().sorted()) {
+        for (file in activity.assets.list("$legal/$module").orEmpty().sorted()) {
+          val bytes = read("$legal/$module/$file") ?: continue
+          val body = String(bytes, Charsets.UTF_8)
+          if (seen.add(body)) {
+            total += bytes.size
+            jre.add("$module/$file" to body)
+          }
+        }
+      }
+      part("openjdk", jre)
+      val versions =
+        runCatching { activity.assets.open("$engine/versions.txt").use { String(it.readBytes(), Charsets.UTF_8) } }
+          .getOrDefault("")
+      invoke.resolve(JSObject().put("versions", versions).put("parts", parts))
+    } catch (e: Exception) {
+      invoke.reject(e.javaClass.simpleName)
+    }
+  }
+
+  companion object {
+    const val ACTION_WORLDS = "to.fenek.launcher.action.WORLDS"
+    private const val LINK_HOST = "oauth.lapi.sh"
+    private const val TAKE_HOST = "fenek.to"
+    private const val WORLDS = "worlds"
+    // Longer than the core waits for the game screen (PID_WAIT in launch/android.rs).
+    private const val FORGET_AFTER_MS = 30_000L
+    private const val GAME_ASSETS = "game"
+    // The core's own bounds (game_licenses.rs).
+    private const val MAX_TEXT = 512 * 1024
+    private const val MAX_TOTAL = 8 * 1024 * 1024
+  }
+
+  private fun endLeftover(process: String) {
+    val manager = activity.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+    val name = activity.packageName + process
+    val leftover = manager.runningAppProcesses.orEmpty().filter {
+      it.processName == name && it.uid == Process.myUid()
+    }
+    for (process in leftover) Process.killProcess(process.pid)
+    if (leftover.isNotEmpty()) Thread.sleep(300)
+  }
+}

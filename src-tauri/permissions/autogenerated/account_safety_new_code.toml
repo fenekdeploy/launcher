@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-account-safety-new-code"
+description = "Enables the account_safety_new_code command without any pre-configured scope."
+commands.allow = ["account_safety_new_code"]
+
+[[permission]]
+identifier = "deny-account-safety-new-code"
+description = "Denies the account_safety_new_code command without any pre-configured scope."
+commands.deny = ["account_safety_new_code"]

@@ -1,0 +1,44 @@
+{
+  "edges": [
+    {
+      "id": "eu",
+      "label": "europe",
+      "services": [
+        "crash",
+        "mirror",
+        "upd",
+        "oauth",
+        "friends",
+        "skins",
+        "mods",
+        "feed",
+        "worlds",
+        "servers",
+        "reviews",
+        "stats",
+        "earn",
+        "monitor"
+      ]
+    },
+    {
+      "id": "cn",
+      "label": "asia",
+      "services": [
+        "crash",
+        "mirror",
+        "upd",
+        "oauth",
+        "friends",
+        "skins",
+        "mods",
+        "feed",
+        "worlds",
+        "servers",
+        "reviews",
+        "stats",
+        "earn",
+        "monitor"
+      ]
+    }
+  ]
+}

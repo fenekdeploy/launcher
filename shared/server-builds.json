@@ -1,0 +1,9 @@
+{
+  "about": "A catalog server's builds: the limits the monitor service checks and the launcher and the site show. The shape of a server's card is in server-builds.md.",
+  "maxBuilds": 4,
+  "nameMax": 24,
+  "kinds": ["pack", "code"],
+  "loaders": ["fabric", "quilt", "forge", "neoforge"],
+  "maxBanned": 50,
+  "froms": ["site", "discord", "youtube", "telegram", "vk", "qr"]
+}

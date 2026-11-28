@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-phone-wanted-screen"
+description = "Enables the phone_wanted_screen command without any pre-configured scope."
+commands.allow = ["phone_wanted_screen"]
+
+[[permission]]
+identifier = "deny-phone-wanted-screen"
+description = "Denies the phone_wanted_screen command without any pre-configured scope."
+commands.deny = ["phone_wanted_screen"]

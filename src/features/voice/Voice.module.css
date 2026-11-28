@@ -1,0 +1,502 @@
+/* Voice calls with friends in concept A: a phone in a chat's header, a strip
+   over the chat while its call goes, a card for a call coming in, the call on the rail,
+   quiet lines in the history and Settings → Voice. */
+.round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.round:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.round[data-call] {
+  color: var(--color-accent-text);
+}
+
+.round[aria-disabled='true'] {
+  color: var(--color-text-muted);
+  cursor: default;
+  opacity: 0.6;
+}
+
+.round[data-off] {
+  border-color: var(--color-danger-text);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+.strip {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+}
+
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.person {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+
+.face {
+  display: grid;
+  padding: 2px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  outline: 2px solid transparent;
+  color: inherit;
+}
+
+button.face {
+  cursor: pointer;
+}
+
+.face[data-speaking] {
+  outline-color: var(--color-accent);
+}
+
+.faceBox {
+  position: relative;
+  display: grid;
+}
+
+.faceMark {
+  position: absolute;
+  inset-block-end: -2px;
+  inset-inline-end: -2px;
+  display: grid;
+  place-items: center;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+.personNick {
+  overflow: hidden;
+  max-inline-size: 4.5rem;
+  color: var(--color-text-2);
+  font-size: var(--font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.roster {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+}
+
+.rosterHeads {
+  display: flex;
+  gap: 2px;
+}
+
+.badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.text {
+  display: grid;
+  flex: 1 1 6rem;
+  min-width: 0;
+}
+
+.title {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quiet {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.end {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  block-size: 2rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-live);
+  color: var(--color-live-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.problem {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-danger-text);
+  font-size: var(--font-size-xs);
+}
+
+.popover {
+  position: absolute;
+  z-index: 5;
+  inset-block-start: calc(100% + var(--space-1));
+  inset-inline-start: 0;
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  inline-size: 15rem;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-float);
+}
+
+.popTitle {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.slider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  inline-size: 100%;
+  color: var(--color-text-muted);
+}
+
+.slider input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--color-accent);
+}
+
+.value {
+  min-inline-size: 3rem;
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-3);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  list-style: none;
+}
+
+.line[data-missed] {
+  color: var(--color-danger-text);
+}
+
+.incoming {
+  position: fixed;
+  z-index: 50;
+  inset-block-end: calc(var(--bar-height, 4.5rem) + var(--space-4));
+  inset-inline-end: var(--space-6);
+  display: grid;
+  gap: var(--space-3);
+  inline-size: min(20rem, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-text);
+}
+
+.incomingTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.ring {
+  display: grid;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  outline: 2px solid var(--color-accent);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.rail {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-end: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--color-rail-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-rail-hover);
+  color: var(--color-rail-text);
+}
+
+.railTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.railFace {
+  display: grid;
+  flex: none;
+  padding: 1px;
+  border-radius: 6px;
+  outline: 2px solid transparent;
+}
+
+.railFace[data-speaking] {
+  outline-color: var(--color-mint);
+}
+
+.railText {
+  display: grid;
+  min-width: 0;
+}
+
+.railNick {
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.railMuted {
+  overflow: hidden;
+  color: var(--color-rail-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.railControls {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.railRound,
+.railEnd {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  block-size: 2rem;
+  padding: 0;
+  border: 1px solid var(--color-rail-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-rail-field);
+  color: var(--color-rail-text);
+  cursor: pointer;
+}
+
+.railRound[data-off] {
+  color: var(--color-danger-text);
+}
+
+.railEnd {
+  border-color: transparent;
+  background: var(--color-live);
+  color: var(--color-live-text);
+}
+
+/* Settings → Voice. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.wide {
+  inline-size: 18rem;
+  max-inline-size: 100%;
+}
+
+.label {
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+/* A label and its "?". */
+.labelRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.sliderRow {
+  display: grid;
+  gap: var(--space-1);
+  max-inline-size: 30rem;
+  margin-block-start: var(--space-3);
+}
+
+.check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-start: var(--space-3);
+}
+
+.meter {
+  position: relative;
+  block-size: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.meterLevel {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-mint);
+  transition: inline-size 100ms linear;
+}
+
+.meterMark {
+  position: absolute;
+  inset-block: -3px;
+  inline-size: 2px;
+  background: var(--color-text);
+}
+
+.keyCap {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 2.5rem;
+  block-size: 2rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-block-end-width: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.keyCap[data-listening] {
+  border-color: var(--color-accent);
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.settingsProblem {
+  margin-block-start: var(--space-3);
+}
+
+/* The folded rail (as Friends.module.css folds at 1040 px): the face and the end. */
+@media (min-width: 601px) and (max-width: 1040px) {
+  .rail {
+    justify-items: center;
+    padding: var(--space-1);
+  }
+
+  .railText,
+  .railControls > .railRound {
+    display: none;
+  }
+
+  .railControls {
+    flex-direction: column;
+  }
+
+  .railEnd {
+    inline-size: 2.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meterLevel {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .face[data-speaking],
+  .railFace[data-speaking],
+  .ring {
+    outline-color: Highlight;
+  }
+
+  .end,
+  .railEnd {
+    border: 1px solid ButtonText;
+  }
+}

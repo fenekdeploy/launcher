@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "लॉन्चर माइक्रोफ़ोन का इस्तेमाल सिर्फ़ दोस्तों के साथ वॉइस कॉल और माइक्रोफ़ोन की जाँच के लिए करता है।";
+"NSLocalNetworkUsageDescription" = "लॉन्चर आपके घरेलू नेटवर्क पर Minecraft की दुनियाएँ ढूँढता है और दोस्तों के साथ खेलने और वॉइस कॉल करने के लिए उनसे सीधे जुड़ता है। इस अनुमति के बिना भी इंटरनेट काम करता है।";

@@ -1,0 +1,381 @@
+//! "Why are you uninstalling?" on the uninstaller's last screen (stage 4b), decided as
+//! text and tested on every system.
+//!
+//! One answer of six, sent to stats.lapi.sh only when the player presses
+//! "Send", and asked only while the launcher's anonymous statistics are on
+//! (nothing turns them back on). The answer carries no ID: a random batch used
+//! once, the day, the work the service asks for (`services/stats/src/pow.rs`), the
+//! reason, whether everything was erased, and the launcher's version.
+
+use std::time::{SystemTime, UNIX_EPOCH};
+
+/// The words the service counts, in the order the question shows them.
+pub const REASONS: [&str; 6] = [
+    "crash",
+    "slow",
+    "missing",
+    "other_launcher",
+    "temporary",
+    "other",
+];
+
+pub const HOST: &str = "stats.lapi.sh";
+pub const PATH: &str = "/v1/uninstall";
+/// Zero bits asked unless the service says more; at most this many are done.
+pub const DEFAULT_BITS: u32 = 20;
+pub const MAX_BITS: u32 = 24;
+/// The launcher's settings are read up to this size.
+pub const MAX_SETTINGS: u64 = 1024 * 1024;
+
+/// Whether the question may be asked: not when the launcher's statistics are off, in
+/// its settings or in the installer's choices it has not read yet; not when its
+/// settings cannot be read as the launcher writes them.
+pub fn asks(settings: Option<&str>, choices: Option<&str>) -> bool {
+    let off = |text: Option<&str>| match text {
+        None => Some(false),
+        Some(text) => serde_json::from_str::<serde_json::Value>(text)
+            .ok()
+            .filter(serde_json::Value::is_object)
+            .map(|v| v.get("stats") == Some(&serde_json::Value::Bool(false))),
+    };
+    // Unreadable settings: nobody knows what the player chose, so nothing is asked.
+    off(settings) == Some(false) && off(choices) != Some(true)
+}
+
+/// The launcher's version that last ran, from its settings: `1.4.0`, `1.4.0-beta.2`;
+/// empty when unknown or of another form.
+pub fn version(settings: Option<&str>) -> String {
+    let value = settings
+        .and_then(|t| serde_json::from_str::<serde_json::Value>(t).ok())
+        .and_then(|v| v.get("lastVersion")?.as_str().map(str::to_owned))
+        .unwrap_or_default();
+    let (core, pre) = value.split_once('-').unwrap_or((&value, ""));
+    let numbers = core.split('.').count() == 3
+        && core
+            .split('.')
+            .all(|p| (1..=5).contains(&p.len()) && p.bytes().all(|b| b.is_ascii_digit()));
+    let label = (!value.contains('-') || (1..=16).contains(&pre.len()))
+        && pre
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'.');
+    if numbers && label {
+        value
+    } else {
+        String::new()
+    }
+}
+
+/// The UTC day of a moment, `YYYY-MM-DD` (days from 1970 to a civil date).
+pub fn utc_day(secs: u64) -> String {
+    let days = i64::try_from(secs / 86_400).unwrap_or(0) + 719_468;
+    let era = days.div_euclid(146_097);
+    let doe = days.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + i64::from(month <= 2);
+    format!("{year:04}-{month:02}-{day:02}")
+}
+
+/// Today in UTC.
+pub fn today() -> String {
+    utc_day(
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_or(0, |d| d.as_secs()),
+    )
+}
+
+/// A version 4 UUID from 128 bits, as the service reads batches.
+pub fn batch_id(bits: u128) -> String {
+    let mut b = bits.to_be_bytes();
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    let hex: String = b.iter().map(|x| format!("{x:02x}")).collect();
+    format!(
+        "{}-{}-{}-{}-{}",
+        &hex[..8],
+        &hex[8..12],
+        &hex[12..16],
+        &hex[16..20],
+        &hex[20..]
+    )
+}
+
+/// 128 bits nobody can tell in advance: the batch only has to be new, and says
+/// nothing about the computer. Windows' own generator (`BCryptGenRandom`, Windows 7
+/// and later), not std's hasher keys, which import `ProcessPrng` of Windows 10.
+#[cfg(windows)]
+#[allow(unsafe_code)]
+pub fn random_bits() -> u128 {
+    use windows::Win32::Security::Cryptography::{
+        BCRYPT_USE_SYSTEM_PREFERRED_RNG, BCryptGenRandom,
+    };
+    let mut b = [0u8; 16];
+    // SAFETY: the buffer outlives the call; no algorithm handle with this flag.
+    let ok = unsafe { BCryptGenRandom(None, &mut b, BCRYPT_USE_SYSTEM_PREFERRED_RNG) }.is_ok();
+    if !ok {
+        // Never expected; a batch from the clock is still new.
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_or(0, |d| d.as_nanos());
+        return now ^ (u128::from(std::process::id()) << 96);
+    }
+    u128::from_le_bytes(b)
+}
+
+/// The same off Windows, where only the tests run it.
+#[cfg(not(windows))]
+pub fn random_bits() -> u128 {
+    use std::io::Read;
+    let mut b = [0u8; 16];
+    std::fs::File::open("/dev/urandom")
+        .and_then(|mut f| f.read_exact(&mut b))
+        .expect("/dev/urandom");
+    u128::from_le_bytes(b)
+}
+
+/// SHA-256 (FIPS 180-4).
+pub fn sha256(data: &[u8]) -> [u8; 32] {
+    const K: [u32; 64] = [
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4,
+        0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe,
+        0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f,
+        0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
+        0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc,
+        0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b,
+        0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116,
+        0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7,
+        0xc67178f2,
+    ];
+    let mut h: [u32; 8] = [
+        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab,
+        0x5be0cd19,
+    ];
+    let mut msg = data.to_vec();
+    let bits = (data.len() as u64).wrapping_mul(8);
+    msg.push(0x80);
+    while msg.len() % 64 != 56 {
+        msg.push(0);
+    }
+    msg.extend_from_slice(&bits.to_be_bytes());
+    for block in msg.chunks_exact(64) {
+        let mut w = [0u32; 64];
+        for (i, word) in block.chunks_exact(4).enumerate() {
+            w[i] = u32::from_be_bytes([word[0], word[1], word[2], word[3]]);
+        }
+        for i in 16..64 {
+            let s0 = w[i - 15].rotate_right(7) ^ w[i - 15].rotate_right(18) ^ (w[i - 15] >> 3);
+            let s1 = w[i - 2].rotate_right(17) ^ w[i - 2].rotate_right(19) ^ (w[i - 2] >> 10);
+            w[i] = w[i - 16]
+                .wrapping_add(s0)
+                .wrapping_add(w[i - 7])
+                .wrapping_add(s1);
+        }
+        let [mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut hh] = h;
+        for i in 0..64 {
+            let s1 = e.rotate_right(6) ^ e.rotate_right(11) ^ e.rotate_right(25);
+            let ch = (e & f) ^ (!e & g);
+            let t1 = hh
+                .wrapping_add(s1)
+                .wrapping_add(ch)
+                .wrapping_add(K[i])
+                .wrapping_add(w[i]);
+            let s0 = a.rotate_right(2) ^ a.rotate_right(13) ^ a.rotate_right(22);
+            let maj = (a & b) ^ (a & c) ^ (b & c);
+            let t2 = s0.wrapping_add(maj);
+            hh = g;
+            g = f;
+            f = e;
+            e = d.wrapping_add(t1);
+            d = c;
+            c = b;
+            b = a;
+            a = t1.wrapping_add(t2);
+        }
+        for (x, y) in h.iter_mut().zip([a, b, c, d, e, f, g, hh]) {
+            *x = x.wrapping_add(y);
+        }
+    }
+    let mut out = [0u8; 32];
+    for (chunk, word) in out.chunks_exact_mut(4).zip(h) {
+        chunk.copy_from_slice(&word.to_be_bytes());
+    }
+    out
+}
+
+fn zeros(digest: &[u8]) -> u32 {
+    let mut bits = 0;
+    for byte in digest {
+        if *byte == 0 {
+            bits += 8;
+        } else {
+            return bits + byte.leading_zeros();
+        }
+    }
+    bits
+}
+
+/// A nonce whose SHA-256 of `stats.lapi.sh|<batch>|<day>|<nonce>` starts with
+/// `bits` zero bits, as the service checks it.
+pub fn solve(batch: &str, day: &str, bits: u32) -> String {
+    let prefix = format!("{HOST}|{batch}|{day}|");
+    (0u64..)
+        .map(|n| n.to_string())
+        .find(|nonce| zeros(&sha256(format!("{prefix}{nonce}").as_bytes())) >= bits)
+        .unwrap_or_default()
+}
+
+/// The request's body.
+pub fn body(
+    batch: &str,
+    day: &str,
+    nonce: &str,
+    reason: usize,
+    erased: bool,
+    version: &str,
+) -> String {
+    serde_json::json!({
+        "schema": 1,
+        "batch": batch,
+        "day": day,
+        "nonce": nonce,
+        "reason": REASONS.get(reason).copied().unwrap_or("other"),
+        "erased": erased,
+        "version": version,
+    })
+    .to_string()
+}
+
+/// What an answer means.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Reply {
+    Taken,
+    /// More work asked: the bits, if we do that many.
+    Work(u32),
+    Failed,
+}
+
+pub fn reply(status: u16, body: &str) -> Reply {
+    match status {
+        200..=299 => Reply::Taken,
+        422 => serde_json::from_str::<serde_json::Value>(body)
+            .ok()
+            .filter(|v| v.get("error").and_then(|e| e.as_str()) == Some("work"))
+            .and_then(|v| v.get("bits")?.as_u64())
+            .and_then(|b| u32::try_from(b).ok())
+            .filter(|b| (1..=MAX_BITS).contains(b))
+            .map_or(Reply::Failed, Reply::Work),
+        _ => Reply::Failed,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn hex(d: [u8; 32]) -> String {
+        d.iter().map(|b| format!("{b:02x}")).collect()
+    }
+
+    #[test]
+    fn sha256_gives_the_standard_digests() {
+        assert_eq!(
+            hex(sha256(b"")),
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        );
+        assert_eq!(
+            hex(sha256(b"abc")),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
+        assert_eq!(
+            hex(sha256(
+                b"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"
+            )),
+            "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
+        );
+        let million = vec![b'a'; 1_000_000];
+        assert_eq!(
+            hex(sha256(&million)),
+            "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0"
+        );
+    }
+
+    #[test]
+    fn the_work_is_what_the_service_checks() {
+        let nonce = solve("b", "2026-10-22", 12);
+        let digest = sha256(format!("stats.lapi.sh|b|2026-10-22|{nonce}").as_bytes());
+        assert!(zeros(&digest) >= 12);
+        assert!(nonce.bytes().all(|b| b.is_ascii_digit()));
+        assert_eq!(zeros(&[0, 0, 0x0f, 0xff]), 20);
+    }
+
+    #[test]
+    fn days_and_batches_have_the_services_forms() {
+        assert_eq!(utc_day(0), "1970-01-01");
+        assert_eq!(utc_day(951_782_400), "2000-02-29");
+        assert_eq!(utc_day(1_793_577_599), "2026-11-01");
+        assert_eq!(utc_day(1_793_577_600), "2026-11-02");
+        let id = batch_id(u128::MAX);
+        assert_eq!(id, "ffffffff-ffff-4fff-bfff-ffffffffffff");
+        assert_eq!(batch_id(0), "00000000-0000-4000-8000-000000000000");
+        assert_ne!(batch_id(random_bits()), batch_id(random_bits()));
+    }
+
+    #[test]
+    fn the_question_is_asked_only_while_statistics_are_on() {
+        assert!(asks(None, None));
+        assert!(asks(Some(r#"{"stats":true}"#), None));
+        assert!(asks(Some(r#"{"language":"ru"}"#), None));
+        assert!(asks(Some("{}"), Some(r#"{"schemaVersion":1}"#)));
+        assert!(!asks(Some(r#"{"stats":false}"#), None));
+        assert!(!asks(None, Some(r#"{"schemaVersion":1,"stats":false}"#)));
+        assert!(!asks(Some(r#"{"stats":true}"#), Some(r#"{"stats":false}"#)));
+        // Settings that cannot be read: nobody knows, nothing is asked.
+        for junk in ["", "garbage", "[]", "5", r#"{"stats":"#] {
+            assert!(!asks(Some(junk), None), "{junk:?}");
+        }
+        // A broken choices file does not stop the question once settings say on.
+        assert!(asks(Some(r#"{"stats":true}"#), Some("garbage")));
+    }
+
+    #[test]
+    fn the_version_is_the_launchers_or_nothing() {
+        let v = |t: &str| version(Some(t));
+        assert_eq!(v(r#"{"lastVersion":"0.1.0"}"#), "0.1.0");
+        assert_eq!(v(r#"{"lastVersion":"1.4.0-beta.2"}"#), "1.4.0-beta.2");
+        for junk in [
+            r#"{"lastVersion":"C:\\Users\\Alex"}"#,
+            r#"{"lastVersion":"1.4"}"#,
+            r#"{"lastVersion":"1.4.0-"}"#,
+            r#"{"lastVersion":"1.4.0-Beta"}"#,
+            r#"{"lastVersion":5}"#,
+            r#"{}"#,
+            "garbage",
+        ] {
+            assert_eq!(v(junk), "", "{junk}");
+        }
+        assert_eq!(version(None), "");
+    }
+
+    #[test]
+    fn the_body_and_the_answers_are_read_strictly() {
+        let text = body("b", "2026-11-01", "42", 3, true, "0.1.0");
+        let v: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(v["reason"], "other_launcher");
+        assert_eq!(v["erased"], true);
+        assert_eq!(v["schema"], 1);
+        let v: serde_json::Value =
+            serde_json::from_str(&body("b", "d", "1", 99, false, "")).unwrap();
+        assert_eq!(v["reason"], "other");
+        assert_eq!(reply(204, ""), Reply::Taken);
+        assert_eq!(reply(422, r#"{"error":"work","bits":22}"#), Reply::Work(22));
+        assert_eq!(reply(422, r#"{"error":"work","bits":40}"#), Reply::Failed);
+        assert_eq!(reply(422, r#"{"error":"json"}"#), Reply::Failed);
+        assert_eq!(reply(429, ""), Reply::Failed);
+        assert_eq!(reply(0, ""), Reply::Failed);
+    }
+}

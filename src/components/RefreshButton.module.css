@@ -1,0 +1,28 @@
+/* The arrows turn while the screen asks again. */
+.turning {
+  animation: turn 0.8s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The answer came: the tick in the accent color for a moment. */
+.button[data-stage='done'] {
+  color: var(--color-success-text);
+}
+
+/* Still while asking when motion is off: only dimmed, then the tick. */
+@media (prefers-reduced-motion: reduce) {
+  .turning {
+    animation: none;
+    opacity: 0.55;
+  }
+}
+
+:global(:root[data-motion='off']) .turning {
+  animation: none;
+  opacity: 0.55;
+}

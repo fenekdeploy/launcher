@@ -1,0 +1,678 @@
+package to.fenek.launcher.game
+
+import android.app.Activity
+import android.os.Build
+import android.os.Bundle
+import android.os.Process
+import android.os.SystemClock
+import android.util.Log
+import android.view.InputDevice
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.SurfaceHolder
+import android.view.SurfaceView
+import android.view.WindowManager
+import android.widget.FrameLayout
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import to.fenek.launcher.BuildConfig
+import java.io.File
+
+// The game's screen, in the app's own `:game` process (stage 3c):
+// a full-screen surface, and our Java runtime started in this process by
+// the game host. The process ends with the game.
+//
+// It runs the game the launcher's core kept for it (GameLaunch.kt), else the phone lab's
+// check (android/game/check/GameCheck.java), and takes nothing from whoever started it:
+// the debug APK exports it so the lab can start it with `am start`; the release one does
+// not export it (the_game_activity_is_the_apps_own in src-tauri/tests/security_config.rs).
+class GameActivity : Activity(), SurfaceHolder.Callback {
+  private lateinit var controls: TouchControls
+  private lateinit var capture: MouseCapture
+  private lateinit var gamepad: GamepadControls
+  private lateinit var clipboard: GameClipboard
+  private lateinit var surface: SurfaceView
+  // The start screen until the game's first frame.
+  private var start: GameStart? = null
+  // The run's folder once the launch is read: Stop writes the game's end there.
+  @Volatile private var runDir: File? = null
+  // The game's frame, percent of each side: the whole screen until the launch says.
+  private var framePercent = GameFrame.WHOLE
+  // What the surface was last set to: the screen's size and the percent.
+  private var frameFor = Triple(0, 0, 0)
+  // The screen's refresh rate and steady frames, once the launch is read.
+  private var pace: GamePace? = null
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    if (Build.VERSION.SDK_INT >= 28) {
+      window.attributes.layoutInDisplayCutoutMode =
+        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+    }
+    WindowCompat.setDecorFitsSystemWindows(window, false)
+    WindowInsetsControllerCompat(window, window.decorView).apply {
+      hide(WindowInsetsCompat.Type.systemBars())
+      systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+    }
+    val view = SurfaceView(this)
+    surface = view
+    view.holder.addCallback(this)
+    // The frame follows the screen's size (a rotation, a folding phone opened).
+    view.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> setFrame() }
+    // The touch controls over the game take every touch and the keyboard's focus.
+    controls = TouchControls(this) { event -> mouse(event) }
+    // The touch buttons wait under the start screen until the game draws.
+    controls.visibility = android.view.View.INVISIBLE
+    val starting = GameStart(this) { stopStarting() }
+    start = starting
+    setContentView(FrameLayout(this).apply {
+      addView(view)
+      addView(controls)
+      addView(starting)
+    })
+    controls.requestFocus()
+    // A debug build checks the gyroscope's arithmetic on the phone (GyroChecks in
+    // src/debug): the phone lab's play test reads the line it says. A release build has no
+    // such class.
+    if (BuildConfig.DEBUG) {
+      try {
+        Class.forName("to.fenek.launcher.game.GyroChecks").getMethod("run").invoke(null)
+      } catch (e: ReflectiveOperationException) {
+        Log.w("game", "gyro checks: not run")
+      }
+      try {
+        Class.forName("to.fenek.launcher.game.FrameChecks").getMethod("run").invoke(null)
+      } catch (e: ReflectiveOperationException) {
+        Log.w("game", "frame checks: not run")
+      }
+      try {
+        Class.forName("to.fenek.launcher.game.FpsChecks").getMethod("run").invoke(null)
+      } catch (e: ReflectiveOperationException) {
+        Log.w("game", "fps checks: not run")
+      }
+      try {
+        Class.forName("to.fenek.launcher.game.PointerChecks").getMethod("run").invoke(null)
+      } catch (e: ReflectiveOperationException) {
+        Log.w("game", "pointer checks: not run")
+      }
+      // The lab changes the frame while the game runs (stage 3, FrameLab).
+      try {
+        val onPercent: (Int) -> Unit = { percent -> changeFrame(percent) }
+        Class.forName("to.fenek.launcher.game.FrameLab")
+          .getMethod("watch", android.content.Context::class.java, Function1::class.java)
+          .invoke(null, this, onPercent)
+      } catch (e: ReflectiveOperationException) {
+        Log.w("game", "frame lab: not run")
+      }
+      try {
+        Class.forName("to.fenek.launcher.game.PaceChecks").getMethod("run").invoke(null)
+      } catch (e: ReflectiveOperationException) {
+        Log.w("game", "pace checks: not run")
+      }
+    }
+    capture = MouseCapture(controls, ::button)
+    controls.onGrab = { grabbed -> capture.follow(grabbed) }
+    // Back on Android 13 and newer comes as a back callback, not a key, to an app that
+    // targets Android 16 (predictive back): without its own callback the system would
+    // send the player to the launcher instead of the game's menu.
+    if (Build.VERSION.SDK_INT >= 33) {
+      onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { back() }
+    }
+    gamepad = GamepadControls(this, controls) { x, y, shown -> controls.gamepadCursor(x, y, shown) }
+    // Its settings open from the controls' settings (stage 5).
+    controls.gamepad = gamepad
+    clipboard = GameClipboard(this)
+    if (started) return
+    // Brought back (from the recent apps) after its process ended: the game is gone,
+    // nothing to show. A new game screen has no saved state.
+    if (savedInstanceState != null) {
+      finishAndRemoveTask()
+      return
+    }
+    started = true
+    GameKeep.keep(this, true)
+    Thread({ launch() }, "game-prepare").start()
+  }
+
+  override fun surfaceCreated(holder: SurfaceHolder) {
+    GameHost.setSurface(holder.surface)
+    pace?.surface(holder.surface)
+  }
+
+  /** A new percent for the frame while the game runs: bounded again, set on the UI thread. */
+  fun changeFrame(percent: Int) {
+    runOnUiThread {
+      framePercent = GameFrame.percent(percent)
+      controls.framePercent = framePercent
+      setFrame()
+    }
+  }
+
+  // The surface at the game's frame: Android stretches a smaller one over the
+  // screen, and the host turns the screen's places into the frame's. Set again only when
+  // the screen's size or the percent changed: setting it lays the view out again.
+  private fun setFrame() {
+    val width = surface.width
+    val height = surface.height
+    val now = Triple(width, height, framePercent)
+    if (width <= 0 || height <= 0 || now == frameFor) return
+    frameFor = now
+    val size = GameFrame.size(width, height, framePercent)
+    if (size == null) {
+      GameHost.frame(1f, 1f)
+      surface.holder.setSizeFromLayout()
+    } else {
+      GameHost.frame(size[0].toFloat() / width, size[1].toFloat() / height)
+      surface.holder.setFixedSize(size[0], size[1])
+    }
+    // Numbers only, for the phone lab.
+    Log.i(TAG, "frame: ${size?.get(0) ?: width} ${size?.get(1) ?: height} of $width $height")
+  }
+
+  override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
+    GameHost.setSurface(holder.surface)
+    pace?.surface(holder.surface)
+  }
+
+  override fun surfaceDestroyed(holder: SurfaceHolder) {
+    pace?.surface(null)
+    GameHost.setSurface(null)
+  }
+
+  // The screen's rate and steady frames for this game: the player's choice is the
+  // phone's own, kept by the game screen.
+  private fun startPace(plan: PacePlan, run: File?) {
+    val kept = getSharedPreferences(GamePace.PREFS, MODE_PRIVATE)
+    val started = GamePace(this, plan, run)
+    started.choice = kept.getString(GamePace.CHOICE, null) ?: PaceRules.AUTO
+    controls.pace = started
+    pace = started
+    started.start()
+    if (surface.holder.surface.isValid) started.surface(surface.holder.surface)
+  }
+
+  // The game keeps running while the player is in the launcher or elsewhere, silent.
+  override fun onStart() {
+    super.onStart()
+    gamepad.start()
+    clipboard.start()
+    if (started) GameHost.sound(openal(), true)
+  }
+
+  override fun onStop() {
+    gamepad.stop()
+    clipboard.stop()
+    if (started) GameHost.sound(openal(), false)
+    super.onStop()
+  }
+
+  private fun openal() = "${applicationInfo.nativeLibraryDir}/libopenal.so"
+
+  override fun onWindowFocusChanged(hasFocus: Boolean) {
+    super.onWindowFocusChanged(hasFocus)
+    GameHost.focus(hasFocus)
+    // Android lets go of a captured mouse with the focus: back in the game, it takes it again.
+    capture.follow(hasFocus && GameHost.grabbed())
+  }
+
+  override fun onDestroy() {
+    pace?.stop()
+    if (isFinishing) {
+      GameKeep.keep(this, false)
+      GameHost.close()
+    }
+    super.onDestroy()
+  }
+
+  // Back, whichever way the system sends it (a key, the back callback, onBackPressed;
+  // some phones send two of them for one press, so a second within 400 ms is the same
+  // press): it closes the touch controls editor keeping nothing, else it is the game's
+  // Escape. A keyboard's Escape goes the same way: Android 16 also hands it to the back
+  // callback, and the game would get it twice, closing its menu and opening it again.
+  private var lastBack = 0L
+
+  private fun back() {
+    val now = SystemClock.uptimeMillis()
+    if (now - lastBack < 400) return
+    lastBack = now
+    if (controls.editingNow()) {
+      controls.cancelEditing()
+    } else {
+      GameHost.key(KeyEvent.KEYCODE_BACK, 0, 0)
+      GameHost.key(KeyEvent.KEYCODE_BACK, 1, 0)
+    }
+  }
+
+  @Deprecated("Back before Android 13, and where the app is not given the back callback")
+  override fun onBackPressed() = back()
+
+  // Keys to the game; the volume and the system's own keys stay the system's.
+  override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+    if (gamepad.key(event)) return true
+    if (event.keyCode == KeyEvent.KEYCODE_BACK || event.keyCode == KeyEvent.KEYCODE_ESCAPE) {
+      if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) back()
+      return true
+    }
+    if (event.isSystem) return super.dispatchKeyEvent(event)
+    // A keyboard of its own (a Chromebook's, a tablet's cover): the touch buttons step aside.
+    if (event.action == KeyEvent.ACTION_DOWN && event.device?.let { !it.isVirtual && it.keyboardType == InputDevice.KEYBOARD_TYPE_ALPHABETIC } == true) {
+      controls.desk = true
+    }
+    when (event.action) {
+      KeyEvent.ACTION_DOWN -> {
+        // The player pastes: only then does the game get the system's clipboard.
+        if (event.keyCode == KeyEvent.KEYCODE_V && event.isCtrlPressed && event.repeatCount == 0) clipboard.paste()
+        GameHost.key(event.keyCode, if (event.repeatCount > 0) 2 else 0, event.metaState)
+        val codepoint = event.getUnicodeChar(event.metaState)
+        if (codepoint > 0) GameHost.text(codepoint)
+      }
+      KeyEvent.ACTION_UP -> GameHost.key(event.keyCode, 1, event.metaState)
+      KeyEvent.ACTION_MULTIPLE ->
+        event.characters?.codePoints()?.limit(256)?.forEach { GameHost.text(it) }
+    }
+    return true
+  }
+
+  // A gamepad's sticks and triggers.
+  override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean =
+    gamepad.motion(event) || super.dispatchGenericMotionEvent(event)
+
+  private fun mouse(event: MotionEvent): Boolean {
+    if (!event.isFromSource(InputDevice.SOURCE_MOUSE)) return false
+    capture.at(event.x, event.y)
+    controls.desk = true
+    when (event.actionMasked) {
+      MotionEvent.ACTION_HOVER_MOVE, MotionEvent.ACTION_MOVE -> GameHost.pointer(2, 1, 0, event.x, event.y)
+      MotionEvent.ACTION_BUTTON_PRESS -> GameHost.pointer(0, 1, button(event.actionButton), event.x, event.y)
+      MotionEvent.ACTION_BUTTON_RELEASE -> GameHost.pointer(1, 1, button(event.actionButton), event.x, event.y)
+      MotionEvent.ACTION_SCROLL ->
+        GameHost.scroll(event.getAxisValue(MotionEvent.AXIS_HSCROLL), event.getAxisValue(MotionEvent.AXIS_VSCROLL))
+    }
+    return true
+  }
+
+  private fun button(android: Int): Int =
+    when (android) {
+      MotionEvent.BUTTON_SECONDARY -> 1
+      MotionEvent.BUTTON_TERTIARY -> 2
+      MotionEvent.BUTTON_BACK -> 3
+      MotionEvent.BUTTON_FORWARD -> 4
+      else -> 0
+    }
+
+  // The words of the skins mod's state file; none when it is missing, too long or not
+  // plain words.
+  private fun stateIn(file: File): Set<String> =
+    try {
+      if (!file.isFile || file.length() > 64) {
+        emptySet()
+      } else {
+        file.readText(Charsets.US_ASCII).trim().split(' ').filter { it.isNotEmpty() && it.all { c -> c in 'a'..'z' } }.toSet()
+      }
+    } catch (e: java.io.IOException) {
+      emptySet()
+    } catch (e: SecurityException) {
+      emptySet()
+    }
+
+  private fun slotsIn(file: File): GameSlots? =
+    try {
+      if (!file.isFile || file.length() > GameSlots.MOST_BYTES) null else GameSlots.from(file.readText(Charsets.US_ASCII))
+    } catch (e: java.io.IOException) {
+      null
+    } catch (e: SecurityException) {
+      null
+    }
+
+  private fun launch() {
+    // A game the launcher's core started, else the phone lab's check.
+    val game =
+      try {
+        GameLaunch.take(this)
+      } catch (e: Exception) {
+        Log.e(TAG, "the launch is not right: ${e.javaClass.simpleName}")
+        runOnUiThread { finish() }
+        return
+      }
+    game?.let { written(File(it.run, "game.pid"), "${Process.myPid()}\n") }
+    runDir = game?.run
+    // The phone lab's check (no launch) has no installation to show.
+    if (game == null) {
+      runOnUiThread { leaveStart() }
+    } else {
+      runOnUiThread { if (!isDestroyed) start?.show(game.title, game.facts, game.cover, game.touch) }
+      watchFirstFrame()
+    }
+    runOnUiThread { if (!isDestroyed) startPace(game?.pace ?: PacePlan(), game?.run) }
+    game?.let {
+      runOnUiThread {
+        framePercent = it.resolution
+        controls.framePercent = framePercent
+        setFrame()
+        controls.words = it.touch
+        // A percent the player sets in "Controls" (stage 6) draws the game at once,
+        // and stays the installation's own: the core reads the run's `resolution` after
+        // the game, a number only.
+        val chosen = File(it.run, "resolution")
+        controls.onFramePercent = { percent ->
+          changeFrame(percent)
+          val kept = GameFrame.percent(percent)
+          Thread { written(chosen, "$kept\n") }.start()
+        }
+        // Which scheme and ready layout the player plays with, for the launcher's anonymous
+        // counts (stage 5): two known words in the run's folder, nothing else.
+        val used = File(it.run, "touch-used")
+        controls.onLayout = { word -> Thread { written(used, "$word\n") }.start() }
+        controls.options = File(it.dir, "options.txt")
+        controls.onInvite = { GameWorld.toWorlds(this) }
+      }
+      // "Invite friends" in the menus while the game plays its own world, on a phone that
+      // may keep it for friends (stage 15): game.json is looked at every two seconds.
+      val share = if (it.hosts) GameWorld.shareOf(this, it.jvm) else null
+      if (share != null) {
+        Thread(
+            {
+              while (!isFinishing && !isDestroyed) {
+                val own = GameWorld.own(share)
+                runOnUiThread { controls.invitable = own }
+                try {
+                  Thread.sleep(2_000)
+                } catch (e: InterruptedException) {
+                  break
+                }
+              }
+            },
+            "game-world",
+          )
+          .apply { isDaemon = true }
+          .start()
+      }
+      // The buttons by the player's state (stage 4): the skins mod writes what the
+      // player could see for themselves to the run's `touch` file; read four times a
+      // second, at most 64 bytes of known words.
+      // Where an open container's slots are comes the same way, in `slots`.
+      val touch = File(it.run, "touch")
+      val slotsFile = File(it.run, "slots")
+      Thread(
+          {
+            var said: Set<String>? = null
+            var slotsSaid: GameSlots? = null
+            while (!isFinishing && !isDestroyed) {
+              val now = stateIn(touch)
+              if (now != said) {
+                said = now
+                runOnUiThread { controls.state = now }
+              }
+              val slots = slotsIn(slotsFile)
+              if (slots != slotsSaid) {
+                slotsSaid = slots
+                runOnUiThread { controls.slots = slots }
+              }
+              try {
+                Thread.sleep(250)
+              } catch (e: InterruptedException) {
+                break
+              }
+            }
+          },
+          "game-touch",
+        )
+        .apply { isDaemon = true }
+        .start()
+      // How hard the phone had it, for the launcher's anonymous counts: the worst
+      // heat and memory of the game so far, two known words in the run's `phone-state`,
+      // written when they get worse. Looked at every five seconds, counter on or off.
+      val strain = File(it.run, FpsMeter.STRAIN_FILE)
+      Thread(
+          {
+            val meter = FpsMeter(this)
+            var heat = 0
+            var low = false
+            var said = ""
+            while (!isFinishing && !isDestroyed) {
+              meter.strain()
+              // The debug build says what the counter counts, over the five seconds since
+              // the last look, for the phone lab to hold against SurfaceFlinger.
+              if (BuildConfig.DEBUG) {
+                Log.i(TAG, "fps counter: ${"%.1f".format(java.util.Locale.ROOT, meter.fiveSeconds())}")
+              }
+              heat = maxOf(heat, meter.heat)
+              low = low || meter.lowMemory
+              val word = FpsMeter.strainWords(heat, low)
+              if (word != said) {
+                said = word
+                written(strain, "$word\n")
+              }
+              try {
+                Thread.sleep(5_000)
+              } catch (e: InterruptedException) {
+                break
+              }
+            }
+          },
+          "game-strain",
+        )
+        .apply { isDaemon = true }
+        .start()
+    }
+    val files =
+      try {
+        GameFiles.prepare(this)
+      } catch (e: Exception) {
+        Log.e(TAG, "the game's files are not right: ${e.javaClass.simpleName}")
+        null
+      }
+    if (files == null) {
+      Log.e(TAG, "this build carries no game engine")
+      fail(game, game?.touch?.filesDamaged ?: TouchWords().filesDamaged)
+      return
+    }
+    val natives = applicationInfo.nativeLibraryDir
+    val home = File(filesDir, "game-home").apply { mkdirs() }
+    // The data folder a Linux desktop has (XDG, $HOME/.local/share): lwjgl3ify stops
+    // without it, to write a hidden .desktop entry there, which stays in the app's own.
+    File(home, ".local/share").mkdirs()
+    val shaders = File(filesDir, "mobileglues").apply { mkdirs() }
+    // The engine's LWJGL 2 layer (lwjglx) only for an LWJGL 2 game (and the self-check):
+    // a loader's module layer (NeoForge, Forge) takes every jar of the classpath as a
+    // module, and lwjglx's org.lwjgl packages would clash with LWJGL 3's own.
+    // On the APK's Java 25 the flattened jars (lwjgl/, android/game/build.sh); the
+    // downloaded Javas 8, 17 and 21 take theirs from the multi-release ones (lwjgl-mr/),
+    // as on a computer.
+    val java = game?.java ?: 25
+    val lwjgl = if (java >= 25) "lwjgl" else "lwjgl-mr"
+    val engineJars = File(files, lwjgl).listFiles().orEmpty().toList()
+      .filter { game == null || game.lwjgl2 || !it.name.startsWith("lwjgl-lwjglx") }
+    val checkJars = if (game == null) File(files, "check").listFiles().orEmpty().toList() else listOf()
+    // A loader's ASM older than 9.8 cannot read Java 25's classes: the engine's takes its
+    // place (GameLaunch.newerAsm, android/game/build.sh). On Java 8 an asm-all older than
+    // 5 cannot read the engine's LWJGL: asm-all 5.0.4 takes its place (olderAsmAll). The
+    // Javas 17 and 21 run the loader's own ASM, as on a computer.
+    val asm = File(files, "asm")
+    val asm8 = File(files, "asm8")
+    val swap: (List<String>) -> List<String> = when {
+      java >= 25 -> { paths -> GameLaunch.newerAsm(paths, asm) }
+      java == 8 -> { paths -> GameLaunch.olderAsmAll(paths, asm8) }
+      else -> { paths -> paths }
+    }
+    val gameClasspath = swap(game?.classpath.orEmpty())
+    val modulePath = swap(game?.modulePath.orEmpty())
+    // Java 8 carries Caciocavallo (android/jre/8/build.sh, stage 5): AWT without a
+    // screen, so the versions before 1.6, which launchwrapper opens as an applet in a
+    // Frame, have a window to put it in, and old mods that ask AWT for the screen or the
+    // clipboard get an answer. The game still draws through LWJGL on this activity's
+    // surface. The runtime's own folder, checked in GameLaunch.javaHomeOk.
+    val cacio = game?.javaHome?.takeIf { java == 8 }?.let { File(it, "lib/cacio.jar") }?.takeIf { it.isFile }
+    val classpath = ((engineJars + checkJars).filter { it.name.endsWith(".jar") }.sortedBy { it.name }.map { it.path } +
+      listOfNotNull(cacio?.path) + gameClasspath).joinToString(":")
+    val awtOptions =
+      if (cacio == null) listOf()
+      else listOf(
+        "-Djava.awt.headless=false",
+        "-Dawt.toolkit=net.java.openjdk.cacio.ctc.CTCToolkit",
+        "-Djava.awt.graphicsenv=net.java.openjdk.cacio.ctc.CTCGraphicsEnvironment",
+      )
+    val environment = arrayOf(
+      "MG_DIR_PATH=${shaders.path}",
+      "HOME=${home.path}",
+      "TMPDIR=${cacheDir.path}",
+      // The window stand-in loads this OpenGL's EGL (android/game/glfw); gl4es reads no
+      // precompiled shader archive from a folder.
+      "LAUNCHER_GL=${game?.renderer ?: "mobileglues"}",
+      // Our Mesa's libraries for zink (stage 8), checked by the core for this game:
+      // the window stand-in loads them from here by their full paths.
+      "LAUNCHER_MESA=${game?.mesaHome?.let { File(it, "lib").path } ?: ""}",
+      "LIBGL_NOPSA=1",
+      // A Java 8 game (1.16 and older) waits in its frame while its screen is away,
+      // drawing nothing into the stand-in surface (android/game/glfw): classic quits on
+      // the GL error Mali gives there. A newer game keeps going, as a host of friends.
+      "LAUNCHER_HIDDEN=${if (java == 8) "pause" else "run"}",
+      // An LWJGL 2 game is told a new window size on more than one poll (android/game/glfw).
+      "LAUNCHER_LWJGL2=${if (game?.lwjgl2 == true) "1" else "0"}",
+    )
+    // The game's own options first: these come last and win.
+    val hostOptions = listOf(
+      "-Djava.class.path=$classpath",
+      // Libraries by name only from the APK's own, read-only folder.
+      "-Djava.library.path=$natives",
+      "-Dorg.lwjgl.librarypath=$natives",
+      // The engine carries no jemalloc.
+      "-Dorg.lwjgl.system.allocator=system",
+      "-Dorg.lwjgl.egl.explicitInit=true",
+      "-Djava.io.tmpdir=${cacheDir.path}",
+      "-Duser.home=${home.path}",
+      "-XX:-UsePerfData",
+      "-XX:+DisableAttachMechanism",
+    ) + awtOptions
+    val options =
+      if (game == null) {
+        hostOptions + listOf(
+          "-Dorg.lwjgl.opengl.explicitInit=true",
+          "-Dorg.lwjgl.openal.explicitInit=true",
+          "-Xms64m",
+          "-Xmx512m",
+        )
+      } else {
+        // The game makes OpenGL and OpenAL itself: LWJGL takes them by these names.
+        game.jvm + hostOptions + listOf(
+          "-Dorg.lwjgl.opengl.libname=$natives/lib${game.renderer}.so",
+          "-Dorg.lwjgl.openal.libname=$natives/libopenal.so",
+          // Vulkan through the SDL3 stand-in, which hands the system's driver on
+          // and keeps the game's surface on the activity's window (android/game/sdl).
+          "-Dorg.lwjgl.vulkan.libname=$natives/libSDL3.so",
+        ) + (if (modulePath.isEmpty()) listOf() else listOf("--module-path=${modulePath.joinToString(":")}"))
+      }
+    val code = GameHost.start(
+      (game?.javaHome ?: File(files, "jre")).path,
+      environment,
+      options.toTypedArray(),
+      game?.main ?: "GameCheck",
+      game?.args.orEmpty().toTypedArray(),
+      game?.dir?.path,
+      game?.run?.path,
+      game == null || BuildConfig.DEBUG,
+    )
+    if (code != 0) {
+      Log.e(TAG, "the game did not start")
+      fail(game, game?.touch?.javaStartFailed ?: TouchWords().javaStartFailed)
+    }
+  }
+
+  // The start screen goes once the game has drawn in two quarter seconds (GameHost.frames):
+  // Mojang's own loading screen, or the game itself, then shows with the touch buttons.
+  private fun watchFirstFrame() {
+    Thread(
+        {
+          val raw = IntArray(FpsMeter.SLICES * 2)
+          // The game's output (gamehost.c, game.out): when it stops growing for a long
+          // while before the first frame, the start screen says the game is not responding.
+          val output = runDir?.let { File(it, "game.out") }
+          var size = -1L
+          var grew = SystemClock.uptimeMillis()
+          var said = false
+          while (!isFinishing && !isDestroyed) {
+            val now = SystemClock.uptimeMillis()
+            val length = output?.length() ?: 0L
+            if (length != size) {
+              size = length
+              grew = now
+            }
+            val quiet = GameStart.quietFor(now, grew)
+            if (quiet != said) {
+              said = quiet
+              Log.i(TAG, if (quiet) "start screen: not responding" else "start screen: responding")
+              runOnUiThread { start?.quiet = quiet }
+            }
+            val filled =
+              try {
+                GameHost.frames(raw)
+              } catch (e: UnsatisfiedLinkError) {
+                0
+              }
+            if (GameStart.drawn(raw, filled)) {
+              runOnUiThread { leaveStart() }
+              break
+            }
+            try {
+              Thread.sleep(250)
+            } catch (e: InterruptedException) {
+              break
+            }
+          }
+        },
+        "game-start",
+      )
+      .apply { isDaemon = true }
+      .start()
+  }
+
+  private fun leaveStart() {
+    val shown = start ?: return
+    start = null
+    controls.visibility = android.view.View.VISIBLE
+    controls.requestFocus()
+    shown.leave { (shown.parent as? android.view.ViewGroup)?.removeView(shown) }
+    Log.i(TAG, "start screen: gone")
+  }
+
+  // Stop on the start screen: the game ends as if the player had quit it (exit code 0),
+  // and the launcher gets its screen back. A game that was not responding ends with code
+  // 1, so the launcher shows its card with the game's log.
+  private fun stopStarting() {
+    Log.i(TAG, "start screen: stopped")
+    val run = runDir
+    val code = if (start?.quiet == true) 1 else 0
+    Thread {
+      if (run != null) written(File(run, "game.exit"), "$code\n")
+      runOnUiThread {
+        GameKeep.keep(this, false)
+        finishAndRemoveTask()
+        Process.killProcess(Process.myPid())
+      }
+    }.start()
+  }
+
+  // The launcher learns why from the run's folder; the process then ends.
+  private fun fail(game: GameLaunch?, why: String) {
+    if (game != null) {
+      written(File(game.run, "game.out"), "$why\n")
+      written(File(game.run, "game.exit"), "2\n")
+    }
+    runOnUiThread {
+      finish()
+      if (game != null) Process.killProcess(Process.myPid())
+    }
+  }
+
+  private fun written(file: File, text: String) {
+    if (!RunFile.now(file, text)) Log.e(TAG, "the run's folder cannot be written")
+  }
+
+  companion object {
+    private const val TAG = "game"
+    // One game per process: the game host cannot start a second VM.
+    @Volatile private var started = false
+  }
+}

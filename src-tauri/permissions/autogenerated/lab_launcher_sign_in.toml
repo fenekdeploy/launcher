@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-lab-launcher-sign-in"
+description = "Enables the lab_launcher_sign_in command without any pre-configured scope."
+commands.allow = ["lab_launcher_sign_in"]
+
+[[permission]]
+identifier = "deny-lab-launcher-sign-in"
+description = "Denies the lab_launcher_sign_in command without any pre-configured scope."
+commands.deny = ["lab_launcher_sign_in"]

@@ -1,0 +1,14 @@
+/* Pixel pictures of the Worlds screen (WorldsHero, WorldIconFallback): they scale with
+   their box and stay crisp. The box they sit in clips their corners. */
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

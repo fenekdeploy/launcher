@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-bisect-dismiss"
+description = "Enables the bisect_dismiss command without any pre-configured scope."
+commands.allow = ["bisect_dismiss"]
+
+[[permission]]
+identifier = "deny-bisect-dismiss"
+description = "Denies the bisect_dismiss command without any pre-configured scope."
+commands.deny = ["bisect_dismiss"]

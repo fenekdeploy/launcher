@@ -1,0 +1,669 @@
+/* Bringing in an installation (variant 2): a place to drop a folder or zip with a
+   crafting grid of what moves over, then the same window for checking and copying. */
+
+/* One size for every step: the steps on top, the step's content, its buttons below.
+   Short windows give up the fixed height rather than scroll the whole dialog. */
+.frame {
+  --frame-size: min(29.5rem, calc(100vh - 9rem));
+
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-4);
+  min-block-size: var(--frame-size);
+}
+
+/* Other launchers found on this computer make the first step taller: every step
+   keeps that size. */
+.frame[data-places] {
+  --frame-size: min(33.75rem, calc(100vh - 9rem));
+}
+
+/* Many builds, and one build from its check to done: the window keeps its size and the
+   lists scroll inside it. */
+.frame[data-many] {
+  block-size: var(--frame-size);
+}
+
+.steps {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.steps li {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+}
+
+.stepBar {
+  block-size: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+}
+
+.steps li[data-past] .stepBar {
+  background: var(--color-accent-soft);
+}
+
+.steps li[aria-current] {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.steps li[aria-current] .stepBar {
+  background: var(--color-accent);
+}
+
+.body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.body.fill {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  overflow-y: auto;
+}
+
+.body.fill > * {
+  flex: none;
+}
+
+.body.fill > ul {
+  flex: 0 1 auto;
+  min-block-size: 0;
+}
+
+.zone {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4) calc(var(--space-4) + var(--space-1));
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+  text-align: center;
+  transition:
+    border-color var(--motion-duration) ease-out,
+    background var(--motion-duration) ease-out;
+}
+
+.zone[data-over='true'] {
+  border-style: solid;
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.craft {
+  display: grid;
+  grid-template-columns: repeat(3, 2.5rem);
+  gap: var(--space-1);
+  padding: calc(var(--space-1) + 0.125rem);
+  border-radius: var(--radius-sm);
+  background: var(--color-border);
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 4px;
+  background: var(--color-surface);
+}
+
+.cell svg {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+}
+
+.cell.middle {
+  color: var(--color-accent-text);
+  background: var(--color-accent-soft);
+}
+
+.cell.middle svg {
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+}
+
+.zone[data-over='true'] .cell.middle {
+  color: var(--color-accent-contrast);
+  background: var(--color-accent);
+}
+
+.say {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.zone[data-over='true'] .say {
+  color: var(--color-accent-text);
+}
+
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.picks[data-away='true'] {
+  visibility: hidden;
+}
+
+.or,
+.label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.fits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--space-1) + 0.125rem);
+}
+
+.foot {
+  display: flex;
+  align-self: end;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.safe {
+  display: flex;
+  flex: 1 1 14rem;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.safe svg {
+  flex: none;
+  color: var(--color-accent-text);
+}
+
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* What is brought in: the same card from the check to the end. */
+.source {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+}
+
+.who {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.who strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.facts {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: calc(var(--space-1) + 0.125rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts li {
+  padding: 0.0625rem 0.625rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.note {
+  display: flex;
+  align-items: start;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.note svg {
+  flex: none;
+  margin-block-start: 0.125rem;
+}
+
+.note[data-tone='warning'] {
+  color: var(--color-warning-text);
+}
+
+/* Copying: the bench fills a cell at a time, the installation comes out on the right. */
+.work {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.bench {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.bench .cell {
+  background: var(--color-surface-sunken);
+}
+
+.bench .cell[data-on] {
+  background: var(--color-surface);
+}
+
+.work[data-stopped] .cell[data-on] svg {
+  opacity: 0.45;
+}
+
+.to {
+  color: var(--color-text-muted);
+}
+
+[dir='rtl'] .to {
+  transform: scaleX(-1);
+}
+
+.slot {
+  display: grid;
+  place-items: center;
+  inline-size: 4rem;
+  block-size: 4rem;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+}
+
+.slot[data-on] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.meter {
+  display: grid;
+  gap: calc(var(--space-1) + 0.125rem);
+  inline-size: 100%;
+}
+
+.meterHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+}
+
+.work[data-stopped] .meterHead strong {
+  color: var(--color-warning-text);
+}
+
+.work[data-stopped] progress::-webkit-progress-value {
+  background: var(--color-warning-text);
+}
+
+.work[data-stopped] progress::-moz-progress-bar {
+  background: var(--color-warning-text);
+}
+
+.doneLine {
+  display: flex;
+  align-items: start;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+}
+
+.doneLine svg {
+  flex: none;
+  color: var(--color-accent-text);
+}
+
+.small {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* Other launchers found on this computer, under the drop place. */
+.places {
+  display: grid;
+  gap: calc(var(--space-1) + 0.125rem);
+}
+
+.cap {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.placeList {
+  display: grid;
+  max-block-size: 8.25rem;
+  margin: 0;
+  overflow: auto;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  list-style: none;
+}
+
+.place,
+.srcLine {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) calc(var(--space-2) + 0.125rem);
+}
+
+.place {
+  padding-block: 0.3125rem;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.place:last-child {
+  border-block-end: 0;
+}
+
+.place .who {
+  grid-auto-flow: column;
+  justify-content: start;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+/* A phone: the name above its line. */
+@media (max-width: 30rem) {
+  .place .who {
+    grid-auto-flow: row;
+    gap: 2px;
+  }
+}
+
+.srcLine {
+  grid-template-columns: auto minmax(0, 1fr);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+}
+
+/* The builds of a launcher's folder. */
+.listBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-inline: calc(var(--space-2) + 0.125rem);
+}
+
+.allBox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.packs,
+.queue,
+.results {
+  display: grid;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  list-style: none;
+}
+
+.packs li,
+.results li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) calc(var(--space-2) + 0.125rem);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.packs li:last-child,
+.results li:last-child,
+.queue li:last-child {
+  border-block-end: 0;
+}
+
+.packPick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  cursor: pointer;
+}
+
+.packs li[data-off] .packName {
+  opacity: 0.6;
+}
+
+.packName {
+  display: grid;
+  flex: 1;
+  gap: 0.1875rem;
+  min-inline-size: 0;
+}
+
+.packName strong {
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.packLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--space-1) + 0.125rem);
+}
+
+.mini {
+  flex: none;
+  inline-size: auto;
+  max-inline-size: 9rem;
+  block-size: 2rem;
+  font-size: var(--font-size-xs);
+}
+
+.total {
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Copying one after another. */
+.queueHead {
+  overflow: hidden;
+  min-inline-size: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.queue li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.3125rem calc(var(--space-2) + 0.125rem);
+  border-block-end: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+}
+
+.queueName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.queueState {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.queue li[data-state='done'] .queueState {
+  color: var(--color-accent-text);
+}
+
+.queue li[data-state='now'] {
+  background: var(--color-accent-soft);
+}
+
+.queue li[data-state='now'] .queueName,
+.queue li[data-state='now'] .queueState {
+  font-weight: 600;
+}
+
+.queue li[data-state='now'] .queueState {
+  color: var(--color-accent-text);
+}
+
+.queue li[data-state='failed'] .queueState,
+.queue li[data-state='halt'] .queueState {
+  color: var(--color-warning-text);
+}
+
+.queue li[data-state='waiting'] > :first-child {
+  opacity: 0.55;
+}
+
+/* The result. */
+.doneHead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-soft);
+}
+
+.doneMark {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.doneHead[data-bad] {
+  background: var(--color-warning-bg);
+}
+
+.doneHead[data-bad] .doneMark {
+  background: var(--color-warning-text);
+  color: var(--color-surface);
+}
+
+.results li[data-bad] {
+  background: var(--color-warning-bg);
+}
+
+.warnLine {
+  display: flex;
+  align-items: start;
+  gap: var(--space-1);
+  color: var(--color-warning-text);
+  font-size: var(--font-size-xs);
+}
+
+.warnLine svg {
+  flex: none;
+  margin-block-start: 0.0625rem;
+}
+
+/* The report on the check and done steps takes what is left of the window, its list
+   scrolling. */
+.reportFill {
+  --report-list-max: none;
+
+  display: flex;
+  flex: 0 1 auto !important;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-block-size: 0;
+}
+
+.reportFill > :first-child {
+  min-block-size: 0;
+}

@@ -1,0 +1,846 @@
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { mockIPC } from '@tauri-apps/api/mocks';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { CrashDiagnosis, CrashKind, RunSummary } from '../../lib/contracts';
+import { loadLanguage, setLanguage } from '../../lib/strings';
+import { instanceFixture } from '../../test/fixtures';
+import { crashText } from '../diagnostics/crashText';
+import { CrashHelp } from './CrashHelp';
+
+/** Opens "What to do", behind "?" after the cause. */
+function whatToDo(): void {
+  fireEvent.click(screen.getByRole('button', { name: 'Help: What to do' }));
+}
+
+/** The card's actions in order, without its "⋯" and the "?" buttons. */
+function actionNames(): string[] {
+  return screen
+    .getAllByRole('button')
+    .map((b) => b.textContent)
+    .filter((name) => name.trim() !== '' && name !== 'Installation actions');
+}
+
+/** Presses an entry of the crash card's "⋯". */
+function fromMenu(name: string): void {
+  fireEvent.click(screen.getByRole('button', { name: 'Installation actions' }));
+  fireEvent.click(screen.getByRole('menuitem', { name }));
+}
+
+const diagnosis: CrashDiagnosis = {
+  kind: 'out_of_memory',
+  details: { area: 'Java heap space', memory: '2048', suggested: '4096', exitCode: '-1' },
+  evidence: ['java.lang.OutOfMemoryError: Java heap space'],
+  suspects: ['Alex’s Mobs (alexsmobs)'],
+  report: 'crash-2026-10-18_12.21.54-client.txt',
+  actions: ['memory_settings', 'open_crash_reports', 'open_mods'],
+  notes: [
+    {
+      kind: 'mod_for_other_loader',
+      details: { file: 'sodium-fabric-0.5.13.jar', loader: 'Fabric' },
+    },
+  ],
+};
+
+const run: RunSummary & { diagnosis: CrashDiagnosis } = {
+  runId: 'run-1',
+  kind: 'game',
+  instanceId: 'i-1',
+  state: 'failed',
+  startedAt: '2026-10-18T12:00:00Z',
+  endedAt: '2026-10-18T12:01:00Z',
+  exitCode: -1,
+  durationMs: 60000,
+  drainTimedOut: false,
+  outputTail: [],
+  outputLinesDropped: 0,
+  loggingDegraded: false,
+  error: null,
+  signal: null,
+  diagnosis,
+  server: null,
+};
+
+const kinds: CrashKind[] = [
+  'jvm_option',
+  'heap_unavailable',
+  'java_too_old',
+  'java_too_new',
+  'missing_dependency',
+  'wrong_dependency_version',
+  'wrong_minecraft_version',
+  'loader_too_old',
+  'incompatible_mods',
+  'duplicate_mods',
+  'mod_for_other_loader',
+  'corrupt_mod_file',
+  'corrupt_config',
+  'mixin_failed',
+  'mod_failed_to_load',
+  'optifine_conflict',
+  'out_of_memory',
+  'pack_needs_memory',
+  'system_memory',
+  'killed',
+  'opengl_unsupported',
+  'graphics_driver',
+  'overlay',
+  'native_crash',
+  'missing_native_library',
+  'broken_installation',
+  'disk_full',
+  'file_access',
+  'world_load_failed',
+  'ticking_entity',
+  'ticking_block_entity',
+  'server_hang',
+  'debug_crash',
+  'game_crash',
+  'terminated',
+  'console_question',
+  'phone_memory',
+  'phone_graphics',
+  'phone_crash',
+  'unknown',
+];
+
+const full: Record<string, string> = {
+  option: '-XX:+NoSuchFlag',
+  options: '-Xmx96M',
+  memory: '2048',
+  suggested: '4096',
+  required: '21',
+  found: '17',
+  mod: 'Create',
+  modId: 'create',
+  dependency: 'Fabric API',
+  dependencyId: 'fabric-api',
+  count: '3',
+  files: 'a.jar, b.jar',
+  file: 'a.jar',
+  loader: 'Fabric',
+  place: 'mods',
+  error: '65542',
+  module: 'nvoglv64.dll',
+  vendor: 'nvidia',
+  program: 'RTSSHooks64',
+  signal: 'SIGSEGV',
+  library: 'liblwjgl.so',
+  description: 'Ticking entity',
+  exception: 'java.lang.NullPointerException',
+  entity: 'minecraft:zombie',
+  block: 'create:press',
+  position: '1, 2, 3',
+  seconds: '60',
+  exitCode: '1',
+};
+
+describe('CrashHelp', () => {
+  afterEach(() => {
+    setLanguage('en');
+  });
+
+  it('explains the cause, offers its actions and shows the evidence', () => {
+    const calls: { cmd: string; args: unknown }[] = [];
+    mockIPC((cmd, args) => {
+      calls.push({ cmd, args });
+      return null;
+    });
+    const onEditSettings = vi.fn();
+    render(
+      <CrashHelp
+        instance={instanceFixture({ id: 'i-1' })}
+        run={run}
+        onEditSettings={onEditSettings}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    const region = screen.getByRole('region', { name: 'Why the game stopped' });
+    // Under the installation's name (h3) on Installations.
+    expect(screen.getByRole('heading', { name: 'Why the game stopped' })).toHaveProperty(
+      'tagName',
+      'H4',
+    );
+    expect(region).toHaveTextContent('The game ran out of memory');
+    expect(region).toHaveTextContent('The game used up all 2048 MiB it was given.');
+    // What to do waits behind "?" after the cause.
+    expect(screen.queryByText(/4096 MiB is a good start/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Help: What to do' }));
+    expect(screen.getByRole('tooltip')).toHaveTextContent('4096 MiB is a good start');
+    expect(region).toHaveTextContent('Mods the crash report points at: Alex’s Mobs (alexsmobs)');
+    expect(region).toHaveTextContent(
+      'sodium-fabric-0.5.13.jar is a Fabric mod, so this installation’s loader skips it.',
+    );
+    expect(region).toHaveTextContent(
+      'Exit code -1 · Crash report: crash-2026-10-18_12.21.54-client.txt',
+    );
+    expect(region).toHaveTextContent('java.lang.OutOfMemoryError: Java heap space');
+    fireEvent.click(screen.getByRole('button', { name: 'Memory settings' }));
+    expect(onEditSettings).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Open crash reports' }));
+    expect(calls.find((c) => c.cmd === 'open_instance_folder')?.args).toMatchObject({
+      request: { payload: { instanceId: 'i-1', folder: 'crash-reports' } },
+    });
+    // "Did it help?" waits for a fix the launcher made itself.
+    expect(region).not.toHaveTextContent('Did this explanation help?');
+    // The report to the developers is in the card's "⋯".
+    fireEvent.click(within(region).getByRole('button', { name: 'Installation actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Send a report to the developers' }));
+    expect(screen.getByRole('dialog', { name: 'Report to the developers' })).toBeVisible();
+    expect(calls.find((c) => c.cmd === 'preview_crash_report')?.args).toEqual({
+      subject: { type: 'game', runId: 'run-1', instanceId: 'i-1' },
+    });
+  });
+
+  it('names the antivirus only when the game could not check its connections', () => {
+    mockIPC(() => null);
+    const { rerender } = render(
+      <CrashHelp
+        instance={instanceFixture({ id: 'i-1' })}
+        run={run}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    const region = screen.getByRole('region', { name: 'Why the game stopped' });
+    expect(region).not.toHaveTextContent('antivirus');
+    rerender(
+      <CrashHelp
+        instance={instanceFixture({ id: 'i-1' })}
+        run={{ ...run, untrusted: true }}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    expect(region).toHaveTextContent(
+      'Also found: Your antivirus is stopping the game from seeing skins and servers',
+    );
+    expect(region).toHaveTextContent('add Java to the exceptions for HTTPS');
+  });
+
+  it('opens the site’s page of the cause, in the launcher’s language', async () => {
+    const calls: { cmd: string; args: unknown }[] = [];
+    mockIPC((cmd, args) => {
+      calls.push({ cmd, args });
+      if (cmd === 'open_crash_help' && calls.filter((c) => c.cmd === cmd).length > 1)
+        throw new Error('refused');
+      return null;
+    });
+    render(
+      <CrashHelp
+        instance={instanceFixture({ id: 'i-1' })}
+        run={run}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    fromMenu('More on the site');
+    expect(calls.find((c) => c.cmd === 'open_crash_help')?.args).toEqual({
+      kind: 'out_of_memory',
+      language: 'en',
+    });
+    // A refusal shows, not a silent button.
+    fromMenu('More on the site');
+    expect(await screen.findByRole('alert')).toBeVisible();
+  });
+
+  it('offers the mod the game needs from the catalog, and only when it has one', async () => {
+    const missing: CrashDiagnosis = {
+      ...diagnosis,
+      kind: 'wrong_dependency_version',
+      details: { mod: 'Iris', dependency: 'Sodium', dependencyId: 'sodium', required: '0.6' },
+      notes: [],
+      actions: ['update_mod', 'open_mods'],
+    };
+    const calls: { cmd: string; args: unknown }[] = [];
+    let answer: unknown = {
+      modId: 'sodium',
+      projectId: 'p-1',
+      title: 'Sodium',
+      icon: null,
+      versionId: 'v-2',
+      number: '0.6.0',
+      installed: 'mods/sodium-0.5.jar',
+      replaces: null,
+    };
+    mockIPC((cmd, args) => {
+      calls.push({ cmd, args });
+      if (cmd === 'mods_fix') return answer;
+      if (cmd === 'mods_plan') {
+        return {
+          items: [],
+          missing: [],
+          conflicts: [],
+          misfit: null,
+          totalBytes: 0,
+          approval: null,
+          turnOn: [],
+          problems: [],
+          instead: null,
+        };
+      }
+      return null;
+    });
+    const view = (
+      <CrashHelp
+        instance={instanceFixture({ id: 'i-1' })}
+        run={{ ...run, diagnosis: missing }}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />
+    );
+    const { unmount } = render(view);
+    // Asked about the mod the loader named; the plan opens on a click.
+    fireEvent.click(await screen.findByRole('button', { name: 'Update Sodium' }));
+    expect(calls.find((c) => c.cmd === 'mods_fix')?.args).toEqual({
+      instanceId: 'i-1',
+      modId: 'sodium',
+    });
+    expect(await screen.findByRole('dialog')).toBeVisible();
+    expect(calls.find((c) => c.cmd === 'mods_plan')?.args).toMatchObject({
+      payload: { instanceId: 'i-1', version: 'v-2', replaces: null },
+    });
+    unmount();
+
+    // Nothing better in the catalog: only the folder.
+    answer = null;
+    render(view);
+    await waitFor(() => {
+      expect(calls.filter((c) => c.cmd === 'mods_fix')).toHaveLength(2);
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.getByRole('button', { name: 'Open mods folder' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /^(Update|Install) / })).toBeNull();
+  });
+
+  it('offers to put back the mods and worlds from before a change', async () => {
+    const calls: { cmd: string; args: unknown }[] = [];
+    mockIPC((cmd, args) => {
+      calls.push({ cmd, args });
+      if (cmd === 'mods_restore_point')
+        return {
+          at: 1_790_000_000,
+          until: 1_790_604_800,
+          ranWell: false,
+          whole: false,
+          worlds: ['Home'],
+          changed: [],
+          withoutWorlds: false,
+        };
+      if (cmd === 'mods_restore_old')
+        return { files: 4, worlds: ['Home'], lost: [], whole: false, reinstall: false };
+      return null;
+    });
+    render(
+      <CrashHelp
+        instance={instanceFixture({ id: 'i-1' })}
+        run={run}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Put back as it was' }));
+    expect(await screen.findByText(/The mods and worlds are back to how/)).toBeVisible();
+    const undo = calls.find((c) => c.cmd === 'mods_restore_old')?.args as {
+      request: { payload: unknown };
+    };
+    expect(undo.request.payload).toEqual({ instanceId: 'i-1', worlds: true });
+    expect(screen.queryByRole('button', { name: 'Put back as it was' })).toBeNull();
+  });
+
+  it('fixes in one click: turns the mod off and back on, gives memory, puts in Java', async () => {
+    const calls: { cmd: string; args: unknown }[] = [];
+    mockIPC((cmd, args) => {
+      calls.push({ cmd, args });
+      if (cmd === 'mods_kept_at') return null;
+      if (cmd === 'repair_instance') return { operationId: 'op-1', requestId: 'r', kind: 'repair' };
+      return null;
+    });
+    const payloads = (cmd: string) =>
+      calls
+        .filter((c) => c.cmd === cmd)
+        .map((c) => (c.args as { request: { payload: unknown } }).request.payload);
+    const mixin: CrashDiagnosis = {
+      ...diagnosis,
+      kind: 'mixin_failed',
+      details: { modId: 'broken' },
+      notes: [],
+      actions: ['disable_mod', 'open_mods'],
+      fix: { disable: 'broken-1.0.jar' },
+    };
+    const instance = instanceFixture({ id: 'i-1' });
+    const { unmount } = render(
+      <CrashHelp
+        instance={instance}
+        run={{ ...run, diagnosis: mixin }}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Turn off broken-1.0.jar' }));
+    expect(await screen.findByText(/broken-1\.0\.jar is off/)).toBeVisible();
+    expect(payloads('mods_set_enabled')).toEqual([
+      { instanceId: 'i-1', path: 'mods/broken-1.0.jar', enabled: false },
+    ]);
+    expect(screen.queryByRole('button', { name: 'Turn off broken-1.0.jar' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Turn it back on' }));
+    expect(await screen.findByText('broken-1.0.jar is on again.')).toBeVisible();
+    expect(payloads('mods_set_enabled')[1]).toEqual({
+      instanceId: 'i-1',
+      path: 'mods/broken-1.0.jar.disabled',
+      enabled: true,
+    });
+    unmount();
+
+    const oom: CrashDiagnosis = {
+      ...diagnosis,
+      actions: ['raise_memory', 'memory_settings'],
+      fix: { memoryMib: 6144 },
+    };
+    const second = render(
+      <CrashHelp
+        instance={instance}
+        run={{ ...run, diagnosis: oom }}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Give the game 6.0 GiB' }));
+    expect(await screen.findByText(/The game now has 6\.0 GiB of memory/)).toBeVisible();
+    expect(payloads('update_instance_settings')).toEqual([
+      { instanceId: 'i-1', maxHeapMib: 6144, resolution: instance.resolution, memoryAuto: false },
+    ]);
+    second.unmount();
+
+    const java: CrashDiagnosis = {
+      ...diagnosis,
+      kind: 'java_too_old',
+      details: { required: '21', found: '17' },
+      notes: [],
+      actions: ['install_java', 'java_settings'],
+      fix: { javaMajor: 21 },
+    };
+    render(
+      <CrashHelp
+        instance={instance}
+        run={{ ...run, diagnosis: java }}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Install Java 21' }));
+    expect(await screen.findByText(/The repair is installing Java 21/)).toBeVisible();
+    expect(payloads('use_launcher_java')).toEqual([{ instanceId: 'i-1', major: 21 }]);
+    expect(calls.map((c) => c.cmd)).toContain('repair_instance');
+  });
+
+  it('shows the team’s known solution in place of the general advice, its button first', async () => {
+    const calls: { cmd: string; args: unknown }[] = [];
+    mockIPC((cmd, args) => {
+      calls.push({ cmd, args });
+      if (cmd === 'crash_solution')
+        return {
+          text: 'GeckoLib 4.2 breaks with this pack: turn it off until 4.3.',
+          lang: 'en',
+          action: 'disable_mod',
+          disable: 'geckolib-4.2.jar',
+          mod: 'geckolib',
+        };
+      return null;
+    });
+    const instance = instanceFixture({ id: 'i-1' });
+    const solved: CrashDiagnosis = {
+      ...diagnosis,
+      notes: [],
+      signature: 'out_of_memory:heap',
+    };
+    render(
+      <CrashHelp
+        instance={instance}
+        run={{ ...run, diagnosis: solved }}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    await screen.findByRole('button', { name: 'Turn off geckolib' });
+    whatToDo();
+    expect(
+      await screen.findByText('GeckoLib 4.2 breaks with this pack: turn it off until 4.3.'),
+    ).toBeVisible();
+    expect(screen.getByText(/Solution from the launcher team/)).toBeVisible();
+    expect(screen.queryByText(crashText(solved).fix)).toBeNull();
+    const buttons = actionNames();
+    expect(buttons[0]).toBe('Turn off geckolib');
+    expect(JSON.stringify(calls.find((c) => c.cmd === 'crash_solution')?.args)).toContain(
+      'out_of_memory:heap',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Turn off geckolib' }));
+    await waitFor(() => {
+      expect(JSON.stringify(calls.filter((c) => c.cmd === 'mods_set_enabled'))).toContain(
+        'mods/geckolib-4.2.jar',
+      );
+    });
+  });
+
+  it('keeps the general advice when no solution is known or the crash has no signature', async () => {
+    const asked: string[] = [];
+    mockIPC((cmd) => {
+      asked.push(cmd);
+      return null;
+    });
+    const instance = instanceFixture({ id: 'i-1' });
+    const { unmount } = render(
+      <CrashHelp
+        instance={instance}
+        run={{ ...run, diagnosis: { ...diagnosis, signature: 'out_of_memory:heap' } }}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    await waitFor(() => {
+      expect(asked).toContain('crash_solution');
+    });
+    whatToDo();
+    expect(screen.getByText(crashText(diagnosis).fix)).toBeVisible();
+    expect(screen.queryByText(/Solution from the launcher team/)).toBeNull();
+    unmount();
+    asked.length = 0;
+    render(
+      <CrashHelp
+        instance={instance}
+        run={{ ...run, diagnosis }}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(asked).not.toContain('crash_solution');
+  });
+
+  it('asks the AI helper only on the press, and shows its checked answer', async () => {
+    const calls: { cmd: string; args: unknown }[] = [];
+    let answer: unknown = {
+      outcome: 'answer',
+      cause: 'Sodium could not prepare the world with this Iris. Turn Sodium off.',
+      lang: 'en',
+      action: 'disable_mod',
+      disable: 'sodium-0.6.jar',
+      mod: 'sodium',
+    };
+    mockIPC((cmd, args) => {
+      calls.push({ cmd, args });
+      if (cmd === 'crash_ask') return answer;
+      return null;
+    });
+    const instance = instanceFixture({ id: 'i-1' });
+    const unknown: CrashDiagnosis = {
+      ...diagnosis,
+      kind: 'unknown',
+      details: {},
+      actions: ['open_crash_reports'],
+      notes: [],
+      signature: 'unknown:x',
+    };
+    const view = render(
+      <CrashHelp
+        instance={instance}
+        run={{ ...run, diagnosis: unknown }}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    const ask = await screen.findByRole('button', { name: 'Ask the helper' });
+    expect(
+      screen.getByText(
+        'Only the error lines from the log and your mod list are sent. Your nick and file paths aren’t.',
+      ),
+    ).toBeVisible();
+    expect(calls.some((c) => c.cmd === 'crash_ask')).toBe(false);
+    fireEvent.click(ask);
+    expect(
+      await screen.findByText(
+        'Sodium could not prepare the world with this Iris. Turn Sodium off.',
+      ),
+    ).toBeVisible();
+    expect(calls.find((c) => c.cmd === 'crash_ask')?.args).toEqual({
+      instanceId: 'i-1',
+      runId: 'run-1',
+      kind: 'unknown',
+      signature: 'unknown:x',
+      language: 'en',
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Turn off sodium' }));
+    await waitFor(() => {
+      expect(JSON.stringify(calls.filter((c) => c.cmd === 'mods_set_enabled'))).toContain(
+        'mods/sodium-0.6.jar',
+      );
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Yes' }));
+    expect(await screen.findByText('Thanks for letting us know.')).toBeVisible();
+    expect(calls.find((c) => c.cmd === 'send_explanation_feedback')?.args).toEqual({
+      kind: 'unknown',
+      signature: 'unknown:x',
+      helpful: true,
+      helper: true,
+    });
+    view.unmount();
+
+    // The day's questions spent: signing in is offered, then asking again.
+    answer = { outcome: 'limit', signedIn: false };
+    const again = render(
+      <CrashHelp
+        instance={instance}
+        run={{ ...run, runId: 'run-2', diagnosis: unknown }}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Ask the helper' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign in' }));
+    expect(calls.some((c) => c.cmd === 'launcher_account_open')).toBe(true);
+    expect(await screen.findByRole('button', { name: 'Ask the helper' })).toBeVisible();
+    // Busy: the offer stays, with a warning.
+    answer = { outcome: 'busy' };
+    fireEvent.click(screen.getByRole('button', { name: 'Ask the helper' }));
+    expect(
+      await screen.findByText('The helper is busy right now. Try again later or send a report.'),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Ask the helper' })).toBeEnabled();
+    again.unmount();
+
+    // Not for a cause the launcher explains, nor beside a known solution.
+    render(
+      <CrashHelp
+        instance={instance}
+        run={{ ...run, diagnosis }}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.queryByRole('button', { name: 'Ask the helper' })).toBeNull();
+  });
+
+  it('says when the helper did not take the crash', async () => {
+    mockIPC((cmd) => (cmd === 'crash_ask' ? { outcome: 'report' } : null));
+    render(
+      <CrashHelp
+        instance={instanceFixture({ id: 'i-1' })}
+        run={{
+          ...run,
+          diagnosis: { ...diagnosis, kind: 'game_crash', notes: [], signature: 'game_crash:x' },
+        }}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Ask the helper' }));
+    expect(
+      await screen.findByText(
+        'The helper couldn’t figure out this crash. Send a report and we’ll look into it ourselves.',
+      ),
+    ).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Ask the helper' })).toBeNull();
+  });
+
+  it('starts the game again on the other backend in one click', async () => {
+    const calls: { cmd: string; args: unknown }[] = [];
+    mockIPC((cmd, args) => {
+      calls.push({ cmd, args });
+      return null;
+    });
+    const instance = instanceFixture({ id: 'i-1' });
+    const plays: string[] = [];
+    const failed: CrashDiagnosis = {
+      ...diagnosis,
+      kind: 'opengl_unsupported',
+      details: { api: 'vulkan', backend: 'vulkan' },
+      notes: [],
+      suspects: [],
+      report: null,
+      actions: ['switch_graphics', 'open_game_folder'],
+      fix: { graphics: 'opengl' },
+    };
+    render(
+      <CrashHelp
+        instance={instance}
+        run={{ ...run, diagnosis: failed }}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+        onPlay={(id) => plays.push(id)}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Start on OpenGL' }));
+    expect(await screen.findByText(/now starts on OpenGL/)).toBeVisible();
+    const saved = calls
+      .filter((c) => c.cmd === 'update_instance_settings')
+      .map((c) => (c.args as { request: { payload: unknown } }).request.payload);
+    expect(saved).toEqual([
+      {
+        instanceId: 'i-1',
+        maxHeapMib: instance.maxHeapMib,
+        resolution: instance.resolution,
+        graphics: 'opengl',
+      },
+    ]);
+    expect(plays).toEqual(['i-1']);
+    expect(screen.queryByRole('button', { name: 'Start on OpenGL' })).toBeNull();
+  });
+
+  it('offers compatibility mode first to a card without OpenGL', async () => {
+    const calls: { cmd: string; args: unknown }[] = [];
+    mockIPC((cmd, args) => {
+      calls.push({ cmd, args });
+      return null;
+    });
+    const instance = instanceFixture({ id: 'i-1', compat: {} });
+    const plays: string[] = [];
+    const failed: CrashDiagnosis = {
+      ...diagnosis,
+      kind: 'opengl_unsupported',
+      details: {},
+      notes: [],
+      suspects: [],
+      report: null,
+      actions: ['compat_mode', 'open_game_folder'],
+      fix: { compat: 'fast' },
+    };
+    render(
+      <CrashHelp
+        instance={instance}
+        run={{ ...run, diagnosis: failed }}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+        onPlay={(id) => plays.push(id)}
+      />,
+    );
+    // The driver first, the mode when there is no newer one.
+    whatToDo();
+    expect(screen.getByText(/Install the latest driver from your graphics/)).toBeVisible();
+    const buttons = actionNames();
+    expect(buttons[0]).toBe('Launch in compatibility mode');
+    fireEvent.click(screen.getByRole('button', { name: 'Launch in compatibility mode' }));
+    expect(await screen.findByText(/Compatibility mode is on/)).toBeVisible();
+    const saved = calls
+      .filter((c) => c.cmd === 'update_instance_settings')
+      .map((c) => (c.args as { request: { payload: unknown } }).request.payload);
+    expect(saved).toEqual([
+      {
+        instanceId: 'i-1',
+        maxHeapMib: instance.maxHeapMib,
+        resolution: instance.resolution,
+        compat: true,
+      },
+    ]);
+    expect(plays).toEqual(['i-1']);
+    expect(screen.queryByRole('button', { name: 'Launch in compatibility mode' })).toBeNull();
+  });
+
+  it('says LLVMpipe is next, without a button, when Direct3D 12 failed', () => {
+    mockIPC(() => null);
+    const failed: CrashDiagnosis = {
+      ...diagnosis,
+      kind: 'graphics_driver',
+      details: {},
+      notes: [],
+      suspects: [],
+      report: null,
+      actions: ['compat_mode', 'open_game_folder'],
+      fix: { compat: 'software', compatRetry: true },
+    };
+    render(
+      <CrashHelp
+        instance={instanceFixture({ id: 'i-1', compat: { on: true } })}
+        run={{ ...run, diagnosis: failed }}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    expect(screen.getByText(/Fast rendering couldn’t open the game,/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Launch in compatibility mode' })).toBeNull();
+    expect(screen.queryByText(/Install the latest driver from your graphics/)).toBeNull();
+  });
+
+  it('names Vulkan too when the game tried it (26.x)', async () => {
+    for (const [tag, vulkan] of [
+      ['en', 'Vulkan'],
+      ['ru', 'Vulkan'],
+      ['ar', 'Vulkan'],
+    ] as const) {
+      setLanguage(tag === 'en' ? 'en' : await loadLanguage(tag));
+      const both = crashText({ kind: 'opengl_unsupported', details: { api: 'vulkan' } }).cause;
+      expect(both, tag).toContain(vulkan);
+      expect(both, tag).not.toMatch(/GLFW/);
+      const old = crashText({ kind: 'opengl_unsupported', details: { error: '65542' } }).cause;
+      expect(old, tag).not.toContain('Vulkan');
+      expect(old, tag).toContain('65542');
+    }
+    setLanguage('en');
+  });
+
+  it('sends memory set in the JVM options to those options', async () => {
+    for (const tag of ['en', 'ru', 'ar'] as const) {
+      setLanguage(tag === 'en' ? 'en' : await loadLanguage(tag));
+      const set = crashText({
+        kind: 'out_of_memory',
+        details: { options: '-Xms48M -Xmx96M', memory: '96', suggested: '3072' },
+      });
+      expect(set.cause, tag).toContain('-Xmx96M');
+      expect(set.cause, tag).toContain('96');
+      expect(set.fix, tag).toContain('-Xms48M -Xmx96M');
+      expect(set.fix, tag).toContain('3072');
+      const slider = crashText({
+        kind: 'out_of_memory',
+        details: { memory: '2048', suggested: '4096' },
+      });
+      expect(slider.fix, tag).not.toContain('JVM');
+      const heap = crashText({ kind: 'heap_unavailable', details: { options: '-Xms4G -Xmx1G' } });
+      expect(heap.cause, tag).toContain('-Xms4G -Xmx1G');
+      expect(heap.fix, tag).toContain('-Xms4G -Xmx1G');
+    }
+    setLanguage('en');
+  });
+
+  it('has a sentence for every cause in every language, with or without details', async () => {
+    for (const tag of ['en', 'ru', 'ar']) {
+      setLanguage(tag === 'en' ? 'en' : await loadLanguage(tag));
+      for (const kind of kinds) {
+        // Without details nothing breaks; with them, every value is used.
+        for (const [details, unused] of [
+          [{}, /crash\.kinds|\{/],
+          [full, /\bnone\b|crash\.kinds|\{/],
+        ] as const) {
+          const text = crashText({ kind, details });
+          for (const part of [text.title, text.cause, text.fix]) {
+            expect(part, `${tag} ${kind}`).not.toMatch(unused);
+            expect(part.length).toBeGreaterThan(5);
+          }
+        }
+      }
+    }
+  });
+});

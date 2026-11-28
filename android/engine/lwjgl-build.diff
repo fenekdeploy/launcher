@@ -1,0 +1,51 @@
+diff --git a/build.xml b/build.xml
+index 07522e737..005b23602 100644
+--- a/build.xml
++++ b/build.xml
+@@ -571,6 +571,14 @@
+             <exclude name="org/lwjgl/glfw/GLFWVulkan.java" unless:true="${binding.vulkan}"/>
+         </compileBinding>
+ 
++        <compileBinding binding="lwjglx">
++            <classpath>
++                <pathelement path="${bin.lwjgl}/glfw"/>
++                <pathelement path="${bin.lwjgl}/openal"/>
++                <pathelement path="${bin.lwjgl}/opengl"/>
++            </classpath>
++        </compileBinding>
++
+         <compileBinding binding="ktx">
+             <classpath>
+                 <pathelement path="${bin.lwjgl}/vulkan"/>
+@@ -1599,7 +1607,8 @@
+             <release-module name="core" native-library="lwjgl" title="Core"/>
+ 
+             <!-- Create a copy of the core module without the FFM backend -->
+-            <sequential if:set="jdk25">
++            <sequential if:set="dontRunThisBecauseItsNotUsed">
++            <!-- <sequential if:set="jdk25"> -->
+                 <jar destfile="${release}/lwjgl/lwjgl-unsafe.jar" level="9" index="true" indexmetainf="true" filesetmanifest="merge">
+                     <zipfileset src="${release}/lwjgl/lwjgl.jar">
+                         <exclude name="META-INF/INDEX.LIST" />
+@@ -1846,6 +1855,9 @@
+         <!-- LMDB -->
+         <release-module name="lmdb" native-library="lwjgl_lmdb" title="LMDB" if:true="${binding.lmdb}"/>
+ 
++        <!-- LWJGLX -->
++        <release-module name="lwjglx" title="LWJGLX" if:true="${binding.lwjglx}"/>
++
+         <!-- lz4 -->
+         <release-module name="lz4" native-library="lwjgl_lz4" title="lz4" if:true="${binding.lz4}"/>
+ 
+diff --git a/modules/lwjgl/core/src/main/c/linux/liburing/include/liburing/compat.h b/modules/lwjgl/core/src/main/c/linux/liburing/include/liburing/compat.h
+index 62acf60a..5e706745 100644
+--- a/modules/lwjgl/core/src/main/c/linux/liburing/include/liburing/compat.h
++++ b/modules/lwjgl/core/src/main/c/linux/liburing/include/liburing/compat.h
+@@ -26,6 +26,7 @@ struct open_how {
+ 	uint64_t	resolve;
+ };
+ #endif
++#endif
+ 
+ #ifndef BLOCK_URING_CMD_DISCARD
+ #define BLOCK_URING_CMD_DISCARD                        _IO(0x12, 0)

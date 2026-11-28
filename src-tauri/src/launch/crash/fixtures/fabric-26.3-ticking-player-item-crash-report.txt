@@ -1,0 +1,121 @@
+---- Minecraft Crash Report ----
+// My bad.
+
+Time: 2026-11-15 13:35:48
+Description: Ticking player
+
+java.lang.IllegalStateException: Launcher game test breaks this clock on purpose
+	at knot//to.fenek.gametest.core.Breaks.thrown(Breaks.java:50)
+	at knot//net.minecraft.world.item.ItemStack.handler$zzc002$launchergametest$break(ItemStack.java:1216)
+	at knot//net.minecraft.world.item.ItemStack.inventoryTick(ItemStack.java)
+	at knot//net.minecraft.world.entity.player.Inventory.tick(Inventory.java:254)
+	at knot//net.minecraft.world.entity.player.Player.aiStep(Player.java:484)
+	at knot//net.minecraft.world.entity.LivingEntity.tick(LivingEntity.java:2886)
+	at knot//net.minecraft.world.entity.player.Player.tick(Player.java:276)
+	at knot//net.minecraft.server.level.ServerPlayer.doTick(ServerPlayer.java:740)
+	at knot//net.minecraft.server.network.ServerGamePacketListenerImpl.tickPlayer(ServerGamePacketListenerImpl.java:345)
+	at knot//net.minecraft.server.network.ServerGamePacketListenerImpl.tick(ServerGamePacketListenerImpl.java:320)
+	at knot//net.minecraft.network.Connection.tick(Connection.java:368)
+	at knot//net.minecraft.server.network.ServerConnectionListener.tick(ServerConnectionListener.java:175)
+	at knot//net.minecraft.server.MinecraftServer.tickConnection(MinecraftServer.java:1158)
+	at knot//net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1127)
+	at knot//net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:980)
+	at knot//net.minecraft.client.server.IntegratedServer.tickServer(IntegratedServer.java:139)
+	at knot//net.minecraft.server.MinecraftServer.processPacketsAndTick(MinecraftServer.java:1013)
+	at knot//net.minecraft.client.server.IntegratedServer.processPacketsAndTick(IntegratedServer.java:107)
+	at knot//net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:752)
+	at knot//net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:310)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- Head --
+Thread: Server thread
+Stacktrace:
+	at knot//to.fenek.gametest.core.Breaks.thrown(Breaks.java:50)
+	at knot//net.minecraft.world.item.ItemStack.handler$zzc002$launchergametest$break(ItemStack.java:1216)
+	at knot//net.minecraft.world.item.ItemStack.inventoryTick(ItemStack.java)
+	at knot//net.minecraft.world.entity.player.Inventory.tick(Inventory.java:254)
+	at knot//net.minecraft.world.entity.player.Player.aiStep(Player.java:484)
+	at knot//net.minecraft.world.entity.LivingEntity.tick(LivingEntity.java:2886)
+	at knot//net.minecraft.world.entity.player.Player.tick(Player.java:276)
+
+-- Player being ticked --
+Details:
+	Entity Type: minecraft:player (net.minecraft.server.level.ServerPlayer)
+	Entity ID: 9
+	Entity Name: GT_hd256
+	Entity's Exact location: -1.50, 82.00, -5.50
+	Entity's Block location: World: (-2,82,-6), Section: (at 14,2,10 in -1,5,-1; chunk contains blocks -16,-64,-16 to -1,319,-1), Region: (-1,-1; contains chunks -32,-32 to -1,-1, blocks -512,-64,-512 to -1,319,-1)
+	Entity's Momentum: 0.00, -0.08, 0.00
+	Entity's Passengers: []
+	Entity's Vehicle: null
+Stacktrace:
+	at knot//net.minecraft.server.level.ServerPlayer.doTick(ServerPlayer.java:740)
+	at knot//net.minecraft.server.network.ServerGamePacketListenerImpl.tickPlayer(ServerGamePacketListenerImpl.java:345)
+	at knot//net.minecraft.server.network.ServerGamePacketListenerImpl.tick(ServerGamePacketListenerImpl.java:320)
+	at knot//net.minecraft.network.Connection.tick(Connection.java:368)
+	at knot//net.minecraft.server.network.ServerConnectionListener.tick(ServerConnectionListener.java:175)
+	at knot//net.minecraft.server.MinecraftServer.tickConnection(MinecraftServer.java:1158)
+	at knot//net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1127)
+	at knot//net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:980)
+	at knot//net.minecraft.client.server.IntegratedServer.tickServer(IntegratedServer.java:139)
+	at knot//net.minecraft.server.MinecraftServer.processPacketsAndTick(MinecraftServer.java:1013)
+	at knot//net.minecraft.client.server.IntegratedServer.processPacketsAndTick(IntegratedServer.java:107)
+	at knot//net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:752)
+	at knot//net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:310)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+
+-- System Details --
+Details:
+	Minecraft Version: 26.3
+	Minecraft Version ID: 26.3
+	Operating System: Linux (amd64) version 6.18.44-fc-v470
+	Java Version: 25.0.1, Microsoft
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode), Microsoft
+	Memory: 279222312 bytes (266 MiB) / 778043392 bytes (742 MiB) up to 4294967296 bytes (4096 MiB)
+	Memory (heap): init: 512MiB, used: 472MiB, committed: 742MiB, max: 4096MiB
+	Memory (non-heap): init: 007MiB, used: 218MiB, committed: 221MiB, max: 000MiB
+	CPUs: 4
+	Processor Vendor: GenuineIntel
+	Processor Name: Intel(R) Xeon(R) Processor @ 2.30GHz
+	Identifier: Intel64 Family 6 Model 173 Stepping 1
+	Microarchitecture: unknown
+	Frequency (GHz): 2.30
+	Number of physical packages: 1
+	Number of physical CPUs: 4
+	Number of logical CPUs: 4
+	Graphics card #0 name: unknown
+	Graphics card #0 vendor: unknown
+	Graphics card #0 VRAM (MiB): 0.00
+	Graphics card #0 deviceId: unknown
+	Graphics card #0 versionInfo: unknown
+	Virtual memory max (MiB): 8043.84
+	Virtual memory used (MiB): 6072.33
+	Swap memory total (MiB): 0.00
+	Swap memory used (MiB): 0.00
+	Space in storage for jna.tmpdir (MiB): available: 18142.62, total: 258019.61
+	Space in storage for org.lwjgl.system.SharedLibraryExtractPath (MiB): available: 18142.62, total: 258019.61
+	Space in storage for io.netty.native.workdir (MiB): available: 18142.62, total: 258019.61
+	Space in storage for java.io.tmpdir (MiB): available: 18142.62, total: 258019.61
+	Space in storage for workdir (MiB): available: 18142.62, total: 258019.61
+	Operating System Version: GNU/Linux Ubuntu 24.04.5 LTS (Noble Numbat) build 6.18.44-fc-v470
+	Process Elevated: true
+	Process Loads: Uptime: 33s, user: 78s (236.90%), kernel: 3s (8.54%), total: 81s (245.44%)
+	Process Virtual Size (MiB): 9398.34
+	Process Resident Size (MiB): 2110.15
+	JVM Flags: 4 total; -Xmx4096M -Xms512M -XX:StackShadowPages=32 -Xbootclasspath/a:<data>/instances/15588c4d-2d74-4a54-9792-2bbbd8217bb5/runs/cf95936d-02a2-4ed6-880b-3e890c90df01/entry
+	Debug Flags: 0 total; 
+	Server Running: true
+	Player Count: 1 / 8; [ServerPlayer['GT_hd256'/9, l='ServerLevel[gametest]', x=-1.50, y=82.00, z=-5.50]]
+	Active Data Packs: vanilla
+	Available Data Packs: minecart_improvements, redstone_experiments, trade_rebalance, vanilla
+	Enabled Feature Flags: minecraft:vanilla
+	World Generation: Stable
+	World Seed: 20261020
+	Suppressed Exceptions: ~~NONE~~
+	Type: Integrated Server
+	Is Modded: Definitely; Client brand changed to 'fabric'; Server brand changed to 'fabric'
+	Launched Version: fabric-loader-0.20.1-26.3

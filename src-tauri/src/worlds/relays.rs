@@ -1,0 +1,395 @@
+//! The relays of worlds with friends by region, and this computer's round
+//! trips to them (ADAPTATION A5).
+//!
+//! A guest reaches the host through a relay only while the host is connected
+//! there, so the host keeps an endpoint on each relay (its gates). Both sides
+//! time each relay; the worlds service gives every guest the host's gate
+//! whose relay makes the shortest way between the two, and keeps the host's
+//! times to itself. The list comes from the service, so a relay in a new
+//! region needs no new launcher; a direct path, when the networks allow one,
+//! is still taken over any relay.
+
+use std::collections::BTreeMap;
+use std::time::{Duration, Instant};
+
+use iroh::RelayUrl;
+
+use super::joining;
+
+/// Relays a list names at most, as the service allows.
+pub const MOST: usize = 8;
+/// Times are measured again after this.
+const FRESH: Duration = Duration::from_secs(5 * 60);
+/// Requests to each relay: the first also opens the connection, so only the
+/// later ones are counted.
+const PROBES: usize = 4;
+const PROBE_TIMEOUT: Duration = Duration::from_secs(2);
+/// The first request opens the connection: name, TCP and TLS, whose certificate check
+/// on a phone can fetch a revocation list first. It took up to 1.2 s on the lab's phones
+/// more than [`PROBE_TIMEOUT`] left once in a while, so they were never timed.
+/// It is not counted, so it may take longer.
+const FIRST_TIMEOUT: Duration = Duration::from_secs(8);
+/// A round trip longer than this is not counted.
+pub const MAX_MS: u32 = 10_000;
+/// "Check again" measures anew at most this often.
+pub const AGAIN_EVERY: Duration = Duration::from_secs(15);
+
+/// One relay, by the address the service lists it with (the key of every
+/// time sent back) and as iroh reads it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Relay {
+    pub name: String,
+    pub url: RelayUrl,
+}
+
+/// The relay a test build was made for, or relay.lapi.sh.
+pub fn default_list() -> Vec<Relay> {
+    joining::relay_url()
+        .ok()
+        .map(|url| Relay {
+            name: url.as_str().trim_end_matches('/').to_owned(),
+            url,
+        })
+        .into_iter()
+        .collect()
+}
+
+/// Whether a test build set its own relay; it then uses that one only.
+pub fn test_build() -> bool {
+    option_env!("LAUNCHER_RELAY_URL").is_some_and(|u| !u.trim().is_empty())
+}
+
+/// The relays of a list from the service: HTTPS addresses of our domain,
+/// each once, at most [`MOST`]; the first is the default. An empty or junk
+/// list gives the default relay.
+pub fn parse(listed: &[String]) -> Vec<Relay> {
+    let mut relays: Vec<Relay> = Vec::new();
+    for relay in listed.iter().take(MOST).filter_map(|name| ours(name)) {
+        if !relays.iter().any(|r| r.name == relay.name) {
+            relays.push(relay);
+        }
+    }
+    if relays.is_empty() {
+        default_list()
+    } else {
+        relays
+    }
+}
+
+/// A relay by the address the service names it with, when it is an HTTPS
+/// address of our domain.
+pub fn ours(name: &str) -> Option<Relay> {
+    let host = name.strip_prefix("https://").unwrap_or_default();
+    let fits = name.len() <= 200
+        && (host == "lapi.sh" || host.ends_with(".lapi.sh"))
+        && host
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'.' || b == b'-');
+    let url = fits.then(|| name.parse::<RelayUrl>().ok()).flatten()?;
+    Some(Relay {
+        name: name.to_owned(),
+        url,
+    })
+}
+
+/// Milliseconds to each relay, by the relay's listed address.
+pub type Times = BTreeMap<String, u32>;
+
+/// Where a relay stands, as the service lists it, for the interface's map:
+/// the city's code (the interface names it in each language) and the source
+/// name, the country and the point.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Place {
+    /// Three lowercase letters, such as `fra`.
+    pub code: String,
+    /// The city as the service names it, for a code the interface does not know.
+    pub name: String,
+    /// ISO 3166-1 alpha-2, such as `DE`.
+    pub country: String,
+    pub lat: f64,
+    pub lon: f64,
+}
+
+impl Place {
+    fn fits(&self) -> bool {
+        let name = self.name.chars().count();
+        self.code.len() == 3
+            && self.code.bytes().all(|b| b.is_ascii_lowercase())
+            && (1..=40).contains(&name)
+            && self.name.trim() == self.name
+            && self
+                .name
+                .chars()
+                .all(|c| c.is_alphabetic() || matches!(c, ' ' | '-' | '.' | '\''))
+            && self.country.len() == 2
+            && self.country.bytes().all(|b| b.is_ascii_uppercase())
+            && self.lat.is_finite()
+            && self.lon.is_finite()
+            && (-90.0..=90.0).contains(&self.lat)
+            && (-180.0..=180.0).contains(&self.lon)
+    }
+}
+
+/// Places by the relay's listed address.
+pub type Places = BTreeMap<String, Place>;
+
+/// The places the service gave for `relays`: only listed relays, only sane
+/// places; anything else is left out, and the relay keeps no point.
+pub fn places(relays: &[Relay], listed: &serde_json::Value) -> Places {
+    let Some(listed) = listed.as_object() else {
+        return Places::new();
+    };
+    relays
+        .iter()
+        .filter_map(|relay| {
+            let place: Place = serde_json::from_value(listed.get(&relay.name)?.clone()).ok()?;
+            place.fits().then(|| (relay.name.clone(), place))
+        })
+        .collect()
+}
+
+/// This computer's round trips to the relays, measured at most every few
+/// minutes.
+pub struct RelayTimes {
+    http: reqwest::Client,
+    last: tokio::sync::Mutex<Option<(Instant, Vec<Relay>, Times)>>,
+}
+
+impl RelayTimes {
+    pub fn new(app_version: &str) -> Result<Self, String> {
+        // Straight to the relays, as iroh's own connections go.
+        let http = reqwest::Client::builder()
+            .no_gzip()
+            .no_proxy()
+            .redirect(reqwest::redirect::Policy::none())
+            .connect_timeout(FIRST_TIMEOUT)
+            .pool_max_idle_per_host(1)
+            .user_agent(format!("Launcher/{app_version}"))
+            .build()
+            .map_err(|_| "The HTTPS client could not be created.".to_owned())?;
+        Ok(Self {
+            http,
+            last: tokio::sync::Mutex::new(None),
+        })
+    }
+
+    /// The times to `relays`, all measured at once; a relay that did not
+    /// answer is left out.
+    pub async fn times(&self, relays: &[Relay]) -> Times {
+        self.measured(relays, FRESH).await.0
+    }
+
+    /// The times as [`Self::times`] gives them, and how long ago they were
+    /// measured.
+    pub async fn times_and_age(&self, relays: &[Relay]) -> (Times, Option<Duration>) {
+        self.measured(relays, FRESH).await
+    }
+
+    /// The times measured anew, unless they were within [`AGAIN_EVERY`].
+    pub async fn again(&self, relays: &[Relay]) -> (Times, Option<Duration>) {
+        self.measured(relays, AGAIN_EVERY).await
+    }
+
+    /// The last times while younger than `fresh` and for the same relays,
+    /// else new ones.
+    async fn measured(&self, relays: &[Relay], fresh: Duration) -> (Times, Option<Duration>) {
+        let mut last = self.last.lock().await;
+        if let Some((at, measured, times)) = last.as_ref()
+            && at.elapsed() < fresh
+            && measured == relays
+        {
+            return (times.clone(), Some(at.elapsed()));
+        }
+        let probes = relays.iter().map(|relay| async {
+            let ms = probe(&self.http, relay.url.as_str()).await?;
+            Some((relay.name.clone(), ms))
+        });
+        let times: Times = futures_util::future::join_all(probes)
+            .await
+            .into_iter()
+            .flatten()
+            .collect();
+        *last = Some((Instant::now(), relays.to_vec(), times.clone()));
+        (times, Some(Duration::ZERO))
+    }
+}
+
+/// The shortest of the later round trips of [`PROBES`] requests to the
+/// relay's `/ping`, in milliseconds (at least 1).
+async fn probe(http: &reqwest::Client, url: &str) -> Option<u32> {
+    let ping = format!("{}/ping", url.trim_end_matches('/'));
+    let mut best: Option<Duration> = None;
+    for probe in 0..PROBES {
+        let started = Instant::now();
+        let wait = if probe == 0 {
+            FIRST_TIMEOUT
+        } else {
+            PROBE_TIMEOUT
+        };
+        let answered = async {
+            let answer = http.get(&ping).timeout(wait).send().await.ok()?;
+            if !answer.status().is_success() {
+                return None;
+            }
+            // The body is the relay's own few bytes.
+            let _ = answer.bytes().await;
+            Some(())
+        };
+        if answered.await.is_none() {
+            // A later request that failed ends the timing with what it has.
+            if probe == 0 {
+                return None;
+            }
+            break;
+        }
+        if probe > 0 {
+            let took = started.elapsed();
+            best = Some(best.map_or(took, |b| b.min(took)));
+        }
+    }
+    let ms = u32::try_from(best?.as_millis()).ok()?.max(1);
+    (ms <= MAX_MS).then_some(ms)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    #[test]
+    fn only_our_relays_are_taken() {
+        let listed: Vec<String> = [
+            "https://relay.lapi.sh",
+            "https://relay-asia.lapi.sh",
+            "https://relay.lapi.sh",
+            "http://relay-us.lapi.sh",
+            "https://relay.example",
+            "https://evil.lapi.sh.example",
+            "https://RELAY.lapi.sh",
+            "https://relay.lapi.sh/path",
+            "https://relay.lapi.sh:8443",
+            "https://relay-eu.lapi.sh",
+        ]
+        .map(str::to_owned)
+        .into();
+        let names: Vec<String> = parse(&listed).into_iter().map(|r| r.name).collect();
+        assert_eq!(
+            names,
+            ["https://relay.lapi.sh", "https://relay-asia.lapi.sh"],
+            "past the eighth entry nothing is read"
+        );
+        let names: Vec<String> = parse(&listed[9..]).into_iter().map(|r| r.name).collect();
+        assert_eq!(names, ["https://relay-eu.lapi.sh"]);
+        // Nothing usable: the default relay.
+        assert_eq!(parse(&[]), default_list());
+        assert_eq!(parse(&["junk".to_owned()]), default_list());
+        let many: Vec<String> = (0..20).map(|n| format!("https://r{n}.lapi.sh")).collect();
+        assert_eq!(parse(&many).len(), MOST);
+    }
+
+    #[test]
+    fn only_sane_places_of_listed_relays_are_kept() {
+        let relays = parse(&[
+            "https://relay.lapi.sh".to_owned(),
+            "https://ist1.relay.lapi.sh".to_owned(),
+            "https://gru1.relay.lapi.sh".to_owned(),
+            "https://ams1.relay.lapi.sh".to_owned(),
+        ]);
+        let good = serde_json::json!({"code": "fra", "name": "Frankfurt", "country": "DE", "lat": 50.11, "lon": 8.68});
+        let listed = serde_json::json!({
+            "https://relay.lapi.sh": good,
+            "https://ist1.relay.lapi.sh": {"code": "IST", "name": "Istanbul", "country": "TR", "lat": 41.0, "lon": 29.0},
+            "https://gru1.relay.lapi.sh": {"code": "gru", "name": "<b>São Paulo</b>", "country": "BR", "lat": -23.5, "lon": -46.6},
+            "https://ams1.relay.lapi.sh": {"code": "ams", "name": "Amsterdam", "country": "NL", "lat": 152.0, "lon": 4.9},
+            "https://evil.lapi.sh": good,
+        });
+        let kept = places(&relays, &listed);
+        assert_eq!(kept.keys().collect::<Vec<_>>(), ["https://relay.lapi.sh"]);
+        assert_eq!(kept["https://relay.lapi.sh"].name, "Frankfurt");
+        // A name with letters of any script is fine; extra fields, junk types and
+        // a list that is not an object give nothing.
+        let ok = serde_json::json!({"https://relay.lapi.sh": {"code": "gru", "name": "São Paulo", "country": "BR", "lat": -23.5, "lon": -46.6}});
+        assert_eq!(places(&relays, &ok).len(), 1);
+        let extra = serde_json::json!({"https://relay.lapi.sh": {"code": "fra", "name": "Frankfurt", "country": "DE", "lat": 1.0, "lon": 1.0, "ip": "x"}});
+        assert!(places(&relays, &extra).is_empty());
+        assert!(places(&relays, &serde_json::json!(["x"])).is_empty());
+        assert!(places(&relays, &serde_json::Value::Null).is_empty());
+        let long = serde_json::json!({"https://relay.lapi.sh": {"code": "fra", "name": "a".repeat(41), "country": "DE", "lat": 1.0, "lon": 1.0}});
+        assert!(places(&relays, &long).is_empty());
+    }
+
+    /// A local server that answers every request on one connection.
+    async fn answering(status: &'static str) -> String {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        tokio::spawn(async move {
+            while let Ok((mut socket, _)) = listener.accept().await {
+                tokio::spawn(async move {
+                    let mut buffer = [0u8; 4096];
+                    while let Ok(read) = socket.read(&mut buffer).await {
+                        if read == 0 {
+                            break;
+                        }
+                        let answer = format!("HTTP/1.1 {status}\r\ncontent-length: 0\r\n\r\n");
+                        if socket.write_all(answer.as_bytes()).await.is_err() {
+                            break;
+                        }
+                    }
+                });
+            }
+        });
+        format!("http://{address}")
+    }
+
+    #[tokio::test]
+    async fn a_relay_is_timed_by_its_later_answers() {
+        let times = RelayTimes::new("test").unwrap();
+        let ms = probe(&times.http, &answering("200 OK").await)
+            .await
+            .unwrap();
+        assert!((1..100).contains(&ms), "{ms}");
+        assert_eq!(
+            probe(&times.http, &answering("404 Not Found").await).await,
+            None
+        );
+        // Nothing listens there.
+        let closed = {
+            let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            format!("http://{}", listener.local_addr().unwrap())
+        };
+        assert_eq!(probe(&times.http, &closed).await, None);
+    }
+
+    #[tokio::test]
+    async fn a_slow_first_answer_still_gets_the_relay_timed() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        tokio::spawn(async move {
+            let Ok((mut socket, _)) = listener.accept().await else {
+                return;
+            };
+            let mut buffer = [0u8; 4096];
+            let mut first = true;
+            while let Ok(read) = socket.read(&mut buffer).await {
+                if read == 0 {
+                    break;
+                }
+                // Longer than a later request may take, as a phone's first one did.
+                if first {
+                    tokio::time::sleep(PROBE_TIMEOUT + Duration::from_millis(500)).await;
+                    first = false;
+                }
+                let answer = "HTTP/1.1 200 OK\r\ncontent-length: 0\r\n\r\n";
+                if socket.write_all(answer.as_bytes()).await.is_err() {
+                    break;
+                }
+            }
+        });
+        let times = RelayTimes::new("test").unwrap();
+        let ms = probe(&times.http, &format!("http://{address}"))
+            .await
+            .unwrap();
+        assert!((1..100).contains(&ms), "{ms}");
+    }
+}

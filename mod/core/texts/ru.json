@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "Осталось 5 минут",
+  "parental.linkHidden": "[ссылка скрыта]",
+  "parental.oneMinuteLeft": "Осталась 1 минута",
+  "parental.scamHidden": "Скрыто: похоже на обман",
+  "rejoin.back": "Вы вернётесь в мир сами, ничего нажимать не надо.",
+  "rejoin.closed": "Хозяин закрыл мир, или сервер падал слишком часто. Вернуться можно, когда мир снова откроется.",
+  "rejoin.closedTitle": "Мир закрыт",
+  "rejoin.menu": "В меню",
+  "rejoin.title": "Мир перезапускается…",
+  "rejoin.waited": "Ждём {time}",
+  "rejoin.why": "Сервер мира упал, и лаунчер хозяина уже запускает его снова.",
+  "shot.copied": "Скопировано",
+  "shot.copy": "Копировать",
+  "shot.copyHint": "Скопировать скриншот, чтобы вставить его в Discord или Telegram",
+  "shot.failed": "Не получилось",
+  "shot.friend": "Другу",
+  "shot.friendHint": "Отправить скриншот другу через лаунчер",
+  "shot.silent": "Лаунчер не ответил"
+}

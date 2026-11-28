@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-share-member-remove"
+description = "Enables the mods_share_member_remove command without any pre-configured scope."
+commands.allow = ["mods_share_member_remove"]
+
+[[permission]]
+identifier = "deny-mods-share-member-remove"
+description = "Denies the mods_share_member_remove command without any pre-configured scope."
+commands.deny = ["mods_share_member_remove"]

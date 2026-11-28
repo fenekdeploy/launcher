@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-mood-news"
+description = "Enables the mods_mood_news command without any pre-configured scope."
+commands.allow = ["mods_mood_news"]
+
+[[permission]]
+identifier = "deny-mods-mood-news"
+description = "Denies the mods_mood_news command without any pre-configured scope."
+commands.deny = ["mods_mood_news"]

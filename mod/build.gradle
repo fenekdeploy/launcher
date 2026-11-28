@@ -1,0 +1,37 @@
+// Fenek Skins: skins and capes of launcher accounts,
+// looked up by nick at skins.lapi.sh. `core` is plain Java 8 with no game code; each
+// game target adds a thin layer for its loader and version.
+subprojects {
+    group = 'to.fenek.skins'
+    version = rootProject.file('VERSION').text.trim()
+}
+
+// Loom's remapper shares the open game jars between projects: two remaps at once can close
+// them under each other (ClosedFileSystemException). One remap at a time.
+abstract class OneRemapAtATime implements org.gradle.api.services.BuildService<org.gradle.api.services.BuildServiceParameters.None> {}
+def oneRemap = gradle.sharedServices.registerIfAbsent('oneRemapAtATime', OneRemapAtATime) {
+    maxParallelUsages = 1
+}
+subprojects {
+    tasks.matching { it.name in ['remapJar', 'remapSourcesJar'] }.configureEach {
+        usesService(oneRemap)
+    }
+}
+
+// The mod's words (core/texts, one catalog per launcher language) go into every jar whose
+// code has the core's, where to.fenek.skins.texts.Words reads them.
+subprojects {
+    pluginManager.withPlugin('java') {
+        afterEvaluate {
+            def core = rootProject.file('core/src/main/java')
+            if (sourceSets.main.java.srcDirs.contains(core)) {
+                tasks.named('processResources') {
+                    from(rootProject.file('core/texts')) {
+                        include '*.json'
+                        into 'to/fenek/skins/texts'
+                    }
+                }
+            }
+        }
+    }
+}

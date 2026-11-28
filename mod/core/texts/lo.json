@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "ເຫຼືອ 5 ນາທີ",
+  "parental.linkHidden": "[ລິ້ງຖືກເຊື່ອງ]",
+  "parental.oneMinuteLeft": "ເຫຼືອ 1 ນາທີ",
+  "parental.scamHidden": "ເຊື່ອງແລ້ວ: ເບິ່ງຄືການຫຼອກລວງ",
+  "rejoin.back": "ທ່ານຈະກັບເຂົ້າໂລກໂດຍອັດຕະໂນມັດ ບໍ່ຕ້ອງກົດຫຍັງ.",
+  "rejoin.closed": "ເຈົ້າຂອງປິດໂລກແລ້ວ ຫຼືເຊີບເວີຂັດຂ້ອງເລື້ອຍເກີນໄປ. ທ່ານຈະກັບເຂົ້າໄດ້ເມື່ອໂລກເປີດອີກຄັ້ງ.",
+  "rejoin.closedTitle": "ໂລກປິດແລ້ວ",
+  "rejoin.menu": "ກັບໄປເມນູ",
+  "rejoin.title": "ກຳລັງເປີດໂລກຄືນໃໝ່…",
+  "rejoin.waited": "ລໍຖ້າມາແລ້ວ {time}",
+  "rejoin.why": "ເຊີບເວີຂອງໂລກຂັດຂ້ອງ ແລະລັນເຊີຂອງເຈົ້າຂອງກຳລັງເປີດມັນຄືນໃໝ່.",
+  "shot.copied": "ສຳເນົາແລ້ວ",
+  "shot.copy": "ສຳເນົາ",
+  "shot.copyHint": "ສຳເນົາພາບໜ້າຈໍເພື່ອນຳໄປວາງໃນ Discord ຫຼື Telegram",
+  "shot.failed": "ບໍ່ສຳເລັດ",
+  "shot.friend": "ສົ່ງໃຫ້ໝູ່",
+  "shot.friendHint": "ສົ່ງພາບໜ້າຈໍໃຫ້ໝູ່ຜ່ານລັນເຊີ",
+  "shot.silent": "ລັນເຊີບໍ່ຕອບສະໜອງ"
+}

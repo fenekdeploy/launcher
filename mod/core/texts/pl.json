@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "Zostało 5 minut",
+  "parental.linkHidden": "[ukryty link]",
+  "parental.oneMinuteLeft": "Została 1 minuta",
+  "parental.scamHidden": "Ukryto: wygląda na oszustwo",
+  "rejoin.back": "Powrót do świata nastąpi automatycznie. Nie trzeba nic naciskać.",
+  "rejoin.closed": "Gospodarz zamknął świat lub jego serwer zbyt często ulegał awarii. Powrót będzie możliwy, gdy świat znów zostanie otwarty.",
+  "rejoin.closedTitle": "Świat jest zamknięty",
+  "rejoin.menu": "Do menu",
+  "rejoin.title": "Świat uruchamia się ponownie…",
+  "rejoin.waited": "Czekamy {time}",
+  "rejoin.why": "Serwer świata uległ awarii i Launcher gospodarza już uruchamia go ponownie.",
+  "shot.copied": "Skopiowano",
+  "shot.copy": "Kopiuj",
+  "shot.copyHint": "Skopiuj zrzut ekranu, aby wkleić go na Discordzie lub Telegramie",
+  "shot.failed": "Nie udało się",
+  "shot.friend": "Do znajomego",
+  "shot.friendHint": "Wyślij zrzut ekranu znajomemu przez Launcher",
+  "shot.silent": "Launcher nie odpowiada"
+}

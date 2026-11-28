@@ -1,0 +1,61 @@
+{
+  "about": "Smooth play by bottleneck. parts: what one piece puts in: mods (catalog projects tried in order, the first with a version for the game wins) with has (mod IDs that mean the folder has it already, so none is added), gc (garbage collector options for short pauses), video (the video settings lowered by how strong the computer is), retina (a Mac's game window without Retina; nothing on another computer) or options (lines of options.txt held at most at a value). bottlenecks: for each, the steps in order; the first goes in when the player turns it on, each next one after the check of the one before. drivers: the page of each graphics card maker's driver, for \"Install the driver\" when the computer has none (intel, amd, nvidia; each only on its maker's own host).",
+  "parts": {
+    "renderer": {
+      "mods": ["sodium", "embeddium"],
+      "has": ["sodium", "embeddium", "rubidium", "magnesium", "optifine", "optifabric"]
+    },
+    "lithium": {
+      "mods": ["lithium"],
+      "has": ["lithium", "canary", "radium"]
+    },
+    "ferritecore": {
+      "mods": ["ferrite-core"],
+      "has": ["ferritecore"]
+    },
+    "entityculling": {
+      "mods": ["entityculling"],
+      "has": ["entityculling"]
+    },
+    "c2me": {
+      "mods": ["c2me-fabric"],
+      "has": ["c2me"]
+    },
+    "gc": {
+      "gc": true
+    },
+    "video": {
+      "video": true
+    },
+    "retina": {
+      "retina": true
+    },
+    "near": {
+      "options": [
+        {
+          "key": "simulationDistance",
+          "atMost": 5
+        }
+      ]
+    },
+    "distance": {
+      "options": [
+        {
+          "key": "renderDistance",
+          "atMost": 6
+        }
+      ]
+    }
+  },
+  "bottlenecks": {
+    "cpu": [["c2me", "gc", "video", "near"], ["ferritecore"], ["entityculling"]],
+    "gpu": [["renderer", "retina", "gc", "video"], ["entityculling"], ["ferritecore"]],
+    "nodriver": [["renderer", "gc", "video"], ["entityculling"], ["lithium"], ["distance"]],
+    "memory": [["ferritecore", "gc", "video"], ["renderer"], ["entityculling"]]
+  },
+  "drivers": {
+    "intel": "https://www.intel.com/content/www/us/en/support/detect.html",
+    "amd": "https://www.amd.com/en/support/download/drivers.html",
+    "nvidia": "https://www.nvidia.com/en-us/software/nvidia-app/"
+  }
+}

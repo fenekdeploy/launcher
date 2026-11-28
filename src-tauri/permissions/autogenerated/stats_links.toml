@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-stats-links"
+description = "Enables the stats_links command without any pre-configured scope."
+commands.allow = ["stats_links"]
+
+[[permission]]
+identifier = "deny-stats-links"
+description = "Denies the stats_links command without any pre-configured scope."
+commands.deny = ["stats_links"]

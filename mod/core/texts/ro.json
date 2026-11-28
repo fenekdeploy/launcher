@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "Au mai rămas 5 minute",
+  "parental.linkHidden": "[link ascuns]",
+  "parental.oneMinuteLeft": "A mai rămas 1 minut",
+  "parental.scamHidden": "Ascuns: pare o înșelătorie",
+  "rejoin.back": "Veți reveni automat în lume. Nu trebuie să apăsați nimic.",
+  "rejoin.closed": "Gazda a închis lumea sau serverul s-a oprit din cauza unor erori prea des. Puteți reveni când lumea se va deschide din nou.",
+  "rejoin.closedTitle": "Lumea este închisă",
+  "rejoin.menu": "Înapoi la meniu",
+  "rejoin.title": "Lumea se repornește…",
+  "rejoin.waited": "Așteptăm de {time}",
+  "rejoin.why": "Serverul lumii s-a oprit din cauza unei erori, iar Launcherul gazdei îl repornește deja.",
+  "shot.copied": "Copiat",
+  "shot.copy": "Copiază",
+  "shot.copyHint": "Copiază captura de ecran ca să o lipești în Discord sau Telegram",
+  "shot.failed": "Nu a mers",
+  "shot.friend": "Unui prieten",
+  "shot.friendHint": "Trimite captura de ecran unui prieten prin Launcher",
+  "shot.silent": "Launcherul nu răspunde"
+}

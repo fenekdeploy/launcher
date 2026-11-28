@@ -1,0 +1,267 @@
+/* "Account protection": the ways back into the account, one row each. */
+.ways {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-solid);
+}
+
+.ways > li + li {
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.way {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3.5rem;
+  padding: var(--space-2) var(--space-4);
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.state {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+
+/* What belongs to the row above: the grown-up's address being typed. */
+.ways > li.inline {
+  padding: 0 var(--space-4) var(--space-3);
+  padding-inline-start: calc(var(--space-4) + 2rem + var(--space-3));
+  border-block-start: none;
+}
+
+.adultForm {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+/* Two fields (the grown-up's address and the password): one under the other, the
+   button at the end. */
+.adultForm.stacked {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.adultForm.stacked > button {
+  align-self: flex-end;
+}
+
+/* The button stands as tall as the field beside it, its words level with the field's. */
+.adultForm > button {
+  min-height: var(--control-height);
+}
+
+/* The fields share the line; the button keeps its width. */
+.adultForm > :not(button) {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The recovery code: large, in groups, easy to copy by hand. */
+.code {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: center;
+  user-select: all;
+}
+
+.tip {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin: 0;
+  color: var(--color-warning-text);
+}
+
+.tip > svg {
+  flex: none;
+  margin-block-start: 0.2em;
+}
+
+/* A phone: rows stay on one line; the inline rows lose their indent. */
+:root[data-android] .way {
+  padding-inline: var(--space-3);
+}
+
+:root[data-android] .ways > li.inline {
+  padding-inline: var(--space-3);
+}
+
+:root[data-android] .adultForm {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+:root[data-android] .adultForm.stacked > button {
+  align-self: stretch;
+}
+
+:root[data-android] .code {
+  font-size: var(--font-size-lg);
+}
+
+:root[data-android] .way {
+  flex-wrap: wrap;
+}
+
+:root[data-android] .way strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A button goes under its row's words; a "⋯" stays at the end of the line. */
+:root[data-android] .way > .actions:has(> button:not([aria-haspopup])) {
+  flex-basis: 100%;
+  padding-inline-start: calc(2rem + var(--space-3));
+}
+
+/* The devices that can bring the account back, under their row. */
+.devices {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.device {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  color: var(--color-text-muted);
+}
+
+.device .text {
+  color: var(--color-text);
+}
+
+/* "Is this you?": its picture. */
+.askArt {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin-inline: auto;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+/* "Sign out of Steve?": where the player is, as two cards to pick from. */
+.places {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.place {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.place input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.place:has(input:checked) {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.place:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.placeArt {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+}
+
+.place:has(input:checked) .placeArt {
+  background: var(--color-surface);
+  color: var(--color-accent-text);
+}
+
+.placeWords {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.placeWords strong {
+  font-weight: 600;
+}
+
+.placeWords span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* A phone: the cards one under the other, the picture beside the words. */
+:root[data-android] .places {
+  grid-template-columns: 1fr;
+}
+
+:root[data-android] .place {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-open-error-help"
+description = "Enables the open_error_help command without any pre-configured scope."
+commands.allow = ["open_error_help"]
+
+[[permission]]
+identifier = "deny-open-error-help"
+description = "Denies the open_error_help command without any pre-configured scope."
+commands.deny = ["open_error_help"]

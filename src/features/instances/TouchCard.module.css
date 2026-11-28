@@ -1,0 +1,178 @@
+/* "Touch controls on a phone" on the installation page (stage 5), beside "Gamepad". */
+.card {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.125rem;
+  block-size: 2.125rem;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.title {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.title strong {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.muted,
+.status {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.status {
+  color: var(--color-text-2);
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: var(--space-2);
+}
+
+.preset {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  min-inline-size: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-duration),
+    background-color var(--motion-duration);
+}
+
+.preset:hover {
+  background: var(--color-hover);
+}
+
+.preset[data-chosen] {
+  border-color: var(--color-accent);
+  background: var(--color-selected);
+}
+
+.preset[aria-disabled] {
+  cursor: default;
+}
+
+.preset:has(.radio:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* The radio stays in the page for the keyboard and screen readers, under the tile. */
+.radio {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.preview {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 64 / 30;
+}
+
+.screen {
+  fill: var(--color-surface-sunken);
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.buttons {
+  fill: var(--color-text-muted);
+}
+
+.preset[data-chosen] .buttons {
+  fill: var(--color-accent-text);
+}
+
+.pad {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  color: inherit;
+}
+
+.preset .pad {
+  stroke: var(--color-text-muted);
+}
+
+.preset[data-chosen] .pad {
+  stroke: var(--color-accent-text);
+}
+
+.crosshair {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 1;
+}
+
+.name {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* One row of layouts that scrolls sideways. */
+.presets {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.presets > .preset {
+  flex: none;
+  inline-size: 8.5rem;
+}

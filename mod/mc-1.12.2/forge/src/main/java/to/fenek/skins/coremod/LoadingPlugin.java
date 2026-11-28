@@ -1,0 +1,40 @@
+package to.fenek.skins.coremod;
+
+import java.util.Map;
+import net.minecraftforge.fml.relauncher.IFMLLoadingPlugin;
+
+/**
+ * FML loads this from the jar manifest before the game starts. It only names the
+ * transformer; the mod itself is {@code to.fenek.skins.forge.ForgeEntry}. The sorting
+ * index puts the transformer after FML's own, so it sees the game's classes with their
+ * deobfuscated class names and SRG method names.
+ */
+@IFMLLoadingPlugin.MCVersion("1.12.2")
+@IFMLLoadingPlugin.Name("Fenek Skins")
+@IFMLLoadingPlugin.SortingIndex(1001)
+@IFMLLoadingPlugin.TransformerExclusions("to.fenek.skins.coremod.")
+public final class LoadingPlugin implements IFMLLoadingPlugin {
+    @Override
+    public String[] getASMTransformerClass() {
+        return new String[] {"to.fenek.skins.coremod.SkinTransformer", "to.fenek.skins.coremod.ShotTransformer",
+            "to.fenek.skins.coremod.GuardTransformer"};
+    }
+
+    @Override
+    public String getModContainerClass() {
+        return null;
+    }
+
+    @Override
+    public String getSetupClass() {
+        return null;
+    }
+
+    @Override
+    public void injectData(Map<String, Object> data) {}
+
+    @Override
+    public String getAccessTransformerClass() {
+        return null;
+    }
+}

@@ -1,0 +1,154 @@
+/* "To the phone": the QR code beside three steps, the Wi-Fi line and the time
+   left; as the phone sign-in's window. */
+.body {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-6);
+  align-items: center;
+}
+
+/* Black on white in both themes, with the standard's white border inside. */
+.qr {
+  flex: none;
+  inline-size: 11.5rem;
+  block-size: 11.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.light {
+  fill: var(--color-qr-light);
+}
+
+.dark {
+  fill: var(--color-qr-dark);
+}
+
+.qr.dead {
+  opacity: 0.15;
+}
+
+.steps {
+  flex: 1 1 12rem;
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding-inline-start: var(--space-6);
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+}
+
+.note {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+}
+
+.note svg {
+  flex: none;
+  margin-block-start: 0.15em;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* How long the code lasts, at the far end of the buttons' row. */
+.timer {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The phone's window: the installation's head, worlds and the lines before "Take". */
+.head {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.name {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.line {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+}
+
+.line svg {
+  flex: none;
+  margin-block-start: 0.15em;
+}
+
+.worlds {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.worlds legend {
+  padding: 0;
+  margin-block-end: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* Stage 7: the line under an installation's head while a world waits for the home
+   network or moves between the phone and its computer. */
+.home {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.home .line {
+  flex: 1;
+}
+
+.homeAction {
+  flex: none;
+  white-space: nowrap;
+}
+
+.homeBar {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+/* The phone this computer remembers, with "Forget" at its end. */
+.remembered {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.remembered .note {
+  flex: 1;
+}

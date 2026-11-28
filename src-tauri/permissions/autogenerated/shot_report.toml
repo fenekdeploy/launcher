@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-shot-report"
+description = "Enables the shot_report command without any pre-configured scope."
+commands.allow = ["shot_report"]
+
+[[permission]]
+identifier = "deny-shot-report"
+description = "Denies the shot_report command without any pre-configured scope."
+commands.deny = ["shot_report"]

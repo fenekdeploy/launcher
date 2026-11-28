@@ -1,0 +1,1704 @@
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Button } from '../components/Button';
+import { Icon } from '../components/Icon';
+import { Logo } from '../components/Logo';
+import { Notice } from '../components/Notice';
+import { StatusBadge } from '../components/StatusBadge';
+import { hasPlayer } from '../features/accounts/players';
+import { RunStatus } from '../features/diagnostics/RunStatus';
+import { progressPercent } from '../lib/format';
+import { useShownError } from '../lib/useShownError';
+import { ipc, onGameShot, onSiteLink } from '../lib/ipc';
+import {
+  instanceLinkOf,
+  isSiteLink,
+  openScreenOf,
+  playLinkOf,
+  serverLinkOf,
+  shareLinkOf,
+  type OpenScreen,
+  type PlayLink,
+} from '../lib/siteLinks';
+import type { InstanceLink } from '../lib/siteLinks';
+import { loadAddedSiteLanguages } from '../lib/sitePage';
+import type { SharedServer } from '../lib/serverShare';
+import { StorageIssues } from '../features/diagnostics/StorageIssues';
+import type { CreateRequest } from '../features/instances/InstancesView';
+import type {
+  AppSnapshot,
+  GameShot,
+  InstanceSummary,
+  NetworkStatus,
+  SiteLink,
+} from '../lib/contracts';
+import { appStore, useAppStore } from '../lib/store';
+import { type SettingsSection, strings } from '../lib/strings';
+import { applyQuiet } from '../lib/theme';
+import { useLanguage } from '../lib/useLanguage';
+import { mainActionOf } from '../features/instances/mainAction';
+import styles from './App.module.css';
+import { CommandPalette } from './CommandPalette';
+import { LaunchBar, type LaunchRequest } from './LaunchBar';
+import { useBackCloses } from './useBackCloses';
+import { onPhone } from '../features/instances/onPhone';
+import { useLatestRelease, useQuickPlay } from './useQuickPlay';
+import { useCompatRetry } from './useCompatRetry';
+import type { PaletteTarget } from './palette';
+import { QuitControl } from './QuitControl';
+import { CopyFailedDialog } from '../features/undo/CopyFailedDialog';
+import { CloseDialog } from './CloseDialog';
+import { LeaveDialog } from './LeaveDialog';
+import { NickWindow } from '../features/accounts/NickWindow';
+import { RecoveryWatch } from '../features/accounts/AccountSafety';
+import { leaveGuarded } from '../lib/unsaved';
+import { ConfirmComputer } from '../features/accounts/ConfirmComputer';
+import { WorldFromPhone } from '../features/instances/FromComputer';
+import { TakeFromComputer } from '../features/instances/TakeFromComputer';
+import { OpenedSheet } from '../features/files/OpenedSheet';
+import { RailEarn } from './RailEarn';
+import { RailUser } from './RailUser';
+import {
+  AboutView,
+  AccountView,
+  BackupsView,
+  DiagnosticsView,
+  EarnView,
+  GalleryView,
+  InstancesView,
+  ModsView,
+  ReviewsView,
+  ServersView,
+  SettingsView,
+  SkinsView,
+  ThemesView,
+  WorldsView,
+} from './screens';
+import { StartBar, StartScreen } from './StartPlaceholder';
+import { isWinter, SnowProvider } from '../features/themes/winter';
+import { onOpenReview, type ReviewPrefill } from '../features/reviews/openReview';
+import { ErrorBoundary } from '../features/reports/ErrorBoundary';
+import { FailureOffer } from '../features/reports/FailureOffer';
+import { DataPlaceNotice } from '../features/settings/DataPlaceNotice';
+import { UpdateBadge } from '../features/updates/UpdateBadge';
+import { WhatsNew } from '../features/updates/WhatsNew';
+import { DownloadManager } from '../features/downloads/DownloadManager';
+import { FriendsCorner } from '../features/friends/FriendsCorner';
+import { hideFriends, showFriends } from '../features/friends/showChat';
+import { LaunchCheck } from '../features/mods/LaunchCheck';
+import { PackUpdatePrompt } from '../features/mods/PackUpdatePrompt';
+import { MeteredApproval } from '../features/network/MeteredApproval';
+import { AddToAppMenu } from '../features/updates/AddToAppMenu';
+import { SteamOffer } from '../features/steam/SteamOffer';
+import { BigScreen } from '../features/gamepad/bigscreen/BigScreen';
+import { useBigScreenRequest } from '../features/gamepad/bigscreen/request';
+import { PadKeyboard } from '../features/gamepad/keyboard/PadKeyboard';
+import { PadHints } from '../features/gamepad/mode/PadHints';
+import { useGamepadMode } from '../features/gamepad/mode/useGamepadMode';
+import { MoveToApplications } from '../features/updates/MoveToApplications';
+import type { ModsSection } from '../features/mods/ModsView';
+import { SEEN_EVENT, unseenDecisions } from '../features/servers/monitor/decisions';
+import { FeedView } from '../features/feed/FeedView';
+import { StatsNotice } from '../features/settings/StatsNotice';
+import { SiteLinkCards } from './SiteLinkCards';
+import { SoonItem } from './SoonItem';
+import { useTheme } from './useTheme';
+import { useAppInfo } from './useAppInfo';
+import { MoreMenu, type MenuItem } from './MoreMenu';
+import {
+  type View,
+  VIEW_ICONS,
+  menuEntries,
+  menuViews,
+  rememberedView,
+  rowViews,
+  toolViews,
+  startViewOf,
+  viewShown,
+} from './navigation';
+import { localizeError } from '../lib/strings';
+import { guardPlayers } from '../lib/launchCheck';
+import { InstanceIconsProvider } from '../features/instances/icons/InstanceIcons';
+import { PAGE_SCROLL_ID } from '../lib/pageScroll';
+import { prefetchServerAds } from '../features/feed/useServerAds';
+import { StartChecklist, type StartTask } from '../features/welcome/StartChecklist';
+import { Welcome, type WelcomeNext } from '../features/welcome/Welcome';
+import { noteOnboarding, welcomeOpen } from '../lib/onboarding';
+import { ErrorHelp } from '../features/diagnostics/ErrorHelp';
+
+/**
+ * Compact status of the running operation in the rail, visible on every screen. An
+ * install or repair shows in the Downloads row and the launch bar instead.
+ */
+function ActivityIndicator({ snapshot }: { snapshot: AppSnapshot }) {
+  const active = snapshot.activeOperation;
+  if (active === null || active.kind === 'install' || active.kind === 'repair') return null;
+  const progress = snapshot.operationProgress;
+  const percent = progressPercent(progress?.operationId === active.operationId ? progress : null);
+  return (
+    <p className={styles.activity} role="status">
+      <StatusBadge
+        tone="neutral"
+        label={strings.activity[active.kind]}
+        className={styles.railChip}
+      />
+      {percent !== null && strings.activity.percent({ percent })}
+    </p>
+  );
+}
+
+/** Shown while the internet cannot be reached, with a way to check again. */
+function NetworkIndicator({ network }: { network: NetworkStatus }) {
+  const checking = useShownError();
+  if (network !== 'offline') return null;
+  return (
+    <p
+      className={styles.activity}
+      role="status"
+      title={checking.error ?? strings.network.offlineHint}
+    >
+      <StatusBadge tone="warning" label={strings.network.offline} className={styles.railChip} />
+      <button
+        type="button"
+        className={styles.textButton}
+        onClick={() => {
+          checking.clear();
+          void ipc.checkNetwork().catch(checking.catcher);
+        }}
+      >
+        {strings.network.check}
+      </button>
+    </p>
+  );
+}
+
+/** Shared while there is no snapshot, so the pictures are not read again each render. */
+const NO_INSTANCES: readonly InstanceSummary[] = [];
+/** A phone's console screen, loaded when it first opens. */
+const ConsoleScreen = lazy(() =>
+  import('../features/console/ConsoleApp').then((module) => ({ default: module.ConsoleApp })),
+);
+
+/** The rail's id: the drawer that a phone's Menu tab opens. */
+const RAIL_ID = 'app-rail';
+/** A phone's screen: as `@media (max-width: 600px)` in App.module.css and tokens.css. */
+const PHONE_QUERY = '(max-width: 600px)';
+/** Screens in a phone's tab bar, beside Menu; the rest are in the drawer. */
+const PHONE_TABS: readonly View[] = ['servers', 'feed', 'home', 'mods'];
+
+/** Whether the window is a phone's (`PHONE_QUERY`), kept current as it turns or resizes. */
+function usePhone(): boolean {
+  const [phone, setPhone] = useState(
+    () => typeof window.matchMedia === 'function' && window.matchMedia(PHONE_QUERY).matches,
+  );
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia(PHONE_QUERY);
+    const changed = () => {
+      setPhone(query.matches);
+    };
+    changed();
+    query.addEventListener('change', changed);
+    return () => {
+      query.removeEventListener('change', changed);
+    };
+  }, []);
+  return phone;
+}
+
+export function App() {
+  const state = useAppStore();
+  // The Rust core's build profile: a debug core is a development build even
+  // when its frontend was bundled.
+  const { state: appInfo } = useAppInfo();
+  // The screen the player chose; null until the start screen is known.
+  const [chosenView, setView] = useState<View | null>(null);
+  // The big screen: large tiles with no rail, over whatever screen was open.
+  const [bigScreen, setBigScreen] = useState(false);
+  const stopping = useShownError();
+  const consoleOpening = useShownError();
+  const { clear: clearConsoleError, catcher: consoleFailed } = consoleOpening;
+  const [settingsSection, setSettingsSection] = useState<SettingsSection>('general');
+  const [modsSection, setModsSection] = useState<ModsSection>('mod');
+  const [modsInstance, setModsInstance] = useState<string | null>(null);
+  // The new-installation form asked for from elsewhere (the feed's Install, the
+  // command palette): Installations opens it, keyed by when it was asked.
+  const [createRequest, setCreateRequest] = useState<(CreateRequest & { at: number }) | null>(null);
+  /** When a help guide's link asked for the chosen installation's settings. */
+  const [settingsRequest, setSettingsRequest] = useState<number | null>(null);
+  // A room joined from a chat invite: Worlds opens on it.
+  const [worldsRoom, setWorldsRoom] = useState<{ id: string; at: number } | null>(null);
+  // Create a world asked for an installation with mods (W12): the installations there
+  // were then. A new one with a mod loader, once installed, opens the dialog again on it.
+  const [modsWanted, setModsWanted] = useState<readonly string[] | null>(null);
+  const [worldsCreate, setWorldsCreate] = useState<{ source: string; at: number } | null>(null);
+  // A mod's page asked for from the command palette or a website link: Mods opens on it.
+  const [modsProject, setModsProject] = useState<{
+    id: string;
+    at: number;
+    linked?: boolean;
+  } | null>(null);
+  // A pack's code from a link (`fenek://share/<code>`): Mods opens its dialog.
+  const [modsShare, setModsShare] = useState<{ code: string; at: number } | null>(null);
+  // A favourites folder to show first: "Waiting for a version" from the feed.
+  const [modsFolder, setModsFolder] = useState<{ id: string; at: number } | null>(null);
+  // An installation's screenshots asked for from its page: Screenshots opens on it.
+  const [galleryRequest, setGalleryRequest] = useState<{
+    id: string;
+    shot?: string;
+    /** The shot's friends window opens too (the game's [To a friend]). */
+    friend?: boolean;
+    at: number;
+  } | null>(null);
+  // A server of the feed's servers tile: Servers opens at it.
+  const [serverRequest, setServerRequest] = useState<{
+    id: string | null;
+    listing?: { id: string; address: string; play?: PlayLink | undefined };
+    at: number;
+  } | null>(null);
+  // Counts navigations: Installations and Mods start afresh on each one, so a form or
+  // a mod page left open gives way to what was asked for (from the rail or the palette).
+  const [visits, setVisits] = useState(0);
+  // The command palette (Ctrl+K, ⌘K on macOS), and a main action it asked the launch bar to run.
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  /** A phone's screen (below 600 px): the rail is a drawer, opened from the tab bar. */
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  // A phone has no windows: the console opens as a screen of its own over the page,
+  // which Back or its arrow closes, back where the player was.
+  const [consoleScreen, setConsoleScreen] = useState(false);
+  const phone = usePhone();
+  const railRef = useRef<HTMLElement>(null);
+  const drawerButton = useRef<HTMLButtonElement>(null);
+  /** More in the rail was opened this many times: the Downloads panel closes for it. */
+  const [moreOpened, setMoreOpened] = useState(0);
+  const [launchRequest, setLaunchRequest] = useState<LaunchRequest | null>(null);
+  // A review started from elsewhere (a crash, a failure, an ad), and the
+  // answers to reviews not read yet.
+  const [review, setReview] = useState<{ prefill: ReviewPrefill; at: number } | null>(null);
+  /** A review asked for while the welcome is open: shown over it, with a way back. */
+  const [welcomeReview, setWelcomeReview] = useState(false);
+  const [unseenAnswers, setUnseenAnswers] = useState(0);
+  // A moderator decided on one of the player's servers: a mark on Servers.
+  const [serverNews, setServerNews] = useState(0);
+  const snapshot = state.status === 'ready' ? state.snapshot : null;
+  // The start screen is picked once, from the first state the core sends.
+  if (chosenView === null && snapshot !== null) setView(startViewOf(snapshot));
+  const madeForWorld =
+    modsWanted === null
+      ? undefined
+      : snapshot?.instances.find(
+          (i) => !modsWanted.includes(i.id) && i.loader !== null && i.health === 'ready' && !i.busy,
+        );
+  if (madeForWorld !== undefined) {
+    setModsWanted(null);
+    setWorldsCreate((current) => ({ source: madeForWorld.id, at: (current?.at ?? 0) + 1 }));
+    setView('worlds');
+    setVisits((count) => count + 1);
+  }
+  const settings = snapshot?.settings;
+  // The feed switched off while open gives way to Installations.
+  const view = chosenView !== null && viewShown(chosenView, settings) ? chosenView : 'home';
+  const tabs = rowViews.filter((item) => viewShown(item, settings));
+  /** Opens a screen; with "Last opened" the core remembers it for the next start. Settings
+   * not saved yet ask first. */
+  const navigateNow = (next: View) => {
+    setView(next);
+    setConsoleScreen(false);
+    setBigScreen(false);
+    setDrawerOpen(false);
+    setVisits((count) => count + 1);
+    setCreateRequest(null);
+    setSettingsRequest(null);
+    setModsProject(null);
+    setModsShare(null);
+    setModsFolder(null);
+    setGalleryRequest(null);
+    setServerRequest(null);
+    setWorldsCreate(null);
+    // Worlds opened by the player: the dialog that asked is given up.
+    if (next === 'worlds') setModsWanted(null);
+    const remembered = rememberedView(next);
+    if (
+      settings?.startView === 'last' &&
+      settings.writable &&
+      remembered !== null &&
+      remembered !== settings.lastView
+    ) {
+      // Only a convenience: a failure leaves the previous screen remembered.
+      void ipc.setAppSettings({ lastView: remembered }).catch(() => undefined);
+    }
+  };
+  const navigate = (next: View) => {
+    leaveGuarded(() => {
+      navigateNow(next);
+    });
+  };
+  /** Settings → Privacy, from the line about the statistics. */
+  const openPrivacy = () => {
+    leaveGuarded(() => {
+      setSettingsSection('privacy');
+      navigate('settings');
+    });
+  };
+  const openConsole = () => {
+    if (onPhone()) {
+      setDrawerOpen(false);
+      setConsoleScreen(true);
+      return;
+    }
+    clearConsoleError();
+    void ipc.openConsole().catch(consoleFailed);
+  };
+  useBackCloses(consoleScreen, () => {
+    setConsoleScreen(false);
+  });
+  // macOS takes ⌘ where the others take Ctrl; there Ctrl+K deletes to the end of a line.
+  const macos = appInfo.status === 'ready' && appInfo.info.os === 'macos';
+  /**
+   * Makes an installation the chosen one, as Installations does; false when the
+   * settings cannot be written or the change failed.
+   */
+  const chooseInstallation = async (instanceId: string): Promise<boolean> => {
+    if (snapshot === null) return false;
+    if (instanceId === snapshot.settings.selectedInstanceId) return true;
+    if (!snapshot.settings.writable) return false;
+    try {
+      await ipc.setAppSettings({ selectedInstanceId: instanceId });
+    } catch {
+      return false;
+    }
+    // Events normally bring the change; a refresh covers a missed one.
+    appStore.refresh();
+    return true;
+  };
+  /** The installation's main action, run in the launch bar once it is the chosen one: there
+   * its progress and errors show. */
+  const playInstallation = (instanceId: string) => {
+    const instance = snapshot?.instances.find((i) => i.id === instanceId);
+    if (snapshot === null || instance === undefined) return;
+    const runs = mainActionOf(instance, snapshot).enabled;
+    void chooseInstallation(instance.id).then((ok) => {
+      if (ok && runs) setLaunchRequest({ instanceId: instance.id, at: Date.now() });
+    });
+  };
+  // Direct3D 12 did not open the game in compatibility mode: LLVMpipe, at once.
+  useCompatRetry(snapshot, playInstallation);
+  // Play on the latest release while nothing is installed (the first-run board).
+  const quickPlay = useQuickPlay(snapshot, chooseInstallation, setLaunchRequest);
+  const latest = useLatestRelease(snapshot !== null && snapshot.instances.length === 0);
+  // The welcome at the first start takes the whole window until it is gone through.
+  const welcome = snapshot !== null && welcomeOpen(snapshot);
+  const welcomeShown = useRef(welcome);
+  // While a game with "Smooth play" runs the window keeps still.
+  const run = snapshot?.currentRun ?? null;
+  const quiet =
+    run !== null &&
+    run.kind === 'game' &&
+    run.endedAt === null &&
+    (snapshot?.instances.some((i) => i.id === run.instanceId && i.smooth !== null) ?? false);
+  useEffect(() => {
+    applyQuiet(quiet);
+  }, [quiet]);
+  useEffect(() => {
+    void loadAddedSiteLanguages();
+  }, []);
+  // The phone's game screen brought the launcher back for "Invite friends" (stage
+  // 15): the Worlds tab, where the world opens for friends. A computer answers nothing.
+  const toWorlds = useRef(navigate);
+  useEffect(() => {
+    toWorlds.current = navigate;
+  });
+  // Our /link page opened on this phone with a computer's sign-in code (stage 6):
+  // the confirmation, which names the computer and waits for a press.
+  const [linkCode, setLinkCode] = useState<string | null>(null);
+  // Our /take page opened on this phone with a computer's QR code: the
+  // installation it gives, once its player says "Give".
+  const [takeLink, setTakeLink] = useState<string | null>(null);
+  useEffect(() => {
+    if (!onPhone()) return undefined;
+    const asked = () => {
+      if (document.visibilityState !== 'visible') return;
+      ipc
+        .phoneLinkCode()
+        .then((code) => {
+          if (code !== null) setLinkCode(code);
+        })
+        .catch(() => undefined);
+      ipc
+        .phoneTakeLink()
+        .then((link) => {
+          if (link !== null) setTakeLink(link);
+        })
+        .catch(() => undefined);
+      ipc
+        .phoneWantedScreen()
+        .then((screen) => {
+          if (screen !== 'worlds') return;
+          // The friends sheet, left open, would cover the tab on a phone.
+          hideFriends();
+          toWorlds.current('worlds');
+        })
+        .catch(() => undefined);
+    };
+    asked();
+    document.addEventListener('visibilitychange', asked);
+    return () => {
+      document.removeEventListener('visibilitychange', asked);
+    };
+  }, []);
+  useEffect(() => {
+    welcomeShown.current = welcome;
+    noteOnboarding(snapshot?.settings.onboarding ?? null);
+  });
+  // The servers beside an own world on Worlds (signed out) are asked for ahead, so the
+  // screen opens with them and nothing moves when they come.
+  const ownAccount = snapshot?.account.launcherAccount;
+  // Not while the feed is off: then the launcher asks the feed's service for nothing
+  // until a screen of its own does.
+  const askAds =
+    snapshot !== null &&
+    snapshot.network !== 'offline' &&
+    snapshot.settings.feed.enabled &&
+    (ownAccount?.id === null || ownAccount?.needsSignIn === true);
+  useEffect(() => {
+    if (askAds) prefetchServerAds('worlds');
+  }, [askAds]);
+  // A website link opens its project's page in Mods, where its buttons wait a
+  // second. While the welcome is open the link waits in the core.
+  const openLink = useRef<(link: SiteLink) => void>(() => undefined);
+  const openServer = useRef<(server: SharedServer, play?: PlayLink) => void>(() => undefined);
+  const openShare = useRef<(code: string) => void>(() => undefined);
+  const openScreen = useRef<(screen: OpenScreen) => void>(() => undefined);
+  const openInstance = useRef<(link: InstanceLink) => void>(() => undefined);
+  useEffect(() => {
+    // An installation's shortcut or Steam tile: its page, and its game when the
+    // core says the shortcut is the installation's own.
+    openInstance.current = (link) => {
+      if (snapshot?.instances.some((i) => i.id === link.instanceId) !== true) return;
+      leaveGuarded(() => {
+        navigate('home');
+        if (link.start) playInstallation(link.instanceId);
+        else void chooseInstallation(link.instanceId);
+      });
+    };
+    // A help guide's screen: it only opens, as the guide's step says.
+    const openScreenNow = (screen: OpenScreen) => {
+      if (screen === 'big-screen') {
+        setBigScreen(true);
+        return;
+      }
+      if (screen === 'mods' || screen === 'worlds' || screen === 'skins' || screen === 'servers') {
+        navigate(screen);
+        return;
+      }
+      if (screen === 'accounts') {
+        navigate('account');
+        return;
+      }
+      if (screen === 'friends') {
+        showFriends();
+        return;
+      }
+      if (screen === 'themes' || screen === 'earn' || screen === 'backups') {
+        navigate(screen);
+        return;
+      }
+      if (screen === 'settings' || screen.startsWith('settings-')) {
+        setSettingsSection(
+          screen === 'settings-feed'
+            ? 'feed'
+            : screen === 'settings-privacy'
+              ? 'privacy'
+              : screen === 'settings-voice'
+                ? 'voice'
+                : 'general',
+        );
+        navigate('settings');
+        return;
+      }
+      navigate('home');
+      if (screen === 'new-installation')
+        setCreateRequest({ version: null, loader: null, at: Date.now() });
+      else if (screen === 'installation-settings') setSettingsRequest(Date.now());
+    };
+    openScreen.current = (screen) => {
+      // Every step after the question, if settings are not saved yet.
+      leaveGuarded(() => {
+        openScreenNow(screen);
+      });
+    };
+    // A server's link (a friend's page on the site): an ad in Servers, a catalog
+    // server opened in the catalog, found there by its address.
+    // A link to play opens it with the play it asks.
+    openServer.current = (server, play) => {
+      navigate('servers');
+      if (server.kind === 'ad') {
+        setServerRequest({ id: server.id, at: Date.now() });
+        return;
+      }
+      ipc
+        .monitorServer(server.id)
+        .then(({ server: found }) => {
+          setServerRequest({
+            id: null,
+            listing: { id: found.id, address: found.address, play },
+            at: Date.now(),
+          });
+        })
+        .catch(() => undefined);
+    };
+    // A pack's code: its dialog in Mods shows the pack; installing stays a press.
+    openShare.current = (code) => {
+      navigate('mods');
+      setModsShare({ code, at: Date.now() });
+    };
+    openLink.current = (link) => {
+      navigate('mods');
+      if (modsInstance === null) setModsInstance(snapshot?.settings.selectedInstanceId ?? null);
+      setModsSection(link.kind);
+      setModsProject({ id: link.slug, at: Date.now(), linked: true });
+    };
+  });
+  const linksOpen = snapshot !== null && !welcome;
+  useEffect(() => {
+    if (!linksOpen) return;
+    const take = () => {
+      ipc
+        .siteLinkTake()
+        .then((link) => {
+          const server = serverLinkOf(link);
+          const share = shareLinkOf(link);
+          const screen = openScreenOf(link);
+          const instance = instanceLinkOf(link);
+          if (instance !== null) openInstance.current(instance);
+          else if (server !== null) openServer.current(server, playLinkOf(link) ?? undefined);
+          else if (share !== null) openShare.current(share);
+          else if (screen !== null) openScreen.current(screen);
+          else if (isSiteLink(link)) openLink.current(link);
+        })
+        .catch(() => undefined);
+    };
+    take();
+    return onSiteLink(take);
+  }, [linksOpen]);
+  // The game's [To a friend] ("Screenshot to a friend"): the shot opens in Screenshots with its
+  // friends window, where the player picks who gets it. Nothing goes by itself.
+  const openGameShot = useRef<(shot: GameShot) => void>(() => undefined);
+  useEffect(() => {
+    openGameShot.current = (shot) => {
+      navigate('screenshots');
+      setGalleryRequest({ id: shot.instanceId, shot: shot.file, friend: true, at: Date.now() });
+    };
+  });
+  useEffect(() => {
+    if (!linksOpen) return;
+    const take = () => {
+      ipc
+        .gameShotTake()
+        .then((shot) => {
+          if (shot !== null) openGameShot.current(shot);
+        })
+        .catch(() => undefined);
+    };
+    take();
+    return onGameShot(take);
+  }, [linksOpen]);
+  /** Opens where the welcome led. */
+  const afterWelcome = (next: WelcomeNext) => {
+    switch (next.kind) {
+      case 'feed':
+        navigate(viewShown('feed', settings) ? 'feed' : 'home');
+        return;
+      case 'pack':
+        navigate('mods');
+        setModsSection('modpack');
+        if (next.projectId !== undefined) setModsProject({ id: next.projectId, at: Date.now() });
+        return;
+      case 'bringIn':
+        // After navigate, which clears the request.
+        navigate('home');
+        setCreateRequest({ version: null, loader: null, bringIn: true, at: Date.now() });
+        return;
+      case 'create':
+        navigate('home');
+        setCreateRequest({ version: null, loader: null, at: Date.now() });
+        return;
+    }
+  };
+  const startViews: Record<StartTask, View> = {
+    nick: 'account',
+    install: 'home',
+    mod: 'mods',
+    skin: 'skins',
+    world: 'worlds',
+    theme: 'themes',
+  };
+  // «Where to start» above the feed, or on Installations when the feed is off.
+  const startList =
+    snapshot?.settings.onboarding.checklist === true ? (
+      <StartChecklist
+        snapshot={snapshot}
+        onGo={(task) => {
+          navigate(startViews[task]);
+        }}
+      />
+    ) : null;
+  /** Carries out what was chosen in the command palette, which closes first. */
+  const runPaletteNow = (target: PaletteTarget, main: boolean) => {
+    switch (target.kind) {
+      case 'view':
+        if (target.view === 'reviews') setReview(null);
+        navigate(target.view);
+        return;
+      case 'console':
+        openConsole();
+        return;
+      case 'settings':
+        setSettingsSection(target.section);
+        navigate('settings');
+        return;
+      case 'modsSection':
+        setModsSection(target.section);
+        navigate('mods');
+        return;
+      case 'newInstallation':
+        // After navigate, which clears the request.
+        navigate('home');
+        setCreateRequest({
+          version: target.version ?? null,
+          loader: target.loader,
+          at: Date.now(),
+        });
+        return;
+      case 'installation': {
+        const instance = snapshot?.instances.find((i) => i.id === target.instanceId);
+        if (snapshot === null || instance === undefined) return;
+        const chosen = instance.id === snapshot.settings.selectedInstanceId;
+        if (!main || (!chosen && !snapshot.settings.writable)) {
+          navigate('home');
+          void chooseInstallation(instance.id);
+          return;
+        }
+        // The main action runs in the launch bar, where its progress and errors show,
+        // once the installation is the chosen one. Launching can ask about the mods
+        // in a dialog: the palette is closed by then.
+        playInstallation(instance.id);
+        return;
+      }
+      case 'installedMod':
+        navigate('mods');
+        setModsInstance(target.instanceId);
+        setModsSection('installed');
+        if (target.projectId !== null) setModsProject({ id: target.projectId, at: Date.now() });
+        return;
+      case 'catalogMod':
+        navigate('mods');
+        if (modsInstance === null) setModsInstance(snapshot?.settings.selectedInstanceId ?? null);
+        setModsSection(target.section ?? 'mod');
+        setModsProject({ id: target.projectId, at: Date.now() });
+        return;
+    }
+  };
+  const runPalette = (target: PaletteTarget, main: boolean) => {
+    setPaletteOpen(false);
+    // Every step after the question, if settings are not saved yet.
+    leaveGuarded(() => {
+      runPaletteNow(target, main);
+    });
+  };
+  const menuItems: MenuItem[] = menuEntries.map((entry, index) =>
+    entry === 'separator'
+      ? { kind: 'separator', key: `separator-${String(index)}` }
+      : entry === 'console'
+        ? {
+            kind: 'item',
+            key: entry,
+            label: strings.nav.console,
+            current: false,
+            onSelect: openConsole,
+          }
+        : {
+            kind: 'item',
+            key: entry,
+            label: strings.nav[entry],
+            current: view === entry,
+            onSelect: () => {
+              if (entry === 'reviews') setReview(null);
+              navigate(entry);
+            },
+          },
+  );
+  const inMenu = menuViews.includes(view);
+  // The tab bar of a phone: the screens played most, and the drawer for the rest.
+  const barTabs = tabs.filter((item) => PHONE_TABS.includes(item));
+  const inDrawer = chosenView !== null && !barTabs.includes(view);
+  // Answers to reviews: asked at start (at most every 6 hours, by the core)
+  // and when a screen asks to write one.
+  const ready = state.status === 'ready';
+  // Which tabs were opened today, a flag each (stage 3): never their
+  // order, their time or each press.
+  useEffect(() => {
+    if (!ready) return;
+    void ipc.statsTab(view).catch(() => undefined);
+  }, [ready, view]);
+  useEffect(() => {
+    if (!ready) return;
+    void ipc
+      .reviewsMine()
+      .then((mine) => {
+        setUnseenAnswers(mine.unseen);
+      })
+      .catch(() => undefined);
+  }, [ready]);
+  // The player's servers in the catalog: asked at start and every hour while signed
+  // in; «My servers» clears the mark once it has shown what was decided.
+  const launcherAccount = snapshot?.account.launcherAccount.id ?? null;
+  useEffect(() => {
+    if (!ready || launcherAccount === null) return;
+    let live = true;
+    const ask = () => {
+      void ipc
+        .monitorMine()
+        .then((mine) => {
+          if (live) setServerNews(unseenDecisions(mine).length);
+        })
+        .catch(() => undefined);
+    };
+    ask();
+    const timer = window.setInterval(ask, 3_600_000);
+    const seen = () => {
+      setServerNews(0);
+    };
+    window.addEventListener(SEEN_EVENT, seen);
+    return () => {
+      live = false;
+      window.clearInterval(timer);
+      window.removeEventListener(SEEN_EVENT, seen);
+    };
+  }, [ready, launcherAccount]);
+  // A Play with nobody set to play opens Accounts instead: the
+  // player sets their name there first.
+  const shownSnapshot = useRef(snapshot);
+  useEffect(() => {
+    shownSnapshot.current = snapshot;
+  });
+  useEffect(
+    () =>
+      guardPlayers({
+        has: (instanceId) => {
+          const now = shownSnapshot.current;
+          if (now === null) return true;
+          const instance =
+            instanceId === null ? undefined : now.instances.find((item) => item.id === instanceId);
+          return hasPlayer(now.account, instance?.profile ?? null);
+        },
+        missing: () => {
+          setView('account');
+          setVisits((count) => count + 1);
+        },
+      }),
+    [],
+  );
+  // The review screen is a menu screen: never remembered as the start one.
+  useEffect(
+    () =>
+      onOpenReview((prefill) => {
+        setReview({ prefill, at: Date.now() });
+        // The welcome has no rail and takes the whole window: the review opens over it.
+        if (welcomeShown.current) setWelcomeReview(true);
+        else setView('reviews');
+      }),
+    [],
+  );
+  useTheme(snapshot?.settings.theme, snapshot?.settings.appearance);
+  // Snow in winter: looked at when the settings change, enough for a season.
+  const snowOn = snapshot?.settings.appearance.snow === true;
+  const motionOn = snapshot?.settings.appearance.motion !== false;
+  const snow = useMemo(() => {
+    const lies = snowOn && isWinter(new Date());
+    return { lies, falls: lies && motionOn };
+  }, [snowOn, motionOn]);
+  // A language change remounts the screens so every text is read again.
+  const lang = useLanguage(snapshot?.settings.language);
+  // Once the interface shows real content, a new version's start counts as
+  // good; one that never gets here is left after a few starts.
+  const shown = snapshot !== null;
+  useEffect(() => {
+    if (shown) void ipc.interfaceReady().catch(() => undefined);
+  }, [shown]);
+  // Ctrl+Shift+L (Cmd+Shift+L on macOS) opens the console.
+  const consoleKey = useRef(openConsole);
+  useEffect(() => {
+    consoleKey.current = openConsole;
+  });
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.code === 'KeyL') {
+        event.preventDefault();
+        consoleKey.current();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+    };
+  }, []);
+  // Ctrl+K (⌘K on macOS) opens or closes the command palette, never over another
+  // modal dialog. A key of this window only: no shortcut reaches the system or the game.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.code !== 'KeyK' || event.shiftKey || event.altKey || event.isComposing) return;
+      if (macos ? !event.metaKey || event.ctrlKey : !event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      if (paletteOpen) setPaletteOpen(false);
+      else if (!welcomeShown.current && document.querySelector('[aria-modal="true"]') === null)
+        setPaletteOpen(true);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [macos, paletteOpen]);
+
+  // A gamepad drives the launcher while it is held: Y the search, LB and RB the
+  // screens of the rail, B with nothing to close back to Installations.
+  const railViews = [...tabs, ...toolViews];
+  useGamepadMode({
+    onSearch: () => {
+      if (paletteOpen) setPaletteOpen(false);
+      else if (!welcomeShown.current && document.querySelector('[aria-modal="true"]') === null)
+        setPaletteOpen(true);
+    },
+    onSection: (step) => {
+      if (railViews.length === 0) return;
+      const at = railViews.indexOf(view);
+      const next = railViews[(Math.max(0, at) + step + railViews.length) % railViews.length];
+      if (next !== undefined && next !== view) navigate(next);
+    },
+    onBack: () => {
+      if (bigScreen) setBigScreen(false);
+      else if (view !== 'home') navigate('home');
+    },
+    onBigScreen: () => {
+      setBigScreen((now) => !now);
+    },
+  });
+  useBigScreenRequest(() => {
+    setBigScreen(true);
+  });
+
+  // The drawer takes the focus as it opens and gives it back to Menu as it closes.
+  // Escape closes it unless a panel or menu in it took the key or a dialog is open; a
+  // window grown past a phone's width closes it too, since the rail is in place there.
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const rail = railRef.current;
+    const first =
+      rail?.querySelector<HTMLElement>('nav [aria-current="page"]') ??
+      rail?.querySelector<HTMLElement>('nav button');
+    first?.focus();
+    const close = () => {
+      setDrawerOpen(false);
+      drawerButton.current?.focus();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+      if (rail?.querySelector('[aria-expanded="true"]')) return;
+      if (document.querySelector('[aria-modal="true"]') !== null) return;
+      close();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [drawerOpen]);
+  // A window grown past a phone's width has the rail in place: no drawer is left open.
+  if (drawerOpen && !phone) setDrawerOpen(false);
+
+  return (
+    <InstanceIconsProvider instances={snapshot?.instances ?? NO_INSTANCES}>
+      <SnowProvider value={snow}>
+        {welcome ? (
+          <>
+            {/* Kept while a review is open over it, with what was typed and chosen. */}
+            <div className={styles.welcomeBox} hidden={welcomeReview}>
+              <Welcome key={lang} snapshot={snapshot} onDone={afterWelcome} />
+            </div>
+            {welcomeReview && (
+              <div className={styles.welcomeReview}>
+                <main className={styles.content}>
+                  <ReviewsView
+                    key={review?.at ?? 0}
+                    snapshot={snapshot}
+                    prefill={review?.prefill ?? null}
+                    onUnseen={setUnseenAnswers}
+                    onBack={() => {
+                      setWelcomeReview(false);
+                    }}
+                  />
+                </main>
+              </div>
+            )}
+          </>
+        ) : (
+          <div className={styles.shell} key={lang} data-big={bigScreen || undefined}>
+            {/* Concept A: the rail on the inline-start side holds the brand, the screens,
+          friends, downloads, More and who plays; the launch bar sits at the foot. */}
+            <header
+              id={RAIL_ID}
+              ref={railRef}
+              className={styles.rail}
+              data-open={drawerOpen || undefined}
+            >
+              <div className={styles.brandRow}>
+                <Logo />
+                <h1 className={styles.brand}>
+                  <span className={styles.brandName}>{strings.brand.name}</span>{' '}
+                  <span className={styles.brandSuffix}>{strings.brand.suffix}</span>
+                </h1>
+                {/* Only on a phone, where the rail is a drawer over the page. */}
+                <button
+                  type="button"
+                  className={styles.drawerClose}
+                  aria-label={strings.nav.closeMenu}
+                  title={strings.nav.closeMenu}
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    drawerButton.current?.focus();
+                  }}
+                >
+                  <Icon name="x" />
+                </button>
+              </div>
+              {/* Find: the command palette, outside the main nav (it is not a screen). */}
+              <button
+                type="button"
+                className={[styles.navItem, styles.find].join(' ')}
+                aria-haspopup="dialog"
+                aria-expanded={paletteOpen}
+                aria-keyshortcuts={macos ? 'Meta+K' : 'Control+K'}
+                title={strings.palette.findHint({ keys: macos ? '⌘K' : 'Ctrl+K' })}
+                onClick={(event) => {
+                  // Focus comes back here when the palette closes, on macOS too.
+                  event.currentTarget.focus();
+                  setPaletteOpen(true);
+                }}
+              >
+                <Icon name="search" />
+                <span className={styles.navLabel}>{strings.palette.find}</span>
+              </button>
+              {appInfo.status === 'ready' && appInfo.info.buildProfile === 'debug' && (
+                <StatusBadge
+                  tone="neutral"
+                  label={strings.devBuildTag}
+                  className={styles.railChip}
+                />
+              )}
+              {appInfo.status === 'ready' && appInfo.info.testProfile !== null && (
+                <StatusBadge
+                  tone="warning"
+                  label={strings.testProfileTag({ name: appInfo.info.testProfile })}
+                  className={styles.railChip}
+                />
+              )}
+              <nav aria-label={strings.nav.label} className={styles.nav}>
+                {tabs.map((item) => {
+                  const icon = VIEW_ICONS[item];
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      className={styles.navItem}
+                      // No screen is current until the start screen is known.
+                      aria-current={chosenView !== null && view === item ? 'page' : undefined}
+                      title={strings.nav[item]}
+                      onClick={() => {
+                        navigate(item);
+                      }}
+                    >
+                      <Icon name={icon} />
+                      <span className={styles.navLabel}>{strings.nav[item]}</span>
+                      {item === 'servers' && serverNews > 0 && (
+                        <>
+                          <span className={styles.newsDot} aria-hidden="true" />
+                          <span className={styles.visuallyHidden}>{strings.nav.serversNews}</span>
+                        </>
+                      )}
+                    </button>
+                  );
+                })}
+                <SoonItem icon="car" label={strings.nav.gtaRp} />
+              </nav>
+              <div className={styles.railEnd}>
+                {snapshot !== null && <ActivityIndicator snapshot={snapshot} />}
+                {snapshot !== null && <NetworkIndicator network={snapshot.network} />}
+                {snapshot !== null && (
+                  <RailEarn
+                    account={snapshot.account.launcherAccount.id}
+                    current={chosenView !== null && view === 'earn'}
+                    onOpen={() => {
+                      navigate('earn');
+                    }}
+                  />
+                )}
+                <nav aria-label={strings.nav.tools} className={styles.tools}>
+                  {snapshot !== null && (
+                    <FriendsCorner
+                      snapshot={snapshot}
+                      onOpenProject={(link) => {
+                        openLink.current(link);
+                      }}
+                      onOpenShare={(code) => {
+                        openShare.current(code);
+                      }}
+                      onOpenFeed={() => {
+                        navigate('feed');
+                      }}
+                      onOpenServer={(server, address) => {
+                        navigate('servers');
+                        setServerRequest(
+                          server.kind === 'ad'
+                            ? { id: server.id, at: Date.now() }
+                            : { id: null, listing: { id: server.id, address }, at: Date.now() },
+                        );
+                      }}
+                      onOpenWorld={(id) => {
+                        setWorldsRoom({ id, at: Date.now() });
+                        navigate('worlds');
+                      }}
+                      onOpenAccounts={() => {
+                        navigate('account');
+                      }}
+                      onOpenWorlds={() => {
+                        navigate('worlds');
+                      }}
+                      onPlayInstallation={playInstallation}
+                      onNewInstallation={() => {
+                        // After navigate, which clears the request.
+                        navigate('home');
+                        setCreateRequest({ version: null, loader: null, at: Date.now() });
+                      }}
+                    />
+                  )}
+                  {toolViews.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      className={styles.navItem}
+                      aria-current={chosenView !== null && view === item ? 'page' : undefined}
+                      title={strings.nav[item]}
+                      onClick={() => {
+                        navigate(item);
+                      }}
+                    >
+                      <Icon name={VIEW_ICONS[item]} />
+                      <span className={styles.navLabel}>{strings.nav[item]}</span>
+                    </button>
+                  ))}
+                  {snapshot !== null && (
+                    <DownloadManager
+                      snapshot={snapshot}
+                      closeSignal={moreOpened}
+                      onSheet={() => {
+                        setDrawerOpen(false);
+                      }}
+                    />
+                  )}
+                  <MoreMenu
+                    onOpen={() => {
+                      setMoreOpened((count) => count + 1);
+                    }}
+                    label={
+                      inMenu
+                        ? strings.nav.moreCurrent({ view: strings.nav[view] })
+                        : strings.nav.more
+                    }
+                    current={inMenu}
+                    entries={menuItems}
+                    news={
+                      unseenAnswers > 0 ? strings.nav.newAnswers({ count: unseenAnswers }) : null
+                    }
+                    icon={<Icon name="more" />}
+                    menuClassName={styles.railMenu}
+                  />
+                </nav>
+                {snapshot !== null && <UpdateBadge update={snapshot.update} />}
+                {snapshot !== null ? (
+                  <RailUser
+                    account={snapshot.account}
+                    activeKind={snapshot.activeOperation?.kind ?? null}
+                    onOpen={() => {
+                      navigate('account');
+                    }}
+                  />
+                ) : (
+                  // Quit and its app-menu listener stay while the core is loading or failed.
+                  <div className={styles.user}>
+                    <QuitControl activeKind={null} compact />
+                  </div>
+                )}
+              </div>
+            </header>
+            {drawerOpen && (
+              <div
+                className={styles.scrim}
+                aria-hidden="true"
+                onClick={() => {
+                  setDrawerOpen(false);
+                }}
+              />
+            )}
+
+            <div className={styles.column} inert={drawerOpen}>
+              {/* The page scrolls in its own box above the launch bar, so its scrollbar
+                  never leaves a gap beside the bar. */}
+              <div id={PAGE_SCROLL_ID} className={styles.page} hidden={consoleScreen}>
+                {bigScreen && snapshot !== null && (
+                  <BigScreen
+                    snapshot={snapshot}
+                    onPlay={playInstallation}
+                    onNew={() => {
+                      openScreen.current('new-installation');
+                    }}
+                    onOpen={(place) => {
+                      if (place === 'friends') showFriends();
+                      else navigate(place);
+                    }}
+                    onLeave={() => {
+                      setBigScreen(false);
+                    }}
+                  />
+                )}
+                {/* Focusable from code: focus lands here when what the palette was opened from is gone. */}
+                <main
+                  className={styles.content}
+                  tabIndex={-1}
+                  hidden={bigScreen && snapshot !== null}
+                >
+                  {consoleOpening.error !== null && (
+                    <Notice tone="danger">{consoleOpening.error}</Notice>
+                  )}
+                  <ErrorBoundary resetKey={view}>
+                    {view === 'about' ? (
+                      <AboutView snapshot={snapshot} />
+                    ) : state.status === 'loading' ? (
+                      // The start placeholder stays until the start screen is known.
+                      <>
+                        <p role="status" className={styles.visuallyHidden}>
+                          {strings.bootstrap.loading}
+                        </p>
+                        <StartScreen />
+                      </>
+                    ) : state.status === 'error' ? (
+                      <Notice tone="danger">
+                        <p>
+                          {strings.bootstrap.errorTitle}: {state.message}
+                        </p>
+                        <Button onClick={appStore.refresh}>{strings.bootstrap.retry}</Button>
+                      </Notice>
+                    ) : state.snapshot.dataRoot.status === 'unavailable' ? (
+                      <Notice tone="danger">
+                        <p>
+                          <strong>{strings.bootstrap.unavailableTitle}</strong>
+                        </p>
+                        <p>
+                          {state.snapshot.dataRoot.error
+                            ? localizeError(state.snapshot.dataRoot.error)
+                            : null}
+                        </p>
+                        <ErrorHelp
+                          code={state.snapshot.dataRoot.error?.code}
+                          diagnosticId={state.snapshot.dataRoot.error?.diagnosticId}
+                        />
+                      </Notice>
+                    ) : (
+                      <>
+                        <StorageIssues issues={state.snapshot.storageIssues} />
+                        {view === 'feed' && (
+                          <FeedView
+                            snapshot={state.snapshot}
+                            onOpenInstallations={(instanceId) => {
+                              navigate('home');
+                              if (
+                                instanceId !== null &&
+                                instanceId !== state.snapshot.settings.selectedInstanceId
+                              ) {
+                                void ipc
+                                  .setAppSettings({ selectedInstanceId: instanceId })
+                                  .catch(() => undefined);
+                              }
+                            }}
+                            onInstallVersion={(versionId) => {
+                              navigate('home');
+                              setCreateRequest({
+                                version: versionId,
+                                loader: null,
+                                at: Date.now(),
+                              });
+                            }}
+                            onOpenMods={(instanceId) => {
+                              setModsInstance(instanceId);
+                              setModsSection('installed');
+                              navigate('mods');
+                            }}
+                            onOpenWaits={(instanceId) => {
+                              navigate('mods');
+                              if (instanceId !== null) setModsInstance(instanceId);
+                              setModsSection('favourites');
+                              setModsFolder({ id: 'waiting', at: Date.now() });
+                            }}
+                            onPlay={(instanceId) => {
+                              setLaunchRequest({ instanceId, at: Date.now() });
+                            }}
+                            onOpenWorld={(id) => {
+                              setWorldsRoom({ id, at: Date.now() });
+                              navigate('worlds');
+                            }}
+                            onOpenAccounts={() => {
+                              navigate('account');
+                            }}
+                            onOpenBackups={() => {
+                              navigate('backups');
+                            }}
+                            onOpenScreenshot={(instanceId, file) => {
+                              navigate('screenshots');
+                              setGalleryRequest({ id: instanceId, shot: file, at: Date.now() });
+                            }}
+                            onOpenScreenshots={() => {
+                              navigate('screenshots');
+                            }}
+                            onOpenServers={(id) => {
+                              navigate('servers');
+                              setServerRequest({ id, at: Date.now() });
+                            }}
+                            start={startList}
+                            onOurAction={(action) => {
+                              // Our news's buttons: each a screen of the launcher.
+                              switch (action.kind) {
+                                case 'rtx':
+                                  navigate('home');
+                                  setCreateRequest({
+                                    version: null,
+                                    loader: null,
+                                    rtx: true,
+                                    at: Date.now(),
+                                  });
+                                  break;
+                                case 'newInstall':
+                                  openScreen.current('new-installation');
+                                  break;
+                                case 'skins':
+                                case 'worlds':
+                                case 'friends':
+                                case 'settings':
+                                  openScreen.current(action.kind);
+                                  break;
+                                case 'mod':
+                                  openLink.current({ kind: 'mod', slug: action.project });
+                                  break;
+                                case 'pack':
+                                  openLink.current({ kind: 'modpack', slug: action.project });
+                                  break;
+                                case 'version':
+                                  navigate('home');
+                                  setCreateRequest({
+                                    version: action.id,
+                                    loader: null,
+                                    at: Date.now(),
+                                  });
+                                  break;
+                                case 'article':
+                                case 'link':
+                                  // The feed opens these itself.
+                                  break;
+                              }
+                            }}
+                          />
+                        )}
+                        {view === 'feed' && (
+                          <StatsNotice
+                            settings={state.snapshot.settings}
+                            onSettings={openPrivacy}
+                          />
+                        )}
+                        {view === 'home' &&
+                          !viewShown('feed', state.snapshot.settings) &&
+                          startList}
+                        {view === 'home' && <WhatsNew update={state.snapshot.update} />}
+                        {view === 'home' && <FailureOffer />}
+                        {view === 'home' && <DataPlaceNotice where="home" />}
+                        {view === 'home' && (
+                          <>
+                            {/* A game that crashed is told with its installation, beside
+                                what to do: the last run's panel would say it twice. */}
+                            <RunStatus
+                              current={state.snapshot.currentRun}
+                              last={
+                                state.snapshot.lastRun?.diagnosis != null
+                                  ? null
+                                  : state.snapshot.lastRun
+                              }
+                              names={
+                                new Map(state.snapshot.instances.map((i) => [i.id, i.displayName]))
+                              }
+                              onStop={(runId, how) => {
+                                stopping.clear();
+                                return ipc.stopGame(runId, how).catch((error: unknown) => {
+                                  stopping.catcher(error);
+                                  throw error;
+                                });
+                              }}
+                            />
+                            {stopping.error !== null && (
+                              <Notice tone="danger">{stopping.error}</Notice>
+                            )}
+                            <InstancesView
+                              key={`${String(visits)}:${String(createRequest?.at ?? 0)}:${String(settingsRequest ?? 0)}`}
+                              snapshot={state.snapshot}
+                              createRequest={createRequest}
+                              settingsAsked={settingsRequest !== null}
+                              quickPlay={quickPlay}
+                              onPlay={playInstallation}
+                              onOpenPacks={(projectId) => {
+                                navigate('mods');
+                                setModsSection('modpack');
+                                if (projectId !== undefined) {
+                                  setModsProject({ id: projectId, at: Date.now() });
+                                }
+                              }}
+                              onOpenBackups={() => {
+                                navigate('backups');
+                              }}
+                              onOpenScreenshots={(instanceId) => {
+                                navigate('screenshots');
+                                setGalleryRequest({ id: instanceId, at: Date.now() });
+                              }}
+                              onOpenContent={(instanceId) => {
+                                setModsInstance(instanceId);
+                                setModsSection('installed');
+                                navigate('mods');
+                              }}
+                              onOpenPack={(instanceId, projectId) => {
+                                navigate('mods');
+                                setModsInstance(instanceId);
+                                setModsSection('modpack');
+                                setModsProject({ id: projectId, at: Date.now() });
+                              }}
+                            />
+                            {!state.snapshot.settings.feed.enabled && (
+                              <StatsNotice
+                                settings={state.snapshot.settings}
+                                onSettings={openPrivacy}
+                              />
+                            )}
+                          </>
+                        )}
+                        {view === 'mods' && (
+                          <ModsView
+                            key={`${String(visits)}:${String(modsProject?.at ?? 0)}:${String(modsShare?.at ?? 0)}:${String(modsFolder?.at ?? 0)}`}
+                            initialProject={modsProject?.id ?? null}
+                            initialShare={modsShare?.code ?? null}
+                            initialFolder={modsFolder?.id ?? null}
+                            linked={modsProject?.linked === true}
+                            snapshot={state.snapshot}
+                            instanceId={modsInstance}
+                            section={modsSection}
+                            onSection={setModsSection}
+                            onInstance={setModsInstance}
+                          />
+                        )}
+                        {view === 'worlds' && (
+                          <WorldsView
+                            key={`${String(worldsRoom?.at ?? 0)}:${String(worldsCreate?.at ?? 0)}`}
+                            initialRoom={worldsRoom?.id ?? null}
+                            initialCreate={
+                              worldsCreate === null ? null : { source: worldsCreate.source }
+                            }
+                            snapshot={state.snapshot}
+                            onNeedMods={(way) => {
+                              const known = state.snapshot.instances.map((i) => i.id);
+                              if (way === 'create') {
+                                // After navigate, which clears the request.
+                                navigate('home');
+                                setCreateRequest({
+                                  version: null,
+                                  loader: 'fabric',
+                                  at: Date.now(),
+                                });
+                              } else {
+                                navigate('mods');
+                                setModsSection('modpack');
+                              }
+                              setModsWanted(known);
+                            }}
+                          />
+                        )}
+                        {view === 'servers' && (
+                          <ServersView
+                            key={serverRequest?.at ?? 0}
+                            snapshot={state.snapshot}
+                            initialServer={serverRequest?.id ?? null}
+                            initialListing={serverRequest?.listing ?? null}
+                            onOpenGameSettings={() => {
+                              leaveGuarded(() => {
+                                setSettingsSection('game');
+                                navigate('settings');
+                              });
+                            }}
+                          />
+                        )}
+                        {view === 'skins' && <SkinsView snapshot={state.snapshot} />}
+                        {view === 'account' && (
+                          <AccountView
+                            snapshot={state.snapshot}
+                            onOpenSkins={() => {
+                              navigate('skins');
+                            }}
+                            onOpenWorlds={() => {
+                              navigate('worlds');
+                            }}
+                          />
+                        )}
+                        {view === 'backups' && (
+                          <BackupsView
+                            snapshot={state.snapshot}
+                            onCreate={() => {
+                              // After navigate, which clears the request.
+                              navigate('home');
+                              setCreateRequest({ version: null, loader: null, at: Date.now() });
+                            }}
+                            onBringIn={() => {
+                              navigate('home');
+                              setCreateRequest({
+                                version: null,
+                                loader: null,
+                                bringIn: true,
+                                at: Date.now(),
+                              });
+                            }}
+                            onOpenInstallation={(id) => {
+                              navigate('home');
+                              void chooseInstallation(id);
+                            }}
+                          />
+                        )}
+                        {view === 'screenshots' && (
+                          <GalleryView
+                            key={galleryRequest?.at ?? 0}
+                            snapshot={state.snapshot}
+                            initialInstance={galleryRequest?.id}
+                            initialShot={galleryRequest?.shot}
+                            initialFriend={galleryRequest?.friend}
+                            onCreate={() => {
+                              navigate('home');
+                              setCreateRequest({ version: null, loader: null, at: Date.now() });
+                            }}
+                            onBringIn={() => {
+                              navigate('home');
+                              setCreateRequest({
+                                version: null,
+                                loader: null,
+                                bringIn: true,
+                                at: Date.now(),
+                              });
+                            }}
+                            onOpenInstallation={(id) => {
+                              navigate('home');
+                              void chooseInstallation(id);
+                            }}
+                            onPlay={playInstallation}
+                          />
+                        )}
+                        {view === 'themes' && <ThemesView snapshot={state.snapshot} />}
+                        {view === 'settings' && (
+                          <SettingsView
+                            snapshot={state.snapshot}
+                            section={settingsSection}
+                            onSection={setSettingsSection}
+                            onOpenThemes={() => {
+                              navigate('themes');
+                            }}
+                          />
+                        )}
+                        {view === 'diagnostics' && <DiagnosticsView snapshot={state.snapshot} />}
+                        {view === 'earn' && (
+                          <EarnView
+                            account={state.snapshot.account.launcherAccount.id}
+                            onOpenAccounts={() => {
+                              navigate('account');
+                            }}
+                          />
+                        )}
+                        {view === 'reviews' && (
+                          <ReviewsView
+                            key={review?.at ?? 0}
+                            snapshot={state.snapshot}
+                            prefill={review?.prefill ?? null}
+                            onUnseen={setUnseenAnswers}
+                          />
+                        )}
+                      </>
+                    )}
+                  </ErrorBoundary>
+                </main>
+
+                {snapshot !== null && <MeteredApproval snapshot={snapshot} />}
+                {linksOpen && (
+                  <SiteLinkCards
+                    onOpen={(link) => {
+                      openLink.current(link);
+                    }}
+                  />
+                )}
+                {snapshot !== null && <PackUpdatePrompt instances={snapshot.instances} />}
+                <LaunchCheck
+                  instances={snapshot?.instances ?? []}
+                  onOpenMods={(instanceId) => {
+                    setModsInstance(instanceId);
+                    setModsSection('installed');
+                    navigate('mods');
+                  }}
+                />
+                <footer className={styles.footer}>
+                  <p>{strings.independentNotice}</p>
+                </footer>
+              </div>
+              {consoleScreen && (
+                <Suspense fallback={null}>
+                  <ConsoleScreen
+                    onBack={() => {
+                      window.history.back();
+                    }}
+                  />
+                </Suspense>
+              )}
+              {state.status === 'loading' && <StartBar />}
+              {snapshot !== null && (
+                <LaunchBar
+                  snapshot={snapshot}
+                  request={launchRequest ?? undefined}
+                  latest={latest}
+                  quickPlay={quickPlay}
+                  onOpenInstallations={
+                    view === 'home'
+                      ? undefined
+                      : () => {
+                          navigate('home');
+                        }
+                  }
+                />
+              )}
+              <PadHints />
+              <PadKeyboard />
+              {/* A phone's tabs (below 600 px): after the rail, so its nav stays the first. */}
+              {phone && (
+                <nav aria-label={strings.nav.screens} className={styles.tabBar}>
+                  {barTabs.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      className={styles.tab}
+                      aria-current={chosenView !== null && view === item ? 'page' : undefined}
+                      onClick={() => {
+                        navigate(item);
+                      }}
+                    >
+                      <Icon name={VIEW_ICONS[item]} />
+                      <span className={styles.tabLabel}>{strings.nav[item]}</span>
+                      {item === 'servers' && serverNews > 0 && (
+                        <>
+                          <span className={styles.tabDot} aria-hidden="true" />
+                          <span className={styles.visuallyHidden}>{strings.nav.serversNews}</span>
+                        </>
+                      )}
+                    </button>
+                  ))}
+                  <button
+                    ref={drawerButton}
+                    type="button"
+                    className={styles.tab}
+                    aria-controls={RAIL_ID}
+                    aria-expanded={drawerOpen}
+                    data-current={inDrawer || undefined}
+                    onClick={() => {
+                      setDrawerOpen(true);
+                    }}
+                  >
+                    <Icon name="more" />
+                    <span className={styles.tabLabel}>
+                      {inDrawer ? strings.nav[view] : strings.nav.menu}
+                    </span>
+                    {unseenAnswers > 0 && <span className={styles.tabDot} aria-hidden="true" />}
+                  </button>
+                </nav>
+              )}
+            </div>
+            {paletteOpen && (
+              <CommandPalette
+                snapshot={snapshot}
+                macos={macos}
+                onClose={() => {
+                  setPaletteOpen(false);
+                }}
+                onChoose={runPalette}
+              />
+            )}
+          </div>
+        )}
+        {/* macOS: opened from its disk image, it offers to move into Applications. */}
+        <MoveToApplications />
+        {/* Linux AppImage: it offers to put itself into the application menu. */}
+        <AddToAppMenu />
+        <SteamOffer />
+        {/* Closing the window asks first: the first time, or a world open to friends. */}
+        <CloseDialog settings={snapshot?.settings ?? null} macos={macos} />
+        <LeaveDialog />
+        <CopyFailedDialog />
+        {/* The nick in Minecraft: by itself after a sign-in without one. */}
+        {snapshot !== null && <NickWindow account={snapshot.account} />}
+        {/* "Is this you?": a recovery of the account waits to finish. */}
+        {snapshot !== null && <RecoveryWatch account={snapshot.account.launcherAccount} />}
+        {/* A file another app opened in the launcher on a phone. */}
+        {snapshot !== null && onPhone() && (
+          <OpenedSheet
+            instances={snapshot.instances}
+            onOpenPack={(projectId) => {
+              navigate('mods');
+              setModsSection('modpack');
+              setModsProject({ id: projectId, at: Date.now() });
+            }}
+            onOpenSkins={() => {
+              navigate('skins');
+            }}
+          />
+        )}
+        {takeLink !== null && (
+          <TakeFromComputer
+            key={takeLink}
+            link={takeLink}
+            onPlay={(made) => {
+              setTakeLink(null);
+              void chooseInstallation(made.id).then((ok) => {
+                if (ok) setLaunchRequest({ instanceId: made.id, at: Date.now() });
+              });
+            }}
+            onClose={() => {
+              setTakeLink(null);
+            }}
+          />
+        )}
+        <WorldFromPhone />
+        {linkCode !== null && snapshot !== null && (
+          <ConfirmComputer
+            key={linkCode}
+            code={linkCode}
+            account={snapshot.account.launcherAccount}
+            onClose={() => {
+              setLinkCode(null);
+            }}
+          />
+        )}
+      </SnowProvider>
+    </InstanceIconsProvider>
+  );
+}

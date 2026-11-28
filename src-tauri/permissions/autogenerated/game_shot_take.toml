@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-game-shot-take"
+description = "Enables the game_shot_take command without any pre-configured scope."
+commands.allow = ["game_shot_take"]
+
+[[permission]]
+identifier = "deny-game-shot-take"
+description = "Denies the game_shot_take command without any pre-configured scope."
+commands.deny = ["game_shot_take"]

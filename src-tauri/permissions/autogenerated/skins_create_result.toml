@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-skins-create-result"
+description = "Enables the skins_create_result command without any pre-configured scope."
+commands.allow = ["skins_create_result"]
+
+[[permission]]
+identifier = "deny-skins-create-result"
+description = "Denies the skins_create_result command without any pre-configured scope."
+commands.deny = ["skins_create_result"]

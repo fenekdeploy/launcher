@@ -1,0 +1,31 @@
+{
+  "about": "The launcher's error codes (ErrorCode, src-tauri/src/error.rs) that have a help page on the site at /{lang}/help/error-{code in lower case with - for _}. The launcher's 'More on the site' under an error message opens them; the site's and the launcher's tests check both against this list. 'languages' are the site's languages (shared/site-languages.json) as its addresses write them, in lower case (pt-br); a launcher tries its whole language tag first, then the tag's first part. The update server also serves this file signed (kind help-pages): launchers already out then link the codes and languages added since.",
+  "codes": [
+    "AUTH_REAUTH_REQUIRED",
+    "AUTH_TIMEOUT",
+    "NO_GAME_ACCESS",
+    "PROFILE_SETUP_REQUIRED",
+    "AUTH_ACCOUNT_RESTRICTED",
+    "AUTH_FORBIDDEN",
+    "AUTH_APP_NOT_APPROVED",
+    "AUTH_PROTOCOL_ERROR",
+    "SECRET_STORE_UNAVAILABLE",
+    "NETWORK_ERROR",
+    "SERVICE_UNAVAILABLE",
+    "RATE_LIMITED",
+    "HASH_MISMATCH",
+    "DISK_FULL",
+    "PERMISSION_DENIED",
+    "REPAIR_REQUIRED",
+    "RUNTIME_UNAVAILABLE",
+    "GAME_SPAWN_FAILED",
+    "LOADER_INSTALL_FAILED",
+    "INSUFFICIENT_MEMORY",
+    "UNSUPPORTED_PATH_ENCODING",
+    "DATA_ROOT_LOCKED",
+    "STORAGE_UNAVAILABLE",
+    "UNSUPPORTED_PLATFORM"
+  ],
+  "languages": ["ru", "en", "ar", "uk", "es", "pl", "tr", "ro", "hi", "id", "vi", "th", "pt-br"],
+  "pages": ["touch-controls"]
+}

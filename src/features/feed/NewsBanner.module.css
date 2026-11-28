@@ -1,0 +1,93 @@
+/* A banner of our own news: a wide picture over the whole row of the feed, the words on
+   its start side over a shade that keeps them readable on any picture. */
+.banner {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  min-block-size: 17rem;
+  border-radius: var(--radius-lg);
+  background: #10261b;
+  color: #fff;
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    rgb(8 20 14 / 86%) 0%,
+    rgb(8 20 14 / 60%) 38%,
+    rgb(8 20 14 / 0%) 70%
+  );
+}
+
+.shade:dir(rtl) {
+  background: linear-gradient(
+    to left,
+    rgb(8 20 14 / 86%) 0%,
+    rgb(8 20 14 / 60%) 38%,
+    rgb(8 20 14 / 0%) 70%
+  );
+}
+
+.body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-inline-size: 34rem;
+  padding: var(--space-6);
+}
+
+.chip {
+  align-self: flex-start;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 16%);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.text {
+  margin: 0;
+  color: rgb(255 255 255 / 86%);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+.menu {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-end: var(--space-3);
+}
+
+/* The site a link button goes to: its ASCII host. */
+.site {
+  align-self: center;
+  color: rgb(255 255 255 / 80%);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}

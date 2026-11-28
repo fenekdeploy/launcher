@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mc-skin-seen"
+description = "Enables the mc_skin_seen command without any pre-configured scope."
+commands.allow = ["mc_skin_seen"]
+
+[[permission]]
+identifier = "deny-mc-skin-seen"
+description = "Denies the mc_skin_seen command without any pre-configured scope."
+commands.deny = ["mc_skin_seen"]

@@ -1,0 +1,84 @@
+.panel {
+  position: relative;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem var(--space-6);
+  box-shadow: var(--shadow-panel);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.atTitle {
+  justify-content: flex-start;
+  gap: var(--space-2) var(--space-3);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* The picture before the title: in the accent, never a word of its own. */
+.icon {
+  display: inline-flex;
+  color: var(--color-accent-text);
+}
+
+/* The number of things listed, quiet after the title. */
+.count {
+  color: var(--color-text-muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.body {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* A panel with one action at its end: the heading and the text, then the button. */
+.withAction {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+.main {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+}
+
+.withAction .header {
+  margin-bottom: var(--space-1);
+}
+
+.action {
+  flex: none;
+}
+
+/* The heading and its "?" stay together when the aside goes to the far end. */
+.titled {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* Android: the same 16 px on every side as the other cards. */
+:root[data-android] .panel {
+  padding: var(--space-4);
+}

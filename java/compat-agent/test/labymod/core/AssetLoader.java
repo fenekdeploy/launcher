@@ -1,0 +1,29 @@
+package net.labymod.core.main;
+
+/** Stands in for LabyMod's class: the guard must empty applyStagedUpdates. */
+public class AssetLoader {
+    public void applyStagedUpdates() {
+        System.out.println("staged updates applied");
+    }
+
+    public static void main(String[] args) throws Exception {
+        new AssetLoader().applyStagedUpdates();
+        System.out.println("core ran");
+        try {
+            Class.forName("net.labymod.accountmanager.AccountManager")
+                    .getMethod("registerMinecraftStorages").invoke(null);
+        } catch (ClassNotFoundException e) {
+            System.out.println("no account manager");
+        }
+        for (String jar : args) {
+            java.net.URLClassLoader loader = new java.net.URLClassLoader(
+                    new java.net.URL[] {new java.io.File(jar).toURI().toURL()},
+                    AssetLoader.class.getClassLoader());
+            try {
+                loader.loadClass("addon.Addon").getMethod("run").invoke(null);
+            } catch (Throwable e) {
+                System.out.println("addon not loaded: " + e.getClass().getSimpleName());
+            }
+        }
+    }
+}

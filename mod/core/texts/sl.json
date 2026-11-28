@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "Še 5 minut",
+  "parental.linkHidden": "[povezava skrita]",
+  "parental.oneMinuteLeft": "Še 1 minuta",
+  "parental.scamHidden": "Skrito: možna prevara",
+  "rejoin.back": "V svet se boste vrnili samodejno. Ničesar vam ni treba pritisniti.",
+  "rejoin.closed": "Gostitelj je zaprl svet ali pa se je strežnik prepogosto sesul. Vrnete se lahko, ko bo svet spet odprt.",
+  "rejoin.closedTitle": "Svet je zaprt",
+  "rejoin.menu": "Nazaj v meni",
+  "rejoin.title": "Svet se znova zaganja …",
+  "rejoin.waited": "Čakamo {time}",
+  "rejoin.why": "Strežnik sveta se je sesul in gostiteljev zaganjalnik ga že znova zaganja.",
+  "shot.copied": "Kopirano",
+  "shot.copy": "Kopiraj",
+  "shot.copyHint": "Kopiraj posnetek zaslona, da ga prilepiš v Discord ali Telegram",
+  "shot.failed": "Ni uspelo",
+  "shot.friend": "Prijatelju",
+  "shot.friendHint": "Pošlji posnetek zaslona prijatelju prek zaganjalnika",
+  "shot.silent": "Zaganjalnik se ne odziva"
+}

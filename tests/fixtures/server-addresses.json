@@ -1,0 +1,137 @@
+{
+  "comment": "Server addresses, one set for the launcher's core (launch/server.rs) and its interface (src/lib/serverAddress.ts). Each valid one has the host and port shown and joined by older games, and the whole address 26.4 and later join. The forms were checked against Minecraft 26.4-snapshot-8's own ServerAddress.parseString. Spaces around an address are trimmed first, as players paste them.",
+  "valid": [
+    {
+      "text": "play.example.com:25565",
+      "hostPort": "play.example.com:25565",
+      "full": "play.example.com:25565"
+    },
+    {
+      "text": "Play.Example.COM",
+      "hostPort": "play.example.com:25565",
+      "full": "play.example.com:25565"
+    },
+    {
+      "text": "192.0.2.7:25570",
+      "hostPort": "192.0.2.7:25570",
+      "full": "192.0.2.7:25570"
+    },
+    {
+      "text": "[2001:db8::1]:25565",
+      "hostPort": "[2001:db8::1]:25565",
+      "full": "[2001:db8::1]:25565"
+    },
+    {
+      "text": "[2001:db8::1]",
+      "hostPort": "[2001:db8::1]:25565",
+      "full": "[2001:db8::1]:25565"
+    },
+    {
+      "text": "mc-1.example.org:1",
+      "hostPort": "mc-1.example.org:1",
+      "full": "mc-1.example.org:1"
+    },
+    {
+      "text": "abc@play.example.com:25570",
+      "hostPort": "play.example.com:25570",
+      "full": "abc@play.example.com:25570"
+    },
+    {
+      "text": "abc@play.example.com",
+      "hostPort": "play.example.com:25565",
+      "full": "abc@play.example.com:25565"
+    },
+    {
+      "text": "Code.1_~-@Play.Example.com",
+      "hostPort": "play.example.com:25565",
+      "full": "Code.1_~-@play.example.com:25565"
+    },
+    {
+      "text": "play.example.com:25570?_id=abc",
+      "hostPort": "play.example.com:25570",
+      "full": "abc@play.example.com:25570"
+    },
+    {
+      "text": "abc@play.example.com:25570?k=v&flag",
+      "hostPort": "play.example.com:25570",
+      "full": "abc@play.example.com:25570?k=v&flag"
+    },
+    {
+      "text": "play.example.com?lobby=a%20b&x.y-z_1=",
+      "hostPort": "play.example.com:25565",
+      "full": "play.example.com:25565?lobby=a%20b&x.y-z_1="
+    },
+    {
+      "text": "abc@[2001:db8::1]:25565",
+      "hostPort": "[2001:db8::1]:25565",
+      "full": "abc@[2001:db8::1]:25565"
+    },
+    {
+      "text": "a@play.example.com?k0=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv&k1=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv&k2=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv&k3=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv&k4=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv&k5=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv&k6=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv&k7=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+      "hostPort": "play.example.com:25565",
+      "full": "a@play.example.com:25565?k0=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv&k1=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv&k2=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv&k3=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv&k4=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv&k5=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv&k6=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv&k7=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
+    }
+  ],
+  "invalid": [
+    "",
+    "play.example.com:0",
+    "play.example.com:65536",
+    "play.example.com:-1",
+    "play example.com",
+    "play.example.com; rm -rf /",
+    "--server evil",
+    "--server",
+    "-example.com",
+    "example-.com",
+    "999.1.1.1",
+    "1.2.3",
+    "[::1",
+    "[not-ipv6]:25565",
+    "host:25565:1",
+    "http://example.com",
+    "a\nb.com",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+    "@@",
+    "@play.example.com",
+    "abc@",
+    "abc@@play.example.com",
+    "a@b@play.example.com",
+    "abc@play.example.com?_id=xyz",
+    "play.example.com?_id=a&_id=b",
+    "play.example.com?_id=",
+    "play.example.com?_id",
+    "play.example.com?_o=x",
+    "play.example.com?_secret=1",
+    "play.example.com?",
+    "play.example.com?&&",
+    "play.example.com?a&&b",
+    "play.example.com?=v",
+    "play.example.com?k=%zz",
+    "play.example.com?k=%2",
+    "play.example.com?k=a+b",
+    "play.example.com?k=a b",
+    "play.example.com?k=v&k=w",
+    "play.example.com?k=v?x=y",
+    "play.example.com:25565?a=1?b=2",
+    "play.example.com#top",
+    "play.example.com?k=\"x\"",
+    "play.example.com?k=a\\b",
+    "abc@play.example.com\nhost",
+    "code‮@play.example.com",
+    "play.example.com?k=é",
+    "кот@play.example.com",
+    "-abc@play.example.com",
+    "abc@-play.example.com",
+    "abc@play.example.com:0",
+    "abc@2001:db8::1",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@play.example.com",
+    "play.example.com?kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk=v",
+    "play.example.com?k=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "play.example.com?k0&k1&k2&k3&k4&k5&k6&k7&k8",
+    "a@play.example.com?k0=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv&k1=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv&k2=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv&k3=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv&k4=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv&k5=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv&k6=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv&k7=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "play.example.com?k=v&",
+    "ab$@play.example.com",
+    "play.example.com?k=v;rm",
+    "play.example.com?k=<b>"
+  ]
+}

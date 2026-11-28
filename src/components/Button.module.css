@@ -1,0 +1,140 @@
+/* Concept A buttons: flat, no lift, no glow, no capitals. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  padding: var(--space-1) 0.875rem;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration) ease-out,
+    border-color var(--motion-duration) ease-out,
+    color var(--motion-duration) ease-out;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.primary {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.secondary {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--color-hover);
+  border-color: var(--color-border-strong);
+}
+
+/* A quiet action: text in the accent color, a background only on hover. */
+.ghost {
+  background: transparent;
+  color: var(--color-accent-text);
+}
+
+.ghost:hover:not(:disabled) {
+  background: var(--color-hover);
+}
+
+/* Deletes or stops: the danger color on a border, a tint only on hover. Never filled:
+   the filled button is a question's main answer. */
+.danger {
+  background: transparent;
+  border-color: var(--color-border-strong);
+  color: var(--color-danger-text);
+}
+
+.danger:hover:not(:disabled) {
+  background: var(--color-danger-bg);
+}
+
+/* An icon beside words keeps a margin inside its drawing, about 2 px at these sizes,
+   and the play triangle more on its left: pulled to the edge by as much, the icon and
+   the words sit in the middle as the eye sees it (measured on every
+   button in the demo). */
+.button[data-icon-start] > svg:first-child {
+  margin-inline-start: -0.125rem;
+}
+
+.button[data-icon-end] > svg:last-child {
+  margin-inline-end: -0.125rem;
+}
+
+/* The warning triangle fills its box: nothing to pull. */
+.button[data-icon-start='warn'] > svg:first-child {
+  margin-inline-start: 0;
+}
+
+.button[data-icon-start='play'] > svg:first-child {
+  margin-inline-start: -0.25rem;
+}
+
+.large[data-icon-start='play'] > svg:first-child {
+  margin-inline-start: -0.375rem;
+}
+
+/* The actions of a row in a list. */
+.small {
+  min-height: 2rem;
+  padding: 0 var(--space-3);
+  font-weight: 500;
+}
+
+/* The main call to action, such as Play. */
+.large {
+  min-width: 10rem;
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-8);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  border-radius: var(--radius-md);
+}
+
+/* Pressed: it gives way under the pointer or the key, so the press is felt. */
+.button:active:not(:disabled, [aria-disabled='true']) {
+  transform: translateY(1px);
+}
+
+.primary:active:not(:disabled, [aria-disabled='true']) {
+  background: var(--color-accent-hover);
+  box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.18);
+}
+
+.secondary:active:not(:disabled, [aria-disabled='true']),
+.ghost:active:not(:disabled, [aria-disabled='true']) {
+  background: var(--color-selected);
+  border-color: var(--color-accent);
+}
+
+.danger:active:not(:disabled, [aria-disabled='true']) {
+  background: var(--color-danger-bg);
+  border-color: var(--color-danger-text);
+}
+
+/* Not to be pressed now: it keeps the focus and its look. The pointer says it waits
+   only while what it started runs (aria-busy), not when there is just nothing to do,
+   as Save with no changes. */
+.button[aria-disabled='true'] {
+  cursor: default;
+}
+
+.button[aria-busy='true'] {
+  cursor: progress;
+}

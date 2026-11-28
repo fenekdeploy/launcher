@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "Tinggal 5 minit",
+  "parental.linkHidden": "[pautan disembunyikan]",
+  "parental.oneMinuteLeft": "Tinggal 1 minit",
+  "parental.scamHidden": "Disembunyikan: disyaki penipuan",
+  "rejoin.back": "Anda akan masuk semula ke dunia secara automatik. Tak perlu tekan apa-apa.",
+  "rejoin.closed": "Hos telah menutup dunia, atau pelayannya terlalu kerap ranap. Anda boleh masuk semula apabila dunia dibuka semula.",
+  "rejoin.closedTitle": "Dunia ditutup",
+  "rejoin.menu": "Kembali ke menu",
+  "rejoin.title": "Dunia sedang dimulakan semula…",
+  "rejoin.waited": "Menunggu {time}",
+  "rejoin.why": "Pelayan dunia ranap, dan pelancar hos sedang memulakannya semula.",
+  "shot.copied": "Disalin",
+  "shot.copy": "Salin",
+  "shot.copyHint": "Salin tangkap layar untuk ditampal dalam Discord atau Telegram",
+  "shot.failed": "Tak berjaya",
+  "shot.friend": "Kepada rakan",
+  "shot.friendHint": "Hantar tangkap layar kepada rakan melalui pelancar",
+  "shot.silent": "Pelancar tidak memberi respons"
+}

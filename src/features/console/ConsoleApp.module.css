@@ -1,0 +1,301 @@
+/* The console window in concept A: the toolbar and the status line on the surface, the
+   log on the page ground, in the launcher's theme. */
+.shell {
+  display: flex;
+  flex-direction: column;
+  block-size: 100vh;
+  min-inline-size: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* The window never scrolls as a page: no empty gutter beside the bands (global.css
+   keeps one for the main window). */
+:global(html):has(.shell) {
+  scrollbar-gutter: auto;
+}
+
+.toolbar {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 3.25rem;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-surface);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.title {
+  margin: 0;
+  margin-inline-end: var(--space-1);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.search {
+  position: relative;
+  flex: 1 1 9rem;
+  min-inline-size: 9rem;
+}
+
+.searchIcon {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--space-3);
+  margin-block: auto;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.searchInput {
+  inline-size: 100%;
+  padding-inline-start: calc(var(--space-8) + var(--space-1));
+}
+
+.searchInput::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-inline-start: auto;
+}
+
+.notices {
+  flex: none;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) 0;
+}
+
+.lines {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+  padding: var(--space-2) 0;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+}
+
+/* Fixed columns: a new line never lays the kept ones out again. */
+/* The log spans the window: its focus ring is drawn inside it. */
+.lines:focus-visible {
+  outline-offset: -2px;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 12ch 5.5rem minmax(0, 1fr);
+  column-gap: var(--space-3);
+  align-items: baseline;
+  padding: 0.125rem var(--space-4);
+}
+
+.line:hover {
+  background: var(--color-hover);
+}
+
+.time {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tag {
+  justify-self: start;
+  max-inline-size: 100%;
+  overflow: hidden;
+  padding: 0 var(--space-2);
+  border-radius: calc(var(--radius-sm) / 2);
+  background: var(--color-neutral-bg);
+  color: var(--color-neutral-text);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.line[data-source='launcher'] .tag {
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+.text {
+  min-inline-size: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* "Wrap lines" off: each entry on one line, the log scrolls sideways. The
+   rows stretch to the longest one, so a row's hover ground spans the whole line. */
+.lines[data-wrap='off'] .line {
+  grid-template-columns: 12ch 5.5rem max-content;
+  inline-size: max-content;
+  min-inline-size: 100%;
+}
+
+.lines[data-wrap='off'] .text {
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+/* What the game wrote to its error stream, a shade quieter; levels win over it. */
+.line[data-stderr='true'] .text {
+  color: var(--color-text-2);
+}
+
+.line[data-level='warn'] .text {
+  color: var(--color-warning-text);
+}
+
+.line[data-level='error'] .text {
+  color: var(--color-danger-text);
+}
+
+.empty {
+  margin: var(--space-4);
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+  white-space: normal;
+}
+
+.status {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  min-block-size: 2rem;
+  padding: var(--space-1) var(--space-4);
+  background: var(--color-surface);
+  border-block-start: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.keeps {
+  margin-inline-start: auto;
+}
+
+@media (forced-colors: active) {
+  .tag {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* A phone's console screen: in the main window over the page, the launch bar
+   and the tabs staying under it; the log keeps the rest of the height. */
+.screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+  min-inline-size: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* Back and the title, the sources across the width, the search with its two icons, then
+   (behind the sliders) the level and the two switches. */
+.phoneBar {
+  flex: none;
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.phoneTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.back {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--control-height);
+  block-size: var(--control-height);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.back:hover {
+  background: var(--color-hover);
+}
+
+.screenTitle {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phoneRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.phoneRow .search {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.square {
+  flex: none;
+  justify-content: center;
+  inline-size: var(--control-height);
+  block-size: var(--control-height);
+  padding: 0;
+}
+
+.phoneOptions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.copied {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* A phone: the time and source over the line's text, which takes the whole width. */
+.screen .line {
+  grid-template-columns: auto auto minmax(0, 1fr);
+  row-gap: 2px;
+  padding-inline: var(--space-4);
+}
+
+.screen .line .text {
+  grid-column: 1 / -1;
+}
+
+.screen .lines[data-wrap='off'] .line {
+  grid-template-columns: auto auto 1fr;
+}

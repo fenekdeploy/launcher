@@ -1,0 +1,382 @@
+//! What the window asks of Windows besides drawing: a folder picker, links,
+//! free space, the theme, the language, the title bar's colors, the taskbar's
+//! progress and the window's icon.
+
+use std::ffi::c_void;
+
+use windows::Win32::Foundation::{COLORREF, HWND};
+use windows::Win32::Globalization::{GetUserDefaultUILanguage, LCIDToLocaleName};
+use windows::Win32::Graphics::Dwm::{DWMWINDOWATTRIBUTE, DwmSetWindowAttribute};
+use windows::Win32::Graphics::Gdi::{
+    BI_RGB, BITMAPINFO, BITMAPINFOHEADER, DIB_RGB_COLORS, DeleteObject, GetDC, GetDIBits, ReleaseDC,
+};
+use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
+use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, CoTaskMemFree};
+use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::System::Registry::HKEY_CURRENT_USER;
+use windows::Win32::UI::Shell::{
+    FOS_FORCEFILESYSTEM, FOS_PATHMUSTEXIST, FOS_PICKFOLDERS, FileOpenDialog, IFileOpenDialog,
+    IShellItem, ITaskbarList3, SHCreateItemFromParsingName, SIGDN_FILESYSPATH, ShellExecuteW,
+    TBPF_ERROR, TBPF_INDETERMINATE, TBPF_NOPROGRESS, TBPF_NORMAL, TaskbarList,
+};
+use windows::Win32::UI::WindowsAndMessaging::{
+    DestroyIcon, GetIconInfo, HICON, ICONINFO, IMAGE_ICON, LR_DEFAULTCOLOR, LoadImageW,
+    SW_SHOWNORMAL,
+};
+use windows::core::{HSTRING, PCWSTR, w};
+
+use crate::sys;
+use crate::ui::Color;
+use crate::ui::text::Lang;
+
+/// Asks for a folder; `None` when the player cancels.
+pub fn pick_folder(owner: HWND, title: &str, start: &str) -> Option<String> {
+    // SAFETY: COM is initialized on this thread by `run`; the returned name is freed
+    // with CoTaskMemFree after it is copied.
+    unsafe {
+        let dialog: IFileOpenDialog =
+            CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER).ok()?;
+        let options = dialog.GetOptions().ok()?;
+        dialog
+            .SetOptions(options | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM | FOS_PATHMUSTEXIST)
+            .ok()?;
+        let _ = dialog.SetTitle(&HSTRING::from(title));
+        // Opens where the folder is, or the nearest folder above it that exists.
+        let mut at = std::path::Path::new(start);
+        while !at.is_dir() {
+            match at.parent() {
+                Some(parent) => at = parent,
+                None => break,
+            }
+        }
+        if let Ok(item) =
+            SHCreateItemFromParsingName::<_, _, IShellItem>(&HSTRING::from(at.as_os_str()), None)
+        {
+            let _ = dialog.SetFolder(&item);
+        }
+        dialog.Show(Some(owner)).ok()?;
+        let item = dialog.GetResult().ok()?;
+        let name = item.GetDisplayName(SIGDN_FILESYSPATH).ok()?;
+        let text = name.to_string().ok();
+        CoTaskMemFree(Some(name.0 as *const c_void));
+        text
+    }
+}
+
+/// Opens a page of ours in the browser.
+pub fn open_url(owner: HWND, url: &str) {
+    // Only our own pages: the address is fixed in the program, never from outside.
+    if !url.starts_with("https://") {
+        return;
+    }
+    // SAFETY: the strings live through the call.
+    unsafe {
+        ShellExecuteW(
+            Some(owner),
+            w!("open"),
+            &HSTRING::from(url),
+            None,
+            None,
+            SW_SHOWNORMAL,
+        );
+    }
+}
+
+/// Opens a folder in Explorer: only a real folder, never a file that would run.
+pub fn open_folder(owner: HWND, path: &str) {
+    let real = std::fs::symlink_metadata(path).is_ok_and(|m| m.is_dir() && !m.is_symlink());
+    if !real {
+        return;
+    }
+    // SAFETY: the strings live through the call.
+    unsafe {
+        ShellExecuteW(
+            Some(owner),
+            w!("explore"),
+            &HSTRING::from(path),
+            None,
+            None,
+            SW_SHOWNORMAL,
+        );
+    }
+}
+
+/// The drive's letter and the bytes free there for this user.
+pub fn free_space(path: &str) -> Option<(char, u64)> {
+    let drive = path
+        .chars()
+        .next()
+        .filter(char::is_ascii_alphabetic)?
+        .to_ascii_uppercase();
+    let root = HSTRING::from(format!("{drive}:\\"));
+    let mut free = 0u64;
+    // SAFETY: writes one u64.
+    unsafe { GetDiskFreeSpaceExW(&root, Some(&mut free), None, None) }.ok()?;
+    Some((drive, free))
+}
+
+/// Apps in dark mode (Settings → Personalization → Colors).
+pub fn dark_mode() -> bool {
+    sys::reg_dword(
+        HKEY_CURRENT_USER,
+        r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+        "AppsUseLightTheme",
+    ) == Some(0)
+}
+
+/// The language of Windows' own interface.
+pub fn system_lang() -> Lang {
+    // SAFETY: no arguments.
+    let id = unsafe { GetUserDefaultUILanguage() };
+    let mut name = [0u16; 85];
+    // SAFETY: the buffer is LOCALE_NAME_MAX_LENGTH (85) long, as the length says.
+    let len = unsafe { LCIDToLocaleName(u32::from(id), Some(&mut name), 0) };
+    let len = usize::try_from(len)
+        .unwrap_or(0)
+        .saturating_sub(1)
+        .min(name.len());
+    Lang::from_locale(&String::from_utf16_lossy(&name[..len]))
+}
+
+fn colorref(c: Color) -> COLORREF {
+    let rgb = c.0;
+    COLORREF(((rgb & 0xff) << 16) | (rgb & 0xff00) | ((rgb >> 16) & 0xff))
+}
+
+/// The title bar in the window's colors: dark on dark, and the ground's color on
+/// Windows 11 (earlier Windows keeps its own).
+pub fn title_bar(hwnd: HWND, dark: bool, caption: Color, border: Color) {
+    const DARK_MODE: DWMWINDOWATTRIBUTE = DWMWINDOWATTRIBUTE(20);
+    const BORDER_COLOR: DWMWINDOWATTRIBUTE = DWMWINDOWATTRIBUTE(34);
+    const CAPTION_COLOR: DWMWINDOWATTRIBUTE = DWMWINDOWATTRIBUTE(35);
+    let on = i32::from(dark);
+    let caption = colorref(caption);
+    let border = colorref(border);
+    // SAFETY: each value is the size the attribute takes; failures leave the default.
+    unsafe {
+        let _ = DwmSetWindowAttribute(hwnd, DARK_MODE, (&raw const on).cast(), 4);
+        let _ = DwmSetWindowAttribute(hwnd, CAPTION_COLOR, (&raw const caption).cast(), 4);
+        let _ = DwmSetWindowAttribute(hwnd, BORDER_COLOR, (&raw const border).cast(), 4);
+    }
+}
+
+/// The taskbar button's progress.
+pub struct Taskbar(Option<ITaskbarList3>);
+
+impl Taskbar {
+    pub fn new() -> Self {
+        // SAFETY: COM is initialized on this thread.
+        let list = unsafe {
+            CoCreateInstance::<_, ITaskbarList3>(&TaskbarList, None, CLSCTX_INPROC_SERVER)
+        }
+        .ok();
+        let list = list.filter(|l| unsafe { l.HrInit() }.is_ok());
+        Self(list)
+    }
+
+    /// `Some(share)`, `None` for «working, share unknown», or off.
+    pub fn show(&self, hwnd: HWND, progress: Option<Option<f32>>) {
+        let Some(list) = &self.0 else { return };
+        // SAFETY: plain calls on a live COM object for our own window.
+        unsafe {
+            let _ = match progress {
+                None => list.SetProgressState(hwnd, TBPF_NOPROGRESS),
+                Some(None) => list.SetProgressState(hwnd, TBPF_INDETERMINATE),
+                Some(Some(v)) => list.SetProgressState(hwnd, TBPF_NORMAL).and_then(|()| {
+                    list.SetProgressValue(hwnd, (v.clamp(0.0, 1.0) * 1000.0) as u64, 1000)
+                }),
+            };
+        }
+    }
+}
+
+impl Taskbar {
+    /// A red full bar: the install stopped on an error.
+    pub fn error(&self, hwnd: HWND) {
+        let Some(list) = &self.0 else { return };
+        // SAFETY: plain calls on a live COM object for our own window.
+        unsafe {
+            let _ = list.SetProgressValue(hwnd, 1, 1);
+            let _ = list.SetProgressState(hwnd, TBPF_ERROR);
+        }
+    }
+}
+
+/// The app's icon, `size` pixels square, from the exe's own icon resource (`build.rs`
+/// puts src-tauri/icons/icon.ico there, made by scripts/app-icon.mjs): the window's icon
+/// and, as pixels, the logo it draws.
+pub fn app_icon(size: u32) -> Option<HICON> {
+    let size = i32::try_from(size).ok()?;
+    // SAFETY: our own module's icon group 1; the handle is owned by the caller.
+    unsafe {
+        let module = GetModuleHandleW(None).ok()?;
+        let icon = LoadImageW(
+            Some(module.into()),
+            // MAKEINTRESOURCE(1): the id as the pointer.
+            PCWSTR(std::ptr::without_provenance(1)),
+            IMAGE_ICON,
+            size,
+            size,
+            LR_DEFAULTCOLOR,
+        )
+        .ok()?;
+        Some(HICON(icon.0))
+    }
+}
+
+/// The frame `app_icon_pixels` shrinks from: the icon's largest.
+const SOURCE: u32 = 256;
+
+/// The app's icon as premultiplied BGRA pixels, rows from the top, `size` square (at
+/// most 256). It is shrunk from the 256 px frame by averaging, so the logo stays sharp
+/// at every size and DPI: Windows' own scaling of an icon to a size it lacks is coarse.
+pub fn app_icon_pixels(size: u32) -> Option<Vec<u8>> {
+    if size == 0 || size > SOURCE {
+        return None;
+    }
+    let icon = app_icon(SOURCE)?;
+    let side = SOURCE as i32;
+    let mut pixels = vec![0u8; (SOURCE as usize) * (SOURCE as usize) * 4];
+    // SAFETY: GetIconInfo hands over two bitmaps, deleted here with the icon; GetDIBits
+    // writes at most `SOURCE` rows of `SOURCE` 32-bit pixels, what `pixels` holds.
+    let rows = unsafe {
+        let mut info = ICONINFO::default();
+        let rows = if GetIconInfo(icon, &mut info).is_ok() {
+            let screen = GetDC(None);
+            let mut header = BITMAPINFO {
+                bmiHeader: BITMAPINFOHEADER {
+                    biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
+                    biWidth: side,
+                    biHeight: -side,
+                    biPlanes: 1,
+                    biBitCount: 32,
+                    biCompression: BI_RGB.0,
+                    ..Default::default()
+                },
+                ..Default::default()
+            };
+            let rows = GetDIBits(
+                screen,
+                info.hbmColor,
+                0,
+                SOURCE,
+                Some(pixels.as_mut_ptr().cast::<c_void>()),
+                &mut header,
+                DIB_RGB_COLORS,
+            );
+            ReleaseDC(None, screen);
+            let _ = DeleteObject(info.hbmColor.into());
+            let _ = DeleteObject(info.hbmMask.into());
+            rows
+        } else {
+            0
+        };
+        let _ = DestroyIcon(icon);
+        rows
+    };
+    if u32::try_from(rows).ok()? != SOURCE {
+        return None;
+    }
+    premultiply(&mut pixels);
+    Some(shrink(&pixels, SOURCE, size))
+}
+
+/// Premultiplied BGRA `from` pixels square to `to` (no larger): each new pixel is the
+/// average of the source area it covers, partly covered pixels by their share.
+fn shrink(pixels: &[u8], from: u32, to: u32) -> Vec<u8> {
+    let (from, to) = (from as usize, to as usize);
+    if to == from {
+        return pixels.to_vec();
+    }
+    // For each new column (and row): the source pixels it covers, with their shares.
+    let step = from as f64 / to as f64;
+    let spans: Vec<Vec<(usize, f64)>> = (0..to)
+        .map(|i| {
+            let (start, end) = (i as f64 * step, (i + 1) as f64 * step);
+            let mut span = Vec::new();
+            let mut at = start.floor() as usize;
+            while (at as f64) < end && at < from {
+                let share = (end.min(at as f64 + 1.0) - start.max(at as f64)) / step;
+                if share > 0.0 {
+                    span.push((at, share));
+                }
+                at += 1;
+            }
+            span
+        })
+        .collect();
+    // Columns first, into floats, then rows.
+    let mut wide = vec![0f64; from * to * 4];
+    for y in 0..from {
+        for (x, span) in spans.iter().enumerate() {
+            for &(sx, share) in span {
+                let s = (y * from + sx) * 4;
+                let d = (y * to + x) * 4;
+                for c in 0..4 {
+                    wide[d + c] += f64::from(pixels[s + c]) * share;
+                }
+            }
+        }
+    }
+    let mut out = vec![0u8; to * to * 4];
+    for (y, span) in spans.iter().enumerate() {
+        for x in 0..to {
+            let mut sum = [0f64; 4];
+            for &(sy, share) in span {
+                let s = (sy * to + x) * 4;
+                for c in 0..4 {
+                    sum[c] += wide[s + c] * share;
+                }
+            }
+            let d = (y * to + x) * 4;
+            for c in 0..4 {
+                out[d + c] = sum[c].round().clamp(0.0, 255.0) as u8;
+            }
+        }
+    }
+    out
+}
+
+/// BGRA with straight alpha (an icon's) to the premultiplied form Direct2D draws.
+fn premultiply(pixels: &mut [u8]) {
+    for px in pixels.chunks_exact_mut(4) {
+        let a = u16::from(px[3]);
+        for c in &mut px[..3] {
+            *c = ((u16::from(*c) * a + 127) / 255) as u8;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn icon_pixels_are_premultiplied() {
+        let mut p = vec![255, 128, 0, 128, 10, 20, 30, 255, 200, 200, 200, 0];
+        premultiply(&mut p);
+        assert_eq!(p, vec![128, 64, 0, 128, 10, 20, 30, 255, 0, 0, 0, 0]);
+    }
+
+    #[test]
+    fn a_shrunk_icon_averages_what_each_pixel_covers() {
+        // 4 x 4 to 2 x 2: each new pixel is the mean of a 2 x 2 block.
+        let mut p = Vec::new();
+        for y in 0..4u8 {
+            for x in 0..4u8 {
+                let v = if (x < 2) == (y < 2) { 200 } else { 0 };
+                p.extend([v, v / 2, 10 * x, 255 - 60 * y]);
+            }
+        }
+        let s = shrink(&p, 4, 2);
+        assert_eq!(s.len(), 2 * 2 * 4);
+        assert_eq!(&s[0..4], &[200, 100, 5, 225]);
+        assert_eq!(&s[4..8], &[0, 0, 25, 225]);
+        assert_eq!(&s[8..12], &[0, 0, 5, 105]);
+        // 3 x 3 of one colour to 2 x 2: still that colour, nothing lost at the edges.
+        let flat = [40u8, 80, 120, 255].repeat(9);
+        assert_eq!(shrink(&flat, 3, 2), [40u8, 80, 120, 255].repeat(4));
+        // The same size is a copy.
+        assert_eq!(shrink(&flat, 3, 3), flat);
+    }
+}

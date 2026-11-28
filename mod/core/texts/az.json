@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "5 dəqiqə qalıb",
+  "parental.linkHidden": "[keçid gizlədilib]",
+  "parental.oneMinuteLeft": "1 dəqiqə qalıb",
+  "parental.scamHidden": "Gizlədilib: dələduzluğa bənzəyir",
+  "rejoin.back": "Dünyaya avtomatik qayıdacaqsınız. Heç nə basmaq lazım deyil.",
+  "rejoin.closed": "Dünyanın sahibi onu bağlayıb, ya da server çox tez-tez çöküb. Dünya yenidən açılanda qayıda bilərsiniz.",
+  "rejoin.closedTitle": "Dünya bağlıdır",
+  "rejoin.menu": "Menyuya",
+  "rejoin.title": "Dünya yenidən başladılır…",
+  "rejoin.waited": "{time} gözləyirik",
+  "rejoin.why": "Dünyanın serveri çöküb və sahibinin Launcher-i artıq onu yenidən başladır.",
+  "shot.copied": "Kopyalandı",
+  "shot.copy": "Kopyala",
+  "shot.copyHint": "Ekran görünüşünü Discord və ya Telegram-a yapışdırmaq üçün kopyala",
+  "shot.failed": "Alınmadı",
+  "shot.friend": "Dostuna",
+  "shot.friendHint": "Ekran görünüşünü Launcher vasitəsilə dostuna göndər",
+  "shot.silent": "Launcher cavab vermir"
+}

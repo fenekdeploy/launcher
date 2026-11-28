@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "লঞ্চার শুধু বন্ধুদের সঙ্গে ভয়েস কলে এবং মাইক্রোফোন পরীক্ষার সময় মাইক্রোফোন ব্যবহার করে।";
+"NSLocalNetworkUsageDescription" = "লঞ্চার আপনার বাড়ির নেটওয়ার্কে Minecraft ওয়ার্ল্ড খুঁজে বের করে এবং বন্ধুদের সঙ্গে খেলা ও ভয়েস কলের জন্য সেগুলোতে সরাসরি সংযোগ করে। এই অনুমতি ছাড়াও ইন্টারনেট কাজ করে।";

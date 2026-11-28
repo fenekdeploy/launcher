@@ -1,0 +1,13 @@
+--- a/src/vulkan/vulkan-android.sym
++++ b/src/vulkan/vulkan-android.sym
+@@ -5,6 +5,10 @@
+ 		# instance of struct hwvulkan_module_t.
+ 		HMI;
+ 
++		# The launcher's zink loads this Turnip straight as an ICD, with no
++		# Vulkan loader (ZINK_ICD_PATH), through the ICD's own entry point.
++		vk_icdGetInstanceProcAddr;
++
+ 	local:
+ 		# When static linking LLVM, all its symbols are public API.
+ 		# That may cause symbol collision, so explicitly demote everything.

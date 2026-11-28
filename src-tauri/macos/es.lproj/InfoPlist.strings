@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "El Launcher solo usa el micrófono en las llamadas de voz con amigos y al probar el micrófono.";
+"NSLocalNetworkUsageDescription" = "El Launcher busca mundos de Minecraft en su red doméstica y se conecta a ellos directamente para jugar y hacer llamadas de voz con amigos. La conexión a Internet funciona también sin este permiso.";

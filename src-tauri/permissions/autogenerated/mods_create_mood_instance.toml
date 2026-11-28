@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-create-mood-instance"
+description = "Enables the mods_create_mood_instance command without any pre-configured scope."
+commands.allow = ["mods_create_mood_instance"]
+
+[[permission]]
+identifier = "deny-mods-create-mood-instance"
+description = "Denies the mods_create_mood_instance command without any pre-configured scope."
+commands.deny = ["mods_create_mood_instance"]

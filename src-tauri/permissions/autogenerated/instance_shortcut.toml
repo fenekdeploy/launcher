@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-instance-shortcut"
+description = "Enables the instance_shortcut command without any pre-configured scope."
+commands.allow = ["instance_shortcut"]
+
+[[permission]]
+identifier = "deny-instance-shortcut"
+description = "Denies the instance_shortcut command without any pre-configured scope."
+commands.deny = ["instance_shortcut"]

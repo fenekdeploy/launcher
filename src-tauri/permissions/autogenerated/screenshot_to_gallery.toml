@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-screenshot-to-gallery"
+description = "Enables the screenshot_to_gallery command without any pre-configured scope."
+commands.allow = ["screenshot_to_gallery"]
+
+[[permission]]
+identifier = "deny-screenshot-to-gallery"
+description = "Denies the screenshot_to_gallery command without any pre-configured scope."
+commands.deny = ["screenshot_to_gallery"]

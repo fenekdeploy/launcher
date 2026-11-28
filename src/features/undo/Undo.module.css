@@ -1,0 +1,66 @@
+/* "Put back as it was": a button, its question in place and what came back. */
+.undo {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.question {
+  font-weight: 600;
+}
+
+.done {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* On the installation's page: one line beside its mods. */
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.lineText {
+  display: grid;
+  flex: 1 1 16rem;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.lineTitle {
+  margin: 0;
+  font-weight: 600;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* The dialog when the copy failed. */
+.body {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.body p {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-4);
+}

@@ -1,0 +1,228 @@
+/* Concept A's launch bar: pinned to the foot of the window over every screen. */
+.bar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--bar-height);
+  padding: var(--space-3) var(--space-6);
+  background: var(--color-bar);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.chosen {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  margin-inline-start: calc(-1 * var(--space-2));
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+button.chosen:hover {
+  background: var(--color-hover);
+}
+
+div.chosen {
+  cursor: default;
+}
+
+/* The running game or an install in progress, in place of the main action. */
+.state {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* No installation chosen: an empty outline where its tile would be. */
+.emptyTile {
+  flex: none;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 18%;
+  border: 1px dashed var(--color-border-strong);
+}
+
+.what {
+  display: grid;
+  min-width: 0;
+}
+
+.name {
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.note {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-inline-start: auto;
+}
+
+.error {
+  color: var(--color-danger-text);
+  font-size: var(--font-size-sm);
+  min-width: 0;
+}
+
+.playIcon {
+  fill: currentcolor;
+  stroke: none;
+}
+
+/* An install or repair in progress, in place of the chosen installation. */
+.operation {
+  display: grid;
+  flex: 1 1 14rem;
+  gap: var(--space-2);
+  min-width: 8rem;
+}
+
+/* One line: the details give way first, then the phase; the name keeps up to 40%. */
+.line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.line .name {
+  flex: none;
+  max-inline-size: 40%;
+}
+
+.phase {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.details {
+  flex: 0 100 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress {
+  max-inline-size: 35rem;
+}
+
+/* A failed command beside the operation: at most two lines, never the strip's room. */
+.stripError {
+  flex: 0 1 16rem;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.queue {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+/* "Gamepad": Play with a gamepad connected asks once per installation. */
+.padAsk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-3);
+  max-inline-size: 34rem;
+  font-size: var(--font-size-sm);
+}
+
+.padAsk > span {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+}
+
+/* A phone (below 600 px, as App.module.css): the bar sits above the tab bar, closer
+   to the screen's edges. */
+@media (max-width: 600px) {
+  .bar {
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .end {
+    gap: var(--space-2);
+  }
+}
+
+/* Play closed by parental control: why and until when, then "More time". */
+.closed {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.closedText {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+  text-align: end;
+}
+
+.closedText strong {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+/* Android: Play as a square icon button, so the installation's name keeps the room. */
+.playSquare {
+  flex: none;
+  inline-size: 3rem;
+  block-size: 3rem;
+  min-inline-size: 0;
+  padding: 0;
+  justify-content: center;
+}
+
+/* Android: a running download keeps the bar inside the screen; how many wait is in
+   Downloads. */
+:root[data-android] .queue {
+  display: none;
+}
+
+:root[data-android] .operation {
+  min-width: 0;
+}

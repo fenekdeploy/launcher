@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "5 daqiqa qoldi",
+  "parental.linkHidden": "[havola yashirilgan]",
+  "parental.oneMinuteLeft": "1 daqiqa qoldi",
+  "parental.scamHidden": "Yashirilgan: firibgarlikka o‘xshaydi",
+  "rejoin.back": "Olamga avtomatik qaytasiz. Hech narsani bosishingiz shart emas.",
+  "rejoin.closed": "Olam egasi uni yopdi yoki server juda ko‘p marta ishdan chiqdi. Olam yana ochilganda qaytishingiz mumkin.",
+  "rejoin.closedTitle": "Olam yopiq",
+  "rejoin.menu": "Menyuga",
+  "rejoin.title": "Olam qayta ishga tushmoqda…",
+  "rejoin.waited": "Kutish: {time}",
+  "rejoin.why": "Olam serveri ishdan chiqdi. Olam egasining Launcher’i uni qayta ishga tushiryapti.",
+  "shot.copied": "Nusxalandi",
+  "shot.copy": "Nusxalash",
+  "shot.copyHint": "Discord yoki Telegram’ga qo‘yish uchun skrinshotni nusxalash",
+  "shot.failed": "O‘xshamadi",
+  "shot.friend": "Do‘stga",
+  "shot.friendHint": "Skrinshotni Launcher orqali do‘stga yuborish",
+  "shot.silent": "Launcher javob bermadi"
+}

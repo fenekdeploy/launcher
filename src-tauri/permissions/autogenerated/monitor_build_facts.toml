@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-monitor-build-facts"
+description = "Enables the monitor_build_facts command without any pre-configured scope."
+commands.allow = ["monitor_build_facts"]
+
+[[permission]]
+identifier = "deny-monitor-build-facts"
+description = "Denies the monitor_build_facts command without any pre-configured scope."
+commands.deny = ["monitor_build_facts"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-monitor-verify"
+description = "Enables the monitor_verify command without any pre-configured scope."
+commands.allow = ["monitor_verify"]
+
+[[permission]]
+identifier = "deny-monitor-verify"
+description = "Denies the monitor_verify command without any pre-configured scope."
+commands.deny = ["monitor_verify"]

@@ -1,0 +1,816 @@
+import {
+  type Dispatch,
+  type SetStateAction,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import { Button } from '../../components/Button';
+import { coveredByDialog, inDialog } from '../../components/dialogStack';
+import { Icon } from '../../components/Icon';
+import { Notice } from '../../components/Notice';
+import type { AppSnapshot, FriendsView, SettingsView, SiteLink } from '../../lib/contracts';
+import { ipc, onFriendsMessage, onNotificationClicked } from '../../lib/ipc';
+import { strings } from '../../lib/strings';
+import { usePlayerHeads } from '../skins/usePlayerHeads';
+import { ChatList } from './ChatList';
+import { ChatView } from './ChatView';
+import { ConfirmEmail } from './ConfirmEmail';
+import { focusLost } from './focus';
+import styles from './Friends.module.css';
+import { FriendsTab } from './FriendsTab';
+import type { GameForInvites, ServersForInvites } from './InviteCard';
+import type { SharedServer } from '../../lib/serverShare';
+import { useServerPlay } from '../feed/useServerPlay';
+import { type McPlay, MinecraftTab } from './MinecraftTab';
+import { mcShown, mcWaitingIn, useMcPeek } from './useMcFriends';
+import { NewGroup } from './NewGroup';
+import { NowOnline } from './NowOnline';
+import { PlayerHead, Presence } from './People';
+import { RequestsTab } from './RequestsTab';
+import { onHideFriends, onShowChat, onShowFriends } from './showChat';
+import { matches } from './search';
+import { OnlineFaces, QuietFriends, Search } from './Side';
+import { playChime, unlockSoundOnFirstInput } from './sound';
+import { Spinner } from './Spinner';
+import { problemText, roomTitle, sanctionText, useFriends } from './useFriends';
+import { FirstFriend, GhostRows, MyNick, SignedOut } from './Welcome';
+import { IncomingCall, RailCall } from '../voice/CallParts';
+import { usePushToTalk } from '../voice/pushKey';
+import { ringingFor, useVoice } from '../voice/useVoice';
+
+const t = strings.friends;
+type Tab = 'chats' | 'friends' | 'requests' | 'minecraft';
+const TABS: readonly Tab[] = ['chats', 'friends', 'requests', 'minecraft'];
+
+/** The running game's server as an invite, and the installations to join with. */
+function gameForInvites(
+  snapshot: AppSnapshot,
+  openWorld: (room: string) => void,
+  servers?: ServersForInvites,
+  openProject?: (link: SiteLink) => void,
+  openShare?: (code: string) => void,
+): GameForInvites {
+  const run = snapshot.currentRun;
+  const running =
+    run !== null &&
+    run.kind === 'game' &&
+    !['exited', 'failed', 'cancelled', 'stopped'].includes(run.state);
+  const instance =
+    run?.instanceId == null ? undefined : snapshot.instances.find((i) => i.id === run.instanceId);
+  return {
+    invite:
+      running && run.server !== null && instance !== undefined
+        ? { server: run.server, version: instance.versionId, loader: instance.loader?.kind ?? null }
+        : null,
+    instances: snapshot.instances,
+    running,
+    openWorld,
+    servers,
+    openProject,
+    openShare,
+  };
+}
+
+/** Where the sheet was: it opens again on the same tab and chat. */
+interface Place {
+  tab: Tab;
+  room: string | null;
+  /** A new group is being made in the conversation pane. */
+  grouping: boolean;
+}
+
+/**
+ * Friends and chats of the launcher account: a row of concept A's rail with a
+ * count of unread messages and requests, and the whole friends system in a side sheet
+ * at the window's inline end.
+ */
+export function FriendsCorner({
+  snapshot,
+  onOpenAccounts,
+  onOpenWorld,
+  onOpenWorlds,
+  onOpenServer,
+  onOpenProject,
+  onOpenShare,
+  onOpenFeed,
+  onPlayInstallation,
+  onNewInstallation,
+}: {
+  snapshot: AppSnapshot;
+  onOpenAccounts: () => void;
+  /** Starts an installation through the launch bar ("Play together"). */
+  onPlayInstallation?: (instanceId: string) => void;
+  /** Opens the form of a new installation. */
+  onNewInstallation?: () => void;
+  /** Shows a server a friend shared in Servers. */
+  onOpenServer?: (server: SharedServer, address: string) => void;
+  /** Shows a catalog project a friend shared in Mods. */
+  onOpenProject?: (link: SiteLink) => void;
+  /** Shows a modpack a friend shared by its code in Mods, to install. */
+  onOpenShare?: (code: string) => void;
+  /** Shows the feed, where a pack a friend updated is. */
+  onOpenFeed?: () => void;
+  /** Shows a room in Worlds, such as one joined from a chat invite. */
+  onOpenWorld: (room: string) => void;
+  /** Shows Worlds, where a world for friends is made. */
+  onOpenWorlds: () => void;
+}) {
+  const settings = snapshot.settings;
+  const [open, setOpen] = useState(false);
+  const [place, setPlace] = useState<Place>({ tab: 'chats', room: null, grouping: false });
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const slot = useRef<HTMLDivElement>(null);
+  // Play of shared servers is kept here, not by a card, so an install started from a
+  // chat still joins when the chat is closed.
+  const serverPlay = useServerPlay(snapshot);
+  const game = gameForInvites(
+    snapshot,
+    (room) => {
+      setOpen(false);
+      onOpenWorld(room);
+    },
+    {
+      snapshot,
+      play: serverPlay,
+      open: (server, address) => {
+        setOpen(false);
+        onOpenServer?.(server, address);
+      },
+    },
+    onOpenProject === undefined
+      ? undefined
+      : (link) => {
+          setOpen(false);
+          onOpenProject(link);
+        },
+    onOpenShare === undefined
+      ? undefined
+      : (code) => {
+          setOpen(false);
+          onOpenShare(code);
+        },
+  );
+  const view = useFriends();
+  const mcView = useMcPeek();
+  // Another screen asked for a chat: the sheet opens on it.
+  useEffect(
+    () =>
+      onShowChat((room) => {
+        setPlace({ tab: 'chats', room, grouping: false });
+        setOpen(true);
+      }),
+    [],
+  );
+  // A click on a system notification: the sheet opens on the chat or the requests it
+  // told about (the tray's «Chats» on the chats), and a world's opening shows its room. Asked at once too: a click that
+  // made the window anew came before this listened.
+  const openWorldRef = useRef(onOpenWorld);
+  const openFeedRef = useRef(onOpenFeed);
+  useLayoutEffect(() => {
+    openWorldRef.current = onOpenWorld;
+    openFeedRef.current = onOpenFeed;
+  });
+  useEffect(() => {
+    let gone = false;
+    const take = () => {
+      ipc
+        .notificationClicked()
+        .then((target) => {
+          if (gone || target == null) return;
+          if (target.kind === 'world') {
+            setOpen(false);
+            openWorldRef.current(target.id);
+            return;
+          }
+          if (target.kind === 'feed') {
+            setOpen(false);
+            openFeedRef.current?.();
+            return;
+          }
+          if (target.kind === 'minecraft') {
+            setPlace({ tab: 'minecraft', room: null, grouping: false });
+            setOpen(true);
+            return;
+          }
+          setPlace(
+            target.kind === 'chat'
+              ? { tab: 'chats', room: target.id, grouping: false }
+              : target.kind === 'chats'
+                ? { tab: 'chats', room: null, grouping: false }
+                : { tab: 'requests', room: null, grouping: false },
+          );
+          setOpen(true);
+        })
+        .catch(() => undefined);
+    };
+    take();
+    const stop = onNotificationClicked(take);
+    return () => {
+      gone = true;
+      stop();
+    };
+  }, []);
+  // Another screen asked for the sheet itself.
+  useEffect(
+    () =>
+      onShowFriends(() => {
+        setOpen(true);
+      }),
+    [],
+  );
+  useEffect(
+    () =>
+      onHideFriends(() => {
+        setOpen(false);
+      }),
+    [],
+  );
+  // The chat on screen makes no sound for its own messages; none is while a new group
+  // is being made in its place.
+  useChime(view, settings, open && place.tab === 'chats' && !place.grouping ? place.room : null);
+  usePushToTalk(settings.voice);
+
+  // Like a press on the scrim, the focus or a press going anywhere outside the sheet and
+  // its row puts the sheet away: nothing under it can be reached while it is open. A
+  // dialog over it (a question from the launcher, the command palette) keeps it, with
+  // its scrim, and so does a lost focus. Escape closes it from anywhere, unless a
+  // control in it took the key (a menu, a question) or a dialog is open (the key is
+  // the dialog's).
+  useEffect(() => {
+    if (!open) return;
+    const dialogOpen = () =>
+      coveredByDialog(null) || document.querySelector('[aria-modal="true"]') !== null;
+    const elsewhere = (target: EventTarget | null) =>
+      target instanceof Node &&
+      !(slot.current?.contains(target) ?? true) &&
+      !inDialog(target) &&
+      !dialogOpen();
+    const onFocus = (event: FocusEvent) => {
+      if (elsewhere(event.target)) setOpen(false);
+    };
+    const onPress = (event: PointerEvent) => {
+      if (elsewhere(event.target)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+      if (dialogOpen()) return;
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
+    document.addEventListener('focusin', onFocus, true);
+    document.addEventListener('pointerdown', onPress, true);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('focusin', onFocus, true);
+      document.removeEventListener('pointerdown', onPress, true);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  if (view === null) return null;
+  const requests = (view.signedIn ? view.incoming.length : 0) + mcWaitingIn(mcView);
+  const waiting = (view.signedIn ? view.unread : 0) + requests;
+  // Closing puts focus back on the rail's row.
+  const close = () => {
+    setOpen(false);
+    buttonRef.current?.focus();
+  };
+  const name = [
+    t.open,
+    view.signedIn && view.unread > 0 && t.unread({ count: view.unread }),
+    requests > 0 && t.requestsWaiting({ count: requests }),
+  ]
+    .filter(Boolean)
+    .join(', ');
+  return (
+    <div ref={slot} className={styles.railSlot}>
+      <VoiceCorner
+        view={view}
+        ring={settings.chatSound}
+        openRoom={open && place.tab === 'chats' && !place.grouping ? place.room : null}
+        onOpenChat={(room) => {
+          setPlace({ tab: 'chats', room, grouping: false });
+          setOpen(true);
+        }}
+      />
+      <button
+        ref={buttonRef}
+        type="button"
+        className={styles.railButton}
+        aria-label={name}
+        aria-expanded={open}
+        title={t.open}
+        onClick={() => {
+          if (open) close();
+          else setOpen(true);
+        }}
+      >
+        <Icon name="friends" className={styles.railIcon} />
+        <span className={styles.railLabel} aria-hidden="true">
+          {t.title}
+        </span>
+        {waiting > 0 && <span className={styles.badge}>{waiting > 99 ? '99+' : waiting}</span>}
+      </button>
+      {/* After its row, so Tab goes from one into the other. */}
+      {open && (
+        <>
+          <FriendsSheet
+            view={view}
+            settings={settings}
+            game={game}
+            place={place}
+            onPlace={setPlace}
+            onOpenAccounts={() => {
+              setOpen(false);
+              onOpenAccounts();
+            }}
+            onOpenWorld={game.openWorld}
+            onOpenWorlds={() => {
+              setOpen(false);
+              onOpenWorlds();
+            }}
+            mcPlay={
+              onPlayInstallation === undefined || onNewInstallation === undefined
+                ? undefined
+                : {
+                    instances: snapshot.instances,
+                    running: game.running,
+                    onPlay: (id) => {
+                      setOpen(false);
+                      onPlayInstallation(id);
+                    },
+                    onCreate: () => {
+                      setOpen(false);
+                      onNewInstallation();
+                    },
+                  }
+            }
+            onClose={close}
+          />
+          <div className={styles.scrim} aria-hidden="true" onClick={close} />
+        </>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The player's call on the rail and a call coming in above the launch bar, on
+ * every screen. The card stays away while its chat is open: the chat's strip asks there.
+ */
+function VoiceCorner({
+  view,
+  ring,
+  openRoom,
+  onOpenChat,
+}: {
+  view: FriendsView;
+  ring: boolean;
+  openRoom: string | null;
+  onOpenChat: (room: string) => void;
+}) {
+  const voice = useVoice();
+  const me = view.me?.id;
+  const mine = voice.state.room === null ? undefined : voice.calls.get(voice.state.room);
+  const mineRoom = mine === undefined ? undefined : view.rooms.find((r) => r.id === mine.room);
+  const other = mineRoom?.kind === 'direct' ? mineRoom.members.find((m) => m.id !== me) : undefined;
+  const incoming = [...voice.calls.values()].find(
+    (call) => ringingFor(call, me) && call.room !== voice.state.room && call.room !== openRoom,
+  );
+  const caller =
+    incoming === undefined ? undefined : view.friends.find((f) => f.id === incoming.caller);
+  const heads = usePlayerHeads(
+    [
+      other?.nick,
+      caller?.nick,
+      ...(mineRoom?.kind === 'group' ? mineRoom.members.map((m) => m.nick) : []),
+    ].filter((n) => n !== undefined),
+  );
+  return (
+    <>
+      {mine !== undefined &&
+        mineRoom !== undefined &&
+        (other !== undefined || mineRoom.kind === 'group') && (
+          <RailCall
+            call={mine}
+            state={voice.state}
+            room={mineRoom}
+            me={view.me}
+            other={other}
+            heads={heads}
+            onOpen={() => {
+              onOpenChat(mine.room);
+            }}
+          />
+        )}
+      {incoming !== undefined && caller !== undefined && (
+        <IncomingCall key={incoming.id} call={incoming} caller={caller} heads={heads} ring={ring} />
+      )}
+    </>
+  );
+}
+
+/**
+ * The chime for a message from someone else or a new friend request. While the
+ * launcher is not in front, the system notification (made by the core) speaks
+ * instead, unless the player turned those off. A chat open on screen makes no
+ * sound for its own messages.
+ */
+function useChime(view: FriendsView | null, settings: SettingsView, openRoom: string | null) {
+  const me = view?.me?.id ?? null;
+  const latest = useRef({ me, settings, openRoom });
+  useEffect(() => {
+    latest.current = { me, settings, openRoom };
+  }, [me, settings, openRoom]);
+  const requests = useRef<Set<string> | null>(null);
+
+  useEffect(() => unlockSoundOnFirstInput(), []);
+
+  const wanted = () => {
+    const { settings } = latest.current;
+    return settings.chatSound && (document.hasFocus() || !settings.chatNotifications);
+  };
+
+  useEffect(
+    () =>
+      onFriendsMessage((message) => {
+        const { me, openRoom } = latest.current;
+        if (message.sender === me) return;
+        if (message.room === openRoom && document.hasFocus()) return;
+        if (wanted()) playChime();
+      }),
+    [],
+  );
+
+  // A request that was not there before: the first state only remembers.
+  const incoming = view?.incoming;
+  useEffect(() => {
+    if (incoming === undefined) return;
+    const ids = new Set(incoming.map((p) => p.id));
+    const before = requests.current;
+    requests.current = ids;
+    if (before !== null && [...ids].some((id) => !before.has(id)) && wanted()) playChime();
+  }, [incoming]);
+}
+
+/** Every player the sheet may show a face of, the player too, once. */
+function nicksOf(view: FriendsView): string[] {
+  const people = [...view.friends, ...view.incoming, ...view.outgoing, ...view.blocked];
+  const members = view.rooms.flatMap((room) => room.members);
+  const others = [...people, ...members]
+    .filter((person) => person.id !== view.me?.id)
+    .map((person) => person.nick);
+  // The player's own face, in the sheet's head, last.
+  return view.me === null ? others : [...others, view.me.nick];
+}
+
+function FriendsSheet({
+  view,
+  settings,
+  game,
+  place,
+  onPlace,
+  onOpenAccounts,
+  onOpenWorld,
+  onOpenWorlds,
+  mcPlay,
+  onClose,
+}: {
+  view: FriendsView;
+  settings: SettingsView;
+  game: GameForInvites;
+  place: Place;
+  onPlace: Dispatch<SetStateAction<Place>>;
+  onOpenAccounts: () => void;
+  onOpenWorld: (room: string) => void;
+  onOpenWorlds: () => void;
+  mcPlay: McPlay | undefined;
+  onClose: () => void;
+}) {
+  const sheet = useRef<HTMLElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const plus = useRef<HTMLButtonElement>(null);
+  const pane = useRef<HTMLDivElement>(null);
+  // The control that had the focus last, and where it goes when the new group's form goes.
+  const lastFocus = useRef<HTMLElement | null>(null);
+  const afterGroup = useRef<'chat' | 'plus' | null>(null);
+  const [needsShown, setNeedsShown] = useState(false);
+  const [query, setQuery] = useState('');
+  // Add a friend in the head was pressed: the nick field takes the focus once it shows.
+  const [addFocus, setAddFocus] = useState(false);
+  const addFocused = useCallback(() => {
+    setAddFocus(false);
+  }, []);
+  const headingId = useId();
+  const tabsId = useId();
+  const heads = usePlayerHeads(nicksOf(view));
+  // Opening the sheet moves the focus into it.
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
+  // The new group's form went: the focus goes to the group made, or back to "+".
+  const { grouping } = place;
+  useEffect(() => {
+    const next = afterGroup.current;
+    afterGroup.current = null;
+    if (grouping || next === null || !focusLost()) return;
+    const target = next === 'chat' ? pane.current?.querySelector('textarea') : plus.current;
+    target?.focus();
+  }, [grouping]);
+  // Whatever else took the focus away with it (a chat left, the last request answered):
+  // the open tab takes it, so Tab and Escape go on working in the sheet.
+  useEffect(() => {
+    const gone = lastFocus.current;
+    if (gone === null || gone.isConnected || !focusLost()) return;
+    const tab = sheet.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    (tab ?? heading.current)?.focus();
+  });
+  const mcView = useMcPeek();
+  const mcWaiting = mcWaitingIn(mcView);
+  const unconfirmed = view.problem === 'email_not_confirmed';
+  const ready = view.signedIn && view.problem === null && view.me !== null;
+  const { tab } = place;
+  const room = place.room === null ? undefined : view.rooms.find((r) => r.id === place.room);
+  const show = (next: Partial<Place>) => {
+    onPlace((current) => ({ ...current, ...next }));
+  };
+  const openRoom = (id: string) => {
+    onPlace({ tab: 'chats', room: id, grouping: false });
+  };
+  const fewFriends = view.friends.length < 2;
+  const nothingFound =
+    query.trim().length > 0 &&
+    !view.rooms.some((r) => matches(roomTitle(r, view.me), query)) &&
+    !view.friends.some((person) => matches(person.nick, query));
+
+  let body;
+  if (unconfirmed) {
+    body = <ConfirmEmail onOpenAccounts={onOpenAccounts} />;
+  } else if (!view.signedIn) {
+    // Minecraft's own friends need no launcher account: with a Microsoft account
+    // saved, the sheet is their list, under a word on what signing in adds.
+    body = mcShown(mcView) ? (
+      <MinecraftTab
+        onOpenAccounts={onOpenAccounts}
+        play={mcPlay}
+        note={
+          <Notice tone="info">
+            {t.mc.signedOut}{' '}
+            <Button size="small" onClick={onOpenAccounts}>
+              {t.signIn}
+            </Button>
+          </Notice>
+        }
+      />
+    ) : (
+      <SignedOut onOpenAccounts={onOpenAccounts} />
+    );
+  } else {
+    const label = (item: Tab) => {
+      const count =
+        item === 'chats'
+          ? view.unread
+          : item === 'requests'
+            ? view.incoming.length
+            : item === 'minecraft'
+              ? mcWaiting
+              : 0;
+      return count > 0 ? t.tabCount({ label: t.tabs[item], count }) : t.tabs[item];
+    };
+    body = (
+      <>
+        <div
+          role="tablist"
+          aria-label={t.title}
+          className={styles.tabs}
+          onKeyDown={(event) => {
+            const keys: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
+            let step = keys[event.key];
+            const at = TABS.indexOf(tab);
+            let next: Tab | undefined;
+            if (event.key === 'Home') next = TABS[0];
+            else if (event.key === 'End') next = TABS[TABS.length - 1];
+            else if (step !== undefined) {
+              if (getComputedStyle(event.currentTarget).direction === 'rtl') step = -step;
+              next = TABS[(at + step + TABS.length) % TABS.length];
+            }
+            if (next === undefined) return;
+            event.preventDefault();
+            show({ tab: next });
+            event.currentTarget.querySelector<HTMLElement>(`[data-tab="${next}"]`)?.focus();
+          }}
+        >
+          {TABS.map((item) => (
+            <button
+              key={item}
+              type="button"
+              role="tab"
+              id={`${tabsId}-${item}`}
+              data-tab={item}
+              aria-selected={tab === item}
+              aria-controls={`${tabsId}-panel`}
+              tabIndex={tab === item ? 0 : -1}
+              className={styles.tab}
+              onClick={() => {
+                show({ tab: item });
+              }}
+            >
+              {label(item)}
+            </button>
+          ))}
+        </div>
+        <div
+          role="tabpanel"
+          id={`${tabsId}-panel`}
+          aria-labelledby={`${tabsId}-${tab}`}
+          className={styles.tabPanel}
+        >
+          {tab === 'chats' && (
+            <div
+              className={styles.split}
+              data-open={grouping || room !== undefined ? 'pane' : undefined}
+            >
+              <div className={styles.side}>
+                {view.friends.length === 0 && view.rooms.length === 0 ? (
+                  <GhostRows />
+                ) : (
+                  <>
+                    <Search value={query} onChange={setQuery} />
+                    <OnlineFaces view={view} heads={heads} onOpen={openRoom} />
+                    <div className={styles.chatList}>
+                      <ChatList
+                        view={view}
+                        heads={heads}
+                        chosen={room?.id ?? null}
+                        query={query}
+                        onOpen={openRoom}
+                      />
+                      <QuietFriends view={view} heads={heads} query={query} onOpen={openRoom} />
+                      {nothingFound && <p className={styles.muted}>{t.nothingFound}</p>}
+                    </div>
+                  </>
+                )}
+                {view.me !== null && view.friends.length > 0 && (
+                  <div className={styles.sideEnd}>
+                    <MyNick nick={view.me.nick} compact />
+                  </div>
+                )}
+              </div>
+              <div ref={pane} className={styles.pane}>
+                {grouping ? (
+                  <NewGroup
+                    view={view}
+                    heads={heads}
+                    onDone={(created) => {
+                      afterGroup.current = created === null ? 'plus' : 'chat';
+                      onPlace((current) => ({
+                        tab: 'chats',
+                        room: created ?? current.room,
+                        grouping: false,
+                      }));
+                    }}
+                  />
+                ) : room !== undefined ? (
+                  <ChatView
+                    key={room.id}
+                    room={room}
+                    view={view}
+                    game={game}
+                    heads={heads}
+                    onBack={() => {
+                      onPlace((current) => ({ ...current, room: null }));
+                    }}
+                    onLeft={() => {
+                      // Only if it is still the chat on screen: the player may have moved on.
+                      const left = room.id;
+                      onPlace((current) =>
+                        current.room === left ? { ...current, room: null } : current,
+                      );
+                    }}
+                  />
+                ) : view.friends.length === 0 ? (
+                  <FirstFriend
+                    nick={view.me?.nick ?? ''}
+                    addFocus={addFocus}
+                    onAddFocused={addFocused}
+                    onOpenWorlds={onOpenWorlds}
+                  />
+                ) : (
+                  <NowOnline
+                    view={view}
+                    heads={heads}
+                    game={game}
+                    onOpen={openRoom}
+                    onOpenWorld={onOpenWorld}
+                    onRequests={() => {
+                      show({ tab: 'requests' });
+                    }}
+                  />
+                )}
+              </div>
+            </div>
+          )}
+          {tab === 'friends' && (
+            <FriendsTab
+              view={view}
+              settings={settings}
+              game={game}
+              heads={heads}
+              addFocus={addFocus}
+              onAddFocused={addFocused}
+              onOpen={openRoom}
+            />
+          )}
+          {tab === 'requests' && (
+            <RequestsTab view={view} heads={heads} addFocus={addFocus} onAddFocused={addFocused} />
+          )}
+          {tab === 'minecraft' && <MinecraftTab onOpenAccounts={onOpenAccounts} play={mcPlay} />}
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <section
+      ref={sheet}
+      className={styles.sheet}
+      aria-labelledby={headingId}
+      onFocus={(event) => {
+        lastFocus.current = event.target instanceof HTMLElement ? event.target : null;
+      }}
+    >
+      <div className={styles.head}>
+        <h2 id={headingId} ref={heading} className={styles.title} tabIndex={-1}>
+          {t.open}
+        </h2>
+        {ready && view.me !== null && (
+          <span className={styles.me}>
+            <PlayerHead nick={view.me.nick} heads={heads} size={24} />
+            <bdi className={styles.nick}>{view.me.nick}</bdi>
+            <Presence person={{ online: view.connected && view.visible, playing: null }} />
+          </span>
+        )}
+        <span className={styles.headGap} />
+        {ready && (
+          <Button
+            size="small"
+            onClick={() => {
+              // With no friends the first step in the chats tab has the field.
+              if (view.friends.length === 0) show({ tab: 'chats', room: null, grouping: false });
+              else show({ tab: 'friends' });
+              setAddFocus(true);
+            }}
+          >
+            <Icon name="plus" size={16} />
+            {t.addFriend}
+          </Button>
+        )}
+        {ready && (
+          <Button
+            ref={plus}
+            size="small"
+            className={styles.square}
+            aria-label={t.newGroup}
+            title={fewFriends ? t.newGroupNeeds : t.newGroup}
+            // Not yet for so few friends: a press says why.
+            aria-disabled={fewFriends || undefined}
+            data-unavailable={fewFriends || undefined}
+            onClick={() => {
+              if (fewFriends) setNeedsShown(true);
+              else show({ tab: 'chats', grouping: true });
+            }}
+          >
+            <Icon name="plus" size={18} />
+          </Button>
+        )}
+        <button
+          type="button"
+          className={styles.close}
+          aria-label={t.close}
+          title={t.close}
+          onClick={onClose}
+        >
+          <Icon name="x" size={18} />
+        </button>
+      </div>
+      {needsShown && fewFriends && (
+        <p className={styles.muted} role="status">
+          {t.newGroupNeeds}
+        </p>
+      )}
+      {view.sanction !== null && <Notice tone="warning">{sanctionText(view.sanction)}</Notice>}
+      {view.signedIn && view.problem !== null ? (
+        !unconfirmed && <Notice tone="warning">{problemText(view.problem)}</Notice>
+      ) : view.signedIn && view.me === null ? (
+        <Spinner label={t.connecting} />
+      ) : (
+        view.signedIn && !view.connected && <Notice tone="info">{t.offline}</Notice>
+      )}
+      {body}
+    </section>
+  );
+}

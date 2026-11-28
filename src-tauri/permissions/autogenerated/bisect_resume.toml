@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-bisect-resume"
+description = "Enables the bisect_resume command without any pre-configured scope."
+commands.allow = ["bisect_resume"]
+
+[[permission]]
+identifier = "deny-bisect-resume"
+description = "Denies the bisect_resume command without any pre-configured scope."
+commands.deny = ["bisect_resume"]

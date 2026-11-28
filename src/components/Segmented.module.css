@@ -1,0 +1,103 @@
+/* Concept A's segmented control: the choices on a sunken track, the chosen one raised
+   with an accent edge. */
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-inline-size: 100%;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+}
+
+.segmented button {
+  min-width: 5.5rem;
+  min-height: 1.875rem;
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.compact button {
+  min-width: 0;
+}
+
+/* As wide as its card, the choices sharing it, so no empty track is left beside them. */
+.fill {
+  display: flex;
+}
+
+.fill button {
+  flex: 1 1 0;
+}
+
+.segmented button[aria-checked='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-surface);
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+.segmented button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.segmented button[aria-disabled='true'] {
+  cursor: progress;
+}
+
+@media (forced-colors: active) {
+  .segmented button[aria-checked='true'] {
+    border-color: Highlight;
+  }
+}
+
+/* A phone: no fixed width per choice, so short choices stay on one row. */
+@media (max-width: 600px) {
+  .segmented button {
+    min-width: 0;
+  }
+}
+
+/* Android: the choices always on one row, each as wide as its words and the spare room
+   shared out; a long word wraps inside its own choice instead of pushing a choice onto a second row. */
+:root[data-android] .segmented {
+  display: grid;
+  grid-auto-columns: auto;
+  grid-auto-flow: column;
+}
+
+:root[data-android] .segmented button {
+  padding: var(--space-1) var(--space-2);
+  line-height: 1.2;
+}
+
+/* A phone, choices with pictures: equal tiles, the picture over the words, so three
+   choices keep one row however long their words are. */
+.tiles {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+
+.tiles button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 3.5rem;
+  padding: var(--space-1);
+  font-size: var(--font-size-xs);
+  line-height: 1.2;
+  text-align: center;
+}
+
+:root[data-android] .segmented:not(.compact) {
+  inline-size: 100%;
+}

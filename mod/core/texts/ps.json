@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "۵ دقیقې پاتې دي",
+  "parental.linkHidden": "[لینک پټ شوی]",
+  "parental.oneMinuteLeft": "۱ دقیقه پاتې ده",
+  "parental.scamHidden": "پټ شوی: دوکه ښکاري",
+  "rejoin.back": "تاسو به په خپله بېرته نړۍ ته ورشئ. د هېڅ شي کېکاږلو ته اړتیا نشته.",
+  "rejoin.closed": "کوربه نړۍ تړلې، یا یې سرور بیا بیا خراب شوی. کله چې نړۍ بیا پرانیستل شي، بېرته ورتلای شئ.",
+  "rejoin.closedTitle": "نړۍ تړلې ده",
+  "rejoin.menu": "مېنو ته",
+  "rejoin.title": "نړۍ بیا پیلېږي…",
+  "rejoin.waited": "د انتظار وخت: {time}",
+  "rejoin.why": "د نړۍ سرور خراب شوی او د کوربه لانچر یې بېرته پیلوي.",
+  "shot.copied": "کاپي شو",
+  "shot.copy": "کاپي کول",
+  "shot.copyHint": "سکرین شاټ کاپي کړه چې په Discord یا Telegram کې یې پیسټ کړې",
+  "shot.failed": "ونشو",
+  "shot.friend": "ملګري ته",
+  "shot.friendHint": "سکرین شاټ د لانچر له لارې ملګري ته ولېږه",
+  "shot.silent": "لانچر ځواب نه ورکوي"
+}

@@ -1,0 +1,158 @@
+//! What the installer leaves for the launcher: the player's choices, and
+//! the folder for games, mods and worlds.
+//!
+//! Both files go into the launcher's per-user configuration directory
+//! (`%LOCALAPPDATA%\FenekData`): [`CHOICES_FILE`] is read once at the launcher's first
+//! start and removed (`src-tauri/src/setup_choices.rs`); [`POINTER_FILE`] is the
+//! data folder's pointer that Settings → General writes too.
+
+use std::fs;
+use std::io::{self, Write};
+use std::path::Path;
+
+use serde_json::json;
+
+/// Read once by the launcher (`setup_choices::FILE`).
+pub const CHOICES_FILE: &str = "install-choices.json";
+/// The data folder's pointer (`location::POINTER_FILE`).
+pub const POINTER_FILE: &str = "data-location.json";
+/// Both files' schema.
+const SCHEMA: u64 = 1;
+/// The launcher's value in the player's `Run` key (`autostart::RUN_VALUE`).
+pub const RUN_VALUE: &str = "FenekLauncher";
+
+/// What the `Run` value starts: the launcher into the tray, in the very words the
+/// launcher writes (`autostart::run_command`), so it knows the value as its own
+/// and its Settings can turn it off. `None` for a path the registry would not
+/// read back as one.
+pub fn run_command(program_dir: &str) -> Option<String> {
+    let exe = crate::winpath::join(program_dir, crate::plan::LAUNCHER_EXE);
+    let plain = exe.len() <= 1024
+        && !exe
+            .chars()
+            .any(|c| c.is_control() || matches!(c, '"' | '%'));
+    plain.then(|| format!("\"{exe}\" --background"))
+}
+
+/// The choices file, or nothing when there is nothing to say. Statistics are only
+/// ever written as off, the start with Windows only as on: the
+/// launcher keeps its own setting otherwise. `creator` is the code in the
+/// installer's file name (`creator.rs`), `link` a short link's code there.
+pub fn choices_json(
+    language: Option<&str>,
+    stats_off: bool,
+    autostart: bool,
+    creator: Option<&str>,
+    link: Option<&str>,
+) -> Option<String> {
+    if language.is_none() && !stats_off && !autostart && creator.is_none() && link.is_none() {
+        return None;
+    }
+    let mut value = json!({ "schemaVersion": SCHEMA });
+    if let Some(language) = language {
+        value["language"] = json!(language);
+    }
+    if stats_off {
+        value["stats"] = json!(false);
+    }
+    if autostart {
+        value["autostart"] = json!(true);
+    }
+    if let Some(creator) = creator {
+        value["creator"] = json!(creator);
+    }
+    if let Some(link) = link {
+        value["link"] = json!(link);
+    }
+    Some(value.to_string())
+}
+
+/// The pointer naming the data folder.
+pub fn pointer_json(path: &str) -> String {
+    json!({ "schemaVersion": SCHEMA, "path": path }).to_string()
+}
+
+/// Writes `name` in `dir` whole or not at all: a temporary file beside it, then a
+/// rename over it.
+pub fn write_atomic(dir: &Path, name: &str, contents: &str) -> io::Result<()> {
+    fs::create_dir_all(dir)?;
+    let temp = dir.join(format!(".{name}.{}.tmp", std::process::id()));
+    let result = (|| {
+        let mut file = fs::File::create(&temp)?;
+        file.write_all(contents.as_bytes())?;
+        file.sync_all()?;
+        drop(file);
+        fs::rename(&temp, dir.join(name))
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(&temp);
+    }
+    result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn says_only_what_was_chosen() {
+        assert_eq!(choices_json(None, false, false, None, None), None);
+        assert_eq!(
+            choices_json(Some("ru"), false, false, None, None).unwrap(),
+            r#"{"language":"ru","schemaVersion":1}"#
+        );
+        assert_eq!(
+            choices_json(None, true, false, None, None).unwrap(),
+            r#"{"schemaVersion":1,"stats":false}"#
+        );
+        assert_eq!(
+            choices_json(None, false, false, Some("abc2345"), None).unwrap(),
+            r#"{"creator":"abc2345","schemaVersion":1}"#
+        );
+        assert_eq!(
+            choices_json(None, false, false, None, Some("tt2")).unwrap(),
+            r#"{"link":"tt2","schemaVersion":1}"#
+        );
+        assert_eq!(
+            choices_json(None, false, true, None, None).unwrap(),
+            r#"{"autostart":true,"schemaVersion":1}"#
+        );
+    }
+
+    #[test]
+    fn the_start_with_windows_is_what_the_launcher_writes() {
+        assert_eq!(
+            run_command(r"C:\Users\Alex\AppData\Local\Launcher").unwrap(),
+            r#""C:\Users\Alex\AppData\Local\Launcher\launcher.exe" --background"#
+        );
+        assert_eq!(run_command(r"D:\100%\Launcher"), None);
+        // The launcher's side: the same value name, argument and quoting.
+        let launcher = include_str!("../../../src-tauri/src/autostart.rs");
+        assert!(launcher.contains(&format!("const RUN_VALUE: &str = \"{RUN_VALUE}\";")));
+        assert!(launcher.contains(r#"pub const BACKGROUND: &str = "--background";"#));
+        assert!(launcher.contains(r#"format!("\"{text}\" {BACKGROUND}")"#));
+    }
+
+    #[test]
+    fn the_pointer_keeps_backslashes() {
+        let text = pointer_json(r#"D:\Games\Fenek"#);
+        let back: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(back["path"], r"D:\Games\Fenek");
+        assert_eq!(back["schemaVersion"], 1);
+    }
+
+    #[test]
+    fn writes_whole_files_and_replaces_old_ones() {
+        let dir = std::env::temp_dir().join(format!("setup-choices-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        write_atomic(&dir.join("FenekData"), CHOICES_FILE, "one").unwrap();
+        write_atomic(&dir.join("FenekData"), CHOICES_FILE, "two").unwrap();
+        assert_eq!(
+            fs::read_to_string(dir.join("FenekData").join(CHOICES_FILE)).unwrap(),
+            "two"
+        );
+        let left: Vec<_> = fs::read_dir(dir.join("FenekData")).unwrap().collect();
+        assert_eq!(left.len(), 1, "no temporary file stays");
+        fs::remove_dir_all(dir).unwrap();
+    }
+}

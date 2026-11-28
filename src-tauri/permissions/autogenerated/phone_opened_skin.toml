@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-phone-opened-skin"
+description = "Enables the phone_opened_skin command without any pre-configured scope."
+commands.allow = ["phone_opened_skin"]
+
+[[permission]]
+identifier = "deny-phone-opened-skin"
+description = "Denies the phone_opened_skin command without any pre-configured scope."
+commands.deny = ["phone_opened_skin"]

@@ -1,0 +1,144 @@
+---- Minecraft Crash Report ----
+// There are four lights!
+
+Time: 2026-11-15 13:31:35
+Description: Ticking entity
+
+java.lang.IllegalStateException: Launcher game test breaks this pig on purpose
+	at knot//to.fenek.gametest.core.Breaks.thrown(Breaks.java:50)
+	at knot//net.minecraft.world.entity.Entity.handler$zza000$launchergametest$break(Entity.java:4668)
+	at knot//net.minecraft.world.entity.Entity.tick(Entity.java)
+	at knot//net.minecraft.world.entity.LivingEntity.tick(LivingEntity.java:2847)
+	at knot//net.minecraft.world.entity.Mob.tick(Mob.java:379)
+	at knot//net.minecraft.server.level.ServerLevel.tickNonPassenger(ServerLevel.java:860)
+	at knot//net.minecraft.world.level.Level.guardEntityTick(Level.java:484)
+	at knot//net.minecraft.server.level.ServerLevel.lambda$tick$0(ServerLevel.java:457)
+	at knot//net.minecraft.world.level.entity.EntityTickList.forEach(EntityTickList.java:53)
+	at knot//net.minecraft.server.level.ServerLevel.tick(ServerLevel.java:427)
+	at knot//net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1116)
+	at knot//net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:980)
+	at knot//net.minecraft.client.server.IntegratedServer.tickServer(IntegratedServer.java:139)
+	at knot//net.minecraft.server.MinecraftServer.processPacketsAndTick(MinecraftServer.java:1013)
+	at knot//net.minecraft.client.server.IntegratedServer.processPacketsAndTick(IntegratedServer.java:107)
+	at knot//net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:752)
+	at knot//net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:310)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- Head --
+Thread: Server thread
+Stacktrace:
+	at knot//to.fenek.gametest.core.Breaks.thrown(Breaks.java:50)
+	at knot//net.minecraft.world.entity.Entity.handler$zza000$launchergametest$break(Entity.java:4668)
+	at knot//net.minecraft.world.entity.Entity.tick(Entity.java)
+	at knot//net.minecraft.world.entity.LivingEntity.tick(LivingEntity.java:2847)
+	at knot//net.minecraft.world.entity.Mob.tick(Mob.java:379)
+	at knot//net.minecraft.server.level.ServerLevel.tickNonPassenger(ServerLevel.java:860)
+	at knot//net.minecraft.world.level.Level.guardEntityTick(Level.java:484)
+	at knot//net.minecraft.server.level.ServerLevel.lambda$tick$0(ServerLevel.java:457)
+	at knot//net.minecraft.world.level.entity.EntityTickList.forEach(EntityTickList.java:53)
+
+-- Entity being ticked --
+Details:
+	Entity Type: minecraft:pig (net.minecraft.world.entity.animal.pig.Pig)
+	Entity ID: 124
+	Entity Name: Pig
+	Entity's Exact location: -4.50, 84.00, -8.50
+	Entity's Block location: World: (-5,84,-9), Section: (at 11,4,7 in -1,5,-1; chunk contains blocks -16,-64,-16 to -1,319,-1), Region: (-1,-1; contains chunks -32,-32 to -1,-1, blocks -512,-64,-512 to -1,319,-1)
+	Entity's Momentum: 0.00, 0.00, 0.00
+	Entity's Passengers: []
+	Entity's Vehicle: null
+Stacktrace:
+	at knot//net.minecraft.world.level.Level.guardEntityTick(Level.java:484)
+	at knot//net.minecraft.server.level.ServerLevel.lambda$tick$0(ServerLevel.java:457)
+	at knot//net.minecraft.world.level.entity.EntityTickList.forEach(EntityTickList.java:53)
+	at knot//net.minecraft.server.level.ServerLevel.tick(ServerLevel.java:427)
+	at knot//net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1116)
+	at knot//net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:980)
+	at knot//net.minecraft.client.server.IntegratedServer.tickServer(IntegratedServer.java:139)
+	at knot//net.minecraft.server.MinecraftServer.processPacketsAndTick(MinecraftServer.java:1013)
+	at knot//net.minecraft.client.server.IntegratedServer.processPacketsAndTick(IntegratedServer.java:107)
+	at knot//net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:752)
+	at knot//net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:310)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+
+-- Affected level --
+Details:
+	All players: 1 total; ServerPlayer{name=GT_hd256, id=9, pos=(-6.5, 84.0, -8.5), mode=CREATIVE, permission=owner}
+	Chunk stats: 1214
+	Level dimension: minecraft:overworld
+	Level time: 62 game time, 1001 day time
+	Level spawn location: World: (0,78,0), Section: (at 0,14,0 in 0,4,0; chunk contains blocks 0,-64,0 to 15,319,15), Region: (0,0; contains chunks 0,0 to 31,31, blocks 0,-64,0 to 511,319,511)
+	Level name: gametest
+	Level game mode: Game mode: creative (ID 1). Hardcore: false. Commands: true
+	Known server brands: fabric
+	Removed feature flags: 
+	Level was modded: true
+	Level storage version: 0x04ABD - Anvil
+	Loaded entity count: 102
+	Server weather: Rain time: 100863 (now: false), thunder time: 107115 (now: false)
+Stacktrace:
+	at knot//net.minecraft.server.level.ServerLevel.fillReportDetails(ServerLevel.java:1892)
+	at knot//net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1119)
+	at knot//net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:980)
+	at knot//net.minecraft.client.server.IntegratedServer.tickServer(IntegratedServer.java:139)
+	at knot//net.minecraft.server.MinecraftServer.processPacketsAndTick(MinecraftServer.java:1013)
+	at knot//net.minecraft.client.server.IntegratedServer.processPacketsAndTick(IntegratedServer.java:107)
+	at knot//net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:752)
+	at knot//net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:310)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+
+-- System Details --
+Details:
+	Minecraft Version: 26.3
+	Minecraft Version ID: 26.3
+	Operating System: Linux (amd64) version 6.18.44-fc-v470
+	Java Version: 25.0.1, Microsoft
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode), Microsoft
+	Memory: 373982744 bytes (356 MiB) / 778043392 bytes (742 MiB) up to 4294967296 bytes (4096 MiB)
+	Memory (heap): init: 512MiB, used: 381MiB, committed: 742MiB, max: 4096MiB
+	Memory (non-heap): init: 007MiB, used: 216MiB, committed: 222MiB, max: 000MiB
+	CPUs: 4
+	Processor Vendor: GenuineIntel
+	Processor Name: Intel(R) Xeon(R) Processor @ 2.30GHz
+	Identifier: Intel64 Family 6 Model 173 Stepping 1
+	Microarchitecture: unknown
+	Frequency (GHz): 2.30
+	Number of physical packages: 1
+	Number of physical CPUs: 4
+	Number of logical CPUs: 4
+	Graphics card #0 name: unknown
+	Graphics card #0 vendor: unknown
+	Graphics card #0 VRAM (MiB): 0.00
+	Graphics card #0 deviceId: unknown
+	Graphics card #0 versionInfo: unknown
+	Virtual memory max (MiB): 8043.84
+	Virtual memory used (MiB): 2923.95
+	Swap memory total (MiB): 0.00
+	Swap memory used (MiB): 0.00
+	Space in storage for jna.tmpdir (MiB): available: 18398.54, total: 258019.61
+	Space in storage for org.lwjgl.system.SharedLibraryExtractPath (MiB): available: 18398.54, total: 258019.61
+	Space in storage for io.netty.native.workdir (MiB): available: 18398.54, total: 258019.61
+	Space in storage for java.io.tmpdir (MiB): available: 18398.54, total: 258019.61
+	Space in storage for workdir (MiB): available: 18398.54, total: 258019.61
+	Operating System Version: GNU/Linux Ubuntu 24.04.5 LTS (Noble Numbat) build 6.18.44-fc-v470
+	Process Elevated: true
+	Process Loads: Uptime: 26s, user: 73s (286.26%), kernel: 3s (11.28%), total: 76s (297.54%)
+	Process Virtual Size (MiB): 9431.64
+	Process Resident Size (MiB): 2154.46
+	JVM Flags: 4 total; -Xmx4096M -Xms512M -XX:StackShadowPages=32 -Xbootclasspath/a:<data>/instances/15588c4d-2d74-4a54-9792-2bbbd8217bb5/runs/31025e51-b599-432b-a09e-adb724dd0bc8/entry
+	Debug Flags: 0 total; 
+	Server Running: true
+	Player Count: 1 / 8; [ServerPlayer['GT_hd256'/9, l='ServerLevel[gametest]', x=-6.50, y=84.00, z=-8.50]]
+	Active Data Packs: vanilla
+	Available Data Packs: minecart_improvements, redstone_experiments, trade_rebalance, vanilla
+	Enabled Feature Flags: minecraft:vanilla
+	World Generation: Stable
+	World Seed: 20261020
+	Suppressed Exceptions: ~~NONE~~
+	Type: Integrated Server
+	Is Modded: Definitely; Client brand changed to 'fabric'; Server brand changed to 'fabric'
+	Launched Version: fabric-loader-0.20.1-26.3

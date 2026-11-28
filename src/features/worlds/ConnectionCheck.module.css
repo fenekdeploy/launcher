@@ -1,0 +1,659 @@
+/* "Connection check", variant "Route" ( concept A). */
+.body {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.lead {
+  margin: 0;
+  color: var(--color-text-2);
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.ms {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.grow {
+  flex: 1;
+}
+
+.actions {
+  margin-block-start: var(--space-4);
+}
+
+.spinning {
+  animation: turn 0.8s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* The route: you, the relay and the host, with packets running along the legs. */
+.route {
+  display: flex;
+  align-items: flex-start;
+  margin: 0;
+  padding: var(--space-4);
+  list-style: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.node {
+  display: grid;
+  flex: none;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-1);
+  min-inline-size: 6.5rem;
+  max-inline-size: 10rem;
+  text-align: center;
+}
+
+.nodeMark {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  color: var(--color-text-2);
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.nodeRelay {
+  color: var(--color-accent-contrast);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.nodeName {
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.nodeHint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.leg {
+  display: grid;
+  flex: 1 1 0;
+  justify-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  max-inline-size: 40rem;
+  padding-block-start: 1.125rem;
+}
+
+/* The relay and its leg fold away when the game goes direct, and come back. */
+.fold {
+  overflow: hidden;
+  white-space: nowrap;
+  transition-property: flex-grow, min-inline-size, max-inline-size, opacity;
+  transition-duration: calc(var(--motion-duration) * 3);
+  transition-timing-function: ease-in-out;
+}
+
+.fold[data-folded] {
+  flex-grow: 0;
+  min-inline-size: 0;
+  max-inline-size: 0;
+  opacity: 0;
+}
+
+.legLine {
+  position: relative;
+  inline-size: 100%;
+  block-size: 2px;
+  background: var(--color-accent);
+}
+
+.route[data-path='direct'] .legLine {
+  block-size: 3px;
+}
+
+.route[data-path='searching'] .legLine {
+  block-size: 0;
+  background: none;
+  border-block-start: 2px dashed var(--color-border-strong);
+}
+
+.legText {
+  min-block-size: 1.25em;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-2);
+  text-align: center;
+}
+
+.route[data-path='direct'] .legText {
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+/* Small squares of data on their way: the lower the ping, the quicker they run. */
+.packets i {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  inline-size: 6px;
+  block-size: 6px;
+  margin-block-start: -3px;
+  background: var(--color-accent);
+  border: 1px solid var(--color-surface);
+  opacity: 0;
+  animation: travel var(--trip, 2s) linear infinite;
+}
+
+.packets i:nth-child(2) {
+  animation-delay: calc(var(--trip, 2s) / -3);
+}
+
+.packets i:nth-child(3) {
+  animation-delay: calc(var(--trip, 2s) / -1.5);
+}
+
+@keyframes travel {
+  0% {
+    inset-inline-start: 0;
+    opacity: 0;
+  }
+
+  12%,
+  88% {
+    opacity: 1;
+  }
+
+  100% {
+    inset-inline-start: calc(100% - 6px);
+    opacity: 0;
+  }
+}
+
+/* The map: land as dots on the sunken ground, our relays as pins. Geography does not turn
+   over right to left, so everything in it stands by physical sides. */
+.map {
+  position: relative;
+  margin: 0;
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.viewport {
+  position: relative;
+  aspect-ratio: 3 / 1;
+  overflow: hidden;
+}
+
+.land {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  fill: var(--color-border-strong);
+  fill-opacity: 0.7;
+}
+
+.landWorld,
+.landNear {
+  transition: opacity calc(var(--motion-duration) * 3) ease-in-out;
+}
+
+.map[data-view='world'] .landNear,
+.map[data-view='europe'] .landWorld {
+  opacity: 0;
+}
+
+/* A pin is a point of the world grid; --x, --y, --w and --h, set from the script while it
+   zooms, are the part of the grid in view. It keeps its size whatever the zoom. */
+.pin {
+  position: absolute;
+  left: calc((var(--px) - var(--x)) / var(--w) * 100%);
+  top: calc((var(--py) - var(--y)) / var(--h) * 100%);
+  inline-size: 12px;
+  block-size: 12px;
+  margin: -6px 0 0 -6px;
+  padding: 0;
+  color: var(--color-text-2);
+  font: inherit;
+  background: none;
+  border: 0;
+  border-radius: 2px;
+  direction: ltr;
+  cursor: pointer;
+}
+
+.pin:focus-visible {
+  outline: none;
+}
+
+.pinUsed {
+  z-index: 1;
+}
+
+.pinHot {
+  z-index: 2;
+}
+
+/* A relay is a block on the map, like the land under it. */
+.dot,
+.ring {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border-radius: 2px;
+}
+
+.dot {
+  background: var(--color-surface);
+  border: 2px solid var(--color-text-muted);
+  transition: scale var(--motion-duration) ease-out;
+  animation: appear 0.45s ease-out backwards;
+  animation-delay: calc(var(--i, 0) * 110ms);
+}
+
+.pinUsed .dot {
+  background: var(--color-accent);
+  border-color: var(--color-surface);
+}
+
+.pinSilent .dot {
+  background: var(--color-surface-sunken);
+  border-style: dashed;
+}
+
+.pinHot .dot {
+  scale: 1.35;
+}
+
+.pinMeasuring .dot {
+  animation: pulse 0.9s ease-in-out infinite;
+}
+
+/* The relay in use sends out a ring now and then: a line, not a glow. */
+.ring {
+  border: 1.5px solid var(--color-accent);
+  animation: ripple 2.4s ease-out infinite;
+}
+
+.label,
+.ping {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: inline-flex;
+  gap: var(--space-1);
+  padding: 0.125rem var(--space-2);
+  white-space: nowrap;
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  color: var(--color-text-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  animation: appear 0.45s ease-out backwards;
+  animation-delay: calc(var(--i, 0) * 110ms + 80ms);
+  transition:
+    border-color var(--motion-duration) ease-out,
+    color var(--motion-duration) ease-out;
+}
+
+/* The ping alone beside a block: a city's name comes when it is pointed at. */
+.ping {
+  padding: 0 0.1875rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-2);
+  background: var(--color-surface);
+  border-radius: 2px;
+}
+
+.pinUsed .ping {
+  color: var(--color-accent-contrast);
+  background: var(--color-accent);
+}
+
+.above .ping {
+  translate: -50% calc(-100% - 0.5625rem);
+}
+
+.below .ping {
+  translate: -50% 0.5625rem;
+}
+
+.left .ping {
+  translate: calc(-100% - 0.5625rem) -50%;
+}
+
+.right .ping {
+  translate: 0.5625rem -50%;
+}
+
+.above .label {
+  translate: -50% calc(-100% - 0.75rem);
+}
+
+.below .label {
+  translate: -50% 0.75rem;
+}
+
+.left .label {
+  translate: calc(-100% - 0.75rem) -50%;
+}
+
+.right .label {
+  translate: 0.75rem -50%;
+}
+
+.pinUsed .label {
+  color: var(--color-accent-contrast);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  font-weight: 600;
+}
+
+.pinSilent .label {
+  color: var(--color-text-muted);
+}
+
+.pinHot .label {
+  color: var(--color-text);
+  border-color: var(--color-accent);
+}
+
+.pinHot.pinUsed .label {
+  color: var(--color-accent-contrast);
+  border-color: var(--color-text);
+}
+
+.pin:focus-visible .label {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.zoom {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+}
+
+/* On a phone the scale switch sits under the map. */
+.zoomBelow {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-2);
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes ripple {
+  from {
+    scale: 1;
+    opacity: 0.8;
+  }
+
+  to {
+    scale: 3.4;
+    opacity: 0;
+  }
+}
+
+/* The owner's check: who is in the world, by how they reach it. */
+.guests {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.guest {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(4.5rem, auto);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+.guest + .guest {
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.guestNick {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.guestMs {
+  justify-self: end;
+}
+
+/* The relays: nearest first, two to a row. */
+.side {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.sub {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.relays {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.relay:nth-child(n + 3) {
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.relay:nth-child(odd) {
+  border-inline-end: 1px solid var(--color-border-soft);
+}
+
+.relayButton {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3.5rem minmax(4.5rem, auto);
+  grid-template-areas:
+    'name bar ms'
+    'name state state';
+  align-items: center;
+  column-gap: var(--space-2);
+  row-gap: 0.125rem;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: var(--space-2) var(--space-3);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: background-color var(--motion-duration) ease-out;
+}
+
+.relayButton:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.relayUsed .relayButton {
+  background: var(--color-selected);
+}
+
+.relayHot .relayButton {
+  background: var(--color-hover);
+}
+
+.relayName {
+  grid-area: name;
+  display: grid;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.country {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.bar {
+  grid-area: bar;
+  display: block;
+  block-size: 0.375rem;
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.bar > span {
+  display: block;
+  block-size: 100%;
+  background: var(--color-text-muted);
+  transition: inline-size calc(var(--motion-duration) * 4) ease-out;
+}
+
+.relayUsed .bar > span {
+  background: var(--color-accent);
+}
+
+.relayMs {
+  grid-area: ms;
+  justify-self: end;
+  font-size: var(--font-size-sm);
+}
+
+.relayState {
+  grid-area: state;
+  justify-self: end;
+  font-size: var(--font-size-sm);
+}
+
+.why {
+  margin: 0;
+  padding: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-2);
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-md);
+}
+
+/* Still when the system asks for less motion or animations are off: no packets,
+   no counting, the ring stays as a line around the pin in use. */
+@media (prefers-reduced-motion: reduce) {
+  .packets,
+  .spinning,
+  .dot,
+  .label,
+  .ring {
+    animation: none;
+  }
+
+  .packets {
+    display: none;
+  }
+
+  .ring {
+    scale: 2;
+    opacity: 0.6;
+  }
+}
+
+:global(:root[data-motion='off']) .packets {
+  display: none;
+}
+
+:global(:root[data-motion='off']) .spinning,
+:global(:root[data-motion='off']) .dot,
+:global(:root[data-motion='off']) .label,
+:global(:root[data-motion='off']) .ring {
+  animation: none;
+}
+
+:global(:root[data-motion='off']) .ring {
+  scale: 2;
+  opacity: 0.6;
+}
+
+/* A phone: the route fits the screen, the relays go one under another. */
+:global(:root[data-android]) .route {
+  padding: var(--space-3) var(--space-2);
+}
+
+:global(:root[data-android]) .node {
+  min-inline-size: 0;
+  max-inline-size: 5.75rem;
+}
+
+:global(:root[data-android]) .nodeMark {
+  inline-size: 2rem;
+  block-size: 2rem;
+}
+
+:global(:root[data-android]) .nodeName {
+  font-size: var(--font-size-xs);
+}
+
+:global(:root[data-android]) .leg {
+  min-inline-size: 2rem;
+  padding-block-start: 0.875rem;
+}
+
+:global(:root[data-android]) .legText {
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+:global(:root[data-android]) .relays {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:global(:root[data-android]) .relay:nth-child(odd) {
+  border-inline-end: 0;
+}
+
+:global(:root[data-android]) .relay + .relay {
+  border-block-start: 1px solid var(--color-border-soft);
+}

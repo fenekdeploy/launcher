@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "5 minuto na lang",
+  "parental.linkHidden": "[nakatagong link]",
+  "parental.oneMinuteLeft": "1 minuto na lang",
+  "parental.scamHidden": "Nakatago: mukhang panloloko",
+  "rejoin.back": "Awtomatiko kayong makakabalik sa Mundo. Wala kayong kailangang pindutin.",
+  "rejoin.closed": "Isinara ng host ang Mundo, o masyadong madalas nag-crash ang Server nito. Makakabalik kayo kapag bukas na ulit ang Mundo.",
+  "rejoin.closedTitle": "Sarado ang Mundo",
+  "rejoin.menu": "Balik sa menu",
+  "rejoin.title": "Nagre-restart ang Mundo…",
+  "rejoin.waited": "Naghihintay: {time}",
+  "rejoin.why": "Nag-crash ang Server ng Mundo, at sinisimulan na itong muli ng Launcher ng host.",
+  "shot.copied": "Nakopya na",
+  "shot.copy": "Kopyahin",
+  "shot.copyHint": "Kopyahin ang Screenshot para i-paste sa Discord o Telegram",
+  "shot.failed": "Hindi gumana",
+  "shot.friend": "Sa kaibigan",
+  "shot.friendHint": "Ipadala ang Screenshot sa kaibigan gamit ang Launcher",
+  "shot.silent": "Hindi sumasagot ang Launcher"
+}

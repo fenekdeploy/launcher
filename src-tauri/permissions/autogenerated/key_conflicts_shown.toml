@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-key-conflicts-shown"
+description = "Enables the key_conflicts_shown command without any pre-configured scope."
+commands.allow = ["key_conflicts_shown"]
+
+[[permission]]
+identifier = "deny-key-conflicts-shown"
+description = "Denies the key_conflicts_shown command without any pre-configured scope."
+commands.deny = ["key_conflicts_shown"]

@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "තව විනාඩි 5යි",
+  "parental.linkHidden": "[සබැඳිය සඟවා ඇත]",
+  "parental.oneMinuteLeft": "තව විනාඩි 1යි",
+  "parental.scamHidden": "සඟවා ඇත: වංචාවක් වගේ",
+  "rejoin.back": "ඔබ නැවත ඉබේම ලෝකයට එක් වේවි. කිසිවක් ඔබන්න අවශ්‍ය නැහැ.",
+  "rejoin.closed": "හිමිකරු ලෝකය වසා දැමුවා, නැත්නම් එහි සර්වරය නිතර නිතර බිඳ වැටුණා. ලෝකය නැවත විවෘත කළාම ආපසු එන්න පුළුවන්.",
+  "rejoin.closedTitle": "ලෝකය වසා ඇත",
+  "rejoin.menu": "මෙනුවට",
+  "rejoin.title": "ලෝකය යළි ඇරඹෙමින්…",
+  "rejoin.waited": "රැඳී සිටි කාලය {time}",
+  "rejoin.why": "ලෝකයේ සර්වරය බිඳ වැටුණා. හිමිකරුගේ ලෝන්චරය දැන් එය නැවත ආරම්භ කරනවා.",
+  "shot.copied": "පිටපත් කළා",
+  "shot.copy": "පිටපත් කරන්න",
+  "shot.copyHint": "Discord හෝ Telegram වෙත ඇලවීමට තිර රුව පිටපත් කරන්න",
+  "shot.failed": "වැඩේ හරි ගියේ නැහැ",
+  "shot.friend": "යාළුවෙකුට",
+  "shot.friendHint": "ලෝන්චරය හරහා යාළුවෙකුට තිර රුව යවන්න",
+  "shot.silent": "ලෝන්චරයෙන් ප්‍රතිචාරයක් නැහැ"
+}

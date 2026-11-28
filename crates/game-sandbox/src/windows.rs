@@ -1,0 +1,2725 @@
+//! Windows: the game runs as a hidden local account of this player's own.
+//!
+//! Each player of the computer has two accounts, made once by an administrator: one for
+//! games with the network and one that Windows' firewall keeps off it ("No network").
+//! They are standard users, hidden from the sign-in screen, whose passwords only the
+//! player's launcher knows (in the player's credential store). Such an account cannot
+//! open the player's own files, other installations or the launcher's data: only the
+//! folders the launcher gives it, folder by folder ([`grant`]).
+//!
+//! The game starts through the launcher's own program ([`start`]): it signs in as the
+//! account with `CreateProcessWithLogonW`, hands the game its own standard input and
+//! output, keeps it in a job that ends with it, and ends with the game's exit code. So
+//! the launcher supervises it as it supervises a wrapper.
+#![allow(unsafe_code)]
+
+use std::ffi::OsString;
+use std::os::windows::ffi::OsStrExt;
+use std::path::Path;
+
+use windows::Win32::Foundation::{
+    CloseHandle, ERROR_CANCELLED, ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND, ERROR_SUCCESS,
+    HANDLE, HLOCAL, LocalFree, WAIT_OBJECT_0,
+};
+use windows::Win32::NetworkManagement::NetManagement::{
+    NERR_Success, NERR_UserExists, NERR_UserNotFound, NetApiBufferFree, NetUserAdd, NetUserDel,
+    NetUserGetInfo, NetUserSetInfo, UF_DONT_EXPIRE_PASSWD, UF_PASSWD_CANT_CHANGE, UF_SCRIPT,
+    USER_INFO_1, USER_INFO_23, USER_INFO_1003, USER_PRIV_USER,
+};
+use windows::Win32::NetworkManagement::WindowsFirewall::{
+    INetFwPolicy2, INetFwRule, INetFwRule3, NET_FW_ACTION_BLOCK, NET_FW_PROFILE2_ALL,
+    NET_FW_PROFILE2_DOMAIN, NET_FW_PROFILE2_PRIVATE, NET_FW_PROFILE2_PUBLIC, NET_FW_RULE_DIR_IN,
+    NET_FW_RULE_DIR_OUT, NET_FW_RULE_DIRECTION, NetFwPolicy2, NetFwRule,
+};
+use windows::Win32::Security::Authorization::DENY_ACCESS;
+use windows::Win32::Security::Authorization::{
+    ConvertSidToStringSidW, ConvertStringSidToSidW, EXPLICIT_ACCESS_W, GRANT_ACCESS,
+    GetNamedSecurityInfoW, SE_FILE_OBJECT, SetEntriesInAclW, SetNamedSecurityInfoW, TRUSTEE_IS_SID,
+    TRUSTEE_IS_USER, TRUSTEE_W,
+};
+use windows::Win32::Security::{
+    ACCESS_ALLOWED_ACE, ACE_FLAGS, ACE_HEADER, ACL, CONTAINER_INHERIT_ACE,
+    DACL_SECURITY_INFORMATION, EqualSid, GetAce, INHERIT_ONLY_ACE, OBJECT_INHERIT_ACE,
+    PSECURITY_DESCRIPTOR, PSID, SUB_CONTAINERS_AND_OBJECTS_INHERIT,
+};
+use windows::Win32::Security::{
+    ACE_REVISION, AddAce, GetSecurityDescriptorControl, InitializeSecurityDescriptor,
+    SE_DACL_AUTO_INHERITED, SE_DACL_PROTECTED, SECURITY_DESCRIPTOR, SECURITY_DESCRIPTOR_CONTROL,
+    SetFileSecurityW, SetSecurityDescriptorControl, SetSecurityDescriptorDacl,
+    UNPROTECTED_DACL_SECURITY_INFORMATION,
+};
+use windows::Win32::Security::{
+    ACL_REVISION, AddMandatoryAce, INHERITED_ACE, InitializeAcl, LABEL_SECURITY_INFORMATION,
+    NO_INHERITANCE,
+};
+use windows::Win32::System::Com::{
+    CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx,
+    CoUninitialize,
+};
+use windows::Win32::System::Console::{
+    GetStdHandle, STD_ERROR_HANDLE, STD_INPUT_HANDLE, STD_OUTPUT_HANDLE,
+};
+use windows::Win32::System::JobObjects::{
+    AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+    JOB_OBJECT_UILIMIT_DESKTOP, JOB_OBJECT_UILIMIT_EXITWINDOWS, JOB_OBJECT_UILIMIT_GLOBALATOMS,
+    JOB_OBJECT_UILIMIT_HANDLES, JOB_OBJECT_UILIMIT_SYSTEMPARAMETERS,
+    JOBOBJECT_BASIC_UI_RESTRICTIONS, JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
+    JobObjectBasicUIRestrictions, JobObjectExtendedLimitInformation, SetInformationJobObject,
+};
+use windows::Win32::System::Registry::{
+    HKEY, HKEY_LOCAL_MACHINE, KEY_SET_VALUE, REG_DWORD, REG_OPTION_NON_VOLATILE, RegCloseKey,
+    RegCreateKeyExW, RegDeleteValueW, RegSetValueExW,
+};
+use windows::Win32::System::SystemServices::{
+    ACCESS_ALLOWED_ACE_TYPE, ACCESS_DENIED_ACE_TYPE, SE_GROUP_INTEGRITY,
+    SYSTEM_MANDATORY_LABEL_NO_WRITE_UP,
+};
+use windows::Win32::System::Threading::{
+    CREATE_NO_WINDOW, CREATE_SUSPENDED, CREATE_UNICODE_ENVIRONMENT, CreateProcessWithLogonW,
+    GetCurrentProcess, GetExitCodeProcess, GetPriorityClass, INFINITE, LOGON_WITH_PROFILE,
+    PROCESS_CREATION_FLAGS, PROCESS_INFORMATION, ResumeThread, STARTF_USESTDHANDLES, STARTUPINFOW,
+    WaitForSingleObject,
+};
+use windows::Win32::UI::Shell::{
+    DeleteProfileW, SEE_MASK_FLAG_NO_UI, SEE_MASK_NOASYNC, SEE_MASK_NOCLOSEPROCESS,
+    SHELLEXECUTEINFOW, ShellExecuteExW,
+};
+use windows::Win32::UI::WindowsAndMessaging::SW_HIDE;
+use windows::core::{BSTR, HSTRING, Interface, PCWSTR, PWSTR, w};
+
+pub use crate::accounts::*;
+
+/// Read, write, run and delete, as Explorer's "Modify": not the right to change the
+/// folder's own permissions or owner.
+const MODIFY: u32 = 0x0013_01BF;
+/// Read and run, as Explorer's "Read & execute".
+const READ_EXEC: u32 = 0x0012_00A9;
+/// The variables that name the player's own folders or name: the game gets its
+/// account's own instead, from its profile.
+const PLAYERS_OWN: [&str; 8] = [
+    "USERPROFILE",
+    "APPDATA",
+    "LOCALAPPDATA",
+    "HOMEPATH",
+    "HOMEDRIVE",
+    "USERNAME",
+    "ONEDRIVE",
+    "ONEDRIVECONSUMER",
+];
+/// Where Windows reads which accounts the sign-in screen leaves out.
+const HIDDEN_LIST: PCWSTR =
+    w!("SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\SpecialAccounts\\UserList");
+
+/// The SID of the account this process runs as.
+pub fn current_user_sid() -> Option<String> {
+    use windows::Win32::Security::TOKEN_QUERY;
+    use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
+    // SAFETY: our own process token, closed by Owned.
+    unsafe {
+        let mut token = HANDLE::default();
+        OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token).ok()?;
+        let token = Owned(token);
+        token_user(token.0)
+    }
+}
+
+/// The user of a token opened with TOKEN_QUERY, as a SID.
+///
+/// # Safety
+/// `token` is such a handle.
+unsafe fn token_user(token: HANDLE) -> Option<String> {
+    use windows::Win32::Security::{GetTokenInformation, TOKEN_USER, TokenUser};
+    // SAFETY: as the function says; the buffer is u64-aligned for TOKEN_USER and as
+    // long as Windows asked.
+    unsafe {
+        let mut len = 0u32;
+        let _ = GetTokenInformation(token, TokenUser, None, 0, &mut len);
+        let mut buf = vec![0u64; (len as usize).div_ceil(8).max(1)];
+        GetTokenInformation(
+            token,
+            TokenUser,
+            Some(buf.as_mut_ptr().cast()),
+            len,
+            &mut len,
+        )
+        .ok()?;
+        let user = &*(buf.as_ptr() as *const TOKEN_USER);
+        sid_text(user.User.Sid)
+    }
+}
+
+/// The firewall rules' names for an account.
+fn rule_names(name: &str) -> [String; 2] {
+    [
+        format!("Launcher game without network, out ({name})"),
+        format!("Launcher game without network, in ({name})"),
+    ]
+}
+
+/// The local account's SID as text, when it exists and is a user.
+pub fn sid_of(name: &str) -> Option<String> {
+    if !valid_name(name) {
+        return None;
+    }
+    // This computer's own accounts database only: `LookupAccountNameW` does not take
+    // `.\` for this computer, and a bare name could find a domain's account.
+    let mut buffer: *mut u8 = std::ptr::null_mut();
+    // SAFETY: a plain string; Windows allocates the buffer, freed below.
+    let got = unsafe { NetUserGetInfo(PCWSTR::null(), &HSTRING::from(name), 23, &mut buffer) };
+    if got != NERR_Success || buffer.is_null() {
+        return None;
+    }
+    // SAFETY: level 23 fills a USER_INFO_23 whose SID lives in the same buffer.
+    let text = unsafe {
+        let info = &*buffer.cast::<USER_INFO_23>();
+        if info.usri23_user_sid.is_invalid() {
+            None
+        } else {
+            sid_text(info.usri23_user_sid)
+        }
+    };
+    // SAFETY: the buffer NetUserGetInfo gave.
+    unsafe { NetApiBufferFree(Some(buffer.cast_const().cast())) };
+    text
+}
+
+/// # Safety
+/// `sid` is a valid SID.
+unsafe fn sid_text(sid: PSID) -> Option<String> {
+    let mut text = PWSTR::null();
+    // SAFETY: as the function says; the text is freed with LocalFree.
+    unsafe {
+        ConvertSidToStringSidW(sid, &mut text).ok()?;
+        let out = text.to_string().ok();
+        LocalFree(Some(HLOCAL(text.0.cast())));
+        out
+    }
+}
+
+/// A SID allocated by Windows, freed when dropped.
+struct OwnedSid(PSID);
+
+impl OwnedSid {
+    fn parse(text: &str) -> Option<Self> {
+        let mut sid = PSID::default();
+        // SAFETY: Windows allocates the SID; Drop frees it.
+        unsafe { ConvertStringSidToSidW(&HSTRING::from(text), &mut sid) }.ok()?;
+        Some(Self(sid))
+    }
+}
+
+impl Drop for OwnedSid {
+    fn drop(&mut self) {
+        // SAFETY: the SID ConvertStringSidToSidW allocated, freed once.
+        unsafe {
+            LocalFree(Some(HLOCAL(self.0.0)));
+        }
+    }
+}
+
+/// What an entry for an account does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Entry {
+    /// Read and run.
+    Read,
+    /// Read, run, write and delete ("Modify").
+    Write,
+    /// The folder itself may be listed and passed through, nothing in it: Java's
+    /// `toRealPath` looks each folder of a path up in the one above it.
+    List,
+    /// Everything in the folder is refused, except where a folder or file inside allows
+    /// it explicitly (explicit entries come before inherited ones).
+    DenyBelow,
+    /// The folder itself: everything refused but what [`Entry::List`] allows.
+    DenyHere,
+    /// No writes, deletes or permission changes.
+    DenyWrite,
+}
+
+impl Entry {
+    fn mask(self) -> u32 {
+        match self {
+            Self::Read => READ_EXEC,
+            Self::Write => MODIFY,
+            Self::List => LIST_ONLY,
+            Self::DenyBelow => FILE_ALL,
+            Self::DenyHere => FILE_ALL & !LIST_ONLY,
+            Self::DenyWrite => WRITES,
+        }
+    }
+
+    fn deny(self) -> bool {
+        matches!(self, Self::DenyBelow | Self::DenyHere | Self::DenyWrite)
+    }
+
+    /// The entry's inheritance on a folder, as `EXPLICIT_ACCESS_W` takes it and as its
+    /// ACE's flags show it.
+    fn inheritance(self, folder: bool) -> (ACE_FLAGS, u32) {
+        let both = OBJECT_INHERIT_ACE.0 | CONTAINER_INHERIT_ACE.0;
+        match self {
+            _ if !folder => (NO_INHERITANCE, 0),
+            Self::List | Self::DenyHere => (NO_INHERITANCE, 0),
+            Self::DenyBelow => (
+                ACE_FLAGS(SUB_CONTAINERS_AND_OBJECTS_INHERIT.0 | INHERIT_ONLY_ACE.0),
+                both | INHERIT_ONLY_ACE.0,
+            ),
+            _ => (SUB_CONTAINERS_AND_OBJECTS_INHERIT, both),
+        }
+    }
+}
+
+/// List a folder, read its attributes, wait on it: no READ_CONTROL (its owner and
+/// entries), no extended attributes.
+const LIST_ONLY: u32 = 0x0001 | 0x0080 | 0x0010_0000;
+
+/// Everything of a file or folder.
+const FILE_ALL: u32 = 0x001F_01FF;
+/// Write, append, extended attributes, delete a child, attributes, delete, change the
+/// permissions or the owner.
+const WRITES: u32 =
+    0x0002 | 0x0004 | 0x0010 | 0x0040 | 0x0100 | 0x0001_0000 | 0x0004_0000 | 0x0008_0000;
+
+/// Gives `sid` (an account's, from [`sid_of`]) the entry `entry` on `path`: on a folder
+/// for everything in it and what is made there later, on a file for that file. When the
+/// folder has a read or write entry already, it is passed on below again: a file moved
+/// in from another folder (a download, a mod from the depot) keeps the entries it
+/// inherited there, and would stay shut to the game.
+pub fn grant(path: &Path, sid: &str, entry: Entry) -> Result<(), u32> {
+    let sid = OwnedSid::parse(sid).ok_or(1u32)?;
+    let folder = path.is_dir();
+    let wide_path = HSTRING::from(path.as_os_str());
+    let mut dacl: *mut ACL = std::ptr::null_mut();
+    let mut descriptor = PSECURITY_DESCRIPTOR::default();
+    // SAFETY: Windows allocates the descriptor that `dacl` points into, freed below; the
+    // new list SetEntriesInAclW allocates is freed with LocalFree.
+    unsafe {
+        let got = GetNamedSecurityInfoW(
+            &wide_path,
+            SE_FILE_OBJECT,
+            DACL_SECURITY_INFORMATION,
+            None,
+            None,
+            Some(&mut dacl),
+            None,
+            &mut descriptor,
+        );
+        if got != ERROR_SUCCESS {
+            return Err(got.0);
+        }
+        let result = if has_entry(dacl, sid.0, entry, folder) {
+            if folder && matches!(entry, Entry::Read | Entry::Write) {
+                pass_on(path, Walk::Access(&sid_bytes(sid.0)))
+            } else {
+                Ok(())
+            }
+        } else {
+            add_entry(&wide_path, descriptor, dacl, sid.0, entry, folder)
+        };
+        LocalFree(Some(HLOCAL(descriptor.0)));
+        result
+    }
+}
+
+/// # Safety
+/// `dacl` is null or a valid ACL; `sid` a valid SID.
+unsafe fn has_entry(dacl: *const ACL, sid: PSID, entry: Entry, folder: bool) -> bool {
+    if dacl.is_null() {
+        return false;
+    }
+    let (kind, mask) = if entry.deny() {
+        (ACCESS_DENIED_ACE_TYPE, entry.mask())
+    } else {
+        (ACCESS_ALLOWED_ACE_TYPE, entry.mask())
+    };
+    // SAFETY: as the function says; each ACE GetAce gives lies inside the ACL. Allowed
+    // and denied entries have the same layout.
+    unsafe {
+        for index in 0..u32::from((*dacl).AceCount) {
+            let mut ace: *mut core::ffi::c_void = std::ptr::null_mut();
+            if GetAce(dacl, index, &mut ace).is_err() || ace.is_null() {
+                continue;
+            }
+            let header = &*(ace as *const ACE_HEADER);
+            if u32::from(header.AceType) != kind {
+                continue;
+            }
+            let flags = u32::from(header.AceFlags);
+            let shape = OBJECT_INHERIT_ACE.0 | CONTAINER_INHERIT_ACE.0 | INHERIT_ONLY_ACE.0;
+            // Only our own explicit entry, with this entry's inheritance: an inherited
+            // one may go with its parent's.
+            if flags & INHERITED_ACE.0 != 0 || flags & shape != entry.inheritance(folder).1 {
+                continue;
+            }
+            let allowed = &*(ace as *const ACCESS_ALLOWED_ACE);
+            let ace_sid = PSID(std::ptr::addr_of!(allowed.SidStart).cast_mut().cast());
+            if allowed.Mask & mask == mask && EqualSid(ace_sid, sid).is_ok() {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Most objects one walk looks at below a place, and how deep it goes. Past them it
+/// stops and says so: what it did not reach only stays as it was.
+const WALK_MAX: usize = 200_000;
+const WALK_DEPTH: usize = 32;
+
+/// ACE flags: inherit to files, to folders, not further, only below, inherited.
+const OI: u32 = 0x01;
+const CI: u32 = 0x02;
+const NP: u32 = 0x04;
+const IO: u32 = 0x08;
+const INHERITED: u32 = 0x10;
+const SHAPE: u32 = OI | CI | NP | IO | INHERITED;
+
+/// One access or label entry, as compared between a folder and what is in it.
+#[derive(Clone, PartialEq, Eq, Debug)]
+struct Ace {
+    kind: u32,
+    flags: u32,
+    mask: u32,
+    sid: Vec<u8>,
+}
+
+/// Which list a walk passes on: the account's access entries, or the integrity label.
+#[derive(Clone, Copy)]
+enum Walk<'a> {
+    /// The DACL entries naming this SID (its bytes).
+    Access(&'a [u8]),
+    Label,
+}
+
+impl Walk<'_> {
+    fn info(self) -> windows::Win32::Security::OBJECT_SECURITY_INFORMATION {
+        match self {
+            Self::Access(_) => DACL_SECURITY_INFORMATION,
+            Self::Label => LABEL_SECURITY_INFORMATION,
+        }
+    }
+
+    fn protected(self) -> SECURITY_DESCRIPTOR_CONTROL {
+        match self {
+            Self::Access(_) => SE_DACL_PROTECTED,
+            Self::Label => windows::Win32::Security::SE_SACL_PROTECTED,
+        }
+    }
+
+    fn counts(self, ace: &Ace) -> bool {
+        match self {
+            Self::Access(sid) => {
+                (ace.kind == ACCESS_ALLOWED_ACE_TYPE || ace.kind == ACCESS_DENIED_ACE_TYPE)
+                    && ace.sid == sid
+            }
+            Self::Label => ace.kind == LABEL_ACE_TYPE,
+        }
+    }
+}
+
+/// SYSTEM_MANDATORY_LABEL_ACE_TYPE.
+const LABEL_ACE_TYPE: u32 = 0x11;
+
+/// What a folder's entries `parent` pass on to a file or folder in it, in order: what
+/// Windows computes when it inherits. Masks are taken as they are: every grant here uses
+/// specific rights ([`Entry::mask`]). A GENERIC_* entry would be mapped on the child and
+/// never match, so the walk would set it anew at each start: slower, not wrong.
+fn passed_on(parent: &[Ace], folder: bool) -> Vec<Ace> {
+    parent
+        .iter()
+        .filter_map(|ace| {
+            let flags = if folder {
+                if ace.flags & CI != 0 {
+                    if ace.flags & NP != 0 {
+                        INHERITED
+                    } else {
+                        INHERITED | (ace.flags & (OI | CI))
+                    }
+                } else if ace.flags & OI != 0 && ace.flags & NP == 0 {
+                    INHERITED | OI | IO
+                } else {
+                    return None;
+                }
+            } else if ace.flags & OI != 0 {
+                INHERITED
+            } else {
+                return None;
+            };
+            Some(Ace {
+                flags,
+                ..ace.clone()
+            })
+        })
+        .collect()
+}
+
+/// One object's list as a walk reads it.
+struct Listed {
+    protected: bool,
+    /// The entries the walk compares, own and inherited.
+    entries: Vec<Ace>,
+    /// Every own entry, as bytes, in order.
+    own: Vec<Vec<u8>>,
+}
+
+/// Reads `path`'s list for `walk`; `None` when it is gone.
+fn read_list(path: &HSTRING, walk: Walk) -> Result<Option<Listed>, u32> {
+    let mut list: *mut ACL = std::ptr::null_mut();
+    let mut descriptor = PSECURITY_DESCRIPTOR::default();
+    let (dacl, sacl) = match walk {
+        Walk::Access(_) => (Some(&mut list as *mut _), None),
+        Walk::Label => (None, Some(&mut list as *mut _)),
+    };
+    // SAFETY: Windows allocates the descriptor that `list` points into, freed below; each
+    // ACE lies inside the ACL, and access and label entries carry their SID after the
+    // mask, in the same layout.
+    unsafe {
+        let got = GetNamedSecurityInfoW(
+            path,
+            SE_FILE_OBJECT,
+            walk.info(),
+            None,
+            None,
+            dacl,
+            sacl,
+            &mut descriptor,
+        );
+        if got == ERROR_FILE_NOT_FOUND || got == ERROR_PATH_NOT_FOUND {
+            return Ok(None);
+        }
+        if got != ERROR_SUCCESS {
+            return Err(got.0);
+        }
+        let result = (|| {
+            let mut control = 0u16;
+            let mut revision = 0u32;
+            GetSecurityDescriptorControl(descriptor, &mut control, &mut revision)
+                .map_err(|_| 10u32)?;
+            let mut read = Listed {
+                protected: SECURITY_DESCRIPTOR_CONTROL(control) & walk.protected()
+                    == walk.protected(),
+                entries: Vec::new(),
+                own: Vec::new(),
+            };
+            if list.is_null() {
+                return Ok(read);
+            }
+            for index in 0..u32::from((*list).AceCount) {
+                let mut ace: *mut core::ffi::c_void = std::ptr::null_mut();
+                if GetAce(list, index, &mut ace).is_err() || ace.is_null() {
+                    return Err(3);
+                }
+                let header = &*(ace as *const ACE_HEADER);
+                let flags = u32::from(header.AceFlags);
+                if flags & INHERITED == 0 {
+                    let bytes =
+                        std::slice::from_raw_parts(ace as *const u8, usize::from(header.AceSize));
+                    read.own.push(bytes.to_vec());
+                }
+                let kind = u32::from(header.AceType);
+                if kind != ACCESS_ALLOWED_ACE_TYPE
+                    && kind != ACCESS_DENIED_ACE_TYPE
+                    && kind != LABEL_ACE_TYPE
+                {
+                    continue;
+                }
+                let allowed = &*(ace as *const ACCESS_ALLOWED_ACE);
+                let ace_sid = PSID(std::ptr::addr_of!(allowed.SidStart).cast_mut().cast());
+                let entry = Ace {
+                    kind,
+                    flags: flags & SHAPE,
+                    mask: allowed.Mask,
+                    sid: sid_bytes(ace_sid),
+                };
+                if walk.counts(&entry) {
+                    read.entries.push(entry);
+                }
+            }
+            Ok(read)
+        })();
+        LocalFree(Some(HLOCAL(descriptor.0)));
+        result.map(Some)
+    }
+}
+
+/// The bytes of a valid SID.
+///
+/// # Safety
+/// `sid` is a valid SID.
+unsafe fn sid_bytes(sid: PSID) -> Vec<u8> {
+    use windows::Win32::Security::GetLengthSid;
+    // SAFETY: as the function says; a valid SID is GetLengthSid bytes long.
+    unsafe { std::slice::from_raw_parts(sid.0 as *const u8, GetLengthSid(sid) as usize).to_vec() }
+}
+
+/// Writes `own` as `path`'s own entries and lets Windows add what its folder passes on.
+fn set_own(path: &HSTRING, walk: Walk, own: &[Vec<u8>]) -> Result<(), u32> {
+    let size = 8 + own.iter().map(Vec::len).sum::<usize>();
+    let size = u32::try_from(size.next_multiple_of(4)).map_err(|_| 11u32)?;
+    let mut buffer = vec![0u64; (size as usize).div_ceil(8)];
+    let new: *mut ACL = buffer.as_mut_ptr().cast();
+    // SAFETY: `buffer` holds the new list through the calls; each own entry is a whole
+    // ACE copied from the object's list.
+    unsafe {
+        InitializeAcl(new, size, ACL_REVISION).map_err(|_| 2u32)?;
+        for ace in own {
+            AddAce(
+                new,
+                ACL_REVISION,
+                u32::MAX,
+                ace.as_ptr().cast(),
+                ace.len() as u32,
+            )
+            .map_err(|_| 4u32)?;
+        }
+        let (what, dacl, sacl) = match walk {
+            Walk::Access(_) => (
+                DACL_SECURITY_INFORMATION | UNPROTECTED_DACL_SECURITY_INFORMATION,
+                Some(new.cast_const()),
+                None,
+            ),
+            Walk::Label => (
+                LABEL_SECURITY_INFORMATION
+                    | windows::Win32::Security::UNPROTECTED_SACL_SECURITY_INFORMATION,
+                None,
+                Some(new.cast_const()),
+            ),
+        };
+        let set = SetNamedSecurityInfoW(path, SE_FILE_OBJECT, what, None, None, dacl, sacl);
+        if set == ERROR_SUCCESS {
+            Ok(())
+        } else {
+            Err(set.0)
+        }
+    }
+}
+
+/// Passes `root`'s entries on to everything below it again. An object whose inherited
+/// entries are not exactly what its folder passes on now (a file moved in from another
+/// folder keeps what it inherited there: a write grant, the data folder's deny) takes
+/// them anew and keeps its own. A folder that takes nothing from above is left as it is
+/// with all it holds, links and junctions are not followed, and for the label a file
+/// with more than one name keeps its own. (SetNamedSecurityInfoW with an unchanged list
+/// does not visit what is below, and TreeSetNamedSecurityInfoW sets protected folders
+/// too: probes 2026-11-18.)
+fn pass_on(root: &Path, walk: Walk) -> Result<(), u32> {
+    let wide = HSTRING::from(root.as_os_str());
+    let Some(top) = read_list(&wide, walk)? else {
+        return Ok(());
+    };
+    let mut walker = Walker {
+        walk,
+        left: WALK_MAX,
+        capped: false,
+    };
+    let result = walker.below(root, &top.entries, 0);
+    if walker.capped {
+        eprintln!(
+            "sandbox: walk capped after {} objects",
+            WALK_MAX - walker.left
+        );
+    }
+    result
+}
+
+struct Walker<'a> {
+    walk: Walk<'a>,
+    left: usize,
+    capped: bool,
+}
+
+impl Walker<'_> {
+    fn below(&mut self, folder: &Path, parent: &[Ace], depth: usize) -> Result<(), u32> {
+        if depth >= WALK_DEPTH {
+            self.capped = true;
+            return Ok(());
+        }
+        for item in std::fs::read_dir(folder).map_err(|_| 8u32)? {
+            let item = item.map_err(|_| 8u32)?;
+            let Some(rest) = self.left.checked_sub(1) else {
+                self.capped = true;
+                return Ok(());
+            };
+            self.left = rest;
+            let kind = item.file_type().map_err(|_| 8u32)?;
+            // A link or junction: what it points to is not the place's.
+            if kind.is_symlink() {
+                continue;
+            }
+            let path = item.path();
+            let dir = kind.is_dir();
+            if let Some(entries) = self.inherit_anew(&path, parent, dir)?
+                && dir
+            {
+                self.below(&path, &entries, depth + 1)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Gives `path` what its folder passes on unless it has exactly that; its entries
+    /// after, or `None` when it takes nothing from above (or is gone, or is a shared
+    /// file the label leaves alone).
+    fn inherit_anew(
+        &self,
+        path: &Path,
+        parent: &[Ace],
+        dir: bool,
+    ) -> Result<Option<Vec<Ace>>, u32> {
+        let wide = HSTRING::from(path.as_os_str());
+        let Some(read) = read_list(&wide, self.walk)? else {
+            return Ok(None);
+        };
+        if read.protected {
+            return Ok(None);
+        }
+        let inherited: Vec<Ace> = read
+            .entries
+            .iter()
+            .filter(|ace| ace.flags & INHERITED != 0)
+            .cloned()
+            .collect();
+        if inherited == passed_on(parent, dir) {
+            return Ok(Some(read.entries));
+        }
+        if matches!(self.walk, Walk::Label) && !dir && link_count(path) != Some(1) {
+            return Ok(None);
+        }
+        set_own(&wide, self.walk, &read.own)?;
+        Ok(read_list(&wide, self.walk)?.map(|read| read.entries))
+    }
+}
+
+/// # Safety
+/// `dacl` is null or a valid ACL; `sid` a valid SID.
+unsafe fn add_entry(
+    path: &HSTRING,
+    descriptor: PSECURITY_DESCRIPTOR,
+    dacl: *const ACL,
+    sid: PSID,
+    entry: Entry,
+    folder: bool,
+) -> Result<(), u32> {
+    let explicit = EXPLICIT_ACCESS_W {
+        grfAccessPermissions: entry.mask(),
+        grfAccessMode: if entry.deny() {
+            DENY_ACCESS
+        } else {
+            GRANT_ACCESS
+        },
+        grfInheritance: entry.inheritance(folder).0,
+        Trustee: TRUSTEE_W {
+            TrusteeForm: TRUSTEE_IS_SID,
+            TrusteeType: TRUSTEE_IS_USER,
+            ptstrName: PWSTR(sid.0.cast()),
+            ..Default::default()
+        },
+    };
+    let mut new_dacl: *mut ACL = std::ptr::null_mut();
+    // SAFETY: as the function says; the new list is freed below. SetEntriesInAclW puts a
+    // denied entry before the allowed ones, and SetNamedSecurityInfoW passes inherited
+    // entries on to what the folder already holds.
+    unsafe {
+        let made = SetEntriesInAclW(Some(&[explicit]), Some(dacl), &mut new_dacl);
+        if made != ERROR_SUCCESS {
+            return Err(made.0);
+        }
+        if entry == Entry::List {
+            // The folder alone: nothing below it is visited again (the player's own
+            // folder may be large, and other programs' entries stay as they are).
+            let set = set_here(path, descriptor, new_dacl);
+            LocalFree(Some(HLOCAL(new_dacl.cast())));
+            return set;
+        }
+        let set = SetNamedSecurityInfoW(
+            path,
+            SE_FILE_OBJECT,
+            DACL_SECURITY_INFORMATION,
+            None,
+            None,
+            Some(new_dacl),
+            None,
+        );
+        LocalFree(Some(HLOCAL(new_dacl.cast())));
+        if set == ERROR_SUCCESS {
+            Ok(())
+        } else {
+            Err(set.0)
+        }
+    }
+}
+
+/// Writes `dacl` as `path`'s list of entries with `SetFileSecurityW`, which visits
+/// nothing below it, keeping the protected and auto-inherited bits of `descriptor`.
+///
+/// # Safety
+/// `descriptor` is a valid descriptor, `dacl` a valid ACL.
+unsafe fn set_here(
+    path: &HSTRING,
+    descriptor: PSECURITY_DESCRIPTOR,
+    dacl: *const ACL,
+) -> Result<(), u32> {
+    let keep = SE_DACL_PROTECTED | SE_DACL_AUTO_INHERITED;
+    // SAFETY: as the function says; `fresh` lives through the calls.
+    unsafe {
+        let mut control = 0u16;
+        let mut revision = 0u32;
+        GetSecurityDescriptorControl(descriptor, &mut control, &mut revision).map_err(|_| 1u32)?;
+        let mut fresh = SECURITY_DESCRIPTOR::default();
+        let new = PSECURITY_DESCRIPTOR(std::ptr::from_mut(&mut fresh).cast());
+        InitializeSecurityDescriptor(new, 1).map_err(|_| 2u32)?;
+        SetSecurityDescriptorDacl(new, true, Some(dacl), false).map_err(|_| 3u32)?;
+        SetSecurityDescriptorControl(new, keep, SECURITY_DESCRIPTOR_CONTROL(control) & keep)
+            .map_err(|_| 4u32)?;
+        if SetFileSecurityW(path, DACL_SECURITY_INFORMATION, new).as_bool() {
+            Ok(())
+        } else {
+            Err(5)
+        }
+    }
+}
+
+/// Takes `sid`'s own [`Entry::List`] off `path`, matched by its account, rights and
+/// inheritance, and nothing else. `Ok` when it is not there.
+pub fn remove_list(path: &Path, sid: &str) -> Result<(), u32> {
+    remove_own(path, sid, Entry::List, true)
+}
+
+/// Takes `sid`'s own [`Entry::DenyWrite`] off the file `path` (one [`deny_shared_writes`]
+/// set), and nothing else. `Ok` when it is not there.
+pub fn remove_file_deny(path: &Path, sid: &str) -> Result<(), u32> {
+    remove_own(path, sid, Entry::DenyWrite, false)
+}
+
+/// Gives `sid` an [`Entry::DenyWrite`] on the file `path` when it has more than one name
+/// (a hard link the launcher made: the mod store's, another installation's, the old
+/// games' assets). The entry lives on the file, so it holds through every name it has
+/// and gets later: a game cannot write a file other installations share. `Ok(false)`:
+/// the file has one name.
+pub fn deny_shared_writes(path: &Path, sid: &str) -> Result<bool, u32> {
+    match link_count(path) {
+        Some(1) => Ok(false),
+        Some(_) => grant(path, sid, Entry::DenyWrite)
+            .and_then(|()| label_medium(path))
+            .map(|()| true),
+        None => Err(6),
+    }
+}
+
+/// How many names (hard links) the file at `path` has; `None` when it cannot be asked.
+pub fn link_count(path: &Path) -> Option<u32> {
+    use windows::Win32::Storage::FileSystem::{
+        BY_HANDLE_FILE_INFORMATION, CreateFileW, FILE_FLAG_BACKUP_SEMANTICS,
+        FILE_FLAG_OPEN_REPARSE_POINT, FILE_READ_ATTRIBUTES, FILE_SHARE_DELETE, FILE_SHARE_READ,
+        FILE_SHARE_WRITE, GetFileInformationByHandle, OPEN_EXISTING,
+    };
+    let wide = HSTRING::from(path.as_os_str());
+    // SAFETY: `wide` and `info` live across the calls; the handle is closed by `Owned`.
+    // Opened for its attributes only, a link itself rather than what it points to.
+    unsafe {
+        let handle = CreateFileW(
+            &wide,
+            FILE_READ_ATTRIBUTES.0,
+            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+            None,
+            OPEN_EXISTING,
+            FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT,
+            None,
+        )
+        .ok()?;
+        let handle = Owned(handle);
+        let mut info = BY_HANDLE_FILE_INFORMATION::default();
+        GetFileInformationByHandle(handle.0, &mut info).ok()?;
+        Some(info.nNumberOfLinks)
+    }
+}
+
+/// Takes `sid`'s own `entry` off `path`, matched by its kind, rights and inheritance.
+fn remove_own(path: &Path, sid: &str, entry: Entry, folder: bool) -> Result<(), u32> {
+    let sid = OwnedSid::parse(sid).ok_or(1u32)?;
+    let wide_path = HSTRING::from(path.as_os_str());
+    let mut dacl: *mut ACL = std::ptr::null_mut();
+    let mut descriptor = PSECURITY_DESCRIPTOR::default();
+    // SAFETY: Windows allocates the descriptor that `dacl` points into, freed below; the
+    // new list lives in `buffer` through the calls; each ACE lies inside the ACL.
+    unsafe {
+        let got = GetNamedSecurityInfoW(
+            &wide_path,
+            SE_FILE_OBJECT,
+            DACL_SECURITY_INFORMATION,
+            None,
+            None,
+            Some(&mut dacl),
+            None,
+            &mut descriptor,
+        );
+        if got != ERROR_SUCCESS {
+            return Err(got.0);
+        }
+        let result = (|| {
+            if dacl.is_null() || !has_entry(dacl, sid.0, entry, folder) {
+                return Ok(());
+            }
+            let size = u32::from((*dacl).AclSize);
+            let mut buffer = vec![0u64; (size as usize).div_ceil(8)];
+            let new: *mut ACL = buffer.as_mut_ptr().cast();
+            InitializeAcl(new, size, ACE_REVISION(u32::from((*dacl).AclRevision)))
+                .map_err(|_| 2u32)?;
+            for index in 0..u32::from((*dacl).AceCount) {
+                let mut ace: *mut core::ffi::c_void = std::ptr::null_mut();
+                if GetAce(dacl, index, &mut ace).is_err() || ace.is_null() {
+                    return Err(3);
+                }
+                let header = &*(ace as *const ACE_HEADER);
+                if is_exact_entry(ace, sid.0, entry, folder) {
+                    continue;
+                }
+                AddAce(
+                    new,
+                    ACE_REVISION(u32::from((*dacl).AclRevision)),
+                    u32::MAX,
+                    ace,
+                    u32::from(header.AceSize),
+                )
+                .map_err(|_| 4u32)?;
+            }
+            set_here(&wide_path, descriptor, new)
+        })();
+        LocalFree(Some(HLOCAL(descriptor.0)));
+        result
+    }
+}
+
+/// Takes `sid`'s own allowed entries off `path` (a grant the ledger says an ended start
+/// made, [`crate::grants`]), and what they passed on to everything in it. Its denied
+/// entries, others' entries and inherited ones stay. `Ok` when it has none.
+pub fn revoke(path: &Path, sid: &str) -> Result<(), u32> {
+    let sid = OwnedSid::parse(sid).ok_or(1u32)?;
+    let wide_path = HSTRING::from(path.as_os_str());
+    let mut dacl: *mut ACL = std::ptr::null_mut();
+    let mut descriptor = PSECURITY_DESCRIPTOR::default();
+    // SAFETY: Windows allocates the descriptor that `dacl` points into, freed below; the
+    // new list lives in `buffer` through the calls; each ACE lies inside the ACL.
+    unsafe {
+        let got = GetNamedSecurityInfoW(
+            &wide_path,
+            SE_FILE_OBJECT,
+            DACL_SECURITY_INFORMATION,
+            None,
+            None,
+            Some(&mut dacl),
+            None,
+            &mut descriptor,
+        );
+        if got != ERROR_SUCCESS {
+            return Err(got.0);
+        }
+        let result = (|| {
+            if dacl.is_null() {
+                return Ok(());
+            }
+            let size = u32::from((*dacl).AclSize);
+            let mut buffer = vec![0u64; (size as usize).div_ceil(8)];
+            let new: *mut ACL = buffer.as_mut_ptr().cast();
+            let revision = ACE_REVISION(u32::from((*dacl).AclRevision));
+            InitializeAcl(new, size, revision).map_err(|_| 2u32)?;
+            let mut taken = false;
+            for index in 0..u32::from((*dacl).AceCount) {
+                let mut ace: *mut core::ffi::c_void = std::ptr::null_mut();
+                if GetAce(dacl, index, &mut ace).is_err() || ace.is_null() {
+                    return Err(3);
+                }
+                if is_own_allowed(ace, sid.0) {
+                    taken = true;
+                    continue;
+                }
+                let header = &*(ace as *const ACE_HEADER);
+                AddAce(new, revision, u32::MAX, ace, u32::from(header.AceSize))
+                    .map_err(|_| 4u32)?;
+            }
+            if !taken {
+                return Ok(());
+            }
+            // Through SetNamedSecurityInfoW, which passes the change on below.
+            let set = SetNamedSecurityInfoW(
+                &wide_path,
+                SE_FILE_OBJECT,
+                DACL_SECURITY_INFORMATION,
+                None,
+                None,
+                Some(new),
+                None,
+            );
+            if set == ERROR_SUCCESS {
+                Ok(())
+            } else {
+                Err(set.0)
+            }
+        })();
+        LocalFree(Some(HLOCAL(descriptor.0)));
+        result
+    }
+}
+
+/// Groups that hold every account of the computer: Everyone, Authenticated Users,
+/// Interactive, Users and Guests.
+const EVERYBODY: &[&str] = &[
+    "S-1-1-0",
+    "S-1-5-11",
+    "S-1-5-4",
+    "S-1-5-32-545",
+    "S-1-5-32-546",
+];
+
+/// Keeps the file at `path` from other accounts of the computer, as mode 0600 does on
+/// Unix: its list stops inheriting, keeps every entry it had but those that let in
+/// [`EVERYBODY`], and gets one for this account. So a secret written in a data folder
+/// that sits where every user may read (`C:\Games`) is this player's, and the sandbox
+/// accounts' grants on its folder still reach it.
+pub fn keep_private(path: &Path) -> Result<(), u32> {
+    let me = OwnedSid::parse(&current_user_sid().ok_or(1u32)?).ok_or(1u32)?;
+    let everybody: Vec<OwnedSid> = EVERYBODY
+        .iter()
+        .map(|s| OwnedSid::parse(s).ok_or(1u32))
+        .collect::<Result<_, _>>()?;
+    let wide_path = HSTRING::from(path.as_os_str());
+    let mut dacl: *mut ACL = std::ptr::null_mut();
+    let mut descriptor = PSECURITY_DESCRIPTOR::default();
+    // SAFETY: Windows allocates the descriptor that `dacl` points into, freed below; the
+    // new list lives in `buffer` through the calls; each ACE lies inside the ACL, and a
+    // copy of it is changed only in its own buffer.
+    unsafe {
+        let got = GetNamedSecurityInfoW(
+            &wide_path,
+            SE_FILE_OBJECT,
+            DACL_SECURITY_INFORMATION,
+            None,
+            None,
+            Some(&mut dacl),
+            None,
+            &mut descriptor,
+        );
+        if got != ERROR_SUCCESS {
+            return Err(got.0);
+        }
+        let result = (|| {
+            let old = if dacl.is_null() {
+                0
+            } else {
+                u32::from((*dacl).AclSize)
+            };
+            let size = old + 64 + windows::Win32::Security::GetLengthSid(me.0);
+            let mut buffer = vec![0u64; (size as usize).div_ceil(8)];
+            let new: *mut ACL = buffer.as_mut_ptr().cast();
+            InitializeAcl(new, size, ACL_REVISION).map_err(|_| 2u32)?;
+            windows::Win32::Security::AddAccessAllowedAce(new, ACL_REVISION, FILE_ALL, me.0)
+                .map_err(|_| 3u32)?;
+            let count = if dacl.is_null() {
+                0
+            } else {
+                u32::from((*dacl).AceCount)
+            };
+            for index in 0..count {
+                let mut ace: *mut core::ffi::c_void = std::ptr::null_mut();
+                if GetAce(dacl, index, &mut ace).is_err() || ace.is_null() {
+                    return Err(4);
+                }
+                let header = &*(ace as *const ACE_HEADER);
+                let kind = u32::from(header.AceType);
+                if kind == ACCESS_ALLOWED_ACE_TYPE {
+                    let allowed = &*(ace as *const ACCESS_ALLOWED_ACE);
+                    let ace_sid = PSID(std::ptr::addr_of!(allowed.SidStart).cast_mut().cast());
+                    if everybody.iter().any(|g| EqualSid(ace_sid, g.0).is_ok()) {
+                        continue;
+                    }
+                }
+                // Kept as the file's own entry: the list no longer inherits.
+                let len = usize::from(header.AceSize);
+                let mut copy = vec![0u64; len.div_ceil(8)];
+                std::ptr::copy_nonoverlapping(
+                    ace.cast::<u8>(),
+                    copy.as_mut_ptr().cast::<u8>(),
+                    len,
+                );
+                let copied = &mut *copy.as_mut_ptr().cast::<ACE_HEADER>();
+                copied.AceFlags &= !(INHERITED_ACE.0 as u8);
+                AddAce(
+                    new,
+                    ACE_REVISION(u32::from((*new).AclRevision)),
+                    u32::MAX,
+                    copy.as_ptr().cast(),
+                    u32::from(header.AceSize),
+                )
+                .map_err(|_| 5u32)?;
+            }
+            let set = SetNamedSecurityInfoW(
+                &wide_path,
+                SE_FILE_OBJECT,
+                DACL_SECURITY_INFORMATION
+                    | windows::Win32::Security::PROTECTED_DACL_SECURITY_INFORMATION,
+                None,
+                None,
+                Some(new),
+                None,
+            );
+            if set == ERROR_SUCCESS {
+                Ok(())
+            } else {
+                Err(set.0)
+            }
+        })();
+        if !descriptor.is_invalid() {
+            LocalFree(Some(HLOCAL(descriptor.0)));
+        }
+        result
+    }
+}
+
+/// Whether `ace` is an explicit allowed entry of `sid`, whatever its rights.
+///
+/// # Safety
+/// `ace` points to a valid ACE, `sid` is a valid SID.
+unsafe fn is_own_allowed(ace: *const core::ffi::c_void, sid: PSID) -> bool {
+    // SAFETY: as the function says; allowed entries carry their SID after the mask.
+    unsafe {
+        let header = &*(ace as *const ACE_HEADER);
+        if u32::from(header.AceType) != ACCESS_ALLOWED_ACE_TYPE
+            || u32::from(header.AceFlags) & INHERITED_ACE.0 != 0
+        {
+            return false;
+        }
+        let allowed = &*(ace as *const ACCESS_ALLOWED_ACE);
+        let ace_sid = PSID(std::ptr::addr_of!(allowed.SidStart).cast_mut().cast());
+        EqualSid(ace_sid, sid).is_ok()
+    }
+}
+
+/// Whether `ace` is `sid`'s explicit `entry`, with its very rights and inheritance.
+///
+/// # Safety
+/// `ace` points to a valid ACE, `sid` is a valid SID.
+unsafe fn is_exact_entry(
+    ace: *const core::ffi::c_void,
+    sid: PSID,
+    entry: Entry,
+    folder: bool,
+) -> bool {
+    let kind = if entry.deny() {
+        ACCESS_DENIED_ACE_TYPE
+    } else {
+        ACCESS_ALLOWED_ACE_TYPE
+    };
+    // SAFETY: as the function says; allowed and denied entries carry their SID after the
+    // mask, in the same layout.
+    unsafe {
+        let header = &*(ace as *const ACE_HEADER);
+        if u32::from(header.AceType) != kind {
+            return false;
+        }
+        let shape = OBJECT_INHERIT_ACE.0 | CONTAINER_INHERIT_ACE.0 | INHERIT_ONLY_ACE.0;
+        if u32::from(header.AceFlags) & (shape | INHERITED_ACE.0) != entry.inheritance(folder).1 {
+            return false;
+        }
+        let allowed = &*(ace as *const ACCESS_ALLOWED_ACE);
+        let ace_sid = PSID(std::ptr::addr_of!(allowed.SidStart).cast_mut().cast());
+        allowed.Mask == entry.mask() && EqualSid(ace_sid, sid).is_ok()
+    }
+}
+
+/// The low integrity level, `S-1-16-4096`.
+const LOW_LEVEL: &str = "S-1-16-4096";
+/// The medium integrity level, `S-1-16-8192`: what a file has without a label.
+const MEDIUM_LEVEL: &str = "S-1-16-8192";
+
+/// Gives the file `path` its own medium label, which the low label [`label_low`] passes
+/// down does not replace: a file with other names (the store's, another installation's)
+/// stays shut to every low process of the player's, not only the game.
+pub fn label_medium(path: &Path) -> Result<(), u32> {
+    let medium = OwnedSid::parse(MEDIUM_LEVEL).ok_or(1u32)?;
+    let wide = HSTRING::from(path.as_os_str());
+    // SAFETY: our own list is a buffer that outlives the calls.
+    unsafe {
+        let mut buffer = vec![0u64; 16];
+        let list = buffer.as_mut_ptr().cast::<ACL>();
+        InitializeAcl(list, (buffer.len() * 8) as u32, ACL_REVISION).map_err(|_| 2u32)?;
+        AddMandatoryAce(
+            list,
+            ACL_REVISION,
+            ACE_FLAGS(0),
+            SYSTEM_MANDATORY_LABEL_NO_WRITE_UP,
+            medium.0,
+        )
+        .map_err(|_| 3u32)?;
+        let set = SetNamedSecurityInfoW(
+            &wide,
+            SE_FILE_OBJECT,
+            LABEL_SECURITY_INFORMATION,
+            None,
+            None,
+            None,
+            Some(list),
+        );
+        if set == ERROR_SUCCESS {
+            Ok(())
+        } else {
+            Err(set.0)
+        }
+    }
+}
+
+/// Lets a game at low integrity write in `folder` and what is made there later: its
+/// label becomes low, inherited. Reading anywhere is not touched. When the label is
+/// there already it is set again, so that files moved in from elsewhere get it too.
+pub fn label_low(folder: &Path) -> Result<(), u32> {
+    let low = OwnedSid::parse(LOW_LEVEL).ok_or(1u32)?;
+    let path = HSTRING::from(folder.as_os_str());
+    // SAFETY: our own list is a buffer that outlives the calls.
+    unsafe {
+        let mut buffer = vec![0u64; 16];
+        let list = buffer.as_mut_ptr().cast::<ACL>();
+        InitializeAcl(list, (buffer.len() * 8) as u32, ACL_REVISION).map_err(|_| 2u32)?;
+        AddMandatoryAce(
+            list,
+            ACL_REVISION,
+            OBJECT_INHERIT_ACE | CONTAINER_INHERIT_ACE,
+            SYSTEM_MANDATORY_LABEL_NO_WRITE_UP,
+            low.0,
+        )
+        .map_err(|_| 3u32)?;
+        // Set on the place only when its own label is not this one already: Windows
+        // then passes it down itself. The walk mends what it did not reach.
+        let low_bytes = sid_bytes(low.0);
+        let has = read_list(&path, Walk::Label)?.is_some_and(|read| {
+            read.entries.iter().any(|ace| {
+                ace.flags == (OI | CI)
+                    && ace.mask == SYSTEM_MANDATORY_LABEL_NO_WRITE_UP
+                    && ace.sid == low_bytes
+            })
+        });
+        if !has {
+            let set = SetNamedSecurityInfoW(
+                &path,
+                SE_FILE_OBJECT,
+                LABEL_SECURITY_INFORMATION,
+                None,
+                None,
+                None,
+                Some(list),
+            );
+            if set != ERROR_SUCCESS {
+                return Err(set.0);
+            }
+        }
+    }
+    pass_on(folder, Walk::Label)
+}
+
+/// A token or another handle of ours, closed when dropped.
+struct Owned(HANDLE);
+
+impl Drop for Owned {
+    fn drop(&mut self) {
+        if !self.0.is_invalid() {
+            // SAFETY: a handle this module opened, closed once.
+            let _ = unsafe { CloseHandle(self.0) };
+        }
+    }
+}
+
+fn logon(name: &str, password: &str) -> Option<Owned> {
+    use windows::Win32::Security::{
+        LOGON32_LOGON_INTERACTIVE, LOGON32_PROVIDER_DEFAULT, LogonUserW,
+    };
+    if !valid_name(name) || !valid_password(password) {
+        return None;
+    }
+    let mut secret = wide(password);
+    let mut token = HANDLE::default();
+    // SAFETY: plain strings that live through the call; Owned closes the token.
+    let signed = unsafe {
+        LogonUserW(
+            &HSTRING::from(name),
+            w!("."),
+            PCWSTR(secret.as_ptr()),
+            LOGON32_LOGON_INTERACTIVE,
+            LOGON32_PROVIDER_DEFAULT,
+            &mut token,
+        )
+    };
+    secret.fill(0);
+    match signed {
+        Ok(()) => Some(Owned(token)),
+        Err(e) => {
+            // Fixed words and Windows' number only.
+            eprintln!("sandbox: sign-in refused, code {:#x}", e.code().0);
+            None
+        }
+    }
+}
+
+/// Whether Windows takes `password` for the account `name` now: a password changed
+/// elsewhere, or a disabled account, makes the launcher ask for the accounts again.
+pub fn signs_in(name: &str, password: &str) -> bool {
+    logon(name, password).is_some()
+}
+
+/// What the account may do in a folder, as Windows decides it for the account's own
+/// sign-in (its groups, such as Authenticated Users, included).
+pub const LIST: u32 = 0x0001;
+/// Make a file in a folder, or write a file.
+pub const ADD_FILE: u32 = 0x0002;
+
+/// Asks Windows, for the account `name` signed in, whether each `(path, rights)` is
+/// granted in full. `None` when it cannot ask.
+pub fn rights(name: &str, password: &str, asks: &[(&Path, u32)]) -> Option<Vec<bool>> {
+    use windows::Win32::Security::{
+        AccessCheck, DuplicateToken, GENERIC_MAPPING, GROUP_SECURITY_INFORMATION,
+        OWNER_SECURITY_INFORMATION, PRIVILEGE_SET, SecurityIdentification,
+    };
+    let token = logon(name, password)?;
+    let mut copy = HANDLE::default();
+    // SAFETY: the token Windows gave; Owned closes the copy.
+    unsafe { DuplicateToken(token.0, SecurityIdentification, &mut copy) }.ok()?;
+    let copy = Owned(copy);
+    let mapping = GENERIC_MAPPING {
+        GenericRead: 0x0012_0089,
+        GenericWrite: 0x0012_0116,
+        GenericExecute: 0x0012_00A0,
+        GenericAll: FILE_ALL,
+    };
+    let mut out = Vec::with_capacity(asks.len());
+    for (path, wanted) in asks {
+        let mut descriptor = PSECURITY_DESCRIPTOR::default();
+        // SAFETY: Windows allocates the descriptor, freed below; the buffers outlive
+        // the calls.
+        unsafe {
+            let got = GetNamedSecurityInfoW(
+                &HSTRING::from(path.as_os_str()),
+                SE_FILE_OBJECT,
+                OWNER_SECURITY_INFORMATION | GROUP_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION,
+                None,
+                None,
+                None,
+                None,
+                &mut descriptor,
+            );
+            if got != ERROR_SUCCESS {
+                return None;
+            }
+            let mut privileges = [0u64; 8];
+            let mut length = std::mem::size_of_val(&privileges) as u32;
+            let mut granted = 0u32;
+            let mut status = windows::core::BOOL::default();
+            let asked = AccessCheck(
+                descriptor,
+                copy.0,
+                *wanted,
+                &mapping,
+                Some(privileges.as_mut_ptr().cast::<PRIVILEGE_SET>()),
+                &mut length,
+                &mut granted,
+                &mut status,
+            );
+            LocalFree(Some(HLOCAL(descriptor.0)));
+            asked.ok()?;
+            out.push(status.as_bool());
+        }
+    }
+    Some(out)
+}
+
+/// Whether Windows' firewall is on for every network the computer is on now: "No
+/// network" holds only then.
+pub fn firewall_on() -> bool {
+    with_com(|| {
+        // SAFETY: a COM object of the system's, used on this thread only.
+        unsafe {
+            let policy: INetFwPolicy2 =
+                CoCreateInstance(&NetFwPolicy2, None, CLSCTX_INPROC_SERVER).ok()?;
+            let current = policy.CurrentProfileTypes().ok()?;
+            let profiles = [
+                NET_FW_PROFILE2_DOMAIN,
+                NET_FW_PROFILE2_PRIVATE,
+                NET_FW_PROFILE2_PUBLIC,
+            ];
+            let mut any = false;
+            for profile in profiles {
+                if current & profile.0 == 0 {
+                    continue;
+                }
+                any = true;
+                if !policy.get_FirewallEnabled(profile).ok()?.as_bool() {
+                    return Some(false);
+                }
+            }
+            Some(any)
+        }
+    })
+    .unwrap_or(false)
+}
+
+fn with_com<T>(work: impl FnOnce() -> Option<T>) -> Option<T> {
+    // SAFETY: balanced with CoUninitialize when it succeeded.
+    let ready = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) }.is_ok();
+    let out = work();
+    if ready {
+        // SAFETY: the CoInitializeEx above succeeded on this thread.
+        unsafe { CoUninitialize() };
+    }
+    out
+}
+
+/// Why the administrator's run did not happen or failed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Elevation {
+    /// Nobody said yes.
+    Declined,
+    Failed,
+    /// It ran and ended with this code (see [`make_account`]).
+    Exited(u32),
+}
+
+/// Runs `program` with `arguments` as an administrator: Windows asks the person at the
+/// computer. Waits up to `wait` for its exit code 0.
+pub fn run_as_admin(
+    program: &Path,
+    arguments: &str,
+    wait: std::time::Duration,
+) -> Result<(), Elevation> {
+    let file = HSTRING::from(program.as_os_str());
+    let params = HSTRING::from(arguments);
+    let mut info = SHELLEXECUTEINFOW {
+        cbSize: std::mem::size_of::<SHELLEXECUTEINFOW>() as u32,
+        fMask: SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC | SEE_MASK_FLAG_NO_UI,
+        lpVerb: w!("runas"),
+        lpFile: PCWSTR(file.as_ptr()),
+        lpParameters: PCWSTR(params.as_ptr()),
+        nShow: SW_HIDE.0,
+        ..Default::default()
+    };
+    // SAFETY: `info` and the strings it points to live through the call; the process
+    // handle Windows gives is closed below.
+    unsafe {
+        if let Err(e) = ShellExecuteExW(&mut info) {
+            return Err(if e.code() == ERROR_CANCELLED.to_hresult() {
+                Elevation::Declined
+            } else {
+                Elevation::Failed
+            });
+        }
+        let process = info.hProcess;
+        if process.is_invalid() {
+            return Err(Elevation::Failed);
+        }
+        let waited =
+            WaitForSingleObject(process, u32::try_from(wait.as_millis()).unwrap_or(INFINITE));
+        let mut code = 1u32;
+        let got = GetExitCodeProcess(process, &mut code).is_ok();
+        let _ = CloseHandle(process);
+        if waited != WAIT_OBJECT_0 || !got {
+            Err(Elevation::Failed)
+        } else if code == 0 {
+            Ok(())
+        } else {
+            Err(Elevation::Exited(code))
+        }
+    }
+}
+
+/// The administrator's run: makes the account `name` with `password`, or sets the
+/// password of one already there, hides it from the sign-in screen and, for the account
+/// without network, adds its firewall rules. Exit codes: 0 done, 1 bad input, 2 the
+/// account, 3 hiding it, 40 and up the firewall's step.
+pub fn make_account(name: &str, password: &str) -> u8 {
+    if !valid_name(name) || !valid_password(password) {
+        return 1;
+    }
+    let mut wide_name = wide(name);
+    let mut wide_password = wide(password);
+    let mut comment = wide("Plays the launcher's games apart from your files");
+    let info = USER_INFO_1 {
+        usri1_name: PWSTR(wide_name.as_mut_ptr()),
+        usri1_password: PWSTR(wide_password.as_mut_ptr()),
+        usri1_priv: USER_PRIV_USER,
+        usri1_comment: PWSTR(comment.as_mut_ptr()),
+        usri1_flags: UF_SCRIPT | UF_DONT_EXPIRE_PASSWD | UF_PASSWD_CANT_CHANGE,
+        ..Default::default()
+    };
+    // SAFETY: the structure and its strings live through the calls.
+    let added = unsafe { NetUserAdd(PCWSTR::null(), 1, std::ptr::from_ref(&info).cast(), None) };
+    let made = if added == NERR_Success {
+        true
+    } else if added == NERR_UserExists {
+        let renew = USER_INFO_1003 {
+            usri1003_password: PWSTR(wide_password.as_mut_ptr()),
+        };
+        // SAFETY: as above.
+        let set = unsafe {
+            NetUserSetInfo(
+                PCWSTR::null(),
+                &HSTRING::from(name),
+                1003,
+                std::ptr::from_ref(&renew).cast(),
+                None,
+            )
+        };
+        set == NERR_Success
+    } else {
+        false
+    };
+    wide_password.fill(0);
+    if !made {
+        return 2;
+    }
+    if !hide(name, true) {
+        return 3;
+    }
+    if name.starts_with(NO_NETWORK_PREFIX)
+        && let Err(step) = firewall_rules(name)
+    {
+        return step;
+    }
+    0
+}
+
+/// The administrator's run: removes the account, its profile folder, its firewall
+/// rules and its line in the sign-in screen's list. 0 when nothing of it stays.
+pub fn remove_account(name: &str) -> u8 {
+    if !valid_name(name) {
+        return 1;
+    }
+    let mut code = 0;
+    if let Some(sid) = sid_of(name) {
+        // SAFETY: plain strings; a profile never loaded is no error here.
+        let _ =
+            unsafe { DeleteProfileW(&HSTRING::from(sid.as_str()), PCWSTR::null(), PCWSTR::null()) };
+    }
+    // SAFETY: a plain string.
+    let deleted = unsafe { NetUserDel(PCWSTR::null(), &HSTRING::from(name)) };
+    if deleted != NERR_Success && deleted != NERR_UserNotFound {
+        code = 2;
+    }
+    if !hide(name, false) {
+        code = 3;
+    }
+    if name.starts_with(NO_NETWORK_PREFIX) && !remove_firewall_rules(name) {
+        code = 4;
+    }
+    code
+}
+
+/// Adds (or with `hidden` false removes) the account in the sign-in screen's list of
+/// accounts it does not show.
+fn hide(name: &str, hidden: bool) -> bool {
+    let mut key = HKEY::default();
+    // SAFETY: the key is ours and closed below; the value is a DWORD 0.
+    unsafe {
+        if RegCreateKeyExW(
+            HKEY_LOCAL_MACHINE,
+            HIDDEN_LIST,
+            None,
+            PCWSTR::null(),
+            REG_OPTION_NON_VOLATILE,
+            KEY_SET_VALUE,
+            None,
+            &mut key,
+            None,
+        ) != ERROR_SUCCESS
+        {
+            return false;
+        }
+        let value = HSTRING::from(name);
+        let done = if hidden {
+            RegSetValueExW(key, &value, None, REG_DWORD, Some(&0u32.to_le_bytes())) == ERROR_SUCCESS
+        } else {
+            let gone = RegDeleteValueW(key, &value);
+            gone == ERROR_SUCCESS || gone.0 == 2
+        };
+        let _ = RegCloseKey(key);
+        done
+    }
+}
+
+/// Two rules that block everything to and from the network for this account, on every
+/// network; loopback stays open, so the game's own LAN world still works on the computer.
+/// The no-network account's two block rules. `Err` names the step that failed, as the
+/// administrator's run's exit code (40 and up).
+fn firewall_rules(name: &str) -> Result<(), u8> {
+    let Some(sid) = sid_of(name) else {
+        return Err(40);
+    };
+    let users = BSTR::from(format!("O:LSD:(A;;CC;;;{sid})"));
+    let names = rule_names(name);
+    let directions: [NET_FW_RULE_DIRECTION; 2] = [NET_FW_RULE_DIR_OUT, NET_FW_RULE_DIR_IN];
+    let work = || -> Result<(), u8> {
+        // SAFETY: COM objects of the system's, used on this thread only.
+        unsafe {
+            let policy: INetFwPolicy2 =
+                CoCreateInstance(&NetFwPolicy2, None, CLSCTX_INPROC_SERVER).map_err(|_| 41)?;
+            let rules = policy.Rules().map_err(|_| 42)?;
+            for (rule_name, direction) in names.iter().zip(directions) {
+                let rule_name = BSTR::from(rule_name.as_str());
+                let _ = rules.Remove(&rule_name);
+                let rule: INetFwRule =
+                    CoCreateInstance(&NetFwRule, None, CLSCTX_INPROC_SERVER).map_err(|_| 43)?;
+                rule.SetName(&rule_name).map_err(|_| 44)?;
+                rule.SetDirection(direction).map_err(|_| 45)?;
+                rule.SetAction(NET_FW_ACTION_BLOCK).map_err(|_| 46)?;
+                rule.SetProfiles(NET_FW_PROFILE2_ALL.0).map_err(|_| 47)?;
+                rule.cast::<INetFwRule3>()
+                    .map_err(|_| 48)?
+                    .SetLocalUserAuthorizedList(&users)
+                    .map_err(|_| 49)?;
+                rule.SetEnabled(true.into()).map_err(|_| 50)?;
+                rules.Add(&rule).map_err(|_| 51)?;
+            }
+            Ok(())
+        }
+    };
+    with_com(|| Some(work())).unwrap_or(Err(52))
+}
+
+fn remove_firewall_rules(name: &str) -> bool {
+    with_com(|| {
+        // SAFETY: COM objects of the system's, used on this thread only.
+        unsafe {
+            let policy: INetFwPolicy2 =
+                CoCreateInstance(&NetFwPolicy2, None, CLSCTX_INPROC_SERVER).ok()?;
+            let rules = policy.Rules().ok()?;
+            for rule_name in rule_names(name) {
+                let rule_name = BSTR::from(rule_name.as_str());
+                if rules.Item(&rule_name).is_ok() {
+                    rules.Remove(&rule_name).ok()?;
+                }
+            }
+            Some(())
+        }
+    })
+    .is_some()
+}
+
+fn wide(text: &str) -> Vec<u16> {
+    text.encode_utf16().chain(std::iter::once(0)).collect()
+}
+
+/// `block` (an environment block, `name=value` ends with 0, the block with one more)
+/// with `name` set to `value`, any earlier `name` left out.
+fn with_variable(block: &[u16], name: &str, value: &[u16]) -> Vec<u16> {
+    let key: Vec<u16> = format!("{}=", name.to_ascii_uppercase())
+        .encode_utf16()
+        .collect();
+    let mut out = Vec::with_capacity(block.len() + key.len() + value.len() + 2);
+    for entry in block.split(|c| *c == 0).filter(|e| !e.is_empty()) {
+        let upper: Vec<u16> = entry
+            .iter()
+            .take(key.len())
+            .map(|c| u8::try_from(*c).map_or(*c, |b| u16::from(b.to_ascii_uppercase())))
+            .collect();
+        if upper == key {
+            continue;
+        }
+        out.extend_from_slice(entry);
+        out.push(0);
+    }
+    out.extend(name.encode_utf16());
+    out.push(b'=' as u16);
+    out.extend_from_slice(value);
+    out.push(0);
+    out.push(0);
+    out
+}
+
+/// The game's environment: this process's, without the player's own folders and name
+/// and without `drop` (the variable that carried the password).
+pub fn environment_block(drop: &str) -> Vec<u16> {
+    let mut block = Vec::new();
+    for (name, value) in std::env::vars_os() {
+        let upper = name.to_string_lossy().to_ascii_uppercase();
+        if upper == drop.to_ascii_uppercase() || PLAYERS_OWN.contains(&upper.as_str()) {
+            continue;
+        }
+        block.extend(name.encode_wide());
+        block.push(b'=' as u16);
+        block.extend(value.encode_wide());
+        block.push(0);
+    }
+    block.push(0);
+    block
+}
+
+/// The start: signs in as `name` and starts `program` with `args` in `dir`, with this
+/// process's standard input and output, the environment of [`environment_block`], in
+/// a job that ends it and everything it starts when this process ends. Gives the player
+/// `player_sid` the right to see and end the game's process (the launcher's stop and
+/// its "is it still running"). Returns the game's exit code, or the Windows error of
+/// its start plus 0x2000_0000.
+pub fn start(
+    name: &str,
+    password: &str,
+    program: &Path,
+    args: &[OsString],
+    dir: &Path,
+    environment: &[u16],
+    player_sid: Option<&str>,
+) -> u32 {
+    const FAILED: u32 = 0x2000_0000;
+    if !valid_name(name) {
+        return FAILED | 87;
+    }
+    let (Some(player), Ok(own)) = (player_sid, std::env::current_exe()) else {
+        return FAILED | 2;
+    };
+    // This program again, as the account: it lowers its own token and starts the game,
+    // whose own command line goes in the environment (see `LINE_VARIABLE`).
+    let mut line = Vec::new();
+    for part in [
+        own.as_os_str(),
+        std::ffi::OsStr::new(LOW_ARG),
+        std::ffi::OsStr::new(player),
+        std::ffi::OsStr::new("--"),
+    ] {
+        if !line.is_empty() {
+            line.push(b' ' as u16);
+        }
+        crate::winargs::quote(&part.encode_wide().collect::<Vec<_>>(), &mut line);
+    }
+    line.push(0);
+    let mut game = Vec::new();
+    crate::winargs::quote(
+        &program.as_os_str().encode_wide().collect::<Vec<_>>(),
+        &mut game,
+    );
+    for arg in args {
+        game.push(b' ' as u16);
+        crate::winargs::quote(&arg.encode_wide().collect::<Vec<_>>(), &mut game);
+    }
+    // Windows' own limit of a command line, and of a variable.
+    if game.len() >= 32_767 || game.contains(&0) {
+        return FAILED | 206;
+    }
+    let environment = with_variable(environment, LINE_VARIABLE, &game);
+    let user = HSTRING::from(name);
+    let mut secret = wide(password);
+    let directory = HSTRING::from(dir.as_os_str());
+    // SAFETY: the strings, the environment block and the structures live through the
+    // calls; the handles Windows gives are closed below or kept to the end of the
+    // process (the job, which ends the game with it).
+    unsafe {
+        let startup = STARTUPINFOW {
+            cb: std::mem::size_of::<STARTUPINFOW>() as u32,
+            dwFlags: STARTF_USESTDHANDLES,
+            hStdInput: GetStdHandle(STD_INPUT_HANDLE).unwrap_or_default(),
+            hStdOutput: GetStdHandle(STD_OUTPUT_HANDLE).unwrap_or_default(),
+            hStdError: GetStdHandle(STD_ERROR_HANDLE).unwrap_or_default(),
+            ..Default::default()
+        };
+        let mut process = PROCESS_INFORMATION::default();
+        let started = CreateProcessWithLogonW(
+            &user,
+            w!("."),
+            PCWSTR(secret.as_ptr()),
+            LOGON_WITH_PROFILE,
+            PCWSTR::null(),
+            Some(PWSTR(line.as_mut_ptr())),
+            CREATE_SUSPENDED
+                | CREATE_UNICODE_ENVIRONMENT
+                | CREATE_NO_WINDOW
+                | PROCESS_CREATION_FLAGS(GetPriorityClass(GetCurrentProcess())),
+            Some(environment.as_ptr().cast()),
+            &directory,
+            &startup,
+            &mut process,
+        );
+        secret.fill(0);
+        if let Err(e) = started {
+            return FAILED | (e.code().0 as u32 & 0xFFFF);
+        }
+        let Ok(job) = CreateJobObjectW(None, PCWSTR::null()) else {
+            let _ = windows::Win32::System::Threading::TerminateProcess(process.hProcess, 1);
+            return FAILED | 1;
+        };
+        let mut limits = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
+        limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        let ui = JOBOBJECT_BASIC_UI_RESTRICTIONS {
+            UIRestrictionsClass: JOB_OBJECT_UILIMIT_DESKTOP
+                | JOB_OBJECT_UILIMIT_EXITWINDOWS
+                | JOB_OBJECT_UILIMIT_SYSTEMPARAMETERS
+                | JOB_OBJECT_UILIMIT_HANDLES
+                | JOB_OBJECT_UILIMIT_GLOBALATOMS,
+        };
+        let in_job = SetInformationJobObject(
+            job,
+            JobObjectExtendedLimitInformation,
+            std::ptr::from_ref(&limits).cast(),
+            std::mem::size_of_val(&limits) as u32,
+        )
+        .and_then(|()| {
+            SetInformationJobObject(
+                job,
+                JobObjectBasicUIRestrictions,
+                std::ptr::from_ref(&ui).cast(),
+                std::mem::size_of_val(&ui) as u32,
+            )
+        })
+        .and_then(|()| AssignProcessToJobObject(job, process.hProcess));
+        if in_job.is_err() {
+            let _ = windows::Win32::System::Threading::TerminateProcess(process.hProcess, 1);
+            let _ = CloseHandle(process.hThread);
+            let _ = CloseHandle(process.hProcess);
+            let _ = CloseHandle(job);
+            return FAILED | 2;
+        }
+        let _ = let_player_see(process.hProcess, player);
+        ResumeThread(process.hThread);
+        let _ = CloseHandle(process.hThread);
+        let _ = WaitForSingleObject(process.hProcess, INFINITE);
+        let mut code = 1u32;
+        let _ = GetExitCodeProcess(process.hProcess, &mut code);
+        let _ = CloseHandle(process.hProcess);
+        // The job stays open to this process's end: what the game started ends with it.
+        let _: HANDLE = job;
+        code
+    }
+}
+
+/// The starter's own run, from its whole command line: `None` unless the first
+/// argument is [`START_ARG`]. The password comes in [`SECRET_VARIABLE`]; the game starts
+/// in this process's folder. Its exit code, or 2 for a bad command line.
+pub fn start_main(argv: &[OsString]) -> Option<i32> {
+    if argv.get(1).is_none_or(|a| a != START_ARG) {
+        return None;
+    }
+    let (Some(name), Some(separator), Some(program)) = (
+        argv.get(2).and_then(|n| n.to_str()),
+        argv.get(3),
+        argv.get(4),
+    ) else {
+        return Some(2);
+    };
+    let Some(password) = std::env::var(SECRET_VARIABLE)
+        .ok()
+        .filter(|p| valid_password(p))
+    else {
+        return Some(2);
+    };
+    if separator != "--" || !valid_name(name) {
+        return Some(2);
+    }
+    // Kept open while the game runs: the next start leaves its grants alone until then.
+    let _hold = std::env::var_os(HOLD_VARIABLE)
+        .map(std::path::PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .and_then(|p| std::fs::File::open(p).ok());
+    // SAFETY: the starter is one thread here, before the game starts.
+    unsafe { std::env::remove_var(HOLD_VARIABLE) };
+    let dir = std::env::current_dir().unwrap_or_default();
+    let environment = environment_block(SECRET_VARIABLE);
+    let player = current_user_sid();
+    let code = start(
+        name,
+        &password,
+        Path::new(program),
+        &argv[5..],
+        &dir,
+        &environment,
+        player.as_deref(),
+    );
+    Some(code as i32)
+}
+
+/// The administrator's run, from its whole command line: `<program>
+/// --game-sandbox-accounts make <file>` (the two names and passwords, read and deleted)
+/// or `remove <name>…`. `None` unless the first argument is [`ACCOUNTS_ARG`].
+pub fn accounts_main(argv: &[OsString]) -> Option<i32> {
+    if argv.get(1).is_none_or(|a| a != ACCOUNTS_ARG) {
+        return None;
+    }
+    let rest: Vec<&str> = argv[2..].iter().filter_map(|a| a.to_str()).collect();
+    if rest.len() != argv.len() - 2 {
+        return Some(1);
+    }
+    Some(match rest.as_slice() {
+        ["make", file] => {
+            // Only the launcher's own file, a plain one, opened as itself (not what a
+            // link names) and deleted through that handle; and only the accounts of the
+            // player who wrote it.
+            let Some((text, owner)) = Path::new(file)
+                .file_name()
+                .and_then(|n| n.to_str())
+                .filter(|n| valid_passwords_file_name(n))
+                .and_then(|_| read_passwords_file(Path::new(file)))
+            else {
+                return Some(1);
+            };
+            // The player's pair, or the servers' account alone.
+            let accounts = parse_passwords(&text)
+                .map(|pair| pair.to_vec())
+                .or_else(|| parse_server_password(&text).map(|one| vec![one]))
+                .filter(|accounts| accounts_are_owners(accounts, &owner));
+            match accounts {
+                Some(accounts) => accounts
+                    .iter()
+                    .map(|(n, p)| i32::from(make_account(n, p)))
+                    .max()
+                    .unwrap_or(1),
+                None => 1,
+            }
+        }
+        ["remove", names @ ..] if !names.is_empty() && names.len() <= 3 => names
+            .iter()
+            .map(|n| i32::from(remove_account(n)))
+            .max()
+            .unwrap_or(0),
+        _ => 1,
+    })
+}
+
+/// Writes the administrator's file at `path`, a new one, owned by the account this
+/// process runs as. A process with an administrator's full token (the launcher run as
+/// administrator, or with UAC off) makes files owned by Administrators, which the
+/// administrator's run refuses as no player's: the owner is set to the player here.
+pub fn write_passwords_file(path: &Path, text: &str) -> bool {
+    use std::io::Write;
+    use std::os::windows::fs::OpenOptionsExt;
+    use std::os::windows::io::AsRawHandle;
+    use windows::Win32::Security::Authorization::SetSecurityInfo;
+    use windows::Win32::Security::OWNER_SECURITY_INFORMATION;
+    use windows::Win32::Storage::FileSystem::{FILE_GENERIC_WRITE, READ_CONTROL, WRITE_OWNER};
+    let Some(owner) = current_user_sid().and_then(|sid| OwnedSid::parse(&sid)) else {
+        return false;
+    };
+    let Ok(mut file) = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .access_mode(FILE_GENERIC_WRITE.0 | WRITE_OWNER.0 | READ_CONTROL.0)
+        .open(path)
+    else {
+        return false;
+    };
+    // SAFETY: the file's own open handle and a SID that live through the call.
+    let owned = unsafe {
+        SetSecurityInfo(
+            HANDLE(file.as_raw_handle()),
+            SE_FILE_OBJECT,
+            OWNER_SECURITY_INFORMATION,
+            Some(owner.0),
+            None,
+            None,
+            None,
+        )
+    } == ERROR_SUCCESS;
+    owned && file.write_all(text.as_bytes()).is_ok() && file.flush().is_ok()
+}
+
+/// The administrator's file: its text and the SID of its owner (the player whose
+/// launcher wrote it). Opened as itself, never through a link, and deleted when the
+/// handle closes; `None` unless it is a plain file with one name, at most
+/// [`MAX_PASSWORDS_FILE`] bytes, owned by a user.
+fn read_passwords_file(path: &Path) -> Option<(String, String)> {
+    use std::io::Read;
+    use std::os::windows::fs::MetadataExt;
+    use std::os::windows::io::FromRawHandle;
+    use windows::Win32::Security::Authorization::GetSecurityInfo;
+    use windows::Win32::Security::OWNER_SECURITY_INFORMATION;
+    use windows::Win32::Storage::FileSystem::{
+        BY_HANDLE_FILE_INFORMATION, CreateFileW, DELETE, FILE_ATTRIBUTE_REPARSE_POINT,
+        FILE_FLAG_DELETE_ON_CLOSE, FILE_FLAG_OPEN_REPARSE_POINT, FILE_GENERIC_READ,
+        FILE_SHARE_DELETE, FILE_SHARE_READ, GetFileInformationByHandle, OPEN_EXISTING,
+        READ_CONTROL,
+    };
+    let wide = HSTRING::from(path.as_os_str());
+    // SAFETY: `wide` lives across the call; the handle becomes the File below, which
+    // closes it (and so deletes the file) once.
+    let handle = unsafe {
+        CreateFileW(
+            &wide,
+            FILE_GENERIC_READ.0 | DELETE.0 | READ_CONTROL.0,
+            FILE_SHARE_READ | FILE_SHARE_DELETE,
+            None,
+            OPEN_EXISTING,
+            FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_DELETE_ON_CLOSE,
+            None,
+        )
+    }
+    .ok()?;
+    // SAFETY: a handle just opened and owned by nothing else.
+    let mut opened = unsafe { std::fs::File::from_raw_handle(handle.0) };
+    let meta = opened.metadata().ok()?;
+    if !meta.is_file()
+        || meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT.0 != 0
+        || meta.len() > MAX_PASSWORDS_FILE
+    {
+        return None;
+    }
+    let mut info = BY_HANDLE_FILE_INFORMATION::default();
+    // SAFETY: the open handle; `info` outlives the call.
+    unsafe { GetFileInformationByHandle(handle, &mut info) }.ok()?;
+    if info.nNumberOfLinks != 1 {
+        return None;
+    }
+    let mut owner = PSID::default();
+    let mut descriptor = PSECURITY_DESCRIPTOR::default();
+    // SAFETY: the open handle; Windows allocates the descriptor, which holds `owner`
+    // and is freed after the SID is read.
+    let owner = unsafe {
+        let got = GetSecurityInfo(
+            handle,
+            SE_FILE_OBJECT,
+            OWNER_SECURITY_INFORMATION,
+            Some(&mut owner),
+            None,
+            None,
+            None,
+            Some(&mut descriptor),
+        );
+        let text = (got == ERROR_SUCCESS && !owner.is_invalid())
+            .then(|| sid_text(owner))
+            .flatten();
+        if !descriptor.is_invalid() {
+            LocalFree(Some(HLOCAL(descriptor.0)));
+        }
+        text
+    }
+    .filter(|sid| valid_user_sid(sid))?;
+    let mut text = String::new();
+    (&mut opened)
+        .take(MAX_PASSWORDS_FILE + 1)
+        .read_to_string(&mut text)
+        .ok()?;
+    (text.len() as u64 <= MAX_PASSWORDS_FILE).then_some((text, owner))
+}
+
+/// The second stage, as the account: `<program> --game-sandbox-low <player SID> --
+/// <game…>`. Starts the game with a copy of this process's token at low integrity, so
+/// Windows keeps it from sending keys to the player's windows and from writing where
+/// it has no low label; gives the player the right to see and end it; ends with its
+/// exit code. `None` unless the first argument is [`LOW_ARG`].
+pub fn low_main(argv: &[OsString]) -> Option<i32> {
+    use windows::Win32::Foundation::{HANDLE_FLAG_INHERIT, SetHandleInformation};
+    use windows::Win32::Security::{
+        DuplicateTokenEx, GetLengthSid, SID_AND_ATTRIBUTES, SecurityImpersonation,
+        SetTokenInformation, TOKEN_ADJUST_DEFAULT, TOKEN_ASSIGN_PRIMARY, TOKEN_DUPLICATE,
+        TOKEN_MANDATORY_LABEL, TOKEN_QUERY, TokenIntegrityLevel, TokenPrimary,
+    };
+    use windows::Win32::System::Threading::{CreateProcessAsUserW, OpenProcessToken};
+    const FAILED: i32 = 0x2000_0000;
+    if argv.get(1).is_none_or(|a| a != LOW_ARG) {
+        return None;
+    }
+    let (Some(player), Some(separator), None) = (
+        argv.get(2).and_then(|n| n.to_str()),
+        argv.get(3),
+        argv.get(4),
+    ) else {
+        return Some(2);
+    };
+    if separator != "--" || !valid_user_sid(player) {
+        return Some(2);
+    }
+    // The game's command line, which its process must not inherit as a variable.
+    let Some(game) = std::env::var_os(LINE_VARIABLE).filter(|l| !l.is_empty()) else {
+        return Some(2);
+    };
+    // SAFETY: this stage has one thread so far.
+    unsafe {
+        std::env::remove_var(LINE_VARIABLE);
+        std::env::set_var(LOW_GAME_VARIABLE, "1");
+    }
+    let mut line: Vec<u16> = game.encode_wide().collect();
+    line.push(0);
+    let dir = HSTRING::from(std::env::current_dir().unwrap_or_default().as_os_str());
+    let low = OwnedSid::parse(LOW_LEVEL)?;
+    // SAFETY: our own token and its copy, closed by Owned; the label points into `low`,
+    // which outlives the call; the handles of the started game are closed below.
+    unsafe {
+        let mut own = HANDLE::default();
+        if OpenProcessToken(
+            GetCurrentProcess(),
+            TOKEN_DUPLICATE | TOKEN_QUERY | TOKEN_ADJUST_DEFAULT | TOKEN_ASSIGN_PRIMARY,
+            &mut own,
+        )
+        .is_err()
+        {
+            return Some(FAILED | 3);
+        }
+        let own = Owned(own);
+        let mut copy = HANDLE::default();
+        if DuplicateTokenEx(
+            own.0,
+            TOKEN_DUPLICATE | TOKEN_QUERY | TOKEN_ADJUST_DEFAULT | TOKEN_ASSIGN_PRIMARY,
+            None,
+            SecurityImpersonation,
+            TokenPrimary,
+            &mut copy,
+        )
+        .is_err()
+        {
+            return Some(FAILED | 4);
+        }
+        let copy = Owned(copy);
+        let label = TOKEN_MANDATORY_LABEL {
+            Label: SID_AND_ATTRIBUTES {
+                Sid: low.0,
+                Attributes: SE_GROUP_INTEGRITY as u32,
+            },
+        };
+        let size = std::mem::size_of::<TOKEN_MANDATORY_LABEL>() as u32 + GetLengthSid(low.0);
+        if SetTokenInformation(
+            copy.0,
+            TokenIntegrityLevel,
+            std::ptr::from_ref(&label).cast(),
+            size,
+        )
+        .is_err()
+        {
+            return Some(FAILED | 5);
+        }
+        let handles = [
+            GetStdHandle(STD_INPUT_HANDLE).unwrap_or_default(),
+            GetStdHandle(STD_OUTPUT_HANDLE).unwrap_or_default(),
+            GetStdHandle(STD_ERROR_HANDLE).unwrap_or_default(),
+        ];
+        for handle in handles {
+            if !handle.is_invalid() && !handle.0.is_null() {
+                let _ = SetHandleInformation(handle, HANDLE_FLAG_INHERIT.0, HANDLE_FLAG_INHERIT);
+            }
+        }
+        let startup = STARTUPINFOW {
+            cb: std::mem::size_of::<STARTUPINFOW>() as u32,
+            dwFlags: STARTF_USESTDHANDLES,
+            hStdInput: handles[0],
+            hStdOutput: handles[1],
+            hStdError: handles[2],
+            ..Default::default()
+        };
+        let mut process = PROCESS_INFORMATION::default();
+        if CreateProcessAsUserW(
+            Some(copy.0),
+            PCWSTR::null(),
+            Some(PWSTR(line.as_mut_ptr())),
+            None,
+            None,
+            true,
+            CREATE_SUSPENDED
+                | CREATE_NO_WINDOW
+                | PROCESS_CREATION_FLAGS(GetPriorityClass(GetCurrentProcess())),
+            None,
+            &dir,
+            &startup,
+            &mut process,
+        )
+        .is_err()
+        {
+            return Some(FAILED | 6);
+        }
+        let _ = let_player_see(process.hProcess, player);
+        let _ = let_player_read_token(process.hProcess, player);
+        ResumeThread(process.hThread);
+        let _ = CloseHandle(process.hThread);
+        let _ = WaitForSingleObject(process.hProcess, INFINITE);
+        let mut code = 1u32;
+        let _ = GetExitCodeProcess(process.hProcess, &mut code);
+        let _ = CloseHandle(process.hProcess);
+        Some(code as i32)
+    }
+}
+
+/// A user's SID as text: `S-1-5-21-…` or `S-1-12-1-…`, digits and dashes, short.
+fn valid_user_sid(text: &str) -> bool {
+    text.len() <= 64
+        && (text.starts_with("S-1-5-21-") || text.starts_with("S-1-12-1-"))
+        && text
+            .bytes()
+            .all(|b| b.is_ascii_digit() || b == b'-' || b == b'S')
+}
+
+/// Adds the player to the game process's own list: query, wait and end, nothing more.
+///
+/// # Safety
+/// `process` is a handle with WRITE_DAC and READ_CONTROL.
+unsafe fn let_player_see(process: HANDLE, sid: &str) -> Result<(), u32> {
+    const QUERY_LIMITED: u32 = 0x1000;
+    const SYNCHRONIZE: u32 = 0x0010_0000;
+    const TERMINATE: u32 = 0x0001;
+    // SAFETY: as the function says.
+    unsafe { allow(process, sid, QUERY_LIMITED | SYNCHRONIZE | TERMINATE) }
+}
+
+/// Lets the player read which account the game process runs as (TOKEN_QUERY on its
+/// token, nothing more): the launcher tells the player's own game at a loopback port
+/// from another user's program by it ([`process_user_sid`]).
+///
+/// # Safety
+/// `process` is a handle of a process this account started, with
+/// PROCESS_QUERY_INFORMATION.
+unsafe fn let_player_read_token(process: HANDLE, sid: &str) -> Result<(), u32> {
+    use windows::Win32::Security::{TOKEN_ACCESS_MASK, TOKEN_QUERY};
+    use windows::Win32::System::Threading::OpenProcessToken;
+    const READ_CONTROL: u32 = 0x0002_0000;
+    const WRITE_DAC: u32 = 0x0004_0000;
+    let mut token = HANDLE::default();
+    // SAFETY: as the function says; the token's handle is closed by Owned.
+    unsafe {
+        OpenProcessToken(
+            process,
+            TOKEN_ACCESS_MASK(READ_CONTROL | WRITE_DAC),
+            &mut token,
+        )
+        .map_err(|e| e.code().0 as u32 & 0xFFFF)?;
+        let token = Owned(token);
+        allow(token.0, sid, TOKEN_QUERY.0)
+    }
+}
+
+/// The account a process runs as, as a SID, when this account may read the process's
+/// token: its own processes, and the games [`low_main`] started for this player.
+/// `None` for any other, or when the process is gone.
+pub fn process_user_sid(pid: u32) -> Option<String> {
+    use windows::Win32::Security::TOKEN_QUERY;
+    use windows::Win32::System::Threading::{
+        OpenProcess, OpenProcessToken, PROCESS_QUERY_LIMITED_INFORMATION,
+    };
+    // SAFETY: both handles are closed by Owned.
+    unsafe {
+        let process = Owned(OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid).ok()?);
+        let mut token = HANDLE::default();
+        OpenProcessToken(process.0, TOKEN_QUERY, &mut token).ok()?;
+        let token = Owned(token);
+        token_user(token.0)
+    }
+}
+
+/// Adds an entry for `sid` with `mask` to a kernel object's own list.
+///
+/// # Safety
+/// `object` is a handle with WRITE_DAC and READ_CONTROL.
+unsafe fn allow(object: HANDLE, sid: &str, mask: u32) -> Result<(), u32> {
+    use windows::Win32::Security::Authorization::{
+        GetSecurityInfo, SE_KERNEL_OBJECT, SetSecurityInfo,
+    };
+    let sid = OwnedSid::parse(sid).ok_or(1u32)?;
+    let mut dacl: *mut ACL = std::ptr::null_mut();
+    let mut descriptor = PSECURITY_DESCRIPTOR::default();
+    // SAFETY: as the function says; Windows allocates the descriptor and the new list,
+    // both freed with LocalFree.
+    unsafe {
+        let got = GetSecurityInfo(
+            object,
+            SE_KERNEL_OBJECT,
+            DACL_SECURITY_INFORMATION,
+            None,
+            None,
+            Some(&mut dacl),
+            None,
+            Some(&mut descriptor),
+        );
+        if got != ERROR_SUCCESS {
+            return Err(got.0);
+        }
+        let entry = EXPLICIT_ACCESS_W {
+            grfAccessPermissions: mask,
+            grfAccessMode: GRANT_ACCESS,
+            Trustee: TRUSTEE_W {
+                TrusteeForm: TRUSTEE_IS_SID,
+                TrusteeType: TRUSTEE_IS_USER,
+                ptstrName: PWSTR(sid.0.0.cast()),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let mut new_dacl: *mut ACL = std::ptr::null_mut();
+        let made = SetEntriesInAclW(Some(&[entry]), Some(dacl), &mut new_dacl);
+        let result = if made == ERROR_SUCCESS {
+            let set = SetSecurityInfo(
+                object,
+                SE_KERNEL_OBJECT,
+                DACL_SECURITY_INFORMATION,
+                None,
+                None,
+                Some(new_dacl),
+                None,
+            );
+            LocalFree(Some(HLOCAL(new_dacl.cast())));
+            if set == ERROR_SUCCESS {
+                Ok(())
+            } else {
+                Err(set.0)
+            }
+        } else {
+            Err(made.0)
+        };
+        LocalFree(Some(HLOCAL(descriptor.0)));
+        result
+    }
+}
+
+/// The path an open file has now, as Windows resolves it (`\\?\C:\...`), links and
+/// junctions on the way followed: so the launcher can tell whether a file it opened by
+/// name is the one it checked, whatever a game swapped in on the way since.
+pub fn final_path(file: &std::fs::File) -> Option<std::path::PathBuf> {
+    use std::os::windows::ffi::OsStringExt;
+    use std::os::windows::io::AsRawHandle;
+    use windows::Win32::Storage::FileSystem::{FILE_NAME_NORMALIZED, GetFinalPathNameByHandleW};
+    const MAX: usize = 32_768;
+    let handle = HANDLE(file.as_raw_handle());
+    let mut buffer = vec![0u16; 1024];
+    loop {
+        // SAFETY: the handle stays open for the call (`file` is borrowed) and the
+        // buffer is as long as the slice the call is given.
+        let written =
+            unsafe { GetFinalPathNameByHandleW(handle, &mut buffer, FILE_NAME_NORMALIZED) }
+                as usize;
+        if written == 0 || written > MAX {
+            return None;
+        }
+        if written < buffer.len() {
+            buffer.truncate(written);
+            return Some(OsString::from_wide(&buffer).into());
+        }
+        buffer.resize(written + 1, 0);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use windows::Win32::Security::SYSTEM_MANDATORY_LABEL_ACE;
+    use windows::Win32::System::SystemServices::SYSTEM_MANDATORY_LABEL_ACE_TYPE;
+
+    #[test]
+    fn an_open_file_names_its_final_path() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("shot.png");
+        std::fs::write(&path, b"x").unwrap();
+        let file = std::fs::File::open(&path).unwrap();
+        assert_eq!(
+            final_path(&file),
+            Some(std::fs::canonicalize(&path).unwrap())
+        );
+    }
+
+    /// A SID no account has: entries can name it all the same.
+    const NOBODY: &str = "S-1-5-21-1111111111-2222222222-3333333333-4242";
+
+    #[test]
+    fn a_process_tells_its_account_to_who_may_read_its_token() {
+        let own = current_user_sid().expect("this account's SID");
+        assert_eq!(process_user_sid(std::process::id()), Some(own.clone()));
+        // A child of this account, as the game's start is of its account.
+        let mut child = std::process::Command::new(r"C:\Windows\System32\cmd.exe")
+            .args(["/c", "ping", "-n", "3", "127.0.0.1"])
+            .stdout(std::process::Stdio::null())
+            .spawn()
+            .expect("a child");
+        assert_eq!(process_user_sid(child.id()), Some(own));
+        let _ = child.kill();
+        let _ = child.wait();
+        // The idle process has no token to read.
+        assert_eq!(process_user_sid(0), None);
+    }
+
+    /// The administrator's file names its writer as its owner, also when the writer
+    /// holds an administrator's full token (as our CI runners do), and is read once.
+    #[test]
+    fn the_accounts_file_is_owned_by_its_writer() {
+        let own = current_user_sid().expect("this account's SID");
+        let file = std::env::temp_dir().join(format!(
+            "launcher-{:08x}-0000-4000-8000-000000000000.tmp",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_file(&file);
+        assert!(write_passwords_file(&file, "a b\n"));
+        assert!(
+            !write_passwords_file(&file, "c d\n"),
+            "never over a file there"
+        );
+        let read = read_passwords_file(&file);
+        assert!(!file.exists(), "read once, then gone");
+        if valid_user_sid(&own) {
+            assert_eq!(read, Some(("a b\n".to_owned(), own)));
+        } else {
+            // A service account is no player.
+            assert_eq!(read, None);
+        }
+    }
+
+    #[test]
+    fn taking_a_grant_back_keeps_the_accounts_denies_and_others_entries() {
+        let dir = std::env::temp_dir().join(format!("revoke-check-{}", std::process::id()));
+        let inner = dir.join("inner");
+        std::fs::create_dir_all(&inner).expect("the check folder");
+        std::fs::write(inner.join("file.txt"), "x").expect("the check folder");
+        grant(&dir, NOBODY, Entry::Write).expect("the check folder");
+        grant(&dir, NOBODY, Entry::DenyWrite).expect("the check folder");
+        let entries = |path: &Path, entry: Entry| entries_of(path, NOBODY, entry);
+        assert!(entries(&dir, Entry::Write).0);
+        assert!(entries(&inner.join("file.txt"), Entry::Write).1);
+        revoke(&dir, NOBODY).expect("the check folder");
+        assert!(!entries(&dir, Entry::Write).0, "the allowed entry went");
+        assert!(entries(&dir, Entry::DenyWrite).0, "the deny stayed");
+        assert!(
+            !entries(&inner.join("file.txt"), Entry::Write).1,
+            "nothing below keeps what it passed on"
+        );
+        // Nothing to take back: nothing changes, no error.
+        revoke(&dir, NOBODY).expect("the check folder");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Whether `path` has `sid`'s own `entry`, and whether it has an allowed entry of
+    /// `sid` passed on from above.
+    fn entries_of(path: &Path, sid: &str, entry: Entry) -> (bool, bool) {
+        let sid = OwnedSid::parse(sid).expect("the check folder");
+        let wide = HSTRING::from(path.as_os_str());
+        let mut dacl: *mut ACL = std::ptr::null_mut();
+        let mut descriptor = PSECURITY_DESCRIPTOR::default();
+        // SAFETY: as in `grant`; the descriptor is freed below.
+        unsafe {
+            let got = GetNamedSecurityInfoW(
+                &wide,
+                SE_FILE_OBJECT,
+                DACL_SECURITY_INFORMATION,
+                None,
+                None,
+                Some(&mut dacl),
+                None,
+                &mut descriptor,
+            );
+            assert_eq!(got, ERROR_SUCCESS);
+            let own = has_entry(dacl, sid.0, entry, path.is_dir());
+            let mut passed_on = false;
+            for index in 0..u32::from((*dacl).AceCount) {
+                let mut ace: *mut core::ffi::c_void = std::ptr::null_mut();
+                if GetAce(dacl, index, &mut ace).is_ok() && !ace.is_null() {
+                    let header = &*(ace as *const ACE_HEADER);
+                    let allowed = &*(ace as *const ACCESS_ALLOWED_ACE);
+                    let ace_sid = PSID(std::ptr::addr_of!(allowed.SidStart).cast_mut().cast());
+                    if u32::from(header.AceType) == ACCESS_ALLOWED_ACE_TYPE
+                        && u32::from(header.AceFlags) & INHERITED_ACE.0 != 0
+                        && EqualSid(ace_sid, sid.0).is_ok()
+                    {
+                        passed_on = true;
+                    }
+                }
+            }
+            LocalFree(Some(HLOCAL(descriptor.0)));
+            (own, passed_on)
+        }
+    }
+
+    #[test]
+    fn a_file_moved_in_gets_the_folders_grant_at_the_next_start() {
+        let dir = std::env::temp_dir().join(format!("pass-on-check-{}", std::process::id()));
+        let place = dir.join("place");
+        let elsewhere = dir.join("elsewhere");
+        std::fs::create_dir_all(place.join("inner")).expect("the check folder");
+        std::fs::create_dir_all(&elsewhere).expect("the check folder");
+        grant(&place, NOBODY, Entry::Read).expect("the check folder");
+        // Made elsewhere and moved in, as a download is: it keeps what it inherited there.
+        std::fs::write(elsewhere.join("library.jar"), "x").expect("the check folder");
+        let moved = place.join("inner").join("library.jar");
+        std::fs::rename(elsewhere.join("library.jar"), &moved).expect("the check folder");
+        assert!(
+            !entries_of(&moved, NOBODY, Entry::Read).1,
+            "a moved file keeps the entries of the folder it was made in"
+        );
+        // A folder below that takes nothing from above, and a file's own deny.
+        let protected = place.join("protected");
+        std::fs::create_dir_all(&protected).expect("the check folder");
+        let shut = std::process::Command::new(r"C:\Windows\System32\icacls.exe")
+            .arg(&protected)
+            .args(["/inheritance:r", "/grant", "*S-1-5-32-544:(OI)(CI)F", "/q"])
+            .status()
+            .expect("icacls runs");
+        assert!(shut.success(), "the protected folder is made");
+        let denied = place.join("inner").join("denied.txt");
+        std::fs::write(&denied, "x").expect("the check folder");
+        grant(&denied, NOBODY, Entry::DenyWrite).expect("the check folder");
+        grant(&place, NOBODY, Entry::Read).expect("the check folder");
+        assert!(
+            entries_of(&moved, NOBODY, Entry::Read).1,
+            "the next grant passes it on"
+        );
+        assert!(
+            !entries_of(&protected, NOBODY, Entry::Read).1,
+            "a protected folder below takes nothing"
+        );
+        assert!(
+            own_entries(&denied, NOBODY)
+                .iter()
+                .any(|&(kind, _, mask)| kind == ACCESS_DENIED_ACE_TYPE && mask & WRITES == WRITES),
+            "a file's own deny stays"
+        );
+        assert!(
+            entries_of(&denied, NOBODY, Entry::Read).1,
+            "and it takes the place's entry beside it"
+        );
+        assert!(
+            entries_of(&place, NOBODY, Entry::Read).0,
+            "one entry on the place"
+        );
+        // A file that inherited a write grant elsewhere ends with the place's read alone.
+        grant(&elsewhere, NOBODY, Entry::Write).expect("the check folder");
+        std::fs::write(elsewhere.join("written.jar"), "x").expect("the check folder");
+        let written = place.join("inner").join("written.jar");
+        std::fs::rename(elsewhere.join("written.jar"), &written).expect("the check folder");
+        assert!(
+            own_entries(&written, NOBODY)
+                .iter()
+                .any(|&(_, flags, mask)| flags & INHERITED != 0 && mask == MODIFY),
+            "the moved file came with the write grant"
+        );
+        grant(&place, NOBODY, Entry::Read).expect("the check folder");
+        assert_eq!(
+            own_entries(&written, NOBODY),
+            vec![(ACCESS_ALLOWED_ACE_TYPE, INHERITED, READ_EXEC)],
+            "exactly the place's read, nothing of the write"
+        );
+        // The low label the same way.
+        std::fs::write(elsewhere.join("config.txt"), "x").expect("the check folder");
+        let config = place.join("config.txt");
+        std::fs::rename(elsewhere.join("config.txt"), &config).expect("the check folder");
+        label_low(&place).expect("the check folder");
+        label_low(&place).expect("the check folder");
+        assert!(is_low(&config), "the label is passed on to a moved file");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The label that holds for `path`: the first in its list, its own before inherited
+    /// ones; `None` without one.
+    fn label_of(path: &Path) -> Option<String> {
+        let wide = HSTRING::from(path.as_os_str());
+        let mut sacl: *mut ACL = std::ptr::null_mut();
+        let mut descriptor = PSECURITY_DESCRIPTOR::default();
+        // SAFETY: as in `grant`; the descriptor is freed below.
+        unsafe {
+            let got = GetNamedSecurityInfoW(
+                &wide,
+                SE_FILE_OBJECT,
+                LABEL_SECURITY_INFORMATION,
+                None,
+                None,
+                None,
+                Some(&mut sacl),
+                &mut descriptor,
+            );
+            assert_eq!(got, ERROR_SUCCESS);
+            let mut found = None;
+            if !sacl.is_null() {
+                for index in 0..u32::from((*sacl).AceCount) {
+                    let mut ace: *mut core::ffi::c_void = std::ptr::null_mut();
+                    if GetAce(sacl, index, &mut ace).is_err() || ace.is_null() {
+                        continue;
+                    }
+                    let header = &*(ace as *const ACE_HEADER);
+                    if u32::from(header.AceType) != SYSTEM_MANDATORY_LABEL_ACE_TYPE {
+                        continue;
+                    }
+                    let label = &*(ace as *const SYSTEM_MANDATORY_LABEL_ACE);
+                    let ace_sid = PSID(std::ptr::addr_of!(label.SidStart).cast_mut().cast());
+                    found = [LOW_LEVEL, MEDIUM_LEVEL]
+                        .into_iter()
+                        .find(|level| {
+                            OwnedSid::parse(level)
+                                .is_some_and(|sid| EqualSid(ace_sid, sid.0).is_ok())
+                        })
+                        .map(str::to_owned);
+                    break;
+                }
+            }
+            LocalFree(Some(HLOCAL(descriptor.0)));
+            found
+        }
+    }
+
+    /// Whether `path` carries the low label.
+    fn is_low(path: &Path) -> bool {
+        let low = OwnedSid::parse(LOW_LEVEL).expect("the check folder");
+        let wide = HSTRING::from(path.as_os_str());
+        let mut sacl: *mut ACL = std::ptr::null_mut();
+        let mut descriptor = PSECURITY_DESCRIPTOR::default();
+        // SAFETY: as in `grant`; the descriptor is freed below.
+        unsafe {
+            let got = GetNamedSecurityInfoW(
+                &wide,
+                SE_FILE_OBJECT,
+                LABEL_SECURITY_INFORMATION,
+                None,
+                None,
+                None,
+                Some(&mut sacl),
+                &mut descriptor,
+            );
+            assert_eq!(got, ERROR_SUCCESS);
+            let mut found = false;
+            if !sacl.is_null() {
+                for index in 0..u32::from((*sacl).AceCount) {
+                    let mut ace: *mut core::ffi::c_void = std::ptr::null_mut();
+                    if GetAce(sacl, index, &mut ace).is_err() || ace.is_null() {
+                        continue;
+                    }
+                    let header = &*(ace as *const ACE_HEADER);
+                    if u32::from(header.AceType) != SYSTEM_MANDATORY_LABEL_ACE_TYPE {
+                        continue;
+                    }
+                    let label = &*(ace as *const SYSTEM_MANDATORY_LABEL_ACE);
+                    let ace_sid = PSID(std::ptr::addr_of!(label.SidStart).cast_mut().cast());
+                    found |= EqualSid(ace_sid, low.0).is_ok();
+                }
+            }
+            LocalFree(Some(HLOCAL(descriptor.0)));
+            found
+        }
+    }
+
+    /// `sid`'s entries on `path`, own and inherited: (type, flags, mask).
+    fn own_entries(path: &Path, sid: &str) -> Vec<(u32, u32, u32)> {
+        let sid = OwnedSid::parse(sid).expect("the check folder");
+        let wide = HSTRING::from(path.as_os_str());
+        let mut dacl: *mut ACL = std::ptr::null_mut();
+        let mut descriptor = PSECURITY_DESCRIPTOR::default();
+        let mut found = Vec::new();
+        // SAFETY: as in `grant`; the descriptor is freed below.
+        unsafe {
+            let got = GetNamedSecurityInfoW(
+                &wide,
+                SE_FILE_OBJECT,
+                DACL_SECURITY_INFORMATION,
+                None,
+                None,
+                Some(&mut dacl),
+                None,
+                &mut descriptor,
+            );
+            assert_eq!(got, ERROR_SUCCESS);
+            for index in 0..u32::from((*dacl).AceCount) {
+                let mut ace: *mut core::ffi::c_void = std::ptr::null_mut();
+                if GetAce(dacl, index, &mut ace).is_err() || ace.is_null() {
+                    continue;
+                }
+                let header = &*(ace as *const ACE_HEADER);
+                let allowed = &*(ace as *const ACCESS_ALLOWED_ACE);
+                let ace_sid = PSID(std::ptr::addr_of!(allowed.SidStart).cast_mut().cast());
+                if EqualSid(ace_sid, sid.0).is_ok() {
+                    found.push((
+                        u32::from(header.AceType),
+                        u32::from(header.AceFlags),
+                        allowed.Mask,
+                    ));
+                }
+            }
+            LocalFree(Some(HLOCAL(descriptor.0)));
+        }
+        found
+    }
+
+    #[test]
+    fn a_file_with_two_names_is_denied_to_the_account_and_the_deny_comes_off() {
+        let dir = std::env::temp_dir().join(format!("link-check-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("the check folder");
+        let alone = dir.join("alone.jar");
+        let stored = dir.join("stored");
+        let linked = dir.join("linked.jar");
+        std::fs::write(&alone, "x").expect("the check folder");
+        std::fs::write(&stored, "x").expect("the check folder");
+        std::fs::hard_link(&stored, &linked).expect("the check folder");
+        assert_eq!(link_count(&alone), Some(1));
+        assert_eq!(link_count(&linked), Some(2));
+        assert_eq!(deny_shared_writes(&alone, NOBODY), Ok(false));
+        assert_eq!(deny_shared_writes(&linked, NOBODY), Ok(true));
+        let denied = |path: &Path| {
+            own_entries(path, NOBODY)
+                .iter()
+                .any(|&(kind, flags, mask)| {
+                    kind == ACCESS_DENIED_ACE_TYPE && flags == 0 && mask & WRITES == WRITES
+                })
+        };
+        assert!(!denied(&alone));
+        assert!(denied(&linked), "the link has the deny");
+        assert!(denied(&stored), "and so has every other name of the file");
+        // The low label a game folder passes down does not reach it.
+        label_low(&dir).expect("the check folder");
+        assert_eq!(
+            label_of(&linked).as_deref(),
+            Some(MEDIUM_LEVEL),
+            "the link stays medium"
+        );
+        assert_eq!(
+            label_of(&alone).as_deref(),
+            Some(LOW_LEVEL),
+            "a file of its own is low"
+        );
+        // Again: nothing more.
+        assert_eq!(deny_shared_writes(&linked, NOBODY), Ok(true));
+        assert_eq!(own_entries(&linked, NOBODY).len(), 1);
+        remove_file_deny(&stored, NOBODY).expect("the check folder");
+        assert!(!denied(&linked), "taking it off one name takes it off all");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_data_folders_denies_stay_whole_across_starts() {
+        let data = std::env::temp_dir().join(format!("deny-check-{}", std::process::id()));
+        let place = data.join("shared").join("maven");
+        std::fs::create_dir_all(&place).expect("the check folder");
+        // Two starts in a row, in the order `closed_in` gives the entries.
+        for start in 0..2 {
+            grant(&place, NOBODY, Entry::Read).expect("the check folder");
+            grant(&data.join("shared"), NOBODY, Entry::List).expect("the check folder");
+            grant(&data, NOBODY, Entry::List).expect("the check folder");
+            grant(&data, NOBODY, Entry::DenyHere).expect("the check folder");
+            grant(&data, NOBODY, Entry::DenyBelow).expect("the check folder");
+            let entries = own_entries(&data, NOBODY);
+            #[allow(clippy::print_stdout)]
+            {
+                println!("deny check | start {start} | {entries:x?}");
+            }
+            let shape = OBJECT_INHERIT_ACE.0 | CONTAINER_INHERIT_ACE.0 | INHERIT_ONLY_ACE.0;
+            assert!(
+                entries
+                    .iter()
+                    .any(|&(kind, flags, mask)| kind == ACCESS_DENIED_ACE_TYPE
+                        && flags == shape
+                        && mask == FILE_ALL),
+                "the deny below is whole after start {start}"
+            );
+            assert!(
+                entries
+                    .iter()
+                    .any(|&(kind, flags, mask)| kind == ACCESS_DENIED_ACE_TYPE
+                        && flags == 0
+                        && mask == FILE_ALL & !LIST_ONLY),
+                "the deny here is whole after start {start}"
+            );
+            assert!(
+                entries.iter().all(|&(_, _, mask)| mask != 0),
+                "no empty entry after start {start}"
+            );
+        }
+        let _ = std::fs::remove_dir_all(&data);
+    }
+
+    fn block(entries: &[&str]) -> Vec<u16> {
+        let mut out = Vec::new();
+        for entry in entries {
+            out.extend(entry.encode_utf16());
+            out.push(0);
+        }
+        out.push(0);
+        out
+    }
+
+    #[test]
+    fn the_games_line_replaces_any_earlier_one_and_the_block_stays_whole() {
+        let line: Vec<u16> = "\"java\" -cp a;b x".encode_utf16().collect();
+        let old = block(&["PATH=c:\\w", "launcher_game_line=old", "A=1"]);
+        let new = with_variable(&old, LINE_VARIABLE, &line);
+        assert_eq!(
+            new,
+            block(&["PATH=c:\\w", "A=1", "LAUNCHER_GAME_LINE=\"java\" -cp a;b x"])
+        );
+        assert_eq!(
+            with_variable(&[0], LINE_VARIABLE, &line),
+            block(&["LAUNCHER_GAME_LINE=\"java\" -cp a;b x"])
+        );
+    }
+}

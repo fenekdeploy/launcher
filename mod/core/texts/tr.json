@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "5 dakika kaldı",
+  "parental.linkHidden": "[bağlantı gizlendi]",
+  "parental.oneMinuteLeft": "1 dakika kaldı",
+  "parental.scamHidden": "Gizlendi: dolandırıcılık şüphesi",
+  "rejoin.back": "Dünyaya otomatik olarak yeniden katılacaksınız. Hiçbir şeye basmanıza gerek yok.",
+  "rejoin.closed": "Dünyanın sahibi dünyayı kapattı veya sunucu çok sık çöktü. Dünya yeniden açıldığında geri dönebilirsiniz.",
+  "rejoin.closedTitle": "Dünya kapalı",
+  "rejoin.menu": "Menüye dön",
+  "rejoin.title": "Dünya yeniden başlatılıyor…",
+  "rejoin.waited": "Bekleme süresi: {time}",
+  "rejoin.why": "Dünyanın sunucusu çöktü. Dünya sahibinin başlatıcısı sunucuyu yeniden başlatıyor.",
+  "shot.copied": "Kopyalandı",
+  "shot.copy": "Kopyala",
+  "shot.copyHint": "Discord veya Telegram'a yapıştırmak için ekran görüntüsünü kopyala",
+  "shot.failed": "Olmadı",
+  "shot.friend": "Arkadaşına",
+  "shot.friendHint": "Ekran görüntüsünü başlatıcı üzerinden arkadaşına gönder",
+  "shot.silent": "Başlatıcı yanıt vermedi"
+}

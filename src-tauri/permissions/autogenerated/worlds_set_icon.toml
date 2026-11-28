@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-worlds-set-icon"
+description = "Enables the worlds_set_icon command without any pre-configured scope."
+commands.allow = ["worlds_set_icon"]
+
+[[permission]]
+identifier = "deny-worlds-set-icon"
+description = "Denies the worlds_set_icon command without any pre-configured scope."
+commands.deny = ["worlds_set_icon"]

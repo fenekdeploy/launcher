@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-feed-reminders"
+description = "Enables the feed_reminders command without any pre-configured scope."
+commands.allow = ["feed_reminders"]
+
+[[permission]]
+identifier = "deny-feed-reminders"
+description = "Denies the feed_reminders command without any pre-configured scope."
+commands.deny = ["feed_reminders"]

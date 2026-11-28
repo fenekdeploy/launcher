@@ -1,0 +1,101 @@
+/* "Servers" on an installation's page (stage 5). */
+.rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1rem 1.5rem minmax(0, 1fr) auto auto;
+  gap: var(--space-3);
+  align-items: center;
+  padding-block: var(--space-2);
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.row:first-child {
+  border-block-start: 0;
+}
+
+.row[data-drag='moving'] {
+  opacity: 0.55;
+}
+
+.row[data-drag='before'] {
+  box-shadow: inset 0 2px 0 var(--color-accent);
+}
+
+.row[data-drag='after'] {
+  box-shadow: inset 0 -2px 0 var(--color-accent);
+}
+
+/* The handle shows on every row here: the card has no chosen one. */
+.row > :first-child {
+  display: inline-grid;
+}
+
+.name {
+  display: grid;
+  min-inline-size: 0;
+  line-height: 1.3;
+}
+
+.name bdi {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.address {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status {
+  min-inline-size: 4.5rem;
+  font-size: var(--font-size-sm);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.rename {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 3 / -1;
+  gap: var(--space-2);
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.rename input {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+}
+
+.error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--color-danger-text);
+  font-size: var(--font-size-sm);
+}
+
+/* A narrow page: the actions go under the name. */
+@container instance-panel (width < 34rem) {
+  .row {
+    grid-template-columns: 1rem 1.5rem minmax(0, 1fr) auto;
+  }
+
+  .actions {
+    grid-column: 3 / -1;
+  }
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-shot-fetch"
+description = "Enables the shot_fetch command without any pre-configured scope."
+commands.allow = ["shot_fetch"]
+
+[[permission]]
+identifier = "deny-shot-fetch"
+description = "Denies the shot_fetch command without any pre-configured scope."
+commands.deny = ["shot_fetch"]

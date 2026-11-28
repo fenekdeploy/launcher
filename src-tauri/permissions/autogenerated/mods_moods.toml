@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-moods"
+description = "Enables the mods_moods command without any pre-configured scope."
+commands.allow = ["mods_moods"]
+
+[[permission]]
+identifier = "deny-mods-moods"
+description = "Denies the mods_moods command without any pre-configured scope."
+commands.deny = ["mods_moods"]

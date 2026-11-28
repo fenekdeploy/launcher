@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-stats-pad-part"
+description = "Enables the stats_pad_part command without any pre-configured scope."
+commands.allow = ["stats_pad_part"]
+
+[[permission]]
+identifier = "deny-stats-pad-part"
+description = "Denies the stats_pad_part command without any pre-configured scope."
+commands.deny = ["stats_pad_part"]

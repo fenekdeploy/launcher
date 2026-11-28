@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "۵ دقیقه باقی مانده",
+  "parental.linkHidden": "[لینک پنهان شده]",
+  "parental.oneMinuteLeft": "۱ دقیقه باقی مانده",
+  "parental.scamHidden": "پنهان شده: مشکوک به کلاهبرداری",
+  "rejoin.back": "خودکار به دنیا برمی‌گردید. لازم نیست چیزی را بزنید.",
+  "rejoin.closed": "میزبان دنیا را بسته، یا سرور آن بیش از حد از کار افتاده است. وقتی دنیا دوباره باز شد، می‌توانید برگردید.",
+  "rejoin.closedTitle": "دنیا بسته است",
+  "rejoin.menu": "بازگشت به منو",
+  "rejoin.title": "دنیا در حال راه‌اندازی مجدد است…",
+  "rejoin.waited": "زمان انتظار: {time}",
+  "rejoin.why": "سرور دنیا از کار افتاده و لانچر میزبان در حال راه‌اندازی دوبارهٔ آن است.",
+  "shot.copied": "کپی شد",
+  "shot.copy": "کپی",
+  "shot.copyHint": "کپی کردن عکس از صفحه برای چسباندن در Discord یا Telegram",
+  "shot.failed": "نشد",
+  "shot.friend": "برای دوست",
+  "shot.friendHint": "فرستادن عکس از صفحه برای یک دوست از طریق لانچر",
+  "shot.silent": "لانچر پاسخ نداد"
+}

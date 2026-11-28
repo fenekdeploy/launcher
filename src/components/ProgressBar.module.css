@@ -1,0 +1,112 @@
+/* Concept A's progress bar as a row of blocks: a native
+   progress element 8 px high whose track and value are cut into blocks 11 px wide with
+   2 px between them by a mask of hard stops, so the blocks light one after another and
+   the block being filled shows how far it is. The same in WebView2, WebKitGTK and
+   WKWebView. The installer draws the same bar (crates/setup/src/ui/layout.rs). */
+.bar {
+  --block: 11px;
+  --block-gap: 2px;
+
+  display: block;
+  inline-size: 100%;
+  block-size: 8px;
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-border);
+  color: var(--color-accent);
+  -webkit-mask-image: repeating-linear-gradient(
+    to right,
+    #000 0 var(--block),
+    transparent var(--block) calc(var(--block) + var(--block-gap))
+  );
+  mask-image: repeating-linear-gradient(
+    to right,
+    #000 0 var(--block),
+    transparent var(--block) calc(var(--block) + var(--block-gap))
+  );
+}
+
+/* Right to left the blocks start at the right edge, where the value starts. */
+:global([dir='rtl']) .bar {
+  -webkit-mask-image: repeating-linear-gradient(
+    to left,
+    #000 0 var(--block),
+    transparent var(--block) calc(var(--block) + var(--block-gap))
+  );
+  mask-image: repeating-linear-gradient(
+    to left,
+    #000 0 var(--block),
+    transparent var(--block) calc(var(--block) + var(--block-gap))
+  );
+}
+
+.bar::-webkit-progress-bar {
+  background: var(--color-border);
+}
+
+.bar::-webkit-progress-value {
+  background: var(--color-accent);
+}
+
+.bar::-moz-progress-bar {
+  background: var(--color-accent);
+}
+
+/* Not known how far: a run of lit blocks goes along the bar, a solid band moved over
+   the track under the same mask. */
+.bar:indeterminate,
+.bar:indeterminate::-webkit-progress-bar {
+  background-color: var(--color-border);
+  background-image: linear-gradient(var(--color-accent), var(--color-accent));
+  background-repeat: no-repeat;
+  background-size: 25% 100%;
+  animation: run 1.6s linear infinite;
+}
+
+@keyframes run {
+  from {
+    background-position: -40% 0;
+  }
+
+  to {
+    background-position: 140% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar:indeterminate,
+  .bar:indeterminate::-webkit-progress-bar {
+    animation-duration: 4.8s;
+  }
+}
+
+/* The same when animations are off in "More → Themes". */
+:global(:root[data-motion='off']) .bar:indeterminate,
+:global(:root[data-motion='off']) .bar:indeterminate::-webkit-progress-bar {
+  animation-duration: 4.8s;
+}
+
+/* Contrast themes: no mask, the track outlined, the value in the highlight color. */
+@media (forced-colors: active) {
+  .bar,
+  :global([dir='rtl']) .bar {
+    forced-color-adjust: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .bar::-webkit-progress-bar {
+    background: Canvas;
+  }
+
+  .bar::-webkit-progress-value {
+    background: Highlight;
+  }
+
+  .bar::-moz-progress-bar {
+    background: Highlight;
+  }
+}

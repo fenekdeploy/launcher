@@ -1,0 +1,5 @@
+{
+  "about": "The launcher's own Java helpers the update server can send without a launcher update. Each number names what the jar and the launcher expect of each other: class names, arguments and properties. Change a jar that way only with a new number here and in the launcher (LEGACY_TWEAKER_INTERFACE, COMPAT_AGENT_INTERFACE); a launcher uses a signed jar only of its own number.",
+  "legacy-tweaker": 2,
+  "compat-agent": 5
+}

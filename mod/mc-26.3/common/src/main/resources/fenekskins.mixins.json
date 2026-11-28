@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "to.fenek.skins.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "PlayerInfoMixin",
+    "ServerConnectionListenerMixin",
+    "ServerLoginPacketListenerImplMixin",
+    "IntegratedServerMixin",
+    "PlayerListMixin",
+    "ChatScreenMixin",
+    "RestartMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

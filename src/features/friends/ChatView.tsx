@@ -1,0 +1,1153 @@
+import { LoadingGrid } from '../../components/Loading';
+import { Fragment, useEffect, useId, useRef, useState } from 'react';
+import { type MenuItem, MoreMenu } from '../../app/MoreMenu';
+import { Button } from '../../components/Button';
+import { Icon } from '../../components/Icon';
+import forms from '../../components/forms.module.css';
+import type { ChatMessage, ChatRoom, FriendsView } from '../../lib/contracts';
+import {
+  friendsProblem,
+  ipc,
+  onFriendsMessage,
+  onFriendsRemoved,
+  onFriendsSuspect,
+  onShotGot,
+  shotProblem,
+} from '../../lib/ipc';
+import { strings } from '../../lib/strings';
+import { around } from '../downloads/operationText';
+import { rememberChat, rememberedChat } from './chatMemory';
+import { isoTime, messageTime } from './chatTime';
+import { Confirm } from '../../components/Confirm';
+import { focusLost, useRowFocus } from './focus';
+import styles from './Friends.module.css';
+import { type GameForInvites, InviteCard } from './InviteCard';
+import { PackShareCard } from './PackShareCard';
+import { packCodeOf } from './packShare';
+import { inviteBody, parseInvite } from './invite';
+import { hasLink } from './links';
+import { asksForSecret, givesSecret } from './secrets';
+import { PlayerHead, Presence, RoomAvatar } from './People';
+import { Spinner } from './Spinner';
+import { WorldAskCard } from './WorldAskCard';
+import { WorldInviteCard } from './WorldInviteCard';
+import { ServerShareCard } from './ServerShareCard';
+import { ProjectShareCard } from './ProjectShareCard';
+import { FolderShareCard } from './FolderShareCard';
+import { parseFolderShare } from '../../lib/folderShare';
+import { parseServerShare } from '../../lib/serverShare';
+import { parseProjectShare } from '../../lib/projectShare';
+import { parseWorldAsk, parseWorldInvite, parseWorldOpen } from './worldInvite';
+import { WorldOpenCard } from './WorldOpenCard';
+import { ShotCard } from './ShotCard';
+import { ShotPicker } from './ShotPicker';
+import { shotFacts, shotProblemText } from './shot';
+import { problemText, roomTitle, sanctionText } from './useFriends';
+import {
+  CallButton,
+  CallLine,
+  CallStrip,
+  GroupStrip,
+  JoinVoice,
+  VoiceRoster,
+} from '../voice/CallParts';
+import { voiceProblemText } from '../voice/callText';
+import { ringingFor, useVoice } from '../voice/useVoice';
+import { shownServerAddress } from '../../lib/serverAddress';
+
+const t = strings.friends;
+/** The friends server's page of history. */
+const PAGE = 50;
+const MESSAGE_MAX = 2000;
+const NAME_MAX = 40;
+const REASON_MAX = 500;
+/** One-tap report reasons, in the words the moderators read, whatever the language. */
+const REPORT_SCAM = 'Мошенничество';
+const REPORT_HIJACKED = 'Аккаунт взломан';
+/** The chats' safety tip was read and put away. */
+const TIP_KEY = 'friends.safety-tip';
+
+function tipRead(): boolean {
+  try {
+    return window.localStorage.getItem(TIP_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** Adds messages to a room's history by id, oldest first, without twins. */
+function merge(list: ChatMessage[], more: ChatMessage[]): ChatMessage[] {
+  const byId = new Map(list.map((m) => [m.id, m]));
+  for (const message of more) byId.set(message.id, message);
+  return [...byId.values()].sort((a, b) => a.id - b.id);
+}
+
+/** A question asked before a step that cannot be taken back. */
+type Asking = 'leave' | 'remove' | 'block';
+
+/**
+ * One chat in the conversation pane: who it is with, its history (loaded a page at a
+ * time), new messages as they come, and writing. Message text is always shown as text,
+ * never as markup or links.
+ */
+export function ChatView({
+  room,
+  view,
+  game,
+  heads,
+  onLeft,
+  onBack,
+}: {
+  room: ChatRoom;
+  view: FriendsView;
+  game: GameForInvites;
+  heads: ReadonlyMap<string, string>;
+  /** The player left this group. */
+  onLeft: () => void;
+  /** Back to the list of chats: on a phone the chat takes the whole sheet. */
+  onBack?: () => void;
+}) {
+  const me = view.me;
+  const voice = useVoice();
+  const [messages, setMessages] = useState<ChatMessage[]>(() => rememberedChat(room.id) ?? []);
+  const [more, setMore] = useState(false);
+  const [loading, setLoading] = useState(() => rememberedChat(room.id) === undefined);
+  const [draft, setDraft] = useState('');
+  // The question asked, and the button that asked it: the focus goes back to it.
+  const [asking, setAsking] = useState<{ what: Asking; by: HTMLElement | null } | null>(null);
+  const [answering, setAnswering] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [reporting, setReporting] = useState<number | null>(null);
+  const [reason, setReason] = useState('');
+  // The report's reason from the list; «Something else» opens a line for words.
+  const [why, setWhy] = useState<'' | 'scam' | 'hijacked' | 'other'>('');
+  // The draft looks like a password or a code: asked about before it goes.
+  const [secretAsk, setSecretAsk] = useState(false);
+  const [tipShown, setTipShown] = useState(() => !tipRead());
+  const [reported, setReported] = useState<Set<number>>(new Set());
+  const [showMembers, setShowMembers] = useState(false);
+  const [loadingEarlier, setLoadingEarlier] = useState(false);
+  // What was unread when the chat opened stays marked while it is open.
+  const [unreadAtOpen] = useState(room.unread);
+  const divider = useRef<HTMLLIElement>(null);
+  const [newName, setNewName] = useState<string | null>(null);
+  const [adding, setAdding] = useState('');
+  const list = useRef<HTMLOListElement>(null);
+  const box = useRef<HTMLTextAreaElement>(null);
+  const renameLink = useRef<HTMLButtonElement>(null);
+  const addSelect = useRef<HTMLSelectElement>(null);
+  const memberList = useRef<HTMLUListElement>(null);
+  const memberFocus = useRowFocus(memberList, room.members);
+  // The message whose report form just closed, and whether earlier messages were asked
+  // for: the focus goes on from there when what had it goes away.
+  const reportClosed = useRef<number | null>(null);
+  const askedEarlier = useRef(false);
+  const readUpTo = useRef(0);
+  /** The first page came: the history shown is worth remembering. */
+  const answered = useRef(false);
+  const stick = useRef(true);
+  const hintId = useId();
+  // The control in the chat that had the focus last.
+  const lastFocus = useRef<Element | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    const remembered = new Set((rememberedChat(room.id) ?? []).map((m) => m.id));
+    const stop = onFriendsMessage((message) => {
+      if (live && message.room === room.id) setMessages((current) => merge(current, [message]));
+    });
+    // A moderator removed a message: it leaves the chat at once.
+    const stopRemoved = onFriendsRemoved((removed) => {
+      if (live && removed.room === room.id) {
+        setMessages((current) => current.filter((m) => m.id !== removed.message));
+      }
+    });
+    // The friends service saw its sender spread one site to many rooms.
+    const stopSuspect = onFriendsSuspect((suspect) => {
+      if (!live || suspect.room !== room.id) return;
+      const marked = new Set(suspect.messages);
+      setMessages((current) =>
+        current.map((m) => (marked.has(m.id) ? { ...m, suspect: true } : m)),
+      );
+    });
+    ipc
+      .friendsMessages(room.id, null)
+      .then((page) => {
+        if (!live) return;
+        answered.current = true;
+        // The page is the truth for what was shown from memory (a message removed
+        // meanwhile goes), but for what is older than a full page; what came while it
+        // was asked for stays.
+        const from = page.length >= PAGE ? Math.min(...page.map((m) => m.id)) : 0;
+        setMessages((current) =>
+          merge(
+            current.filter((m) => !remembered.has(m.id) || m.id < from),
+            page,
+          ),
+        );
+        setMore(page.length >= PAGE);
+      })
+      .catch((e: unknown) => {
+        if (live) setError(problemText(friendsProblem(e)));
+      })
+      .finally(() => {
+        if (live) setLoading(false);
+      });
+    // Someone fetched a screenshot sent here: mine says it reached them.
+    const stopShotGot = onShotGot((got) => {
+      if (!live || got.room !== room.id) return;
+      setMessages((current) =>
+        current.map((m) =>
+          m.id === got.message && !(m.fetchedBy ?? []).includes(got.account)
+            ? { ...m, fetchedBy: [...(m.fetchedBy ?? []), got.account] }
+            : m,
+        ),
+      );
+    });
+    return () => {
+      live = false;
+      stop();
+      stopRemoved();
+      stopSuspect();
+      stopShotGot();
+    };
+  }, [room.id]);
+
+  // Once the chat has answered, what is shown is what it shows at once next time.
+  useEffect(() => {
+    if (answered.current) rememberChat(room.id, messages, PAGE);
+  }, [messages, room.id]);
+
+  // Keep the newest message in sight unless the player scrolled up to read, and bring
+  // it into sight when it is mine; on opening, the first unread message comes into
+  // sight instead, and stays there until the player scrolls or a message comes.
+  const last = messages.at(-1)?.id ?? 0;
+  const lastMine = me !== null && messages.at(-1)?.sender === me.id;
+  const shownFirstUnread = useRef(false);
+  /** Where the first unread message was put in sight, while the player has not scrolled. */
+  const pinned = useRef<number | null>(null);
+  const showFirstUnread = (element: HTMLOListElement, line: HTMLLIElement) => {
+    element.scrollTop = Math.max(0, line.offsetTop - element.offsetTop - 8);
+    pinned.current = element.scrollTop;
+    stick.current = element.scrollHeight - element.scrollTop - element.clientHeight < 40;
+  };
+  useEffect(() => {
+    const element = list.current;
+    if (element === null) return;
+    if (!shownFirstUnread.current && divider.current !== null) {
+      shownFirstUnread.current = true;
+      showFirstUnread(element, divider.current);
+      return;
+    }
+    pinned.current = null;
+    if (stick.current || lastMine) {
+      element.scrollTop = element.scrollHeight;
+      stick.current = true;
+    }
+  }, [last, lastMine]);
+
+  // What grows in the list after it was drawn (a world's facts coming in) keeps the
+  // first unread message in sight while it is there, else the newest one while it was.
+  useEffect(() => {
+    const element = list.current;
+    if (element === null || typeof MutationObserver === 'undefined') return;
+    const observer = new MutationObserver(() => {
+      if (pinned.current !== null && divider.current !== null) {
+        showFirstUnread(element, divider.current);
+      } else if (stick.current) {
+        element.scrollTop = element.scrollHeight;
+      }
+    });
+    observer.observe(element, { childList: true, subtree: true, characterData: true });
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  // A closed form gives the focus back to what opened it, or to what stands in its place.
+  useEffect(() => {
+    if (newName === null && focusLost()) renameLink.current?.focus();
+  }, [newName]);
+  useEffect(() => {
+    const id = reportClosed.current;
+    reportClosed.current = null;
+    if (reporting !== null || id === null || !focusLost()) return;
+    list.current?.querySelector<HTMLElement>(`[data-report="${String(id)}"]`)?.focus();
+  }, [reporting]);
+  // The last page came: "Earlier messages" went, and the list keeps the focus.
+  useEffect(() => {
+    if (more || !askedEarlier.current) return;
+    askedEarlier.current = false;
+    if (focusLost()) list.current?.focus();
+  }, [more]);
+
+  // Whatever else went with the focus (a message a moderator removed, a card's button):
+  // the list takes it, so Tab and Escape go on working.
+  useEffect(() => {
+    const gone = lastFocus.current;
+    if (gone === null || gone.isConnected || !focusLost()) return;
+    lastFocus.current = null;
+    list.current?.focus();
+  });
+
+  // What is on screen counts as read.
+  useEffect(() => {
+    if (last > readUpTo.current && room.unread > 0) {
+      readUpTo.current = last;
+      void ipc.friendsRead(room.id, last).catch(() => undefined);
+    }
+  }, [last, room.id, room.unread]);
+
+  const isGroup = room.kind === 'group';
+  const owner = isGroup && me !== null && room.owner === me.id;
+  const other = isGroup ? undefined : room.members.find((m) => m.id !== me?.id);
+  const friend = other === undefined ? undefined : view.friends.find((f) => f.id === other.id);
+  // Two people who are no longer friends keep their history but write no more.
+  const readOnly = other !== undefined && friend === undefined;
+  const canWrite = view.sanction === null && !readOnly;
+  const title = roomTitle(room, me);
+  const nick = (id: string) =>
+    id === me?.id ? t.you : (room.members.find((m) => m.id === id)?.nick ?? '—');
+  // Someone here spread one site to many rooms (the friends service decides).
+  const spreader = messages.find((m) => m.suspect === true && m.sender !== me?.id)?.sender;
+  const addable = view.friends.filter((f) => !room.members.some((m) => m.id === f.id));
+  // The room's call: its strip while the player sits in it or it rings for them; else
+  // the phone in the header, or «Join voice» and who sits there in a group.
+  const call = voice.calls.get(room.id);
+  const seatedHere = voice.state.room === room.id;
+  const showStrip =
+    call !== undefined &&
+    me !== null &&
+    other !== undefined &&
+    (seatedHere || ringingFor(call, me.id));
+  const showGroupStrip = isGroup && call !== undefined && me !== null && seatedHere;
+  const canCall =
+    friend !== undefined && canWrite && !showStrip && (call === undefined || !call.direct);
+  const canJoin = isGroup && canWrite && !seatedHere;
+
+  const run = async (work: () => Promise<unknown>) => {
+    setError(null);
+    try {
+      await work();
+      return true;
+    } catch (e) {
+      setError(problemText(friendsProblem(e)));
+      return false;
+    }
+  };
+
+  const earlier = async () => {
+    if (loadingEarlier) return;
+    const oldest = messages[0]?.id ?? null;
+    stick.current = false;
+    askedEarlier.current = true;
+    setLoadingEarlier(true);
+    await run(async () => {
+      const page = await ipc.friendsMessages(room.id, oldest);
+      setMessages((current) => merge(current, page));
+      setMore(page.length >= PAGE);
+    });
+    setLoadingEarlier(false);
+  };
+
+  // The first message that was unread when the chat opened: the last
+  // `unreadAtOpen` messages from others.
+  let firstUnread: number | null = null;
+  if (unreadAtOpen > 0) {
+    let count = 0;
+    for (const message of [...messages].reverse()) {
+      if (message.sender !== me?.id) count++;
+      if (count === unreadAtOpen) {
+        firstUnread = message.id;
+        break;
+      }
+    }
+  }
+
+  // Messages that are invites to a server or to a world, shown as cards.
+  const invites = new Map(
+    messages.flatMap((m) => {
+      const invite = parseInvite(m.body);
+      return invite === null ? [] : [[m.id, invite] as const];
+    }),
+  );
+  const worldInvites = new Map(
+    messages.flatMap((m) => {
+      const code = parseWorldInvite(m.body);
+      return code === null ? [] : [[m.id, code] as const];
+    }),
+  );
+  const worldAsks = new Map(
+    messages.flatMap((m) => {
+      const name = parseWorldAsk(m.body);
+      return name === null ? [] : [[m.id, name] as const];
+    }),
+  );
+  const serverShares = new Map(
+    messages.flatMap((m) => {
+      const server = parseServerShare(m.body);
+      return server === null ? [] : [[m.id, server] as const];
+    }),
+  );
+  const projectShares = new Map(
+    messages.flatMap((m) => {
+      const project = parseProjectShare(m.body);
+      return project === null ? [] : [[m.id, project] as const];
+    }),
+  );
+  const folderShares = new Map(
+    messages.flatMap((m) => {
+      const code = parseFolderShare(m.body);
+      return code === null ? [] : [[m.id, code] as const];
+    }),
+  );
+  const worldOpens = new Map(
+    messages.flatMap((m) => {
+      const id = parseWorldOpen(m.body);
+      return id === null ? [] : [[m.id, id] as const];
+    }),
+  );
+
+  const sendInvite = async () => {
+    if (game.invite === null || sending) return;
+    setSending(true);
+    const body = inviteBody(game.invite);
+    await run(async () => {
+      const message = await ipc.friendsSend(room.id, body);
+      setMessages((current) => merge(current, [message]));
+    });
+    setSending(false);
+  };
+
+  const stopReporting = () => {
+    reportClosed.current = reporting;
+    setReporting(null);
+    setReason('');
+    setWhy('');
+  };
+  const report = (id: number, why: string, shot: boolean) => {
+    // A screenshot's report carries this launcher's copy of the picture.
+    const sent = shot
+      ? ipc.shotReport(id, why).then(
+          () => true,
+          (e: unknown) => {
+            setError(shotProblemText(shotProblem(e)));
+            return false;
+          },
+        )
+      : run(() => ipc.friendsReport(id, why));
+    setError(null);
+    void sent.then((ok) => {
+      if (!ok) return;
+      setReported((current) => new Set(current).add(id));
+      stopReporting();
+    });
+  };
+  const putTipAway = () => {
+    setTipShown(false);
+    try {
+      window.localStorage.setItem(TIP_KEY, '1');
+    } catch {
+      // Shown again next time: nothing is lost.
+    }
+  };
+
+  const send = async (anyway = false) => {
+    const body = draft.trim();
+    if (body.length === 0 || sending) return;
+    // A password or a sign-in code is asked about first (secrets.ts).
+    if (!anyway && givesSecret(body)) {
+      setSecretAsk(true);
+      return;
+    }
+    setSecretAsk(false);
+    setSending(true);
+    const ok = await run(async () => {
+      const message = await ipc.friendsSend(room.id, body);
+      setMessages((current) => merge(current, [message]));
+    });
+    if (ok) setDraft('');
+    setSending(false);
+  };
+
+  const ask = (what: Asking) => {
+    if (answering) return;
+    const by = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setAsking({ what, by });
+  };
+  const closeQuestion = () => {
+    const by = asking?.by ?? null;
+    setAsking(null);
+    if (by?.isConnected === true) by.focus();
+  };
+  const answer = async () => {
+    if (asking === null || answering || me === null) return;
+    const { what } = asking;
+    setAnswering(true);
+    const ok = await run(() =>
+      what === 'leave'
+        ? ipc.friendsChangeRoom(room.id, 'remove', me.id)
+        : other === undefined
+          ? Promise.resolve()
+          : ipc.friendsAct(what, other.id),
+    );
+    setAnswering(false);
+    closeQuestion();
+    if (ok && what === 'leave') onLeft();
+  };
+
+  const entries: MenuItem[] = [];
+  if (canWrite && game.invite !== null) {
+    entries.push({
+      kind: 'item',
+      key: 'invite',
+      label: t.inviteToServer({ server: shownServerAddress(game.invite.server) }),
+      onSelect: () => {
+        void sendInvite();
+      },
+    });
+  }
+  if (isGroup && me !== null) {
+    entries.push({
+      kind: 'item',
+      key: 'leave',
+      label: t.leave,
+      onSelect: () => {
+        ask('leave');
+      },
+    });
+  }
+  if (other !== undefined) {
+    if (friend !== undefined) {
+      entries.push({
+        kind: 'item',
+        key: 'remove',
+        label: t.removeFriend,
+        onSelect: () => {
+          ask('remove');
+        },
+      });
+    }
+    entries.push({
+      kind: 'item',
+      key: 'block',
+      label: t.block,
+      onSelect: () => {
+        ask('block');
+      },
+    });
+  }
+
+  return (
+    <div
+      className={styles.chat}
+      onFocus={(event) => {
+        lastFocus.current = event.target;
+      }}
+    >
+      <div className={styles.chatHead}>
+        {onBack !== undefined && (
+          <button
+            type="button"
+            className={styles.chatBack}
+            aria-label={strings.friends.allChats}
+            title={strings.friends.allChats}
+            onClick={onBack}
+          >
+            <Icon name="back" size={18} mirror />
+          </button>
+        )}
+        <RoomAvatar room={room} me={me} heads={heads} size={28} />
+        <h3 className={styles.chatTitle} dir="auto">
+          {title}
+        </h3>
+        {friend !== undefined && <Presence person={friend} />}
+        {isGroup && (
+          <button
+            type="button"
+            className={styles.link}
+            aria-expanded={showMembers}
+            onClick={() => {
+              setShowMembers(!showMembers);
+            }}
+          >
+            {t.members({ count: room.members.length })}
+          </button>
+        )}
+        {(entries.length > 0 || canCall || canJoin) && (
+          <div className={styles.chatMenu}>
+            {canCall && <CallButton room={room.id} friend={friend} />}
+            {canJoin && <JoinVoice room={room.id} call={call} />}
+            {entries.length > 0 && (
+              <MoreMenu
+                label={t.chatActions}
+                ariaLabel={t.chatActions}
+                icon={<Icon name="more" size={18} />}
+                caret={false}
+                current={false}
+                buttonClassName={styles.iconButton}
+                entries={entries}
+              />
+            )}
+          </div>
+        )}
+      </div>
+
+      {showStrip && (
+        <CallStrip call={call} state={voice.state} me={me} other={other} heads={heads} />
+      )}
+      {showGroupStrip && (
+        <GroupStrip call={call} state={voice.state} me={me} room={room} heads={heads} />
+      )}
+      {isGroup && call !== undefined && !seatedHere && (
+        <VoiceRoster call={call} members={room.members} heads={heads} />
+      )}
+
+      {asking !== null && (
+        <Confirm
+          // Another question is a new one: it takes the focus and is read out.
+          key={asking.what}
+          label={asking.what === 'leave' ? t.leave : (other?.nick ?? title)}
+          text={
+            asking.what === 'leave'
+              ? t.confirmLeave
+              : asking.what === 'block'
+                ? t.confirmBlock({ nick: other?.nick ?? title })
+                : t.confirmRemove({ nick: other?.nick ?? title })
+          }
+          action={asking.what === 'leave' ? t.leave : asking.what === 'block' ? t.block : t.remove}
+          cancel={t.cancel}
+          pending={answering}
+          onYes={() => void answer()}
+          onNo={closeQuestion}
+        />
+      )}
+
+      {isGroup && showMembers && (
+        <div className={styles.members}>
+          <ul className={styles.people} ref={memberList} {...memberFocus}>
+            {room.members.map((member) => (
+              <li key={member.id} className={styles.person}>
+                <PlayerHead nick={member.nick} heads={heads} size={24} />
+                <span className={styles.who}>
+                  <span className={styles.nick}>
+                    {member.nick}
+                    {member.id === room.owner && ' ★'}
+                  </span>
+                </span>
+                {owner && member.id !== me.id && (
+                  <span className={styles.actions}>
+                    <Button
+                      size="small"
+                      variant="ghost"
+                      onClick={() =>
+                        void run(() => ipc.friendsChangeRoom(room.id, 'remove', member.id))
+                      }
+                    >
+                      {t.removeMember}
+                    </Button>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+          {owner && addable.length > 0 && (
+            <div className={styles.inline}>
+              <select
+                ref={addSelect}
+                className={forms.select}
+                aria-label={t.addMember}
+                value={adding}
+                onChange={(event) => {
+                  setAdding(event.target.value);
+                }}
+              >
+                <option value="">{t.addMember}</option>
+                {addable.map((person) => (
+                  <option key={person.id} value={person.id}>
+                    {person.nick}
+                  </option>
+                ))}
+              </select>
+              <Button
+                size="small"
+                disabled={adding === ''}
+                onClick={(event) => {
+                  const by = event.currentTarget;
+                  void run(() => ipc.friendsChangeRoom(room.id, 'add', adding)).then((ok) => {
+                    if (!ok) return;
+                    // The emptied choice turns Add off: the focus, if still on it, goes to
+                    // the choice. Where the player went meanwhile, it stays.
+                    if (document.activeElement === by || focusLost()) addSelect.current?.focus();
+                    setAdding('');
+                  });
+                }}
+              >
+                {t.addToGroup}
+              </Button>
+            </div>
+          )}
+          {owner &&
+            (newName === null ? (
+              <button
+                ref={renameLink}
+                type="button"
+                className={styles.link}
+                onClick={() => {
+                  setNewName(room.name);
+                }}
+              >
+                {t.rename}
+              </button>
+            ) : (
+              <form
+                className={styles.inline}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void run(() => ipc.friendsChangeRoom(room.id, 'name', newName.trim())).then(
+                    (ok) => {
+                      if (ok) setNewName(null);
+                    },
+                  );
+                }}
+                onKeyDown={(event) => {
+                  // Escape closes the renaming, not the whole sheet.
+                  if (event.key === 'Escape') {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setNewName(null);
+                  }
+                }}
+              >
+                <input
+                  className={forms.input}
+                  aria-label={t.groupName}
+                  // The Rename link that opened it is gone: the field takes the focus.
+                  autoFocus
+                  value={newName}
+                  maxLength={NAME_MAX}
+                  onChange={(event) => {
+                    setNewName(event.target.value);
+                  }}
+                />
+                <Button type="submit" size="small" disabled={newName.trim().length === 0}>
+                  {t.rename}
+                </Button>
+              </form>
+            ))}
+        </div>
+      )}
+
+      {spreader !== undefined && (
+        <p className={styles.spreadBanner} role="alert">
+          <Icon name="shield" size={16} />
+          <span>{t.spreadBanner({ nick: nick(spreader) })}</span>
+        </p>
+      )}
+
+      {tipShown && (
+        <div className={styles.safetyTip} role="note">
+          <Icon name="shield" size={16} />
+          <p>{t.safetyTip}</p>
+          <Button size="small" onClick={putTipAway}>
+            {t.safetyTipOk}
+          </Button>
+        </div>
+      )}
+
+      <ol
+        className={styles.messages}
+        ref={list}
+        aria-label={title}
+        // Takes the focus when what had it in the list went away.
+        tabIndex={-1}
+        onScroll={(event) => {
+          const element = event.currentTarget;
+          // The player moved it: the first unread message is theirs to keep in sight.
+          if (pinned.current !== null && Math.abs(element.scrollTop - pinned.current) > 1) {
+            pinned.current = null;
+          }
+          stick.current = element.scrollHeight - element.scrollTop - element.clientHeight < 40;
+        }}
+      >
+        {more && (
+          <li className={styles.earlier}>
+            {/* It stays while the page comes, keeping the focus. */}
+            <button
+              type="button"
+              className={styles.link}
+              aria-disabled={loadingEarlier || undefined}
+              onClick={() => void earlier()}
+            >
+              {loadingEarlier && <LoadingGrid />}
+              {loadingEarlier ? t.loadingMessages : t.earlier}
+            </button>
+          </li>
+        )}
+        {loading && messages.length === 0 && (
+          <li>
+            <Spinner label={t.loadingMessages} />
+          </li>
+        )}
+        {!loading && messages.length === 0 && error === null && (
+          <li className={styles.muted}>{t.noMessages}</li>
+        )}
+        {messages.map((message) => {
+          const mine = message.sender === me?.id;
+          if (message.kind === 'call') {
+            return (
+              <Fragment key={message.id}>
+                {message.id === firstUnread && (
+                  <li className={styles.newDivider} ref={divider} role="separator">
+                    <span>{t.newMessages}</span>
+                  </li>
+                )}
+                <CallLine
+                  message={message}
+                  me={me?.id}
+                  time={
+                    <time dateTime={isoTime(message.created)}>{messageTime(message.created)}</time>
+                  }
+                />
+              </Fragment>
+            );
+          }
+          const invite = invites.get(message.id);
+          const worldCode = worldInvites.get(message.id);
+          const worldAsk = worldAsks.get(message.id);
+          const worldOpen = worldOpens.get(message.id);
+          const shared = serverShares.get(message.id);
+          const sharedProject = projectShares.get(message.id);
+          const sharedFolder = folderShares.get(message.id);
+          const isShot = message.kind === 'shot';
+          const isPack = message.kind === 'pack';
+          const packCode = isPack ? packCodeOf(message) : null;
+          const shot = isShot ? shotFacts(message) : null;
+          const sender = nick(message.sender);
+          // Only the time is a <time>; the words around it are the language's.
+          const [before, after] = around((value) => t.messageMeta({ nick: sender, time: value }));
+          return (
+            <Fragment key={message.id}>
+              {message.id === firstUnread && (
+                <li className={styles.newDivider} ref={divider} role="separator">
+                  <span>{t.newMessages}</span>
+                </li>
+              )}
+              <li className={styles.message} data-mine={mine ? 'true' : undefined}>
+                <p className={styles.meta}>
+                  {before}
+                  <time dateTime={isoTime(message.created)}>{messageTime(message.created)}</time>
+                  {after}
+                </p>
+                {isShot ? (
+                  shot === null ? (
+                    <p className={styles.muted}>{t.shot.problems.invalid}</p>
+                  ) : (
+                    <ShotCard
+                      message={message}
+                      facts={shot}
+                      mine={mine}
+                      from={sender}
+                      peer={
+                        other === undefined
+                          ? null
+                          : {
+                              nick: other.nick,
+                              online: friend?.online === true,
+                            }
+                      }
+                      others={Math.max(1, room.members.length - 1)}
+                    />
+                  )
+                ) : isPack ? (
+                  packCode === null ? (
+                    <p className={styles.muted}>{t.pack.invalid}</p>
+                  ) : (
+                    <PackShareCard
+                      code={packCode}
+                      mine={mine}
+                      from={sender}
+                      onOpen={game.openShare}
+                    />
+                  )
+                ) : shared !== undefined ? (
+                  <ServerShareCard server={shared} mine={mine} game={game} from={sender} />
+                ) : sharedProject !== undefined ? (
+                  <ProjectShareCard
+                    project={sharedProject}
+                    mine={mine}
+                    from={sender}
+                    onOpen={game.openProject}
+                  />
+                ) : sharedFolder !== undefined ? (
+                  <FolderShareCard
+                    code={sharedFolder}
+                    mine={mine}
+                    from={sender}
+                    onOpen={game.openShare}
+                  />
+                ) : invite !== undefined ? (
+                  <InviteCard invite={invite} mine={mine} game={game} from={sender} />
+                ) : worldCode !== undefined ? (
+                  <WorldInviteCard
+                    code={worldCode}
+                    from={sender}
+                    mine={mine}
+                    onOpen={game.openWorld}
+                  />
+                ) : worldOpen !== undefined ? (
+                  <WorldOpenCard
+                    room={worldOpen}
+                    from={sender}
+                    mine={mine}
+                    onOpen={game.openWorld}
+                  />
+                ) : worldAsk !== undefined ? (
+                  <WorldAskCard
+                    message={message}
+                    name={worldAsk}
+                    from={sender}
+                    mine={mine}
+                    onSent={(invite) => {
+                      setMessages((current) => merge(current, [invite]));
+                    }}
+                  />
+                ) : (
+                  <p className={styles.bubble} dir="auto">
+                    {message.body}
+                  </p>
+                )}
+                {!mine &&
+                  !isShot &&
+                  !isPack &&
+                  shared === undefined &&
+                  sharedProject === undefined &&
+                  invite === undefined &&
+                  worldCode === undefined &&
+                  worldOpen === undefined &&
+                  worldAsk === undefined &&
+                  (message.deviceCode === true ? (
+                    <p className={[styles.linkWarning, styles.secretWarning].join(' ')}>
+                      <Icon name="shield" size={14} />
+                      <span>{t.deviceCodeWarning}</span>
+                    </p>
+                  ) : message.suspect === true ? (
+                    <p className={[styles.linkWarning, styles.secretWarning].join(' ')}>
+                      <Icon name="shield" size={14} />
+                      <span>{t.spreadWarning}</span>
+                    </p>
+                  ) : asksForSecret(message.body) ? (
+                    <p className={[styles.linkWarning, styles.secretWarning].join(' ')}>
+                      <Icon name="shield" size={14} />
+                      <span>{t.secretWarning}</span>
+                    </p>
+                  ) : (
+                    hasLink(message.body) && (
+                      <p className={styles.linkWarning}>
+                        <Icon name="warn" size={14} />
+                        <span>{t.linkWarning}</span>
+                      </p>
+                    )
+                  ))}
+                {mine && message.deviceCode === true && (
+                  <p className={[styles.linkWarning, styles.secretWarning].join(' ')}>
+                    <Icon name="shield" size={14} />
+                    <span>{t.deviceCodeOwnWarning}</span>
+                  </p>
+                )}
+                {!mine &&
+                  (reported.has(message.id) ? (
+                    <p
+                      className={styles.muted}
+                      role="status"
+                      tabIndex={-1}
+                      data-report={message.id}
+                    >
+                      {t.reported}
+                    </p>
+                  ) : reporting === message.id ? (
+                    <form
+                      className={styles.reportForm}
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        const words =
+                          why === 'scam'
+                            ? REPORT_SCAM
+                            : why === 'hijacked'
+                              ? REPORT_HIJACKED
+                              : reason.trim();
+                        if (why === '' || words === '') return;
+                        report(message.id, words, isShot);
+                      }}
+                      onKeyDown={(event) => {
+                        // Escape closes the report, not the whole panel.
+                        if (event.key === 'Escape') {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          stopReporting();
+                        }
+                      }}
+                    >
+                      <select
+                        className={forms.select}
+                        aria-label={t.reportWhy}
+                        // Opening the form brings it into view and ready to choose.
+                        autoFocus
+                        value={why}
+                        onChange={(event) => {
+                          setWhy(event.target.value as typeof why);
+                        }}
+                      >
+                        <option value="" disabled>
+                          {t.reportWhy}
+                        </option>
+                        <option value="scam">{t.reportScam}</option>
+                        <option value="hijacked">{t.reportHijacked}</option>
+                        <option value="other">{t.reportOther}</option>
+                      </select>
+                      {why === 'other' && (
+                        <input
+                          className={forms.input}
+                          aria-label={t.reportReason}
+                          placeholder={t.reportReason}
+                          autoFocus
+                          value={reason}
+                          maxLength={REASON_MAX}
+                          onChange={(event) => {
+                            setReason(event.target.value);
+                          }}
+                        />
+                      )}
+                      <Button
+                        type="submit"
+                        size="small"
+                        disabled={why === '' || (why === 'other' && reason.trim() === '')}
+                      >
+                        {t.report}
+                      </Button>
+                      <Button size="small" onClick={stopReporting}>
+                        {t.cancel}
+                      </Button>
+                    </form>
+                  ) : (
+                    <button
+                      type="button"
+                      className={styles.report}
+                      data-report={message.id}
+                      onClick={() => {
+                        setReporting(message.id);
+                        setReason('');
+                        setWhy('');
+                      }}
+                    >
+                      {t.report}
+                    </button>
+                  ))}
+              </li>
+            </Fragment>
+          );
+        })}
+      </ol>
+
+      {error !== null ? (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      ) : (
+        !showStrip &&
+        !showGroupStrip &&
+        voice.failed?.room === room.id && (
+          <p className={styles.error} role="alert">
+            {voiceProblemText(voice.failed.problem)}
+          </p>
+        )
+      )}
+
+      {view.sanction !== null ? (
+        <p className={styles.muted} role="status">
+          {sanctionText(view.sanction)}
+        </p>
+      ) : readOnly ? (
+        <p className={styles.muted}>{t.readOnly}</p>
+      ) : (
+        <form
+          className={styles.composer}
+          onSubmit={(event) => {
+            event.preventDefault();
+            void send().then(() => {
+              box.current?.focus();
+            });
+          }}
+        >
+          <div className={styles.composerRow}>
+            <ShotPicker
+              room={room.id}
+              onSent={(message) => {
+                setMessages((current) => merge(current, [message]));
+              }}
+            />
+            <textarea
+              ref={box}
+              className={[forms.input, styles.draft].join(' ')}
+              aria-label={t.write}
+              aria-describedby={hintId}
+              placeholder={t.write}
+              rows={1}
+              dir="auto"
+              maxLength={MESSAGE_MAX}
+              value={draft}
+              onChange={(event) => {
+                setDraft(event.target.value);
+                setSecretAsk(false);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  void send();
+                }
+              }}
+            />
+            <Button
+              type="submit"
+              variant="primary"
+              className={styles.send}
+              aria-label={t.send}
+              title={t.send}
+              // Never disabled: the focus stays on it while the message goes.
+              aria-disabled={sending || draft.trim().length === 0 || undefined}
+            >
+              <Icon name="send" size={18} className={styles.mirror} />
+            </Button>
+          </div>
+          {secretAsk && (
+            <div className={styles.secretAsk} role="alert">
+              <p>
+                <Icon name="shield" size={14} />
+                <span>{t.secretGive}</span>
+              </p>
+              <span className={styles.secretAskButtons}>
+                <Button size="small" onClick={() => void send(true)}>
+                  {t.secretGiveSend}
+                </Button>
+                <Button
+                  size="small"
+                  variant="primary"
+                  onClick={() => {
+                    setSecretAsk(false);
+                    box.current?.focus();
+                  }}
+                >
+                  {t.secretGiveKeep}
+                </Button>
+              </span>
+            </div>
+          )}
+          <p id={hintId} className={styles.hint}>
+            {t.sendHint}
+          </p>
+        </form>
+      )}
+    </div>
+  );
+}

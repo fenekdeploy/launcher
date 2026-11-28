@@ -1,0 +1,63 @@
+/* A block for an installation: a pixel picture on a flat ground, or a picture
+   filling it. The theme's ground is used unless the player chose one. */
+.tile {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 18%;
+  background: var(--color-surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--color-border-soft);
+}
+
+/* The 32 × 32 picture at a whole pixel to one (or one and a half) of the screen's, so
+   its edges stay crisp: 24 in the small tile, 32 in the middle one, 48 in the large,
+   64 in the big screen's. */
+.art {
+  inline-size: 2rem;
+  block-size: 2rem;
+}
+
+.small .art {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+
+.large .art {
+  inline-size: 3rem;
+  block-size: 3rem;
+}
+
+.huge .art {
+  inline-size: 4rem;
+  block-size: 4rem;
+}
+
+.image {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.small {
+  inline-size: 2rem;
+  block-size: 2rem;
+}
+
+.medium {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+}
+
+.large {
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+}
+
+.huge {
+  inline-size: 6rem;
+  block-size: 6rem;
+}

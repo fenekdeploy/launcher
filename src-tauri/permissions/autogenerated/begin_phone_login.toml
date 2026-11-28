@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-begin-phone-login"
+description = "Enables the begin_phone_login command without any pre-configured scope."
+commands.allow = ["begin_phone_login"]
+
+[[permission]]
+identifier = "deny-begin-phone-login"
+description = "Denies the begin_phone_login command without any pre-configured scope."
+commands.deny = ["begin_phone_login"]

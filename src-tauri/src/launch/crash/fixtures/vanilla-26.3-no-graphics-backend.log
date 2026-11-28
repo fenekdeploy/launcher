@@ -1,0 +1,74 @@
+  <log4j:Event logger="com.mojang.datafixers.DataFixerBuilder" timestamp="1793808209921" level="INFO" thread="Datafixer Bootstrap #0">
+    <log4j:Message><![CDATA[307 Datafixer optimizations took 357 milliseconds]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.client.Minecraft" timestamp="1793808216006" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Setting user: Alex]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.client.Minecraft" timestamp="1793808216192" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Backend library: LWJGL version 3.4.3+4]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="com.mojang.blaze3d.platform.SdlDebug" timestamp="1793808216265" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[SDL [SYSTEM]: App name: Minecraft]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="com.mojang.blaze3d.platform.SdlDebug" timestamp="1793808216266" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[SDL [SYSTEM]: App version: 26.3]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="com.mojang.blaze3d.platform.SdlDebug" timestamp="1793808216266" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[SDL [SYSTEM]: App ID: com.mojang.minecraft]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="com.mojang.blaze3d.platform.SdlDebug" timestamp="1793808216266" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[SDL [SYSTEM]: SDL revision: SDL-3.4.14--128-NOTFOUND]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.client.Minecraft" timestamp="1793808216631" level="ERROR" thread="Download-2">
+    <log4j:Message><![CDATA[Failed to fetch user properties]]></log4j:Message>
+    <log4j:Throwable><![CDATA[com.mojang.authlib.exceptions.AuthenticationUnavailableException
+	at com.mojang.authlib.exceptions.MinecraftClientException.toAuthenticationException(MinecraftClientException.java:29)
+	at com.mojang.authlib.services.MinecraftServicesUserApiService.fetchProperties(MinecraftServicesUserApiService.java:172)
+	at net.minecraft.client.Minecraft.lambda$new$1(Minecraft.java:451)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+]]></log4j:Throwable>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.client.Minecraft" timestamp="1793808216739" level="ERROR" thread="Render thread">
+    <log4j:Message><![CDATA[Failed to create backend OpenGL]]></log4j:Message>
+    <log4j:Throwable><![CDATA[com.mojang.renderpearl.api.device.BackendCreationException: Failed to create window for OpenGL context: Couldn't find matching GLX visual
+	at com.mojang.renderpearl.backend.opengl.GlDevice.<init>(GlDevice.java:83)
+	at com.mojang.renderpearl.backend.opengl.GlBackend.createDevice(GlBackend.java:68)
+	at net.minecraft.client.Minecraft.<init>(Minecraft.java:533)
+	at net.minecraft.client.main.Main.main(Main.java:278)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at launcher.entry.Main.main(Unknown Source)
+]]></log4j:Throwable>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.client.Minecraft" timestamp="1793808216744" level="ERROR" thread="Render thread">
+    <log4j:Message><![CDATA[Failed to create backend Vulkan]]></log4j:Message>
+    <log4j:Throwable><![CDATA[com.mojang.renderpearl.api.device.BackendCreationException: Vulkan is not supported: Installed Vulkan doesn't implement the VK_KHR_surface extension
+	at com.mojang.renderpearl.backend.vulkan.VulkanBackend.loadLibrary(VulkanBackend.java:69)
+	at net.minecraft.client.Minecraft.<init>(Minecraft.java:530)
+	at net.minecraft.client.main.Main.main(Main.java:278)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at launcher.entry.Main.main(Unknown Source)
+]]></log4j:Throwable>
+  </log4j:Event>
+  <log4j:Event logger="net.minecraft.client.main.Main" timestamp="1793808269264" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Failed to create window: ]]></log4j:Message>
+    <log4j:Throwable><![CDATA[com.mojang.blaze3d.platform.Window$WindowInitFailed: No supported graphics backend was found.
+
+- Tried OpenGL: 
+  Failed to create window for OpenGL context: Couldn't find matching GLX visual
+
+- Tried Vulkan: 
+  Vulkan is not supported: Installed Vulkan doesn't implement the VK_KHR_surface extension
+
+Please make sure you have up-to-date drivers (see aka.ms/mcdriver for instructions).
+	at net.minecraft.client.Minecraft.<init>(Minecraft.java:554)
+	at net.minecraft.client.main.Main.main(Main.java:278)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at launcher.entry.Main.main(Unknown Source)
+]]></log4j:Throwable>
+  </log4j:Event>

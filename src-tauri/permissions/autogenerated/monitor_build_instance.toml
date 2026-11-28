@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-monitor-build-instance"
+description = "Enables the monitor_build_instance command without any pre-configured scope."
+commands.allow = ["monitor_build_instance"]
+
+[[permission]]
+identifier = "deny-monitor-build-instance"
+description = "Denies the monitor_build_instance command without any pre-configured scope."
+commands.deny = ["monitor_build_instance"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-fav-share"
+description = "Enables the mods_fav_share command without any pre-configured scope."
+commands.allow = ["mods_fav_share"]
+
+[[permission]]
+identifier = "deny-mods-fav-share"
+description = "Denies the mods_fav_share command without any pre-configured scope."
+commands.deny = ["mods_fav_share"]

@@ -1,0 +1,215 @@
+// Links from the website into the launcher. The core reads `fenek://` links
+// (src-tauri/src/site_link.rs); here the interface checks what it takes from the core
+// once more, and reads a page address of the site pasted into a search field.
+import type { ModsKind, SiteLink } from './contracts';
+import { sharedServerOf, type SharedServer } from './serverShare';
+import { SITE_LANG_PATHS, sitePageUrl } from './sitePage';
+
+/** A catalog slug as the site writes it (site/src/catalog.ts `SLUG`). */
+const SLUG = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+
+/** The site's address part for each kind (site/src/catalog.ts `KIND_PATH`). */
+const KIND_OF_PATH: Readonly<Record<string, ModsKind>> = {
+  mod: 'mod',
+  modpack: 'modpack',
+  resourcepack: 'resourcepack',
+  shader: 'shader',
+  datapack: 'datapack',
+  map: 'world',
+};
+
+const KINDS: readonly ModsKind[] = Object.values(KIND_OF_PATH);
+
+/** The site's hosts whose page addresses open in the launcher. */
+const HOSTS = new Set(['fenek.to', 'www.fenek.to']);
+
+/** The site's languages: the first part of a page address, except for the source language, whose
+ * pages are at the root (`/en/` in an older address). */
+const LANGS = SITE_LANG_PATHS;
+
+/** Longer text is not read as an address. */
+const MAX_TEXT = 300;
+
+/** Whether a value from the core is a link the interface opens. */
+export function isSiteLink(value: unknown): value is SiteLink {
+  if (value === null || typeof value !== 'object') return false;
+  const { kind, slug } = value as { kind?: unknown; slug?: unknown };
+  return (
+    typeof kind === 'string' &&
+    (KINDS as readonly string[]).includes(kind) &&
+    typeof slug === 'string' &&
+    SLUG.test(slug)
+  );
+}
+
+/** The server a link from the core opens (`fenek://server/<number>`), or null.
+ * A link to play on a catalog server (`fenek://play/<number>`) opens its
+ * card too, where Play offers its builds. */
+export function serverLinkOf(value: unknown): SharedServer | null {
+  if (value === null || typeof value !== 'object') return null;
+  const { kind, slug } = value as { kind?: unknown; slug?: unknown };
+  if (typeof slug !== 'string') return null;
+  if (kind === 'server') return sharedServerOf(slug);
+  const server = kind === 'play' ? sharedServerOf(slug) : null;
+  return server?.kind === 'listing' ? server : null;
+}
+
+/** What a link to play on a catalog server asks (`fenek://play/<n>[/<b>]?from=`). */
+export interface PlayLink {
+  /** The catalog server's number. */
+  server: string;
+  /** The build's number on its card; null for the main one. */
+  build: number | null;
+  /** Where it was put, for the server's owners: a word of the list, else `link`. */
+  from: string;
+}
+
+/** The play a link from the core asks, or null. */
+export function playLinkOf(value: unknown): PlayLink | null {
+  if (value === null || typeof value !== 'object') return null;
+  const { kind, slug, build, from } = value as Record<string, unknown>;
+  if (kind !== 'play' || typeof slug !== 'string') return null;
+  const server = sharedServerOf(slug);
+  if (server?.kind !== 'listing') return null;
+  const n = typeof build === 'number' && Number.isInteger(build) && build >= 1 && build <= 4;
+  return {
+    server: server.id,
+    build: n ? build : null,
+    from: typeof from === 'string' && /^[a-z]{1,16}$/.test(from) ? from : 'link',
+  };
+}
+
+/** An installation's id as the core makes it: a lowercase hyphenated UUID. */
+const INSTANCE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** What an installation's link asks: a shortcut's or a Steam tile's. */
+export interface InstanceLink {
+  instanceId: string;
+  /** Start its game: the core says so only for its own shortcut or a tile. */
+  start: boolean;
+  from: 'shortcut' | 'steam';
+}
+
+/** The installation a link from the core opens or starts (`fenek://instance/<id>`,
+ * `--instance <id>`), or null. */
+export function instanceLinkOf(value: unknown): InstanceLink | null {
+  if (value === null || typeof value !== 'object') return null;
+  const { kind, slug, start, from } = value as Record<string, unknown>;
+  if (kind !== 'instance' || typeof slug !== 'string' || !INSTANCE_ID.test(slug)) return null;
+  return { instanceId: slug, start: start === true, from: from === 'steam' ? 'steam' : 'shortcut' };
+}
+
+/** The screens a help guide on the site opens (`fenek://open/<screen>`,
+ * src-tauri/src/site_link.rs SCREENS). */
+export const OPEN_SCREENS = [
+  'installations',
+  'new-installation',
+  'installation-settings',
+  'mods',
+  'accounts',
+  'worlds',
+  'skins',
+  'servers',
+  'friends',
+  'settings',
+  'settings-feed',
+  'settings-privacy',
+  'settings-voice',
+  'themes',
+  'earn',
+  'backups',
+  // The big screen, and the launcher's own Steam tile.
+  'big-screen',
+] as const;
+export type OpenScreen = (typeof OPEN_SCREENS)[number];
+
+/** The screen a link from the core opens (`fenek://open/<screen>`), or null. */
+export function openScreenOf(value: unknown): OpenScreen | null {
+  if (value === null || typeof value !== 'object') return null;
+  const { kind, slug } = value as { kind?: unknown; slug?: unknown };
+  if (kind !== 'open' || typeof slug !== 'string') return null;
+  return OPEN_SCREENS.find((screen) => screen === slug) ?? null;
+}
+
+/** A pack's code as the core passes it (`mods::share`): eight symbols, no 0/O, 1/I/L. */
+export const SHARE_CODE = /^[2-9A-HJKMNP-Z]{8}$/;
+
+/** The code a link from the core opens (`fenek://share/<code>`), or null. */
+export function shareLinkOf(value: unknown): string | null {
+  if (value === null || typeof value !== 'object') return null;
+  const { kind, slug } = value as { kind?: unknown; slug?: unknown };
+  return kind === 'share' && typeof slug === 'string' && SHARE_CODE.test(slug) ? slug : null;
+}
+
+/** A code as the player types or pastes it, as kept; null for anything else. */
+export function readShareCode(text: string): string | null {
+  const trimmed = text.trim();
+  if (trimmed.length > 120) return null;
+  let slug = /^fenek:\/\/share\/([^/]+)\/?$/i.exec(trimmed)?.[1] ?? null;
+  if (slug === null && trimmed.includes('/')) {
+    const parts = sitePathOf(trimmed);
+    slug = parts?.[2] === 'share' ? (parts[3] ?? null) : null;
+  }
+  const code = (slug ?? trimmed).replace(/[\s-]/g, '').toUpperCase();
+  return SHARE_CODE.test(code) ? code : null;
+}
+
+/** The site's page of a code (`/share/{code}/`, under `/<tag>/` in the other
+ * languages), which a friend without the launcher can open too; in the interface's
+ * language when the site has it. */
+export function sharePageOf(code: string, lang: string): string {
+  return sitePageUrl(lang, `share/${shownShareCode(code)}`);
+}
+
+/** A code as the player sees it: `K7QM-3XRP`. */
+export function shownShareCode(code: string): string {
+  return `${code.slice(0, 4)}-${code.slice(4)}`;
+}
+
+function linkOf(path: string, slug: string | undefined): SiteLink | null {
+  const kind = Object.hasOwn(KIND_OF_PATH, path) ? KIND_OF_PATH[path] : undefined;
+  if (kind === undefined || slug === undefined || !SLUG.test(slug)) return null;
+  return { kind, slug };
+}
+
+/**
+ * A project page of the site pasted or typed into a search field: its address
+ * (`https://fenek.to/<tag>/mod/sodium-extra/`, `fenek.to/mod/sodium-extra` in the source language, also
+ * without `https://` or the closing slash, with a `#part` or a `?query`), or the
+ * launcher's own link
+ * (`fenek://mod/sodium-extra`). Null for anything else, which is searched as words.
+ */
+export function siteLinkOf(text: string): SiteLink | null {
+  const trimmed = text.trim();
+  if (trimmed.length === 0 || trimmed.length > MAX_TEXT || /\s/.test(trimmed)) return null;
+  const own = /^fenek:\/\/([a-z]+)\/([^/]+)\/?$/i.exec(trimmed);
+  if (own !== null) return linkOf(own[1] ?? '', own[2]);
+  const parts = sitePathOf(trimmed);
+  return parts === null ? null : linkOf(parts[2] ?? '', parts[3]);
+}
+
+/** The path of a page of the site, `['', lang, kind, slug]` (the source language when the address
+ * has no language); null for any other address. */
+function sitePathOf(trimmed: string): string[] | null {
+  let url: URL;
+  try {
+    url = new URL(/^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`);
+  } catch {
+    return null;
+  }
+  if (
+    (url.protocol !== 'https:' && url.protocol !== 'http:') ||
+    url.username !== '' ||
+    url.password !== '' ||
+    url.port !== '' ||
+    !HOSTS.has(url.hostname)
+  ) {
+    return null;
+  }
+  const parts = url.pathname.replace(/\/$/, '').split('/');
+  if (parts.length === 3 && parts[0] === '' && !LANGS.has(parts[1] ?? '')) {
+    parts.splice(1, 0, 'en');
+  }
+  if (parts.length !== 4 || parts[0] !== '' || !LANGS.has(parts[1] ?? '')) return null;
+  return parts;
+}

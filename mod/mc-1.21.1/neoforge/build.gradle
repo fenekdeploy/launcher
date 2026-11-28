@@ -1,0 +1,60 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+// NeoForge runs with Mojang's names, and 1.20.5 (FML 3) has all the entry point uses: one
+// jar for 1.20.5 to 1.21.1.
+base {
+    archivesName = "fenekskins-neoforge-1.20.5-1.21.1"
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+sourceSets.main {
+    java.srcDir "${rootDir}/core/src/main/java"
+    java.srcDir "${projectDir}/../common/src/main/java"
+    resources.srcDir "${projectDir}/../common/src/main/resources"
+    // "Stop the broken thing", on only with -Dfenekskins.guard.
+    java.srcDir "${rootDir}/guard/mojang/java"
+    java.srcDir "${rootDir}/guard/bound/java"
+    java.srcDir "${rootDir}/guard/index/java"
+    resources.srcDir "${rootDir}/guard/mojang/resources"
+}
+
+neoForge {
+    version = neoforge_version
+    mods {
+        fenekskins {
+            sourceSet sourceSets.main
+        }
+    }
+    runs {
+        client {
+            client()
+            if (project.hasProperty('skinsApi')) {
+                systemProperty 'fenekskins.api', project.property('skinsApi').toString()
+            }
+            if (project.hasProperty('devNick')) {
+                programArguments.addAll '--username', project.property('devNick').toString()
+            }
+            if (project.hasProperty('devServer')) {
+                programArguments.addAll '--quickPlayMultiplayer', project.property('devServer').toString()
+            }
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand version: project.version
+    }
+}

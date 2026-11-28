@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-monitor-categories"
+description = "Enables the monitor_categories command without any pre-configured scope."
+commands.allow = ["monitor_categories"]
+
+[[permission]]
+identifier = "deny-monitor-categories"
+description = "Denies the monitor_categories command without any pre-configured scope."
+commands.deny = ["monitor_categories"]

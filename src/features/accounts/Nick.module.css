@@ -1,0 +1,114 @@
+/* The nick window: the head beside one field, one line under it, the free nicks
+   as pills, a quiet line before the buttons. */
+.form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.now {
+  margin: 0;
+  font-weight: 600;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+}
+
+/* The head sits beside the input, below the label. */
+.head {
+  margin-block-start: calc(var(--font-size-sm) * 1.4 + var(--space-1));
+}
+
+.entry {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.input {
+  inline-size: 100%;
+  font-size: var(--font-size-md);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 1.4em;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.line > svg {
+  flex: none;
+}
+
+.good {
+  color: var(--color-success-text);
+  font-weight: 600;
+}
+
+.bad {
+  color: var(--color-danger-text);
+}
+
+.quiet {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.ideas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* As the skins' choices (Skins.module.css .chip). */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.chip:hover:not(:disabled) {
+  background: var(--color-neutral-bg);
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  font-weight: 600;
+}
+
+.chip:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}

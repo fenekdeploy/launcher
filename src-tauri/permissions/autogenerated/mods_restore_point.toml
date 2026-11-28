@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-restore-point"
+description = "Enables the mods_restore_point command without any pre-configured scope."
+commands.allow = ["mods_restore_point"]
+
+[[permission]]
+identifier = "deny-mods-restore-point"
+description = "Denies the mods_restore_point command without any pre-configured scope."
+commands.deny = ["mods_restore_point"]

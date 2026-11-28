@@ -1,0 +1,62 @@
+/* Concept A's notice: a tinted ground, the tone's icon at the inline start, no side bar. */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.625rem var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+}
+
+.icon {
+  margin-block-start: 1px;
+}
+
+/* The text keeps block flow: words and inline parts run on as one paragraph. */
+.text {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.info {
+  background: var(--color-info-bg);
+  color: var(--color-info-text);
+}
+
+.warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+/* With small buttons: the icon and the first line of text sit at the buttons' middle
+   (a small button is 2rem high), and the buttons wrap under the text when narrow. */
+.withActions {
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
+}
+
+.withActions .icon {
+  margin-block-start: calc((2rem - 18px) / 2);
+}
+
+.withActions .text {
+  flex: 1 1 20rem;
+  padding-block: calc((2rem - var(--font-size-sm) * var(--line-height)) / 2);
+}
+
+.withActions .text > p {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}

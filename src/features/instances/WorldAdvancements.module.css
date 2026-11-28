@@ -1,0 +1,223 @@
+/* A world's advancements: a block in its details and the dialog of all. */
+.block {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.head,
+.overall,
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.overall {
+  flex-wrap: nowrap;
+  margin-block-end: var(--space-2);
+}
+
+.bar {
+  flex: 1;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.sub {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-3);
+  padding-block-start: var(--space-3);
+  container-type: inline-size;
+}
+
+/* `display` above would show the panels of the other tabs as empty space. */
+.panel[hidden] {
+  display: none;
+}
+
+.grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* An opened list of parts makes its card taller, not its neighbour. */
+  align-items: start;
+}
+
+@container (max-width: 34rem) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  block-size: 100%;
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-solid);
+}
+
+.picture {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+}
+
+.picture img {
+  inline-size: 2rem;
+  block-size: 2rem;
+  image-rendering: pixelated;
+}
+
+/* Not taken yet: the picture in grey, as the game shows it. */
+.mutedPicture img {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.tabIcon {
+  inline-size: 1rem;
+  block-size: 1rem;
+  image-rendering: pixelated;
+}
+
+.words {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.titleLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.description,
+.parts {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.parts {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The parts left of one with many: a count that opens the list. */
+.left > summary {
+  inline-size: fit-content;
+}
+
+.leftLink {
+  margin-inline-start: var(--space-2);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-sm);
+}
+
+/* A card with its list open keeps its picture at the top. */
+.card:has(.left[open]) {
+  align-items: flex-start;
+}
+
+.noIcon {
+  inline-size: 1rem;
+  block-size: 1rem;
+  flex: none;
+}
+
+.leftList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.leftList li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.done {
+  flex: none;
+  color: var(--color-accent-text);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: var(--space-3);
+}
+
+/* The offer to move advancements from another nick. */
+.offer {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.offer p {
+  margin: 0;
+}
+
+.offerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

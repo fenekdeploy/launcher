@@ -1,0 +1,1281 @@
+{
+  "about": "Hashes of the launcher catalogs' sections a judge passed (site/scripts/words.mjs).",
+  "pages": {
+    "launcher/errors/_": {
+      "hash": "794ee0cda2d2c9fa",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/errors/A": {
+      "hash": "a75f0b544d1c4a1c",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-27"
+    },
+    "launcher/errors/B": {
+      "hash": "47c57716afa6dc6d",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/errors/C": {
+      "hash": "d58744687165cb71",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-27"
+    },
+    "launcher/errors/D": {
+      "hash": "6b3b84bc4d5518fc",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-27"
+    },
+    "launcher/errors/E": {
+      "hash": "105c96058c67f2ad",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/errors/F": {
+      "hash": "17d156e1639071d7",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/errors/G": {
+      "hash": "2a668d9ef748f7a7",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/errors/I": {
+      "hash": "824223c51ce9934d",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-27"
+    },
+    "launcher/errors/J": {
+      "hash": "1412a94fc1ca0b47",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/errors/L": {
+      "hash": "76e71225b7aa2bb2",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-27"
+    },
+    "launcher/errors/M": {
+      "hash": "d98dc98acc2fa0b8",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-26"
+    },
+    "launcher/errors/N": {
+      "hash": "27549c8d43f431c6",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-27"
+    },
+    "launcher/errors/O": {
+      "hash": "2de9fcee0736986a",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/errors/P": {
+      "hash": "c15b43c27bee37c8",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-27"
+    },
+    "launcher/errors/R": {
+      "hash": "9d273e9320deff08",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-27"
+    },
+    "launcher/errors/S": {
+      "hash": "7e8c01fe1f8a1c99",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-27"
+    },
+    "launcher/errors/T": {
+      "hash": "4b1201cee695daf9",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-27"
+    },
+    "launcher/errors/U": {
+      "hash": "ff5efe97c5066e5e",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/errors/V": {
+      "hash": "1e4e773308633aef",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/errors/W": {
+      "hash": "386eb82d870b2e09",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-27"
+    },
+    "launcher/errors/X": {
+      "hash": "0f2a2590685fb0ec",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/errors/Y": {
+      "hash": "b23ae9b9e5704aed",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.about": {
+      "hash": "40412a9299b22141",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-27"
+    },
+    "launcher/ui.accounts": {
+      "hash": "a0238b66fdc96cf6",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.accounts.hero": {
+      "hash": "345e32b203c514ad",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.accounts.installPlayers": {
+      "hash": "1621e63d61e7e6a8",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.accounts.launcherProblems": {
+      "hash": "0d672c1b4eae2e72",
+      "by": "gemini-4-argon (translations after merge)",
+      "on": "2026-11-27"
+    },
+    "launcher/ui.accounts.nick": {
+      "hash": "4f35b0173e5f37d7",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.accounts.skins": {
+      "hash": "b021bb04850ee7bc",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.accounts.ways": {
+      "hash": "f781fb75206b7257",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.accountSafety": {
+      "hash": "068a418958a2e76d",
+      "by": "gemini-4-argon (translations after merge)",
+      "on": "2026-11-27"
+    },
+    "launcher/ui.accountView": {
+      "hash": "2af82fd7fffd6327",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-26"
+    },
+    "launcher/ui.activity": {
+      "hash": "7ec16959a572f0ca",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.advancements": {
+      "hash": "9cc42381fae77309",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.appMenu": {
+      "hash": "96d5883f9a69fc92",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.backups": {
+      "hash": "fe4c2110ea8abda8",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.bigScreen": {
+      "hash": "9caedf7f5a5b0033",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.bootstrap": {
+      "hash": "5d76a0505c84e5a4",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.brand": {
+      "hash": "a6d7ab12a18165e2",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.console": {
+      "hash": "cd9845bea9ea6eed",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.crash": {
+      "hash": "e567978666d8bef4",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.crash.actions": {
+      "hash": "4f66a4c8c20c4e00",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.crash.changes": {
+      "hash": "ae769be9b8e42260",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.crash.guard": {
+      "hash": "c947296e37a999fe",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.crash.helper": {
+      "hash": "56b21c169c965c62",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.crash.kinds": {
+      "hash": "51ac4e38f49b14b3",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.crash.search": {
+      "hash": "d8602de2703e8077",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.createForm": {
+      "hash": "7b8af72558ef9039",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.dates": {
+      "hash": "679f685a5557f77d",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.deleteInstance": {
+      "hash": "9d9b776ade87826a",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.details": {
+      "hash": "8efec6cdeb7f3df4",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.devBuildTag": {
+      "hash": "e7aecc3e5ed5ad52",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.diagnostics": {
+      "hash": "5de23ee114456283",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.dialogClose": {
+      "hash": "f431e4376697c24e",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-24"
+    },
+    "launcher/ui.downloads": {
+      "hash": "9099b89528648b47",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.duplicateInstance": {
+      "hash": "855beb017cb397f0",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.earn": {
+      "hash": "85dbfd0f08f8fe31",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.earn.cabinet": {
+      "hash": "6882d52862fa055a",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.earn.channels": {
+      "hash": "3be8ac7ee22a88a5",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.earn.kinds": {
+      "hash": "d29c7a345e49ebaa",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.earn.link": {
+      "hash": "b35ccf9cfaf7b131",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.earn.next": {
+      "hash": "9fd49110440d992d",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.earn.payout": {
+      "hash": "303713ea5b5a7be9",
+      "by": "gemini-4-argon (translations after merge)",
+      "on": "2026-11-27"
+    },
+    "launcher/ui.earn.payouts": {
+      "hash": "2cfac0e2f8b267ef",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.earn.rulesPage": {
+      "hash": "520ffffbb9c450d7",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.earn.videos": {
+      "hash": "abc18cc31f77b605",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.earn.welcome": {
+      "hash": "7a7664e78adea3cd",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.errorCodes": {
+      "hash": "b893f8bb9cde2ebb",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.feed": {
+      "hash": "3459fc6958f15718",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-26"
+    },
+    "launcher/ui.feed.events": {
+      "hash": "c325489717c27a04",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.feed.filter": {
+      "hash": "6045049719f7fae2",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.feed.friends": {
+      "hash": "899eec142a68688a",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.feed.kinds": {
+      "hash": "af5af5fc9f10cc47",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-26"
+    },
+    "launcher/ui.feed.memories": {
+      "hash": "27a950c5ec952ff2",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.feed.ours": {
+      "hash": "b5fb43d11ccc53f6",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.feed.outages": {
+      "hash": "85f73db5474544ad",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.feed.places": {
+      "hash": "66249a44ede613a8",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.feed.problems": {
+      "hash": "5b5aefd15bf6eb44",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.feed.serverAd": {
+      "hash": "9bc89b91ee0dde6e",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.feed.updates": {
+      "hash": "9723dccc9520318f",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.feed.waits": {
+      "hash": "c8768cb209cab06a",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.feed.week": {
+      "hash": "f5f4287039b1c707",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.feed.worlds": {
+      "hash": "7124c285eb7a68f8",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.feedSettings": {
+      "hash": "89cc1745accfa30f",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-26"
+    },
+    "launcher/ui.foundation": {
+      "hash": "47ff779baf8a82b9",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.friends": {
+      "hash": "b8736b7867727996",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.friends.benefits": {
+      "hash": "20ca2dc07b9ac976",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.friends.favFolder": {
+      "hash": "89ee5a7ef72ec15d",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.friends.first": {
+      "hash": "6bbfd317e16da373",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.friends.mc": {
+      "hash": "b165df7f23d270a9",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.friends.pack": {
+      "hash": "327ddee1159a609e",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.friends.problems": {
+      "hash": "fbbaffbae4c53cb9",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.friends.shot": {
+      "hash": "2984c52c08760437",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.friends.tabs": {
+      "hash": "e178e694877ac9f9",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.fromComputer": {
+      "hash": "c9a532bee75c2eff",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.gallery": {
+      "hash": "dfad17eba4bda040",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.gamepad": {
+      "hash": "07919d195aa5f7a4",
+      "by": "gemini-4-argon",
+      "on": "2026-11-27"
+    },
+    "launcher/ui.gameVersion": {
+      "hash": "12a462e497e1dce0",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-26"
+    },
+    "launcher/ui.harness": {
+      "hash": "c22ee5089358df5d",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.helpTip": {
+      "hash": "bc7f45af83cea67a",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.helpTipFor": {
+      "hash": "73fd2463027da0b7",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.independentNotice": {
+      "hash": "8354c1228b4ec431",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.install": {
+      "hash": "81ec6e037a78778f",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.installIcons": {
+      "hash": "eb65bfabf5550b86",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.installIcons.grounds": {
+      "hash": "5599697bb0509cd9",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.installIcons.names": {
+      "hash": "b7b06112fbcf62e4",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.instances": {
+      "hash": "4890cab578f458d0",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.instanceSettings": {
+      "hash": "a49331e39e96ae7c",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.instanceShortcut": {
+      "hash": "49f05f05fd2e90ba",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.keyConflicts": {
+      "hash": "3c2f794b70c5ac1c",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.loaders": {
+      "hash": "d85158b75691e6f2",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.logShare": {
+      "hash": "86ffd05b358e261c",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.memory": {
+      "hash": "310a4427d19b6759",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.metered": {
+      "hash": "752a9f50428ce100",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.mirror": {
+      "hash": "93327fc8a749fcd4",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.mods": {
+      "hash": "9d25f2876e3310d7",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.mods.add": {
+      "hash": "289c5bc8bbe9149c",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.mods.bringIn": {
+      "hash": "168b910598ca6f94",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.mods.catalog": {
+      "hash": "cab422873866cc94",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.mods.changes": {
+      "hash": "2d5e0061c601bdb2",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.mods.code": {
+      "hash": "5d04b3b0acb75ccd",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.mods.content": {
+      "hash": "2ae94f3f04504335",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.mods.favs": {
+      "hash": "a84da7670b24c80c",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.mods.launchCheck": {
+      "hash": "0aeda232b74c2869",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.mods.link": {
+      "hash": "c9d6d969071c7c82",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.mods.links": {
+      "hash": "871fcd2fbf75cca4",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.mods.loaderNames": {
+      "hash": "de3f7a90d77176a8",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.mods.pack": {
+      "hash": "99a90a075a893837",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.mods.packUpdate": {
+      "hash": "ecc9b2c424b7b51d",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.mods.problems": {
+      "hash": "5259517a283835b0",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.mods.project": {
+      "hash": "cbbc830c7106e861",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-27"
+    },
+    "launcher/ui.mods.requests": {
+      "hash": "e9d42d816584fecb",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.mods.sections": {
+      "hash": "3ab9241fa06ef8c2",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.mods.share": {
+      "hash": "e003a4ebc4315c09",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.mods.sorts": {
+      "hash": "714d50a4e73d9acb",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.mods.sources": {
+      "hash": "622d1360c9e5fef6",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.mods.world": {
+      "hash": "1b84a74bc7087b3e",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.monitor": {
+      "hash": "71b643a688cffbb3",
+      "by": "gemini-4-argon (translations after merge)",
+      "on": "2026-11-27"
+    },
+    "launcher/ui.monitor.add": {
+      "hash": "8f6b6dfd8f9db006",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.monitor.build": {
+      "hash": "e854668c50252043",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.monitor.category": {
+      "hash": "a4bfc46a7d5bc10a",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.monitor.langs": {
+      "hash": "0c21805f7eb00749",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.monitor.mine": {
+      "hash": "42297aa421dad37b",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.monitor.problems": {
+      "hash": "fcbd7e239698c766",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.moveToApplications": {
+      "hash": "0124c85233cc57c0",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.native.advancedLaunch": {
+      "hash": "9b842e5808cac070",
+      "by": "gemini-4-argon",
+      "on": "2026-11-27"
+    },
+    "launcher/ui.native.dialogs": {
+      "hash": "a50b7ddf22f6e1e9",
+      "by": "gemini-4-argon",
+      "on": "2026-11-26"
+    },
+    "launcher/ui.native.discord": {
+      "hash": "81d73cd2ab1ddd62",
+      "by": "gemini-4-argon",
+      "on": "2026-11-26"
+    },
+    "launcher/ui.native.feed": {
+      "hash": "0863de2b387915be",
+      "by": "gemini-4-argon",
+      "on": "2026-11-26"
+    },
+    "launcher/ui.native.files": {
+      "hash": "b1be783b1e624c3d",
+      "by": "gemini-4-argon",
+      "on": "2026-11-27"
+    },
+    "launcher/ui.native.friends": {
+      "hash": "ecb27648b9ae0841",
+      "by": "gemini-4-argon",
+      "on": "2026-11-26"
+    },
+    "launcher/ui.native.journal": {
+      "hash": "8d96c16b534e760e",
+      "by": "gemini-4-argon",
+      "on": "2026-11-26"
+    },
+    "launcher/ui.native.packaging": {
+      "hash": "3982d43f95b292cc",
+      "by": "gemini-4-argon",
+      "on": "2026-11-27"
+    },
+    "launcher/ui.native.phoneControls": {
+      "hash": "31fd2584e69a4cf8",
+      "by": "gemini-4-argon",
+      "on": "2026-11-27"
+    },
+    "launcher/ui.native.phoneEditor": {
+      "hash": "735d5f5553fef9b0",
+      "by": "gemini-4-argon",
+      "on": "2026-11-27"
+    },
+    "launcher/ui.native.phoneGamepad": {
+      "hash": "161e1f89445bd077",
+      "by": "gemini-4-argon",
+      "on": "2026-11-27"
+    },
+    "launcher/ui.native.phoneSettings": {
+      "hash": "115026f082284ddd",
+      "by": "gemini-4-argon",
+      "on": "2026-11-27"
+    },
+    "launcher/ui.native.tray": {
+      "hash": "7015e94166a0b230",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-27"
+    },
+    "launcher/ui.native.worlds": {
+      "hash": "b1b51826b41fd28a",
+      "by": "gemini-4-argon",
+      "on": "2026-11-26"
+    },
+    "launcher/ui.nav": {
+      "hash": "d58156ea2267130d",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.network": {
+      "hash": "d211e5a5f151f5e5",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.padKeyboard": {
+      "hash": "448255070dd95912",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.padMode": {
+      "hash": "f1f3f31b3449d184",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.palette": {
+      "hash": "2bd247d1122ecb84",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.parental": {
+      "hash": "f9572ec5636ff6f3",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.phoneFiles": {
+      "hash": "120a2f51ac682271",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.phoneSignIn": {
+      "hash": "86fcfa94885b6a2d",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.privacy": {
+      "hash": "5a20059411f29697",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.quests": {
+      "hash": "207e6405babd21eb",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.quit": {
+      "hash": "e0ed22dc8b74610d",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.refreshing": {
+      "hash": "c20af02e5bdad318",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.reports": {
+      "hash": "fe337adc13f4fa69",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.reviews": {
+      "hash": "b3048006bebe4f42",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.rtx": {
+      "hash": "d194fddc41dd3750",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.runs": {
+      "hash": "dfa9b925b930fbc9",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.sandboxIntro": {
+      "hash": "6e62aadffc4cad8e",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.serverPack": {
+      "hash": "d3716df120ca0360",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.serverRoute": {
+      "hash": "45b09b7d3a8e620b",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.servers": {
+      "hash": "6e075b287d86e86d",
+      "by": "gemini-4-argon (translations after merge)",
+      "on": "2026-11-27"
+    },
+    "launcher/ui.settings": {
+      "hash": "2a51145c27c5aca7",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.settings.advancedLaunch": {
+      "hash": "627f5bfbdb88893b",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.settings.closeWindows": {
+      "hash": "227054ee405c019a",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.settings.closeWindowsMac": {
+      "hash": "0acf60923537ecb3",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.settings.dataFolder": {
+      "hash": "640beb109b58eb1f",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.settings.dataPlace": {
+      "hash": "a6ef50c9d8220bb0",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.settings.duringGameModes": {
+      "hash": "9feeaa9ac5a45d25",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.settings.gameSettings": {
+      "hash": "4e867e62f30e052a",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.settings.inBackgrounds": {
+      "hash": "7b1ff887ee7265e8",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.settings.instanceJava": {
+      "hash": "a44efdce871534fd",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.settings.instanceLoader": {
+      "hash": "d7586b146727c00b",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.settings.javaProviderHints": {
+      "hash": "6a3d7dd87bcc6bde",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.settings.javaProviders": {
+      "hash": "66407aa02a81e642",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.settings.javaShort": {
+      "hash": "f67b8afcf03d5c44",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.settings.languages": {
+      "hash": "e7a382592babba81",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.settings.leave": {
+      "hash": "24ed3c9505a67a7e",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.settings.phoneJava": {
+      "hash": "e8d679d10e98dc38",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.settings.reset": {
+      "hash": "6ce01bb4bfcc38fe",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.settings.sectionHints": {
+      "hash": "4080101b39b82bd1",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.settings.sections": {
+      "hash": "db0a2a60326e16f2",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.settings.startViews": {
+      "hash": "664a235664a9a77a",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.settings.themes": {
+      "hash": "8b7e2dc948dbf9b7",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.sharedSettings": {
+      "hash": "adc3f107b6688c1b",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.siteLinks": {
+      "hash": "423e02ddaee41926",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.smooth": {
+      "hash": "f768976c60832a25",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-27"
+    },
+    "launcher/ui.steam": {
+      "hash": "8829b484d6493bfb",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.storage": {
+      "hash": "98e378b4569b1788",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.sync": {
+      "hash": "ed061a39ae5d3ae6",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.systemInfo": {
+      "hash": "9cea209b1585da3b",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.takeFromComputer": {
+      "hash": "950b0ce3cec02c62",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.testProfileTag": {
+      "hash": "2b21bdfb6c57e21f",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.themes": {
+      "hash": "58d5b68ea75804b7",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.toPhone": {
+      "hash": "aa3b1c3f4adc055a",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.touch": {
+      "hash": "09655f57d1f36ef8",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.undoChange": {
+      "hash": "f02aa155a8d222bd",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.units": {
+      "hash": "50f1906a3d81ab12",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.unsaved": {
+      "hash": "21ad7bd3beebcfa2",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.updates": {
+      "hash": "42a6f2e5e218e05f",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.voice": {
+      "hash": "f4a2c3d81cdae7a4",
+      "by": "gemini-4-argon",
+      "on": "2026-11-27"
+    },
+    "launcher/ui.welcome": {
+      "hash": "7edf0d9fac41ed79",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.windowTitles": {
+      "hash": "213706f986204d42",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-27"
+    },
+    "launcher/ui.worlds": {
+      "hash": "e6c70da9f5be7632",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.activity": {
+      "hash": "f10de7c1fd958b4e",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.check": {
+      "hash": "b11e1dbd19ff3433",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.code": {
+      "hash": "7088bac4931e0d47",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.consent": {
+      "hash": "c2b66044f19db608",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.devices": {
+      "hash": "40f53547c9c793f8",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.form": {
+      "hash": "7aa37022d39af80e",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.friendsNow": {
+      "hash": "24622a7de13b119c",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.guest": {
+      "hash": "ab8188a1f7a7a7c7",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.hosting": {
+      "hash": "167cd1fb7930351a",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.import": {
+      "hash": "6b01c88ca6364ff3",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.invite": {
+      "hash": "26596f023b8f353e",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.local": {
+      "hash": "fb2bd2cc425f6bee",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.manage": {
+      "hash": "00fcac1123116889",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.map": {
+      "hash": "da46b8dd10bd6c80",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.memberPath": {
+      "hash": "2d6b42d4858ab89f",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.privacy": {
+      "hash": "992fa8e297ba05c0",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.problems": {
+      "hash": "3be29ae05327df48",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.refusals": {
+      "hash": "092592298b1d37ea",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.roles": {
+      "hash": "0ffc456eee2a2fce",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.worlds.safety": {
+      "hash": "3e38a8324ef74e64",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.signedOut": {
+      "hash": "c91916a4da0002a6",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.solo": {
+      "hash": "bf3b7ac3e625251a",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.stages": {
+      "hash": "1c1c345900997db6",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.state": {
+      "hash": "10252f197a233d61",
+      "by": "accepted",
+      "on": "2026-11-23",
+      "reason": "Audited and fixed in stage 4 of the translation plan (#1819, #1826, #1830): Sonnet judged every key, Opus and GPT rewrote what it flagged"
+    },
+    "launcher/ui.worlds.tip": {
+      "hash": "ec95676a156a9d4e",
+      "by": "anthropic/claude-sonnet-5.5",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.update": {
+      "hash": "0b0f3800e50ff8f1",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.waiting": {
+      "hash": "4d2eb45e23d473e0",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    },
+    "launcher/ui.worlds.welcome": {
+      "hash": "8e68cc32ea3a6f25",
+      "by": "google/gemini-4-argon (translations after merge)",
+      "on": "2026-11-25"
+    }
+  }
+}

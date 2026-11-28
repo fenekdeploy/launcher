@@ -1,0 +1,117 @@
+/* Settings → Network (concept A). */
+.form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* The two limits side by side, each with its hint under it. */
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3) var(--space-4);
+}
+
+.fields > * {
+  flex: 1 1 14rem;
+}
+
+.number {
+  inline-size: 10rem;
+  max-inline-size: 100%;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.used {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Past the limit: the bar in the danger color (the words say it too). */
+progress.over::-webkit-progress-value {
+  background: var(--color-danger-text);
+}
+
+progress.over::-moz-progress-bar {
+  background: var(--color-danger-text);
+}
+
+/* Each source: its name, its share of the month, its size. */
+.sources {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.sources[hidden] {
+  display: none;
+}
+
+.source,
+.month {
+  display: grid;
+  grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr) 5.625rem;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+/* A month's size under the sources' sizes. */
+.month > .size {
+  grid-column: -2;
+}
+
+.size {
+  color: var(--color-text-muted);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Narrow: the name over its bar and size. */
+@container screen (max-width: 44rem) {
+  .source,
+  .month {
+    grid-template-columns: minmax(0, 1fr) 5.625rem;
+  }
+
+  .source > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The download source and the way to our servers: the choices, then what they mean. */
+.choices {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* The way in use and why, under the ways. */
+.now {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+@media (forced-colors: active) {
+  progress.over::-webkit-progress-value {
+    background: Mark;
+  }
+
+  progress.over::-moz-progress-bar {
+    background: Mark;
+  }
+}

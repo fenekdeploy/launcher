@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-account-safety-remove-adult"
+description = "Enables the account_safety_remove_adult command without any pre-configured scope."
+commands.allow = ["account_safety_remove_adult"]
+
+[[permission]]
+identifier = "deny-account-safety-remove-adult"
+description = "Denies the account_safety_remove_adult command without any pre-configured scope."
+commands.deny = ["account_safety_remove_adult"]

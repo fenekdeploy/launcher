@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-earn-cancel-payout"
+description = "Enables the earn_cancel_payout command without any pre-configured scope."
+commands.allow = ["earn_cancel_payout"]
+
+[[permission]]
+identifier = "deny-earn-cancel-payout"
+description = "Denies the earn_cancel_payout command without any pre-configured scope."
+commands.deny = ["earn_cancel_payout"]

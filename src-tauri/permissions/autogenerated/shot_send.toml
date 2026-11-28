@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-shot-send"
+description = "Enables the shot_send command without any pre-configured scope."
+commands.allow = ["shot_send"]
+
+[[permission]]
+identifier = "deny-shot-send"
+description = "Denies the shot_send command without any pre-configured scope."
+commands.deny = ["shot_send"]

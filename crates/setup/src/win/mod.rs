@@ -1,0 +1,13 @@
+//! The installer's window on Windows.
+#![allow(unsafe_code)]
+
+mod http;
+mod render;
+pub(crate) mod shell;
+mod trust;
+mod uia;
+mod unwork;
+mod window;
+mod work;
+
+pub use window::run;

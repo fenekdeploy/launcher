@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-kept-at"
+description = "Enables the mods_kept_at command without any pre-configured scope."
+commands.allow = ["mods_kept_at"]
+
+[[permission]]
+identifier = "deny-mods-kept-at"
+description = "Denies the mods_kept_at command without any pre-configured scope."
+commands.deny = ["mods_kept_at"]

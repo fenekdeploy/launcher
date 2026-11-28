@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "Trình khởi chạy chỉ dùng micrô khi bạn gọi thoại với bạn bè hoặc kiểm tra micrô.";
+"NSLocalNetworkUsageDescription" = "Trình khởi chạy tìm các thế giới Minecraft trong mạng gia đình của bạn và kết nối trực tiếp để chơi và gọi thoại với bạn bè. Kết nối Internet vẫn hoạt động khi không có quyền này.";

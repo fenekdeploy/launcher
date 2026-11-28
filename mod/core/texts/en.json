@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "5 minutes left",
+  "parental.linkHidden": "[link hidden]",
+  "parental.oneMinuteLeft": "1 minute left",
+  "parental.scamHidden": "Hidden: looks like a scam",
+  "rejoin.back": "You’ll rejoin the world automatically. No need to press anything.",
+  "rejoin.closed": "The host closed the world, or its server crashed too often. Come back when it opens again.",
+  "rejoin.closedTitle": "The world is closed",
+  "rejoin.menu": "Back to menu",
+  "rejoin.title": "The world is restarting…",
+  "rejoin.waited": "Waiting {time}",
+  "rejoin.why": "The world’s server crashed, and the host’s launcher is starting it again.",
+  "shot.copied": "Copied",
+  "shot.copy": "Copy",
+  "shot.copyHint": "Copy the screenshot to paste it into Discord or Telegram",
+  "shot.failed": "That didn’t work",
+  "shot.friend": "To a friend",
+  "shot.friendHint": "Send the screenshot to a friend through the launcher",
+  "shot.silent": "The launcher isn’t responding"
+}

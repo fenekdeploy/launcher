@@ -1,0 +1,8 @@
+# The launcher's own APT repository: it updates with the system.
+# Its key is trusted for this repository only.
+Types: deb
+URIs: https://upd.lapi.sh
+Suites: stable
+Components: main
+Architectures: amd64
+Signed-By: /usr/share/keyrings/launcher-archive-keyring.asc

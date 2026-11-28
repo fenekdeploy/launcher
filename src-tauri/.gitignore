@@ -1,0 +1,5 @@
+/target/
+/gen/schemas
+
+# Our uninstaller, built by the Package workflow into the NSIS package (nsis/hooks.nsh)
+/nsis/launcher-uninstall.exe

@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "Palaidējs izmanto mikrofonu tikai balss zvaniem ar draugiem un mikrofona pārbaudei.";
+"NSLocalNetworkUsageDescription" = "Palaidējs meklē Minecraft pasaules jūsu mājas tīklā un tieši savienojas ar tām, lai jūs varētu spēlēt un sarunāties ar draugiem balss zvanos. Internets darbojas arī bez šīs atļaujas.";

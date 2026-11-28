@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "Zaganjalnik uporablja mikrofon samo za glasovne klice s prijatelji in pri preverjanju mikrofona.";
+"NSLocalNetworkUsageDescription" = "Zaganjalnik poišče svetove Minecraft v vašem domačem omrežju in se z njimi neposredno poveže za igranje in glasovne klice s prijatelji. Internet deluje tudi brez tega dovoljenja.";

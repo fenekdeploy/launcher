@@ -1,0 +1,65 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.19.1'
+}
+
+// One jar for 1.20.2 to 1.21.1: the game layer uses what keeps its intermediary names all
+// through (built against each of them, the classes come out byte for byte the same), and
+// it is Java 17, which 1.20.2 to 1.20.4 run on.
+base {
+    archivesName = "fenekskins-fabric-1.20.2-1.21.1"
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+// The core and the game layer shared by every loader of this version are compiled in.
+sourceSets.main {
+    java.srcDir "${rootDir}/core/src/main/java"
+    java.srcDir "${projectDir}/../common/src/main/java"
+    resources.srcDir "${projectDir}/../common/src/main/resources"
+    // "Stop the broken thing", on only with -Dfenekskins.guard.
+    java.srcDir "${rootDir}/guard/mojang/java"
+    java.srcDir "${rootDir}/guard/bound/java"
+    java.srcDir "${rootDir}/guard/index/java"
+    resources.srcDir "${rootDir}/guard/mojang/resources"
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand version: project.version
+    }
+}
+
+// Local testing: ./gradlew runClient -PskinsApi=http://127.0.0.1:8899 -PdevNick=Tester
+loom {
+    runs {
+        client {
+            if (project.hasProperty('skinsApi')) {
+                vmArg "-Dfenekskins.api=${project.property('skinsApi')}"
+            }
+            if (project.hasProperty('devNick')) {
+                programArgs '--username', project.property('devNick').toString()
+            }
+            // The folder the launcher shares with the mod (rejoin.txt of invites).
+            if (project.hasProperty('devShare')) {
+                vmArg "-Dfenekskins.share=${project.property('devShare')}"
+            }
+            if (project.hasProperty('devServer')) {
+                programArgs '--quickPlayMultiplayer', project.property('devServer').toString()
+            }
+        }
+    }
+}

@@ -1,0 +1,116 @@
+/* The launcher's own keyboard for a gamepad (stage 7): a panel over the foot of
+   the window, the field's text on top, the keys in rows of equal width. */
+.panel {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: var(--space-4);
+  z-index: 60;
+  display: grid;
+  gap: var(--space-3);
+  width: min(46rem, calc(100% - 2 * var(--space-4)));
+  margin-inline: auto;
+  padding: var(--space-4);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-text);
+}
+
+.line {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-sm);
+}
+
+.name {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.name:empty {
+  display: none;
+}
+
+.value {
+  min-height: 1.5em;
+  font-size: var(--font-size-lg);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-inline: 1px;
+  vertical-align: text-bottom;
+  background: var(--color-accent);
+}
+
+.keys {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.key {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 2.75rem;
+  display: inline-grid;
+  place-content: center;
+  padding: 0 var(--space-1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-md);
+  cursor: pointer;
+}
+
+.key:hover {
+  background: var(--color-hover);
+}
+
+.key[aria-pressed='true'] {
+  background: var(--color-selected);
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.key:disabled {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.wide {
+  flex-grow: 1.5;
+}
+
+.space {
+  flex-grow: 4;
+}
+
+.done {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.done:hover {
+  background: var(--color-accent-hover);
+}
+
+/* Over the gamepad's hints row, which stays readable under it. */
+:global(html[data-pad='on']) .panel {
+  inset-block-end: calc(var(--space-4) + 2.5rem);
+}

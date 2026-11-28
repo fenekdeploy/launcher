@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "ランチャーがマイクを使うのは、フレンドとの音声通話中とマイクのテスト時だけです。";
+"NSLocalNetworkUsageDescription" = "ランチャーは自宅のネットワーク内でMinecraftのワールドを探し、直接接続してフレンドと一緒にプレイしたり、音声通話をしたりします。この許可がなくてもインターネットは利用できます。";

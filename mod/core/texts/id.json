@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "Sisa 5 menit",
+  "parental.linkHidden": "[tautan disembunyikan]",
+  "parental.oneMinuteLeft": "Sisa 1 menit",
+  "parental.scamHidden": "Disembunyikan: sepertinya penipuan",
+  "rejoin.back": "Anda akan masuk kembali ke Dunia secara otomatis. Tidak perlu menekan apa pun.",
+  "rejoin.closed": "Pemilik menutup Dunia, atau Server-nya terlalu sering mogok. Anda bisa kembali setelah Dunia dibuka lagi.",
+  "rejoin.closedTitle": "Dunia ditutup",
+  "rejoin.menu": "Ke menu",
+  "rejoin.title": "Dunia dimulai ulang…",
+  "rejoin.waited": "Menunggu {time}",
+  "rejoin.why": "Server Dunia mogok, dan Launcher pemilik sedang menjalankannya lagi.",
+  "shot.copied": "Disalin",
+  "shot.copy": "Salin",
+  "shot.copyHint": "Salin Tangkapan Layar untuk ditempel di Discord atau Telegram",
+  "shot.failed": "Tidak berhasil",
+  "shot.friend": "Ke teman",
+  "shot.friendHint": "Kirim Tangkapan Layar ke teman melalui Launcher",
+  "shot.silent": "Launcher tidak merespons"
+}

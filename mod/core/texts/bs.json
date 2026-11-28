@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "Još 5 minuta",
+  "parental.linkHidden": "[link skriven]",
+  "parental.oneMinuteLeft": "Još 1 minuta",
+  "parental.scamHidden": "Skriveno: liči na prevaru",
+  "rejoin.back": "Automatski ćete se vratiti u svijet. Ne morate ništa pritiskati.",
+  "rejoin.closed": "Domaćin je zatvorio svijet ili se server prečesto rušio. Možete se vratiti kada se svijet ponovo otvori.",
+  "rejoin.closedTitle": "Svijet je zatvoren",
+  "rejoin.menu": "U meni",
+  "rejoin.title": "Svijet se ponovo pokreće…",
+  "rejoin.waited": "Čekamo {time}",
+  "rejoin.why": "Server svijeta se srušio i domaćinov pokretač ga već ponovo pokreće.",
+  "shot.copied": "Kopirano",
+  "shot.copy": "Kopiraj",
+  "shot.copyHint": "Kopiraj sliku da je zalijepiš u Discord ili Telegram",
+  "shot.failed": "Nije uspjelo",
+  "shot.friend": "Prijatelju",
+  "shot.friendHint": "Pošalji sliku prijatelju putem pokretača",
+  "shot.silent": "Pokretač ne odgovara"
+}

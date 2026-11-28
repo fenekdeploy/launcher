@@ -1,0 +1,18 @@
+modLoader = "javafml"
+loaderVersion = "[61,)"
+license = "All-Rights-Reserved"
+
+[[mods]]
+modId = "fenekskins"
+version = "${version}"
+displayName = "Fenek Skins"
+description = "Skins and capes of launcher accounts, HD and animated, looked up by nick."
+# Client only: servers and other clients need not have it.
+displayTest = "IGNORE_ALL_VERSION"
+
+[[dependencies.fenekskins]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.21.11]"
+ordering = "NONE"
+side = "CLIENT"

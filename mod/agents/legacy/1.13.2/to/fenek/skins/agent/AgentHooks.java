@@ -1,0 +1,89 @@
+package to.fenek.skins.agent;
+
+import to.fenek.skins.game.FenekSkins;
+import to.fenek.skins.game.SafeLine;
+import to.fenek.skins.game.ShotLine;
+import net.minecraft.client.gui.GuiNewChat;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.event.ClickEvent;
+import net.minecraft.util.text.Style;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.network.NetworkPlayerInfo;
+import net.minecraft.util.ResourceLocation;
+
+/**
+ * What the rewritten getters of {@code NetworkPlayerInfo} call, for Minecraft 1.13.2
+ * with no loader (MCP names, remapped to the release's own). Fenek Skins starts the
+ * first time a skin is asked for: by then the game knows its folder.
+ */
+public final class AgentHooks {
+    private static volatile boolean started;
+
+    private AgentHooks() {}
+
+    public static ResourceLocation skin(ResourceLocation vanilla, NetworkPlayerInfo info) {
+        start();
+        return FenekSkins.skin(vanilla, info);
+    }
+
+    public static ResourceLocation cape(ResourceLocation vanilla, NetworkPlayerInfo info) {
+        start();
+        return FenekSkins.cape(vanilla, info);
+    }
+
+    public static ResourceLocation elytra(ResourceLocation vanilla, NetworkPlayerInfo info) {
+        start();
+        return FenekSkins.cape(vanilla, info);
+    }
+
+    public static String model(String vanilla, NetworkPlayerInfo info) {
+        start();
+        return FenekSkins.model(vanilla, info);
+    }
+
+    /**
+     * First thing in {@code GuiNewChat.printChatMessage}: the line goes through the safe chat
+     * and the screenshot line gets its words.
+     */
+    public static ITextComponent shot(ITextComponent message, final GuiNewChat chat) {
+        return (ITextComponent) ShotLine.line(SafeLine.filter(message), new ShotLine.Sink() {
+            @Override
+            public void add(Object line) {
+                chat.printChatMessage((ITextComponent) line);
+            }
+        });
+    }
+
+    /** After each click-event getter in {@code GuiScreen}: a click on one of the words is the launcher's. */
+    public static ClickEvent clicked(ClickEvent event, GuiScreen screen) {
+        return ShotLine.ours(event) ? null : event;
+    }
+
+    /** Never called: {@link Agent} reads which getter each hook follows from here. */
+    static void targets(NetworkPlayerInfo info, GuiNewChat chat, ITextComponent message, Style style, GuiScreen screen) {
+        skin(info.getLocationSkin(), info);
+        cape(info.getLocationCape(), info);
+        elytra(info.getLocationElytra(), info);
+        model(info.getSkinType(), info);
+        chat.printChatMessage(message);
+        shot(message, chat);
+        clicked(style.getClickEvent(), screen);
+    }
+
+    private static void start() {
+        if (!started) {
+            begin();
+        }
+    }
+
+    private static synchronized void begin() {
+        Minecraft game = Minecraft.getInstance();
+        if (started || game == null) {
+            return;
+        }
+        String version = AgentHooks.class.getPackage().getImplementationVersion();
+        FenekSkins.start(game.gameDir.toPath(), version == null ? "dev" : version);
+        started = true;
+    }
+}

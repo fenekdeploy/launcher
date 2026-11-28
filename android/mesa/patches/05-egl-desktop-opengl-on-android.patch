@@ -1,0 +1,15 @@
+--- a/src/egl/main/eglcurrent.h
++++ b/src/egl/main/eglcurrent.h
+@@ -66,8 +66,10 @@
+ static inline EGLBoolean
+ _eglIsApiValid(EGLenum api)
+ {
+-#if HAVE_OPENGL && !DETECT_OS_ANDROID
+-   /* OpenGL is not a valid/supported API on Android */
++#if HAVE_OPENGL
++   /* Android's own EGL has no desktop OpenGL, but this EGL is the launcher's,
++    * for zink, and desktop OpenGL is what it is for.
++    */
+    if (api == EGL_OPENGL_API)
+       return true;
+ #endif

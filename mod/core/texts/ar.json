@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "بقيت 5 دقائق",
+  "parental.linkHidden": "[رابط مخفي]",
+  "parental.oneMinuteLeft": "بقيت دقيقة واحدة",
+  "parental.scamHidden": "مخفي: يبدو احتيالًا",
+  "rejoin.back": "ستعود إلى العالم تلقائيًا. لا حاجة للضغط على أي شيء.",
+  "rejoin.closed": "أغلق المضيف العالم، أو تعطّل خادمه مرات كثيرة. يمكنك العودة عندما يُفتح العالم مجددًا.",
+  "rejoin.closedTitle": "العالم مغلق",
+  "rejoin.menu": "إلى القائمة",
+  "rejoin.title": "تجري إعادة تشغيل العالم…",
+  "rejoin.waited": "ننتظر منذ {time}",
+  "rejoin.why": "تعطّل خادم العالم، ويعيد مشغّل المضيف تشغيله الآن.",
+  "shot.copied": "تم النسخ",
+  "shot.copy": "نسخ",
+  "shot.copyHint": "انسخ لقطة الشاشة للصقها في Discord أو Telegram",
+  "shot.failed": "لم تنجح المحاولة",
+  "shot.friend": "إلى صديق",
+  "shot.friendHint": "أرسل لقطة الشاشة إلى صديق عبر المشغّل",
+  "shot.silent": "المشغّل لا يستجيب"
+}

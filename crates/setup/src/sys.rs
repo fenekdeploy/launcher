@@ -1,0 +1,388 @@
+//! What the installer asks Windows: known folders, the registry, windows
+//! of a process, a message box.
+#![allow(unsafe_code)]
+
+use std::ffi::c_void;
+use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
+
+use windows::Win32::Foundation::{CloseHandle, ERROR_SUCCESS, HWND, LPARAM, STILL_ACTIVE};
+use windows::Win32::System::Com::CoTaskMemFree;
+use windows::Win32::System::Registry::{
+    HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, REG_SZ, RRF_RT_REG_DWORD, RRF_RT_REG_SZ,
+    RegGetValueW, RegSetKeyValueW,
+};
+use windows::Win32::System::Threading::{
+    GetExitCodeProcess, OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
+    QueryFullProcessImageNameW,
+};
+use windows::Win32::UI::Shell::{
+    FOLDERID_Desktop, FOLDERID_Documents, FOLDERID_Downloads, FOLDERID_LocalAppData,
+    FOLDERID_Profile, FOLDERID_ProgramFiles, FOLDERID_ProgramFilesX86, FOLDERID_RoamingAppData,
+    FOLDERID_System, FOLDERID_Windows, KF_FLAG_DEFAULT, SHGetKnownFolderPath,
+};
+use windows::Win32::UI::WindowsAndMessaging::{
+    EnumWindows, GetWindowThreadProcessId, IsWindowVisible, MB_ICONINFORMATION, MB_OK, MessageBoxW,
+};
+use windows::core::{BOOL, GUID, HSTRING, PCWSTR, PWSTR};
+
+/// WebView2 Runtime's client id in EdgeUpdate, as Microsoft documents it.
+const WEBVIEW2_CLIENT: &str =
+    r"Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}";
+
+fn known(id: &GUID) -> Option<String> {
+    // SAFETY: the returned buffer is freed with CoTaskMemFree after it is copied.
+    unsafe {
+        let path = SHGetKnownFolderPath(id, KF_FLAG_DEFAULT, None).ok()?;
+        let text = path.to_string().ok();
+        CoTaskMemFree(Some(path.0 as *const c_void));
+        text.filter(|t| !t.is_empty())
+    }
+}
+
+pub fn local_appdata() -> Option<String> {
+    known(&FOLDERID_LocalAppData)
+}
+
+pub fn roaming_appdata() -> Option<String> {
+    known(&FOLDERID_RoamingAppData)
+}
+
+pub fn profile() -> Option<String> {
+    known(&FOLDERID_Profile)
+}
+
+/// The system's own `PATH`, expanded, as every account and service starts with it.
+pub fn machine_path() -> Option<String> {
+    reg_string(
+        HKEY_LOCAL_MACHINE,
+        r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment",
+        Some("Path"),
+    )
+}
+
+/// The Program Files folders: 64-bit (or this system's own) and 32-bit.
+pub fn program_files() -> Vec<String> {
+    [&FOLDERID_ProgramFiles, &FOLDERID_ProgramFilesX86]
+        .into_iter()
+        .filter_map(known)
+        .collect()
+}
+
+pub fn windows_dir() -> Option<String> {
+    known(&FOLDERID_Windows)
+}
+
+/// System32.
+pub fn system_dir() -> Option<String> {
+    known(&FOLDERID_System)
+}
+
+/// This process's command line as Windows gave it.
+pub fn command_line() -> String {
+    // SAFETY: Windows keeps the string for the life of the process; it is copied.
+    unsafe {
+        windows::Win32::System::Environment::GetCommandLineW()
+            .to_string()
+            .unwrap_or_default()
+    }
+}
+
+pub fn desktop() -> Option<PathBuf> {
+    known(&FOLDERID_Desktop).map(PathBuf::from)
+}
+
+/// Folders that never become the launcher's own: a folder of ours goes inside.
+pub fn shared_folders() -> Vec<String> {
+    [
+        &FOLDERID_ProgramFiles,
+        &FOLDERID_ProgramFilesX86,
+        &FOLDERID_Profile,
+        &FOLDERID_Desktop,
+        &FOLDERID_Documents,
+        &FOLDERID_Downloads,
+        &FOLDERID_LocalAppData,
+        &FOLDERID_RoamingAppData,
+    ]
+    .into_iter()
+    .filter_map(known)
+    .collect()
+}
+
+fn reg_string(root: HKEY, key: &str, value: Option<&str>) -> Option<String> {
+    let key = HSTRING::from(key);
+    let value = value.map(HSTRING::from);
+    let name = value
+        .as_ref()
+        .map_or(PCWSTR::null(), |v| PCWSTR(v.as_ptr()));
+    let mut size = 0u32;
+    // SAFETY: the first call only asks the size; the second writes at most `size`
+    // bytes into a buffer of that size.
+    unsafe {
+        if RegGetValueW(root, &key, name, RRF_RT_REG_SZ, None, None, Some(&mut size))
+            != ERROR_SUCCESS
+            || size == 0
+            || size > 64 * 1024
+        {
+            return None;
+        }
+        let mut buffer = vec![0u16; (size as usize).div_ceil(2)];
+        if RegGetValueW(
+            root,
+            &key,
+            name,
+            RRF_RT_REG_SZ,
+            None,
+            Some(buffer.as_mut_ptr().cast()),
+            Some(&mut size),
+        ) != ERROR_SUCCESS
+        {
+            return None;
+        }
+        let len = buffer.iter().position(|&c| c == 0).unwrap_or(buffer.len());
+        String::from_utf16(&buffer[..len]).ok()
+    }
+}
+
+/// Writes the player's own `Run` value (HKCU, no administrator): what starts when
+/// they sign in to Windows. Whether Windows took it.
+pub fn set_run_value(name: &str, command: &str) -> bool {
+    const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
+    let key = HSTRING::from(RUN);
+    let name = HSTRING::from(name);
+    let data: Vec<u16> = command.encode_utf16().chain(Some(0)).collect();
+    let Ok(bytes) = u32::try_from(data.len() * 2) else {
+        return false;
+    };
+    // SAFETY: `data` is a whole string with its ending zero, `bytes` long.
+    unsafe {
+        RegSetKeyValueW(
+            HKEY_CURRENT_USER,
+            &key,
+            &name,
+            REG_SZ.0,
+            Some(data.as_ptr().cast()),
+            bytes,
+        ) == ERROR_SUCCESS
+    }
+}
+
+pub fn reg_dword(root: HKEY, key: &str, value: &str) -> Option<u32> {
+    let key = HSTRING::from(key);
+    let value = HSTRING::from(value);
+    let mut data = 0u32;
+    let mut size = 4u32;
+    // SAFETY: a DWORD value is written into a 4-byte buffer.
+    let result = unsafe {
+        RegGetValueW(
+            root,
+            &key,
+            &value,
+            RRF_RT_REG_DWORD,
+            None,
+            Some((&raw mut data).cast()),
+            Some(&mut size),
+        )
+    };
+    (result == ERROR_SUCCESS).then_some(data)
+}
+
+/// The major Windows version: 10 on Windows 10 and 11; `None` before Windows 10,
+/// which does not have the value.
+pub fn windows_major() -> Option<u32> {
+    reg_dword(
+        HKEY_LOCAL_MACHINE,
+        r"SOFTWARE\Microsoft\Windows NT\CurrentVersion",
+        "CurrentMajorVersionNumber",
+    )
+}
+
+/// Windows' build number (22000 and later is Windows 11), only as a plain number.
+pub fn windows_build() -> Option<u32> {
+    crate::outcome::build_number(
+        reg_string(
+            HKEY_LOCAL_MACHINE,
+            r"SOFTWARE\Microsoft\Windows NT\CurrentVersion",
+            Some("CurrentBuildNumber"),
+        )
+        .as_deref(),
+    )
+}
+
+/// The WebView2 Runtime's version, if it is installed for the machine or the user.
+pub fn webview2_version() -> Option<String> {
+    [
+        (
+            HKEY_LOCAL_MACHINE,
+            format!(r"SOFTWARE\WOW6432Node\{WEBVIEW2_CLIENT}"),
+        ),
+        (HKEY_LOCAL_MACHINE, format!(r"SOFTWARE\{WEBVIEW2_CLIENT}")),
+        (HKEY_CURRENT_USER, format!(r"Software\{WEBVIEW2_CLIENT}")),
+    ]
+    .into_iter()
+    .filter_map(|(root, key)| reg_string(root, &key, Some("pv")))
+    .find(|v| !v.is_empty() && v != "0.0.0.0")
+}
+
+/// Where the NSIS package installed the launcher, from its own keys.
+pub fn installed_dir() -> Option<String> {
+    let manu = reg_string(
+        HKEY_CURRENT_USER,
+        r"Software\Fenek Launcher contributors\Fenek Launcher",
+        None,
+    );
+    let uninstall = || {
+        reg_string(
+            HKEY_CURRENT_USER,
+            r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Fenek Launcher",
+            Some("InstallLocation"),
+        )
+    };
+    manu.or_else(uninstall)
+        .map(|d| d.trim().trim_matches('"').to_owned())
+        .filter(|d| !d.is_empty())
+}
+
+/// The installed launcher's version, as the NSIS package wrote it.
+pub fn installed_version() -> Option<String> {
+    reg_string(
+        HKEY_CURRENT_USER,
+        r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Fenek Launcher",
+        Some("DisplayVersion"),
+    )
+}
+
+struct Search {
+    pid: u32,
+    found: bool,
+}
+
+unsafe extern "system" fn visit(window: HWND, data: LPARAM) -> BOOL {
+    // SAFETY: `data` is the `Search` that `has_window` passes and keeps alive for
+    // the whole enumeration.
+    let search = unsafe { &mut *(data.0 as *mut Search) };
+    let mut pid = 0u32;
+    // SAFETY: plain queries about a window handle given by EnumWindows.
+    unsafe {
+        GetWindowThreadProcessId(window, Some(&mut pid));
+        if pid == search.pid && IsWindowVisible(window).as_bool() {
+            search.found = true;
+            return BOOL(0);
+        }
+    }
+    BOOL(1)
+}
+
+/// Whether process `pid` shows a window.
+fn has_window(pid: u32) -> bool {
+    let mut search = Search { pid, found: false };
+    // SAFETY: `search` outlives the call; `visit` only reads and writes it.
+    let _ = unsafe { EnumWindows(Some(visit), LPARAM((&raw mut search) as isize)) };
+    search.found
+}
+
+/// Waits until process `pid` shows a window, or `limit` passes.
+pub fn wait_for_window(pid: u32, limit: Duration) -> bool {
+    let start = Instant::now();
+    while start.elapsed() < limit {
+        if has_window(pid) {
+            return true;
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    false
+}
+
+/// A message box with one OK.
+pub fn message(title: &str, text: &str) {
+    let title = HSTRING::from(title);
+    let text = HSTRING::from(text);
+    // SAFETY: both strings live through the call.
+    unsafe {
+        MessageBoxW(None, &text, &title, MB_OK | MB_ICONINFORMATION);
+    }
+}
+
+/// Whether Windows itself runs on arm64, even when this installer is the x64 build.
+pub fn native_arm64() -> bool {
+    use windows::Win32::System::SystemInformation::IMAGE_FILE_MACHINE_ARM64;
+    use windows::Win32::System::Threading::GetCurrentProcess;
+    if cfg!(target_arch = "aarch64") {
+        return true;
+    }
+    // SAFETY: the pseudo handle of our own process.
+    crate::compat::native_machine(unsafe { GetCurrentProcess() })
+        == Some(IMAGE_FILE_MACHINE_ARM64.0)
+}
+
+/// Windows before 10 by name ("8.1"), from the version its registry keeps.
+pub fn old_windows_name() -> Option<&'static str> {
+    reg_string(
+        HKEY_LOCAL_MACHINE,
+        r"SOFTWARE\Microsoft\Windows NT\CurrentVersion",
+        Some("CurrentVersion"),
+    )
+    .as_deref()
+    .and_then(crate::version::old_windows_name)
+}
+
+/// The program a process runs, if it still runs.
+pub fn process_image(pid: u32) -> Option<String> {
+    // SAFETY: a query handle of our own, closed below; the buffer outlives the call.
+    unsafe {
+        let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid).ok()?;
+        let mut code = 0u32;
+        let alive = GetExitCodeProcess(process, &mut code).is_ok() && code == STILL_ACTIVE.0 as u32;
+        let mut buf = vec![0u16; 1024];
+        let mut len = buf.len() as u32;
+        let named = QueryFullProcessImageNameW(
+            process,
+            PROCESS_NAME_WIN32,
+            PWSTR(buf.as_mut_ptr()),
+            &mut len,
+        )
+        .is_ok();
+        let _ = CloseHandle(process);
+        (alive && named).then(|| String::from_utf16_lossy(&buf[..(len as usize).min(buf.len())]))
+    }
+}
+
+unsafe extern "system" fn every_process(window: HWND, data: LPARAM) -> BOOL {
+    // SAFETY: `data` is the list `windowed_processes` passes and keeps alive for the
+    // whole enumeration.
+    let pids = unsafe { &mut *(data.0 as *mut Vec<u32>) };
+    let mut pid = 0u32;
+    // SAFETY: a plain query about a window handle given by EnumWindows.
+    unsafe { GetWindowThreadProcessId(window, Some(&mut pid)) };
+    if pid != 0 && !pids.contains(&pid) && pids.len() < 4096 {
+        pids.push(pid);
+    }
+    BOOL(1)
+}
+
+/// The processes that have a top-level window, shown or hidden.
+fn windowed_processes() -> Vec<u32> {
+    let mut pids: Vec<u32> = Vec::new();
+    // SAFETY: `pids` outlives the call; `every_process` only pushes to it.
+    let _ = unsafe { EnumWindows(Some(every_process), LPARAM((&raw mut pids) as isize)) };
+    pids
+}
+
+/// Whether the program `exe` runs now with a window, shown or hidden (the launcher
+/// keeps one while it sits in the tray).
+pub fn running(exe: &Path) -> bool {
+    let Ok(wanted) = std::fs::canonicalize(exe) else {
+        return false;
+    };
+    let name = exe.file_name();
+    windowed_processes().into_iter().any(|pid| {
+        process_image(pid).is_some_and(|image| {
+            let image = Path::new(&image);
+            image
+                .file_name()
+                .zip(name)
+                .is_some_and(|(a, b)| a.eq_ignore_ascii_case(b))
+                && std::fs::canonicalize(image).is_ok_and(|real| real == wanted)
+        })
+    })
+}

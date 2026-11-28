@@ -1,0 +1,425 @@
+/* Installations with none yet (variant 3b of the first-run board): the own
+   installation on an outlined surface, the latest release beside it, server ads
+   under them. Logical properties only, so the screen mirrors for right-to-left
+   languages by itself; columns follow the space the screen has. */
+
+.screen {
+  container: installations-start / inline-size;
+  display: grid;
+  gap: var(--space-6);
+  min-inline-size: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+}
+
+.headText {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  max-inline-size: 40rem;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.lead {
+  margin: 0;
+  color: var(--color-text-2);
+}
+
+/* The arrow of "Bring in" turns around in right-to-left languages. */
+:global([dir='rtl']) .mirror {
+  transform: scaleX(-1);
+}
+
+.ways {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+/* Side by side, the own installation and the column beside it are one height: the
+   popular packs take what the column has left. */
+@container installations-start (min-width: 56rem) {
+  .ways {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .side {
+    grid-template-rows: auto 1fr;
+  }
+}
+
+/* ---------------------------------------------------------------- Own installation */
+
+/* The way to take first is outlined. */
+.own {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.ownHead,
+.latest {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.ownTitles {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.ownTitle,
+.latestTitle {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-3) var(--space-4);
+}
+
+.problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  margin-block-start: var(--space-1);
+}
+
+.link {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.takes {
+  /* Its own room on the row, so the estimate coming or growing moves nothing. */
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+  min-block-size: calc(2 * 1.45em);
+  /* One line sits level with the buttons' middle, two fill the room. */
+  display: flex;
+  align-items: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+
+/* The whole page of settings: a square as tall as Create, right beside it. */
+.allSettings {
+  min-inline-size: 3rem;
+  inline-size: 3rem;
+  margin-inline-start: calc(var(--space-2) - var(--space-4));
+  padding-inline: 0;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ---------------------------------------------------------------- Latest release */
+
+/* One row under the own installation; its buttons go under it in the narrow column. */
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  min-inline-size: 0;
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.quick > :not(.latest, .quickActions) {
+  flex-basis: 100%;
+}
+
+.latest {
+  flex: 1 1 16rem;
+}
+
+.kicker {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.quickActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.filled {
+  fill: currentcolor;
+  stroke: none;
+}
+
+/* ---------------------------------------------------------------- Servers */
+
+.servers {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.serversHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+.serversTitle {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+/* The feed's tiles, four across when there is room, else two by two: never three and
+   one left over. */
+.ads {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4) var(--space-3);
+}
+
+@container installations-start (min-width: 26rem) {
+  .ads {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container installations-start (min-width: 56rem) {
+  .ads {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------------------------------------------------------------- Popular modpacks */
+
+/* The column beside the own installation: Play first, the catalog's modpacks under it,
+   so the column ends near where the own installation ends. */
+.side {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.popular {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.popularHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  justify-self: stretch;
+}
+
+.popularHead > h3 {
+  margin: 0;
+}
+
+/* Under the new-installation page: a row of cards, three across when there is room. */
+.popularRow {
+  container: popular-row / inline-size;
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.packsRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container popular-row (min-width: 54rem) {
+  .packsRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.packCard {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  block-size: 100%;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration),
+    border-color var(--motion-duration);
+}
+
+.packCard:hover {
+  background: var(--color-hover);
+  border-color: var(--color-border-strong);
+}
+
+.packCard:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.packs {
+  display: grid;
+  justify-self: stretch;
+  gap: var(--space-1);
+  margin: 0;
+  margin-inline: calc(var(--space-2) * -1);
+  padding: 0;
+  list-style: none;
+}
+
+.pack {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  padding: var(--space-2);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-md);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--motion-duration);
+}
+
+.pack:hover {
+  background: var(--color-hover);
+}
+
+.pack:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 0;
+}
+
+.packIcon {
+  flex: none;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+.packText {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.packTitle,
+.packSummary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.packTitle {
+  font-weight: 600;
+}
+
+.packSummary {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.packDownloads {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}

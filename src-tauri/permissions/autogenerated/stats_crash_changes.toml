@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-stats-crash-changes"
+description = "Enables the stats_crash_changes command without any pre-configured scope."
+commands.allow = ["stats_crash_changes"]
+
+[[permission]]
+identifier = "deny-stats-crash-changes"
+description = "Denies the stats_crash_changes command without any pre-configured scope."
+commands.deny = ["stats_crash_changes"]

@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "剩下 5 分鐘",
+  "parental.linkHidden": "[連結已隱藏]",
+  "parental.oneMinuteLeft": "剩下 1 分鐘",
+  "parental.scamHidden": "已隱藏：疑似詐騙",
+  "rejoin.back": "您會自動重新加入世界，不用按任何按鈕。",
+  "rejoin.closed": "房主關閉了世界，或是伺服器當機太頻繁。等世界重新開放後就能回來。",
+  "rejoin.closedTitle": "世界已關閉",
+  "rejoin.menu": "返回選單",
+  "rejoin.title": "世界正在重新啟動…",
+  "rejoin.waited": "已等待 {time}",
+  "rejoin.why": "世界的伺服器當機了，房主的啟動器正在重新啟動伺服器。",
+  "shot.copied": "已複製",
+  "shot.copy": "複製",
+  "shot.copyHint": "複製螢幕擷取畫面，即可貼到 Discord 或 Telegram",
+  "shot.failed": "操作失敗",
+  "shot.friend": "傳給朋友",
+  "shot.friendHint": "透過啟動器將螢幕擷取畫面傳給朋友",
+  "shot.silent": "啟動器沒有回應"
+}

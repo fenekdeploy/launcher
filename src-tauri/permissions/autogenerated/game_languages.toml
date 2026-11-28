@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-game-languages"
+description = "Enables the game_languages command without any pre-configured scope."
+commands.allow = ["game_languages"]
+
+[[permission]]
+identifier = "deny-game-languages"
+description = "Denies the game_languages command without any pre-configured scope."
+commands.deny = ["game_languages"]

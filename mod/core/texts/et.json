@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "Jäänud on 5 minutit",
+  "parental.linkHidden": "[link peidetud]",
+  "parental.oneMinuteLeft": "Jäänud on 1 minut",
+  "parental.scamHidden": "Peidetud: tundub pettusena",
+  "rejoin.back": "Liitute maailmaga automaatselt uuesti. Midagi pole vaja vajutada.",
+  "rejoin.closed": "Maailma omanik sulges maailma või jooksis selle server liiga tihti kokku. Tagasi saab tulla, kui maailm taas avatakse.",
+  "rejoin.closedTitle": "Maailm on suletud",
+  "rejoin.menu": "Tagasi menüüsse",
+  "rejoin.title": "Maailm taaskäivitub…",
+  "rejoin.waited": "Ootame {time}",
+  "rejoin.why": "Maailma server jooksis kokku ja omaniku käivitaja käivitab seda juba uuesti.",
+  "shot.copied": "Kopeeritud",
+  "shot.copy": "Kopeeri",
+  "shot.copyHint": "Kopeeri kuvatõmmis, et see Discordi või Telegrami kleepida",
+  "shot.failed": "Ei õnnestunud",
+  "shot.friend": "Sõbrale",
+  "shot.friendHint": "Saada kuvatõmmis sõbrale käivitaja kaudu",
+  "shot.silent": "Käivitaja ei vasta"
+}

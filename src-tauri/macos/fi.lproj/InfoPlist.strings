@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "Käynnistin käyttää mikrofonia vain äänipuheluihin ystävien kanssa ja mikrofonin testaukseen.";
+"NSLocalNetworkUsageDescription" = "Käynnistin etsii Minecraft-maailmoja kotiverkosta ja muodostaa niihin suoran yhteyden pelaamista ja ystävien välisiä äänipuheluita varten. Internet toimii myös ilman tätä lupaa.";

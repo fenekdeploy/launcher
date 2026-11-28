@@ -1,0 +1,940 @@
+/* Installations, concept A "Workbench": the list on the paper ground, the chosen
+   installation on one white surface. Logical properties only, so the screen mirrors
+   for right-to-left languages by itself; columns follow the space the screen has
+   (container queries), not the window. */
+
+.screen {
+  container: installations / inline-size;
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+/* ---------------------------------------------------------------- Page head */
+
+.pageHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+}
+
+.pageTitleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.pageTitle {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 1.5rem;
+  min-inline-size: 1.5rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-bg);
+  color: var(--color-neutral-text);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Android: the title and the bring-in icon stay on one line. */
+:root[data-android] .pageHead {
+  flex-wrap: nowrap;
+}
+
+.pageActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Icons that point (the arrow of "Bring in") turn around in right-to-left languages. */
+:global([dir='rtl']) .mirror {
+  transform: scaleX(-1);
+}
+
+/* ---------------------------------------------------------------- Layout */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+/* The 820 px window (rail folded): a narrow list beside the panel. */
+@container installations (min-width: 40rem) {
+  .layout {
+    grid-template-columns: 17rem minmax(0, 1fr);
+  }
+}
+
+@container installations (min-width: 60rem) {
+  .layout {
+    grid-template-columns: 21rem minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+}
+
+.listColumn {
+  container: instance-list / inline-size;
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+@container installations (min-width: 40rem) {
+  /* The list stays in view while a long panel scrolls the page. */
+  .listColumn {
+    position: sticky;
+    inset-block-start: var(--space-4);
+  }
+}
+
+.main {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.empty,
+.choose {
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text-2);
+}
+
+/* ---------------------------------------------------------------- The list */
+
+.listArea {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.finder {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.search {
+  position: relative;
+}
+
+.searchIcon {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--space-3);
+  margin-block: auto;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.searchInput {
+  inline-size: 100%;
+  padding-inline-start: calc(var(--space-8) + var(--space-1));
+}
+
+.searchInput::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.sorts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 1.75rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration) ease-out,
+    border-color var(--motion-duration) ease-out,
+    color var(--motion-duration) ease-out;
+}
+
+.pill:hover {
+  background: var(--color-hover);
+}
+
+.pill[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-selected);
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+/* The orders and the labels' button in one row; each set may wrap. */
+.sortGroup {
+  display: contents;
+}
+
+/* The labels to filter by: their own pills, the chosen one ringed. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.chip {
+  padding: 2px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.chip[aria-pressed='true'] > span {
+  box-shadow: 0 0 0 2px currentColor;
+}
+
+.chip:hover:not([aria-pressed='true']) > span {
+  box-shadow: 0 0 0 1px currentColor;
+}
+
+/* A list cut into groups: one scrolling area, a heading per group. */
+.grouped {
+  gap: var(--space-3);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.sectionHead {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.sectionName {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 1.75rem;
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+}
+
+button.sectionName {
+  cursor: pointer;
+}
+
+button.sectionName:hover {
+  background: var(--color-hover);
+}
+
+.sectionChev {
+  color: var(--color-text-muted);
+}
+
+span.sectionName .sectionChev {
+  opacity: 0.4;
+}
+
+.sectionCount {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.sectionList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.sectionList[hidden] {
+  display: none;
+}
+
+.rowLabels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-block-start: var(--space-1);
+  min-inline-size: 0;
+}
+
+.nothing {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  color: var(--color-text-2);
+}
+
+/* A long list scrolls by itself, above the launch bar. Its bar sits in a gutter of its
+   own past the rows' end, not against them; the rows keep their width. */
+.list {
+  list-style: none;
+  margin: 0;
+  margin-inline-end: calc(-1 * var(--space-4));
+  padding: 0;
+  padding-inline-end: var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+  max-block-size: max(14rem, calc(100vh - var(--bar-height) - 12rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Its scrollbar in the middle of the screen shows only while the list is pointed at
+     or holds the focus: the page's own is at the window's edge. */
+  --scrollbar-thumb: transparent;
+}
+
+.list:hover,
+.list:focus-within {
+  --scrollbar-thumb: color-mix(in srgb, var(--color-text-muted) 40%, transparent);
+}
+
+.row {
+  inline-size: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration) ease-out,
+    border-color var(--motion-duration) ease-out;
+}
+
+/* Inside the scrolling list the ring is drawn inside the row, so it is never cut off;
+   also the gamepad's, which a script's focus may not count as visible. */
+.row:focus-visible {
+  outline-offset: -2px;
+}
+
+:global(html[data-pad='on']) .row:focus {
+  outline-offset: -3px;
+}
+
+.row:hover:not(:disabled) {
+  background: var(--color-hover);
+}
+
+.row[aria-current='true'],
+.row[aria-current='true']:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  background: var(--color-selected);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+/* The way to one more at the list's end: dashed, so it does not read as an installation. */
+.newRow {
+  border-style: dashed;
+  border-color: var(--color-border-strong);
+  background: transparent;
+}
+
+.newRow .newIcon {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--radius-md);
+  background: var(--color-neutral-bg);
+  color: var(--color-accent-text);
+}
+
+/* With read-only settings the rows only show; they still read as rows, not as faded. */
+.row:disabled {
+  cursor: default;
+}
+
+.row > :first-child {
+  grid-row: 1 / span 2;
+}
+
+.rowText {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.rowName {
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.rowMeta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* The state as a dot and a word, without the badge's fill. */
+.row .rowState,
+.head .headState {
+  padding-inline: 0;
+  background: none;
+}
+
+.row .rowState {
+  justify-self: start;
+}
+
+/* A wide list has room for the state at the row's end. */
+@container instance-list (min-width: 20rem) {
+  .row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .row > :first-child {
+    grid-row: auto;
+  }
+
+  .row .rowState {
+    justify-self: end;
+  }
+}
+
+/* ---------------------------------------------------------------- The chosen one */
+
+.panel {
+  container: instance-panel / inline-size;
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+@container installations (min-width: 60rem) {
+  .panel {
+    padding: var(--space-6);
+  }
+}
+
+.head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.headText {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.headTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-inline-size: 0;
+}
+
+.name {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+@container instance-panel (min-width: 36rem) {
+  .name {
+    font-size: var(--font-size-hero);
+  }
+}
+
+.lastRun {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* The "⋯" menu button: an icon with its name for screen readers and as a tooltip. */
+.moreButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--control-height);
+  block-size: var(--control-height);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration) ease-out,
+    border-color var(--motion-duration) ease-out;
+}
+
+.moreButton:hover,
+.moreButton[aria-expanded='true'] {
+  border-color: var(--color-border-strong);
+  background: var(--color-hover);
+}
+
+.moreButton > span {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Rename, opened from the menu under the head; Delete brings its own notice. */
+.inlineBlock {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* The buttons share the row between them, so it ends where the panel ends. */
+.toolbar > * {
+  flex: 1 1 auto;
+}
+
+/* One installation's settings in place of its details: a way back and the title, then
+   each part on its own surface. */
+.settings {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 2rem;
+  margin-inline-start: calc(-1 * var(--space-2));
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--motion-duration) ease-out;
+}
+
+.back:hover {
+  background: var(--color-hover);
+}
+
+.settingsTitle {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* It takes the focus on opening, as the place the content starts. */
+.settingsTitle:focus {
+  outline: none;
+}
+
+/* At the row's end while there is room; on a line of its own when there is not. */
+.headEnd {
+  margin-inline-start: auto;
+}
+
+/* What InstallPanel says about the state, progress and the queue. */
+.state {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.explain {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+@container instance-panel (min-width: 35rem) {
+  .body {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+}
+
+.block {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.blockHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.blockTitle {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* ---------------------------------------------------------------- Overview */
+
+/* What the chosen one is and holds (variant 1): facts in two columns, its
+   worlds and newest screenshots, then the folders and the notes. */
+.overview {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.overview > .body {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+.factGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container instance-panel (min-width: 30rem) {
+  .factGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.fact,
+.world {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.factIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-2);
+}
+
+.factText {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.factValue {
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.factTerm {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+}
+
+.strip {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.worlds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.world {
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+}
+
+.worldName {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* "Play in another installation": a quiet icon at the tile's end. */
+.worldAction {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-2);
+  cursor: pointer;
+}
+
+.worldAction:hover {
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+}
+
+.worldAction:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.shots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container instance-panel (min-width: 30rem) {
+  .shots {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.shot {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  cursor: pointer;
+}
+
+.shot img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.shot:hover {
+  border-color: var(--color-border-strong);
+}
+
+.shot:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.code {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Folders read as links but stay buttons: they open a folder, not a page. */
+.folderLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+  text-underline-offset: 0.2em;
+}
+
+/* While a folder opens the links wait, keeping the focus where it was. */
+.folderLink:hover:not([aria-disabled='true']) {
+  text-decoration: underline;
+}
+
+.folderLink[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.55;
+}
+
+.blockHead .textButton {
+  min-block-size: 0;
+  padding: var(--space-1) var(--space-2);
+}
+
+.notesText {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.notesEmpty {
+  color: var(--color-text-muted);
+}
+
+.notes {
+  resize: vertical;
+  min-block-size: 6rem;
+  font: inherit;
+}
+
+/* ---------------------------------------------------------------- Progress */
+
+.progress {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.phase {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- Shared */
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.playAs {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 26rem;
+  font-size: var(--font-size-sm);
+}
+
+.playAsCompact {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.playAsCompact [role='combobox'] {
+  max-inline-size: 16rem;
+}
+
+/* Verify files and its "?" share one place of the toolbar. */
+.withTip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.withTip > button:first-child {
+  flex: 1 1 auto;
+}
+
+/* Nothing to say about the state: no empty row in the panel's even spacing. */
+.state:empty {
+  display: none;
+}
+
+/* Android: Content and Settings as icons beside ⋯, in the head's one row. */
+:root[data-android] .head {
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: var(--space-2);
+}
+
+:root[data-android] .head .name {
+  font-size: var(--font-size-lg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

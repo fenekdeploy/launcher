@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-skins-create-similar"
+description = "Enables the skins_create_similar command without any pre-configured scope."
+commands.allow = ["skins_create_similar"]
+
+[[permission]]
+identifier = "deny-skins-create-similar"
+description = "Denies the skins_create_similar command without any pre-configured scope."
+commands.deny = ["skins_create_similar"]

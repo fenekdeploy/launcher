@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-transfer-back-worlds"
+description = "Enables the transfer_back_worlds command without any pre-configured scope."
+commands.allow = ["transfer_back_worlds"]
+
+[[permission]]
+identifier = "deny-transfer-back-worlds"
+description = "Denies the transfer_back_worlds command without any pre-configured scope."
+commands.deny = ["transfer_back_worlds"]

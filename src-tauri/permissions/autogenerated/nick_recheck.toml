@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-nick-recheck"
+description = "Enables the nick_recheck command without any pre-configured scope."
+commands.allow = ["nick_recheck"]
+
+[[permission]]
+identifier = "deny-nick-recheck"
+description = "Denies the nick_recheck command without any pre-configured scope."
+commands.deny = ["nick_recheck"]

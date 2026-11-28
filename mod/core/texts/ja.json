@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "残り5分",
+  "parental.linkHidden": "[リンク非表示]",
+  "parental.oneMinuteLeft": "残り1分",
+  "parental.scamHidden": "詐欺の疑いがあるため非表示",
+  "rejoin.back": "自動でワールドに戻ります。何も押さなくて大丈夫です。",
+  "rejoin.closed": "ホストがワールドを閉じたか、サーバーが何度もクラッシュしました。ワールドがまた開いたら戻れます。",
+  "rejoin.closedTitle": "ワールドは閉じています",
+  "rejoin.menu": "メニューに戻る",
+  "rejoin.title": "ワールドを再起動中…",
+  "rejoin.waited": "待機時間：{time}",
+  "rejoin.why": "ワールドのサーバーがクラッシュしたため、ホストのランチャーが再起動しています。",
+  "shot.copied": "コピーしました",
+  "shot.copy": "コピー",
+  "shot.copyHint": "スクリーンショットをコピーして、DiscordやTelegramに貼り付けます",
+  "shot.failed": "うまくいきませんでした",
+  "shot.friend": "友達に送る",
+  "shot.friendHint": "ランチャーから友達にスクリーンショットを送ります",
+  "shot.silent": "ランチャーから応答がありません"
+}

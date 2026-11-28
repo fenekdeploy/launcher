@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-transfer-forget"
+description = "Enables the transfer_forget command without any pre-configured scope."
+commands.allow = ["transfer_forget"]
+
+[[permission]]
+identifier = "deny-transfer-forget"
+description = "Denies the transfer_forget command without any pre-configured scope."
+commands.deny = ["transfer_forget"]

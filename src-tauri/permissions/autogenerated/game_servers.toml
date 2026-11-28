@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-game-servers"
+description = "Enables the game_servers command without any pre-configured scope."
+commands.allow = ["game_servers"]
+
+[[permission]]
+identifier = "deny-game-servers"
+description = "Denies the game_servers command without any pre-configured scope."
+commands.deny = ["game_servers"]

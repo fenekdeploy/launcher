@@ -1,0 +1,21 @@
+.field {
+  display: grid;
+  /* No wider than its panel: a long choice in a list never pushes past the edge. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-2);
+}
+
+/* The name and "Reset" beside it. */
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  /* The same height with a "?" or without, so fields side by side line up. */
+  min-block-size: 1.5rem;
+}

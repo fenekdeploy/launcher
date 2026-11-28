@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-earn-payout"
+description = "Enables the earn_payout command without any pre-configured scope."
+commands.allow = ["earn_payout"]
+
+[[permission]]
+identifier = "deny-earn-payout"
+description = "Denies the earn_payout command without any pre-configured scope."
+commands.deny = ["earn_payout"]

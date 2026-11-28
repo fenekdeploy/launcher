@@ -1,0 +1,700 @@
+/* Concept A shell: the rail on the inline-start side, the screen and the launch
+   bar beside it. The page itself scrolls; the rail and the bar stay put. */
+.shell {
+  display: grid;
+  grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  height: 100vh;
+}
+
+.rail {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 100vh;
+  padding: var(--space-4) var(--space-3) var(--space-3);
+  overflow-y: auto;
+  background: var(--color-rail);
+  color: var(--color-rail-text);
+  /* Mint rings on the dark rail; menus and panels opened from it set their own. */
+  --focus-ring: var(--color-mint);
+  --scrollbar-thumb: color-mix(in srgb, var(--color-rail-muted) 45%, transparent);
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--color-rail-muted) 75%, transparent);
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) var(--space-1);
+}
+
+.brand {
+  display: grid;
+  line-height: 1.15;
+  min-width: 0;
+}
+
+.brandName {
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  color: var(--color-rail-text);
+}
+
+.brandSuffix {
+  font-size: var(--font-size-xs);
+  color: var(--color-rail-muted);
+}
+
+.nav,
+.tools {
+  display: grid;
+  gap: 2px;
+}
+
+.navItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-rail-text);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--motion-duration) ease-out;
+}
+
+.navItem:hover {
+  background: var(--color-rail-hover);
+}
+
+.navItem[aria-current='page'] {
+  background: var(--color-rail-active);
+  font-weight: 600;
+}
+
+/* A mint mark on the current screen's edge. */
+.navItem[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block: 0.5rem;
+  width: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--color-mint);
+}
+
+.navLabel {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Find (the command palette): a field-like button between the brand and the screens. */
+.find {
+  border: 1px solid var(--color-rail-border);
+  background: var(--color-rail-field);
+  color: var(--color-rail-muted);
+  font-weight: 400;
+}
+
+.find:hover,
+.find[aria-expanded='true'] {
+  background: var(--color-rail-hover);
+  color: var(--color-rail-text);
+}
+
+.railEnd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  margin-block-start: auto;
+}
+
+/* Earn, variant 2: a card of its own above Friends, the balance under its
+   name. */
+.earnCard {
+  min-height: 3.25rem;
+  padding: var(--space-2);
+  padding-inline-start: var(--space-3);
+  border: 1px solid var(--color-rail-border);
+  background: var(--color-rail-field);
+}
+
+.earnCard:hover {
+  background: var(--color-rail-hover);
+}
+
+.earnIcon {
+  flex: none;
+  color: var(--color-mint);
+}
+
+.earnCard .navLabel {
+  display: grid;
+  flex: 1;
+  line-height: 1.25;
+}
+
+.earnName {
+  font-weight: 600;
+}
+
+.earnLine {
+  overflow: hidden;
+  color: var(--color-rail-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Who plays by default, at the foot of the rail. */
+.user {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) 0;
+  border-block-start: 1px solid var(--color-rail-border);
+}
+
+/* The head and the name: a press opens Accounts. */
+.userButton {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-1);
+  margin: calc(var(--space-1) * -1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.userButton:hover {
+  background: var(--color-rail-hover);
+}
+
+.userText {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.25;
+}
+
+.userName {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.userNote {
+  font-size: var(--font-size-xs);
+  color: var(--color-rail-muted);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100vh;
+}
+
+/* The page scrolls here, not the window: the launch bar under it then reaches the
+   window's edge, with no strip of the scrollbar's gutter beside it. A
+   classic scrollbar (Windows) keeps its place whether the page scrolls or not:
+   otherwise its coming and going narrows and widens the page, and the feed's mosaic,
+   which measures its cards, could lay itself out again without end. */
+.page {
+  /* The box that absolutely placed parts of a screen are placed in. Without it the
+     words kept for screen readers (a11y.visuallyHidden) in rows below the fold were
+     placed against the window and reached past it: the window scrolled too, a second
+     scrollbar beside the page's. */
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scroll-padding-block: var(--space-3);
+}
+
+.content {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-8);
+}
+
+/* Focus lands here only from code (after the palette moves to a page), so the reader
+   starts at the page; a ring around the whole page would point at nothing. */
+.content:focus {
+  outline: none;
+}
+
+.footer {
+  padding: var(--space-3) var(--space-8);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
+.textButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.textButton:hover {
+  text-decoration-thickness: 2px;
+}
+
+.activity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-rail-muted);
+}
+
+.rail .textButton {
+  color: var(--color-mint);
+}
+
+/* The More menu: a menu button in the tab row; the list opens under it, on
+ * its inline-end edge (the right in a left-to-right language, the left in a right-to-left one). */
+.menuRoot {
+  position: relative;
+  display: inline-flex;
+}
+
+.rail .menuRoot {
+  display: flex;
+}
+
+.caret {
+  display: inline-block;
+  margin-inline-start: var(--space-1);
+  margin-inline-start: auto;
+  font-size: 0.8em;
+  transition: transform calc(var(--motion-duration) * 1.5) ease-out;
+}
+
+.newsDot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline-start: var(--space-1);
+  border-radius: 50%;
+  background: var(--color-mint);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Every menu's ▾ turns over while its menu is open, and back as it closes. */
+[aria-expanded='true'] > .caret {
+  transform: rotate(180deg);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  inset-inline-end: 0;
+  z-index: 6;
+  display: grid;
+  min-width: 13rem;
+  max-width: min(20rem, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-1);
+  background: var(--color-surface-solid);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-text);
+  --focus-ring: var(--color-focus);
+}
+
+/* Fixed beside the rail, like the Downloads panel: the rail scrolls and would clip it. */
+.railMenu {
+  position: fixed;
+  top: auto;
+  inset-block-end: var(--space-3);
+  inset-inline-start: calc(var(--rail-width) + var(--space-3));
+  inset-inline-end: auto;
+  max-height: calc(100vh - 2 * var(--space-3));
+  overflow-y: auto;
+}
+
+/* Status chips in the rail wrap instead of widening it. */
+.railChip {
+  align-self: flex-start;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.menuItem {
+  display: block;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-align: start;
+  cursor: pointer;
+}
+
+.menuItem:hover,
+.menuItem:focus {
+  background: var(--color-hover);
+}
+
+.menuItem[aria-current='page'] {
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+/* An item that removes or ends something. */
+.menuDanger {
+  color: var(--color-danger-text);
+}
+
+/* An item with a line under it: what choosing it does. */
+.menuLabel {
+  display: block;
+}
+
+.menuHint {
+  display: block;
+  margin-block-start: 0.125rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: 1.35;
+}
+
+.menuSeparator {
+  height: 1px;
+  margin: var(--space-1) var(--space-2);
+  background: var(--color-border);
+}
+
+/* The icon-only rail of a narrow window: names stay for screen readers and tooltips. */
+@media (min-width: 601px) and (max-width: 1040px) {
+  .rail {
+    padding-inline: var(--space-2);
+  }
+
+  .brandRow {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .brand,
+  .navLabel,
+  .userText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .navItem {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .rail .caret {
+    display: none;
+  }
+
+  .earnCard {
+    min-height: 2.75rem;
+    padding-inline: 0;
+  }
+
+  .user {
+    flex-direction: column;
+    padding-inline: 0;
+  }
+
+  .activity {
+    flex-direction: column;
+    padding-inline: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  /* Only the chip's dot: its words stay for screen readers and in the tooltip. Doubled,
+     so it wins over the badge's own size whichever style sheet loads last. */
+  .railChip.railChip {
+    align-self: center;
+    padding: 0.35rem;
+    font-size: 0;
+  }
+}
+
+/* The drawer's close button and a phone's tab bar show only on a phone. */
+.drawerClose,
+.tabBar,
+.scrim {
+  display: none;
+}
+
+/* A phone (below 600 px): the rail becomes a drawer from the inline start with its
+   names back, opened from Menu in a tab bar at the foot; the launch bar sits above
+   the tabs. */
+@media (max-width: 600px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rail {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 30;
+    display: none;
+    width: var(--drawer-width);
+    height: auto;
+    padding: var(--space-3) var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom));
+    box-shadow: var(--shadow-float);
+  }
+
+  .rail[data-open] {
+    display: flex;
+    animation: drawer-in calc(var(--motion-duration) * 1.5) ease-out;
+  }
+
+  :global([dir='rtl']) .rail[data-open] {
+    animation-name: drawer-in-rtl;
+  }
+
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 29;
+    display: block;
+    background: var(--color-scrim);
+  }
+
+  .drawerClose {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-inline-start: auto;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-rail-text);
+    cursor: pointer;
+  }
+
+  .drawerClose:hover {
+    background: var(--color-rail-hover);
+  }
+
+  /* Rows a finger can hit. */
+  .navItem {
+    min-height: 2.75rem;
+  }
+
+  /* Menus from the drawer open over it, from the screen's edge. */
+  .railMenu {
+    inset-inline: var(--space-3);
+    min-width: 0;
+    max-width: none;
+  }
+
+  .content {
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+
+  .footer {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .tabBar {
+    display: flex;
+    flex: none;
+    min-height: var(--tab-bar-height);
+    padding-block-end: env(safe-area-inset-bottom);
+    background: var(--color-rail);
+    color: var(--color-rail-text);
+    --focus-ring: var(--color-mint);
+  }
+
+  .tab {
+    position: relative;
+    display: flex;
+    /* By their words: "Installations" needs more room than "Feed". */
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    padding: var(--space-1) var(--space-1);
+    border: 0;
+    background: transparent;
+    color: var(--color-rail-muted);
+    font: inherit;
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .tab[aria-current='page'],
+  .tab[data-current] {
+    color: var(--color-rail-text);
+    font-weight: 600;
+  }
+
+  /* The mint mark of the current screen, on the tab's top edge. */
+  .tab[aria-current='page']::before,
+  .tab[data-current]::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 25%;
+    height: 3px;
+    border-radius: 0 0 var(--radius-pill) var(--radius-pill);
+    background: var(--color-mint);
+  }
+
+  .tabLabel {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tabDot {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline-start: calc(50% + 0.5rem);
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--color-mint);
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes drawer-in-rtl {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+/* A screen not there yet (GTA RP): it looks unavailable; a press says so beside it. */
+.navItem[data-soon] {
+  color: var(--color-rail-muted);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.navItem[data-soon]:hover {
+  background: transparent;
+}
+
+/* The live region of the words: no room of its own in the rail. */
+.soon {
+  position: absolute;
+}
+
+.soonBubble {
+  position: fixed;
+  z-index: 40;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-float);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* The big screen: no rail, the page the whole width. */
+.shell[data-big] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.shell[data-big] > .rail {
+  display: none;
+}
+
+/* The screen under the big screen keeps its state but is not drawn. */
+.content[hidden],
+.page[hidden],
+.welcomeBox[hidden] {
+  display: none;
+}
+
+/* The welcome's box: it lays out as the welcome alone did. */
+.welcomeBox {
+  display: contents;
+}
+
+/* A review opened from the welcome, over the whole window (the welcome has no rail). */
+.welcomeReview {
+  display: flex;
+  flex-direction: column;
+  block-size: 100dvh;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}

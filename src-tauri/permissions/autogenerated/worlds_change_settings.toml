@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-worlds-change-settings"
+description = "Enables the worlds_change_settings command without any pre-configured scope."
+commands.allow = ["worlds_change_settings"]
+
+[[permission]]
+identifier = "deny-worlds-change-settings"
+description = "Denies the worlds_change_settings command without any pre-configured scope."
+commands.deny = ["worlds_change_settings"]

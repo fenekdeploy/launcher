@@ -1,0 +1,80 @@
+--- a/src/egl/drivers/dri2/platform_android.c
++++ b/src/egl/drivers/dri2/platform_android.c
+@@ -372,12 +372,37 @@
+    return NULL;
+ }
+ 
++/* Android's own EGL connects a window to EGL before its driver sees it, and
++ * a window's buffer queue hands out no buffer before that. With
++ * MESA_ANDROID_ZINK_NO_DRM, this EGL is the app's own, loaded with no Android
++ * EGL around it, so it connects and disconnects the window itself
++ * (platform_android_window.c).
++ */
++int droid_window_api_connect(struct ANativeWindow *window, bool connect);
++
++static bool
++droid_connects_windows(void)
++{
++   return debug_get_bool_option("MESA_ANDROID_ZINK_NO_DRM", false);
++}
++
+ static _EGLSurface *
+ droid_create_window_surface(_EGLDisplay *disp, _EGLConfig *conf,
+                             void *native_window, const EGLint *attrib_list)
+ {
+-   return droid_create_surface(disp, EGL_WINDOW_BIT, conf, native_window,
+-                               attrib_list);
++   struct ANativeWindow *window = native_window;
++   bool connect = window && droid_connects_windows();
++
++   if (connect && droid_window_api_connect(window, true)) {
++      _eglError(EGL_BAD_ALLOC, "droid_create_window_surface");
++      return NULL;
++   }
++
++   _EGLSurface *surf = droid_create_surface(disp, EGL_WINDOW_BIT, conf,
++                                            native_window, attrib_list);
++   if (!surf && connect)
++      droid_window_api_connect(window, false);
++   return surf;
+ }
+ 
+ static _EGLSurface *
+@@ -396,6 +421,8 @@
+       if (dri2_surf->buffer)
+          droid_window_cancel_buffer(dri2_surf);
+ 
++      if (droid_connects_windows())
++         droid_window_api_connect(dri2_surf->window, false);
+       ANativeWindow_release(dri2_surf->window);
+    }
+ 
+--- /dev/null
++++ b/src/egl/drivers/dri2/platform_android_window.c
+@@ -0,0 +1,15 @@
++/* Connects a window to EGL, as Android's own EGL does before its driver sees
++ * the window. A file of its own: the inline helpers of <system/window.h> do not
++ * build beside <vndk/window.h>, which platform_android.c takes.
++ */
++#include <stdbool.h>
++#include <system/window.h>
++
++int droid_window_api_connect(struct ANativeWindow *window, bool connect);
++
++int
++droid_window_api_connect(struct ANativeWindow *window, bool connect)
++{
++   return connect ? native_window_api_connect(window, NATIVE_WINDOW_API_EGL)
++                  : native_window_api_disconnect(window, NATIVE_WINDOW_API_EGL);
++}
+--- a/src/egl/meson.build
++++ b/src/egl/meson.build
+@@ -121,7 +121,7 @@
+   endif
+   if with_platform_android
+     deps_for_egl += [dep_android, idep_u_gralloc]
+-    files_egl += files('drivers/dri2/platform_android.c')
++    files_egl += files('drivers/dri2/platform_android.c', 'drivers/dri2/platform_android_window.c')
+   endif
+ elif with_platform_haiku
+   c_args_for_egl += [

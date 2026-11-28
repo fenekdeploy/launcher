@@ -1,0 +1,42 @@
+# Dependencies and build output
+node_modules
+dist/
+dist-admin/
+dist-site/
+dist-site-ssr/
+# A Package build's symbols and source maps on their way to R2.
+dist-symbols/
+*.tsbuildinfo
+
+# Rust / Tauri: src-tauri/.gitignore
+
+# Local environment and editor files
+.env
+.env.*
+*.local
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.claude/settings.local.json
+*.log
+__pycache__/
+# Game output kept as crash analyser test fixtures (no tokens, neutral paths)
+!src-tauri/src/launch/crash/fixtures/*.log
+
+# Never commit game files, Java runtimes or user data
+*.jar
+# The Gradle wrapper of the Android project; CI checks it against Gradle's
+# published checksum.
+!src-tauri/gen/android/gradle/wrapper/gradle-wrapper.jar
+*.part
+
+# Local development data directory
+.dev-data/
+
+# The Gradle wrapper of the skins mod (mod/)
+!mod/gradle/wrapper/gradle-wrapper.jar
+# The launcher's tweaker for games before 1.6 (built by java/legacy-tweaker/build.sh)
+!java/legacy-tweaker/legacy-tweaker.jar
+# The agent of compatibility mode (built by java/compat-agent/build.sh)
+!java/compat-agent/compat-agent.jar

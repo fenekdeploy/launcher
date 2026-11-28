@@ -1,0 +1,647 @@
+import { useEffect, useState } from 'react';
+import { Button } from '../../components/Button';
+import { HelpTip } from '../../components/HelpTip';
+import { Icon } from '../../components/Icon';
+import { Notice } from '../../components/Notice';
+import { Panel } from '../../components/Panel';
+import { StatusBadge } from '../../components/StatusBadge';
+import { type MenuItem, MoreMenu } from '../../app/MoreMenu';
+import type {
+  CrashAction,
+  CrashDiagnosis,
+  GameFolder,
+  HelperOutcome,
+  InstanceSummary,
+  KnownSolution,
+  ModsFix,
+  RunSummary,
+} from '../../lib/contracts';
+import { formatBytes } from '../../lib/format';
+import { backendNames } from '../../lib/graphics';
+import { describeIpcError, ipc } from '../../lib/ipc';
+import { language, strings } from '../../lib/strings';
+import { useCommand } from '../../lib/useCommand';
+import { crashText } from '../diagnostics/crashText';
+import { AddDialog } from '../mods/AddDialog';
+import { CrashChanges } from './CrashChanges';
+import { crashPlace } from './crashPlace';
+import { CrashHelper } from './CrashHelper';
+import { CrashSearchOffer } from './CrashSearch';
+import { LogShareDialog } from '../logShare/LogShareDialog';
+import { ExplanationFeedback } from '../reports/ExplanationFeedback';
+import { ReportDialog } from '../reports/ReportDialog';
+import { openReview } from '../reviews/openReview';
+import { useRestorePoint } from '../undo/restorePoint';
+import { UndoChange } from '../undo/UndoChange';
+import styles from './CrashHelp.module.css';
+import instanceStyles from './Instances.module.css';
+
+const t = strings.crash;
+
+/** The causes the AI helper takes (`src-tauri/src/reports/help.rs`). */
+const HELPER_KINDS: readonly string[] = ['unknown', 'game_crash', 'mod_failed_to_load'];
+
+const folders: Partial<Record<CrashAction, GameFolder | null>> = {
+  open_mods: 'mods',
+  open_config: 'config',
+  open_crash_reports: 'crash-reports',
+  open_game_folder: null,
+};
+
+interface CrashHelpProps {
+  instance: InstanceSummary;
+  run: RunSummary & { diagnosis: CrashDiagnosis };
+  /** Opens this installation's settings (memory, Java, loader). */
+  onEditSettings: () => void;
+  onOpenBackups: () => void;
+  /** Something runs, so a repair cannot start now. */
+  busy: boolean;
+  /** Plays the installation, as Play on the launch bar does. */
+  onPlay?: ((instanceId: string) => void) | undefined;
+}
+
+/** Why the last game of this installation stopped and what to do. */
+export function CrashHelp({
+  instance,
+  run,
+  onEditSettings,
+  onOpenBackups,
+  busy,
+  onPlay,
+}: CrashHelpProps) {
+  const diagnosis = run.diagnosis;
+  // A crash the launcher could not explain teaches the analyser most: its report
+  // is the main thing to do.
+  const unexplained = diagnosis.kind === 'unknown';
+  const openFolder = useCommand((requestId: string, folder: GameFolder | null) =>
+    ipc.openInstanceFolder(instance.id, requestId, folder),
+  );
+  const repair = useCommand((requestId: string) => ipc.repairInstance(instance.id, requestId));
+  const [repairing, setRepairing] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [linkError, setLinkError] = useState<string | null>(null);
+  const text = crashText(diagnosis);
+  const error = openFolder.error ?? repair.error;
+  // The mod the game needs, from the catalog: offered once it is found.
+  const needed = diagnosis.actions.includes('update_mod')
+    ? (diagnosis.details.dependencyId ?? null)
+    : null;
+  const key = needed === null ? null : `${instance.id} ${needed}`;
+  const [found, setFound] = useState<{ key: string; fix: ModsFix | null } | null>(null);
+  const fix = found !== null && found.key === key ? found.fix : null;
+  const [adding, setAdding] = useState<ModsFix | null>(null);
+  useEffect(() => {
+    if (needed === null || key === null) return;
+    let live = true;
+    ipc
+      .modsFix(instance.id, needed)
+      .then((answer) => {
+        if (live) setFound({ key, fix: answer });
+      })
+      .catch(() => {
+        // Offline or the catalog does not answer: the other actions stay.
+      });
+    return () => {
+      live = false;
+    };
+  }, [instance.id, needed, key]);
+  // The owner's known solution of this crash: its words stand for the
+  // general "what to do", its button comes first.
+  const signature = diagnosis.signature ?? '';
+  const [known, setKnown] = useState<{ run: string; solution: KnownSolution | null } | null>(null);
+  useEffect(() => {
+    if (signature === '') return;
+    let live = true;
+    ipc
+      .crashSolution(instance.id, diagnosis.kind, signature, language())
+      .then((solution) => {
+        if (live) setKnown({ run: run.runId, solution: solution ?? null });
+      })
+      .catch(() => {
+        // Offline and nothing kept: the general explanation stays.
+      });
+    return () => {
+      live = false;
+    };
+  }, [instance.id, run.runId, diagnosis.kind, signature]);
+  const solution = known !== null && known.run === run.runId ? known.solution : null;
+  // The AI helper (stage 3): for a crash without a known solution, only
+  // on the player's press.
+  const [helped, setHelped] = useState<{ run: string; outcome: HelperOutcome | null } | null>(null);
+  const helper = helped !== null && helped.run === run.runId ? helped.outcome : null;
+  const answer = helper?.outcome === 'answer' ? helper : null;
+  // Once the known solutions were looked in, so the block does not come and go.
+  const looked = signature === '' || (known !== null && known.run === run.runId);
+  const offersHelper =
+    HELPER_KINDS.includes(diagnosis.kind) && looked && (solution === null || answer !== null);
+  // One-click fixes (turn the mod off, more memory, the right Java): once
+  // done, the button goes and a notice says what changed.
+  const oneClick = diagnosis.fix ?? {};
+  const [fixed, setFixed] = useState<{ run: string; action: CrashAction } | null>(null);
+  const [turnedOff, setTurnedOff] = useState<string | null>(null);
+  const [backOn, setBackOn] = useState(false);
+  const [fixing, setFixing] = useState(false);
+  const [working, setWorking] = useState<CrashAction | null>(null);
+  const [fixError, setFixError] = useState<string | null>(null);
+  const done = fixed !== null && fixed.run === run.runId ? fixed.action : null;
+  const solved = solution?.disable !== undefined;
+  const answered = !solved && answer?.disable !== undefined;
+  const disabled = solution?.disable ?? answer?.disable ?? oneClick.disable ?? null;
+  // The diagnosis's own name for the mod when the solution (or the helper's
+  // answer) means the same one.
+  const named = solved ? solution.mod : answered ? answer.mod : undefined;
+  const modName =
+    (named !== undefined && named !== diagnosis.details.modId ? named : diagnosis.details.mod) ??
+    disabled ??
+    '';
+  const available = (action: CrashAction): boolean => {
+    switch (action) {
+      case 'update_mod':
+        return fix !== null;
+      case 'disable_mod':
+        return disabled !== null && done !== action;
+      case 'raise_memory':
+        return oneClick.memoryMib !== undefined && done !== action;
+      case 'install_java':
+        return oneClick.javaMajor !== undefined && done !== action;
+      case 'switch_graphics':
+        return oneClick.graphics !== undefined && done !== action;
+      // LLVMpipe after Direct3D 12 starts by itself: no button for it.
+      case 'compat_mode':
+        return oneClick.compat !== undefined && oneClick.compatRetry !== true && done !== action;
+      // Only a person's press turns the sandbox off, never the launcher.
+      case 'without_sandbox':
+        return instance.sandbox?.on === true && done !== action;
+      default:
+        return true;
+    }
+  };
+  // A card without the OpenGL the game needs: the driver first, else the mode.
+  const compatOffered =
+    diagnosis.kind === 'opengl_unsupported' &&
+    oneClick.compat !== undefined &&
+    oneClick.compatRetry !== true;
+  const first = solution?.action;
+  // The helper's button stands in its answer, not again in the row.
+  const shown = (
+    first === undefined
+      ? diagnosis.actions
+      : [first, ...diagnosis.actions.filter((a) => a !== first)]
+  ).filter((a) => available(a) && a !== answer?.action);
+  const oneClickFix = (action: CrashAction): Promise<unknown> | null => {
+    if (action === 'disable_mod' && disabled !== null)
+      return ipc.modsSetEnabled(instance.id, `mods/${disabled}`, false).then(() => {
+        setTurnedOff(disabled);
+        setBackOn(false);
+      });
+    if (action === 'raise_memory' && oneClick.memoryMib !== undefined)
+      return ipc.updateInstanceSettings({
+        instanceId: instance.id,
+        maxHeapMib: oneClick.memoryMib,
+        resolution: instance.resolution,
+        memoryAuto: false,
+      });
+    if (action === 'install_java' && oneClick.javaMajor !== undefined)
+      return ipc
+        .useLauncherJava({ instanceId: instance.id, major: oneClick.javaMajor })
+        .then(() => repair.run());
+    // The other backend: saved for the installation, then the game again.
+    if (action === 'switch_graphics' && oneClick.graphics !== undefined)
+      return ipc
+        .updateInstanceSettings({
+          instanceId: instance.id,
+          maxHeapMib: instance.maxHeapMib,
+          resolution: instance.resolution,
+          graphics: oneClick.graphics,
+        })
+        .then(() => {
+          onPlay?.(instance.id);
+        });
+    // The data out of a cloud or read-only folder: the launcher restarts by itself.
+    if (action === 'move_data') return ipc.moveDataToSafety();
+    // Compatibility mode: turned on for the installation, then the game again.
+    if (action === 'compat_mode' && oneClick.compat !== undefined)
+      return ipc
+        .updateInstanceSettings({
+          instanceId: instance.id,
+          maxHeapMib: instance.maxHeapMib,
+          resolution: instance.resolution,
+          compat: true,
+        })
+        .then(() => {
+          onPlay?.(instance.id);
+        });
+    // The sandbox off for this installation only, then the game again.
+    if (action === 'without_sandbox')
+      return ipc
+        .updateInstanceSettings({
+          instanceId: instance.id,
+          maxHeapMib: instance.maxHeapMib,
+          resolution: instance.resolution,
+          sandbox: false,
+        })
+        .then(() => {
+          onPlay?.(instance.id);
+        });
+    return null;
+  };
+  const runFix = (action: CrashAction, work: Promise<unknown>) => {
+    setFixing(true);
+    setWorking(action);
+    setFixError(null);
+    work
+      .then(() => {
+        setFixed({ run: run.runId, action });
+      })
+      .catch((e: unknown) => {
+        setFixError(describeIpcError(e));
+      })
+      .finally(() => {
+        setFixing(false);
+        setWorking(null);
+      });
+  };
+  const turnBackOn = () => {
+    if (turnedOff === null) return;
+    setFixing(true);
+    setFixError(null);
+    ipc
+      .modsSetEnabled(instance.id, `mods/${turnedOff}.disabled`, true)
+      .then(() => {
+        setTurnedOff(null);
+        setBackOn(true);
+        setFixed(null);
+      })
+      .catch((e: unknown) => {
+        setFixError(describeIpcError(e));
+      })
+      .finally(() => {
+        setFixing(false);
+      });
+  };
+  // A change of the mods within the week: "Put back as it was".
+  const point = useRestorePoint(instance.id, run.runId);
+
+  const act = (action: CrashAction) => {
+    const work = oneClickFix(action);
+    if (work !== null) {
+      runFix(action, work);
+      return;
+    }
+    const folder = folders[action];
+    if (folder !== undefined) void openFolder.run(folder);
+    else if (action === 'repair')
+      void repair.run().then((started) => {
+        if (started !== undefined) setRepairing(true);
+      });
+    else if (action === 'backups') onOpenBackups();
+    else if (action === 'update_mod' && fix?.pinned === true && fix.installed !== null) {
+      // "Unpin and update": the pin goes first, then the update opens.
+      const installed = fix.installed;
+      setWorking(action);
+      ipc
+        .modsPin(instance.id, installed, false)
+        .then(() => {
+          setAdding(fix);
+        })
+        .catch((e: unknown) => {
+          setFixError(describeIpcError(e));
+        })
+        .finally(() => {
+          setWorking(null);
+        });
+    } else if (action === 'update_mod') setAdding(fix);
+    else onEditSettings();
+  };
+
+  const blocked = (action: CrashAction): boolean =>
+    ((action === 'repair' || action === 'install_java') && (busy || repair.pending || repairing)) ||
+    ((action === 'disable_mod' ||
+      action === 'raise_memory' ||
+      action === 'switch_graphics' ||
+      action === 'compat_mode' ||
+      action === 'without_sandbox' ||
+      action === 'move_data') &&
+      (busy || fixing)) ||
+    (action === 'install_java' && fixing) ||
+    (folders[action] !== undefined && openFolder.pending);
+
+  const label = (action: CrashAction): string => {
+    if (action === 'update_mod' && fix !== null)
+      return (
+        fix.installed === null ? t.installMod : fix.pinned === true ? t.unpinAndUpdate : t.updateMod
+      )({ title: fix.title });
+    if (action === 'disable_mod' && modName !== '') return t.disableMod({ name: modName });
+    if (action === 'raise_memory' && oneClick.memoryMib !== undefined)
+      return t.raiseMemory({ memory: formatBytes(oneClick.memoryMib * 1024 * 1024) });
+    if (action === 'install_java' && oneClick.javaMajor !== undefined)
+      return t.installJava({ major: oneClick.javaMajor });
+    if (action === 'switch_graphics' && oneClick.graphics !== undefined)
+      return t.switchGraphics({ backend: backendNames[oneClick.graphics] });
+    return t.actions[action];
+  };
+
+  // The row shows one main action and one more; the rest, telling us
+  // included, waits in the card's "⋯" menu.
+  const reportFirst = unexplained;
+  // A crash in a world: its own fixes (stop the broken thing, the world's copy) come first.
+  const worldFirst = diagnosis.inWorld?.world !== undefined;
+  const visible = reportFirst || worldFirst ? [] : shown.slice(0, 2);
+  const tucked = reportFirst || worldFirst ? shown : shown.slice(2);
+  const menu: MenuItem[] = [
+    ...tucked.map((action) => ({
+      kind: 'item' as const,
+      key: action,
+      label: label(action),
+      onSelect: () => {
+        if (!blocked(action)) act(action);
+      },
+    })),
+    ...(reportFirst
+      ? []
+      : [
+          {
+            kind: 'item' as const,
+            key: 'report',
+            label: strings.reports.offer,
+            onSelect: () => {
+              setReporting(true);
+            },
+          },
+        ]),
+    {
+      kind: 'item',
+      key: 'log',
+      label: strings.logShare.action,
+      onSelect: () => {
+        setSharing(true);
+      },
+    },
+    {
+      kind: 'item',
+      key: 'tell',
+      label: t.tellMore,
+      onSelect: () => {
+        openReview({
+          kind: 'bug',
+          category: 'launch',
+          subcategory: 'crashes',
+          instanceId: instance.id,
+          runId: run.runId,
+        });
+      },
+    },
+    {
+      kind: 'item',
+      key: 'site',
+      label: t.moreOnSite,
+      onSelect: () => {
+        setLinkError(null);
+        ipc.openCrashHelp(diagnosis.kind, language()).catch((e: unknown) => {
+          setLinkError(describeIpcError(e));
+        });
+      },
+    },
+  ];
+  const fixText = solution === null ? (compatOffered ? t.compatFix : text.fix) : solution.text;
+  const place = crashPlace(diagnosis);
+  const facts = [
+    run.exitCode !== null && t.exitCode({ code: run.exitCode }),
+    run.signal !== null && t.signal({ signal: run.signal }),
+    diagnosis.report !== null && t.report({ file: diagnosis.report }),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  return (
+    // Inside the installation's section, under its name (h3).
+    <Panel
+      title={t.title}
+      level={4}
+      asideAtTitle
+      aside={
+        <span className={styles.aside}>
+          <StatusBadge tone="danger" label={text.title} dot={false} />
+          <MoreMenu
+            label={strings.instances.actions}
+            ariaLabel={strings.instances.actions}
+            icon={<Icon name="more" />}
+            caret={false}
+            current={false}
+            buttonClassName={instanceStyles.moreButton}
+            entries={menu}
+          />
+        </span>
+      }
+    >
+      {/* One line: the cause; what to do waits behind "?". */}
+      <p className={styles.lead}>
+        {text.cause}{' '}
+        <HelpTip label={t.fix}>
+          <span lang={solution?.lang} dir="auto">
+            {fixText}
+          </span>
+          {solution !== null && <span className={styles.tipNote}> {t.known}</span>}
+        </HelpTip>
+      </p>
+      {run.untrusted === true && (
+        <Notice tone="info">
+          <p>
+            <strong>
+              {t.notes}: {t.untrustedTitle}
+            </strong>
+          </p>
+          <p>{t.untrustedFix}</p>
+        </Notice>
+      )}
+      {diagnosis.notes.map((note, index) => {
+        const found = crashText(note);
+        return (
+          <Notice key={index} tone="info">
+            <p>
+              <strong>
+                {t.notes}: {found.title}
+              </strong>
+            </p>
+            <p>{found.cause}</p>
+            <p>{found.fix}</p>
+          </Notice>
+        );
+      })}
+      <CrashChanges
+        key={`changes ${run.runId}`}
+        instance={instance}
+        diagnosis={diagnosis}
+        busy={busy}
+        onOpenBackups={onOpenBackups}
+      />
+      {offersHelper && (
+        <CrashHelper
+          key={`helper ${run.runId}`}
+          instanceId={instance.id}
+          runId={run.runId}
+          kind={diagnosis.kind}
+          signature={signature}
+          outcome={helper}
+          onOutcome={(outcome) => {
+            setHelped({ run: run.runId, outcome });
+          }}
+          action={
+            answer?.action !== undefined && available(answer.action) ? (
+              <Button
+                variant="primary"
+                size="small"
+                onClick={() => {
+                  if (answer.action !== undefined) act(answer.action);
+                }}
+                disabled={blocked(answer.action)}
+                aria-busy={working === answer.action || undefined}
+              >
+                {label(answer.action)}
+              </Button>
+            ) : null
+          }
+        />
+      )}
+      {/* Turning the sandbox off is never the main action: a harmful mod could
+          crash the game on purpose to make a child press it. */}
+      {(visible.length > 0 || reportFirst) && (
+        <div className={styles.actions}>
+          {visible.map((action, index) => (
+            <Button
+              key={action}
+              variant={index === 0 && action !== 'without_sandbox' ? 'primary' : 'secondary'}
+              size="small"
+              onClick={() => {
+                act(action);
+              }}
+              disabled={blocked(action)}
+              aria-busy={working === action || undefined}
+            >
+              {label(action)}
+            </Button>
+          ))}
+          {reportFirst && (
+            <Button
+              variant="primary"
+              size="small"
+              onClick={() => {
+                setReporting(true);
+              }}
+            >
+              {strings.reports.offer}
+            </Button>
+          )}
+        </div>
+      )}
+      {/* "Find the culprit" and the technical facts: folded. */}
+      <CrashSearchOffer
+        instanceId={instance.id}
+        runId={run.runId}
+        busy={busy}
+        world={diagnosis.inWorld?.folder}
+        worldName={diagnosis.inWorld?.world}
+      />
+      <details className={styles.fold}>
+        <summary>{t.details}</summary>
+        {(place.what !== null || place.where !== null) && (
+          <p className={styles.muted} dir="auto">
+            {[place.what, place.where].filter((v) => v !== null).join(' · ')}
+          </p>
+        )}
+        {diagnosis.suspects.length > 0 && (
+          <p className={styles.muted} dir="auto">
+            {t.suspects({ mods: diagnosis.suspects.join(', ') })}
+          </p>
+        )}
+        {facts !== '' && <p className={styles.muted}>{facts}</p>}
+        {diagnosis.evidence.length > 0 && (
+          <pre className={styles.evidence} dir="ltr">
+            {diagnosis.evidence.join('\n')}
+          </pre>
+        )}
+      </details>
+      {point !== null && (
+        <Notice tone="warning">
+          <p>{t.afterUpdate}</p>
+          <UndoChange instanceId={instance.id} point={point} held={busy} />
+        </Notice>
+      )}
+      {done === 'disable_mod' && turnedOff !== null && (
+        <Notice tone="info">
+          <p dir="auto">{t.modOff({ name: modName })}</p>
+          <p>
+            <Button size="small" disabled={busy || fixing} onClick={turnBackOn}>
+              {t.modOn}
+            </Button>
+          </p>
+        </Notice>
+      )}
+      {backOn && (
+        <Notice tone="info">
+          <span dir="auto">{t.modBackOn({ name: modName })}</span>
+        </Notice>
+      )}
+      {done === 'raise_memory' && oneClick.memoryMib !== undefined && (
+        <Notice tone="info">
+          {t.memoryRaised({ memory: formatBytes(oneClick.memoryMib * 1024 * 1024) })}
+        </Notice>
+      )}
+      {done === 'install_java' && oneClick.javaMajor !== undefined && (
+        <Notice tone="info">{t.javaChosen({ major: oneClick.javaMajor })}</Notice>
+      )}
+      {done === 'switch_graphics' && oneClick.graphics !== undefined && (
+        <Notice tone="info">
+          {t.graphicsChosen({ backend: backendNames[oneClick.graphics] })}
+        </Notice>
+      )}
+      {done === 'compat_mode' && <Notice tone="info">{t.compatOn}</Notice>}
+      {done === 'without_sandbox' && <Notice tone="info">{t.sandboxOff}</Notice>}
+      {oneClick.compatRetry === true && <Notice tone="info">{t.compatRetry}</Notice>}
+      {fixError !== null && <Notice tone="danger">{fixError}</Notice>}
+      {repairing && <Notice tone="info">{t.repairStarted}</Notice>}
+      {error !== null && <Notice tone="danger">{error}</Notice>}
+      {linkError !== null && <Notice tone="danger">{linkError}</Notice>}
+      {/* The helper's answer asks "Did it help?" itself. */}
+      {answer === null && done !== null && (
+        <ExplanationFeedback key={run.runId} diagnosis={diagnosis} />
+      )}
+      {adding !== null && (
+        <AddDialog
+          target={{
+            instance,
+            versionId: adding.versionId,
+            title: adding.title,
+            kind: 'mod',
+            replaces: adding.replaces,
+            world: null,
+          }}
+          onClose={() => {
+            setAdding(null);
+          }}
+          onDone={() => {
+            setFound(null);
+          }}
+        />
+      )}
+      {reporting && (
+        <ReportDialog
+          subject={{ type: 'game', runId: run.runId, instanceId: instance.id }}
+          onClose={() => {
+            setReporting(false);
+          }}
+        />
+      )}
+      {sharing && (
+        <LogShareDialog
+          subject={{ type: 'run', runId: run.runId, instanceId: instance.id }}
+          cause={{ title: text.title, fix: `${text.cause} ${text.fix}` }}
+          onClose={() => {
+            setSharing(false);
+          }}
+        />
+      )}
+    </Panel>
+  );
+}

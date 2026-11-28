@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "5 minuter kvar",
+  "parental.linkHidden": "[länk dold]",
+  "parental.oneMinuteLeft": "1 minut kvar",
+  "parental.scamHidden": "Dolt: verkar vara en bluff",
+  "rejoin.back": "Du kommer automatiskt tillbaka till världen. Du behöver inte trycka på något.",
+  "rejoin.closed": "Värden har stängt världen, eller så kraschade servern för ofta. Du kan komma tillbaka när världen öppnar igen.",
+  "rejoin.closedTitle": "Världen är stängd",
+  "rejoin.menu": "Till menyn",
+  "rejoin.title": "Världen startas om…",
+  "rejoin.waited": "Väntat i {time}",
+  "rejoin.why": "Världens server kraschade och värdens launcher håller på att starta den igen.",
+  "shot.copied": "Kopierat",
+  "shot.copy": "Kopiera",
+  "shot.copyHint": "Kopiera skärmdumpen för att klistra in den i Discord eller Telegram",
+  "shot.failed": "Det gick inte",
+  "shot.friend": "Till en vän",
+  "shot.friendHint": "Skicka skärmdumpen till en vän via launchern",
+  "shot.silent": "Launchern svarar inte"
+}

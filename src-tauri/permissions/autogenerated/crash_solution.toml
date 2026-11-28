@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-crash-solution"
+description = "Enables the crash_solution command without any pre-configured scope."
+commands.allow = ["crash_solution"]
+
+[[permission]]
+identifier = "deny-crash-solution"
+description = "Denies the crash_solution command without any pre-configured scope."
+commands.deny = ["crash_solution"]

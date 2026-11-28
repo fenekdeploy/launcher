@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mc-friends-set-prefs"
+description = "Enables the mc_friends_set_prefs command without any pre-configured scope."
+commands.allow = ["mc_friends_set_prefs"]
+
+[[permission]]
+identifier = "deny-mc-friends-set-prefs"
+description = "Denies the mc_friends_set_prefs command without any pre-configured scope."
+commands.deny = ["mc_friends_set_prefs"]

@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "Rehefa miantso ny namanao na mizaha toetra ny mikrô ihany ny Launcher no mampiasa azy.";
+"NSLocalNetworkUsageDescription" = "Mitady tontolo Minecraft ao amin'ny tambajotra ao an-tranonao ny Launcher ary mifandray mivantana amin'izy ireo mba hilalaovanao sy hiantsoanao ny namanao. Mbola mandeha ny Internet na tsy omenao aza io alalana io.";

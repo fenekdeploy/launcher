@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-steam-remove"
+description = "Enables the steam_remove command without any pre-configured scope."
+commands.allow = ["steam_remove"]
+
+[[permission]]
+identifier = "deny-steam-remove"
+description = "Denies the steam_remove command without any pre-configured scope."
+commands.deny = ["steam_remove"]

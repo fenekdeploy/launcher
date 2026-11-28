@@ -1,0 +1,729 @@
+/* The welcome at the first start: the whole window, no rail; the card keeps one
+   size through every state so nothing moves while signing in. */
+.window {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  block-size: 100vh;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-6);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.brand > svg {
+  flex: none;
+  inline-size: 2rem;
+  block-size: 2rem;
+}
+
+.brandText {
+  display: grid;
+}
+
+.brandSuffix {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.main {
+  display: grid;
+  /* The card is as tall as what it holds, in the middle of a tall window: stretched,
+     it was mostly empty. */
+  place-items: center;
+  padding: var(--space-2) var(--space-6) 0;
+}
+
+.card {
+  container: screen / inline-size;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  inline-size: min(100%, 60rem);
+  min-block-size: 34rem;
+  padding: var(--space-4) var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+
+.stepsRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.steps {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  max-inline-size: 28rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+/* A bar over each step's name: filled for the steps reached, plain for the one ahead. */
+.step {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.step::before {
+  content: '';
+  block-size: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+}
+
+.stepReached::before {
+  background: var(--color-accent);
+}
+
+.stepNow {
+  color: var(--color-text);
+}
+
+.count {
+  margin-inline-start: auto;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14rem;
+  gap: var(--space-6);
+  min-block-size: 0;
+}
+
+.bodyWide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-hero);
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+:root[data-android] .title {
+  font-size: var(--font-size-xl);
+}
+
+.title:focus {
+  outline: none;
+}
+
+.lead {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.nickField {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.nickInput {
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  font-size: var(--font-size-lg);
+}
+
+/* Room for the "fits" mark only while it shows, so the placeholder keeps the whole width. */
+.nickInputMarked {
+  padding-inline-end: 8rem;
+}
+
+/* On a phone the mark is the tick alone, so a 16-letter nick still shows whole. */
+:root[data-android] .nickInputMarked {
+  padding-inline-end: 3rem;
+}
+
+:root[data-android] .nickOkText {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.nickFits {
+  position: absolute;
+  inset-inline-end: var(--space-2);
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger-text);
+  font-size: var(--font-size-sm);
+}
+
+.or {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.or::before,
+.or::after {
+  content: '';
+  flex: 1;
+  block-size: 1px;
+  background: var(--color-border);
+}
+
+.ways {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.way {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.chosen {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.quiet {
+  border-color: transparent;
+  background: var(--color-surface-sunken);
+}
+
+.wayHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.wayText {
+  display: grid;
+  flex: 1 1 12rem;
+  gap: 0.125rem;
+  min-inline-size: 0;
+  font-size: var(--font-size-sm);
+}
+
+.wayText > strong {
+  font-size: var(--font-size-md);
+}
+
+.wayText > span {
+  color: var(--color-text-muted);
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.mark > svg {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+
+.markPlain {
+  background: var(--color-surface-sunken);
+}
+
+.quiet .mark {
+  background: var(--color-surface);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.spread {
+  justify-content: space-between;
+}
+
+.player {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.playerName {
+  color: var(--color-text);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.kind {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ghostHead {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+}
+
+.perks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.perks > li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.perks .mark {
+  inline-size: 2rem;
+  block-size: 2rem;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.push {
+  margin-inline-start: auto;
+}
+
+.legal {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-6) var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
+.terms,
+.notice {
+  margin: 0;
+}
+
+.termsLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.termsLink:hover {
+  text-decoration-thickness: 2px;
+}
+
+.termsLink:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: calc(var(--radius-sm) / 2);
+}
+
+@media (forced-colors: active) {
+  .termsLink {
+    color: LinkText;
+  }
+}
+
+/* The figure as it will be seen, on its ground: the same box in every state. */
+.preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--space-4) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  text-align: center;
+}
+
+.figure {
+  display: grid;
+  place-items: center;
+  block-size: 10rem;
+  line-height: 0;
+}
+
+.figure canvas {
+  block-size: 10rem;
+  inline-size: auto;
+}
+
+.bigHead {
+  inline-size: 6rem;
+  block-size: 6rem;
+  border-radius: var(--radius-md);
+}
+
+.previewNick {
+  font-size: var(--font-size-md);
+  overflow-wrap: anywhere;
+}
+
+.previewStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.onlineDot {
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+:global([dir='rtl']) .mirror {
+  transform: scaleX(-1);
+}
+
+/* Step 2: three ways, one chosen. */
+.picks {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.pick {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+}
+
+.pick:has(> .pickHead input:checked) {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.pickHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+}
+
+.pickHead > .chip {
+  margin-inline-start: auto;
+}
+
+.pick p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.5rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.facts {
+  display: grid;
+  gap: var(--space-1);
+  margin: auto 0 0;
+  padding: var(--space-2) 0 0;
+  border-block-start: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  list-style: none;
+}
+
+.facts > li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.packs {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pack {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  font-size: var(--font-size-sm);
+}
+
+.packText {
+  display: grid;
+  min-inline-size: 0;
+}
+
+/* The pack's name whole, on two lines if it must; its summary on one line. */
+.packText > strong {
+  overflow-wrap: anywhere;
+}
+
+.packText > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.packText > span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.pickEnd {
+  margin-block-start: auto;
+}
+
+/* A narrow window: the figure goes and the ways stack. */
+@container screen (max-width: 44rem) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .preview {
+    display: none;
+  }
+
+  .picks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (forced-colors: active) {
+  .chosen,
+  .pick:has(> .pickHead input:checked) {
+    outline: 2px solid Highlight;
+  }
+}
+
+.packIcon {
+  flex: none;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--radius-sm);
+}
+
+.bringIcon {
+  display: grid;
+  place-items: center;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+/* A way's buttons, or its wait in their place: the row keeps one height for both. */
+.wayRow {
+  min-block-size: 2rem;
+}
+
+/* Two states in one place, the hidden one still holding its room: a wait takes the
+   place of what it stands for without the card growing or shrinking. */
+.swap {
+  display: grid;
+}
+
+.swap > * {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+}
+
+.swap > [data-off] {
+  visibility: hidden;
+}
+
+/* A phone: the two ways one under another, each card at full width. */
+@container screen (max-width: 34rem) {
+  .ways {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wayText {
+    flex-basis: 8rem;
+  }
+}
+
+/* Android: language and theme as icons beside the logo; each opens the phone's own list. */
+:root[data-android] .top {
+  flex-wrap: nowrap;
+  padding: var(--space-3) var(--space-4);
+}
+
+.iconPick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-2);
+}
+
+.iconPick > select {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.iconPick:has(select:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.langCode {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}

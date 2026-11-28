@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mc-skin-restore"
+description = "Enables the mc_skin_restore command without any pre-configured scope."
+commands.allow = ["mc_skin_restore"]
+
+[[permission]]
+identifier = "deny-mc-skin-restore"
+description = "Denies the mc_skin_restore command without any pre-configured scope."
+commands.deny = ["mc_skin_restore"]

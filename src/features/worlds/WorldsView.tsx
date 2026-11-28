@@ -1,0 +1,417 @@
+import { onPhone } from '../instances/onPhone';
+import { MoreMenu } from '../../app/MoreMenu';
+import catalog from '../mods/Catalog.module.css';
+import { Loading } from '../../components/Loading';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Button } from '../../components/Button';
+import { RefreshButton } from '../../components/RefreshButton';
+import { HelpTip } from '../../components/HelpTip';
+import { Icon } from '../../components/Icon';
+import { Notice } from '../../components/Notice';
+import { Panel } from '../../components/Panel';
+import { Screen } from '../../components/Screen';
+import { useFocusBack } from '../../components/useFocusBack';
+import type { AppSnapshot, LocalWorld, WorldsImportable, WorldsRoom } from '../../lib/contracts';
+import { ipc } from '../../lib/ipc';
+import { strings } from '../../lib/strings';
+import { CreateWorld } from './CreateWorld';
+import { Devices } from './Devices';
+import { ImportWorld } from './ImportWorld';
+import { JoinByCode } from './JoinByCode';
+import { FriendsNow } from './FriendsNow';
+import { RelayOnly } from './RelayOnly';
+import { RoomPage } from './RoomPage';
+import { RoomRow } from './RoomRow';
+import { SinglePlayerWorlds } from './SinglePlayerWorlds';
+import { WorldsActivity } from './WorldsActivity';
+import { WorldsAd } from './WorldsAd';
+import { WorldsSignedOut } from './WorldsSignedOut';
+import { WorldsStatus } from './WorldsStatus';
+import { WorldsWelcome } from './WorldsWelcome';
+import { useRoomActions } from './useRoomActions';
+import { SoloBand } from './Solo';
+import { ROOMS_EVERY_MS, activeRoom, useWorldsState, worldsErrorText } from './useWorlds';
+import styles from './Worlds.module.css';
+
+interface Props {
+  snapshot: AppSnapshot;
+  /** A room to show first, such as one joined from an invite in a chat. */
+  initialRoom?: string | null;
+  /** Opens Create a world again, with mods from this installation: the one made for it
+   * after the dialog asked for one. */
+  initialCreate?: { source: string | null } | null;
+  /** A new installation with a mod loader, or the catalog's modpacks, asked for from
+   * Create a world; it comes back once one is ready. */
+  onNeedMods?: ((way: 'create' | 'pack') => void) | undefined;
+}
+
+type Dialog =
+  | { kind: 'create'; source?: string | null }
+  | { kind: 'code' | 'devices' }
+  | { kind: 'import'; initial?: { instanceId: string; save: string } };
+
+/**
+ * Worlds with friends: the account's rooms, creating a world, joining
+ * with an invite code, a room's page, and what this computer hosts or joins.
+ */
+export function WorldsView({
+  snapshot,
+  initialRoom = null,
+  initialCreate = null,
+  onNeedMods,
+}: Props) {
+  const t = strings.worlds;
+  const signedIn = snapshot.account.launcherAccount.id !== null;
+  const state = useWorldsState();
+  const [rooms, setRooms] = useState<WorldsRoom[] | null>(null);
+  const [local, setLocal] = useState<LocalWorld[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [saves, setSaves] = useState<WorldsImportable[] | null>(null);
+  const [savesError, setSavesError] = useState<string | null>(null);
+  const [room, setRoom] = useState<string | null>(initialRoom);
+  const [dialog, setDialog] = useState<Dialog | null>(
+    initialCreate === null ? null : { kind: 'create', source: initialCreate.source },
+  );
+  // The room whose page was left: its Open takes the focus back in the list.
+  const [cameFrom, setCameFrom] = useState<string | null>(null);
+  /** Refresh was pressed this many times: the ad is asked again too. */
+  const [refreshes, setRefreshes] = useState(0);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const band = useRef<HTMLElement>(null);
+  const active = activeRoom(state);
+  // The list or a room page takes the place of the button pressed: the title has the
+  // focus. A room this computer starts, or stops, hands it to the band, or the title.
+  useFocusBack(room, heading);
+  useFocusBack(active, band, heading);
+
+  const onLocal = (world: LocalWorld) => {
+    setLocal((current) => current.map((w) => (w.id === world.id ? world : w)));
+  };
+  // What was pressed for the room this computer is in goes on between the list and a
+  // room's page: Play waiting for the mods, the mods question, what failed.
+  const activeEntry = rooms?.find((r) => r.id === active) ?? null;
+  const bandActions = useRoomActions({
+    roomId: active ?? '',
+    room: activeEntry,
+    local: local.find((w) => w.id === activeEntry?.world) ?? null,
+    onLocal,
+  });
+
+  // Resolves once both answers are in (Refresh waits for it).
+  const load = useCallback(async () => {
+    const worlds = ipc
+      .worldsLocal()
+      .then(setLocal)
+      .catch(() => undefined);
+    const list = ipc
+      .worldsRooms()
+      .then((next) => {
+        setRooms(next);
+        setError(null);
+      })
+      .catch((e: unknown) => {
+        setError(worldsErrorText(e));
+        setRooms((current) => current ?? []);
+      });
+    await Promise.all([worlds, list]);
+  }, []);
+
+  // Every installation's saves folder is read: on opening, on Refresh and after a
+  // world was imported, never on the rooms' timer.
+  const loadSaves = useCallback(async () => {
+    await ipc
+      .worldsImportable()
+      .then((list) => {
+        setSaves(Array.isArray(list) ? list : []);
+        setSavesError(null);
+      })
+      .catch((e: unknown) => {
+        setSavesError(worldsErrorText(e));
+        setSaves((current) => current ?? []);
+      });
+  }, []);
+
+  useEffect(() => {
+    if (signedIn) void load();
+  }, [signedIn, load]);
+
+  useEffect(() => {
+    if (signedIn && room === null) void loadSaves();
+  }, [signedIn, room, loadSaves]);
+
+  // Friends' rooms open, close and fill meanwhile; pause while the window is hidden.
+  useEffect(() => {
+    if (!signedIn || room !== null) return undefined;
+    const poll = () => {
+      if (document.hidden) return;
+      void ipc
+        .worldsRooms()
+        .then(setRooms)
+        .catch(() => undefined);
+    };
+    const timer = window.setInterval(poll, ROOMS_EVERY_MS);
+    const onVisibility = () => {
+      if (!document.hidden) poll();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [signedIn, room]);
+
+  // A room opened or closed here shows in the list at once (skip the initial mount,
+  // which the mount effect above already loads).
+  const hostingRoom = state.hosting?.ended === null ? state.hosting.room : null;
+  const lastHosting = useRef(hostingRoom);
+  useEffect(() => {
+    const prev = lastHosting.current;
+    lastHosting.current = hostingRoom;
+    if (signedIn && hostingRoom !== null && hostingRoom !== prev) void load();
+  }, [signedIn, hostingRoom, load]);
+
+  // A world played for the first time, restored, imported, or with its mods updated or
+  // rolled back (that gets its room ready) shows at once.
+  const busy = state.maintenance || state.preparing !== null;
+  const changing = useRef(busy);
+  useEffect(() => {
+    if (changing.current && !busy) {
+      void ipc
+        .worldsLocal()
+        .then(setLocal)
+        .catch(() => undefined);
+    }
+    changing.current = busy;
+  }, [busy]);
+
+  if (!signedIn) return <WorldsSignedOut snapshot={snapshot} />;
+
+  if (room !== null) {
+    return (
+      <RoomPage
+        key={room}
+        room={room}
+        listed={rooms?.find((r) => r.id === room) ?? null}
+        rooms={rooms ?? []}
+        me={snapshot.account.launcherAccount.id}
+        local={local}
+        state={state}
+        bandActions={bandActions}
+        bandRef={band}
+        headingRef={heading}
+        onLocal={onLocal}
+        onBack={() => {
+          setCameFrom(room);
+          setRoom(null);
+          void load();
+        }}
+        onLeft={() => {
+          setCameFrom(null);
+          setRoom(null);
+          void load();
+        }}
+      />
+    );
+  }
+
+  // No room yet: what worlds with friends are takes the rooms' place, with its own
+  // Create and Join.
+  const welcome = rooms !== null && rooms.length === 0 && error === null;
+  const openCreate = () => {
+    setDialog({ kind: 'create' });
+  };
+  const openCode = () => {
+    setDialog({ kind: 'code' });
+  };
+
+  return (
+    <Screen title={t.title} headingRef={heading}>
+      <div className={styles.actionRow}>
+        {!welcome && (
+          <>
+            <span className={styles.withTip}>
+              <Button variant="primary" onClick={openCreate}>
+                <Icon name="plus" size={18} />
+                {t.create}
+              </Button>
+              <HelpTip label={t.create}>{t.tip.mods}</HelpTip>
+            </span>
+            <Button
+              onClick={openCode}
+              aria-label={onPhone() ? t.joinByCode : undefined}
+              title={onPhone() ? t.joinByCode : undefined}
+            >
+              <Icon name="key" size={18} />
+              {!onPhone() && t.joinByCode}
+            </Button>
+          </>
+        )}
+        <div className={styles.actionTools}>
+          {onPhone() ? (
+            <MoreMenu
+              label={strings.nav.more}
+              icon={<Icon name="more" size={18} />}
+              iconOnly
+              caret={false}
+              current={false}
+              buttonClassName={catalog.smallButton}
+              entries={[
+                {
+                  kind: 'item',
+                  key: 'import',
+                  label: t.import.open,
+                  onSelect: () => {
+                    setDialog({ kind: 'import' });
+                  },
+                },
+                {
+                  kind: 'item',
+                  key: 'devices',
+                  label: t.devices.open,
+                  onSelect: () => {
+                    setDialog({ kind: 'devices' });
+                  },
+                },
+              ]}
+            />
+          ) : (
+            <>
+              <Button
+                onClick={() => {
+                  setDialog({ kind: 'import' });
+                }}
+              >
+                <Icon name="import" size={18} />
+                {t.import.open}
+              </Button>
+              <Button
+                onClick={() => {
+                  setDialog({ kind: 'devices' });
+                }}
+              >
+                <Icon name="server" size={18} />
+                {t.devices.open}
+              </Button>
+            </>
+          )}
+          <RefreshButton
+            label={t.refresh}
+            iconOnly
+            className={styles.iconOnly}
+            onRefresh={() => {
+              setRefreshes((count) => count + 1);
+              return Promise.all([load(), loadSaves()]);
+            }}
+          />
+        </div>
+      </div>
+      <SoloBand state={state} instances={snapshot.instances} />
+      <WorldsStatus state={state} rooms={rooms ?? []} actions={bandActions} bandRef={band} />
+      <div className={styles.columns}>
+        <div className={styles.column}>
+          {welcome ? (
+            <WorldsWelcome onCreate={openCreate} onCode={openCode} />
+          ) : (
+            <Panel title={t.rooms} level={3} count={rooms === null ? undefined : rooms.length}>
+              {error !== null && <Notice tone="danger">{error}</Notice>}
+              {rooms === null ? (
+                <Loading label={t.loading} />
+              ) : (
+                rooms.length > 0 && (
+                  <ul className={styles.roomList}>
+                    {rooms.map((item) => (
+                      <RoomRow
+                        key={item.id}
+                        room={item}
+                        local={local.find((w) => w.id === item.world) ?? null}
+                        state={state}
+                        active={item.id === active}
+                        cameFrom={item.id === cameFrom}
+                        onLocal={onLocal}
+                        onOpen={() => {
+                          setRoom(item.id);
+                        }}
+                      />
+                    ))}
+                  </ul>
+                )
+              )}
+            </Panel>
+          )}
+          <FriendsNow
+            rooms={rooms ?? []}
+            onOpen={(id) => {
+              setRoom(id);
+            }}
+          />
+          <SinglePlayerWorlds
+            sources={saves}
+            error={savesError}
+            onImport={(instanceId, save) => {
+              setDialog({ kind: 'import', initial: { instanceId, save } });
+            }}
+          />
+        </div>
+        <div className={styles.column}>
+          {rooms !== null && rooms.length > 0 && <WorldsActivity rooms={rooms} />}
+          <WorldsAd snapshot={snapshot} refreshes={refreshes} />
+          <RelayOnly settings={snapshot.settings} />
+        </div>
+      </div>
+      {dialog?.kind === 'create' && (
+        <CreateWorld
+          initialSource={dialog.source ?? null}
+          onNeedMods={
+            onNeedMods === undefined
+              ? undefined
+              : (way) => {
+                  setDialog(null);
+                  onNeedMods(way);
+                }
+          }
+          onClose={() => {
+            setDialog(null);
+          }}
+          onCreated={() => {
+            setDialog(null);
+            void load();
+          }}
+        />
+      )}
+      {dialog?.kind === 'import' && (
+        <ImportWorld
+          // A world chosen in the list comes with the list read already.
+          known={dialog.initial === undefined || saves === null ? undefined : saves}
+          initial={dialog.initial}
+          onClose={() => {
+            setDialog(null);
+          }}
+          onImported={(imported) => {
+            setDialog(null);
+            void load();
+            setRoom(imported.id);
+          }}
+        />
+      )}
+      {dialog?.kind === 'devices' && (
+        <Devices
+          onClose={() => {
+            setDialog(null);
+          }}
+        />
+      )}
+      {dialog?.kind === 'code' && (
+        <JoinByCode
+          onClose={() => {
+            setDialog(null);
+          }}
+          onJoined={(joined) => {
+            setDialog(null);
+            void load();
+            setRoom(joined.id);
+          }}
+        />
+      )}
+    </Screen>
+  );
+}

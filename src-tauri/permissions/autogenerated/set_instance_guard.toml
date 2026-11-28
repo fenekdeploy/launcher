@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-instance-guard"
+description = "Enables the set_instance_guard command without any pre-configured scope."
+commands.allow = ["set_instance_guard"]
+
+[[permission]]
+identifier = "deny-set-instance-guard"
+description = "Denies the set_instance_guard command without any pre-configured scope."
+commands.deny = ["set_instance_guard"]

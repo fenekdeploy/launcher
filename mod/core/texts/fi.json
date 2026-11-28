@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "5 minuuttia jäljellä",
+  "parental.linkHidden": "[linkki piilotettu]",
+  "parental.oneMinuteLeft": "1 minuutti jäljellä",
+  "parental.scamHidden": "Piilotettu: vaikuttaa huijaukselta",
+  "rejoin.back": "Palaat maailmaan automaattisesti. Mitään ei tarvitse painaa.",
+  "rejoin.closed": "Isäntä sulki maailman tai sen palvelin kaatui liian usein. Voit palata, kun maailma avataan uudelleen.",
+  "rejoin.closedTitle": "Maailma on suljettu",
+  "rejoin.menu": "Valikkoon",
+  "rejoin.title": "Maailma käynnistyy uudelleen…",
+  "rejoin.waited": "Odotettu {time}",
+  "rejoin.why": "Maailman palvelin kaatui, ja isännän käynnistin käynnistää sitä jo uudelleen.",
+  "shot.copied": "Kopioitu",
+  "shot.copy": "Kopioi",
+  "shot.copyHint": "Kopioi kuvankaappaus, jotta voit liittää sen Discordiin tai Telegramiin",
+  "shot.failed": "Ei onnistunut",
+  "shot.friend": "Kaverille",
+  "shot.friendHint": "Lähetä kuvankaappaus kaverille käynnistimen kautta",
+  "shot.silent": "Käynnistin ei vastaa"
+}

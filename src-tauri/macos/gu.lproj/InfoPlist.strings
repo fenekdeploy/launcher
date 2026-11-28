@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "લૉન્ચર ફક્ત મિત્રો સાથે વૉઇસ કૉલ કરતી વખતે અને માઇક્રોફોન તપાસતી વખતે જ માઇક્રોફોન વાપરે છે.";
+"NSLocalNetworkUsageDescription" = "લૉન્ચર તમારા ઘરના નેટવર્ક પર Minecraft વર્લ્ડ શોધે છે અને મિત્રો સાથે રમવા અને વૉઇસ કૉલ કરવા માટે તેમની સાથે સીધું જોડાય છે. આ પરવાનગી વિના પણ ઇન્ટરનેટ કામ કરે છે.";

@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "Pokretač koristi mikrofon samo za glasovne pozive s prijateljima i pri provjeri mikrofona.";
+"NSLocalNetworkUsageDescription" = "Pokretač traži Minecraft svjetove na vašoj kućnoj mreži i izravno se povezuje s njima radi igranja i glasovnih poziva s prijateljima. Internet radi i bez ovog dopuštenja.";

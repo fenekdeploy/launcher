@@ -1,0 +1,80 @@
+/* A list to choose one of, whose choices show icons (concept A): it looks like a
+   select, and its list opens over the page like a menu. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  cursor: pointer;
+  text-align: start;
+}
+
+.button:disabled {
+  cursor: default;
+}
+
+.value {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.arrow {
+  color: var(--color-text-muted);
+}
+
+.list {
+  position: fixed;
+  z-index: 60;
+  display: grid;
+  max-inline-size: min(24rem, calc(100vw - var(--space-4)));
+  max-block-size: 16rem;
+  margin: 0;
+  padding: var(--space-1);
+  overflow-y: auto;
+  list-style: none;
+  background: var(--color-surface-solid);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 2rem;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.option[data-active] {
+  background: var(--color-hover);
+}
+
+.option[aria-selected='true'] {
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+/* The chosen one's tick, at the end of its line. */
+.tick {
+  margin-inline-start: auto;
+  padding-inline-start: var(--space-2);
+  box-sizing: content-box;
+}
+
+@media (forced-colors: active) {
+  .option[data-active] {
+    outline: 2px solid Highlight;
+  }
+}

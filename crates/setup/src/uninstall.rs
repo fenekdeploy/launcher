@@ -1,0 +1,392 @@
+//! Removing the launcher on Windows (stage 4); the rules are in `remove`.
+//!
+//! The order: wait for a running game (the window asks the player to leave it), then
+//! the NSIS package's own uninstaller silently in place (`_?=`: it closes the
+//! launcher, removes the program, the shortcuts and the app list's entry), then, when
+//! asked, the games, mods and worlds and the sign-ins. This program is in the folder
+//! it removes, so a `cmd` that waits for it to end removes it and the folder last.
+#![allow(unsafe_code)]
+
+use std::os::windows::process::CommandExt;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::time::Duration;
+
+use windows::Win32::Security::Credentials::{
+    CRED_TYPE_GENERIC, CREDENTIALW, CredDeleteW, CredEnumerateW, CredFree,
+};
+use windows::Win32::System::Threading::CREATE_NO_WINDOW;
+use windows::core::HSTRING;
+
+use crate::engine::{self, Disk};
+use crate::plan::{Env, LAUNCHER_EXE};
+use crate::reason;
+use crate::remove::{self, NSIS_UNINSTALLER};
+use crate::sys;
+
+/// The launcher's secrets in Windows' Credential Manager: `keyring` names them
+/// `<key>.<service>`, with the keys `msa-refresh:<profile>` (`src-tauri/src/auth`), the
+/// launcher account's `launcher-account-refresh` and the worlds' `worlds-device-key`
+/// Windows filters by a prefix only, so each is asked for on its own.
+const ACCOUNT_FILTERS: [&str; 3] = [
+    "msa-refresh:*",
+    "launcher-account-refresh.to.fenek.launcher",
+    "worlds-device-key.to.fenek.launcher",
+];
+const ACCOUNT_SUFFIX: &str = ".to.fenek.launcher";
+
+/// What stopped a removal.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Failure {
+    /// No launcher in this program's folder.
+    NotInstalled,
+    /// The NSIS package's uninstaller failed; its exit code.
+    Package(Option<i32>),
+}
+
+/// The launcher this program removes.
+#[derive(Debug, Clone)]
+pub struct Target {
+    pub env: Env,
+    /// The program's folder: where this uninstaller is.
+    pub program: String,
+    /// Games, mods and worlds now.
+    pub data: String,
+    /// The data is beside the launcher.
+    pub portable: bool,
+    /// "Why are you uninstalling?" may be asked: the launcher's statistics are on.
+    /// Read before anything is erased.
+    pub asks: bool,
+    /// The launcher's version that last ran, for the answer.
+    pub version: String,
+}
+
+impl Target {
+    pub fn find() -> Option<Self> {
+        let env = engine::environment()?;
+        let exe = std::env::current_exe().ok()?;
+        let program = exe.parent()?.to_str()?.to_owned();
+        let portable = Path::new(&program).join(remove::PORTABLE_MARKER).is_file();
+        let data = data_of(&env, &program);
+        let settings = remove::bounded_file(
+            &Path::new(&data).join("settings.json"),
+            reason::MAX_SETTINGS,
+        );
+        let choices =
+            remove::small_file(&Path::new(&env.config_dir()).join(crate::choices::CHOICES_FILE));
+        Some(Self {
+            asks: reason::asks(settings.as_deref(), choices.as_deref()),
+            version: reason::version(settings.as_deref()),
+            env,
+            program,
+            data,
+            portable,
+        })
+    }
+
+    pub fn installed(&self) -> bool {
+        let dir = Path::new(&self.program);
+        dir.join(NSIS_UNINSTALLER).is_file() || dir.join(LAUNCHER_EXE).is_file()
+    }
+
+    /// Whether the games, mods and worlds may be erased: the box is offered only then.
+    pub fn data_erasable(&self) -> bool {
+        remove::erasable_data(&self.env, &self.data, &Disk)
+    }
+
+    /// What "Remove everything" erases.
+    pub fn erase_list(&self) -> Vec<String> {
+        remove::erase_list(&self.env, &self.data, self.portable, &Disk)
+    }
+}
+
+/// Where the launcher installed in `program` keeps its games, mods and worlds.
+pub fn data_of(env: &Env, program: &str) -> String {
+    let portable = Path::new(program).join(remove::PORTABLE_MARKER).is_file();
+    let pointer = remove::small_file(Path::new(&remove::pointer_file(env)));
+    remove::data_dir(env, program, portable, pointer.as_deref())
+}
+
+/// Whether the game the launcher started still runs: the process its run record
+/// names, with the same program.
+pub fn game_running(data: &str) -> bool {
+    let record = remove::small_file(Path::new(&remove::active_run_file(data)));
+    record
+        .as_deref()
+        .and_then(remove::active_run)
+        .is_some_and(|run| {
+            sys::process_image(run.pid)
+                .is_some_and(|image| image.eq_ignore_ascii_case(&run.executable))
+        })
+}
+
+/// The NSIS package's uninstaller, silently and in place; then its own file, which
+/// it cannot remove while it runs.
+pub fn remove_program(program: &str) -> Result<(), Failure> {
+    let dir = Path::new(program);
+    let nsis = dir.join(NSIS_UNINSTALLER);
+    if !nsis.is_file() {
+        return if dir.join(LAUNCHER_EXE).is_file() {
+            Err(Failure::Package(None))
+        } else {
+            Err(Failure::NotInstalled)
+        };
+    }
+    let status = Command::new(&nsis)
+        .arg("/S")
+        // NSIS takes the folder unquoted, as the last argument.
+        .raw_arg(format!("_?={program}"))
+        .status()
+        .map_err(|_| Failure::Package(None))?;
+    if !status.success() {
+        return Err(Failure::Package(status.code()));
+    }
+    if dir.join(LAUNCHER_EXE).exists() {
+        return Err(Failure::Package(None));
+    }
+    // The NSIS stub may still be closing, or the antivirus may still hold it, when its
+    // exit is seen: on the ARM laptop its file was left (Package run, 2026-11-17).
+    let deadline = std::time::Instant::now() + Duration::from_secs(10);
+    while std::fs::remove_file(&nsis).is_err() && nsis.exists() {
+        if std::time::Instant::now() >= deadline {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    Ok(())
+}
+
+/// How long the launcher's own run may take before it is stopped.
+const LEAVE_WAIT: Duration = Duration::from_secs(60);
+
+/// Runs the launcher once as `launcher.exe --leave-computer` before the program
+/// goes: it takes away its start with Windows, its graphics card choices, its shortcuts
+/// and its Steam tiles, in every mode. What it says stayed; nothing for a launcher that
+/// is not there or does not answer in time.
+pub fn leave_computer(program: &str) -> remove::Left {
+    use std::io::Read as _;
+    let exe = Path::new(program).join(LAUNCHER_EXE);
+    if !exe.is_file() {
+        return remove::Left::default();
+    }
+    let Ok(mut child) = Command::new(&exe)
+        .arg(remove::LEAVE_ARG)
+        .current_dir(program)
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::null())
+        .creation_flags(CREATE_NO_WINDOW.0)
+        .spawn()
+    else {
+        return remove::Left::default();
+    };
+    let stdout = child.stdout.take();
+    let reader = std::thread::spawn(move || {
+        let mut text = String::new();
+        if let Some(out) = stdout {
+            let _ = out
+                .take(remove::MAX_REPORT as u64 + 1)
+                .read_to_string(&mut text);
+        }
+        text
+    });
+    let started = std::time::Instant::now();
+    loop {
+        match child.try_wait() {
+            Ok(Some(_)) => break,
+            Ok(None) if started.elapsed() < LEAVE_WAIT => {
+                std::thread::sleep(Duration::from_millis(200));
+            }
+            _ => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return remove::Left::default();
+            }
+        }
+    }
+    let text = reader.join().unwrap_or_default();
+    remove::left_report(&text)
+}
+
+/// Leaves a note in a kept data folder: what it is, how big, and that it may be
+/// deleted. Only in a folder that holds the launcher's data.
+pub fn leave_note(target: &Target, lang: crate::ui::text::Lang) {
+    use crate::plan::{FolderState, Folders};
+    if Disk.state(&target.data) != FolderState::LauncherData {
+        return;
+    }
+    let dir = Path::new(&target.data);
+    let bytes = remove::scan(dir, &std::sync::atomic::AtomicBool::new(false)).bytes;
+    let note = crate::ui::text::kept_note(lang, bytes);
+    let _ = std::fs::write(dir.join(remove::KEPT_NOTE), note.as_bytes());
+}
+
+/// Erases the folders; whether all of them are gone. A file another program still
+/// holds gets a second try.
+pub fn erase(list: &[String]) -> bool {
+    let gone = |d: &String| std::fs::symlink_metadata(d).is_err();
+    for attempt in 0..2 {
+        for dir in list {
+            // remove_dir_all removes a link or junction, never what it points to.
+            let _ = std::fs::remove_dir_all(dir);
+        }
+        if list.iter().all(gone) {
+            return true;
+        }
+        if attempt == 0 {
+            std::thread::sleep(Duration::from_secs(1));
+        }
+    }
+    false
+}
+
+/// Removes the launcher's sign-ins and secrets from Credential Manager; how many.
+pub fn forget_accounts() -> u32 {
+    let mut removed = 0;
+    for filter in ACCOUNT_FILTERS {
+        // SAFETY: the list Windows gives is read within its bounds and freed once.
+        let names: Vec<String> = unsafe {
+            let mut count = 0u32;
+            let mut list: *mut *mut CREDENTIALW = std::ptr::null_mut();
+            if CredEnumerateW(&HSTRING::from(filter), None, &mut count, &mut list).is_err()
+                || list.is_null()
+            {
+                continue;
+            }
+            let names = std::slice::from_raw_parts(list, count as usize)
+                .iter()
+                .filter(|c| !c.is_null() && (***c).Type == CRED_TYPE_GENERIC)
+                .filter_map(|c| (**c).TargetName.to_string().ok())
+                .filter(|name| name.ends_with(ACCOUNT_SUFFIX))
+                .collect();
+            CredFree(list.cast());
+            names
+        };
+        for name in names {
+            // SAFETY: a plain call with a name Windows gave.
+            if unsafe { CredDeleteW(&HSTRING::from(name), CRED_TYPE_GENERIC, None) }.is_ok() {
+                removed += 1;
+            }
+        }
+    }
+    removed
+}
+
+/// After this program ends: removes it and the program's folder if nothing else is
+/// left there.
+pub fn clean_up_later(program: &str) {
+    let Some(exe) = std::env::current_exe()
+        .ok()
+        .and_then(|e| e.to_str().map(str::to_owned))
+    else {
+        return;
+    };
+    let Some(args) = remove::cleanup_args(&exe, program) else {
+        return;
+    };
+    let cmd = system_cmd();
+    let _ = Command::new(cmd)
+        .raw_arg(args)
+        .current_dir(std::env::temp_dir())
+        .creation_flags(CREATE_NO_WINDOW.0)
+        .spawn();
+}
+
+/// `cmd.exe` from System32, never one found on the PATH or in this folder.
+fn system_cmd() -> PathBuf {
+    crate::sys::system_dir()
+        .map(|d| Path::new(&d).join("cmd.exe"))
+        .unwrap_or_else(|| PathBuf::from(r"C:\Windows\System32\cmd.exe"))
+}
+
+/// The app list's command line when the NSIS package's installer runs it while it
+/// reinstalls (`/S`, `/UPDATE`, `_?=…`): the NSIS uninstaller beside us gets it as
+/// it came, and its exit code is ours.
+pub fn pass_to_nsis() -> u8 {
+    let Some(dir) = std::env::current_exe()
+        .ok()
+        .and_then(|e| e.parent().map(Path::to_path_buf))
+    else {
+        return 12;
+    };
+    let nsis = dir.join(NSIS_UNINSTALLER);
+    if !nsis.is_file() {
+        return 12;
+    }
+    // Our own command line after the program's name and `--uninstall`, untouched:
+    // NSIS reads `_?=` unquoted.
+    let raw = crate::sys::command_line();
+    let Some(tail) = remove::nsis_tail(&raw) else {
+        return 1;
+    };
+    match Command::new(&nsis).raw_arg(tail).status() {
+        Ok(status) => status
+            .code()
+            .and_then(|c| u8::try_from(c).ok())
+            .unwrap_or(11),
+        Err(_) => 11,
+    }
+}
+
+/// `--uninstall --silent`: the program and what the launcher made outside its data
+/// folder; games, mods, worlds and sign-ins stay, with a note in their folder.
+pub fn silent() -> u8 {
+    let Some(target) = Target::find() else {
+        return 2;
+    };
+    // The launcher takes its own things away while it is still there.
+    let _ = leave_computer(&target.program);
+    match remove_program(&target.program) {
+        Ok(()) => {
+            leave_note(&target, crate::win::shell::system_lang());
+            clean_up_later(&target.program);
+            0
+        }
+        Err(Failure::NotInstalled) => 12,
+        Err(Failure::Package(_)) => 11,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Windows resolves a folder to its one path: the same for its own path, its
+    /// doubled-separator form and the result itself; nothing for a missing one.
+    #[test]
+    fn a_folder_resolves_to_its_one_path() {
+        use crate::plan::Folders;
+        let dir = std::env::temp_dir().join(format!("setup-real-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let text = dir.to_str().unwrap().to_owned();
+        let real = Disk.real(&text).expect("a folder resolves");
+        assert!(!real.starts_with(r"\\"), "{real}");
+        assert_eq!(Disk.real(&real).as_deref(), Some(real.as_str()));
+        let doubled = text.replacen('\\', r"\\", 2);
+        assert_eq!(Disk.real(&doubled).as_deref(), Some(real.as_str()));
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(Disk.real(&text), None);
+    }
+
+    /// A run record naming this test's own process: running while the program
+    /// matches, not for another program or a process that is gone.
+    #[test]
+    fn a_running_game_is_its_process_with_its_program() {
+        let data = std::env::temp_dir().join(format!("setup-game-{}", std::process::id()));
+        std::fs::create_dir_all(data.join("locks")).unwrap();
+        let data_s = data.to_str().unwrap().to_owned();
+        let write = |pid: u32, exe: &str| {
+            let record = serde_json::json!({ "pid": pid, "executable": exe }).to_string();
+            std::fs::write(remove::active_run_file(&data_s), record).unwrap();
+        };
+        assert!(!game_running(&data_s));
+        let me = std::env::current_exe().unwrap();
+        write(std::process::id(), me.to_str().unwrap());
+        assert!(game_running(&data_s));
+        write(std::process::id(), r"C:\Other\javaw.exe");
+        assert!(!game_running(&data_s));
+        write(u32::MAX - 3, me.to_str().unwrap());
+        assert!(!game_running(&data_s));
+        std::fs::remove_dir_all(&data).unwrap();
+    }
+}

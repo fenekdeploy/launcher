@@ -1,0 +1,221 @@
+/* «Invite friends»: the window under the share button. */
+.panel {
+  position: fixed;
+  z-index: 40;
+  display: grid;
+  gap: var(--space-3);
+  inline-size: 24rem;
+  max-inline-size: calc(100vw - 1rem);
+  padding: var(--space-4) var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-solid);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-text);
+  text-align: start;
+  visibility: hidden;
+}
+
+.panel[data-placed] {
+  visibility: visible;
+}
+
+.head {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.headText {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.title {
+  margin: 0;
+  line-height: 1.3;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.sub {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lead {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+}
+
+.find {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-block-size: 2rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+}
+
+.find input {
+  flex: 1;
+  min-inline-size: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  outline: none;
+}
+
+.people {
+  display: grid;
+  gap: var(--space-1);
+  max-block-size: 15rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.person {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-block-size: 2.5rem;
+}
+
+.who {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  line-height: 1.25;
+}
+
+.who > * {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nick {
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.done {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-1);
+  align-items: center;
+  min-block-size: 2rem;
+  padding: 0 var(--space-2);
+  color: var(--color-success-text);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+.groupTile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 20%;
+  background: var(--color-accent-2);
+  color: var(--color-accent-contrast);
+}
+
+.signedOut {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  font-size: var(--font-size-sm);
+}
+
+.signedOut p {
+  margin: 0;
+  color: var(--color-text-2);
+}
+
+.link {
+  display: grid;
+  gap: var(--space-1);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.linkTitle {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.linkLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  margin-block-start: var(--space-1);
+}
+
+.linkLine code {
+  flex: 1 1 10rem;
+  min-inline-size: 0;
+  overflow: hidden;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.send {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.failed {
+  color: var(--color-danger-text);
+  font-size: var(--font-size-xs);
+}
+
+@media (forced-colors: active) {
+  .panel {
+    border-color: CanvasText;
+  }
+}
+
+.find:focus-within {
+  border-color: var(--color-focus);
+}
+
+/* Copying the link is the copy icon alone, as beside an address. */
+.copyLink {
+  flex: none;
+  min-inline-size: 0;
+  inline-size: 2rem;
+  padding: 0;
+}

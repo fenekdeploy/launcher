@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "נותרו 5 דקות",
+  "parental.linkHidden": "[קישור מוסתר]",
+  "parental.oneMinuteLeft": "נותרה דקה אחת",
+  "parental.scamHidden": "הוסתר: נראה כמו הונאה",
+  "rejoin.back": "החזרה לעולם תהיה אוטומטית. אין צורך ללחוץ על כלום.",
+  "rejoin.closed": "המארח סגר את העולם, או שהשרת שלו קרס יותר מדי פעמים. אפשר לחזור כשהעולם ייפתח שוב.",
+  "rejoin.closedTitle": "העולם סגור",
+  "rejoin.menu": "חזרה לתפריט",
+  "rejoin.title": "העולם מופעל מחדש…",
+  "rejoin.waited": "ממתינים {time}",
+  "rejoin.why": "השרת של העולם קרס, והלאנצ'ר של המארח כבר מפעיל אותו מחדש.",
+  "shot.copied": "הועתק",
+  "shot.copy": "העתקה",
+  "shot.copyHint": "העתקת צילום המסך כדי להדביק אותו ב-Discord או ב-Telegram",
+  "shot.failed": "זה לא הצליח",
+  "shot.friend": "לחבר",
+  "shot.friendHint": "שליחת צילום המסך לחבר דרך הלאנצ'ר",
+  "shot.silent": "הלאנצ'ר לא מגיב"
+}

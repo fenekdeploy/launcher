@@ -1,0 +1,119 @@
+package to.fenek.skins.agent;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.lang.classfile.ClassFile;
+import java.lang.classfile.CodeElement;
+import java.lang.classfile.MethodModel;
+import java.lang.classfile.instruction.InvokeInstruction;
+import java.lang.constant.ClassDesc;
+import java.lang.constant.MethodTypeDesc;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class AgentTest {
+    private static final ClassDesc INFO = ClassDesc.ofInternalName(Agent.TARGET);
+    private static final ClassDesc SKIN = ClassDesc.of("net.minecraft.world.entity.player.PlayerSkin");
+
+    /** A stand-in PlayerInfo whose getSkin() returns from two places. */
+    private static byte[] playerInfo() {
+        return ClassFile.of().build(INFO, cls -> cls
+                .withMethodBody("getSkin", MethodTypeDesc.of(SKIN), ClassFile.ACC_PUBLIC, code -> {
+                    var other = code.newLabel();
+                    code.iconst_0().ifeq(other).aconst_null().areturn().labelBinding(other).aconst_null().areturn();
+                })
+                .withMethodBody("getSkinLater", MethodTypeDesc.of(SKIN), ClassFile.ACC_PUBLIC,
+                        code -> code.aconst_null().areturn()));
+    }
+
+    private static List<String> calls(byte[] bytes, String method) {
+        MethodModel model = ClassFile.of().parse(bytes).methods().stream()
+                .filter(m -> m.methodName().equalsString(method)).findFirst().orElseThrow();
+        return model.code().orElseThrow().elementStream()
+                .filter(e -> e instanceof InvokeInstruction)
+                .map(e -> ((InvokeInstruction) e).owner().asInternalName() + "." + ((InvokeInstruction) e).name())
+                .toList();
+    }
+
+    @Test
+    void everyReturnOfGetSkinPassesThroughTheHook() {
+        byte[] hooked = Agent.hook(playerInfo());
+        String hook = AgentHooks.class.getName().replace('.', '/') + ".skin";
+        assertEquals(List.of(hook, hook), calls(hooked, "getSkin"));
+        assertEquals(List.of(), calls(hooked, "getSkinLater"));
+        // The rewritten class still verifies as a class file.
+        ClassFile.of().verify(hooked).forEach(error -> { throw error; });
+    }
+
+    private static final ClassDesc SERVER = ClassDesc.ofInternalName("net/minecraft/server/MinecraftServer");
+    private static final ClassDesc NAME = ClassDesc.of("net.minecraft.server.players.NameAndId");
+    private static final ClassDesc RIGHTS = ClassDesc.of("net.minecraft.server.permissions.LevelBasedPermissionSet");
+    private static final String HOOKS = AgentHooks.class.getName().replace('.', '/');
+
+    @Test
+    void theLoginAsksTheDoorAfterEachMojangCheck() {
+        byte[] login = ClassFile.of().build(ClassDesc.ofInternalName(Agent.LOGIN), cls -> cls
+                .withMethodBody("handleHello", MethodTypeDesc.ofDescriptor("()V"), ClassFile.ACC_PUBLIC, code -> code
+                        .aconst_null().invokevirtual(SERVER, "usesAuthentication", MethodTypeDesc.ofDescriptor("()Z"))
+                        .pop().return_()));
+        byte[] hooked = Agent.auth(login);
+        assertEquals(List.of("net/minecraft/server/MinecraftServer.usesAuthentication", HOOKS + ".auth"),
+                calls(hooked, "handleHello"));
+        ClassFile.of().verify(hooked).forEach(error -> { throw error; });
+        // No such call: the class is left alone.
+        assertNull(Agent.auth(ClassFile.of().build(ClassDesc.ofInternalName(Agent.LOGIN), cls -> { })));
+    }
+
+    @Test
+    void theServerAndThePlayerListPassThroughTheDoor() {
+        byte[] integrated = ClassFile.of().build(ClassDesc.ofInternalName(Agent.INTEGRATED), cls -> cls
+                .withMethodBody("isPublished", MethodTypeDesc.ofDescriptor("()Z"), ClassFile.ACC_PUBLIC,
+                        code -> code.iconst_0().ireturn())
+                .withMethodBody("getProfilePermissions", MethodTypeDesc.of(RIGHTS, NAME), ClassFile.ACC_PUBLIC,
+                        code -> code.aconst_null().areturn()));
+        byte[] hooked = Agent.integrated(integrated);
+        assertEquals(List.of(HOOKS + ".published"), calls(hooked, "isPublished"));
+        assertEquals(List.of(HOOKS + ".permissions"), calls(hooked, "getProfilePermissions"));
+        ClassFile.of().verify(hooked).forEach(error -> { throw error; });
+        // Without both the class is left alone.
+        assertNull(Agent.integrated(ClassFile.of().build(ClassDesc.ofInternalName(Agent.INTEGRATED), cls -> cls
+                .withMethodBody("isPublished", MethodTypeDesc.ofDescriptor("()Z"), ClassFile.ACC_PUBLIC,
+                        code -> code.iconst_0().ireturn()))));
+
+        byte[] players = ClassFile.of().build(ClassDesc.ofInternalName(Agent.PLAYERS), cls -> cls
+                .withMethodBody("isOp", MethodTypeDesc.of(java.lang.constant.ConstantDescs.CD_boolean, NAME),
+                        ClassFile.ACC_PUBLIC, code -> code.iconst_1().ireturn()));
+        byte[] op = Agent.op(players);
+        assertEquals(List.of(HOOKS + ".op"), calls(op, "isOp"));
+        ClassFile.of().verify(op).forEach(error -> { throw error; });
+
+        byte[] listener = ClassFile.of().build(ClassDesc.ofInternalName(Agent.LISTENER), cls -> cls
+                .withMethodBody("startMemoryChannel", MethodTypeDesc.ofDescriptor("()Ljava/net/SocketAddress;"),
+                        ClassFile.ACC_PUBLIC, code -> code.aconst_null().areturn()));
+        byte[] local = Agent.local(listener);
+        assertEquals(List.of(HOOKS + ".local"), calls(local, "startMemoryChannel"));
+        ClassFile.of().verify(local).forEach(error -> { throw error; });
+    }
+
+    @Test
+    void eachScreenTheGameSetsPassesThroughTheRestartHook() {
+        ClassDesc screen = ClassDesc.of("net.minecraft.client.gui.screens.Screen");
+        byte[] gui = ClassFile.of().build(ClassDesc.ofInternalName(Agent.GUI), cls -> cls
+                .withMethodBody("setScreen", MethodTypeDesc.of(ClassDesc.ofDescriptor("V"), screen),
+                        ClassFile.ACC_PUBLIC, code -> code.return_())
+                .withMethodBody("screen", MethodTypeDesc.of(screen), ClassFile.ACC_PUBLIC,
+                        code -> code.aconst_null().areturn()));
+        byte[] hooked = Agent.screens(gui);
+        assertEquals(List.of(HOOKS + ".restart"), calls(hooked, "setScreen"));
+        assertEquals(List.of(), calls(hooked, "screen"));
+        ClassFile.of().verify(hooked).forEach(error -> { throw error; });
+        assertNull(Agent.screens(ClassFile.of().build(ClassDesc.ofInternalName(Agent.GUI), cls -> { })));
+    }
+
+    @Test
+    void junkIsRefused() {
+        assertThrows(IllegalArgumentException.class, () -> Agent.hook(new byte[] {1, 2, 3}));
+    }
+}

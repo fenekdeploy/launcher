@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-mood-add"
+description = "Enables the mods_mood_add command without any pre-configured scope."
+commands.allow = ["mods_mood_add"]
+
+[[permission]]
+identifier = "deny-mods-mood-add"
+description = "Denies the mods_mood_add command without any pre-configured scope."
+commands.deny = ["mods_mood_add"]

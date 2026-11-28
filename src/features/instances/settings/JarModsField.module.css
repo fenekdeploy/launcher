@@ -1,0 +1,76 @@
+/* "Jar mods": the row of the settings card, then the archives in their order. */
+.field {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.add {
+  flex: none;
+}
+
+/* The list and its notes line up with the row's text, past its icon. */
+.inset,
+.list {
+  margin-inline-start: calc(2.125rem + var(--space-3));
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin-block: 0;
+  margin-inline-end: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: part;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  counter-increment: part;
+}
+
+.place {
+  flex: none;
+  min-inline-size: 1.25rem;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.place::before {
+  content: counter(part);
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-inline-size: 0;
+}
+
+.name {
+  overflow: hidden;
+  font-weight: 600;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  gap: var(--space-1);
+}
+
+.actions .remove {
+  color: var(--color-danger-text);
+}

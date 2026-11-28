@@ -1,0 +1,968 @@
+/* Favourites in the catalog (concept A "Workbench"): a bookmark on the cards, the
+   save dialog, the line that says where a press saved, and the Favourites screen with
+   its folders beside the list. Colours, sizes and fonts from tokens.css only. */
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* An icon drawn full when the project is saved. */
+.filled path {
+  fill: currentColor;
+}
+
+/* ---------------------------------------------------------------- Bookmark */
+
+/* Above the card's name, whose ::after covers the whole card. */
+.bookmark {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration) ease-out,
+    color var(--motion-duration) ease-out;
+}
+
+.bookmark:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.bookmark:focus-visible,
+.folderButton:focus-visible,
+.kind:focus-visible,
+.rowName:focus-visible,
+.addButton:focus-visible,
+.linkButton:focus-visible,
+.toastButton:focus-visible,
+.toastClose:focus-visible,
+.foldersToggle:focus-visible,
+.menuButton:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.saved {
+  color: var(--color-accent-text);
+}
+
+.bookmark[aria-disabled='true'] {
+  cursor: progress;
+}
+
+/* ---------------------------------------------------------------- Save dialog */
+
+.folderChoices {
+  display: grid;
+  gap: var(--space-1);
+  max-block-size: 18rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.folderChoice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 2.25rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.folderChoice:hover {
+  background: var(--color-hover);
+}
+
+.folderChoice input {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.folderChoiceName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.linkButton {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  text-align: start;
+  gap: var(--space-2);
+  min-block-size: 2.25rem;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.linkButton:hover {
+  background: var(--color-hover);
+}
+
+.linkButton[aria-disabled='true'] {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.newFolder {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.newFolder input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+/* ---------------------------------------------------------------- The line */
+
+/* Always there for screen readers; shows only with a line in it. */
+.toastPlace {
+  position: fixed;
+  inset-block-end: calc(var(--bar-height) + var(--space-4));
+  inset-inline: var(--rail-width) 0;
+  z-index: 6;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-inline-size: calc(100vw - var(--rail-width) - 2 * var(--space-4));
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  box-shadow: var(--shadow-raised);
+  pointer-events: auto;
+  animation: pop-in calc(var(--motion-duration) * 2) ease-out both;
+}
+
+.toast > svg {
+  flex: none;
+  color: var(--color-accent);
+}
+
+.toastText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toastButton {
+  flex: none;
+  min-block-size: 2rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-selected);
+  color: var(--color-accent-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toastButton:hover {
+  background: var(--color-hover);
+}
+
+.toastClose {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.toastClose:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Screen */
+
+/* The list and the folders beside it at the inline end; under 47rem of room the
+   folders fold into a button above the list. */
+.layout {
+  container: favs / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15.5rem;
+  gap: var(--space-4) var(--space-6);
+  align-items: start;
+}
+
+.main {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.foldersToggle {
+  display: none;
+}
+
+.side {
+  position: sticky;
+  inset-block-start: var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.sideTitle {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+}
+
+.folders {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.folderButton {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  min-block-size: 2.5rem;
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.folderButton:hover {
+  background: var(--color-hover);
+}
+
+.folderButton > svg {
+  color: var(--color-text-muted);
+}
+
+.folderButton[aria-current='true'] {
+  background: var(--color-selected);
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+.folderButton[aria-current='true'] > svg {
+  color: currentColor;
+}
+
+/* The chosen folder is marked by more than its colour. */
+.folderButton[aria-current='true']::before {
+  content: '';
+  position: absolute;
+  inset-block: var(--space-2);
+  inset-inline-start: 0;
+  inline-size: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+}
+
+.folderName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hint {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: 1.45;
+}
+
+.head {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.title {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.about {
+  margin: 0;
+  color: var(--color-text-2);
+  overflow-wrap: anywhere;
+}
+
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-1);
+}
+
+.summary {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+}
+
+.menuButton {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.menuButton:hover,
+.menuButton[aria-expanded='true'] {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.menuButton > span {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.kind {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 2.25rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.kind:hover {
+  background: var(--color-hover);
+}
+
+.kind[aria-pressed='true'] {
+  background: var(--color-selected);
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+.search {
+  display: flex;
+  flex: 0 1 18rem;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 12rem;
+  min-block-size: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}
+
+.search:focus-within {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-focus);
+  outline-offset: -1px;
+}
+
+.searchInput {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  outline: none;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 4rem;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+}
+
+.row + .row {
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.rowIcon {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  object-fit: cover;
+}
+
+.rowText {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.rowName {
+  justify-self: start;
+  max-inline-size: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.rowName:hover {
+  text-decoration: underline;
+}
+
+.note,
+.rowAuthor {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowHint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.note > svg {
+  flex: none;
+}
+
+.rowState {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 1.5rem;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* A dot beside the words: the state is read from both. */
+.state::before {
+  content: '';
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.stateFits {
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+.stateThere {
+  background: var(--color-neutral-bg);
+  color: var(--color-neutral-text);
+}
+
+.stateNone {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.rowAdd {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.addButton {
+  min-block-size: 2rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.addButton:hover {
+  border-color: var(--color-accent);
+  background: var(--color-hover);
+}
+
+.bellButton {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.bellButton:hover {
+  border-color: var(--color-accent);
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.bellButton[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.bellButton:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- Install dialog */
+
+.lead {
+  margin: 0;
+  color: var(--color-text-2);
+}
+
+.planPart {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.planTitle {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 700;
+}
+
+.planRows {
+  display: grid;
+  gap: var(--space-2);
+  max-block-size: 16rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.planRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.planIcon {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  object-fit: cover;
+}
+
+.planName {
+  font-weight: 600;
+}
+
+.progress {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.progress p {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- Narrow */
+
+@container favs (max-width: 47rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    position: static;
+    display: none;
+    grid-row: 1;
+  }
+
+  .sideOpen {
+    display: grid;
+  }
+
+  .foldersToggle {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: var(--space-2);
+    min-block-size: var(--control-height);
+    max-inline-size: 100%;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .foldersToggle[aria-expanded='true'] > svg:last-child {
+    transform: rotate(180deg);
+  }
+
+  /* The state goes under the name; Install and the menu stay at the end. */
+  .row {
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'icon text add menu'
+      'icon state add menu';
+    row-gap: var(--space-1);
+  }
+
+  .rowIcon {
+    grid-area: icon;
+  }
+
+  .rowText {
+    grid-area: text;
+  }
+
+  .rowState {
+    grid-area: state;
+    justify-content: flex-start;
+  }
+
+  .rowAdd {
+    grid-area: add;
+  }
+
+  .row > :last-child {
+    grid-area: menu;
+  }
+}
+
+@media (forced-colors: active) {
+  .folderButton[aria-current='true'],
+  .kind[aria-pressed='true'] {
+    outline: 2px solid CanvasText;
+  }
+
+  .state {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* ------------------------------------------------------- Save an installation */
+
+.intoFolders {
+  display: grid;
+  gap: var(--space-2);
+  max-block-size: 18rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+}
+
+.intoFolders legend {
+  margin-block-end: var(--space-2);
+  padding: 0;
+}
+
+/* ------------------------------------------------------------ Sharing (stage 3) */
+
+.sideSubtitle {
+  margin: var(--space-3) 0 var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.sharedMark {
+  display: inline-flex;
+  grid-column: 3;
+  color: var(--color-accent-text);
+}
+
+.codeChip {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-neutral-bg);
+  color: var(--color-neutral-text);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.fromFriend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.folderButton > .count {
+  grid-column: 4;
+}
+
+/* ---------------------------------------------------------------- From a Modrinth collection */
+
+.linkRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+.missingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  min-block-size: 2.25rem;
+}
+
+.missingError {
+  flex-basis: 100%;
+  color: var(--color-danger-text);
+  font-size: var(--font-size-sm);
+}
+
+/* A new installation from a folder (stage 5): the pairs to pick from. */
+.pairChoices {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pairChoices legend {
+  padding: 0;
+}
+
+.pairChoice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.pairChoice:hover {
+  background: var(--color-hover);
+}
+
+.pairChoice:has(input:checked) {
+  border-color: var(--color-accent);
+}
+
+.pairChoice input {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0.125rem 0 0;
+  accent-color: var(--color-accent);
+}
+
+.pairText {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.pairName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.bestChip {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+/* Order by dragging, in a folder of one's own. */
+.rowDraggable {
+  grid-template-columns: 1.25rem 2.5rem minmax(0, 1fr) auto auto auto;
+  padding-inline-start: var(--space-2);
+}
+
+.grip {
+  display: grid;
+  place-items: center;
+  color: var(--color-text-muted);
+  cursor: grab;
+}
+
+.rowDraggable[data-dragged] {
+  opacity: 0.5;
+}
+
+.rowDraggable[data-over] {
+  box-shadow: inset 0 2px 0 var(--color-accent);
+}

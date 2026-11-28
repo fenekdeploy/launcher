@@ -1,0 +1,479 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  /* Concept A: a plain paper ground, no glows, no grid. */
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+}
+
+a {
+  color: var(--color-accent-text);
+}
+
+:focus-visible {
+  /* --focus-ring: the rail's mint, kept off the dialogs and surfaces opened from it. */
+  outline: 2px solid var(--focus-ring, var(--color-focus));
+  outline-offset: 2px;
+}
+
+/* The gamepad mode: the focus is the only pointer there is, so it always shows and
+   is seen from a sofa. Weightless on the page's side, so a control's own ring offset
+   (inside a scrolling list) still applies. */
+:where(html[data-pad='on']) :focus:not(main) {
+  outline: 3px solid var(--focus-ring, var(--color-focus));
+  outline-offset: 2px;
+}
+
+[role='dialog'],
+[role='alertdialog'] {
+  --focus-ring: var(--color-focus);
+}
+
+/* Boxes and round choices in the launcher's own look, not the system's:
+   a 2 px edge, the accent once chosen, a tick or a dot in it. `:where` keeps them
+   weightless, so a control drawn its own way (a switch, a pill) keeps its look. */
+:where(input[type='checkbox']:not([role='switch']), input[type='radio']) {
+  display: inline-grid;
+  flex: none;
+  place-content: center;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0;
+  border: 2px solid var(--color-border-strong);
+  background: var(--color-surface);
+  vertical-align: middle;
+  appearance: none;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration) ease-out,
+    border-color var(--motion-duration) ease-out;
+}
+
+/* Half the small radius: a box this size stays a box, not a circle like the radio. */
+:where(input[type='checkbox']:not([role='switch'])) {
+  border-radius: calc(var(--radius-sm) / 2);
+}
+
+:where(input[type='radio']) {
+  border-radius: 50%;
+}
+
+:where(input[type='checkbox']:not([role='switch']), input[type='radio']):hover {
+  border-color: var(--color-accent);
+}
+
+:where(input[type='checkbox']:not([role='switch'])):is(:checked, :indeterminate) {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+/* The tick: two edges of a box turned; the dash when only some are chosen. */
+:where(input[type='checkbox']:not([role='switch'])):checked::before {
+  content: '';
+  inline-size: 0.3125rem;
+  block-size: 0.5625rem;
+  margin-block-start: -0.125rem;
+  border: solid var(--color-accent-contrast);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+:where(input[type='checkbox']:not([role='switch'])):indeterminate::before {
+  content: '';
+  inline-size: 0.5rem;
+  block-size: 2px;
+  background: var(--color-accent-contrast);
+}
+
+/* The dot is the circle itself, filled and ringed inside with the ground: a dot drawn
+   as a child lands half a pixel off the centre at 125 % and 150 % scale. */
+:where(input[type='radio']):checked {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  box-shadow: inset 0 0 0 0.1875rem var(--color-surface);
+}
+
+:where(input[type='checkbox']:not([role='switch']), input[type='radio']):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+:where(input[type='checkbox']:not([role='switch']), input[type='radio']):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  :where(input[type='checkbox']:not([role='switch']), input[type='radio']) {
+    appearance: auto;
+  }
+}
+
+/* Scrollbars in the launcher's style, in every window: a thin rounded
+   thumb on no track, a little wider under the pointer. WebView2, WKWebView and
+   WebKitGTK all draw these; scrollbar-width or scrollbar-color on an element would turn
+   them off for it in WebView2, so neither is used. The rail sets its own colors. */
+:root {
+  --scrollbar-thumb: color-mix(in srgb, var(--color-text-muted) 40%, transparent);
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--color-text-muted) 70%, transparent);
+}
+
+/* width is the upright bar's, height the level one's, whatever the writing direction. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  min-height: 2rem;
+  border: 3px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--scrollbar-thumb) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  border-width: 2px;
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  ::-webkit-scrollbar-thumb {
+    background: CanvasText padding-box;
+  }
+}
+
+/* The text's colour is set too: kept as it was, light text on the rail or on a
+   button would vanish on the pale ground. This pair is checked for every theme. */
+::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+/* The launcher's own loading (index.html): the mark and the crafting grid of Loading
+   (src/components/Loading.module.css) in the middle of the window, until the interface
+   draws. Only the main window shows it, whose page the core marks with data-boot
+   (src-tauri/src/lifecycle/look.rs). */
+.boot {
+  display: none;
+}
+
+:root[data-boot] .boot {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-6);
+  height: 100vh;
+}
+
+.boot-mark {
+  width: 6rem;
+  height: 6rem;
+}
+
+@media (max-width: 600px) {
+  .boot-mark {
+    width: 5rem;
+    height: 5rem;
+  }
+}
+
+.boot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 0.625rem);
+  gap: 0.15625rem;
+}
+
+.boot-grid span {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 2px;
+  background: var(--color-border);
+  animation: boot-light 810ms linear infinite;
+}
+
+/* The cells light in turn from the top start corner round, then the middle. */
+.boot-grid span:nth-child(2) {
+  animation-delay: 90ms;
+}
+
+.boot-grid span:nth-child(3) {
+  animation-delay: 180ms;
+}
+
+.boot-grid span:nth-child(6) {
+  animation-delay: 270ms;
+}
+
+.boot-grid span:nth-child(9) {
+  animation-delay: 360ms;
+}
+
+.boot-grid span:nth-child(8) {
+  animation-delay: 450ms;
+}
+
+.boot-grid span:nth-child(7) {
+  animation-delay: 540ms;
+}
+
+.boot-grid span:nth-child(4) {
+  animation-delay: 630ms;
+}
+
+.boot-grid span:nth-child(5) {
+  animation-delay: 720ms;
+}
+
+@keyframes boot-light {
+  0%,
+  11% {
+    background: var(--color-accent);
+  }
+
+  33%,
+  100% {
+    background: var(--color-border);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-grid span {
+    animation-duration: 2400ms;
+  }
+}
+
+/* The start placeholder: while the core's state loads, the shell shows the shape of
+   the feed's screen and the launch bar (src/app/StartPlaceholder.tsx). */
+.boot-screen span,
+.boot-bar span {
+  display: block;
+  border-radius: var(--radius-sm);
+}
+
+.boot-screen {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.boot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.boot-head > span {
+  width: 8rem;
+  height: 1.75rem;
+  background: var(--color-border-soft);
+}
+
+.boot-head > div {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.boot-head > div > span {
+  width: 9.5rem;
+  height: 2.25rem;
+  border-radius: var(--radius-md);
+  background: var(--color-border-soft);
+}
+
+.boot-head > div > span:last-child {
+  width: 6.75rem;
+}
+
+.boot-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.boot-panels span,
+.boot-mosaic span {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.boot-panels span {
+  height: 7.5rem;
+}
+
+.boot-chips {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.boot-chips span {
+  width: 5rem;
+  height: 1.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-soft);
+}
+
+.boot-chips span:first-child {
+  width: 3rem;
+}
+
+.boot-mosaic {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.boot-mosaic > div {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.boot-mosaic span {
+  height: 12rem;
+}
+
+/* Cards of different heights, as in the feed's mosaic. */
+.boot-mosaic > div:first-child > span:first-child {
+  height: 20rem;
+}
+
+.boot-mosaic > div:nth-child(3) > span:last-child {
+  height: 15rem;
+}
+
+.boot-bar {
+  position: sticky;
+  inset-block-end: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: var(--bar-height);
+  padding: var(--space-3) var(--space-6);
+  background: var(--color-bar);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.boot-bar span {
+  width: 9rem;
+  height: 3rem;
+  border-radius: var(--radius-md);
+  background: var(--color-border-soft);
+}
+
+/* A phone (below 600 px, as App.module.css): the start placeholder in one column. */
+@media (max-width: 600px) {
+  .boot-screen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .boot-head > div > span:last-child,
+  .boot-mosaic > div:nth-child(3) {
+    display: none;
+  }
+
+  .boot-chips {
+    overflow: hidden;
+  }
+
+  .boot-mosaic {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .boot-bar {
+    padding: var(--space-2) var(--space-4);
+  }
+}
+
+/* A <details> opens with its arrow turning down and closes with it turning back to
+   point along the text: drawn here in place of the browser's own marker. */
+summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+/* Under the pointer the words darken to the text's own colour, so it shows it opens. */
+summary:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::before {
+  content: '';
+  display: inline-block;
+  inline-size: 0.4em;
+  block-size: 0.4em;
+  margin-inline: 0.15em 0.55em;
+  border-right: 0.12em solid currentcolor;
+  border-bottom: 0.12em solid currentcolor;
+  vertical-align: 0.15em;
+  transform: rotate(-45deg);
+  transition: transform calc(var(--motion-duration) * 1.5) ease-out;
+}
+
+[dir='rtl'] summary::before {
+  transform: rotate(135deg);
+}
+
+details[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+/* Android: no scrollbar room. A drawn scrollbar there takes 10 px at the right edge,
+   so the page's right margin was wider than its left one; phones scroll by touch. */
+:root[data-android] ::-webkit-scrollbar,
+:root[data-android]::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* Android: one spacing step for every panel and card, inside and between them (16 px),
+   so a narrow screen keeps even margins everywhere. */
+:root[data-android] {
+  --space-6: var(--space-4);
+}

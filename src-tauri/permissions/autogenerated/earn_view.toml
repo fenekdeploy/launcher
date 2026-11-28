@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-earn-view"
+description = "Enables the earn_view command without any pre-configured scope."
+commands.allow = ["earn_view"]
+
+[[permission]]
+identifier = "deny-earn-view"
+description = "Denies the earn_view command without any pre-configured scope."
+commands.deny = ["earn_view"]

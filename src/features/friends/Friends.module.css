@@ -1,0 +1,1701 @@
+/* Friends and chats in concept A: a row of the rail, and a wide side sheet at
+   the window's inline end over a soft scrim (variant 1 of the friends board): every tab
+   has a list on the inline-start side and a wide pane beside it. */
+.railSlot {
+  display: contents;
+}
+
+.railButton {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-rail-text);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+}
+
+.railButton:hover {
+  background: var(--color-rail-hover);
+}
+
+.railButton[aria-expanded='true'] {
+  background: var(--color-rail-active);
+}
+
+.railIcon {
+  flex: none;
+}
+
+.railLabel {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Unread messages plus requests. */
+.badge {
+  min-width: 1.25rem;
+  height: 1.25rem;
+  margin-inline-start: auto;
+  padding: 0 0.3rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--color-mint);
+  color: var(--color-on-mint);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: calc(1.25rem - 2px);
+  text-align: center;
+}
+
+.sheet {
+  /* Out of the rail's colors: the sheet is a plain surface. */
+  --focus-ring: var(--color-focus);
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  inline-size: min(48.75rem, calc(100vw - var(--rail-width)));
+  overflow-y: auto;
+  padding: var(--space-4) calc(var(--space-4) + var(--space-1));
+  border-inline-start: 1px solid var(--color-border);
+  background: var(--color-surface-solid);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  text-align: start;
+  animation: appear 120ms ease-out;
+}
+
+/* Over the screen and the launch bar, not the rail: a press on it closes the sheet. */
+.scrim {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: var(--rail-width);
+  inset-inline-end: 0;
+  z-index: 40;
+  background: var(--color-scrim-soft);
+  animation: appear 120ms ease-out;
+}
+
+.head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.title {
+  flex: none;
+  min-width: 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.title:focus,
+.paneTitle:focus {
+  outline: none;
+}
+
+/* Who the player is to friends: face, nick and whether they see them online. */
+.me {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 2px var(--space-3) 2px 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+}
+
+.me .nick {
+  max-inline-size: 9rem;
+}
+
+.headGap {
+  flex: 1;
+}
+
+/* "+" (a new group): a small secondary button with only its icon. */
+.square {
+  inline-size: 2rem;
+  padding: 0;
+}
+
+/* "+" with fewer than two friends: it looks off, and a press says why. */
+.head .square[data-unavailable] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+/* Back to the list from a chat: only on a phone, where the chat takes the sheet. */
+.chatBack {
+  display: none;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.chatBack:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+/* Signed out, an email to confirm: what to do, at the top of the sheet. */
+.state {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+.tabs {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.tab {
+  min-height: 2.375rem;
+  margin-block-end: -1px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-block-end: 2px solid transparent;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--color-text);
+}
+
+.tab[aria-selected='true'] {
+  border-block-end-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+/* The open tab fills the rest of the sheet; its lists scroll, not the sheet. */
+.tabPanel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 16rem;
+}
+
+/* Every tab: its list on the inline-start side, the wide pane beside it. */
+.split {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: 18.5rem minmax(0, 1fr);
+  min-block-size: 0;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-block-size: 0;
+  overflow-y: auto;
+  /* Room for the focus ring (2px + 2px) inside what scrolls. */
+  padding: var(--space-3) var(--space-3) var(--space-1) var(--space-1);
+  border-inline-end: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+}
+
+/* A friend in the narrow list: Message and ⋯ stay on the nick's line. */
+.side .personItem > .person {
+  flex-wrap: nowrap;
+}
+
+/* Rows in the list stand where a chat's row stands (its padding and bar), so the faces
+   do not jump sideways when the tab changes. */
+.side .person {
+  gap: var(--space-2);
+  margin-inline: 0;
+  padding: var(--space-1) var(--space-2);
+  border-inline-start: 2px solid transparent;
+}
+
+.side .personItem .who {
+  flex-basis: 0;
+}
+
+/* The player's nick at the foot of the list. */
+.sideEnd {
+  margin-block-start: auto;
+}
+
+.chatList {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-block-size: 0;
+  min-inline-size: 0;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-1) var(--space-1) var(--space-4);
+  font-size: var(--font-size-sm);
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--color-text-muted);
+}
+
+.search > svg {
+  position: absolute;
+  inset-inline-start: var(--space-3);
+  pointer-events: none;
+}
+
+.search > input {
+  inline-size: 100%;
+  padding-inline-start: calc(var(--space-3) + 1.5rem);
+}
+
+/* Friends online: their faces in a row, each a press from a chat. */
+.faces {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.faceRow {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.face {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  inline-size: 3.25rem;
+  padding: var(--space-1) 2px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.face:hover {
+  background: var(--color-hover);
+}
+
+.faceHead {
+  position: relative;
+  display: inline-flex;
+}
+
+.faceDot {
+  position: absolute;
+  inset-block-end: -3px;
+  inset-inline-end: -3px;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border: 2px solid var(--color-surface-solid);
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.faceNick {
+  max-inline-size: 100%;
+  overflow: hidden;
+  font-size: var(--font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The pane with no chat chosen, and the first steps: sections one under another. */
+.home {
+  display: grid;
+  align-content: start;
+  gap: var(--space-6);
+}
+
+.nowList {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nowCard {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.nowWho {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* Where a friend plays, and the step toward it. */
+.nowPlace {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+}
+
+.nowPlaceName {
+  flex: 1 1 6rem;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.done {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-success-text);
+}
+
+.addFriend {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.myNick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  color: var(--color-accent-text);
+}
+
+.myNick .who {
+  color: var(--color-text);
+}
+
+.welcome {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.welcomeTitle {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.stepNumber {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-weight: 700;
+}
+
+.stepBody {
+  display: grid;
+  flex: 1;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.stepBody > .link {
+  justify-self: start;
+}
+
+.benefits {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4) 0 0;
+  border-block-start: 1px solid var(--color-border);
+  list-style: none;
+}
+
+.pane > .benefits:first-child {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+.benefit {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.benefitIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.benefitTitle {
+  font-weight: 600;
+}
+
+/* No chats yet: empty rows where they will be. */
+.ghosts {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.ghostList {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.ghostRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.ghostRow:nth-child(3) {
+  opacity: 0.7;
+}
+
+.ghostRow:nth-child(4) {
+  opacity: 0.45;
+}
+
+.ghostFace {
+  flex: none;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-border-soft);
+}
+
+.ghostLines {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+}
+
+.ghostLine {
+  block-size: 0.5rem;
+  inline-size: 70%;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-soft);
+}
+
+.ghostLine + .ghostLine {
+  inline-size: 90%;
+}
+
+.ghosts > .hint {
+  text-align: center;
+}
+
+.listLabel {
+  margin: var(--space-2) 0 0;
+  padding-inline: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+}
+
+.rooms {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roomRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+  inline-size: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-inline-start: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.roomRow:hover {
+  background: var(--color-hover);
+}
+
+.roomRow[aria-current='true'] {
+  border-inline-start-color: var(--color-accent);
+  background: var(--color-selected);
+}
+
+.roomText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.roomLine {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.roomName {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.roomTime {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.preview {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.roomRow[data-unread] .preview {
+  color: var(--color-text);
+}
+
+/* Unread messages of a chat. */
+.count {
+  flex: none;
+  align-self: center;
+  min-width: 1.25rem;
+  padding: 0 0.3rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: calc(1.25rem - 2px);
+  text-align: center;
+}
+
+/* A group in place of a face: the people icon on a tile. */
+.groupTile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 20%;
+  background: var(--color-accent-2);
+  color: var(--color-accent-contrast);
+}
+
+/* One conversation: who, the messages, and writing. */
+.chat {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-block-size: 0;
+}
+
+.chatHead {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.chatTitle {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chatMenu {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+/* "⋯": the chat's actions. Its name is its tooltip and accessible name; only the icon shows. */
+.iconButton {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.iconButton:hover,
+.iconButton[aria-expanded='true'] {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.iconButton > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.presence {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.presence[data-online] {
+  color: var(--color-accent-text);
+}
+
+.presenceText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dot {
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border: 1px solid var(--color-text-muted);
+  border-radius: 50%;
+}
+
+.presence[data-online] .dot {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.members {
+  display: grid;
+  flex: none;
+  gap: var(--space-2);
+  max-block-size: 40%;
+  overflow-y: auto;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.messages {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-block-size: 0;
+  margin: 0;
+  padding: var(--space-1);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.earlier {
+  align-self: center;
+}
+
+.earlier .link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: flex-start;
+  gap: 2px;
+  max-inline-size: 85%;
+}
+
+.message[data-mine] {
+  align-items: flex-end;
+  align-self: flex-end;
+}
+
+.meta {
+  padding-inline: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* What players wrote: plain text, kept as written, long words wrap. */
+.bubble {
+  max-inline-size: 100%;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  font-size: var(--font-size-sm);
+  line-height: 1.35;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message[data-mine] .bubble {
+  background: var(--color-selected);
+}
+
+/* Under a message from someone else that holds a link (links.ts). */
+.linkWarning {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  max-inline-size: 100%;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  font-size: var(--font-size-xs);
+  line-height: 1.35;
+}
+
+.linkWarning svg {
+  flex: none;
+  margin-block-start: 1px;
+}
+
+.secretWarning {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+/* Someone in the chat spread one site to many rooms: their account looks taken over. */
+.spreadBanner {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+}
+
+.spreadBanner > svg {
+  flex: none;
+  margin-block-start: 2px;
+}
+
+/* Shown on the chats until put away: how accounts are kept (secrets.ts). */
+.safetyTip {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-info-bg);
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+}
+
+.safetyTip > svg {
+  flex: none;
+  margin-block-start: 1px;
+  color: var(--color-accent-text);
+}
+
+.safetyTip > p {
+  flex: 1;
+  margin: 0;
+}
+
+.safetyTip > button {
+  flex: none;
+}
+
+/* The draft looks like a password or a code: send it, or keep it. */
+.secretAsk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+  font-size: var(--font-size-xs);
+}
+
+.secretAsk > p {
+  display: flex;
+  flex: 1 1 14rem;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.secretAsk svg {
+  flex: none;
+  margin-block-start: 1px;
+}
+
+.secretAskButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.report {
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* With a mouse, Report shows on the message under the pointer or with the focus. */
+@media (hover: hover) {
+  .message .report {
+    opacity: 0;
+  }
+
+  .message:hover .report,
+  .message:focus-within .report {
+    opacity: 1;
+  }
+}
+
+.reportForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.reportForm > input {
+  flex: 1 1 8rem;
+}
+
+.reportForm > select {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+}
+
+/* Where the messages that were unread on opening begin. */
+.newDivider {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: var(--space-2);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.newDivider::before,
+.newDivider::after {
+  content: '';
+  flex: 1;
+  block-size: 1px;
+  background: var(--color-border);
+}
+
+/* An invite in a chat, to a server or to a world, in place of a bubble. */
+.card {
+  display: grid;
+  gap: var(--space-1);
+  max-inline-size: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.cardFacts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.server {
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  word-break: break-all;
+}
+
+.composer {
+  display: grid;
+  flex: none;
+  gap: var(--space-1);
+}
+
+.composerRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.draft {
+  flex: 1;
+  min-block-size: 2.5rem;
+  max-block-size: 8rem;
+  /* One line sits in the middle of the box, level with Send. */
+  padding-block: calc((2.5rem - 2px - 1.5em) / 2);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.send {
+  flex: none;
+  inline-size: 2.5rem;
+  min-block-size: 2.5rem;
+  padding: 0;
+}
+
+:global([dir='rtl']) .mirror {
+  transform: scaleX(-1);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* Friends, requests and members: a face, the nick and what they do, then actions. */
+.people {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A friend's row with the question under it, when one is asked. */
+.personItem {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  /* The hover color bleeds into the list's padding, never past it (no sideways scroll). */
+  padding: var(--space-1);
+  margin-inline: calc(-1 * var(--space-1));
+  border-radius: var(--radius-sm);
+}
+
+.person:hover {
+  background: var(--color-hover);
+}
+
+.who {
+  display: grid;
+  flex: 1 1 7rem;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nick {
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-inline-start: auto;
+}
+
+.group {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.groupHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* A heading and its "?". */
+.headTip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.subtitle {
+  margin: 0;
+  padding: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.preferences {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) 0 0;
+  border: 0;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.preferences > legend {
+  float: inline-start;
+  inline-size: 100%;
+  margin-block-end: var(--space-1);
+}
+
+.newGroup {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: var(--space-3);
+  min-block-size: 0;
+  overflow-y: auto;
+}
+
+.paneTitle {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.choices {
+  display: grid;
+  gap: var(--space-1);
+  max-block-size: 14rem;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.inline > input,
+.inline > select {
+  flex: 1 1 8rem;
+}
+
+/* A link-like action: always underlined. */
+.link {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.chatHead .link {
+  flex: none;
+  font-size: var(--font-size-xs);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.error {
+  color: var(--color-danger-text);
+  font-size: var(--font-size-sm);
+}
+
+.success {
+  color: var(--color-success-text);
+  font-size: var(--font-size-sm);
+}
+
+/* A question before a step that cannot be taken back, under what it is about. */
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .scrim {
+    animation: none;
+  }
+}
+
+/* The same when animations are off in "More → Themes". */
+:global(:root[data-motion='off']) .sheet,
+:global(:root[data-motion='off']) .scrim {
+  animation: none;
+}
+
+@media (forced-colors: active) {
+  /* Only the open chat has a bar: the others' match the background. (The tabs' lie on
+     the tab list's line.) */
+  .roomRow,
+  .side .person {
+    border-color: Canvas;
+  }
+
+  .tab[aria-selected='true'],
+  .roomRow[aria-current='true'] {
+    border-color: Highlight;
+  }
+
+  .dot {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+  }
+
+  .presence[data-online] .dot {
+    border-color: Highlight;
+    background: Highlight;
+  }
+}
+
+/* The icon-only rail of a narrow window (App.module.css). */
+@media (min-width: 601px) and (max-width: 1040px) {
+  .railButton {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .railLabel {
+    display: none;
+  }
+
+  .badge {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: var(--space-1);
+  }
+}
+
+/* Your nick in the narrow side of the chats: the nick takes the room, Copy is its icon. */
+.myNickCompact {
+  gap: var(--space-2);
+  padding-inline-end: var(--space-2);
+}
+
+/* Copy by its icon: a press turns it into a tick on the accent for a moment. */
+.copyMark[data-copied],
+.copyMark[data-copied]:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  animation: copied 240ms ease-out;
+}
+
+@keyframes copied {
+  40% {
+    transform: scale(0.88);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copyMark[data-copied] {
+    animation: none;
+  }
+}
+
+:global(:root[data-motion='off']) .copyMark[data-copied] {
+  animation: none;
+}
+
+/* A server a friend shared: the server under the words, then Play and Open. */
+.serverCard {
+  gap: var(--space-2);
+  inline-size: min(100%, 20rem);
+  padding: var(--space-3);
+}
+
+.serverHead {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.serverName {
+  display: grid;
+  min-inline-size: 0;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.serverName > bdi,
+.serverAddress {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.serverAddress {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+}
+
+/* A catalog project a friend shared (ProjectShareCard). */
+.projectIcon {
+  flex: none;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.projectSummary {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* A screenshot in a chat ("Screenshot to a friend"): the picture, then one line under it. */
+.shotCard {
+  inline-size: min(17rem, 100%);
+  padding: var(--space-2);
+}
+
+.shotCard .cardTitle {
+  padding-inline: var(--space-1);
+}
+
+.shotPicture {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  max-block-size: 20rem;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+}
+
+button.shotPicture {
+  cursor: zoom-in;
+}
+
+button.shotPicture:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.shotPicture img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.shotLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.shotLine > svg {
+  flex: none;
+}
+
+.shotRetry {
+  justify-self: start;
+}
+
+.shotFigure {
+  margin: 0;
+}
+
+.shotFull {
+  display: block;
+  inline-size: 100%;
+  max-block-size: calc(100vh - 13rem);
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+}
+
+.shotActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.shotActionGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The composer's camera: the newest screenshots, one press sends. */
+.shotAttach {
+  position: relative;
+  flex: none;
+}
+
+.shotAttachButton {
+  inline-size: 2.5rem;
+  min-block-size: 2.5rem;
+  padding: 0;
+}
+
+.shotPicker {
+  position: absolute;
+  inset-block-end: calc(100% + var(--space-2));
+  inset-inline-start: 0;
+  z-index: 5;
+  display: grid;
+  gap: var(--space-2);
+  inline-size: min(22rem, calc(100vw - 4rem));
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-float);
+}
+
+.shotPickerTitle {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.shotGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shotGrid button {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  cursor: pointer;
+}
+
+.shotGrid button:hover:not([aria-disabled='true']) {
+  border-color: var(--color-accent);
+}
+
+.shotGrid button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.shotGrid button[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.shotGrid img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* A phone's width (App.module.css): the list and the pane do not fit side by side. The
+   list comes first and what the pane says under it; an open chat or a new group takes
+   the whole sheet, with its way back to the list in the chat's head. */
+@media (max-width: 600px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: max-content;
+    align-content: start;
+    overflow-y: auto;
+  }
+
+  .split > .side,
+  .split > .pane {
+    overflow-y: visible;
+  }
+
+  .split > .side {
+    padding-inline-end: var(--space-1);
+    padding-block-end: var(--space-3);
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .split > .pane {
+    padding-inline-start: var(--space-1);
+  }
+
+  .split[data-open='pane'] {
+    grid-template-rows: minmax(0, 1fr);
+    grid-auto-rows: auto;
+    align-content: stretch;
+    overflow-y: hidden;
+  }
+
+  .split[data-open='pane'] > .side {
+    display: none;
+  }
+
+  .split[data-open='pane'] > .pane {
+    overflow-y: auto;
+  }
+
+  .chatBack {
+    display: grid;
+  }
+
+  /* The head keeps your face and dot; the nick is in the sheet under the list. */
+  .me .nick {
+    display: none;
+  }
+
+  /* Online or not stays the dot; the words are still read out. */
+  .me .presenceText {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .me {
+    padding-inline-end: var(--space-2);
+  }
+}
+
+/* A favourites folder's card: the bookmark where a project has its icon. */
+.folderIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+/* The "Minecraft" tab: a Microsoft account's friends in the game. */
+.mcEmpty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-1);
+}
+
+/* "Play together" under a friend in a world: lined up with the name, past the head. */
+.mcTogether {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  padding-block: var(--space-1);
+  padding-inline-start: calc(32px + var(--space-3));
+}
+
+.mcAccount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mcAccountButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mcAccountButton:hover {
+  border-color: var(--color-border);
+}

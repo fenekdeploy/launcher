@@ -1,0 +1,1007 @@
+/* The Accounts screen in concept A: one table of everyone who can play, and a
+   column of the launcher account, play without Microsoft and help beside it; under it
+   in a narrow window. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@container screen (min-width: 62rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+}
+
+.main {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.aside {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+  min-inline-size: 0;
+}
+
+/* Two cards side by side under the table while the window is narrow but not tiny. */
+@container screen (36rem <= width < 62rem) {
+  .aside {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* A hint with a picture before it, such as the shield by the password note. */
+.note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.note > svg {
+  flex: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Signing in from another screen: the buttons with what the window is doing beside them. */
+.signInHere {
+  display: grid;
+  justify-items: stretch;
+  gap: var(--space-2);
+}
+
+.signInWait {
+  display: inline-flex;
+  /* Takes only the room the row has left: never a line of its own. */
+  flex: 1 1 0%;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.3;
+}
+
+/* ---------------------------------------------------------------- the players table */
+
+/* Rows share their columns (a subgrid), so the cells line up whatever they hold. In a
+   narrow table the game and the installations go under the nick. */
+.table {
+  container: players / inline-size;
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  column-gap: var(--space-4);
+  margin: 0 calc(-1 * var(--space-6));
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  row-gap: var(--space-2);
+  padding: var(--space-3) var(--space-6);
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.cols {
+  padding-block: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.wide {
+  display: none;
+}
+
+@container players (min-width: 40rem) {
+  .rows {
+    grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
+  }
+
+  .wide {
+    display: block;
+  }
+
+  .narrow {
+    display: none;
+  }
+}
+
+/* The default column's heading sits over the radios. */
+.center {
+  justify-self: center;
+  text-align: center;
+}
+
+.who {
+  display: grid;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.nameLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  min-inline-size: 0;
+}
+
+.name {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.kind,
+.meta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.cell {
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.radio {
+  justify-self: center;
+  display: grid;
+  place-content: center;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
+  border: 2px solid var(--color-border-strong);
+  border-radius: 50%;
+  background: var(--color-surface);
+  appearance: none;
+  cursor: pointer;
+}
+
+.radio:checked {
+  border-color: var(--color-accent);
+}
+
+.radio:checked::before {
+  content: '';
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.radio:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .radio {
+    appearance: auto;
+  }
+}
+
+/* What is wrong with a row and the one thing that helps, on a line of its own under
+   the nick, as wide as the row. */
+.extra {
+  grid-column: 2 / -1;
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* A child account: what the family settings turn off and the way to them. */
+.family {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+}
+
+.family > svg {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Underlined, so they read as links beside muted text and in contrast themes too. */
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration-thickness: 2px;
+}
+
+@media (forced-colors: active) {
+  .link {
+    color: LinkText;
+  }
+}
+
+/* A row that is not a player yet: the sign-in under way, a new name being typed. */
+.pendingRow {
+  background: var(--color-selected);
+}
+
+.ghostHead {
+  inline-size: 40px;
+  block-size: 40px;
+  box-sizing: border-box;
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.faded {
+  opacity: 0.5;
+}
+
+.pendingText {
+  grid-column: 2 / -1;
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.nameForm {
+  grid-column: 2 / -1;
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.nameFields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.nameFields > .label {
+  flex-basis: 100%;
+}
+
+.nameFields > .nameInput {
+  flex: 1 1 8rem;
+  max-inline-size: 14rem;
+}
+
+/* A player name: as wide as sixteen letters, not the whole column. */
+.nameInput {
+  inline-size: min(14rem, 100%);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger-text);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.foot {
+  margin: 0 calc(-1 * var(--space-6)) calc(-1 * var(--space-2));
+  padding: var(--space-3) var(--space-6) 0;
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+/* The ⋯ of a row or a card: a round button, its name only for assistive technology. */
+.menuButton {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.menuButton:hover,
+.menuButton[aria-expanded='true'] {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.menuButton > span {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- the side cards */
+
+/* "What this means": a round ? that opens the words under the switch. */
+.what {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.what[aria-expanded='true'] {
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.explain {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  font-size: var(--font-size-sm);
+}
+
+/* ---------------------------------------------------------------- the launcher account */
+
+/* The launcher account across the screen, outlined as the first thing to see
+   (Accounts variant 1): signed out, what it gives and a figure as friends see it; signed
+   in, the figure, the nick and its places, with friends online in a column. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4) var(--space-6);
+  padding: 1.25rem var(--space-6);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    inset 0 0 0 1px var(--color-accent),
+    var(--shadow-panel);
+  background: var(--color-surface);
+}
+
+@container screen (min-width: 36rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) 11rem;
+  }
+
+  .profile {
+    grid-template-columns: 8rem minmax(0, 1fr);
+  }
+}
+
+@container screen (min-width: 56rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) 15rem;
+  }
+
+  .profile {
+    grid-template-columns: 9rem minmax(0, 1fr);
+  }
+
+  .profileReady {
+    grid-template-columns: 9rem minmax(0, 1fr) 15rem;
+  }
+}
+
+.heroBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.5rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.heroTitle,
+.heroNick {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.heroNick {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.heroLead {
+  margin: 0;
+  max-inline-size: 44rem;
+  color: var(--color-text-muted);
+}
+
+.nickLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* What the account gives: two columns of an icon and two lines. */
+.perks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3) var(--space-6);
+  margin: var(--space-1) 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container screen (min-width: 50rem) {
+  .perks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.perk {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.perkIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.perkText {
+  display: grid;
+  gap: 0.125rem;
+  min-inline-size: 0;
+  font-size: var(--font-size-sm);
+}
+
+.perkText > :last-child {
+  color: var(--color-text-muted);
+}
+
+/* The figure on its ground: friends' view before signing in, the account's own after. */
+.preview,
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding: var(--space-4) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  text-align: center;
+}
+
+.previewCaption {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.previewNick {
+  font-size: var(--font-size-md);
+}
+
+.previewOnline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.onlineDot {
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.figure {
+  display: block;
+  line-height: 0;
+}
+
+.figure > canvas {
+  block-size: 10rem;
+  inline-size: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.stage .figure > canvas {
+  block-size: 9rem;
+}
+
+@container screen (max-width: 55.99rem) {
+  .figure > canvas,
+  .stage .figure > canvas {
+    block-size: 8rem;
+  }
+}
+
+/* The account's skin, friends and worlds, each a press away. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tiles > li {
+  display: grid;
+}
+
+.tile {
+  display: grid;
+  align-content: start;
+  gap: 0.125rem;
+  min-inline-size: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.tile:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  background: var(--color-hover);
+}
+
+.tile:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.tile:disabled {
+  cursor: default;
+}
+
+.tileLabel,
+.tileNote {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.tileValue {
+  font-size: var(--font-size-md);
+  overflow-wrap: anywhere;
+}
+
+/* Friends online beside the profile; with none, what will be here and how to start. */
+.online {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+@container screen (min-width: 56rem) {
+  .online {
+    padding-block-start: 0;
+    padding-inline-start: var(--space-6);
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--color-border-soft);
+  }
+}
+
+@container screen (min-width: 36rem) and (max-width: 55.99rem) {
+  .online {
+    grid-column: 1 / -1;
+  }
+}
+
+.onlineTitle {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.onlineList {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.onlineRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.onlineText {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+  font-size: var(--font-size-sm);
+}
+
+/* A nick reads left to right but sits at the start of the line, right to left too. */
+.onlineText > strong {
+  justify-self: start;
+}
+
+.onlineText > span {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.friendsEmpty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-3);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+
+.friendsEmpty > strong {
+  font-size: var(--font-size-sm);
+}
+
+/* ---------------------------------------------------------------- first open */
+
+.intro {
+  margin: calc(-1 * var(--space-2)) 0 0;
+  color: var(--color-text-muted);
+}
+
+/* How to run the game beside what each way gives: one row, the two blocks of one
+   height whichever is taller. */
+.ways {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: stretch;
+}
+
+@container screen (min-width: 52rem) {
+  .ways {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.blockTitle {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.way,
+.compare {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding: var(--space-4) 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+
+/* The last card of a block takes what is left of its height, so both blocks end on
+   one line. */
+.wayGrow,
+.compare {
+  flex: 1;
+}
+
+.wayHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.wayText {
+  display: grid;
+  flex: 1 1 12rem;
+  gap: 0.125rem;
+  min-inline-size: 0;
+  font-size: var(--font-size-sm);
+}
+
+.wayText > h4 {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.wayText > span {
+  color: var(--color-text-muted);
+}
+
+/* Demo or offline for names: its own line under the name, the switch only as wide as
+   its words. */
+.mode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin-block-start: auto;
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.mode > .hint {
+  flex-basis: 100%;
+}
+
+.compareTable {
+  inline-size: 100%;
+  flex: 1;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.compareTable th,
+.compareTable td {
+  padding: var(--space-2);
+  border-block-end: 1px solid var(--color-border-soft);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.compareTable tbody tr:last-child > * {
+  border-block-end: 0;
+}
+
+.compareTable thead th {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.compareTable tbody th {
+  font-weight: 500;
+}
+
+.compareTable .ourColumn {
+  background: var(--color-accent-soft);
+}
+
+.compareTable thead .ourColumn {
+  border-start-start-radius: var(--radius-sm);
+  border-start-end-radius: var(--radius-sm);
+  color: var(--color-accent-text);
+}
+
+.compareTable tbody tr:last-child .ourColumn {
+  border-end-start-radius: var(--radius-sm);
+  border-end-end-radius: var(--radius-sm);
+}
+
+.yes,
+.no {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.yes > svg {
+  flex: none;
+  color: var(--color-accent-text);
+}
+
+.no {
+  color: var(--color-text-muted);
+}
+
+.no > svg {
+  flex: none;
+  opacity: 0.7;
+}
+
+/* ---------------------------------------------------------------- who plays which */
+
+.installs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container screen (min-width: 72rem) {
+  .installs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.install {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--color-border-soft);
+}
+
+.installName {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Narrower than a field, the marks saying what the words said (a fifth wider since the owner's
+   2026-10-28 review, so more of the name shows). */
+.installs .install [role='combobox'] {
+  max-inline-size: 9.6rem;
+}
+
+/* "Default:" and the default player, as the list shows it. */
+.fallback {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Both modes' words in one cell: the shown one, and the other unseen, holding its room. */
+.modeHints {
+  display: grid;
+}
+
+.modeHints > * {
+  grid-area: 1 / 1;
+}
+
+.modeHintRoom {
+  visibility: hidden;
+}
+
+/* A phone (below 600 px, as App.module.css): the comparison keeps to the screen and
+   scrolls sideways if its words still need more room. */
+@media (max-width: 600px) {
+  .compare {
+    padding-inline: var(--space-3);
+    overflow-x: auto;
+  }
+
+  .compareTable th,
+  .compareTable td {
+    padding: var(--space-2) var(--space-1);
+  }
+}
+
+/* Android: no column heads (who starts by default is in the title's "?"), so the
+   radio column is only as wide as the radio and the nick and its facts keep the room. */
+:root[data-android] .cols {
+  display: none;
+}
+
+:root[data-android] .rows {
+  column-gap: var(--space-3);
+}
+
+/* Android: Add player as a «+» square; its menu keeps every way. */
+:root[data-android] .addIcon {
+  inline-size: var(--control-height);
+  padding-inline: 0;
+  justify-content: center;
+}

@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "5 minutter igjen",
+  "parental.linkHidden": "[lenke skjult]",
+  "parental.oneMinuteLeft": "1 minutt igjen",
+  "parental.scamHidden": "Skjult: ser ut som svindel",
+  "rejoin.back": "Du kommer automatisk tilbake til verdenen. Du trenger ikke å trykke på noe.",
+  "rejoin.closed": "Verten har stengt verdenen, eller serveren krasjet for ofte. Du kan komme tilbake når verdenen åpner igjen.",
+  "rejoin.closedTitle": "Verdenen er stengt",
+  "rejoin.menu": "Til menyen",
+  "rejoin.title": "Verdenen starter på nytt…",
+  "rejoin.waited": "Venter {time}",
+  "rejoin.why": "Serveren til verdenen krasjet, og vertens launcher starter den på nytt.",
+  "shot.copied": "Kopiert",
+  "shot.copy": "Kopier",
+  "shot.copyHint": "Kopier skjermbildet for å lime det inn i Discord eller Telegram",
+  "shot.failed": "Det gikk ikke",
+  "shot.friend": "Til en venn",
+  "shot.friendHint": "Send skjermbildet til en venn via launcheren",
+  "shot.silent": "Launcheren svarer ikke"
+}

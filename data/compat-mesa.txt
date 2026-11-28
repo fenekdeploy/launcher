@@ -1,0 +1,15 @@
+# Mesa's OpenGL for compatibility mode: opengl32.dll of mmozeiko/build-mesa's
+# static builds (reviewed for security, 2026-11-14), as the launcher downloads it from
+# https://upd.lapi.sh/compat-mesa/<release>/<file> and checks it before every game.
+#
+# The Compat Mesa workflow (.github/workflows/compat-mesa.yml) takes each file out of
+# its pinned upstream archive and fails unless it gets exactly these lines; then it
+# puts the files on upd.lapi.sh. A new release: new archives and sums there, these
+# lines from its run, a new release number, and a security review first.
+#
+#   <sha256> <bytes> <file>
+release 26.3.0-1
+2c2734f5e3ad8fa991db27b054c67cd6a292d983db787fecf69b22f9133ece32 16841216 d3d12-x64-opengl32.dll
+35cad2622a8e1e4bcdddf03ef91d87fe6fa35f2c166bb6a8c9c8fc67131629f2 58363904 llvmpipe-x64-opengl32.dll
+330b0678e3929dbb3bcbce49c8b4210c8a941024db1e462f7c2991f4b410a9b7 16542208 d3d12-arm64-opengl32.dll
+20fed07509cec675e218cae24a1ea9f06ecb77b34001720fb3d020aff37d1d09 55857152 llvmpipe-arm64-opengl32.dll

@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "Launcher koristi mikrofon samo za glasovne pozive s prijateljima i proveru mikrofona.";
+"NSLocalNetworkUsageDescription" = "Launcher pronalazi Minecraft svetove na vašoj kućnoj mreži i direktno se povezuje s njima radi igranja i glasovnih poziva s prijateljima. Internet radi i bez ove dozvole.";

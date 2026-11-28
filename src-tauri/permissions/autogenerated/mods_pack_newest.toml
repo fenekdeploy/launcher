@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-pack-newest"
+description = "Enables the mods_pack_newest command without any pre-configured scope."
+commands.allow = ["mods_pack_newest"]
+
+[[permission]]
+identifier = "deny-mods-pack-newest"
+description = "Denies the mods_pack_newest command without any pre-configured scope."
+commands.deny = ["mods_pack_newest"]

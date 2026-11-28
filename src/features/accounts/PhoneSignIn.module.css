@@ -1,0 +1,84 @@
+/* Sign-in from a phone: the QR code beside three steps, then the code to type,
+   the warning and the time left. */
+.body {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-6);
+  align-items: center;
+}
+
+/* Black on white in both themes, with the standard's white border inside. */
+.qr {
+  flex: none;
+  inline-size: 11.5rem;
+  block-size: 11.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.light {
+  fill: var(--color-qr-light);
+}
+
+.dark {
+  fill: var(--color-qr-dark);
+}
+
+.qr.dead {
+  opacity: 0.15;
+}
+
+.steps {
+  flex: 1 1 12rem;
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding-inline-start: var(--space-6);
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+}
+
+.code {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.value {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-hero);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-text);
+  user-select: none;
+}
+
+.value.dead {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.warning {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+}
+
+.warning svg {
+  flex: none;
+  margin-block-start: 0.15em;
+}

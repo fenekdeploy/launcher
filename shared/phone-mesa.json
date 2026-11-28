@@ -1,0 +1,51 @@
+{
+  "about": "Mesa for Adreno phones (stage 8): desktop OpenGL 4.6 through zink on Turnip for games up to 1.21.x, downloaded when a player picks zink for an installation. families: the chip families zink is offered on; off: rules of phones (models, chip families, an Android range) it is not offered on; builds: what the Android Mesa workflow published, each archive with every file it holds, which the launcher checks before each game.",
+  "families": ["adreno-7xx"],
+  "off": [],
+  "builds": [
+    {
+      "arch": "aarch64",
+      "release": "26.3.0-1",
+      "url": "https://upd.lapi.sh/phone-mesa/26.3.0-1/mesa-android-arm64.tar.gz",
+      "sha256": "8835231cdd6ed81f33f121b7127ff02eb5ebd473d37f9519d717ce5a4eef64d1",
+      "size": 10053547,
+      "files": [
+        {
+          "path": "LICENSE-mesa.rst",
+          "sha256": "0d1a0472ecc81830e75c20d59b0ea02841e3db21255e0ebad97ab682c54d6615",
+          "size": 1816
+        },
+        {
+          "path": "VERSION",
+          "sha256": "66db5e2b5cc6d0b5d631ea56f2e74460b32365bc307a6431d3ff5b2c31cbad70",
+          "size": 105
+        },
+        {
+          "path": "lib/libEGL_mesa.so",
+          "sha256": "2bc5c731b46e98cfacbadcc3171bc2d9e8c04009c239b269a1cd3d7ee2889c89",
+          "size": 380856
+        },
+        {
+          "path": "lib/libc++_shared.so",
+          "sha256": "ab4e6c71b96b851de45a8a9bd86369e7dbc2130a44b3b4520564be94847910f2",
+          "size": 9236352
+        },
+        {
+          "path": "lib/libgallium_dri.so",
+          "sha256": "8b45b72e029ee03d9588a885e116bb11a693cea6ac1e62e1977485d6094de81b",
+          "size": 21063224
+        },
+        {
+          "path": "lib/libhardware.so",
+          "sha256": "3a47d848767008d74099ebda8c78b637eeabe6116de4ef726d1326838dc803ed",
+          "size": 3568
+        },
+        {
+          "path": "lib/libvulkan_freedreno.so",
+          "sha256": "650042e09d98846f3614c02f98877655d88d3787519b8cad571f5cb5aeb4e409",
+          "size": 15705008
+        }
+      ]
+    }
+  ]
+}

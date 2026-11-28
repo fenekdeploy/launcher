@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-share-screenshot"
+description = "Enables the share_screenshot command without any pre-configured scope."
+commands.allow = ["share_screenshot"]
+
+[[permission]]
+identifier = "deny-share-screenshot"
+description = "Denies the share_screenshot command without any pre-configured scope."
+commands.deny = ["share_screenshot"]

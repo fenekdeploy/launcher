@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-help-error-codes"
+description = "Enables the help_error_codes command without any pre-configured scope."
+commands.allow = ["help_error_codes"]
+
+[[permission]]
+identifier = "deny-help-error-codes"
+description = "Denies the help_error_codes command without any pre-configured scope."
+commands.deny = ["help_error_codes"]

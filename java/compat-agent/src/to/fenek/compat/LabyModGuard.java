@@ -1,0 +1,677 @@
+package to.fenek.compat;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.instrument.ClassFileTransformer;
+import java.lang.instrument.Instrumentation;
+import java.net.URI;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.security.CodeSource;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.ProtectionDomain;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.jar.JarFile;
+import java.util.zip.ZipEntry;
+
+/**
+ * LabyMod runs only what the launcher's signed list pins.
+ *
+ * <p>LabyMod updates itself while it runs: its updater, its assets and its addons come
+ * from LabyMod's servers as they are published, before our review. This guard, from the
+ * run's list the launcher wrote ({@code labymod=<file>}):
+ *
+ * <ol>
+ *   <li>turns those update paths off: each {@code stub} method's body becomes a bare
+ *       return. A pinned build whose patch point is missing never starts: the guard halts
+ *       the game before LabyMod runs.
+ *   <li>checks every jar under LabyMod's folder when a class of it is defined, by its
+ *       SHA-256: a jar the list does not allow defines nothing (its classes are refused,
+ *       so LabyMod's addon loader leaves the addon out).
+ *   <li>checks every native library LabyMod's code loads with {@code System.load} the same
+ *       way, before it loads.
+ *   <li>checks LabyMod's core jar and its asset jars before the game starts.
+ * </ol>
+ *
+ * <p>It prints fixed words and plain file names only, never a path.
+ */
+public final class LabyModGuard implements ClassFileTransformer {
+    static final String OPTION = "labymod=";
+    /** What the launcher reads in the game's output. */
+    static final String ON = "[launcher-labymod] guard on";
+
+    static final String REFUSED = "[launcher-labymod] refused: ";
+
+    static final String STOPPED = "[launcher-labymod] stopped: ";
+
+    /** The game's exit status when the guard stops it before it runs. */
+    static final int HALT = 75;
+
+    private static final long MAX_LIST = 8L << 20;
+    private static final int MAX_LINES = 40_000;
+    private static final long MAX_JAR = 256L << 20;
+
+    /** Bytes no class loader accepts: a refused class fails to define. */
+    private static final byte[] REFUSE = {(byte) 0xCA, (byte) 0xFE, (byte) 0xBA, (byte) 0xBE, 0};
+
+    private static volatile LabyModGuard active;
+
+    private final String root;
+    private final Set<String> code;
+    private final Set<String> laby;
+    private final Map<String, List<String[]>> stubs;
+    private final Set<String> allowed;
+    private final Set<String> natives;
+    private final Map<String, Boolean> checked = new ConcurrentHashMap<>();
+    private final Set<String> told = ConcurrentHashMap.newKeySet();
+
+    private LabyModGuard(
+            String root,
+            Set<String> code,
+            Set<String> laby,
+            Map<String, List<String[]>> stubs,
+            Set<String> allowed,
+            Set<String> natives) {
+        this.root = root;
+        this.code = code;
+        this.laby = laby;
+        this.stubs = stubs;
+        this.allowed = allowed;
+        this.natives = natives;
+    }
+
+    static void install(String path, Instrumentation inst) {
+        LabyModGuard guard;
+        try {
+            guard = read(path);
+        } catch (IOException | RuntimeException e) {
+            stop("no list");
+            return;
+        }
+        active = guard;
+        inst.addTransformer(guard);
+        System.out.println(ON);
+    }
+
+    /** Halts the game before it runs: the launcher shows why from the fixed words. */
+    static void stop(String why) {
+        System.out.println(STOPPED + why);
+        System.out.flush();
+        Runtime.getRuntime().halt(HALT);
+    }
+
+    /** The run's list, and the checks that hold before the game starts. */
+    static LabyModGuard read(String path) throws IOException {
+        File list = new File(path);
+        if (path.isEmpty() || !list.isAbsolute() || !list.isFile() || list.length() > MAX_LIST) {
+            throw new IOException("list");
+        }
+        List<String> lines = Files.readAllLines(list.toPath(), StandardCharsets.UTF_8);
+        if (lines.size() > MAX_LINES) {
+            throw new IOException("list");
+        }
+        String root = null;
+        String core = null;
+        String coreSum = null;
+        Set<String> code = new HashSet<>();
+        Set<String> laby = new HashSet<>();
+        Map<String, List<String[]>> stubs = new HashMap<>();
+        Set<String> allowed = new HashSet<>();
+        Set<String> natives = new HashSet<>();
+        for (String line : lines) {
+            if (line.isEmpty()) {
+                continue;
+            }
+            String[] f = line.split("\t", -1);
+            switch (f[0]) {
+                case "root":
+                    need(f.length == 2 && root == null);
+                    root = folder(f[1]);
+                    break;
+                case "core":
+                    need(f.length == 3 && core == null && sum(f[2]));
+                    core = file(f[1]);
+                    coreSum = f[2];
+                    break;
+                case "code":
+                    need(f.length == 2);
+                    code.add(file(f[1]));
+                    break;
+                case "laby":
+                    need(f.length == 2);
+                    laby.add(file(f[1]));
+                    break;
+                case "stub":
+                    need(f.length == 4 && name(f[1]) && name(f[2]) && f[3].startsWith("(")
+                            && f[3].length() <= 512);
+                    stubs.computeIfAbsent(f[1], k -> new ArrayList<>())
+                            .add(new String[] {f[2], f[3]});
+                    break;
+                case "allow":
+                    need(f.length == 2 && sum(f[1]));
+                    allowed.add(f[1]);
+                    break;
+                case "native":
+                    need(f.length == 2 && sum(f[1]));
+                    natives.add(f[1]);
+                    break;
+                default:
+                    throw new IOException("list");
+            }
+        }
+        need(root != null && core != null && !stubs.isEmpty());
+        if (!coreSum.equals(sha256(new File(core)))) {
+            stop("core");
+        }
+        code.add(core);
+        laby.add(core);
+        code.addAll(laby);
+        String self = origin(LabyModGuard.class.getProtectionDomain());
+        if (self != null && !self.isEmpty()) {
+            code.add(self);
+        }
+        // Loaded now, not first while a class is being transformed.
+        Bridges.ready();
+        // The core first: its patch points are the most; then the other pinned jars, in a
+        // fixed order (the account manager's are in its library).
+        List<File> jars = new ArrayList<>();
+        jars.add(new File(core));
+        List<String> rest = new ArrayList<>(code);
+        rest.remove(core);
+        rest.remove(self);
+        java.util.Collections.sort(rest);
+        for (String jar : rest) {
+            jars.add(new File(jar));
+        }
+        String missing = missingPatch(jars, stubs);
+        if (missing != null) {
+            stop("patch point " + Agent.safe(missing));
+        }
+        LabyModGuard guard = new LabyModGuard(root, code, laby, stubs, allowed, natives);
+        guard.checkAssets();
+        guard.clearRemapped();
+        return guard;
+    }
+
+    private static void need(boolean ok) throws IOException {
+        if (!ok) {
+            throw new IOException("list");
+        }
+    }
+
+    private static boolean sum(String text) {
+        if (text.length() != 64) {
+            return false;
+        }
+        for (int i = 0; i < 64; i++) {
+            char c = text.charAt(i);
+            if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** A class or method name: letters, digits, {@code / $ _ < >} only. */
+    private static boolean name(String text) {
+        if (text.isEmpty() || text.length() > 256) {
+            return false;
+        }
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            boolean plain = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+                    || (c >= '0' && c <= '9') || c == '/' || c == '$' || c == '_';
+            if (!plain) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static String folder(String path) throws IOException {
+        File f = new File(path);
+        need(f.isAbsolute() && f.isDirectory());
+        return f.getCanonicalPath() + File.separator;
+    }
+
+    private static String file(String path) throws IOException {
+        File f = new File(path);
+        need(f.isAbsolute() && f.isFile());
+        return f.getCanonicalPath();
+    }
+
+    static String sha256(File file) throws IOException {
+        if (file.length() > MAX_JAR) {
+            throw new IOException("too big");
+        }
+        MessageDigest digest;
+        try {
+            digest = MessageDigest.getInstance("SHA-256");
+        } catch (NoSuchAlgorithmException e) {
+            throw new IOException("no SHA-256", e);
+        }
+        byte[] buffer = new byte[64 * 1024];
+        try (InputStream in = new FileInputStream(file)) {
+            int n;
+            while ((n = in.read(buffer)) > 0) {
+                digest.update(buffer, 0, n);
+            }
+        }
+        StringBuilder text = new StringBuilder(64);
+        for (byte b : digest.digest()) {
+            text.append(Character.forDigit((b >> 4) & 0xF, 16)).append(Character.forDigit(b & 0xF, 16));
+        }
+        return text.toString();
+    }
+
+    /**
+     * The first patch point the pinned jars lack, as {@code Class.method}, or {@code null}.
+     * A class is looked for in the jars in their order, and the first jar that holds it
+     * must have every method of it.
+     */
+    static String missingPatch(List<File> jars, Map<String, List<String[]>> stubs)
+            throws IOException {
+        for (Map.Entry<String, List<String[]>> e : stubs.entrySet()) {
+            byte[] bytes = classIn(jars, e.getKey());
+            if (bytes == null) {
+                return simple(e.getKey());
+            }
+            try {
+                if (patched(bytes, e.getValue()) == null) {
+                    return simple(e.getKey());
+                }
+            } catch (IOException ex) {
+                return simple(e.getKey());
+            }
+        }
+        return null;
+    }
+
+    /** A class's bytes from the first of these jars that holds it, or {@code null}. */
+    private static byte[] classIn(List<File> jars, String type) throws IOException {
+        for (File file : jars) {
+            if (!file.isFile()) {
+                continue;
+            }
+            try (JarFile jar = new JarFile(file)) {
+                ZipEntry entry = jar.getEntry(type + ".class");
+                if (entry != null) {
+                    try (InputStream in = jar.getInputStream(entry)) {
+                        return readAll(in, 16 << 20);
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static String simple(String type) {
+        return type.substring(type.lastIndexOf('/') + 1);
+    }
+
+    private static byte[] readAll(InputStream in, int max) throws IOException {
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        byte[] buffer = new byte[64 * 1024];
+        int n;
+        while ((n = in.read(buffer)) > 0) {
+            out.write(buffer, 0, n);
+            if (out.size() > max) {
+                throw new IOException("too big");
+            }
+        }
+        return out.toByteArray();
+    }
+
+    /**
+     * The class with each named method's body replaced by a bare return, or {@code null}
+     * when one of them is not there with a body.
+     */
+    static byte[] patched(byte[] bytes, List<String[]> methods) throws IOException {
+        ClassFile c = new ClassFile(bytes);
+        for (String[] m : methods) {
+            ClassFile.Method method = c.method(m[0], m[1]);
+            if (method == null
+                    || (method.access & (ClassFile.ACC_ABSTRACT | ClassFile.ACC_NATIVE)) != 0) {
+                return null;
+            }
+            int at = c.codeOf(method);
+            if (at < 0) {
+                return null;
+            }
+            boolean isStatic = (method.access & ClassFile.ACC_STATIC) != 0;
+            method.attributes.set(at, ClassFile.emptyBody(m[1], isStatic));
+        }
+        return c.bytes();
+    }
+
+    private void checkAssets() {
+        File[] files = new File(root, "assets").listFiles();
+        if (files == null) {
+            return;
+        }
+        for (File f : files) {
+            if (f.isDirectory()) {
+                continue;
+            }
+            if (!allowedJar(f)) {
+                stop("asset " + Agent.safe(f.getName()));
+            }
+        }
+    }
+
+    /**
+     * The folders where LabyMod writes each addon remapped for the running game. They are
+     * emptied before the game starts, so every jar there was written in this run by
+     * pinned code (nothing else runs) from the addon jar next to the folder; such a jar is
+     * allowed when that addon jar is.
+     */
+    private static final String[] REMAPPED = {"addons/remapped/", "addons/bundled/remapped/"};
+
+    private void clearRemapped() {
+        for (String folder : REMAPPED) {
+            remove(new File(root, folder), NOTHING);
+        }
+        // The Discord SDK the JNI library opens natively, where no Java check sees it:
+        // only pinned files stay.
+        remove(new File(root, "natives" + File.separator + "discord"), f -> {
+            try {
+                return natives.contains(sha256(f));
+            } catch (IOException e) {
+                return false;
+            }
+        });
+    }
+
+    /**
+     * Removes a file or folder under {@link #root}, never following a link or a Windows
+     * junction out of it: only plain folders whose real path is still under the root are
+     * entered; anything else is removed as itself. {@code keep} spares files it accepts.
+     */
+    private void remove(File f, java.util.function.Predicate<File> keep) {
+        java.nio.file.Path path = f.toPath();
+        java.nio.file.attribute.BasicFileAttributes a;
+        try {
+            a = Files.readAttributes(path, java.nio.file.attribute.BasicFileAttributes.class,
+                    java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        } catch (IOException e) {
+            return;
+        }
+        boolean plainFolder = a.isDirectory() && !a.isSymbolicLink() && !a.isOther();
+        if (plainFolder) {
+            String real;
+            try {
+                real = path.toRealPath().toString() + File.separator;
+            } catch (IOException e) {
+                real = "";
+            }
+            if (real.startsWith(root)) {
+                File[] inside = f.listFiles();
+                if (inside != null) {
+                    for (File g : inside) {
+                        remove(g, keep);
+                    }
+                }
+            }
+        } else if (a.isRegularFile() && keep.test(f)) {
+            return;
+        }
+        try {
+            Files.deleteIfExists(path);
+        } catch (java.nio.file.DirectoryNotEmptyException e) {
+            if (keep == NOTHING) {
+                stop("files in use");
+            }
+        } catch (IOException e) {
+            stop("files in use");
+        }
+    }
+
+    private static final java.util.function.Predicate<File> NOTHING = f -> false;
+
+    /** The addon jar a remapped jar was made from, or {@code null} when it is not one. */
+    private File remappedFrom(String path) {
+        for (String folder : REMAPPED) {
+            String base = root + folder.replace('/', File.separatorChar);
+            if (path.startsWith(base)) {
+                String rest = path.substring(base.length());
+                int cut = rest.indexOf(File.separatorChar);
+                if (cut <= 0 || rest.indexOf(File.separatorChar, cut + 1) >= 0) {
+                    return null;
+                }
+                String parent = base.substring(0, base.length() - "remapped".length() - 1);
+                return new File(parent, rest.substring(cut + 1));
+            }
+        }
+        return null;
+    }
+
+    private boolean allowedJar(File f) {
+        String canonical;
+        try {
+            canonical = f.getCanonicalPath();
+        } catch (IOException e) {
+            return false;
+        }
+        File source = remappedFrom(canonical);
+        if (source != null) {
+            return f.isFile() && allowedJar(source);
+        }
+        String key;
+        try {
+            key = f.getCanonicalPath() + '|' + f.length() + '|' + f.lastModified();
+        } catch (IOException e) {
+            return false;
+        }
+        return checked.computeIfAbsent(key, k -> {
+            try {
+                return f.isFile() && allowed.contains(sha256(f));
+            } catch (IOException e) {
+                return false;
+            }
+        });
+    }
+
+    /** Called through each bridge before a library of LabyMod's loads. */
+    public static void checkNative(String path) {
+        LabyModGuard guard = active;
+        File f = new File(path);
+        boolean ok;
+        try {
+            ok = guard != null && f.isFile() && guard.natives.contains(sha256(f));
+        } catch (IOException e) {
+            ok = false;
+        }
+        if (!ok) {
+            String name = Agent.safe(f.getName());
+            if (guard == null || guard.told.add("native " + name)) {
+                System.out.println(REFUSED + "native " + name);
+            }
+            throw new UnsatisfiedLinkError("not pinned by the launcher: " + name);
+        }
+    }
+
+    /**
+     * Called through each bridge before JNA opens a library: a plain name is a system
+     * library, a path must be a pinned file.
+     */
+    public static void checkJna(String name) {
+        if (name == null || (name.indexOf('/') < 0 && name.indexOf('\\') < 0)) {
+            return;
+        }
+        checkNative(name);
+    }
+
+    /**
+     * Called through each bridge before a library loads by name: every file of that name
+     * in {@code java.library.path} must be pinned, and one must be there.
+     */
+    public static void checkLibrary(String name) {
+        String file = System.mapLibraryName(name);
+        String path = System.getProperty("java.library.path", "");
+        boolean found = false;
+        for (String dir : path.split(java.util.regex.Pattern.quote(File.pathSeparator))) {
+            if (dir.isEmpty()) {
+                continue;
+            }
+            File f = new File(dir, file);
+            if (f.isFile()) {
+                checkNative(f.getPath());
+                found = true;
+            }
+        }
+        if (!found) {
+            throw new UnsatisfiedLinkError("not in the launcher's library folder: " + Agent.safe(file));
+        }
+    }
+
+    /** The jar or folder a class comes from, as a canonical path, or {@code null}. */
+    private static String origin(ProtectionDomain domain) {
+        CodeSource source = domain == null ? null : domain.getCodeSource();
+        URL location = source == null ? null : source.getLocation();
+        if (location == null) {
+            return null;
+        }
+        try {
+            String text = location.toString();
+            // The JDK's own modules: their loader is the JDK's, which pinnedLoader allows.
+            if (text.startsWith("jrt:")) {
+                return null;
+            }
+            if (text.startsWith("jar:")) {
+                int bang = text.indexOf("!/");
+                text = text.substring(4, bang < 0 ? text.length() : bang);
+            }
+            if (!text.startsWith("file:")) {
+                return "";
+            }
+            return new File(new URI(text)).getCanonicalPath();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    @Override
+    public byte[] transform(
+            ClassLoader loader,
+            String name,
+            Class<?> redefined,
+            ProtectionDomain domain,
+            byte[] bytes) {
+        if (name == null || redefined != null || loader == null) {
+            return null;
+        }
+        String from = origin(domain);
+        boolean ours = from != null && from.startsWith(root);
+        boolean fromLaby = ours || (from != null && laby.contains(from)) || labyLoader(loader);
+        try {
+            if (ours && !allowedJar(new File(from))) {
+                return refuse(Agent.safe(new File(from).getName()));
+            }
+            // Every other file must be a jar the launcher verified for this run.
+            if (from != null && !from.isEmpty() && !ours && !code.contains(from)) {
+                return refuse(Agent.safe(new File(from).getName()));
+            }
+            // A class from somewhere we cannot check, or made at run time with no source,
+            // is allowed only when the loader making it is itself pinned code.
+            if ("".equals(from) || (from == null && !pinnedLoader(loader))) {
+                return refuse("class without a pinned source");
+            }
+            byte[] out = null;
+            List<String[]> methods = stubs.get(name);
+            if (methods != null) {
+                out = patched(bytes, methods);
+                if (out == null) {
+                    stop("patch point " + Agent.safe(simple(name)));
+                }
+            }
+            byte[] next = Bridges.apply(out == null ? bytes : out, fromLaby);
+            return next != null ? next : out;
+        } catch (Throwable e) {
+            // Never fail open: a class this guard cannot read does not load, and a patch
+            // point it cannot empty stops the game.
+            if (stubs.containsKey(name)) {
+                stop("patch point " + Agent.safe(simple(name)));
+            }
+            return refuse("unread class");
+        }
+    }
+
+    private byte[] refuse(String what) {
+        if (told.add(what)) {
+            System.out.println(REFUSED + what);
+        }
+        return REFUSE.clone();
+    }
+
+    /**
+     * Whether a class loader is the JDK's own or comes from a pinned jar: the launcher's
+     * class path ({@code code}) or an allowed jar in LabyMod's folder.
+     */
+    private boolean pinnedLoader(ClassLoader loader) {
+        Class<?> type = loader.getClass();
+        if (type.getClassLoader() == null) {
+            return true;
+        }
+        String from = origin(type.getProtectionDomain());
+        if (from == null || from.isEmpty()) {
+            return false;
+        }
+        return code.contains(from) || (from.startsWith(root) && allowedJar(new File(from)));
+    }
+
+    /** A class loader of LabyMod's own, whose classes must come from a file we can check. */
+    private static boolean labyLoader(ClassLoader loader) {
+        String type = loader.getClass().getName();
+        return type.startsWith("net.labymod.") || type.startsWith("net.laby.");
+    }
+
+    /**
+     * For the pin workflow and tests: {@code check <jar>[:<jar>...] <class> <method>
+     * <descriptor> ...} applies every patch to the first jar holding its class, in memory,
+     * and reads the result back.
+     */
+    public static void main(String[] args) throws IOException {
+        if (args.length < 5 || !"check".equals(args[0]) || (args.length - 2) % 3 != 0) {
+            System.out.println("usage: check <jar>[:<jar>...] (<class> <method> <descriptor>)...");
+            System.exit(2);
+        }
+        List<File> jars = new ArrayList<>();
+        for (String jar : args[1].split(java.util.regex.Pattern.quote(File.pathSeparator))) {
+            jars.add(new File(jar));
+        }
+        Map<String, List<String[]>> stubs = new HashMap<>();
+        for (int i = 2; i < args.length; i += 3) {
+            stubs.computeIfAbsent(args[i], k -> new ArrayList<>())
+                    .add(new String[] {args[i + 1], args[i + 2]});
+        }
+        String missing = missingPatch(jars, stubs);
+        if (missing != null) {
+            System.out.println("missing " + missing);
+            System.exit(1);
+        }
+        for (Map.Entry<String, List<String[]>> e : stubs.entrySet()) {
+            ClassFile back = new ClassFile(patched(classIn(jars, e.getKey()), e.getValue()));
+            for (String[] m : e.getValue()) {
+                ClassFile.Method method = back.method(m[0], m[1]);
+                byte[] body = method.attributes.get(back.codeOf(method));
+                int length = ((body[4] & 0xFF) << 24) | ((body[5] & 0xFF) << 16)
+                        | ((body[6] & 0xFF) << 8) | (body[7] & 0xFF);
+                if (length > 2) {
+                    System.out.println("not emptied " + m[0]);
+                    System.exit(1);
+                }
+                System.out.println("ok " + simple(e.getKey()) + "." + m[0]);
+            }
+        }
+    }
+}

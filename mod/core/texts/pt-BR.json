@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "Restam 5 minutos",
+  "parental.linkHidden": "[link oculto]",
+  "parental.oneMinuteLeft": "Resta 1 minuto",
+  "parental.scamHidden": "Oculto: parece golpe",
+  "rejoin.back": "Você vai voltar ao mundo automaticamente. Não precisa apertar nada.",
+  "rejoin.closed": "O dono fechou o mundo ou o servidor parou de funcionar muitas vezes. Você poderá voltar quando o mundo abrir de novo.",
+  "rejoin.closedTitle": "O mundo está fechado",
+  "rejoin.menu": "Voltar ao menu",
+  "rejoin.title": "O mundo está reiniciando…",
+  "rejoin.waited": "Aguardando há {time}",
+  "rejoin.why": "O servidor do mundo parou de funcionar, e o Launcher do dono já está iniciando ele de novo.",
+  "shot.copied": "Copiado",
+  "shot.copy": "Copiar",
+  "shot.copyHint": "Copiar a captura de tela para colar no Discord ou Telegram",
+  "shot.failed": "Não deu certo",
+  "shot.friend": "Para um amigo",
+  "shot.friendHint": "Enviar a captura de tela para um amigo pelo Launcher",
+  "shot.silent": "O Launcher não respondeu"
+}

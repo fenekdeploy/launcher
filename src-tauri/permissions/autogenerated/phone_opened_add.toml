@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-phone-opened-add"
+description = "Enables the phone_opened_add command without any pre-configured scope."
+commands.allow = ["phone_opened_add"]
+
+[[permission]]
+identifier = "deny-phone-opened-add"
+description = "Denies the phone_opened_add command without any pre-configured scope."
+commands.deny = ["phone_opened_add"]

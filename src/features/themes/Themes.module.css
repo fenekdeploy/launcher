@@ -1,0 +1,1318 @@
+/* "More → Themes": the ready themes and own ones as cards with a small picture of
+   the launcher, what holds for every theme, and the editor with its two previews. */
+
+.label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.problem {
+  margin: 0;
+  color: var(--color-danger-text);
+  font-size: var(--font-size-sm);
+}
+
+.noticeLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.group {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.groupTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.groupNote {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+}
+
+/* ----------------------------------------------------------------- layout */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@container screen (max-width: 52rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* One column: the enabled theme's picture stands beside its name. */
+  .nowBox {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-4);
+  }
+
+  .nowBox > .nowMini {
+    grid-row: span 2;
+  }
+
+  .nowBox > :not(.nowMini) {
+    justify-self: start;
+  }
+}
+
+.main {
+  display: grid;
+  gap: var(--space-6);
+  min-inline-size: 0;
+}
+
+.aside {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.box {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.boxTitle {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------------- mode */
+
+.modes {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.modes > legend {
+  float: inline-start;
+  inline-size: 100%;
+  margin-block-end: var(--space-3);
+  padding: 0;
+}
+
+.modeCards {
+  display: grid;
+  clear: both;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+@container screen (max-width: 30rem) {
+  .modeCards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The enabled theme over its name and button, so nothing runs past the edge. */
+  .nowBox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nowBox > .nowMini {
+    grid-row: auto;
+    block-size: 6rem;
+  }
+}
+
+/* Android: the three modes stay side by side as small pictures with their names. */
+:root[data-android] .modeCards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+:root[data-android] .modePicture .mini {
+  block-size: 3.5rem;
+}
+
+.modeCard {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding: var(--space-2) var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: border-color var(--motion-duration) ease-out;
+}
+
+.modeCard:hover {
+  border-color: var(--color-border-strong);
+}
+
+.modeCard:has(.modeInput:checked) {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.modeCard:has(.modeInput:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.modeCard:has(.modeInput:disabled) {
+  cursor: default;
+}
+
+/* The picture of the look; «as in the system» shows the light half and the dark half. */
+.modePicture {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+.modePicture .mini {
+  block-size: 5.75rem;
+}
+
+.modeHalf {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  clip-path: inset(0 0 0 50%);
+}
+
+:global([dir='rtl']) .modeHalf {
+  clip-path: inset(0 50% 0 0);
+}
+
+.modeText {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding-inline: var(--space-1);
+}
+
+.modeInput {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.modeWords {
+  display: grid;
+  min-inline-size: 0;
+  line-height: 1.3;
+}
+
+.modeName {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ tiles */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container screen (max-width: 30rem) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  min-inline-size: 0;
+}
+
+/* A theme as a paint sample: its rail and name, then a band per look (lookStyle). */
+.tile {
+  display: grid;
+  flex: 1;
+  grid-template-rows: 5.25rem 2.25rem 2.25rem;
+  min-inline-size: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--motion-duration) ease-out;
+}
+
+.tile:hover:not(:disabled) {
+  border-color: var(--color-border-strong);
+}
+
+.tile[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+.tile:disabled {
+  cursor: default;
+}
+
+.tileTop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-inline-size: 0;
+  padding: var(--space-3);
+  background: var(--color-rail);
+  color: var(--color-rail-text);
+}
+
+.tileMark {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  border-radius: 3px;
+  background: var(--color-mint);
+}
+
+/* Two lines at most: "Deep Dark" and long own names stay whole where they can. */
+.tileName {
+  display: -webkit-box;
+  padding-inline-end: 1.75rem;
+  overflow: hidden;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.tileOn {
+  position: absolute;
+  inset-block-end: var(--space-3);
+  inset-inline-end: var(--space-3);
+  display: grid;
+  place-items: center;
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-mint);
+  color: var(--color-on-mint);
+}
+
+.tileBand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding-inline: var(--space-3);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.tileSample {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.tilePlay {
+  padding: 0 var(--space-2);
+  border-radius: calc(var(--radius-sm) / 2);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+/* An own theme's name keeps its own direction and wraps with the tile's name. */
+.cardText {
+  unicode-bidi: isolate;
+}
+
+.create {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: 9.75rem;
+  padding: var(--space-3);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.create:hover:not(:disabled) {
+  background: var(--color-hover);
+}
+
+.create:disabled {
+  cursor: default;
+}
+
+.cardMenu {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+}
+
+.menuButton {
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.menuButton:hover,
+.menuButton[aria-expanded='true'] {
+  background: var(--color-hover);
+}
+
+.menuButton > span {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------- now on */
+
+.nowMini {
+  block-size: 8.75rem;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.nowText {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.nowLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.nowName {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* The small picture of a theme: its own tokens are set on it (lookStyle). */
+.mini {
+  display: flex;
+  block-size: 5.25rem;
+  background: var(--color-bg);
+}
+
+.miniRail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  inline-size: 1.5rem;
+  padding: 8px 6px 0;
+  box-sizing: border-box;
+  background: var(--color-rail);
+}
+
+.miniMark {
+  inline-size: 9px;
+  block-size: 9px;
+  margin-block-end: 3px;
+  border-radius: 2px;
+  background: var(--color-mint);
+}
+
+.miniDash {
+  block-size: 3px;
+  border-radius: 2px;
+  background: var(--color-rail-muted);
+}
+
+.miniDashOn {
+  background: var(--color-mint);
+}
+
+.miniMain {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-inline-size: 0;
+  padding: 8px;
+}
+
+.miniTitle {
+  inline-size: 45%;
+  block-size: 4px;
+  border-radius: 2px;
+  background: var(--color-text);
+}
+
+.miniCard {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.miniSoft {
+  flex: none;
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 3px;
+  background: var(--color-accent-soft);
+}
+
+.miniLine {
+  flex: 1;
+  block-size: 3px;
+  border-radius: 2px;
+  background: var(--color-text);
+}
+
+.miniPlay {
+  align-self: flex-end;
+  margin-block-start: auto;
+  padding: 1px 6px;
+  border-radius: calc(var(--radius-sm) / 2);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-size: 0.5625rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* --------------------------------------------------------- for every theme */
+
+.panel {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.option {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* ----------------------------------------------------------------- editor */
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 2rem;
+  margin-inline-start: calc(-1 * var(--space-2));
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.back:hover {
+  background: var(--color-hover);
+}
+
+/* The editor: a bar with the name, the base and the look shown, then the big preview
+   with its numbered parts and, beside it, the parts, what changed and the contrast. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3) var(--space-6);
+  margin-block-end: var(--space-4);
+}
+
+.barField {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.barLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.barLook {
+  margin-inline-start: auto;
+}
+
+.nameInput {
+  inline-size: 16rem;
+  max-inline-size: 100%;
+}
+
+.basePick {
+  min-inline-size: 11rem;
+}
+
+.baseOption {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.baseChip {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  box-sizing: border-box;
+  border: 0 solid;
+  border-block-end-width: 4px;
+  border-radius: 3px;
+}
+
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 17rem;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@container screen (max-width: 56rem) {
+  .studio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .barLook {
+    margin-inline-start: 0;
+  }
+}
+
+/* Positioned: the numbers and the open part's panel stand over the preview. */
+.stage {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.spot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  padding: 0;
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-pill);
+  background: var(--color-text);
+  color: var(--color-bg);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.spot:hover:not(:disabled) {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.spot[aria-expanded='true'] {
+  border-color: var(--color-text);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.spot:focus-visible,
+.partRow:focus-visible,
+.partClose:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.spot:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* Over the part each number changes; the preview's rail is 9rem wide. */
+.spotRail {
+  inset-block-start: 58%;
+  inset-inline-start: calc(4.5rem - 0.875rem);
+}
+
+.spotGround {
+  inset-block-start: var(--space-3);
+  inset-inline-end: var(--space-3);
+}
+
+.spotCorners {
+  inset-block-start: calc(3.25rem - 0.875rem);
+  inset-inline-start: calc(9rem + var(--space-4) - 0.875rem);
+}
+
+.spotAccent {
+  inset-block-end: calc(3.25rem - 0.5rem);
+  inset-inline-end: var(--space-3);
+}
+
+/* The open part: a small panel over the preview, at its end side (by the rail for the
+   rail), so the colour panel of the accent has room under it. */
+.partPanel {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(var(--space-8) + var(--space-4));
+  inset-inline-end: var(--space-3);
+  display: grid;
+  gap: var(--space-3);
+  inline-size: 18rem;
+  max-inline-size: calc(100% - 2 * var(--space-3));
+  box-sizing: border-box;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-raised);
+}
+
+.partPanelStart {
+  inset-block-start: var(--space-4);
+  inset-inline-start: calc(9rem + var(--space-3));
+  inset-inline-end: auto;
+}
+
+.partHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.partNumber {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+}
+
+.partTitle {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.partNow {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.partClose {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.partClose:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.partChoices {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.partChoice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 2.25rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.partChoice:hover {
+  background: var(--color-hover);
+}
+
+.partChoice:has(.partRadio:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-selected);
+  font-weight: 600;
+}
+
+.partChoice:has(.partRadio:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.partRadio {
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.partSwatch {
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 1.125rem;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 4px;
+}
+
+/* Positioned: the accent's colour panel opens under this row. */
+.swatches {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.accentSwatch {
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.accentSwatch[aria-pressed='true'] {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.partList {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  padding: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.partRow:hover:not(:disabled) {
+  background: var(--color-hover);
+}
+
+.partRow[aria-expanded='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-selected);
+}
+
+.partRow:disabled {
+  cursor: default;
+}
+
+.partWords {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.partLabel {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.partValue {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.partDot {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.changeList {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.change {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.changeText {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.changeLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.changeValue {
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contrastList {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.contrastRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+.contrastRow dt {
+  color: var(--color-text-muted);
+}
+
+.contrastRow dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.headMenu {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--control-height);
+  block-size: var(--control-height);
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.headMenu:hover,
+.headMenu[aria-expanded='true'] {
+  background: var(--color-hover);
+}
+
+.headMenu > span {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.readable {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.readableDot {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-success-text);
+}
+
+/* The launcher in small: its own tokens are set on it (lookStyle). */
+.preview {
+  display: flex;
+  min-block-size: 15rem;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+}
+
+.previewRail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  inline-size: 6.5rem;
+  padding: var(--space-3) var(--space-2);
+  box-sizing: border-box;
+  background: var(--color-rail);
+  color: var(--color-rail-text);
+}
+
+.previewMark {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0 0 var(--space-2) var(--space-1);
+  border-radius: 4px;
+  background: var(--color-mint);
+}
+
+.previewNav {
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.previewNavOn {
+  background: var(--color-rail-active);
+  box-shadow: inset 3px 0 0 var(--color-mint);
+}
+
+:global([dir='rtl']) .previewNavOn {
+  box-shadow: inset -3px 0 0 var(--color-mint);
+}
+
+.previewMain {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.previewPage {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+
+.previewTitle {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.previewCards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.previewCard {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  min-inline-size: 0;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.previewPicture {
+  justify-self: stretch;
+  block-size: 3rem;
+  border-radius: var(--radius-sm);
+}
+
+/* Sky over grass, as two flat colours. */
+.previewDay {
+  background: var(--color-stage-day-sky);
+  box-shadow: inset 0 -1.2rem 0 var(--color-stage-day-grass);
+}
+
+.previewNight {
+  background: var(--color-stage-night-sky);
+  box-shadow: inset 0 -1.2rem 0 var(--color-stage-night-grass);
+}
+
+.previewTag {
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-size: 0.625rem;
+  font-weight: 600;
+}
+
+.previewName {
+  max-inline-size: 100%;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.previewBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+  background: var(--color-bar);
+}
+
+.previewBlock {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border-radius: 3px;
+  background: var(--art-dirt);
+  box-shadow: inset 0 0.4375rem 0 var(--color-stage-day-grass);
+}
+
+.previewInstall {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.previewPlay {
+  padding: 3px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-weight: 700;
+}
+
+/* The editor's one big preview: a wider rail, larger text and pictures. */
+.previewLarge {
+  min-block-size: 25rem;
+  font-size: var(--font-size-sm);
+}
+
+.previewLarge .previewRail {
+  inline-size: 9rem;
+  gap: 4px;
+  padding: var(--space-4) var(--space-3);
+}
+
+.previewLarge .previewPage {
+  gap: var(--space-3);
+  padding: var(--space-4);
+  padding-inline-end: 2.5rem;
+}
+
+.previewLarge .previewTitle {
+  font-size: var(--font-size-md);
+}
+
+.previewLarge .previewCard {
+  gap: 6px;
+  padding: var(--space-2);
+}
+
+.previewLarge .previewPicture {
+  block-size: 7rem;
+}
+
+.previewLarge .previewBar {
+  min-block-size: 3.25rem;
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-4);
+}
+
+.previewLarge .previewPlay {
+  padding: 6px 20px;
+}
+
+/* ------------------------------------------------------------------ codes */
+
+.code {
+  inline-size: 100%;
+  box-sizing: border-box;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  word-break: break-all;
+  resize: none;
+}
+
+.found {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.foundMinis {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.foundMinis > * {
+  inline-size: 8rem;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.foundText {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.foundName {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* -------------------------------------------------------- settings' line */
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* The theme in small: its rail and its ground. */
+.lineSwatch {
+  inline-size: 1.75rem;
+  block-size: 1.125rem;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-inline-start: 0.625rem solid;
+  border-radius: 4px;
+}
+
+.lineLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.lineLink:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Android: the chosen mode is marked by its frame; the radio circle steps aside. */
+:root[data-android] .modeInput {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+:root[data-android] .modeText {
+  justify-content: center;
+  text-align: center;
+}

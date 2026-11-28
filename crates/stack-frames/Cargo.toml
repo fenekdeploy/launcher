@@ -1,0 +1,18 @@
+[package]
+name = "stack-frames"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+description = "The current thread's stack as module offsets, for a panic in a launcher built without symbols"
+publish = false
+license = "AGPL-3.0-only"
+
+[lints.rust]
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+unwrap_used = "deny"
+undocumented_unsafe_blocks = "deny"

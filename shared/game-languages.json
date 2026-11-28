@@ -1,0 +1,848 @@
+{
+  "languages": [
+    {
+      "code": "af_za",
+      "name": "Afrikaans",
+      "region": "Suid-Afrika",
+      "tags": ["af"]
+    },
+    {
+      "code": "ar_sa",
+      "name": "العربية",
+      "region": "العالم العربي",
+      "tags": ["ar"]
+    },
+    {
+      "code": "ast_es",
+      "name": "Asturianu",
+      "region": "Asturies",
+      "tags": ["ast"]
+    },
+    {
+      "code": "az_az",
+      "name": "Azərbaycanca",
+      "region": "Azərbaycan",
+      "tags": ["az"]
+    },
+    {
+      "code": "ba_ru",
+      "name": "Башҡортса",
+      "region": "Башҡортостан, Рәсәй",
+      "tags": ["ba"]
+    },
+    {
+      "code": "bar",
+      "name": "Boarisch",
+      "region": "Bayern",
+      "tags": ["bar"]
+    },
+    {
+      "code": "be_by",
+      "name": "Беларуская",
+      "region": "Беларусь",
+      "tags": ["be"]
+    },
+    {
+      "code": "be_latn",
+      "name": "Biełaruskaja",
+      "region": "Biełaruś",
+      "tags": ["be-Latn"]
+    },
+    {
+      "code": "bg_bg",
+      "name": "Български",
+      "region": "България",
+      "tags": ["bg"]
+    },
+    {
+      "code": "br_fr",
+      "name": "Brezhoneg",
+      "region": "Breizh",
+      "tags": ["br"]
+    },
+    {
+      "code": "brb",
+      "name": "Braobans",
+      "region": "Braobant"
+    },
+    {
+      "code": "bs_ba",
+      "name": "Bosanski",
+      "region": "Bosna i Hercegovina",
+      "tags": ["bs"]
+    },
+    {
+      "code": "ca_es",
+      "name": "Català",
+      "region": "Catalunya",
+      "tags": ["ca"]
+    },
+    {
+      "code": "cbk_zam",
+      "name": "Chavacano de Zamboanga",
+      "region": "Filipinas"
+    },
+    {
+      "code": "cs_cz",
+      "name": "Čeština",
+      "region": "Česko",
+      "tags": ["cs"]
+    },
+    {
+      "code": "cv_cu",
+      "name": "Чӑвашла",
+      "region": "Чӑваш Ен, Раҫҫей",
+      "tags": ["cv"]
+    },
+    {
+      "code": "cy_gb",
+      "name": "Cymraeg",
+      "region": "Cymru",
+      "tags": ["cy"]
+    },
+    {
+      "code": "da_dk",
+      "name": "Dansk",
+      "region": "Danmark",
+      "tags": ["da"]
+    },
+    {
+      "code": "de_at",
+      "name": "Deitsch",
+      "region": "Österreich",
+      "tags": ["de-AT"]
+    },
+    {
+      "code": "de_ch",
+      "name": "Schwiizerdütsch",
+      "region": "Schwiiz",
+      "tags": ["de-CH", "gsw"]
+    },
+    {
+      "code": "de_de",
+      "name": "Deutsch",
+      "region": "Deutschland",
+      "tags": ["de"]
+    },
+    {
+      "code": "el_gr",
+      "name": "Ελληνικά",
+      "region": "Ελλάδα",
+      "tags": ["el"]
+    },
+    {
+      "code": "en_au",
+      "name": "English",
+      "region": "Australia",
+      "tags": ["en-AU"]
+    },
+    {
+      "code": "en_ca",
+      "name": "English",
+      "region": "Canada",
+      "tags": ["en-CA"]
+    },
+    {
+      "code": "en_gb",
+      "name": "English",
+      "region": "United Kingdom",
+      "tags": ["en-GB", "en-IE", "en-IN"]
+    },
+    {
+      "code": "en_nz",
+      "name": "English",
+      "region": "New Zealand",
+      "tags": ["en-NZ"]
+    },
+    {
+      "code": "en_pt",
+      "name": "Pirate Speak",
+      "region": "The Seven Seas"
+    },
+    {
+      "code": "en_ud",
+      "name": "ɥsᴉꞁᵷuƎ",
+      "region": "uʍoᗡ ǝpᴉsd∩"
+    },
+    {
+      "code": "en_us",
+      "name": "English",
+      "region": "United States",
+      "tags": ["en"]
+    },
+    {
+      "code": "enp",
+      "name": "Anglish",
+      "region": "Oned Riches"
+    },
+    {
+      "code": "enws",
+      "name": "Shakespearean English",
+      "region": "Kingdom of England"
+    },
+    {
+      "code": "eo_uy",
+      "name": "Esperanto",
+      "region": "Esperantujo",
+      "tags": ["eo"]
+    },
+    {
+      "code": "es_ar",
+      "name": "Español",
+      "region": "Argentina",
+      "tags": ["es-AR"]
+    },
+    {
+      "code": "es_cl",
+      "name": "Español",
+      "region": "Chile",
+      "tags": ["es-CL"]
+    },
+    {
+      "code": "es_ec",
+      "name": "Español",
+      "region": "Ecuador",
+      "tags": ["es-EC"]
+    },
+    {
+      "code": "es_es",
+      "name": "Español",
+      "region": "España",
+      "tags": ["es"]
+    },
+    {
+      "code": "es_mx",
+      "name": "Español",
+      "region": "México",
+      "tags": ["es-MX", "es-419"]
+    },
+    {
+      "code": "es_uy",
+      "name": "Español",
+      "region": "Uruguay",
+      "tags": ["es-UY"]
+    },
+    {
+      "code": "es_ve",
+      "name": "Español",
+      "region": "Venezuela",
+      "tags": ["es-VE"]
+    },
+    {
+      "code": "esan",
+      "name": "Andalûh",
+      "region": "Andaluçía"
+    },
+    {
+      "code": "et_ee",
+      "name": "Eesti keel",
+      "region": "Eesti",
+      "tags": ["et"]
+    },
+    {
+      "code": "eu_es",
+      "name": "Euskara",
+      "region": "Euskal Herria",
+      "tags": ["eu"]
+    },
+    {
+      "code": "fa_ir",
+      "name": "فارسی",
+      "region": "ايران",
+      "tags": ["fa"]
+    },
+    {
+      "code": "fi_fi",
+      "name": "Suomi",
+      "region": "Suomi",
+      "tags": ["fi"]
+    },
+    {
+      "code": "fil_ph",
+      "name": "Filipino",
+      "region": "Pilipinas",
+      "tags": ["fil"]
+    },
+    {
+      "code": "fo_fo",
+      "name": "Føroyskt",
+      "region": "Føroyar",
+      "tags": ["fo"]
+    },
+    {
+      "code": "fr_ca",
+      "name": "Français",
+      "region": "Canada",
+      "tags": ["fr-CA"]
+    },
+    {
+      "code": "fr_ch",
+      "name": "Français",
+      "region": "Suisse",
+      "tags": ["fr-CH"]
+    },
+    {
+      "code": "fr_fr",
+      "name": "Français",
+      "region": "France",
+      "tags": ["fr"]
+    },
+    {
+      "code": "fra_de",
+      "name": "Fränggisch",
+      "region": "Franggn"
+    },
+    {
+      "code": "fur_it",
+      "name": "Furlan",
+      "region": "Friûl",
+      "tags": ["fur"]
+    },
+    {
+      "code": "fy_nl",
+      "name": "Frysk",
+      "region": "Fryslân",
+      "tags": ["fy"]
+    },
+    {
+      "code": "ga_ie",
+      "name": "Gaeilge",
+      "region": "Éire",
+      "tags": ["ga"]
+    },
+    {
+      "code": "gd_gb",
+      "name": "Gàidhlig",
+      "region": "Alba",
+      "tags": ["gd"]
+    },
+    {
+      "code": "gl_es",
+      "name": "Galego",
+      "region": "Galicia / Galiza",
+      "tags": ["gl"]
+    },
+    {
+      "code": "go_fr",
+      "name": "Galo",
+      "region": "Bertègn"
+    },
+    {
+      "code": "got_de",
+      "name": "𐌲𐌿𐍄𐍂𐌰𐌶𐌳𐌰",
+      "region": "𐌲𐌿𐍄𐌸𐌹𐌿𐌳𐌰"
+    },
+    {
+      "code": "hal_ua",
+      "name": "Галицка",
+      "region": "Галичина, Вкраїна"
+    },
+    {
+      "code": "haw_us",
+      "name": "ʻŌlelo Hawaiʻi",
+      "region": "Hawaiʻi",
+      "tags": ["haw"]
+    },
+    {
+      "code": "he_il",
+      "name": "עברית",
+      "region": "ישראל",
+      "tags": ["he", "iw"]
+    },
+    {
+      "code": "hi_in",
+      "name": "हिंदी",
+      "region": "भारत",
+      "tags": ["hi"]
+    },
+    {
+      "code": "hn_no",
+      "name": "Høgnorsk",
+      "region": "Norig"
+    },
+    {
+      "code": "hr_hr",
+      "name": "Hrvatski",
+      "region": "Hrvatska",
+      "tags": ["hr"]
+    },
+    {
+      "code": "hu_hu",
+      "name": "Magyar",
+      "region": "Magyarország",
+      "tags": ["hu"]
+    },
+    {
+      "code": "hy_am",
+      "name": "Հայերեն",
+      "region": "Հայաստան",
+      "tags": ["hy"]
+    },
+    {
+      "code": "id_id",
+      "name": "Bahasa Indonesia",
+      "region": "Indonesia",
+      "tags": ["id", "in"]
+    },
+    {
+      "code": "ig_ng",
+      "name": "Igbo",
+      "region": "Naigeria",
+      "tags": ["ig"]
+    },
+    {
+      "code": "io_en",
+      "name": "Ido",
+      "region": "Idia",
+      "tags": ["io"]
+    },
+    {
+      "code": "is_is",
+      "name": "Íslenska",
+      "region": "Ísland",
+      "tags": ["is"]
+    },
+    {
+      "code": "isv",
+      "name": "Medžuslovjansky",
+      "region": "Slovjanščina"
+    },
+    {
+      "code": "it_it",
+      "name": "Italiano",
+      "region": "Italia",
+      "tags": ["it"]
+    },
+    {
+      "code": "ja_jp",
+      "name": "日本語",
+      "region": "日本",
+      "tags": ["ja"]
+    },
+    {
+      "code": "jbo_en",
+      "name": "la .lojban.",
+      "region": "la jbogu'e"
+    },
+    {
+      "code": "jv_id",
+      "name": "Basa Jawa",
+      "region": "Jawa, Indhonésiyah",
+      "tags": ["jv"]
+    },
+    {
+      "code": "ka_ge",
+      "name": "ქართული",
+      "region": "საქართველო",
+      "tags": ["ka"]
+    },
+    {
+      "code": "kk_kz",
+      "name": "Қазақша",
+      "region": "Қазақстан",
+      "tags": ["kk"]
+    },
+    {
+      "code": "kn_in",
+      "name": "ಕನ್ನಡ",
+      "region": "ಭಾರತ",
+      "tags": ["kn"]
+    },
+    {
+      "code": "ko_kr",
+      "name": "한국어",
+      "region": "대한민국",
+      "tags": ["ko"]
+    },
+    {
+      "code": "ksh",
+      "name": "Kölsch/Ripoarisch",
+      "region": "Rhingland",
+      "tags": ["ksh"]
+    },
+    {
+      "code": "kw_gb",
+      "name": "Kernewek",
+      "region": "Kernow",
+      "tags": ["kw"]
+    },
+    {
+      "code": "ky_kg",
+      "name": "Кыргызча",
+      "region": "Кыргызстан",
+      "tags": ["ky"]
+    },
+    {
+      "code": "la_la",
+      "name": "Lingua Latina",
+      "region": "Latium",
+      "tags": ["la"]
+    },
+    {
+      "code": "lb_lu",
+      "name": "Lëtzebuergesch",
+      "region": "Lëtzebuerg",
+      "tags": ["lb"]
+    },
+    {
+      "code": "li_li",
+      "name": "Limburgs",
+      "region": "Limburg",
+      "tags": ["li"]
+    },
+    {
+      "code": "lmo",
+      "name": "Lombard",
+      "region": "Lombardia",
+      "tags": ["lmo"]
+    },
+    {
+      "code": "lo_la",
+      "name": "ລາວ",
+      "region": "ປະເທດລາວ",
+      "tags": ["lo"]
+    },
+    {
+      "code": "lol_us",
+      "name": "LOLCAT",
+      "region": "Kingdom of Cats"
+    },
+    {
+      "code": "lt_lt",
+      "name": "Lietuvių",
+      "region": "Lietuva",
+      "tags": ["lt"]
+    },
+    {
+      "code": "lv_lv",
+      "name": "Latviešu",
+      "region": "Latvija",
+      "tags": ["lv"]
+    },
+    {
+      "code": "lzh",
+      "name": "文言",
+      "region": "華夏",
+      "tags": ["lzh"]
+    },
+    {
+      "code": "mk_mk",
+      "name": "Македонски",
+      "region": "Северна Македонија",
+      "tags": ["mk"]
+    },
+    {
+      "code": "mn_mn",
+      "name": "Монгол",
+      "region": "Монгол Улс",
+      "tags": ["mn"]
+    },
+    {
+      "code": "ms_my",
+      "name": "Bahasa Melayu",
+      "region": "Malaysia",
+      "tags": ["ms"]
+    },
+    {
+      "code": "mt_mt",
+      "name": "Malti",
+      "region": "Malta",
+      "tags": ["mt"]
+    },
+    {
+      "code": "nah",
+      "name": "Mēxikatlahtōlli",
+      "region": "Mēxiko",
+      "tags": ["nah"]
+    },
+    {
+      "code": "nds_de",
+      "name": "Plattdüütsch",
+      "region": "Düütschland",
+      "tags": ["nds"]
+    },
+    {
+      "code": "nl_be",
+      "name": "Vlaams",
+      "region": "België",
+      "tags": ["nl-BE"]
+    },
+    {
+      "code": "nl_nl",
+      "name": "Nederlands",
+      "region": "Nederland",
+      "tags": ["nl"]
+    },
+    {
+      "code": "nn_no",
+      "name": "Norsk nynorsk",
+      "region": "Noreg",
+      "tags": ["nn"]
+    },
+    {
+      "code": "no_no",
+      "name": "Norsk bokmål",
+      "region": "Norge",
+      "tags": ["nb", "no"]
+    },
+    {
+      "code": "oc_fr",
+      "name": "Occitan",
+      "region": "Occitània",
+      "tags": ["oc"]
+    },
+    {
+      "code": "ovd",
+      "name": "Övdalska",
+      "region": "Swerre"
+    },
+    {
+      "code": "pl_pl",
+      "name": "Polski",
+      "region": "Polska",
+      "tags": ["pl"]
+    },
+    {
+      "code": "pls",
+      "name": "Ngiiwà",
+      "region": "Ndanìꞌngà"
+    },
+    {
+      "code": "pt_br",
+      "name": "Português",
+      "region": "Brasil",
+      "tags": ["pt-BR"]
+    },
+    {
+      "code": "pt_pt",
+      "name": "Português",
+      "region": "Portugal",
+      "tags": ["pt"]
+    },
+    {
+      "code": "qcb_es",
+      "name": "Cántabru/Montañés",
+      "region": "Cantabria"
+    },
+    {
+      "code": "qid",
+      "name": "Bhs. Indonesia edjaän lama",
+      "region": "Indonesia tempo doeloe"
+    },
+    {
+      "code": "qya_aa",
+      "name": "Quenya",
+      "region": "Arda"
+    },
+    {
+      "code": "ro_ro",
+      "name": "Română",
+      "region": "România",
+      "tags": ["ro", "mo"]
+    },
+    {
+      "code": "rpr",
+      "name": "Русскій дореформенный",
+      "region": "Россійская имперія"
+    },
+    {
+      "code": "ru_ru",
+      "name": "Русский",
+      "region": "Россия",
+      "tags": ["ru"]
+    },
+    {
+      "code": "ry_ua",
+      "name": "Руснацькый",
+      "region": "Пудкарпатя, Украина"
+    },
+    {
+      "code": "sah_sah",
+      "name": "Сахалыы",
+      "region": "Cаха Сирэ",
+      "tags": ["sah"]
+    },
+    {
+      "code": "se_no",
+      "name": "Davvisámegiella",
+      "region": "Sápmi",
+      "tags": ["se"]
+    },
+    {
+      "code": "sk_sk",
+      "name": "Slovenčina",
+      "region": "Slovensko",
+      "tags": ["sk"]
+    },
+    {
+      "code": "sl_si",
+      "name": "Slovenščina",
+      "region": "Slovenija",
+      "tags": ["sl"]
+    },
+    {
+      "code": "so_so",
+      "name": "Soomaali",
+      "region": "Soomaaliya",
+      "tags": ["so"]
+    },
+    {
+      "code": "sq_al",
+      "name": "Shqip",
+      "region": "Shqipëri",
+      "tags": ["sq"]
+    },
+    {
+      "code": "sr_cs",
+      "name": "Srpski",
+      "region": "Srbija",
+      "tags": ["sr-Latn"]
+    },
+    {
+      "code": "sr_sp",
+      "name": "Српски",
+      "region": "Србија",
+      "tags": ["sr", "sr-Cyrl"]
+    },
+    {
+      "code": "sv_se",
+      "name": "Svenska",
+      "region": "Sverige",
+      "tags": ["sv"]
+    },
+    {
+      "code": "sxu",
+      "name": "Säggs’sch",
+      "region": "Saggsn"
+    },
+    {
+      "code": "szl",
+      "name": "Ślōnski",
+      "region": "Gōrny Ślōnsk",
+      "tags": ["szl"]
+    },
+    {
+      "code": "ta_in",
+      "name": "தமிழ்",
+      "region": "இந்தியா",
+      "tags": ["ta"]
+    },
+    {
+      "code": "th_th",
+      "name": "ไทย",
+      "region": "ประเทศไทย",
+      "tags": ["th"]
+    },
+    {
+      "code": "tl_ph",
+      "name": "Tagalog",
+      "region": "Pilipinas",
+      "tags": ["tl"]
+    },
+    {
+      "code": "tlh_aa",
+      "name": "tlhIngan Hol",
+      "region": "tlhIngan wo'"
+    },
+    {
+      "code": "tok",
+      "name": "toki pona",
+      "region": "kulupu pona"
+    },
+    {
+      "code": "tr_tr",
+      "name": "Türkçe",
+      "region": "Türkiye",
+      "tags": ["tr"]
+    },
+    {
+      "code": "tt_ru",
+      "name": "Татарча",
+      "region": "Татарстан, Рәсәй",
+      "tags": ["tt"]
+    },
+    {
+      "code": "tzo_mx",
+      "name": "Bats'i k'op",
+      "region": "Jobel",
+      "tags": ["tzo"]
+    },
+    {
+      "code": "uk_ua",
+      "name": "Українська",
+      "region": "Україна",
+      "tags": ["uk"]
+    },
+    {
+      "code": "uz_uz",
+      "name": "Özbekça",
+      "region": "Özbekiston",
+      "tags": ["uz"]
+    },
+    {
+      "code": "val_es",
+      "name": "Català (Valencià)",
+      "region": "País Valencià",
+      "tags": ["ca-ES-valencia"]
+    },
+    {
+      "code": "vec_it",
+      "name": "Vèneto",
+      "region": "Veneto",
+      "tags": ["vec"]
+    },
+    {
+      "code": "vi_vn",
+      "name": "Tiếng Việt",
+      "region": "Việt Nam",
+      "tags": ["vi"]
+    },
+    {
+      "code": "vp_vl",
+      "name": "Viossa",
+      "region": "Vilant"
+    },
+    {
+      "code": "vro",
+      "name": "Võro",
+      "region": "Eesti",
+      "tags": ["vro"]
+    },
+    {
+      "code": "yi_de",
+      "name": "ייִדיש",
+      "region": "אשכנזיש יידן",
+      "tags": ["yi"]
+    },
+    {
+      "code": "yo_ng",
+      "name": "Yorùbá",
+      "region": "Nàìjíríà",
+      "tags": ["yo"]
+    },
+    {
+      "code": "zh_cn",
+      "name": "简体中文",
+      "region": "中国大陆",
+      "tags": ["zh", "zh-Hans", "zh-CN", "zh-SG"]
+    },
+    {
+      "code": "zh_hk",
+      "name": "繁體中文",
+      "region": "香港特別行政區",
+      "tags": ["zh-HK", "zh-MO"]
+    },
+    {
+      "code": "zh_tw",
+      "name": "繁體中文",
+      "region": "台灣",
+      "tags": ["zh-Hant", "zh-TW"]
+    },
+    {
+      "code": "zlm_arab",
+      "name": "بهاس ملايو",
+      "region": "مليسيا",
+      "tags": ["ms-Arab"]
+    }
+  ]
+}

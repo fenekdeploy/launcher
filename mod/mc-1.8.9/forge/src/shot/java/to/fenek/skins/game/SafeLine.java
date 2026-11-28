@@ -1,0 +1,187 @@
+package to.fenek.skins.game;
+
+import to.fenek.skins.parental.ChatGuard;
+import to.fenek.skins.parental.PlayClock;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.event.ClickEvent;
+import net.minecraft.event.HoverEvent;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
+
+/**
+ * Parental control in the game for Minecraft 1.8.9 (MCP names): the safe chat's
+ * changes to each line the chat hook passes through {@link #filter}, and the play clock's line
+ * above the hotbar and its quit. Both do nothing unless the launcher asked for them. The hooks
+ * give the game's objects as {@code Object}, so they name no class of the game's.
+ */
+public final class SafeLine {
+    private SafeLine() {}
+
+    /** Starts the play clock, if the launcher asked for it: called as the mod starts. */
+    public static void start() {
+        PlayClock.start(new PlayClock.Game() {
+            @Override
+            public String language() {
+                return Minecraft.getMinecraft().gameSettings.language;
+            }
+
+            @Override
+            public void overlay(final String text) {
+                later(new Runnable() {
+                    @Override
+                    public void run() {
+                        Object gui = Minecraft.getMinecraft().ingameGUI;
+                        if (gui != null) {
+                            showAbove(gui, text);
+                        }
+                    }
+                });
+            }
+
+            @Override
+            public void quit() {
+                later(new Runnable() {
+                    @Override
+                    public void run() {
+                        Minecraft.getMinecraft().shutdown();
+                    }
+                });
+            }
+        });
+    }
+
+    private static void later(Runnable task) {
+        Minecraft.getMinecraft().addScheduledTask(task);
+    }
+
+    /**
+     * The line above the hotbar, by the game GUI's one method that takes a String and a
+     * boolean: its name is not the same in every release this layer is built for.
+     */
+    private static void showAbove(Object gui, String text) {
+        try {
+            for (Method method : gui.getClass().getMethods()) {
+                Class<?>[] params = method.getParameterTypes();
+                if (!Modifier.isStatic(method.getModifiers()) && method.getReturnType() == void.class
+                        && params.length == 2 && params[0] == String.class && params[1] == boolean.class) {
+                    method.invoke(gui, text, false);
+                    return;
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            // No line above the hotbar, then; the launcher still ends the game.
+        }
+    }
+
+    /** The line as it goes into the chat. */
+    public static Object filter(Object message) {
+        try {
+            if (!(message instanceof IChatComponent) || !ChatGuard.on()) {
+                return message;
+            }
+            IChatComponent line = (IChatComponent) message;
+            Minecraft mc = Minecraft.getMinecraft();
+            String language = mc.gameSettings.language;
+            if (line instanceof ChatComponentTranslation) {
+                ChatComponentTranslation translation = (ChatComponentTranslation) line;
+                boolean said = ChatGuard.chatKey(translation.getKey());
+                if (said && line.getSiblings().isEmpty()) {
+                    return words(line, translation, language);
+                }
+                if (!said && mc.getIntegratedServer() != null && line.getSiblings().isEmpty()) {
+                    // The game's own text in the game's own world (a remote server writes such
+                    // lines itself): a death, an advancement, a command's answer. Its key is the
+                    // game's, but a guest chooses its names, so each argument is checked
+                    // as a chat line's are.
+                    return words(line, translation, language);
+                }
+            }
+            ChatGuard.Result result = ChatGuard.check(line.getUnformattedText(), language);
+            if (result.kind == ChatGuard.Kind.HIDDEN) {
+                return hidden(result.text);
+            }
+            if (result.kind == ChatGuard.Kind.CHANGED || unsafe(line, 0)) {
+                return new ChatComponentText(result.text);
+            }
+            return message;
+        } catch (RuntimeException | LinkageError e) {
+            return message;
+        }
+    }
+
+    /**
+     * A line someone wrote, or the game's own line in its own world: each of the key's arguments
+     * (a name, the words, an item's name) is checked, and only those that change or open a web
+     * page are replaced.
+     */
+    private static Object words(IChatComponent message, ChatComponentTranslation translation, String language) {
+        Object[] args = translation.getFormatArgs();
+        Object[] changed = args.clone();
+        boolean any = false;
+        for (int i = 0; i < args.length; i++) {
+            Object arg = args[i];
+            String text = arg instanceof IChatComponent ? ((IChatComponent) arg).getUnformattedText() : String.valueOf(arg);
+            ChatGuard.Result result = ChatGuard.check(text, language);
+            if (result.kind == ChatGuard.Kind.HIDDEN) {
+                return hidden(result.text);
+            }
+            if (result.kind != ChatGuard.Kind.KEPT || (arg instanceof IChatComponent && unsafe((IChatComponent) arg, 0))) {
+                changed[i] = new ChatComponentText(result.text);
+                any = true;
+            }
+        }
+        if (!any && !unsafe(message.getChatStyle())) {
+            return message;
+        }
+        // The rebuilt line has no style: the line's own web link and hover are not kept.
+        return new ChatComponentTranslation(translation.getKey(), changed);
+    }
+
+    private static Object hidden(String text) {
+        IChatComponent line = new ChatComponentText(text);
+        line.setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GRAY).setItalic(true));
+        return line;
+    }
+
+    /**
+     * Whether a click anywhere on the line does more than put a command in the chat box (a web
+     * page, a command run, a copy), or a pointer over it shows anything: what a click or a
+     * hover carries is never checked, so such a part is not kept.
+     */
+    private static boolean unsafe(IChatComponent component, int depth) {
+        if (depth > 32) {
+            return true;
+        }
+        if (unsafe(component.getChatStyle())) {
+            return true;
+        }
+        if (component instanceof ChatComponentTranslation) {
+            for (Object arg : ((ChatComponentTranslation) component).getFormatArgs()) {
+                if (arg instanceof IChatComponent && unsafe((IChatComponent) arg, depth + 1)) {
+                    return true;
+                }
+            }
+        }
+        for (Object sibling : component.getSiblings()) {
+            if (sibling instanceof IChatComponent && unsafe((IChatComponent) sibling, depth + 1)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether this part's own click does more than suggest a command, or it has a hover. */
+    private static boolean unsafe(ChatStyle style) {
+        if (style == null) {
+            return false;
+        }
+        ClickEvent click = style.getChatClickEvent();
+        HoverEvent hover = style.getChatHoverEvent();
+        return (click != null && click.getAction() != ClickEvent.Action.SUGGEST_COMMAND) || hover != null;
+    }
+}

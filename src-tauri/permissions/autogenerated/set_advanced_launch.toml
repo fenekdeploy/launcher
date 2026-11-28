@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-advanced-launch"
+description = "Enables the set_advanced_launch command without any pre-configured scope."
+commands.allow = ["set_advanced_launch"]
+
+[[permission]]
+identifier = "deny-set-advanced-launch"
+description = "Denies the set_advanced_launch command without any pre-configured scope."
+commands.deny = ["set_advanced_launch"]

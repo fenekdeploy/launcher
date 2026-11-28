@@ -1,0 +1,13 @@
+{
+  "singleQuote": true,
+  "printWidth": 100,
+  "trailingComma": "all",
+  "overrides": [
+    {
+      "files": "mod/**/*.js",
+      "options": {
+        "trailingComma": "es5"
+      }
+    }
+  ]
+}

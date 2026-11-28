@@ -1,0 +1,777 @@
+/* One installation's settings (variant 1 «card and result»): a header with the
+   way back, one outlined card with every setting and beside it a column of the same
+   height with the result and Save, upkeep under them. Logical properties only, so it
+   mirrors by itself; columns follow the room the page has, not the window. */
+.page {
+  container: instance-settings / inline-size;
+  display: grid;
+  gap: var(--space-6);
+  min-inline-size: 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.back {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--control-height);
+  block-size: var(--control-height);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration) ease-out,
+    border-color var(--motion-duration) ease-out;
+}
+
+.back:hover {
+  background: var(--color-hover);
+  border-color: var(--color-border-strong);
+}
+
+.headText {
+  display: grid;
+  flex: 1 1 12rem;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* Focus lands on the title when the page opens so reading starts there. */
+.title:focus-visible {
+  outline: none;
+}
+
+.headEnd {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+/* Android: back, picture, title and the folder icon on one line; the title in one line. */
+:root[data-android] .header {
+  flex-wrap: nowrap;
+}
+
+:root[data-android] .headText {
+  flex-basis: 0;
+}
+
+:root[data-android] .title {
+  overflow: hidden;
+  font-size: var(--font-size-lg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The card and the result side by side once there is room; the result goes under
+   the card in a narrow window. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--space-4);
+}
+
+@container instance-settings (min-width: 52rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+}
+
+/* ---------------------------------------------------------------- The card */
+
+.card {
+  container: settings-card / inline-size;
+  display: grid;
+  align-content: start;
+  gap: var(--space-6);
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6);
+}
+
+@container settings-card (min-width: 34rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* A rule between the card's parts. */
+.ruled {
+  padding-block-start: var(--space-6);
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.group {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.label,
+.smallLabel {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.smallLabel {
+  min-inline-size: 2.5rem;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.value {
+  font-variant-numeric: tabular-nums;
+}
+
+.hint,
+.problem {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: 1.45;
+}
+
+.problem {
+  color: var(--color-danger-text);
+}
+
+.hintRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+}
+
+/* The game version: shown as a field that does not change. */
+.fixed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-block-size: var(--control-height);
+  margin: 0;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-2);
+}
+
+.fixedNote {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* A newer loader version: pressed, it is chosen. */
+.badge {
+  padding: 2px var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-selected);
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.badge:focus-visible,
+.link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- Picture */
+
+.picture {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.picture .swatch {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+
+.picture [role='group'] {
+  gap: var(--space-2);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/* ---------------------------------------------------------------- Memory */
+
+.narrow {
+  max-inline-size: 10rem;
+}
+
+.scale {
+  position: relative;
+  padding-block: 0.5rem 1.25rem;
+  /* The native thumb's width: the marks under the scale line up with its middle. */
+  --thumb: 16px;
+}
+
+.range {
+  display: block;
+  inline-size: 100%;
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.range:disabled {
+  cursor: default;
+}
+
+.mark,
+.tick {
+  position: absolute;
+  inset-inline-start: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at));
+  transform: translateX(-50%);
+}
+
+:global([dir='rtl']) .mark,
+:global([dir='rtl']) .tick {
+  transform: translateX(50%);
+}
+
+/* The launcher's advice: a short line over the track. */
+.mark {
+  inset-block-start: 0;
+  inline-size: 2px;
+  block-size: 0.45rem;
+  border-radius: 1px;
+  background: var(--color-accent);
+}
+
+.ticks {
+  position: absolute;
+  inset: auto 0 0;
+  block-size: 1rem;
+}
+
+.tick {
+  inset-block-end: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The ends stay inside the scale. */
+.tick:first-child {
+  inset-inline-start: 0;
+  transform: none;
+}
+
+.tick:last-child {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  transform: none;
+}
+
+/* ---------------------------------------------------------------- Window and Java */
+
+.size {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.number {
+  inline-size: 6rem;
+}
+
+.path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-inline-start: 1.75rem;
+}
+
+.path > input {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+}
+
+/* Fenek Skins and the experts' part: an icon, the text, the control at the end. */
+.toggleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.rowIcon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.125rem;
+  block-size: 2.125rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+}
+
+.rowText {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-inline-size: 0;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.rowSwitch {
+  flex: 1;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.advanced {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+/* ---------------------------------------------------------------- The result */
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.preview {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding-block-end: var(--space-3);
+  border-block-end: 1px solid var(--color-border-soft);
+}
+
+.previewText {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.previewName {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fact {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--color-border-soft);
+}
+
+.fact:last-child {
+  border-block-end: 0;
+}
+
+.factIcon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.125rem;
+  block-size: 2.125rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+}
+
+.factText {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-inline-size: 0;
+  font-size: var(--font-size-sm);
+}
+
+.factText > strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.changed {
+  flex: none;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-selected);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.noticeActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+/* Save at the column's foot, level with the card's end. */
+.summaryFoot {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: auto;
+  padding-block-start: var(--space-2);
+}
+
+.save {
+  inline-size: 100%;
+  justify-content: center;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
+.note .link {
+  font-size: inherit;
+}
+
+/* ---------------------------------------------------------------- Upkeep */
+
+.upkeep {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.upkeepTitle {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.upkeepRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  block-size: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration),
+    border-color var(--motion-duration);
+}
+
+.action:hover:not([aria-disabled='true']) {
+  background: var(--color-hover);
+  border-color: var(--color-border-strong);
+}
+
+.action:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.action[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.actionIcon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.125rem;
+  block-size: 2.125rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-2);
+}
+
+.actionText {
+  display: grid;
+  gap: 1px;
+  min-inline-size: 0;
+  font-size: var(--font-size-sm);
+}
+
+.actionText > span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.danger .actionText > strong,
+.danger .actionIcon {
+  color: var(--color-danger-text);
+}
+
+.danger .actionIcon {
+  background: var(--color-danger-bg);
+}
+
+/* The picture row fits the card's half at the 820 px window. */
+.picture [role='radiogroup'] button {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+}
+
+/* ---------------------------------------------------------------- Group and labels */
+
+.labelsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 2.5rem;
+}
+
+.labelRemove,
+.labelAdd,
+.labelChoice {
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.labelRemove {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin-inline-end: -0.25rem;
+  border-radius: var(--radius-pill);
+}
+
+.labelRemove:hover {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.labelAdd {
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--color-accent-text);
+}
+
+.labelAdd:hover,
+.labelAdd[aria-expanded='true'] {
+  background: var(--color-hover);
+}
+
+.labelChoice {
+  padding: 2px;
+  border-radius: var(--radius-pill);
+}
+
+.labelChoice:hover > span {
+  box-shadow: 0 0 0 1px currentColor;
+}
+
+.labelPick {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.newLabel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.newLabelName {
+  flex: 1 1 10rem;
+  min-inline-size: 0;
+}
+
+.swatches {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.swatch {
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.swatchDot {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+}
+
+.swatch:has(input:checked) .swatchDot {
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px var(--color-accent);
+}
+
+.swatch:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.tone-green {
+  border: 2px solid var(--color-success-text);
+  background: var(--color-success-bg);
+}
+
+.tone-blue {
+  border: 2px solid var(--color-info-text);
+  background: var(--color-info-bg);
+}
+
+.tone-yellow {
+  border: 2px solid var(--color-warning-text);
+  background: var(--color-warning-bg);
+}
+
+.tone-red {
+  border: 2px solid var(--color-danger-text);
+  background: var(--color-danger-bg);
+}
+
+.tone-grey {
+  border: 2px solid var(--color-neutral-text);
+  background: var(--color-neutral-bg);
+}
+
+.tone-violet {
+  border: 2px solid var(--color-violet-text);
+  background: var(--color-violet-bg);
+}
+
+@media (forced-colors: active) {
+  .swatch:has(input:checked) .swatchDot {
+    outline: 3px solid Highlight;
+  }
+}

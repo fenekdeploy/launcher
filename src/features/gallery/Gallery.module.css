@@ -1,0 +1,711 @@
+/* Screenshots in concept A (variant 1 of the Screenshots board), laid out like
+   Installations: the installations with their last shot on the inline-start side, the
+   chosen one's card beside them; one column below that. */
+.screenBody {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+/* The 820 px window (rail folded): a narrow list beside the card. */
+@container screen (min-width: 40rem) {
+  .layout {
+    grid-template-columns: 17rem minmax(0, 1fr);
+  }
+}
+
+@container screen (min-width: 60rem) {
+  .layout {
+    grid-template-columns: 21rem minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+}
+
+.listColumn {
+  container: instance-list / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------- The head */
+
+.total {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 1.5rem;
+  min-inline-size: 1.5rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-bg);
+  color: var(--color-neutral-text);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.storage {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* ---------------------------------------------------------------- How to take them */
+
+.keys {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keyRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+/* A key as it looks on the keyboard: a raised cap with its edge under it. */
+.keycap {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-inline-size: 2.25rem;
+  block-size: 2.25rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-block-end-width: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  /* The key's name reads the same right to left. */
+  direction: ltr;
+}
+
+.bigKey {
+  min-inline-size: 4.5rem;
+  block-size: 4.5rem;
+  border-block-end-width: 5px;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-xl);
+}
+
+.keyText {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.keyName {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.keyHint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------- The chosen one */
+
+.card {
+  container: shot-card / inline-size;
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  padding: var(--space-4) var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+.cardText {
+  display: grid;
+  flex: 1 1 14rem;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.cardTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.cardLine {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* A part of the card under a line: all the shots, the empty places, the others. */
+.part2 {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.subTitle {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.rowHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+/* ---------------------------------------------------------------- The newest shot */
+
+.latest {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@container shot-card (min-width: 34rem) {
+  .latest {
+    grid-template-columns: minmax(0, 1.6fr) minmax(12rem, 1fr);
+  }
+}
+
+.hero {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-surface-sunken);
+  cursor: zoom-in;
+}
+
+.hero img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.latestText {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.latestTitle {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.latestWhen {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.latestActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+.latestActions > :not(button) {
+  flex-basis: 100%;
+}
+
+/* ---------------------------------------------------------------- Shots as tiles */
+
+.days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+}
+
+.day {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  flex: none;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+/* As wide as its shots, each as wide as in a busy day. */
+.day1 {
+  inline-size: 9rem;
+}
+
+.day2 {
+  inline-size: calc(2 * 9rem + var(--space-2));
+}
+
+.day3 {
+  inline-size: calc(3 * 9rem + 2 * var(--space-2));
+}
+
+.day1 .grid,
+.day2 .grid,
+.day3 .grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+}
+
+.dayWide {
+  flex: 1 1 100%;
+}
+
+.dayTitle {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+/* More columns in a wider card rather than the thumbnails (480 px) stretched. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Five across: the empty places, the other installations' shots, the examples. */
+.row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container (min-width: 36rem) {
+  .row {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.shot {
+  min-inline-size: 0;
+}
+
+/* The picture is the button; a sunken ground until it loads, or if it does not. */
+.thumb {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-surface-sunken);
+  cursor: pointer;
+}
+
+.thumb img,
+.example img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* The time or the installation on the picture's corner. */
+.badge {
+  position: absolute;
+  inset-block-end: var(--space-1);
+  inset-inline-start: var(--space-1);
+  max-inline-size: calc(100% - var(--space-2));
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--color-media-chip);
+  color: var(--color-media-chip-text);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- No shot yet */
+
+.firstNote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.firstNote > .startText {
+  flex: 1 1 14rem;
+}
+
+/* A heading and its "?". */
+.titleTip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------------------------------------------------------------- Examples */
+
+.examples {
+  container: shot-examples / inline-size;
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.example {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-surface-sunken);
+}
+
+.credit {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* ---------------------------------------------------------------- No installation */
+
+.start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: stretch;
+}
+
+@container screen (min-width: 52rem) {
+  .start {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+}
+
+.startCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  padding: var(--space-4) var(--space-6);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.startHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.startText {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.startTitle {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.stepNumber {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 50%;
+  background: var(--color-selected);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.startActions {
+  display: flex;
+  margin-block-start: auto;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* The arrow points into the launcher on either side. */
+[dir='rtl'] .mirror {
+  transform: scaleX(-1);
+}
+
+/* ---------------------------------------------------------------- The viewer */
+
+.viewerHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+.meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.position {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.figure {
+  position: relative;
+  margin: 0;
+}
+
+.full {
+  display: block;
+  inline-size: 100%;
+  /* Leaves room for the title, the strip and the actions. */
+  max-block-size: calc(100vh - 21rem);
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+}
+
+/* Room for the question under it. */
+.asking .full {
+  max-block-size: calc(100vh - 27rem);
+}
+
+/* Round buttons on the picture's sides. */
+.turn {
+  position: absolute;
+  inset-block-start: 50%;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  margin-block-start: -1.375rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  box-shadow: var(--shadow-panel);
+  cursor: pointer;
+}
+
+.turnBack {
+  inset-inline-start: var(--space-3);
+}
+
+.turnOn {
+  inset-inline-end: var(--space-3);
+}
+
+/* Previous at the first shot, Next at the last: there is nothing that way. */
+.turn[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.strip {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 2px;
+  overflow-x: auto;
+  list-style: none;
+}
+
+.stripShot {
+  display: block;
+  inline-size: 7.5rem;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-surface-sunken);
+  cursor: pointer;
+}
+
+.stripShot img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.stripShot[aria-current='true'] {
+  outline: 3px solid var(--color-accent);
+  outline-offset: -3px;
+}
+
+.viewerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.file {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+@media (forced-colors: active) {
+  .badge {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .stripShot[aria-current='true'] {
+    outline-color: Highlight;
+  }
+}
+
+/* The screenshot at the head of the friends window ("To a friend"). */
+.shareThumb {
+  flex: none;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+/* A phone: the game's touch button picture in the key's place, pixel for pixel. */
+.glyphKey {
+  padding: 0;
+  inline-size: 2.25rem;
+}
+
+.bigKey.glyphKey {
+  inline-size: 4.5rem;
+}

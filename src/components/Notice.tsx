@@ -1,0 +1,72 @@
+import type { ReactNode } from 'react';
+import { openReview } from '../features/reviews/openReview';
+import { shownError } from '../lib/shownErrors';
+import { strings } from '../lib/strings';
+import { Button } from './Button';
+import { Icon } from './Icon';
+import styles from './Notice.module.css';
+
+interface NoticeProps {
+  tone: 'info' | 'warning' | 'danger';
+  /** False keeps a notice whose text keeps changing (a growing count) out of the live
+   * regions, so it is not read out on every change. */
+  live?: boolean;
+  /** Errors interrupt screen readers; other notices are announced politely. */
+  children: ReactNode;
+  /** Small buttons at the inline end, the line's text centred on them; they move under
+   * the text when the line is narrow. */
+  actions?: ReactNode;
+}
+
+const icons = { info: 'info', warning: 'warn', danger: 'warn' } as const;
+
+/**
+ * A line on a tinted ground with its tone's icon at the inline start (concept A). A
+ * danger notice that shows an error from the core offers "Report the error" with
+ * its diagnostic ID.
+ */
+export function Notice({ tone, live = true, children, actions }: NoticeProps) {
+  const role = !live ? undefined : tone === 'danger' ? 'alert' : 'status';
+  const shown = tone === 'danger' && typeof children === 'string' ? shownError(children) : null;
+  // "Report the error" stands with the notice's own buttons, at the inline end.
+  const buttons =
+    shown === null ? (
+      actions
+    ) : (
+      <>
+        {actions}
+        <ReportShown diagnosticId={shown.diagnosticId} category={shown.category} />
+      </>
+    );
+  const classes = [styles.notice, styles[tone], buttons !== undefined && styles.withActions]
+    .filter(Boolean)
+    .join(' ');
+  return (
+    <div className={classes} role={role}>
+      <Icon name={icons[tone]} size={18} className={styles.icon} />
+      <div className={styles.text}>{children}</div>
+      {buttons !== undefined && <div className={styles.actions}>{buttons}</div>}
+    </div>
+  );
+}
+
+/** "Report the error": the review form, with the error's diagnostic ID and logs. */
+export function ReportShown({
+  diagnosticId,
+  category,
+}: {
+  diagnosticId: string;
+  category: string;
+}) {
+  return (
+    <Button
+      variant="secondary"
+      size="small"
+      onClick={() => {
+        openReview({ kind: 'bug', category, diagnosticId, logs: true });
+      }}
+    >
+      {strings.reports.reportShown}
+    </Button>
+  );
+}

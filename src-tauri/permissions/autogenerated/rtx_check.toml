@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-rtx-check"
+description = "Enables the rtx_check command without any pre-configured scope."
+commands.allow = ["rtx_check"]
+
+[[permission]]
+identifier = "deny-rtx-check"
+description = "Denies the rtx_check command without any pre-configured scope."
+commands.deny = ["rtx_check"]

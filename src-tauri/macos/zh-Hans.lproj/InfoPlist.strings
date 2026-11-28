@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "启动器仅在你与好友语音通话或测试麦克风时使用麦克风。";
+"NSLocalNetworkUsageDescription" = "启动器会查找您家庭网络中的 Minecraft 世界并直接连接，以便与好友一起游戏和语音通话。即使不授予此权限，也能正常连接互联网。";

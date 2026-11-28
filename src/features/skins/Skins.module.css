@@ -1,0 +1,1930 @@
+/* The Skins tab (boards A-Wardrobe and A-SkinNew): the character on the left,
+   the wardrobe or the new file on the right; one column when the screen is narrow. */
+.wardrobeColumns,
+.newColumns {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@container screen (min-width: 40rem) {
+  .wardrobeColumns,
+  .newColumns {
+    grid-template-columns: minmax(14rem, 36%) minmax(0, 1fr);
+  }
+
+  /* The character goes down with a long wardrobe or catalog: its
+     column stays in sight, and what does not fit under it scrolls inside. */
+  .wardrobeColumns > .stage,
+  .wardrobeColumns > .fitStage {
+    position: sticky;
+    top: var(--space-4);
+    max-block-size: calc(100vh - 10rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    /* Each row keeps its full height and the column scrolls, so the 3D view never
+       shrinks under its own corner controls or the chips below it. */
+    grid-auto-rows: max-content;
+  }
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.done {
+  margin: 0;
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.signIn {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+/* The character. */
+.stage {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.view {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 27.5rem;
+  aspect-ratio: 440 / 520;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-neutral-bg);
+}
+
+/* Without 3D the pictures and their note set the height, so nothing is cut. */
+.view[data-flat] {
+  aspect-ratio: auto;
+}
+
+/* Scenes in flat bands (concept A has no gradients): sky, horizon, grass, soil. */
+.view[data-background='day'] {
+  background: linear-gradient(
+    var(--color-stage-day-sky) 0 66%,
+    var(--color-stage-day-haze) 66% 74%,
+    var(--color-stage-day-grass) 74% 79%,
+    var(--color-stage-day-soil) 79%
+  );
+}
+
+.view[data-background='night'] {
+  background: linear-gradient(
+    var(--color-stage-night-sky) 0 66%,
+    var(--color-stage-night-haze) 66% 74%,
+    var(--color-stage-night-grass) 74% 79%,
+    var(--color-stage-night-soil) 79%
+  );
+}
+
+.view[data-background='cave'] {
+  background: linear-gradient(
+    var(--color-stage-cave-dark) 0 74%,
+    var(--color-stage-cave-light) 74%
+  );
+}
+
+/* The 3D view draws at 440×520 and sets that size on the canvas itself; the column
+   it stands in may be narrower, so the picture is scaled to fit, never cropped. */
+.canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  cursor: grab;
+  touch-action: none;
+}
+
+.canvas:active {
+  cursor: grabbing;
+}
+
+.canvas:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* What the character wears: above it, so it never covers the nick. */
+/* What the character shows, and across from it what can be done with it (save as a
+   set), as wide as the view under it. */
+.stageHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  max-width: 27.5rem;
+  /* As tall as the wardrobe's tabs with their line, so the tag, Save as a set and the
+     tabs read as one line across the columns. */
+  min-block-size: calc(2.5rem + 1px);
+}
+
+.stageTag {
+  justify-self: start;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+/* Pause or play in the top start corner, the download menu in the top end one: small
+   squares whose names are only tooltips and for assistive technology. */
+.pauseButton,
+.downloadMenu {
+  position: absolute;
+  top: var(--space-3);
+  z-index: 1;
+}
+
+.pauseButton {
+  inset-inline-start: var(--space-3);
+}
+
+.downloadMenu {
+  inset-inline-end: var(--space-3);
+}
+
+.downloadMenu[aria-busy='true'] {
+  cursor: progress;
+}
+
+.stageButton {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.stageButton:hover,
+.stageButton[aria-expanded='true'] {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.stageButton:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* The menu's name is its tooltip and accessible name; only the icon shows. */
+.stageButton > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* In a bottom corner, clear of the nick over the head; a quarter of a narrow view, so
+   it stays beside the character. */
+.before {
+  position: absolute;
+  bottom: var(--space-3);
+  inset-inline-end: var(--space-3);
+  margin: 0;
+  width: clamp(3.5rem, 26%, 120px);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  text-align: center;
+}
+
+/* Cape or elytra, in the picture's bottom corner across from "Before". */
+.backSwitch {
+  position: absolute;
+  bottom: var(--space-3);
+  inset-inline-start: var(--space-3);
+}
+
+/* skinview3d writes its own pixel size on the canvas; the figure's width wins. */
+.before canvas {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 120 / 152;
+}
+
+.before figcaption {
+  padding-bottom: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.flat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.flat .hint {
+  flex-basis: 100%;
+  text-align: center;
+}
+
+/* Choices under the character. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chipRows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.chip,
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.chip:hover,
+.toggle:hover:not(:disabled) {
+  background: var(--color-neutral-bg);
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  font-weight: 600;
+}
+
+.toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* The track and knob of a switch, as the catalog's: off, a muted knob on a sunken
+   track; on, a light knob on the accent. */
+.track {
+  position: relative;
+  flex: none;
+  width: 1.75rem;
+  height: 1rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+  transition:
+    background-color var(--motion-duration) ease-out,
+    border-color var(--motion-duration) ease-out;
+}
+
+.track::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  inset-inline-start: 1px;
+  width: calc(1rem - 4px);
+  height: calc(1rem - 4px);
+  border-radius: 50%;
+  background: var(--color-text-muted);
+  transition:
+    inset-inline-start var(--motion-duration) ease-out,
+    background-color var(--motion-duration) ease-out;
+}
+
+.toggle[aria-checked='true'] .track {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.toggle[aria-checked='true'] .track::after {
+  inset-inline-start: calc(100% - 1rem + 3px);
+  background: var(--color-accent-contrast);
+}
+
+.facts {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-neutral-bg);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+}
+
+.facts p {
+  margin: 0;
+}
+
+.factsKind {
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+
+.pictureRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.pictureRow p {
+  margin: 0;
+}
+
+.skinPreview,
+.capePreview {
+  height: 8rem;
+  width: auto;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-neutral-bg);
+  image-rendering: pixelated;
+}
+
+.capePreview {
+  height: 5rem;
+}
+
+.small {
+  height: 6rem;
+  padding: var(--space-1);
+}
+
+.capePreview.small {
+  height: 4rem;
+}
+
+.checks {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-neutral-bg);
+  list-style: none;
+}
+
+.checks li {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.checks li::before {
+  flex: none;
+  width: 1rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.checks li[data-mark='ok']::before {
+  content: '✓';
+  color: var(--color-accent);
+}
+
+.checks li[data-mark='info']::before {
+  content: 'i';
+  color: var(--color-accent-2);
+}
+
+.checks li[data-mark='warn']::before {
+  content: '!';
+  color: var(--color-warning-text);
+}
+
+/* ------------------------------------------------------------------ Wardrobe */
+
+.accountChip {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.closet {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.closetHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+/* The line under the tabs fills their row, whether the sort fits beside them or not. */
+.tabs {
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  margin-block-end: -1px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-block-end: 2px solid transparent;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--color-text);
+}
+
+.tab[aria-selected='true'] {
+  border-block-end-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.tabCount {
+  color: var(--color-text-muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.closetPanel {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A kept skin, cape or set. Pressing its picture tries it on. A card as tall as the
+   upload card beside it gives the room to its picture, never to a gap at its foot. */
+.card {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr;
+  grid-auto-rows: auto;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.card[data-trying] {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.cardTry {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+button.cardTry {
+  cursor: pointer;
+}
+
+/* Under the pointer the picture's ground darkens a step: the card is tried on with a press. */
+button.cardTry:hover .cardPicture {
+  background: var(--color-hover);
+}
+
+.cardPicture {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: 9rem;
+  /* The figure starts under the worn mark and the star on the picture's corners. */
+  padding: 2.5rem var(--space-2) var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-neutral-bg);
+}
+
+.cardPicture .skinPreview,
+.cardPicture .capePreview {
+  height: 100%;
+  max-height: 9rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.cardPicture .capePreview {
+  max-height: 4.5rem;
+}
+
+.setPicture {
+  display: contents;
+}
+
+.pictureWait {
+  align-self: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
+.cardName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.cardNameText {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tryTag,
+.wornTag {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+
+/* On the picture's start corner. */
+.wornTag {
+  position: absolute;
+  inset-block-start: calc(var(--space-2) * 2);
+  inset-inline-start: calc(var(--space-2) * 2);
+  pointer-events: none;
+}
+
+/* On the picture's end corner. */
+.star {
+  position: absolute;
+  inset-block-start: calc(var(--space-2) * 2);
+  inset-inline-end: calc(var(--space-2) * 2);
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface-solid);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.star:hover {
+  color: var(--color-text);
+}
+
+.star[aria-pressed='true'] {
+  color: var(--color-warning-text);
+}
+
+.star[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+
+.cardFoot {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 1.75rem;
+}
+
+/* Room for the ⋯ menu, on cards that have one. */
+.withMenu {
+  padding-inline-end: 2rem;
+}
+
+/* The ⋯ menu at the foot's end, beside the facts however many lines they take. */
+.cardMenu {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+}
+
+.cardChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cardChips li {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: 1.375rem;
+}
+
+.menuButton {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.menuButton:hover,
+.menuButton[aria-expanded='true'] {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+/* The menu's name is its tooltip and accessible name; only the icon shows. */
+.menuButton > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.cardConfirm,
+.cardRename {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.cardConfirm p {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+/* Remove and Cancel in the middle of the card. */
+.cardConfirm .cardConfirmActions {
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.cardRenameLabel {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* The first card: a file from the dialog or dropped here, or one by nick. */
+.uploadCard {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+  min-height: 12rem;
+  padding: var(--space-3);
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  text-align: center;
+  transition:
+    border-color var(--motion-duration) ease-out,
+    background var(--motion-duration) ease-out;
+}
+
+.uploadCard[data-over='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.uploadButton {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.uploadButton:hover {
+  background: var(--color-hover);
+}
+
+.uploadButton[aria-disabled='true'] {
+  cursor: progress;
+}
+
+.uploadTitle {
+  font-weight: 700;
+}
+
+/* A link-looking button: always underlined, so it is not told apart by color only. */
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* What is tried on, to wear or not: its name, "?" and the buttons on one line, a cross
+   in the corner. */
+.tryBar {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+}
+
+.tryRow {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding-inline-end: var(--space-6);
+}
+
+.tryText {
+  flex: 1 1 14rem;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tryTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.tryActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* An action shown as its icon alone, with its name as the tooltip. */
+.tryIcon {
+  padding-inline: var(--space-2);
+}
+
+.tryMenu {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.tryMenu:hover {
+  border-color: var(--color-border-strong);
+}
+
+.tryCancel {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--space-1));
+  inset-inline-end: calc(-1 * var(--space-2));
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.tryCancel:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.tryMenu:focus-visible,
+.tryCancel:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Another player's skin by nick. */
+.byNick {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.byNickRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3) var(--space-6);
+}
+
+.byNickKind {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* ------------------------------------------------------------------- New skin */
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 2rem;
+  margin-inline-start: calc(-1 * var(--space-2));
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--motion-duration) ease-out;
+}
+
+.back:hover {
+  background: var(--color-hover);
+}
+
+.mirror {
+  flex: none;
+}
+
+:global([dir='rtl']) .mirror {
+  transform: scaleX(-1);
+}
+
+.source {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.newForm {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.box {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.boxTitle {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 700;
+}
+
+.formRow {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.framesBlock {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.framesLegend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+  padding: 0;
+}
+
+.frameGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.frameMs {
+  display: grid;
+  gap: 2px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.frameMs input {
+  width: 100%;
+  min-width: 5rem;
+  padding: var(--space-1) var(--space-2);
+}
+
+.bad {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-danger-text);
+}
+
+.newActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* The frames under the character. */
+.frameStrip {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.frameControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.frameLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.frameThumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.frameThumbs li {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.frameThumb {
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+
+.frameThumb[aria-pressed='true'] {
+  border-color: var(--color-accent);
+}
+
+.frameThumbs .skinPreview,
+.frameThumbs .capePreview {
+  height: 3.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.frameThumbs .capePreview {
+  height: 2.25rem;
+}
+
+.frameThumbMs {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+@media (forced-colors: active) {
+  .tab[aria-selected='true'],
+  .card[data-trying],
+  .chip[aria-pressed='true'],
+  .frameThumb[aria-pressed='true'] {
+    border-color: Highlight;
+  }
+
+  .link {
+    color: LinkText;
+  }
+
+  /* Backgrounds are dropped here: the switch draws its track and knob in system colors. */
+  .track {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: Canvas;
+  }
+
+  .track::after {
+    background: CanvasText;
+  }
+
+  .toggle[aria-checked='true'] .track {
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  .toggle[aria-checked='true'] .track::after {
+    background: HighlightText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uploadCard,
+  .back,
+  .track,
+  .track::after {
+    transition: none;
+  }
+}
+
+/* The same when animations are off in "More → Themes". */
+:global(:root[data-motion='off']) .uploadCard,
+:global(:root[data-motion='off']) .back,
+:global(:root[data-motion='off']) .track,
+:global(:root[data-motion='off']) .track::after {
+  transition: none;
+}
+
+/* ---------------------------------------------------------------- Fitting room */
+
+/* The Skins tab before the launcher account (variant 3): the character with
+   "Sign in and wear" under it, outlined as the way to go on; what to try beside it. */
+.fitStage {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+  background: var(--color-surface);
+}
+
+.fitWear {
+  display: grid;
+  gap: var(--space-3);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.fitName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  min-width: 0;
+}
+
+.fitTitle {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.fitPick {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.fitNick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.fitNick > :first-child {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.fitBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* What a showcase skin is (HD, animated), on the picture's start corner. */
+.fitTag {
+  position: absolute;
+  inset-block-start: calc(var(--space-2) * 2);
+  inset-inline-start: calc(var(--space-2) * 2);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1.375rem;
+  pointer-events: none;
+}
+
+/* From the fitting room to the game, under the showcase: four steps, the first one
+   is where the player is now. Four across when there is room, else two by two. */
+.fitPath {
+  container: fit-path / inline-size;
+  display: grid;
+  gap: var(--space-3);
+  margin-block-start: var(--space-2);
+}
+
+.fitPathTitle {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.fitSteps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container fit-path (min-width: 24rem) {
+  .fitSteps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container fit-path (min-width: 52rem) {
+  .fitSteps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.fitStep {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.fitStep[aria-current='step'] {
+  border-color: var(--color-accent);
+}
+
+.fitStepHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-end: var(--space-1);
+}
+
+.fitStepIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.fitStepNumber {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.fitStepNow {
+  margin-inline-start: auto;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.fitStepTitle {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.fitStepText {
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+
+@media (forced-colors: active) {
+  .fitStepIcon,
+  .fitStepNow {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* The skin check's notes under the character. */
+.checkNotes {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* The catalog (variant A): a search and the kind on one line, the styles,
+   then smaller cards than the wardrobe's, so more of them fit beside the stage. */
+.catalog {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.catalogTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.catalogSearch {
+  position: relative;
+  flex: 1 1 14rem;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.catalogSearch svg {
+  position: absolute;
+  inset-inline-start: var(--space-3);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.catalogSearch input {
+  width: 100%;
+  min-width: 0;
+  padding-inline-start: 2.5rem;
+}
+
+.catalogProblem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.catalogGrid {
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: var(--space-2);
+}
+
+.catalogPicture {
+  min-block-size: 7rem;
+  padding-block-start: var(--space-3);
+}
+
+.catalogPicture .skinPreview,
+.catalogPicture .capePreview {
+  max-height: 7rem;
+}
+
+.catalogPicture .capePreview {
+  max-height: 3.5rem;
+}
+
+.catalogText {
+  display: grid;
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.catalogAuthor {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Who made what is tried on, under its title. */
+.tryCredit {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+/* The editor's note on a remix: what it is made from, and by whom. */
+.remixNote {
+  display: grid;
+  gap: var(--space-1);
+  margin-block-end: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+/* The catalog's fitting stays in sight under a long grid. */
+.tryBarSticky {
+  position: sticky;
+  bottom: var(--space-3);
+  z-index: 1;
+}
+
+/* Sending to the catalog: the style's list in the dialog. */
+.sendStyle {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.sentTitle {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+/* Where a send stands, under its title. */
+.sentState {
+  justify-self: start;
+  margin-block-start: var(--space-1);
+  padding: 0.125rem var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-neutral-bg);
+  color: var(--color-neutral-text);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.sentState[data-state='waiting'] {
+  background: var(--color-info-bg);
+  color: var(--color-info-text);
+}
+
+.sentState[data-state='shown'] {
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+.sentState[data-state='refused'] {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+/* Reporting what is tried on from the catalog. */
+.reportBox {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.reportChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* "Create" (stage 3): the site's variant A in the wardrobe. One framed box
+   with the words and the settings, then the variants; "By parts" shows each part as
+   a picture of the skin it would make. */
+.create {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.composer {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.composer textarea {
+  resize: vertical;
+  line-height: 1.45;
+  padding-block: var(--space-2);
+}
+
+.settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3);
+}
+
+.settings select {
+  inline-size: 100%;
+}
+
+.composerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.composerRow .pushEnd {
+  margin-inline-start: auto;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.swatch {
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--swatch);
+  cursor: pointer;
+}
+
+.swatch.small {
+  inline-size: 22px;
+  block-size: 22px;
+}
+
+.swatch[aria-pressed='true'],
+.swatch[aria-checked='true'] {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.swatch:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.resultsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.resultsHead h3,
+.partsHead h3 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.resultsHead .pushEnd,
+.partsHead .pushEnd {
+  margin-inline-start: auto;
+}
+
+.variants {
+  display: grid;
+  /* Four fill the row however wide it is; narrower, they go two by two. */
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.variant {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.variant[data-tried='true'] {
+  border-color: var(--color-accent);
+}
+
+.variantMeta {
+  display: grid;
+  gap: 2px;
+  padding-inline: var(--space-1);
+}
+
+.variantFoot {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.variantFoot > * {
+  justify-content: center;
+  white-space: nowrap;
+}
+
+/* "Earlier": earlier sets of four, small, each brings its set back. */
+.earlier {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.earlier h4 {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.earlier ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.earlierTry {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  cursor: pointer;
+}
+
+.earlierTry:hover {
+  border-color: var(--color-border-strong);
+}
+
+.earlierTry:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.armsRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.partsTools {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+/* The palette of any colour under a part's swatches. */
+.swatch.anyColor {
+  display: inline-grid;
+  place-items: center;
+  border-style: dashed;
+  background: var(--color-surface);
+  color: var(--color-text-2);
+}
+
+/* The palette of any colour: a small panel at the «+», over the parts below. */
+.anyColorBox {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-2));
+  inset-inline-end: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+  inline-size: max-content;
+  max-inline-size: min(100%, 22rem);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+}
+
+.partsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.partGroup {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.partGroupHead {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.partGroupHead h4 {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.partGroupHead .swatches {
+  gap: 6px;
+  margin-inline-start: auto;
+}
+
+.partTiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partTile {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  inline-size: 100%;
+  padding: var(--space-2) var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.partTile:hover:not(:disabled) {
+  border-color: var(--color-border-strong);
+}
+
+.partTile[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+.partTile:disabled {
+  cursor: default;
+  color: var(--color-text-muted);
+}
+
+.partTile:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.partPicture {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  min-block-size: 80px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+}
+
+.partPicture canvas {
+  inline-size: 80px;
+  block-size: 80px;
+  image-rendering: pixelated;
+}
+
+/* The "Minecraft" tab: the skin and capes of a Microsoft account in the game. */
+.mcTab {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.mcAccount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mcAccountName {
+  font-weight: 600;
+}
+
+.mcAccountButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mcAccountButton:hover {
+  border-color: var(--color-border-strong);
+}
+
+.mcProblem,
+.mcChanged {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.mcSection {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.mcHeading {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.mcNoCape {
+  align-self: center;
+  color: var(--color-text-muted);
+}
+
+/* Android: two skins a row; the four steps as a short numbered list. */
+:root[data-android] .grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+:root[data-android] .fitSteps {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+:root[data-android] .fitStep {
+  padding: var(--space-2) var(--space-3);
+}
+
+:root[data-android] .fitStepIcon,
+:root[data-android] .fitStepNow,
+:root[data-android] .fitStepText {
+  display: none;
+}
+
+:root[data-android] .fitStepHead {
+  display: contents;
+}
+
+:root[data-android] .fitStep {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+}
+
+/* Android: the nick and an icon Try on, one row. */
+:root[data-android] .fitNick {
+  flex-wrap: nowrap;
+}

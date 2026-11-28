@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "5분 남음",
+  "parental.linkHidden": "[링크 숨김]",
+  "parental.oneMinuteLeft": "1분 남음",
+  "parental.scamHidden": "사기로 의심되어 숨김",
+  "rejoin.back": "자동으로 세계에 다시 접속돼요. 아무것도 누르지 않아도 돼요.",
+  "rejoin.closed": "방장이 세계를 닫았거나 서버가 너무 자주 멈췄어요. 세계가 다시 열리면 돌아올 수 있어요.",
+  "rejoin.closedTitle": "세계가 닫혔어요",
+  "rejoin.menu": "메뉴로",
+  "rejoin.title": "세계 다시 시작 중…",
+  "rejoin.waited": "{time} 동안 기다리는 중",
+  "rejoin.why": "세계의 서버가 멈춰서 방장의 런처가 다시 시작하고 있어요.",
+  "shot.copied": "복사됨",
+  "shot.copy": "복사",
+  "shot.copyHint": "스크린샷을 복사해 Discord나 Telegram에 붙여넣기",
+  "shot.failed": "실패했어요",
+  "shot.friend": "친구에게",
+  "shot.friendHint": "런처로 친구에게 스크린샷 보내기",
+  "shot.silent": "런처가 응답하지 않아요"
+}

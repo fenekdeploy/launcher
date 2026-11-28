@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mc-friends-state"
+description = "Enables the mc_friends_state command without any pre-configured scope."
+commands.allow = ["mc_friends_state"]
+
+[[permission]]
+identifier = "deny-mc-friends-state"
+description = "Denies the mc_friends_state command without any pre-configured scope."
+commands.deny = ["mc_friends_state"]

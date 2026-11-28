@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "ลอนเชอร์จะใช้ไมโครโฟนเฉพาะเวลาคุยด้วยเสียงกับเพื่อนและทดสอบไมโครโฟนเท่านั้น";
+"NSLocalNetworkUsageDescription" = "ลอนเชอร์จะค้นหาโลก Minecraft ในเครือข่ายภายในบ้านของคุณ แล้วเชื่อมต่อโดยตรงเพื่อเล่นและคุยด้วยเสียงกับเพื่อน แม้ไม่ให้สิทธิ์นี้ก็ยังใช้อินเทอร์เน็ตได้";

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-sync-turn-on"
+description = "Enables the sync_turn_on command without any pre-configured scope."
+commands.allow = ["sync_turn_on"]
+
+[[permission]]
+identifier = "deny-sync-turn-on"
+description = "Denies the sync_turn_on command without any pre-configured scope."
+commands.deny = ["sync_turn_on"]

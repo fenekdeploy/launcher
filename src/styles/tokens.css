@@ -1,0 +1,426 @@
+/* Design tokens. Every color, spacing, radius, font and motion value used by components
+   comes from here, so a redesign only needs to change this file. */
+:root {
+  color-scheme: light dark;
+
+  /* Public Sans for Latin, Golos Text for the next alphabet, Noto Sans for
+     every other script but those of thousands of characters; all
+     ship with the launcher (fonts.css), the system font is the fallback and draws those
+     three. Each font has only its own letters, so a line in that alphabet takes its letters from
+     Golos Text and its Latin words and digits from Public Sans. Noto Sans (its own
+     script only) comes before the other Noto families, whose math parts also have its capitals. */
+  --font-sans:
+    'Public Sans Variable', 'Golos Text Variable', 'Noto Sans Variable',
+    'Noto Sans Arabic Variable', 'Noto Sans Hebrew Variable', 'Noto Sans Georgian Variable',
+    'Noto Sans Devanagari Variable', 'Noto Sans Bengali Variable', 'Noto Sans Gujarati Variable',
+    'Noto Sans Tamil Variable', 'Noto Sans Telugu Variable', 'Noto Sans Malayalam Variable',
+    'Noto Sans Sinhala Variable', 'Noto Sans Thai Variable', 'Noto Sans Lao Variable',
+    'Noto Sans Khmer Variable', 'Noto Sans Myanmar Variable', system-ui, -apple-system,
+    'Segoe UI Variable', 'Segoe UI', Roboto, Ubuntu, Cantarell, 'Noto Sans', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', 'DejaVu Sans Mono', monospace;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 0.9375rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.375rem;
+  --font-size-hero: 1.75rem;
+  --line-height: 1.5;
+  /* Concept A writes nothing in capitals; kept for the few places that still read it. */
+  --letter-spacing-caps: 0;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  --motion-duration: 150ms;
+  --blur: 0px;
+
+  /* Concept A "Workbench", light: paper ground, white surfaces, deep green rail. */
+  --color-bg: #f3f5f0;
+  --color-bg-glow-1: transparent;
+  --color-bg-glow-2: transparent;
+  --color-grid: transparent;
+  --color-surface: #ffffff;
+  --color-surface-solid: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-sunken: #eef2ec;
+  --color-border: #d6ded8;
+  --color-border-strong: #b9c6bd;
+  --color-border-soft: #e6ece8;
+  --color-text: #15231c;
+  --color-text-2: #2f4a3c;
+  --color-text-muted: #5b6b61;
+  --color-accent: #1e7a4c;
+  --color-accent-hover: #176a41;
+  --color-accent-2: #2e6c8e;
+  --color-accent-contrast: #ffffff;
+  --color-accent-soft: #e3f1e8;
+  --color-accent-text: #145a36;
+  --color-mint: #3dd68c;
+  /* Microsoft's own four squares, the same in every theme: the mark of a Microsoft
+     account beside its player. */
+  --color-microsoft-red: #f25022;
+  --color-microsoft-green: #7fba00;
+  --color-microsoft-blue: #00a4ef;
+  --color-microsoft-yellow: #ffb900;
+  /* Text on the mint mark (counts on the rail): dark green in both themes. */
+  --color-on-mint: #0e2a1e;
+  --color-glow: transparent;
+  --color-focus: #1e7a4c;
+  --color-hover: #eaf0ec;
+  --color-selected: #e3f1e8;
+  --color-scrim: rgb(18 59 42 / 38%);
+  /* Behind a side sheet (Friends): the screen stays readable under it. */
+  --color-scrim-soft: rgb(18 59 42 / 18%);
+  --color-warning-bg: #fbefd9;
+  --color-warning-text: #7a4b12;
+  --color-success-bg: #e3f1e8;
+  --color-success-text: #145a36;
+  --color-danger-bg: #fbe4e0;
+  --color-danger-text: #9a3b2e;
+  --color-info-bg: #e9f0fa;
+  --color-info-text: #1f3a5f;
+  --color-neutral-bg: #eaf0ec;
+  --color-neutral-text: #2f4a3c;
+  /* Labels only: the sixth colour of an installation's label. */
+  --color-violet-bg: #efedff;
+  --color-violet-text: #4a3a8c;
+
+  /* The left rail and the launch bar (concept A shell). */
+  --color-rail: #123b2a;
+  --color-rail-hover: #184a35;
+  --color-rail-active: #1e5a40;
+  --color-rail-text: #e3eee7;
+  --color-rail-muted: #9fbbaa;
+  --color-rail-border: rgb(255 255 255 / 10%);
+  --color-rail-field: rgb(255 255 255 / 8%);
+  --color-bar: #ffffff;
+
+  /* Text laid over a picture in the feed. */
+  --color-hero-scrim: rgb(255 255 255 / 86%);
+  /* Chips and the play circle on feed pictures (length, viewers, version, ⋯): they sit on
+     pictures, not on the theme, so both themes share them. */
+  --color-media-chip: rgb(8 20 14 / 74%);
+  --color-media-chip-text: #ffffff;
+  /* The live badge on a stream's picture: white text at 4.9:1 in both themes. */
+  --color-live: #c8442b;
+  --color-live-text: #ffffff;
+
+  /* A QR code: black on white in both themes, as phone cameras read best. */
+  --color-qr-light: #ffffff;
+  --color-qr-dark: #000000;
+
+  /* Snow in winter: drifts on the Feed cards and the launch bar, and flakes. */
+  --color-snow: #ffffff;
+  --color-snow-edge: #b9c9d8;
+  --color-snow-flake: #9fb4c8;
+
+  /* Backgrounds behind the 3D character: the same in both themes. */
+  --color-stage-day-sky: #7dd3fc;
+  --color-stage-day-haze: #e0f2fe;
+  --color-stage-day-grass: #4d9a6b;
+  --color-stage-day-soil: #3f7d55;
+  --color-stage-night-sky: #0b1026;
+  --color-stage-night-haze: #312e81;
+  --color-stage-night-grass: #14532d;
+  --color-stage-night-soil: #166534;
+  --color-stage-cave-light: #4a3b33;
+  --color-stage-cave-dark: #0e0a08;
+
+  /* The pixel pictures on the Worlds screen (WorldsHero, WorldIconFallback): a day
+     scene in the light theme, the same place at night in the dark one. The people and
+     the fire keep their colours. */
+  --art-sky: var(--color-stage-day-sky);
+  --art-haze: var(--color-stage-day-haze);
+  --art-star: var(--color-stage-day-sky);
+  --art-sun: #fde68a;
+  --art-cloud: #ffffff;
+  --art-hill: #8cc7a0;
+  --art-grass: var(--color-stage-day-grass);
+  --art-soil: var(--color-stage-day-soil);
+  --art-dirt: #7a5236;
+  --art-stone: #8f8f88;
+  --art-coal: #2b2b2b;
+  --art-stoneDark: #77776f;
+  --art-portal: #7c3aed;
+  --art-portalLight: #c4b5fd;
+  --art-water: #3b82c4;
+  --art-waterLight: #6aaee6;
+  --art-path: #e8d79a;
+  --art-trunk: #6b4a30;
+  --art-leaves: #2f7a45;
+  --art-leavesLight: #3f9a5a;
+  --art-plank: #b0864e;
+  --art-plankDark: #93703f;
+  --art-roof: #7d4a2e;
+  --art-door: #5a3a22;
+  --art-window: #e0f2fe;
+  --art-fire: #f59e0b;
+  --art-fireCore: #fde68a;
+  --art-eye: #1d2a33;
+  --art-skin1: #f1c9a5;
+  --art-hair1: #5a3a22;
+  --art-shirt1: var(--color-mint);
+  --art-pants1: #2e4a7d;
+  --art-skin2: #d9a77f;
+  --art-hair2: #1f1a17;
+  --art-shirt2: #2e6c8e;
+  --art-pants2: #3a3a3a;
+  --art-skin3: #e8b88c;
+  --art-hair3: #b5652d;
+  --art-shirt3: #b85c3a;
+  --art-pants3: #4f3d6b;
+
+  --shadow-panel: none;
+  --shadow-raised: 0 8px 28px rgb(21 35 28 / 16%);
+  --shadow-float: 0 4px 14px rgb(21 35 28 / 14%);
+
+  /* Layout of the shell. */
+  --rail-width: 15rem;
+  --bar-height: 4.5rem;
+  --control-height: 2.25rem;
+  /* A row of a dense list (the owner's panel): the height of a control. */
+  --row-dense: 2.25rem;
+}
+
+/* Dark palette: follows the OS unless the user picked a theme in Settings. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-bg: #0f1713;
+    --color-bg-glow-1: transparent;
+    --color-bg-glow-2: transparent;
+    --color-grid: transparent;
+    --color-surface: #16211b;
+    --color-surface-solid: #16211b;
+    --color-surface-raised: #1b2a22;
+    --color-surface-sunken: #121c17;
+    --color-border: #263a2f;
+    --color-border-strong: #36503f;
+    --color-border-soft: #1f3028;
+    --color-text: #e6efe9;
+    --color-text-2: #c6d6cc;
+    --color-text-muted: #9db3a6;
+    --color-accent: #3dd68c;
+    --color-accent-hover: #5be0a0;
+    --color-accent-2: #6fb7e0;
+    --color-accent-contrast: #0e2a1e;
+    --color-accent-soft: #1a3a2a;
+    --color-accent-text: #8fd9b4;
+    --color-mint: #3dd68c;
+    --color-glow: transparent;
+    --color-focus: #3dd68c;
+    --color-hover: #1d2c24;
+    --color-selected: #1a3a2a;
+    --color-scrim: rgb(5 12 9 / 60%);
+    --color-scrim-soft: rgb(5 12 9 / 40%);
+    --color-warning-bg: #3a2e18;
+    --color-warning-text: #e0a458;
+    --color-success-bg: #1a3a2a;
+    --color-success-text: #8fd9b4;
+    --color-danger-bg: #3a1f1c;
+    --color-danger-text: #f08a7a;
+    --color-info-bg: #16303a;
+    --color-info-text: #8fd3ff;
+    --color-neutral-bg: #1f3028;
+    --color-neutral-text: #c6d6cc;
+    --color-violet-bg: #2a2440;
+    --color-violet-text: #c9bcff;
+
+    --color-rail: #0b2219;
+    --color-rail-hover: #123326;
+    --color-rail-active: #1e4a35;
+    --color-rail-text: #e3eee7;
+    --color-rail-muted: #8fac9b;
+    --color-rail-border: rgb(255 255 255 / 8%);
+    --color-rail-field: rgb(255 255 255 / 6%);
+    --color-bar: #16211b;
+
+    --color-hero-scrim: rgb(15 23 19 / 82%);
+    --color-media-chip: rgb(8 20 14 / 74%);
+    --color-media-chip-text: #ffffff;
+    --color-live: #c8442b;
+    --color-live-text: #ffffff;
+
+    --color-snow: #eef3f7;
+    --color-snow-edge: #c8d4de;
+    --color-snow-flake: #cfdbe6;
+
+    /* The Worlds pictures at night: lit windows, a moon, stars. */
+    --art-sky: var(--color-stage-night-sky);
+    --art-haze: var(--color-stage-night-haze);
+    --art-star: #d7dcf5;
+    --art-sun: #e6e2c3;
+    --art-cloud: #3b4170;
+    --art-hill: #1c3f33;
+    --art-grass: #1f6b3a;
+    --art-soil: #14532d;
+    --art-dirt: #3b2a1e;
+    --art-stone: #4b5250;
+    --art-coal: #0a0d0c;
+    --art-stoneDark: #3c4240;
+    --art-portal: #6d28d9;
+    --art-portalLight: #a78bfa;
+    --art-water: #1b3b73;
+    --art-waterLight: #2d5aa6;
+    --art-path: #6e6346;
+    --art-trunk: #3a2819;
+    --art-leaves: #173d26;
+    --art-leavesLight: #215635;
+    --art-plank: #6a4f2d;
+    --art-plankDark: #533d22;
+    --art-roof: #4a2c1a;
+    --art-door: #30200f;
+    --art-window: #ffd166;
+
+    --shadow-panel: none;
+    --shadow-raised: 0 12px 36px rgb(0 0 0 / 50%);
+    --shadow-float: 0 4px 14px rgb(0 0 0 / 40%);
+  }
+}
+
+:root[data-theme='dark'] {
+  --color-bg: #0f1713;
+  --color-bg-glow-1: transparent;
+  --color-bg-glow-2: transparent;
+  --color-grid: transparent;
+  --color-surface: #16211b;
+  --color-surface-solid: #16211b;
+  --color-surface-raised: #1b2a22;
+  --color-surface-sunken: #121c17;
+  --color-border: #263a2f;
+  --color-border-strong: #36503f;
+  --color-border-soft: #1f3028;
+  --color-text: #e6efe9;
+  --color-text-2: #c6d6cc;
+  --color-text-muted: #9db3a6;
+  --color-accent: #3dd68c;
+  --color-accent-hover: #5be0a0;
+  --color-accent-2: #6fb7e0;
+  --color-accent-contrast: #0e2a1e;
+  --color-accent-soft: #1a3a2a;
+  --color-accent-text: #8fd9b4;
+  --color-mint: #3dd68c;
+  --color-glow: transparent;
+  --color-focus: #3dd68c;
+  --color-hover: #1d2c24;
+  --color-selected: #1a3a2a;
+  --color-scrim: rgb(5 12 9 / 60%);
+  --color-scrim-soft: rgb(5 12 9 / 40%);
+  --color-warning-bg: #3a2e18;
+  --color-warning-text: #e0a458;
+  --color-success-bg: #1a3a2a;
+  --color-success-text: #8fd9b4;
+  --color-danger-bg: #3a1f1c;
+  --color-danger-text: #f08a7a;
+  --color-info-bg: #16303a;
+  --color-info-text: #8fd3ff;
+  --color-neutral-bg: #1f3028;
+  --color-neutral-text: #c6d6cc;
+  --color-violet-bg: #2a2440;
+  --color-violet-text: #c9bcff;
+
+  --color-rail: #0b2219;
+  --color-rail-hover: #123326;
+  --color-rail-active: #1e4a35;
+  --color-rail-text: #e3eee7;
+  --color-rail-muted: #8fac9b;
+  --color-rail-border: rgb(255 255 255 / 8%);
+  --color-rail-field: rgb(255 255 255 / 6%);
+  --color-bar: #16211b;
+
+  --color-hero-scrim: rgb(15 23 19 / 82%);
+  --color-media-chip: rgb(8 20 14 / 74%);
+  --color-media-chip-text: #ffffff;
+  --color-live: #c8442b;
+  --color-live-text: #ffffff;
+
+  --color-snow: #eef3f7;
+  --color-snow-edge: #c8d4de;
+  --color-snow-flake: #cfdbe6;
+
+  /* The Worlds pictures at night: lit windows, a moon, stars. */
+  --art-sky: var(--color-stage-night-sky);
+  --art-haze: var(--color-stage-night-haze);
+  --art-star: #d7dcf5;
+  --art-sun: #e6e2c3;
+  --art-cloud: #3b4170;
+  --art-hill: #1c3f33;
+  --art-grass: #1f6b3a;
+  --art-soil: #14532d;
+  --art-dirt: #3b2a1e;
+  --art-stone: #4b5250;
+  --art-coal: #0a0d0c;
+  --art-stoneDark: #3c4240;
+  --art-portal: #6d28d9;
+  --art-portalLight: #a78bfa;
+  --art-water: #1b3b73;
+  --art-waterLight: #2d5aa6;
+  --art-path: #6e6346;
+  --art-trunk: #3a2819;
+  --art-leaves: #173d26;
+  --art-leavesLight: #215635;
+  --art-plank: #6a4f2d;
+  --art-plankDark: #533d22;
+  --art-roof: #4a2c1a;
+  --art-door: #30200f;
+  --art-window: #ffd166;
+
+  --shadow-panel: none;
+  --shadow-raised: 0 12px 36px rgb(0 0 0 / 50%);
+  --shadow-float: 0 4px 14px rgb(0 0 0 / 40%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration: 0ms;
+  }
+}
+
+/* Animations turned off in "More → Themes". */
+:root[data-motion='off'] {
+  --motion-duration: 0ms;
+}
+
+/* A game with "Smooth play" runs: nothing moves, nothing loops. */
+:root[data-quiet] {
+  --motion-duration: 0ms;
+}
+
+:root[data-quiet] *,
+:root[data-quiet] *::before,
+:root[data-quiet] *::after {
+  animation-play-state: paused !important;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Below 1040 px (the window can be 820 px wide) the rail keeps only its icons. */
+@media (min-width: 601px) and (max-width: 1040px) {
+  :root {
+    --rail-width: 4.5rem;
+  }
+}
+
+/* A phone (below 600 px): the rail is a drawer over the page and takes no room beside
+   it, so what opens beside the rail opens from the screen's edge. */
+@media (max-width: 600px) {
+  :root {
+    --rail-width: 0px;
+    --drawer-width: min(18rem, 85vw);
+    --tab-bar-height: 3.5rem;
+  }
+}

@@ -1,0 +1,201 @@
+/* A member's card for a world kept on someone else's computer: as a panel, the owner's
+   head first, what to do at the end; the actions go under the words when narrow. */
+.card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-4) var(--space-6);
+  align-items: center;
+  padding: 1.25rem var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+
+@container screen (min-width: 56rem) {
+  .card {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+
+.head {
+  position: relative;
+  display: block;
+  align-self: start;
+}
+
+.dot {
+  position: absolute;
+  inset-inline-end: -0.25rem;
+  inset-block-end: -0.25rem;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border: 3px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-border-strong);
+}
+
+.dot[data-online] {
+  background: var(--color-accent);
+}
+
+.text {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.facts:empty {
+  display: none;
+}
+
+.usual {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  grid-column: 1 / -1;
+}
+
+@container screen (min-width: 56rem) {
+  .actions {
+    grid-column: auto;
+    justify-items: end;
+  }
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mirror {
+  flex: none;
+}
+
+:global([dir='rtl']) .mirror {
+  transform: scaleX(-1);
+}
+
+.live {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.live:empty {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger-text);
+  font-size: var(--font-size-sm);
+}
+
+/* When the world is open: its days in bars, Monday first. */
+.chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2);
+  align-items: end;
+  grid-template-rows: minmax(0, 1fr);
+  block-size: 6rem;
+  padding-block-end: 2px;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.bar {
+  display: block;
+  min-block-size: 0.25rem;
+  border-start-start-radius: var(--radius-sm);
+  border-start-end-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+}
+
+.bar[data-top] {
+  background: var(--color-accent);
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
+.when {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Download ahead: what the room plays, and its one button. */
+.prepRow {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.prepIcon {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+}
+
+.prepIcon[data-done] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.prepText {
+  display: grid;
+  min-width: 0;
+}
+
+.prepWhat {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

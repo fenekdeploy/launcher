@@ -1,0 +1,1493 @@
+/* The mods catalog in concept A: tiles, collections and a list of categories
+   in the column at the inline end. Logical properties only, so it mirrors right to
+   left by itself. The frame is a size container: the layout follows the room the
+   page gives it, not the window. */
+
+.screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.frame {
+  container: catalog / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+/* A project's page opened by a website link, inert for its first second: the
+   wrapper adds no box of its own. */
+.held {
+  display: contents;
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.mirror {
+  flex: none;
+}
+
+:global([dir='rtl']) .mirror {
+  transform: scaleX(-1);
+}
+
+/* ---------------------------------------------------------------- Page head */
+
+.pageHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.pageTitle:focus {
+  outline: none;
+}
+
+.pageTitle:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.spacer {
+  flex: 1 1 0;
+}
+
+/* "My requests · Add to the catalog" at the top end. */
+.requests {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.smallButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 2rem;
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration) ease-out,
+    border-color var(--motion-duration) ease-out,
+    color var(--motion-duration) ease-out;
+}
+
+.smallButton:hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--color-hover);
+}
+
+.smallButton:disabled,
+.smallButton[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.smallButton[aria-pressed='true'] {
+  background: var(--color-selected);
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+.soft {
+  background: var(--color-selected);
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+.soft:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  background: var(--color-selected);
+}
+
+.primarySmall {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-weight: 600;
+}
+
+.primarySmall:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.iconButton {
+  justify-content: center;
+  inline-size: 2rem;
+  padding: 0;
+  color: var(--color-text-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 1.375rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-bg);
+  color: var(--color-neutral-text);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.chipSuccess {
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+/* ------------------------------------------------------------------- Body */
+
+/* Tabs and the screen's panel in the main column; categories beside them, from the
+   tabs' row down, in the free column at the inline end. */
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'tabs'
+    'panel';
+  gap: var(--space-4) var(--space-6);
+  align-items: start;
+}
+
+/* The panel's row takes what the tall categories add, so the tabs' row stays as tall
+   as the tabs. */
+.withSide {
+  grid-template-columns: minmax(0, 1fr) 15.5rem;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'tabs side'
+    'panel side';
+}
+
+.tabs {
+  grid-area: tabs;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.tab {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  min-inline-size: 5.25rem;
+  padding: var(--space-2) var(--space-3) 0.4375rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-2);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration) ease-out,
+    color var(--motion-duration) ease-out;
+}
+
+.tab:hover {
+  background: var(--color-hover);
+}
+
+.tab[aria-selected='true'] {
+  background: var(--color-selected);
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.panel {
+  grid-area: panel;
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  min-block-size: 12rem;
+}
+
+/* ---------------------------------------------------------------- Filters */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+.searchField {
+  flex: 1 1 14.75rem;
+}
+
+.searchField input {
+  inline-size: 100%;
+}
+
+.gameField input {
+  inline-size: 7.5rem;
+}
+
+/* Sorting closes the row of the loader. */
+.sortField {
+  margin-inline-start: auto;
+}
+
+/* The game version's list: under the field, over what follows. */
+.combo {
+  position: relative;
+}
+
+.comboList {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-1));
+  inset-inline-start: 0;
+  z-index: 5;
+  min-inline-size: 100%;
+  max-block-size: 16rem;
+  margin: 0;
+  padding: var(--space-1);
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-solid);
+  box-shadow: var(--shadow-float);
+  list-style: none;
+}
+
+.comboList[hidden] {
+  display: none;
+}
+
+.comboOption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-block-size: 2rem;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-weight: 400;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.comboOption:hover,
+.comboOption[aria-selected='true'] {
+  background: var(--color-hover);
+}
+
+.comboOption[data-chosen] {
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+.comboNote {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+}
+
+@media (forced-colors: active) {
+  .comboList {
+    border-color: CanvasText;
+  }
+
+  .comboOption[aria-selected='true'] {
+    outline: 2px solid Highlight;
+  }
+}
+
+.fieldError {
+  margin: 0;
+  color: var(--color-danger-text);
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+}
+
+.pillGroup {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.pillLabel {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+/* The same pills as Installations and the feed. */
+.pill {
+  min-block-size: 2rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration) ease-out,
+    border-color var(--motion-duration) ease-out,
+    color var(--motion-duration) ease-out;
+}
+
+.pill:hover {
+  background: var(--color-hover);
+}
+
+.pill[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-selected);
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+.pill:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* The chosen category and collection, removable, with Reset. */
+.applied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* A notice's words and its button: the words on the notice's icon line. */
+.noticeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2) var(--space-3);
+}
+
+.appliedChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 1.75rem;
+  padding-block: 0;
+  padding-inline: var(--space-3) var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.chipRemove {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.chipRemove:hover {
+  background: var(--color-hover);
+}
+
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/* --------------------------------------------------------------- Sections */
+
+.block {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.blockHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+.headGrid {
+  align-self: center;
+}
+
+.blockTitle {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.pager {
+  display: flex;
+  gap: var(--space-1);
+  align-self: center;
+}
+
+/* --------------------------------------------------------------- Collections */
+
+.collections {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.collection {
+  container-type: inline-size;
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  inline-size: 100%;
+  block-size: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--motion-duration) ease-out;
+}
+
+.collection:hover {
+  border-color: var(--color-border-strong);
+}
+
+.collection:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.stack {
+  display: flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+}
+
+/* The icons overlap more as the card narrows, so the count never leaves the card: room
+   for four icons and a count of up to five figures (about 4rem). */
+.stack > * + * {
+  margin-inline-start: min(-0.625rem, calc((100cqi - 2 * var(--space-4) - 14rem) / 4));
+}
+
+.stack > * {
+  flex: none;
+}
+
+.stackIcon {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 2px var(--color-surface);
+  background: var(--color-surface-sunken);
+  object-fit: cover;
+}
+
+.stackMore {
+  display: grid;
+  place-items: center;
+  min-inline-size: 2.5rem;
+  padding-inline: var(--space-1);
+  block-size: 2.5rem;
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 2px var(--color-surface);
+  background: var(--color-neutral-bg);
+  color: var(--color-neutral-text);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.collectionName {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.collectionNote {
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.collectionFoot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 1.375rem;
+  color: var(--color-text-muted);
+}
+
+/* ------------------------------------------------------------------ Tiles */
+
+/* At most three in a row, so a card has room for its name and words;
+   fewer, never narrower than 13rem, as the window narrows. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, max(13rem, calc((100% - 2 * var(--space-4)) / 3))), 1fr)
+  );
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  gap: var(--space-2);
+  block-size: 100%;
+  /* The head, four lines of the summary and the foot. */
+  min-block-size: 12.6rem;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  transition: border-color var(--motion-duration) ease-out;
+}
+
+.tile:hover,
+.tile:focus-within {
+  border-color: var(--color-accent);
+}
+
+.tileHead {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+  column-gap: var(--space-3);
+  align-items: center;
+}
+
+/* The favourites bookmark in the head's end corner, over both lines. */
+.tileBookmark {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: start;
+  margin-block-start: calc(var(--space-1) * -1);
+  margin-inline-end: calc(var(--space-2) * -1);
+}
+
+.tileIcon {
+  grid-row: span 2;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  object-fit: cover;
+}
+
+.letter {
+  display: grid;
+  place-items: center;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.tone0 {
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+.tone1 {
+  background: var(--color-info-bg);
+  color: var(--color-info-text);
+}
+
+.tone2 {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.tone3 {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+.tone4 {
+  background: var(--color-neutral-bg);
+  color: var(--color-neutral-text);
+}
+
+.tileTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* The project's name opens its page; the whole tile answers the click. */
+/* The project's name on up to two lines, so a usual name is read whole. */
+.tileName {
+  display: -webkit-box;
+  overflow: hidden;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.tileName::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.tileName:focus-visible {
+  outline: none;
+}
+
+.tileName:focus-visible::after {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.author {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summary {
+  display: -webkit-box;
+  overflow: hidden;
+  min-block-size: 2.4em;
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+
+/* The loaders and downloads; on a pointer that hovers, Add and Open take their place
+   while the tile is hovered or holds the focus, so the tile keeps its height. */
+.tileFoot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-self: end;
+}
+
+.facts,
+.actions {
+  grid-area: 1 / 1;
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.facts {
+  flex-wrap: nowrap;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* As many loaders as fit on the line; the others wrap out of sight. */
+.loaders {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  block-size: 1.375rem;
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
+.loaderChip {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.375rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.downloads {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Above the name's stretched hit area; one line, as tall as the loaders' line. */
+.actions {
+  position: relative;
+  flex-wrap: nowrap;
+  gap: var(--space-1);
+}
+
+.actions .smallButton {
+  flex: 0 1 auto;
+  gap: var(--space-1);
+  min-block-size: 1.75rem;
+  min-inline-size: 0;
+  padding: 0 var(--space-2);
+  white-space: nowrap;
+}
+
+/* A label that does not fit the narrowest tile ends in an ellipsis. */
+.actionLabel {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (hover: hover) {
+  .actions {
+    opacity: 0;
+    transition: opacity var(--motion-duration) ease-out;
+  }
+
+  .tile:hover .actions,
+  .tile:focus-within .actions {
+    opacity: 1;
+  }
+
+  /* Hidden from sight only: screen readers still read the loaders and downloads. */
+  .tile:hover .facts,
+  .tile:focus-within .facts {
+    opacity: 0;
+  }
+}
+
+@media (hover: none) {
+  .actions {
+    grid-area: auto;
+    margin-block-start: var(--space-2);
+  }
+}
+
+/* Grey tiles where tiles are coming; still, as drawn. */
+.skeleton {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-lg);
+}
+
+/* As tall as the tiles it stands for. */
+.tiles .skeleton {
+  align-content: start;
+  min-block-size: 18rem;
+}
+
+.skeleton span {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: var(--color-border-soft);
+}
+
+.skeletonIcon {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+}
+
+.skeletonLine {
+  inline-size: 80%;
+  block-size: 0.875rem;
+}
+
+.skeletonText {
+  inline-size: 100%;
+  block-size: 2.25rem;
+}
+
+.skeletonShort {
+  inline-size: 60%;
+  block-size: 0.75rem;
+}
+
+/* Where the player stopped on an earlier visit. */
+.resume {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.resume::before,
+.resume::after {
+  content: '';
+  flex: 1;
+  block-size: 1px;
+  background: var(--color-border-strong);
+}
+
+.loadRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-block-size: 2.5rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.sentinel {
+  block-size: 1px;
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+/* "Installed" before an installation is chosen. */
+.choose {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-6);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.chooseIcon {
+  display: grid;
+  place-items: center;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  margin-block-end: var(--space-1);
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+/* "Installed" with nothing in it: an open chest over an empty hotbar. */
+.emptyPicture {
+  display: grid;
+  place-items: center;
+}
+
+.hotbar {
+  display: grid;
+  grid-template-columns: repeat(9, 1.75rem);
+  gap: 2px;
+  margin-block: var(--space-2) var(--space-3);
+  padding: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-border-soft);
+}
+
+.slot {
+  block-size: 1.75rem;
+  border-radius: 2px;
+  background: var(--color-surface-sunken);
+  box-shadow: inset 1px 1px 0 var(--color-border);
+}
+
+.emptyBrowse {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+.chooseHint {
+  max-inline-size: 30rem;
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+
+.chooseList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-2);
+  inline-size: min(100%, 46rem);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chooseButton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  min-block-size: 3.5rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--motion-duration) ease-out;
+}
+
+.chooseButton:hover {
+  border-color: var(--color-accent);
+}
+
+.chooseButton:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.chooseText {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.chooseName {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chooseDetail {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* -------------------------------------------------------------- Categories */
+
+.side {
+  grid-area: side;
+  position: sticky;
+  inset-block-start: var(--space-4);
+  display: grid;
+  gap: var(--space-1);
+  max-block-size: calc(100vh - var(--bar-height) - 2 * var(--space-4));
+  overflow: auto;
+  padding: var(--space-3) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.sideHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) var(--space-1);
+}
+
+.sideTitle {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.sideHint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* Shown only when the column is folded into the filters (narrow). */
+.sideToggle {
+  display: none;
+}
+
+.categoryList {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  min-block-size: 2rem;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-2);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--motion-duration) ease-out;
+}
+
+.category svg {
+  color: var(--color-text-muted);
+}
+
+.category:hover:not(:disabled) {
+  background: var(--color-hover);
+}
+
+.category:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.category[aria-pressed='true'] {
+  background: var(--color-selected);
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+.category[aria-pressed='true'] svg {
+  color: var(--color-accent);
+}
+
+.category[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  inset-block: 0.4375rem;
+  inset-inline-start: 0;
+  inline-size: 3px;
+  border-radius: 2px;
+  background: var(--color-accent);
+}
+
+.category:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.categoryName {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.sideNote {
+  margin: var(--space-2) var(--space-2) 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: 1.35;
+}
+
+/* Says something only when no more categories can be chosen; kept in place for that. */
+.sideNote:empty {
+  margin: 0;
+}
+
+/* --------------------------------------------------------------- Back to top */
+
+/* At the end of the main column, held at the page's foot (just above the launch bar)
+   while the list scrolls: never over the categories. It takes no room of its own. */
+.toTopDock {
+  position: sticky;
+  inset-block-end: var(--space-4);
+  z-index: 4;
+  display: flex;
+  justify-content: flex-end;
+  block-size: 0;
+}
+
+.toTop {
+  translate: 0 -100%;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 2.5rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-float);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.toTop:hover {
+  background: var(--color-hover);
+}
+
+.toTop:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------- Contrast themes */
+
+/* Windows contrast themes drop the backgrounds that mark a choice: an outline and the
+   system colors mark it instead. */
+@media (forced-colors: active) {
+  .tab[aria-selected='true'],
+  .pill[aria-pressed='true'],
+  .smallButton[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  /* The focus ring stays apart from the mark of a choice. */
+  .tab[aria-selected='true']:focus-visible,
+  .pill[aria-pressed='true']:focus-visible,
+  .smallButton[aria-pressed='true']:focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+
+  .category[aria-pressed='true']::before {
+    background: Highlight;
+  }
+
+  /* A chip is a colored box; without the colors a line keeps it one. */
+  .chip {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* -------------------------------------------------------------- Narrow room */
+
+/* Under about 47rem of room (an 820 px window with the folded rail) the categories
+   fold into a button above the results, and collections stand in two columns. */
+@container catalog (max-width: 47rem) {
+  .withSide {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      'tabs'
+      'side'
+      'panel';
+  }
+
+  .side {
+    position: static;
+    max-block-size: none;
+    padding: var(--space-1);
+  }
+
+  .sideHead,
+  .sideNote {
+    display: none;
+  }
+
+  .sideToggle {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .side:not([data-open='true']) .categoryList {
+    display: none;
+  }
+
+  .side[data-open='true'] .sideNote {
+    display: block;
+  }
+}
+
+@container catalog (max-width: 34rem) {
+  .collections {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A phone (under 26rem of room): the requests' buttons keep their words on one line and
+   wrap as a whole; the tabs are one row that scrolls sideways. */
+@container catalog (max-width: 26rem) {
+  .requests {
+    flex-wrap: wrap;
+    margin-inline-start: 0;
+  }
+
+  .requests .smallButton {
+    white-space: nowrap;
+  }
+
+  .tabs {
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--space-4));
+    padding-inline: var(--space-4);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tab {
+    flex: none;
+  }
+}
+
+/* A phone: the kinds in one row that scrolls sideways; Find beside the search field. */
+@media (max-width: 600px) {
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tab {
+    flex: none;
+    min-inline-size: 4.5rem;
+  }
+
+  form.filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: var(--space-2);
+    align-items: end;
+  }
+
+  form.filters > .filterToggle {
+    grid-row: 1;
+    grid-column: 3;
+  }
+
+  form.filters > .searchField {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  form.filters > button[type='submit'] {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  form.filters > .gameField {
+    grid-column: 1 / -1;
+  }
+
+  .sortField {
+    margin-inline-start: 0;
+  }
+
+  .pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .pills > * {
+    flex: none;
+  }
+}
+
+/* Android: the search field says what it is in its placeholder. */
+:root[data-android] form.filters > .searchField > label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Android: the title with Favourites and ⋯ as icons; the installation under them. */
+:root[data-android] .pageHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+:root[data-android] .pageHead > :nth-child(2) {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+
+/* A phone: the filters' button shows how many are on in a badge, and is pressed
+   while their box is open. */
+.filterToggle {
+  position: relative;
+}
+
+.filterToggle[aria-expanded='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-selected);
+  color: var(--color-accent-text);
+}
+
+.filterCount {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--space-1));
+  inset-inline-end: calc(-1 * var(--space-1));
+  display: grid;
+  place-items: center;
+  min-inline-size: 1.125rem;
+  block-size: 1.125rem;
+  padding-inline: 0.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Every filter in one box under the search, each field as wide as the box. */
+.filterBox {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-inline-size: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.filterBox > * {
+  min-inline-size: 0;
+}
+
+.filterBox .side {
+  grid-area: auto;
+  position: static;
+  max-block-size: none;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.filterBox .gameField input,
+.filterBox .sortField select {
+  inline-size: 100%;
+}
+
+.filterBox .pills {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+/* The categories' button reads as a field, like Sorting under it. */
+.filterBox .sideToggle {
+  min-block-size: var(--control-height);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-solid);
+  font-weight: 400;
+}

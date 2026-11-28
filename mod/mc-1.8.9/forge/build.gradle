@@ -1,0 +1,88 @@
+plugins {
+    id 'java'
+    id 'xyz.wagyourtail.unimined' version '1.4.1'
+}
+
+// Forge 1.8.9 to 1.11.2 run the same game code as 1.12.2 for what the mod uses (the SRG
+// names of every method it calls are the same), so their jars are mc-1.12.2's sources
+// built against each release by Unimined, one project per release (mc-<release>/forge)
+// whose gradle.properties name the release, its Forge and its MCP mappings. Each is
+// compiled against its own release: before 1.12 the game ships an older log4j. The
+// loading plugin names the release (FML ignores a coremod that names another one).
+base {
+    archivesName = "fenekskins-forge-${minecraft_version}"
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(8) }
+}
+
+def shared = file("${rootDir}/mc-1.12.2/forge/src/main/java")
+def pluginSource = 'to/fenek/skins/coremod/LoadingPlugin.java'
+def loadingPlugin = tasks.register('loadingPlugin', Copy) {
+    inputs.property 'minecraft', minecraft_version
+    from(shared) { include pluginSource }
+    into layout.buildDirectory.dir('generated/loadingPlugin')
+    filter { String line -> line.replace('MCVersion("1.12.2")', "MCVersion(\"${minecraft_version}\")") }
+}
+sourceSets.main.java {
+    srcDir "${rootDir}/core/src/main/java"
+    srcDir shared
+    // mc-1.12.2's loading plugin, naming this release instead.
+    exclude { it.file == new File(shared, pluginSource) }
+    srcDir loadingPlugin
+    // The screenshot words' text code: 1.8.9 names its chat classes otherwise than 1.9.4 on.
+    srcDir minecraft_version == '1.8.9' ? "${rootDir}/mc-1.8.9/forge/src/shot/java" : "${rootDir}/mc-1.12.2/forge/src/shot/java"
+    // The guard's block entity tick and dimension, named alike from 1.9.4 on.
+    srcDir minecraft_version == '1.8.9' ? "${rootDir}/mc-1.8.9/forge/src/tick/java" : "${rootDir}/mc-1.12.2/forge/src/tick/java"
+}
+sourceSets.main.resources.srcDirs = ["${rootDir}/mc-1.8.9/forge/src/main/resources"]
+
+repositories {
+    // MCP's mappings have no POM; Maven Central answers Forge's groups with 429s.
+    exclusiveContent {
+        forRepository {
+            maven {
+                url = 'https://maven.minecraftforge.net/'
+                metadataSources { mavenPom(); artifact() }
+            }
+        }
+        filter {
+            includeGroupByRegex 'de\\.oceanlabs.*'
+            includeGroupByRegex 'net\\.minecraftforge.*'
+        }
+    }
+    mavenCentral()
+}
+
+unimined.minecraft {
+    version minecraft_version
+    mappings {
+        searge()
+        mcp('stable', mcp_version)
+    }
+    minecraftForge {
+        loader forge_version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    manifest {
+        attributes(
+            'FMLCorePlugin': 'to.fenek.skins.coremod.LoadingPlugin',
+            'FMLCorePluginContainsFMLMod': 'true'
+        )
+    }
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'minecraft', minecraft_version
+    filesMatching('mcmod.info') {
+        expand version: project.version, minecraft: minecraft_version
+    }
+}

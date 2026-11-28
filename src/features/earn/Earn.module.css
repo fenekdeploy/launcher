@@ -1,0 +1,545 @@
+/* Earn: the welcome page, the rules and the cabinet, concept A. */
+
+.screen {
+  gap: var(--space-6);
+}
+
+.screen p,
+.screen ul,
+.screen ol,
+.screen dl,
+.screen dd {
+  margin: 0;
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.small {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.accent {
+  color: var(--color-accent-text);
+}
+
+.danger {
+  color: var(--color-danger-text);
+}
+
+.screen .subtitle {
+  margin-block-start: calc(-1 * var(--space-3));
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+}
+
+.lead {
+  max-inline-size: 38rem;
+  color: var(--color-text-2);
+  font-size: var(--font-size-md);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* The welcome's promise beside its calculation. */
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+
+.heroText {
+  display: grid;
+  flex: 999 1 26rem;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.heroTag {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  vertical-align: middle;
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.heroTitle {
+  max-inline-size: 38rem;
+  font-size: var(--font-size-hero);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.promises,
+.marks {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.promises li,
+.marks li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--font-size-md);
+}
+
+.promises li > svg,
+.marks li > svg {
+  flex: none;
+  margin-block-start: 0.125rem;
+}
+
+.promises strong {
+  font-weight: 600;
+}
+
+.calc {
+  display: grid;
+  flex: 1 1 22rem;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  padding: var(--space-6);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+}
+
+.calcTitle {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.calcRange {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.calcRange select {
+  inline-size: 100%;
+}
+
+.calcRange input {
+  inline-size: 100%;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.rangeEnds {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.calcSums {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.sum {
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.block {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.blockTitle {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.steps,
+.musts,
+.faq {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.step,
+.must {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-4) 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.step > :not(:first-child),
+.must > :not(:first-child) {
+  grid-column: 2;
+}
+
+.stepIcon,
+.mustNumber {
+  display: grid;
+  grid-row: span 3;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.mustNumber {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.stepHead {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.screen .sample {
+  margin-block-start: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  font-size: var(--font-size-sm);
+}
+
+.faq dt {
+  margin-block-end: var(--space-1);
+  font-weight: 600;
+}
+
+.faq > div {
+  min-inline-size: 0;
+}
+
+/* Allowed and not allowed, side by side when there is room. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: var(--space-4);
+}
+
+.payList {
+  display: grid;
+  padding: var(--space-2) var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  list-style: none;
+}
+
+.payItem {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.125rem var(--space-3);
+  padding-block: var(--space-3);
+}
+
+.payItem + .payItem {
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.payItem > :not(:first-child) {
+  grid-column: 2;
+}
+
+.payItem .stepIcon {
+  grid-row: span 2;
+}
+
+.join {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+/* The way back to the cabinet. */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 2rem;
+  margin-inline-start: calc(-1 * var(--space-2));
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--motion-duration) ease-out;
+}
+
+.back:hover {
+  background: var(--color-hover);
+}
+
+/* The cabinet's four totals: a row when there is room, two by two below. */
+.totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+@container screen (min-width: 56rem) {
+  .totals {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.total {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  padding: var(--space-4) 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.balance {
+  gap: var(--space-2);
+}
+
+.balanceRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.big {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.columns {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+/* In one column the panels flow as one list, so a creator still setting up sees the
+   link and the channels before the empty list of videos. */
+.column {
+  display: contents;
+}
+
+.setup {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.setupFirst {
+  order: -1;
+}
+
+@container screen (min-width: 52rem) {
+  .columns {
+    grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr);
+  }
+
+  .column {
+    display: grid;
+    gap: var(--space-4);
+    min-inline-size: 0;
+  }
+
+  .setupFirst {
+    order: 0;
+  }
+}
+
+.lines,
+.coins {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  padding-block: var(--space-2);
+}
+
+.line + .line,
+.coin + .coin {
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.lineWhat {
+  display: grid;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.amount {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.plus {
+  color: var(--color-success-text);
+}
+
+.coin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  padding-block: var(--space-2);
+}
+
+/* Stage 2: the line for descriptions, channels and videos. */
+.copyLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.code {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.addVideo {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.addLabel {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+.addRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.addRow input {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+}
+
+.videos {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.video {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+}
+
+.video + .video {
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.videoHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+.videoTitle {
+  min-inline-size: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.window {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Stage 3: the payout form "One form" and the payouts. */
+.payoutForm {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.payoutField {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.payoutField .addRow input {
+  flex: 1 1 12rem;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.payoutSum {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  font-size: var(--font-size-sm);
+}
+
+.payoutActions {
+  justify-content: flex-end;
+}

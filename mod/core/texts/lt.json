@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "Liko 5 minutės",
+  "parental.linkHidden": "[nuoroda paslėpta]",
+  "parental.oneMinuteLeft": "Liko 1 minutė",
+  "parental.scamHidden": "Paslėpta: panašu į apgaulę",
+  "rejoin.back": "Į pasaulį grįšite automatiškai. Nieko spausti nereikia.",
+  "rejoin.closed": "Šeimininkas uždarė pasaulį arba jo serveris per dažnai strigo. Grįžti galėsite, kai pasaulis vėl bus atidarytas.",
+  "rejoin.closedTitle": "Pasaulis uždarytas",
+  "rejoin.menu": "Į meniu",
+  "rejoin.title": "Pasaulis paleidžiamas iš naujo…",
+  "rejoin.waited": "Laukiame {time}",
+  "rejoin.why": "Pasaulio serveris užstrigo, ir šeimininko paleidiklis jau paleidžia jį iš naujo.",
+  "shot.copied": "Nukopijuota",
+  "shot.copy": "Kopijuoti",
+  "shot.copyHint": "Kopijuoti ekrano nuotrauką, kad būtų galima ją įklijuoti į Discord ar Telegram",
+  "shot.failed": "Nepavyko",
+  "shot.friend": "Draugui",
+  "shot.friendHint": "Siųsti ekrano nuotrauką draugui per paleidiklį",
+  "shot.silent": "Paleidiklis neatsako"
+}

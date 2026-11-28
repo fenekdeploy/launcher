@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-phone-game-cover"
+description = "Enables the phone_game_cover command without any pre-configured scope."
+commands.allow = ["phone_game_cover"]
+
+[[permission]]
+identifier = "deny-phone-game-cover"
+description = "Denies the phone_game_cover command without any pre-configured scope."
+commands.deny = ["phone_game_cover"]

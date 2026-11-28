@@ -1,0 +1,565 @@
+package to.fenek.skins.parental;
+
+import to.fenek.skins.probe.Probe;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
+/**
+ * The safe chat of the parental control: with
+ * {@code -Dfenekskins.chatguard=<instance>/runs/<run id>/chat-guard}, which the launcher
+ * passes when the parent turned it on, each chat line from a server passes through
+ * {@link #check}: swear words become stars, links become "[link hidden]", and a line that
+ * looks like a scam is replaced as a whole by "Hidden: looks like a scam". The lists come from
+ * the launcher (the signed kind {@code chat-guard}); nothing is sent anywhere.
+ *
+ * <p>No regular expressions: the line is cut into words, each word is folded (lower case,
+ * look-alike Latin letters and digits read in both alphabets, letters spaced out
+ * one by one joined again) and compared with the lists. Our worlds' 22-character codes are
+ * never touched. The game's layers pass only what players and servers wrote, never the
+ * game's own messages.
+ */
+public final class ChatGuard {
+    public static final String PROPERTY = "fenekskins.chatguard";
+    static final String FILE = "chat-guard";
+    static final int MAX_FILE = 256 * 1024;
+    static final int MAX_ENTRIES = 8_000;
+    static final int MAX_ENTRY = 64;
+    /** Longer lines keep their first part only, checked: the rest is never shown. */
+    static final int MAX_LINE = 4_096;
+    /** Our worlds' invite codes: 22 of these characters. */
+    static final int CODE_LENGTH = 22;
+
+    /** What became of a line. */
+    public enum Kind {
+        KEPT,
+        CHANGED,
+        HIDDEN
+    }
+
+    /** A checked line. */
+    public static final class Result {
+        public final Kind kind;
+        public final String text;
+
+        Result(Kind kind, String text) {
+            this.kind = kind;
+            this.text = text;
+        }
+    }
+
+    /** The lists, folded the same way as the words they are compared with. */
+    static final class Lists {
+        final List<String> roots;
+        final Set<String> words;
+        final List<String> allow;
+        final List<String> scam;
+        final Set<String> tlds;
+
+        Lists(List<String> roots, Set<String> words, List<String> allow, List<String> scam, Set<String> tlds) {
+            this.roots = roots;
+            this.words = words;
+            this.allow = allow;
+            this.scam = scam;
+            this.tlds = tlds;
+        }
+    }
+
+    private static volatile Lists lists;
+    private static volatile boolean loaded;
+
+    /**
+     * The game's translation keys of a line someone wrote: their words are the key's last
+     * argument. Every other key is the game's own text and is never changed.
+     */
+    private static final Set<String> CHAT_KEYS = new HashSet<String>(Arrays.asList(
+            "chat.type.text", "chat.type.emote", "chat.type.announcement", "chat.type.team.text",
+            "chat.type.team.sent", "commands.message.display.incoming", "commands.message.display.outgoing"));
+
+    private ChatGuard() {}
+
+    /** Whether a line with this translation key is one someone wrote. */
+    public static boolean chatKey(String key) {
+        return key != null && CHAT_KEYS.contains(key);
+    }
+
+    /** Whether the safe chat is on in this game. */
+    public static boolean on() {
+        return lists() != null;
+    }
+
+    private static Lists lists() {
+        if (!loaded) {
+            synchronized (ChatGuard.class) {
+                if (!loaded) {
+                    lists = load();
+                    loaded = true;
+                }
+            }
+        }
+        return lists;
+    }
+
+    private static Lists load() {
+        String value = System.getProperty(PROPERTY);
+        if (value == null || value.isEmpty()) {
+            return null;
+        }
+        return orEmpty(read(value));
+    }
+
+    /**
+     * The launcher asked for the safe chat, so it stays on even when its file cannot be read:
+     * with no lists, links and lines that open a web page are still hidden.
+     */
+    static Lists orEmpty(Lists read) {
+        if (read != null) {
+            return read;
+        }
+        List<String> none = Collections.emptyList();
+        return new Lists(none, Collections.<String>emptySet(), none, none, Collections.<String>emptySet());
+    }
+
+    private static Lists read(String value) {
+        try {
+            Path file = Probe.runFile(value, FILE);
+            if (file == null || !Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS) || Files.size(file) > MAX_FILE) {
+                return null;
+            }
+            return parse(new String(Files.readAllBytes(file), StandardCharsets.UTF_8));
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** The lists of the launcher's file, or {@code null} when it is not one. */
+    static Lists parse(String text) {
+        try {
+            JsonElement root = new JsonParser().parse(text);
+            if (!root.isJsonObject()) {
+                return null;
+            }
+            JsonObject object = root.getAsJsonObject();
+            int[] budget = {MAX_ENTRIES};
+            List<String> roots = entries(object, "roots", budget, false);
+            List<String> words = entries(object, "words", budget, false);
+            List<String> allow = entries(object, "allow", budget, false);
+            List<String> scam = entries(object, "scam", budget, true);
+            List<String> tlds = entries(object, "tlds", budget, false);
+            if (roots == null || words == null || allow == null || scam == null || tlds == null) {
+                return null;
+            }
+            return new Lists(roots, new HashSet<String>(words), allow, scam, new HashSet<String>(tlds));
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    private static List<String> entries(JsonObject object, String name, int[] budget, boolean phrase) {
+        JsonElement value = object.get(name);
+        if (value == null) {
+            return Collections.emptyList();
+        }
+        if (!value.isJsonArray()) {
+            return null;
+        }
+        JsonArray array = value.getAsJsonArray();
+        List<String> out = new ArrayList<String>();
+        for (JsonElement item : array) {
+            if (--budget[0] < 0 || !item.isJsonPrimitive() || !item.getAsJsonPrimitive().isString()) {
+                return null;
+            }
+            String text = item.getAsString();
+            if (text.isEmpty() || text.length() > MAX_ENTRY) {
+                return null;
+            }
+            if (phrase) {
+                String folded = phrase(text, false);
+                String cyr = phrase(text, true);
+                if (!folded.trim().isEmpty()) {
+                    out.add(folded);
+                }
+                if (!cyr.equals(folded) && !cyr.trim().isEmpty()) {
+                    out.add(cyr);
+                }
+            } else {
+                out.add(text.toLowerCase(Locale.ROOT).replace('\u0451', '\u0435'));
+            }
+        }
+        return out;
+    }
+
+    /** Checks a line a player or a server wrote, in the game's language for the words put in. */
+    public static Result check(String line, String language) {
+        Lists l = lists();
+        if (l == null || line == null || line.isEmpty()) {
+            return new Result(Kind.KEPT, line);
+        }
+        return check(l, line, language);
+    }
+
+    static Result check(Lists l, String line, String language) {
+        if (line.length() > MAX_LINE) {
+            Result head = check(l, line.substring(0, MAX_LINE), language);
+            return head.kind == Kind.HIDDEN ? head : new Result(Kind.CHANGED, head.text + "\u2026");
+        }
+        // A scam hides the whole line.
+        String latin = " " + phrase(line, false) + " ";
+        String cyr = " " + phrase(line, true) + " ";
+        for (String p : l.scam) {
+            String padded = " " + p + " ";
+            if (latin.contains(padded) || cyr.contains(padded)) {
+                return new Result(Kind.HIDDEN, Texts.scamHidden(language));
+            }
+        }
+        StringBuilder out = new StringBuilder(line.length());
+        boolean changed = false;
+        int i = 0;
+        int n = line.length();
+        while (i < n) {
+            char c = line.charAt(i);
+            if (Character.isWhitespace(c)) {
+                out.append(c);
+                i++;
+                continue;
+            }
+            int end = i;
+            while (end < n && !Character.isWhitespace(line.charAt(end))) {
+                end++;
+            }
+            String chunk = line.substring(i, end);
+            if (isCode(chunk)) {
+                out.append(chunk);
+            } else if (isLink(l, chunk)) {
+                out.append(Texts.linkHidden(language));
+                changed = true;
+            } else {
+                // Letters spaced out one by one ("f u c k", or with dots) are joined first.
+                int join = joinedEnd(line, i);
+                if (join > i && swear(l, letters(line.substring(i, join)))) {
+                    out.append(stars(line.substring(i, join)));
+                    changed = true;
+                    i = join;
+                    continue;
+                } else {
+                    String starred = starWords(l, chunk);
+                    changed |= !starred.equals(chunk);
+                    out.append(starred);
+                }
+            }
+            i = end;
+        }
+        return changed ? new Result(Kind.CHANGED, out.toString()) : new Result(Kind.KEPT, line);
+    }
+
+    /** One of our worlds' codes: never changed. */
+    static boolean isCode(String chunk) {
+        String t = trimPunct(chunk);
+        if (t.length() != CODE_LENGTH) {
+            return false;
+        }
+        for (int k = 0; k < t.length(); k++) {
+            char c = t.charAt(k);
+            boolean ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
+            if (!ok) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** An address of a site: a scheme, {@code www.}, or a name ending in a known zone. */
+    static boolean isLink(Lists l, String chunk) {
+        String lower = chunk.toLowerCase(Locale.ROOT);
+        if (lower.contains("://") || lower.startsWith("www.")) {
+            return true;
+        }
+        String host = trimPunct(lower);
+        int slash = host.indexOf('/');
+        if (slash >= 0) {
+            host = host.substring(0, slash);
+        }
+        int colon = host.indexOf(':');
+        if (colon >= 0) {
+            host = host.substring(0, colon);
+        }
+        int dot = host.lastIndexOf('.');
+        if (dot <= 0 || dot == host.length() - 1) {
+            return false;
+        }
+        String zone = host.substring(dot + 1);
+        String name = host.substring(0, dot);
+        return l.tlds.contains(zone) && Character.isLetterOrDigit(name.charAt(name.length() - 1));
+    }
+
+    private static String trimPunct(String s) {
+        int a = 0;
+        int b = s.length();
+        while (a < b && isEdgePunct(s.charAt(a))) {
+            a++;
+        }
+        while (b > a && isEdgePunct(s.charAt(b - 1))) {
+            b--;
+        }
+        return s.substring(a, b);
+    }
+
+    private static boolean isEdgePunct(char c) {
+        return c == '.' || c == ',' || c == '!' || c == '?' || c == ':' || c == ';' || c == '(' || c == ')'
+            || c == '"' || c == '\'' || c == '[' || c == ']' || c == '<' || c == '>' || c == '\u00ab' || c == '\u00bb';
+    }
+
+    /**
+     * Where a run of single letters starting at {@code from} ends ("f u c k", or with dots): three
+     * or more one-letter pieces apart by spaces, dots, stars, dashes or underscores; else
+     * {@code from}.
+     */
+    static int joinedEnd(String line, int from) {
+        int i = from;
+        int n = line.length();
+        int pieces = 0;
+        int lastEnd = from;
+        while (i < n) {
+            if (!Character.isLetterOrDigit(line.charAt(i))) {
+                break;
+            }
+            if (i + 1 < n && Character.isLetterOrDigit(line.charAt(i + 1))) {
+                break;
+            }
+            pieces++;
+            lastEnd = i + 1;
+            int j = i + 1;
+            int gap = 0;
+            while (j < n && isGap(line.charAt(j)) && gap < 3) {
+                j++;
+                gap++;
+            }
+            if (gap == 0) {
+                break;
+            }
+            i = j;
+        }
+        return pieces >= 3 ? lastEnd : from;
+    }
+
+    private static boolean isGap(char c) {
+        return c == ' ' || c == '.' || c == '*' || c == '-' || c == '_';
+    }
+
+    /** The letters and digits of a piece of text. */
+    private static String letters(String s) {
+        StringBuilder b = new StringBuilder();
+        for (int k = 0; k < s.length(); k++) {
+            char c = s.charAt(k);
+            if (Character.isLetterOrDigit(c) || c == '@' || c == '$') {
+                b.append(c);
+            }
+        }
+        return b.toString();
+    }
+
+    /** The chunk with each swear word in it as stars, punctuation kept. */
+    private static String starWords(Lists l, String chunk) {
+        StringBuilder out = new StringBuilder(chunk.length());
+        int i = 0;
+        int n = chunk.length();
+        while (i < n) {
+            char c = chunk.charAt(i);
+            if (!wordChar(c)) {
+                out.append(c);
+                i++;
+                continue;
+            }
+            int end = i;
+            while (end < n && wordChar(chunk.charAt(end))) {
+                end++;
+            }
+            String word = chunk.substring(i, end);
+            out.append(swear(l, word) ? stars(word) : word);
+            i = end;
+        }
+        return out.toString();
+    }
+
+    private static boolean wordChar(char c) {
+        return Character.isLetterOrDigit(c) || c == '@' || c == '$' || c == '*';
+    }
+
+    /** Whether a word is a swear word, read in either alphabet. */
+    static boolean swear(Lists l, String word) {
+        if (word.isEmpty() || word.length() > 64) {
+            return false;
+        }
+        return swearForm(l, fold(word, false)) || swearForm(l, fold(word, true));
+    }
+
+    private static boolean swearForm(Lists l, String form) {
+        if (form.length() < 2) {
+            return false;
+        }
+        if (l.words.contains(form)) {
+            return true;
+        }
+        for (String a : l.allow) {
+            if (form.startsWith(a)) {
+                return false;
+            }
+        }
+        for (String r : l.roots) {
+            if (form.startsWith(r) || (r.length() >= 4 && form.contains(r))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String stars(String s) {
+        StringBuilder b = new StringBuilder(s.length());
+        for (int k = 0; k < s.length(); k++) {
+            char c = s.charAt(k);
+            b.append(Character.isWhitespace(c) ? c : '*');
+        }
+        return b.toString();
+    }
+
+    /**
+     * A word folded: lower case, yo as ye, stars dropped; with {@code cyrillic}
+     * the Latin letters and digits that look like the other alphabet's read as those (x and y among them),
+     * else the digits read as Latin letters ("fu<k", "sh1t").
+     */
+    static String fold(String word, boolean cyrillic) {
+        StringBuilder b = new StringBuilder(word.length());
+        String lower = word.toLowerCase(Locale.ROOT);
+        for (int k = 0; k < lower.length(); k++) {
+            char c = lower.charAt(k);
+            if (c == '*') {
+                continue;
+            }
+            if (c == '\u0451') {
+                c = '\u0435';
+            }
+            b.append(cyrillic ? toCyrillic(c) : toLatin(c));
+        }
+        return b.toString();
+    }
+
+    private static char toLatin(char c) {
+        switch (c) {
+            case '0':
+                return 'o';
+            case '1':
+                return 'i';
+            case '3':
+                return 'e';
+            case '4':
+            case '@':
+                return 'a';
+            case '5':
+            case '$':
+                return 's';
+            case '7':
+                return 't';
+            default:
+                return c;
+        }
+    }
+
+    private static char toCyrillic(char c) {
+        switch (c) {
+            case 'a':
+            case '@':
+                return '\u0430';
+            case 'b':
+                return '\u0432';
+            case 'c':
+                return '\u0441';
+            case 'e':
+                return '\u0435';
+            case 'h':
+                return '\u043d';
+            case 'k':
+                return '\u043a';
+            case 'm':
+                return '\u043c';
+            case 'o':
+            case '0':
+                return '\u043e';
+            case 'p':
+                return '\u0440';
+            case 't':
+                return '\u0442';
+            case 'x':
+                return '\u0445';
+            case 'y':
+            case 'u':
+                return '\u0443';
+            case '3':
+                return '\u0437';
+            case '4':
+                return '\u0447';
+            case '6':
+                return '\u0431';
+            default:
+                return c;
+        }
+    }
+
+    /** A line folded for phrases: each word folded, one space between words. */
+    static String phrase(String text, boolean cyrillic) {
+        StringBuilder b = new StringBuilder(text.length());
+        int i = 0;
+        int n = text.length();
+        while (i < n) {
+            char c = text.charAt(i);
+            if (!Character.isLetterOrDigit(c) && c != '@' && c != '$' && c != '/' && c != '.') {
+                i++;
+                continue;
+            }
+            int end = i;
+            while (end < n) {
+                char d = text.charAt(end);
+                if (!Character.isLetterOrDigit(d) && d != '@' && d != '$' && d != '/' && d != '.') {
+                    break;
+                }
+                end++;
+            }
+            String word = text.substring(i, end);
+            // A dot or a slash at an edge is punctuation, inside it is part of an address.
+            word = trimEdges(word);
+            if (!word.isEmpty()) {
+                if (b.length() > 0) {
+                    b.append(' ');
+                }
+                String f = fold(word, cyrillic);
+                b.append(f);
+            }
+            i = end;
+        }
+        return b.toString();
+    }
+
+    private static String trimEdges(String w) {
+        int a = 0;
+        int b = w.length();
+        while (a < b && (w.charAt(a) == '.' || w.charAt(a) == '/')) {
+            a++;
+        }
+        while (b > a && (w.charAt(b - 1) == '.' || w.charAt(b - 1) == '/')) {
+            b--;
+        }
+        return w.substring(a, b);
+    }
+}

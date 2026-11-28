@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "5 منٹ باقی ہیں",
+  "parental.linkHidden": "[لنک چھپا دیا گیا]",
+  "parental.oneMinuteLeft": "1 منٹ باقی ہے",
+  "parental.scamHidden": "چھپا دیا گیا: دھوکا لگتا ہے",
+  "rejoin.back": "آپ خود بخود ورلڈ میں واپس شامل ہو جائیں گے۔ کچھ دبانے کی ضرورت نہیں۔",
+  "rejoin.closed": "میزبان نے ورلڈ بند کر دیا ہے، یا اس کا سرور بار بار کریش ہو رہا تھا۔ ورلڈ دوبارہ کھلنے پر آپ واپس آ سکتے ہیں۔",
+  "rejoin.closedTitle": "ورلڈ بند ہے",
+  "rejoin.menu": "مینو میں واپس",
+  "rejoin.title": "ورلڈ دوبارہ شروع ہو رہا ہے…",
+  "rejoin.waited": "انتظار: {time}",
+  "rejoin.why": "ورلڈ کا سرور کریش ہو گیا ہے، اور میزبان کا لانچر اسے دوبارہ شروع کر رہا ہے۔",
+  "shot.copied": "کاپی ہو گیا",
+  "shot.copy": "کاپی کریں",
+  "shot.copyHint": "Discord یا Telegram میں پیسٹ کرنے کے لیے اسکرین شاٹ کاپی کریں",
+  "shot.failed": "نہیں ہو سکا",
+  "shot.friend": "دوست کو",
+  "shot.friendHint": "لانچر کے ذریعے دوست کو اسکرین شاٹ بھیجیں",
+  "shot.silent": "لانچر جواب نہیں دے رہا"
+}

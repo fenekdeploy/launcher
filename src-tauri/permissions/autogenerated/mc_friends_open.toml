@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mc-friends-open"
+description = "Enables the mc_friends_open command without any pre-configured scope."
+commands.allow = ["mc_friends_open"]
+
+[[permission]]
+identifier = "deny-mc-friends-open"
+description = "Denies the mc_friends_open command without any pre-configured scope."
+commands.deny = ["mc_friends_open"]

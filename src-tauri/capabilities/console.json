@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "console",
+  "description": "The console window may only read the console journal, set its own title in the interface language, keep itself on top and stop the player's own game and make, open and delete a link to the game's log.",
+  "windows": ["console"],
+  "permissions": [
+    "allow-read-console",
+    "allow-console-stop-game",
+    "allow-preview-log-share",
+    "allow-create-log-share",
+    "allow-delete-log-share",
+    "allow-open-log-share",
+    "core:window:allow-set-title",
+    "core:window:allow-set-always-on-top"
+  ]
+}

@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "Pelancar hanya menggunakan mikrofon untuk panggilan suara dengan rakan anda dan semasa ujian mikrofon.";
+"NSLocalNetworkUsageDescription" = "Pelancar mencari Dunia Minecraft dalam rangkaian rumah anda dan menyambung terus ke Dunia tersebut untuk bermain dan membuat panggilan suara dengan rakan. Internet tetap berfungsi tanpa kebenaran ini.";

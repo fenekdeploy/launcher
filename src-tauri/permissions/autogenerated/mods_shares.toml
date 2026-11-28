@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-shares"
+description = "Enables the mods_shares command without any pre-configured scope."
+commands.allow = ["mods_shares"]
+
+[[permission]]
+identifier = "deny-mods-shares"
+description = "Denies the mods_shares command without any pre-configured scope."
+commands.deny = ["mods_shares"]

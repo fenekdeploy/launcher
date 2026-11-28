@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-save-undelete"
+description = "Enables the save_undelete command without any pre-configured scope."
+commands.allow = ["save_undelete"]
+
+[[permission]]
+identifier = "deny-save-undelete"
+description = "Denies the save_undelete command without any pre-configured scope."
+commands.deny = ["save_undelete"]

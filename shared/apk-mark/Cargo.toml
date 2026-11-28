@@ -1,0 +1,17 @@
+[package]
+name = "apk-mark"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+description = "A short link's code in an APK's signing block: written by the site's download host, read by the launcher on a phone"
+publish = false
+license = "AGPL-3.0-only"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+dbg_macro = "deny"
+print_stdout = "warn"
+todo = "deny"
+unwrap_used = "warn"

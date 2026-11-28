@@ -1,0 +1,26 @@
+[package]
+name = "data-place"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+description = "Whether a folder is a poor place for the launcher's data: a cloud-synced, network or read-only folder"
+publish = false
+license = "AGPL-3.0-only"
+
+[features]
+default = ["system"]
+# Reads the computer's own lists of cloud folders (`Places::of_this_computer`). Without
+# it the crate is plain logic over places the caller gathers.
+system = ["dep:windows-registry"]
+
+# Already in the launcher's lock (0.6.1), where it reads the registry elsewhere.
+[target.'cfg(windows)'.dependencies]
+windows-registry = { version = "0.6.1", optional = true }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+unwrap_used = "deny"

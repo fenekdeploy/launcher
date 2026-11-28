@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-monitor-edit"
+description = "Enables the monitor_edit command without any pre-configured scope."
+commands.allow = ["monitor_edit"]
+
+[[permission]]
+identifier = "deny-monitor-edit"
+description = "Denies the monitor_edit command without any pre-configured scope."
+commands.deny = ["monitor_edit"]

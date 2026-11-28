@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-steam-state"
+description = "Enables the steam_state command without any pre-configured scope."
+commands.allow = ["steam_state"]
+
+[[permission]]
+identifier = "deny-steam-state"
+description = "Denies the steam_state command without any pre-configured scope."
+commands.deny = ["steam_state"]

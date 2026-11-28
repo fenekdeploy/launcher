@@ -1,0 +1,732 @@
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: min(100%, 22rem);
+}
+
+.icon {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-neutral-bg);
+  object-fit: cover;
+}
+
+.cardBody {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.cardTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: var(--font-size-sm);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.source {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-bg);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+}
+
+.subTitle {
+  margin-top: var(--space-4);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+}
+
+/* A description spaced as Modrinth spaces it: a line between blocks, more
+   room above a heading than below it, and margins that collapse. */
+.rich {
+  line-height: var(--line-height);
+  overflow-wrap: anywhere;
+}
+
+.rich :where(p, ul, ol, blockquote, pre, hr, .tableWrap) {
+  margin: 0 0 var(--space-4);
+}
+
+.rich :where(h4, h5, h6) {
+  margin: var(--space-6) 0 var(--space-3);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* Under the panel's own title: the scale's steps, never larger than it. */
+.rich h4 {
+  font-size: var(--font-size-md);
+}
+
+.rich h5 {
+  font-size: var(--font-size-sm);
+}
+
+.rich h6 {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-2);
+}
+
+.rich > :first-child {
+  margin-top: 0;
+}
+
+.rich > :last-child {
+  margin-bottom: 0;
+}
+
+.rich li + li {
+  margin-top: var(--space-1);
+}
+
+.rich li > :where(p, ul, ol) {
+  margin: 0;
+}
+
+.rich hr {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.rich pre {
+  overflow: auto;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-neutral-bg);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+}
+
+.rich code {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+}
+
+.rich blockquote {
+  margin: 0;
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid var(--color-border-strong);
+  color: var(--color-text-muted);
+}
+
+.rich ul,
+.rich ol {
+  padding-inline-start: var(--space-6);
+}
+
+.rich th,
+.rich td {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  text-align: start;
+}
+
+.rich table {
+  border-collapse: collapse;
+}
+
+.tableWrap {
+  overflow: auto;
+}
+
+.inlinePicture {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.contentList,
+.requests,
+.candidates,
+.planList {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.request,
+.contentRow,
+.candidate,
+.planItem {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.contentRow,
+.candidate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* A project's poster, across the top of its card. */
+.banner {
+  flex: 1 0 100%;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 10rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-neutral-bg);
+  object-fit: cover;
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.progress {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.url {
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-neutral-bg);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+/* A request the dialog waits for. */
+.waiting {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+/* The Installed tab in concept A: the modpack the installation came from, the
+   toolbar, then each folder's files as rows in a panel. Logical properties only. */
+.installed {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.packCard {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+  gap: 0.125rem var(--space-3);
+  align-items: center;
+  padding: 0.625rem var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+/* The rows share the list's columns (icon, name, switch, buttons), so the switches and
+   the buttons line up from row to row. The edge columns size to their content, so they
+   take in the rows' padding; the list's negative margin lines the icons up with the
+   panel's title. */
+.items {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 calc(-1 * var(--space-3));
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  row-gap: 0.125rem;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+}
+
+.item:hover {
+  background: var(--color-hover);
+}
+
+.packIcon,
+.itemIcon {
+  grid-row: 1 / span 2;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.packIcon {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+}
+
+.itemName {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-inline-size: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.itemVersion {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.itemMeta {
+  grid-column: 2;
+  min-inline-size: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+/* The switch and the buttons: cells of the row while there is room beside the name. */
+.itemControls {
+  display: contents;
+}
+
+.itemSwitch {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+
+.itemActions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: -2;
+  grid-row: 1 / span 2;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* "Checking what needs it…" and the question, under the name. */
+.itemWide {
+  grid-column: 2 / -1;
+  margin: var(--space-1) 0 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.toolbarStatus {
+  margin: 0;
+  margin-inline-start: auto;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Without room beside the name, the switch and the buttons go under it, in one line. */
+@container catalog (max-width: 46rem) {
+  .items {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .itemControls {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 2;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .itemSwitch,
+  .itemControls .itemActions,
+  .packCard .itemActions {
+    grid-column: auto;
+    grid-row: auto;
+    justify-content: flex-start;
+  }
+
+  .packCard .itemActions {
+    grid-column: 2 / -1;
+  }
+}
+
+/* A pack's code (ShareCodeDialog): large, left to right in every language. */
+.shareCard {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.shareCard > p {
+  margin: 0;
+}
+
+.shareCode {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: var(--color-text);
+  user-select: all;
+}
+
+.shareInline {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.shareFind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.shareInput {
+  inline-size: 12rem;
+  font-family: var(--font-mono);
+}
+
+.shareList {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shareRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+}
+
+.shareTitle {
+  flex: 1 1 10rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.shareActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* What another version of a pack changes (stage 3). */
+.changes {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.changes p {
+  margin: 0;
+}
+
+.changesGame {
+  font-weight: 600;
+}
+
+.changesMore > summary {
+  inline-size: fit-content;
+  color: var(--color-accent-text);
+  cursor: pointer;
+}
+
+.changesMore[open] {
+  max-block-size: 18rem;
+  overflow-y: auto;
+}
+
+.changesGroup .subTitle {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--font-size-sm);
+}
+
+.changesList {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.changesRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.changesIcon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+  object-fit: cover;
+}
+
+.changesName {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  min-inline-size: 0;
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+/* "Installed by" (stage 5): a friend's nick and version on one side, "Remove" on the other. */
+/* A jar's problem with the catalog's mod that puts it right (FixableProblems). */
+.problemRow {
+  margin-block: var(--space-1);
+}
+
+.problemRow > button {
+  display: flex;
+  inline-size: fit-content;
+  margin-block-start: var(--space-1);
+}
+
+.problemActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+/* "Invite friends" by the code (stage 6): the window's button, with its icon. */
+.inviteFriends {
+  gap: var(--space-2);
+}
+
+.members {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.membersList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.memberRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding: var(--space-1) var(--space-2);
+}
+
+.memberRow + .memberRow {
+  border-block-start: 1px solid var(--color-border);
+}
+
+.memberName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.members p {
+  margin: 0;
+}
+
+.packAuto {
+  margin-block-start: var(--space-3);
+}
+
+/* "Update without asking" under the pack's line. */
+.packCardWide {
+  grid-column: 2 / -1;
+  margin-block-start: var(--space-1);
+  font-size: var(--font-size-sm);
+}
+
+/* "Pack mods": a tick, the icon and the name in each row; the list scrolls
+   under the search and above the count. */
+.pick {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.pickSearch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.pickSearch input {
+  flex: 1;
+}
+
+.pickList {
+  display: grid;
+  gap: var(--space-3);
+  max-block-size: min(26rem, 55vh);
+  overflow-y: auto;
+  padding-inline-end: var(--space-1);
+}
+
+.pickHeading {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.pickItems {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 0 var(--space-3);
+  margin: 0 calc(-1 * var(--space-3));
+  padding: 0;
+  list-style: none;
+}
+
+.pickItems .item {
+  padding-block: var(--space-1);
+}
+
+.pickTick {
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.pickIcon {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.pickName {
+  min-inline-size: 0;
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.pickItems .itemWide {
+  grid-column: 3;
+}
+
+.pickFold {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 2rem;
+  margin-block-start: var(--space-1);
+  margin-inline-start: calc(-1 * var(--space-2));
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pickFold:hover {
+  background: var(--color-hover);
+}
+
+.pickCount {
+  margin-inline-end: auto;
+}
+
+/* "212 mods · Choose" under the installation's name. */
+.pickLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+/* A pinned file's mark beside its version. */
+.itemPin {
+  display: inline-flex;
+  color: var(--color-text-muted);
+}
+
+/* A modpack's graphics for each side: a name, then its choice. */
+.graphicsRows {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+}

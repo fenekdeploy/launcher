@@ -1,0 +1,191 @@
+/* Key-binding conflicts: the line on the installation page and its list. */
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  min-inline-size: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+
+.icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.125rem;
+  block-size: 2.125rem;
+  border-radius: var(--radius-md);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.title {
+  display: grid;
+  flex: 1 1 14rem;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.title strong {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.dialog {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.dialog > p {
+  margin: 0;
+}
+
+.groups,
+.rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.groups {
+  gap: var(--space-3);
+}
+
+/* One key: its cap and "Not in the way", then the actions on it. */
+.group {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Every action, and the "is taken" block under one, stand the same step apart. */
+.rows {
+  gap: var(--space-3);
+}
+
+.row {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  min-inline-size: 0;
+}
+
+.action {
+  display: grid;
+  flex: 1 1 12rem;
+  gap: 2px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A mod's name keeps its own direction and the line's alignment. */
+.action > span {
+  unicode-bidi: isolate;
+}
+
+.buttons,
+.catching,
+.takenButtons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* A key as it looks on the keyboard: a raised cap with its edge under it. */
+.cap {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-inline-size: 2.25rem;
+  block-size: 2.25rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-block-end-width: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  /* The key's name reads the same right to left. */
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* "Press a key": waits for the next key or mouse button. */
+.catcher {
+  min-block-size: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.catcher:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* "B is taken" and its two answers, as one block apart from the rows around it. */
+.taken {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-bg);
+}
+
+.takenText {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-warning-text);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.takenText svg {
+  flex: none;
+  transform: translateY(3px);
+}
+
+.foot {
+  display: flex;
+  justify-content: flex-start;
+}

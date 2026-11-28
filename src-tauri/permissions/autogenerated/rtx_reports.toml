@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-rtx-reports"
+description = "Enables the rtx_reports command without any pre-configured scope."
+commands.allow = ["rtx_reports"]
+
+[[permission]]
+identifier = "deny-rtx-reports"
+description = "Denies the rtx_reports command without any pre-configured scope."
+commands.deny = ["rtx_reports"]

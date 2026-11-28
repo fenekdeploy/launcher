@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-stats-tab"
+description = "Enables the stats_tab command without any pre-configured scope."
+commands.allow = ["stats_tab"]
+
+[[permission]]
+identifier = "deny-stats-tab"
+description = "Denies the stats_tab command without any pre-configured scope."
+commands.deny = ["stats_tab"]

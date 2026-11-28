@@ -1,0 +1,76 @@
+/* Settings → Privacy: what is counted beside what is never taken. */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--space-4) var(--space-6);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.column {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+
+.columnTitle {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.lines {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.mark {
+  display: inline-flex;
+  flex: none;
+  margin-block-start: 1px;
+}
+
+.yes {
+  color: var(--color-accent-text);
+}
+
+.no {
+  color: var(--color-text-muted);
+}
+
+/* Only daily totals … beside What is sent, wrapping under it when there is no room. */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+/* The install ID and the button that renews it. */
+.idRow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+/* Discord status: what more it names, under the main switch. */
+.more {
+  display: grid;
+  gap: var(--space-3);
+  padding-block-start: var(--space-3);
+  padding-inline-start: var(--space-6);
+  border-block-start: 1px solid var(--color-border-soft);
+}

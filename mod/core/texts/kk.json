@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "5 минут қалды",
+  "parental.linkHidden": "[сілтеме жасырылған]",
+  "parental.oneMinuteLeft": "1 минут қалды",
+  "parental.scamHidden": "Жасырылған: алаяқтыққа ұқсайды",
+  "rejoin.back": "Әлемге автоматты түрде қайта қосыласыз. Ештеңе басудың қажеті жоқ.",
+  "rejoin.closed": "Иесі әлемді жапты немесе сервер тым жиі істен шықты. Әлем қайта ашылғанда оралуға болады.",
+  "rejoin.closedTitle": "Әлем жабық",
+  "rejoin.menu": "Мәзірге",
+  "rejoin.title": "Әлем қайта іске қосылуда…",
+  "rejoin.waited": "Күткен уақыт: {time}",
+  "rejoin.why": "Әлемнің сервері істен шықты, иесінің лаунчері оны қайта іске қосып жатыр.",
+  "shot.copied": "Көшірілді",
+  "shot.copy": "Көшіру",
+  "shot.copyHint": "Discord не Telegram-ға қою үшін скриншотты көшіру",
+  "shot.failed": "Болмады",
+  "shot.friend": "Досқа",
+  "shot.friendHint": "Скриншотты досқа лаунчер арқылы жіберу",
+  "shot.silent": "Лаунчер жауап бермеді"
+}

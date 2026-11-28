@@ -1,0 +1,1719 @@
+import { Loading } from '../../components/Loading';
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { Button } from '../../components/Button';
+import { Icon } from '../../components/Icon';
+import { Notice } from '../../components/Notice';
+import { Screen } from '../../components/Screen';
+import type {
+  BasedOn,
+  CatalogEntry,
+  CatalogReportReason,
+  Closet,
+  McPerson,
+  McSkinProblem,
+  McSkinSource,
+  PickedTexture,
+  ProfileRef,
+  SkinKind,
+  SkinsProblem,
+  WardrobeChange,
+  WardrobeItem,
+  WardrobeSet,
+} from '../../lib/contracts';
+import { ipc, skinsProblem } from '../../lib/ipc';
+import { markStep } from '../../lib/onboarding';
+import { strings } from '../../lib/strings';
+import { shortWhen } from '../../lib/time';
+import { ByNick } from './ByNick';
+import { Catalog } from './Catalog';
+import { Create, type CreateStart, type CreateTrial } from './Create';
+import { launcherCreate } from './launcherCreate';
+import { catalogAuthor, catalogWardrobeName, licenseName, sentProblemText } from './catalogEntries';
+import { type Draft, durationsToSend, newDraft, pickedOf, trialTexture } from './draft';
+import { type EditorStart, SkinEditor } from './editor/SkinEditor';
+import { type AnimationImport, IMPORT_MAX_BYTES } from './editor/animated';
+import { loadPicture, openImage, readDataUrl } from './editor/io';
+import { NewSkin } from './NewSkin';
+import { MinecraftTab } from './MinecraftTab';
+import { TryBar } from './TryBar';
+import {
+  firstMcAccount,
+  mcProblemText,
+  mcSkinProblem,
+  shrinksForMinecraft,
+  wearInMinecraft,
+} from './minecraft';
+import { ownSkinChanged } from './ownSkin';
+import { SendToCatalog, type ToSend } from './SendToCatalog';
+import { type Outfit, SkinStage } from './SkinStage';
+import styles from './Skins.module.css';
+import { type Texture, cutFrames, loadImage, looksSlim } from './textures';
+import { PICKED_NAME } from './fixFile';
+import { pickFixed, takeFixed } from './takeFixed';
+import { useTextures } from './useTextures';
+import { Picture, UploadCard, WardrobeCard } from './WardrobeCard';
+import {
+  type Trial,
+  type WardrobeSort,
+  type WardrobeTab,
+  WARDROBE_SORTS,
+  WARDROBE_TABS,
+  chipsOf,
+  closetOf,
+  displayName,
+  isTried,
+  room,
+  sameTexture,
+  sortedEntries,
+  textureOf,
+  toggleItem,
+  toggleSet,
+  trialChanges,
+  trialPieces,
+  blockedLine,
+  uploadsLine,
+  wardrobeName,
+} from './closet';
+
+/** The largest file the core imports (a GIF or APNG before it becomes a strip). */
+const DROP_MAX_BYTES = 8 * 1024 * 1024;
+/** Files that can be dropped: the core checks what they really are. */
+
+/** The wardrobe's tabs, the catalog's and "Create", in their order. */
+type Tab = WardrobeTab | 'catalog' | 'create' | 'minecraft';
+const TABS: readonly Tab[] = [...WARDROBE_TABS, 'catalog', 'create', 'minecraft'];
+
+/** The hashes whose pictures the screen shows: the character's first (and what is
+ * tried on from the catalog), then the tab's cards in their order, then the rest. */
+function picturesWanted(
+  closet: Closet,
+  tab: WardrobeTab,
+  sort: WardrobeSort,
+  fromCatalog: CatalogEntry | null,
+): string[] {
+  const hashes: string[] = [];
+  const add = (texture: { hash: string } | null) => {
+    if (texture !== null) hashes.push(texture.hash);
+  };
+  if (fromCatalog !== null) add(fromCatalog.texture);
+  add(closet.worn.skin);
+  add(closet.worn.cape);
+  const items = closet.items.filter((item) => item.kind === tab);
+  for (const item of sortedEntries(items, sort)) add(item.texture);
+  if (tab === 'set') {
+    for (const set of sortedEntries(closet.sets, sort)) {
+      add(set.skin);
+      add(set.cape);
+    }
+  }
+  for (const item of closet.items) add(item.texture);
+  for (const set of closet.sets) {
+    add(set.skin);
+    add(set.cape);
+  }
+  return hashes;
+}
+
+interface Props {
+  /** The launcher account's nick, over the character's head. */
+  nick: string;
+  /** A file tried on before the account was signed in, kept by the core as a picked
+   * one: the wardrobe opens on its screen. */
+  picked?: PickedTexture | null | undefined;
+  /** A catalog entry tried on before the account was signed in: the wardrobe opens
+   * on the catalog with it tried on. */
+  entry?: CatalogEntry | null | undefined;
+  /** The picked file or entry is open, so it is not opened again. */
+  onPickedOpened?: (() => void) | undefined;
+  /** The screen's one-time hint, under the head. */
+  hint?: ReactNode;
+  /** The saved Microsoft accounts, whose skin in Minecraft itself can change. */
+  mcAccounts?: readonly McPerson[];
+  /** Who the launcher plays as: the Microsoft account changes go to first. */
+  played?: ProfileRef | null;
+}
+
+/**
+ * The Skins tab for a signed-in launcher account (board A-Wardrobe): the
+ * character on the left; on the right the wardrobe the account keeps on every computer,
+ * skins, capes and sets to try on and wear (never an upload), and new ones from a file
+ * or another player's nick, looked at on their own screen (board A-SkinNew).
+ */
+export function Wardrobe({
+  nick,
+  picked: handed = null,
+  entry: handedEntry = null,
+  onPickedOpened,
+  hint,
+  mcAccounts = [],
+  played = null,
+}: Props) {
+  const s = strings.accounts.skins;
+  const w = s.wardrobe;
+  const [closet, setCloset] = useState<Closet | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<SkinsProblem | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  const [tab, setTab] = useState<WardrobeTab>(handedEntry?.kind ?? 'skin');
+  const [sort, setSort] = useState<WardrobeSort>('worn');
+  const [trial, setTrial] = useState<Trial | null>(null);
+  /** The catalog's tab is open (the closet's tab stays what it was). */
+  const [catalogOpen, setCatalogOpen] = useState(handedEntry !== null);
+  /** What is tried on from the catalog, instead of a trial of the wardrobe's. */
+  const [fromCatalog, setFromCatalog] = useState<CatalogEntry | null>(handedEntry);
+  /** "Create" is open, and has been (it keeps its variants from one visit to the next). */
+  const [createOpen, setCreateOpen] = useState(false);
+  const [createSeen, setCreateSeen] = useState(false);
+  /** The "Minecraft" tab is open. */
+  const [mcOpen, setMcOpen] = useState(false);
+  /** What the Minecraft tab shows on the character: worn there now, or a skin it wore. */
+  const [mcOutfit, setMcOutfit] = useState<Outfit | null>(null);
+  /** The Microsoft account whose Minecraft skin changes. */
+  const [mcChosen, setMcChosen] = useState<string | null>(() => firstMcAccount(mcAccounts, played));
+  /** Counts changes made from the try bars, for the "Minecraft" tab to ask again. */
+  const [mcChanges, setMcChanges] = useState(0);
+  const [mcProblem, setMcProblem] = useState<McSkinProblem | null>(null);
+  const mcAccount =
+    mcAccounts.find((a) => a.id === mcChosen) ??
+    mcAccounts.find((a) => a.id === firstMcAccount(mcAccounts, played)) ??
+    null;
+  /** "Similar" of a kept skin, handed to "Create". */
+  const [createStart, setCreateStart] = useState<CreateStart | null>(null);
+  /** What is tried on from "Create", drawn here. */
+  const [fromCreate, setFromCreate] = useState<CreateTrial | null>(null);
+  /** What is being sent to the catalog: its dialog is open. */
+  const [toSend, setToSend] = useState<ToSend | null>(null);
+  /** The report's reasons are open for what is tried on from the catalog. */
+  const [reporting, setReporting] = useState(false);
+  const [draft, setDraft] = useState<Draft | null>(() => {
+    const picked = handed === null ? null : pickedOf(handed);
+    return picked === null
+      ? null
+      : newDraft(picked, picked.kind === 'skin' && picked.slim === true);
+  });
+  /** The by-nick panel: what it takes first, and a count that opens it anew. */
+  const [byNick, setByNick] = useState<{ kind: SkinKind; opened: number } | null>(null);
+  const [toHeading, setToHeading] = useState(0);
+  /** The editor (stage 4): open with a skin, or with null for a new one. */
+  const [editing, setEditing] = useState<{
+    start: EditorStart | null;
+    /** The catalog entry it is made from: a remix names both authors. */
+    basedOn: BasedOn | null;
+  } | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const tabs = useRef<HTMLDivElement>(null);
+  const byNickButton = useRef<HTMLButtonElement>(null);
+  /** What had the focus when an action started, to give it back if the action moved
+   * or removed it. */
+  const focusBack = useRef<HTMLElement | null>(null);
+  /** Counts the by-nick panel's openings and closings: an answer to a panel since closed
+   * or opened again is not opened. */
+  const byNickAsk = useRef(0);
+  const tabsId = useId();
+  const sortId = useId();
+
+  const urls = useTextures(closet === null ? [] : picturesWanted(closet, tab, sort, fromCatalog));
+
+  useEffect(() => {
+    let live = true;
+    ipc
+      .skinsWardrobe()
+      .then((answer: unknown) => {
+        if (!live) return;
+        const read = closetOf(answer);
+        if (read === null) setProblem('server');
+        else setCloset(read);
+      })
+      .catch((e: unknown) => {
+        if (live) setProblem(skinsProblem(e));
+      })
+      .finally(() => {
+        if (live) setLoading(false);
+      });
+    return () => {
+      live = false;
+    };
+  }, [attempt]);
+
+  // The handed file is open now: it is not opened again on the next visit.
+  useEffect(() => {
+    if (handed !== null || handedEntry !== null) onPickedOpened?.();
+  }, [handed, handedEntry, onPickedOpened]);
+
+  // A new view (the new skin's screen, or back to the wardrobe) starts at its title.
+  useEffect(() => {
+    if (toHeading > 0) heading.current?.focus();
+  }, [toHeading]);
+
+  // An action that moved the focused card keeps its focus; one that removed it (or
+  // closed the fitting) sends it to the tab shown.
+  useLayoutEffect(() => {
+    const was = focusBack.current;
+    if (was === null || busy) return;
+    focusBack.current = null;
+    const active = document.activeElement;
+    if (active !== null && active !== document.body) return;
+    if (was.isConnected) was.focus();
+    else tabs.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
+  }, [closet, trial, fromCatalog, fromCreate, busy]);
+
+  // A picked skin's arms: what the file looks like it has (one taken by nick comes
+  // with its owner's).
+  const guessSrc =
+    draft !== null && draft.picked.kind === 'skin' && draft.picked.slim === null
+      ? draft.picked.preview
+      : null;
+  useEffect(() => {
+    if (guessSrc === null) return;
+    let live = true;
+    loadImage(guessSrc)
+      .then((image) => {
+        if (!live) return;
+        setDraft((old) => {
+          if (old?.picked.preview !== guessSrc) return old;
+          const [first] = cutFrames(image, trialTexture(old));
+          if (first === undefined) return old;
+          const slim = looksSlim(first);
+          return { ...old, slim, slimGuess: slim };
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [guessSrc]);
+
+  const remember = () => {
+    const active = document.activeElement;
+    focusBack.current = active instanceof HTMLElement && active !== document.body ? active : null;
+  };
+
+  const start = () => {
+    setBusy(true);
+    setDone(null);
+    setProblem(null);
+    setMcProblem(null);
+  };
+
+  /** Puts a skin on in Minecraft itself; whether it went. `source` may prepare
+   * the core's picked file first. */
+  const wearMc = async (
+    source: McSkinSource | (() => Promise<McSkinSource>),
+    line?: string,
+  ): Promise<boolean> => {
+    if (busy || mcAccount === null) return false;
+    remember();
+    start();
+    try {
+      const named = typeof source === 'function' ? await source() : source;
+      const worn = await wearInMinecraft(mcAccount, mcAccounts.length > 1, named);
+      setMcChanges((n) => n + 1);
+      setDone(line ?? worn.line);
+      return true;
+    } catch (e) {
+      setMcProblem(mcSkinProblem(e));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** Opens a picked or taken file on its own screen. */
+  const begin = (answer: PickedTexture | null) => {
+    if (answer === null) return;
+    const picked = pickedOf(answer);
+    if (picked === null) {
+      setProblem('server');
+      return;
+    }
+    const slim = picked.kind === 'skin' && (picked.slim ?? closet?.worn.skin?.slim ?? false);
+    setDraft(newDraft(picked, slim));
+    setByNick(null);
+    setTrial(null);
+    setFromCatalog(null);
+    setFromCreate(null);
+    setToHeading((n) => n + 1);
+  };
+
+  const pick = async (kind: SkinKind) => {
+    start();
+    try {
+      begin(
+        await pickFixed(
+          kind,
+          kind === 'skin' ? strings.windowTitles.pickSkin : strings.windowTitles.pickCape,
+        ),
+      );
+    } catch (e) {
+      setProblem(skinsProblem(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** The file dropped on a tab's first card, read by the core. */
+  const take = async (kind: SkinKind) => {
+    start();
+    try {
+      const [file] = await ipc.droppedFiles(DROP_MAX_BYTES, 0);
+      if (file === undefined) return;
+      if (!PICKED_NAME.test(file.name)) {
+        setProblem('bad_png');
+        return;
+      }
+      if (file.data === null) {
+        setProblem('too_large');
+        return;
+      }
+      begin(await takeFixed(kind, file.name, file.data));
+    } catch (e) {
+      setProblem(skinsProblem(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const openByNick = (kind: SkinKind) => {
+    byNickAsk.current += 1;
+    setByNick((old) => ({ kind, opened: (old?.opened ?? 0) + 1 }));
+  };
+
+  const closeByNick = () => {
+    byNickAsk.current += 1;
+    setByNick(null);
+  };
+
+  /** Asks what a nick wears and opens it; the screen waits meanwhile, so nothing else is
+   * picked while the core keeps the answer as this kind's file. */
+  const takeByNick = async (kind: SkinKind, nick: string): Promise<SkinsProblem | null> => {
+    if (busy) return null;
+    const ask = byNickAsk.current;
+    start();
+    try {
+      const answer: unknown = await ipc.skinsByNick(kind, nick);
+      if (ask !== byNickAsk.current) return null;
+      const picked = pickedOf(answer);
+      if (picked === null) return 'server';
+      begin(picked);
+      return null;
+    } catch (e) {
+      return ask === byNickAsk.current ? skinsProblem(e) : null;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** Sends a change; the wardrobe as it is then. */
+  const change = async (next: WardrobeChange, message: string | null): Promise<boolean> => {
+    if (busy) return false;
+    remember();
+    start();
+    try {
+      const read = closetOf(await ipc.skinsWardrobeChange(next));
+      if (read === null) {
+        setProblem('server');
+        return false;
+      }
+      setCloset(read);
+      if (next.action === 'wear' || next.action === 'catalogWear') {
+        ownSkinChanged();
+        markStep('skin');
+      }
+      setDone(message);
+      return true;
+    } catch (e) {
+      setProblem(skinsProblem(e));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** "Wear everywhere": Minecraft first (a picked file is gone from the core once the
+   * launcher uploads it), then the launcher; nothing more when Minecraft refused. */
+  const wearEverywhere = async (
+    source: McSkinSource | (() => Promise<McSkinSource>),
+    launcher: () => Promise<boolean>,
+  ) => {
+    if (busy || !(await wearMc(source))) return;
+    if (await launcher()) setDone(s.minecraft.wornEverywhere);
+  };
+
+  /** Why the last report did not go, in the catalog's words. */
+  const [reportProblem, setReportProblem] = useState<string | null>(null);
+
+  /** Reports what is tried on from the catalog: someone else's work, or a picture
+   * not fit to show. */
+  const reportEntry = async (entry: CatalogEntry, reason: CatalogReportReason) => {
+    if (busy) return;
+    remember();
+    start();
+    setReportProblem(null);
+    try {
+      await ipc.skinsCatalogReport(entry.id, reason);
+      setReporting(false);
+      setDone(s.catalog.report.sent);
+    } catch (e) {
+      setReportProblem(sentProblemText(skinsProblem(e), 'report'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const takeOff = async (kind: SkinKind) => {
+    if (busy || closet === null) return;
+    remember();
+    start();
+    try {
+      const read = closetOf({ ...closet, worn: await ipc.skinsRemove(kind) });
+      if (read === null) {
+        setProblem('server');
+        return;
+      }
+      setCloset(read);
+      ownSkinChanged();
+      setDone(kind === 'skin' ? s.skinRemoved : s.capeRemoved);
+    } catch (e) {
+      setProblem(skinsProblem(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** Puts on what is tried on: from the wardrobe, so never an upload. */
+  const wearTrial = async (): Promise<boolean> => {
+    if (busy || closet === null) return false;
+    const changes = trialChanges(closet, trial);
+    remember();
+    start();
+    let latest = closet;
+    let failed = false;
+    try {
+      for (const next of changes) {
+        const read = closetOf(await ipc.skinsWardrobeChange(next));
+        if (read === null) {
+          setProblem('server');
+          failed = true;
+          break;
+        }
+        latest = read;
+      }
+    } catch (e) {
+      setProblem(skinsProblem(e));
+      failed = true;
+    } finally {
+      setBusy(false);
+    }
+    if (latest !== closet) {
+      setCloset(latest);
+      ownSkinChanged();
+      markStep('skin');
+    }
+    if (!failed) {
+      setTrial(null);
+      setDone(w.worn);
+    }
+    return !failed;
+  };
+
+  /** Wears or keeps what is tried on from the catalog: never an upload. */
+  const takeFromCatalog = async (wear: boolean): Promise<boolean> => {
+    if (fromCatalog === null) return false;
+    const done = await change(
+      wear
+        ? { action: 'catalogWear', id: fromCatalog.id }
+        : { action: 'catalogKeep', id: fromCatalog.id, name: catalogWardrobeName(fromCatalog) },
+      wear ? w.worn : w.kept,
+    );
+    if (done) setFromCatalog(null);
+    return done;
+  };
+
+  /** Keeps the new file in the wardrobe, and wears it if asked (an upload either way). */
+  const keepDraft = async (wear: boolean): Promise<boolean> => {
+    if (draft === null) return false;
+    const frameMs = durationsToSend(draft);
+    const name = wardrobeName(draft.name);
+    if (frameMs === undefined || name === null) return false;
+    const { kind } = draft.picked;
+    const ok = await keepPicked(kind, kind === 'skin' && draft.slim, frameMs, name, wear);
+    if (!ok) return false;
+    setDraft(null);
+    setToHeading((n) => n + 1);
+    return true;
+  };
+
+  /** What is tried on from "Create", drawn by the core into the picked file for
+   * Minecraft. */
+  const createdSource = (made: CreateTrial) => async (): Promise<McSkinSource> => {
+    const name = wardrobeName(made.title ?? '') || (wardrobeName(s.create.defaultName) ?? '');
+    await ipc.skinsCreateTake(made.recipe, name, made.finish ?? null);
+    return { from: 'picked', slim: made.recipe.arms === 'slim' };
+  };
+
+  /** Keeps what is tried on from "Create": drawn again by the core into the picked
+   * file, then an upload like any other. */
+  const keepCreated = async (wear: boolean): Promise<boolean> => {
+    if (fromCreate === null) return false;
+    // The model's name when there is one and it may be a wardrobe name.
+    const name = wardrobeName(fromCreate.title ?? '') || (wardrobeName(s.create.defaultName) ?? '');
+    const { recipe } = fromCreate;
+    const ok = await keepPicked('skin', recipe.arms === 'slim', null, name, wear, async () => {
+      await ipc.skinsCreateTake(recipe, name, fromCreate.finish ?? null);
+    });
+    if (ok) setFromCreate(null);
+    return ok;
+  };
+
+  /** Opens a skin in the editor: one from the wardrobe, from "Create", from the
+   * catalog (a remix, `basedOn`), or none. */
+  const openEditor = async (
+    src: string | null,
+    name: string,
+    basedOn: BasedOn | null = null,
+    frameMs: readonly number[] | null = null,
+  ) => {
+    setProblem(null);
+    if (src === null) {
+      setEditing({ start: null, basedOn: null });
+      setToHeading((n) => n + 1);
+      return;
+    }
+    try {
+      const opened = openImage(await loadPicture(src));
+      if (opened === null) {
+        setProblem('bad_png');
+        return;
+      }
+      const notes = (['legacy', 'shrunk'] as const).filter((n) => opened[n]);
+      setEditing({
+        start: {
+          picture: opened.picture,
+          frames: opened.frames,
+          frameMs,
+          slim: opened.slim,
+          name,
+          notes,
+        },
+        basedOn,
+      });
+      setToHeading((n) => n + 1);
+    } catch {
+      setProblem('bad_png');
+    }
+  };
+
+  /** Keeps (and wears, if asked) what the editor made: taken in as a dropped file. */
+  const keepEdited = async (
+    png: string,
+    name: string,
+    slim: boolean,
+    wear: boolean,
+    frameMs: number[] | null,
+  ) => {
+    const kept = wardrobeName(name) || (wardrobeName(s.editor.defaultName) ?? '');
+    const data = png.slice(png.indexOf(',') + 1);
+    const basedOn = editing?.basedOn?.id ?? null;
+    const ok = await keepPicked('skin', slim, frameMs, kept, wear, async () => {
+      await ipc.skinsTake('skin', 'editor.png', data, basedOn);
+    });
+    if (!ok) return;
+    setEditing(null);
+    setToHeading((n) => n + 1);
+  };
+
+  /** A GIF or animated PNG opened in the editor, read by the core's import (the
+   * file it picks is taken again when the editor saves). */
+  const importAnimation: AnimationImport = async (file) => {
+    if (file.size > IMPORT_MAX_BYTES) throw new Error('too large');
+    const url = await readDataUrl(file);
+    const picked = await ipc.skinsTake(
+      'skin',
+      file.name.slice(0, 128),
+      url.slice(url.indexOf(',') + 1),
+    );
+    const thinned = picked.notes.find((n) => n.kind === 'everyNth');
+    return {
+      png: picked.preview,
+      frameMs: picked.frameMs,
+      from: thinned?.kind === 'everyNth' ? thinned.from : picked.frames,
+    };
+  };
+
+  const downloadEdited = async (png: string, name: string) => {
+    try {
+      await ipc.skinsSaveTexture(
+        'skin',
+        png.slice(png.indexOf(',') + 1),
+        name,
+        strings.windowTitles.saveSkinFile,
+      );
+    } catch (e) {
+      setProblem(skinsProblem(e));
+    }
+  };
+
+  /** Uploads the picked file to keep, or to wear and keep; whether it went. */
+  const keepPicked = async (
+    kind: SkinKind,
+    slim: boolean,
+    frameMs: number[] | null,
+    name: string,
+    wear: boolean,
+    prepare?: () => Promise<void>,
+  ): Promise<boolean> => {
+    if (busy || closet === null) return false;
+    const space = room(closet, kind);
+    start();
+    try {
+      if (prepare !== undefined) await prepare();
+      let next: Closet | null;
+      let message: string = w.kept;
+      if (!wear) {
+        next = closetOf(await ipc.skinsKeep(kind, slim, frameMs, name));
+      } else {
+        // Worn first: the upload is what counts; keeping what is worn is not one.
+        next = closetOf({ ...closet, worn: await ipc.skinsUpload(kind, slim, frameMs) });
+        ownSkinChanged();
+        markStep('skin');
+        message = w.worn;
+        if (next !== null && space.count < space.limit) {
+          try {
+            const kept = closetOf(
+              await ipc.skinsWardrobeChange({ action: 'keepWorn', kind, name }),
+            );
+            if (kept !== null) next = kept;
+            else message = s.newSkin.wornNotSaved;
+          } catch (e) {
+            message = s.newSkin.wornNotSaved;
+            setProblem(skinsProblem(e));
+          }
+        }
+      }
+      if (next === null) {
+        setProblem('server');
+        return false;
+      }
+      setCloset(next);
+      setTab(kind);
+      setDone(message);
+      return true;
+    } catch (e) {
+      setProblem(skinsProblem(e));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // One status region for every view, so a message that comes with a new view (a skin
+  // kept, back in the wardrobe) is said, not mounted with it.
+  const status = (
+    <p role="status" className={styles.visuallyHidden}>
+      {done}
+    </p>
+  );
+
+  // The head's actions show while the wardrobe loads too, so the title stays where it is.
+  const headActions = (
+    <>
+      <span className={styles.accountChip} dir="auto">
+        {w.account({ nick })}
+      </span>
+      <Button
+        aria-disabled={closet === null || undefined}
+        onClick={() => {
+          if (closet !== null) void openEditor(null, '');
+        }}
+      >
+        <Icon name="edit" size={18} />
+        {s.editor.open}
+      </Button>
+      <Button
+        ref={byNickButton}
+        aria-expanded={byNick !== null}
+        aria-disabled={closet === null || undefined}
+        onClick={() => {
+          if (closet === null) return;
+          if (byNick === null) openByNick(tab === 'cape' ? 'cape' : 'skin');
+          else closeByNick();
+        }}
+      >
+        <Icon name="search" size={18} />
+        {w.byNick}
+      </Button>
+    </>
+  );
+
+  if (closet === null) {
+    return (
+      <>
+        <Screen title={strings.nav.skins} headingRef={heading} actions={headActions}>
+          {loading ? (
+            <Loading label={s.loading} />
+          ) : (
+            <div className={styles.signIn}>
+              <Notice tone="warning">{s.problems[problem ?? 'server']}</Notice>
+              <Button
+                onClick={() => {
+                  setLoading(true);
+                  setProblem(null);
+                  setAttempt((n) => n + 1);
+                }}
+              >
+                {w.retry}
+              </Button>
+            </div>
+          )}
+        </Screen>
+        {status}
+      </>
+    );
+  }
+
+  const textureFor = (kind: SkinKind, piece: Closet['worn']['skin']) =>
+    textureOf(kind, piece, piece === null ? undefined : urls.get(piece.hash));
+  const worn: Outfit = {
+    skin: textureFor('skin', closet.worn.skin),
+    cape: textureFor('cape', closet.worn.cape),
+  };
+
+  if (draft !== null) {
+    const space = room(closet, draft.picked.kind);
+    return (
+      <>
+        <NewSkin
+          draft={draft}
+          worn={worn}
+          nick={nick}
+          uploads={closet.worn.uploads}
+          full={space.count >= space.limit}
+          busy={busy}
+          problem={problem}
+          headingRef={heading}
+          onChange={setDraft}
+          onCancel={() => {
+            setDraft(null);
+            setProblem(null);
+            setToHeading((n) => n + 1);
+          }}
+          onKeep={() => void keepDraft(false)}
+          onKeepAndWear={() => void keepDraft(true)}
+          minecraft={
+            mcAccount === null
+              ? null
+              : {
+                  problem: mcProblem === null ? null : mcProblemText(mcProblem),
+                  onWear: () => void wearMc({ from: 'picked', slim: draft.slim }),
+                  onEverywhere: () =>
+                    void wearEverywhere({ from: 'picked', slim: draft.slim }, () =>
+                      keepDraft(true),
+                    ),
+                }
+          }
+        />
+        {status}
+      </>
+    );
+  }
+
+  if (editing !== null) {
+    return (
+      <>
+        <Screen
+          title={s.editor.title}
+          headingRef={heading}
+          back={
+            <button
+              type="button"
+              className={styles.back}
+              aria-disabled={busy || undefined}
+              onClick={() => {
+                if (busy) return;
+                setEditing(null);
+                setProblem(null);
+                setToHeading((n) => n + 1);
+              }}
+            >
+              <Icon name="back" size={18} className={styles.mirror} />
+              {s.editor.back}
+            </button>
+          }
+        >
+          {editing.basedOn !== null && (
+            <div className={styles.remixNote}>
+              <p className={styles.tryTitle} dir="auto">
+                {s.editor.remixOf({ title: editing.basedOn.title })}
+              </p>
+              <BaseCredit base={editing.basedOn} />
+              <p className={styles.hint}>{s.editor.remixRule}</p>
+            </div>
+          )}
+          <SkinEditor
+            texts={s.editor}
+            start={editing.start}
+            busy={busy}
+            message={problem === null ? null : { tone: 'danger', text: s.problems[problem] }}
+            time={(at) => shortWhen(new Date(at).toISOString())}
+            onDownload={(png, name) => void downloadEdited(png, name)}
+            onImport={importAnimation}
+            onSave={(png, name, slim, wear, frameMs) =>
+              void keepEdited(png, name, slim, wear, frameMs)
+            }
+          />
+        </Screen>
+        {status}
+      </>
+    );
+  }
+
+  const pieces = trialPieces(closet, trial);
+  const shown = (kind: SkinKind): Texture | null => {
+    const piece = pieces?.[kind];
+    if (piece === undefined) return worn[kind];
+    // A picture still on its way: what is worn stays until it comes.
+    return piece === null ? null : (textureFor(kind, piece) ?? worn[kind]);
+  };
+  const catalogTexture =
+    fromCatalog === null ? null : textureFor(fromCatalog.kind, fromCatalog.texture);
+  const trialOutfit: Outfit | null =
+    fromCatalog !== null
+      ? {
+          skin: fromCatalog.kind === 'skin' ? (catalogTexture ?? worn.skin) : worn.skin,
+          cape: fromCatalog.kind === 'cape' ? (catalogTexture ?? worn.cape) : worn.cape,
+        }
+      : fromCreate !== null
+        ? { skin: fromCreate.texture, cape: worn.cape }
+        : pieces === null
+          ? null
+          : { skin: shown('skin'), cape: shown('cape') };
+  const nothingWorn = closet.worn.skin === null && closet.worn.cape === null;
+  const sets = room(closet, 'set');
+  const space = room(closet, tab);
+  const shownTab: Tab = catalogOpen
+    ? 'catalog'
+    : createOpen
+      ? 'create'
+      : mcOpen
+        ? 'minecraft'
+        : tab;
+  const openTab = (next: Tab) => {
+    setCatalogOpen(next === 'catalog');
+    setCreateOpen(next === 'create');
+    setMcOpen(next === 'minecraft');
+    if (next === 'create') setCreateSeen(true);
+    else if (next !== 'catalog' && next !== 'minecraft') setTab(next);
+  };
+  /** The skin tried on as Minecraft would take it: a texture of ours, by hash. */
+  const mcSource = (texture: { hash: string; slim: boolean }): McSkinSource => ({
+    from: 'texture',
+    hash: texture.hash,
+    slim: texture.slim,
+  });
+  const trialSkin = pieces?.skin ?? null;
+  const skinsRoom = room(closet, 'skin');
+  const catalogName = fromCatalog === null ? null : fromCatalog.title;
+  const catalogBy = fromCatalog === null ? null : catalogAuthor(fromCatalog);
+  const catalogRoom = fromCatalog === null ? null : room(closet, fromCatalog.kind);
+  const wornLoose =
+    tab !== 'set' &&
+    closet.worn[tab] !== null &&
+    !closet.items.some((item) => item.kind === tab && item.texture.hash === closet.worn[tab]?.hash);
+
+  const trialTitle =
+    pieces === null
+      ? null
+      : pieces.names.set !== null
+        ? w.trying.set({ name: pieces.names.set })
+        : pieces.names.skin !== null && pieces.names.cape !== null
+          ? w.trying.both({ skin: pieces.names.skin, cape: pieces.names.cape })
+          : pieces.names.skin !== null
+            ? w.trying.skin({ skin: pieces.names.skin })
+            : w.trying.cape({ cape: pieces.names.cape ?? '' });
+
+  const itemCard = (item: WardrobeItem) => {
+    const name = displayName(item);
+    const wornNow = item.texture.hash === closet.worn[item.kind]?.hash;
+    return (
+      <WardrobeCard
+        key={item.id}
+        name={name}
+        kept={item.name}
+        picture={
+          <Picture kind={item.kind} texture={item.texture} src={urls.get(item.texture.hash)} />
+        }
+        chips={chipsOf(item.kind, item.texture)}
+        favourite={item.favourite}
+        worn={wornNow}
+        trying={isTried(trial, item) && pieces?.[item.kind] !== undefined}
+        busy={busy}
+        entries={[
+          wornNow
+            ? {
+                kind: 'item',
+                key: 'off',
+                label: w.takeOff,
+                onSelect: () => void takeOff(item.kind),
+              }
+            : {
+                kind: 'item',
+                key: 'wear',
+                label: w.wear,
+                onSelect: () => void change({ action: 'wear', of: 'item', id: item.id }, w.worn),
+              },
+          ...(item.kind === 'skin' && mcAccount !== null
+            ? [
+                {
+                  kind: 'item' as const,
+                  key: 'minecraft',
+                  label: s.minecraft.wearMenu,
+                  onSelect: () => void wearMc(mcSource(item.texture)),
+                },
+              ]
+            : []),
+          ...(item.kind === 'skin' && item.recipe != null
+            ? [
+                {
+                  kind: 'item' as const,
+                  key: 'similar',
+                  label: s.create.similar,
+                  onSelect: () => {
+                    const kept = item.recipe;
+                    if (kept == null) return;
+                    setCreateStart({
+                      recipe: kept.recipe,
+                      finish: kept.finish ?? null,
+                      key: Date.now(),
+                    });
+                    openTab('create');
+                  },
+                },
+              ]
+            : []),
+          ...(item.kind === 'skin'
+            ? [
+                {
+                  kind: 'item' as const,
+                  key: 'edit',
+                  label: s.editor.edit,
+                  onSelect: () =>
+                    void openEditor(
+                      urls.get(item.texture.hash) ?? null,
+                      name,
+                      null,
+                      item.texture.frameMs,
+                    ),
+                },
+              ]
+            : []),
+          {
+            kind: 'item',
+            key: 'catalog',
+            label: s.catalog.send.menu,
+            onSelect: () => {
+              setToSend({
+                from: 'item',
+                id: item.id,
+                name: catalogSendName(item.name, name),
+                basedOn: item.basedOn,
+              });
+            },
+          },
+        ]}
+        onTry={() => {
+          setFromCatalog(null);
+          setFromCreate(null);
+          setTrial((old) => toggleItem(old, item));
+        }}
+        onFavourite={() =>
+          void change(
+            { action: 'favourite', of: 'item', id: item.id, favourite: !item.favourite },
+            null,
+          )
+        }
+        onRename={(next) =>
+          change({ action: 'rename', of: 'item', id: item.id, name: next }, w.renamed)
+        }
+        onRemove={() => void change({ action: 'delete', of: 'item', id: item.id }, w.removed)}
+      />
+    );
+  };
+
+  const setCard = (set: WardrobeSet) => {
+    const name = displayName(set);
+    return (
+      <WardrobeCard
+        key={set.id}
+        name={name}
+        kept={set.name}
+        picture={
+          <span className={styles.setPicture}>
+            <Picture
+              kind="skin"
+              texture={set.skin}
+              src={set.skin === null ? undefined : urls.get(set.skin.hash)}
+            />
+            <Picture
+              kind="cape"
+              texture={set.cape}
+              src={set.cape === null ? undefined : urls.get(set.cape.hash)}
+            />
+          </span>
+        }
+        chips={[
+          set.skin !== null && set.cape !== null
+            ? w.setOf.both
+            : set.skin !== null
+              ? w.setOf.skin
+              : w.setOf.cape,
+        ]}
+        favourite={set.favourite}
+        worn={sameTexture(set.skin, closet.worn.skin) && sameTexture(set.cape, closet.worn.cape)}
+        trying={isTried(trial, set) && pieces !== null}
+        busy={busy}
+        entries={[
+          {
+            kind: 'item',
+            key: 'wear',
+            label: w.wear,
+            onSelect: () => void change({ action: 'wear', of: 'set', id: set.id }, w.worn),
+          },
+          // One picture alone is sent as a skin or a cape, not as a set.
+          ...(set.skin !== null && set.cape !== null
+            ? [
+                {
+                  kind: 'item' as const,
+                  key: 'catalog',
+                  label: s.catalog.send.menu,
+                  onSelect: () => {
+                    setToSend({
+                      from: 'set',
+                      id: set.id,
+                      name: catalogSendName(set.name, name),
+                      basedOn: setBase(closet, set),
+                    });
+                  },
+                },
+              ]
+            : []),
+        ]}
+        onTry={() => {
+          setFromCatalog(null);
+          setFromCreate(null);
+          setTrial((old) => toggleSet(old, set));
+        }}
+        onFavourite={() =>
+          void change(
+            { action: 'favourite', of: 'set', id: set.id, favourite: !set.favourite },
+            null,
+          )
+        }
+        onRename={(next) =>
+          change({ action: 'rename', of: 'set', id: set.id, name: next }, w.renamed)
+        }
+        onRemove={() => void change({ action: 'delete', of: 'set', id: set.id }, w.removed)}
+      />
+    );
+  };
+
+  const cards =
+    tab === 'set'
+      ? sortedEntries(closet.sets, sort).map(setCard)
+      : sortedEntries(
+          closet.items.filter((item) => item.kind === tab),
+          sort,
+        ).map(itemCard);
+
+  return (
+    <>
+      <Screen title={strings.nav.skins} headingRef={heading} actions={headActions}>
+        {hint}
+        {byNick !== null && (
+          <ByNick
+            key={byNick.opened}
+            kind={byNick.kind}
+            busy={busy}
+            onTake={takeByNick}
+            onClose={() => {
+              closeByNick();
+              byNickButton.current?.focus();
+            }}
+          />
+        )}
+        <div className={styles.wardrobeColumns}>
+          <SkinStage
+            worn={worn}
+            trial={mcOpen && trialOutfit === null ? mcOutfit : trialOutfit}
+            nick={nick}
+            frame={null}
+            below={<CheckNotes worn={closet.worn} />}
+            headEnd={
+              <Button
+                size="small"
+                disabled={nothingWorn || sets.count >= sets.limit}
+                aria-disabled={busy || undefined}
+                onClick={() => {
+                  void change({ action: 'keepSet', name: '' }, w.setSaved).then((ok) => {
+                    if (!ok) return;
+                    // The sets are shown, and this button may close when they are full.
+                    setTab('set');
+                    setCatalogOpen(false);
+                    setCreateOpen(false);
+                    tabs.current?.querySelector<HTMLElement>('[data-tab="set"]')?.focus();
+                  });
+                }}
+              >
+                <Icon name="bookmark" size={16} />
+                {w.saveSet}
+              </Button>
+            }
+          />
+          <div className={styles.closet}>
+            <div className={styles.closetHead}>
+              <div
+                ref={tabs}
+                role="tablist"
+                aria-label={w.tabsLabel}
+                className={styles.tabs}
+                onKeyDown={(event) => {
+                  const keys: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
+                  let step = keys[event.key];
+                  const at = TABS.indexOf(shownTab);
+                  let next: Tab | undefined;
+                  if (event.key === 'Home') next = TABS[0];
+                  else if (event.key === 'End') next = TABS[TABS.length - 1];
+                  else if (step !== undefined) {
+                    if (getComputedStyle(event.currentTarget).direction === 'rtl') step = -step;
+                    next = TABS[(at + step + TABS.length) % TABS.length];
+                  }
+                  if (next === undefined) return;
+                  event.preventDefault();
+                  openTab(next);
+                  event.currentTarget.querySelector<HTMLElement>(`[data-tab="${next}"]`)?.focus();
+                }}
+              >
+                {TABS.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    role="tab"
+                    id={`${tabsId}-${item}`}
+                    data-tab={item}
+                    aria-selected={shownTab === item}
+                    aria-controls={`${tabsId}-panel`}
+                    tabIndex={shownTab === item ? 0 : -1}
+                    className={styles.tab}
+                    onClick={() => {
+                      openTab(item);
+                    }}
+                  >
+                    {item === 'catalog' ? (
+                      <>
+                        <Icon name="sparkles" size={16} />
+                        {s.catalog.tab}
+                      </>
+                    ) : item === 'create' ? (
+                      <>
+                        <Icon name="wand" size={16} />
+                        {s.create.tab}
+                      </>
+                    ) : item === 'minecraft' ? (
+                      <>
+                        <Icon name="cube" size={16} />
+                        {s.minecraft.tab}
+                      </>
+                    ) : (
+                      <>
+                        {w.tabs[item]}{' '}
+                        <span className={styles.tabCount}>{room(closet, item).count}</span>
+                      </>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {!catalogOpen && !createOpen && !mcOpen && (
+              <div className={styles.sort} role="group" aria-labelledby={sortId}>
+                <span id={sortId} className={styles.hint}>
+                  {w.sort}
+                </span>
+                <div className={styles.chips}>
+                  {WARDROBE_SORTS.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      className={styles.chip}
+                      aria-pressed={sort === item}
+                      onClick={() => {
+                        setSort(item);
+                      }}
+                    >
+                      {w.sorts[item]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div
+              role="tabpanel"
+              id={`${tabsId}-panel`}
+              aria-labelledby={`${tabsId}-${shownTab}`}
+              className={styles.closetPanel}
+            >
+              {createSeen && (
+                <div hidden={!createOpen}>
+                  <Create
+                    kit={launcherCreate}
+                    start={createStart}
+                    tried={fromCreate}
+                    onTry={(made) => {
+                      setTrial(null);
+                      setFromCatalog(null);
+                      setReporting(false);
+                      setFromCreate(made);
+                    }}
+                  />
+                </div>
+              )}
+              {createOpen ? null : mcOpen ? (
+                mcAccount === null ? (
+                  <p className={styles.hint}>{s.minecraft.noAccount}</p>
+                ) : (
+                  <MinecraftTab
+                    onShow={setMcOutfit}
+                    account={mcAccount.id}
+                    accounts={mcAccounts}
+                    onChoose={setMcChosen}
+                    changes={mcChanges}
+                    onDone={setDone}
+                  />
+                )
+              ) : catalogOpen ? (
+                <Catalog
+                  tried={fromCatalog?.id ?? null}
+                  mine
+                  onTry={(entry) => {
+                    setTrial(null);
+                    setFromCreate(null);
+                    setReporting(false);
+                    setReportProblem(null);
+                    setFromCatalog(entry);
+                  }}
+                />
+              ) : (
+                <>
+                  <ul className={styles.grid}>
+                    {tab !== 'set' && (
+                      <UploadCard
+                        kind={tab}
+                        busy={busy}
+                        onPick={() => void pick(tab)}
+                        onDrop={() => void take(tab)}
+                        onByNick={() => {
+                          openByNick(tab);
+                        }}
+                      />
+                    )}
+                    {wornLoose && (
+                      <li className={styles.card}>
+                        <span className={styles.cardTry}>
+                          <span className={styles.cardPicture} aria-hidden="true">
+                            <Picture
+                              kind={tab}
+                              texture={closet.worn[tab]}
+                              src={urls.get(closet.worn[tab]?.hash ?? '')}
+                            />
+                          </span>
+                          <span className={styles.cardName}>{w.wornNotKept}</span>
+                        </span>
+                        <span className={styles.wornTag}>{w.wornTag}</span>
+                        <div className={styles.cardFoot}>
+                          <Button
+                            size="small"
+                            disabled={space.count >= space.limit}
+                            aria-disabled={busy || undefined}
+                            onClick={() =>
+                              void change({ action: 'keepWorn', kind: tab, name: '' }, w.kept)
+                            }
+                          >
+                            {w.keepWorn}
+                          </Button>
+                          <Button
+                            size="small"
+                            aria-disabled={busy || undefined}
+                            onClick={() => void takeOff(tab)}
+                          >
+                            {w.takeOff}
+                          </Button>
+                        </div>
+                      </li>
+                    )}
+                    {cards}
+                  </ul>
+                  {cards.length === 0 && <p className={styles.hint}>{w.empty[tab]}</p>}
+                  {space.count >= space.limit && <p className={styles.hint}>{w.full[tab]}</p>}
+                </>
+              )}
+            </div>
+            {/* Nothing about limits until one is reached: the hour's
+                uploads only once none is left, and a ban says itself under the
+                character, with until when. */}
+            {closet.worn.uploads !== null &&
+              closet.worn.uploads.left === 0 &&
+              blockedLine(closet.worn.uploads) === null && (
+                <p className={styles.hint}>{uploadsLine(closet.worn.uploads)}</p>
+              )}
+            {pieces !== null && trialTitle !== null && (
+              <TryBar
+                title={trialTitle}
+                help={w.trying.text}
+                notes={[
+                  ...(pieces.skin === null && closet.worn.skin !== null ? [w.trying.noSkin] : []),
+                  ...(pieces.cape === null && closet.worn.cape !== null ? [w.trying.noCape] : []),
+                  ...(mcAccount !== null && trialSkin !== null && shrinksForMinecraft(trialSkin)
+                    ? [s.minecraft.smaller]
+                    : []),
+                ]}
+                busy={busy}
+                onCancel={() => {
+                  remember();
+                  setTrial(null);
+                }}
+                onWear={() => void wearTrial()}
+                more={[]}
+                minecraft={
+                  mcAccount !== null && trialSkin !== null
+                    ? {
+                        onWear: () => void wearMc(mcSource(trialSkin)),
+                        onEverywhere: () => void wearEverywhere(mcSource(trialSkin), wearTrial),
+                      }
+                    : undefined
+                }
+              />
+            )}
+            {fromCreate !== null && (
+              <TryBar
+                sticky
+                title={
+                  fromCreate.changed
+                    ? s.create.tryingChanged({ n: fromCreate.n })
+                    : s.create.trying({ n: fromCreate.n })
+                }
+                help={s.create.tryingText}
+                notes={[
+                  ...(skinsRoom.count >= skinsRoom.limit ? [w.full.skin] : []),
+                  ...(mcAccount !== null && shrinksForMinecraft(fromCreate.texture)
+                    ? [s.minecraft.smaller]
+                    : []),
+                ]}
+                busy={busy}
+                onCancel={() => {
+                  setFromCreate(null);
+                }}
+                onWear={() => void keepCreated(true)}
+                keep={{
+                  key: 'keep',
+                  label: s.create.keep,
+                  icon: 'bookmark',
+                  disabled: skinsRoom.count >= skinsRoom.limit,
+                  onSelect: () => void keepCreated(false),
+                }}
+                more={[
+                  {
+                    key: 'edit',
+                    label: s.editor.edit,
+                    onSelect: () => {
+                      const title = fromCreate.title ?? '';
+                      const { src, frameMs } = fromCreate.texture;
+                      setFromCreate(null);
+                      void openEditor(src, title, null, frameMs);
+                    },
+                  },
+                ]}
+                minecraft={
+                  mcAccount !== null
+                    ? {
+                        onWear: () => void wearMc(createdSource(fromCreate)),
+                        onEverywhere: () =>
+                          void wearEverywhere(createdSource(fromCreate), () => keepCreated(true)),
+                      }
+                    : undefined
+                }
+              />
+            )}
+            {fromCatalog !== null && catalogName !== null && catalogRoom !== null && (
+              <TryBar
+                sticky
+                title={
+                  fromCatalog.kind === 'skin'
+                    ? w.trying.skin({ skin: catalogName })
+                    : w.trying.cape({ cape: catalogName })
+                }
+                credit={
+                  <>
+                    {(catalogBy !== null || fromCatalog.license !== null) && (
+                      <p className={styles.tryCredit}>
+                        {catalogBy !== null && (
+                          <span dir="auto">{s.catalog.by({ name: catalogBy })}</span>
+                        )}
+                        {fromCatalog.license !== null && (
+                          <span>
+                            {s.catalog.license({ license: licenseName(fromCatalog.license) })}
+                          </span>
+                        )}
+                      </p>
+                    )}
+                    {fromCatalog.basedOn !== null && (
+                      <p className={styles.tryCredit}>
+                        <span dir="auto">
+                          {s.catalog.basedOn({ title: fromCatalog.basedOn.title })}
+                        </span>
+                        {catalogAuthor(fromCatalog.basedOn) !== null && (
+                          <span dir="auto">
+                            {s.catalog.by({ name: catalogAuthor(fromCatalog.basedOn) ?? '' })}
+                          </span>
+                        )}
+                      </p>
+                    )}
+                  </>
+                }
+                help={s.catalog.tryText}
+                notes={[
+                  ...(catalogRoom.count >= catalogRoom.limit ? [w.full[fromCatalog.kind]] : []),
+                  ...(mcAccount !== null &&
+                  fromCatalog.kind === 'skin' &&
+                  shrinksForMinecraft(fromCatalog.texture)
+                    ? [s.minecraft.smaller]
+                    : []),
+                ]}
+                busy={busy}
+                onCancel={() => {
+                  setFromCatalog(null);
+                  setReporting(false);
+                }}
+                onWear={() => void takeFromCatalog(true)}
+                keep={{
+                  key: 'keep',
+                  label: s.catalog.keep,
+                  icon: 'bookmark',
+                  disabled: catalogRoom.count >= catalogRoom.limit,
+                  onSelect: () => void takeFromCatalog(false),
+                }}
+                more={[
+                  ...(fromCatalog.kind === 'skin'
+                    ? [
+                        {
+                          key: 'edit',
+                          label: s.editor.edit,
+                          onSelect: () => {
+                            const entry = fromCatalog;
+                            const src = urls.get(entry.texture.hash);
+                            // The picture is still on its way.
+                            if (src === undefined) return;
+                            const base: BasedOn = {
+                              id: entry.id,
+                              title: catalogName,
+                              author: entry.author,
+                              credit: entry.credit,
+                              license: entry.license,
+                            };
+                            setFromCatalog(null);
+                            setReporting(false);
+                            void openEditor(src, catalogName, base, entry.texture.frameMs);
+                          },
+                        },
+                      ]
+                    : []),
+                  ...(catalogBy !== nick
+                    ? [
+                        {
+                          key: 'report',
+                          label: strings.accounts.skins.catalog.report.open,
+                          onSelect: () => {
+                            setReporting(true);
+                          },
+                        },
+                      ]
+                    : []),
+                ]}
+                minecraft={
+                  mcAccount !== null && fromCatalog.kind === 'skin'
+                    ? {
+                        onWear: () => void wearMc(mcSource(fromCatalog.texture)),
+                        onEverywhere: () =>
+                          void wearEverywhere(mcSource(fromCatalog.texture), () =>
+                            takeFromCatalog(true),
+                          ),
+                      }
+                    : undefined
+                }
+                below={
+                  reporting && catalogBy !== nick ? (
+                    <ReportEntry
+                      key={fromCatalog.id}
+                      open
+                      busy={busy}
+                      onOpen={setReporting}
+                      onReport={(reason) => void reportEntry(fromCatalog, reason)}
+                    />
+                  ) : null
+                }
+              />
+            )}
+            {done !== null && (
+              // Said by the status region, which stays from one view to the next.
+              <p className={styles.done} aria-hidden="true">
+                {done}
+              </p>
+            )}
+            {problem !== null && <Notice tone="warning">{s.problems[problem]}</Notice>}
+            {mcProblem !== null && <Notice tone="warning">{mcProblemText(mcProblem)}</Notice>}
+            {reportProblem !== null && <Notice tone="warning">{reportProblem}</Notice>}
+          </div>
+        </div>
+      </Screen>
+      {status}
+      {/* After the status region, which keeps its place from one view to the next. */}
+      {toSend !== null && (
+        <SendToCatalog
+          what={toSend}
+          onSent={() => {
+            setToSend(null);
+            setDone(s.catalog.send.sent);
+          }}
+          onClose={() => {
+            setToSend(null);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+/**
+ * Under the character: what the skin check is doing with what the account
+ * wears, and why uploads are stopped. Nothing while the check is off or all passed.
+ */
+function CheckNotes({ worn }: { worn: Closet['worn'] }) {
+  const c = strings.accounts.skins.check;
+  const words = {
+    skin: { waiting: c.skinWaiting, held: c.skinHeld },
+    cape: { waiting: c.capeWaiting, held: c.capeHeld },
+  } as const;
+  const notes = (['skin', 'cape'] as const).flatMap((kind) => {
+    const check = worn[kind]?.check ?? null;
+    return check === null ? [] : [{ kind, text: words[kind][check] }];
+  });
+  const blocked = blockedLine(worn.uploads);
+  if (notes.length === 0 && blocked === null) return null;
+  return (
+    <div className={styles.checkNotes} role="status">
+      {notes.map((note) => (
+        <Notice key={note.kind} tone="info">
+          {note.text}
+        </Notice>
+      ))}
+      {blocked !== null && <Notice tone="warning">{blocked}</Notice>}
+    </div>
+  );
+}
+
+/** The name a wardrobe card starts its catalog title from: its own, or the one the
+ * screen gives it. */
+/** A set's remix base: its skin's (or else its cape's) as the wardrobe item names it. */
+function setBase(closet: Closet, set: WardrobeSet): BasedOn | null {
+  const of = (hash: string | undefined) =>
+    hash === undefined
+      ? null
+      : (closet.items.find((i) => i.texture.hash === hash)?.basedOn ?? null);
+  return of(set.skin?.hash) ?? of(set.cape?.hash);
+}
+
+/** Who made what a remix is based on, and its licence. */
+function BaseCredit({ base }: { base: BasedOn }) {
+  const c = strings.accounts.skins.catalog;
+  const by = catalogAuthor(base);
+  if (by === null && base.license === null) return null;
+  return (
+    <p className={styles.tryCredit}>
+      {by !== null && <span dir="auto">{c.by({ name: by })}</span>}
+      {base.license !== null && <span>{c.license({ license: licenseName(base.license) })}</span>}
+    </p>
+  );
+}
+
+function catalogSendName(kept: string, shown: string): string {
+  return kept.trim() === '' ? shown : kept;
+}
+
+/**
+ * Under what is tried on from the catalog: a report, its two reasons asked first
+ * (someone else's work, or a picture not fit to show).
+ */
+function ReportEntry({
+  open,
+  busy,
+  onOpen,
+  onReport,
+}: {
+  open: boolean;
+  busy: boolean;
+  onOpen: (open: boolean) => void;
+  onReport: (reason: CatalogReportReason) => void;
+}) {
+  const r = strings.accounts.skins.catalog.report;
+  const labelId = useId();
+  if (!open) {
+    return (
+      <button
+        type="button"
+        className={styles.link}
+        onClick={() => {
+          onOpen(true);
+        }}
+      >
+        {r.open}
+      </button>
+    );
+  }
+  return (
+    <div className={styles.reportBox} role="group" aria-labelledby={labelId}>
+      <p id={labelId} className={styles.hint}>
+        {r.label}
+      </p>
+      <div className={styles.reportChoices}>
+        <Button
+          size="small"
+          title={r.rightsHint}
+          aria-disabled={busy || undefined}
+          autoFocus
+          onClick={() => {
+            if (!busy) onReport('rights');
+          }}
+        >
+          {r.rights}
+        </Button>
+        <Button
+          size="small"
+          title={r.pictureHint}
+          aria-disabled={busy || undefined}
+          onClick={() => {
+            if (!busy) onReport('picture');
+          }}
+        >
+          {r.picture}
+        </Button>
+        <Button
+          size="small"
+          onClick={() => {
+            onOpen(false);
+          }}
+        >
+          {r.cancel}
+        </Button>
+      </div>
+    </div>
+  );
+}

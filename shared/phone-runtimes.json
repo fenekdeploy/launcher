@@ -1,0 +1,31 @@
+{
+  "runtimes": [
+    {
+      "major": 8,
+      "arch": "aarch64",
+      "release": "8u492-2",
+      "javaVersion": "1.8.0_492",
+      "url": "https://upd.lapi.sh/phone-java/8u492-2/jre-8-android-arm64.tar.gz",
+      "sha256": "d721624be7452a12fbce1fa4651c2611dfe31d1bc87505b1576e1fd70beeef50",
+      "size": 39048981
+    },
+    {
+      "major": 17,
+      "arch": "aarch64",
+      "release": "17.0.21-1",
+      "javaVersion": "17.0.21",
+      "url": "https://upd.lapi.sh/phone-java/17.0.21-1/jre-17-android-arm64.tar.gz",
+      "sha256": "7eefb2c871250f3f5f8bddcfcd5ffc416dda815eef650e8bdcf95307ed9794a3",
+      "size": 43504080
+    },
+    {
+      "major": 21,
+      "arch": "aarch64",
+      "release": "21.0.13-1",
+      "javaVersion": "21.0.13",
+      "url": "https://upd.lapi.sh/phone-java/21.0.13-1/jre-21-android-arm64.tar.gz",
+      "sha256": "caa6b5379431852387bad01d89b35529613c6b084814ea2c4b7b4d92b27351f2",
+      "size": 47714130
+    }
+  ]
+}

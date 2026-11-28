@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-transfer-take-stop"
+description = "Enables the transfer_take_stop command without any pre-configured scope."
+commands.allow = ["transfer_take_stop"]
+
+[[permission]]
+identifier = "deny-transfer-take-stop"
+description = "Denies the transfer_take_stop command without any pre-configured scope."
+commands.deny = ["transfer_take_stop"]

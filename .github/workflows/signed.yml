@@ -1,0 +1,102 @@
+name: Signed files
+
+# Adds to a version's release the files players download from https://fenek.to, once the
+# version is published there: the list and the sums come from the site's own
+# release.json. A Windows or Linux file must be the very file the Build workflow made
+# here (same SHA-256), or the run fails and attaches nothing; only the Mac's and the
+# phone's (.dmg, .app.tar.gz, .apk) may differ: they carry the developers' signature and
+# go beside their unsigned builds (VERIFY.md). Last,
+# SHA256SUMS: the site's files and their sums. Runs every hour for the newest releases
+# until each has its SHA256SUMS, or by hand for one tag.
+
+on:
+  schedule:
+    - cron: '41 * * * *'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The version's tag (v1.2.3)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: signed-files
+  cancel-in-progress: false
+
+jobs:
+  signed:
+    name: Signed files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - name: Attach the site's files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          semver='^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'
+          if [ -n "$TAG" ]; then
+            [[ "$TAG" =~ $semver ]] || { echo "::error::not a version tag"; exit 1; }
+            tags=("$TAG")
+          else
+            mapfile -t tags < <(gh release list -R "$GITHUB_REPOSITORY" --exclude-drafts --limit 5 \
+              --json tagName --jq '.[].tagName')
+          fi
+          work="$RUNNER_TEMP/signed"
+          for tag in "${tags[@]}"; do
+            [[ "$tag" =~ $semver ]] || continue
+            version=${tag#v}
+            assets=$(gh release view "$tag" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+            if grep -qx SHA256SUMS <<< "$assets"; then
+              echo "$tag: has its signed files."
+              continue
+            fi
+            rm -rf "$work" && mkdir -p "$work/files"
+            if ! curl -fsSL --proto '=https' --max-time 60 --max-filesize 1048576 \
+              -o "$work/release.json" "https://dl.fenek.to/releases/$version/release.json"; then
+              echo "$tag: not on the site yet."
+              continue
+            fi
+            jq -r '.platforms[] | "\(.sha256)  \(.file)"' "$work/release.json" | sort -u -k2 > "$work/SHA256SUMS"
+            if grep -Evq '^[0-9a-f]{64}  [A-Za-z0-9_.+-]{1,200}$' "$work/SHA256SUMS" || [ ! -s "$work/SHA256SUMS" ]; then
+              echo "::error::$tag: the site's release.json has a file of another shape."
+              exit 1
+            fi
+            # Each file, checked against the site's sum and, when this release has a file
+            # of that name from the Build workflow, against that file's sum.
+            gh release download "$tag" -R "$GITHUB_REPOSITORY" --dir "$work/built" \
+              --pattern '*.SHA256SUMS'
+            cat "$work"/built/*.SHA256SUMS > "$work/built.sums"
+            while read -r sum file; do
+              curl -fsSL --proto '=https' --retry 3 --max-time 900 --max-filesize 2000000000 \
+                -o "$work/files/$file" "https://dl.fenek.to/releases/$version/$file"
+              echo "$sum  $work/files/$file" | sha256sum --check --quiet ||
+                { echo "::error::$tag: $file on the site does not match the site's own sum."; exit 1; }
+              built=$(awk -v f="$file" '$2 == f { print $1 }' "$work/built.sums")
+              if [ -n "$built" ] && [ "$built" != "$sum" ]; then
+                echo "::error::$tag: $file on the site is not the file built here."
+                exit 1
+              elif [ -n "$built" ]; then
+                echo "$file: the very file built here."
+                rm "$work/files/$file"
+              elif [[ "$file" =~ \.(dmg|app\.tar\.gz|apk)$ ]]; then
+                echo "$file: signed copy, attached."
+              else
+                echo "::error::$tag: $file is on the site but was not built here."
+                exit 1
+              fi
+            done < "$work/SHA256SUMS"
+            cp "$work/SHA256SUMS" "$work/files/SHA256SUMS"
+            # SHA256SUMS last: its presence marks the release as done.
+            find "$work/files" -type f ! -name SHA256SUMS -print0 |
+              xargs -0 -r gh release upload "$tag" -R "$GITHUB_REPOSITORY" --clobber
+            gh release upload "$tag" -R "$GITHUB_REPOSITORY" --clobber "$work/files/SHA256SUMS"
+            echo "$tag: signed files attached."
+          done
+          rm -rf "$work"

@@ -1,0 +1,682 @@
+/* The Servers tab: the list on the start side, the chosen server beside it.
+*/
+
+.search {
+  position: relative;
+}
+
+.searchIcon {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--space-3);
+  margin-block: auto;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.searchInput {
+  inline-size: 16rem;
+  padding-inline-start: calc(var(--space-8) + var(--space-1));
+}
+
+.searchInput::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+/* With less room the chosen server keeps its place beside the list, narrower, and
+   the list drops columns (below); only a very narrow screen puts it first. */
+@container screen (width < 54rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 17rem;
+  }
+}
+
+@container screen (width < 36rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cards {
+    position: static;
+    order: -1;
+  }
+}
+
+.listColumn {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.listPanel {
+  container: list / inline-size;
+  min-inline-size: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.columns,
+.row {
+  display: grid;
+  --icon-column: 1.5rem;
+  /* Version and players are only as wide as «1.21.11» and «28 143», so they sit by the
+     vetted mark and the name keeps the room. */
+  grid-template-columns: 1.5rem var(--icon-column) minmax(0, 1fr) 7rem 4.5rem 4.75rem 1rem;
+  gap: var(--space-3);
+  align-items: center;
+  padding-inline: calc(var(--space-4) - 3px) var(--space-4);
+  border-inline-start: 3px solid transparent;
+}
+
+.columns {
+  block-size: 2.25rem;
+  border-block-end: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+}
+
+/* A narrow list drops what the card says anyway: the type, then the versions. */
+@container list (width < 40rem) {
+  .columns,
+  .row {
+    grid-template-columns: 1.5rem var(--icon-column) minmax(0, 1fr) 4.5rem 4.75rem 1rem;
+  }
+
+  .type {
+    display: none;
+  }
+}
+
+@container list (width < 30rem) {
+  .columns,
+  .row {
+    grid-template-columns: 1.5rem var(--icon-column) minmax(0, 1fr) 4.75rem 1rem;
+  }
+
+  .versions {
+    display: none;
+  }
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  min-block-size: 2.5rem;
+  padding-block: var(--space-1);
+  border-block-end: 1px solid var(--color-border-soft);
+  cursor: pointer;
+}
+
+.row:last-child {
+  border-block-end: 0;
+}
+
+/* The first three places: a taller row, a bigger icon, a marked
+   number and the first line of the text; a firmer line closes the three. */
+.row[data-place] {
+  --icon-column: 2.5rem;
+  min-block-size: 3.5rem;
+}
+
+.row[data-place='3'] {
+  border-block-end-color: var(--color-border-strong);
+}
+
+.row[data-place='3']:last-child {
+  border-block-end: 0;
+}
+
+.row:hover {
+  background: var(--color-hover);
+}
+
+.row[aria-selected='true'] {
+  border-inline-start-color: var(--color-accent);
+  background: var(--color-selected);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.number {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.place {
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.row[data-place='1'] .place {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.icon {
+  flex: none;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.small {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 5px;
+}
+
+.large {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--radius-sm);
+}
+
+.letter {
+  display: grid;
+  place-items: center;
+  background: var(--color-neutral-bg);
+  color: var(--color-neutral-text);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.large.letter {
+  font-size: var(--font-size-lg);
+}
+
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.nameCell {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.row[data-place] .nameText {
+  font-size: var(--font-size-md);
+}
+
+.lead {
+  overflow: hidden;
+  color: var(--color-text-2);
+  font-size: var(--font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A long name goes on to a second line, and the address under it, rather than cut. */
+.nameText {
+  min-inline-size: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.address {
+  flex: 1 1 6rem;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.type,
+.versions {
+  overflow: hidden;
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.versions {
+  font-variant-numeric: tabular-nums;
+}
+
+.players {
+  min-inline-size: 0;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.vetted {
+  display: flex;
+  color: var(--color-accent-text);
+}
+
+.moreButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.nothing {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-6) var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.nothing p {
+  margin: 0;
+}
+
+/* No server to show (ServersEmpty): the picture beside the words in a card, as on Worlds. */
+.emptyWrap {
+  container: servers-empty / inline-size;
+  display: grid;
+  gap: var(--space-4);
+  max-inline-size: 60rem;
+}
+
+.empty {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+@container servers-empty (min-width: 34rem) {
+  .empty {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.emptyPicture {
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  line-height: 0;
+}
+
+.emptyText {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.emptyLead {
+  margin: 0;
+  max-inline-size: 36rem;
+  color: var(--color-text-2);
+  line-height: 1.55;
+}
+
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-1);
+}
+
+/* On a phone the card meets the screen's margins and its button spans the column. */
+:root[data-android] .empty {
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+:root[data-android] .emptyActions,
+:root[data-android] .emptyActions > * {
+  inline-size: 100%;
+}
+
+.cards {
+  position: sticky;
+  inset-block-start: var(--space-4);
+  min-inline-size: 0;
+}
+
+.card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.card[hidden] {
+  display: none;
+}
+
+.banner {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.cardTitle {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+  line-height: 1.25;
+}
+
+.cardTitle h3 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cardTitle .address {
+  font-size: var(--font-size-sm);
+}
+
+/* Copy and Share side by side, closer than the rest of the head. */
+.iconPair {
+  display: flex;
+  flex: none;
+}
+
+.iconButton {
+  flex: none;
+  min-inline-size: 0;
+  inline-size: 2rem;
+  padding: 0;
+}
+
+/* Says «Copied» where it is read; takes no room. */
+.copied:empty {
+  display: none;
+}
+
+.copied {
+  margin: 0;
+  color: var(--color-success-text);
+  font-size: var(--font-size-sm);
+}
+
+.text {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Tag is inline-flex: the icon and its words in one span keep their space. */
+.tagWords {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.playArea {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.play {
+  inline-size: 100%;
+}
+
+.note,
+.error {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.note {
+  color: var(--color-text-muted);
+}
+
+.error {
+  color: var(--color-danger-text);
+}
+
+.cardEnd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* «More servers…» sits right under the list, the count and the keys after it. */
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* The heads of the list's columns stay small and muted. */
+.columns > * {
+  color: inherit;
+  font-size: inherit;
+}
+
+/* A favourite's bookmark, filled while the server is kept. */
+.favoriteOn {
+  color: var(--color-accent-text);
+}
+
+.favoriteOn svg path {
+  fill: currentColor;
+}
+
+/* The order of the game's list (stage 4): a handle in place of the number on
+   the row under the pointer or the chosen one. */
+.grip {
+  display: none;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 1.75rem;
+  color: var(--color-text-muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.row[data-movable]:hover .grip,
+.row[data-movable][aria-selected='true'] .grip,
+.row[data-movable]:focus-visible .grip {
+  display: inline-grid;
+}
+
+.row[data-movable]:hover .numberText,
+.row[data-movable][aria-selected='true'] .numberText,
+.row[data-movable]:focus-visible .numberText {
+  display: none;
+}
+
+.row[data-drag='moving'] {
+  opacity: 0.55;
+}
+
+.row[data-drag='moving'] .grip {
+  cursor: grabbing;
+}
+
+.row[data-drag='before'] {
+  box-shadow: inset 0 2px 0 var(--color-accent);
+}
+
+.row[data-drag='after'] {
+  box-shadow: inset 0 -2px 0 var(--color-accent);
+}
+
+.renameHead {
+  display: grid;
+  flex: 1;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.addForm {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.addForm h3 {
+  margin: 0;
+}
+
+/* "Add by address" in one row with the buttons under the list. */
+.underButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.underButtons > .moreButtons {
+  display: contents;
+}
+
+@media (max-width: 600px) {
+  .search {
+    flex: 1 1 100%;
+  }
+
+  .searchInput {
+    inline-size: 100%;
+  }
+}
+
+/* Android: the search beside the title, the order choices on the line under them. */
+:root[data-android] .screen > header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+}
+
+:root[data-android] .screen > header > :last-child {
+  display: contents;
+}
+
+:root[data-android] .screen > header [role='radiogroup'] {
+  grid-column: 1 / -1;
+}
+
+/* Android: the list without its column heads and addresses; names take the room. */
+:root[data-android] .columns,
+:root[data-android] .nameCell .address {
+  display: none;
+}
+
+@container list (width < 30rem) {
+  :root[data-android] .row {
+    grid-template-columns: 1.5rem var(--icon-column) minmax(0, 1fr) auto 1rem;
+    gap: var(--space-2);
+  }
+}
+
+/* Android: the version and an icon Play on one row. */
+:root[data-android] .playArea:has(> select) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+:root[data-android] .playArea:has(> select) > :not(select, .play) {
+  grid-column: 1 / -1;
+}
+
+:root[data-android] .playArea:has(> select) > .play {
+  inline-size: 3rem;
+  padding: 0;
+  justify-content: center;
+}
+
+:root[data-android] .playArea:has(> select) .playText {
+  display: none;
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-worlds-connection"
+description = "Enables the worlds_connection command without any pre-configured scope."
+commands.allow = ["worlds_connection"]
+
+[[permission]]
+identifier = "deny-worlds-connection"
+description = "Denies the worlds_connection command without any pre-configured scope."
+commands.deny = ["worlds_connection"]

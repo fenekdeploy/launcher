@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "הלאנצ'ר משתמש במיקרופון רק בשיחות קוליות עם חברים ובבדיקת המיקרופון.";
+"NSLocalNetworkUsageDescription" = "הלאנצ'ר מחפש עולמות Minecraft ברשת הביתית שלך ומתחבר אליהם ישירות כדי לשחק ולדבר עם חברים בשיחות קוליות. האינטרנט עובד גם בלי ההרשאה הזאת.";

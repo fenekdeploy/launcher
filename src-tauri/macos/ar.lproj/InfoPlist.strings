@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "يستخدم المشغّل الميكروفون فقط في المكالمات الصوتية مع أصدقائك وعند فحص الميكروفون.";
+"NSLocalNetworkUsageDescription" = "يبحث المشغّل عن عوالم Minecraft في شبكتك المنزلية ويتصل بها مباشرة للعب والمكالمات الصوتية مع الأصدقاء. يعمل الإنترنت حتى بدون هذا الإذن.";

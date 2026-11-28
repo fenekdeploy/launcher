@@ -1,0 +1,328 @@
+/* Downloads in concept A: a row of the rail, and a panel beside the rail that
+   ends above the launch bar. */
+.slot {
+  display: contents;
+}
+
+.railButton {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-rail-text);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+  cursor: pointer;
+}
+
+.railButton:hover {
+  background: var(--color-rail-hover);
+}
+
+.railButton[aria-expanded='true'] {
+  background: var(--color-rail-active);
+}
+
+.icon {
+  flex: none;
+}
+
+/* Mint on the icon only: the label stays readable on the open row's background. */
+.railButton[data-working] .icon {
+  color: var(--color-mint);
+}
+
+.railButton[data-asking] {
+  color: var(--color-warning-text);
+  background: var(--color-warning-bg);
+}
+
+/* How many requests wait in the queue. */
+.badge {
+  min-width: 1.25rem;
+  height: 1.25rem;
+  margin-inline-start: auto;
+  padding: 0 0.3rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-mint);
+  color: var(--color-on-mint);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+.railLabel {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.panel {
+  /* Out of the rail's colors: the panel is a plain surface. */
+  --focus-ring: var(--color-focus);
+  position: fixed;
+  inset-inline-start: calc(var(--rail-width) + var(--space-3));
+  inset-block-end: calc(var(--bar-height) + var(--space-3));
+  z-index: 40;
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  inline-size: min(26.25rem, calc(100vw - var(--rail-width) - 2 * var(--space-3)));
+  max-block-size: calc(100vh - var(--bar-height) - 2 * var(--space-3));
+  overflow: auto;
+  padding: var(--space-4) calc(var(--space-4) + var(--space-1));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-solid);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  text-align: start;
+  animation: rise 160ms ease-out;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.title {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--color-neutral-bg);
+  color: var(--color-text);
+}
+
+/* The running operation, or the launcher's own update. */
+.card {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.card > button {
+  justify-self: start;
+}
+
+.group {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* "In queue: 1", "Recently": quiet labels of the lists under them. */
+.label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Tile, name and what it is about, then the row's action. */
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.list > .row {
+  padding: var(--space-1) var(--space-2);
+  margin-inline: calc(-1 * var(--space-2));
+  border-radius: var(--radius-md);
+}
+
+.list > .row:hover {
+  background: var(--color-hover);
+}
+
+.what {
+  display: grid;
+  min-width: 0;
+}
+
+.name {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.nameRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.version {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.numbers {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Where some files come from (a public mirror) and a link to its page. */
+.source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* The name of each file in flight, one after another. */
+.file {
+  display: inline-block;
+  max-inline-size: 100%;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  animation: slide 300ms ease-out;
+}
+
+/* A removed installation: an empty outline where its tile would be. */
+.noTile {
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 18%;
+  border: 1px dashed var(--color-border-strong);
+}
+
+.error {
+  color: var(--color-danger-text);
+  font-size: var(--font-size-sm);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .file {
+    animation: none;
+  }
+}
+
+/* The same when animations are off in "More → Themes". */
+:global(:root[data-motion='off']) .panel,
+:global(:root[data-motion='off']) .file {
+  animation: none;
+}
+
+/* The icon-only rail of a narrow window (App.module.css). */
+@media (min-width: 601px) and (max-width: 1040px) {
+  .railButton {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .railLabel {
+    display: none;
+  }
+
+  .badge {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: var(--space-1);
+  }
+}
+
+/* A phone: the panel as a sheet from the screen's bottom edge over the page,
+   the page dimmed under it; the scrim, ✕ and Back close it. */
+.sheetScrim {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  background: var(--color-scrim);
+}
+
+.panel.sheet {
+  inset-inline: 0;
+  inset-block-end: 0;
+  inline-size: auto;
+  max-block-size: 78vh;
+  padding: calc(var(--space-4) + var(--space-2)) var(--space-4)
+    calc(var(--space-4) + env(safe-area-inset-bottom));
+  border-block-end: 0;
+  border-inline: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+/* The grip a sheet is known by. */
+.panel.sheet::before {
+  content: '';
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-start: calc(50% - 1.25rem);
+  inline-size: 2.5rem;
+  block-size: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
+}

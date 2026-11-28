@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-instance-duplicate-preview"
+description = "Enables the instance_duplicate_preview command without any pre-configured scope."
+commands.allow = ["instance_duplicate_preview"]
+
+[[permission]]
+identifier = "deny-instance-duplicate-preview"
+description = "Denies the instance_duplicate_preview command without any pre-configured scope."
+commands.deny = ["instance_duplicate_preview"]

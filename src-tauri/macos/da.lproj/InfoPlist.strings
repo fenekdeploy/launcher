@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "Launcheren bruger kun mikrofonen til taleopkald med dine venner og til at teste mikrofonen.";
+"NSLocalNetworkUsageDescription" = "Launcheren finder Minecraft-verdener på dit hjemmenetværk og opretter direkte forbindelse til dem, så du kan spille og tale med venner. Internettet virker også uden denne tilladelse.";

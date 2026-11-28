@@ -1,0 +1,167 @@
+package to.fenek.launcher.account
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Bitmap
+import android.net.Uri
+import android.os.Bundle
+import android.view.View
+import android.webkit.CookieManager
+import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
+import android.webkit.WebStorage
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import app.tauri.plugin.Invoke
+import app.tauri.plugin.JSObject
+
+// The launcher account's pages on our server (on a computer, stage 6 here), in a
+// screen of the app's own: Android gives the app one window, so the computer's account
+// window becomes this. It loads our server's pages and Cloudflare's Turnstile only; any
+// other address opens nothing. `/app/done?code=…&state=…` is never loaded: the address goes
+// to the core (src-tauri/src/auth/phone.rs), which checks it again and trades the code with
+// its own PKCE verifier. Nothing of the pages stays after the screen closes, as the
+// computer's window is incognito: their cookies, storage and cache go.
+class AccountActivity : Activity() {
+  private lateinit var web: WebView
+  private var origin: Uri = Uri.EMPTY
+  private var answer = JSObject()
+  // The core's question this screen answers as it closes.
+  private var mine: Invoke? = null
+
+  @SuppressLint("SetJavaScriptEnabled")
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    val url = intent.getStringExtra(EXTRA_URL)
+    val from = intent.getStringExtra(EXTRA_ORIGIN)
+    mine = waiting
+    waiting = null
+    // Opened again by the system after the app's process ended: nobody asked.
+    if (url == null || from == null || mine == null) {
+      mine?.resolve(JSObject())
+      mine = null
+      finish()
+      return
+    }
+    shown = this
+    origin = Uri.parse(from)
+    web = WebView(this)
+    val ground = intent.getIntExtra(EXTRA_GROUND, 0)
+    if (ground != 0) {
+      web.setBackgroundColor(ground)
+      window.decorView.setBackgroundColor(ground)
+    }
+    web.settings.apply {
+      javaScriptEnabled = true
+      domStorageEnabled = true
+      allowFileAccess = false
+      allowContentAccess = false
+      javaScriptCanOpenWindowsAutomatically = false
+      mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+      setSupportMultipleWindows(false)
+      setGeolocationEnabled(false)
+      saveFormData = false
+    }
+    web.webViewClient =
+      object : WebViewClient() {
+        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+          !take(request.url)
+
+        override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+          // A redirect the check above did not see (a server's 30x) stops here too.
+          if (!take(Uri.parse(url))) view.stopLoading()
+        }
+      }
+    setContentView(web)
+    // Clear of the status bar, the navigation bar and the keyboard, as the launcher.
+    ViewCompat.setOnApplyWindowInsetsListener(web) { view, insets ->
+      val clear =
+        insets.getInsets(
+          WindowInsetsCompat.Type.systemBars() or
+            WindowInsetsCompat.Type.displayCutout() or
+            WindowInsetsCompat.Type.ime(),
+        )
+      view.setPadding(clear.left, clear.top, clear.right, clear.bottom)
+      WindowInsetsCompat.CONSUMED
+    }
+    web.loadUrl(url)
+  }
+
+  // Whether `url` may load. The finished pages close the screen with the address for the
+  // core; the deleted account's page loads and is noted.
+  private fun take(url: Uri): Boolean {
+    if (url.scheme == "about") return true
+    val ours = url.scheme == origin.scheme && url.host == origin.host && url.port == origin.port
+    if (ours && url.path == DONE_PATH) {
+      answer = JSObject().put("done", url.toString())
+      finish()
+      return false
+    }
+    if (ours && url.path == DELETED_PATH) answer = JSObject().put("deleted", true)
+    return ours || url.scheme == "https" && url.host == TURNSTILE
+  }
+
+  @Deprecated("The back gesture goes back a page, then leaves.")
+  override fun onBackPressed() {
+    if (this::web.isInitialized && web.canGoBack()) web.goBack() else super.onBackPressed()
+  }
+
+  override fun onDestroy() {
+    if (shown === this) shown = null
+    if (this::web.isInitialized) forgetPages()
+    mine?.resolve(answer)
+    mine = null
+    super.onDestroy()
+  }
+
+  // What the pages left: their cookies, their storage, the cache and the history.
+  private fun forgetPages() {
+    val cookies = CookieManager.getInstance()
+    val port = if (origin.port > 0) ":${origin.port}" else ""
+    for (site in listOf("${origin.scheme}://${origin.host}$port", "https://$TURNSTILE")) {
+      cookies.getCookie(site)?.split(";")?.forEach { pair ->
+        val name = pair.substringBefore('=').trim()
+        if (name.isNotEmpty()) cookies.setCookie(site, "$name=; Max-Age=0")
+      }
+      WebStorage.getInstance().deleteOrigin(site)
+    }
+    cookies.flush()
+    web.clearHistory()
+    web.clearCache(true)
+    web.clearFormData()
+    web.visibility = View.GONE
+    web.destroy()
+  }
+
+  companion object {
+    private const val EXTRA_URL = "url"
+    private const val EXTRA_ORIGIN = "origin"
+    private const val EXTRA_GROUND = "ground"
+    private const val DONE_PATH = "/app/done"
+    private const val DELETED_PATH = "/app/deleted"
+    private const val TURNSTILE = "challenges.cloudflare.com"
+
+    // The core's question until its screen is made; touched on the main thread only.
+    private var waiting: Invoke? = null
+    // The screen open now, to close it when another sign-in starts; cleared as it ends.
+    @SuppressLint("StaticFieldLeak") private var shown: AccountActivity? = null
+
+    fun open(from: Activity, invoke: Invoke, url: String, origin: String, ground: Int) {
+      from.runOnUiThread {
+        // One sign-in at a time: the screen open now closes and answers that it was left.
+        shown?.finish()
+        waiting?.resolve(JSObject())
+        waiting = invoke
+        val intent =
+          Intent(from, AccountActivity::class.java)
+            .putExtra(EXTRA_URL, url)
+            .putExtra(EXTRA_ORIGIN, origin)
+            .putExtra(EXTRA_GROUND, ground)
+        from.startActivity(intent)
+      }
+    }
+  }
+}

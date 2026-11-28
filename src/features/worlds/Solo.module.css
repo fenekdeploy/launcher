@@ -1,0 +1,28 @@
+/* "Invite friends to a single-player world": the button, its state in the bar, the band. */
+
+.invite {
+  gap: var(--space-2);
+}
+
+.shareIcon {
+  inline-size: 2rem;
+  block-size: 2rem;
+  flex: none;
+  border-radius: var(--radius-sm);
+}
+
+.bandIcon {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  flex: none;
+  border-radius: var(--radius-md);
+}
+
+.barState {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}

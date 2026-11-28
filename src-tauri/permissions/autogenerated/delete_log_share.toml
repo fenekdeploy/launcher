@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-delete-log-share"
+description = "Enables the delete_log_share command without any pre-configured scope."
+commands.allow = ["delete_log_share"]
+
+[[permission]]
+identifier = "deny-delete-log-share"
+description = "Denies the delete_log_share command without any pre-configured scope."
+commands.deny = ["delete_log_share"]

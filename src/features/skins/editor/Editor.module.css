@@ -1,0 +1,700 @@
+/* The skin editor (concept A "Workbench"): a bar on top, tools down the start edge, the
+   figure and the texture in the middle, parts, colour and checks at the end. Narrow
+   (the launcher's 820 px), the side panels go under the middle in two columns. */
+.editor {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  color: var(--color-text);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.label {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.num {
+  min-inline-size: 2.5rem;
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.push {
+  margin-inline-start: auto;
+}
+
+.flip:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+.pixelated {
+  image-rendering: pixelated;
+}
+
+/* ---------------------------------------------------------------- the bar */
+
+.bar {
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+/* The name with the draft's state under it. */
+.nameBlock {
+  flex: 1 1 9rem;
+  max-inline-size: 14rem;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.draftLine {
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nameField {
+  flex: 0 1 14rem;
+  min-width: 9rem;
+}
+
+.nameField input {
+  width: 100%;
+}
+
+.barEnd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+/* Too narrow for one line: the history and "⋯" start the second line and the two
+   buttons end it, so neither line ends in a gap. */
+@container (max-width: 58rem) {
+  .barEnd {
+    flex-basis: 100%;
+  }
+
+  .barEnd > :nth-child(3) {
+    margin-inline-end: auto;
+  }
+}
+
+/* A phone's line holds the history, "⋯" and both buttons when "To wardrobe" is its
+   icon alone; its name stays for assistive technology. */
+@container (max-width: 26rem) {
+  .barLabel {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.round {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--control-height);
+  block-size: var(--control-height);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-solid);
+  color: var(--color-text-2);
+  cursor: pointer;
+}
+
+.round:hover:not(:disabled) {
+  border-color: var(--color-border-strong);
+  background: var(--color-hover);
+}
+
+.round:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* ---------------------------------------------------------------- panels */
+
+.panel {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.drafts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.draft {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-sm);
+}
+
+.draftOpen {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.draftOpen:hover {
+  background: var(--color-hover);
+}
+
+.draftText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.draftText > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.draftOpen img {
+  border-radius: 4px;
+  background: var(--color-surface-sunken);
+}
+
+/* ---------------------------------------------------------------- the work area */
+
+.work {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 17.5rem;
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.tools {
+  position: sticky;
+  top: var(--space-3);
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-2);
+  cursor: pointer;
+}
+
+.tool:hover {
+  background: var(--color-hover);
+}
+
+.tool[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.middle {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.sizeButton {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.875rem;
+  block-size: 1.875rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-solid);
+  cursor: pointer;
+}
+
+.sizeButton:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-hover);
+}
+
+.sizeButton span {
+  border-radius: 1px;
+  background: var(--color-text-2);
+}
+
+.sizeButton[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.sizeButton[aria-pressed='true'] span {
+  background: var(--color-accent-text);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.check input {
+  accent-color: var(--color-accent);
+}
+
+input[type='range'] {
+  accent-color: var(--color-accent);
+}
+
+.views {
+  display: grid;
+  grid-template-columns: minmax(15rem, 1fr) minmax(0, 32rem);
+  align-items: start;
+  gap: var(--space-3);
+}
+
+/* A larger texture goes above the figure, across the whole width. */
+.views[data-zoomed] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.views[data-zoomed] .unwrapPanel {
+  order: -1;
+}
+
+.unwrapPanel {
+  min-width: 0;
+}
+
+/* The texture scrolls inside its panel when it is drawn larger than the panel. */
+.unwrapScroll {
+  max-block-size: 75vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.views[data-zoomed] .unwrap {
+  max-inline-size: none;
+}
+
+/* ---------------------------------------------------------------- the figure */
+
+.figure {
+  position: relative;
+  min-width: 0;
+  block-size: 420px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-sm);
+  /* "Light" stays light in the dark theme too: a skin is judged on it. */
+  background: var(--color-stage-day-haze);
+}
+
+/* Backdrops in flat bands, as the wardrobe's scenes (concept A has no gradients). */
+.figure[data-backdrop='dark'] {
+  background: var(--color-stage-cave-dark);
+}
+
+.figure[data-backdrop='grass'] {
+  background: linear-gradient(
+    var(--color-stage-day-sky) 0 66%,
+    var(--color-stage-day-haze) 66% 74%,
+    var(--color-stage-day-grass) 74% 79%,
+    var(--color-stage-day-soil) 79%
+  );
+}
+
+.figure[data-backdrop='night'] {
+  background: linear-gradient(
+    var(--color-stage-night-sky) 0 66%,
+    var(--color-stage-night-haze) 66% 74%,
+    var(--color-stage-night-grass) 74% 79%,
+    var(--color-stage-night-soil) 79%
+  );
+}
+
+.figure > p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: var(--space-4);
+  text-align: center;
+}
+
+.figureCanvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.chip {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-media-chip);
+  color: var(--color-media-chip-text);
+  font-size: var(--font-size-xs);
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- the texture */
+
+.unwrap {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 32rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-sm);
+  image-rendering: pixelated;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* ---------------------------------------------------------------- the side */
+
+.side {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* The parts as a little figure: always as it faces the viewer, in every language. */
+.figureParts {
+  direction: ltr;
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1.2fr 1fr;
+  grid-template-areas:
+    '. head head .'
+    'rightArm body body leftArm'
+    '. rightLeg leftLeg .';
+  gap: var(--space-1);
+}
+
+.partButton {
+  min-block-size: 2.25rem;
+  padding: var(--space-1);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  line-height: 1.2;
+  unicode-bidi: plaintext;
+  cursor: pointer;
+}
+
+.partButton[aria-pressed='false'] {
+  border-style: dashed;
+  border-color: var(--color-border);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+}
+
+.partButton[data-part='head'] {
+  grid-area: head;
+}
+
+.partButton[data-part='body'] {
+  grid-area: body;
+  min-block-size: 3.5rem;
+}
+
+.partButton[data-part='rightArm'] {
+  grid-area: rightArm;
+}
+
+.partButton[data-part='leftArm'] {
+  grid-area: leftArm;
+}
+
+.partButton[data-part='rightLeg'] {
+  grid-area: rightLeg;
+  min-block-size: 3rem;
+}
+
+.partButton[data-part='leftLeg'] {
+  grid-area: leftLeg;
+  min-block-size: 3rem;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.swatch {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.swatch[aria-pressed='true'] {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.setRow {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.setName {
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+}
+
+/* ---------------------------------------------------------------- colour picker */
+
+.picker {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.pickerArea {
+  position: relative;
+}
+
+.pickerSquare,
+.pickerStrip {
+  display: block;
+  inline-size: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.pickerSquare {
+  block-size: 8rem;
+}
+
+.pickerStrip {
+  block-size: 0.875rem;
+}
+
+.pickerMark {
+  position: absolute;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border: 2px solid #fff;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 0 1px #000;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.pickerNow {
+  inline-size: var(--control-height);
+  block-size: var(--control-height);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.hexInput {
+  inline-size: 7.5rem;
+  font-family: var(--font-mono);
+}
+
+/* ---------------------------------------------------------------- narrow */
+
+@container (max-width: 1080px) {
+  .work {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .side {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    align-items: start;
+  }
+}
+
+@container (max-width: 820px) {
+  .views {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .unwrap {
+    margin-inline: auto;
+  }
+}
+
+@media (forced-colors: active) {
+  .tool[aria-pressed='true'],
+  .partButton[aria-pressed='true'] {
+    border-color: Highlight;
+  }
+}
+
+.picker input[type='range'] {
+  flex: 1;
+  min-inline-size: 6rem;
+}
+
+/* ---------------------------------------------------------------- frames */
+
+.frames {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 0 var(--space-1);
+  overflow-x: auto;
+  list-style: none;
+}
+
+.frameItem {
+  flex: none;
+}
+
+.frameItem[data-dragged] {
+  opacity: 0.5;
+}
+
+.frameButton {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+}
+
+.frameButton:hover {
+  background: var(--color-hover);
+}
+
+.frameButton[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.frameThumb {
+  inline-size: 48px;
+  block-size: 48px;
+  border-radius: 4px;
+  background: var(--color-surface-sunken);
+  image-rendering: pixelated;
+}
+
+.frameText {
+  display: flex;
+  gap: var(--space-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.msInput {
+  inline-size: 6rem;
+}
+
+/* The figure's sides: one row, as wide as the panel when it goes under the heading. */
+.sides {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.sides > [role='radiogroup'] {
+  flex-wrap: nowrap;
+}
+
+.sides button {
+  flex: 1 1 auto;
+  padding-inline: var(--space-2);
+  white-space: nowrap;
+}
+
+/* A phone's panel is narrow: smaller words, so the four sides still share one row. */
+:root[data-android] .sides button {
+  padding-inline: var(--space-1);
+  font-size: var(--font-size-xs);
+}

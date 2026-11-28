@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "Atlikušas 5 minūtes",
+  "parental.linkHidden": "[saite paslēpta]",
+  "parental.oneMinuteLeft": "Atlikusi 1 minūte",
+  "parental.scamHidden": "Paslēpts: izskatās pēc krāpšanas",
+  "rejoin.back": "Jūs automātiski atgriezīsieties pasaulē. Nekas nav jāspiež.",
+  "rejoin.closed": "Saimnieks aizvēra pasauli, vai arī tās serveris pārāk bieži avarēja. Varēsiet atgriezties, kad pasaule atkal būs atvērta.",
+  "rejoin.closedTitle": "Pasaule ir slēgta",
+  "rejoin.menu": "Uz izvēlni",
+  "rejoin.title": "Pasaule tiek restartēta…",
+  "rejoin.waited": "Gaidām {time}",
+  "rejoin.why": "Pasaules serveris avarēja, un saimnieka palaidējs jau to palaiž no jauna.",
+  "shot.copied": "Nokopēts",
+  "shot.copy": "Kopēt",
+  "shot.copyHint": "Kopēt ekrānuzņēmumu, lai to ielīmētu Discord vai Telegram",
+  "shot.failed": "Neizdevās",
+  "shot.friend": "Draugam",
+  "shot.friendHint": "Nosūtīt ekrānuzņēmumu draugam caur palaidēju",
+  "shot.silent": "Palaidējs neatbild"
+}

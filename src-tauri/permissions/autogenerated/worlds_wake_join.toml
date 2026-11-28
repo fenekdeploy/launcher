@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-worlds-wake-join"
+description = "Enables the worlds_wake_join command without any pre-configured scope."
+commands.allow = ["worlds_wake_join"]
+
+[[permission]]
+identifier = "deny-worlds-wake-join"
+description = "Denies the worlds_wake_join command without any pre-configured scope."
+commands.deny = ["worlds_wake_join"]

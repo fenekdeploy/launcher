@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-monitor-server-shown"
+description = "Enables the monitor_server_shown command without any pre-configured scope."
+commands.allow = ["monitor_server_shown"]
+
+[[permission]]
+identifier = "deny-monitor-server-shown"
+description = "Denies the monitor_server_shown command without any pre-configured scope."
+commands.deny = ["monitor_server_shown"]

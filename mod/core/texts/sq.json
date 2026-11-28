@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "Edhe 5 minuta",
+  "parental.linkHidden": "[lidhja u fsheh]",
+  "parental.oneMinuteLeft": "Edhe 1 minutë",
+  "parental.scamHidden": "U fsheh: duket si mashtrim",
+  "rejoin.back": "Do të ktheheni automatikisht në botë. Nuk keni nevojë të shtypni asgjë.",
+  "rejoin.closed": "Pronari e mbylli botën, ose serveri i saj u ndërpre tepër shpesh. Mund të ktheheni kur bota të hapet sërish.",
+  "rejoin.closedTitle": "Bota është mbyllur",
+  "rejoin.menu": "Kthehu në menu",
+  "rejoin.title": "Bota po riniset…",
+  "rejoin.waited": "Po presim {time}",
+  "rejoin.why": "Serveri i botës u rrëzua dhe Launcher-i i mikpritësit po e nis sërish.",
+  "shot.copied": "U kopjua",
+  "shot.copy": "Kopjo",
+  "shot.copyHint": "Kopjo pamjen e ekranit për ta ngjitur në Discord ose Telegram",
+  "shot.failed": "Nuk u arrit",
+  "shot.friend": "Një shoku",
+  "shot.friendHint": "Dërgoja pamjen e ekranit një shoku përmes Launcher-it",
+  "shot.silent": "Launcher-i nuk po përgjigjet"
+}

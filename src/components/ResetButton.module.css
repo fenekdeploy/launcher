@@ -1,0 +1,67 @@
+/* "Reset": a quiet square beside a setting's name, as small as a label line. */
+.reset {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  /* As tall as the label's line: "Reset" coming does not move the field. */
+  margin-block: -0.125rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration) ease-out,
+    color var(--motion-duration) ease-out;
+}
+
+.reset:hover:not(:disabled) {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.reset:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.reset:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.reset[aria-disabled='true'] {
+  cursor: progress;
+}
+
+/* A label line with "Reset" at its end: the name, then the arrow beside it. */
+.labelled {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  justify-self: start;
+}
+
+@media (forced-colors: active) {
+  .reset {
+    border-color: ButtonText;
+    color: ButtonText;
+  }
+}
+
+/* "Shared": never squeezed into two lines by a long label beside it. */
+.shared {
+  display: inline-flex;
+  flex: none;
+  white-space: nowrap;
+}
+
+/* A group's name, as a legend of forms.module.css looks. */
+.legend {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-2);
+}

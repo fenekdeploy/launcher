@@ -1,0 +1,1393 @@
+// The game process's host (stage 3c): starts our Java runtime
+// inside the app's `:game` process and hands the game the screen.
+//
+// Android's runtime (ART) loads this library for GameActivity. The game's Java runtime
+// (HotSpot) is a second VM in the same process: this library dlopens its libjvm from the
+// runtime's own folder and calls JNI_CreateJavaVM itself, on a thread of its own, with the
+// options the activity gives and nothing else. The JDK's `java` launcher (libjli) is not
+// used: it also reads JDK_JAVA_OPTIONS and @argument files, and expects a program to exec.
+//
+// The game reaches the screen through plain C functions (gamehost_window and the rest),
+// which LWJGL calls by address: no JNI between the game's VM and this library.
+
+#define _GNU_SOURCE
+#include <android/log.h>
+#include <android/native_window.h>
+#include <android/native_window_jni.h>
+#include <dlfcn.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <jni.h>
+#include <malloc.h>
+#include <pthread.h>
+#include <sched.h>
+#include <stdatomic.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <unistd.h>
+
+#include "gamehost.h"
+
+#define TAG "game"
+#define LOG(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
+#define LOG_ERROR(...) __android_log_print(ANDROID_LOG_ERROR, TAG, __VA_ARGS__)
+
+// Bounds on what the activity may pass: a game's command line is a few hundred options at
+// most. One option may be long (a modded game's -Djava.class.path runs to tens of
+// kilobytes), the whole command line stays within MAX_TOTAL.
+#define MAX_OPTIONS 512
+#define MAX_ARGS 512
+#define MAX_TEXT (256 * 1024)
+#define MAX_TOTAL (1024 * 1024)
+// The main thread's stack: the game's render thread is this thread.
+#define MAIN_STACK (8u * 1024u * 1024u)
+// How long gamehost_window() waits for the activity's surface.
+#define WINDOW_WAIT_SECONDS 10
+
+#define EXPORT __attribute__((visibility("default")))
+
+// ---------------------------------------------------------------------------------------
+// The screen and the input. The activity sets and clears the window as its surface comes
+// and goes, and queues the player's input; the game takes both from the functions in
+// gamehost.h, on its own thread.
+
+static pthread_mutex_t state_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t state_changed = PTHREAD_COND_INITIALIZER;
+static ANativeWindow *window;
+static uint32_t window_generation;
+// A ring of the input not yet taken; when it is full, new input is dropped.
+#define EVENTS 1024
+static struct gamehost_event events[EVENTS];
+static unsigned events_head, events_count;
+static int woken;
+// Kept apart from the ring: never dropped. -1 while there is nothing new.
+static int pending_focus = -1;
+static int pending_close, dropped_input;
+// Whether the player ever left the game for good: no wait for a window after that.
+static int closed;
+
+static void set_window(ANativeWindow *next) {
+  pthread_mutex_lock(&state_lock);
+  if (window != NULL) ANativeWindow_release(window);
+  window = next;
+  window_generation++;
+  pthread_cond_broadcast(&state_changed);
+  pthread_mutex_unlock(&state_lock);
+}
+
+static void push_event(const struct gamehost_event *event) {
+  pthread_mutex_lock(&state_lock);
+  if (event->type == GAMEHOST_FOCUS) {
+    pending_focus = event->action;
+  } else if (event->type == GAMEHOST_CLOSE) {
+    pending_close = 1;
+    closed = 1;
+  } else if (events_count < EVENTS) {
+    events[(events_head + events_count) % EVENTS] = *event;
+    events_count++;
+  } else {
+    // A key or button let go of here would stay held in the game: it lets go of all.
+    dropped_input = 1;
+  }
+  pthread_cond_broadcast(&state_changed);
+  pthread_mutex_unlock(&state_lock);
+}
+
+static void deadline(struct timespec *until, double seconds) {
+  clock_gettime(CLOCK_REALTIME, until);
+  double whole = (double)(long)seconds;
+  until->tv_sec += (time_t)whole;
+  until->tv_nsec += (long)((seconds - whole) * 1e9);
+  if (until->tv_nsec >= 1000000000L) {
+    until->tv_sec += 1;
+    until->tv_nsec -= 1000000000L;
+  }
+}
+
+EXPORT ANativeWindow *gamehost_window_wait(int wait_seconds) {
+  struct timespec until;
+  deadline(&until, wait_seconds > 0 ? wait_seconds : 0);
+  pthread_mutex_lock(&state_lock);
+  while (window == NULL) {
+    if (pthread_cond_timedwait(&state_changed, &state_lock, &until) == ETIMEDOUT) break;
+  }
+  ANativeWindow *result = window;
+  if (result != NULL) ANativeWindow_acquire(result);
+  pthread_mutex_unlock(&state_lock);
+  return result;
+}
+
+EXPORT ANativeWindow *gamehost_window(void) { return gamehost_window_wait(WINDOW_WAIT_SECONDS); }
+
+EXPORT void gamehost_window_release(ANativeWindow *taken) {
+  if (taken != NULL) ANativeWindow_release(taken);
+}
+
+EXPORT uint32_t gamehost_window_generation(void) {
+  pthread_mutex_lock(&state_lock);
+  uint32_t generation = window_generation;
+  pthread_mutex_unlock(&state_lock);
+  return generation;
+}
+
+EXPORT int gamehost_poll_event(struct gamehost_event *event) {
+  pthread_mutex_lock(&state_lock);
+  int taken = 1;
+  if (pending_close) {
+    *event = (struct gamehost_event){.type = GAMEHOST_CLOSE};
+    pending_close = 0;
+  } else if (pending_focus >= 0) {
+    *event = (struct gamehost_event){.type = GAMEHOST_FOCUS, .action = pending_focus};
+    pending_focus = -1;
+  } else if (dropped_input && events_count == 0) {
+    *event = (struct gamehost_event){.type = GAMEHOST_RELEASE_ALL};
+    dropped_input = 0;
+  } else if (events_count == 0) {
+    taken = 0;
+  } else {
+    *event = events[events_head];
+    events_head = (events_head + 1) % EVENTS;
+    events_count--;
+  }
+  pthread_mutex_unlock(&state_lock);
+  return taken;
+}
+
+EXPORT void gamehost_wait_event(double seconds) {
+  struct timespec until;
+  if (seconds >= 0) deadline(&until, seconds > 3600 ? 3600 : seconds);
+  pthread_mutex_lock(&state_lock);
+  uint32_t generation = window_generation;
+  while (events_count == 0 && !woken && !pending_close && pending_focus < 0 && !dropped_input &&
+         generation == window_generation) {
+    if (seconds < 0) {
+      pthread_cond_wait(&state_changed, &state_lock);
+    } else if (pthread_cond_timedwait(&state_changed, &state_lock, &until) == ETIMEDOUT) {
+      break;
+    }
+  }
+  woken = 0;
+  pthread_mutex_unlock(&state_lock);
+}
+
+EXPORT int gamehost_wait_shown(void) {
+  pthread_mutex_lock(&state_lock);
+  while (window == NULL && !closed) pthread_cond_wait(&state_changed, &state_lock);
+  int shown = window != NULL;
+  pthread_mutex_unlock(&state_lock);
+  return shown;
+}
+
+static atomic_int grabbed;
+
+static pthread_mutex_t clipboard_lock = PTHREAD_MUTEX_INITIALIZER;
+static char *copied;          // what the game copied last, for the system's clipboard
+static uint32_t copied_count;  // goes up with each copy
+static char *pasted;          // what the player pasted last, from the system's clipboard
+static uint32_t pasted_count;
+
+// A copy of at most GAMEHOST_CLIPBOARD_MAX bytes, cut at a whole UTF-8 character.
+static char *clip_text(const char *text, size_t length) {
+  if (length > GAMEHOST_CLIPBOARD_MAX) {
+    length = GAMEHOST_CLIPBOARD_MAX;
+    while (length > 0 && ((unsigned char)text[length] & 0xC0) == 0x80) length--;
+  }
+  char *copy = malloc(length + 1);
+  if (copy == NULL) return NULL;
+  memcpy(copy, text, length);
+  copy[length] = '\0';
+  return copy;
+}
+
+EXPORT void gamehost_clipboard_copy(const char *text) {
+  if (text == NULL) return;
+  char *copy = clip_text(text, strnlen(text, GAMEHOST_CLIPBOARD_MAX + 1));
+  if (copy == NULL) return;
+  pthread_mutex_lock(&clipboard_lock);
+  free(copied);
+  copied = copy;
+  copied_count++;
+  pthread_mutex_unlock(&clipboard_lock);
+}
+
+EXPORT char *gamehost_clipboard_pasted(uint32_t *seen) {
+  char *copy = NULL;
+  pthread_mutex_lock(&clipboard_lock);
+  if (pasted != NULL && *seen != pasted_count) {
+    copy = clip_text(pasted, strlen(pasted));
+    *seen = pasted_count;
+  }
+  pthread_mutex_unlock(&clipboard_lock);
+  return copy;
+}
+
+static pthread_mutex_t gamepad_lock = PTHREAD_MUTEX_INITIALIZER;
+static struct gamehost_gamepad gamepad_now;
+// When the game last asked for the gamepad's state, in seconds since boot (0: never).
+static atomic_llong gamepad_asked;
+
+static long long seconds_now(void) {
+  struct timespec now;
+  clock_gettime(CLOCK_MONOTONIC, &now);
+  return (long long)now.tv_sec;
+}
+
+EXPORT int gamehost_gamepad(struct gamehost_gamepad *out, int by_game) {
+  pthread_mutex_lock(&gamepad_lock);
+  *out = gamepad_now;
+  pthread_mutex_unlock(&gamepad_lock);
+  if (by_game && out->connected) atomic_store(&gamepad_asked, seconds_now());
+  return out->connected;
+}
+
+EXPORT void gamehost_set_grabbed(int value) { atomic_store(&grabbed, value ? 1 : 0); }
+
+static atomic_int cursor_shape;
+
+EXPORT void gamehost_set_cursor_shape(int shape) {
+  atomic_store(&cursor_shape, shape >= 0 && shape < GAMEHOST_CURSOR_SHAPES ? shape : GAMEHOST_CURSOR_ARROW);
+}
+
+// The frame's scale on each side (gamehost.h), in 1/65536ths: the activity sets it
+// with its surface's size.
+#define FRAME_ONE 65536
+static atomic_int frame_x = FRAME_ONE, frame_y = FRAME_ONE;
+
+EXPORT void gamehost_frame_scale(float *x, float *y) {
+  if (x) *x = (float)atomic_load(&frame_x) / FRAME_ONE;
+  if (y) *y = (float)atomic_load(&frame_y) / FRAME_ONE;
+}
+
+// A side's scale from the activity, bounded: anything not from a quarter to one is one.
+static int frame_part(jfloat value) {
+  return value == value && value >= 0.25f && value <= 1.0f ? (int)(value * FRAME_ONE + 0.5f)
+                                                           : FRAME_ONE;
+}
+
+// ---------------------------------------------------------------------------------------
+// The game's frames (stage 4): how long each took, in the format of the computer's
+// frame counter (mod/agents/frames), so the launcher reads them the same way
+// (src-tauri/src/frames.rs). Bins of 0.1 ms, the last one for longer frames; after a
+// minute of warm-up from the first frame (the loading screens), `<run>/frames.json` gets
+// the frames since then, every ten seconds and as the game ends. Only counts go there.
+
+#define FRAME_BINS 1024
+#define FRAME_STEP_NANOS 100000LL
+#define FRAME_WARM_UP_NANOS 60000000000LL
+#define FRAME_EVERY_SECONDS 10
+// {"version":1,"seconds":S,"step":100000,"bins":[[i,n],...]} for every bin at most.
+#define FRAME_REPORT_MAX (FRAME_BINS * 30 + 128)
+
+static _Atomic uint64_t frame_bins[FRAME_BINS];
+// When the last frame was shown; 0 before the first and while the game is away.
+static _Atomic int64_t frame_last;
+static char *frames_path;
+static pthread_mutex_t frames_lock = PTHREAD_MUTEX_INITIALIZER;
+static int64_t frames_first = -1, frames_base_at;
+static uint64_t *frames_base;
+
+static int write_all(int fd, const char *data, size_t length);
+
+static int64_t frame_clock(void) {
+  struct timespec now;
+  clock_gettime(CLOCK_MONOTONIC, &now);
+  return (int64_t)now.tv_sec * 1000000000LL + (int64_t)now.tv_nsec;
+}
+
+// The last half minute for the phone's FPS counter: in slices of a quarter
+// second, each with its number, how many frames went to the screen in it and the
+// longest of them in 0.1 ms. Only the thread that shows frames writes; the counter reads
+// a slice by its number, and a slice of another number is one with no frames.
+#define FRAME_SLICES 120
+#define FRAME_SLICE_NANOS 250000000LL
+
+static _Atomic int64_t slice_number[FRAME_SLICES];
+static _Atomic uint32_t slice_frames[FRAME_SLICES];
+static _Atomic uint32_t slice_longest[FRAME_SLICES];
+
+static void frame_sliced(int64_t now, int64_t took) {
+  int64_t number = now / FRAME_SLICE_NANOS;
+  int i = (int)(number % FRAME_SLICES);
+  if (atomic_load_explicit(&slice_number[i], memory_order_relaxed) != number) {
+    atomic_store_explicit(&slice_frames[i], 0, memory_order_relaxed);
+    atomic_store_explicit(&slice_longest[i], 0, memory_order_relaxed);
+    atomic_store_explicit(&slice_number[i], number, memory_order_release);
+  }
+  atomic_fetch_add_explicit(&slice_frames[i], 1, memory_order_relaxed);
+  if (took > 0) {
+    int64_t tenths = took / FRAME_STEP_NANOS;
+    uint32_t longest = tenths > UINT32_MAX ? UINT32_MAX : (uint32_t)tenths;
+    if (longest > atomic_load_explicit(&slice_longest[i], memory_order_relaxed)) {
+      atomic_store_explicit(&slice_longest[i], longest, memory_order_relaxed);
+    }
+  }
+}
+static void pace_frame(int64_t now, int64_t last);
+
+EXPORT void gamehost_frame_shown(int shown) {
+  if (!shown) {
+    atomic_store_explicit(&frame_last, 0, memory_order_relaxed);
+    return;
+  }
+  int64_t now = frame_clock();
+  int64_t last = atomic_exchange_explicit(&frame_last, now, memory_order_relaxed);
+  frame_sliced(now, last > 0 ? now - last : 0);
+  if (last <= 0) return;
+  int64_t bin = (now - last) / FRAME_STEP_NANOS;
+  if (bin < 0) bin = 0;
+  if (bin >= FRAME_BINS) bin = FRAME_BINS - 1;
+  atomic_fetch_add_explicit(&frame_bins[bin], 1, memory_order_relaxed);
+  pace_frame(now, last);
+}
+
+// ---------------------------------------------------------------------------------------
+// Steady frames on the phone: the screen's refresh rate the activity chose, the
+// frame's work time reported to Android's performance hints (Android 13 and newer), and
+// the drawing thread on the processor's big cores. The activity says which of the last
+// two it allows now (none while the phone is very hot, or the update server turned them
+// off for this phone); this side does them on the drawing thread, where the frames are.
+
+// What the activity allows (GameHost.pace): the frame hint, the big cores.
+#define GAMEHOST_PACE_HINT 1
+#define GAMEHOST_PACE_CORES 2
+
+static atomic_int refresh_hz = 60;
+static atomic_int pace_allowed;
+// When this frame's swap began, on the drawing thread; 0 when the stand-in never said.
+static _Atomic int64_t swapping_at;
+
+EXPORT int gamehost_refresh_rate(void) { return atomic_load(&refresh_hz); }
+
+EXPORT void gamehost_frame_swapping(void) {
+  atomic_store_explicit(&swapping_at, frame_clock(), memory_order_relaxed);
+}
+
+// Android's performance hints, looked up by name: the NDK has them from Android 13 (API
+// 33), above the app's lowest Android. Opaque handles.
+static struct {
+  int looked;
+  void *(*manager)(void);
+  void *(*create)(void *manager, const int32_t *threads, size_t count, int64_t target);
+  int (*update)(void *session, int64_t target);
+  int (*report)(void *session, int64_t actual);
+  void (*close)(void *session);
+} hint;
+// Only the drawing thread touches these.
+static void *hint_session;
+static int64_t hint_target;
+static int hint_failed;
+
+static int hint_look(void) {
+  if (hint.looked) return hint.report != NULL;
+  hint.looked = 1;
+  void *android = dlopen("libandroid.so", RTLD_NOW | RTLD_LOCAL);
+  if (android == NULL) return 0;
+  *(void **)&hint.manager = dlsym(android, "APerformanceHint_getManager");
+  *(void **)&hint.create = dlsym(android, "APerformanceHint_createSession");
+  *(void **)&hint.update = dlsym(android, "APerformanceHint_updateTargetWorkDuration");
+  *(void **)&hint.report = dlsym(android, "APerformanceHint_reportActualWorkDuration");
+  *(void **)&hint.close = dlsym(android, "APerformanceHint_closeSession");
+  if (hint.manager == NULL || hint.create == NULL || hint.update == NULL ||
+      hint.report == NULL || hint.close == NULL) {
+    hint.report = NULL;
+    return 0;
+  }
+  return 1;
+}
+
+static void hint_frame(int allowed, int64_t target, int64_t work) {
+  if (!allowed) {
+    if (hint_session != NULL) {
+      hint.close(hint_session);
+      hint_session = NULL;
+      LOG("pace: hint off");
+    }
+    return;
+  }
+  if (hint_failed) return;
+  if (hint_session == NULL) {
+    if (!hint_look()) {
+      hint_failed = 1;
+      LOG("pace: no hint on this Android");
+      return;
+    }
+    void *manager = hint.manager();
+    int32_t thread = (int32_t)gettid();
+    hint_session = manager != NULL ? hint.create(manager, &thread, 1, target) : NULL;
+    if (hint_session == NULL) {
+      hint_failed = 1;
+      LOG("pace: the hint session was refused");
+      return;
+    }
+    hint_target = target;
+    LOG("pace: hint on, %lld us a frame", (long long)(target / 1000));
+  } else if (target != hint_target) {
+    hint.update(hint_session, target);
+    hint_target = target;
+    LOG("pace: hint %lld us a frame", (long long)(target / 1000));
+  }
+  // A frame's work is at least a tenth of a millisecond and at most a second; anything
+  // else is a pause, not a frame.
+  if (work >= 100000LL && work <= 1000000000LL) hint.report(hint_session, work);
+}
+
+// The cores whose top speed is above the slowest cores' (`/sys/devices/system/cpu/
+// cpu<n>/cpufreq/cpuinfo_max_freq`, at most 64 cores, 32 bytes a file, as smooth.rs reads
+// them): the big ones. 0 when every core is as fast, or none could be read.
+static int big_cores(cpu_set_t *out) {
+  long top[64];
+  long slowest = 0, fastest = 0;
+  for (int n = 0; n < 64; n++) {
+    top[n] = 0;
+    char path[96], text[32];
+    snprintf(path, sizeof path, "/sys/devices/system/cpu/cpu%d/cpufreq/cpuinfo_max_freq", n);
+    int fd = open(path, O_RDONLY | O_CLOEXEC);
+    if (fd < 0) continue;
+    ssize_t got = read(fd, text, sizeof text - 1);
+    close(fd);
+    if (got <= 0) continue;
+    text[got] = 0;
+    long khz = strtol(text, NULL, 10);
+    if (khz < 100000 || khz > 10000000) continue;
+    top[n] = khz;
+    if (slowest == 0 || khz < slowest) slowest = khz;
+    if (khz > fastest) fastest = khz;
+  }
+  if (fastest == slowest) return 0;
+  CPU_ZERO(out);
+  int count = 0;
+  for (int n = 0; n < 64; n++) {
+    if (top[n] > slowest) {
+      CPU_SET(n, out);
+      count++;
+    }
+  }
+  return count;
+}
+
+// Only the drawing thread touches these.
+static int cores_pinned, cores_failed;
+static cpu_set_t cores_before;
+
+static void cores_frame(int allowed) {
+  if (!allowed) {
+    if (cores_pinned) {
+      cores_pinned = 0;
+      if (sched_setaffinity(0, sizeof cores_before, &cores_before) == 0) LOG("pace: any core");
+    }
+    return;
+  }
+  if (cores_pinned || cores_failed) return;
+  cpu_set_t big;
+  int count = big_cores(&big);
+  if (count == 0 || sched_getaffinity(0, sizeof cores_before, &cores_before) != 0) {
+    cores_failed = 1;
+    LOG("pace: no big cores to keep to");
+    return;
+  }
+  CPU_AND(&big, &big, &cores_before);
+  if (CPU_COUNT(&big) == 0 || sched_setaffinity(0, sizeof big, &big) != 0) {
+    cores_failed = 1;
+    LOG("pace: the big cores were refused");
+    return;
+  }
+  cores_pinned = 1;
+  unsigned long long mask = 0;
+  for (int n = 0; n < 64; n++) {
+    if (CPU_ISSET(n, &big)) mask |= 1ULL << n;
+  }
+  LOG("pace: big cores %llx of %d", mask, count);
+}
+
+static void pace_frame(int64_t now, int64_t last) {
+  int allowed = atomic_load(&pace_allowed);
+  int hz = atomic_load(&refresh_hz);
+  int64_t began = atomic_exchange_explicit(&swapping_at, 0, memory_order_relaxed);
+  // The frame's work: from the last frame shown until its own swap began. Without a
+  // swap's start the time would hold the wait for the screen, which is not work.
+  int64_t work = last > 0 && began > last && began <= now ? began - last : 0;
+  hint_frame(allowed & GAMEHOST_PACE_HINT, 1000000000LL / hz, work);
+  cores_frame(allowed & GAMEHOST_PACE_CORES);
+}
+
+// The frames since the warm-up, written whole before it is in place.
+static void write_frames(void) {
+  if (frames_path == NULL) return;
+  pthread_mutex_lock(&frames_lock);
+  uint64_t bins[FRAME_BINS];
+  uint64_t total = 0;
+  for (int i = 0; i < FRAME_BINS; i++) {
+    bins[i] = atomic_load_explicit(&frame_bins[i], memory_order_relaxed);
+    total += bins[i];
+  }
+  int64_t now = frame_clock();
+  char *text = NULL, *part = NULL;
+  if (frames_base == NULL) {
+    if (total > 0 && frames_first < 0) frames_first = now;
+    if (total > 0 && now - frames_first >= FRAME_WARM_UP_NANOS) {
+      frames_base = malloc(sizeof bins);
+      if (frames_base != NULL) {
+        memcpy(frames_base, bins, sizeof bins);
+        frames_base_at = now;
+      }
+    }
+    goto done;
+  }
+  text = malloc(FRAME_REPORT_MAX);
+  if (text == NULL || asprintf(&part, "%s.part", frames_path) < 0) goto done;
+  int length = snprintf(text, FRAME_REPORT_MAX,
+                        "{\"version\":1,\"seconds\":%lld,\"step\":%lld,\"bins\":[",
+                        (long long)((now - frames_base_at) / 1000000000LL), FRAME_STEP_NANOS);
+  int any = 0;
+  for (int i = 0; i < FRAME_BINS && length > 0 && length < FRAME_REPORT_MAX; i++) {
+    uint64_t count = bins[i] > frames_base[i] ? bins[i] - frames_base[i] : 0;
+    if (count == 0) continue;
+    length += snprintf(text + length, (size_t)(FRAME_REPORT_MAX - length), "%s[%d,%llu]",
+                       any ? "," : "", i, (unsigned long long)count);
+    any = 1;
+  }
+  if (!any || length <= 0 || length >= FRAME_REPORT_MAX - 2) goto done;
+  length += snprintf(text + length, (size_t)(FRAME_REPORT_MAX - length), "]}");
+  int fd = open(part, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC | O_NOFOLLOW, 0600);
+  if (fd < 0) goto done;
+  int whole = write_all(fd, text, (size_t)length) == 0;
+  close(fd);
+  if (whole) rename(part, frames_path);
+done:
+  free(text);
+  free(part);
+  pthread_mutex_unlock(&frames_lock);
+}
+
+static void *frames_watch(void *arg) {
+  (void)arg;
+  for (;;) {
+    sleep(FRAME_EVERY_SECONDS);
+    write_frames();
+  }
+  return NULL;
+}
+
+EXPORT void gamehost_wake(void) {
+  pthread_mutex_lock(&state_lock);
+  woken = 1;
+  pthread_cond_broadcast(&state_changed);
+  pthread_mutex_unlock(&state_lock);
+}
+
+// ---------------------------------------------------------------------------------------
+// The game's standard output and error. A game the launcher started writes them into its
+// run's folder (game.out), which the launcher's core follows and redacts; the system log
+// gets them, a line at a time under the tag "game", only when the activity asks (the phone
+// lab's check, and debug builds).
+
+// The run's folder's files, or NULL for the lab's check.
+static char *output_path, *exit_path;
+static int log_output = 1;
+// game.out stops growing here: a game that floods its output cannot fill the phone.
+#define MAX_OUTPUT (64L * 1024 * 1024)
+
+static pthread_mutex_t pump_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t pump_finished = PTHREAD_COND_INITIALIZER;
+static int pump_running;
+
+static int write_all(int fd, const char *data, size_t length) {
+  while (length > 0) {
+    ssize_t wrote = write(fd, data, length);
+    if (wrote < 0 && errno == EINTR) continue;
+    if (wrote <= 0) return -1;
+    data += wrote;
+    length -= (size_t)wrote;
+  }
+  return 0;
+}
+
+static void *pump_output(void *arg) {
+  int fd = (int)(intptr_t)arg;
+  int out = -1;
+  long written = 0;
+  if (output_path != NULL) {
+    out = open(output_path, O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC | O_NOFOLLOW, 0600);
+    if (out < 0) LOG_ERROR("the game's output file does not open");
+  }
+  char line[1024];
+  size_t used = 0;
+  for (;;) {
+    char chunk[4096];
+    ssize_t got = read(fd, chunk, sizeof chunk);
+    if (got < 0 && errno == EINTR) continue;
+    if (got <= 0) break;
+    if (out >= 0 && written < MAX_OUTPUT) {
+      size_t room = (size_t)(MAX_OUTPUT - written);
+      size_t length = (size_t)got < room ? (size_t)got : room;
+      write_all(out, chunk, length);
+      written += (long)length;
+      if (written >= MAX_OUTPUT) {
+        static const char cut[] = "\n[the game's output is cut here: it reached 64 MB]\n";
+        write_all(out, cut, sizeof cut - 1);
+      }
+    }
+    if (!log_output) continue;
+    for (ssize_t i = 0; i < got; i++) {
+      char c = chunk[i];
+      if (c == '\n' || used == sizeof line - 1) {
+        line[used] = '\0';
+        __android_log_write(ANDROID_LOG_INFO, TAG, line);
+        used = 0;
+        if (c == '\n') continue;
+      }
+      line[used++] = c;
+    }
+  }
+  if (log_output && used > 0) {
+    line[used] = '\0';
+    __android_log_write(ANDROID_LOG_INFO, TAG, line);
+  }
+  if (out >= 0) close(out);
+  close(fd);
+  pthread_mutex_lock(&pump_lock);
+  pump_running = 0;
+  pthread_cond_broadcast(&pump_finished);
+  pthread_mutex_unlock(&pump_lock);
+  return NULL;
+}
+
+static int redirect_output(void) {
+  int pipe_fds[2];
+  if (pipe2(pipe_fds, O_CLOEXEC) != 0) return -1;
+  setvbuf(stdout, NULL, _IOLBF, 0);
+  setvbuf(stderr, NULL, _IONBF, 0);
+  // dup2 leaves the copies without O_CLOEXEC: they are the process's own output.
+  if (dup2(pipe_fds[1], STDOUT_FILENO) < 0 || dup2(pipe_fds[1], STDERR_FILENO) < 0) {
+    close(pipe_fds[0]);
+    close(pipe_fds[1]);
+    return -1;
+  }
+  close(pipe_fds[1]);
+  pump_running = 1;
+  pthread_t pump;
+  if (pthread_create(&pump, NULL, pump_output, (void *)(intptr_t)pipe_fds[0]) != 0) {
+    pump_running = 0;
+    close(pipe_fds[0]);
+    return -1;
+  }
+  pthread_detach(pump);
+  return 0;
+}
+
+// Lets the pump write what is still in the pipe, for at most two seconds: the output's
+// last lines (a crash's report) are what the launcher needs most.
+static void drain_output(void) {
+  fflush(stdout);
+  fflush(stderr);
+  int null_fd = open("/dev/null", O_WRONLY | O_CLOEXEC);
+  if (null_fd < 0) return;
+  // The pipe's last writers go: the pump then reads to its end.
+  dup2(null_fd, STDOUT_FILENO);
+  dup2(null_fd, STDERR_FILENO);
+  close(null_fd);
+  struct timespec until;
+  clock_gettime(CLOCK_REALTIME, &until);
+  until.tv_sec += 2;
+  pthread_mutex_lock(&pump_lock);
+  while (pump_running) {
+    if (pthread_cond_timedwait(&pump_finished, &pump_lock, &until) == ETIMEDOUT) break;
+  }
+  pthread_mutex_unlock(&pump_lock);
+}
+
+// The exit code for the launcher, written whole before it is in place.
+static void write_exit(int code) {
+  if (exit_path == NULL) return;
+  char *part = NULL;
+  if (asprintf(&part, "%s.part", exit_path) < 0) return;
+  int fd = open(part, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC | O_NOFOLLOW, 0600);
+  if (fd >= 0) {
+    char text[16];
+    int length = snprintf(text, sizeof text, "%d\n", code);
+    if (length > 0) write_all(fd, text, (size_t)length);
+    fsync(fd);
+    close(fd);
+    rename(part, exit_path);
+  }
+  free(part);
+}
+
+// ---------------------------------------------------------------------------------------
+// The game's VM.
+
+struct launch {
+  char *jvm;          // <java home>/lib/server/libjvm.so (Java 8: lib/aarch64/server)
+  char *main_class;   // with dots
+  int option_count;
+  char **options;
+  int arg_count;
+  char **args;
+};
+
+static atomic_bool started;
+
+static void finish(int code) {
+  write_frames();
+  drain_output();
+  write_exit(code);
+  LOG("game exit %d", code);
+  // Not exit(): the process also holds Android's runtime, whose static destructors do not
+  // expect to run while its threads still do. The game process has nothing to save.
+  _exit(code);
+}
+
+// System.exit() and the VM's own aborts end here.
+static void JNICALL vm_exit(jint code) { finish((int)code); }
+static void JNICALL vm_abort(void) { finish(134); }
+
+// ---------------------------------------------------------------------------------------
+// Java stacks on request (the phone lab's builds: log_output). Android's own runtime takes
+// SIGQUIT in an app's process, so the VM's thread dump never comes; instead the lab
+// creates `<run>/game.stacks` and a thread here prints every Java thread's name, state
+// and frames to the output, as `"name" STATE` and `\tat frame` lines. Class and method
+// names only.
+
+static char *stacks_path;
+
+static jobject call_object(JNIEnv *env, jobject on, const char *class_name, const char *name,
+                           const char *signature) {
+  jclass type = (*env)->FindClass(env, class_name);
+  if (type == NULL) return NULL;
+  jmethodID method = (*env)->GetMethodID(env, type, name, signature);
+  (*env)->DeleteLocalRef(env, type);
+  return method ? (*env)->CallObjectMethod(env, on, method) : NULL;
+}
+
+// A Java string's text on standard output, then a newline.
+static void print_string(JNIEnv *env, const char *before, jobject text) {
+  const char *chars = text ? (*env)->GetStringUTFChars(env, (jstring)text, NULL) : NULL;
+  printf("%s%s\n", before, chars ? chars : "?");
+  if (chars) (*env)->ReleaseStringUTFChars(env, (jstring)text, chars);
+}
+
+static void print_stacks(JNIEnv *env) {
+  jclass thread_class = (*env)->FindClass(env, "java/lang/Thread");
+  jmethodID all = thread_class ? (*env)->GetStaticMethodID(env, thread_class, "getAllStackTraces",
+                                                           "()Ljava/util/Map;")
+                               : NULL;
+  jobject map = all ? (*env)->CallStaticObjectMethod(env, thread_class, all) : NULL;
+  jobject entries = map ? call_object(env, map, "java/util/Map", "entrySet", "()Ljava/util/Set;") : NULL;
+  jobjectArray list = entries ? (jobjectArray)call_object(env, entries, "java/util/Set", "toArray",
+                                                          "()[Ljava/lang/Object;")
+                              : NULL;
+  if (list == NULL) {
+    (*env)->ExceptionClear(env);
+    printf("Java stacks: none came\n");
+    fflush(stdout);
+    return;
+  }
+  jsize count = (*env)->GetArrayLength(env, list);
+  printf("Java stacks of %d threads\n", (int)count);
+  for (jsize i = 0; i < count && i < 256; i++) {
+    jobject entry = (*env)->GetObjectArrayElement(env, list, i);
+    jobject thread = call_object(env, entry, "java/util/Map$Entry", "getKey", "()Ljava/lang/Object;");
+    jobjectArray frames = (jobjectArray)call_object(env, entry, "java/util/Map$Entry", "getValue",
+                                                    "()Ljava/lang/Object;");
+    jobject name = thread ? call_object(env, thread, "java/lang/Thread", "getName", "()Ljava/lang/String;") : NULL;
+    jobject state = thread ? call_object(env, thread, "java/lang/Thread", "getState",
+                                         "()Ljava/lang/Thread$State;")
+                           : NULL;
+    jobject state_name = state ? call_object(env, state, "java/lang/Enum", "name", "()Ljava/lang/String;") : NULL;
+    const char *chars = name ? (*env)->GetStringUTFChars(env, (jstring)name, NULL) : NULL;
+    const char *word = state_name ? (*env)->GetStringUTFChars(env, (jstring)state_name, NULL) : NULL;
+    printf("\"%s\" %s\n", chars ? chars : "?", word ? word : "?");
+    if (chars) (*env)->ReleaseStringUTFChars(env, (jstring)name, chars);
+    if (word) (*env)->ReleaseStringUTFChars(env, (jstring)state_name, word);
+    jsize depth = frames ? (*env)->GetArrayLength(env, frames) : 0;
+    for (jsize f = 0; f < depth && f < 24; f++) {
+      jobject frame = (*env)->GetObjectArrayElement(env, frames, f);
+      jobject text = frame ? call_object(env, frame, "java/lang/Object", "toString", "()Ljava/lang/String;") : NULL;
+      print_string(env, "\tat ", text);
+      if (text) (*env)->DeleteLocalRef(env, text);
+      if (frame) (*env)->DeleteLocalRef(env, frame);
+    }
+    (*env)->ExceptionClear(env);
+    (*env)->DeleteLocalRef(env, entry);
+  }
+  printf("Java stacks end\n");
+  fflush(stdout);
+}
+
+static void *stacks_watch(void *arg) {
+  JavaVM *vm = (JavaVM *)arg;
+  for (;;) {
+    sleep(1);
+    if (access(stacks_path, F_OK) != 0) continue;
+    unlink(stacks_path);
+    JNIEnv *env = NULL;
+    JavaVMAttachArgs attach = {.version = JNI_VERSION_1_6, .name = "stacks-watch", .group = NULL};
+    if ((*vm)->AttachCurrentThreadAsDaemon(vm, &env, &attach) != JNI_OK) continue;
+    (*env)->PushLocalFrame(env, 4096);
+    print_stacks(env);
+    (*env)->PopLocalFrame(env, NULL);
+  }
+  return NULL;
+}
+
+static void watch_stacks(JavaVM *vm) {
+  if (!log_output || exit_path == NULL) return;
+  size_t length = strlen(exit_path);
+  // `<run>/game.exit` → `<run>/game.stacks`.
+  if (length < 5 || asprintf(&stacks_path, "%.*s.stacks", (int)(length - 5), exit_path) < 0) return;
+  pthread_t watch;
+  if (pthread_create(&watch, NULL, stacks_watch, vm) == 0) pthread_detach(watch);
+}
+
+typedef jint(JNICALL *create_vm_fn)(JavaVM **, void **, void *);
+
+static int run(struct launch *launch) {
+  // From Android 11, bionic puts a tag in the top byte of heap pointers and aborts a free()
+  // of a pointer whose tag was lost. HotSpot 17 and 21 keep some native addresses in fewer
+  // bits (on mali-new, Java 21's VM Thread aborted 2 s in: "Pointer tag ... was
+  // truncated"), so the game's VM gets untagged heap pointers from here on, before libjvm
+  // loads. Java 8 does the same in its own os::init (android/jre/8/build.sh). Below
+  // Android 11 there is no tagging and mallopt answers 0.
+  mallopt(M_BIONIC_SET_HEAP_TAGGING_LEVEL, M_HEAP_TAGGING_LEVEL_NONE);
+  void *libjvm = dlopen(launch->jvm, RTLD_NOW | RTLD_LOCAL);
+  if (libjvm == NULL) {
+    LOG_ERROR("the Java runtime does not load: %s", dlerror());
+    return 2;
+  }
+  create_vm_fn create_vm = (create_vm_fn)dlsym(libjvm, "JNI_CreateJavaVM");
+  if (create_vm == NULL) {
+    LOG_ERROR("the Java runtime has no JNI_CreateJavaVM");
+    return 2;
+  }
+
+  JavaVMOption *options = calloc((size_t)launch->option_count + 2, sizeof *options);
+  if (options == NULL) return 2;
+  for (int i = 0; i < launch->option_count; i++) options[i].optionString = launch->options[i];
+  options[launch->option_count].optionString = "exit";
+  options[launch->option_count].extraInfo = (void *)vm_exit;
+  options[launch->option_count + 1].optionString = "abort";
+  options[launch->option_count + 1].extraInfo = (void *)vm_abort;
+
+  JavaVMInitArgs init = {
+      // JNI 1.8: the newest version all four of the phone's Javas (8, 17, 21, 25) take;
+      // Java 8 answers JNI_EVERSION (-3) to JNI 10. Android's jni.h names only up to 1.6.
+      .version = 0x00010008,
+      .nOptions = launch->option_count + 2,
+      .options = options,
+      // An option the runtime does not know is an error, not ignored.
+      .ignoreUnrecognized = JNI_FALSE,
+  };
+  JavaVM *vm = NULL;
+  JNIEnv *env = NULL;
+  jint created = create_vm(&vm, (void **)&env, &init);
+  free(options);
+  if (created != JNI_OK) {
+    LOG_ERROR("the Java runtime does not start (%d)", (int)created);
+    return 2;
+  }
+  watch_stacks(vm);
+
+  int code = 1;
+  // The main class through the system class loader, as the `java` launcher does.
+  jclass loader_class = (*env)->FindClass(env, "java/lang/ClassLoader");
+  jmethodID system_loader =
+      loader_class ? (*env)->GetStaticMethodID(env, loader_class, "getSystemClassLoader",
+                                               "()Ljava/lang/ClassLoader;")
+                   : NULL;
+  jmethodID load_class =
+      loader_class ? (*env)->GetMethodID(env, loader_class, "loadClass",
+                                         "(Ljava/lang/String;)Ljava/lang/Class;")
+                   : NULL;
+  jobject loader =
+      system_loader ? (*env)->CallStaticObjectMethod(env, loader_class, system_loader) : NULL;
+  jstring name = loader ? (*env)->NewStringUTF(env, launch->main_class) : NULL;
+  jclass main_class =
+      name && load_class ? (jclass)(*env)->CallObjectMethod(env, loader, load_class, name)
+                         : NULL;
+  jmethodID main = main_class ? (*env)->GetStaticMethodID(env, main_class, "main",
+                                                          "([Ljava/lang/String;)V")
+                              : NULL;
+  jclass string_class = main ? (*env)->FindClass(env, "java/lang/String") : NULL;
+  jobjectArray args =
+      string_class ? (*env)->NewObjectArray(env, launch->arg_count, string_class, NULL) : NULL;
+  for (int i = 0; args != NULL && i < launch->arg_count; i++) {
+    jstring arg = (*env)->NewStringUTF(env, launch->args[i]);
+    if (arg == NULL) {
+      args = NULL;
+      break;
+    }
+    (*env)->SetObjectArrayElement(env, args, i, arg);
+    (*env)->DeleteLocalRef(env, arg);
+  }
+  if (args != NULL) {
+    (*env)->CallStaticVoidMethod(env, main_class, main, args);
+    code = (*env)->ExceptionCheck(env) ? 1 : 0;
+  } else {
+    LOG_ERROR("the main class does not start");
+  }
+  if ((*env)->ExceptionCheck(env)) (*env)->ExceptionDescribe(env);
+  // Waits for the game's other threads, as the `java` launcher does: the main thread
+  // first leaves the VM, so its Thread ends and a thread waiting on it (a pipe's writer
+  // checks that its reader is alive: Forge's installer steps) sees it gone.
+  (*vm)->DetachCurrentThread(vm);
+  (*vm)->DestroyJavaVM(vm);
+  return code;
+}
+
+static void *main_thread(void *arg) {
+  finish(run((struct launch *)arg));
+  return NULL;
+}
+
+// ---------------------------------------------------------------------------------------
+// From GameActivity (to/fenek/launcher/game/GameHost.kt), on ART's side.
+
+// Environment variables the game process may be given; everything else stays as Android
+// set it. The JVM's own option variables are removed: the activity's options are the
+// whole command line.
+static const char *const allowed_env[] = {"MG_DIR_PATH",     "HOME",           "TMPDIR",
+                                          "LAUNCHER_GL",     "LIBGL_NOPSA",    "LAUNCHER_HIDDEN",
+                                          "LAUNCHER_MESA",   "LAUNCHER_LWJGL2", NULL};
+// gl4es takes other libraries and a shader archive's folder from these; Mesa and the
+// Vulkan loader take drivers, layers and libraries from the rest, which only the window
+// stand-in sets, for our own Mesa (src-tauri/src/phone_mesa.rs, REFUSED_ENV).
+static const char *const removed_env[] = {"JAVA_TOOL_OPTIONS",
+                                          "_JAVA_OPTIONS",
+                                          "JDK_JAVA_OPTIONS",
+                                          "CLASSPATH",
+                                          "JAVA_HOME",
+                                          "LD_PRELOAD",
+                                          "LD_LIBRARY_PATH",
+                                          "MG_ANGLE_DIR",
+                                          "LIBGL_GLES",
+                                          "LIBGL_EGL",
+                                          "LIBGL_PSA_FOLDER",
+                                          "ZINK_ICD_PATH",
+                                          "VK_ICD_FILENAMES",
+                                          "VK_DRIVER_FILES",
+                                          "VK_ADD_DRIVER_FILES",
+                                          "VK_LAYER_PATH",
+                                          "VK_ADD_LAYER_PATH",
+                                          "VK_INSTANCE_LAYERS",
+                                          "MESA_LOADER_DRIVER_OVERRIDE",
+                                          "MESA_ANDROID_ZINK_NO_DRM",
+                                          "LIBGL_DRIVERS_PATH",
+                                          NULL};
+
+// What the copies of one start took so far, against MAX_TOTAL.
+static size_t copied_total;
+
+static char *copy_string(JNIEnv *env, jstring value) {
+  if (value == NULL) return NULL;
+  jsize length = (*env)->GetStringUTFLength(env, value);
+  if (length < 0 || length > MAX_TEXT || copied_total + (size_t)length > MAX_TOTAL) return NULL;
+  copied_total += (size_t)length;
+  const char *chars = (*env)->GetStringUTFChars(env, value, NULL);
+  if (chars == NULL) return NULL;
+  char *copy = strndup(chars, (size_t)length);
+  (*env)->ReleaseStringUTFChars(env, value, chars);
+  // Modified UTF-8 has no NUL byte inside, so a shorter string means a cut.
+  if (copy != NULL && strlen(copy) != (size_t)length) {
+    free(copy);
+    return NULL;
+  }
+  return copy;
+}
+
+// Every element of a String[] copied, or NULL; at most `limit` of them.
+static char **copy_strings(JNIEnv *env, jobjectArray values, int limit, int *count) {
+  if (values == NULL) return NULL;
+  jsize length = (*env)->GetArrayLength(env, values);
+  if (length < 0 || length > limit) return NULL;
+  char **copy = calloc((size_t)length + 1, sizeof *copy);
+  if (copy == NULL) return NULL;
+  for (jsize i = 0; i < length; i++) {
+    jstring value = (jstring)(*env)->GetObjectArrayElement(env, values, i);
+    copy[i] = copy_string(env, value);
+    if (value != NULL) (*env)->DeleteLocalRef(env, value);
+    if (copy[i] == NULL) {
+      for (jsize j = 0; j < i; j++) free(copy[j]);
+      free(copy);
+      return NULL;
+    }
+  }
+  *count = (int)length;
+  return copy;
+}
+
+static int set_env(char **pairs, int count) {
+  for (int i = 0; removed_env[i] != NULL; i++) unsetenv(removed_env[i]);
+  for (int i = 0; i < count; i++) {
+    char *equals = strchr(pairs[i], '=');
+    if (equals == NULL) return -1;
+    *equals = '\0';
+    int allowed = 0;
+    for (int j = 0; allowed_env[j] != NULL; j++) allowed |= strcmp(pairs[i], allowed_env[j]) == 0;
+    int failed = !allowed || setenv(pairs[i], equals + 1, 1) != 0;
+    *equals = '=';
+    if (failed) return -1;
+  }
+  return 0;
+}
+
+// Starts the game's VM once per process. 0 when its thread runs; otherwise the game did
+// not start (and its reason is in the log).
+JNIEXPORT jint JNICALL Java_to_fenek_launcher_game_GameHost_start(
+    JNIEnv *env, jclass clazz, jstring java_home, jobjectArray environment,
+    jobjectArray jvm_options, jstring main_class, jobjectArray game_args, jstring working_dir,
+    jstring run_dir, jboolean log_to_system) {
+  (void)clazz;
+  if (atomic_exchange(&started, true)) {
+    LOG_ERROR("the game already runs in this process");
+    return 1;
+  }
+  struct launch *launch = calloc(1, sizeof *launch);
+  char *home = copy_string(env, java_home);
+  int env_count = 0;
+  char **env_pairs = copy_strings(env, environment, 16, &env_count);
+  if (launch == NULL || home == NULL || home[0] != '/' || env_pairs == NULL) {
+    LOG_ERROR("the game's runtime or environment is not right");
+    return 1;
+  }
+  launch->main_class = copy_string(env, main_class);
+  launch->options = copy_strings(env, jvm_options, MAX_OPTIONS, &launch->option_count);
+  launch->args = copy_strings(env, game_args, MAX_ARGS, &launch->arg_count);
+  if (launch->main_class == NULL || launch->options == NULL || launch->args == NULL ||
+      asprintf(&launch->jvm, "%s/lib/server/libjvm.so", home) < 0) {
+    LOG_ERROR("the game's command line is not right");
+    return 1;
+  }
+  // Java 8 keeps its VM a folder deeper, under the processor's name.
+  if (access(launch->jvm, R_OK) != 0) {
+    free(launch->jvm);
+    launch->jvm = NULL;
+    if (asprintf(&launch->jvm, "%s/lib/aarch64/server/libjvm.so", home) < 0) {
+      LOG_ERROR("the game's command line is not right");
+      return 1;
+    }
+  }
+  free(home);
+  // A game the launcher started: its folder, and its run's files (gamehost.h's
+  // neighbour GameActivity.kt checked both are the app's own).
+  if (working_dir != NULL) {
+    char *work = copy_string(env, working_dir);
+    int moved = work != NULL && work[0] == '/' && chdir(work) == 0;
+    free(work);
+    if (!moved) {
+      LOG_ERROR("the game's folder is not right");
+      return 1;
+    }
+  }
+  if (run_dir != NULL) {
+    char *run = copy_string(env, run_dir);
+    int named = run != NULL && run[0] == '/' && asprintf(&output_path, "%s/game.out", run) > 0 &&
+                asprintf(&exit_path, "%s/game.exit", run) > 0 &&
+                asprintf(&frames_path, "%s/frames.json", run) > 0;
+    free(run);
+    if (!named) {
+      LOG_ERROR("the game's run folder is not right");
+      return 1;
+    }
+  }
+  log_output = log_to_system ? 1 : 0;
+  if (set_env(env_pairs, env_count) != 0) {
+    LOG_ERROR("the game's environment is not right");
+    return 1;
+  }
+  for (int i = 0; i < env_count; i++) free(env_pairs[i]);
+  free(env_pairs);
+  if (redirect_output() != 0) LOG_ERROR("the game's output stays out of the log");
+  if (frames_path != NULL) {
+    pthread_t frames;
+    if (pthread_create(&frames, NULL, frames_watch, NULL) == 0) pthread_detach(frames);
+  }
+
+  pthread_attr_t attr;
+  pthread_attr_init(&attr);
+  pthread_attr_setstacksize(&attr, MAIN_STACK);
+  pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
+  pthread_t thread;
+  int failed = pthread_create(&thread, &attr, main_thread, launch);
+  pthread_attr_destroy(&attr);
+  if (failed != 0) {
+    LOG_ERROR("the game's thread does not start");
+    return 1;
+  }
+  pthread_setname_np(thread, "game-main");
+  return 0;
+}
+
+// The activity's surface, or null when it is gone.
+JNIEXPORT void JNICALL Java_to_fenek_launcher_game_GameHost_setSurface(JNIEnv *env, jclass clazz,
+                                                                  jobject surface) {
+  (void)clazz;
+  set_window(surface != NULL ? ANativeWindow_fromSurface(env, surface) : NULL);
+}
+
+// The player's input, from the activity's thread. Bounded here, whatever the activity sends.
+static int32_t bounded(jint value, int32_t low, int32_t high) {
+  return value < low ? low : value > high ? high : (int32_t)value;
+}
+
+static float finite(jfloat value) {
+  return value == value && value > -1e7f && value < 1e7f ? value : 0.0f;
+}
+
+JNIEXPORT void JNICALL Java_to_fenek_launcher_game_GameHost_key(JNIEnv *env, jclass clazz,
+                                                           jint code, jint action, jint mods) {
+  (void)env;
+  (void)clazz;
+  struct gamehost_event event = {.type = GAMEHOST_KEY,
+                                 .code = bounded(code, 0, 1023),
+                                 .action = bounded(action, 0, 2),
+                                 .mods = mods};
+  push_event(&event);
+}
+
+JNIEXPORT void JNICALL Java_to_fenek_launcher_game_GameHost_text(JNIEnv *env, jclass clazz,
+                                                            jint codepoint) {
+  (void)env;
+  (void)clazz;
+  if (codepoint < 0x20 || codepoint > 0x10ffff || (codepoint >= 0xd800 && codepoint <= 0xdfff) ||
+      codepoint == 0x7f) {
+    return;
+  }
+  struct gamehost_event event = {.type = GAMEHOST_CHAR, .code = codepoint};
+  push_event(&event);
+}
+
+JNIEXPORT void JNICALL Java_to_fenek_launcher_game_GameHost_pointer(JNIEnv *env, jclass clazz,
+                                                               jint action, jint source,
+                                                               jint button, jfloat x,
+                                                               jfloat y) {
+  (void)env;
+  (void)clazz;
+  struct gamehost_event event = {.type = GAMEHOST_POINTER,
+                                 .action = bounded(action, 0, 2),
+                                 .code = bounded(source, 0, 1),
+                                 .button = bounded(button, 0, 7),
+                                 .x = finite(x),
+                                 .y = finite(y)};
+  push_event(&event);
+}
+
+// The frame's size against the screen's on each side, as the activity set it.
+JNIEXPORT void JNICALL Java_to_fenek_launcher_game_GameHost_frame(JNIEnv *env, jclass clazz, jfloat x,
+                                                             jfloat y) {
+  (void)env;
+  (void)clazz;
+  atomic_store(&frame_x, frame_part(x));
+  atomic_store(&frame_y, frame_part(y));
+}
+
+// The screen's refresh rate the activity asked for, and which of the frame hint and the
+// big cores it allows now. A rate outside 30 to 240 Hz is 60.
+JNIEXPORT void JNICALL Java_to_fenek_launcher_game_GameHost_pace(JNIEnv *env, jclass clazz,
+                                                            jint hz, jint allowed) {
+  (void)env;
+  (void)clazz;
+  atomic_store(&refresh_hz, hz >= 30 && hz <= 240 ? (int)hz : 60);
+  atomic_store(&pace_allowed, (int)allowed & (GAMEHOST_PACE_HINT | GAMEHOST_PACE_CORES));
+}
+
+JNIEXPORT void JNICALL Java_to_fenek_launcher_game_GameHost_scroll(JNIEnv *env, jclass clazz,
+                                                              jfloat x, jfloat y) {
+  (void)env;
+  (void)clazz;
+  struct gamehost_event event = {.type = GAMEHOST_SCROLL, .x = finite(x), .y = finite(y)};
+  push_event(&event);
+}
+
+JNIEXPORT void JNICALL Java_to_fenek_launcher_game_GameHost_focus(JNIEnv *env, jclass clazz,
+                                                             jboolean focused) {
+  (void)env;
+  (void)clazz;
+  struct gamehost_event event = {.type = GAMEHOST_FOCUS, .action = focused ? 1 : 0};
+  push_event(&event);
+}
+
+JNIEXPORT jboolean JNICALL Java_to_fenek_launcher_game_GameHost_grabbed(JNIEnv *env, jclass clazz) {
+  (void)env;
+  (void)clazz;
+  return atomic_load(&grabbed) ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jint JNICALL Java_to_fenek_launcher_game_GameHost_cursorShape(JNIEnv *env, jclass clazz) {
+  (void)env;
+  (void)clazz;
+  return atomic_load(&cursor_shape);
+}
+
+// The gamepad from the activity: whether one is connected, its buttons and its axes,
+// bounded here whatever the activity sends.
+JNIEXPORT void JNICALL Java_to_fenek_launcher_game_GameHost_gamepad(JNIEnv *env, jclass clazz,
+                                                               jboolean connected,
+                                                               jint buttons, jfloatArray axes) {
+  (void)clazz;
+  struct gamehost_gamepad next = {.connected = connected ? 1 : 0,
+                                  .buttons = (uint32_t)buttons & ((1u << GAMEHOST_GAMEPAD_BUTTONS) - 1)};
+  for (int i = 0; i < GAMEHOST_GAMEPAD_AXES; i++) next.axes[i] = i >= 4 ? -1.0f : 0.0f;
+  if (axes != NULL && next.connected) {
+    jsize length = (*env)->GetArrayLength(env, axes);
+    jfloat values[GAMEHOST_GAMEPAD_AXES];
+    jsize taken = length < GAMEHOST_GAMEPAD_AXES ? length : GAMEHOST_GAMEPAD_AXES;
+    (*env)->GetFloatArrayRegion(env, axes, 0, taken, values);
+    for (jsize i = 0; i < taken; i++) {
+      float value = values[i];
+      next.axes[i] = value == value ? (value < -1.0f ? -1.0f : value > 1.0f ? 1.0f : value) : 0.0f;
+    }
+  }
+  if (!next.connected) next.buttons = 0;
+  pthread_mutex_lock(&gamepad_lock);
+  gamepad_now = next;
+  pthread_mutex_unlock(&gamepad_lock);
+}
+
+// Whether the game asked for the gamepad in the last three seconds: a controller mod
+// reads it itself, so the game screen's own gamepad controls step aside.
+JNIEXPORT jboolean JNICALL Java_to_fenek_launcher_game_GameHost_gamepadRead(JNIEnv *env, jclass clazz) {
+  (void)env;
+  (void)clazz;
+  long long asked = atomic_load(&gamepad_asked);
+  return asked != 0 && seconds_now() - asked <= 3 ? JNI_TRUE : JNI_FALSE;
+}
+
+// The last half minute of frames for the FPS counter, oldest first: per slice of a
+// quarter second its frames, then its longest frame in 0.1 ms, into `out` (two ints a
+// slice, as many slices as fit, the newest of them being the slice now running). The
+// slices it filled; 0 for no room.
+JNIEXPORT jint JNICALL Java_to_fenek_launcher_game_GameHost_frames(JNIEnv *env, jclass clazz,
+                                                              jintArray out) {
+  (void)clazz;
+  if (out == NULL) return 0;
+  jsize room = (*env)->GetArrayLength(env, out) / 2;
+  if (room <= 0) return 0;
+  if (room > FRAME_SLICES) room = FRAME_SLICES;
+  jint values[FRAME_SLICES * 2];
+  int64_t newest = frame_clock() / FRAME_SLICE_NANOS;
+  for (jsize k = 0; k < room; k++) {
+    int64_t number = newest - (room - 1 - k);
+    int i = (int)(number % FRAME_SLICES);
+    uint32_t frames = 0, longest = 0;
+    if (number >= 0 && atomic_load_explicit(&slice_number[i], memory_order_acquire) == number) {
+      frames = atomic_load_explicit(&slice_frames[i], memory_order_relaxed);
+      longest = atomic_load_explicit(&slice_longest[i], memory_order_relaxed);
+    }
+    values[2 * k] = frames > INT32_MAX ? INT32_MAX : (jint)frames;
+    values[2 * k + 1] = longest > INT32_MAX ? INT32_MAX : (jint)longest;
+  }
+  (*env)->SetIntArrayRegion(env, out, 0, room * 2, values);
+  return room;
+}
+
+// The player pastes: the system's clipboard as UTF-8, before the Ctrl+V that asks for it.
+JNIEXPORT void JNICALL Java_to_fenek_launcher_game_GameHost_paste(JNIEnv *env, jclass clazz,
+                                                             jbyteArray text) {
+  (void)clazz;
+  if (text == NULL) return;
+  jsize length = (*env)->GetArrayLength(env, text);
+  if (length < 0) return;
+  // Read one byte past the limit when truncated so clip_text can see a split UTF-8 character.
+  size_t taken = (size_t)length <= GAMEHOST_CLIPBOARD_MAX ? (size_t)length
+                                                          : GAMEHOST_CLIPBOARD_MAX + 1;
+  char *bytes = malloc(taken + 1);
+  if (bytes == NULL) return;
+  (*env)->GetByteArrayRegion(env, text, 0, (jsize)taken, (jbyte *)bytes);
+  bytes[taken] = '\0';
+  // Up to the first NUL, cut at a whole character.
+  char *copy = clip_text(bytes, strlen(bytes));
+  free(bytes);
+  if (copy == NULL) return;
+  pthread_mutex_lock(&clipboard_lock);
+  free(pasted);
+  pasted = copy;
+  pasted_count++;
+  pthread_mutex_unlock(&clipboard_lock);
+}
+
+// How many times the game copied: the activity takes the text when this changes.
+JNIEXPORT jint JNICALL Java_to_fenek_launcher_game_GameHost_copies(JNIEnv *env, jclass clazz) {
+  (void)env;
+  (void)clazz;
+  pthread_mutex_lock(&clipboard_lock);
+  uint32_t count = copied_count;
+  pthread_mutex_unlock(&clipboard_lock);
+  return (jint)count;
+}
+
+// What the game copied last, as UTF-8, or null.
+JNIEXPORT jbyteArray JNICALL Java_to_fenek_launcher_game_GameHost_copied(JNIEnv *env, jclass clazz) {
+  (void)clazz;
+  pthread_mutex_lock(&clipboard_lock);
+  char *copy = copied != NULL ? clip_text(copied, strlen(copied)) : NULL;
+  pthread_mutex_unlock(&clipboard_lock);
+  if (copy == NULL) return NULL;
+  jsize length = (jsize)strlen(copy);
+  jbyteArray bytes = (*env)->NewByteArray(env, length);
+  if (bytes != NULL) (*env)->SetByteArrayRegion(env, bytes, 0, length, (const jbyte *)copy);
+  free(copy);
+  return bytes;
+}
+
+JNIEXPORT void JNICALL Java_to_fenek_launcher_game_GameHost_close(JNIEnv *env, jclass clazz) {
+  (void)env;
+  (void)clazz;
+  struct gamehost_event event = {.type = GAMEHOST_CLOSE};
+  push_event(&event);
+}
+
+// The game's sound while its screen is off (the player went to the launcher or home): the
+// engine's OpenAL Soft pauses the device the game made current (ALC_SOFT_pause_device)
+// and resumes it when the screen comes back. Nothing before the game opens its sound.
+typedef void *(*alc_get_current_context_fn)(void);
+typedef void *(*alc_get_contexts_device_fn)(void *context);
+typedef void *(*alc_get_proc_address_fn)(void *device, const char *name);
+typedef void (*alc_device_fn)(void *device);
+
+static pthread_mutex_t sound_lock = PTHREAD_MUTEX_INITIALIZER;
+static void *paused_device;
+
+static void *current_sound_device(void *openal) {
+  alc_get_current_context_fn current =
+      (alc_get_current_context_fn)dlsym(openal, "alcGetCurrentContext");
+  alc_get_contexts_device_fn device_of =
+      (alc_get_contexts_device_fn)dlsym(openal, "alcGetContextsDevice");
+  if (current == NULL || device_of == NULL) return NULL;
+  void *context = current();
+  return context != NULL ? device_of(context) : NULL;
+}
+
+JNIEXPORT void JNICALL Java_to_fenek_launcher_game_GameHost_sound(JNIEnv *env, jclass clazz,
+                                                             jstring library, jboolean on) {
+  (void)clazz;
+  if (library == NULL) return;
+  const char *path = (*env)->GetStringUTFChars(env, library, NULL);
+  if (path == NULL) return;
+  // Only the library the game already loaded: never loads it here.
+  void *openal = dlopen(path, RTLD_NOW | RTLD_NOLOAD);
+  (*env)->ReleaseStringUTFChars(env, library, path);
+  if (openal == NULL) return;
+  alc_get_proc_address_fn proc = (alc_get_proc_address_fn)dlsym(openal, "alcGetProcAddress");
+  pthread_mutex_lock(&sound_lock);
+  void *device = current_sound_device(openal);
+  if (proc != NULL && device != NULL) {
+    if (!on && paused_device == NULL) {
+      alc_device_fn pause = (alc_device_fn)proc(device, "alcDevicePauseSOFT");
+      if (pause != NULL) {
+        pause(device);
+        paused_device = device;
+      }
+    } else if (on && paused_device == device) {
+      // The same device the game still uses: one it closed meanwhile is never touched.
+      alc_device_fn resume = (alc_device_fn)proc(device, "alcDeviceResumeSOFT");
+      if (resume != NULL) resume(device);
+      paused_device = NULL;
+    }
+  }
+  if (on) paused_device = NULL;
+  pthread_mutex_unlock(&sound_lock);
+  dlclose(openal);
+}

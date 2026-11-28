@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-world-advancements-move"
+description = "Enables the world_advancements_move command without any pre-configured scope."
+commands.allow = ["world_advancements_move"]
+
+[[permission]]
+identifier = "deny-world-advancements-move"
+description = "Denies the world_advancements_move command without any pre-configured scope."
+commands.deny = ["world_advancements_move"]

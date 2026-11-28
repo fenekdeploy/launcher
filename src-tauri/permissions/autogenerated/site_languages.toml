@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-site-languages"
+description = "Enables the site_languages command without any pre-configured scope."
+commands.allow = ["site_languages"]
+
+[[permission]]
+identifier = "deny-site-languages"
+description = "Denies the site_languages command without any pre-configured scope."
+commands.deny = ["site_languages"]

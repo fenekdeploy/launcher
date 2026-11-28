@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-pack-items"
+description = "Enables the mods_pack_items command without any pre-configured scope."
+commands.allow = ["mods_pack_items"]
+
+[[permission]]
+identifier = "deny-mods-pack-items"
+description = "Denies the mods_pack_items command without any pre-configured scope."
+commands.deny = ["mods_pack_items"]

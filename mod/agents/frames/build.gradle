@@ -1,0 +1,67 @@
+plugins {
+    id 'java'
+    id 'com.gradleup.shadow' version '9.6.1'
+}
+
+// The frame counter of "Smooth play": a Java agent
+// (`-javaagent:`) for every release and loader. It touches no game class, only the call
+// that shows a frame (LWJGL 2's Display.update, LWJGL 3's glfwSwapBuffers, SDL's
+// SDL_GL_SwapWindow, and Vulkan's vkQueuePresentKHR for 26.2+ on Vulkan), and counts frame times in the game's own memory; a thread of its
+// own writes the counts to the one file the launcher names. Nothing leaves the computer.
+// On a Mac it also opens the game's window without Retina when the launcher asks
+// (`-Dfenekskins.retina=off`).
+// ASM rewrites the class; it is bundled under our own package.
+base {
+    archivesName = 'fenekskins-frames'
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+configurations {
+    bundled
+    implementation.extendsFrom bundled
+}
+
+dependencies {
+    bundled 'org.ow2.asm:asm:9.9'
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+    options.encoding = 'UTF-8'
+}
+
+// The plain jar (without ASM) stays out of build/libs, so it is never published.
+jar {
+    archiveClassifier = 'plain'
+    destinationDirectory = layout.buildDirectory.dir('plain')
+}
+
+shadowJar {
+    configurations = [project.configurations.bundled]
+    relocate 'org.objectweb.asm', 'to.fenek.frames.asm'
+    exclude 'module-info.class', 'META-INF/versions/**', 'META-INF/maven/**'
+    archiveClassifier = ''
+    manifest {
+        attributes(
+            'Premain-Class': 'to.fenek.frames.Agent',
+            'Implementation-Title': 'Launcher frames',
+            'Implementation-Version': project.version
+        )
+    }
+}
+
+assemble.dependsOn shadowJar
+
+repositories {
+    mavenCentral()
+}
+
+test {
+    useJUnitPlatform()
+}

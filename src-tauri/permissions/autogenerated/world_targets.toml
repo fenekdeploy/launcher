@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-world-targets"
+description = "Enables the world_targets command without any pre-configured scope."
+commands.allow = ["world_targets"]
+
+[[permission]]
+identifier = "deny-world-targets"
+description = "Denies the world_targets command without any pre-configured scope."
+commands.deny = ["world_targets"]

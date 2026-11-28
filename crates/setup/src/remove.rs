@@ -1,0 +1,702 @@
+//! Removing the launcher (stage 4), decided as text and tested on every system.
+//!
+//! The NSIS package's own uninstaller still removes the program, its shortcuts and
+//! the entry in Windows' app list. Ours, `launcher-uninstall.exe` beside the launcher
+//! (the package puts it there and points the app list at it), adds the window, waits
+//! for a running game, and on request erases the games, mods and worlds wherever the
+//! player moved them and the accounts' sign-ins in Windows.
+
+use std::fs;
+use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use crate::choices;
+use crate::plan::{Env, FolderState, Folders};
+use crate::winpath;
+
+/// The NSIS package's own uninstaller in the program's folder.
+pub const NSIS_UNINSTALLER: &str = "uninstall.exe";
+/// Longest path read from the launcher's pointer file.
+pub const MAX_PATH_LEN: usize = 1024;
+/// Largest pointer or run record read.
+const MAX_SMALL_FILE: u64 = 64 * 1024;
+/// Entries looked at when counting a data folder: a bigger one shows what was counted.
+const MAX_ENTRIES: u64 = 5_000_000;
+
+/// A small file's text, if it is a plain file of at most 64 KB.
+pub fn small_file(path: &Path) -> Option<String> {
+    bounded_file(path, MAX_SMALL_FILE)
+}
+
+/// A file's text, if it is a plain file (no link) of at most `max` bytes.
+pub fn bounded_file(path: &Path, max: u64) -> Option<String> {
+    use std::io::Read;
+    let meta = fs::symlink_metadata(path).ok()?;
+    if !meta.is_file() || meta.len() > max {
+        return None;
+    }
+    // Read no more than allowed even if it grew since.
+    let mut text = String::new();
+    fs::File::open(path)
+        .ok()?
+        .take(max + 1)
+        .read_to_string(&mut text)
+        .ok()?;
+    (text.len() as u64 <= max).then_some(text)
+}
+
+/// A full path on a lettered drive as the launcher wrote it, in its one written form
+/// (`winpath::normalize`: doubled separators collapsed, no `.`, `..`, trailing dot or
+/// space, reserved name, control character or share), at most 1024 characters.
+fn usable_path(text: &str) -> Option<String> {
+    winpath::normalize_up_to(text, MAX_PATH_LEN).ok()
+}
+
+/// The file beside the launcher that keeps its data beside it too.
+pub const PORTABLE_MARKER: &str = "portable.txt";
+/// Where portable mode keeps the data, in the program's folder.
+pub const PORTABLE_DATA: &str = "launcher-data";
+
+/// Where the launcher keeps games, mods and worlds now, as it decides it: in
+/// portable mode beside it, else the folder its pointer names
+/// (`data-location.json`), else the default one.
+pub fn data_dir(env: &Env, program: &str, portable: bool, pointer: Option<&str>) -> String {
+    if portable {
+        return winpath::join(program, PORTABLE_DATA);
+    }
+    pointer
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(text).ok())
+        .and_then(|v| v.get("path")?.as_str().and_then(usable_path))
+        .unwrap_or_else(|| env.default_data_dir())
+}
+
+/// The pointer file's path.
+pub fn pointer_file(env: &Env) -> String {
+    winpath::join(&env.config_dir(), choices::POINTER_FILE)
+}
+
+/// A folder that may be erased as the launcher's data: it holds the launcher's data,
+/// and it is no drive root, nothing of Windows, and neither a folder of the user
+/// (profile, Desktop, Documents…) nor one that holds such a folder.
+pub fn erasable_data(env: &Env, dir: &str, folders: &dyn Folders) -> bool {
+    let Some(dir) = usable_path(dir) else {
+        return false;
+    };
+    // As Windows resolves it too, so that a short 8.3 name or another spelling of a
+    // protected folder is still that folder; unresolved, it is not erased.
+    let Some(real) = folders.real(&dir) else {
+        return false;
+    };
+    let forms = [dir.as_str(), real.as_str()];
+    let protected = env
+        .shared
+        .iter()
+        .chain([&env.local_appdata, &env.appdata, &env.windir])
+        .flat_map(|s| {
+            let resolved = folders.real(s);
+            [usable_path(s), resolved]
+        })
+        .flatten()
+        .any(|s| forms.iter().any(|f| winpath::within(&s, f)));
+    let windows = [usable_path(&env.windir), folders.real(&env.windir)]
+        .into_iter()
+        .flatten()
+        .any(|w| forms.iter().any(|f| winpath::within(f, &w)));
+    !protected && !windows && folders.state(&dir) == FolderState::LauncherData
+}
+
+/// What "Remove everything" erases: the data folder if [`erasable_data`], and, unless the
+/// launcher is portable (its data beside it, the own folder another install's), the
+/// launcher's own folder (`FenekData`: data by default, configuration).
+pub fn erase_list(env: &Env, data: &str, portable: bool, folders: &dyn Folders) -> Vec<String> {
+    let mut list = Vec::new();
+    if erasable_data(env, data, folders) {
+        list.push(data.to_owned());
+    }
+    if portable {
+        return list;
+    }
+    let own = env.default_data_dir();
+    if !list.iter().any(|d| winpath::same(d, &own)) && folders.exists(&own) {
+        list.push(own);
+    }
+    list
+}
+
+/// What a data folder holds, as the warning before erasing it says.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Scan {
+    pub bytes: u64,
+    pub worlds: u32,
+    pub screenshots: u32,
+    pub backups: u32,
+}
+
+/// The entries of `dir` if it is a real folder: a link or junction to elsewhere
+/// lists nothing.
+fn entries(dir: &Path) -> impl Iterator<Item = fs::DirEntry> {
+    let real = fs::symlink_metadata(dir).is_ok_and(|m| m.is_dir() && !m.file_type().is_symlink());
+    real.then(|| fs::read_dir(dir).ok())
+        .flatten()
+        .into_iter()
+        .flatten()
+        .filter_map(Result::ok)
+}
+
+/// Real folders in `dir`: a link or junction counts as nothing.
+fn folders_in(dir: &Path) -> impl Iterator<Item = std::path::PathBuf> {
+    entries(dir)
+        .filter(|e| e.file_type().is_ok_and(|t| t.is_dir() && !t.is_symlink()))
+        .map(|e| e.path())
+}
+
+fn files_in(dir: &Path, ext: Option<&str>) -> u32 {
+    let n = entries(dir)
+        .filter(|e| e.file_type().is_ok_and(|t| t.is_file()))
+        .filter(|e| {
+            ext.is_none_or(|x| {
+                e.path()
+                    .extension()
+                    .is_some_and(|got| got.eq_ignore_ascii_case(x))
+            })
+        })
+        .count();
+    u32::try_from(n).unwrap_or(u32::MAX)
+}
+
+fn count(n: usize) -> u32 {
+    u32::try_from(n).unwrap_or(u32::MAX)
+}
+
+/// Bytes under `dir`, links not followed; stops at [`MAX_ENTRIES`] or when canceled.
+fn bytes_under(dir: &Path, cancel: &AtomicBool) -> u64 {
+    let (mut total, mut seen) = (0u64, 0u64);
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(next) = stack.pop() {
+        for entry in entries(&next) {
+            seen += 1;
+            if seen > MAX_ENTRIES || (seen % 4096 == 0 && cancel.load(Ordering::Relaxed)) {
+                return total;
+            }
+            let Ok(meta) = fs::symlink_metadata(entry.path()) else {
+                continue;
+            };
+            if meta.is_dir() {
+                stack.push(entry.path());
+            } else if meta.is_file() {
+                total = total.saturating_add(meta.len());
+            }
+        }
+    }
+    total
+}
+
+/// Counts what the launcher keeps in `dir`: installations' worlds and screenshots,
+/// hosted worlds and backups.
+pub fn scan(dir: &Path, cancel: &AtomicBool) -> Scan {
+    let mut s = Scan::default();
+    for instance in folders_in(&dir.join("instances")) {
+        let game = instance.join("game");
+        s.worlds = s
+            .worlds
+            .saturating_add(count(folders_in(&game.join("saves")).count()));
+        s.screenshots = s
+            .screenshots
+            .saturating_add(files_in(&game.join("screenshots"), Some("png")));
+    }
+    let hosted = folders_in(&dir.join("worlds"))
+        .filter(|p| {
+            p.file_name()
+                .is_some_and(|n| n != "backups" && n != "deleted")
+        })
+        .count();
+    s.worlds = s.worlds.saturating_add(count(hosted));
+    s.backups = files_in(&dir.join("backups").join("snapshots"), Some("json"));
+    s.bytes = bytes_under(dir, cancel);
+    s
+}
+
+/// The game the launcher started, from `locks/active-run.json`: its process id and
+/// program. Whether it still runs is Windows' to say.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ActiveRun {
+    pub pid: u32,
+    pub executable: String,
+}
+
+pub fn active_run(text: &str) -> Option<ActiveRun> {
+    let v: serde_json::Value = serde_json::from_str(text).ok()?;
+    let pid = u32::try_from(v.get("pid")?.as_u64()?).ok()?;
+    let executable = v.get("executable")?.as_str()?;
+    (pid != 0 && !executable.is_empty() && executable.len() <= MAX_PATH_LEN).then(|| ActiveRun {
+        pid,
+        executable: executable.to_owned(),
+    })
+}
+
+/// The run record's path in a data folder.
+pub fn active_run_file(data: &str) -> String {
+    winpath::join(&winpath::join(data, "locks"), "active-run.json")
+}
+
+/// Whether a command line is the NSIS uninstaller's (`/S`, `/UPDATE`, `/P`, `_?=…`):
+/// the NSIS package's installer runs the app list's uninstaller so when it reinstalls,
+/// and gets the NSIS uninstaller's own behavior.
+pub fn nsis_style(args: &[String]) -> bool {
+    !args.is_empty()
+        && args
+            .iter()
+            .all(|a| a.starts_with('/') || a.starts_with("_?="))
+}
+
+/// What follows `--uninstall` on a raw Windows command line, after the program's own
+/// name (quoted or not), for the NSIS uninstaller as it came.
+pub fn nsis_tail(raw: &str) -> Option<&str> {
+    let raw = raw.trim_start();
+    let after_name = match raw.strip_prefix('"') {
+        Some(rest) => &rest[rest.find('"')? + 1..],
+        None => raw.find(' ').map_or("", |i| &raw[i..]),
+    };
+    let rest = after_name.trim_start().strip_prefix("--uninstall")?;
+    (rest.is_empty() || rest.starts_with(' ')).then(|| rest.trim())
+}
+
+/// Arguments for `cmd.exe` that remove the uninstaller and the program's folder once
+/// it has exited (a running program cannot remove itself). `None` for a path that
+/// `cmd` would read as something else (`%`, a quote).
+pub fn cleanup_args(exe: &str, dir: &str) -> Option<String> {
+    let plain = |p: &str| {
+        usable_path(p).is_some() && !p.chars().any(|c| matches!(c, '%' | '"' | '!' | '^'))
+    };
+    if !plain(exe) || !plain(dir) || !winpath::within(exe, dir) {
+        return None;
+    }
+    // Two seconds for this process to end, then the file, then the folder if empty.
+    Some(format!(
+        "/d /q /v:off /c \"ping -n 3 127.0.0.1 >nul & del /f /q \"{exe}\" & rmdir \"{dir}\"\""
+    ))
+}
+
+/// The launcher's own run that takes away what it made outside its data folder before
+/// the program goes (`src-tauri/src/leave.rs`).
+pub const LEAVE_ARG: &str = "--leave-computer";
+/// The note left in a kept data folder; the launcher removes it when it starts there.
+pub const KEPT_NOTE: &str = "launcher-removed.txt";
+/// The longest answer read from the launcher's run.
+pub const MAX_REPORT: usize = 4096;
+
+/// What the launcher's run says stayed: tiles in Steam while it was open.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Left {
+    pub steam_open: u32,
+}
+
+/// The launcher's answer, one line of JSON; anything else reads as nothing left that
+/// we know of.
+pub fn left_report(text: &str) -> Left {
+    let open = (text.len() <= MAX_REPORT)
+        .then(|| serde_json::from_str::<serde_json::Value>(text.trim()).ok())
+        .flatten()
+        .and_then(|v| v.get("steamOpen")?.as_u64())
+        .map_or(0, |n| u32::try_from(n.min(10_000)).unwrap_or(0));
+    Left { steam_open: open }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashMap;
+
+    fn env() -> Env {
+        Env {
+            local_appdata: r"C:\Users\Alex\AppData\Local".into(),
+            appdata: r"C:\Users\Alex\AppData\Roaming".into(),
+            windir: r"C:\Windows".into(),
+            shared: vec![
+                r"C:\Program Files".into(),
+                r"C:\Users\Alex".into(),
+                r"C:\Users\Alex\Desktop".into(),
+                r"D:\Documents".into(),
+            ],
+            installed_dir: Some(r"C:\Users\Alex\AppData\Local\Launcher".into()),
+        }
+    }
+
+    /// Folders and their states, and other names Windows resolves to a folder (an 8.3
+    /// short name, a link).
+    struct Fake(HashMap<String, FolderState>, HashMap<String, String>);
+
+    impl Folders for Fake {
+        fn state(&self, path: &str) -> FolderState {
+            let path = self.real(path).unwrap_or_else(|| path.to_owned());
+            self.0
+                .get(&path.to_lowercase())
+                .copied()
+                .unwrap_or(FolderState::Missing)
+        }
+        fn exists(&self, path: &str) -> bool {
+            self.state(path) != FolderState::Missing
+        }
+        fn real(&self, path: &str) -> Option<String> {
+            let key = path.to_lowercase();
+            if let Some(real) = self.1.get(&key) {
+                return Some(real.clone());
+            }
+            self.0.contains_key(&key).then(|| path.to_owned())
+        }
+    }
+
+    fn fake(list: &[(&str, FolderState)]) -> Fake {
+        Fake(
+            list.iter().map(|(p, s)| (p.to_lowercase(), *s)).collect(),
+            HashMap::new(),
+        )
+    }
+
+    const P: &str = r"C:\Users\Alex\AppData\Local\Launcher";
+
+    #[test]
+    fn the_portable_marker_says_what_the_launcher_writes() {
+        let launcher = include_str!("../../../src-tauri/src/location.rs");
+        let launcher_catalog: serde_json::Value =
+            serde_json::from_str(include_str!("../../../src/locales/messages/en.json")).unwrap();
+        let expected = launcher_catalog["ui"]["native"]["files"]["portableMarker"]
+            .as_str()
+            .expect("ui.native.files.portableMarker");
+        assert_eq!(crate::ui::text::Lang::En.words().portable_marker, expected);
+        assert!(launcher.contains(r#"crate::i18n::t(language, "files.portableMarker")"#));
+        assert_eq!(PORTABLE_MARKER, "portable.txt");
+        assert!(launcher.contains(r#"PORTABLE_MARKER: &str = "portable.txt""#));
+        assert!(launcher.contains(r#"PORTABLE_DATA_DIR: &str = "launcher-data""#));
+        assert_eq!(PORTABLE_DATA, "launcher-data");
+        // The launcher's own folder is the one the installer writes into.
+        let own = format!(r#"OWN_FOLDER: &str = "{}""#, crate::plan::OWN_FOLDER);
+        assert!(launcher.contains(&own), "{own}");
+    }
+
+    #[test]
+    fn portable_data_stays_beside_the_launcher() {
+        let e = env();
+        let pointer = r#"{"path":"D:\\Games"}"#;
+        let data = data_dir(&e, P, true, Some(pointer));
+        assert_eq!(data, r"C:\Users\Alex\AppData\Local\Launcher\launcher-data");
+        let folders = fake(&[
+            (data.as_str(), FolderState::LauncherData),
+            (
+                r"C:\Users\Alex\AppData\Local\FenekData",
+                FolderState::LauncherData,
+            ),
+        ]);
+        // Only its own data: the folders under the identifier are another install's.
+        assert_eq!(erase_list(&e, &data, true, &folders), vec![data.clone()]);
+    }
+
+    #[test]
+    fn the_pointer_names_the_data_folder() {
+        let e = env();
+        let default = r"C:\Users\Alex\AppData\Local\FenekData";
+        assert_eq!(data_dir(&e, P, false, None), default);
+        assert_eq!(
+            data_dir(
+                &e,
+                P,
+                false,
+                Some(r#"{"schemaVersion":1,"path":"D:\\Games\\Fenek\\"}"#)
+            ),
+            r"D:\Games\Fenek"
+        );
+        // Junk, a share, a relative or climbing path: the default folder.
+        for junk in [
+            "",
+            "garbage",
+            r#"{"path":5}"#,
+            r#"{"path":"\\\\server\\share"}"#,
+            r#"{"path":"Games"}"#,
+            r#"{"path":"D:\\Games\\..\\Windows"}"#,
+            r#"{"path":"D:\\"}"#,
+            r#"{"path":"D:\\Ga\u0007mes"}"#,
+        ] {
+            assert_eq!(data_dir(&e, P, false, Some(junk)), default, "{junk}");
+        }
+        let long = format!(r#"{{"path":"D:\\{}"}}"#, "a".repeat(2000));
+        assert_eq!(data_dir(&e, P, false, Some(&long)), default);
+    }
+
+    #[test]
+    fn only_the_launchers_own_data_is_erased() {
+        let e = env();
+        let data = FolderState::LauncherData;
+        let folders = fake(&[
+            (r"D:\Games\Fenek", data),
+            (r"D:\Other", FolderState::Other),
+            (r"C:\Users\Alex", data),
+            (r"C:\Users\Alex\Desktop", data),
+            (r"C:\Users", data),
+            (r"C:\Windows\Temp\x", data),
+            (r"C:\Users\Alex\AppData\Local\FenekData", data),
+        ]);
+        assert!(erasable_data(&e, r"D:\Games\Fenek", &folders));
+        // Not the launcher's data, or a folder of the user, or one holding one.
+        for no in [
+            r"D:\Other",
+            r"D:\Missing",
+            r"C:\Users\Alex",
+            r"C:\Users\Alex\Desktop",
+            r"C:\Users",
+            r"C:\Windows\Temp\x",
+            r"D:\",
+            r"\\server\share\x",
+        ] {
+            assert!(!erasable_data(&e, no, &folders), "{no}");
+        }
+        assert_eq!(
+            erase_list(&e, r"D:\Games\Fenek", false, &folders),
+            vec![
+                r"D:\Games\Fenek".to_owned(),
+                r"C:\Users\Alex\AppData\Local\FenekData".to_owned(),
+            ]
+        );
+        // A pointer at a user's folder erases only our own folder.
+        assert_eq!(
+            erase_list(&e, r"C:\Users\Alex", false, &folders),
+            vec![r"C:\Users\Alex\AppData\Local\FenekData".to_owned()]
+        );
+        // The default folder is listed once.
+        assert_eq!(
+            erase_list(
+                &e,
+                r"C:\Users\Alex\AppData\Local\FenekData",
+                false,
+                &folders
+            )
+            .len(),
+            1
+        );
+    }
+
+    /// Other spellings of a protected folder are that folder: a doubled separator, a
+    /// trailing dot or space, a short 8.3 name; and a folder Windows cannot resolve is
+    /// not erased.
+    #[test]
+    fn other_spellings_of_a_protected_folder_are_not_erased() {
+        let e = env();
+        let data = FolderState::LauncherData;
+        let mut folders = fake(&[
+            (r"C:\Users\Alex", data),
+            (r"C:\Users\Alex\Desktop", data),
+            (r"D:\Games\Fenek", data),
+            (r"C:\Windows\Temp\x", data),
+        ]);
+        for (short, long) in [
+            (r"c:\users\alexan~1", r"C:\Users\Alex"),
+            (r"c:\users\alexan~1\deskto~1", r"C:\Users\Alex\Desktop"),
+            (r"c:\progra~1", r"C:\Program Files"),
+            (r"d:\games\fenek~1", r"D:\Games\Fenek"),
+            (r"c:\window~1\temp\x", r"C:\Windows\Temp\x"),
+            (r"d:\linkup", r"C:\Users\Alex"),
+        ] {
+            folders.1.insert(short.to_owned(), long.to_owned());
+        }
+        for no in [
+            r"C:\Users\\Alex",
+            r"C:\Users\Alex.",
+            r"C:\Users\Alex ",
+            r"C:\Users\Alex\.",
+            r"C:\Users\ALEXAN~1",
+            r"C:\Users\ALEXAN~1\DESKTO~1",
+            r"C:\WINDOW~1\Temp\x",
+            r"D:\linkup",
+            r"D:\Games\Unresolved",
+        ] {
+            assert!(!erasable_data(&e, no, &folders), "{no}");
+        }
+        // The launcher's own data by any name Windows gives it is still erasable.
+        assert!(erasable_data(&e, r"D:\Games\\Fenek", &folders));
+        assert!(erasable_data(&e, r"D:\GAMES\FENEK~1", &folders));
+        // A protected folder named by its short name in the system's list.
+        let mut short_env = env();
+        short_env.shared.push(r"D:\GAMES\FENEK~1".into());
+        assert!(!erasable_data(&short_env, r"D:\Games\Fenek", &folders));
+    }
+
+    fn temp(name: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("setup-remove-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    fn put(path: std::path::PathBuf, bytes: usize) {
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, vec![0u8; bytes]).unwrap();
+    }
+
+    #[test]
+    fn counts_worlds_screenshots_and_backups() {
+        let dir = temp("scan");
+        let cancel = AtomicBool::new(false);
+        assert_eq!(scan(&dir, &cancel), Scan::default());
+        put(dir.join("instances/a/game/saves/One/level.dat"), 100);
+        put(dir.join("instances/a/game/saves/Two/level.dat"), 100);
+        put(dir.join("instances/a/game/screenshots/1.png"), 1000);
+        put(dir.join("instances/a/game/screenshots/2.PNG"), 1000);
+        put(dir.join("instances/a/game/screenshots/notes.txt"), 10);
+        put(dir.join("instances/b/game/saves/Three/level.dat"), 100);
+        put(dir.join("worlds/0d1e/world.json"), 50);
+        put(dir.join("worlds/backups/x.zip"), 50);
+        put(dir.join("worlds/deleted/y.zip"), 50);
+        put(dir.join("backups/snapshots/1.json"), 20);
+        put(dir.join("backups/snapshots/2.json"), 20);
+        put(dir.join("backups/objects/ab/abc"), 500);
+        let s = scan(&dir, &cancel);
+        assert_eq!((s.worlds, s.screenshots, s.backups), (4, 2, 2), "{s:?}");
+        assert_eq!(s.bytes, 100 * 3 + 1000 * 2 + 10 + 50 * 3 + 20 * 2 + 500);
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn links_are_not_followed_when_counting() {
+        let dir = temp("links");
+        let outside = temp("links-outside");
+        put(outside.join("big.bin"), 10_000);
+        put(outside.join("saves/World/level.dat"), 10);
+        std::os::unix::fs::symlink(&outside, dir.join("elsewhere")).unwrap();
+        fs::create_dir_all(dir.join("instances/a/game")).unwrap();
+        std::os::unix::fs::symlink(outside.join("saves"), dir.join("instances/a/game/saves"))
+            .unwrap();
+        let s = scan(&dir, &AtomicBool::new(false));
+        assert_eq!((s.bytes, s.worlds), (0, 0), "{s:?}");
+        fs::remove_dir_all(&dir).unwrap();
+        fs::remove_dir_all(&outside).unwrap();
+    }
+
+    #[test]
+    fn reads_the_running_game() {
+        let record = r#"{"schemaVersion":1,"runId":"x","instanceId":"y","pid":4242,"processStart":1,"executable":"D:\\Games\\runtime\\javaw.exe","startedAt":"2026-11-01T00:00:00Z"}"#;
+        assert_eq!(
+            active_run(record),
+            Some(ActiveRun {
+                pid: 4242,
+                executable: r"D:\Games\runtime\javaw.exe".into()
+            })
+        );
+        for junk in [
+            "",
+            "{}",
+            r#"{"pid":0,"executable":"x"}"#,
+            r#"{"pid":-1,"executable":"x"}"#,
+            r#"{"pid":99999999999,"executable":"x"}"#,
+            r#"{"pid":5,"executable":""}"#,
+            r#"{"pid":"5","executable":"x"}"#,
+        ] {
+            assert_eq!(active_run(junk), None, "{junk}");
+        }
+        assert_eq!(
+            active_run_file(r"D:\Games"),
+            r"D:\Games\locks\active-run.json"
+        );
+    }
+
+    #[test]
+    fn tells_the_nsis_command_line() {
+        let a = |l: &[&str]| l.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+        assert!(nsis_style(&a(&["/S", "/UPDATE", r"_?=C:\Program Files\x"])));
+        assert!(nsis_style(&a(&["/P"])));
+        assert!(!nsis_style(&a(&[])));
+        assert!(!nsis_style(&a(&["/S", "--silent"])));
+    }
+
+    #[test]
+    fn passes_on_what_follows_uninstall() {
+        assert_eq!(
+            nsis_tail(
+                r#""C:\a --uninstall b\launcher-uninstall.exe" --uninstall /S /UPDATE _?=C:\a b"#
+            ),
+            Some(r"/S /UPDATE _?=C:\a b")
+        );
+        assert_eq!(
+            nsis_tail(r"C:\x\launcher-uninstall.exe --uninstall /S"),
+            Some("/S")
+        );
+        assert_eq!(nsis_tail(r#""C:\x\u.exe" --uninstall"#), Some(""));
+        assert_eq!(nsis_tail(r#""C:\x\u.exe" --uninstallX /S"#), None);
+        assert_eq!(nsis_tail(r#""C:\x\u.exe" /S"#), None);
+        assert_eq!(nsis_tail(r#""C:\x\u.exe"#), None);
+    }
+
+    #[test]
+    fn the_cleanup_touches_only_our_folder() {
+        let dir = r"C:\Users\Alex\AppData\Local\Launcher";
+        let exe = r"C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe";
+        assert_eq!(
+            cleanup_args(exe, dir).as_deref(),
+            Some(
+                r#"/d /q /v:off /c "ping -n 3 127.0.0.1 >nul & del /f /q "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe" & rmdir "C:\Users\Alex\AppData\Local\Launcher"""#
+            )
+        );
+        // Anything cmd would read: nothing is run.
+        assert_eq!(cleanup_args(r"C:\A%PATH%\x.exe", r"C:\A%PATH%"), None);
+        assert_eq!(cleanup_args(r"C:\A!x!\x.exe", r"C:\A!x!"), None);
+        assert_eq!(cleanup_args(r"C:\A^\x.exe", r"C:\A^"), None);
+        // The program must be in the folder, and the folder not a root.
+        assert_eq!(cleanup_args(r"C:\Other\x.exe", dir), None);
+        assert_eq!(cleanup_args(r"C:\x.exe", r"C:\"), None);
+        // `&` and spaces stay inside the quotes.
+        assert!(cleanup_args(r"C:\A & B\x.exe", r"C:\A & B").is_some());
+    }
+
+    #[test]
+    fn the_launchers_answer_is_read_strictly() {
+        let line = r#"{"autostart":true,"gpu":1,"shortcuts":2,"steamTiles":3,"steamOpen":4,"menuEntry":false}"#;
+        assert_eq!(left_report(line), Left { steam_open: 4 });
+        assert_eq!(left_report(&format!("{line}\r\n")), Left { steam_open: 4 });
+        for junk in [
+            "",
+            "garbage",
+            r#"{"steamOpen":-1}"#,
+            r#"{"steamOpen":"4"}"#,
+            r#"[4]"#,
+        ] {
+            assert_eq!(left_report(junk), Left::default(), "{junk}");
+        }
+        assert_eq!(
+            left_report(r#"{"steamOpen":99999999999}"#).steam_open,
+            10_000
+        );
+        let long = format!(r#"{{"steamOpen":4,"x":"{}"}}"#, "a".repeat(MAX_REPORT));
+        assert_eq!(left_report(&long), Left::default());
+    }
+
+    #[test]
+    fn the_launcher_knows_our_words() {
+        let leave = include_str!("../../../src-tauri/src/leave.rs");
+        assert!(leave.contains(&format!(r#"pub const ARG: &str = "{LEAVE_ARG}";"#)));
+        assert!(leave.contains(&format!(r#"pub const KEPT_NOTE: &str = "{KEPT_NOTE}";"#)));
+        assert!(leave.contains("pub steam_open: u32"));
+        assert!(leave.contains(r#"rename_all = "camelCase""#));
+        // The secrets the uninstaller erases from Credential Manager (`uninstall`).
+        for (file, key) in [
+            (
+                include_str!("../../../src-tauri/src/auth/service.rs"),
+                r#"format!("msa-refresh:{profile_id}")"#,
+            ),
+            (
+                include_str!("../../../src-tauri/src/launcher_account.rs"),
+                r#"VAULT_KEY: &str = "launcher-account-refresh";"#,
+            ),
+            (
+                include_str!("../../../src-tauri/src/worlds/service.rs"),
+                r#"DEVICE_KEY: &str = "worlds-device-key";"#,
+            ),
+            (
+                include_str!("../../../src-tauri/src/auth/vault.rs"),
+                r#"SERVICE: &str = "to.fenek.launcher";"#,
+            ),
+        ] {
+            assert!(file.contains(key), "{key}");
+        }
+        let lib = include_str!("../../../src-tauri/src/lib.rs");
+        assert!(lib.contains("leave::KEPT_NOTE"));
+    }
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-earn-open-tx"
+description = "Enables the earn_open_tx command without any pre-configured scope."
+commands.allow = ["earn_open_tx"]
+
+[[permission]]
+identifier = "deny-earn-open-tx"
+description = "Denies the earn_open_tx command without any pre-configured scope."
+commands.deny = ["earn_open_tx"]

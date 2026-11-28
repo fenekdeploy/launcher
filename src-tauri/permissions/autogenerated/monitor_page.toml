@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-monitor-page"
+description = "Enables the monitor_page command without any pre-configured scope."
+commands.allow = ["monitor_page"]
+
+[[permission]]
+identifier = "deny-monitor-page"
+description = "Denies the monitor_page command without any pre-configured scope."
+commands.deny = ["monitor_page"]

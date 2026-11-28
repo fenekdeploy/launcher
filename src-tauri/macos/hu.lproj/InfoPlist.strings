@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "A Launcher csak a barátaival folytatott hanghívásokhoz és a mikrofon teszteléséhez használja a mikrofont.";
+"NSLocalNetworkUsageDescription" = "A Launcher Minecraft-világokat keres az otthoni hálózatán, és közvetlenül csatlakozik hozzájuk, hogy Ön a barátaival játszhasson és hanghívásokat folytathasson. Az internet ezen engedély nélkül is működik.";

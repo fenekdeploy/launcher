@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "Başlatıcı, mikrofonu yalnızca arkadaşlarınızla sesli görüşmelerde ve mikrofon testinde kullanır.";
+"NSLocalNetworkUsageDescription" = "Başlatıcı, ev ağınızdaki Minecraft dünyalarını bulur ve arkadaşlarınızla oyun oynamanız ve sesli görüşmeniz için bu dünyalara doğrudan bağlanır. Bu izin olmadan da internet çalışır.";

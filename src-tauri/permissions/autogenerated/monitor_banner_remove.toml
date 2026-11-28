@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-monitor-banner-remove"
+description = "Enables the monitor_banner_remove command without any pre-configured scope."
+commands.allow = ["monitor_banner_remove"]
+
+[[permission]]
+identifier = "deny-monitor-banner-remove"
+description = "Denies the monitor_banner_remove command without any pre-configured scope."
+commands.deny = ["monitor_banner_remove"]

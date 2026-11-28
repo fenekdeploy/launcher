@@ -1,0 +1,53 @@
+{
+  "_comment": [
+    "The mods lwjgl3ify cannot start without, which the launcher puts into mods/ next to lwjgl3ify's own jar unless the installation has its own copy of the same mod (a GT New Horizons pack brings both).",
+    "Each one is pinned here by its own hashes, from GT New Horizons' Maven; the mirror keeps exactly these files. A mod or a new version added here goes to the security review first.",
+    "GTNH Lib's FalsePatternLib loader would download the libraries its META-INF/gtnhlib_deps*.json names at game start (unpinned). The launcher lays these pinned copies out in the game folder's falsepattern/ instead, under the loader's own names, and turns its downloads off."
+  ],
+  "mods": [
+    {
+      "family": "unimixins",
+      "url": "https://nexus.gtnewhorizons.com/repository/public/io/github/legacymoddingmc/unimixins/0.3.1/unimixins-0.3.1.jar",
+      "size": 5519796,
+      "sha1": "da1e289d4f0ae9ea07af4ece95b1bc0916a6b618",
+      "sha256": "bc699b253bd6a26b56fd898e733bca682ab1b1c7dd3ae586eccbc196dd973197"
+    },
+    {
+      "family": "gtnhlib",
+      "url": "https://nexus.gtnewhorizons.com/repository/public/com/github/GTNewHorizons/GTNHLib/0.12.4/GTNHLib-0.12.4.jar",
+      "size": 1453079,
+      "sha1": "8b95f788833f73b3b45f3aa84ca5a89d3ff1140a",
+      "sha256": "806c7c4e207bd7113cfa3302080be3b3ef4b2971addbc1de0579bf1fa15dc1d9"
+    }
+  ],
+  "libraries": [
+    {
+      "name": "it.unimi.dsi:fastutil:8.5.18",
+      "url": "https://repo.maven.apache.org/maven2/it/unimi/dsi/fastutil/8.5.18/fastutil-8.5.18.jar",
+      "size": 23965563,
+      "sha1": "a6cff377eecc19c2037bf31568a6d7106b50ba1f",
+      "sha256": "9094ae67d01d0ad246f886f11ad557fc2e79c72cbf3feed83e1512a8ae90a74a"
+    },
+    {
+      "name": "org.joml:joml:1.10.8",
+      "url": "https://repo.maven.apache.org/maven2/org/joml/joml/1.10.8/joml-1.10.8.jar",
+      "size": 778846,
+      "sha1": "fc0a71dad90a2cf41d82a76156a0e700af8e4f8d",
+      "sha256": "bf19510145178df82cd3bd37edd514c13f411531ec5545299fd3abcbc98fe7c2"
+    },
+    {
+      "name": "com.mojang:brigadier:1.0.18",
+      "url": "https://libraries.minecraft.net/com/mojang/brigadier/1.0.18/brigadier-1.0.18.jar",
+      "size": 77116,
+      "sha1": "c1ef1234282716483c92183f49bef47b1a89bfa9",
+      "sha256": "edc4926aa4b49010f6e7ac46efd623fb38f9517344d26f6251d79a26a9738c0b"
+    },
+    {
+      "name": "xyz.wagyourtail.jvmdowngrader:jvmdowngrader-java-api:1.3.5:downgraded-17",
+      "url": "https://repo.maven.apache.org/maven2/xyz/wagyourtail/jvmdowngrader/jvmdowngrader-java-api/1.3.5/jvmdowngrader-java-api-1.3.5-downgraded-17.jar",
+      "size": 1512681,
+      "sha1": "382076588873f9e3cf27cd59e8e14403e0e444ce",
+      "sha256": "e835bad6a1879e72dfc027be13da4d4b25d49bdb3bdac2ed1cb80b933c6f7c9b"
+    }
+  ]
+}

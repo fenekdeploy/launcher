@@ -1,0 +1,231 @@
+/* "Smooth play" on the installation page (variant 2). */
+.body {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  color: var(--color-text);
+}
+
+.block {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.heading strong {
+  font-weight: 600;
+}
+
+.tech,
+.muted {
+  color: var(--color-text-muted);
+}
+
+.muted {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+/* What slows this computer down, on a sunken ground. */
+.need {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.need > svg {
+  flex: none;
+  color: var(--color-accent-text);
+}
+
+.need > span {
+  min-inline-size: 0;
+}
+
+/* "Install the driver" under the words, where they begin. */
+.need > button {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.need strong {
+  font-weight: 600;
+}
+
+.list,
+.notes {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.list li svg {
+  flex: none;
+  color: var(--color-accent-text);
+  transform: translateY(3px);
+}
+
+.list strong {
+  font-weight: 500;
+}
+
+.list li.undo svg,
+.list li.next svg {
+  color: var(--color-text-muted);
+}
+
+.notes {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Pick, play, take out. */
+.steps {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.dot {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.stepText {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  padding-block-start: 1px;
+  color: var(--color-text-muted);
+}
+
+.done .dot {
+  border-color: transparent;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.done .stepText {
+  color: var(--color-text);
+}
+
+.now .dot {
+  border-color: transparent;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.now .stepText {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* Before and now as two bars. */
+.result {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.bars {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 3ch;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.barLabel {
+  color: var(--color-text-muted);
+}
+
+.track {
+  block-size: 0.625rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+}
+
+.fillWas,
+.fillNow {
+  display: block;
+  block-size: 100%;
+  border-radius: var(--radius-pill);
+}
+
+.fillWas {
+  background: var(--color-border-strong);
+}
+
+.fillNow {
+  background: var(--color-accent);
+}
+
+.barValue {
+  font-size: var(--font-size-md);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: end;
+}
+
+/* "Vulkan is faster on this computer · Turn on". */
+.hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  font-size: var(--font-size-sm);
+}
+
+.hint > span {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+}
+
+/* On a phone the plain words stay; the technical part opens from the heading's "?". */
+:root[data-android] .list li:not(.undo):not(.next) .tech {
+  display: none;
+}

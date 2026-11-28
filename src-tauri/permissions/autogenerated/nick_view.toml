@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-nick-view"
+description = "Enables the nick_view command without any pre-configured scope."
+commands.allow = ["nick_view"]
+
+[[permission]]
+identifier = "deny-nick-view"
+description = "Denies the nick_view command without any pre-configured scope."
+commands.deny = ["nick_view"]

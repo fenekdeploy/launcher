@@ -1,0 +1,56 @@
+/* "Java on the phone" in Settings → Java on a phone. */
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+/* Remove goes under the text when the row is too narrow for both (a phone). */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  color: var(--color-text-2);
+}
+
+.text {
+  flex: 1 1 12rem;
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  align-items: baseline;
+  font-weight: 600;
+}
+
+.version {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+}
+
+.state {
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+}
+
+.remove {
+  margin-inline-start: auto;
+}

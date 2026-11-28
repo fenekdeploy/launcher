@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "เหลืออีก 5 นาที",
+  "parental.linkHidden": "[ซ่อนลิงก์แล้ว]",
+  "parental.oneMinuteLeft": "เหลืออีก 1 นาที",
+  "parental.scamHidden": "ซ่อนแล้ว: ดูเหมือนเป็นการหลอกลวง",
+  "rejoin.back": "คุณจะกลับเข้าโลกโดยอัตโนมัติ ไม่ต้องกดอะไรเลย",
+  "rejoin.closed": "เจ้าของปิดโลกแล้ว หรือเซิร์ฟเวอร์ล่มบ่อยเกินไป คุณจะกลับเข้าได้เมื่อโลกเปิดอีกครั้ง",
+  "rejoin.closedTitle": "โลกปิดแล้ว",
+  "rejoin.menu": "กลับเมนู",
+  "rejoin.title": "กำลังรีสตาร์ทโลก…",
+  "rejoin.waited": "รอมาแล้ว {time}",
+  "rejoin.why": "เซิร์ฟเวอร์ของโลกล่ม ลอนเชอร์ของเจ้าของโลกกำลังเปิดเซิร์ฟเวอร์ใหม่",
+  "shot.copied": "คัดลอกแล้ว",
+  "shot.copy": "คัดลอก",
+  "shot.copyHint": "คัดลอกภาพหน้าจอเพื่อวางใน Discord หรือ Telegram",
+  "shot.failed": "ไม่สำเร็จ",
+  "shot.friend": "ส่งให้เพื่อน",
+  "shot.friendHint": "ส่งภาพหน้าจอให้เพื่อนผ่านลอนเชอร์",
+  "shot.silent": "ลอนเชอร์ไม่ตอบสนอง"
+}

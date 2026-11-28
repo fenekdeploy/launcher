@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-decline-app-menu"
+description = "Enables the decline_app_menu command without any pre-configured scope."
+commands.allow = ["decline_app_menu"]
+
+[[permission]]
+identifier = "deny-decline-app-menu"
+description = "Denies the decline_app_menu command without any pre-configured scope."
+commands.deny = ["decline_app_menu"]

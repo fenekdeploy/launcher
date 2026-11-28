@@ -1,0 +1,34 @@
+--- a/src/egl/drivers/dri2/platform_android.c
++++ b/src/egl/drivers/dri2/platform_android.c
+@@ -1181,7 +1181,21 @@
+ 
+    bool force_pure_swrast = debug_get_bool_option("MESA_ANDROID_NO_KMS_SWRAST", false);
+ 
+-   if (!force_pure_swrast)
++   /* A phone has no DRM node for its GPU: zink runs over a Vulkan driver it loads
++    * itself, and window buffers come in through gralloc as dma-bufs. */
++   bool zink_without_drm = disp->Options.Zink && !disp->Options.ForceSoftware &&
++                           debug_get_bool_option("MESA_ANDROID_ZINK_NO_DRM", false);
++   if (zink_without_drm) {
++      dri2_dpy->fd_render_gpu = -1;
++      dri2_dpy->driver_name = strdup("zink");
++      dri2_dpy->loader_funcs = &droid_image_loader_funcs;
++      dri2_detect_swrast_kopper(disp);
++      if (!dri2_create_screen(disp)) {
++         err = "DRI2: Failed to create zink screen";
++         goto cleanup;
++      }
++      device_opened = true;
++   } else if (!force_pure_swrast)
+       device_opened = droid_open_device(disp, disp->Options.ForceSoftware);
+ 
+    if ((!device_opened && disp->Options.ForceSoftware) ||
+@@ -1207,7 +1221,7 @@
+ 
+    dri2_dpy->fd_display_gpu = dri2_dpy->fd_render_gpu;
+ 
+-   if (!dri2_dpy->pure_swrast && !dri2_setup_device(disp, false)) {
++   if (!dri2_dpy->pure_swrast && !dri2_setup_device(disp, zink_without_drm)) {
+       err = "DRI2: failed to setup EGLDevice";
+       goto cleanup;
+    }

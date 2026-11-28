@@ -1,0 +1,187 @@
+[package]
+name = "launcher"
+version = "1.0.0"
+description = "Independent desktop launcher for Minecraft: Java Edition (provisional name)"
+authors = ["Fenek Launcher contributors"]
+edition = "2024"
+rust-version = "1.97"
+publish = false
+license = "AGPL-3.0-only"
+
+[lib]
+# The `_lib` suffix keeps the library name distinct from the binary on Windows,
+# see https://github.com/rust-lang/cargo/issues/8519
+name = "launcher_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.7.3", features = [] }
+# Extracts ui.native from src/locales/messages/*.json at build time.
+serde_json = "1.0.154"
+
+[features]
+# The game test's harness (tests/live_gametest.rs, built so by the Game test workflow):
+# lets its own LabyMod jars past LabyMod's guard. Never in a release build.
+live-test = []
+# The full test's Windows build (lifecycle/fulltest.rs, built so by the Full test
+# workflow): the main window's WebView2 debugging port. Never in a release build.
+fulltest = []
+
+[dependencies]
+tauri = { version = "2.12.4", features = ["tray-icon"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+thiserror = "2.0.21"
+uuid = { version = "1.28.0", features = ["v4", "serde"] }
+chrono = { version = "0.4.45", default-features = false, features = ["clock", "serde", "std"] }
+sysinfo = { version = "0.39.6", default-features = false, features = ["system", "disk"] }
+regex = "1.13.1"
+zeroize = "1.9.1"
+tauri-plugin-single-instance = "2.5.4"
+tauri-plugin-opener = "2.7.2"
+tauri-plugin-dialog = "2.8.1"
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "json", "form", "stream", "system-proxy", "http2", "gzip"] }
+url = "2.5.8"
+base64 = "0.22.1"
+getrandom = "0.3.4"
+sha2 = "0.10.9"
+# The parent's PIN hash; already in the tree through another crate.
+scrypt = { version = "0.11.0", default-features = false }
+sha1 = "0.10.7"
+md-5 = "0.10.6"
+socket2 = "0.6.5"
+iroh = { version = "1.3.0", default-features = false, features = ["tls-aws-lc-rs", "portmapper", "unstable-net-report"] }
+hex = "0.4.3"
+png = "0.18.1"
+# Decoding only: a GIF the player picks for a skin or cape becomes a PNG strip.
+gif = { version = "0.14.2", default-features = false, features = ["std"] }
+percent-encoding = "2.3.2"
+tar = "0.4.46"
+flate2 = "1.1.10"
+zip = { version = "9.1.3", default-features = false, features = ["deflate"] }
+# RTX Remix keeps its settings by the XXH3 of the game folder.
+xxhash-rust = { version = "0.8.21", default-features = false, features = ["xxh3"] }
+keyring = { version = "3.6.3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
+tokio = { version = "1.53.3", features = ["sync", "time", "net", "rt", "rt-multi-thread", "macros", "io-util", "fs"] }
+tauri-plugin-updater = "2"
+semver = "1"
+# What mods' jars need and break, shared with the catalog service.
+mod-meta = { path = "../crates/mod-meta" }
+# Whether a screen reader is on, for the first-start accessibility screen.
+screen-reader = { path = "../crates/screen-reader" }
+# Keeps the computer awake while friends play in a world kept open.
+keep-awake = { path = "../crates/keep-awake" }
+# The system's message box when the launcher stops on an internal error.
+fatal-alert = { path = "../crates/fatal-alert" }
+# A panic's stack as module offsets, read on the server with the kept symbols.
+stack-frames = { path = "../crates/stack-frames" }
+skin-recipe = { path = "../shared/skin-recipe" }
+# A short link's code in the APK from the site.
+apk-mark = { path = "../shared/apk-mark" }
+# The skins mod's signed list, as the updater checks launcher updates.
+minisign-verify = "0.3"
+tokio-tungstenite = { version = "0.28", default-features = false, features = ["connect", "handshake", "rustls-tls-native-roots"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std"] }
+rustls-platform-verifier = "0.7"
+pulldown-cmark = { version = "0.13.4", default-features = false }
+tauri-plugin-notification = "2.7.0"
+# The system's language and time zone for the anonymous statistics.
+sys-locale = "0.3.2"
+iana-time-zone = "0.1.65"
+# Voice calls with friends: the devices, Opus in Rust (no C
+# compiler needed) and RNNoise noise suppression in Rust. opus-rs is young
+# and decodes with unsafe code: it stays pinned, and a new version is read
+# before it comes in. cpal keeps its default features (no JACK, PipeWire or
+# PulseAudio) and nnnoiseless none.
+cpal = "0.18.2"
+bytes = "1.12.1"
+opus-rs = "=0.1.42"
+nnnoiseless = { version = "0.5.2", default-features = false }
+qrcodegen = "1.8.0"
+# Names of other launchers' builds in any script: compared in one
+# Unicode form (NFC) and cut at whole letters. Both were already in the tree
+# (through url/idna and tao) at these versions.
+icu_normalizer = { version = "2.3.0", default-features = false, features = ["compiled_data"] }
+unicode-segmentation = "1.13.3"
+
+# Whether the data folder is in a cloud, on a network or read-only; shared with
+# the installer.
+data-place = { path = "../crates/data-place" }
+# Shared ICU placeholder, select, and cardinal plural formatting.
+i18n-fmt = { path = "../crates/i18n-fmt" }
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+# The push-to-talk key over the game: its state is polled, never hooked, so
+# the key still reaches the game. Pinned like opus-rs. Phones have no such
+# key (voice::no_keys).
+device_query = "=4.0.1"
+# Puts a screenshot on the system clipboard ("Copy"). Writes only:
+# the launcher never reads the clipboard. Default features carry image support;
+# on Linux it serves the clipboard over X11 (XWayland under Wayland).
+arboard = "=3.7.0"
+# The certificates Java trusts: Mozilla's roots and the system's, in one
+# file for the game. Both were already in the tree (through
+# rustls-platform-verifier and tokio-tungstenite) at these versions.
+webpki-root-certs = "=1.0.12"
+rustls-native-certs = "=0.8.5"
+# The mod sandbox: the system calls that close the game in; the core forbids
+# unsafe code.
+game-sandbox = { path = "../crates/game-sandbox" }
+
+[target.'cfg(target_os = "android")'.dependencies]
+# Hands the app's JVM and context to rustls-platform-verifier, which otherwise panics
+# on the first HTTPS answer. Its JNI lives outside the core.
+android-tls = { path = "../crates/android-tls" }
+
+[target.'cfg(windows)'.dependencies]
+# Whether Windows shows apps dark, for the main window's first look
+# (lifecycle::look); already used by reqwest for the system proxy.
+windows-registry = "0.6.1"
+# Asks a game to close as its window's close button does: the core forbids
+# unsafe code, this crate holds the two window calls.
+close-button = { path = "../crates/close-button" }
+# Ends what a LabyMod game started when the game ends: a job object, the
+# Windows stand-in for a process group; the core forbids unsafe code.
+process-tree = { path = "../crates/process-tree" }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Asks the desktop's file manager over D-Bus to show a folder the game in the sandbox
+# asked for, never an app chosen by a file's type; already linked through GTK.
+gio = "=0.18.4"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# Asks macOS once for Accessibility, without which the push-to-talk key is
+# heard only in the launcher's window; already used by device_query.
+macos-accessibility-client = "=0.0.1"
+
+[target.'cfg(unix)'.dependencies]
+# statvfs for free-space checks on the data directory's own filesystem; the clock
+# tick rate for boot-relative process start times (launch::orphan).
+rustix = { version = "1.1.5", features = ["fs", "param", "process"] }
+
+[dev-dependencies]
+tauri = { version = "2.12.4", features = ["test"] }
+tempfile = "3.27.0"
+minisign = "0.7"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+dbg_macro = "deny"
+print_stdout = "warn"
+todo = "deny"
+unwrap_used = "warn"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
+
+# Dependencies are built without debug info in dev builds: it keeps target/
+# several times smaller while the launcher's own code stays fully debuggable.
+[profile.dev.package."*"]
+debug = false

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-skins-create-ask"
+description = "Enables the skins_create_ask command without any pre-configured scope."
+commands.allow = ["skins_create_ask"]
+
+[[permission]]
+identifier = "deny-skins-create-ask"
+description = "Denies the skins_create_ask command without any pre-configured scope."
+commands.deny = ["skins_create_ask"]

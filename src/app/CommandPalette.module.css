@@ -1,0 +1,397 @@
+/* The command palette: a plain surface near the top of the window over a
+   scrim. No blur, no glow; only a short fade, which stops under reduced motion. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12vh var(--space-4) var(--space-4);
+  background: var(--color-scrim);
+  animation: appear var(--motion-duration) ease-out;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.dialog {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  inline-size: min(40rem, 100%);
+  max-block-size: calc(88vh - var(--space-4));
+  overflow: hidden;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised);
+}
+
+/* The field: the only stop for focus, so it always has it while the palette is open.
+   It shows that the way a text field does, with the accent under the row, not with
+   the blue keyboard ring that marks a control among many. */
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-block-end: 1px solid var(--color-border);
+  border-start-start-radius: var(--radius-lg);
+  border-start-end-radius: var(--radius-lg);
+}
+
+.field:focus-within {
+  border-block-end-color: var(--color-accent);
+  box-shadow: inset 0 -1px 0 var(--color-accent);
+}
+
+@media (forced-colors: active) {
+  .field:focus-within {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+.searchIcon {
+  color: var(--color-text-muted);
+}
+
+.input {
+  flex: 1;
+  min-inline-size: 0;
+  padding: var(--space-1) 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-lg);
+  text-align: start;
+}
+
+.input:focus-visible {
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+/* The text was typed with the other keyboard layout on: what is shown instead, and a
+   way back to the text as typed. */
+.fixed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-block-end: 1px solid var(--color-border-soft);
+  background: var(--color-info-bg);
+  color: var(--color-info-text);
+  font-size: var(--font-size-sm);
+}
+
+.fixedText {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+}
+
+.asTyped {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.results {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-2);
+}
+
+.group + .group {
+  margin-block-start: var(--space-2);
+}
+
+.heading {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 2.5rem;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--motion-duration) ease-out;
+}
+
+.option[aria-selected='true'] {
+  background: var(--color-selected);
+}
+
+/* Leads: an installation's tile (InstanceTile), a bare icon for a page, a picture or a
+   letter for a mod. */
+.square,
+.picture,
+.letter {
+  flex: none;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: calc(var(--radius-sm) * 0.75);
+}
+
+.square,
+.letter {
+  display: grid;
+  place-items: center;
+}
+
+/* A page or an action: its icon alone, no box around it. */
+.square {
+  color: var(--color-text-muted);
+}
+
+.letter {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.picture {
+  object-fit: cover;
+  background: var(--color-surface-sunken);
+}
+
+/* One line: the name, then its detail in a quieter color, cut first when space runs out. */
+.text {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  line-height: 1.35;
+}
+
+.name,
+.detail {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.name {
+  flex: 0 1 auto;
+  max-inline-size: 70%;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+.detail {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  /* Its own direction from its first letter, so "Minecraft 1.21.1 · Fabric 0.16.9"
+     keeps its order right to left. */
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+/* The matched part: the accent's soft fill, never a weight change, so joined
+   letters stay joined across it. */
+.option mark {
+  border-radius: calc(var(--radius-sm) / 4);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+/* On the chosen row the soft fill is the row's own color: the plain surface instead. */
+.option[aria-selected='true'] mark {
+  background: var(--color-surface);
+}
+
+.end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  max-inline-size: 45%;
+}
+
+.action {
+  overflow: hidden;
+  color: var(--color-accent-text);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The running game or an operation in progress: a state, not an action. */
+.status {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+/* What stopped a row's own action, in place of its second line. */
+.said {
+  color: var(--color-danger-text);
+}
+
+/* An installed mod on or off: the switch's track and knob, for the pointer; the row is
+   the control for the keys. */
+.toggle {
+  position: relative;
+  flex: none;
+  inline-size: 2.25rem;
+  block-size: 1.25rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration) ease-out,
+    border-color var(--motion-duration) ease-out;
+}
+
+.toggle::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 1px;
+  inset-inline-start: 1px;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+  transition:
+    inset-inline-start var(--motion-duration) ease-out,
+    background-color var(--motion-duration) ease-out;
+}
+
+.toggle[data-on] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.toggle[data-on]::after {
+  inset-inline-start: calc(100% - 1rem - 1px);
+  background: var(--color-accent-contrast);
+}
+
+.toggle[aria-busy='true'] {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+/* "Add to …" on the chosen catalog row: the name is cut, never the button. */
+.quickButton {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.quickButton bdi {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The memory scale and what it shows. */
+.range {
+  inline-size: 8rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.range:focus-visible {
+  border-radius: var(--radius-pill);
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.value {
+  min-inline-size: 3.5rem;
+  color: var(--color-text);
+  text-align: end;
+}
+
+/* A row's action while another row is chosen: read out with the row, not shown. */
+.quiet {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The keys for the chosen row's action: quiet text and Enter's arrow, no key caps. */
+.shortcut {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.2em;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.enter {
+  opacity: 0.85;
+}
+
+.note,
+.empty {
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.empty {
+  padding-block: var(--space-6);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A narrow palette (large text in a small window): the name keeps its room. */
+@container (max-width: 34rem) {
+  .detail {
+    display: none;
+  }
+
+  .end {
+    max-inline-size: 40%;
+  }
+
+  .range {
+    inline-size: 5rem;
+  }
+}

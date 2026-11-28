@@ -1,0 +1,91 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
+// Concept A's fonts ship with the launcher: the CSP allows fonts only from the app (font-src 'self').
+import './styles/fonts.css';
+import './styles/tokens.css';
+import './styles/global.css';
+import { loadLanguage, setLanguage, storedLanguage } from './lib/strings';
+import { reportFrontendError } from './lib/ipc';
+import { applyTheme, storedTheme } from './lib/theme';
+import { onPhone } from './features/instances/onPhone';
+import { showAppearance, storedAppearance } from './features/themes/apply';
+
+// Errors in the window's code are kept in the launcher's records.
+window.addEventListener('error', (event) => {
+  const error: unknown = event.error;
+  void reportFrontendError(
+    event.message || String(error),
+    error instanceof Error ? error.stack : undefined,
+  );
+});
+window.addEventListener('unhandledrejection', (event) => {
+  const reason: unknown = event.reason;
+  void reportFrontendError(
+    reason instanceof Error ? reason.message : `Unhandled rejection: ${String(reason)}`,
+    reason instanceof Error ? reason.stack : undefined,
+  );
+});
+
+// The core takes what is dropped on the window. Should the page still get a
+// drop, the file must not open in the window.
+for (const type of ['dragover', 'drop'] as const) {
+  window.addEventListener(type, (event) => {
+    if (!event.defaultPrevented && event.dataTransfer?.types.includes('Files')) {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'none';
+    }
+  });
+}
+
+const container = document.getElementById('root');
+if (!container) {
+  throw new Error('Root element #root is missing from index.html');
+}
+
+/** Both windows load this bundle; the console window has its own label. */
+function windowLabel(): string {
+  try {
+    return getCurrentWebviewWindow().label;
+  } catch {
+    return 'main';
+  }
+}
+
+// Each window loads only its own code: the main window never needs the
+// console's, the console window never the rest of the launcher's.
+async function windowContent() {
+  if (windowLabel() === 'console') {
+    const { ConsoleApp } = await import('./features/console/ConsoleApp');
+    return <ConsoleApp />;
+  }
+  const [{ App }, { ErrorBoundary }, { startAliveSignal }] = await Promise.all([
+    import('./app/App'),
+    import('./features/reports/ErrorBoundary'),
+    import('./lib/alive'),
+  ]);
+  // A main window that freezes is noticed and reloaded by the core.
+  startAliveSignal();
+  // An error in drawing the window shows a notice, never an empty window.
+  return (
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
+  );
+}
+
+// A phone: the styles under `:root[data-android]` make the screens compact.
+if (onPhone()) document.documentElement.dataset.android = '';
+
+// The last chosen theme and language until the core's settings arrive; the
+// console window, which never gets settings, keeps following them (ConsoleApp).
+applyTheme(storedTheme());
+showAppearance(storedAppearance());
+void loadLanguage(storedLanguage())
+  .then(setLanguage, () => {
+    setLanguage('en');
+  })
+  .then(windowContent)
+  .then((content) => {
+    createRoot(container).render(<StrictMode>{content}</StrictMode>);
+  });

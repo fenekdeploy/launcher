@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-rtx-set-up"
+description = "Enables the rtx_set_up command without any pre-configured scope."
+commands.allow = ["rtx_set_up"]
+
+[[permission]]
+identifier = "deny-rtx-set-up"
+description = "Denies the rtx_set_up command without any pre-configured scope."
+commands.deny = ["rtx_set_up"]

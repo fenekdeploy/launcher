@@ -1,0 +1,1959 @@
+//! The installer's window: one Win32 window drawn with Direct2D, three screens
+//! and a few states, keyboard and mouse. It is the installer's own process, not the
+//! launcher's: no WebView here, so its folder dialogs run inside its own messages.
+
+use std::cell::{Cell, RefCell};
+use std::ops::{Deref, DerefMut};
+use std::time::{Duration, Instant};
+
+use windows::Win32::Foundation::{
+    CloseHandle, ERROR_ALREADY_EXISTS, GetLastError, HANDLE, HWND, LPARAM, LRESULT, POINT, RECT,
+    WPARAM,
+};
+use windows::Win32::Graphics::Gdi::{
+    BeginPaint, EndPaint, InvalidateRect, PAINTSTRUCT, ScreenToClient,
+};
+use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
+use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::System::Threading::CreateMutexW;
+use windows::Win32::UI::Input::KeyboardAndMouse::{
+    GetKeyState, ReleaseCapture, SetCapture, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent, VK_DOWN,
+    VK_END, VK_ESCAPE, VK_HOME, VK_LEFT, VK_NEXT, VK_PRIOR, VK_RETURN, VK_RIGHT, VK_SHIFT,
+    VK_SPACE, VK_TAB, VK_UP,
+};
+use windows::Win32::UI::WindowsAndMessaging::{
+    CS_HREDRAW, CS_VREDRAW, CreateWindowExW, DefWindowProcW, DestroyIcon, DestroyWindow,
+    DispatchMessageW, FindWindowW, GWLP_USERDATA, GetCaretBlinkTime, GetClientRect, GetCursorPos,
+    GetMessageW, GetSystemMetrics, GetWindowLongPtrW, HICON, HTCLIENT, ICON_BIG, ICON_SMALL,
+    IDC_ARROW, IDC_HAND, IDC_IBEAM, IsIconic, IsWindowVisible, KillTimer, LoadCursorW, MSG,
+    PostMessageW, PostQuitMessage, RegisterClassExW, SM_CXSCREEN, SM_CYSCREEN, SMTO_ABORTIFHUNG,
+    SMTO_BLOCK, SW_MINIMIZE, SW_RESTORE, SW_SHOW, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOZORDER,
+    SendMessageTimeoutW, SendMessageW, SetCursor, SetForegroundWindow, SetTimer, SetWindowLongPtrW,
+    SetWindowPos, SetWindowTextW, ShowWindow, TranslateMessage, WM_APP, WM_CANCELMODE,
+    WM_CAPTURECHANGED, WM_CHAR, WM_CLOSE, WM_DESTROY, WM_DPICHANGED, WM_GETOBJECT, WM_KEYDOWN,
+    WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCDESTROY, WM_NULL, WM_PAINT,
+    WM_SETCURSOR, WM_SETICON, WM_SETTINGCHANGE, WM_SIZE, WM_TIMER, WNDCLASSEXW, WS_CAPTION,
+    WS_EX_APPWINDOW, WS_MINIMIZEBOX, WS_OVERLAPPED, WS_SYSMENU,
+};
+use windows::core::{HSTRING, PCWSTR, w};
+
+use super::render::{Drawn, Renderer, Target};
+use super::shell::{self, Taskbar};
+use super::uia;
+use super::unwork::{self, Counter, Remover};
+use super::work::{self, Stage, Worker};
+use crate::admin::Prepare;
+use crate::args::Args;
+use crate::compat;
+use crate::elevate;
+use crate::engine::{self, Disk};
+use crate::found::Bases;
+use crate::log;
+use crate::outcome::{self, Admin, Ended, Kind, Outcome, Step, Webview};
+use crate::place;
+use crate::plan::{self, Env, Plan};
+use crate::remove;
+use crate::sys;
+use crate::ui::layout::{self, Folder, Model, Phase, Present, Progress, Removal, Screen};
+use crate::ui::picker::{self, Picker};
+use crate::ui::text::Lang;
+use crate::ui::theme;
+use crate::ui::{Action, Item, Rect, access};
+use crate::uninstall::{self, Target as Launcher};
+use crate::version;
+use crate::webview;
+use crate::winpath;
+
+const CLASS: PCWSTR = w!("FenekLauncherSetup");
+const TIMER: usize = 1;
+/// The language list's search field's caret blinks with this one.
+const CARET_TIMER: usize = 2;
+/// Posted to close the window once the current message is done.
+const WM_QUIT_WINDOW: u32 = WM_APP + 1;
+/// In Win32_UI_Controls, which is not otherwise needed.
+const WM_MOUSELEAVE: u32 = 0x02a3;
+
+/// Our pages; they come with the site.
+const TERMS_URL: &str = "https://fenek.to/terms";
+const PRIVACY_URL: &str = "https://fenek.to/privacy";
+const STATS_URL: &str = "https://fenek.to/privacy#stats";
+/// "Help translate" under the language list: the site's page for writing to us.
+const HELP_URL: &str = "https://fenek.to/contact/";
+
+/// Exit codes of the window (the silent ones are in `main`).
+const CLOSED: u8 = 10;
+const ALREADY_RUNNING: u8 = 14;
+
+/// A menu or dialog with a message loop of its own: it runs while no part of the
+/// window's state is borrowed, since its messages come back to the window.
+#[derive(Debug, Clone)]
+enum Modal {
+    /// The data folder (`true`) or the program's.
+    Folder(bool),
+    /// UAC prompt for folders only an administrator can create.
+    Elevate(Plan),
+}
+
+struct App {
+    hwnd: HWND,
+    env: Env,
+    base: Args,
+    model: Model,
+    /// The player picked a language here: it goes to the launcher.
+    lang_chosen: bool,
+    data_chosen: Option<String>,
+    program_chosen: Option<String>,
+    /// This computer's cloud and network folders, read once; none on an
+    /// update, whose data stays where it is (the launcher offers the move).
+    places: Option<data_place::Places>,
+    renderer: Renderer,
+    painted: bool,
+    recreate_tries: u8,
+    items: Vec<Item>,
+    targets: Vec<Target>,
+    focus: Option<usize>,
+    /// The focus goes to this at the next paint, which knows where it is drawn.
+    want_focus: Option<Action>,
+    /// The focus ring shows only after a key was used, as `:focus-visible`.
+    keyboard: bool,
+    /// The language list's thumb is being dragged: the press's distance below its top.
+    drag: Option<f32>,
+    /// The first half of a letter typed as two UTF-16 units.
+    high_surrogate: Option<u16>,
+    worker: Option<Worker>,
+    plan: Option<Plan>,
+    started: Instant,
+    taskbar: Taskbar,
+    exit: u8,
+    pending: Option<Modal>,
+    /// The uninstaller's launcher, its count and its removal.
+    target: Option<Launcher>,
+    counter: Option<Counter>,
+    remover: Option<Remover>,
+    game_checked: Instant,
+    /// The answer to "Why are you uninstalling?" on its way, and its batch.
+    sender: Option<unwork::Sender>,
+    batch: String,
+    /// The installed launcher's folder, watched for its window and its game.
+    installed: Option<String>,
+    /// This run, for the statistics' record of how it went.
+    run: Run,
+}
+
+/// What the statistics' record says of this run: kept as it goes, and
+/// sent once when the window has closed.
+#[derive(Debug, Default)]
+struct Run {
+    /// The first press of "Install".
+    first: Option<Instant>,
+    /// The launcher's settings and unread choices allowed statistics before
+    /// anything was installed.
+    allowed: bool,
+    tries: u32,
+    admin: Admin,
+    webview: Webview,
+}
+
+thread_local! {
+    /// The record to send once the window is gone: the window's App is dropped with it.
+    static RECORD: RefCell<Option<Outcome>> = const { RefCell::new(None) };
+}
+
+/// Where a run stopped by its failure.
+fn step_of(f: layout::Failure) -> Step {
+    match f {
+        layout::Failure::Download(_) => Step::Download,
+        layout::Failure::DownloadDisk => Step::DownloadDisk,
+        layout::Failure::Signature => Step::Signature,
+        layout::Failure::WebView(_) => Step::Webview,
+        layout::Failure::Folder => Step::Folder,
+        layout::Failure::Package(_) | layout::Failure::Remove(_) => Step::Package,
+        layout::Failure::NoPackage | layout::Failure::NotInstalled => Step::NoPackage,
+        layout::Failure::Choices => Step::Choices,
+    }
+}
+
+/// Where a stopped run was.
+fn step_at(phase: Phase) -> Step {
+    match phase {
+        Phase::Download => Step::Download,
+        Phase::WebView => Step::Webview,
+        Phase::Files => Step::Files,
+    }
+}
+
+/// Sends the record, if any, waiting at most `limit`: the window is gone already and
+/// the launcher open, so a slow network only keeps this hidden process a little.
+fn send_record(limit: Duration) {
+    let Some(record) = RECORD.with(|r| r.borrow_mut().take()) else {
+        return;
+    };
+    let batch = crate::reason::batch_id(crate::reason::random_bits());
+    let sending = std::thread::spawn(move || {
+        unwork::post(outcome::PATH, &batch, &|day, nonce| {
+            outcome::body(&batch, day, nonce, &record)
+        })
+    });
+    let until = Instant::now() + limit;
+    while !sending.is_finished() && Instant::now() < until {
+        std::thread::sleep(Duration::from_millis(50));
+    }
+}
+
+/// The plan once its folders are made: none asks for an administrator any more.
+fn plan_after(plan: &Plan) -> Plan {
+    Plan {
+        admin: Vec::new(),
+        ..plan.clone()
+    }
+}
+
+/// Whether the launcher in `dir` runs now.
+fn launcher_open(dir: &str) -> bool {
+    sys::running(&std::path::Path::new(dir).join(plan::LAUNCHER_EXE))
+}
+
+fn dpi_of(hwnd: HWND) -> u32 {
+    compat::window_dpi(hwnd)
+}
+
+fn scale(v: f32, dpi: u32) -> i32 {
+    (v * dpi as f32 / 96.0).round() as i32
+}
+
+impl App {
+    fn new(args: &Args, env: Env, target: Option<Launcher>) -> Option<Self> {
+        let lang = resolved_lang(args);
+        let dark = shell::dark_mode();
+        let update = env.installed_dir.is_some();
+        let installed = env
+            .installed_dir
+            .as_deref()
+            .and_then(|d| winpath::normalize(d).ok());
+        let present = installed
+            .as_deref()
+            .map(|dir| {
+                let raw = sys::installed_version();
+                Present {
+                    version: version::shown(raw.as_deref()),
+                    standing: version::standing(raw.as_deref(), version::OURS),
+                    open: launcher_open(dir),
+                    game: uninstall::game_running(&uninstall::data_of(&env, dir)),
+                    waiting: false,
+                }
+            })
+            .unwrap_or_default();
+        let program_path = installed
+            .clone()
+            .unwrap_or_else(|| env.default_program_dir());
+        // Portable: beside the program. An installed launcher's games are where it
+        // keeps them now (portable, its pointer or the default folder).
+        let portable = args.portable && !update;
+        let data_path = match &installed {
+            Some(dir) => uninstall::data_of(&env, dir),
+            None if portable => winpath::join(&program_path, remove::PORTABLE_DATA),
+            None => env.default_data_dir(),
+        };
+        let places = (!update).then(place::of_this_computer);
+        let data_risk = places.as_ref().and_then(|p| place::risk(&data_path, p));
+        let model = Model {
+            lang,
+            theme: theme::theme(dark),
+            screen: Screen::Main,
+            update,
+            present,
+            webview_missing: sys::webview2_version().is_none(),
+            data: Folder {
+                free: shell::free_space(&data_path),
+                path: data_path,
+                problem: None,
+                admin: false,
+                risk: data_risk,
+            },
+            program: Folder {
+                free: shell::free_space(&program_path),
+                path: program_path,
+                problem: None,
+                admin: false,
+                risk: None,
+            },
+            stats: !args.no_stats,
+            desktop: args.desktop_icon,
+            portable,
+            autostart: args.autostart && !update,
+            progress: Progress::default(),
+            hover: None,
+            pressed: None,
+            removal: None,
+            picker: None,
+        };
+        let mut model = model;
+        let mut counter = None;
+        if let Some(t) = &target {
+            let erasable = t.data_erasable();
+            model.removal = Some(Removal {
+                data: t.data.clone(),
+                erasable,
+                game: uninstall::game_running(&t.data),
+                asks: t.asks,
+                ..Removal::default()
+            });
+            model.screen = if t.installed() {
+                Screen::Remove
+            } else {
+                Screen::Failed(layout::Failure::NotInstalled)
+            };
+            if erasable {
+                counter = Some(Counter::start(t.data.clone()));
+            }
+        }
+        // Windows before 10: the window says so and nothing else.
+        let old = sys::windows_major().is_none_or(|major| major < 10);
+        if old {
+            model.screen = Screen::OldWindows(sys::old_windows_name());
+        }
+        let not_installed = model.screen == Screen::Failed(layout::Failure::NotInstalled);
+        let renderer = match Renderer::new() {
+            Ok(renderer) => {
+                log::line("renderer ok");
+                renderer
+            }
+            Err(e) => {
+                log::line(&format!("renderer err=0x{:08x}", e.code().0 as u32));
+                return None;
+            }
+        };
+        Some(Self {
+            hwnd: HWND::default(),
+            env,
+            base: args.clone(),
+            model,
+            lang_chosen: args.language.is_some(),
+            data_chosen: args.data_dir.clone(),
+            program_chosen: args.dir.clone(),
+            places,
+            renderer,
+            painted: false,
+            recreate_tries: 0,
+            items: Vec::new(),
+            targets: Vec::new(),
+            focus: None,
+            want_focus: None,
+            keyboard: false,
+            drag: None,
+            high_surrogate: None,
+            worker: None,
+            plan: None,
+            started: Instant::now(),
+            taskbar: Taskbar::new(),
+            exit: if old {
+                3
+            } else if not_installed {
+                12
+            } else {
+                CLOSED
+            },
+            installed,
+            pending: None,
+            target,
+            counter,
+            remover: None,
+            game_checked: Instant::now(),
+            sender: None,
+            batch: crate::reason::batch_id(crate::reason::random_bits()),
+            run: Run::default(),
+        })
+    }
+
+    fn relayout(&mut self) {
+        self.renderer.rtl = self.model.lang.rtl();
+        self.renderer.own_font = self.model.lang.own_font();
+        self.items = layout::build(&self.model, &self.renderer);
+        self.invalidate();
+    }
+
+    fn invalidate(&self) {
+        // SAFETY: our own window.
+        unsafe {
+            let _ = InvalidateRect(Some(self.hwnd), None, false);
+        }
+    }
+
+    fn client_size(&self) -> (u32, u32) {
+        let mut rc = RECT::default();
+        // SAFETY: writes the client rectangle of our window.
+        let _ = unsafe { GetClientRect(self.hwnd, &mut rc) };
+        (
+            (rc.right - rc.left).max(1) as u32,
+            (rc.bottom - rc.top).max(1) as u32,
+        )
+    }
+
+    fn paint(&mut self) {
+        let dpi = dpi_of(self.hwnd);
+        let focus = self
+            .focus
+            .filter(|_| self.keyboard)
+            .and_then(|i| self.targets.get(i).copied());
+        let size = self.client_size();
+        let before = self
+            .focus
+            .and_then(|i| self.targets.get(i))
+            .map(|t| t.action);
+        let Drawn { targets, recreate } =
+            self.renderer
+                .draw(self.hwnd, size, dpi, self.model.theme, &self.items, focus);
+        if !self.painted {
+            self.painted = true;
+            log::line("first_paint ok");
+        }
+        self.targets = targets;
+        // The focus follows its control: one asked for, or in the scrolling language
+        // list the one it was on, wherever it is drawn now.
+        let wanted = self
+            .want_focus
+            .take()
+            .or(before.filter(|_| self.model.picker.is_some()));
+        if let Some(action) = wanted {
+            let at = self.targets.iter().position(|t| t.action == action);
+            if at != self.focus {
+                self.focus = at;
+                if self.keyboard {
+                    self.invalidate();
+                }
+            }
+        }
+        if let Some(i) = self.focus
+            && i >= self.targets.len()
+        {
+            self.focus = None;
+        }
+        // What a screen reader finds on this screen.
+        let targets: Vec<_> = self.targets.iter().map(|t| (t.rect, t.action)).collect();
+        let w = self.model.lang.words();
+        let query = self.model.picker.as_ref().map_or("", |p| p.query.as_str());
+        let nodes = access::nodes(
+            &self.items,
+            &targets,
+            access::Context {
+                language: w.language,
+                chosen: self.model.removal.as_ref().and_then(|r| r.reason),
+                lang: self.model.lang.index(),
+                list: layout::language_panel(&self.model),
+                search: (w.lang_search_label, query),
+            },
+        );
+        uia::update(self.hwnd, nodes, self.focus, dpi as f32 / 96.0);
+        if recreate {
+            // Bounded retry after a device loss (RDP reconnect, driver reset).
+            if self.recreate_tries < 2 {
+                self.recreate_tries += 1;
+                self.invalidate();
+            }
+        } else {
+            self.recreate_tries = 0;
+        }
+    }
+
+    /// A screen reader pressed a node, or moved the focus to it.
+    fn access(&mut self, msg: u32, wparam: WPARAM, lparam: LPARAM) {
+        let Some(node) = uia::node_of(wparam, lparam) else {
+            return;
+        };
+        self.focus = node.target;
+        if msg == uia::WM_ACCESS_FOCUS {
+            self.keyboard = true;
+            self.invalidate();
+        } else if let Some(action) = node.action {
+            self.act(action);
+        }
+    }
+
+    fn apply_theme(&mut self) {
+        let t = self.model.theme;
+        shell::title_bar(self.hwnd, t.dark, t.bg, t.border);
+        // SAFETY: our own window and caption text.
+        unsafe {
+            let _ = SetWindowTextW(self.hwnd, &HSTRING::from(self.model.caption()));
+        }
+        // The title bar's and taskbar's sizes at the window's DPI (16 and 32 at 100 %),
+        // so Windows picks a frame drawn for that size instead of stretching one.
+        let dpi = dpi_of(self.hwnd);
+        for (which, side) in [(ICON_BIG, 32), (ICON_SMALL, 16)] {
+            let Some(icon) = shell::app_icon(side * dpi / 96) else {
+                continue;
+            };
+            // SAFETY: the window keeps the icon; the one it replaces was made here
+            // before and is no longer shown, so it is freed.
+            unsafe {
+                let old = SendMessageW(
+                    self.hwnd,
+                    WM_SETICON,
+                    Some(WPARAM(which as usize)),
+                    Some(LPARAM(icon.0 as isize)),
+                );
+                if old.0 != 0 {
+                    let _ = DestroyIcon(HICON(old.0 as *mut std::ffi::c_void));
+                }
+            }
+        }
+    }
+
+    /// The point under the mouse, in the layout's pixels.
+    fn point(&self, lparam: LPARAM) -> (f32, f32) {
+        let x = (lparam.0 & 0xffff) as i16 as f32;
+        let y = ((lparam.0 >> 16) & 0xffff) as i16 as f32;
+        let k = 96.0 / dpi_of(self.hwnd) as f32;
+        (x * k, y * k)
+    }
+
+    fn hit(&self, x: f32, y: f32) -> Option<Action> {
+        // Links and buttons sit on top of the boxes they are in: the last one wins.
+        self.targets
+            .iter()
+            .rev()
+            .find(|t| t.rect.contains(x, y))
+            .map(|t| t.action)
+    }
+
+    fn set_hover(&mut self, hover: Option<Action>) {
+        if self.model.hover != hover {
+            self.model.hover = hover;
+            self.relayout();
+        }
+    }
+
+    fn args(&self) -> Args {
+        Args {
+            silent: false,
+            dir: self.program_chosen.clone(),
+            // Portable: the data goes beside the program, never elsewhere.
+            data_dir: (!self.model.portable)
+                .then(|| self.data_chosen.clone())
+                .flatten(),
+            portable: self.model.portable && !self.model.update,
+            autostart: self.model.autostart && !self.model.update,
+            no_stats: !self.model.stats,
+            desktop_icon: self.model.desktop && self.base.shortcuts,
+            shortcuts: self.base.shortcuts,
+            language: self.lang_chosen.then(|| self.model.lang.tag()),
+            run: true,
+            uninstall: false,
+            prepare: None,
+            creator: self.base.creator.clone(),
+            link: self.base.link.clone(),
+        }
+    }
+
+    /// Which folders carry Windows' shield.
+    fn show_admin(&mut self, plan: &Plan) {
+        let asks = |d: &str| plan.admin.iter().any(|a| winpath::same(a, d));
+        self.model.data.admin = plan.data_dir.as_deref().is_some_and(asks);
+        self.model.program.admin = plan
+            .admin
+            .iter()
+            .any(|a| winpath::same(a, &plan.program_dir));
+    }
+
+    fn install(&mut self) {
+        if self.pending.is_some() {
+            return;
+        }
+        self.model.data.problem = None;
+        self.model.program.problem = None;
+        let plan = match plan::plan(&self.args(), &self.env, &Disk) {
+            Ok(plan) => plan,
+            Err(e) => {
+                self.model.show_problem(e);
+                self.focus = None;
+                self.relayout();
+                return;
+            }
+        };
+        self.show_admin(&plan);
+        if self.run.first.is_none() {
+            self.run.first = Some(Instant::now());
+            self.run.allowed = self.statistics_allowed(&plan);
+        }
+        // Folders only an administrator makes: Windows asks once outside the borrow
+        // of App (`run_pending`), then the install goes on as the player.
+        if !plan.admin.is_empty() {
+            self.pending = Some(Modal::Elevate(plan));
+            return;
+        }
+        self.start_install(plan);
+    }
+
+    fn finish_elevation(&mut self, plan: Plan, asked: Result<(), elevate::Elevation>) {
+        match asked {
+            Ok(()) => {
+                if self.run.admin == Admin::None {
+                    self.run.admin = Admin::Granted;
+                }
+                self.show_admin(&plan_after(&plan));
+                self.start_install(plan);
+            }
+            Err(elevate::Elevation::Declined) => {
+                self.run.admin = Admin::Declined;
+                self.ended(Ended::AdminDeclined, None);
+                let declined = Some(layout::Problem::AdminDeclined);
+                if self.model.program.admin {
+                    self.model.program.problem = declined;
+                } else {
+                    self.model.data.problem = declined;
+                }
+                self.model.screen = Screen::Settings;
+                self.focus = None;
+                self.relayout();
+            }
+            Err(elevate::Elevation::Failed) => {
+                self.ended(Ended::Failed(Step::Folder), None);
+                self.model.screen = Screen::Failed(layout::Failure::Folder);
+                self.focus = None;
+                self.relayout();
+            }
+        }
+    }
+
+    fn start_install(&mut self, plan: Plan) {
+        let fresh = work::is_fresh(&plan);
+        let scan = (!self.model.update)
+            .then(|| {
+                Some(Bases {
+                    appdata: self.env.appdata.clone().into(),
+                    profile: sys::profile()?.into(),
+                })
+            })
+            .flatten();
+        self.worker = Some(Worker::start(plan.clone(), fresh, scan));
+        self.run.tries += 1;
+        self.plan = Some(plan);
+        self.started = Instant::now();
+        self.model.progress = Progress {
+            cancellable: fresh,
+            ..Progress::default()
+        };
+        self.model.screen = Screen::Working;
+        self.focus = None;
+        // SAFETY: a timer on our own window.
+        unsafe { SetTimer(Some(self.hwnd), TIMER, 50, None) };
+        self.relayout();
+    }
+
+    /// Whether the launcher's settings (an earlier install's) and the choices it has
+    /// not read yet leave statistics on.
+    fn statistics_allowed(&self, plan: &Plan) -> bool {
+        let data = match (&self.installed, &plan.data_dir) {
+            (Some(dir), _) => uninstall::data_of(&self.env, dir),
+            (None, Some(data)) => data.clone(),
+            (None, None) => uninstall::data_of(&self.env, &plan.program_dir),
+        };
+        let settings = crate::remove::bounded_file(
+            &std::path::Path::new(&data).join("settings.json"),
+            crate::reason::MAX_SETTINGS,
+        );
+        let choices = crate::remove::small_file(
+            &std::path::Path::new(&self.env.config_dir()).join(crate::choices::CHOICES_FILE),
+        );
+        outcome::sends(true, settings.as_deref(), choices.as_deref())
+    }
+
+    /// How this run ended so far: the record to send when the window closes, if
+    /// statistics stay on.
+    fn ended(&mut self, ended: Ended, code: Option<i64>) {
+        let took = self.run.first.map_or(Duration::ZERO, |t| t.elapsed());
+        let kind = if !self.model.update {
+            Kind::Fresh
+        } else if self.model.present.standing == version::Standing::Same {
+            Kind::Reinstall
+        } else {
+            Kind::Update
+        };
+        let record = (self.model.stats && self.run.allowed).then(|| Outcome {
+            ended,
+            kind,
+            webview: self.run.webview,
+            admin: self.run.admin,
+            windows: outcome::windows_word(sys::windows_major(), sys::windows_build()),
+            arch: outcome::arch_word(sys::native_arm64()),
+            took,
+            tries: self.run.tries,
+            version: version::OURS.to_owned(),
+            code: matches!(ended, Ended::Failed(_)).then_some(code).flatten(),
+        });
+        RECORD.with(|r| *r.borrow_mut() = record);
+    }
+
+    /// Before an update: whether the launcher is open and its game runs, once a
+    /// second; a wait for the game ends in the install.
+    fn present_tick(&mut self) {
+        let Some(dir) = self.installed.clone() else {
+            return;
+        };
+        if self.game_checked.elapsed() < std::time::Duration::from_secs(1) {
+            return;
+        }
+        self.game_checked = Instant::now();
+        let open = launcher_open(&dir);
+        let game = uninstall::game_running(&uninstall::data_of(&self.env, &dir));
+        let p = &mut self.model.present;
+        let changed = p.open != open || p.game != game;
+        p.open = open;
+        p.game = game;
+        if p.waiting && !game {
+            p.waiting = false;
+            self.install();
+        } else if changed {
+            self.relayout();
+        }
+    }
+
+    /// Starts the removal: at once, or once the running game ends.
+    fn remove(&mut self) {
+        let (Some(target), Some(r)) = (self.target.clone(), self.model.removal.as_mut()) else {
+            return;
+        };
+        self.remover = Some(Remover::start(target, r.everything, self.model.lang));
+        if r.game {
+            r.waiting = true;
+        } else {
+            r.phase = layout::RemovePhase::Program;
+            self.model.screen = Screen::Removing;
+            self.taskbar.show(self.hwnd, Some(None));
+        }
+        self.started = Instant::now();
+        self.focus = None;
+        self.relayout();
+    }
+
+    /// The uninstaller's timer: the count, the game, the removal.
+    fn removal_tick(&mut self) {
+        let Some(before) = self.model.removal.clone() else {
+            return;
+        };
+        let mut r = before.clone();
+        if r.scan.is_none() {
+            r.scan = self.counter.as_ref().and_then(Counter::result);
+        }
+        if self.model.screen == Screen::Remove
+            && self.game_checked.elapsed() >= std::time::Duration::from_secs(1)
+        {
+            self.game_checked = Instant::now();
+            r.game = uninstall::game_running(&r.data);
+        }
+        let mut screen = self.model.screen;
+        if let Some(remover) = &self.remover {
+            match remover.stage() {
+                unwork::Stage::Waiting => {}
+                unwork::Stage::Working(phase) => {
+                    r.phase = phase;
+                    r.waiting = false;
+                    screen = Screen::Removing;
+                    self.taskbar.show(self.hwnd, Some(None));
+                }
+                unwork::Stage::Done { left, steam_open } => {
+                    r.left = left;
+                    r.steam_open = steam_open;
+                    screen = Screen::Removed;
+                    self.exit = 0;
+                    self.remover = None;
+                    self.taskbar.show(self.hwnd, None);
+                }
+                unwork::Stage::Failed(f) => {
+                    let (failure, code) = match f {
+                        uninstall::Failure::NotInstalled => (layout::Failure::NotInstalled, 12),
+                        uninstall::Failure::Package(c) => (layout::Failure::Remove(c), 11),
+                    };
+                    r.waiting = false;
+                    screen = Screen::Failed(failure);
+                    self.exit = code;
+                    self.remover = None;
+                    self.taskbar.error(self.hwnd);
+                }
+                unwork::Stage::Canceled => {
+                    r.waiting = false;
+                    self.remover = None;
+                }
+            }
+        }
+        if let Some(sender) = &self.sender {
+            r.feedback = sender.state();
+            if r.feedback != layout::Feedback::Sending {
+                self.sender = None;
+            }
+        }
+        self.model.progress.band = (self.started.elapsed().as_secs_f32() / 1.6).fract();
+        // Drawn again only for news, or for the moving band while it removes.
+        let news = r != before || screen != self.model.screen;
+        if screen != self.model.screen {
+            self.focus = None;
+        }
+        self.model.screen = screen;
+        self.model.removal = Some(r);
+        if news || screen == Screen::Removing {
+            self.relayout();
+        }
+    }
+
+    /// Takes the worker's news into the model.
+    fn tick(&mut self) {
+        if self.model.removal.is_some() {
+            self.removal_tick();
+            return;
+        }
+        if self.worker.is_none() {
+            self.present_tick();
+            return;
+        }
+        let Some(worker) = &self.worker else { return };
+        let s = worker.snapshot();
+        let p = &mut self.model.progress;
+        p.phase = s.phase;
+        p.value = s.value;
+        p.eta = s.eta;
+        p.elapsed = s.phase_started.elapsed().as_secs();
+        p.found = s.found;
+        p.cancellable = s.cancellable;
+        p.webview = s.webview;
+        p.band = (self.started.elapsed().as_secs_f32() / 1.6).fract();
+        // A try that put WebView2 in is not undone by a later one that found it.
+        if s.source != Webview::Had {
+            self.run.webview = s.source;
+        }
+        match s.stage {
+            Stage::Package | Stage::Opening => {}
+            Stage::Done => self.ended(Ended::Done, None),
+            Stage::NotOpened => self.ended(Ended::NotOpened, None),
+            Stage::Failed(f) => self.ended(Ended::Failed(step_of(f)), s.code),
+            Stage::Canceled => self.ended(Ended::Canceled(step_at(s.phase)), None),
+        }
+        let show = match s.stage {
+            Stage::Package => {
+                // A green bar while downloading or copying, a running one while
+                // Microsoft's installer works.
+                self.taskbar.show(
+                    self.hwnd,
+                    Some(if s.phase == Phase::WebView {
+                        None
+                    } else {
+                        s.value
+                    }),
+                );
+                Screen::Working
+            }
+            Stage::Opening => Screen::Opening,
+            Stage::Done => {
+                self.exit = 0;
+                self.finish();
+                return;
+            }
+            Stage::NotOpened => {
+                self.exit = 0;
+                self.stop_timer();
+                Screen::NotOpened
+            }
+            Stage::Failed(f) => {
+                self.stop_timer();
+                self.exit = match f {
+                    layout::Failure::Folder => 2,
+                    layout::Failure::Package(_) => 4,
+                    layout::Failure::NoPackage => 5,
+                    layout::Failure::Choices => 6,
+                    layout::Failure::Download(_)
+                    | layout::Failure::DownloadDisk
+                    | layout::Failure::Signature
+                    | layout::Failure::WebView(_) => 8,
+                    layout::Failure::Remove(_) => 11,
+                    layout::Failure::NotInstalled => 12,
+                };
+                self.taskbar.error(self.hwnd);
+                self.model.screen = Screen::Failed(f);
+                self.focus = None;
+                self.relayout();
+                return;
+            }
+            Stage::Canceled => {
+                self.exit = CLOSED;
+                self.finish();
+                return;
+            }
+        };
+        if show != Screen::Working {
+            self.taskbar.show(self.hwnd, None);
+        }
+        if show != self.model.screen {
+            self.focus = None;
+        }
+        self.model.screen = show;
+        self.relayout();
+    }
+
+    fn stop_timer(&mut self) {
+        // SAFETY: our own window's timer.
+        unsafe {
+            let _ = KillTimer(Some(self.hwnd), TIMER);
+        }
+    }
+
+    /// Closes the window from its message loop, after the current message.
+    fn finish(&mut self) {
+        self.stop_timer();
+        // Removed: this program and the program's folder go once it has ended.
+        if self.model.screen == Screen::Removed
+            && let Some(t) = &self.target
+        {
+            uninstall::clean_up_later(&t.program);
+        }
+        // SAFETY: posts to our own window.
+        unsafe {
+            let _ = PostMessageW(Some(self.hwnd), WM_QUIT_WINDOW, WPARAM(0), LPARAM(0));
+        }
+    }
+
+    /// Opens the language list, its search field with the keys, or closes it.
+    fn toggle_list(&mut self) {
+        if self.model.picker.is_some() {
+            self.close_list();
+            return;
+        }
+        self.model.picker = Some(Picker::open(self.model.lang));
+        self.want_focus = Some(Action::LanguageSearch);
+        // SAFETY: GetCaretBlinkTime only reads; the timer is our own window's.
+        unsafe {
+            let blink = GetCaretBlinkTime();
+            if blink > 0 && blink != u32::MAX {
+                SetTimer(Some(self.hwnd), CARET_TIMER, blink, None);
+            }
+        }
+        self.relayout();
+    }
+
+    fn close_list(&mut self) {
+        if self.model.picker.take().is_none() {
+            return;
+        }
+        self.drag = None;
+        // SAFETY: our own window's timer.
+        unsafe {
+            let _ = KillTimer(Some(self.hwnd), CARET_TIMER);
+        }
+        self.want_focus = Some(Action::Language);
+        self.relayout();
+    }
+
+    /// The list's thumb where it is drawn, a little wider to be caught.
+    fn thumb(&self) -> Option<Rect> {
+        let p = self.model.picker.as_ref()?;
+        let t = picker::thumb(p.shown(self.model.lang).len(), p.scroll)?;
+        let t = Rect::new(t.x - 6.0, t.y, t.w + 12.0, t.h);
+        Some(if self.model.lang.rtl() {
+            t.mirrored(layout::WIDTH)
+        } else {
+            t
+        })
+    }
+
+    /// A key while the language list is open; `false` leaves it to the window.
+    fn list_key(&mut self, vk: u16) -> bool {
+        let ui = self.model.lang;
+        let focused = self
+            .focus
+            .and_then(|i| self.targets.get(i))
+            .map(|t| t.action);
+        let Some(p) = self.model.picker.as_mut() else {
+            return false;
+        };
+        let rows = (picker::GRID_MAX / picker::ROW).floor() as isize;
+        let cols = picker::COLUMNS as isize;
+        let ahead = if ui.rtl() { -1 } else { 1 };
+        let moved = match vk {
+            v if v == VK_ESCAPE.0 => {
+                if p.query.is_empty() {
+                    self.close_list();
+                } else {
+                    p.clear();
+                    self.want_focus = Some(Action::LanguageSearch);
+                    self.relayout();
+                }
+                return true;
+            }
+            v if v == VK_RETURN.0 || v == VK_SPACE.0 => {
+                let pick = match focused {
+                    Some(
+                        a @ (Action::PickLanguage(_) | Action::HelpTranslate | Action::Language),
+                    ) => Some(a),
+                    // In the search field Space is a letter (WM_CHAR); Enter takes the
+                    // highlighted language.
+                    _ if v == VK_RETURN.0 => {
+                        p.active_lang(ui).map(|l| Action::PickLanguage(l.index()))
+                    }
+                    _ => None,
+                };
+                if let Some(action) = pick {
+                    self.act(action);
+                }
+                return true;
+            }
+            v if v == VK_RIGHT.0 => p.step(ui, ahead),
+            v if v == VK_LEFT.0 => p.step(ui, -ahead),
+            v if v == VK_DOWN.0 => p.step(ui, cols),
+            v if v == VK_UP.0 => p.step(ui, -cols),
+            v if v == VK_NEXT.0 => p.step(ui, cols * rows),
+            v if v == VK_PRIOR.0 => p.step(ui, -cols * rows),
+            v if v == VK_HOME.0 => p.jump(ui, false),
+            v if v == VK_END.0 => p.jump(ui, true),
+            _ => return false,
+        };
+        if let Some(lang) = moved {
+            self.want_focus = Some(Action::PickLanguage(lang.index()));
+            self.relayout();
+        }
+        true
+    }
+
+    /// A letter typed while the language list is open, as WM_CHAR gives it.
+    fn list_char(&mut self, unit: u16) {
+        let ui = self.model.lang;
+        let Some(p) = self.model.picker.as_mut() else {
+            return;
+        };
+        let c = match unit {
+            0xd800..=0xdbff => {
+                self.high_surrogate = Some(unit);
+                return;
+            }
+            0xdc00..=0xdfff => {
+                let Some(high) = self.high_surrogate.take() else {
+                    return;
+                };
+                char::decode_utf16([high, unit]).next().and_then(Result::ok)
+            }
+            _ => char::from_u32(u32::from(unit)),
+        };
+        self.high_surrogate = None;
+        let changed = match c {
+            // Backspace, and Ctrl+Backspace for the whole search.
+            Some('\u{8}') => p.erase(ui),
+            Some('\u{7f}') => {
+                let had = !p.query.is_empty();
+                p.clear();
+                had
+            }
+            Some(c) => p.type_char(ui, c),
+            None => false,
+        };
+        if changed {
+            self.want_focus = Some(Action::LanguageSearch);
+            self.relayout();
+        }
+    }
+
+    fn set_language(&mut self, lang: Lang) {
+        self.model.lang = lang;
+        self.lang_chosen = true;
+        self.apply_theme();
+        self.relayout();
+    }
+
+    /// The folder picker's title and where it opens.
+    fn folder_request(&self, data: bool) -> (&'static str, String) {
+        let w = self.model.lang.words();
+        if data {
+            (w.pick_data, self.model.data.path.clone())
+        } else {
+            (w.pick_program, self.model.program.path.clone())
+        }
+    }
+
+    /// The games' folder as the settings show it: the program's `launcher-data` while
+    /// portable, else the one chosen or the default.
+    fn show_data(&mut self) {
+        let path = if self.model.portable {
+            winpath::join(&self.model.program.path, remove::PORTABLE_DATA)
+        } else {
+            self.data_chosen
+                .clone()
+                .unwrap_or_else(|| self.env.default_data_dir())
+        };
+        self.model.data.free = shell::free_space(&path);
+        self.model.data.path = path;
+        self.model.data.problem = None;
+        self.model.data.admin = false;
+    }
+
+    /// Says now what the plan would refuse, and where the folders really go (a
+    /// «Fenek Launcher» folder inside a shared one).
+    fn check_plan(&mut self) {
+        match plan::plan(&self.args(), &self.env, &Disk) {
+            Ok(plan) => {
+                self.model.program.path = plan.program_dir.clone();
+                if self.model.portable {
+                    self.show_data();
+                } else if let Some(d) = &plan.data_dir {
+                    self.model.data.path = d.clone();
+                }
+                self.show_admin(&plan);
+            }
+            Err(e) => self.model.show_problem(e),
+        }
+        // Where the games really go now: a cloud or network folder is warned about.
+        self.model.data.risk = self
+            .places
+            .as_ref()
+            .and_then(|p| place::risk(&self.model.data.path, p));
+    }
+
+    fn folder_picked(&mut self, data: bool, picked: &str) {
+        let folder = if data {
+            &mut self.model.data
+        } else {
+            &mut self.model.program
+        };
+        match winpath::normalize(picked) {
+            Ok(path) => {
+                folder.free = shell::free_space(&path);
+                folder.path = path.clone();
+                folder.problem = None;
+                if data {
+                    self.data_chosen = Some(path);
+                } else {
+                    self.program_chosen = Some(path);
+                }
+            }
+            Err(problem) => folder.problem = Some(layout::Problem::Path(problem)),
+        }
+        self.check_plan();
+        self.relayout();
+    }
+
+    fn act(&mut self, action: Action) {
+        match action {
+            Action::Retry if self.model.removal.is_some() => self.remove(),
+            // A newer launcher is never replaced from here.
+            Action::Install
+                if self.model.update && self.model.present.standing == version::Standing::Newer => {
+            }
+            // The launcher's game runs: the install waits for it to end.
+            Action::Install
+                if self.model.screen == Screen::Main
+                    && self.model.update
+                    && self.model.present.game =>
+            {
+                if !self.model.present.waiting {
+                    self.model.present.waiting = true;
+                    self.focus = None;
+                    self.relayout();
+                }
+            }
+            Action::Install | Action::Retry => {
+                self.worker = None;
+                self.install();
+            }
+            Action::OpenInstalled => {
+                if let Some(dir) = self.installed.clone() {
+                    self.model.screen = Screen::Opening;
+                    self.relayout();
+                    self.exit = if engine::open_installed(&dir) { 0 } else { 4 };
+                    self.finish();
+                }
+            }
+            Action::Remove => {
+                if self.remover.is_none() {
+                    self.remove();
+                }
+            }
+            Action::ToggleEverything => {
+                if self.remover.is_none()
+                    && let Some(r) = self.model.removal.as_mut()
+                {
+                    r.everything = !r.everything;
+                    self.relayout();
+                }
+            }
+            Action::OpenFolder => {
+                if let Some(r) = &self.model.removal {
+                    shell::open_folder(self.hwnd, &r.data);
+                }
+            }
+            Action::Reason(i) => {
+                if let Some(r) = self.model.removal.as_mut()
+                    && r.asks
+                    && usize::from(i) < crate::reason::REASONS.len()
+                    && matches!(
+                        r.feedback,
+                        layout::Feedback::Idle | layout::Feedback::Failed
+                    )
+                {
+                    r.reason = Some(i);
+                    self.relayout();
+                }
+            }
+            Action::Send => {
+                if self.sender.is_none()
+                    && let Some(r) = self.model.removal.as_mut()
+                    && r.asks
+                    && let Some(i) = r.reason
+                    && matches!(
+                        r.feedback,
+                        layout::Feedback::Idle | layout::Feedback::Failed
+                    )
+                {
+                    let version = self
+                        .target
+                        .as_ref()
+                        .map(|t| t.version.clone())
+                        .unwrap_or_default();
+                    r.feedback = layout::Feedback::Sending;
+                    self.sender = Some(unwork::Sender::start(
+                        self.batch.clone(),
+                        usize::from(i),
+                        r.everything,
+                        version,
+                    ));
+                    self.focus = None;
+                    self.relayout();
+                }
+            }
+            Action::Settings => {
+                self.model.screen = Screen::Settings;
+                self.focus = None;
+                self.relayout();
+            }
+            Action::Back => {
+                self.model.screen = Screen::Main;
+                self.focus = None;
+                self.relayout();
+            }
+            Action::Language => self.toggle_list(),
+            Action::LanguageSearch => {}
+            Action::PickLanguage(i) => {
+                if let Some(lang) = Lang::at(i) {
+                    self.close_list();
+                    self.set_language(lang);
+                }
+            }
+            Action::HelpTranslate => shell::open_url(self.hwnd, HELP_URL),
+            Action::ChangeData => self.pending = Some(Modal::Folder(true)),
+            Action::ChangeProgram => self.pending = Some(Modal::Folder(false)),
+            Action::ToggleStats => {
+                self.model.stats = !self.model.stats;
+                // Turned off after a try: nothing about it goes.
+                if !self.model.stats {
+                    RECORD.with(|r| *r.borrow_mut() = None);
+                }
+                self.relayout();
+            }
+            Action::ToggleDesktop => {
+                self.model.desktop = !self.model.desktop;
+                self.relayout();
+            }
+            Action::ToggleAutostart => {
+                self.model.autostart = !self.model.autostart;
+                self.relayout();
+            }
+            Action::TogglePortable => {
+                self.model.portable = !self.model.portable;
+                self.show_data();
+                self.check_plan();
+                self.relayout();
+            }
+            Action::Terms => shell::open_url(self.hwnd, TERMS_URL),
+            Action::Privacy => shell::open_url(self.hwnd, PRIVACY_URL),
+            Action::StatsInfo => shell::open_url(self.hwnd, STATS_URL),
+            Action::Manual => shell::open_url(self.hwnd, webview::MANUAL),
+            Action::Cancel if self.model.removal.is_some() => match &self.remover {
+                // Stops waiting for the game; nothing was removed.
+                Some(remover) if self.model.screen == Screen::Remove => remover.cancel(),
+                Some(_) => {}
+                None => self.finish(),
+            },
+            Action::Cancel if self.model.present.waiting => {
+                self.model.present.waiting = false;
+                self.focus = None;
+                self.relayout();
+            }
+            Action::Cancel => {
+                if let Some(worker) = &self.worker {
+                    worker.cancel();
+                }
+            }
+            Action::Minimize => {
+                // SAFETY: our own window.
+                unsafe {
+                    let _ = ShowWindow(self.hwnd, SW_MINIMIZE);
+                }
+            }
+            Action::Close => self.close(),
+            Action::OpenAgain => {
+                if let Some(plan) = self.plan.clone() {
+                    self.model.screen = Screen::Opening;
+                    self.relayout();
+                    self.exit = if engine::open_installed(&plan.program_dir) {
+                        0
+                    } else {
+                        4
+                    };
+                    self.finish();
+                }
+            }
+        }
+    }
+
+    /// The window's close button: during the install it stops it if that is safe,
+    /// otherwise the window only goes down to the taskbar.
+    fn close(&mut self) {
+        log::line(&format!("close screen={:?}", self.model.screen));
+        match self.model.screen {
+            // The removal goes on; the window only goes down to the taskbar.
+            Screen::Removing => {
+                self.act(Action::Minimize);
+                return;
+            }
+            Screen::Remove if self.remover.is_some() => {
+                self.act(Action::Cancel);
+                return;
+            }
+            _ => {}
+        }
+        if self.model.screen == Screen::Working {
+            if self.model.progress.cancellable {
+                self.act(Action::Cancel);
+            } else {
+                self.act(Action::Minimize);
+            }
+            return;
+        }
+        if self.model.screen == Screen::Opening {
+            return;
+        }
+        self.finish();
+    }
+
+    fn key(&mut self, vk: u16) {
+        self.keyboard = true;
+        if self.list_key(vk) {
+            return;
+        }
+        let n = self.targets.len();
+        if vk == VK_TAB.0 && n > 0 {
+            // SAFETY: reads the Shift key's state.
+            let back = unsafe { GetKeyState(i32::from(VK_SHIFT.0)) } < 0;
+            self.focus = Some(match (self.focus, back) {
+                (None, false) => 0,
+                (None, true) => n - 1,
+                (Some(i), false) => (i + 1) % n,
+                (Some(i), true) => (i + n - 1) % n,
+            });
+            self.invalidate();
+        } else if vk == VK_RETURN.0 || vk == VK_SPACE.0 {
+            let focused = self
+                .focus
+                .and_then(|i| self.targets.get(i))
+                .map(|t| t.action);
+            match focused {
+                Some(action) => self.act(action),
+                None if vk == VK_RETURN.0
+                    && matches!(self.model.screen, Screen::Main | Screen::Settings) =>
+                {
+                    // The main button: "Open" beside the same or a newer launcher.
+                    let opens = self.model.update
+                        && self.model.screen == Screen::Main
+                        && self.model.present.standing != version::Standing::Older;
+                    self.act(if opens {
+                        Action::OpenInstalled
+                    } else {
+                        Action::Install
+                    });
+                }
+                None => {}
+            }
+        } else if vk == VK_ESCAPE.0 {
+            match self.model.screen {
+                Screen::Settings => self.act(Action::Back),
+                _ => self.close(),
+            }
+        }
+    }
+}
+
+thread_local! {
+    /// The App is lent out: a message sent while it is (a window's text, its size,
+    /// the capture) gets Windows' own handling instead of a second loan.
+    static LENT: Cell<bool> = const { Cell::new(false) };
+}
+
+/// The window's App, lent for one message.
+struct Lent(*mut App);
+
+impl Deref for Lent {
+    type Target = App;
+    fn deref(&self) -> &App {
+        // SAFETY: `app` made this from the live App and lends it out only once.
+        unsafe { &*self.0 }
+    }
+}
+
+impl DerefMut for Lent {
+    fn deref_mut(&mut self) -> &mut App {
+        // SAFETY: as above.
+        unsafe { &mut *self.0 }
+    }
+}
+
+impl Drop for Lent {
+    fn drop(&mut self) {
+        LENT.with(|l| l.set(false));
+    }
+}
+
+fn app(hwnd: HWND) -> Option<Lent> {
+    if LENT.with(Cell::get) {
+        return None;
+    }
+    // SAFETY: GWLP_USERDATA holds the App made in `run` until WM_NCDESTROY takes it
+    // back; only this thread uses it, and only one loan at a time.
+    let ptr = unsafe { GetWindowLongPtrW(hwnd, GWLP_USERDATA) } as *mut App;
+    if ptr.is_null() {
+        return None;
+    }
+    LENT.with(|l| l.set(true));
+    Some(Lent(ptr))
+}
+
+enum Request {
+    Folder(bool, &'static str, String),
+    Elevate(Plan),
+}
+
+/// Runs what `act` asked for with nothing lent, then gives the answer to the window.
+fn run_pending(hwnd: HWND) {
+    let request = {
+        let Some(mut app) = app(hwnd) else { return };
+        let Some(modal) = app.pending.take() else {
+            return;
+        };
+        match modal {
+            Modal::Folder(data) => {
+                let (title, start) = app.folder_request(data);
+                Some(Request::Folder(data, title, start))
+            }
+            Modal::Elevate(plan) => Some(Request::Elevate(plan)),
+        }
+    };
+    match request {
+        Some(Request::Folder(data, title, start)) => {
+            if let Some(picked) = shell::pick_folder(hwnd, title, &start)
+                && let Some(mut app) = app(hwnd)
+            {
+                app.folder_picked(data, &picked);
+            }
+        }
+        Some(Request::Elevate(plan)) => {
+            let asked = elevate::user_sid()
+                .ok_or(elevate::Elevation::Failed)
+                .and_then(|grant| {
+                    elevate::ask(
+                        hwnd,
+                        &Prepare {
+                            grant,
+                            folders: plan.admin.clone(),
+                        },
+                    )
+                });
+            if let Some(mut app) = app(hwnd) {
+                app.finish_elevation(plan, asked);
+            }
+        }
+        None => {}
+    }
+}
+
+extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+    // These run with no borrow of the App: WM_QUIT_WINDOW destroys the window,
+    // WM_DESTROY ends the message loop even if re-entered, and WM_NCDESTROY drops App.
+    if msg == WM_QUIT_WINDOW {
+        // SAFETY: our own window.
+        unsafe {
+            let _ = DestroyWindow(hwnd);
+        }
+        return LRESULT(0);
+    }
+    // A screen reader's first question: answered without the App.
+    if msg == WM_GETOBJECT
+        && let Some(result) = uia::get_object(hwnd, wparam, lparam)
+    {
+        return result;
+    }
+    if msg == WM_DESTROY {
+        let exit = app(hwnd).map_or(CLOSED, |app| app.exit);
+        log::line(&format!("destroy exit={exit}"));
+        // Release UIA with nothing borrowed: UiaDisconnectProvider may dispatch COM calls.
+        uia::release(hwnd);
+        // SAFETY: always ends this thread's message loop once the window is destroyed.
+        unsafe { PostQuitMessage(i32::from(exit)) };
+        return LRESULT(0);
+    }
+    if msg == WM_NCDESTROY {
+        // SAFETY: the window is going: its App is dropped here, once, never while lent.
+        // Because DefWindowProcW and modal calls always run with LENT == false, this is
+        // never reached during an active borrow; guard anyway to prevent use-after-free.
+        unsafe {
+            if !LENT.with(Cell::get) {
+                let ptr = SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0) as *mut App;
+                if !ptr.is_null() {
+                    drop(Box::from_raw(ptr));
+                }
+            }
+            return DefWindowProcW(hwnd, msg, wparam, lparam);
+        }
+    }
+    let handled = {
+        let Some(mut app) = app(hwnd) else {
+            // SAFETY: Windows' own handling, before the App is there or while it is lent.
+            return unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) };
+        };
+        handle(&mut app, hwnd, msg, wparam, lparam)
+    };
+    let result = match handled {
+        Some(result) => result,
+        // SAFETY: Lent was dropped above, so DefWindowProcW's modal loops and re-entrant
+        // messages (WM_NCLBUTTONDOWN -> WM_SYSCOMMAND -> WM_CLOSE, WM_PAINT while moving)
+        // can borrow App normally.
+        None => unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) },
+    };
+    run_pending(hwnd);
+    result
+}
+
+/// Handles messages owned by our window; returns `None` to let `DefWindowProcW` run
+/// after the borrow of `App` is released.
+fn handle(app: &mut App, hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> Option<LRESULT> {
+    match msg {
+        WM_PAINT => {
+            let mut ps = PAINTSTRUCT::default();
+            // SAFETY: Begin/EndPaint pair on our own window.
+            unsafe {
+                BeginPaint(hwnd, &mut ps);
+                app.paint();
+                let _ = EndPaint(hwnd, &ps);
+            }
+            Some(LRESULT(0))
+        }
+        WM_SIZE => {
+            let (w, h) = (
+                (lparam.0 & 0xffff) as u32,
+                ((lparam.0 >> 16) & 0xffff) as u32,
+            );
+            app.renderer.resize(w, h, dpi_of(hwnd));
+            Some(LRESULT(0))
+        }
+        WM_DPICHANGED => {
+            // SAFETY: Windows passes the suggested rectangle in lparam.
+            unsafe {
+                let rc = &*(lparam.0 as *const RECT);
+                let _ = SetWindowPos(
+                    hwnd,
+                    None,
+                    rc.left,
+                    rc.top,
+                    rc.right - rc.left,
+                    rc.bottom - rc.top,
+                    SWP_NOZORDER | SWP_NOACTIVATE,
+                );
+            }
+            let (w, h) = app.client_size();
+            app.renderer.resize(w, h, dpi_of(hwnd));
+            app.apply_theme();
+            app.relayout();
+            Some(LRESULT(0))
+        }
+        WM_MOUSEMOVE => {
+            let (x, y) = app.point(lparam);
+            if let Some(grip) = app.drag {
+                let ui = app.model.lang;
+                if let Some(p) = app.model.picker.as_mut() {
+                    p.drag_to(ui, y - grip);
+                }
+                app.relayout();
+                return Some(LRESULT(0));
+            }
+            let mut track = TRACKMOUSEEVENT {
+                cbSize: std::mem::size_of::<TRACKMOUSEEVENT>() as u32,
+                dwFlags: TME_LEAVE,
+                hwndTrack: hwnd,
+                dwHoverTime: 0,
+            };
+            // SAFETY: asks for WM_MOUSELEAVE on our own window.
+            let _ = unsafe { TrackMouseEvent(&mut track) };
+            let hover = app.hit(x, y);
+            app.set_hover(hover);
+            Some(LRESULT(0))
+        }
+        WM_MOUSELEAVE => {
+            app.set_hover(None);
+            Some(LRESULT(0))
+        }
+        WM_SETCURSOR if (lparam.0 & 0xffff) as u32 == HTCLIENT => {
+            let mut p = POINT::default();
+            // SAFETY: cursor queries and a shared system cursor.
+            unsafe {
+                let _ = GetCursorPos(&mut p);
+                let _ = ScreenToClient(hwnd, &mut p);
+                let k = 96.0 / dpi_of(hwnd) as f32;
+                let cursor = match app.hit(p.x as f32 * k, p.y as f32 * k) {
+                    Some(Action::LanguageSearch) => IDC_IBEAM,
+                    Some(_) => IDC_HAND,
+                    None => IDC_ARROW,
+                };
+                let cursor = LoadCursorW(None, cursor).ok();
+                SetCursor(cursor);
+            }
+            Some(LRESULT(1))
+        }
+        WM_LBUTTONDOWN => {
+            let (x, y) = app.point(lparam);
+            app.keyboard = false;
+            if let Some(thumb) = app.thumb()
+                && thumb.contains(x, y)
+            {
+                app.drag = Some(y - thumb.y);
+                // SAFETY: our own window.
+                unsafe { SetCapture(hwnd) };
+                return Some(LRESULT(0));
+            }
+            // A press beside the open list closes it and does nothing else.
+            if app.hit(x, y).is_none()
+                && layout::language_panel(&app.model).is_some_and(|p| !p.contains(x, y))
+            {
+                app.close_list();
+                return Some(LRESULT(0));
+            }
+            app.model.pressed = app.hit(x, y);
+            // SAFETY: our own window.
+            unsafe { SetCapture(hwnd) };
+            app.relayout();
+            Some(LRESULT(0))
+        }
+        WM_LBUTTONUP => {
+            // SAFETY: releases our own capture.
+            let _ = unsafe { ReleaseCapture() };
+            if app.drag.take().is_some() {
+                return Some(LRESULT(0));
+            }
+            let (x, y) = app.point(lparam);
+            let pressed = app.model.pressed.take();
+            let hit = app.hit(x, y);
+            app.relayout();
+            if let Some(action) = pressed.filter(|p| Some(*p) == hit) {
+                app.focus = app.targets.iter().position(|t| t.action == action);
+                app.act(action);
+            }
+            Some(LRESULT(0))
+        }
+        WM_CAPTURECHANGED | WM_CANCELMODE => {
+            app.drag = None;
+            if app.model.pressed.take().is_some() {
+                app.relayout();
+            }
+            None
+        }
+        WM_KEYDOWN => {
+            app.key(wparam.0 as u16);
+            Some(LRESULT(0))
+        }
+        WM_CHAR if app.model.picker.is_some() => {
+            app.list_char(wparam.0 as u16);
+            Some(LRESULT(0))
+        }
+        WM_MOUSEWHEEL if app.model.picker.is_some() => {
+            // One row a notch; a touchpad's smaller steps move it by their share.
+            let delta = f32::from((wparam.0 >> 16) as u16 as i16);
+            let ui = app.model.lang;
+            if let Some(p) = app.model.picker.as_mut() {
+                p.scroll_by(ui, -delta / 120.0 * picker::ROW);
+            }
+            app.relayout();
+            Some(LRESULT(0))
+        }
+        WM_TIMER if wparam.0 == CARET_TIMER => {
+            if let Some(p) = app.model.picker.as_mut() {
+                p.caret = !p.caret;
+                app.relayout();
+            }
+            Some(LRESULT(0))
+        }
+        WM_TIMER if wparam.0 == TIMER => {
+            app.tick();
+            Some(LRESULT(0))
+        }
+        WM_SETTINGCHANGE => {
+            let dark = shell::dark_mode();
+            if dark != app.model.theme.dark {
+                app.model.theme = theme::theme(dark);
+                app.apply_theme();
+                app.relayout();
+            }
+            None
+        }
+        WM_CLOSE => {
+            app.close();
+            Some(LRESULT(0))
+        }
+        uia::WM_ACCESS_PRESS | uia::WM_ACCESS_FOCUS => {
+            app.access(msg, wparam, lparam);
+            Some(LRESULT(0))
+        }
+        _ => None,
+    }
+}
+
+/// Closes the single-instance mutex handle when dropped.
+struct SingleInstance(Option<HANDLE>);
+
+impl Drop for SingleInstance {
+    fn drop(&mut self) {
+        if let Some(handle) = self.0.take() {
+            // SAFETY: a mutex handle we created in `run`.
+            unsafe {
+                let _ = CloseHandle(handle);
+            }
+        }
+    }
+}
+
+enum Existing {
+    Raised,
+    Hung,
+    NoWindow,
+}
+
+/// Looks briefly for the first installer's window and brings it forward if it answers.
+fn raise_existing() -> Existing {
+    let deadline = Instant::now() + Duration::from_millis(1500);
+    let mut found = None;
+    loop {
+        // SAFETY: plain window lookup by our own class name.
+        if let Ok(other) = unsafe { FindWindowW(CLASS, None) } {
+            found = Some(other);
+            if unsafe { IsWindowVisible(other) }.as_bool() {
+                break;
+            }
+        }
+        if Instant::now() >= deadline {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    let Some(other) = found else {
+        return Existing::NoWindow;
+    };
+    // SAFETY: checks whether the other window pumps messages within 1 s, then raises it.
+    unsafe {
+        let mut out = 0usize;
+        let alive = SendMessageTimeoutW(
+            other,
+            WM_NULL,
+            WPARAM(0),
+            LPARAM(0),
+            SMTO_ABORTIFHUNG | SMTO_BLOCK,
+            1000,
+            Some(&mut out),
+        );
+        if alive.0 == 0 {
+            return Existing::Hung;
+        }
+        if IsIconic(other).as_bool() {
+            let _ = ShowWindow(other, SW_RESTORE);
+        }
+        let _ = SetForegroundWindow(other);
+    }
+    Existing::Raised
+}
+
+fn resolved_lang(args: &Args) -> Lang {
+    args.language
+        .and_then(Lang::from_tag)
+        .unwrap_or_else(shell::system_lang)
+}
+
+fn handle_already_running(args: &Args) -> u8 {
+    let words = resolved_lang(args).words();
+    match raise_existing() {
+        Existing::Raised => log::line("already_running raised"),
+        Existing::Hung => {
+            log::line("already_running hung");
+            sys::message(words.caption, words.already_running_hung);
+        }
+        Existing::NoWindow => {
+            log::line("already_running no_window");
+            sys::message(words.caption, words.already_running_background);
+        }
+    }
+    ALREADY_RUNNING
+}
+
+/// Opens the window and runs it until it closes; returns the exit code.
+pub fn run(args: &Args) -> u8 {
+    // SAFETY: process setup on the main thread before any window.
+    let single = unsafe {
+        compat::dpi_awareness();
+        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        // One installer at a time: a second one brings the first forward.
+        match CreateMutexW(None, true, w!("Local\\to.fenek.launcher.setup")) {
+            Ok(mutex) => {
+                if GetLastError() == ERROR_ALREADY_EXISTS {
+                    let _ = CloseHandle(mutex);
+                    return handle_already_running(args);
+                }
+                log::line("mutex ok");
+                SingleInstance(Some(mutex))
+            }
+            Err(e) => {
+                let code = e.code().0 as u32;
+                log::line(&format!("mutex err=0x{code:08x}"));
+                // ERROR_ACCESS_DENIED: an elevated installer in this session owns the mutex.
+                if code == 0x8007_0005 {
+                    return handle_already_running(args);
+                }
+                SingleInstance(None)
+            }
+        }
+    };
+    let Some(env) = engine::environment() else {
+        log::line("env missing");
+        return 2;
+    };
+    log::line("env ok");
+    let target = if args.uninstall {
+        match Launcher::find() {
+            Some(t) => {
+                log::line("uninstall_target ok");
+                Some(t)
+            }
+            None => {
+                log::line("uninstall_target missing");
+                return 2;
+            }
+        }
+    } else {
+        None
+    };
+    let uninstalling = target.is_some();
+    let Some(app) = App::new(args, env, target) else {
+        let words = resolved_lang(args).words();
+        sys::message(words.caption, words.direct2d_missing);
+        return 7;
+    };
+    let installed_watch = app.installed.is_some() && app.model.screen == Screen::Main;
+    let mut app = Box::new(app);
+    // SAFETY: the window class and window are made and used on this thread only; the
+    // App moves into the window's user data and is dropped at WM_NCDESTROY.
+    let code = unsafe {
+        let Ok(instance) = GetModuleHandleW(None) else {
+            log::line("module_handle err");
+            return 7;
+        };
+        let class = WNDCLASSEXW {
+            cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
+            style: CS_HREDRAW | CS_VREDRAW,
+            lpfnWndProc: Some(wndproc),
+            hInstance: instance.into(),
+            hCursor: LoadCursorW(None, IDC_ARROW).unwrap_or_default(),
+            lpszClassName: CLASS,
+            ..Default::default()
+        };
+        RegisterClassExW(&class);
+        let style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
+        let dpi = compat::system_dpi().max(96);
+        let mut rc = RECT {
+            left: 0,
+            top: 0,
+            right: scale(layout::WIDTH, dpi),
+            bottom: scale(layout::HEIGHT, dpi),
+        };
+        compat::adjust_rect(&mut rc, style, WS_EX_APPWINDOW, dpi);
+        let (w, h) = (rc.right - rc.left, rc.bottom - rc.top);
+        let (sw, sh) = (GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN));
+        let words = app.model.lang.words();
+        let caption = HSTRING::from(words.caption);
+        let hwnd = match CreateWindowExW(
+            WS_EX_APPWINDOW,
+            CLASS,
+            &caption,
+            style,
+            ((sw - w) / 2).max(0),
+            ((sh - h) / 2).max(0),
+            w,
+            h,
+            None,
+            None,
+            Some(instance.into()),
+            None,
+        ) {
+            Ok(hwnd) => hwnd,
+            Err(e) => {
+                log::line(&format!("window_create err=0x{:08x}", e.code().0 as u32));
+                sys::message(words.caption, words.window_open_failed);
+                return 7;
+            }
+        };
+        log::line("window_created");
+        app.hwnd = hwnd;
+        let ptr = Box::into_raw(app);
+        SetWindowLongPtrW(hwnd, GWLP_USERDATA, ptr as isize);
+        // The window may have opened on a monitor of another scale.
+        let dpi_now = dpi_of(hwnd);
+        if dpi_now != dpi {
+            let mut rc = RECT {
+                left: 0,
+                top: 0,
+                right: scale(layout::WIDTH, dpi_now),
+                bottom: scale(layout::HEIGHT, dpi_now),
+            };
+            compat::adjust_rect(&mut rc, style, WS_EX_APPWINDOW, dpi_now);
+            let _ = SetWindowPos(
+                hwnd,
+                None,
+                0,
+                0,
+                rc.right - rc.left,
+                rc.bottom - rc.top,
+                SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOMOVE,
+            );
+        }
+        if let Some(mut app) = self::app(hwnd) {
+            app.apply_theme();
+            app.relayout();
+        }
+        let _ = ShowWindow(hwnd, SW_SHOW);
+        let _ = SetForegroundWindow(hwnd);
+        log::line("shown");
+        // The uninstaller's count and the running game show without a click, and so
+        // do an installed launcher's window and game before an update.
+        if uninstalling || installed_watch {
+            SetTimer(Some(hwnd), TIMER, 100, None);
+        }
+
+        let mut msg = MSG::default();
+        let mut code = CLOSED;
+        loop {
+            let got = GetMessageW(&mut msg, None, 0, 0);
+            if got.0 == 0 {
+                code = u8::try_from(msg.wParam.0).unwrap_or(CLOSED);
+                break;
+            }
+            if got.0 == -1 {
+                log::line(&format!("get_message err={}", GetLastError().0));
+                break;
+            }
+            let _ = TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+        }
+        log::line(&format!("loop_end code={code}"));
+        // Another installer may start while the record goes.
+        drop(single);
+        code
+    };
+    send_record(Duration::from_secs(10));
+    code
+}

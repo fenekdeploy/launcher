@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-unshare"
+description = "Enables the mods_unshare command without any pre-configured scope."
+commands.allow = ["mods_unshare"]
+
+[[permission]]
+identifier = "deny-mods-unshare"
+description = "Denies the mods_unshare command without any pre-configured scope."
+commands.deny = ["mods_unshare"]

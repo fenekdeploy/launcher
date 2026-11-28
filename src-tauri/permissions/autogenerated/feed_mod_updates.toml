@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-feed-mod-updates"
+description = "Enables the feed_mod_updates command without any pre-configured scope."
+commands.allow = ["feed_mod_updates"]
+
+[[permission]]
+identifier = "deny-feed-mod-updates"
+description = "Denies the feed_mod_updates command without any pre-configured scope."
+commands.deny = ["feed_mod_updates"]

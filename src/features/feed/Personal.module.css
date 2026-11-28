@@ -1,0 +1,388 @@
+/* The feed's personal cards: an installation's updates, and later friends.
+   Low cards on a panel, without a picture, so they read apart from news and videos. */
+
+.card {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.menu {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.headText {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.line {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+}
+
+.files {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  list-style: none;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  font-size: var(--font-size-sm);
+}
+
+.fileIcon {
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.fileBlank {
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-neutral-bg);
+}
+
+.fileName {
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileVersion {
+  margin-inline-start: auto;
+  overflow: hidden;
+  max-inline-size: 55%;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileVersion b {
+  color: var(--color-success-text);
+  font-weight: 600;
+}
+
+.moreFiles {
+  padding-inline-start: calc(1.5rem + var(--space-2));
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+
+.problem {
+  margin: 0;
+  color: var(--color-danger-text);
+  font-size: var(--font-size-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.hint {
+  margin: calc(var(--space-1) * -1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.progress {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.progressText {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuButton {
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.menuButton:hover {
+  background: var(--color-neutral-bg);
+  color: var(--color-text);
+}
+
+/* The menu's name is its tooltip and accessible name; only the icon shows. */
+.menuButton > span {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.menuButton:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* The sign-in card's picture: the friends icon on a plate, the size of a head. */
+.badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--radius-md);
+  background: var(--color-neutral-bg);
+  color: var(--color-text-muted);
+}
+
+/* A friend's card after they stopped playing: still there, greyed, until a fresh look. */
+.stopped {
+  opacity: 0.55;
+}
+
+/* Up to three heads, overlapping, for the friends folded into one card. */
+.heads {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.heads > * + * {
+  margin-inline-start: -10px;
+}
+
+/* A save's icon.png, as the game makes it (64×64), at the size of a tile. */
+.worldIcon {
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+/* A screenshot from the past, as wide as the card. */
+.shot {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  object-fit: cover;
+}
+
+/* "N more worlds": a quiet link to the whole list. */
+.moreLink {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-align: start;
+  cursor: pointer;
+}
+
+.moreLink:hover {
+  text-decoration: underline;
+}
+
+.moreLink:focus-visible {
+  border-radius: var(--radius-sm);
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.statusIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--radius-md);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.statusIcon[data-tone='neutral'] {
+  background: var(--color-neutral-bg);
+  color: var(--color-text-2);
+}
+
+.statusIcon[data-tone='success'] {
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+.outageList {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+}
+
+/* «Your week»: a bar for each day, as tall as its share of the busiest day. */
+.weekBars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  list-style: none;
+}
+
+.weekDay {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.weekBar {
+  display: flex;
+  align-items: flex-end;
+  inline-size: 100%;
+  max-inline-size: 1.5rem;
+  block-size: 3.5rem;
+}
+
+.weekBar > span {
+  display: block;
+  inline-size: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+}
+
+.weekLabel {
+  overflow: hidden;
+  max-inline-size: 100%;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The week's facts, the ones there were: one line each with its icon. */
+.facts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fact {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+}
+
+.fact > svg {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.fact > span:last-child {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Versions waited for came out: the bell in place of an installation's tile. */
+.bellPicture {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+/* One of our buttons, with the site a link goes to beside it. */
+.ourButton {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ourSite {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  overflow-wrap: anywhere;
+}
+
+/* The title keeps clear of the menu in the corner. */
+.menu ~ .head {
+  padding-inline-end: var(--space-6);
+}

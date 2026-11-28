@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-worlds-map"
+description = "Enables the worlds_map command without any pre-configured scope."
+commands.allow = ["worlds_map"]
+
+[[permission]]
+identifier = "deny-worlds-map"
+description = "Denies the worlds_map command without any pre-configured scope."
+commands.deny = ["worlds_map"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-feed-hide-mod-updates"
+description = "Enables the feed_hide_mod_updates command without any pre-configured scope."
+commands.allow = ["feed_hide_mod_updates"]
+
+[[permission]]
+identifier = "deny-feed-hide-mod-updates"
+description = "Denies the feed_hide_mod_updates command without any pre-configured scope."
+commands.deny = ["feed_hide_mod_updates"]

@@ -1,0 +1,10 @@
+{
+  "about": "Policy for the BMCLAPI public mirror: kill-switch, served country codes, and conservative rate-limit ceilings. The mirror host and allowed origin paths stay in the launcher.",
+  "enabled": true,
+  "countries": ["CN"],
+  "shortCount": 10,
+  "shortSeconds": 60,
+  "longCount": 1000,
+  "longSeconds": 3600,
+  "maxRestSeconds": 3600
+}

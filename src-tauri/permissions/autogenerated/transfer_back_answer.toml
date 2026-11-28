@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-transfer-back-answer"
+description = "Enables the transfer_back_answer command without any pre-configured scope."
+commands.allow = ["transfer_back_answer"]
+
+[[permission]]
+identifier = "deny-transfer-back-answer"
+description = "Denies the transfer_back_answer command without any pre-configured scope."
+commands.deny = ["transfer_back_answer"]

@@ -1,0 +1,31 @@
+Fenek Launcher
+Copyright (C) 2026 the Fenek Launcher authors
+
+This program is free software: you can redistribute it and/or modify it under the
+terms of the GNU Affero General Public License as published by the Free Software
+Foundation, version 3 of the License (AGPL-3.0-only). The full text is in LICENSE.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+Additional permission under GNU AGPL version 3 section 7
+
+If you modify this Program, or any covered work, by linking or combining it with
+Minecraft: Java Edition (or a modified version of it) or with a Minecraft mod loader
+and its libraries (Forge, NeoForge, Fabric, Quilt, LegacyLauncher, Mixin), containing
+parts covered by the terms of their own licenses, the licensors of this Program grant
+you additional permission to convey the resulting work. Corresponding Source for a
+non-source form of such a combination shall not include the source code for the parts
+of Minecraft and of those loaders and libraries used, as well as that of the covered
+work.
+
+Third-party parts keep their own licenses: the libraries the build fetches (listed in
+the lock files), the bundled fonts (SIL Open Font License 1.1, their notices shown on the launcher's
+About screen), Mesa's OpenGL for the compatibility mode, which the launcher downloads only
+when a player turns that mode on (data/compat-mesa-licenses.txt, also written beside it),
+and files that carry their own license notice.
+
+"Fenek Launcher" is not affiliated with or endorsed by Mojang Studios or Microsoft.
+Minecraft is a trademark of Mojang Studios. The program does not include or
+redistribute any Minecraft game files.

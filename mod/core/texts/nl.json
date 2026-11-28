@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "Nog 5 minuten",
+  "parental.linkHidden": "[link verborgen]",
+  "parental.oneMinuteLeft": "Nog 1 minuut",
+  "parental.scamHidden": "Verborgen: lijkt op oplichting",
+  "rejoin.back": "U keert automatisch terug naar de wereld. U hoeft nergens op te drukken.",
+  "rejoin.closed": "De host heeft de wereld gesloten, of de server is te vaak gecrasht. U kunt terugkeren zodra de wereld weer open is.",
+  "rejoin.closedTitle": "De wereld is gesloten",
+  "rejoin.menu": "Terug naar menu",
+  "rejoin.title": "De wereld start opnieuw…",
+  "rejoin.waited": "Wachten: {time}",
+  "rejoin.why": "De server van de wereld is gecrasht. De Launcher van de host start hem alweer op.",
+  "shot.copied": "Gekopieerd",
+  "shot.copy": "Kopiëren",
+  "shot.copyHint": "Kopieer de schermafbeelding om die in Discord of Telegram te plakken",
+  "shot.failed": "Dat is niet gelukt",
+  "shot.friend": "Naar een vriend",
+  "shot.friendHint": "Stuur de schermafbeelding via de Launcher naar een vriend",
+  "shot.silent": "De Launcher reageert niet"
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-edit-instance-servers"
+description = "Enables the edit_instance_servers command without any pre-configured scope."
+commands.allow = ["edit_instance_servers"]
+
+[[permission]]
+identifier = "deny-edit-instance-servers"
+description = "Denies the edit_instance_servers command without any pre-configured scope."
+commands.deny = ["edit_instance_servers"]

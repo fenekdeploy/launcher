@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-save-rename"
+description = "Enables the save_rename command without any pre-configured scope."
+commands.allow = ["save_rename"]
+
+[[permission]]
+identifier = "deny-save-rename"
+description = "Denies the save_rename command without any pre-configured scope."
+commands.deny = ["save_rename"]

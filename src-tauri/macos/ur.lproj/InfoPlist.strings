@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "لانچر مائیکروفون صرف دوستوں کے ساتھ صوتی کالز اور مائیکروفون کی جانچ کے لیے استعمال کرتا ہے۔";
+"NSLocalNetworkUsageDescription" = "لانچر آپ کے گھر کے نیٹ ورک پر Minecraft کی ورلڈز تلاش کرتا ہے اور دوستوں کے ساتھ کھیلنے اور صوتی کالز کے لیے ان سے براہِ راست جڑتا ہے۔ اس اجازت کے بغیر بھی انٹرنیٹ کام کرتا ہے۔";

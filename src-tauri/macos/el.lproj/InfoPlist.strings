@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "Το Launcher χρησιμοποιεί το μικρόφωνο μόνο σε φωνητικές κλήσεις με φίλους σας και κατά τον έλεγχο μικροφώνου.";
+"NSLocalNetworkUsageDescription" = "Το Launcher βρίσκει κόσμους Minecraft στο οικιακό σας δίκτυο και συνδέεται απευθείας σε αυτούς για παιχνίδι και φωνητικές κλήσεις με φίλους σας. Η σύνδεση στο διαδίκτυο λειτουργεί και χωρίς αυτή την άδεια.";

@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "Ræsiforritið notar hljóðnemann aðeins í raddspjalli við vini og þegar hljóðneminn er prófaður.";
+"NSLocalNetworkUsageDescription" = "Ræsiforritið leitar að Minecraft-heimum á heimanetinu og tengist þeim beint til að spila og raddspjalla við vini. Nettengingin virkar líka án þessarar heimildar.";

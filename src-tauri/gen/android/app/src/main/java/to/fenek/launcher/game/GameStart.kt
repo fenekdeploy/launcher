@@ -1,0 +1,273 @@
+package to.fenek.launcher.game
+
+import android.animation.ValueAnimator
+import android.content.Context
+import android.content.res.Configuration
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.GradientDrawable
+import android.text.TextUtils
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.animation.LinearInterpolator
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import java.io.File
+
+// The game screen while the game starts: until the
+// game draws its first frame, the installation's picture, name and facts line, the
+// crafting grid with "Starting the game…" and a "Stop" button, over the whole screen; the
+// touch controls wait under it. Colors are tokens.css's, dark or light as the phone is.
+internal class GameStart(context: Context, private val onStop: () -> Unit) : FrameLayout(context) {
+  private val night =
+    (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+  private val bg = if (night) Color.rgb(0x0f, 0x17, 0x13) else Color.rgb(0xf3, 0xf5, 0xf0)
+  private val surface = if (night) Color.rgb(0x16, 0x21, 0x1b) else Color.WHITE
+  private val sunken = if (night) Color.rgb(0x12, 0x1c, 0x17) else Color.rgb(0xee, 0xf2, 0xec)
+  private val border = if (night) Color.rgb(0x26, 0x3a, 0x2f) else Color.rgb(0xd6, 0xde, 0xd8)
+  private val borderStrong = if (night) Color.rgb(0x36, 0x50, 0x3f) else Color.rgb(0xb9, 0xc6, 0xbd)
+  private val ink = if (night) Color.rgb(0xe6, 0xef, 0xe9) else Color.rgb(0x15, 0x23, 0x1c)
+  private val muted = if (night) Color.rgb(0x9d, 0xb3, 0xa6) else Color.rgb(0x5b, 0x6b, 0x61)
+  private val accent = if (night) Color.rgb(0x3d, 0xd6, 0x8c) else Color.rgb(0x1e, 0x7a, 0x4e)
+
+  private val picture = ImageView(context)
+  private val tile =
+    FrameLayout(context).apply {
+      background = box(sunken, border, 12f)
+      visibility = View.GONE
+      addView(picture, LayoutParams(px(64f), px(64f), Gravity.CENTER))
+    }
+  private val title = line(22f, ink, true).apply { visibility = View.GONE }
+  private val facts = line(14f, muted, false).apply { visibility = View.GONE }
+  private val status = line(14f, muted, false)
+  private val grid = Grid()
+  private val stop =
+    TextView(context).apply {
+      setTextColor(ink)
+      setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+      typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
+      isAllCaps = false
+      gravity = Gravity.CENTER
+      minHeight = px(36f)
+      setPadding(px(16f), 0, px(16f), 0)
+      background = box(surface, borderStrong, 8f)
+      isClickable = true
+      isFocusable = true
+      visibility = View.GONE
+      setOnClickListener { onStop() }
+    }
+
+  init {
+    setBackgroundColor(bg)
+    // It takes every touch while it is shown: none reaches the controls under it.
+    isClickable = true
+    val head =
+      LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_HORIZONTAL
+        addView(tile, LinearLayout.LayoutParams(px(96f), px(96f)))
+        addView(title, spaced(12f))
+        addView(facts, spaced(12f))
+      }
+    val waiting =
+      LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        addView(grid, LinearLayout.LayoutParams(px(35f), px(35f)))
+        addView(status, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = px(12f) })
+      }
+    val column =
+      LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_HORIZONTAL
+        setPadding(px(24f), 0, px(24f), 0)
+        addView(head)
+        addView(waiting, spaced(24f))
+      }
+    addView(column, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+    // The bottom end corner: the left one right to left.
+    addView(stop, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END).apply {
+      setMargins(px(24f), px(24f), px(24f), px(24f))
+    })
+  }
+
+  /** What the launch says: the installation's name, facts and picture, and the words. */
+  fun show(name: String, about: String, cover: File?, words: TouchWords) {
+    title.text = name
+    title.visibility = if (name.isEmpty()) View.GONE else View.VISIBLE
+    facts.text = about
+    facts.visibility = if (about.isEmpty()) View.GONE else View.VISIBLE
+    this.words = words
+    status.text = if (quiet) words.stuck else words.starting
+    stop.text = words.stop
+    stop.contentDescription = words.stop
+    stop.visibility = View.VISIBLE
+    val bitmap = cover?.let { picture(it) }
+    if (bitmap != null) {
+      // A pixel picture stays sharp: drawn without smoothing.
+      picture.setImageDrawable(BitmapDrawable(resources, bitmap).apply { paint.isFilterBitmap = false })
+      tile.visibility = View.VISIBLE
+    }
+  }
+
+  private var words = TouchWords()
+
+  /** Whether the game has written nothing for [QUIET_MS]: the grid stands still and the
+   * line says the game is not responding, until the game writes again. */
+  var quiet = false
+    set(value) {
+      if (field == value) return
+      field = value
+      status.text = if (value) words.stuck else words.starting
+      grid.still(value)
+    }
+
+  /** Off the screen in 150 ms, then gone. */
+  fun leave(then: () -> Unit) {
+    isClickable = false
+    animate().alpha(0f).setDuration(150).withEndAction {
+      grid.stop()
+      then()
+    }.start()
+  }
+
+  // The core kept only a square of 96 pixels (crate::icons::save_cover); anything else
+  // is not drawn.
+  private fun picture(file: File): android.graphics.Bitmap? =
+    try {
+      val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+      BitmapFactory.decodeFile(file.path, bounds)
+      if (bounds.outWidth != COVER_SIDE || bounds.outHeight != COVER_SIDE) null else BitmapFactory.decodeFile(file.path)
+    } catch (e: RuntimeException) {
+      null
+    } catch (e: OutOfMemoryError) {
+      null
+    }
+
+  private fun line(size: Float, color: Int, strong: Boolean): TextView =
+    TextView(context).apply {
+      setTextColor(color)
+      setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+      typeface =
+        android.graphics.Typeface.create(if (strong) "sans-serif-medium" else "sans-serif", android.graphics.Typeface.NORMAL)
+      isAllCaps = false
+      maxLines = 1
+      ellipsize = TextUtils.TruncateAt.END
+      gravity = Gravity.CENTER
+      textAlignment = View.TEXT_ALIGNMENT_CENTER
+    }
+
+  private fun spaced(top: Float) =
+    LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+      topMargin = px(top)
+      gravity = Gravity.CENTER_HORIZONTAL
+    }
+
+  private fun box(fill: Int, line: Int, radius: Float) =
+    GradientDrawable().apply {
+      setColor(fill)
+      setStroke(px(1f), line)
+      cornerRadius = GameUi.dp(context, radius)
+    }
+
+  private fun px(value: Float) = GameUi.px(context, value)
+
+  // The crafting grid of the launcher's design: nine cells of 10 dp, 2.5 dp apart, each lit in
+  // turn around the edge and the middle, 810 ms a round.
+  private inner class Grid : View(context) {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val cell = RectF()
+    private var at = 0f
+    private val turn =
+      ValueAnimator.ofFloat(0f, ROUND_MS.toFloat()).apply {
+        duration = ROUND_MS
+        repeatCount = ValueAnimator.INFINITE
+        interpolator = LinearInterpolator()
+        addUpdateListener {
+          at = it.animatedValue as Float
+          invalidate()
+        }
+      }
+
+    override fun onAttachedToWindow() {
+      super.onAttachedToWindow()
+      turn.start()
+    }
+
+    override fun onDetachedFromWindow() {
+      turn.cancel()
+      super.onDetachedFromWindow()
+    }
+
+    fun stop() = turn.cancel()
+
+    // Standing still: every cell dark, the round paused where it was.
+    private var standing = false
+
+    fun still(on: Boolean) {
+      standing = on
+      if (on) turn.pause() else turn.resume()
+      invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+      val side = GameUi.dp(context, 10f)
+      val gap = GameUi.dp(context, 2.5f)
+      val radius = GameUi.dp(context, 2f)
+      for (index in 0 until 9) {
+        val x = (index % 3) * (side + gap)
+        val y = (index / 3) * (side + gap)
+        cell.set(x, y, x + side, y + side)
+        paint.color = mix(border, accent, if (standing) 0f else light(at, STEP[index]))
+        canvas.drawRoundRect(cell, radius, radius, paint)
+      }
+    }
+  }
+
+  companion object {
+    // The side of the core's picture (crate::icons::COVER_SIDE).
+    const val COVER_SIDE = 96
+    const val ROUND_MS = 810L
+    // Each cell's step, 90 ms apart, by its place: the top row, down the right side,
+    // along the bottom, up the left, then the middle.
+    val STEP = intArrayOf(0, 1, 2, 7, 8, 3, 6, 5, 4)
+
+    // How lit a cell is at `at` ms of the round, for its step: full for 11% of the round
+    // from its start, fading to nothing by 33%, as the launcher's grid (tokens.css).
+    fun light(at: Float, step: Int): Float {
+      val phase = (((at - step * 90f) % ROUND_MS) + ROUND_MS) % ROUND_MS / ROUND_MS
+      return when {
+        phase <= 0.11f -> 1f
+        phase >= 0.33f -> 0f
+        else -> 1f - (phase - 0.11f) / 0.22f
+      }
+    }
+
+    // How long the game may write nothing before the screen says it is not responding:
+    // a game that loads writes its log all the time, a slow phone included.
+    const val QUIET_MS = 90_000L
+
+    /** The game has written nothing to its output for [QUIET_MS]. */
+    fun quietFor(now: Long, lastGrowth: Long): Boolean = now - lastGrowth >= QUIET_MS
+
+    /** The game has drawn: frames in at least two of the host's quarter-second slices. */
+    fun drawn(raw: IntArray, filled: Int): Boolean {
+      var slices = 0
+      for (slice in 0 until minOf(filled, raw.size / 2)) if (raw[slice * 2] > 0) slices++
+      return slices >= 2
+    }
+
+    fun mix(from: Int, to: Int, amount: Float): Int {
+      val a = amount.coerceIn(0f, 1f)
+      fun part(shift: Int) = (((from shr shift) and 0xff) * (1 - a) + ((to shr shift) and 0xff) * a).toInt()
+      return Color.rgb(part(16), part(8), part(0))
+    }
+  }
+}

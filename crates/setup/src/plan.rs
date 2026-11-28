@@ -1,0 +1,641 @@
+//! What an install will do, decided before anything is written.
+//!
+//! The plan is pure: the computer is described by [`Env`] and [`Folders`], so every
+//! rule is tested on any system.
+
+use crate::admin::Access;
+use crate::args::Args;
+use crate::choices;
+use crate::winpath::{self, PathProblem};
+
+/// The NSIS package's own folder name under `%LOCALAPPDATA%` (Tauri's product name).
+pub const PRODUCT_DIR: &str = "Fenek Launcher";
+/// Added inside a chosen folder that already holds other things, so that removing
+/// the launcher never touches them.
+/// No space: old game versions, Forge installers and some mods stumble on one in the
+/// game's paths.
+pub const SUBFOLDER: &str = "FenekLauncher";
+/// The launcher's own folder under `%LOCALAPPDATA%` (the launcher's
+/// `location::OWN_FOLDER`): its default data, the pointer and the choices.
+pub const OWN_FOLDER: &str = "FenekData";
+/// The launcher's program in its folder.
+pub const LAUNCHER_EXE: &str = "launcher.exe";
+
+/// What the installer knows of this computer.
+#[derive(Debug, Clone, Default)]
+pub struct Env {
+    /// `%LOCALAPPDATA%`.
+    pub local_appdata: String,
+    /// `%APPDATA%` (roaming).
+    pub appdata: String,
+    /// The Windows folder; nothing inside it is taken.
+    pub windir: String,
+    /// Folders that must not become the launcher's folder themselves (Program Files,
+    /// the profile, Desktop, Documents, Downloads…): a folder of ours goes inside.
+    pub shared: Vec<String>,
+    /// Where the launcher is installed now, if it is.
+    pub installed_dir: Option<String>,
+}
+
+/// What a folder holds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FolderState {
+    Missing,
+    Empty,
+    /// The launcher's program (`launcher.exe`).
+    Program,
+    /// The launcher's data (`settings.json` with `instances` or `compatibility.json`).
+    LauncherData,
+    /// Something else.
+    Other,
+}
+
+/// Looks at folders on the computer.
+pub trait Folders {
+    fn state(&self, path: &str) -> FolderState;
+    fn exists(&self, path: &str) -> bool;
+    /// The folder's own path as Windows resolves it (short 8.3 names spelled out,
+    /// links followed), normalized; `None` if it cannot be resolved.
+    fn real(&self, path: &str) -> Option<String>;
+    /// Whether the player can make the folder (or write in it, when it exists), or
+    /// an administrator would have to.
+    fn access(&self, _path: &str) -> Access {
+        Access::Own
+    }
+}
+
+/// Why the install cannot go ahead as asked.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PlanError {
+    Program(PathProblem),
+    Data(PathProblem),
+    /// The chosen program folder holds other things, and so does our folder in it.
+    ProgramNotEmpty,
+    /// The launcher is installed in another folder (moving it is not offered).
+    InstalledElsewhere,
+    /// The chosen data folder holds other things, and so does our folder in it.
+    DataNotEmpty,
+    /// The launcher already has its data: its place is changed in Settings → General.
+    DataAlreadyThere,
+    /// The program and the data would be one inside the other.
+    Overlap,
+}
+
+/// What the install does.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Plan {
+    pub program_dir: String,
+    /// The data folder to point the launcher to, when it is not the default one.
+    pub data_dir: Option<String>,
+    /// Portable: `portable.txt` goes beside the program, and the data into
+    /// its `launcher-data` folder; no pointer is written.
+    pub portable: bool,
+    /// `%LOCALAPPDATA%\FenekData`: the choices and the pointer go here.
+    pub config_dir: String,
+    pub start_menu: bool,
+    pub desktop_icon: bool,
+    /// Start with Windows, into the tray: the player's `Run` value now,
+    /// and the launcher's own setting at its first start (the choices file).
+    pub autostart: bool,
+    /// The language chosen by the user, if any.
+    pub language: Option<crate::ui::text::Lang>,
+    /// The choices file's text, if anything was chosen.
+    pub choices: Option<String>,
+    pub run: bool,
+    /// The folders only an administrator can make (`admin`), program's first.
+    pub admin: Vec<String>,
+}
+
+impl Env {
+    pub fn default_program_dir(&self) -> String {
+        winpath::join(&self.local_appdata, PRODUCT_DIR)
+    }
+
+    /// The launcher's own folder holds both the default data and its configuration.
+    pub fn default_data_dir(&self) -> String {
+        winpath::join(&self.local_appdata, OWN_FOLDER)
+    }
+
+    pub fn config_dir(&self) -> String {
+        self.default_data_dir()
+    }
+
+    fn is_shared(&self, path: &str) -> bool {
+        self.shared.iter().any(|s| winpath::same(s, path))
+    }
+}
+
+/// A folder the player typed: a drive root means our folder on that drive.
+fn chosen(input: &str, wrap: fn(PathProblem) -> PlanError) -> Result<String, PlanError> {
+    match winpath::normalize(input) {
+        Ok(path) => Ok(path),
+        Err(PathProblem::DriveRoot) => {
+            let root = input.trim().replace('/', "\\");
+            winpath::normalize(&winpath::join(&root[..2], SUBFOLDER)).map_err(wrap)
+        }
+        Err(problem) => Err(wrap(problem)),
+    }
+}
+
+fn program_dir(args: &Args, env: &Env, folders: &dyn Folders) -> Result<String, PlanError> {
+    let installed = env
+        .installed_dir
+        .as_deref()
+        .and_then(|d| winpath::normalize(d).ok());
+    let Some(asked) = &args.dir else {
+        return match installed {
+            Some(dir) => Ok(dir),
+            None => winpath::normalize(&env.default_program_dir()).map_err(PlanError::Program),
+        };
+    };
+    let mut dir = chosen(asked, PlanError::Program)?;
+    if winpath::within(&dir, &env.windir) {
+        return Err(PlanError::Program(PathProblem::SystemFolder));
+    }
+    let usable = |s: FolderState| {
+        matches!(
+            s,
+            FolderState::Missing | FolderState::Empty | FolderState::Program
+        )
+    };
+    if env.is_shared(&dir) || !usable(folders.state(&dir)) {
+        dir = winpath::normalize(&winpath::join(&dir, SUBFOLDER)).map_err(PlanError::Program)?;
+        if !usable(folders.state(&dir)) {
+            return Err(PlanError::ProgramNotEmpty);
+        }
+    }
+    if let Some(installed) = installed
+        && !winpath::same(&installed, &dir)
+    {
+        return Err(PlanError::InstalledElsewhere);
+    }
+    Ok(dir)
+}
+
+fn data_dir(
+    args: &Args,
+    env: &Env,
+    program: &str,
+    folders: &dyn Folders,
+) -> Result<Option<String>, PlanError> {
+    let Some(asked) = &args.data_dir else {
+        return Ok(None);
+    };
+    let mut dir = chosen(asked, PlanError::Data)?;
+    if winpath::within(&dir, &env.windir) {
+        return Err(PlanError::Data(PathProblem::SystemFolder));
+    }
+    let default = env.default_data_dir();
+    if winpath::same(&dir, &default) {
+        return Ok(None);
+    }
+    let pointer = winpath::join(&env.config_dir(), choices::POINTER_FILE);
+    if folders.exists(&pointer) || folders.state(&default) == FolderState::LauncherData {
+        return Err(PlanError::DataAlreadyThere);
+    }
+    let usable = |s: FolderState| {
+        matches!(
+            s,
+            FolderState::Missing | FolderState::Empty | FolderState::LauncherData
+        )
+    };
+    if env.is_shared(&dir) || !usable(folders.state(&dir)) {
+        dir = winpath::normalize(&winpath::join(&dir, SUBFOLDER)).map_err(PlanError::Data)?;
+        if !usable(folders.state(&dir)) {
+            return Err(PlanError::DataNotEmpty);
+        }
+    }
+    if winpath::within(&dir, program) || winpath::within(program, &dir) {
+        return Err(PlanError::Overlap);
+    }
+    Ok(Some(dir))
+}
+
+/// Portable from now on: refused while the launcher keeps games elsewhere already
+/// (they would stay behind); a launcher that is portable already stays so.
+fn portable(
+    args: &Args,
+    env: &Env,
+    program: &str,
+    folders: &dyn Folders,
+) -> Result<bool, PlanError> {
+    if !args.portable {
+        return Ok(false);
+    }
+    if folders.exists(&winpath::join(program, crate::remove::PORTABLE_MARKER)) {
+        return Ok(true);
+    }
+    let pointer = winpath::join(&env.config_dir(), choices::POINTER_FILE);
+    if folders.exists(&pointer)
+        || folders.state(&env.default_data_dir()) == FolderState::LauncherData
+    {
+        return Err(PlanError::DataAlreadyThere);
+    }
+    Ok(true)
+}
+
+/// Decides the install from the command line (or the window's choices).
+pub fn plan(args: &Args, env: &Env, folders: &dyn Folders) -> Result<Plan, PlanError> {
+    let program = program_dir(args, env, folders)?;
+    let portable = portable(args, env, &program, folders)?;
+    let data = data_dir(args, env, &program, folders)?;
+    let mut admin = Vec::new();
+    for (dir, is_data) in std::iter::once((&program, false)).chain(data.iter().map(|d| (d, true))) {
+        match folders.access(dir) {
+            Access::Own => {}
+            Access::Admin => admin.push(dir.clone()),
+            Access::Locked if is_data => return Err(PlanError::Data(PathProblem::Locked)),
+            Access::Locked => return Err(PlanError::Program(PathProblem::Locked)),
+        }
+    }
+    Ok(Plan {
+        admin,
+        data_dir: data,
+        portable,
+        config_dir: env.config_dir(),
+        start_menu: args.shortcuts,
+        desktop_icon: args.desktop_icon,
+        autostart: args.autostart,
+        language: args.language.and_then(crate::ui::text::Lang::from_tag),
+        choices: choices::choices_json(
+            args.language,
+            args.no_stats,
+            args.autostart,
+            args.creator.as_deref(),
+            args.link.as_deref(),
+        ),
+        run: args.run || !args.silent,
+        program_dir: program,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashMap;
+
+    use super::*;
+
+    #[derive(Default)]
+    struct Disk(HashMap<String, FolderState>);
+
+    impl Disk {
+        fn with(mut self, path: &str, state: FolderState) -> Self {
+            self.0.insert(path.to_lowercase(), state);
+            self
+        }
+    }
+
+    /// Folders only an administrator can make: everything under `C:\Program Files`.
+    struct Locked(Disk);
+
+    impl Folders for Locked {
+        fn state(&self, path: &str) -> FolderState {
+            self.0.state(path)
+        }
+        fn exists(&self, path: &str) -> bool {
+            self.0.exists(path)
+        }
+        fn real(&self, path: &str) -> Option<String> {
+            self.0.real(path)
+        }
+        fn access(&self, path: &str) -> Access {
+            if path.to_lowercase().starts_with(r"d:\locked") {
+                Access::Locked
+            } else if path.to_lowercase().starts_with(r"c:\program files") {
+                Access::Admin
+            } else {
+                Access::Own
+            }
+        }
+    }
+
+    #[test]
+    fn folders_only_an_administrator_makes_are_listed_program_first() {
+        let locked = Locked(Disk::default().with(r"C:\Program Files", FolderState::Other));
+        let p = plan(&args(Some(r"C:\Program Files"), None), &env(), &locked).unwrap();
+        assert_eq!(p.admin, vec![r"C:\Program Files\FenekLauncher".to_owned()]);
+        let p = plan(
+            &args(
+                Some(r"C:\Program Files\FenekLauncher"),
+                Some(r"C:\Program Files\Games"),
+            ),
+            &env(),
+            &locked,
+        )
+        .unwrap();
+        assert_eq!(
+            p.admin,
+            vec![
+                r"C:\Program Files\FenekLauncher".to_owned(),
+                r"C:\Program Files\Games".to_owned()
+            ]
+        );
+        assert!(
+            plan(&Args::default(), &env(), &locked)
+                .unwrap()
+                .admin
+                .is_empty()
+        );
+        assert_eq!(
+            plan(&args(Some(r"D:\Locked\L"), None), &env(), &locked),
+            Err(PlanError::Program(PathProblem::Locked))
+        );
+        assert_eq!(
+            plan(&args(None, Some(r"D:\Locked\G")), &env(), &locked),
+            Err(PlanError::Data(PathProblem::Locked))
+        );
+    }
+
+    impl Folders for Disk {
+        fn state(&self, path: &str) -> FolderState {
+            self.0
+                .get(&path.to_lowercase())
+                .copied()
+                .unwrap_or(FolderState::Missing)
+        }
+        fn exists(&self, path: &str) -> bool {
+            self.0.contains_key(&path.to_lowercase())
+        }
+        fn real(&self, path: &str) -> Option<String> {
+            self.exists(path).then(|| path.to_owned())
+        }
+    }
+
+    fn env() -> Env {
+        Env {
+            local_appdata: r"C:\Users\Alex\AppData\Local".into(),
+            appdata: r"C:\Users\Alex\AppData\Roaming".into(),
+            windir: r"C:\Windows".into(),
+            shared: vec![
+                r"C:\Program Files".into(),
+                r"C:\Users\Alex".into(),
+                r"C:\Users\Alex\Desktop".into(),
+            ],
+            installed_dir: None,
+        }
+    }
+
+    fn args(dir: Option<&str>, data: Option<&str>) -> Args {
+        Args {
+            dir: dir.map(Into::into),
+            data_dir: data.map(Into::into),
+            ..Args::default()
+        }
+    }
+
+    #[test]
+    fn defaults_match_the_nsis_package() {
+        let plan = plan(&Args::default(), &env(), &Disk::default()).unwrap();
+        assert_eq!(
+            plan.program_dir,
+            r"C:\Users\Alex\AppData\Local\Fenek Launcher"
+        );
+        assert_eq!(plan.data_dir, None);
+        assert_eq!(plan.config_dir, r"C:\Users\Alex\AppData\Local\FenekData");
+        assert!(plan.start_menu && plan.desktop_icon && plan.run);
+        assert_eq!(plan.choices, None);
+    }
+
+    #[test]
+    fn a_silent_install_does_not_open_the_launcher_unless_asked() {
+        let quiet = Args {
+            silent: true,
+            ..Args::default()
+        };
+        assert!(!plan(&quiet, &env(), &Disk::default()).unwrap().run);
+        let run = Args {
+            silent: true,
+            run: true,
+            ..Args::default()
+        };
+        assert!(plan(&run, &env(), &Disk::default()).unwrap().run);
+    }
+
+    #[test]
+    fn choices_go_into_the_plan() {
+        let a = Args {
+            no_stats: true,
+            language: Some("ru"),
+            ..Args::default()
+        };
+        let plan = plan(&a, &env(), &Disk::default()).unwrap();
+        assert_eq!(
+            plan.choices.unwrap(),
+            r#"{"language":"ru","schemaVersion":1,"stats":false}"#
+        );
+        let start = Args {
+            autostart: true,
+            ..Args::default()
+        };
+        let plan = super::plan(&start, &env(), &Disk::default()).unwrap();
+        assert!(plan.autostart);
+        assert_eq!(
+            plan.choices.unwrap(),
+            r#"{"autostart":true,"schemaVersion":1}"#
+        );
+        let default = super::plan(&Args::default(), &env(), &Disk::default()).unwrap();
+        assert!(!default.autostart, "off unless the player asks");
+    }
+
+    #[test]
+    fn a_folder_with_other_things_gets_our_folder_inside() {
+        let disk = Disk::default().with(r"D:\Apps", FolderState::Other);
+        let p = plan(&args(Some(r"D:\Apps"), None), &env(), &disk).unwrap();
+        assert_eq!(p.program_dir, r"D:\Apps\FenekLauncher");
+        let p = plan(
+            &args(Some(r"C:\Program Files"), None),
+            &env(),
+            &Disk::default(),
+        )
+        .unwrap();
+        assert_eq!(
+            p.program_dir, r"C:\Program Files\FenekLauncher",
+            "shared folders always"
+        );
+        let p = plan(&args(Some(r"D:\"), None), &env(), &Disk::default()).unwrap();
+        assert_eq!(p.program_dir, r"D:\FenekLauncher", "a drive root");
+        let p = plan(
+            &args(Some(r"D:\Empty"), None),
+            &env(),
+            &Disk::default().with(r"D:\Empty", FolderState::Empty),
+        )
+        .unwrap();
+        assert_eq!(p.program_dir, r"D:\Empty");
+        let full = Disk::default()
+            .with(r"D:\Apps", FolderState::Other)
+            .with(r"D:\Apps\FenekLauncher", FolderState::Other);
+        assert_eq!(
+            plan(&args(Some(r"D:\Apps"), None), &env(), &full),
+            Err(PlanError::ProgramNotEmpty)
+        );
+    }
+
+    #[test]
+    fn windows_folders_and_bad_paths_are_refused() {
+        assert_eq!(
+            plan(
+                &args(Some(r"C:\Windows\System32\x"), None),
+                &env(),
+                &Disk::default()
+            ),
+            Err(PlanError::Program(PathProblem::SystemFolder))
+        );
+        assert_eq!(
+            plan(
+                &args(Some(r"\\server\share"), None),
+                &env(),
+                &Disk::default()
+            ),
+            Err(PlanError::Program(PathProblem::Network))
+        );
+        assert_eq!(
+            plan(
+                &args(None, Some(r"C:\Windows\Temp\g")),
+                &env(),
+                &Disk::default()
+            ),
+            Err(PlanError::Data(PathProblem::SystemFolder))
+        );
+    }
+
+    #[test]
+    fn an_installed_launcher_stays_where_it_is() {
+        let mut e = env();
+        e.installed_dir = Some(r"D:\Old\Launcher".into());
+        assert_eq!(
+            plan(&Args::default(), &e, &Disk::default())
+                .unwrap()
+                .program_dir,
+            r"D:\Old\Launcher"
+        );
+        let disk = Disk::default().with(r"D:\Old\Launcher", FolderState::Program);
+        assert_eq!(
+            plan(&args(Some(r"d:\old\launcher"), None), &e, &disk)
+                .unwrap()
+                .program_dir,
+            r"D:\old\launcher"
+        );
+        assert_eq!(
+            plan(&args(Some(r"E:\New"), None), &e, &Disk::default()),
+            Err(PlanError::InstalledElsewhere)
+        );
+    }
+
+    #[test]
+    fn the_data_folder_is_pointed_to_only_on_a_first_install() {
+        let p = plan(&args(None, Some(r"D:\Games")), &env(), &Disk::default()).unwrap();
+        assert_eq!(p.data_dir.as_deref(), Some(r"D:\Games"));
+        let same = plan(
+            &args(None, Some(r"c:\users\alex\appdata\local\fenekdata")),
+            &env(),
+            &Disk::default(),
+        )
+        .unwrap();
+        assert_eq!(same.data_dir, None, "the default folder needs no pointer");
+        let had = Disk::default().with(
+            r"C:\Users\Alex\AppData\Local\FenekData",
+            FolderState::LauncherData,
+        );
+        assert_eq!(
+            plan(&args(None, Some(r"D:\Games")), &env(), &had),
+            Err(PlanError::DataAlreadyThere)
+        );
+        let pointed = Disk::default().with(
+            r"C:\Users\Alex\AppData\Local\FenekData\data-location.json",
+            FolderState::Other,
+        );
+        assert_eq!(
+            plan(&args(None, Some(r"D:\Games")), &env(), &pointed),
+            Err(PlanError::DataAlreadyThere)
+        );
+    }
+
+    #[test]
+    fn the_data_folder_takes_our_folder_inside_a_full_one() {
+        let disk = Disk::default().with(r"D:\Games", FolderState::Other);
+        let p = plan(&args(None, Some(r"D:\Games")), &env(), &disk).unwrap();
+        assert_eq!(p.data_dir.as_deref(), Some(r"D:\Games\FenekLauncher"));
+        let old = Disk::default().with(r"D:\Old data", FolderState::LauncherData);
+        let p = plan(&args(None, Some(r"D:\Old data")), &env(), &old).unwrap();
+        assert_eq!(
+            p.data_dir.as_deref(),
+            Some(r"D:\Old data"),
+            "earlier launcher data is reused"
+        );
+        let full = disk.with(r"D:\Games\FenekLauncher", FolderState::Program);
+        assert_eq!(
+            plan(&args(None, Some(r"D:\Games")), &env(), &full),
+            Err(PlanError::DataNotEmpty)
+        );
+    }
+
+    #[test]
+    fn portable_keeps_the_data_beside_the_program() {
+        let a = Args {
+            portable: true,
+            ..args(Some(r"E:\"), None)
+        };
+        let p = plan(&a, &env(), &Disk::default()).unwrap();
+        assert!(p.portable);
+        assert_eq!(p.program_dir, r"E:\FenekLauncher");
+        assert_eq!(
+            p.data_dir, None,
+            "no pointer: the data goes beside the program"
+        );
+        assert!(
+            !plan(&args(None, None), &env(), &Disk::default())
+                .unwrap()
+                .portable
+        );
+        // Games kept elsewhere already would stay behind.
+        let had = Disk::default().with(
+            r"C:\Users\Alex\AppData\Local\FenekData",
+            FolderState::LauncherData,
+        );
+        assert_eq!(plan(&a, &env(), &had), Err(PlanError::DataAlreadyThere));
+        let pointed = Disk::default().with(
+            r"C:\Users\Alex\AppData\Local\FenekData\data-location.json",
+            FolderState::Other,
+        );
+        assert_eq!(plan(&a, &env(), &pointed), Err(PlanError::DataAlreadyThere));
+        // A launcher that is portable already stays so, whatever else is there.
+        let mut e = env();
+        e.installed_dir = Some(r"E:\FenekLauncher".into());
+        let portable = had
+            .with(r"E:\FenekLauncher", FolderState::Program)
+            .with(r"E:\FenekLauncher\portable.txt", FolderState::Other);
+        let again = Args {
+            portable: true,
+            ..Args::default()
+        };
+        assert!(plan(&again, &e, &portable).unwrap().portable);
+    }
+
+    #[test]
+    fn program_and_data_stay_apart() {
+        assert_eq!(
+            plan(
+                &args(Some(r"D:\L"), Some(r"D:\L\data")),
+                &env(),
+                &Disk::default()
+            ),
+            Err(PlanError::Overlap)
+        );
+        assert_eq!(
+            plan(
+                &args(Some(r"D:\L\app"), Some(r"D:\L")),
+                &env(),
+                &Disk::default()
+            ),
+            Err(PlanError::Overlap)
+        );
+        assert!(
+            plan(
+                &args(Some(r"D:\L\app"), Some(r"D:\L\data")),
+                &env(),
+                &Disk::default()
+            )
+            .is_ok()
+        );
+    }
+}

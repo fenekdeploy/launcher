@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The phone's nameservers for the worlds tunnel: iroh reads them from the active
+         network's link properties (ConnectivityManager), which needs this. Without it
+         the relay's name never resolves (stage 7).
+         Granted at install, no prompt. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- The launcher kept while out of sight (stage 6, stay/StayService.kt). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Calls with friends (voice/VoicePlugin.kt): Android asks the player right
+         before the first call or microphone check, never at install or start. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Launcher updates (stage 8, update/UpdatePlugin.kt): the checked APK goes to
+         Android's installer, which asks the player each time; the first time Android also
+         asks the player to allow installs from the launcher. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Chromebooks and tablets without a touch screen (stage 16): a mouse and a
+         keyboard play the game (game/MouseCapture.kt), so a store may offer the app there. -->
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <!-- Moving over from another phone launcher (files/MovePlugin.kt): Android 11+
+         shows the launcher only the apps it names here, so it can offer a move from the
+         ones installed. -->
+    <queries>
+        <package android:name="net.kdt.pojavlaunch" />
+        <package android:name="net.kdt.pojavlaunch.debug" />
+        <package android:name="org.angelauramc.amethyst" />
+        <package android:name="org.angelauramc.amethyst.debug" />
+        <package android:name="com.movtery.zalithlauncher.v2" />
+        <package android:name="com.tungsten.fcl" />
+    </queries>
+
+    <!-- Cleartext stays off except for the certificate authorities' signed revocation
+         lists (res/xml/network_security_config.xml, upstream's from
+         rustls-platform-verifier): without them the certificate check refuses every
+         host whose certificate names no OCSP responder and staples no answer
+         (Cloudflare's, Fabric's, ours). -->
+    <!-- Accounts, chats and settings never go to the system's cloud backup
+         or to another device. -->
+    <application
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.launcher"
+        android:usesCleartextTraffic="${usesCleartextTraffic}"
+        android:networkSecurityConfig="@xml/network_security_config">
+        <activity
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
+            android:launchMode="singleTask"
+            android:label="@string/main_activity_title"
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- A computer's sign-in code from its QR code (stage 6): our server's
+                 /link page opens in the app, which asks the player to confirm with the
+                 account signed in here (game/GamePlugin.kt takes the code only).
+                 Verified against oauth.lapi.sh/.well-known/assetlinks.json. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="oauth.lapi.sh" android:path="/link" />
+            </intent-filter>
+            <!-- A computer's QR code for an installation: our site's /take page opens
+                 in the app, which connects to that computer and shows what it gives
+                 (game/GamePlugin.kt takes only what follows `#`). Verified against
+                 fenek.to/.well-known/assetlinks.json. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="fenek.to" android:path="/take" />
+            </intent-filter>
+        </activity>
+
+        <!-- «Open with» and «Share to» from another app (files/OpenActivity.kt): a
+             .mrpack, .zip, .jar or .png from a browser, Telegram or Files. It shows nothing,
+             copies the one document into the app's cache and brings the launcher to the
+             front, where the player decides; the content, not the type named here, says
+             what the file is. Content addresses only, never a file path or a link. -->
+        <activity
+            android:name=".files.OpenActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+                <data android:mimeType="application/x-modrinth-modpack+zip" />
+                <data android:mimeType="application/java-archive" />
+                <data android:mimeType="application/x-java-archive" />
+                <data android:mimeType="image/png" />
+            </intent-filter>
+            <!-- Telegram and many browsers name a .mrpack or .jar only «some bytes». -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+        </activity>
+
+        <!-- The game, in a process of its own that ends with it (stage 3c).
+             Only the app starts it; the debug APK exports it for the
+             phone lab (src/debug/AndroidManifest.xml). Its own task: the launcher's
+             activity is singleTask, and coming back to it in the same task would finish
+             the game. It shows in the recent apps, so the player can go back to it. -->
+        <activity
+            android:name=".game.GameActivity"
+            android:process=":game"
+            android:taskAffinity="${applicationId}.game"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|keyboardHidden|keyboard|navigation|screenSize|smallestScreenSize|screenLayout|uiMode|density|locale|layoutDirection|fontScale"
+            android:theme="@style/Theme.launcher.Game" />
+
+        <!-- Keeps the game's process out of Android's cache (and its freezer) while the
+             game screen is out of sight (game/GameKeep.kt). Only the game screen starts
+             it, in its own process. -->
+        <service
+            android:name=".game.GameKeep"
+            android:process=":game"
+            android:exported="false" />
+
+        <!-- One step of a mod loader's installer (Forge, NeoForge: stage 13,
+             game/ToolService.kt), in a process of its own that ends with the step: a
+             process has one Java. Only the app starts it. -->
+        <service
+            android:name=".game.ToolService"
+            android:process=":tool"
+            android:exported="false" />
+
+        <!-- The launcher account's pages on our server (stage 6, AccountActivity.kt):
+             only the app opens it. -->
+        <activity
+            android:name=".account.AccountActivity"
+            android:exported="false"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|uiMode|locale|layoutDirection|fontScale"
+            android:theme="@style/Theme.launcher" />
+
+        <!-- Keeps the launcher's process while the game plays, a world is open to friends,
+             the launcher installs or the player stays with friends (stage 6,
+             stay/StayService.kt): only the app starts it. -->
+        <service
+            android:name=".stay.StayService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the game launcher's friends chat, the running game's supervision and the tunnel of a world open to friends while the launcher is in the background" />
+        </service>
+
+        <!-- What Android's installer says about a launcher update (update/UpdateReceiver.kt):
+             only the installer's answer to the app's own session reaches it. -->
+        <receiver
+            android:name=".update.UpdateReceiver"
+            android:exported="false" />
+
+        <provider
+          android:name="androidx.core.content.FileProvider"
+          android:authorities="${applicationId}.fileprovider"
+          android:exported="false"
+          android:grantUriPermissions="true">
+          <meta-data
+            android:name="android.support.FILE_PROVIDER_PATHS"
+            android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+</manifest>

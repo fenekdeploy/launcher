@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-world-quests"
+description = "Enables the world_quests command without any pre-configured scope."
+commands.allow = ["world_quests"]
+
+[[permission]]
+identifier = "deny-world-quests"
+description = "Denies the world_quests command without any pre-configured scope."
+commands.deny = ["world_quests"]

@@ -1,0 +1,141 @@
+---- Minecraft Crash Report ----
+// Uh... Did I do that?
+
+Time: 2026-11-15 14:12:49
+Description: Ticking player
+
+java.lang.IllegalStateException: Launcher game test breaks this clock on purpose
+	at TRANSFORMER/launchergametest@0.8.7/to.fenek.gametest.core.Breaks.thrown(Breaks.java:50) ~[launchergametest-neoforge-26.3-0.8.7.jar:?] {}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.handler$zzc002$launchergametest$break(ItemStack.java:1326) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:launchergametest.mixins.json:BreakItemMixin from mod launchergametest]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.inventoryTick(ItemStack.java) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:launchergametest.mixins.json:BreakItemMixin from mod launchergametest]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.entity.player.Inventory.tick(Inventory.java:246) ~[minecraft-client-patched-26.3.0.103.jar:?] {}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.entity.player.Player.aiStep(Player.java:464) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.entity.LivingEntity.tick(LivingEntity.java:2899) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.entity.player.Player.tick(Player.java:271) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerPlayer.doTick(ServerPlayer.java:671) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.network.ServerGamePacketListenerImpl.tickPlayer(ServerGamePacketListenerImpl.java:327) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.network.ServerGamePacketListenerImpl.tick(ServerGamePacketListenerImpl.java:307) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.network.Connection.tick(Connection.java:364) ~[minecraft-client-patched-26.3.0.103.jar:?] {}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.network.ServerConnectionListener.tick(ServerConnectionListener.java:181) ~[minecraft-client-patched-26.3.0.103.jar:?] {}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.MinecraftServer.tickConnection(MinecraftServer.java:1180) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1146) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:995) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.client.server.IntegratedServer.tickServer(IntegratedServer.java:151) ~[minecraft-client-patched-26.3.0.103.jar:?] {}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.MinecraftServer.processPacketsAndTick(MinecraftServer.java:1027) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.client.server.IntegratedServer.processPacketsAndTick(IntegratedServer.java:124) ~[minecraft-client-patched-26.3.0.103.jar:?] {}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:766) [minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:306) [minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+	at java.base/java.lang.Thread.run(Thread.java:1474) [?:?] {}
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- Head --
+Thread: Server thread
+Stacktrace:
+	at TRANSFORMER/launchergametest@0.8.7/to.fenek.gametest.core.Breaks.thrown(Breaks.java:50) ~[launchergametest-neoforge-26.3-0.8.7.jar:?] {}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.handler$zzc002$launchergametest$break(ItemStack.java:1326) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:launchergametest.mixins.json:BreakItemMixin from mod launchergametest]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.item.ItemStack.inventoryTick(ItemStack.java) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:launchergametest.mixins.json:BreakItemMixin from mod launchergametest]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.entity.player.Inventory.tick(Inventory.java:246) ~[minecraft-client-patched-26.3.0.103.jar:?] {}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.entity.player.Player.aiStep(Player.java:464) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.entity.LivingEntity.tick(LivingEntity.java:2899) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.entity.player.Player.tick(Player.java:271) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+-- Player being ticked --
+Details:
+	Entity Type: minecraft:player (net.minecraft.server.level.ServerPlayer)
+	Entity ID: 17
+	Entity Name: GT_hd256
+	Entity's Exact location: 9.50, 77.00, -0.50
+	Entity's Block location: World: (9,77,-1), Section: (at 9,13,15 in 0,4,-1; chunk contains blocks 0,-64,-16 to 15,319,-1), Region: (0,-1; contains chunks 0,-32 to 31,-1, blocks 0,-64,-512 to 511,319,-1)
+	Entity's Momentum: 0.00, -0.08, 0.00
+	Entity's Passengers: []
+	Entity's Vehicle: null
+Stacktrace:
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerPlayer.doTick(ServerPlayer.java:671) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.network.ServerGamePacketListenerImpl.tickPlayer(ServerGamePacketListenerImpl.java:327) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.network.ServerGamePacketListenerImpl.tick(ServerGamePacketListenerImpl.java:307) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.network.Connection.tick(Connection.java:364) ~[minecraft-client-patched-26.3.0.103.jar:?] {}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.network.ServerConnectionListener.tick(ServerConnectionListener.java:181) ~[minecraft-client-patched-26.3.0.103.jar:?] {}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.MinecraftServer.tickConnection(MinecraftServer.java:1180) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1146) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:995) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.client.server.IntegratedServer.tickServer(IntegratedServer.java:151) ~[minecraft-client-patched-26.3.0.103.jar:?] {}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.MinecraftServer.processPacketsAndTick(MinecraftServer.java:1027) ~[minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.client.server.IntegratedServer.processPacketsAndTick(IntegratedServer.java:124) ~[minecraft-client-patched-26.3.0.103.jar:?] {}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:766) [minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:306) [minecraft-client-patched-26.3.0.103.jar:?] {neoforge:access_transformer}
+	at java.base/java.lang.Thread.run(Thread.java:1474) [?:?] {}
+
+
+-- System Details --
+Details:
+	Minecraft Version: 26.3
+	Minecraft Version ID: 26.3
+	Operating System: Linux (amd64) version 6.18.44-fc-v470
+	Java Version: 25.0.1, Microsoft
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode), Microsoft
+	Memory: 398916288 bytes (380 MiB) / 931135488 bytes (888 MiB) up to 4294967296 bytes (4096 MiB)
+	Memory (heap): init: 512MiB, used: 504MiB, committed: 888MiB, max: 4096MiB
+	Memory (non-heap): init: 007MiB, used: 232MiB, committed: 235MiB, max: 000MiB
+	CPUs: 4
+	Processor Vendor: GenuineIntel
+	Processor Name: Intel(R) Xeon(R) Processor @ 2.30GHz
+	Identifier: Intel64 Family 6 Model 173 Stepping 1
+	Microarchitecture: unknown
+	Frequency (GHz): 2.30
+	Number of physical packages: 1
+	Number of physical CPUs: 4
+	Number of logical CPUs: 4
+	Graphics card #0 name: unknown
+	Graphics card #0 vendor: unknown
+	Graphics card #0 VRAM (MiB): 0.00
+	Graphics card #0 deviceId: unknown
+	Graphics card #0 versionInfo: unknown
+	Virtual memory max (MiB): 8043.84
+	Virtual memory used (MiB): 3603.89
+	Swap memory total (MiB): 0.00
+	Swap memory used (MiB): 0.00
+	Space in storage for jna.tmpdir (MiB): available: 4092.77, total: 258019.61
+	Space in storage for org.lwjgl.system.SharedLibraryExtractPath (MiB): available: 4092.77, total: 258019.61
+	Space in storage for io.netty.native.workdir (MiB): available: 4092.77, total: 258019.61
+	Space in storage for java.io.tmpdir (MiB): available: 4092.77, total: 258019.61
+	Space in storage for workdir (MiB): available: 4092.77, total: 258019.61
+	Operating System Version: GNU/Linux Ubuntu 24.04.5 LTS (Noble Numbat) build 6.18.44-fc-v470
+	Process Elevated: true
+	Process Loads: Uptime: 28s, user: 81s (292.97%), kernel: 3s (11.37%), total: 84s (304.35%)
+	Process Virtual Size (MiB): 9474.52
+	Process Resident Size (MiB): 2330.09
+	JVM Flags: 4 total; -Xmx4096M -Xms512M -XX:StackShadowPages=32 -Xbootclasspath/a:<data>/instances/b676f5ec-08ee-48cc-a256-02120e5c9a6e/runs/d2f91c9a-2f1a-4d87-9bf5-fe158523f435/entry
+	Debug Flags: 0 total; 
+	Server Running: true
+	Player Count: 1 / 8; [ServerPlayer['GT_hd256'/17, l='ServerLevel[gametest]', x=9.50, y=77.00, z=-0.50]]
+	Active Data Packs: vanilla, mod_data, mod/launchergametest, mod/neoforge
+	Available Data Packs: minecart_improvements, redstone_experiments, trade_rebalance, vanilla, mod/launchergametest, mod/neoforge, mod_data
+	Enabled Feature Flags: minecraft:vanilla
+	World Generation: Stable
+	World Seed: 20261020
+	Suppressed Exceptions: ~~NONE~~
+	Type: Integrated Server
+	Is Modded: Definitely; Client brand changed to 'neoforge'; Server brand changed to 'neoforge'
+	Launched Version: neoforge-26.3.0.103
+	Class Processors: 
+		04.25%: neoforge:access_transformer
+		00.00%: neoforge:mixin_frame_context
+		00.00%: neoforge:computing_frames (marker)
+		00.00%: neoforge:runtime_enum_extender
+		00.08%: neoforge:mixin
+		00.00%: neoforge:simple_processors_default (marker)
+		00.01%: neoforge.coremods:field_to_getter.net.minecraft.world.entity.entity
+		00.01%: neoforge.coremods:field_to_getter.net.minecraft.world.level.biome.biome
+		00.01%: neoforge.coremods:field_to_getter.net.minecraft.world.level.block.entity.blockentity
+		00.01%: neoforge.coremods:field_to_getter.net.minecraft.world.level.block.flowerpotblock
+		00.01%: neoforge.coremods:field_to_getter.net.minecraft.world.level.levelgen.structure.structure
+		00.25%: neoforge.coremods:method_redirector
+	Mod List: 
+		launchergametest-neoforge-26.3-0.8.7.jar          |Launcher Game Test            |launchergametest              |0.8.7               |Manifest: 6a8f8f0e6d291f7fb52fc1ba4d160f9eec48c038f07183a5d1309ad7d91c2a9e
+		minecraft-client-patched-26.3.0.103.jar           |Minecraft                     |minecraft                     |26.3                |Manifest: dd9841e747fc42590721fade401b28162d1c603ac14482c12a8ca766ef7bad25
+		neoforge-26.3.0.103-universal.jar                 |NeoForge                      |neoforge                      |26.3.0.103          |Manifest: a9c77eb071014c64fc028a40a41eec9657aae0526999c32363c7e13ed2a66dea
+	Crash Report UUID: 89c61695-409e-45a8-835c-e750be5ff258
+	FML: 12.0.12
+	NeoForge: 26.3.0.103

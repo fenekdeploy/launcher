@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-skins-catalog"
+description = "Enables the skins_catalog command without any pre-configured scope."
+commands.allow = ["skins_catalog"]
+
+[[permission]]
+identifier = "deny-skins-catalog"
+description = "Denies the skins_catalog command without any pre-configured scope."
+commands.deny = ["skins_catalog"]

@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "५ मिनेट बाँकी",
+  "parental.linkHidden": "[लिङ्क लुकाइएको छ]",
+  "parental.oneMinuteLeft": "१ मिनेट बाँकी",
+  "parental.scamHidden": "लुकाइएको छ: ठगी जस्तो देखिन्छ",
+  "rejoin.back": "तपाईं आफैँ वर्ल्डमा फेरि जोडिनुहुनेछ। केही थिच्नु पर्दैन।",
+  "rejoin.closed": "होस्टले वर्ल्ड बन्द गर्नुभयो वा यसको सर्भर धेरै पटक क्र्यास भयो। वर्ल्ड फेरि खुलेपछि फर्कन सक्नुहुन्छ।",
+  "rejoin.closedTitle": "वर्ल्ड बन्द छ",
+  "rejoin.menu": "मेनुमा फर्कनुहोस्",
+  "rejoin.title": "वर्ल्ड फेरि सुरु हुँदै छ…",
+  "rejoin.waited": "पर्खेको समय: {time}",
+  "rejoin.why": "वर्ल्डको सर्भर क्र्यास भयो र होस्टको लन्चरले त्यसलाई फेरि सुरु गर्दै छ।",
+  "shot.copied": "कपी भयो",
+  "shot.copy": "कपी गर",
+  "shot.copyHint": "Discord वा Telegram मा पेस्ट गर्न स्क्रिनसट कपी गर",
+  "shot.failed": "हुन सकेन",
+  "shot.friend": "साथीलाई",
+  "shot.friendHint": "लन्चरबाट साथीलाई स्क्रिनसट पठाऊ",
+  "shot.silent": "लन्चरले जवाफ दिएन"
+}

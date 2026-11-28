@@ -1,0 +1,291 @@
+name: Build
+
+# Builds every package of a version from its tag, here, on GitHub's own machines: Linux
+# (.deb, AppImage), Windows x64 and ARM (the installer and the updater's package), Mac
+# Apple silicon and Intel (DMG and the updater's bundle) and the phone's APK. GitHub
+# attests each file (who built it, from which commit, with which workflow), and the
+# files go into the release of the tag. No key is here: the Windows and Linux files are
+# the ones players get, byte for byte; the Mac's and the phone's are signed afterwards by
+# the launcher's developers, and VERIFY.md shows how to compare a signed file with its
+# unsigned build. The steps are the build/ scripts, the same the developers' own builds
+# run.
+
+on:
+  push:
+    tags: ['v*']
+  # To build a version again: run it with "Use workflow from" set to the tag, so the
+  # attestations name the tag as their source (scripts check that).
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  # Which run built the launcher: its crash reports name it.
+  LAUNCHER_BUILD: ${{ github.run_id }}
+
+jobs:
+  release:
+    name: The version's release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - name: The version
+        id: version
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          [[ "$REF" == refs/tags/v* ]] || { echo "::error::run it from a version tag"; exit 1; }
+          TAG=${REF#refs/tags/}
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] ||
+            { echo "::error::not a version tag"; exit 1; }
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      # A draft until every package is in it; a release made before stays and gets the
+      # new files.
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            pre=()
+            [[ "$TAG" == *-* ]] && pre=(--prerelease)
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --verify-tag --draft "${pre[@]}" \
+              --title "Fenek Launcher ${TAG#v}" \
+              --notes "Fenek Launcher ${TAG#v}, built here from this tag. Download the launcher from https://fenek.to. The files here are for comparing: the Windows and Linux ones are the site's own, byte for byte; the Mac's and the phone's carry the developers' signature, and VERIFY.md shows how to compare them with their unsigned builds (the ones named unsigned). SHA256SUMS lists the site's files."
+          fi
+
+  linux:
+    name: Linux x64
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          ref: refs/tags/${{ needs.release.outputs.tag }}
+      - name: The build's settings
+        run: build/settings.sh
+      # In the Debian 12 image of build/debian12, the oldest qualified glibc and
+      # WebKitGTK: packages built there also run on newer systems.
+      - name: Build .deb and AppImage
+        env:
+          CARGO_PROFILE_RELEASE_DEBUG: line-tables-only
+          CARGO_PROFILE_RELEASE_STRIP: none
+          LAUNCHER_SYMBOLS: ${{ github.workspace }}/dist-symbols
+        run: |
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/target"
+          export LAUNCHER_SYMBOLS_FROM="$CARGO_TARGET_DIR/release"
+          mkdir -p "$CARGO_TARGET_DIR"
+          build/appimage-tools.sh "$RUNNER_TEMP/.home-debian12/.cache/tauri"
+          build/debian12/run.sh sh -c 'npm ci && build/linux.sh dist-packages'
+      - name: Name the files
+        run: build/release-files.sh linux-x64 dist-packages dist-symbols
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist-packages/*
+      - name: Into the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber dist-packages/*
+
+  windows:
+    name: ${{ matrix.name }}
+    needs: release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows-x64, os: windows-2025 }
+          - { name: windows-arm64, os: windows-11-arm }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          ref: refs/tags/${{ needs.release.outputs.tag }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+      - name: The build's settings
+        run: build/settings.sh
+      - name: Rust
+        run: |
+          if ! command -v rustup >/dev/null; then
+            arch=$([ "$RUNNER_ARCH" = ARM64 ] && echo aarch64 || echo x86_64)
+            curl -sSfL --proto '=https' -o "$RUNNER_TEMP/rustup-init.exe" \
+              "https://static.rust-lang.org/rustup/dist/$arch-pc-windows-msvc/rustup-init.exe"
+            "$RUNNER_TEMP/rustup-init.exe" -y --default-toolchain none --profile minimal
+            echo "$USERPROFILE\\.cargo\\bin" >> "$GITHUB_PATH"
+            export PATH="$USERPROFILE/.cargo/bin:$PATH"
+          fi
+          rustup show active-toolchain || rustup toolchain install
+      - run: npm ci
+      - name: Build the installer and the updater's package
+        env:
+          CARGO_PROFILE_RELEASE_DEBUG: line-tables-only
+          CARGO_PROFILE_RELEASE_STRIP: none
+          LAUNCHER_SYMBOLS: ${{ github.workspace }}/dist-symbols
+          TARGET: ${{ matrix.name }}
+        run: build/windows.sh "$TARGET" dist-packages
+      - name: Name the files
+        env:
+          TARGET: ${{ matrix.name }}
+        run: build/release-files.sh "$TARGET" dist-packages dist-symbols
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist-packages/*
+      - name: Into the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber dist-packages/*
+
+  macos:
+    name: ${{ matrix.name }}
+    needs: release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macos-arm64, target: aarch64-apple-darwin }
+          - { name: macos-x64, target: x86_64-apple-darwin }
+    runs-on: macos-15
+    timeout-minutes: 120
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          ref: refs/tags/${{ needs.release.outputs.tag }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+      - name: The build's settings
+        run: build/settings.sh
+      - name: Rust
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          rustup show active-toolchain || rustup toolchain install
+          rustup target add "$TARGET"
+      - run: npm ci
+      - name: Build the app and the DMG
+        env:
+          LAUNCHER_SYMBOLS: ${{ github.workspace }}/dist-symbols
+          NAME: ${{ matrix.name }}
+        run: build/macos.sh "$NAME" dist-packages
+      - name: Name the files
+        env:
+          NAME: ${{ matrix.name }}
+        run: build/release-files.sh "$NAME" dist-packages dist-symbols
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist-packages/*
+      - name: Into the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber dist-packages/*
+
+  android:
+    name: Android arm64
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          ref: refs/tags/${{ needs.release.outputs.tag }}
+      - name: The build's settings
+        run: build/settings.sh
+      - name: Build tools
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            cmake ninja-build autoconf make zip unzip file xz-utils libx11-dev libxext-dev \
+            libxrender-dev libxrandr-dev libxtst-dev libxt-dev libfontconfig1-dev \
+            libcups2-dev libasound2-dev
+      - name: Android SDK and NDK
+        run: build/android-sdk.sh
+      # Java 25: the game's Java runtime is built with it, and LWJGL's build wants it.
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: The game's Java runtime and engine
+        run: |
+          BOOT_JDK="$JAVA_HOME" android/jre/build.sh 25 "$RUNNER_TEMP/jre-work" android-jre-25
+          android/engine/build.sh "$RUNNER_TEMP/engine-work" android-engine-out
+          rm -rf "$RUNNER_TEMP/jre-work" "$RUNNER_TEMP/engine-work"
+      # Java 21 for Gradle and the game's part of the APK.
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+      - name: Rust
+        run: rustup show active-toolchain || rustup toolchain install
+      - run: npm ci
+      - name: Build the APK
+        run: |
+          build/android.sh android-jre-25/jre-25-android-arm64.tar.xz \
+            android-engine-out/engine-android-arm64.tar.xz dist-packages
+      - name: Name the files
+        run: build/release-files.sh android-arm64 dist-packages
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist-packages/*
+      - name: Into the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber dist-packages/*
+
+  publish:
+    name: Publish the release
+    needs: [release, linux, windows, macos, android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Out of draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --draft=false

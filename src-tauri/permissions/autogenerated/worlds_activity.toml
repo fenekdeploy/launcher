@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-worlds-activity"
+description = "Enables the worlds_activity command without any pre-configured scope."
+commands.allow = ["worlds_activity"]
+
+[[permission]]
+identifier = "deny-worlds-activity"
+description = "Denies the worlds_activity command without any pre-configured scope."
+commands.deny = ["worlds_activity"]

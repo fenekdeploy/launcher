@@ -1,0 +1,22 @@
+.icon {
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:global([dir='rtl']) .mirror {
+  transform: scaleX(-1);
+}
+
+/* A disclosure arrow turns over as its button opens, and back as it closes. */
+.turns {
+  transition: transform calc(var(--motion-duration) * 1.5) ease-out;
+}
+
+:global([aria-expanded='true']) > .turns,
+:global([aria-expanded='true']) > * > .turns {
+  transform: rotate(180deg);
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-app-place"
+description = "Enables the app_place command without any pre-configured scope."
+commands.allow = ["app_place"]
+
+[[permission]]
+identifier = "deny-app-place"
+description = "Denies the app_place command without any pre-configured scope."
+commands.deny = ["app_place"]

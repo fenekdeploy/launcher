@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "Ginagamit lang ng Launcher ang mikropono sa mga voice call kasama ang inyong mga kaibigan at sa pagsubok ng mikropono.";
+"NSLocalNetworkUsageDescription" = "Hinahanap ng Launcher ang mga Mundo ng Minecraft sa inyong home network at direktang kumokonekta sa mga ito para makapaglaro at makapag-voice call kasama ang inyong mga kaibigan. Gumagana pa rin ang internet kahit wala ang pahintulot na ito.";

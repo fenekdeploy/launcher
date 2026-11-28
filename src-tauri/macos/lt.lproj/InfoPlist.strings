@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "Paleidiklis naudoja mikrofoną tik balso skambučiams su draugais ir mikrofono patikrai.";
+"NSLocalNetworkUsageDescription" = "Paleidiklis ieško „Minecraft“ pasaulių jūsų namų tinkle ir tiesiogiai prie jų prisijungia, kad galėtumėte žaisti ir kalbėtis su draugais. Internetas veikia ir be šio leidimo.";

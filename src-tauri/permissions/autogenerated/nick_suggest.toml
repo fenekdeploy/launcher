@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-nick-suggest"
+description = "Enables the nick_suggest command without any pre-configured scope."
+commands.allow = ["nick_suggest"]
+
+[[permission]]
+identifier = "deny-nick-suggest"
+description = "Denies the nick_suggest command without any pre-configured scope."
+commands.deny = ["nick_suggest"]

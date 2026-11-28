@@ -1,0 +1,448 @@
+{
+  "_comment": [
+    "ModLoader builds the launcher installs (stage 6). Risugami's ModLoader stopped with 1.6.2 and its own downloads are gone: each build is pinned here by its SHA-1, SHA-256 and size, and nothing newer is looked up. A build is a jar mod laid over the game's jar.",
+    "Builds published as zip come from Minecraft Mod Archive, which keeps each original under its SHA-256 (b2.mcarchive.net), with our mirror as the fallback. Builds published only as RAR, which the launcher does not read, come from our mirror only: it copies the jars of the Internet Archive's item risugamis-mod-loader-all-versions, each checked against the original named in copyOf, class for class by name, size and CRC-32.",
+    "`game` is Mojang's version id: ModLoader 1.0.0 is for 1.0, B1.3 for b1.3b, A1.2.2 for a1.2.2b, and ModLoader 1.1 of 2010 for a1.1.2_01. B1.9p5 has no Mojang version and is left out. Builds for one game are listed newest first; the first is recommended. A build added here goes to the security review first."
+  ],
+  "builds": [
+    {
+      "game": "1.6.2",
+      "version": "1.6.2",
+      "url": "https://b2.mcarchive.net/file/mcarchive/0b14f5e261c9862989aa74313b59188cce10bea6724bae31130ce1e8e6a1c060/ModLoader%201.6.2.zip",
+      "size": 182824,
+      "sha1": "52eb1e4455909936be281504d21d712c9cef8a14",
+      "sha256": "0b14f5e261c9862989aa74313b59188cce10bea6724bae31130ce1e8e6a1c060"
+    },
+    {
+      "game": "1.6.1",
+      "version": "1.6.1",
+      "url": "https://b2.mcarchive.net/file/mcarchive/95fc5afdd9cc14d85cb41225fb689d7994f5994287ed9595e192026c06e7b536/ModLoader%201.6.1.zip",
+      "size": 182503,
+      "sha1": "0c1dfe71ba730220fb89efc9cd073c41d618c562",
+      "sha256": "95fc5afdd9cc14d85cb41225fb689d7994f5994287ed9595e192026c06e7b536"
+    },
+    {
+      "game": "1.5.2",
+      "version": "1.5.2",
+      "url": "https://b2.mcarchive.net/file/mcarchive/0c355696c2f3ba405bb1f0f845dc51a6613c121eac25a6c7bc9d8046f2c941df/ModLoader%201.5.2.zip",
+      "size": 199825,
+      "sha1": "85b793ab5ac47a1cddfb3d052d74ca5b4fef5296",
+      "sha256": "0c355696c2f3ba405bb1f0f845dc51a6613c121eac25a6c7bc9d8046f2c941df"
+    },
+    {
+      "game": "1.5.1",
+      "version": "1.5.1",
+      "url": "https://b2.mcarchive.net/file/mcarchive/af7d7bca70b8bc08c75e96ec90a25432682dfc825aa4fe35485dcb390b1f7014/ModLoader%201.5.1.zip",
+      "size": 196110,
+      "sha1": "047bffdf463e029524e42424a4ea7f0a6a342873",
+      "sha256": "af7d7bca70b8bc08c75e96ec90a25432682dfc825aa4fe35485dcb390b1f7014"
+    },
+    {
+      "game": "1.5",
+      "version": "1.5",
+      "url": "https://b2.mcarchive.net/file/mcarchive/597d4d437a250986da84a9c7aee3ea653739608caf1d4a208f2006d8cbdfbc3d/ModLoader%201.5.zip",
+      "size": 193833,
+      "sha1": "90b1a45b3cce75a9fba0246b3b9bf7e6128ec950",
+      "sha256": "597d4d437a250986da84a9c7aee3ea653739608caf1d4a208f2006d8cbdfbc3d"
+    },
+    {
+      "game": "1.4.7",
+      "version": "1.4.7",
+      "url": "https://b2.mcarchive.net/file/mcarchive/685ead73c19531cf24062c7536737663421ed4170cfa582baddbbf6cba1544d2/ModLoader%201.4.7.zip",
+      "size": 191687,
+      "sha1": "ce870b47f9112ffd80e9ed4f66e1388c4abaf536",
+      "sha256": "685ead73c19531cf24062c7536737663421ed4170cfa582baddbbf6cba1544d2"
+    },
+    {
+      "game": "1.4.6",
+      "version": "1.4.6",
+      "url": "https://b2.mcarchive.net/file/mcarchive/f69b1f99b76c23cc1e076197375996e3b79feb369952ac692630f7b063709d5f/ModLoader%201.4.6.zip",
+      "size": 187449,
+      "sha1": "c605f5dc07d2a0da209488d10369e2fecad27b13",
+      "sha256": "f69b1f99b76c23cc1e076197375996e3b79feb369952ac692630f7b063709d5f"
+    },
+    {
+      "game": "1.4.5",
+      "version": "1.4.5",
+      "url": "https://b2.mcarchive.net/file/mcarchive/885b62bde6231b04d0189a06b082edfa48ea1474f22a5502ab40288563036b42/ModLoader%201.4.5.zip",
+      "size": 185790,
+      "sha1": "a139dc3d6d51774a43fc577020407eafe939b26b",
+      "sha256": "885b62bde6231b04d0189a06b082edfa48ea1474f22a5502ab40288563036b42"
+    },
+    {
+      "game": "1.4.4",
+      "version": "1.4.4",
+      "url": "https://b2.mcarchive.net/file/mcarchive/7d39b6d5e41bcd77edabd0aca3b43a10861a65ee9c2f9b358cedf8382d69c14e/ModLoader%201.4.4.zip",
+      "size": 185718,
+      "sha1": "d5dabdaabd647cc2931f78099583092180277681",
+      "sha256": "7d39b6d5e41bcd77edabd0aca3b43a10861a65ee9c2f9b358cedf8382d69c14e"
+    },
+    {
+      "game": "1.4.2",
+      "version": "1.4.2",
+      "url": "https://b2.mcarchive.net/file/mcarchive/861324b55c40e4af622e2a987c3c20ed4eb869ea89a004c93222058e394baec4/ModLoader%201.4.2.zip",
+      "size": 182515,
+      "sha1": "d038292891b3ba3550f2e8038f9ffae569fadf2b",
+      "sha256": "861324b55c40e4af622e2a987c3c20ed4eb869ea89a004c93222058e394baec4"
+    },
+    {
+      "game": "1.3.2",
+      "version": "1.3.2",
+      "url": "https://b2.mcarchive.net/file/mcarchive/01a28a0a3d05634ce8745d34738b0617ddb285ad1584fb668874892c61e489eb/ModLoader%201.3.2.zip",
+      "size": 178311,
+      "sha1": "089cdeadb4e9dbd67d29f02451a855796e4380fa",
+      "sha256": "01a28a0a3d05634ce8745d34738b0617ddb285ad1584fb668874892c61e489eb"
+    },
+    {
+      "game": "1.3.1",
+      "version": "1.3.1",
+      "url": "https://b2.mcarchive.net/file/mcarchive/511881d7432cf740b753180a645ca6abb7cd63d09813e0089485c125d52c09a0/ModLoader%201.3.1.zip",
+      "size": 170691,
+      "sha1": "19a0630dce5d243009a3992874324d81f2c44296",
+      "sha256": "511881d7432cf740b753180a645ca6abb7cd63d09813e0089485c125d52c09a0"
+    },
+    {
+      "game": "1.2.5",
+      "version": "1.2.5",
+      "url": "https://b2.mcarchive.net/file/mcarchive/219370a86a15bfef8ff91f51fdd151e99391b771759183b19f72197452a28b79/ModLoader%201.2.5.zip",
+      "size": 103347,
+      "sha1": "856669aece9272d91b32c7d94ce32170db7d1ce7",
+      "sha256": "219370a86a15bfef8ff91f51fdd151e99391b771759183b19f72197452a28b79"
+    },
+    {
+      "game": "1.2.4",
+      "version": "1.2.4",
+      "url": "https://b2.mcarchive.net/file/mcarchive/0f9bb79149f95061bee539a3120d820043e84ed8747e9ca98756fc34e40b7d7d/ModLoader%201.2.4.zip",
+      "size": 107814,
+      "sha1": "64506037737308845a9035da451d23d1af4a6622",
+      "sha256": "0f9bb79149f95061bee539a3120d820043e84ed8747e9ca98756fc34e40b7d7d"
+    },
+    {
+      "game": "1.2.3",
+      "version": "1.2.3",
+      "url": "https://b2.mcarchive.net/file/mcarchive/3d3fbbd5cefe409c9c7328a57c4cd854e72d7a6dce6e829e2120c0ad5e1a5f63/ModLoader%201.2.3.zip",
+      "size": 90401,
+      "sha1": "8060c1cad053e8d28b857a839e74f122d5fc2c57",
+      "sha256": "3d3fbbd5cefe409c9c7328a57c4cd854e72d7a6dce6e829e2120c0ad5e1a5f63"
+    },
+    {
+      "game": "1.1",
+      "version": "1.1",
+      "url": "https://b2.mcarchive.net/file/mcarchive/b56d925adc210773e4b2390f8189e16456910da4bcd4276b492bb382ea04f079/ModLoader%201.1.zip",
+      "size": 89249,
+      "sha1": "fcb7beedb26873f3402a755b8b752c13aa4b61a0",
+      "sha256": "b56d925adc210773e4b2390f8189e16456910da4bcd4276b492bb382ea04f079"
+    },
+    {
+      "game": "1.0",
+      "version": "1.0.0",
+      "url": "https://b2.mcarchive.net/file/mcarchive/0abd012bcfd536522d50ac642080d6164cd6cdc22629386a0e8e1fafa2e7cd99/ModLoader%201.0.0.zip",
+      "size": 88347,
+      "sha1": "ff66f40eb0c5a7ea00ee5c0b621942d62d80f54d",
+      "sha256": "0abd012bcfd536522d50ac642080d6164cd6cdc22629386a0e8e1fafa2e7cd99"
+    },
+    {
+      "game": "b1.8.1",
+      "version": "b1.8.1",
+      "url": "https://b2.mcarchive.net/file/mcarchive/4135de0b0fddf6f9b39761a5261b82dae278b311237ec1cd936911b0b133919e/ModLoader%20B1.8.1.zip",
+      "size": 83191,
+      "sha1": "29f9adcb01d4b7e18bbcba476e47716459e13c7f",
+      "sha256": "4135de0b0fddf6f9b39761a5261b82dae278b311237ec1cd936911b0b133919e"
+    },
+    {
+      "game": "b1.7.3",
+      "version": "b1.7.3",
+      "url": "https://b2.mcarchive.net/file/mcarchive/78bc1107a2ae78334d1086c7f372601c141b53345f23ce73931ef318df5cf83e/ModLoader%20B1.7.3.zip",
+      "size": 74494,
+      "sha1": "b290dc0b53188afa8811bad907f7587cb0d548e0",
+      "sha256": "78bc1107a2ae78334d1086c7f372601c141b53345f23ce73931ef318df5cf83e"
+    },
+    {
+      "game": "b1.7.2",
+      "version": "b1.7.2",
+      "url": "https://b2.mcarchive.net/file/mcarchive/2b4e0e19b817a464ef32042a12f3ba1d8e4db25a01a1bb19efe8a5d9713a003c/ModLoader%20B1.7.2.zip",
+      "size": 74090,
+      "sha1": "97fe098f84559425c2a9a9a7626376120a66258f",
+      "sha256": "2b4e0e19b817a464ef32042a12f3ba1d8e4db25a01a1bb19efe8a5d9713a003c"
+    },
+    {
+      "game": "b1.6.6",
+      "version": "b1.6.6",
+      "url": "https://b2.mcarchive.net/file/mcarchive/15262e652abcf8b925909e867821575cf25a17bc8217dbc281a20ce166a3f6b9/ModLoader%20B1.6.6.zip",
+      "size": 75264,
+      "sha1": "77d64ac82e5ca48c72f1e4ba1345ec053b28fdf5",
+      "sha256": "15262e652abcf8b925909e867821575cf25a17bc8217dbc281a20ce166a3f6b9"
+    },
+    {
+      "game": "b1.6.5",
+      "version": "b1.6.5",
+      "url": "https://b2.mcarchive.net/file/mcarchive/4d4ff139fca19feef2714a1cd00bd3a9d8007a1d9b76caf46259ae4310262417/ModLoader%20B1.6.5.zip",
+      "size": 73357,
+      "sha1": "ec6678102c8e6f826741f5b43b1b7f8924b3f6a0",
+      "sha256": "4d4ff139fca19feef2714a1cd00bd3a9d8007a1d9b76caf46259ae4310262417"
+    },
+    {
+      "game": "b1.6.4",
+      "version": "b1.6.4",
+      "url": "https://b2.mcarchive.net/file/mcarchive/fffb3f021b3bc5a0017e24d98786df63434f36f8a009553a2e410666156207e6/ModLoader%20B1.6.4.zip",
+      "size": 73292,
+      "sha1": "7d5f6a3f814d67bce25816e5f42faa53b2f81c24",
+      "sha256": "fffb3f021b3bc5a0017e24d98786df63434f36f8a009553a2e410666156207e6"
+    },
+    {
+      "game": "b1.5_01",
+      "version": "b1.5_01v4",
+      "url": "https://b2.mcarchive.net/file/mcarchive/c20df06b803903de5f7768107c27c80bbdbeb896003a93391432cf29bb7110cd/ModLoader%20B1.5_01v4.zip",
+      "size": 70209,
+      "sha1": "caaf63fca7cc4b99b490236d2f02c73c82b6415b",
+      "sha256": "c20df06b803903de5f7768107c27c80bbdbeb896003a93391432cf29bb7110cd"
+    },
+    {
+      "game": "b1.5_01",
+      "version": "b1.5_01v3",
+      "url": "https://b2.mcarchive.net/file/mcarchive/6c3a4d70f3883eb55ecc986cea0b94c2b9327a52113988adeb29b419cecb0152/ModLoader%20B1.5_01v3.zip",
+      "size": 68513,
+      "sha1": "421feed0212d37e4f1d7a1e4f7afd1d5335fe94e",
+      "sha256": "6c3a4d70f3883eb55ecc986cea0b94c2b9327a52113988adeb29b419cecb0152"
+    },
+    {
+      "game": "b1.5_01",
+      "version": "b1.5_01v2",
+      "url": "https://b2.mcarchive.net/file/mcarchive/88895e8c86e3692573f5d2546da9fc5a88e8276fb2dc52be1060e488c99c725d/ModLoader%20B1.5_01v2.zip",
+      "size": 68481,
+      "sha1": "445f50c67a4d6c35139fc25e7b3e3c19cc05ef5a",
+      "sha256": "88895e8c86e3692573f5d2546da9fc5a88e8276fb2dc52be1060e488c99c725d"
+    },
+    {
+      "game": "b1.5_01",
+      "version": "b1.5_01",
+      "url": "https://b2.mcarchive.net/file/mcarchive/e0f54a535e70729b59cad8f4c9530e198e3368d662c98f29c2ef1a562a57cb4c/ModLoader%20B1.5_01.zip",
+      "size": 67253,
+      "sha1": "6b67ba6ae9afe5b6433b39973d921f8b9e208bd3",
+      "sha256": "e0f54a535e70729b59cad8f4c9530e198e3368d662c98f29c2ef1a562a57cb4c"
+    },
+    {
+      "game": "b1.4_01",
+      "version": "b1.4_01",
+      "url": "https://b2.mcarchive.net/file/mcarchive/a1fdf3b4698bfe1d29c8b9ec9f40905d9b436f19d9d630b4ace6b133cbf3560f/ModLoader%20B1.4_01.zip",
+      "size": 61653,
+      "sha1": "c38e2e8a69cbf9504e0b5026e1fa5cb94c4dd476",
+      "sha256": "a1fdf3b4698bfe1d29c8b9ec9f40905d9b436f19d9d630b4ace6b133cbf3560f"
+    },
+    {
+      "game": "b1.4",
+      "version": "b1.4v2",
+      "url": "https://b2.mcarchive.net/file/mcarchive/d0c691d6cd99b98fb179e9affe090bc7957949bd0fe4027a7bb38e175652b676/ModLoader%20B1.4v2.zip",
+      "size": 61631,
+      "sha1": "d24d79634c8366c439a8f8fc416d8be932e51709",
+      "sha256": "d0c691d6cd99b98fb179e9affe090bc7957949bd0fe4027a7bb38e175652b676"
+    },
+    {
+      "game": "b1.3_01",
+      "version": "b1.3_01v5",
+      "url": "https://b2.mcarchive.net/file/mcarchive/b628f9fa608888f4d3c47c360a9c40c5b7a32eba52e9679f717f613548edc2c0/ModLoader%20B1.3_01v5.zip",
+      "size": 72749,
+      "sha1": "38b0056c9326d09d6339e0b4110a5647d6bdced5",
+      "sha256": "b628f9fa608888f4d3c47c360a9c40c5b7a32eba52e9679f717f613548edc2c0"
+    },
+    {
+      "game": "b1.3_01",
+      "version": "b1.3_01v4",
+      "url": "https://b2.mcarchive.net/file/mcarchive/d162f00628d82ae3bb893fe381c947f18b8780ccab271fbb3e74741089b74f94/ModLoader%20B1.3_01v4.zip",
+      "size": 71663,
+      "sha1": "044f951ba00163b00e1364d053b949bdb30472e4",
+      "sha256": "d162f00628d82ae3bb893fe381c947f18b8780ccab271fbb3e74741089b74f94"
+    },
+    {
+      "game": "b1.3_01",
+      "version": "b1.3_01v3",
+      "url": "https://b2.mcarchive.net/file/mcarchive/eee213931e9b263728c1a61c61aaa9c765c0fc80ca9fecfad4cf10c40b83bcca/ModLoader%20B1.3_01v3.zip",
+      "size": 71277,
+      "sha1": "db9b5a2a293ef08826d491c9855bfa2470f732dd",
+      "sha256": "eee213931e9b263728c1a61c61aaa9c765c0fc80ca9fecfad4cf10c40b83bcca"
+    },
+    {
+      "game": "b1.3_01",
+      "version": "b1.3_01v2",
+      "url": "https://b2.mcarchive.net/file/mcarchive/f3e0347e8b27ac79e58b11d72796401f38bc9618e452fad68b8f38173a25b5a6/ModLoader%20B1.3_01v2.zip",
+      "size": 71265,
+      "sha1": "7475b2a2695c45e5ca6013855449a4c2d6203ccc",
+      "sha256": "f3e0347e8b27ac79e58b11d72796401f38bc9618e452fad68b8f38173a25b5a6"
+    },
+    {
+      "game": "b1.3_01",
+      "version": "b1.3_01",
+      "url": "https://b2.mcarchive.net/file/mcarchive/7f6ce7bb223cb28690d65864f786d212f1bf3ff5cf9853c8ea86f5233dc2e0e1/ModLoader%20B1.3_01.zip",
+      "size": 70964,
+      "sha1": "d90b90cb56741086ff8694c4f51efd547e3428ba",
+      "sha256": "7f6ce7bb223cb28690d65864f786d212f1bf3ff5cf9853c8ea86f5233dc2e0e1"
+    },
+    {
+      "game": "b1.3b",
+      "version": "b1.3",
+      "url": "https://b2.mcarchive.net/file/mcarchive/96d9360b4aa70a531ca25fbf8ccc4bf4eb05d3b1087a17adaf6dd6881bd17ff8/ModLoader%20B1.3.zip",
+      "size": 71328,
+      "sha1": "f0a2cd357f235d73aa1a9be550863d91fae049ca",
+      "sha256": "96d9360b4aa70a531ca25fbf8ccc4bf4eb05d3b1087a17adaf6dd6881bd17ff8"
+    },
+    {
+      "game": "b1.2_02",
+      "version": "b1.2_02v4",
+      "url": "https://b2.mcarchive.net/file/mcarchive/c5b3a4d72da03fcee9f8359c4c37f79f8a574d8b5987a849c35cbd4f79c9a87b/ModLoader%20B1.2_02v4.zip",
+      "size": 40613,
+      "sha1": "a4c972cd711369d99c39a21a9066cfbf9515e428",
+      "sha256": "c5b3a4d72da03fcee9f8359c4c37f79f8a574d8b5987a849c35cbd4f79c9a87b"
+    },
+    {
+      "game": "b1.2_02",
+      "version": "b1.2_02v3",
+      "url": "https://b2.mcarchive.net/file/mcarchive/67624e2096d7933c2d50c138ae3f19f8a082d58199c33bd31a68622d52d241db/ModLoader%20B1.2_02v3.zip",
+      "size": 40341,
+      "sha1": "e6dad0cc194d53622814e923553986cf08ff3db5",
+      "sha256": "67624e2096d7933c2d50c138ae3f19f8a082d58199c33bd31a68622d52d241db"
+    },
+    {
+      "game": "b1.2_02",
+      "version": "b1.2_02v2",
+      "url": "https://mirror.lapi.sh/archive.org/download/risugamis-mod-loader-all-versions/ModLoader-b1.2.0.02%2Bbuild.2.jar",
+      "size": 36722,
+      "sha1": "92953fd04d686a6013166f0a2b2928c8d8dd1cd6",
+      "sha256": "e5362b1d003942850bd27aebbb87b77c9a1978743b199feecb94d675b62be67f",
+      "copyOf": "https://b2.mcarchive.net/file/mcarchive/b668562b837c3c05eebd3627c21d12be425dd58cc157796bcedafbf65a55b077/ModLoader%20B1.2_02v2.rar"
+    },
+    {
+      "game": "b1.2_02",
+      "version": "b1.2_02",
+      "url": "https://mirror.lapi.sh/archive.org/download/risugamis-mod-loader-all-versions/ModLoader-b1.2.0.02%2Bbuild.1.jar",
+      "size": 36256,
+      "sha1": "830b054082614d337dbf1ab92621fa0b866de6fa",
+      "sha256": "cb44d8e3ee024e21de4cb42c042d9aaadc33bcd3030a7841b0438257fa4d7d5e",
+      "copyOf": "https://b2.mcarchive.net/file/mcarchive/f66634d3ce989103a1ba059bc9c63e4951e5f4ed07c05e6eaea1ebb3fe25321f/ModLoader%20B1.2_02.rar"
+    },
+    {
+      "game": "b1.2_01",
+      "version": "b1.2_01",
+      "url": "https://mirror.lapi.sh/archive.org/download/risugamis-mod-loader-all-versions/ModLoader-b1.2.0.01%2Bbuild.1.jar",
+      "size": 32962,
+      "sha1": "77ae9f0bffc86f15668de5e05a585001b7683198",
+      "sha256": "b944ff191a01a66bcff4b57d7f98da3ec3ed76814690776a0019e12ab9b544d4",
+      "copyOf": "https://b2.mcarchive.net/file/mcarchive/143c92cf3774d4ab488785ecc50dbeb59948b58dfd7da348383e1e48f7b73270/ModLoader%20B1.2_01.rar"
+    },
+    {
+      "game": "b1.2",
+      "version": "b1.2",
+      "url": "https://mirror.lapi.sh/archive.org/download/risugamis-mod-loader-all-versions/ModLoader-b1.2.0.00%2Bbuild.1.jar",
+      "size": 32986,
+      "sha1": "ebe9f0af1167e2dd8c44d2f5bebb4e877c522b32",
+      "sha256": "d33dedd6e25291ea5b5e885e532a4ef66bc8edf5075b19c115969cbe8db97e63",
+      "copyOf": "https://b2.mcarchive.net/file/mcarchive/e7b9668b92a1dacff255ad1d8147e9c480ceb6c6e656cce65827afe94bf952be/ModLoader%20B1.2.rar"
+    },
+    {
+      "game": "b1.1_02",
+      "version": "b1.1_02v2",
+      "url": "https://mirror.lapi.sh/archive.org/download/risugamis-mod-loader-all-versions/ModLoader-b1.1.0.02%2Bbuild.2.jar",
+      "size": 27322,
+      "sha1": "9fab454364e618d478d4eace5c6b6df6a27cefec",
+      "sha256": "bdd74f85df3c00f4b1ee8eaa0892d700aede06ba9a76d6afb71620551e9f8f6b",
+      "copyOf": "https://b2.mcarchive.net/file/mcarchive/5ed56f5e3ea796a4f23e7c2185f5417150710257b4f089510defa6b81109ec47/ModLoader%20B1.1_02v2.rar"
+    },
+    {
+      "game": "b1.1_02",
+      "version": "b1.1_02",
+      "url": "https://mirror.lapi.sh/archive.org/download/risugamis-mod-loader-all-versions/ModLoader-b1.1.0.02%2Bbuild.1.jar",
+      "size": 28367,
+      "sha1": "aaf39d739a8d69be80a66ad0446f7066d2e953f7",
+      "sha256": "13783f6100bfc1a7873635d8c69ceb6054f491b25485b7775bacdd9aaa74759a",
+      "copyOf": "https://b2.mcarchive.net/file/mcarchive/34ebd45c09c03b2352bdb6dff53f647ca38773fe46982622491f0641dfbba872/ModLoader%20B1.1_02.rar"
+    },
+    {
+      "game": "b1.0_01",
+      "version": "b1.0_01",
+      "url": "https://mirror.lapi.sh/archive.org/download/risugamis-mod-loader-all-versions/ModLoader-b1.0.0.01%2Bbuild.1.jar",
+      "size": 30659,
+      "sha1": "6da4353a4988fcc18a94517066224d4e01bf7780",
+      "sha256": "fbd153304a6ac5426fef0166430795389a398d2bf94ba4326b0d440ec500330b",
+      "copyOf": "https://b2.mcarchive.net/file/mcarchive/afb4e56640145d60ccf20a1d8492d6d4a995126db3c845dae20a1aabecb54cf1/ModLoader%20B1.0_01.rar"
+    },
+    {
+      "game": "a1.2.6",
+      "version": "a1.2.6v2",
+      "url": "https://mirror.lapi.sh/archive.org/download/risugamis-mod-loader-all-versions/ModLoader-a1.2.6.00%2Bbuild.2.jar",
+      "size": 32870,
+      "sha1": "e202f0280f8a2ad6b8a0b246b2dfb227f6343f3a",
+      "sha256": "2a1173da32de4342ca06f4e9d51ff2035d42f0e3f6786b0aea96314a7ab7d11f",
+      "copyOf": "https://b2.mcarchive.net/file/mcarchive/788b0f19fa38b62e3c6afdb55aefdc0976e5993f90e30389af542040310cd546/ModLoader%20A1.2.6v2.rar"
+    },
+    {
+      "game": "a1.2.6",
+      "version": "a1.2.6",
+      "url": "https://mirror.lapi.sh/archive.org/download/risugamis-mod-loader-all-versions/ModLoader-a1.2.6.00%2Bbuild.1.jar",
+      "size": 33313,
+      "sha1": "3fd7ae04a63af66ffd662ab867ef334bfa1375e6",
+      "sha256": "9ae3acf5f4859288d06f87573b320c1947820f92438d74290c2348a5e74a746f",
+      "copyOf": "https://b2.mcarchive.net/file/mcarchive/06c5fa6089698570370537c9919c338f436f9666b45cc05c86f5acc2fc087d90/ModLoader%20A1.2.6.rar"
+    },
+    {
+      "game": "a1.2.5",
+      "version": "a1.2.5",
+      "url": "https://mirror.lapi.sh/archive.org/download/risugamis-mod-loader-all-versions/ModLoader-a1.2.5.00%2Bbuild.1.jar",
+      "size": 33151,
+      "sha1": "f1867293fbfa5b903c88bdd9933496c1456af757",
+      "sha256": "b0882aed4affc2884800e96b82e8a7971fbd21ee705c38ea5bb87617541f92f5",
+      "copyOf": "https://b2.mcarchive.net/file/mcarchive/9167d88033a20f89fd8d9dbf56902122dc95e091d33365e84c23f286192ae8aa/ModLoader%20A1.2.5.rar"
+    },
+    {
+      "game": "a1.2.4_01",
+      "version": "a1.2.4_01",
+      "url": "https://mirror.lapi.sh/archive.org/download/risugamis-mod-loader-all-versions/ModLoader-a1.2.4.00%2Bbuild.1.jar",
+      "size": 29839,
+      "sha1": "231fdae458986d6752713e6f4782613aa947618d",
+      "sha256": "fc9017d7055ea316d02041e87411b0e55836fb5ffde8de27bfee5c355d480d20",
+      "copyOf": "https://b2.mcarchive.net/file/mcarchive/400ef249e04915b71df2630f1bacc38c9701b1d205055075c46f95b518ae786b/ModLoader%20A1.2.4_01.rar"
+    },
+    {
+      "game": "a1.2.3_04",
+      "version": "a1.2.3_04",
+      "url": "https://b2.mcarchive.net/file/mcarchive/5c44c13470829c304a84823af4547362065f5252c070510eea2e5f4580ac09b2/ModLoader%20A1.2.3_04.zip",
+      "size": 20653,
+      "sha1": "a0b4fe8d3f7a0df6df7e9fd770084b8c73413e00",
+      "sha256": "5c44c13470829c304a84823af4547362065f5252c070510eea2e5f4580ac09b2"
+    },
+    {
+      "game": "a1.2.2b",
+      "version": "a1.2.2",
+      "url": "https://mirror.lapi.sh/archive.org/download/risugamis-mod-loader-all-versions/ModLoader-a1.2.2.00%2Bbuild.1.jar",
+      "size": 20369,
+      "sha1": "9f45899ea1c06b6f15d708d202f2896348697e76",
+      "sha256": "e8230d7a1b4d5c380e23cfd42589da6901fac694365b5ab7ad1bf81fb1cc3a46",
+      "copyOf": "https://b2.mcarchive.net/file/mcarchive/3907e96b5d1a66e872d6eb20045cfd2794c20b03cd9b6e6c418776867124b13b/ModLoader%20A1.2.2.rar"
+    },
+    {
+      "game": "a1.2.1_01",
+      "version": "a1.2.1_01",
+      "url": "https://mirror.lapi.sh/archive.org/download/risugamis-mod-loader-all-versions/ModLoader-a1.2.1.01%2Bbuild.1.jar",
+      "size": 20521,
+      "sha1": "ff0d66fdb6e22f7eb82f530b7bd7e866aef75222",
+      "sha256": "77422b429f71858cdc4aaed89fbb098171200cde6facb288a7491a90c7147d70",
+      "copyOf": "https://b2.mcarchive.net/file/mcarchive/b06c0cb8f3524ed3ecaecc97a450df6697af10c7a51b5b5f2b6b59860752b537/ModLoader%20A1.2.1_01.rar"
+    },
+    {
+      "game": "a1.2.0_02",
+      "version": "a1.2.0_02",
+      "url": "https://mirror.lapi.sh/archive.org/download/risugamis-mod-loader-all-versions/ModLoader-a1.2.0.02%2Bbuild.1.jar",
+      "size": 15266,
+      "sha1": "98dc4dfe28f4ab2d976e98a782ad07ba2364a705",
+      "sha256": "d53c443fdf3436f1f73873c10de8d463f9706ab89e6244d9801489ac6bad2a42",
+      "copyOf": "https://b2.mcarchive.net/file/mcarchive/f3fc94a79a2a431889f4679237e93eb90da2c0082ede0acf4e80791da46c2e07/ModLoader%20A1.2.0_02.rar"
+    },
+    {
+      "game": "a1.1.2_01",
+      "version": "a1.1.2_01",
+      "url": "https://mirror.lapi.sh/archive.org/download/risugamis-mod-loader-all-versions/ModLoader-a1.1.2.01%2Bbuild.1.jar",
+      "size": 27039,
+      "sha1": "ef9463fcbe9e8cbaf903cccbd9e163e3b994f710",
+      "sha256": "2a929f3f374a933fbb10e6e0ec14a1bb4e8141b968154fb1ea10d730fc6cacf8",
+      "copyOf": "https://b2.mcarchive.net/file/mcarchive/3b0a919bd74c09274d607707dae0c165682a2dab63fd91a6b27a98efcebe9b23/ModLoader%201.1.rar"
+    }
+  ]
+}

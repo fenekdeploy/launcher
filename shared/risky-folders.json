@@ -1,0 +1,29 @@
+{
+  "about": "Folder names that mark a cloud's folder anywhere in the path of the launcher's data, for clouds the computer's own lists do not name. cloud is one of oneDrive, dropbox, iCloud, googleDrive, yandexDisk, box, other; prefix also matches a name that starts with it.",
+  "folders": [
+    { "name": "OneDrive", "cloud": "oneDrive", "prefix": true },
+    { "name": "Dropbox", "cloud": "dropbox" },
+    { "name": "Dropbox (Personal)", "cloud": "dropbox" },
+    { "name": "iCloudDrive", "cloud": "iCloud" },
+    { "name": "iCloud Drive", "cloud": "iCloud" },
+    { "name": "Google Drive", "cloud": "googleDrive" },
+    { "name": "GoogleDrive", "cloud": "googleDrive", "prefix": true },
+    { "name": "My Drive", "cloud": "googleDrive" },
+    { "name": "Yandex.Disk", "cloud": "yandexDisk", "prefix": true },
+    { "name": "YandexDisk", "cloud": "yandexDisk", "prefix": true },
+    { "name": "Яндекс.Диск", "cloud": "yandexDisk", "prefix": true },
+    { "name": "Box", "cloud": "box" },
+    { "name": "Box Sync", "cloud": "box" },
+    { "name": "Nextcloud", "cloud": "other" },
+    { "name": "ownCloud", "cloud": "other" },
+    { "name": "pCloud Drive", "cloud": "other" },
+    { "name": "MEGA", "cloud": "other" },
+    { "name": "MEGAsync", "cloud": "other" },
+    { "name": "Облако Mail.Ru", "cloud": "other" },
+    { "name": "Облако Mail", "cloud": "other" },
+    { "name": "SberDisk", "cloud": "other" },
+    { "name": "Tresorit", "cloud": "other" },
+    { "name": "Baidu Netdisk", "cloud": "other" },
+    { "name": "BaiduNetdisk", "cloud": "other" }
+  ]
+}

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Voice calls with friends: macOS asks the player once. -->
+  <key>NSMicrophoneUsageDescription</key>
+  <string>The launcher uses the microphone only in voice calls with your friends and in the microphone check.</string>
+  <!-- The game's search for worlds open to the network, worlds with friends and voice
+       calls reach the home network; macOS asks the player once. The words for each
+       language are in macos/<language>.lproj/InfoPlist.strings. -->
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>The launcher finds Minecraft worlds on your home network and connects to them directly for games and voice calls with friends. The internet works without this permission.</string>
+  <!-- Links from the website: fenek://<kind>/<slug> opens that page in the
+       launcher; macOS hands the link over as an Apple event (RunEvent::Opened). -->
+  <key>CFBundleURLTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleURLName</key>
+      <string>to.fenek.launcher.site-link</string>
+      <key>CFBundleURLSchemes</key>
+      <array>
+        <string>fenek</string>
+      </array>
+    </dict>
+  </array>
+  <key>CFBundleLocalizations</key>
+  <array>
+    <string>en</string>
+    <string>ar</string>
+    <string>az</string>
+    <string>bg</string>
+    <string>bn</string>
+    <string>bs</string>
+    <string>cs</string>
+    <string>da</string>
+    <string>de</string>
+    <string>el</string>
+    <string>es</string>
+    <string>et</string>
+    <string>fa</string>
+    <string>fi</string>
+    <string>fil</string>
+    <string>fr</string>
+    <string>gu</string>
+    <string>he</string>
+    <string>hi</string>
+    <string>hr</string>
+    <string>hu</string>
+    <string>id</string>
+    <string>is</string>
+    <string>it</string>
+    <string>ja</string>
+    <string>ka</string>
+    <string>kk</string>
+    <string>km</string>
+    <string>ko</string>
+    <string>lo</string>
+    <string>lt</string>
+    <string>lv</string>
+    <string>mg</string>
+    <string>mk</string>
+    <string>ml</string>
+    <string>mn</string>
+    <string>ms</string>
+    <string>my</string>
+    <string>nb</string>
+    <string>ne</string>
+    <string>nl</string>
+    <string>pl</string>
+    <string>ps</string>
+    <string>pt-BR</string>
+    <string>pt-PT</string>
+    <string>ro</string>
+    <string>ru</string>
+    <string>si</string>
+    <string>sk</string>
+    <string>sl</string>
+    <string>sq</string>
+    <string>sr</string>
+    <string>sr-Latn</string>
+    <string>sv</string>
+    <string>ta</string>
+    <string>te</string>
+    <string>th</string>
+    <string>tr</string>
+    <string>uk</string>
+    <string>ur</string>
+    <string>uz</string>
+    <string>vi</string>
+    <string>zh-Hans</string>
+    <string>zh-Hant</string>
+  </array>
+</dict>
+</plist>

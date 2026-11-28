@@ -1,0 +1,20 @@
+{
+  "parental.fiveMinutesLeft": "5 minitra sisa",
+  "parental.linkHidden": "[rohy nafenina]",
+  "parental.oneMinuteLeft": "1 minitra sisa",
+  "parental.scamHidden": "Nafenina: toa fisolokiana",
+  "rejoin.back": "Hiverina ho azy ao amin'ny tontolo ianao. Tsy mila manindry na inona na inona.",
+  "rejoin.closed": "Nakaton'ny tompony ny tontolo, na nijanona tsy niasa matetika loatra ny serveur. Afaka miverina ianao rehefa misokatra indray ilay tontolo.",
+  "rejoin.closedTitle": "Mihidy ny tontolo",
+  "rejoin.menu": "Ho amin'ny menio",
+  "rejoin.title": "Miverina mandeha ny tontolo…",
+  "rejoin.waited": "Miandry {time}",
+  "rejoin.why": "Nijanona tsy niasa ny serveur an'ilay tontolo, ary efa mampandeha azy indray ny Launcher an'ny tompony.",
+  "shot.copied": "Voakopia",
+  "shot.copy": "Adika",
+  "shot.copyHint": "Adika ny sary efijery mba hametahana azy ao amin'ny Discord na Telegram",
+  "shot.failed": "Tsy nety",
+  "shot.friend": "Ho an'ny namana",
+  "shot.friendHint": "Alefa amin'ny namana amin'ny alalan'ny Launcher ny sary efijery",
+  "shot.silent": "Tsy namaly ny Launcher"
+}

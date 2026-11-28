@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-phone-java-choice"
+description = "Enables the phone_java_choice command without any pre-configured scope."
+commands.allow = ["phone_java_choice"]
+
+[[permission]]
+identifier = "deny-phone-java-choice"
+description = "Denies the phone_java_choice command without any pre-configured scope."
+commands.deny = ["phone_java_choice"]

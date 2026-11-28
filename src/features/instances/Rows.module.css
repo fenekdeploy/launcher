@@ -1,0 +1,173 @@
+/* What the installation does in the game, one row each: an icon, the
+   name with its "?", one quiet line at most and the action at the end. Rows share one
+   frame; what a row did opens under "What changed". */
+.group {
+  display: grid;
+  min-inline-size: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+
+.group:empty {
+  display: none;
+}
+
+.group > * + * {
+  border-block-start: 1px solid var(--color-border);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-inline-size: 0;
+  padding: var(--space-3) var(--space-4);
+}
+
+.full {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+.icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.warn {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.text {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.line {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: var(--space-2);
+}
+
+.more summary {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.more[open] summary {
+  margin-block-end: var(--space-2);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+}
+
+.list li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.list li svg {
+  flex: none;
+  color: var(--color-accent-text);
+  transform: translateY(3px);
+}
+
+.full:empty {
+  display: none;
+}
+
+.title strong,
+strong.title {
+  font-weight: 600;
+}
+
+/* The row's head: a press opens what the row does. */
+.toggle {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  margin: calc(-1 * var(--space-2));
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+button.toggle {
+  cursor: pointer;
+}
+
+button.toggle:hover {
+  background: var(--color-hover);
+}
+
+button.toggle:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.chev,
+.chevOpen {
+  flex: none;
+  color: var(--color-text-muted);
+  transition: rotate 120ms ease;
+}
+
+.chevOpen {
+  rotate: 180deg;
+}
+
+.body {
+  display: grid;
+  gap: var(--space-2);
+  padding-inline-start: calc(2rem + var(--space-3));
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chev,
+  .chevOpen {
+    transition: none;
+  }
+}

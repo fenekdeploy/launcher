@@ -1,0 +1,3 @@
+/* The words macOS shows when it asks the player (Info.plist). */
+"NSMicrophoneUsageDescription" = "ລັນເຊີໃຊ້ໄມໂຄຣໂຟນສະເພາະເວລາໂທສຽງກັບໝູ່ ແລະ ທົດສອບໄມໂຄຣໂຟນເທົ່ານັ້ນ.";
+"NSLocalNetworkUsageDescription" = "ລັນເຊີຄົ້ນຫາໂລກ Minecraft ໃນເຄືອຂ່າຍພາຍໃນບ້ານຂອງທ່ານ ແລະ ເຊື່ອມຕໍ່ໂດຍກົງເພື່ອຫຼິ້ນເກມ ແລະ ໂທສຽງກັບໝູ່. ອິນເຕີເນັດຍັງໃຊ້ໄດ້ເຖິງຈະບໍ່ໃຫ້ສິດນີ້.";

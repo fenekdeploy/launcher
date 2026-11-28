@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-save-duplicate"
+description = "Enables the save_duplicate command without any pre-configured scope."
+commands.allow = ["save_duplicate"]
+
+[[permission]]
+identifier = "deny-save-duplicate"
+description = "Denies the save_duplicate command without any pre-configured scope."
+commands.deny = ["save_duplicate"]
