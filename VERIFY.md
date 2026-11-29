@@ -16,8 +16,9 @@ this repository's release of the version: the site's files, their unsigned build
 The file you downloaded is the one built here, byte for byte:
 
 ```sh
-sha256sum Fenek-Launcher_1.0.0_x64-installer.exe   # the same as in SHA256SUMS
-gh attestation verify Fenek-Launcher_1.0.0_x64-installer.exe --repo fenekdeploy/launcher
+v=1.0.1   # the version you downloaded
+sha256sum Fenek-Launcher_${v}_Windows-x64.exe   # the same as in SHA256SUMS
+gh attestation verify Fenek-Launcher_${v}_Windows-x64.exe --repo fenekdeploy/launcher
 ```
 
 ## Android
@@ -26,9 +27,10 @@ The APK is the unsigned build with a signature added. `apksigcopier` (the tool F
 uses for reproducible builds) checks that nothing else differs:
 
 ```sh
-gh attestation verify Launcher-1.0.0-android-arm64-unsigned.apk --repo fenekdeploy/launcher
+v=1.0.1   # the version you downloaded
+gh attestation verify unsigned-Fenek-Launcher_${v}_Android.apk --repo fenekdeploy/launcher
 pip install apksigcopier
-apksigcopier compare Launcher-1.0.0-android-arm64.apk --unsigned Launcher-1.0.0-android-arm64-unsigned.apk && echo same
+apksigcopier compare Fenek-Launcher_${v}_Android.apk --unsigned unsigned-Fenek-Launcher_${v}_Android.apk && echo same
 ```
 
 ## Mac
@@ -38,8 +40,9 @@ the signed app. So compare the apps: with the signature taken off both, they mus
 same, file for file. On a Mac:
 
 ```sh
-gh attestation verify unsigned-Fenek-Launcher_1.0.0_aarch64.dmg --repo fenekdeploy/launcher
-bash build/verify-macos.sh Fenek-Launcher_1.0.0_aarch64.dmg unsigned-Fenek-Launcher_1.0.0_aarch64.dmg
+v=1.0.1   # the version you downloaded
+gh attestation verify unsigned-Fenek-Launcher_${v}_aarch64.dmg --repo fenekdeploy/launcher
+bash build/verify-macos.sh Fenek-Launcher_${v}_aarch64.dmg unsigned-Fenek-Launcher_${v}_aarch64.dmg
 ```
 
 [`build/verify-macos.sh`](build/verify-macos.sh) copies both apps out of their DMGs,

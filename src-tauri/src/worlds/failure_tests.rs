@@ -351,6 +351,25 @@ fn crash_reports_of_this_start_are_read_and_others_are_not() {
             crash_reports(dir.path(), start).is_empty(),
             "a link is not followed"
         );
+        // The folder itself a link to another server's reports.
+        let other = tempfile::tempdir().unwrap();
+        std::fs::create_dir(other.path().join("crash-reports")).unwrap();
+        std::fs::write(
+            other.path().join("crash-reports/crash-y.txt"),
+            "\tFailure message: X (x) has failed",
+        )
+        .unwrap();
+        let linked = tempfile::tempdir().unwrap();
+        std::os::unix::fs::symlink(
+            other.path().join("crash-reports"),
+            linked.path().join("crash-reports"),
+        )
+        .unwrap();
+        assert!(!crash_reports(other.path(), start).is_empty());
+        assert!(
+            crash_reports(linked.path(), start).is_empty(),
+            "a linked folder is not read"
+        );
     }
 }
 

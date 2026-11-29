@@ -90,17 +90,14 @@ fn incoming(dir: &Path) -> PathBuf {
     dir.join(format!("{INCOMING}{}", uuid::Uuid::new_v4().simple()))
 }
 
-/// A hard link to `from` at `to`, or a copy where the disk cannot link, the sandbox
-/// cannot keep a game from writing a linked file ([`crate::sandbox::LINKS_SHARED`]) or
-/// `link` is false.
-fn link_or_copy(from: &Path, to: &Path, link: bool) -> bool {
-    (link && crate::sandbox::LINKS_SHARED && fs::hard_link(from, to).is_ok())
-        || fs::copy(from, to).is_ok()
+/// A hard link to `from` at `to`, or a copy where the disk cannot link or the sandbox
+/// cannot keep a game from writing a linked file ([`crate::sandbox::LINKS_SHARED`]).
+fn link_or_copy(from: &Path, to: &Path) -> bool {
+    (crate::sandbox::LINKS_SHARED && fs::hard_link(from, to).is_ok()) || fs::copy(from, to).is_ok()
 }
 
-/// Puts `from` at `to` (which is missing) if it is the file asked for: linked to it
-/// when `link`, otherwise a copy of its own.
-fn place(from: &Path, to: &Path, size: u64, sha: &Sha256, link: bool) -> bool {
+/// Puts the store's `from` at `to` (which is missing) if it is the file asked for.
+fn place(from: &Path, to: &Path, size: u64, sha: &Sha256) -> bool {
     let Some(parent) = to.parent() else {
         return false;
     };
@@ -109,8 +106,63 @@ fn place(from: &Path, to: &Path, size: u64, sha: &Sha256, link: bool) -> bool {
     }
     let temp = incoming(parent);
     // Checked after linking: the link is the very content that goes in.
-    let ok = link_or_copy(from, &temp, link)
+    let ok = link_or_copy(from, &temp)
         && sha256_if(&temp, size).as_deref() == Some(sha.as_str())
+        && fs::rename(&temp, to).is_ok();
+    if !ok {
+        let _ = fs::remove_file(&temp);
+    }
+    ok
+}
+
+/// Puts a copy of another installation's file at `to` (which is missing) if it is the
+/// file asked for. Its game may have left a link, a pipe or a huge file in its place, so
+/// the file is opened once without following a link, and no more than `size` bytes are
+/// read from that handle, hashed on the way.
+fn copy_found(game: &Path, relative: &str, to: &Path, size: u64, sha: &Sha256) -> bool {
+    use sha2::Digest as _;
+    use std::io::Write as _;
+    let Ok(Some(file)) = crate::storage::plain::open(game, Path::new(relative)) else {
+        return false;
+    };
+    if file.metadata().map(|m| m.len()).ok() != Some(size) {
+        return false;
+    }
+    let Some(parent) = to.parent() else {
+        return false;
+    };
+    if fs::create_dir_all(parent).is_err() {
+        return false;
+    }
+    let temp = incoming(parent);
+    let Ok(mut out) = fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&temp)
+    else {
+        return false;
+    };
+    let mut from = file.take(size + 1);
+    let mut hasher = sha2::Sha256::new();
+    let mut buffer = vec![0u8; 64 * 1024];
+    let mut copied = 0u64;
+    let read_all = loop {
+        match from.read(&mut buffer) {
+            Ok(0) => break true,
+            Ok(read) => {
+                copied += read as u64;
+                hasher.update(&buffer[..read]);
+                if copied > size || out.write_all(&buffer[..read]).is_err() {
+                    break false;
+                }
+            }
+            Err(_) => break false,
+        }
+    };
+    let ok = read_all
+        && copied == size
+        && hex::encode(hasher.finalize()) == sha.as_str()
+        && out.sync_all().is_ok()
         && fs::rename(&temp, to).is_ok();
     if !ok {
         let _ = fs::remove_file(&temp);
@@ -131,7 +183,7 @@ fn store(root: &DataRoot, sha: &Sha256, from: &Path) {
         return;
     }
     let temp = incoming(parent);
-    if !(link_or_copy(from, &temp, true) && fs::rename(&temp, &target).is_ok()) {
+    if !(link_or_copy(from, &temp) && fs::rename(&temp, &target).is_ok()) {
         let _ = fs::remove_file(&temp);
     }
 }
@@ -148,9 +200,9 @@ fn instances(root: &DataRoot) -> Vec<InstanceId> {
 }
 
 /// The files installations have from the catalog, as their records say:
-/// SHA-256 to their places (on and turned off).
-fn recorded(root: &DataRoot) -> HashMap<String, Vec<PathBuf>> {
-    let mut found: HashMap<String, Vec<PathBuf>> = HashMap::new();
+/// SHA-256 to their places (on and turned off): the game folder and the path in it.
+fn recorded(root: &DataRoot) -> HashMap<String, Vec<(PathBuf, String)>> {
+    let mut found: HashMap<String, Vec<(PathBuf, String)>> = HashMap::new();
     for id in instances(root) {
         let lock = super::content::load_lock(root, id);
         let game = root.game_dir(id);
@@ -164,15 +216,12 @@ fn recorded(root: &DataRoot) -> HashMap<String, Vec<PathBuf>> {
             if !shareable(path) {
                 continue;
             }
-            let Ok(on) = resolve_managed_path(root, &format!("instances/{id}/game/{path}")) else {
+            if resolve_managed_path(root, &format!("instances/{id}/game/{path}")).is_err() {
                 continue;
-            };
-            let off = game.join(format!("{path}{DISABLED}"));
-            let places = found.entry(sha.to_ascii_lowercase()).or_default();
-            places.push(on);
-            if crate::storage::paths::is_within(&game, &off) {
-                places.push(off);
             }
+            let places = found.entry(sha.to_ascii_lowercase()).or_default();
+            places.push((game.clone(), path.clone()));
+            places.push((game.clone(), format!("{path}{DISABLED}")));
         }
     }
     found
@@ -181,7 +230,7 @@ fn recorded(root: &DataRoot) -> HashMap<String, Vec<PathBuf>> {
 /// Places the files the store (or another installation) has, and returns
 /// the requests still to download. Anything that fails is downloaded.
 pub fn take(root: &DataRoot, requests: Vec<DownloadRequest>) -> Vec<DownloadRequest> {
-    let mut others: Option<HashMap<String, Vec<PathBuf>>> = None;
+    let mut others: Option<HashMap<String, Vec<(PathBuf, String)>>> = None;
     let mut left = Vec::new();
     for request in requests {
         let Some(sha) = shared_request(&request).cloned() else {
@@ -199,7 +248,7 @@ pub fn take(root: &DataRoot, requests: Vec<DownloadRequest>) -> Vec<DownloadRequ
         }
         let kept = root.depot_file(&sha);
         if fs::symlink_metadata(&kept).is_ok() {
-            if place(&kept, &to, request.size, &sha, true) {
+            if place(&kept, &to, request.size, &sha) {
                 continue;
             }
             // Changed on disk: not to be used again.
@@ -211,15 +260,17 @@ pub fn take(root: &DataRoot, requests: Vec<DownloadRequest>) -> Vec<DownloadRequ
         // in the sandbox, whose account keeps the right to write its own files, and a
         // link would hand it this installation's copy too.
         let places = others.get_or_insert_with(|| recorded(root));
-        let from = places
+        let copied = places
             .get(sha.as_str())
             .into_iter()
             .flatten()
-            .find(|from| **from != to && place(from, &to, request.size, &sha, false))
-            .cloned();
-        match from {
-            Some(_) => store(root, &sha, &to),
-            None => left.push(request),
+            .any(|(game, path)| {
+                game.join(path) != to && copy_found(game, path, &to, request.size, &sha)
+            });
+        if copied {
+            store(root, &sha, &to);
+        } else {
+            left.push(request);
         }
     }
     left

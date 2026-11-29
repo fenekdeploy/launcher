@@ -45,7 +45,9 @@
       "closeMenu": "Fermer le menu",
       "screens": "Rubriques",
       "back": "Retour",
-      "screenshots": "Captures d'écran"
+      "screenshots": "Captures d'écran",
+      "discord": "Discord",
+      "discordLine": "Discussion et aide"
     },
     "earn": {
       "title": "Gagner",
@@ -3046,7 +3048,8 @@
       "allMine": "Tous mes avis",
       "fresh": "Nouveau",
       "retry": "Réessayer",
-      "fromGallery": "depuis les captures d'écran"
+      "fromGallery": "depuis les captures d'écran",
+      "needWords": "Écrivez d'abord quelques mots."
     },
     "deleteInstance": {
       "delete": "Supprimer l’installation",
@@ -3922,7 +3925,8 @@
       "fonts": "Polices : Public Sans, Golos Text et Noto Sans, sous licence SIL Open Font License 1.1",
       "gameLicenses": "Licences des bibliothèques du jeu sur ce téléphone",
       "gameVersions": "Versions et sources",
-      "versionLine": "Version {version}, {profile, select, debug {build de débogage} other {build de production}}"
+      "versionLine": "Version {version}, {profile, select, debug {build de débogage} other {build de production}}",
+      "discord": "Notre Discord"
     },
     "foundation": {
       "body": "Tu peux installer, réparer et lancer le jeu. Sans compte Microsoft, le jeu se lance en version démo de Minecraft, même si tu es connecté à un compte du Launcher."
@@ -7760,7 +7764,8 @@
       },
       "legal": "En utilisant le launcher, tu acceptes :",
       "terms": "Conditions d'utilisation",
-      "privacy": "Politique de confidentialité"
+      "privacy": "Politique de confidentialité",
+      "packsLoading": "Chargement du catalogue…"
     },
     "moveToApplications": {
       "title": "Déplacer le launcher vers Applications ?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Grand",
         "pointerSpeed": "Vitesse du pointeur, %",
         "pointerSnap": "Attirer vers les cases",
-        "pointerHint": "Faites glisser un doigt pour déplacer le pointeur. Touchez pour cliquer, maintenez pour prendre"
+        "pointerHint": "Faites glisser un doigt pour déplacer le pointeur. Touchez pour cliquer, maintenez pour prendre",
+        "captions": "Libellés des boutons"
       },
       "phoneGamepad": {
         "title": "Manette",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Ce Launcher stocke ses données dans le dossier launcher-data situé à côté de lui.\nSupprimez ce fichier pour réutiliser le dossier de données de l’utilisateur.\n",
         "diagnosticsReadme": "Export de diagnostic du Launcher\n\nContenu de l’archive :\n- summary.json : version du Launcher, système d’exploitation, paramètres, versions et état des Installations,\n  résultats des dernières opérations et des derniers lancements, notifications de stockage, état des Comptes (sans données de profil).\n- jobs.json : résultats des installations et des réparations (sans plans ni listes de fichiers).\n- runs/{run}/output*.log : sortie de la console du jeu enregistrée par le Launcher lors des derniers lancements ;\n  après un plantage, contient aussi diagnosis.json (l’explication), crash-report.txt et\n  jvm-error.log (copies anonymisées des fichiers de plantage du jeu).\n- launcher.log : fin du journal du Launcher.\n- launcher-crashes/*.json : défaillances du Launcher lui-même (erreurs, blocages, arrêts anormaux).\n\nJamais inclus : données des Comptes, jetons de connexion, fichiers d’arguments de lancement, données\nrelatives aux installations, Mondes, Captures d'écran, paramètres du jeu ou tout autre fichier des dossiers du jeu.\nLes chemins du dossier personnel et du dossier de données du Launcher sont raccourcis ; les valeurs ressemblant à des jetons sont remplacées par\n{redacted}. Vérifiez les fichiers avant de les partager.\n"
+      },
+      "customJava": {
+        "title": "Lancer ce Java ?",
+        "intro": "Le Launcher lancera ce programme chaque fois que vous jouerez à « {name} ».",
+        "warning": "Si vous n’avez pas saisi ce chemin, cliquez sur « Annuler ».",
+        "run": "Lancer",
+        "cancel": "Annuler"
       }
     },
     "accountSafety": {
@@ -9537,7 +9550,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Les mondes de plus de 1 Go ne peuvent être transférés que si le téléphone et l’ordinateur sont connectés au même réseau Wi-Fi. Décochez le monde ou connectez les deux appareils au même réseau Wi-Fi et scannez à nouveau le code.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Pour jouer dans des mondes avec des amis, il faut un compte Microsoft sur lequel Minecraft a été acheté. Connectez-vous une fois avec ce compte dans le launcher.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Les mondes avec des mods {loader} ne sont pas encore disponibles pour Minecraft {version}.",
-    "Write a bit more. Your message needs at least 20 characters.": "Ajoutez quelques détails : le message doit contenir au moins 20 caractères.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Indiquez le chemin complet du programme, ou seulement son nom s’il figure dans PATH.",
     "Writing a cache file": "Écriture d’un fichier cache",
     "Writing the modpack": "Écriture du modpack",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "Cette fonctionnalité n’est pas disponible sur téléphone.",
     "This isn’t a supported transaction link.": "Ce lien de transaction n’est pas pris en charge.",
     "This isn’t a supported video link.": "Ce lien vidéo n’est pas pris en charge.",
-    "Writing the backup": "Écriture de la sauvegarde"
+    "Writing the backup": "Écriture de la sauvegarde",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Cette version de Java se trouve dans le dossier d’une installation, où le jeu peut la remplacer. Choisissez-en une située ailleurs.",
+    "This Java wasn’t started.": "Cette version de Java n’a pas été démarrée.",
+    "Write a few words first.": "Écrivez d’abord quelques mots."
   }
 }

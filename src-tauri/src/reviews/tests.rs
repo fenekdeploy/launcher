@@ -276,7 +276,7 @@ async fn a_review_waits_while_the_service_cannot_take_it() {
 async fn junk_drafts_are_refused() {
     let (_dir, state, reviews, _fake) = setup(201);
     let mut short = draft(Vec::new());
-    short.message = "too short".into();
+    short.message = " ab ".into();
     let mut kind = draft(Vec::new());
     kind.kind = "Bug; drop".into();
     let bad_picture = DraftFile {

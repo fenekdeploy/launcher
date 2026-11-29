@@ -81,7 +81,7 @@ pub fn list(world: &Path) -> LauncherResult<Vec<Datapack>> {
             if !valid_file(&file) {
                 continue;
             }
-            let Some(pack) = read(&entry.path(), &file, on) else {
+            let Some(pack) = read(world, folder, &file, on) else {
                 continue;
             };
             // The same pack on and off: the one the game reads counts.
@@ -100,23 +100,21 @@ pub fn list(world: &Path) -> LauncherResult<Vec<Datapack>> {
     Ok(packs)
 }
 
-fn read(path: &Path, file: &str, on: bool) -> Option<Datapack> {
-    let meta = fs::symlink_metadata(path).ok()?;
+/// The pack `file` in the folder `held` of the world `world`. Each file is
+/// opened once from the world folder down, through no link and never waiting
+/// on a pipe the game left.
+fn read(world: &Path, held: &str, file: &str, on: bool) -> Option<Datapack> {
+    let at = Path::new(held).join(file);
+    let meta = fs::symlink_metadata(world.join(&at)).ok()?;
     let (folder, raw) = if meta.is_dir() {
-        let mcmeta = path.join("pack.mcmeta");
-        let m = fs::symlink_metadata(&mcmeta).ok()?;
-        if !m.is_file() {
-            return None;
-        }
-        let mut bytes = Vec::new();
-        fs::File::open(&mcmeta)
-            .ok()?
-            .take(META_BYTES)
-            .read_to_end(&mut bytes)
-            .ok()?;
-        (true, Some(bytes))
+        let mcmeta = super::saves::open_in(world, &at.join("pack.mcmeta")).ok()??;
+        (
+            true,
+            crate::storage::plain::read_start(mcmeta, META_BYTES).ok(),
+        )
     } else if meta.is_file() && is_zip(file) {
-        (false, zip_meta(path))
+        let zip = super::saves::open_in(world, &at).ok()??;
+        (false, zip_meta(zip))
     } else {
         return None;
     };
@@ -135,8 +133,8 @@ fn read(path: &Path, file: &str, on: bool) -> Option<Datapack> {
 }
 
 /// The `pack.mcmeta` at the top of the zip in `path`, when it is small.
-fn zip_meta(path: &Path) -> Option<Vec<u8>> {
-    let mut archive = zip::ZipArchive::new(fs::File::open(path).ok()?).ok()?;
+fn zip_meta(file: fs::File) -> Option<Vec<u8>> {
+    let mut archive = zip::ZipArchive::new(file).ok()?;
     let entry = archive.by_name("pack.mcmeta").ok()?;
     if entry.size() > META_BYTES {
         return None;
@@ -209,7 +207,7 @@ pub fn set(world: &Path, file: &str, on: bool) -> LauncherResult<()> {
     if !from_dir.is_dir() {
         return Err(no_such());
     }
-    read(&source, file, !on).ok_or_else(no_such)?;
+    read(world, from, file, !on).ok_or_else(no_such)?;
     let target_dir = world.join(to);
     match fs::symlink_metadata(&target_dir) {
         Ok(m) if m.is_dir() => {}

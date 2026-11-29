@@ -45,7 +45,9 @@
       "menu": "مینو",
       "closeMenu": "مینو بند کریں",
       "screens": "حصے",
-      "back": "واپس"
+      "back": "واپس",
+      "discord": "Discord",
+      "discordLine": "گپ شپ اور مدد"
     },
     "earn": {
       "title": "کمائیں",
@@ -3046,7 +3048,8 @@
       "answerQuote": "جواب: ”{reply}“",
       "allMine": "میری تمام آرا",
       "fresh": "نیا",
-      "retry": "دوبارہ کوشش کریں"
+      "retry": "دوبارہ کوشش کریں",
+      "needWords": "پہلے چند الفاظ لکھیں۔"
     },
     "deleteInstance": {
       "delete": "انسٹالیشن حذف کریں",
@@ -3922,7 +3925,8 @@
       "fonts": "فونٹس: Public Sans، Golos Text اور Noto Sans، لائسنس SIL Open Font License 1.1 کے تحت",
       "gameLicenses": "اس فون پر گیم لائبریریوں کے لائسنس",
       "gameVersions": "ورژن اور سورس کوڈ",
-      "versionLine": "ورژن {version}، {profile, select, debug {ڈیبگ بلڈ} other {ریلیز بلڈ}}"
+      "versionLine": "ورژن {version}، {profile, select, debug {ڈیبگ بلڈ} other {ریلیز بلڈ}}",
+      "discord": "ہمارا Discord"
     },
     "foundation": {
       "body": "آپ گیم انسٹال، ٹھیک اور شروع کر سکتے ہیں۔ Microsoft اکاؤنٹ کے بغیر گیم Minecraft کے ڈیمو ورژن کے طور پر چلتی ہے، چاہے آپ لانچر اکاؤنٹ میں لاگ اِن ہوں۔"
@@ -7760,7 +7764,8 @@
       },
       "legal": "لانچر استعمال کر کے آپ ان سے اتفاق کرتے ہیں:",
       "terms": "استعمال کی شرائط",
-      "privacy": "رازداری کی پالیسی"
+      "privacy": "رازداری کی پالیسی",
+      "packsLoading": "کیٹلاگ لوڈ ہو رہا ہے…"
     },
     "moveToApplications": {
       "title": "لانچر کو Applications میں منتقل کریں؟",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "بڑا",
         "pointerSpeed": "پوائنٹر کی رفتار، %",
         "pointerSnap": "خانوں پر خودکار جماؤ",
-        "pointerHint": "انگلی پھیرنے سے پوائنٹر ساتھ چلے گا۔ کلک کے لیے ٹیپ کریں، اٹھانے کے لیے دبائے رکھیں"
+        "pointerHint": "انگلی پھیرنے سے پوائنٹر ساتھ چلے گا۔ کلک کے لیے ٹیپ کریں، اٹھانے کے لیے دبائے رکھیں",
+        "captions": "بٹنوں کے نام"
       },
       "phoneGamepad": {
         "title": "گیم پیڈ",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "یہ لانچر اپنا ڈیٹا اپنے ساتھ موجود launcher-data فولڈر میں رکھتا ہے۔\nصارف کے ڈیٹا والا فولڈر دوبارہ استعمال کرنے کے لیے یہ فائل حذف کریں۔\n",
         "diagnosticsReadme": "لانچر کی تشخیصی معلومات کی برآمد\n\nآرکائیو میں شامل ہیں:\n- summary.json: لانچر کا ورژن، آپریٹنگ سسٹم، ترتیبات، انسٹالیشنز کے ورژن اور حالت،\n  حالیہ کارروائیوں اور گیم چلانے کے نتائج، اسٹوریج کی اطلاعات، اکاؤنٹس کی حالت (پروفائل ڈیٹا کے بغیر)۔\n- jobs.json: انسٹال کرنے اور مرمت کے نتائج (منصوبوں اور فائلوں کی فہرستوں کے بغیر)۔\n- runs/{run}/output*.log: حالیہ بار گیم چلانے پر لانچر کا ریکارڈ کیا ہوا گیم آؤٹ پٹ؛\n  کریش کے بعد diagnosis.json (وجہ کی وضاحت)، crash-report.txt اور\n  jvm-error.log بھی شامل ہیں (گیم کی کریش فائلوں کی نقول، جن سے نجی معلومات ہٹا دی گئی ہیں)۔\n- launcher.log: خود لانچر کے لاگ کا آخری حصہ۔\n- launcher-crashes/*.json: خود لانچر کی خرابیاں (ایررز، اٹک جانا، غیر متوقع طور پر بند ہونا)۔\n\nکبھی شامل نہیں ہوتے: اکاؤنٹس کے ریکارڈ، سائن اِن ٹوکنز، گیم چلانے کے آرگومنٹس کی فائلیں، انسٹالیشن\nکے ریکارڈ، ورلڈز، اسکرین شاٹس، گیم کی ترتیبات یا گیم کے فولڈرز کی کوئی بھی دوسری فائل۔\nہوم فولڈر اور لانچر کے ڈیٹا فولڈر کے پاتھ مختصر کیے گئے ہیں؛ ٹوکن جیسی قدروں کی جگہ\n{redacted} لکھا گیا ہے۔ شیئر کرنے سے پہلے فائلیں دیکھ لیں۔\n"
+      },
+      "customJava": {
+        "title": "یہ Java چلائیں؟",
+        "intro": "جب بھی آپ «{name}» کھیلیں گے، لانچر یہ پروگرام چلائے گا۔",
+        "warning": "اگر یہ پاتھ آپ نے درج نہیں کیا تو «منسوخ کریں» دبائیں۔",
+        "run": "چلائیں",
+        "cancel": "منسوخ کریں"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "1 GB سے بڑی ورلڈز صرف تب منتقل ہو سکتی ہیں جب فون اور کمپیوٹر ایک ہی Wi-Fi نیٹ ورک سے جڑے ہوں۔ ورلڈ کا انتخاب ہٹا دیں، یا اسی Wi-Fi سے جڑ کر کوڈ دوبارہ اسکین کریں۔",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "دوستوں کے ساتھ ورلڈز میں کھیلنے کے لیے ایسا Microsoft اکاؤنٹ چاہیے جس پر Minecraft خریدا گیا ہو۔ اس اکاؤنٹ سے لانچر میں ایک بار سائن ان کریں۔",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Minecraft {version} کے لیے {loader} موڈز والی ورلڈز ابھی دستیاب نہیں ہیں۔",
-    "Write a bit more. Your message needs at least 20 characters.": "تھوڑا اور لکھیں: پیغام میں کم از کم 20 حروف ہونے چاہییں۔",
     "Enter the program’s full path, or just its name if it’s on PATH.": "پروگرام کا مکمل پاتھ لکھیں، یا اگر وہ PATH میں موجود ہے تو صرف اس کا نام لکھیں۔",
     "Writing a cache file": "کیش فائل لکھی جا رہی ہے",
     "Writing the modpack": "موڈ پیک لکھا جا رہا ہے",
@@ -9659,6 +9671,9 @@
     "Copying a file of the installation": "انسٹالیشن کی ایک فائل کاپی ہو رہی ہے",
     "Copying the installation's settings": "انسٹالیشن کی سیٹنگز کاپی ہو رہی ہیں",
     "Copying the jar mods": "jar موڈز کاپی ہو رہے ہیں",
-    "Copying the world": "ورلڈ کاپی ہو رہی ہے"
+    "Copying the world": "ورلڈ کاپی ہو رہی ہے",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "یہ Java ایک انسٹالیشن کے فولڈر میں ہے، جہاں گیم اسے بدل سکتی ہے۔ کسی اور جگہ سے Java منتخب کریں۔",
+    "This Java wasn’t started.": "یہ Java شروع نہیں کی گئی۔",
+    "Write a few words first.": "پہلے چند الفاظ لکھیں۔"
   }
 }

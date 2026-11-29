@@ -756,6 +756,22 @@ fn discord_config_supports_kill_switch_override_and_fallback() {
         ),
         Some(Some("222222222222222222".to_owned()))
     );
+    // The community switch: off in the repository until the server opens,
+    // on only as a true bool, and it leaves the application ID alone.
+    assert!(!discord_config::community_in(&file));
+    let open = serde_json::json!({"enabled": true, "appId": null, "community": true});
+    assert!(discord_config::community_in(&open));
+    assert_eq!(
+        discord_config::resolve_in(&open, Some("111111111111111111")),
+        Some(Some("111111111111111111".to_owned()))
+    );
+    for closed in [
+        serde_json::json!({"enabled": true, "community": "yes"}),
+        serde_json::json!({"enabled": true, "community": true, "extra": 1}),
+        serde_json::json!({}),
+    ] {
+        assert!(!discord_config::community_in(&closed), "{closed}");
+    }
     // Invalid data returns None so caller falls back safely to built_in.
     for bad in [
         serde_json::json!({}),
@@ -815,10 +831,8 @@ fn signed_index_parses_and_filters_by_platform_and_serial() {
     assert_eq!(active_on_this_platform(PHONE_MESA), crate::smooth::PHONE);
     assert_eq!(active_on_this_platform(COMPAT_MESA), cfg!(windows));
     assert_eq!(active_on_this_platform(LABYMOD), !crate::smooth::PHONE);
-    assert_eq!(
-        active_on_this_platform(DISCORD_CONFIG),
-        !crate::smooth::PHONE
-    );
+    // The community switch is read on phones too.
+    assert!(active_on_this_platform(DISCORD_CONFIG));
     assert!(active_on_this_platform(TUNING));
 
     // kinds_to_fetch skips OS-irrelevant and unknown kinds.

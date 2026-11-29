@@ -53,10 +53,11 @@ pub struct List {
     pub serial: u64,
     /// The mod version, `0.6.2`.
     pub version: String,
-    /// Going back to an older mod version: taken over the built-in jars even
-    /// when those are newer.
+    /// Going back to an older mod version: the bad version it replaces. Taken over
+    /// the built-in jars only while those are no newer than that version, so a
+    /// rollback replayed later never undoes a fixed one.
     #[serde(default)]
-    pub rollback: bool,
+    pub replaces: Option<String>,
     pub jars: Vec<ListedJar>,
 }
 
@@ -123,6 +124,13 @@ impl List {
     fn sane(&self) -> bool {
         self.kind == KIND
             && version_ok(&self.version)
+            && self.replaces.as_deref().is_none_or(|replaces| {
+                version_ok(replaces)
+                    && matches!(
+                        (semver::Version::parse(replaces), semver::Version::parse(&self.version)),
+                        (Ok(replaces), Ok(version)) if replaces > version
+                    )
+            })
             && !self.jars.is_empty()
             && self.jars.len() <= MAX_JARS
             && self.jars.iter().all(ListedJar::sane)

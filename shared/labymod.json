@@ -1615,6 +1615,16 @@
           "descriptor": "(Ljava/util/function/Consumer;)V"
         },
         {
+          "class": "net/labymod/core/main/serverapi/protocol/neo/handler/game/feature/media/natives/VlcNativeDownloader",
+          "method": "prepareNatives",
+          "descriptor": "()Z"
+        },
+        {
+          "class": "net/labymod/core/main/serverapi/protocol/neo/handler/game/feature/media/natives/VlcNativeLoader",
+          "method": "loadVLC",
+          "descriptor": "(Lnet/labymod/core/main/serverapi/protocol/neo/handler/game/feature/media/natives/NativeLoadStrategy;)Luk/co/caprica/vlcj/factory/MediaPlayerFactory;"
+        },
+        {
           "class": "net/labymod/core/thirdparty/DefaultSentryService",
           "method": "initialize",
           "descriptor": "()V"
@@ -3309,6 +3319,16 @@
           "class": "net/labymod/core/thirdparty/discord/natives/DiscordNativeDownloader",
           "method": "download",
           "descriptor": "(Ljava/util/function/Consumer;)V"
+        },
+        {
+          "class": "net/labymod/core/main/serverapi/protocol/neo/handler/game/feature/media/natives/VlcNativeDownloader",
+          "method": "prepareNatives",
+          "descriptor": "()Z"
+        },
+        {
+          "class": "net/labymod/core/main/serverapi/protocol/neo/handler/game/feature/media/natives/VlcNativeLoader",
+          "method": "loadVLC",
+          "descriptor": "(Lnet/labymod/core/main/serverapi/protocol/neo/handler/game/feature/media/natives/NativeLoadStrategy;)Luk/co/caprica/vlcj/factory/MediaPlayerFactory;"
         },
         {
           "class": "net/labymod/core/thirdparty/DefaultSentryService",

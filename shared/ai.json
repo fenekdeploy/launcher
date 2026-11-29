@@ -1,6 +1,18 @@
 {
   "about": "Which provider and model each AI task uses. `use` picks the provider; when its key is not set, the next provider in `models` whose key is set is used. Hosts and key variables are fixed in code (scripts/ai.mjs).",
   "tasks": {
+    "discord-screen": {
+      "about": "The first look at every message on the community Discord server: whether it breaks the server's rules. Google only, called with the Discord bot's own key: player text goes to no other company until the privacy notice names it.",
+      "use": "google",
+      "models": { "google": "gemini-3.5-flash-lite" },
+      "prices": { "google": { "in": 30, "cached": 3, "out": 250 } }
+    },
+    "discord-second": {
+      "about": "The second look at a message the first look doubts, and the community Discord server's reports and help answers. Google only, as discord-screen.",
+      "use": "google",
+      "models": { "google": "gemini-4-hydrogen" },
+      "prices": { "google": { "in": 150, "cached": 8, "out": 750 } }
+    },
     "translate": {
       "about": "Translations of the launcher's and the site's texts (site/scripts/translate.mjs).",
       "use": "openrouter",

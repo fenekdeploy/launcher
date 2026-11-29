@@ -1,9 +1,17 @@
 {
-  "about": "One glossary for every translator and judge: how the launcher names its things in each language, and the spellings put right after a machine translation. The feed's translator and proofreader, the mod reviews' translator, the catalog translator (site/scripts/translate.mjs) and the judge of the site's and launcher's words (site/scripts/words.mjs) all read it. A term with \"in\": \"interface\" names one of the launcher's own screens or things (Feed, room, backup) and stays out of the mod reviews' glossary, where its word means a player's plain thing (feeding animals, room to build). Add a term when a translator or the interface names a thing two ways; add a spelling when a machine translator keeps writing a word the way we do not.",
+  "about": "One glossary for every translator and judge: how the launcher names its things in each language, and the spellings put right after a machine translation. The feed's translator and proofreader, the mod reviews' translator, the catalog translator (site/scripts/translate.mjs) and the judge of the site's and launcher's words (site/scripts/words.mjs) all read it. A term with \"kind\": \"interface\" names one of the launcher's own screens or things (Feed, room, backup) and stays out of the mod reviews' glossary, where its word means a player's plain thing (feeding animals, room to build). Add a term when a translator or the interface names a thing two ways; add a spelling when a machine translator keeps writing a word the way we do not.",
+  "address": {
+    "about": "How the launcher's translator and judge (site/scripts/translate.mjs) address the player in a language: \"informal\" or \"polite\", in every text, even where the source text differs. A language not named here addresses the player as the source text does. These languages say the informal you, as Minecraft itself does in them.",
+    "de": "informal",
+    "id": "informal",
+    "nl": "informal",
+    "pt-PT": "informal",
+    "ro": "informal"
+  },
   "terms": [
     {
       "en": "Fenek Launcher",
-      "in": "interface",
+      "kind": "interface",
       "ru": "Fenek Launcher",
       "ar": "Fenek Launcher",
       "az": "Fenek Launcher",
@@ -137,7 +145,7 @@
     },
     {
       "en": "installation",
-      "in": "interface",
+      "kind": "interface",
       "ru": "установка",
       "ar": "تثبيت",
       "az": "Oyun nüsxəsi",
@@ -337,14 +345,14 @@
     },
     {
       "en": "block of mods",
-      "in": "interface",
+      "kind": "interface",
       "ru": "блок",
       "ar": "مجموعة",
       "note": "a mood's group of mods tested together (Moods), never a Minecraft block"
     },
     {
       "en": "a mod's links",
-      "in": "interface",
+      "kind": "interface",
       "ru": "связи",
       "ar": "الروابط",
       "note": "what a mod needs and which mods need it (Mods, Links), not web links"
@@ -615,7 +623,7 @@
     },
     {
       "en": "room",
-      "in": "interface",
+      "kind": "interface",
       "ru": "комната",
       "ar": "غرفة",
       "az": "Otaq",
@@ -750,7 +758,7 @@
     },
     {
       "en": "server catalog",
-      "in": "interface",
+      "kind": "interface",
       "ru": "мониторинг серверов",
       "ar": "دليل الخوادم",
       "note": "the list of servers to play on (Servers, Catalog); Russian players call such a list мониторинг"
@@ -890,7 +898,7 @@
     },
     {
       "en": "nick",
-      "in": "interface",
+      "kind": "interface",
       "ru": "ник",
       "ar": "الاسم المستعار",
       "az": "Nik",
@@ -958,7 +966,7 @@
     },
     {
       "en": "account",
-      "in": "interface",
+      "kind": "interface",
       "ru": "аккаунт",
       "ar": "حساب",
       "az": "Hesab",
@@ -1292,7 +1300,7 @@
     },
     {
       "en": "screenshot",
-      "in": "interface",
+      "kind": "interface",
       "ru": "скриншот",
       "ar": "لقطة شاشة",
       "az": "Ekran görünüşü",
@@ -1359,7 +1367,7 @@
     },
     {
       "en": "backup",
-      "in": "interface",
+      "kind": "interface",
       "ru": "резервная копия",
       "ar": "نسخة احتياطية",
       "az": "Ehtiyat nüsxə",
@@ -1426,7 +1434,7 @@
     },
     {
       "en": "Feed",
-      "in": "interface",
+      "kind": "interface",
       "ru": "Лента",
       "ar": "الموجز",
       "az": "Xəbər lenti",
@@ -1494,7 +1502,7 @@
     },
     {
       "en": "console",
-      "in": "interface",
+      "kind": "interface",
       "ru": "консоль",
       "ar": "وحدة التحكم",
       "az": "Konsol",
@@ -1561,7 +1569,7 @@
     },
     {
       "en": "Smooth play",
-      "in": "interface",
+      "kind": "interface",
       "ru": "Плавная игра",
       "ar": "لعب سلس",
       "az": "Rəvan oyun",
@@ -1628,7 +1636,7 @@
     },
     {
       "en": "Parental control",
-      "in": "interface",
+      "kind": "interface",
       "ru": "Родительский контроль",
       "ar": "الرقابة الأبوية",
       "az": "Valideyn nəzarəti",
@@ -1695,7 +1703,7 @@
     },
     {
       "en": "download source",
-      "in": "interface",
+      "kind": "interface",
       "ru": "источник загрузок",
       "ar": "مصدر التنزيلات",
       "az": "Yükləmə mənbəyi",

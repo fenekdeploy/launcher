@@ -45,7 +45,9 @@
       "back": "Atrás",
       "skins": "Aspectos",
       "backups": "Copias de seguridad",
-      "screenshots": "Capturas de pantalla"
+      "screenshots": "Capturas de pantalla",
+      "discord": "Discord",
+      "discordLine": "Chat y ayuda"
     },
     "earn": {
       "title": "Ganar dinero",
@@ -3046,7 +3048,8 @@
       "fresh": "Nuevo",
       "retry": "Reintentar",
       "fromGallery": "de capturas de pantalla",
-      "logsFound": "Registros encontrados. Hemos eliminado los nicks, las direcciones, los nombres de los mundos y el chat. Desmarca lo que no quieras enviar."
+      "logsFound": "Registros encontrados. Hemos eliminado los nicks, las direcciones, los nombres de los mundos y el chat. Desmarca lo que no quieras enviar.",
+      "needWords": "Escribe unas palabras primero."
     },
     "deleteInstance": {
       "delete": "Eliminar instalación",
@@ -3922,7 +3925,8 @@
       "fonts": "Fuentes: Public Sans, Golos Text y Noto Sans, bajo la licencia SIL Open Font License 1.1",
       "gameLicenses": "Licencias de las bibliotecas del juego en este móvil",
       "gameVersions": "Versiones y código fuente",
-      "versionLine": "Versión {version}, {profile, select, debug {compilación de depuración} other {compilación de producción}}"
+      "versionLine": "Versión {version}, {profile, select, debug {compilación de depuración} other {compilación de producción}}",
+      "discord": "Nuestro Discord"
     },
     "foundation": {
       "body": "Puedes instalar, reparar e iniciar el juego. Sin una cuenta de Microsoft, el juego se inicia en modo de demostración de Minecraft, aunque hayas iniciado sesión con una cuenta del Launcher."
@@ -7760,7 +7764,8 @@
       "launcherText": "Aspecto HD, amigos, chat y mundos con amigos sin abrir puertos",
       "msDoneLead": "Tu nick y tu aspecto vienen de tu perfil de Minecraft. Puedes cambiarlos en minecraft.net y el launcher los actualizará automáticamente.",
       "addLauncherText": "Amigos, chat, mundos con amigos sin abrir puertos y un aspecto HD con este nick. También puedes hacerlo más tarde en «Cuentas».",
-      "laDoneLead": "Este es el nick de tu cuenta del launcher. Tu aspecto HD y tus amigos ya están vinculados a él."
+      "laDoneLead": "Este es el nick de tu cuenta del launcher. Tu aspecto HD y tus amigos ya están vinculados a él.",
+      "packsLoading": "Cargando el catálogo…"
     },
     "moveToApplications": {
       "title": "¿Mover el launcher a Aplicaciones?",
@@ -8473,7 +8478,8 @@
         "stop": "Detener",
         "filesDamaged": "Faltan archivos del juego en la aplicación o están dañados. Vuelva a instalar la aplicación.",
         "javaStartFailed": "No se ha podido iniciar Java en el proceso del juego.",
-        "toolJavaStartFailed": "No se ha podido iniciar Java en el proceso del instalador."
+        "toolJavaStartFailed": "No se ha podido iniciar Java en el proceso del instalador.",
+        "blocked": "Este hueco está ocupado: el botón volverá a su sitio"
       },
       "phoneControls": {
         "pause": "Pausa",
@@ -8528,7 +8534,7 @@
         "rateSaver": "Ahora a 60 Hz: ahorro de batería",
         "ratePhone": "Ahora a {hz} Hz: lo ha decidido el móvil",
         "rateHow": "Cómo activarla",
-        "rateHowLead": "El Launcher solicita {asked} Hz al móvil, pero este mantiene el juego a {now}. Puede cambiarlo en los ajustes del propio móvil:",
+        "rateHowLead": "El Launcher solicita {asked} Hz al móvil, pero este mantiene el juego a {now}. Puedes cambiarlo en los ajustes del propio móvil:",
         "rateHowStepOpen": "Abra los ajustes de pantalla con el botón de abajo.",
         "rateHowStepFind": "Busque «{setting}».",
         "rateHowStepChoose": "Seleccione «{choice}» y vuelva al juego.",
@@ -8571,7 +8577,8 @@
         "pointerSizeLarge": "Grande",
         "pointerSpeed": "Velocidad del puntero, %",
         "pointerSnap": "Ajustar a las casillas",
-        "pointerHint": "Deslice el dedo y el puntero lo seguirá. Toque para hacer clic y mantenga pulsado para coger"
+        "pointerHint": "Deslice el dedo y el puntero lo seguirá. Toque para hacer clic y mantenga pulsado para coger",
+        "captions": "Texto de los botones"
       },
       "phoneGamepad": {
         "title": "Mando",
@@ -8607,6 +8614,13 @@
       "files": {
         "portableMarker": "Este Launcher guarda sus datos en la carpeta launcher-data, junto al propio Launcher.\nElimine este archivo para volver a usar la carpeta de datos del usuario.\n",
         "diagnosticsReadme": "Exportación de diagnóstico del Launcher\n\nContenido:\n- summary.json: versión del Launcher, sistema operativo, ajustes, versiones y estado de las instalaciones,\n  resultados de las últimas operaciones y ejecuciones, avisos de almacenamiento y estado de las cuentas (sin datos de perfil).\n- jobs.json: resultados de instalación y reparación (sin planes ni listas de archivos).\n- runs/{run}/output*.log: salida del juego registrada por el Launcher en las últimas ejecuciones;\n  si el juego se ha cerrado inesperadamente, también se incluyen diagnosis.json (la explicación), crash-report.txt y\n  jvm-error.log (copias de los informes de error del juego sin datos personales).\n- launcher.log: parte final del registro del propio Launcher.\n- launcher-crashes/*.json: fallos del propio Launcher (errores, bloqueos y cierres inesperados).\n\nNunca se incluyen: registros de cuentas, tokens de inicio de sesión, archivos de argumentos de inicio, registros\n de instalación, mundos, capturas de pantalla, opciones del juego ni ningún otro archivo de las carpetas del juego.\nLas rutas de la carpeta de usuario y de la carpeta de datos del Launcher se abrevian, y los valores que parecen tokens se sustituyen por\n{redacted}. Revise los archivos antes de compartirlos.\n"
+      },
+      "customJava": {
+        "title": "¿Ejecutar este Java?",
+        "intro": "El Launcher ejecutará este programa cada vez que juegue a «{name}».",
+        "warning": "Si no ha introducido usted esta ruta, pulse Cancelar.",
+        "run": "Ejecutar",
+        "cancel": "Cancelar"
       }
     },
     "accountSafety": {
@@ -9575,7 +9589,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Los mundos de más de 1 GB solo se pueden transferir si el móvil y el ordenador están en la misma red wifi. Desmarca el mundo o conéctate a la misma red wifi y vuelve a escanear el código.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Para jugar en mundos con amigos necesitas una cuenta de Microsoft con Minecraft comprado. Inicia sesión con ella en el launcher una vez.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Los mundos con mods de {loader} aún no están disponibles para Minecraft {version}.",
-    "Write a bit more. Your message needs at least 20 characters.": "Escribe un poco más: el mensaje debe tener al menos 20 caracteres.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Escribe la ruta completa del programa, o solo su nombre si está en PATH.",
     "Writing a cache file": "Guardando un archivo de caché",
     "Writing the modpack": "Guardando el modpack",
@@ -9658,6 +9671,9 @@
     "This is not available on a phone.": "Esto no está disponible en móviles.",
     "This isn’t a supported transaction link.": "Este enlace de transacción no es compatible.",
     "This isn’t a supported video link.": "Este enlace de vídeo no es compatible.",
-    "Writing the backup": "Guardando la copia de seguridad"
+    "Writing the backup": "Guardando la copia de seguridad",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Esta versión de Java está en la carpeta de una instalación, donde el juego puede sustituirla. Elige una que esté en otra ubicación.",
+    "This Java wasn’t started.": "No se ha iniciado esta versión de Java.",
+    "Write a few words first.": "Escriba unas palabras primero."
   }
 }

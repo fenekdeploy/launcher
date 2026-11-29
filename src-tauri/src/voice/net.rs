@@ -24,6 +24,8 @@ const REDIAL: Duration = Duration::from_secs(2);
 const DIAL_DEADLINE: Duration = Duration::from_secs(15);
 /// Largest datagram taken from a friend.
 const MAX_DATAGRAM: usize = 1500;
+/// Connections not yet known to be a friend's in the call; more are refused.
+const PENDING: usize = super::SEATS * 2;
 
 /// Where a friend's datagrams go: their account and the bytes.
 pub type Sink = Arc<dyn Fn(&str, &[u8]) + Send + Sync>;
@@ -46,6 +48,13 @@ pub struct Mesh {
     accept: JoinHandle<()>,
 }
 
+impl Drop for Mesh {
+    /// A mesh dropped without `close` stops taking calls all the same.
+    fn drop(&mut self) {
+        self.accept.abort();
+    }
+}
+
 impl Mesh {
     pub fn start(endpoint: Endpoint, addr_of: AddrOf, sink: Sink) -> Self {
         let shared = Arc::new(Shared {
@@ -57,8 +66,13 @@ impl Mesh {
             dialing: Mutex::new(HashSet::new()),
         });
         let accepting = Arc::clone(&shared);
+        let pending = Arc::new(tokio::sync::Semaphore::new(PENDING));
         let accept = tokio::spawn(async move {
             while let Some(incoming) = accepting.endpoint.accept().await {
+                let Ok(permit) = Arc::clone(&pending).try_acquire_owned() else {
+                    incoming.refuse();
+                    continue;
+                };
                 let shared = Arc::clone(&accepting);
                 tokio::spawn(async move {
                     let Ok(Ok(connection)) = tokio::time::timeout(DIAL_DEADLINE, incoming).await
@@ -71,6 +85,7 @@ impl Mesh {
                         connection.close(1u32.into(), b"not in the call");
                         return;
                     }
+                    drop(permit);
                     serve(&shared, connection).await;
                 });
             }
@@ -88,14 +103,19 @@ impl Mesh {
         let me = self.id();
         let peers: HashMap<EndpointId, String> =
             peers.into_iter().filter(|(key, _)| *key != me).collect();
-        *lock(&self.shared.allowed) = peers.clone();
-        lock(&self.shared.connections).retain(|key, connection| {
-            let keep = peers.contains_key(key);
-            if !keep {
-                connection.close(0u32.into(), b"left the call");
-            }
-            keep
-        });
+        {
+            // Held while the connections are pruned, as `serve` holds it while it
+            // adds one: a friend let in just before is never kept after this.
+            let mut allowed = lock(&self.shared.allowed);
+            *allowed = peers.clone();
+            lock(&self.shared.connections).retain(|key, connection| {
+                let keep = peers.contains_key(key);
+                if !keep {
+                    connection.close(0u32.into(), b"left the call");
+                }
+                keep
+            });
+        }
         for key in peers.keys().filter(|key| me < **key) {
             if !lock(&self.shared.dialing).insert(*key) {
                 continue;
@@ -115,11 +135,14 @@ impl Mesh {
 
     pub async fn close(self) {
         self.accept.abort();
-        lock(&self.shared.allowed).clear();
-        let connections: Vec<Connection> = lock(&self.shared.connections)
-            .drain()
-            .map(|(_, c)| c)
-            .collect();
+        let connections: Vec<Connection> = {
+            let mut allowed = lock(&self.shared.allowed);
+            allowed.clear();
+            lock(&self.shared.connections)
+                .drain()
+                .map(|(_, c)| c)
+                .collect()
+        };
         for connection in connections {
             connection.close(0u32.into(), b"left the call");
         }
@@ -145,10 +168,14 @@ pub struct Link {
 pub struct Sender(Arc<Shared>);
 
 impl Sender {
-    /// Sends one frame to everyone connected.
+    /// Sends one frame to everyone connected who is in the call.
     pub fn send(&self, wire: Vec<u8>) {
         let wire = Bytes::from(wire);
-        for connection in lock(&self.0.connections).values() {
+        let allowed = lock(&self.0.allowed);
+        for (_, connection) in lock(&self.0.connections)
+            .iter()
+            .filter(|(key, _)| allowed.contains_key(*key))
+        {
             let _ = connection.send_datagram(wire.clone());
         }
     }
@@ -210,13 +237,20 @@ async fn dial(shared: &Arc<Shared>, key: EndpointId) {
 /// Reads a friend's datagrams until the connection ends.
 async fn serve(shared: &Arc<Shared>, connection: Connection) {
     let peer = connection.remote_id();
-    let Some(account) = lock(&shared.allowed).get(&peer).cloned() else {
-        connection.close(1u32.into(), b"not in the call");
-        return;
+    // The check and the insert in one step under `allowed` (always taken before
+    // `connections`): a friend taken out of the call between them stays out.
+    let account = {
+        let allowed = lock(&shared.allowed);
+        let Some(account) = allowed.get(&peer).cloned() else {
+            drop(allowed);
+            connection.close(1u32.into(), b"not in the call");
+            return;
+        };
+        if let Some(old) = lock(&shared.connections).insert(peer, connection.clone()) {
+            old.close(0u32.into(), b"replaced");
+        }
+        account
     };
-    if let Some(old) = lock(&shared.connections).insert(peer, connection.clone()) {
-        old.close(0u32.into(), b"replaced");
-    }
     while let Ok(datagram) = connection.read_datagram().await {
         if datagram.len() <= MAX_DATAGRAM {
             (shared.sink)(&account, &datagram);

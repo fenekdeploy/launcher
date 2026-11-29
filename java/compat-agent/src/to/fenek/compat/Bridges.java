@@ -129,12 +129,17 @@ final class Bridges {
         return bridgesMade == 0 ? null : c.bytes();
     }
 
-    /** JNA's own ways of opening a library: by a plain system name, or a pinned file. */
+    /**
+     * JNA's own ways of opening a library: by a plain system name, or a pinned file. Adding
+     * a folder to a library's search is one too: a folder is no pinned file, so it is refused
+     * (LabyMod's media player would otherwise load the LibVLC it downloads itself).
+     */
     private static final String[][] JNA = {
         {"com/sun/jna/Native", "load"},
         {"com/sun/jna/Native", "loadLibrary"},
         {"com/sun/jna/Native", "register"},
         {"com/sun/jna/NativeLibrary", "getInstance"},
+        {"com/sun/jna/NativeLibrary", "addSearchPath"},
     };
 
     private static int bridgeJna(ClassFile c, boolean onInterface) throws IOException {

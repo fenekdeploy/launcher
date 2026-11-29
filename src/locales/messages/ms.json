@@ -45,7 +45,9 @@
       "menu": "Menu",
       "closeMenu": "Tutup menu",
       "screens": "Bahagian",
-      "back": "Kembali"
+      "back": "Kembali",
+      "discord": "Discord",
+      "discordLine": "Sembang dan bantuan"
     },
     "earn": {
       "title": "Jana Wang",
@@ -3046,7 +3048,8 @@
       "answerQuote": "Balasan: “{reply}”",
       "allMine": "Semua ulasan saya",
       "fresh": "Baharu",
-      "retry": "Cuba lagi"
+      "retry": "Cuba lagi",
+      "needWords": "Tulis beberapa patah perkataan dahulu."
     },
     "deleteInstance": {
       "delete": "Padam Pemasangan",
@@ -3922,7 +3925,8 @@
       "fonts": "Fon: Public Sans, Golos Text dan Noto Sans, di bawah SIL Open Font License 1.1",
       "gameLicenses": "Lesen pustaka permainan pada telefon ini",
       "gameVersions": "Versi dan kod sumber",
-      "versionLine": "Versi {version}, {profile, select, debug {binaan nyahpepijat} other {binaan terbitan}}"
+      "versionLine": "Versi {version}, {profile, select, debug {binaan nyahpepijat} other {binaan terbitan}}",
+      "discord": "Discord kami"
     },
     "foundation": {
       "body": "Anda boleh memasang, membaiki dan melancarkan permainan. Tanpa akaun Microsoft, permainan akan berjalan sebagai demo Minecraft, walaupun anda sudah log masuk dengan akaun Pelancar."
@@ -7760,7 +7764,8 @@
       },
       "legal": "Dengan menggunakan pelancar, anda menerima:",
       "terms": "Syarat penggunaan",
-      "privacy": "Dasar privasi"
+      "privacy": "Dasar privasi",
+      "packsLoading": "Memuatkan katalog…"
     },
     "moveToApplications": {
       "title": "Pindahkan pelancar ke Applications?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Besar",
         "pointerSpeed": "Kelajuan penuding, %",
         "pointerSnap": "Lekatkan ke slot",
-        "pointerHint": "Luncurkan jari untuk menggerakkan penuding. Ketik untuk klik, tahan untuk mengambil"
+        "pointerHint": "Luncurkan jari untuk menggerakkan penuding. Ketik untuk klik, tahan untuk mengambil",
+        "captions": "Label butang"
       },
       "phoneGamepad": {
         "title": "Pad Permainan",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Pelancar ini menyimpan datanya dalam folder launcher-data di sebelahnya.\nPadamkan fail ini untuk menggunakan semula folder data pengguna.\n",
         "diagnosticsReadme": "Eksport diagnostik Pelancar\n\nKandungan arkib:\n- summary.json: versi Pelancar, sistem pengendalian, tetapan, versi dan keadaan Pemasangan,\n  hasil operasi dan pelancaran terkini, notis storan, status Akaun (tanpa data profil).\n- jobs.json: hasil pemasangan dan pembaikan (tanpa pelan atau senarai fail).\n- runs/{run}/output*.log: output permainan yang dirakam oleh Pelancar semasa pelancaran terkini;\n  selepas ranap, turut disertakan diagnosis.json (penjelasan), crash-report.txt dan\n  jvm-error.log (salinan fail ranap permainan dengan maklumat peribadi disunting keluar).\n- launcher.log: bahagian akhir log Pelancar sendiri.\n- launcher-crashes/*.json: kegagalan Pelancar sendiri (ralat, tidak responsif, penamatan tidak normal).\n\nTidak pernah disertakan: rekod Akaun, token log masuk, fail argumen pelancaran, rekod\npemasangan, Dunia, Tangkap Layar, tetapan permainan atau sebarang fail lain daripada folder permainan.\nLaluan ke folder utama pengguna dan folder data Pelancar dipendekkan; nilai yang menyerupai token digantikan dengan\n{redacted}. Semak fail sebelum berkongsi.\n"
+      },
+      "customJava": {
+        "title": "Jalankan Java ini?",
+        "intro": "Pelancar akan menjalankan program ini setiap kali anda bermain «{name}».",
+        "warning": "Jika bukan anda yang memasukkan laluan ini, tekan Batal.",
+        "run": "Jalankan",
+        "cancel": "Batal"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Dunia yang lebih besar daripada 1 GB hanya boleh dipindahkan apabila telefon dan komputer disambungkan ke rangkaian Wi-Fi yang sama. Nyahtanda dunia itu, atau sambung ke rangkaian Wi-Fi yang sama dan imbas kod sekali lagi.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Dunia bersama rakan memerlukan akaun Microsoft yang telah membeli Minecraft. Daftar masuk sekali dengan akaun itu dalam pelancar.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Dunia dengan mod {loader} belum tersedia untuk Minecraft {version}.",
-    "Write a bit more. Your message needs at least 20 characters.": "Tulis lebih sedikit: mesej mesti mengandungi sekurang-kurangnya 20 aksara.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Masukkan laluan penuh program, atau namanya sahaja jika program itu ada dalam PATH.",
     "Writing a cache file": "Menulis fail cache",
     "Writing the modpack": "Menulis pek mod",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "Ini tidak tersedia pada telefon.",
     "This isn’t a supported transaction link.": "Pautan transaksi ini tidak disokong.",
     "This isn’t a supported video link.": "Pautan video ini tidak disokong.",
-    "Writing the backup": "Menulis sandaran"
+    "Writing the backup": "Menulis sandaran",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Java ini berada dalam folder pemasangan, jadi permainan boleh menggantikannya. Pilih Java dari lokasi lain.",
+    "This Java wasn’t started.": "Java ini belum dijalankan.",
+    "Write a few words first.": "Tulis beberapa perkataan dahulu."
   }
 }

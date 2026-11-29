@@ -8,7 +8,6 @@
 //! file that is larger than 4 KiB, not JSON of version 1, or breaks a rule is
 //! ignored whole.
 
-use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
@@ -255,17 +254,10 @@ pub fn make_folder(run_dir: &Path) -> Option<PathBuf> {
 
 /// The mod's report in a share folder, if there is a good one.
 pub fn read_game(share: &Path) -> Option<Game> {
-    let path = share.join(GAME);
-    let meta = std::fs::symlink_metadata(&path).ok()?;
-    if !meta.is_file() || meta.len() > MAX_BYTES {
-        return None;
-    }
-    let mut bytes = Vec::new();
-    std::fs::File::open(&path)
-        .ok()?
-        .take(MAX_BYTES + 1)
-        .read_to_end(&mut bytes)
-        .ok()?;
+    // Never through a link, never waiting on a pipe the game left.
+    let bytes = crate::storage::plain::read_bytes(share, Path::new(GAME), MAX_BYTES)
+        .ok()
+        .flatten()?;
     parse_game(&bytes)
 }
 
@@ -633,6 +625,27 @@ mod tests {
         symlink(outside.path(), other.path().join(FOLDER)).unwrap();
         assert_eq!(make_folder(other.path()), None);
         assert_eq!(folder_of(other.path()), None);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_pipe_as_the_report_is_not_waited_on() {
+        use std::os::unix::fs::symlink;
+        let dir = tempfile::tempdir().unwrap();
+        let share = make_folder(dir.path()).unwrap();
+        rustix::fs::mkfifoat(
+            rustix::fs::CWD,
+            share.join(GAME),
+            rustix::fs::Mode::RUSR | rustix::fs::Mode::WUSR,
+        )
+        .unwrap();
+        assert_eq!(read_game(&share), None);
+        // Nor is a share folder that is a link to a good report.
+        let outside = tempfile::tempdir().unwrap();
+        std::fs::write(outside.path().join(GAME), GOOD).unwrap();
+        let linked = dir.path().join("linked");
+        symlink(outside.path(), &linked).unwrap();
+        assert_eq!(read_game(&linked), None);
     }
 
     #[test]

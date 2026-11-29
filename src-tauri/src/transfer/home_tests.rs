@@ -495,6 +495,66 @@ async fn a_token_the_computer_does_not_keep_is_refused() {
     home.close().await;
 }
 
+#[tokio::test(flavor = "multi_thread")]
+async fn connections_that_never_say_hello_hold_only_a_few_places() {
+    let (_pc_dir, pc, id) = computer();
+    let home = at_home(Arc::new(pc), id, true).await;
+    let phone = phone_end().await;
+    let addr = home.pair.endpoint_addr().unwrap();
+    let mut stalled = Vec::new();
+    for _ in 0..home::PENDING {
+        stalled.push(phone.connect(addr.clone(), HOME_ALPN).await.unwrap());
+    }
+    // Every place is held by a connection that opens no stream: one more is
+    // turned away before its handshake ends.
+    let refused = tokio::time::timeout(
+        Duration::from_secs(10),
+        phone.connect(addr.clone(), HOME_ALPN),
+    )
+    .await;
+    assert!(
+        matches!(refused, Ok(Err(_))),
+        "the extra connection was let in"
+    );
+    for connection in stalled {
+        connection.close(0u32.into(), b"gone");
+    }
+    // Once they are gone, the remembered phone gets in again.
+    let mut opened = None;
+    for _ in 0..50 {
+        if let Ok(session) = home::open_home(&phone, &home.pair, "Poco").await {
+            opened = Some(session);
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    assert!(opened.is_some());
+    phone.close().await;
+    home.close().await;
+}
+
+#[cfg(unix)]
+#[test]
+fn a_world_is_taken_back_only_into_a_real_saves_folder() {
+    let dir = tempfile::tempdir().unwrap();
+    let game = dir.path().join("game");
+    let outside = dir.path().join("outside");
+    fs::create_dir_all(outside.join("W")).unwrap();
+    fs::create_dir_all(&game).unwrap();
+    // Not there yet, or a real folder: taken.
+    assert!(home::plain_world(&game, "W"));
+    fs::create_dir_all(game.join("saves/W")).unwrap();
+    assert!(home::plain_world(&game, "W"));
+    // A link for the world or for the saves folder: refused.
+    fs::remove_dir(game.join("saves/W")).unwrap();
+    std::os::unix::fs::symlink(outside.join("W"), game.join("saves/W")).unwrap();
+    assert!(!home::plain_world(&game, "W"));
+    fs::remove_dir_all(game.join("saves")).unwrap();
+    std::os::unix::fs::symlink(&outside, game.join("saves")).unwrap();
+    assert!(!home::plain_world(&game, "W"));
+    assert!(outside.join("W").is_dir());
+}
+
 fn short() -> Rules {
     Rules {
         wait: Duration::from_secs(20),

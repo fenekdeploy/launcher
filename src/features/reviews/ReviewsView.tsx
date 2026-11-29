@@ -47,7 +47,7 @@ import styles from './Reviews.module.css';
 
 const t = strings.reviews;
 const KINDS = tree.kinds as ReviewKind[];
-const MIN_MESSAGE = 20;
+const MIN_MESSAGE = 3;
 const MAX_MESSAGE = 5000;
 const MAX_SUBJECT = 80;
 const MAX_IMAGES = 5;
@@ -620,10 +620,17 @@ function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) 
   };
 
   const chars = message.trim().length;
-  const valid = chars >= MIN_MESSAGE && chars <= MAX_MESSAGE && category !== '';
+  // Why it cannot go yet, said when Send is pressed: a hint under "?" is easy to miss.
+  const missing = chars < MIN_MESSAGE || category === '' ? t.needWords : null;
+  // The words' note goes once there are enough of them.
+  const shownError = error === t.needWords && missing === null ? null : error;
 
   const send = () => {
     if (sending) return;
+    if (missing !== null || chars > MAX_MESSAGE) {
+      if (missing !== null) setError(missing);
+      return;
+    }
     setSending(true);
     setError(null);
     const logFiles = includeLogs ? (logs ?? []).filter((f) => keptLogs.has(f.name)) : [];
@@ -1010,12 +1017,11 @@ function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) 
       )}
 
       <p className={styles.hint}>{t.privacy}</p>
-      {error !== null && <Notice tone="danger">{error}</Notice>}
+      {shownError !== null && <Notice tone="danger">{shownError}</Notice>}
       <div className={forms.actions}>
         <Button
           variant="primary"
-          disabled={!valid}
-          aria-disabled={sending || undefined}
+          aria-disabled={sending || missing !== null || undefined}
           onClick={send}
         >
           <Icon name="send" size={18} mirror />

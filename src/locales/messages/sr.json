@@ -45,7 +45,9 @@
       "menu": "Мени",
       "closeMenu": "Затвори мени",
       "screens": "Одељци",
-      "back": "Назад"
+      "back": "Назад",
+      "discord": "Discord",
+      "discordLine": "Ћаскање и помоћ"
     },
     "earn": {
       "title": "Заради",
@@ -3046,7 +3048,8 @@
       "answerQuote": "Одговор: „{reply}“",
       "allMine": "Сви моји утисци",
       "fresh": "Ново",
-      "retry": "Покушај поново"
+      "retry": "Покушај поново",
+      "needWords": "Прво напишите неколико речи."
     },
     "deleteInstance": {
       "delete": "Обриши инсталацију",
@@ -3922,7 +3925,8 @@
       "fonts": "Фонтови: Public Sans, Golos Text и Noto Sans, под лиценцом SIL Open Font License 1.1",
       "gameLicenses": "Лиценце библиотека игре на овом телефону",
       "gameVersions": "Верзије и изворни код",
-      "versionLine": "Верзија {version}, {profile, select, debug {издање за отклањање грешака} other {редовно издање}}"
+      "versionLine": "Верзија {version}, {profile, select, debug {издање за отклањање грешака} other {редовно издање}}",
+      "discord": "Наш Discord"
     },
     "foundation": {
       "body": "Можеш да инсталираш, поправљаш и покрећеш игру. Без Microsoft налога, игра се покреће као демо-верзија Minecraft-а, чак и ако си пријављен на налог лаунчера."
@@ -7187,7 +7191,8 @@
       "saveSkinPicture": "Сачувајте слику лика",
       "saveSkinFile": "Сачувајте датотеку изгледа",
       "saveCapeFile": "Сачувајте датотеку плашта",
-      "pickJarMod": "Изаберите jar мод (zip или jar)"
+      "pickJarMod": "Изаберите jar мод (zip или jar)",
+      "saveRecoveryCode": "Сачувајте код за опоравак"
     },
     "dates": {
       "dayTime": "{day}, {time}"
@@ -7759,7 +7764,8 @@
       },
       "legal": "Коришћењем лаунчера прихваташ:",
       "terms": "Услове коришћења",
-      "privacy": "Политику приватности"
+      "privacy": "Политику приватности",
+      "packsLoading": "Учитавање каталога…"
     },
     "moveToApplications": {
       "title": "Преместити лаунчер у „Апликације“?",
@@ -8571,7 +8577,8 @@
         "pointerSizeLarge": "Велики",
         "pointerSpeed": "Брзина показивача, %",
         "pointerSnap": "Привлачење ка пољима",
-        "pointerHint": "Померајте прст и показивач ће га пратити. Додир: клик, задржавање: узимање"
+        "pointerHint": "Померајте прст и показивач ће га пратити. Додир: клик, задржавање: узимање",
+        "captions": "Натписи на дугмадима"
       },
       "phoneGamepad": {
         "title": "Гејмпад",
@@ -8607,6 +8614,13 @@
       "files": {
         "portableMarker": "Овај лаунчер чува своје податке у фасцикли launcher-data поред себе.\nИзбришите ову датотеку да бисте поново користили корисничку фасциклу за податке.\n",
         "diagnosticsReadme": "Извезени дијагностички подаци лаунчера\n\nАрхива садржи:\n- summary.json: верзију лаунчера, оперативни систем, подешавања, верзије и стање инсталација,\n  резултате последњих операција и покретања, обавештења о складишту и стање налога (без података профила).\n- jobs.json: резултате инсталирања и поправке (без планова и спискова датотека).\n- runs/{run}/output*.log: излаз игре који је лаунчер забележио током последњих покретања;\n  после пада игре и diagnosis.json (објашњење), crash-report.txt и\n  jvm-error.log (копије извештаја о паду игре са уклоњеним осетљивим подацима).\n- launcher.log: крај дневника самог лаунчера.\n- launcher-crashes/*.json: грешке самог лаунчера (грешке, замрзавања, неправилна затварања).\n\nНикада се не укључују: записи о налозима, токени за пријаву, датотеке са аргументима покретања,\nзаписи о инсталирању, светови, слике, подешавања игре нити било које друге датотеке из фасцикли игре.\nПутање до корисничке фасцикле и фасцикле са подацима лаунчера су скраћене, а вредности које личе на токене замењене су са\n{redacted}. Прегледајте датотеке пре него што их пошаљете.\n"
+      },
+      "customJava": {
+        "title": "Користити ову верзију Java-е?",
+        "intro": "Лаунчер ће покретати овај програм сваки пут када играте „{name}“.",
+        "warning": "Ако нисте ви унели ову путању, притисните „Откажи“.",
+        "run": "Покрени",
+        "cancel": "Откажи"
       }
     },
     "accountSafety": {
@@ -9582,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Светови већи од 1 GB могу да се пренесу само када су телефон и рачунар на истој Wi-Fi мрежи. Опозови избор света или се повежи на исту Wi-Fi мрежу и поново скенирај код.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "За светове са пријатељима потребан је Microsoft налог са купљеним Minecraft-ом. Пријави се тим налогом у лаунчер бар једном.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Светови са {loader} модовима још нису доступни за Minecraft {version}.",
-    "Write a bit more. Your message needs at least 20 characters.": "Напиши мало детаљније: порука мора да има бар 20 знакова.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Унеси пуну путању до програма или само његово име ако је у PATH-у.",
     "Writing a cache file": "Уписивање датотеке кеша",
     "Writing the modpack": "Уписивање модпака",
@@ -9658,6 +9671,9 @@
     "This is not available on a phone.": "Ово није доступно на телефону.",
     "This isn’t a supported transaction link.": "Ова веза ка трансакцији није подржана.",
     "This isn’t a supported video link.": "Ова веза ка видеу није подржана.",
-    "Writing the backup": "Уписивање резервне копије"
+    "Writing the backup": "Уписивање резервне копије",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Ово Java окружење је у фасцикли инсталације, где игра може да га измени. Изаберите Java окружење са другог места.",
+    "This Java wasn’t started.": "Ово Java окружење није покретано.",
+    "Write a few words first.": "Прво напишите неколико речи."
   }
 }

@@ -164,6 +164,61 @@ fn a_record_that_lies_is_not_believed() {
     assert!(!root.game_dir(second).join("mods/a.jar").exists());
 }
 
+/// What the other installation's game left in place of its file: a link to a file
+/// outside, a link in place of its folder, a pipe or a huge file. Each is refused at
+/// once, and nothing of it reaches this installation.
+#[cfg(unix)]
+#[test]
+fn another_installation_s_link_pipe_or_huge_file_is_never_copied() {
+    let bytes = b"pack mod";
+    let outside = tempfile::tempdir().unwrap();
+    let host = outside.path().join("host.jar");
+    put(&host, bytes);
+    type Plant = fn(&Path, &Path);
+    let cases: [(&str, Plant); 4] = [
+        ("link", |game, host| {
+            fs::create_dir_all(game.join("mods")).unwrap();
+            std::os::unix::fs::symlink(host, game.join("mods/a.jar")).unwrap();
+        }),
+        ("folder", |game, host| {
+            fs::create_dir_all(game).unwrap();
+            std::os::unix::fs::symlink(host.parent().unwrap(), game.join("mods")).unwrap();
+            fs::copy(host, host.with_file_name("a.jar")).unwrap();
+        }),
+        ("pipe", |game, _| {
+            fs::create_dir_all(game.join("mods")).unwrap();
+            let made = std::process::Command::new("mkfifo")
+                .arg(game.join("mods/a.jar"))
+                .status()
+                .unwrap();
+            assert!(made.success());
+        }),
+        ("huge", |game, _| {
+            fs::create_dir_all(game.join("mods")).unwrap();
+            let file = fs::File::create(game.join("mods/a.jar")).unwrap();
+            file.set_len(300 << 20).unwrap();
+        }),
+    ];
+    for (case, plant) in cases {
+        let (_dir, root) = root();
+        let first = InstanceId::generate();
+        locked(&root, first, "mods/a.jar", bytes);
+        plant(&root.game_dir(first), &host);
+        let second = InstanceId::generate();
+        let started = std::time::Instant::now();
+        let left = take(&root, vec![request(second, "mods/b.jar", bytes)]);
+        assert!(
+            started.elapsed() < std::time::Duration::from_secs(5),
+            "{case}"
+        );
+        assert_eq!(left.len(), 1, "{case}");
+        let mods = root.game_dir(second).join("mods");
+        let there = fs::read_dir(&mods).map(|e| e.count()).unwrap_or(0);
+        assert_eq!(there, 0, "{case}");
+        assert!(!root.depot_file(&sha(bytes)).exists(), "{case}");
+    }
+}
+
 #[test]
 fn other_files_and_present_ones_are_left_to_the_download() {
     let (_dir, root) = root();

@@ -23,19 +23,30 @@ pub fn owner(peer_port: u16, local_port: u16) -> Owner {
     imp::owner(peer_port, local_port)
 }
 
-/// The owner in `/proc/net/tcp` or `tcp6` text: the line of the socket at
-/// `peer_port` connected to `local_port`.
+/// The owner in `/proc/net/tcp` or `tcp6` text: the line of the connected
+/// socket at 127.0.0.1:`peer_port` whose other end is 127.0.0.1:`local_port`.
+/// A socket on another loopback address with the same ports is not it.
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 fn owner_in_proc(table: &str, peer_port: u16, local_port: u16, our_uid: u32) -> Option<Owner> {
-    let port = |field: &str| {
-        field
-            .rsplit_once(':')
-            .and_then(|(_, port)| u16::from_str_radix(port, 16).ok())
+    /// 127.0.0.1 as the tables write it, plain and mapped into IPv6.
+    const LOOPBACK: [&str; 2] = ["0100007F", "0000000000000000FFFF00000100007F"];
+    /// The state of an established connection.
+    const ESTABLISHED: &str = "01";
+    let port_at = |field: &str, want: u16| {
+        field.rsplit_once(':').is_some_and(|(addr, port)| {
+            LOOPBACK.iter().any(|l| addr.eq_ignore_ascii_case(l))
+                && u16::from_str_radix(port, 16).ok() == Some(want)
+        })
     };
     table.lines().skip(1).find_map(|line| {
         let fields: Vec<&str> = line.split_whitespace().collect();
-        let (local, remote, uid) = (fields.get(1)?, fields.get(2)?, fields.get(7)?);
-        if port(local)? != peer_port || port(remote)? != local_port {
+        let (local, remote, state, uid) = (
+            fields.get(1)?,
+            fields.get(2)?,
+            fields.get(3)?,
+            fields.get(7)?,
+        );
+        if !port_at(local, peer_port) || !port_at(remote, local_port) || *state != ESTABLISHED {
             return None;
         }
         let uid: u32 = uid.parse().ok()?;
@@ -216,6 +227,16 @@ mod tests {
         assert_eq!(owner_in_proc(table, 54321, 25565, 1000), Some(Owner::Other));
         assert_eq!(owner_in_proc(table, 54322, 25565, 1000), None);
         assert_eq!(owner_in_proc("junk\nmore junk here", 1, 2, 0), None);
+        // Another user's socket with the same ports on 127.0.0.2, or one no
+        // longer connected, listed first, is passed over for the game's own.
+        let decoy = "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode\n\
+           0: 0200007F:D431 0200007F:63DD 01 00000000:00000000 00:00000000 00000000  1000        0 3 1 0000000000000000 20 4 30 10 -1\n\
+           1: 0100007F:D431 0100007F:63DD 06 00000000:00000000 00:00000000 00000000  1000        0 4 1 0000000000000000 20 4 30 10 -1\n\
+           2: 0100007F:D431 0100007F:63DD 01 00000000:00000000 00:00000000 00000000  1001        0 2 1 0000000000000000 20 4 30 10 -1\n";
+        assert_eq!(owner_in_proc(decoy, 54321, 25565, 1001), Some(Owner::Ours));
+        let mapped = "  sl  local_address rem_address\n\
+           0: 0000000000000000FFFF00000100007F:D431 0000000000000000FFFF00000100007F:63DD 01 0 0 0 1001\n";
+        assert_eq!(owner_in_proc(mapped, 54321, 25565, 1001), Some(Owner::Ours));
     }
 
     #[test]

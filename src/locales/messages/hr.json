@@ -45,7 +45,9 @@
       "menu": "Izbornik",
       "closeMenu": "Zatvori izbornik",
       "screens": "Odjeljci",
-      "back": "Natrag"
+      "back": "Natrag",
+      "discord": "Discord",
+      "discordLine": "Razgovor i pomoć"
     },
     "earn": {
       "title": "Zaradi",
@@ -3046,7 +3048,8 @@
       "answerQuote": "Odgovor: „{reply}”",
       "allMine": "Svi moji osvrti",
       "fresh": "Novo",
-      "retry": "Pokušaj opet"
+      "retry": "Pokušaj opet",
+      "needWords": "Najprije napišite nekoliko riječi."
     },
     "deleteInstance": {
       "delete": "Izbriši instalaciju",
@@ -3922,7 +3925,8 @@
       "fonts": "Fontovi: Public Sans, Golos Text i Noto Sans, pod licencijom SIL Open Font License 1.1",
       "gameLicenses": "Licencije biblioteka igre na ovom telefonu",
       "gameVersions": "Verzije i izvorni kod",
-      "versionLine": "Verzija {version}, {profile, select, debug {izdanje za otklanjanje pogrešaka} other {izdanje za objavu}}"
+      "versionLine": "Verzija {version}, {profile, select, debug {izdanje za otklanjanje pogrešaka} other {izdanje za objavu}}",
+      "discord": "Naš Discord"
     },
     "foundation": {
       "body": "Možeš instalirati, popraviti i pokrenuti igru. Bez Microsoftova računa igra se pokreće kao demoverzija Minecrafta, čak i ako se prijaviš računom pokretača."
@@ -7760,7 +7764,8 @@
       },
       "legal": "Upotrebom pokretača prihvaćaš:",
       "terms": "Uvjete korištenja",
-      "privacy": "Pravila privatnosti"
+      "privacy": "Pravila privatnosti",
+      "packsLoading": "Učitavanje kataloga…"
     },
     "moveToApplications": {
       "title": "Premjestiti pokretač u Aplikacije?",
@@ -8529,7 +8534,7 @@
         "rateSaver": "Trenutačno 60 Hz: štednja baterije",
         "ratePhone": "Trenutačno {hz} Hz: tako je odredio telefon",
         "rateHow": "Kako uključiti",
-        "rateHowLead": "Pokretač traži od telefona {asked} Hz, ali telefon zadržava igru na {now}. To možete promijeniti u postavkama telefona:",
+        "rateHowLead": "Pokretač traži od telefona {asked} Hz, ali telefon zadržava igru na {now}. To se mijenja u postavkama samog telefona:",
         "rateHowStepOpen": "Otvorite postavke zaslona tipkom u nastavku.",
         "rateHowStepFind": "Pronađite „{setting}”.",
         "rateHowStepChoose": "Odaberite „{choice}” i vratite se u igru.",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Veliki",
         "pointerSpeed": "Brzina pokazivača, %",
         "pointerSnap": "Prilijepi uz utore",
-        "pointerHint": "Pomičite prst i pokazivač će ga pratiti. Dodirnite za klik, držite za uzimanje"
+        "pointerHint": "Pomičite prst i pokazivač će ga pratiti. Dodirnite za klik, držite za uzimanje",
+        "captions": "Natpisi na tipkama"
       },
       "phoneGamepad": {
         "title": "Kontroler",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Ovaj pokretač sprema podatke u mapu launcher-data pokraj sebe.\nIzbrišite ovu datoteku za povratak na korisničku mapu podataka.\n",
         "diagnosticsReadme": "Izvoz dijagnostike pokretača\n\nArhiva sadrži:\n- summary.json: verziju pokretača, operacijski sustav, postavke, verzije i stanje instalacija,\n  rezultate posljednjih radnji i pokretanja, obavijesti o pohrani, stanje računa (bez podataka profila).\n- jobs.json: rezultate instaliranja i popravaka (bez planova i popisa datoteka).\n- runs/{run}/output*.log: izlaz igre koji je pokretač zabilježio tijekom posljednjih pokretanja;\n  nakon rušenja i diagnosis.json (objašnjenje), crash-report.txt i\n  jvm-error.log (kopije datoteka o rušenju igre iz kojih su uklonjeni osjetljivi podaci).\n- launcher.log: završni dio dnevnika samog pokretača.\n- launcher-crashes/*.json: kvarove samog pokretača (pogreške, zamrzavanja, nepravilne završetke rada).\n\nNikad se ne uključuju: zapisi računa, tokeni za prijavu, datoteke s argumentima pokretanja, zapisi\ninstaliranja, svjetovi, snimke zaslona, postavke igre ni bilo koje druge datoteke iz mapa igre.\nPutanje do korisničke mape i mape podataka pokretača skraćene su, a vrijednosti nalik tokenima zamijenjene su oznakom\n{redacted}. Pregledajte datoteke prije dijeljenja.\n"
+      },
+      "customJava": {
+        "title": "Pokrenuti ovu Javu?",
+        "intro": "Pokretač će pokrenuti ovaj program svaki put kad igrate „{name}”.",
+        "warning": "Ako ovu putanju niste unijeli vi, pritisnite „Odustani”.",
+        "run": "Pokreni",
+        "cancel": "Odustani"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Svjetove veće od 1 GB možeš prenijeti samo kad su mobitel i računalo na istoj Wi-Fi mreži. Ukloni kvačicu uz svijet ili se poveži s istom Wi-Fi mrežom i ponovno skeniraj kod.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Za svjetove s prijateljima potreban je Microsoftov račun s kupljenim Minecraftom. Prijavi se njime jednom u pokretaču.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Svjetovi s modovima za {loader} još nisu dostupni za Minecraft {version}.",
-    "Write a bit more. Your message needs at least 20 characters.": "Napiši malo više: poruka mora imati barem 20 znakova.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Upiši punu putanju do programa ili samo njegov naziv ako je u varijabli PATH.",
     "Writing a cache file": "Zapisivanje datoteke predmemorije",
     "Writing the modpack": "Zapisivanje paketa modova",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "Ovo nije dostupno na telefonu.",
     "This isn’t a supported transaction link.": "Ova poveznica na transakciju nije podržana.",
     "This isn’t a supported video link.": "Ova poveznica na videozapis nije podržana.",
-    "Writing the backup": "Zapisivanje sigurnosne kopije"
+    "Writing the backup": "Zapisivanje sigurnosne kopije",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Ova Java nalazi se u mapi instalacije, gdje je igra može zamijeniti. Odaberite Javu s drugog mjesta.",
+    "This Java wasn’t started.": "Ova Java nije pokrenuta.",
+    "Write a few words first.": "Najprije napišite nekoliko riječi."
   }
 }

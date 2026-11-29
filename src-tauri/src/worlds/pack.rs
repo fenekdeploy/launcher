@@ -249,9 +249,10 @@ fn allowed(path: &str) -> bool {
 }
 
 /// The side a mod states in its jar: `client`, `server` (Fabric) or
-/// `dedicated_server` (Quilt); `*` or nothing says nothing.
-pub fn jar_side(path: &Path) -> Option<Side> {
-    let mut zip = zip::ZipArchive::new(fs::File::open(path).ok()?).ok()?;
+/// `dedicated_server` (Quilt); `*` or nothing says nothing. `file` is the jar
+/// as opened once, never by its name again.
+pub fn jar_side(file: fs::File) -> Option<Side> {
+    let mut zip = zip::ZipArchive::new(file).ok()?;
     let mut text = |name: &str| -> Option<Value> {
         let entry = zip.by_name(name).ok()?;
         if entry.size() > MAX_META {
@@ -323,10 +324,15 @@ fn candidates(game: &Path) -> LauncherResult<Vec<Candidate>> {
             }
             let (sha1, sha512, sha256) = match g.hashes {
                 Some(hashes) => hashes,
-                None => hashes_of(&g.full).map_err(|e| disk(&e))?,
+                None => g.hashes_now().map_err(|e| disk(&e))?,
             };
             out.push(Candidate {
-                jar_side: jar_side(&g.full),
+                // Opened again as it is now, through no link and never
+                // waiting on a pipe the game left.
+                jar_side: crate::storage::plain::open_found(&g.full, &g.path)
+                    .ok()
+                    .flatten()
+                    .and_then(jar_side),
                 path: g.path,
                 full: g.full,
                 size: g.size,
@@ -339,7 +345,7 @@ fn candidates(game: &Path) -> LauncherResult<Vec<Candidate>> {
             && settings_bytes + g.size <= MAX_OVERRIDES
         {
             settings_bytes += g.size;
-            let (sha1, sha512, sha256) = hashes_of(&g.full).map_err(|e| disk(&e))?;
+            let (sha1, sha512, sha256) = g.hashes_now().map_err(|e| disk(&e))?;
             out.push(Candidate {
                 jar_side: None,
                 path: g.path,
@@ -892,26 +898,47 @@ fn damaged() -> LauncherError {
     )
 }
 
-/// Copies `from` to `to` through a temporary file beside it, and keeps it
-/// only when it has this SHA-256.
-pub(super) fn copy_verified(from: &Path, to: &Path, sha256: &Sha256) -> LauncherResult<()> {
+/// Opens a file of the launcher's own (a world's store) for [`copy_verified`].
+pub(super) fn open_kept(path: &Path) -> LauncherResult<fs::File> {
+    fs::File::open(path).map_err(|e| disk(&e))
+}
+
+/// Opens a file the game or the server made for [`copy_verified`]: `relative`
+/// (with `/`) under `base`, through no link.
+pub(super) fn open_made(base: &Path, relative: &str) -> LauncherResult<fs::File> {
+    crate::storage::plain::open(base, Path::new(relative))
+        .map_err(|e| disk(&e))?
+        .ok_or_else(changed)
+}
+
+/// Copies `source`, which should hold `size` bytes, to `to` through a temporary
+/// file beside it, and keeps it only when it has this size and SHA-256. No more
+/// than one byte past `size` is read.
+pub(super) fn copy_verified(
+    source: fs::File,
+    size: u64,
+    to: &Path,
+    sha256: &Sha256,
+) -> LauncherResult<()> {
     let parent = to.parent().ok_or_else(damaged)?;
     let temp = parent.join(format!(".world-file.tmp-{}", Uuid::new_v4().simple()));
     let result = (|| -> LauncherResult<bool> {
-        let mut source = fs::File::open(from).map_err(|e| disk(&e))?;
+        let mut source = source.take(size.saturating_add(1));
         let mut target = fs::File::create_new(&temp).map_err(|e| disk(&e))?;
         let mut hasher = sha2::Sha256::new();
         let mut buffer = vec![0u8; 256 * 1024];
+        let mut copied = 0u64;
         loop {
             let read = source.read(&mut buffer).map_err(|e| disk(&e))?;
             if read == 0 {
                 break;
             }
+            copied += read as u64;
             hasher.update(&buffer[..read]);
             target.write_all(&buffer[..read]).map_err(|e| disk(&e))?;
         }
         target.sync_all().map_err(|e| disk(&e))?;
-        Ok(hex::encode(hasher.finalize()) == sha256.as_str())
+        Ok(copied == size && hex::encode(hasher.finalize()) == sha256.as_str())
     })();
     match result {
         Ok(true) => crate::storage::atomic::rename(&temp, to).map_err(|e| {
@@ -943,7 +970,11 @@ pub fn store(root: &DataRoot, world: &WorldFile, built: Built) -> LauncherResult
     for (file, source) in built.pack.files.iter().zip(&built.sources) {
         let target = dir.join(file.sha256.as_str());
         if !holds(&target, file.size, &file.sha256) {
-            copy_verified(source, &target, &file.sha256)?;
+            // As gathered: through no link the game swapped in since.
+            let from = crate::storage::plain::open_found(source, &file.path)
+                .map_err(|e| disk(&e))?
+                .ok_or_else(changed)?;
+            copy_verified(from, file.size, &target, &file.sha256)?;
         }
     }
     let mut pack = built.pack;
@@ -1178,7 +1209,8 @@ fn place(
     for (name, file) in &ours {
         let target = mods_dir.join(name);
         if !holds(&target, file.size, &file.sha256) {
-            copy_verified(&store.join(file.sha256.as_str()), &target, &file.sha256)
+            open_kept(&store.join(file.sha256.as_str()))
+                .and_then(|from| copy_verified(from, file.size, &target, &file.sha256))
                 .map_err(|_| damaged())?;
         }
     }
@@ -1206,7 +1238,8 @@ fn place(
         if fs::symlink_metadata(&target).is_ok() {
             continue;
         }
-        copy_verified(&store.join(file.sha256.as_str()), &target, &file.sha256)
+        open_kept(&store.join(file.sha256.as_str()))
+            .and_then(|from| copy_verified(from, file.size, &target, &file.sha256))
             .map_err(|_| damaged())?;
     }
     Ok(())

@@ -1633,3 +1633,70 @@
   margin: 0;
   font-size: var(--font-size-sm);
 }
+
+/* A phone: the filters behind one button by the search, its count of what is
+   chosen on its corner; open, they sit in one box over the table. */
+.filterToggle {
+  position: relative;
+  flex: none;
+}
+
+.filterToggle[aria-expanded='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-selected);
+  color: var(--color-accent-text);
+}
+
+.filterCount {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--space-1));
+  inset-inline-end: calc(-1 * var(--space-1));
+  display: grid;
+  place-items: center;
+  min-inline-size: 1.125rem;
+  block-size: 1.125rem;
+  padding-inline: 0.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.filterBox {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.filterBox .menu {
+  display: none;
+}
+
+/* A phone: the title, its count and "⋯" on one line. */
+.phoneScreen h2 {
+  font-size: var(--font-size-lg);
+  white-space: nowrap;
+}
+
+.phoneScreen .toolbar {
+  flex-wrap: nowrap;
+}
+
+/* A phone: the title, its count and "⋯" on one line, the title cut short first. */
+.phoneScreen > header,
+.phoneScreen > header > div {
+  flex-wrap: nowrap;
+}
+
+.phoneScreen > header > div:first-child {
+  flex: 1 1 auto;
+}
+
+.phoneScreen h2 {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

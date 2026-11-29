@@ -241,19 +241,41 @@ class MovePlugin(private val activity: Activity) : Plugin(activity) {
         if (counting != null && skippedFile(path, name)) continue
         if (counting != null && entry.size > MAX_FILE_FIRST) continue
         budget.files -= 1
-        budget.bytes -= maxOf(entry.size, 0)
-        if (budget.files < 0 || budget.bytes < 0) throw TooMany()
-        if (context.cacheDir.usableSpace < maxOf(entry.size, 0) + SPARE) throw NoSpace()
-        copyFile(context, tree, entry.document, File(target, name))
+        if (budget.files < 0 || entry.size > budget.bytes) throw TooMany()
+        val room = context.cacheDir.usableSpace - SPARE
+        if (room < maxOf(entry.size, 0)) throw NoSpace()
+        // The provider's size may be missing or wrong, so the copy itself is bounded: by
+        // what it said, the budget, a first pass's file cap and the room left.
+        val cap = if (counting != null) minOf(budget.bytes, MAX_FILE_FIRST) else budget.bytes
+        val known = if (entry.size >= 0) entry.size else Long.MAX_VALUE
+        val limit = minOf(known, cap, room)
+        val over: IOException =
+          when (limit) {
+            known -> IOException("more than its size")
+            room -> NoSpace()
+            else -> TooMany()
+          }
+        budget.bytes -= copyFile(context, tree, entry.document, File(target, name), limit, over)
       }
     }
   }
 
-  private fun copyFile(context: Context, tree: Uri, document: String, target: File) {
+  /** Copies one file, at most `limit` bytes (`over` past it); how many it copied. */
+  private fun copyFile(
+    context: Context,
+    tree: Uri,
+    document: String,
+    target: File,
+    limit: Long,
+    over: IOException,
+  ): Long {
     val uri = DocumentsContract.buildDocumentUriUsingTree(tree, document)
     try {
       val input = context.contentResolver.openInputStream(uri) ?: throw IOException()
-      input.use { source -> target.outputStream().use { source.copyTo(it, BUFFER) } }
+      return input.use { FilesPlugin.copyBounded(it, target, limit) }
+    } catch (_: FilesPlugin.Companion.TooLarge) {
+      target.delete()
+      throw over
     } catch (e: IOException) {
       target.delete()
       if ((e.message ?: "").contains("ENOSPC")) throw NoSpace()
@@ -320,7 +342,6 @@ class MovePlugin(private val activity: Activity) : Plugin(activity) {
 
   companion object {
     const val MOVE = "move"
-    private const val BUFFER = 64 * 1024
     private const val SPARE = 64L * 1024 * 1024
     private const val MAX_DEPTH = 16
     private const val MAX_CHILDREN = 4096

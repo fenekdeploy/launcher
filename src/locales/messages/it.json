@@ -45,7 +45,9 @@
       "screens": "Sezioni",
       "back": "Indietro",
       "skins": "Aspetti del personaggio",
-      "screenshots": "Schermate"
+      "screenshots": "Schermate",
+      "discord": "Discord",
+      "discordLine": "Chat e aiuto"
     },
     "earn": {
       "title": "Guadagna",
@@ -3046,7 +3048,8 @@
       "retry": "Riprova",
       "fromGallery": "dalle schermate",
       "noScreenshots": "Non ci sono ancora schermate.",
-      "screenshotOf": "Schermata da {name}"
+      "screenshotOf": "Schermata da {name}",
+      "needWords": "Prima scriva qualche parola."
     },
     "deleteInstance": {
       "delete": "Elimina installazione",
@@ -3922,7 +3925,8 @@
       "fonts": "Caratteri: Public Sans, Golos Text e Noto Sans, con licenza SIL Open Font License 1.1",
       "gameLicenses": "Licenze delle librerie del gioco su questo telefono",
       "gameVersions": "Versioni e sorgenti",
-      "versionLine": "Versione {version}, {profile, select, debug {build di debug} other {build di rilascio}}"
+      "versionLine": "Versione {version}, {profile, select, debug {build di debug} other {build di rilascio}}",
+      "discord": "Il nostro Discord"
     },
     "foundation": {
       "body": "Puoi installare, riparare e avviare il gioco. Senza un account Microsoft, si avvia la versione demo di Minecraft, anche se hai effettuato l’accesso con un account del Launcher."
@@ -7760,7 +7764,8 @@
       "launcherText": "Aspetto del personaggio HD, amici, chat e mondi con amici senza aprire porte",
       "msDoneLead": "Il nickname e l'aspetto del personaggio provengono dal tuo profilo Minecraft. Puoi cambiarli su minecraft.net: il launcher li aggiornerà automaticamente.",
       "addLauncherText": "Amici, chat, mondi con amici senza aprire porte e un aspetto del personaggio HD con questo nickname. Puoi aggiungere l'account anche più tardi in Account.",
-      "laDoneLead": "Questo è il nickname del tuo account del launcher. Il tuo aspetto del personaggio HD e i tuoi amici sono già collegati a questo nickname."
+      "laDoneLead": "Questo è il nickname del tuo account del launcher. Il tuo aspetto del personaggio HD e i tuoi amici sono già collegati a questo nickname.",
+      "packsLoading": "Caricamento del catalogo…"
     },
     "moveToApplications": {
       "title": "Spostare il launcher in Applicazioni?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Grande",
         "pointerSpeed": "Velocità puntatore, %",
         "pointerSnap": "Aggancia agli slot",
-        "pointerHint": "Muova il dito e il puntatore lo seguirà. Un tocco per fare clic, una pressione prolungata per prendere"
+        "pointerHint": "Muova il dito e il puntatore lo seguirà. Un tocco per fare clic, una pressione prolungata per prendere",
+        "captions": "Etichette pulsanti"
       },
       "phoneGamepad": {
         "title": "Gamepad",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Questo Launcher salva i dati nella cartella launcher-data accanto al proprio file eseguibile.\nElimina questo file per tornare a usare la cartella dei dati utente.\n",
         "diagnosticsReadme": "Esportazione dei dati diagnostici del Launcher\n\nContenuto dell'archivio:\n- summary.json: versione del Launcher, sistema operativo, impostazioni, versioni e stato delle Installazioni,\n  risultati delle operazioni e degli avvii recenti, avvisi di archiviazione, stato degli Account (senza dati del profilo).\n- jobs.json: risultati delle operazioni di installazione e riparazione (senza piani né elenchi di file).\n- runs/{run}/output*.log: output del gioco registrato dal Launcher durante gli ultimi avvii;\n  dopo un arresto anomalo, anche diagnosis.json (la spiegazione), crash-report.txt e\n  jvm-error.log (copie dei file dell'arresto anomalo del gioco con i dati sensibili rimossi).\n- launcher.log: la parte finale del registro del Launcher.\n- launcher-crashes/*.json: problemi del Launcher stesso (errori, blocchi, chiusure anomale).\n\nNon vengono mai inclusi: dati degli Account, token di accesso, file degli argomenti di avvio, registrazioni\nrelative alle installazioni, Mondi, Schermate, impostazioni di gioco o altri file delle cartelle del gioco.\nI percorsi della cartella utente e della cartella dei dati del Launcher vengono abbreviati; i valori simili a token vengono sostituiti con\n{redacted}. Controlla i file prima di condividerli.\n"
+      },
+      "customJava": {
+        "title": "Eseguire questa Java?",
+        "intro": "Il Launcher eseguirà questo programma ogni volta che giocherà a «{name}».",
+        "warning": "Se non ha inserito lei questo percorso, prema «Annulla».",
+        "run": "Esegui",
+        "cancel": "Annulla"
       }
     },
     "accountSafety": {
@@ -9563,7 +9576,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "I mondi più grandi di 1 GB si possono trasferire solo se il telefono e il computer sono connessi alla stessa rete Wi-Fi. Deseleziona il mondo oppure connettiti alla stessa rete Wi-Fi e scansiona di nuovo il codice.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Per giocare nei mondi con gli amici serve un account Microsoft con cui è stato acquistato Minecraft. Accedi con quell'account nel launcher almeno una volta.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "I mondi con mod {loader} non sono ancora disponibili per Minecraft {version}.",
-    "Write a bit more. Your message needs at least 20 characters.": "Scrivi qualcosa in più: il messaggio deve contenere almeno 20 caratteri.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Inserisci il percorso completo del programma o solo il suo nome se è presente in PATH.",
     "Writing a cache file": "Scrittura di un file di cache",
     "Writing the modpack": "Scrittura del modpack",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "Questa funzione non è disponibile su telefono.",
     "This isn’t a supported transaction link.": "Questo link a una transazione non è supportato.",
     "This isn’t a supported video link.": "Questo link a un video non è supportato.",
-    "Writing the backup": "Scrittura del backup"
+    "Writing the backup": "Scrittura del backup",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Questa versione di Java si trova nella cartella di un'installazione, dove il gioco può modificarla. Scegline una da un'altra posizione.",
+    "This Java wasn’t started.": "Questa versione di Java non è stata avviata.",
+    "Write a few words first.": "Prima scrivi qualche parola."
   }
 }

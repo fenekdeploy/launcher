@@ -362,6 +362,7 @@ impl AppState {
             network: data.network,
             mirrored_hosts: crate::mirror::shared().mirrored(),
             public_mirror: crate::public_mirror::shared().in_use(),
+            discord_community: crate::signed_data::discord_config::community(),
             quiet: crate::download::quiet::shared().view(),
             route: crate::routes::view(),
             update: data.update.clone(),

@@ -287,7 +287,8 @@ fn set_java(
     let check = match &java {
         crate::state::dto::JavaChoice::Custom { path } => {
             let (major, arch) = s.f.state.required_java(s.instance)?;
-            Some(runtime::custom::check(path, major, arch)?)
+            let instances = s.f.state.require_data_root()?.instances_dir();
+            Some(runtime::custom::check(path, &instances, major, arch)?)
         }
         crate::state::dto::JavaChoice::Managed { .. } => None,
     };

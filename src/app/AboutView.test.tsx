@@ -42,6 +42,26 @@ describe('AboutView', () => {
     });
   });
 
+  it('links our Discord server only while it is open and parental control is off', async () => {
+    let link: unknown = null;
+    mockIPC((cmd, args) => {
+      if (cmd === 'open_external') link = (args as { link: string }).link;
+      if (cmd === 'get_app_info') return appInfoFixture;
+      return null;
+    });
+    const { rerender } = render(<AboutView snapshot={snapshotFixture()} />);
+    const brand = screen.getByRole('region', { name: 'Fenek Launcher' });
+    expect(within(brand).queryByRole('button', { name: 'Our Discord' })).toBeNull();
+    const open = snapshotFixture({ discordCommunity: true });
+    rerender(<AboutView snapshot={open} />);
+    fireEvent.click(within(brand).getByRole('button', { name: 'Our Discord' }));
+    await waitFor(() => {
+      expect(link).toBe('discord');
+    });
+    rerender(<AboutView snapshot={{ ...open, parental: { ...open.parental, on: true } }} />);
+    expect(within(brand).queryByRole('button', { name: 'Our Discord' })).toBeNull();
+  });
+
   it('shows a phone build the game libraries and their licences when asked', async () => {
     const agent = vi
       .spyOn(navigator, 'userAgent', 'get')

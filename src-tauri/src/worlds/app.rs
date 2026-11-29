@@ -1821,32 +1821,30 @@ impl Worlds {
             limit,
         });
         self.tell();
-        let started = tokio::time::timeout(hold, self.start_again(state, &hosting, old)).await;
-        match started {
-            Ok(Ok(server)) => {
+        let deadline = tokio::time::Instant::now() + hold;
+        match self.start_again(state, &hosting, old, deadline).await {
+            Ok(server) => {
                 hosting.served.restarted(server);
                 self.tell();
                 Ok(())
             }
-            failed => {
+            Err(error) => {
                 hosting.served.not_restarted();
                 self.tell();
-                Err(match failed {
-                    Ok(Err(error)) => error,
-                    _ => LauncherError::new(
-                        ErrorCode::OperationInterrupted,
-                        "The world server didn’t restart in time.",
-                    ),
-                })
+                Err(error)
             }
         }
     }
 
+    /// Starts the world's server again and waits until `deadline` for it. A server
+    /// still loading then is stopped here: a dropped wait would leave it running beside
+    /// the room's end, holding the hosting permit and writing the world.
     async fn start_again(
         self: &Arc<Self>,
         state: &AppState,
         hosting: &Arc<Hosting>,
         old: Arc<host::HostedServer>,
+        deadline: tokio::time::Instant,
     ) -> LauncherResult<Arc<host::HostedServer>> {
         let world_id = old.world_id();
         // A hung server still runs: stopped (and killed when it does not
@@ -1872,9 +1870,21 @@ impl Worlds {
         let server = Arc::new(host::start(&launch, permit, self.on_change())?);
         let ready = {
             let server = Arc::clone(&server);
-            tokio::task::spawn_blocking(move || server.wait_ready(host::STARTUP_SILENCE))
-                .await
-                .map_err(|_| LauncherError::internal("Stopped waiting for the world to load."))?
+            tokio::time::timeout_at(
+                deadline,
+                tokio::task::spawn_blocking(move || server.wait_ready(host::STARTUP_SILENCE)),
+            )
+            .await
+        };
+        let ready = match ready {
+            Ok(Ok(ready)) => ready,
+            Ok(Err(_)) => Err(LauncherError::internal(
+                "Stopped waiting for the world to load.",
+            )),
+            Err(_) => Err(LauncherError::new(
+                ErrorCode::OperationInterrupted,
+                "The world server didn’t restart in time.",
+            )),
         };
         if let Err(error) = ready {
             stop_server(Arc::clone(&server)).await;

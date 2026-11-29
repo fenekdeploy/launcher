@@ -329,15 +329,16 @@ const MAX_OPS_BYTES: u64 = 256 * 1024;
 /// name is no nick is left out (no console line could name it). Empty when the
 /// file is missing, too large or not a list.
 pub fn listed(root: &DataRoot, id: WorldId) -> BTreeSet<Nick> {
-    use std::io::Read as _;
-    let path = root.world_server_dir(id).join("ops.json");
-    let mut bytes = Vec::new();
-    let read = std::fs::File::open(path)
-        .and_then(|file| file.take(MAX_OPS_BYTES + 1).read_to_end(&mut bytes));
-    if read.is_err() || bytes.len() as u64 > MAX_OPS_BYTES {
+    // The server writes its folder: a link or a pipe in the file's place is
+    // neither followed nor waited on, on the hosting loop.
+    let Ok(Some(text)) = crate::storage::plain::read_small(
+        &root.world_server_dir(id),
+        std::path::Path::new("ops.json"),
+        MAX_OPS_BYTES,
+    ) else {
         return BTreeSet::new();
-    }
-    let Ok(serde_json::Value::Array(entries)) = serde_json::from_slice(&bytes) else {
+    };
+    let Ok(serde_json::Value::Array(entries)) = serde_json::from_str(&text) else {
         return BTreeSet::new();
     };
     entries

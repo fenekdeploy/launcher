@@ -45,7 +45,9 @@
       "menu": "ເມນູ",
       "closeMenu": "ປິດເມນູ",
       "screens": "ໝວດ",
-      "back": "ກັບຄືນ"
+      "back": "ກັບຄືນ",
+      "discord": "Discord",
+      "discordLine": "ສົນທະນາ ແລະຊ່ວຍເຫຼືອ"
     },
     "earn": {
       "title": "ຫາເງິນ",
@@ -2825,7 +2827,8 @@
       "answerQuote": "ຄຳຕອບ: “{reply}”",
       "allMine": "ຄຳຕິຊົມທັງໝົດຂອງຂ້ອຍ",
       "fresh": "ໃໝ່",
-      "retry": "ລອງອີກຄັ້ງ"
+      "retry": "ລອງອີກຄັ້ງ",
+      "needWords": "ກະລຸນາຂຽນສອງສາມຄຳກ່ອນ."
     },
     "deleteInstance": {
       "delete": "ລຶບຊຸດເກມ",
@@ -3701,7 +3704,8 @@
       "fonts": "ຟອນ: Public Sans, Golos Text ແລະ Noto Sans, ພາຍໃຕ້ສັນຍາອະນຸຍາດ SIL Open Font License 1.1",
       "gameLicenses": "ສັນຍາອະນຸຍາດຂອງໄລບຣາຣີເກມໃນໂທລະສັບນີ້",
       "gameVersions": "ລຸ້ນ ແລະ ຊອດໂຄດ",
-      "versionLine": "ລຸ້ນ {version}, {profile, select, debug {ສະບັບດີບັກ} other {ສະບັບເຜີຍແຜ່}}"
+      "versionLine": "ລຸ້ນ {version}, {profile, select, debug {ສະບັບດີບັກ} other {ສະບັບເຜີຍແຜ່}}",
+      "discord": "Discord ຂອງພວກເຮົາ"
     },
     "foundation": {
       "body": "ເຈົ້າສາມາດຕິດຕັ້ງ, ສ້ອມແປງ ແລະ ເປີດເກມໄດ້. ຖ້າບໍ່ມີບັນຊີ Microsoft, ເກມຈະເປີດເປັນ Minecraft ລຸ້ນທົດລອງຫຼິ້ນ ເຖິງວ່າເຈົ້າຈະເຂົ້າສູ່ລະບົບດ້ວຍບັນຊີລັນເຊີແລ້ວກໍຕາມ."
@@ -7539,7 +7543,8 @@
       },
       "legal": "ການໃຊ້ລັນເຊີໝາຍເຖິງເຈົ້າຍອມຮັບ:",
       "terms": "ເງື່ອນໄຂການໃຊ້ງານ",
-      "privacy": "ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວ"
+      "privacy": "ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວ",
+      "packsLoading": "ກຳລັງໂຫຼດລາຍການ…"
     },
     "moveToApplications": {
       "title": "ຍ້າຍລັນເຊີໄປ Applications ບໍ?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "ໃຫຍ່",
         "pointerSpeed": "ຄວາມໄວຕົວຊີ້, %",
         "pointerSnap": "ດຶງຕົວຊີ້ເຂົ້າຊ່ອງ",
-        "pointerHint": "ເລື່ອນນິ້ວແລ້ວຕົວຊີ້ຈະຕາມໄປ. ແຕະເພື່ອຄລິກ ກົດຄ້າງເພື່ອຍົກຂຶ້ນ"
+        "pointerHint": "ເລື່ອນນິ້ວແລ້ວຕົວຊີ້ຈະຕາມໄປ. ແຕະເພື່ອຄລິກ ກົດຄ້າງເພື່ອຍົກຂຶ້ນ",
+        "captions": "ຂໍ້ຄວາມເທິງປຸ່ມ"
       },
       "phoneGamepad": {
         "title": "ຈອຍເກມ",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "ລັນເຊີນີ້ເກັບຂໍ້ມູນໄວ້ໃນໂຟນເດີ launcher-data ທີ່ຢູ່ຂ້າງກັນ.\nກະລຸນາລຶບໄຟລ໌ນີ້ເພື່ອກັບໄປໃຊ້ໂຟນເດີຂໍ້ມູນຂອງຜູ້ໃຊ້ອີກຄັ້ງ.\n",
         "diagnosticsReadme": "ຊຸດຂໍ້ມູນວິນິດໄສບັນຫາລັນເຊີ\n\nຂໍ້ມູນທີ່ລວມໄວ້:\n- summary.json: ລຸ້ນລັນເຊີ, ລະບົບປະຕິບັດການ, ການຕັ້ງຄ່າ, ລຸ້ນແລະສະພາບຂອງຊຸດເກມ,\n  ຜົນການດຳເນີນງານແລະການເປີດເກມຫຼ້າສຸດ, ແຈ້ງເຕືອນກ່ຽວກັບບ່ອນເກັບຂໍ້ມູນ, ສະຖານະບັນຊີ (ບໍ່ມີຂໍ້ມູນໂປຣໄຟລ໌).\n- jobs.json: ຜົນການຕິດຕັ້ງແລະສ້ອມແປງ (ບໍ່ມີແຜນການຫຼືລາຍຊື່ໄຟລ໌).\n- runs/{run}/output*.log: ຂໍ້ຄວາມທີ່ເກມສົ່ງອອກມາໃນການເປີດຫຼ້າສຸດ ທີ່ລັນເຊີບັນທຶກໄວ້;\n  ຖ້າເກມປິດຕົວເອງ ຈະມີ diagnosis.json (ຄຳອະທິບາຍ), crash-report.txt ແລະ\n  jvm-error.log ນຳ (ສຳເນົາໄຟລ໌ລາຍງານເກມຂັດຂ້ອງທີ່ປິດບັງຂໍ້ມູນສ່ວນຕົວແລ້ວ).\n- launcher.log: ສ່ວນທ້າຍຂອງບັນທຶກລັນເຊີເອງ.\n- launcher-crashes/*.json: ບັນຫາຂອງລັນເຊີເອງ (ຂໍ້ຜິດພາດ, ຄ້າງ, ປິດຕົວຜິດປົກກະຕິ).\n\nຂໍ້ມູນທີ່ບໍ່ລວມໄວ້ເດັດຂາດ: ຂໍ້ມູນບັນຊີ, ໂທເຄັນເຂົ້າສູ່ລະບົບ, ໄຟລ໌ອາກິວເມັນສຳລັບເປີດເກມ, ບັນທຶກ\nການຕິດຕັ້ງ, ໂລກ, ພາບໜ້າຈໍ, ການຕັ້ງຄ່າເກມ ຫຼືໄຟລ໌ອື່ນໃດຈາກໂຟນເດີເກມ.\nເສັ້ນທາງໄປຫາໂຟນເດີຫຼັກຂອງຜູ້ໃຊ້ແລະໂຟນເດີຂໍ້ມູນລັນເຊີຖືກຫຍໍ້ໃຫ້ສັ້ນລົງ; ຄ່າທີ່ຄ້າຍກັບໂທເຄັນຖືກແທນດ້ວຍ\n{redacted}. ກະລຸນາກວດເບິ່ງໄຟລ໌ກ່ອນສົ່ງໃຫ້ຜູ້ອື່ນ.\n"
+      },
+      "customJava": {
+        "title": "ເປີດໃຊ້ Java ນີ້ບໍ?",
+        "intro": "ລັນເຊີຈະເປີດໂປຣແກຣມນີ້ທຸກຄັ້ງທີ່ທ່ານຫຼິ້ນ «{name}».",
+        "warning": "ຖ້າທ່ານບໍ່ໄດ້ເປັນຜູ້ປ້ອນເສັ້ນທາງນີ້ ໃຫ້ກົດ «ຍົກເລີກ».",
+        "run": "ເປີດໃຊ້",
+        "cancel": "ຍົກເລີກ"
       }
     },
     "accountSafety": {
@@ -8978,7 +8991,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "ໂລກທີ່ໃຫຍ່ກວ່າ 1 GB ຈະຍ້າຍໄດ້ກໍຕໍ່ເມື່ອໂທລະສັບ ແລະ ຄອມພິວເຕີເຊື່ອມຕໍ່ Wi-Fi ດຽວກັນ. ເອົາເຄື່ອງໝາຍຖືກອອກຈາກໂລກ ຫຼື ເຊື່ອມຕໍ່ Wi-Fi ດຽວກັນແລ້ວສະແກນລະຫັດອີກຄັ້ງ.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "ການຫຼິ້ນໂລກກັບໝູ່ຕ້ອງໃຊ້ບັນຊີ Microsoft ທີ່ຊື້ Minecraft ແລ້ວ. ໃຫ້ເຂົ້າສູ່ລະບົບໃນລັນເຊີດ້ວຍບັນຊີນັ້ນໜຶ່ງຄັ້ງ.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "ຍັງໃຊ້ໂລກທີ່ມີມອດ {loader} ກັບ Minecraft {version} ບໍ່ໄດ້.",
-    "Write a bit more. Your message needs at least 20 characters.": "ຂຽນເພີ່ມອີກໜ້ອຍ: ຂໍ້ຄວາມຕ້ອງມີຢ່າງໜ້ອຍ 20 ຕົວອັກສອນ.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "ປ້ອນເສັ້ນທາງເຕັມຂອງໂປຣແກຣມ ຫຼື ພຽງແຕ່ຊື່ຂອງມັນ ຖ້າມັນຢູ່ໃນ PATH.",
     "Writing a cache file": "ກຳລັງບັນທຶກໄຟລ໌ແຄຊ",
     "Writing the modpack": "ກຳລັງບັນທຶກມອດແພັກ",
@@ -9659,6 +9671,9 @@
     "Copying a file of the installation": "ກຳລັງສຳເນົາໄຟລ໌ຂອງຊຸດເກມ",
     "Copying the installation's settings": "ກຳລັງສຳເນົາການຕັ້ງຄ່າຂອງຊຸດເກມ",
     "Copying the jar mods": "ກຳລັງສຳເນົາມອດ jar",
-    "Copying the world": "ກຳລັງສຳເນົາໂລກ"
+    "Copying the world": "ກຳລັງສຳເນົາໂລກ",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Java ນີ້ຢູ່ໃນໂຟນເດີຂອງຊຸດເກມ ເຊິ່ງເກມອາດປ່ຽນແທນມັນໄດ້. ໃຫ້ເລືອກ Java ຈາກບ່ອນອື່ນ.",
+    "This Java wasn’t started.": "ຍັງບໍ່ໄດ້ເປີດໃຊ້ Java ນີ້.",
+    "Write a few words first.": "ຂຽນຈັກສອງສາມຄຳກ່ອນ."
   }
 }

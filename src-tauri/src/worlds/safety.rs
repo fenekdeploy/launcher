@@ -96,10 +96,11 @@ pub(crate) fn files_of(dir: &Path) -> LauncherResult<(Vec<store::Found>, u64)> {
             "This world has too many files.",
         ));
     }
-    let bytes = files.iter().map(|(_, _, m)| m.len()).sum::<u64>();
-    if bytes > MAX_BYTES {
-        return Err(LauncherError::invalid_input("This world is too big."));
-    }
+    let bytes = files
+        .iter()
+        .try_fold(0u64, |sum, (_, _, m)| sum.checked_add(m.len()))
+        .filter(|bytes| *bytes <= MAX_BYTES)
+        .ok_or_else(|| LauncherError::invalid_input("This world is too big."))?;
     Ok((files, bytes))
 }
 
@@ -405,17 +406,12 @@ const ICON_SIDE: u32 = 256;
 /// written again as plain RGBA, so only the pixels of a small PNG reach the
 /// page. None when it is missing, a link, too big or not such a PNG.
 pub(crate) fn save_icon(dir: &Path) -> Option<String> {
-    let path = dir.join("icon.png");
-    let meta = fs::symlink_metadata(&path).ok()?;
-    if !meta.is_file() || meta.len() > ICON_BYTES {
+    // Opened once, through no link and never waiting on a pipe.
+    let file = super::saves::open_in(dir, Path::new("icon.png")).ok()??;
+    if file.metadata().ok()?.len() > ICON_BYTES {
         return None;
     }
-    let mut bytes = Vec::new();
-    fs::File::open(&path)
-        .ok()?
-        .take(ICON_BYTES + 1)
-        .read_to_end(&mut bytes)
-        .ok()?;
+    let bytes = crate::storage::plain::read_start(file, ICON_BYTES + 1).ok()?;
     if bytes.len() as u64 > ICON_BYTES {
         return None;
     }
@@ -560,15 +556,8 @@ pub fn import(
     save: &str,
     name: &str,
 ) -> LauncherResult<WorldFile> {
-    if !store::valid_world_name(save) {
-        return Err(LauncherError::invalid_input("This world name is invalid."));
-    }
-    let source = root.game_dir(instance.id).join("saves").join(save);
-    if !source.join("level.dat").is_file() {
-        return Err(LauncherError::invalid_input(
-            "This folder isn’t a Minecraft world.",
-        ));
-    }
+    // A real world folder, reached through no link the game left.
+    let source = super::saves::world_dir(&root.game_dir(instance.id), save)?;
     let (files, bytes) = files_of(&source)?;
     ensure_space(&root.worlds_dir(), bytes)?;
     let mut created = world::create(root, name, &instance.version_id, WorldSettings::default())?;
@@ -606,17 +595,11 @@ pub fn copy_save(
     save: &str,
     to: InstanceId,
 ) -> LauncherResult<String> {
-    if !store::valid_world_name(save) || from == to {
+    if from == to {
         return Err(LauncherError::invalid_input("This world name is invalid."));
     }
-    let source = root.game_dir(from).join("saves").join(save);
-    let meta = fs::symlink_metadata(&source)
-        .map_err(|e| LauncherError::from_io(&e, "Reading the world"))?;
-    if !meta.is_dir() || !source.join("level.dat").is_file() {
-        return Err(LauncherError::invalid_input(
-            "This folder isn’t a Minecraft world.",
-        ));
-    }
+    // A real world folder, reached through no link the game left.
+    let source = super::saves::world_dir(&root.game_dir(from), save)?;
     let saves = root.game_dir(to).join("saves");
     if fs::symlink_metadata(&saves).is_ok_and(|m| !m.is_dir()) {
         return Err(LauncherError::invalid_input(
@@ -672,8 +655,11 @@ pub(crate) fn copy_files(files: &[store::Found], target: &Path) -> LauncherResul
             fs::create_dir_all(parent)
                 .map_err(|e| LauncherError::from_io(&e, "Importing the world"))?;
         }
-        let mut input =
-            fs::File::open(full).map_err(|e| LauncherError::from_io(&e, "Reading the world"))?;
+        // One byte past the listed size tells a file that grew: no more is copied.
+        let mut input = full
+            .open()
+            .map_err(|e| LauncherError::from_io(&e, "Reading the world"))?
+            .take(meta.len().saturating_add(1));
         let mut output = fs::File::create(&destination)
             .map_err(|e| LauncherError::from_io(&e, "Importing the world"))?;
         let copied = std::io::copy(&mut input, &mut output)
@@ -770,8 +756,11 @@ fn write_zip(
         let entry = options.large_file(meta.len() > u64::from(u32::MAX));
         zip.start_file(format!("{SAVE}/{relative}"), entry)
             .map_err(zipped)?;
-        let mut input =
-            fs::File::open(full).map_err(|e| LauncherError::from_io(&e, "Reading the world"))?;
+        // No more than the listed size, which the zip entry was opened for.
+        let mut input = full
+            .open()
+            .map_err(|e| LauncherError::from_io(&e, "Reading the world"))?
+            .take(meta.len());
         loop {
             let n = input
                 .read(&mut buffer)

@@ -255,8 +255,11 @@ fn the_guard_list_names_every_verified_jar_and_only_allowed_addons() {
         parental.lines().filter(|l| l.starts_with("stub\t")).count(),
         build.patches.len() + build.parental_patches.len()
     );
-    // Never: its error reports, or the official launcher's folder, accounts and process.
+    // Never: its error reports, the official launcher's folder, accounts and process, or
+    // the LibVLC a server's media canvas would have it download and load.
     for point in [
+        "VlcNativeDownloader\tprepareNatives\t",
+        "VlcNativeLoader\tloadVLC\t",
         "DefaultSentryService\tinitialize\t",
         "DefaultSentryService\tcapture\t",
         "DefaultMinecraftLauncherFactory\tcreate\t",

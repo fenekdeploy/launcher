@@ -45,7 +45,9 @@
       "menu": "Menüü",
       "closeMenu": "Sulge menüü",
       "screens": "Jaotised",
-      "back": "Tagasi"
+      "back": "Tagasi",
+      "discord": "Discord",
+      "discordLine": "Vestlus ja abi"
     },
     "earn": {
       "title": "Teeni",
@@ -3046,7 +3048,8 @@
       "answerQuote": "Vastus: „{reply}“",
       "allMine": "Kogu minu tagasiside",
       "fresh": "Uus",
-      "retry": "Proovi uuesti"
+      "retry": "Proovi uuesti",
+      "needWords": "Kirjutage esmalt paar sõna."
     },
     "deleteInstance": {
       "delete": "Kustuta paigaldus",
@@ -3922,7 +3925,8 @@
       "fonts": "Fondid: Public Sans, Golos Text ja Noto Sans, litsentsiga SIL Open Font License 1.1",
       "gameLicenses": "Selle telefoni mänguteekide litsentsid",
       "gameVersions": "Versioonid ja lähtekood",
-      "versionLine": "Versioon {version}, {profile, select, debug {silumisversioon} other {väljalaskeversioon}}"
+      "versionLine": "Versioon {version}, {profile, select, debug {silumisversioon} other {väljalaskeversioon}}",
+      "discord": "Meie Discord"
     },
     "foundation": {
       "body": "Saad mängu paigaldada, parandada ja käivitada. Ilma Microsofti kontota käivitub mäng Minecrafti demoversioonina, isegi kui oled käivitaja kontoga sisse logitud."
@@ -7760,7 +7764,8 @@
       },
       "legal": "Käivitajat kasutades nõustud järgmisega:",
       "terms": "Kasutustingimused",
-      "privacy": "Privaatsuspoliitika"
+      "privacy": "Privaatsuspoliitika",
+      "packsLoading": "Kataloogi laadimine…"
     },
     "moveToApplications": {
       "title": "Teisaldada käivitaja kausta „Rakendused“?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Suur",
         "pointerSpeed": "Kursori kiirus, %",
         "pointerSnap": "Tõmba kursor pesadesse",
-        "pointerHint": "Libistage sõrme ja kursor liigub kaasa. Puudutus: klõps, hoidmine: võta kätte"
+        "pointerHint": "Libistage sõrme ja kursor liigub kaasa. Puudutus: klõps, hoidmine: võta kätte",
+        "captions": "Nuppude tekstid"
       },
       "phoneGamepad": {
         "title": "Mängupult",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "See käivitaja hoiab oma andmeid enda kõrval kaustas launcher-data.\nKustutage see fail, et kasutada taas kasutaja andmekausta.\n",
         "diagnosticsReadme": "Käivitaja diagnostika eksport\n\nArhiiv sisaldab järgmist:\n- summary.json: käivitaja versioon, operatsioonisüsteem, sätted, paigalduste versioonid ja seisund,\n  viimaste toimingute ja käivituste tulemused, salvestusruumi teated, kontode olek (ilma profiiliandmeteta).\n- jobs.json: paigaldamise ja parandamise tulemused (ilma plaanide ja faililoenditeta).\n- runs/{run}/output*.log: käivitaja salvestatud mängu väljund viimastest käivitustest;\n  krahhi korral ka diagnosis.json (selgitus), crash-report.txt ja\n  jvm-error.log (mängu krahhifailide koopiad, millest on tundlikud andmed eemaldatud).\n- launcher.log: käivitaja enda logi lõpp.\n- launcher-crashes/*.json: käivitaja enda tõrked (vead, hangumised, ootamatud sulgumised).\n\nArhiivi ei lisata kunagi: kontokirjeid, sisselogimistõendeid, käivitusargumentide faile,\npaigalduskirjeid, maailmu, kuvatõmmiseid, mängusätteid ega muid mängukaustades olevaid faile.\nKodukausta ja käivitaja andmekausta teed on lühendatud ning tõendeid meenutavad väärtused on asendatud\ntekstiga {redacted}. Kontrollige faile enne nende jagamist.\n"
+      },
+      "customJava": {
+        "title": "Kas käivitada see Java?",
+        "intro": "Käivitaja käivitab selle programmi iga kord, kui mängite paigaldust „{name}“.",
+        "warning": "Kui te ei sisestanud seda teed ise, vajutage „Loobu“.",
+        "run": "Käivita",
+        "cancel": "Loobu"
       }
     },
     "accountSafety": {
@@ -9581,7 +9594,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Üle 1 GB suuruseid maailmu saab üle kanda ainult siis, kui telefon ja arvuti on samas Wi-Fi-võrgus. Eemalda maailma eest linnuke või ühenda seadmed samasse Wi-Fi-võrku ja skanni kood uuesti.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Sõpradega maailmas mängimiseks on vaja Microsofti kontot, millele on ostetud Minecraft. Logi selle kontoga üks kord käivitajasse sisse.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Minecrafti versiooni {version} jaoks pole {loader} modidega maailmad veel saadaval.",
-    "Write a bit more. Your message needs at least 20 characters.": "Kirjuta veidi pikemalt: sõnumis peab olema vähemalt 20 märki.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Sisesta programmi täielik failitee või ainult selle nimi, kui programm on PATH-is.",
     "Writing a cache file": "Vahemälufaili kirjutamine",
     "Writing the modpack": "Modipaki kirjutamine",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "See pole telefonis saadaval.",
     "This isn’t a supported transaction link.": "Seda tehingulinki ei toetata.",
     "This isn’t a supported video link.": "Seda videolinki ei toetata.",
-    "Writing the backup": "Varukoopia kirjutamine"
+    "Writing the backup": "Varukoopia kirjutamine",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "See Java asub paigalduse kaustas, kus mäng saab selle asendada. Valige Java mõnest teisest asukohast.",
+    "This Java wasn’t started.": "Seda Javat pole käivitatud.",
+    "Write a few words first.": "Kirjutage kõigepealt paar sõna."
   }
 }

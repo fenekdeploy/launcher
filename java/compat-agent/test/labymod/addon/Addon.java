@@ -1,6 +1,9 @@
 package addon;
 
-/** An addon under LabyMod's folder: it loads a native library and starts a program. */
+/**
+ * An addon under LabyMod's folder: it loads a native library, starts a program and opens
+ * a library through JNA as LabyMod's media player does.
+ */
 public class Addon {
     public static void run() throws Exception {
         System.out.println("addon ran");
@@ -17,5 +20,6 @@ public class Addon {
         } catch (java.io.IOException e) {
             System.out.println("program not started");
         }
+        media.Player.run();
     }
 }

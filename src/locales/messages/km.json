@@ -45,7 +45,9 @@
       "menu": "ម៉ឺនុយ",
       "closeMenu": "បិទម៉ឺនុយ",
       "screens": "ផ្នែក",
-      "back": "ត្រឡប់ក្រោយ"
+      "back": "ត្រឡប់ក្រោយ",
+      "discord": "Discord",
+      "discordLine": "ជជែក និងជំនួយ"
     },
     "earn": {
       "title": "រកប្រាក់",
@@ -3046,7 +3048,8 @@
       "answerQuote": "ចម្លើយ៖ «{reply}»",
       "allMine": "មតិយោបល់របស់ខ្ញុំទាំងអស់",
       "fresh": "ថ្មី",
-      "retry": "ព្យាយាមម្ដងទៀត"
+      "retry": "ព្យាយាមម្ដងទៀត",
+      "needWords": "សូមសរសេរពីរបីម៉ាត់សិន។"
     },
     "deleteInstance": {
       "delete": "លុបច្បាប់ចម្លងហ្គេម",
@@ -3922,7 +3925,8 @@
       "fonts": "ពុម្ពអក្សរ៖ Public Sans, Golos Text និង Noto Sans ក្រោមអាជ្ញាបណ្ណ SIL Open Font License 1.1",
       "gameLicenses": "អាជ្ញាបណ្ណបណ្ណាល័យហ្គេមលើទូរសព្ទនេះ",
       "gameVersions": "កំណែ និងកូដប្រភព",
-      "versionLine": "កំណែ {version}, {profile, select, debug {សម្រាប់រកកំហុស} other {សម្រាប់ចេញផ្សាយ}}"
+      "versionLine": "កំណែ {version}, {profile, select, debug {សម្រាប់រកកំហុស} other {សម្រាប់ចេញផ្សាយ}}",
+      "discord": "Discord របស់យើង"
     },
     "foundation": {
       "body": "អ្នកអាចដំឡើង ជួសជុល និងបើកហ្គេមបាន។ បើគ្មានគណនី Microsoft ទេ ហ្គេមនឹងបើកជាកំណែសាកល្បងលេង Minecraft ទោះបីជាអ្នកបានចូលគណនីកម្មវិធីបើកហ្គេមក៏ដោយ។"
@@ -7760,7 +7764,8 @@
       },
       "legal": "ការប្រើកម្មវិធីបើកហ្គេមមានន័យថាអ្នកយល់ព្រមនឹង៖",
       "terms": "លក្ខខណ្ឌប្រើប្រាស់",
-      "privacy": "គោលការណ៍ឯកជនភាព"
+      "privacy": "គោលការណ៍ឯកជនភាព",
+      "packsLoading": "កំពុងផ្ទុកបញ្ជី…"
     },
     "moveToApplications": {
       "title": "ផ្លាស់ទីកម្មវិធីបើកហ្គេមទៅ Applications?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "ធំ",
         "pointerSpeed": "ល្បឿនទ្រនិច, %",
         "pointerSnap": "ទាញទ្រនិចទៅប្រអប់ដោយស្វ័យប្រវត្តិ",
-        "pointerHint": "សូមអូសម្រាមដៃ ទ្រនិចនឹងរត់តាម។ ប៉ះដើម្បីចុច ចុចជាប់ដើម្បីលើកយក"
+        "pointerHint": "សូមអូសម្រាមដៃ ទ្រនិចនឹងរត់តាម។ ប៉ះដើម្បីចុច ចុចជាប់ដើម្បីលើកយក",
+        "captions": "អក្សរលើប៊ូតុង"
       },
       "phoneGamepad": {
         "title": "ឧបករណ៍បញ្ជាហ្គេម",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "កម្មវិធីបើកហ្គេមនេះរក្សាទុកទិន្នន័យក្នុងថត launcher-data ដែលនៅក្បែរវា។\nសូមលុបឯកសារនេះ ដើម្បីត្រឡប់ទៅប្រើថតទិន្នន័យរបស់អ្នកប្រើម្នាក់ៗវិញ។\n",
         "diagnosticsReadme": "ទិន្នន័យវិនិច្ឆ័យបញ្ហារបស់កម្មវិធីបើកហ្គេមដែលបាននាំចេញ\n\nឯកសារដែលរួមបញ្ចូល៖\n- summary.json៖ កំណែកម្មវិធីបើកហ្គេម ប្រព័ន្ធប្រតិបត្តិការ ការកំណត់ កំណែនិងស្ថានភាពនៃច្បាប់ចម្លងហ្គេម\n  លទ្ធផលនៃប្រតិបត្តិការនិងការបើកហ្គេមថ្មីៗ សេចក្តីជូនដំណឹងអំពីទំហំផ្ទុក និងស្ថានភាពគណនី (គ្មានទិន្នន័យប្រវត្តិរូប)។\n- jobs.json៖ លទ្ធផលនៃការដំឡើងនិងការជួសជុល (គ្មានផែនការឬបញ្ជីឯកសារ)។\n- runs/{run}/output*.log៖ ទិន្នន័យដែលហ្គេមបញ្ចេញក្នុងការបើកថ្មីៗ ហើយត្រូវបានកម្មវិធីបើកហ្គេមកត់ត្រាទុក។\n  បើហ្គេមគាំង ក៏មាន diagnosis.json (ការពន្យល់) crash-report.txt និង\n  jvm-error.log (ច្បាប់ចម្លងឯកសារគាំងរបស់ហ្គេមដែលបានលុបព័ត៌មានឯកជនចេញ)។\n- launcher.log៖ ផ្នែកចុងក្រោយនៃកំណត់ហេតុរបស់កម្មវិធីបើកហ្គេមផ្ទាល់។\n- launcher-crashes/*.json៖ បញ្ហារបស់កម្មវិធីបើកហ្គេមផ្ទាល់ (កំហុស ការគាំង និងការបិទមិនប្រក្រតី)។\n\nមិនរួមបញ្ចូលជាដាច់ខាត៖ កំណត់ត្រាគណនី ថូខិនចូលគណនី ឯកសារអាគុយម៉ង់បើកហ្គេម កំណត់ត្រាដំឡើង\nពិភពលោក រូបថតអេក្រង់ ការកំណត់ហ្គេម ឬឯកសារផ្សេងទៀតពីថតហ្គេម។\nផ្លូវទៅកាន់ថតផ្ទាល់ខ្លួននិងថតទិន្នន័យកម្មវិធីបើកហ្គេមត្រូវបានកាត់ឱ្យខ្លី ហើយតម្លៃដែលមើលទៅដូចថូខិនត្រូវបានជំនួសដោយ\n{redacted}។ សូមពិនិត្យឯកសារទាំងនេះមុនពេលចែករំលែក។\n"
+      },
+      "customJava": {
+        "title": "ដំណើរការ Java នេះ?",
+        "intro": "កម្មវិធីបើកហ្គេមនឹងដំណើរការកម្មវិធីនេះ រាល់ពេលអ្នកលេង «{name}»។",
+        "warning": "បើអ្នកមិនមែនជាអ្នកបញ្ចូលផ្លូវនេះទេ សូមចុច «បោះបង់»។",
+        "run": "ដំណើរការ",
+        "cancel": "បោះបង់"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "ពិភពលោកដែលធំជាង 1 GB អាចផ្ទេរបានតែពេលទូរសព្ទ និងកុំព្យូទ័រភ្ជាប់ទៅបណ្ដាញ Wi-Fi តែមួយប៉ុណ្ណោះ។ សូមដកធីកពីពិភពលោក ឬភ្ជាប់ទៅបណ្ដាញ Wi-Fi តែមួយ រួចស្កេនកូដម្ដងទៀត។",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "ដើម្បីលេងពិភពលោកជាមួយមិត្តភក្ដិ អ្នកត្រូវមានគណនី Microsoft ដែលបានទិញ Minecraft។ សូមចូលគណនីនោះក្នុងកម្មវិធីបើកហ្គេមមួយដង។",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "ពិភពលោកដែលមានម៉ូដ {loader} មិនទាន់អាចប្រើបានសម្រាប់ Minecraft {version} ទេ។",
-    "Write a bit more. Your message needs at least 20 characters.": "សូមសរសេរបន្ថែមបន្តិច៖ សារត្រូវមានយ៉ាងតិច 20 តួអក្សរ។",
     "Enter the program’s full path, or just its name if it’s on PATH.": "សូមបញ្ចូលផ្លូវពេញទៅកាន់កម្មវិធី ឬបញ្ចូលតែឈ្មោះកម្មវិធី បើវាមាននៅក្នុង PATH។",
     "Writing a cache file": "កំពុងសរសេរឯកសារឃ្លាំងសម្ងាត់",
     "Writing the modpack": "កំពុងសរសេរកញ្ចប់ម៉ូដ",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "មិនអាចប្រើមុខងារនេះនៅលើទូរសព្ទបានទេ។",
     "This isn’t a supported transaction link.": "តំណប្រតិបត្តិការនេះមិនត្រូវបានគាំទ្រទេ។",
     "This isn’t a supported video link.": "តំណវីដេអូនេះមិនត្រូវបានគាំទ្រទេ។",
-    "Writing the backup": "កំពុងរក្សាទុកច្បាប់ចម្លងបម្រុងទុក"
+    "Writing the backup": "កំពុងរក្សាទុកច្បាប់ចម្លងបម្រុងទុក",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Java នេះស្ថិតនៅក្នុងថតច្បាប់ចម្លងហ្គេម ដែលហ្គេមអាចជំនួសវាបាន។ សូមជ្រើស Java ពីទីតាំងផ្សេង។",
+    "This Java wasn’t started.": "មិនបានដំណើរការ Java នេះទេ។",
+    "Write a few words first.": "សូមសរសេរពីរបីពាក្យសិន។"
   }
 }

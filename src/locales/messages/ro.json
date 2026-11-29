@@ -45,7 +45,9 @@
       "menu": "Meniu",
       "closeMenu": "Închide meniul",
       "screens": "Secțiuni",
-      "back": "Înapoi"
+      "back": "Înapoi",
+      "discord": "Discord",
+      "discordLine": "Chat și ajutor"
     },
     "earn": {
       "title": "Câștigă",
@@ -3046,7 +3048,8 @@
       "answerQuote": "Răspuns: „{reply}”",
       "allMine": "Toate recenziile mele",
       "fresh": "Nouă",
-      "retry": "Reîncearcă"
+      "retry": "Reîncearcă",
+      "needWords": "Scrie mai întâi câteva cuvinte."
     },
     "deleteInstance": {
       "delete": "Șterge instalarea",
@@ -3922,7 +3925,8 @@
       "fonts": "Fonturi: Public Sans, Golos Text și Noto Sans, sub licența SIL Open Font License 1.1",
       "gameLicenses": "Licențele bibliotecilor jocului de pe acest telefon",
       "gameVersions": "Versiuni și surse",
-      "versionLine": "Versiunea {version}, {profile, select, debug {compilare de depanare} other {compilare finală}}"
+      "versionLine": "Versiunea {version}, {profile, select, debug {compilare de depanare} other {compilare finală}}",
+      "discord": "Discordul nostru"
     },
     "foundation": {
       "body": "Poți instala, repara și porni jocul. Fără un cont Microsoft, jocul pornește în versiunea demo Minecraft, chiar dacă ești conectat cu un cont de Launcher."
@@ -7760,7 +7764,8 @@
       },
       "legal": "Folosind Launcherul, accepți:",
       "terms": "Condițiile de utilizare",
-      "privacy": "Politica de confidențialitate"
+      "privacy": "Politica de confidențialitate",
+      "packsLoading": "Se încarcă catalogul…"
     },
     "moveToApplications": {
       "title": "Muți Launcherul în Aplicații?",
@@ -8527,9 +8532,9 @@
         "hertz": "Hz",
         "rateHot": "Acum 60 Hz: telefonul s-a încins",
         "rateSaver": "Acum 60 Hz: economisirea bateriei",
-        "ratePhone": "Acum {hz} Hz: așa a decis telefonul",
+        "ratePhone": "Acum {hz} Hz: setat de telefon",
         "rateHow": "Cum se activează",
-        "rateHowLead": "Launcherul cere telefonului {asked} Hz, dar telefonul menține jocul la {now}. Puteți schimba acest lucru din setările telefonului:",
+        "rateHowLead": "Launcherul cere telefonului {asked} Hz, dar telefonul menține jocul la {now}. Poți schimba acest lucru din setările telefonului:",
         "rateHowStepOpen": "Deschideți setările ecranului cu butonul de mai jos.",
         "rateHowStepFind": "Căutați „{setting}”.",
         "rateHowStepChoose": "Alegeți „{choice}” și reveniți la joc.",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Mare",
         "pointerSpeed": "Viteza cursorului, %",
         "pointerSnap": "Aliniere la căsuțe",
-        "pointerHint": "Glisați degetul, iar cursorul îl urmează. Atingeți pentru clic, țineți apăsat pentru a lua un obiect"
+        "pointerHint": "Glisați degetul, iar cursorul îl urmează. Atingeți pentru clic, țineți apăsat pentru a lua un obiect",
+        "captions": "Etichetele butoanelor"
       },
       "phoneGamepad": {
         "title": "Gamepad",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Acest Launcher își păstrează datele în folderul launcher-data de lângă el.\nȘtergeți acest fișier pentru a folosi din nou folderul de date al utilizatorului.\n",
         "diagnosticsReadme": "Export de diagnostic al Launcherului\n\nArhiva include:\n- summary.json: versiunea Launcherului, sistemul de operare, setările, versiunile și starea instalărilor,\n  rezultatele ultimelor operații și porniri, notificările privind stocarea, starea conturilor (fără date de profil).\n- jobs.json: rezultatele instalărilor și reparațiilor (fără planuri sau liste de fișiere).\n- runs/{run}/output*.log: mesajele jocului înregistrate de Launcher la cele mai recente porniri;\n  după o închidere neașteptată, și diagnosis.json (explicația), crash-report.txt și\n  jvm-error.log (copii ale fișierelor de eroare ale jocului, cu datele sensibile eliminate).\n- launcher.log: ultima parte a jurnalului propriu al Launcherului.\n- launcher-crashes/*.json: problemele Launcherului (erori, blocări, închideri anormale).\n\nNu se includ niciodată: înregistrările conturilor, tokenurile de autentificare, fișierele cu argumente de pornire,\nînregistrările instalărilor, lumile, capturile de ecran, setările jocului sau orice alte fișiere din folderele jocului.\nCăile către folderul personal și folderul de date al Launcherului sunt scurtate; valorile care seamănă cu tokenuri sunt înlocuite cu\n{redacted}. Verificați fișierele înainte de a le trimite.\n"
+      },
+      "customJava": {
+        "title": "Rulezi această Java?",
+        "intro": "Launcherul va rula acest program de fiecare dată când joci „{name}”.",
+        "warning": "Dacă nu tu ai introdus această cale, apasă pe „Anulează”.",
+        "run": "Rulează",
+        "cancel": "Anulează"
       }
     },
     "accountSafety": {
@@ -8662,7 +8675,8 @@
       "signOutMineHint": "Vă puteți recupera contul de pe el dacă uitați parola",
       "signOutShared": "Comun sau de la școală",
       "signOutSharedPhone": "Telefonul altcuiva",
-      "signOutSharedHint": "Îl vom uita, ca nimeni să nu vă poată recupera contul de pe el"
+      "signOutSharedHint": "Îl vom uita, ca nimeni să nu vă poată recupera contul de pe el",
+      "askStop": "Oprește, nu sunt eu"
     }
   },
   "errors": {
@@ -9580,7 +9594,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Lumile mai mari de 1 GB pot fi transferate doar când telefonul și calculatorul sunt conectate la aceeași rețea Wi-Fi. Debifează lumea sau conectează-te la aceeași rețea Wi-Fi și scanează din nou codul.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Pentru lumile cu prietenii ai nevoie de un cont Microsoft pe care ai cumpărat Minecraft. Conectează-te o dată cu el în Launcher.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Lumile cu moduri {loader} nu sunt încă disponibile pentru Minecraft {version}.",
-    "Write a bit more. Your message needs at least 20 characters.": "Scrie puțin mai mult: mesajul trebuie să aibă cel puțin 20 de caractere.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Scrie calea completă către program sau doar numele lui, dacă se află în PATH.",
     "Writing a cache file": "Se scrie un fișier cache",
     "Writing the modpack": "Se scrie modpackul",
@@ -9658,6 +9671,9 @@
     "This is not available on a phone.": "Această funcție nu este disponibilă pe telefon.",
     "This isn’t a supported transaction link.": "Acest link către o tranzacție nu este acceptat.",
     "This isn’t a supported video link.": "Acest link către un videoclip nu este acceptat.",
-    "Writing the backup": "Se scrie backupul"
+    "Writing the backup": "Se scrie backupul",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Această versiune Java se află în folderul unei instalări, unde jocul o poate modifica. Alege una din altă parte.",
+    "This Java wasn’t started.": "Această versiune Java nu a fost pornită.",
+    "Write a few words first.": "Scrie mai întâi câteva cuvinte."
   }
 }

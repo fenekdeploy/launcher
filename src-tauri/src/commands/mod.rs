@@ -920,37 +920,171 @@ pub fn rename_instance(
     state.rename_instance(request)
 }
 
-/// Starts a Java program and tells how it suits an installed version.
+/// Java programs the player chose themself: picked in the native file dialog, said yes
+/// to in the native question, or already saved for an installation. Nothing the window
+/// sends confirms one: the launcher starts it outside the sandbox.
+static CONFIRMED_JAVA: std::sync::LazyLock<
+    std::sync::Mutex<std::collections::HashSet<std::path::PathBuf>>,
+> = std::sync::LazyLock::new(Default::default);
+
+fn confirmed_java() -> std::sync::MutexGuard<'static, std::collections::HashSet<std::path::PathBuf>>
+{
+    CONFIRMED_JAVA
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+/// The longest typed Java path the question shows; a longer one would push the
+/// warning off the dialog, so it is refused like a path with hidden characters.
+const JAVA_PATH_SHOWN_MAX: usize = 1024;
+
+/// Held while the Java question is on screen.
+struct JavaQuestion;
+
+static JAVA_QUESTION_OPEN: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+
+impl JavaQuestion {
+    fn open() -> Option<Self> {
+        use std::sync::atomic::Ordering;
+        JAVA_QUESTION_OPEN
+            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+            .is_ok()
+            .then_some(Self)
+    }
+}
+
+impl Drop for JavaQuestion {
+    fn drop(&mut self) {
+        JAVA_QUESTION_OPEN.store(false, std::sync::atomic::Ordering::Release);
+    }
+}
+
+fn java_not_started() -> crate::error::LauncherError {
+    crate::error::LauncherError::new(
+        crate::error::ErrorCode::OperationCancelled,
+        "This Java wasn’t started.",
+    )
+}
+
+/// Asks the player, in a native dialog, before a typed Java path is ever started
+/// a path from the file picker or one already saved needs no question. An
+/// error when the player says no or the path holds characters that could hide part
+/// of it.
+async fn confirm_java<R: Runtime>(
+    app: &AppHandle<R>,
+    instance_id: crate::storage::paths::InstanceId,
+    path: &std::path::Path,
+) -> LauncherResult<()> {
+    use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
+    let state = app.state::<AppState>();
+    let instance = state.instance(instance_id);
+    let saved = instance
+        .as_ref()
+        .and_then(|i| i.custom_java.as_ref())
+        .is_some_and(|c| c.path == path);
+    if saved || confirmed_java().contains(path) {
+        return Ok(());
+    }
+    let shown = path.to_str().filter(|p| {
+        p.chars().count() <= JAVA_PATH_SHOWN_MAX && !p.chars().any(crate::launch::advanced::hidden)
+    });
+    let Some(shown) = shown else {
+        return Err(crate::error::LauncherError::invalid_input(
+            "Enter the full path to Java.",
+        ));
+    };
+    let language = state.settings().language.as_str().to_owned();
+    let name: String = instance
+        .map(|i| i.display_name)
+        .unwrap_or_default()
+        .chars()
+        .filter(|c| !crate::launch::advanced::hidden(*c))
+        .take(64)
+        .collect();
+    let lang = crate::i18n::tag(&language);
+    // One question at a time: a window that asks again and again gets a refusal, not
+    // a pile of dialogs that teaches the player to press "Run it".
+    let Some(_asking) = JavaQuestion::open() else {
+        return Err(java_not_started());
+    };
+    let message = format!(
+        "{}\n\n{shown}\n\n{}",
+        crate::i18n::fmt(
+            lang,
+            "customJava.intro",
+            &[("name", crate::i18n::Arg::Text(&name))]
+        ),
+        crate::i18n::t(lang, "customJava.warning"),
+    );
+    #[cfg_attr(mobile, allow(unused_mut))]
+    let mut dialog = app
+        .dialog()
+        .message(message)
+        .title(crate::i18n::t(lang, "customJava.title"))
+        .kind(MessageDialogKind::Warning)
+        .buttons(MessageDialogButtons::OkCancelCustom(
+            crate::i18n::t(lang, "customJava.run").to_owned(),
+            crate::i18n::t(lang, "customJava.cancel").to_owned(),
+        ));
+    #[cfg(desktop)]
+    if let Some(window) = app.get_webview_window("main") {
+        dialog = dialog.parent(&window);
+    }
+    let yes = tauri::async_runtime::spawn_blocking(move || dialog.blocking_show())
+        .await
+        .unwrap_or(false);
+    if !yes {
+        return Err(java_not_started());
+    }
+    confirmed_java().insert(path.to_path_buf());
+    state
+        .console()
+        .info("Your own Java: a typed path confirmed by the player");
+    Ok(())
+}
+
+/// Starts a Java program and tells how it suits an installed version; a typed
+/// path is confirmed in a native dialog first.
 #[tauri::command]
-pub async fn check_java(
+pub async fn check_java<R: Runtime>(
+    app: AppHandle<R>,
     state: State<'_, AppState>,
     payload: CheckJavaPayload,
 ) -> LauncherResult<crate::runtime::custom::JavaCheck> {
     let (major, arch) = state.required_java(payload.instance_id)?;
-    probe_java(payload.path, major, arch).await
+    confirm_java(&app, payload.instance_id, &payload.path).await?;
+    let instances = state.require_data_root()?.instances_dir();
+    probe_java(payload.path, instances, major, arch).await
 }
 
 async fn probe_java(
     path: std::path::PathBuf,
+    instances: std::path::PathBuf,
     major: u16,
     arch: crate::storage::paths::TargetArch,
 ) -> LauncherResult<crate::runtime::custom::JavaCheck> {
-    tauri::async_runtime::spawn_blocking(move || crate::runtime::custom::check(&path, major, arch))
-        .await
-        .map_err(|_| crate::error::LauncherError::internal("A Java check stopped unexpectedly."))?
+    tauri::async_runtime::spawn_blocking(move || {
+        crate::runtime::custom::check(&path, &instances, major, arch)
+    })
+    .await
+    .map_err(|_| crate::error::LauncherError::internal("A Java check stopped unexpectedly."))?
 }
 
 /// Chooses an installation's Java and JVM options. A custom Java is
 /// checked again here; its warnings must have been accepted.
 #[tauri::command]
-pub async fn set_instance_java(
+pub async fn set_instance_java<R: Runtime>(
+    app: AppHandle<R>,
     state: State<'_, AppState>,
     request: MutationRequest<SetInstanceJavaPayload>,
 ) -> LauncherResult<InstanceSummary> {
     let check = match &request.payload.java {
         JavaChoice::Custom { path } => {
             let (major, arch) = state.required_java(request.payload.instance_id)?;
-            Some(probe_java(path.clone(), major, arch).await?)
+            confirm_java(&app, request.payload.instance_id, path).await?;
+            let instances = state.require_data_root()?.instances_dir();
+            Some(probe_java(path.clone(), instances, major, arch).await?)
         }
         JavaChoice::Managed { .. } => None,
     };
@@ -1569,9 +1703,14 @@ pub async fn pick_java_file<R: Runtime>(
     })
     .await
     .map_err(|_| crate::error::LauncherError::internal("Couldn’t open the file picker."))?;
-    Ok(picked
+    // Chosen in the native picker: confirmed by the player.
+    let picked = picked
         .and_then(|p| p.into_path().ok())
-        .and_then(|p| p.to_str().map(str::to_owned)))
+        .and_then(|p| p.to_str().map(str::to_owned));
+    if let Some(path) = &picked {
+        confirmed_java().insert(std::path::PathBuf::from(path));
+    }
+    Ok(picked)
 }
 
 #[tauri::command(async)]
@@ -2674,7 +2813,10 @@ pub(crate) fn show_folder<R: Runtime>(
         ));
     }
     #[cfg(target_os = "macos")]
-    let opened = app.opener().reveal_item_in_dir(dir).map_err(|_| ());
+    let opened = {
+        let _ = by_game;
+        app.opener().reveal_item_in_dir(dir).map_err(|_| ())
+    };
     #[cfg(target_os = "linux")]
     let opened = file_manager_shows(dir).or_else(|()| {
         if by_game {
@@ -4169,11 +4311,7 @@ pub async fn launcher_account_sign_out<R: Runtime>(app: AppHandle<R>, forget: Op
     account
         .sign_out(&app.state::<AppState>(), forget == Some(true))
         .await;
-    // Sync's state and the cloud sign-in belong to the account that left.
-    let sync = Arc::clone(&app.state::<Arc<crate::account_sync::service::AccountSync>>());
-    sync.forget_here(&app).await;
-    friends(&app).wake();
-    skins(&app).forget();
+    crate::launcher_account::account_left(&app).await;
 }
 
 /// Debug builds only: the phone lab signs in its test account with a refresh token
@@ -10209,7 +10347,7 @@ pub async fn mods_needed_by<R: Runtime>(
         let game = root.game_dir(instance_id);
         let found = tauri::async_runtime::spawn_blocking(move || {
             use crate::worlds::blocks;
-            let ids = blocks::jar_ids(&game.join(&path));
+            let ids = blocks::jar_ids(&game, std::path::Path::new(&path));
             let deadline = std::time::Instant::now() + blocks::BUDGET;
             blocks::worlds_holding(&game.join("saves"), &ids, deadline)
         })
@@ -12763,7 +12901,7 @@ pub fn worlds_console_send<R: Runtime>(
 
 /// Shows a world kept here in the file manager: its save, or its folder
 /// before the first game.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn worlds_open_folder<R: Runtime>(
     app: AppHandle<R>,
     state: State<'_, AppState>,
@@ -13233,6 +13371,36 @@ pub async fn worlds_play<R: Runtime>(
 #[cfg(test)]
 mod tests {
     use super::{export_file_name, window_title};
+
+    /// The question before a typed Java path is started has its words in both original
+    /// languages, and a picked path counts as the player's own choice.
+    #[test]
+    fn the_java_question_has_its_words_and_a_picked_path_is_confirmed() {
+        for language in ["en", "ru"] {
+            for key in ["title", "warning", "run", "cancel"] {
+                assert!(!crate::i18n::t(language, &format!("customJava.{key}")).is_empty());
+            }
+            let intro = crate::i18n::fmt(
+                language,
+                "customJava.intro",
+                &[("name", crate::i18n::Arg::Text("Survival"))],
+            );
+            assert!(intro.contains("Survival"), "{intro}");
+        }
+        let picked = std::path::PathBuf::from("/picked/by/the/player/java");
+        assert!(!super::confirmed_java().contains(&picked));
+        super::confirmed_java().insert(picked.clone());
+        assert!(super::confirmed_java().contains(&picked));
+    }
+
+    /// Only one Java question is on screen at a time, and closing it lets the next one in.
+    #[test]
+    fn only_one_java_question_is_open_at_a_time() {
+        let first = super::JavaQuestion::open().expect("no question is open yet");
+        assert!(super::JavaQuestion::open().is_none());
+        drop(first);
+        assert!(super::JavaQuestion::open().is_some());
+    }
 
     /// A folder the player opens is never reached through a link or file the game left
     /// on the way, in place of the game folder or of one of its known folders.

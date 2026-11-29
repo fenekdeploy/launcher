@@ -22,3 +22,5 @@ mod/mc-1.16.5-1.20.1/fabric/src/main/resources/fabric.mod.json
 # The Game test workflow writes it, one mod file per line.
 # Copied unchanged from upstream (.agents/skills/security-audit/UPSTREAM.md).
 data/extra-versions.json
+# The video farm's voiced lines, kept as the voice service answered them and committed
+# by the render workflow (video/README.md).

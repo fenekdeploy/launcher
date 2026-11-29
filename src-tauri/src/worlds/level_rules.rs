@@ -886,7 +886,7 @@ fn plan(files: Files<'_>, change: RulesChange) -> LauncherResult<(Plan, Values)>
 /// A gzip NBT file of the world in `dir`, packed, read within bounds; `Ok(None)` when
 /// it is not there. Never through a link, on the way or at the end.
 fn packed_file(dir: &Path, relative: &Path, most: u64) -> Result<Option<Vec<u8>>, ()> {
-    let Some(file) = crate::storage::plain::open(dir, relative).map_err(|_| ())? else {
+    let Some(file) = super::saves::open_in(dir, relative).map_err(|_| ())? else {
         return Ok(None);
     };
     if file.metadata().map_err(|_| ())?.len() > most {

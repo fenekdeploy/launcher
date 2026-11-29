@@ -455,12 +455,17 @@ pub fn erase_after(pid: u32, list: &[PathBuf]) -> std::io::Result<()> {
 }
 
 /// The secrets the launcher keeps in the system's credential store: the Microsoft
-/// accounts' (`auth`), the launcher account's, the worlds' device key and the
-/// player's OneDrive sign-in for sync.
+/// accounts' (`auth`), the launcher account's, the keys this device keeps for the
+/// accounts it may give back, the worlds' device key and the player's
+/// OneDrive sign-in for sync.
 pub fn forget_secrets(profiles: &[String]) -> u32 {
-    let store = crate::auth::vault::system_store();
+    forget_in(&*crate::auth::vault::system_store(), profiles)
+}
+
+fn forget_in(store: &dyn crate::auth::vault::SecretStore, profiles: &[String]) -> u32 {
     let keys = profiles.iter().map(|p| format!("msa-refresh:{p}")).chain([
         "launcher-account-refresh".to_owned(),
+        crate::launcher_account::known::KEPT_KEY.to_owned(),
         crate::worlds::service::DEVICE_KEY.to_owned(),
         crate::account_sync::onedrive::VAULT_KEY.to_owned(),
     ]);
@@ -476,6 +481,28 @@ pub fn forget_secrets(profiles: &[String]) -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn leaving_forgets_every_secret_of_ours() {
+        use crate::auth::vault::{MemoryStore, SecretStore};
+        use crate::secrets::SecretString;
+        let store = MemoryStore::default();
+        let ours = [
+            "msa-refresh:p1",
+            "launcher-account-refresh",
+            crate::launcher_account::known::KEPT_KEY,
+            crate::worlds::service::DEVICE_KEY,
+            crate::account_sync::onedrive::VAULT_KEY,
+        ];
+        for key in ours.iter().chain(&["someone-else"]) {
+            store.put(key, &SecretString::new("x".to_owned())).unwrap();
+        }
+        assert_eq!(forget_in(&store, &["p1".to_owned()]), 5);
+        for key in ours {
+            assert!(matches!(store.get(key), Ok(None)), "{key}");
+        }
+        assert!(matches!(store.get("someone-else"), Ok(Some(_))));
+    }
 
     #[test]
     fn only_the_one_argument_starts_it() {

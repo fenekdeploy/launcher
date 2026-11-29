@@ -45,7 +45,9 @@
       "menu": "Μενού",
       "closeMenu": "Κλείσιμο μενού",
       "screens": "Ενότητες",
-      "back": "Πίσω"
+      "back": "Πίσω",
+      "discord": "Discord",
+      "discordLine": "Συζήτηση και βοήθεια"
     },
     "earn": {
       "title": "Κέρδισε",
@@ -3046,7 +3048,8 @@
       "answerQuote": "Απάντηση: «{reply}»",
       "allMine": "Όλες οι κριτικές μου",
       "fresh": "Νέα",
-      "retry": "Ξανά"
+      "retry": "Ξανά",
+      "needWords": "Γράψτε πρώτα λίγα λόγια."
     },
     "deleteInstance": {
       "delete": "Διαγραφή εγκατάστασης",
@@ -3922,7 +3925,8 @@
       "fonts": "Γραμματοσειρές: Public Sans, Golos Text και Noto Sans, με άδεια SIL Open Font License 1.1",
       "gameLicenses": "Άδειες βιβλιοθηκών παιχνιδιού σε αυτό το κινητό",
       "gameVersions": "Εκδόσεις και πηγαίος κώδικας",
-      "versionLine": "Έκδοση {version}, {profile, select, debug {έκδοση εντοπισμού σφαλμάτων} other {έκδοση κυκλοφορίας}}"
+      "versionLine": "Έκδοση {version}, {profile, select, debug {έκδοση εντοπισμού σφαλμάτων} other {έκδοση κυκλοφορίας}}",
+      "discord": "Το Discord μας"
     },
     "foundation": {
       "body": "Μπορείς να εγκαθιστάς, να επιδιορθώνεις και να ξεκινάς το παιχνίδι. Χωρίς λογαριασμό Microsoft, το παιχνίδι ξεκινά ως δοκιμαστική έκδοση του Minecraft, ακόμα κι αν έχεις συνδεθεί με λογαριασμό Launcher."
@@ -7760,7 +7764,8 @@
       },
       "legal": "Χρησιμοποιώντας το Launcher, αποδέχεσαι:",
       "terms": "Όροι χρήσης",
-      "privacy": "Πολιτική απορρήτου"
+      "privacy": "Πολιτική απορρήτου",
+      "packsLoading": "Φόρτωση καταλόγου…"
     },
     "moveToApplications": {
       "title": "Μεταφορά του Launcher στις Εφαρμογές;",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Μεγάλο",
         "pointerSpeed": "Ταχύτητα δείκτη, %",
         "pointerSnap": "Προσκόλληση στις θέσεις",
-        "pointerHint": "Σύρετε το δάχτυλο και ο δείκτης θα ακολουθήσει. Άγγιγμα για κλικ, παρατεταμένο πάτημα για να πιάσετε ένα αντικείμενο"
+        "pointerHint": "Σύρετε το δάχτυλο και ο δείκτης θα ακολουθήσει. Άγγιγμα για κλικ, παρατεταμένο πάτημα για να πιάσετε ένα αντικείμενο",
+        "captions": "Ετικέτες κουμπιών"
       },
       "phoneGamepad": {
         "title": "Χειριστήριο",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Αυτός ο Launcher αποθηκεύει τα δεδομένα του στον φάκελο launcher-data που βρίσκεται δίπλα του.\nΔιαγράψτε αυτό το αρχείο για να χρησιμοποιηθεί ξανά ο φάκελος δεδομένων χρήστη.\n",
         "diagnosticsReadme": "Εξαγωγή διαγνωστικών στοιχείων του Launcher\n\nΠεριλαμβάνονται:\n- summary.json: έκδοση του Launcher, λειτουργικό σύστημα, ρυθμίσεις, εκδόσεις και κατάσταση των Εγκαταστάσεων,\n  αποτελέσματα πρόσφατων ενεργειών και εκκινήσεων, ειδοποιήσεις αποθήκευσης, κατάσταση Λογαριασμών (χωρίς δεδομένα προφίλ).\n- jobs.json: αποτελέσματα εγκατάστασης και επιδιόρθωσης (χωρίς σχέδια εργασιών ή λίστες αρχείων).\n- runs/{run}/output*.log: η έξοδος του παιχνιδιού που κατέγραψε ο Launcher στις πιο πρόσφατες εκκινήσεις·\n  μετά από κατάρρευση περιλαμβάνονται επίσης τα diagnosis.json (η εξήγηση), crash-report.txt και\n  jvm-error.log (αντίγραφα των αρχείων κατάρρευσης του παιχνιδιού με απόκρυψη ευαίσθητων δεδομένων).\n- launcher.log: το τελευταίο τμήμα του αρχείου καταγραφής του ίδιου του Launcher.\n- launcher-crashes/*.json: αστοχίες του ίδιου του Launcher (σφάλματα, παγώματα, μη ομαλοί τερματισμοί).\n\nΔεν περιλαμβάνονται ποτέ: εγγραφές Λογαριασμών, διακριτικά σύνδεσης, αρχεία ορισμάτων εκκίνησης, εγγραφές\nεγκατάστασης, Κόσμοι, Στιγμιότυπα οθόνης, ρυθμίσεις παιχνιδιού ή άλλα αρχεία από τους φακέλους του παιχνιδιού.\nΟι διαδρομές του προσωπικού φακέλου και του φακέλου δεδομένων του Launcher συντομεύονται, ενώ οι τιμές που μοιάζουν με διακριτικά αντικαθίστανται με\n{redacted}. Ελέγξτε τα αρχεία πριν τα κοινοποιήσετε.\n"
+      },
+      "customJava": {
+        "title": "Εκτέλεση αυτής της Java;",
+        "intro": "Το Launcher θα εκτελεί αυτό το πρόγραμμα κάθε φορά που παίζετε «{name}».",
+        "warning": "Αν δεν βάλατε εσείς αυτή τη διαδρομή, πατήστε «Ακύρωση».",
+        "run": "Εκτέλεση",
+        "cancel": "Ακύρωση"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Οι κόσμοι άνω του 1 GB μεταφέρονται μόνο όταν το κινητό και ο υπολογιστής είναι στο ίδιο δίκτυο Wi-Fi. Αποεπίλεξε τον κόσμο ή συνδέσου στο ίδιο Wi-Fi και σάρωσε ξανά τον κωδικό.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Για κόσμους με φίλους χρειάζεσαι έναν λογαριασμό Microsoft με αγορασμένο το Minecraft. Συνδέσου με αυτόν στο Launcher μία φορά.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Οι κόσμοι με Mod {loader} δεν είναι ακόμα διαθέσιμοι για το Minecraft {version}.",
-    "Write a bit more. Your message needs at least 20 characters.": "Γράψε λίγα περισσότερα: το μήνυμα χρειάζεται τουλάχιστον 20 χαρακτήρες.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Γράψε την πλήρη διαδρομή του προγράμματος ή μόνο το όνομά του, αν βρίσκεται στο PATH.",
     "Writing a cache file": "Εγγραφή αρχείου προσωρινής μνήμης",
     "Writing the modpack": "Εγγραφή του Modpack",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "Αυτό δεν είναι διαθέσιμο σε τηλέφωνο.",
     "This isn’t a supported transaction link.": "Αυτός ο σύνδεσμος συναλλαγής δεν υποστηρίζεται.",
     "This isn’t a supported video link.": "Αυτός ο σύνδεσμος βίντεο δεν υποστηρίζεται.",
-    "Writing the backup": "Εγγραφή του αντιγράφου ασφαλείας"
+    "Writing the backup": "Εγγραφή του αντιγράφου ασφαλείας",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Αυτή η Java βρίσκεται στον φάκελο μιας εγκατάστασης, όπου το παιχνίδι μπορεί να την αντικαταστήσει. Επιλέξτε Java από άλλη τοποθεσία.",
+    "This Java wasn’t started.": "Αυτή η Java δεν έχει εκκινηθεί.",
+    "Write a few words first.": "Γράψτε πρώτα λίγα λόγια."
   }
 }

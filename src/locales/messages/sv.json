@@ -45,7 +45,9 @@
       "menu": "Meny",
       "closeMenu": "Stäng menyn",
       "screens": "Avsnitt",
-      "back": "Tillbaka"
+      "back": "Tillbaka",
+      "discord": "Discord",
+      "discordLine": "Chatt och hjälp"
     },
     "earn": {
       "title": "Tjäna",
@@ -3046,7 +3048,8 @@
       "answerQuote": "Svar: ”{reply}”",
       "allMine": "Alla mina omdömen",
       "fresh": "Nytt",
-      "retry": "Försök igen"
+      "retry": "Försök igen",
+      "needWords": "Skriv några ord först."
     },
     "deleteInstance": {
       "delete": "Ta bort installation",
@@ -3922,7 +3925,8 @@
       "fonts": "Typsnitt: Public Sans, Golos Text och Noto Sans, under SIL Open Font License 1.1",
       "gameLicenses": "Licenser för spelbibliotek på telefonen",
       "gameVersions": "Versioner och källkod",
-      "versionLine": "Version {version}, {profile, select, debug {felsökningsbygge} other {utgåvebygge}}"
+      "versionLine": "Version {version}, {profile, select, debug {felsökningsbygge} other {utgåvebygge}}",
+      "discord": "Vår Discord"
     },
     "foundation": {
       "body": "Du kan installera, reparera och starta spelet. Utan ett Microsoft-konto startar spelet som demoversionen av Minecraft, även om du är inloggad med ett konto i launchern."
@@ -7760,7 +7764,8 @@
       },
       "legal": "Genom att använda launchern godkänner du:",
       "terms": "Användarvillkor",
-      "privacy": "Integritetspolicy"
+      "privacy": "Integritetspolicy",
+      "packsLoading": "Läser in katalogen…"
     },
     "moveToApplications": {
       "title": "Flytta launchern till Program?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Stor",
         "pointerSpeed": "Pekarhastighet, %",
         "pointerSnap": "Fäst vid rutor",
-        "pointerHint": "Dra med fingret så följer pekaren med. Tryck för att klicka, håll för att plocka upp"
+        "pointerHint": "Dra med fingret så följer pekaren med. Tryck för att klicka, håll för att plocka upp",
+        "captions": "Knapptexter"
       },
       "phoneGamepad": {
         "title": "Handkontroll",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Den här launchern sparar sina data i mappen launcher-data bredvid launchern.\nTa bort den här filen för att använda användarens datamapp igen.\n",
         "diagnosticsReadme": "Exporterad diagnostik för launchern\n\nDet här ingår:\n- summary.json: launcherns version, operativsystem, inställningar, installationernas versioner och skick,\n  resultat från de senaste åtgärderna och körningarna, lagringsmeddelanden och kontostatus (utan profildata).\n- jobs.json: resultat från installationer och reparationer (utan planer eller fillistor).\n- runs/{run}/output*.log: spelutdata som launchern har sparat från de senaste körningarna;\n  efter en krasch även diagnosis.json (förklaringen), crash-report.txt och\n  jvm-error.log (kopior av spelets kraschfiler där känsliga uppgifter har tagits bort).\n- launcher.log: slutet av launcherns egen logg.\n- launcher-crashes/*.json: launcherns egna fel (fel, låsningar och oväntade avslut).\n\nDet här ingår aldrig: kontouppgifter, inloggningstoken, filer med startargument, installationsposter,\nVärldar, Skärmdumpar, spelinställningar eller andra filer från spelmapparna.\nSökvägar till hemmappen och launcherns datamapp har kortats ned. Värden som liknar token har ersatts med\n{redacted}. Kontrollera filerna innan du delar dem.\n"
+      },
+      "customJava": {
+        "title": "Köra denna Java?",
+        "intro": "Launchern kör det här programmet varje gång du spelar ”{name}”.",
+        "warning": "Om du inte själv har angett den här sökvägen, tryck på Avbryt.",
+        "run": "Kör",
+        "cancel": "Avbryt"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Världar större än 1 GB kan bara flyttas när mobilen och datorn är anslutna till samma wifi-nätverk. Avmarkera världen eller anslut till samma wifi-nätverk och skanna koden igen.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "För att spela i världar med vänner behöver du ett Microsoft-konto som du har köpt Minecraft med. Logga in med det i launchern en gång.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Världar med {loader}-moddar är inte tillgängliga för Minecraft {version} än.",
-    "Write a bit more. Your message needs at least 20 characters.": "Skriv lite mer: meddelandet måste innehålla minst 20 tecken.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Ange hela sökvägen till programmet, eller bara namnet om det finns i PATH.",
     "Writing a cache file": "Skriver en cachefil",
     "Writing the modpack": "Skriver modpaketet",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "Det här är inte tillgängligt på telefoner.",
     "This isn’t a supported transaction link.": "Den här transaktionslänken stöds inte.",
     "This isn’t a supported video link.": "Den här videolänken stöds inte.",
-    "Writing the backup": "Skriver säkerhetskopian"
+    "Writing the backup": "Skriver säkerhetskopian",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Den här Java ligger i en installationsmapp, där spelet kan byta ut den. Välj Java från en annan plats.",
+    "This Java wasn’t started.": "Den här Java-versionen har inte startats.",
+    "Write a few words first.": "Skriv några ord först."
   }
 }

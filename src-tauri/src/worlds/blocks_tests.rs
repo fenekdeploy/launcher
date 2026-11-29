@@ -162,6 +162,11 @@ fn jar(dir: &Path, files: &[(&str, &str)]) -> PathBuf {
     path
 }
 
+/// [`jar_ids`] of the file at `path`, opened from its folder.
+fn jar_ids_at(path: &Path) -> BTreeSet<String> {
+    jar_ids(path.parent().unwrap(), Path::new(path.file_name().unwrap()))
+}
+
 #[test]
 fn a_jar_names_its_mods_in_each_loaders_way() {
     let dir = tempfile::tempdir().unwrap();
@@ -172,7 +177,7 @@ fn a_jar_names_its_mods_in_each_loaders_way() {
             r#"{"id":"create","provides":["flywheel"],"depends":{"minecraft":"*"}}"#,
         )],
     );
-    assert_eq!(jar_ids(&fabric), ids(&["create", "flywheel"]));
+    assert_eq!(jar_ids_at(&fabric), ids(&["create", "flywheel"]));
 
     let forge = jar(
         dir.path(),
@@ -182,7 +187,7 @@ fn a_jar_names_its_mods_in_each_loaders_way() {
              [[dependencies.mekanism]]\n modId=\"forge\"\n[[mods]]\nmodId='mekanismtools'\n",
         )],
     );
-    assert_eq!(jar_ids(&forge), ids(&["mekanism", "mekanismtools"]));
+    assert_eq!(jar_ids_at(&forge), ids(&["mekanism", "mekanismtools"]));
 
     let quilt = jar(
         dir.path(),
@@ -191,7 +196,7 @@ fn a_jar_names_its_mods_in_each_loaders_way() {
             r#"{"quilt_loader":{"id":"qmod","provides":[{"id":"qlib"}]}}"#,
         )],
     );
-    assert_eq!(jar_ids(&quilt), ids(&["qlib", "qmod"]));
+    assert_eq!(jar_ids_at(&quilt), ids(&["qlib", "qmod"]));
 
     let old = jar(
         dir.path(),
@@ -200,7 +205,7 @@ fn a_jar_names_its_mods_in_each_loaders_way() {
             r#"[{"modid":"buildcraft"},{"modid":"minecraft"}]"#,
         )],
     );
-    assert_eq!(jar_ids(&old), ids(&["buildcraft"]));
+    assert_eq!(jar_ids_at(&old), ids(&["buildcraft"]));
 }
 
 #[test]
@@ -213,18 +218,39 @@ fn junk_jars_name_nothing() {
             r#"{"id":"../../etc","provides":["UPPER","<img>", "", "a b"]}"#,
         )],
     );
-    assert!(jar_ids(&bad_ids).is_empty());
+    assert!(jar_ids_at(&bad_ids).is_empty());
     let not_json = jar(dir.path(), &[("fabric.mod.json", "{{{{")]);
-    assert!(jar_ids(&not_json).is_empty());
+    assert!(jar_ids_at(&not_json).is_empty());
     fs::write(dir.path().join("plain.jar"), b"not a zip at all").unwrap();
-    assert!(jar_ids(&dir.path().join("plain.jar")).is_empty());
-    assert!(jar_ids(&dir.path().join("missing.jar")).is_empty());
-    assert!(jar_ids(dir.path()).is_empty());
+    assert!(jar_ids_at(&dir.path().join("plain.jar")).is_empty());
+    assert!(jar_ids_at(&dir.path().join("missing.jar")).is_empty());
+    assert!(jar_ids_at(dir.path()).is_empty());
+    // A link to a mod elsewhere, or a pipe that never answers, names nothing,
+    // at once.
+    #[cfg(unix)]
+    {
+        fs::create_dir_all(dir.path().join("elsewhere")).unwrap();
+        let elsewhere = jar(
+            &dir.path().join("elsewhere"),
+            &[("fabric.mod.json", r#"{"id":"create"}"#)],
+        );
+        let linked = dir.path().join("linked.jar");
+        std::os::unix::fs::symlink(&elsewhere, &linked).unwrap();
+        assert!(jar_ids_at(&linked).is_empty());
+        let pipe = dir.path().join("pipe.jar");
+        rustix::fs::mkfifoat(
+            rustix::fs::CWD,
+            &pipe,
+            rustix::fs::Mode::from_raw_mode(0o600),
+        )
+        .unwrap();
+        assert!(jar_ids_at(&pipe).is_empty());
+    }
 
     let many: Vec<String> = (0..100).map(|n| format!("\"m{n}\"")).collect();
     let json = format!(r#"{{"id":"big","provides":[{}]}}"#, many.join(","));
     let big = jar(dir.path(), &[("fabric.mod.json", &json)]);
-    assert!(jar_ids(&big).len() <= MAX_IDS);
+    assert!(jar_ids_at(&big).len() <= MAX_IDS);
 }
 
 #[test]
@@ -320,11 +346,16 @@ fn an_unchanged_region_is_read_once() {
         "region",
         &region(&modern_chunk(&["remembered:block"])),
     );
-    let path = saves.path().join("Kept/region/r.0.-1.mca");
-    assert!(namespaces(&path, later()).unwrap().contains("remembered"));
+    let dir = saves.path().join("Kept");
+    let path = dir.join("region/r.0.-1.mca");
+    assert!(
+        namespaces(&dir, &path, later())
+            .unwrap()
+            .contains("remembered")
+    );
     // A remembered region needs no time.
     assert!(
-        namespaces(&path, Instant::now())
+        namespaces(&dir, &path, Instant::now())
             .unwrap()
             .contains("remembered")
     );

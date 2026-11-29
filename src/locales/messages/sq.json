@@ -45,7 +45,9 @@
       "menu": "Meny",
       "closeMenu": "Mbyll menynë",
       "screens": "Seksione",
-      "back": "Prapa"
+      "back": "Prapa",
+      "discord": "Discord",
+      "discordLine": "Biseda dhe ndihmë"
     },
     "earn": {
       "title": "Fito",
@@ -3046,7 +3048,8 @@
       "answerQuote": "Përgjigje: «{reply}»",
       "allMine": "Të gjitha përshtypjet e mia",
       "fresh": "E re",
-      "retry": "Provo sërish"
+      "retry": "Provo sërish",
+      "needWords": "Shkruani disa fjalë më parë."
     },
     "deleteInstance": {
       "delete": "Fshi instalimin",
@@ -3922,7 +3925,8 @@
       "fonts": "Shkronjat: Public Sans, Golos Text dhe Noto Sans, nën licencën SIL Open Font License 1.1",
       "gameLicenses": "Licencat e bibliotekave të lojës në këtë telefon",
       "gameVersions": "Versionet dhe burimet",
-      "versionLine": "Versioni {version}, {profile, select, debug {variant për korrigjimin e gabimeve} other {variant për publikim}}"
+      "versionLine": "Versioni {version}, {profile, select, debug {variant për korrigjimin e gabimeve} other {variant për publikim}}",
+      "discord": "Discord-i ynë"
     },
     "foundation": {
       "body": "Mund ta instalosh, riparosh dhe nisësh lojën. Pa një llogari Microsoft, loja nis si version demo i Minecraft, edhe nëse ke hyrë me një llogari të Launcher-it."
@@ -7760,7 +7764,8 @@
       },
       "legal": "Duke përdorur Launcher, pranon:",
       "terms": "Kushtet e përdorimit",
-      "privacy": "Politikën e privatësisë"
+      "privacy": "Politikën e privatësisë",
+      "packsLoading": "Po ngarkohet katalogu…"
     },
     "moveToApplications": {
       "title": "Ta zhvendosim Launcher-in te Aplikacionet?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "E madhe",
         "pointerSpeed": "Shpejtësia e treguesit, %",
         "pointerSnap": "Tërhiq treguesin te kutizat",
-        "pointerHint": "Rrëshqitni gishtin dhe treguesi e ndjek. Prekni për të klikuar, mbajeni shtypur për të marrë"
+        "pointerHint": "Rrëshqitni gishtin dhe treguesi e ndjek. Prekni për të klikuar, mbajeni shtypur për të marrë",
+        "captions": "Etiketat e butonave"
       },
       "phoneGamepad": {
         "title": "Kontrollues",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Ky Launcher i ruan të dhënat në dosjen launcher-data pranë tij.\nFshijeni këtë skedar për të përdorur sërish dosjen e të dhënave të përdoruesit.\n",
         "diagnosticsReadme": "Eksporti i të dhënave diagnostikuese të Launcher-it\n\nNë arkiv përfshihen:\n- summary.json: versioni i Launcher-it, sistemi operativ, cilësimet, versionet dhe gjendja e instalimeve,\n  rezultatet e veprimeve dhe nisjeve të fundit, njoftimet për ruajtjen e të dhënave, gjendja e llogarive (pa të dhëna profili).\n- jobs.json: rezultatet e instalimit dhe riparimit (pa plane ose lista skedarësh).\n- runs/{run}/output*.log: dalja e lojës e regjistruar nga Launcher-i gjatë nisjeve të fundit;\n  pas një mbylljeje të papritur përfshihen edhe diagnosis.json (shpjegimi), crash-report.txt dhe\n  jvm-error.log (kopje të skedarëve të gabimeve të lojës, me të dhënat private të fshehura).\n- launcher.log: pjesa e fundit e regjistrit të vetë Launcher-it.\n- launcher-crashes/*.json: problemet e vetë Launcher-it (gabime, ngrirje, mbyllje jo të rregullta).\n\nNuk përfshihen kurrë: regjistrimet e llogarive, tokenët e hyrjes, skedarët e argumenteve të nisjes,\nregjistrimet e instalimit, botët, pamjet e ekranit, cilësimet e lojës ose skedarë të tjerë nga dosjet e lojës.\nShtigjet e dosjes personale dhe të dosjes së të dhënave të Launcher-it janë shkurtuar; vlerat që ngjajnë me tokenë janë zëvendësuar me\n{redacted}. Kontrollojini skedarët para se t'i ndani me të tjerët.\n"
+      },
+      "customJava": {
+        "title": "Të niset kjo Java?",
+        "intro": "Launcher-i do ta nisë këtë program sa herë që luani «{name}».",
+        "warning": "Nëse këtë shteg nuk e keni shkruar ju, shtypni «Anulo».",
+        "run": "Nise",
+        "cancel": "Anulo"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Botët më të mëdha se 1 GB mund të transferohen vetëm kur telefoni dhe kompjuteri janë në të njëjtin rrjet Wi-Fi. Hiq shenjën e përzgjedhjes nga bota ose lidhu me të njëjtin rrjet Wi-Fi dhe skano sërish kodin.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Për botët me miqtë duhet një llogari Microsoft me Minecraft të blerë. Hyr një herë me të në Launcher.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Botët me mode {loader} nuk janë ende të disponueshme për Minecraft {version}.",
-    "Write a bit more. Your message needs at least 20 characters.": "Shkruaj pak më shumë: mesazhi duhet të ketë të paktën 20 karaktere.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Shkruaj shtegun e plotë të programit ose vetëm emrin e tij nëse gjendet në PATH.",
     "Writing a cache file": "Po shkruhet një skedar i memories së përkohshme",
     "Writing the modpack": "Po shkruhet paketa e modeve",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "Kjo nuk është e disponueshme në telefon.",
     "This isn’t a supported transaction link.": "Kjo lidhje transaksioni nuk mbështetet.",
     "This isn’t a supported video link.": "Kjo lidhje videoje nuk mbështetet.",
-    "Writing the backup": "Po shkruhet kopja rezervë"
+    "Writing the backup": "Po shkruhet kopja rezervë",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Kjo Java ndodhet në dosjen e një instalimi, ku loja mund ta zëvendësojë. Zgjidhni një Java nga një vend tjetër.",
+    "This Java wasn’t started.": "Kjo Java nuk është nisur.",
+    "Write a few words first.": "Shkruani disa fjalë më parë."
   }
 }

@@ -45,7 +45,9 @@
       "menu": "Menu",
       "closeMenu": "Fechar menu",
       "screens": "Secções",
-      "back": "Voltar"
+      "back": "Voltar",
+      "discord": "Discord",
+      "discordLine": "Conversa e ajuda"
     },
     "earn": {
       "title": "Ganhar",
@@ -3046,7 +3048,8 @@
       "answerQuote": "Resposta: «{reply}»",
       "allMine": "Todas as minhas opiniões",
       "fresh": "Nova",
-      "retry": "Tentar de novo"
+      "retry": "Tentar de novo",
+      "needWords": "Escreve primeiro algumas palavras."
     },
     "deleteInstance": {
       "delete": "Eliminar instalação",
@@ -3922,7 +3925,8 @@
       "fonts": "Tipos de letra: Public Sans, Golos Text e Noto Sans, sob a licença SIL Open Font License 1.1",
       "gameLicenses": "Licenças das bibliotecas do jogo neste telemóvel",
       "gameVersions": "Versões e código-fonte",
-      "versionLine": "Versão {version}, {profile, select, debug {compilação de depuração} other {compilação de lançamento}}"
+      "versionLine": "Versão {version}, {profile, select, debug {compilação de depuração} other {compilação de lançamento}}",
+      "discord": "O nosso Discord"
     },
     "foundation": {
       "body": "Podes instalar, reparar e iniciar o jogo. Sem uma conta Microsoft, o jogo inicia no modo de demonstração do Minecraft, mesmo que tenhas sessão iniciada com uma conta do Launcher."
@@ -6086,7 +6090,10 @@
       "report": "Denunciar",
       "emptyTitle": "Ainda não há servidores aqui",
       "openCatalog": "Abrir catálogo",
-      "picture": "Um castelo com um portal e jogadores a caminho dele"
+      "picture": "Um castelo com um portal e jogadores a caminho dele",
+      "favoritesEmptyTitle": "Os teus servidores ficam aqui",
+      "favoritesEmptyText": "Clica no marcador de um servidor para o guardares aqui, mesmo que deixe de aparecer na lista.",
+      "emptyText": "Mas o catálogo está cheio de servidores. Vai espreitar!"
     },
     "monitor": {
       "title": "Catálogo de servidores",
@@ -7757,7 +7764,8 @@
       },
       "legal": "Ao usares o Launcher, aceitas:",
       "terms": "Termos de utilização",
-      "privacy": "Política de privacidade"
+      "privacy": "Política de privacidade",
+      "packsLoading": "A carregar o catálogo…"
     },
     "moveToApplications": {
       "title": "Mover o Launcher para Aplicações?",
@@ -8526,7 +8534,7 @@
         "rateSaver": "Agora a 60 Hz: poupança de bateria",
         "ratePhone": "Agora a {hz} Hz: definido pelo telemóvel",
         "rateHow": "Como ativar",
-        "rateHowLead": "O Launcher pede {asked} Hz ao telemóvel, mas este mantém o jogo a {now}. Pode alterar isto nas definições do próprio telemóvel:",
+        "rateHowLead": "O Launcher pede {asked} Hz ao telemóvel, mas este mantém o jogo a {now}. Podes alterar isto nas definições do próprio telemóvel:",
         "rateHowStepOpen": "Abra as definições do ecrã com o botão abaixo.",
         "rateHowStepFind": "Procure «{setting}».",
         "rateHowStepChoose": "Selecione «{choice}» e volte ao jogo.",
@@ -8569,7 +8577,8 @@
         "pointerSizeLarge": "Grande",
         "pointerSpeed": "Velocidade do ponteiro, %",
         "pointerSnap": "Atrair para os espaços",
-        "pointerHint": "Deslize o dedo para mover o ponteiro. Toque para clicar, mantenha premido para pegar"
+        "pointerHint": "Deslize o dedo para mover o ponteiro. Toque para clicar, mantenha premido para pegar",
+        "captions": "Legendas dos botões"
       },
       "phoneGamepad": {
         "title": "Comando",
@@ -8605,6 +8614,13 @@
       "files": {
         "portableMarker": "Este Launcher guarda os seus dados na pasta launcher-data, junto ao próprio Launcher.\nElimine este ficheiro para voltar a usar a pasta de dados do utilizador.\n",
         "diagnosticsReadme": "Exportação de diagnóstico do Launcher\n\nIncluído no arquivo:\n- summary.json: versão do Launcher, sistema operativo, definições, versões e estado das Instalações,\n  resultados das operações e dos arranques recentes, avisos de armazenamento, estado das Contas (sem dados de perfil).\n- jobs.json: resultados de instalação e reparação (sem planos nem listas de ficheiros).\n- runs/{run}/output*.log: saída do jogo registada pelo Launcher nos arranques mais recentes;\n  após uma falha, inclui também diagnosis.json (a explicação), crash-report.txt e\n  jvm-error.log (cópias dos ficheiros de falha do jogo com os dados sensíveis ocultados).\n- launcher.log: a parte final do registo do próprio Launcher.\n- launcher-crashes/*.json: falhas do próprio Launcher (erros, bloqueios e encerramentos inesperados).\n\nNunca são incluídos: registos de Contas, tokens de início de sessão, ficheiros de argumentos de arranque,\nregistos de instalação, Mundos, Capturas de ecrã, definições do jogo ou quaisquer outros ficheiros das pastas do jogo.\nOs caminhos da pasta pessoal e da pasta de dados do Launcher são abreviados; os valores semelhantes a tokens são substituídos por\n{redacted}. Verifique os ficheiros antes de os partilhar.\n"
+      },
+      "customJava": {
+        "title": "Executar este Java?",
+        "intro": "O Launcher vai executar este programa sempre que jogares «{name}».",
+        "warning": "Se não foste tu que introduziste este caminho, clica em «Cancelar».",
+        "run": "Executar",
+        "cancel": "Cancelar"
       }
     },
     "accountSafety": {
@@ -9580,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Os mundos com mais de 1 GB só podem ser transferidos quando o telemóvel e o computador estão na mesma rede Wi-Fi. Desmarca o mundo ou liga-te à mesma rede Wi-Fi e volta a ler o código.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Para jogar em mundos com amigos, precisas de uma conta Microsoft com o Minecraft comprado. Inicia sessão com essa conta no Launcher uma vez.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Ainda não há mundos com mods {loader} disponíveis para o Minecraft {version}.",
-    "Write a bit more. Your message needs at least 20 characters.": "Escreve um pouco mais: a mensagem precisa de pelo menos 20 carateres.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Escreve o caminho completo do programa ou apenas o nome se estiver no PATH.",
     "Writing a cache file": "A gravar um ficheiro de cache",
     "Writing the modpack": "A gravar o modpack",
@@ -9656,6 +9671,9 @@
     "This is not available on a phone.": "Isto não está disponível em telemóveis.",
     "This isn’t a supported transaction link.": "Esta ligação para uma transação não é suportada.",
     "This isn’t a supported video link.": "Esta ligação para um vídeo não é suportada.",
-    "Writing the backup": "A gravar a cópia"
+    "Writing the backup": "A gravar a cópia",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Esta versão de Java está na pasta de uma instalação, onde o jogo a pode alterar. Escolhe uma que esteja noutro local.",
+    "This Java wasn’t started.": "Esta versão de Java não foi iniciada.",
+    "Write a few words first.": "Escreve primeiro algumas palavras."
   }
 }

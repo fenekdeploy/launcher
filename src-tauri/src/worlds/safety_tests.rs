@@ -514,7 +514,8 @@ fn png_icon(width: u32, height: u32) -> Vec<u8> {
 fn a_save_icon_is_its_pixels_again_or_nothing() {
     use base64::Engine as _;
     let dir = tempfile::tempdir().unwrap();
-    let save = dir.path();
+    let save = &dir.path().join("saves/W");
+    fs::create_dir_all(save).unwrap();
     assert_eq!(save_icon(save), None);
 
     fs::write(save.join("icon.png"), png_icon(2, 3)).unwrap();
@@ -546,6 +547,24 @@ fn a_save_icon_is_its_pixels_again_or_nothing() {
     fs::remove_file(save.join("icon.png")).unwrap();
     fs::create_dir(save.join("icon.png")).unwrap();
     assert_eq!(save_icon(save), None);
+    // A link to a good icon elsewhere, or a pipe that never answers, is
+    // nothing, at once.
+    #[cfg(unix)]
+    {
+        fs::remove_dir(save.join("icon.png")).unwrap();
+        let outside = dir.path().join("outside.png");
+        fs::write(&outside, png_icon(2, 3)).unwrap();
+        std::os::unix::fs::symlink(&outside, save.join("icon.png")).unwrap();
+        assert_eq!(save_icon(save), None);
+        fs::remove_file(save.join("icon.png")).unwrap();
+        rustix::fs::mkfifoat(
+            rustix::fs::CWD,
+            save.join("icon.png"),
+            rustix::fs::Mode::from_raw_mode(0o600),
+        )
+        .unwrap();
+        assert_eq!(save_icon(save), None);
+    }
 }
 
 #[test]
@@ -594,6 +613,25 @@ fn a_save_copy_refuses_junk_names_and_non_worlds() {
         std::os::unix::fs::symlink(&elsewhere, saves.join("Linked")).unwrap();
         assert!(copy_save(&root, from, "Linked", to).is_err());
     }
+}
+
+/// A game in the sandbox may leave its `saves` folder as a link to another
+/// folder of worlds: neither a copy nor an import reads through it.
+#[cfg(unix)]
+#[test]
+fn a_link_left_for_the_saves_folder_is_never_copied_from() {
+    let (_dir, root) = root();
+    let (from, to) = (InstanceId::generate(), InstanceId::generate());
+    let elsewhere = root.path().join("elsewhere");
+    fs::create_dir_all(elsewhere.join("W")).unwrap();
+    fs::write(elsewhere.join("W/level.dat"), b"x").unwrap();
+    fs::write(elsewhere.join("W/marker.txt"), b"theirs").unwrap();
+    fs::create_dir_all(root.game_dir(from)).unwrap();
+    std::os::unix::fs::symlink(&elsewhere, root.game_dir(from).join("saves")).unwrap();
+    assert!(copy_save(&root, from, "W", to).is_err());
+    assert!(!root.game_dir(to).join("saves/W").exists());
+    assert!(import(&root, &instance(from, None), "W", "x").is_err());
+    assert!(world::list(&root).is_empty());
 }
 
 /// A server in the sandbox may put a link in place of its world: no backup, export or

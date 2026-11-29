@@ -23,12 +23,12 @@ abstract class ChatComponentMixin {
 
     @ModifyVariable(method = "addMessage(Lnet/minecraft/network/chat/Component;)V", at = @At("HEAD"), argsOnly = true)
     private Component fenekskins$shot(Component message) {
-        message = SafeLine.system(message);
-        if (!ShotLine.clickable()) {
-            return message;
+        // The words first: the game's own screenshot line then passes the safe chat as it is.
+        if (ShotLine.clickable()) {
+            Shots.hooked();
+            message = ShotLine.line(message, this::addMessage);
         }
-        Shots.hooked();
-        return ShotLine.line(message, this::addMessage);
+        return SafeLine.system(message);
     }
 
     @ModifyVariable(

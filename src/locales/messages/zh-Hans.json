@@ -45,7 +45,9 @@
       "menu": "菜单",
       "closeMenu": "关闭菜单",
       "screens": "栏目",
-      "back": "返回"
+      "back": "返回",
+      "discord": "Discord",
+      "discordLine": "聊天与帮助"
     },
     "earn": {
       "title": "赚收益",
@@ -3046,7 +3048,8 @@
       "answerQuote": "回复：“{reply}”",
       "allMine": "我的全部反馈",
       "fresh": "新",
-      "retry": "重试"
+      "retry": "重试",
+      "needWords": "先写点内容吧。"
     },
     "deleteInstance": {
       "delete": "删除实例",
@@ -3922,7 +3925,8 @@
       "fonts": "字体：Public Sans、Golos Text 和 Noto Sans，采用 SIL Open Font License 1.1 许可证",
       "gameLicenses": "此手机上游戏库的许可证",
       "gameVersions": "版本与源码",
-      "versionLine": "版本 {version}，{profile, select, debug {调试版} other {发布版}}"
+      "versionLine": "版本 {version}，{profile, select, debug {调试版} other {发布版}}",
+      "discord": "我们的 Discord"
     },
     "foundation": {
       "body": "你可以安装、修复和启动游戏。没有 Microsoft 账户时，即使已登录启动器账户，游戏也会以 Minecraft 演示版启动。"
@@ -7760,7 +7764,8 @@
       },
       "legal": "使用启动器即表示你接受：",
       "terms": "使用条款",
-      "privacy": "隐私政策"
+      "privacy": "隐私政策",
+      "packsLoading": "正在加载目录…"
     },
     "moveToApplications": {
       "title": "将启动器移到“应用程序”？",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "大",
         "pointerSpeed": "指针速度，%",
         "pointerSnap": "吸附到物品栏格子",
-        "pointerHint": "滑动手指即可移动指针。点按执行点击，长按拿起物品"
+        "pointerHint": "滑动手指即可移动指针。点按执行点击，长按拿起物品",
+        "captions": "按钮文字"
       },
       "phoneGamepad": {
         "title": "手柄",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "此启动器将数据保存在启动器所在目录下的 launcher-data 文件夹中。\n删除此文件即可恢复使用当前用户的数据文件夹。\n",
         "diagnosticsReadme": "启动器诊断导出\n\n包含以下内容：\n- summary.json：启动器版本、操作系统、设置、实例版本及状态、\n  最近的操作和启动结果、存储通知、账户状态（不含个人资料）。\n- jobs.json：安装和修复结果（不含计划或文件列表）。\n- runs/{run}/output*.log：启动器记录的最近几次游戏运行的输出；\n  如果游戏崩溃，还会包含 diagnosis.json（原因说明）、crash-report.txt 和\n  jvm-error.log（已隐去敏感信息的游戏崩溃文件副本）。\n- launcher.log：启动器自身日志的末尾部分。\n- launcher-crashes/*.json：启动器自身的故障记录（错误、无响应、异常退出）。\n\n绝不包含：账户记录、登录令牌、启动参数文件、安装记录、世界、截图、\n游戏设置，以及游戏文件夹中的任何其他文件。\n用户主文件夹和启动器数据文件夹的路径已缩短，疑似令牌的值已替换为\n{redacted}。分享前请检查这些文件。\n"
+      },
+      "customJava": {
+        "title": "要运行此 Java 吗？",
+        "intro": "每次您游玩“{name}”时，启动器都会运行此程序。",
+        "warning": "如果此路径不是您输入的，请点击“取消”。",
+        "run": "运行",
+        "cancel": "取消"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "超过 1 GB 的世界只能在手机和电脑连接同一 Wi-Fi 时迁移。请取消勾选该世界，或连接同一 Wi-Fi 后重新扫码。",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "与好友一起玩世界需要拥有 Minecraft 的 Microsoft 账户。请先在启动器中用该账户登录一次。",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Minecraft {version} 暂不支持带有 {loader} 模组的世界。",
-    "Write a bit more. Your message needs at least 20 characters.": "请写得再详细一些：消息至少需要 20 个字符。",
     "Enter the program’s full path, or just its name if it’s on PATH.": "请输入程序的完整路径；如果程序已在 PATH 中，只需输入程序名。",
     "Writing a cache file": "正在写入缓存文件",
     "Writing the modpack": "正在写入整合包",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "此功能在手机上不可用。",
     "This isn’t a supported transaction link.": "不支持此交易链接。",
     "This isn’t a supported video link.": "不支持此视频链接。",
-    "Writing the backup": "正在写入备份"
+    "Writing the backup": "正在写入备份",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "此 Java 位于实例文件夹中，游戏可以修改或替换它。请选择其他位置的 Java。",
+    "This Java wasn’t started.": "此 Java 尚未启动过。",
+    "Write a few words first.": "请先写几句话。"
   }
 }

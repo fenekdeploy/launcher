@@ -491,6 +491,35 @@ fn a_world_behind_a_linked_saves_folder_is_not_a_world() {
     assert!(world_dir(outside.path(), "W").is_ok());
 }
 
+/// The game may swap its saves folder, or the world's own, for a link after the world
+/// was found: what is read next comes from the game's folder still, or not at all
+///
+#[cfg(unix)]
+#[test]
+fn a_folder_swapped_for_a_link_after_the_world_was_found_is_not_read() {
+    let game = game_with("W", &data(text("Mine")));
+    let outside = game_with("W", &data(text("Theirs")));
+    let dir = world_dir(game.path(), "W").unwrap();
+    assert_eq!(level_of(&dir).name.as_deref(), Some("Mine"));
+    // The saves folder, then the world's own folder.
+    let saves = game.path().join("saves");
+    fs::rename(&saves, game.path().join("kept")).unwrap();
+    std::os::unix::fs::symlink(outside.path().join("saves"), &saves).unwrap();
+    assert!(map::level(&dir).is_none());
+    assert!(rename(&dir, "Changed").is_err());
+    fs::remove_file(&saves).unwrap();
+    fs::create_dir(&saves).unwrap();
+    std::os::unix::fs::symlink(outside.path().join("saves/W"), saves.join("W")).unwrap();
+    assert!(map::level(&dir).is_none());
+    assert!(crate::worlds::level_rules::rules(&dir).is_none());
+    let level = fs::read(outside.path().join("saves/W/level.dat")).unwrap();
+    assert_eq!(
+        level,
+        gzip(&data(text("Theirs"))),
+        "nothing written outside"
+    );
+}
+
 #[test]
 fn a_world_name_keeps_letters_joiners() {
     assert!(!super::hidden('\u{200C}') && !super::hidden('\u{200D}'));

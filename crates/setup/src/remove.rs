@@ -16,6 +16,21 @@ use crate::winpath;
 
 /// The NSIS package's own uninstaller in the program's folder.
 pub const NSIS_UNINSTALLER: &str = "uninstall.exe";
+
+/// The launcher's secrets in Windows' Credential Manager: `keyring` names them
+/// `<key>.<service>`, with the keys `msa-refresh:<profile>` (`src-tauri/src/auth`), the
+/// launcher account's `launcher-account-refresh`, the keys for accounts this device may
+/// give back `known-devices`, the worlds' `worlds-device-key` and the OneDrive
+/// sign-in `cloud-refresh:onedrive`. Windows filters by a prefix only, so
+/// each is asked for on its own.
+pub(crate) const ACCOUNT_FILTERS: [&str; 5] = [
+    "msa-refresh:*",
+    "launcher-account-refresh.to.fenek.launcher",
+    "known-devices.to.fenek.launcher",
+    "worlds-device-key.to.fenek.launcher",
+    "cloud-refresh:onedrive.to.fenek.launcher",
+];
+
 /// Longest path read from the launcher's pointer file.
 pub const MAX_PATH_LEN: usize = 1024;
 /// Largest pointer or run record read.
@@ -675,27 +690,53 @@ mod tests {
         assert!(leave.contains(&format!(r#"pub const KEPT_NOTE: &str = "{KEPT_NOTE}";"#)));
         assert!(leave.contains("pub steam_open: u32"));
         assert!(leave.contains(r#"rename_all = "camelCase""#));
-        // The secrets the uninstaller erases from Credential Manager (`uninstall`).
-        for (file, key) in [
+        // The secrets the uninstaller erases from Credential Manager (`uninstall`):
+        // each key the launcher declares, and leaving forgets, has its filter.
+        let leave_keys = [
+            "launcher-account-refresh",
+            "known::KEPT_KEY",
+            "DEVICE_KEY",
+            "onedrive::VAULT_KEY",
+            r#"format!("msa-refresh:{p}")"#,
+        ];
+        for key in leave_keys {
+            assert!(leave.contains(key), "{key}");
+        }
+        for (file, key, filter) in [
             (
                 include_str!("../../../src-tauri/src/auth/service.rs"),
                 r#"format!("msa-refresh:{profile_id}")"#,
+                "msa-refresh:*",
             ),
             (
                 include_str!("../../../src-tauri/src/launcher_account.rs"),
                 r#"VAULT_KEY: &str = "launcher-account-refresh";"#,
+                "launcher-account-refresh.to.fenek.launcher",
+            ),
+            (
+                include_str!("../../../src-tauri/src/launcher_account/known.rs"),
+                r#"KEPT_KEY: &str = "known-devices";"#,
+                "known-devices.to.fenek.launcher",
             ),
             (
                 include_str!("../../../src-tauri/src/worlds/service.rs"),
                 r#"DEVICE_KEY: &str = "worlds-device-key";"#,
+                "worlds-device-key.to.fenek.launcher",
             ),
             (
-                include_str!("../../../src-tauri/src/auth/vault.rs"),
-                r#"SERVICE: &str = "to.fenek.launcher";"#,
+                include_str!("../../../src-tauri/src/account_sync/onedrive.rs"),
+                r#"VAULT_KEY: &str = "cloud-refresh:onedrive";"#,
+                "cloud-refresh:onedrive.to.fenek.launcher",
             ),
         ] {
             assert!(file.contains(key), "{key}");
+            assert!(ACCOUNT_FILTERS.contains(&filter), "{filter}");
         }
+        assert_eq!(ACCOUNT_FILTERS.len(), 5);
+        assert!(
+            include_str!("../../../src-tauri/src/auth/vault.rs")
+                .contains(r#"SERVICE: &str = "to.fenek.launcher";"#)
+        );
         let lib = include_str!("../../../src-tauri/src/lib.rs");
         assert!(lib.contains("leave::KEPT_NOTE"));
     }

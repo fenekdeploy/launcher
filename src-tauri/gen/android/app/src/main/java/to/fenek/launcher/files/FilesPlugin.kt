@@ -417,9 +417,10 @@ class FilesPlugin(private val activity: Activity) : Plugin(activity) {
       return JSObject().put("path", target.absolutePath).put("name", target.name)
     }
 
-    private class TooLarge : IOException()
+    internal class TooLarge : IOException()
 
-    private fun copyBounded(input: InputStream, target: File, limit: Long) {
+    /** Copies at most `limit` bytes, refusing more; how many it copied. */
+    internal fun copyBounded(input: InputStream, target: File, limit: Long): Long {
       target.outputStream().use { out ->
         val buffer = ByteArray(BUFFER)
         var total = 0L
@@ -430,6 +431,7 @@ class FilesPlugin(private val activity: Activity) : Plugin(activity) {
           if (total > limit) throw TooLarge()
           out.write(buffer, 0, read)
         }
+        return total
       }
     }
 

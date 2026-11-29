@@ -34,8 +34,8 @@ use windows::Win32::NetworkManagement::WindowsFirewall::{
 use windows::Win32::Security::Authorization::DENY_ACCESS;
 use windows::Win32::Security::Authorization::{
     ConvertSidToStringSidW, ConvertStringSidToSidW, EXPLICIT_ACCESS_W, GRANT_ACCESS,
-    GetNamedSecurityInfoW, SE_FILE_OBJECT, SetEntriesInAclW, SetNamedSecurityInfoW, TRUSTEE_IS_SID,
-    TRUSTEE_IS_USER, TRUSTEE_W,
+    GetNamedSecurityInfoW, GetSecurityInfo, SE_FILE_OBJECT, SetEntriesInAclW,
+    SetNamedSecurityInfoW, SetSecurityInfo, TRUSTEE_IS_SID, TRUSTEE_IS_USER, TRUSTEE_W,
 };
 use windows::Win32::Security::{
     ACCESS_ALLOWED_ACE, ACE_FLAGS, ACE_HEADER, ACL, CONTAINER_INHERIT_ACE,
@@ -976,28 +976,57 @@ const EVERYBODY: &[&str] = &[
 /// that sits where every user may read (`C:\Games`) is this player's, and the sandbox
 /// accounts' grants on its folder still reach it.
 pub fn keep_private(path: &Path) -> Result<(), u32> {
+    keep_private_at(&Held::Named(HSTRING::from(path.as_os_str())))
+}
+
+/// [`keep_private`] for a file held open, with `READ_CONTROL` and `WRITE_DAC`: the file
+/// itself, whatever its path leads to now.
+pub fn keep_private_open(file: &std::fs::File) -> Result<(), u32> {
+    use std::os::windows::io::AsRawHandle;
+    keep_private_at(&Held::Open(HANDLE(file.as_raw_handle())))
+}
+
+/// A file by its path, or by a handle its caller keeps open.
+enum Held {
+    Named(HSTRING),
+    Open(HANDLE),
+}
+
+fn keep_private_at(held: &Held) -> Result<(), u32> {
     let me = OwnedSid::parse(&current_user_sid().ok_or(1u32)?).ok_or(1u32)?;
     let everybody: Vec<OwnedSid> = EVERYBODY
         .iter()
         .map(|s| OwnedSid::parse(s).ok_or(1u32))
         .collect::<Result<_, _>>()?;
-    let wide_path = HSTRING::from(path.as_os_str());
     let mut dacl: *mut ACL = std::ptr::null_mut();
     let mut descriptor = PSECURITY_DESCRIPTOR::default();
     // SAFETY: Windows allocates the descriptor that `dacl` points into, freed below; the
     // new list lives in `buffer` through the calls; each ACE lies inside the ACL, and a
-    // copy of it is changed only in its own buffer.
+    // copy of it is changed only in its own buffer. A held handle stays open through
+    // the calls (its caller borrows the file).
     unsafe {
-        let got = GetNamedSecurityInfoW(
-            &wide_path,
-            SE_FILE_OBJECT,
-            DACL_SECURITY_INFORMATION,
-            None,
-            None,
-            Some(&mut dacl),
-            None,
-            &mut descriptor,
-        );
+        let got = match held {
+            Held::Named(path) => GetNamedSecurityInfoW(
+                path,
+                SE_FILE_OBJECT,
+                DACL_SECURITY_INFORMATION,
+                None,
+                None,
+                Some(&mut dacl),
+                None,
+                &mut descriptor,
+            ),
+            Held::Open(handle) => GetSecurityInfo(
+                *handle,
+                SE_FILE_OBJECT,
+                DACL_SECURITY_INFORMATION,
+                None,
+                None,
+                Some(&mut dacl),
+                None,
+                Some(&mut descriptor),
+            ),
+        };
         if got != ERROR_SUCCESS {
             return Err(got.0);
         }
@@ -1051,16 +1080,16 @@ pub fn keep_private(path: &Path) -> Result<(), u32> {
                 )
                 .map_err(|_| 5u32)?;
             }
-            let set = SetNamedSecurityInfoW(
-                &wide_path,
-                SE_FILE_OBJECT,
-                DACL_SECURITY_INFORMATION
-                    | windows::Win32::Security::PROTECTED_DACL_SECURITY_INFORMATION,
-                None,
-                None,
-                Some(new),
-                None,
-            );
+            let what = DACL_SECURITY_INFORMATION
+                | windows::Win32::Security::PROTECTED_DACL_SECURITY_INFORMATION;
+            let set = match held {
+                Held::Named(path) => {
+                    SetNamedSecurityInfoW(path, SE_FILE_OBJECT, what, None, None, Some(new), None)
+                }
+                Held::Open(handle) => {
+                    SetSecurityInfo(*handle, SE_FILE_OBJECT, what, None, None, Some(new), None)
+                }
+            };
             if set == ERROR_SUCCESS {
                 Ok(())
             } else {
@@ -2277,6 +2306,91 @@ pub fn final_path(file: &std::fs::File) -> Option<std::path::PathBuf> {
         }
         buffer.resize(written + 1, 0);
     }
+}
+
+/// Renames the open `file` (opened with `DELETE`) to the full path `to`, over a file
+/// there: the file held, whatever its own path leads to now.
+pub fn rename_to(file: &std::fs::File, to: &Path) -> std::io::Result<()> {
+    use std::os::windows::io::AsRawHandle;
+    use windows::Win32::Storage::FileSystem::{
+        FILE_RENAME_INFO, FILE_RENAME_INFO_0, FileRenameInfo, SetFileInformationByHandle,
+    };
+    let wide: Vec<u16> = to.as_os_str().encode_wide().collect();
+    if wide.is_empty() || wide.len() > 32_767 || wide.contains(&0) {
+        return Err(std::io::Error::from(std::io::ErrorKind::InvalidInput));
+    }
+    let name_bytes = wide.len() * 2;
+    let size = std::mem::size_of::<FILE_RENAME_INFO>() + name_bytes;
+    // `u64`s: aligned for the structure; its own one-character name and the rest of the
+    // buffer, zeroed, end the name with a zero.
+    let mut buffer = vec![0u64; size.div_ceil(8)];
+    let info: *mut FILE_RENAME_INFO = buffer.as_mut_ptr().cast();
+    // SAFETY: `buffer` holds the structure and `wide` after its `FileName`, and lives
+    // through the call; the handle stays open (the file is borrowed).
+    unsafe {
+        (*info).Anonymous = FILE_RENAME_INFO_0 {
+            ReplaceIfExists: true,
+        };
+        (*info).RootDirectory = HANDLE::default();
+        (*info).FileNameLength = u32::try_from(name_bytes).unwrap_or(u32::MAX);
+        std::ptr::copy_nonoverlapping(
+            wide.as_ptr(),
+            std::ptr::addr_of_mut!((*info).FileName).cast::<u16>(),
+            wide.len(),
+        );
+        SetFileInformationByHandle(
+            HANDLE(file.as_raw_handle()),
+            FileRenameInfo,
+            info.cast_const().cast(),
+            u32::try_from(size).unwrap_or(u32::MAX),
+        )
+    }
+    .map_err(|e| std::io::Error::from_raw_os_error(e.code().0 & 0xFFFF))
+}
+
+/// Whether the open `file` is a link of any kind: a reparse point whose tag is a name
+/// surrogate (a symbolic link, a junction, an app's alias). A cloud file's placeholder
+/// (OneDrive) is a reparse point too, but no link.
+pub fn is_link(file: &std::fs::File) -> std::io::Result<bool> {
+    use std::os::windows::io::AsRawHandle;
+    use windows::Win32::Storage::FileSystem::{
+        FILE_ATTRIBUTE_REPARSE_POINT, FILE_ATTRIBUTE_TAG_INFO, FileAttributeTagInfo,
+        GetFileInformationByHandleEx,
+    };
+    let mut info = FILE_ATTRIBUTE_TAG_INFO::default();
+    // SAFETY: `info` lives on this stack through the call and is as long as said; the
+    // handle stays open (the file is borrowed).
+    unsafe {
+        GetFileInformationByHandleEx(
+            HANDLE(file.as_raw_handle()),
+            FileAttributeTagInfo,
+            std::ptr::addr_of_mut!(info).cast(),
+            u32::try_from(std::mem::size_of::<FILE_ATTRIBUTE_TAG_INFO>()).unwrap_or(u32::MAX),
+        )
+    }
+    .map_err(|e| std::io::Error::from_raw_os_error(e.code().0 & 0xFFFF))?;
+    // `IsReparseTagNameSurrogate`: bit 29 of the tag.
+    Ok(info.FileAttributes & FILE_ATTRIBUTE_REPARSE_POINT.0 != 0
+        && info.ReparseTag & 0x2000_0000 != 0)
+}
+
+/// Marks the open `file` (opened with `DELETE`) to go when its last handle closes.
+pub fn delete_open(file: &std::fs::File) -> std::io::Result<()> {
+    use std::os::windows::io::AsRawHandle;
+    use windows::Win32::Storage::FileSystem::{
+        FILE_DISPOSITION_INFO, FileDispositionInfo, SetFileInformationByHandle,
+    };
+    let info = FILE_DISPOSITION_INFO { DeleteFile: true };
+    // SAFETY: `info` lives on this stack through the call; the handle stays open.
+    unsafe {
+        SetFileInformationByHandle(
+            HANDLE(file.as_raw_handle()),
+            FileDispositionInfo,
+            std::ptr::addr_of!(info).cast(),
+            u32::try_from(std::mem::size_of::<FILE_DISPOSITION_INFO>()).unwrap_or(u32::MAX),
+        )
+    }
+    .map_err(|e| std::io::Error::from_raw_os_error(e.code().0 & 0xFFFF))
 }
 
 #[cfg(test)]

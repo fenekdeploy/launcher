@@ -256,6 +256,9 @@ impl Active {
 #[derive(Default)]
 pub struct Voice {
     active: tokio::sync::Mutex<Option<Active>>,
+    /// Held from the end of one call or check to the start of the next, so
+    /// two starts, or a start and a stop, never overlap.
+    lifecycle: tokio::sync::Mutex<()>,
     /// The call's state, kept for a reload of the interface.
     state: Arc<Mutex<VoiceState>>,
     /// The player's own choices, kept across calls.
@@ -360,7 +363,8 @@ impl Voice {
         devices: bool,
         tell: Tell,
     ) -> Result<(), VoiceProblem> {
-        self.stop_for(CallEnd::Switched).await;
+        let _lifecycle = self.lifecycle.lock().await;
+        self.end_for(CallEnd::Switched).await;
         let engine = Arc::new(Mutex::new(self.engine(&setup)));
         let sink_engine = Arc::clone(&engine);
         let sink: Sink = Arc::new(move |id, wire| lock(&sink_engine).receive(id, wire));
@@ -375,7 +379,8 @@ impl Voice {
     /// The microphone check: the player hears themselves a second later,
     /// through the same chain a call uses.
     pub async fn start_test(&self, setup: Setup, tell: Tell) -> Result<(), VoiceProblem> {
-        self.stop_for(CallEnd::Switched).await;
+        let _lifecycle = self.lifecycle.lock().await;
+        self.end_for(CallEnd::Switched).await;
         let mut engine = self.engine(&setup);
         engine.muted = false;
         engine.deafened = false;
@@ -451,12 +456,20 @@ impl Voice {
             window_held: Arc::clone(&self.window_held),
             tally: CallTally::default(),
         };
-        let thread = std::thread::Builder::new()
+        let thread = match std::thread::Builder::new()
             .name("voice".into())
             .spawn(move || pump.run())
-            .map_err(|_| VoiceProblem::DeviceFailed)?;
+        {
+            Ok(thread) => thread,
+            Err(_) => {
+                if let Route::Call { mesh, .. } = route {
+                    mesh.close().await;
+                }
+                return Err(VoiceProblem::DeviceFailed);
+            }
+        };
         let key_thread = key::spawn(Arc::clone(&self.key), Arc::clone(&stop));
-        *self.active.lock().await = Some(Active {
+        let replaced = self.active.lock().await.replace(Active {
             route,
             since: Instant::now(),
             engine,
@@ -465,6 +478,11 @@ impl Voice {
             key_thread,
             _audio: audio,
         });
+        // The lifecycle lock keeps this empty; were it not, the call it
+        // held would still be ended rather than left running.
+        if let Some(replaced) = replaced {
+            replaced.end().await;
+        }
         Ok(())
     }
 
@@ -477,6 +495,11 @@ impl Voice {
     /// Ends the sound for `why`; a call is counted by why it ended (a
     /// device that failed, else `why`) and how long it lasted, as a range.
     pub async fn stop_for(&self, why: CallEnd) {
+        let _lifecycle = self.lifecycle.lock().await;
+        self.end_for(why).await;
+    }
+
+    async fn end_for(&self, why: CallEnd) {
         let active = self.active.lock().await.take();
         if let Some(active) = active {
             if active.room().is_some() {

@@ -45,7 +45,9 @@
       "menu": "Menu",
       "closeMenu": "Tutup menu",
       "screens": "Bagian",
-      "back": "Kembali"
+      "back": "Kembali",
+      "discord": "Discord",
+      "discordLine": "Obrolan dan bantuan"
     },
     "earn": {
       "title": "Hasilkan",
@@ -827,7 +829,8 @@
         "email_invalid": "Sepertinya itu bukan alamat email. Periksa dan coba lagi.",
         "adult_kept": "Email orang dewasa sudah ditambahkan. Hapus dulu untuk menambahkan yang lain.",
         "wrong_password": "Kata sandi salah. Periksa dan coba lagi.",
-        "held": "Akun ini baru saja dipulihkan, jadi Nama Pemain tidak bisa diganti selama 14 hari."
+        "held": "Akun ini baru saja dipulihkan, jadi Nama Pemain tidak bisa diganti selama 14 hari.",
+        "adult_own_email": "Itu emailmu sendiri. Gunakan email orang tua atau orang dewasa lain."
       },
       "skins": {
         "skin": "Rupa",
@@ -3045,7 +3048,8 @@
       "answerQuote": "Balasan: “{reply}”",
       "allMine": "Semua ulasan saya",
       "fresh": "Baru",
-      "retry": "Coba lagi"
+      "retry": "Coba lagi",
+      "needWords": "Tulis beberapa kata dulu."
     },
     "deleteInstance": {
       "delete": "Hapus Instalasi",
@@ -3921,7 +3925,8 @@
       "fonts": "Font: Public Sans, Golos Text dan Noto Sans, dengan lisensi SIL Open Font License 1.1",
       "gameLicenses": "Lisensi pustaka game di ponsel ini",
       "gameVersions": "Versi dan kode sumber",
-      "versionLine": "Versi {version}, {profile, select, debug {build debug} other {build rilis}}"
+      "versionLine": "Versi {version}, {profile, select, debug {build debug} other {build rilis}}",
+      "discord": "Discord kami"
     },
     "foundation": {
       "body": "Kamu bisa menginstal, memperbaiki, dan menjalankan game. Tanpa Akun Microsoft, game berjalan sebagai demo Minecraft, meskipun kamu sudah masuk dengan Akun Launcher."
@@ -6087,7 +6092,8 @@
       "emptyTitle": "Belum ada server di sini",
       "emptyText": "Tapi di katalog ada banyak. Yuk, lihat!",
       "openCatalog": "Buka katalog",
-      "picture": "Kastel dengan portal dan para pemain yang berjalan menuju ke sana"
+      "picture": "Kastel dengan portal dan para pemain yang berjalan menuju ke sana",
+      "favoritesEmptyTitle": "Servermu akan muncul di sini"
     },
     "monitor": {
       "title": "Katalog Server",
@@ -7758,7 +7764,8 @@
       },
       "legal": "Dengan menggunakan Launcher, kamu menyetujui:",
       "terms": "Ketentuan Penggunaan",
-      "privacy": "Kebijakan Privasi"
+      "privacy": "Kebijakan Privasi",
+      "packsLoading": "Memuat katalog…"
     },
     "moveToApplications": {
       "title": "Pindahkan Launcher ke Aplikasi?",
@@ -8570,7 +8577,8 @@
         "pointerSizeLarge": "Besar",
         "pointerSpeed": "Kecepatan penunjuk, %",
         "pointerSnap": "Tempelkan ke slot",
-        "pointerHint": "Geser jari agar penunjuk mengikuti. Ketuk untuk mengeklik, tahan untuk mengambil"
+        "pointerHint": "Geser jari agar penunjuk mengikuti. Ketuk untuk mengeklik, tahan untuk mengambil",
+        "captions": "Label tombol"
       },
       "phoneGamepad": {
         "title": "Gamepad",
@@ -8606,6 +8614,13 @@
       "files": {
         "portableMarker": "Launcher ini menyimpan datanya di folder launcher-data yang berada di lokasi yang sama dengan Launcher.\nHapus file ini untuk kembali menggunakan folder data pengguna.\n",
         "diagnosticsReadme": "Ekspor diagnostik Launcher\n\nIsi arsip:\n- summary.json: versi Launcher, sistem operasi, pengaturan, versi dan kondisi Instalasi,\n  hasil operasi dan peluncuran terbaru, pemberitahuan penyimpanan, status Akun (tanpa data profil).\n- jobs.json: hasil pemasangan dan perbaikan (tanpa rencana atau daftar file).\n- runs/{run}/output*.log: keluaran game yang direkam Launcher dari peluncuran terbaru;\n  jika game mengalami crash, disertakan juga diagnosis.json (penjelasan), crash-report.txt dan\n  jvm-error.log (salinan file crash game yang sudah disamarkan data sensitifnya).\n- launcher.log: bagian akhir log Launcher.\n- launcher-crashes/*.json: gangguan pada Launcher itu sendiri (kesalahan, macet, penutupan tidak normal).\n\nTidak pernah disertakan: catatan Akun, token masuk, file argumen peluncuran, catatan\npemasangan, Dunia, Tangkapan Layar, pengaturan game, atau file lain dari folder game.\nJalur folder pengguna dan folder data Launcher dipersingkat; nilai yang menyerupai token diganti dengan\n{redacted}. Periksa file sebelum membagikannya.\n"
+      },
+      "customJava": {
+        "title": "Jalankan Java ini?",
+        "intro": "Launcher akan menjalankan program ini setiap kali kamu memainkan «{name}».",
+        "warning": "Kalau bukan kamu yang memasukkan lokasi ini, tekan Batal.",
+        "run": "Jalankan",
+        "cancel": "Batal"
       }
     },
     "accountSafety": {
@@ -9581,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Dunia berukuran lebih dari 1 GB hanya bisa dipindahkan jika ponsel dan komputer terhubung ke jaringan Wi-Fi yang sama. Hapus centang pada Dunia, atau hubungkan ke Wi-Fi yang sama lalu pindai kode lagi.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Untuk bermain di Dunia bersama teman, kamu perlu Akun Microsoft yang sudah membeli Minecraft. Masuk sekali dengan Akun itu di Launcher.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Dunia dengan Mod {loader} belum tersedia untuk Minecraft {version}.",
-    "Write a bit more. Your message needs at least 20 characters.": "Tulis sedikit lebih lengkap: pesan harus berisi minimal 20 karakter.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Masukkan jalur lengkap program, atau cukup namanya jika ada di PATH.",
     "Writing a cache file": "Menulis file cache",
     "Writing the modpack": "Menulis Modpack",
@@ -9657,6 +9671,9 @@
     "This is not available on a phone.": "Fitur ini tidak tersedia di ponsel.",
     "This isn’t a supported transaction link.": "Tautan transaksi ini tidak didukung.",
     "This isn’t a supported video link.": "Tautan video ini tidak didukung.",
-    "Writing the backup": "Menulis Cadangan"
+    "Writing the backup": "Menulis Cadangan",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Java ini ada di folder Instalasi, jadi bisa diubah oleh game. Pilih Java dari lokasi lain.",
+    "This Java wasn’t started.": "Java ini belum dijalankan.",
+    "Write a few words first.": "Tulis beberapa kata dulu."
   }
 }

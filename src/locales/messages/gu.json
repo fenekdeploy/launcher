@@ -45,7 +45,9 @@
       "menu": "મેનુ",
       "closeMenu": "મેનુ બંધ કરો",
       "screens": "વિભાગો",
-      "back": "પાછા"
+      "back": "પાછા",
+      "discord": "Discord",
+      "discordLine": "ચેટ અને મદદ"
     },
     "earn": {
       "title": "કમાણી કરો",
@@ -3046,7 +3048,8 @@
       "answerQuote": "જવાબ: “{reply}”",
       "allMine": "મારા બધા અભિપ્રાયો",
       "fresh": "નવો",
-      "retry": "ફરી પ્રયાસ કરો"
+      "retry": "ફરી પ્રયાસ કરો",
+      "needWords": "પહેલાં થોડા શબ્દો લખો."
     },
     "deleteInstance": {
       "delete": "ઇન્સ્ટોલેશન કાઢી નાખો",
@@ -3922,7 +3925,8 @@
       "fonts": "ફૉન્ટ: Public Sans, Golos Text અને Noto Sans, SIL Open Font License 1.1 હેઠળ",
       "gameLicenses": "આ ફોન પરની ગેમ લાઇબ્રેરીઓનાં લાઇસન્સ",
       "gameVersions": "આવૃત્તિઓ અને સોર્સ કોડ",
-      "versionLine": "આવૃત્તિ {version}, {profile, select, debug {ડીબગ બિલ્ડ} other {રિલીઝ બિલ્ડ}}"
+      "versionLine": "આવૃત્તિ {version}, {profile, select, debug {ડીબગ બિલ્ડ} other {રિલીઝ બિલ્ડ}}",
+      "discord": "અમારું Discord"
     },
     "foundation": {
       "body": "તમે ગેમ ઇન્સ્ટોલ કરી શકો છો, રિપેર કરી શકો છો અને શરૂ કરી શકો છો. Microsoft એકાઉન્ટ વગર Minecraft ડેમો જ ચાલે છે, ભલે તમે લૉન્ચરના એકાઉન્ટમાં સાઇન ઇન કર્યું હોય."
@@ -7760,7 +7764,8 @@
       },
       "legal": "લૉન્ચર વાપરીને તમે આ સ્વીકારો છો:",
       "terms": "ઉપયોગની શરતો",
-      "privacy": "ગોપનીયતા નીતિ"
+      "privacy": "ગોપનીયતા નીતિ",
+      "packsLoading": "કેટલોગ લોડ થઈ રહ્યો છે…"
     },
     "moveToApplications": {
       "title": "લૉન્ચરને Applicationsમાં ખસેડવું છે?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "મોટું",
         "pointerSpeed": "પોઇન્ટરની ઝડપ, %",
         "pointerSnap": "સ્લોટ પર આપમેળે ગોઠવો",
-        "pointerHint": "આંગળી સરકાવો એટલે પોઇન્ટર તેની પાછળ આવશે. ક્લિક કરવા ટૅપ કરો, વસ્તુ ઉપાડવા દબાવી રાખો"
+        "pointerHint": "આંગળી સરકાવો એટલે પોઇન્ટર તેની પાછળ આવશે. ક્લિક કરવા ટૅપ કરો, વસ્તુ ઉપાડવા દબાવી રાખો",
+        "captions": "બટનોનાં નામ"
       },
       "phoneGamepad": {
         "title": "ગેમપેડ",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "આ લૉન્ચર પોતાનો ડેટા તેની બાજુમાં આવેલા launcher-data ફોલ્ડરમાં રાખે છે.\nફરીથી વપરાશકર્તાના ડેટા ફોલ્ડરનો ઉપયોગ કરવા માટે આ ફાઇલ કાઢી નાખો.\n",
         "diagnosticsReadme": "લૉન્ચરનો સમસ્યા તપાસવા માટેનો નિકાસ\n\nઆમાં સામેલ છે:\n- summary.json: લૉન્ચરનું વર્ઝન, ઑપરેટિંગ સિસ્ટમ, સેટિંગ્સ, ઇન્સ્ટોલેશનનાં વર્ઝન અને સ્થિતિ,\n  તાજેતરનાં કામ અને ગેમ શરૂ કરવાનાં પરિણામો, સ્ટોરેજની સૂચનાઓ, એકાઉન્ટની સ્થિતિ (પ્રોફાઇલના ડેટા વિના).\n- jobs.json: ઇન્સ્ટોલ અને રિપેર કરવાનાં પરિણામો (યોજનાઓ કે ફાઇલોની યાદીઓ વિના).\n- runs/{run}/output*.log: છેલ્લી કેટલીક વાર ગેમ શરૂ કરી ત્યારે લૉન્ચરે નોંધેલું ગેમનું આઉટપુટ;\n  ક્રેશ થયો હોય તો diagnosis.json (સમજૂતી), crash-report.txt અને\n  jvm-error.log (ગેમની ક્રેશ ફાઇલોની સંવેદનશીલ માહિતી છુપાવેલી નકલો) પણ સામેલ છે.\n- launcher.log: લૉન્ચરના પોતાના લૉગનો છેલ્લો ભાગ.\n- launcher-crashes/*.json: લૉન્ચરની પોતાની નિષ્ફળતાઓ (ભૂલો, અટકી જવું, અચાનક બંધ થવું).\n\nઆ ક્યારેય સામેલ નથી: એકાઉન્ટના રેકોર્ડ, સાઇન-ઇન ટોકન, ગેમ શરૂ કરવાના આર્ગ્યુમેન્ટની ફાઇલો, ઇન્સ્ટોલ\nકરવાના રેકોર્ડ, વર્લ્ડ, સ્ક્રીનશોટ, ગેમનાં સેટિંગ્સ કે ગેમના ફોલ્ડરની બીજી કોઈ પણ ફાઇલ.\nહોમ ફોલ્ડર અને લૉન્ચરના ડેટા ફોલ્ડરના પાથ ટૂંકા કરેલા છે; ટોકન જેવા લાગતા મૂલ્યોની જગ્યાએ\n{redacted} મૂકેલું છે. ફાઇલો શેર કરતાં પહેલાં તપાસી લો.\n"
+      },
+      "customJava": {
+        "title": "આ Java ચલાવવું છે?",
+        "intro": "તમે જ્યારે પણ «{name}» રમશો, ત્યારે લૉન્ચર આ પ્રોગ્રામ ચલાવશે.",
+        "warning": "જો આ પાથ તમે દાખલ ન કર્યો હોય, તો «રદ કરો» દબાવો.",
+        "run": "ચલાવો",
+        "cancel": "રદ કરો"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "1 GBથી મોટા વર્લ્ડ ત્યારે જ ટ્રાન્સફર થઈ શકે જ્યારે ફોન અને કમ્પ્યુટર એક જ Wi-Fi પર હોય. વર્લ્ડની પસંદગી હટાવો અથવા એક જ Wi-Fi સાથે કનેક્ટ કરીને કોડ ફરી સ્કૅન કરો.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "મિત્રો સાથે વર્લ્ડમાં રમવા માટે Minecraft ખરીદેલું હોય એવું Microsoft એકાઉન્ટ જોઈએ. એ એકાઉન્ટથી લૉન્ચરમાં એક વાર સાઇન ઇન કરો.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Minecraft {version} માટે {loader} મોડ ધરાવતા વર્લ્ડ હજી ઉપલબ્ધ નથી.",
-    "Write a bit more. Your message needs at least 20 characters.": "થોડું વધુ લખો: સંદેશમાં ઓછામાં ઓછા 20 અક્ષરો હોવા જોઈએ.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "પ્રોગ્રામનો પૂરો પાથ લખો, અથવા જો તે PATHમાં હોય તો ફક્ત તેનું નામ લખો.",
     "Writing a cache file": "કૅશ ફાઇલ લખાઈ રહી છે",
     "Writing the modpack": "મોડપેક લખાઈ રહ્યું છે",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "આ ફોન પર ઉપલબ્ધ નથી.",
     "This isn’t a supported transaction link.": "ટ્રાન્ઝૅક્શનની આ લિંક સપોર્ટ થતી નથી.",
     "This isn’t a supported video link.": "વિડિયોની આ લિંક સપોર્ટ થતી નથી.",
-    "Writing the backup": "બેકઅપ લખાઈ રહ્યું છે"
+    "Writing the backup": "બેકઅપ લખાઈ રહ્યું છે",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "આ Java ઇન્સ્ટોલેશનના ફોલ્ડરમાં છે, જ્યાં ગેમ તેને બદલી શકે છે. બીજી જગ્યાએથી Java પસંદ કરો.",
+    "This Java wasn’t started.": "આ Java શરૂ કરવામાં આવ્યું નહોતું.",
+    "Write a few words first.": "પહેલાં થોડા શબ્દો લખો."
   }
 }

@@ -383,6 +383,12 @@ impl Applied {
         matches!(self, Self::Closed { .. } | Self::FilesOnly { .. })
     }
 
+    /// Whether the child may be the walls' stand-in (Linux), the game's Java
+    /// then the first process below it.
+    pub fn stands_in(&self) -> bool {
+        cfg!(target_os = "linux") && self.closed()
+    }
+
     /// Closed in with "No network".
     pub fn offline(&self) -> bool {
         matches!(
@@ -853,7 +859,16 @@ mod imp {
             quoted(&folders.java),
             quoted(&real(&folders.java)),
         ];
-        let mut folders_run = vec![quoted(Path::new("/bin")), quoted(&real(&folders.run_dir))];
+        // Of the game's own folders, only our shim (`links::shim`), which the game can
+        // neither rewrite nor move: anything it wrote there itself, a copy of
+        // `launchctl` included, never starts.
+        let bin = real(&folders.run_dir).join(super::links::BIN);
+        programs.extend(
+            super::links::NAMES
+                .iter()
+                .map(|name| quoted(&bin.join(name))),
+        );
+        let mut folders_run = vec![quoted(Path::new("/bin"))];
         if let Some(java_home) = java_home_to_run(&folders.java, &folders.own) {
             folders_run.push(quoted(&java_home));
         }
@@ -873,6 +888,10 @@ mod imp {
                 .join(" ")
         ));
         out.push_str("(deny process-exec (literal \"/bin/launchctl\"))\n");
+        out.push_str(&format!("(deny file-write* (subpath {}))\n", quoted(&bin)));
+        // Nor does launchd take a job from the game (`launchctl submit` or `bootstrap`
+        // through a library of its own): it would run outside the sandbox.
+        out.push_str("(deny job-creation)\n");
         // Apple events would let the game drive other apps (Terminal, Finder).
         out.push_str("(deny appleevent-send)\n");
         out.push_str("(deny mach-lookup (global-name \"com.apple.coreservices.appleevents\"))\n");
@@ -2357,6 +2376,14 @@ mod tests {
         };
         assert!(run_sh(format!("echo x > {}/options.txt", game.display())));
         assert!(run_sh(format!("read x < {}/lib.jar", libs.display())));
+        // Java reads its own /proc (its limits, maps, open files); on Linux, inside the
+        // walls, it is the game's own and shows none of the player's other processes.
+        assert!(run_sh("read x < /proc/self/status".into()));
+        #[cfg(target_os = "linux")]
+        if game_sandbox::walls::work() {
+            let outside = std::process::id();
+            assert!(run_sh(format!("! test -e /proc/{outside}")));
+        }
         // Its own /tmp takes files and folders: Java's hsperfdata and attach socket,
         // libraries unpacked there. Where the walls cannot be made (a runner that
         // refuses user namespaces) it is the real /tmp, which outlives the test: a
@@ -2451,6 +2478,253 @@ mod tests {
         c.arg("/usr/bin/true").current_dir(&game);
         let (mut c, _) = apply(c, on, &folders);
         assert!(!c.status().unwrap().success());
+    }
+
+    /// Of the game's own folders only our shim starts: a copy of `launchctl` (or any
+    /// program the game writes) in its folders does not, the shim cannot be rewritten,
+    /// and launchd takes no job from the game.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn nothing_the_game_wrote_starts_and_launchd_takes_no_job() {
+        let root = tempfile::tempdir_in(std::env::var("HOME").unwrap()).unwrap();
+        let game = root.path().join("instances/a/.minecraft");
+        let run = root.path().join("runs/1");
+        for d in [&game, &run] {
+            std::fs::create_dir_all(d).unwrap();
+        }
+        let roots = Roots {
+            data: root.path().to_path_buf(),
+            shared: vec![root.path().join("shared")],
+        };
+        let folders = Folders::for_game(&game, &run, Path::new("/bin/sh"), &[], &roots);
+        let rules = imp::profile(false, &folders, None, Path::new("/bin/sh"));
+        let exec = rules
+            .lines()
+            .find(|l| l.starts_with("(allow process-exec"))
+            .unwrap();
+        for own in [&game, &run] {
+            assert!(
+                !exec.contains(&format!("(subpath \"{}\")", real(own).display())),
+                "{rules}"
+            );
+        }
+        let marker = root.path().join("marker");
+        let run_sh = |script: String| {
+            let mut c = std::process::Command::new("/bin/sh");
+            c.args(["-c", &script])
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null());
+            let on = Record {
+                on: true,
+                offline: false,
+            };
+            let (mut c, applied) = apply(c, on, &folders);
+            assert!(applied.closed());
+            c.status().unwrap().success()
+        };
+        // The shim runs.
+        assert!(run_sh(format!(
+            "{}/{}/open https://example.com/",
+            run.display(),
+            links::BIN
+        )));
+        // A copy of a system program in the game's folders does not.
+        for own in [&game, &run] {
+            assert!(!run_sh(format!(
+                "cp /usr/bin/true {0}/t && chmod +x {0}/t && {0}/t",
+                own.display()
+            )));
+        }
+        // Nor a copy of launchctl, nor the real one, asking launchd for a job.
+        let job = format!(
+            "-l launcher.sandbox.test -- /usr/bin/touch {}",
+            marker.display()
+        );
+        assert!(!run_sh(format!(
+            "cp /bin/launchctl {0}/l && {0}/l submit {job}",
+            run.display()
+        )));
+        assert!(!run_sh(format!("/bin/launchctl submit {job}")));
+        std::thread::sleep(std::time::Duration::from_secs(1));
+        let _ = std::process::Command::new("/bin/launchctl")
+            .args(["remove", "launcher.sandbox.test"])
+            .status();
+        assert!(!marker.exists());
+        // The game's Java can reach launchd without starting a program, so the
+        // job-creation deny must refuse a request on its own: the real launchctl under a
+        // profile that allows everything else is refused by the sandbox (its log names
+        // job-creation for that process), and without that rule the same requests are
+        // not. A CI Mac runs as a daemon outside any login session, where launchd makes no
+        // job for anyone, so the log is the signal; that a job never runs is the
+        // hand check in a logged-in session.
+        assert!(rules.contains("(deny job-creation)"), "{rules}");
+        // Each way a program asks launchd for a job: `submit`, and `bootstrap` of a job
+        // file into the user's and the login session's domains. Returns whether a job ran
+        // and what launchctl said, for the failure message.
+        let uid = String::from_utf8(
+            std::process::Command::new("/usr/bin/id")
+                .arg("-u")
+                .output()
+                .unwrap()
+                .stdout,
+        )
+        .unwrap()
+        .trim()
+        .to_owned();
+        let submit = |profile: &str, label: &str| {
+            let marker = PathBuf::from(format!("/private/tmp/{label}.{}", std::process::id()));
+            let _ = std::fs::remove_file(&marker);
+            let plist = root.path().join(format!("{label}.plist"));
+            std::fs::write(
+                &plist,
+                format!(
+                    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
+                     <!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \
+                     \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n\
+                     <plist version=\"1.0\"><dict>\
+                     <key>Label</key><string>{label}</string>\
+                     <key>ProgramArguments</key><array>\
+                     <string>/usr/bin/touch</string><string>{}</string></array>\
+                     <key>RunAtLoad</key><true/></dict></plist>\n",
+                    marker.display()
+                ),
+            )
+            .unwrap();
+            let plist = plist.display().to_string();
+            let marker_arg = marker.display().to_string();
+            let ways: [Vec<String>; 3] = [
+                [
+                    "submit",
+                    "-l",
+                    label,
+                    "--",
+                    "/usr/bin/touch",
+                    marker_arg.as_str(),
+                ]
+                .map(String::from)
+                .to_vec(),
+                vec!["bootstrap".into(), format!("user/{uid}"), plist.clone()],
+                vec!["bootstrap".into(), format!("gui/{uid}"), plist.clone()],
+            ];
+            let mut log = String::new();
+            let mut made = false;
+            let mut pids = Vec::new();
+            for way in &ways {
+                // sandbox-exec becomes launchctl in the same process, so the pid is
+                // launchctl's.
+                let child = std::process::Command::new("/usr/bin/sandbox-exec")
+                    .args(["-p", profile, "/bin/launchctl"])
+                    .args(way)
+                    .stdout(std::process::Stdio::piped())
+                    .stderr(std::process::Stdio::piped())
+                    .spawn()
+                    .unwrap();
+                pids.push(child.id());
+                let out = child.wait_with_output().unwrap();
+                log.push_str(&format!(
+                    "launchctl {}: {} {}\n",
+                    way[0..2].join(" "),
+                    out.status,
+                    String::from_utf8_lossy(&out.stderr).trim()
+                ));
+                for _ in 0..30 {
+                    if marker.exists() {
+                        made = true;
+                        break;
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(100));
+                }
+                for domain in [format!("user/{uid}"), format!("gui/{uid}")] {
+                    let _ = std::process::Command::new("/bin/launchctl")
+                        .args(["bootout", &format!("{domain}/{label}")])
+                        .output();
+                }
+                let _ = std::process::Command::new("/bin/launchctl")
+                    .args(["remove", label])
+                    .output();
+                if made {
+                    break;
+                }
+            }
+            let _ = std::fs::remove_file(&marker);
+            (made, pids, log)
+        };
+        // The sandbox's own lines in the system log from the last minute; the test fails
+        // if the log cannot be read at all, so it never passes for want of it.
+        let sandbox_log = || {
+            let out = std::process::Command::new("/usr/bin/log")
+                .args(["show", "--last", "1m", "--style", "compact", "--predicate"])
+                .arg("sender == \"Sandbox\"")
+                .output()
+                .unwrap();
+            assert!(out.status.success(), "log show: {}", out.status);
+            String::from_utf8_lossy(&out.stdout).into_owned()
+        };
+        let refusals = |text: &str, pids: &[u32]| {
+            text.lines()
+                .filter(|l| {
+                    l.contains("deny(1) job-creation")
+                        && pids.iter().any(|p| l.contains(&format!("({p})")))
+                })
+                .collect::<Vec<_>>()
+                .join("\n")
+        };
+        let refused = |text: &str, pids: &[u32]| !refusals(text, pids).is_empty();
+        let wait_for = |pids: &[u32]| {
+            for _ in 0..20 {
+                let text = sandbox_log();
+                if refused(&text, pids) {
+                    return (true, text);
+                }
+                std::thread::sleep(std::time::Duration::from_millis(500));
+            }
+            (false, sandbox_log())
+        };
+        let (made, denied, log) = submit(
+            "(version 1)(allow default)(deny job-creation)",
+            "launcher.sandbox.test.denied",
+        );
+        assert!(
+            !made,
+            "launchd took a job despite (deny job-creation):\n{log}"
+        );
+        let (seen, text) = wait_for(&denied);
+        assert!(
+            text.contains("deny(1)"),
+            "the system log shows no sandbox refusals at all:\n{text}"
+        );
+        assert!(
+            seen,
+            "no job-creation refusal for launchctl {denied:?}:\n{log}\n{text}"
+        );
+        let (_, allowed, log) = submit(
+            // `(allow default)` alone still refuses job-creation (seen on the CI Mac), so the
+            // control allows it by name.
+            "(version 1)(allow default)(allow job-creation)",
+            "launcher.sandbox.test.allowed",
+        );
+        std::thread::sleep(std::time::Duration::from_secs(2));
+        let text = sandbox_log();
+        assert!(
+            !refused(&text, &allowed),
+            "job-creation refused without the rule for {allowed:?} (with it: {denied:?}):\n{log}\n{}\nall job-creation lines:\n{}",
+            refusals(&text, &allowed),
+            text.lines()
+                .filter(|l| l.contains("job-creation"))
+                .collect::<Vec<_>>()
+                .join("\n")
+        );
+        // The shim cannot be rewritten or moved.
+        assert!(!run_sh(format!(
+            "echo x > {}/{}/open",
+            run.display(),
+            links::BIN
+        )));
+        assert!(!run_sh(format!(
+            "mv {0}/{1} {0}/old",
+            run.display(),
+            links::BIN
+        )));
     }
 
     /// Java starts in the sandbox from a runtime in the closed home folder, where the
@@ -2548,15 +2822,30 @@ pub mod links {
     #[cfg(unix)]
     const MAX_REQUEST: u64 = 4096;
 
+    /// The folder of the shim in the run's folder, and the shim's names in it: on macOS
+    /// the only programs the game may start from its own folders, and never rewritten
+    /// by it.
+    pub const BIN: &str = "open-bin";
+    pub const NAMES: [&str; 2] = ["xdg-open", "open"];
+
+    const REQUESTS: &str = "open-requests";
+
     pub fn requests_dir(run_dir: &Path) -> PathBuf {
-        run_dir.join("open-requests")
+        run_dir.join(REQUESTS)
     }
 
     /// Writes our `xdg-open` and returns the folder to put first on `PATH`.
     #[cfg(unix)]
     pub fn shim(run_dir: &Path) -> std::io::Result<PathBuf> {
         use std::os::unix::fs::PermissionsExt;
-        let bin = run_dir.join("open-bin");
+        let bin = run_dir.join(BIN);
+        // The game may write in `run_dir` (and a hosted world's server keeps its own):
+        // nothing is written through a link it left there.
+        if !super::plain_way(run_dir, &Path::new(BIN).join("x"))
+            || !super::plain_way(run_dir, &Path::new(REQUESTS).join("x"))
+        {
+            return Err(std::io::Error::other("a link in the run's folder"));
+        }
         std::fs::create_dir_all(&bin)?;
         std::fs::create_dir_all(requests_dir(run_dir))?;
         let script = "#!/bin/sh\n\
@@ -2565,10 +2854,11 @@ pub mod links {
             n=\"$(date +%s%N)-$$\"\n\
             printf '%s' \"$1\" > \"$LAUNCHER_OPEN_DIR/.$n\" && \\\n\
             mv \"$LAUNCHER_OPEN_DIR/.$n\" \"$LAUNCHER_OPEN_DIR/$n\"\n";
-        for name in ["xdg-open", "open"] {
-            let file = bin.join(name);
-            std::fs::write(&file, script)?;
-            std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o755))?;
+        for name in NAMES {
+            crate::storage::plain::replace(&bin, name, script.as_bytes(), false)?;
+            crate::storage::plain::open(&bin, Path::new(name))?
+                .ok_or_else(|| std::io::Error::from(std::io::ErrorKind::NotFound))?
+                .set_permissions(std::fs::Permissions::from_mode(0o755))?;
         }
         Ok(bin)
     }
@@ -2797,6 +3087,39 @@ pub mod links {
             assert_eq!(taken.len(), 1);
             assert!(matches!(&taken[0], Request::Link(u) if u.host_str() == Some("example.com")));
             assert!(take(run.path(), game.path()).is_empty());
+        }
+
+        /// A link the game left as the shim's folder or as the shim is never written
+        /// through.
+        #[cfg(unix)]
+        #[test]
+        fn the_shim_is_never_written_through_a_link() {
+            let run = tempfile::tempdir().unwrap();
+            let outside = tempfile::tempdir().unwrap();
+            std::fs::write(outside.path().join("open"), "KEEP").unwrap();
+            std::os::unix::fs::symlink(outside.path(), run.path().join(BIN)).unwrap();
+            assert!(shim(run.path()).is_err());
+            assert_eq!(
+                std::fs::read_to_string(outside.path().join("open")).unwrap(),
+                "KEEP"
+            );
+            std::fs::remove_file(run.path().join(BIN)).unwrap();
+            std::fs::create_dir(run.path().join(BIN)).unwrap();
+            std::os::unix::fs::symlink(
+                outside.path().join("open"),
+                run.path().join(BIN).join("open"),
+            )
+            .unwrap();
+            shim(run.path()).unwrap();
+            assert_eq!(
+                std::fs::read_to_string(outside.path().join("open")).unwrap(),
+                "KEEP"
+            );
+            assert!(
+                std::fs::symlink_metadata(run.path().join(BIN).join("open"))
+                    .unwrap()
+                    .is_file()
+            );
         }
 
         /// The game may swap its requests folder, or a request, for a link: the launcher

@@ -33,6 +33,8 @@
       "moreCurrent": "Ещё: {view}",
       "reviews": "Оставить отзыв",
       "earn": "Заработать",
+      "discord": "Discord",
+      "discordLine": "Чат и помощь",
       "newAnswers": "{count, plural, one {# новый ответ на отзыв} few {# новых ответа на отзывы} many {# новых ответов на отзывы} other {# нового ответа на отзывы}}",
       "tools": "Друзья, загрузки и другое",
       "playsByDefault": "Ник по умолчанию",
@@ -2954,6 +2956,7 @@
       "messageBugHint": "Что вы делали, что произошло и чего ожидали?",
       "messageHint": "Пишите на любом языке.",
       "messageShort": "{count, plural, one {Нужен ещё # символ.} few {Нужно ещё # символа.} many {Нужно ещё # символов.} other {Нужно ещё # символа.}}",
+      "needWords": "Сначала напишите пару слов.",
       "messageCount": "{count, number} из {max, number} символов.",
       "noSecrets": "Не пишите пароли и коды.",
       "files": "Картинки и файлы",
@@ -3914,6 +3917,7 @@
     },
     "about": {
       "title": "О программе",
+      "discord": "Наш Discord",
       "sourceCode": "Исходный код",
       "license": "Лицензия: GNU AGPL-3.0. Код открыт: его можно изучать, менять и распространять, а изменённые версии, в том числе работающие как сервис, должны оставаться открытыми под той же лицензией.",
       "officialTitle": "Официальная информация о Minecraft",
@@ -7709,6 +7713,7 @@
       "packsTitle": "Готовая сборка",
       "packsText": "Самые скачиваемые в каталоге: моды подобраны так, чтобы работать вместе.",
       "packsNone": "Каталог сейчас недоступен. Сборки всегда есть в «Модах».",
+      "packsLoading": "Загружаем каталог…",
       "packsAll": "Все сборки в каталоге",
       "bringTitle": "Перенести своё",
       "bringText": "Из TLauncher, Prism, CurseForge, Modrinth и других: миры, моды и настройки.",
@@ -8417,6 +8422,13 @@
         "notNow": "Не сейчас",
         "warning": "Если вы не вводили это только что сами, нажмите «Не сейчас»."
       },
+      "customJava": {
+        "title": "Запускать эту Java?",
+        "intro": "Лаунчер будет запускать эту программу, когда вы играете в «{name}».",
+        "warning": "Если этот путь вписали не вы, нажмите «Отмена».",
+        "run": "Запускать",
+        "cancel": "Отмена"
+      },
       "journal": {
         "fatalAlert": "Лаунчер остановился из-за внутренней ошибки.\n\nЗапись о ней сохранена: запустите лаунчер снова, чтобы отправить отчёт."
       },
@@ -8557,6 +8569,7 @@
         "calibrateFew": "Датчик дал слишком мало данных, ещё раз",
         "calibrateAgain": "Повторить",
         "showFps": "Показывать FPS",
+        "captions": "Подписи кнопок",
         "gigabytes": "ГБ",
         "decimal": ",",
         "fpsHot": "Телефон нагрелся",
@@ -8955,6 +8968,8 @@
     "JVM options can’t be longer than {max} characters.": "Параметры JVM не могут быть длиннее {max} символов.",
     "JVM options must fit on one line, with no control characters.": "Параметры JVM должны быть в одной строке, без управляющих символов.",
     "There’s no Java program at this path.": "По этому пути нет программы Java.",
+    "This Java wasn’t started.": "Эту Java не запускали.",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Эта Java лежит в папке установки, а там её может подменить игра. Выберите Java из другого места.",
     "There’s no Java check result.": "Нет результата проверки Java.",
     "The Java chosen for this installation could not be started. Choose another one in the installation settings.": "Не удалось запустить Java, выбранную для этой установки. Выберите другую в настройках установки.",
     "Couldn’t open the file picker.": "Не удалось открыть окно выбора файла.",
@@ -9236,7 +9251,7 @@
     "This review isn’t on this computer.": "Этого отзыва нет на этом компьютере.",
     "This screenshot does not exist.": "Такого скриншота нет.",
     "Too many files: 5 pictures and 12 text files at most.": "Слишком много файлов: не больше 5 картинок и 12 текстовых файлов.",
-    "Write a bit more. Your message needs at least 20 characters.": "Напишите чуть подробнее: в сообщении нужно не меньше 20 символов.",
+    "Write a few words first.": "Сначала напишите пару слов.",
     "A verified mod loader installer is damaged. Start the world again.": "Проверенный установщик загрузчика модов повреждён. Запустите мир снова.",
     "Couldn’t save the server’s files.": "Не удалось записать файлы сервера.",
     "This loader has no server installer.": "У этого загрузчика нет установщика сервера.",

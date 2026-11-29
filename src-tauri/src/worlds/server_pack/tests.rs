@@ -782,3 +782,43 @@ fn panels_are_told_what_to_start() {
         "run.sh"
     );
 }
+
+/// A game in the sandbox may link its `saves` elsewhere: no world is
+/// offered from there.
+#[cfg(unix)]
+#[test]
+fn worlds_are_offered_only_from_the_games_own_saves() {
+    use crate::storage::paths::{DataRoot, InstanceId};
+    let dir = tempfile::tempdir().unwrap();
+    let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+    let id = InstanceId::generate();
+    let world = |saves: &Path, name: &str| {
+        std::fs::create_dir_all(saves.join(name)).unwrap();
+        std::fs::write(saves.join(name).join("level.dat"), b"x").unwrap();
+    };
+    let saves = root.game_dir(id).join("saves");
+    world(&saves, "Mine");
+    assert_eq!(
+        run::saves_of(&root, id),
+        [run::SaveChoice {
+            folder: "Mine".into()
+        }]
+    );
+    std::fs::remove_dir_all(&saves).unwrap();
+    let other = tempfile::tempdir().unwrap();
+    world(other.path(), "Secret world");
+    std::os::unix::fs::symlink(other.path(), &saves).unwrap();
+    assert!(run::saves_of(&root, id).is_empty());
+    assert!(crate::worlds::saves::world_dir(&root.game_dir(id), "Secret world").is_err());
+}
+
+/// The start check listens on loopback: "No network" would refuse it its port, so the
+/// check keeps only whether the source's sandbox is on.
+#[test]
+fn the_check_keeps_the_sandbox_but_never_closes_its_own_port() {
+    for on in [false, true] {
+        let record = run::check_sandbox(on);
+        assert_eq!(record.on, on);
+        assert!(!record.offline);
+    }
+}

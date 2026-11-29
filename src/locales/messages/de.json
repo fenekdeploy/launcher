@@ -45,7 +45,9 @@
       "closeMenu": "Menü schließen",
       "screens": "Bereiche",
       "back": "Zurück",
-      "backups": "Sicherungen"
+      "backups": "Sicherungen",
+      "discord": "Discord",
+      "discordLine": "Chat und Hilfe"
     },
     "earn": {
       "title": "Verdienen",
@@ -822,7 +824,12 @@
         "not_saved": "Die Datei konnte dort nicht gespeichert werden. Wähle einen anderen Speicherort.",
         "declined": "Die Anmeldung wurde auf deinem Handy abgelehnt.",
         "code_expired": "Der Code ist abgelaufen. Fordere einen neuen an.",
-        "server": "Auf dem Kontoserver ist etwas schiefgelaufen. Versuche es später erneut."
+        "server": "Auf dem Kontoserver ist etwas schiefgelaufen. Versuche es später erneut.",
+        "email_invalid": "Das sieht nicht nach einer E-Mail-Adresse aus. Prüfe sie und versuche es erneut.",
+        "adult_own_email": "Das ist deine eigene E-Mail-Adresse. Füge stattdessen die eines Elternteils oder eines anderen Erwachsenen hinzu.",
+        "adult_kept": "Die E-Mail-Adresse eines Erwachsenen ist schon hinterlegt. Entferne sie zuerst, um eine andere hinzuzufügen.",
+        "wrong_password": "Das Passwort stimmt nicht. Prüfe es und versuche es erneut.",
+        "held": "Du hast dieses Konto vor Kurzem zurückbekommen. Deshalb kannst du den Spielernamen 14 Tage lang nicht ändern."
       },
       "skins": {
         "skin": "Skin",
@@ -3041,7 +3048,8 @@
       "answerQuote": "Antwort: „{reply}“",
       "allMine": "Mein gesamtes Feedback",
       "fresh": "Neu",
-      "retry": "Erneut versuchen"
+      "retry": "Erneut versuchen",
+      "needWords": "Schreib zuerst ein paar Wörter."
     },
     "deleteInstance": {
       "delete": "Installation löschen",
@@ -3917,7 +3925,8 @@
       "fonts": "Schriftarten: Public Sans, Golos Text und Noto Sans, unter der SIL Open Font License 1.1",
       "gameLicenses": "Spielbibliotheken auf diesem Handy: Lizenzen",
       "gameVersions": "Versionen und Quellcode",
-      "versionLine": "Version {version}, {profile, select, debug {Debug-Build} other {Release-Build}}"
+      "versionLine": "Version {version}, {profile, select, debug {Debug-Build} other {Release-Build}}",
+      "discord": "Unser Discord"
     },
     "foundation": {
       "body": "Du kannst das Spiel installieren, reparieren und starten. Ohne Microsoft-Konto startet Minecraft als Demoversion – auch wenn du mit einem Launcher-Konto angemeldet bist."
@@ -6081,7 +6090,10 @@
       "favoritesLoading": "Favorisierte Server werden geladen…",
       "emptyTitle": "Hier sind noch keine Server",
       "openCatalog": "Katalog öffnen",
-      "picture": "Eine Burg mit einem Portal, auf das Spieler zugehen"
+      "picture": "Eine Burg mit einem Portal, auf das Spieler zugehen",
+      "favoritesEmptyTitle": "Hier ist Platz für deine Server",
+      "favoritesEmptyText": "Klicke auf das Lesezeichen bei einem Server, um ihn hier zu speichern – auch wenn er aus der Liste verschwindet.",
+      "emptyText": "Im Katalog gibt’s aber jede Menge. Schau mal rein!"
     },
     "monitor": {
       "title": "Serverkatalog",
@@ -7752,7 +7764,8 @@
       "terms": "Nutzungsbedingungen",
       "privacy": "Datenschutzerklärung",
       "nickTitle": "Wie heißt du im Spiel?",
-      "own": "Selbst erstellen: Version, Mod-Loader, Name und Symbol frei wählen"
+      "own": "Selbst erstellen: Version, Mod-Loader, Name und Symbol frei wählen",
+      "packsLoading": "Katalog wird geladen…"
     },
     "moveToApplications": {
       "title": "Launcher in „Programme“ verschieben?",
@@ -8564,7 +8577,8 @@
         "pointerSizeLarge": "Groß",
         "pointerSpeed": "Zeigergeschwindigkeit, %",
         "pointerSnap": "An Slots einrasten",
-        "pointerHint": "Bewegen Sie den Finger über den Bildschirm, und der Zeiger folgt. Tippen zum Klicken, gedrückt halten zum Aufnehmen"
+        "pointerHint": "Bewegen Sie den Finger über den Bildschirm, und der Zeiger folgt. Tippen zum Klicken, gedrückt halten zum Aufnehmen",
+        "captions": "Tastenbeschriftungen"
       },
       "phoneGamepad": {
         "title": "Gamepad",
@@ -8600,6 +8614,13 @@
       "files": {
         "portableMarker": "Dieser Launcher speichert seine Daten im Ordner launcher-data neben der Launcher-Datei.\nLöschen Sie diese Datei, um wieder den Datenordner Ihres Benutzerkontos zu verwenden.\n",
         "diagnosticsReadme": "Diagnoseexport des Launchers\n\nEnthalten:\n- summary.json: Launcher-Version, Betriebssystem, Einstellungen, Versionen und Zustand der Installationen,\n  Ergebnisse der letzten Vorgänge und Spielstarts, Speicherhinweise, Kontostatus (ohne Profildaten).\n- jobs.json: Ergebnisse von Installationen und Reparaturen (ohne Ablaufpläne oder Dateilisten).\n- runs/{run}/output*.log: vom Launcher aufgezeichnete Spielausgabe der letzten Spielstarts;\n  nach einem Absturz außerdem diagnosis.json (die Erklärung), crash-report.txt und\n  jvm-error.log (bereinigte Kopien der Absturzdateien des Spiels).\n- launcher.log: der letzte Teil des Launcher-Protokolls.\n- launcher-crashes/*.json: Störungen des Launchers selbst (Fehler, Hänger, unerwartete Beendigungen).\n\nNiemals enthalten: Kontodatensätze, Anmeldetokens, Dateien mit Startargumenten, Installationsdatensätze,\nWelten, Screenshots, Spieleinstellungen oder andere Dateien aus den Spielordnern.\nPfade zum Benutzerordner und zum Datenordner des Launchers sind gekürzt; Werte, die wie Tokens aussehen,\nwerden durch {redacted} ersetzt. Prüfen Sie die Dateien, bevor Sie sie weitergeben.\n"
+      },
+      "customJava": {
+        "title": "Dieses Java starten?",
+        "intro": "Der Launcher startet dieses Programm jedes Mal, wenn du „{name}“ spielst.",
+        "warning": "Wenn du diesen Pfad nicht selbst eingegeben hast, klicke auf „Abbrechen“.",
+        "run": "Starten",
+        "cancel": "Abbrechen"
       }
     },
     "accountSafety": {
@@ -9559,7 +9580,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Welten über 1 GB können nur übertragen werden, wenn Handy und Computer im selben WLAN sind. Entferne das Häkchen bei der Welt oder verbinde beide mit demselben WLAN und scanne den Code erneut.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Für Welten mit Freunden brauchst du ein Microsoft-Konto mit gekauftem Minecraft. Melde dich damit einmal im Launcher an.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Welten mit {loader}-Mods sind für Minecraft {version} noch nicht verfügbar.",
-    "Write a bit more. Your message needs at least 20 characters.": "Schreib etwas mehr: Die Nachricht muss mindestens 20 Zeichen lang sein.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Gib den vollständigen Pfad zum Programm ein oder nur seinen Namen, wenn es in PATH eingetragen ist.",
     "Writing a cache file": "Cache-Datei wird geschrieben",
     "Writing the modpack": "Modpack wird geschrieben",
@@ -9651,6 +9671,9 @@
     "This is not available on a phone.": "Das ist auf dem Smartphone nicht verfügbar.",
     "This isn’t a supported transaction link.": "Dieser Transaktionslink wird nicht unterstützt.",
     "This isn’t a supported video link.": "Dieser Videolink wird nicht unterstützt.",
-    "Writing the backup": "Sicherung wird geschrieben"
+    "Writing the backup": "Sicherung wird geschrieben",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Diese Java-Version liegt im Ordner einer Installation. Dort kann das Spiel sie verändern. Wähle eine Java-Version aus einem anderen Ordner.",
+    "This Java wasn’t started.": "Diese Java-Version wurde nicht gestartet.",
+    "Write a few words first.": "Schreib zuerst ein paar Worte."
   }
 }

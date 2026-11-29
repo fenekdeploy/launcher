@@ -40,6 +40,12 @@ pub fn applies(loader: &LoaderChoice) -> bool {
 /// FML would not read as one top-level boolean, that is not text, or that is
 /// larger than [`MAX_BYTES`] is replaced.
 pub fn turn_off_config_watcher(server_dir: &Path) -> std::io::Result<()> {
+    // A server in the sandbox owns its folder: never through its link.
+    if !crate::sandbox::plain_way(server_dir, Path::new(PATH)) {
+        return Err(std::io::Error::other(
+            "the server's config folder is a link",
+        ));
+    }
     let path = server_dir.join(PATH);
     let kept = std::fs::symlink_metadata(&path)
         .ok()
@@ -104,6 +110,17 @@ fn turned_off(text: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A server in the sandbox may link its config folder elsewhere.
+    #[cfg(unix)]
+    #[test]
+    fn a_linked_config_folder_is_not_written_through() {
+        let dir = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        std::os::unix::fs::symlink(outside.path(), dir.path().join("config")).unwrap();
+        assert!(turn_off_config_watcher(dir.path()).is_err());
+        assert_eq!(std::fs::read_dir(outside.path()).unwrap().count(), 0);
+    }
 
     /// As NeoForge 21.0.167 writes it on a server's first start.
     const FML: &str = "#Early window height\nearlyWindowHeight = 480\n\

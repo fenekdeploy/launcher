@@ -415,14 +415,18 @@ fn place(mods: &Path, keep: Option<(&Build, &[u8])>) -> std::io::Result<()> {
         return Ok(());
     };
     std::fs::create_dir_all(mods)?;
-    let target = mods.join(mods_name(build));
-    if std::fs::symlink_metadata(&target).is_ok_and(|m| m.file_type().is_symlink()) {
-        std::fs::remove_file(&target)?;
-    }
-    if std::fs::read(&target).is_ok_and(|b| matches(build, &b)) {
+    let name = mods_name(build);
+    // Read only when it is a plain file of the build's size: a pipe or a huge file the
+    // game left under the name is replaced, never read.
+    let size = u64::try_from(bytes.len()).unwrap_or(u64::MAX);
+    if crate::storage::plain::read_bytes(mods, Path::new(&name), size)
+        .is_ok_and(|b| b.is_some_and(|b| matches(build, &b)))
+    {
         return Ok(());
     }
-    crate::storage::atomic::write(&target, bytes)
+    // Into the mods folder as opened, over a link left under the name, never through it
+    // or through a link swapped in for the folder since the check above.
+    crate::storage::plain::replace(mods, &name, bytes, false)
 }
 
 #[cfg(test)]

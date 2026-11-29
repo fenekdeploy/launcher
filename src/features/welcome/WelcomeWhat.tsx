@@ -14,6 +14,7 @@ import { useCreateInstallation } from '../instances/useCreateInstallation';
 import { usePlanEstimate } from '../instances/usePlanEstimate';
 import type { WelcomeNext } from './Welcome';
 import { StepCard } from './Welcome';
+import { onPhone } from '../instances/onPhone';
 import styles from './Welcome.module.css';
 
 const t = strings.welcome;
@@ -39,7 +40,7 @@ export function WelcomeWhat({
   onDone: (next: WelcomeNext) => void;
 }) {
   const latest = useLatestRelease(true);
-  const packs = usePopularPacks();
+  const { packs, failed: packsFailed } = usePopularPacks();
   const create = useCreateInstallation();
   const { plan } = usePlanEstimate(latest ?? '', null, latest !== null);
   const [pick, setPick] = useState<Pick>({ kind: 'latest' });
@@ -49,6 +50,7 @@ export function WelcomeWhat({
     titleRef.current?.focus();
   }, []);
   const busy = finishing || create.pending;
+  const phone = onPhone();
 
   const go = () => {
     if (busy) return;
@@ -91,9 +93,15 @@ export function WelcomeWhat({
       at={2}
       foot={
         <>
-          <Button onClick={onBack} aria-disabled={busy || undefined}>
+          {/* A phone: Back as its arrow, so it and Skip share a row over the main button. */}
+          <Button
+            onClick={onBack}
+            aria-disabled={busy || undefined}
+            aria-label={phone ? t.back : undefined}
+            title={phone ? t.back : undefined}
+          >
             <Icon name="back" size={18} className={styles.mirror} />
-            {t.back}
+            {!phone && t.back}
           </Button>
           <Button
             variant="ghost"
@@ -107,6 +115,7 @@ export function WelcomeWhat({
           </Button>
           <Button
             variant="primary"
+            className={styles.go}
             aria-disabled={busy || (pick.kind === 'latest' && latest === null) || undefined}
             onClick={go}
           >
@@ -164,7 +173,7 @@ export function WelcomeWhat({
           </label>
           <p>{t.packsText}</p>
           {packs.length === 0 ? (
-            <p>{t.packsNone}</p>
+            <p role="status">{packsFailed ? t.packsNone : t.packsLoading}</p>
           ) : (
             <ul className={styles.packs}>
               {packs.map((hit) => (

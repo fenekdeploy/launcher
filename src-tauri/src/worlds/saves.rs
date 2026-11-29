@@ -117,6 +117,20 @@ pub fn world_dir(game_dir: &Path, folder: &str) -> LauncherResult<PathBuf> {
     Ok(dir)
 }
 
+/// Opens `relative` in the world folder `dir`, without following a link. The
+/// game or the server owns the world's folder and the one that holds it (`saves`, or
+/// the server's own folder) and may swap either for a link after a check: so the open
+/// starts two folders above, in one of the launcher's, and no folder on the way down
+/// may be a link.
+pub(crate) fn open_in(dir: &Path, relative: &Path) -> std::io::Result<Option<fs::File>> {
+    let outside = || std::io::Error::other("not a world folder");
+    let world = dir.file_name().ok_or_else(outside)?;
+    let holder = dir.parent().ok_or_else(outside)?;
+    let held = holder.file_name().ok_or_else(outside)?;
+    let base = holder.parent().ok_or_else(outside)?;
+    crate::storage::plain::open(base, &Path::new(held).join(world).join(relative))
+}
+
 /// Java's "modified UTF-8" of NBT strings as text: NUL as two bytes and a
 /// character beyond the first 65 536 as two surrogates of three bytes each.
 /// What does not decode becomes U+FFFD.
@@ -427,7 +441,7 @@ pub(super) fn write_level(
     // The old file as it is, read through no link and kept by a rename, which
     // replaces a link the game left as `level.dat_old` instead of writing through it
     //
-    let file = crate::storage::plain::open(dir, Path::new("level.dat"))
+    let file = open_in(dir, Path::new("level.dat"))
         .map_err(|e| io(&e))?
         .ok_or_else(unreadable)?;
     let before =
@@ -540,8 +554,10 @@ fn write_zip(top: &str, files: &[crate::backup::store::Found], path: &Path) -> L
         let entry = options.large_file(meta.len() > u64::from(u32::MAX));
         zip.start_file(format!("{top}/{relative}"), entry)
             .map_err(failed)?;
-        let mut input =
-            fs::File::open(full).map_err(|e| LauncherError::from_io(&e, "Reading the world"))?;
+        let mut input = full
+            .open()
+            .map_err(|e| LauncherError::from_io(&e, "Reading the world"))?
+            .take(meta.len().saturating_add(1));
         let mut written = 0u64;
         loop {
             let n = input

@@ -48,8 +48,16 @@ export default defineConfig({
   },
   envPrefix: ['VITE_', 'TAURI_ENV_'],
   build: {
-    // Matches the oldest webviews Tauri 2 supports on each platform.
-    target: process.env.TAURI_ENV_PLATFORM === 'windows' ? 'chrome105' : 'safari13',
+    // Matches the oldest webviews Tauri 2 supports on each platform. Android's is
+    // Chromium: for Safari 13 the CSS lowers logical sides (`inset-inline-start`) into
+    // `:lang(…)` lists of right-to-left tags, which an older Android WebView drops whole, so marks and
+    // menus lost their side there.
+    target:
+      process.env.TAURI_ENV_PLATFORM === 'windows'
+        ? 'chrome105'
+        : process.env.TAURI_ENV_PLATFORM === 'android'
+          ? 'chrome87'
+          : 'safari13',
     // A debug build points at its maps; a Package build keeps hidden ones apart.
     sourcemap: debug ? true : symbols ? 'hidden' : false,
     minify: !debug,

@@ -2378,8 +2378,9 @@ impl LaunchService {
         lock: &InstallLock,
     ) -> LauncherResult<(PathBuf, u16)> {
         let (major, arch) = (lock.java_major, lock.arch);
+        let instances = self.host.app_state().require_data_root()?.instances_dir();
         let checked = tokio::task::spawn_blocking(move || {
-            runtime::custom::check(&path, major, arch)
+            runtime::custom::check(&path, &instances, major, arch)
         })
         .await
         .map_err(|_| LauncherError::internal("A Java check stopped unexpectedly."))?
@@ -2473,7 +2474,7 @@ impl LaunchService {
         );
         // The wrapper, GameMode, variables and priority, before the
         // console shows the command.
-        let (mut closed, mut offline) = (false, false);
+        let (mut closed, mut offline, mut stands_in) = (false, false, false);
         let (start, grouped) = match start {
             Start::Command(command, input, plan) => {
                 let (command, grouped) =
@@ -2510,6 +2511,7 @@ impl LaunchService {
                     crate::stats::sandbox(state, crate::stats::SandboxStep::of(applied));
                 }
                 closed = applied.closed();
+                stands_in = applied.stands_in();
                 offline = applied.offline();
                 #[cfg(windows)]
                 let command = {
@@ -3240,8 +3242,9 @@ impl LaunchService {
             }
         };
         // Lets a restarted launcher recognize this game if the supervisor dies.
-        // Under a wrapper that is the Java below it, found once it has started.
-        if grouped {
+        // Under a wrapper, or the walls' stand-in on Linux, that is the Java
+        // below it, found once it has started.
+        if grouped || stands_in {
             let (record_root, record_run, wrapper, record_java) = (
                 root.clone(),
                 run_id.to_owned(),

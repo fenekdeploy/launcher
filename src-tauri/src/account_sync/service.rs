@@ -151,6 +151,12 @@ fn bound(file: &OnFile, signed_in: Option<&str>) -> Bound {
     }
 }
 
+/// Whether a round that read `owner` before waiting may still run: sync is
+/// still on here for that account, and it is still the one signed in.
+fn still_bound(file: &OnFile, signed_in: Option<&str>, owner: &str) -> bool {
+    signed_in == Some(owner) && matches!(bound(file, signed_in), Bound::Here | Bound::Adopt)
+}
+
 /// Forgets this device's sync state: off, no mirror, no world links or pins,
 /// no recipe links, a new device ID. What the account keeps stays there.
 fn forget_dir(dir: &Path, store: Option<&crate::backup::Store>) {
@@ -480,6 +486,18 @@ impl AccountSync {
         })
     }
 
+    /// A sync whose OneDrive sign-in is kept in `store`.
+    #[cfg(test)]
+    fn with_store(store: Arc<dyn crate::auth::vault::SecretStore>) -> Self {
+        let mut sync = Self::new("test").unwrap();
+        sync.onedrive = Arc::new(OneDrive::new(
+            crate::auth::http::AuthHttp::production("test").unwrap(),
+            None,
+            store,
+        ));
+        sync
+    }
+
     fn onedrive_cloud(&self) -> Result<Arc<Cloud>, Problem> {
         let mut slot = self
             .onedrive_cloud
@@ -534,6 +552,9 @@ impl AccountSync {
     pub async fn turn_on<R: Runtime>(&self, app: &AppHandle<R>) -> Result<SyncView, Problem> {
         let root = app.state::<AppState>().data_root().ok_or(Problem::Later)?;
         let dir = dir_of(&root);
+        // The account whose token registers this device is the one sync
+        // here belongs to.
+        let owner = signed_in(app).ok_or(Problem::SignedOut)?;
         let token = self.token(app).await?;
         // Another account's state here, left on or off, is never taken over.
         self.check_account(app).await;
@@ -543,12 +564,16 @@ impl AccountSync {
         self.client
             .register(&token, &me, &crate::transfer::app::device_name(), phone)
             .await?;
-        let account = signed_in(app).ok_or(Problem::SignedOut)?;
+        // Another account signed in meanwhile: its sign-in forgets what was
+        // here, and nothing is bound to it with this token's device.
+        if signed_in(app).as_deref() != Some(owner.as_str()) {
+            return Err(Problem::SignedOut);
+        }
         write_on_file(
             &dir,
             &OnFile {
                 on: true,
-                account: Some(account),
+                account: Some(owner),
                 ..on_file(&dir)
             },
         )
@@ -614,6 +639,9 @@ impl AccountSync {
             let dir = dir_of(&root);
             let _ = std::fs::remove_file(dir.join(super::MIRROR_FILE));
             let _ = DeviceId::renew(&dir);
+            // Off before the next round may start: it must not send this
+            // device's state back to the account just erased.
+            set_on(&dir, false).map_err(|_| Problem::Later)?;
         }
         drop(_one);
         self.turn_off(app)
@@ -786,21 +814,35 @@ impl AccountSync {
             return Ok(());
         };
         let dir = dir_of(&root);
-        let file = on_file(&dir);
-        match bound(&file, signed_in(app).as_deref()) {
+        let Some(owner) = signed_in(app) else {
+            return Ok(());
+        };
+        match bound(&on_file(&dir), Some(&owner)) {
             Bound::Off => return Ok(()),
             Bound::Other => {
                 self.forget_here(app).await;
                 return Ok(());
             }
-            Bound::Adopt => {
-                let account = signed_in(app);
-                write_on_file(&dir, &OnFile { account, ..file }).map_err(|_| Problem::Later)?;
-            }
-            Bound::Here => {}
+            Bound::Adopt | Bound::Here => {}
         }
         let token = self.token(app).await?;
         let _one = self.busy.lock().await;
+        // While this round waited, sync may have been erased, turned off or
+        // forgotten here, or another account signed in: then it does not run.
+        let file = on_file(&dir);
+        if !still_bound(&file, signed_in(app).as_deref(), &owner) {
+            return Ok(());
+        }
+        if file.account.is_none() {
+            write_on_file(
+                &dir,
+                &OnFile {
+                    account: Some(owner),
+                    ..file
+                },
+            )
+            .map_err(|_| Problem::Later)?;
+        }
         let me = DeviceId::load_or_make(&dir).map_err(|_| Problem::Later)?;
         if self.view().device.as_deref() != Some(me.as_str()) {
             // First round of this run: say the device is still here.
@@ -945,6 +987,111 @@ mod tests {
         // round; a sign-out forgets them from now on.
         assert_eq!(bound(&file(true, None), Some("b")), Bound::Adopt);
         assert_eq!(bound(&file(true, None), None), Bound::Off);
+    }
+
+    /// A device with sync and OneDrive of account `a`, and `who` signed in.
+    fn device_of_a(
+        who: Option<&str>,
+    ) -> (
+        tempfile::TempDir,
+        tauri::App<tauri::test::MockRuntime>,
+        Arc<crate::auth::vault::MemoryStore>,
+    ) {
+        let root = tempfile::tempdir().unwrap();
+        let state = AppState::initialize(
+            DataRoot::new(root.path().to_path_buf()),
+            "test",
+            crate::validation::MemoryPolicy::from_physical_bytes(16 << 30),
+            Box::new(crate::state::NoopSink),
+        );
+        let who = who.map(str::to_owned);
+        state
+            .update_accounts_file(Box::new(move |file| {
+                file.launcher_account =
+                    who.map(|id| crate::storage::models::LauncherAccountRecord {
+                        id,
+                        nick: "Steve".to_owned(),
+                        email_verified: true,
+                    });
+            }))
+            .unwrap();
+        let dir = root.path().join("sync");
+        write_on_file(
+            &dir,
+            &OnFile {
+                on: false,
+                account: Some("a".to_owned()),
+                cloud_account: Some("a".to_owned()),
+                ..OnFile::default()
+            },
+        )
+        .unwrap();
+        super::super::Mirror {
+            rev: 3,
+            ..Default::default()
+        }
+        .save(&dir)
+        .unwrap();
+        let vault = Arc::new(crate::auth::vault::MemoryStore::default());
+        crate::auth::vault::SecretStore::put(
+            vault.as_ref(),
+            super::super::onedrive::VAULT_KEY,
+            &crate::secrets::SecretString::new("refresh-of-a"),
+        )
+        .unwrap();
+        let app = tauri::test::mock_app();
+        app.manage(state);
+        app.manage(Arc::new(AccountSync::with_store(vault.clone())));
+        (root, app, vault)
+    }
+
+    fn forgotten(root: &Path, vault: &crate::auth::vault::MemoryStore) -> bool {
+        let dir = root.join("sync");
+        let file = on_file(&dir);
+        let token = crate::auth::vault::SecretStore::get(vault, super::super::onedrive::VAULT_KEY);
+        file.account.is_none()
+            && file.cloud_account.is_none()
+            && !dir.join(super::super::MIRROR_FILE).exists()
+            && matches!(token, Ok(None))
+    }
+
+    #[tokio::test]
+    async fn an_account_that_left_takes_its_sync_and_cloud_sign_in_along() {
+        // Deleted on the server: the account file no longer names it.
+        let (root, app, vault) = device_of_a(None);
+        crate::launcher_account::account_left(app.handle()).await;
+        assert!(forgotten(root.path(), &vault));
+        let sync = Arc::clone(&app.state::<Arc<AccountSync>>());
+        assert_eq!(sync.view(), SyncView::default());
+    }
+
+    #[tokio::test]
+    async fn another_account_s_sign_in_forgets_sync_left_off() {
+        let (root, app, vault) = device_of_a(Some("a"));
+        let sync = Arc::clone(&app.state::<Arc<AccountSync>>());
+        sync.check_account(app.handle()).await;
+        assert!(!forgotten(root.path(), &vault), "its own account keeps it");
+
+        let (root, app, vault) = device_of_a(Some("b"));
+        let sync = Arc::clone(&app.state::<Arc<AccountSync>>());
+        sync.check_account(app.handle()).await;
+        assert!(forgotten(root.path(), &vault));
+    }
+
+    #[test]
+    fn a_round_that_waited_runs_only_if_nothing_changed_meanwhile() {
+        assert!(still_bound(&file(true, Some("a")), Some("a"), "a"));
+        // From before the binding: it is taken under the lock.
+        assert!(still_bound(&file(true, None), Some("a"), "a"));
+        // Erased or turned off meanwhile.
+        assert!(!still_bound(&file(false, Some("a")), Some("a"), "a"));
+        // Forgotten at a sign-out: off, nobody's, and nobody signed in.
+        assert!(!still_bound(&file(false, None), None, "a"));
+        assert!(!still_bound(&file(true, None), None, "a"));
+        // Another account signed in, or took the state over.
+        assert!(!still_bound(&file(true, Some("a")), Some("b"), "a"));
+        assert!(!still_bound(&file(true, Some("b")), Some("b"), "a"));
+        assert!(!still_bound(&file(true, None), Some("b"), "a"));
     }
 
     #[test]

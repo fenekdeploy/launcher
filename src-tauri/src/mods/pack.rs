@@ -598,16 +598,16 @@ pub struct PackPicks {
 
 /// The file at a path or its turned-off form, if it is a plain file with no link on
 /// the way.
-fn present(game: &Path, path: &str) -> Option<(PathBuf, bool)> {
+/// Its path is returned relative to `game`, as `path` is.
+fn present(game: &Path, path: &str) -> Option<(String, bool)> {
     if !crate::sandbox::plain_way(game, Path::new(path)) {
         return None;
     }
-    let on = game.join(path);
-    if fs::symlink_metadata(&on).is_ok_and(|m| m.is_file()) {
-        return Some((on, false));
+    if fs::symlink_metadata(game.join(path)).is_ok_and(|m| m.is_file()) {
+        return Some((path.to_owned(), false));
     }
-    let off = game.join(format!("{path}{DISABLED}"));
-    fs::symlink_metadata(&off)
+    let off = format!("{path}{DISABLED}");
+    fs::symlink_metadata(game.join(&off))
         .is_ok_and(|m| m.is_file())
         .then_some((off, true))
 }
@@ -617,15 +617,27 @@ fn in_the_way(path: &Path) -> bool {
     fs::symlink_metadata(path).is_ok_and(|m| !m.is_file())
 }
 
-pub(super) fn sha256_of(path: &Path) -> Option<String> {
+/// SHA-256 of the plain file at `game/relative`, which the game may have written: opened
+/// once without following a link or waiting on a pipe, and `None` past `max` bytes
+///
+pub(super) fn sha256_in(game: &Path, relative: &str, max: u64) -> Option<String> {
     use sha2::Digest as _;
-    let mut file = fs::File::open(path).ok()?;
+    let file = crate::storage::plain::open(game, Path::new(relative)).ok()??;
+    if file.metadata().ok()?.len() > max {
+        return None;
+    }
+    let mut file = file.take(max + 1);
     let mut hasher = sha2::Sha256::new();
     let mut buffer = vec![0u8; 64 * 1024];
+    let mut total = 0u64;
     loop {
         let read = file.read(&mut buffer).ok()?;
         if read == 0 {
             break;
+        }
+        total += read as u64;
+        if total > max {
+            return None;
         }
         hasher.update(&buffer[..read]);
     }
@@ -660,7 +672,7 @@ pub(super) fn fate(game: &Path, file: &PackFile, before: Option<&String>) -> Fat
     }
     match present(game, &file.path) {
         None => Fate::Fetch { off: false },
-        Some((there, off)) => match sha256_of(&there) {
+        Some((there, off)) => match sha256_in(game, &there, MAX_OVERRIDE) {
             Some(now) if now == *sha => Fate::Have,
             Some(now) if before == Some(&now) => Fate::Fetch { off },
             _ => Fate::Yours,
@@ -781,7 +793,7 @@ fn unpack(
         } else {
             match fs::symlink_metadata(&target) {
                 Err(_) => true,
-                Ok(_) => match sha256_of(&target) {
+                Ok(_) => match sha256_in(game, &path, MAX_OVERRIDE) {
                     Some(now) if now == sha => {
                         unpacked.placed += 1;
                         unpacked.entries.push(PackEntry { path, sha256: sha });
@@ -820,8 +832,8 @@ fn remove_dropped(game: &Path, before: &[PackEntry], now: &HashSet<String>) -> u
             continue;
         }
         if let Some((there, _)) = present(game, &entry.path)
-            && sha256_of(&there).as_deref() == Some(entry.sha256.as_str())
-            && fs::remove_file(&there).is_ok()
+            && sha256_in(game, &there, MAX_OVERRIDE).as_deref() == Some(entry.sha256.as_str())
+            && fs::remove_file(game.join(&there)).is_ok()
         {
             removed += 1;
         }
@@ -1716,15 +1728,38 @@ impl Gathered {
             .map(|file| file.take(self.size))
             .ok_or_else(|| std::io::Error::from(std::io::ErrorKind::NotFound))
     }
+
+    /// [`hashes_of`] the file as it is now, read through no link: an error when it is no
+    /// longer the size it was gathered at.
+    pub(crate) fn hashes_now(&self) -> std::io::Result<(String, String, String)> {
+        let file = crate::storage::plain::open_found(&self.full, &self.path)?
+            .ok_or_else(|| std::io::Error::from(std::io::ErrorKind::NotFound))?;
+        if file.metadata()?.len() != self.size {
+            return Err(std::io::Error::other("changed since it was gathered"));
+        }
+        let (hashes, read) = hashes_counted(file.take(self.size + 1))?;
+        if read == self.size {
+            Ok(hashes)
+        } else {
+            Err(std::io::Error::other("changed since it was gathered"))
+        }
+    }
 }
 
 fn too_large() -> LauncherError {
     LauncherError::invalid_input("This installation is too large to export as a modpack.")
 }
 
+/// SHA-1, SHA-512 and SHA-256 of a file the launcher wrote or was handed; a file a
+/// game may have written is hashed with [`Gathered::hashes_now`].
 pub(crate) fn hashes_of(path: &Path) -> std::io::Result<(String, String, String)> {
+    hashes_counted(fs::File::open(path)?).map(|(hashes, _)| hashes)
+}
+
+/// The hashes of all `file` gives, and how many bytes that was.
+fn hashes_counted(mut file: impl Read) -> std::io::Result<((String, String, String), u64)> {
     use sha1::Digest as _;
-    let mut file = fs::File::open(path)?;
+    let mut total = 0u64;
     let (mut one, mut five, mut two) =
         (sha1::Sha1::new(), sha2::Sha512::new(), sha2::Sha256::new());
     let mut buffer = vec![0u8; 64 * 1024];
@@ -1733,14 +1768,18 @@ pub(crate) fn hashes_of(path: &Path) -> std::io::Result<(String, String, String)
         if read == 0 {
             break;
         }
+        total += read as u64;
         one.update(&buffer[..read]);
         five.update(&buffer[..read]);
         two.update(&buffer[..read]);
     }
     Ok((
-        hex::encode(one.finalize()),
-        hex::encode(five.finalize()),
-        hex::encode(two.finalize()),
+        (
+            hex::encode(one.finalize()),
+            hex::encode(five.finalize()),
+            hex::encode(two.finalize()),
+        ),
+        total,
     ))
 }
 
@@ -1788,17 +1827,16 @@ pub(crate) fn gather(game: &Path, choice: ExportChoice) -> LauncherResult<Vec<Ga
             return Err(too_large());
         }
         let linkable = LINKABLE.contains(&path.split('/').next().unwrap_or_default());
-        let hashes = if linkable {
-            Some(hashes_of(&full).map_err(|e| disk(&e))?)
-        } else {
-            None
-        };
-        out.push(Gathered {
+        let mut found = Gathered {
             path,
             full,
             size,
-            hashes,
-        });
+            hashes: None,
+        };
+        if linkable {
+            found.hashes = Some(found.hashes_now().map_err(|e| disk(&e))?);
+        }
+        out.push(found);
         Ok(())
     };
     let mut roots: Vec<&str> = EXPORT_FOLDERS.to_vec();

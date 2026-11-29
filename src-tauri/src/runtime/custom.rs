@@ -57,8 +57,10 @@ pub fn issues(probe: &probe::JavaProbe, required_major: u16, arch: TargetArch) -
     issues
 }
 
-/// Checks that `path` names a Java executable file by an absolute path.
-pub fn validate_path(path: &Path) -> LauncherResult<()> {
+/// Checks that `path` names a Java executable file by an absolute path, outside
+/// `instances`: a game in the sandbox may change any file in its installation's folder
+/// and the launcher starts this Java outside it.
+pub fn validate_path(path: &Path, instances: &Path) -> LauncherResult<()> {
     if !path.is_absolute() {
         return Err(LauncherError::invalid_input("Enter the full path to Java."));
     }
@@ -68,12 +70,28 @@ pub fn validate_path(path: &Path) -> LauncherResult<()> {
             "There’s no Java program at this path.",
         ));
     }
+    let real = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    let inside = [path.to_path_buf(), real].iter().any(|p| {
+        p.starts_with(instances)
+            || std::fs::canonicalize(instances).is_ok_and(|real| p.starts_with(real))
+    });
+    if inside {
+        return Err(LauncherError::invalid_input(
+            "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.",
+        ));
+    }
     Ok(())
 }
 
 /// Blocking: starts the Java at `path` and compares it with what the game needs.
-pub fn check(path: &Path, required_major: u16, arch: TargetArch) -> LauncherResult<JavaCheck> {
-    validate_path(path)?;
+/// `instances`: the installations' folder, where it may not lie.
+pub fn check(
+    path: &Path,
+    instances: &Path,
+    required_major: u16,
+    arch: TargetArch,
+) -> LauncherResult<JavaCheck> {
+    validate_path(path, instances)?;
     let probe = probe::run(path, CHECK_TIMEOUT).map_err(|e| {
         // Blocked by antivirus software or the system says more than "not Java".
         if e.code == ErrorCode::PermissionDenied {
@@ -227,16 +245,45 @@ mod tests {
 
     #[test]
     fn a_path_must_be_absolute_and_exist() {
+        let dir = tempfile::tempdir().unwrap();
+        let instances = dir.path().join("instances");
         assert_eq!(
-            validate_path(Path::new("java")).unwrap_err().code,
+            validate_path(Path::new("java"), &instances)
+                .unwrap_err()
+                .code,
             ErrorCode::InvalidInput
         );
-        let dir = tempfile::tempdir().unwrap();
         assert_eq!(
-            validate_path(&dir.path().join("java")).unwrap_err().code,
+            validate_path(&dir.path().join("java"), &instances)
+                .unwrap_err()
+                .code,
             ErrorCode::RuntimeUnavailable
         );
-        assert!(validate_path(dir.path()).is_err());
+        assert!(validate_path(dir.path(), &instances).is_err());
+    }
+
+    /// A game in the sandbox may replace anything in its installation's folder, and the
+    /// launcher starts the chosen Java outside the sandbox.
+    #[test]
+    fn a_java_in_an_installations_folder_is_refused() {
+        let dir = tempfile::tempdir().unwrap();
+        let instances = dir.path().join("instances");
+        let inside = instances.join("a/game/java");
+        std::fs::create_dir_all(inside.parent().unwrap()).unwrap();
+        std::fs::write(&inside, "").unwrap();
+        let refused = validate_path(&inside, &instances).unwrap_err();
+        assert_eq!(refused.code, ErrorCode::InvalidInput);
+        assert!(refused.message.contains("installation"));
+        let outside = dir.path().join("java");
+        std::fs::write(&outside, "").unwrap();
+        assert!(validate_path(&outside, &instances).is_ok());
+        #[cfg(unix)]
+        {
+            // Nor through a link from outside.
+            let link = dir.path().join("link-java");
+            std::os::unix::fs::symlink(&inside, &link).unwrap();
+            assert!(validate_path(&link, &instances).is_err());
+        }
     }
 
     #[cfg(unix)]
@@ -246,14 +293,27 @@ mod tests {
         let fake = dir.path().join("java");
         crate::test_script::write(&fake, "#!/bin/sh\necho hello\n");
         assert_eq!(
-            check(&fake, 21, TargetArch::X64).unwrap_err().code,
+            check(
+                &fake,
+                Path::new("/nonexistent-instances"),
+                21,
+                TargetArch::X64
+            )
+            .unwrap_err()
+            .code,
             ErrorCode::RuntimeUnavailable
         );
         crate::test_script::write(
             &fake,
             "#!/bin/sh\ncat >&2 <<'X'\n    java.specification.version = 17\n    java.version = 17.0.9\n    os.arch = amd64\nX\n",
         );
-        let checked = check(&fake, 21, TargetArch::X64).unwrap();
+        let checked = check(
+            &fake,
+            Path::new("/nonexistent-instances"),
+            21,
+            TargetArch::X64,
+        )
+        .unwrap();
         assert_eq!(checked.major, 17);
         assert_eq!(checked.issues, [JavaIssue::Older]);
     }

@@ -45,7 +45,9 @@
       "menu": "Menü",
       "closeMenu": "Menüyü kapat",
       "screens": "Bölümler",
-      "back": "Geri"
+      "back": "Geri",
+      "discord": "Discord",
+      "discordLine": "Sohbet ve yardım"
     },
     "earn": {
       "title": "Kazan",
@@ -3046,7 +3048,8 @@
       "answerQuote": "Yanıt: “{reply}”",
       "allMine": "Tüm yorumlarım",
       "fresh": "Yeni",
-      "retry": "Tekrar dene"
+      "retry": "Tekrar dene",
+      "needWords": "Önce birkaç kelime yazın."
     },
     "deleteInstance": {
       "delete": "Kurulumu sil",
@@ -3922,7 +3925,8 @@
       "fonts": "Yazı tipleri: Public Sans, Golos Text ve Noto Sans, SIL Open Font License 1.1 kapsamında",
       "gameLicenses": "Bu telefondaki oyun kütüphanelerinin lisansları",
       "gameVersions": "Sürümler ve kaynak kodları",
-      "versionLine": "Sürüm {version}, {profile, select, debug {hata ayıklama derlemesi} other {yayın derlemesi}}"
+      "versionLine": "Sürüm {version}, {profile, select, debug {hata ayıklama derlemesi} other {yayın derlemesi}}",
+      "discord": "Discord sunucumuz"
     },
     "foundation": {
       "body": "Oyunu yükleyebilir, onarabilir ve başlatabilirsin. Microsoft hesabı olmadan, Başlatıcı hesabınla oturum açmış olsan bile oyun Minecraft demo sürümü olarak açılır."
@@ -7760,7 +7764,8 @@
       },
       "legal": "Başlatıcıyı kullanarak şunları kabul edersin:",
       "terms": "Kullanım koşulları",
-      "privacy": "Gizlilik politikası"
+      "privacy": "Gizlilik politikası",
+      "packsLoading": "Katalog yükleniyor…"
     },
     "moveToApplications": {
       "title": "Başlatıcı Uygulamalar'a taşınsın mı?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Büyük",
         "pointerSpeed": "İşaretçi hızı, %",
         "pointerSnap": "Yuvalara hizala",
-        "pointerHint": "Parmağınızı kaydırın, işaretçi onu takip etsin. Tıklamak için dokunun, almak için basılı tutun"
+        "pointerHint": "Parmağınızı kaydırın, işaretçi onu takip etsin. Tıklamak için dokunun, almak için basılı tutun",
+        "captions": "Düğme yazıları"
       },
       "phoneGamepad": {
         "title": "Oyun kumandası",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Bu başlatıcı, verilerini kendi bulunduğu konumdaki launcher-data klasöründe saklar.\nKullanıcıya özel veri klasörünü yeniden kullanmak için bu dosyayı silin.\n",
         "diagnosticsReadme": "Başlatıcı tanılama verileri\n\nArşivin içeriği:\n- summary.json: başlatıcı sürümü, işletim sistemi, ayarlar, kurulumların sürümleri ve durumu,\n  son işlemlerin ve oyun başlatmalarının sonuçları, depolama bildirimleri, hesapların durumu (profil verileri olmadan).\n- jobs.json: yükleme ve onarım sonuçları (planlar ve dosya listeleri olmadan).\n- runs/{run}/output*.log: son oyun oturumlarında başlatıcının kaydettiği oyun çıktısı;\n  oyun çöktüyse ayrıca diagnosis.json (açıklama), crash-report.txt ve\n  jvm-error.log (oyunun çökme dosyalarının kişisel bilgilerden arındırılmış kopyaları).\n- launcher.log: başlatıcının kendi günlüğünün son kısmı.\n- launcher-crashes/*.json: başlatıcının kendi sorunları (hatalar, donmalar, beklenmedik kapanmalar).\n\nAsla dahil edilmeyenler: hesap kayıtları, oturum açma belirteçleri, başlatma argümanı dosyaları, kurulum\nkayıtları, dünyalar, ekran görüntüleri, oyun ayarları ve oyun klasörlerindeki diğer tüm dosyalar.\nKullanıcı klasörünün ve başlatıcı veri klasörünün yolları kısaltılır; belirtece benzeyen değerler\n{redacted} ile değiştirilir. Paylaşmadan önce dosyaları kontrol edin.\n"
+      },
+      "customJava": {
+        "title": "Bu Java çalıştırılsın mı?",
+        "intro": "Başlatıcı, «{name}» oynadığınızda bu programı çalıştıracak.",
+        "warning": "Bu yolu siz girmediyseniz «İptal» düğmesine basın.",
+        "run": "Çalıştır",
+        "cancel": "İptal"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "1 GB'tan büyük dünyalar yalnızca telefon ve bilgisayar aynı Wi-Fi ağına bağlıyken aktarılabilir. Dünyanın işaretini kaldır veya aynı Wi-Fi ağına bağlanıp kodu tekrar tara.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Arkadaşlarınla dünyalarda oynamak için Minecraft satın alınmış bir Microsoft hesabı gerekiyor. Başlatıcıda bu hesapla bir kez oturum aç.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "{loader} modları içeren dünyalar Minecraft {version} için henüz kullanılamıyor.",
-    "Write a bit more. Your message needs at least 20 characters.": "Biraz daha ayrıntılı yaz: mesaj en az 20 karakter olmalı.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Programın tam yolunu yaz. PATH'te varsa yalnızca adını yazabilirsin.",
     "Writing a cache file": "Önbellek dosyası yazılıyor",
     "Writing the modpack": "Mod paketi yazılıyor",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "Bu özellik telefonda kullanılamaz.",
     "This isn’t a supported transaction link.": "Bu işlem bağlantısı desteklenmiyor.",
     "This isn’t a supported video link.": "Bu video bağlantısı desteklenmiyor.",
-    "Writing the backup": "Yedek yazılıyor"
+    "Writing the backup": "Yedek yazılıyor",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Bu Java bir kurulumun klasöründe, yani oyun onu değiştirebilir. Başka bir konumdaki Java'yı seçin.",
+    "This Java wasn’t started.": "Bu Java henüz başlatılmadı.",
+    "Write a few words first.": "Önce birkaç kelime yazın."
   }
 }

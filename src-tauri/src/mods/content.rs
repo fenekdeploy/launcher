@@ -320,7 +320,7 @@ pub fn pinned_now(game: &Path, lock: &ContentLock) -> HashSet<String> {
         .iter()
         .filter(|p| {
             present(game, &p.path)
-                .and_then(|now| super::pack::sha256_of(&game.join(now)))
+                .and_then(|now| super::pack::sha256_in(game, &now, MAX_HASHED))
                 .is_some_and(|sha| sha == p.sha256)
         })
         .map(|p| p.path.clone())
@@ -351,7 +351,7 @@ pub fn pin(root: &DataRoot, id: InstanceId, path: &str, on: bool) -> LauncherRes
                 "This installation can’t have any more pinned files.",
             ));
         }
-        let sha256 = super::pack::sha256_of(&game.join(now))
+        let sha256 = super::pack::sha256_in(&game, &now, MAX_HASHED)
             .ok_or_else(|| LauncherError::invalid_input("This file can’t be read."))?;
         lock.pinned.push(Pin {
             path: path.to_owned(),
@@ -2144,21 +2144,20 @@ impl Installer {
         Ok(placed.len())
     }
 
-    /// SHA-1 of a file, remembered while it does not change.
-    fn sha1_of(&self, path: &Path) -> Option<String> {
-        let meta = fs::metadata(path).ok()?;
-        if meta.len() > MAX_HASHED {
-            return None;
-        }
-        let modified = meta.modified().ok();
-        if let Some((size, time, hash)) = lock(&self.hashes).get(path)
-            && *size == meta.len()
+    /// SHA-1 of a game folder's file, remembered while it does not change. The game
+    /// may have left a link or a pipe there: the file is opened once without following
+    /// a link or waiting on a pipe, and only its handle is read.
+    fn sha1_of(&self, game: &Path, relative: &str) -> Option<String> {
+        let (file, size, modified) = jar_in(game, relative)?;
+        let key = game.join(relative);
+        if let Some((was, time, hash)) = lock(&self.hashes).get(&key)
+            && *was == size
             && *time == modified
         {
             return Some(hash.clone());
         }
         use sha1::Digest as _;
-        let mut file = fs::File::open(path).ok()?;
+        let mut file = file.take(size);
         let mut hasher = sha1::Sha1::new();
         let mut buffer = vec![0u8; 64 * 1024];
         loop {
@@ -2169,7 +2168,7 @@ impl Installer {
             hasher.update(&buffer[..read]);
         }
         let hash = hex::encode(hasher.finalize());
-        lock(&self.hashes).insert(path.to_path_buf(), (meta.len(), modified, hash.clone()));
+        lock(&self.hashes).insert(key, (size, modified, hash.clone()));
         Some(hash)
     }
 
@@ -2195,7 +2194,7 @@ impl Installer {
             .filter(|i| {
                 content_path(&game, &i.path)
                     .ok()
-                    .and_then(|path| self.sha1_of(&path))
+                    .and_then(|_| self.sha1_of(&game, &i.path))
                     .is_some_and(|sha1| harmful.contains(&sha1))
             })
             .map(|i| i.path.clone())
@@ -2204,13 +2203,14 @@ impl Installer {
 
     pub fn unknown_files(&self, root: &DataRoot, id: InstanceId) -> Vec<(String, String)> {
         let view = list(root, id);
+        let game = root.game_dir(id);
         view.items
             .iter()
             .filter(|i| i.project_id.is_none() && !i.directory)
             .take(MAX_IDENTIFY)
             .filter_map(|i| {
-                let path = content_path(&root.game_dir(id), &i.path).ok()?;
-                Some((i.path.clone(), self.sha1_of(&path)?))
+                content_path(&game, &i.path).ok()?;
+                Some((i.path.clone(), self.sha1_of(&game, &i.path)?))
             })
             .collect()
     }
@@ -2226,8 +2226,8 @@ impl Installer {
         found
             .into_iter()
             .filter_map(|item| {
-                let path = content_path(&game, &item.path).ok()?;
-                let (manifests, natives) = self.manifests_of(&path)?;
+                content_path(&game, &item.path).ok()?;
+                let (manifests, natives) = self.manifests_of(&game, &item.path)?;
                 Some(LocalJar {
                     manifests,
                     natives,
@@ -2238,25 +2238,35 @@ impl Installer {
     }
 
     /// What a jar says, and the systems its native libraries are for.
-    fn manifests_of(&self, path: &Path) -> Option<(Vec<mod_meta::Manifest>, mod_meta::Natives)> {
-        let meta = fs::metadata(path).ok()?;
-        if meta.len() > MAX_HASHED {
-            return None;
-        }
-        let modified = meta.modified().ok();
-        if let Some((size, time, read)) = lock(&self.read).get(path)
-            && *size == meta.len()
+    /// Read from one handle, as [`Installer::sha1_of`] reads.
+    fn manifests_of(
+        &self,
+        game: &Path,
+        relative: &str,
+    ) -> Option<(Vec<mod_meta::Manifest>, mod_meta::Natives)> {
+        use std::io::Seek as _;
+        let (file, size, modified) = jar_in(game, relative)?;
+        let key = game.join(relative);
+        if let Some((was, time, read)) = lock(&self.read).get(&key)
+            && *was == size
             && *time == modified
         {
             return Some(read.clone());
         }
-        let file = fs::File::open(path).ok()?;
-        let manifests = mod_meta::read(std::io::BufReader::new(file));
-        let file = fs::File::open(path).ok()?;
-        let read = (manifests, mod_meta::natives(std::io::BufReader::new(file)));
-        lock(&self.read).insert(path.to_path_buf(), (meta.len(), modified, read.clone()));
+        let manifests = mod_meta::read(std::io::BufReader::new(&file));
+        (&file).seek(std::io::SeekFrom::Start(0)).ok()?;
+        let read = (manifests, mod_meta::natives(std::io::BufReader::new(&file)));
+        lock(&self.read).insert(key, (size, modified, read.clone()));
         Some(read)
     }
+}
+
+/// A game folder's plain file, opened without following a link or waiting on a pipe,
+/// with its size (at most [`MAX_HASHED`]) and time as the handle says.
+fn jar_in(game: &Path, relative: &str) -> Option<(fs::File, u64, Option<std::time::SystemTime>)> {
+    let file = crate::storage::plain::open(game, Path::new(relative)).ok()??;
+    let meta = file.metadata().ok()?;
+    (meta.len() <= MAX_HASHED).then(|| (file, meta.len(), meta.modified().ok()))
 }
 
 /// Files the launcher installed before it noted where they came from:
@@ -2754,7 +2764,8 @@ fn scan(
         let Ok(meta) = entry.metadata() else {
             continue;
         };
-        if !plain_name(&name) || meta.file_type().is_symlink() {
+        // Only folders and plain files: never a link, a pipe or a device.
+        if !plain_name(&name) || !(meta.is_dir() || meta.is_file()) {
             continue;
         }
         let directory = meta.is_dir();

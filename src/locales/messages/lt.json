@@ -45,7 +45,9 @@
       "menu": "Meniu",
       "closeMenu": "Užverti meniu",
       "screens": "Skiltys",
-      "back": "Atgal"
+      "back": "Atgal",
+      "discord": "Discord",
+      "discordLine": "Pokalbiai ir pagalba"
     },
     "earn": {
       "title": "Užsidirbk",
@@ -3046,7 +3048,8 @@
       "answerQuote": "Atsakymas: „{reply}“",
       "allMine": "Visi mano atsiliepimai",
       "fresh": "Naujas",
-      "retry": "Bandyti vėl"
+      "retry": "Bandyti vėl",
+      "needWords": "Pirmiausia parašykite kelis žodžius."
     },
     "deleteInstance": {
       "delete": "Ištrinti įdiegtį",
@@ -3922,7 +3925,8 @@
       "fonts": "Šriftai: Public Sans, Golos Text ir Noto Sans, licencija – SIL Open Font License 1.1",
       "gameLicenses": "Žaidimo bibliotekų šiame telefone licencijos",
       "gameVersions": "Versijos ir pirminis kodas",
-      "versionLine": "Versija {version}, {profile, select, debug {derinimo leidimas} other {galutinis leidimas}}"
+      "versionLine": "Versija {version}, {profile, select, debug {derinimo leidimas} other {galutinis leidimas}}",
+      "discord": "Mūsų Discord"
     },
     "foundation": {
       "body": "Gali įdiegti, taisyti ir paleisti žaidimą. Be „Microsoft“ paskyros paleidžiama demonstracinė „Minecraft“ versija, net jei esi prisijungęs prie paleidiklio paskyros."
@@ -7760,7 +7764,8 @@
       },
       "legal": "Naudodamasis paleidikliu sutinki su:",
       "terms": "Naudojimo sąlygos",
-      "privacy": "Privatumo politika"
+      "privacy": "Privatumo politika",
+      "packsLoading": "Įkeliamas katalogas…"
     },
     "moveToApplications": {
       "title": "Perkelti paleidiklį į „Programas“?",
@@ -7919,7 +7924,8 @@
         "openMaker": "Atverti {maker} svetainę",
         "openWindows": "Atverti „Windows Update“",
         "notNow": "Ne dabar"
-      }
+      },
+      "modTech": "{count, plural, few {modai} many {modo} one {modas} other {modų}} {list}"
     },
     "gamepad": {
       "title": "Žaidimų pultelis",
@@ -8528,7 +8534,7 @@
         "rateSaver": "Dabar 60 Hz: taupoma baterija",
         "ratePhone": "Dabar {hz} Hz: taip parinko telefonas",
         "rateHow": "Kaip įjungti",
-        "rateHowLead": "Paleidiklis prašo telefono {asked} Hz, bet telefonas žaidimui palieka {now}. Tai galite pakeisti paties telefono nustatymuose:",
+        "rateHowLead": "Paleidiklis prašo telefono {asked} Hz, bet telefonas žaidimui palieka {now}. Tai galima pakeisti paties telefono nustatymuose:",
         "rateHowStepOpen": "Toliau esančiu mygtuku atverkite ekrano nustatymus.",
         "rateHowStepFind": "Raskite „{setting}“.",
         "rateHowStepChoose": "Pasirinkite „{choice}“ ir grįžkite į žaidimą.",
@@ -8571,7 +8577,8 @@
         "pointerSizeLarge": "Didelis",
         "pointerSpeed": "Žymeklio greitis, %",
         "pointerSnap": "Pritraukti prie langelių",
-        "pointerHint": "Braukite pirštu, ir žymeklis seks iš paskos. Bakstelėkite, kad spustelėtumėte, palaikykite, kad paimtumėte"
+        "pointerHint": "Braukite pirštu, ir žymeklis seks iš paskos. Bakstelėkite, kad spustelėtumėte, palaikykite, kad paimtumėte",
+        "captions": "Mygtukų užrašai"
       },
       "phoneGamepad": {
         "title": "Žaidimų pultas",
@@ -8607,6 +8614,13 @@
       "files": {
         "portableMarker": "Šis paleidiklis saugo savo duomenis šalia esančiame aplanke launcher-data.\nIštrinkite šį failą, kad vėl būtų naudojamas naudotojo duomenų aplankas.\n",
         "diagnosticsReadme": "Paleidiklio diagnostikos duomenų eksportas\n\nĮ archyvą įtraukta:\n- summary.json: paleidiklio versija, operacinė sistema, nustatymai, įdiegčių versijos ir būklė,\n  naujausių operacijų ir paleidimų rezultatai, saugyklos pranešimai, paskyrų būsena (be profilio duomenų).\n- jobs.json: diegimo ir taisymo rezultatai (be planų ir failų sąrašų).\n- runs/{run}/output*.log: paleidiklio užfiksuoti žaidimo išvesties duomenys iš naujausių paleidimų;\n  žaidimui užstrigus ir išsijungus – taip pat diagnosis.json (paaiškinimas), crash-report.txt ir\n  jvm-error.log (žaidimo strigties failų kopijos su pašalintais privačiais duomenimis).\n- launcher.log: paleidiklio žurnalo pabaiga.\n- launcher-crashes/*.json: paties paleidiklio triktys (klaidos, užstrigimai, netikėti užsidarymai).\n\nNiekada neįtraukiama: paskyrų įrašai, prisijungimo prieigos raktai, paleidimo argumentų failai,\nįdiegimo įrašai, pasauliai, ekrano nuotraukos, žaidimo nustatymai ir jokie kiti failai iš žaidimo aplankų.\nKeliai į namų aplanką ir paleidiklio duomenų aplanką sutrumpinti, o į prieigos raktus panašios reikšmės pakeistos į\n{redacted}. Prieš bendrindami failus, juos patikrinkite.\n"
+      },
+      "customJava": {
+        "title": "Paleisti šią Java?",
+        "intro": "Paleidiklis paleis šią programą kaskart, kai žaisite „{name}“.",
+        "warning": "Jei šį kelią įvedėte ne jūs, spauskite „Atšaukti“.",
+        "run": "Paleisti",
+        "cancel": "Atšaukti"
       }
     },
     "accountSafety": {
@@ -9582,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Didesnius nei 1 GB pasaulius galima perkelti tik tada, kai telefonas ir kompiuteris prijungti prie to paties Wi-Fi tinklo. Atžymėk pasaulį arba prisijunk prie to paties Wi-Fi tinklo ir dar kartą nuskaityk kodą.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Pasauliams su draugais reikia Microsoft paskyros su įsigytu Minecraft. Vieną kartą prisijunk su ja paleidiklyje.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Minecraft {version} pasauliai su {loader} modais dar nepasiekiami.",
-    "Write a bit more. Your message needs at least 20 characters.": "Parašyk šiek tiek daugiau: žinutėje turi būti bent 20 simbolių.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Įrašyk visą kelią iki programos arba tik jos pavadinimą, jei ji pasiekiama per PATH.",
     "Writing a cache file": "Įrašomas podėlio failas",
     "Writing the modpack": "Įrašomas modų paketas",
@@ -9658,6 +9671,9 @@
     "This is not available on a phone.": "Telefone tai neprieinama.",
     "This isn’t a supported transaction link.": "Ši operacijos nuoroda nepalaikoma.",
     "This isn’t a supported video link.": "Ši vaizdo įrašo nuoroda nepalaikoma.",
-    "Writing the backup": "Įrašoma atsarginė kopija"
+    "Writing the backup": "Įrašoma atsarginė kopija",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Ši „Java“ yra įdiegties aplanke, kur žaidimas gali ją pakeisti. Pasirinkite „Java“ iš kitos vietos.",
+    "This Java wasn’t started.": "Ši „Java“ nebuvo paleista.",
+    "Write a few words first.": "Pirmiausia parašykite kelis žodžius."
   }
 }

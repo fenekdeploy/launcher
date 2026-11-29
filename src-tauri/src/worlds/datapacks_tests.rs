@@ -190,3 +190,36 @@ fn a_huge_meta_in_a_zip_is_not_read() {
     let packs = list(w.path()).unwrap();
     assert_eq!(packs[0].description, None);
 }
+
+#[cfg(unix)]
+#[test]
+fn a_meta_left_as_a_link_or_a_pipe_is_not_read() {
+    let w = world();
+    let outside = tempfile::tempdir().unwrap();
+    fs::write(outside.path().join("pack.mcmeta"), META).unwrap();
+    let linked = w.path().join(ON).join("linked");
+    fs::create_dir(&linked).unwrap();
+    std::os::unix::fs::symlink(
+        outside.path().join("pack.mcmeta"),
+        linked.join("pack.mcmeta"),
+    )
+    .unwrap();
+    let piped = w.path().join(ON).join("piped");
+    fs::create_dir(&piped).unwrap();
+    rustix::fs::mkfifoat(
+        rustix::fs::CWD,
+        piped.join("pack.mcmeta"),
+        rustix::fs::Mode::from_raw_mode(0o600),
+    )
+    .unwrap();
+    rustix::fs::mkfifoat(
+        rustix::fs::CWD,
+        w.path().join(ON).join("pipe.zip"),
+        rustix::fs::Mode::from_raw_mode(0o600),
+    )
+    .unwrap();
+    // Listed at once, and nothing of the outside file shows.
+    let packs = list(w.path()).unwrap();
+    assert!(packs.iter().all(|p| p.description.is_none()));
+    assert!(packs.iter().all(|p| p.file != "pipe.zip"));
+}

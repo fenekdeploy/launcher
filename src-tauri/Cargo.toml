@@ -1,6 +1,6 @@
 [package]
 name = "launcher"
-version = "1.0.0"
+version = "1.0.1"
 description = "Independent desktop launcher for Minecraft: Java Edition (provisional name)"
 authors = ["Fenek Launcher contributors"]
 edition = "2024"

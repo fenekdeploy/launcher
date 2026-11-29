@@ -59,16 +59,12 @@ pub struct Found {
     pub complete: bool,
 }
 
-/// The mod IDs a jar declares; empty for a file that is not a mod jar.
-pub fn jar_ids(path: &Path) -> BTreeSet<String> {
+/// The mod IDs the jar at `relative` in `game_dir` declares; empty for a file
+/// that is not a mod jar. Opened once, through no link and never waiting on a
+/// pipe the game left.
+pub fn jar_ids(game_dir: &Path, relative: &Path) -> BTreeSet<String> {
     let mut ids = BTreeSet::new();
-    let Ok(meta) = fs::symlink_metadata(path) else {
-        return ids;
-    };
-    if !meta.is_file() {
-        return ids;
-    }
-    let Ok(file) = fs::File::open(path) else {
+    let Ok(Some(file)) = crate::storage::plain::open(game_dir, relative) else {
         return ids;
     };
     let Ok(mut zip) = zip::ZipArchive::new(file) else {
@@ -168,6 +164,13 @@ pub fn worlds_holding(saves: &Path, ids: &BTreeSet<String>, deadline: Instant) -
     if ids.is_empty() {
         return found;
     }
+    // Not through a link the game left in place of `saves`.
+    if let Some(game) = saves.parent()
+        && !crate::sandbox::plain_way(game, Path::new("saves/x"))
+    {
+        found.complete = false;
+        return found;
+    }
     let Ok(entries) = fs::read_dir(saves) else {
         return found;
     };
@@ -204,7 +207,7 @@ fn world_holds(dir: &Path, ids: &BTreeSet<String>, deadline: Instant) -> Option<
         if Instant::now() >= deadline {
             return None;
         }
-        match namespaces(&path, deadline) {
+        match namespaces(dir, &path, deadline) {
             Some(held) if held.iter().any(|n| ids.contains(n)) => return Some(true),
             Some(_) => {}
             None => complete = false,
@@ -349,7 +352,7 @@ fn remembered() -> std::sync::MutexGuard<'static, Remembered> {
 
 /// The namespaces other than the game's of the blocks in a region file; none
 /// when the deadline came first.
-fn namespaces(path: &Path, deadline: Instant) -> Option<Arc<BTreeSet<String>>> {
+fn namespaces(dir: &Path, path: &Path, deadline: Instant) -> Option<Arc<BTreeSet<String>>> {
     let meta = fs::symlink_metadata(path).ok()?;
     let at = meta.modified().unwrap_or(SystemTime::UNIX_EPOCH);
     if let Some((len, time, held)) = remembered().get(path)
@@ -359,7 +362,7 @@ fn namespaces(path: &Path, deadline: Instant) -> Option<Arc<BTreeSet<String>>> {
         return Some(Arc::clone(held));
     }
     let mut held = BTreeSet::new();
-    if let Some(mut region) = Region::at(path) {
+    if let Some(mut region) = path.strip_prefix(dir).ok().and_then(|r| Region::at(dir, r)) {
         'chunks: for z in 0..32 {
             for x in 0..32 {
                 if Instant::now() >= deadline {

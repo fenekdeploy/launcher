@@ -224,6 +224,7 @@ export function snapshotFixture(overrides: Partial<AppSnapshot> = {}): AppSnapsh
     network: 'online',
     mirroredHosts: [],
     publicMirror: false,
+    discordCommunity: false,
     quiet: { slowed: false },
     route: { current: null, why: 'not_measured', edges: [] },
     update: {

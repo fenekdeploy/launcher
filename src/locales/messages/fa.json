@@ -45,7 +45,9 @@
       "menu": "منو",
       "closeMenu": "بستن منو",
       "screens": "بخش‌ها",
-      "back": "بازگشت"
+      "back": "بازگشت",
+      "discord": "Discord",
+      "discordLine": "گفتگو و راهنمایی"
     },
     "earn": {
       "title": "کسب درآمد",
@@ -3046,7 +3048,8 @@
       "answerQuote": "پاسخ: «{reply}»",
       "allMine": "همهٔ بازخوردهای من",
       "fresh": "جدید",
-      "retry": "تلاش دوباره"
+      "retry": "تلاش دوباره",
+      "needWords": "اول چند کلمه بنویسید."
     },
     "deleteInstance": {
       "delete": "حذف نمونه بازی",
@@ -3922,7 +3925,8 @@
       "fonts": "قلم‌ها: Public Sans، Golos Text و Noto Sans، با مجوز SIL Open Font License 1.1",
       "gameLicenses": "مجوز کتابخانه‌های بازی روی این گوشی",
       "gameVersions": "نسخه‌ها و کدهای منبع",
-      "versionLine": "نسخه {version}، {profile, select, debug {ساخت اشکال‌زدایی} other {ساخت نهایی}}"
+      "versionLine": "نسخه {version}، {profile, select, debug {ساخت اشکال‌زدایی} other {ساخت نهایی}}",
+      "discord": "Discord ما"
     },
     "foundation": {
       "body": "می‌توانید بازی را نصب، تعمیر و اجرا کنید. بدون حساب Microsoft، بازی به‌صورت نسخه نمایشی Minecraft اجرا می‌شود، حتی اگر وارد حساب لانچر شده باشید."
@@ -7760,7 +7764,8 @@
       },
       "legal": "با استفاده از لانچر، این موارد را می‌پذیری:",
       "terms": "شرایط استفاده",
-      "privacy": "سیاست حریم خصوصی"
+      "privacy": "سیاست حریم خصوصی",
+      "packsLoading": "در حال بارگذاری فهرست…"
     },
     "moveToApplications": {
       "title": "لانچر به پوشهٔ برنامه‌ها منتقل شود؟",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "بزرگ",
         "pointerSpeed": "سرعت نشانگر، ٪",
         "pointerSnap": "جذب به خانه‌ها",
-        "pointerHint": "انگشتتان را بکشید تا نشانگر حرکت کند. برای کلیک لمس کنید، برای برداشتن نگه دارید"
+        "pointerHint": "انگشتتان را بکشید تا نشانگر حرکت کند. برای کلیک لمس کنید، برای برداشتن نگه دارید",
+        "captions": "نوشته‌های دکمه‌ها"
       },
       "phoneGamepad": {
         "title": "دسته بازی",
@@ -8597,7 +8603,8 @@
         "actionPlayers": "بازیکنان",
         "actionPause": "مکث",
         "actionPrevSlot": "خانه قبلی",
-        "actionNextSlot": "خانه بعدی"
+        "actionNextSlot": "خانه بعدی",
+        "actionInventory": "کوله‌پشتی"
       },
       "packaging": {
         "macosMicrophone": "لانچر فقط هنگام تماس صوتی با دوستانتان و آزمایش میکروفون، از میکروفون استفاده می‌کند.",
@@ -8607,6 +8614,13 @@
       "files": {
         "portableMarker": "این لانچر داده‌هایش را در پوشهٔ launcher-data کنار خود ذخیره می‌کند.\nبرای استفادهٔ دوباره از پوشهٔ داده‌های کاربر، این فایل را حذف کنید.\n",
         "diagnosticsReadme": "خروجی عیب‌یابی لانچر\n\nمحتوای این آرشیو:\n- summary.json: نسخهٔ لانچر، سیستم‌عامل، تنظیمات، نسخه‌ها و وضعیت سلامت نمونه‌های بازی،\n  نتیجهٔ آخرین عملیات و اجراها، اعلان‌های فضای ذخیره‌سازی و وضعیت حساب‌ها (بدون اطلاعات پروفایل).\n- jobs.json: نتیجهٔ نصب و تعمیر (بدون برنامهٔ عملیات یا فهرست فایل‌ها).\n- runs/{run}/output*.log: خروجی بازی که لانچر در آخرین اجراها ثبت کرده است؛\n  پس از کرش، diagnosis.json (توضیح مشکل)، crash-report.txt و\n  jvm-error.log (کپی فایل‌های کرش بازی با اطلاعات حساس حذف‌شده) هم اضافه می‌شوند.\n- launcher.log: بخش پایانی گزارش خود لانچر.\n- launcher-crashes/*.json: مشکل‌های خود لانچر (خطاها، هنگ‌کردن‌ها و بسته‌شدن‌های غیرعادی).\n\nمواردی که هرگز در آرشیو قرار نمی‌گیرند: سوابق حساب‌ها، توکن‌های ورود، فایل‌های آرگومان اجرای بازی، سوابق\nنصب، دنیاها، عکس‌های صفحه، تنظیمات بازی یا هر فایل دیگری از پوشه‌های بازی.\nمسیر پوشهٔ خانگی و پوشهٔ داده‌های لانچر کوتاه شده و مقادیر شبیه توکن با\n{redacted} جایگزین شده‌اند. پیش از اشتراک‌گذاری، فایل‌ها را بررسی کنید.\n"
+      },
+      "customJava": {
+        "title": "این Java اجرا شود؟",
+        "intro": "هر بار که «{name}» را بازی کنید، لانچر این برنامه را اجرا می‌کند.",
+        "warning": "اگر خودتان این مسیر را وارد نکرده‌اید، «لغو» را بزنید.",
+        "run": "اجرا",
+        "cancel": "لغو"
       }
     },
     "accountSafety": {
@@ -9582,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "دنیاهای بزرگ‌تر از ۱ گیگابایت فقط وقتی منتقل می‌شوند که گوشی و کامپیوتر به یک شبکه Wi-Fi وصل باشند. تیک دنیا را بردارید یا به همان شبکه Wi-Fi وصل شوید و کد را دوباره اسکن کنید.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "برای بازی با دوستان در دنیاها، به حساب Microsoft نیاز دارید که Minecraft را با آن خریده باشید. یک بار با آن حساب وارد لانچر شوید.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "دنیاهای دارای مادهای {loader} هنوز برای Minecraft {version} در دسترس نیستند.",
-    "Write a bit more. Your message needs at least 20 characters.": "کمی بیشتر بنویسید: پیام باید حداقل ۲۰ نویسه داشته باشد.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "مسیر کامل برنامه را بنویسید؛ اگر در PATH است، فقط نامش کافی است.",
     "Writing a cache file": "در حال نوشتن فایل حافظه نهان",
     "Writing the modpack": "در حال نوشتن مادپک",
@@ -9658,6 +9671,9 @@
     "Copying a file of the installation": "در حال کپی فایل نمونه بازی",
     "Copying the installation's settings": "در حال کپی تنظیمات نمونه بازی",
     "Copying the jar mods": "در حال کپی مادهای jar",
-    "Copying the world": "در حال کپی دنیا"
+    "Copying the world": "در حال کپی دنیا",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "این Java در پوشه یک نمونه بازی است و بازی می‌تواند آن را عوض کند. Java را از جای دیگری انتخاب کنید.",
+    "This Java wasn’t started.": "این Java اجرا نشده است.",
+    "Write a few words first.": "اول چند کلمه بنویسید."
   }
 }

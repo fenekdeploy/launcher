@@ -400,7 +400,13 @@ fn an_exit_before_the_update_is_kept_puts_the_settings_back() {
     // As `commit` leaves it before the generation is the world's.
     let mine = s.server().join("config/mine.json");
     let (sha256, size) = sha256_of(&mine).unwrap();
-    pack::copy_verified(&mine, &s.store().join(sha256.as_str()), &sha256).unwrap();
+    pack::copy_verified(
+        pack::open_kept(&mine).unwrap(),
+        size,
+        &s.store().join(sha256.as_str()),
+        &sha256,
+    )
+    .unwrap();
     assert_eq!(size, 11);
     let mut world = s.load();
     world.update = Some(Pending {
@@ -430,13 +436,25 @@ fn a_conflict_shows_text_bounded_and_files_that_are_not_text_by_size() {
     let dir = tempfile::tempdir().unwrap();
     let long = dir.path().join("long.txt");
     fs::write(&long, "é".repeat(SHOWN)).unwrap();
-    let shown_long = shown(&long, (SHOWN * 2) as u64);
+    let shown_long = shown(fs::File::open(&long).ok(), (SHOWN * 2) as u64);
     assert!(shown_long.truncated);
     assert!(shown_long.text.unwrap().len() <= SHOWN);
     let binary = dir.path().join("icon.png");
     fs::write(&binary, [0x89, b'P', b'N', b'G', 0, 1, 2]).unwrap();
-    let shown_binary = shown(&binary, 7);
+    let shown_binary = shown(fs::File::open(&binary).ok(), 7);
     assert_eq!((shown_binary.text, shown_binary.bytes), (None, 7));
+    // A huge file is read only as far as the preview shows.
+    let huge = dir.path().join("huge.json");
+    fs::File::create(&huge)
+        .unwrap()
+        .set_len((SHOWN * 1000) as u64)
+        .unwrap();
+    let file = fs::File::open(&huge).unwrap();
+    let shown_huge = shown(Some(file.try_clone().unwrap()), (SHOWN * 1000) as u64);
+    assert!(shown_huge.truncated);
+    use std::io::Seek;
+    let mut file = file;
+    assert!(file.stream_position().unwrap() <= SHOWN as u64 + 1);
 }
 
 #[test]

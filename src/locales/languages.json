@@ -21,7 +21,7 @@
     "tag": "bg",
     "name": "Български",
     "dir": "ltr",
-    "translated": 99
+    "translated": 100
   },
   {
     "tag": "bn",
@@ -51,7 +51,7 @@
     "tag": "de",
     "name": "Deutsch",
     "dir": "ltr",
-    "translated": 99
+    "translated": 100
   },
   {
     "tag": "el",
@@ -63,7 +63,7 @@
     "tag": "es",
     "name": "Español",
     "dir": "ltr",
-    "translated": 99
+    "translated": 100
   },
   {
     "tag": "et",
@@ -75,7 +75,7 @@
     "tag": "fa",
     "name": "فارسی",
     "dir": "rtl",
-    "translated": 99
+    "translated": 100
   },
   {
     "tag": "fi",
@@ -111,7 +111,7 @@
     "tag": "hi",
     "name": "हिन्दी",
     "dir": "ltr",
-    "translated": 99
+    "translated": 100
   },
   {
     "tag": "hr",
@@ -129,7 +129,7 @@
     "tag": "id",
     "name": "Bahasa Indonesia",
     "dir": "ltr",
-    "translated": 99
+    "translated": 100
   },
   {
     "tag": "is",
@@ -183,7 +183,7 @@
     "tag": "lt",
     "name": "Lietuvių",
     "dir": "ltr",
-    "translated": 99
+    "translated": 100
   },
   {
     "tag": "lv",
@@ -195,7 +195,7 @@
     "tag": "mg",
     "name": "Malagasy",
     "dir": "ltr",
-    "translated": 99
+    "translated": 100
   },
   {
     "tag": "mk",
@@ -213,7 +213,7 @@
     "tag": "mn",
     "name": "Монгол",
     "dir": "ltr",
-    "translated": 99
+    "translated": 100
   },
   {
     "tag": "ms",
@@ -243,7 +243,7 @@
     "tag": "nl",
     "name": "Nederlands",
     "dir": "ltr",
-    "translated": 99
+    "translated": 100
   },
   {
     "tag": "pl",
@@ -267,13 +267,13 @@
     "tag": "pt-PT",
     "name": "Português (Portugal)",
     "dir": "ltr",
-    "translated": 99
+    "translated": 100
   },
   {
     "tag": "ro",
     "name": "Română",
     "dir": "ltr",
-    "translated": 99
+    "translated": 100
   },
   {
     "tag": "ru",
@@ -309,7 +309,7 @@
     "tag": "sr",
     "name": "Српски",
     "dir": "ltr",
-    "translated": 99
+    "translated": 100
   },
   {
     "tag": "sr-Latn",
@@ -363,7 +363,7 @@
     "tag": "uz",
     "name": "Oʻzbekcha",
     "dir": "ltr",
-    "translated": 99
+    "translated": 100
   },
   {
     "tag": "vi",
@@ -381,6 +381,6 @@
     "tag": "zh-Hant",
     "name": "中文（繁體）",
     "dir": "ltr",
-    "translated": 99
+    "translated": 100
   }
 ]

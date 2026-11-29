@@ -62,7 +62,7 @@ static RUNS: Mutex<Vec<Run>> = Mutex::new(Vec::new());
 /// 127.0.0.1:`port`.
 pub fn register(share: &Path, room: &str, port: u16) {
     let mut runs = lock(&RUNS);
-    runs.retain(|r| r.share != share && r.share.is_dir());
+    runs.retain(|r| r.share != share && plain_folder(&r.share));
     if runs.len() >= MOST_RUNS {
         runs.remove(0);
     }
@@ -82,18 +82,24 @@ pub fn text(port: Option<u16>, state: State) -> String {
     }
 }
 
-/// Writes `text` into `share` whole: a temporary file renamed over the last.
-fn write(share: &Path, text: &str) -> bool {
-    if !share.is_dir() {
-        return false;
-    }
-    let part = share.join(format!("{FILE}.part"));
-    std::fs::write(&part, text).is_ok() && std::fs::rename(&part, share.join(FILE)).is_ok()
+/// Whether `share` is a folder itself, not a link or junction the game put in
+/// its place: what is written or taken goes only into it.
+fn plain_folder(share: &Path) -> bool {
+    std::fs::symlink_metadata(share).is_ok_and(|meta| meta.is_dir())
 }
 
-/// Whether the mod said it joined again by itself; the word is taken.
+/// Writes `text` into `share` whole: a new temporary file renamed over the
+/// last inside the folder as it was opened, so a link the game left at the
+/// folder or the file is replaced or refused, never followed.
+fn write(share: &Path, text: &str) -> bool {
+    crate::storage::plain::replace(share, FILE, text.as_bytes(), true).is_ok()
+}
+
+/// Whether the mod said it joined again by itself; the word, a plain file in
+/// the folder, is taken: deleted in the folder as opened, never through a link the
+/// game swaps in for the folder meanwhile.
 fn rejoined(share: &Path) -> bool {
-    std::fs::remove_file(share.join(REJOINED)).is_ok()
+    crate::storage::plain::remove(share, Path::new(REJOINED)).unwrap_or(false)
 }
 
 /// Keeps each running game of a room told of its world's state.
@@ -104,7 +110,7 @@ pub fn watch<R: Runtime>(app: &AppHandle<R>) {
             tokio::time::sleep(LOOK_EVERY).await;
             let rooms: Vec<(String, u16)> = {
                 let mut runs = lock(&RUNS);
-                runs.retain(|r| r.share.is_dir());
+                runs.retain(|r| plain_folder(&r.share));
                 runs.iter().map(|r| (r.room.clone(), r.port)).collect()
             };
             if rooms.is_empty() {
@@ -168,11 +174,94 @@ mod tests {
             std::fs::read_to_string(dir.path().join(FILE)).unwrap(),
             "127.0.0.1:1\nopen\n"
         );
-        assert!(!dir.path().join("rejoin.txt.part").exists());
+        assert_eq!(
+            std::fs::read_dir(dir.path()).unwrap().count(),
+            1,
+            "no temporary file left"
+        );
         assert!(!rejoined(dir.path()));
         std::fs::write(dir.path().join(REJOINED), "").unwrap();
         assert!(rejoined(dir.path()));
         assert!(!rejoined(dir.path()));
         assert!(!write(&dir.path().join("gone"), "x"));
+    }
+
+    /// A game in the sandbox owns its run's folder and may put links there
+    /// nothing outside the shared folder is written or taken.
+    #[cfg(unix)]
+    #[test]
+    fn links_the_game_left_are_never_followed() {
+        use std::os::unix::fs::symlink;
+        let dir = tempfile::tempdir().unwrap();
+        let outside = dir.path().join("outside");
+        std::fs::create_dir(&outside).unwrap();
+        std::fs::write(outside.join("victim"), "keep").unwrap();
+        std::fs::write(outside.join(REJOINED), "").unwrap();
+
+        // Links at the file's name and at the mod's word, in a real folder.
+        let share = dir.path().join("share");
+        std::fs::create_dir(&share).unwrap();
+        symlink(outside.join("victim"), share.join(FILE)).unwrap();
+        symlink(outside.join("victim"), share.join(format!("{FILE}.part"))).unwrap();
+        symlink(outside.join(REJOINED), share.join(REJOINED)).unwrap();
+        assert!(write(&share, "127.0.0.1:1\nopen\n"));
+        assert_eq!(
+            std::fs::read_to_string(outside.join("victim")).unwrap(),
+            "keep"
+        );
+        assert!(
+            !std::fs::symlink_metadata(share.join(FILE))
+                .unwrap()
+                .is_symlink()
+        );
+        assert!(!rejoined(&share));
+        assert!(outside.join(REJOINED).exists());
+
+        // The folder itself a link to another folder.
+        let linked = dir.path().join("linked");
+        symlink(&outside, &linked).unwrap();
+        assert!(!write(&linked, "127.0.0.1:1\nopen\n"));
+        assert!(!rejoined(&linked));
+        assert!(outside.join(REJOINED).exists());
+        assert!(!outside.join(FILE).exists());
+        assert_eq!(
+            std::fs::read_to_string(outside.join("victim")).unwrap(),
+            "keep"
+        );
+    }
+
+    /// The game swapping its shared folder for a link while the word is looked for
+    /// never gets a file of that name taken from where the link leads.
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_swapped_meanwhile_loses_nothing_outside() {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        let dir = tempfile::tempdir().unwrap();
+        let outside = dir.path().join("outside");
+        std::fs::create_dir(&outside).unwrap();
+        std::fs::write(outside.join(REJOINED), "").unwrap();
+        let share = dir.path().join("share");
+        let real = dir.path().join("real");
+        std::fs::create_dir(&share).unwrap();
+        let stop = std::sync::Arc::new(AtomicBool::new(false));
+        let swapper = {
+            let (stop, share, real, outside) =
+                (stop.clone(), share.clone(), real.clone(), outside.clone());
+            std::thread::spawn(move || {
+                while !stop.load(Ordering::Relaxed) {
+                    let _ = std::fs::rename(&share, &real);
+                    let _ = std::os::unix::fs::symlink(&outside, &share);
+                    let _ = std::fs::remove_file(&share);
+                    let _ = std::fs::rename(&real, &share);
+                }
+            })
+        };
+        for _ in 0..20_000 {
+            let _ = std::fs::write(real.join(REJOINED), "");
+            rejoined(&share);
+        }
+        stop.store(true, Ordering::Relaxed);
+        swapper.join().unwrap();
+        assert!(outside.join(REJOINED).exists());
     }
 }

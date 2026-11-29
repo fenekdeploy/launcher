@@ -589,3 +589,19 @@ async fn relay_only_binds_no_ip_socket_and_offers_no_direct_address() {
     open.close().await;
     only.close().await;
 }
+
+/// A phone cannot tell which app a loopback connection comes from: such
+/// logins play one at a time, the player's own and another user's as before.
+#[test]
+fn a_login_of_an_unknown_program_plays_alone() {
+    use super::peer::Owner;
+    let slot = Arc::new(tokio::sync::Semaphore::new(1));
+    assert!(matches!(guest::admit_owner(Owner::Ours, &slot), Some(None)));
+    assert!(guest::admit_owner(Owner::Other, &slot).is_none());
+    let first = guest::admit_owner(Owner::Unknown, &slot).expect("the first plays");
+    assert!(first.is_some());
+    assert!(guest::admit_owner(Owner::Unknown, &slot).is_none());
+    assert!(matches!(guest::admit_owner(Owner::Ours, &slot), Some(None)));
+    drop(first);
+    assert!(guest::admit_owner(Owner::Unknown, &slot).is_some());
+}

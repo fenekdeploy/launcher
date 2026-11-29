@@ -14,7 +14,7 @@ use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
-use std::time::UNIX_EPOCH;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
@@ -161,61 +161,319 @@ fn is_sha256(text: &str) -> bool {
     text.len() == 64 && text.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
 
-fn modified_ms(meta: &fs::Metadata) -> i64 {
-    meta.modified()
-        .ok()
-        .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+/// Milliseconds since 1970 of a modification time; 0 before then or unknown.
+fn millis(time: Option<SystemTime>) -> i64 {
+    time.and_then(|t| t.duration_since(UNIX_EPOCH).ok())
         .map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX))
 }
 
-/// Regular files under `dir`, sorted, with paths relative to it. Symbolic links
-/// are skipped: the launcher never creates them and they may point anywhere.
-/// A file found by [`walk`]: relative path, full path, metadata.
-pub(crate) type Found = (String, PathBuf, fs::Metadata);
+/// Size and modification time of a file found by [`walk`], as it was listed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Meta {
+    len: u64,
+    modified_ms: i64,
+}
 
+impl Meta {
+    pub(crate) fn len(&self) -> u64 {
+        self.len
+    }
+
+    fn modified_ms(&self) -> i64 {
+        self.modified_ms
+    }
+
+    #[cfg(unix)]
+    fn of(stat: &rustix::fs::Stat) -> Self {
+        // The fields' integer types differ between systems.
+        fn whole<T: TryInto<u64>>(n: T) -> Option<u64> {
+            n.try_into().ok()
+        }
+        fn nanos<T: TryInto<u32>>(n: T) -> u32 {
+            n.try_into().unwrap_or(0)
+        }
+        let modified = whole(stat.st_mtime).and_then(|secs| {
+            UNIX_EPOCH.checked_add(std::time::Duration::new(secs, nanos(stat.st_mtime_nsec)))
+        });
+        Self {
+            len: whole(stat.st_size).unwrap_or(0),
+            modified_ms: millis(modified),
+        }
+    }
+
+    #[cfg(not(unix))]
+    fn of(meta: &fs::Metadata) -> Self {
+        Self {
+            len: meta.len(),
+            modified_ms: millis(meta.modified().ok()),
+        }
+    }
+}
+
+/// Where a file found by [`walk`] is. Its content is read only through
+/// [`Place::open`], which never follows a link: the game or a world server may swap a
+/// folder or the file for one at any time after the listing.
+#[derive(Debug, Clone)]
+pub(crate) struct Place {
+    path: PathBuf,
+    relative: String,
+    /// The walked folder as it was opened.
+    #[cfg(unix)]
+    root: std::sync::Arc<std::os::fd::OwnedFd>,
+    /// The walked folder's final path, as Windows resolved it when the walk began.
+    #[cfg(not(unix))]
+    root: std::sync::Arc<PathBuf>,
+}
+
+impl Place {
+    /// The file's path, for what only names it.
+    pub(crate) fn path(&self) -> &Path {
+        &self.path
+    }
+
+    /// The file, opened only when it is still a regular file inside the walked
+    /// folder, reached through no link or junction.
+    pub(crate) fn open(&self) -> std::io::Result<fs::File> {
+        #[cfg(unix)]
+        {
+            use rustix::fs::{FileType, OFlags};
+            let file = nofollow::open_in(&self.root, &self.relative, OFlags::NONBLOCK)?;
+            let stat = rustix::fs::fstat(&file)?;
+            if FileType::from_raw_mode(stat.st_mode) != FileType::RegularFile {
+                return Err(not_plain());
+            }
+            Ok(fs::File::from(file))
+        }
+        #[cfg(not(unix))]
+        {
+            let open = |flags: u32| {
+                let mut options = fs::OpenOptions::new();
+                options.read(true);
+                #[cfg(windows)]
+                std::os::windows::fs::OpenOptionsExt::custom_flags(&mut options, flags);
+                #[cfg(not(windows))]
+                let _ = flags;
+                options.open(&self.path)
+            };
+            // The file itself, never what a link or junction there leads to.
+            #[cfg(windows)]
+            let opened = {
+                let file = open(OPEN_REPARSE_POINT)?;
+                let reparse = {
+                    use std::os::windows::fs::MetadataExt;
+                    file.metadata()?.file_attributes() & REPARSE_POINT != 0
+                };
+                if reparse && !game_sandbox::windows::is_link(&file)? {
+                    // A cloud file's placeholder (OneDrive), no link: opened as any file
+                    // is, so that its contents come down; the place is checked below.
+                    open(0)?
+                } else {
+                    file
+                }
+            };
+            #[cfg(not(windows))]
+            let opened = open(0)?;
+            // What was opened is the file in the walked folder, wherever a junction
+            // swapped in on the way since the listing would have led.
+            #[cfg(windows)]
+            let in_place = game_sandbox::windows::final_path(&opened).is_some_and(|now| {
+                now.as_os_str().eq_ignore_ascii_case(
+                    self.root.join(self.relative.replace('/', "\\")).as_os_str(),
+                )
+            });
+            #[cfg(not(windows))]
+            let in_place = true;
+            if !in_place || !opened.metadata().is_ok_and(|m| m.is_file()) {
+                return Err(not_plain());
+            }
+            Ok(opened)
+        }
+    }
+}
+
+fn not_plain() -> std::io::Error {
+    std::io::Error::new(
+        std::io::ErrorKind::InvalidInput,
+        "not a regular file in the folder",
+    )
+}
+
+/// `FILE_FLAG_OPEN_REPARSE_POINT`.
+#[cfg(windows)]
+const OPEN_REPARSE_POINT: u32 = 0x0020_0000;
+/// `FILE_ATTRIBUTE_REPARSE_POINT`.
+#[cfg(windows)]
+const REPARSE_POINT: u32 = 0x400;
+/// `FILE_FLAG_BACKUP_SEMANTICS`, which opening a folder needs.
+#[cfg(windows)]
+const BACKUP_SEMANTICS: u32 = 0x0200_0000;
+
+#[cfg(unix)]
+mod nofollow {
+    use std::os::fd::OwnedFd;
+
+    use rustix::fs::{Mode, OFlags};
+
+    pub(super) const DIR: OFlags = OFlags::RDONLY
+        .union(OFlags::DIRECTORY)
+        .union(OFlags::NOFOLLOW)
+        .union(OFlags::CLOEXEC);
+
+    /// `relative` (`/`-separated names) under `root`, every part opened without
+    /// following a link, the last one with `last` too. Empty: `root` again.
+    pub(super) fn open_in(
+        root: &OwnedFd,
+        relative: &str,
+        last: OFlags,
+    ) -> std::io::Result<OwnedFd> {
+        let mut parts = relative.split('/').filter(|p| !p.is_empty()).peekable();
+        let mut at = rustix::fs::openat(root, ".", DIR, Mode::empty())?;
+        while let Some(part) = parts.next() {
+            if matches!(part, "." | "..") {
+                return Err(std::io::ErrorKind::InvalidInput.into());
+            }
+            let flags = if parts.peek().is_some() {
+                DIR
+            } else {
+                last | OFlags::RDONLY | OFlags::NOFOLLOW | OFlags::CLOEXEC
+            };
+            at = rustix::fs::openat(&at, part, flags, Mode::empty())?;
+        }
+        Ok(at)
+    }
+}
+
+/// A file found by [`walk`]: relative path (`/`-separated), where it is, its size and
+/// time.
+pub(crate) type Found = (String, Place, Meta);
+
+/// Regular files under `dir`, sorted, with paths relative to it, and how many entries
+/// were skipped. Symbolic links (on Windows also junctions) are skipped: the launcher
+/// never creates them and they may point anywhere. On Unix every folder is opened from
+/// the one above without following a link, so a folder swapped for a link after it was
+/// listed is skipped too, never walked.
 pub(crate) fn walk(dir: &Path) -> LauncherResult<(Vec<Found>, u64)> {
+    let reading = |e: &std::io::Error| LauncherError::from_io(e, "Reading the folder to back up");
     // The root itself is a real folder: a game or server may have put a link (on
     // Windows a junction) in its place, which may lead anywhere.
+    let not_a_folder =
+        || LauncherError::invalid_input("The folder you want to back up isn’t a regular folder.");
     if fs::symlink_metadata(dir).is_ok_and(|m| !m.is_dir()) {
-        return Err(LauncherError::invalid_input(
-            "The folder you want to back up isn’t a regular folder.",
-        ));
+        return Err(not_a_folder());
     }
     let mut files = Vec::new();
     let mut skipped = 0;
-    let mut stack = vec![(dir.to_path_buf(), String::new())];
-    while let Some((folder, prefix)) = stack.pop() {
-        let entries = fs::read_dir(&folder)
-            .map_err(|e| LauncherError::from_io(&e, "Reading the folder to back up"))?;
-        for entry in entries {
-            let entry =
-                entry.map_err(|e| LauncherError::from_io(&e, "Reading the folder to back up"))?;
-            let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
-                skipped += 1;
-                continue;
-            };
-            let relative = if prefix.is_empty() {
-                name
+    #[cfg(unix)]
+    {
+        use rustix::fs::{AtFlags, Dir, FileType, Mode};
+        use rustix::io::Errno;
+        let root = rustix::fs::open(dir, nofollow::DIR, Mode::empty()).map_err(|e| {
+            if matches!(e, Errno::LOOP | Errno::NOTDIR) {
+                not_a_folder()
             } else {
-                format!("{prefix}/{name}")
+                reading(&e.into())
+            }
+        })?;
+        let root = std::sync::Arc::new(root);
+        let mut stack = vec![String::new()];
+        while let Some(prefix) = stack.pop() {
+            let folder = match nofollow::open_in(&root, &prefix, nofollow::DIR) {
+                Ok(folder) => folder,
+                // No longer a folder: a link swapped in since it was listed.
+                Err(e) if matches!(Errno::from_io_error(&e), Some(Errno::LOOP | Errno::NOTDIR)) => {
+                    skipped += 1;
+                    continue;
+                }
+                Err(e) => return Err(reading(&e)),
             };
-            let kind = entry
-                .file_type()
-                .map_err(|e| LauncherError::from_io(&e, "Reading the folder to back up"))?;
-            if kind.is_symlink() {
-                skipped += 1;
-            } else if kind.is_dir() {
-                stack.push((entry.path(), relative));
-            } else if kind.is_file() {
-                let meta = entry
-                    .metadata()
-                    .map_err(|e| LauncherError::from_io(&e, "Reading the folder to back up"))?;
-                files.push((relative, entry.path(), meta));
+            for entry in Dir::read_from(&folder).map_err(|e| reading(&e.into()))? {
+                let entry = entry.map_err(|e| reading(&e.into()))?;
+                let Ok(name) = entry.file_name().to_str() else {
+                    skipped += 1;
+                    continue;
+                };
+                if matches!(name, "." | "..") {
+                    continue;
+                }
+                let relative = if prefix.is_empty() {
+                    name.to_owned()
+                } else {
+                    format!("{prefix}/{name}")
+                };
+                let stat = rustix::fs::statat(&folder, name, AtFlags::SYMLINK_NOFOLLOW)
+                    .map_err(|e| reading(&e.into()))?;
+                match FileType::from_raw_mode(stat.st_mode) {
+                    FileType::Symlink => skipped += 1,
+                    FileType::Directory => stack.push(relative),
+                    FileType::RegularFile => {
+                        let place = Place {
+                            path: dir.join(&relative),
+                            relative: relative.clone(),
+                            root: root.clone(),
+                        };
+                        files.push((relative, place, Meta::of(&stat)));
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+    #[cfg(not(unix))]
+    {
+        let root = final_root(dir).map_err(|e| reading(&e))?;
+        let root = std::sync::Arc::new(root.ok_or_else(not_a_folder)?);
+        let mut stack = vec![(dir.to_path_buf(), String::new())];
+        while let Some((folder, prefix)) = stack.pop() {
+            for entry in fs::read_dir(&folder).map_err(|e| reading(&e))? {
+                let entry = entry.map_err(|e| reading(&e))?;
+                let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
+                    skipped += 1;
+                    continue;
+                };
+                let relative = if prefix.is_empty() {
+                    name
+                } else {
+                    format!("{prefix}/{name}")
+                };
+                let kind = entry.file_type().map_err(|e| reading(&e))?;
+                if kind.is_symlink() {
+                    skipped += 1;
+                } else if kind.is_dir() {
+                    stack.push((entry.path(), relative));
+                } else if kind.is_file() {
+                    let meta = entry.metadata().map_err(|e| reading(&e))?;
+                    let place = Place {
+                        path: entry.path(),
+                        relative: relative.clone(),
+                        root: root.clone(),
+                    };
+                    files.push((relative, place, Meta::of(&meta)));
+                }
             }
         }
     }
     files.sort_by(|a, b| a.0.cmp(&b.0));
     Ok((files, skipped))
+}
+
+/// The final path of the folder `dir` itself, opened without following a link or
+/// junction in its place; `None` when it is not a plain folder.
+#[cfg(not(unix))]
+fn final_root(dir: &Path) -> std::io::Result<Option<PathBuf>> {
+    let mut options = fs::OpenOptions::new();
+    options.read(true);
+    #[cfg(windows)]
+    std::os::windows::fs::OpenOptionsExt::custom_flags(
+        &mut options,
+        OPEN_REPARSE_POINT | BACKUP_SEMANTICS,
+    );
+    let opened = options.open(dir)?;
+    let plain = opened.metadata()?.is_dir();
+    #[cfg(windows)]
+    let path = game_sandbox::windows::final_path(&opened);
+    #[cfg(not(windows))]
+    let path = fs::canonicalize(dir).ok();
+    Ok(path.filter(|_| plain))
 }
 
 pub struct Store {
@@ -301,19 +559,27 @@ impl Store {
     }
 
     /// Copies `source` into the store while hashing it; returns the SHA-256 and
-    /// whether the object was new.
-    fn put(&self, source: &Path) -> LauncherResult<(String, bool)> {
+    /// whether the object was new. What is read is the file found, never what a link
+    /// swapped in for it or a folder on its way since leads to.
+    /// Stores at most the first `listed` bytes of `source`, the size its walk saw, so a
+    /// file growing meanwhile (a live backup, or a game filling a sparse file) neither
+    /// outgrows the space checked for nor leaves an entry whose size is not its
+    /// object's. The object's SHA-256, whether it is new, and its length.
+    fn put(&self, source: &Place, listed: u64) -> LauncherResult<(String, bool, u64)> {
         let staging = self.root.join("staging");
         fs::create_dir_all(&staging)
             .map_err(|e| LauncherError::from_io(&e, "Preparing the backup folder"))?;
         let temp = staging.join(Uuid::new_v4().to_string());
         let result = (|| {
-            let mut input = fs::File::open(source)
-                .map_err(|e| LauncherError::from_io(&e, "Reading a file to back up"))?;
+            let mut input = source
+                .open()
+                .map_err(|e| LauncherError::from_io(&e, "Reading a file to back up"))?
+                .take(listed);
             let mut output = fs::File::create(&temp)
                 .map_err(|e| LauncherError::from_io(&e, "Writing the backup"))?;
             let mut hasher = Sha256::new();
             let mut buffer = vec![0u8; 256 * 1024];
+            let mut len = 0u64;
             loop {
                 let n = input
                     .read(&mut buffer)
@@ -321,6 +587,7 @@ impl Store {
                 if n == 0 {
                     break;
                 }
+                len += n as u64;
                 hasher.update(&buffer[..n]);
                 output
                     .write_all(&buffer[..n])
@@ -332,13 +599,13 @@ impl Store {
             let sha256 = hex::encode(hasher.finalize());
             let target = self.object_path(&sha256);
             if target.is_file() {
-                return Ok((sha256, false));
+                return Ok((sha256, false, len));
             }
             fs::create_dir_all(target.parent().unwrap_or(&self.root))
                 .map_err(|e| LauncherError::from_io(&e, "Writing the backup"))?;
             crate::storage::atomic::rename(&temp, &target)
                 .map_err(|e| LauncherError::from_io(&e, "Writing the backup"))?;
-            Ok((sha256, true))
+            Ok((sha256, true, len))
         })();
         let _ = fs::remove_file(&temp);
         result
@@ -462,21 +729,24 @@ impl Store {
         let mut files = Vec::with_capacity(found.len());
         let (mut total_bytes, mut new_bytes) = (0u64, 0u64);
         for (path, full, meta) in found {
-            let (size, modified) = (meta.len(), modified_ms(&meta));
+            let (listed, modified) = (meta.len(), meta.modified_ms());
             let reused = known.get(path.as_str()).filter(|f| {
-                f.size == size && f.modified_ms == modified && self.object_path(&f.sha256).is_file()
+                f.size == listed
+                    && f.modified_ms == modified
+                    && self.object_path(&f.sha256).is_file()
             });
-            let sha256 = match reused {
-                Some(entry) => entry.sha256.clone(),
+            // The size of what was stored, which a restore checks.
+            let (sha256, size) = match reused {
+                Some(entry) => (entry.sha256.clone(), listed),
                 None => {
-                    let (sha256, added) = self.put(&full)?;
+                    let (sha256, added, size) = self.put(&full, listed)?;
                     if added {
-                        new_bytes += size;
+                        new_bytes = new_bytes.saturating_add(size);
                     }
-                    sha256
+                    (sha256, size)
                 }
             };
-            total_bytes += size;
+            total_bytes = total_bytes.saturating_add(size);
             files.push(FileEntry {
                 path,
                 size,
@@ -535,7 +805,7 @@ impl Store {
             && found.iter().zip(kept).all(|((path, _, meta), entry)| {
                 *path == entry.path
                     && meta.len() == entry.size
-                    && modified_ms(meta) == entry.modified_ms
+                    && meta.modified_ms() == entry.modified_ms
             })
     }
 
@@ -551,7 +821,7 @@ impl Store {
             .iter()
             .filter(|(path, _, meta)| {
                 known.get(path.as_str()).is_none_or(|entry| {
-                    entry.size != meta.len() || entry.modified_ms != modified_ms(meta)
+                    entry.size != meta.len() || entry.modified_ms != meta.modified_ms()
                 })
             })
             .map(|(_, _, meta)| meta.len())
@@ -898,6 +1168,181 @@ mod tests {
             &|_| false,
         );
         assert!(taken.is_err());
+    }
+
+    /// Links inside the folder, to a folder or to a file, are skipped and never read
+    ///
+    #[cfg(unix)]
+    #[test]
+    fn links_inside_the_folder_are_never_followed() {
+        let outside = tempfile::tempdir().unwrap();
+        write(outside.path(), "marker.txt", "theirs");
+        let dir = tempfile::tempdir().unwrap();
+        let world = dir.path().join("world");
+        write(&world, "level.dat", "level");
+        write(&world, "region/r.0.0.mca", "region");
+        std::os::unix::fs::symlink(outside.path(), world.join("linked")).unwrap();
+        std::os::unix::fs::symlink(outside.path().join("marker.txt"), world.join("a.dat")).unwrap();
+        let (found, skipped) = walk(&world).unwrap();
+        let paths: Vec<&str> = found.iter().map(|(p, _, _)| p.as_str()).collect();
+        assert_eq!(paths, ["level.dat", "region/r.0.0.mca"]);
+        assert_eq!(skipped, 2);
+        // Size and time read as before, so snapshots made by an older launcher still
+        // count their files unchanged.
+        let meta = fs::metadata(world.join("region/r.0.0.mca")).unwrap();
+        assert_eq!(found[1].2.len(), meta.len());
+        assert_eq!(found[1].2.modified_ms(), millis(meta.modified().ok()));
+        let store = Store::new(&dir.path().join("data"));
+        let (snapshot, _) = store
+            .take_in(
+                &world,
+                origin(Scope::Installation, Reason::Manual),
+                None,
+                &|_| false,
+            )
+            .unwrap();
+        assert_eq!(snapshot.files.len(), 2);
+    }
+
+    /// A file that grows or shrinks after the walk listed it (a live backup) is stored
+    /// as far as read, never past its listed size, and its length is what the entry
+    /// records: the snapshot still restores.
+    #[test]
+    fn a_file_changing_after_the_walk_is_stored_within_its_listed_size() {
+        let dir = tempfile::tempdir().unwrap();
+        let world = dir.path().join("world");
+        write(&world, "grows.dat", "12345678");
+        write(&world, "shrinks.dat", "12345678");
+        let (found, _) = walk(&world).unwrap();
+        let store = Store::new(&dir.path().join("data"));
+        fs::write(world.join("grows.dat"), "1234567890abcdef").unwrap();
+        fs::write(world.join("shrinks.dat"), "1234").unwrap();
+        for ((path, place, meta), kept) in found.iter().zip(["12345678", "1234"]) {
+            assert_eq!(meta.len(), 8, "{path}");
+            let (sha256, _, len) = store.put(place, meta.len()).unwrap();
+            assert_eq!(len, kept.len() as u64, "{path}");
+            let object = store.object_file(&sha256).unwrap();
+            assert_eq!(fs::read(object).unwrap(), kept.as_bytes(), "{path}");
+        }
+    }
+
+    /// A file, or a folder on its way, swapped for a link after the walk listed it is
+    /// not read: the store takes only the file the walk found.
+    #[cfg(unix)]
+    #[test]
+    fn a_file_or_folder_swapped_for_a_link_after_the_walk_is_not_read() {
+        let outside = tempfile::tempdir().unwrap();
+        write(outside.path(), "r.0.0.mca", "theirs");
+        let dir = tempfile::tempdir().unwrap();
+        let world = dir.path().join("world");
+        write(&world, "level.dat", "level");
+        write(&world, "region/r.0.0.mca", "region");
+        let (found, _) = walk(&world).unwrap();
+        let store = Store::new(&dir.path().join("data"));
+
+        fs::rename(world.join("level.dat"), dir.path().join("level.dat")).unwrap();
+        std::os::unix::fs::symlink(outside.path().join("r.0.0.mca"), world.join("level.dat"))
+            .unwrap();
+        fs::rename(world.join("region"), dir.path().join("region")).unwrap();
+        std::os::unix::fs::symlink(outside.path(), world.join("region")).unwrap();
+        for (path, place, _) in &found {
+            assert!(place.open().is_err(), "{path}");
+            assert!(store.put(place, 8).is_err(), "{path}");
+        }
+        assert_eq!(store.size(), 0);
+    }
+
+    /// A folder to back up, renamed away while its files wait to be read, still gives
+    /// its own files, not those of what took its place.
+    #[cfg(unix)]
+    #[test]
+    fn found_files_are_read_from_the_folder_that_was_walked() {
+        let dir = tempfile::tempdir().unwrap();
+        let world = dir.path().join("world");
+        write(&world, "level.dat", "level");
+        let (found, _) = walk(&world).unwrap();
+        fs::rename(&world, dir.path().join("moved")).unwrap();
+        write(&world, "level.dat", "other");
+        let mut text = String::new();
+        found[0]
+            .1
+            .open()
+            .unwrap()
+            .read_to_string(&mut text)
+            .unwrap();
+        assert_eq!(text, "level");
+    }
+
+    /// While a thread keeps swapping a part of the world for a link to a folder or file
+    /// outside, as a mod of a hosted world's server could during a live backup, no walk
+    /// lists and no snapshot holds what is outside.
+    #[cfg(unix)]
+    fn race(swap_folder: bool) {
+        use std::sync::Arc;
+        use std::sync::atomic::{AtomicBool, Ordering};
+        use std::time::{Duration, Instant};
+        const MARKER: &str = "outside the world";
+        let outside = tempfile::tempdir().unwrap();
+        write(outside.path(), "marker.txt", MARKER);
+        write(outside.path(), "level.dat", MARKER);
+        let dir = tempfile::tempdir().unwrap();
+        let world = dir.path().join("world");
+        write(&world, "level.dat", "level");
+        write(&world, "sub/level.dat", "in the world");
+        let (name, target) = if swap_folder {
+            ("sub", outside.path().to_path_buf())
+        } else {
+            ("level.dat", outside.path().join("marker.txt"))
+        };
+        let stop = Arc::new(AtomicBool::new(false));
+        let swapper = {
+            let (stop, world, hidden) = (stop.clone(), world.clone(), dir.path().join("hidden"));
+            std::thread::spawn(move || {
+                let here = world.join(name);
+                while !stop.load(Ordering::Relaxed) {
+                    let _ = fs::rename(&here, &hidden);
+                    let _ = std::os::unix::fs::symlink(&target, &here);
+                    std::thread::yield_now();
+                    let _ = fs::remove_file(&here);
+                    let _ = fs::rename(&hidden, &here);
+                }
+            })
+        };
+        let marker = hex::encode(Sha256::digest(MARKER.as_bytes()));
+        let store = Store::new(&dir.path().join("data"));
+        let started = Instant::now();
+        let mut rounds = 0;
+        while rounds < 2000 && started.elapsed() < Duration::from_millis(1500) {
+            rounds += 1;
+            if let Ok((found, _)) = walk(&world) {
+                assert!(found.iter().all(|(p, _, _)| !p.contains("marker")));
+            }
+            let taken = store.take_in(
+                &world,
+                origin(Scope::Installation, Reason::Manual),
+                None,
+                &|_| false,
+            );
+            if let Ok((snapshot, _)) = taken {
+                assert!(snapshot.files.iter().all(|f| f.sha256 != marker));
+            }
+        }
+        stop.store(true, Ordering::Relaxed);
+        swapper.join().unwrap();
+        assert!(rounds > 10, "{rounds}");
+        assert!(store.object_file(&marker).is_none());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_swapped_for_a_link_during_a_backup_is_never_walked() {
+        race(true);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_file_swapped_for_a_link_during_a_backup_is_never_read() {
+        race(false);
     }
 
     fn origin(scope: Scope, reason: Reason) -> Origin {

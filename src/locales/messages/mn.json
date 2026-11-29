@@ -45,7 +45,9 @@
       "menu": "Цэс",
       "closeMenu": "Цэсийг хаах",
       "screens": "Хэсгүүд",
-      "back": "Буцах"
+      "back": "Буцах",
+      "discord": "Discord",
+      "discordLine": "Чат ба тусламж"
     },
     "earn": {
       "title": "Мөнгө олох",
@@ -3046,7 +3048,8 @@
       "answerQuote": "Хариу: «{reply}»",
       "allMine": "Миний бүх санал",
       "fresh": "Шинэ",
-      "retry": "Дахин оролдох"
+      "retry": "Дахин оролдох",
+      "needWords": "Эхлээд хэдэн үг бичнэ үү."
     },
     "deleteInstance": {
       "delete": "Суулгац устгах",
@@ -3922,7 +3925,8 @@
       "fonts": "Фонт: Public Sans, Golos Text болон Noto Sans, SIL Open Font License 1.1 лицензтэй",
       "gameLicenses": "Энэ утсан дахь тоглоомын сангуудын лиценз",
       "gameVersions": "Хувилбар ба эх код",
-      "versionLine": "Хувилбар {version}, {profile, select, debug {алдаа шалгах бүтээлт} other {нийтэд зориулсан бүтээлт}}"
+      "versionLine": "Хувилбар {version}, {profile, select, debug {алдаа шалгах бүтээлт} other {нийтэд зориулсан бүтээлт}}",
+      "discord": "Манай Discord"
     },
     "foundation": {
       "body": "Тоглоомыг суулгаж, засварлаж, эхлүүлэх боломжтой. Microsoft бүртгэлгүй бол лаунчерын бүртгэлээр нэвтэрсэн байсан ч Minecraft-ын демо хувилбар ажиллана."
@@ -7760,7 +7764,8 @@
       },
       "legal": "Лаунчерыг ашигласнаар дараахыг зөвшөөрнө:",
       "terms": "Ашиглах нөхцөл",
-      "privacy": "Нууцлалын бодлого"
+      "privacy": "Нууцлалын бодлого",
+      "packsLoading": "Жагсаалтыг ачаалж байна…"
     },
     "moveToApplications": {
       "title": "Лаунчерийг «Програмууд» руу зөөх үү?",
@@ -8391,7 +8396,8 @@
         "inviteWorld": "Дэлхийд нэгдэх урилга",
         "inviteServer": "Серверт нэгдэх урилга",
         "askWorld": "Дэлхийд нэгдэх урилга хүсэж байна",
-        "catalogProject": "Модын каталогоос"
+        "catalogProject": "Модын каталогоос",
+        "askOpenWorld": "Дэлхий нээхийг хүсэж байна"
       },
       "worlds": {
         "open": "Дэлхий нээлттэй байна",
@@ -8571,7 +8577,8 @@
         "pointerSizeLarge": "Том",
         "pointerSpeed": "Заагчийн хурд, %",
         "pointerSnap": "Үүр рүү татах",
-        "pointerHint": "Хуруугаа гулсуулахад заагч дагана. Товшиж дарна, удаан дарж авна"
+        "pointerHint": "Хуруугаа гулсуулахад заагч дагана. Товшиж дарна, удаан дарж авна",
+        "captions": "Товчны бичиг"
       },
       "phoneGamepad": {
         "title": "Тоглоомын удирдлага",
@@ -8607,6 +8614,13 @@
       "files": {
         "portableMarker": "Энэ лаунчер өгөгдлөө өөрийнхөө хажууд байгаа launcher-data хавтаст хадгалдаг.\nХэрэглэгчийн өгөгдлийн хавтсыг дахин ашиглахын тулд энэ файлыг устгана уу.\n",
         "diagnosticsReadme": "Лаунчерын оношилгооны мэдээлэл\n\nАрхивт багтсан зүйлс:\n- summary.json: лаунчерын хувилбар, үйлдлийн систем, тохиргоо, суулгацуудын хувилбар ба төлөв,\n  сүүлийн үйлдлүүд болон тоглоом эхлүүлсэн үр дүн, хадгалах сангийн мэдэгдлүүд, бүртгэлүүдийн төлөв (профайлын өгөгдөлгүй).\n- jobs.json: суулгах болон засах үйлдлийн үр дүн (төлөвлөгөө, файлын жагсаалтгүй).\n- runs/{run}/output*.log: сүүлд тоглоом эхлүүлэхэд лаунчерын бичиж авсан тоглоомын гаралт;\n  тоглоом гэнэт хаагдсан бол мөн diagnosis.json (шалтгааны тайлбар), crash-report.txt болон\n  jvm-error.log (хувийн мэдээллийг нь нуусан тоглоомын алдааны файлуудын хуулбар).\n- launcher.log: лаунчерын өөрийн бүртгэлийн сүүлийн хэсэг.\n- launcher-crashes/*.json: лаунчерын өөрийн доголдлууд (алдаа, гацалт, хэвийн бусаар хаагдсан тохиолдлууд).\n\nХэзээ ч багтахгүй зүйлс: бүртгэлийн өгөгдөл, нэвтрэх токен, эхлүүлэх аргументын файл,\nсуулгалтын бүртгэл, дэлхий, дэлгэцийн зураг, тоглоомын тохиргоо болон тоглоомын хавтас дахь бусад бүх файл.\nХэрэглэгчийн үндсэн хавтас болон лаунчерын өгөгдлийн хавтасны замыг товчилж, токентой төстэй утгуудыг\n{redacted} гэж сольсон. Илгээхээсээ өмнө файлуудыг шалгана уу.\n"
+      },
+      "customJava": {
+        "title": "Энэ Java-г ажиллуулах уу?",
+        "intro": "Таныг «{name}»-ийг тоглох бүрд лаунчер энэ программыг ажиллуулна.",
+        "warning": "Энэ замыг та өөрөө оруулаагүй бол «Цуцлах»-ыг дарна уу.",
+        "run": "Ажиллуулах",
+        "cancel": "Цуцлах"
       }
     },
     "accountSafety": {
@@ -9582,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "1 ГБ-аас том дэлхийг зөвхөн утас, компьютер нэг Wi-Fi сүлжээнд холбогдсон үед шилжүүлж болно. Дэлхийн сонголтыг болиулах эсвэл нэг Wi-Fi сүлжээнд холбогдоод кодыг дахин уншуулна уу.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Найзуудтайгаа дэлхийд тоглоход Minecraft худалдаж авсан Microsoft бүртгэл хэрэгтэй. Тэр бүртгэлээрээ лаунчерт нэг удаа нэвтэрнэ үү.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Minecraft {version}-д {loader} модтой дэлхий одоогоор ашиглах боломжгүй.",
-    "Write a bit more. Your message needs at least 20 characters.": "Арай дэлгэрэнгүй бичнэ үү: зурвас дор хаяж 20 тэмдэгттэй байх ёстой.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Програмын бүтэн замыг бичнэ үү. PATH-д байгаа бол зөвхөн нэрийг нь бичиж болно.",
     "Writing a cache file": "Кэш файл бичиж байна",
     "Writing the modpack": "Модын багцыг бичиж байна",
@@ -9658,6 +9671,9 @@
     "Reading the zip": "ZIP архивыг уншиж байна",
     "Removing the import": "Импортолсон хуулбарыг устгаж байна",
     "Removing the world": "Дэлхийг устгаж байна",
-    "Renaming the world": "Дэлхийн нэрийг сольж байна"
+    "Renaming the world": "Дэлхийн нэрийг сольж байна",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Энэ Java суулгацын хавтсанд байгаа тул тоглоом үүнийг өөрчилж болзошгүй. Өөр байршлаас Java сонгоно уу.",
+    "This Java wasn’t started.": "Энэ Java-г эхлүүлээгүй байна.",
+    "Write a few words first.": "Эхлээд хэдэн үг бичнэ үү."
   }
 }

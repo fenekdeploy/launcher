@@ -75,9 +75,14 @@ describe('ReviewsView', () => {
       screen.getByText('Removed: 0 chat lines, 1 names, 0 addresses, 0 world names, 0 IDs.'),
     ).toBeVisible();
     const send = screen.getByRole('button', { name: 'Send' });
-    fireEvent.change(screen.getByLabelText('Message'), { target: { value: 'Too short' } });
-    expect(send).toBeDisabled();
-    expect(screen.getByText(/11 more characters needed/)).toBeVisible();
+    // Send says what is missing instead of staying grey without a word.
+    fireEvent.change(screen.getByLabelText('Message'), { target: { value: ' a ' } });
+    expect(screen.getByText(/2 more characters needed/)).toBeInTheDocument();
+    fireEvent.click(send);
+    expect(screen.getByText('Write a few words first.')).toBeVisible();
+    expect(calls.some((c) => c.cmd === 'reviews_send')).toBe(false);
+    fireEvent.change(screen.getByLabelText('Message'), { target: { value: 'abc' } });
+    expect(screen.queryByText('Write a few words first.')).toBeNull();
 
     fireEvent.change(screen.getByLabelText('Message'), { target: { value: `  ${MESSAGE}  ` } });
     fireEvent.change(screen.getByLabelText('Subject (optional)'), {

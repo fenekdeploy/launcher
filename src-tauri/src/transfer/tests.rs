@@ -459,6 +459,40 @@ async fn a_file_changed_after_it_was_summed_is_not_sent() {
     assert_eq!(taken.err(), Some(Problem::BadFile));
 }
 
+/// A file swapped for a link or a pipe after it was summed is not sent, and the
+/// computer answers at once rather than waiting on the pipe.
+#[cfg(unix)]
+#[tokio::test(flavor = "multi_thread")]
+async fn a_file_swapped_for_a_link_or_a_pipe_after_it_was_summed_is_not_sent() {
+    for pipe in [false, true] {
+        let (_pc_dir, pc, id) = computer();
+        let offer = offer_of(&pc, id);
+        let root = pc.data_root().unwrap();
+        let jar = root.game_dir(id).join("mods/mine.jar");
+        let elsewhere = root.path().join("elsewhere.jar");
+        std::fs::copy(&jar, &elsewhere).unwrap();
+        std::fs::remove_file(&jar).unwrap();
+        if pipe {
+            rustix::fs::mkfifoat(
+                rustix::fs::CWD,
+                &jar,
+                rustix::fs::Mode::from_raw_mode(0o600),
+            )
+            .unwrap();
+        } else {
+            std::os::unix::fs::symlink(&elsewhere, &jar).unwrap();
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let taken = tokio::time::timeout(
+            Duration::from_secs(30),
+            take_with_store(offer, &dir.path().join("store")),
+        )
+        .await
+        .expect("the computer waited on the file");
+        assert!(taken.0.is_err(), "pipe: {pipe}");
+    }
+}
+
 /// A computer that is not ours: answers with `manifest` and serves every file
 /// with `body`, whatever it was asked.
 async fn hostile(manifest: serde_json::Value, body: Vec<u8>, size: u64) -> (Endpoint, Link) {

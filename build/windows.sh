@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The launcher's Windows packages into <out> with their SHA256SUMS and build-info.json:
-# the NSIS package with our uninstaller inside (the updater installs it), and our
-# installer around it (what a player downloads). One implementation for both builds:
+# the NSIS package with our uninstaller inside (the updater installs it), named
+# Fenek-Launcher_<version>_Windows-<x64|ARM>-update.exe, and our installer around it
+# (what a player downloads), Fenek-Launcher_<version>_Windows-<x64|ARM>.exe. One implementation for both builds:
 # the public repository's Build workflow and the development repository's Package and
 # CI. Run it in Git Bash from the repository's root, with the pinned Rust and Node and
 # `npm ci` done.
@@ -54,8 +55,18 @@ packages=("$release"/bundle/nsis/*-setup.exe)
 # The launcher's size, for the share of files copied on the progress bar.
 SETUP_INSTALLED_BYTES=$(stat -c %s "$release/launcher.exe") SETUP_PAYLOAD="${packages[0]}" \
   static cargo build --release --locked --manifest-path crates/setup/Cargo.toml
-installer="${packages[0]%-setup.exe}-installer.exe"
+
+# The names players and the release see: the installer they download, and the updater's
+# package beside it, which Tauri names "<product>_<version>_<arch>-setup.exe".
+version=$(node -p "require('./src-tauri/tauri.conf.json').version ?? require('./package.json').version")
+arch=x64
+[ "$target" = windows-x64 ] || arch=ARM
+named="$release/bundle/named"
+rm -rf "$named" && mkdir -p "$named"
+installer="$named/Fenek-Launcher_${version}_Windows-$arch.exe"
+update="$named/Fenek-Launcher_${version}_Windows-$arch-update.exe"
 cp "$release/launcher-installer.exe" "$installer"
+cp "${packages[0]}" "$update"
 
 node scripts/package-metadata.mjs --target "$target" --out "$out" \
-  --signing "unsigned (no code-signing certificate configured)" "${packages[0]}" "$installer"
+  --signing "unsigned (no code-signing certificate configured)" "$update" "$installer"

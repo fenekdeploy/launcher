@@ -37,6 +37,8 @@ import { ServerIcon } from '../ServerIcon';
 import { FavoriteButton } from '../FavoriteButton';
 import { ShareButton, type ShareTarget } from '../ShareServer';
 import { useCopy } from '../useCopy';
+import { MoreMenu } from '../../../app/MoreMenu';
+import { onPhone } from '../../instances/onPhone';
 import {
   CATEGORIES,
   FIRST_QUERY,
@@ -1153,6 +1155,24 @@ export function MonitorView({
   const add = () => {
     setSub('add');
   };
+  // A phone: the servers first; the filters fold behind one button by the
+  // search, "My servers" into "⋯" and adding into an icon.
+  const phone = onPhone();
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtersId = useId();
+  const backButton = (
+    <button type="button" className={styles.back} onClick={onBack}>
+      <Icon name="back" size={18} mirror />
+      {m.back}
+    </button>
+  );
+  const filterCount =
+    (query.category !== 'all' ? 1 : 0) +
+    (query.version !== '' ? 1 : 0) +
+    (query.lang !== '' ? 1 : 0) +
+    (query.licensed !== null ? 1 : 0) +
+    (query.online ? 1 : 0) +
+    (query.verified ? 1 : 0);
 
   if (sub === 'add') {
     return (
@@ -1193,35 +1213,54 @@ export function MonitorView({
     <Screen
       title={m.title}
       headingRef={heading}
-      back={
-        <button type="button" className={styles.back} onClick={onBack}>
-          <Icon name="back" size={18} mirror />
-          {m.back}
-        </button>
-      }
+      // A phone: the way back on its own line, so the title, its count and "⋯" share one.
+      {...(phone ? { top: backButton } : { back: backButton })}
+      className={phone ? styles.phoneScreen : undefined}
       aside={
-        page === null || none ? undefined : (
+        page === null || none ? undefined : phone ? (
+          <Tag tone="neutral">{count(counts?.get('all') ?? page.total)}</Tag>
+        ) : (
           <Tag tone="neutral">{m.total({ count: counts?.get('all') ?? page.total })}</Tag>
         )
       }
       actions={
-        <>
-          <Button
-            variant="secondary"
-            size="small"
-            onClick={() => {
-              setSub('mine');
-            }}
-          >
-            {m.mineOpen}
-          </Button>
-          {!none && (
-            <Button variant="primary" size="small" onClick={add}>
-              <Icon name="plus" size={16} />
-              {m.addOpen}
+        phone ? (
+          <MoreMenu
+            label={strings.nav.more}
+            iconOnly
+            icon={<Icon name="more" size={18} />}
+            caret={false}
+            current={false}
+            entries={[
+              {
+                kind: 'item',
+                key: 'mine',
+                label: m.mineOpen,
+                onSelect: () => {
+                  setSub('mine');
+                },
+              },
+            ]}
+          />
+        ) : (
+          <>
+            <Button
+              variant="secondary"
+              size="small"
+              onClick={() => {
+                setSub('mine');
+              }}
+            >
+              {m.mineOpen}
             </Button>
-          )}
-        </>
+            {!none && (
+              <Button variant="primary" size="small" onClick={add}>
+                <Icon name="plus" size={16} />
+                {m.addOpen}
+              </Button>
+            )}
+          </>
+        )
       }
     >
       {none ? (
@@ -1237,7 +1276,7 @@ export function MonitorView({
         />
       ) : (
         <div className={styles.layout}>
-          <Filters query={query} set={set} counts={counts} />
+          {!phone && <Filters query={query} set={set} counts={counts} />}
           <div className={styles.main} ref={table}>
             <div className={styles.toolbar}>
               <div className={styles.search}>
@@ -1256,7 +1295,38 @@ export function MonitorView({
                   }}
                 />
               </div>
+              {phone && (
+                <Button
+                  className={styles.filterToggle}
+                  aria-label={strings.mods.filterToggle}
+                  title={strings.mods.filterToggle}
+                  aria-expanded={filtersOpen}
+                  aria-controls={filtersId}
+                  onClick={() => {
+                    setFiltersOpen(!filtersOpen);
+                  }}
+                >
+                  <Icon name="sliders" size={18} />
+                  {filterCount > 0 && <span className={styles.filterCount}>{filterCount}</span>}
+                </Button>
+              )}
+              {phone && (
+                <Button
+                  variant="primary"
+                  className={styles.filterToggle}
+                  aria-label={m.addOpen}
+                  title={m.addOpen}
+                  onClick={add}
+                >
+                  <Icon name="plus" size={18} />
+                </Button>
+              )}
             </div>
+            {phone && filtersOpen && (
+              <div id={filtersId} className={styles.filterBox}>
+                <Filters query={query} set={set} counts={counts} />
+              </div>
+            )}
             {state === 'failed' || state === 'busy' ? (
               <Notice tone="danger">
                 <span className={styles.failed}>

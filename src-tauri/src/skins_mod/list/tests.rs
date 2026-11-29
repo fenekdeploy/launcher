@@ -23,13 +23,13 @@ fn keys() -> Keys {
 
 const H: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
-fn list_json(channel: &str, serial: u64, version: &str, rollback: bool) -> String {
+fn list_json(channel: &str, serial: u64, version: &str, replaces: Option<&str>) -> String {
     serde_json::json!({
         "kind": "skins-mod",
         "channel": channel,
         "serial": serial,
         "version": version,
-        "rollback": rollback,
+        "replaces": replaces,
         "jars": [{
             "target": "fabric",
             "games": ["26.3", "99.1"],
@@ -69,9 +69,9 @@ impl Keys {
         .unwrap()
     }
 
-    fn signed(&self, channel: &str, serial: u64, version: &str, rollback: bool) -> Vec<u8> {
+    fn signed(&self, channel: &str, serial: u64, version: &str, replaces: Option<&str>) -> Vec<u8> {
         self.envelope(
-            &list_json(channel, serial, version, rollback),
+            &list_json(channel, serial, version, replaces),
             &format!(
                 "timestamp:1\tfile:{FILE}\tkind:skins-mod\tchannel:{channel}\tserial:{serial}"
             ),
@@ -82,7 +82,7 @@ impl Keys {
 #[test]
 fn a_list_signed_for_this_channel_verifies() {
     let k = keys();
-    let signed = k.signed("beta", 5, "0.7.0", false);
+    let signed = k.signed("beta", 5, "0.7.0", None);
     let list = verify(&k.public(), &signed, UpdateChannel::Beta).unwrap();
     assert_eq!(list.serial, 5);
     assert_eq!(list.version, "0.7.0");
@@ -101,8 +101,8 @@ fn other_lists_signatures_and_junk_are_refused() {
     let key = k.public();
     let beta = UpdateChannel::Beta;
     // Another channel's list, or a list the comment does not name.
-    assert!(verify(&key, &k.signed("stable", 5, "0.7.0", false), beta).is_none());
-    let list = list_json("beta", 5, "0.7.0", false);
+    assert!(verify(&key, &k.signed("stable", 5, "0.7.0", None), beta).is_none());
+    let list = list_json("beta", 5, "0.7.0", None);
     for comment in [
         "timestamp:1\tfile:x\tversion:0.7.0",
         "timestamp:1\tkind:skins-mod\tchannel:stable\tserial:5",
@@ -115,11 +115,11 @@ fn other_lists_signatures_and_junk_are_refused() {
         );
     }
     // Another key.
-    assert!(verify(&keys().public(), &k.signed("beta", 5, "0.7.0", false), beta).is_none());
+    assert!(verify(&keys().public(), &k.signed("beta", 5, "0.7.0", None), beta).is_none());
     // Changed after signing.
     let mut envelope: serde_json::Value =
-        serde_json::from_slice(&k.signed("beta", 5, "0.7.0", false)).unwrap();
-    envelope["list"] = list_json("beta", 5, "0.7.1", false).into();
+        serde_json::from_slice(&k.signed("beta", 5, "0.7.0", None)).unwrap();
+    envelope["list"] = list_json("beta", 5, "0.7.1", None).into();
     assert!(verify(&key, &serde_json::to_vec(&envelope).unwrap(), beta).is_none());
     // Entries out of shape, though signed.
     let comment = "timestamp:1\tkind:skins-mod\tchannel:beta\tserial:5";
@@ -149,7 +149,7 @@ fn other_lists_signatures_and_junk_are_refused() {
     ] {
         assert!(verify(&key, junk, beta).is_none());
     }
-    assert!(verify("not a key", &k.signed("beta", 5, "0.7.0", false), beta).is_none());
+    assert!(verify("not a key", &k.signed("beta", 5, "0.7.0", None), beta).is_none());
     let huge = vec![b' '; MAX_BYTES as usize + 1];
     assert!(verify(&key, &huge, beta).is_none());
 }
@@ -163,24 +163,29 @@ fn only_a_list_as_new_or_newer_is_kept() {
     let beta = UpdateChannel::Beta;
     assert!(kept(&root, &key, beta).is_none());
     assert_eq!(
-        take(&root, &key, beta, &k.signed("beta", 5, "0.7.0", false)),
+        take(&root, &key, beta, &k.signed("beta", 5, "0.7.0", None)),
         Taken::New("0.7.0".into())
     );
     assert_eq!(kept(&root, &key, beta).unwrap().serial, 5);
     assert_eq!(
-        take(&root, &key, beta, &k.signed("beta", 5, "0.7.0", false)),
+        take(&root, &key, beta, &k.signed("beta", 5, "0.7.0", None)),
         Taken::Same
     );
     // An old list served again does not go back.
     assert_eq!(
-        take(&root, &key, beta, &k.signed("beta", 4, "0.6.9", false)),
+        take(&root, &key, beta, &k.signed("beta", 4, "0.6.9", None)),
         Taken::Older
     );
     assert_eq!(kept(&root, &key, beta).unwrap().version, "0.7.0");
     assert_eq!(take(&root, &key, beta, b"junk"), Taken::Refused);
     // A rollback is a newer list of an older version.
     assert_eq!(
-        take(&root, &key, beta, &k.signed("beta", 6, "0.6.9", true)),
+        take(
+            &root,
+            &key,
+            beta,
+            &k.signed("beta", 6, "0.6.9", Some("0.7.0"))
+        ),
         Taken::New("0.6.9".into())
     );
     // Stable keeps its own list.
@@ -210,15 +215,15 @@ fn the_list_is_asked_of_the_update_server_only() {
 }
 
 /// A list of `version` with one Fabric jar for 26.3 and the unreleased 99.1.
-fn listed(version: &str, rollback: bool) -> List {
+fn listed(version: &str, replaces: Option<&str>) -> List {
     let k = keys();
-    let signed = k.signed("stable", 1, version, rollback);
+    let signed = k.signed("stable", 1, version, replaces);
     verify(&k.public(), &signed, UpdateChannel::Stable).unwrap()
 }
 
 #[test]
 fn a_newer_list_wins_and_the_built_in_jars_fill_its_gaps() {
-    let newer = listed("99.0.0", false);
+    let newer = listed("99.0.0", None);
     let fabric = Some(LoaderKind::Fabric);
     let pick = choose(JARS, Some(&newer), "26.3", fabric).unwrap();
     assert_eq!(pick.file, "fenekskins-fabric-26.1-26.3-99.0.0.jar");
@@ -238,7 +243,7 @@ fn a_newer_list_wins_and_the_built_in_jars_fill_its_gaps() {
 #[test]
 fn an_older_list_gives_way_unless_it_goes_back_on_purpose() {
     let fabric = Some(LoaderKind::Fabric);
-    let older = listed("0.0.1", false);
+    let older = listed("0.0.1", None);
     let pick = choose(JARS, Some(&older), "26.3", fabric).unwrap();
     assert!(
         pick.file.ends_with(&format!("-{MOD_VERSION}.jar")),
@@ -246,7 +251,7 @@ fn an_older_list_gives_way_unless_it_goes_back_on_purpose() {
         pick.file
     );
     let floor = crate::skins_mod::rollback_floor().to_string();
-    let back = listed(&floor, true);
+    let back = listed(&floor, Some("99.0.0"));
     let pick = choose(JARS, Some(&back), "26.3", fabric).unwrap();
     assert_eq!(
         pick.file,
@@ -254,9 +259,36 @@ fn an_older_list_gives_way_unless_it_goes_back_on_purpose() {
     );
     // Going back gives only its own jars.
     assert!(choose(JARS, Some(&back), "26.3", Some(LoaderKind::Forge)).is_none());
+    // A rollback of a version older than the built-in one (an old rollback served
+    // again after the fix shipped) is set aside.
+    let mut fixed_since = semver::Version::parse(&floor).unwrap();
+    fixed_since.patch += 1;
+    assert!(fixed_since < semver::Version::parse(MOD_VERSION).unwrap());
+    let replayed = listed(&floor, Some(&fixed_since.to_string()));
+    let pick = choose(JARS, Some(&replayed), "26.3", fabric).unwrap();
+    assert!(
+        pick.file.ends_with(&format!("-{MOD_VERSION}.jar")),
+        "{}",
+        pick.file
+    );
+    // Rolling back the very version built in is taken.
+    let same = listed(&floor, Some(MOD_VERSION));
+    assert_eq!(
+        choose(JARS, Some(&same), "26.3", fabric).unwrap().file,
+        format!("fenekskins-fabric-26.1-26.3-{floor}.jar")
+    );
+    // A rollback names a newer version than its own, or it is no list at all.
+    let k = keys();
+    for bad in [floor.as_str(), "0.0.1", "1.0", "x"] {
+        let signed = k.signed("stable", 1, &floor, Some(bad));
+        assert!(
+            verify(&k.public(), &signed, UpdateChannel::Stable).is_none(),
+            "{bad}"
+        );
+    }
     // Not past the newest feature the launcher turns on by the built-in
     // version: such a list (or an old one served again) is set aside.
-    let too_far = listed("0.0.1", true);
+    let too_far = listed("0.0.1", Some("99.0.0"));
     let pick = choose(JARS, Some(&too_far), "26.3", fabric).unwrap();
     assert!(
         pick.file.ends_with(&format!("-{MOD_VERSION}.jar")),
@@ -287,13 +319,13 @@ fn optifine_gets_the_agent_only_from_a_mod_that_reaches_launchwrapper() {
     );
     assert!(choose(JARS, None, "1.20.1", None).is_some());
     // A newer list's agent wins, as for any loader.
-    let reaching = listed("99.0.0", false);
+    let reaching = listed("99.0.0", None);
     let pick = choose(JARS, Some(&reaching), "1.20.1", optifine).unwrap();
     assert_eq!(pick.file, "fenekskins-agent-1.20.1-99.0.0.jar");
     // A list from before it, even one going back on purpose, is set aside
     // (older than every feature): OptiFine keeps the built-in agent.
     assert!(crate::skins_mod::rollback_floor() >= semver::Version::parse(OPTIFINE_FROM).unwrap());
-    let back = listed("0.7.0", true);
+    let back = listed("0.7.0", Some("99.0.0"));
     assert_eq!(
         choose(JARS, Some(&back), "1.20.1", optifine).unwrap().file,
         format!("fenekskins-agent-1.20.1-{MOD_VERSION}.jar")
@@ -311,7 +343,6 @@ fn signed_list_features_drive_capabilities_and_allow_remote_overrides() {
         "channel": "stable",
         "serial": 10,
         "version": "99.0.0",
-        "rollback": false,
         "jars": [
             {
                 "target": "fabric",
@@ -432,7 +463,7 @@ fn signed_list_features_drive_capabilities_and_allow_remote_overrides() {
     ));
 
     // Older signed list without `features` field still derives capabilities from list.version.
-    let legacy = listed("99.0.0", false);
+    let legacy = listed("99.0.0", None);
     assert!(legacy.jars[0].features.is_none());
     assert!(crate::skins_mod::guards_with(
         Some(&legacy),
@@ -470,7 +501,7 @@ fn load_kept_populates_active_cache_per_channel() {
     let root = DataRoot::new(dir.path().join("data")).unwrap();
     // Version 0.7.0 is below MOD_VERSION and rollback_floor so usable_list ignores it
     // for other tests running in parallel while still verifying ACTIVE cache loading.
-    let signed = k.signed("beta", 42, "0.7.0", false);
+    let signed = k.signed("beta", 42, "0.7.0", None);
     assert_eq!(
         take(&root, &key, UpdateChannel::Beta, &signed),
         Taken::New("0.7.0".into())

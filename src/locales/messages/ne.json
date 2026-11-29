@@ -45,7 +45,9 @@
       "menu": "मेनु",
       "closeMenu": "मेनु बन्द गर्नुहोस्",
       "screens": "खण्डहरू",
-      "back": "पछाडि"
+      "back": "पछाडि",
+      "discord": "Discord",
+      "discordLine": "कुराकानी र सहयोग"
     },
     "earn": {
       "title": "कमाउनुहोस्",
@@ -3046,7 +3048,8 @@
       "answerQuote": "जवाफ: “{reply}”",
       "allMine": "मेरा सबै प्रतिक्रिया",
       "fresh": "नयाँ",
-      "retry": "फेरि प्रयास गर्नुहोस्"
+      "retry": "फेरि प्रयास गर्नुहोस्",
+      "needWords": "पहिले केही शब्द लेख्नुहोस्।"
     },
     "deleteInstance": {
       "delete": "इन्स्टलेसन मेटाउनुहोस्",
@@ -3922,7 +3925,8 @@
       "fonts": "फन्टहरू: Public Sans, Golos Text र Noto Sans, SIL Open Font License 1.1 अन्तर्गत",
       "gameLicenses": "यस फोनमा भएका गेम लाइब्रेरीका इजाजतपत्रहरू",
       "gameVersions": "संस्करण र स्रोत कोड",
-      "versionLine": "संस्करण {version}, {profile, select, debug {डिबग बिल्ड} other {रिलिज बिल्ड}}"
+      "versionLine": "संस्करण {version}, {profile, select, debug {डिबग बिल्ड} other {रिलिज बिल्ड}}",
+      "discord": "हाम्रो Discord"
     },
     "foundation": {
       "body": "तपाईं खेल इन्स्टल गर्न, मर्मत गर्न र चलाउन सक्नुहुन्छ। Microsoft खाता छैन भने, लन्चर खातामा साइन इन गरेको भए पनि Minecraft को डेमो संस्करण चल्छ।"
@@ -7760,7 +7764,8 @@
       },
       "legal": "लन्चर प्रयोग गर्दा तपाईं यी स्वीकार गर्नुहुन्छ:",
       "terms": "प्रयोगका सर्तहरू",
-      "privacy": "गोपनीयता नीति"
+      "privacy": "गोपनीयता नीति",
+      "packsLoading": "क्याटलग लोड हुँदै छ…"
     },
     "moveToApplications": {
       "title": "लन्चर Applications मा सार्ने?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "ठूलो",
         "pointerSpeed": "पोइन्टरको गति, %",
         "pointerSnap": "स्लटमा आफैँ मिलाउने",
-        "pointerHint": "औँला सार्दा पोइन्टर पनि सर्छ। क्लिक गर्न ट्याप गर्नुहोस्, उठाउन थिचिराख्नुहोस्"
+        "pointerHint": "औँला सार्दा पोइन्टर पनि सर्छ। क्लिक गर्न ट्याप गर्नुहोस्, उठाउन थिचिराख्नुहोस्",
+        "captions": "बटनका नाम"
       },
       "phoneGamepad": {
         "title": "गेमप्याड",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "यो लन्चरले आफ्ना डेटा आफूसँगै रहेको launcher-data फोल्डरमा राख्छ।\nफेरि प्रयोगकर्ताको डेटा फोल्डर प्रयोग गर्न यो फाइल मेटाउनुहोस्।\n",
         "diagnosticsReadme": "लन्चरको समस्या जाँच्न निर्यात गरिएका विवरण\n\nयसमा समावेश छन्:\n- summary.json: लन्चरको संस्करण, अपरेटिङ सिस्टम, सेटिङहरू, इन्स्टलेसनका संस्करण र अवस्था,\n  हालैका काम र खेल चलाउँदाका नतिजा, भण्डारणसम्बन्धी सूचनाहरू, खाताको अवस्था (प्रोफाइल डेटाबाहेक)।\n- jobs.json: इन्स्टल र मर्मतका नतिजा (योजना वा फाइल सूचीबाहेक)।\n- runs/{run}/output*.log: पछिल्ला पटक खेल चलाउँदा लन्चरले रेकर्ड गरेको खेलको आउटपुट;\n  खेल क्र्यास भएको भए diagnosis.json (कारणको व्याख्या), crash-report.txt र\n  jvm-error.log (खेलका क्र्यास फाइलबाट निजी विवरण हटाइएका प्रतिलिपिहरू) पनि।\n- launcher.log: लन्चरको आफ्नै लगको अन्तिम भाग।\n- launcher-crashes/*.json: लन्चरकै खराबीहरू (त्रुटि, अड्किने समस्या, असामान्य रूपमा बन्द भएका घटना)।\n\nकहिल्यै समावेश हुँदैनन्: खाताका रेकर्ड, साइन-इन टोकन, खेल सुरु गर्ने आर्गुमेन्टका फाइल, इन्स्टलका\nरेकर्ड, वर्ल्ड, स्क्रिनसट, खेलका सेटिङ वा खेलका फोल्डरभित्रका अरू कुनै पनि फाइल।\nहोम फोल्डर र लन्चरको डेटा फोल्डरका पथ छोट्याइएका छन्; टोकनजस्ता देखिने मानहरूको ठाउँमा\n{redacted} राखिएको छ। साझा गर्नुअघि फाइलहरू जाँच्नुहोस्।\n"
+      },
+      "customJava": {
+        "title": "यो Java चलाउने?",
+        "intro": "तपाईंले «{name}» खेल्दा लन्चरले हरेक पटक यो प्रोग्राम चलाउनेछ।",
+        "warning": "यो पाथ तपाईंले लेख्नुभएको होइन भने «रद्द गर्नुहोस्» थिच्नुहोस्।",
+        "run": "चलाउनुहोस्",
+        "cancel": "रद्द गर्नुहोस्"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "1 GB भन्दा ठूला वर्ल्डहरू सार्न फोन र कम्प्युटर एउटै Wi-Fi मा जोडिएको हुनुपर्छ। वर्ल्डको टिक हटाउनुहोस् वा एउटै Wi-Fi मा जोडेर कोड फेरि स्क्यान गर्नुहोस्।",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "साथीहरूसँग वर्ल्डमा खेल्न Minecraft किनेको Microsoft खाता चाहिन्छ। त्यो खाताबाट लन्चरमा एकपटक साइन इन गर्नुहोस्।",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Minecraft {version} का लागि {loader} मोड भएका वर्ल्डहरू अझै उपलब्ध छैनन्।",
-    "Write a bit more. Your message needs at least 20 characters.": "अलि थप लेख्नुहोस्: सन्देशमा कम्तीमा 20 अक्षर हुनुपर्छ।",
     "Enter the program’s full path, or just its name if it’s on PATH.": "प्रोग्रामको पूरा पथ लेख्नुहोस्, वा त्यो PATH मा छ भने नाम मात्र लेख्नुहोस्।",
     "Writing a cache file": "क्यास फाइल लेखिँदै छ",
     "Writing the modpack": "मोडप्याक लेखिँदै छ",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "यो फोनमा उपलब्ध छैन।",
     "This isn’t a supported transaction link.": "यो कारोबारको लिङ्क समर्थित छैन।",
     "This isn’t a supported video link.": "यो भिडियोको लिङ्क समर्थित छैन।",
-    "Writing the backup": "ब्याकअप लेखिँदै छ"
+    "Writing the backup": "ब्याकअप लेखिँदै छ",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "यो Java इन्स्टलेसनको फोल्डरमा छ, जहाँ खेलले यसलाई बदल्न सक्छ। अर्को ठाउँमा भएको Java छान्नुहोस्।",
+    "This Java wasn’t started.": "यो Java सुरु गरिएको थिएन।",
+    "Write a few words first.": "पहिले केही शब्द लेख्नुहोस्।"
   }
 }

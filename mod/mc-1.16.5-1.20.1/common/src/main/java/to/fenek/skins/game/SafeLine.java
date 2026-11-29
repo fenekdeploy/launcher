@@ -36,7 +36,15 @@ public final class SafeLine {
     private static volatile Method fromJson;
     private static volatile Method toJson;
 
+    /** The game's own screenshot line with its words ({@link ShotLine}): passed as it is. */
+    private static Component kept;
+
     private SafeLine() {}
+
+    /** The next line is the game's own screenshot line: the game's thread only. */
+    static void keep(Component line) {
+        kept = line;
+    }
 
     /** Starts the play clock, if the launcher asked for it: called as the mod starts. */
     public static void start() {
@@ -72,6 +80,11 @@ public final class SafeLine {
     /** First thing in addMessage(Component): a line from the server or the game. The game's thread. */
     public static Component system(Component message) {
         done = true;
+        if (message != null && message == kept) {
+            // Its file's name and the two words are the game's and ours; its link opens the picture.
+            kept = null;
+            return message;
+        }
         return filter(message, false);
     }
 
@@ -137,9 +150,11 @@ public final class SafeLine {
         Object[] args = translation.args;
         String[] replaced = new String[args.length];
         boolean any = false;
+        String[] texts = new String[args.length];
         for (int i = 0; i < args.length; i++) {
             Object arg = args[i];
             String text = arg instanceof Component ? ((Component) arg).getString() : String.valueOf(arg);
+            texts[i] = text;
             ChatGuard.Result result = ChatGuard.check(text, language);
             if (result.kind == ChatGuard.Kind.HIDDEN) {
                 return hidden(result.text);
@@ -148,6 +163,15 @@ public final class SafeLine {
                 replaced[i] = result.text;
                 any = true;
             }
+        }
+        // Words split between the arguments are read together too.
+        ChatGuard.Result whole = ChatGuard.check(String.join(" ", texts), language);
+        if (whole.kind == ChatGuard.Kind.HIDDEN) {
+            return hidden(whole.text);
+        }
+        if (whole.kind == ChatGuard.Kind.CHANGED && !any) {
+            Component line = json(text(whole.text).toString());
+            return line == null ? plain(message, language) : line;
         }
         if (!any && !unsafe(message.getStyle())) {
             return message;
@@ -195,9 +219,8 @@ public final class SafeLine {
     }
 
     /**
-     * Whether a click anywhere on the line does more than put a command in the chat box (a web
-     * page, a command run, a copy), or a pointer over it shows anything: what a click or a
-     * hover carries is never checked, so such a part is not kept.
+     * Whether any part of the line has a click, a hover or a shift-click text: what they carry
+     * is never checked, so such a part is not kept.
      */
     private static boolean unsafe(Component component, int depth) throws IllegalAccessException {
         if (depth > 32) {
@@ -340,13 +363,13 @@ public final class SafeLine {
         }
     }
 
-    /** Whether this part's own click does more than suggest a command, or it has a hover. */
+    /** Whether this part has its own click, hover or shift-click text. */
     private static boolean unsafe(Style style) {
         if (style == null) {
             return false;
         }
         ClickEvent click = style.getClickEvent();
         HoverEvent hover = style.getHoverEvent();
-        return (click != null && click.getAction() != ClickEvent.Action.SUGGEST_COMMAND) || hover != null;
+        return click != null || hover != null || style.getInsertion() != null;
     }
 }

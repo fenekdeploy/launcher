@@ -597,16 +597,26 @@ internal class GameWindow(private val context: Context, title: CharSequence, dan
   val title: TextView = GameUi.text(context, title, 18f, bold = true)
   private val panel: LinearLayout
 
+  // A window with little in it is as narrow as a phone held upright; it widens again when
+  // what it shows grows.
+  var narrow = false
+    set(value) {
+      if (field == value) return
+      field = value
+      panel.requestLayout()
+    }
+
   init {
     dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
     val screen = context.resources.displayMetrics
     val most = GameUi.px(context, 840f)
     val wide = min(screen.widthPixels - GameUi.px(context, 24f), most)
+    val small = min(wide, GameUi.px(context, 360f))
     val tall = screen.heightPixels - GameUi.px(context, 16f)
     panel = object : LinearLayout(context) {
       override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(
-          View.MeasureSpec.makeMeasureSpec(wide, View.MeasureSpec.EXACTLY),
+          View.MeasureSpec.makeMeasureSpec(if (narrow) small else wide, View.MeasureSpec.EXACTLY),
           View.MeasureSpec.makeMeasureSpec(tall, View.MeasureSpec.AT_MOST),
         )
       }

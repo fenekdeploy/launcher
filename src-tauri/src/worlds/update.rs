@@ -232,8 +232,12 @@ fn sha256_of(path: &Path) -> LauncherResult<(Sha256, u64)> {
     Ok((Sha256::parse(&sha256)?, size))
 }
 
-fn shown(path: &Path, bytes: u64) -> Shown {
-    let read = fs::read(path).unwrap_or_default();
+/// What a preview shows of a file: its first [`SHOWN`] bytes, read from
+/// `file` and no further.
+fn shown(file: Option<fs::File>, bytes: u64) -> Shown {
+    let read = file
+        .and_then(|f| crate::storage::plain::read_start(f, SHOWN as u64 + 1).ok())
+        .unwrap_or_default();
     let cut = &read[..read.len().min(SHOWN)];
     let text = match std::str::from_utf8(cut) {
         Ok(text) => Some(text),
@@ -294,9 +298,18 @@ fn settings(root: &DataRoot, world: &WorldFile, now: &WorldPack, new: &WorldPack
         }
         let conflict = Conflict {
             path: theirs.path.clone(),
-            base: base.map(|b| shown(&store.join(b.sha256.as_str()), b.size)),
-            mine: shown(&mine_path, mine_bytes),
-            theirs: shown(&store.join(theirs.sha256.as_str()), theirs.size),
+            base: base.map(|b| shown(fs::File::open(store.join(b.sha256.as_str())).ok(), b.size)),
+            // The server's own file, opened again without following a link.
+            mine: shown(
+                crate::storage::plain::open(&server, Path::new(&theirs.path))
+                    .ok()
+                    .flatten(),
+                mine_bytes,
+            ),
+            theirs: shown(
+                fs::File::open(store.join(theirs.sha256.as_str())).ok(),
+                theirs.size,
+            ),
         };
         out.conflicts.push((conflict, mine));
     }
@@ -413,7 +426,12 @@ pub fn preview(root: &DataRoot, world: &WorldFile, built: &Built) -> LauncherRes
             .zip(&built.sources)
             .find(|(f, _)| f.path == conflict.path)
         {
-            conflict.theirs = shown(source, file.size);
+            conflict.theirs = shown(
+                crate::storage::plain::open_found(source, &file.path)
+                    .ok()
+                    .flatten(),
+                file.size,
+            );
         }
     }
     Ok(preview_of(world, now, &built.pack, &found))
@@ -602,7 +620,11 @@ fn copy_settings(from: &Path, to: &Path) -> LauncherResult<()> {
             ));
         }
         let target = make_inside(to, &format!("config/{relative}"))?;
-        fs::copy(&full, &target).map_err(|e| disk(&e))?;
+        // Read through the open file: the server may have swapped it or a folder
+        // on its way for a link since the listing.
+        let mut input = full.open().map_err(|e| disk(&e))?;
+        let mut output = fs::File::create(&target).map_err(|e| disk(&e))?;
+        std::io::copy(&mut input, &mut output).map_err(|e| disk(&e))?;
     }
     Ok(())
 }
@@ -705,7 +727,7 @@ pub fn commit(
         let (sha256, size) = sha256_of(&file)?;
         let kept = store.join(sha256.as_str());
         if !pack::holds(&kept, size, &sha256) {
-            pack::copy_verified(&file, &kept, &sha256)?;
+            pack::copy_verified(pack::open_made(&server, path)?, size, &kept, &sha256)?;
         }
         replaced.push(Replaced {
             path: path.clone(),
@@ -766,7 +788,9 @@ fn put_back(root: &DataRoot, world: &WorldFile, pending: &Pending) -> LauncherRe
         if fs::symlink_metadata(&target).is_ok() {
             fs::remove_file(&target).map_err(|e| disk(&e))?;
         }
-        pack::copy_verified(&store.join(kept.sha256.as_str()), &target, &kept.sha256)?;
+        let from = pack::open_kept(&store.join(kept.sha256.as_str()))?;
+        let size = from.metadata().map_err(|e| disk(&e))?.len();
+        pack::copy_verified(from, size, &target, &kept.sha256)?;
     }
     Ok(())
 }

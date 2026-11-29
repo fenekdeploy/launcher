@@ -1303,6 +1303,8 @@ pub struct AppSnapshot {
     /// A public mirror of game files served files lately: the
     /// download manager names it.
     pub public_mirror: bool,
+    /// Our community Discord server is open: its card and button show.
+    pub discord_community: bool,
     /// Downloads go quieter while the game runs.
     pub quiet: crate::download::quiet::QuietView,
     /// The ways to our servers and the one in use.

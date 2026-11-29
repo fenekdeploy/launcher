@@ -45,7 +45,9 @@
       "menu": "Safidy",
       "closeMenu": "Hanidy safidy",
       "screens": "Fizarana",
-      "back": "Hiverina"
+      "back": "Hiverina",
+      "discord": "Discord",
+      "discordLine": "Resaka sy fanampiana"
     },
     "earn": {
       "title": "Mahazoa vola",
@@ -2882,7 +2884,8 @@
       "answerQuote": "Valiny: «{reply}»",
       "allMine": "Ny hevitro rehetra",
       "fresh": "Vaovao",
-      "retry": "Andramo indray"
+      "retry": "Andramo indray",
+      "needWords": "Manorata teny vitsivitsy aloha."
     },
     "steam": {
       "add": "Ampio ao amin'ny Steam",
@@ -3736,7 +3739,8 @@
       "fonts": "Endri-tsoratra: Public Sans, Golos Text sy Noto Sans, eo ambanin'ny SIL Open Font License 1.1",
       "gameLicenses": "Fahazoan-dalan'ny tranombokin'ny lalao amin'ity finday ity",
       "gameVersions": "Dika sy kaody loharano",
-      "versionLine": "Dika {version}, {profile, select, debug {dika fitiliana olana} other {dika navoaka}}"
+      "versionLine": "Dika {version}, {profile, select, debug {dika fitiliana olana} other {dika navoaka}}",
+      "discord": "Discord anay"
     },
     "foundation": {
       "body": "Afaka mametraka, manamboatra ary mandefa ny lalao ianao. Raha tsy mampiasa kaonty Microsoft ianao, dia ny dika andrana Minecraft no mandeha, na dia tafiditra amin'ny kaonty Launcher aza ianao."
@@ -7574,7 +7578,8 @@
       },
       "legal": "Rehefa mampiasa ny Launcher ianao dia manaiky ny:",
       "terms": "Fepetra fampiasana",
-      "privacy": "Politika fiarovana ny fiainana manokana"
+      "privacy": "Politika fiarovana ny fiainana manokana",
+      "packsLoading": "Mampiditra ny katalaogy…"
     },
     "moveToApplications": {
       "title": "Afindra ao amin'ny Applications ny Launcher?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Lehibe",
         "pointerSpeed": "Hafainganam-pandehan'ny tondro, %",
         "pointerSnap": "Ampanatonina amin'ny efitrefitra",
-        "pointerHint": "Ahetsiketseho ny rantsantanana dia hanaraka ny tondro. Tsindrio raha hikliky, tazomy raha haka"
+        "pointerHint": "Ahetsiketseho ny rantsantanana dia hanaraka ny tondro. Tsindrio raha hikliky, tazomy raha haka",
+        "captions": "Soratra amin'ny bokotra"
       },
       "phoneGamepad": {
         "title": "Gamepad",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Ity Launcher ity dia mitahiry ny angony ao amin'ny lahatahiry launcher-data eo anilany.\nFafao ity rakitra ity raha hampiasa indray ny lahatahiry fitehirizana angon'ny mpampiasa.\n",
         "diagnosticsReadme": "Angona fanadihadiana ny olan'ny Launcher\n\nTafiditra ato:\n- summary.json: dikan'ny Launcher, rafitra fikirakirana, fikirana, dika sy toetry ny Dika lalao,\n  vokatry ny asa sy fampandehanana farany, fampandrenesana momba ny fitahirizana, toetry ny Kaonty (tsy misy angon'ny mombamomba ny mpampiasa).\n- jobs.json: vokatry ny fametrahana sy fanamboarana (tsy misy drafitra na lisitry ny rakitra).\n- runs/{run}/output*.log: hafatra navoakan'ny lalao tamin'ny fampandehanana farany, noraketin'ny Launcher;\n  raha nikatona tampoka ny lalao, dia misy koa diagnosis.json (fanazavana), crash-report.txt ary\n  jvm-error.log (dika mitovy amin'ny rakitra momba ilay olana, efa nesorina ny angona manokana).\n- launcher.log: tapany farany amin'ny diarin'ny Launcher.\n- launcher-crashes/*.json: olan'ny Launcher mihitsy (hadisoana, fihantonana, fikatonana tsy araka ny tokony ho izy).\n\nTsy tafiditra mihitsy: firaketana momba ny Kaonty, token fidirana, rakitry ny masontsivana fampandehanana,\nfiraketana fametrahana, Tontolo, Sary efijery, fikirana na rakitra hafa avy amin'ny lahatahirin'ny lalao.\nNohafohezina ny lalan'ny lahatahiry fandraisan'ny mpampiasa sy ny lahatahiry fitehirizana angon'ny Launcher;\nny sanda mitovitovy amin'ny token kosa nosoloina {redacted}. Jereo tsara ireo rakitra alohan'ny handefasana azy.\n"
+      },
+      "customJava": {
+        "title": "Alefa ve ity Java ity?",
+        "intro": "Halefan'ny Launcher ity programa ity isaky ny milalao «{name}» ianao.",
+        "warning": "Raha tsy ianao no nampiditra ity lalana ity, tsindrio ny «Aoka ihany».",
+        "run": "Alefa",
+        "cancel": "Aoka ihany"
       }
     },
     "accountSafety": {
@@ -8662,7 +8675,8 @@
       "signOutMinePhone": "Findayko",
       "signOutMineHint": "Azonao ampiasaina hamerenana ny kaontinao izy ity raha hadinonao ny tenimiafinao",
       "signOutShared": "Iombonana na an-tsekoly",
-      "signOutSharedPhone": "Findain'olon-kafa"
+      "signOutSharedPhone": "Findain'olon-kafa",
+      "signOutSharedHint": "Hohadinoinay izy io, ka tsy hisy ho afaka hamerina ny kaontinao eto"
     }
   },
   "errors": {
@@ -9582,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Tsy azo afindra ny tontolo lehibe noho ny 1 GB raha tsy mifandray amin'ny Wi-Fi iray ny finday sy ny solosaina. Esory ny marika eo amin'ilay tontolo, na mifandraisa amin'ilay Wi-Fi iray dia skaneo indray ny kaody.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Mila kaonty Microsoft efa nividianana Minecraft ny tontolo iarahana amin'ny namana. Midira indray mandeha amin'io kaonty io ao amin'ny Launcher.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Mbola tsy misy tontolo misy Mod {loader} azo ampiasaina amin'ny Minecraft {version}.",
-    "Write a bit more. Your message needs at least 20 characters.": "Manorata misimisy kokoa: mila tarehintsoratra 20 farafahakeliny ny hafatra.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Soraty ny lalana feno mankany amin'ilay rindranasa, na ny anarany fotsiny raha ao amin'ny PATH izy.",
     "Writing a cache file": "Manoratra rakitra cache",
     "Writing the modpack": "Manoratra ny Modpack",
@@ -9658,6 +9671,9 @@
     "This is not available on a phone.": "Tsy azo ampiasaina amin'ny finday ity.",
     "This isn’t a supported transaction link.": "Tsy tohanana ity rohin'ny fifanakalozana ity.",
     "This isn’t a supported video link.": "Tsy tohanana ity rohin'ny horonan-tsary ity.",
-    "Writing the backup": "Manoratra ny tahiry fiarovana"
+    "Writing the backup": "Manoratra ny tahiry fiarovana",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Ao amin'ny lahatahirin'ny dika lalao ity Java ity, ka mety hosoloin'ny lalao. Misafidiana Java any amin'ny toerana hafa.",
+    "This Java wasn’t started.": "Tsy mbola natomboka ity Java ity.",
+    "Write a few words first.": "Manorata teny vitsivitsy aloha."
   }
 }

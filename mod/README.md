@@ -369,31 +369,45 @@ any task runs; `-Ponly` skips the folders not named. The jars are
 
 The Snapshot watch workflow compares `mc-snapshot/fabric/gradle.properties` with Mojang's
 version list every day. When Mojang has a newer test build, or a release `builds.json`
-does not name, it opens an issue named after that version and turns red. To move the
-mod to a new test build:
+does not name, it opens an issue named after that version and turns red. For a newer
+test build it also opens the pull request `snapshot-watch/<id>` that does step 1, writes
+the Gradle sums the new build needs, checks each against its repository and the game's
+version json, and starts the mod's build on the branch. The pull request goes to the
+security thread for its sums. Its build shows whether the code needs step 2. By hand:
 
 1. Put its id in the four `gradle.properties` of `mc-snapshot/` and
    `gametest/mc-snapshot/`, in `builds.json`, in the Game test's version list
    (`.github/workflows/gametest.yml`) and in the support table of raise
-   `mod/VERSION`.
+   `mod/VERSION` (`.github/gametest/snapshot_move.py` does all of it).
 2. Build `-Ponly=mc-snapshot,gametest:mc-snapshot`. Where the game's code changed, the
    snapshot takes its own copy of a class in `mc-snapshot/common` (26.4-snapshot-8:
    `Textures`, for texture providers).
    The game's jar needs no sum: Loom makes it on each runner, and
    `gradle/verification-metadata.xml` trusts it.
-3. After the merge, run the Game test on the test build with Fabric and with no loader,
-   release the mod and pin it in the launcher's `BUILDS` and `JARS`.
+3. The pull request raises `mod/VERSION`; after the merge main releases it on its own.
+   The nightly game test gives it to stable (or run the Game test by hand with promote),
+   then pin it in the launcher's `BUILDS` and `JARS`.
 
 ## Releasing
 
-`mod/VERSION` names the version. "Run workflow" of the Skins mod workflow with publish
-on makes the GitHub release `skins-mod-v<version>` and gives it to the beta channel of
-the signed list on upd.lapi.sh; a green nightly game test gives it to stable
+`mod/VERSION` names the version. A pull request that changes the mod's code (anything in
+`mod/` but `mod/gametest` and these notes) raises it, or the job "A new mod version"
+fails. The push to main then makes the GitHub release `skins-mod-v<version>` and gives
+it to the beta channel of the signed list on upd.lapi.sh ("Run workflow" with publish
+does the same by hand); a green game test of that commit, nightly or by hand with
+promote, gives it to stable
 ("Updates without a launcher update"). Launchers then take it
 without an update of their own. The list names each jar's game versions from
 `builds.json`, which must stay the launcher's `BUILDS` (`src-tauri/src/skins_mod.rs`; a
 test compares them): a new build goes into both. Pinning the release into the launcher's
 `JARS` table afterwards makes it the built-in fallback.
+
+Every CI build checks each Gradle plugin and library against
+`gradle/verification-metadata.xml`, so a pull request that brings a new library (a new
+test build's Mojang libraries too) fails until its sums are in. Run the Skins mod
+workflow on the branch with "Gradle sums" `list`, check each sum against its origin (the
+jars' SHA-1 against the game's version json, poms against Mojang's or Maven Central's
+`.sha1`), add them and send the branch to the security thread.
 
 To send launchers back to an older version, run the Skins mod list workflow with that
 version and "rollback".

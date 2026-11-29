@@ -45,7 +45,9 @@
       "menu": "Menu",
       "closeMenu": "Menu sluiten",
       "screens": "Onderdelen",
-      "back": "Terug"
+      "back": "Terug",
+      "discord": "Discord",
+      "discordLine": "Chat en hulp"
     },
     "earn": {
       "title": "Verdienen",
@@ -827,7 +829,8 @@
         "email_invalid": "Dat lijkt geen e-mailadres. Controleer het en probeer het opnieuw.",
         "adult_kept": "Er is al een e-mailadres van een volwassene toegevoegd. Verwijder dat eerst om een ander toe te voegen.",
         "wrong_password": "Dat wachtwoord klopt niet. Controleer het en probeer het opnieuw.",
-        "held": "Je hebt dit account pas teruggekregen. Daarom kun je de spelersnaam 14 dagen lang niet wijzigen."
+        "held": "Je hebt dit account pas teruggekregen. Daarom kun je de spelersnaam 14 dagen lang niet wijzigen.",
+        "adult_own_email": "Dat is je eigen e-mailadres. Voeg het e-mailadres van een ouder of een andere volwassene toe."
       },
       "skins": {
         "skin": "Skin",
@@ -3045,7 +3048,8 @@
       "answerQuote": "Antwoord: ‘{reply}’",
       "allMine": "Al mijn reviews",
       "fresh": "Nieuw",
-      "retry": "Opnieuw"
+      "retry": "Opnieuw",
+      "needWords": "Schrijf eerst een paar woorden."
     },
     "deleteInstance": {
       "delete": "Installatie verwijderen",
@@ -3921,7 +3925,8 @@
       "fonts": "Lettertypen: Public Sans, Golos Text en Noto Sans, onder de SIL Open Font License 1.1",
       "gameLicenses": "Licenties van gamebibliotheken op deze telefoon",
       "gameVersions": "Versies en broncode",
-      "versionLine": "Versie {version}, {profile, select, debug {debugbuild} other {releasebuild}}"
+      "versionLine": "Versie {version}, {profile, select, debug {debugbuild} other {releasebuild}}",
+      "discord": "Onze Discord"
     },
     "foundation": {
       "body": "Je kunt de game installeren, herstellen en starten. Zonder Microsoft-account start de game als de demoversie van Minecraft, ook als je bent ingelogd met een Launcher-account."
@@ -7759,7 +7764,8 @@
       },
       "legal": "Door de Launcher te gebruiken, ga je akkoord met:",
       "terms": "Gebruiksvoorwaarden",
-      "privacy": "Privacybeleid"
+      "privacy": "Privacybeleid",
+      "packsLoading": "Catalogus laden…"
     },
     "moveToApplications": {
       "title": "Launcher naar Apps verplaatsen?",
@@ -7845,7 +7851,8 @@
         "cpu": "De computer heeft moeite om de wereld te verwerken",
         "gpu": "De computer heeft moeite om het beeld te tekenen",
         "nodriver": "De processor tekent het beeld",
-        "memory": "De computer heeft weinig geheugen"
+        "memory": "De computer heeft weinig geheugen",
+        "spare": "Je computer is krachtig genoeg"
       },
       "needTech": {
         "cpu": "processor",
@@ -8570,7 +8577,8 @@
         "pointerSizeLarge": "Groot",
         "pointerSpeed": "Aanwijzersnelheid, %",
         "pointerSnap": "Uitlijnen op vakjes",
-        "pointerHint": "Beweeg je vinger en de aanwijzer volgt. Tik om te klikken, houd vast om op te pakken"
+        "pointerHint": "Beweeg je vinger en de aanwijzer volgt. Tik om te klikken, houd vast om op te pakken",
+        "captions": "Knoplabels"
       },
       "phoneGamepad": {
         "title": "Gamepad",
@@ -8606,6 +8614,13 @@
       "files": {
         "portableMarker": "Deze Launcher bewaart zijn gegevens in de map launcher-data naast de Launcher.\nVerwijder dit bestand om weer de gegevensmap van de gebruiker te gebruiken.\n",
         "diagnosticsReadme": "Diagnostische export van de Launcher\n\nInbegrepen:\n- summary.json: Launcher-versie, besturingssysteem, instellingen, versies en status van Installaties,\n  resultaten van recente bewerkingen en starts, opslagmeldingen, Account-status (zonder profielgegevens).\n- jobs.json: resultaten van installeren en herstellen (zonder plannen of bestandslijsten).\n- runs/{run}/output*.log: door de Launcher vastgelegde speluitvoer van de meest recente starts;\n  na een crash ook diagnosis.json (de uitleg), crash-report.txt en\n  jvm-error.log (kopieën van de crashbestanden van het spel waarin gevoelige gegevens zijn weggehaald).\n- launcher.log: het laatste deel van het eigen logboek van de Launcher.\n- launcher-crashes/*.json: problemen met de Launcher zelf (fouten, vastlopers, onverwacht afsluiten).\n\nNooit inbegrepen: Account-gegevens, aanmeldtokens, bestanden met startargumenten,\ninstallatieregistraties, Werelden, Schermafbeeldingen, spelinstellingen of andere bestanden uit spelmappen.\nPaden naar de gebruikersmap en de gegevensmap van de Launcher zijn ingekort. Waarden die op tokens lijken,\nzijn vervangen door {redacted}. Controleer de bestanden voordat u ze deelt.\n"
+      },
+      "customJava": {
+        "title": "Deze Java starten?",
+        "intro": "De Launcher start dit programma telkens als je ‘{name}’ speelt.",
+        "warning": "Heb je dit pad niet zelf ingevuld? Klik dan op Annuleren.",
+        "run": "Starten",
+        "cancel": "Annuleren"
       }
     },
     "accountSafety": {
@@ -9581,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Werelden groter dan 1 GB kun je alleen overzetten als je telefoon en computer op hetzelfde wifi-netwerk zitten. Vink de wereld uit of maak verbinding met hetzelfde wifi-netwerk en scan de code opnieuw.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Voor werelden met vrienden heb je een Microsoft-account nodig waarop Minecraft is gekocht. Meld je daarmee één keer aan in de Launcher.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Werelden met {loader}-mods zijn nog niet beschikbaar voor Minecraft {version}.",
-    "Write a bit more. Your message needs at least 20 characters.": "Schrijf iets meer: je bericht moet minstens 20 tekens bevatten.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Voer het volledige pad naar het programma in, of alleen de naam als het in PATH staat.",
     "Writing a cache file": "Cachebestand schrijven",
     "Writing the modpack": "Modpack schrijven",
@@ -9657,6 +9671,9 @@
     "This is not available on a phone.": "Dit is niet beschikbaar op een telefoon.",
     "This isn’t a supported transaction link.": "Deze transactielink wordt niet ondersteund.",
     "This isn’t a supported video link.": "Deze videolink wordt niet ondersteund.",
-    "Writing the backup": "Back-up schrijven"
+    "Writing the backup": "Back-up schrijven",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Deze Java-versie staat in de map van een installatie, waar het spel deze kan wijzigen. Kies een Java-versie op een andere locatie.",
+    "This Java wasn’t started.": "Deze Java-versie is niet gestart.",
+    "Write a few words first.": "Schrijf eerst een paar woorden."
   }
 }

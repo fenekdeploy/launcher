@@ -62,7 +62,7 @@ internal object TouchIcons {
       "undo" to "fccfdcdecdfcfehffhmgcmhcmicmjcmkcfgcfhchlfhmf",
       "reset" to "fcgfdgdecdfcleclfccgcchcciccjcmgcmhcmicmjcdkcdlclkcllcfmgfngjbcjed",
       "check" to "ndcneclfclgcjhcjichjchkcflcfmcdjcdkcbhcbic",
-      "close" to "ddcdecldclecffcfgcjfcjgchhchicfjcfkcjjcjkcdlcdmcllclmc",
+      "close" to "declecefckfcfgcjgcghehicgjefkcjkcelcklcdmclmc",
       "trash" to "gbegcecdmcemdgcdhcdicdjcdkcdlcdmcdnclgclhclicljclkcllclmclnchgchhchichjchkchlchmcfngfog",
       "back" to "jccjdchechfcfgcfhcficfjchkchlcjmcjnc",
       "next" to "fccfdchechfcjgcjhcjicjjchkchlcfmcfnc",

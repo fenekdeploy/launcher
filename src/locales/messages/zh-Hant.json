@@ -45,7 +45,9 @@
       "menu": "選單",
       "closeMenu": "關閉選單",
       "screens": "功能區",
-      "back": "返回"
+      "back": "返回",
+      "discord": "Discord",
+      "discordLine": "聊天與求助"
     },
     "earn": {
       "title": "賺錢",
@@ -3046,7 +3048,8 @@
       "answerQuote": "回覆：「{reply}」",
       "allMine": "我的所有意見",
       "retry": "重試",
-      "fresh": "新"
+      "fresh": "新",
+      "needWords": "請先寫幾個字。"
     },
     "deleteInstance": {
       "delete": "刪除實例",
@@ -3922,7 +3925,8 @@
       "fonts": "字型：Public Sans、Golos Text 和 Noto Sans，依 SIL Open Font License 1.1 授權",
       "gameLicenses": "此手機上的遊戲程式庫授權條款",
       "gameVersions": "版本與原始碼",
-      "versionLine": "版本 {version}，{profile, select, debug {偵錯組建} other {正式組建}}"
+      "versionLine": "版本 {version}，{profile, select, debug {偵錯組建} other {正式組建}}",
+      "discord": "我們的 Discord"
     },
     "foundation": {
       "body": "你可以安裝、修復及啟動遊戲。沒有 Microsoft 帳號時，即使已登入啟動器帳號，也只能遊玩 Minecraft 試玩版。"
@@ -6088,7 +6092,8 @@
       "emptyTitle": "這裡還沒有伺服器",
       "emptyText": "伺服器目錄裡有很多，去看看吧！",
       "openCatalog": "開啟伺服器目錄",
-      "picture": "一座有傳送門的城堡，玩家們正朝它走去"
+      "picture": "一座有傳送門的城堡，玩家們正朝它走去",
+      "favoritesEmptyTitle": "你的伺服器會顯示在這裡"
     },
     "monitor": {
       "title": "伺服器列表",
@@ -7759,7 +7764,8 @@
       },
       "legal": "使用啟動器即表示你同意：",
       "terms": "使用條款",
-      "privacy": "隱私權政策"
+      "privacy": "隱私權政策",
+      "packsLoading": "正在載入目錄…"
     },
     "moveToApplications": {
       "title": "要將啟動器移到「應用程式」嗎？",
@@ -8571,7 +8577,8 @@
         "pointerSizeLarge": "大",
         "pointerSpeed": "游標速度，%",
         "pointerSnap": "自動對齊欄位",
-        "pointerHint": "滑動手指即可移動游標。點按一下即可點擊，按住即可拿起物品"
+        "pointerHint": "滑動手指即可移動游標。點按一下即可點擊，按住即可拿起物品",
+        "captions": "按鈕文字"
       },
       "phoneGamepad": {
         "title": "遊戲控制器",
@@ -8607,6 +8614,13 @@
       "files": {
         "portableMarker": "此啟動器會將資料儲存在與啟動器同一位置的 launcher-data 資料夾中。\n刪除此檔案，即可恢復使用個別使用者的資料資料夾。\n",
         "diagnosticsReadme": "啟動器診斷資料匯出\n\n包含內容：\n- summary.json：啟動器版本、作業系統、設定、實例版本與狀態、\n  最近的操作與啟動結果、儲存空間通知、帳號狀態（不含個人資料）。\n- jobs.json：安裝與修復結果（不含執行計畫或檔案清單）。\n- runs/{run}/output*.log：啟動器記錄的最近幾次遊戲啟動輸出；\n  若遊戲崩潰，還會包含 diagnosis.json（原因說明）、crash-report.txt 和\n  jvm-error.log（已移除敏感資訊的遊戲崩潰檔案副本）。\n- launcher.log：啟動器本身記錄檔的最後一段。\n- launcher-crashes/*.json：啟動器本身的故障記錄（錯誤、無回應、異常結束）。\n\n絕不包含：帳號記錄、登入權杖、啟動參數檔案、安裝記錄、世界、螢幕擷取畫面、\n遊戲設定，以及遊戲資料夾中的任何其他檔案。\n使用者主資料夾與啟動器資料資料夾的路徑會縮短，疑似權杖的值則會替換成\n{redacted}。分享前請先檢查檔案內容。\n"
+      },
+      "customJava": {
+        "title": "要執行這個 Java 嗎？",
+        "intro": "每當您遊玩「{name}」時，啟動器都會執行這個程式。",
+        "warning": "如果這個路徑不是您輸入的，請按「取消」。",
+        "run": "執行",
+        "cancel": "取消"
       }
     },
     "accountSafety": {
@@ -9582,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "超過 1 GB 的世界只能在手機和電腦連上同一個 Wi-Fi 網路時傳輸。請取消勾選該世界，或連上同一個 Wi-Fi 網路後重新掃碼。",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "與朋友一起遊玩世界需要已購買 Minecraft 的 Microsoft 帳號。請先用該帳號登入啟動器一次。",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Minecraft {version} 尚不支援使用 {loader} 模組的世界。",
-    "Write a bit more. Your message needs at least 20 characters.": "請多寫一點：訊息至少需要 20 個字元。",
     "Enter the program’s full path, or just its name if it’s on PATH.": "請輸入程式的完整路徑；如果程式已加入 PATH，只需輸入名稱。",
     "Writing a cache file": "正在寫入快取檔案",
     "Writing the modpack": "正在寫入模組包",
@@ -9652,6 +9665,15 @@
     "This is not available on a phone.": "手機不支援此功能。",
     "This isn’t a supported transaction link.": "不支援此交易連結。",
     "This isn’t a supported video link.": "不支援此影片連結。",
-    "Writing the backup": "正在寫入備份"
+    "Writing the backup": "正在寫入備份",
+    "Changing the world's icon": "變更世界圖示",
+    "Changing the world's rules": "變更世界規則",
+    "Copying a file of the installation": "複製實例檔案",
+    "Copying the installation's settings": "複製實例設定",
+    "Copying the jar mods": "複製 jar 模組",
+    "Copying the world": "複製世界",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "這個 Java 位於實例資料夾內，遊戲可能會替換它。請選擇其他位置的 Java。",
+    "This Java wasn’t started.": "尚未啟動過這個 Java。",
+    "Write a few words first.": "請先寫幾個字。"
   }
 }

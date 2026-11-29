@@ -87,9 +87,9 @@
       "on": "2026-11-27"
     },
     "launcher/errors/T": {
-      "hash": "4b1201cee695daf9",
-      "by": "google/gemini-4-argon (translations after merge)",
-      "on": "2026-11-27"
+      "hash": "c5f89b7e8a475553",
+      "by": "gemini-4-argon (translations after merge)",
+      "on": "2026-11-28"
     },
     "launcher/errors/U": {
       "hash": "ff5efe97c5066e5e",
@@ -102,9 +102,9 @@
       "on": "2026-11-25"
     },
     "launcher/errors/W": {
-      "hash": "386eb82d870b2e09",
-      "by": "google/gemini-4-argon (translations after merge)",
-      "on": "2026-11-27"
+      "hash": "353cb9bfbaea925b",
+      "by": "gemini-4-argon (translations after merge)",
+      "on": "2026-11-28"
     },
     "launcher/errors/X": {
       "hash": "0f2a2590685fb0ec",
@@ -117,9 +117,9 @@
       "on": "2026-11-25"
     },
     "launcher/ui.about": {
-      "hash": "40412a9299b22141",
-      "by": "anthropic/claude-sonnet-5.5",
-      "on": "2026-11-27"
+      "hash": "26f57d541861c226",
+      "by": "gemini-4-argon (translations after merge)",
+      "on": "2026-11-29"
     },
     "launcher/ui.accounts": {
       "hash": "a0238b66fdc96cf6",
@@ -751,6 +751,11 @@
       "by": "gemini-4-argon",
       "on": "2026-11-27"
     },
+    "launcher/ui.native.customJava": {
+      "hash": "4be3f2a4f497cd6f",
+      "by": "gemini-4-argon (translations after merge)",
+      "on": "2026-11-28"
+    },
     "launcher/ui.native.dialogs": {
       "hash": "a50b7ddf22f6e1e9",
       "by": "gemini-4-argon",
@@ -802,9 +807,9 @@
       "on": "2026-11-27"
     },
     "launcher/ui.native.phoneSettings": {
-      "hash": "115026f082284ddd",
-      "by": "gemini-4-argon",
-      "on": "2026-11-27"
+      "hash": "e0baf1f443036a97",
+      "by": "gemini-4-argon (translations after merge)",
+      "on": "2026-11-28"
     },
     "launcher/ui.native.tray": {
       "hash": "7015e94166a0b230",
@@ -817,9 +822,9 @@
       "on": "2026-11-26"
     },
     "launcher/ui.nav": {
-      "hash": "d58156ea2267130d",
-      "by": "google/gemini-4-argon (translations after merge)",
-      "on": "2026-11-25"
+      "hash": "326cc52fc3abc760",
+      "by": "gemini-4-argon (translations after merge)",
+      "on": "2026-11-29"
     },
     "launcher/ui.network": {
       "hash": "d211e5a5f151f5e5",
@@ -884,9 +889,9 @@
       "on": "2026-11-25"
     },
     "launcher/ui.reviews": {
-      "hash": "b3048006bebe4f42",
-      "by": "google/gemini-4-argon (translations after merge)",
-      "on": "2026-11-25"
+      "hash": "2034b47467ccfabc",
+      "by": "gemini-4-argon (translations after merge)",
+      "on": "2026-11-28"
     },
     "launcher/ui.rtx": {
       "hash": "d194fddc41dd3750",
@@ -1121,9 +1126,9 @@
       "on": "2026-11-27"
     },
     "launcher/ui.welcome": {
-      "hash": "7edf0d9fac41ed79",
-      "by": "google/gemini-4-argon (translations after merge)",
-      "on": "2026-11-25"
+      "hash": "a775e560acd98f32",
+      "by": "gemini-4-argon (translations after merge)",
+      "on": "2026-11-28"
     },
     "launcher/ui.windowTitles": {
       "hash": "213706f986204d42",

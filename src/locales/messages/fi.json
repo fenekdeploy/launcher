@@ -45,7 +45,9 @@
       "menu": "Valikko",
       "closeMenu": "Sulje valikko",
       "screens": "Osiot",
-      "back": "Takaisin"
+      "back": "Takaisin",
+      "discord": "Discord",
+      "discordLine": "Keskustelu ja apu"
     },
     "earn": {
       "title": "Ansaitse",
@@ -3046,7 +3048,8 @@
       "answerQuote": "Vastaus: ”{reply}”",
       "allMine": "Kaikki omat palautteet",
       "fresh": "Uusi",
-      "retry": "Yritä uudelleen"
+      "retry": "Yritä uudelleen",
+      "needWords": "Kirjoita ensin muutama sana."
     },
     "deleteInstance": {
       "delete": "Poista asennus",
@@ -3922,7 +3925,8 @@
       "fonts": "Fontit: Public Sans, Golos Text ja Noto Sans, lisenssi SIL Open Font License 1.1",
       "gameLicenses": "Tämän puhelimen pelikirjastojen lisenssit",
       "gameVersions": "Versiot ja lähdekoodit",
-      "versionLine": "Versio {version}, {profile, select, debug {virheenjäljitysversio} other {julkaisuversio}}"
+      "versionLine": "Versio {version}, {profile, select, debug {virheenjäljitysversio} other {julkaisuversio}}",
+      "discord": "Discordimme"
     },
     "foundation": {
       "body": "Voit asentaa, korjata ja käynnistää pelin. Ilman Microsoft-tiliä peli käynnistyy Minecraftin demoversiona, vaikka olisit kirjautunut käynnistimen tilille."
@@ -7760,7 +7764,8 @@
       },
       "legal": "Käyttämällä käynnistintä hyväksyt:",
       "terms": "Käyttöehdot",
-      "privacy": "Tietosuojakäytäntö"
+      "privacy": "Tietosuojakäytäntö",
+      "packsLoading": "Ladataan luetteloa…"
     },
     "moveToApplications": {
       "title": "Siirretäänkö käynnistin Ohjelmat-kansioon?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Suuri",
         "pointerSpeed": "Osoittimen nopeus, %",
         "pointerSnap": "Kohdista ruutuihin",
-        "pointerHint": "Liu'uttakaa sormea, niin osoitin seuraa mukana. Napautus: napsautus, pitkä painallus: poiminta"
+        "pointerHint": "Liu'uttakaa sormea, niin osoitin seuraa mukana. Napautus: napsautus, pitkä painallus: poiminta",
+        "captions": "Painikkeiden tekstit"
       },
       "phoneGamepad": {
         "title": "Peliohjain",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Tämä käynnistin tallentaa tietonsa vieressään olevaan launcher-data-kansioon.\nPoista tämä tiedosto, jos haluat taas käyttää käyttäjäkohtaista datakansiota.\n",
         "diagnosticsReadme": "Käynnistimen diagnostiikkavienti\n\nMukana ovat:\n- summary.json: käynnistimen versio, käyttöjärjestelmä, asetukset, asennusten versiot ja kunto,\n  viimeisimpien toimintojen ja käynnistysten tulokset, tallennustilan ilmoitukset ja tilien tila (ei profiilitietoja).\n- jobs.json: asennusten ja korjausten tulokset (ei suunnitelmia eikä tiedostoluetteloita).\n- runs/{run}/output*.log: käynnistimen tallentama pelin tuloste viimeisimmiltä pelikerroilta;\n  kaatumisen jälkeen myös diagnosis.json (selitys), crash-report.txt ja\n  jvm-error.log (pelin kaatumistiedostojen kopiot, joista on poistettu arkaluonteiset tiedot).\n- launcher.log: käynnistimen oman lokin loppuosa.\n- launcher-crashes/*.json: käynnistimen omat häiriöt (virheet, jumittumiset ja odottamattomat sulkeutumiset).\n\nMukana eivät koskaan ole: tilitiedot, kirjautumistunnisteet, käynnistysargumenttitiedostot,\n asennustietueet, maailmat, kuvankaappaukset, pelin asetukset tai muut pelikansioiden tiedostot.\nKotikansion ja käynnistimen tietokansion polut on lyhennetty. Tunnisteilta näyttävät arvot on korvattu\nmerkinnällä {redacted}. Tarkista tiedostot ennen niiden jakamista.\n"
+      },
+      "customJava": {
+        "title": "Suoritetaanko tämä Java?",
+        "intro": "Käynnistin suorittaa tämän ohjelman aina, kun pelaatte ”{name}”-asennuksella.",
+        "warning": "Jos ette itse syöttäneet tätä polkua, valitkaa Peruuta.",
+        "run": "Suorita",
+        "cancel": "Peruuta"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Yli 1 Gt:n kokoisia maailmoja voi siirtää vain, kun puhelin ja tietokone ovat samassa Wi-Fi-verkossa. Poista maailman valinta tai yhdistä samaan Wi-Fi-verkkoon ja skannaa koodi uudelleen.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Maailmat kavereiden kanssa vaativat Microsoft-tilin, jolle on ostettu Minecraft. Kirjaudu sillä kerran käynnistimeen.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Maailmoja, joissa on {loader}-modeja, ei ole vielä saatavilla Minecraft-versiolle {version}.",
-    "Write a bit more. Your message needs at least 20 characters.": "Kirjoita hieman lisää: viestissä on oltava vähintään 20 merkkiä.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Kirjoita ohjelman koko polku tai pelkkä nimi, jos ohjelma on PATH-ympäristömuuttujan määrittämässä polussa.",
     "Writing a cache file": "Kirjoitetaan välimuistitiedostoa",
     "Writing the modpack": "Kirjoitetaan modipakettia",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "Tämä ei ole käytettävissä puhelimessa.",
     "This isn’t a supported transaction link.": "Tätä tapahtumalinkkiä ei tueta.",
     "This isn’t a supported video link.": "Tätä videolinkkiä ei tueta.",
-    "Writing the backup": "Kirjoitetaan varmuuskopiota"
+    "Writing the backup": "Kirjoitetaan varmuuskopiota",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Tämä Java on asennuksen kansiossa, jossa peli voi muuttaa sitä. Valitse Java toisesta sijainnista.",
+    "This Java wasn’t started.": "Tätä Javaa ei käynnistetty.",
+    "Write a few words first.": "Kirjoittakaa ensin muutama sana."
   }
 }

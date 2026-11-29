@@ -247,12 +247,21 @@ struct GameProcess {
 
 impl GameProcess {
     /// Whether the pid is still the game process: a pid freed by the game and taken by
-    /// another process is not.
+    /// another process is not. A signal test says the pid is there and this app's (Android
+    /// refuses it for another app's process); its name then says which of the app's
+    /// processes it is, unless the phone shows the name empty or keeps it from the app,
+    /// as some do. A wrong "gone" here ended a run within seconds of its start while the
+    /// game played on, and called it killed.
     fn alive(&self) -> bool {
-        std::fs::read(format!("/proc/{}/cmdline", self.pid))
+        let ours = i32::try_from(self.pid)
+            .ok()
+            .and_then(rustix::process::Pid::from_raw)
+            .is_some_and(|pid| rustix::process::test_kill_process(pid).is_ok());
+        ours && std::fs::read(format!("/proc/{}/cmdline", self.pid))
             .ok()
             .and_then(|cmdline| cmdline.split(|b| *b == 0).next().map(<[u8]>::to_vec))
-            .is_some_and(|name| name == self.name)
+            .filter(|name| !name.is_empty())
+            .is_none_or(|name| same_process(&name, &self.name))
     }
 }
 
@@ -298,6 +307,23 @@ impl Remote for GameProcess {
         {
             let _ = rustix::process::kill_process(pid, rustix::process::Signal::KILL);
         }
+    }
+}
+
+/// Whether a command line's name is the expected process (`<app>:game`): the same name,
+/// or one with the same `:` suffix (the signal test already said it is this app's).
+fn same_process(name: &[u8], expected: &[u8]) -> bool {
+    if name == expected {
+        return true;
+    }
+    let suffix = |n: &[u8]| {
+        n.iter()
+            .rposition(|b| *b == b':')
+            .map(|at| n[at..].to_vec())
+    };
+    match (suffix(name), suffix(expected)) {
+        (Some(a), Some(b)) => a == b,
+        _ => false,
     }
 }
 

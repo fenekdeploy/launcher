@@ -2154,7 +2154,8 @@ export type ExternalLink =
   | 'source_code'
   | 'terms'
   | 'privacy'
-  | 'public_mirror';
+  | 'public_mirror'
+  | 'discord';
 
 /** Result of `export_diagnostics`. */
 export interface ExportResult {
@@ -2699,6 +2700,8 @@ export interface AppSnapshot {
   mirroredHosts: string[];
   /** A public mirror of game files served files lately. */
   publicMirror: boolean;
+  /** Our community Discord server is open: its card and button show. */
+  discordCommunity: boolean;
   /** Downloads go quieter while the game runs. */
   quiet: QuietView;
   /** The ways to our servers and the one in use. */

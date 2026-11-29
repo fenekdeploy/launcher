@@ -45,7 +45,9 @@
       "menu": "Valmynd",
       "closeMenu": "Loka valmynd",
       "screens": "Hlutar",
-      "back": "Til baka"
+      "back": "Til baka",
+      "discord": "Discord",
+      "discordLine": "Spjall og aðstoð"
     },
     "earn": {
       "title": "Þéna",
@@ -3046,7 +3048,8 @@
       "answerQuote": "Svar: „{reply}“",
       "allMine": "Allar umsagnir mínar",
       "fresh": "Ný",
-      "retry": "Reyna aftur"
+      "retry": "Reyna aftur",
+      "needWords": "Skrifaðu fyrst nokkur orð."
     },
     "deleteInstance": {
       "delete": "Eyða uppsetningu",
@@ -3922,7 +3925,8 @@
       "fonts": "Leturgerðir: Public Sans, Golos Text og Noto Sans, með leyfinu SIL Open Font License 1.1",
       "gameLicenses": "Leyfi fyrir forritasöfn leiksins í þessum síma",
       "gameVersions": "Útgáfur og frumkóði",
-      "versionLine": "Útgáfa {version}, {profile, select, debug {aflúsunarsmíð} other {útgáfusmíð}}"
+      "versionLine": "Útgáfa {version}, {profile, select, debug {aflúsunarsmíð} other {útgáfusmíð}}",
+      "discord": "Discordið okkar"
     },
     "foundation": {
       "body": "Þú getur sett upp, lagað og ræst leikinn. Án Microsoft-aðgangs ræsist leikurinn sem prufuútgáfa af Minecraft, jafnvel þótt þú sért skráð inn með aðgangi að ræsiforritinu."
@@ -7760,7 +7764,8 @@
       },
       "legal": "Með því að nota ræsiforritið samþykkirðu:",
       "terms": "Notkunarskilmálar",
-      "privacy": "Persónuverndarstefna"
+      "privacy": "Persónuverndarstefna",
+      "packsLoading": "Sæki listann…"
     },
     "moveToApplications": {
       "title": "Færa ræsiforritið í Forrit?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Stór",
         "pointerSpeed": "Hraði bendils, %",
         "pointerSnap": "Festa við reiti",
-        "pointerHint": "Renndu fingri og bendillinn fylgir. Snertu til að smella, haltu inni til að taka upp"
+        "pointerHint": "Renndu fingri og bendillinn fylgir. Snertu til að smella, haltu inni til að taka upp",
+        "captions": "Hnappatextar"
       },
       "phoneGamepad": {
         "title": "Leikjastýring",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Þetta ræsiforrit geymir gögnin sín í möppunni launcher-data við hliðina á sér.\nEyddu þessari skrá til að nota aftur gagnamöppu notandans.\n",
         "diagnosticsReadme": "Útflutt greiningargögn ræsiforrits\n\nÍ safnskránni er:\n- summary.json: útgáfa ræsiforrits, stýrikerfi, stillingar, útgáfur og ástand uppsetninga,\n  niðurstöður nýlegra aðgerða og ræsinga, tilkynningar um gagnageymslu og staða aðganga (án prófílgagna).\n- jobs.json: niðurstöður uppsetninga og viðgerða (án áætlana eða skráalista).\n- runs/{run}/output*.log: úttak leiksins sem ræsiforritið skráði við síðustu ræsingar;\n  eftir hrun fylgja einnig diagnosis.json (skýringin), crash-report.txt og\n  jvm-error.log (afrit af hrunskrám leiksins þar sem viðkvæmar upplýsingar hafa verið fjarlægðar).\n- launcher.log: síðasti hluti annáls ræsiforritsins sjálfs.\n- launcher-crashes/*.json: bilanir í ræsiforritinu sjálfu (villur, þegar það frýs eða lokast óeðlilega).\n\nAldrei fylgja með: aðgangsfærslur, innskráningartókar, skrár með ræsiviðföngum,\nuppsetningarfærslur, heimar, skjáskot, leikstillingar eða aðrar skrár úr möppum leiksins.\nSlóðir að heimamöppu og gagnamöppu ræsiforritsins eru styttar og gildum sem líkjast tókum er skipt út fyrir\n{redacted}. Farðu yfir skrárnar áður en þú deilir þeim.\n"
+      },
+      "customJava": {
+        "title": "Keyra þetta Java?",
+        "intro": "Ræsiforritið keyrir þetta forrit í hvert sinn sem þú spilar „{name}“.",
+        "warning": "Ef þú slóst ekki inn þessa slóð skaltu velja „Hætta við“.",
+        "run": "Keyra",
+        "cancel": "Hætta við"
       }
     },
     "accountSafety": {
@@ -9582,7 +9595,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Aðeins er hægt að flytja heima sem eru stærri en 1 GB þegar síminn og tölvan eru á sama Wi-Fi-neti. Taktu hakið af heiminum eða tengstu sama Wi-Fi-neti og skannaðu kóðann aftur.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Til að spila í heimum með vinum þarf Microsoft-aðgang með keyptu Minecraft. Skráðu þig einu sinni inn með honum í ræsiforritinu.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Heimar með {loader}-modum eru ekki enn í boði fyrir Minecraft {version}.",
-    "Write a bit more. Your message needs at least 20 characters.": "Skrifaðu aðeins meira: skilaboðin þurfa að vera að minnsta kosti 20 stafir.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Sláðu inn alla slóðina að forritinu, eða bara heiti þess ef það er í PATH.",
     "Writing a cache file": "Skrifa skyndiminnisskrá",
     "Writing the modpack": "Skrifa modpakkann",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "Þetta er ekki í boði í síma.",
     "This isn’t a supported transaction link.": "Þessi færslutengill er ekki studdur.",
     "This isn’t a supported video link.": "Þessi myndbandstengill er ekki studdur.",
-    "Writing the backup": "Vistun afrits"
+    "Writing the backup": "Vistun afrits",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Þetta Java er í möppu uppsetningar þar sem leikurinn getur skipt því út. Veldu Java á öðrum stað.",
+    "This Java wasn’t started.": "Þetta Java var ekki ræst.",
+    "Write a few words first.": "Skrifaðu nokkur orð fyrst."
   }
 }

@@ -45,7 +45,9 @@
       "menu": "Meni",
       "closeMenu": "Zatvori meni",
       "screens": "Odjeljci",
-      "back": "Nazad"
+      "back": "Nazad",
+      "discord": "Discord",
+      "discordLine": "Razgovor i pomoć"
     },
     "earn": {
       "title": "Zaradi",
@@ -3046,7 +3048,8 @@
       "answerQuote": "Odgovor: „{reply}“",
       "allMine": "Svi moji osvrti",
       "fresh": "Novi",
-      "retry": "Pokušaj ponovo"
+      "retry": "Pokušaj ponovo",
+      "needWords": "Prvo napišite nekoliko riječi."
     },
     "deleteInstance": {
       "delete": "Izbriši instalaciju",
@@ -3922,7 +3925,8 @@
       "fonts": "Fontovi: Public Sans, Golos Text i Noto Sans, pod licencom SIL Open Font License 1.1",
       "gameLicenses": "Licence biblioteka igre na ovom telefonu",
       "gameVersions": "Verzije i izvorni kod",
-      "versionLine": "Verzija {version}, {profile, select, debug {verzija za otklanjanje grešaka} other {verzija za objavu}}"
+      "versionLine": "Verzija {version}, {profile, select, debug {verzija za otklanjanje grešaka} other {verzija za objavu}}",
+      "discord": "Naš Discord"
     },
     "foundation": {
       "body": "Možeš instalirati, popraviti i pokrenuti igru. Bez Microsoft računa igra se pokreće kao demo verzija Minecrafta, čak i ako si prijavljen na račun pokretača."
@@ -7760,7 +7764,8 @@
       },
       "legal": "Korištenjem pokretača prihvataš:",
       "terms": "Uslove korištenja",
-      "privacy": "Politiku privatnosti"
+      "privacy": "Politiku privatnosti",
+      "packsLoading": "Učitavanje kataloga…"
     },
     "moveToApplications": {
       "title": "Premjestiti pokretač u Aplikacije?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Veliki",
         "pointerSpeed": "Brzina pokazivača, %",
         "pointerSnap": "Privuci na polja",
-        "pointerHint": "Pomičite prst i pokazivač će ga pratiti. Dodirnite za klik, držite za uzimanje"
+        "pointerHint": "Pomičite prst i pokazivač će ga pratiti. Dodirnite za klik, držite za uzimanje",
+        "captions": "Natpisi dugmadi"
       },
       "phoneGamepad": {
         "title": "Kontroler",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Ovaj pokretač čuva svoje podatke u folderu launcher-data pored sebe.\nIzbrišite ovu datoteku da biste ponovo koristili korisnički folder s podacima.\n",
         "diagnosticsReadme": "Izvoz dijagnostike pokretača\n\nU arhivi se nalaze:\n- summary.json: verzija pokretača, operativni sistem, postavke, verzije i stanje instalacija,\n  rezultati nedavnih radnji i pokretanja, obavijesti o pohrani, stanje računa (bez podataka profila).\n- jobs.json: rezultati instaliranja i popravke (bez planova i spiskova datoteka).\n- runs/{run}/output*.log: izlaz igre koji je pokretač zabilježio pri posljednjim pokretanjima;\n  nakon rušenja i diagnosis.json (objašnjenje), crash-report.txt i\n  jvm-error.log (kopije izvještaja o rušenju igre iz kojih su uklonjeni osjetljivi podaci).\n- launcher.log: završni dio dnevnika samog pokretača.\n- launcher-crashes/*.json: problemi samog pokretača (greške, zamrzavanja, nepravilna zatvaranja).\n\nNikada se ne uključuju: zapisi računa, tokeni za prijavu, datoteke s argumentima pokretanja,\nzapisi o instaliranju, svjetovi, slike, postavke igre ni bilo koje druge datoteke iz foldera igre.\nPutanje do ličnog foldera i foldera s podacima pokretača su skraćene, a vrijednosti nalik tokenima zamijenjene su sa\n{redacted}. Pregledajte datoteke prije nego što ih podijelite.\n"
+      },
+      "customJava": {
+        "title": "Pokrenuti ovu Javu?",
+        "intro": "Pokretač će pokretati ovaj program svaki put kada igrate «{name}».",
+        "warning": "Ako niste vi unijeli ovu putanju, pritisnite „Odustani“.",
+        "run": "Pokreni",
+        "cancel": "Odustani"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Svjetovi veći od 1 GB mogu se prenijeti samo kada su telefon i računar na istoj Wi-Fi mreži. Ukloni kvačicu pored svijeta ili se poveži na istu Wi-Fi mrežu i ponovo skeniraj kod.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Za svjetove s prijateljima potreban je Microsoft račun s kupljenim Minecraftom. Prijavi se tim računom jednom u pokretaču.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Svjetovi s modovima za {loader} još nisu dostupni za Minecraft {version}.",
-    "Write a bit more. Your message needs at least 20 characters.": "Napiši malo više: poruka mora imati najmanje 20 znakova.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Unesi punu putanju do programa ili samo njegov naziv ako je u varijabli PATH.",
     "Writing a cache file": "Zapisivanje datoteke predmemorije",
     "Writing the modpack": "Zapisivanje modpacka",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "Ovo nije dostupno na telefonu.",
     "This isn’t a supported transaction link.": "Ovaj link za transakciju nije podržan.",
     "This isn’t a supported video link.": "Ovaj link za video nije podržan.",
-    "Writing the backup": "Zapisivanje rezervne kopije"
+    "Writing the backup": "Zapisivanje rezervne kopije",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Ova Java je u mapi instalacije, gdje je igra može zamijeniti. Odaberite Javu s druge lokacije.",
+    "This Java wasn’t started.": "Ova Java nije pokretana.",
+    "Write a few words first.": "Prvo napišite nekoliko riječi."
   }
 }

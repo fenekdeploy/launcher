@@ -46,7 +46,7 @@ const tones: Record<AccountState, StatusTone> = {
 
 /** Official pages that help with a given state. Opened by Rust via an allowlist. */
 /** The account help links; the public mirror's page is linked where it serves files. */
-type AccountLink = Exclude<ExternalLink, 'public_mirror'>;
+type AccountLink = Exclude<ExternalLink, 'public_mirror' | 'discord'>;
 
 const helpLinks: Partial<Record<AccountState, AccountLink[]>> = {
   no_access: ['buy_minecraft', 'minecraft_help'],

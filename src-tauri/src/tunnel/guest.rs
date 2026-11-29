@@ -16,7 +16,7 @@ use std::time::{Duration, Instant};
 use iroh::endpoint::Connection;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
-use tokio::sync::Semaphore;
+use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 use tokio::task::JoinHandle;
 use tokio::time::timeout;
 
@@ -107,6 +107,7 @@ pub async fn listen(target: Target) -> std::io::Result<GuestListener> {
     let port = listener.local_addr()?.port();
     let target = Arc::new(target);
     let local = Arc::new(Semaphore::new(PENDING_PER_LISTENER));
+    let unproven = Arc::new(Semaphore::new(1));
     let accept = tokio::spawn(async move {
         while let Ok((socket, peer)) = listener.accept().await {
             // The player's game connects from 127.0.0.1; any other loopback
@@ -126,9 +127,12 @@ pub async fn listen(target: Target) -> std::io::Result<GuestListener> {
                 continue;
             };
             let target = Arc::clone(&target);
+            let unproven = Arc::clone(&unproven);
             tokio::spawn(async move {
+                // The places are held until the connection is told apart
+                // and its owner known: only then does it stop costing work.
+                let places = (local_permit, global_permit);
                 let classified = timeout(CLASSIFY_DEADLINE, classify(socket)).await;
-                drop((local_permit, global_permit));
                 match classified {
                     Ok(Some((socket, buffer, Classified::Status { protocol, consumed }))) => {
                         let _ = timeout(
@@ -142,12 +146,17 @@ pub async fn listen(target: Target) -> std::io::Result<GuestListener> {
                     {
                         // Loopback is shared by every user of the computer:
                         // only the player's own programs get a ticket.
-                        let owner = tokio::task::spawn_blocking(move || {
+                        let lookup = tokio::task::spawn_blocking(move || {
                             super::peer::owner(peer.port(), port)
-                        })
-                        .await
-                        .unwrap_or(super::peer::Owner::Unknown);
-                        if owner != super::peer::Owner::Other {
+                        });
+                        // A lookup that does not finish is no proof of the
+                        // player's program.
+                        let owner = match timeout(CLASSIFY_DEADLINE, lookup).await {
+                            Ok(Ok(owner)) => owner,
+                            _ => super::peer::Owner::Unknown,
+                        };
+                        if let Some(_unproven) = admit_owner(owner, &unproven) {
+                            drop(places);
                             join(socket, buffer, &target).await;
                         }
                     }
@@ -157,6 +166,23 @@ pub async fn listen(target: Target) -> std::io::Result<GuestListener> {
         }
     });
     Ok(GuestListener { port, accept })
+}
+
+/// Whether a login whose program is `owner` goes on. The player's own program
+/// always does and another user's never. One the system cannot tell (a phone
+/// keeps the table of connections from apps) goes on only while no other such
+/// login plays here: another app that found the port and the nick cannot join
+/// beside the player's game, and one that joins first keeps the player out,
+/// which the player sees. The permit, held for the whole game, is the slot.
+pub(super) fn admit_owner(
+    owner: super::peer::Owner,
+    unproven: &Arc<Semaphore>,
+) -> Option<Option<OwnedSemaphorePermit>> {
+    match owner {
+        super::peer::Owner::Ours => Some(None),
+        super::peer::Owner::Other => None,
+        super::peer::Owner::Unknown => Arc::clone(unproven).try_acquire_owned().ok().map(Some),
+    }
 }
 
 /// The host checks the game version: the guest takes any release's login.

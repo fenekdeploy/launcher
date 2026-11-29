@@ -13,7 +13,6 @@
 //! counts once, only above the last one, and a few a second at most.
 
 use std::collections::VecDeque;
-use std::io::Read as _;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
@@ -119,29 +118,22 @@ struct Answer {
     ok: bool,
 }
 
-/// A small regular file (not a link), whole.
-fn read_small(path: &Path) -> Option<Vec<u8>> {
-    let meta = std::fs::symlink_metadata(path).ok()?;
-    if !meta.is_file() || meta.len() > MAX_BYTES {
-        return None;
-    }
-    let mut bytes = Vec::new();
-    std::fs::File::open(path)
-        .ok()?
-        .take(MAX_BYTES + 1)
-        .read_to_end(&mut bytes)
-        .ok()?;
-    (bytes.len() as u64 <= MAX_BYTES).then_some(bytes)
+/// A small plain file in the share folder, whole: never through a link, never waiting
+/// on a pipe.
+fn read_small(share: &Path, name: &str) -> Option<Vec<u8>> {
+    crate::storage::plain::read_bytes(share, Path::new(name), MAX_BYTES)
+        .ok()
+        .flatten()
 }
 
 /// The game's request in a share folder, if there is a good one.
 pub fn read_ask(share: &Path) -> Option<Ask> {
-    parse_ask(&read_small(&share.join(ASK))?)
+    parse_ask(&read_small(share, ASK)?)
 }
 
 /// The `seq` the launcher answered last in this folder; 0 when none.
 pub fn last_answered(share: &Path) -> u64 {
-    read_small(&share.join(DONE))
+    read_small(share, DONE)
         .and_then(|bytes| serde_json::from_slice::<RawDone>(&bytes).ok())
         .map_or(0, |done| done.seq)
 }

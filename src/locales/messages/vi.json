@@ -45,7 +45,9 @@
       "menu": "Menu",
       "closeMenu": "Đóng menu",
       "screens": "Các mục",
-      "back": "Quay lại"
+      "back": "Quay lại",
+      "discord": "Discord",
+      "discordLine": "Trò chuyện và trợ giúp"
     },
     "earn": {
       "title": "Kiếm tiền",
@@ -3046,7 +3048,8 @@
       "answerQuote": "Trả lời: “{reply}”",
       "allMine": "Mọi góp ý của tôi",
       "fresh": "Mới",
-      "retry": "Thử lại"
+      "retry": "Thử lại",
+      "needWords": "Bạn hãy viết vài từ trước nhé."
     },
     "deleteInstance": {
       "delete": "Xóa bản cài đặt",
@@ -3922,7 +3925,8 @@
       "fonts": "Phông chữ: Public Sans, Golos Text và Noto Sans, theo giấy phép SIL Open Font License 1.1",
       "gameLicenses": "Giấy phép thư viện trò chơi trên điện thoại này",
       "gameVersions": "Phiên bản và mã nguồn",
-      "versionLine": "Phiên bản {version}, {profile, select, debug {bản dựng gỡ lỗi} other {bản dựng phát hành}}"
+      "versionLine": "Phiên bản {version}, {profile, select, debug {bản dựng gỡ lỗi} other {bản dựng phát hành}}",
+      "discord": "Discord của chúng tôi"
     },
     "foundation": {
       "body": "Bạn có thể cài đặt, sửa chữa và khởi chạy trò chơi. Nếu không có tài khoản Microsoft, trò chơi sẽ chạy ở chế độ chơi thử Minecraft, ngay cả khi bạn đã đăng nhập bằng tài khoản Trình khởi chạy."
@@ -7760,7 +7764,8 @@
       },
       "legal": "Khi dùng trình khởi chạy, bạn đồng ý với:",
       "terms": "Điều khoản sử dụng",
-      "privacy": "Chính sách quyền riêng tư"
+      "privacy": "Chính sách quyền riêng tư",
+      "packsLoading": "Đang tải danh mục…"
     },
     "moveToApplications": {
       "title": "Chuyển trình khởi chạy vào Ứng dụng?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Lớn",
         "pointerSpeed": "Tốc độ con trỏ, %",
         "pointerSnap": "Hút vào ô",
-        "pointerHint": "Di ngón tay để di chuyển con trỏ. Chạm để nhấp, giữ để cầm vật phẩm"
+        "pointerHint": "Di ngón tay để di chuyển con trỏ. Chạm để nhấp, giữ để cầm vật phẩm",
+        "captions": "Nhãn nút"
       },
       "phoneGamepad": {
         "title": "Tay cầm",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Trình khởi chạy này lưu dữ liệu trong thư mục launcher-data nằm cùng thư mục với nó.\nXóa tệp này để dùng lại thư mục dữ liệu riêng của người dùng.\n",
         "diagnosticsReadme": "Bản xuất chẩn đoán trình khởi chạy\n\nNội dung bao gồm:\n- summary.json: phiên bản trình khởi chạy, hệ điều hành, cài đặt, phiên bản và tình trạng các bản cài đặt,\n  kết quả các thao tác và lần chạy gần đây, thông báo về lưu trữ, trạng thái tài khoản (không có dữ liệu hồ sơ).\n- jobs.json: kết quả cài đặt và sửa chữa (không có kế hoạch hay danh sách tệp).\n- runs/{run}/output*.log: đầu ra của trò chơi được trình khởi chạy ghi lại trong những lần chạy gần nhất;\n  nếu trò chơi gặp sự cố, còn có diagnosis.json (giải thích sự cố), crash-report.txt và\n  jvm-error.log (bản sao các tệp báo cáo sự cố của trò chơi đã được ẩn thông tin nhạy cảm).\n- launcher.log: phần cuối nhật ký của trình khởi chạy.\n- launcher-crashes/*.json: sự cố của chính trình khởi chạy (lỗi, treo, thoát bất thường).\n\nKhông bao giờ bao gồm: bản ghi tài khoản, mã thông báo đăng nhập, tệp tham số khởi chạy, bản ghi cài đặt,\nthế giới, ảnh chụp màn hình, tùy chọn trò chơi hay bất kỳ tệp nào khác trong các thư mục trò chơi.\nĐường dẫn đến thư mục cá nhân và thư mục dữ liệu của trình khởi chạy được rút gọn; các giá trị giống mã thông báo được thay bằng\n{redacted}. Vui lòng kiểm tra các tệp trước khi chia sẻ.\n"
+      },
+      "customJava": {
+        "title": "Chạy Java này?",
+        "intro": "Trình khởi chạy sẽ chạy chương trình này mỗi khi bạn chơi «{name}».",
+        "warning": "Nếu không phải bạn nhập đường dẫn này, hãy nhấn «Hủy».",
+        "run": "Chạy",
+        "cancel": "Hủy"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Chỉ có thể chuyển thế giới lớn hơn 1 GB khi điện thoại và máy tính dùng chung mạng Wi-Fi. Hãy bỏ chọn thế giới, hoặc kết nối cùng mạng Wi-Fi rồi quét lại mã.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Để chơi thế giới cùng bạn bè, bạn cần tài khoản Microsoft đã mua Minecraft. Hãy đăng nhập tài khoản đó trong trình khởi chạy một lần.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Chưa hỗ trợ thế giới có mod {loader} cho Minecraft {version}.",
-    "Write a bit more. Your message needs at least 20 characters.": "Hãy viết chi tiết hơn một chút: tin nhắn cần có ít nhất 20 ký tự.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Nhập đường dẫn đầy đủ đến chương trình, hoặc chỉ nhập tên nếu chương trình có trong PATH.",
     "Writing a cache file": "Đang ghi tệp bộ nhớ đệm",
     "Writing the modpack": "Đang ghi modpack",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "Tính năng này không có trên điện thoại.",
     "This isn’t a supported transaction link.": "Liên kết giao dịch này không được hỗ trợ.",
     "This isn’t a supported video link.": "Liên kết video này không được hỗ trợ.",
-    "Writing the backup": "Đang ghi bản sao lưu"
+    "Writing the backup": "Đang ghi bản sao lưu",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Bản Java này nằm trong thư mục của một bản cài đặt nên có thể bị trò chơi thay đổi. Hãy chọn Java ở nơi khác.",
+    "This Java wasn’t started.": "Bản Java này chưa được khởi động.",
+    "Write a few words first.": "Hãy viết vài lời trước."
   }
 }

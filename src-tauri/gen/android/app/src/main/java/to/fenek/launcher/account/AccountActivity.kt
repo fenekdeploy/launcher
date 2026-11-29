@@ -122,9 +122,10 @@ class AccountActivity : Activity() {
     val cookies = CookieManager.getInstance()
     val port = if (origin.port > 0) ":${origin.port}" else ""
     for (site in listOf("${origin.scheme}://${origin.host}$port", "https://$TURNSTILE")) {
+      val url = Uri.parse(site)
       cookies.getCookie(site)?.split(";")?.forEach { pair ->
         val name = pair.substringBefore('=').trim()
-        if (name.isNotEmpty()) cookies.setCookie(site, "$name=; Max-Age=0")
+        if (name.isNotEmpty()) forgetCookie(cookies, url, name)
       }
       WebStorage.getInstance().deleteOrigin(site)
     }
@@ -134,6 +135,23 @@ class AccountActivity : Activity() {
     web.clearFormData()
     web.visibility = View.GONE
     web.destroy()
+  }
+
+  // A delete takes only when it names the cookie as it was set: a __Host- or __Secure-
+  // cookie needs Secure and Path=/, one set for a domain needs that domain. The cookie
+  // string names neither, so every way it could have been set is deleted.
+  private fun forgetCookie(cookies: CookieManager, url: Uri, name: String) {
+    val site = url.toString()
+    val secure = if (url.scheme == "https") "; Secure" else ""
+    val gone = "$name=; Max-Age=0"
+    cookies.setCookie(site, gone)
+    cookies.setCookie(site, "$gone; Path=/$secure")
+    if (name.startsWith("__Host-")) return
+    val labels = (url.host ?: return).split('.')
+    for (from in 0..labels.size - 2) {
+      val domain = labels.drop(from).joinToString(".")
+      cookies.setCookie(site, "$gone; Domain=$domain; Path=/$secure")
+    }
   }
 
   companion object {

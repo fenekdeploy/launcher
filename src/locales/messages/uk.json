@@ -45,7 +45,9 @@
       "back": "Назад",
       "account": "Облікові записи",
       "backups": "Резервні копії",
-      "setPlayer": "Задайте нік в «Облікових записах»"
+      "setPlayer": "Задайте нік в «Облікових записах»",
+      "discord": "Discord",
+      "discordLine": "Чат і допомога"
     },
     "earn": {
       "title": "Заробити",
@@ -3046,7 +3048,8 @@
       "fresh": "Новий",
       "retry": "Повторити",
       "installation": "Інсталяція",
-      "linkAccount": "Прив’язати обліковий запис лаунчера"
+      "linkAccount": "Прив’язати обліковий запис лаунчера",
+      "needWords": "Спочатку напишіть кілька слів."
     },
     "deleteInstance": {
       "delete": "Видалити інсталяцію",
@@ -3922,7 +3925,8 @@
       "fonts": "Шрифти: Public Sans, Golos Text і Noto Sans, ліцензія SIL Open Font License 1.1",
       "gameLicenses": "Ліцензії бібліотек гри на цьому телефоні",
       "gameVersions": "Версії та вихідний код",
-      "versionLine": "Версія {version}, {profile, select, debug {налагоджувальна збірка} other {релізна збірка}}"
+      "versionLine": "Версія {version}, {profile, select, debug {налагоджувальна збірка} other {релізна збірка}}",
+      "discord": "Наш Discord"
     },
     "foundation": {
       "body": "Можна встановлювати, відновлювати й запускати гру. Без облікового запису Microsoft запускається демоверсія Minecraft, навіть якщо ви ввійшли в обліковий запис лаунчера."
@@ -7760,7 +7764,8 @@
       "laDoneLead": "Це нік вашого облікового запису лаунчера. HD-скін і друзі вже прив’язані до нього.",
       "nameDoneLead": "Нік без облікового запису. Обліковий запис Microsoft або лаунчера можна будь-коли додати в розділі «Облікові записи».",
       "nameKind": "Нік без облікового запису",
-      "latestText": "Найновіший випуск без модів"
+      "latestText": "Найновіший випуск без модів",
+      "packsLoading": "Завантажуємо каталог…"
     },
     "moveToApplications": {
       "title": "Перенести лаунчер у «Програми»?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Великий",
         "pointerSpeed": "Швидкість вказівника, %",
         "pointerSnap": "Притягувати до комірок",
-        "pointerHint": "Водіть пальцем, і вказівник рухатиметься за ним. Дотик: клацнути, утримання: взяти"
+        "pointerHint": "Водіть пальцем, і вказівник рухатиметься за ним. Дотик: клацнути, утримання: взяти",
+        "captions": "Підписи кнопок"
       },
       "phoneGamepad": {
         "title": "Геймпад",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Цей лаунчер зберігає свої дані в папці launcher-data поруч із собою.\nВидаліть цей файл, щоб знову використовувати папку даних користувача.\n",
         "diagnosticsReadme": "Експорт діагностики лаунчера\n\nДо архіву включено:\n- summary.json: версія лаунчера, ОС, налаштування, версії та стан інсталяцій,\n  результати останніх операцій і запусків, сповіщення сховища, стан облікових записів (без даних профілю).\n- jobs.json: результати встановлення та відновлення (без планів і списків файлів).\n- runs/{run}/output*.log: вивід гри за останні запуски, записаний лаунчером;\n  після аварійного завершення також diagnosis.json (пояснення), crash-report.txt і\n  jvm-error.log (знеособлені копії файлів аварійного завершення гри).\n- launcher.log: кінець власного журналу лаунчера.\n- launcher-crashes/*.json: збої самого лаунчера (помилки, зависання, некоректні завершення роботи).\n\nНіколи не включаються: записи облікових записів, токени входу, файли аргументів запуску,\nзаписи про встановлення, світи, знімки екрана, налаштування гри та будь-які інші файли з папок гри.\nШляхи до домашньої папки та папки даних лаунчера скорочено, а значення, схожі на токени, замінено на\n{redacted}. Перевірте файли, перш ніж ділитися ними.\n"
+      },
+      "customJava": {
+        "title": "Запускати цю Java?",
+        "intro": "Лаунчер запускатиме цю програму щоразу, коли ви гратимете в «{name}».",
+        "warning": "Якщо цей шлях ввели не ви, натисніть «Скасувати».",
+        "run": "Запускати",
+        "cancel": "Скасувати"
       }
     },
     "accountSafety": {
@@ -9507,7 +9520,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Світи розміром понад 1 ГБ можна перенести, лише коли телефон і комп’ютер в одній мережі Wi-Fi. Зніміть позначку зі світу або підключіться до тієї самої мережі Wi-Fi та відскануйте код ще раз.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Для світів із друзями потрібен обліковий запис Microsoft із придбаним Minecraft. Один раз увійдіть із ним у лаунчері.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Світи з модами {loader} поки недоступні для Minecraft {version}.",
-    "Write a bit more. Your message needs at least 20 characters.": "Напишіть трохи докладніше: у повідомленні має бути щонайменше 20 символів.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Вкажіть повний шлях до програми або лише її назву, якщо вона є в PATH.",
     "Writing a cache file": "Запис файлу кешу",
     "Writing the modpack": "Запис збірки",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "На телефоні це недоступно.",
     "This isn’t a supported transaction link.": "Це посилання на транзакцію не підтримується.",
     "This isn’t a supported video link.": "Це посилання на відео не підтримується.",
-    "Writing the backup": "Запис резервної копії"
+    "Writing the backup": "Запис резервної копії",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Ця Java міститься в папці інсталяції, де гра може її підмінити. Виберіть Java з іншої папки.",
+    "This Java wasn’t started.": "Цю Java не запускали.",
+    "Write a few words first.": "Спершу напишіть кілька слів."
   }
 }

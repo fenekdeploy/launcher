@@ -212,8 +212,56 @@ public final class ChatGuard {
     }
 
     static Result check(Lists l, String line, String language) {
+        // Read as it shows: a character that draws nothing, or a colour code, never splits a word.
+        Result seen = checkVisible(l, visible(line), language);
+        if (seen.kind != Kind.KEPT) {
+            return seen;
+        }
+        // A line past the limit is never kept as it came, even when what shows of it fits.
+        return line.length() > MAX_LINE ? new Result(Kind.CHANGED, seen.text) : new Result(Kind.KEPT, line);
+    }
+
+    /**
+     * The line without what draws nothing: a section sign with the code after it, format
+     * characters (zero-width spaces and joiners, soft hyphens, marks of direction), and the
+     * blank fillers that letters are drawn without.
+     */
+    static String visible(String line) {
+        StringBuilder out = null;
+        int n = line.length();
+        int k = 0;
+        while (k < n) {
+            int c = line.codePointAt(k);
+            int next = k + Character.charCount(c);
+            boolean drop;
+            if (c == '\u00a7') {
+                drop = true;
+                if (next < n) {
+                    next += Character.charCount(line.codePointAt(next));
+                }
+            } else {
+                drop = Character.getType(c) == Character.FORMAT || c == 0x034F || c == 0x115F || c == 0x1160
+                    || c == 0x3164 || c == 0xFFA0;
+            }
+            if (drop && out == null) {
+                out = new StringBuilder(n);
+                out.append(line, 0, k);
+            } else if (!drop && out != null) {
+                out.append(line, k, next);
+            }
+            k = next;
+        }
+        return out == null ? line : out.toString();
+    }
+
+    private static Result checkVisible(Lists l, String line, String language) {
         if (line.length() > MAX_LINE) {
-            Result head = check(l, line.substring(0, MAX_LINE), language);
+            // Never half a character: a pair that the limit would split goes whole to the tail.
+            int cut = MAX_LINE;
+            if (Character.isHighSurrogate(line.charAt(cut - 1)) && Character.isLowSurrogate(line.charAt(cut))) {
+                cut--;
+            }
+            Result head = checkVisible(l, line.substring(0, cut), language);
             return head.kind == Kind.HIDDEN ? head : new Result(Kind.CHANGED, head.text + "\u2026");
         }
         // A scam hides the whole line.
@@ -283,18 +331,17 @@ public final class ChatGuard {
 
     /** An address of a site: a scheme, {@code www.}, or a name ending in a known zone. */
     static boolean isLink(Lists l, String chunk) {
-        String lower = chunk.toLowerCase(Locale.ROOT);
-        if (lower.contains("://") || lower.startsWith("www.")) {
+        String host = trimPunct(chunk.toLowerCase(Locale.ROOT));
+        if (host.contains("://") || host.startsWith("www.")) {
             return true;
         }
-        String host = trimPunct(lower);
-        int slash = host.indexOf('/');
-        if (slash >= 0) {
-            host = host.substring(0, slash);
-        }
-        int colon = host.indexOf(':');
-        if (colon >= 0) {
-            host = host.substring(0, colon);
+        // The name ends where a path, a query, a fragment or a port begins.
+        for (int k = 0; k < host.length(); k++) {
+            char c = host.charAt(k);
+            if (c == '/' || c == '?' || c == '#' || c == ':') {
+                host = host.substring(0, k);
+                break;
+            }
         }
         int dot = host.lastIndexOf('.');
         if (dot <= 0 || dot == host.length() - 1) {
@@ -400,7 +447,7 @@ public final class ChatGuard {
 
     /** Whether a word is a swear word, read in either alphabet. */
     static boolean swear(Lists l, String word) {
-        if (word.isEmpty() || word.length() > 64) {
+        if (word.isEmpty()) {
             return false;
         }
         return swearForm(l, fold(word, false)) || swearForm(l, fold(word, true));
@@ -413,13 +460,15 @@ public final class ChatGuard {
         if (l.words.contains(form)) {
             return true;
         }
+        // An allowed word at the start hides only the roots inside it: what follows is still read.
+        String rest = form;
         for (String a : l.allow) {
-            if (form.startsWith(a)) {
-                return false;
+            if (form.startsWith(a) && form.length() - a.length() < rest.length()) {
+                rest = form.substring(a.length());
             }
         }
         for (String r : l.roots) {
-            if (form.startsWith(r) || (r.length() >= 4 && form.contains(r))) {
+            if (rest.startsWith(r) || (r.length() >= 4 && rest.contains(r))) {
                 return true;
             }
         }

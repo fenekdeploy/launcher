@@ -501,14 +501,32 @@ public final class LabyModGuard implements ClassFileTransformer {
     }
 
     /**
-     * Called through each bridge before JNA opens a library: a plain name is a system
-     * library, a path must be a pinned file.
+     * Called through each bridge before JNA opens a library or adds a folder to search: a
+     * path (a drive-relative {@code C:x} too) must be a pinned file, so a folder is always
+     * refused. A plain name is a system library, unless a file of that name waits in a
+     * folder of {@code jna.library.path}: that one must be pinned.
      */
     public static void checkJna(String name) {
-        if (name == null || (name.indexOf('/') < 0 && name.indexOf('\\') < 0)) {
+        if (name == null) {
             return;
         }
-        checkNative(name);
+        if (name.indexOf('/') >= 0 || name.indexOf('\\') >= 0 || name.indexOf(':') >= 0) {
+            checkNative(name);
+            return;
+        }
+        String file = System.mapLibraryName(name);
+        String path = System.getProperty("jna.library.path", "");
+        for (String dir : path.split(java.util.regex.Pattern.quote(File.pathSeparator))) {
+            if (dir.isEmpty()) {
+                continue;
+            }
+            for (String each : new String[] {file, name}) {
+                File f = new File(dir, each);
+                if (f.isFile()) {
+                    checkNative(f.getPath());
+                }
+            }
+        }
     }
 
     /**

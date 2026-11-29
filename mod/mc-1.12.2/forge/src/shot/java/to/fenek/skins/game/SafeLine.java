@@ -123,9 +123,11 @@ public final class SafeLine {
         Object[] args = translation.getFormatArgs();
         Object[] changed = args.clone();
         boolean any = false;
+        String[] texts = new String[args.length];
         for (int i = 0; i < args.length; i++) {
             Object arg = args[i];
             String text = arg instanceof ITextComponent ? ((ITextComponent) arg).getUnformattedText() : String.valueOf(arg);
+            texts[i] = text;
             ChatGuard.Result result = ChatGuard.check(text, language);
             if (result.kind == ChatGuard.Kind.HIDDEN) {
                 return hidden(result.text);
@@ -134,6 +136,14 @@ public final class SafeLine {
                 changed[i] = new TextComponentString(result.text);
                 any = true;
             }
+        }
+        // Words split between the arguments are read together too.
+        ChatGuard.Result whole = ChatGuard.check(String.join(" ", texts), language);
+        if (whole.kind == ChatGuard.Kind.HIDDEN) {
+            return hidden(whole.text);
+        }
+        if (whole.kind == ChatGuard.Kind.CHANGED && !any) {
+            return new TextComponentString(whole.text);
         }
         if (!any && !unsafe(message.getStyle())) {
             return message;
@@ -149,9 +159,8 @@ public final class SafeLine {
     }
 
     /**
-     * Whether a click anywhere on the line does more than put a command in the chat box (a web
-     * page, a command run, a copy), or a pointer over it shows anything: what a click or a
-     * hover carries is never checked, so such a part is not kept.
+     * Whether any part of the line has a click, a hover or a shift-click text: what they carry
+     * is never checked, so such a part is not kept.
      */
     private static boolean unsafe(ITextComponent component, int depth) {
         if (depth > 32) {
@@ -175,13 +184,13 @@ public final class SafeLine {
         return false;
     }
 
-    /** Whether this part's own click does more than suggest a command, or it has a hover. */
+    /** Whether this part has its own click, hover or shift-click text. */
     private static boolean unsafe(Style style) {
         if (style == null) {
             return false;
         }
         ClickEvent click = style.getClickEvent();
         HoverEvent hover = style.getHoverEvent();
-        return (click != null && click.getAction() != ClickEvent.Action.SUGGEST_COMMAND) || hover != null;
+        return click != null || hover != null || style.getInsertion() != null;
     }
 }

@@ -395,7 +395,7 @@ class TouchWords(
   val invertLook: String = "Invert looking up and down",
   val vibration: String = "Vibrate on a hit",
   val sneakHold: String = "Sneak while the button is held",
-  val leftHanded: String = "For the left hand",
+  val leftHanded: String = "Left-handed",
   // The game's frame, percent of the screen on each side (stage 6).
   val resolution: String = "Game resolution, %",
   // The screen's refresh rate: its caption, the choices in the order of
@@ -409,9 +409,9 @@ class TouchWords(
   // The phone kept the screen lower: the reason after the rate, the button and
   // window title before it, the lead with {asked} and {now}, the steps with {setting} and
   // {choice}, the names the phone's settings use, and the button to them.
-  val ratePhone: String = "Now {hz} Hz: the phone decided so",
+  val ratePhone: String = "Now {hz} Hz: set by the phone",
   val rateHow: String = "How to turn on",
-  val rateHowLead: String = "The launcher asks the phone for {asked} Hz, but the phone keeps the game at {now}. This changes in the phone's own settings:",
+  val rateHowLead: String = "The launcher asks the phone for {asked} Hz, but the phone keeps the game at {now}. You can change this in the phone's settings:",
   val rateHowSteps: List<String> =
     listOf("Open the screen settings with the button below.", "Find “{setting}”.", "Choose “{choice}” and come back to the game."),
   val rateSettings: List<String> = listOf("Screen refresh rate", "Motion smoothness"),
@@ -470,6 +470,8 @@ class TouchWords(
   // The FPS counter over the game: its switch in the settings, the memory's unit
   // and decimal mark, why the game lags and the key that lowers the game's resolution.
   val showFps: String = "Show FPS",
+  // The switch that keeps every control's name under it in the world.
+  val captions: String = "Button labels",
   val gigabytes: String = "GB",
   val decimal: String = ".",
   val fpsHot: String = "The phone is hot",
@@ -482,7 +484,7 @@ class TouchWords(
   val pointerFinger: String = "Finger",
   val pointerArrow: String = "Pointer",
   val pointerSize: String = "Pointer size",
-  val pointerSizes: List<String> = listOf("Small", "Usual", "Large"),
+  val pointerSizes: List<String> = listOf("Small", "Normal", "Large"),
   val pointerSpeed: String = "Pointer speed, %",
   val pointerSnap: String = "Snap to slots",
   val pointerHint: String = "Slide a finger and the pointer follows. Tap to click, hold to pick up",
@@ -646,6 +648,7 @@ class TouchWords(
         back = word("back", usual.back),
         play = word("play", usual.play),
         showFps = word("showFps", usual.showFps),
+        captions = word("captions", usual.captions),
         gigabytes = word("gigabytes", usual.gigabytes),
         decimal = word("decimal", usual.decimal).takeIf { it == "." || it == "," || it == "\u066b" } ?: usual.decimal,
         fpsHot = long("fpsHot", usual.fpsHot),

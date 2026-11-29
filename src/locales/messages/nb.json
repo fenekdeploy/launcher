@@ -45,7 +45,9 @@
       "menu": "Meny",
       "closeMenu": "Lukk menyen",
       "screens": "Seksjoner",
-      "back": "Tilbake"
+      "back": "Tilbake",
+      "discord": "Discord",
+      "discordLine": "Chat og hjelp"
     },
     "earn": {
       "title": "Tjen",
@@ -3046,7 +3048,8 @@
       "answerQuote": "Svar: «{reply}»",
       "allMine": "Alle mine tilbakemeldinger",
       "fresh": "Ny",
-      "retry": "Prøv igjen"
+      "retry": "Prøv igjen",
+      "needWords": "Skriv noen ord først."
     },
     "deleteInstance": {
       "delete": "Slett installasjon",
@@ -3922,7 +3925,8 @@
       "fonts": "Skrifter: Public Sans, Golos Text og Noto Sans, under SIL Open Font License 1.1",
       "gameLicenses": "Lisenser for spillbibliotekene på denne telefonen",
       "gameVersions": "Versjoner og kildekode",
-      "versionLine": "Versjon {version}, {profile, select, debug {feilsøkingsbygg} other {utgivelsesbygg}}"
+      "versionLine": "Versjon {version}, {profile, select, debug {feilsøkingsbygg} other {utgivelsesbygg}}",
+      "discord": "Vår Discord"
     },
     "foundation": {
       "body": "Du kan installere, reparere og starte spillet. Uten en Microsoft-konto starter spillet som demoversjonen av Minecraft, selv om du er logget inn med en Launcher-konto."
@@ -7760,7 +7764,8 @@
       },
       "legal": "Ved å bruke launcheren godtar du:",
       "terms": "Bruksvilkår",
-      "privacy": "Personvernerklæring"
+      "privacy": "Personvernerklæring",
+      "packsLoading": "Laster inn katalogen…"
     },
     "moveToApplications": {
       "title": "Flytte launcheren til Programmer?",
@@ -8527,7 +8532,7 @@
         "hertz": "Hz",
         "rateHot": "Nå 60 Hz: telefonen er varm",
         "rateSaver": "Nå 60 Hz: batterisparing er på",
-        "ratePhone": "Nå {hz} Hz: telefonen valgte det",
+        "ratePhone": "Nå {hz} Hz: bestemt av telefonen",
         "rateHow": "Slik slår du det på",
         "rateHowLead": "Launcheren ber telefonen om {asked} Hz, men telefonen holder spillet på {now}. Dette endrer du i telefonens egne innstillinger:",
         "rateHowStepOpen": "Åpne skjerminnstillingene med knappen nedenfor.",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Stor",
         "pointerSpeed": "Pekerhastighet, %",
         "pointerSnap": "Fest til ruter",
-        "pointerHint": "Beveg fingeren, så følger pekeren etter. Trykk for å klikke, hold for å plukke opp"
+        "pointerHint": "Beveg fingeren, så følger pekeren etter. Trykk for å klikke, hold for å plukke opp",
+        "captions": "Knappetekst"
       },
       "phoneGamepad": {
         "title": "Spillkontroller",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Denne launcheren lagrer dataene sine i mappen launcher-data ved siden av seg.\nSlett denne filen for å bruke brukerens datamappe igjen.\n",
         "diagnosticsReadme": "Diagnostikkeksport fra launcheren\n\nDette er med i arkivet:\n- summary.json: launcherversjon, operativsystem, innstillinger, versjoner og tilstand for installasjoner,\n  resultater fra de siste operasjonene og kjøringene, lagringsvarsler og kontostatus (uten profildata).\n- jobs.json: resultater fra installasjon og reparasjon (uten planer eller fillister).\n- runs/{run}/output*.log: spillets utdata fra de siste kjøringene, registrert av launcheren;\n  etter et krasj også diagnosis.json (forklaringen), crash-report.txt og\n  jvm-error.log (kopier av spillets krasjfiler med personopplysninger fjernet).\n- launcher.log: slutten av launcherens egen logg.\n- launcher-crashes/*.json: feil i selve launcheren (feil, låsninger og unormale avslutninger).\n\nDette er aldri med: kontooppføringer, innloggingstokener, filer med oppstartsargumenter,\ninstallasjonsoppføringer, verdener, skjermbilder, spillinnstillinger eller andre filer fra spillmappene.\nStier til hjemmemappen og launcherens datamappe er forkortet. Verdier som ligner på tokener,\ner erstattet med {redacted}. Se gjennom filene før du deler dem.\n"
+      },
+      "customJava": {
+        "title": "Kjøre denne Java-en?",
+        "intro": "Launcheren vil kjøre dette programmet hver gang du spiller «{name}».",
+        "warning": "Hvis det ikke var du som skrev inn denne filbanen, må du trykke på «Avbryt».",
+        "run": "Kjør",
+        "cancel": "Avbryt"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Verdener større enn 1 GB kan bare overføres når telefonen og datamaskinen er på samme Wi-Fi-nettverk. Fjern avmerkingen for verdenen, eller koble til samme Wi-Fi-nettverk og skann koden på nytt.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "For å spille i verdener med venner trenger du en Microsoft-konto som eier Minecraft. Logg inn med den i launcheren én gang.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Verdener med modder for {loader} er ikke tilgjengelige for Minecraft {version} ennå.",
-    "Write a bit more. Your message needs at least 20 characters.": "Skriv litt mer: Meldingen må ha minst 20 tegn.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Skriv inn hele banen til programmet, eller bare navnet hvis det finnes i PATH.",
     "Writing a cache file": "Skriver en hurtigbufferfil",
     "Writing the modpack": "Skriver modpakken",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "Dette er ikke tilgjengelig på telefon.",
     "This isn’t a supported transaction link.": "Denne transaksjonslenken støttes ikke.",
     "This isn’t a supported video link.": "Denne videolenken støttes ikke.",
-    "Writing the backup": "Skriver sikkerhetskopien"
+    "Writing the backup": "Skriver sikkerhetskopien",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Denne Java-utgaven ligger i mappen til en installasjon, der spillet kan endre den. Velg en Java-utgave fra et annet sted.",
+    "This Java wasn’t started.": "Denne Java-utgaven ble ikke startet.",
+    "Write a few words first.": "Skriv noen ord først."
   }
 }

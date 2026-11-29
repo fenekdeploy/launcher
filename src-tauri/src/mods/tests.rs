@@ -2113,6 +2113,65 @@ async fn a_file_the_catalog_holds_back_is_not_installed() {
     assert_eq!(plan.conflicts[0].title.as_deref(), Some("A"));
 }
 
+/// What a game in the sandbox may leave in its mods folder: a pipe, a link to a file
+/// outside, a link to an endless device. The content view, pins and the checks on the
+/// mods read none of them, and return at once.
+#[cfg(unix)]
+#[test]
+fn the_mods_view_reads_no_link_or_pipe_the_game_left() {
+    use sha1::Digest as _;
+    fn fifo(at: &Path) {
+        rustix::fs::mknodat(
+            rustix::fs::CWD,
+            at,
+            rustix::fs::FileType::Fifo,
+            rustix::fs::Mode::from_raw_mode(0o600),
+            0,
+        )
+        .unwrap();
+    }
+    let (dir, root, id) = instance();
+    let game = root.game_dir(id);
+    let outside = dir.path().join("outside.jar");
+    fs::write(&outside, b"A1").unwrap();
+    touch(&game, "mods/good.jar");
+    fs::write(game.join("mods/a.jar"), b"A1").unwrap();
+    assert!(content::pin(&root, id, "mods/a.jar", true).unwrap());
+    let swaps: [fn(&Path, &Path); 3] = [
+        |jar, outside| std::os::unix::fs::symlink(outside, jar).unwrap(),
+        |jar, _| std::os::unix::fs::symlink("/dev/zero", jar).unwrap(),
+        |jar, _| fifo(jar),
+    ];
+    let installer = std::sync::Arc::new(content::Installer::new("0.0.0-test").unwrap());
+    for (n, swap) in swaps.into_iter().enumerate() {
+        let jar = game.join("mods/a.jar");
+        let _ = fs::remove_file(&jar);
+        swap(&jar, &outside);
+        fifo(&game.join(format!("mods/f{n}.jar")));
+        let (root, installer) = (root.clone(), std::sync::Arc::clone(&installer));
+        let (sent, got) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let view = content::list(&root, id);
+            let pins = content::pinned_now(&root.game_dir(id), &content::load_lock(&root, id));
+            let pinned = content::pin(&root, id, "mods/a.jar", true);
+            let harmful = HashSet::from([hex::encode(sha1::Sha1::digest(b"x"))]);
+            let found = installer.harmful_files(&root, id, &harmful);
+            let unknown = installer.unknown_files(&root, id);
+            let jars = installer.local_jars(&root, id);
+            let _ = sent.send((view, pins, pinned.is_err(), found, unknown, jars.len()));
+        });
+        let (view, pins, refused, found, unknown, jars) = got
+            .recv_timeout(std::time::Duration::from_secs(10))
+            .expect("returns at once");
+        let names: Vec<&str> = view.items.iter().map(|i| i.name.as_str()).collect();
+        assert_eq!(names, ["good.jar"], "{n}");
+        assert!(pins.is_empty() && refused, "{n}");
+        assert_eq!(found, ["mods/good.jar".to_owned()], "{n}");
+        assert_eq!(unknown.len(), 1, "{n}");
+        assert_eq!(jars, 1, "{n}");
+    }
+}
+
 #[test]
 fn harmful_files_are_found_by_their_sha1_on_or_off() {
     use sha1::Digest as _;
@@ -6001,6 +6060,41 @@ fn an_exported_folder_that_is_a_link_is_left_out() {
     let gathered = pack::gather(game.path(), pack::ExportChoice::default()).unwrap();
     let paths: Vec<&str> = gathered.iter().map(|g| g.path.as_str()).collect();
     assert_eq!(paths, ["scripts/start.zs"]);
+}
+
+/// A mod swapped for a link, a pipe or a larger file after the export walked the folder
+/// is refused at once, and no byte from outside is hashed.
+#[cfg(unix)]
+#[test]
+fn a_gathered_mod_swapped_since_is_hashed_never_through_it() {
+    let game = tempfile::tempdir().unwrap();
+    let outside = tempfile::tempdir().unwrap();
+    let host = outside.path().join("host.jar");
+    fs::write(&host, "mod!").unwrap();
+    fs::create_dir_all(game.path().join("mods")).unwrap();
+    let jar = game.path().join("mods/a.jar");
+    fs::write(&jar, "mod!").unwrap();
+    let gathered = pack::gather(game.path(), pack::ExportChoice::default()).unwrap();
+    let found = gathered.iter().find(|g| g.path == "mods/a.jar").unwrap();
+    assert!(found.hashes.is_some() && found.hashes_now().is_ok());
+    let swaps: [fn(&Path, &Path); 3] = [
+        |jar, host| std::os::unix::fs::symlink(host, jar).unwrap(),
+        |jar, _| {
+            let made = std::process::Command::new("mkfifo")
+                .arg(jar)
+                .status()
+                .unwrap();
+            assert!(made.success());
+        },
+        |jar, _| fs::write(jar, "a longer mod").unwrap(),
+    ];
+    for swap in swaps {
+        fs::remove_file(&jar).unwrap();
+        swap(&jar, &host);
+        let started = std::time::Instant::now();
+        assert!(found.hashes_now().is_err());
+        assert!(started.elapsed() < std::time::Duration::from_secs(5));
+    }
 }
 
 #[test]

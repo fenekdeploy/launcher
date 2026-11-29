@@ -153,6 +153,27 @@ describe('App', () => {
     );
   }, 15_000);
 
+  it('puts our Discord server in the rail while it is open, never under parental control', async () => {
+    const instance = instanceFixture();
+    const base = snapshotFixture({
+      instances: [instance],
+      settings: { ...snapshotFixture().settings, selectedInstanceId: instance.id },
+    });
+    const calls = fakeBackend({ ...base, discordCommunity: true });
+    const { unmount } = render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: /^Discord/ }, { timeout: 5000 }));
+    await waitFor(() => {
+      expect(calls).toContainEqual({ cmd: 'open_external', args: { link: 'discord' } });
+    });
+    unmount();
+    fakeBackend({ ...base, discordCommunity: true, parental: { ...base.parental, on: true } });
+    render(<App />);
+    expect(
+      await screen.findByRole('button', { name: 'Settings' }, { timeout: 5000 }),
+    ).toBeVisible();
+    expect(screen.queryByRole('button', { name: /^Discord/ })).toBeNull();
+  });
+
   it('greets a first start with the welcome instead of the launcher', async () => {
     fakeBackend(
       snapshotFixture({

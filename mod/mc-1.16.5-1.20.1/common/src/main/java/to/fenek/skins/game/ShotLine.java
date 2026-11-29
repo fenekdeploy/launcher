@@ -55,6 +55,13 @@ public final class ShotLine {
             if (words == null) {
                 return message;
             }
+            // The game's line as the game makes it, and nothing a server added to it.
+            Component file = (Component) args[0];
+            Style own = message.getStyle();
+            boolean asMade = message.getSiblings().isEmpty() && file.getSiblings().isEmpty()
+                    && new File(path).getName().equals(file.getString())
+                    && (own == null || (own.getClickEvent() == null && own.getHoverEvent() == null && own.getInsertion() == null))
+                    && style.getHoverEvent() == null && style.getInsertion() == null;
             JsonObject line = text("");
             JsonArray extra = new JsonArray();
             for (Shots.Word word : words) {
@@ -78,6 +85,9 @@ public final class ShotLine {
             }
             List<Component> siblings = message.getSiblings();
             siblings.add(made);
+            if (asMade) {
+                SafeLine.keep(message);
+            }
             return message;
         } catch (RuntimeException | LinkageError | ReflectiveOperationException e) {
             return message;

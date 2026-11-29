@@ -195,15 +195,29 @@ fn a_screenshot_swapped_after_the_check_is_never_read_from_outside() {
     std::os::unix::fs::symlink(&outside, game.join("screenshots")).unwrap();
     let (width, _, _) = rgba(opened.file).unwrap();
     assert_eq!(width, 4);
-    // Deleting goes to the folder as it was opened.
+    // Deleting never goes through the link either.
+    assert!(super::delete(&state, a, "s.png").is_err());
+    assert!(outside.join("s.png").exists());
     fs::remove_file(game.join("screenshots")).unwrap();
     fs::rename(game.join("real"), game.join("screenshots")).unwrap();
-    let opened = resolve(&state.data_root().unwrap(), a, "s.png").unwrap();
-    fs::rename(game.join("screenshots"), game.join("real")).unwrap();
-    std::os::unix::fs::symlink(&outside, game.join("screenshots")).unwrap();
-    rustix::fs::unlinkat(&opened.folder, "s.png", rustix::fs::AtFlags::empty()).unwrap();
-    assert!(outside.join("s.png").exists());
-    assert!(!game.join("real/s.png").exists());
+    super::delete(&state, a, "s.png").unwrap();
+    assert!(!game.join("screenshots/s.png").exists());
+}
+
+#[test]
+fn a_huge_screenshot_is_refused_unread() {
+    let (_dir, state, a, _) = setup();
+    shot(&state, a, "s.png", &png_bytes(4, 4), 1);
+    let game = state.data_root().unwrap().game_dir(a);
+    fs::File::create(game.join("screenshots/big.png"))
+        .unwrap()
+        .set_len(super::MAX_FULL_BYTES + 1)
+        .unwrap();
+    assert!(serve(&state, Size::Full, a, "big.png").is_err());
+    assert_eq!(
+        serve(&state, Size::Full, a, "s.png").unwrap(),
+        png_bytes(4, 4)
+    );
 }
 
 #[test]

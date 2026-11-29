@@ -45,7 +45,9 @@
       "menu": "Izvēlne",
       "closeMenu": "Aizvērt izvēlni",
       "screens": "Sadaļas",
-      "back": "Atpakaļ"
+      "back": "Atpakaļ",
+      "discord": "Discord",
+      "discordLine": "Tērzēšana un palīdzība"
     },
     "earn": {
       "title": "Pelni",
@@ -2882,7 +2884,8 @@
       "answerQuote": "Atbilde: «{reply}»",
       "allMine": "Visas manas atsauksmes",
       "fresh": "Jauna",
-      "retry": "Mēģināt vēlreiz"
+      "retry": "Mēģināt vēlreiz",
+      "needWords": "Vispirms uzrakstiet dažus vārdus."
     },
     "deleteInstance": {
       "delete": "Dzēst instalāciju",
@@ -3758,7 +3761,8 @@
       "fonts": "Fonti: Public Sans, Golos Text un Noto Sans, licence SIL Open Font License 1.1",
       "gameLicenses": "Šajā tālrunī esošo spēles bibliotēku licences",
       "gameVersions": "Versijas un pirmkods",
-      "versionLine": "Versija {version}, {profile, select, debug {atkļūdošanas būvējums} other {izlaiduma būvējums}}"
+      "versionLine": "Versija {version}, {profile, select, debug {atkļūdošanas būvējums} other {izlaiduma būvējums}}",
+      "discord": "Mūsu Discord"
     },
     "foundation": {
       "body": "Vari instalēt, labot un palaist spēli. Bez Microsoft konta tiek palaista Minecraft demonstrācijas versija, pat ja esi pierakstījies palaidēja kontā."
@@ -7584,7 +7588,8 @@
       },
       "legal": "Izmantojot palaidēju, tu piekrīti:",
       "terms": "Lietošanas noteikumi",
-      "privacy": "Privātuma politika"
+      "privacy": "Privātuma politika",
+      "packsLoading": "Ielādē katalogu…"
     },
     "moveToApplications": {
       "title": "Pārvietot palaidēju uz mapi “Programmas”?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Liels",
         "pointerSpeed": "Rādītāja ātrums, %",
         "pointerSnap": "Pievilkt pie lauciņiem",
-        "pointerHint": "Slidiniet pirkstu, un rādītājs tam sekos. Pieskarieties, lai noklikšķinātu, turiet, lai paņemtu"
+        "pointerHint": "Slidiniet pirkstu, un rādītājs tam sekos. Pieskarieties, lai noklikšķinātu, turiet, lai paņemtu",
+        "captions": "Pogu uzraksti"
       },
       "phoneGamepad": {
         "title": "Spēļu pults",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Šis palaidējs glabā savus datus mapē launcher-data blakus palaidējam.\nIzdzēsiet šo failu, lai atkal izmantotu lietotāja datu mapi.\n",
         "diagnosticsReadme": "Palaidēja diagnostikas eksports\n\nArhīvā iekļauts:\n- summary.json: palaidēja versija, operētājsistēma, iestatījumi, instalāciju versijas un stāvoklis,\n  pēdējo darbību un palaišanas reižu rezultāti, krātuves paziņojumi, kontu stāvoklis (bez profila datiem).\n- jobs.json: instalēšanas un labošanas rezultāti (bez plāniem un failu sarakstiem).\n- runs/{run}/output*.log: palaidēja ierakstītā spēles izvade no pēdējām palaišanas reizēm;\n  pēc avārijas arī diagnosis.json (skaidrojums), crash-report.txt un\n  jvm-error.log (spēles avārijas failu kopijas ar aizklātiem sensitīvajiem datiem).\n- launcher.log: paša palaidēja žurnāla beigu daļa.\n- launcher-crashes/*.json: paša palaidēja kļūmes (kļūdas, uzkāršanās, neparedzēta darbības pārtraukšana).\n\nNekad netiek iekļauti: kontu ieraksti, pierakstīšanās pilnvaras, palaišanas argumentu faili,\ninstalēšanas ieraksti, pasaules, ekrānuzņēmumi, spēles iestatījumi vai citi faili no spēles mapēm.\nCeļi uz lietotāja mājas mapi un palaidēja datu mapi ir saīsināti; vērtības, kas līdzinās\npilnvarām, ir aizstātas ar {redacted}. Pirms kopīgošanas pārbaudiet failus.\n"
+      },
+      "customJava": {
+        "title": "Palaist šo Java?",
+        "intro": "Palaidējs palaidīs šo programmu ikreiz, kad spēlēsiet «{name}».",
+        "warning": "Ja šo ceļu neievadījāt jūs, nospiediet «Atcelt».",
+        "run": "Palaist",
+        "cancel": "Atcelt"
       }
     },
     "accountSafety": {
@@ -9581,7 +9594,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Pasaules, kas lielākas par 1 GB, var pārsūtīt tikai tad, ja tālrunis un dators ir vienā Wi-Fi tīklā. Noņem atzīmi pie pasaules vai izveido savienojumu ar to pašu Wi-Fi tīklu un vēlreiz noskenē kodu.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Lai spēlētu pasaulēs ar draugiem, vajadzīgs Microsoft konts, kurā ir iegādāts Minecraft. Vienu reizi pieraksties ar šo kontu palaidējā.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Pasaules ar {loader} modiem vēl nav pieejamas Minecraft {version}.",
-    "Write a bit more. Your message needs at least 20 characters.": "Uzraksti nedaudz vairāk: ziņojumā jābūt vismaz 20 rakstzīmēm.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Norādi pilnu ceļu līdz programmai vai tikai tās nosaukumu, ja tā ir atrodama PATH.",
     "Writing a cache file": "Kešatmiņas faila rakstīšana",
     "Writing the modpack": "Modu pakas rakstīšana",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "Tālrunī tas nav pieejams.",
     "This isn’t a supported transaction link.": "Šī darījuma saite netiek atbalstīta.",
     "This isn’t a supported video link.": "Šī video saite netiek atbalstīta.",
-    "Writing the backup": "Rezerves kopijas rakstīšana"
+    "Writing the backup": "Rezerves kopijas rakstīšana",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Šī Java atrodas instalācijas mapē, kur spēle to var aizstāt. Izvēlieties Java no citas vietas.",
+    "This Java wasn’t started.": "Šī Java nav palaista.",
+    "Write a few words first.": "Vispirms uzrakstiet pāris vārdu."
   }
 }

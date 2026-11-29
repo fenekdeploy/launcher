@@ -1,5 +1,6 @@
 {
-  "about": "Discord Rich Presence kill-switch and optional application ID override. When appId is null, the launcher uses its build-time LAUNCHER_DISCORD_APP_ID.",
+  "about": "Discord Rich Presence kill-switch and optional application ID override. When appId is null, the launcher uses its build-time LAUNCHER_DISCORD_APP_ID. community turns on the community server's card in the menu and its button in About once the server is open.",
   "enabled": true,
-  "appId": null
+  "appId": null,
+  "community": false
 }

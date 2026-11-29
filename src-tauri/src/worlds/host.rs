@@ -172,6 +172,8 @@ pub struct HostedServer {
     /// The server's game protocol, as its status ping gave it; 0 until ready.
     protocol: AtomicI32,
     supervised: Supervised,
+    /// The server's Java: the child, or the first below the walls' stand-in.
+    java_pid: u32,
     stdin: Arc<Mutex<Option<ChildStdin>>>,
     signal: Signal,
     spawned: Instant,
@@ -572,12 +574,23 @@ pub fn start(
             LauncherError::from_io(&e, "Starting the world server")
         })?;
     *stdin.lock().unwrap_or_else(PoisonError::into_inner) = Some(child_stdin);
+    // In the walls on Linux the child is their stand-in, the Java below it.
+    let java_pid = if applied.stands_in() {
+        crate::launch::advanced::java_below(
+            supervised.pid(),
+            &launch.java.path,
+            Duration::from_secs(5),
+        )
+        .unwrap_or_else(|| supervised.pid())
+    } else {
+        supervised.pid()
+    };
     receipt::record(
         root,
         &receipt::Spawned {
             world_id: world.id,
             operation_id: &operation_id,
-            pid: supervised.pid(),
+            pid: java_pid,
             executable: &launch.java.path,
             port,
             rcon_port,
@@ -591,6 +604,7 @@ pub fn start(
         key,
         protocol: AtomicI32::new(0),
         supervised,
+        java_pid,
         stdin,
         signal,
         spawned,
@@ -810,9 +824,7 @@ impl HostedServer {
         health::Health {
             tps: tick.map(|(rate, average)| health::tps(rate, average)),
             tick_us: tick.map(|(_, average)| health::tick_us(average)),
-            memory_mib: ready
-                .then(|| health::memory_mib(self.supervised.pid()))
-                .flatten(),
+            memory_mib: ready.then(|| health::memory_mib(self.java_pid)).flatten(),
             heap_mib: self.heap_mib,
             behind,
         }

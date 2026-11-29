@@ -297,7 +297,10 @@ pub fn entries(
                 .filter(|_| choices.access.online())
                 .find(|(from, _)| *from == relative)
                 .map_or(relative, |(_, to)| to.clone());
-            entries.push(Entry::file(format!("world/{named}"), full));
+            entries.push(Entry::file(
+                format!("world/{named}"),
+                full.path().to_path_buf(),
+            ));
         }
     }
     let modded = contents.loader.is_some();

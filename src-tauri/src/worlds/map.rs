@@ -160,7 +160,7 @@ pub(super) fn world_gen(dir: &Path) -> Option<Vec<u8>> {
 /// A gzipped NBT file of the save in `dir`, unpacked; none for a link on the way, a
 /// folder or a file past [`LEVEL_BYTES`].
 fn packed_file(dir: &Path, relative: &Path) -> Option<Vec<u8>> {
-    let file = crate::storage::plain::open(dir, relative).ok()??;
+    let file = super::saves::open_in(dir, relative).ok()??;
     if file.metadata().ok()?.len() > LEVEL_BYTES {
         return None;
     }
@@ -235,24 +235,21 @@ pub(super) struct Region {
 
 impl Region {
     fn open(dir: &Path, x: i32, z: i32) -> Option<Self> {
-        Self::at(&overworld(dir).join(format!("r.{x}.{z}.mca")))
+        let path = overworld(dir).join(format!("r.{x}.{z}.mca"));
+        Self::at(dir, path.strip_prefix(dir).ok()?)
     }
 
-    /// The region file at `path`; none for a link, a folder or a file too
-    /// short for its header.
-    pub(super) fn at(path: &Path) -> Option<Self> {
-        let meta = fs::symlink_metadata(path).ok()?;
-        if !meta.is_file() || meta.len() < 8192 {
+    /// The region file at `relative` in the world folder `dir`; none for a link on
+    /// the way, a folder or a file too short for its header.
+    pub(super) fn at(dir: &Path, relative: &Path) -> Option<Self> {
+        let mut file = super::saves::open_in(dir, relative).ok()??;
+        let len = file.metadata().ok()?.len();
+        if len < 8192 {
             return None;
         }
-        let mut file = fs::File::open(path).ok()?;
         let mut places = vec![0; 4096];
         file.read_exact(&mut places).ok()?;
-        Some(Self {
-            file,
-            len: meta.len(),
-            places,
-        })
+        Some(Self { file, len, places })
     }
 
     /// The NBT of chunk (`x`, `z`) of the region, unpacked; none when it is

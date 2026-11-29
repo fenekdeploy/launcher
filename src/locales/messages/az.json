@@ -45,7 +45,9 @@
       "menu": "Menyu",
       "closeMenu": "Menyunu bağla",
       "screens": "Bölmələr",
-      "back": "Geri"
+      "back": "Geri",
+      "discord": "Discord",
+      "discordLine": "Söhbət və kömək"
     },
     "earn": {
       "title": "Qazan",
@@ -3033,7 +3035,8 @@
       "answerQuote": "Cavab: «{reply}»",
       "allMine": "Bütün rəylərim",
       "fresh": "Yeni",
-      "retry": "Yenidən cəhd et"
+      "retry": "Yenidən cəhd et",
+      "needWords": "Əvvəlcə bir neçə söz yazın."
     },
     "deleteInstance": {
       "delete": "Oyun nüsxəsini sil",
@@ -3909,7 +3912,8 @@
       "fonts": "Şriftlər: Public Sans, Golos Text və Noto Sans, SIL Open Font License 1.1 lisenziyası ilə",
       "gameLicenses": "Bu telefondakı oyun kitabxanalarının lisenziyaları",
       "gameVersions": "Versiyalar və mənbə kodları",
-      "versionLine": "Versiya {version}, {profile, select, debug {sazlama versiyası} other {buraxılış versiyası}}"
+      "versionLine": "Versiya {version}, {profile, select, debug {sazlama versiyası} other {buraxılış versiyası}}",
+      "discord": "Discord kanalımız"
     },
     "foundation": {
       "body": "Oyunu quraşdıra, bərpa edə və başlada bilərsən. Microsoft hesabın yoxdursa, Launcher hesabına daxil olsan belə, oyun Minecraft-ın demo versiyası kimi açılır."
@@ -7747,7 +7751,8 @@
       },
       "legal": "Launcher-dən istifadə etməklə bunları qəbul edirsən:",
       "terms": "İstifadə şərtləri",
-      "privacy": "Məxfilik siyasəti"
+      "privacy": "Məxfilik siyasəti",
+      "packsLoading": "Kataloq yüklənir…"
     },
     "moveToApplications": {
       "title": "Launcher «Proqramlar»a köçürülsün?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Böyük",
         "pointerSpeed": "Göstəricinin sürəti, %",
         "pointerSnap": "Xanalara avtomatik yönəlt",
-        "pointerHint": "Barmağınızı sürüşdürün, göstərici də onunla hərəkət edəcək. Klik üçün toxunun, götürmək üçün basılı saxlayın"
+        "pointerHint": "Barmağınızı sürüşdürün, göstərici də onunla hərəkət edəcək. Klik üçün toxunun, götürmək üçün basılı saxlayın",
+        "captions": "Düymə yazıları"
       },
       "phoneGamepad": {
         "title": "Geympad",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Bu Launcher məlumatlarını yanındakı launcher-data qovluğunda saxlayır.\nYenidən istifadəçinin məlumat qovluğundan istifadə etmək üçün bu faylı silin.\n",
         "diagnosticsReadme": "Launcher diaqnostika arxivi\n\nArxivə daxildir:\n- summary.json: Launcher versiyası, əməliyyat sistemi, parametrlər, oyun nüsxələrinin versiyaları və vəziyyəti,\n  son əməliyyatların və işə salmaların nəticələri, yaddaşla bağlı bildirişlər, hesabların vəziyyəti (profil məlumatları olmadan).\n- jobs.json: quraşdırma və bərpa nəticələri (planlar və fayl siyahıları olmadan).\n- runs/{run}/output*.log: son işə salmalarda oyunun Launcher tərəfindən qeydə alınmış çıxışı;\n  oyun çökdükdə əlavə olaraq diagnosis.json (izah), crash-report.txt və\n  jvm-error.log (oyunun çökmə fayllarının şəxsi məlumatlardan təmizlənmiş nüsxələri).\n- launcher.log: Launcher-in öz jurnalının son hissəsi.\n- launcher-crashes/*.json: Launcher-in özündə baş verən nasazlıqlar (xətalar, donmalar, gözlənilməz bağlanmalar).\n\nHeç vaxt daxil edilmir: hesab qeydləri, giriş tokenləri, işə salma arqumentləri faylları, quraşdırma\nqeydləri, dünyalar, ekran görünüşləri, oyun parametrləri və oyun qovluqlarındakı hər hansı digər fayl.\nİstifadəçinin əsas qovluğuna və Launcher-in məlumat qovluğuna gedən yollar qısaldılıb; tokenə bənzər dəyərlər\n{redacted} ilə əvəz edilib. Faylları paylaşmazdan əvvəl yoxlayın.\n"
+      },
+      "customJava": {
+        "title": "Bu Java işə salınsın?",
+        "intro": "Launcher hər dəfə «{name}» oynadığınız zaman bu proqramı işə salacaq.",
+        "warning": "Bu yolu siz daxil etməmisinizsə, «Ləğv et» düyməsinə basın.",
+        "run": "İşə sal",
+        "cancel": "Ləğv et"
       }
     },
     "accountSafety": {
@@ -9582,7 +9595,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "1 GB-dan böyük dünyalar yalnız telefon və kompüter eyni Wi-Fi şəbəkəsində olduqda köçürülə bilər. Dünyanın seçim işarəsini götürün və ya eyni Wi-Fi şəbəkəsinə qoşulub kodu yenidən skan edin.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Dostlarla dünyalarda oynamaq üçün Minecraft alınmış Microsoft hesabı lazımdır. Həmin hesabla Launcher-ə bir dəfə daxil olun.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "{loader} modları olan dünyalar Minecraft {version} üçün hələ əlçatan deyil.",
-    "Write a bit more. Your message needs at least 20 characters.": "Bir az daha ətraflı yazın: mesajda ən azı 20 simvol olmalıdır.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Proqramın tam yolunu yazın. PATH-də varsa, yalnız adını yaza bilərsiniz.",
     "Writing a cache file": "Keş faylı yazılır",
     "Writing the modpack": "Mod paketi yazılır",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "Bu funksiya telefonda mövcud deyil.",
     "This isn’t a supported transaction link.": "Bu əməliyyat keçidi dəstəklənmir.",
     "This isn’t a supported video link.": "Bu video keçidi dəstəklənmir.",
-    "Writing the backup": "Ehtiyat nüsxə yazılır"
+    "Writing the backup": "Ehtiyat nüsxə yazılır",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Bu Java oyun nüsxəsinin qovluğundadır və oyun onu dəyişdirə bilər. Başqa yerdəki Java-nı seçin.",
+    "This Java wasn’t started.": "Bu Java başladılmayıb.",
+    "Write a few words first.": "Əvvəlcə bir neçə söz yazın."
   }
 }

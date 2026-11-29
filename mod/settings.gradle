@@ -105,10 +105,11 @@ add 'agents:frames'
 // The public tree has only the invite door's second player of it (publish/allow.txt).
 if (file('gametest/core/build.gradle').exists()) {
     include 'gametest:core'
-    // The 1.21.x bots share mc-1.21.1's build scripts; each folder has its own game layer.
-    ['1.21.1', '1.21.4', '1.21.8', '1.21.10', '1.21.11'].each { version ->
-        ['fabric', 'neoforge', 'forge', 'agent'].each { loader ->
-            add "gametest:mc-${version}:${loader}", version == '1.21.1' ? null : "../../mc-1.21.1/${loader}/build.gradle"
+    // The 1.21.x bots share mc-1.21.1's build scripts: every gametest/mc-1.21.<n> folder, with
+    // the loaders it has a folder for.
+    file('gametest').listFiles().findAll { it.name ==~ /mc-1\.21(\.\d+)?/ }.sort { it.name }.each { folder ->
+        ['fabric', 'neoforge', 'forge', 'agent'].findAll { new File(folder, it).isDirectory() }.each { loader ->
+            add "gametest:${folder.name}:${loader}", folder.name == 'mc-1.21.1' ? null : "../../mc-1.21.1/${loader}/build.gradle"
         }
     }
     ['fabric', 'neoforge', 'forge', 'agent'].each { loader -> add "gametest:mc-26.3:${loader}" }

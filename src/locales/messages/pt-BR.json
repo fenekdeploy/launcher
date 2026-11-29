@@ -45,7 +45,9 @@
       "menu": "Menu",
       "closeMenu": "Fechar menu",
       "screens": "Seções",
-      "back": "Voltar"
+      "back": "Voltar",
+      "discord": "Discord",
+      "discordLine": "Chat e ajuda"
     },
     "earn": {
       "title": "Ganhe",
@@ -3046,7 +3048,8 @@
       "answerQuote": "Resposta: “{reply}”",
       "allMine": "Todas as minhas avaliações",
       "fresh": "Nova",
-      "retry": "Tentar de novo"
+      "retry": "Tentar de novo",
+      "needWords": "Escreva algumas palavras primeiro."
     },
     "deleteInstance": {
       "delete": "Excluir instalação",
@@ -3922,7 +3925,8 @@
       "fonts": "Fontes: Public Sans, Golos Text e Noto Sans, sob a licença SIL Open Font License 1.1",
       "gameLicenses": "Licenças das bibliotecas do jogo neste celular",
       "gameVersions": "Versões e código-fonte",
-      "versionLine": "Versão {version}, {profile, select, debug {compilação de depuração} other {compilação de lançamento}}"
+      "versionLine": "Versão {version}, {profile, select, debug {compilação de depuração} other {compilação de lançamento}}",
+      "discord": "Nosso Discord"
     },
     "foundation": {
       "body": "Você pode instalar, reparar e iniciar o jogo. Sem uma conta Microsoft, o jogo inicia no modo de demonstração do Minecraft, mesmo que você tenha entrado com uma conta do Launcher."
@@ -7760,7 +7764,8 @@
       },
       "legal": "Ao usar o Launcher, você aceita:",
       "terms": "Termos de uso",
-      "privacy": "Política de privacidade"
+      "privacy": "Política de privacidade",
+      "packsLoading": "Carregando o catálogo…"
     },
     "moveToApplications": {
       "title": "Mover o Launcher para Aplicativos?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Grande",
         "pointerSpeed": "Velocidade do ponteiro, %",
         "pointerSnap": "Atrair para os espaços",
-        "pointerHint": "Deslize o dedo para mover o ponteiro. Toque para clicar, segure para pegar"
+        "pointerHint": "Deslize o dedo para mover o ponteiro. Toque para clicar, segure para pegar",
+        "captions": "Nomes dos botões"
       },
       "phoneGamepad": {
         "title": "Controle",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Este Launcher guarda seus dados na pasta launcher-data ao lado dele.\nExclua este arquivo para voltar a usar a pasta de dados do usuário.\n",
         "diagnosticsReadme": "Exportação de diagnóstico do Launcher\n\nIncluído no arquivo:\n- summary.json: versão do Launcher, sistema operacional, configurações, versões e estado das Instalações,\n  resultados das operações e inicializações recentes, avisos de armazenamento e estado das Contas (sem dados de perfil).\n- jobs.json: resultados de instalação e reparo (sem planos nem listas de arquivos).\n- runs/{run}/output*.log: saída do jogo registrada pelo Launcher nas inicializações mais recentes;\n  após uma falha, também inclui diagnosis.json (a explicação), crash-report.txt e\n  jvm-error.log (cópias dos arquivos de falha do jogo com dados pessoais ocultados).\n- launcher.log: trecho final do próprio registro do Launcher.\n- launcher-crashes/*.json: falhas do próprio Launcher (erros, travamentos e encerramentos inesperados).\n\nNunca são incluídos: registros de Contas, tokens de acesso, arquivos de argumentos de inicialização, registros\nde instalação, Mundos, Capturas de tela, configurações do jogo ou qualquer outro arquivo das pastas do jogo.\nOs caminhos da pasta do usuário e da pasta de dados do Launcher são abreviados; valores que parecem tokens são substituídos por\n{redacted}. Confira os arquivos antes de compartilhá-los.\n"
+      },
+      "customJava": {
+        "title": "Executar este Java?",
+        "intro": "O Launcher vai executar este programa sempre que você jogar “{name}”.",
+        "warning": "Se não foi você que inseriu este caminho, clique em Cancelar.",
+        "run": "Executar",
+        "cancel": "Cancelar"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Mundos com mais de 1 GB só podem ser transferidos quando o celular e o computador estão na mesma rede Wi-Fi. Desmarque o mundo ou conecte os dois à mesma rede Wi-Fi e escaneie o código novamente.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Para jogar em mundos com amigos, você precisa de uma conta Microsoft com o Minecraft comprado. Entre com essa conta no Launcher pelo menos uma vez.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Mundos com mods do {loader} ainda não estão disponíveis para o Minecraft {version}.",
-    "Write a bit more. Your message needs at least 20 characters.": "Escreva um pouco mais: a mensagem precisa ter pelo menos 20 caracteres.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Digite o caminho completo do programa ou apenas o nome dele se estiver no PATH.",
     "Writing a cache file": "Gravando um arquivo de cache",
     "Writing the modpack": "Gravando o modpack",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "Isso não está disponível no celular.",
     "This isn’t a supported transaction link.": "Este link de transação não é compatível.",
     "This isn’t a supported video link.": "Este link de vídeo não é compatível.",
-    "Writing the backup": "Gravando a cópia"
+    "Writing the backup": "Gravando a cópia",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Este Java está na pasta de uma Instalação, onde o jogo pode substituí-lo. Escolha um Java de outro local.",
+    "This Java wasn’t started.": "Este Java não foi iniciado.",
+    "Write a few words first.": "Escreva algumas palavras primeiro."
   }
 }

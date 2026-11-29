@@ -45,7 +45,9 @@
       "menu": "Menu",
       "closeMenu": "Luk menu",
       "screens": "Sektioner",
-      "back": "Tilbage"
+      "back": "Tilbage",
+      "discord": "Discord",
+      "discordLine": "Chat og hjælp"
     },
     "earn": {
       "title": "Tjen penge",
@@ -3046,7 +3048,8 @@
       "answerQuote": "Svar: »{reply}«",
       "allMine": "Alle mine anmeldelser",
       "fresh": "Ny",
-      "retry": "Prøv igen"
+      "retry": "Prøv igen",
+      "needWords": "Skriv et par ord først."
     },
     "deleteInstance": {
       "delete": "Slet installation",
@@ -3922,7 +3925,8 @@
       "fonts": "Skrifttyper: Public Sans, Golos Text og Noto Sans, under SIL Open Font License 1.1",
       "gameLicenses": "Licenser til spilbiblioteker på denne telefon",
       "gameVersions": "Versioner og kildekode",
-      "versionLine": "Version {version}, {profile, select, debug {fejlfindingsbuild} other {udgivelsesbuild}}"
+      "versionLine": "Version {version}, {profile, select, debug {fejlfindingsbuild} other {udgivelsesbuild}}",
+      "discord": "Vores Discord"
     },
     "foundation": {
       "body": "Du kan installere, reparere og starte spillet. Uden en Microsoft-konto starter spillet som demoversionen af Minecraft, selvom du er logget ind med en Launcher-konto."
@@ -7760,7 +7764,8 @@
       },
       "legal": "Ved at bruge launcheren accepterer du:",
       "terms": "Brugsvilkår",
-      "privacy": "Privatlivspolitik"
+      "privacy": "Privatlivspolitik",
+      "packsLoading": "Indlæser kataloget…"
     },
     "moveToApplications": {
       "title": "Flyt launcheren til Programmer?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Stor",
         "pointerSpeed": "Markørhastighed, %",
         "pointerSnap": "Lås fast til felter",
-        "pointerHint": "Bevæg fingeren, så følger markøren med. Tryk for at klikke, hold for at samle op"
+        "pointerHint": "Bevæg fingeren, så følger markøren med. Tryk for at klikke, hold for at samle op",
+        "captions": "Knaptekster"
       },
       "phoneGamepad": {
         "title": "Gamepad",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Denne Launcher gemmer sine data i mappen launcher-data ved siden af programmet.\nSlet denne fil for at bruge brugerens datamappe igen.\n",
         "diagnosticsReadme": "Eksport af diagnosticeringsdata fra Launcheren\n\nIndhold:\n- summary.json: Launcherens version, operativsystem, indstillinger, Installationernes versioner og tilstand,\n  resultater af de seneste handlinger og spilsessioner, meddelelser om lagerplads og kontostatus (uden profildata).\n- jobs.json: resultater af installation og reparation (uden planer eller fillister).\n- runs/{run}/output*.log: spillets output, som Launcheren har gemt fra de seneste spilsessioner;\n  efter et nedbrud også diagnosis.json (forklaringen), crash-report.txt og\n  jvm-error.log (kopier af spillets nedbrudsfiler, hvor følsomme oplysninger er fjernet).\n- launcher.log: slutningen af Launcherens egen log.\n- launcher-crashes/*.json: fejl i selve Launcheren (fejl, fastfrysninger og unormale afslutninger).\n\nFølgende medtages aldrig: kontooplysninger, login-tokens, filer med startargumenter,\ninstallationsregistreringer, Verdener, Skærmbilleder, spilindstillinger eller andre filer fra spilmapperne.\nStier til hjemmemappen og Launcherens datamappe er forkortet, og værdier, der ligner tokens, er erstattet med\n{redacted}. Gennemgå filerne, før du deler dem.\n"
+      },
+      "customJava": {
+        "title": "Kør denne Java?",
+        "intro": "Launcheren kører dette program, hver gang du spiller »{name}«.",
+        "warning": "Hvis du ikke selv har indtastet denne sti, skal du trykke på Annuller.",
+        "run": "Kør",
+        "cancel": "Annuller"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Verdener over 1 GB kan kun flyttes, når telefonen og computeren er på samme Wi-Fi-netværk. Fjern markeringen ved verdenen, eller opret forbindelse til samme Wi-Fi-netværk, og scan koden igen.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Verdener med venner kræver en Microsoft-konto, der ejer Minecraft. Log ind med den i launcheren én gang.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Verdener med {loader}-mods er ikke tilgængelige til Minecraft {version} endnu.",
-    "Write a bit more. Your message needs at least 20 characters.": "Skriv lidt mere: Beskeden skal være på mindst 20 tegn.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Skriv programmets fulde sti, eller kun navnet, hvis det findes i PATH.",
     "Writing a cache file": "Skriver en cachefil",
     "Writing the modpack": "Skriver modpakken",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "Dette er ikke tilgængeligt på en telefon.",
     "This isn’t a supported transaction link.": "Dette transaktionslink understøttes ikke.",
     "This isn’t a supported video link.": "Dette videolink understøttes ikke.",
-    "Writing the backup": "Skriver sikkerhedskopien"
+    "Writing the backup": "Skriver sikkerhedskopien",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Denne Java ligger i en installations mappe, hvor spillet kan ændre den. Vælg en Java fra et andet sted.",
+    "This Java wasn’t started.": "Denne Java blev ikke startet.",
+    "Write a few words first.": "Skriv et par ord først."
   }
 }

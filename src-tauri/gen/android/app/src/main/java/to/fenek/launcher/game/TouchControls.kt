@@ -34,6 +34,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import java.io.File
@@ -1673,9 +1674,12 @@ class TouchControls(
     val tiles = ArrayList<View>()
     val list = listOf("pad") + fixedButtons.map { ids.getValue(it) }.filter { it != "pause" } +
       extras.filter { it !== gyroButton || gyro.present }.map { it.id }
+    // A phone held across has about 360 dp of height: smaller faces keep both rows and
+    // the foot in sight.
+    val face = if (resources.displayMetrics.heightPixels / dp < 420f) 36f else 48f
     for (id in list) {
-      val tile = GameChoice(context, KeyFace(context, iconOf(id), 48f), name(id))
-      tile.label.textSize = 11f
+      val tile = GameChoice(context, KeyFace(context, iconOf(id), face), name(id))
+      oneLine(tile.label)
       tile.chosen = onScreen(id)
       tile.setOnClickListener {
         if (!editing) return@setOnClickListener
@@ -1689,8 +1693,8 @@ class TouchControls(
       tiles.add(tile)
     }
     if (draft.keys.size < TouchLayout.MAX_KEYS) {
-      val tile = GameChoice(context, KeyFace(context, "plus", 48f), words.addKey)
-      tile.label.textSize = 11f
+      val tile = GameChoice(context, KeyFace(context, "plus", face), words.addKey)
+      oneLine(tile.label)
       tile.setOnClickListener {
         window.dismiss()
         post { chooseKey() }
@@ -1713,6 +1717,13 @@ class TouchControls(
       invalidate()
     }
     window.show()
+  }
+
+  // A tile's name on one line, made smaller to fit its tile rather than cut or wrapped.
+  private fun oneLine(label: TextView) {
+    label.maxLines = 1
+    label.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+    label.setAutoSizeTextTypeUniformWithConfiguration(7, 11, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
   }
 
   // Views in rows of `across`, each row's share the same, the last row filled with room.
@@ -1944,6 +1955,8 @@ class TouchControls(
     val leftHanded = window.switchRow(words.leftHanded, now.leftHanded, right)
     // The FPS counter: the phone's, for every installation, not the layout's.
     val showFps = window.switchRow(words.showFps, fpsOn, right)
+    // The controls' names in the world: the phone's, kept with «Done».
+    val captions = window.switchRow(words.captions, captionsOn, right)
     columns.addView(left)
     columns.addView(right, GameUi.weighted())
     window.body.addView(columns, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -2020,6 +2033,7 @@ class TouchControls(
       now.leftHanded = leftHanded.on
       if (setFrame != null && resolution != null && resolution.value != framePercent) setFrame(resolution.value)
       if (showFps.on != fpsOn) setFps(showFps.on)
+      if (captions.on != captionsOn) setCaptions(captions.on)
       val nextPointer = PointerSettings(arrow, arrowSize, speed.value, snap.on)
       if (nextPointer != pointer) keepPointer(nextPointer)
       if (now.scheme != before.scheme || now.holdMs != before.holdMs || now.opacity != before.opacity ||
@@ -2137,6 +2151,8 @@ class TouchControls(
       val shown = if (master.on) View.VISIBLE else View.GONE
       box.visibility = shown
       calibrate.visibility = shown
+      // Off, the window holds only its switch and «Done».
+      window.narrow = !master.on
     }
     showBox()
     master.onChange = { on ->
@@ -2821,7 +2837,9 @@ class TouchControls(
     drawPlay(canvas)
     // The state's button says its name for a few seconds each time it comes.
     val downNamed = down.visible && SystemClock.uptimeMillis() - downSince < DOWN_NAMED_MS
-    if (touring() || downNamed) {
+    if (captionsOn) {
+      drawCaptions(canvas)
+    } else if (touring() || downNamed) {
       val list = ArrayList<Label>()
       val touring = touring()
       for (button in playButtons) {
@@ -2957,6 +2975,59 @@ class TouchControls(
   // what it does beside it for a few seconds.
   private val tours = context.getSharedPreferences(TOUR_PREFS, Context.MODE_PRIVATE)
   private var tourUntil = 0L
+
+  // ----- the controls' names in the world -----
+
+  // In the first TOURS games every control in the world has its name under it, in the
+  // game's own look; then they go by themselves. The switch in "Controls" keeps them on or
+  // off for good.
+  private var captionsOn = false
+
+  init {
+    if (tours.contains(CAPTIONS_KEY)) {
+      captionsOn = tours.getBoolean(CAPTIONS_KEY, false)
+    } else {
+      val games = tours.getInt(GAMES_KEY, 0)
+      captionsOn = games < TOURS
+      if (captionsOn) tours.edit().putInt(GAMES_KEY, games + 1).apply()
+    }
+  }
+
+  private fun setCaptions(on: Boolean) {
+    captionsOn = on
+    tours.edit().putBoolean(CAPTIONS_KEY, on).apply()
+    invalidate()
+  }
+
+  private val captionText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    textAlign = Paint.Align.CENTER
+    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+    color = Color.WHITE
+  }
+
+  // Each shown control's name under it (over it at the screen's foot), in small white
+  // letters with a dark shadow; a long name gets smaller letters to stay near its control.
+  private fun drawCaptions(canvas: Canvas) {
+    val list = ArrayList<Pair<RectF, String>>()
+    for (button in playButtons) {
+      if (!button.visible || button in ownKeys) continue
+      list.add(button.rect to name(trayIds[button] ?: idOf(button)))
+    }
+    if (!padHidden) list.add(pad to name("pad"))
+    val size = 10 * dp
+    captionText.setShadowLayer(2 * dp, 0f, dp, Color.argb(220, 0, 0, 0))
+    for ((r, word) in list) {
+      captionText.textSize = size
+      val most = max(r.width() * 1.5f, 56 * dp)
+      val wide = captionText.measureText(word)
+      if (wide > most) captionText.textSize = max(7 * dp, size * most / wide)
+      val half = min(wide, most) / 2
+      val x = r.centerX().coerceIn(half, max(half, width - half))
+      val under = r.bottom + 2 * dp - captionText.ascent()
+      val y = if (under + captionText.descent() <= height) under else r.top - 2 * dp - captionText.descent()
+      canvas.drawText(word, x, y, captionText)
+    }
+  }
 
   // ----- the FPS counter -----
 
@@ -3408,6 +3479,8 @@ class TouchControls(
     // The labels saying what each control does: a dark pill.
     val LABEL = Color.argb(240, 0x16, 0x21, 0x1b)
     const val TOUR_PREFS = "touch-controls"
+    const val CAPTIONS_KEY = "captions"
+    const val GAMES_KEY = "games"
     // The FPS counter's switch, in the same preferences.
     const val FPS_KEY = "showFps"
     // The editor: how near another control's middle a dragged one lines up

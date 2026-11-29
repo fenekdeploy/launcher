@@ -45,7 +45,9 @@
       "menu": "مینو",
       "closeMenu": "مینو وتړئ",
       "screens": "برخې",
-      "back": "شاته"
+      "back": "شاته",
+      "discord": "Discord",
+      "discordLine": "خبرې او مرسته"
     },
     "earn": {
       "title": "پیسې وګټئ",
@@ -3046,7 +3048,8 @@
       "answerQuote": "ځواب: «{reply}»",
       "allMine": "زما ټول نظرونه",
       "fresh": "نوی",
-      "retry": "بیا هڅه"
+      "retry": "بیا هڅه",
+      "needWords": "لومړی یو څو ټکي ولیکئ."
     },
     "deleteInstance": {
       "delete": "د لوبې کاپي ړنګه کړئ",
@@ -3922,7 +3925,8 @@
       "fonts": "فونټونه: Public Sans، Golos Text او Noto Sans، د SIL Open Font License 1.1 جواز له مخې",
       "gameLicenses": "په دې ټیلیفون کې د لوبې د کتابتونونو جوازونه",
       "gameVersions": "نسخې او سرچینې",
-      "versionLine": "نسخه {version}، {profile, select, debug {د تېروتنو موندلو جوړښت} other {د خپرېدو جوړښت}}"
+      "versionLine": "نسخه {version}، {profile, select, debug {د تېروتنو موندلو جوړښت} other {د خپرېدو جوړښت}}",
+      "discord": "زموږ Discord"
     },
     "foundation": {
       "body": "لوبه نصب، بېرته رغول او پیلولای شئ. د Microsoft له حساب پرته، د Minecraft ازمایښتي نسخه پیلېږي، که څه هم د لانچر حساب ته ننوتلي یاست."
@@ -7760,7 +7764,8 @@
       },
       "legal": "د لانچر په کارولو سره دا منئ:",
       "terms": "د کارولو شرطونه",
-      "privacy": "د محرمیت تګلاره"
+      "privacy": "د محرمیت تګلاره",
+      "packsLoading": "کتلاګ بارېږي…"
     },
     "moveToApplications": {
       "title": "لانچر «Applications» ته ولېږدوو؟",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "لویه",
         "pointerSpeed": "د غشي چټکتیا، %",
         "pointerSnap": "خانو ته د غشي ورجذبول",
-        "pointerHint": "ګوته وخوځوئ، غشی به ورپسې لاړ شي. لمس: کلیک، نیول: رااخیستل"
+        "pointerHint": "ګوته وخوځوئ، غشی به ورپسې لاړ شي. لمس: کلیک، نیول: رااخیستل",
+        "captions": "د تڼیو نومونه"
       },
       "phoneGamepad": {
         "title": "ګېم‌پډ",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "دا لانچر خپل معلومات د ځان ترڅنګ په launcher-data پوښۍ کې ساتي.\nد کارن د معلوماتو پوښۍ د بیا کارولو لپاره دا فایل ړنګ کړئ.\n",
         "diagnosticsReadme": "د لانچر د ستونزو د پلټنې صادر شوي معلومات\n\nپه ارشیف کې شامل دي:\n- summary.json: د لانچر نسخه، عملیاتي سیسټم، امستنې، د لوبې د کاپیو نسخې او حالت،\n  د وروستیو کارونو او چلولو پایلې، د زېرمتون خبرتیاوې، د حسابونو حالت (د پروفایل له معلوماتو پرته).\n- jobs.json: د نصب او ترمیم پایلې (له پلانونو او د فایلونو له لېستونو پرته).\n- runs/{run}/output*.log: د لوبې د وروستیو چلولو هغه پیغامونه چې لانچر ثبت کړي؛\n  که لوبه ناڅاپه بنده شوې وي، diagnosis.json (تشریح)، crash-report.txt او\n  jvm-error.log هم پکې وي (د لوبې د ناڅاپي بندېدو د فایلونو کاپۍ چې شخصي معلومات ترې لرې شوي).\n- launcher.log: د لانچر د خپل لاګ وروستۍ برخه.\n- launcher-crashes/*.json: د لانچر خپلې ستونزې (تېروتنې، ځړیدل او ناسم بندېدل).\n\nهیڅکله نه شاملېږي: د حسابونو ریکارډونه، د ننوتلو ټوکنونه، د چلولو د ارګومېنټونو فایلونه، د نصب\nریکارډونه، نړۍ، سکرین شاټونه، د لوبې امستنې او د لوبې له پوښیو څخه نور هر ډول فایلونه.\nد کورنۍ پوښۍ او د لانچر د معلوماتو د پوښۍ لارې لنډې شوې دي؛ ټوکن ته ورته ارزښتونه په\n{redacted} بدل شوي دي. له لېږلو مخکې فایلونه وګورئ.\n"
+      },
+      "customJava": {
+        "title": "دا Java چالانه شي؟",
+        "intro": "هر ځل چې تاسو «{name}» لوبوئ، لانچر به دا پروګرام چالانوي.",
+        "warning": "که دا لاره تاسو نه وي لیکلې، «لغوه» کېکاږئ.",
+        "run": "چالانول",
+        "cancel": "لغوه"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "له 1 GB څخه لویې نړۍ یوازې هغه وخت لېږدول کېدای شي چې موبایل او کمپیوټر له یوې Wi-Fi شبکې سره وصل وي. د نړۍ د ټاکنې نښه لرې کړئ، یا دواړه له یوې Wi-Fi شبکې سره وصل کړئ او کوډ بیا سکین کړئ.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "له ملګرو سره د نړۍ لپاره داسې Microsoft حساب ته اړتیا ده چې Minecraft پرې اخیستل شوی وي. یو ځل په همدې حساب لانچر ته ننوځئ.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "د Minecraft {version} لپاره د {loader} موډونو لرونکې نړۍ لا نشته.",
-    "Write a bit more. Your message needs at least 20 characters.": "لږ نور هم ولیکئ: پیغام باید لږ تر لږه 20 توري ولري.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "د پروګرام بشپړه لاره ولیکئ، یا که په PATH کې وي، یوازې یې نوم ولیکئ.",
     "Writing a cache file": "د کېش فایل لیکل کېږي",
     "Writing the modpack": "موډپک لیکل کېږي",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "دا په ټیلیفون کې نه شته.",
     "This isn’t a supported transaction link.": "د راکړې ورکړې د دې لینک ملاتړ نه کېږي.",
     "This isn’t a supported video link.": "د ویډیو د دې لینک ملاتړ نه کېږي.",
-    "Writing the backup": "بیک اپ لیکل کېږي"
+    "Writing the backup": "بیک اپ لیکل کېږي",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "دا Java د لوبې د کاپي په پوښۍ کې ده، چې لوبه یې هلته بدلولی شي. له بل ځایه Java وټاکئ.",
+    "This Java wasn’t started.": "دا Java نه ده چالانه شوې.",
+    "Write a few words first.": "لومړی یو څو ټکي ولیکئ."
   }
 }

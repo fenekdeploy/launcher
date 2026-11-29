@@ -888,12 +888,12 @@ fn builds_are_found_by_version_and_loader() {
     }
     // The newest snapshot: Fabric and the agent.
     assert_eq!(
-        label("26.4-pre-1", Some(Quilt)).as_deref(),
-        Some("fabric-26.4-pre-1")
+        label("26.4-pre-2", Some(Quilt)).as_deref(),
+        Some("fabric-26.4-pre-2")
     );
     assert_eq!(
-        label("26.4-pre-1", None).as_deref(),
-        Some("agent-26.4-pre-1")
+        label("26.4-pre-2", None).as_deref(),
+        Some("agent-26.4-pre-2")
     );
     for (game, loader) in [
         // Before 1.14 the mod is Forge and the agent only.
@@ -906,7 +906,7 @@ fn builds_are_found_by_version_and_loader() {
         // Forge has no stable build for 1.14, 1.14.1 or 1.20.5.
         ("1.14.1", Some(Forge)),
         ("1.20.5", Some(Forge)),
-        ("26.4-pre-1", Some(NeoForge)),
+        ("26.4-pre-2", Some(NeoForge)),
         // An older snapshot has no build once a newer one replaced it.
         ("26.4-snapshot-8", None),
         ("26.4-snapshot-8", Some(Fabric)),
@@ -1056,7 +1056,7 @@ fn the_guard_is_in_every_loaders_jar_from_1_16_5() {
     }
     // The game with no loader: the agents from 1.16 on, from their own release.
     for game in [
-        "26.4-pre-1",
+        "26.4-pre-2",
         "26.3",
         "26.1",
         "1.21.11",
@@ -1139,7 +1139,7 @@ fn the_parental_control_is_in_the_jars_from_1_20_2() {
         "1.21",
         "1.21.11",
         "26.1-26.3",
-        "26.4-pre-1",
+        "26.4-pre-2",
     ] {
         assert!(parental_build(label), "{label}");
     }

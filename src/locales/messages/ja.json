@@ -45,7 +45,9 @@
       "menu": "メニュー",
       "closeMenu": "メニューを閉じる",
       "screens": "セクション",
-      "back": "戻る"
+      "back": "戻る",
+      "discord": "Discord",
+      "discordLine": "チャット・サポート"
     },
     "earn": {
       "title": "稼ぐ",
@@ -3046,7 +3048,8 @@
       "answerQuote": "返信：「{reply}」",
       "allMine": "自分のレビューすべて",
       "fresh": "新着",
-      "retry": "再試行"
+      "retry": "再試行",
+      "needWords": "まずは短いメッセージを書いてください。"
     },
     "deleteInstance": {
       "delete": "インスタンスを削除",
@@ -3922,7 +3925,8 @@
       "fonts": "フォント：Public Sans、Golos Text、Noto Sans（SIL Open Font License 1.1）",
       "gameLicenses": "このスマホのゲームライブラリのライセンス",
       "gameVersions": "バージョンとソースコード",
-      "versionLine": "バージョン {version}、{profile, select, debug {デバッグビルド} other {リリースビルド}}"
+      "versionLine": "バージョン {version}、{profile, select, debug {デバッグビルド} other {リリースビルド}}",
+      "discord": "公式Discord"
     },
     "foundation": {
       "body": "ゲームのインストール、修復、起動ができます。Microsoft アカウントがない場合は、ランチャーのアカウントでログインしていても、Minecraft の体験版が起動します。"
@@ -7760,7 +7764,8 @@
       },
       "legal": "ランチャーを利用すると、以下に同意したものとみなされます：",
       "terms": "利用規約",
-      "privacy": "プライバシーポリシー"
+      "privacy": "プライバシーポリシー",
+      "packsLoading": "カタログを読み込み中…"
     },
     "moveToApplications": {
       "title": "ランチャーを「アプリケーション」に移動しますか？",
@@ -8529,7 +8534,7 @@
         "rateSaver": "現在60 Hz：バッテリー節約中",
         "ratePhone": "現在{hz} Hz：スマホが自動で決定しています",
         "rateHow": "有効にする方法",
-        "rateHowLead": "ランチャーはスマホに{asked} Hzを要求していますが、ゲームは{now}のままになっています。スマホ本体の設定で変更できます：",
+        "rateHowLead": "ランチャーはスマホに{asked} Hzを要求していますが、スマホ側でゲームを{now}に制限しています。スマホ本体の設定で変更できます：",
         "rateHowStepOpen": "下のボタンで画面設定を開いてください。",
         "rateHowStepFind": "「{setting}」を探してください。",
         "rateHowStepChoose": "「{choice}」を選んで、ゲームに戻ってください。",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "大",
         "pointerSpeed": "ポインターの速度（%）",
         "pointerSnap": "スロットに吸着",
-        "pointerHint": "指を滑らせるとポインターが動きます。タップでクリック、長押しでアイテムをつかみます"
+        "pointerHint": "指を滑らせるとポインターが動きます。タップでクリック、長押しでアイテムをつかみます",
+        "captions": "ボタンのラベル"
       },
       "phoneGamepad": {
         "title": "ゲームパッド",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "このランチャーは、ランチャーと同じ場所にある launcher-data フォルダーにデータを保存します。\nユーザーごとのデータフォルダーを再び使うには、このファイルを削除してください。\n",
         "diagnosticsReadme": "ランチャーの診断データ\n\nアーカイブに含まれるもの:\n- summary.json: ランチャーのバージョン、OS、設定、インスタンスのバージョンと状態、\n  最近の操作と起動の結果、ストレージに関する通知、アカウントの状態（プロフィールデータは含みません）。\n- jobs.json: インストールと修復の結果（処理計画やファイル一覧は含みません）。\n- runs/{run}/output*.log: 最近の起動時にランチャーが記録したゲームの出力。\n  クラッシュした場合は diagnosis.json（原因の説明）、crash-report.txt と\n  jvm-error.log（個人情報などを伏せたゲームのクラッシュファイルのコピー）も含みます。\n- launcher.log: ランチャー自体のログの末尾。\n- launcher-crashes/*.json: ランチャー自体の不具合（エラー、フリーズ、異常終了）。\n\n含まれないもの: アカウントの記録、ログイントークン、起動引数ファイル、インストールの記録、\nワールド、スクリーンショット、ゲームの設定、その他ゲームフォルダー内のファイル。\nホームフォルダーとランチャーのデータフォルダーのパスは短縮され、トークンと思われる値は\n{redacted} に置き換えられています。共有する前にファイルの内容を確認してください。\n"
+      },
+      "customJava": {
+        "title": "このJavaを実行しますか？",
+        "intro": "「{name}」をプレイするたびに、ランチャーがこのプログラムを実行します。",
+        "warning": "このパスを入力したのが自分でない場合は、「キャンセル」を押してください。",
+        "run": "実行",
+        "cancel": "キャンセル"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "1 GBを超えるワールドを転送するには、スマートフォンとパソコンを同じWi-Fiに接続する必要があります。ワールドのチェックを外すか、同じWi-Fiに接続してコードをもう一度スキャンしてください。",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "友だちとワールドで遊ぶには、Minecraftを購入したMicrosoftアカウントが必要です。そのアカウントで一度ランチャーにサインインしてください。",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Minecraft {version}では、{loader}のModを使ったワールドはまだ利用できません。",
-    "Write a bit more. Your message needs at least 20 characters.": "もう少し詳しく書いてください。メッセージには20文字以上必要です。",
     "Enter the program’s full path, or just its name if it’s on PATH.": "プログラムのフルパスを入力してください。PATHに登録されている場合は、名前だけでも指定できます。",
     "Writing a cache file": "キャッシュファイルを書き込み中",
     "Writing the modpack": "Modパックを書き込み中",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "スマートフォンでは利用できません。",
     "This isn’t a supported transaction link.": "この取引リンクには対応していません。",
     "This isn’t a supported video link.": "この動画リンクには対応していません。",
-    "Writing the backup": "バックアップを書き込み中"
+    "Writing the backup": "バックアップを書き込み中",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "このJavaはインスタンスのフォルダー内にあるため、ゲームによって書き換えられる可能性があります。別の場所にあるJavaを選んでください。",
+    "This Java wasn’t started.": "このJavaは起動されていません。",
+    "Write a few words first.": "まずはひと言入力してください。"
   }
 }

@@ -748,7 +748,7 @@ fn sides_come_from_the_jar_then_the_catalog() {
     let jar = |name: &str, bytes: &[u8]| {
         let path = dir.path().join(name);
         fs::write(&path, bytes).unwrap();
-        jar_side(&path)
+        jar_side(fs::File::open(&path).unwrap())
     };
     assert_eq!(
         jar("a.jar", &fabric_jar("a", Some("client"))),
@@ -1157,4 +1157,42 @@ async fn an_installations_room_pack_is_written_from_its_own_mods_only() {
     }
     // Nothing but the archive is left in the folder.
     assert_eq!(names(&dir).len(), 1);
+}
+
+/// A mod the game swapped for a link or a pipe after the build: the store
+/// copies nothing from outside and does not wait on the pipe.
+#[cfg(unix)]
+#[tokio::test]
+async fn a_source_swapped_after_the_build_is_not_copied() {
+    for pipe in [false, true] {
+        let s = setup();
+        let world = made(&s);
+        let built = build(
+            &s.catalog,
+            &HashSet::new(),
+            &s.game,
+            &fabric(),
+            Settings::Kept,
+        )
+        .await
+        .unwrap();
+        let outside = s.game.parent().unwrap().join("outside.jar");
+        std::fs::write(&outside, fabric_jar("fabric-api", Some("*"))).unwrap();
+        let jar = s.game.join("mods/fabric-api.jar");
+        std::fs::remove_file(&jar).unwrap();
+        if pipe {
+            let made = std::process::Command::new("mkfifo")
+                .arg(&jar)
+                .status()
+                .unwrap();
+            assert!(made.success());
+        } else {
+            std::os::unix::fs::symlink(&outside, &jar).unwrap();
+        }
+        let started = std::time::Instant::now();
+        assert!(store(&s.root, &world, built).is_err());
+        assert!(started.elapsed() < std::time::Duration::from_secs(5));
+        let sha256 = sha256_of(&fabric_jar("fabric-api", Some("*")));
+        assert!(!s.root.world_pack_dir(world.id).join(sha256).exists());
+    }
 }

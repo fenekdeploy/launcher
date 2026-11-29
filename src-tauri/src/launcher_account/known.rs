@@ -15,7 +15,7 @@ use crate::auth::vault::SecretStore;
 use crate::secrets::SecretString;
 
 /// The password store's entry holding the kept keys.
-pub(super) const KEPT_KEY: &str = "known-devices";
+pub(crate) const KEPT_KEY: &str = "known-devices";
 /// Accounts one device keeps a key for.
 pub(super) const KEPT_MAX: usize = 4;
 /// Devices "Account protection" shows at most.

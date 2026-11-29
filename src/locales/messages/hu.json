@@ -45,7 +45,9 @@
       "menu": "Menü",
       "closeMenu": "Menü bezárása",
       "screens": "Szakaszok",
-      "back": "Vissza"
+      "back": "Vissza",
+      "discord": "Discord",
+      "discordLine": "Csevegés és segítség"
     },
     "earn": {
       "title": "Pénzkeresés",
@@ -3046,7 +3048,8 @@
       "allMine": "Összes visszajelzésem",
       "fresh": "Új",
       "retry": "Újra",
-      "privacy": "A visszajelzéseddel együtt megkapjuk a Launcher verzióját, az operációs rendszeredet és a nyelvi beállításodat. A visszajelzést 180 napig, a fájlokat 90 napig őrizzük meg."
+      "privacy": "A visszajelzéseddel együtt megkapjuk a Launcher verzióját, az operációs rendszeredet és a nyelvi beállításodat. A visszajelzést 180 napig, a fájlokat 90 napig őrizzük meg.",
+      "needWords": "Előbb írjon pár szót."
     },
     "deleteInstance": {
       "delete": "Telepítés törlése",
@@ -3922,7 +3925,8 @@
       "fonts": "Betűtípusok: Public Sans, Golos Text és Noto Sans, SIL Open Font License 1.1 licenccel",
       "gameLicenses": "A játék programkönyvtárainak licencei ezen a telefonon",
       "gameVersions": "Verziók és forráskódok",
-      "versionLine": "Verzió: {version}, {profile, select, debug {hibakeresési változat} other {kiadási változat}}"
+      "versionLine": "Verzió: {version}, {profile, select, debug {hibakeresési változat} other {kiadási változat}}",
+      "discord": "Discordunk"
     },
     "foundation": {
       "body": "Telepítheted, javíthatod és elindíthatod a játékot. Microsoft-fiók nélkül a Minecraft demóverziója indul el, akkor is, ha be vagy jelentkezve a Launcher-fiókodba."
@@ -7760,7 +7764,8 @@
       },
       "legal": "A Launcher használatával elfogadod az alábbiakat:",
       "terms": "Felhasználási feltételek",
-      "privacy": "Adatvédelmi tájékoztató"
+      "privacy": "Adatvédelmi tájékoztató",
+      "packsLoading": "Katalógus betöltése…"
     },
     "moveToApplications": {
       "title": "Launcher áthelyezése az Alkalmazásokba?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Nagy",
         "pointerSpeed": "Mutató sebessége, %",
         "pointerSnap": "Cellákhoz igazítás",
-        "pointerHint": "Húzza az ujját, és a mutató követi. Érintés: kattintás, nyomva tartás: felvétel"
+        "pointerHint": "Húzza az ujját, és a mutató követi. Érintés: kattintás, nyomva tartás: felvétel",
+        "captions": "Gombfeliratok"
       },
       "phoneGamepad": {
         "title": "Kontroller",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Ez a Launcher a mellette található launcher-data mappában tárolja az adatait.\nTörölje ezt a fájlt, ha ismét a felhasználói adatmappát szeretné használni.\n",
         "diagnosticsReadme": "A Launcher exportált diagnosztikai adatai\n\nAz archívum tartalma:\n- summary.json: a Launcher verziója, az operációs rendszer, a beállítások, a telepítések verziói és állapota,\n  a legutóbbi műveletek és indítások eredményei, a tárhely értesítései, a fiókok állapota (profiladatok nélkül).\n- jobs.json: a telepítések és javítások eredményei (tervek és fájllisták nélkül).\n- runs/{run}/output*.log: a játék legutóbbi indításai során keletkezett, a Launcher által rögzített kimenet;\n  összeomlás után a diagnosis.json (a hiba magyarázata), a crash-report.txt és a\n  jvm-error.log is (a játék összeomlási fájljainak személyes adatoktól megtisztított másolatai).\n- launcher.log: a Launcher saját naplójának vége.\n- launcher-crashes/*.json: a Launcher saját hibái (hibák, lefagyások, rendellenes leállások).\n\nSoha nem kerülnek bele: fiókadatok, bejelentkezési tokenek, indítási argumentumokat tartalmazó fájlok,\ntelepítési nyilvántartások, világok, képernyőképek, játékbeállítások és a játékmappák egyéb fájljai.\nA saját mappa és a Launcher adatmappájának elérési útja rövidítve szerepel; a tokenszerű értékek\nhelyére {redacted} kerül. Megosztás előtt ellenőrizze a fájlokat.\n"
+      },
+      "customJava": {
+        "title": "Futtatja ezt a Javát?",
+        "intro": "A Launcher a(z) „{name}” minden indításakor ezt a programot futtatja.",
+        "warning": "Ha nem Ön adta meg ezt az elérési utat, kattintson a Mégse gombra.",
+        "run": "Futtatás",
+        "cancel": "Mégse"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Az 1 GB-nál nagyobb világok csak akkor vihetők át, ha a telefon és a számítógép ugyanazon a Wi-Fi-hálózaton van. Vedd ki a pipát a világ mellől, vagy csatlakozz ugyanahhoz a Wi-Fi-hálózathoz, és olvasd be újra a kódot.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "A barátokkal közös világokhoz olyan Microsoft-fiók kell, amellyel megvetted a Minecraftot. Jelentkezz be vele egyszer a Launcherben.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "A(z) {loader} modokat használó világok még nem érhetők el a Minecraft {version} verziójához.",
-    "Write a bit more. Your message needs at least 20 characters.": "Írj egy kicsit bővebben: az üzenetnek legalább 20 karakterből kell állnia.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Add meg a program teljes elérési útját, vagy csak a nevét, ha szerepel a PATH-ban.",
     "Writing a cache file": "Gyorsítótárfájl írása",
     "Writing the modpack": "Modcsomag írása",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "Ez telefonon nem érhető el.",
     "This isn’t a supported transaction link.": "Ez a tranzakcióhivatkozás nem támogatott.",
     "This isn’t a supported video link.": "Ez a videóhivatkozás nem támogatott.",
-    "Writing the backup": "Biztonsági mentés írása"
+    "Writing the backup": "Biztonsági mentés írása",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Ez a Java egy telepítés mappájában van, ahol a játék módosíthatja. Válassz másik helyen lévő Javát.",
+    "This Java wasn’t started.": "Ezt a Javát nem indították el.",
+    "Write a few words first.": "Előbb írjon néhány szót."
   }
 }

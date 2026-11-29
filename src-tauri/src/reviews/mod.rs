@@ -28,7 +28,7 @@ use crate::storage::paths::DataRoot;
 fn base() -> String {
     crate::routes::base(crate::routes::Service::Reviews)
 }
-pub const MIN_MESSAGE_CHARS: usize = 20;
+pub const MIN_MESSAGE_CHARS: usize = 3;
 pub const MAX_MESSAGE_CHARS: usize = 5000;
 /// A short subject the player gives the review ("Crash with shaders").
 pub const MAX_SUBJECT_CHARS: usize = 80;
@@ -605,9 +605,7 @@ impl Reviews {
         let message = draft.message.trim();
         let chars = message.chars().count();
         if chars < MIN_MESSAGE_CHARS {
-            return Err(LauncherError::invalid_input(
-                "Write a bit more. Your message needs at least 20 characters.",
-            ));
+            return Err(LauncherError::invalid_input("Write a few words first."));
         }
         if chars > MAX_MESSAGE_CHARS {
             return Err(LauncherError::invalid_input(

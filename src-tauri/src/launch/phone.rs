@@ -256,6 +256,9 @@ pub struct TouchWords {
     /// unit and decimal mark, why the game lags (the phone is hot, short of memory, or
     /// the game is too heavy for it) and the key that lowers the game's resolution.
     pub show_fps: &'static str,
+    /// The switch that keeps every control's name under it in the world; on by itself in
+    /// the first games.
+    pub captions: &'static str,
     pub gigabytes: &'static str,
     pub decimal: &'static str,
     pub fps_hot: &'static str,
@@ -490,6 +493,7 @@ impl TouchWords {
             back: t("phoneEditor.back"),
             play: t("phoneEditor.play"),
             show_fps: t("phoneSettings.showFps"),
+            captions: t("phoneSettings.captions"),
             gigabytes: t("phoneSettings.gigabytes"),
             decimal: t("phoneSettings.decimal"),
             fps_hot: t("phoneSettings.fpsHot"),
@@ -2354,6 +2358,7 @@ mod tests {
                 "back",
                 "play",
                 "showFps",
+                "captions",
                 "gigabytes",
                 "decimal",
                 "fpsHot",
@@ -2384,6 +2389,7 @@ mod tests {
             );
             for word in [
                 words.show_fps,
+                words.captions,
                 words.gigabytes,
                 words.lower_resolution,
                 words.starting,

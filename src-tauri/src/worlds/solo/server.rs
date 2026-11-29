@@ -247,13 +247,8 @@ impl WorldServer for SoloServer {
         // Files another account played under this nick stay with it.
         if let Some((game, save, record)) = &self.players {
             // The game may write in its save: a link there is refused, not followed.
-            if !crate::worlds::players::plain_save(game, save) {
-                return Err(crate::error::LauncherError::invalid_input(
-                    "The world’s player files aren’t in a regular folder.",
-                ));
-            }
             let now = chrono::Utc::now().timestamp();
-            crate::worlds::players::admitted_in(save, record, account, nick, now)?;
+            crate::worlds::players::admitted_in(game, save, record, account, nick, now)?;
         }
         self.wait_for_mod();
         (self.on_guest)();

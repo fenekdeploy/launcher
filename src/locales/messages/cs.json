@@ -45,7 +45,9 @@
       "menu": "Menu",
       "closeMenu": "Zavřít menu",
       "screens": "Sekce",
-      "back": "Zpět"
+      "back": "Zpět",
+      "discord": "Discord",
+      "discordLine": "Chat a pomoc"
     },
     "earn": {
       "title": "Výdělek",
@@ -3046,7 +3048,8 @@
       "allMine": "Všechny moje podněty",
       "fresh": "Nový",
       "retry": "Zkusit znovu",
-      "privacy": "S podnětem nám odešleš i verzi launcheru, svůj operační systém a jazyk. Podnět uchováváme 180 dní, soubory 90 dní."
+      "privacy": "S podnětem nám odešleš i verzi launcheru, svůj operační systém a jazyk. Podnět uchováváme 180 dní, soubory 90 dní.",
+      "needWords": "Nejdřív napište pár slov."
     },
     "deleteInstance": {
       "delete": "Odstranit instalaci",
@@ -3922,7 +3925,8 @@
       "fonts": "Písma: Public Sans, Golos Text a Noto Sans, pod licencí SIL Open Font License 1.1",
       "gameLicenses": "Licence herních knihoven v tomto telefonu",
       "gameVersions": "Verze a zdrojové kódy",
-      "versionLine": "Verze {version}, {profile, select, debug {ladicí sestavení} other {produkční sestavení}}"
+      "versionLine": "Verze {version}, {profile, select, debug {ladicí sestavení} other {produkční sestavení}}",
+      "discord": "Náš Discord"
     },
     "foundation": {
       "body": "Můžeš instalovat, opravovat a spouštět hru. Bez účtu Microsoft se spustí demoverze Minecraftu, i když se přihlásíš k účtu Launcheru."
@@ -7760,7 +7764,8 @@
       },
       "legal": "Používáním Launcheru přijímáš:",
       "terms": "Podmínky použití",
-      "privacy": "Zásady ochrany osobních údajů"
+      "privacy": "Zásady ochrany osobních údajů",
+      "packsLoading": "Načítání katalogu…"
     },
     "moveToApplications": {
       "title": "Přesunout launcher do Aplikací?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Velký",
         "pointerSpeed": "Rychlost ukazatele, %",
         "pointerSnap": "Přichytávat k políčkům",
-        "pointerHint": "Posouvejte prst a ukazatel ho bude následovat. Klepnutím kliknete, podržením uchopíte"
+        "pointerHint": "Posouvejte prst a ukazatel ho bude následovat. Klepnutím kliknete, podržením uchopíte",
+        "captions": "Popisky tlačítek"
       },
       "phoneGamepad": {
         "title": "Gamepad",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Tento launcher ukládá svá data do složky launcher-data vedle sebe.\nPokud chcete znovu používat složku s daty uživatele, smažte tento soubor.\n",
         "diagnosticsReadme": "Export diagnostiky launcheru\n\nArchiv obsahuje:\n- summary.json: verzi launcheru, operační systém, nastavení, verze a stav instalací,\n  výsledky posledních operací a spuštění, upozornění úložiště, stav účtů (bez údajů z profilu).\n- jobs.json: výsledky instalací a oprav (bez plánů a seznamů souborů).\n- runs/{run}/output*.log: výstup hry zaznamenaný launcherem při posledních spuštěních;\n  po pádu také diagnosis.json (vysvětlení), crash-report.txt a\n  jvm-error.log (kopie souborů se záznamem pádu hry s odstraněnými citlivými údaji).\n- launcher.log: konec vlastního protokolu launcheru.\n- launcher-crashes/*.json: selhání samotného launcheru (chyby, zamrznutí, neočekávaná ukončení).\n\nNikdy neobsahuje: záznamy účtů, přihlašovací tokeny, soubory s argumenty spuštění,\nzáznamy instalací, světy, snímky obrazovky, nastavení hry ani žádné jiné soubory ze složek hry.\nCesty k domovské složce a složce s daty launcheru jsou zkrácené. Hodnoty připomínající tokeny\njsou nahrazeny textem {redacted}. Před odesláním soubory zkontrolujte.\n"
+      },
+      "customJava": {
+        "title": "Spouštět tuto Javu?",
+        "intro": "Launcher bude tento program spouštět pokaždé, když budete hrát „{name}“.",
+        "warning": "Pokud jste tuto cestu nezadali vy, klikněte na „Storno“.",
+        "run": "Spouštět",
+        "cancel": "Storno"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Světy větší než 1 GB lze přenést jen tehdy, když jsou telefon i počítač ve stejné síti Wi-Fi. Zruš zaškrtnutí světa, nebo se připoj ke stejné síti Wi-Fi a znovu naskenuj kód.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Pro světy s přáteli potřebuješ účet Microsoft se zakoupeným Minecraftem. Přihlas se s ním jednou v Launcheru.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Světy s mody {loader} zatím nejsou pro Minecraft {version} dostupné.",
-    "Write a bit more. Your message needs at least 20 characters.": "Napiš trochu víc: zpráva musí mít alespoň 20 znaků.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Zadej úplnou cestu k programu, nebo jen jeho název, pokud je v PATH.",
     "Writing a cache file": "Zápis souboru mezipaměti",
     "Writing the modpack": "Zápis modpacku",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "Na telefonu tato funkce není dostupná.",
     "This isn’t a supported transaction link.": "Tento odkaz na transakci není podporován.",
     "This isn’t a supported video link.": "Tento odkaz na video není podporován.",
-    "Writing the backup": "Zápis zálohy"
+    "Writing the backup": "Zápis zálohy",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Tato Java je ve složce instalace, kde ji hra může nahradit jinou. Vyberte Javu z jiného umístění.",
+    "This Java wasn’t started.": "Tato Java nebyla spuštěna.",
+    "Write a few words first.": "Nejdřív napište pár slov."
   }
 }

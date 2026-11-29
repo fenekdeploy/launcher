@@ -21,7 +21,15 @@ public final class SafeLine {
     /** Set by the hook of addMessage(Component), whose line is the server's or the game's. */
     private static boolean system;
 
+    /** The game's own screenshot line with its words ({@link ShotLine}): passed as it is. */
+    private static Component kept;
+
     private SafeLine() {}
+
+    /** The next line is the game's own screenshot line: the game's thread only. */
+    static void keep(Component line) {
+        kept = line;
+    }
 
     /** The next line comes from addMessage(Component): the game's thread only. */
     public static void systemNext() {
@@ -72,6 +80,11 @@ public final class SafeLine {
             if (message == null || !ChatGuard.on()) {
                 return message;
             }
+            if (message == kept) {
+                // Its file's name and the two words are the game's and ours; its link opens the picture.
+                kept = null;
+                return message;
+            }
             Minecraft mc = Minecraft.getInstance();
             String language = mc.options.languageCode;
             if (message.getContents() instanceof TranslatableContents translatable) {
@@ -109,9 +122,11 @@ public final class SafeLine {
         Object[] args = translatable.getArgs();
         Object[] changed = args.clone();
         boolean any = false;
+        String[] texts = new String[args.length];
         for (int i = 0; i < args.length; i++) {
             Object arg = args[i];
-            ChatGuard.Result result = ChatGuard.check(arg instanceof Component c ? c.getString() : String.valueOf(arg), language);
+            texts[i] = arg instanceof Component c ? c.getString() : String.valueOf(arg);
+            ChatGuard.Result result = ChatGuard.check(texts[i], language);
             if (result.kind == ChatGuard.Kind.HIDDEN) {
                 return hidden(result.text);
             }
@@ -120,13 +135,21 @@ public final class SafeLine {
                 any = true;
             }
         }
+        // Words split between the arguments are read together too.
+        ChatGuard.Result whole = ChatGuard.check(String.join(" ", texts), language);
+        if (whole.kind == ChatGuard.Kind.HIDDEN) {
+            return hidden(whole.text);
+        }
+        if (whole.kind == ChatGuard.Kind.CHANGED && !any) {
+            return Component.literal(whole.text);
+        }
         if (!any && !unsafe(message.getStyle())) {
             return message;
         }
-        // The line's own web link and hover, a server's choice, are never kept.
+        // The line's own click, hover and shift-click text, a server's choice, are never kept.
         MutableComponent line = Component.translatable(translatable.getKey(), changed);
         Style style = message.getStyle() == null ? Style.EMPTY : message.getStyle();
-        return line.setStyle(style.withClickEvent(null).withHoverEvent(null));
+        return line.setStyle(style.withClickEvent(null).withHoverEvent(null).withInsertion(null));
     }
 
     private static Component hidden(String text) {
@@ -134,9 +157,8 @@ public final class SafeLine {
     }
 
     /**
-     * Whether a click anywhere on the line does more than put a command in the chat box (a web
-     * page, a command run, a copy), or a pointer over it shows anything: what a click or a
-     * hover carries is never checked, so such a part is not kept.
+     * Whether any part of the line has a click, a hover or a shift-click text: what they carry
+     * is never checked, so such a part is not kept.
      */
     private static boolean unsafe(Component component) {
         return unsafe(component, 0);
@@ -165,9 +187,9 @@ public final class SafeLine {
         return false;
     }
 
-    /** Whether this part's own click does more than suggest a command, or it has a hover. */
+    /** Whether this part has its own click, hover or shift-click text. */
     private static boolean unsafe(Style style) {
-        return style != null && (style.getClickEvent() != null && style.getClickEvent().getAction() != ClickEvent.Action.SUGGEST_COMMAND
-                || style.getHoverEvent() != null);
+        return style != null
+                && (style.getClickEvent() != null || style.getHoverEvent() != null || style.getInsertion() != null);
     }
 }

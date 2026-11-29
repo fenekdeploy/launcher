@@ -45,7 +45,9 @@
       "menu": "เมนู",
       "closeMenu": "ปิดเมนู",
       "screens": "หมวดหมู่",
-      "back": "ย้อนกลับ"
+      "back": "ย้อนกลับ",
+      "discord": "Discord",
+      "discordLine": "แชตและความช่วยเหลือ"
     },
     "earn": {
       "title": "หารายได้",
@@ -3046,7 +3048,8 @@
       "answerQuote": "คำตอบ: “{reply}”",
       "allMine": "รีวิวทั้งหมดของฉัน",
       "fresh": "ใหม่",
-      "retry": "ลองอีกครั้ง"
+      "retry": "ลองอีกครั้ง",
+      "needWords": "เขียนสักนิดก่อนนะ"
     },
     "deleteInstance": {
       "delete": "ลบการติดตั้ง",
@@ -3922,7 +3925,8 @@
       "fonts": "แบบอักษร: Public Sans, Golos Text และ Noto Sans ภายใต้สัญญาอนุญาต SIL Open Font License 1.1",
       "gameLicenses": "สัญญาอนุญาตของไลบรารีเกมในโทรศัพท์นี้",
       "gameVersions": "เวอร์ชันและซอร์สโค้ด",
-      "versionLine": "เวอร์ชัน {version}, {profile, select, debug {รุ่นดีบัก} other {รุ่นเผยแพร่}}"
+      "versionLine": "เวอร์ชัน {version}, {profile, select, debug {รุ่นดีบัก} other {รุ่นเผยแพร่}}",
+      "discord": "Discord ของเรา"
     },
     "foundation": {
       "body": "คุณสามารถติดตั้ง ซ่อมแซม และเปิดเกมได้ หากไม่มีบัญชี Microsoft เกมจะเปิดเป็น Minecraft เวอร์ชันสาธิต แม้จะลงชื่อเข้าใช้บัญชีลอนเชอร์แล้วก็ตาม"
@@ -7760,7 +7764,8 @@
       },
       "legal": "เมื่อใช้ลอนเชอร์ ถือว่าคุณยอมรับ:",
       "terms": "ข้อกำหนดการใช้งาน",
-      "privacy": "นโยบายความเป็นส่วนตัว"
+      "privacy": "นโยบายความเป็นส่วนตัว",
+      "packsLoading": "กำลังโหลดแค็ตตาล็อก…"
     },
     "moveToApplications": {
       "title": "ย้ายลอนเชอร์ไปที่แอปพลิเคชันไหม?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "ใหญ่",
         "pointerSpeed": "ความเร็วตัวชี้, %",
         "pointerSnap": "ดูดตัวชี้เข้าช่อง",
-        "pointerHint": "เลื่อนนิ้วแล้วตัวชี้จะขยับตาม แตะเพื่อคลิก กดค้างเพื่อหยิบ"
+        "pointerHint": "เลื่อนนิ้วแล้วตัวชี้จะขยับตาม แตะเพื่อคลิก กดค้างเพื่อหยิบ",
+        "captions": "ข้อความบนปุ่ม"
       },
       "phoneGamepad": {
         "title": "เกมแพด",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "ลอนเชอร์นี้เก็บข้อมูลไว้ในโฟลเดอร์ launcher-data ที่อยู่ข้างตัวลอนเชอร์\nลบไฟล์นี้เพื่อกลับไปใช้โฟลเดอร์ข้อมูลของผู้ใช้อีกครั้ง\n",
         "diagnosticsReadme": "ข้อมูลวินิจฉัยลอนเชอร์ที่ส่งออก\n\nภายในไฟล์บีบอัดประกอบด้วย:\n- summary.json: เวอร์ชันลอนเชอร์ ระบบปฏิบัติการ การตั้งค่า เวอร์ชันและสถานะของการติดตั้ง\n  ผลการทำงานและการเปิดเกมล่าสุด การแจ้งเตือนพื้นที่จัดเก็บ และสถานะบัญชี (ไม่มีข้อมูลโปรไฟล์)\n- jobs.json: ผลการติดตั้งและซ่อมแซม (ไม่มีแผนงานหรือรายการไฟล์)\n- runs/{run}/output*.log: ข้อความจากเกมที่ลอนเชอร์บันทึกไว้ในการเปิดเกมครั้งล่าสุด ๆ\n  หากเกมแครช จะมี diagnosis.json (คำอธิบาย), crash-report.txt และ\n  jvm-error.log (สำเนาไฟล์รายงานเกมแครชที่ปกปิดข้อมูลส่วนตัวแล้ว) รวมอยู่ด้วย\n- launcher.log: ส่วนท้ายของบันทึกการทำงานของลอนเชอร์เอง\n- launcher-crashes/*.json: ปัญหาของตัวลอนเชอร์เอง (ข้อผิดพลาด อาการค้าง และการปิดอย่างผิดปกติ)\n\nข้อมูลที่ไม่รวมอยู่ด้วยแน่นอน: บันทึกบัญชี โทเค็นเข้าสู่ระบบ ไฟล์อาร์กิวเมนต์การเปิดเกม บันทึกการติดตั้ง\nโลก ภาพหน้าจอ การตั้งค่าเกม และไฟล์อื่น ๆ ทั้งหมดจากโฟลเดอร์เกม\nพาธโฟลเดอร์ผู้ใช้และโฟลเดอร์ข้อมูลลอนเชอร์จะถูกย่อให้สั้นลง ส่วนค่าที่ดูเหมือนโทเค็นจะถูกแทนที่ด้วย\n{redacted} โปรดตรวจสอบไฟล์ก่อนแชร์\n"
+      },
+      "customJava": {
+        "title": "เรียกใช้ Java นี้ไหม?",
+        "intro": "ลอนเชอร์จะเรียกใช้โปรแกรมนี้ทุกครั้งที่คุณเล่น «{name}»",
+        "warning": "ถ้าคุณไม่ได้กรอกพาธนี้เอง ให้กด «ยกเลิก»",
+        "run": "เรียกใช้",
+        "cancel": "ยกเลิก"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "ย้ายโลกที่ใหญ่กว่า 1 GB ได้เฉพาะเมื่อโทรศัพท์และคอมพิวเตอร์เชื่อมต่อ Wi-Fi เครือข่ายเดียวกัน นำเครื่องหมายถูกออกจากโลกนั้น หรือเชื่อมต่อ Wi-Fi เครือข่ายเดียวกันแล้วสแกนโค้ดอีกครั้ง",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "การเล่นโลกกับเพื่อนต้องใช้บัญชี Microsoft ที่ซื้อ Minecraft แล้ว ให้ลงชื่อเข้าใช้บัญชีนั้นในลอนเชอร์หนึ่งครั้ง",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "ยังใช้โลกที่มีมอด {loader} กับ Minecraft {version} ไม่ได้",
-    "Write a bit more. Your message needs at least 20 characters.": "เขียนเพิ่มอีกนิด ข้อความต้องมีอย่างน้อย 20 ตัวอักษร",
     "Enter the program’s full path, or just its name if it’s on PATH.": "ใส่พาธแบบเต็มของโปรแกรม หรือใส่แค่ชื่อโปรแกรมหากอยู่ใน PATH",
     "Writing a cache file": "กำลังเขียนไฟล์แคช",
     "Writing the modpack": "กำลังเขียนมอดแพ็ก",
@@ -9659,6 +9671,9 @@
     "Copying a file of the installation": "กำลังคัดลอกไฟล์ของการติดตั้ง",
     "Copying the installation's settings": "กำลังคัดลอกการตั้งค่าของการติดตั้ง",
     "Copying the jar mods": "กำลังคัดลอกมอด jar",
-    "Copying the world": "กำลังคัดลอกโลก"
+    "Copying the world": "กำลังคัดลอกโลก",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Java ตัวนี้อยู่ในโฟลเดอร์การติดตั้ง ซึ่งเกมอาจเปลี่ยนแทนที่ได้ เลือก Java จากที่อื่น",
+    "This Java wasn’t started.": "ยังไม่ได้เริ่ม Java ตัวนี้",
+    "Write a few words first.": "พิมพ์สักสองสามคำก่อน"
   }
 }

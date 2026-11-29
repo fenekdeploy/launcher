@@ -115,12 +115,19 @@ pub fn abi() -> Option<u32> {
     u32::try_from(version).ok().filter(|v| *v >= 1)
 }
 
+/// The walls mount a new procfs on `/proc` in the game ([`crate::walls`]): a rule on the
+/// launcher's `/proc` does not reach into it, so the child adds the same rule again on
+/// what it then finds there.
+const PROC: &[u8] = b"/proc\0";
+
 /// A ruleset ready for one child process.
 #[derive(Debug)]
 pub struct Prepared {
     ruleset: OwnedFd,
     abi: u32,
     network_closed: bool,
+    /// The rights of the rule on `/proc`, added again in the child; 0 for none.
+    proc_rights: u64,
 }
 
 impl Prepared {
@@ -137,11 +144,31 @@ impl Prepared {
     /// The child takes the rules before `exec`; they hold for everything it starts.
     pub fn apply_to(self, command: &mut Command) {
         let ruleset = self.ruleset;
+        let proc_rights = self.proc_rights;
         let take = move || {
-            // SAFETY: plain system calls on integers and a descriptor this closure owns;
-            // failure is reported by -1. Nothing is allocated.
+            // SAFETY: plain system calls on integers, a static C string and a descriptor
+            // this closure owns; failure is reported by -1. Nothing is allocated.
             #[allow(unsafe_code)]
             let done = unsafe {
+                if proc_rights != 0 {
+                    // The rule on the launcher's /proc stays: where the child found no
+                    // new one, the same rule is only added twice.
+                    let fd = libc::open(PROC.as_ptr().cast(), libc::O_PATH | libc::O_CLOEXEC);
+                    if fd >= 0 {
+                        let attr = PathBeneathAttr {
+                            allowed_access: proc_rights,
+                            parent_fd: fd,
+                        };
+                        libc::syscall(
+                            libc::SYS_landlock_add_rule,
+                            ruleset.as_raw_fd(),
+                            RULE_PATH_BENEATH,
+                            &raw const attr,
+                            0u32,
+                        );
+                        libc::close(fd);
+                    }
+                }
                 libc::prctl(libc::PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) == 0
                     && libc::syscall(libc::SYS_landlock_restrict_self, ruleset.as_raw_fd(), 0u32)
                         == 0
@@ -201,13 +228,18 @@ pub fn prepare(rules: &Rules) -> io::Result<Option<Prepared>> {
     // SAFETY: the kernel just returned this descriptor and nothing else owns it.
     #[allow(unsafe_code)]
     let ruleset = unsafe { OwnedFd::from_raw_fd(fd) };
+    let mut proc_rights = 0;
     for (path, access) in &rules.paths {
         add_path(&ruleset, path, wanted(*access) & handled)?;
+        if path.as_os_str().as_encoded_bytes() == &PROC[..PROC.len() - 1] {
+            proc_rights |= wanted(*access) & handled;
+        }
     }
     Ok(Some(Prepared {
         ruleset,
         abi,
         network_closed,
+        proc_rights,
     }))
 }
 

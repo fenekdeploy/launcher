@@ -213,6 +213,8 @@ fn computer<R: Runtime>(app: &AppHandle<R>) -> Computer {
                 let instance = state
                     .instance(id)
                     .ok_or_else(LauncherError::instance_not_found)?;
+                // Not while its game runs: the files would change as they are summed.
+                state.activity().ensure_instance_idle(id)?;
                 let computer = device_name();
                 tokio::task::spawn_blocking(move || {
                     manifest::offer(
@@ -270,31 +272,48 @@ fn computer<R: Runtime>(app: &AppHandle<R>) -> Computer {
                 Box::pin(async move {
                     let state = app.state::<AppState>();
                     let root = state.data_root().ok_or(Problem::Disk)?;
+                    let instance = state.instance(id).ok_or(Problem::Disk)?;
                     let game = root.game_dir(id);
                     let console = state.console();
-                    // Its own world goes to the backups first; no game
-                    // may run it, which the backup's permit checks.
-                    if game.join("saves").join(&world).exists() {
-                        let backed = {
-                            let (app, world) = (app.clone(), world.clone());
-                            tokio::task::spawn_blocking(move || {
-                                crate::backup::create(
-                                    &app.state::<AppState>(),
-                                    id,
-                                    Scope::World { name: world },
-                                    Reason::BeforePhoneWorld,
-                                )
-                            })
-                            .await
-                        };
-                        if !matches!(backed, Ok(Ok(_))) {
-                            console.info("Taking a world from a phone stopped: no backup");
-                            return Err(Problem::Disk);
+                    // One permit from the backup to the last rename: no game may
+                    // start on the world while it is swapped.
+                    let Ok(permit) = state.activity().try_acquire(
+                        crate::storage::models::OperationKind::Restore,
+                        Some(id),
+                        uuid::Uuid::new_v4().to_string(),
+                    ) else {
+                        console
+                            .info("Taking a world from a phone stopped: the installation is busy");
+                        return Err(Problem::Disk);
+                    };
+                    state.announce_runs();
+                    let taken = async {
+                        // Its own world goes to the backups first.
+                        if game.join("saves").join(&world).exists() {
+                            let backed = {
+                                let (app, world, root) = (app.clone(), world.clone(), root.clone());
+                                tokio::task::spawn_blocking(move || {
+                                    crate::backup::create_locked(
+                                        &app.state::<AppState>(),
+                                        &root,
+                                        &instance,
+                                        Scope::World { name: world },
+                                        Reason::BeforePhoneWorld,
+                                    )
+                                })
+                                .await
+                            };
+                            if !matches!(backed, Ok(Ok(_))) {
+                                console.info("Taking a world from a phone stopped: no backup");
+                                return Err(Problem::Disk);
+                            }
                         }
+                        let store = root.path().join(BACK_STORE);
+                        home::receive_world(session, &game, &world, &store, &cancel, tell).await
                     }
-                    let store = root.path().join(BACK_STORE);
-                    let taken =
-                        home::receive_world(session, &game, &world, &store, &cancel, tell).await;
+                    .await;
+                    drop(permit);
+                    state.announce_runs();
                     console.info(if taken.is_ok() {
                         "Took a world from a phone"
                     } else {

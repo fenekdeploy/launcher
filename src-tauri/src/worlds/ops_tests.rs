@@ -294,4 +294,30 @@ fn the_servers_list_is_read_bounded() {
     let big = format!("[{}]", vec![r#"{"name":"Eve"}"#; 20_000].join(","));
     std::fs::write(&file, big).unwrap();
     assert!(listed(&root, id).is_empty(), "too large");
+
+    // A server in the sandbox may put a link or a pipe in the file's place.
+    #[cfg(unix)]
+    {
+        std::fs::remove_file(&file).unwrap();
+        let elsewhere = tempfile::tempdir().unwrap();
+        let other = elsewhere.path().join("ops.json");
+        std::fs::write(&other, r#"[{"name":"Other"}]"#).unwrap();
+        std::os::unix::fs::symlink(&other, &file).unwrap();
+        assert!(listed(&root, id).is_empty(), "a link is not followed");
+        std::fs::remove_file(&file).unwrap();
+    }
+    #[cfg(target_os = "linux")]
+    {
+        rustix::fs::mknodat(
+            rustix::fs::CWD,
+            &file,
+            rustix::fs::FileType::Fifo,
+            rustix::fs::Mode::from_raw_mode(0o600),
+            0,
+        )
+        .unwrap();
+        let started = std::time::Instant::now();
+        assert!(listed(&root, id).is_empty(), "a pipe is not read");
+        assert!(started.elapsed() < std::time::Duration::from_secs(1));
+    }
 }

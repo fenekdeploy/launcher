@@ -284,3 +284,28 @@ fn the_friends_window_takes_the_shot_once_and_only_its_sending_counts_as_the_gam
         })
     );
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+fn a_pipe_as_the_request_or_answer_is_not_waited_on() {
+    let dir = tempfile::tempdir().unwrap();
+    let share = dir.path().join("share");
+    std::fs::create_dir(&share).unwrap();
+    for name in [ASK, DONE] {
+        rustix::fs::mkfifoat(
+            rustix::fs::CWD,
+            share.join(name),
+            rustix::fs::Mode::RUSR | rustix::fs::Mode::WUSR,
+        )
+        .unwrap();
+    }
+    assert_eq!(read_ask(&share), None);
+    assert_eq!(last_answered(&share), 0);
+    // Nor is a share folder that is a link.
+    let linked = dir.path().join("linked");
+    std::fs::remove_file(share.join(ASK)).unwrap();
+    std::fs::write(share.join(ASK), good()).unwrap();
+    std::os::unix::fs::symlink(&share, &linked).unwrap();
+    assert_eq!(read_ask(&linked), None);
+    assert!(read_ask(&share).is_some());
+}

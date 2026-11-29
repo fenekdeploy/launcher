@@ -24,15 +24,6 @@ use crate::reason;
 use crate::remove::{self, NSIS_UNINSTALLER};
 use crate::sys;
 
-/// The launcher's secrets in Windows' Credential Manager: `keyring` names them
-/// `<key>.<service>`, with the keys `msa-refresh:<profile>` (`src-tauri/src/auth`), the
-/// launcher account's `launcher-account-refresh` and the worlds' `worlds-device-key`
-/// Windows filters by a prefix only, so each is asked for on its own.
-const ACCOUNT_FILTERS: [&str; 3] = [
-    "msa-refresh:*",
-    "launcher-account-refresh.to.fenek.launcher",
-    "worlds-device-key.to.fenek.launcher",
-];
 const ACCOUNT_SUFFIX: &str = ".to.fenek.launcher";
 
 /// What stopped a removal.
@@ -243,7 +234,7 @@ pub fn erase(list: &[String]) -> bool {
 /// Removes the launcher's sign-ins and secrets from Credential Manager; how many.
 pub fn forget_accounts() -> u32 {
     let mut removed = 0;
-    for filter in ACCOUNT_FILTERS {
+    for filter in remove::ACCOUNT_FILTERS {
         // SAFETY: the list Windows gives is read within its bounds and freed once.
         let names: Vec<String> = unsafe {
             let mut count = 0u32;

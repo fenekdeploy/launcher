@@ -303,18 +303,16 @@ async fn serve_file(
     let place = sha256_text(&get.sha256)
         .then(|| offer.by_sum.get(&get.sha256))
         .flatten();
-    let Some((path, size)) = place else {
+    let Some((base, relative, size)) = place else {
         let _ = write_frame(&mut send, &not_found, MAX_SMALL).await;
         let _ = send.finish();
         return;
     };
-    // Not through a link that appeared since, not a file that changed.
-    let same = std::fs::symlink_metadata(path).is_ok_and(|m| m.is_file() && m.len() == *size);
-    let file = if same && get.offset <= *size {
-        tokio::fs::File::open(path).await.ok()
-    } else {
-        None
-    };
+    // Opened once, not through a link that appeared since, not a pipe, not a
+    // file that changed; then read from that handle only.
+    let file = super::manifest::open_offered(base, relative)
+        .filter(|f| f.metadata().is_ok_and(|m| m.len() == *size) && get.offset <= *size)
+        .map(tokio::fs::File::from_std);
     let Some(mut file) = file else {
         let _ = write_frame(&mut send, &not_found, MAX_SMALL).await;
         let _ = send.finish();

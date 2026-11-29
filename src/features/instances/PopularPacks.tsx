@@ -24,7 +24,7 @@ export function PopularPacks({ onOpen, layout = 'column', title }: PopularPacksP
   const t = strings.instances.start;
   const row = layout === 'row';
   const headingId = useId();
-  const packs = usePopularPacks();
+  const { packs } = usePopularPacks();
 
   if (packs.length === 0) return null;
   const all = (

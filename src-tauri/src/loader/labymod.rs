@@ -804,9 +804,14 @@ pub fn guard_list(run: &GuardRun<'_>, list: &List) -> LauncherResult<String> {
         let _ = writeln!(out, "allow\t{sum}");
     }
     let mut natives = std::collections::BTreeSet::new();
-    let mut jars: Vec<std::path::PathBuf> = run.code.clone();
+    // Each jar is read from the handle it was hashed through, never by its name again.
+    let mut jars: Vec<std::fs::File> = run
+        .code
+        .iter()
+        .filter_map(|jar| std::fs::File::open(jar).ok())
+        .collect();
     jars.extend(pinned_jars_in(run.folder, &allowed));
-    for jar in &jars {
+    for jar in jars {
         natives_of(jar, &mut natives);
         if natives.len() > MAX_NATIVES {
             return Err(LauncherError::invalid_input(
@@ -822,8 +827,9 @@ pub fn guard_list(run: &GuardRun<'_>, list: &List) -> LauncherResult<String> {
 
 /// The jars under LabyMod's folder whose natives the run may load: those of its
 /// libraries and addons whose SHA-256 is in this run's `allowed` set. A jar anyone
-/// dropped there adds no native.
-fn pinned_jars_in(folder: &std::path::Path, allowed: &[&str]) -> Vec<std::path::PathBuf> {
+/// dropped there adds no native. Each comes as the handle its sum was read from,
+/// opened through no link and never waiting on a pipe.
+fn pinned_jars_in(folder: &std::path::Path, allowed: &[&str]) -> Vec<std::fs::File> {
     let mut found = Vec::new();
     let mut seen = 0usize;
     let mut stack = vec![folder.join("libraries"), folder.join("addons")];
@@ -840,9 +846,17 @@ fn pinned_jars_in(folder: &std::path::Path, allowed: &[&str]) -> Vec<std::path::
                 stack.push(path);
             } else if kind.is_file()
                 && path.extension().is_some_and(|e| e == "jar")
-                && sha256_of(&path).is_some_and(|sum| allowed.binary_search(&sum.as_str()).is_ok())
+                && let Some(mut file) = path
+                    .strip_prefix(folder)
+                    .ok()
+                    .and_then(|relative| relative.to_str())
+                    .and_then(|relative| crate::storage::plain::open_found(&path, relative).ok())
+                    .flatten()
+                && sha256_of(&mut file)
+                    .is_some_and(|sum| allowed.binary_search(&sum.as_str()).is_ok())
+                && std::io::Seek::rewind(&mut file).is_ok()
             {
-                found.push(path);
+                found.push(file);
             }
             seen += 1;
             if seen > MAX_LIBRARIES + MAX_ADDONS + MAX_ADDON_LIBRARIES {
@@ -853,10 +867,9 @@ fn pinned_jars_in(folder: &std::path::Path, allowed: &[&str]) -> Vec<std::path::
     found
 }
 
-/// The SHA-256 of a file no larger than [`MAX_FILE`].
-fn sha256_of(path: &std::path::Path) -> Option<String> {
+/// The SHA-256 of an opened file no larger than [`MAX_FILE`].
+fn sha256_of(file: &mut std::fs::File) -> Option<String> {
     use sha2::Digest as _;
-    let file = std::fs::File::open(path).ok()?;
     if file.metadata().ok()?.len() > MAX_FILE {
         return None;
     }
@@ -866,12 +879,9 @@ fn sha256_of(path: &std::path::Path) -> Option<String> {
 }
 
 /// The SHA-256 of each native library inside a jar; a jar that does not read adds none.
-fn natives_of(jar: &std::path::Path, into: &mut std::collections::BTreeSet<String>) {
+fn natives_of(jar: std::fs::File, into: &mut std::collections::BTreeSet<String>) {
     use sha2::Digest as _;
-    let Ok(file) = std::fs::File::open(jar) else {
-        return;
-    };
-    let Ok(mut archive) = zip::ZipArchive::new(std::io::BufReader::new(file)) else {
+    let Ok(mut archive) = zip::ZipArchive::new(std::io::BufReader::new(jar)) else {
         return;
     };
     for i in 0..archive.len() {

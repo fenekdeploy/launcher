@@ -45,7 +45,9 @@
       "menu": "תפריט",
       "closeMenu": "סגירת התפריט",
       "screens": "מדורים",
-      "back": "חזרה"
+      "back": "חזרה",
+      "discord": "Discord",
+      "discordLine": "צ'אט ועזרה"
     },
     "earn": {
       "title": "להרוויח",
@@ -3046,7 +3048,8 @@
       "answerQuote": "תגובה: ״{reply}״",
       "allMine": "כל המשובים שלי",
       "fresh": "חדש",
-      "retry": "ניסיון חוזר"
+      "retry": "ניסיון חוזר",
+      "needWords": "קודם צריך לכתוב כמה מילים."
     },
     "deleteInstance": {
       "delete": "מחיקת התקנה",
@@ -3922,7 +3925,8 @@
       "fonts": "גופנים: Public Sans, Golos Text ו־Noto Sans, ברישיון SIL Open Font License 1.1",
       "gameLicenses": "רישיונות ספריות המשחק בטלפון הזה",
       "gameVersions": "גרסאות וקוד מקור",
-      "versionLine": "גרסה {version}, {profile, select, debug {מהדורת ניפוי שגיאות} other {מהדורה להפצה}}"
+      "versionLine": "גרסה {version}, {profile, select, debug {מהדורת ניפוי שגיאות} other {מהדורה להפצה}}",
+      "discord": "ה־Discord שלנו"
     },
     "foundation": {
       "body": "אפשר להתקין, לתקן ולהפעיל את המשחק. בלי חשבון Microsoft, המשחק מופעל בגרסת ההדגמה של Minecraft, גם אם התחברתם לחשבון לאנצ'ר."
@@ -7760,7 +7764,8 @@
       },
       "legal": "השימוש בלאנצ׳ר מהווה הסכמה למסמכים הבאים:",
       "terms": "תנאי שימוש",
-      "privacy": "מדיניות פרטיות"
+      "privacy": "מדיניות פרטיות",
+      "packsLoading": "טוען את הקטלוג…"
     },
     "moveToApplications": {
       "title": "להעביר את הלאנצ'ר ל״יישומים״?",
@@ -8527,7 +8532,7 @@
         "hertz": "הרץ",
         "rateHot": "כרגע 60 הרץ: הטלפון התחמם",
         "rateSaver": "כרגע 60 הרץ: חיסכון בסוללה",
-        "ratePhone": "כרגע {hz} הרץ: כך הטלפון החליט",
+        "ratePhone": "כרגע {hz} הרץ: נקבע על ידי הטלפון",
         "rateHow": "איך מפעילים",
         "rateHowLead": "הלאנצ'ר מבקש מהטלפון {asked} הרץ, אבל הטלפון משאיר את המשחק על {now}. אפשר לשנות זאת בהגדרות של הטלפון עצמו:",
         "rateHowStepOpen": "פתחו את הגדרות המסך בעזרת הכפתור למטה.",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "גדול",
         "pointerSpeed": "מהירות המצביע, %",
         "pointerSnap": "הצמדה למשבצות",
-        "pointerHint": "החליקו אצבע והמצביע ינוע בעקבותיה. נגיעה ללחיצה, לחיצה ממושכת להרמה"
+        "pointerHint": "החליקו אצבע והמצביע ינוע בעקבותיה. נגיעה ללחיצה, לחיצה ממושכת להרמה",
+        "captions": "תוויות הכפתורים"
       },
       "phoneGamepad": {
         "title": "בקר משחק",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "הלאנצ'ר הזה שומר את הנתונים שלו בתיקייה launcher-data שנמצאת לצידו.\nמחקו את הקובץ הזה כדי לחזור להשתמש בתיקיית הנתונים של המשתמש.\n",
         "diagnosticsReadme": "ייצוא נתוני אבחון של הלאנצ'ר\n\nמה כלול בארכיון:\n- summary.json: גרסת הלאנצ'ר, מערכת ההפעלה, הגדרות, הגרסאות והתקינות של ההתקנות,\n  תוצאות הפעולות וההפעלות האחרונות, הודעות על האחסון ומצב החשבונות (ללא נתוני פרופיל).\n- jobs.json: תוצאות ההתקנה והתיקון (ללא תוכניות פעולה או רשימות קבצים).\n- runs/{run}/output*.log: פלט המשחק שהלאנצ'ר תיעד בהפעלות האחרונות;\n  אחרי קריסה נכללים גם diagnosis.json (ההסבר), crash-report.txt וכן\n  jvm-error.log (עותקים של קובצי הקריסה של המשחק שהוסרו מהם פרטים מזהים).\n- launcher.log: החלק האחרון ביומן של הלאנצ'ר עצמו.\n- launcher-crashes/*.json: תקלות של הלאנצ'ר עצמו (שגיאות, תקיעות וסגירות לא תקינות).\n\nלעולם לא נכללים: רשומות חשבונות, אסימוני התחברות, קובצי ארגומנטים להפעלה, רשומות\nהתקנה, עולמות, צילומי מסך, הגדרות משחק או כל קובץ אחר מתיקיות המשחק.\nהנתיבים לתיקיית הבית ולתיקיית הנתונים של הלאנצ'ר מקוצרים, וערכים שנראים כמו אסימונים מוחלפים ב־\n{redacted}. בדקו את הקבצים לפני שתשתפו אותם.\n"
+      },
+      "customJava": {
+        "title": "להפעיל את Java הזו?",
+        "intro": "הלאנצ'ר יפעיל את התוכנית הזו בכל פעם שתשחקו ב־«{name}».",
+        "warning": "אם לא אתם הזנתם את הנתיב הזה, לחצו על «ביטול».",
+        "run": "להפעיל",
+        "cancel": "ביטול"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "אפשר להעביר עולמות שגדולים מ־1 GB רק כשהטלפון והמחשב מחוברים לאותה רשת Wi-Fi. יש לבטל את סימון העולם, או להתחבר לאותה רשת Wi-Fi ולסרוק שוב את הקוד.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "כדי לשחק בעולמות עם חברים, צריך חשבון Microsoft שנרכש בו Minecraft. יש להתחבר איתו פעם אחת בלאנצ'ר.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "עולמות עם מודים של {loader} עדיין לא זמינים ל־Minecraft {version}.",
-    "Write a bit more. Your message needs at least 20 characters.": "כדאי לפרט קצת יותר: ההודעה צריכה לכלול לפחות 20 תווים.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "יש להזין את הנתיב המלא לתוכנית, או רק את שמה אם היא נמצאת ב־PATH.",
     "Writing a cache file": "כתיבת קובץ מטמון",
     "Writing the modpack": "כתיבת חבילת המודים",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "האפשרות הזו לא זמינה בטלפון.",
     "This isn’t a supported transaction link.": "הקישור הזה לעסקה לא נתמך.",
     "This isn’t a supported video link.": "הקישור הזה לסרטון לא נתמך.",
-    "Writing the backup": "כתיבת הגיבוי"
+    "Writing the backup": "כתיבת הגיבוי",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "גרסת Java הזו נמצאת בתיקיית התקנה, שבה המשחק יכול להחליף אותה. בחרו גרסת Java ממיקום אחר.",
+    "This Java wasn’t started.": "גרסת Java הזו לא הופעלה.",
+    "Write a few words first.": "כתבו קודם כמה מילים."
   }
 }

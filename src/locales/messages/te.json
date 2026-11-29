@@ -45,7 +45,9 @@
       "menu": "మెనూ",
       "closeMenu": "మెనూ మూసివేయండి",
       "screens": "విభాగాలు",
-      "back": "వెనుకకు"
+      "back": "వెనుకకు",
+      "discord": "Discord",
+      "discordLine": "చాట్, సహాయం"
     },
     "earn": {
       "title": "సంపాదించండి",
@@ -3046,7 +3048,8 @@
       "answerQuote": "సమాధానం: “{reply}”",
       "allMine": "నా సమీక్షలన్నీ",
       "fresh": "కొత్తది",
-      "retry": "మళ్లీ ప్రయత్నించు"
+      "retry": "మళ్లీ ప్రయత్నించు",
+      "needWords": "ముందుగా కొన్ని మాటలు రాయండి."
     },
     "deleteInstance": {
       "delete": "ఇన్‌స్టాలేషన్‌ను తొలగించు",
@@ -3922,7 +3925,8 @@
       "fonts": "ఫాంట్లు: Public Sans, Golos Text, Noto Sans — SIL Open Font License 1.1 కింద",
       "gameLicenses": "ఈ ఫోన్‌లోని గేమ్ లైబ్రరీల లైసెన్స్‌లు",
       "gameVersions": "వెర్షన్‌లు, సోర్స్ కోడ్",
-      "versionLine": "వెర్షన్ {version}, {profile, select, debug {డీబగ్ బిల్డ్} other {విడుదల బిల్డ్}}"
+      "versionLine": "వెర్షన్ {version}, {profile, select, debug {డీబగ్ బిల్డ్} other {విడుదల బిల్డ్}}",
+      "discord": "మా Discord"
     },
     "foundation": {
       "body": "మీరు గేమ్‌ను ఇన్‌స్టాల్ చేయవచ్చు, రిపేర్ చేయవచ్చు, ప్రారంభించవచ్చు. Microsoft ఖాతా లేకపోతే, లాంచర్ ఖాతాతో సైన్ ఇన్ చేసినా గేమ్ Minecraft డెమోగా మొదలవుతుంది."
@@ -7760,7 +7764,8 @@
       },
       "legal": "లాంచర్‌ను వాడటం ద్వారా మీరు వీటిని అంగీకరిస్తారు:",
       "terms": "వినియోగ నిబంధనలు",
-      "privacy": "గోప్యతా విధానం"
+      "privacy": "గోప్యతా విధానం",
+      "packsLoading": "కేటలాగ్ లోడ్ అవుతోంది…"
     },
     "moveToApplications": {
       "title": "లాంచర్‌ను Applicationsకు తరలించాలా?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "పెద్దది",
         "pointerSpeed": "పాయింటర్ వేగం, %",
         "pointerSnap": "స్లాట్‌లకు అతుక్కునేలా చేయండి",
-        "pointerHint": "వేలు జరిపితే పాయింటర్ కూడా కదులుతుంది. క్లిక్ చేయడానికి ట్యాప్ చేయండి, తీసుకోవడానికి నొక్కి ఉంచండి"
+        "pointerHint": "వేలు జరిపితే పాయింటర్ కూడా కదులుతుంది. క్లిక్ చేయడానికి ట్యాప్ చేయండి, తీసుకోవడానికి నొక్కి ఉంచండి",
+        "captions": "బటన్‌ల పేర్లు"
       },
       "phoneGamepad": {
         "title": "గేమ్‌ప్యాడ్",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "ఈ లాంచర్ తన డేటాను తన పక్కనే ఉన్న launcher-data ఫోల్డర్‌లో ఉంచుతుంది.\nమళ్లీ యూజర్ డేటా ఫోల్డర్‌ను ఉపయోగించడానికి ఈ ఫైల్‌ను తొలగించండి.\n",
         "diagnosticsReadme": "లాంచర్ సమస్యల నిర్ధారణ డేటా ఎగుమతి\n\nఆర్కైవ్‌లో ఉన్నవి:\n- summary.json: లాంచర్ వెర్షన్, ఆపరేటింగ్ సిస్టమ్, సెట్టింగ్‌లు, ఇన్‌స్టాలేషన్‌ల వెర్షన్‌లు, స్థితి,\n  ఇటీవలి పనులు, గేమ్ ప్రారంభాల ఫలితాలు, స్టోరేజ్ నోటీసులు, ఖాతాల స్థితి (ప్రొఫైల్ డేటా లేకుండా).\n- jobs.json: ఇన్‌స్టాల్, మరమ్మతు ఫలితాలు (ప్రణాళికలు, ఫైల్ జాబితాలు లేకుండా).\n- runs/{run}/output*.log: ఇటీవల గేమ్ ప్రారంభించినప్పుడు లాంచర్ నమోదు చేసిన గేమ్ అవుట్‌పుట్;\n  గేమ్ క్రాష్ అయితే diagnosis.json (కారణ వివరణ), crash-report.txt,\n  jvm-error.log (వ్యక్తిగత వివరాలు తొలగించిన గేమ్ క్రాష్ ఫైళ్ల కాపీలు) కూడా ఉంటాయి.\n- launcher.log: లాంచర్ సొంత లాగ్‌లోని చివరి భాగం.\n- launcher-crashes/*.json: లాంచర్‌లోనే జరిగిన వైఫల్యాలు (లోపాలు, స్పందించకపోవడం, సరిగా మూసివేయకుండానే ఆగిపోవడం).\n\nఎప్పటికీ చేర్చనివి: ఖాతా రికార్డులు, సైన్-ఇన్ టోకెన్‌లు, ప్రారంభ ఆర్గ్యుమెంట్ ఫైళ్లు, ఇన్‌స్టాల్\nరికార్డులు, ప్రపంచాలు, స్క్రీన్‌షాట్‌లు, గేమ్ సెట్టింగ్‌లు లేదా గేమ్ ఫోల్డర్‌లలోని మరే ఇతర ఫైళ్లూ.\nహోమ్ ఫోల్డర్, లాంచర్ డేటా ఫోల్డర్ పాత్‌లు కుదించబడ్డాయి; టోకెన్‌లలా కనిపించే విలువల స్థానంలో\n{redacted} పెట్టబడింది. ఫైళ్లను పంచుకునే ముందు వాటిని పరిశీలించండి.\n"
+      },
+      "customJava": {
+        "title": "ఈ Javaను నడపాలా?",
+        "intro": "మీరు «{name}» ఆడిన ప్రతిసారీ లాంచర్ ఈ ప్రోగ్రామ్‌ను నడుపుతుంది.",
+        "warning": "ఈ పాత్‌ను మీరు నమోదు చేయకపోతే, «రద్దు» నొక్కండి.",
+        "run": "నడపండి",
+        "cancel": "రద్దు"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "1 GB కంటే పెద్ద ప్రపంచాలను తరలించాలంటే ఫోన్, కంప్యూటర్ ఒకే Wi-Fi నెట్‌వర్క్‌లో ఉండాలి. ఆ ప్రపంచం ఎంపికను తీసివేయండి లేదా ఒకే Wi-Fiకి కనెక్ట్ చేసి కోడ్‌ను మళ్లీ స్కాన్ చేయండి.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "స్నేహితులతో ప్రపంచాల్లో ఆడాలంటే Minecraft కొన్న Microsoft ఖాతా కావాలి. ఆ ఖాతాతో లాంచర్‌లో ఒకసారి సైన్ ఇన్ చేయండి.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Minecraft {version}లో {loader} మోడ్‌లు ఉన్న ప్రపంచాలు ఇంకా అందుబాటులో లేవు.",
-    "Write a bit more. Your message needs at least 20 characters.": "ఇంకాస్త వివరంగా రాయండి: సందేశంలో కనీసం 20 అక్షరాలు ఉండాలి.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "ప్రోగ్రామ్ పూర్తి పాత్‌ను రాయండి. అది PATHలో ఉంటే పేరు మాత్రమే రాస్తే చాలు.",
     "Writing a cache file": "క్యాష్ ఫైల్‌ను రాస్తోంది",
     "Writing the modpack": "మోడ్‌ప్యాక్‌ను రాస్తోంది",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "ఇది ఫోన్‌లో అందుబాటులో లేదు.",
     "This isn’t a supported transaction link.": "ఈ లావాదేవీ లింక్‌కు మద్దతు లేదు.",
     "This isn’t a supported video link.": "ఈ వీడియో లింక్‌కు మద్దతు లేదు.",
-    "Writing the backup": "బ్యాకప్‌ను సేవ్ చేస్తోంది"
+    "Writing the backup": "బ్యాకప్‌ను సేవ్ చేస్తోంది",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "ఈ Java ఇన్‌స్టాలేషన్ ఫోల్డర్‌లో ఉంది. అక్కడ గేమ్ దాన్ని మార్చేయగలదు. వేరే చోట ఉన్న Javaను ఎంచుకోండి.",
+    "This Java wasn’t started.": "ఈ Javaను ప్రారంభించలేదు.",
+    "Write a few words first.": "ముందుగా కొన్ని మాటలు రాయండి."
   }
 }

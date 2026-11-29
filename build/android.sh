@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# The launcher's release APK for phones (arm64) into <out>, built and zip-aligned but
-# unsigned: it is signed with the release key afterwards, in the development repository
-# only, and VERIFY.md says how to compare the two (apksigcopier). The public
-# repository's Build workflow runs it. Run it from the repository's root on Linux x86-64
+# The launcher's release APK for phones (arm64) into <out>,
+# Fenek-Launcher_<version>_Android.apk, built and zip-aligned but unsigned: it is signed
+# with the release key afterwards, in the development repository only, and VERIFY.md says
+# how to compare the two (apksigcopier). The public repository's Build workflow runs it. Run it from the repository's root on Linux x86-64
 # with ANDROID_HOME and NDK_HOME (build/android-sdk.sh), Java 21 (Gradle and
 # android/game/build.sh), the pinned Rust and Node, and `npm ci` done.
 #   build/android.sh <jre-25-android-arm64.tar.xz> <engine-android-arm64.tar.xz> <out>
@@ -34,7 +34,7 @@ ANDROID_USER_HOME="${ANDROID_USER_HOME:-$(mktemp -d)}" GRADLE_OPTS="${GRADLE_OPT
 unsigned=$(find src-tauri/gen/android/app/build/outputs/apk -name '*-release-unsigned.apk' | head -n 1)
 [ -n "$unsigned" ] && [ -s "$unsigned" ] || { echo "build/android.sh: no unsigned release APK" >&2; exit 1; }
 mkdir -p "$out"
-apk="$out/Launcher-$version-android-arm64-unsigned.apk"
+apk="$out/Fenek-Launcher_${version}_Android.apk"
 # Aligned as the signed APK must be (16 KB pages for its libraries); signing keeps this.
 "$ANDROID_HOME/build-tools/36.0.0/zipalign" -P 16 -f 4 "$unsigned" "$apk"
 (cd "$out" && sha256sum "$(basename "$apk")" | tee SHA256SUMS)

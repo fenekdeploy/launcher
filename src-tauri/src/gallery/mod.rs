@@ -28,6 +28,8 @@ pub const PROTOCOL: &str = "gallery";
 const THUMB_WIDTH: u32 = 480;
 /// Most memory a screenshot may take decoded (an 8K RGBA image is 132 MiB).
 const MAX_DECODED_BYTES: usize = 256 * 1024 * 1024;
+/// Most a screenshot shown whole may weigh: far above an 8K PNG.
+const MAX_FULL_BYTES: u64 = 64 * 1024 * 1024;
 
 /// One screenshot file.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -90,77 +92,26 @@ pub struct Shot {
     /// For the system's viewer and file manager.
     pub path: PathBuf,
     pub file: fs::File,
-    /// The screenshots folder as opened, for deleting the file in it.
-    #[cfg(unix)]
-    folder: std::os::fd::OwnedFd,
 }
 
 /// The screenshot opened without following a link at `screenshots` or at the file
 /// the game may swap either at any time, so the check and the read share one
-/// descriptor.
+/// handle (`storage::plain`).
 pub fn resolve(root: &DataRoot, id: InstanceId, file: &str) -> LauncherResult<Shot> {
     if !valid_file_name(file) {
         return Err(invalid());
     }
-    let path = screenshots_dir(root, id).ok_or_else(missing)?.join(file);
-    #[cfg(unix)]
-    {
-        use rustix::fs::{FileType, Mode, OFlags};
-        let dir = OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC;
-        let game =
-            rustix::fs::open(root.game_dir(id), dir, Mode::empty()).map_err(|_| missing())?;
-        let folder =
-            rustix::fs::openat(&game, "screenshots", dir, Mode::empty()).map_err(|_| missing())?;
-        let leaf = rustix::fs::openat(
-            &folder,
-            file,
-            OFlags::RDONLY | OFlags::NOFOLLOW | OFlags::NONBLOCK | OFlags::CLOEXEC,
-            Mode::empty(),
-        )
-        .map_err(|_| missing())?;
-        match rustix::fs::fstat(&leaf) {
-            Ok(stat) if FileType::from_raw_mode(stat.st_mode) == FileType::RegularFile => {
-                Ok(Shot {
-                    path,
-                    file: fs::File::from(leaf),
-                    folder,
-                })
-            }
-            _ => Err(missing()),
-        }
-    }
-    #[cfg(not(unix))]
-    {
-        let mut options = fs::OpenOptions::new();
-        options.read(true);
-        // The file itself, never what a link or junction there leads to.
-        #[cfg(windows)]
-        std::os::windows::fs::OpenOptionsExt::custom_flags(&mut options, OPEN_REPARSE_POINT);
-        let opened = options.open(&path).map_err(|_| missing())?;
-        // What was opened is the file in the game's own screenshots folder, wherever a
-        // junction swapped in on the way since the check would have led.
-        #[cfg(windows)]
-        let in_place = std::fs::canonicalize(root.game_dir(id))
-            .ok()
-            .zip(game_sandbox::windows::final_path(&opened))
-            .is_some_and(|(game, now)| {
-                now.as_os_str()
-                    .eq_ignore_ascii_case(game.join("screenshots").join(file).as_os_str())
-            });
-        #[cfg(not(windows))]
-        let in_place = true;
-        let plain = in_place
-            && opened.metadata().is_ok_and(|m| m.is_file())
-            && screenshots_dir(root, id).is_some();
-        plain
-            .then_some(Shot { path, file: opened })
-            .ok_or_else(missing)
-    }
+    let game = root.game_dir(id);
+    let relative = Path::new("screenshots").join(file);
+    let opened = crate::storage::plain::open(&game, &relative)
+        .ok()
+        .flatten()
+        .ok_or_else(missing)?;
+    Ok(Shot {
+        path: game.join(relative),
+        file: opened,
+    })
 }
-
-/// `FILE_FLAG_OPEN_REPARSE_POINT`.
-#[cfg(windows)]
-const OPEN_REPARSE_POINT: u32 = 0x0020_0000;
 
 /// Width and height from a PNG header, without decoding the image.
 fn png_size(mut file: &fs::File) -> Option<(u32, u32)> {
@@ -255,15 +206,13 @@ pub fn delete(state: &AppState, id: InstanceId, file: &str) -> LauncherResult<()
     let shot = resolve(&root, id, file)?;
     let meta = shot.file.metadata().map_err(|_| missing())?;
     let thumb = root.thumbnails_dir().join(thumbnail_name(id, file, &meta));
-    // In the folder as opened: never one the game put in its place since.
-    #[cfg(unix)]
-    rustix::fs::unlinkat(&shot.folder, file, rustix::fs::AtFlags::empty())
-        .map_err(|e| LauncherError::from_io(&e.into(), "Deleting a screenshot"))?;
-    #[cfg(not(unix))]
-    {
-        drop(shot.file);
-        fs::remove_file(&shot.path)
+    drop(shot);
+    // Never through a link or junction the game put in the folder's place.
+    let gone =
+        crate::storage::plain::remove(&root.game_dir(id), &Path::new("screenshots").join(file))
             .map_err(|e| LauncherError::from_io(&e, "Deleting a screenshot"))?;
+    if !gone {
+        return Err(missing());
     }
     let _ = fs::remove_file(thumb);
     state.console().info(format!("Screenshot {file} deleted"));
@@ -332,10 +281,25 @@ pub fn serve(state: &AppState, size: Size, id: InstanceId, file: &str) -> Launch
     let shot = shot(state, id, file)?;
     match size {
         Size::Full => {
-            let mut bytes = Vec::new();
-            (&shot.file)
-                .read_to_end(&mut bytes)
-                .map_err(|e| LauncherError::from_io(&e, "Reading a screenshot"))?;
+            // The game may leave a sparse file of any size: refused, never read whole.
+            let long = shot
+                .file
+                .metadata()
+                .map_err(|e| LauncherError::from_io(&e, "Reading a screenshot"))?
+                .len()
+                > MAX_FULL_BYTES;
+            let bytes = if long {
+                Vec::new()
+            } else {
+                crate::storage::plain::read_start(shot.file, MAX_FULL_BYTES + 1)
+                    .map_err(|e| LauncherError::from_io(&e, "Reading a screenshot"))?
+            };
+            if long || bytes.len() as u64 > MAX_FULL_BYTES {
+                return Err(LauncherError::new(
+                    ErrorCode::InvalidInput,
+                    "Couldn’t open the screenshot.",
+                ));
+            }
             Ok(bytes)
         }
         Size::Thumbnail => thumbnail(&state.require_data_root()?, id, file, shot.file),

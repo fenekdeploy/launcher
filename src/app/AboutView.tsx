@@ -24,12 +24,20 @@ import { useAppInfo, type AppInfoState } from './useAppInfo';
 const t = strings.about;
 
 /** A page the core opens in the browser, from its fixed list. */
-function LinkButton({ link, label }: { link: ExternalLink; label: string }) {
+function LinkButton({
+  link,
+  label,
+  icon = 'link',
+}: {
+  link: ExternalLink;
+  label: string;
+  icon?: IconName;
+}) {
   const opening = useShownError();
   return (
     <div className={styles.link}>
       <IconButton
-        icon="link"
+        icon={icon}
         label={label}
         onClick={() => {
           opening.clear();
@@ -102,7 +110,16 @@ function GameLicensesDetails() {
 }
 
 /** The launcher's name, its version once the core answers, and what it is. */
-function Brand({ info, reviews }: { info: AppInfoState; reviews: boolean }) {
+function Brand({
+  info,
+  reviews,
+  discord,
+}: {
+  info: AppInfoState;
+  reviews: boolean;
+  /** Our community Discord server is open and parental control is off. */
+  discord: boolean;
+}) {
   const headingId = useId();
   return (
     <section className={[panel.panel, styles.about].join(' ')} aria-labelledby={headingId}>
@@ -145,6 +162,7 @@ function Brand({ info, reviews }: { info: AppInfoState; reviews: boolean }) {
       {/* Only a phone build carries the game's libraries. */}
       {onPhone() && <GameLicensesDetails />}
       <div className={styles.actions}>
+        {discord && <LinkButton link="discord" icon="discord" label={t.discord} />}
         <LinkButton link="source_code" label={t.sourceCode} />
         {reviews && (
           <IconButton
@@ -171,7 +189,11 @@ export function AboutView({ snapshot }: { snapshot: AppSnapshot | null }) {
     <Screen title={t.title}>
       <div className={styles.columns}>
         <div className={styles.column}>
-          <Brand info={state} reviews={snapshot !== null} />
+          <Brand
+            info={state}
+            reviews={snapshot !== null}
+            discord={snapshot !== null && snapshot.discordCommunity && !snapshot.parental.on}
+          />
           <Panel title={t.officialTitle} level={3}>
             <div className={styles.actions}>
               <LinkButton link="minecraft_eula" label={t.eula} />

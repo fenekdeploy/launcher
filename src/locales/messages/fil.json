@@ -45,7 +45,9 @@
       "menu": "Menu",
       "closeMenu": "Isara ang menu",
       "screens": "Mga Seksyon",
-      "back": "Bumalik"
+      "back": "Bumalik",
+      "discord": "Discord",
+      "discordLine": "Chat at tulong"
     },
     "earn": {
       "title": "Kumita",
@@ -3046,7 +3048,8 @@
       "answerQuote": "Sagot: “{reply}”",
       "allMine": "Lahat ng review ko",
       "fresh": "Bago",
-      "retry": "Subukan muli"
+      "retry": "Subukan muli",
+      "needWords": "Magsulat muna ng ilang salita."
     },
     "deleteInstance": {
       "delete": "Burahin ang Instance",
@@ -3922,7 +3925,8 @@
       "fonts": "Mga font: Public Sans, Golos Text at Noto Sans, sa ilalim ng SIL Open Font License 1.1",
       "gameLicenses": "Mga lisensiya ng game library sa teleponong ito",
       "gameVersions": "Mga bersiyon at source code",
-      "versionLine": "Bersiyon {version}, {profile, select, debug {debug build} other {release build}}"
+      "versionLine": "Bersiyon {version}, {profile, select, debug {debug build} other {release build}}",
+      "discord": "Discord namin"
     },
     "foundation": {
       "body": "Puwede mong i-install, ayusin at simulan ang laro. Kung walang Microsoft Account, Minecraft demo ang mabubuksan kahit naka-sign in ka sa Account sa Launcher."
@@ -7760,7 +7764,8 @@
       },
       "legal": "Sa paggamit ng Launcher, tinatanggap mo ang:",
       "terms": "Mga tuntunin sa paggamit",
-      "privacy": "Patakaran sa privacy"
+      "privacy": "Patakaran sa privacy",
+      "packsLoading": "Nilo-load ang katalogo…"
     },
     "moveToApplications": {
       "title": "Ilipat ang Launcher sa Applications?",
@@ -8572,7 +8577,8 @@
         "pointerSpeed": "Bilis ng pointer, %",
         "pointerSnap": "Idikit sa mga slot",
         "pointerHint": "I-slide ang daliri para sumunod ang pointer. Mag-tap para mag-click, pindutin nang matagal para kunin",
-        "rateSettingSmoothness": "Swabeng galaw"
+        "rateSettingSmoothness": "Swabeng galaw",
+        "captions": "Mga label ng button"
       },
       "phoneGamepad": {
         "title": "Gamepad",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Iniimbak ng Launcher na ito ang data nito sa folder na launcher-data na katabi nito.\nBurahin ang file na ito para magamit ulit ang folder ng data ng user.\n",
         "diagnosticsReadme": "Export ng diagnostic data ng Launcher\n\nKasama sa archive:\n- summary.json: bersiyon ng Launcher, OS, mga setting, bersiyon at kondisyon ng mga Instance,\n  resulta ng mga huling operasyon at pagpapatakbo, mga abiso sa storage, kalagayan ng mga Account (walang data ng profile).\n- jobs.json: resulta ng pag-install at pag-aayos (walang mga plano o listahan ng file).\n- runs/{run}/output*.log: output ng laro na naitala ng Launcher sa mga huling pagpapatakbo;\n  kapag nag-crash, kasama rin ang diagnosis.json (ang paliwanag), crash-report.txt at\n  jvm-error.log (mga kopya ng crash file ng laro na inalisan ng sensitibong impormasyon).\n- launcher.log: huling bahagi ng sariling log ng Launcher.\n- launcher-crashes/*.json: mga pagpalya ng Launcher mismo (mga error, pag-hang, hindi maayos na pagsara).\n\nHindi kailanman kasama: mga rekord ng Account, token sa pag-sign in, file ng mga argument sa paglunsad,\nrekord ng pag-install, Mundo, Screenshot, mga setting ng laro o anumang iba pang file mula sa mga folder ng laro.\nPinaikli ang mga path ng home folder at folder ng data ng Launcher; ang mga value na mukhang token ay pinalitan ng\n{redacted}. Suriin ang mga file bago ibahagi ang mga ito.\n"
+      },
+      "customJava": {
+        "title": "Patakbuhin ang Java na ito?",
+        "intro": "Patatakbuhin ng Launcher ang programang ito tuwing maglalaro kayo ng «{name}».",
+        "warning": "Kung hindi kayo ang naglagay ng path na ito, pindutin ang Kanselahin.",
+        "run": "Patakbuhin",
+        "cancel": "Kanselahin"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Maililipat lang ang mga Mundong lampas 1 GB kapag nasa iisang Wi-Fi ang phone at computer. Alisin ang check sa Mundo, o kumonekta sa parehong Wi-Fi at i-scan ulit ang code.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Para sa mga Mundo kasama ang mga kaibigan, kailangan ng Microsoft Account na may biniling Minecraft. Mag-sign in gamit ito sa Launcher kahit isang beses.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Hindi pa available ang mga Mundong may mga {loader} Mod para sa Minecraft {version}.",
-    "Write a bit more. Your message needs at least 20 characters.": "Dagdagan pa nang kaunti: kailangan ng mensahe ng hindi bababa sa 20 character.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Ilagay ang buong path ng program, o pangalan lang nito kung nasa PATH ito.",
     "Writing a cache file": "Isinusulat ang cache file",
     "Writing the modpack": "Isinusulat ang Modpack",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "Hindi ito available sa telepono.",
     "This isn’t a supported transaction link.": "Hindi suportado ang link na ito sa transaksyon.",
     "This isn’t a supported video link.": "Hindi suportado ang link na ito sa video.",
-    "Writing the backup": "Sine-save ang Backup"
+    "Writing the backup": "Sine-save ang Backup",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Nasa folder ng isang Instance ang Java na ito, kung saan maaari itong palitan ng laro. Pumili ng Java mula sa ibang lokasyon.",
+    "This Java wasn’t started.": "Hindi pa pinatakbo ang Java na ito.",
+    "Write a few words first.": "Magsulat muna ng ilang salita."
   }
 }

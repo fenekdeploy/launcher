@@ -55,6 +55,7 @@ import { ConfirmComputer } from '../features/accounts/ConfirmComputer';
 import { WorldFromPhone } from '../features/instances/FromComputer';
 import { TakeFromComputer } from '../features/instances/TakeFromComputer';
 import { OpenedSheet } from '../features/files/OpenedSheet';
+import { RailDiscord } from './RailDiscord';
 import { RailEarn } from './RailEarn';
 import { RailUser } from './RailUser';
 import {
@@ -1040,6 +1041,9 @@ export function App() {
                       navigate('earn');
                     }}
                   />
+                )}
+                {snapshot !== null && snapshot.discordCommunity && !snapshot.parental.on && (
+                  <RailDiscord />
                 )}
                 <nav aria-label={strings.nav.tools} className={styles.tools}>
                   {snapshot !== null && (

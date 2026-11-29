@@ -1936,8 +1936,8 @@ fn macos_signing_stays_in_its_job() {
     assert_eq!(keys, ["com.apple.security.device.audio-input</key>"]);
 }
 
-/// The update key (it signs every launcher update) is read only on a fresh
-/// GitHub-hosted machine: our runners keep their disks and run every job, a pull
+/// The update key (it signs every launcher update), the APT repository's key and
+/// the Android release key are read only on a fresh GitHub-hosted machine: our runners keep their disks and run every job, a pull
 /// request's among them, as one user, so a job beside a signing one could read the key
 /// from its environment. Each such job is in the environment `release` (main only),
 /// holds no other secret than the release's other signing keys, never reaches a
@@ -1948,7 +1948,15 @@ fn the_update_key_signs_only_on_fresh_github_machines() {
     let root = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/.."));
     let mut signing = Vec::new();
     for (path, _, job) in jobs_on(root, "") {
-        if !job.contains("TAURI_SIGNING_PRIVATE_KEY") {
+        // The update key, the APT repository's key and the Android release key alike.
+        if ![
+            "TAURI_SIGNING_PRIVATE_KEY",
+            "APT_SIGNING_KEY",
+            "ANDROID_RELEASE_KEYSTORE",
+        ]
+        .iter()
+        .any(|key| job.contains(&format!("secrets.{key}")))
+        {
             continue;
         }
         let name = format!(
@@ -2008,7 +2016,158 @@ fn the_update_key_signs_only_on_fresh_github_machines() {
     }
     signing.sort();
     // A new signing job is reviewed by the security review first.
-    assert_eq!(signing.len(), 10, "{signing:#?}");
+    assert_eq!(signing.len(), 11, "{signing:#?}");
+}
+
+/// A cache entry is written once, by whichever job saves its key first, and a job on
+/// one of our runners could save a hand-off's key before the real job does. So
+/// Package's signing jobs check everything they restore from the cache against the
+/// digest the job that saved it gave, before they sign (outside audit 2026-11-28, lead
+/// 67): their files come from fresh GitHub machines (the public build) or the Mac that
+/// signs them. The signed data workflows (versions, routes, ...) are not held to it:
+/// their data is made on our runners, where the same foothold could change it before
+/// any digest, so it is lapi-upd's checks of each kind that bound what gets signed.
+#[cfg(dev_tree)]
+#[test]
+fn signing_jobs_check_every_hand_off_they_restore() {
+    let root = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/.."));
+    let mut restores = 0;
+    for (path, _, job) in jobs_on(root, "") {
+        if !path.ends_with("package.yml")
+            || ![
+                "TAURI_SIGNING_PRIVATE_KEY",
+                "APT_SIGNING_KEY",
+                "ANDROID_RELEASE_KEYSTORE",
+            ]
+            .iter()
+            .any(|key| job.contains(&format!("secrets.{key}")))
+        {
+            continue;
+        }
+        let name = format!(
+            "{} {}",
+            path.file_name().unwrap().to_string_lossy(),
+            job.lines().next().unwrap_or_default().trim()
+        );
+        assert!(
+            !job.contains("actions/cache/restore@") && !job.contains("actions/download-artifact"),
+            "{name}: a restore outside .github/actions/handoff-restore"
+        );
+        let steps: Vec<&str> = job.split("\n      - ").collect();
+        for (at, step) in steps.iter().enumerate() {
+            if !step.contains("uses: ./.github/actions/handoff-restore") {
+                continue;
+            }
+            restores += 1;
+            let folder = step
+                .lines()
+                .find_map(|line| line.trim().strip_prefix("path: "))
+                .unwrap_or_else(|| panic!("{name}: a hand-off without its path"));
+            let check = steps.get(at + 1).copied().unwrap_or_default();
+            assert!(
+                check.contains(&format!(
+                    "run: .github/handoff-digest.sh check {folder} \"$DIGEST\""
+                )) && check.contains("DIGEST: ${{ needs.")
+                    && check.contains(".outputs.digest-"),
+                "{name}: {folder} from the cache is used before its digest is checked"
+            );
+        }
+    }
+    // Package's release job: the public build's files and the signed Mac packages.
+    assert_eq!(restores, 2);
+}
+
+/// A repository secret reaches every job on every branch: anyone who pushes a branch can
+/// write a job that reads it. So the keys to the servers, their storage and their backups
+/// live in the environment `production` and the signing keys in `release`, both with
+/// deployment branches `main` only, and every job that reads one names its environment
+/// (outside audit 2026-11-28, leads 65 and 66). A build that also runs on a branch takes
+/// `production` on main only and reads its key in a step that runs on main only. The
+/// lab's test accounts key (LAB_ACCOUNTS_KEY) stays a repository secret: the phone lab
+/// runs branches, and it signs in only the lab's two accounts.
+#[cfg(dev_tree)]
+#[test]
+fn server_and_signing_keys_are_read_only_in_main_only_environments() {
+    fn reads(job: &str, secret: &str) -> bool {
+        job.match_indices("secrets.").any(|(at, _)| {
+            let name = &job[at + "secrets.".len()..];
+            let name = &name[..name
+                .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+                .unwrap_or(name.len())];
+            if secret.ends_with('_') {
+                name.starts_with(secret)
+            } else {
+                name == secret
+            }
+        })
+    }
+    const SIGNING: &[&str] = &[
+        "TAURI_SIGNING_PRIVATE_KEY",
+        "TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
+        "APT_SIGNING_KEY",
+        "ANDROID_RELEASE_KEYSTORE",
+        "ANDROID_RELEASE_KEYSTORE_PASSWORD",
+    ];
+    const SERVER: &[&str] = &[
+        "SSH_KEY",
+        "RELAY_SSH_KEY",
+        "RELAY_TOKEN",
+        "HCLOUD_TOKEN",
+        "DEV_BUILDS_KEY",
+        // Backups, R2 buckets and the Cloudflare token: LAPI_BACKUP_*, LAPI_MODS_*, ...
+        "LAPI_",
+        // What the deploys give the services: mail, captcha, sign-ins, platform keys.
+        "SMTP_URL",
+        "TURNSTILE_SECRET_KEY",
+        "ADMIN_ACCESS_",
+        "EARN_",
+        "TWITCH_CLIENT_SECRET",
+        "YOUTUBE_API_KEY",
+        "VIRUSTOTAL_API_KEY",
+        "ELEVENLABS_API_KEY",
+    ];
+    const ON_MAIN: &str =
+        "\n    environment: ${{ github.ref == 'refs/heads/main' && 'production' || '' }}\n";
+    let root = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/.."));
+    let mut checked = 0;
+    for (path, _, job) in jobs_on(root, "") {
+        let name = format!(
+            "{} {}",
+            path.file_name().unwrap().to_string_lossy(),
+            job.lines().next().unwrap_or_default().trim()
+        );
+        let release = job.contains("\n    environment: release\n");
+        let production = job.contains("\n    environment: production\n");
+        if let Some(secret) = SIGNING.iter().find(|s| reads(&job, s)) {
+            assert!(
+                release,
+                "{name}: reads {secret} outside the environment release"
+            );
+            checked += 1;
+        } else if let Some(secret) = SERVER.iter().find(|s| reads(&job, s)) {
+            if job.contains(ON_MAIN) {
+                // Each step with the key runs on main only.
+                for step in job.split("\n      - ").skip(1) {
+                    if SERVER.iter().any(|s| reads(step, s)) {
+                        assert!(
+                            step.contains("\n        if: github.ref == 'refs/heads/main'\n"),
+                            "{name}: reads {secret} in a step that also runs on a branch"
+                        );
+                    }
+                }
+            } else {
+                assert!(
+                    production || release,
+                    "{name}: reads {secret} outside the environment production"
+                );
+            }
+            checked += 1;
+        }
+    }
+    assert!(
+        checked > 100,
+        "only {checked} jobs found: the selector broke"
+    );
 }
 
 /// The jobs whose `runs-on` names `label`: the workflow's path and text, and the job.
@@ -2357,7 +2516,74 @@ fn windows_runners_work_as_their_own_standard_user() {
         setup.contains("Set-Owned $Dir @{ $sid = 'FullControl' }"),
         "the runner's folder is open to other users"
     );
+    // Nothing of the old folder runs as the administrator (the CI user could change it),
+    // and the new one is the administrators' alone from its start to the registration.
+    assert!(
+        !setup.contains("config.cmd remove"),
+        "the setup runs config.cmd from the CI user's folder"
+    );
+    let order = [
+        "Stop-UserProcesses $CiUser",
+        "Remove-RunnerFolder $Dir",
+        "Set-Owned $Dir\n",
+        "Expand-Archive -Path $zip -DestinationPath $Dir",
+        "& .\\config.cmd --unattended",
+        "Set-Owned $Dir @{ $sid = 'FullControl' }",
+    ];
+    let at: Vec<usize> = order
+        .iter()
+        .map(|step| {
+            setup
+                .find(step)
+                .unwrap_or_else(|| panic!("windows.ps1 lacks {step}"))
+        })
+        .collect();
+    assert!(
+        at.windows(2).all(|pair| pair[0] < pair[1]),
+        "windows.ps1 opens the runner's folder before the runner is in place"
+    );
+    // The other runner setups, which run their runners as their own account or as
+    // services, follow the same order: no old file runs, the folder is closed first.
+    for name in ["gametest.ps1", "android-lab.ps1", "review-laptop.ps1"] {
+        let text = read(&format!("scripts/runner/{name}"));
+        assert!(
+            text.contains(". (Join-Path $PSScriptRoot 'ci-user.ps1')"),
+            "{name} does not use the shared helpers"
+        );
+        assert!(
+            !text.contains("config.cmd remove"),
+            "{name} runs config.cmd from an old runner folder"
+        );
+        let owned = text.find("Set-Owned $").expect("no Set-Owned");
+        let unpacked = text.find("Expand-Archive").expect("no Expand-Archive");
+        assert!(owned < unpacked, "{name} unpacks into an open folder");
+    }
+    for name in [
+        "windows.ps1",
+        "arm-laptop.ps1",
+        "gametest.ps1",
+        "android-lab.ps1",
+        "review-laptop.ps1",
+        "start.bat",
+        "stop.bat",
+        "status.bat",
+    ] {
+        let text = read(&format!("scripts/runner/{name}"));
+        assert!(
+            !text.contains("Remove-Item -Recurse"),
+            "{name}: a recursive delete that follows links"
+        );
+        assert!(!text.contains("'%~f0'"), "{name}: its own path in quotes");
+    }
     let shared = read("scripts/runner/ci-user.ps1");
+    assert!(
+        !shared.contains("icacls"),
+        "Set-Owned follows links or unprotects the folder"
+    );
+    assert!(
+        shared.contains("if ($child.Attributes -band [IO.FileAttributes]::ReparsePoint) {"),
+        "Set-Owned walks into links"
+    );
     assert!(
         shared.contains(
             "throw \"$Name is an administrator: take it out of Administrators by hand.\""
@@ -2745,6 +2971,24 @@ fn phone_files_come_only_through_the_cores_own_doors() {
     assert!(PLUGIN.contains("documents.remove(args.document)"));
 }
 
+/// Moving from another launcher on a phone copies each file with a bound, never by the
+/// size the other app's provider reports, which may be missing or wrong.
+#[test]
+fn a_phone_move_copies_within_its_bounds() {
+    const MOVE: &str =
+        include_str!("../gen/android/app/src/main/java/to/fenek/launcher/files/MovePlugin.kt");
+    const FILES: &str =
+        include_str!("../gen/android/app/src/main/java/to/fenek/launcher/files/FilesPlugin.kt");
+    assert!(
+        !MOVE.contains(".copyTo("),
+        "MovePlugin copies without a bound"
+    );
+    assert!(MOVE.contains("FilesPlugin.copyBounded(it, target, limit)"));
+    assert!(MOVE.contains("val limit = minOf(known, cap, room)"));
+    assert!(MOVE.contains("budget.bytes -= copyFile("));
+    assert!(FILES.contains("if (total > limit) throw TooLarge()"));
+}
+
 /// The launcher account on a phone (stage 6): the account plugin is the core's alone,
 /// its screen is not exported and loads only our server and Turnstile, and the secrets
 /// are sealed under a Keystore key and kept where no backup takes them.
@@ -2787,6 +3031,11 @@ fn the_phone_account_is_the_cores_own() {
     assert!(!SCREEN.contains("addJavascriptInterface"));
     assert!(SCREEN.contains("\"challenges.cloudflare.com\""));
     assert!(SCREEN.contains("deleteOrigin") && SCREEN.contains("Max-Age=0"));
+    // The server's cookies are __Host- ones, which a delete reaches only with Secure and
+    // Path=/; one set for a domain only with that domain.
+    assert!(SCREEN.contains("cookies.setCookie(site, \"$gone; Path=/$secure\")"));
+    assert!(SCREEN.contains("\"$gone; Domain=$domain; Path=/$secure\""));
+    assert!(SCREEN.contains("if (url.scheme == \"https\") \"; Secure\""));
     // The secrets: AES-GCM under an Android Keystore key, private preferences, written
     // before the core goes on, and never in a log.
     for word in [
@@ -3322,4 +3571,29 @@ fn setup_dialog_messages_come_from_catalog() {
         "hardcoded string literal in crates/setup sys::message(...) call; use lang.words():\n{}",
         hits.join("\n")
     );
+}
+
+/// A synchronous command runs on the main thread, and opening a folder may wait on
+/// the file manager for seconds (a D-Bus call on Linux): every command that opens one
+/// runs off it.
+#[test]
+fn commands_that_open_a_folder_leave_the_main_thread() {
+    let commands = include_str!("../src/commands/mod.rs");
+    let mut found = 0;
+    for (at, _) in commands.match_indices("#[tauri::command") {
+        let rest = &commands[at..];
+        let end = rest.find("\n}\n").unwrap_or(rest.len());
+        let command = &rest[..end];
+        if !command.contains("show_folder(") {
+            continue;
+        }
+        found += 1;
+        let head = command.lines().next().unwrap_or_default();
+        assert!(
+            head.contains("(async)") || command.contains("pub async fn"),
+            "a command that opens a folder runs on the main thread: {}",
+            command.lines().find(|l| l.contains("fn ")).unwrap_or(head)
+        );
+    }
+    assert!(found >= 2, "the commands that open a folder were not found");
 }

@@ -29,6 +29,12 @@ general {\n    B:disableVersionCheck=true\n}\n";
 /// file that already does is left as it is; one that cannot be read in Forge's
 /// format, or is larger than [`MAX_BYTES`], is replaced.
 pub fn turn_off_update_check(server_dir: &Path) -> std::io::Result<()> {
+    // A server in the sandbox owns its folder: never through its link.
+    if !crate::sandbox::plain_way(server_dir, Path::new(PATH)) {
+        return Err(std::io::Error::other(
+            "the server's config folder is a link",
+        ));
+    }
     let path = server_dir.join(PATH);
     let kept = std::fs::symlink_metadata(&path)
         .ok()
@@ -91,6 +97,17 @@ fn unquote(name: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A server in the sandbox may link its config folder elsewhere.
+    #[cfg(unix)]
+    #[test]
+    fn a_linked_config_folder_is_not_written_through() {
+        let dir = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        std::os::unix::fs::symlink(outside.path(), dir.path().join("config")).unwrap();
+        assert!(turn_off_update_check(dir.path()).is_err());
+        assert_eq!(std::fs::read_dir(outside.path()).unwrap().count(), 0);
+    }
 
     fn written(existing: Option<&[u8]>) -> String {
         let dir = tempfile::tempdir().unwrap();

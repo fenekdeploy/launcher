@@ -28,6 +28,8 @@ pub enum ExternalLink {
     /// The page of the public mirror of game files the downloads may use
     /// named where it serves them.
     PublicMirror,
+    /// Our community Discord server: the site's short link to its invite.
+    Discord,
 }
 
 impl ExternalLink {
@@ -44,6 +46,7 @@ impl ExternalLink {
             Self::Terms => "terms",
             Self::Privacy => "privacy",
             Self::PublicMirror => "public_mirror",
+            Self::Discord => "discord",
         }
     }
 
@@ -62,6 +65,7 @@ impl ExternalLink {
             Self::Terms => "https://fenek.to/terms/",
             Self::Privacy => "https://fenek.to/privacy/",
             Self::PublicMirror => crate::public_mirror::ABOUT,
+            Self::Discord => "https://fenek.to/ds/",
         }
     }
 
@@ -146,7 +150,9 @@ const TELEGRAM_HOST: &str = "t.me";
 const VK_HOST: &str = "vk.com";
 const RUTUBE_HOST: &str = "rutube.ru";
 const CLIPS_HOST: &str = "clips.twitch.tv";
-const SITE_PAGES: &[&str] = &["/terms/", "/privacy/"];
+/// The site's pages a fixed link opens: the terms, the privacy notice and the short link
+/// to our Discord server's invite.
+const SITE_PAGES: &[&str] = &["/terms/", "/privacy/", "/ds/"];
 /// The site's languages the launcher knows (`shared/help-errors.json`, as the site's
 /// addresses write them): a help page opens in the launcher's language when the site has
 /// it, else in the source language.
@@ -441,6 +447,7 @@ mod tests {
             ExternalLink::Terms,
             ExternalLink::Privacy,
             ExternalLink::PublicMirror,
+            ExternalLink::Discord,
         ] {
             assert!(check_allowed(link.url()).is_ok(), "{link:?}");
         }
@@ -707,6 +714,7 @@ mod tests {
             ExternalLink::Terms,
             ExternalLink::Privacy,
             ExternalLink::PublicMirror,
+            ExternalLink::Discord,
         ];
         for link in all {
             assert_eq!(

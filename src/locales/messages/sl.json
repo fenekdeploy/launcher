@@ -45,7 +45,9 @@
       "menu": "Meni",
       "closeMenu": "Zapri meni",
       "screens": "Razdelki",
-      "back": "Nazaj"
+      "back": "Nazaj",
+      "discord": "Discord",
+      "discordLine": "Klepet in pomoč"
     },
     "earn": {
       "title": "Zasluži",
@@ -3046,7 +3048,8 @@
       "answerQuote": "Odgovor: »{reply}«",
       "allMine": "Vsa moja mnenja",
       "fresh": "Novo",
-      "retry": "Poskusi znova"
+      "retry": "Poskusi znova",
+      "needWords": "Najprej napišite nekaj besed."
     },
     "deleteInstance": {
       "delete": "Izbriši namestitev",
@@ -3922,7 +3925,8 @@
       "fonts": "Pisavi: Public Sans, Golos Text in Noto Sans, pod licenco SIL Open Font License 1.1",
       "gameLicenses": "Licence knjižnic igre na tem telefonu",
       "gameVersions": "Različice in izvorna koda",
-      "versionLine": "Različica {version}, {profile, select, debug {razhroščevalna gradnja} other {končna gradnja}}"
+      "versionLine": "Različica {version}, {profile, select, debug {razhroščevalna gradnja} other {končna gradnja}}",
+      "discord": "Naš Discord"
     },
     "foundation": {
       "body": "Igro lahko namestiš, popraviš in zaženeš. Brez Microsoftovega računa se igra zažene kot preizkusna različica Minecrafta, tudi če si prijavljen z računom zaganjalnika."
@@ -7760,7 +7764,8 @@
       },
       "legal": "Z uporabo zaganjalnika sprejemaš:",
       "terms": "Pogoje uporabe",
-      "privacy": "Pravilnik o zasebnosti"
+      "privacy": "Pravilnik o zasebnosti",
+      "packsLoading": "Nalaganje kataloga …"
     },
     "moveToApplications": {
       "title": "Premaknem zaganjalnik v Aplikacije?",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Velik",
         "pointerSpeed": "Hitrost kazalca, %",
         "pointerSnap": "Pripni na reže",
-        "pointerHint": "Drsite s prstom in kazalec mu bo sledil. Za klik tapnite, za prijem pridržite."
+        "pointerHint": "Drsite s prstom in kazalec mu bo sledil. Za klik tapnite, za prijem pridržite.",
+        "captions": "Oznake gumbov"
       },
       "phoneGamepad": {
         "title": "Igralni plošček",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Ta zaganjalnik hrani podatke v mapi launcher-data ob zaganjalniku.\nIzbrišite to datoteko, da znova uporabite uporabniško mapo s podatki.\n",
         "diagnosticsReadme": "Izvoz diagnostičnih podatkov zaganjalnika\n\nV arhiv je vključeno:\n- summary.json: različica zaganjalnika, operacijski sistem, nastavitve, različice in stanje namestitev,\n  rezultati zadnjih opravil in zagonov, obvestila o shrambi, stanje računov (brez podatkov profila).\n- jobs.json: rezultati namestitev in popravil (brez načrtov ali seznamov datotek).\n- runs/{run}/output*.log: izpis igre ob zadnjih zagonih, ki ga je zajel zaganjalnik;\n  po sesutju še diagnosis.json (razlaga), crash-report.txt in\n  jvm-error.log (kopije datotek o sesutju igre z odstranjenimi občutljivimi podatki).\n- launcher.log: zadnji del dnevnika zaganjalnika.\n- launcher-crashes/*.json: napake samega zaganjalnika (napake, neodzivnost, nepravilne zaustavitve).\n\nNikoli niso vključeni: zapisi računov, prijavni žetoni, datoteke z zagonskimi argumenti, zapisi\nnamestitev, svetovi, posnetki zaslona, nastavitve igre ali druge datoteke iz map igre.\nPoti do domače mape in mape s podatki zaganjalnika so skrajšane; vrednosti, podobne žetonom, so zamenjane z\n{redacted}. Preden datoteke delite, jih preglejte.\n"
+      },
+      "customJava": {
+        "title": "Zaženem to Javo?",
+        "intro": "Zaganjalnik bo ta program zagnal vsakič, ko boste igrali »{name}«.",
+        "warning": "Če te poti niste vnesli vi, kliknite »Prekliči«.",
+        "run": "Zaženi",
+        "cancel": "Prekliči"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Svetove, večje od 1 GB, lahko preneseš le, ko sta telefon in računalnik v istem omrežju Wi-Fi. Odstrani kljukico pri svetu ali se poveži z istim omrežjem Wi-Fi in znova optično preberi kodo.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Za svetove s prijatelji potrebuješ Microsoftov račun s kupljenim Minecraftom. Z njim se enkrat prijavi v zaganjalnik.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Svetovi z modi {loader} za Minecraft {version} še niso na voljo.",
-    "Write a bit more. Your message needs at least 20 characters.": "Napiši malo več: sporočilo mora imeti vsaj 20 znakov.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Vpiši celotno pot do programa ali samo njegovo ime, če je v spremenljivki PATH.",
     "Writing a cache file": "Zapisovanje datoteke predpomnilnika",
     "Writing the modpack": "Zapisovanje paketa modov",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "To na telefonu ni na voljo.",
     "This isn’t a supported transaction link.": "Ta povezava do transakcije ni podprta.",
     "This isn’t a supported video link.": "Ta povezava do videoposnetka ni podprta.",
-    "Writing the backup": "Zapisovanje varnostne kopije"
+    "Writing the backup": "Zapisovanje varnostne kopije",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Ta Java je v mapi namestitve, kjer jo igra lahko zamenja. Izberite Javo z drugega mesta.",
+    "This Java wasn’t started.": "Ta Java še ni bila zagnana.",
+    "Write a few words first.": "Najprej napišite nekaj besed."
   }
 }

@@ -389,6 +389,14 @@
   margin-inline-start: auto;
 }
 
+/* The step's main button: wide enough to find at once, the whole row on a phone, never
+   wider than 22rem on a tablet or a computer. */
+.go {
+  flex: 1 1 14rem;
+  max-inline-size: 22rem;
+  justify-content: center;
+}
+
 .legal {
   display: grid;
   gap: var(--space-1);

@@ -321,6 +321,8 @@ impl Transfers {
         });
         let root = state.require_data_root()?;
         let instance = state.require_instance(id)?;
+        // Not while its game runs: the files would change as they are summed.
+        state.activity().ensure_instance_idle(id)?;
         let console = state.console();
         let computer = device_name();
         let summing = cancel.clone();

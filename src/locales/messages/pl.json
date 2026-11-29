@@ -2748,7 +2748,8 @@
       "answerQuote": "Odpowiedź: „{reply}”",
       "allMine": "Wszystkie moje opinie",
       "fresh": "Nowa",
-      "retry": "Spróbuj ponownie"
+      "retry": "Spróbuj ponownie",
+      "needWords": "Najpierw napisz kilka słów."
     },
     "deleteInstance": {
       "delete": "Usuń instalację",
@@ -3482,7 +3483,8 @@
       "fonts": "Czcionki: Public Sans, Golos Text i Noto Sans, na licencji SIL Open Font License 1.1",
       "gameLicenses": "Licencje bibliotek gry na tym telefonie",
       "gameVersions": "Wersje i źródła",
-      "versionLine": "Wersja {version}, {profile, select, debug {kompilacja debugowa} other {kompilacja wydaniowa}}"
+      "versionLine": "Wersja {version}, {profile, select, debug {kompilacja debugowa} other {kompilacja wydaniowa}}",
+      "discord": "Nasz Discord"
     },
     "foundation": {
       "body": "Możesz instalować, naprawiać i uruchamiać grę. Bez konta Microsoft gra uruchamia się jako wersja demonstracyjna Minecrafta, nawet po zalogowaniu na konto Launchera."
@@ -7230,7 +7232,8 @@
       },
       "legal": "Korzystając z Launchera, akceptujesz:",
       "terms": "Warunki użytkowania",
-      "privacy": "Politykę prywatności"
+      "privacy": "Politykę prywatności",
+      "packsLoading": "Wczytywanie katalogu…"
     },
     "moveToApplications": {
       "title": "Przenieść Launcher do Aplikacji?",
@@ -7848,7 +7851,9 @@
       "menu": "Menu",
       "closeMenu": "Zamknij menu",
       "screens": "Sekcje",
-      "back": "Wstecz"
+      "back": "Wstecz",
+      "discord": "Discord",
+      "discordLine": "Czat i pomoc"
     },
     "phoneSignIn": {
       "title": "Zaloguj się z telefonu",
@@ -8529,7 +8534,7 @@
         "rateSaver": "Teraz 60 Hz: oszczędzanie baterii",
         "ratePhone": "Teraz {hz} Hz: tak zdecydował telefon",
         "rateHow": "Jak włączyć",
-        "rateHowLead": "Launcher żąda od telefonu {asked} Hz, ale telefon utrzymuje w grze {now}. Możesz to zmienić w ustawieniach telefonu:",
+        "rateHowLead": "Launcher prosi telefon o {asked} Hz, ale telefon utrzymuje w grze {now}. Można to zmienić w ustawieniach telefonu:",
         "rateHowStepOpen": "Proszę otworzyć ustawienia ekranu przyciskiem poniżej.",
         "rateHowStepFind": "Proszę znaleźć „{setting}”.",
         "rateHowStepChoose": "Proszę wybrać „{choice}” i wrócić do gry.",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "Duży",
         "pointerSpeed": "Szybkość wskaźnika, %",
         "pointerSnap": "Przyciąganie do pól",
-        "pointerHint": "Wskaźnik podąża za ruchem palca. Dotknięcie: kliknięcie, przytrzymanie: podniesienie"
+        "pointerHint": "Wskaźnik podąża za ruchem palca. Dotknięcie: kliknięcie, przytrzymanie: podniesienie",
+        "captions": "Podpisy przycisków"
       },
       "phoneGamepad": {
         "title": "Pad",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "Ten Launcher przechowuje swoje dane w folderze launcher-data obok siebie.\nUsuń ten plik, aby znów używać folderu danych użytkownika.\n",
         "diagnosticsReadme": "Eksport danych diagnostycznych Launchera\n\nZawartość archiwum:\n- summary.json: wersja Launchera, system operacyjny, ustawienia, wersje i stan Instalacji,\n  wyniki ostatnich operacji i uruchomień, powiadomienia dotyczące miejsca na dysku, stan kont (bez danych profilu).\n- jobs.json: wyniki instalowania i naprawy (bez planów ani list plików).\n- runs/{run}/output*.log: komunikaty gry zapisane przez Launcher podczas ostatnich uruchomień;\n  po awarii także diagnosis.json (wyjaśnienie), crash-report.txt i\n  jvm-error.log (kopie plików awarii gry z usuniętymi danymi wrażliwymi).\n- launcher.log: końcowa część dziennika Launchera.\n- launcher-crashes/*.json: awarie samego Launchera (błędy, zawieszenia, nieprawidłowe zakończenia pracy).\n\nNigdy nie są dołączane: dane kont, tokeny logowania, pliki argumentów uruchamiania, dane\nprzebiegu instalowania, światy, zrzuty ekranu, ustawienia gry ani żadne inne pliki z folderów gry.\nŚcieżki do folderu domowego i folderu danych Launchera są skracane, a wartości przypominające tokeny zastępowane przez\n{redacted}. Sprawdź pliki, zanim je udostępnisz.\n"
+      },
+      "customJava": {
+        "title": "Uruchamiać tę Javę?",
+        "intro": "Launcher będzie uruchamiać ten program podczas gry w „{name}”.",
+        "warning": "Jeśli ta ścieżka nie została wpisana przez Państwa, proszę nacisnąć „Anuluj”.",
+        "run": "Uruchamiaj",
+        "cancel": "Anuluj"
       }
     },
     "accountSafety": {
@@ -9520,7 +9533,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "Światy większe niż 1 GB można przenosić tylko wtedy, gdy telefon i komputer są w tej samej sieci Wi-Fi. Odznacz świat lub połącz się z tą samą siecią Wi-Fi i zeskanuj kod ponownie.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Do gry w światach ze znajomymi potrzebujesz konta Microsoft z kupionym Minecraftem. Zaloguj się na nie raz w Launcherze.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Światy z modami {loader} nie są jeszcze dostępne dla Minecraft {version}.",
-    "Write a bit more. Your message needs at least 20 characters.": "Napisz trochę więcej: wiadomość musi mieć co najmniej 20 znaków.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Podaj pełną ścieżkę do programu lub tylko jego nazwę, jeśli jest w PATH.",
     "Writing a cache file": "Zapisywanie pliku pamięci podręcznej",
     "Writing the modpack": "Zapisywanie modpacka",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "To nie jest dostępne na telefonie.",
     "This isn’t a supported transaction link.": "Ten link do transakcji nie jest obsługiwany.",
     "This isn’t a supported video link.": "Ten link do filmu nie jest obsługiwany.",
-    "Writing the backup": "Zapisywanie kopii zapasowej"
+    "Writing the backup": "Zapisywanie kopii zapasowej",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Ta Java znajduje się w folderze instalacji, gdzie gra może ją podmienić. Wybierz Javę z innego miejsca.",
+    "This Java wasn’t started.": "Ta Java nie była uruchamiana.",
+    "Write a few words first.": "Najpierw napisz kilka słów."
   }
 }

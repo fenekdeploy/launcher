@@ -1,8 +1,8 @@
 #!/bin/sh
 # Tests the LabyMod guard of compat-agent.jar against stand-ins: a "core" whose
 # patch point must be emptied, a pinned addon (runs, its native loads only when pinned,
-# its program never starts), an unpinned addon (refused), and a missing patch point
-# (the game stops). The patch points of a real LabyMod build are checked by
+# its program never starts, JNA gets no folder to search and no unpinned file of a plain
+# name), an unpinned addon (refused), and a missing patch point (the game stops). The patch points of a real LabyMod build are checked by
 # scripts/labymod-pin.mjs against its core.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
@@ -11,14 +11,16 @@ t=$(mktemp -d)
 trap 'rm -rf "$t"' EXIT
 unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS || true
 mkdir -p "$t/c" "$t/a" "$t/root/addons" "$t/root/assets"
-javac --release 8 -nowarn -d "$t/c" "$here/labymod/core/AssetLoader.java"
-javac --release 8 -nowarn -d "$t/a" "$here/labymod/addon/Addon.java"
+# JNA's stand-in sits in the core jar, where the game finds it.
+javac --release 8 -nowarn -d "$t/c" "$here/labymod/core/AssetLoader.java" "$here/labymod/jna/NativeLibrary.java"
+javac --release 8 -nowarn -cp "$t/c" -d "$t/a" "$here/labymod/addon/Addon.java" "$here/labymod/media/Player.java"
 jar --create --file "$t/core.jar" -C "$t/c" .
 jar --create --file "$t/root/addons/pinned.jar" -C "$t/a" .
 cp "$t/root/addons/pinned.jar" "$t/root/addons/other.jar"
 printf 'x' >> "$t/root/addons/other.jar"
 # Any small file stands in for a native library: the guard refuses before it loads.
 printf 'not a library' > "$t/root/lib.so"
+mkdir -p "$t/root/vlc"
 sum() { sha256sum "$1" | cut -d' ' -f1; }
 list() {
   printf 'root\t%s\n' "$t/root"
@@ -27,7 +29,7 @@ list() {
   printf 'allow\t%s\n' "$(sum "$t/root/addons/pinned.jar")"
 }
 run() {
-  java "-javaagent:$agent=labymod=$1" "-Dtest.native=$t/root/lib.so" \
+  java "-javaagent:$agent=labymod=$1" "-Dtest.native=$t/root/lib.so" "-Dtest.folder=$t/root/vlc" ${jopt:-} \
     -cp "$t/core.jar" net.labymod.core.main.AssetLoader "$t/root/addons/$2" > "$t/out" 2>&1 \
     && echo 0 >> "$t/out" || echo "$?" >> "$t/out"
 }
@@ -44,7 +46,19 @@ has '[launcher-labymod] refused: native lib.so'
 has 'native not loaded'
 has '[launcher-labymod] refused: program'
 has 'program not started'
+has '[launcher-labymod] refused: native vlc'
+has 'search path refused'
+hasnt 'search path added'
+has 'library opened'
 has 0
+
+# A plain name JNA would find as an unpinned file in jna.library.path is refused.
+printf 'not a library' > "$t/root/vlc/libvlc.so"
+jopt="-Djna.library.path=$t/root/vlc" run "$t/list" pinned.jar
+has '[launcher-labymod] refused: native libvlc.so'
+has 'library refused'
+hasnt 'library opened'
+rm "$t/root/vlc/libvlc.so"
 
 run "$t/list" other.jar
 has '[launcher-labymod] refused: other.jar'

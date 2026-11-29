@@ -374,6 +374,10 @@ pub fn note(problems: &mut Vec<Problem>, line: &str) {
 /// Problems in the crash reports the server wrote since `since`: regular files
 /// `crash-*.txt` in `server_dir/crash-reports`, newest first.
 pub fn crash_reports(server_dir: &Path, since: SystemTime) -> Vec<Problem> {
+    // A server in the sandbox owns its folder: never a linked folder.
+    if !crate::sandbox::plain_way(server_dir, Path::new("crash-reports/x")) {
+        return Vec::new();
+    }
     let Ok(entries) = std::fs::read_dir(server_dir.join("crash-reports")) else {
         return Vec::new();
     };
@@ -397,7 +401,16 @@ pub fn crash_reports(server_dir: &Path, since: SystemTime) -> Vec<Problem> {
     reports.sort_by_key(|r| std::cmp::Reverse(r.0));
     let mut problems = Vec::new();
     for (_, path) in reports.into_iter().take(MAX_REPORTS) {
-        let Ok(bytes) = std::fs::read(&path) else {
+        // The file opened is the one read: a link or a pipe swapped in after the
+        // listing is not followed or waited on, and no more than the bound is read.
+        let Some(name) = path.file_name() else {
+            continue;
+        };
+        let relative = Path::new("crash-reports").join(name);
+        let Ok(Some(file)) = crate::storage::plain::open(server_dir, &relative) else {
+            continue;
+        };
+        let Ok(bytes) = crate::storage::plain::read_start(file, MAX_REPORT_BYTES) else {
             continue;
         };
         let text = String::from_utf8_lossy(&bytes);

@@ -1217,6 +1217,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let monitor = Arc::new(connectivity::Monitor::new(connectivity::https_probe(
         net::PublicClient::new(net::SourcePolicy::MojangMetadata, &version)
             .map_err(|e| e.message)?,
+        net::PublicClient::new(net::SourcePolicy::Routes, &version).map_err(|e| e.message)?,
     )));
     app.manage(Arc::clone(&monitor));
     let handle = app.handle().clone();

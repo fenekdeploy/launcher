@@ -45,7 +45,9 @@
       "menu": "মেনু",
       "closeMenu": "মেনু বন্ধ করুন",
       "screens": "বিভাগ",
-      "back": "পেছনে"
+      "back": "পেছনে",
+      "discord": "Discord",
+      "discordLine": "চ্যাট ও সহায়তা"
     },
     "earn": {
       "title": "আয়",
@@ -3046,7 +3048,8 @@
       "answerQuote": "উত্তর: “{reply}”",
       "allMine": "আমার সব রিভিউ",
       "fresh": "নতুন",
-      "retry": "আবার চেষ্টা করুন"
+      "retry": "আবার চেষ্টা করুন",
+      "needWords": "আগে কয়েকটি কথা লিখুন।"
     },
     "deleteInstance": {
       "delete": "ইনস্টলেশন মুছুন",
@@ -3922,7 +3925,8 @@
       "fonts": "ফন্ট: Public Sans, Golos Text ও Noto Sans, SIL Open Font License 1.1-এর অধীনে",
       "gameLicenses": "এই ফোনের গেম লাইব্রেরিগুলোর লাইসেন্স",
       "gameVersions": "সংস্করণ ও সোর্স কোড",
-      "versionLine": "সংস্করণ {version}, {profile, select, debug {ডিবাগ বিল্ড} other {রিলিজ বিল্ড}}"
+      "versionLine": "সংস্করণ {version}, {profile, select, debug {ডিবাগ বিল্ড} other {রিলিজ বিল্ড}}",
+      "discord": "আমাদের Discord"
     },
     "foundation": {
       "body": "গেম ইনস্টল করতে, মেরামত করতে ও চালু করতে পারবে। Microsoft অ্যাকাউন্ট না থাকলে গেমটি Minecraft-এর ডেমো হিসেবে চালু হবে, এমনকি লঞ্চারের অ্যাকাউন্টে লগইন করা থাকলেও।"
@@ -7760,7 +7764,8 @@
       },
       "legal": "লঞ্চার ব্যবহার করে তুমি মেনে নিচ্ছ:",
       "terms": "ব্যবহারের শর্তাবলি",
-      "privacy": "গোপনীয়তা নীতি"
+      "privacy": "গোপনীয়তা নীতি",
+      "packsLoading": "ক্যাটালগ লোড হচ্ছে…"
     },
     "moveToApplications": {
       "title": "লঞ্চার Applications-এ সরাবেন?",
@@ -8529,7 +8534,7 @@
         "rateSaver": "এখন 60 Hz: ব্যাটারি সাশ্রয় চালু",
         "ratePhone": "এখন {hz} Hz: ফোনের নির্ধারিত হার",
         "rateHow": "যেভাবে চালু করবেন",
-        "rateHowLead": "লঞ্চার ফোনের কাছে {asked} Hz চাইছে, কিন্তু ফোন গেমটিকে {now}-এ রাখছে। ফোনের নিজস্ব সেটিংসে এটি বদলানো যায়:",
+        "rateHowLead": "লঞ্চার ফোনের কাছে {asked} Hz চাইছে, কিন্তু ফোন গেমের রিফ্রেশ রেট {now}-এ রাখছে। ফোনের নিজস্ব সেটিংসে এটি বদলানো যায়:",
         "rateHowStepOpen": "নিচের বোতাম দিয়ে স্ক্রিনের সেটিংস খুলুন।",
         "rateHowStepFind": "“{setting}” খুঁজুন।",
         "rateHowStepChoose": "“{choice}” বেছে নিয়ে গেমে ফিরে আসুন।",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "বড়",
         "pointerSpeed": "পয়েন্টারের গতি, %",
         "pointerSnap": "স্লটে আটকে যাওয়া",
-        "pointerHint": "আঙুল সরালে পয়েন্টারও সরবে। ক্লিক করতে ট্যাপ করুন, তুলে নিতে চেপে রাখুন"
+        "pointerHint": "আঙুল সরালে পয়েন্টারও সরবে। ক্লিক করতে ট্যাপ করুন, তুলে নিতে চেপে রাখুন",
+        "captions": "বোতামের লেখা"
       },
       "phoneGamepad": {
         "title": "গেমপ্যাড",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "এই লঞ্চার তার পাশের launcher-data ফোল্ডারে নিজের ডেটা রাখে।\nআবার ব্যবহারকারীর ডেটা ফোল্ডার ব্যবহার করতে এই ফাইলটি মুছে দিন।\n",
         "diagnosticsReadme": "লঞ্চারের সমস্যা নির্ণয়ের তথ্য রপ্তানি\n\nআর্কাইভে যা আছে:\n- summary.json: লঞ্চারের সংস্করণ, অপারেটিং সিস্টেম, সেটিংস, ইনস্টলেশনগুলোর সংস্করণ ও অবস্থা,\n  সাম্প্রতিক কাজ ও গেম চালানোর ফলাফল, স্টোরেজের বিজ্ঞপ্তি, অ্যাকাউন্টের অবস্থা (প্রোফাইলের তথ্য ছাড়া)।\n- jobs.json: ইনস্টল ও মেরামতের ফলাফল (পরিকল্পনা বা ফাইলের তালিকা ছাড়া)।\n- runs/{run}/output*.log: সম্প্রতি গেম চালানোর সময় লঞ্চারের রেকর্ড করা গেমের আউটপুট;\n  ক্র্যাশ হলে তার সঙ্গে diagnosis.json (সমস্যার ব্যাখ্যা), crash-report.txt ও\n  jvm-error.log (ব্যক্তিগত তথ্য মুছে দেওয়া গেমের ক্র্যাশ ফাইলের কপি)।\n- launcher.log: লঞ্চারের নিজস্ব লগের শেষ অংশ।\n- launcher-crashes/*.json: লঞ্চারের নিজস্ব সমস্যা (ত্রুটি, আটকে যাওয়া, অস্বাভাবিকভাবে বন্ধ হওয়া)।\n\nযা কখনোই থাকে না: অ্যাকাউন্টের রেকর্ড, সাইন-ইন টোকেন, গেম চালানোর আর্গুমেন্টের ফাইল, ইনস্টলের\nরেকর্ড, ওয়ার্ল্ড, স্ক্রিনশট, গেমের সেটিংস বা গেমের ফোল্ডারের অন্য কোনো ফাইল।\nহোম ফোল্ডার ও লঞ্চারের ডেটা ফোল্ডারের পাথ ছোট করা হয়েছে; টোকেনের মতো দেখতে মানগুলোর জায়গায়\n{redacted} বসানো হয়েছে। শেয়ার করার আগে ফাইলগুলো দেখে নিন।\n"
+      },
+      "customJava": {
+        "title": "এই Java চালাবেন?",
+        "intro": "আপনি যখনই «{name}» খেলবেন, লঞ্চার এই প্রোগ্রামটি চালাবে।",
+        "warning": "এই পাথটি আপনি না লিখে থাকলে, «বাতিল» চাপুন।",
+        "run": "চালান",
+        "cancel": "বাতিল"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "১ GB-এর বড় ওয়ার্ল্ড স্থানান্তর করতে ফোন ও কম্পিউটারকে একই Wi-Fi নেটওয়ার্কে থাকতে হবে। ওয়ার্ল্ডের টিক তুলে দাও, অথবা একই Wi-Fi নেটওয়ার্কে যুক্ত হয়ে আবার কোড স্ক্যান করো।",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "বন্ধুদের সঙ্গে ওয়ার্ল্ডে খেলতে Minecraft কেনা আছে এমন একটি Microsoft অ্যাকাউন্ট লাগবে। সেই অ্যাকাউন্ট দিয়ে লঞ্চারে একবার সাইন ইন করো।",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Minecraft {version}-এর জন্য {loader} মডসহ ওয়ার্ল্ড এখনো পাওয়া যায় না।",
-    "Write a bit more. Your message needs at least 20 characters.": "আরেকটু বিস্তারিত লেখো: বার্তায় অন্তত ২০টি অক্ষর থাকতে হবে।",
     "Enter the program’s full path, or just its name if it’s on PATH.": "প্রোগ্রামের পুরো পাথ লেখো, অথবা সেটি PATH-এ থাকলে শুধু নাম লেখো।",
     "Writing a cache file": "ক্যাশ ফাইল লেখা হচ্ছে",
     "Writing the modpack": "মডপ্যাক লেখা হচ্ছে",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "ফোনে এটি ব্যবহার করা যায় না।",
     "This isn’t a supported transaction link.": "এই লেনদেনের লিংক সমর্থিত নয়।",
     "This isn’t a supported video link.": "এই ভিডিওর লিংক সমর্থিত নয়।",
-    "Writing the backup": "ব্যাকআপ সংরক্ষণ করা হচ্ছে"
+    "Writing the backup": "ব্যাকআপ সংরক্ষণ করা হচ্ছে",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "এই Java একটি ইনস্টলেশনের ফোল্ডারে আছে, যেখানে গেম এটি বদলে দিতে পারে। অন্য জায়গা থেকে Java বেছে নিন।",
+    "This Java wasn’t started.": "এই Java চালু করা হয়নি।",
+    "Write a few words first.": "আগে কয়েকটা কথা লিখুন।"
   }
 }

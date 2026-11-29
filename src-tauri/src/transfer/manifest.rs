@@ -224,7 +224,11 @@ impl Manifest {
 
 /// SHA-256 of a file, read in pieces, with Stop checked between them.
 pub fn sha256_file(path: &Path, cancel: &CancelToken) -> LauncherResult<(String, u64)> {
-    let mut file = fs::File::open(path).map_err(|e| io(&e))?;
+    sha256_read(fs::File::open(path).map_err(|e| io(&e))?, cancel)
+}
+
+/// [`sha256_file`] of a file already opened.
+fn sha256_read(mut file: fs::File, cancel: &CancelToken) -> LauncherResult<(String, u64)> {
     let mut hasher = Sha256::new();
     let mut buffer = vec![0u8; 256 * 1024];
     let mut size = 0u64;
@@ -253,10 +257,18 @@ pub(super) fn cancelled() -> LauncherError {
     )
 }
 
-/// What the computer offers and where each file is, by its sum.
+/// What the computer offers and where each file is, by its sum: the folder it
+/// is opened from, its path below that and its size.
 pub struct Offer {
     pub manifest: Manifest,
-    pub(super) by_sum: HashMap<String, (PathBuf, u64)>,
+    pub(super) by_sum: HashMap<String, (PathBuf, PathBuf, u64)>,
+}
+
+/// The plain file at `relative` under `base`, opened through no link and never
+/// waiting on a pipe: the game may change its folder while the offer is read
+/// None when it is gone or not a plain file now.
+pub(super) fn open_offered(base: &Path, relative: &Path) -> Option<fs::File> {
+    crate::storage::plain::open(base, relative).ok().flatten()
 }
 
 /// What the offer needs to know of the installation.
@@ -343,7 +355,12 @@ fn offer_in(
                 if cancel.is_cancelled() {
                     return Err(cancelled());
                 }
-                let (sha256, size) = sha256_file(&entry.path(), cancel)?;
+                // Hashed from the file as it is opened now; one swapped since it
+                // was listed is not offered.
+                let Some(file) = open_offered(&game, Path::new(&path)) else {
+                    continue;
+                };
+                let (sha256, size) = sha256_read(file, cancel)?;
                 if let Some(folder) = world_of(&path)
                     && path == format!("saves/{folder}/level.dat")
                     && let Ok(changed) = entry.metadata().and_then(|m| m.modified())
@@ -351,7 +368,7 @@ fn offer_in(
                 {
                     last_world = Some((changed, folder.to_owned()));
                 }
-                by_sum.insert(sha256.clone(), (entry.path(), size));
+                by_sum.insert(sha256.clone(), (game.clone(), PathBuf::from(&path), size));
                 files.push(FileEntry { path, size, sha256 });
                 if files.len() > MAX_FILES {
                     return Err(too_many());
@@ -361,15 +378,21 @@ fn offer_in(
     }
     files.sort_by(|a, b| a.path.cmp(&b.path));
     let mut blob = |name: &str, max: u64| -> LauncherResult<Option<Blob>> {
-        let path = source.dir.join(name);
-        match fs::symlink_metadata(&path) {
-            Ok(meta) if meta.is_file() && meta.len() <= max => {
-                let (sha256, size) = sha256_file(&path, cancel)?;
-                by_sum.insert(sha256.clone(), (path, size));
-                Ok(Some(Blob { size, sha256 }))
-            }
-            _ => Ok(None),
+        let Some(file) = open_offered(source.dir, Path::new(name)) else {
+            return Ok(None);
+        };
+        if file.metadata().map_err(|e| io(&e))?.len() > max {
+            return Ok(None);
         }
+        let (sha256, size) = sha256_read(file, cancel)?;
+        if size > max {
+            return Ok(None);
+        }
+        by_sum.insert(
+            sha256.clone(),
+            (source.dir.to_path_buf(), PathBuf::from(name), size),
+        );
+        Ok(Some(Blob { size, sha256 }))
     };
     let (icon, lock) = if world.is_some() {
         (None, None)

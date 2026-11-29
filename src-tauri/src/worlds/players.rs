@@ -74,8 +74,15 @@ pub fn admitted(
     nick: &Nick,
     now: i64,
 ) -> LauncherResult<Option<Nick>> {
-    let save = root.world_server_dir(world).join("world");
-    admitted_in(&save, &file(root, world), account, nick, now)
+    let server = root.world_server_dir(world);
+    admitted_in(
+        &server,
+        &server.join("world"),
+        &file(root, world),
+        account,
+        nick,
+        now,
+    )
 }
 
 /// Where the launcher remembers who played the player's own single-player save
@@ -94,21 +101,10 @@ pub fn solo_record(
         .join(format!("{instance}-{}.json", &folder[..32]))
 }
 
-/// Whether the folders of player files in a save the game may write in (the
-/// player's own single-player save, `game` its game folder) hold no link that
-/// would move files elsewhere.
-pub fn plain_save(game: &Path, save: &Path) -> bool {
-    let Ok(relative) = save.strip_prefix(game) else {
-        return false;
-    };
-    PLAYER_FILES
-        .iter()
-        .all(|(dir, _)| crate::sandbox::plain_way(game, &relative.join(dir).join("x")))
-}
-
-/// [`admitted`] for any save: its player files in `save`, who played them in
-/// `record`.
+/// [`admitted`] for any save: its player files in `save`, a folder under `game`
+/// (the folder the game or server may write in), who played them in `record`.
 pub fn admitted_in(
+    game: &Path,
     save: &Path,
     record: &Path,
     account: &str,
@@ -118,7 +114,15 @@ pub fn admitted_in(
     if !super::identity::valid_account(account) {
         return Err(LauncherError::invalid_input("This is not an account."));
     }
-    let save = save.to_path_buf();
+    let relative = save.strip_prefix(game).map_err(|_| not_plain())?;
+    // Every folder of player files is opened before anything moves: a link on
+    // the way refuses the whole admission, and nothing moved follows one.
+    let mut folders = Vec::new();
+    for (dir, suffix) in PLAYER_FILES {
+        if let Some(folder) = Folder::open(game, &relative.join(dir))? {
+            folders.push((folder, suffix));
+        }
+    }
     let mut players = load(record);
     // Whoever else played under this nick keeps their files.
     let uuid = nick.offline_uuid();
@@ -131,12 +135,12 @@ pub fn admitted_in(
         .map(|(other, (name, _))| (other.clone(), name.clone()))
         .collect();
     for (other, name) in others {
-        hold(&save, nick, &other)?;
+        hold(&folders, nick, &other)?;
         players.accounts.remove(&other);
         players.held.insert(other, (name, now));
     }
     let before = if let Some((name, _)) = players.held.remove(account) {
-        restore(&save, nick, account, now)?;
+        restore(&folders, nick, account, now)?;
         Nick::parse(&name).ok().filter(|before| before != nick)
     } else {
         let before = players
@@ -145,7 +149,7 @@ pub fn admitted_in(
             .and_then(|(name, _)| Nick::parse(name).ok())
             .filter(|before| before != nick);
         if let Some(before) = &before {
-            migrate(&save, before, nick, now)?;
+            migrate(&folders, before, nick, now)?;
         }
         before
     };
@@ -173,20 +177,142 @@ pub fn admitted_in(
     Ok(before)
 }
 
+fn not_plain() -> LauncherError {
+    LauncherError::invalid_input("The world’s player files aren’t in a regular folder.")
+}
+
+/// A folder of player files in a save the game or server may write in,
+/// opened once from the folder above the save down, through no link. On Unix
+/// every check and move happens inside the folder as it was opened, so a link
+/// swapped in for it or a folder above it meanwhile is never followed.
+struct Folder {
+    #[cfg(unix)]
+    fd: std::os::fd::OwnedFd,
+    #[cfg(not(unix))]
+    path: std::path::PathBuf,
+}
+
+/// The folder and the suffix of the player files kept in it.
+type Folders = [(Folder, &'static str)];
+
+impl Folder {
+    /// `relative` under `base`; none when it is not there yet, an error for a
+    /// link or a file on the way.
+    #[cfg(unix)]
+    fn open(base: &Path, relative: &Path) -> LauncherResult<Option<Self>> {
+        use rustix::fs::{Mode, OFlags};
+        use rustix::io::Errno;
+        const DIR: OFlags = OFlags::RDONLY
+            .union(OFlags::DIRECTORY)
+            .union(OFlags::NOFOLLOW)
+            .union(OFlags::CLOEXEC);
+        let failed = |e: Errno| match e {
+            Errno::NOENT => Ok(None),
+            Errno::LOOP | Errno::NOTDIR => Err(not_plain()),
+            e => Err(io(&e.into())),
+        };
+        let mut at = match rustix::fs::open(base, DIR, Mode::empty()) {
+            Ok(at) => at,
+            Err(e) => return failed(e),
+        };
+        for part in relative.components() {
+            let std::path::Component::Normal(part) = part else {
+                return Err(not_plain());
+            };
+            at = match rustix::fs::openat(&at, part, DIR, Mode::empty()) {
+                Ok(next) => next,
+                Err(e) => return failed(e),
+            };
+        }
+        Ok(Some(Self { fd: at }))
+    }
+
+    #[cfg(not(unix))]
+    fn open(base: &Path, relative: &Path) -> LauncherResult<Option<Self>> {
+        if !crate::sandbox::plain_way(base, &relative.join("x")) {
+            return Err(not_plain());
+        }
+        let path = base.join(relative);
+        match std::fs::symlink_metadata(&path) {
+            Ok(meta) if meta.is_dir() => Ok(Some(Self { path })),
+            Ok(_) => Err(not_plain()),
+            Err(_) => Ok(None),
+        }
+    }
+
+    /// Whether `name` here is a plain file.
+    fn is_file(&self, name: &str) -> bool {
+        #[cfg(unix)]
+        {
+            use rustix::fs::{AtFlags, FileType};
+            rustix::fs::statat(&self.fd, name, AtFlags::SYMLINK_NOFOLLOW)
+                .is_ok_and(|s| FileType::from_raw_mode(s.st_mode) == FileType::RegularFile)
+        }
+        #[cfg(not(unix))]
+        {
+            std::fs::symlink_metadata(self.path.join(name)).is_ok_and(|m| m.is_file())
+        }
+    }
+
+    /// Whether anything is at `name` here, a link too.
+    fn exists(&self, name: &str) -> bool {
+        #[cfg(unix)]
+        {
+            rustix::fs::statat(&self.fd, name, rustix::fs::AtFlags::SYMLINK_NOFOLLOW).is_ok()
+        }
+        #[cfg(not(unix))]
+        {
+            std::fs::symlink_metadata(self.path.join(name)).is_ok()
+        }
+    }
+
+    fn rename(&self, from: &str, to: &str) -> LauncherResult<()> {
+        #[cfg(unix)]
+        {
+            rustix::fs::renameat(&self.fd, from, &self.fd, to).map_err(|e| io(&e.into()))
+        }
+        #[cfg(not(unix))]
+        {
+            std::fs::rename(self.path.join(from), self.path.join(to)).map_err(|e| io(&e))
+        }
+    }
+
+    /// The names here that are text.
+    fn names(&self) -> Vec<String> {
+        #[cfg(unix)]
+        {
+            let Ok(dir) = rustix::fs::Dir::read_from(&self.fd) else {
+                return Vec::new();
+            };
+            dir.flatten()
+                .filter_map(|e| e.file_name().to_str().ok().map(str::to_owned))
+                .collect()
+        }
+        #[cfg(not(unix))]
+        {
+            let Ok(entries) = std::fs::read_dir(&self.path) else {
+                return Vec::new();
+            };
+            entries
+                .flatten()
+                .filter_map(|e| e.file_name().into_string().ok())
+                .collect()
+        }
+    }
+}
+
 /// The name `account`'s files are held under, next to the server's own.
 fn held_name(uuid: &str, suffix: &str, account: &str) -> String {
     format!("{uuid}{suffix}.held-{account}")
 }
 
 /// Sets the files under `nick` aside for `account`, which played them.
-fn hold(save: &Path, nick: &Nick, account: &str) -> LauncherResult<()> {
+fn hold(folders: &Folders, nick: &Nick, account: &str) -> LauncherResult<()> {
     let uuid = nick.offline_uuid().hyphenated().to_string();
-    for (dir, suffix) in PLAYER_FILES {
-        let dir = save.join(dir);
-        let source = dir.join(format!("{uuid}{suffix}"));
-        if source.is_file() {
-            std::fs::rename(&source, dir.join(held_name(&uuid, suffix, account)))
-                .map_err(|e| io(&e))?;
+    for (folder, suffix) in folders {
+        let source = format!("{uuid}{suffix}");
+        if folder.is_file(&source) {
+            folder.rename(&source, &held_name(&uuid, suffix, account))?;
         }
     }
     Ok(())
@@ -194,53 +320,44 @@ fn hold(save: &Path, nick: &Nick, account: &str) -> LauncherResult<()> {
 
 /// Brings `account`'s held files back under `nick`; whatever is there is
 /// kept aside.
-fn restore(save: &Path, nick: &Nick, account: &str, now: i64) -> LauncherResult<()> {
+fn restore(folders: &Folders, nick: &Nick, account: &str, now: i64) -> LauncherResult<()> {
     let to = nick.offline_uuid().hyphenated().to_string();
-    for (dir, suffix) in PLAYER_FILES {
-        let dir = save.join(dir);
-        let Ok(entries) = std::fs::read_dir(&dir) else {
-            continue;
-        };
+    for (folder, suffix) in folders {
         let tail = format!("{suffix}.held-{account}");
-        let found = entries.flatten().find(|e| {
-            e.file_name().to_str().is_some_and(|name| {
-                name.strip_suffix(&tail)
-                    .is_some_and(|uuid| uuid.len() == 36 && !uuid.contains('.'))
-            })
+        let found = folder.names().into_iter().find(|name| {
+            name.strip_suffix(&tail)
+                .is_some_and(|uuid| uuid.len() == 36 && !uuid.contains('.'))
         });
         let Some(found) = found else {
             continue;
         };
-        let target = dir.join(format!("{to}{suffix}"));
-        if target.exists() {
-            let aside = dir.join(format!("{to}{suffix}.replaced-{now}"));
-            std::fs::rename(&target, &aside).map_err(|e| io(&e))?;
+        let target = format!("{to}{suffix}");
+        if folder.exists(&target) {
+            folder.rename(&target, &format!("{to}{suffix}.replaced-{now}"))?;
         }
-        std::fs::rename(found.path(), &target).map_err(|e| io(&e))?;
+        folder.rename(&found, &target)?;
     }
     Ok(())
 }
 
-/// Moves the player files of `from` to `to` in the save directory `save`. A
-/// file already there for `to` (someone who had that nick before) is kept
-/// aside, never overwritten.
-pub fn migrate(save: &Path, from: &Nick, to: &Nick, now: i64) -> LauncherResult<()> {
+/// Moves the player files of `from` to `to` in the save's `folders`. A file
+/// already there for `to` (someone who had that nick before) is kept aside,
+/// never overwritten.
+fn migrate(folders: &Folders, from: &Nick, to: &Nick, now: i64) -> LauncherResult<()> {
     let (from, to) = (
         from.offline_uuid().hyphenated().to_string(),
         to.offline_uuid().hyphenated().to_string(),
     );
-    for (dir, suffix) in PLAYER_FILES {
-        let dir = save.join(dir);
-        let source = dir.join(format!("{from}{suffix}"));
-        if !source.is_file() {
+    for (folder, suffix) in folders {
+        let source = format!("{from}{suffix}");
+        if !folder.is_file(&source) {
             continue;
         }
-        let target = dir.join(format!("{to}{suffix}"));
-        if target.exists() {
-            let aside = dir.join(format!("{to}{suffix}.replaced-{now}"));
-            std::fs::rename(&target, &aside).map_err(|e| io(&e))?;
+        let target = format!("{to}{suffix}");
+        if folder.exists(&target) {
+            folder.rename(&target, &format!("{to}{suffix}.replaced-{now}"))?;
         }
-        std::fs::rename(&source, &target).map_err(|e| io(&e))?;
+        folder.rename(&source, &target)?;
     }
     Ok(())
 }
@@ -251,6 +368,67 @@ mod tests {
 
     fn nick(name: &str) -> Nick {
         Nick::parse(name).unwrap()
+    }
+
+    /// A hosted world's server in the sandbox may link its save or a player
+    /// folder elsewhere: nothing there is moved.
+    #[cfg(unix)]
+    #[test]
+    fn a_linked_save_is_refused() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        let old = nick("OldNick").offline_uuid().hyphenated().to_string();
+        put(outside.path(), "playerdata", &format!("{old}.dat"), "old");
+        for linked in ["world", "world/playerdata"] {
+            let world = WorldId::generate();
+            let server = root.world_server_dir(world);
+            std::fs::create_dir_all(server.join("world")).unwrap();
+            let target = if linked == "world" {
+                outside.path().to_path_buf()
+            } else {
+                outside.path().join("playerdata")
+            };
+            std::os::unix::fs::symlink(&target, server.join(linked)).unwrap_or_else(|_| {
+                std::fs::remove_dir(server.join(linked)).unwrap();
+                std::os::unix::fs::symlink(&target, server.join(linked)).unwrap();
+            });
+            assert!(admitted(&root, world, "acc-1", &nick("OldNick"), 1).is_err());
+            assert!(admitted(&root, world, "acc-1", &nick("NewNick"), 2).is_err());
+            assert_eq!(
+                read(outside.path(), "playerdata", &format!("{old}.dat")).as_deref(),
+                Some("old"),
+                "{linked}"
+            );
+        }
+    }
+
+    /// A folder swapped for a link after it was opened: the move stays in the
+    /// folder as it was opened, and nothing outside is renamed.
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_swapped_for_a_link_after_it_was_opened_moves_nothing_outside() {
+        let dir = tempfile::tempdir().unwrap();
+        let server = dir.path().join("server");
+        let outside = dir.path().join("outside");
+        put(&server, "world/playerdata", "a.dat", "ours");
+        put(&outside, "", "a.dat", "theirs");
+        let folder = Folder::open(&server, Path::new("world/playerdata"))
+            .unwrap()
+            .unwrap();
+        std::fs::rename(server.join("world"), dir.path().join("moved")).unwrap();
+        std::fs::create_dir(server.join("world")).unwrap();
+        std::os::unix::fs::symlink(&outside, server.join("world/playerdata")).unwrap();
+        assert!(folder.is_file("a.dat"));
+        folder.rename("a.dat", "b.dat").unwrap();
+        assert_eq!(read(&outside, "", "a.dat").as_deref(), Some("theirs"));
+        assert!(read(&outside, "", "b.dat").is_none());
+        assert_eq!(
+            read(&dir.path().join("moved"), "playerdata", "b.dat").as_deref(),
+            Some("ours")
+        );
+        // Opened again now, the link refuses it.
+        assert!(Folder::open(&server, Path::new("world/playerdata")).is_err());
     }
 
     fn put(save: &Path, dir: &str, name: &str, body: &str) {

@@ -32,6 +32,8 @@ export type Messages = {
     readonly moreCurrent: (values: { view: string | number }) => string;
     readonly reviews: string;
     readonly earn: string;
+    readonly discord: string;
+    readonly discordLine: string;
     readonly newAnswers: (values: { count: number }) => string;
     readonly tools: string;
     readonly playsByDefault: string;
@@ -3066,6 +3068,7 @@ export type Messages = {
     readonly messageBugHint: string;
     readonly messageHint: string;
     readonly messageShort: (values: { count: number }) => string;
+    readonly needWords: string;
     readonly messageCount: (values: { count: number; max: number }) => string;
     readonly noSecrets: string;
     readonly files: string;
@@ -4081,6 +4084,7 @@ export type Messages = {
   };
   readonly about: {
     readonly title: string;
+    readonly discord: string;
     readonly sourceCode: string;
     readonly license: string;
     readonly officialTitle: string;
@@ -8044,6 +8048,7 @@ export type Messages = {
     readonly packsTitle: string;
     readonly packsText: string;
     readonly packsNone: string;
+    readonly packsLoading: string;
     readonly packsAll: string;
     readonly bringTitle: string;
     readonly bringText: string;
@@ -8771,6 +8776,13 @@ export type Messages = {
       readonly notNow: string;
       readonly warning: string;
     };
+    readonly customJava: {
+      readonly title: string;
+      readonly intro: (values: { name: string | number }) => string;
+      readonly warning: string;
+      readonly run: string;
+      readonly cancel: string;
+    };
     readonly journal: {
       readonly fatalAlert: string;
     };
@@ -8911,6 +8923,7 @@ export type Messages = {
       readonly calibrateFew: string;
       readonly calibrateAgain: string;
       readonly showFps: string;
+      readonly captions: string;
       readonly gigabytes: string;
       readonly decimal: string;
       readonly fpsHot: string;

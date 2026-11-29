@@ -22,7 +22,7 @@ use crate::state::AppState;
 use crate::storage::models::{LauncherAccountRecord, ProfileRef};
 use crate::sync::lock;
 
-mod known;
+pub(crate) mod known;
 mod phone;
 pub use phone::{ComputerAsking, PhoneCode, link_code};
 
@@ -406,6 +406,22 @@ pub(crate) async fn body_within(
     Ok(body)
 }
 
+/// After the launcher account left this device (signed out, or deleted on
+/// the server): sync's state and the cloud sign-in belong to it and are
+/// forgotten, friends hear it is gone, picked skin files are dropped.
+pub async fn account_left<R: Runtime>(app: &AppHandle<R>) {
+    if let Some(sync) = app.try_state::<Arc<crate::account_sync::service::AccountSync>>() {
+        let sync = Arc::clone(&sync);
+        sync.forget_here(app).await;
+    }
+    if let Some(friends) = app.try_state::<Arc<crate::friends::Friends>>() {
+        friends.wake();
+    }
+    if let Some(skins) = app.try_state::<Arc<crate::skins::Skins>>() {
+        skins.forget();
+    }
+}
+
 /// After a sign-in: sync's state and the cloud sign-in of another launcher
 /// account are forgotten here. In the background, as a round may hold sync.
 fn check_sync_account<R: Runtime>(app: &AppHandle<R>) {
@@ -747,9 +763,7 @@ impl LauncherAccount {
                     let handle = handle.clone();
                     tauri::async_runtime::spawn(async move {
                         account.forget(&handle.state::<AppState>()).await;
-                        if let Some(friends) = handle.try_state::<Arc<crate::friends::Friends>>() {
-                            friends.wake();
-                        }
+                        account_left(&handle).await;
                     });
                     return true;
                 }
@@ -829,9 +843,7 @@ impl LauncherAccount {
                 Some(end) => {
                     if end.deleted {
                         account.forget(&state).await;
-                        if let Some(friends) = handle.try_state::<Arc<crate::friends::Friends>>() {
-                            friends.wake();
-                        }
+                        account_left(&handle).await;
                     }
                     let done = end
                         .done

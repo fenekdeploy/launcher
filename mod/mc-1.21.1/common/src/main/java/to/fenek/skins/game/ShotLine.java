@@ -42,11 +42,19 @@ public final class ShotLine {
             if (words == null) {
                 return message;
             }
+            // The game's line as the game makes it, and nothing a server added to it.
+            Style own = message.getStyle();
+            boolean asMade = message.getSiblings().isEmpty() && file.getSiblings().isEmpty()
+                    && own.getClickEvent() == null && own.getHoverEvent() == null && own.getInsertion() == null
+                    && file.getStyle().getHoverEvent() == null && file.getStyle().getInsertion() == null;
             MutableComponent line = message.copy();
             for (Shots.Word word : words) {
                 line.append(" ").append(Component.literal(word.text).withStyle(Style.EMPTY.withColor(ChatFormatting.GREEN)
                         .withClickEvent(new ClickEvent(ClickEvent.Action.CHANGE_PAGE, Integer.toString(word.page)))
                         .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(word.hint)))));
+            }
+            if (asMade) {
+                SafeLine.keep(line);
             }
             return line;
         } catch (RuntimeException | LinkageError e) {

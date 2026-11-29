@@ -166,7 +166,7 @@ pub fn active_on_this_platform(kind: &str) -> bool {
             crate::smooth::PHONE
         }
         COMPAT_MESA => cfg!(windows),
-        LABYMOD | DISCORD_CONFIG | RISKY_FOLDERS => !crate::smooth::PHONE,
+        LABYMOD | RISKY_FOLDERS => !crate::smooth::PHONE,
         _ => true,
     }
 }
@@ -1037,6 +1037,22 @@ pub mod upstream_endpoints {
 pub mod discord_config {
     use serde_json::Value;
 
+    /// The fields the launcher reads; a file with any other is refused whole.
+    const KEYS: [&str; 4] = ["about", "enabled", "appId", "community"];
+
+    /// Whether our community Discord server is open: the launcher shows its
+    /// card in the menu and its button in About only then. Off without the data.
+    pub fn community() -> bool {
+        super::current(super::DISCORD_CONFIG).is_some_and(|data| community_in(&data))
+    }
+
+    pub(crate) fn community_in(data: &Value) -> bool {
+        data.as_object().is_some_and(|o| {
+            o.keys().all(|k| KEYS.contains(&k.as_str()))
+                && o.get("community").and_then(Value::as_bool) == Some(true)
+        })
+    }
+
     /// Resolves the active Discord application ID from signed data when present and valid,
     /// falling back to `built_in` (`LAUNCHER_DISCORD_APP_ID`).
     pub fn resolve(built_in: Option<&str>) -> Option<String> {
@@ -1052,10 +1068,7 @@ pub mod discord_config {
     /// `Some(None)` when `enabled == false` (kill-switch), or `Some(Some(id))` when enabled.
     pub(crate) fn resolve_in(data: &Value, built_in: Option<&str>) -> Option<Option<String>> {
         let object = data.as_object()?;
-        if object
-            .keys()
-            .any(|k| !["about", "enabled", "appId"].contains(&k.as_str()))
-        {
+        if object.keys().any(|k| !KEYS.contains(&k.as_str())) {
             return None;
         }
         let enabled = object.get("enabled")?.as_bool()?;

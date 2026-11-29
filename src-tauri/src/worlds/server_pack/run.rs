@@ -193,19 +193,19 @@ fn own_accounts(accounts: &AccountsFile) -> Vec<(Nick, Uuid)> {
 }
 
 /// The single-player worlds of an installation, by folder.
-fn saves_of(root: &DataRoot, instance: InstanceId) -> Vec<SaveChoice> {
-    let mut out: Vec<SaveChoice> = std::fs::read_dir(root.game_dir(instance).join("saves"))
+pub(super) fn saves_of(root: &DataRoot, instance: InstanceId) -> Vec<SaveChoice> {
+    let game_dir = root.game_dir(instance);
+    let mut out: Vec<SaveChoice> = std::fs::read_dir(game_dir.join("saves"))
         .into_iter()
         .flatten()
         .filter_map(Result::ok)
         .take(MAX_SAVES * 4)
         .filter_map(|entry| {
             let folder = entry.file_name().to_str()?.to_owned();
-            let meta = std::fs::symlink_metadata(entry.path()).ok()?;
-            (meta.is_dir()
-                && crate::backup::store::valid_world_name(&folder)
-                && entry.path().join("level.dat").is_file())
-            .then_some(SaveChoice { folder })
+            // A world only by the way the game cannot link elsewhere.
+            crate::worlds::saves::world_dir(&game_dir, &folder)
+                .is_ok()
+                .then_some(SaveChoice { folder })
         })
         .take(MAX_SAVES)
         .collect();
@@ -409,20 +409,7 @@ pub async fn gather(
                 )
             })?;
             let save = match &request.save {
-                Some(folder) if !crate::backup::store::valid_world_name(folder) => {
-                    return Err(LauncherError::invalid_input("This world name is invalid."));
-                }
-                Some(folder) => {
-                    let dir = root.game_dir(id).join("saves").join(folder);
-                    let meta = std::fs::symlink_metadata(&dir)
-                        .map_err(|e| LauncherError::from_io(&e, "Reading the world"))?;
-                    if !meta.is_dir() || !dir.join("level.dat").is_file() {
-                        return Err(LauncherError::invalid_input(
-                            "This folder isn’t a Minecraft world.",
-                        ));
-                    }
-                    Some(dir)
-                }
+                Some(folder) => Some(crate::worlds::saves::world_dir(&root.game_dir(id), folder)?),
                 None => None,
             };
             let permit = state.activity().try_acquire(
@@ -469,7 +456,7 @@ pub async fn gather(
                 },
                 stored: None,
                 stage: Some(stage),
-                sandbox: instance.sandbox,
+                sandbox: check_sandbox(instance.sandbox.on),
             })
         }
         Source::World(id) => {
@@ -510,10 +497,7 @@ pub async fn gather(
                     settings: found.settings.clone(),
                     motd: found.name.clone(),
                 },
-                sandbox: crate::sandbox::Record {
-                    on: found.settings.sandbox,
-                    offline: false,
-                },
+                sandbox: check_sandbox(found.settings.sandbox),
                 stored: found.pack.and_then(|p| p.server_manifest),
                 stage: None,
             })
@@ -540,7 +524,11 @@ fn stage_files(
             }
             let target = stage.join("files").join(file.sha256.as_str());
             if !pack::holds(&target, file.size, &file.sha256) {
-                pack::copy_verified(source, &target, &file.sha256)?;
+                // As gathered: through no link the game swapped in since.
+                let from = crate::storage::plain::open_found(source, &file.path)
+                    .map_err(|e| io(&e))?
+                    .ok_or_else(|| io(&std::io::Error::from(std::io::ErrorKind::NotFound)))?;
+                pack::copy_verified(from, file.size, &target, &file.sha256)?;
             }
             files.push((file.path.clone(), target));
         }
@@ -569,6 +557,13 @@ pub struct Ready {
     /// For the statistics only.
     pub loader: Option<LoaderKind>,
     pub sandbox: crate::sandbox::Record,
+}
+
+/// The sandbox the start check runs the pack's server in: the source's, but never
+/// "No network", which would refuse the server its port on loopback. The check
+/// server runs in offline mode and listens on loopback only.
+pub(super) fn check_sandbox(on: bool) -> crate::sandbox::Record {
+    crate::sandbox::Record { on, offline: false }
 }
 
 /// Gets the server ready and lays the pack out.

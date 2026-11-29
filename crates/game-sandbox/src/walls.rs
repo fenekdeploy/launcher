@@ -11,6 +11,10 @@
 //! written as bytes. The child, between `fork` and `exec`, only makes system calls on
 //! them and allocates nothing: it clones each kept place (`open_tree`, kernel 5.2) in its
 //! new namespace before covering `/run` and `/tmp`, and moves the clones back in after.
+//!
+//! The namespace has its own process ids too: the game is its first process, so it
+//! signals nothing outside, and what it leaves running ends with it ([`split`]). It
+//! gets a `/proc` of its own that shows only the namespace's processes.
 
 use std::ffi::{CString, OsStr};
 use std::io;
@@ -66,6 +70,8 @@ const ROOT: &[u8] = b"/\0";
 const RUN: &[u8] = b"/run\0";
 const TMP: &[u8] = b"/tmp\0";
 const TMPFS: &[u8] = b"tmpfs\0";
+const PROC: &[u8] = b"proc\0";
+const PROC_DIR: &[u8] = b"/proc\0";
 const RUN_MODE: &[u8] = b"mode=755\0";
 const TMP_MODE: &[u8] = b"mode=1777\0";
 const DENY: &[u8] = b"deny";
@@ -277,6 +283,183 @@ unsafe fn put_back(fd: libc::c_int, kept: &Kept) -> io::Result<()> {
     unsafe { move_onto(fd, kept.target.as_ptr()) }
 }
 
+/// The signals the stand-in passes on to the game: a close (SIGTERM), a thread dump
+/// (SIGQUIT) and the rest a wrapper or a terminal may send.
+const PASSED: [libc::c_int; 6] = [
+    libc::SIGTERM,
+    libc::SIGINT,
+    libc::SIGQUIT,
+    libc::SIGHUP,
+    libc::SIGUSR1,
+    libc::SIGUSR2,
+];
+
+/// The game's id, for the stand-in's handler; 0 before it is known.
+static GAME: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+/// The stand-in's handler: the signal goes on to the game.
+#[allow(unsafe_code)]
+extern "C" fn pass_on(signal: libc::c_int) {
+    let game = GAME.load(std::sync::atomic::Ordering::Relaxed);
+    if game > 0 {
+        // SAFETY: `errno` is this thread's; `kill` is safe in a signal handler, and the
+        // interrupted code finds its `errno` as it was.
+        unsafe {
+            let errno = *libc::__errno_location();
+            libc::kill(game, signal);
+            *libc::__errno_location() = errno;
+        }
+    }
+}
+
+/// Sets what `signal` does.
+///
+/// # Safety
+/// As [`Walls::take`]; `handler` is `SIG_DFL` or [`pass_on`].
+#[allow(unsafe_code)]
+unsafe fn set_handler(signal: libc::c_int, handler: libc::sighandler_t) -> io::Result<()> {
+    // SAFETY: a zeroed `sigaction` is valid, and the pointers are to this stack.
+    unsafe {
+        let mut action: libc::sigaction = std::mem::zeroed();
+        action.sa_sigaction = handler;
+        action.sa_flags = libc::SA_RESTART;
+        libc::sigemptyset(&mut action.sa_mask);
+        check(libc::sigaction(signal, &action, std::ptr::null_mut()))
+    }
+}
+
+/// Closes every descriptor but `keep`: `close_range` (kernel 5.9), else one by one up
+/// to the limit.
+///
+/// # Safety
+/// As [`Walls::take`].
+#[allow(unsafe_code)]
+unsafe fn close_all_but(keep: libc::c_int) {
+    let Ok(kept) = libc::c_uint::try_from(keep) else {
+        return;
+    };
+    // SAFETY: system calls on numbers only; the limit is written to this stack.
+    unsafe {
+        let below = kept == 0 || libc::syscall(libc::SYS_close_range, 0, kept - 1, 0) == 0;
+        let above = libc::syscall(libc::SYS_close_range, kept + 1, libc::c_uint::MAX, 0) == 0;
+        if below && above {
+            return;
+        }
+        let mut limit: libc::rlimit = std::mem::zeroed();
+        let last = if libc::getrlimit(libc::RLIMIT_NOFILE, &mut limit) == 0 {
+            limit.rlim_cur.min(1 << 20)
+        } else {
+            1 << 16
+        };
+        let last = libc::c_int::try_from(last).unwrap_or(1 << 16);
+        for fd in (0..last).filter(|fd| *fd != keep) {
+            libc::close(fd);
+        }
+    }
+}
+
+/// Splits the child in two at the end of the walls: the game goes on as the first
+/// process of the new PID namespace (returns `Ok` there, to Landlock and `exec`), and
+/// the child the launcher knows stays as its stand-in, which never returns. Inside the
+/// namespace no signal reaches the player's other processes, and when the game ends the
+/// kernel ends everything it left there.
+///
+/// The stand-in passes [`PASSED`] on to the game, ends with the game's code or signal,
+/// and holds no descriptor (the start's error pipe and the game's output close when the
+/// game's do). The game dies with it (`PR_SET_PDEATHSIG`); a stand-in already gone
+/// before that was set shows as an end of the `alive` pipe, and the game does not start.
+///
+/// # Safety
+/// As [`Walls::take`], after `unshare(CLONE_NEWPID)`.
+#[allow(unsafe_code)]
+unsafe fn split() -> io::Result<()> {
+    // SAFETY: system calls on this stack's values; between `fork` and `exec` or `_exit`
+    // both sides call only what is safe there.
+    unsafe {
+        let mut all: libc::sigset_t = std::mem::zeroed();
+        let mut before: libc::sigset_t = std::mem::zeroed();
+        libc::sigfillset(&mut all);
+        check(libc::sigprocmask(libc::SIG_SETMASK, &all, &mut before))?;
+        for signal in PASSED {
+            set_handler(signal, pass_on as *const () as libc::sighandler_t)?;
+        }
+        let mut alive: [libc::c_int; 2] = [-1; 2];
+        check(libc::pipe2(
+            alive.as_mut_ptr(),
+            libc::O_CLOEXEC | libc::O_NONBLOCK,
+        ))?;
+        let game = libc::fork();
+        if game < 0 {
+            return Err(io::Error::last_os_error());
+        }
+        if game == 0 {
+            // The game: PID 1 of the namespace.
+            check(libc::prctl(
+                libc::PR_SET_PDEATHSIG,
+                libc::SIGKILL as libc::c_ulong,
+                0,
+                0,
+                0,
+            ))?;
+            libc::close(alive[1]);
+            let mut byte = 0u8;
+            let read = libc::read(alive[0], (&raw mut byte).cast(), 1);
+            libc::close(alive[0]);
+            if read == 0 {
+                return Err(io::Error::from_raw_os_error(libc::ESRCH));
+            }
+            // Its own /proc: it shows the namespace's processes only, not the player's
+            // others (their command lines, environment where readable, open files).
+            // Where the kernel refuses a new procfs (a container that masks parts of its
+            // own), the game keeps the one it sees, as it was before the split.
+            libc::mount(
+                PROC.as_ptr().cast(),
+                PROC_DIR.as_ptr().cast(),
+                PROC.as_ptr().cast(),
+                libc::MS_NOSUID | libc::MS_NODEV | libc::MS_NOEXEC,
+                std::ptr::null(),
+            );
+            for signal in PASSED {
+                set_handler(signal, libc::SIG_DFL)?;
+            }
+            return check(libc::sigprocmask(
+                libc::SIG_SETMASK,
+                &before,
+                std::ptr::null_mut(),
+            ));
+        }
+        // The stand-in: a copy of the launcher's memory that never execs, so it never
+        // dumps it, even when it ends with the game's fatal signal below.
+        check(libc::prctl(libc::PR_SET_DUMPABLE, 0, 0, 0, 0))?;
+        let none = libc::rlimit {
+            rlim_cur: 0,
+            rlim_max: 0,
+        };
+        check(libc::setrlimit(libc::RLIMIT_CORE, &none))?;
+        GAME.store(game, std::sync::atomic::Ordering::Relaxed);
+        libc::close(alive[0]);
+        close_all_but(alive[1]);
+        libc::sigprocmask(libc::SIG_SETMASK, &before, std::ptr::null_mut());
+        let mut status: libc::c_int = 0;
+        loop {
+            let waited = libc::waitpid(game, &mut status, 0);
+            if waited == game {
+                break;
+            }
+            if waited < 0 && *libc::__errno_location() != libc::EINTR {
+                libc::_exit(127);
+            }
+        }
+        if libc::WIFEXITED(status) {
+            libc::_exit(libc::WEXITSTATUS(status));
+        }
+        let signal = libc::WTERMSIG(status);
+        set_handler(signal, libc::SIG_DFL).ok();
+        libc::raise(signal);
+        libc::_exit(128 + signal)
+    }
+}
+
 impl Walls {
     /// Takes the walls, in the child between `fork` and `exec`: system calls only, each
     /// checked; the first that fails ends the start with its error.
@@ -289,7 +472,9 @@ impl Walls {
         // across the calls, or the array on this stack; nothing is allocated.
         unsafe {
             let mut clones: [libc::c_int; MAX_KEPT] = [-1; MAX_KEPT];
-            check(libc::unshare(libc::CLONE_NEWUSER | libc::CLONE_NEWNS))?;
+            check(libc::unshare(
+                libc::CLONE_NEWUSER | libc::CLONE_NEWNS | libc::CLONE_NEWPID,
+            ))?;
             write_file(SETGROUPS, DENY)?;
             write_file(UID_MAP, &self.uid_map)?;
             write_file(GID_MAP, &self.gid_map)?;
@@ -355,8 +540,8 @@ impl Walls {
             if let Some(cwd) = &self.cwd {
                 check(libc::chdir(cwd.as_ptr()))?;
             }
+            split()
         }
-        Ok(())
     }
 
     /// The child stands in `folder` again once inside the walls (`Command::current_dir`
@@ -465,6 +650,171 @@ mod tests {
         let made = own.join("made-inside").is_file();
         let _ = std::fs::remove_dir_all(&own);
         assert!(ok && made);
+    }
+
+    /// A shell inside the walls running `script`.
+    fn walled(script: &str) -> Option<std::process::Command> {
+        if !work() {
+            eprintln!("no user namespaces here: skipped");
+            return None;
+        }
+        let (uid, gid) = ids();
+        let walls = std::sync::Arc::new(prepare(uid, gid, &places(uid), None).expect("walls"));
+        let mut command = std::process::Command::new("/bin/sh");
+        command
+            .args(["-c", script])
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null());
+        install(&mut command, walls);
+        Some(command)
+    }
+
+    #[test]
+    fn the_game_is_the_first_process_and_reaches_none_outside() {
+        let outside = std::process::id();
+        let Some(mut command) = walled(&format!("test $$ = 1 && ! kill -0 {outside}")) else {
+            return;
+        };
+        assert!(command.status().expect("sh").success());
+    }
+
+    #[test]
+    fn the_games_proc_shows_only_its_own_processes() {
+        let outside = std::process::id();
+        let Some(mut command) = walled(&format!(
+            "test -r /proc/1/status && ! test -e /proc/{outside} \
+             && test $(ls /proc | grep -c '^[0-9]') -lt 5"
+        )) else {
+            return;
+        };
+        assert!(command.status().expect("sh").success());
+    }
+
+    #[test]
+    fn the_games_code_comes_out() {
+        let Some(mut command) = walled("exit 7") else {
+            return;
+        };
+        assert_eq!(command.status().expect("sh").code(), Some(7));
+    }
+
+    #[test]
+    fn a_close_reaches_the_game() {
+        use std::os::unix::process::ExitStatusExt;
+        let Some(mut command) = walled("trap 'exit 9' TERM; while :; do sleep 0.05; done") else {
+            return;
+        };
+        let mut child = command.spawn().expect("sh");
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        let pid = libc::pid_t::try_from(child.id()).expect("pid");
+        // SAFETY: a signal to this test's own child, not yet waited for.
+        #[allow(unsafe_code)]
+        unsafe {
+            libc::kill(pid, libc::SIGTERM);
+        }
+        let status = child.wait().expect("wait");
+        assert_eq!((status.code(), status.signal()), (Some(9), None));
+    }
+
+    #[test]
+    fn the_stand_in_never_dumps_the_launchers_memory() {
+        use std::os::unix::process::CommandExt;
+        let length = 4_000_000 + std::process::id() % 1_000_000;
+        let Some(mut command) = walled(&format!("exec sleep {length}")) else {
+            return;
+        };
+        // Cores allowed up to the hard limit for what the test starts: the game keeps
+        // that, the stand-in (a copy of the launcher that never execs) takes none.
+        // SAFETY: system calls on this stack's values between fork and exec.
+        #[allow(unsafe_code)]
+        unsafe {
+            command.pre_exec(|| {
+                let mut limit: libc::rlimit = std::mem::zeroed();
+                check(libc::getrlimit(libc::RLIMIT_CORE, &mut limit))?;
+                limit.rlim_cur = limit.rlim_max;
+                check(libc::setrlimit(libc::RLIMIT_CORE, &limit))
+            });
+        }
+        let core = |pid: u32| {
+            let limits = std::fs::read_to_string(format!("/proc/{pid}/limits")).ok()?;
+            let line = limits
+                .lines()
+                .find(|l| l.starts_with("Max core file size"))?;
+            Some(
+                line.split_whitespace()
+                    .skip(4)
+                    .take(2)
+                    .collect::<Vec<_>>()
+                    .join(" "),
+            )
+        };
+        let mut child = command.spawn().expect("sh");
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        let game = loop {
+            let found = std::fs::read_dir("/proc")
+                .expect("proc")
+                .flatten()
+                .find_map(|e| {
+                    let line = std::fs::read(e.path().join("cmdline")).ok()?;
+                    let ours = line
+                        .split(|b| *b == 0)
+                        .any(|w| w == length.to_string().as_bytes());
+                    ours.then(|| e.file_name().to_str()?.parse::<u32>().ok())
+                        .flatten()
+                });
+            if let Some(pid) = found {
+                break pid;
+            }
+            assert!(std::time::Instant::now() < deadline, "no game");
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        };
+        let (stand_in, game) = (core(child.id()), core(game));
+        let _ = child.kill();
+        let _ = child.wait();
+        assert_eq!(stand_in.as_deref(), Some("0 0"));
+        let hard = {
+            let mut limit: libc::rlimit = libc::rlimit {
+                rlim_cur: 0,
+                rlim_max: 0,
+            };
+            // SAFETY: one system call on this stack's value.
+            #[allow(unsafe_code)]
+            unsafe {
+                libc::getrlimit(libc::RLIMIT_CORE, &mut limit);
+            }
+            limit.rlim_max
+        };
+        if hard != 0 {
+            assert_ne!(game.as_deref(), Some("0 0"), "the game's own limit stays");
+        }
+    }
+
+    #[test]
+    fn what_the_game_leaves_ends_with_it() {
+        // A length no other process sleeps for, to find it by.
+        let length = 3_000_000 + std::process::id() % 1_000_000;
+        let Some(mut command) = walled(&format!("setsid sleep {length} & sleep 0.3; exit 0"))
+        else {
+            return;
+        };
+        assert!(command.status().expect("sh").success());
+        let left = |length: u32| {
+            std::fs::read_dir("/proc")
+                .expect("proc")
+                .flatten()
+                .any(|entry| {
+                    std::fs::read(entry.path().join("cmdline")).is_ok_and(|line| {
+                        line.split(|b| *b == 0)
+                            .any(|word| word == length.to_string().as_bytes())
+                    })
+                })
+        };
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while left(length) && std::time::Instant::now() < deadline {
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+        assert!(!left(length));
     }
 
     #[test]

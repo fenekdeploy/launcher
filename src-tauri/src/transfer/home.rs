@@ -47,6 +47,9 @@ pub const HOME_VERSION: u32 = 1;
 pub const MAX_WRONG: u32 = 10;
 const WRONG_PAUSE: Duration = Duration::from_secs(60);
 const HELLO_DEADLINE: Duration = Duration::from_secs(10);
+/// Connections that have not yet shown a remembered phone's token; more are
+/// refused.
+pub const PENDING: usize = 16;
 /// The computer sums its installation before it answers.
 const ANSWER_DEADLINE: Duration = Duration::from_secs(150);
 /// The player on the computer has this long for "Take the world from the phone?".
@@ -121,6 +124,7 @@ pub struct Computer {
 pub async fn serve_home(endpoint: &Endpoint, computer: Arc<Computer>, cancel: CancelToken) {
     let busy = Arc::new(AtomicBool::new(false));
     let wrong = Arc::new(AtomicU32::new(0));
+    let pending = Arc::new(tokio::sync::Semaphore::new(PENDING));
     loop {
         if wrong.load(Ordering::Relaxed) >= MAX_WRONG {
             tokio::select! {
@@ -135,6 +139,10 @@ pub async fn serve_home(endpoint: &Endpoint, computer: Arc<Computer>, cancel: Ca
                 None => return,
             },
         };
+        let Ok(permit) = Arc::clone(&pending).try_acquire_owned() else {
+            incoming.refuse();
+            continue;
+        };
         let (computer, busy, wrong, cancel) = (
             Arc::clone(&computer),
             Arc::clone(&busy),
@@ -145,7 +153,7 @@ pub async fn serve_home(endpoint: &Endpoint, computer: Arc<Computer>, cancel: Ca
             let Ok(Ok(connection)) = timeout(HELLO_DEADLINE, incoming).await else {
                 return;
             };
-            handle(connection, &computer, &busy, &wrong, cancel).await;
+            handle(connection, &computer, &busy, &wrong, cancel, permit).await;
         });
     }
 }
@@ -156,6 +164,7 @@ async fn handle(
     busy: &AtomicBool,
     wrong: &AtomicU32,
     cancel: CancelToken,
+    pending: tokio::sync::OwnedSemaphorePermit,
 ) {
     let Ok(Ok((mut send, mut recv))) = timeout(HELLO_DEADLINE, connection.accept_bi()).await else {
         connection.close(1u32.into(), b"no stream");
@@ -179,6 +188,7 @@ async fn handle(
         refuse(&connection, send, Refusal::Secret).await;
         return;
     };
+    drop(pending);
     if busy.swap(true, Ordering::AcqRel) {
         refuse(&connection, send, Refusal::Busy).await;
         return;
@@ -696,6 +706,11 @@ pub async fn receive_world(
     if !world_name(world) {
         return Err(Problem::BadList);
     }
+    // The game may leave a link for its saves or this world: nothing
+    // is read, written or removed through one.
+    if !plain_world(game, world) {
+        return Err(disk());
+    }
     let saves = game.join("saves");
     let current = saves.join(world);
     let have = {
@@ -729,6 +744,14 @@ pub async fn receive_world(
         .map(|_| ())
 }
 
+/// Whether `saves/<world>` in `game` is reached through no link and is a real
+/// folder or not there.
+pub(super) fn plain_world(game: &Path, world: &str) -> bool {
+    let at = Path::new("saves").join(world);
+    crate::sandbox::plain_way(game, &at.join("x"))
+        && fs::symlink_metadata(game.join(&at)).map_or(true, |m| m.is_dir())
+}
+
 /// Puts the world together beside the old one and swaps them in two renames.
 fn swap_world(
     manifest: &Manifest,
@@ -739,6 +762,10 @@ fn swap_world(
     current: &Path,
     wanted: &BTreeMap<String, u64>,
 ) -> Result<(), Problem> {
+    // Again before anything is made or moved.
+    if !saves.parent().is_some_and(|game| plain_world(game, world)) {
+        return Err(disk());
+    }
     fs::create_dir_all(saves).map_err(|_| disk())?;
     let fresh = saves.join(format!(".taken-{}", uuid::Uuid::new_v4()));
     place_world(manifest, world, have, store, &fresh)?;

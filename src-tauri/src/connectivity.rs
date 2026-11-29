@@ -3,7 +3,8 @@
 //! The launcher works offline with what is installed; it only needs to know
 //! when it is offline to keep downloads waiting and to say so, and when the
 //! connection returns to check accounts and resume the queue. A probe asks a
-//! Mojang metadata host for headers only (no body): every 30 seconds while
+//! Mojang metadata host and our update server for headers only (no body), either
+//! answering is enough: every 30 seconds while
 //! offline, every 5 minutes while online, and at once when something asks
 //! (a download that failed for lack of network, or the user).
 
@@ -30,25 +31,46 @@ pub struct Monitor {
     wake: Notify,
 }
 
-/// The production probe: a HEAD request through the metadata client, so the
-/// usual host allowlist, public-address resolver and proxy settings apply.
-pub fn https_probe(client: crate::net::PublicClient) -> Probe {
+/// The production probe: a HEAD request to Mojang's metadata host and one to our update
+/// server on the way in use, at once; either answering is enough. Each goes
+/// through its own client, so the usual host allowlist, public-address resolver and proxy
+/// settings apply. Mojang alone was not enough: where its host is slow or blocked, the
+/// launcher counted itself offline at its first start and refused the mods catalog,
+/// which answered.
+pub fn https_probe(mojang: crate::net::PublicClient, ours: crate::net::PublicClient) -> Probe {
     Box::new(move || {
-        let client = client.clone();
+        let mojang = mojang.clone();
+        let ours = ours.clone();
         Box::pin(async move {
-            let Ok(url) = url::Url::parse(PROBE_URL) else {
-                return false;
-            };
-            let Ok(request) = client.head(&url) else {
-                return false;
-            };
-            // Any HTTP status proves the network path works.
-            matches!(
-                tokio::time::timeout(PROBE_TIMEOUT, request.send()).await,
-                Ok(Ok(_))
-            )
+            let ours_url = format!(
+                "{}{}",
+                crate::routes::base(crate::routes::Service::Upd),
+                crate::routes::PATH
+            );
+            let first = answers(mojang, PROBE_URL.to_owned());
+            let second = answers(ours, ours_url);
+            tokio::pin!(first, second);
+            tokio::select! {
+                reached = &mut first => reached || second.await,
+                reached = &mut second => reached || first.await,
+            }
         })
     })
+}
+
+/// Whether `url` answered a HEAD request at all within the probe's time.
+async fn answers(client: crate::net::PublicClient, url: String) -> bool {
+    let Ok(url) = url::Url::parse(&url) else {
+        return false;
+    };
+    let Ok(request) = client.head(&url) else {
+        return false;
+    };
+    // Any HTTP status proves the network path works.
+    matches!(
+        tokio::time::timeout(PROBE_TIMEOUT, request.send()).await,
+        Ok(Ok(_))
+    )
 }
 
 impl Monitor {

@@ -223,7 +223,7 @@ export function WelcomeWho({ snapshot, onNext }: { snapshot: AppSnapshot; onNext
   const next = (
     <Button
       variant="primary"
-      className={styles.push}
+      className={[styles.push, styles.go].join(' ')}
       type={view === 'choose' ? 'submit' : 'button'}
       form={view === 'choose' ? formId : undefined}
       disabled={view === 'noGame'}

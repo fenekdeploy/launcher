@@ -102,7 +102,7 @@ impl OneDrive {
             .append_pair("code_challenge_method", "S256")
             .append_pair("prompt", "select_account");
         open(url.as_str())?;
-        let code = match server.wait(&state, self.timeout, cancel).await? {
+        let code = match server.wait(&state, self.timeout, cancel.clone()).await? {
             Callback::Code(code) => code,
             Callback::ProviderError(error) if error == "access_denied" => {
                 return Err(LauncherError::new(
@@ -135,6 +135,14 @@ impl OneDrive {
             .with_detail("step", "onedrive_token")
         })?;
         let _renewing = self.renewing.lock().await;
+        // Cancelled, or replaced by a newer sign-in, while the code was
+        // traded: this one never takes the newer one's place.
+        if *cancel.borrow() {
+            return Err(LauncherError::new(
+                ErrorCode::AuthCancelled,
+                "Sign-in was cancelled.",
+            ));
+        }
         self.store.put(VAULT_KEY, &refresh)?;
         *lock(&self.access) = Some((tokens.access_token, tokens.expires_at));
         Ok(())
@@ -340,6 +348,43 @@ mod tests {
             drive.connected(),
             "a down service does not forget the sign-in"
         );
+    }
+
+    #[tokio::test]
+    async fn a_sign_in_cancelled_during_its_exchange_keeps_the_newer_one() {
+        let (_server, drive) = service(|_| (200, tokens("a1", Some("r1")))).await;
+        let opened = Arc::new(Mutex::new(None::<String>));
+        let o = Arc::clone(&opened);
+        let open = move |url: &str| {
+            *o.lock().unwrap() = Some(url.to_owned());
+            Ok(())
+        };
+        let (cancel, cancelled) = watch::channel(false);
+        // A newer sign-in holds the vault while this one's code is traded.
+        let newer = drive.renewing.lock().await;
+        let connecting = drive.connect(&open, cancelled);
+        let newer_finishes = async {
+            loop {
+                let url = opened.lock().unwrap().clone();
+                if let Some(url) = url {
+                    browse(&url, |state| format!("code=c1&state={state}")).await;
+                    break;
+                }
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+            // The exchange is done and waits on the vault; the newer sign-in
+            // keeps its token and replaces this attempt.
+            tokio::time::sleep(Duration::from_millis(200)).await;
+            drive
+                .store
+                .put(VAULT_KEY, &SecretString::new("r2"))
+                .unwrap();
+            cancel.send(true).unwrap();
+            drop(newer);
+        };
+        let (result, ()) = tokio::join!(connecting, newer_finishes);
+        assert_eq!(result.unwrap_err().code, ErrorCode::AuthCancelled);
+        assert_eq!(drive.store.get(VAULT_KEY).unwrap().unwrap().expose(), "r2");
     }
 
     #[tokio::test]

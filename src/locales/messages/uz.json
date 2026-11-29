@@ -45,7 +45,9 @@
       "menu": "Menyu",
       "closeMenu": "Menyuni yopiş",
       "screens": "Bölimlar",
-      "back": "Orqaga"
+      "back": "Orqaga",
+      "discord": "Discord",
+      "discordLine": "Suhbat va yordam"
     },
     "earn": {
       "title": "Pul işlaş",
@@ -827,7 +829,8 @@
         "email_invalid": "Bu poçta manziliga öxşamaydi. Tekşiring va qayta urinib köring.",
         "adult_own_email": "Bu öz poçta manzilingiz. Ota-onangiz yoki boşqa katta yoşli kişining poçta manzilini kiriting.",
         "adult_kept": "Katta yoşli kişining poçta manzili allaqaçon qöşilgan. Boşqasini qöşiş uçun avval bunisini olib taşlang.",
-        "wrong_password": "Parol nötöğri. Uni tekşiring va qayta urinib köring."
+        "wrong_password": "Parol nötöğri. Uni tekşiring va qayta urinib köring.",
+        "held": "Akkaunt yaqinda qaytarilgani uchun 14 kun davomida nikni o‘zgartirib bo‘lmaydi."
       },
       "skins": {
         "skin": "Qiyofa",
@@ -3045,7 +3048,8 @@
       "fresh": "Yangi",
       "retry": "Qayta urinish",
       "installation": "O‘yin nusxasi",
-      "subjectBugExample": "Masalan: Sheyderlar bilan o‘yin yopilib qoladi"
+      "subjectBugExample": "Masalan: Sheyderlar bilan o‘yin yopilib qoladi",
+      "needWords": "Avval bir-ikki og‘iz yozing."
     },
     "deleteInstance": {
       "delete": "Öyin nusxasini öçiriş",
@@ -3866,7 +3870,8 @@
       "fonts": "Shriftlar: Public Sans, Golos Text va Noto Sans, SIL Open Font License 1.1 litsenziyasi asosida",
       "gameLicenses": "Bu telefondagi o‘yin kutubxonalari litsenziyalari",
       "gameVersions": "Versiyalar va manba kodlari",
-      "versionLine": "Versiya {version}, {profile, select, debug {nosozliklarni aniqlash yig‘masi} other {reliz yig‘masi}}"
+      "versionLine": "Versiya {version}, {profile, select, debug {nosozliklarni aniqlash yig‘masi} other {reliz yig‘masi}}",
+      "discord": "Bizning Discord"
     },
     "foundation": {
       "body": "O‘yinni o‘rnatish, tiklash va ishga tushirish mumkin. Microsoft akkauntisiz, hatto Launcher akkauntiga kirgan bo‘lsangiz ham, Minecraft demo versiyasi ishga tushadi."
@@ -7601,7 +7606,8 @@
       "privacy": "Maxfiylik siyosati",
       "packsTitle": "Tayyor mod to‘plami",
       "own": "O‘zingiz yarating: istalgan versiya, mod yuklagiç, nom va belgi",
-      "openPack": "Mod töplamini ochish"
+      "openPack": "Mod töplamini ochish",
+      "packsLoading": "Katalog yuklanmoqda…"
     },
     "moveToApplications": {
       "title": "Launcherni «Dasturlar»ga köçirasizmi?",
@@ -8571,7 +8577,8 @@
         "pointerSizeLarge": "Katta",
         "pointerSpeed": "Ko‘rsatkich tezligi, %",
         "pointerSnap": "Kataklarga tortish",
-        "pointerHint": "Barmog‘ingizni suring, ko‘rsatkich unga ergashadi. Tegish: bosish, bosib turish: olish"
+        "pointerHint": "Barmog‘ingizni suring, ko‘rsatkich unga ergashadi. Tegish: bosish, bosib turish: olish",
+        "captions": "Tugma yozuvlari"
       },
       "phoneGamepad": {
         "title": "Geympad",
@@ -8607,6 +8614,13 @@
       "files": {
         "portableMarker": "Bu Launcher ma’lumotlarini yonidagi launcher-data papkasida saqlaydi.\nYana foydalanuvchining ma’lumotlar papkasidan foydalanish uchun ushbu faylni o‘chiring.\n",
         "diagnosticsReadme": "Launcher diagnostikasi arxivi\n\nArxivga kiritilganlar:\n- summary.json: Launcher versiyasi, operatsion tizim, sozlamalar, o‘yin nusxalari versiyalari va holati,\n  oxirgi amallar va ishga tushirish natijalari, xotiraga oid bildirishnomalar, akkauntlar holati (profil ma’lumotlarisiz).\n- jobs.json: o‘rnatish va tiklash natijalari (rejalar va fayllar ro‘yxatisiz).\n- runs/{run}/output*.log: oxirgi ishga tushirishlarda Launcher yozib olgan o‘yin chiqish ma’lumotlari;\n  o‘yin kutilmaganda yopilgan bo‘lsa, diagnosis.json (sabab izohi), crash-report.txt va\n  jvm-error.log (o‘yindagi nosozlik fayllarining shaxsiy ma’lumotlardan tozalangan nusxalari) ham kiritiladi.\n- launcher.log: Launcher jurnalining oxirgi qismi.\n- launcher-crashes/*.json: Launcherning o‘zidagi nosozliklar (xatolar, qotib qolishlar, kutilmagan yopilishlar).\n\nHech qachon kiritilmaydi: akkaunt yozuvlari, kirish tokenlari, ishga tushirish argumentlari fayllari,\n o‘rnatish yozuvlari, olamlar, skrinshotlar, o‘yin sozlamalari va o‘yin papkalaridagi boshqa fayllar.\nUy papkasi va Launcher ma’lumotlari papkasiga yo‘llar qisqartirilgan, tokenga o‘xshash qiymatlar esa\n{redacted} bilan almashtirilgan. Yuborishdan oldin fayllarni tekshiring.\n"
+      },
+      "customJava": {
+        "title": "Shu Java ishga tushirilsinmi?",
+        "intro": "«{name}»ni o‘ynaganingizda Launcher har safar shu dasturni ishga tushiradi.",
+        "warning": "Bu yo‘lni siz kiritmagan bo‘lsangiz, «Bekor qilish»ni bosing.",
+        "run": "Ishga tushirish",
+        "cancel": "Bekor qilish"
       }
     },
     "accountSafety": {
@@ -9572,7 +9586,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "1 GB dan katta olamlarni faqat telefon va kompyuter bir xil Wi-Fi tarmoğida bölganda köçiriş mumkin. Olam belgisini olib taşlang yoki bir xil Wi-Fi tarmoğiga ulanib, kodni qayta skanerlang.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "Döstlar bilan olamlarda öynaş uçun Minecraft sotib olingan Microsoft akkaunti kerak. Şu akkaunt bilan Launcher’ga bir marta kiring.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Minecraft {version} uçun {loader} modlari bor olamlar hali mavjud emas.",
-    "Write a bit more. Your message needs at least 20 characters.": "Biroz batafsilroq yozing: xabarda kamida 20 ta belgi bölişi kerak.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "Dasturga töliq yölni yozing. Agar u PATH’da bölsa, faqat nomini yozing.",
     "Writing a cache file": "Keş fayli yozilmoqda",
     "Writing the modpack": "Mod töplami yozilmoqda",
@@ -9658,6 +9671,9 @@
     "This isn’t a supported transaction link.": "Bu tranzaksiya havolasi qöllab-quvvatlanmaydi.",
     "This isn’t a supported video link.": "Bu video havolasi qöllab-quvvatlanmaydi.",
     "Writing the backup": "Zaxira nusxasi yozilmoqda",
-    "No random bytes for the sync device ID.": "Sinxronlaş uçun qurilma identifikatorini yaratib bölmadi."
+    "No random bytes for the sync device ID.": "Sinxronlaş uçun qurilma identifikatorini yaratib bölmadi.",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Bu Java öyin nusxasi papkasida, u yerda öyin uni almaştirib qöyişi mumkin. Boşqa joydagi Java’ni tanlang.",
+    "This Java wasn’t started.": "Bu Java ishga tushirilmagan.",
+    "Write a few words first.": "Avval bir-ikki söz yozing."
   }
 }

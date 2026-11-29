@@ -116,8 +116,59 @@ class ChatGuardTest {
         assertEquals(ChatGuard.Kind.CHANGED, head.kind);
         assertTrue(head.text.startsWith("**** ok"), head.text.substring(0, 10));
         assertEquals(ChatGuard.Kind.KEPT, check(line.substring(0, ChatGuard.MAX_LINE)).kind);
+        // A character of two UTF-16 units across the limit is not cut in half.
+        StringBuilder emoji = new StringBuilder();
+        for (int i = 0; i < ChatGuard.MAX_LINE - 1; i++) {
+            emoji.append('a');
+        }
+        emoji.append("\uD83D\uDE00 and more");
+        String cut = check(emoji.toString()).text;
+        assertTrue(cut.endsWith("a\u2026"), cut.substring(cut.length() - 3));
+        for (int i = 0; i < cut.length(); i++) {
+            if (Character.isHighSurrogate(cut.charAt(i))) {
+                assertTrue(i + 1 < cut.length() && Character.isLowSurrogate(cut.charAt(i + 1)));
+            }
+        }
         assertTrue(ChatGuard.isCode("Ab3dEf5gH7iJ9kLmN0pQ2r."));
         assertFalse(ChatGuard.isCode("Ab3dEf5gH7iJ9kLmN0pQ2"));
+    }
+
+    @Test
+    void characters_that_draw_nothing_and_colour_codes_never_split_a_word() {
+        String hidden = "[\u0441\u0441\u044b\u043b\u043a\u0430 \u0441\u043a\u0440\u044b\u0442\u0430]";
+        assertEquals("****", check("f\u200Buck").text);
+        assertEquals("****", check("f\u00ADuck").text);
+        assertEquals("****", check("f\u2060u\uFEFFck").text);
+        assertEquals("****", check("f\u00A7ruck").text);
+        assertEquals("****", check("f\u200Bu\u200Bc\u200Bk").text);
+        assertEquals(hidden, check("evil.c\u200Bom").text);
+        assertEquals(hidden, check("https:\u200B//x").text);
+        assertEquals(ChatGuard.Kind.HIDDEN, check("free rob\u200Bux").kind);
+        // A line with nothing to change keeps every character it came with.
+        String family = "\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67 \u00A7ahi";
+        ChatGuard.Result kept = check(family);
+        assertEquals(ChatGuard.Kind.KEPT, kept.kind);
+        assertEquals(family, kept.text);
+        // A pair past the BMP that is a format character goes whole.
+        assertEquals("fuck", ChatGuard.visible("fu\uDB40\uDC20ck"));
+    }
+
+    @Test
+    void links_with_a_query_or_a_fragment_long_words_and_words_after_an_allowed_one() {
+        String hidden = "[\u0441\u0441\u044b\u043b\u043a\u0430 \u0441\u043a\u0440\u044b\u0442\u0430]";
+        assertEquals(hidden, check("evil.com?id=1").text);
+        assertEquals(hidden, check("discord.gg#x").text);
+        assertEquals(hidden, check("(www.evil.com)").text);
+        StringBuilder stars = new StringBuilder();
+        StringBuilder letters = new StringBuilder();
+        for (int i = 0; i < 61; i++) {
+            stars.append('*');
+            letters.append('a');
+        }
+        assertEquals(ChatGuard.Kind.CHANGED, check(stars + "fuck").kind);
+        assertEquals(ChatGuard.Kind.CHANGED, check(letters + "fuck").kind);
+        assertEquals("***********", check("shitakeshit").text);
+        assertEquals(ChatGuard.Kind.KEPT, check("shitakes").kind);
     }
 
     @Test

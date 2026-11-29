@@ -45,7 +45,9 @@
       "menu": "මෙනුව",
       "closeMenu": "මෙනුව වසන්න",
       "screens": "කොටස්",
-      "back": "ආපසු"
+      "back": "ආපසු",
+      "discord": "Discord",
+      "discordLine": "කතාබහ සහ උදව්"
     },
     "earn": {
       "title": "මුදල් උපයන්න",
@@ -3046,7 +3048,8 @@
       "answerQuote": "පිළිතුර: “{reply}”",
       "allMine": "මගේ සියලු අදහස්",
       "fresh": "නව",
-      "retry": "නැවත උත්සාහ කරන්න"
+      "retry": "නැවත උත්සාහ කරන්න",
+      "needWords": "මුලින් වචන කිහිපයක් ලියන්න."
     },
     "deleteInstance": {
       "delete": "ක්‍රීඩා පිටපත මකන්න",
@@ -3922,7 +3925,8 @@
       "fonts": "අකුරු රටා: Public Sans, Golos Text සහ Noto Sans, SIL Open Font License 1.1 යටතේ",
       "gameLicenses": "මෙම දුරකථනයේ ක්‍රීඩා කේත පුස්තකාලවල බලපත්‍ර",
       "gameVersions": "අනුවාද හා මූලාශ්‍ර කේත",
-      "versionLine": "අනුවාදය {version}, {profile, select, debug {දෝෂ සෙවීමේ ගොඩනැගුම} other {නිකුතු ගොඩනැගුම}}"
+      "versionLine": "අනුවාදය {version}, {profile, select, debug {දෝෂ සෙවීමේ ගොඩනැගුම} other {නිකුතු ගොඩනැගුම}}",
+      "discord": "අපේ Discord"
     },
     "foundation": {
       "body": "ඔබට ක්‍රීඩාව ස්ථාපනය කරන්න, අලුත්වැඩියා කරන්න සහ දියත් කරන්න පුළුවන්. Microsoft ගිණුමක් නැත්නම්, ලෝන්චරයේ ගිණුමකට පිවිසී සිටියත් ක්‍රීඩාව දියත් වන්නේ Minecraft ආදර්ශ අනුවාදය ලෙසයි."
@@ -7760,7 +7764,8 @@
       },
       "legal": "ලෝන්චරය භාවිත කිරීමෙන් ඔයා මේවා පිළිගන්නවා:",
       "terms": "භාවිත නියමයන්",
-      "privacy": "පෞද්ගලිකත්ව ප්‍රතිපත්තිය"
+      "privacy": "පෞද්ගලිකත්ව ප්‍රතිපත්තිය",
+      "packsLoading": "නාමාවලිය පූරණය වෙනවා…"
     },
     "moveToApplications": {
       "title": "ලෝන්චරය Applications වෙත ගෙන යන්නද?",
@@ -8529,7 +8534,7 @@
         "rateSaver": "දැන් 60 Hz: බැටරි ඉතිරි කිරීම ක්‍රියාත්මකයි",
         "ratePhone": "දැන් {hz} Hz: දුරකථනය තෝරාගත් වේගය",
         "rateHow": "සක්‍රිය කරන හැටි",
-        "rateHowLead": "ලෝන්චරය දුරකථනයෙන් {asked} Hz ඉල්ලුවත්, දුරකථනය ක්‍රීඩාව {now} හි තබාගෙන ඉන්නවා. මෙය දුරකථනයේම සැකසුම්වලින් වෙනස් කරන්න පුළුවන්:",
+        "rateHowLead": "ලෝන්චරය දුරකථනයෙන් {asked} Hz ඉල්ලුවත්, දුරකථනය ක්‍රීඩාවට දෙන්නේ {now}. මෙය දුරකථනයේම සැකසුම්වලින් වෙනස් කරන්න පුළුවන්:",
         "rateHowStepOpen": "පහත බොත්තමෙන් තිර සැකසුම් විවෘත කරන්න.",
         "rateHowStepFind": "“{setting}” සොයාගන්න.",
         "rateHowStepChoose": "“{choice}” තෝරා ආපසු ක්‍රීඩාවට එන්න.",
@@ -8572,7 +8577,8 @@
         "pointerSizeLarge": "විශාල",
         "pointerSpeed": "දර්ශකයේ වේගය, %",
         "pointerSnap": "කොටු වෙත ඇදගන්න",
-        "pointerHint": "ඇඟිල්ල එහා මෙහා ගෙනයන විට දර්ශකයත් ඒ අනුව යනවා. ක්ලික් කිරීමට තට්ටු කරන්න, අතට ගැනීමට ඔබාගෙන ඉන්න"
+        "pointerHint": "ඇඟිල්ල එහා මෙහා ගෙනයන විට දර්ශකයත් ඒ අනුව යනවා. ක්ලික් කිරීමට තට්ටු කරන්න, අතට ගැනීමට ඔබාගෙන ඉන්න",
+        "captions": "බොත්තම් නම්"
       },
       "phoneGamepad": {
         "title": "ගේම්පෑඩ්",
@@ -8608,6 +8614,13 @@
       "files": {
         "portableMarker": "මේ ලෝන්චරයේ දත්ත තබාගන්නේ එය අසල ඇති launcher-data ෆෝල්ඩරයේයි.\nනැවත පරිශීලකයාගේ දත්ත ෆෝල්ඩරය භාවිත කිරීමට මේ ගොනුව මකන්න.\n",
         "diagnosticsReadme": "ලෝන්චරයේ දෝෂ හඳුනාගැනීම සඳහා නිර්යාත කළ දත්ත\n\nඇතුළත් දේ:\n- summary.json: ලෝන්චරයේ අනුවාදය, මෙහෙයුම් පද්ධතිය, සැකසුම්, ක්‍රීඩා පිටපත්වල අනුවාද සහ තත්ත්වය,\n  මෑත ක්‍රියා සහ ක්‍රීඩාව දියත් කිරීම්වල ප්‍රතිඵල, ගබඩා දැනුම්දීම්, ගිණුම්වල තත්ත්වය (පැතිකඩ දත්ත නැතිව).\n- jobs.json: ස්ථාපනය කිරීම් සහ අලුත්වැඩියා කිරීම්වල ප්‍රතිඵල (සැලසුම් හෝ ගොනු ලැයිස්තු නැතිව).\n- runs/{run}/output*.log: මෑතදී ක්‍රීඩාව දියත් කළ විට එයින් ලැබුණු, ලෝන්චරය සටහන් කරගත් ප්‍රතිදානය;\n  ක්‍රීඩාව බිඳවැටුණු විට diagnosis.json (හේතුව පැහැදිලි කිරීම), crash-report.txt සහ\n  jvm-error.log ද ඇතුළත් වේ (පුද්ගලික තොරතුරු ඉවත් කළ ක්‍රීඩාවේ බිඳවැටීම් ගොනුවල පිටපත්).\n- launcher.log: ලෝන්චරයේම ලොග් සටහනේ අවසාන කොටස.\n- launcher-crashes/*.json: ලෝන්චරයේම දෝෂ (වැරදි, හිරවීම්, නිසි ලෙස වසා නොදැමී අවසන් වීම්).\n\nකිසිවිටෙක ඇතුළත් නොවන දේ: ගිණුම් වාර්තා, පිවිසුම් ටෝකන, දියත් කිරීමේ පරාමිති ගොනු, ස්ථාපන\nවාර්තා, ලෝක, තිර රූ, ක්‍රීඩා සැකසුම් හෝ ක්‍රීඩා ෆෝල්ඩරවල ඇති වෙනත් කිසිදු ගොනුවක්.\nමුල් ෆෝල්ඩරයට සහ ලෝන්චරයේ දත්ත ෆෝල්ඩරයට ඇති ගොනු මාර්ග කෙටි කර ඇත. ටෝකන වැනි අගයන් වෙනුවට\n{redacted} යොදා ඇත. බෙදාගැනීමට පෙර ගොනු පරීක්ෂා කරන්න.\n"
+      },
+      "customJava": {
+        "title": "මේ Java ධාවනය කරන්නද?",
+        "intro": "ඔබ «{name}» ක්‍රීඩා කරන හැම විටම ලෝන්චරය මේ වැඩසටහන ධාවනය කරයි.",
+        "warning": "මේ ගොනු මාර්ගය ඇතුළත් කළේ ඔබ නොවේ නම්, «අවලංගු කරන්න» ඔබන්න.",
+        "run": "ධාවනය කරන්න",
+        "cancel": "අවලංගු කරන්න"
       }
     },
     "accountSafety": {
@@ -9583,7 +9596,6 @@
     "Worlds bigger than 1 GB can only be moved if your phone and computer are on the same Wi-Fi. Untick the world, or connect to the same Wi-Fi and scan the code again.": "1 GB ට වඩා විශාල ලෝක මාරු කළ හැක්කේ දුරකථනය සහ පරිගණකය එකම Wi-Fi ජාලයට සම්බන්ධ වී ඇත්නම් පමණයි. ලෝකයේ තේරීම් ලකුණ ඉවත් කරන්න, නැතිනම් එකම Wi-Fi ජාලයට සම්බන්ධ වී කේතය නැවත ස්කෑන් කරන්න.",
     "To play worlds with friends, you need a Microsoft account that owns Minecraft. Sign in with it in the launcher once.": "මිතුරන් සමඟ ලෝකවල ක්‍රීඩා කිරීමට Minecraft මිලදී ගත් Microsoft ගිණුමක් අවශ්‍යයි. එම ගිණුමෙන් එක් වරක් ලෝන්චරයට පිවිසෙන්න.",
     "Worlds with {loader} mods aren’t available for Minecraft {version} yet.": "Minecraft {version} සඳහා {loader} මොඩ් සහිත ලෝක තවම ලබාගත නොහැකියි.",
-    "Write a bit more. Your message needs at least 20 characters.": "තව ටිකක් විස්තර ලියන්න: පණිවිඩයේ අවම වශයෙන් අක්ෂර 20ක් තිබිය යුතුයි.",
     "Enter the program’s full path, or just its name if it’s on PATH.": "වැඩසටහනේ සම්පූර්ණ මාර්ගය ලියන්න. එය PATH තුළ තිබේ නම් නම පමණක් ලියන්න.",
     "Writing a cache file": "හැඹිලි ගොනුවක් ලියමින්",
     "Writing the modpack": "මොඩ් පැක් එක ලියමින්",
@@ -9659,6 +9671,9 @@
     "This is not available on a phone.": "මෙය දුරකථනයක භාවිත කරන්න බැහැ.",
     "This isn’t a supported transaction link.": "මේ ගනුදෙනු සබැඳියට සහාය දක්වන්නේ නැහැ.",
     "This isn’t a supported video link.": "මේ වීඩියෝ සබැඳියට සහාය දක්වන්නේ නැහැ.",
-    "Writing the backup": "උපස්ථය සුරකිමින්"
+    "Writing the backup": "උපස්ථය සුරකිමින්",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "මේ Java තිබෙන්නේ ක්‍රීඩා පිටපතක ෆෝල්ඩරයේ නිසා ක්‍රීඩාවට එය වෙනස් කළ හැකියි. වෙනත් තැනක තිබෙන Java තෝරන්න.",
+    "This Java wasn’t started.": "මේ Java ආරම්භ කර නැහැ.",
+    "Write a few words first.": "මුලින් වචන කිහිපයක් ලියන්න."
   }
 }

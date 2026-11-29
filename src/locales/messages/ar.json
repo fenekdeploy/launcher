@@ -46,7 +46,9 @@
       "menu": "القائمة",
       "closeMenu": "إغلاق القائمة",
       "screens": "الأقسام",
-      "back": "رجوع"
+      "back": "رجوع",
+      "discord": "Discord",
+      "discordLine": "الدردشة والمساعدة"
     },
     "earn": {
       "title": "اكسب",
@@ -3047,7 +3049,8 @@
       "answerQuote": "الرد: «{reply}»",
       "allMine": "كل آرائي",
       "fresh": "جديد",
-      "retry": "إعادة المحاولة"
+      "retry": "إعادة المحاولة",
+      "needWords": "اكتب بضع كلمات أولًا."
     },
     "deleteInstance": {
       "delete": "حذف التثبيت",
@@ -3923,7 +3926,8 @@
       "fonts": "الخطوط: Public Sans، Golos Text وNoto Sans، بموجب رخصة SIL Open Font License 1.1",
       "gameLicenses": "تراخيص مكتبات اللعبة على هذا الهاتف",
       "gameVersions": "الإصدارات والمصادر",
-      "versionLine": "الإصدار {version}، {profile, select, debug {إصدار للتطوير} other {إصدار نهائي}}"
+      "versionLine": "الإصدار {version}، {profile, select, debug {إصدار للتطوير} other {إصدار نهائي}}",
+      "discord": "مجتمعنا على Discord"
     },
     "foundation": {
       "body": "يمكنك تثبيت اللعبة وإصلاحها وتشغيلها. من دون حساب Microsoft، تعمل اللعبة كنسخة Minecraft التجريبية، حتى لو سجّلت الدخول بحساب المشغّل."
@@ -7761,7 +7765,8 @@
       },
       "legal": "باستخدامك المشغّل فإنك توافق على:",
       "terms": "شروط الاستخدام",
-      "privacy": "سياسة الخصوصية"
+      "privacy": "سياسة الخصوصية",
+      "packsLoading": "جارٍ تحميل الدليل…"
     },
     "moveToApplications": {
       "title": "هل تنقل المشغّل إلى «التطبيقات»؟",
@@ -8528,9 +8533,9 @@
         "hertz": "هرتز",
         "rateHot": "الآن 60 هرتز: الهاتف ساخن",
         "rateSaver": "الآن 60 هرتز: توفير البطارية",
-        "ratePhone": "الآن {hz} هرتز: هكذا قرر الهاتف",
+        "ratePhone": "الآن {hz} هرتز: حدّده الهاتف",
         "rateHow": "كيف تشغّل",
-        "rateHowLead": "يطلب المشغّل من الهاتف {asked} هرتز، لكن الهاتف يترك للعبة {now}. يتغير هذا في إعدادات الهاتف نفسه:",
+        "rateHowLead": "يطلب المشغّل من الهاتف {asked} هرتز، لكن الهاتف يُبقي اللعبة عند {now}. يمكنك تغيير ذلك في إعدادات الهاتف نفسه:",
         "rateHowStepOpen": "افتح إعدادات الشاشة بالزر أدناه.",
         "rateHowStepFind": "ابحث عن «{setting}».",
         "rateHowStepChoose": "اختر «{choice}» ثم عد إلى اللعبة.",
@@ -8573,7 +8578,8 @@
         "pointerSizeLarge": "كبير",
         "pointerSpeed": "سرعة المؤشر، %",
         "pointerSnap": "الالتصاق بالخانات",
-        "pointerHint": "حرّك إصبعك وسيتبعه المؤشر. انقر للنقر، واضغط مطولًا للالتقاط"
+        "pointerHint": "حرّك إصبعك وسيتبعه المؤشر. المس للنقر، واضغط مطولًا للالتقاط",
+        "captions": "تسميات الأزرار"
       },
       "phoneGamepad": {
         "title": "ذراع التحكم",
@@ -8609,6 +8615,13 @@
       "files": {
         "portableMarker": "يحتفظ هذا المشغّل ببياناته في مجلد launcher-data بجانبه.\nاحذف هذا الملف للعودة إلى استخدام مجلد بيانات المستخدم.\n",
         "diagnosticsReadme": "تصدير تشخيص المشغّل\n\nالمحتويات المضمّنة:\n- summary.json: إصدار المشغّل، نظام التشغيل، الإعدادات، إصدارات التثبيتات وحالتها،\n  نتائج العمليات والتشغيلات الأخيرة، تنبيهات التخزين، حالة الحسابات (دون بيانات الملف الشخصي).\n- jobs.json: نتائج التثبيت والإصلاح (دون خطط أو قوائم ملفات).\n- runs/{run}/output*.log: مخرجات اللعبة التي سجّلها المشغّل لآخر التشغيلات؛\n  وبعد الانهيار أيضًا diagnosis.json (التفسير)، وcrash-report.txt\n  وjvm-error.log (نسخ منقّحة من ملفات انهيار اللعبة).\n- launcher.log: نهاية سجل المشغّل نفسه.\n- launcher-crashes/*.json: أعطال المشغّل نفسه (الأخطاء والتجمّد والإغلاق غير السليم).\n\nلا يُضمَّن أبدًا: سجلات الحسابات، رموز تسجيل الدخول، ملفات معاملات التشغيل، سجلات\nالتثبيت، العوالم، لقطات الشاشة، إعدادات اللعبة، أو أي ملف آخر من مجلدات اللعبة.\nتم اختصار مسارات مجلد المستخدم ومجلد بيانات المشغّل، واستُبدلت القيم الشبيهة بالرموز بـ\n{redacted}. راجع الملفات قبل مشاركتها.\n"
+      },
+      "customJava": {
+        "title": "تشغيل نسخة Java هذه؟",
+        "intro": "سيشغّل المشغّل هذا البرنامج كلما لعبت «{name}».",
+        "warning": "إذا لم تكن أنت من أدخل هذا المسار، فاضغط على «إلغاء».",
+        "run": "تشغيل",
+        "cancel": "إلغاء"
       }
     },
     "accountSafety": {
@@ -9171,7 +9184,6 @@
     "This is not a map.": "هذه ليست خريطة.",
     "This map's archive has no world the launcher can add.": "لا يحتوي أرشيف هذه الخريطة على عالم يمكن للمشغّل إضافته.",
     "This version has no map the launcher can add.": "لا يحتوي هذا الإصدار على خريطة يمكن للمشغّل إضافتها.",
-    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "لم يجد المشغّل هنا تثبيتًا يمكنه نقله: لا نسخة من مشغّل آخر، ولا مجلد تعديلات أو مجلد لعبة.",
     "There are too many files to bring in here. Choose the installation itself or its mods folder.": "فيه ملفات أكثر من أن تُنقل. اختر النسخة نفسها أو مجلد تعديلاتها.",
     "Moving the installation": "نقل التثبيت",
     "Choose what to move first.": "اختر أولًا ما تريد نقله.",
@@ -9237,7 +9249,6 @@
     "This review isn’t on this computer.": "هذا الرأي غير موجود على هذا الجهاز.",
     "This screenshot does not exist.": "لقطة الشاشة هذه غير موجودة.",
     "Too many files: 5 pictures and 12 text files at most.": "ملفات كثيرة جدًا: 5 صور و12 ملفًا نصيًا على الأكثر.",
-    "Write a bit more. Your message needs at least 20 characters.": "اكتب المزيد قليلًا: تحتاج الرسالة إلى 20 حرفًا على الأقل.",
     "A verified mod loader installer is damaged. Start the world again.": "مثبّت مُحمِّل التعديلات الموثّق تالف. شغّل العالم مرة أخرى.",
     "Couldn’t save the server’s files.": "تعذّر تسجيل ملفات الخادم.",
     "This loader has no server installer.": "لا يملك هذا المُحمِّل مثبّتًا للخادم.",
@@ -9660,6 +9671,10 @@
     "This is not available on a phone.": "هذا غير متاح على الهاتف.",
     "This isn’t a supported transaction link.": "رابط المعاملة هذا غير مدعوم.",
     "This isn’t a supported video link.": "رابط الفيديو هذا غير مدعوم.",
-    "Writing the backup": "كتابة النسخة الاحتياطية"
+    "Writing the backup": "كتابة النسخة الاحتياطية",
+    "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "توجد بيئة Java هذه داخل مجلد تثبيت، حيث يمكن للعبة استبدالها. اختر بيئة Java من مكان آخر.",
+    "There’s nothing here the launcher can bring in: no instance from another launcher, no mods folder and no game folder.": "لا يوجد هنا ما يمكن نقله: لا تثبيت من مشغّل آخر، ولا مجلد تعديلات، ولا مجلد لعبة.",
+    "This Java wasn’t started.": "لم تُشغَّل بيئة Java هذه.",
+    "Write a few words first.": "اكتب بضع كلمات أولًا."
   }
 }
