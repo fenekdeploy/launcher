@@ -36,13 +36,9 @@
 .count {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-block-size: 1.5rem;
-  min-inline-size: 1.5rem;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--color-neutral-bg);
-  color: var(--color-neutral-text);
+  padding: 0 var(--space-1);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
   font-size: var(--font-size-sm);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -163,21 +159,24 @@
 }
 
 .sorts {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: 2px var(--space-1);
+  border-block-end: 1px solid var(--color-border);
 }
 
 .pill {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  min-block-size: 1.75rem;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-text-2);
+  min-block-size: 2rem;
+  margin-block-end: -1px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-block-end: 2px solid transparent;
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  background: transparent;
+  color: var(--color-text-muted);
   font: inherit;
   font-size: var(--font-size-sm);
   font-weight: 500;
@@ -190,11 +189,12 @@
 
 .pill:hover {
   background: var(--color-hover);
+  color: var(--color-text);
 }
 
 .pill[aria-pressed='true'] {
-  border-color: var(--color-accent);
-  background: var(--color-selected);
+  border-block-end-color: var(--color-accent);
+  background: transparent;
   color: var(--color-accent-text);
   font-weight: 600;
 }
@@ -204,7 +204,7 @@
   display: contents;
 }
 
-/* The labels to filter by: their own pills, the chosen one ringed. */
+/* The labels to filter by: compact tags, the chosen one ringed. */
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -214,7 +214,7 @@
 .chip {
   padding: 2px;
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   background: none;
   font: inherit;
   cursor: pointer;

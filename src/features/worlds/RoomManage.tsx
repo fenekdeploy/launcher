@@ -157,8 +157,10 @@ export function RoomManage({ room, world, state, members, onChanged, onLocal, on
             </li>
             <li className={styles.manageRow}>
               <span className={styles.manageText}>
-                <span className={styles.manageTitle}>{m.consoleTitle}</span>
-                <span className={styles.panelHint}>{hosted ? m.consoleOn : m.consoleOff}</span>
+                <span className={styles.manageHead}>
+                  <span className={styles.manageTitle}>{m.consoleTitle}</span>
+                  <HelpTip label={m.consoleTitle}>{hosted ? m.consoleOn : m.consoleOff}</HelpTip>
+                </span>
               </span>
               <Button
                 size="small"
@@ -202,21 +204,37 @@ export function RoomManage({ room, world, state, members, onChanged, onLocal, on
           <li className={styles.manageRow}>
             <span className={styles.manageText}>
               <span className={styles.manageTitle}>{m.deleteTitle}</span>
-              <span className={styles.panelHint}>
-                {hosted ? m.deleteClose : world === null ? m.deleteHintElsewhere : m.deleteHint}
-              </span>
+              {/* What a delete removes stays in sight ("Density"). */}
+              {!hosted && (
+                <span className={styles.panelHint}>
+                  {world === null ? m.deleteHintElsewhere : m.deleteHint}
+                </span>
+              )}
             </span>
-            <Button
-              size="small"
-              variant="danger"
-              disabled={hosted}
-              onClick={() => {
-                setOpen('delete');
-              }}
-            >
-              <Icon name="trash" size={16} />
-              {m.delete}
-            </Button>
+            {hosted ? (
+              // Why it cannot delete now shows on the button itself.
+              <HelpTip
+                trigger={(tip) => (
+                  <Button size="small" variant="danger" aria-disabled="true" {...tip}>
+                    <Icon name="trash" size={16} />
+                    {m.delete}
+                  </Button>
+                )}
+              >
+                {m.deleteClose}
+              </HelpTip>
+            ) : (
+              <Button
+                size="small"
+                variant="danger"
+                onClick={() => {
+                  setOpen('delete');
+                }}
+              >
+                <Icon name="trash" size={16} />
+                {m.delete}
+              </Button>
+            )}
           </li>
         )}
       </ul>
@@ -892,7 +910,7 @@ function ConsoleDialog({
 
   const live = hosted && running;
   return (
-    <Dialog title={m.consoleTitle} onClose={onClose} wide>
+    <Dialog title={m.consoleTitle} onClose={onClose} wide screen cross>
       <div className={styles.console}>
         <ol
           ref={log}

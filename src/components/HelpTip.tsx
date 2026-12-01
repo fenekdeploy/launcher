@@ -10,6 +10,20 @@ interface HelpTipProps {
   label?: string | undefined;
   /** One or two sentences: what happens, or what a word means. */
   children: ReactNode;
+  /**
+   * A control of its own in place of the "?": a button that cannot act now says why
+   * on hover, focus or a press.
+   * It gets these props; it stays focusable, so it is `aria-disabled`, not `disabled`.
+   */
+  trigger?: ((props: TipTriggerProps) => ReactNode) | undefined;
+}
+
+/** What a `trigger` control takes from its tip. */
+export interface TipTriggerProps {
+  'aria-describedby': string | undefined;
+  onClick: () => void;
+  onFocus: () => void;
+  onBlur: () => void;
 }
 
 /**
@@ -17,7 +31,7 @@ interface HelpTipProps {
  * a press or on hover and focus, and closes on Escape, a press elsewhere or when the
  * pointer and focus leave. The screen shows the action; the words wait here.
  */
-export function HelpTip({ label, children }: HelpTipProps) {
+export function HelpTip({ label, children, trigger }: HelpTipProps) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
@@ -58,6 +72,8 @@ export function HelpTip({ label, children }: HelpTipProps) {
     };
     const escape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        // The tip takes this Escape: the dialog it sits in stays open.
+        event.preventDefault();
         setOpen(false);
         setPinned(false);
       }
@@ -79,6 +95,19 @@ export function HelpTip({ label, children }: HelpTipProps) {
       window.removeEventListener('resize', moved);
     };
   }, [open]);
+  const triggerProps: TipTriggerProps = {
+    'aria-describedby': open ? id : undefined,
+    onClick: () => {
+      setPinned(!pinned || !open);
+      setOpen(!pinned || !open);
+    },
+    onFocus: () => {
+      setOpen(true);
+    },
+    onBlur: () => {
+      if (!pinned) setOpen(false);
+    },
+  };
   return (
     <span
       ref={root}
@@ -90,25 +119,19 @@ export function HelpTip({ label, children }: HelpTipProps) {
         if (!pinned) setOpen(false);
       }}
     >
-      <button
-        type="button"
-        className={styles.button}
-        aria-label={label === undefined ? strings.helpTip : strings.helpTipFor({ name: label })}
-        aria-expanded={open}
-        aria-describedby={open ? id : undefined}
-        onClick={() => {
-          setPinned(!pinned || !open);
-          setOpen(!pinned || !open);
-        }}
-        onFocus={() => {
-          setOpen(true);
-        }}
-        onBlur={() => {
-          if (!pinned) setOpen(false);
-        }}
-      >
-        <Icon name="help" size={16} />
-      </button>
+      {trigger === undefined ? (
+        <button
+          type="button"
+          className={styles.button}
+          aria-label={label === undefined ? strings.helpTip : strings.helpTipFor({ name: label })}
+          aria-expanded={open}
+          {...triggerProps}
+        >
+          <Icon name="help" size={16} />
+        </button>
+      ) : (
+        trigger(triggerProps)
+      )}
       {open &&
         createPortal(
           <span

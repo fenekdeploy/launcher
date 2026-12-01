@@ -2378,9 +2378,9 @@ impl LaunchService {
         lock: &InstallLock,
     ) -> LauncherResult<(PathBuf, u16)> {
         let (major, arch) = (lock.java_major, lock.arch);
-        let instances = self.host.app_state().require_data_root()?.instances_dir();
+        let game_folders = self.host.app_state().require_data_root()?.game_folders();
         let checked = tokio::task::spawn_blocking(move || {
-            runtime::custom::check(&path, &instances, major, arch)
+            runtime::custom::check(&path, &game_folders, major, arch)
         })
         .await
         .map_err(|_| LauncherError::internal("A Java check stopped unexpectedly."))?
@@ -2515,16 +2515,17 @@ impl LaunchService {
                 offline = applied.offline();
                 #[cfg(windows)]
                 let command = {
+                    use std::os::windows::process::CommandExt as _;
                     let mut command = command;
-                    if closed {
-                        super::advanced::keep_priority(&mut command, advanced, smooth);
-                    }
+                    command
+                        .creation_flags(super::advanced::creation_flags(advanced, smooth, closed));
                     command
                 };
                 (Start::Command(command, input, plan), grouped)
             }
             phone => (phone, false),
         };
+        let windows_flags = super::advanced::creation_flags(advanced, smooth, closed);
         let post_exit = advanced
             .post_exit
             .clone()
@@ -3200,7 +3201,7 @@ impl LaunchService {
             }
         };
         let tree = if whole_tree {
-            child::Tree::EndsWithChild
+            child::Tree::EndsWithChild { windows_flags }
         } else if grouped {
             child::Tree::Group
         } else {

@@ -90,6 +90,22 @@ describe('ParentalSettings', () => {
     });
   });
 
+  it('starts the new PIN empty after a wrong PIN and a recovery code', async () => {
+    listen({ parental_unlock: { ok: false, triesLeft: 3, view: locked } });
+    render(<ParentalSettings view={locked} familyLink={() => undefined} />);
+    fireEvent.click(screen.getByRole('button', { name: t.change }));
+    fireEvent.change(screen.getByLabelText(t.pin), { target: { value: '0000' } });
+    fireEvent.click(screen.getByRole('button', { name: t.done }));
+    expect(await screen.findByText(t.wrong({ left: 3 }))).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t.forgot }));
+    fireEvent.change(screen.getByRole('textbox', { name: t.recoveryEnter }), {
+      target: { value: 'k7qm-4tzp-9wxr-2hdf' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: t.next }));
+    expect(screen.getByLabelText<HTMLInputElement>(t.pinNew).value).toBe('');
+    expect(screen.getByLabelText<HTMLInputElement>(t.pinAgain).value).toBe('');
+  });
+
   it('turns the control off from the open rules', async () => {
     const open = { ...locked, unlockedUntil: new Date(Date.now() + 600_000).toISOString() };
     const calls = listen({ parental_off: { ok: true, triesLeft: 5, view: PARENTAL_OFF } });

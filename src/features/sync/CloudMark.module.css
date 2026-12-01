@@ -1,0 +1,15 @@
+.onedrive {
+  fill: var(--color-onedrive);
+}
+
+.driveGreen {
+  fill: var(--color-drive-green);
+}
+
+.driveYellow {
+  fill: var(--color-drive-yellow);
+}
+
+.driveBlue {
+  fill: var(--color-drive-blue);
+}

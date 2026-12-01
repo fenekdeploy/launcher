@@ -154,7 +154,7 @@ fn count_voice(area: crate::stats::Area, word: &str) {
 }
 
 /// How the call stands, for the interface (`voice://state`).
-#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct VoiceState {
     /// The room whose call the player sits in.
@@ -177,6 +177,24 @@ pub struct VoiceState {
     /// The push-to-talk key is heard only in the launcher's window: the
     /// system does not let it be read elsewhere.
     pub key_window_only: bool,
+}
+
+impl Default for VoiceState {
+    fn default() -> Self {
+        Self {
+            room: None,
+            testing: false,
+            muted: false,
+            deafened: false,
+            level_db: super::capture::FLOOR_DB as i32,
+            speaking: false,
+            speakers: Vec::new(),
+            muted_peers: Vec::new(),
+            paths: HashMap::new(),
+            problem: None,
+            key_window_only: false,
+        }
+    }
 }
 
 /// What the call thread tells; the app sends it to the interface.
@@ -229,6 +247,7 @@ struct Active {
     thread: Option<std::thread::JoinHandle<()>>,
     key_thread: Option<std::thread::JoinHandle<()>>,
     _audio: Option<Audio>,
+    tell: Tell,
 }
 
 impl Active {
@@ -246,6 +265,9 @@ impl Active {
             .flatten()
         {
             let _ = tokio::task::spawn_blocking(move || thread.join()).await;
+        }
+        if let Some(audio) = self._audio.take() {
+            let _ = tokio::task::spawn_blocking(move || drop(audio)).await;
         }
         if let Route::Call { mesh, .. } = self.route {
             mesh.close().await;
@@ -451,7 +473,7 @@ impl Voice {
             mesh,
             state: Arc::clone(&self.state),
             room,
-            tell,
+            tell: Arc::clone(&tell),
             key: Arc::clone(&self.key),
             window_held: Arc::clone(&self.window_held),
             tally: CallTally::default(),
@@ -477,6 +499,7 @@ impl Voice {
             thread: Some(thread),
             key_thread,
             _audio: audio,
+            tell,
         });
         // The lifecycle lock keeps this empty; were it not, the call it
         // held would still be ended rather than left running.
@@ -501,7 +524,7 @@ impl Voice {
 
     async fn end_for(&self, why: CallEnd) {
         let active = self.active.lock().await.take();
-        if let Some(active) = active {
+        let tell = if let Some(active) = active {
             if active.room().is_some() {
                 let device = lock(&self.state).problem.is_some_and(VoiceProblem::device);
                 let word = if device { "device" } else { why.word() };
@@ -513,9 +536,17 @@ impl Voice {
                     crate::stats::usage::length(minutes),
                 );
             }
+            let tell = Arc::clone(&active.tell);
             active.end().await;
+            Some(tell)
+        } else {
+            None
+        };
+        let idle = VoiceState::default();
+        *lock(&self.state) = idle.clone();
+        if let Some(tell) = tell {
+            (tell)(idle);
         }
-        *lock(&self.state) = VoiceState::default();
     }
 
     /// A call's view changed: the friends to hear now, or the end of it
@@ -611,7 +642,7 @@ struct Pump {
 impl Pump {
     fn run(self) {
         let mut echo: std::collections::VecDeque<Vec<u8>> = std::collections::VecDeque::new();
-        let mut told = Instant::now();
+        let mut told: Option<Instant> = None;
         let mut next = Instant::now();
         while !self.stop.load(Ordering::Relaxed) {
             let input = self.queues.take_input();
@@ -640,8 +671,8 @@ impl Pump {
                     self.queues.play(&pcm);
                 }
             }
-            if told.elapsed() >= TELL_EVERY {
-                told = Instant::now();
+            if told.is_none_or(|at| at.elapsed() >= TELL_EVERY) {
+                told = Some(Instant::now());
                 self.tell_state();
             }
             next += Duration::from_millis(10);
@@ -685,5 +716,57 @@ impl Pump {
         if changed {
             (self.tell)(state);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn test_setup() -> Setup {
+        Setup {
+            shaping: Shaping::default(),
+            input: None,
+            output: None,
+            volume: 1.0,
+            relay_only: false,
+            push_key: None,
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn stopping_a_microphone_check_tells_the_idle_state() {
+        let voice = Voice::default();
+        let heard: Arc<Mutex<Vec<VoiceState>>> = Arc::new(Mutex::new(Vec::new()));
+        let seen = Arc::clone(&heard);
+        let tell: Tell = Arc::new(move |state| lock(&seen).push(state));
+        let setup = test_setup();
+        let engine = Arc::new(Mutex::new(voice.engine(&setup)));
+        voice
+            .run(Route::Test, engine, &setup, false, tell)
+            .await
+            .unwrap();
+
+        let deadline = Instant::now() + Duration::from_secs(1);
+        while lock(&heard).is_empty() && Instant::now() < deadline {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+        let started = lock(&heard).last().cloned();
+        assert!(
+            started.as_ref().is_some_and(|s| s.testing),
+            "expected testing state on start: {started:?}"
+        );
+
+        voice.stop().await;
+        let count_after_stop = lock(&heard).len();
+        assert_eq!(lock(&heard).last(), Some(&VoiceState::default()));
+        assert_eq!(voice.state(), VoiceState::default());
+
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        assert_eq!(
+            lock(&heard).len(),
+            count_after_stop,
+            "no stale state emitted after stop"
+        );
     }
 }

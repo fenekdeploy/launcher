@@ -18,8 +18,6 @@ use crate::net::SourcePolicy;
 use crate::storage::paths::{DataRoot, Sha256 as Sha256Hex};
 
 const OPTIONS: &str = "options.txt";
-/// The game's `options.txt` is a few kilobytes.
-const MAX_OPTIONS_BYTES: u64 = 256 * 1024;
 /// The most packs a list keeps.
 const MAX_PACKS: usize = 256;
 /// The data version of Minecraft 1.21.1, for an `options.txt` the launcher starts.
@@ -115,19 +113,7 @@ pub(super) fn take_pack_out(game_dir: &Path) -> io::Result<()> {
     Ok(())
 }
 
-fn read_options(game_dir: &Path) -> io::Result<Option<String>> {
-    let path = game_dir.join(OPTIONS);
-    match std::fs::symlink_metadata(&path) {
-        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
-        Err(e) => Err(e),
-        Ok(meta) if !meta.is_file() || meta.len() > MAX_OPTIONS_BYTES => {
-            Err(io::Error::other("options.txt is not a plain file"))
-        }
-        Ok(_) => Ok(Some(
-            String::from_utf8_lossy(&std::fs::read(&path)?).into_owned(),
-        )),
-    }
-}
+use crate::game_settings::read_options;
 
 /// Copies the kept pack into `resourcepacks/` when it is not there as it is, and
 /// turns it on.
@@ -145,11 +131,24 @@ pub(super) fn place_pack(kept: &Path, game_dir: &Path, name: &str, game: &str) -
         if there.is_ok_and(|m| m.file_type().is_symlink() || m.is_dir()) {
             return Err(io::Error::other("the pack's place is taken"));
         }
-        let part = packs.join(format!(".{name}.part"));
-        std::fs::copy(kept, &part)?;
-        crate::storage::atomic::rename(&part, &target).inspect_err(|_| {
+        // A new name each time, made only where nothing is: whatever the game left at a
+        // name (a link to a file of the player's) is never opened.
+        let part = packs.join(format!(".{name}.{}.part", uuid::Uuid::new_v4().simple()));
+        let copied = (|| {
+            let mut from = std::fs::File::open(kept)?;
+            let mut to = std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&part)?;
+            io::copy(&mut from, &mut to)?;
+            to.sync_all()?;
+            drop(to);
+            crate::storage::atomic::rename(&part, &target)
+        })();
+        if copied.is_err() {
             let _ = std::fs::remove_file(&part);
-        })?;
+        }
+        copied?;
     }
     if let Some(out) = with_pack(read_options(game_dir)?.as_deref(), name, game) {
         crate::storage::atomic::write(&game_dir.join(OPTIONS), out.as_bytes())?;

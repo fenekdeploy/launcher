@@ -486,4 +486,30 @@ describe('Settings → Voice', () => {
     });
     expect(await screen.findByRole('button', { name: 'Test microphone' })).toBeVisible();
   });
+
+  it('clears a device problem and resets the button when the test stops', async () => {
+    const calls = settings();
+    fireEvent.click(await screen.findByRole('button', { name: 'Test microphone' }));
+    await act(async () => {
+      await emit('voice://state', {
+        ...IDLE,
+        testing: true,
+        levelDb: -40,
+        problem: 'device_gone',
+      });
+    });
+    expect(screen.getByText('The microphone or speakers were disconnected.')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Stop test' }));
+    await waitFor(() => {
+      expect(calls.filter((c) => c.cmd === 'voice_test').map((c) => c.args)).toEqual([
+        { on: true },
+        { on: false },
+      ]);
+    });
+    await act(async () => {
+      await emit('voice://state', IDLE);
+    });
+    expect(await screen.findByRole('button', { name: 'Test microphone' })).toBeVisible();
+    expect(screen.queryByText('The microphone or speakers were disconnected.')).toBeNull();
+  });
 });

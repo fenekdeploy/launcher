@@ -423,7 +423,7 @@ fn the_dialog_text_names_the_installation_and_what_runs() {
         },
     ];
     let text = question_text(&words, "Survival\n\u{1b}[31mfake\u{202e}", &asked);
-    assert!(text.contains("\u{ab}Survival"));
+    assert!(text.contains("\u{201c}Survival"));
     assert!(text.contains("/opt/sync pull"));
     assert!(text.contains("A=1\nB=2"));
     assert!(!text.contains('\u{1b}'));
@@ -862,7 +862,7 @@ fn the_dialog_shows_the_installation_name_as_plain_text() {
     let text = question_text(&words, &name, &[]);
     assert!(!text.chars().any(|c| hidden(c) && c != '\n'), "{text:?}");
     assert!(
-        text.contains("\u{ab}Survlavixfake lineend\u{bb}"),
+        text.contains("\u{201c}Survlavixfake lineend\u{201d}"),
         "{text:?}"
     );
     assert!(text.ends_with(words.warning));

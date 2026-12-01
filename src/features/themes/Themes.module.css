@@ -1135,7 +1135,7 @@
 
 .previewTag {
   padding: 0 5px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   background: var(--color-accent-soft);
   color: var(--color-accent-text);
   font-size: 0.625rem;

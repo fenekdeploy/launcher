@@ -33,6 +33,7 @@ import { useCommand } from '../../lib/useCommand';
 import { fitName } from '../instances/duplicateName';
 import { InstanceList } from '../instances/InstanceList';
 import { gameLabel } from '../instances/loaderLabel';
+import { GROUNDS } from '../instances/icons/installIcon';
 import styles from './Backups.module.css';
 
 const t = strings.backups;
@@ -450,7 +451,7 @@ function StartCard({
   return (
     <section className={styles.startCard} aria-labelledby={titleId}>
       <div className={styles.startHead}>
-        <InstanceTile id="" size={56} look={{ kind: 'art', key: 'chest', ground: '#f4e7d2' }} />
+        <InstanceTile id="" size={56} look={{ kind: 'art', key: 'chest', ground: GROUNDS[3] }} />
         <div className={styles.startText}>
           <h3 id={titleId} className={styles.startTitle}>
             {t.start.title}
@@ -948,7 +949,7 @@ export function BackupsView({
                       <InstanceTile
                         id=""
                         size={56}
-                        look={{ kind: 'art', key: 'chest', ground: '#f4e7d2' }}
+                        look={{ kind: 'art', key: 'chest', ground: GROUNDS[3] }}
                       />
                       <div className={styles.startText}>
                         <h4 id={firstId} className={styles.subTitle}>

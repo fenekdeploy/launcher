@@ -28,7 +28,7 @@
 //! `minecraft:` names, bytes, and fire spreads within an int radius around a player
 //! instead of a flag. Only rules a file has are shown and changed.
 
-use std::fs::{self, File, OpenOptions};
+use std::fs::{self, File};
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
@@ -1127,20 +1127,15 @@ struct SessionHold(Option<File>);
 
 impl SessionHold {
     fn take(dir: &Path) -> Result<Self, ()> {
-        let path = dir.join("session.lock");
-        let Ok(meta) = fs::symlink_metadata(&path) else {
+        // Opened for writing, as a write lock needs; nothing is written to it. From
+        // above the world folder down, through no link and never waiting on a pipe
+        // a link the game swaps in is refused, not opened. On Windows the
+        // game's own handle may refuse a second one: in use.
+        let Some(file) =
+            super::saves::open_rw_in(dir, Path::new("session.lock")).map_err(|_| ())?
+        else {
             return Ok(Self(None));
         };
-        if !meta.is_file() {
-            return Err(());
-        }
-        // Opened for writing, as a write lock needs; nothing is written to it.
-        // On Windows the game's own handle may refuse a second one: in use.
-        let file = OpenOptions::new()
-            .read(true)
-            .write(true)
-            .open(&path)
-            .map_err(|_| ())?;
         if lock(&file) {
             Ok(Self(Some(file)))
         } else {

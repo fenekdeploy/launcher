@@ -1231,6 +1231,8 @@ export interface UpdateView {
   whatsNew: { version: string; notes: Record<string, string> } | null;
   /** The launcher went back to `version`: `failed` did not start. */
   rolledBack: { failed: string; version: string } | null;
+  /** A phone may not install apps from the launcher yet: show how to allow it. */
+  needsPermission: boolean;
 }
 
 /** Origins with the mirror as fallback, the mirror first, or never the mirror. */
@@ -1758,8 +1760,8 @@ export interface WardrobeItem {
   texture: WornTexture;
   /** The shown catalog entry the editor made it from (a remix); its ID and title. */
   basedOn: BasedOn | null;
-  /** The recipe "Create" drew it from (a skin only), for "Similar". */
-  recipe?: { recipe: SkinRecipe; finish?: SkinFinish } | null;
+  /** The recipe "Create" drew it from (skin or cape), for "Similar". */
+  recipe?: OwnSkinRecipe | OwnCapeRecipe | null;
 }
 
 /** A shown catalog entry a remix was made from (stage 4). The wardrobe names
@@ -1800,7 +1802,7 @@ export const WARDROBE_NAME_CHARS = 32;
  * are never uploads. */
 export type WardrobeChange =
   | { action: 'keepWorn'; kind: SkinKind; name: string }
-  | { action: 'keepSet'; name: string }
+  | { action: 'keepSet'; name: string; skinId?: string; capeId?: string }
   | { action: 'rename'; of: 'item' | 'set'; id: string; name: string }
   | { action: 'favourite'; of: 'item' | 'set'; id: string; favourite: boolean }
   | { action: 'delete'; of: 'item' | 'set'; id: string }
@@ -1986,9 +1988,62 @@ export interface SkinRecipe {
   v?: number;
 }
 
+/** A figure layer on a cape (shared/skin-recipe cape.rs). */
+export interface CapeFigure {
+  shape: string;
+  color: string;
+}
+
+/** A cape's recipe (shared/skin-recipe cape.rs). */
+export interface CapeRecipe {
+  background: string;
+  layers: CapeFigure[];
+  border: string;
+  emblem: string;
+  place: string;
+  main: string;
+  second: string;
+  trim: string;
+  mark: string;
+  outline: boolean;
+  light: number;
+  animation: string;
+  seed: number;
+}
+
+export type CreateKind = 'skin' | 'cape' | 'set';
+
+export type CapeAnimation = 'none' | 'twinkle' | 'shine' | 'flame' | 'wave' | 'pulse';
+
+/** How large "Create" draws a cape and how it moves. */
+export interface CapeFinish {
+  size: 64 | 128 | 256;
+  animation: CapeAnimation;
+}
+
+/** A cape recipe drawn by the core. */
+export interface DrawnCape {
+  preview: string;
+  size: number;
+  frames: number;
+  frameMs: number[];
+}
+
+export interface OwnSkinRecipe {
+  recipe: SkinRecipe;
+  finish?: SkinFinish;
+}
+
+export interface OwnCapeRecipe {
+  cape: CapeRecipe;
+  size?: 64 | 128 | 256;
+}
+
 /** "Come up with 4 variants": the player's words and choices. */
 export interface SkinWords {
   text: string;
+  /** What to generate (defaults to 'skin'). */
+  kind?: CreateKind;
   /** One of the catalog's styles, or empty for any. */
   style: string;
   arms: 'classic' | 'slim';
@@ -2007,6 +2062,8 @@ export interface SkinCreateState {
   day: number;
   /** The account's ask being made now. */
   waiting: string | null;
+  /** Kinds accepted by the skins service (defaults to ['skin'] on older servers). */
+  kinds?: CreateKind[];
 }
 
 export type SkinCreateAsked =
@@ -2016,9 +2073,15 @@ export type SkinCreateAsked =
       reason: 'unavailable' | 'new_account' | 'limit' | 'rate_limited' | 'waiting' | 'busy';
     };
 
+export interface SkinCreateMade {
+  recipe?: SkinRecipe;
+  cape?: CapeRecipe;
+  title: string;
+}
+
 export type SkinCreateOutcome =
   | { state: 'waiting' }
-  | { state: 'done'; skins: { recipe: SkinRecipe; title: string }[] }
+  | { state: 'done'; kind?: CreateKind; skins: SkinCreateMade[] }
   | { state: 'failed'; reason: 'refused' | 'failed' | 'gone' };
 
 /** A recipe drawn by the core. */
@@ -2962,6 +3025,13 @@ export interface SaveSummary {
   icon: string | null;
 }
 
+/** Where a world stands with the player's cloud. */
+export interface SaveSync {
+  state: 'cloud' | 'sending' | 'waiting' | 'hereOnly' | 'copy';
+  /** The device a copy came from. */
+  device: string | null;
+}
+
 /** The details of a world. */
 export interface SaveDetails extends SaveSummary {
   /** As text: a 64-bit number. */
@@ -3035,6 +3105,9 @@ export interface InstanceSaves {
   total: number;
   /** Its game opens a world at once (1.20 and later). */
   quickPlay: boolean;
+  /** Where each listed world stands with the player's cloud, by folder; empty while
+   * its worlds do not sync. */
+  sync: Record<string, SaveSync>;
 }
 
 /** What deleting a world did. */
@@ -7163,17 +7236,66 @@ export interface SyncView {
   cloudProblem: SyncCloudProblem | null;
   /** The cloud the worlds go to, once connected on this device. */
   cloud: SyncCloud | null;
+  /** Where a move of the worlds between clouds stands while it runs. */
+  moving: SyncMoveStep | null;
+  /** The world going to or coming from the cloud now. */
+  transfer: SyncTransfer | null;
 }
 
-export type SyncCloudProblem = 'cloud_signed_out' | 'cloud_full' | 'later';
+export type SyncCloudProblem =
+  'cloud_signed_out' | 'cloud_full' | 'in_onedrive' | 'in_google' | 'later';
+
+/** The clouds the worlds can go to. */
+export type SyncCloudProvider = 'onedrive' | 'google';
 
 /** Settings → Sync's "Where worlds are kept" card. */
 export interface SyncCloud {
-  provider: 'onedrive';
+  provider: SyncCloudProvider;
   /** What the launcher's folder there holds, in bytes, once a round asked. */
   used: number | null;
   /** The account's worlds. */
   worlds: number;
+  /** The account's worlds one by one. */
+  list: SyncCloudWorld[];
+}
+
+/** How a move of the worlds between clouds goes. */
+export type SyncMoveStep =
+  | { stage: 'signIn' }
+  | {
+      stage: 'moving';
+      done: number;
+      count: number;
+      name: string;
+      /** Bytes of the worlds moved so far, of `total`. */
+      bytes: number;
+      total: number;
+    };
+
+/** A world on its way to or from the cloud, as Downloads shows it. */
+export interface SyncTransfer {
+  /** To the cloud, from it, or between two clouds. */
+  way: 'up' | 'down' | 'move';
+  /** Where it goes, or where it comes from. */
+  cloud: SyncCloudProvider;
+  /** The world's folder. */
+  name: string;
+  bytes: number;
+  /** The world's bytes, or every world's for a move. */
+  total: number;
+}
+
+/** One of the account's worlds in the cloud. */
+export interface SyncCloudWorld {
+  key: string;
+  name: string;
+  /** Its installation's name here, or its recipe's. */
+  install: string;
+  bytes: number;
+  /** The device that sent it last. */
+  device: string | null;
+  /** On this device now, or kept here by the player. */
+  here: boolean;
 }
 
 /** Why connecting a cloud did not end connected. */

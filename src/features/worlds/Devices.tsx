@@ -56,8 +56,7 @@ export function Devices({ onClose }: Props) {
   };
 
   return (
-    <Dialog title={t.title} onClose={onClose} wide>
-      <p className={styles.muted}>{t.hint}</p>
+    <Dialog title={t.title} onClose={onClose} wide help={t.hint}>
       {error !== null && <Notice tone="danger">{error}</Notice>}
       {devices === null ? (
         <Loading label={strings.worlds.loading} />

@@ -236,14 +236,18 @@ export function VoiceSettings({ settings }: { settings: SettingsView }) {
   // The check ends when the section closes.
   const testing = state.testing;
   const stillTesting = useRef(false);
+  const stopOnLeave = useRef(false);
   useEffect(() => {
     // The core stopped the check itself (a call began, the device went): no longer asked.
     if (stillTesting.current && !testing) setTestAsked(false);
     stillTesting.current = testing;
   }, [testing]);
+  useEffect(() => {
+    stopOnLeave.current = testing || testAsked;
+  }, [testing, testAsked]);
   useEffect(
     () => () => {
-      if (stillTesting.current) void ipc.voiceTest(false).catch(() => undefined);
+      if (stopOnLeave.current) void ipc.voiceTest(false).catch(() => undefined);
     },
     [],
   );

@@ -272,7 +272,7 @@ describe('WorldsView', () => {
     });
     // A friend's open room can be joined.
     const friend = within(screen.getByText('Friend world').closest('li') as HTMLElement);
-    expect(friend.getByText('Open: 1 of 8 playing')).toBeInTheDocument();
+    expect(friend.getByText('Open · 1 of 8')).toBeInTheDocument();
     fireEvent.click(friend.getByRole('button', { name: 'Join' }));
     await waitFor(() => {
       expect(called(calls, 'worlds_join')).toHaveLength(1);
@@ -450,7 +450,7 @@ describe('WorldsView', () => {
         },
       }),
     });
-    expect(await screen.findByText('Open: 2 of 8 playing')).toBeInTheDocument();
+    expect(await screen.findByText('Open · 2 of 8')).toBeInTheDocument();
     expect(screen.queryByText('Closed')).toBeNull();
   });
 
@@ -606,28 +606,14 @@ describe('WorldsView', () => {
     });
   });
 
-  it('turns the relay-only mode on and says what the relay sees', async () => {
-    const { calls } = setup();
-    const box = await screen.findByRole('switch', { name: 'Only connect through the relay' });
-    expect(box).not.toBeChecked();
-    // One line by the switch; More tells what the relay still sees.
-    expect(screen.getByText(/Relay only: friends can’t see your/)).toBeVisible();
-    const sees = screen.getByText(/sees both computers' addresses/);
-    expect(sees).not.toBeVisible();
-    const more = screen.getByRole('button', { name: 'More' });
-    expect(more).toHaveAttribute('aria-expanded', 'false');
-    fireEvent.click(more);
-    expect(sees).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Less' })).toHaveAttribute('aria-expanded', 'true');
-    fireEvent.click(box);
-    await waitFor(() => {
-      expect(called(calls, 'set_app_settings')[0]?.args).toMatchObject({
-        request: { payload: { worldsRelayOnly: true } },
-      });
-    });
+  it('leaves the relay-only switch to Settings', async () => {
+    setup();
+    await screen.findByRole('button', { name: 'Create a world' });
+    expect(screen.queryByRole('switch', { name: 'Only connect through the relay' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Privacy' })).toBeNull();
   });
 
-  it('shows the Worlds screen’s own server ad above the privacy and asks again on Refresh', async () => {
+  it('shows the Worlds screen’s own server ad and asks again on Refresh', async () => {
     const ad = {
       id: '9',
       name: 'Northern Land',
@@ -650,8 +636,7 @@ describe('WorldsView', () => {
     const { calls } = setup({ feed_server_ads: () => ({ ads: [ad], stale: false }) });
     const tile = await screen.findByRole('article', { name: 'Ad: Northern Land' });
     expect(called(calls, 'feed_server_ads')[0]?.args).toEqual({ place: 'worlds', refresh: false });
-    const privacy = screen.getByRole('region', { name: 'Privacy' });
-    expect(tile.compareDocumentPosition(privacy) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(tile).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
     await waitFor(() => {
       expect(called(calls, 'feed_server_ads')[1]?.args).toEqual({ place: 'worlds', refresh: true });
@@ -664,8 +649,10 @@ describe('WorldsView', () => {
         throw new Error('offline');
       },
     });
-    await screen.findByRole('region', { name: 'Privacy' });
-    expect(screen.queryByRole('article', { name: /^Ad:/ })).toBeNull();
+    await screen.findByRole('button', { name: 'Create a world' });
+    await waitFor(() => {
+      expect(screen.queryByRole('article', { name: /^Ad:/ })).toBeNull();
+    });
   });
 
   it('joins a room with an invite code after a look', async () => {
@@ -724,6 +711,7 @@ describe('WorldsView', () => {
     const dialog = within(screen.getByRole('dialog'));
     fireEvent.change(dialog.getByLabelText('World name'), { target: { value: ' New world ' } });
     // A small group by default, 2 to 10; the seed says what empty means inside the field.
+    fireEvent.click(dialog.getByRole('button', { name: 'More settings' }));
     const most = dialog.getByLabelText('Max players');
     expect(most).toHaveValue('5');
     expect(
@@ -813,10 +801,18 @@ describe('WorldsView', () => {
     expect(dialog.getByText('1 more installation won’t work')).toBeInTheDocument();
     expect(dialog.getByText('OptiFine has no server')).toBeInTheDocument();
     fireEvent.click(pick.getByRole('radio', { name: /Fabric pack/ }));
-    await dialog.findByText(/The world uses/);
+    await waitFor(() => {
+      expect(dialog.getByLabelText('Minecraft version')).toHaveValue('1.21.1');
+    });
+    // The note on mods says it in "?" by Mods.
+    fireEvent.click(dialog.getByRole('button', { name: 'Help: Mods' }));
+    expect(screen.getByRole('tooltip')).toHaveTextContent(
+      /The world uses this installation’s mods/,
+    );
     expect(dialog.getByLabelText('Minecraft version')).toHaveValue('1.21.1');
     expect(dialog.getByLabelText('Minecraft version')).toBeDisabled();
     expect(dialog.getByRole('option', { name: '1.21.1, from the installation' })).toBeTruthy();
+    fireEvent.click(dialog.getByRole('button', { name: 'More settings' }));
     expect(dialog.queryByLabelText('Show snapshots')).toBeNull();
     fireEvent.change(dialog.getByLabelText('World name'), { target: { value: 'Modded' } });
     fireEvent.click(dialog.getByRole('button', { name: 'Create' }));
@@ -934,6 +930,7 @@ describe('WorldsView', () => {
       expect(dialog.getByLabelText('Minecraft version')).toHaveValue('1.21.1');
     });
     expect(dialog.queryByText(/Snapshots are test versions/)).toBeNull();
+    fireEvent.click(dialog.getByRole('button', { name: 'More settings' }));
     fireEvent.click(dialog.getByLabelText('Show snapshots'));
     await dialog.findByText(/Snapshots are test versions/);
     await dialog.findByRole('option', { name: '26.1-snapshot-2' });
@@ -971,9 +968,10 @@ describe('WorldsView', () => {
       expect(dialog.getByLabelText('Minecraft version')).toHaveValue('1.21.1');
     });
     expect(dialog.queryByRole('group', { name: 'Special' })).toBeNull();
-    expect(dialog.queryByText(/n’t in Mojang’s list/)).toBeNull();
+    expect(dialog.queryByText(/unusual Minecraft releases/)).toBeNull();
+    fireEvent.click(dialog.getByRole('button', { name: 'More settings' }));
     fireEvent.click(dialog.getByLabelText('Show special versions'));
-    await dialog.findByText(/n’t in Mojang’s list/);
+    await dialog.findByText(/unusual Minecraft releases/);
     const group = within(await dialog.findByRole('group', { name: 'Special' }));
     expect(group.getAllByRole('option').map((o) => o.textContent)).toEqual([
       '24w14potato',
@@ -1175,14 +1173,15 @@ describe('WorldsView', () => {
     const band = within(screen.getByRole('region', { name: 'World state' }));
     expect(band.getByText('\u2068Our base\u2069 is open')).toBeInTheDocument();
     // How the server keeps up, for the owner.
-    expect(band.getByText('18 TPS, 55.4 ms per tick')).toBeInTheDocument();
+    expect(
+      band.getByText('18 TPS, 55.4 ms per tick · Memory: 1.5 GiB of 2.0 GiB'),
+    ).toBeInTheDocument();
     expect(
       band.getByText('The server fell behind 2 times in the last 10 minutes'),
     ).toBeInTheDocument();
-    expect(
-      band.getByText(/^Server memory: 1\.5 GiB \(of 2\.0 GiB set aside for the world/),
-    ).toBeInTheDocument();
-    expect(band.queryByRole('button')).toBeNull();
+    // How to play in it opens from "?" by the title, the band's only button.
+    expect(band.getAllByRole('button')).toHaveLength(1);
+    expect(band.getByRole('button', { name: /Our base.+ is open$/ })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Play' })).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'Close world' })).toBeInTheDocument();
     // Who is in the world, by the host's own list.
@@ -2570,8 +2569,16 @@ describe('WorldsView', () => {
       worlds_console_send: () => null,
     });
     const manage = await openMine();
-    expect(manage.getByRole('button', { name: 'Delete' })).toBeDisabled();
-    expect(manage.getByText('Close the world first.')).toBeInTheDocument();
+    // Delete cannot act while the world is open, and says why when pressed.
+    const del = manage.getByRole('button', { name: 'Delete' });
+    expect(del).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.queryByText('Close the world first.')).toBeNull();
+    fireEvent.click(del);
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Close the world first.');
+    expect(del).toHaveAccessibleDescription('Close the world first.');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(del);
+    expect(screen.queryByRole('tooltip')).toBeNull();
     fireEvent.click(manage.getByRole('button', { name: 'Open console' }));
     const dialog = within(screen.getByRole('dialog', { name: 'Server console' }));
     const log = dialog.getByRole('list', { name: 'Server output' });

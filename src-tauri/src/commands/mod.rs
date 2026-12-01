@@ -1054,18 +1054,18 @@ pub async fn check_java<R: Runtime>(
 ) -> LauncherResult<crate::runtime::custom::JavaCheck> {
     let (major, arch) = state.required_java(payload.instance_id)?;
     confirm_java(&app, payload.instance_id, &payload.path).await?;
-    let instances = state.require_data_root()?.instances_dir();
-    probe_java(payload.path, instances, major, arch).await
+    let game_folders = state.require_data_root()?.game_folders();
+    probe_java(payload.path, game_folders, major, arch).await
 }
 
 async fn probe_java(
     path: std::path::PathBuf,
-    instances: std::path::PathBuf,
+    game_folders: [std::path::PathBuf; 2],
     major: u16,
     arch: crate::storage::paths::TargetArch,
 ) -> LauncherResult<crate::runtime::custom::JavaCheck> {
     tauri::async_runtime::spawn_blocking(move || {
-        crate::runtime::custom::check(&path, &instances, major, arch)
+        crate::runtime::custom::check(&path, &game_folders, major, arch)
     })
     .await
     .map_err(|_| crate::error::LauncherError::internal("A Java check stopped unexpectedly."))?
@@ -1083,8 +1083,8 @@ pub async fn set_instance_java<R: Runtime>(
         JavaChoice::Custom { path } => {
             let (major, arch) = state.required_java(request.payload.instance_id)?;
             confirm_java(&app, request.payload.instance_id, path).await?;
-            let instances = state.require_data_root()?.instances_dir();
-            Some(probe_java(path.clone(), instances, major, arch).await?)
+            let game_folders = state.require_data_root()?.game_folders();
+            Some(probe_java(path.clone(), game_folders, major, arch).await?)
         }
         JavaChoice::Managed { .. } => None,
     };
@@ -4118,8 +4118,10 @@ pub async fn download_update<R: Runtime>(app: AppHandle<R>) -> crate::update::Up
     app.state::<AppState>().update()
 }
 
-/// Installs the downloaded update and starts the new version.
-#[tauri::command]
+/// Installs the downloaded update and starts the new version. Off the main
+/// thread: Windows' installer takes many seconds to start and then ends this
+/// process, which the watchdog took for a hung launcher.
+#[tauri::command(async)]
 pub fn restart_to_update<R: Runtime>(app: AppHandle<R>) -> LauncherResult<()> {
     let updates = Arc::clone(&app.state::<Arc<crate::update::Updates>>());
     updates.restart_now(&app)
@@ -5142,6 +5144,77 @@ pub async fn skins_create_take<R: Runtime>(
     .await
     .map_err(|_| crate::skins::SkinsProblem::Invalid)??;
     Ok(skins(&app).keep_drawn(title, imported, slim, own))
+}
+
+/// Four random cape recipes from nothing.
+#[tauri::command]
+pub fn skins_create_cape_random() -> Vec<skin_recipe::cape::Recipe> {
+    crate::skins_create::cape_random(crate::skins_create::seed())
+}
+
+/// Four cape recipes like this one, for "Similar".
+#[tauri::command]
+pub fn skins_create_cape_similar(
+    recipe: skin_recipe::cape::Recipe,
+) -> SkinsResult<Vec<skin_recipe::cape::Recipe>> {
+    crate::skins_create::cape_similar(&recipe, crate::skins_create::seed())
+}
+
+/// A matching cape recipe for a skin recipe.
+#[tauri::command]
+pub fn skins_create_cape_for_skin(
+    recipe: skin_recipe::skin::Recipe,
+) -> SkinsResult<skin_recipe::cape::Recipe> {
+    crate::skins_create::cape_for_skin(&recipe, crate::skins_create::seed())
+}
+
+/// A cape recipe drawn at its optional size and animation, for cards or the fitting room.
+#[tauri::command]
+pub async fn skins_create_cape_draw(
+    recipe: skin_recipe::cape::Recipe,
+    finish: Option<crate::skins_create::CapeFinish>,
+) -> SkinsResult<crate::skins_create::DrawnCape> {
+    tauri::async_runtime::spawn_blocking(move || {
+        crate::skins_create::cape_draw(&recipe, finish.as_ref())
+    })
+    .await
+    .map_err(|_| crate::skins::SkinsProblem::Invalid)?
+}
+
+/// Every choice of a cape part drawn static into the recipe, for "By parts".
+#[tauri::command]
+pub async fn skins_create_cape_choices(
+    recipe: skin_recipe::cape::Recipe,
+    field: String,
+) -> SkinsResult<Vec<crate::skins_create::PartChoice>> {
+    tauri::async_runtime::spawn_blocking(move || crate::skins_create::cape_choices(&recipe, &field))
+        .await
+        .map_err(|_| crate::skins::SkinsProblem::Invalid)?
+}
+
+/// A cape recipe drawn and kept as the picked cape, ready for `skins_upload` or `skins_keep`.
+#[tauri::command]
+pub async fn skins_create_cape_take<R: Runtime>(
+    app: AppHandle<R>,
+    recipe: skin_recipe::cape::Recipe,
+    title: String,
+    finish: Option<crate::skins_create::CapeFinish>,
+) -> SkinsResult<crate::skins::PickedView> {
+    if title.len() > crate::skins_create::TITLE_MAX_BYTES {
+        return Err(crate::skins::SkinsProblem::Invalid);
+    }
+    let title = crate::skins_create::title(&title);
+    let (imported, own) = tauri::async_runtime::spawn_blocking(move || {
+        let (imported, effective, size) =
+            crate::skins_create::cape_picked(&recipe, finish.as_ref())?;
+        Ok::<_, crate::skins::SkinsProblem>((
+            imported,
+            crate::skins_create::OwnRecipe::of_cape(effective, size),
+        ))
+    })
+    .await
+    .map_err(|_| crate::skins::SkinsProblem::Invalid)??;
+    Ok(skins(&app).keep_drawn_cape(title, imported, own))
 }
 
 /// Whether words are taken now and from this account, and how many are

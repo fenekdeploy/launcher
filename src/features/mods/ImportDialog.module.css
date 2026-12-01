@@ -252,9 +252,9 @@
 }
 
 .facts li {
-  padding: 0.0625rem 0.625rem;
+  padding: 0.0625rem 0.5rem;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   background: var(--color-surface);
   color: var(--color-text-2);
   font-size: var(--font-size-xs);

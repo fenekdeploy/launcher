@@ -442,9 +442,17 @@ pub fn names_in(text: &str, json: bool, wanted: &BTreeSet<String>) -> BTreeMap<S
 }
 
 /// The wanted names a jar's language files hold, the game's language first, and
-/// the mod's title. None for a file that is not a jar.
-fn read_jar(path: &Path, lang: &str, wanted: &BTreeSet<String>) -> Option<JarNames> {
-    let file = fs::File::open(path).ok()?;
+/// the mod's title. None for a file that is not a jar. `name` is a jar of the game's
+/// `mods/`, which the game in the sandbox may swap at any time: it is opened
+/// once, without following a link or waiting on a pipe, and both reads use that handle.
+fn read_jar(game: &Path, name: &str, lang: &str, wanted: &BTreeSet<String>) -> Option<JarNames> {
+    use std::io::Seek as _;
+    let file = crate::storage::plain::open(game, &Path::new("mods").join(name))
+        .ok()
+        .flatten()?;
+    if file.metadata().ok()?.len() > MAX_JAR {
+        return None;
+    }
     let mut zip = zip::ZipArchive::new(io::BufReader::new(file)).ok()?;
     let mut entries: Vec<(u8, String)> = zip
         .file_names()
@@ -475,16 +483,12 @@ fn read_jar(path: &Path, lang: &str, wanted: &BTreeSet<String>) -> Option<JarNam
             names.entry(key).or_insert(name);
         }
     }
-    let title = fs::File::open(path)
+    let mut file = zip.into_inner().into_inner();
+    let title = file
+        .rewind()
         .ok()
-        .and_then(|f| crate::mods::import::report::jar_title(io::BufReader::new(f)))
-        .unwrap_or_else(|| {
-            let name = path
-                .file_name()
-                .and_then(|n| n.to_str())
-                .unwrap_or_default();
-            clean_name(name.strip_suffix(".jar").unwrap_or(name))
-        });
+        .and_then(|()| crate::mods::import::report::jar_title(io::BufReader::new(file)))
+        .unwrap_or_else(|| clean_name(name.strip_suffix(".jar").unwrap_or(name)));
     Some(JarNames {
         size: 0,
         modified: 0,
@@ -494,8 +498,12 @@ fn read_jar(path: &Path, lang: &str, wanted: &BTreeSet<String>) -> Option<JarNam
 }
 
 /// The installation's jars that load: right in `mods`, `.jar`, plain files, by
-/// name, at most [`MAX_JARS`].
+/// name, at most [`MAX_JARS`]; none when `mods/` is not the game folder's own (a link
+/// or junction a game in the sandbox left).
 fn jars(game: &Path) -> Vec<(String, u64, i64)> {
+    if !crate::sandbox::plain_way(game, Path::new("mods/x")) {
+        return Vec::new();
+    }
     let Ok(dir) = fs::read_dir(game.join("mods")) else {
         return Vec::new();
     };
@@ -554,8 +562,7 @@ pub fn names(
             Some(jar) => jar,
             None => {
                 changed = true;
-                let mut read =
-                    read_jar(&game.join("mods").join(&name), lang, wanted).unwrap_or_default();
+                let mut read = read_jar(&game, &name, lang, wanted).unwrap_or_default();
                 read.size = size;
                 read.modified = modified;
                 read

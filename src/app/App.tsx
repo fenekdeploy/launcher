@@ -83,6 +83,7 @@ import { DataPlaceNotice } from '../features/settings/DataPlaceNotice';
 import { UpdateBadge } from '../features/updates/UpdateBadge';
 import { WhatsNew } from '../features/updates/WhatsNew';
 import { DownloadManager } from '../features/downloads/DownloadManager';
+import { CreateSessionStore } from '../features/skins/createKit';
 import { FriendsCorner } from '../features/friends/FriendsCorner';
 import { hideFriends, showFriends } from '../features/friends/showChat';
 import { LaunchCheck } from '../features/mods/LaunchCheck';
@@ -280,7 +281,19 @@ export function App() {
   const [unseenAnswers, setUnseenAnswers] = useState(0);
   // A moderator decided on one of the player's servers: a mark on Servers.
   const [serverNews, setServerNews] = useState(0);
+  // Keeps the skin generator's variants across screen switches for the signed-in account.
+  const [skinCreateSession] = useState(() => new CreateSessionStore());
   const snapshot = state.status === 'ready' ? state.snapshot : null;
+  const launcherAccountId =
+    snapshot !== null &&
+    snapshot.account.launcherAccount.id !== null &&
+    !snapshot.account.launcherAccount.needsSignIn
+      ? snapshot.account.launcherAccount.id
+      : null;
+  useEffect(() => {
+    if (launcherAccountId === null) skinCreateSession.clear();
+    else skinCreateSession.get(launcherAccountId);
+  }, [launcherAccountId, skinCreateSession]);
   // The start screen is picked once, from the first state the core sends.
   if (chosenView === null && snapshot !== null) setView(startViewOf(snapshot));
   const madeForWorld =
@@ -1451,7 +1464,9 @@ export function App() {
                             }}
                           />
                         )}
-                        {view === 'skins' && <SkinsView snapshot={state.snapshot} />}
+                        {view === 'skins' && (
+                          <SkinsView snapshot={state.snapshot} createSession={skinCreateSession} />
+                        )}
                         {view === 'account' && (
                           <AccountView
                             snapshot={state.snapshot}
@@ -1563,9 +1578,6 @@ export function App() {
                     navigate('mods');
                   }}
                 />
-                <footer className={styles.footer}>
-                  <p>{strings.independentNotice}</p>
-                </footer>
               </div>
               {consoleScreen && (
                 <Suspense fallback={null}>
@@ -1632,7 +1644,10 @@ export function App() {
                     <span className={styles.tabLabel}>
                       {inDrawer ? strings.nav[view] : strings.nav.menu}
                     </span>
-                    {unseenAnswers > 0 && <span className={styles.tabDot} aria-hidden="true" />}
+                    {(unseenAnswers > 0 ||
+                      (snapshot !== null && snapshot.update.phase !== 'idle')) && (
+                      <span className={styles.tabDot} aria-hidden="true" />
+                    )}
                   </button>
                 </nav>
               )}

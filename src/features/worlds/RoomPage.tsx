@@ -33,6 +33,7 @@ import { usePlayerHeads } from '../skins/usePlayerHeads';
 import { RoomMessages, RoomPlayButtons, RoomStartButtons } from './RoomActions';
 import { ServerPackDialog } from '../serverPack/ServerPackDialog';
 import { RoomTile } from './RoomIcon';
+import { RoomState } from './RoomState';
 import { RoomManage } from './RoomManage';
 import { WorldBackups } from './WorldBackups';
 import { ConnectionCheck } from './ConnectionCheck';
@@ -53,7 +54,6 @@ import {
   betterHost,
   guestPath,
   guestPing,
-  roomMods,
   roomOpen,
   worldsErrorText,
 } from './useWorlds';
@@ -219,7 +219,6 @@ export function RoomPage({
   const owner = found.role === 'owner';
   const manages = owner || found.role === 'manager';
   const now = roomOpen(found, state);
-  const mods = roomMods(found, world);
   const backups = owner && world !== null;
   const aside = manages || backups || member;
   // Closed: a member downloads what the room plays ahead, and the answers show there.
@@ -303,18 +302,9 @@ export function RoomPage({
       back={<RoomTile room={found} />}
       aside={
         <>
-          <Tag tone={now.open ? 'success' : now.restarting ? 'warning' : 'outline'}>
-            {now.open
-              ? t.openNow({ online: now.online, max: found.maxPlayers })
-              : now.restarting
-                ? t.restartingNow
-                : now.sleeping
-                  ? t.sleepingNow
-                  : t.closedNow}
-          </Tag>
+          <RoomState now={now} max={found.maxPlayers} />
           <Tag>{t.roles[found.role]}</Tag>
           {owner && <Tag>{world === null ? t.keptElsewhere : t.keptHere}</Tag>}
-          {mods !== null && <Tag>{t.modsCount({ count: mods })}</Tag>}
         </>
       }
       actions={

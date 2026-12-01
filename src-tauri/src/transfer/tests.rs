@@ -108,6 +108,59 @@ pub(super) fn offer_of(state: &AppState, id: InstanceId) -> Offer {
     .unwrap()
 }
 
+/// The offer of `id` as it comes, refused or not.
+fn try_offer(state: &AppState, id: InstanceId) -> crate::error::LauncherResult<Offer> {
+    let root = state.data_root().unwrap();
+    let instance = state.instance(id).unwrap();
+    manifest::offer(
+        &Source {
+            name: &instance.display_name,
+            computer: None,
+            game: &instance.version_id,
+            loader: instance.loader.as_ref(),
+            dir: &root.instance_dir(id),
+        },
+        &CancelToken::new(),
+    )
+}
+
+#[test]
+fn a_huge_sparse_file_is_refused_without_reading_it() {
+    let (_dir, state, id) = computer();
+    let file = fs::File::create(
+        state
+            .data_root()
+            .unwrap()
+            .game_dir(id)
+            .join("mods/huge.jar"),
+    )
+    .unwrap();
+    file.set_len(manifest::MAX_TOTAL + 1).unwrap();
+    let started = std::time::Instant::now();
+    let refused = try_offer(&state, id).err().expect("refused");
+    assert!(refused.message.contains("too big"), "{}", refused.message);
+    assert!(started.elapsed() < Duration::from_secs(10));
+}
+
+#[test]
+fn files_that_together_pass_the_bound_are_refused_without_reading_the_last() {
+    let (_dir, state, id) = computer();
+    let game = state.data_root().unwrap().game_dir(id);
+    // What the folder holds already, then one file that alone fits but not with them,
+    // in the folder walked last.
+    let before = try_offer(&state, id).unwrap();
+    let used: u64 = before.manifest.files.iter().map(|f| f.size).sum();
+    assert!(used > 0);
+    fs::File::create(game.join("config/zz-big.json"))
+        .unwrap()
+        .set_len(manifest::MAX_TOTAL - used + 1)
+        .unwrap();
+    let started = std::time::Instant::now();
+    let refused = try_offer(&state, id).err().expect("refused");
+    assert!(refused.message.contains("too big"), "{}", refused.message);
+    assert!(started.elapsed() < Duration::from_secs(10));
+}
+
 async fn endpoint(accept: bool) -> Endpoint {
     bind_for(
         Reach::Loopback,
@@ -473,12 +526,7 @@ async fn a_file_swapped_for_a_link_or_a_pipe_after_it_was_summed_is_not_sent() {
         std::fs::copy(&jar, &elsewhere).unwrap();
         std::fs::remove_file(&jar).unwrap();
         if pipe {
-            rustix::fs::mkfifoat(
-                rustix::fs::CWD,
-                &jar,
-                rustix::fs::Mode::from_raw_mode(0o600),
-            )
-            .unwrap();
+            crate::test_script::fifo(&jar);
         } else {
             std::os::unix::fs::symlink(&elsewhere, &jar).unwrap();
         }

@@ -433,14 +433,11 @@ fn mod_list(
                 if item.from_pack {
                     line.push_str(" | from the modpack");
                 }
-            } else if hashed < MAX_MODS_HASHED {
-                let path = game.join(&item.path);
-                let small = fs::metadata(&path).is_ok_and(|m| m.len() <= MAX_HASHED_BYTES);
-                if small && let Ok(bytes) = fs::read(&path) {
-                    use sha1::Digest as _;
-                    hashed += 1;
-                    line.push_str(&format!(" | sha1 {:x}", sha1::Sha1::digest(&bytes)));
-                }
+            } else if hashed < MAX_MODS_HASHED
+                && let Some(sha1) = sha1_of_game_file(&game, Path::new(&item.path))
+            {
+                hashed += 1;
+                line.push_str(&format!(" | sha1 {sha1}"));
             }
             let plain = crate::mods::content::enabled_form(&file);
             if crate::skins_mod::is_ours(plain) {
@@ -646,6 +643,22 @@ fn read_game_text(base: &Path, relative: &Path) -> Option<String> {
         .ok()?;
     let bytes = crate::storage::plain::read_start(file, GAME_FILE_BYTES).ok()?;
     Some(String::from_utf8_lossy(&bytes).into_owned())
+}
+
+/// The SHA-1 of a file of the game folder at most [`MAX_HASHED_BYTES`] long, as it is
+/// now: never through a link, never waiting on a pipe a game swapped in, and
+/// never more read than the bound.
+fn sha1_of_game_file(game: &Path, relative: &Path) -> Option<String> {
+    use sha1::Digest as _;
+    let file = crate::storage::plain::open(game, relative).ok()??;
+    if file.metadata().ok()?.len() > MAX_HASHED_BYTES {
+        return None;
+    }
+    let bytes = crate::storage::plain::read_start(file, MAX_HASHED_BYTES + 1).ok()?;
+    if bytes.len() as u64 > MAX_HASHED_BYTES {
+        return None;
+    }
+    Some(format!("{:x}", sha1::Sha1::digest(&bytes)))
 }
 
 /// A file of the launcher's own run logs, which no game writes.

@@ -10,6 +10,7 @@ import type {
   InstanceSaves as Saves,
   InstanceSummary,
   SaveSummary,
+  SaveSync,
   UserData,
 } from '../../../lib/contracts';
 import { describeIpcError, ipc } from '../../../lib/ipc';
@@ -143,6 +144,8 @@ export function InstanceSaves({
     });
   };
 
+  const syncOf = (world: SaveSummary): SaveSync | null => saves?.sync[world.folder] ?? null;
+
   const entries = (world: SaveSummary): MenuItem[] => [
     {
       kind: 'item',
@@ -230,6 +233,26 @@ export function InstanceSaves({
           },
         ]
       : []),
+    // A world of a synced installation can stay on this device only.
+    ...(syncOf(world) === null
+      ? []
+      : [
+          {
+            kind: 'item' as const,
+            key: 'sync',
+            label: syncOf(world)?.state === 'hereOnly' ? t.menu.syncOn : t.menu.syncOff,
+            onSelect: () => {
+              const keep = syncOf(world)?.state !== 'hereOnly';
+              void change(async () => {
+                await ipc.syncWorldKeepHere(instanceId, world.folder, keep);
+                return {
+                  tone: 'info',
+                  text: keep ? t.syncOff({ name: world.name }) : t.syncOn({ name: world.name }),
+                };
+              });
+            },
+          },
+        ]),
     { kind: 'separator', key: 'sep' },
     {
       kind: 'item',
@@ -249,6 +272,7 @@ export function InstanceSaves({
         <SaveRow
           key={world.folder}
           world={world}
+          sync={syncOf(world)}
           quickPlay={saves?.quickPlay ?? false}
           disabled={disabled}
           onInfo={() => {

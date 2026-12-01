@@ -292,12 +292,7 @@ fn a_pipe_as_the_request_or_answer_is_not_waited_on() {
     let share = dir.path().join("share");
     std::fs::create_dir(&share).unwrap();
     for name in [ASK, DONE] {
-        rustix::fs::mkfifoat(
-            rustix::fs::CWD,
-            share.join(name),
-            rustix::fs::Mode::RUSR | rustix::fs::Mode::WUSR,
-        )
-        .unwrap();
+        crate::test_script::fifo(share.join(name));
     }
     assert_eq!(read_ask(&share), None);
     assert_eq!(last_answered(&share), 0);

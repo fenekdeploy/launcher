@@ -1181,11 +1181,7 @@ async fn a_source_swapped_after_the_build_is_not_copied() {
         let jar = s.game.join("mods/fabric-api.jar");
         std::fs::remove_file(&jar).unwrap();
         if pipe {
-            let made = std::process::Command::new("mkfifo")
-                .arg(&jar)
-                .status()
-                .unwrap();
-            assert!(made.success());
+            crate::test_script::fifo(&jar);
         } else {
             std::os::unix::fs::symlink(&outside, &jar).unwrap();
         }

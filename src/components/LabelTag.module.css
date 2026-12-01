@@ -1,4 +1,4 @@
-/* An installation's label: a small pill in one of six tone pairs. The name
+/* An installation's label: a compact tag in one of six tone pairs. The name
    carries the meaning, the colour only helps. */
 .tag {
   display: inline-flex;
@@ -6,10 +6,10 @@
   gap: var(--space-1);
   max-inline-size: 100%;
   min-block-size: 1.375rem;
-  padding: 0 0.5rem;
+  padding: 0 0.45rem;
   /* Transparent: the edge forced colors draw. */
   border: 1px solid transparent;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   font-size: var(--font-size-xs);
   font-weight: 500;
   line-height: 1.3;

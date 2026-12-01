@@ -913,3 +913,56 @@ fn a_players_file_is_found_where_the_game_keeps_it() {
     assert_eq!(player_file(&save, &uuid).as_deref(), Some(&b"new"[..]));
     assert!(player_file(&save, &uuid::Uuid::new_v4()).is_none());
 }
+
+/// A datapack folder whose `data/<namespace>` is a link, and a mod jar left as a
+/// pipe, give nothing, and nothing waits on the pipe.
+#[cfg(unix)]
+#[test]
+fn a_linked_datapack_folder_or_a_piped_jar_gives_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let outside = dir.path().join("outside");
+    std::fs::create_dir_all(outside.join("advancement")).unwrap();
+    std::fs::write(outside.join("advancement/x.json"), b"{}").unwrap();
+    let pack = dir.path().join("world/datapacks/pack");
+    std::fs::create_dir_all(pack.join("data")).unwrap();
+    std::os::unix::fs::symlink(&outside, pack.join("data/ns")).unwrap();
+    let mut source = Source::open(&pack).unwrap();
+    assert_eq!(source.read("data/ns/advancement/x.json", 1024), None);
+    let jar = dir.path().join("game/mods/pipe.jar");
+    std::fs::create_dir_all(jar.parent().unwrap()).unwrap();
+    crate::test_script::fifo(&jar);
+    let started = std::time::Instant::now();
+    assert!(Source::open(&jar).is_none());
+    assert!(started.elapsed() < std::time::Duration::from_secs(5));
+}
+
+/// A player file left as a pipe gives nothing at once, and one in a linked
+/// `advancements` or `players` folder is not read.
+#[cfg(unix)]
+#[test]
+fn a_piped_or_linked_players_file_is_not_read() {
+    let dir = tempfile::tempdir().unwrap();
+    let save = dir.path().join("saves/world");
+    let uuid = uuid::Uuid::new_v4();
+    let name = format!("{}.json", uuid.hyphenated());
+    fs::create_dir_all(save.join("advancements")).unwrap();
+    crate::test_script::fifo(save.join("advancements").join(&name));
+    let started = std::time::Instant::now();
+    assert!(player_file(&save, &uuid).is_none());
+    assert!(started.elapsed() < std::time::Duration::from_secs(5));
+
+    let outside = dir.path().join("outside");
+    fs::create_dir_all(outside.join("advancements")).unwrap();
+    fs::write(outside.join("advancements").join(&name), b"outside").unwrap();
+    fs::remove_dir_all(save.join("advancements")).unwrap();
+    std::os::unix::fs::symlink(outside.join("advancements"), save.join("advancements")).unwrap();
+    assert!(
+        player_file(&save, &uuid).is_none(),
+        "a linked advancements folder"
+    );
+    std::os::unix::fs::symlink(&outside, save.join("players")).unwrap();
+    assert!(
+        player_file(&save, &uuid).is_none(),
+        "a linked players folder"
+    );
+}

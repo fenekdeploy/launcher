@@ -383,7 +383,11 @@ export function WelcomeWho({ snapshot, onNext }: { snapshot: AppSnapshot; onNext
               <strong>Microsoft</strong>
               <span className={styles.swap}>
                 <span data-off={microsoftWaiting || undefined}>{t.microsoftText}</span>
-                <span>{microsoftWaiting && <Waiting>{t.msWaitShort}</Waiting>}</span>
+                {microsoftWaiting && (
+                  <span>
+                    <Waiting>{t.msWaitShort}</Waiting>
+                  </span>
+                )}
               </span>
             </span>
           </div>
@@ -414,7 +418,11 @@ export function WelcomeWho({ snapshot, onNext }: { snapshot: AppSnapshot; onNext
             </span>
           </div>
           <div className={[styles.wayRow, styles.swap].join(' ')}>
-            <div className={styles.row} data-off={launcherWaiting || undefined}>
+            <div
+              className={styles.row}
+              data-off={launcherWaiting || undefined}
+              inert={launcherWaiting}
+            >
               <Button
                 size="small"
                 disabled={microsoftWaiting}
@@ -435,9 +443,11 @@ export function WelcomeWho({ snapshot, onNext }: { snapshot: AppSnapshot; onNext
                 {a.launcherRegister}
               </Button>
             </div>
-            <div className={styles.row}>
-              {launcherWaiting && <Waiting>{a.launcherWaiting}</Waiting>}
-            </div>
+            {launcherWaiting && (
+              <div className={styles.row}>
+                <Waiting>{a.launcherWaiting}</Waiting>
+              </div>
+            )}
           </div>
         </div>
       </div>

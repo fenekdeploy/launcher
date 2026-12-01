@@ -1251,7 +1251,7 @@
           "waiting": "Vymýšľajú sa varianty…",
           "failed": "Varianty sa nepodarilo vymyslieť. Skús to znova alebo použi „Náhodný“.",
           "limit": "Dnešné opisy sú už vyčerpané. „Náhodný“ a „Po častiach“ nemajú limit.",
-          "empty": "Opíš skin alebo stlač „Náhodný“ a tu sa zobrazia varianty.",
+          "empty": "Opíšte skin alebo stlačte „Náhodný“ a tu sa zobrazia varianty.",
           "results": "Výsledky",
           "resultsHint": "Klikni na variant a vyskúšaj si ho",
           "variant": "Variant {n}",
@@ -1500,12 +1500,12 @@
           "tone": "odtieň {n}",
           "drawFailed": "Varianty sa nepodarilo nakresliť. Skús to znova.",
           "newAccount": "Tvorba skinu podľa opisu sa odomkne deň po registrácii alebo hneď po potvrdení e-mailu. „Náhodný“ a „Po častiach“ fungujú už teraz.",
-          "rateLimited": "Priveľa opisov za hodinu. Chvíľu počkaj alebo použi „Náhodný“.",
+          "rateLimited": "Priveľa opisov za hodinu. Chvíľu počkajte alebo použite „Náhodný“.",
           "busy": "Teraz túto funkciu používa veľa hráčov. Skús to o minútu.",
           "refused": "Tento opis sa nepodarilo použiť. Opíš postavu inak, bez mien skutočných ľudí a postáv z iných diel.",
           "onlySkin": "Podľa opisu sa zatiaľ dajú vytvárať len skiny. Plášte a súpravy pribudnú neskôr.",
           "wordsElsewhere": "Skin môžeš opísať slovami v Launcheri. Tu sa skiny skladajú z našich častí priamo v prehliadači.",
-          "emptyNoWords": "Stlač „Náhodný“ a tu sa zobrazia varianty.",
+          "emptyNoWords": "Stlačte „Náhodný“ a tu sa zobrazia varianty.",
           "similarTried": "Podobné tomuto",
           "earlier": "Predchádzajúce",
           "earlierPick": "Obnoviť predchádzajúci variant {n}",
@@ -1515,7 +1515,74 @@
           "redo": "Znova",
           "shade": "Sýtosť a jas",
           "hue": "Odtieň",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Podrobne opíšte oblečenie, účes aj doplnky — skin tak bude vyzerať presne podľa vašich predstáv.",
+          "describeCape": "Opíšte plášť slovami",
+          "describeCapePlaceholder": "Uveďte farby, symbol alebo náladu — výrazné detaily pomôžu plášťu vyniknúť.",
+          "describeSet": "Opíšte skin a plášť slovami",
+          "describeSetPlaceholder": "Opíšte oblečenie, farby a symbol na plášti, aby skin aj plášť spolu ladili.",
+          "capeExample1": "nočná obloha so zlatým polmesiacom",
+          "capeExample2": "šarlátová rytierska zástava s mečom",
+          "capeExample3": "ľadovomodrý plášť so snehovou vločkou",
+          "capeExample4": "tmavý plášť s neónovými vlnami",
+          "setExample1": "smaragdový rytier a plášť so štítom",
+          "setExample2": "hviezdny mág v tmavomodrom plášti",
+          "setExample3": "jesenná líška s plášťom s listom",
+          "setExample4": "bielo-zlatý kyberpilot",
+          "skinAnimation": "Animácia skinu",
+          "capeAnimation": "Animácia plášťa",
+          "capeAnimations": {
+            "none": "Žiadna",
+            "twinkle": "Mihotanie",
+            "shine": "Odlesk",
+            "flame": "Plameň",
+            "wave": "Vlna",
+            "pulse": "Pulzovanie"
+          },
+          "modOnlyCape": "HD a animáciu plášťa vidia hráči s modom Launchera. Ostatní uvidia tento plášť v rozlíšení 64 bez pohybu.",
+          "modOnlySet": "HD a animáciu vidia hráči s modom Launchera. Ostatní uvidia skin a plášť v rozlíšení 64 bez pohybu.",
+          "emptyCape": "Opíšte plášť alebo stlačte „Náhodný“ a tu sa zobrazia návrhy.",
+          "emptySet": "Opíšte skin a plášť alebo stlačte „Náhodný“ a tu sa zobrazia zladené súpravy.",
+          "matchCape": "Vybrať plášť",
+          "partTarget": "Úprava",
+          "tryingCapeText": "Uložte si ho na neskôr alebo si ho rovno nasaďte. V oboch prípadoch sa plášť nahrá.",
+          "tryingSetText": "Uložte skin a plášť ako súpravu alebo si ich rovno nasaďte. V oboch prípadoch sa skin aj plášť nahrajú.",
+          "defaultCapeName": "Môj plášť",
+          "defaultSetName": "Moja súprava",
+          "capeSections": {
+            "cloth": "Látka",
+            "emblem": "Znak",
+            "finish": "Doladenie"
+          },
+          "capeGroups": {
+            "background": "Vzor",
+            "layer0": "Prvý tvar",
+            "layer1": "Druhý tvar",
+            "emblem": "Znak",
+            "place": "Poloha",
+            "border": "Okraj",
+            "light": "Tieňovanie",
+            "outline": "Obrys znaku"
+          },
+          "capeColors": {
+            "main": "Látka",
+            "second": "Vzor",
+            "trim": "Okraj",
+            "mark": "Znak"
+          },
+          "capePlaces": {
+            "top": "Hore",
+            "middle": "V strede",
+            "bottom": "Dole"
+          },
+          "capeLights": {
+            "0": "Ploché",
+            "1": "Jemné",
+            "2": "Vyvážené",
+            "3": "Hlboké"
+          },
+          "capeOutlineOn": "Zap.",
+          "capeOutlineOff": "Vyp."
         },
         "editor": {
           "title": "Editor skinov",
@@ -1690,7 +1757,7 @@
           "worn": "Skin máš nasadený v Minecrafte. Vidia ho všetci hráči na každom serveri.",
           "wornOn": "Skin máš nasadený v Minecrafte na účte {name}. Vidia ho všetci hráči na každom serveri.",
           "wornEverywhere": "Skin máš nasadený v launcheri aj v Minecrafte.",
-          "smaller": "Minecraft používa skiny 64 × 64, preto sa tam odošle kópia prvej snímky.",
+          "smaller": "Minecraft prijíma len skiny 64 × 64, preto sa tam odošle zmenšená kópia prvej snímky.",
           "account": "Konto Microsoft",
           "skin": "Skin",
           "now": "Teraz v Minecrafte",
@@ -1707,13 +1774,13 @@
           "historyHint": "Posledných 10 skinov, ktoré tento účet nosil v Minecrafte, sa uchováva v tomto počítači.",
           "changed": "Skin bol zmenený na minecraft.net alebo v inom launcheri.",
           "changedOk": "Rozumiem",
-          "noAccount": "Ak chceš nosiť skiny priamo v Minecrafte, pridaj v časti „Účty“ konto Microsoft so zakúpeným Minecraftom.",
+          "noAccount": "Ak chcete nosiť skiny priamo v Minecrafte, pridajte v časti „Účty“ účet Microsoft so zakúpeným Minecraftom.",
           "loading": "Načítavajú sa údaje z Minecraftu…",
           "retry": "Skúsiť znova",
           "separate": "Skin launchera a skin Minecraftu sú nezávislé: prvý vidia hráči s modom launchera, druhý vidia všetci.",
           "problems": {
             "no_account": "Toto konto Microsoft už v launcheri nie je.",
-            "sign_in": "V časti „Účty“ sa znova prihlás do svojho konta Microsoft.",
+            "sign_in": "V časti „Účty“ sa znova prihláste do svojho účtu Microsoft.",
             "network": "Nedá sa pripojiť k službám Minecraftu. Skontroluj pripojenie a skús to znova.",
             "no_minecraft": "Toto konto Microsoft nemá zakúpený Minecraft.",
             "rate_limited": "Priveľa pokusov. Skús to znova o minútu.",
@@ -1934,7 +2001,6 @@
         "create": "Vytvoriť a stiahnuť",
         "creating": "Vytváranie…",
         "allSettings": "Všetky nastavenia",
-        "quickTitle": "Alebo bez nastavení",
         "latest": "Minecraft {version}",
         "latestText": "Najnovšie vydanie bez modov",
         "play": "Hrať",
@@ -2329,7 +2395,9 @@
           "elsewhere": "Hrať v inej inštalácii",
           "delete": "Odstrániť",
           "rename": "Premenovať",
-          "datapacks": "Dátové balíky"
+          "datapacks": "Dátové balíky",
+          "syncOff": "Len na tomto zariadení",
+          "syncOn": "Znova synchronizovať"
         },
         "copyName": "{name} (kópia)",
         "copied": "Kópia „{name}“ je pripravená.",
@@ -2431,7 +2499,17 @@
             "fireSpread": "Šírenie ohňa",
             "immediateRespawn": "Okamžité znovuzrodenie"
           }
-        }
+        },
+        "sync": {
+          "cloud": "v cloude",
+          "sending": "odosiela sa",
+          "waiting": "čaká na odoslanie",
+          "hereOnly": "len na tomto zariadení",
+          "copy": "kópia zo zariadenia {device}",
+          "copyElsewhere": "kópia z iného zariadenia"
+        },
+        "syncOff": "„{name}“ zostáva len na tomto zariadení. Kópia v cloude tam zostane.",
+        "syncOn": "„{name}“ sa znova synchronizuje."
       },
       "graphicsByPack": "Nastavené autorom modpacku",
       "addNote": "Pridať poznámku",
@@ -3082,8 +3160,8 @@
       "addBody": "V knižnici Steamu v časti „Hry mimo Steamu“ pribudne dlaždica s obalom. Spustí priamo hru a po zatvorení hry sa zatvorí aj Launcher.",
       "addLauncherBody": "V knižnici Steamu v časti „Hry mimo Steamu“ pribudne dlaždica s obalom. Otvorí Launcher pripravený na ovládanie gamepadom.",
       "removeBody": "Odstráni sa len dlaždica a jej obal. Inštalácia zostane.",
-      "steamOpen": "Steam je spustený. Aby sa zmena uložila do jeho zoznamu, na pár sekúnd sa zatvorí a potom sa sám znova otvorí.",
-      "steamOpenMac": "Najprv ukonči Steam: kým je spustený, prepisuje svoj zoznam.",
+      "steamOpen": "Steam sa na chvíľu reštartuje, aby sa aktualizovala knižnica.",
+      "steamOpenMac": "Najprv ukončite Steam, inak sa zmeny neuložia.",
       "closeAndAdd": "Zavrieť Steam a pridať",
       "closeAndRemove": "Zavrieť Steam a odstrániť",
       "working": "Pridáva sa…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "Objaví sa s prvým hlásením",
       "newInstallId": "Vytvoriť nové ID",
       "newInstallIdHint": "Toto náhodné ID prepája hlásenia z rovnakého počítača. S novým ID sa tvoje hlásenia začnú zbierať odznova.",
+      "worldsRelayOnly": "Pripájať sa len cez sprostredkujúci server",
+      "worldsRelayOnlyHint": "Ostatní hráči nezistia adresu tvojho počítača. Sprostredkujúci server (náš vlastný server) vidí adresy oboch počítačov a množstvo prenesených dát, ale nie samotnú hru, pretože je šifrovaná. Hra môže mať väčšie oneskorenie. Nastavenie sa prejaví pri ďalšom otvorení sveta alebo pripojení k nemu.",
       "discordTitle": "Stav v Discorde",
       "discord": "Zobrazovať hru v Discorde",
       "discordHint": "Počas hrania tvoji priatelia v Discorde vidia verziu Minecraftu, ako dlho hráš, a tlačidlo „Stiahnuť Launcher“. Discord tieto údaje získava priamo z tvojho počítača, takže sa na naše servery nič neodosiela.",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "Nastavenia súkromia"
       },
       "discordAdvancement": "Zobrazovať posledný pokrok",
-      "discordAdvancementHint": "Po získaní pokroku sa pod hrou v tvojom stave na 10 minút zobrazí riadok ako „Posledný: Diamanty!“."
+      "discordAdvancementHint": "Po získaní pokroku sa pod hrou v tvojom stave na 10 minút zobrazí riadok ako „Posledný: Diamanty!“.",
+      "worldsTitle": "Svety s priateľmi"
     },
     "storage": {
       "issuesTitle": "Upozornenia úložiska"
@@ -5371,7 +5452,6 @@
         "title": "Svet „{room}“ je otvorený",
         "players": "{count, plural, =0 {Zatiaľ nikto nehrá} one {# hráč: {names}} few {# hráči: {names}} many {# hráča: {names}} other {# hráčov: {names}}}",
         "health": "{tps} TPS, {ms} ms na tik",
-        "memory": "Pamäť servera: {used} (pre svet je vyhradených {max})",
         "behind": "{count, plural, one {Server za posledných 10 minút nestíhal # raz} few {Server za posledných 10 minút nestíhal # razy} many {Server za posledných 10 minút nestíhal # razu} other {Server za posledných 10 minút nestíhal # ráz}}",
         "phases": {
           "starting": "Spúšťa sa",
@@ -5415,7 +5495,8 @@
           "restored": "Svet bol obnovený zo zálohy. Stlač „Hrať“ a znova ho otvor.",
           "disabled": "Mod „{mod}“ je na serveri vypnutý. Stlač „Hrať“ a znova otvor svet.",
           "sent": "Hlásenie bolo odoslané. Ďakujeme!"
-        }
+        },
+        "memory": "Pamäť: {used} z {max}"
       },
       "guest": {
         "title": "V miestnosti {room}",
@@ -5495,13 +5576,11 @@
         "fromInstallation": "{version}, z inštalácie",
         "noVersion": "Žiadna inštalácia",
         "modSource": "{name} · {game}",
-        "modsNote": "Svet používa mody a ich nastavenia z tejto inštalácie. Server spúšťa iba mody, ktoré potrebuje. Mody určené len pre hru, napríklad Sodium, vynechá. Každý mod musí byť v katalógu.",
         "version": "Verzia Minecraftu",
         "snapshots": "Zobraziť snapshoty",
         "snapshotsNote": "Snapshoty sú testovacie verzie: menia sa každý týždeň a môžu poškodiť svet. Svet vytvorený v snapshote sa v staršej verzii neotvorí a priatelia potrebujú presne ten istý snapshot.",
         "special": "Zobraziť špeciálne verzie",
         "specialGroup": "Špeciálne",
-        "specialNote": "Špeciálne verzie nie sú v zozname Mojangu. Patria sem prvoaprílové verzie, Combat Test, experimentálne snapshoty a rané zostavy. Launcher ich sťahuje z vlastného servera. Svet vytvorený v takejto verzii sa otvorí iba v nej a priatelia potrebujú presne tú istú verziu.",
         "gameMode": "Herný režim",
         "modes": {
           "survival": "Prežitie",
@@ -5530,7 +5609,10 @@
         "eula": "Prijímam zmluvu EULA Minecraftu",
         "submit": "Vytvoriť",
         "creating": "Vytvára sa…",
-        "keptHint": "Svet sa ukladá v tomto počítači. Priatelia sa môžu pripojiť, kým je svet otvorený v tomto Launcheri."
+        "keptHint": "Svet sa ukladá v tomto počítači. Priatelia sa môžu pripojiť, kým je svet otvorený v tomto Launcheri.",
+        "moreSettings": "Ďalšie nastavenia",
+        "modsNote": "Svet používa mody z tejto inštalácie aj s ich nastaveniami.",
+        "specialNote": "Špeciálne verzie sú nezvyčajné vydania Minecraftu, napríklad prvoaprílové. Priatelia potrebujú presne tú istú verziu."
       },
       "code": {
         "label": "Pozývací kód alebo odkaz",
@@ -5650,14 +5732,6 @@
         "added": "Pridaný {date}",
         "revoke": "Odhlásiť sa",
         "confirm": "Odhlásiť sa na {name}?"
-      },
-      "privacy": {
-        "title": "Súkromie",
-        "short": "Len cez sprostredkujúci server: priatelia nezistia adresu tvojho počítača.",
-        "more": "Viac",
-        "less": "Menej",
-        "relayOnly": "Pripájať sa len cez sprostredkujúci server",
-        "relayOnlyHint": "Ostatní hráči nezistia adresu tvojho počítača. Sprostredkujúci server (náš vlastný server) vidí adresy oboch počítačov a množstvo prenesených dát, ale nie samotnú hru, pretože je šifrovaná. Hra môže mať väčšie oneskorenie. Nastavenie sa prejaví pri ďalšom otvorení sveta alebo pripojení k nemu."
       },
       "state": {
         "label": "Stav sveta"
@@ -5915,7 +5989,9 @@
         "phoneLimit": "Naraz {count, plural, one {sa môže pripojiť najviac # priateľ} few {sa môžu pripojiť najviac # priatelia} many {sa môže pripojiť najviac # priateľa} other {sa môže pripojiť najviac # priateľov}}: na telefóne beží svet aj tvoja hra, preto sa viac zahrieva a batéria sa vybíja rýchlejšie.",
         "phoneWeakTitle": "Tento telefón nezvládne svet pre priateľov",
         "phoneWeakHint": "Server a hra na tomto telefóne bežia spolu príliš pomaly. Priatelia ťa namiesto toho môžu pozvať do svojho sveta."
-      }
+      },
+      "openCount": "Otvorený · {online} z {max}",
+      "playingCount": "{online} z {max}"
     },
     "advancements": {
       "title": "Pokroky",
@@ -6651,7 +6727,6 @@
       "readyBody": "Aktualizácia je stiahnutá a overená. Nainštaluje sa pri zatvorení Launchera. Ak ju chceš nainštalovať hneď, reštartuj Launcher.",
       "readyShort": "Stiahnuté. Nainštaluje sa pri zatvorení Launchera.",
       "restartNow": "Reštartovať teraz",
-      "readyBodyPhone": "Aktualizácia je stiahnutá a overená. Stlač „Nainštalovať“. Android ťa požiada o potvrdenie inštalácie a prvýkrát aj o povolenie, aby Launcher mohol inštalovať aplikácie.",
       "readyShortPhone": "Stiahnuté. Nainštaluje sa po stlačení „Nainštalovať“.",
       "install": "Nainštalovať",
       "later": "Pri zatvorení Launchera",
@@ -6686,7 +6761,8 @@
           "available": "Je dostupná verzia {version}.",
           "downloading": "Sťahuje sa verzia {version}…",
           "ready": "Verzia {version} je stiahnutá a nainštaluje sa pri zatvorení Launchera.",
-          "failed": "Posledná aktualizácia zlyhala."
+          "failed": "Posledná aktualizácia zlyhala.",
+          "readyPhone": "Verzia {version} je stiahnutá. Nainštalujete ju stlačením tlačidla „Nainštalovať“."
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "Verzia {failed} sa nespustila správne, preto sa Launcher vrátil k verzii {version}. Nastavenia zostali rovnaké ako pred aktualizáciou. Verzia {failed} sa už nenainštaluje, ale opravená verzia áno.",
       "notesLead": "Čo je nové:",
-      "notesLabel": "Čo je nové v tejto verzii"
+      "notesLabel": "Čo je nové v tejto verzii",
+      "availableBodyPhone": "Stiahnite ju teraz a potom stlačte „Nainštalovať“.",
+      "sheet": {
+        "title": "Vyšla verzia {version}",
+        "help": "Android overí, či aktualizácia naozaj pochádza od nás, a požiada vás o potvrdenie inštalácie. Vaše inštalácie, svety a nastavenia zostanú nezmenené.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "stiahnuté",
+        "update": "Aktualizovať",
+        "later": "Neskôr",
+        "hide": "Skryť",
+        "downloadingOf": "Sťahovanie… {done} z {total}",
+        "allowTitle": "Povoľte inštaláciu",
+        "allowSwitch": "Povoliť z tohto zdroja",
+        "allowBody": "Android o to požiada iba raz. Zapnite prepínač a vráťte sa späť. Aktualizácia bude pokračovať automaticky.",
+        "openSettings": "Otvoriť nastavenia"
+      }
     },
     "downloads": {
       "title": "Sťahovania",
@@ -8332,23 +8423,57 @@
       "cloudWorlds": "Svety",
       "cloudFolder": "Svety sa ukladajú do priečinka „Aplikácie/{app}“ v tvojom OneDrive. Launcher nemá prístup k tvojim ostatným súborom.",
       "pickTitle": "Kam ukladať svety",
-      "pickText": "Otvorí sa prehliadač. Launcher požiada o prístup len k svojmu priečinku, nie ku všetkým tvojim súborom.",
-      "pickOneDriveHint": "Tvoje konto Microsoft, rovnaké ako pre Minecraft. 5 GB zadarmo",
       "pickGoogle": "Disk Google",
-      "pickGoogleHint": "Už čoskoro. Tvoj účet Google ako v telefóne s Androidom. Spolu 15 GB zadarmo pre všetky služby Google",
       "pickNone": "Bez cloudu",
       "pickNoneHint": "Každé zariadenie má vlastné svety",
-      "connect": "Pripojiť",
       "done": "Hotovo",
-      "waitTitle": "Prihlás sa v prehliadači",
-      "waitText": "Prihlás sa do konta Microsoft a povoľ Launcheru prístup k jeho priečinku. Toto okno sa zatvorí automaticky.",
-      "reopen": "Znova otvoriť prehliadač",
+      "cloudFolderGoogle": "Svety sa ukladajú do skrytého priečinka Launchera na Disku Google. Launcher nevidí žiadne iné súbory.",
       "cloudProblem": {
-        "declined": "OneDrive sa nepripojil, pretože v prehliadači nebol povolený prístup.",
-        "unavailable": "Táto verzia Launchera sa nedokáže pripojiť k OneDrive.",
-        "later": "Microsoft neodpovedá. Skús to o chvíľu znova.",
-        "cloud_signed_out": "Znova pripoj OneDrive, aby sa tvoje svety naďalej synchronizovali.",
-        "cloud_full": "Tvoj OneDrive je plný. Uvoľni v ňom miesto a tvoje svety sa budú znova synchronizovať."
+        "declined": "Pripojenie ku cloudu {cloud} sa nepodarilo, pretože v prehliadači nebol povolený prístup.",
+        "unavailable": "Táto verzia Launchera sa nedokáže pripojiť ku cloudu {cloud}.",
+        "later": "{cloud} neodpovedá. Skúste to o chvíľu znova.",
+        "cloud_signed_out": "Znova pripojte {cloud}, aby synchronizácia svetov pokračovala.",
+        "cloud_full": "V cloude {cloud} sa minulo miesto. Uvoľnite ho a svety sa začnú znova synchronizovať.",
+        "in_onedrive": "Vaše svety sú uložené vo OneDrive. Pripojte OneDrive aj na tomto zariadení, aby sa synchronizovali.",
+        "in_google": "Vaše svety sú uložené na Disku Google. Pripojte Disk Google aj na tomto zariadení, aby sa synchronizovali."
+      },
+      "pickText": "Launcher má prístup len k svojmu priečinku v cloude, nie k vašim ostatným súborom.",
+      "pickOneDriveAccount": "Účet Microsoft, ako v Minecrafte",
+      "pickOneDriveFree": "5 GB zadarmo",
+      "pickGoogleAccount": "Účet Google, ako v telefóne s Androidom",
+      "pickGoogleFree": "15 GB zadarmo",
+      "connectTo": "Pripojiť {cloud}",
+      "waitTitle": "Prihláste sa do {cloud}",
+      "waitSignIn": "Prihláste sa v prehliadači do účtu {account}",
+      "waitAllow": "Povoľte Launcheru prístup k jeho priečinku",
+      "waitClose": "Keď bude všetko hotové, toto okno sa samo zavrie.",
+      "reopen": "Otvoriť znova",
+      "cloudList": "Svety v cloude",
+      "cloudFrom": "zo zariadenia {device}",
+      "cloudBring": "Stiahnuť",
+      "cloudHere": "Na tomto zariadení",
+      "moveTo": "Presunúť do {cloud}",
+      "moveTitle": "Presunúť svety do {cloud}?",
+      "moveFacts": "{count, plural, one {# svet} few {# svety} many {# sveta} other {# svetov}} · {size}",
+      "moveSignIn": "Prihlásiť sa do {from} v prehliadači",
+      "moveWorlds": "Svety sa presunú do {cloud}",
+      "moveDevices": "Na ostatných zariadeniach sa prihláste do {cloud}",
+      "moveKeeps": "Kópie v {from} zostanú, kým ich neodstránite.",
+      "moveWaitTitle": "Prihláste sa do {from}",
+      "moveWait": "Prehliadač je už otvorený. Keď sa prihlásite, Launcher bude automaticky pokračovať.",
+      "moveRunningTitle": "Presúvanie svetov",
+      "moveCount": "{done} z {count}",
+      "moveEmpty": "Zatiaľ žiadne svety",
+      "moveDoneTitle": "Hotovo",
+      "moveDone": "{count, plural, one {# svet je už} few {# svety sú už} many {# sveta je už} other {# svetov je už}} v {cloud}.",
+      "moveHide": "Skryť",
+      "moveClose": "Hotovo",
+      "move": "Presunúť",
+      "moveShow": "Presúvanie svetov · {percent} %",
+      "transfer": {
+        "up": "Odosielanie svetov do cloudu {cloud}",
+        "down": "Sťahovanie svetov z cloudu {cloud}",
+        "move": "Presúvanie svetov do cloudu {cloud}"
       }
     },
     "helpTip": "Vysvetlenie",
@@ -8401,11 +8526,11 @@
       },
       "worlds": {
         "open": "Svet je otvorený",
-        "dutyGaveUpMod": "Svet „{name}“ bol zatvorený: jeho server príliš často padal, zrejme kvôli modu „{cause}“. Svet je uložený.",
+        "dutyGaveUpMod": "Svet „{name}“ bol zatvorený: jeho server príliš často padal, zrejme pre mod „{cause}“. Svet je uložený.",
         "dutyGaveUp": "Svet „{name}“ bol zatvorený: jeho server príliš často padal. Svet je uložený.",
         "dutyNotStarted": "Svet „{name}“ bol zatvorený: jeho server spadol a znova sa nespustil.",
         "dutyWoken": "{by} prebúdza svet „{name}“: svet sa otvára.",
-        "dutyNotWoken": "{by} sa chce pripojiť k svetu „{name}“, ale svet sa neotvoril. Otvorte ho v launcheri."
+        "dutyNotWoken": "{by} sa chce pripojiť k svetu „{name}“, ale svet sa neotvoril. Otvorte ho v Launcheri."
       },
       "feed": {
         "startsIn": "Začne o {minutes} min",
@@ -8924,7 +9049,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "Jedna z týchto skupín modov ešte nie je pripravená pre túto verziu Minecraftu. Vyber inú.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "Jeden z týchto modov už nie je v katalógu. Skús to neskôr alebo vyber iné skupiny modov.",
     "One of the file names in this installation isn’t allowed.": "Názov jedného zo súborov tejto inštalácie nie je povolený.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "OneDrive sa nepripojil: prihlásenie bolo zamietnuté.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Navzájom sa môžu nahradiť iba Forge a Cleanroom pre Minecraft 1.12.2 alebo Forge s lwjgl3ify a bez neho pre Minecraft 1.7.10.",
     "You can only make a new installation from a backup of a whole installation.": "Novú inštaláciu možno vytvoriť iba zo zálohy celej inštalácie.",
     "Only phones have their own Java versions.": "Vlastné verzie Javy má iba telefón.",
@@ -9381,7 +9505,6 @@
     "This backup is too old to become a new installation.": "Táto záloha je príliš stará na vytvorenie novej inštalácie.",
     "This backup doesn’t exist anymore.": "Táto záloha už neexistuje.",
     "This block can’t be added to this installation.": "Túto skupinu modov nemožno pridať do tejto inštalácie.",
-    "This build of the launcher can’t sign in to Microsoft.": "Táto zostava launchera nepodporuje prihlásenie do konta Microsoft.",
     "This change to your favourites can’t be made.": "Túto zmenu obľúbených nemožno vykonať.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Tento detský účet treba pridať do rodiny Microsoft alebo musí rodič povoliť hranie online.",
     "This code has expired. Show a new one on the computer.": "Tento kód už neplatí. Zobraz si na počítači nový.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "Zapisuje sa záloha",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Táto Java je v priečinku inštalácie, kde ju hra môže nahradiť. Vyberte Javu z iného umiestnenia.",
     "This Java wasn’t started.": "Táto Java nebola spustená.",
-    "Write a few words first.": "Najprv napíšte pár slov."
+    "Write a few words first.": "Najprv napíšte pár slov.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Cloud sa nepodarilo pripojiť: prihlásenie bolo zamietnuté.",
+    "The cloud didn’t finish signing you in.": "Cloud nedokončil prihlásenie.",
+    "This build of the launcher can’t connect this cloud.": "Toto zostavenie launchera sa nedokáže pripojiť k tomuto cloudu.",
+    "Sync doesn’t know this world.": "Synchronizácia tento svet nepozná."
   }
 }

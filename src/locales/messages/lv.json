@@ -1250,8 +1250,8 @@
           "unavailable": "Veidošana pēc apraksta pašlaik ir izslēgta. Paņem nejaušu izskatu un saliec to pa daļām.",
           "waiting": "Izdomā variantus…",
           "failed": "Neizdevās izdomāt variantus. Mēģini vēlreiz vai izmanto «Nejaušs».",
-          "limit": "Šodien visi apraksti ir izlietoti. «Nejaušs» un «Pa daļām» darbojas bez ierobežojuma.",
-          "empty": "Apraksti izskatu vai nospied «Nejaušs», un šeit parādīsies varianti.",
+          "limit": "Šodien visi apraksti ir izlietoti. „Nejaušs” un „Pa daļām” darbojas bez ierobežojuma.",
+          "empty": "Aprakstiet izskatu vai nospiediet „Nejaušs”, un šeit parādīsies varianti.",
           "results": "Rezultāti",
           "resultsHint": "Nospied uz varianta, lai pielaikotu",
           "variant": "Variants {n}",
@@ -1481,7 +1481,7 @@
           "lookFlat": "Plakans",
           "lookShaded": "Ar ēnām",
           "colorPick": "Krāsa: {color}",
-          "colorPart": "Krāsa: «{part}»",
+          "colorPart": "Krāsa: „{part}”",
           "colorNames": {
             "black": "melna",
             "white": "balta",
@@ -1499,13 +1499,13 @@
           "colorNow": "pašreizējā",
           "tone": "tonis {n}",
           "drawFailed": "Neizdevās uzzīmēt variantus. Mēģini vēlreiz.",
-          "newAccount": "Izskata veidošana pēc apraksta būs pieejama diennakti pēc reģistrācijas vai uzreiz pēc e-pasta apstiprināšanas. «Nejaušs» un «Pa daļām» darbojas jau tagad.",
-          "rateLimited": "Šajā stundā pārāk daudz aprakstu. Nedaudz uzgaidi vai izmanto «Nejaušs».",
+          "newAccount": "Izskata veidošana pēc apraksta būs pieejama diennakti pēc reģistrācijas vai uzreiz pēc e-pasta apstiprināšanas. „Nejaušs” un „Pa daļām” darbojas jau tagad.",
+          "rateLimited": "Šajā stundā izmantots pārāk daudz aprakstu. Nedaudz uzgaidiet vai izmantojiet „Nejaušs”.",
           "busy": "Pašlaik šo iespēju izmanto daudzi spēlētāji. Mēģini pēc minūtes.",
           "refused": "Šo aprakstu neizdevās izmantot. Apraksti tēlu citādi, bez īstu cilvēku vārdiem un citu autoru tēliem.",
           "onlySkin": "Pēc apraksta pagaidām var izveidot tikai izskatus. Apmetņi un komplekti būs vēlāk.",
           "wordsElsewhere": "Izskatu vārdiem vari aprakstīt palaidējā. Šeit izskatus saliek no mūsu daļām tieši pārlūkā.",
-          "emptyNoWords": "Nospied «Nejaušs», un šeit parādīsies varianti.",
+          "emptyNoWords": "Nospiediet „Nejaušs”, un šeit parādīsies varianti.",
           "similarTried": "Līdzīgi šim",
           "earlier": "Iepriekš",
           "earlierPick": "Atjaunot iepriekšējo variantu {n}",
@@ -1515,7 +1515,74 @@
           "redo": "Atcelt atsaukšanu",
           "shade": "Piesātinājums un spilgtums",
           "hue": "Nokrāsa",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Sīki aprakstiet apģērbu, frizūru un aksesuārus — tā izskats izdosies tieši tāds, kādu to iecerējāt.",
+          "describeCape": "Aprakstiet apmetni",
+          "describeCapePlaceholder": "Norādiet krāsas, simbolu vai noskaņu — jo izteiksmīgākas detaļas, jo pamanāmāks apmetnis.",
+          "describeSet": "Aprakstiet izskatu un apmetni",
+          "describeSetPlaceholder": "Aprakstiet tērpu, krāsas un apmetņa simbolu — izveidosim saskanīgu izskatu un apmetni.",
+          "capeExample1": "nakts debesis ar zeltainu pusmēnesi",
+          "capeExample2": "koši sarkans bruņinieka karogs ar zobenu",
+          "capeExample3": "leduszils apmetnis ar sniegpārsliņu",
+          "capeExample4": "tumšs apmetnis ar neona viļņiem",
+          "setExample1": "smaragdzaļš bruņinieks un apmetnis ar vairogu",
+          "setExample2": "zvaigžņu burvis tumšzilā apmetnī",
+          "setExample3": "lapsa rudens krāsās ar lapu uz apmetņa",
+          "setExample4": "kiberpilots baltā un zelta krāsā",
+          "skinAnimation": "Izskata animācija",
+          "capeAnimation": "Apmetņa animācija",
+          "capeAnimations": {
+            "none": "Nav",
+            "twinkle": "Mirgošana",
+            "shine": "Atspīdums",
+            "flame": "Liesma",
+            "wave": "Vilnis",
+            "pulse": "Pulsēšana"
+          },
+          "modOnlyCape": "HD un apmetņa animāciju redz spēlētāji ar palaidēja modu. Pārējie šo apmetni redzēs 64 pikseļu izšķirtspējā bez animācijas.",
+          "modOnlySet": "HD un animāciju redz spēlētāji ar palaidēja modu. Pārējie izskatu un apmetni redzēs 64 pikseļu izšķirtspējā bez animācijas.",
+          "emptyCape": "Aprakstiet apmetni vai nospiediet «Nejaušs» — šeit parādīsies varianti.",
+          "emptySet": "Aprakstiet izskatu un apmetni vai nospiediet «Nejaušs» — šeit parādīsies saskanīgi komplekti.",
+          "matchCape": "Piemeklēt apmetni",
+          "partTarget": "Ko mainīt",
+          "tryingCapeText": "Saglabājiet apmetni vēlākam laikam vai uzvelciet to uzreiz. Abos gadījumos apmetnis tiks augšupielādēts.",
+          "tryingSetText": "Saglabājiet izskatu un apmetni kā komplektu vai uzvelciet abus uzreiz. Abos gadījumos tiks augšupielādēts gan izskats, gan apmetnis.",
+          "defaultCapeName": "Mans apmetnis",
+          "defaultSetName": "Mans komplekts",
+          "capeSections": {
+            "cloth": "Audums",
+            "emblem": "Emblēma",
+            "finish": "Apdare"
+          },
+          "capeGroups": {
+            "background": "Raksts",
+            "layer0": "Pirmā figūra",
+            "layer1": "Otrā figūra",
+            "emblem": "Emblēma",
+            "place": "Novietojums",
+            "border": "Apmale",
+            "light": "Ēnojums",
+            "outline": "Emblēmas kontūra"
+          },
+          "capeColors": {
+            "main": "Audums",
+            "second": "Raksts",
+            "trim": "Apmale",
+            "mark": "Emblēma"
+          },
+          "capePlaces": {
+            "top": "Augšā",
+            "middle": "Vidū",
+            "bottom": "Apakšā"
+          },
+          "capeLights": {
+            "0": "Plakans",
+            "1": "Maigs",
+            "2": "Vidējs",
+            "3": "Dziļš"
+          },
+          "capeOutlineOn": "Ir",
+          "capeOutlineOff": "Nav"
         },
         "editor": {
           "title": "Izskatu redaktors",
@@ -1690,7 +1757,7 @@
           "worn": "Izskats uzvilkts Minecraft spēlē. To redz visi spēlētāji jebkurā serverī.",
           "wornOn": "Izskats uzvilkts Minecraft spēlē kontā {name}. To redz visi spēlētāji jebkurā serverī.",
           "wornEverywhere": "Izskats uzvilkts palaidējā un Minecraft spēlē.",
-          "smaller": "Minecraft pieņem tikai 64 × 64 izskatus, tāpēc uz turieni tiks nosūtīta pirmā kadra kopija.",
+          "smaller": "Minecraft pieņem tikai 64 × 64 izskatus, tāpēc uz turieni tiks nosūtīta samazināta pirmā kadra kopija.",
           "account": "Microsoft konts",
           "skin": "Izskats",
           "now": "Pašlaik Minecraft spēlē",
@@ -1707,13 +1774,13 @@
           "historyHint": "Šajā datorā glabājas pēdējie 10 izskati, ko konts izmantojis Minecraft spēlē.",
           "changed": "Izskats nomainīts vietnē minecraft.net vai citā palaidējā.",
           "changedOk": "Skaidrs",
-          "noAccount": "Sadaļā „Konti” pievieno Microsoft kontu ar Minecraft, lai varētu uzvilkt izskatus pašā Minecraft spēlē.",
+          "noAccount": "Sadaļā „Konti” pievienojiet Microsoft kontu ar Minecraft, lai varētu lietot izskatus pašā Minecraft spēlē.",
           "loading": "Sazinās ar Minecraft…",
           "retry": "Mēģināt vēlreiz",
           "separate": "Palaidēja un Minecraft izskati ir atsevišķi: pirmo redz spēlētāji ar palaidēja modu, otro — visi.",
           "problems": {
             "no_account": "Šī Microsoft konta palaidējā vairs nav.",
-            "sign_in": "Sadaļā „Konti” vēlreiz pieraksties savā Microsoft kontā.",
+            "sign_in": "Sadaļā „Konti” vēlreiz pierakstieties savā Microsoft kontā.",
             "network": "Nevar sasniegt Minecraft pakalpojumus. Pārbaudi savienojumu un mēģini vēlreiz.",
             "no_minecraft": "Šim Microsoft kontam nepieder Minecraft.",
             "rate_limited": "Pārāk daudz mēģinājumu. Mēģini vēlreiz pēc minūtes.",
@@ -2144,7 +2211,7 @@
         "allCount": "Visas pasaules ({count, number})",
         "play": "Spēlēt",
         "playIn": "Spēlēt «{name}»",
-        "more": "Darbības ar «{name}»",
+        "more": "Darbības ar pasauli «{name}»",
         "busy": "Kamēr darbojas spēle vai tiek veikts cits uzdevums, pasaules nevar mainīt.",
         "modes": {
           "survival": "Izdzīvošana",
@@ -2165,7 +2232,9 @@
           "elsewhere": "Spēlēt citā instalācijā",
           "delete": "Dzēst",
           "rename": "Pārdēvēt",
-          "datapacks": "Datu pakas"
+          "datapacks": "Datu pakas",
+          "syncOff": "Tikai šajā ierīcē",
+          "syncOn": "Sinhronizēt atkal"
         },
         "copyName": "{name} (kopija)",
         "copied": "Kopija «{name}» ir gatava.",
@@ -2247,7 +2316,7 @@
           "lockHint": "Tad to nevarēs mainīt spēlē, bet šeit vienmēr varēsi atbloķēt.",
           "cheats": "Atļaut krāpšanos",
           "cheatsHint": "Ļauj izmantot /gamemode, /time, /tp un citas komandas. Sasniegumi joprojām darbojas.",
-          "hardcore": "Nežēlīgā režīma pasaule: grūtība vienmēr ir «Grūta», un spēle to bloķē.",
+          "hardcore": "Nežēlīgā režīma pasaule: grūtība vienmēr ir «Grūta», un spēle neļauj to mainīt.",
           "inUse": "Šī pasaule pašlaik ir atvērta spēlē. Aizver to, lai mainītu noteikumus.",
           "written": "Saglabāts pasaulē. Spēle piemēros izmaiņas, nākamreiz atverot pasauli.",
           "undo": "Atsaukt",
@@ -2267,7 +2336,17 @@
             "fireSpread": "Uguns izplatās",
             "immediateRespawn": "Tūlītēja atdzimšana"
           }
-        }
+        },
+        "sync": {
+          "cloud": "mākonī",
+          "sending": "tiek sūtīts",
+          "waiting": "gaida nosūtīšanu",
+          "hereOnly": "tikai šajā ierīcē",
+          "copy": "kopija no {device}",
+          "copyElsewhere": "kopija no citas ierīces"
+        },
+        "syncOff": "“{name}” paliek tikai šajā ierīcē. Kopija mākonī saglabājas.",
+        "syncOn": "“{name}” atkal tiek sinhronizēts."
       },
       "graphicsByPack": "Nosaka modu pakas autors",
       "addNote": "Pievienot piezīmi",
@@ -2918,8 +2997,8 @@
       "addBody": "Steam bibliotēkas sadaļā “Non-Steam” parādīsies flīze ar vāka attēlu. Tā uzreiz palaiž spēli. Aizverot spēli, aizvērsies arī palaidējs.",
       "addLauncherBody": "Steam bibliotēkas sadaļā “Non-Steam” parādīsies flīze ar vāka attēlu. Tā atver palaidēju, ko var vadīt ar spēļu vadāmierīci.",
       "removeBody": "Tiks noņemta tikai flīze un tās vāka attēls. Instalācija paliks.",
-      "steamOpen": "Steam ir atvērts. Lai saglabātu izmaiņas tā sarakstā, Steam uz dažām sekundēm aizvērsies un pēc tam pats atvērsies no jauna.",
-      "steamOpenMac": "Vispirms aizver Steam: kamēr tas ir atvērts, tas pārraksta savu sarakstu.",
+      "steamOpen": "Steam ātri pārstartēsies, lai atjauninātu bibliotēku.",
+      "steamOpenMac": "Vispirms aizveriet Steam, citādi izmaiņas netiks saglabātas.",
       "closeAndAdd": "Aizvērt Steam un pievienot",
       "closeAndRemove": "Aizvērt Steam un noņemt",
       "working": "Pievieno…",
@@ -3563,6 +3642,8 @@
       "installIdNone": "Parādīsies līdz ar pirmo ziņojumu",
       "newInstallId": "Izveidot jaunu ID",
       "newInstallIdHint": "Šis nejauši ģenerētais ID sasaista viena datora ziņojumus. Ar jaunu ID ziņojumu vēsture sākas no jauna.",
+      "worldsRelayOnly": "Savienoties tikai caur starpserveri",
+      "worldsRelayOnlyHint": "Citi spēlētāji neuzzinās tava datora adresi. Starpserveris (mūsu pašu serveris) redz abu datoru adreses un pārsūtīto datu apjomu, bet ne pašas spēles datus, jo tie ir šifrēti. Spēlē var būt lielāka aizture. Iestatījums stāsies spēkā nākamreiz, kad atvērsi pasauli vai pievienosies pasaulei.",
       "discordTitle": "Discord statuss",
       "discord": "Rādīt spēli Discord",
       "discordHint": "Kamēr spēlē, tavi draugi Discord redz Minecraft versiju, spēlēšanas ilgumu un pogu «Lejupielādēt palaidēju». Discord to saņem tieši no tava datora, tāpēc mūsu serveriem nekas netiek sūtīts.",
@@ -3576,7 +3657,8 @@
         "settingsLabel": "Privātuma iestatījumi"
       },
       "discordAdvancement": "Rādīt pēdējo sasniegumu",
-      "discordAdvancementHint": "Pēc sasnieguma iegūšanas tavā statusā zem spēles uz 10 minūtēm parādīsies rindiņa, piemēram, «Pēdējais: Dimanti!»."
+      "discordAdvancementHint": "Pēc sasnieguma iegūšanas tavā statusā zem spēles uz 10 minūtēm parādīsies rindiņa, piemēram, «Pēdējais: Dimanti!».",
+      "worldsTitle": "Pasaules ar draugiem"
     },
     "storage": {
       "issuesTitle": "Krātuves paziņojumi"
@@ -5195,7 +5277,6 @@
         "title": "Pasaule “{room}” ir atvērta",
         "players": "{count, plural, =0 {Vēl neviens nespēlē} zero {# spēlētāju: {names}} one {# spēlētājs: {names}} other {# spēlētāji: {names}}}",
         "health": "{tps} TPS (viena takts ilgst {ms} ms)",
-        "memory": "Servera atmiņa: {used} (pasaulei piešķirts {max})",
         "behind": "{count, plural, zero {Serveris pēdējās 10 minūtēs atpalika # reižu} one {Serveris pēdējās 10 minūtēs atpalika # reizi} other {Serveris pēdējās 10 minūtēs atpalika # reizes}}",
         "phases": {
           "starting": "Palaižas",
@@ -5239,7 +5320,8 @@
           "restored": "Pasaule ir atjaunota no rezerves kopijas. Nospied “Spēlēt”, lai to atvērtu vēlreiz.",
           "disabled": "Mods “{mod}” serverī ir izslēgts. Nospied “Spēlēt”, lai atkal atvērtu pasauli.",
           "sent": "Ziņojums nosūtīts. Paldies!"
-        }
+        },
+        "memory": "Atmiņa: {used} no {max}"
       },
       "guest": {
         "title": "Istabā «{room}»",
@@ -5319,13 +5401,11 @@
         "fromInstallation": "{version}, no instalācijas",
         "noVersion": "Nav instalācijas",
         "modSource": "{name} · {game}",
-        "modsNote": "Pasaule izmanto šīs instalācijas modus un to iestatījumus. Serveris palaiž tikai tam vajadzīgos modus. Modi, kas paredzēti tikai spēlei, piemēram, Sodium, serverī netiek iekļauti. Katram modam jābūt katalogā.",
         "version": "Minecraft versija",
         "snapshots": "Rādīt testa versijas",
         "snapshotsNote": "Testa versijas mainās katru nedēļu un var sabojāt pasauli. Testa versijā izveidotu pasauli nevar atvērt vecākā versijā, un draugiem vajadzīga tieši tā pati testa versija.",
         "special": "Rādīt īpašās versijas",
         "specialGroup": "Īpašās",
-        "specialNote": "Īpašo versiju nav Mojang sarakstā. Tās ir 1. aprīļa joku versijas, Combat Test, eksperimentālās testa versijas un agrīnie būvējumi. Palaidējs tās lejupielādē no sava servera. Šādā versijā izveidotu pasauli var atvērt tikai tajā pašā versijā, un draugiem vajadzīga tieši tā pati versija.",
         "gameMode": "Spēles režīms",
         "modes": {
           "survival": "Izdzīvošana",
@@ -5354,7 +5434,10 @@
         "eula": "Es piekrītu Minecraft EULA",
         "submit": "Izveidot",
         "creating": "Veido…",
-        "keptHint": "Pasaule glabājas šajā datorā. Draugi var tai pievienoties, kamēr tā ir atvērta šajā palaidējā."
+        "keptHint": "Pasaule glabājas šajā datorā. Draugi var tai pievienoties, kamēr tā ir atvērta šajā palaidējā.",
+        "moreSettings": "Vairāk iestatījumu",
+        "modsNote": "Pasaule izmanto šīs instalācijas modus un to iestatījumus.",
+        "specialNote": "Īpašās versijas ir neparasti Minecraft izlaidumi, piemēram, 1. aprīļa versijas. Draugiem vajadzīga tieši tā pati versija."
       },
       "code": {
         "label": "Uzaicinājuma kods vai saite",
@@ -5474,14 +5557,6 @@
         "revoke": "Izrakstīties",
         "confirm": "Izrakstīties datorā {name}?",
         "hint": "Datori, kuros tavs palaidēja konts izmantots, lai atvērtu pasaules vai tām pievienotos. Ja izrakstīsies no konta kādā datorā, tajā atvērtās pasaules aizvērsies. Vēlāk šajā datorā varēsi pierakstīties vēlreiz."
-      },
-      "privacy": {
-        "title": "Privātums",
-        "short": "Tikai caur starpserveri: draugi neuzzinās tava datora adresi.",
-        "more": "Vairāk",
-        "less": "Mazāk",
-        "relayOnly": "Savienoties tikai caur starpserveri",
-        "relayOnlyHint": "Citi spēlētāji neuzzinās tava datora adresi. Starpserveris (mūsu pašu serveris) redz abu datoru adreses un pārsūtīto datu apjomu, bet ne pašas spēles datus, jo tie ir šifrēti. Spēlē var būt lielāka aizture. Iestatījums stāsies spēkā nākamreiz, kad atvērsi pasauli vai pievienosies pasaulei."
       },
       "state": {
         "label": "Pasaules stāvoklis"
@@ -5739,7 +5814,9 @@
         "phoneLimit": "Vienlaikus līdz {count, plural, zero {# draugiem} one {# draugam} other {# draugiem}}: tālrunis darbina gan pasauli, gan tavu spēli, tāpēc tas vairāk sakarst un akumulators izlādējas ātrāk.",
         "phoneWeakTitle": "Šis tālrunis nevar darbināt pasauli draugiem",
         "phoneWeakHint": "Serveris un spēle kopā šajā tālrunī darbojas pārāk lēni. Draugi var uzaicināt tevi savā pasaulē."
-      }
+      },
+      "openCount": "Atvērta · {online} no {max}",
+      "playingCount": "{online} no {max}"
     },
     "advancements": {
       "title": "Sasniegumi",
@@ -6475,7 +6552,6 @@
       "readyBody": "Atjauninājums ir lejupielādēts un pārbaudīts. Tas tiks instalēts, kad aizvērsi palaidēju. Vari arī restartēt palaidēju tagad, lai to instalētu.",
       "readyShort": "Lejupielādēts. Tiks instalēts, aizverot palaidēju.",
       "restartNow": "Restartēt tagad",
-      "readyBodyPhone": "Atjauninājums ir lejupielādēts un pārbaudīts. Nospied “Instalēt”. Android lūgs apstiprināt instalēšanu, bet pirmajā reizē arī lūgs atļaut palaidējam instalēt lietotnes.",
       "readyShortPhone": "Lejupielādēts. Tiks instalēts, nospiežot “Instalēt”.",
       "install": "Instalēt",
       "later": "Aizverot palaidēju",
@@ -6510,7 +6586,8 @@
           "available": "Pieejama versija {version}.",
           "downloading": "Lejupielādē versiju {version}…",
           "ready": "Versija {version} ir lejupielādēta un tiks instalēta, kad aizvērsi palaidēju.",
-          "failed": "Neizdevās instalēt pēdējo atjauninājumu."
+          "failed": "Neizdevās instalēt pēdējo atjauninājumu.",
+          "readyPhone": "Versija {version} ir lejupielādēta. Lai to instalētu, nospiediet “Instalēt”."
         }
       },
       "errors": {
@@ -6520,7 +6597,22 @@
       },
       "rolledBack": "Versija {failed} nepalaidās pareizi, tāpēc palaidējs atgriezās pie versijas {version}. Tavi iestatījumi ir tādi paši kā pirms atjaunināšanas. Versija {failed} vairs netiks instalēta, bet labotā versija tiks.",
       "notesLead": "Kas jauns:",
-      "notesLabel": "Kas jauns šajā versijā"
+      "notesLabel": "Kas jauns šajā versijā",
+      "availableBodyPhone": "Lejupielādējiet to tagad, bet pēc tam nospiediet “Instalēt”.",
+      "sheet": {
+        "title": "Iznākusi versija {version}",
+        "help": "Android pārbaudīs, vai atjauninājums tiešām ir no mums, un lūgs apstiprināt instalēšanu. Instalācijas, pasaules un iestatījumi paliks nemainīti.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "lejupielādēts",
+        "update": "Atjaunināt",
+        "later": "Vēlāk",
+        "hide": "Paslēpt",
+        "downloadingOf": "Lejupielādē… {done} no {total}",
+        "allowTitle": "Atļaut instalēšanu",
+        "allowSwitch": "Atļaut no šī avota",
+        "allowBody": "Android to jautā tikai vienreiz. Ieslēdziet slēdzi un atgriezieties. Atjaunināšana turpināsies automātiski.",
+        "openSettings": "Atvērt iestatījumus"
+      }
     },
     "downloads": {
       "title": "Lejupielādes",
@@ -8156,23 +8248,57 @@
       "cloudWorlds": "Pasaules",
       "cloudFolder": "Pasaules glabājas tava OneDrive mapē “Programmas/{app}”. Palaidējs neredz citus tavus failus.",
       "pickTitle": "Kur glabāt pasaules",
-      "pickText": "Atvērsies pārlūks. Palaidējs lūgs piekļuvi tikai savai mapei, nevis visiem taviem failiem.",
-      "pickOneDriveHint": "Tavs Microsoft konts — tas pats, ko izmanto Minecraft. 5 GB bez maksas",
       "pickGoogle": "Google Drive",
-      "pickGoogleHint": "Drīzumā. Tavs Google konts, tāpat kā Android tālrunī. 15 GB bez maksas visiem Google pakalpojumiem kopā",
       "pickNone": "Bez mākoņa",
       "pickNoneHint": "Katrā ierīcē paliek savas pasaules",
-      "connect": "Savienot",
       "done": "Gatavs",
-      "waitTitle": "Pieraksties pārlūkā",
-      "waitText": "Pieraksties savā Microsoft kontā un atļauj palaidējam piekļūt tā mapei. Šis logs aizvērsies pats.",
-      "reopen": "Atvērt pārlūku vēlreiz",
+      "cloudFolderGoogle": "Pasaules glabājas palaidēja slēptajā mapē tavā Google diskā. Palaidējs neredz citus tavus failus.",
       "cloudProblem": {
-        "declined": "OneDrive nav savienots, jo pārlūkā netika atļauta piekļuve.",
-        "unavailable": "Šī palaidēja versija nevar izveidot savienojumu ar OneDrive.",
-        "later": "Microsoft neatbildēja. Mēģini nedaudz vēlāk.",
-        "cloud_signed_out": "Savieno OneDrive vēlreiz, lai turpinātu pasauļu sinhronizāciju.",
-        "cloud_full": "Tavs OneDrive ir pilns. Atbrīvo tajā vietu, un pasaules atkal tiks sinhronizētas."
+        "declined": "{cloud} nav pievienots, jo pārlūkā netika atļauta piekļuve.",
+        "unavailable": "Šī palaidēja versija nevar izveidot savienojumu ar {cloud}.",
+        "later": "{cloud} neatbild. Mēģiniet vēlreiz nedaudz vēlāk.",
+        "cloud_signed_out": "Pievienojiet {cloud} vēlreiz, lai turpinātu pasauļu sinhronizāciju.",
+        "cloud_full": "Jūsu {cloud} mākonī vairs nav vietas. Atbrīvojiet vietu, lai pasaules atkal sāktu sinhronizēties.",
+        "in_onedrive": "Jūsu pasaules glabājas OneDrive. Pievienojiet OneDrive arī šajā ierīcē, lai tās turpinātu sinhronizēties.",
+        "in_google": "Jūsu pasaules glabājas Google diskā. Pievienojiet Google disku arī šajā ierīcē, lai tās turpinātu sinhronizēties."
+      },
+      "pickText": "Palaidējs redz tikai savu mapi mākonī, nevis visus jūsu failus.",
+      "pickOneDriveAccount": "Tavs Microsoft konts, tāpat kā Minecraft",
+      "pickOneDriveFree": "5 GB bez maksas",
+      "pickGoogleAccount": "Tavs Google konts, tāpat kā Android tālrunī",
+      "pickGoogleFree": "15 GB bez maksas",
+      "connectTo": "Pievienot {cloud}",
+      "waitTitle": "Pierakstieties {cloud}",
+      "waitSignIn": "Pārlūkā pierakstieties {account} kontā",
+      "waitAllow": "Atļaujiet palaidējam izmantot savu mapi",
+      "waitClose": "Kad viss būs gatavs, šis logs aizvērsies pats.",
+      "reopen": "Atvērt vēlreiz",
+      "cloudList": "Pasaules mākonī",
+      "cloudFrom": "no {device}",
+      "cloudBring": "Lejupielādēt",
+      "cloudHere": "Šajā ierīcē",
+      "moveTo": "Pārvietot uz {cloud}",
+      "moveTitle": "Pārvietot pasaules uz {cloud}?",
+      "moveFacts": "{count, plural, zero {# pasauļu} one {# pasaule} other {# pasaules}} · {size}",
+      "moveSignIn": "Pārlūkā pierakstīties {from}",
+      "moveWorlds": "Tavas pasaules tiks pārvietotas uz {cloud}",
+      "moveDevices": "Citās ierīcēs pierakstieties {cloud}",
+      "moveKeeps": "Kopijas mākonī {from} paliks, līdz tās izdzēsīsiet.",
+      "moveWaitTitle": "Pierakstieties {from}",
+      "moveWait": "Pārlūks jau ir atvērts. Tiklīdz pierakstīsieties, palaidējs pats turpinās.",
+      "moveRunningTitle": "Pārvieto pasaules",
+      "moveCount": "{done} no {count}",
+      "moveEmpty": "Vēl nav pasauļu",
+      "moveDoneTitle": "Gatavs",
+      "moveDone": "Tagad {cloud} glabājas {count, plural, zero {# pasauļu} one {# pasaule} other {# pasaules}}.",
+      "moveHide": "Paslēpt",
+      "moveClose": "Gatavs",
+      "move": "Pārvietot",
+      "moveShow": "Pārvieto pasaules · {percent}%",
+      "transfer": {
+        "up": "Augšupielādē pasaules mākonī {cloud}",
+        "down": "Lejupielādē pasaules no mākoņa {cloud}",
+        "move": "Pārvieto pasaules uz mākoni {cloud}"
       }
     },
     "helpTip": "Paskaidrojums",
@@ -8247,7 +8373,6 @@
         "create": "Izveidot un lejupielādēt",
         "creating": "Veido…",
         "allSettings": "Visi iestatījumi",
-        "quickTitle": "Vai bez iestatījumiem",
         "latest": "Minecraft {version}",
         "latestText": "Jaunākā izlaiduma versija bez modiem",
         "play": "Spēlēt",
@@ -8413,7 +8538,7 @@
       },
       "advancedLaunch": {
         "title": "Paplašinātā palaišana",
-        "intro": "Šie palaišanas parametri ir pievienoti vai mainīti. Palaidējs tos izmantos katrā «{name}» palaišanas reizē.",
+        "intro": "Šie palaišanas parametri ir pievienoti vai mainīti. Palaidējs tos izmantos katrā „{name}” palaišanas reizē.",
         "preLaunch": "Pirms palaišanas",
         "postExit": "Pēc iziešanas",
         "wrapper": "Palaist spēli ar",
@@ -8922,7 +9047,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "Viena no šīm modu grupām vēl nav gatava šai Minecraft versijai. Izvēlies citu.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "Viens no šiem modiem vairs nav katalogā. Mēģini vēlāk vai izvēlies citas modu grupas.",
     "One of the file names in this installation isn’t allowed.": "Viens no šīs instalācijas failu nosaukumiem nav atļauts.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "OneDrive nav pievienots: pierakstīšanās tika noraidīta.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Savstarpēji aizstājami ir tikai Forge un Cleanroom versijā Minecraft 1.12.2 vai Forge ar un bez lwjgl3ify versijā Minecraft 1.7.10.",
     "You can only make a new installation from a backup of a whole installation.": "Par jaunu instalāciju var kļūt tikai visas instalācijas rezerves kopija.",
     "Only phones have their own Java versions.": "Tikai tālrunim ir savas Java versijas.",
@@ -9379,7 +9503,6 @@
     "This backup is too old to become a new installation.": "Šī rezerves kopija ir pārāk veca, lai no tās izveidotu jaunu instalāciju.",
     "This backup doesn’t exist anymore.": "Šīs rezerves kopijas vairs nav.",
     "This block can’t be added to this installation.": "Šo modu grupu nevar pievienot šai instalācijai.",
-    "This build of the launcher can’t sign in to Microsoft.": "Šajā palaidēja būvējumā nevar pierakstīties Microsoft kontā.",
     "This change to your favourites can’t be made.": "Šīs izmaiņas izlasē nevar veikt.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Šis bērna konts jāpievieno Microsoft ģimenei vai vecākam jāatļauj spēlēšana tiešsaistē.",
     "This code has expired. Show a new one on the computer.": "Šis kods vairs nav derīgs. Parādi datorā jaunu kodu.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "Rezerves kopijas rakstīšana",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Šī Java atrodas instalācijas mapē, kur spēle to var aizstāt. Izvēlieties Java no citas vietas.",
     "This Java wasn’t started.": "Šī Java nav palaista.",
-    "Write a few words first.": "Vispirms uzrakstiet pāris vārdu."
+    "Write a few words first.": "Vispirms uzrakstiet pāris vārdu.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Neizdevās pieslēgt mākoņkrātuvi: pierakstīšanās tika noraidīta.",
+    "The cloud didn’t finish signing you in.": "Mākoņpakalpojums nepabeidza pierakstīšanos.",
+    "This build of the launcher can’t connect this cloud.": "Šis palaidēja būvējums nevar izveidot savienojumu ar šo mākoņpakalpojumu.",
+    "Sync doesn’t know this world.": "Sinhronizācija neatpazīst šo pasauli."
   }
 }

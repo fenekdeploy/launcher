@@ -159,7 +159,7 @@
   gap: var(--space-1);
   min-block-size: 1.375rem;
   padding: 0 var(--space-2);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   background: var(--color-neutral-bg);
   color: var(--color-neutral-text);
   font-size: var(--font-size-xs);
@@ -364,19 +364,22 @@
 }
 
 .pills {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: 2px var(--space-1);
+  border-block-end: 1px solid var(--color-border);
 }
 
-/* The same pills as Installations and the feed. */
+/* Editorial underline tabs matching Installations and Feed. */
 .pill {
   min-block-size: 2rem;
+  margin-block-end: -1px;
   padding: 0 var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-text-2);
+  border: 0;
+  border-block-end: 2px solid transparent;
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  background: transparent;
+  color: var(--color-text-muted);
   font: inherit;
   font-size: var(--font-size-sm);
   font-weight: 500;
@@ -390,11 +393,12 @@
 
 .pill:hover {
   background: var(--color-hover);
+  color: var(--color-text);
 }
 
 .pill[aria-pressed='true'] {
-  border-color: var(--color-accent);
-  background: var(--color-selected);
+  border-block-end-color: var(--color-accent);
+  background: transparent;
   color: var(--color-accent-text);
   font-weight: 600;
 }
@@ -426,8 +430,8 @@
   gap: var(--space-1);
   min-block-size: 1.75rem;
   padding-block: 0;
-  padding-inline: var(--space-3) var(--space-1);
-  border-radius: var(--radius-pill);
+  padding-inline: var(--space-2) var(--space-1);
+  border-radius: var(--radius-xs);
   background: var(--color-success-bg);
   color: var(--color-success-text);
   font-size: var(--font-size-sm);
@@ -794,8 +798,9 @@
   align-items: center;
   min-block-size: 1.375rem;
   padding: 0 var(--space-2);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-pill);
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: var(--color-surface-sunken);
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
 }
@@ -1222,7 +1227,7 @@
   min-block-size: 2.5rem;
   padding: 0 var(--space-4);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-text);
   box-shadow: var(--shadow-float);
@@ -1432,20 +1437,25 @@
   font-weight: 600;
 }
 
-/* Android: the kinds as one row of chips without their pictures. */
+/* Android: the kinds as one row of underline tabs without their pictures. */
 :root[data-android] .tabs {
-  gap: var(--space-2);
+  gap: var(--space-1);
   margin-inline: calc(-1 * var(--space-4));
   padding-inline: var(--space-4);
+  border-block-end: 1px solid var(--color-border);
 }
 
 :root[data-android] .tab {
   display: inline-flex;
   align-items: center;
   min-inline-size: 0;
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
+  margin-block-end: -1px;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-block-end: 2px solid transparent;
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  background: transparent;
+  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   white-space: nowrap;
 }
@@ -1455,7 +1465,9 @@
 }
 
 :root[data-android] .tab[aria-selected='true'] {
-  border-color: var(--color-accent);
+  border-block-end-color: var(--color-accent);
+  background: transparent;
+  color: var(--color-accent-text);
 }
 
 /* A phone: the filters' button shows how many are on in a badge, and is pressed
@@ -1479,7 +1491,7 @@
   min-inline-size: 1.125rem;
   block-size: 1.125rem;
   padding-inline: 0.25rem;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   background: var(--color-accent);
   color: var(--color-accent-contrast);
   font-size: var(--font-size-xs);

@@ -1250,8 +1250,8 @@
           "unavailable": "Kelimelerle anlatma şu an kapalı. Rastgele bir görünüm seçip parçalarını değiştirin.",
           "waiting": "Seçenekler üretiliyor…",
           "failed": "Seçenekler üretilemedi. Tekrar deneyin veya “Rastgele”yi kullanın.",
-          "limit": "Bugünkü açıklama haklarını kullandın. “Rastgele” ve “Parça parça” sınırsızdır.",
-          "empty": "Bir görünüm anlat veya “Rastgele”ye bas. Seçenekler burada görünecek.",
+          "limit": "Bugünkü açıklama haklarınız bitti. “Rastgele” ve “Parça parça” sınırsızdır.",
+          "empty": "Bir görünüm anlatın veya “Rastgele”ye basın. Seçenekler burada görünecek.",
           "results": "Sonuçlar",
           "resultsHint": "Denemek için bir seçeneğe bas",
           "variant": "Seçenek {n}",
@@ -1499,13 +1499,13 @@
           "colorNow": "mevcut",
           "tone": "ton {n}",
           "drawFailed": "Seçenekler çizilemedi. Lütfen tekrar dene.",
-          "newAccount": "Kelimelerle görünüm anlatma, kayıt olduktan bir gün sonra veya e-posta adresini doğruladığında hemen açılır. “Rastgele” ve “Parça parça” şimdiden kullanılabilir.",
-          "rateLimited": "Bu saat içinde çok fazla açıklama kullandın. Biraz bekle veya “Rastgele”yi kullan.",
+          "newAccount": "Kelimelerle görünüm anlatma, kayıt olduktan bir gün sonra veya e-posta adresinizi doğruladığınızda hemen açılır. “Rastgele” ve “Parça parça” şimdiden kullanılabilir.",
+          "rateLimited": "Son bir saat içinde çok fazla açıklama kullandınız. Biraz bekleyin veya “Rastgele”yi kullanın.",
           "busy": "Şu anda birçok oyuncu bu özelliği kullanıyor. Bir dakika sonra tekrar dene.",
           "refused": "Bu açıklama kullanılamadı. Gerçek kişilerin adlarını veya başka eserlerdeki karakterleri kullanmadan karakteri farklı bir şekilde anlatın.",
           "onlySkin": "Açıklamalarla şimdilik sadece görünüm oluşturulabilir. Pelerinler ve takımlar daha sonra gelecek.",
           "wordsElsewhere": "Başlatıcıda görünümü kelimelerle anlatabilirsiniz. Burada ise görünümleri doğrudan tarayıcınızda, bizim parçalarımızdan oluşturabilirsiniz.",
-          "emptyNoWords": "“Rastgele”ye bas. Seçenekler burada görünecek.",
+          "emptyNoWords": "“Rastgele”ye basın. Seçenekler burada görünecek.",
           "similarTried": "Bunun gibiler",
           "earlier": "Öncekiler",
           "earlierPick": "Önceki seçenek {n} geri getir",
@@ -1515,7 +1515,74 @@
           "redo": "Yinele",
           "shade": "Doygunluk ve parlaklık",
           "hue": "Renk tonu",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Kıyafetleri, saç modelini ve aksesuarları ayrıntılı anlatın; böylece görünüm tam istediğiniz gibi olur.",
+          "describeCape": "Pelerini kelimelerle anlatın",
+          "describeCapePlaceholder": "İstediğiniz renkleri, simgeyi veya havayı belirtin. Ayrıntılar ne kadar net olursa pelerin o kadar dikkat çeker.",
+          "describeSet": "Görünümü ve pelerini kelimelerle anlatın",
+          "describeSetPlaceholder": "Kıyafeti, renkleri ve pelerindeki simgeyi tarif edin; görünüm ve pelerini aynı tarzda hazırlayalım.",
+          "capeExample1": "altın hilalli gece gökyüzü",
+          "capeExample2": "kılıç simgeli kızıl şövalye sancağı",
+          "capeExample3": "kar tanesi desenli buz mavisi pelerin",
+          "capeExample4": "neon dalgalı koyu renk pelerin",
+          "setExample1": "zümrüt şövalye ve kalkan simgeli pelerin",
+          "setExample2": "koyu mavi pelerinli yıldız büyücüsü",
+          "setExample3": "yaprak desenli pelerin takan sonbahar renklerinde tilki izci",
+          "setExample4": "beyaz ve altın renkli siber pilot",
+          "skinAnimation": "Görünüm animasyonu",
+          "capeAnimation": "Pelerin animasyonu",
+          "capeAnimations": {
+            "none": "Yok",
+            "twinkle": "Parıldama",
+            "shine": "Parlama",
+            "flame": "Alev",
+            "wave": "Dalga",
+            "pulse": "Nabız"
+          },
+          "modOnlyCape": "Pelerini HD ve animasyonlu olarak yalnızca başlatıcının modunu kullanan oyuncular görür. Diğerleri bu pelerini 64 çözünürlükte ve hareketsiz görür.",
+          "modOnlySet": "Görünümü ve pelerini HD ve animasyonlu olarak yalnızca başlatıcının modunu kullanan oyuncular görür. Diğerleri bunları 64 çözünürlükte ve hareketsiz görür.",
+          "emptyCape": "Bir pelerin tarif edin veya “Rastgele”ye basın. Seçenekler burada görünecek.",
+          "emptySet": "Bir görünüm ve pelerin tarif edin veya “Rastgele”ye basın. Uyumlu takımlar burada görünecek.",
+          "matchCape": "Uygun pelerin bul",
+          "partTarget": "Düzenlenen",
+          "tryingCapeText": "Pelerini saklamak için kaydedin veya hemen giyin. Her iki durumda da pelerin yüklenir.",
+          "tryingSetText": "İkisini takım olarak kaydedin veya hemen giyin. Her iki durumda da görünüm ve pelerin yüklenir.",
+          "defaultCapeName": "Pelerinim",
+          "defaultSetName": "Takımım",
+          "capeSections": {
+            "cloth": "Kumaş",
+            "emblem": "Amblem",
+            "finish": "Süsleme"
+          },
+          "capeGroups": {
+            "background": "Desen",
+            "layer0": "İlk şekil",
+            "layer1": "İkinci şekil",
+            "emblem": "Amblem",
+            "place": "Konum",
+            "border": "Çerçeve",
+            "light": "Gölgelendirme",
+            "outline": "Amblem kenarlığı"
+          },
+          "capeColors": {
+            "main": "Kumaş",
+            "second": "Desen",
+            "trim": "Çerçeve",
+            "mark": "Amblem"
+          },
+          "capePlaces": {
+            "top": "Üst",
+            "middle": "Orta",
+            "bottom": "Alt"
+          },
+          "capeLights": {
+            "0": "Düz",
+            "1": "Yumuşak",
+            "2": "Dengeli",
+            "3": "Derin"
+          },
+          "capeOutlineOn": "Açık",
+          "capeOutlineOff": "Kapalı"
         },
         "editor": {
           "title": "Görünüm düzenleyici",
@@ -1690,7 +1757,7 @@
           "worn": "Görünüm Minecraft'ta kullanılıyor. Tüm sunucularda herkes görebilir.",
           "wornOn": "Görünüm Minecraft'ta {name} hesabında kullanılıyor. Tüm sunucularda herkes görebilir.",
           "wornEverywhere": "Görünüm Başlatıcıda ve Minecraft'ta kullanılıyor.",
-          "smaller": "Minecraft yalnızca 64 × 64 görünümleri kabul eder, bu yüzden ilk karenin bir kopyası gönderilecek.",
+          "smaller": "Minecraft yalnızca 64 × 64 görünümleri kabul eder, bu yüzden ilk karenin küçültülmüş bir kopyası gönderilecek.",
           "account": "Microsoft hesabı",
           "skin": "Görünüm",
           "now": "Şu an Minecraft'ta",
@@ -1934,7 +2001,6 @@
         "create": "Oluştur ve indir",
         "creating": "Oluşturuluyor…",
         "allSettings": "Tüm ayarlar",
-        "quickTitle": "Ya da ayar yapmadan",
         "latest": "Minecraft {version}",
         "latestText": "En son kararlı sürüm, modsuz",
         "play": "Oyna",
@@ -2329,7 +2395,9 @@
           "elsewhere": "Başka kurulumda oyna",
           "delete": "Sil",
           "rename": "Yeniden adlandır",
-          "datapacks": "Veri paketleri"
+          "datapacks": "Veri paketleri",
+          "syncOff": "Yalnızca bu cihazda tut",
+          "syncOn": "Yeniden eşitle"
         },
         "copyName": "{name} (kopya)",
         "copied": "“{name}” kopyası hazır.",
@@ -2431,7 +2499,17 @@
             "fireSpread": "Ateş yayılır",
             "immediateRespawn": "Anında yeniden doğma"
           }
-        }
+        },
+        "sync": {
+          "cloud": "bulutta",
+          "sending": "gönderiliyor",
+          "waiting": "gönderilmeyi bekliyor",
+          "hereOnly": "yalnızca bu cihazda",
+          "copy": "{device} cihazından kopya",
+          "copyElsewhere": "başka bir cihazdan kopya"
+        },
+        "syncOff": "“{name}” yalnızca bu cihazda kalacak. Buluttaki kopyası silinmeyecek.",
+        "syncOn": "“{name}” yeniden eşitleniyor."
       },
       "graphicsByPack": "Mod paketinin yapımcısı belirledi",
       "addNote": "Not ekle",
@@ -3082,8 +3160,8 @@
       "addBody": "Steam kütüphanendeki \"Steam dışı\" bölümüne kapak görselli bir kutucuk eklenir. Bu kutucuk oyunu doğrudan açar. Oyunu kapattığında başlatıcı da kapanır.",
       "addLauncherBody": "Steam kütüphanendeki \"Steam dışı\" bölümüne kapak görselli bir kutucuk eklenir. Bu kutucuk başlatıcıyı oyun kumandasıyla kullanıma hazır olarak açar.",
       "removeBody": "Yalnızca kutucuk ve kapak görseli kaldırılır. Kurulum kalır.",
-      "steamOpen": "Steam açık. Listedeki değişikliği kaydetmek için Steam birkaç saniyeliğine kapanıp kendiliğinden yeniden açılacak.",
-      "steamOpenMac": "Önce Steam'den çık. Açıkken kendi listesinin üzerine yazıyor.",
+      "steamOpen": "Steam, kütüphaneni güncellemek için kısa süreliğine kapanıp kendiliğinden yeniden açılacak.",
+      "steamOpenMac": "Önce Steam'den çıkın, yoksa değişiklik kaydedilmez.",
       "closeAndAdd": "Steam'i kapat ve ekle",
       "closeAndRemove": "Steam'i kapat ve kaldır",
       "working": "Ekleniyor…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "İlk raporla oluşur",
       "newInstallId": "Yeni kimlik oluştur",
       "newInstallIdHint": "Bu rastgele kimlik, aynı bilgisayardan gelen raporları birbirine bağlar. Yeni kimlikle raporların sıfırdan başlar.",
+      "worldsRelayOnly": "Yalnızca aktarıcı üzerinden bağlan",
+      "worldsRelayOnlyHint": "Diğer oyuncular bilgisayarının adresini öğrenemez. Aktarıcı (kendi sunucumuz), her iki bilgisayarın adresini ve üzerinden ne kadar veri geçtiğini görür. Ancak oyun verileri şifreli olduğu için oyunda olanları göremez. Oyunda daha fazla gecikme yaşanabilir. Bu ayar, bir sonraki kez dünya açtığında veya bir dünyaya katıldığında geçerli olur.",
       "discordTitle": "Discord durumu",
       "discord": "Oyunu Discord'da göster",
       "discordHint": "Oynarken Discord'daki arkadaşların Minecraft sürümünü, ne kadar süredir oynadığını ve “Başlatıcıyı indir” düğmesini görür. Discord bu bilgileri doğrudan bilgisayarından alır, sunucularımıza hiçbir şey gönderilmez.",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "Gizlilik ayarları"
       },
       "discordAdvancement": "Son gelişimi göster",
-      "discordAdvancementHint": "Bir gelişim kazandıktan sonra 10 dakika boyunca durumunda oyunun altında “Son: Elmaslar!” gibi bir satır görünür."
+      "discordAdvancementHint": "Bir gelişim kazandıktan sonra 10 dakika boyunca durumunda oyunun altında “Son: Elmaslar!” gibi bir satır görünür.",
+      "worldsTitle": "Arkadaşlarla dünyalar"
     },
     "storage": {
       "issuesTitle": "Depolama uyarıları"
@@ -5371,7 +5452,6 @@
         "title": "{room} açık",
         "players": "{count, plural, =0 {Henüz kimse oynamıyor} one {# oyuncu: {names}} other {# oyuncu: {names}}}",
         "health": "{tps} TPS (bir tik {ms} ms sürüyor)",
-        "memory": "Sunucu belleği: {used} (dünyaya ayrılan: {max})",
         "behind": "{count, plural, one {Sunucu son 10 dakikada # kez geride kaldı} other {Sunucu son 10 dakikada # kez geride kaldı}}",
         "phases": {
           "starting": "Başlatılıyor",
@@ -5415,7 +5495,8 @@
           "restored": "Dünya yedekten geri yüklendi. Yeniden açmak için Oyna'ya bas.",
           "disabled": "“{mod}” modu sunucuda kapatıldı. Dünyayı yeniden açmak için Oyna'ya bas.",
           "sent": "Rapor gönderildi. Teşekkürler!"
-        }
+        },
+        "memory": "Bellek: {used} / {max}"
       },
       "guest": {
         "title": "{room} odasında",
@@ -5588,14 +5669,6 @@
         "added": "Eklenme: {date}",
         "revoke": "Oturumu kapat",
         "confirm": "{name} üzerindeki oturum kapatılsın mı?"
-      },
-      "privacy": {
-        "title": "Gizlilik",
-        "short": "Yalnızca aktarıcı üzerinden: arkadaşların bilgisayarının adresini öğrenemez.",
-        "more": "Daha fazla",
-        "less": "Daha az",
-        "relayOnly": "Yalnızca aktarıcı üzerinden bağlan",
-        "relayOnlyHint": "Diğer oyuncular bilgisayarının adresini öğrenemez. Aktarıcı (kendi sunucumuz), her iki bilgisayarın adresini ve üzerinden ne kadar veri geçtiğini görür. Ancak oyun verileri şifreli olduğu için oyunda olanları göremez. Oyunda daha fazla gecikme yaşanabilir. Bu ayar, bir sonraki kez dünya açtığında veya bir dünyaya katıldığında geçerli olur."
       },
       "state": {
         "label": "Dünya durumu"
@@ -5879,13 +5952,11 @@
         "fromInstallation": "{version}, kurulumdan",
         "noVersion": "Kurulum yok",
         "modSource": "{name} · {game}",
-        "modsNote": "Dünya, bu kurulumun modlarını ve mod ayarlarını kullanır. Sunucu yalnızca ihtiyaç duyduğu modları çalıştırır; Sodium gibi sadece oyun istemcisinde çalışan modlar sunucuya eklenmez. Her mod katalogda bulunmalıdır.",
         "version": "Minecraft sürümü",
         "snapshots": "Snapshot'ları göster",
         "snapshotsNote": "Snapshot'lar test sürümleridir: her hafta değişir ve dünyana zarar verebilirler. Snapshot ile oluşturulan bir dünya daha eski bir sürümde açılmaz. Arkadaşlarının da tam olarak aynı snapshot'ı kullanması gerekir.",
         "special": "Özel sürümleri göster",
         "specialGroup": "Özel",
-        "specialNote": "Özel sürümler Mojang'ın listesinde yer almaz. Bunlar 1 Nisan şaka sürümleri, Combat Test sürümleri, deneysel snapshot'lar ve ilk geliştirme sürümleridir. Başlatıcı bunları kendi sunucusundan indirir. Bu sürümlerden biriyle oluşturulan dünya yalnızca o sürümde açılır. Arkadaşlarının da tam olarak aynı sürümü kullanması gerekir.",
         "gameMode": "Oyun modu",
         "modes": {
           "survival": "Hayatta Kalma",
@@ -5914,8 +5985,13 @@
         "eula": "Minecraft EULA'sını kabul ediyorum",
         "submit": "Oluştur",
         "creating": "Oluşturuluyor…",
-        "keptHint": "Dünya bu bilgisayarda saklanır. Başlatıcı dünyayı açık tuttuğu sürece arkadaşların katılabilir."
-      }
+        "keptHint": "Dünya bu bilgisayarda saklanır. Başlatıcı dünyayı açık tuttuğu sürece arkadaşların katılabilir.",
+        "moreSettings": "Diğer ayarlar",
+        "modsNote": "Dünya, bu kurulumdaki modları ayarlarıyla birlikte kullanır.",
+        "specialNote": "Özel sürümler, 1 Nisan sürümleri gibi alışılmışın dışında Minecraft sürümleridir. Arkadaşlarının da tam olarak aynı sürümü kullanması gerekir."
+      },
+      "openCount": "Açık · {online}/{max}",
+      "playingCount": "{online}/{max}"
     },
     "advancements": {
       "title": "Gelişimler",
@@ -6651,7 +6727,6 @@
       "readyBody": "Güncelleme indirildi ve kontrol edildi. Başlatıcıyı kapattığında yüklenecek. İstersen şimdi yeniden başlatıp yükleyebilirsin.",
       "readyShort": "İndirildi. Başlatıcıyı kapattığında yüklenecek.",
       "restartNow": "Şimdi yeniden başlat",
-      "readyBodyPhone": "Güncelleme indirildi ve kontrol edildi. “Yükle”ye bas. Android, yüklemeyi onaylamanı isteyecek. İlk seferinde başlatıcının uygulama yüklemesine de izin vermen gerekecek.",
       "readyShortPhone": "İndirildi. “Yükle”ye bastığında yüklenecek.",
       "install": "Yükle",
       "later": "Başlatıcıyı kapattığımda",
@@ -6686,7 +6761,8 @@
           "available": "{version} sürümü çıktı.",
           "downloading": "{version} sürümü indiriliyor…",
           "ready": "{version} sürümü indirildi ve başlatıcıyı kapattığında yüklenecek.",
-          "failed": "Son güncelleme yüklenemedi."
+          "failed": "Son güncelleme yüklenemedi.",
+          "readyPhone": "{version} sürümü indirildi. Yüklemek için “Yükle”ye basın."
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "{failed} sürümü düzgün açılmadığı için başlatıcı {version} sürümüne döndü. Ayarların güncelleme öncesiyle aynı. {failed} sürümü tekrar yüklenmeyecek, ancak düzeltilmiş sürüm yüklenecek.",
       "notesLead": "Yenilikler:",
-      "notesLabel": "Bu sürümdeki yenilikler"
+      "notesLabel": "Bu sürümdeki yenilikler",
+      "availableBodyPhone": "Şimdi indirin, ardından “Yükle”ye basın.",
+      "sheet": {
+        "title": "{version} sürümü çıktı",
+        "help": "Android, güncellemenin gerçekten bizden geldiğini kontrol eder ve yüklemeyi onaylamanızı ister. Kurulumlarınız, dünyalarınız ve ayarlarınız olduğu gibi kalır.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "indirildi",
+        "update": "Güncelle",
+        "later": "Daha sonra",
+        "hide": "Gizle",
+        "downloadingOf": "İndiriliyor… {done} / {total}",
+        "allowTitle": "Yüklemeye izin verin",
+        "allowSwitch": "Bu kaynağa izin ver",
+        "allowBody": "Android bunu yalnızca bir kez sorar. Anahtarı açıp geri dönün. Güncelleme kendiliğinden devam edecek.",
+        "openSettings": "Ayarları aç"
+      }
     },
     "downloads": {
       "title": "İndirmeler",
@@ -8332,23 +8423,57 @@
       "cloudWorlds": "Dünyalar",
       "cloudFolder": "Dünyalar OneDrive'ındaki “Uygulamalar/{app}” klasöründe saklanır. Başlatıcı diğer dosyalarını göremez.",
       "pickTitle": "Dünyalar nerede saklansın?",
-      "pickText": "Tarayıcın açılacak. Başlatıcı tüm dosyalarına değil, yalnızca kendi klasörüne erişim isteyecek.",
-      "pickOneDriveHint": "Minecraft için kullandığın Microsoft hesabın. 5 GB ücretsiz alan",
       "pickGoogle": "Google Drive",
-      "pickGoogleHint": "Yakında. Android telefondaki gibi Google hesabın. Tüm Google hizmetleri için toplam 15 GB ücretsiz alan",
       "pickNone": "Bulut yok",
       "pickNoneHint": "Her cihazın dünyaları kendisinde kalır",
-      "connect": "Bağla",
       "done": "Bitti",
-      "waitTitle": "Tarayıcıda giriş yap",
-      "waitText": "Microsoft hesabına giriş yap ve başlatıcının kendi klasörüne erişmesine izin ver. Bu pencere kendiliğinden kapanacak.",
-      "reopen": "Tarayıcıyı yeniden aç",
+      "cloudFolderGoogle": "Dünyalar Google Drive'daki başlatıcıya ait gizli klasörde saklanır. Başlatıcı diğer dosyalarınızı göremez.",
       "cloudProblem": {
-        "declined": "Tarayıcıda erişim izni verilmediği için OneDrive bağlanmadı.",
-        "unavailable": "Başlatıcının bu sürümü OneDrive'a bağlanamıyor.",
-        "later": "Microsoft yanıt vermedi. Biraz sonra tekrar dene.",
-        "cloud_signed_out": "Dünyalarının eşitlenmeye devam etmesi için OneDrive'ı yeniden bağla.",
-        "cloud_full": "OneDrive'ın dolu. Biraz yer açtığında dünyaların yeniden eşitlenir."
+        "declined": "Tarayıcıda erişim izni verilmediği için {cloud} bağlanamadı.",
+        "unavailable": "Başlatıcının bu sürümü {cloud} bağlantısını desteklemiyor.",
+        "later": "{cloud} yanıt vermedi. Biraz sonra tekrar deneyin.",
+        "cloud_signed_out": "Dünyalarınızı eşitlemeye devam etmek için {cloud} bağlantısını yeniden kurun.",
+        "cloud_full": "{cloud} depolama alanınız dolu. Dünyalarınızı yeniden eşitlemek için biraz yer açın.",
+        "in_onedrive": "Dünyalarınız OneDrive'da saklanıyor. Eşitlemeye devam etmek için bu cihazda da OneDrive'ı bağlayın.",
+        "in_google": "Dünyalarınız Google Drive'da saklanıyor. Eşitlemeye devam etmek için bu cihazda da Google Drive'ı bağlayın."
+      },
+      "pickText": "Başlatıcı bulutta yalnızca kendi klasörünü görür, diğer dosyalarınızı göremez.",
+      "pickOneDriveAccount": "Minecraft'taki gibi Microsoft hesabınız",
+      "pickOneDriveFree": "Ücretsiz 5 GB",
+      "pickGoogleAccount": "Android telefondaki gibi Google hesabınız",
+      "pickGoogleFree": "Ücretsiz 15 GB",
+      "connectTo": "{cloud} bağla",
+      "waitTitle": "{cloud} hesabına giriş yapın",
+      "waitSignIn": "Tarayıcıda {account} hesabınıza giriş yapın",
+      "waitAllow": "Başlatıcının kendi klasörünü kullanmasına izin verin",
+      "waitClose": "İşlem tamamlandığında bu pencere kendiliğinden kapanır.",
+      "reopen": "Yeniden aç",
+      "cloudList": "Buluttaki dünyalar",
+      "cloudFrom": "{device} cihazından",
+      "cloudBring": "İndir",
+      "cloudHere": "Bu cihazda",
+      "moveTo": "{cloud} bulutuna taşı",
+      "moveTitle": "Dünyalarınız {cloud} üzerine taşınsın mı?",
+      "moveFacts": "{count, plural, one {# dünya} other {# dünya}} · {size}",
+      "moveSignIn": "Tarayıcıda {from} hesabına giriş yapın",
+      "moveWorlds": "Dünyalarınız {cloud} üzerine taşınacak",
+      "moveDevices": "Diğer cihazlarınızda {cloud} hesabına giriş yapın",
+      "moveKeeps": "{from} üzerindeki kopyalar siz silene kadar kalır.",
+      "moveWaitTitle": "{from} hesabına giriş yapın",
+      "moveWait": "Tarayıcı açıldı. Giriş yaptığınızda başlatıcı otomatik olarak devam edecek.",
+      "moveRunningTitle": "Dünyalarınız taşınıyor",
+      "moveCount": "{done} / {count}",
+      "moveEmpty": "Henüz dünya yok",
+      "moveDoneTitle": "Tamamlandı",
+      "moveDone": "{count, plural, one {# dünya} other {# dünya}} artık {cloud} bulutunda.",
+      "moveHide": "Gizle",
+      "moveClose": "Tamam",
+      "move": "Taşı",
+      "moveShow": "Dünyalar taşınıyor · %{percent}",
+      "transfer": {
+        "up": "Dünyalar {cloud} bulutuna gönderiliyor",
+        "down": "Dünyalar {cloud} bulutundan indiriliyor",
+        "move": "Dünyalar {cloud} bulutuna taşınıyor"
       }
     },
     "helpTip": "Açıklama",
@@ -8924,7 +9049,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "Bu mod gruplarından biri henüz bu Minecraft sürümü için hazır değil. Başka bir grup seçin.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "Bu modlardan biri artık katalogda yok. Daha sonra tekrar deneyin veya başka mod grupları seçin.",
     "One of the file names in this installation isn’t allowed.": "Bu kurulumdaki dosyalardan birinin adına izin verilmiyor.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "OneDrive bağlanamadı: oturum açma reddedildi.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Yalnızca Minecraft 1.12.2'de Forge ile Cleanroom veya Minecraft 1.7.10'da lwjgl3ify içeren ve içermeyen Forge birbirinin yerine kullanılabilir.",
     "You can only make a new installation from a backup of a whole installation.": "Yalnızca bir kurulumun tamamının yedeği yeni bir kuruluma dönüştürülebilir.",
     "Only phones have their own Java versions.": "Yalnızca telefonun kendine ait Java sürümleri vardır.",
@@ -9381,7 +9505,6 @@
     "This backup is too old to become a new installation.": "Bu yedek, yeni bir kurulum oluşturmak için fazla eski.",
     "This backup doesn’t exist anymore.": "Bu yedek artık yok.",
     "This block can’t be added to this installation.": "Bu mod grubu bu kuruluma eklenemez.",
-    "This build of the launcher can’t sign in to Microsoft.": "Başlatıcının bu derlemesiyle Microsoft hesabında oturum açılamaz.",
     "This change to your favourites can’t be made.": "Favorilerinizde bu değişiklik yapılamaz.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Bu çocuk hesabı bir Microsoft ailesine eklenmeli veya bir ebeveyn çevrimiçi oynamaya izin vermeli.",
     "This code has expired. Show a new one on the computer.": "Bu kod artık geçerli değil. Bilgisayarda yeni bir kod görüntüleyin.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "Yedek yazılıyor",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Bu Java bir kurulumun klasöründe, yani oyun onu değiştirebilir. Başka bir konumdaki Java'yı seçin.",
     "This Java wasn’t started.": "Bu Java henüz başlatılmadı.",
-    "Write a few words first.": "Önce birkaç kelime yazın."
+    "Write a few words first.": "Önce birkaç kelime yazın.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Buluta bağlanılamadı: oturum açma reddedildi.",
+    "The cloud didn’t finish signing you in.": "Bulut hizmetinde oturum açma işlemi tamamlanamadı.",
+    "This build of the launcher can’t connect this cloud.": "Başlatıcının bu derlemesi bu bulut hizmetine bağlanamıyor.",
+    "Sync doesn’t know this world.": "Eşitleme bu dünyayı tanımıyor."
   }
 }

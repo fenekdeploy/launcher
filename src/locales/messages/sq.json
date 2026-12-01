@@ -1251,7 +1251,7 @@
           "waiting": "Po krijohen variante…",
           "failed": "Variantet nuk u krijuan dot. Provo sërish ose përdor «Rastësore».",
           "limit": "I ke përdorur të gjitha përshkrimet për sot. «Rastësore» dhe «Me pjesë» nuk kanë kufi.",
-          "empty": "Përshkruaj një pamje ose shtyp «Rastësore» dhe variantet do të shfaqen këtu.",
+          "empty": "Përshkruani një pamje ose shtypni «Rastësore» dhe variantet do të shfaqen këtu.",
           "results": "Rezultatet",
           "resultsHint": "Shtyp një variant për ta provuar",
           "variant": "Varianti {n}",
@@ -1499,13 +1499,13 @@
           "colorNow": "aktuale",
           "tone": "nuanca {n}",
           "drawFailed": "Variantet nuk u vizatuan dot. Provo sërish.",
-          "newAccount": "Përshkrimi i pamjes me fjalë zhbllokohet një ditë pas regjistrimit ose sapo të konfirmosh emailin. «Rastësore» dhe «Me pjesë» punojnë që tani.",
-          "rateLimited": "Shumë përshkrime këtë orë. Prit pak ose përdor «Rastësore».",
+          "newAccount": "Përshkrimi i pamjes me fjalë zhbllokohet një ditë pas regjistrimit ose sapo të konfirmoni emailin. «Rastësore» dhe «Me pjesë» punojnë që tani.",
+          "rateLimited": "Shumë përshkrime brenda një ore. Prisni pak ose përdorni «Rastësore».",
           "busy": "Shumë lojtarë po e përdorin tani. Provo sërish pas një minute.",
           "refused": "Ky përshkrim nuk u pranua. Përshkruaje personazhin ndryshe, pa emra njerëzish realë ose personazhe nga vepra të tjera.",
           "onlySkin": "Për momentin, me përshkrime mund të krijosh vetëm pamje. Pelerinat dhe kompletet do të vijnë më vonë.",
           "wordsElsewhere": "Mund ta përshkruash një pamje me fjalë në Launcher. Këtu pamjet ndërtohen nga pjesët tona, drejtpërdrejt në shfletues.",
-          "emptyNoWords": "Shtyp «Rastësore» dhe variantet do të shfaqen këtu.",
+          "emptyNoWords": "Shtypni «Rastësore» dhe variantet do të shfaqen këtu.",
           "similarTried": "Si kjo",
           "earlier": "Më parë",
           "earlierPick": "Rikthe variantin e mëparshëm {n}",
@@ -1515,7 +1515,74 @@
           "redo": "Ribëj",
           "shade": "Ngopja dhe ndriçimi",
           "hue": "Nuanca",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Përshkruani me hollësi veshjet, flokët dhe aksesorët — kështu pamja do të dalë siç e keni menduar.",
+          "describeCape": "Përshkruani pelerinën me fjalë",
+          "describeCapePlaceholder": "Tregoni ngjyrat, simbolin ose atmosferën që dëshironi — detajet e qarta e bëjnë pelerinën të dallohet.",
+          "describeSet": "Përshkruani pamjen dhe pelerinën me fjalë",
+          "describeSetPlaceholder": "Përshkruani veshjen, ngjyrat dhe simbolin për pelerinën, që pamja dhe pelerina të kenë të njëjtin stil.",
+          "capeExample1": "qiell nate me një gjysmëhënë të artë",
+          "capeExample2": "flamur i kuq i ndezur kalorësi me një shpatë",
+          "capeExample3": "pelerinë blu e akullt me një flok dëbore",
+          "capeExample4": "pelerinë e errët me valë neoni",
+          "setExample1": "kalorës i gjelbër smeraldi me një mburojë në pelerinë",
+          "setExample2": "magjistar yjesh me pelerinë blu të errët",
+          "setExample3": "dhelpër vjeshte me një gjethe në pelerinë",
+          "setExample4": "kiberpilot në të bardhë dhe të artë",
+          "skinAnimation": "Animacioni i pamjes",
+          "capeAnimation": "Animacioni i pelerinës",
+          "capeAnimations": {
+            "none": "Asnjë",
+            "twinkle": "Vezullim",
+            "shine": "Shkëlqim",
+            "flame": "Flakë",
+            "wave": "Valë",
+            "pulse": "Pulsim"
+          },
+          "modOnlyCape": "Lojtarët me modin e Launcher shohin HD dhe animacionin e pelerinës. Të tjerët e shohin këtë pelerinë në 64, pa lëvizje.",
+          "modOnlySet": "Lojtarët me modin e Launcher shohin HD dhe animacionet. Të tjerët i shohin pamjen dhe pelerinën në 64, pa lëvizje.",
+          "emptyCape": "Përshkruani një pelerinë ose shtypni “Rastësor” dhe variantet do të shfaqen këtu.",
+          "emptySet": "Përshkruani një pamje dhe pelerinë ose shtypni “Rastësor” dhe kompletet e përshtatura do të shfaqen këtu.",
+          "matchCape": "Gjej pelerinë",
+          "partTarget": "Po ndryshoni",
+          "tryingCapeText": "Ruajeni që ta keni, ose vishni atë menjëherë. Në të dyja rastet, pelerina do të ngarkohet.",
+          "tryingSetText": "Ruajini bashkë si komplet ose përdorini të dyja menjëherë. Në të dyja rastet, pamja dhe pelerina do të ngarkohen.",
+          "defaultCapeName": "Pelerina ime",
+          "defaultSetName": "Kompleti im",
+          "capeSections": {
+            "cloth": "Pëlhura",
+            "emblem": "Stema",
+            "finish": "Zbukurimi"
+          },
+          "capeGroups": {
+            "background": "Motivi",
+            "layer0": "Forma e parë",
+            "layer1": "Forma e dytë",
+            "emblem": "Stema",
+            "place": "Pozicioni",
+            "border": "Korniza",
+            "light": "Hijezimi",
+            "outline": "Konturi i stemës"
+          },
+          "capeColors": {
+            "main": "Pëlhura",
+            "second": "Motivi",
+            "trim": "Korniza",
+            "mark": "Stema"
+          },
+          "capePlaces": {
+            "top": "Sipër",
+            "middle": "Në mes",
+            "bottom": "Poshtë"
+          },
+          "capeLights": {
+            "0": "I sheshtë",
+            "1": "I butë",
+            "2": "Mesatar",
+            "3": "I thellë"
+          },
+          "capeOutlineOn": "Po",
+          "capeOutlineOff": "Jo"
         },
         "editor": {
           "title": "Redaktuesi i pamjeve",
@@ -1690,7 +1757,7 @@
           "worn": "Pamja u vesh në Minecraft. E shohin të gjithë lojtarët në çdo server.",
           "wornOn": "Pamja u vesh në Minecraft në llogarinë {name}. E shohin të gjithë lojtarët në çdo server.",
           "wornEverywhere": "Pamja u vesh në Launcher dhe në Minecraft.",
-          "smaller": "Minecraft pranon vetëm pamje 64 × 64, ndaj atje do të dërgohet një kopje e kuadrit të parë.",
+          "smaller": "Minecraft pranon vetëm pamje 64 × 64, ndaj atje do të dërgohet një kopje e zvogëluar e kuadrit të parë.",
           "account": "Llogari Microsoft",
           "skin": "Pamja",
           "now": "Tani në Minecraft",
@@ -1707,13 +1774,13 @@
           "historyHint": "10 pamjet e fundit që kjo llogari ka veshur në Minecraft ruhen në këtë kompjuter.",
           "changed": "Pamja u ndryshua në minecraft.net ose në një Launcher tjetër.",
           "changedOk": "E kuptova",
-          "noAccount": "Shto një llogari Microsoft që ka Minecraft te «Llogaritë» për të veshur pamje në vetë Minecraft.",
+          "noAccount": "Shtoni një llogari Microsoft që ka Minecraft te «Llogaritë» për të veshur pamje në vetë Minecraft.",
           "loading": "Po merren të dhënat nga Minecraft…",
           "retry": "Provo sërish",
           "separate": "Pamja e Launcher-it dhe ajo e Minecraft janë të ndara: të parën e shohin lojtarët me modin e Launcher-it, të dytën e shohin të gjithë.",
           "problems": {
             "no_account": "Kjo llogari Microsoft nuk është më në Launcher.",
-            "sign_in": "Hyr sërish në llogarinë tënde Microsoft te «Llogaritë».",
+            "sign_in": "Hyni sërish në llogarinë tuaj Microsoft te «Llogaritë».",
             "network": "Nuk mund të lidhemi me shërbimet e Minecraft. Kontrollo lidhjen dhe provo sërish.",
             "no_minecraft": "Kjo llogari Microsoft nuk e zotëron Minecraft.",
             "rate_limited": "Shumë përpjekje. Provo sërish pas një minute.",
@@ -1934,7 +2001,6 @@
         "create": "Krijo dhe shkarko",
         "creating": "Duke krijuar…",
         "allSettings": "Të gjitha cilësimet",
-        "quickTitle": "Ose pa cilësime",
         "latest": "Minecraft {version}",
         "latestText": "Versioni zyrtar më i ri, pa mode",
         "play": "Luaj",
@@ -2329,7 +2395,9 @@
           "elsewhere": "Luaj në një instalim tjetër",
           "delete": "Fshi",
           "rename": "Riemërto",
-          "datapacks": "Paketa të dhënash"
+          "datapacks": "Paketa të dhënash",
+          "syncOff": "Mbaje vetëm në këtë pajisje",
+          "syncOn": "Sinkronizo sërish"
         },
         "copyName": "{name} (kopje)",
         "copied": "Kopja «{name}» është gati.",
@@ -2370,7 +2438,7 @@
           "close": "Mbyll"
         },
         "remove": {
-          "title": "Ta fshij «{name}»?",
+          "title": "Të fshihet bota «{name}»?",
           "body": "Launcher-i do të krijojë fillimisht një kopje rezervë të botës. Mund ta rikthesh menjëherë ose nga «Kopjet rezervë» brenda 7 ditësh.",
           "confirm": "Fshi",
           "cancel": "Anulo",
@@ -2431,7 +2499,17 @@
             "fireSpread": "Zjarri përhapet",
             "immediateRespawn": "Ringjallje e menjëhershme"
           }
-        }
+        },
+        "sync": {
+          "cloud": "në re",
+          "sending": "po dërgohet",
+          "waiting": "në pritje për t’u dërguar",
+          "hereOnly": "vetëm në këtë pajisje",
+          "copy": "kopje nga {device}",
+          "copyElsewhere": "kopje nga një pajisje tjetër"
+        },
+        "syncOff": "«{name}» mbetet vetëm në këtë pajisje. Kopja në re mbetet atje.",
+        "syncOn": "«{name}» po sinkronizohet sërish."
       },
       "graphicsByPack": "Caktuar nga autori i paketës së modeve",
       "addNote": "Shto shënim",
@@ -3082,8 +3160,8 @@
       "addBody": "Në bibliotekën tënde në Steam, te «Non-Steam», do të shfaqet një pllakëz me kopertinë. Ajo e nis lojën menjëherë dhe, kur mbyll lojën, mbyllet edhe Launcher-i.",
       "addLauncherBody": "Në bibliotekën tënde në Steam, te «Non-Steam», do të shfaqet një pllakëz me kopertinë. Ajo hap Launcher-in, gati për t'u përdorur me kontrollues loje.",
       "removeBody": "Hiqen vetëm pllakëza dhe kopertina e saj. Instalimi mbetet.",
-      "steamOpen": "Steam është i hapur. Për të ruajtur listën e tij, Steam do të mbyllet për pak sekonda dhe pastaj do të hapet sërish vetë.",
-      "steamOpenMac": "Mbylle fillimisht Steam: sa është i hapur, ai e rishkruan listën e vet.",
+      "steamOpen": "Steam do të riniset për pak sekonda për të përditësuar bibliotekën tënde.",
+      "steamOpenMac": "Mbyllni fillimisht Steam, përndryshe ndryshimet nuk do të ruhen.",
       "closeAndAdd": "Mbyll Steam dhe shto",
       "closeAndRemove": "Mbyll Steam dhe hiq",
       "working": "Po shtohet…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "Shfaqet me raportin e parë",
       "newInstallId": "Krijo ID të re",
       "newInstallIdHint": "Kjo ID e rastësishme lidh raportet nga i njëjti kompjuter. Me një ID të re, raportet e tua nisin nga e para.",
+      "worldsRelayOnly": "Lidhu vetëm përmes serverit ndërmjetës",
+      "worldsRelayOnlyHint": "Lojtarët e tjerë nuk e shohin adresën e kompjuterit tënd. Serveri ndërmjetës (serveri ynë) sheh adresat e të dy kompjuterëve dhe sa të dhëna kalojnë përmes tij, por jo vetë lojën, sepse ajo është e enkriptuar. Loja mund të ketë më shumë vonesa. Ky cilësim zbatohet herën tjetër që hap një botë ose bashkohesh në një botë.",
       "discordTitle": "Statusi në Discord",
       "discord": "Shfaq lojën në Discord",
       "discordHint": "Gjatë lojës, miqtë e tu në Discord shohin versionin e Minecraft, sa kohë ke që luan dhe një buton «Shkarko Launcher-in». Discord i merr këto drejtpërdrejt nga kompjuteri yt, ndaj asgjë nuk dërgohet te serverët tanë.",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "Cilësimet e privatësisë"
       },
       "discordAdvancement": "Shfaq përparimin e fundit",
-      "discordAdvancementHint": "Për 10 minuta pasi arrin një përparim, nën lojën në statusin tënd shfaqet një rresht si «I fundit: Diamante!»."
+      "discordAdvancementHint": "Për 10 minuta pasi arrin një përparim, nën lojën në statusin tënd shfaqet një rresht si «I fundit: Diamante!».",
+      "worldsTitle": "Botë me miqtë"
     },
     "storage": {
       "issuesTitle": "Njoftime për ruajtjen"
@@ -5371,7 +5452,6 @@
         "title": "{room} është e hapur",
         "players": "{count, plural, =0 {Askush nuk po luan ende} one {# lojtar: {names}} other {# lojtarë: {names}}}",
         "health": "{tps} TPS, {ms} ms për tick",
-        "memory": "Kujtesa e serverit: {used} (nga {max} të caktuara për botën)",
         "behind": "{count, plural, one {Serveri pati vonesa # herë në 10 minutat e fundit} other {Serveri pati vonesa # herë në 10 minutat e fundit}}",
         "phases": {
           "starting": "Po niset",
@@ -5415,7 +5495,8 @@
           "restored": "Bota u rikthye nga kopja rezervë. Shtyp «Luaj» për ta hapur sërish.",
           "disabled": "Modi «{mod}» u çaktivizua në server. Shtyp «Luaj» për ta hapur sërish botën.",
           "sent": "Raporti u dërgua. Faleminderit!"
-        }
+        },
+        "memory": "Memoria: {used} nga {max}"
       },
       "guest": {
         "title": "Në {room}",
@@ -5495,13 +5576,11 @@
         "fromInstallation": "{version}, nga instalimi",
         "noVersion": "Asnjë instalim",
         "modSource": "{name} · {game}",
-        "modsNote": "Bota përdor modet e këtij instalimi dhe cilësimet e tyre. Serveri ekzekuton vetëm modet që i duhen, ndërsa modet vetëm për lojën, si Sodium, nuk përfshihen në të. Çdo mod duhet të jetë në katalog.",
         "version": "Versioni i Minecraft",
         "snapshots": "Shfaq snapshot-et",
         "snapshotsNote": "Snapshot-et janë versione testimi: ndryshojnë çdo javë dhe mund të dëmtojnë botën. Një botë e krijuar në një snapshot nuk hapet në një version më të vjetër dhe miqve u duhet pikërisht i njëjti snapshot.",
         "special": "Shfaq versionet e veçanta",
         "specialGroup": "Të veçanta",
-        "specialNote": "Versionet e veçanta nuk janë në listën e Mojang. Ato përfshijnë versionet e 1 prillit, Combat Test, snapshot-et eksperimentale dhe versionet e hershme. Launcher-i i shkarkon nga serveri i vet. Një botë e krijuar në një prej tyre hapet vetëm në atë version dhe miqve u duhet pikërisht i njëjti version.",
         "gameMode": "Mënyra e lojës",
         "modes": {
           "survival": "Mbijetesë",
@@ -5530,7 +5609,10 @@
         "eula": "Pranoj EULA-n e Minecraft",
         "submit": "Krijo",
         "creating": "Po krijohet…",
-        "keptHint": "Bota ruhet në këtë kompjuter. Miqtë mund të hyjnë në të për sa kohë ky Launcher e mban të hapur."
+        "keptHint": "Bota ruhet në këtë kompjuter. Miqtë mund të hyjnë në të për sa kohë ky Launcher e mban të hapur.",
+        "moreSettings": "Më shumë cilësime",
+        "modsNote": "Bota përdor modet e këtij instalimi bashkë me cilësimet e tyre.",
+        "specialNote": "Versionet e veçanta janë versione të pazakonta të Minecraft, si ato për 1 prillin. Miqve u duhet pikërisht i njëjti version."
       },
       "code": {
         "label": "Kod ose lidhje ftese",
@@ -5650,14 +5732,6 @@
         "added": "Shtuar më {date}",
         "revoke": "Dil",
         "confirm": "Dëshiron të dalësh nga llogaria në {name}?"
-      },
-      "privacy": {
-        "title": "Privatësia",
-        "short": "Vetëm përmes serverit ndërmjetës: miqtë nuk e shohin adresën e kompjuterit tënd.",
-        "more": "Më shumë",
-        "less": "Më pak",
-        "relayOnly": "Lidhu vetëm përmes serverit ndërmjetës",
-        "relayOnlyHint": "Lojtarët e tjerë nuk e shohin adresën e kompjuterit tënd. Serveri ndërmjetës (serveri ynë) sheh adresat e të dy kompjuterëve dhe sa të dhëna kalojnë përmes tij, por jo vetë lojën, sepse ajo është e enkriptuar. Loja mund të ketë më shumë vonesa. Ky cilësim zbatohet herën tjetër që hap një botë ose bashkohesh në një botë."
       },
       "state": {
         "label": "Gjendja e botës"
@@ -5915,7 +5989,9 @@
         "phoneLimit": "Deri në {count, plural, one {# mik} other {# miq}} njëherësh: telefoni mban në punë edhe botën, edhe lojën tënde, ndaj nxehet më shumë dhe bateria harxhohet më shpejt.",
         "phoneWeakTitle": "Ky telefon s'mban dot një botë për miqtë",
         "phoneWeakHint": "Serveri dhe loja punojnë tepër ngadalë së bashku në këtë telefon. Miqtë mund të të ftojnë në botën e tyre."
-      }
+      },
+      "openCount": "Hapur · {online} nga {max}",
+      "playingCount": "{online} nga {max}"
     },
     "advancements": {
       "title": "Arritjet",
@@ -6651,7 +6727,6 @@
       "readyBody": "Përditësimi u shkarkua dhe u kontrollua. Do të instalohet kur të mbyllësh Launcher-in, ose mund ta rinisësh tani për ta instaluar.",
       "readyShort": "U shkarkua. Instalohet kur të mbyllësh Launcher-in.",
       "restartNow": "Rinis tani",
-      "readyBodyPhone": "Përditësimi u shkarkua dhe u kontrollua. Shtyp “Instalo”. Android do të të kërkojë të konfirmosh instalimin dhe, herën e parë, të lejosh Launcher-in të instalojë aplikacione.",
       "readyShortPhone": "U shkarkua. Instalohet kur të shtypësh “Instalo”.",
       "install": "Instalo",
       "later": "Kur të mbyll Launcher-in",
@@ -6686,7 +6761,8 @@
           "available": "Versioni {version} është i disponueshëm.",
           "downloading": "Po shkarkohet versioni {version}…",
           "ready": "Versioni {version} u shkarkua dhe do të instalohet kur të mbyllësh Launcher-in.",
-          "failed": "Përditësimi i fundit nuk u instalua."
+          "failed": "Përditësimi i fundit nuk u instalua.",
+          "readyPhone": "Versioni {version} u shkarkua. Shtypni “Instalo” për ta instaluar."
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "Versioni {failed} nuk u hap siç duhet, ndaj Launcher-i u kthye te versioni {version}. Cilësimet e tua janë siç ishin para përditësimit. Versioni {failed} nuk do të instalohet më, por një version i korrigjuar do të instalohet.",
       "notesLead": "Ç’ka të re:",
-      "notesLabel": "Ç’ka të re në këtë version"
+      "notesLabel": "Ç’ka të re në këtë version",
+      "availableBodyPhone": "Shkarkojeni tani, pastaj shtypni “Instalo”.",
+      "sheet": {
+        "title": "Doli versioni {version}",
+        "help": "Android kontrollon që përditësimi vjen vërtet nga ne dhe ju kërkon të konfirmoni instalimin. Instalimet, botët dhe cilësimet tuaja mbeten siç janë.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "u shkarkua",
+        "update": "Përditëso",
+        "later": "Më vonë",
+        "hide": "Fshih",
+        "downloadingOf": "Po shkarkohet… {done} nga {total}",
+        "allowTitle": "Lejoni instalimin",
+        "allowSwitch": "Lejo nga ky burim",
+        "allowBody": "Android e kërkon këtë vetëm një herë. Aktivizoni çelësin dhe kthehuni pas. Përditësimi do të vazhdojë vetë.",
+        "openSettings": "Hap cilësimet"
+      }
     },
     "downloads": {
       "title": "Shkarkime",
@@ -8332,23 +8423,57 @@
       "cloudWorlds": "Botë",
       "cloudFolder": "Botët ruhen në dosjen “Apps/{app}” në OneDrive tënd. Launcher-i nuk mund t'i shohë skedarët e tu të tjerë.",
       "pickTitle": "Ku të ruhen botët",
-      "pickText": "Do të hapet shfletuesi. Launcher-i do të kërkojë qasje vetëm te dosja e vet, jo te të gjithë skedarët e tu.",
-      "pickOneDriveHint": "Llogaria jote Microsoft, e njëjta që përdor për Minecraft. 5 GB falas",
       "pickGoogle": "Google Drive",
-      "pickGoogleHint": "Së shpejti. Llogaria jote Google, si në një telefon Android. 15 GB falas gjithsej për shërbimet e Google",
       "pickNone": "Pa re",
       "pickNoneHint": "Çdo pajisje ruan botët e veta",
-      "connect": "Lidh",
       "done": "U krye",
-      "waitTitle": "Hyr përmes shfletuesit",
-      "waitText": "Hyr në llogarinë tënde Microsoft dhe lejoji Launcher-it qasjen te dosja e vet. Kjo dritare do të mbyllet vetë.",
-      "reopen": "Hap sërish shfletuesin",
+      "cloudFolderGoogle": "Botët ruhen në dosjen e fshehur të Launcher-it në Google Drive. Launcher-i nuk i sheh skedarët e tjerë.",
       "cloudProblem": {
-        "declined": "OneDrive nuk u lidh sepse nuk u lejua qasja në shfletues.",
-        "unavailable": "Ky version i Launcher-it nuk mund të lidhet me OneDrive.",
-        "later": "Microsoft nuk u përgjigj. Provo sërish pak më vonë.",
-        "cloud_signed_out": "Lidh sërish OneDrive që botët e tua të vazhdojnë të sinkronizohen.",
-        "cloud_full": "OneDrive yt është plot. Liro pak hapësirë atje që botët e tua të sinkronizohen sërish."
+        "declined": "{cloud} nuk u lidh, sepse nuk u lejua qasja në shfletues.",
+        "unavailable": "Ky version i Launcher-it nuk mund të lidhet me {cloud}.",
+        "later": "{cloud} nuk përgjigjet. Provoni sërish pak më vonë.",
+        "cloud_signed_out": "Lidheni sërish {cloud} që sinkronizimi i botëve tuaja të vazhdojë.",
+        "cloud_full": "Hapësira juaj në {cloud} është mbushur. Lironi pak vend atje që botët tuaja të sinkronizohen sërish.",
+        "in_onedrive": "Botët tuaja janë në OneDrive. Lidheni OneDrive edhe në këtë pajisje që të vazhdojnë të sinkronizohen.",
+        "in_google": "Botët tuaja janë në Google Drive. Lidheni Google Drive edhe në këtë pajisje që të vazhdojnë të sinkronizohen."
+      },
+      "pickText": "Launcher-i sheh vetëm dosjen e vet në cloud, jo skedarët tuaj të tjerë.",
+      "pickOneDriveAccount": "Llogaria juaj Microsoft, si në Minecraft",
+      "pickOneDriveFree": "5 GB falas",
+      "pickGoogleAccount": "Llogaria juaj Google, si në një telefon Android",
+      "pickGoogleFree": "15 GB falas",
+      "connectTo": "Lidh {cloud}",
+      "waitTitle": "Hyni në {cloud}",
+      "waitSignIn": "Hyni në llogarinë tuaj {account} në shfletues",
+      "waitAllow": "Lejoni Launcher-in të përdorë dosjen e vet",
+      "waitClose": "Kjo dritare mbyllet vetë pasi të përfundoni.",
+      "reopen": "Hap sërish",
+      "cloudList": "Botët në cloud",
+      "cloudFrom": "nga {device}",
+      "cloudBring": "Shkarko",
+      "cloudHere": "Në këtë pajisje",
+      "moveTo": "Zhvendos në {cloud}",
+      "moveTitle": "Të zhvendosen botët në {cloud}?",
+      "moveFacts": "{count, plural, one {# botë} other {# botë}} · {size}",
+      "moveSignIn": "Hyni në {from} në shfletues",
+      "moveWorlds": "Botët tuaja do të zhvendosen në {cloud}",
+      "moveDevices": "Në pajisjet e tjera, hyni në {cloud}",
+      "moveKeeps": "Kopjet në {from} mbeten derisa t'i fshini.",
+      "moveWaitTitle": "Hyni në {from}",
+      "moveWait": "Shfletuesi është hapur. Sapo të hyni, Launcher-i do të vazhdojë vetë.",
+      "moveRunningTitle": "Po zhvendosen botët",
+      "moveCount": "{done} nga {count}",
+      "moveEmpty": "Ende pa botë",
+      "moveDoneTitle": "Përfundoi",
+      "moveDone": "{count, plural, one {# botë tani është} other {# botë tani janë}} në {cloud}.",
+      "moveHide": "Fshih",
+      "moveClose": "U krye",
+      "move": "Zhvendos",
+      "moveShow": "Po zhvendosen botët e tua · {percent}%",
+      "transfer": {
+        "up": "Po dërgohen botët në {cloud}",
+        "down": "Po shkarkohen botët nga {cloud}",
+        "move": "Po zhvendosen botët në {cloud}"
       }
     },
     "helpTip": "Shpjegim",
@@ -8413,7 +8538,7 @@
       },
       "advancedLaunch": {
         "title": "Nisje e avancuar",
-        "intro": "Këto parametra nisjeje janë shtuar ose ndryshuar. Launcher do t’i zbatojë sa herë që nis «{name}».",
+        "intro": "Këto parametra nisjeje janë shtuar ose ndryshuar. Launcher-i do t’i zbatojë sa herë që nis «{name}».",
         "preLaunch": "Para nisjes",
         "postExit": "Pas daljes",
         "wrapper": "Nise lojën përmes",
@@ -8924,7 +9049,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "Një nga këto grupe modesh nuk është ende gati për këtë version të Minecraft. Zgjidh një tjetër.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "Një nga këto mode nuk është më në katalog. Provo më vonë ose zgjidh grupe të tjera modesh.",
     "One of the file names in this installation isn’t allowed.": "Emri i njërit prej skedarëve të këtij instalimi nuk lejohet.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "OneDrive nuk u lidh: hyrja u refuzua.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Vetëm Forge dhe Cleanroom në Minecraft 1.12.2, ose Forge me dhe pa lwjgl3ify në Minecraft 1.7.10, mund të zëvendësojnë njëri-tjetrin.",
     "You can only make a new installation from a backup of a whole installation.": "Vetëm një kopje rezervë e një instalimi të plotë mund të bëhet instalim i ri.",
     "Only phones have their own Java versions.": "Vetëm telefoni ka versionet e veta të Java.",
@@ -9381,7 +9505,6 @@
     "This backup is too old to become a new installation.": "Kjo kopje rezervë është tepër e vjetër për t'u kthyer në një instalim të ri.",
     "This backup doesn’t exist anymore.": "Kjo kopje rezervë nuk ekziston më.",
     "This block can’t be added to this installation.": "Ky grup modesh nuk mund të shtohet në këtë instalim.",
-    "This build of the launcher can’t sign in to Microsoft.": "Ky variant i Launcher-it nuk mund të hyjë në Microsoft.",
     "This change to your favourites can’t be made.": "Ky ndryshim te të parapëlqyerat nuk mund të bëhet.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Kjo llogari fëmije duhet shtuar në një familje Microsoft ose një prind duhet të lejojë lojën në internet.",
     "This code has expired. Show a new one on the computer.": "Ky kod nuk është më i vlefshëm. Shfaq një të ri në kompjuter.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "Po shkruhet kopja rezervë",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Kjo Java ndodhet në dosjen e një instalimi, ku loja mund ta zëvendësojë. Zgjidhni një Java nga një vend tjetër.",
     "This Java wasn’t started.": "Kjo Java nuk është nisur.",
-    "Write a few words first.": "Shkruani disa fjalë më parë."
+    "Write a few words first.": "Shkruani disa fjalë më parë.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Nuk u lidh dot shërbimi në re: hyrja u refuzua.",
+    "The cloud didn’t finish signing you in.": "Shërbimi në re nuk e përfundoi hyrjen.",
+    "This build of the launcher can’t connect this cloud.": "Ky variant i Launcher-it nuk mund të lidhet me këtë shërbim në re.",
+    "Sync doesn’t know this world.": "Sinkronizimi nuk e njeh këtë botë."
   }
 }

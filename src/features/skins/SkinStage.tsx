@@ -1,4 +1,14 @@
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { createPortal } from 'react-dom';
 import { type MenuItem, MoreMenu } from '../../app/MoreMenu';
 import { Button } from '../../components/Button';
 import { Segmented } from '../../components/Segmented';
@@ -11,7 +21,6 @@ import { SkinPreview } from './SkinPreview';
 import { Toggle } from './Toggle';
 import styles from './Skins.module.css';
 import {
-  BODY_ANIMATIONS,
   type BodyAnimation,
   type Frames,
   type Scene,
@@ -40,6 +49,8 @@ const PICTURE = 1024;
 
 type Background = 'theme' | 'day' | 'night' | 'cave';
 const BACKGROUNDS: readonly Background[] = ['theme', 'day', 'night', 'cave'];
+const MAIN_ANIMATIONS: readonly BodyAnimation[] = ['idle', 'walk', 'run'];
+const MORE_ANIMATIONS: readonly BodyAnimation[] = ['wave', 'crouch', 'hit', 'fly'];
 
 /** What the character wears. */
 export interface Outfit {
@@ -100,35 +111,98 @@ function usePlainSkin(needed: boolean): Frames | null {
   );
 }
 
-function Chips<T extends string>({
+interface PopoverPlace {
+  top: number;
+  end: number;
+}
+
+/**
+ * Floating panel anchored to a button in the stage controls: rendered in a portal so the
+ * sticky stage column's overflow never clips it, and flipped upward when the window has
+ * no room below.
+ */
+function StagePopover({
+  open,
+  anchor,
+  panelId,
   label,
-  items,
-  value,
-  names,
-  onPick,
+  onClose,
+  children,
 }: {
+  open: boolean;
+  anchor: HTMLButtonElement | null;
+  panelId: string;
   label: string;
-  items: readonly T[];
-  value: T | null;
-  names: Record<T, string>;
-  onPick: (item: T) => void;
+  onClose: (refocus: boolean) => void;
+  children: ReactNode;
 }) {
-  return (
-    <div className={styles.chips} role="group" aria-label={label}>
-      {items.map((item) => (
-        <button
-          key={item}
-          type="button"
-          className={styles.chip}
-          aria-pressed={value === item}
-          onClick={() => {
-            onPick(item);
-          }}
-        >
-          {names[item]}
-        </button>
-      ))}
-    </div>
+  const panel = useRef<HTMLDivElement>(null);
+  const [place, setPlace] = useState<PopoverPlace | null>(null);
+
+  useLayoutEffect(() => {
+    if (!open || anchor === null) return;
+    const rect = anchor.getBoundingClientRect();
+    const height = panel.current?.offsetHeight ?? 200;
+    const width = panel.current?.offsetWidth ?? 220;
+    const below = window.innerHeight - rect.bottom;
+    const top = below >= height + 8 || below >= rect.top ? rect.bottom + 6 : rect.top - height - 6;
+    const rtl = getComputedStyle(anchor).direction === 'rtl';
+    const rawEnd = rtl ? rect.left : window.innerWidth - rect.right;
+    const maxEnd = Math.max(8, window.innerWidth - width - 8);
+    setPlace({
+      top: Math.max(8, Math.min(top, window.innerHeight - height - 8)),
+      end: Math.max(8, Math.min(rawEnd, maxEnd)),
+    });
+  }, [open, anchor]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (anchor?.contains(target) || panel.current?.contains(target)) return;
+      onClose(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      onClose(true);
+    };
+    const onScroll = (event: Event) => {
+      if (event.target instanceof Node && panel.current?.contains(event.target)) return;
+      onClose(false);
+    };
+    const onResize = () => {
+      onClose(false);
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('scroll', onScroll, true);
+    window.addEventListener('resize', onResize);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('scroll', onScroll, true);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [open, anchor, onClose]);
+
+  if (!open) return null;
+  return createPortal(
+    <div
+      ref={panel}
+      id={panelId}
+      role="group"
+      aria-label={label}
+      className={styles.stagePopover}
+      style={
+        place === null
+          ? { visibility: 'hidden' }
+          : { top: `${String(place.top)}px`, insetInlineEnd: `${String(place.end)}px` }
+      }
+    >
+      {children}
+    </div>,
+    document.body,
   );
 }
 
@@ -179,13 +253,15 @@ interface Props {
   below?: ReactNode;
   /** At the end of the line over the character, across from what it shows. */
   headEnd?: ReactNode;
+  /** Increment to turn the 3D camera toward the back (e.g. when trying on a cape). */
+  focusBack?: number;
 }
 
 export type Back = 'cape' | 'elytra';
 
 /** The character and how it is shown: pose, angle, background, layers,
  * before and after, how players without the mod see it, a picture of it. */
-export function SkinStage({ worn, trial, nick, frame, below, headEnd }: Props) {
+export function SkinStage({ worn, trial, nick, frame, below, headEnd, focusBack = 0 }: Props) {
   const s = strings.accounts.skins;
   const [animation, setAnimation] = useState<BodyAnimation>('idle');
   const [view, setView] = useState<ViewAngle | null>('spin');
@@ -206,6 +282,27 @@ export function SkinStage({ worn, trial, nick, frame, below, headEnd }: Props) {
   const [paused, setPaused] = useState(reducedMotion);
   const phoneView = onPhone();
   const [viewOpen, setViewOpen] = useState(false);
+  const [openPanel, setOpenPanel] = useState<'poses' | 'options' | null>(null);
+  const [posesAnchor, setPosesAnchor] = useState<HTMLButtonElement | null>(null);
+  const [optionsAnchor, setOptionsAnchor] = useState<HTMLButtonElement | null>(null);
+  const posesPanelId = useId();
+  const optionsPanelId = useId();
+  const closePoses = useCallback(
+    (refocus: boolean) => {
+      setOpenPanel(null);
+      if (refocus) posesAnchor?.focus();
+    },
+    [posesAnchor],
+  );
+  const closeOptions = useCallback(
+    (refocus: boolean) => {
+      setOpenPanel(null);
+      if (refocus) optionsAnchor?.focus();
+    },
+    [optionsAnchor],
+  );
+  const extraPose = MORE_ANIMATIONS.includes(animation);
+  const optionsChanged = !layer2 || nameTag || !compare || noMod;
 
   const shown: Outfit = noMod ? { skin: null, cape: null } : (trial ?? worn);
   const skinFrames = useFrames(shown.skin);
@@ -264,6 +361,14 @@ export function SkinStage({ worn, trial, nick, frame, below, headEnd }: Props) {
     setView(next);
     main.stage?.setView(next);
   };
+
+  const lastFocusBack = useRef(focusBack);
+  useEffect(() => {
+    if (focusBack === 0 || focusBack === lastFocusBack.current) return;
+    lastFocusBack.current = focusBack;
+    setView('back');
+    main.stage?.setView('back');
+  }, [focusBack, main.stage]);
 
   const savePicture = async () => {
     if (main.stage === null) return;
@@ -471,34 +576,114 @@ export function SkinStage({ worn, trial, nick, frame, below, headEnd }: Props) {
       )}
       {(!phoneView || viewOpen) && (
         <>
-          <Chips
-            label={s.animations.label}
-            items={BODY_ANIMATIONS}
-            value={animation}
-            names={s.animations}
-            onPick={setAnimation}
-          />
-          <div className={styles.chipRows}>
-            <Chips
+          <div className={styles.stageControls}>
+            <div className={styles.poseSegmented} role="group" aria-label={s.animations.label}>
+              {MAIN_ANIMATIONS.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  aria-pressed={animation === item}
+                  onClick={() => {
+                    setAnimation(item);
+                    setOpenPanel(null);
+                  }}
+                >
+                  {s.animations[item]}
+                </button>
+              ))}
+              <button
+                ref={setPosesAnchor}
+                type="button"
+                className={styles.poseMore}
+                aria-pressed={extraPose}
+                aria-haspopup="true"
+                aria-expanded={openPanel === 'poses'}
+                aria-controls={openPanel === 'poses' ? posesPanelId : undefined}
+                title={extraPose ? s.animations[animation] : strings.nav.more}
+                onClick={() => {
+                  setOpenPanel((now) => (now === 'poses' ? null : 'poses'));
+                }}
+              >
+                <span className={styles.poseMoreLabel}>
+                  {extraPose ? s.animations[animation] : strings.nav.more}
+                </span>
+                <Icon name="chev" size={14} />
+              </button>
+            </div>
+            <Segmented
+              compact
+              fill
               label={s.views.label}
-              items={VIEW_ANGLES}
               value={view}
-              names={s.views}
-              onPick={pickView}
+              options={VIEW_ANGLES.map((angle) => ({ value: angle, label: s.views[angle] }))}
+              onChange={pickView}
             />
-            <Chips
-              label={s.backgrounds.label}
-              items={BACKGROUNDS}
-              value={background}
-              names={s.backgrounds}
-              onPick={setBackground}
-            />
-          </div>
-          <div className={styles.chips}>
-            <Toggle label={s.layer2} on={layer2} onChange={setLayer2} />
-            <Toggle label={s.nameTag} on={nameTag} disabled={nick === null} onChange={setNameTag} />
-            <Toggle label={s.compare} on={compare} onChange={setCompare} />
-            <Toggle label={s.noMod} on={noMod} onChange={setNoMod} />
+            <div className={styles.stageBarRow}>
+              <Segmented
+                compact
+                fill
+                label={s.backgrounds.label}
+                value={background}
+                options={BACKGROUNDS.map((bg) => ({ value: bg, label: s.backgrounds[bg] }))}
+                onChange={setBackground}
+              />
+              <button
+                ref={setOptionsAnchor}
+                type="button"
+                className={styles.stageOptionsButton}
+                aria-label={s.viewOptions}
+                title={s.viewOptions}
+                aria-haspopup="true"
+                aria-expanded={openPanel === 'options'}
+                aria-controls={openPanel === 'options' ? optionsPanelId : undefined}
+                onClick={() => {
+                  setOpenPanel((now) => (now === 'options' ? null : 'options'));
+                }}
+              >
+                <Icon name="sliders" size={16} />
+                {optionsChanged && <span className={styles.stageOptionsDot} aria-hidden="true" />}
+              </button>
+            </div>
+            <StagePopover
+              open={openPanel === 'poses'}
+              anchor={posesAnchor}
+              panelId={posesPanelId}
+              label={s.animations.label}
+              onClose={closePoses}
+            >
+              {MORE_ANIMATIONS.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  className={styles.stageMenuItem}
+                  aria-pressed={animation === item}
+                  onClick={() => {
+                    setAnimation(item);
+                    closePoses(true);
+                  }}
+                >
+                  <span>{s.animations[item]}</span>
+                  {animation === item && <Icon name="check" size={14} />}
+                </button>
+              ))}
+            </StagePopover>
+            <StagePopover
+              open={openPanel === 'options'}
+              anchor={optionsAnchor}
+              panelId={optionsPanelId}
+              label={s.viewOptions}
+              onClose={closeOptions}
+            >
+              <Toggle label={s.layer2} on={layer2} onChange={setLayer2} />
+              <Toggle
+                label={s.nameTag}
+                on={nameTag}
+                disabled={nick === null}
+                onChange={setNameTag}
+              />
+              <Toggle label={s.compare} on={compare} onChange={setCompare} />
+              <Toggle label={s.noMod} on={noMod} onChange={setNoMod} />
+            </StagePopover>
           </div>
           <div className={styles.facts}>
             {noMod ? (

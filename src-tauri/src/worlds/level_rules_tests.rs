@@ -540,6 +540,25 @@ fn a_linked_session_lock_is_in_use_and_not_followed() {
     assert!(in_use(dir.path()));
 }
 
+/// A link the game left for its saves folder: the lock found through it is not
+/// opened, and the world counts as in use.
+#[cfg(unix)]
+#[test]
+fn a_lock_reached_through_a_linked_saves_folder_is_not_opened() {
+    let dir = tempfile::tempdir().unwrap();
+    let outside = dir.path().join("outside");
+    fs::create_dir_all(outside.join("W")).unwrap();
+    fs::write(outside.join("W/level.dat"), gzip(&level(classic(vec![])))).unwrap();
+    fs::write(outside.join("W/session.lock"), "theirs").unwrap();
+    let game = dir.path().join("game");
+    fs::create_dir(&game).unwrap();
+    std::os::unix::fs::symlink(&outside, game.join("saves")).unwrap();
+    let world = game.join("saves/W");
+    assert!(in_use(&world));
+    assert!(set_in(&world, all(Difficulty::Hard, false, false)).is_err());
+    assert!(!outside.join("W/level.dat_old").exists());
+}
+
 #[test]
 fn a_change_from_the_page_takes_only_known_words() {
     let ok: RulesChange =

@@ -144,13 +144,15 @@ impl Plan {
         self.entries.iter().filter(|e| !e.dir).count() as u64
     }
 
-    /// Bytes that are written (linked files take none).
+    /// Bytes that are written (linked files take none). Sizes the game set (a sparse
+    /// file near the largest size) never wrap the sum below what the disk must hold: it
+    /// stops at `u64::MAX`, which no free space check passes.
     fn bytes(&self) -> u64 {
         self.entries
             .iter()
             .filter(|e| !e.dir && e.way == Way::Copy)
-            .map(|e| e.size)
-            .sum()
+            .try_fold(0u64, |sum, e| sum.checked_add(e.size))
+            .unwrap_or(u64::MAX)
     }
 }
 
@@ -314,16 +316,24 @@ pub fn preview(state: &AppState, id: InstanceId) -> LauncherResult<DuplicatePrev
                 }
             }
             (_, true, _) => {}
-            (Part::World, false, _) => found.world_bytes += entry.size,
+            (Part::World, false, _) => {
+                found.world_bytes = found.world_bytes.saturating_add(entry.size);
+            }
             (Part::Screenshot, false, _) => {
                 found.screenshots += 1;
-                found.screenshot_bytes += entry.size;
+                found.screenshot_bytes = found.screenshot_bytes.saturating_add(entry.size);
             }
-            (Part::Other, false, Way::Link) => found.linked_bytes += entry.size,
-            (Part::Other, false, Way::Copy) => found.other_bytes += entry.size,
+            (Part::Other, false, Way::Link) => {
+                found.linked_bytes = found.linked_bytes.saturating_add(entry.size);
+            }
+            (Part::Other, false, Way::Copy) => {
+                found.other_bytes = found.other_bytes.saturating_add(entry.size);
+            }
         }
     }
-    found.other_bytes += own_bytes(&root.instance_dir(id));
+    found.other_bytes = found
+        .other_bytes
+        .saturating_add(own_bytes(&root.instance_dir(id)));
     Ok(found)
 }
 
@@ -334,8 +344,7 @@ fn own_bytes(dir: &Path) -> u64 {
         .chain(["content.lock.json", "install.lock.json"].iter())
         .filter_map(|name| fs::symlink_metadata(dir.join(name)).ok())
         .filter(fs::Metadata::is_file)
-        .map(|m| m.len())
-        .sum()
+        .fold(0u64, |sum, m| sum.saturating_add(m.len()))
 }
 
 /// The new installation's record, from the original's.

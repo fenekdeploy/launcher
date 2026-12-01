@@ -262,6 +262,8 @@ async fn a_review_waits_while_the_service_cannot_take_it() {
         .unwrap()
         .unwrap()
         .path();
+    // The draft holds the review and the linked account: only the player reads it.
+    assert_private(&path);
     let mut pending: Pending = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
     pending.next = Utc::now();
     fs::write(&path, serde_json::to_vec(&pending).unwrap()).unwrap();
@@ -270,7 +272,23 @@ async fn a_review_waits_while_the_service_cannot_take_it() {
     let mine = reviews.mine(&state, &NoAccount, false).await.unwrap();
     assert_eq!((mine.waiting, mine.reviews.len()), (0, 1));
     assert!(mine.reviews[0].account);
+    // The sent reviews' keys delete them on the service: only the player reads them.
+    assert_private(&sent_path(&root));
 }
+
+#[cfg(unix)]
+fn assert_private(path: &std::path::Path) {
+    use std::os::unix::fs::PermissionsExt;
+    assert_eq!(
+        fs::metadata(path).unwrap().permissions().mode() & 0o777,
+        0o600,
+        "{}",
+        path.display()
+    );
+}
+
+#[cfg(not(unix))]
+fn assert_private(_path: &std::path::Path) {}
 
 #[tokio::test]
 async fn junk_drafts_are_refused() {
@@ -462,4 +480,73 @@ async fn the_subject_is_one_short_line() {
     let mut fits = draft(Vec::new());
     fits.subject = Some("ж".repeat(80));
     assert!(reviews.send(&state, &NoAccount, fits, None).await.is_ok());
+}
+
+/// What the game left in its own folder never steers what the logs read: a pipe
+/// in place of latest.log is passed over at once, a link is never followed, and mods/
+/// is counted only where it is the game folder's own.
+#[cfg(unix)]
+#[test]
+fn a_games_links_and_pipes_are_never_read_into_the_logs() {
+    use crate::state::dto::{CreateInstancePayload, MutationRequest};
+    let (_dir, state, reviews, _fake) = setup(201);
+    let id = state
+        .create_instance(MutationRequest {
+            request_id: uuid::Uuid::new_v4().to_string(),
+            payload: CreateInstancePayload {
+                liteloader: false,
+                display_name: "Survival".into(),
+                version_id: "1.21.1".into(),
+                loader: None,
+            },
+        })
+        .unwrap()
+        .id;
+    let root = state.data_root().unwrap();
+    let game = root.game_dir(id);
+    let logs = game.join("logs");
+    fs::create_dir_all(&logs).unwrap();
+    let outside = tempfile::tempdir().unwrap();
+    fs::write(outside.path().join("secret.txt"), "outside words\n").unwrap();
+    fs::write(outside.path().join("a.jar"), "x").unwrap();
+    let names =
+        |found: &Found| -> Vec<String> { found.files.iter().map(|f| f.name.clone()).collect() };
+    let system = |found: &Found| -> String {
+        found
+            .files
+            .iter()
+            .find(|f| f.name == "system.txt")
+            .and_then(|f| f.text.clone())
+            .unwrap()
+    };
+    let instance = id.to_string();
+    // A pipe: a plain open would wait for a writer forever.
+    crate::test_script::fifo(logs.join("latest.log"));
+    let (sent, got) = std::sync::mpsc::channel();
+    std::thread::scope(|scope| {
+        scope.spawn(|| sent.send(reviews.logs(&state, Some(&instance), None, None)));
+        let found = got
+            .recv_timeout(std::time::Duration::from_secs(10))
+            .expect("the logs never wait on a pipe")
+            .unwrap();
+        assert!(!names(&found).contains(&"latest.log".to_owned()));
+    });
+    // A link to a file outside.
+    fs::remove_file(logs.join("latest.log")).unwrap();
+    std::os::unix::fs::symlink(outside.path().join("secret.txt"), logs.join("latest.log")).unwrap();
+    // mods/ as a link to a folder outside.
+    let _ = fs::remove_dir_all(game.join("mods"));
+    std::os::unix::fs::symlink(outside.path(), game.join("mods")).unwrap();
+    let found = reviews.logs(&state, Some(&instance), None, None).unwrap();
+    assert!(!names(&found).contains(&"latest.log".to_owned()));
+    assert!(system(&found).contains("Mods 0\n"), "{}", system(&found));
+    // The game's own latest.log and mods/ are read.
+    fs::remove_file(logs.join("latest.log")).unwrap();
+    fs::write(logs.join("latest.log"), "game line\n").unwrap();
+    fs::remove_file(game.join("mods")).unwrap();
+    fs::create_dir_all(game.join("mods")).unwrap();
+    fs::write(game.join("mods/b.jar"), "x").unwrap();
+    let found = reviews.logs(&state, Some(&instance), None, None).unwrap();
+    assert!(names(&found).contains(&"latest.log".to_owned()));
+    assert!(system(&found).contains("Mods 1\n"));
 }

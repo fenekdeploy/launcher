@@ -1515,7 +1515,74 @@
           "redo": "Tee uudelleen",
           "shade": "Kylläisyys ja kirkkaus",
           "hue": "Värisävy",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Kuvaile vaatteet, hiukset ja asusteet tarkasti, jotta skinistä tulee juuri sellainen kuin haluat.",
+          "describeCape": "Kuvaile viittaa sanoin",
+          "describeCapePlaceholder": "Kerro haluamasi värit, tunnus tai tunnelma – tarkat yksityiskohdat tekevät viitasta näyttävän.",
+          "describeSet": "Kuvaile skiniä ja viittaa sanoin",
+          "describeSetPlaceholder": "Kuvaile asu, värit ja viitan tunnus, niin skinistä ja viitasta tulee yhteensopivat.",
+          "capeExample1": "yötaivas ja kultainen kuunsirppi",
+          "capeExample2": "ritarin tulipunainen lippu, jossa on miekka",
+          "capeExample3": "jäisen sininen viitta, jossa on lumihiutale",
+          "capeExample4": "tumma viitta, jossa on neonaaltoja",
+          "setExample1": "smaragdinvihreä ritari ja viitta, jossa on kilpi",
+          "setExample2": "tähtivelho tummansinisessä viitassa",
+          "setExample3": "syksyinen kettusamoilija ja viitta, jossa on lehti",
+          "setExample4": "valkokultainen kyberlentäjä",
+          "skinAnimation": "Skinin animaatio",
+          "capeAnimation": "Viitan animaatio",
+          "capeAnimations": {
+            "none": "Ei mitään",
+            "twinkle": "Tuike",
+            "shine": "Kiilto",
+            "flame": "Liekki",
+            "wave": "Aalto",
+            "pulse": "Syke"
+          },
+          "modOnlyCape": "HD-tarkkuuden ja viitan animaation näkevät pelaajat, joilla on käynnistimen modi. Muut näkevät viitan 64 pikselin tarkkuudella ilman liikettä.",
+          "modOnlySet": "HD-tarkkuuden ja animaation näkevät pelaajat, joilla on käynnistimen modi. Muut näkevät skinin ja viitan 64 pikselin tarkkuudella ilman liikettä.",
+          "emptyCape": "Kuvaile viittaa tai paina ”Satunnainen”, niin vaihtoehdot ilmestyvät tähän.",
+          "emptySet": "Kuvaile skiniä ja viittaa tai paina ”Satunnainen”, niin yhteensopivat setit ilmestyvät tähän.",
+          "matchCape": "Sovita viitta",
+          "partTarget": "Muokattavana",
+          "tryingCapeText": "Tallenna viitta talteen tai pue se heti yllesi. Molemmissa tapauksissa viitta ladataan palveluun.",
+          "tryingSetText": "Tallenna pari settinä tai pue molemmat heti yllesi. Molemmissa tapauksissa skini ja viitta ladataan palveluun.",
+          "defaultCapeName": "Oma viitta",
+          "defaultSetName": "Oma setti",
+          "capeSections": {
+            "cloth": "Kangas",
+            "emblem": "Tunnus",
+            "finish": "Viimeistely"
+          },
+          "capeGroups": {
+            "background": "Kuvio",
+            "layer0": "Ensimmäinen muoto",
+            "layer1": "Toinen muoto",
+            "emblem": "Tunnus",
+            "place": "Sijainti",
+            "border": "Reunus",
+            "light": "Varjostus",
+            "outline": "Tunnuksen ääriviiva"
+          },
+          "capeColors": {
+            "main": "Kangas",
+            "second": "Kuvio",
+            "trim": "Reunus",
+            "mark": "Tunnus"
+          },
+          "capePlaces": {
+            "top": "Ylhäällä",
+            "middle": "Keskellä",
+            "bottom": "Alhaalla"
+          },
+          "capeLights": {
+            "0": "Tasainen",
+            "1": "Pehmeä",
+            "2": "Keskitaso",
+            "3": "Syvä"
+          },
+          "capeOutlineOn": "Päällä",
+          "capeOutlineOff": "Pois"
         },
         "editor": {
           "title": "Skinieditori",
@@ -1690,7 +1757,7 @@
           "worn": "Skini on nyt käytössä Minecraftissa. Kaikki pelaajat näkevät sen kaikilla palvelimilla.",
           "wornOn": "Skini on nyt käytössä Minecraftissa tilillä {name}. Kaikki pelaajat näkevät sen kaikilla palvelimilla.",
           "wornEverywhere": "Skini on nyt käytössä käynnistimessä ja Minecraftissa.",
-          "smaller": "Minecraft käyttää 64 × 64 -skinejä, joten sinne lähetetään kopio ensimmäisestä ruudusta.",
+          "smaller": "Minecraft hyväksyy vain 64 × 64 -skinejä, joten sinne lähetetään pienennetty kopio ensimmäisestä ruudusta.",
           "account": "Microsoft-tili",
           "skin": "Skini",
           "now": "Nyt Minecraftissa",
@@ -1934,7 +2001,6 @@
         "create": "Luo ja lataa",
         "creating": "Luodaan…",
         "allSettings": "Kaikki asetukset",
-        "quickTitle": "Tai ilman asetuksia",
         "latest": "Minecraft {version}",
         "latestText": "Uusin julkaisu ilman modeja",
         "play": "Pelaa",
@@ -2329,7 +2395,9 @@
           "elsewhere": "Pelaa toisessa asennuksessa",
           "delete": "Poista",
           "rename": "Nimeä uudelleen",
-          "datapacks": "Datapaketit"
+          "datapacks": "Datapaketit",
+          "syncOff": "Säilytä vain tällä laitteella",
+          "syncOn": "Synkronoi taas"
         },
         "copyName": "{name} (kopio)",
         "copied": "Kopio ”{name}” on valmis.",
@@ -2431,7 +2499,17 @@
             "fireSpread": "Tuli leviää",
             "immediateRespawn": "Välitön uudelleensyntyminen"
           }
-        }
+        },
+        "sync": {
+          "cloud": "pilvessä",
+          "sending": "lähetetään",
+          "waiting": "odottaa lähetystä",
+          "hereOnly": "vain tällä laitteella",
+          "copy": "kopio laitteelta {device}",
+          "copyElsewhere": "kopio toiselta laitteelta"
+        },
+        "syncOff": "{name} säilyy vain tällä laitteella. Pilvessä oleva kopio säilyy siellä.",
+        "syncOn": "{name} synkronoidaan taas."
       },
       "graphicsByPack": "Modipaketin tekijän määrittämä",
       "addNote": "Lisää muistiinpano",
@@ -3082,8 +3160,8 @@
       "addBody": "Steam-kirjaston ”Muut kuin Steam-pelit” -osioon ilmestyy kansikuvallinen ruutu. Siitä peli käynnistyy suoraan. Kun suljet pelin, myös käynnistin sulkeutuu.",
       "addLauncherBody": "Steam-kirjaston ”Muut kuin Steam-pelit” -osioon ilmestyy kansikuvallinen ruutu. Siitä avautuvaa käynnistintä voi käyttää peliohjaimella.",
       "removeBody": "Vain ruutu ja sen kansikuva poistetaan. Asennus säilyy.",
-      "steamOpen": "Steam on auki. Luettelon tallentamiseksi Steam sulkeutuu muutamaksi sekunniksi ja avautuu sitten itsestään uudelleen.",
-      "steamOpenMac": "Sulje ensin Steam: auki ollessaan se kirjoittaa oman luettelonsa uudelleen.",
+      "steamOpen": "Steam käynnistyy nopeasti uudelleen kirjaston päivittämiseksi.",
+      "steamOpenMac": "Sulje ensin Steam, muuten muutos ei tallennu.",
       "closeAndAdd": "Sulje Steam ja lisää",
       "closeAndRemove": "Sulje Steam ja poista",
       "working": "Lisätään…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "Luodaan ensimmäisen raportin yhteydessä",
       "newInstallId": "Luo uusi tunniste",
       "newInstallIdHint": "Tämä satunnainen tunniste yhdistää saman tietokoneen raportit. Uudella tunnisteella raporttihistoria alkaa alusta.",
+      "worldsRelayOnly": "Yhdistä vain välityspalvelimen kautta",
+      "worldsRelayOnlyHint": "Muut pelaajat eivät näe tietokoneesi osoitetta. Välityspalvelin (oma palvelimemme) näkee molempien tietokoneiden osoitteet ja siirretyn tiedon määrän, mutta ei itse peliä, sillä pelitiedot on salattu. Pelissä voi olla enemmän viivettä. Asetus tulee voimaan, kun seuraavan kerran avaat maailman tai liityt maailmaan.",
       "discordTitle": "Discord-tila",
       "discord": "Näytä peli Discordissa",
       "discordHint": "Kun pelaat, Discord-kaverisi näkevät Minecraft-version, peliaikasi ja Lataa käynnistin -painikkeen. Discord saa tiedot suoraan tietokoneeltasi, joten palvelimillemme ei lähetetä mitään.",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "Yksityisyysasetukset"
       },
       "discordAdvancement": "Näytä viimeisin edistysaskel",
-      "discordAdvancementHint": "Kun saat edistysaskeleen, tilassasi näkyy pelin alla 10 minuutin ajan rivi, kuten ”Viimeisin: Timantteja!”."
+      "discordAdvancementHint": "Kun saat edistysaskeleen, tilassasi näkyy pelin alla 10 minuutin ajan rivi, kuten ”Viimeisin: Timantteja!”.",
+      "worldsTitle": "Maailmat kavereiden kanssa"
     },
     "storage": {
       "issuesTitle": "Tallennustilan ilmoitukset"
@@ -5371,7 +5452,6 @@
         "title": "{room} on auki",
         "players": "{count, plural, =0 {Kukaan ei vielä pelaa} one {# pelaaja: {names}} other {# pelaajaa: {names}}}",
         "health": "{tps} TPS (yksi pelitikki kestää {ms} ms)",
-        "memory": "Palvelimen muisti: {used} (maailmalle varattu {max})",
         "behind": "{count, plural, one {Palvelin jäi jälkeen # kerran viimeisten 10 minuutin aikana} other {Palvelin jäi jälkeen # kertaa viimeisten 10 minuutin aikana}}",
         "phases": {
           "starting": "Käynnistyy",
@@ -5415,7 +5495,8 @@
           "restored": "Maailma palautettiin varmuuskopiosta. Avaa se uudelleen painamalla Pelaa.",
           "disabled": "Modi ”{mod}” on poistettu käytöstä palvelimella. Avaa maailma uudelleen painamalla Pelaa.",
           "sent": "Raportti lähetetty. Kiitos!"
-        }
+        },
+        "memory": "Muisti: {used}/{max}"
       },
       "guest": {
         "title": "Huoneessa {room}",
@@ -5495,13 +5576,11 @@
         "fromInstallation": "{version}, asennuksesta",
         "noVersion": "Ei asennusta",
         "modSource": "{name} · {game}",
-        "modsNote": "Maailma käyttää tämän asennuksen modeja ja niiden asetuksia. Palvelin käyttää vain tarvitsemiaan modeja, joten vain pelaajan pelissä toimivat modit, kuten Sodium, jätetään pois. Jokaisen modin on oltava luettelossa.",
         "version": "Minecraft-versio",
         "snapshots": "Näytä kehittäjäversiot",
         "snapshotsNote": "Kehittäjäversiot ovat testiversioita: ne muuttuvat viikoittain ja voivat vahingoittaa maailmaa. Kehittäjäversiolla luotu maailma ei avaudu vanhemmassa versiossa, ja kaverisi tarvitsevat täsmälleen saman kehittäjäversion.",
         "special": "Näytä erikoisversiot",
         "specialGroup": "Erikoisversiot",
-        "specialNote": "Erikoisversioita ei ole Mojangin listalla. Niihin kuuluu aprilliversioita, Combat Test -versioita, kokeellisia kehittäjäversioita ja varhaisia versioita. Käynnistin lataa ne omalta palvelimeltaan. Tällaisella versiolla luotu maailma avautuu vain siinä versiossa, ja kaverisi tarvitsevat täsmälleen saman version.",
         "gameMode": "Pelimuoto",
         "modes": {
           "survival": "Selviytyminen",
@@ -5530,7 +5609,10 @@
         "eula": "Hyväksyn Minecraftin käyttöoikeussopimuksen",
         "submit": "Luo",
         "creating": "Luodaan…",
-        "keptHint": "Maailma tallennetaan tälle tietokoneelle. Kaverit voivat liittyä siihen, kun se on avoinna tässä käynnistimessä."
+        "keptHint": "Maailma tallennetaan tälle tietokoneelle. Kaverit voivat liittyä siihen, kun se on avoinna tässä käynnistimessä.",
+        "moreSettings": "Lisää asetuksia",
+        "modsNote": "Maailma käyttää tämän asennuksen modeja ja niiden asetuksia.",
+        "specialNote": "Erikoisversiot ovat tavallisesta poikkeavia Minecraft-julkaisuja, kuten aprillipäivän versiot. Kaverisi tarvitsevat täsmälleen saman version."
       },
       "code": {
         "label": "Kutsukoodi tai -linkki",
@@ -5650,14 +5732,6 @@
         "added": "Lisätty {date}",
         "revoke": "Kirjaudu ulos",
         "confirm": "Kirjataanko {name} ulos?"
-      },
-      "privacy": {
-        "title": "Yksityisyys",
-        "short": "Vain välityspalvelimen kautta: kaverit eivät näe tietokoneesi osoitetta.",
-        "more": "Lisää",
-        "less": "Vähemmän",
-        "relayOnly": "Yhdistä vain välityspalvelimen kautta",
-        "relayOnlyHint": "Muut pelaajat eivät näe tietokoneesi osoitetta. Välityspalvelin (oma palvelimemme) näkee molempien tietokoneiden osoitteet ja siirretyn tiedon määrän, mutta ei itse peliä, sillä pelitiedot on salattu. Pelissä voi olla enemmän viivettä. Asetus tulee voimaan, kun seuraavan kerran avaat maailman tai liityt maailmaan."
       },
       "state": {
         "label": "Maailman tila"
@@ -5915,7 +5989,9 @@
         "phoneLimit": "Enintään {count, plural, one {# kaveri} other {# kaveria}} kerrallaan: puhelin pyörittää sekä maailmaa että peliäsi, joten se kuumenee enemmän ja akku kuluu nopeammin.",
         "phoneWeakTitle": "Tämä puhelin ei jaksa pyörittää maailmaa kavereille",
         "phoneWeakHint": "Palvelin ja peli toimivat yhdessä liian hitaasti tällä puhelimella. Kaverisi voivat sen sijaan kutsua sinut omaan maailmaansa."
-      }
+      },
+      "openCount": "Auki · {online}/{max}",
+      "playingCount": "{online}/{max}"
     },
     "advancements": {
       "title": "Saavutukset",
@@ -6337,7 +6413,7 @@
         "joinOnSite": "Sivustolla",
         "joinInLauncher": "Käynnistimessä",
         "joinPage": "Palvelinsivu avattu",
-        "joinPageLaunch": "Painanut ”Avaa käynnistin”",
+        "joinPageLaunch": "Painettiin ”Avaa käynnistin”",
         "joinPageDownload": "Painanut ”Lataa”",
         "joinAsked": "Nähnyt liittymisikkunan",
         "joinInstalled": "Asentanut modipaketin",
@@ -6651,7 +6727,6 @@
       "readyBody": "Päivitys on ladattu ja tarkistettu. Se asennetaan, kun suljet käynnistimen. Voit myös käynnistää käynnistimen uudelleen nyt ja asentaa päivityksen heti.",
       "readyShort": "Ladattu. Asennetaan, kun suljet käynnistimen.",
       "restartNow": "Käynnistä uudelleen",
-      "readyBodyPhone": "Päivitys on ladattu ja tarkistettu. Paina ”Asenna”. Android pyytää vahvistamaan asennuksen ja ensimmäisellä kerralla myös antamaan käynnistimelle luvan asentaa sovelluksia.",
       "readyShortPhone": "Ladattu. Asennetaan, kun painat ”Asenna”.",
       "install": "Asenna",
       "later": "Kun suljen käynnistimen",
@@ -6686,7 +6761,8 @@
           "available": "Versio {version} on saatavilla.",
           "downloading": "Ladataan versiota {version}…",
           "ready": "Versio {version} on ladattu ja asennetaan, kun suljet käynnistimen.",
-          "failed": "Viimeisimmän päivityksen asennus epäonnistui."
+          "failed": "Viimeisimmän päivityksen asennus epäonnistui.",
+          "readyPhone": "Versio {version} on ladattu. Asenna se painamalla ”Asenna”."
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "Versio {failed} ei käynnistynyt oikein, joten käynnistin palasi versioon {version}. Asetuksesi ovat samat kuin ennen päivitystä. Versiota {failed} ei asenneta uudelleen, mutta korjattu versio asennetaan.",
       "notesLead": "Uutta:",
-      "notesLabel": "Uutta tässä versiossa"
+      "notesLabel": "Uutta tässä versiossa",
+      "availableBodyPhone": "Lataa päivitys nyt ja paina sitten ”Asenna”.",
+      "sheet": {
+        "title": "Versio {version} on julkaistu",
+        "help": "Android tarkistaa, että päivitys on varmasti meiltä, ja pyytää sinua vahvistamaan asennuksen. Asennuksesi, maailmasi ja asetuksesi säilyvät ennallaan.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "ladattu",
+        "update": "Päivitä",
+        "later": "Myöhemmin",
+        "hide": "Piilota",
+        "downloadingOf": "Ladataan… {done} / {total}",
+        "allowTitle": "Salli asennus",
+        "allowSwitch": "Salli tästä lähteestä",
+        "allowBody": "Android kysyy tätä vain kerran. Laita kytkin päälle ja palaa takaisin. Päivitys jatkuu automaattisesti.",
+        "openSettings": "Avaa asetukset"
+      }
     },
     "downloads": {
       "title": "Lataukset",
@@ -8332,23 +8423,57 @@
       "cloudWorlds": "Maailmoja",
       "cloudFolder": "Maailmat tallennetaan OneDriven ”Sovellukset/{app}”-kansioon. Käynnistin ei näe muita tiedostojasi.",
       "pickTitle": "Maailmojen tallennuspaikka",
-      "pickText": "Selain avautuu. Käynnistin pyytää käyttöoikeutta vain omaan kansioonsa, ei kaikkiin tiedostoihisi.",
-      "pickOneDriveHint": "Microsoft-tilisi, sama kuin Minecraftissa. 5 Gt maksutta",
       "pickGoogle": "Google Drive",
-      "pickGoogleHint": "Tulossa pian. Google-tilisi, kuten Android-puhelimessa. 15 Gt maksutta kaikille Google-palveluille yhteensä",
       "pickNone": "Ei pilvipalvelua",
       "pickNoneHint": "Jokaisella laitteella on omat maailmansa",
-      "connect": "Yhdistä",
       "done": "Valmis",
-      "waitTitle": "Kirjaudu selaimessa",
-      "waitText": "Kirjaudu Microsoft-tilillesi ja anna käynnistimelle käyttöoikeus sen kansioon. Tämä ikkuna sulkeutuu automaattisesti.",
-      "reopen": "Avaa selain uudelleen",
+      "cloudFolderGoogle": "Maailmat tallennetaan käynnistimen piilotettuun kansioon Google Drivessa. Käynnistin ei näe muita tiedostojasi.",
       "cloudProblem": {
-        "declined": "OneDrivea ei yhdistetty, koska käyttöoikeutta ei annettu selaimessa.",
-        "unavailable": "Tämä käynnistimen versio ei voi yhdistää OneDriveen.",
-        "later": "Microsoft ei vastannut. Yritä hetken kuluttua uudelleen.",
-        "cloud_signed_out": "Yhdistä OneDrive uudelleen, jotta maailmojesi synkronointi jatkuu.",
-        "cloud_full": "OneDrivesi on täynnä. Vapauta sieltä tilaa, niin maailmasi synkronoituvat taas."
+        "declined": "Pilvipalvelua {cloud} ei yhdistetty, koska käyttölupaa ei annettu selaimessa.",
+        "unavailable": "Tämä käynnistimen versio ei voi yhdistää pilvipalveluun {cloud}.",
+        "later": "{cloud} ei vastaa. Yritä hetken kuluttua uudelleen.",
+        "cloud_signed_out": "Yhdistä pilvipalveluun {cloud} uudelleen, jotta maailmojen synkronointi jatkuu.",
+        "cloud_full": "Pilvipalvelun {cloud} tallennustila on täynnä. Vapauta sieltä tilaa, niin maailmojen synkronointi jatkuu.",
+        "in_onedrive": "Maailmasi ovat OneDrivessa. Yhdistä OneDriveen myös tällä laitteella, jotta maailmat synkronoituvat.",
+        "in_google": "Maailmasi ovat Google Drivessa. Yhdistä Google Driveen myös tällä laitteella, jotta maailmat synkronoituvat."
+      },
+      "pickText": "Käynnistin näkee pilvipalvelussa vain oman kansionsa, ei muita tiedostojasi.",
+      "pickOneDriveAccount": "Microsoft-tilisi, kuten Minecraftissa",
+      "pickOneDriveFree": "5 Gt ilmaiseksi",
+      "pickGoogleAccount": "Google-tilisi, kuten Android-puhelimessa",
+      "pickGoogleFree": "15 Gt ilmaiseksi",
+      "connectTo": "Yhdistä {cloud}",
+      "waitTitle": "Kirjaudu {cloud}-palveluun",
+      "waitSignIn": "Kirjaudu {account}-tilillesi selaimessa",
+      "waitAllow": "Anna käynnistimen käyttää omaa kansiotaan",
+      "waitClose": "Tämä ikkuna sulkeutuu itsestään, kun kaikki on valmista.",
+      "reopen": "Avaa uudelleen",
+      "cloudList": "Maailmat pilvessä",
+      "cloudFrom": "laitteelta {device}",
+      "cloudBring": "Lataa",
+      "cloudHere": "Tällä laitteella",
+      "moveTo": "Siirrä {cloud}-palveluun",
+      "moveTitle": "Siirretäänkö maailmasi {cloud}-palveluun?",
+      "moveFacts": "{count, plural, one {# maailma} other {# maailmaa}} · {size}",
+      "moveSignIn": "Kirjaudu {from}-palveluun selaimessa",
+      "moveWorlds": "Maailmasi siirretään {cloud}-palveluun",
+      "moveDevices": "Kirjaudu muilla laitteillasi {cloud}-palveluun",
+      "moveKeeps": "Kopiot säilyvät {from}-palvelussa, kunnes poistat ne itse.",
+      "moveWaitTitle": "Kirjaudu {from}-palveluun",
+      "moveWait": "Selain on avattu. Käynnistin jatkaa automaattisesti, kun olet kirjautunut.",
+      "moveRunningTitle": "Siirretään maailmoja",
+      "moveCount": "{done} / {count}",
+      "moveEmpty": "Ei vielä maailmoja",
+      "moveDoneTitle": "Valmista",
+      "moveDone": "{count, plural, one {# maailma on nyt siirretty} other {# maailmaa on nyt siirretty}} {cloud}-palveluun.",
+      "moveHide": "Piilota",
+      "moveClose": "Valmis",
+      "move": "Siirrä",
+      "moveShow": "Siirretään maailmoja · {percent} %",
+      "transfer": {
+        "up": "Lähetetään maailmoja pilvipalveluun {cloud}",
+        "down": "Ladataan maailmoja pilvipalvelusta {cloud}",
+        "move": "Siirretään maailmoja pilvipalveluun {cloud}"
       }
     },
     "helpTip": "Selitys",
@@ -8405,7 +8530,7 @@
         "dutyGaveUp": "Maailma ”{name}” suljettiin: sen palvelin kaatui liian usein. Maailma on tallennettu.",
         "dutyNotStarted": "Maailma ”{name}” suljettiin: sen palvelin kaatui eikä käynnistynyt uudelleen.",
         "dutyWoken": "{by} herättää maailmaa ”{name}”: maailma avautuu.",
-        "dutyNotWoken": "{by} haluaa liittyä maailmaan ”{name}”, mutta se ei avautunut. Avaa se käynnistimessä."
+        "dutyNotWoken": "{by} haluaa liittyä maailmaan ”{name}”, mutta se ei avautunut. Avatkaa se käynnistimessä."
       },
       "feed": {
         "startsIn": "Alkaa {minutes} min kuluttua",
@@ -8924,7 +9049,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "Yksi näistä modiryhmistä ei ole vielä valmis tälle Minecraft-versiolle. Valitse toinen.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "Yhtä näistä modeista ei enää ole luettelossa. Yritä myöhemmin uudelleen tai valitse toiset modiryhmät.",
     "One of the file names in this installation isn’t allowed.": "Yhden tämän asennuksen tiedoston nimi ei ole sallittu.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "OneDriveen ei yhdistetty: kirjautuminen hylättiin.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Vain Forge ja Cleanroom Minecraft-versiossa 1.12.2 tai Forge lwjgl3ifyn kanssa ja ilman sitä Minecraft-versiossa 1.7.10 voidaan vaihtaa keskenään.",
     "You can only make a new installation from a backup of a whole installation.": "Vain koko asennuksen varmuuskopiosta voi luoda uuden asennuksen.",
     "Only phones have their own Java versions.": "Vain puhelimella on omat Java-versionsa.",
@@ -9381,7 +9505,6 @@
     "This backup is too old to become a new installation.": "Tämä varmuuskopio on liian vanha uuden asennuksen luomiseen.",
     "This backup doesn’t exist anymore.": "Tätä varmuuskopiota ei enää ole.",
     "This block can’t be added to this installation.": "Tätä modiryhmää ei voi lisätä tähän asennukseen.",
-    "This build of the launcher can’t sign in to Microsoft.": "Tällä käynnistimen koontiversiolla ei voi kirjautua Microsoft-tilille.",
     "This change to your favourites can’t be made.": "Tätä muutosta suosikkeihin ei voi tehdä.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Tämä lapsen tili on lisättävä Microsoft-perheryhmään tai vanhemman on sallittava verkkopelaaminen.",
     "This code has expired. Show a new one on the computer.": "Tämä koodi ei ole enää voimassa. Näytä uusi koodi tietokoneella.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "Kirjoitetaan varmuuskopiota",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Tämä Java on asennuksen kansiossa, jossa peli voi muuttaa sitä. Valitse Java toisesta sijainnista.",
     "This Java wasn’t started.": "Tätä Javaa ei käynnistetty.",
-    "Write a few words first.": "Kirjoittakaa ensin muutama sana."
+    "Write a few words first.": "Kirjoittakaa ensin muutama sana.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Pilvipalvelua ei voitu yhdistää: kirjautuminen hylättiin.",
+    "The cloud didn’t finish signing you in.": "Pilvipalveluun kirjautuminen jäi kesken.",
+    "This build of the launcher can’t connect this cloud.": "Tämä käynnistimen koontiversio ei voi yhdistää tähän pilvipalveluun.",
+    "Sync doesn’t know this world.": "Synkronointi ei tunnista tätä maailmaa."
   }
 }

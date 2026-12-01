@@ -2,8 +2,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
-  padding: 0.125rem 0.5rem;
-  border-radius: var(--radius-pill);
+  padding: 0.125rem 2px;
+  border-radius: 0;
   font-size: var(--font-size-xs);
   font-weight: 600;
   line-height: 1.4;
@@ -19,9 +19,16 @@
   background: currentcolor;
 }
 
+/* Dotless badges keep a soft 4px surface behind the label. */
+.bare {
+  padding: 0.125rem 0.45rem;
+  border-radius: var(--radius-xs);
+}
+
 /* A kind's name: larger, no dot, and a long name wraps. */
 .chip {
   padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-xs);
   font-size: var(--font-size-sm);
   font-weight: 500;
   white-space: normal;
@@ -33,8 +40,12 @@
 }
 
 .neutral {
-  background: var(--color-neutral-bg);
   color: var(--color-neutral-text);
+}
+
+.neutral.chip,
+.neutral.bare {
+  background: var(--color-neutral-bg);
 }
 
 .neutral::before {
@@ -42,16 +53,28 @@
 }
 
 .success {
-  background: var(--color-success-bg);
   color: var(--color-success-text);
 }
 
+.success.chip,
+.success.bare {
+  background: var(--color-success-bg);
+}
+
 .warning {
-  background: var(--color-warning-bg);
   color: var(--color-warning-text);
 }
 
+.warning.chip,
+.warning.bare {
+  background: var(--color-warning-bg);
+}
+
 .danger {
-  background: var(--color-danger-bg);
   color: var(--color-danger-text);
+}
+
+.danger.chip,
+.danger.bare {
+  background: var(--color-danger-bg);
 }

@@ -13,6 +13,9 @@ fn main() {
     println!("cargo:rerun-if-env-changed=LAUNCHER_SKINS_URL");
     // The Discord application of the game status; without it no status is sent.
     println!("cargo:rerun-if-env-changed=LAUNCHER_DISCORD_APP_ID");
+    // The Google Drive sign-in's Desktop app; without it no Google Drive.
+    println!("cargo:rerun-if-env-changed=LAUNCHER_GOOGLE_CLIENT_ID");
+    println!("cargo:rerun-if-env-changed=LAUNCHER_GOOGLE_CLIENT_SECRET");
 
     // The development repository holds the services beside the launcher; the public one
     // (publish/allow.txt) only the launcher and the mods. Tests that check the launcher
@@ -251,6 +254,9 @@ fn main() {
         "sync_cloud_reopen",
         "sync_cloud_cancel",
         "sync_cloud_disconnect",
+        "sync_cloud_move",
+        "sync_world_keep_here",
+        "sync_world_bring",
         "mc_friends_state",
         "mc_friends_open",
         "mc_friends_choose",

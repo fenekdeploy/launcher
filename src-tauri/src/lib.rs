@@ -880,8 +880,9 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         update::Updates::after_start(&app.state::<AppState>());
         let handle = app.handle().clone();
         tauri::async_runtime::spawn(async move {
-            // Let the start settle (network check, catalog) first.
-            tokio::time::sleep(std::time::Duration::from_secs(30)).await;
+            // Let the start settle (network check, catalog) first; a phone with a
+            // downloaded update offers it almost at once.
+            tokio::time::sleep(update::Updates::first_wait(&handle.state::<AppState>())).await;
             loop {
                 handle.state::<AppState>().wait_until_loud().await;
                 updates.check(&handle, false).await;
@@ -1560,6 +1561,14 @@ pub fn run() {
                 .state::<LifecycleController>()
                 .show_main_window(handle);
         }
+        // Back to the launcher on a phone: a launcher update goes on or is checked again.
+        #[cfg(mobile)]
+        RunEvent::WindowEvent {
+            event: tauri::WindowEvent::Resumed,
+            ..
+        } => {
+            handle.state::<Arc<update::Updates>>().resumed(handle);
+        }
         // Write the last counted traffic before the process ends.
         RunEvent::Exit => {
             // The main window's place, if the launcher ends with it open.
@@ -1853,6 +1862,9 @@ fn every_command<R: tauri::Runtime>()
         commands::account_sync::sync_cloud_reopen,
         commands::account_sync::sync_cloud_cancel,
         commands::account_sync::sync_cloud_disconnect,
+        commands::account_sync::sync_cloud_move,
+        commands::account_sync::sync_world_keep_here,
+        commands::account_sync::sync_world_bring,
         commands::mc_friends::mc_friends_state,
         commands::mc_friends::mc_friends_open,
         commands::mc_friends::mc_friends_choose,
@@ -2016,6 +2028,12 @@ fn every_command<R: tauri::Runtime>()
         commands::skins_create_finish,
         commands::skins_create_choices,
         commands::skins_create_take,
+        commands::skins_create_cape_random,
+        commands::skins_create_cape_similar,
+        commands::skins_create_cape_for_skin,
+        commands::skins_create_cape_draw,
+        commands::skins_create_cape_choices,
+        commands::skins_create_cape_take,
         commands::skins_create_state,
         commands::skins_create_ask,
         commands::skins_create_result,

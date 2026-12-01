@@ -172,6 +172,83 @@ class ChatGuardTest {
     }
 
     @Test
+    void marks_drawn_on_a_letter_never_split_a_word() {
+        String hidden = "[\u0441\u0441\u044b\u043b\u043a\u0430 \u0441\u043a\u0440\u044b\u0442\u0430]";
+        assertEquals("****", check("f\uFE0Fuck").text);
+        assertEquals("****", check("f\u180Buck").text);
+        assertEquals("****", check("fu\uDB40\uDD00ck").text);
+        assertEquals("****", check("f\u0301uck").text);
+        assertEquals(hidden, check("evil.c\uFE0Fom").text);
+        assertEquals(ChatGuard.Kind.HIDDEN, check("free rob\uFE0Fux").kind);
+        // A line with nothing to change keeps its marks.
+        for (String line : new String[] {"\u2764\uFE0F ok", "cafe\u0301 \u043f\u0440\u0438\u0432\u0435\u0301\u0442"}) {
+            ChatGuard.Result kept = check(line);
+            assertEquals(ChatGuard.Kind.KEPT, kept.kind);
+            assertEquals(line, kept.text);
+        }
+    }
+
+    @Test
+    void look_alike_letters_of_the_other_alphabet_in_a_latin_word_read_as_latin() {
+        assertEquals("****", check("fu\u0441k").text);
+        assertEquals("****", check("sh\u0456t").text);
+        assertEquals(ChatGuard.Kind.HIDDEN, check("fr3e r\u043Ebux").kind);
+        // Words written only in the other alphabet stay as they are.
+        assertEquals(ChatGuard.Kind.KEPT, check("\u0441\u043e\u043a \u0438 \u0441\u0443\u043f").kind);
+        assertEquals(ChatGuard.Kind.KEPT, check("\u0433\u043e \u043a\u043e \u043c\u043d\u0435 \u043d\u0430 \u0431\u0430\u0437\u0443").kind);
+    }
+
+    @Test
+    void a_link_is_found_whatever_stands_around_its_name() {
+        String hidden = "[\u0441\u0441\u044b\u043b\u043a\u0430 \u0441\u043a\u0440\u044b\u0442\u0430]";
+        for (String line : new String[] {"link:discord.gg/abc", "//evil.com", "evil.com./a", "{evil.com}", "evil.com\\a"}) {
+            assertEquals(hidden, check(line).text, line);
+        }
+        for (String line : new String[] {"e.g.", "v1.2", "node.js", "and/or", "12:30"}) {
+            assertEquals(ChatGuard.Kind.KEPT, check(line).kind, line);
+        }
+    }
+
+    @Test
+    void letters_spaced_out_inside_brackets_or_quotes_are_joined() {
+        assertEquals("(* * * *)", check("(f u c k)").text);
+        assertEquals("(*******)", check("(f.u.c.k)").text);
+        assertEquals("\"* * * *\"", check("\"f u c k\"").text);
+        assertEquals(ChatGuard.Kind.KEPT, check("(a b c)").kind);
+    }
+
+    @Test
+    void letters_spaced_out_by_any_kind_of_space_are_joined() {
+        for (String gap : new String[] {"\u00a0", "\u202f", "\u2002", "\u3000", "\u2800", ",", "+", "/"}) {
+            String line = "f" + gap + "u" + gap + "c" + gap + "k";
+            assertEquals(ChatGuard.Kind.CHANGED, check(line).kind, line);
+        }
+        assertEquals(ChatGuard.Kind.HIDDEN, check("free\u2800robux").kind);
+        assertEquals(ChatGuard.Kind.KEPT, check("a\u00a0b\u00a0c").kind);
+    }
+
+    /** A line read piece by piece, as the game draws each piece of a line on its own. */
+    static ChatGuard.Result pieces(String... pieces) {
+        StringBuilder b = new StringBuilder();
+        for (String piece : pieces) {
+            b.append(ChatGuard.visible(piece));
+        }
+        return check(b.toString());
+    }
+
+    @Test
+    void a_colour_sign_at_a_piece_s_end_never_takes_the_next_piece_s_letter() {
+        String hidden = "[\u0441\u0441\u044b\u043b\u043a\u0430 \u0441\u043a\u0440\u044b\u0442\u0430]";
+        assertEquals("****", pieces("\u00a7", "fuck").text);
+        assertEquals(hidden, pieces("https:", "\u00a7", "//evil.", "\u00a7", "com").text);
+        assertEquals(ChatGuard.Kind.HIDDEN, pieces("free\u00a7", " robux").kind);
+        assertEquals(ChatGuard.Kind.KEPT, pieces("\u00a7chello", " there").kind);
+        // Text whose pieces cannot be told apart reads a sign alone.
+        assertEquals("fuck", ChatGuard.visible("\u00a7fuck", false));
+        assertEquals("cfuck", ChatGuard.visible("\u00a7cfuck", false));
+    }
+
+    @Test
     void only_lines_people_wrote_are_chat() {
         assertTrue(ChatGuard.chatKey("chat.type.text"));
         assertTrue(ChatGuard.chatKey("commands.message.display.incoming"));

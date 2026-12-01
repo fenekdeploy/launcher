@@ -1515,7 +1515,74 @@
           "redo": "重做",
           "shade": "饱和度和亮度",
           "hue": "色相",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "请详细描述服装、发型或配饰，让生成的皮肤更符合您的想法。",
+          "describeCape": "用文字描述披风",
+          "describeCapePlaceholder": "说说想要的颜色、图案或氛围，细节越鲜明，披风就越出彩。",
+          "describeSet": "用文字描述皮肤和披风",
+          "describeSetPlaceholder": "描述服装、配色和披风上的图案，打造风格统一的皮肤和披风。",
+          "capeExample1": "午夜星空中的金色弯月",
+          "capeExample2": "绘有长剑的鲜红骑士旗帜",
+          "capeExample3": "带雪花图案的冰蓝色披风",
+          "capeExample4": "带霓虹波纹的深色披风",
+          "setExample1": "翡翠骑士，搭配盾牌图案披风",
+          "setExample2": "身披深蓝披风的星光法师",
+          "setExample3": "秋日狐狸游侠，搭配树叶图案披风",
+          "setExample4": "白金配色的赛博飞行员",
+          "skinAnimation": "皮肤动画",
+          "capeAnimation": "披风动画",
+          "capeAnimations": {
+            "none": "无",
+            "twinkle": "闪烁",
+            "shine": "流光",
+            "flame": "火焰",
+            "wave": "波浪",
+            "pulse": "脉动"
+          },
+          "modOnlyCape": "安装了启动器模组的玩家能看到高清效果和披风动画。其他玩家看到的是 64 分辨率的静态披风。",
+          "modOnlySet": "安装了启动器模组的玩家能看到高清效果和动画。其他玩家看到的是 64 分辨率的静态皮肤和披风。",
+          "emptyCape": "描述披风或点击“随机”，这里就会显示生成的方案。",
+          "emptySet": "描述皮肤和披风或点击“随机”，这里就会显示搭配好的套装。",
+          "matchCape": "搭配披风",
+          "partTarget": "编辑对象",
+          "tryingCapeText": "可以保存下来，也可以直接穿戴。两种方式都会上传披风。",
+          "tryingSetText": "可以将皮肤和披风保存为套装，也可以直接一起穿戴。两种方式都会上传皮肤和披风。",
+          "defaultCapeName": "我的披风",
+          "defaultSetName": "我的套装",
+          "capeSections": {
+            "cloth": "布料",
+            "emblem": "徽记",
+            "finish": "修饰"
+          },
+          "capeGroups": {
+            "background": "花纹",
+            "layer0": "第一层图形",
+            "layer1": "第二层图形",
+            "emblem": "徽记",
+            "place": "位置",
+            "border": "边框",
+            "light": "明暗",
+            "outline": "徽记描边"
+          },
+          "capeColors": {
+            "main": "布料",
+            "second": "花纹",
+            "trim": "边框",
+            "mark": "徽记"
+          },
+          "capePlaces": {
+            "top": "顶部",
+            "middle": "居中",
+            "bottom": "底部"
+          },
+          "capeLights": {
+            "0": "平面",
+            "1": "柔和",
+            "2": "适中",
+            "3": "深邃"
+          },
+          "capeOutlineOn": "开",
+          "capeOutlineOff": "关"
         },
         "editor": {
           "title": "皮肤编辑器",
@@ -1690,7 +1757,7 @@
           "worn": "已在 Minecraft 中穿上此皮肤。在任何服务器上，所有玩家都能看到。",
           "wornOn": "已为账户 {name} 在 Minecraft 中穿上此皮肤。在任何服务器上，所有玩家都能看到。",
           "wornEverywhere": "已在启动器和 Minecraft 中穿上此皮肤。",
-          "smaller": "Minecraft 只接受 64 × 64 的皮肤，因此会发送第一帧的副本。",
+          "smaller": "Minecraft 只接受 64 × 64 的皮肤，因此会发送第一帧缩小后的副本。",
           "account": "Microsoft 账户",
           "skin": "皮肤",
           "now": "Minecraft 当前皮肤",
@@ -1934,7 +2001,6 @@
         "create": "创建并下载",
         "creating": "正在创建…",
         "allSettings": "全部设置",
-        "quickTitle": "也可以直接开始",
         "latest": "Minecraft {version}",
         "latestText": "最新正式版，无模组",
         "play": "开始游戏",
@@ -2329,7 +2395,9 @@
           "elsewhere": "在其他实例中游玩",
           "delete": "删除",
           "rename": "重命名",
-          "datapacks": "数据包"
+          "datapacks": "数据包",
+          "syncOff": "仅保留在此设备",
+          "syncOn": "恢复同步"
         },
         "copyName": "{name}（副本）",
         "copied": "副本“{name}”已创建。",
@@ -2431,7 +2499,17 @@
             "fireSpread": "火焰蔓延",
             "immediateRespawn": "立即重生"
           }
-        }
+        },
+        "sync": {
+          "cloud": "已存至云端",
+          "sending": "正在上传",
+          "waiting": "等待上传",
+          "hereOnly": "仅在此设备",
+          "copy": "来自 {device} 的副本",
+          "copyElsewhere": "来自其他设备的副本"
+        },
+        "syncOff": "“{name}”将仅保留在此设备上，云端副本仍会保留。",
+        "syncOn": "“{name}”已恢复同步。"
       },
       "graphicsByPack": "由整合包作者设置",
       "addNote": "添加备注",
@@ -3082,8 +3160,8 @@
       "addBody": "Steam 库的“非 Steam”分类中会出现一个带封面的快捷方式。点击即可直接启动游戏，退出游戏时启动器也会关闭。",
       "addLauncherBody": "Steam 库的“非 Steam”分类中会出现一个带封面的快捷方式。点击即可打开启动器，并可使用手柄操作。",
       "removeBody": "只会移除快捷方式及其封面，实例会保留。",
-      "steamOpen": "Steam 正在运行。为保存列表更改，Steam 将关闭几秒钟，然后自动重新打开。",
-      "steamOpenMac": "请先退出 Steam，否则它会在运行时覆盖自己的列表。",
+      "steamOpen": "Steam 将快速重启，以更新你的游戏库。",
+      "steamOpenMac": "请先退出 Steam，否则更改不会保存。",
       "closeAndAdd": "关闭 Steam 并添加",
       "closeAndRemove": "关闭 Steam 并移除",
       "working": "正在添加…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "有首份报告后显示",
       "newInstallId": "生成新 ID",
       "newInstallIdHint": "这个随机 ID 用于关联同一台电脑的报告。生成新 ID 后，新报告将不再与之前的报告关联。",
+      "worldsRelayOnly": "仅通过中继服务器连接",
+      "worldsRelayOnlyHint": "其他玩家不会知道你电脑的网络地址。中继服务器（我们自己的服务器）能看到双方电脑的网络地址和传输的数据量，但无法查看游戏内容，因为这些内容已加密。游戏延迟可能会增加。下次开放或加入世界时生效。",
       "discordTitle": "Discord 状态",
       "discord": "在 Discord 中显示游戏",
       "discordHint": "游戏时，你的 Discord 好友可以看到 Minecraft 版本、已游玩时长和“下载启动器”按钮。Discord 直接从你的电脑获取这些信息，不会向我们的服务器发送任何内容。",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "隐私设置"
       },
       "discordAdvancement": "显示最新进度",
-      "discordAdvancementHint": "获得进度后的 10 分钟内，你的游戏状态下方会显示类似“最新进度：钻石！”的文字。"
+      "discordAdvancementHint": "获得进度后的 10 分钟内，你的游戏状态下方会显示类似“最新进度：钻石！”的文字。",
+      "worldsTitle": "与好友联机"
     },
     "storage": {
       "issuesTitle": "存储提示"
@@ -5371,7 +5452,6 @@
         "title": "“{room}”已开放",
         "players": "{count, plural, =0 {还没有玩家加入} other {# 名玩家：{names}}}",
         "health": "{tps} TPS（每刻耗时 {ms} 毫秒）",
-        "memory": "服务器内存：{used}（为世界分配了 {max}）",
         "behind": "{count, plural, other {服务器在过去 10 分钟内有 # 次运行跟不上进度}}",
         "phases": {
           "starting": "正在启动",
@@ -5415,7 +5495,8 @@
           "restored": "世界已从备份恢复。点击“开始游戏”重新开放世界。",
           "disabled": "服务器上的模组“{mod}”已禁用。点击“开始游戏”重新开放世界。",
           "sent": "报告已发送。谢谢！"
-        }
+        },
+        "memory": "内存：{used} / {max}"
       },
       "guest": {
         "title": "在房间“{room}”中",
@@ -5495,13 +5576,11 @@
         "fromInstallation": "{version}，来自实例",
         "noVersion": "无实例",
         "modSource": "{name} · {game}",
-        "modsNote": "世界会使用此实例中的模组及其设置。服务器只运行所需的模组，不会加载 Sodium 等仅供客户端使用的模组。所有模组都必须已收录在目录中。",
         "version": "Minecraft 版本",
         "snapshots": "显示快照",
         "snapshotsNote": "快照是测试版本，每周都会更新，可能损坏世界。快照中创建的世界无法在旧版本中打开，好友也需要使用完全相同的快照。",
         "special": "显示特殊版本",
         "specialGroup": "特殊版本",
-        "specialNote": "特殊版本不在 Mojang 的版本列表中，包括愚人节版本、战斗测试版、实验性快照和早期构建版本。启动器会从自己的服务器下载这些版本。在特殊版本中创建的世界只能用该版本打开，好友也需要使用完全相同的版本。",
         "gameMode": "游戏模式",
         "modes": {
           "survival": "生存",
@@ -5530,7 +5609,10 @@
         "eula": "我接受 Minecraft EULA",
         "submit": "创建",
         "creating": "正在创建…",
-        "keptHint": "世界保存在这台电脑上。只要世界在此启动器中保持开启，好友就能加入。"
+        "keptHint": "世界保存在这台电脑上。只要世界在此启动器中保持开启，好友就能加入。",
+        "moreSettings": "更多设置",
+        "modsNote": "世界会使用此实例中的模组及其设置。",
+        "specialNote": "特殊版本是 Minecraft 的特别版本，比如愚人节版本。好友需要使用完全相同的版本。"
       },
       "code": {
         "label": "邀请码或链接",
@@ -5650,14 +5732,6 @@
         "added": "添加于 {date}",
         "revoke": "退出登录",
         "confirm": "要在 {name} 上退出登录吗？"
-      },
-      "privacy": {
-        "title": "隐私",
-        "short": "仅通过中继连接：好友不会知道你电脑的网络地址。",
-        "more": "展开",
-        "less": "收起",
-        "relayOnly": "仅通过中继服务器连接",
-        "relayOnlyHint": "其他玩家不会知道你电脑的网络地址。中继服务器（我们自己的服务器）能看到双方电脑的网络地址和传输的数据量，但无法查看游戏内容，因为这些内容已加密。游戏延迟可能会增加。下次开放或加入世界时生效。"
       },
       "state": {
         "label": "世界状态"
@@ -5915,7 +5989,9 @@
         "phoneLimit": "同时最多可有 {count, plural, other {# 位好友}}加入：手机要同时运行世界和你的游戏，因此会更热，耗电也更快。",
         "phoneWeakTitle": "这部手机无法为好友运行世界",
         "phoneWeakHint": "这部手机同时运行服务器和游戏会太卡。可以请好友邀请你加入他们的世界。"
-      }
+      },
+      "openCount": "已开放 · {online}/{max}",
+      "playingCount": "{online}/{max}"
     },
     "advancements": {
       "title": "进度",
@@ -6651,7 +6727,6 @@
       "readyBody": "更新已下载并校验完成，将在关闭启动器时安装。也可以立即重启启动器来安装更新。",
       "readyShort": "已下载，将在关闭启动器时安装。",
       "restartNow": "立即重启",
-      "readyBodyPhone": "更新已下载并校验完成。点击“安装”后，Android 会要求你确认安装。首次安装时，还需要允许启动器安装应用。",
       "readyShortPhone": "已下载，点击“安装”即可安装。",
       "install": "安装",
       "later": "关闭启动器时安装",
@@ -6686,7 +6761,8 @@
           "available": "新版本 {version} 可用。",
           "downloading": "正在下载版本 {version}…",
           "ready": "版本 {version} 已下载，将在关闭启动器时安装。",
-          "failed": "上次更新失败。"
+          "failed": "上次更新失败。",
+          "readyPhone": "版本 {version} 已下载，点击“安装”即可安装。"
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "版本 {failed} 未能正常启动，启动器已恢复到版本 {version}。你的设置与更新前保持一致。版本 {failed} 不会再次安装，后续将安装修复后的版本。",
       "notesLead": "更新内容：",
-      "notesLabel": "此版本更新内容"
+      "notesLabel": "此版本更新内容",
+      "availableBodyPhone": "现在下载，然后点击“安装”。",
+      "sheet": {
+        "title": "版本 {version} 已发布",
+        "help": "Android 会检查更新是否确实来自我们，并请你确认安装。你的实例、世界和设置都不会改变。",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "已下载",
+        "update": "更新",
+        "later": "稍后",
+        "hide": "隐藏",
+        "downloadingOf": "正在下载… {done} / {total}",
+        "allowTitle": "允许安装",
+        "allowSwitch": "允许来自此来源的应用",
+        "allowBody": "Android 只会询问一次。打开开关后返回，更新会自动继续。",
+        "openSettings": "打开设置"
+      }
     },
     "downloads": {
       "title": "下载",
@@ -8332,23 +8423,57 @@
       "cloudWorlds": "世界数量",
       "cloudFolder": "世界保存在你的 OneDrive 的“应用/{app}”文件夹中。启动器无法查看你的其他文件。",
       "pickTitle": "选择世界存储位置",
-      "pickText": "即将打开浏览器。启动器只会申请访问自己的文件夹，不会申请访问你的所有文件。",
-      "pickOneDriveHint": "使用你玩 Minecraft 时的 Microsoft 账户。免费提供 5 GB 空间",
       "pickGoogle": "Google Drive",
-      "pickGoogleHint": "即将推出。使用你的 Google 账户，例如 Android 手机上的账户。所有 Google 服务共用 15 GB 免费空间",
       "pickNone": "不使用云存储",
       "pickNoneHint": "各台设备上的世界各自保存",
-      "connect": "连接",
       "done": "完成",
-      "waitTitle": "请在浏览器中登录",
-      "waitText": "请登录你的 Microsoft 账户，并允许启动器访问其文件夹。此窗口会自动关闭。",
-      "reopen": "重新打开浏览器",
+      "cloudFolderGoogle": "世界保存在你的 Google Drive 中启动器的隐藏文件夹内。启动器无法查看你的其他文件。",
       "cloudProblem": {
-        "declined": "未连接 OneDrive：未在浏览器中授予访问权限。",
-        "unavailable": "此版本的启动器无法连接 OneDrive。",
-        "later": "Microsoft 未响应。请稍后重试。",
-        "cloud_signed_out": "请重新连接 OneDrive，以继续同步世界。",
-        "cloud_full": "你的 OneDrive 空间已满。腾出一些空间后，世界就会恢复同步。"
+        "declined": "未能连接 {cloud}：你未在浏览器中允许访问。",
+        "unavailable": "此版本的启动器无法连接 {cloud}。",
+        "later": "{cloud} 未响应。请稍后重试。",
+        "cloud_signed_out": "请重新连接 {cloud}，以继续同步世界。",
+        "cloud_full": "你的 {cloud} 空间已满。请释放一些空间，即可恢复世界同步。",
+        "in_onedrive": "你的世界保存在 OneDrive 中。请在此设备上也连接 OneDrive，以继续同步。",
+        "in_google": "你的世界保存在 Google Drive 中。请在此设备上也连接 Google Drive，以继续同步。"
+      },
+      "pickText": "启动器只能访问云存储中自己的文件夹，无法查看你的其他文件。",
+      "pickOneDriveAccount": "你的 Microsoft 账户，和 Minecraft 用的一样",
+      "pickOneDriveFree": "5 GB 免费空间",
+      "pickGoogleAccount": "你的 Google 账户，和 Android 手机上用的一样",
+      "pickGoogleFree": "15 GB 免费空间",
+      "connectTo": "连接 {cloud}",
+      "waitTitle": "登录 {cloud}",
+      "waitSignIn": "在浏览器中登录你的 {account} 账户",
+      "waitAllow": "允许启动器访问自己的文件夹",
+      "waitClose": "完成后，此窗口会自动关闭。",
+      "reopen": "重新打开",
+      "cloudList": "云端世界",
+      "cloudFrom": "来自 {device}",
+      "cloudBring": "下载",
+      "cloudHere": "已在此设备上",
+      "moveTo": "迁移至 {cloud}",
+      "moveTitle": "将世界迁移至 {cloud}？",
+      "moveFacts": "{count, plural, other {# 个世界}} · {size}",
+      "moveSignIn": "在浏览器中登录 {from}",
+      "moveWorlds": "你的世界将迁移至 {cloud}",
+      "moveDevices": "在其他设备上登录 {cloud}",
+      "moveKeeps": "{from} 中的副本会保留，直到你手动删除。",
+      "moveWaitTitle": "登录 {from}",
+      "moveWait": "浏览器已打开。登录后，启动器会自动继续。",
+      "moveRunningTitle": "正在迁移世界",
+      "moveCount": "{done} / {count}",
+      "moveEmpty": "暂无世界",
+      "moveDoneTitle": "已完成",
+      "moveDone": "{count, plural, other {# 个世界已迁移至 {cloud}。}}",
+      "moveHide": "隐藏",
+      "moveClose": "完成",
+      "move": "迁移",
+      "moveShow": "正在迁移世界 · {percent}%",
+      "transfer": {
+        "up": "正在上传世界到 {cloud}",
+        "down": "正在从 {cloud} 下载世界",
+        "move": "正在迁移世界到 {cloud}"
       }
     },
     "helpTip": "说明",
@@ -8924,7 +9049,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "其中一个模组组尚不支持此 Minecraft 版本。请选择其他模组组。",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "其中一个模组已从目录中下架。请稍后重试或选择其他模组组。",
     "One of the file names in this installation isn’t allowed.": "此实例中有一个文件的名称不符合要求。",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "未连接 OneDrive：登录被拒绝。",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "只有 Minecraft 1.12.2 的 Forge 和 Cleanroom 可以互相替换；Minecraft 1.7.10 的 Forge 则只能在带有和不带 lwjgl3ify 的版本之间替换。",
     "You can only make a new installation from a backup of a whole installation.": "只有完整实例的备份才能恢复为新实例。",
     "Only phones have their own Java versions.": "只有手机才有专用的 Java 版本。",
@@ -9381,7 +9505,6 @@
     "This backup is too old to become a new installation.": "此备份太旧，无法用来创建新实例。",
     "This backup doesn’t exist anymore.": "此备份已不存在。",
     "This block can’t be added to this installation.": "无法将此模组组添加到此实例。",
-    "This build of the launcher can’t sign in to Microsoft.": "此构建版本的启动器无法登录 Microsoft。",
     "This change to your favourites can’t be made.": "无法对收藏进行此更改。",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "需要将此儿童账户加入 Microsoft 家庭，或由家长允许在线游戏。",
     "This code has expired. Show a new one on the computer.": "此代码已失效。请在电脑上显示新代码。",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "正在写入备份",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "此 Java 位于实例文件夹中，游戏可以修改或替换它。请选择其他位置的 Java。",
     "This Java wasn’t started.": "此 Java 尚未启动过。",
-    "Write a few words first.": "请先写几句话。"
+    "Write a few words first.": "请先写几句话。",
+    "Couldn’t connect the cloud: the sign-in was declined.": "无法连接云端：登录被拒绝。",
+    "The cloud didn’t finish signing you in.": "云端未能完成登录。",
+    "This build of the launcher can’t connect this cloud.": "此构建版本的启动器无法连接此云端。",
+    "Sync doesn’t know this world.": "同步功能无法识别这个世界。"
   }
 }

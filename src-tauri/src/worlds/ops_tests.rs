@@ -308,14 +308,7 @@ fn the_servers_list_is_read_bounded() {
     }
     #[cfg(target_os = "linux")]
     {
-        rustix::fs::mknodat(
-            rustix::fs::CWD,
-            &file,
-            rustix::fs::FileType::Fifo,
-            rustix::fs::Mode::from_raw_mode(0o600),
-            0,
-        )
-        .unwrap();
+        crate::test_script::fifo(&file);
         let started = std::time::Instant::now();
         assert!(listed(&root, id).is_empty(), "a pipe is not read");
         assert!(started.elapsed() < std::time::Duration::from_secs(1));

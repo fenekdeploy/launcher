@@ -320,6 +320,9 @@ fn suspects(ledger: &Ledger) -> u32 {
 fn verdict_of(ledger: &mut Ledger, seen: &Seen) -> Option<Verdict> {
     let verdict = match &seen.crash {
         Some(crash) if crash.signature == ledger.signature => Verdict::Crash,
+        // The menu was shown, so the searched crash did not come before it: what broke
+        // after it, such as a game that fails while it is closed, is not that crash.
+        Some(_) if seen.menu => Verdict::Menu,
         Some(crash) => {
             // The loader says a mod needs one that is off: it goes with it now.
             if crash.kind == "missing_dependency"

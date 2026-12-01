@@ -15,6 +15,8 @@ const view: SyncView = {
   came: { 'inst-1': PHONE, 'inst-2': 'CCCCCCCCCCCCCCCCCCCCCC' },
   cloudProblem: null,
   cloud: null,
+  moving: null,
+  transfer: null,
 };
 
 function answer(v: SyncView) {

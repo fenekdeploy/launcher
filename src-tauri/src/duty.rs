@@ -841,7 +841,7 @@ mod tests {
         assert!(en.contains("too often") && !en.contains("mod"));
         let ar = words("ar", "جزيرة", &Told::NotStarted);
         assert!(ar.contains("جزيرة"));
-        assert!(words("zz", "Insel", &Told::NotStarted).starts_with("«Insel»"));
+        assert!(words("zz", "Insel", &Told::NotStarted).starts_with("\u{201c}Insel\u{201d}"));
     }
 
     #[test]

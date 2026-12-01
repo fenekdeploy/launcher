@@ -850,10 +850,10 @@ pub fn play_change(me: &DeviceId, day: chrono::NaiveDate, minutes: u64) -> Chang
 
 pub mod cloud;
 pub mod installs;
-pub mod onedrive;
 pub mod round;
 pub mod saves;
 pub mod service;
+pub mod sign_in;
 pub mod worlds;
 
 #[cfg(test)]

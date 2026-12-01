@@ -539,24 +539,18 @@
   font-size: var(--font-size-sm);
 }
 
+/* The shared progress bar; only the relay in use is lit in the accent. */
 .bar {
   grid-area: bar;
-  display: block;
-  block-size: 0.375rem;
-  background: var(--color-surface-sunken);
-  border-radius: var(--radius-pill);
-  overflow: hidden;
+  align-self: center;
 }
 
-.bar > span {
-  display: block;
-  block-size: 100%;
+.relay:not(.relayUsed) .bar::-webkit-progress-value {
   background: var(--color-text-muted);
-  transition: inline-size calc(var(--motion-duration) * 4) ease-out;
 }
 
-.relayUsed .bar > span {
-  background: var(--color-accent);
+.relay:not(.relayUsed) .bar::-moz-progress-bar {
+  background: var(--color-text-muted);
 }
 
 .relayMs {

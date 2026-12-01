@@ -457,7 +457,7 @@ pub fn erase_after(pid: u32, list: &[PathBuf]) -> std::io::Result<()> {
 /// The secrets the launcher keeps in the system's credential store: the Microsoft
 /// accounts' (`auth`), the launcher account's, the keys this device keeps for the
 /// accounts it may give back, the worlds' device key and the player's
-/// OneDrive sign-in for sync.
+/// OneDrive or Google Drive sign-in for sync.
 pub fn forget_secrets(profiles: &[String]) -> u32 {
     forget_in(&*crate::auth::vault::system_store(), profiles)
 }
@@ -467,7 +467,8 @@ fn forget_in(store: &dyn crate::auth::vault::SecretStore, profiles: &[String]) -
         "launcher-account-refresh".to_owned(),
         crate::launcher_account::known::KEPT_KEY.to_owned(),
         crate::worlds::service::DEVICE_KEY.to_owned(),
-        crate::account_sync::onedrive::VAULT_KEY.to_owned(),
+        crate::account_sync::sign_in::ONEDRIVE_VAULT_KEY.to_owned(),
+        crate::account_sync::sign_in::GOOGLE_VAULT_KEY.to_owned(),
     ]);
     let mut gone = 0;
     for key in keys {
@@ -492,12 +493,13 @@ mod tests {
             "launcher-account-refresh",
             crate::launcher_account::known::KEPT_KEY,
             crate::worlds::service::DEVICE_KEY,
-            crate::account_sync::onedrive::VAULT_KEY,
+            crate::account_sync::sign_in::ONEDRIVE_VAULT_KEY,
+            crate::account_sync::sign_in::GOOGLE_VAULT_KEY,
         ];
         for key in ours.iter().chain(&["someone-else"]) {
             store.put(key, &SecretString::new("x".to_owned())).unwrap();
         }
-        assert_eq!(forget_in(&store, &["p1".to_owned()]), 5);
+        assert_eq!(forget_in(&store, &["p1".to_owned()]), 6);
         for key in ours {
             assert!(matches!(store.get(key), Ok(None)), "{key}");
         }

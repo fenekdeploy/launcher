@@ -268,8 +268,19 @@ fn mod_to_disable(d: &CrashDiagnosis, mods: &Path) -> Option<String> {
     }
 }
 
-/// The plain jars in `mods/`, sorted, at most [`MAX_FILES`].
+/// The game folder and the name of its `mods` folder.
+fn game_and_name(mods: &Path) -> Option<(&Path, &std::ffi::OsStr)> {
+    Some((mods.parent()?, mods.file_name()?))
+}
+
+/// The plain jars in `mods/`, sorted, at most [`MAX_FILES`]; none when `mods/` is not
+/// the game folder's own (a link or junction a game in the sandbox left).
 pub(crate) fn jars_in(mods: &Path) -> Vec<String> {
+    let own = game_and_name(mods)
+        .is_some_and(|(game, name)| crate::sandbox::plain_way(game, &Path::new(name).join("x")));
+    if !own {
+        return Vec::new();
+    }
     let mut jars: Vec<String> = std::fs::read_dir(mods)
         .map(|dir| {
             dir.take(MAX_FILES)
@@ -282,6 +293,16 @@ pub(crate) fn jars_in(mods: &Path) -> Vec<String> {
         .unwrap_or_default();
     jars.sort();
     jars
+}
+
+/// A jar of `mods/` listed by [`jars_in`], opened as it is now: never through a link,
+/// never waiting on a pipe a game swapped in, and none larger than `max` bytes.
+pub(crate) fn open_jar(mods: &Path, jar: &str, max: u64) -> Option<std::fs::File> {
+    let (game, name) = game_and_name(mods)?;
+    let file = crate::storage::plain::open(game, &Path::new(name).join(jar))
+        .ok()
+        .flatten()?;
+    (file.metadata().ok()?.len() <= max).then_some(file)
 }
 
 /// The jar in `mods/` that is the mod `id` (as its own manifest names it, not a
@@ -300,14 +321,7 @@ pub fn jar_of_mod(mods: &Path, id: &str) -> Option<String> {
         if started.elapsed() > MAX_LOOK {
             return None;
         }
-        let path = mods.join(jar);
-        let Ok(meta) = std::fs::metadata(&path) else {
-            continue;
-        };
-        if meta.len() > MAX_JAR_BYTES {
-            continue;
-        }
-        let Ok(file) = std::fs::File::open(&path) else {
+        let Some(file) = open_jar(mods, jar, MAX_JAR_BYTES) else {
             continue;
         };
         let manifests = mod_meta::read(std::io::BufReader::new(file));
@@ -671,5 +685,32 @@ mod tests {
         let mut d = failed(CrashKind::OpenglUnsupported);
         offer(&mut d, &setup(None));
         assert_eq!(d.fix.compat, None);
+    }
+
+    /// What a game in the sandbox left in its folder never steers the crash help
+    /// a linked `mods/` lists nothing, and a jar swapped for a pipe is passed
+    /// over at once.
+    #[cfg(unix)]
+    #[test]
+    fn a_linked_mods_folder_and_a_pipe_for_a_jar_are_never_read() {
+        let game = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        jar(outside.path(), "away.jar", "away", &[]);
+        let mods = game.path().join("mods");
+        std::os::unix::fs::symlink(outside.path(), &mods).unwrap();
+        assert!(jars_in(&mods).is_empty());
+        assert_eq!(jar_of_mod(&mods, "away"), None);
+        std::fs::remove_file(&mods).unwrap();
+        std::fs::create_dir(&mods).unwrap();
+        jar(&mods, "own.jar", "own", &[]);
+        assert_eq!(jar_of_mod(&mods, "own").as_deref(), Some("own.jar"));
+        crate::test_script::fifo(mods.join("pipe.jar"));
+        let (sent, got) = std::sync::mpsc::channel();
+        let path = mods.clone();
+        std::thread::spawn(move || sent.send(open_jar(&path, "pipe.jar", MAX_JAR_BYTES)));
+        let opened = got
+            .recv_timeout(std::time::Duration::from_secs(10))
+            .expect("a pipe is never waited on");
+        assert!(opened.is_none());
     }
 }

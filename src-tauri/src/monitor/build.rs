@@ -11,11 +11,9 @@
 //! file the catalog knows by its hash, whoever put it there.
 
 use std::collections::{HashMap, HashSet};
-use std::io::Read;
 use std::path::Path;
 
 use serde::Serialize;
-use sha2::Digest as _;
 
 use crate::error::LauncherResult;
 use crate::loader::LoaderKind;
@@ -175,17 +173,33 @@ pub async fn keep_banned_off<C: Catalog>(
     let game = root.game_dir(id);
     let mut by_hash: HashMap<String, Vec<String>> = HashMap::new();
     let mut off = Vec::new();
-    for path in jars_on(&game.join("mods")) {
+    let mut unknown = Vec::new();
+    for path in jars_on(&game).await {
         let relative = format!("mods/{path}");
         match known.get(relative.as_str()) {
             Some(project) if banned.contains(project) => off.push(relative),
             Some(_) => {}
-            None => {
-                if let Some(sha) = sha256(&game.join("mods").join(&path)) {
-                    by_hash.entry(sha).or_default().push(relative);
-                }
-            }
+            None => unknown.push(relative),
         }
+    }
+    // The game may still run: a jar is read without following a link or waiting on a
+    // pipe it left, and away from the async threads.
+    let hashed = {
+        let game = game.clone();
+        tokio::task::spawn_blocking(move || {
+            unknown
+                .into_iter()
+                .filter_map(|relative| {
+                    let sha = crate::mods::pack::sha256_in(&game, &relative, MAX_JAR)?;
+                    Some((sha, relative))
+                })
+                .collect::<Vec<_>>()
+        })
+        .await
+        .unwrap_or_default()
+    };
+    for (sha, relative) in hashed {
+        by_hash.entry(sha).or_default().push(relative);
     }
     let hashes: Vec<String> = by_hash.keys().cloned().collect();
     for chunk in hashes.chunks(200) {
@@ -203,9 +217,20 @@ pub async fn keep_banned_off<C: Catalog>(
     Ok(off.len())
 }
 
-/// Names of the jars that are on in a mods folder, at most `MAX_LOOKED`.
-fn jars_on(dir: &Path) -> Vec<String> {
-    let Ok(entries) = std::fs::read_dir(dir) else {
+/// Names of the jars that are on in a game folder's `mods`, at most `MAX_LOOKED`; none
+/// when `mods` is a link the game left in its place.
+async fn jars_on(game: &Path) -> Vec<String> {
+    let game = game.to_path_buf();
+    tokio::task::spawn_blocking(move || listed(&game))
+        .await
+        .unwrap_or_default()
+}
+
+fn listed(game: &Path) -> Vec<String> {
+    if !crate::sandbox::plain_way(game, Path::new("mods/x")) {
+        return Vec::new();
+    }
+    let Ok(entries) = std::fs::read_dir(game.join("mods")) else {
         return Vec::new();
     };
     let mut names: Vec<String> = entries
@@ -219,27 +244,10 @@ fn jars_on(dir: &Path) -> Vec<String> {
     names
 }
 
-fn sha256(path: &Path) -> Option<String> {
-    let file = std::fs::File::open(path).ok()?;
-    if file.metadata().ok()?.len() > MAX_JAR {
-        return None;
-    }
-    let mut hasher = sha2::Sha256::new();
-    let mut reader = std::io::BufReader::new(file);
-    let mut buffer = [0u8; 64 * 1024];
-    loop {
-        let read = reader.read(&mut buffer).ok()?;
-        if read == 0 {
-            break;
-        }
-        hasher.update(&buffer[..read]);
-    }
-    Some(hex::encode(hasher.finalize()))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sha2::Digest as _;
 
     fn offer(version: &str, mods: u32, bytes: u64) -> Offer {
         Offer {
@@ -430,6 +438,46 @@ mod tests {
             0
         );
         assert_eq!(keep_banned_off(&catalog, &root, id, &[]).await.unwrap(), 0);
+    }
+
+    /// A game in the sandbox may still run: a `mods` it swapped for a link is not
+    /// listed, and a jar it swapped for a pipe is passed over at once.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_linked_mods_folder_or_a_pipe_is_never_read() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = DataRoot::new(dir.path().join("data")).unwrap();
+        let id = InstanceId::generate();
+        let game = root.game_dir(id);
+        std::fs::create_dir_all(&game).unwrap();
+        let outside = dir.path().join("outside");
+        std::fs::create_dir_all(&outside).unwrap();
+        std::fs::write(outside.join("freecam.jar"), b"freecam").unwrap();
+        let known = HashMap::from([(
+            hex::encode(sha2::Sha256::digest(b"freecam")),
+            "banned".to_owned(),
+        )]);
+        let catalog = Fake(known);
+        let banned = ["banned".to_owned()];
+        std::os::unix::fs::symlink(&outside, game.join("mods")).unwrap();
+        assert_eq!(
+            keep_banned_off(&catalog, &root, id, &banned).await.unwrap(),
+            0
+        );
+        assert!(outside.join("freecam.jar").exists());
+        // A pipe in place of a jar, named as one.
+        std::fs::remove_file(game.join("mods")).unwrap();
+        std::fs::create_dir_all(game.join("mods")).unwrap();
+        crate::test_script::fifo(game.join("mods/pipe.jar"));
+        let started = std::time::Instant::now();
+        assert!(crate::mods::pack::sha256_in(&game, "mods/pipe.jar", MAX_JAR).is_none());
+        assert!(started.elapsed() < std::time::Duration::from_secs(5));
+        let done = tokio::time::timeout(
+            std::time::Duration::from_secs(10),
+            keep_banned_off(&catalog, &root, id, &banned),
+        )
+        .await;
+        assert_eq!(done.expect("returns at once").unwrap(), 0);
     }
 
     #[test]

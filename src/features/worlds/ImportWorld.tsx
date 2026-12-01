@@ -106,8 +106,7 @@ export function ImportWorld({ onClose, onImported, known, initial }: Props) {
   };
 
   return (
-    <Dialog title={t.title} onClose={onClose} wide>
-      <p className={styles.muted}>{t.hint}</p>
+    <Dialog title={t.title} onClose={onClose} help={t.hint}>
       {sources === null ? (
         <Loading label={strings.worlds.loading} />
       ) : sources.length === 0 ? (

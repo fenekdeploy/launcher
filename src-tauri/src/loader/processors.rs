@@ -729,7 +729,7 @@ fn follow_command(
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         command.creation_flags(CREATE_NO_WINDOW);
     }
-    let mut child = command.spawn().map_err(|e| {
+    let mut child = crate::lifecycle::child::spawn_when_free(&mut command).map_err(|e| {
         crate::error::java_blocked(&e)
             .unwrap_or_else(|| LauncherError::from_io(&e, "Starting the mod loader installer"))
             .with_detail("step", main.to_owned())

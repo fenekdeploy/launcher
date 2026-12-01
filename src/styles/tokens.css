@@ -10,13 +10,13 @@
      Golos Text and its Latin words and digits from Public Sans. Noto Sans (its own
      script only) comes before the other Noto families, whose math parts also have its capitals. */
   --font-sans:
-    'Public Sans Variable', 'Golos Text Variable', 'Noto Sans Variable',
-    'Noto Sans Arabic Variable', 'Noto Sans Hebrew Variable', 'Noto Sans Georgian Variable',
-    'Noto Sans Devanagari Variable', 'Noto Sans Bengali Variable', 'Noto Sans Gujarati Variable',
-    'Noto Sans Tamil Variable', 'Noto Sans Telugu Variable', 'Noto Sans Malayalam Variable',
-    'Noto Sans Sinhala Variable', 'Noto Sans Thai Variable', 'Noto Sans Lao Variable',
-    'Noto Sans Khmer Variable', 'Noto Sans Myanmar Variable', system-ui, -apple-system,
-    'Segoe UI Variable', 'Segoe UI', Roboto, Ubuntu, Cantarell, 'Noto Sans', sans-serif;
+    'Public Sans', 'Golos Text Variable', 'Noto Sans Variable', 'Noto Sans Arabic Variable',
+    'Noto Sans Hebrew Variable', 'Noto Sans Georgian Variable', 'Noto Sans Devanagari Variable',
+    'Noto Sans Bengali Variable', 'Noto Sans Gujarati Variable', 'Noto Sans Tamil Variable',
+    'Noto Sans Telugu Variable', 'Noto Sans Malayalam Variable', 'Noto Sans Sinhala Variable',
+    'Noto Sans Thai Variable', 'Noto Sans Lao Variable', 'Noto Sans Khmer Variable',
+    'Noto Sans Myanmar Variable', system-ui, -apple-system, 'Segoe UI Variable', 'Segoe UI', Roboto,
+    Ubuntu, Cantarell, 'Noto Sans', sans-serif;
   --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', 'DejaVu Sans Mono', monospace;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
@@ -35,19 +35,16 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
 
+  --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 12px;
   --radius-pill: 999px;
 
   --motion-duration: 150ms;
-  --blur: 0px;
 
   /* Concept A "Workbench", light: paper ground, white surfaces, deep green rail. */
   --color-bg: #f3f5f0;
-  --color-bg-glow-1: transparent;
-  --color-bg-glow-2: transparent;
-  --color-grid: transparent;
   --color-surface: #ffffff;
   --color-surface-solid: #ffffff;
   --color-surface-raised: #ffffff;
@@ -71,6 +68,11 @@
   --color-microsoft-green: #7fba00;
   --color-microsoft-blue: #00a4ef;
   --color-microsoft-yellow: #ffb900;
+  /* The clouds' own colours, for their marks in Settings → Sync. */
+  --color-onedrive: #0f78d4;
+  --color-drive-green: #1fa463;
+  --color-drive-yellow: #ffc93a;
+  --color-drive-blue: #4688f4;
   /* Text on the mint mark (counts on the rail): dark green in both themes. */
   --color-on-mint: #0e2a1e;
   --color-glow: transparent;
@@ -110,6 +112,9 @@
      pictures, not on the theme, so both themes share them. */
   --color-media-chip: rgb(8 20 14 / 74%);
   --color-media-chip-text: #ffffff;
+  /* The shade under words on a photo (the feed's news banner), dark in both themes. */
+  --color-media-shade: rgb(8 20 14 / 86%);
+  --color-media-shade-half: rgb(8 20 14 / 60%);
   /* The live badge on a stream's picture: white text at 4.9:1 in both themes. */
   --color-live: #c8442b;
   --color-live-text: #ffffff;
@@ -195,9 +200,6 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     --color-bg: #0f1713;
-    --color-bg-glow-1: transparent;
-    --color-bg-glow-2: transparent;
-    --color-grid: transparent;
     --color-surface: #16211b;
     --color-surface-solid: #16211b;
     --color-surface-raised: #1b2a22;
@@ -246,6 +248,9 @@
     --color-hero-scrim: rgb(15 23 19 / 82%);
     --color-media-chip: rgb(8 20 14 / 74%);
     --color-media-chip-text: #ffffff;
+    /* The shade under words on a photo (the feed's news banner), dark in both themes. */
+    --color-media-shade: rgb(8 20 14 / 86%);
+    --color-media-shade-half: rgb(8 20 14 / 60%);
     --color-live: #c8442b;
     --color-live-text: #ffffff;
 
@@ -288,9 +293,6 @@
 
 :root[data-theme='dark'] {
   --color-bg: #0f1713;
-  --color-bg-glow-1: transparent;
-  --color-bg-glow-2: transparent;
-  --color-grid: transparent;
   --color-surface: #16211b;
   --color-surface-solid: #16211b;
   --color-surface-raised: #1b2a22;
@@ -339,6 +341,9 @@
   --color-hero-scrim: rgb(15 23 19 / 82%);
   --color-media-chip: rgb(8 20 14 / 74%);
   --color-media-chip-text: #ffffff;
+  /* The shade under words on a photo (the feed's news banner), dark in both themes. */
+  --color-media-shade: rgb(8 20 14 / 86%);
+  --color-media-shade-half: rgb(8 20 14 / 60%);
   --color-live: #c8442b;
   --color-live-text: #ffffff;
 

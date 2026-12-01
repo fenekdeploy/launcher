@@ -21,6 +21,8 @@ pub const H: usize = 32;
 pub const FACE_W: usize = 10;
 pub const FACE_H: usize = 16;
 pub const WING_H: usize = 20;
+/// Cape widths drawn by `draw_at` (64 standard, 128 and 256 HD).
+pub const SIZES: [usize; 3] = [64, 128, 256];
 
 pub const BACKGROUNDS: [&str; 15] = [
     "solid", "stripes", "bands", "diagonal", "chevrons", "checks", "scales", "dots", "stars",
@@ -465,6 +467,25 @@ impl Rgb {
 pub fn contrast(a: Rgb, b: Rgb) -> f64 {
     let (x, y) = (a.luminance(), b.luminance());
     (x.max(y) + 0.05) / (x.min(y) + 0.05)
+}
+
+/// Formats an RGB colour as lowercase `#rrggbb`.
+pub fn hex(c: Rgb) -> String {
+    format!("#{:02x}{:02x}{:02x}", c.0, c.1, c.2)
+}
+
+/// Whether `animation` is known and works on this cape's emblem/border.
+pub fn animation_fits(recipe: &Recipe, animation: &str) -> bool {
+    if !ANIMATIONS.contains(&animation) {
+        return false;
+    }
+    if animation == "pulse" && recipe.emblem == "none" {
+        return false;
+    }
+    if animation == "shine" && recipe.emblem == "none" && recipe.border == "none" {
+        return false;
+    }
+    true
 }
 
 /// Why a recipe is not drawn.

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import styles from './NewsBanner.module.css';
+import { cardDate } from './when';
 
 /**
  * A banner of our own news: a wide picture over the whole row, a title, a line, the
@@ -11,6 +12,7 @@ import styles from './NewsBanner.module.css';
 export function NewsBanner({
   picture,
   chip,
+  date = null,
   title,
   text,
   action,
@@ -24,6 +26,8 @@ export function NewsBanner({
   /** The picture's address, or null while it is not there. */
   picture: string | null;
   chip: string;
+  /** When it was published (ISO), shown after the chip; null in the panel's preview. */
+  date?: string | null;
   title: string;
   text: string;
   /** The action's button label, or null for none. */
@@ -44,10 +48,14 @@ export function NewsBanner({
       {picture !== null && <img className={styles.picture} src={picture} alt="" />}
       <div className={styles.shade} />
       <div className={styles.body}>
-        <span className={styles.chip}>{chip}</span>
         <h3 className={styles.title} dir="auto">
           {title}
         </h3>
+        {/* The chip goes after the title, in its facts line: never a line above it. */}
+        <p className={styles.facts}>
+          <span className={styles.chip}>{chip}</span>
+          {date !== null && <span>{cardDate(date)}</span>}
+        </p>
         {text !== '' && (
           <p className={styles.text} dir="auto">
             {text}

@@ -316,7 +316,10 @@ impl Fixture {
     }
 
     pub(crate) async fn wait(&self, operation_id: &str) -> OperationResult {
-        for _ in 0..500 {
+        // A bound by the clock, not by turns: on a busy test machine an install
+        // with its Java check can take many seconds.
+        let deadline = std::time::Instant::now() + Duration::from_secs(60);
+        while std::time::Instant::now() < deadline {
             if let Some(result) = self.state.operation_result(operation_id) {
                 return result;
             }
@@ -980,4 +983,42 @@ async fn offline_requests_wait_in_the_queue_until_the_connection_returns() {
         f.wait(&running.operation_id).await.outcome,
         Outcome::Succeeded
     );
+}
+
+fn active_entry(operation_id: &str) -> Active {
+    Active {
+        operation_id: operation_id.to_owned(),
+        cancel: CancelToken::new(),
+        progress: Arc::new(Mutex::new(ProgressUpdate {
+            operation_id: operation_id.to_owned(),
+            instance_id: None,
+            kind: OperationKind::Install,
+            phase: InstallState::Resolving,
+            downloaded_bytes: 0,
+            total_download_bytes: None,
+            verified_files: 0,
+            total_files: None,
+            bytes_per_second: None,
+            current_files: Vec::new(),
+            approval: None,
+        })),
+        gate: Arc::new(Gate::default()),
+    }
+}
+
+#[test]
+fn a_finished_operation_clears_only_its_own_active_entry() {
+    // The next operation took the slot between the permit's release and the clear.
+    let slot = Mutex::new(Some(active_entry("next")));
+    clear_active(&slot, "finished");
+    assert_eq!(
+        lock_or(&slot)
+            .as_ref()
+            .map(|entry| entry.operation_id.as_str()),
+        Some("next")
+    );
+    clear_active(&slot, "next");
+    assert!(lock_or(&slot).is_none());
+    clear_active(&slot, "next");
+    assert!(lock_or(&slot).is_none());
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { AppSnapshot, CatalogEntry, PickedTexture } from '../../lib/contracts';
 import { ScreenHint } from '../welcome/ScreenHint';
+import type { CreateSessionStore } from './createKit';
 import { FittingRoom } from './FittingRoom';
 import { mcAccountsOf } from './minecraft';
 import { onOpenedSkin, takeOpenedSkin } from './openedSkin';
@@ -8,6 +9,7 @@ import { Wardrobe } from './Wardrobe';
 
 interface Props {
   snapshot: AppSnapshot;
+  createSession?: CreateSessionStore | undefined;
 }
 
 /**
@@ -15,7 +17,7 @@ interface Props {
  * before that a fitting room, whose "Sign in and wear" opens the wardrobe on
  * what was tried.
  */
-export function SkinsView({ snapshot }: Props) {
+export function SkinsView({ snapshot, createSession }: Props) {
   const account = snapshot.account.launcherAccount;
   const [handed, setHanded] = useState<PickedTexture | null>(null);
   const [handedEntry, setHandedEntry] = useState<CatalogEntry | null>(null);
@@ -41,6 +43,8 @@ export function SkinsView({ snapshot }: Props) {
       <Wardrobe
         key={`${account.id ?? ''}-${String(opened)}`}
         nick={nick}
+        accountId={account.id}
+        createSession={createSession}
         hint={hint}
         mcAccounts={mcAccounts}
         played={played}

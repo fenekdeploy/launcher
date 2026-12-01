@@ -402,23 +402,6 @@
   padding: 0;
 }
 
-.turning {
-  animation: turn 0.8s linear infinite;
-}
-
-@keyframes turn {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .turning {
-    animation: none;
-    opacity: 0.55;
-  }
-}
-
 :global(:root[data-motion='off']) .turning {
   animation: none;
   opacity: 0.55;
@@ -1153,7 +1136,7 @@
   min-block-size: 2rem;
   padding: 0 var(--space-3);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
+  border-radius: 5px;
   background: var(--color-surface);
   color: var(--color-text-2);
   font: inherit;
@@ -1656,7 +1639,7 @@
   min-inline-size: 1.125rem;
   block-size: 1.125rem;
   padding-inline: 0.25rem;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   background: var(--color-accent);
   color: var(--color-accent-contrast);
   font-size: var(--font-size-xs);

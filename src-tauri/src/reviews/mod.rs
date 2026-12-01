@@ -308,7 +308,7 @@ fn read_sent(root: &DataRoot) -> SentFile {
 
 fn write_sent(root: &DataRoot, file: &SentFile) -> LauncherResult<()> {
     fs::create_dir_all(dir(root)).map_err(|e| LauncherError::from_io(&e, "Saving your reviews"))?;
-    crate::storage::atomic::write(
+    crate::storage::atomic::write_private(
         &sent_path(root),
         &serde_json::to_vec_pretty(file).unwrap_or_default(),
     )
@@ -394,12 +394,24 @@ fn last_lines(text: &str, lines: usize) -> String {
     all[all.len().saturating_sub(lines)..].join("\n")
 }
 
-fn recent(path: &Path) -> bool {
-    fs::metadata(path)
-        .and_then(|m| m.modified())
+/// The end of a recent file the game wrote, at most `max` bytes: never through a link on
+/// the way, never waiting on a pipe in its place.
+fn recent_game_text(base: &Path, relative: &Path, max: u64) -> Option<String> {
+    use std::io::{Seek, SeekFrom};
+    let mut file = crate::storage::plain::open(base, relative).ok()??;
+    let meta = file.metadata().ok()?;
+    let recent = meta
+        .modified()
         .ok()
         .map(DateTime::<Utc>::from)
-        .is_some_and(|t| Utc::now().signed_duration_since(t) < chrono::Duration::days(RECENT_DAYS))
+        .is_some_and(|t| Utc::now().signed_duration_since(t) < chrono::Duration::days(RECENT_DAYS));
+    if !recent {
+        return None;
+    }
+    file.seek(SeekFrom::Start(meta.len().saturating_sub(max)))
+        .ok()?;
+    let bytes = crate::storage::plain::read_start(file, max).ok()?;
+    Some(String::from_utf8_lossy(&bytes).into_owned())
 }
 
 fn read_text(path: &Path, max: u64) -> Option<String> {
@@ -502,13 +514,14 @@ impl Reviews {
                 }
             }
         }
-        if let Some(id) = instance {
-            let latest = root.game_dir(id).join("logs").join("latest.log");
-            if recent(&latest)
-                && let Some(text) = read_text(&latest, 8 * 1024 * 1024)
-            {
-                add("latest.log", &last_lines(&text, LOG_LINES));
-            }
+        if let Some(id) = instance
+            && let Some(text) = recent_game_text(
+                &root.game_dir(id),
+                Path::new("logs/latest.log"),
+                8 * 1024 * 1024,
+            )
+        {
+            add("latest.log", &last_lines(&text, LOG_LINES));
         }
         let failures: Vec<_> = crate::journal::failures(&logs)
             .into_iter()
@@ -555,7 +568,11 @@ impl Reviews {
             if let Some(java) = &i.java {
                 system.push_str(&format!("Java {} ({})\n", java.major, java.release));
             }
-            let mods = fs::read_dir(root.game_dir(i.id).join("mods"))
+            let game = root.game_dir(i.id);
+            // Counted only in the game folder's own mods/, never through a link.
+            let mods = crate::sandbox::plain_way(&game, Path::new("mods/x"))
+                .then(|| fs::read_dir(game.join("mods")))
+                .and_then(Result::ok)
                 .map(|e| {
                     e.flatten()
                         .filter(|e| e.file_name().to_string_lossy().ends_with(".jar"))
@@ -721,7 +738,7 @@ impl Reviews {
             account,
             body,
         };
-        crate::storage::atomic::write(
+        crate::storage::atomic::write_private(
             &dir.join(format!("{id}.json")),
             &serde_json::to_vec(&pending).unwrap_or_default(),
         )
@@ -799,7 +816,7 @@ impl Reviews {
             pending.attempts += 1;
             let minutes = 2i64.saturating_pow(pending.attempts.min(9)).min(360);
             pending.next = Utc::now() + chrono::Duration::minutes(minutes);
-            let _ = crate::storage::atomic::write(
+            let _ = crate::storage::atomic::write_private(
                 &path,
                 &serde_json::to_vec(&pending).unwrap_or_default(),
             );

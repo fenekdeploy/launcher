@@ -12,11 +12,21 @@ use std::path::{Component, Path};
 /// and the file itself must be the real thing, not a link or a junction; a pipe or a
 /// device in its place is refused without waiting on it.
 pub fn open(base: &Path, relative: &Path) -> io::Result<Option<File>> {
+    open_as(base, relative, false)
+}
+
+/// [`open`] for reading and writing, as a lock on the file needs; nothing is created
+/// or truncated.
+pub fn open_rw(base: &Path, relative: &Path) -> io::Result<Option<File>> {
+    open_as(base, relative, true)
+}
+
+fn open_as(base: &Path, relative: &Path, write: bool) -> io::Result<Option<File>> {
     let parts = parts(relative)?;
     let Some((leaf, folders)) = parts.split_last() else {
         return Err(refused());
     };
-    match imp::open(base, folders, leaf) {
+    match imp::open(base, folders, leaf, write) {
         Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
         other => other.map(Some),
     }
@@ -114,6 +124,22 @@ fn refused() -> io::Error {
     io::Error::other("not a plain file")
 }
 
+/// `folder` held open so that it cannot be renamed, deleted or swapped for a junction
+/// while the handle lives (no `FILE_SHARE_DELETE`), once it is checked to be a real
+/// folder at its own path.
+#[cfg(windows)]
+pub(crate) fn hold_folder(folder: &Path) -> io::Result<File> {
+    imp::hold(folder)
+}
+
+/// Opens the plain file `name` in the folder `held` ([`hold_folder`]) for deleting or
+/// renaming by its handle: the file itself, never what a link there leads to, and
+/// checked to lie in the held folder.
+#[cfg(windows)]
+pub(crate) fn open_to_move(held: &File, folder: &Path, name: &str) -> io::Result<File> {
+    imp::open_to_move(held, folder, name)
+}
+
 #[cfg(unix)]
 mod imp {
     use std::ffi::OsStr;
@@ -142,12 +168,13 @@ mod imp {
         rustix::fs::unlinkat(&at, leaf, rustix::fs::AtFlags::empty()).map_err(io::Error::from)
     }
 
-    pub fn open(base: &Path, folders: &[&OsStr], leaf: &OsStr) -> io::Result<File> {
+    pub fn open(base: &Path, folders: &[&OsStr], leaf: &OsStr, write: bool) -> io::Result<File> {
         let at = folder(base, folders)?;
+        let access = if write { OFlags::RDWR } else { OFlags::RDONLY };
         let file = rustix::fs::openat(
             &at,
             leaf,
-            OFlags::RDONLY | OFlags::NOFOLLOW | OFlags::NONBLOCK | OFlags::CLOEXEC,
+            access | OFlags::NOFOLLOW | OFlags::NONBLOCK | OFlags::CLOEXEC,
             Mode::empty(),
         )?;
         if FileType::from_raw_mode(rustix::fs::fstat(&file)?.st_mode) != FileType::RegularFile {
@@ -197,7 +224,7 @@ mod imp {
     use std::io;
     use std::path::Path;
 
-    pub fn open(base: &Path, folders: &[&OsStr], leaf: &OsStr) -> io::Result<File> {
+    pub fn open(base: &Path, folders: &[&OsStr], leaf: &OsStr, write: bool) -> io::Result<File> {
         let mut relative = folders.iter().collect::<std::path::PathBuf>();
         relative.push(leaf);
         if !crate::sandbox::plain_way(base, &relative) {
@@ -209,7 +236,7 @@ mod imp {
         let path = base.join(&relative);
         let opened = |flags: u32| {
             let mut options = std::fs::OpenOptions::new();
-            options.read(true);
+            options.read(true).write(write);
             #[cfg(windows)]
             std::os::windows::fs::OpenOptionsExt::custom_flags(&mut options, flags);
             #[cfg(not(windows))]
@@ -341,7 +368,7 @@ mod imp {
     /// either), once it is checked to be a real folder, no link or junction, at its own
     /// path.
     #[cfg(windows)]
-    fn hold(folder: &Path) -> io::Result<File> {
+    pub(super) fn hold(folder: &Path) -> io::Result<File> {
         use std::os::windows::fs::OpenOptionsExt;
         const BACKUP_SEMANTICS: u32 = 0x0200_0000;
         const SHARE_READ_WRITE: u32 = 0x1 | 0x2;
@@ -363,6 +390,23 @@ mod imp {
             return Err(super::refused());
         }
         Ok(held)
+    }
+
+    #[cfg(windows)]
+    pub(super) fn open_to_move(held: &File, folder: &Path, name: &str) -> io::Result<File> {
+        use std::os::windows::fs::OpenOptionsExt;
+        const READ_ATTRIBUTES: u32 = 0x0080;
+        let file = std::fs::OpenOptions::new()
+            .access_mode(DELETE | READ_ATTRIBUTES)
+            .custom_flags(OPEN_REPARSE_POINT)
+            .open(folder.join(name))?;
+        if game_sandbox::windows::is_link(&file)?
+            || !file.metadata()?.is_file()
+            || !in_place(held, &file, Path::new(name))
+        {
+            return Err(super::refused());
+        }
+        Ok(file)
     }
 
     /// Whether `file` is `relative` under the held folder as it is now.
@@ -622,12 +666,7 @@ mod tests {
     fn a_pipe_is_refused_without_waiting() {
         let dir = tempfile::tempdir().expect("tempdir");
         let fifo = dir.path().join("latest.log");
-        rustix::fs::mkfifoat(
-            rustix::fs::CWD,
-            &fifo,
-            rustix::fs::Mode::RUSR | rustix::fs::Mode::WUSR,
-        )
-        .expect("fifo");
+        crate::test_script::fifo(&fifo);
         assert!(open(dir.path(), Path::new("latest.log")).is_err());
     }
 }

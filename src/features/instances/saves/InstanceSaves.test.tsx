@@ -48,6 +48,7 @@ function backend(answers: Record<string, unknown> = {}, quickPlay = true) {
         ],
         total: 4,
         quickPlay,
+        sync: {},
       };
     if (cmd === 'mods_check') return [];
     if (cmd === 'launch_game') return { runId: 'r' };
@@ -75,12 +76,61 @@ describe('saveLine', () => {
     expect(playedText(41 * HOUR_TICKS + 5 * 1200)).toBe('41 h');
     expect(whenText(NOW - 3_600_000, NOW)).toBe('today');
     expect(whenText(NOW - 86_400_000, NOW)).toBe('yesterday');
-    expect(saveLine(world('W', { mode: null, playedTicks: null, lastPlayed: null }), NOW)).toBe('');
-    expect(saveLine(world('W'), NOW)).toBe('Survival · 1 h · today');
+    expect(
+      saveLine(world('W', { mode: null, playedTicks: null, lastPlayed: null }), null, NOW),
+    ).toBe('');
+    expect(saveLine(world('W'), null, NOW)).toBe('Survival · 1 h · today');
+    expect(saveLine(world('W'), { state: 'cloud', device: null }, NOW)).toBe(
+      'Survival · 1 h · today · in the cloud',
+    );
+    expect(saveLine(world('W'), { state: 'copy', device: 'Honor 200' }, NOW)).toBe(
+      'Survival · 1 h · today · copy from Honor 200',
+    );
+    expect(saveLine(world('W'), { state: 'copy', device: null }, NOW)).toBe(
+      'Survival · 1 h · today · copy from another device',
+    );
   });
 });
 
 describe('InstanceSaves', () => {
+  it('marks where each world stands with the cloud and keeps one here', async () => {
+    const calls = backend({
+      instance_saves: {
+        worlds: [world('Island', { name: 'Island at the edge' }), world('Town')],
+        total: 2,
+        quickPlay: true,
+        sync: {
+          Island: { state: 'cloud', device: null },
+          Town: { state: 'hereOnly', device: null },
+        },
+      },
+    });
+    render(<InstanceSaves instance={instance} data={data} />);
+    const region = screen.getByRole('region', { name: 'Worlds' });
+    expect(await within(region).findByText(/in the cloud$/)).toBeTruthy();
+    expect(within(region).getByText(/this device only$/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Actions for “Island at the edge”' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Keep on this device only' }));
+    await waitFor(() => {
+      expect(calls.find((c) => c.cmd === 'sync_world_keep_here')?.args).toEqual({
+        instanceId: instance.id,
+        folder: 'Island',
+        keep: true,
+      });
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Actions for “Town”' }));
+    expect(screen.getByRole('menuitem', { name: 'Sync again' })).toBeTruthy();
+  });
+
+  it('offers no sync item while the worlds do not sync', async () => {
+    backend();
+    render(<InstanceSaves instance={instance} data={data} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Actions for “Town”' }));
+    expect(screen.queryByRole('menuitem', { name: 'Keep on this device only' })).toBeNull();
+  });
+
   it('shows the last three worlds and plays one straight away', async () => {
     const calls = backend();
     render(<InstanceSaves instance={instance} data={data} />);
@@ -88,7 +138,7 @@ describe('InstanceSaves', () => {
     await within(region).findByText('Island at the edge');
     expect(within(region).getAllByRole('listitem')).toHaveLength(3);
     expect(within(region).queryByText('Redstone')).toBeNull();
-    fireEvent.click(within(region).getByRole('button', { name: 'Play «Island at the edge»' }));
+    fireEvent.click(within(region).getByRole('button', { name: 'Play “Island at the edge”' }));
     await waitFor(() => {
       expect(calls.find((c) => c.cmd === 'launch_game')?.args).toMatchObject({
         request: { payload: { instanceId: instance.id, world: 'Island' } },
@@ -100,13 +150,13 @@ describe('InstanceSaves', () => {
     backend({}, false);
     render(<InstanceSaves instance={instance} data={data} />);
     await screen.findByText('Island at the edge');
-    expect(screen.queryByRole('button', { name: /^Play «/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Play “/ })).toBeNull();
   });
 
   it('waits while something runs', async () => {
     const calls = backend();
     render(<InstanceSaves instance={instance} data={data} busy />);
-    const play = await screen.findByRole('button', { name: 'Play «Town»' });
+    const play = await screen.findByRole('button', { name: 'Play “Town”' });
     expect(play).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(play);
     expect(calls.some((c) => c.cmd === 'launch_game')).toBe(false);
@@ -118,17 +168,17 @@ describe('InstanceSaves', () => {
       save_undelete: 'Town',
     });
     render(<InstanceSaves instance={instance} data={data} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Actions for «Town»' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Actions for “Town”' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
-    const question = screen.getByRole('alertdialog', { name: 'Delete «Town»?' });
+    const question = screen.getByRole('alertdialog', { name: 'Delete “Town”?' });
     expect(within(question).getByText(/The launcher will back up/)).toBeVisible();
     fireEvent.click(within(question).getByRole('button', { name: 'Delete' }));
-    expect(await screen.findByText('Deleted «Town».')).toBeVisible();
+    expect(await screen.findByText('Deleted “Town”.')).toBeVisible();
     expect(calls.find((c) => c.cmd === 'save_delete')?.args).toMatchObject({
       request: { payload: { instanceId: instance.id, save: 'Town', withoutCopy: false } },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Bring back' }));
-    expect(await screen.findByText('«Town» is back.')).toBeVisible();
+    expect(await screen.findByText('“Town” is back.')).toBeVisible();
     expect(calls.find((c) => c.cmd === 'save_undelete')?.args).toMatchObject({
       request: { payload: { instanceId: instance.id, backupId: 'b-1' } },
     });
@@ -140,13 +190,13 @@ describe('InstanceSaves', () => {
     };
     const calls = backend(answers);
     render(<InstanceSaves instance={instance} data={data} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Actions for «Town»' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Actions for “Town”' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
     expect(await screen.findByText('Couldn’t make a backup: The disk is full.')).toBeVisible();
     answers.save_delete = { deleted: true, backupId: null, copyFailed: null };
     fireEvent.click(screen.getByRole('button', { name: 'Delete without a backup' }));
-    expect(await screen.findByText('Deleted «Town» without a backup.')).toBeVisible();
+    expect(await screen.findByText('Deleted “Town” without a backup.')).toBeVisible();
     expect(calls.filter((c) => c.cmd === 'save_delete').at(-1)?.args).toMatchObject({
       request: { payload: { save: 'Town', withoutCopy: true } },
     });
@@ -156,9 +206,9 @@ describe('InstanceSaves', () => {
   it('copies a world under a new name', async () => {
     const calls = backend({ save_duplicate: 'Town (copy)' });
     render(<InstanceSaves instance={instance} data={data} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Actions for «Town»' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Actions for “Town”' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Copy' }));
-    expect(await screen.findByText('«Town (copy)» is ready.')).toBeVisible();
+    expect(await screen.findByText('“Town (copy)” is ready.')).toBeVisible();
     expect(calls.find((c) => c.cmd === 'save_duplicate')?.args).toMatchObject({
       request: { payload: { save: 'Town', name: 'Town (copy)' } },
     });
@@ -216,6 +266,7 @@ describe('InstanceSaves', () => {
           worlds: [world('Island', { name: 'Island at the edge' })],
           total: 1,
           quickPlay: true,
+          sync: {},
         };
       if (cmd === 'save_details')
         return {
@@ -346,7 +397,12 @@ describe('InstanceSaves', () => {
         return now;
       }
       if (cmd === 'instance_saves')
-        return { worlds: [world('Hard', { mode: 'hardcore' })], total: 1, quickPlay: true };
+        return {
+          worlds: [world('Hard', { mode: 'hardcore' })],
+          total: 1,
+          quickPlay: true,
+          sync: {},
+        };
       if (cmd === 'save_details')
         return {
           ...world('Hard', { mode: 'hardcore' }),
@@ -420,7 +476,8 @@ describe('InstanceSaves', () => {
         now = { ...now, gameRules: { ...now.gameRules, ...gameRules } };
         return now;
       }
-      if (cmd === 'instance_saves') return { worlds: [world('Island')], total: 1, quickPlay: true };
+      if (cmd === 'instance_saves')
+        return { worlds: [world('Island')], total: 1, quickPlay: true, sync: {} };
       if (cmd === 'save_details')
         return {
           ...world('Island'),
@@ -540,7 +597,7 @@ describe('InstanceSaves', () => {
     const all = screen.getByRole('dialog', { name: `Worlds: ${instance.displayName}` });
     expect(within(all).getAllByRole('listitem')).toHaveLength(4);
     fireEvent.click(within(all).getByRole('button', { name: 'Add from zip' }));
-    expect(await within(all).findByText('Added «Map».')).toBeVisible();
+    expect(await within(all).findByText('Added “Map”.')).toBeVisible();
     await waitFor(() => {
       expect(calls.filter((c) => c.cmd === 'instance_saves').length).toBeGreaterThan(1);
     });
@@ -549,30 +606,31 @@ describe('InstanceSaves', () => {
   it('renames a world in the game and keeps its folder', async () => {
     const calls = backend({ save_rename: null });
     render(<InstanceSaves instance={instance} data={data} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Actions for «Town»' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Actions for “Town”' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Rename' }));
-    const dialog = screen.getByRole('dialog', { name: 'Rename «Town»' });
+    const dialog = screen.getByRole('dialog', { name: 'Rename “Town”' });
     const field = within(dialog).getByRole('textbox', { name: 'World name' });
     expect(within(dialog).getByRole('button', { name: 'Rename' })).toBeDisabled();
     fireEvent.change(field, { target: { value: '  Town by the river ' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Rename' }));
-    expect(await screen.findByText('Renamed to «Town by the river».')).toBeVisible();
+    expect(await screen.findByText('Renamed to “Town by the river”.')).toBeVisible();
     expect(calls.find((c) => c.cmd === 'save_rename')?.args).toMatchObject({
       request: { payload: { instanceId: instance.id, save: 'Town', name: 'Town by the river' } },
     });
-    expect(screen.queryByRole('dialog', { name: 'Rename «Town»' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Rename “Town”' })).toBeNull();
   });
 
   it('keeps the rename open with the reason when the core refuses', async () => {
     mockIPC((cmd) => {
-      if (cmd === 'instance_saves') return { worlds: [world('Town')], total: 1, quickPlay: true };
+      if (cmd === 'instance_saves')
+        return { worlds: [world('Town')], total: 1, quickPlay: true, sync: {} };
       if (cmd === 'save_rename') return Promise.reject(new Error('This world name is too long.'));
       return null;
     });
     render(<InstanceSaves instance={instance} data={data} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Actions for «Town»' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Actions for “Town”' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Rename' }));
-    const dialog = screen.getByRole('dialog', { name: 'Rename «Town»' });
+    const dialog = screen.getByRole('dialog', { name: 'Rename “Town”' });
     fireEvent.change(within(dialog).getByRole('textbox'), { target: { value: 'Other' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Rename' }));
     expect(await within(dialog).findByText('This world name is too long.')).toBeVisible();
@@ -587,14 +645,14 @@ describe('InstanceSaves', () => {
       save_set_datapack: null,
     });
     render(<InstanceSaves instance={instance} data={data} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Actions for «Town»' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Actions for “Town”' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Data packs' }));
     const dialog = screen.getByRole('dialog', { name: 'Data packs: Town' });
     const graves = await within(dialog).findByRole('switch', { name: /graves/ });
     expect(graves).toBeChecked();
     expect(within(dialog).getByRole('switch', { name: /hud/ })).not.toBeChecked();
     fireEvent.click(graves);
-    expect(await within(dialog).findByText('«graves» is off.')).toBeVisible();
+    expect(await within(dialog).findByText('“graves” is off.')).toBeVisible();
     expect(graves).not.toBeChecked();
     expect(calls.find((c) => c.cmd === 'save_set_datapack')?.args).toMatchObject({
       request: {
@@ -606,7 +664,7 @@ describe('InstanceSaves', () => {
   it('says when a world has no data packs', async () => {
     backend({ save_datapacks: [] });
     render(<InstanceSaves instance={instance} data={data} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Actions for «Town»' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Actions for “Town”' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Data packs' }));
     expect(await screen.findByText(/This world has no data packs/)).toBeVisible();
   });
@@ -619,7 +677,7 @@ describe('InstanceSaves', () => {
     const details = await screen.findByRole('dialog', { name: 'Island at the edge' });
     expect(
       await within(details).findByRole('img', {
-        name: 'Map of the world «Island at the edge» around the spawn point',
+        name: 'Map of the world “Island at the edge” around the spawn point',
       }),
     ).toHaveAttribute('src', PNG);
     expect(calls.find((c) => c.cmd === 'worlds_map')?.args).toMatchObject({

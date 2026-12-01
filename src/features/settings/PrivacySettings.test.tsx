@@ -48,6 +48,20 @@ const nothingSent: StatsSent = {
 };
 
 describe('PrivacySettings', () => {
+  it('turns relay-only worlds on, off by default, with what the relay sees in "?"', async () => {
+    const calls = mock({ get_app_snapshot: () => snapshotFixture() });
+    render(<PrivacySettings settings={base} />);
+    expect(screen.getByRole('heading', { name: 'Worlds with friends' })).toBeVisible();
+    const box = screen.getByRole('switch', { name: 'Only connect through the relay' });
+    expect(box).not.toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: 'Help: Only connect through the relay' }));
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/sees both computers' addresses/);
+    fireEvent.click(box);
+    await waitFor(() => {
+      expect(patches(calls)).toContainEqual({ worldsRelayOnly: true });
+    });
+  });
+
   it('shows the game in Discord, and the name and server only when chosen', async () => {
     const calls = mock({ get_app_snapshot: () => snapshotFixture() });
     const { rerender } = render(<PrivacySettings settings={base} />);

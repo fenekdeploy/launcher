@@ -4,6 +4,7 @@ import { Dialog } from '../../components/Dialog';
 import dialog from '../../components/Dialog.module.css';
 import { Icon } from '../../components/Icon';
 import { Loading } from '../../components/Loading';
+import { ProgressBar } from '../../components/ProgressBar';
 import { Segmented } from '../../components/Segmented';
 import { StateDot } from '../../components/StateDot';
 import type { WorldsConnection, WorldsPlace } from '../../lib/contracts';
@@ -19,7 +20,6 @@ import {
   landBlocks,
   measuredText,
   nearestFirst,
-  percent,
   placeWords,
   pointOf,
   tripSeconds,
@@ -456,9 +456,12 @@ function RelayList({ relays, used, hot, onHot, onPick, stateOf }: Omit<PinsProps
                   </>
                 )}
               </span>
-              <span className={styles.bar} aria-hidden="true">
-                <span style={{ inlineSize: percent(ms ?? 0, most) }} />
-              </span>
+              <ProgressBar
+                value={ms ?? 0}
+                max={most}
+                label={relay.place === null ? t.relayNode : cityOf(relay.place)}
+                className={styles.bar}
+              />
               <span className={styles.relayMs}>{ms === null ? '' : <Ms ms={ms} />}</span>
               <span className={styles.relayState}>
                 <StateDot

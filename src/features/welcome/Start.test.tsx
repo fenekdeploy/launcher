@@ -85,7 +85,7 @@ describe('Where to start', () => {
         onGo={vi.fn()}
       />,
     );
-    expect(screen.getByRole('progressbar')).toBeTruthy();
+    expect(screen.getByRole('progressbar', { name: /Downloading/ })).toBeTruthy();
     expect(screen.getByText(/Downloading .?Minecraft 26\.3/i)).toBeTruthy();
   });
 

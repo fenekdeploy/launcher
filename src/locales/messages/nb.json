@@ -1515,7 +1515,74 @@
           "redo": "Gjør om",
           "shade": "Metning og lysstyrke",
           "hue": "Fargetone",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Beskriv klær, frisyre og tilbehør i detalj – da blir skallet slik du vil ha det.",
+          "describeCape": "Beskriv kappen med ord",
+          "describeCapePlaceholder": "Beskriv fargene, symbolet eller stemningen du vil ha – tydelige detaljer gir kappen særpreg.",
+          "describeSet": "Beskriv skallet og kappen med ord",
+          "describeSetPlaceholder": "Beskriv antrekket, fargene og et symbol til kappen, så får skallet og kappen samme stil.",
+          "capeExample1": "nattehimmel med en gyllen halvmåne",
+          "capeExample2": "skarlagensrødt ridderbanner med et sverd",
+          "capeExample3": "isblå kappe med et snøfnugg",
+          "capeExample4": "mørk kappe med en neonbølge",
+          "setExample1": "smaragdgrønn ridder med skjold på kappen",
+          "setExample2": "stjernemagiker i mørkeblå kappe",
+          "setExample3": "høstrev på vandring med et blad på kappen",
+          "setExample4": "hvit og gullfarget cyberpilot",
+          "skinAnimation": "Skallanimasjon",
+          "capeAnimation": "Kappeanimasjon",
+          "capeAnimations": {
+            "none": "Ingen",
+            "twinkle": "Glimt",
+            "shine": "Glans",
+            "flame": "Flamme",
+            "wave": "Bølge",
+            "pulse": "Pulsering"
+          },
+          "modOnlyCape": "Spillere med Launcher-modden ser HD og kappeanimasjon. Alle andre ser kappen i 64 uten bevegelse.",
+          "modOnlySet": "Spillere med Launcher-modden ser HD og animasjon. Alle andre ser skallet og kappen i 64 uten bevegelse.",
+          "emptyCape": "Beskriv en kappe eller trykk på «Tilfeldig», så dukker forslagene opp her.",
+          "emptySet": "Beskriv et skall og en kappe eller trykk på «Tilfeldig», så dukker matchende sett opp her.",
+          "matchCape": "Finn en kappe",
+          "partTarget": "Redigerer",
+          "tryingCapeText": "Lagre kappen for å beholde den, eller ta den på med en gang. Kappen lastes opp i begge tilfeller.",
+          "tryingSetText": "Lagre paret som et sett, eller ta på begge med en gang. Skallet og kappen lastes opp i begge tilfeller.",
+          "defaultCapeName": "Min kappe",
+          "defaultSetName": "Mitt sett",
+          "capeSections": {
+            "cloth": "Stoff",
+            "emblem": "Emblem",
+            "finish": "Detaljer"
+          },
+          "capeGroups": {
+            "background": "Mønster",
+            "layer0": "Første form",
+            "layer1": "Andre form",
+            "emblem": "Emblem",
+            "place": "Plassering",
+            "border": "Kant",
+            "light": "Skyggelegging",
+            "outline": "Emblemomriss"
+          },
+          "capeColors": {
+            "main": "Stoff",
+            "second": "Mønster",
+            "trim": "Kant",
+            "mark": "Emblem"
+          },
+          "capePlaces": {
+            "top": "Øverst",
+            "middle": "I midten",
+            "bottom": "Nederst"
+          },
+          "capeLights": {
+            "0": "Flat",
+            "1": "Myk",
+            "2": "Balansert",
+            "3": "Dyp"
+          },
+          "capeOutlineOn": "På",
+          "capeOutlineOff": "Av"
         },
         "editor": {
           "title": "Skallredigering",
@@ -1690,7 +1757,7 @@
           "worn": "Skallet er tatt på i Minecraft. Alle spillere ser det på alle servere.",
           "wornOn": "Skallet er tatt på i Minecraft på kontoen {name}. Alle spillere ser det på alle servere.",
           "wornEverywhere": "Skallet er tatt på i launcheren og i Minecraft.",
-          "smaller": "Minecraft bruker skall på 64 × 64, så en kopi av det første bildet blir sendt dit.",
+          "smaller": "Minecraft godtar bare skall på 64 × 64, så en nedskalert kopi av det første bildet blir sendt dit.",
           "account": "Microsoft-konto",
           "skin": "Skall",
           "now": "Nå i Minecraft",
@@ -1934,7 +2001,6 @@
         "create": "Opprett og last ned",
         "creating": "Oppretter…",
         "allSettings": "Alle innstillinger",
-        "quickTitle": "Eller uten oppsett",
         "latest": "Minecraft {version}",
         "latestText": "Nyeste utgave, uten modder",
         "play": "Spill",
@@ -2329,7 +2395,9 @@
           "elsewhere": "Spill i en annen installasjon",
           "delete": "Slett",
           "rename": "Gi nytt navn",
-          "datapacks": "Datapakker"
+          "datapacks": "Datapakker",
+          "syncOff": "Bare på denne enheten",
+          "syncOn": "Synkroniser igjen"
         },
         "copyName": "{name} (kopi)",
         "copied": "Kopien «{name}» er klar.",
@@ -2431,7 +2499,17 @@
             "fireSpread": "Ild sprer seg",
             "immediateRespawn": "Gjenoppstå straks"
           }
-        }
+        },
+        "sync": {
+          "cloud": "i skyen",
+          "sending": "sendes",
+          "waiting": "venter på å bli sendt",
+          "hereOnly": "bare på denne enheten",
+          "copy": "kopi fra {device}",
+          "copyElsewhere": "kopi fra en annen enhet"
+        },
+        "syncOff": "«{name}» beholdes bare på denne enheten. Kopien i skyen blir liggende.",
+        "syncOn": "«{name}» synkroniseres igjen."
       },
       "graphicsByPack": "Bestemt av modpakkens skaper",
       "addNote": "Legg til notat",
@@ -3082,8 +3160,8 @@
       "addBody": "En flis med omslagsbilde vises under «Ikke-Steam» i Steam-biblioteket ditt. Den starter spillet med en gang, og når du lukker spillet, lukkes launcheren også.",
       "addLauncherBody": "En flis med omslagsbilde vises under «Ikke-Steam» i Steam-biblioteket ditt. Den åpner launcheren, som du kan styre med en kontroller.",
       "removeBody": "Bare flisen og omslagsbildet fjernes. Installasjonen blir værende.",
-      "steamOpen": "Steam er åpent. For å lagre endringen i listen lukkes Steam i noen sekunder og åpnes deretter igjen automatisk.",
-      "steamOpenMac": "Avslutt Steam først. Så lenge Steam er åpent, overskriver det sin egen liste.",
+      "steamOpen": "Steam starter raskt på nytt for å oppdatere biblioteket ditt.",
+      "steamOpenMac": "Avslutt Steam først, ellers blir ikke endringen lagret.",
       "closeAndAdd": "Lukk Steam og legg til",
       "closeAndRemove": "Lukk Steam og fjern",
       "working": "Legger til …",
@@ -3727,6 +3805,8 @@
       "installIdNone": "Vises med den første rapporten din",
       "newInstallId": "Lag ny ID",
       "newInstallIdHint": "Denne tilfeldige ID-en knytter sammen rapporter fra samme datamaskin. Med en ny ID starter rapportene dine på nytt.",
+      "worldsRelayOnly": "Koble til kun via reléserver",
+      "worldsRelayOnlyHint": "Andre spillere får ikke vite adressen til datamaskinen din. Reléserveren (vår egen server) ser adressene til begge datamaskinene og hvor mye data som sendes gjennom den, men ikke selve spillet, fordi det er kryptert. Spillet kan lagge mer. Innstillingen gjelder fra neste gang du åpner eller blir med i en verden.",
       "discordTitle": "Discord-status",
       "discord": "Vis spillet i Discord",
       "discordHint": "Mens du spiller, ser vennene dine på Discord Minecraft-versjonen, hvor lenge du har spilt og en «Last ned launcheren»-knapp. Discord får dette direkte fra datamaskinen din, så ingenting sendes til serverne våre.",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "Personverninnstillinger"
       },
       "discordAdvancement": "Vis siste fremskritt",
-      "discordAdvancementHint": "I 10 minutter etter at du får et fremskritt, vises en linje som «Siste: Diamanter!» under spillet i statusen din."
+      "discordAdvancementHint": "I 10 minutter etter at du får et fremskritt, vises en linje som «Siste: Diamanter!» under spillet i statusen din.",
+      "worldsTitle": "Verdener med venner"
     },
     "storage": {
       "issuesTitle": "Lagringsvarsler"
@@ -5371,7 +5452,6 @@
         "title": "{room} er åpen",
         "players": "{count, plural, =0 {Ingen spiller ennå} one {# spiller: {names}} other {# spillere: {names}}}",
         "health": "{tps} TPS, {ms} ms per tikk",
-        "memory": "Serverminne: {used} (av {max} tildelt verdenen)",
         "behind": "{count, plural, one {Serveren hang etter # gang de siste 10 minuttene} other {Serveren hang etter # ganger de siste 10 minuttene}}",
         "phases": {
           "starting": "Starter",
@@ -5415,7 +5495,8 @@
           "restored": "Verdenen er gjenopprettet fra sikkerhetskopien. Trykk på Spill for å åpne den igjen.",
           "disabled": "Moden «{mod}» er slått av på serveren. Trykk på Spill for å åpne verdenen igjen.",
           "sent": "Rapporten er sendt. Takk!"
-        }
+        },
+        "memory": "Minne: {used} av {max}"
       },
       "guest": {
         "title": "I {room}",
@@ -5495,13 +5576,11 @@
         "fromInstallation": "{version}, fra installasjonen",
         "noVersion": "Ingen installasjon",
         "modSource": "{name} · {game}",
-        "modsNote": "Verdenen bruker mods og innstillingene deres fra denne installasjonen. Serveren kjører bare modsene den trenger. Mods som bare brukes i selve spillet, som Sodium, tas ikke med på serveren. Alle mods må finnes i katalogen.",
         "version": "Minecraft-versjon",
         "snapshots": "Vis utviklingsversjoner",
         "snapshotsNote": "Utviklingsversjoner er testversjoner. De endres hver uke og kan skade verdenen din. En verden laget i en utviklingsversjon kan ikke åpnes i en eldre versjon, og vennene dine må ha nøyaktig samme utviklingsversjon.",
         "special": "Vis spesialversjoner",
         "specialGroup": "Spesielle",
-        "specialNote": "Spesialversjoner finnes ikke i Mojangs liste. De omfatter aprilspøkversjoner, Combat Test, eksperimentelle utviklingsversjoner og tidlige utgaver. Launcheren laster dem ned fra sin egen server. En verden laget i en slik versjon kan bare åpnes i den versjonen, og vennene dine må ha nøyaktig samme versjon.",
         "gameMode": "Spillmodus",
         "modes": {
           "survival": "Overlevelse",
@@ -5530,7 +5609,10 @@
         "eula": "Jeg godtar Minecrafts EULA",
         "submit": "Opprett",
         "creating": "Oppretter …",
-        "keptHint": "Verdenen lagres på denne datamaskinen. Venner kan bli med så lenge verdenen er åpen i denne launcheren."
+        "keptHint": "Verdenen lagres på denne datamaskinen. Venner kan bli med så lenge verdenen er åpen i denne launcheren.",
+        "moreSettings": "Flere innstillinger",
+        "modsNote": "Verdenen bruker mods fra denne installasjonen, med innstillingene deres.",
+        "specialNote": "Spesialversjoner er uvanlige utgaver av Minecraft, for eksempel aprilsnarrutgavene. Vennene dine må ha nøyaktig samme versjon."
       },
       "code": {
         "label": "Invitasjonskode eller lenke",
@@ -5650,14 +5732,6 @@
         "added": "Lagt til {date}",
         "revoke": "Logg ut",
         "confirm": "Logge ut på {name}?"
-      },
-      "privacy": {
-        "title": "Personvern",
-        "short": "Kun via reléserver: Venner får ikke vite adressen til datamaskinen din.",
-        "more": "Mer",
-        "less": "Mindre",
-        "relayOnly": "Koble til kun via reléserver",
-        "relayOnlyHint": "Andre spillere får ikke vite adressen til datamaskinen din. Reléserveren (vår egen server) ser adressene til begge datamaskinene og hvor mye data som sendes gjennom den, men ikke selve spillet, fordi det er kryptert. Spillet kan lagge mer. Innstillingen gjelder fra neste gang du åpner eller blir med i en verden."
       },
       "state": {
         "label": "Verdensstatus"
@@ -5915,7 +5989,9 @@
         "phoneLimit": "Opptil {count, plural, one {# venn} other {# venner}} om gangen: Telefonen kjører både verdenen og spillet ditt, så den blir varmere og batteriet tømmes raskere.",
         "phoneWeakTitle": "Denne telefonen klarer ikke å kjøre en verden for venner",
         "phoneWeakHint": "Serveren og spillet kjører for tregt sammen på denne telefonen. Vennene dine kan invitere deg til sin verden i stedet."
-      }
+      },
+      "openCount": "Åpen · {online} av {max}",
+      "playingCount": "{online} av {max}"
     },
     "advancements": {
       "title": "Fremskritt",
@@ -6461,7 +6537,7 @@
           "modsUnlisted": "Serveren oppgir ikke hvilke modder den bruker, så det er ingenting å sammenligne med.",
           "modsReading": "katalogen sjekker fortsatt modpakken",
           "modsAll": "har alle serverens mods",
-          "modsMissing": "{count, plural, one {mangler # servermod} other {mangler # servermods}}",
+          "modsMissing": "{count, plural, one {mangler # servermod} other {mangler # servermodder}}",
           "modsMore": "og {count, number} til",
           "modsTruncated": "Serveren oppga ikke alle moddene sine.",
           "newTitle": "Ny modpakke",
@@ -6651,7 +6727,6 @@
       "readyBody": "Oppdateringen er lastet ned og kontrollert. Den installeres når du lukker launcheren, eller du kan starte på nytt nå for å installere den.",
       "readyShort": "Lastet ned. Installeres når du lukker launcheren.",
       "restartNow": "Start på nytt nå",
-      "readyBodyPhone": "Oppdateringen er lastet ned og kontrollert. Trykk på «Installer». Android ber deg om å bekrefte installasjonen. Første gang må du også gi launcheren tillatelse til å installere apper.",
       "readyShortPhone": "Lastet ned. Installeres når du trykker på «Installer».",
       "install": "Installer",
       "later": "Når jeg lukker launcheren",
@@ -6686,7 +6761,8 @@
           "available": "Versjon {version} er tilgjengelig.",
           "downloading": "Laster ned versjon {version}…",
           "ready": "Versjon {version} er lastet ned og installeres når du lukker launcheren.",
-          "failed": "Den siste oppdateringen mislyktes."
+          "failed": "Den siste oppdateringen mislyktes.",
+          "readyPhone": "Versjon {version} er lastet ned. Trykk på «Installer» for å installere den."
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "Versjon {failed} startet ikke som den skulle, så launcheren gikk tilbake til versjon {version}. Innstillingene dine er som før oppdateringen. Versjon {failed} blir ikke installert igjen, men en rettet versjon vil bli det.",
       "notesLead": "Dette er nytt:",
-      "notesLabel": "Nytt i denne versjonen"
+      "notesLabel": "Nytt i denne versjonen",
+      "availableBodyPhone": "Last ned nå, og trykk deretter på «Installer».",
+      "sheet": {
+        "title": "Versjon {version} er ute",
+        "help": "Android sjekker at oppdateringen virkelig kommer fra oss, og ber deg bekrefte installasjonen. Installasjonene, verdenene og innstillingene dine blir som før.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "lastet ned",
+        "update": "Oppdater",
+        "later": "Senere",
+        "hide": "Skjul",
+        "downloadingOf": "Laster ned… {done} av {total}",
+        "allowTitle": "Tillat installasjon",
+        "allowSwitch": "Tillat fra denne kilden",
+        "allowBody": "Android spør bare om dette én gang. Slå på bryteren og gå tilbake. Oppdateringen fortsetter av seg selv.",
+        "openSettings": "Åpne innstillinger"
+      }
     },
     "downloads": {
       "title": "Nedlastinger",
@@ -8332,23 +8423,57 @@
       "cloudWorlds": "Verdener",
       "cloudFolder": "Verdenene dine lagres i mappen «Apper/{app}» i OneDrive. Launcheren har ikke tilgang til de andre filene dine.",
       "pickTitle": "Hvor skal verdener lagres?",
-      "pickText": "Nettleseren åpnes. Launcheren ber bare om tilgang til sin egen mappe, ikke til alle filene dine.",
-      "pickOneDriveHint": "Microsoft-kontoen din, den samme som for Minecraft. 5 GB gratis",
       "pickGoogle": "Google Drive",
-      "pickGoogleHint": "Kommer snart. Google-kontoen din, som på en Android-telefon. 15 GB gratis til sammen for alle Google-tjenester",
       "pickNone": "Ingen skytjeneste",
       "pickNoneHint": "Hver enhet beholder sine egne verdener",
-      "connect": "Koble til",
       "done": "Ferdig",
-      "waitTitle": "Logg inn i nettleseren",
-      "waitText": "Logg inn på Microsoft-kontoen din og gi launcheren tilgang til mappen den bruker. Dette vinduet lukkes automatisk.",
-      "reopen": "Åpne nettleseren igjen",
+      "cloudFolderGoogle": "Verdenene dine lagres i launcherens skjulte mappe i Google Disk. Launcheren har ikke tilgang til de andre filene dine.",
       "cloudProblem": {
-        "declined": "OneDrive ble ikke koblet til fordi tilgang ikke ble gitt i nettleseren.",
-        "unavailable": "Denne versjonen av launcheren kan ikke koble til OneDrive.",
-        "later": "Microsoft svarte ikke. Prøv igjen litt senere.",
-        "cloud_signed_out": "Koble til OneDrive igjen for å fortsette å synkronisere verdenene dine.",
-        "cloud_full": "OneDrive er full. Frigjør plass der, så synkroniseres verdenene dine igjen."
+        "declined": "{cloud} ble ikke koblet til fordi tilgang ikke ble gitt i nettleseren.",
+        "unavailable": "Denne versjonen av launcheren kan ikke koble til {cloud}.",
+        "later": "{cloud} svarer ikke. Prøv igjen om litt.",
+        "cloud_signed_out": "Koble til {cloud} igjen for å fortsette å synkronisere verdenene dine.",
+        "cloud_full": "Det er ikke mer plass i {cloud}. Frigjør plass der for å synkronisere verdenene dine igjen.",
+        "in_onedrive": "Verdenene dine ligger i OneDrive. Koble til OneDrive på denne enheten også for å fortsette å synkronisere dem.",
+        "in_google": "Verdenene dine ligger i Google Disk. Koble til Google Disk på denne enheten også for å fortsette å synkronisere dem."
+      },
+      "pickText": "Launcheren har bare tilgang til sin egen mappe i skytjenesten, ikke de andre filene dine.",
+      "pickOneDriveAccount": "Microsoft-kontoen din, som i Minecraft",
+      "pickOneDriveFree": "5 GB gratis",
+      "pickGoogleAccount": "Google-kontoen din, som på en Android-telefon",
+      "pickGoogleFree": "15 GB gratis",
+      "connectTo": "Koble til {cloud}",
+      "waitTitle": "Logg inn på {cloud}",
+      "waitSignIn": "Logg inn på {account}-kontoen din i nettleseren",
+      "waitAllow": "Gi launcheren tilgang til sin egen mappe",
+      "waitClose": "Dette vinduet lukkes automatisk når du er ferdig.",
+      "reopen": "Åpne igjen",
+      "cloudList": "Verdener i skyen",
+      "cloudFrom": "fra {device}",
+      "cloudBring": "Last ned",
+      "cloudHere": "På denne enheten",
+      "moveTo": "Flytt til {cloud}",
+      "moveTitle": "Flytte verdenene dine til {cloud}?",
+      "moveFacts": "{count, plural, one {# verden} other {# verdener}} · {size}",
+      "moveSignIn": "Logg inn på {from} i nettleseren",
+      "moveWorlds": "Verdenene dine flyttes til {cloud}",
+      "moveDevices": "Logg inn på {cloud} på de andre enhetene dine",
+      "moveKeeps": "Kopiene i {from} blir liggende til du sletter dem.",
+      "moveWaitTitle": "Logg inn på {from}",
+      "moveWait": "Nettleseren er åpnet. Launcheren fortsetter automatisk når du har logget inn.",
+      "moveRunningTitle": "Flytter verdenene dine",
+      "moveCount": "{done} av {count}",
+      "moveEmpty": "Ingen verdener ennå",
+      "moveDoneTitle": "Ferdig",
+      "moveDone": "{count, plural, one {# verden er} other {# verdener er}} nå i {cloud}.",
+      "moveHide": "Skjul",
+      "moveClose": "Ferdig",
+      "move": "Flytt",
+      "moveShow": "Flytter verdenene dine · {percent} %",
+      "transfer": {
+        "up": "Laster opp verdener til {cloud}",
+        "down": "Laster ned verdener fra {cloud}",
+        "move": "Flytter verdener til {cloud}"
       }
     },
     "helpTip": "Forklaring",
@@ -8924,7 +9049,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "En av disse modgruppene er ikke klar for denne Minecraft-versjonen ennå. Velg en annen.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "En av disse moddene finnes ikke lenger i katalogen. Prøv igjen senere eller velg andre modgrupper.",
     "One of the file names in this installation isn’t allowed.": "Et av filnavnene i denne installasjonen er ikke tillatt.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "OneDrive ble ikke koblet til: Påloggingen ble avvist.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Bare Forge og Cleanroom på Minecraft 1.12.2, eller Forge med og uten lwjgl3ify på Minecraft 1.7.10, kan erstatte hverandre.",
     "You can only make a new installation from a backup of a whole installation.": "Bare en sikkerhetskopi av en hel installasjon kan bli en ny installasjon.",
     "Only phones have their own Java versions.": "Bare telefoner har egne Java-versjoner.",
@@ -9381,7 +9505,6 @@
     "This backup is too old to become a new installation.": "Denne sikkerhetskopien er for gammel til å brukes som en ny installasjon.",
     "This backup doesn’t exist anymore.": "Denne sikkerhetskopien finnes ikke lenger.",
     "This block can’t be added to this installation.": "Denne modgruppen kan ikke legges til i denne installasjonen.",
-    "This build of the launcher can’t sign in to Microsoft.": "Denne utgaven av launcheren kan ikke logge inn hos Microsoft.",
     "This change to your favourites can’t be made.": "Denne endringen i favorittene dine kan ikke gjøres.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Denne barnekontoen må legges til i en Microsoft-familie, eller en forelder må tillate nettspill.",
     "This code has expired. Show a new one on the computer.": "Denne koden er ikke gyldig lenger. Vis en ny kode på datamaskinen.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "Skriver sikkerhetskopien",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Denne Java-utgaven ligger i mappen til en installasjon, der spillet kan endre den. Velg en Java-utgave fra et annet sted.",
     "This Java wasn’t started.": "Denne Java-utgaven ble ikke startet.",
-    "Write a few words first.": "Skriv noen ord først."
+    "Write a few words first.": "Skriv noen ord først.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Kunne ikke koble til skyen: Påloggingen ble avvist.",
+    "The cloud didn’t finish signing you in.": "Skytjenesten fullførte ikke påloggingen.",
+    "This build of the launcher can’t connect this cloud.": "Denne utgaven av launcheren kan ikke koble til denne skytjenesten.",
+    "Sync doesn’t know this world.": "Synkroniseringen kjenner ikke igjen denne verdenen."
   }
 }

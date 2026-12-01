@@ -20,15 +20,16 @@ pub const NSIS_UNINSTALLER: &str = "uninstall.exe";
 /// The launcher's secrets in Windows' Credential Manager: `keyring` names them
 /// `<key>.<service>`, with the keys `msa-refresh:<profile>` (`src-tauri/src/auth`), the
 /// launcher account's `launcher-account-refresh`, the keys for accounts this device may
-/// give back `known-devices`, the worlds' `worlds-device-key` and the OneDrive
-/// sign-in `cloud-refresh:onedrive`. Windows filters by a prefix only, so
-/// each is asked for on its own.
-pub(crate) const ACCOUNT_FILTERS: [&str; 5] = [
+/// give back `known-devices`, the worlds' `worlds-device-key` and the cloud
+/// sign-ins `cloud-refresh:onedrive` and `cloud-refresh:google`. Windows
+/// filters by a prefix only, so each is asked for on its own.
+pub(crate) const ACCOUNT_FILTERS: [&str; 6] = [
     "msa-refresh:*",
     "launcher-account-refresh.to.fenek.launcher",
     "known-devices.to.fenek.launcher",
     "worlds-device-key.to.fenek.launcher",
     "cloud-refresh:onedrive.to.fenek.launcher",
+    "cloud-refresh:google.to.fenek.launcher",
 ];
 
 /// Longest path read from the launcher's pointer file.
@@ -696,7 +697,8 @@ mod tests {
             "launcher-account-refresh",
             "known::KEPT_KEY",
             "DEVICE_KEY",
-            "onedrive::VAULT_KEY",
+            "sign_in::ONEDRIVE_VAULT_KEY",
+            "sign_in::GOOGLE_VAULT_KEY",
             r#"format!("msa-refresh:{p}")"#,
         ];
         for key in leave_keys {
@@ -724,15 +726,20 @@ mod tests {
                 "worlds-device-key.to.fenek.launcher",
             ),
             (
-                include_str!("../../../src-tauri/src/account_sync/onedrive.rs"),
-                r#"VAULT_KEY: &str = "cloud-refresh:onedrive";"#,
+                include_str!("../../../src-tauri/src/account_sync/sign_in.rs"),
+                r#"ONEDRIVE_VAULT_KEY: &str = "cloud-refresh:onedrive";"#,
                 "cloud-refresh:onedrive.to.fenek.launcher",
+            ),
+            (
+                include_str!("../../../src-tauri/src/account_sync/sign_in.rs"),
+                r#"GOOGLE_VAULT_KEY: &str = "cloud-refresh:google";"#,
+                "cloud-refresh:google.to.fenek.launcher",
             ),
         ] {
             assert!(file.contains(key), "{key}");
             assert!(ACCOUNT_FILTERS.contains(&filter), "{filter}");
         }
-        assert_eq!(ACCOUNT_FILTERS.len(), 5);
+        assert_eq!(ACCOUNT_FILTERS.len(), 6);
         assert!(
             include_str!("../../../src-tauri/src/auth/vault.rs")
                 .contains(r#"SERVICE: &str = "to.fenek.launcher";"#)

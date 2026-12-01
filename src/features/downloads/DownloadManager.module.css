@@ -51,7 +51,7 @@
   height: 1.25rem;
   margin-inline-start: auto;
   padding: 0 0.3rem;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   background: var(--color-mint);
   color: var(--color-on-mint);
   font-size: var(--font-size-xs);
@@ -174,6 +174,16 @@
 
 .list > .row:hover {
   background: var(--color-hover);
+}
+
+.cloudTile {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
 }
 
 .what {

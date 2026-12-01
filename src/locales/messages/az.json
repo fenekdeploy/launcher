@@ -1250,8 +1250,8 @@
           "unavailable": "Sözlə təsvir hazırda söndürülüb. Təsadüfi görünüş götürüb hissələrdən yığın.",
           "waiting": "Variantlar hazırlanır…",
           "failed": "Variantlar hazırlamaq alınmadı. Yenidən sınayın və ya «Təsadüfi» seçin.",
-          "limit": "Bu gün üçün bütün təsvir haqlarını istifadə etmisiniz. «Təsadüfi» və «Hissələrlə» limitsizdir.",
-          "empty": "Görünüşü təsvir edin və ya «Təsadüfi» basın: variantlar burada görünəcək.",
+          "limit": "Bu gün üçün bütün təsvir haqlarınızı istifadə etmisiniz. «Təsadüfi» və «Hissələrlə» limitsizdir.",
+          "empty": "Görünüşü təsvir edin və ya «Təsadüfi» düyməsinə basın: variantlar burada görünəcək.",
           "results": "Nəticələr",
           "resultsHint": "Yoxlamaq üçün varianta basın",
           "variant": "Variant {n}",
@@ -1500,12 +1500,12 @@
           "tone": "çalar {n}",
           "drawFailed": "Variantları çəkmək alınmadı. Yenidən sınayın.",
           "newAccount": "Görünüşü sözlə təsvir etmək qeydiyyatdan bir gün sonra və ya e-poçtunuzu təsdiqləyən kimi açılır. «Təsadüfi» və «Hissələrlə» artıq işləyir.",
-          "rateLimited": "Bu saat həddindən çox təsvir göndərilib. Bir az gözləyin və ya «Təsadüfi» seçin.",
+          "rateLimited": "Son bir saatda həddindən çox təsvir göndərilib. Bir az gözləyin və ya «Təsadüfi» seçin.",
           "busy": "Hazırda çox oyunçu bundan istifadə edir. Bir dəqiqə sonra yenidən sınayın.",
           "refused": "Bu təsvirdən istifadə etmək alınmadı. Real insanların adlarını və başqa əsərlərin personajlarını qatmadan personajı başqa cür təsvir edin.",
           "onlySkin": "Təsvirlə hələlik yalnız görünüş yaratmaq olar. Plaşlar və dəstlər sonra əlavə olunacaq.",
           "wordsElsewhere": "Görünüşü sözlə Launcher-də təsvir edə bilərsiniz. Burada görünüşlər birbaşa brauzerdə hazır hissələrimizdən yığılır.",
-          "emptyNoWords": "«Təsadüfi» basın: variantlar burada görünəcək.",
+          "emptyNoWords": "«Təsadüfi» düyməsinə basın: variantlar burada görünəcək.",
           "similarTried": "Buna oxşarlar",
           "earlier": "Əvvəlkilər",
           "earlierPick": "Əvvəlki variant {n} geri qaytar",
@@ -1515,7 +1515,74 @@
           "redo": "Təkrar et",
           "shade": "Doyma və parlaqlıq",
           "hue": "Rəng tonu",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Geyimi, saç düzümünü və aksesuarları ətraflı təsvir edin ki, görünüş tam istədiyiniz kimi alınsın.",
+          "describeCape": "Plaşı sözlə təsvir edin",
+          "describeCapePlaceholder": "İstədiyiniz rəngləri, rəmzi və ya əhvalı qeyd edin — dəqiq detallar plaşı daha ifadəli edər.",
+          "describeSet": "Görünüşü və plaşı sözlə təsvir edin",
+          "describeSetPlaceholder": "Geyimi, rəngləri və plaşdakı rəmzi təsvir edin — görünüşlə plaşı eyni üslubda hazırlayaq.",
+          "capeExample1": "qızılı ayparalı gecə səması",
+          "capeExample2": "üzərində qılınc olan al-qırmızı cəngavər bayrağı",
+          "capeExample3": "qar dənəciyi olan buz mavisi plaş",
+          "capeExample4": "neon dalğalı tünd plaş",
+          "setExample1": "zümrüd rəngli cəngavər və qalxan rəmzli plaş",
+          "setExample2": "tünd göy plaşlı ulduz sehrbazı",
+          "setExample3": "yarpaq rəmzli plaş geyinmiş payız rəngli tülkü keşikçi",
+          "setExample4": "ağ-qızılı kiberpilot",
+          "skinAnimation": "Görünüş animasiyası",
+          "capeAnimation": "Plaş animasiyası",
+          "capeAnimations": {
+            "none": "Yoxdur",
+            "twinkle": "Sayrışma",
+            "shine": "Parıltı",
+            "flame": "Alov",
+            "wave": "Dalğa",
+            "pulse": "Nəbz"
+          },
+          "modOnlyCape": "Plaşı HD keyfiyyətində və animasiyalı yalnız Launcher modu olan oyunçular görür. Digərləri bu plaşı 64 ölçüsündə, hərəkətsiz görəcək.",
+          "modOnlySet": "Görünüşü və plaşı HD keyfiyyətində və animasiyalı yalnız Launcher modu olan oyunçular görür. Digərləri onları 64 ölçüsündə, hərəkətsiz görəcək.",
+          "emptyCape": "Plaşı təsvir edin və ya «Təsadüfi» düyməsinə basın — variantlar burada görünəcək.",
+          "emptySet": "Görünüşü və plaşı təsvir edin və ya «Təsadüfi» düyməsinə basın — uyğun dəstlər burada görünəcək.",
+          "matchCape": "Uyğun plaş seçin",
+          "partTarget": "Redaktə olunan",
+          "tryingCapeText": "Plaşı saxlamaq üçün yadda saxlayın və ya elə indi geyinin. Hər iki halda plaş yüklənəcək.",
+          "tryingSetText": "Görünüşlə plaşı dəst kimi yadda saxlayın və ya hər ikisini elə indi geyinin. Hər iki halda görünüş və plaş yüklənəcək.",
+          "defaultCapeName": "Mənim plaşım",
+          "defaultSetName": "Mənim dəstim",
+          "capeSections": {
+            "cloth": "Parça",
+            "emblem": "Emblem",
+            "finish": "Bəzək"
+          },
+          "capeGroups": {
+            "background": "Naxış",
+            "layer0": "Birinci fiqur",
+            "layer1": "İkinci fiqur",
+            "emblem": "Emblem",
+            "place": "Mövqe",
+            "border": "Çərçivə",
+            "light": "Kölgələmə",
+            "outline": "Emblemin konturu"
+          },
+          "capeColors": {
+            "main": "Parça",
+            "second": "Naxış",
+            "trim": "Çərçivə",
+            "mark": "Emblem"
+          },
+          "capePlaces": {
+            "top": "Yuxarıda",
+            "middle": "Ortada",
+            "bottom": "Aşağıda"
+          },
+          "capeLights": {
+            "0": "Yastı",
+            "1": "Yumşaq",
+            "2": "Orta",
+            "3": "Dərin"
+          },
+          "capeOutlineOn": "Açıq",
+          "capeOutlineOff": "Bağlı"
         },
         "editor": {
           "title": "Görünüş redaktoru",
@@ -1690,7 +1757,7 @@
           "worn": "Görünüş Minecraft-da geyinildi. İstənilən serverdə bütün oyunçular onu görə bilər.",
           "wornOn": "Görünüş Minecraft-da {name} hesabında geyinildi. İstənilən serverdə bütün oyunçular onu görə bilər.",
           "wornEverywhere": "Görünüş Launcher-də və Minecraft-da geyinildi.",
-          "smaller": "Minecraft yalnız 64 × 64 ölçülü görünüşləri qəbul edir, ona görə ora ilk kadrın surəti göndəriləcək.",
+          "smaller": "Minecraft yalnız 64 × 64 ölçülü görünüşləri qəbul edir, ona görə ora ilk kadrın kiçildilmiş surəti göndəriləcək.",
           "account": "Microsoft hesabı",
           "skin": "Görünüş",
           "now": "Hazırda Minecraft-da",
@@ -1707,7 +1774,7 @@
           "historyHint": "Bu hesabın Minecraft-da geyindiyi son 10 görünüş bu kompüterdə saxlanılır.",
           "changed": "Görünüş minecraft.net saytında və ya başqa Launcher-də dəyişdirilib.",
           "changedOk": "Aydındır",
-          "noAccount": "Minecraft-ın özündə görünüş geyinmək üçün “Hesablar” bölməsində Minecraft-a sahib Microsoft hesabı əlavə edin.",
+          "noAccount": "Minecraft-ın özündə görünüşlərdən istifadə etmək üçün “Hesablar” bölməsində Minecraft-a sahib Microsoft hesabı əlavə edin.",
           "loading": "Minecraft-dan məlumat alınır…",
           "retry": "Yenidən sına",
           "separate": "Launcher və Minecraft görünüşləri bir-birindən ayrıdır: birincini Launcher modu olan oyunçular, ikincini isə hamı görür.",
@@ -1934,7 +2001,6 @@
         "create": "Yarat və endir",
         "creating": "Yaradılır…",
         "allSettings": "Bütün ayarlar",
-        "quickTitle": "Ya da ayarlarsız",
         "latest": "Minecraft {version}",
         "latestText": "Son buraxılış, modsuz",
         "play": "Oyna",
@@ -2329,7 +2395,9 @@
           "elsewhere": "Başqa oyun nüsxəsində oyna",
           "delete": "Sil",
           "rename": "Adını dəyiş",
-          "datapacks": "Verilənlər paketləri"
+          "datapacks": "Verilənlər paketləri",
+          "syncOff": "Yalnız bu cihazda saxla",
+          "syncOn": "Yenidən sinxronlaşdır"
         },
         "copyName": "{name} (surət)",
         "copied": "«{name}» surəti hazırdır.",
@@ -2431,7 +2499,17 @@
             "fireSpread": "Od yayılır",
             "immediateRespawn": "Dərhal yenidən yaran"
           }
-        }
+        },
+        "sync": {
+          "cloud": "buludda",
+          "sending": "göndərilir",
+          "waiting": "göndərilməyi gözləyir",
+          "hereOnly": "yalnız bu cihazda",
+          "copy": "{device} cihazından nüsxə",
+          "copyElsewhere": "başqa cihazdan nüsxə"
+        },
+        "syncOff": "«{name}» yalnız bu cihazda qalır. Buluddakı nüsxəsi də orada qalır.",
+        "syncOn": "«{name}» yenidən sinxronlaşdırılır."
       },
       "graphicsByPack": "Mod paketinin müəllifi təyin edib",
       "addNote": "Qeyd əlavə et",
@@ -3069,8 +3147,8 @@
       "addBody": "Steam kitabxananızın “Non-Steam” bölməsində üz qabığı olan bir xana görünəcək. Bu xana oyunu birbaşa başladır. Oyunu bağlayanda Launcher də bağlanır.",
       "addLauncherBody": "Steam kitabxananızın “Non-Steam” bölməsində üz qabığı olan bir xana görünəcək. Bu xana geympadla idarə edə biləcəyiniz Launcher-i açır.",
       "removeBody": "Yalnız xana və onun üz qabığı silinəcək. Oyun nüsxəsi qalacaq.",
-      "steamOpen": "Steam açıqdır. Siyahıdakı dəyişikliyi saxlamaq üçün Steam bir neçə saniyəlik bağlanacaq, sonra özü yenidən açılacaq.",
-      "steamOpenMac": "Əvvəlcə Steam-i bağlayın: açıq olduğu müddətdə öz siyahısını yenidən yazır.",
+      "steamOpen": "Kitabxananı yeniləmək üçün Steam qısa müddətə bağlanıb yenidən açılacaq.",
+      "steamOpenMac": "Əvvəlcə Steam-i bağlayın, yoxsa dəyişiklik yadda saxlanmayacaq.",
       "closeAndAdd": "Steam-i bağla və əlavə et",
       "closeAndRemove": "Steam-i bağla və sil",
       "working": "Əlavə edilir…",
@@ -3714,6 +3792,8 @@
       "installIdNone": "İlk hesabatla yaranacaq",
       "newInstallId": "Yeni ID yarat",
       "newInstallIdHint": "Bu təsadüfi ID eyni kompüterdən gələn hesabatları əlaqələndirir. Yeni ID ilə hesabatların tarixçəsi sıfırdan başlayır.",
+      "worldsRelayOnly": "Yalnız vasitəçi serverlə qoşul",
+      "worldsRelayOnlyHint": "Digər oyunçular kompüterinizin ünvanını bilməyəcək. Vasitəçi server (öz serverimiz) hər iki kompüterin ünvanını və üzərindən ötürülən məlumatın həcmini görür, amma oyun məlumatlarını görmür, çünki onlar şifrələnib. Oyunda gecikmə arta bilər. Bu ayar növbəti dəfə dünya açanda və ya dünyaya qoşulanda qüvvəyə minəcək.",
       "discordTitle": "Discord statusu",
       "discord": "Oyunu Discord-da göstər",
       "discordHint": "Oynayarkən Discord-dakı dostların Minecraft versiyasını, nə qədər vaxtdır oynadığını və «Launcher-i endir» düyməsini görür. Discord bu məlumatı birbaşa kompüterindən alır, serverlərimizə heç nə göndərilmir.",
@@ -3727,7 +3807,8 @@
         "settingsLabel": "Məxfilik ayarları"
       },
       "discordAdvancement": "Son nailiyyəti göstər",
-      "discordAdvancementHint": "Nailiyyət qazandıqdan sonra 10 dəqiqə ərzində statusunda oyunun altında «Son: Almazlar!» kimi bir sətir görünür."
+      "discordAdvancementHint": "Nailiyyət qazandıqdan sonra 10 dəqiqə ərzində statusunda oyunun altında «Son: Almazlar!» kimi bir sətir görünür.",
+      "worldsTitle": "Dostlarla dünyalar"
     },
     "storage": {
       "issuesTitle": "Yaddaş bildirişləri"
@@ -5358,7 +5439,6 @@
         "title": "“{room}” açıqdır",
         "players": "{count, plural, =0 {Hələ heç kim oynamır} one {# oyunçu: {names}} other {# oyunçu: {names}}}",
         "health": "{tps} TPS (bir tik {ms} ms çəkir)",
-        "memory": "Serverin yaddaşı: {used} (dünya üçün {max} ayrılıb)",
         "behind": "{count, plural, one {Server son 10 dəqiqədə # dəfə gecikib} other {Server son 10 dəqiqədə # dəfə gecikib}}",
         "phases": {
           "starting": "Başladılır",
@@ -5402,7 +5482,8 @@
           "restored": "Dünya ehtiyat nüsxədən bərpa edildi. Yenidən açmaq üçün “Oyna” düyməsinə basın.",
           "disabled": "“{mod}” modu serverdə söndürüldü. Dünyanı yenidən açmaq üçün “Oyna” düyməsinə basın.",
           "sent": "Hesabat göndərildi. Təşəkkür edirik!"
-        }
+        },
+        "memory": "Yaddaş: {used} / {max}"
       },
       "guest": {
         "title": "«{room}» otağında",
@@ -5482,13 +5563,11 @@
         "fromInstallation": "{version}, oyun nüsxəsindən",
         "noVersion": "Oyun nüsxəsi yoxdur",
         "modSource": "{name} · {game}",
-        "modsNote": "Dünya bu oyun nüsxəsinin modlarından və onların ayarlarından istifadə edir. Server yalnız özünə lazım olan modları işə salır. Sodium kimi yalnız oyun tərəfində işləyən modlar serverə əlavə edilmir. Hər mod kataloqda olmalıdır.",
         "version": "Minecraft versiyası",
         "snapshots": "Snapşotları göstər",
         "snapshotsNote": "Snapşotlar sınaq versiyalarıdır: hər həftə dəyişir və dünyanı zədələyə bilər. Snapşotda yaradılan dünya daha köhnə versiyada açılmayacaq. Dostlarına da məhz eyni snapşot lazımdır.",
         "special": "Xüsusi versiyaları göstər",
         "specialGroup": "Xüsusi",
-        "specialNote": "Xüsusi versiyalar Mojang siyahısında yoxdur. Bunlara 1 aprel zarafat versiyaları, Combat Test, eksperimental snapşotlar və ilkin versiyalar daxildir. Launcher onları öz serverindən yükləyir. Belə versiyada yaradılan dünya yalnız həmin versiyada açılır. Dostlarına da məhz eyni versiya lazımdır.",
         "gameMode": "Oyun rejimi",
         "modes": {
           "survival": "Sağqalma",
@@ -5517,7 +5596,10 @@
         "eula": "Minecraft EULA-sını qəbul edirəm",
         "submit": "Yarat",
         "creating": "Yaradılır…",
-        "keptHint": "Dünya bu kompüterdə saxlanılır. Bu Launcher dünyanı açıq saxladığı müddətdə dostların ona qoşula bilər."
+        "keptHint": "Dünya bu kompüterdə saxlanılır. Bu Launcher dünyanı açıq saxladığı müddətdə dostların ona qoşula bilər.",
+        "moreSettings": "Əlavə ayarlar",
+        "modsNote": "Dünya bu oyun nüsxəsindəki modlardan və onların ayarlarından istifadə edir.",
+        "specialNote": "Xüsusi versiyalar Minecraft-ın qeyri-adi buraxılışlarıdır, məsələn, 1 aprel zarafatları üçün hazırlananlar. Dostlarına da məhz eyni versiya lazımdır."
       },
       "code": {
         "label": "Dəvət kodu və ya keçidi",
@@ -5637,14 +5719,6 @@
         "added": "Əlavə edilib: {date}",
         "revoke": "Çıxış et",
         "confirm": "{name} kompüterində hesabdan çıxılsın?"
-      },
-      "privacy": {
-        "title": "Məxfilik",
-        "short": "Yalnız vasitəçi serverlə: dostlarınız kompüterinizin ünvanını bilməyəcək.",
-        "more": "Ətraflı",
-        "less": "Yığ",
-        "relayOnly": "Yalnız vasitəçi serverlə qoşul",
-        "relayOnlyHint": "Digər oyunçular kompüterinizin ünvanını bilməyəcək. Vasitəçi server (öz serverimiz) hər iki kompüterin ünvanını və üzərindən ötürülən məlumatın həcmini görür, amma oyun məlumatlarını görmür, çünki onlar şifrələnib. Oyunda gecikmə arta bilər. Bu ayar növbəti dəfə dünya açanda və ya dünyaya qoşulanda qüvvəyə minəcək."
       },
       "state": {
         "label": "Dünyanın vəziyyəti"
@@ -5902,7 +5976,9 @@
         "phoneLimit": "Eyni vaxtda ən çox {count, plural, one {# dost} other {# dost}}: telefon həm dünyanı, həm də oyununuzu işlətdiyi üçün daha çox qızır və enerjisi daha tez tükənir.",
         "phoneWeakTitle": "Bu telefon dostlarla oynamaq üçün dünya işlədə bilmir",
         "phoneWeakHint": "Server və oyun bu telefonda birlikdə çox yavaş işləyir. Əvəzində dostlarınız sizi öz dünyalarına dəvət edə bilər."
-      }
+      },
+      "openCount": "Açıqdır · {online} / {max}",
+      "playingCount": "{online} / {max}"
     },
     "advancements": {
       "title": "Nailiyyətlər",
@@ -6638,7 +6714,6 @@
       "readyBody": "Yeniləmə yüklənib və yoxlanılıb. Launcher bağlananda quraşdırılacaq. İstəsəniz, Launcher-i indi yenidən başladıb yeniləməni quraşdıra bilərsiniz.",
       "readyShort": "Yüklənib. Launcher bağlananda quraşdırılacaq.",
       "restartNow": "İndi yenidən başlat",
-      "readyBodyPhone": "Yeniləmə yüklənib və yoxlanılıb. “Quraşdır” düyməsinə basın. Android quraşdırmanı təsdiqləməyinizi istəyəcək. İlk dəfə Launcher-ə tətbiq quraşdırmaq üçün də icazə verməli olacaqsınız.",
       "readyShortPhone": "Yüklənib. “Quraşdır” düyməsinə basanda quraşdırılacaq.",
       "install": "Quraşdır",
       "later": "Launcher bağlananda",
@@ -6673,7 +6748,8 @@
           "available": "{version} versiyası mövcuddur.",
           "downloading": "{version} versiyası yüklənir…",
           "ready": "{version} versiyası yüklənib və Launcher bağlananda quraşdırılacaq.",
-          "failed": "Son yeniləməni quraşdırmaq alınmadı."
+          "failed": "Son yeniləməni quraşdırmaq alınmadı.",
+          "readyPhone": "{version} versiyası yüklənib. Quraşdırmaq üçün “Quraşdır” düyməsinə basın."
         }
       },
       "errors": {
@@ -6683,7 +6759,22 @@
       },
       "rolledBack": "{failed} versiyası düzgün açılmadığı üçün Launcher {version} versiyasına qayıtdı. Ayarlarınız yeniləmədən əvvəlki kimi qalıb. {failed} versiyası bir daha quraşdırılmayacaq, amma düzəldilmiş versiya quraşdırılacaq.",
       "notesLead": "Yeniliklər:",
-      "notesLabel": "Bu versiyada yeniliklər"
+      "notesLabel": "Bu versiyada yeniliklər",
+      "availableBodyPhone": "İndi yükləyin, sonra “Quraşdır” düyməsinə basın.",
+      "sheet": {
+        "title": "{version} versiyası çıxıb",
+        "help": "Android yeniləmənin həqiqətən bizdən gəldiyini yoxlayacaq və quraşdırmanı təsdiqləməyinizi istəyəcək. Oyun nüsxələriniz, dünyalarınız və ayarlarınız olduğu kimi qalacaq.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "yüklənib",
+        "update": "Yenilə",
+        "later": "Sonra",
+        "hide": "Gizlət",
+        "downloadingOf": "Yüklənir… {done} / {total}",
+        "allowTitle": "Quraşdırmağa icazə verin",
+        "allowSwitch": "Bu mənbədən quraşdırmağa icazə ver",
+        "allowBody": "Android bunu yalnız bir dəfə soruşur. Keçidi aktivləşdirib geri qayıdın. Yeniləmə öz-özünə davam edəcək.",
+        "openSettings": "Ayarları aç"
+      }
     },
     "downloads": {
       "title": "Yükləmələr",
@@ -8319,23 +8410,57 @@
       "cloudWorlds": "Dünyalar",
       "cloudFolder": "Dünyalar OneDrive hesabınızdakı “Apps/{app}” qovluğunda saxlanılır. Launcher digər fayllarınızı görə bilmir.",
       "pickTitle": "Dünyalar harada saxlanılsın?",
-      "pickText": "Brauzer açılacaq. Launcher bütün fayllarınıza deyil, yalnız öz qovluğuna giriş icazəsi istəyəcək.",
-      "pickOneDriveHint": "Minecraft üçün də istifadə etdiyiniz Microsoft hesabı. 5 GB pulsuz",
       "pickGoogle": "Google Drive",
-      "pickGoogleHint": "Tezliklə. Android telefonundakı kimi Google hesabı. Bütün Google xidmətləri üçün cəmi 15 GB pulsuz",
       "pickNone": "Buludsuz",
       "pickNoneHint": "Hər cihazın dünyaları yalnız özündə qalır",
-      "connect": "Qoş",
       "done": "Hazırdır",
-      "waitTitle": "Brauzerdə daxil olun",
-      "waitText": "Microsoft hesabınıza daxil olun və Launcher-ə öz qovluğuna giriş icazəsi verin. Bu pəncərə özü bağlanacaq.",
-      "reopen": "Brauzeri yenidən aç",
+      "cloudFolderGoogle": "Dünyalar Google Drive hesabınızdakı Launcher-in gizli qovluğunda saxlanılır. Launcher digər fayllarınızı görə bilmir.",
       "cloudProblem": {
-        "declined": "Brauzerdə giriş icazəsi verilmədiyi üçün OneDrive qoşulmadı.",
-        "unavailable": "Launcher-in bu versiyası OneDrive-a qoşula bilmir.",
-        "later": "Microsoft cavab vermədi. Bir az sonra yenidən cəhd edin.",
-        "cloud_signed_out": "Dünyalarınızın sinxronizasiyası davam etsin deyə OneDrive-ı yenidən qoşun.",
-        "cloud_full": "OneDrive yaddaşınız dolub. Orada yer boşaldın ki, dünyalarınız yenidən sinxronlaşdırılsın."
+        "declined": "Brauzerdə giriş icazəsi verilmədiyi üçün {cloud} qoşulmadı.",
+        "unavailable": "Launcher-in bu versiyası {cloud} xidmətinə qoşula bilmir.",
+        "later": "{cloud} cavab vermədi. Bir az sonra yenidən cəhd edin.",
+        "cloud_signed_out": "Dünyalarınızın sinxronizasiyasına davam etmək üçün {cloud} xidmətini yenidən qoşun.",
+        "cloud_full": "{cloud} buludunuzda yer dolub. Dünyalarınızın yenidən sinxronlaşdırılması üçün orada yer boşaldın.",
+        "in_onedrive": "Dünyalarınız OneDrive-da saxlanılır. Onların sinxronlaşdırılması üçün bu cihazda da OneDrive-ı qoşun.",
+        "in_google": "Dünyalarınız Google Drive-da saxlanılır. Onların sinxronlaşdırılması üçün bu cihazda da Google Drive-ı qoşun."
+      },
+      "pickText": "Launcher buludda yalnız öz qovluğunu görür, digər fayllarınızı görə bilmir.",
+      "pickOneDriveAccount": "Minecraft-dakı kimi Microsoft hesabınız",
+      "pickOneDriveFree": "5 GB pulsuz",
+      "pickGoogleAccount": "Android telefonundakı kimi Google hesabınız",
+      "pickGoogleFree": "15 GB pulsuz",
+      "connectTo": "{cloud} qoş",
+      "waitTitle": "{cloud} hesabına daxil olun",
+      "waitSignIn": "Brauzerdə {account} hesabınıza daxil olun",
+      "waitAllow": "Launcher-ə öz qovluğundan istifadə etməyə icazə verin",
+      "waitClose": "Hər şey hazır olanda bu pəncərə özü bağlanacaq.",
+      "reopen": "Yenidən aç",
+      "cloudList": "Buluddakı dünyalar",
+      "cloudFrom": "{device} cihazından",
+      "cloudBring": "Yüklə",
+      "cloudHere": "Bu cihazda var",
+      "moveTo": "{cloud} buluduna köçür",
+      "moveTitle": "Dünyalarınız {cloud} buluduna köçürülsün?",
+      "moveFacts": "{count, plural, one {# dünya} other {# dünya}} · {size}",
+      "moveSignIn": "Brauzerdə {from} hesabınıza daxil olun",
+      "moveWorlds": "Dünyalarınız {cloud} buluduna köçürüləcək",
+      "moveDevices": "Digər cihazlarınızda {cloud} hesabınıza daxil olun",
+      "moveKeeps": "{from} buludundakı nüsxələr siz silənədək qalacaq.",
+      "moveWaitTitle": "{from} hesabına daxil olun",
+      "moveWait": "Brauzer açılıb. Hesabınıza daxil olan kimi Launcher özü davam edəcək.",
+      "moveRunningTitle": "Dünyalarınız köçürülür",
+      "moveCount": "{done} / {count}",
+      "moveEmpty": "Hələ dünya yoxdur",
+      "moveDoneTitle": "Hazırdır",
+      "moveDone": "{count, plural, one {# dünya} other {# dünya}} artıq {cloud} buludundadır.",
+      "moveHide": "Gizlət",
+      "moveClose": "Hazırdır",
+      "move": "Köçür",
+      "moveShow": "Dünyalar köçürülür · {percent}%",
+      "transfer": {
+        "up": "Dünyalar {cloud} buluduna göndərilir",
+        "down": "Dünyalar {cloud} buludundan yüklənir",
+        "move": "Dünyalar {cloud} buluduna köçürülür"
       }
     },
     "helpTip": "İzah",
@@ -8923,7 +9048,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "Bu mod qruplarından biri Minecraft-ın bu versiyası üçün hələ hazır deyil. Başqasını seçin.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "Bu modlardan biri artıq kataloqda yoxdur. Daha sonra yenidən cəhd edin və ya başqa mod qrupları seçin.",
     "One of the file names in this installation isn’t allowed.": "Bu oyun nüsxəsindəki fayllardan birinin adına icazə verilmir.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "OneDrive qoşulmadı: giriş rədd edildi.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Yalnız Minecraft 1.12.2-də Forge və Cleanroom, yaxud Minecraft 1.7.10-da lwjgl3ify ilə və onsuz Forge bir-birini əvəz edə bilər.",
     "You can only make a new installation from a backup of a whole installation.": "Yalnız bütöv oyun nüsxəsinin ehtiyat nüsxəsindən yeni oyun nüsxəsi yaratmaq olar.",
     "Only phones have their own Java versions.": "Yalnız telefonun öz Java versiyaları var.",
@@ -9380,7 +9504,6 @@
     "This backup is too old to become a new installation.": "Bu ehtiyat nüsxə yeni oyun nüsxəsi yaratmaq üçün çox köhnədir.",
     "This backup doesn’t exist anymore.": "Bu ehtiyat nüsxə artıq yoxdur.",
     "This block can’t be added to this installation.": "Bu mod qrupunu bu oyun nüsxəsinə əlavə etmək olmaz.",
-    "This build of the launcher can’t sign in to Microsoft.": "Launcher-in bu yığımı ilə Microsoft hesabına daxil olmaq mümkün deyil.",
     "This change to your favourites can’t be made.": "Sevimlilərdə bu dəyişikliyi etmək olmaz.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Bu uşaq hesabı Microsoft ailəsinə əlavə edilməli və ya valideyn onlayn oyuna icazə verməlidir.",
     "This code has expired. Show a new one on the computer.": "Bu kod artıq keçərli deyil. Kompüterdə yeni kod göstərin.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "Ehtiyat nüsxə yazılır",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Bu Java oyun nüsxəsinin qovluğundadır və oyun onu dəyişdirə bilər. Başqa yerdəki Java-nı seçin.",
     "This Java wasn’t started.": "Bu Java başladılmayıb.",
-    "Write a few words first.": "Əvvəlcə bir neçə söz yazın."
+    "Write a few words first.": "Əvvəlcə bir neçə söz yazın.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Buluda qoşulmaq mümkün olmadı: giriş rədd edildi.",
+    "The cloud didn’t finish signing you in.": "Bulud xidməti girişi tamamlaya bilmədi.",
+    "This build of the launcher can’t connect this cloud.": "Launcher-in bu yığımı bu bulud xidmətinə qoşula bilmir.",
+    "Sync doesn’t know this world.": "Sinxronizasiya bu dünyanı tanımır."
   }
 }

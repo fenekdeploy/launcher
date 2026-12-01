@@ -11,6 +11,7 @@ use std::future::Future;
 use std::path::{Path, PathBuf};
 use std::pin::Pin;
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use serde::Deserialize;
@@ -20,7 +21,7 @@ use url::Url;
 use super::worlds::{Blobs, CloudProblem, is_cloud_name};
 use crate::net::{GOOGLE_API_HOST, ONEDRIVE_API_HOST, SourcePolicy};
 
-type Boxed<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
+pub(crate) type Boxed<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
 
 /// The bytes of one upload request: a multiple of both 256 KiB (Google) and
 /// 320 KiB (OneDrive).
@@ -42,6 +43,20 @@ pub enum Provider {
 }
 
 impl Provider {
+    /// The name the screen, the account's `cloud` item and the commands use.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::OneDrive => "onedrive",
+            Self::Google => "google",
+        }
+    }
+
+    pub fn from_name(name: &str) -> Option<Self> {
+        [Self::OneDrive, Self::Google]
+            .into_iter()
+            .find(|p| p.name() == name)
+    }
+
     pub fn policy(self) -> SourcePolicy {
         match self {
             Self::OneDrive => SourcePolicy::OneDrive,
@@ -60,6 +75,8 @@ pub struct Request {
     pub body: Vec<u8>,
     pub token: Option<String>,
     pub save: Option<(PathBuf, u64)>,
+    /// Counts the bytes written into `save` as they come.
+    pub count: Option<std::sync::Arc<AtomicU64>>,
 }
 
 /// The answer: its status, the two headers uploads read, and the body unless
@@ -134,6 +151,9 @@ impl Web for Http {
                             response.chunk().await.map_err(|_| CloudProblem::Later)?
                         {
                             taken += chunk.len() as u64;
+                            if let Some(count) = &request.count {
+                                count.fetch_add(chunk.len() as u64, Ordering::Relaxed);
+                            }
                             if taken > most {
                                 return Err(CloudProblem::Junk);
                             }
@@ -208,6 +228,11 @@ pub struct Cloud {
     chunk: u64,
     /// Google's IDs of the names [`Blobs::names`] saw last.
     ids: Mutex<BTreeMap<String, String>>,
+    /// The last answer that did not work, in fixed words and numbers for the
+    /// launcher's log: the method, whose host and the status.
+    failed: Mutex<Option<String>>,
+    /// The bytes of files that went or came so far, piece by piece.
+    streamed: std::sync::Arc<AtomicU64>,
 }
 
 #[derive(Deserialize)]
@@ -264,6 +289,10 @@ fn google(path: &str) -> Url {
 }
 
 impl Cloud {
+    pub fn provider(&self) -> Provider {
+        self.provider
+    }
+
     pub fn new(provider: Provider, web: Box<dyn Web>, access: Box<dyn Access>) -> Self {
         Self {
             provider,
@@ -271,6 +300,8 @@ impl Cloud {
             access,
             chunk: CHUNK,
             ids: Mutex::new(BTreeMap::new()),
+            failed: Mutex::new(None),
+            streamed: std::sync::Arc::new(AtomicU64::new(0)),
         }
     }
 
@@ -278,13 +309,43 @@ impl Cloud {
     async fn authorized(&self, request: Request) -> Result<Answer, CloudProblem> {
         let mut first = request.clone();
         first.token = Some(self.access.token(false).await?);
-        let answer = self.web.send(first).await?;
+        let answer = self.sent(first).await?;
         if answer.status != 401 {
             return Ok(answer);
         }
         let mut again = request;
         again.token = Some(self.access.token(true).await?);
-        self.web.send(again).await
+        self.sent(again).await
+    }
+
+    /// Sends `request`, noting an answer that did not work.
+    async fn sent(&self, request: Request) -> Result<Answer, CloudProblem> {
+        let method = request.method;
+        let api = matches!(
+            request.url.host_str(),
+            Some(ONEDRIVE_API_HOST | GOOGLE_API_HOST)
+        );
+        let answer = self.web.send(request).await;
+        let status = match &answer {
+            Ok(a) if ok(a) || a.status == 308 => None,
+            Ok(a) => Some(a.status.to_string()),
+            Err(CloudProblem::Later) => Some("no answer".to_owned()),
+            Err(_) => Some("refused".to_owned()),
+        };
+        if let Some(status) = status {
+            let host = if api { "api" } else { "upload" };
+            self.note(format!("{method} {host} {status}"));
+        }
+        answer
+    }
+
+    fn note(&self, what: String) {
+        *self.failed.lock().unwrap_or_else(|e| e.into_inner()) = Some(what);
+    }
+
+    /// The last answer that did not work since the last call, for the log.
+    pub fn last_failure(&self) -> Option<String> {
+        self.failed.lock().unwrap_or_else(|e| e.into_inner()).take()
     }
 
     fn request(&self, method: &'static str, url: Url) -> Request {
@@ -295,6 +356,7 @@ impl Cloud {
             body: Vec::new(),
             token: None,
             save: None,
+            count: None,
         }
     }
 
@@ -305,6 +367,7 @@ impl Cloud {
         if host_ok && self.provider.policy().allows(&url) {
             Ok(url)
         } else {
+            self.note("an address on a host it may not use".to_owned());
             Err(CloudProblem::Junk)
         }
     }
@@ -427,13 +490,16 @@ impl Cloud {
             request.body = body;
             let answer = match self.provider {
                 Provider::Google => self.authorized(request).await?,
-                Provider::OneDrive => self.web.send(request).await?,
+                Provider::OneDrive => self.sent(request).await?,
             };
             from += length;
             let between = match self.provider {
                 Provider::Google => answer.status == 308,
                 Provider::OneDrive => answer.status == 202,
             };
+            if between || ok(&answer) {
+                self.streamed.fetch_add(length, Ordering::Relaxed);
+            }
             if from >= size {
                 return if ok(&answer) && answer.status != 202 {
                     Ok(answer)
@@ -463,6 +529,7 @@ impl Cloud {
             request.body = Self::piece(&mut file, 0, size).await?;
             let answer = self.authorized(request).await?;
             return if ok(&answer) {
+                self.streamed.fetch_add(size, Ordering::Relaxed);
                 Ok(())
             } else {
                 Err(problem_of(answer.status, &answer.body))
@@ -562,6 +629,10 @@ fn take_names(
 }
 
 impl Blobs for Cloud {
+    fn streamed(&self) -> u64 {
+        self.streamed.load(Ordering::Relaxed)
+    }
+
     fn names(&self) -> Boxed<'_, Result<BTreeSet<String>, CloudProblem>> {
         Box::pin(async move {
             match self.provider {
@@ -612,6 +683,7 @@ impl Blobs for Cloud {
             };
             let mut request = self.request("GET", source);
             request.save = Some((into.to_path_buf(), most));
+            request.count = Some(std::sync::Arc::clone(&self.streamed));
             let answer = self.authorized(request).await?;
             let too_big = std::fs::metadata(into).is_ok_and(|m| m.len() > most);
             if !ok(&answer) || too_big {
@@ -971,8 +1043,14 @@ mod tests {
             for (i, size) in sizes.into_iter().enumerate() {
                 let (path, bytes) = file(dir.path(), size);
                 let n = name(i as u8);
+                let before = cloud.streamed();
                 cloud.put(&n, &path).await.unwrap();
                 assert_eq!(fake.files.lock().unwrap()[&n], bytes, "{provider:?} {size}");
+                assert_eq!(
+                    cloud.streamed() - before,
+                    size as u64,
+                    "{provider:?}: every piece counted once"
+                );
             }
             let names = cloud.names().await.unwrap();
             assert_eq!(
@@ -1044,6 +1122,12 @@ mod tests {
         let (path, _) = file(dir.path(), 5 * 1024 * 1024);
         assert_eq!(cloud.put(&name(1), &path).await, Err(CloudProblem::Junk));
         assert!(fake.files.lock().unwrap().is_empty());
+        // The log says why, in fixed words; once.
+        assert_eq!(
+            cloud.last_failure().as_deref(),
+            Some("an address on a host it may not use")
+        );
+        assert_eq!(cloud.last_failure(), None);
 
         let paged = Arc::new(Fake {
             page: 1,

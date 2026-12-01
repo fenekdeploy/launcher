@@ -1,4 +1,5 @@
-//! Test scripts that stand in for programs (a fake `java`).
+//! Test scripts that stand in for programs (a fake `java`), and pipes that stand in
+//! for files a game could leave.
 //!
 //! A script run right after it is written can fail with ETXTBSY ("text file
 //! busy"): a process another test forks at the same moment inherits the open
@@ -13,33 +14,22 @@
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::process::{Command, Stdio};
-use std::time::Duration;
 
 /// Writes `body` to `path` as an executable script and waits until it can run.
 pub fn write(path: &Path, body: &str) {
     std::fs::write(path, body).unwrap();
     std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
-    for _ in 0..200 {
-        // Nothing reaches the script's input, so one that reads it ends at once.
-        let child = Command::new(path)
+    // Nothing reaches the script's input, so one that reads it ends at once.
+    let mut child = crate::lifecycle::child::spawn_when_free(
+        Command::new(path)
             .arg("-version")
             .stdin(Stdio::null())
             .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn();
-        match child {
-            Err(error) if error.kind() == std::io::ErrorKind::ExecutableFileBusy => {
-                std::thread::sleep(Duration::from_millis(10));
-            }
-            Ok(mut child) => {
-                let _ = child.kill();
-                let _ = child.wait();
-                return;
-            }
-            Err(error) => panic!("the test script could not start: {error}"),
-        }
-    }
-    panic!("the test script stayed busy");
+            .stderr(Stdio::null()),
+    )
+    .unwrap_or_else(|error| panic!("the test script could not start: {error}"));
+    let _ = child.kill();
+    let _ = child.wait();
 }
 
 /// Writes `body` to `path` as an executable script without running it: the text
@@ -57,4 +47,26 @@ pub fn write_unrun(path: &Path, body: &str) {
     assert!(copied.success(), "cp could not write the test script");
     std::fs::remove_file(&side).unwrap();
     std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700)).unwrap();
+}
+
+/// Makes a named pipe at `path`, as a game could leave in place of a file.
+pub fn fifo(path: impl AsRef<Path>) {
+    let path = path.as_ref();
+    #[cfg(target_os = "linux")]
+    rustix::fs::mkfifoat(
+        rustix::fs::CWD,
+        path,
+        rustix::fs::Mode::RUSR | rustix::fs::Mode::WUSR,
+    )
+    .unwrap();
+    // rustix has no `mkfifoat` on the other systems.
+    #[cfg(not(target_os = "linux"))]
+    {
+        let made = Command::new("mkfifo")
+            .arg(path)
+            .stdin(Stdio::null())
+            .status()
+            .unwrap();
+        assert!(made.success(), "mkfifo failed");
+    }
 }

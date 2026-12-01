@@ -185,11 +185,15 @@ fn not_plain() -> LauncherError {
 /// opened once from the folder above the save down, through no link. On Unix
 /// every check and move happens inside the folder as it was opened, so a link
 /// swapped in for it or a folder above it meanwhile is never followed.
-struct Folder {
+pub(crate) struct Folder {
     #[cfg(unix)]
     fd: std::os::fd::OwnedFd,
     #[cfg(not(unix))]
     path: std::path::PathBuf,
+    /// The folder held open for the whole admission: it cannot be renamed or
+    /// swapped for a junction meanwhile, nor can a folder above it.
+    #[cfg(windows)]
+    held: std::fs::File,
 }
 
 /// The folder and the suffix of the player files kept in it.
@@ -199,7 +203,7 @@ impl Folder {
     /// `relative` under `base`; none when it is not there yet, an error for a
     /// link or a file on the way.
     #[cfg(unix)]
-    fn open(base: &Path, relative: &Path) -> LauncherResult<Option<Self>> {
+    pub(crate) fn open(base: &Path, relative: &Path) -> LauncherResult<Option<Self>> {
         use rustix::fs::{Mode, OFlags};
         use rustix::io::Errno;
         const DIR: OFlags = OFlags::RDONLY
@@ -228,20 +232,38 @@ impl Folder {
     }
 
     #[cfg(not(unix))]
-    fn open(base: &Path, relative: &Path) -> LauncherResult<Option<Self>> {
+    pub(crate) fn open(base: &Path, relative: &Path) -> LauncherResult<Option<Self>> {
         if !crate::sandbox::plain_way(base, &relative.join("x")) {
             return Err(not_plain());
         }
         let path = base.join(relative);
         match std::fs::symlink_metadata(&path) {
-            Ok(meta) if meta.is_dir() => Ok(Some(Self { path })),
-            Ok(_) => Err(not_plain()),
-            Err(_) => Ok(None),
+            Ok(meta) if meta.is_dir() => {}
+            Ok(_) => return Err(not_plain()),
+            Err(_) => return Ok(None),
         }
+        #[cfg(windows)]
+        {
+            let held = crate::storage::plain::hold_folder(&path).map_err(|_| not_plain())?;
+            // Held where it was checked: no junction on the way from `base`.
+            let expected = std::fs::canonicalize(base)
+                .map(|b| relative.components().fold(b, |at, part| at.join(part)));
+            let in_place = game_sandbox::windows::final_path(&held)
+                .zip(expected.ok())
+                .is_some_and(|(now, expected)| {
+                    now.as_os_str().eq_ignore_ascii_case(expected.as_os_str())
+                });
+            if !in_place {
+                return Err(not_plain());
+            }
+            Ok(Some(Self { path, held }))
+        }
+        #[cfg(not(windows))]
+        Ok(Some(Self { path }))
     }
 
     /// Whether `name` here is a plain file.
-    fn is_file(&self, name: &str) -> bool {
+    pub(crate) fn is_file(&self, name: &str) -> bool {
         #[cfg(unix)]
         {
             use rustix::fs::{AtFlags, FileType};
@@ -255,7 +277,7 @@ impl Folder {
     }
 
     /// Whether anything is at `name` here, a link too.
-    fn exists(&self, name: &str) -> bool {
+    pub(crate) fn exists(&self, name: &str) -> bool {
         #[cfg(unix)]
         {
             rustix::fs::statat(&self.fd, name, rustix::fs::AtFlags::SYMLINK_NOFOLLOW).is_ok()
@@ -266,12 +288,54 @@ impl Folder {
         }
     }
 
+    /// When the plain file `name` here was last written; none for anything else.
+    pub(crate) fn modified(&self, name: &str) -> Option<std::time::SystemTime> {
+        #[cfg(unix)]
+        {
+            use rustix::fs::{AtFlags, FileType};
+            let stat = rustix::fs::statat(&self.fd, name, AtFlags::SYMLINK_NOFOLLOW).ok()?;
+            if FileType::from_raw_mode(stat.st_mode) != FileType::RegularFile {
+                return None;
+            }
+            let seconds = u64::try_from(stat.st_mtime).ok()?;
+            let nanos = u32::try_from(stat.st_mtime_nsec).unwrap_or(0);
+            std::time::UNIX_EPOCH.checked_add(std::time::Duration::new(seconds, nanos))
+        }
+        #[cfg(not(unix))]
+        {
+            std::fs::symlink_metadata(self.path.join(name))
+                .ok()
+                .filter(std::fs::Metadata::is_file)?
+                .modified()
+                .ok()
+        }
+    }
+
     fn rename(&self, from: &str, to: &str) -> LauncherResult<()> {
+        self.rename_as(from, to, io)
+    }
+
+    /// Renames `from` here to `to`, a failure told by `io`.
+    pub(crate) fn rename_as(
+        &self,
+        from: &str,
+        to: &str,
+        io: fn(&std::io::Error) -> LauncherError,
+    ) -> LauncherResult<()> {
         #[cfg(unix)]
         {
             rustix::fs::renameat(&self.fd, from, &self.fd, to).map_err(|e| io(&e.into()))
         }
-        #[cfg(not(unix))]
+        // By the file's handle, to the held folder's own path: never into the
+        // target of a junction swapped in on the way.
+        #[cfg(windows)]
+        {
+            let file = crate::storage::plain::open_to_move(&self.held, &self.path, from)
+                .map_err(|e| io(&e))?;
+            let folder = game_sandbox::windows::final_path(&self.held).ok_or_else(not_plain)?;
+            game_sandbox::windows::rename_to(&file, &folder.join(to)).map_err(|e| io(&e))
+        }
+        #[cfg(not(any(unix, windows)))]
         {
             std::fs::rename(self.path.join(from), self.path.join(to)).map_err(|e| io(&e))
         }

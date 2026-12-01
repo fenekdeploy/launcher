@@ -557,12 +557,7 @@ fn a_save_icon_is_its_pixels_again_or_nothing() {
         std::os::unix::fs::symlink(&outside, save.join("icon.png")).unwrap();
         assert_eq!(save_icon(save), None);
         fs::remove_file(save.join("icon.png")).unwrap();
-        rustix::fs::mkfifoat(
-            rustix::fs::CWD,
-            save.join("icon.png"),
-            rustix::fs::Mode::from_raw_mode(0o600),
-        )
-        .unwrap();
+        crate::test_script::fifo(save.join("icon.png"));
         assert_eq!(save_icon(save), None);
     }
 }

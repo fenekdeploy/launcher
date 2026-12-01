@@ -1250,8 +1250,8 @@
           "unavailable": "A szöveges leírás most ki van kapcsolva. Válassz egy véletlen kinézetet, és alakítsd részenként.",
           "waiting": "Változatok kitalálása…",
           "failed": "Nem sikerült változatokat kitalálni. Próbáld újra, vagy válaszd a „Véletlen” lehetőséget.",
-          "limit": "Mára elfogytak a leírásaid. A „Véletlen” és a „Részenként” korlátlanul használható.",
-          "empty": "Írj le egy kinézetet, vagy nyomd meg a „Véletlen” gombot. A változatok itt jelennek meg.",
+          "limit": "Mára elfogytak a leírásai. A „Véletlen” és a „Részenként” korlátlanul használható.",
+          "empty": "Írjon le egy kinézetet, vagy nyomja meg a „Véletlen” gombot. A változatok itt jelennek meg.",
           "results": "Eredmények",
           "resultsHint": "Kattints egy változatra a felpróbáláshoz",
           "variant": "{n}. változat",
@@ -1499,13 +1499,13 @@
           "colorNow": "jelenlegi",
           "tone": "{n}. árnyalat",
           "drawFailed": "Nem sikerült megrajzolni a változatokat. Próbáld újra.",
-          "newAccount": "A szöveges leírás a regisztráció után egy nappal, vagy az e-mail-címed megerősítése után azonnal elérhető lesz. A „Véletlen” és a „Részenként” már most is működik.",
-          "rateLimited": "Túl sok leírás ebben az órában. Várj egy kicsit, vagy válaszd a „Véletlen” lehetőséget.",
+          "newAccount": "A szöveges leírás a regisztráció után egy nappal, vagy az e-mail-címe megerősítése után azonnal elérhető lesz. A „Véletlen” és a „Részenként” már most is működik.",
+          "rateLimited": "Túl sok leírás ebben az órában. Várjon egy kicsit, vagy válassza a „Véletlen” lehetőséget.",
           "busy": "Most sokan használják ezt. Próbáld újra egy perc múlva.",
           "refused": "Ezt a leírást nem sikerült felhasználni. Írd le másképp a karaktert, valódi személynevek és más művek szereplői nélkül.",
           "onlySkin": "Leírásból egyelőre csak kinézet készülhet. Köpenyek és összeállítások később lesznek elérhetők.",
           "wordsElsewhere": "A Launcherben szavakkal is leírhatod a kinézetet. Itt az általunk készített részekből állíthatsz össze kinézeteket közvetlenül a böngészőben.",
-          "emptyNoWords": "Nyomd meg a „Véletlen” gombot, és itt megjelennek a változatok.",
+          "emptyNoWords": "Nyomja meg a „Véletlen” gombot, és itt megjelennek a változatok.",
           "similarTried": "Ehhez hasonlók",
           "earlier": "Korábbiak",
           "earlierPick": "Korábbi {n}. változat visszahozása",
@@ -1515,7 +1515,74 @@
           "redo": "Újra",
           "shade": "Telítettség és fényerő",
           "hue": "Színezet",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Érdemes részletesen leírni a ruhát, a frizurát és a kiegészítőket — így a kinézet pont olyan lesz, mint az elképzelés.",
+          "describeCape": "Írd le szavakkal a köpenyt",
+          "describeCapePlaceholder": "Add meg a színeket, a jelképet vagy a hangulatot – a pontos részletektől lesz igazán egyedi a köpenyed.",
+          "describeSet": "Írd le szavakkal a kinézetet és a köpenyt",
+          "describeSetPlaceholder": "Írd le az öltözéket, a színeket és a köpenyre szánt jelképet – így a kinézet és a köpeny összeillenek.",
+          "capeExample1": "éjféli égbolt arany holdsarlóval",
+          "capeExample2": "bíborvörös lovagi zászló karddal",
+          "capeExample3": "jégkék köpeny hópehellyel",
+          "capeExample4": "sötét köpeny neonhullámokkal",
+          "setExample1": "smaragdzöld lovag pajzsmintás köpennyel",
+          "setExample2": "csillagmágus sötétkék köpenyben",
+          "setExample3": "őszi rókaerdőjáró levélmintás köpennyel",
+          "setExample4": "fehér-arany kiberpilóta",
+          "skinAnimation": "Kinézet animációja",
+          "capeAnimation": "Köpeny animációja",
+          "capeAnimations": {
+            "none": "Nincs",
+            "twinkle": "Pislákolás",
+            "shine": "Csillanás",
+            "flame": "Láng",
+            "wave": "Hullámzás",
+            "pulse": "Pulzálás"
+          },
+          "modOnlyCape": "A HD felbontást és a köpeny animációját csak a Launcher modját használó játékosok látják. A többiek 64-es felbontásban, mozgás nélkül látják a köpenyt.",
+          "modOnlySet": "A HD felbontást és az animációt csak a Launcher modját használó játékosok látják. A többiek 64-es felbontásban, mozgás nélkül látják a kinézetet és a köpenyt.",
+          "emptyCape": "Írj le egy köpenyt, vagy nyomd meg a „Véletlen” gombot, és itt megjelennek a változatok.",
+          "emptySet": "Írj le egy kinézetet és egy köpenyt, vagy nyomd meg a „Véletlen” gombot, és itt megjelennek az összeillő szettek.",
+          "matchCape": "Hozzáillő köpeny",
+          "partTarget": "Szerkesztés",
+          "tryingCapeText": "Mentsd el a köpenyt, hogy megmaradjon, vagy vedd fel rögtön. Mindkét esetben feltöltjük.",
+          "tryingSetText": "Mentsd el a párost szettként, vagy vedd fel rögtön mindkettőt. Mindkét esetben feltöltjük a kinézetet és a köpenyt.",
+          "defaultCapeName": "Saját köpeny",
+          "defaultSetName": "Saját szett",
+          "capeSections": {
+            "cloth": "Szövet",
+            "emblem": "Embléma",
+            "finish": "Díszítés"
+          },
+          "capeGroups": {
+            "background": "Minta",
+            "layer0": "Első alakzat",
+            "layer1": "Második alakzat",
+            "emblem": "Embléma",
+            "place": "Elhelyezés",
+            "border": "Szegély",
+            "light": "Árnyékolás",
+            "outline": "Embléma körvonala"
+          },
+          "capeColors": {
+            "main": "Szövet",
+            "second": "Minta",
+            "trim": "Szegély",
+            "mark": "Embléma"
+          },
+          "capePlaces": {
+            "top": "Fent",
+            "middle": "Középen",
+            "bottom": "Lent"
+          },
+          "capeLights": {
+            "0": "Sík",
+            "1": "Lágy",
+            "2": "Közepes",
+            "3": "Mély"
+          },
+          "capeOutlineOn": "Be",
+          "capeOutlineOff": "Ki"
         },
         "editor": {
           "title": "Kinézetszerkesztő",
@@ -1690,7 +1757,7 @@
           "worn": "Felvéve a Minecraftban. Minden játékos látja, bármelyik szerveren.",
           "wornOn": "Felvéve a Minecraftban a(z) {name} fiókon. Minden játékos látja, bármelyik szerveren.",
           "wornEverywhere": "Felvéve a Launcherben és a Minecraftban.",
-          "smaller": "A Minecraft 64 × 64-es kinézeteket használ, ezért az első képkocka másolatát küldjük oda.",
+          "smaller": "A Minecraft csak 64 × 64-es kinézeteket fogad el, ezért az első képkocka kicsinyített másolatát küldjük oda.",
           "account": "Microsoft-fiók",
           "skin": "Kinézet",
           "now": "Most a Minecraftban",
@@ -1707,13 +1774,13 @@
           "historyHint": "A fiók Minecraftban viselt legutóbbi 10 kinézetét ezen a számítógépen tároljuk.",
           "changed": "A kinézetet megváltoztatták a minecraft.net oldalon vagy egy másik Launcherben.",
           "changedOk": "Értem",
-          "noAccount": "Adj hozzá egy Minecrafttal rendelkező Microsoft-fiókot a „Fiókok” résznél, hogy magában a Minecraftban is felvehess kinézeteket.",
+          "noAccount": "Adjon hozzá egy Minecrafttal rendelkező Microsoft-fiókot a „Fiókok” résznél, hogy magában a Minecraftban is felvehessen kinézeteket.",
           "loading": "Minecraft lekérdezése…",
           "retry": "Újra",
           "separate": "A Launcherben és a Minecraftban használt kinézeted különálló. Az elsőt a Launcher modját használó játékosok látják, a másodikat mindenki.",
           "problems": {
             "no_account": "Ez a Microsoft-fiók már nincs a Launcherben.",
-            "sign_in": "Jelentkezz be újra a Microsoft-fiókodba a „Fiókok” résznél.",
+            "sign_in": "Jelentkezzen be újra a Microsoft-fiókjába a „Fiókok” résznél.",
             "network": "A Minecraft szolgáltatásai nem érhetők el. Ellenőrizd a kapcsolatot, és próbáld újra.",
             "no_minecraft": "Ehhez a Microsoft-fiókhoz nem tartozik Minecraft.",
             "rate_limited": "Túl sok próbálkozás. Próbáld újra egy perc múlva.",
@@ -1934,7 +2001,6 @@
         "create": "Létrehozás és letöltés",
         "creating": "Létrehozás…",
         "allSettings": "Összes beállítás",
-        "quickTitle": "Vagy beállítások nélkül",
         "latest": "Minecraft {version}",
         "latestText": "A legújabb kiadás, modok nélkül",
         "play": "Játék",
@@ -2329,7 +2395,9 @@
           "elsewhere": "Játék másik telepítésben",
           "delete": "Törlés",
           "rename": "Átnevezés",
-          "datapacks": "Adatcsomagok"
+          "datapacks": "Adatcsomagok",
+          "syncOff": "Csak ezen az eszközön",
+          "syncOn": "Újbóli szinkronizálás"
         },
         "copyName": "{name} (másolat)",
         "copied": "Elkészült a(z) „{name}” másolat.",
@@ -2431,7 +2499,17 @@
             "fireSpread": "Tűz terjedése",
             "immediateRespawn": "Azonnali újraéledés"
           }
-        }
+        },
+        "sync": {
+          "cloud": "a felhőben",
+          "sending": "küldés folyamatban",
+          "waiting": "küldésre vár",
+          "hereOnly": "csak ezen az eszközön",
+          "copy": "másolat erről: {device}",
+          "copyElsewhere": "másolat másik eszközről"
+        },
+        "syncOff": "A(z) „{name}” csak ezen az eszközön marad meg. A felhőben lévő másolata továbbra is megmarad.",
+        "syncOn": "A(z) „{name}” újra szinkronizálódik."
       },
       "graphicsByPack": "A modcsomag készítője állította be",
       "addNote": "Jegyzet hozzáadása",
@@ -3082,8 +3160,8 @@
       "addBody": "Egy borítóképes csempe jelenik meg a Steam-könyvtárad „Nem Steames” részében. Ezzel rögtön elindíthatod a játékot. Ha bezárod a játékot, a Launcher is bezárul.",
       "addLauncherBody": "Egy borítóképes csempe jelenik meg a Steam-könyvtárad „Nem Steames” részében. Ezzel megnyithatod a Launchert, amelyet kontrollerrel is irányíthatsz.",
       "removeBody": "Csak a csempe és a borítóképe törlődik. A Telepítés megmarad.",
-      "steamOpen": "A Steam nyitva van. A lista módosításának mentéséhez néhány másodpercre bezárul, majd magától újra megnyílik.",
-      "steamOpenMac": "Előbb lépj ki a Steamből: amíg nyitva van, felülírja a saját listáját.",
+      "steamOpen": "A Steam gyorsan újraindul, hogy frissítse a könyvtáradat.",
+      "steamOpenMac": "Előbb lépjen ki a Steamből, különben a módosítás nem lesz mentve.",
       "closeAndAdd": "Steam bezárása és hozzáadás",
       "closeAndRemove": "Steam bezárása és eltávolítás",
       "working": "Hozzáadás…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "Az első jelentésnél jelenik meg",
       "newInstallId": "Új azonosító",
       "newInstallIdHint": "Ez a véletlenszerű azonosító kapcsolja össze az ugyanarról a számítógépről küldött jelentéseket. Új azonosítóval a jelentéseid gyűjtése elölről kezdődik.",
+      "worldsRelayOnly": "Csatlakozás csak közvetítőn át",
+      "worldsRelayOnlyHint": "Más játékosok nem látják a géped címét. A közvetítő (a saját szerverünk) látja mindkét gép címét és az átvitt adatok mennyiségét, de magát a játékot nem, mert az titkosítva van. A játékban nagyobb lehet a késleltetés. A beállítás akkor lép életbe, amikor legközelebb megnyitsz egy világot vagy csatlakozol egyhez.",
       "discordTitle": "Discord-állapot",
       "discord": "Játék mutatása Discordon",
       "discordHint": "Játék közben a Discord-ismerőseid látják a Minecraft verzióját, azt, hogy mióta játszol, és egy „Launcher letöltése” gombot. A Discord közvetlenül a számítógépedről kapja ezeket az adatokat, a mi szervereinkre semmi sem kerül.",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "Adatvédelmi beállítások"
       },
       "discordAdvancement": "Legutóbbi előrelépés mutatása",
-      "discordAdvancementHint": "Egy előrelépés teljesítése után 10 percig egy ilyen sor jelenik meg az állapotodban a játék alatt: „Legutóbb: Gyémántok!”"
+      "discordAdvancementHint": "Egy előrelépés teljesítése után 10 percig egy ilyen sor jelenik meg az állapotodban a játék alatt: „Legutóbb: Gyémántok!”",
+      "worldsTitle": "Világok a barátaiddal"
     },
     "storage": {
       "issuesTitle": "Tárhelyértesítések"
@@ -5371,7 +5452,6 @@
         "title": "„{room}” nyitva",
         "players": "{count, plural, =0 {Még senki sem játszik} one {# játékos: {names}} other {# játékos: {names}}}",
         "health": "{tps} TPS, {ms} ms tickenként",
-        "memory": "Szervermemória: {used} (a világnak lefoglalva: {max})",
         "behind": "{count, plural, one {A szerver az elmúlt 10 percben # alkalommal maradt le} other {A szerver az elmúlt 10 percben # alkalommal maradt le}}",
         "phases": {
           "starting": "Indulás",
@@ -5415,7 +5495,8 @@
           "restored": "A világot visszaállítottuk a mentésből. A Játék gombbal újra megnyithatod.",
           "disabled": "A(z) „{mod}” modot kikapcsoltuk a szerveren. A Játék gombbal újra megnyithatod a világot.",
           "sent": "A jelentést elküldtük. Köszönjük!"
-        }
+        },
+        "memory": "Memória: {used} / {max}"
       },
       "guest": {
         "title": "A(z) {room} szobában",
@@ -5495,13 +5576,11 @@
         "fromInstallation": "{version}, a telepítésből",
         "noVersion": "Nincs telepítés",
         "modSource": "{name} · {game}",
-        "modsNote": "A világ ennek a telepítésnek a modjait és azok beállításait használja. A szerver csak a számára szükséges modokat futtatja; a kizárólag a játékhoz való modok, például a Sodium, nem kerülnek rá. Minden modnak szerepelnie kell a katalógusban.",
         "version": "Minecraft-verzió",
         "snapshots": "Snapshotok mutatása",
         "snapshotsNote": "A snapshotok tesztverziók: hetente változnak, és kárt tehetnek a világodban. A snapshotban létrehozott világ nem nyitható meg régebbi verzióban, és a barátaidnak is pontosan ugyanaz a snapshot kell.",
         "special": "Különleges verziók mutatása",
         "specialGroup": "Különleges",
-        "specialNote": "A különleges verziók nem szerepelnek a Mojang listáján. Ide tartoznak az április elsejei tréfaverziók, a Combat Test verziók, a kísérleti snapshotok és a korai fejlesztői verziók. A Launcher a saját szerveréről tölti le őket. Az ilyen verzióban létrehozott világ csak ugyanabban a verzióban nyitható meg, és a barátaidnak is pontosan ez a verzió kell.",
         "gameMode": "Játékmód",
         "modes": {
           "survival": "Túlélő",
@@ -5530,7 +5609,10 @@
         "eula": "Elfogadom a Minecraft EULA-t",
         "submit": "Létrehozás",
         "creating": "Létrehozás…",
-        "keptHint": "A világ ezen a számítógépen van mentve. A barátaid addig csatlakozhatnak, amíg ez a Launcher nyitva tartja a világot."
+        "keptHint": "A világ ezen a számítógépen van mentve. A barátaid addig csatlakozhatnak, amíg ez a Launcher nyitva tartja a világot.",
+        "moreSettings": "További beállítások",
+        "modsNote": "A világ ennek a telepítésnek a modjait és azok beállításait használja.",
+        "specialNote": "A különleges verziók szokatlan Minecraft-kiadások, például az április elsejei változatok. A barátaidnak is pontosan ugyanaz a verzió kell."
       },
       "code": {
         "label": "Meghívókód vagy -link",
@@ -5650,14 +5732,6 @@
         "added": "Hozzáadva: {date}",
         "revoke": "Kijelentkezés",
         "confirm": "Kijelentkezel ezen a gépen: {name}?"
-      },
-      "privacy": {
-        "title": "Adatvédelem",
-        "short": "Csak közvetítőn át: a barátaid nem látják a géped címét.",
-        "more": "Bővebben",
-        "less": "Bezárás",
-        "relayOnly": "Csatlakozás csak közvetítőn át",
-        "relayOnlyHint": "Más játékosok nem látják a géped címét. A közvetítő (a saját szerverünk) látja mindkét gép címét és az átvitt adatok mennyiségét, de magát a játékot nem, mert az titkosítva van. A játékban nagyobb lehet a késleltetés. A beállítás akkor lép életbe, amikor legközelebb megnyitsz egy világot vagy csatlakozol egyhez."
       },
       "state": {
         "label": "Világ állapota"
@@ -5915,7 +5989,9 @@
         "phoneLimit": "Egyszerre legfeljebb {count, plural, one {# barát} other {# barát}} csatlakozhat: a telefon a világot és a játékodat is futtatja, ezért jobban melegszik és gyorsabban merül.",
         "phoneWeakTitle": "Ez a telefon nem bírja a közös világ futtatását",
         "phoneWeakHint": "A szerver és a játék együtt túl lassan fut ezen a telefonon. A barátaid viszont meghívhatnak a saját világukba."
-      }
+      },
+      "openCount": "Nyitva · {online} / {max}",
+      "playingCount": "{online} / {max}"
     },
     "advancements": {
       "title": "Előrelépések",
@@ -6651,7 +6727,6 @@
       "readyBody": "A frissítés letöltése és ellenőrzése kész. A Launcher bezárásakor települ, de újraindítással most is telepítheted.",
       "readyShort": "Letöltve. A Launcher bezárásakor települ.",
       "restartNow": "Újraindítás most",
-      "readyBodyPhone": "A frissítés letöltése és ellenőrzése kész. Nyomd meg a „Telepítés” gombot. Az Android megerősítést kér, első alkalommal pedig azt is engedélyezned kell, hogy a Launcher alkalmazásokat telepítsen.",
       "readyShortPhone": "Letöltve. A „Telepítés” gombbal telepítheted.",
       "install": "Telepítés",
       "later": "A Launcher bezárásakor",
@@ -6686,7 +6761,8 @@
           "available": "Elérhető a(z) {version} verzió.",
           "downloading": "A(z) {version} verzió letöltése…",
           "ready": "A(z) {version} verzió letöltve. A Launcher bezárásakor települ.",
-          "failed": "A legutóbbi frissítés sikertelen volt."
+          "failed": "A legutóbbi frissítés sikertelen volt.",
+          "readyPhone": "A(z) {version} verzió letöltve. A „Telepítés” gombbal telepítheted."
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "A(z) {failed} verzió nem indult el megfelelően, ezért a Launcher visszaállt a(z) {version} verzióra. A beállításaid megegyeznek a frissítés előttiekkel. A(z) {failed} verzió nem fog újra települni, de a javított változata igen.",
       "notesLead": "Újdonságok:",
-      "notesLabel": "A verzió újdonságai"
+      "notesLabel": "A verzió újdonságai",
+      "availableBodyPhone": "Töltsd le most, majd nyomd meg a „Telepítés” gombot.",
+      "sheet": {
+        "title": "Megjelent a(z) {version} verzió",
+        "help": "Az Android ellenőrzi, hogy a frissítés valóban tőlünk származik-e, és a telepítés megerősítését kéri. A telepítéseid, világaid és beállításaid változatlanul megmaradnak.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "letöltve",
+        "update": "Frissítés",
+        "later": "Később",
+        "hide": "Elrejtés",
+        "downloadingOf": "Letöltés… {done} / {total}",
+        "allowTitle": "Telepítés engedélyezése",
+        "allowSwitch": "Engedélyezés ebből a forrásból",
+        "allowBody": "Az Android ezt csak egyszer kéri. Kapcsold be a kapcsolót, majd térj vissza ide. A frissítés magától folytatódik.",
+        "openSettings": "Beállítások megnyitása"
+      }
     },
     "downloads": {
       "title": "Letöltések",
@@ -8332,23 +8423,57 @@
       "cloudWorlds": "Világok",
       "cloudFolder": "A világok a OneDrive „Alkalmazások/{app}” mappájában vannak. A Launcher nem látja a többi fájlodat.",
       "pickTitle": "Világok tárolási helye",
-      "pickText": "Megnyílik a böngésző. A Launcher csak a saját mappájához kér hozzáférést, nem az összes fájlodhoz.",
-      "pickOneDriveHint": "A Microsoft-fiókod, ugyanaz, mint a Minecrafthoz. 5 GB ingyen",
       "pickGoogle": "Google Drive",
-      "pickGoogleHint": "Hamarosan. A Google-fiókod, mint egy Android-telefonon. Összesen 15 GB ingyen a Google szolgáltatásaihoz",
       "pickNone": "Felhőtárhely nélkül",
       "pickNoneHint": "Minden eszközön külön világok maradnak",
-      "connect": "Csatlakoztatás",
       "done": "Kész",
-      "waitTitle": "Jelentkezz be a böngészőben",
-      "waitText": "Jelentkezz be a Microsoft-fiókodba, és engedélyezd a Launchernek a saját mappája elérését. Ez az ablak magától bezárul.",
-      "reopen": "Böngésző újranyitása",
+      "cloudFolderGoogle": "A világok a Launcher rejtett mappájában vannak a Google Drive-on. A Launcher nem látja a többi fájlodat.",
       "cloudProblem": {
-        "declined": "A OneDrive csatlakoztatása nem sikerült, mert a böngészőben nem engedélyezted a hozzáférést.",
-        "unavailable": "A Launcher ezen verziója nem tudja csatlakoztatni a OneDrive-ot.",
-        "later": "A Microsoft nem válaszolt. Próbáld újra egy kicsit később.",
-        "cloud_signed_out": "Csatlakoztasd újra a OneDrive-ot, hogy a világaid továbbra is szinkronizálódjanak.",
-        "cloud_full": "A OneDrive-tárhelyed megtelt. Szabadíts fel rajta helyet, és a világaid újra szinkronizálódnak."
+        "declined": "{cloud}: nem sikerült csatlakozni, mert a böngészőben nem engedélyezted a hozzáférést.",
+        "unavailable": "{cloud}: a Launcher ezen verziójával nem lehet csatlakozni.",
+        "later": "{cloud}: nem válaszol. Próbáld újra egy kicsit később.",
+        "cloud_signed_out": "{cloud}: csatlakoztasd újra, hogy a világaid továbbra is szinkronizálódjanak.",
+        "cloud_full": "{cloud}: megtelt a tárhelyed. Szabadíts fel helyet, hogy a világaid újra szinkronizálódjanak.",
+        "in_onedrive": "A világaid a OneDrive-on vannak. A szinkronizálásukhoz csatlakoztasd a OneDrive-ot ezen az eszközön is.",
+        "in_google": "A világaid a Google Drive-on vannak. A szinkronizálásukhoz csatlakoztasd a Google Drive-ot ezen az eszközön is."
+      },
+      "pickText": "A Launcher csak a saját mappáját látja a felhőtárhelyen, a többi fájlodat nem.",
+      "pickOneDriveAccount": "A Microsoft-fiókod, mint a Minecraftban",
+      "pickOneDriveFree": "5 GB ingyen",
+      "pickGoogleAccount": "A Google-fiókod, mint egy Android-telefonon",
+      "pickGoogleFree": "15 GB ingyen",
+      "connectTo": "{cloud} csatlakoztatása",
+      "waitTitle": "Bejelentkezés: {cloud}",
+      "waitSignIn": "Jelentkezz be a böngészőben a(z) {account}-fiókodba",
+      "waitAllow": "Engedélyezd, hogy a Launcher használja a saját mappáját",
+      "waitClose": "Ha végeztél, ez az ablak magától bezárul.",
+      "reopen": "Újranyitás",
+      "cloudList": "Világok a felhőben",
+      "cloudFrom": "Erről az eszközről: {device}",
+      "cloudBring": "Letöltés",
+      "cloudHere": "Ezen az eszközön",
+      "moveTo": "Áthelyezés: {cloud}",
+      "moveTitle": "Áthelyezed a világaidat ide: {cloud}?",
+      "moveFacts": "{count, plural, one {# világ} other {# világ}} · {size}",
+      "moveSignIn": "Jelentkezz be a böngészőben: {from}",
+      "moveWorlds": "A világaid átkerülnek ide: {cloud}",
+      "moveDevices": "A többi eszközödön is jelentkezz be: {cloud}",
+      "moveKeeps": "Az eredeti másolatok megmaradnak, amíg nem törlöd őket. Eredeti helyük: {from}.",
+      "moveWaitTitle": "Bejelentkezés: {from}",
+      "moveWait": "Megnyitottuk a böngészőt. Amint bejelentkezel, a Launcher magától folytatja.",
+      "moveRunningTitle": "Világok áthelyezése",
+      "moveCount": "{done} / {count}",
+      "moveEmpty": "Még nincsenek világok",
+      "moveDoneTitle": "Kész",
+      "moveDone": "{count, plural, one {# világ átkerült ide: {cloud}.} other {# világ átkerült ide: {cloud}.}}",
+      "moveHide": "Elrejtés",
+      "moveClose": "Kész",
+      "move": "Áthelyezés",
+      "moveShow": "Világok áthelyezése · {percent}%",
+      "transfer": {
+        "up": "Világok feltöltése ide: {cloud}",
+        "down": "Világok letöltése innen: {cloud}",
+        "move": "Világok áthelyezése ide: {cloud}"
       }
     },
     "helpTip": "Magyarázat",
@@ -8924,7 +9049,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "Az egyik modcsoport még nem áll készen ehhez a Minecraft-verzióhoz. Válassz másikat.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "Az egyik mod már nincs a katalógusban. Próbáld újra később, vagy válassz más modcsoportokat.",
     "One of the file names in this installation isn’t allowed.": "A telepítés egyik fájlneve nem engedélyezett.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "A OneDrive csatlakoztatása sikertelen: a bejelentkezést elutasították.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Csak a Forge és a Cleanroom cserélhető fel egymással Minecraft 1.12.2-n, illetve a Forge lwjgl3ify-jal és anélkül Minecraft 1.7.10-en.",
     "You can only make a new installation from a backup of a whole installation.": "Csak egy teljes telepítés biztonsági mentéséből készülhet új telepítés.",
     "Only phones have their own Java versions.": "Csak telefonon vannak saját Java-verziók.",
@@ -9381,7 +9505,6 @@
     "This backup is too old to become a new installation.": "Ez a biztonsági mentés túl régi ahhoz, hogy új telepítés készüljön belőle.",
     "This backup doesn’t exist anymore.": "Ez a biztonsági mentés már nem létezik.",
     "This block can’t be added to this installation.": "Ez a modcsoport nem adható hozzá ehhez a telepítéshez.",
-    "This build of the launcher can’t sign in to Microsoft.": "A Launcher ezen kiadásával nem lehet bejelentkezni a Microsoft-fiókba.",
     "This change to your favourites can’t be made.": "Ez a módosítás nem végezhető el a kedvenceken.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Ezt a gyermekfiókot hozzá kell adni egy Microsoft-családhoz, vagy egy szülőnek engedélyeznie kell az online játékot.",
     "This code has expired. Show a new one on the computer.": "Ez a kód már nem érvényes. Jeleníts meg egy újat a számítógépen.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "Biztonsági mentés írása",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Ez a Java egy telepítés mappájában van, ahol a játék módosíthatja. Válassz másik helyen lévő Javát.",
     "This Java wasn’t started.": "Ezt a Javát nem indították el.",
-    "Write a few words first.": "Előbb írjon néhány szót."
+    "Write a few words first.": "Előbb írjon néhány szót.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Nem sikerült csatlakozni a felhőhöz: a bejelentkezést elutasították.",
+    "The cloud didn’t finish signing you in.": "Nem fejeződött be a bejelentkezés a felhőbe.",
+    "This build of the launcher can’t connect this cloud.": "A Launcher ezen kiadása nem tud csatlakozni ehhez a felhőhöz.",
+    "Sync doesn’t know this world.": "A szinkronizálás nem ismeri ezt a világot."
   }
 }

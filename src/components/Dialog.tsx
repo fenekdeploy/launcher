@@ -13,6 +13,7 @@ import { createPortal } from 'react-dom';
 import { strings } from '../lib/strings';
 import { HelpTip } from './HelpTip';
 import { Icon } from './Icon';
+import { onPhone } from '../features/instances/onPhone';
 import styles from './Dialog.module.css';
 import { addDialog, inDialog, removeDialog, topDialog } from './dialogStack';
 
@@ -41,6 +42,11 @@ interface DialogProps {
   returnFocus?: RefObject<HTMLElement | null> | undefined;
   /** What the dialog is for, behind a "?" beside its title. */
   help?: ReactNode;
+  /** A form of its own: on a phone it takes the whole screen, with a back arrow before
+   * its title in place of a Cancel button. */
+  screen?: boolean;
+  /** On a phone it rises from the bottom edge, as wide as the screen. */
+  sheet?: boolean;
 }
 
 /** What takes the focus in a dialog: not a control disabled itself or by its fieldset. */
@@ -79,7 +85,11 @@ export function Dialog({
   cross = false,
   returnFocus,
   help,
+  screen = false,
+  sheet = false,
 }: DialogProps) {
+  const asScreen = screen && onPhone();
+  const asSheet = sheet && onPhone();
   const titleId = useId();
   const ref = useRef<HTMLDivElement>(null);
   const [me] = useState(() => Symbol('dialog'));
@@ -109,9 +119,11 @@ export function Dialog({
     const target =
       chosen instanceof HTMLElement && box.contains(chosen) && !chosen.matches(':disabled')
         ? chosen
-        : // The close cross only when nothing else is there: an Enter must not close it.
-          (box.querySelector<HTMLElement>(`:is(${CONTROL}):not([data-cross])`) ??
-          box.querySelector<HTMLElement>(CONTROL));
+        : // The title row's controls (the close cross or back arrow, the "?") only when
+          // nothing else is there: an Enter must not close it, a focused "?" would open.
+          ([...box.querySelectorAll<HTMLElement>(CONTROL)].find(
+            (control) => control.closest('[data-head]') === null,
+          ) ?? box.querySelector<HTMLElement>(CONTROL));
     waiting.current = target === null;
     (target ?? box).focus();
   }, []);
@@ -189,18 +201,40 @@ export function Dialog({
       {title}
     </h2>
   );
-  const heading =
+  const titled =
     help === undefined ? (
       titleText
     ) : (
-      <span className={styles.titled}>
+      <span className={styles.titled} data-head>
         {titleText}
         <HelpTip label={title}>{help}</HelpTip>
       </span>
     );
+  // On a phone screen the back arrow leads; the "?" goes to the row's far end.
+  const heading = asScreen ? (
+    <div className={styles.screenHead} data-head>
+      <button
+        type="button"
+        className={styles.cross}
+        data-cross
+        aria-label={strings.nav.back}
+        title={strings.nav.back}
+        disabled={!closable}
+        onClick={onClose}
+      >
+        <Icon name="back" size={20} mirror />
+      </button>
+      {titleText}
+      {help !== undefined && <HelpTip label={title}>{help}</HelpTip>}
+    </div>
+  ) : (
+    titled
+  );
   return createPortal(
     <div
-      className={styles.backdrop}
+      className={[styles.backdrop, asScreen && styles.asScreen, asSheet && styles.asSheet]
+        .filter(Boolean)
+        .join(' ')}
       onMouseDown={(event) => {
         // A press on the scrim leaves the focus where it is.
         if (event.target === event.currentTarget) event.preventDefault();
@@ -218,8 +252,8 @@ export function Dialog({
           .join(' ')}
         onKeyDown={onKeyDown}
       >
-        {cross ? (
-          <div className={styles.head}>
+        {cross && !asScreen ? (
+          <div className={styles.head} data-head>
             {heading}
             <button
               type="button"

@@ -68,6 +68,32 @@ describe('AccountSafetyDialog', () => {
     ).toEqual(['wrong one', 'right one']);
   });
 
+  it('asks for one code however many times the form is sent', async () => {
+    let answer: (code: string) => void = () => {};
+    const calls = setup((cmd) => {
+      if (cmd === 'account_safety') return empty;
+      if (cmd === 'account_safety_new_code')
+        return new Promise<string>((done) => {
+          answer = done;
+        });
+      return null;
+    });
+    fireEvent.click(await screen.findByRole('button', { name: t.codeGet }));
+    const password = screen.getByLabelText(t.password);
+    fireEvent.change(password, { target: { value: 'right one' } });
+    const form = password.closest('form') as HTMLFormElement;
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    await waitFor(() => {
+      expect(calls.filter((c) => c.cmd === 'account_safety_new_code')).toHaveLength(1);
+    });
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: t.codeGet }).disabled).toBe(true);
+    fireEvent.submit(form);
+    answer('ABCD-EFGH-JKLM-NPQR');
+    expect(await screen.findByText('ABCD-EFGH-JKLM-NPQR')).toBeTruthy();
+    expect(calls.filter((c) => c.cmd === 'account_safety_new_code')).toHaveLength(1);
+  });
+
   it('sends the grown-up’s address with the password', async () => {
     const calls = setup((cmd) =>
       cmd === 'account_safety_adult_email'

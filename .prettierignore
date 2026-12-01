@@ -10,8 +10,6 @@ site/wasm/target
 src-tauri/gen
 src-tauri/icons
 tests/fixtures
-# One feature a line, unpadded, so a search returns whole rows and the file stays small
-# (scripts/features.mjs).
 deploy/**/*.inc
 # Gradle fills in the number: not JSON until then.
 mod/mc-1.16.5-1.20.1/forge/src/main/resources/pack.mcmeta
@@ -19,8 +17,4 @@ mod/mc-1.20.2-1.20.6/forge/src/main/resources/pack.mcmeta
 mod/mc-1.20.2-1.20.6/neoforge/src/main/resources/pack.mcmeta
 # Gradle fills in its Mixin configs (`guard`): not JSON until then.
 mod/mc-1.16.5-1.20.1/fabric/src/main/resources/fabric.mod.json
-# The Game test workflow writes it, one mod file per line.
-# Copied unchanged from upstream (.agents/skills/security-audit/UPSTREAM.md).
 data/extra-versions.json
-# The video farm's voiced lines, kept as the voice service answered them and committed
-# by the render workflow (video/README.md).

@@ -711,7 +711,7 @@ describe('App', () => {
 
     fireEvent.click(more);
     expect(screen.getByRole('menu')).toBeVisible();
-    fireEvent.pointerDown(screen.getByRole('contentinfo'));
+    fireEvent.pointerDown(screen.getByRole('main'));
     expect(screen.queryByRole('menu')).toBeNull();
     expect(more).toHaveFocus();
 
@@ -1035,14 +1035,6 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'المزيد: لقطات الشاشة' })).toHaveAttribute(
       'aria-current',
       'page',
-    );
-  });
-
-  it('always shows the independent-project notice', () => {
-    fakeBackend(snapshotFixture());
-    render(<App />);
-    expect(screen.getByRole('contentinfo')).toHaveTextContent(
-      'not affiliated with or endorsed by Mojang Studios or Microsoft',
     );
   });
 

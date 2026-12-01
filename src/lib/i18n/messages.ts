@@ -1266,12 +1266,25 @@ export type Messages = {
       readonly create: {
         readonly tab: string;
         readonly describe: string;
+        readonly describePlaceholder: string;
+        readonly describeCape: string;
+        readonly describeCapePlaceholder: string;
+        readonly describeSet: string;
+        readonly describeSetPlaceholder: string;
         readonly describeHint: string;
         readonly examplesLabel: string;
         readonly example1: string;
         readonly example2: string;
         readonly example3: string;
         readonly example4: string;
+        readonly capeExample1: string;
+        readonly capeExample2: string;
+        readonly capeExample3: string;
+        readonly capeExample4: string;
+        readonly setExample1: string;
+        readonly setExample2: string;
+        readonly setExample3: string;
+        readonly setExample4: string;
         readonly what: string;
         readonly whatSkin: string;
         readonly whatCape: string;
@@ -1285,12 +1298,24 @@ export type Messages = {
         readonly size64: string;
         readonly sizeHd: (values: { size: string | number }) => string;
         readonly animation: string;
+        readonly skinAnimation: string;
+        readonly capeAnimation: string;
         readonly animations: {
           readonly none: string;
           readonly blink: string;
           readonly glow: string;
         };
+        readonly capeAnimations: {
+          readonly none: string;
+          readonly twinkle: string;
+          readonly shine: string;
+          readonly flame: string;
+          readonly wave: string;
+          readonly pulse: string;
+        };
         readonly modOnly: string;
+        readonly modOnlyCape: string;
+        readonly modOnlySet: string;
         readonly colors: string;
         readonly colorsAi: string;
         readonly colorsHint: string;
@@ -1305,6 +1330,8 @@ export type Messages = {
         readonly failed: string;
         readonly limit: string;
         readonly empty: string;
+        readonly emptyCape: string;
+        readonly emptySet: string;
         readonly results: string;
         readonly resultsHint: string;
         readonly variant: (values: { n: string | number }) => string;
@@ -1314,8 +1341,10 @@ export type Messages = {
         readonly tryVariant: (values: { n: string | number }) => string;
         readonly similar: string;
         readonly parts: string;
+        readonly matchCape: string;
         readonly notice: string;
         readonly partsTitle: (values: { n: string | number }) => string;
+        readonly partTarget: string;
         readonly back: string;
         readonly partsHint: string;
         readonly sectionsLabel: string;
@@ -1323,8 +1352,46 @@ export type Messages = {
         readonly trying: (values: { n: string | number }) => string;
         readonly tryingChanged: (values: { n: string | number }) => string;
         readonly tryingText: string;
+        readonly tryingCapeText: string;
+        readonly tryingSetText: string;
         readonly keep: string;
         readonly defaultName: string;
+        readonly defaultCapeName: string;
+        readonly defaultSetName: string;
+        readonly capeSections: {
+          readonly cloth: string;
+          readonly emblem: string;
+          readonly finish: string;
+        };
+        readonly capeGroups: {
+          readonly background: string;
+          readonly layer0: string;
+          readonly layer1: string;
+          readonly emblem: string;
+          readonly place: string;
+          readonly border: string;
+          readonly light: string;
+          readonly outline: string;
+        };
+        readonly capeColors: {
+          readonly main: string;
+          readonly second: string;
+          readonly trim: string;
+          readonly mark: string;
+        };
+        readonly capePlaces: {
+          readonly top: string;
+          readonly middle: string;
+          readonly bottom: string;
+        };
+        readonly capeLights: {
+          readonly '0': string;
+          readonly '1': string;
+          readonly '2': string;
+          readonly '3': string;
+        };
+        readonly capeOutlineOn: string;
+        readonly capeOutlineOff: string;
         readonly sections: {
           readonly head: string;
           readonly face: string;
@@ -1993,7 +2060,6 @@ export type Messages = {
       readonly create: string;
       readonly creating: string;
       readonly allSettings: string;
-      readonly quickTitle: string;
       readonly latest: (values: { version: string | number }) => string;
       readonly latestText: string;
       readonly play: string;
@@ -2403,6 +2469,8 @@ export type Messages = {
         readonly delete: string;
         readonly rename: string;
         readonly datapacks: string;
+        readonly syncOff: string;
+        readonly syncOn: string;
       };
       readonly copyName: (values: { name: string | number }) => string;
       readonly copied: (values: { name: string | number }) => string;
@@ -2505,6 +2573,16 @@ export type Messages = {
           readonly immediateRespawn: string;
         };
       };
+      readonly sync: {
+        readonly cloud: string;
+        readonly sending: string;
+        readonly waiting: string;
+        readonly hereOnly: string;
+        readonly copy: (values: { device: string | number }) => string;
+        readonly copyElsewhere: string;
+      };
+      readonly syncOff: (values: { name: string | number }) => string;
+      readonly syncOn: (values: { name: string | number }) => string;
     };
     readonly graphicsByPack: string;
     readonly addNote: string;
@@ -3894,6 +3972,9 @@ export type Messages = {
     readonly installIdNone: string;
     readonly newInstallId: string;
     readonly newInstallIdHint: string;
+    readonly worldsTitle: string;
+    readonly worldsRelayOnly: string;
+    readonly worldsRelayOnlyHint: string;
     readonly discordTitle: string;
     readonly discord: string;
     readonly discordHint: string;
@@ -5578,6 +5659,8 @@ export type Messages = {
       members: number;
     }) => string;
     readonly openNow: (values: { online: string | number; max: string | number }) => string;
+    readonly openCount: (values: { online: string | number; max: string | number }) => string;
+    readonly playingCount: (values: { online: string | number; max: string | number }) => string;
     readonly closedNow: string;
     readonly sleepingNow: string;
     readonly waking: string;
@@ -5783,6 +5866,7 @@ export type Messages = {
       readonly submit: string;
       readonly creating: string;
       readonly keptHint: string;
+      readonly moreSettings: string;
     };
     readonly code: {
       readonly label: string;
@@ -5910,14 +5994,6 @@ export type Messages = {
       readonly added: (values: { date: string | number }) => string;
       readonly revoke: string;
       readonly confirm: (values: { name: string | number }) => string;
-    };
-    readonly privacy: {
-      readonly title: string;
-      readonly short: string;
-      readonly more: string;
-      readonly less: string;
-      readonly relayOnly: string;
-      readonly relayOnlyHint: string;
     };
     readonly modsCount: (values: { count: number }) => string;
     readonly state: {
@@ -6964,7 +7040,6 @@ export type Messages = {
     readonly readyBody: string;
     readonly readyShort: string;
     readonly restartNow: string;
-    readonly readyBodyPhone: string;
     readonly readyShortPhone: string;
     readonly install: string;
     readonly later: string;
@@ -7000,6 +7075,7 @@ export type Messages = {
         readonly downloading: (values: { version: string | number }) => string;
         readonly ready: (values: { version: string | number }) => string;
         readonly failed: string;
+        readonly readyPhone: (values: { version: string | number }) => string;
       };
     };
     readonly errors: {
@@ -7010,6 +7086,21 @@ export type Messages = {
     readonly rolledBack: (values: { failed: string | number; version: string | number }) => string;
     readonly notesLead: string;
     readonly notesLabel: string;
+    readonly availableBodyPhone: string;
+    readonly sheet: {
+      readonly title: (values: { version: string | number }) => string;
+      readonly help: string;
+      readonly facts: (values: { version: string | number }) => string;
+      readonly downloaded: string;
+      readonly update: string;
+      readonly later: string;
+      readonly hide: string;
+      readonly downloadingOf: (values: { done: string | number; total: string | number }) => string;
+      readonly allowTitle: string;
+      readonly allowSwitch: string;
+      readonly allowBody: string;
+      readonly openSettings: string;
+    };
   };
   readonly downloads: {
     readonly title: string;
@@ -8685,25 +8776,59 @@ export type Messages = {
     readonly cloudUsed: string;
     readonly cloudWorlds: string;
     readonly cloudFolder: (values: { app: string | number }) => string;
+    readonly cloudFolderGoogle: string;
     readonly pickTitle: string;
     readonly pickText: string;
-    readonly pickOneDriveHint: string;
+    readonly pickOneDriveAccount: string;
+    readonly pickOneDriveFree: string;
     readonly pickGoogle: string;
-    readonly pickGoogleHint: string;
+    readonly pickGoogleAccount: string;
+    readonly pickGoogleFree: string;
     readonly pickNone: string;
     readonly pickNoneHint: string;
-    readonly connect: string;
+    readonly connectTo: (values: { cloud: string | number }) => string;
     readonly done: string;
-    readonly waitTitle: string;
-    readonly waitText: string;
+    readonly waitTitle: (values: { cloud: string | number }) => string;
+    readonly waitSignIn: (values: { account: string | number }) => string;
+    readonly waitAllow: string;
+    readonly waitClose: string;
     readonly reopen: string;
     readonly cloudProblem: {
-      readonly declined: string;
-      readonly unavailable: string;
-      readonly later: string;
-      readonly cloud_signed_out: string;
-      readonly cloud_full: string;
+      readonly declined: (values: { cloud: string | number }) => string;
+      readonly unavailable: (values: { cloud: string | number }) => string;
+      readonly later: (values: { cloud: string | number }) => string;
+      readonly cloud_signed_out: (values: { cloud: string | number }) => string;
+      readonly cloud_full: (values: { cloud: string | number }) => string;
+      readonly in_onedrive: string;
+      readonly in_google: string;
     };
+    readonly cloudList: string;
+    readonly cloudFrom: (values: { device: string | number }) => string;
+    readonly cloudBring: string;
+    readonly cloudHere: string;
+    readonly moveTo: (values: { cloud: string | number }) => string;
+    readonly moveTitle: (values: { cloud: string | number }) => string;
+    readonly moveFacts: (values: { count: number; size: string | number }) => string;
+    readonly moveSignIn: (values: { from: string | number }) => string;
+    readonly moveWorlds: (values: { cloud: string | number }) => string;
+    readonly moveDevices: (values: { cloud: string | number }) => string;
+    readonly moveKeeps: (values: { from: string | number }) => string;
+    readonly moveWaitTitle: (values: { from: string | number }) => string;
+    readonly moveWait: string;
+    readonly moveRunningTitle: string;
+    readonly moveCount: (values: { done: string | number; count: string | number }) => string;
+    readonly moveEmpty: string;
+    readonly moveDoneTitle: string;
+    readonly moveDone: (values: { count: number; cloud: string | number }) => string;
+    readonly moveHide: string;
+    readonly moveShow: (values: { percent: string | number }) => string;
+    readonly transfer: {
+      readonly up: (values: { cloud: string | number }) => string;
+      readonly down: (values: { cloud: string | number }) => string;
+      readonly move: (values: { cloud: string | number }) => string;
+    };
+    readonly moveClose: string;
+    readonly move: string;
   };
   readonly helpTip: string;
   readonly helpTipFor: (values: { name: string | number }) => string;

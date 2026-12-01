@@ -43,7 +43,7 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "homepage": "https://github.com/fenekdeploy/launcher",
+    "homepage": "https://fenek.to/",
     "copyright": "Copyright 2026 Fenek Launcher contributors",
     "longDescription": "An independent launcher for Minecraft: Java Edition. It installs releases with or without Forge, NeoForge, Fabric or Quilt and the Java each needs, signs in with a Microsoft account or starts the demo, and keeps backups of worlds. Not an official Minecraft product; not approved by or associated with Mojang or Microsoft.",
     "windows": {

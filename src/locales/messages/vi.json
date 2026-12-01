@@ -1499,7 +1499,7 @@
           "colorNow": "hiện tại",
           "tone": "tông {n}",
           "drawFailed": "Không thể vẽ các mẫu. Hãy thử lại.",
-          "newAccount": "Mô tả ngoại hình bằng lời sẽ mở sau khi đăng ký một ngày, hoặc ngay khi bạn xác nhận email. “Ngẫu nhiên” và “Ghép từng phần” dùng được ngay.",
+          "newAccount": "Tính năng mô tả ngoại hình bằng lời sẽ mở sau khi đăng ký một ngày, hoặc ngay khi bạn xác nhận email. “Ngẫu nhiên” và “Ghép từng phần” dùng được ngay.",
           "rateLimited": "Quá nhiều mô tả trong giờ này. Hãy đợi một chút hoặc dùng “Ngẫu nhiên”.",
           "busy": "Hiện có nhiều người chơi đang dùng. Hãy thử lại sau một phút.",
           "refused": "Không thể dùng mô tả này. Hãy mô tả nhân vật theo cách khác, không dùng tên người thật hay nhân vật từ tác phẩm khác.",
@@ -1515,7 +1515,74 @@
           "redo": "Làm lại",
           "shade": "Độ bão hòa và độ sáng",
           "hue": "Sắc độ",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Hãy mô tả kỹ trang phục, kiểu tóc hay phụ kiện để ngoại hình đúng như bạn mong muốn.",
+          "describeCape": "Mô tả áo choàng bằng lời",
+          "describeCapePlaceholder": "Nêu màu sắc, biểu tượng hoặc cảm giác bạn muốn — chi tiết càng rõ, áo choàng càng nổi bật.",
+          "describeSet": "Mô tả ngoại hình và áo choàng bằng lời",
+          "describeSetPlaceholder": "Mô tả trang phục, màu sắc và biểu tượng trên áo choàng để ngoại hình và áo choàng cùng một phong cách.",
+          "capeExample1": "bầu trời đêm với trăng lưỡi liềm vàng",
+          "capeExample2": "cờ hiệu hiệp sĩ đỏ thắm có hình thanh kiếm",
+          "capeExample3": "áo choàng xanh băng có hình bông tuyết",
+          "capeExample4": "áo choàng tối màu với sóng neon",
+          "setExample1": "hiệp sĩ ngọc lục bảo với áo choàng có hình khiên",
+          "setExample2": "pháp sư tinh tú khoác áo choàng xanh đậm",
+          "setExample3": "cáo kiểm lâm mùa thu với áo choàng có hình lá",
+          "setExample4": "phi công công nghệ cao màu trắng và vàng kim",
+          "skinAnimation": "Hiệu ứng ngoại hình",
+          "capeAnimation": "Hiệu ứng áo choàng",
+          "capeAnimations": {
+            "none": "Không",
+            "twinkle": "Lấp lánh",
+            "shine": "Lóe sáng",
+            "flame": "Ngọn lửa",
+            "wave": "Sóng",
+            "pulse": "Nhấp nháy"
+          },
+          "modOnlyCape": "Người chơi có mod của trình khởi chạy sẽ thấy áo choàng HD và hiệu ứng chuyển động. Những người khác sẽ thấy áo choàng ở độ phân giải 64, không có chuyển động.",
+          "modOnlySet": "Người chơi có mod của trình khởi chạy sẽ thấy HD và hiệu ứng chuyển động. Những người khác sẽ thấy ngoại hình và áo choàng ở độ phân giải 64, không có chuyển động.",
+          "emptyCape": "Mô tả áo choàng hoặc nhấn “Ngẫu nhiên”, các mẫu sẽ hiện ở đây.",
+          "emptySet": "Mô tả ngoại hình và áo choàng hoặc nhấn “Ngẫu nhiên”, các bộ đồng điệu sẽ hiện ở đây.",
+          "matchCape": "Chọn áo choàng hợp",
+          "partTarget": "Đang sửa",
+          "tryingCapeText": "Lưu để giữ lại hoặc mặc ngay. Cả hai cách đều tải áo choàng lên.",
+          "tryingSetText": "Lưu cả hai thành một bộ hoặc mặc ngay. Cả hai cách đều tải ngoại hình và áo choàng lên.",
+          "defaultCapeName": "Áo choàng của tôi",
+          "defaultSetName": "Bộ của tôi",
+          "capeSections": {
+            "cloth": "Vải",
+            "emblem": "Biểu tượng",
+            "finish": "Hoàn thiện"
+          },
+          "capeGroups": {
+            "background": "Hoa văn",
+            "layer0": "Hình thứ nhất",
+            "layer1": "Hình thứ hai",
+            "emblem": "Biểu tượng",
+            "place": "Vị trí",
+            "border": "Viền",
+            "light": "Đổ bóng",
+            "outline": "Viền biểu tượng"
+          },
+          "capeColors": {
+            "main": "Vải",
+            "second": "Hoa văn",
+            "trim": "Viền",
+            "mark": "Biểu tượng"
+          },
+          "capePlaces": {
+            "top": "Trên",
+            "middle": "Giữa",
+            "bottom": "Dưới"
+          },
+          "capeLights": {
+            "0": "Phẳng",
+            "1": "Nhẹ",
+            "2": "Vừa",
+            "3": "Đậm"
+          },
+          "capeOutlineOn": "Bật",
+          "capeOutlineOff": "Tắt"
         },
         "editor": {
           "title": "Sửa ngoại hình",
@@ -1690,7 +1757,7 @@
           "worn": "Đã dùng ngoại hình này trong Minecraft. Mọi người chơi trên mọi máy chủ đều nhìn thấy.",
           "wornOn": "Đã dùng ngoại hình này trong Minecraft cho tài khoản {name}. Mọi người chơi trên mọi máy chủ đều nhìn thấy.",
           "wornEverywhere": "Đã dùng ngoại hình này trong trình khởi chạy và Minecraft.",
-          "smaller": "Minecraft dùng ngoại hình 64 × 64, nên một bản sao của khung hình đầu tiên sẽ được gửi sang đó.",
+          "smaller": "Minecraft chỉ chấp nhận ngoại hình 64 × 64, nên một bản sao thu nhỏ của khung hình đầu tiên sẽ được gửi sang đó.",
           "account": "Tài khoản Microsoft",
           "skin": "Ngoại hình",
           "now": "Hiện trong Minecraft",
@@ -1934,7 +2001,6 @@
         "create": "Tạo và tải xuống",
         "creating": "Đang tạo…",
         "allSettings": "Mọi cài đặt",
-        "quickTitle": "Hoặc không cần thiết lập",
         "latest": "Minecraft {version}",
         "latestText": "Phiên bản chính thức mới nhất, không mod",
         "play": "Chơi",
@@ -2329,7 +2395,9 @@
           "elsewhere": "Chơi ở bản cài đặt khác",
           "delete": "Xóa",
           "rename": "Đổi tên",
-          "datapacks": "Gói dữ liệu"
+          "datapacks": "Gói dữ liệu",
+          "syncOff": "Chỉ lưu trên thiết bị này",
+          "syncOn": "Đồng bộ lại"
         },
         "copyName": "{name} (bản sao)",
         "copied": "Bản sao «{name}» đã sẵn sàng.",
@@ -2431,7 +2499,17 @@
             "fireSpread": "Lửa lan",
             "immediateRespawn": "Hồi sinh ngay"
           }
-        }
+        },
+        "sync": {
+          "cloud": "trên đám mây",
+          "sending": "đang gửi",
+          "waiting": "đang chờ gửi",
+          "hereOnly": "chỉ trên thiết bị này",
+          "copy": "bản sao từ {device}",
+          "copyElsewhere": "bản sao từ thiết bị khác"
+        },
+        "syncOff": "{name} chỉ được lưu trên thiết bị này. Bản sao trên đám mây vẫn được giữ nguyên.",
+        "syncOn": "{name} đã được bật lại đồng bộ."
       },
       "graphicsByPack": "Do tác giả modpack thiết lập",
       "addNote": "Thêm ghi chú",
@@ -3082,8 +3160,8 @@
       "addBody": "Một ô có ảnh bìa sẽ xuất hiện trong thư viện Steam, ở mục \"Không thuộc Steam\". Ô này mở thẳng trò chơi. Khi bạn đóng trò chơi, trình khởi chạy cũng sẽ đóng.",
       "addLauncherBody": "Một ô có ảnh bìa sẽ xuất hiện trong thư viện Steam, ở mục \"Không thuộc Steam\". Ô này mở trình khởi chạy để bạn điều khiển bằng tay cầm.",
       "removeBody": "Chỉ gỡ ô và ảnh bìa của ô đó. Bản cài đặt vẫn được giữ lại.",
-      "steamOpen": "Steam đang mở. Để lưu thay đổi vào danh sách, Steam sẽ đóng trong vài giây rồi tự mở lại.",
-      "steamOpenMac": "Hãy thoát Steam trước: khi còn mở, Steam sẽ ghi đè danh sách của mình.",
+      "steamOpen": "Steam sẽ khởi động lại trong giây lát để cập nhật thư viện.",
+      "steamOpenMac": "Hãy thoát Steam trước, nếu không thay đổi sẽ không được lưu.",
       "closeAndAdd": "Đóng Steam và thêm",
       "closeAndRemove": "Đóng Steam và gỡ",
       "working": "Đang thêm…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "Xuất hiện cùng báo cáo đầu tiên",
       "newInstallId": "Tạo ID mới",
       "newInstallIdHint": "ID ngẫu nhiên này liên kết các báo cáo từ cùng một máy tính. Với ID mới, các báo cáo của bạn sẽ bắt đầu lại từ đầu.",
+      "worldsRelayOnly": "Chỉ kết nối qua máy chủ trung chuyển",
+      "worldsRelayOnlyHint": "Người chơi khác sẽ không biết địa chỉ máy tính của bạn. Máy chủ trung chuyển (máy chủ riêng của chúng tôi) biết địa chỉ của cả hai máy tính và lượng dữ liệu truyền qua, nhưng không đọc được dữ liệu trò chơi vì dữ liệu này đã được mã hóa. Trò chơi có thể bị lag hơn. Thay đổi này áp dụng từ lần tiếp theo bạn mở hoặc tham gia một thế giới.",
       "discordTitle": "Trạng thái Discord",
       "discord": "Hiện trò chơi trên Discord",
       "discordHint": "Khi bạn chơi, bạn bè trên Discord sẽ thấy phiên bản Minecraft, thời gian bạn đã chơi và nút “Tải trình khởi chạy”. Discord nhận dữ liệu này trực tiếp từ máy tính của bạn, không gửi gì đến máy chủ của chúng tôi.",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "Cài đặt quyền riêng tư"
       },
       "discordAdvancement": "Hiện tiến trình mới nhất",
-      "discordAdvancementHint": "Trong 10 phút sau khi bạn đạt một tiến trình, bên dưới trò chơi trong trạng thái sẽ có dòng như “Mới nhất: Kim cương!”."
+      "discordAdvancementHint": "Trong 10 phút sau khi bạn đạt một tiến trình, bên dưới trò chơi trong trạng thái sẽ có dòng như “Mới nhất: Kim cương!”.",
+      "worldsTitle": "Thế giới cùng bạn bè"
     },
     "storage": {
       "issuesTitle": "Lưu ý về bộ nhớ"
@@ -5371,7 +5452,6 @@
         "title": "{room} đang mở",
         "players": "{count, plural, =0 {Chưa có ai chơi} other {# người chơi: {names}}}",
         "health": "{tps} TPS (mỗi tick mất {ms} ms)",
-        "memory": "Bộ nhớ máy chủ: {used} (đã cấp {max} cho thế giới)",
         "behind": "{count, plural, other {Máy chủ xử lý chậm # lần trong 10 phút qua}}",
         "phases": {
           "starting": "Đang khởi động",
@@ -5415,7 +5495,8 @@
           "restored": "Thế giới đã được khôi phục từ bản sao lưu. Nhấn Chơi để mở lại.",
           "disabled": "Mod “{mod}” đã được tắt trên máy chủ. Nhấn Chơi để mở lại thế giới.",
           "sent": "Đã gửi báo cáo. Cảm ơn bạn!"
-        }
+        },
+        "memory": "Bộ nhớ: {used}/{max}"
       },
       "guest": {
         "title": "Trong {room}",
@@ -5495,13 +5576,11 @@
         "fromInstallation": "{version}, từ bản cài đặt",
         "noVersion": "Không có bản cài đặt",
         "modSource": "{name} · {game}",
-        "modsNote": "Thế giới dùng các mod và thiết lập mod của bản cài đặt này. Máy chủ chỉ chạy những mod cần thiết, không bao gồm mod chỉ dành cho phía người chơi như Sodium. Mọi mod đều phải có trong danh mục.",
         "version": "Phiên bản Minecraft",
         "snapshots": "Hiện phiên bản thử nghiệm",
         "snapshotsNote": "Các phiên bản thử nghiệm thay đổi hằng tuần và có thể làm hỏng thế giới. Thế giới tạo bằng phiên bản thử nghiệm sẽ không mở được bằng phiên bản cũ hơn, và bạn bè cần dùng đúng cùng phiên bản thử nghiệm đó.",
         "special": "Hiện phiên bản đặc biệt",
         "specialGroup": "Đặc biệt",
-        "specialNote": "Các phiên bản đặc biệt không nằm trong danh sách của Mojang, bao gồm phiên bản Cá tháng Tư, Combat Test, các bản thử nghiệm tính năng và bản dựng sơ khai. Trình khởi chạy tải chúng từ máy chủ riêng. Thế giới tạo bằng phiên bản nào chỉ mở được bằng phiên bản đó, và bạn bè cũng cần dùng đúng cùng phiên bản.",
         "gameMode": "Chế độ chơi",
         "modes": {
           "survival": "Sinh tồn",
@@ -5530,7 +5609,10 @@
         "eula": "Tôi chấp nhận EULA của Minecraft",
         "submit": "Tạo",
         "creating": "Đang tạo…",
-        "keptHint": "Thế giới được lưu trên máy tính này. Bạn bè có thể tham gia khi trình khởi chạy này đang mở thế giới."
+        "keptHint": "Thế giới được lưu trên máy tính này. Bạn bè có thể tham gia khi trình khởi chạy này đang mở thế giới.",
+        "moreSettings": "Cài đặt khác",
+        "modsNote": "Thế giới dùng mod từ bản cài đặt này cùng các thiết lập của mod.",
+        "specialNote": "Phiên bản đặc biệt là những bản Minecraft khác thường, chẳng hạn như bản Cá tháng Tư. Bạn bè cần dùng đúng cùng phiên bản đó."
       },
       "code": {
         "label": "Mã hoặc liên kết mời",
@@ -5650,14 +5732,6 @@
         "added": "Đã thêm {date}",
         "revoke": "Đăng xuất",
         "confirm": "Đăng xuất trên {name}?"
-      },
-      "privacy": {
-        "title": "Quyền riêng tư",
-        "short": "Chỉ qua máy chủ trung chuyển: bạn bè sẽ không biết địa chỉ máy tính của bạn.",
-        "more": "Xem thêm",
-        "less": "Thu gọn",
-        "relayOnly": "Chỉ kết nối qua máy chủ trung chuyển",
-        "relayOnlyHint": "Người chơi khác sẽ không biết địa chỉ máy tính của bạn. Máy chủ trung chuyển (máy chủ riêng của chúng tôi) biết địa chỉ của cả hai máy tính và lượng dữ liệu truyền qua, nhưng không đọc được dữ liệu trò chơi vì dữ liệu này đã được mã hóa. Trò chơi có thể bị lag hơn. Thay đổi này áp dụng từ lần tiếp theo bạn mở hoặc tham gia một thế giới."
       },
       "state": {
         "label": "Trạng thái thế giới"
@@ -5915,7 +5989,9 @@
         "phoneLimit": "Tối đa {count, plural, other {# người bạn}} cùng lúc: điện thoại chạy cả thế giới lẫn trò chơi của bạn nên sẽ nóng hơn và nhanh hết pin hơn.",
         "phoneWeakTitle": "Điện thoại này không đủ sức mở thế giới cho bạn bè",
         "phoneWeakHint": "Chạy cả máy chủ và trò chơi cùng lúc trên điện thoại này sẽ quá chậm. Thay vào đó, bạn bè có thể mời bạn vào thế giới của họ."
-      }
+      },
+      "openCount": "Đang mở · {online}/{max}",
+      "playingCount": "{online}/{max}"
     },
     "advancements": {
       "title": "Tiến trình",
@@ -6359,7 +6435,7 @@
           "vk": "VK",
           "qr": "Mã QR",
           "link": "Liên kết không có thẻ",
-          "catalog": "Danh mục trình khởi chạy",
+          "catalog": "Danh mục trong trình khởi chạy",
           "shortcut": "Lối tắt",
           "friend": "Bạn bè mời",
           "none": "Trang không có thẻ"
@@ -6651,7 +6727,6 @@
       "readyBody": "Bản cập nhật đã được tải xuống và kiểm tra. Bản cập nhật sẽ được cài khi bạn đóng trình khởi chạy, hoặc bạn có thể khởi động lại ngay để cài.",
       "readyShort": "Đã tải xong. Sẽ cài khi bạn đóng trình khởi chạy.",
       "restartNow": "Khởi động lại ngay",
-      "readyBodyPhone": "Bản cập nhật đã được tải xuống và kiểm tra. Nhấn “Cài đặt”. Android sẽ yêu cầu bạn xác nhận. Lần đầu tiên, Android còn yêu cầu bạn cho phép trình khởi chạy cài ứng dụng.",
       "readyShortPhone": "Đã tải xong. Sẽ cài khi bạn nhấn “Cài đặt”.",
       "install": "Cài đặt",
       "later": "Khi đóng trình khởi chạy",
@@ -6686,7 +6761,8 @@
           "available": "Đã có phiên bản {version}.",
           "downloading": "Đang tải phiên bản {version}…",
           "ready": "Phiên bản {version} đã được tải xuống và sẽ được cài khi bạn đóng trình khởi chạy.",
-          "failed": "Không cài được bản cập nhật gần nhất."
+          "failed": "Không cài được bản cập nhật gần nhất.",
+          "readyPhone": "Đã tải phiên bản {version}. Nhấn “Cài đặt” để cài."
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "Phiên bản {failed} không khởi động bình thường nên trình khởi chạy đã quay về phiên bản {version}. Các cài đặt của bạn vẫn như trước khi cập nhật. Phiên bản {failed} sẽ không được cài lại, nhưng bản đã sửa lỗi sẽ được cài.",
       "notesLead": "Có gì mới:",
-      "notesLabel": "Có gì mới ở phiên bản này"
+      "notesLabel": "Có gì mới ở phiên bản này",
+      "availableBodyPhone": "Tải ngay, rồi nhấn “Cài đặt”.",
+      "sheet": {
+        "title": "Đã có phiên bản {version}",
+        "help": "Android sẽ kiểm tra xem bản cập nhật có đúng là từ chúng tôi không và yêu cầu bạn xác nhận cài đặt. Các bản cài đặt, thế giới và cài đặt của bạn vẫn được giữ nguyên.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "đã tải xong",
+        "update": "Cập nhật",
+        "later": "Để sau",
+        "hide": "Ẩn",
+        "downloadingOf": "Đang tải… {done} / {total}",
+        "allowTitle": "Cho phép cài đặt",
+        "allowSwitch": "Cho phép từ nguồn này",
+        "allowBody": "Android chỉ hỏi một lần. Hãy bật công tắc rồi quay lại. Quá trình cập nhật sẽ tự tiếp tục.",
+        "openSettings": "Mở cài đặt"
+      }
     },
     "downloads": {
       "title": "Tải xuống",
@@ -8332,23 +8423,57 @@
       "cloudWorlds": "Thế giới",
       "cloudFolder": "Các thế giới được lưu trong thư mục “Apps/{app}” trên OneDrive của bạn. Trình khởi chạy không thể xem các tệp khác của bạn.",
       "pickTitle": "Chọn nơi lưu thế giới",
-      "pickText": "Trình duyệt sẽ mở. Trình khởi chạy chỉ xin quyền truy cập thư mục riêng của mình, không phải toàn bộ tệp của bạn.",
-      "pickOneDriveHint": "Tài khoản Microsoft bạn dùng cho Minecraft. Miễn phí 5 GB",
       "pickGoogle": "Google Drive",
-      "pickGoogleHint": "Sắp có. Tài khoản Google như trên điện thoại Android. Miễn phí 15 GB dùng chung cho các dịch vụ Google",
       "pickNone": "Không dùng đám mây",
       "pickNoneHint": "Mỗi thiết bị lưu thế giới riêng",
-      "connect": "Kết nối",
       "done": "Xong",
-      "waitTitle": "Đăng nhập trong trình duyệt",
-      "waitText": "Đăng nhập tài khoản Microsoft và cho phép trình khởi chạy truy cập thư mục riêng của nó. Cửa sổ này sẽ tự đóng.",
-      "reopen": "Mở lại trình duyệt",
+      "cloudFolderGoogle": "Các thế giới được lưu trong thư mục ẩn của trình khởi chạy trên Google Drive của bạn. Trình khởi chạy không thể xem các tệp khác của bạn.",
       "cloudProblem": {
-        "declined": "Chưa kết nối OneDrive vì bạn chưa cấp quyền truy cập trong trình duyệt.",
-        "unavailable": "Phiên bản trình khởi chạy này không thể kết nối OneDrive.",
-        "later": "Microsoft không phản hồi. Hãy thử lại sau một lát.",
-        "cloud_signed_out": "Kết nối lại OneDrive để tiếp tục đồng bộ các thế giới của bạn.",
-        "cloud_full": "OneDrive của bạn đã đầy. Hãy giải phóng dung lượng trên đó để các thế giới tiếp tục được đồng bộ."
+        "declined": "Chưa kết nối {cloud} vì bạn chưa cấp quyền truy cập trong trình duyệt.",
+        "unavailable": "Phiên bản trình khởi chạy này không thể kết nối với {cloud}.",
+        "later": "{cloud} không phản hồi. Hãy thử lại sau một lát.",
+        "cloud_signed_out": "Kết nối lại {cloud} để tiếp tục đồng bộ các thế giới của bạn.",
+        "cloud_full": "{cloud} của bạn đã hết dung lượng. Hãy giải phóng dung lượng để tiếp tục đồng bộ các thế giới.",
+        "in_onedrive": "Các thế giới của bạn đang được lưu trên OneDrive. Kết nối OneDrive trên cả thiết bị này để tiếp tục đồng bộ.",
+        "in_google": "Các thế giới của bạn đang được lưu trên Google Drive. Kết nối Google Drive trên cả thiết bị này để tiếp tục đồng bộ."
+      },
+      "pickText": "Trình khởi chạy chỉ có thể xem thư mục riêng của mình trên đám mây, không thể xem các tệp khác của bạn.",
+      "pickOneDriveAccount": "Tài khoản Microsoft, như trong Minecraft",
+      "pickOneDriveFree": "5 GB miễn phí",
+      "pickGoogleAccount": "Tài khoản Google, như trên điện thoại Android",
+      "pickGoogleFree": "15 GB miễn phí",
+      "connectTo": "Kết nối {cloud}",
+      "waitTitle": "Đăng nhập vào {cloud}",
+      "waitSignIn": "Đăng nhập vào tài khoản {account} của bạn trong trình duyệt",
+      "waitAllow": "Cho phép trình khởi chạy dùng thư mục riêng",
+      "waitClose": "Cửa sổ này sẽ tự đóng khi bạn hoàn tất.",
+      "reopen": "Mở lại",
+      "cloudList": "Thế giới trên đám mây",
+      "cloudFrom": "từ {device}",
+      "cloudBring": "Tải xuống",
+      "cloudHere": "Có trên thiết bị này",
+      "moveTo": "Chuyển sang {cloud}",
+      "moveTitle": "Chuyển thế giới sang {cloud}?",
+      "moveFacts": "{count, plural, other {# thế giới}} · {size}",
+      "moveSignIn": "Đăng nhập vào {from} trong trình duyệt",
+      "moveWorlds": "Các thế giới của bạn sẽ được chuyển sang {cloud}",
+      "moveDevices": "Trên các thiết bị khác, hãy đăng nhập vào {cloud}",
+      "moveKeeps": "Các bản sao trên {from} vẫn được giữ cho đến khi bạn xóa.",
+      "moveWaitTitle": "Đăng nhập vào {from}",
+      "moveWait": "Trình duyệt đã mở. Khi bạn đăng nhập xong, trình khởi chạy sẽ tự tiếp tục.",
+      "moveRunningTitle": "Đang chuyển thế giới",
+      "moveCount": "{done} / {count}",
+      "moveEmpty": "Chưa có thế giới nào",
+      "moveDoneTitle": "Đã xong",
+      "moveDone": "{count, plural, other {# thế giới đã được chuyển sang {cloud}.}}",
+      "moveHide": "Ẩn",
+      "moveClose": "Xong",
+      "move": "Chuyển",
+      "moveShow": "Đang chuyển thế giới · {percent}%",
+      "transfer": {
+        "up": "Đang gửi thế giới lên {cloud}",
+        "down": "Đang tải thế giới từ {cloud}",
+        "move": "Đang chuyển thế giới sang {cloud}"
       }
     },
     "helpTip": "Giải thích",
@@ -8924,7 +9049,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "Một trong các nhóm mod này chưa sẵn sàng cho phiên bản Minecraft này. Hãy chọn nhóm khác.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "Một trong các mod này không còn trong danh mục. Hãy thử lại sau hoặc chọn nhóm mod khác.",
     "One of the file names in this installation isn’t allowed.": "Tên của một tệp trong bản cài đặt này không được phép dùng.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "Chưa kết nối OneDrive: yêu cầu đăng nhập bị từ chối.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Chỉ Forge và Cleanroom trên Minecraft 1.12.2, hoặc Forge có và không có lwjgl3ify trên Minecraft 1.7.10, mới có thể thay thế cho nhau.",
     "You can only make a new installation from a backup of a whole installation.": "Chỉ bản sao lưu của toàn bộ bản cài đặt mới có thể trở thành bản cài đặt mới.",
     "Only phones have their own Java versions.": "Chỉ điện thoại mới có các phiên bản Java riêng.",
@@ -9381,7 +9505,6 @@
     "This backup is too old to become a new installation.": "Bản sao lưu này quá cũ để tạo thành bản cài đặt mới.",
     "This backup doesn’t exist anymore.": "Bản sao lưu này không còn tồn tại.",
     "This block can’t be added to this installation.": "Không thể thêm nhóm mod này vào bản cài đặt này.",
-    "This build of the launcher can’t sign in to Microsoft.": "Bản dựng trình khởi chạy này không thể đăng nhập vào Microsoft.",
     "This change to your favourites can’t be made.": "Không thể thực hiện thay đổi này với danh sách yêu thích.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Tài khoản trẻ em này cần được thêm vào gia đình Microsoft hoặc được phụ huynh cho phép chơi trực tuyến.",
     "This code has expired. Show a new one on the computer.": "Mã này đã hết hiệu lực. Hãy hiển thị mã mới trên máy tính.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "Đang ghi bản sao lưu",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Bản Java này nằm trong thư mục của một bản cài đặt nên có thể bị trò chơi thay đổi. Hãy chọn Java ở nơi khác.",
     "This Java wasn’t started.": "Bản Java này chưa được khởi động.",
-    "Write a few words first.": "Hãy viết vài lời trước."
+    "Write a few words first.": "Hãy viết vài lời trước.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Không thể kết nối với đám mây: yêu cầu đăng nhập bị từ chối.",
+    "The cloud didn’t finish signing you in.": "Dịch vụ đám mây chưa hoàn tất đăng nhập.",
+    "This build of the launcher can’t connect this cloud.": "Bản dựng trình khởi chạy này không thể kết nối với dịch vụ đám mây này.",
+    "Sync doesn’t know this world.": "Đồng bộ chưa nhận diện được thế giới này."
   }
 }

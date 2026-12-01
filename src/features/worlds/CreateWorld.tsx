@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Field } from '../../components/Field';
+import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
 import forms from '../../components/forms.module.css';
 import type {
@@ -20,6 +21,7 @@ import { EulaCheck } from './EulaCheck';
 import { worldsErrorText } from './useWorlds';
 import styles from './Worlds.module.css';
 import { markStep } from '../../lib/onboarding';
+import { onPhone } from '../instances/onPhone';
 
 const MODES: WorldsGameMode[] = ['survival', 'creative', 'adventure'];
 const DIFFICULTIES: WorldsDifficulty[] = ['peaceful', 'easy', 'normal', 'hard'];
@@ -67,6 +69,9 @@ export function CreateWorld({ onClose, onCreated, initialSource = null, onNeedMo
   const [settings, setSettings] = useState<WorldsSettings>(DEFAULTS);
   const [eula, setEula] = useState(true);
   const [busy, setBusy] = useState(false);
+  // Description, world type, seed, players and the version lists wait folded away.
+  const [more, setMore] = useState(false);
+  const moreId = useId();
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -130,7 +135,7 @@ export function CreateWorld({ onClose, onCreated, initialSource = null, onNeedMo
   };
 
   return (
-    <Dialog title={strings.worlds.create} onClose={onClose} wide>
+    <Dialog title={strings.worlds.create} onClose={onClose} wide screen help={t.keptHint}>
       <form
         className={styles.form}
         onSubmit={(event) => {
@@ -152,20 +157,6 @@ export function CreateWorld({ onClose, onCreated, initialSource = null, onNeedMo
             />
           )}
         </Field>
-        <Field label={t.description}>
-          {(props) => (
-            <textarea
-              {...props}
-              className={forms.input}
-              value={description}
-              maxLength={500}
-              rows={2}
-              onChange={(e) => {
-                setDescription(e.target.value);
-              }}
-            />
-          )}
-        </Field>
         <ModsChoice
           sources={sources}
           withMods={withMods}
@@ -174,7 +165,7 @@ export function CreateWorld({ onClose, onCreated, initialSource = null, onNeedMo
           onChoose={setFrom}
           onNeedMods={onNeedMods}
         />
-        <div className={forms.row}>
+        <div className={[forms.row, styles.gameRow].join(' ')}>
           <Field label={t.version}>
             {(props) => (
               <select
@@ -248,109 +239,138 @@ export function CreateWorld({ onClose, onCreated, initialSource = null, onNeedMo
             )}
           </Field>
         </div>
-        {!withMods && (
-          <label className={styles.check}>
-            <input
-              type="checkbox"
-              checked={snapshots}
-              onChange={(e) => {
-                setSnapshots(e.target.checked);
-              }}
-            />
-            {t.snapshots}
-          </label>
-        )}
-        {!withMods && snapshots && <Notice tone="warning">{t.snapshotsNote}</Notice>}
-        {!withMods && (
-          <label className={styles.check}>
-            <input
-              type="checkbox"
-              checked={special}
-              onChange={(e) => {
-                setSpecial(e.target.checked);
-              }}
-            />
-            {t.special}
-          </label>
-        )}
-        {!withMods && special && <Notice tone="warning">{t.specialNote}</Notice>}
-        <div className={[forms.row, styles.seedRow].join(' ')}>
-          <Field label={t.preset}>
-            {(props) => (
-              <select
-                {...props}
-                className={forms.select}
-                value={settings.preset}
-                onChange={(e) => {
-                  set('preset', e.target.value as WorldsPreset);
-                }}
-              >
-                {PRESETS.map((p) => (
-                  <option key={p} value={p}>
-                    {t.presets[p]}
-                  </option>
-                ))}
-              </select>
-            )}
-          </Field>
-          <Field label={t.seed}>
-            {(props) => (
+        <button
+          type="button"
+          className={styles.moreToggle}
+          aria-expanded={more}
+          aria-controls={moreId}
+          onClick={() => {
+            setMore(!more);
+          }}
+        >
+          {t.moreSettings}
+          <Icon name="chev" size={18} turns />
+        </button>
+        {more && (
+          <div id={moreId} className={styles.form}>
+            <Field label={t.description}>
+              {(props) => (
+                <textarea
+                  {...props}
+                  className={forms.input}
+                  value={description}
+                  maxLength={500}
+                  rows={2}
+                  onChange={(e) => {
+                    setDescription(e.target.value);
+                  }}
+                />
+              )}
+            </Field>
+            <div className={[forms.row, styles.seedRow].join(' ')}>
+              <Field label={t.preset}>
+                {(props) => (
+                  <select
+                    {...props}
+                    className={forms.select}
+                    value={settings.preset}
+                    onChange={(e) => {
+                      set('preset', e.target.value as WorldsPreset);
+                    }}
+                  >
+                    {PRESETS.map((p) => (
+                      <option key={p} value={p}>
+                        {t.presets[p]}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </Field>
+              <Field label={t.seed}>
+                {(props) => (
+                  <input
+                    {...props}
+                    className={forms.input}
+                    value={settings.seed}
+                    maxLength={64}
+                    placeholder={t.seedHint}
+                    onChange={(e) => {
+                      set('seed', e.target.value);
+                    }}
+                  />
+                )}
+              </Field>
+              <Field label={t.maxPlayers}>
+                {(props) => (
+                  <select
+                    {...props}
+                    className={forms.select}
+                    value={settings.maxPlayers}
+                    onChange={(e) => {
+                      set('maxPlayers', Number(e.target.value));
+                    }}
+                  >
+                    {PLAYER_COUNTS.map((count) => (
+                      <option key={count} value={count}>
+                        {count}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </Field>
+            </div>
+            <label className={styles.check}>
               <input
-                {...props}
-                className={forms.input}
-                value={settings.seed}
-                maxLength={64}
-                placeholder={t.seedHint}
+                type="checkbox"
+                checked={settings.hardcore}
                 onChange={(e) => {
-                  set('seed', e.target.value);
+                  set('hardcore', e.target.checked);
                 }}
               />
-            )}
-          </Field>
-          <Field label={t.maxPlayers}>
-            {(props) => (
-              <select
-                {...props}
-                className={forms.select}
-                value={settings.maxPlayers}
+              {t.hardcore}
+            </label>
+            <label className={styles.check}>
+              <input
+                type="checkbox"
+                checked={settings.pvp}
                 onChange={(e) => {
-                  set('maxPlayers', Number(e.target.value));
+                  set('pvp', e.target.checked);
                 }}
-              >
-                {PLAYER_COUNTS.map((count) => (
-                  <option key={count} value={count}>
-                    {count}
-                  </option>
-                ))}
-              </select>
+              />
+              {t.pvp}
+            </label>
+            {!withMods && (
+              <label className={styles.check}>
+                <input
+                  type="checkbox"
+                  checked={snapshots}
+                  onChange={(e) => {
+                    setSnapshots(e.target.checked);
+                  }}
+                />
+                {t.snapshots}
+              </label>
             )}
-          </Field>
-        </div>
-        <label className={styles.check}>
-          <input
-            type="checkbox"
-            checked={settings.hardcore}
-            onChange={(e) => {
-              set('hardcore', e.target.checked);
-            }}
-          />
-          {t.hardcore}
-        </label>
-        <label className={styles.check}>
-          <input
-            type="checkbox"
-            checked={settings.pvp}
-            onChange={(e) => {
-              set('pvp', e.target.checked);
-            }}
-          />
-          {t.pvp}
-        </label>
+            {!withMods && snapshots && <Notice tone="warning">{t.snapshotsNote}</Notice>}
+            {!withMods && (
+              <label className={styles.check}>
+                <input
+                  type="checkbox"
+                  checked={special}
+                  onChange={(e) => {
+                    setSpecial(e.target.checked);
+                  }}
+                />
+                {t.special}
+              </label>
+            )}
+            {!withMods && special && <Notice tone="warning">{t.specialNote}</Notice>}
+          </div>
+        )}
         <EulaCheck checked={eula} onChange={setEula} />
-        <p className={styles.muted}>{t.keptHint}</p>
         {error !== null && <Notice tone="danger">{error}</Notice>}
-        <div className={forms.actions}>
-          <Button onClick={onClose}>{strings.worlds.cancel}</Button>
+        <div className={[forms.actions, styles.createActions].join(' ')}>
+          {!onPhone() && <Button onClick={onClose}>{strings.worlds.cancel}</Button>}
           <Button
             type="submit"
             variant="primary"

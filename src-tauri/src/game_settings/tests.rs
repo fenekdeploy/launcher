@@ -1409,3 +1409,35 @@ fn values_from_other_devices_are_kept_when_well_formed() {
     // The same values again change nothing.
     assert_eq!(take_values(&root, &came).unwrap(), 0);
 }
+
+/// `options.txt` and `servers.dat` are the game's to swap: a link (to a device
+/// that never ends) is never followed and a pipe is never waited on.
+#[cfg(unix)]
+#[test]
+fn a_games_links_and_pipes_are_never_read_as_its_files() {
+    let game = tempfile::tempdir().unwrap();
+    for name in ["options.txt", "servers.dat"] {
+        std::os::unix::fs::symlink("/dev/zero", game.path().join(name)).unwrap();
+    }
+    assert!(read_options(game.path()).is_err());
+    assert!(servers::read(game.path()).is_err());
+    for name in ["options.txt", "servers.dat"] {
+        std::fs::remove_file(game.path().join(name)).unwrap();
+        crate::test_script::fifo(game.path().join(name));
+    }
+    let (sent, got) = std::sync::mpsc::channel();
+    let base = game.path().to_path_buf();
+    std::thread::spawn(move || {
+        sent.send((read_options(&base).is_err(), servers::read(&base).is_err()))
+    });
+    let refused = got
+        .recv_timeout(std::time::Duration::from_secs(10))
+        .expect("a pipe is never waited on");
+    assert_eq!(refused, (true, true));
+    std::fs::remove_file(game.path().join("options.txt")).unwrap();
+    std::fs::write(game.path().join("options.txt"), "fov:0.5\n").unwrap();
+    assert_eq!(
+        read_options(game.path()).unwrap().as_deref(),
+        Some("fov:0.5\n")
+    );
+}

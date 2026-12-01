@@ -351,7 +351,10 @@ pub(crate) type Found = (String, Place, Meta);
 /// were skipped. Symbolic links (on Windows also junctions) are skipped: the launcher
 /// never creates them and they may point anywhere. On Unix every folder is opened from
 /// the one above without following a link, so a folder swapped for a link after it was
-/// listed is skipped too, never walked.
+/// listed is skipped too, never walked. The root itself is reached from the folder two
+/// above it without following a link: `dir` and the folder that holds it (`saves`, a
+/// server's folder) may be the game's, which may swap either for a link after it was
+/// checked; the folders above are the launcher's.
 pub(crate) fn walk(dir: &Path) -> LauncherResult<(Vec<Found>, u64)> {
     let reading = |e: &std::io::Error| LauncherError::from_io(e, "Reading the folder to back up");
     // The root itself is a real folder: a game or server may have put a link (on
@@ -367,11 +370,22 @@ pub(crate) fn walk(dir: &Path) -> LauncherResult<(Vec<Found>, u64)> {
     {
         use rustix::fs::{AtFlags, Dir, FileType, Mode};
         use rustix::io::Errno;
-        let root = rustix::fs::open(dir, nofollow::DIR, Mode::empty()).map_err(|e| {
-            if matches!(e, Errno::LOOP | Errno::NOTDIR) {
+        let opened = || -> std::io::Result<std::os::fd::OwnedFd> {
+            let (base, relative) = from_above(dir);
+            let base = rustix::fs::open(
+                base,
+                rustix::fs::OFlags::RDONLY
+                    | rustix::fs::OFlags::DIRECTORY
+                    | rustix::fs::OFlags::CLOEXEC,
+                Mode::empty(),
+            )?;
+            nofollow::open_in(&base, &relative, nofollow::DIR)
+        };
+        let root = opened().map_err(|e| {
+            if matches!(Errno::from_io_error(&e), Some(Errno::LOOP | Errno::NOTDIR)) {
                 not_a_folder()
             } else {
-                reading(&e.into())
+                reading(&e)
             }
         })?;
         let root = std::sync::Arc::new(root);
@@ -456,8 +470,25 @@ pub(crate) fn walk(dir: &Path) -> LauncherResult<(Vec<Found>, u64)> {
     Ok((files, skipped))
 }
 
+/// The folder two above `dir`, the launcher's, and the way from there to `dir`
+/// (`/`-separated); `dir` itself with no way when it has no such folder above.
+fn from_above(dir: &Path) -> (&Path, String) {
+    let parts = || -> Option<(&Path, String)> {
+        let holder = dir.parent()?;
+        let base = holder.parent()?;
+        let way = format!(
+            "{}/{}",
+            holder.file_name()?.to_str()?,
+            dir.file_name()?.to_str()?
+        );
+        Some((base, way))
+    };
+    parts().unwrap_or((dir, String::new()))
+}
+
 /// The final path of the folder `dir` itself, opened without following a link or
-/// junction in its place; `None` when it is not a plain folder.
+/// junction in its place, and found where it should be under the folder two above
+/// it (no junction swapped in on the way); `None` when it is not a plain folder.
 #[cfg(not(unix))]
 fn final_root(dir: &Path) -> std::io::Result<Option<PathBuf>> {
     let mut options = fs::OpenOptions::new();
@@ -473,7 +504,17 @@ fn final_root(dir: &Path) -> std::io::Result<Option<PathBuf>> {
     let path = game_sandbox::windows::final_path(&opened);
     #[cfg(not(windows))]
     let path = fs::canonicalize(dir).ok();
-    Ok(path.filter(|_| plain))
+    let (base, way) = from_above(dir);
+    let expected = fs::canonicalize(base).ok().map(|base| {
+        way.split('/')
+            .filter(|p| !p.is_empty())
+            .fold(base, |at, p| at.join(p))
+    });
+    let in_place = path
+        .as_ref()
+        .zip(expected)
+        .is_some_and(|(now, expected)| now.as_os_str().eq_ignore_ascii_case(expected.as_os_str()));
+    Ok(path.filter(|_| plain && in_place))
 }
 
 pub struct Store {
@@ -811,7 +852,8 @@ impl Store {
 
     /// Bytes a new snapshot of `source` may add to the store: the files that
     /// differ from `previous` by path, size or time (all of them without one).
-    /// An upper bound: a changed file with the same content is stored once.
+    /// An upper bound: a changed file with the same content is stored once. Sizes the
+    /// game set never wrap the sum: it stops at `u64::MAX`, which no space check passes.
     pub fn new_bytes_at_most(source: &Path, previous: Option<&Snapshot>) -> LauncherResult<u64> {
         let (found, _) = walk(source)?;
         let known: HashMap<&str, &FileEntry> = previous
@@ -824,8 +866,8 @@ impl Store {
                     entry.size != meta.len() || entry.modified_ms != meta.modified_ms()
                 })
             })
-            .map(|(_, _, meta)| meta.len())
-            .sum())
+            .try_fold(0u64, |sum, (_, _, meta)| sum.checked_add(meta.len()))
+            .unwrap_or(u64::MAX))
     }
 
     /// Every readable snapshot, newest first.
@@ -1148,6 +1190,25 @@ fn damaged() -> LauncherError {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A link the game left for the folder that holds the world (`saves`), checked
+    /// before and swapped in since: the walk does not follow it.
+    #[cfg(unix)]
+    #[test]
+    fn a_world_under_a_linked_saves_folder_is_never_walked() {
+        let dir = tempfile::tempdir().unwrap();
+        let outside = dir.path().join("outside");
+        write(&outside, "W/marker.txt", "theirs");
+        let game = dir.path().join("game");
+        fs::create_dir(&game).unwrap();
+        std::os::unix::fs::symlink(&outside, game.join("saves")).unwrap();
+        assert!(walk(&game.join("saves/W")).is_err());
+        // The same world in a real folder is walked.
+        fs::remove_file(game.join("saves")).unwrap();
+        write(&game, "saves/W/level.dat", "ours");
+        let (found, _) = walk(&game.join("saves/W")).unwrap();
+        assert_eq!(found.len(), 1);
+    }
 
     /// A folder to back up that is a link, as a game or server in the sandbox may leave
     /// in place of its world, is never walked.

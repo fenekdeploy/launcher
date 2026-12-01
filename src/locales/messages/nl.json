@@ -1515,7 +1515,74 @@
           "redo": "Opnieuw",
           "shade": "Verzadiging en helderheid",
           "hue": "Tint",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Beschrijf kleding, haar en accessoires zo precies mogelijk. Zo wordt de skin zoals je hem voor ogen hebt.",
+          "describeCape": "Beschrijf je cape in woorden",
+          "describeCapePlaceholder": "Noem de kleuren, het symbool of de sfeer die je wilt — met duidelijke details valt je cape meer op.",
+          "describeSet": "Beschrijf je skin en cape in woorden",
+          "describeSetPlaceholder": "Beschrijf de outfit, kleuren en een bijpassend symbool voor de cape, zodat je skin en cape mooi bij elkaar passen.",
+          "capeExample1": "nachtelijke hemel met een gouden maansikkel",
+          "capeExample2": "scharlakenrode ridderbanier met een zwaard",
+          "capeExample3": "ijsblauwe cape met een sneeuwvlok",
+          "capeExample4": "donkere cape met neongolven",
+          "setExample1": "smaragdgroene ridder met een schild op de cape",
+          "setExample2": "sterrenmagiër met een donkerblauwe cape",
+          "setExample3": "vos als herfstboswachter met een blad op de cape",
+          "setExample4": "wit-gouden cyberpiloot",
+          "skinAnimation": "Skinanimatie",
+          "capeAnimation": "Cape-animatie",
+          "capeAnimations": {
+            "none": "Geen",
+            "twinkle": "Twinkeling",
+            "shine": "Glans",
+            "flame": "Vlam",
+            "wave": "Golf",
+            "pulse": "Pulseren"
+          },
+          "modOnlyCape": "Spelers met de mod van de Launcher zien HD en cape-animatie. Alle anderen zien deze cape in 64, zonder beweging.",
+          "modOnlySet": "Spelers met de mod van de Launcher zien HD en animatie. Alle anderen zien de skin en cape in 64, zonder beweging.",
+          "emptyCape": "Beschrijf een cape of druk op ‘Willekeurig’. Hier verschijnen dan de varianten.",
+          "emptySet": "Beschrijf een skin en cape of druk op ‘Willekeurig’. Hier verschijnen dan bijpassende sets.",
+          "matchCape": "Cape zoeken",
+          "partTarget": "Bewerken",
+          "tryingCapeText": "Sla je cape op om hem te bewaren, of draag hem meteen. In beide gevallen wordt de cape geüpload.",
+          "tryingSetText": "Sla je skin en cape samen op als set, of draag ze allebei meteen. In beide gevallen worden de skin en cape geüpload.",
+          "defaultCapeName": "Mijn cape",
+          "defaultSetName": "Mijn set",
+          "capeSections": {
+            "cloth": "Stof",
+            "emblem": "Embleem",
+            "finish": "Afwerking"
+          },
+          "capeGroups": {
+            "background": "Patroon",
+            "layer0": "Eerste vorm",
+            "layer1": "Tweede vorm",
+            "emblem": "Embleem",
+            "place": "Positie",
+            "border": "Rand",
+            "light": "Schaduwen",
+            "outline": "Embleemomtrek"
+          },
+          "capeColors": {
+            "main": "Stof",
+            "second": "Patroon",
+            "trim": "Rand",
+            "mark": "Embleem"
+          },
+          "capePlaces": {
+            "top": "Boven",
+            "middle": "Midden",
+            "bottom": "Onder"
+          },
+          "capeLights": {
+            "0": "Vlak",
+            "1": "Zacht",
+            "2": "Gemiddeld",
+            "3": "Diep"
+          },
+          "capeOutlineOn": "Aan",
+          "capeOutlineOff": "Uit"
         },
         "editor": {
           "title": "Skineditor",
@@ -1690,7 +1757,7 @@
           "worn": "Je draagt deze skin nu in Minecraft. Alle spelers zien hem op elke server.",
           "wornOn": "Je draagt deze skin nu in Minecraft met account {name}. Alle spelers zien hem op elke server.",
           "wornEverywhere": "Je draagt deze skin nu in de Launcher en in Minecraft.",
-          "smaller": "Minecraft gebruikt skins van 64 × 64. Daarom wordt een kopie van het eerste frame verstuurd.",
+          "smaller": "Minecraft accepteert alleen skins van 64 × 64. Daarom wordt een verkleinde kopie van het eerste frame verstuurd.",
           "account": "Microsoft-account",
           "skin": "Skin",
           "now": "Nu in Minecraft",
@@ -1934,7 +2001,6 @@
         "create": "Maken en downloaden",
         "creating": "Aanmaken…",
         "allSettings": "Alle instellingen",
-        "quickTitle": "Of zonder instellen",
         "latest": "Minecraft {version}",
         "latestText": "De nieuwste release, zonder mods",
         "play": "Spelen",
@@ -2329,7 +2395,9 @@
           "elsewhere": "Spelen in andere installatie",
           "delete": "Verwijderen",
           "rename": "Hernoemen",
-          "datapacks": "Datapakketten"
+          "datapacks": "Datapakketten",
+          "syncOff": "Alleen op dit apparaat bewaren",
+          "syncOn": "Weer synchroniseren"
         },
         "copyName": "{name} (kopie)",
         "copied": "De kopie ‘{name}’ is klaar.",
@@ -2431,7 +2499,17 @@
             "fireSpread": "Vuur verspreidt zich",
             "immediateRespawn": "Direct respawnen"
           }
-        }
+        },
+        "sync": {
+          "cloud": "in de cloud",
+          "sending": "wordt verzonden",
+          "waiting": "wacht op verzending",
+          "hereOnly": "alleen op dit apparaat",
+          "copy": "kopie van {device}",
+          "copyElsewhere": "kopie van een ander apparaat"
+        },
+        "syncOff": "{name} blijft alleen op dit apparaat staan. De kopie in de cloud blijft bewaard.",
+        "syncOn": "{name} wordt weer gesynchroniseerd."
       },
       "graphicsByPack": "Ingesteld door de modpackmaker",
       "addNote": "Notitie toevoegen",
@@ -3082,8 +3160,8 @@
       "addBody": "In je Steam-bibliotheek verschijnt onder ‘Niet-Steam’ een tegel met een omslagafbeelding. Daarmee start je meteen het spel. Als je het spel afsluit, sluit ook de Launcher.",
       "addLauncherBody": "In je Steam-bibliotheek verschijnt onder ‘Niet-Steam’ een tegel met een omslagafbeelding. Daarmee open je de Launcher, die je met een controller kunt bedienen.",
       "removeBody": "Alleen de tegel en de omslagafbeelding worden verwijderd. Je Installatie blijft staan.",
-      "steamOpen": "Steam staat open. Om de lijst op te slaan, wordt Steam een paar seconden afgesloten en daarna vanzelf weer geopend.",
-      "steamOpenMac": "Sluit eerst Steam af: zolang Steam openstaat, overschrijft het zijn eigen lijst.",
+      "steamOpen": "Steam wordt even opnieuw gestart om je bibliotheek bij te werken.",
+      "steamOpenMac": "Sluit eerst Steam af, anders wordt de wijziging niet opgeslagen.",
       "closeAndAdd": "Steam sluiten en toevoegen",
       "closeAndRemove": "Steam sluiten en verwijderen",
       "working": "Toevoegen…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "Verschijnt bij je eerste rapport",
       "newInstallId": "Nieuw ID maken",
       "newInstallIdHint": "Dit willekeurige ID koppelt rapporten van dezelfde computer aan elkaar. Met een nieuw ID beginnen je rapporten opnieuw.",
+      "worldsRelayOnly": "Alleen verbinden via de relay",
+      "worldsRelayOnlyHint": "Andere spelers zien het adres van je computer niet. De relay (onze eigen server) ziet de adressen van beide computers en hoeveel gegevens er worden doorgestuurd, maar niet wat er in het spel gebeurt: die gegevens zijn versleuteld. Je kunt meer vertraging merken tijdens het spelen. Deze instelling gaat in wanneer je de volgende keer een Wereld opent of eraan deelneemt.",
       "discordTitle": "Discord-status",
       "discord": "Spel tonen in Discord",
       "discordHint": "Terwijl je speelt, zien je vrienden op Discord de Minecraft-versie, hoelang je speelt en een knop ‘Launcher downloaden’. Discord krijgt dit rechtstreeks van je computer. Er wordt dus niets naar onze servers verstuurd.",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "Privacyinstellingen"
       },
       "discordAdvancement": "Laatste vooruitgang tonen",
-      "discordAdvancementHint": "Als je een vooruitgang behaalt, verschijnt er 10 minuten lang een regel zoals ‘Laatste: Diamanten!’ onder het spel in je status."
+      "discordAdvancementHint": "Als je een vooruitgang behaalt, verschijnt er 10 minuten lang een regel zoals ‘Laatste: Diamanten!’ onder het spel in je status.",
+      "worldsTitle": "Werelden met vrienden"
     },
     "storage": {
       "issuesTitle": "Opslagmeldingen"
@@ -5371,7 +5452,6 @@
         "title": "{room} is open",
         "players": "{count, plural, =0 {Er speelt nog niemand} one {# speler: {names}} other {# spelers: {names}}}",
         "health": "{tps} TPS, {ms} ms per tick",
-        "memory": "Servergeheugen: {used} (van {max} toegewezen aan de wereld)",
         "behind": "{count, plural, one {De server liep # keer achter in de afgelopen 10 minuten} other {De server liep # keer achter in de afgelopen 10 minuten}}",
         "phases": {
           "starting": "Opstarten",
@@ -5415,7 +5495,8 @@
           "restored": "De back-up van de wereld is teruggezet. Klik op Spelen om de wereld opnieuw te openen.",
           "disabled": "De mod ‘{mod}’ is uitgeschakeld op de server. Klik op Spelen om de wereld opnieuw te openen.",
           "sent": "Het rapport is verstuurd. Bedankt!"
-        }
+        },
+        "memory": "Geheugen: {used} van {max}"
       },
       "guest": {
         "title": "In {room}",
@@ -5495,13 +5576,11 @@
         "fromInstallation": "{version}, uit de installatie",
         "noVersion": "Geen installatie",
         "modSource": "{name} · {game}",
-        "modsNote": "De wereld gebruikt de mods en hun instellingen uit deze installatie. De server draait alleen de mods die hij nodig heeft. Mods die alleen voor het spel zelf zijn, zoals Sodium, worden niet op de server gezet. Elke mod moet in de catalogus staan.",
         "version": "Minecraft-versie",
         "snapshots": "Snapshots tonen",
         "snapshotsNote": "Snapshots zijn testversies: ze veranderen elke week en kunnen je wereld beschadigen. Een wereld die op een snapshot is gemaakt, kun je niet openen in een oudere versie. Je vrienden hebben precies dezelfde snapshot nodig.",
         "special": "Speciale versies tonen",
         "specialGroup": "Speciaal",
-        "specialNote": "Speciale versies staan niet in de lijst van Mojang. Dit zijn onder andere 1-aprilversies, Combat Tests, experimentele snapshots en vroege testversies. De launcher downloadt ze van zijn eigen server. Een wereld die in zo'n versie is gemaakt, kun je alleen in die versie openen. Je vrienden hebben precies dezelfde versie nodig.",
         "gameMode": "Spelmodus",
         "modes": {
           "survival": "Overleven",
@@ -5530,7 +5609,10 @@
         "eula": "Ik ga akkoord met de Minecraft EULA",
         "submit": "Maken",
         "creating": "Aanmaken…",
-        "keptHint": "De wereld wordt op deze computer bewaard. Vrienden kunnen meedoen zolang deze launcher de wereld openhoudt."
+        "keptHint": "De wereld wordt op deze computer bewaard. Vrienden kunnen meedoen zolang deze launcher de wereld openhoudt.",
+        "moreSettings": "Meer instellingen",
+        "modsNote": "De wereld gebruikt de mods en bijbehorende instellingen uit deze installatie.",
+        "specialNote": "Speciale versies zijn bijzondere uitgaven van Minecraft, zoals de 1 aprilversies. Je vrienden hebben precies dezelfde versie nodig."
       },
       "code": {
         "label": "Uitnodigingscode of -link",
@@ -5650,14 +5732,6 @@
         "added": "Toegevoegd op {date}",
         "revoke": "Afmelden",
         "confirm": "Afmelden op {name}?"
-      },
-      "privacy": {
-        "title": "Privacy",
-        "short": "Alleen via de relay: vrienden zien het adres van je computer niet.",
-        "more": "Meer",
-        "less": "Minder",
-        "relayOnly": "Alleen verbinden via de relay",
-        "relayOnlyHint": "Andere spelers zien het adres van je computer niet. De relay (onze eigen server) ziet de adressen van beide computers en hoeveel gegevens er worden doorgestuurd, maar niet wat er in het spel gebeurt: die gegevens zijn versleuteld. Je kunt meer vertraging merken tijdens het spelen. Deze instelling gaat in wanneer je de volgende keer een Wereld opent of eraan deelneemt."
       },
       "state": {
         "label": "Wereldstatus"
@@ -5915,7 +5989,9 @@
         "phoneLimit": "Maximaal {count, plural, one {# vriend} other {# vrienden}} tegelijk: je telefoon draait zowel de wereld als je spel, waardoor hij warmer wordt en de batterij sneller leegloopt.",
         "phoneWeakTitle": "Deze telefoon kan geen wereld voor vrienden draaien",
         "phoneWeakHint": "De server en het spel tegelijk draaien gaat te traag op deze telefoon. Je vrienden kunnen jou wel uitnodigen voor hun wereld."
-      }
+      },
+      "openCount": "Open · {online} van {max}",
+      "playingCount": "{online} van {max}"
     },
     "advancements": {
       "title": "Vooruitgang",
@@ -6651,7 +6727,6 @@
       "readyBody": "De update is gedownload en gecontroleerd. Deze wordt geïnstalleerd zodra je de Launcher sluit. Je kunt de Launcher ook nu herstarten om de update te installeren.",
       "readyShort": "Gedownload. Wordt geïnstalleerd zodra je de Launcher sluit.",
       "restartNow": "Nu herstarten",
-      "readyBodyPhone": "De update is gedownload en gecontroleerd. Tik op ‘Installeren’. Android vraagt je om bevestiging. De eerste keer moet je de Launcher ook toestemming geven om apps te installeren.",
       "readyShortPhone": "Gedownload. Tik op ‘Installeren’ om de update te installeren.",
       "install": "Installeren",
       "later": "Als ik de Launcher sluit",
@@ -6686,7 +6761,8 @@
           "available": "Versie {version} is beschikbaar.",
           "downloading": "Versie {version} wordt gedownload…",
           "ready": "Versie {version} is gedownload en wordt geïnstalleerd zodra je de Launcher sluit.",
-          "failed": "De laatste update is mislukt."
+          "failed": "De laatste update is mislukt.",
+          "readyPhone": "Versie {version} is gedownload. Tik op ‘Installeren’ om de update te installeren."
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "Versie {failed} startte niet goed op. Daarom is de Launcher teruggegaan naar versie {version}. Je instellingen zijn hetzelfde als vóór de update. Versie {failed} wordt niet opnieuw geïnstalleerd, maar een versie waarin het probleem is opgelost wel.",
       "notesLead": "Wat is er nieuw:",
-      "notesLabel": "Nieuw in deze versie"
+      "notesLabel": "Nieuw in deze versie",
+      "availableBodyPhone": "Download de update nu en tik daarna op ‘Installeren’.",
+      "sheet": {
+        "title": "Versie {version} is uit",
+        "help": "Android controleert of de update echt van ons komt en vraagt je om de installatie te bevestigen. Je installaties, werelden en instellingen blijven zoals ze zijn.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "gedownload",
+        "update": "Bijwerken",
+        "later": "Later",
+        "hide": "Verbergen",
+        "downloadingOf": "Downloaden… {done} van {total}",
+        "allowTitle": "Installatie toestaan",
+        "allowSwitch": "Toestaan van deze bron",
+        "allowBody": "Android vraagt dit maar één keer. Zet de schakelaar aan en ga terug. De update gaat vanzelf verder.",
+        "openSettings": "Instellingen openen"
+      }
     },
     "downloads": {
       "title": "Downloads",
@@ -8332,23 +8423,57 @@
       "cloudWorlds": "Werelden",
       "cloudFolder": "Werelden staan in de map ‘Toepassingen/{app}’ in je OneDrive. De Launcher kan je andere bestanden niet zien.",
       "pickTitle": "Waar werelden opslaan",
-      "pickText": "Er wordt een browser geopend. De Launcher vraagt alleen toegang tot zijn eigen map, niet tot al je bestanden.",
-      "pickOneDriveHint": "Je Microsoft-account, hetzelfde als voor Minecraft. 5 GB gratis",
       "pickGoogle": "Google Drive",
-      "pickGoogleHint": "Binnenkort. Je Google-account, zoals op een Android-telefoon. 15 GB gratis voor alle Google-diensten samen",
       "pickNone": "Geen cloud",
       "pickNoneHint": "Elk apparaat bewaart zijn eigen werelden",
-      "connect": "Koppelen",
       "done": "Klaar",
-      "waitTitle": "Log in via je browser",
-      "waitText": "Log in op je Microsoft-account en geef de Launcher toegang tot zijn map. Dit venster sluit vanzelf.",
-      "reopen": "Browser opnieuw openen",
+      "cloudFolderGoogle": "Je werelden staan in de verborgen map van de Launcher in je Google Drive. De Launcher kan je andere bestanden niet zien.",
       "cloudProblem": {
-        "declined": "OneDrive is niet gekoppeld omdat je in de browser geen toegang hebt gegeven.",
-        "unavailable": "Deze versie van de Launcher kan OneDrive niet koppelen.",
-        "later": "Microsoft reageerde niet. Probeer het later nog eens.",
-        "cloud_signed_out": "Koppel OneDrive opnieuw om je werelden te blijven synchroniseren.",
-        "cloud_full": "Je OneDrive is vol. Maak daar ruimte vrij, dan worden je werelden weer gesynchroniseerd."
+        "declined": "{cloud} is niet gekoppeld omdat je in de browser geen toegang hebt gegeven.",
+        "unavailable": "Deze versie van de Launcher kan geen verbinding maken met {cloud}.",
+        "later": "{cloud} reageert niet. Probeer het over een tijdje opnieuw.",
+        "cloud_signed_out": "Koppel {cloud} opnieuw om je werelden te blijven synchroniseren.",
+        "cloud_full": "Je {cloud} is vol. Maak daar ruimte vrij om je werelden weer te synchroniseren.",
+        "in_onedrive": "Je werelden staan in OneDrive. Koppel OneDrive ook op dit apparaat om ze te blijven synchroniseren.",
+        "in_google": "Je werelden staan in Google Drive. Koppel Google Drive ook op dit apparaat om ze te blijven synchroniseren."
+      },
+      "pickText": "De Launcher ziet alleen zijn eigen map in de cloud, nooit je andere bestanden.",
+      "pickOneDriveAccount": "Je Microsoft-account, net als in Minecraft",
+      "pickOneDriveFree": "5 GB gratis",
+      "pickGoogleAccount": "Je Google-account, net als op een Android-telefoon",
+      "pickGoogleFree": "15 GB gratis",
+      "connectTo": "{cloud} koppelen",
+      "waitTitle": "Inloggen bij {cloud}",
+      "waitSignIn": "Log in je browser in op je {account}-account",
+      "waitAllow": "Geef de Launcher toegang tot zijn eigen map",
+      "waitClose": "Dit venster sluit vanzelf zodra je klaar bent.",
+      "reopen": "Opnieuw openen",
+      "cloudList": "Werelden in de cloud",
+      "cloudFrom": "van {device}",
+      "cloudBring": "Downloaden",
+      "cloudHere": "Op dit apparaat",
+      "moveTo": "Naar {cloud} verplaatsen",
+      "moveTitle": "Je werelden naar {cloud} verplaatsen?",
+      "moveFacts": "{count, plural, one {# wereld} other {# werelden}} · {size}",
+      "moveSignIn": "Log in je browser in bij {from}",
+      "moveWorlds": "Je werelden worden naar {cloud} verplaatst",
+      "moveDevices": "Log op je andere apparaten in bij {cloud}",
+      "moveKeeps": "De kopieën in {from} blijven staan totdat je ze verwijdert.",
+      "moveWaitTitle": "Inloggen bij {from}",
+      "moveWait": "Je browser is geopend. Zodra je bent ingelogd, gaat de Launcher vanzelf verder.",
+      "moveRunningTitle": "Werelden verplaatsen",
+      "moveCount": "{done} van {count}",
+      "moveEmpty": "Nog geen werelden",
+      "moveDoneTitle": "Klaar",
+      "moveDone": "{count, plural, one {# wereld staat} other {# werelden staan}} nu in {cloud}.",
+      "moveHide": "Verbergen",
+      "moveClose": "Klaar",
+      "move": "Verplaatsen",
+      "moveShow": "Werelden verplaatsen · {percent}%",
+      "transfer": {
+        "up": "Werelden uploaden naar {cloud}",
+        "down": "Werelden downloaden uit {cloud}",
+        "move": "Werelden verplaatsen naar {cloud}"
       }
     },
     "helpTip": "Uitleg",
@@ -8924,7 +9049,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "Een van deze modgroepen is nog niet klaar voor deze Minecraft-versie. Kies een andere.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "Een van deze Mods staat niet meer in de catalogus. Probeer het later opnieuw of kies andere modgroepen.",
     "One of the file names in this installation isn’t allowed.": "Een van de bestandsnamen in deze Installatie is niet toegestaan.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "OneDrive is niet gekoppeld: het aanmelden is geweigerd.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Alleen Forge en Cleanroom voor Minecraft 1.12.2, of Forge met en zonder lwjgl3ify voor Minecraft 1.7.10, kunnen elkaar vervangen.",
     "You can only make a new installation from a backup of a whole installation.": "Alleen een Back-up van een volledige Installatie kan een nieuwe Installatie worden.",
     "Only phones have their own Java versions.": "Alleen een telefoon heeft eigen Java-versies.",
@@ -9381,7 +9505,6 @@
     "This backup is too old to become a new installation.": "Deze back-up is te oud om er een nieuwe installatie van te maken.",
     "This backup doesn’t exist anymore.": "Deze back-up bestaat niet meer.",
     "This block can’t be added to this installation.": "Deze modgroep kan niet aan deze installatie worden toegevoegd.",
-    "This build of the launcher can’t sign in to Microsoft.": "Deze build van de Launcher kan niet aanmelden bij Microsoft.",
     "This change to your favourites can’t be made.": "Deze wijziging aan je favorieten is niet mogelijk.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Dit kinderaccount moet aan een Microsoft-gezinsgroep worden toegevoegd of een ouder moet online spelen toestaan.",
     "This code has expired. Show a new one on the computer.": "Deze code is niet meer geldig. Laat een nieuwe code op de computer zien.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "Back-up schrijven",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Deze Java-versie staat in de map van een installatie, waar het spel deze kan wijzigen. Kies een Java-versie op een andere locatie.",
     "This Java wasn’t started.": "Deze Java-versie is niet gestart.",
-    "Write a few words first.": "Schrijf eerst een paar woorden."
+    "Write a few words first.": "Schrijf eerst een paar woorden.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Kan geen verbinding maken met de cloud: het aanmelden is geweigerd.",
+    "The cloud didn’t finish signing you in.": "Het aanmelden bij de cloud is niet voltooid.",
+    "This build of the launcher can’t connect this cloud.": "Deze build van de Launcher kan geen verbinding maken met deze cloud.",
+    "Sync doesn’t know this world.": "Deze wereld is niet bekend bij de synchronisatie."
   }
 }

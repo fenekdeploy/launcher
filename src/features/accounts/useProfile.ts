@@ -57,29 +57,34 @@ export function useProfileFriends(): { friends: FriendPerson[] | null; incoming:
   };
 }
 
-/** The rooms read last this run: the Worlds tile shows them at once on a return. */
-let lastRooms: WorldsRoom[] | null = null;
+/** The rooms read last this run and the account they are of: the Worlds tile shows
+ * them at once on a return, never for another account. */
+let lastRooms: { owner: string; rooms: WorldsRoom[] } | null = null;
 
 /** Forgets the rooms read this run (tests start afresh). */
 export function forgetProfileRooms() {
   lastRooms = null;
 }
 
-/** The rooms of worlds with friends this account is in; null while not known. */
-export function useProfileRooms(): WorldsRoom[] | null {
-  const [rooms, setRooms] = useState<WorldsRoom[] | null>(lastRooms);
+/** The rooms of worlds with friends that `owner` (the signed-in launcher account) is
+ * in, read again when the account changes; null while not known. */
+export function useProfileRooms(owner: string | null): WorldsRoom[] | null {
+  const [shown, setShown] = useState<{ owner: string; rooms: WorldsRoom[] } | null>(() =>
+    lastRooms !== null && lastRooms.owner === owner ? lastRooms : null,
+  );
   useEffect(() => {
+    if (owner === null) return;
     let live = true;
     ipc
       .worldsRooms()
-      .then((next) => {
-        lastRooms = next;
-        if (live) setRooms(next);
+      .then((rooms) => {
+        lastRooms = { owner, rooms };
+        if (live) setShown(lastRooms);
       })
       .catch(() => undefined);
     return () => {
       live = false;
     };
-  }, []);
-  return rooms;
+  }, [owner]);
+  return owner !== null && shown?.owner === owner ? shown.rooms : null;
 }

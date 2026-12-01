@@ -49,6 +49,7 @@ public final class ShotLine {
             if (words == null) {
                 return message;
             }
+            boolean asMade = SafeLine.asMade(translation, (ITextComponent) args[0], new File(path).getName());
             for (Shots.Word word : words) {
                 translation.appendSibling(new TextComponentString(" "));
                 ITextComponent text = new TextComponentString(word.text);
@@ -56,6 +57,9 @@ public final class ShotLine {
                         .setClickEvent(new ClickEvent(ClickEvent.Action.CHANGE_PAGE, Integer.toString(word.page)))
                         .setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponentString(word.hint))));
                 translation.appendSibling(text);
+            }
+            if (asMade) {
+                SafeLine.keep(message);
             }
             return message;
         } catch (RuntimeException | LinkageError e) {

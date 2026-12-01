@@ -1513,7 +1513,74 @@
           "redo": "Wiederholen",
           "shade": "Sättigung und Helligkeit",
           "hue": "Farbton",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Beschreibe Kleidung, Frisur und Accessoires möglichst genau – so wird der Skin, wie du ihn dir vorstellst.",
+          "describeCape": "Beschreibe deinen Umhang",
+          "describeCapePlaceholder": "Nenne Farben, ein Symbol oder eine Stimmung – mit klaren Details wird dein Umhang unverwechselbar.",
+          "describeSet": "Beschreibe Skin und Umhang",
+          "describeSetPlaceholder": "Beschreibe Kleidung, Farben und ein passendes Symbol für den Umhang, damit Skin und Umhang zusammenpassen.",
+          "capeExample1": "Nachthimmel mit goldener Mondsichel",
+          "capeExample2": "scharlachrotes Ritterbanner mit Schwert",
+          "capeExample3": "eisblauer Umhang mit Schneeflocke",
+          "capeExample4": "dunkler Umhang mit Neonwellen",
+          "setExample1": "smaragdgrüner Ritter und Umhang mit Schild",
+          "setExample2": "Sternenmagier mit dunkelblauem Umhang",
+          "setExample3": "herbstlicher Fuchs-Waldläufer mit Blatt auf dem Umhang",
+          "setExample4": "weiß-goldener Cyberpilot",
+          "skinAnimation": "Skin-Animation",
+          "capeAnimation": "Umhang-Animation",
+          "capeAnimations": {
+            "none": "Keine",
+            "twinkle": "Funkeln",
+            "shine": "Glanz",
+            "flame": "Flammen",
+            "wave": "Wellen",
+            "pulse": "Pulsieren"
+          },
+          "modOnlyCape": "Spieler mit der Launcher-Mod sehen HD und die Umhang-Animation. Alle anderen sehen diesen Umhang in 64 ohne Animation.",
+          "modOnlySet": "Spieler mit der Launcher-Mod sehen HD und Animationen. Alle anderen sehen Skin und Umhang in 64 ohne Animation.",
+          "emptyCape": "Beschreibe einen Umhang oder klicke auf „Zufällig“. Hier erscheinen dann die Vorschläge.",
+          "emptySet": "Beschreibe Skin und Umhang oder klicke auf „Zufällig“. Hier erscheinen dann passende Sets.",
+          "matchCape": "Passenden Umhang finden",
+          "partTarget": "Bearbeiten",
+          "tryingCapeText": "Speichere den Umhang, um ihn zu behalten, oder zieh ihn direkt an. In beiden Fällen wird er hochgeladen.",
+          "tryingSetText": "Speichere Skin und Umhang als Set oder zieh beide direkt an. In beiden Fällen werden Skin und Umhang hochgeladen.",
+          "defaultCapeName": "Mein Umhang",
+          "defaultSetName": "Mein Set",
+          "capeSections": {
+            "cloth": "Stoff",
+            "emblem": "Emblem",
+            "finish": "Verzierung"
+          },
+          "capeGroups": {
+            "background": "Muster",
+            "layer0": "Erste Form",
+            "layer1": "Zweite Form",
+            "emblem": "Emblem",
+            "place": "Position",
+            "border": "Rand",
+            "light": "Schattierung",
+            "outline": "Emblem-Umriss"
+          },
+          "capeColors": {
+            "main": "Stoff",
+            "second": "Muster",
+            "trim": "Rand",
+            "mark": "Emblem"
+          },
+          "capePlaces": {
+            "top": "Oben",
+            "middle": "Mitte",
+            "bottom": "Unten"
+          },
+          "capeLights": {
+            "0": "Flach",
+            "1": "Sanft",
+            "2": "Ausgewogen",
+            "3": "Tief"
+          },
+          "capeOutlineOn": "An",
+          "capeOutlineOff": "Aus"
         },
         "editor": {
           "title": "Skin-Editor",
@@ -1688,7 +1755,7 @@
           "worn": "Du trägst den Skin jetzt in Minecraft. Alle Spieler sehen ihn auf jedem Server.",
           "wornOn": "Du trägst den Skin jetzt in Minecraft mit dem Konto {name}. Alle Spieler sehen ihn auf jedem Server.",
           "wornEverywhere": "Du trägst den Skin jetzt im Launcher und in Minecraft.",
-          "smaller": "Minecraft nutzt Skins mit 64 × 64 Pixeln. Deshalb wird eine Kopie des ersten Einzelbildes dorthin gesendet.",
+          "smaller": "Minecraft akzeptiert nur Skins mit 64 × 64 Pixeln. Deshalb wird eine verkleinerte Kopie des ersten Einzelbildes dorthin gesendet.",
           "account": "Microsoft-Konto",
           "skin": "Skin",
           "now": "Jetzt in Minecraft",
@@ -1934,7 +2001,6 @@
         "create": "Erstellen und laden",
         "creating": "Wird erstellt…",
         "allSettings": "Alle Einstellungen",
-        "quickTitle": "Oder ohne Einstellungen",
         "latest": "Minecraft {version}",
         "latestText": "Neueste Vollversion, ohne Mods",
         "play": "Spielen",
@@ -2328,7 +2394,9 @@
           "elsewhere": "In anderer Installation spielen",
           "delete": "Löschen",
           "rename": "Umbenennen",
-          "datapacks": "Datenpakete"
+          "datapacks": "Datenpakete",
+          "syncOff": "Nur auf diesem Gerät behalten",
+          "syncOn": "Wieder synchronisieren"
         },
         "copyName": "{name} (Kopie)",
         "copied": "Die Kopie „{name}“ ist fertig.",
@@ -2430,7 +2498,17 @@
             "fireSpread": "Feuer breitet sich aus",
             "immediateRespawn": "Sofortiger Wiedereinstieg"
           }
-        }
+        },
+        "sync": {
+          "cloud": "in der Cloud",
+          "sending": "wird hochgeladen",
+          "waiting": "wartet auf Upload",
+          "hereOnly": "nur auf diesem Gerät",
+          "copy": "Kopie von {device}",
+          "copyElsewhere": "Kopie von einem anderen Gerät"
+        },
+        "syncOff": "„{name}“ bleibt nur auf diesem Gerät. Die Kopie in der Cloud bleibt erhalten.",
+        "syncOn": "„{name}“ wird wieder synchronisiert."
       },
       "graphicsByPack": "Vom Modpack-Autor festgelegt",
       "addNote": "Notiz hinzufügen",
@@ -3082,8 +3160,8 @@
       "addBody": "In deiner Steam-Bibliothek erscheint unter „Steam-fremd“ eine Kachel mit Cover. Damit startest du direkt das Spiel. Wenn du das Spiel schließt, schließt sich auch der Launcher.",
       "addLauncherBody": "In deiner Steam-Bibliothek erscheint unter „Steam-fremd“ eine Kachel mit Cover. Damit öffnest du den Launcher und kannst ihn mit dem Gamepad steuern.",
       "removeBody": "Nur die Kachel und ihr Cover werden entfernt. Die Installation bleibt erhalten.",
-      "steamOpen": "Steam ist geöffnet. Damit die Änderung an der Liste gespeichert werden kann, wird Steam für ein paar Sekunden geschlossen und danach automatisch wieder geöffnet.",
-      "steamOpenMac": "Beende zuerst Steam: Solange es geöffnet ist, überschreibt es seine eigene Liste.",
+      "steamOpen": "Steam wird kurz neu gestartet, um deine Bibliothek zu aktualisieren.",
+      "steamOpenMac": "Beende zuerst Steam, sonst wird die Änderung nicht gespeichert.",
       "closeAndAdd": "Steam beenden und hinzufügen",
       "closeAndRemove": "Steam beenden und entfernen",
       "working": "Wird hinzugefügt…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "Erscheint mit deinem ersten Bericht",
       "newInstallId": "Neue ID erstellen",
       "newInstallIdHint": "Diese zufällige ID verknüpft Berichte vom selben Computer. Mit einer neuen ID beginnen deine Berichte von vorn.",
+      "worldsRelayOnly": "Nur über Relay verbinden",
+      "worldsRelayOnlyHint": "Andere Spieler erfahren die Adresse deines Computers nicht. Das Relay (unser eigener Server) sieht die Adressen beider Computer und die übertragene Datenmenge, aber nicht das Spiel selbst: Es ist verschlüsselt. Im Spiel kann es zu mehr Verzögerungen kommen. Die Einstellung gilt, wenn du das nächste Mal eine Welt öffnest oder einer Welt beitrittst.",
       "discordTitle": "Discord-Status",
       "discord": "Spiel in Discord anzeigen",
       "discordHint": "Während du spielst, sehen deine Freunde auf Discord die Minecraft-Version, deine bisherige Spielzeit und die Schaltfläche „Launcher herunterladen“. Discord erhält diese Daten direkt von deinem Computer. An unsere Server wird nichts gesendet.",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "Datenschutz"
       },
       "discordAdvancement": "Letzten Fortschritt anzeigen",
-      "discordAdvancementHint": "Wenn du einen Fortschritt erzielst, erscheint in deinem Status unter dem Spiel 10 Minuten lang eine Zeile wie „Zuletzt: Diamanten!“."
+      "discordAdvancementHint": "Wenn du einen Fortschritt erzielst, erscheint in deinem Status unter dem Spiel 10 Minuten lang eine Zeile wie „Zuletzt: Diamanten!“.",
+      "worldsTitle": "Welten mit Freunden"
     },
     "storage": {
       "issuesTitle": "Speicherhinweise"
@@ -5363,7 +5444,6 @@
       "hosting": {
         "players": "{count, plural, =0 {Noch spielt niemand} one {# Spieler: {names}} other {# Spieler: {names}}}",
         "health": "{tps} TPS, {ms} ms pro Tick",
-        "memory": "Serverspeicher: {used} (von {max} für die Welt zugewiesen)",
         "behind": "{count, plural, one {Der Server kam in den letzten 10 Minuten # Mal nicht hinterher} other {Der Server kam in den letzten 10 Minuten # Mal nicht hinterher}}",
         "phases": {
           "starting": "Startet",
@@ -5408,7 +5488,8 @@
         "title": "„{room}“ ist offen",
         "titleStopping": "„{room}“ wird gespeichert und geschlossen",
         "titleClosed": "„{room}“ ist geschlossen",
-        "titleRestarting": "„{room}“ startet neu"
+        "titleRestarting": "„{room}“ startet neu",
+        "memory": "Arbeitsspeicher: {used} von {max}"
       },
       "guest": {
         "connected": "Mit dem Host verbunden. Klicke auf „Spielen“, um das Spiel zu starten.",
@@ -5488,13 +5569,11 @@
         "fromInstallation": "{version}, aus der Installation",
         "noVersion": "Keine Installation",
         "modSource": "{name} · {game}",
-        "modsNote": "Die Welt nutzt die Mods dieser Installation und deren Einstellungen. Der Server lädt nur die Mods, die er braucht. Mods, die nur im Spiel benötigt werden, etwa Sodium, bleiben außen vor. Jeder Mod muss im Katalog sein.",
         "version": "Minecraft-Version",
         "snapshots": "Snapshots anzeigen",
         "snapshotsNote": "Snapshots sind Testversionen: Sie ändern sich jede Woche und können deine Welt beschädigen. Eine Welt, die in einem Snapshot erstellt wurde, lässt sich nicht in einer älteren Version öffnen. Deine Freunde brauchen genau denselben Snapshot.",
         "special": "Spezialversionen anzeigen",
         "specialGroup": "Spezialversionen",
-        "specialNote": "Spezialversionen stehen nicht in Mojangs Liste. Dazu gehören Aprilscherz-Versionen, Combat Tests, experimentelle Snapshots und frühe Entwicklungsversionen. Der Launcher lädt sie von seinem eigenen Server herunter. Eine Welt, die in einer solchen Version erstellt wurde, lässt sich nur in dieser öffnen. Deine Freunde brauchen genau dieselbe Version.",
         "gameMode": "Spielmodus",
         "modes": {
           "survival": "Überleben",
@@ -5523,7 +5602,10 @@
         "eula": "Ich akzeptiere die Minecraft-EULA",
         "submit": "Erstellen",
         "creating": "Wird erstellt…",
-        "keptHint": "Die Welt wird auf diesem Computer gespeichert. Freunde können beitreten, solange sie in diesem Launcher geöffnet ist."
+        "keptHint": "Die Welt wird auf diesem Computer gespeichert. Freunde können beitreten, solange sie in diesem Launcher geöffnet ist.",
+        "moreSettings": "Weitere Einstellungen",
+        "modsNote": "Die Welt nutzt die Mods und Mod-Einstellungen dieser Installation.",
+        "specialNote": "Spezialversionen sind ungewöhnliche Minecraft-Versionen, zum Beispiel zum 1. April. Deine Freunde brauchen genau dieselbe Version."
       },
       "code": {
         "label": "Einladungscode oder -link",
@@ -5643,14 +5725,6 @@
         "added": "Hinzugefügt: {date}",
         "revoke": "Abmelden",
         "confirm": "Auf {name} abmelden?"
-      },
-      "privacy": {
-        "title": "Privatsphäre",
-        "short": "Nur über Relay: Freunde erfahren die Adresse deines Computers nicht.",
-        "more": "Mehr",
-        "less": "Weniger",
-        "relayOnly": "Nur über Relay verbinden",
-        "relayOnlyHint": "Andere Spieler erfahren die Adresse deines Computers nicht. Das Relay (unser eigener Server) sieht die Adressen beider Computer und die übertragene Datenmenge, aber nicht das Spiel selbst: Es ist verschlüsselt. Im Spiel kann es zu mehr Verzögerungen kommen. Die Einstellung gilt, wenn du das nächste Mal eine Welt öffnest oder einer Welt beitrittst."
       },
       "state": {
         "label": "Weltstatus"
@@ -5915,7 +5989,9 @@
       "removeConfirm": "{nick} aus dem Raum entfernen? Eine Rückkehr ist nur mit einer neuen Einladung möglich.",
       "banConfirm": "{nick} sperren? Eine Rückkehr ist dann auch mit einer Einladung nicht möglich.",
       "leaveConfirm": "„{room}“ verlassen? Du kannst nur mit einer neuen Einladung zurückkommen.",
-      "betterHost": "Die Pings wären niedriger, wenn {nick} diese Welt öffnen würde: Der höchste Ping im Raum läge bei etwa {worst, number} ms statt {now, number} ms."
+      "betterHost": "Die Pings wären niedriger, wenn {nick} diese Welt öffnen würde: Der höchste Ping im Raum läge bei etwa {worst, number} ms statt {now, number} ms.",
+      "openCount": "Offen · {online} von {max}",
+      "playingCount": "{online} von {max}"
     },
     "advancements": {
       "title": "Fortschritte",
@@ -6651,7 +6727,6 @@
       "readyBody": "Das Update wurde heruntergeladen und geprüft. Es wird installiert, wenn du den Launcher schließt. Du kannst ihn auch jetzt neu starten, um es zu installieren.",
       "readyShort": "Heruntergeladen. Wird beim Schließen des Launchers installiert.",
       "restartNow": "Jetzt neu starten",
-      "readyBodyPhone": "Das Update wurde heruntergeladen und geprüft. Tippe auf „Installieren“. Android bittet dich um Bestätigung. Beim ersten Mal musst du dem Launcher außerdem erlauben, Apps zu installieren.",
       "readyShortPhone": "Heruntergeladen. Tippe zum Installieren auf „Installieren“.",
       "install": "Installieren",
       "later": "Beim Schließen des Launchers",
@@ -6686,7 +6761,8 @@
           "available": "Version {version} ist verfügbar.",
           "downloading": "Version {version} wird heruntergeladen…",
           "ready": "Version {version} wurde heruntergeladen und wird installiert, wenn du den Launcher schließt.",
-          "failed": "Das letzte Update ist fehlgeschlagen."
+          "failed": "Das letzte Update ist fehlgeschlagen.",
+          "readyPhone": "Version {version} wurde heruntergeladen. Tippe zum Installieren auf „Installieren“."
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "Version {failed} ist nicht richtig gestartet. Deshalb ist der Launcher zu Version {version} zurückgekehrt. Deine Einstellungen sind wie vor dem Update. Version {failed} wird nicht erneut installiert, eine korrigierte Version aber schon.",
       "notesLead": "Das ist neu:",
-      "notesLabel": "Neu in dieser Version"
+      "notesLabel": "Neu in dieser Version",
+      "availableBodyPhone": "Lade das Update jetzt herunter und tippe dann auf „Installieren“.",
+      "sheet": {
+        "title": "Version {version} ist da",
+        "help": "Android prüft, ob das Update wirklich von uns stammt, und bittet dich, die Installation zu bestätigen. Deine Installationen, Welten und Einstellungen bleiben unverändert.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "heruntergeladen",
+        "update": "Aktualisieren",
+        "later": "Später",
+        "hide": "Ausblenden",
+        "downloadingOf": "Wird heruntergeladen… {done} von {total}",
+        "allowTitle": "Installation erlauben",
+        "allowSwitch": "Dieser Quelle vertrauen",
+        "allowBody": "Android fragt nur einmal danach. Aktiviere den Schalter und kehre zurück. Das Update wird automatisch fortgesetzt.",
+        "openSettings": "Einstellungen öffnen"
+      }
     },
     "downloads": {
       "title": "Downloads",
@@ -8329,27 +8420,61 @@
       "cloudWorlds": "Welten",
       "cloudFolder": "Deine Welten liegen im Ordner „Anwendungen/{app}“ in deinem OneDrive. Der Launcher kann deine anderen Dateien nicht sehen.",
       "pickTitle": "Welten speichern unter",
-      "pickText": "Dein Browser wird geöffnet. Der Launcher bittet nur um Zugriff auf seinen eigenen Ordner, nicht auf alle deine Dateien.",
-      "pickOneDriveHint": "Dein Microsoft-Konto, dasselbe wie für Minecraft. 5 GB kostenlos",
       "pickGoogle": "Google Drive",
-      "pickGoogleHint": "Demnächst. Dein Google-Konto, wie auf einem Android-Handy. Insgesamt 15 GB kostenlos für alle Google-Dienste",
       "pickNone": "Keine Cloud",
       "pickNoneHint": "Jedes Gerät behält seine eigenen Welten",
-      "connect": "Verbinden",
       "done": "Fertig",
-      "waitTitle": "Im Browser anmelden",
-      "waitText": "Melde dich bei deinem Microsoft-Konto an und erlaube dem Launcher den Zugriff auf seinen Ordner. Dieses Fenster schließt sich automatisch.",
-      "reopen": "Browser erneut öffnen",
-      "cloudProblem": {
-        "declined": "OneDrive wurde nicht verbunden, weil der Zugriff im Browser nicht erlaubt wurde.",
-        "unavailable": "Diese Launcher-Version kann keine Verbindung zu OneDrive herstellen.",
-        "later": "Microsoft hat nicht geantwortet. Versuch es etwas später erneut.",
-        "cloud_signed_out": "Verbinde OneDrive erneut, damit deine Welten weiter synchronisiert werden.",
-        "cloud_full": "Dein OneDrive ist voll. Gib dort Speicherplatz frei, damit deine Welten wieder synchronisiert werden."
-      },
       "updated": "Konto {nick} · aktualisiert {when}",
       "waiting": "Konto {nick} · wird aktualisiert…",
-      "partInstallsHint": "Version, Mod-Loader und Mods aus dem Katalog. Die Dateien werden auf jedem Gerät neu heruntergeladen"
+      "partInstallsHint": "Version, Mod-Loader und Mods aus dem Katalog. Die Dateien werden auf jedem Gerät neu heruntergeladen",
+      "cloudFolderGoogle": "Deine Welten liegen im versteckten Ordner des Launchers in deinem Google Drive. Der Launcher kann deine anderen Dateien nicht sehen.",
+      "cloudProblem": {
+        "declined": "{cloud} wurde nicht verbunden, weil der Zugriff im Browser nicht erlaubt wurde.",
+        "unavailable": "Diese Version des Launchers kann keine Verbindung zu {cloud} herstellen.",
+        "later": "{cloud} antwortet nicht. Versuch es etwas später erneut.",
+        "cloud_signed_out": "Verbinde {cloud} erneut, um deine Welten weiter zu synchronisieren.",
+        "cloud_full": "Dein Speicher bei {cloud} ist voll. Gib dort Speicherplatz frei, damit deine Welten wieder synchronisiert werden.",
+        "in_onedrive": "Deine Welten liegen in OneDrive. Verbinde OneDrive auch auf diesem Gerät, um sie weiter zu synchronisieren.",
+        "in_google": "Deine Welten liegen in Google Drive. Verbinde Google Drive auch auf diesem Gerät, um sie weiter zu synchronisieren."
+      },
+      "pickText": "Der Launcher sieht nur seinen eigenen Ordner in der Cloud, nicht deine anderen Dateien.",
+      "pickOneDriveAccount": "Dein Microsoft-Konto wie in Minecraft",
+      "pickOneDriveFree": "5 GB kostenlos",
+      "pickGoogleAccount": "Dein Google-Konto wie auf einem Android-Handy",
+      "pickGoogleFree": "15 GB kostenlos",
+      "connectTo": "{cloud} verbinden",
+      "waitTitle": "Bei {cloud} anmelden",
+      "waitSignIn": "Melde dich im Browser bei deinem {account}-Konto an",
+      "waitAllow": "Erlaube dem Launcher, seinen eigenen Ordner zu nutzen",
+      "waitClose": "Dieses Fenster schließt sich automatisch, sobald alles geklappt hat.",
+      "reopen": "Erneut öffnen",
+      "cloudList": "Welten in der Cloud",
+      "cloudFrom": "von {device}",
+      "cloudBring": "Herunterladen",
+      "cloudHere": "Auf diesem Gerät",
+      "moveTo": "Zu {cloud} übertragen",
+      "moveTitle": "Welten zu {cloud} übertragen?",
+      "moveFacts": "{count, plural, one {# Welt} other {# Welten}} · {size}",
+      "moveSignIn": "Melde dich im Browser bei {from} an",
+      "moveWorlds": "Deine Welten werden zu {cloud} übertragen",
+      "moveDevices": "Melde dich auf deinen anderen Geräten bei {cloud} an",
+      "moveKeeps": "Die Kopien in {from} bleiben, bis du sie löschst.",
+      "moveWaitTitle": "Bei {from} anmelden",
+      "moveWait": "Dein Browser ist jetzt geöffnet. Sobald du angemeldet bist, macht der Launcher automatisch weiter.",
+      "moveRunningTitle": "Welten werden übertragen",
+      "moveCount": "{done} von {count}",
+      "moveEmpty": "Noch keine Welten",
+      "moveDoneTitle": "Alles fertig",
+      "moveDone": "{count, plural, one {# Welt ist} other {# Welten sind}} jetzt in {cloud}.",
+      "moveHide": "Ausblenden",
+      "moveClose": "Fertig",
+      "move": "Übertragen",
+      "moveShow": "Welten werden übertragen · {percent} %",
+      "transfer": {
+        "up": "Welten werden zu {cloud} hochgeladen",
+        "down": "Welten werden von {cloud} heruntergeladen",
+        "move": "Welten werden zu {cloud} verschoben"
+      }
     },
     "helpTip": "Erklärung",
     "helpTipFor": "Erklärung: {name}",
@@ -8405,7 +8530,7 @@
         "dutyGaveUp": "Die Welt „{name}“ wurde geschlossen: Ihr Server ist zu oft abgestürzt. Die Welt ist gespeichert.",
         "dutyNotStarted": "Die Welt „{name}“ wurde geschlossen: Ihr Server ist abgestürzt und nicht wieder gestartet.",
         "dutyWoken": "{by} weckt die Welt „{name}“ auf: Sie wird geöffnet.",
-        "dutyNotWoken": "{by} möchte der Welt „{name}“ beitreten, aber sie konnte nicht geöffnet werden. Öffnen Sie sie im Launcher."
+        "dutyNotWoken": "{by} möchte der Welt „{name}“ beitreten, aber sie konnte nicht geöffnet werden. Öffne sie im Launcher."
       },
       "feed": {
         "startsIn": "Beginnt in {minutes} Min.",
@@ -8915,7 +9040,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "Einer dieser Blöcke ist noch nicht für diese Minecraft-Version bereit. Wähle einen anderen.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "Eine dieser Mods ist nicht mehr im Katalog. Versuch es später noch einmal oder wähle andere Blöcke.",
     "One of the file names in this installation isn’t allowed.": "Ein Dateiname dieser Installation ist nicht zulässig.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "OneDrive wurde nicht verbunden: Die Anmeldung wurde abgelehnt.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Nur Forge und Cleanroom für Minecraft 1.12.2 oder Forge mit und ohne lwjgl3ify für Minecraft 1.7.10 lassen sich gegeneinander austauschen.",
     "You can only make a new installation from a backup of a whole installation.": "Nur aus einer Sicherung der gesamten Installation kann eine neue Installation erstellt werden.",
     "Only phones have their own Java versions.": "Nur auf dem Handy gibt es eigene Java-Versionen.",
@@ -9366,7 +9490,6 @@
     "This backup is too old to become a new installation.": "Diese Sicherung ist zu alt, um daraus eine neue Installation zu erstellen.",
     "This backup doesn’t exist anymore.": "Diese Sicherung gibt es nicht mehr.",
     "This block can’t be added to this installation.": "Dieser Block kann nicht zu dieser Installation hinzugefügt werden.",
-    "This build of the launcher can’t sign in to Microsoft.": "Mit diesem Launcher-Build ist keine Anmeldung bei Microsoft möglich.",
     "This change to your favourites can’t be made.": "Diese Änderung an deinen Favoriten ist nicht möglich.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Dieses Kinderkonto muss einer Microsoft-Familie hinzugefügt werden oder ein Elternteil muss das Onlinespielen erlauben.",
     "This code has expired. Show a new one on the computer.": "Dieser Code ist nicht mehr gültig. Lass dir auf dem Computer einen neuen anzeigen.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "Sicherung wird geschrieben",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Diese Java-Version liegt im Ordner einer Installation. Dort kann das Spiel sie verändern. Wähle eine Java-Version aus einem anderen Ordner.",
     "This Java wasn’t started.": "Diese Java-Version wurde nicht gestartet.",
-    "Write a few words first.": "Schreib zuerst ein paar Worte."
+    "Write a few words first.": "Schreib zuerst ein paar Worte.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Die Cloud konnte nicht verbunden werden: Die Anmeldung wurde abgelehnt.",
+    "The cloud didn’t finish signing you in.": "Die Anmeldung bei der Cloud wurde nicht abgeschlossen.",
+    "This build of the launcher can’t connect this cloud.": "Diese Version des Launchers kann diese Cloud nicht verbinden.",
+    "Sync doesn’t know this world.": "Diese Welt ist der Synchronisierung nicht bekannt."
   }
 }

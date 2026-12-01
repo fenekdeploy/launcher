@@ -17,7 +17,7 @@ interface SegmentedProps<T extends string | boolean> {
   /** The group's name for assistive technology. */
   label: string;
   options: readonly SegmentedOption<T>[];
-  value: T;
+  value: T | null;
   /** Nothing can be chosen (the setting cannot be written). */
   disabled?: boolean;
   /** A change is being saved: the choices wait, but keep the focus (a disabled

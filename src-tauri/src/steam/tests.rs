@@ -260,6 +260,81 @@ fn covers_are_checked_marked_and_never_over_the_players() {
 }
 
 #[test]
+fn shortcut_icon_points_to_grid_png_and_survives_move() {
+    let (dir, place, old) = steam();
+    let grid = place.grid();
+    let with_icon = Covers {
+        icon: Some(png_of(256, 256)),
+        ..Covers::default()
+    };
+    assert_eq!(
+        change_at(
+            &place,
+            &old,
+            &add(Target::Launcher, "Fenek Launcher", &with_icon)
+        ),
+        Outcome::Done
+    );
+    let top = read_file(&place.shortcuts()).unwrap();
+    let Some(Value::Map(items)) = top.get("shortcuts") else {
+        panic!()
+    };
+    let app = items[0].1.int("appid").unwrap();
+    let expected_icon = grid.join(format!("{app}_icon.png"));
+    assert!(our_cover(&expected_icon));
+    assert_eq!(items[0].1.text("icon"), expected_icon.to_str());
+
+    // Moving the AppImage repoints Exe and StartDir while keeping the grid icon path.
+    let moved = dir.path().join("Apps").join("Launcher-next.AppImage");
+    std::fs::create_dir_all(moved.parent().unwrap()).unwrap();
+    std::fs::rename(&old, &moved).unwrap();
+    assert_eq!(change_at(&place, &moved, &Change::Fix), Outcome::Done);
+    let top = read_file(&place.shortcuts()).unwrap();
+    let Some(Value::Map(items)) = top.get("shortcuts") else {
+        panic!()
+    };
+    assert_eq!(items[0].1.text("icon"), expected_icon.to_str());
+
+    // Without a valid icon cover or existing grid icon, the shortcut falls back to the executable.
+    let junk_icon = Covers {
+        icon: Some(b"not a png".to_vec()),
+        ..Covers::default()
+    };
+    assert_eq!(
+        change_at(
+            &place,
+            &moved,
+            &add(Target::Instance(id()), "Survival", &junk_icon)
+        ),
+        Outcome::Done
+    );
+    let top = read_file(&place.shortcuts()).unwrap();
+    let Some(Value::Map(items)) = top.get("shortcuts") else {
+        panic!()
+    };
+    assert_eq!(items[1].1.text("icon"), moved.to_str());
+
+    // If the player placed their own grid icon, it is kept and pointed to.
+    let inst_app = items[1].1.int("appid").unwrap();
+    let player_icon = grid.join(format!("{inst_app}_icon.png"));
+    std::fs::write(&player_icon, png_of(256, 256)).unwrap();
+    assert_eq!(
+        change_at(
+            &place,
+            &moved,
+            &add(Target::Instance(id()), "Survival", &Covers::default())
+        ),
+        Outcome::Done
+    );
+    let top = read_file(&place.shortcuts()).unwrap();
+    let Some(Value::Map(items)) = top.get("shortcuts") else {
+        panic!()
+    };
+    assert_eq!(items[1].1.text("icon"), player_icon.to_str());
+    assert!(!our_cover(&player_icon));
+}
+
+#[test]
 fn a_target_is_read_only_from_our_exact_options() {
     assert_eq!(Target::of("--from steam"), Some(Target::Launcher));
     assert_eq!(

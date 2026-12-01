@@ -106,3 +106,43 @@ pub async fn sync_cloud_disconnect<R: Runtime>(app: AppHandle<R>) -> Result<Sync
         .await
         .map_err(|p| p.code().to_owned())
 }
+
+/// Moves the account's worlds to the cloud connected here; ends once they all
+/// went, or the old cloud's sign-in was cancelled.
+#[tauri::command]
+pub async fn sync_cloud_move<R: Runtime>(app: AppHandle<R>) -> Result<SyncView, String> {
+    let open = opener(&app);
+    sync(&app)
+        .move_cloud(&app, &open)
+        .await
+        .map_err(|p: ConnectProblem| p.code().to_owned())
+}
+
+/// Keeps a world on this device only (`keep`), or lets it sync again.
+#[tauri::command]
+pub async fn sync_world_keep_here<R: Runtime>(
+    app: AppHandle<R>,
+    instance_id: crate::storage::paths::InstanceId,
+    folder: String,
+    keep: bool,
+) -> Result<(), String> {
+    if !crate::backup::store::valid_world_name(&folder) {
+        return Err("refused".to_owned());
+    }
+    sync(&app)
+        .keep_here(&app, instance_id, &folder, keep)
+        .await
+        .map_err(said)
+}
+
+/// Lets one of the account's worlds come to this device now.
+#[tauri::command]
+pub async fn sync_world_bring<R: Runtime>(
+    app: AppHandle<R>,
+    key: String,
+) -> Result<SyncView, String> {
+    if !crate::account_sync::world_key_ok(&key) {
+        return Err("refused".to_owned());
+    }
+    sync(&app).bring_world(&app, &key).await.map_err(said)
+}

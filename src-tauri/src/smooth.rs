@@ -30,8 +30,6 @@ use crate::smooth_plan::Bottleneck;
 
 /// Files one turn-on adds at most, with what they need.
 pub const MAX_ADDED: usize = 32;
-/// The longest `options.txt` read (the game's own is a few kilobytes).
-const MAX_OPTIONS_BYTES: u64 = 256 * 1024;
 const OPTIONS: &str = "options.txt";
 
 /// How strong this computer is, for the video settings.
@@ -789,19 +787,7 @@ pub fn restore(text: &str, changes: &[OptionChange]) -> Option<String> {
     Some(out)
 }
 
-fn read_options(game: &Path) -> std::io::Result<Option<String>> {
-    let path = game.join(OPTIONS);
-    match std::fs::symlink_metadata(&path) {
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-        Err(e) => return Err(e),
-        Ok(meta) if !meta.is_file() || meta.len() > MAX_OPTIONS_BYTES => {
-            return Err(std::io::Error::other("options.txt is not a plain file"));
-        }
-        Ok(_) => {}
-    }
-    let bytes = std::fs::read(&path)?;
-    Ok(Some(String::from_utf8_lossy(&bytes).into_owned()))
-}
+use crate::game_settings::read_options;
 
 /// Lowers the video settings in the game folder; what changed.
 pub fn apply_options(game: &Path, tier: Tier) -> std::io::Result<Vec<OptionChange>> {

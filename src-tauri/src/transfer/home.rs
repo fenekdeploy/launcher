@@ -213,7 +213,13 @@ async fn handle(
     };
     match hello.want {
         Want::Files => {
-            let Ok(offer) = (computer.offer)(instance).await else {
+            // A phone that goes away while the files are summed stops the summing:
+            // the offer's future is dropped, which stops its reading.
+            let offer = tokio::select! {
+                offer = (computer.offer)(instance) => offer,
+                _ = connection.closed() => return,
+            };
+            let Ok(offer) = offer else {
                 refuse(&connection, send, Refusal::BadFrame).await;
                 return;
             };

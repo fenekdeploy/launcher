@@ -49,6 +49,7 @@ public final class ShotLine {
             if (words == null) {
                 return message;
             }
+            boolean asMade = SafeLine.asMade(translation, (IChatComponent) args[0], new File(path).getName());
             for (Shots.Word word : words) {
                 translation.appendSibling(new ChatComponentText(" "));
                 IChatComponent text = new ChatComponentText(word.text);
@@ -56,6 +57,9 @@ public final class ShotLine {
                         .setChatClickEvent(new ClickEvent(ClickEvent.Action.CHANGE_PAGE, Integer.toString(word.page)))
                         .setChatHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ChatComponentText(word.hint))));
                 translation.appendSibling(text);
+            }
+            if (asMade) {
+                SafeLine.keep(message);
             }
             return message;
         } catch (RuntimeException | LinkageError e) {

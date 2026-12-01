@@ -272,7 +272,6 @@ export function InstallationsStart({
 
         <div className={styles.side}>
           <section className={styles.quick} aria-labelledby={quickId}>
-            <span className={styles.kicker}>{t.quickTitle}</span>
             <div className={styles.latest}>
               <InstanceTile
                 id="latest"

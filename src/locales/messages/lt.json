@@ -1515,7 +1515,74 @@
           "redo": "Grąžinti",
           "shade": "Sodrumas ir šviesumas",
           "hue": "Atspalvis",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Išsamiai aprašykite drabužius, šukuoseną ir aksesuarus – taip išvaizda bus tokia, kokią įsivaizduojate.",
+          "describeCape": "Aprašykite apsiaustą žodžiais",
+          "describeCapePlaceholder": "Nurodykite spalvas, simbolį ar nuotaiką – aiškios detalės padės sukurti išraiškingą apsiaustą.",
+          "describeSet": "Aprašykite išvaizdą ir apsiaustą žodžiais",
+          "describeSetPlaceholder": "Aprašykite aprangą, spalvas ir apsiausto simbolį – sukursime derančią išvaizdą ir apsiaustą.",
+          "capeExample1": "naktinis dangus su auksiniu pusmėnuliu",
+          "capeExample2": "skaisčiai raudona riterio vėliava su kardu",
+          "capeExample3": "ledo mėlynumo apsiaustas su snaige",
+          "capeExample4": "tamsus apsiaustas su neoninėmis bangomis",
+          "setExample1": "smaragdinis riteris ir apsiaustas su skydu",
+          "setExample2": "žvaigždžių magas su tamsiai mėlynu apsiaustu",
+          "setExample3": "rudeninė lapė žvalgė su lapu puoštu apsiaustu",
+          "setExample4": "baltas ir auksinis kiberpilotas",
+          "skinAnimation": "Išvaizdos animacija",
+          "capeAnimation": "Apsiausto animacija",
+          "capeAnimations": {
+            "none": "Nėra",
+            "twinkle": "Mirgėjimas",
+            "shine": "Blyksnis",
+            "flame": "Liepsna",
+            "wave": "Banga",
+            "pulse": "Pulsavimas"
+          },
+          "modOnlyCape": "HD ir apsiausto animaciją mato žaidėjai su paleidiklio modu. Kiti matys nejudantį 64 pikselių apsiaustą.",
+          "modOnlySet": "HD ir animaciją mato žaidėjai su paleidiklio modu. Kiti matys nejudančius 64 pikselių išvaizdą ir apsiaustą.",
+          "emptyCape": "Aprašykite apsiaustą arba spauskite „Atsitiktinis“ – čia pasirodys variantai.",
+          "emptySet": "Aprašykite išvaizdą ir apsiaustą arba spauskite „Atsitiktinis“ – čia pasirodys derantys rinkiniai.",
+          "matchCape": "Priderinti apsiaustą",
+          "partTarget": "Redaguojama",
+          "tryingCapeText": "Išsaugokite apsiaustą, kad jis liktų, arba iškart užsidėkite. Abiem atvejais apsiaustas bus įkeltas.",
+          "tryingSetText": "Išsaugokite išvaizdą ir apsiaustą kaip rinkinį arba iškart naudokite abu. Abiem atvejais bus įkelta ir išvaizda, ir apsiaustas.",
+          "defaultCapeName": "Mano apsiaustas",
+          "defaultSetName": "Mano rinkinys",
+          "capeSections": {
+            "cloth": "Audinys",
+            "emblem": "Emblema",
+            "finish": "Apdaila"
+          },
+          "capeGroups": {
+            "background": "Raštas",
+            "layer0": "Pirma figūra",
+            "layer1": "Antra figūra",
+            "emblem": "Emblema",
+            "place": "Padėtis",
+            "border": "Rėmelis",
+            "light": "Šešėliavimas",
+            "outline": "Emblemos kontūras"
+          },
+          "capeColors": {
+            "main": "Audinys",
+            "second": "Raštas",
+            "trim": "Rėmelis",
+            "mark": "Emblema"
+          },
+          "capePlaces": {
+            "top": "Viršuje",
+            "middle": "Centre",
+            "bottom": "Apačioje"
+          },
+          "capeLights": {
+            "0": "Plokščias",
+            "1": "Švelnus",
+            "2": "Vidutinis",
+            "3": "Gilus"
+          },
+          "capeOutlineOn": "Yra",
+          "capeOutlineOff": "Nėra"
         },
         "editor": {
           "title": "Išvaizdų rengyklė",
@@ -1690,7 +1757,7 @@
           "worn": "Išvaizda pritaikyta Minecraft. Ją mato visi žaidėjai bet kuriame serveryje.",
           "wornOn": "Išvaizda pritaikyta Minecraft paskyrai „{name}“. Ją mato visi žaidėjai bet kuriame serveryje.",
           "wornEverywhere": "Išvaizda pritaikyta paleidiklyje ir Minecraft.",
-          "smaller": "Minecraft naudoja 64 × 64 išvaizdas, tad ten bus nusiųsta pirmo kadro kopija.",
+          "smaller": "Minecraft priima tik 64 × 64 išvaizdas, tad ten bus nusiųsta sumažinta pirmo kadro kopija.",
           "account": "Microsoft paskyra",
           "skin": "Išvaizda",
           "now": "Dabar Minecraft",
@@ -1707,13 +1774,13 @@
           "historyHint": "Šiame kompiuteryje saugoma 10 paskutinių išvaizdų, kurias ši paskyra naudojo Minecraft.",
           "changed": "Išvaizda pakeista svetainėje minecraft.net arba kitame paleidiklyje.",
           "changedOk": "Aišku",
-          "noAccount": "Skiltyje „Paskyros“ pridėk Microsoft paskyrą su Minecraft, kad galėtum naudoti išvaizdas pačiame Minecraft.",
+          "noAccount": "Skiltyje „Paskyros“ pridėkite Microsoft paskyrą su Minecraft, kad galėtumėte naudoti išvaizdas pačiame Minecraft.",
           "loading": "Kreipiamasi į Minecraft…",
           "retry": "Bandyti dar kartą",
           "separate": "Paleidiklio ir Minecraft išvaizdos yra atskiros: pirmąją mato žaidėjai su paleidiklio modu, antrąją – visi.",
           "problems": {
             "no_account": "Šios Microsoft paskyros paleidiklyje nebėra.",
-            "sign_in": "Skiltyje „Paskyros“ vėl prisijunk prie savo Microsoft paskyros.",
+            "sign_in": "Skiltyje „Paskyros“ vėl prisijunkite prie savo Microsoft paskyros.",
             "network": "Nepavyko pasiekti Minecraft paslaugų. Patikrink ryšį ir bandyk dar kartą.",
             "no_minecraft": "Ši Microsoft paskyra neturi Minecraft.",
             "rate_limited": "Per daug bandymų. Bandyk vėl po minutės.",
@@ -1934,7 +2001,6 @@
         "create": "Sukurti ir atsisiųsti",
         "creating": "Kuriama…",
         "allSettings": "Visi nustatymai",
-        "quickTitle": "Arba be nustatymų",
         "latest": "Minecraft {version}",
         "latestText": "Naujausia išleista versija, be modų",
         "play": "Žaisti",
@@ -2329,7 +2395,9 @@
           "elsewhere": "Žaisti kitoje įdiegtyje",
           "delete": "Ištrinti",
           "rename": "Pervadinti",
-          "datapacks": "Duomenų paketai"
+          "datapacks": "Duomenų paketai",
+          "syncOff": "Tik šiame įrenginyje",
+          "syncOn": "Vėl sinchronizuoti"
         },
         "copyName": "{name} (kopija)",
         "copied": "Kopija „{name}“ paruošta.",
@@ -2411,7 +2479,7 @@
           "lockHint": "Žaidime sunkumo pakeisti nebus galima, bet čia visada galėsi jį atrakinti.",
           "cheats": "Leisti sukčiauti",
           "cheatsHint": "Leidžia naudoti /gamemode, /time, /tp ir kitas komandas. Pasiekimai vis tiek veikia.",
-          "hardcore": "Atšiaurusis pasaulis: sudėtingumas visada sunkus, o žaidimas jį užrakina.",
+          "hardcore": "Atšiaurusis pasaulis: sudėtingumas visada sunkus, o žaidimas neleidžia jo pakeisti.",
           "inUse": "Šis pasaulis dabar atvertas žaidime. Užverk jį, kad galėtum pakeisti taisykles.",
           "written": "Išsaugota pasaulyje. Pakeitimai įsigalios kitą kartą jį atvėrus.",
           "undo": "Anuliuoti",
@@ -2431,7 +2499,17 @@
             "fireSpread": "Ugnis plinta",
             "immediateRespawn": "Iškart atgimti"
           }
-        }
+        },
+        "sync": {
+          "cloud": "debesyje",
+          "sending": "siunčiama",
+          "waiting": "laukiama siuntimo",
+          "hereOnly": "tik šiame įrenginyje",
+          "copy": "kopija iš {device}",
+          "copyElsewhere": "kopija iš kito įrenginio"
+        },
+        "syncOff": "„{name}“ lieka tik šiame įrenginyje. Kopija debesyje išlieka.",
+        "syncOn": "„{name}“ vėl sinchronizuojama."
       },
       "graphicsByPack": "Nustatė modų paketo autorius",
       "addNote": "Pridėti pastabą",
@@ -3082,8 +3160,8 @@
       "addBody": "Steam bibliotekos skiltyje „Non-Steam“ atsiras plytelė su viršeliu. Ji iškart paleis žaidimą, o uždarius žaidimą užsidarys ir paleidiklis.",
       "addLauncherBody": "Steam bibliotekos skiltyje „Non-Steam“ atsiras plytelė su viršeliu. Ji atvers paleidiklį, paruoštą valdyti žaidimų pultu.",
       "removeBody": "Bus pašalinta tik plytelė ir jos viršelis. Įdiegtis liks.",
-      "steamOpen": "Steam veikia. Kad būtų išsaugotas sąrašo pakeitimas, Steam kelioms sekundėms užsidarys ir vėl atsidarys automatiškai.",
-      "steamOpenMac": "Pirmiausia uždaryk Steam: kol veikia, jis perrašo savo sąrašą.",
+      "steamOpen": "Steam trumpam pasileis iš naujo, kad atnaujintų biblioteką.",
+      "steamOpenMac": "Pirmiausia uždarykite Steam, kitaip pakeitimai nebus išsaugoti.",
       "closeAndAdd": "Uždaryti Steam ir pridėti",
       "closeAndRemove": "Uždaryti Steam ir pašalinti",
       "working": "Pridedama…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "Atsiras su pirmąja ataskaita",
       "newInstallId": "Sukurti naują ID",
       "newInstallIdHint": "Šis atsitiktinis ID susieja to paties kompiuterio ataskaitas. Su nauju ID ataskaitos pradedamos kaupti iš naujo.",
+      "worldsRelayOnly": "Jungtis tik per tarpinį serverį",
+      "worldsRelayOnlyHint": "Kiti žaidėjai nesužinos tavo kompiuterio adreso. Tarpinis serveris (mūsų pačių serveris) mato abiejų kompiuterių adresus ir perduodamų duomenų kiekį, bet ne patį žaidimą, nes jo duomenys užšifruoti. Žaidimas gali labiau vėluoti. Nustatymas įsigalios kitą kartą atvėrus pasaulį draugams arba prisijungus prie pasaulio.",
       "discordTitle": "Discord būsena",
       "discord": "Rodyti žaidimą Discord",
       "discordHint": "Kol žaidi, draugai Discord mato Minecraft versiją, kiek laiko žaidi, ir mygtuką „Atsisiųsti paleidiklį“. Discord šią informaciją gauna tiesiai iš tavo kompiuterio, tad į mūsų serverius niekas nesiunčiama.",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "Privatumo nustatymai"
       },
       "discordAdvancement": "Rodyti paskutinį pasiekimą",
-      "discordAdvancementHint": "Gavus pasiekimą, tavo būsenoje po žaidimu 10 minučių rodoma eilutė, pavyzdžiui, „Paskutinis: Deimantai!“."
+      "discordAdvancementHint": "Gavus pasiekimą, tavo būsenoje po žaidimu 10 minučių rodoma eilutė, pavyzdžiui, „Paskutinis: Deimantai!“.",
+      "worldsTitle": "Pasauliai su draugais"
     },
     "storage": {
       "issuesTitle": "Saugyklos pranešimai"
@@ -5371,7 +5452,6 @@
         "title": "Pasaulis „{room}“ atvertas",
         "players": "{count, plural, =0 {Dar niekas nežaidžia} one {# žaidėjas: {names}} few {# žaidėjai: {names}} many {# žaidėjo: {names}} other {# žaidėjų: {names}}}",
         "health": "{tps} TPS (vienas taktas trunka {ms} ms)",
-        "memory": "Serverio atmintis: {used} (pasauliui skirta {max})",
         "behind": "{count, plural, one {Per pastarąsias 10 minučių serveris atsiliko # kartą} few {Per pastarąsias 10 minučių serveris atsiliko # kartus} many {Per pastarąsias 10 minučių serveris atsiliko # karto} other {Per pastarąsias 10 minučių serveris atsiliko # kartų}}",
         "phases": {
           "starting": "Paleidžiama",
@@ -5415,7 +5495,8 @@
           "restored": "Pasaulis atkurtas iš atsarginės kopijos. Paspauskite „Žaisti“, kad vėl jį atvertumėte.",
           "disabled": "Modas „{mod}“ serveryje išjungtas. Paspauskite „Žaisti“, kad vėl atvertumėte pasaulį.",
           "sent": "Ataskaita išsiųsta. Ačiū!"
-        }
+        },
+        "memory": "Atmintis: {used} iš {max}"
       },
       "guest": {
         "title": "Kambaryje „{room}“",
@@ -5495,13 +5576,11 @@
         "fromInstallation": "{version}, iš įdiegties",
         "noVersion": "Nėra įdiegties",
         "modSource": "{name} · {game}",
-        "modsNote": "Pasaulis naudoja šios įdiegties modus ir jų nustatymus. Serveris paleidžia tik jam reikalingus modus, o tik žaidimui skirti modai, pavyzdžiui, Sodium, į jį nepatenka. Kiekvienas modas turi būti kataloge.",
         "version": "Minecraft versija",
         "snapshots": "Rodyti tarpines versijas",
         "snapshotsNote": "Tarpinės versijos skirtos bandymams: jos keičiasi kas savaitę ir gali sugadinti pasaulį. Tarpinėje versijoje sukurtas pasaulis neatsidarys senesnėje versijoje, o draugams reikės lygiai tos pačios tarpinės versijos.",
         "special": "Rodyti ypatingas versijas",
         "specialGroup": "Ypatingos",
-        "specialNote": "Ypatingų versijų nėra Mojang sąraše. Tai balandžio pirmosios versijos, Combat Test, eksperimentinės tarpinės versijos ir ankstyvosios versijos. Paleidiklis jas atsisiunčia iš savo serverio. Tokioje versijoje sukurtas pasaulis atsidaro tik joje, o draugams reikia lygiai tos pačios versijos.",
         "gameMode": "Žaidimo režimas",
         "modes": {
           "survival": "Išlikimas",
@@ -5530,7 +5609,10 @@
         "eula": "Sutinku su Minecraft EULA",
         "submit": "Sukurti",
         "creating": "Kuriama…",
-        "keptHint": "Pasaulis saugomas šiame kompiuteryje. Draugai gali prisijungti, kol jis atvertas šiame paleidiklyje."
+        "keptHint": "Pasaulis saugomas šiame kompiuteryje. Draugai gali prisijungti, kol jis atvertas šiame paleidiklyje.",
+        "moreSettings": "Daugiau nustatymų",
+        "modsNote": "Pasaulyje naudojami šios įdiegties modai ir jų nustatymai.",
+        "specialNote": "Ypatingos versijos – tai neįprastos Minecraft versijos, pavyzdžiui, išleistos balandžio 1-osios proga. Draugams reikės lygiai tos pačios versijos."
       },
       "code": {
         "label": "Kvietimo kodas ar nuoroda",
@@ -5650,14 +5732,6 @@
         "added": "Pridėtas {date}",
         "revoke": "Atsijungti",
         "confirm": "Atsijungti kompiuteryje „{name}“?"
-      },
-      "privacy": {
-        "title": "Privatumas",
-        "short": "Tik per tarpinį serverį: draugai nesužinos tavo kompiuterio adreso.",
-        "more": "Plačiau",
-        "less": "Glaustai",
-        "relayOnly": "Jungtis tik per tarpinį serverį",
-        "relayOnlyHint": "Kiti žaidėjai nesužinos tavo kompiuterio adreso. Tarpinis serveris (mūsų pačių serveris) mato abiejų kompiuterių adresus ir perduodamų duomenų kiekį, bet ne patį žaidimą, nes jo duomenys užšifruoti. Žaidimas gali labiau vėluoti. Nustatymas įsigalios kitą kartą atvėrus pasaulį draugams arba prisijungus prie pasaulio."
       },
       "state": {
         "label": "Pasaulio būsena"
@@ -5915,7 +5989,9 @@
         "phoneLimit": "Iki {count, plural, one {# draugo} few {# draugų} many {# draugo} other {# draugų}} vienu metu: telefone veikia ir pasaulis, ir tavo žaidimas, todėl jis labiau kaista, o baterija greičiau išsikrauna.",
         "phoneWeakTitle": "Šis telefonas per silpnas pasauliui su draugais",
         "phoneWeakHint": "Serveris ir žaidimas šiame telefone kartu veikia per lėtai. Verčiau paprašyk draugų pakviesti tave į jų pasaulį."
-      }
+      },
+      "openCount": "Atviras · {online} iš {max}",
+      "playingCount": "{online} iš {max}"
     },
     "advancements": {
       "title": "Pasiekimai",
@@ -6651,7 +6727,6 @@
       "readyBody": "Naujinimas atsiųstas ir patikrintas. Jis bus įdiegtas uždarius paleidiklį. Arba gali paleisti paleidiklį iš naujo dabar, kad įdiegtum naujinimą.",
       "readyShort": "Atsiųsta. Bus įdiegta uždarius paleidiklį.",
       "restartNow": "Paleisti iš naujo",
-      "readyBodyPhone": "Naujinimas atsiųstas ir patikrintas. Paspausk „Įdiegti“. „Android“ paprašys patvirtinti diegimą, o pirmą kartą – ir leisti paleidikliui diegti programas.",
       "readyShortPhone": "Atsiųsta. Bus įdiegta paspaudus „Įdiegti“.",
       "install": "Įdiegti",
       "later": "Uždarius paleidiklį",
@@ -6686,7 +6761,8 @@
           "available": "Yra nauja versija {version}.",
           "downloading": "Atsiunčiama versija {version}…",
           "ready": "Versija {version} atsiųsta ir bus įdiegta uždarius paleidiklį.",
-          "failed": "Nepavyko įdiegti paskutinio naujinimo."
+          "failed": "Nepavyko įdiegti paskutinio naujinimo.",
+          "readyPhone": "Versija {version} atsiųsta. Norėdami ją įdiegti, paspauskite „Įdiegti“."
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "Versija {failed} tinkamai nepasileido, todėl paleidiklis grįžo prie versijos {version}. Nustatymai liko tokie patys kaip prieš naujinimą. Versija {failed} nebebus diegiama, bet pataisyta versija bus įdiegta.",
       "notesLead": "Kas naujo:",
-      "notesLabel": "Kas naujo šioje versijoje"
+      "notesLabel": "Kas naujo šioje versijoje",
+      "availableBodyPhone": "Atsisiųskite dabar, o tada paspauskite „Įdiegti“.",
+      "sheet": {
+        "title": "Išleista versija {version}",
+        "help": "Android patikrins, ar naujinimas tikrai iš mūsų, ir paprašys patvirtinti diegimą. Jūsų įdiegtys, pasauliai ir nustatymai liks nepakitę.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "atsiųsta",
+        "update": "Atnaujinti",
+        "later": "Vėliau",
+        "hide": "Slėpti",
+        "downloadingOf": "Atsiunčiama… {done} iš {total}",
+        "allowTitle": "Leisti diegti",
+        "allowSwitch": "Leisti iš šio šaltinio",
+        "allowBody": "Android to paprašys tik kartą. Įjunkite jungiklį ir grįžkite atgal. Naujinimas tęsis automatiškai.",
+        "openSettings": "Atverti nustatymus"
+      }
     },
     "downloads": {
       "title": "Atsisiuntimai",
@@ -8332,23 +8423,57 @@
       "cloudWorlds": "Pasauliai",
       "cloudFolder": "Pasauliai saugomi jūsų „OneDrive“ aplanke „Programos/{app}“. Kitų jūsų failų paleidiklis nemato.",
       "pickTitle": "Kur saugoti pasaulius",
-      "pickText": "Atsivers naršyklė. Paleidiklis prašys prieigos tik prie savo aplanko, o ne prie visų jūsų failų.",
-      "pickOneDriveHint": "Jūsų „Microsoft“ paskyra, ta pati kaip ir „Minecraft“. 5 GB nemokamai",
       "pickGoogle": "Google diskas",
-      "pickGoogleHint": "Netrukus. Jūsų „Google“ paskyra, kaip „Android“ telefone. Iš viso 15 GB nemokamai visoms „Google“ paslaugoms",
       "pickNone": "Be debesijos",
       "pickNoneHint": "Kiekviename įrenginyje lieka atskiri pasauliai",
-      "connect": "Prijungti",
       "done": "Atlikta",
-      "waitTitle": "Prisijunkite naršyklėje",
-      "waitText": "Prisijunkite prie „Microsoft“ paskyros ir suteikite paleidikliui prieigą prie jo aplanko. Šis langas užsidarys automatiškai.",
-      "reopen": "Vėl atverti naršyklę",
+      "cloudFolderGoogle": "Pasauliai saugomi paslėptame paleidiklio aplanke jūsų „Google“ diske. Kitų jūsų failų paleidiklis nemato.",
       "cloudProblem": {
-        "declined": "„OneDrive“ neprijungtas, nes naršyklėje nesuteikta prieiga.",
-        "unavailable": "Ši paleidiklio versija negali prijungti „OneDrive“.",
-        "later": "„Microsoft“ neatsakė. Pabandykite šiek tiek vėliau.",
-        "cloud_signed_out": "Dar kartą prijunkite „OneDrive“, kad pasauliai būtų toliau sinchronizuojami.",
-        "cloud_full": "Jūsų „OneDrive“ saugykla pilna. Atlaisvinkite joje vietos ir pasauliai vėl bus sinchronizuojami."
+        "declined": "Saugykla „{cloud}“ neprijungta, nes naršyklėje nesuteiktas leidimas ją pasiekti.",
+        "unavailable": "Ši paleidiklio versija negali prisijungti prie saugyklos „{cloud}“.",
+        "later": "Saugykla „{cloud}“ neatsako. Pabandykite šiek tiek vėliau.",
+        "cloud_signed_out": "Vėl prijunkite saugyklą „{cloud}“, kad pasauliai būtų toliau sinchronizuojami.",
+        "cloud_full": "Saugykloje „{cloud}“ nebeliko vietos. Atlaisvinkite vietos, kad pasauliai vėl būtų sinchronizuojami.",
+        "in_onedrive": "Jūsų pasauliai saugomi „OneDrive“. Prijunkite „OneDrive“ ir šiame įrenginyje, kad pasauliai būtų toliau sinchronizuojami.",
+        "in_google": "Jūsų pasauliai saugomi „Google“ diske. Prijunkite „Google“ diską ir šiame įrenginyje, kad pasauliai būtų toliau sinchronizuojami."
+      },
+      "pickText": "Paleidiklis mato tik savo aplanką debesijos saugykloje, o ne visus jūsų failus.",
+      "pickOneDriveAccount": "Jūsų „Microsoft“ paskyra, kaip ir Minecraft",
+      "pickOneDriveFree": "5 GB nemokamai",
+      "pickGoogleAccount": "Jūsų „Google“ paskyra, kaip „Android“ telefone",
+      "pickGoogleFree": "15 GB nemokamai",
+      "connectTo": "Prijungti {cloud}",
+      "waitTitle": "Prisijunkite prie {cloud}",
+      "waitSignIn": "Naršyklėje prisijunkite prie savo {account} paskyros",
+      "waitAllow": "Leiskite paleidikliui naudoti savo aplanką",
+      "waitClose": "Kai baigsite, šis langas užsidarys pats.",
+      "reopen": "Atidaryti vėl",
+      "cloudList": "Pasauliai debesijoje",
+      "cloudFrom": "iš {device}",
+      "cloudBring": "Atsisiųsti",
+      "cloudHere": "Šiame įrenginyje",
+      "moveTo": "Perkelti į {cloud}",
+      "moveTitle": "Perkelti pasaulius į {cloud}?",
+      "moveFacts": "{count, plural, one {# pasaulis} few {# pasauliai} many {# pasaulio} other {# pasaulių}} · {size}",
+      "moveSignIn": "Naršyklėje prisijungti prie {from}",
+      "moveWorlds": "Pasauliai bus perkelti į {cloud}",
+      "moveDevices": "Kituose įrenginiuose prisijunkite prie {cloud}",
+      "moveKeeps": "Kopijos saugykloje {from} liks, kol jas ištrinsite.",
+      "moveWaitTitle": "Prisijunkite prie {from}",
+      "moveWait": "Naršyklė jau atidaryta. Kai prisijungsite, paleidiklis pats tęs perkėlimą.",
+      "moveRunningTitle": "Perkeliami pasauliai",
+      "moveCount": "{done} iš {count}",
+      "moveEmpty": "Pasaulių dar nėra",
+      "moveDoneTitle": "Atlikta",
+      "moveDone": "{count, plural, one {# pasaulis perkeltas} few {# pasauliai perkelti} many {# pasaulio perkelta} other {# pasaulių perkelta}} į {cloud}.",
+      "moveHide": "Slėpti",
+      "moveClose": "Baigti",
+      "move": "Perkelti",
+      "moveShow": "Perkeliami pasauliai · {percent} %",
+      "transfer": {
+        "up": "Pasauliai siunčiami į {cloud}",
+        "down": "Pasauliai atsisiunčiami iš {cloud}",
+        "move": "Pasauliai perkeliami į {cloud}"
       }
     },
     "helpTip": "Paaiškinimas",
@@ -8403,7 +8528,7 @@
         "open": "Pasaulis atvertas",
         "dutyGaveUpMod": "Pasaulis „{name}“ užvertas: jo serveris per dažnai strigo, panašu, dėl modo „{cause}“. Pasaulis išsaugotas.",
         "dutyGaveUp": "Pasaulis „{name}“ užvertas: jo serveris per dažnai strigo. Pasaulis išsaugotas.",
-        "dutyNotStarted": "Pasaulis „{name}“ uždarytas: serveris nulūžo ir nebepasileido.",
+        "dutyNotStarted": "Pasaulis „{name}“ užvertas: serveris nulūžo ir nebepasileido.",
         "dutyWoken": "{by} žadina pasaulį „{name}“: jis atveriamas.",
         "dutyNotWoken": "{by} nori prisijungti prie pasaulio „{name}“, bet jis neatsivėrė. Atverkite jį paleidiklyje."
       },
@@ -8924,7 +9049,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "Viena iš šių modų grupių dar nepritaikyta šiai Minecraft versijai. Pasirinkite kitą.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "Vieno iš šių modų kataloge nebėra. Bandykite vėliau arba pasirinkite kitas modų grupes.",
     "One of the file names in this installation isn’t allowed.": "Vieno iš šios įdiegties failų pavadinimas neleistinas.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "OneDrive neprijungtas: prisijungimas atmestas.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Vienas kitą pakeisti gali tik Forge ir Cleanroom su Minecraft 1.12.2 arba Forge su lwjgl3ify ir be jo su Minecraft 1.7.10.",
     "You can only make a new installation from a backup of a whole installation.": "Naują įdiegtį galima sukurti tik iš visos įdiegties atsarginės kopijos.",
     "Only phones have their own Java versions.": "Atskiros Java versijos yra tik telefone.",
@@ -9381,7 +9505,6 @@
     "This backup is too old to become a new installation.": "Ši atsarginė kopija per sena, kad iš jos būtų galima sukurti naują įdiegtį.",
     "This backup doesn’t exist anymore.": "Šios atsarginės kopijos nebėra.",
     "This block can’t be added to this installation.": "Šios modų grupės negalima pridėti prie šios įdiegties.",
-    "This build of the launcher can’t sign in to Microsoft.": "Šis paleidiklio leidimas negali prisijungti prie Microsoft.",
     "This change to your favourites can’t be made.": "Šio mėgstamiausiųjų pakeitimo atlikti negalima.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Šią vaiko paskyrą reikia įtraukti į Microsoft šeimą arba vienas iš tėvų turi leisti žaisti tinkle.",
     "This code has expired. Show a new one on the computer.": "Šis kodas nebegalioja. Kompiuteryje parodykite naują.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "Įrašoma atsarginė kopija",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Ši „Java“ yra įdiegties aplanke, kur žaidimas gali ją pakeisti. Pasirinkite „Java“ iš kitos vietos.",
     "This Java wasn’t started.": "Ši „Java“ nebuvo paleista.",
-    "Write a few words first.": "Pirmiausia parašykite kelis žodžius."
+    "Write a few words first.": "Pirmiausia parašykite kelis žodžius.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Nepavyko prijungti debesijos: prisijungimas atmestas.",
+    "The cloud didn’t finish signing you in.": "Prisijungimas prie debesijos neužbaigtas.",
+    "This build of the launcher can’t connect this cloud.": "Ši paleidiklio versija negali prisijungti prie šios debesijos.",
+    "Sync doesn’t know this world.": "Sinchronizavimas neatpažįsta šio pasaulio."
   }
 }

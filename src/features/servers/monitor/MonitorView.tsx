@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../../../components/Button';
 import { Icon } from '../../../components/Icon';
-import { Loading } from '../../../components/Loading';
+import { Loading, LoadingGrid } from '../../../components/Loading';
 import { Notice } from '../../../components/Notice';
 import { Screen } from '../../../components/Screen';
 import { Segmented } from '../../../components/Segmented';
@@ -256,11 +256,7 @@ function Row({
           disabled={play.disabled}
           onClick={play.onPlay}
         >
-          <Icon
-            name={play.working ? 'refresh' : 'play'}
-            size={16}
-            className={play.working ? styles.turning : undefined}
-          />
+          {play.working ? <LoadingGrid /> : <Icon name="play" size={16} />}
         </Button>
       </div>
       <div id={panel} className={styles.panel} hidden={!open}>

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-sync-world-bring"
+description = "Enables the sync_world_bring command without any pre-configured scope."
+commands.allow = ["sync_world_bring"]
+
+[[permission]]
+identifier = "deny-sync-world-bring"
+description = "Denies the sync_world_bring command without any pre-configured scope."
+commands.deny = ["sync_world_bring"]

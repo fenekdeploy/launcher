@@ -1,12 +1,12 @@
 import { useEffect, useId, useRef } from 'react';
 import { Button } from '../../components/Button';
-import { Tag } from '../../components/Tag';
 import { useFocusBack } from '../../components/useFocusBack';
 import type { LocalWorld, WorldsRoom, WorldsState } from '../../lib/contracts';
 import { strings } from '../../lib/strings';
 import { isolate } from '../mods/helpers';
 import { RoomMessages, RoomStartButtons } from './RoomActions';
 import { RoomTile } from './RoomIcon';
+import { RoomState } from './RoomState';
 import { useRoomActions } from './useRoomActions';
 import { roomMods, roomOpen } from './useWorlds';
 import styles from './Worlds.module.css';
@@ -56,20 +56,16 @@ export function RoomRow({ room, local, state, active, cameFrom = false, onLocal,
         <span id={nameId} className={styles.rowName} dir="auto">
           {room.name}
         </span>
-        <Tag tone={now.open ? 'success' : now.restarting ? 'warning' : 'outline'}>
-          {now.open
-            ? single && !owner
-              ? t.solo.openWhile({ owner: isolate(room.ownerNick) })
-              : t.openNow({ online: now.online, max: room.maxPlayers })
-            : now.restarting
-              ? t.restartingNow
-              : now.sleeping
-                ? t.sleepingNow
-                : t.closedNow}
-        </Tag>
+        <RoomState
+          now={now}
+          max={room.maxPlayers}
+          openWords={
+            single && !owner ? t.solo.openWhile({ owner: isolate(room.ownerNick) }) : undefined
+          }
+        />
       </div>
-      {/* One quiet line of facts; only
-          whether it is open stays a tag. */}
+      {/* One quiet line of facts; whether
+          it is open stays beside the name. */}
       <span className={styles.rowMeta}>
         {[
           t.roomMeta({

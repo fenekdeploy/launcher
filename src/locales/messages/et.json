@@ -1251,7 +1251,7 @@
           "waiting": "Variantide väljamõtlemine…",
           "failed": "Variante ei õnnestunud luua. Proovi uuesti või vali „Juhuslik”.",
           "limit": "Tänased kirjeldused on otsas. „Juhuslik” ja „Osade kaupa” on piiranguta.",
-          "empty": "Kirjelda välimust või vajuta „Juhuslik” ja variandid ilmuvad siia.",
+          "empty": "Kirjeldage välimust või vajutage „Juhuslik” ja variandid ilmuvad siia.",
           "results": "Tulemused",
           "resultsHint": "Selga proovimiseks vajuta variandile",
           "variant": "Variant {n}",
@@ -1500,12 +1500,12 @@
           "tone": "toon {n}",
           "drawFailed": "Variante ei õnnestunud joonistada. Proovi uuesti.",
           "newAccount": "Välimust saab sõnadega kirjeldada päev pärast registreerimist või kohe pärast e-posti aadressi kinnitamist. „Juhuslik” ja „Osade kaupa” töötavad juba praegu.",
-          "rateLimited": "Selles tunnis on liiga palju kirjeldusi. Oota veidi või vali „Juhuslik”.",
+          "rateLimited": "Viimase tunni jooksul on kasutatud liiga palju kirjeldusi. Oodake veidi või valige „Juhuslik”.",
           "busy": "Praegu on palju kasutajaid. Proovi minuti pärast uuesti.",
           "refused": "Seda kirjeldust ei saanud kasutada. Kirjelda tegelast teisiti, ilma päris inimeste nimede ja teiste teoste tegelasteta.",
           "onlySkin": "Kirjelduste järgi saab praegu luua vaid välimusi. Keebid ja komplektid lisanduvad hiljem.",
           "wordsElsewhere": "Välimust saad sõnadega kirjeldada käivitajas. Siin pannakse välimused meie osadest kokku otse brauseris.",
-          "emptyNoWords": "Vajuta „Juhuslik” ja variandid ilmuvad siia.",
+          "emptyNoWords": "Vajutage „Juhuslik” ja variandid ilmuvad siia.",
           "similarTried": "Selle sarnased",
           "earlier": "Varasemad",
           "earlierPick": "Too tagasi varasem variant {n}",
@@ -1515,7 +1515,74 @@
           "redo": "Tee uuesti",
           "shade": "Küllastus ja heledus",
           "hue": "Värvitoon",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Kirjeldage riideid, soengut ja aksessuaare võimalikult täpselt — nii tuleb välimus just selline, nagu soovite.",
+          "describeCape": "Kirjeldage keepi sõnadega",
+          "describeCapePlaceholder": "Pange kirja soovitud värvid, sümbol või meeleolu — selged detailid muudavad keebi ilmekamaks.",
+          "describeSet": "Kirjeldage välimust ja keepi sõnadega",
+          "describeSetPlaceholder": "Kirjeldage riietust, värve ja keebi sümbolit — loome kokku sobiva välimuse ja keebi.",
+          "capeExample1": "öine taevas kuldse kuusirbiga",
+          "capeExample2": "erepunane rüütlilipp mõõgaga",
+          "capeExample3": "jääsinine keep lumehelbega",
+          "capeExample4": "tume keep neoonlainega",
+          "setExample1": "smaragdroheline rüütel ja kilbiga keep",
+          "setExample2": "tähemaag tumesinise keebiga",
+          "setExample3": "sügisene rebane lehemustriga keebiga",
+          "setExample4": "valge-kuldne küberpiloot",
+          "skinAnimation": "Välimuse animatsioon",
+          "capeAnimation": "Keebi animatsioon",
+          "capeAnimations": {
+            "none": "Puudub",
+            "twinkle": "Sädelus",
+            "shine": "Helk",
+            "flame": "Leek",
+            "wave": "Laine",
+            "pulse": "Pulseerimine"
+          },
+          "modOnlyCape": "HD-kvaliteeti ja keebi animatsiooni näevad käivitaja modiga mängijad. Teised näevad seda keepi 64-pikslisena ja liikumatult.",
+          "modOnlySet": "HD-kvaliteeti ja animatsiooni näevad käivitaja modiga mängijad. Teised näevad välimust ja keepi 64-pikslisena ja liikumatult.",
+          "emptyCape": "Kirjeldage keepi või vajutage „Juhuslik“ — variandid ilmuvad siia.",
+          "emptySet": "Kirjeldage välimust ja keepi või vajutage „Juhuslik“ — sobivad komplektid ilmuvad siia.",
+          "matchCape": "Leia sobiv keep",
+          "partTarget": "Muudetav osa",
+          "tryingCapeText": "Salvestage keep hilisemaks või pange kohe selga. Mõlemal juhul laaditakse keep üles.",
+          "tryingSetText": "Salvestage paar komplektina või võtke mõlemad kohe kasutusele. Mõlemal juhul laaditakse välimus ja keep üles.",
+          "defaultCapeName": "Minu keep",
+          "defaultSetName": "Minu komplekt",
+          "capeSections": {
+            "cloth": "Kangas",
+            "emblem": "Embleem",
+            "finish": "Viimistlus"
+          },
+          "capeGroups": {
+            "background": "Muster",
+            "layer0": "Esimene kujund",
+            "layer1": "Teine kujund",
+            "emblem": "Embleem",
+            "place": "Asukoht",
+            "border": "Raam",
+            "light": "Varjutus",
+            "outline": "Embleemi kontuur"
+          },
+          "capeColors": {
+            "main": "Kangas",
+            "second": "Muster",
+            "trim": "Raam",
+            "mark": "Embleem"
+          },
+          "capePlaces": {
+            "top": "Ülal",
+            "middle": "Keskel",
+            "bottom": "All"
+          },
+          "capeLights": {
+            "0": "Tasane",
+            "1": "Pehme",
+            "2": "Keskmine",
+            "3": "Sügav"
+          },
+          "capeOutlineOn": "Sees",
+          "capeOutlineOff": "Väljas"
         },
         "editor": {
           "title": "Välimuse redaktor",
@@ -1690,7 +1757,7 @@
           "worn": "Minecraftis selga pandud. Seda näevad kõik mängijad igas serveris.",
           "wornOn": "Minecraftis kontol {name} selga pandud. Seda näevad kõik mängijad igas serveris.",
           "wornEverywhere": "Seljas nii käivitajas kui ka Minecraftis.",
-          "smaller": "Minecraft kasutab 64 × 64 välimusi, seega saadetakse sinna esimese kaadri koopia.",
+          "smaller": "Minecraft lubab ainult 64 × 64 välimusi, seega saadetakse sinna esimese kaadri vähendatud koopia.",
           "account": "Microsofti konto",
           "skin": "Välimus",
           "now": "Praegu Minecraftis",
@@ -1707,13 +1774,13 @@
           "historyHint": "Selles arvutis hoitakse alles viimased 10 välimust, mida see konto Minecraftis kandis.",
           "changed": "Välimust muudeti lehel minecraft.net või teises käivitajas.",
           "changedOk": "Selge",
-          "noAccount": "Et kasutada välimusi Minecraftis endas, lisa jaotises „Kontod” Microsofti konto, millel on Minecraft.",
+          "noAccount": "Et kasutada välimusi Minecraftis endas, lisage jaotises „Kontod” Microsofti konto, millel on Minecraft.",
           "loading": "Päring Minecraftile…",
           "retry": "Proovi uuesti",
           "separate": "Käivitaja ja Minecrafti välimused on eraldi: esimest näevad käivitaja modiga mängijad, teist näevad kõik.",
           "problems": {
             "no_account": "Seda Microsofti kontot pole enam käivitajas.",
-            "sign_in": "Logi jaotises „Kontod” uuesti oma Microsofti kontole sisse.",
+            "sign_in": "Logige jaotises „Kontod” uuesti oma Microsofti kontole sisse.",
             "network": "Minecrafti teenustega ei saa ühendust. Kontrolli ühendust ja proovi uuesti.",
             "no_minecraft": "Sellel Microsofti kontol pole Minecrafti.",
             "rate_limited": "Liiga palju katseid. Proovi minuti pärast uuesti.",
@@ -1934,7 +2001,6 @@
         "create": "Loo ja laadi alla",
         "creating": "Loomine…",
         "allSettings": "Kõik seaded",
-        "quickTitle": "Või ilma seadeteta",
         "latest": "Minecraft {version}",
         "latestText": "Uusim väljalaskeversioon, ilma modideta",
         "play": "Mängi",
@@ -2329,7 +2395,9 @@
           "elsewhere": "Mängi teises paigalduses",
           "delete": "Kustuta",
           "rename": "Nimeta ümber",
-          "datapacks": "Andmepakid"
+          "datapacks": "Andmepakid",
+          "syncOff": "Ainult selles seadmes",
+          "syncOn": "Sünkrooni uuesti"
         },
         "copyName": "{name} (koopia)",
         "copied": "Koopia „{name}” on valmis.",
@@ -2370,7 +2438,7 @@
           "close": "Sulge"
         },
         "remove": {
-          "title": "Kustuta „{name}”?",
+          "title": "Kas kustutada maailm „{name}”?",
           "body": "Käivitaja teeb maailmast esmalt varukoopia. Saad maailma taastada kohe või 7 päeva jooksul jaotisest „Varukoopiad”.",
           "confirm": "Kustuta",
           "cancel": "Loobu",
@@ -2431,7 +2499,17 @@
             "fireSpread": "Tuli levib",
             "immediateRespawn": "Kohene taassünd"
           }
-        }
+        },
+        "sync": {
+          "cloud": "pilves",
+          "sending": "saatmisel",
+          "waiting": "ootab saatmist",
+          "hereOnly": "ainult selles seadmes",
+          "copy": "koopia seadmest {device}",
+          "copyElsewhere": "koopia teisest seadmest"
+        },
+        "syncOff": "„{name}“ jääb ainult sellesse seadmesse. Pilves olev koopia jääb alles.",
+        "syncOn": "„{name}“ sünkroonitakse jälle."
       },
       "graphicsByPack": "Modipaki autori määratud",
       "addNote": "Lisa märge",
@@ -3082,8 +3160,8 @@
       "addBody": "Steami mängukogus ilmub jaotisse „Non-Steam” kaanepildiga paan. See käivitab kohe mängu. Kui sulged mängu, sulgub ka käivitaja.",
       "addLauncherBody": "Steami mängukogus ilmub jaotisse „Non-Steam” kaanepildiga paan. See avab käivitaja, mida saad kohe mängupuldiga juhtida.",
       "removeBody": "Eemaldatakse ainult paan ja selle kaanepilt. Paigaldus jääb alles.",
-      "steamOpen": "Steam on avatud. Loendi salvestamiseks sulgub Steam mõneks sekundiks ja avaneb siis ise uuesti.",
-      "steamOpenMac": "Sulge esmalt Steam: avatuna kirjutab see oma loendi üle.",
+      "steamOpen": "Steam taaskäivitub korraks, et mängukogu uuendada.",
+      "steamOpenMac": "Sulgege esmalt Steam, muidu muudatused ei salvestu.",
       "closeAndAdd": "Sulge Steam ja lisa",
       "closeAndRemove": "Sulge Steam ja eemalda",
       "working": "Lisamine…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "Ilmub esimese aruandega",
       "newInstallId": "Loo uus ID",
       "newInstallIdHint": "See juhuslik ID seob sama arvuti aruanded. Uue ID-ga algab aruannete ajalugu otsast peale.",
+      "worldsRelayOnly": "Ühendu ainult vahendusserveri kaudu",
+      "worldsRelayOnlyHint": "Teised mängijad ei näe sinu arvuti aadressi. Vahendusserver (meie enda server) näeb mõlema arvuti aadressi ja edastatud andmete hulka, kuid mitte mängu ennast, sest mänguandmed on krüpteeritud. Mäng võib rohkem läägida. Muudatus jõustub järgmisel korral, kui avad maailma või liitud maailmaga.",
       "discordTitle": "Discordi olek",
       "discord": "Näita mängu Discordis",
       "discordHint": "Mängimise ajal näevad su Discordi sõbrad Minecrafti versiooni, mängitud aega ja nuppu „Laadi käivitaja alla“. Discord saab need andmed otse sinu arvutist, meie serveritesse midagi ei saadeta.",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "Privaatsusseaded"
       },
       "discordAdvancement": "Näita viimast edusammu",
-      "discordAdvancementHint": "Pärast edusammu saamist ilmub sinu olekus mängu alla 10 minutiks rida, näiteks „Viimane: Teemandid!“."
+      "discordAdvancementHint": "Pärast edusammu saamist ilmub sinu olekus mängu alla 10 minutiks rida, näiteks „Viimane: Teemandid!“.",
+      "worldsTitle": "Maailmad sõpradega"
     },
     "storage": {
       "issuesTitle": "Salvestusruumi teated"
@@ -5371,7 +5452,6 @@
         "title": "„{room}” on avatud",
         "players": "{count, plural, =0 {Keegi veel ei mängi} one {# mängija: {names}} other {# mängijat: {names}}}",
         "health": "{tps} TPS, {ms} ms tiki kohta",
-        "memory": "Serveri mälu: {used} (maailmale eraldatud {max})",
         "behind": "{count, plural, one {Server jäi viimase 10 minuti jooksul # korra maha} other {Server jäi viimase 10 minuti jooksul # korda maha}}",
         "phases": {
           "starting": "Käivitub",
@@ -5415,7 +5495,8 @@
           "restored": "Maailm on varukoopiast taastatud. Uuesti avamiseks vajuta „Mängi”.",
           "disabled": "Mod „{mod}” on serveris välja lülitatud. Maailma uuesti avamiseks vajuta „Mängi”.",
           "sent": "Aruanne on saadetud. Aitäh!"
-        }
+        },
+        "memory": "Mälu: {used} / {max}"
       },
       "guest": {
         "title": "Toas „{room}“",
@@ -5495,13 +5576,11 @@
         "fromInstallation": "{version}, paigaldusest",
         "noVersion": "Paigaldus puudub",
         "modSource": "{name} · {game}",
-        "modsNote": "Maailm kasutab selle paigalduse mode ja nende seadeid. Server käivitab ainult talle vajalikud modid. Ainult mängukliendile mõeldud modid, näiteks Sodium, jäävad välja. Kõik modid peavad olema kataloogis.",
         "version": "Minecrafti versioon",
         "snapshots": "Näita katsetusversioone",
         "snapshotsNote": "Katsetusversioonid on testimiseks: need muutuvad iga nädal ja võivad maailma kahjustada. Katsetusversioonis loodud maailm ei avane vanemas versioonis ning sõpradel peab olema täpselt sama katsetusversioon.",
         "special": "Näita eriversioone",
         "specialGroup": "Eriversioonid",
-        "specialNote": "Eriversioone pole Mojangi loendis. Nende hulka kuuluvad aprillinaljaversioonid, Combat Test, eksperimentaalsed katsetusversioonid ja varajased arendusversioonid. Käivitaja laadib need alla oma serverist. Sellises versioonis loodud maailm avaneb ainult samas versioonis ning sõpradel peab olema täpselt sama versioon.",
         "gameMode": "Mängurežiim",
         "modes": {
           "survival": "Ellujäämine",
@@ -5530,7 +5609,10 @@
         "eula": "Nõustun Minecrafti EULA-ga",
         "submit": "Loo",
         "creating": "Loomine…",
-        "keptHint": "Maailm salvestatakse sellesse arvutisse. Sõbrad saavad liituda seni, kuni maailm on selles käivitajas avatud."
+        "keptHint": "Maailm salvestatakse sellesse arvutisse. Sõbrad saavad liituda seni, kuni maailm on selles käivitajas avatud.",
+        "moreSettings": "Veel seadeid",
+        "modsNote": "Maailm kasutab selle paigalduse mode koos nende seadetega.",
+        "specialNote": "Eriversioonid on ebatavalised Minecrafti väljalasked, näiteks aprillinaljaversioonid. Sõpradel peab olema täpselt sama versioon."
       },
       "code": {
         "label": "Kutsekood või -link",
@@ -5650,14 +5732,6 @@
         "added": "Lisatud {date}",
         "revoke": "Logi välja",
         "confirm": "Kas logida arvutis {name} välja?"
-      },
-      "privacy": {
-        "title": "Privaatsus",
-        "short": "Ainult vahendusserveri kaudu: sõbrad ei näe sinu arvuti aadressi.",
-        "more": "Rohkem",
-        "less": "Vähem",
-        "relayOnly": "Ühendu ainult vahendusserveri kaudu",
-        "relayOnlyHint": "Teised mängijad ei näe sinu arvuti aadressi. Vahendusserver (meie enda server) näeb mõlema arvuti aadressi ja edastatud andmete hulka, kuid mitte mängu ennast, sest mänguandmed on krüpteeritud. Mäng võib rohkem läägida. Muudatus jõustub järgmisel korral, kui avad maailma või liitud maailmaga."
       },
       "state": {
         "label": "Maailma olek"
@@ -5915,7 +5989,9 @@
         "phoneLimit": "Korraga kuni {count, plural, one {# sõber} other {# sõpra}}: telefon jooksutab nii maailma kui ka sinu mängu, mistõttu kuumeneb see rohkem ja aku tühjeneb kiiremini.",
         "phoneWeakTitle": "See telefon ei jaksa sõpradele maailma käitada",
         "phoneWeakHint": "Server ja mäng töötavad selles telefonis koos liiga aeglaselt. Sõbrad saavad sind hoopis oma maailma kutsuda."
-      }
+      },
+      "openCount": "Avatud · {online}/{max}",
+      "playingCount": "{online}/{max}"
     },
     "advancements": {
       "title": "Edusammud",
@@ -6651,7 +6727,6 @@
       "readyBody": "Uuendus on alla laaditud ja kontrollitud. See paigaldatakse käivitaja sulgemisel. Paigaldamiseks võid käivitaja ka kohe taaskäivitada.",
       "readyShort": "Alla laaditud. Paigaldatakse käivitaja sulgemisel.",
       "restartNow": "Taaskäivita kohe",
-      "readyBodyPhone": "Uuendus on alla laaditud ja kontrollitud. Vajuta „Paigalda“. Android palub paigaldamise kinnitada ning esimesel korral ka lubada käivitajal rakendusi paigaldada.",
       "readyShortPhone": "Alla laaditud. Paigaldamiseks vajuta „Paigalda“.",
       "install": "Paigalda",
       "later": "Käivitaja sulgemisel",
@@ -6686,7 +6761,8 @@
           "available": "Versioon {version} on saadaval.",
           "downloading": "Versiooni {version} allalaadimine…",
           "ready": "Versioon {version} on alla laaditud ja paigaldatakse käivitaja sulgemisel.",
-          "failed": "Viimase uuenduse paigaldamine nurjus."
+          "failed": "Viimase uuenduse paigaldamine nurjus.",
+          "readyPhone": "Versioon {version} on alla laaditud. Paigaldamiseks vajutage „Paigalda“."
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "Versioon {failed} ei käivitunud korralikult, seega läks käivitaja tagasi versioonile {version}. Sinu seaded on samad mis enne uuendamist. Versiooni {failed} enam ei paigaldata, kuid parandatud versioon paigaldatakse.",
       "notesLead": "Mida uut:",
-      "notesLabel": "Mida uut on selles versioonis"
+      "notesLabel": "Mida uut on selles versioonis",
+      "availableBodyPhone": "Laadige see kohe alla ja vajutage siis „Paigalda“.",
+      "sheet": {
+        "title": "Versioon {version} on väljas",
+        "help": "Android kontrollib, et uuendus pärineb tõesti meilt, ja palub paigaldamise kinnitada. Teie paigaldused, maailmad ja sätted jäävad samaks.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "alla laaditud",
+        "update": "Uuenda",
+        "later": "Hiljem",
+        "hide": "Peida",
+        "downloadingOf": "Allalaadimine… {done} / {total}",
+        "allowTitle": "Lubage paigaldamine",
+        "allowSwitch": "Luba sellest allikast",
+        "allowBody": "Android küsib seda ainult ühe korra. Lülitage lüliti sisse ja tulge tagasi. Uuendamine jätkub automaatselt.",
+        "openSettings": "Ava sätted"
+      }
     },
     "downloads": {
       "title": "Allalaadimised",
@@ -8332,23 +8423,57 @@
       "cloudWorlds": "Maailmad",
       "cloudFolder": "Maailmu hoitakse sinu OneDrive’i kaustas „Rakendused/{app}“. Käivitaja ei näe sinu teisi faile.",
       "pickTitle": "Kus maailmu hoida",
-      "pickText": "Avaneb brauser. Käivitaja küsib juurdepääsu ainult oma kaustale, mitte kõigile sinu failidele.",
-      "pickOneDriveHint": "Sinu Microsofti konto, sama mis Minecraftis. 5 GB tasuta",
       "pickGoogle": "Google Drive",
-      "pickGoogleHint": "Peagi saadaval. Sinu Google’i konto, nagu Android-telefonis. 15 GB tasuta kõigi Google’i teenuste peale kokku",
       "pickNone": "Ilma pilveta",
       "pickNoneHint": "Igale seadmele jäävad oma maailmad",
-      "connect": "Ühenda",
       "done": "Valmis",
-      "waitTitle": "Logi brauseris sisse",
-      "waitText": "Logi oma Microsofti kontole sisse ja luba käivitajale juurdepääs selle kaustale. See aken sulgub ise.",
-      "reopen": "Ava brauser uuesti",
+      "cloudFolderGoogle": "Maailmu hoitakse käivitaja peidetud kaustas sinu Google Drive’is. Käivitaja teisi faile ei näe.",
       "cloudProblem": {
-        "declined": "OneDrive’i ei ühendatud, sest brauseris ei antud juurdepääsuluba.",
-        "unavailable": "See käivitaja versioon ei saa OneDrive’iga ühendust luua.",
-        "later": "Microsoft ei vastanud. Proovi veidi hiljem uuesti.",
-        "cloud_signed_out": "Ühenda OneDrive uuesti, et maailmade sünkroonimine jätkuks.",
-        "cloud_full": "Sinu OneDrive on täis. Vabasta seal ruumi ja maailmu sünkroonitakse jälle."
+        "declined": "{cloud} jäi ühendamata, sest brauseris ei antud juurdepääsuluba.",
+        "unavailable": "See käivitaja versioon ei saa pilvega {cloud} ühendust luua.",
+        "later": "{cloud} ei vasta. Proovige veidi hiljem uuesti.",
+        "cloud_signed_out": "Maailmade sünkroonimise jätkamiseks ühendage {cloud} uuesti.",
+        "cloud_full": "Pilves {cloud} on ruum otsas. Vabastage seal ruumi, et maailmu saaks jälle sünkroonida.",
+        "in_onedrive": "Teie maailmad on OneDrive’is. Nende sünkroonimiseks ühendage OneDrive ka selles seadmes.",
+        "in_google": "Teie maailmad on Google Drive’is. Nende sünkroonimiseks ühendage Google Drive ka selles seadmes."
+      },
+      "pickText": "Käivitaja näeb pilves ainult oma kausta, mitte teie teisi faile.",
+      "pickOneDriveAccount": "Teie Microsofti konto, nagu Minecraftis",
+      "pickOneDriveFree": "5 GB tasuta",
+      "pickGoogleAccount": "Teie Google’i konto, nagu Androidi telefonis",
+      "pickGoogleFree": "15 GB tasuta",
+      "connectTo": "Ühenda {cloud}",
+      "waitTitle": "Logige pilve {cloud} sisse",
+      "waitSignIn": "Logige brauseris oma {account} kontole sisse",
+      "waitAllow": "Lubage käivitajal oma kausta kasutada",
+      "waitClose": "Kui kõik on valmis, sulgub see aken ise.",
+      "reopen": "Ava uuesti",
+      "cloudList": "Maailmad pilves",
+      "cloudFrom": "seadmest {device}",
+      "cloudBring": "Laadi alla",
+      "cloudHere": "Selles seadmes",
+      "moveTo": "Teisalda pilve {cloud}",
+      "moveTitle": "Kas teisaldada maailmad pilve {cloud}?",
+      "moveFacts": "{count, plural, one {# maailm} other {# maailma}} · {size}",
+      "moveSignIn": "Logige brauseris pilve {from} sisse",
+      "moveWorlds": "Teie maailmad teisaldatakse pilve {cloud}",
+      "moveDevices": "Logige ka teistes seadmetes pilve {cloud} sisse",
+      "moveKeeps": "Pilves {from} olevad koopiad jäävad alles, kuni te need kustutate.",
+      "moveWaitTitle": "Logige pilve {from} sisse",
+      "moveWait": "Brauser on juba avatud. Kui olete sisse loginud, jätkab käivitaja ise.",
+      "moveRunningTitle": "Maailmade teisaldamine",
+      "moveCount": "{done} / {count}",
+      "moveEmpty": "Maailmu veel pole",
+      "moveDoneTitle": "Valmis",
+      "moveDone": "{count, plural, one {# maailm on nüüd pilves {cloud}.} other {# maailma on nüüd pilves {cloud}.}}",
+      "moveHide": "Peida",
+      "moveClose": "Valmis",
+      "move": "Teisalda",
+      "moveShow": "Maailmade teisaldamine · {percent}%",
+      "transfer": {
+        "up": "Maailmade saatmine pilve {cloud}",
+        "down": "Maailmade allalaadimine pilvest {cloud}",
+        "move": "Maailmade teisaldamine pilve {cloud}"
       }
     },
     "helpTip": "Selgitus",
@@ -8922,7 +9047,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "Üks neist modirühmadest pole veel selle Minecrafti versiooni jaoks valmis. Vali teine.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "Üht neist modidest pole enam kataloogis. Proovi hiljem uuesti või vali teised modirühmad.",
     "One of the file names in this installation isn’t allowed.": "Üks selle paigalduse failinimedest pole lubatud.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "OneDrive jäi ühendamata: sisselogimine lükati tagasi.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Omavahel saab asendada ainult Forge'i ja Cleanroomi Minecraft 1.12.2 puhul või Forge'i koos lwjgl3ify-ga ja ilma selleta Minecraft 1.7.10 puhul.",
     "You can only make a new installation from a backup of a whole installation.": "Uue paigalduse saab luua ainult terve paigalduse varukoopiast.",
     "Only phones have their own Java versions.": "Oma Java versioonid on ainult telefonil.",
@@ -9379,7 +9503,6 @@
     "This backup is too old to become a new installation.": "See varukoopia on uue paigalduse loomiseks liiga vana.",
     "This backup doesn’t exist anymore.": "Seda varukoopiat pole enam olemas.",
     "This block can’t be added to this installation.": "Seda modirühma ei saa sellesse paigaldusse lisada.",
-    "This build of the launcher can’t sign in to Microsoft.": "Selle käivitaja järguga ei saa Microsofti sisse logida.",
     "This change to your favourites can’t be made.": "Seda lemmikute muudatust ei saa teha.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "See lapsekonto tuleb lisada Microsofti pererühma või peab lapsevanem lubama võrgus mängimise.",
     "This code has expired. Show a new one on the computer.": "See kood ei kehti enam. Kuva arvutis uus kood.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "Varukoopia kirjutamine",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "See Java asub paigalduse kaustas, kus mäng saab selle asendada. Valige Java mõnest teisest asukohast.",
     "This Java wasn’t started.": "Seda Javat pole käivitatud.",
-    "Write a few words first.": "Kirjutage kõigepealt paar sõna."
+    "Write a few words first.": "Kirjutage kõigepealt paar sõna.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Pilvega ei saadud ühendust: sisselogimine lükati tagasi.",
+    "The cloud didn’t finish signing you in.": "Pilveteenusesse sisselogimine jäi pooleli.",
+    "This build of the launcher can’t connect this cloud.": "Selle käivitaja versiooniga ei saa seda pilveteenust ühendada.",
+    "Sync doesn’t know this world.": "Sünkroonimine ei tunne seda maailma."
   }
 }

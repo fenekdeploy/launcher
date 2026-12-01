@@ -1515,7 +1515,74 @@
           "redo": "Endurtaka",
           "shade": "Litmettun og birtustig",
           "hue": "Litblær",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Lýstu fötum, hári og fylgihlutum í smáatriðum — þá verður ásýndin eins og þú sérð hana fyrir þér.",
+          "describeCape": "Lýstu skikkjunni með orðum",
+          "describeCapePlaceholder": "Nefndu liti, tákn eða stemningu — skýr smáatriði gefa skikkjunni meiri svip.",
+          "describeSet": "Lýstu ásýndinni og skikkjunni með orðum",
+          "describeSetPlaceholder": "Lýstu klæðnaði, litum og tákni á skikkjuna svo ásýndin og skikkjan passi saman.",
+          "capeExample1": "næturhiminn með gylltum hálfmána",
+          "capeExample2": "skarlatsrauður riddarafáni með sverði",
+          "capeExample3": "ísblá skikkja með snjókorni",
+          "capeExample4": "dökk skikkja með neonbylgjum",
+          "setExample1": "smaragðsgrænn riddari með skjöld á skikkjunni",
+          "setExample2": "stjörnutöframaður í dökkblárri skikkju",
+          "setExample3": "refur í haustlitum með laufblað á skikkjunni",
+          "setExample4": "hvítur og gylltur netflugmaður",
+          "skinAnimation": "Hreyfing ásýndar",
+          "capeAnimation": "Hreyfing skikkju",
+          "capeAnimations": {
+            "none": "Engin",
+            "twinkle": "Tindur",
+            "shine": "Glampi",
+            "flame": "Logi",
+            "wave": "Bylgja",
+            "pulse": "Sláttur"
+          },
+          "modOnlyCape": "Spilarar með mod ræsiforritsins sjá skikkjuna í HD og á hreyfingu. Aðrir sjá hana í 64 án hreyfingar.",
+          "modOnlySet": "Spilarar með mod ræsiforritsins sjá ásýndina og skikkjuna í HD og á hreyfingu. Aðrir sjá þær í 64 án hreyfingar.",
+          "emptyCape": "Lýstu skikkju eða ýttu á „Af handahófi“. Þá birtast tillögur hér.",
+          "emptySet": "Lýstu ásýnd og skikkju eða ýttu á „Af handahófi“. Þá birtast samstæð pör hér.",
+          "matchCape": "Finna skikkju við",
+          "partTarget": "Í breytingu",
+          "tryingCapeText": "Vistaðu skikkjuna til að eiga hana eða settu hana strax á þig. Í báðum tilvikum er henni hlaðið upp.",
+          "tryingSetText": "Vistaðu parið sem sett eða settu bæði strax á þig. Í báðum tilvikum er ásýndinni og skikkjunni hlaðið upp.",
+          "defaultCapeName": "Skikkjan mín",
+          "defaultSetName": "Settið mitt",
+          "capeSections": {
+            "cloth": "Efni",
+            "emblem": "Tákn",
+            "finish": "Frágangur"
+          },
+          "capeGroups": {
+            "background": "Mynstur",
+            "layer0": "Fyrra form",
+            "layer1": "Seinna form",
+            "emblem": "Tákn",
+            "place": "Staðsetning",
+            "border": "Rammi",
+            "light": "Skygging",
+            "outline": "Útlína tákns"
+          },
+          "capeColors": {
+            "main": "Efni",
+            "second": "Mynstur",
+            "trim": "Rammi",
+            "mark": "Tákn"
+          },
+          "capePlaces": {
+            "top": "Efst",
+            "middle": "Í miðju",
+            "bottom": "Neðst"
+          },
+          "capeLights": {
+            "0": "Flöt",
+            "1": "Mjúk",
+            "2": "Miðlungs",
+            "3": "Djúp"
+          },
+          "capeOutlineOn": "Á",
+          "capeOutlineOff": "Af"
         },
         "editor": {
           "title": "Ásýndaritill",
@@ -1690,7 +1757,7 @@
           "worn": "Ásýndin er nú í notkun í Minecraft. Allir spilarar sjá hana á öllum netþjónum.",
           "wornOn": "Ásýndin er nú í notkun í Minecraft á aðganginum {name}. Allir spilarar sjá hana á öllum netþjónum.",
           "wornEverywhere": "Ásýndin er nú í notkun í ræsiforritinu og Minecraft.",
-          "smaller": "Minecraft notar 64 × 64 ásýndir, svo afrit af fyrsta rammanum verður sent þangað.",
+          "smaller": "Minecraft tekur aðeins við 64 × 64 ásýndum, svo minnkað afrit af fyrsta rammanum verður sent þangað.",
           "account": "Microsoft-aðgangur",
           "skin": "Ásýnd",
           "now": "Núna í Minecraft",
@@ -1934,7 +2001,6 @@
         "create": "Búa til og sækja",
         "creating": "Bý til…",
         "allSettings": "Allar stillingar",
-        "quickTitle": "Eða án stillinga",
         "latest": "Minecraft {version}",
         "latestText": "Nýjasta útgáfan, engin mod",
         "play": "Spila",
@@ -2329,7 +2395,9 @@
           "elsewhere": "Spila í annarri uppsetningu",
           "delete": "Eyða",
           "rename": "Endurnefna",
-          "datapacks": "Gagnapakkar"
+          "datapacks": "Gagnapakkar",
+          "syncOff": "Geyma aðeins á þessu tæki",
+          "syncOn": "Samstilla aftur"
         },
         "copyName": "{name} (afrit)",
         "copied": "Afritið „{name}“ er tilbúið.",
@@ -2431,7 +2499,17 @@
             "fireSpread": "Eldur breiðist út",
             "immediateRespawn": "Endurlífgast strax"
           }
-        }
+        },
+        "sync": {
+          "cloud": "í skýinu",
+          "sending": "í sendingu",
+          "waiting": "bíður sendingar",
+          "hereOnly": "aðeins á þessu tæki",
+          "copy": "afrit frá {device}",
+          "copyElsewhere": "afrit frá öðru tæki"
+        },
+        "syncOff": "„{name}“ er nú aðeins geymt á þessu tæki. Afritið í skýinu verður áfram þar.",
+        "syncOn": "„{name}“ samstillist aftur."
       },
       "graphicsByPack": "Ákveðið af höfundi modpakkans",
       "addNote": "Bæta við glósu",
@@ -3082,8 +3160,8 @@
       "addBody": "Flís með forsíðumynd birtist í Steam-safninu þínu undir „Non-Steam“. Hún ræsir leikinn beint og þegar þú lokar leiknum lokast ræsiforritið líka.",
       "addLauncherBody": "Flís með forsíðumynd birtist í Steam-safninu þínu undir „Non-Steam“. Hún opnar ræsiforritið sem þú getur stjórnað með leikjastýringu.",
       "removeBody": "Aðeins flísin og forsíðumyndin hennar verða fjarlægðar. Uppsetningin verður áfram til staðar.",
-      "steamOpen": "Steam er opið. Til að vista breytinguna á listanum lokast Steam í nokkrar sekúndur og opnast svo aftur sjálfkrafa.",
-      "steamOpenMac": "Lokaðu Steam fyrst. Á meðan það er opið yfirskrifar það sinn eigin lista.",
+      "steamOpen": "Steam lokast í nokkrar sekúndur og opnast svo aftur sjálfkrafa til að uppfæra safnið þitt.",
+      "steamOpenMac": "Lokaðu Steam fyrst, annars vistast breytingin ekki.",
       "closeAndAdd": "Loka Steam og bæta við",
       "closeAndRemove": "Loka Steam og fjarlægja",
       "working": "Bæti við…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "Birtist með fyrstu skýrslunni þinni",
       "newInstallId": "Búa til nýtt auðkenni",
       "newInstallIdHint": "Þetta tilviljanakennda auðkenni tengir saman skýrslur úr sömu tölvu. Með nýju auðkenni byrja skýrslurnar þínar upp á nýtt.",
+      "worldsRelayOnly": "Tengjast aðeins um millilið",
+      "worldsRelayOnlyHint": "Aðrir spilarar sjá ekki vistfang tölvunnar þinnar. Milliliðurinn (okkar eigin netþjónn) sér vistföng beggja tölva og hversu mikið af gögnum fer í gegnum hann, en ekki sjálf leikgögnin, því þau eru dulkóðuð. Töf í leiknum gæti aukist. Þetta tekur gildi næst þegar þú opnar heim eða tengist heimi.",
       "discordTitle": "Discord-staða",
       "discord": "Sýna leikinn í Discord",
       "discordHint": "Á meðan þú spilar sjá vinir þínir á Discord útgáfu Minecraft, hve lengi þú hefur spilað og hnappinn „Sækja ræsiforritið“. Discord fær þetta beint úr tölvunni þinni, svo ekkert er sent til netþjónanna okkar.",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "Persónuverndarstillingar"
       },
       "discordAdvancement": "Sýna síðustu framfarir",
-      "discordAdvancementHint": "Þegar þú nærð framförum birtist lína eins og „Síðast: Demantar!“ undir leiknum í stöðunni þinni í 10 mínútur."
+      "discordAdvancementHint": "Þegar þú nærð framförum birtist lína eins og „Síðast: Demantar!“ undir leiknum í stöðunni þinni í 10 mínútur.",
+      "worldsTitle": "Heimar með vinum"
     },
     "storage": {
       "issuesTitle": "Tilkynningar um geymslu"
@@ -5371,7 +5452,6 @@
         "title": "{room} er opinn",
         "players": "{count, plural, =0 {Enginn er að spila enn} one {# spilari: {names}} other {# spilarar: {names}}}",
         "health": "{tps} TPS, {ms} ms á leikjatakt",
-        "memory": "Minni netþjóns: {used} (af {max} sem er úthlutað til heimsins)",
         "behind": "{count, plural, one {Netþjónninn dróst aftur úr # sinni síðustu 10 mínúturnar} other {Netþjónninn dróst aftur úr # sinnum síðustu 10 mínúturnar}}",
         "phases": {
           "starting": "Ræsist",
@@ -5415,7 +5495,8 @@
           "restored": "Heimurinn hefur verið endurheimtur úr afritinu. Ýttu á „Spila“ til að opna hann aftur.",
           "disabled": "Slökkt er á modinu „{mod}“ á netþjóninum. Ýttu á „Spila“ til að opna heiminn aftur.",
           "sent": "Skýrslan var send. Takk fyrir!"
-        }
+        },
+        "memory": "Minni: {used} af {max}"
       },
       "guest": {
         "title": "Í {room}",
@@ -5495,13 +5576,11 @@
         "fromInstallation": "{version}, úr uppsetningunni",
         "noVersion": "Engin uppsetning",
         "modSource": "{name} · {game}",
-        "modsNote": "Heimurinn notar modin og stillingar þeirra úr þessari uppsetningu. Netþjónninn keyrir aðeins þau mod sem hann þarf. Mod sem eru bara fyrir leikinn sjálfan, eins og Sodium, eru því ekki sett á hann. Öll mod verða að vera í modaskránni.",
         "version": "Minecraft-útgáfa",
         "snapshots": "Sýna tilraunaútgáfur",
         "snapshotsNote": "Tilraunaútgáfur eru til prófunar. Þær breytast í hverri viku og geta skemmt heiminn þinn. Heimur sem er búinn til í tilraunaútgáfu opnast ekki í eldri útgáfu og vinir þínir þurfa nákvæmlega sömu tilraunaútgáfu.",
         "special": "Sýna sérútgáfur",
         "specialGroup": "Sérútgáfur",
-        "specialNote": "Sérútgáfur eru ekki á lista Mojang. Þær eru meðal annars aprílgabbsútgáfur, Combat Test, sérstakar tilraunaútgáfur og frumútgáfur. Ræsiforritið sækir þær af eigin netþjóni. Heimur sem er búinn til í slíkri útgáfu opnast aðeins í henni og vinir þínir þurfa nákvæmlega sömu útgáfu.",
         "gameMode": "Leikhamur",
         "modes": {
           "survival": "Lifun",
@@ -5530,7 +5609,10 @@
         "eula": "Ég samþykki Minecraft EULA",
         "submit": "Búa til",
         "creating": "Bý til…",
-        "keptHint": "Heimurinn er geymdur á þessari tölvu. Vinir geta tengst honum á meðan hann er opinn í þessu ræsiforriti."
+        "keptHint": "Heimurinn er geymdur á þessari tölvu. Vinir geta tengst honum á meðan hann er opinn í þessu ræsiforriti.",
+        "moreSettings": "Fleiri stillingar",
+        "modsNote": "Heimurinn notar modin úr þessari uppsetningu og stillingarnar þeirra.",
+        "specialNote": "Sérútgáfur eru óvenjulegar útgáfur af Minecraft, til dæmis aprílgabbsútgáfur. Vinir þínir þurfa nákvæmlega sömu útgáfu."
       },
       "code": {
         "label": "Boðskóði eða hlekkur",
@@ -5650,14 +5732,6 @@
         "added": "Bætt við {date}",
         "revoke": "Skrá út",
         "confirm": "Skrá út á {name}?"
-      },
-      "privacy": {
-        "title": "Persónuvernd",
-        "short": "Aðeins um millilið: vinir sjá ekki vistfang tölvunnar þinnar.",
-        "more": "Meira",
-        "less": "Minna",
-        "relayOnly": "Tengjast aðeins um millilið",
-        "relayOnlyHint": "Aðrir spilarar sjá ekki vistfang tölvunnar þinnar. Milliliðurinn (okkar eigin netþjónn) sér vistföng beggja tölva og hversu mikið af gögnum fer í gegnum hann, en ekki sjálf leikgögnin, því þau eru dulkóðuð. Töf í leiknum gæti aukist. Þetta tekur gildi næst þegar þú opnar heim eða tengist heimi."
       },
       "state": {
         "label": "Staða heims"
@@ -5915,7 +5989,9 @@
         "phoneWeakTitle": "Þessi sími ræður ekki við heim fyrir vini",
         "phoneWeakHint": "Netþjónninn og leikurinn keyra of hægt saman á þessum síma. Vinir þínir geta boðið þér í sinn heim í staðinn.",
         "phoneLimit": "Allt að {count, plural, one {# vinur} other {# vinir}} í einu: síminn keyrir bæði heiminn og leikinn þinn, svo hann hitnar meira og rafhlaðan tæmist hraðar."
-      }
+      },
+      "openCount": "Opinn · {online} af {max}",
+      "playingCount": "{online} af {max}"
     },
     "advancements": {
       "title": "Afrek",
@@ -6359,7 +6435,7 @@
           "vk": "VK",
           "qr": "QR-kóði",
           "link": "Tengill án merkis",
-          "catalog": "Netþjónaskrá ræsiforrits",
+          "catalog": "Netþjónaskrá ræsiforritsins",
           "shortcut": "Flýtileið",
           "friend": "Boð frá vini",
           "none": "Síða án merkis"
@@ -6651,7 +6727,6 @@
       "readyBody": "Uppfærslan hefur verið sótt og yfirfarin. Hún verður sett upp þegar þú lokar ræsiforritinu. Þú getur líka endurræst það núna til að setja hana upp.",
       "readyShort": "Niðurhali lokið. Verður sett upp þegar þú lokar ræsiforritinu.",
       "restartNow": "Endurræsa núna",
-      "readyBodyPhone": "Uppfærslan hefur verið sótt og yfirfarin. Ýttu á „Setja upp“. Android biður þig um að staðfesta uppsetninguna. Í fyrsta sinn þarftu líka að leyfa ræsiforritinu að setja upp öpp.",
       "readyShortPhone": "Niðurhali lokið. Verður sett upp þegar þú ýtir á „Setja upp“.",
       "install": "Setja upp",
       "later": "Þegar ræsiforritinu er lokað",
@@ -6686,7 +6761,8 @@
           "available": "Útgáfa {version} er tiltæk.",
           "downloading": "Sæki útgáfu {version}…",
           "ready": "Útgáfa {version} hefur verið sótt og verður sett upp þegar þú lokar ræsiforritinu.",
-          "failed": "Ekki tókst að setja upp síðustu uppfærslu."
+          "failed": "Ekki tókst að setja upp síðustu uppfærslu.",
+          "readyPhone": "Útgáfa {version} hefur verið sótt. Ýttu á „Setja upp“ til að setja hana upp."
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "Útgáfa {failed} ræstist ekki rétt, svo ræsiforritið fór aftur í útgáfu {version}. Stillingarnar þínar eru eins og fyrir uppfærsluna. Útgáfa {failed} verður ekki sett upp aftur, en leiðrétt útgáfa verður sett upp.",
       "notesLead": "Nýtt:",
-      "notesLabel": "Nýtt í þessari útgáfu"
+      "notesLabel": "Nýtt í þessari útgáfu",
+      "availableBodyPhone": "Sæktu uppfærsluna núna og ýttu svo á „Setja upp“.",
+      "sheet": {
+        "title": "Útgáfa {version} er komin út",
+        "help": "Android athugar hvort uppfærslan sé í raun frá okkur og biður þig um að staðfesta uppsetninguna. Uppsetningar, heimar og stillingar haldast óbreyttar.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "niðurhali lokið",
+        "update": "Uppfæra",
+        "later": "Seinna",
+        "hide": "Fela",
+        "downloadingOf": "Sæki… {done} af {total}",
+        "allowTitle": "Leyfa uppsetningu",
+        "allowSwitch": "Leyfa frá þessum uppruna",
+        "allowBody": "Android spyr aðeins einu sinni um þetta. Kveiktu á rofanum og farðu svo til baka. Uppfærslan heldur áfram sjálfkrafa.",
+        "openSettings": "Opna stillingar"
+      }
     },
     "downloads": {
       "title": "Niðurhal",
@@ -8332,23 +8423,57 @@
       "cloudWorlds": "Heimar",
       "cloudFolder": "Heimar eru geymdir í möppunni „Apps/{app}“ á OneDrive hjá þér. Ræsiforritið sér ekki aðrar skrár hjá þér.",
       "pickTitle": "Hvar á að geyma heima?",
-      "pickText": "Vafri opnast. Ræsiforritið biður aðeins um aðgang að eigin möppu, ekki öllum skránum þínum.",
-      "pickOneDriveHint": "Microsoft-aðgangurinn þinn, sá sami og fyrir Minecraft. 5 GB ókeypis",
       "pickGoogle": "Google Drive",
-      "pickGoogleHint": "Væntanlegt. Google-aðgangurinn þinn, eins og á Android-síma. 15 GB ókeypis fyrir alla þjónustu Google samanlagt",
       "pickNone": "Ekkert ský",
       "pickNoneHint": "Hvert tæki geymir sína eigin heima",
-      "connect": "Tengja",
       "done": "Lokið",
-      "waitTitle": "Skráðu þig inn í vafranum",
-      "waitText": "Skráðu þig inn á Microsoft-aðganginn þinn og leyfðu ræsiforritinu aðgang að möppunni sinni. Þessi gluggi lokast sjálfkrafa.",
-      "reopen": "Opna vafrann aftur",
+      "cloudFolderGoogle": "Heimar eru geymdir í falinni möppu ræsiforritsins á Google Drive hjá þér. Ræsiforritið sér ekki aðrar skrár hjá þér.",
       "cloudProblem": {
-        "declined": "OneDrive var ekki tengt því aðgangur var ekki leyfður í vafranum.",
-        "unavailable": "Þessi útgáfa ræsiforritsins getur ekki tengst OneDrive.",
-        "later": "Microsoft svaraði ekki. Reyndu aftur eftir smástund.",
-        "cloud_signed_out": "Tengdu OneDrive aftur til að halda áfram að samstilla heimana þína.",
-        "cloud_full": "OneDrive-geymslan þín er full. Losaðu pláss þar svo heimarnir þínir samstillist aftur."
+        "declined": "Ekki var tengst {cloud} því aðgangur var ekki leyfður í vafranum.",
+        "unavailable": "Þessi útgáfa ræsiforritsins getur ekki tengst {cloud}.",
+        "later": "Ekkert svar barst frá {cloud}. Reyndu aftur eftir smástund.",
+        "cloud_signed_out": "Tengdu {cloud} aftur til að halda áfram að samstilla heimana þína.",
+        "cloud_full": "Plássið í {cloud} er búið. Losaðu um pláss þar til að samstilling heimanna þinna hefjist aftur.",
+        "in_onedrive": "Heimarnir þínir eru á OneDrive. Tengdu OneDrive líka á þessu tæki til að halda áfram að samstilla þá.",
+        "in_google": "Heimarnir þínir eru á Google Drive. Tengdu Google Drive líka á þessu tæki til að halda áfram að samstilla þá."
+      },
+      "pickText": "Ræsiforritið sér aðeins sína eigin möppu í skýinu, ekki aðrar skrár hjá þér.",
+      "pickOneDriveAccount": "Microsoft-aðgangurinn þinn, eins og í Minecraft",
+      "pickOneDriveFree": "5 GB ókeypis",
+      "pickGoogleAccount": "Google-aðgangurinn þinn, eins og í Android-síma",
+      "pickGoogleFree": "15 GB ókeypis",
+      "connectTo": "Tengja {cloud}",
+      "waitTitle": "Skráðu þig inn á {cloud}",
+      "waitSignIn": "Skráðu þig inn á {account}-aðganginn þinn í vafranum",
+      "waitAllow": "Leyfðu ræsiforritinu að nota sína eigin möppu",
+      "waitClose": "Þessi gluggi lokast sjálfkrafa þegar þú ert búinn.",
+      "reopen": "Opna aftur",
+      "cloudList": "Heimar í skýinu",
+      "cloudFrom": "frá {device}",
+      "cloudBring": "Sækja",
+      "cloudHere": "Á þessu tæki",
+      "moveTo": "Flytja í {cloud}",
+      "moveTitle": "Flytja heimana þína í {cloud}?",
+      "moveFacts": "{count, plural, one {# heimur} other {# heimar}} · {size}",
+      "moveSignIn": "Skráðu þig inn á {from} í vafranum",
+      "moveWorlds": "Heimarnir þínir flytjast í {cloud}",
+      "moveDevices": "Skráðu þig inn á {cloud} í hinum tækjunum þínum",
+      "moveKeeps": "Afritin í {from} verða áfram þar þar til þú eyðir þeim.",
+      "moveWaitTitle": "Skráðu þig inn á {from}",
+      "moveWait": "Vafrinn er opinn. Ræsiforritið heldur sjálfkrafa áfram þegar þú hefur skráð þig inn.",
+      "moveRunningTitle": "Flyt heimana þína",
+      "moveCount": "{done} af {count}",
+      "moveEmpty": "Engir heimar enn",
+      "moveDoneTitle": "Allt tilbúið",
+      "moveDone": "{count, plural, one {# heimur er nú kominn} other {# heimar eru nú komnir}} í {cloud}.",
+      "moveHide": "Fela",
+      "moveClose": "Lokið",
+      "move": "Flytja",
+      "moveShow": "Flyt heimana þína · {percent}%",
+      "transfer": {
+        "up": "Sendi heima í {cloud}",
+        "down": "Sæki heima úr {cloud}",
+        "move": "Flyt heima í {cloud}"
       }
     },
     "helpTip": "Útskýring",
@@ -8405,7 +8530,7 @@
         "dutyGaveUp": "Heiminum „{name}“ var lokað: netþjónninn hrundi of oft. Heimurinn er vistaður.",
         "dutyNotStarted": "Heiminum „{name}“ var lokað: netþjónninn hrundi og ræstist ekki aftur.",
         "dutyWoken": "{by} er að vekja heiminn „{name}“: hann er að opnast.",
-        "dutyNotWoken": "{by} vill tengjast heiminum „{name}“, en hann opnaðist ekki. Opnaðu hann í ræsiforritinu."
+        "dutyNotWoken": "{by} vill tengjast heiminum „{name}“, en hann opnaðist ekki. Opnið hann í ræsiforritinu."
       },
       "feed": {
         "startsIn": "Hefst eftir {minutes} mín.",
@@ -8924,7 +9049,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "Einn af þessum modhópum er ekki tilbúinn fyrir þessa útgáfu af Minecraft enn. Veldu annan.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "Einn af þessum modum er ekki lengur í listanum. Reyndu aftur síðar eða veldu aðra modhópa.",
     "One of the file names in this installation isn’t allowed.": "Eitt af skráarnöfnum þessarar uppsetningar er ekki leyfilegt.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "OneDrive var ekki tengt: innskráningu var hafnað.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Aðeins er hægt að skipta á Forge og Cleanroom í Minecraft 1.12.2 eða Forge með og án lwjgl3ify í Minecraft 1.7.10.",
     "You can only make a new installation from a backup of a whole installation.": "Aðeins er hægt að búa til nýja uppsetningu úr afriti af heilli uppsetningu.",
     "Only phones have their own Java versions.": "Aðeins símar hafa sínar eigin Java-útgáfur.",
@@ -9380,7 +9504,6 @@
     "This backup is too old to become a new installation.": "Þetta afrit er of gamalt til að búa til nýja uppsetningu úr því.",
     "This backup doesn’t exist anymore.": "Þetta afrit er ekki lengur til.",
     "This block can’t be added to this installation.": "Ekki er hægt að bæta þessum modhópi við þessa uppsetningu.",
-    "This build of the launcher can’t sign in to Microsoft.": "Þessi gerð ræsiforritsins getur ekki skráð sig inn hjá Microsoft.",
     "This change to your favourites can’t be made.": "Ekki er hægt að gera þessa breytingu á eftirlætinu þínu.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Bæta þarf þessum barnaaðgangi við Microsoft-fjölskyldu eða foreldri þarf að leyfa netspilun.",
     "This code has expired. Show a new one on the computer.": "Þessi kóði er ekki lengur gildur. Birtu nýjan kóða á tölvunni.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "Vistun afrits",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Þetta Java er í möppu uppsetningar þar sem leikurinn getur skipt því út. Veldu Java á öðrum stað.",
     "This Java wasn’t started.": "Þetta Java var ekki ræst.",
-    "Write a few words first.": "Skrifaðu nokkur orð fyrst."
+    "Write a few words first.": "Skrifaðu nokkur orð fyrst.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Ekki tókst að tengjast skýinu: innskráningu var hafnað.",
+    "The cloud didn’t finish signing you in.": "Ekki tókst að ljúka innskráningu í skýið.",
+    "This build of the launcher can’t connect this cloud.": "Þessi smíði ræsiforritsins getur ekki tengst þessu skýi.",
+    "Sync doesn’t know this world.": "Samstillingin þekkir ekki þennan heim."
   }
 }

@@ -192,6 +192,16 @@ pub async fn ensure_home<R: Runtime>(app: &AppHandle<R>) -> Option<HomeAt> {
     Some(at)
 }
 
+/// Stops its token when dropped: a reading on a blocking thread outlives the
+/// future that waits for it.
+struct StopOnDrop(CancelToken);
+
+impl Drop for StopOnDrop {
+    fn drop(&mut self) {
+        self.0.cancel();
+    }
+}
+
 /// The computer's side of [`home::serve_home`].
 fn computer<R: Runtime>(app: &AppHandle<R>) -> Computer {
     let phones = {
@@ -216,6 +226,9 @@ fn computer<R: Runtime>(app: &AppHandle<R>) -> Computer {
                 // Not while its game runs: the files would change as they are summed.
                 state.activity().ensure_instance_idle(id)?;
                 let computer = device_name();
+                // Stopped when this future is dropped: the phone went away.
+                let stop = StopOnDrop(CancelToken::new());
+                let cancel = stop.0.clone();
                 tokio::task::spawn_blocking(move || {
                     manifest::offer(
                         &Source {
@@ -225,7 +238,7 @@ fn computer<R: Runtime>(app: &AppHandle<R>) -> Computer {
                             loader: instance.loader.as_ref(),
                             dir: &root.instance_dir(id),
                         },
-                        &CancelToken::new(),
+                        &cancel,
                     )
                 })
                 .await

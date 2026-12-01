@@ -114,6 +114,17 @@ export function AccountSafetyDialog({
   };
 
   /** The account's password, asked for every change to its ways back. */
+  // One request at a time: a second press while one is on its way would make
+  // a second code that revokes the first, or send the letter twice.
+  const [pending, setPending] = useState(false);
+  const once = (run: () => Promise<unknown>) => {
+    if (pending) return;
+    setPending(true);
+    void run().finally(() => {
+      setPending(false);
+    });
+  };
+
   const passwordField = (
     <Field label={t.password}>
       {(props) => (
@@ -142,32 +153,36 @@ export function AccountSafetyDialog({
           setProblem(null);
           const typed = password;
           if (what === 'code') {
-            ipc.accountSafetyNewCode(typed).then(
-              (next) => {
-                setAsking(null);
-                setPassword('');
-                setCode(next);
-              },
-              (e: unknown) => {
-                setProblem(problemText(e));
-              },
+            once(() =>
+              ipc.accountSafetyNewCode(typed).then(
+                (next) => {
+                  setAsking(null);
+                  setPassword('');
+                  setCode(next);
+                },
+                (e: unknown) => {
+                  setProblem(problemText(e));
+                },
+              ),
             );
           } else {
-            ipc.accountSafetyRemoveAdult(typed).then(
-              (next) => {
-                setAsking(null);
-                setPassword('');
-                setView(next);
-              },
-              (e: unknown) => {
-                setProblem(problemText(e));
-              },
+            once(() =>
+              ipc.accountSafetyRemoveAdult(typed).then(
+                (next) => {
+                  setAsking(null);
+                  setPassword('');
+                  setView(next);
+                },
+                (e: unknown) => {
+                  setProblem(problemText(e));
+                },
+              ),
             );
           }
         }}
       >
         {passwordField}
-        <Button type="submit" variant="primary" size="small">
+        <Button type="submit" variant="primary" size="small" disabled={pending}>
           {what === 'code' ? t.codeGet : t.adultRemove}
         </Button>
       </form>
@@ -249,16 +264,18 @@ export function AccountSafetyDialog({
                   const typed = email.trim();
                   if (typed === '' || password === '') return;
                   setProblem(null);
-                  ipc.accountSafetyAdultEmail(typed, password).then(
-                    (next) => {
-                      setView(next);
-                      setAdding(false);
-                      setPassword('');
-                      setSent(next.adultEmail?.masked ?? typed);
-                    },
-                    (e: unknown) => {
-                      setProblem(problemText(e));
-                    },
+                  once(() =>
+                    ipc.accountSafetyAdultEmail(typed, password).then(
+                      (next) => {
+                        setView(next);
+                        setAdding(false);
+                        setPassword('');
+                        setSent(next.adultEmail?.masked ?? typed);
+                      },
+                      (e: unknown) => {
+                        setProblem(problemText(e));
+                      },
+                    ),
                   );
                 }}
               >
@@ -280,7 +297,7 @@ export function AccountSafetyDialog({
                   )}
                 </Field>
                 {passwordField}
-                <Button type="submit" variant="primary" size="small">
+                <Button type="submit" variant="primary" size="small" disabled={pending}>
                   {t.adultSend}
                 </Button>
               </form>

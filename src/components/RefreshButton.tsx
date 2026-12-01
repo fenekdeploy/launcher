@@ -3,9 +3,10 @@ import { strings } from '../lib/strings';
 import a11y from './a11y.module.css';
 import { Button } from './Button';
 import { Icon } from './Icon';
+import { LoadingGrid } from './Loading';
 import styles from './RefreshButton.module.css';
 
-/** The arrows turn at least this long, so a quick answer is still seen. */
+/** The wait shows at least this long, so a quick answer is still seen. */
 const TURN_MS = 600;
 /** The tick stays this long after the answer. */
 const DONE_MS = 1500;
@@ -13,7 +14,7 @@ const DONE_MS = 1500;
 type Stage = 'idle' | 'busy' | 'done';
 
 /**
- * Refresh that answers the press: the arrows turn while it asks, then a tick and
+ * Refresh that answers the press: the crafting grid while it asks, then a tick and
  * «Refreshed» for a moment (also said to a screen reader). A press while it asks does
  * nothing. Every refresh and check-again in the launcher is this button.
  */
@@ -36,7 +37,7 @@ export function RefreshButton({
   kind?: 'refresh' | 'check';
   size?: 'small' | 'normal';
   variant?: 'secondary' | 'ghost';
-  /** A wait set by something else (the screen's own press uses the turning arrows). */
+  /** A wait set by something else (the screen's own press shows the crafting grid). */
   disabled?: boolean | undefined;
   className?: string | undefined;
 }) {
@@ -68,13 +69,13 @@ export function RefreshButton({
     });
   };
 
-  const icon = (
-    <Icon
-      name={stage === 'done' ? 'check' : 'refresh'}
-      size={18}
-      className={stage === 'busy' ? styles.turning : undefined}
-    />
-  );
+  // While it asks, the crafting grid every wait in the launcher shows.
+  const icon =
+    stage === 'busy' ? (
+      <LoadingGrid />
+    ) : (
+      <Icon name={stage === 'done' ? 'check' : 'refresh'} size={18} />
+    );
   return (
     <>
       <Button

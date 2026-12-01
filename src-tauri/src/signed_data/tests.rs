@@ -756,9 +756,9 @@ fn discord_config_supports_kill_switch_override_and_fallback() {
         ),
         Some(Some("222222222222222222".to_owned()))
     );
-    // The community switch: off in the repository until the server opens,
+    // The community switch: on in the repository since the server opened,
     // on only as a true bool, and it leaves the application ID alone.
-    assert!(!discord_config::community_in(&file));
+    assert!(discord_config::community_in(&file));
     let open = serde_json::json!({"enabled": true, "appId": null, "community": true});
     assert!(discord_config::community_in(&open));
     assert_eq!(

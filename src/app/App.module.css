@@ -256,13 +256,6 @@
   outline: none;
 }
 
-.footer {
-  padding: var(--space-3) var(--space-8);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  text-align: center;
-}
-
 .textButton {
   padding: 0;
   border: 0;
@@ -553,10 +546,6 @@
   .content {
     gap: var(--space-4);
     padding: var(--space-4);
-  }
-
-  .footer {
-    padding: var(--space-3) var(--space-4);
   }
 
   .tabBar {

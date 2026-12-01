@@ -250,7 +250,6 @@ export function Welcome({
             {t.privacy}
           </button>
         </p>
-        <p className={styles.notice}>{strings.independentNotice}</p>
       </footer>
     </div>
   );

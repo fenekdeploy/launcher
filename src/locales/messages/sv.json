@@ -1515,7 +1515,74 @@
           "redo": "Gör om",
           "shade": "Mättnad och ljusstyrka",
           "hue": "Nyans",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Beskriv kläder, frisyr och accessoarer i detalj – då blir utseendet som du har tänkt dig.",
+          "describeCape": "Beskriv manteln med ord",
+          "describeCapePlaceholder": "Ange färger, symbol eller känsla – tydliga detaljer ger manteln mer karaktär.",
+          "describeSet": "Beskriv utseendet och manteln med ord",
+          "describeSetPlaceholder": "Beskriv kläderna, färgerna och en symbol för manteln så att utseendet och manteln får samma stil.",
+          "capeExample1": "natthimmel med en gyllene halvmåne",
+          "capeExample2": "scharlakansrött riddarbaner med ett svärd",
+          "capeExample3": "isblå mantel med en snöflinga",
+          "capeExample4": "mörk mantel med neonvågor",
+          "setExample1": "smaragdgrön riddare med en sköld på manteln",
+          "setExample2": "stjärnmagiker i mörkblå mantel",
+          "setExample3": "höstlig rävspanare med ett löv på manteln",
+          "setExample4": "cyberpilot i vitt och guld",
+          "skinAnimation": "Utseendeanimation",
+          "capeAnimation": "Mantelanimation",
+          "capeAnimations": {
+            "none": "Ingen",
+            "twinkle": "Skimmer",
+            "shine": "Glans",
+            "flame": "Låga",
+            "wave": "Våg",
+            "pulse": "Puls"
+          },
+          "modOnlyCape": "Spelare med launcherns modd ser HD och mantelns animation. Alla andra ser manteln i 64 utan rörelse.",
+          "modOnlySet": "Spelare med launcherns modd ser HD och animationer. Alla andra ser utseendet och manteln i 64 utan rörelse.",
+          "emptyCape": "Beskriv en mantel eller tryck på ”Slumpa” så visas förslagen här.",
+          "emptySet": "Beskriv ett utseende och en mantel eller tryck på ”Slumpa” så visas matchande set här.",
+          "matchCape": "Matcha mantel",
+          "partTarget": "Redigerar",
+          "tryingCapeText": "Spara manteln för att behålla den eller ta på dig den direkt. I båda fallen laddas manteln upp.",
+          "tryingSetText": "Spara paret som ett set eller ta på dig båda direkt. I båda fallen laddas utseendet och manteln upp.",
+          "defaultCapeName": "Min mantel",
+          "defaultSetName": "Mitt set",
+          "capeSections": {
+            "cloth": "Tyg",
+            "emblem": "Emblem",
+            "finish": "Finish"
+          },
+          "capeGroups": {
+            "background": "Mönster",
+            "layer0": "Första formen",
+            "layer1": "Andra formen",
+            "emblem": "Emblem",
+            "place": "Placering",
+            "border": "Kant",
+            "light": "Skuggning",
+            "outline": "Emblemets kontur"
+          },
+          "capeColors": {
+            "main": "Tyg",
+            "second": "Mönster",
+            "trim": "Kant",
+            "mark": "Emblem"
+          },
+          "capePlaces": {
+            "top": "Upptill",
+            "middle": "Mitten",
+            "bottom": "Nedtill"
+          },
+          "capeLights": {
+            "0": "Platt",
+            "1": "Mjuk",
+            "2": "Balanserad",
+            "3": "Djup"
+          },
+          "capeOutlineOn": "På",
+          "capeOutlineOff": "Av"
         },
         "editor": {
           "title": "Utseenderedigerare",
@@ -1690,7 +1757,7 @@
           "worn": "Används nu i Minecraft. Alla spelare ser det på alla servrar.",
           "wornOn": "Används nu i Minecraft på kontot {name}. Alla spelare ser det på alla servrar.",
           "wornEverywhere": "Används nu i launchern och i Minecraft.",
-          "smaller": "Minecraft använder utseenden på 64 × 64 pixlar, så en kopia av den första bildrutan skickas dit.",
+          "smaller": "Minecraft tar bara emot utseenden på 64 × 64 pixlar, så en förminskad kopia av den första bildrutan skickas dit.",
           "account": "Microsoft-konto",
           "skin": "Utseende",
           "now": "Nu i Minecraft",
@@ -1934,7 +2001,6 @@
         "create": "Skapa och ladda ner",
         "creating": "Skapar…",
         "allSettings": "Alla inställningar",
-        "quickTitle": "Eller utan inställningar",
         "latest": "Minecraft {version}",
         "latestText": "Senaste utgåvan, utan moddar",
         "play": "Spela",
@@ -2329,7 +2395,9 @@
           "elsewhere": "Spela i en annan installation",
           "delete": "Ta bort",
           "rename": "Byt namn",
-          "datapacks": "Datapaket"
+          "datapacks": "Datapaket",
+          "syncOff": "Behåll bara på den här enheten",
+          "syncOn": "Synka igen"
         },
         "copyName": "{name} (kopia)",
         "copied": "Kopian ”{name}” är klar.",
@@ -2431,7 +2499,17 @@
             "fireSpread": "Eld sprider sig",
             "immediateRespawn": "Återuppstå direkt"
           }
-        }
+        },
+        "sync": {
+          "cloud": "i molnet",
+          "sending": "skickas",
+          "waiting": "väntar på att skickas",
+          "hereOnly": "bara på den här enheten",
+          "copy": "kopia från {device}",
+          "copyElsewhere": "kopia från en annan enhet"
+        },
+        "syncOff": "{name} finns nu bara på den här enheten. Kopian i molnet finns kvar där.",
+        "syncOn": "{name} synkas igen."
       },
       "graphicsByPack": "Bestämt av modpaketets skapare",
       "addNote": "Lägg till anteckning",
@@ -3082,8 +3160,8 @@
       "addBody": "En ruta med omslagsbild visas under ”Icke-Steam” i ditt Steam-bibliotek. Den startar spelet direkt, och när du stänger spelet stängs även launchern.",
       "addLauncherBody": "En ruta med omslagsbild visas under ”Icke-Steam” i ditt Steam-bibliotek. Den öppnar launchern, som du kan styra med handkontroll.",
       "removeBody": "Bara rutan och omslagsbilden tas bort. Installationen finns kvar.",
-      "steamOpen": "Steam är öppet. För att spara ändringen i listan stängs Steam i några sekunder och öppnas sedan automatiskt igen.",
-      "steamOpenMac": "Avsluta Steam först: så länge Steam är öppet skriver det över sin egen lista.",
+      "steamOpen": "Steam startas om snabbt för att uppdatera ditt bibliotek.",
+      "steamOpenMac": "Avsluta Steam först, annars sparas inte ändringen.",
       "closeAndAdd": "Stäng Steam och lägg till",
       "closeAndRemove": "Stäng Steam och ta bort",
       "working": "Lägger till…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "Visas med din första rapport",
       "newInstallId": "Skapa nytt ID",
       "newInstallIdHint": "Detta slumpmässiga ID kopplar ihop rapporter från samma dator. Med ett nytt ID börjar dina rapporter om från början.",
+      "worldsRelayOnly": "Anslut bara via reläservern",
+      "worldsRelayOnlyHint": "Andra spelare ser inte din dators adress. Reläservern (vår egen server) ser båda datorernas adresser och hur mycket data som skickas via den, men inte själva spelet eftersom det är krypterat. Spelet kan lagga mer. Inställningen börjar gälla nästa gång du öppnar eller ansluter till en värld.",
       "discordTitle": "Discord-status",
       "discord": "Visa spelet i Discord",
       "discordHint": "Medan du spelar ser dina vänner på Discord Minecraft-versionen, hur länge du har spelat och en knapp med texten ”Hämta launchern”. Discord får detta direkt från din dator, så inget skickas till våra servrar.",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "Sekretessinställningar"
       },
       "discordAdvancement": "Visa senaste framsteget",
-      "discordAdvancementHint": "När du gör ett framsteg visas en rad som ”Senaste: Diamanter!” under spelet i din status i 10 minuter."
+      "discordAdvancementHint": "När du gör ett framsteg visas en rad som ”Senaste: Diamanter!” under spelet i din status i 10 minuter.",
+      "worldsTitle": "Världar med vänner"
     },
     "storage": {
       "issuesTitle": "Lagringsmeddelanden"
@@ -5371,7 +5452,6 @@
         "title": "{room} är öppen",
         "players": "{count, plural, =0 {Ingen spelar än} one {# spelare: {names}} other {# spelare: {names}}}",
         "health": "{tps} TPS (en tick tar {ms} ms)",
-        "memory": "Serverminne: {used} (av {max} tilldelat världen)",
         "behind": "{count, plural, one {Servern halkade efter # gång de senaste 10 minuterna} other {Servern halkade efter # gånger de senaste 10 minuterna}}",
         "phases": {
           "starting": "Startar",
@@ -5415,7 +5495,8 @@
           "restored": "Världen har återställts från säkerhetskopian. Tryck på Spela för att öppna den igen.",
           "disabled": "Modden ”{mod}” är avstängd på servern. Tryck på Spela för att öppna världen igen.",
           "sent": "Rapporten har skickats. Tack!"
-        }
+        },
+        "memory": "Minne: {used} av {max}"
       },
       "guest": {
         "title": "I {room}",
@@ -5495,13 +5576,11 @@
         "fromInstallation": "{version}, från installationen",
         "noVersion": "Ingen installation",
         "modSource": "{name} · {game}",
-        "modsNote": "Världen använder installationens moddar och deras inställningar. Servern kör bara de moddar den behöver. Moddar som bara används i spelet, till exempel Sodium, tas inte med på servern. Alla moddar måste finnas i katalogen.",
         "version": "Minecraft-version",
         "snapshots": "Visa experimentversioner",
         "snapshotsNote": "Experimentversioner är testversioner. De ändras varje vecka och kan skada din värld. En värld som skapats i en experimentversion kan inte öppnas i en äldre version, och dina vänner behöver exakt samma experimentversion.",
         "special": "Visa specialversioner",
         "specialGroup": "Special",
-        "specialNote": "Specialversioner finns inte i Mojangs lista. De omfattar aprilskämtversioner, Combat Tests, experimentella testversioner och tidiga byggen. Launchern laddar ner dem från sin egen server. En värld som skapats i en sådan version kan bara öppnas i den versionen, och dina vänner behöver exakt samma version.",
         "gameMode": "Spelläge",
         "modes": {
           "survival": "Överlevnad",
@@ -5530,7 +5609,10 @@
         "eula": "Jag godkänner Minecrafts EULA",
         "submit": "Skapa",
         "creating": "Skapar…",
-        "keptHint": "Världen sparas på den här datorn. Vänner kan gå med så länge världen är öppen i den här launchern."
+        "keptHint": "Världen sparas på den här datorn. Vänner kan gå med så länge världen är öppen i den här launchern.",
+        "moreSettings": "Fler inställningar",
+        "modsNote": "Världen använder moddarna från den här installationen och deras inställningar.",
+        "specialNote": "Specialversioner är ovanliga Minecraft-utgåvor, till exempel aprilskämt. Dina vänner behöver exakt samma version."
       },
       "code": {
         "label": "Inbjudningskod eller länk",
@@ -5650,14 +5732,6 @@
         "added": "Tillagd {date}",
         "revoke": "Logga ut",
         "confirm": "Logga ut från {name}?"
-      },
-      "privacy": {
-        "title": "Integritet",
-        "short": "Bara via reläservern: dina vänner ser inte din dators adress.",
-        "more": "Mer",
-        "less": "Mindre",
-        "relayOnly": "Anslut bara via reläservern",
-        "relayOnlyHint": "Andra spelare ser inte din dators adress. Reläservern (vår egen server) ser båda datorernas adresser och hur mycket data som skickas via den, men inte själva spelet eftersom det är krypterat. Spelet kan lagga mer. Inställningen börjar gälla nästa gång du öppnar eller ansluter till en värld."
       },
       "state": {
         "label": "Världens status"
@@ -5915,7 +5989,9 @@
         "phoneLimit": "Högst {count, plural, one {# vän} other {# vänner}} åt gången: telefonen kör både världen och ditt spel, så den blir varmare och batteriet laddas ur snabbare.",
         "phoneWeakTitle": "Telefonen orkar inte köra en värld för vänner",
         "phoneWeakHint": "Servern och spelet går för långsamt tillsammans på den här telefonen. Dina vänner kan bjuda in dig till sin värld i stället."
-      }
+      },
+      "openCount": "Öppen · {online} av {max}",
+      "playingCount": "{online} av {max}"
     },
     "advancements": {
       "title": "Framsteg",
@@ -6651,7 +6727,6 @@
       "readyBody": "Uppdateringen är nedladdad och kontrollerad. Den installeras när du stänger launchern, eller så kan du starta om nu för att installera den.",
       "readyShort": "Nedladdad. Installeras när du stänger launchern.",
       "restartNow": "Starta om nu",
-      "readyBodyPhone": "Uppdateringen är nedladdad och kontrollerad. Tryck på ”Installera”. Android ber dig att bekräfta installationen. Första gången behöver du också tillåta att launchern installerar appar.",
       "readyShortPhone": "Nedladdad. Installeras när du trycker på ”Installera”.",
       "install": "Installera",
       "later": "När jag stänger launchern",
@@ -6686,7 +6761,8 @@
           "available": "Version {version} finns tillgänglig.",
           "downloading": "Laddar ner version {version}…",
           "ready": "Version {version} är nedladdad och installeras när du stänger launchern.",
-          "failed": "Det gick inte att installera den senaste uppdateringen."
+          "failed": "Det gick inte att installera den senaste uppdateringen.",
+          "readyPhone": "Version {version} är nedladdad. Tryck på ”Installera” för att installera den."
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "Version {failed} startade inte som den skulle, så launchern gick tillbaka till version {version}. Dina inställningar är som de var före uppdateringen. Version {failed} kommer inte att installeras igen, men en rättad version kommer att installeras.",
       "notesLead": "Nyheter:",
-      "notesLabel": "Nytt i den här versionen"
+      "notesLabel": "Nytt i den här versionen",
+      "availableBodyPhone": "Ladda ner nu och tryck sedan på ”Installera”.",
+      "sheet": {
+        "title": "Version {version} är här",
+        "help": "Android kontrollerar att uppdateringen verkligen kommer från oss och ber dig bekräfta installationen. Dina installationer, världar och inställningar finns kvar som de är.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "nedladdad",
+        "update": "Uppdatera",
+        "later": "Senare",
+        "hide": "Dölj",
+        "downloadingOf": "Laddar ner… {done} av {total}",
+        "allowTitle": "Tillåt installation",
+        "allowSwitch": "Tillåt från den här källan",
+        "allowBody": "Android frågar bara en gång. Slå på reglaget och gå tillbaka. Uppdateringen fortsätter automatiskt.",
+        "openSettings": "Öppna inställningar"
+      }
     },
     "downloads": {
       "title": "Nedladdningar",
@@ -8332,23 +8423,57 @@
       "cloudWorlds": "Världar",
       "cloudFolder": "Världarna sparas i mappen ”Appar/{app}” på din OneDrive. Launcher kan inte se dina andra filer.",
       "pickTitle": "Var ska världarna sparas?",
-      "pickText": "Din webbläsare öppnas. Launchern ber bara om åtkomst till sin egen mapp, inte till alla dina filer.",
-      "pickOneDriveHint": "Ditt Microsoft-konto, samma som för Minecraft. 5 GB gratis",
       "pickGoogle": "Google Drive",
-      "pickGoogleHint": "Kommer snart. Ditt Google-konto, som på en Android-mobil. 15 GB gratis totalt för Googles tjänster",
       "pickNone": "Utan moln",
       "pickNoneHint": "Varje enhet har sina egna världar",
-      "connect": "Anslut",
       "done": "Klart",
-      "waitTitle": "Logga in i webbläsaren",
-      "waitText": "Logga in på ditt Microsoft-konto och ge launchern åtkomst till dess mapp. Det här fönstret stängs automatiskt.",
-      "reopen": "Öppna webbläsaren igen",
+      "cloudFolderGoogle": "Världarna sparas i Launcherns dolda mapp på din Google Drive. Launchern kan inte se dina andra filer.",
       "cloudProblem": {
-        "declined": "OneDrive anslöts inte eftersom åtkomst inte tilläts i webbläsaren.",
-        "unavailable": "Den här versionen av launchern kan inte ansluta till OneDrive.",
-        "later": "Microsoft svarade inte. Försök igen om en stund.",
-        "cloud_signed_out": "Anslut OneDrive igen så att dina världar fortsätter synkas.",
-        "cloud_full": "Din OneDrive är full. Frigör utrymme där så synkas dina världar igen."
+        "declined": "{cloud} anslöts inte eftersom åtkomst inte tilläts i webbläsaren.",
+        "unavailable": "Den här versionen av Launchern kan inte ansluta till {cloud}.",
+        "later": "{cloud} svarar inte. Försök igen om en stund.",
+        "cloud_signed_out": "Anslut {cloud} igen för att fortsätta synka dina världar.",
+        "cloud_full": "Det är fullt på din {cloud}. Frigör utrymme där så börjar dina världar synkas igen.",
+        "in_onedrive": "Dina världar finns på OneDrive. Anslut OneDrive även på den här enheten för att fortsätta synka dem.",
+        "in_google": "Dina världar finns på Google Drive. Anslut Google Drive även på den här enheten för att fortsätta synka dem."
+      },
+      "pickText": "Launchern ser bara sin egen mapp i molnet, aldrig dina andra filer.",
+      "pickOneDriveAccount": "Ditt Microsoft-konto, som i Minecraft",
+      "pickOneDriveFree": "5 GB gratis",
+      "pickGoogleAccount": "Ditt Google-konto, som på en Android-mobil",
+      "pickGoogleFree": "15 GB gratis",
+      "connectTo": "Anslut {cloud}",
+      "waitTitle": "Logga in på {cloud}",
+      "waitSignIn": "Logga in på ditt {account}-konto i webbläsaren",
+      "waitAllow": "Ge launchern åtkomst till sin egen mapp",
+      "waitClose": "Fönstret stängs automatiskt när du är klar.",
+      "reopen": "Öppna igen",
+      "cloudList": "Världar i molnet",
+      "cloudFrom": "från {device}",
+      "cloudBring": "Ladda ner",
+      "cloudHere": "På den här enheten",
+      "moveTo": "Flytta till {cloud}",
+      "moveTitle": "Flytta dina världar till {cloud}?",
+      "moveFacts": "{count, plural, one {# värld} other {# världar}} · {size}",
+      "moveSignIn": "Logga in på {from} i webbläsaren",
+      "moveWorlds": "Dina världar flyttas till {cloud}",
+      "moveDevices": "Logga in på {cloud} på dina andra enheter",
+      "moveKeeps": "Kopiorna i {from} finns kvar tills du tar bort dem.",
+      "moveWaitTitle": "Logga in på {from}",
+      "moveWait": "Webbläsaren har öppnats. Launchern fortsätter automatiskt när du har loggat in.",
+      "moveRunningTitle": "Flyttar dina världar",
+      "moveCount": "{done} av {count}",
+      "moveEmpty": "Inga världar än",
+      "moveDoneTitle": "Klart",
+      "moveDone": "{count, plural, one {# värld finns} other {# världar finns}} nu i {cloud}.",
+      "moveHide": "Dölj",
+      "moveClose": "Klart",
+      "move": "Flytta",
+      "moveShow": "Flyttar dina världar · {percent} %",
+      "transfer": {
+        "up": "Skickar världar till {cloud}",
+        "down": "Laddar ner världar från {cloud}",
+        "move": "Flyttar världar till {cloud}"
       }
     },
     "helpTip": "Förklaring",
@@ -8924,7 +9049,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "En av de här modgrupperna är inte redo för den här Minecraft-versionen än. Välj en annan.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "En av de här modifikationerna finns inte längre i katalogen. Försök igen senare eller välj andra modgrupper.",
     "One of the file names in this installation isn’t allowed.": "Ett av installationens filnamn är inte tillåtet.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "OneDrive anslöts inte: inloggningen nekades.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Bara Forge och Cleanroom för Minecraft 1.12.2, eller Forge med och utan lwjgl3ify för Minecraft 1.7.10, kan ersätta varandra.",
     "You can only make a new installation from a backup of a whole installation.": "Bara en säkerhetskopia av en hel installation kan bli en ny installation.",
     "Only phones have their own Java versions.": "Bara en telefon har egna Java-versioner.",
@@ -9381,7 +9505,6 @@
     "This backup is too old to become a new installation.": "Den här säkerhetskopian är för gammal för att bli en ny installation.",
     "This backup doesn’t exist anymore.": "Den här säkerhetskopian finns inte längre.",
     "This block can’t be added to this installation.": "Den här modgruppen kan inte läggas till i den här installationen.",
-    "This build of the launcher can’t sign in to Microsoft.": "Den här versionen av launchern kan inte logga in på Microsoft.",
     "This change to your favourites can’t be made.": "Det går inte att göra den här ändringen i dina favoriter.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Det här barnkontot måste läggas till i en Microsoft-familj, eller så måste en förälder tillåta onlinespel.",
     "This code has expired. Show a new one on the computer.": "Den här koden gäller inte längre. Visa en ny på datorn.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "Skriver säkerhetskopian",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Den här Java ligger i en installationsmapp, där spelet kan byta ut den. Välj Java från en annan plats.",
     "This Java wasn’t started.": "Den här Java-versionen har inte startats.",
-    "Write a few words first.": "Skriv några ord först."
+    "Write a few words first.": "Skriv några ord först.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Det gick inte att ansluta till molnet: inloggningen nekades.",
+    "The cloud didn’t finish signing you in.": "Molntjänsten slutförde inte inloggningen.",
+    "This build of the launcher can’t connect this cloud.": "Den här versionen av launchern kan inte ansluta till den här molntjänsten.",
+    "Sync doesn’t know this world.": "Synkroniseringen känner inte igen den här världen."
   }
 }

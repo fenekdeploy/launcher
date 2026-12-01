@@ -314,6 +314,9 @@ pub struct UpdateView {
     pub whats_new: Option<WhatsNew>,
     /// The launcher went back to this version: the newer one did not start.
     pub rolled_back: Option<rollback::RolledBack>,
+    /// A phone may not install apps from the launcher yet: the player is shown how to
+    /// allow it, and the install goes on when they come back.
+    pub needs_permission: bool,
 }
 
 /// What the manifest offers this install.
@@ -677,6 +680,9 @@ pub struct Updates {
     busy: AtomicBool,
     /// The interface has shown in this run.
     started: AtomicBool,
+    /// When the last check began: a phone that comes back to the launcher later than
+    /// [`EVERY`] after it checks again.
+    checked: Mutex<Option<Instant>>,
 }
 
 /// Holds [`Updates::busy`] until dropped.
@@ -753,6 +759,7 @@ impl Updates {
         if matches!(Self::view(&state).phase, Phase::Downloading | Phase::Ready) {
             return;
         }
+        *lock(&self.checked) = Some(Instant::now());
         let seed = match settings.update_seed {
             Some(seed) => seed,
             None => {
@@ -826,7 +833,15 @@ impl Updates {
                         .console()
                         .info(format!("Update: version {} is available", offer.version));
                     if installable {
+                        #[cfg(target_os = "android")]
+                        if self.take_kept(&state, &update) {
+                            return;
+                        }
                         *lock(&self.offered) = Some(update);
+                        // A phone on mobile data downloads on a press only.
+                        #[cfg(target_os = "android")]
+                        let metered = settings.metered || phone::metered();
+                        #[cfg(not(target_os = "android"))]
                         let metered = settings.metered;
                         if settings.update_mode == UpdateMode::Auto && !metered {
                             drop(busy);
@@ -834,15 +849,9 @@ impl Updates {
                         }
                     }
                 }
-                None => Self::set(&state, |v| {
-                    v.phase = Phase::Idle;
-                    v.error = None;
-                }),
+                None => self.nothing_offered(&state),
             },
-            Ok(None) => Self::set(&state, |v| {
-                v.phase = Phase::Idle;
-                v.error = None;
-            }),
+            Ok(None) => self.nothing_offered(&state),
             Err(e) => {
                 let message = failure(&state, "checking", &e);
                 if manual {
@@ -852,6 +861,81 @@ impl Updates {
                     });
                 }
             }
+        }
+    }
+
+    /// The channel offers no version for this install now.
+    fn nothing_offered(&self, state: &AppState) {
+        // An APK kept for a version no longer offered is not installed.
+        #[cfg(target_os = "android")]
+        if let Some(root) = state.data_root() {
+            phone::forget(root.path());
+        }
+        Self::set(state, |v| {
+            v.phase = Phase::Idle;
+            v.error = None;
+        });
+    }
+
+    /// A phone that kept the checked APK of the offered version, downloaded before a
+    /// restart, offers to install it at once; one of another version goes.
+    #[cfg(target_os = "android")]
+    fn take_kept(&self, state: &AppState, update: &Update) -> bool {
+        let Some(root) = state.data_root() else {
+            return false;
+        };
+        let kept = phone::kept(root.path());
+        if kept.as_deref() != Some(update.version.as_str()) {
+            if kept.is_some() {
+                phone::forget(root.path());
+            }
+            return false;
+        }
+        let size = phone::apk_path(root.path(), &update.version)
+            .and_then(|apk| std::fs::metadata(apk).ok())
+            .map_or(0, |meta| meta.len());
+        state.console().info(format!(
+            "Update: version {} was downloaded and checked before; it waits for Install",
+            update.version
+        ));
+        *lock(&self.ready) = Some((update.clone(), Vec::new()));
+        Self::set(state, |v| {
+            v.phase = Phase::Ready;
+            v.downloaded = size;
+            v.total = Some(size);
+        });
+        true
+    }
+
+    /// How long the launcher waits after its start before the first check: a phone
+    /// with a downloaded update offers it almost at once.
+    pub fn first_wait(state: &AppState) -> Duration {
+        #[cfg(target_os = "android")]
+        if state
+            .data_root()
+            .is_some_and(|root| phone::kept(root.path()).is_some())
+        {
+            return Duration::from_secs(3);
+        }
+        let _ = state;
+        Duration::from_secs(30)
+    }
+
+    /// The player came back to the launcher on a phone: the install goes on if they went
+    /// to allow it, and a launcher left in the background for long checks again.
+    pub fn resumed<R: Runtime>(self: &Arc<Self>, app: &AppHandle<R>) {
+        let state = app.state::<AppState>();
+        if Self::view(&state).needs_permission {
+            let _ = self.hand_to_android(app, false);
+            return;
+        }
+        let due = lock(&self.checked).is_none_or(|at| at.elapsed() >= EVERY);
+        if due {
+            let updates = Arc::clone(self);
+            let handle = app.clone();
+            tauri::async_runtime::spawn(async move {
+                updates.check(&handle, false).await;
+            });
         }
     }
 
@@ -1037,15 +1121,22 @@ impl Updates {
     /// «Install» on a phone: hands the checked APK to Android's installer, which asks the
     /// player (and, the first time, for leave to install apps). The update stays ready
     /// until the new version is in: Android ends this process for it.
+    /// The first press only asks whether the launcher may install apps; once the player
+    /// has been shown how, the next press opens Android's page for it.
+    fn install_on_phone<R: Runtime>(&self, app: &AppHandle<R>) -> LauncherResult<()> {
+        let ask = Self::view(&app.state::<AppState>()).needs_permission;
+        self.hand_to_android(app, ask)
+    }
+
     #[cfg(not(target_os = "android"))]
-    fn install_on_phone<R: Runtime>(&self, _app: &AppHandle<R>) -> LauncherResult<()> {
+    fn hand_to_android<R: Runtime>(&self, _app: &AppHandle<R>, _ask: bool) -> LauncherResult<()> {
         Err(LauncherError::invalid_input(
             "Only phones install updates with the Android installer.",
         ))
     }
 
     #[cfg(target_os = "android")]
-    fn install_on_phone<R: Runtime>(&self, app: &AppHandle<R>) -> LauncherResult<()> {
+    fn hand_to_android<R: Runtime>(&self, app: &AppHandle<R>, ask: bool) -> LauncherResult<()> {
         let state = app.state::<AppState>();
         let version = lock(&self.ready)
             .as_ref()
@@ -1067,13 +1158,19 @@ impl Updates {
         let handle = app.clone();
         std::thread::spawn(move || {
             let state = handle.state::<AppState>();
-            match phone::install(&apk) {
+            match phone::install(&apk, ask) {
                 Ok(phone::Install::Asked) => {
                     crate::stats::event(&state, crate::stats::Area::Update, "asked_install");
+                    Self::set(&state, |v| v.needs_permission = false);
                 }
-                Ok(phone::Install::NeedsPermission) => state.console().info(
-                    "Update: Android asks to allow installs from the launcher; press Install again after",
-                ),
+                Ok(phone::Install::NeedsPermission) => {
+                    state.console().info(if ask {
+                        "Update: Android's page for allowing installs from the launcher is open"
+                    } else {
+                        "Update: the launcher may not install apps yet; the player is shown how to allow it"
+                    });
+                    Self::set(&state, |v| v.needs_permission = true);
+                }
                 Err(e) => {
                     state
                         .console()
@@ -1082,6 +1179,7 @@ impl Updates {
                     Self::set(&state, |v| {
                         v.phase = Phase::Failed;
                         v.error = Some(UpdateError::Install);
+                        v.needs_permission = false;
                     });
                 }
             }
@@ -1179,10 +1277,10 @@ impl Updates {
     /// this one, and records it.
     pub fn after_start(state: &AppState) {
         let version = state.app_version().to_owned();
-        // An APK kept before is in now, or is fetched again.
+        // The APK of this version is in now; one of a newer version waits for the check.
         #[cfg(target_os = "android")]
         if let Some(root) = state.data_root() {
-            phone::forget(root.path());
+            phone::tidy(root.path(), &version);
         }
         let rolled_back = state
             .data_root()

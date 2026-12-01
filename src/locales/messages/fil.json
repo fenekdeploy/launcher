@@ -1250,7 +1250,7 @@
           "unavailable": "Naka-off ngayon ang paglalarawan sa salita. Kumuha ng random na Skin at buuin ito nang pira-piraso.",
           "waiting": "Bumubuo ng mga pagpipilian…",
           "failed": "Hindi nakabuo ng mga pagpipilian. Subukan muli o gamitin ang “Random”.",
-          "limit": "Ubos na ang mga paglalarawan mo ngayong araw. Walang limitasyon ang “Random” at “Pira-piraso”.",
+          "limit": "Ubos na ang mga paglalarawan ninyo ngayong araw. Walang limitasyon ang “Random” at “Pira-piraso”.",
           "empty": "Ilarawan ang Skin o pindutin ang “Random”. Dito lalabas ang mga pagpipilian.",
           "results": "Mga resulta",
           "resultsHint": "Pindutin ang isang pagpipilian para subukan",
@@ -1499,8 +1499,8 @@
           "colorNow": "kasalukuyan",
           "tone": "tono {n}",
           "drawFailed": "Hindi maiguhit ang mga pagpipilian. Subukan muli.",
-          "newAccount": "Magagamit ang paglalarawan ng Skin sa salita isang araw matapos magrehistro, o agad kapag nakumpirma mo ang email mo. Magagamit na ngayon ang “Random” at “Pira-piraso”.",
-          "rateLimited": "Masyadong maraming paglalarawan ngayong oras. Maghintay sandali o gamitin ang “Random”.",
+          "newAccount": "Magagamit ang paglalarawan ng Skin sa salita isang araw matapos magrehistro, o agad kapag nakumpirma ninyo ang inyong email. Magagamit na ngayon ang “Random” at “Pira-piraso”.",
+          "rateLimited": "Masyadong maraming paglalarawan sa loob ng isang oras. Maghintay sandali o gamitin ang “Random”.",
           "busy": "Maraming manlalaro ang gumagamit nito ngayon. Subukan ulit pagkalipas ng isang minuto.",
           "refused": "Hindi magamit ang paglalarawang ito. Ilarawan ang karakter sa ibang paraan, nang walang pangalan ng totoong tao o karakter mula sa ibang akda.",
           "onlySkin": "Skin pa lang ang nagagawa mula sa paglalarawan. Susunod na ang mga kapa at set.",
@@ -1515,7 +1515,74 @@
           "redo": "I-redo",
           "shade": "Tingkad at liwanag",
           "hue": "Tono ng kulay",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Ilarawan nang detalyado ang damit, buhok o mga aksesorya para lumabas ang Skin ayon sa gusto ninyo.",
+          "describeCape": "Ilarawan ang Kapa",
+          "describeCapePlaceholder": "Sabihin ang gusto mong mga kulay, simbolo o dating — mas lilitaw ang Kapa kung malinaw ang mga detalye.",
+          "describeSet": "Ilarawan ang Skin at Kapa",
+          "describeSetPlaceholder": "Ilarawan ang damit, mga kulay at simbolo sa Kapa para magkatugma ang estilo ng Skin at Kapa.",
+          "capeExample1": "langit sa hatinggabi na may gintong gasuklay na buwan",
+          "capeExample2": "pulang bandila ng kabalyero na may espada",
+          "capeExample3": "nagyeyelong asul na Kapa na may snowflake",
+          "capeExample4": "maitim na Kapa na may mga neon na alon",
+          "setExample1": "esmeraldang kabalyero na may kalasag sa Kapa",
+          "setExample2": "mago ng mga bituin na may madilim na asul na Kapa",
+          "setExample3": "fox ranger na may temang taglagas at dahon sa Kapa",
+          "setExample4": "puti at gintong cyber pilot",
+          "skinAnimation": "Animasyon ng Skin",
+          "capeAnimation": "Animasyon ng Kapa",
+          "capeAnimations": {
+            "none": "Wala",
+            "twinkle": "Kislap",
+            "shine": "Kinang",
+            "flame": "Apoy",
+            "wave": "Alon",
+            "pulse": "Tibok"
+          },
+          "modOnlyCape": "Mga manlalarong may Mod ng Launcher lang ang makakakita ng HD at animasyon ng Kapa. Sa iba, makikita ang Kapang ito sa 64 at hindi gumagalaw.",
+          "modOnlySet": "Mga manlalarong may Mod ng Launcher lang ang makakakita ng HD at animasyon. Sa iba, makikita ang Skin at Kapa sa 64 at hindi gumagalaw.",
+          "emptyCape": "Ilarawan ang Kapa o pindutin ang “Random” para lumitaw rito ang mga pagpipilian.",
+          "emptySet": "Ilarawan ang Skin at Kapa o pindutin ang “Random” para lumitaw rito ang mga magkatugmang set.",
+          "matchCape": "Bagayan ng Kapa",
+          "partTarget": "Ine-edit",
+          "tryingCapeText": "I-save para maitabi, o isuot agad. Maa-upload ang Kapa sa alinman sa dalawa.",
+          "tryingSetText": "I-save ang pares bilang set, o isuot agad ang dalawa. Maa-upload ang Skin at Kapa sa alinman sa dalawa.",
+          "defaultCapeName": "Kapa ko",
+          "defaultSetName": "Set ko",
+          "capeSections": {
+            "cloth": "Tela",
+            "emblem": "Sagisag",
+            "finish": "Palamuti"
+          },
+          "capeGroups": {
+            "background": "Disenyo",
+            "layer0": "Unang hugis",
+            "layer1": "Ikalawang hugis",
+            "emblem": "Sagisag",
+            "place": "Puwesto",
+            "border": "Gilid",
+            "light": "Paglililim",
+            "outline": "Balangkas ng sagisag"
+          },
+          "capeColors": {
+            "main": "Tela",
+            "second": "Disenyo",
+            "trim": "Gilid",
+            "mark": "Sagisag"
+          },
+          "capePlaces": {
+            "top": "Itaas",
+            "middle": "Gitna",
+            "bottom": "Ibaba"
+          },
+          "capeLights": {
+            "0": "Patag",
+            "1": "Banayad",
+            "2": "Katamtaman",
+            "3": "Malalim"
+          },
+          "capeOutlineOn": "Mayroon",
+          "capeOutlineOff": "Wala"
         },
         "editor": {
           "title": "Editor ng Skin",
@@ -1690,7 +1757,7 @@
           "worn": "Suot na sa Minecraft. Makikita ito ng lahat ng manlalaro sa anumang Server.",
           "wornOn": "Suot na sa Minecraft sa Account na {name}. Makikita ito ng lahat ng manlalaro sa anumang Server.",
           "wornEverywhere": "Suot na sa Launcher at sa Minecraft.",
-          "smaller": "64 × 64 na mga Skin ang gamit ng Minecraft, kaya kopya ng unang frame ang ipapadala roon.",
+          "smaller": "64 × 64 na Skin lang ang tinatanggap ng Minecraft, kaya pinaliit na kopya ng unang frame ang ipapadala roon.",
           "account": "Microsoft Account",
           "skin": "Skin",
           "now": "Ngayon sa Minecraft",
@@ -1707,13 +1774,13 @@
           "historyHint": "Naka-save sa computer na ito ang huling 10 Skin na isinuot ng Account na ito sa Minecraft.",
           "changed": "Pinalitan ang Skin sa minecraft.net o sa ibang Launcher.",
           "changedOk": "Sige",
-          "noAccount": "Magdagdag ng Microsoft Account na may Minecraft sa «Mga Account» para makapagsuot ng mga Skin sa mismong Minecraft.",
+          "noAccount": "Magdagdag ng Microsoft Account na may Minecraft sa “Mga Account” para makapagsuot ng mga Skin sa mismong Minecraft.",
           "loading": "Kumukuha ng datos sa Minecraft…",
           "retry": "Subukan muli",
           "separate": "Magkahiwalay ang Skin sa Launcher at sa Minecraft. Ang una ay nakikita ng mga manlalarong may Mod ng Launcher, at ang pangalawa ay nakikita ng lahat.",
           "problems": {
             "no_account": "Wala na sa Launcher ang Microsoft Account na ito.",
-            "sign_in": "Mag-sign in muli sa iyong Microsoft Account sa «Mga Account».",
+            "sign_in": "Mag-sign in muli sa inyong Microsoft Account sa “Mga Account”.",
             "network": "Hindi makakonekta sa mga serbisyo ng Minecraft. Tingnan ang koneksyon mo at subukan muli.",
             "no_minecraft": "Walang Minecraft ang Microsoft Account na ito.",
             "rate_limited": "Masyadong maraming pagsubok. Subukan muli pagkalipas ng isang minuto.",
@@ -1934,7 +2001,6 @@
         "create": "Gumawa at i-download",
         "creating": "Ginagawa…",
         "allSettings": "Lahat ng setting",
-        "quickTitle": "O wala nang setting",
         "latest": "Minecraft {version}",
         "latestText": "Pinakabagong Labas na Bersiyon, walang Mod",
         "play": "Maglaro",
@@ -2269,7 +2335,7 @@
       "zinkHint": "May buong suporta sa OpenGL 4.6 ang Zink kaya gumagana ang mga Shader ng OptiFine at Iris, pero mas mabagal ang laro. Mga 10 MB ang ida-download sa unang pagsisimula ng laro.",
       "playElsewhere": {
         "title": "Maglaro sa ibang Instance",
-        "body": "Kopya ng Mundong «{name}» ang bubuksan doon. Mananatili rito ang orihinal na Mundo.",
+        "body": "Kopya ng Mundong “{name}” ang bubuksan doon. Mananatili rito ang orihinal na Mundo.",
         "checking": "Sinusuri ang Mundo…",
         "none": "Walang ibang Instance.",
         "where": "Instance",
@@ -2307,8 +2373,8 @@
       "saves": {
         "allCount": "Lahat ng Mundo ({count, number})",
         "play": "Maglaro",
-        "playIn": "Laruin ang «{name}»",
-        "more": "Mga aksiyon para sa «{name}»",
+        "playIn": "Laruin ang “{name}”",
+        "more": "Mga aksiyon para sa “{name}”",
         "busy": "Hindi mababago ang mga Mundo habang tumatakbo ang laro o may ibang gawaing isinasagawa.",
         "modes": {
           "survival": "Survival",
@@ -2329,15 +2395,17 @@
           "elsewhere": "Maglaro sa ibang Instance",
           "delete": "Burahin",
           "rename": "Palitan ang pangalan",
-          "datapacks": "Mga Data Pack"
+          "datapacks": "Mga Data Pack",
+          "syncOff": "Sa device na ito lang",
+          "syncOn": "I-sync ulit"
         },
         "copyName": "{name} (kopya)",
-        "copied": "Handa na ang kopyang «{name}».",
+        "copied": "Handa na ang kopyang “{name}”.",
         "zipTitle": "I-save ang Mundo bilang zip",
         "zipSaved": "Na-save: {file}",
         "iconTitle": "Pumili ng larawan para sa Mundong ito",
         "iconBad": "Hindi mabuksan ang larawang ito. Pumili ng PNG o JPEG.",
-        "iconSet": "Napalitan na ang icon ng Mundong «{name}».",
+        "iconSet": "Napalitan na ang icon ng Mundong “{name}”.",
         "info": {
           "seed": "Seed",
           "copySeed": "Kopyahin",
@@ -2364,34 +2432,34 @@
           "title": "Mga Mundo: {name}",
           "addZip": "Idagdag mula sa zip",
           "pickTitle": "Pumili ng zip ng Mundo",
-          "added": "Naidagdag na ang Mundong «{name}».",
+          "added": "Naidagdag na ang Mundong “{name}”.",
           "folder": "Folder ng mga Mundo",
           "more": "Ipinapakita ang {shown, number} sa {total, number} Mundo. Nasa folder ng mga Mundo ang iba pa.",
           "close": "Isara"
         },
         "remove": {
-          "title": "Burahin ang «{name}»?",
+          "title": "Burahin ang “{name}”?",
           "body": "Gagawa muna ang Launcher ng Backup ng Mundo. Maibabalik mo ito agad, o mula sa Mga Backup sa loob ng 7 araw.",
           "confirm": "Burahin",
           "cancel": "Kanselahin",
           "copyFailed": "Hindi nagawa ang Backup: {reason}",
           "without": "Burahin nang walang Backup",
-          "deleted": "Nabura na ang Mundong «{name}».",
-          "deletedNoCopy": "Nabura na ang Mundong «{name}» nang walang Backup.",
+          "deleted": "Nabura na ang Mundong “{name}”.",
+          "deletedNoCopy": "Nabura na ang Mundong “{name}” nang walang Backup.",
           "undo": "Ibalik",
-          "restored": "Naibalik na ang Mundong «{name}»."
+          "restored": "Naibalik na ang Mundong “{name}”."
         },
         "rename": {
-          "title": "Palitan ang pangalang «{name}»",
+          "title": "Palitan ang pangalang “{name}”",
           "label": "Pangalan ng Mundo",
           "hint": "Hindi magbabago ang pangalan ng folder, pero ito ang ipapakitang pangalan sa laro.",
           "save": "Palitan ang pangalan",
           "cancel": "Kanselahin",
-          "done": "«{name}» na ang pangalan ng Mundo."
+          "done": "“{name}” na ang pangalan ng Mundo."
         },
         "map": {
           "title": "Mula sa itaas",
-          "alt": "Mapa ng Mundong «{name}» sa paligid ng spawn point"
+          "alt": "Mapa ng Mundong “{name}” sa paligid ng spawn point"
         },
         "datapacks": {
           "title": "Mga Data Pack: {name}",
@@ -2400,8 +2468,8 @@
           "hint": "Ilalapat ang mga pagbabago sa susunod mong pagbukas ng Mundo.",
           "folder": "Folder",
           "zip": "Zip",
-          "on": "Naka-on ang «{pack}».",
-          "off": "Naka-off ang «{pack}».",
+          "on": "Naka-on ang “{pack}”.",
+          "off": "Naka-off ang “{pack}”.",
           "close": "Isara"
         },
         "rules": {
@@ -2431,7 +2499,17 @@
             "fireSpread": "Pagkalat ng apoy",
             "immediateRespawn": "Agad na muling mabuhay"
           }
-        }
+        },
+        "sync": {
+          "cloud": "nasa cloud",
+          "sending": "ipinapadala",
+          "waiting": "naghihintay na maipadala",
+          "hereOnly": "sa device na ito lang",
+          "copy": "kopya mula sa {device}",
+          "copyElsewhere": "kopya mula sa ibang device"
+        },
+        "syncOff": "Sa device na ito lang mananatili ang {name}. Mananatili rin sa cloud ang kopya nito.",
+        "syncOn": "Nagsi-sync na ulit ang {name}."
       },
       "graphicsByPack": "Itinakda ng gumawa ng Modpack",
       "addNote": "Magdagdag ng tala",
@@ -3082,8 +3160,8 @@
       "addBody": "May lalabas na tile na may cover sa \"Non-Steam\" sa library mo sa Steam. Direkta nitong bubuksan ang laro. Kapag isinara mo ang laro, magsasara rin ang Launcher.",
       "addLauncherBody": "May lalabas na tile na may cover sa \"Non-Steam\" sa library mo sa Steam. Bubuksan nito ang Launcher na puwede mong kontrolin gamit ang gamepad.",
       "removeBody": "Tile at cover lang nito ang aalisin. Mananatili ang Instance mo.",
-      "steamOpen": "Bukas ang Steam. Para mai-save ang listahan nito, magsasara ang Steam nang ilang segundo at kusang bubukas ulit.",
-      "steamOpenMac": "Isara muna ang Steam. Habang bukas ito, pinapatungan nito ang sarili nitong listahan.",
+      "steamOpen": "Sandaling magsasara at kusang bubukas ulit ang Steam para ma-update ang library mo.",
+      "steamOpenMac": "Isara muna ang Steam, kung hindi, hindi mase-save ang pagbabago.",
       "closeAndAdd": "Isara ang Steam at idagdag",
       "closeAndRemove": "Isara ang Steam at alisin",
       "working": "Idinadagdag…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "Lalabas sa unang ulat mo",
       "newInstallId": "Gumawa ng bagong ID",
       "newInstallIdHint": "Random ang ID na ito at pinag-uugnay nito ang mga ulat mula sa iisang computer. Sa bagong ID, magsisimula muli ang iyong mga ulat.",
+      "worldsRelayOnly": "Kumonekta sa relay lang",
+      "worldsRelayOnlyHint": "Hindi malalaman ng ibang manlalaro ang address ng computer mo. Nakikita ng relay (sarili naming Server) ang mga address ng dalawang computer at kung gaano karaming data ang dumadaan dito, pero hindi ang mismong laro dahil naka-encrypt ito. Maaaring mas mag-lag ang laro. Magkakabisa ito sa susunod na pagbukas o pagsali mo sa isang Mundo.",
       "discordTitle": "Status sa Discord",
       "discord": "Ipakita ang laro sa Discord",
       "discordHint": "Habang naglalaro ka, makikita ng mga kaibigan mo sa Discord ang bersiyon ng Minecraft, kung gaano ka na katagal naglalaro at ang button na “Kunin ang Launcher”. Direktang kinukuha ito ng Discord mula sa iyong computer, kaya walang ipinapadala sa aming mga Server.",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "Mga setting ng privacy"
       },
       "discordAdvancement": "Ipakita ang huling pagsulong",
-      "discordAdvancementHint": "Sa loob ng 10 minuto matapos kang makakuha ng pagsulong, may lilitaw na linyang tulad ng “Huli: Mga Diyamante!” sa ilalim ng laro sa iyong status."
+      "discordAdvancementHint": "Sa loob ng 10 minuto matapos kang makakuha ng pagsulong, may lilitaw na linyang tulad ng “Huli: Mga Diyamante!” sa ilalim ng laro sa iyong status.",
+      "worldsTitle": "Mga Mundo kasama ang mga kaibigan"
     },
     "storage": {
       "issuesTitle": "Mga Abiso sa Storage"
@@ -5371,7 +5452,6 @@
         "title": "Bukas ang {room}",
         "players": "{count, plural, =0 {Wala pang naglalaro} one {# manlalaro: {names}} other {# manlalaro: {names}}}",
         "health": "{tps} TPS, {ms} ms bawat tick",
-        "memory": "Memory ng Server: {used} ({max} ang nakalaan sa Mundo)",
         "behind": "{count, plural, one {# beses na nahuli ang Server sa nakaraang 10 minuto} other {# beses na nahuli ang Server sa nakaraang 10 minuto}}",
         "phases": {
           "starting": "Nagsisimula",
@@ -5415,7 +5495,8 @@
           "restored": "Naibalik na ang Mundo mula sa Backup. Pindutin ang Maglaro para buksan itong muli.",
           "disabled": "Naka-off na sa Server ang Mod na “{mod}”. Pindutin ang Maglaro para buksan muli ang Mundo.",
           "sent": "Naipadala na ang ulat. Salamat!"
-        }
+        },
+        "memory": "Memory: {used} sa {max}"
       },
       "guest": {
         "title": "Sa {room}",
@@ -5495,13 +5576,11 @@
         "fromInstallation": "{version}, mula sa Instance",
         "noVersion": "Walang Instance",
         "modSource": "{name} · {game}",
-        "modsNote": "Ginagamit ng Mundo ang mga Mod at mga setting ng mga ito mula sa Instance na ito. Pinapatakbo lang ng Server ang mga Mod na kailangan nito. Hindi kasama ang mga Mod na para lang sa laro, gaya ng Sodium. Dapat nasa katalogo ang bawat Mod.",
         "version": "Bersiyon ng Minecraft",
         "snapshots": "Ipakita ang mga Snapshot",
         "snapshotsNote": "Mga pansubok na bersiyon ang mga Snapshot: nagbabago ang mga ito linggo-linggo at maaaring makasira ng Mundo. Hindi mabubuksan sa mas lumang bersiyon ang Mundong ginawa sa Snapshot, at kailangan ng mga kaibigan mo ang mismong Snapshot na iyon.",
         "special": "Ipakita ang espesyal na bersiyon",
         "specialGroup": "Espesyal",
-        "specialNote": "Wala sa listahan ng Mojang ang mga espesyal na bersiyon. Kabilang dito ang mga bersiyon para sa April Fools, Combat Test, mga eksperimental na Snapshot at mga unang build. Dina-download ang mga ito ng Launcher mula sa sarili nitong Server. Ang Mundong ginawa sa isa sa mga ito ay mabubuksan lang sa bersiyong iyon, at kailangan ng mga kaibigan mo ang mismong bersiyong iyon.",
         "gameMode": "Mode ng laro",
         "modes": {
           "survival": "Survival",
@@ -5530,7 +5609,10 @@
         "eula": "Tinatanggap ko ang Minecraft EULA",
         "submit": "Gumawa",
         "creating": "Ginagawa…",
-        "keptHint": "Naka-save ang Mundo sa computer na ito. Makakasali ang mga kaibigan habang bukas ang Mundo sa Launcher na ito."
+        "keptHint": "Naka-save ang Mundo sa computer na ito. Makakasali ang mga kaibigan habang bukas ang Mundo sa Launcher na ito.",
+        "moreSettings": "Iba pang setting",
+        "modsNote": "Gagamitin ng Mundo ang mga Mod at mga setting ng mga ito mula sa Instance na ito.",
+        "specialNote": "Mga kakaibang bersiyon ng Minecraft ang mga espesyal na bersiyon, gaya ng mga inilalabas tuwing April Fools. Kailangan ng mga kaibigan mo ang mismong bersiyon na iyon."
       },
       "code": {
         "label": "Code o link ng imbitasyon",
@@ -5650,14 +5732,6 @@
         "added": "Idinagdag noong {date}",
         "revoke": "Mag-sign out",
         "confirm": "Mag-sign out sa {name}?"
-      },
-      "privacy": {
-        "title": "Privacy",
-        "short": "Sa relay lang: hindi malalaman ng mga kaibigan mo ang address ng computer mo.",
-        "more": "Higit pa",
-        "less": "Itago",
-        "relayOnly": "Kumonekta sa relay lang",
-        "relayOnlyHint": "Hindi malalaman ng ibang manlalaro ang address ng computer mo. Nakikita ng relay (sarili naming Server) ang mga address ng dalawang computer at kung gaano karaming data ang dumadaan dito, pero hindi ang mismong laro dahil naka-encrypt ito. Maaaring mas mag-lag ang laro. Magkakabisa ito sa susunod na pagbukas o pagsali mo sa isang Mundo."
       },
       "state": {
         "label": "Kalagayan ng Mundo"
@@ -5915,7 +5989,9 @@
         "phoneLimit": "Hanggang {count, plural, one {# kaibigan} other {# kaibigan}} nang sabay-sabay: pinapatakbo ng phone ang Mundo at ang laro mo, kaya mas umiinit ito at mas mabilis maubos ang baterya.",
         "phoneWeakTitle": "Hindi kaya ng phone na ito ang Mundo para sa mga kaibigan",
         "phoneWeakHint": "Masyadong mabagal sa phone na ito ang sabay na pagpapatakbo ng Server at laro. Puwede ka na lang imbitahan ng mga kaibigan mo sa Mundo nila."
-      }
+      },
+      "openCount": "Bukas · {online} sa {max}",
+      "playingCount": "{online} sa {max}"
     },
     "advancements": {
       "title": "Mga Pagsulong",
@@ -6651,7 +6727,6 @@
       "readyBody": "Na-download at nasuri na ang update. Mai-install ito kapag isinara mo ang Launcher, o puwede mong i-restart ang Launcher ngayon para i-install ito.",
       "readyShort": "Na-download na. Mai-install kapag isinara ang Launcher.",
       "restartNow": "I-restart ngayon",
-      "readyBodyPhone": "Na-download at nasuri na ang update. Pindutin ang “I-install”. Hihingi ang Android ng kumpirmasyon. Sa unang pagkakataon, hihingi rin ito ng pahintulot para makapag-install ng mga app ang Launcher.",
       "readyShortPhone": "Na-download na. Mai-install kapag pinindot ang “I-install”.",
       "install": "I-install",
       "later": "Kapag isinara ang Launcher",
@@ -6686,7 +6761,8 @@
           "available": "May bersiyong {version} na.",
           "downloading": "Dina-download ang bersiyong {version}…",
           "ready": "Na-download na ang bersiyong {version} at mai-install ito kapag isinara mo ang Launcher.",
-          "failed": "Hindi na-install ang huling update."
+          "failed": "Hindi na-install ang huling update.",
+          "readyPhone": "Na-download na ang bersiyong {version}. Pindutin ang “I-install” para i-install ito."
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "Hindi nagbukas nang maayos ang bersiyong {failed}, kaya bumalik ang Launcher sa bersiyong {version}. Hindi nagbago ang mga setting mo mula bago ang update. Hindi na muling ii-install ang bersiyong {failed}, pero ii-install ang bersiyong naayos na.",
       "notesLead": "Ano'ng bago:",
-      "notesLabel": "Ano'ng bago sa bersiyong ito"
+      "notesLabel": "Ano'ng bago sa bersiyong ito",
+      "availableBodyPhone": "I-download na ito, tapos pindutin ang “I-install”.",
+      "sheet": {
+        "title": "May bersiyong {version} na",
+        "help": "Sisiguraduhin ng Android na galing talaga sa amin ang update at hihingin ang kumpirmasyon mo para i-install ito. Hindi magbabago ang mga Instance, Mundo at setting mo.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "na-download na",
+        "update": "I-update",
+        "later": "Mamaya",
+        "hide": "Itago",
+        "downloadingOf": "Dina-download… {done} sa {total}",
+        "allowTitle": "Payagang mag-install",
+        "allowSwitch": "Payagan mula sa source na ito",
+        "allowBody": "Isang beses lang ito hihingin ng Android. I-on ang switch at bumalik dito. Kusang magpapatuloy ang update.",
+        "openSettings": "Buksan ang settings"
+      }
     },
     "downloads": {
       "title": "Mga Download",
@@ -8332,23 +8423,57 @@
       "cloudWorlds": "Mga Mundo",
       "cloudFolder": "Nasa folder na “Apps/{app}” sa iyong OneDrive ang mga Mundo. Hindi nakikita ng Launcher ang iba mong file.",
       "pickTitle": "Saan ilalagay ang mga Mundo",
-      "pickText": "Magbubukas ang browser. Hihingi lang ang Launcher ng pahintulot na ma-access ang sarili nitong folder, hindi ang lahat ng file mo.",
-      "pickOneDriveHint": "Iyong Microsoft Account, ang ginagamit mo rin sa Minecraft. Libreng 5 GB",
       "pickGoogle": "Google Drive",
-      "pickGoogleHint": "Malapit na. Iyong Google Account, gaya ng gamit sa Android na telepono. Libreng 15 GB para sa lahat ng serbisyo ng Google",
       "pickNone": "Walang cloud",
       "pickNoneHint": "May sariling mga Mundo ang bawat device",
-      "connect": "Ikonekta",
       "done": "Tapos na",
-      "waitTitle": "Mag-sign in sa browser",
-      "waitText": "Mag-sign in sa iyong Microsoft Account at payagan ang Launcher na ma-access ang folder nito. Awtomatikong magsasara ang window na ito.",
-      "reopen": "Buksan ulit ang browser",
+      "cloudFolderGoogle": "Nasa nakatagong folder ng Launcher sa iyong Google Drive ang mga Mundo. Hindi nakikita ng Launcher ang iba mong file.",
       "cloudProblem": {
-        "declined": "Hindi naikonekta ang OneDrive dahil hindi pinayagan ang access sa browser.",
-        "unavailable": "Hindi kayang kumonekta sa OneDrive ng bersiyong ito ng Launcher.",
-        "later": "Hindi tumugon ang Microsoft. Subukan ulit mamaya.",
-        "cloud_signed_out": "Ikonekta ulit ang OneDrive para patuloy na ma-sync ang mga Mundo mo.",
-        "cloud_full": "Puno na ang iyong OneDrive. Magbakante ng espasyo roon para ma-sync ulit ang mga Mundo mo."
+        "declined": "Hindi naikonekta ang {cloud} dahil hindi pinayagan ang access sa browser.",
+        "unavailable": "Hindi makakonekta sa {cloud} ang bersiyong ito ng Launcher.",
+        "later": "Hindi tumugon ang {cloud}. Subukan ulit mamaya.",
+        "cloud_signed_out": "Ikonekta ulit ang {cloud} para patuloy na ma-sync ang iyong mga Mundo.",
+        "cloud_full": "Puno na ang iyong {cloud}. Magbakante ng espasyo roon para ma-sync ulit ang iyong mga Mundo.",
+        "in_onedrive": "Nasa OneDrive ang iyong mga Mundo. Ikonekta rin ang OneDrive sa device na ito para patuloy na ma-sync ang mga ito.",
+        "in_google": "Nasa Google Drive ang iyong mga Mundo. Ikonekta rin ang Google Drive sa device na ito para patuloy na ma-sync ang mga ito."
+      },
+      "pickText": "Sarili lang nitong folder sa cloud ang nakikita ng Launcher, hindi ang iba mong file.",
+      "pickOneDriveAccount": "Microsoft Account mo, gaya sa Minecraft",
+      "pickOneDriveFree": "Libreng 5 GB",
+      "pickGoogleAccount": "Google Account mo, gaya sa Android na telepono",
+      "pickGoogleFree": "Libreng 15 GB",
+      "connectTo": "Ikonekta ang {cloud}",
+      "waitTitle": "Mag-sign in sa {cloud}",
+      "waitSignIn": "Mag-sign in sa iyong {account} Account sa browser",
+      "waitAllow": "Payagang gamitin ng Launcher ang sarili nitong folder",
+      "waitClose": "Kusang magsasara ang window na ito kapag tapos ka na.",
+      "reopen": "Buksan ulit",
+      "cloudList": "Mga Mundo sa cloud",
+      "cloudFrom": "mula sa {device}",
+      "cloudBring": "I-download",
+      "cloudHere": "Nasa device na ito",
+      "moveTo": "Ilipat sa {cloud}",
+      "moveTitle": "Ilipat ang mga Mundo mo sa {cloud}?",
+      "moveFacts": "{count, plural, one {# Mundo} other {# na Mundo}} · {size}",
+      "moveSignIn": "Mag-sign in sa {from} sa browser",
+      "moveWorlds": "Ililipat ang mga Mundo mo sa {cloud}",
+      "moveDevices": "Mag-sign in sa {cloud} sa iba mong device",
+      "moveKeeps": "Mananatili ang mga kopya sa {from} hangga't hindi mo binubura.",
+      "moveWaitTitle": "Mag-sign in sa {from}",
+      "moveWait": "Bukas na ang browser. Kusang magpapatuloy ang Launcher kapag naka-sign in ka na.",
+      "moveRunningTitle": "Inililipat ang mga Mundo mo",
+      "moveCount": "{done} sa {count}",
+      "moveEmpty": "Wala pang mga Mundo",
+      "moveDoneTitle": "Tapos na",
+      "moveDone": "{count, plural, one {Nasa {cloud} na ang # Mundo.} other {Nasa {cloud} na ang # na Mundo.}}",
+      "moveHide": "Itago",
+      "moveClose": "Tapos na",
+      "move": "Ilipat",
+      "moveShow": "Inililipat ang mga Mundo mo · {percent}%",
+      "transfer": {
+        "up": "Ipinapadala ang mga Mundo sa {cloud}",
+        "down": "Dina-download ang mga Mundo mula sa {cloud}",
+        "move": "Inililipat ang mga Mundo sa {cloud}"
       }
     },
     "helpTip": "Paliwanag",
@@ -8924,7 +9049,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "Hindi pa handa ang isa sa mga grupong ito ng Mod para sa bersiyong ito ng Minecraft. Pumili ng iba.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "Wala na sa katalogo ang isa sa mga Mod na ito. Subukan ulit mamaya o pumili ng ibang grupo ng Mod.",
     "One of the file names in this installation isn’t allowed.": "Hindi pinapayagan ang pangalan ng isa sa mga file ng Instance na ito.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "Hindi nakakonekta ang OneDrive: tinanggihan ang pag-sign in.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Forge at Cleanroom lang sa Minecraft 1.12.2, o Forge na may lwjgl3ify at wala nito sa Minecraft 1.7.10, ang puwedeng ipalit sa isa't isa.",
     "You can only make a new installation from a backup of a whole installation.": "Backup lang ng buong Instance ang puwedeng gawing bagong Instance.",
     "Only phones have their own Java versions.": "Telepono lang ang may sariling mga bersiyon ng Java.",
@@ -9381,7 +9505,6 @@
     "This backup is too old to become a new installation.": "Masyado nang luma ang Backup na ito para gawing bagong Instance.",
     "This backup doesn’t exist anymore.": "Wala na ang Backup na ito.",
     "This block can’t be added to this installation.": "Hindi maidagdag ang grupong ito ng Mod sa Instance na ito.",
-    "This build of the launcher can’t sign in to Microsoft.": "Hindi makapag-sign in sa Microsoft ang build na ito ng Launcher.",
     "This change to your favourites can’t be made.": "Hindi magawa ang pagbabagong ito sa mga paborito mo.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Kailangang idagdag ang Account na ito ng bata sa isang Microsoft family, o payagan ng magulang ang online na paglalaro.",
     "This code has expired. Show a new one on the computer.": "Hindi na valid ang code na ito. Magpakita ng bago sa computer.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "Sine-save ang Backup",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Nasa folder ng isang Instance ang Java na ito, kung saan maaari itong palitan ng laro. Pumili ng Java mula sa ibang lokasyon.",
     "This Java wasn’t started.": "Hindi pa pinatakbo ang Java na ito.",
-    "Write a few words first.": "Magsulat muna ng ilang salita."
+    "Write a few words first.": "Magsulat muna ng ilang salita.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Hindi makakonekta sa cloud: tinanggihan ang pag-sign in.",
+    "The cloud didn’t finish signing you in.": "Hindi natapos ng cloud ang pag-sign in mo.",
+    "This build of the launcher can’t connect this cloud.": "Hindi maikonekta ng build na ito ng Launcher ang cloud na ito.",
+    "Sync doesn’t know this world.": "Hindi kilala ng pag-sync ang Mundong ito."
   }
 }

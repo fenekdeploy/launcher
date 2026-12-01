@@ -529,24 +529,24 @@ pub fn save_players(
         return Vec::new();
     }
     let mut budget = MAX_CACHE_FILE;
-    let cached: Vec<(uuid::Uuid, String)> = book::read(
-        &game_dir.join("usercache.json"),
-        MAX_CACHE_FILE,
-        &mut budget,
-    )
-    .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
-    .and_then(|v| v.as_array().cloned())
-    .into_iter()
-    .flatten()
-    .take(MAX_CACHED)
-    .filter_map(|entry| {
-        let name = entry.get("name")?.as_str()?;
-        let valid = (3..=16).contains(&name.len())
-            && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_');
-        let uuid = uuid::Uuid::parse_str(entry.get("uuid")?.as_str()?).ok()?;
-        valid.then(|| (uuid, name.to_owned()))
-    })
-    .collect();
+    let cached: Vec<(uuid::Uuid, String)> =
+        crate::storage::plain::open(game_dir, Path::new("usercache.json"))
+            .ok()
+            .flatten()
+            .and_then(|file| book::read(file, MAX_CACHE_FILE, &mut budget))
+            .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
+            .and_then(|v| v.as_array().cloned())
+            .into_iter()
+            .flatten()
+            .take(MAX_CACHED)
+            .filter_map(|entry| {
+                let name = entry.get("name")?.as_str()?;
+                let valid = (3..=16).contains(&name.len())
+                    && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_');
+                let uuid = uuid::Uuid::parse_str(entry.get("uuid")?.as_str()?).ok()?;
+                valid.then(|| (uuid, name.to_owned()))
+            })
+            .collect();
     let name_of = |uuid: &uuid::Uuid| {
         known
             .iter()

@@ -187,11 +187,7 @@ fn another_installation_s_link_pipe_or_huge_file_is_never_copied() {
         }),
         ("pipe", |game, _| {
             fs::create_dir_all(game.join("mods")).unwrap();
-            let made = std::process::Command::new("mkfifo")
-                .arg(game.join("mods/a.jar"))
-                .status()
-                .unwrap();
-            assert!(made.success());
+            crate::test_script::fifo(game.join("mods/a.jar"));
         }),
         ("huge", |game, _| {
             fs::create_dir_all(game.join("mods")).unwrap();

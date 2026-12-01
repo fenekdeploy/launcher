@@ -142,11 +142,13 @@ export function ParentalSettings({
     <>
       {asking !== null && (
         <PinDialog
+          // A new dialog for each step, so digits typed for one never stay in the next.
+          key={asking}
           mode={asking}
           triesLeft={triesLeft}
           waitUntil={view.waitUntil}
           pending={setPin.pending || unlock.pending}
-          error={setPin.error ?? null}
+          error={(asking === 'enter' ? unlock.error : setPin.error) ?? null}
           onClose={() => {
             setAsking(null);
             setTriesLeft(null);

@@ -178,26 +178,13 @@
   color: var(--color-text-muted);
 }
 
-.track {
-  block-size: 0.625rem;
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-raised);
-}
-
-.fillWas,
-.fillNow {
-  display: block;
-  block-size: 100%;
-  border-radius: var(--radius-pill);
-}
-
-.fillWas {
+/* "Was" on the shared progress bar, in a quiet color beside "now" in the accent. */
+.was::-webkit-progress-value {
   background: var(--color-border-strong);
 }
 
-.fillNow {
-  background: var(--color-accent);
+.was::-moz-progress-bar {
+  background: var(--color-border-strong);
 }
 
 .barValue {

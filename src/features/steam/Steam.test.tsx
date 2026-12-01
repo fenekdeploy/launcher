@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it, vi } from 'vitest';
+import markSvg from '../../../shared/brand/mark.svg?raw';
 import type { SteamOutcome, SteamState } from '../../lib/contracts';
+import { stripStickerHalo } from './covers';
 import { SteamDialog } from './SteamDialog';
 import { SteamOffer } from './SteamOffer';
 import { steamStateOf } from './useSteamState';
@@ -59,7 +61,7 @@ describe('SteamDialog', () => {
         onClose={vi.fn()}
       />,
     );
-    expect(screen.getByText(/Steam is open\. To save its list/)).toBeVisible();
+    expect(screen.getByText('Steam will quickly restart to update your library.')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Close Steam and add' }));
     expect(
       await screen.findByText('Steam didn’t close. Quit it yourself, then try again.'),
@@ -105,9 +107,7 @@ describe('SteamDialog', () => {
         onClose={vi.fn()}
       />,
     );
-    expect(
-      screen.getByText('Quit Steam first. While it’s open, it overwrites its own list.'),
-    ).toBeVisible();
+    expect(screen.getByText('Quit Steam first, or it won’t keep the change.')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Add to Steam' })).toBeVisible();
   });
 });
@@ -153,5 +153,17 @@ describe('steamStateOf', () => {
     for (const junk of [null, 'x', {}, { found: 'yes', instances: [] }, { found: true }]) {
       expect(steamStateOf(junk)).toBeNull();
     }
+  });
+});
+
+describe('stripStickerHalo', () => {
+  it('removes the cream outer sticker path from the brand mark while keeping its silhouette', () => {
+    expect(markSvg).toContain('fill="#faf4e4"');
+    const stripped = stripStickerHalo(markSvg);
+    expect(stripped).not.toContain('fill="#faf4e4"');
+    expect(stripped).toContain('id="outer-contour"');
+    expect(stripStickerHalo('<svg><rect width="10" height="10"/></svg>')).toBe(
+      '<svg><rect width="10" height="10"/></svg>',
+    );
   });
 });

@@ -32,6 +32,14 @@ pub const SCOPES: &str = "XboxLive.SignIn XboxLive.offline_access";
 /// only, asked for in a sign-in of its own, never with the game's.
 pub const ONEDRIVE_SCOPES: &str = "Files.ReadWrite.AppFolder offline_access";
 
+/// Google's sign-in for the player's Google Drive: the launcher's own
+/// Desktop app in the owner's Google Cloud project.
+pub const GOOGLE_AUTHORIZE_URL: &str = "https://accounts.google.com/o/oauth2/v2/auth";
+pub const GOOGLE_TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
+/// The scope of the player's Google Drive for sync: the hidden app data folder
+/// only, which no other app and no file of the player's shares.
+pub const GOOGLE_DRIVE_SCOPES: &str = "https://www.googleapis.com/auth/drive.appdata";
+
 /// Loopback redirect host. The registered native redirect is `http://localhost`;
 /// Microsoft ignores the port for loopback redirects of public clients.
 pub const REDIRECT_HOST: &str = "localhost";

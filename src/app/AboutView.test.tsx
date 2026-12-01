@@ -34,6 +34,12 @@ describe('AboutView', () => {
     expect(
       screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent),
     ).toEqual(['Fenek Launcher', 'Official Minecraft information', 'Launcher core']);
+    // The one place that says the launcher is independent of Mojang.
+    expect(
+      screen.getByText('not affiliated with or endorsed by Mojang Studios or Microsoft', {
+        exact: false,
+      }),
+    ).toBeVisible();
     // The idle update has no panel.
     expect(screen.queryByText(/What's new/)).toBeNull();
     fireEvent.click(within(brand).getByRole('button', { name: 'Source code' }));

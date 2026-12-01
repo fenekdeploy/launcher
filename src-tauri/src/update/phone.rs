@@ -6,7 +6,8 @@
 //! signature with the update key. A phone cannot put a new version in on its own: the
 //! checked APK is kept in the data folder, and «Install» hands it to Android's package
 //! installer, which asks the player and checks that it is signed with the same key as the
-//! launcher on the phone. Android never takes an older version over a newer one, so a
+//! launcher on the phone. The kept APK outlives a restart: the next check that offers its
+//! version again takes it instead of downloading it once more. Android never takes an older version over a newer one, so a
 //! phone does not go back to the version before ([`super::rollback`] stays a computer's).
 
 #![cfg_attr(not(target_os = "android"), allow(dead_code))]
@@ -49,8 +50,41 @@ pub fn keep(root: &Path, version: &str, bytes: &[u8]) -> std::io::Result<PathBuf
     Ok(path)
 }
 
-/// Removes the APKs kept before: at every start (the one that started is in, or the
-/// download is made again), and before another is kept.
+/// The version of the checked APK that waits, if one does.
+pub fn kept(root: &Path) -> Option<String> {
+    let entries = std::fs::read_dir(root.join(DIR)).ok()?;
+    entries.flatten().find_map(|entry| {
+        let name = entry.file_name();
+        let version = name
+            .to_str()?
+            .strip_prefix(PREFIX)?
+            .strip_suffix(SUFFIX)?
+            .to_owned();
+        (plain_version(&version) && entry.file_type().is_ok_and(|t| t.is_file())).then_some(version)
+    })
+}
+
+/// At start: removes what a stopped download left and the APK of the version that now
+/// runs, which is in. An APK of another version waits for the next check.
+pub fn tidy(root: &Path, running: &str) {
+    let Ok(entries) = std::fs::read_dir(root.join(DIR)) else {
+        return;
+    };
+    let installed = format!("{PREFIX}{running}{SUFFIX}");
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+        if name.starts_with(PREFIX)
+            && (name.ends_with(".apk.part") || *name == installed)
+            && entry.file_type().is_ok_and(|t| t.is_file())
+        {
+            let _ = std::fs::remove_file(entry.path());
+        }
+    }
+}
+
+/// Removes the APKs kept before: when the channel offers no version or another one, and
+/// before another is kept.
 pub fn forget(root: &Path) {
     let Ok(entries) = std::fs::read_dir(root.join(DIR)) else {
         return;
@@ -94,14 +128,15 @@ mod kotlin {
     pub enum Install {
         /// Android's installer has the APK and asks the player.
         Asked,
-        /// The launcher may not install apps yet: Android's page for that is open, and
-        /// the next press goes on.
+        /// The launcher may not install apps yet. With `ask`, Android's page for that is
+        /// open; the install goes on when the player comes back with it allowed.
         NeedsPermission,
     }
 
-    /// Hands the checked APK at `apk` to Android's package installer. Blocks for the
-    /// Kotlin side's answer: not on the main thread.
-    pub fn install(apk: &Path) -> Result<Install, String> {
+    /// Hands the checked APK at `apk` to Android's package installer; `ask` opens
+    /// Android's page for allowing installs when the launcher may not install yet. Blocks
+    /// for the Kotlin side's answer: not on the main thread.
+    pub fn install(apk: &Path, ask: bool) -> Result<Install, String> {
         #[derive(serde::Deserialize)]
         struct Answer {
             /// False when Android's page for allowing installs was opened instead.
@@ -110,7 +145,7 @@ mod kotlin {
         let update = UPDATE.get().ok_or("the phone's installer is not there")?;
         let path = apk.to_str().ok_or("the APK's path is not text")?;
         let answer = update
-            .run_mobile_plugin::<Answer>("install", serde_json::json!({ "path": path }))
+            .run_mobile_plugin::<Answer>("install", serde_json::json!({ "path": path, "ask": ask }))
             .map_err(|e| e.to_string())?;
         Ok(if answer.installing {
             Install::Asked
@@ -118,10 +153,24 @@ mod kotlin {
             Install::NeedsPermission
         })
     }
+
+    /// The phone's connection is metered (mobile data, a hotspot): an update then
+    /// downloads only on a press. False when Android does not answer.
+    pub fn metered() -> bool {
+        #[derive(serde::Deserialize)]
+        struct Answer {
+            metered: bool,
+        }
+        UPDATE.get().is_some_and(|update| {
+            update
+                .run_mobile_plugin::<Answer>("metered", serde_json::json!({}))
+                .is_ok_and(|answer| answer.metered)
+        })
+    }
 }
 
 #[cfg(target_os = "android")]
-pub use kotlin::{Install, install, plugin};
+pub use kotlin::{Install, install, metered, plugin};
 
 #[cfg(test)]
 mod tests {
@@ -151,7 +200,29 @@ mod tests {
     }
 
     #[test]
-    fn a_kept_apk_replaces_the_one_before_and_goes_at_the_next_start() {
+    fn a_kept_apk_outlives_a_restart_until_its_version_runs() {
+        let root = tempfile::tempdir().unwrap();
+        assert_eq!(kept(root.path()), None);
+        let apk = keep(root.path(), "1.5.0", b"two").unwrap();
+        let part = root.path().join("updates/launcher-1.6.0.apk.part");
+        std::fs::write(&part, b"half").unwrap();
+        // A start of the old version: the APK still waits, the half download goes.
+        tidy(root.path(), "1.4.0");
+        assert!(apk.exists());
+        assert!(!part.exists());
+        assert_eq!(kept(root.path()).as_deref(), Some("1.5.0"));
+        // The first start of the new version: it is in.
+        tidy(root.path(), "1.5.0");
+        assert!(!apk.exists());
+        assert_eq!(kept(root.path()), None);
+        // Nothing but a plain version's APK counts.
+        std::fs::write(root.path().join("updates/launcher-..apk"), b"x").unwrap();
+        std::fs::write(root.path().join("updates/notes-1.5.0.json"), b"{}").unwrap();
+        assert_eq!(kept(root.path()), None);
+    }
+
+    #[test]
+    fn a_kept_apk_replaces_the_one_before_and_goes_when_forgotten() {
         let root = tempfile::tempdir().unwrap();
         let first = keep(root.path(), "1.4.0", b"one").unwrap();
         let second = keep(root.path(), "1.5.0", b"two").unwrap();

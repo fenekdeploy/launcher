@@ -52,6 +52,11 @@ pub trait Blobs: Send + Sync {
         into: &'a Path,
         most: u64,
     ) -> Boxed<'a, Result<(), CloudProblem>>;
+    /// The bytes of files that went or came so far, counted piece by piece
+    /// while each goes, so a big file shows it moves.
+    fn streamed(&self) -> u64 {
+        0
+    }
 }
 
 /// A file's name in the cloud.
@@ -157,14 +162,16 @@ pub struct Sent {
     pub bytes: u64,
 }
 
-/// Sends the world of `snapshot` (in `store`) to `blobs`: the files the cloud
-/// does not hold yet, then its list.
-pub async fn send(
+/// Sends a world `list` whose files are in `store` (a snapshot's, or one
+/// [`bring`] took from another cloud) to `blobs`: the files the cloud does not
+/// hold yet, then its list. `each` hears every file's bytes once it went or
+/// was there.
+pub async fn send_list(
     store: &Store,
-    snapshot: &Snapshot,
+    list: &WorldList,
     blobs: &dyn Blobs,
+    each: &mut (dyn FnMut(u64) + Send),
 ) -> Result<Sent, CloudProblem> {
-    let list = WorldList::of(snapshot);
     if !list.sound() {
         return Err(CloudProblem::Junk);
     }
@@ -174,13 +181,15 @@ pub async fn send(
     for file in &list.files {
         let name = object_name(&file.sha256);
         if held.contains(&name) || !done.insert(name.clone()) {
+            each(file.size);
             continue;
         }
         let path = store.object_file(&file.sha256).ok_or(CloudProblem::Junk)?;
         blobs.put(&name, &path).await?;
         bytes += file.size;
+        each(file.size);
     }
-    let json = serde_json::to_vec(&list).map_err(|_| CloudProblem::Junk)?;
+    let json = serde_json::to_vec(list).map_err(|_| CloudProblem::Junk)?;
     let sha = sha_of(&json);
     let name = list_name(&sha);
     if !held.contains(&name) {
@@ -197,11 +206,13 @@ pub async fn send(
 
 /// Brings the world whose list is `list_sha` from `blobs` into `store`: the
 /// list, then every file the store does not hold, each checked. The caller
-/// restores the returned list with the store.
+/// restores the returned list with the store. `each` hears every file's
+/// bytes once it is here.
 pub async fn bring(
     store: &Store,
     list_sha: &str,
     blobs: &dyn Blobs,
+    each: &mut (dyn FnMut(u64) + Send),
 ) -> Result<WorldList, CloudProblem> {
     if !hex64(list_sha) {
         return Err(CloudProblem::Junk);
@@ -221,6 +232,7 @@ pub async fn bring(
     }
     for file in &list.files {
         if store.object_file(&file.sha256).is_some() {
+            each(file.size);
             continue;
         }
         let temp = unique(&staging);
@@ -233,6 +245,7 @@ pub async fn bring(
         {
             return Err(CloudProblem::Junk);
         }
+        each(file.size);
     }
     Ok(list)
 }
@@ -329,11 +342,15 @@ mod tests {
         let folder = Folder::default();
         let store = Store::at(here.path().join("store"));
         let snapshot = snapshot_of(&store, &world(here.path()));
-        let sent = send(&store, &snapshot, &folder).await.unwrap();
+        let sent = send_list(&store, &WorldList::of(&snapshot), &folder, &mut |_| {})
+            .await
+            .unwrap();
         assert_eq!(folder.puts.lock().unwrap().len(), 4);
 
         // Sending it again sends nothing: every file is there.
-        let again = send(&store, &snapshot, &folder).await.unwrap();
+        let again = send_list(&store, &WorldList::of(&snapshot), &folder, &mut |_| {})
+            .await
+            .unwrap();
         assert_eq!(
             again,
             Sent {
@@ -344,7 +361,9 @@ mod tests {
         assert_eq!(folder.puts.lock().unwrap().len(), 4);
 
         let other = Store::at(there.path().join("store"));
-        let list = bring(&other, &sent.list, &folder).await.unwrap();
+        let list = bring(&other, &sent.list, &folder, &mut |_| {})
+            .await
+            .unwrap();
         let target = there.path().join("saves/Island");
         std::fs::create_dir_all(there.path().join("saves")).unwrap();
         other
@@ -364,7 +383,9 @@ mod tests {
         let folder = Folder::default();
         let store = Store::at(here.path().join("store"));
         let snapshot = snapshot_of(&store, &world(here.path()));
-        let sent = send(&store, &snapshot, &folder).await.unwrap();
+        let sent = send_list(&store, &WorldList::of(&snapshot), &folder, &mut |_| {})
+            .await
+            .unwrap();
         let level = snapshot
             .files
             .iter()
@@ -379,7 +400,7 @@ mod tests {
             .insert(object_name(&level), b"LEVEL".to_vec());
         let other = Store::at(there.path().join("store"));
         assert_eq!(
-            bring(&other, &sent.list, &folder).await,
+            bring(&other, &sent.list, &folder, &mut |_| {}).await,
             Err(CloudProblem::Junk)
         );
         assert!(other.object_file(&level).is_none());
@@ -414,7 +435,7 @@ mod tests {
             folder.files.lock().unwrap().insert(list_name(&sha), json);
             let store = Store::at(there.path().join("store"));
             assert_eq!(
-                bring(&store, &sha, &folder).await,
+                bring(&store, &sha, &folder, &mut |_| {}).await,
                 Err(CloudProblem::Junk),
                 "{path}"
             );
@@ -426,11 +447,11 @@ mod tests {
             b"{\"schema\":1,\"files\":[]}".to_vec(),
         );
         assert_eq!(
-            bring(&store, &"c".repeat(64), &folder).await,
+            bring(&store, &"c".repeat(64), &folder, &mut |_| {}).await,
             Err(CloudProblem::Junk)
         );
         assert_eq!(
-            bring(&store, "../x", &folder).await,
+            bring(&store, "../x", &folder, &mut |_| {}).await,
             Err(CloudProblem::Junk)
         );
     }

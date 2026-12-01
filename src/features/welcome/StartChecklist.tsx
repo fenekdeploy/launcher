@@ -148,9 +148,7 @@ export function StartChecklist({
                 <Icon name="checklist" size={14} />
               </span>
               <strong>{t.title}</strong>
-              <span className={styles.bar} aria-hidden="true">
-                <span style={{ inlineSize: `${String((count / list.length) * 100)}%` }} />
-              </span>
+              <ProgressBar value={count} max={list.length} label={counted} className={styles.bar} />
               <span className={styles.count}>{counted}</span>
               <Icon
                 name="chev"

@@ -468,7 +468,6 @@ function Builder({
       </div>
 
       <aside className={create.summary} aria-label={t.summary}>
-        <span className={create.kicker}>{t.summary}</span>
         <div className={create.preview}>
           <InstanceTile id="new" size={56} look={look} />
           <span className={create.previewText}>

@@ -229,12 +229,7 @@ fn a_pipe_or_a_huge_file_under_the_jars_name_is_replaced_unread() {
     std::fs::create_dir_all(&mods).unwrap();
     let wanted = build("1.7.10", "1.7.10_04").unwrap();
     let target = mods.join(mods_name(&wanted));
-    rustix::fs::mkfifoat(
-        rustix::fs::CWD,
-        &target,
-        rustix::fs::Mode::RUSR | rustix::fs::Mode::WUSR,
-    )
-    .unwrap();
+    crate::test_script::fifo(&target);
     place(&mods, Some((&wanted, b"jar"))).unwrap();
     assert_eq!(std::fs::read(&target).unwrap(), b"jar");
     // A sparse file of 1 GiB: replaced without being read whole.

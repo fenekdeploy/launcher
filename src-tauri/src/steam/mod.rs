@@ -340,9 +340,13 @@ pub fn app_id(exe: &str, name: &str) -> u32 {
     !crc | 0x8000_0000
 }
 
-fn quoted(path: &Path) -> Option<String> {
+fn safe_path(path: &Path) -> Option<&str> {
     let text = path.to_str()?;
-    (!text.contains('"') && !text.chars().any(char::is_control)).then(|| format!("\"{text}\""))
+    (!text.contains('"') && !text.chars().any(char::is_control)).then_some(text)
+}
+
+fn quoted(path: &Path) -> Option<String> {
+    safe_path(path).map(|text| format!("\"{text}\""))
 }
 
 fn unquoted(text: &str) -> &str {
@@ -415,7 +419,14 @@ fn ours_in(top: &Value, program: &Path) -> (Vec<Target>, u32) {
 }
 
 /// Puts the tile into the file, over our entry for the same target. Its app id.
-fn upsert(top: &mut Value, target: Target, name: &str, program: &Path) -> Option<u32> {
+fn upsert(
+    top: &mut Value,
+    target: Target,
+    name: &str,
+    program: &Path,
+    grid: &Path,
+    has_icon: bool,
+) -> Option<u32> {
     let exe = quoted(program)?;
     let start_dir = quoted(program.parent()?)?;
     let name: String = name
@@ -436,12 +447,20 @@ fn upsert(top: &mut Value, target: Target, name: &str, program: &Path) -> Option
     let app = at
         .and_then(|i| entries[i].1.int("appid"))
         .unwrap_or_else(|| app_id(&exe, &name));
+    // Steam's library list reads `icon` from shortcuts.vdf: point it at the crisp 256 px
+    // grid icon when one is present (falling back to the executable otherwise).
+    let icon_file = grid.join(format!("{app}_icon.png"));
+    let icon = if has_icon || icon_file.is_file() {
+        safe_path(&icon_file).unwrap_or_else(|| unquoted(&exe))
+    } else {
+        unquoted(&exe)
+    };
     let entry = Value::Map(vec![
         (b"appid".to_vec(), Value::Int(app)),
         (b"AppName".to_vec(), Value::str(&name)),
         (b"Exe".to_vec(), Value::str(&exe)),
         (b"StartDir".to_vec(), Value::str(&start_dir)),
-        (b"icon".to_vec(), Value::str(&exe.replace('"', ""))),
+        (b"icon".to_vec(), Value::str(icon)),
         (b"ShortcutPath".to_vec(), Value::str("")),
         (
             b"LaunchOptions".to_vec(),
@@ -501,6 +520,7 @@ fn point_at(top: &mut Value, program: &Path) -> u32 {
         if !ours(entry, program).is_some_and(|(_, moved)| moved) {
             continue;
         }
+        let old_exe = entry.text("Exe").map(unquoted).map(str::to_owned);
         if let Value::Map(fields) = entry {
             for (key, value) in fields.iter_mut() {
                 if key.eq_ignore_ascii_case(b"Exe") {
@@ -508,7 +528,14 @@ fn point_at(top: &mut Value, program: &Path) -> u32 {
                 } else if key.eq_ignore_ascii_case(b"StartDir") {
                     *value = Value::str(&start_dir);
                 } else if key.eq_ignore_ascii_case(b"icon") {
-                    *value = Value::str(&exe.replace('"', ""));
+                    // Keep a grid icon or custom icon path; only repoint an icon that named the old executable.
+                    let current = match value {
+                        Value::Str(bytes) => std::str::from_utf8(bytes).ok(),
+                        _ => None,
+                    };
+                    if current.is_none_or(|c| c.is_empty() || old_exe.as_deref() == Some(c)) {
+                        *value = Value::str(unquoted(&exe));
+                    }
                 }
             }
             fixed += 1;
@@ -616,8 +643,8 @@ fn our_cover(path: &Path) -> bool {
 
 const COVER_KINDS: [&str; 5] = ["p", "", "_hero", "_logo", "_icon"];
 
-/// Writes the covers given: over none, or over ours only.
-fn write_covers(grid: &Path, app: u32, covers: &Covers) {
+/// Validates and re-encodes every provided cover with our mark.
+fn prepare_covers(covers: &Covers) -> Vec<(&'static str, Vec<u8>)> {
     let pictures = [
         &covers.portrait,
         &covers.wide,
@@ -625,18 +652,27 @@ fn write_covers(grid: &Path, app: u32, covers: &Covers) {
         &covers.logo,
         &covers.icon,
     ];
-    if pictures.iter().all(|p| p.is_none()) || std::fs::create_dir_all(grid).is_err() {
+    COVER_KINDS
+        .iter()
+        .zip(pictures)
+        .filter_map(|(&kind, picture)| {
+            let png = picture.as_deref().and_then(|b| cover_png(b, kind))?;
+            Some((kind, png))
+        })
+        .collect()
+}
+
+/// Writes the prepared covers: over none, or over ours only.
+fn write_prepared_covers(grid: &Path, app: u32, prepared: &[(&str, Vec<u8>)]) {
+    if prepared.is_empty() || std::fs::create_dir_all(grid).is_err() {
         return;
     }
-    for (kind, picture) in COVER_KINDS.iter().zip(pictures) {
-        let Some(png) = picture.as_deref().and_then(|b| cover_png(b, kind)) else {
-            continue;
-        };
+    for (kind, png) in prepared {
         let path = grid.join(format!("{app}{kind}.png"));
         if path.exists() && !our_cover(&path) {
             continue;
         }
-        let _ = crate::storage::atomic::write(&path, &png);
+        let _ = crate::storage::atomic::write(&path, png);
     }
 }
 
@@ -717,6 +753,7 @@ fn change_at(place: &Place, program: &Path, change: &Change<'_>) -> Outcome {
     let Some(mut top) = read_file(&path) else {
         return Outcome::Unreadable;
     };
+    let grid = place.grid();
     let mut removed = None;
     let mut added = None;
     match change {
@@ -724,10 +761,14 @@ fn change_at(place: &Place, program: &Path, change: &Change<'_>) -> Outcome {
             target,
             name,
             covers,
-        } => match upsert(&mut top, *target, name, program) {
-            Some(app) => added = Some((app, *covers)),
-            None => return Outcome::Failed,
-        },
+        } => {
+            let prepared = prepare_covers(covers);
+            let has_icon = prepared.iter().any(|(kind, _)| *kind == "_icon");
+            match upsert(&mut top, *target, name, program, &grid, has_icon) {
+                Some(app) => added = Some((app, prepared)),
+                None => return Outcome::Failed,
+            }
+        }
         Change::Remove(target) => match take_out(&mut top, *target, program) {
             Some(app) => removed = Some(app),
             None => return Outcome::Done,
@@ -741,11 +782,11 @@ fn change_at(place: &Place, program: &Path, change: &Change<'_>) -> Outcome {
     if write_file(&path, &top).is_err() {
         return Outcome::Failed;
     }
-    if let Some((app, covers)) = added {
-        write_covers(&place.grid(), app, covers);
+    if let Some((app, prepared)) = added {
+        write_prepared_covers(&grid, app, &prepared);
     }
     if let Some(app) = removed {
-        remove_covers(&place.grid(), app);
+        remove_covers(&grid, app);
     }
     Outcome::Done
 }

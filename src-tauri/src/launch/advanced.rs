@@ -130,7 +130,6 @@ impl Priority {
     }
 
     /// The `CreateProcess` priority class.
-    #[cfg_attr(not(windows), allow(dead_code))]
     fn class(self) -> u32 {
         match self {
             Self::Normal => 0x0000_0020,
@@ -1111,7 +1110,7 @@ pub fn apply(
             console.info("Discrete graphics card: on");
         }
     }
-    set_priority(&mut command, options.priority, smooth, console);
+    tell_priority(options.priority, smooth, console);
     #[cfg(unix)]
     if wrapped {
         use std::os::unix::process::CommandExt;
@@ -1122,27 +1121,14 @@ pub fn apply(
 
 /// Windows: the priority class with the usual no-window flag. Smooth play
 /// raises a normal priority to above normal.
-#[cfg_attr(not(windows), allow(unused_variables))]
-fn set_priority(
-    command: &mut Command,
-    priority: Priority,
-    smooth: bool,
-    console: &crate::console::Console,
-) {
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-        let priority = effective(priority, smooth);
-        if priority != Priority::Normal {
-            command.creation_flags(CREATE_NO_WINDOW | priority.class());
-            console.info(format!("Game priority: {}", priority.word()));
-        }
+fn tell_priority(priority: Priority, smooth: bool, console: &crate::console::Console) {
+    let priority = effective(priority, smooth);
+    if cfg!(windows) && priority != Priority::Normal {
+        console.info(format!("Game priority: {}", priority.word()));
     }
 }
 
 /// Smooth play raises a normal priority to above normal.
-#[cfg_attr(not(windows), allow(dead_code))]
 fn effective(priority: Priority, smooth: bool) -> Priority {
     if smooth && priority == Priority::Normal {
         Priority::AboveNormal
@@ -1151,13 +1137,17 @@ fn effective(priority: Priority, smooth: bool) -> Priority {
     }
 }
 
-/// Windows: the game's priority class and no window, for a start the launcher's own
-/// program makes (the sandbox's account), which takes them from its own process.
-#[cfg(windows)]
-pub fn keep_priority(command: &mut Command, checked: &Checked, smooth: bool) {
-    use std::os::windows::process::CommandExt;
+/// The game's process creation flags on Windows: its priority class with no window
+/// when the priority is not the usual one, or when the sandbox's own program starts
+/// it (`closed`), which passes its own on; none otherwise.
+pub fn creation_flags(checked: &Checked, smooth: bool, closed: bool) -> u32 {
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-    command.creation_flags(CREATE_NO_WINDOW | effective(checked.options.priority, smooth).class());
+    let priority = effective(checked.options.priority, smooth);
+    if closed || priority != Priority::Normal {
+        CREATE_NO_WINDOW | priority.class()
+    } else {
+        0
+    }
 }
 
 /// `prefix… java args…`, with the same folder and environment changes.

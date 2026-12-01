@@ -238,6 +238,18 @@
   min-inline-size: 0;
 }
 
+.bandTitleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.bandFacts {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
 .bandTitle {
   margin: 0;
   font-size: var(--font-size-md);
@@ -765,14 +777,6 @@
   list-style: none;
 }
 
-/* What relay-only does, in one line, with More after it. */
-.privacyText {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  line-height: 1.5;
-}
-
 /* Underlined, so it reads as a link beside muted text and in contrast themes too. */
 .link {
   padding: 0;
@@ -1223,6 +1227,33 @@
   font-family: var(--font-mono);
 }
 
+/* On a phone the console is a screen of its own: the log takes all the
+   height the command line leaves, and Send stays beside the field. */
+:global(:root[data-android]) :global([role='dialog']):has(> .console) {
+  grid-template-rows: auto minmax(0, 1fr);
+  align-content: stretch;
+}
+
+:global(:root[data-android]) .console {
+  grid-template-rows: minmax(0, 1fr);
+  min-block-size: 0;
+}
+
+:global(:root[data-android]) .consoleLog {
+  block-size: auto;
+  min-block-size: 0;
+}
+
+:global(:root[data-android]) .consoleForm {
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+}
+
+:global(:root[data-android]) .consoleForm > :first-child {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
 /* ------------------------------------------------ before the launcher account */
 
 /* Worlds without the launcher account (variants 1 and 3 of the first-run board): the
@@ -1458,4 +1489,46 @@
 
 :root[data-android] .actionTools {
   flex-wrap: nowrap;
+}
+
+/* Version, mode and difficulty in one row; on a phone the version takes its own. */
+:root[data-android] .gameRow > :first-child {
+  flex-basis: 100%;
+}
+
+:root[data-android] .gameRow > :not(:first-child) {
+  flex-basis: 0;
+  min-width: 0;
+}
+
+/* "More settings": a full-width line that folds the rest of the form away. */
+.moreToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-block-end: 1px solid var(--color-border);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.moreToggle:hover {
+  color: var(--color-accent-text);
+}
+
+.moreToggle:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* On a phone the one button runs the whole width; the back arrow cancels. */
+:root[data-android] .createActions > * {
+  flex: 1;
 }

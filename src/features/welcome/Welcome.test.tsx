@@ -170,6 +170,44 @@ describe('Welcome', () => {
     expect(screen.getByRole('textbox', { name: 'Nick' })).toBeTruthy();
   });
 
+  it('keeps the launcher account buttons uncovered when idle and marks them inert while waiting', async () => {
+    const { calls, change } = setup();
+    const signIn = screen.getByRole('button', { name: 'Sign in' });
+    const register = screen.getByRole('button', { name: 'Create account' });
+    const row = signIn.parentElement;
+    const swap = row?.parentElement;
+    // The waiting slot shares the same grid cell; while idle it must not sit over the buttons.
+    expect(swap?.children).toHaveLength(1);
+    expect(row?.hasAttribute('inert')).toBe(false);
+
+    fireEvent.click(signIn);
+    await waitFor(() => {
+      expect(calls.filter((c) => c.cmd === 'launcher_account_open')).toHaveLength(1);
+      expect(row?.hasAttribute('inert')).toBe(false);
+    });
+    fireEvent.click(register);
+    await waitFor(() => {
+      expect(
+        calls
+          .filter((c) => c.cmd === 'launcher_account_open')
+          .map((c) => (c.args as { screen: string }).screen),
+      ).toEqual(['login', 'register']);
+    });
+
+    act(() => {
+      change({
+        launcherAccount: {
+          ...accountFixture().launcherAccount,
+          signingIn: true,
+        },
+      });
+    });
+    expect(await screen.findByRole('status')).toBeTruthy();
+    expect(swap?.children).toHaveLength(2);
+    expect(row?.hasAttribute('data-off')).toBe(true);
+    expect(row?.hasAttribute('inert')).toBe(true);
+  });
+
   it('opens at step 2 for someone already set to play, and skipping marks it gone through', async () => {
     const { done, settingsSent } = setup(
       accountFixture({

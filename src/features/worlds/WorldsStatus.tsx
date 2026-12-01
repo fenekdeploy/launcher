@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { Button } from '../../components/Button';
 import { Confirm } from '../../components/Confirm';
+import { HelpTip } from '../../components/HelpTip';
 import { Notice } from '../../components/Notice';
 import { ProgressBar } from '../../components/ProgressBar';
 import { Dot, type DotTone } from '../../components/StateDot';
@@ -174,9 +175,15 @@ export function WorldsStatus({ state, rooms, actions, bandRef, buttons = true, p
           <div className={styles.bandRow}>
             <Dot tone={tone} />
             <div className={styles.bandText}>
-              <p id={titleId} className={styles.bandTitle}>
-                {hostingTitle(hosting, name)}
-              </p>
+              <div className={styles.bandTitleRow}>
+                <p id={titleId} className={styles.bandTitle}>
+                  {hostingTitle(hosting, name)}
+                </p>
+                {/* How to play in it opens from "?". */}
+                {!hosting.reopening && hosting.ended === null && hosting.phase !== 'restarting' && (
+                  <HelpTip label={hostingTitle(hosting, name)}>{t.hosting.hostPlays}</HelpTip>
+                )}
+              </div>
               {!hosting.reopening && hosting.ended === null && hosting.phase === 'restarting' && (
                 <RestartLines restart={hosting.restart ?? null} now />
               )}
@@ -188,7 +195,6 @@ export function WorldsStatus({ state, rooms, actions, bandRef, buttons = true, p
                       names: hosting.players.join(', '),
                     })}
                   </p>
-                  <p className={styles.bandHint}>{t.hosting.hostPlays}</p>
                   {hosting.phase === 'ready' && <HealthLines health={hosting.health} />}
                   {hosting.phase === 'ready' && hosting.restart != null && (
                     <RestartLines restart={hosting.restart} now={false} />
@@ -284,31 +290,31 @@ export function WorldsStatus({ state, rooms, actions, bandRef, buttons = true, p
   );
 }
 
-/** How the server keeps up, for the owner: what it says, in plain lines. */
+/** How the server keeps up, for the owner: one quiet line of numbers, and a line when
+ * it fell behind. */
 function HealthLines({ health }: { health: WorldsHealth | null | undefined }) {
   if (!health) return null;
   const ms = new Intl.NumberFormat(numberLocale(), {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
+  const facts = [
+    health.tps !== null && health.tickUs !== null
+      ? t.hosting.health({ tps: health.tps, ms: ms.format(health.tickUs / 1000) })
+      : null,
+    health.memoryMib !== null
+      ? t.hosting.memory({
+          used: formatBytes(health.memoryMib * 1024 * 1024),
+          max: formatBytes(health.heapMib * 1024 * 1024),
+        })
+      : null,
+  ].filter((fact) => fact !== null);
   return (
     <>
-      {health.tps !== null && health.tickUs !== null && (
-        <p className={styles.bandHint}>
-          {t.hosting.health({ tps: health.tps, ms: ms.format(health.tickUs / 1000) })}
-        </p>
-      )}
       {health.behind > 0 && (
         <p className={styles.bandHint}>{t.hosting.behind({ count: health.behind })}</p>
       )}
-      {health.memoryMib !== null && (
-        <p className={styles.bandHint}>
-          {t.hosting.memory({
-            used: formatBytes(health.memoryMib * 1024 * 1024),
-            max: formatBytes(health.heapMib * 1024 * 1024),
-          })}
-        </p>
-      )}
+      {facts.length > 0 && <p className={styles.bandFacts}>{facts.join(' · ')}</p>}
     </>
   );
 }

@@ -223,10 +223,20 @@ public final class ChatGuard {
 
     /**
      * The line without what draws nothing: a section sign with the code after it, format
-     * characters (zero-width spaces and joiners, soft hyphens, marks of direction), and the
-     * blank fillers that letters are drawn without.
+     * characters (zero-width spaces and joiners, soft hyphens, marks of direction), marks drawn
+     * on or around the letter before (variation selectors, accents), and the blank fillers that
+     * letters are drawn without.
      */
-    static String visible(String line) {
+    public static String visible(String line) {
+        return visible(line, true);
+    }
+
+    /**
+     * {@link #visible(String)}, or with {@code codes} false a section sign alone: for text made
+     * of pieces that cannot be told apart, where a sign may end one piece and never takes the
+     * next one's letter.
+     */
+    public static String visible(String line, boolean codes) {
         StringBuilder out = null;
         int n = line.length();
         int k = 0;
@@ -236,12 +246,13 @@ public final class ChatGuard {
             boolean drop;
             if (c == '\u00a7') {
                 drop = true;
-                if (next < n) {
+                if (codes && next < n) {
                     next += Character.charCount(line.codePointAt(next));
                 }
             } else {
-                drop = Character.getType(c) == Character.FORMAT || c == 0x034F || c == 0x115F || c == 0x1160
-                    || c == 0x3164 || c == 0xFFA0;
+                int type = Character.getType(c);
+                drop = type == Character.FORMAT || type == Character.NON_SPACING_MARK
+                    || type == Character.ENCLOSING_MARK || c == 0x115F || c == 0x1160 || c == 0x3164 || c == 0xFFA0;
             }
             if (drop && out == null) {
                 out = new StringBuilder(n);
@@ -295,10 +306,15 @@ public final class ChatGuard {
                 out.append(Texts.linkHidden(language));
                 changed = true;
             } else {
-                // Letters spaced out one by one ("f u c k", or with dots) are joined first.
-                int join = joinedEnd(line, i);
-                if (join > i && swear(l, letters(line.substring(i, join)))) {
-                    out.append(stars(line.substring(i, join)));
+                // Letters spaced out one by one ("f u c k", or with dots) are joined first, also
+                // after an opening bracket or quote.
+                int start = i;
+                while (start < end && isEdgePunct(line.charAt(start))) {
+                    start++;
+                }
+                int join = joinedEnd(line, start);
+                if (join > start && swear(l, letters(line.substring(start, join)))) {
+                    out.append(line, i, start).append(stars(line.substring(start, join)));
                     changed = true;
                     i = join;
                     continue;
@@ -329,27 +345,45 @@ public final class ChatGuard {
         return true;
     }
 
-    /** An address of a site: a scheme, {@code www.}, or a name ending in a known zone. */
+    /**
+     * An address of a site: a scheme, {@code www.}, or a name ending in a known zone anywhere in
+     * the chunk ("link:discord.gg/x", "//site.com", "{site.com}").
+     */
     static boolean isLink(Lists l, String chunk) {
-        String host = trimPunct(chunk.toLowerCase(Locale.ROOT));
-        if (host.contains("://") || host.startsWith("www.")) {
+        String lower = chunk.toLowerCase(Locale.ROOT);
+        if (lower.contains("://") || trimPunct(lower).startsWith("www.")) {
             return true;
         }
-        // The name ends where a path, a query, a fragment or a port begins.
-        for (int k = 0; k < host.length(); k++) {
-            char c = host.charAt(k);
-            if (c == '/' || c == '?' || c == '#' || c == ':') {
-                host = host.substring(0, k);
-                break;
+        int n = lower.length();
+        int k = 0;
+        while (k < n) {
+            if (!hostChar(lower.charAt(k))) {
+                k++;
+                continue;
             }
+            int end = k;
+            while (end < n && hostChar(lower.charAt(end))) {
+                end++;
+            }
+            if (isHost(l, trimEdges(lower.substring(k, end)))) {
+                return true;
+            }
+            k = end;
         }
+        return false;
+    }
+
+    private static boolean hostChar(char c) {
+        return Character.isLetterOrDigit(c) || c == '.' || c == '-';
+    }
+
+    private static boolean isHost(Lists l, String host) {
         int dot = host.lastIndexOf('.');
         if (dot <= 0 || dot == host.length() - 1) {
             return false;
         }
-        String zone = host.substring(dot + 1);
         String name = host.substring(0, dot);
-        return l.tlds.contains(zone) && Character.isLetterOrDigit(name.charAt(name.length() - 1));
+        return l.tlds.contains(host.substring(dot + 1)) && Character.isLetterOrDigit(name.charAt(name.length() - 1));
     }
 
     private static String trimPunct(String s) {
@@ -371,7 +405,7 @@ public final class ChatGuard {
 
     /**
      * Where a run of single letters starting at {@code from} ends ("f u c k", or with dots): three
-     * or more one-letter pieces apart by spaces, dots, stars, dashes or underscores; else
+     * or more one-letter pieces apart by any kind of space or the marks of {@link #isGap}; else
      * {@code from}.
      */
     static int joinedEnd(String line, int from) {
@@ -403,7 +437,9 @@ public final class ChatGuard {
     }
 
     private static boolean isGap(char c) {
-        return c == ' ' || c == '.' || c == '*' || c == '-' || c == '_';
+        // Any kind of space, the blank of the dot alphabet, and the marks people put between letters.
+        return Character.isWhitespace(c) || Character.isSpaceChar(c) || c == '\u2800' || c == '.' || c == '*'
+            || c == '-' || c == '_' || c == ',' || c == '+' || c == '/' || c == '|' || c == '~';
     }
 
     /** The letters and digits of a piece of text. */
@@ -487,11 +523,17 @@ public final class ChatGuard {
     /**
      * A word folded: lower case, yo as ye, stars dropped; with {@code cyrillic}
      * the Latin letters and digits that look like the other alphabet's read as those (x and y among them),
-     * else the digits read as Latin letters ("fu<k", "sh1t").
+     * else the digits read as Latin letters ("fu<k", "sh1t") and, in a word that has a Latin
+     * letter, the other alphabet's look-alikes as Latin too.
      */
     static String fold(String word, boolean cyrillic) {
         StringBuilder b = new StringBuilder(word.length());
         String lower = word.toLowerCase(Locale.ROOT);
+        boolean mixed = false;
+        for (int k = 0; k < lower.length() && !mixed; k++) {
+            char c = lower.charAt(k);
+            mixed = c >= 'a' && c <= 'z';
+        }
         for (int k = 0; k < lower.length(); k++) {
             char c = lower.charAt(k);
             if (c == '*') {
@@ -500,7 +542,7 @@ public final class ChatGuard {
             if (c == '\u0451') {
                 c = '\u0435';
             }
-            b.append(cyrillic ? toCyrillic(c) : toLatin(c));
+            b.append(cyrillic ? toCyrillic(c) : toLatin(mixed ? fromCyrillic(c) : c));
         }
         return b.toString();
     }
@@ -521,6 +563,44 @@ public final class ChatGuard {
                 return 's';
             case '7':
                 return 't';
+            default:
+                return c;
+        }
+    }
+
+    /** A letter of the other alphabet that looks like a Latin one, as that Latin letter. */
+    private static char fromCyrillic(char c) {
+        switch (c) {
+            case '\u0430':
+                return 'a';
+            case '\u0432':
+                return 'b';
+            case '\u0441':
+                return 'c';
+            case '\u0435':
+                return 'e';
+            case '\u043d':
+                return 'h';
+            case '\u0456':
+                return 'i';
+            case '\u0458':
+                return 'j';
+            case '\u043a':
+                return 'k';
+            case '\u043c':
+                return 'm';
+            case '\u043e':
+                return 'o';
+            case '\u0440':
+                return 'p';
+            case '\u0455':
+                return 's';
+            case '\u0442':
+                return 't';
+            case '\u0443':
+                return 'y';
+            case '\u0445':
+                return 'x';
             default:
                 return c;
         }

@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use super::*;
 use crate::backup::store::Reason;
 use crate::loader::LoaderKind;
+use crate::mods::pack::hashes_of;
 use crate::storage::paths::Sha1;
 use crate::worlds::pack::SideFrom;
 use crate::worlds::properties::WorldSettings;
@@ -399,7 +400,7 @@ fn an_exit_before_the_update_is_kept_puts_the_settings_back() {
     let staged = stage(&s.root, &s.world, second(&s), &shown.fingerprint, &choices).unwrap();
     // As `commit` leaves it before the generation is the world's.
     let mine = s.server().join("config/mine.json");
-    let (sha256, size) = sha256_of(&mine).unwrap();
+    let (sha256, size) = sha256_of(&s.server(), "config/mine.json").unwrap();
     pack::copy_verified(
         pack::open_kept(&mine).unwrap(),
         size,
@@ -479,4 +480,30 @@ fn settings_are_read_only_through_real_folders() {
         assert!(inside(dir.path(), "linked/a.json").is_none());
         assert!(make_inside(dir.path(), "linked/b.json").is_err());
     }
+}
+
+/// A server setting left as a pipe, a link to an endless file or a huge sparse
+/// file is not hashed: each answers at once.
+#[cfg(unix)]
+#[test]
+fn a_setting_left_as_a_pipe_a_link_or_a_huge_file_is_not_hashed() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = dir.path();
+    fs::create_dir(server.join("config")).unwrap();
+    fs::write(server.join("config/plain.json"), b"{}").unwrap();
+    assert_eq!(sha256_of(server, "config/plain.json").unwrap().1, 2);
+    crate::test_script::fifo(server.join("config/pipe.json"));
+    std::os::unix::fs::symlink("/dev/zero", server.join("config/zero.json")).unwrap();
+    fs::File::create(server.join("config/huge.json"))
+        .unwrap()
+        .set_len(10 * 1024 * 1024 * 1024)
+        .unwrap();
+    let started = std::time::Instant::now();
+    for name in ["pipe", "zero", "huge"] {
+        assert!(
+            sha256_of(server, &format!("config/{name}.json")).is_err(),
+            "{name}"
+        );
+    }
+    assert!(started.elapsed() < std::time::Duration::from_secs(5));
 }

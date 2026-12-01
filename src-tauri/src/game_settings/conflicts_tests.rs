@@ -568,3 +568,33 @@ fn no_file_means_no_conflicts() {
     assert!(none.conflicts.is_empty());
     assert!(none.running);
 }
+
+/// A `mods/` the game in the sandbox replaced with a link lends no names: the
+/// jars behind it are never read.
+#[cfg(unix)]
+#[test]
+fn a_linked_mods_folder_lends_no_names() {
+    let (_dir, root) = root();
+    put(&root, MODERN);
+    jar(
+        &root,
+        "jei.jar",
+        &[(
+            "assets/jei/lang/en_us.json",
+            br#"{"key.jei.showRecipe":"Show Recipe"}"#,
+        )],
+    );
+    let mods = root.game_dir(id()).join("mods");
+    let away = root.path().join("away");
+    fs::rename(&mods, &away).unwrap();
+    std::os::unix::fs::symlink(&away, &mods).unwrap();
+    assert!(jars(&root.game_dir(id())).is_empty());
+    let shown = view(&root, id(), false, false).unwrap();
+    assert!(
+        shown
+            .conflicts
+            .iter()
+            .flat_map(|c| &c.actions)
+            .all(|a| a.name.as_deref() != Some("Show Recipe"))
+    );
+}

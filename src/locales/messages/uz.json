@@ -1515,7 +1515,74 @@
           "redo": "Qaytarish",
           "shade": "To‘yinganlik va yorqinlik",
           "hue": "Rang tusi",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Kiyim, soch turmagi va aksessuarlarni batafsil tasvirlang — shunda qiyofa siz o‘ylagandek chiqadi.",
+          "describeCape": "Plashni so‘z bilan tasvirlang",
+          "describeCapePlaceholder": "Ranglar, ramz yoki kayfiyatni yozing — aniq tafsilotlar plashni yanada ifodali qiladi.",
+          "describeSet": "Qiyofa va plashni so‘z bilan tasvirlang",
+          "describeSetPlaceholder": "Kiyim, ranglar va plashdagi ramzni tasvirlang — qiyofa va plashni bir xil uslubda yaratamiz.",
+          "capeExample1": "oltin hilolli tungi osmon",
+          "capeExample2": "qilich tasvirlangan qirmizi ritsar bayrog‘i",
+          "capeExample3": "qor parchasi tasvirlangan muzdek moviy plash",
+          "capeExample4": "neon to‘lqinli to‘q rangli plash",
+          "setExample1": "zumrad ritsar va qalqon tasvirli plash",
+          "setExample2": "to‘q ko‘k plashli yulduzlar sehrgari",
+          "setExample3": "barg tasvirli plash kiygan kuzgi tulki",
+          "setExample4": "oq va oltin rangli kiberuchuvchi",
+          "skinAnimation": "Qiyofa animatsiyasi",
+          "capeAnimation": "Plash animatsiyasi",
+          "capeAnimations": {
+            "none": "Yo‘q",
+            "twinkle": "Miltillash",
+            "shine": "Yaltirash",
+            "flame": "Alanga",
+            "wave": "To‘lqin",
+            "pulse": "Pulsatsiya"
+          },
+          "modOnlyCape": "HD va plash animatsiyasini Launcher modi bor o‘yinchilar ko‘radi. Qolganlar bu plashni 64 o‘lchamda, harakatsiz ko‘radi.",
+          "modOnlySet": "HD va animatsiyani Launcher modi bor o‘yinchilar ko‘radi. Qolganlar qiyofa va plashni 64 o‘lchamda, harakatsiz ko‘radi.",
+          "emptyCape": "Plashni tasvirlang yoki «Tasodifiy»ni bosing — variantlar shu yerda chiqadi.",
+          "emptySet": "Qiyofa va plashni tasvirlang yoki «Tasodifiy»ni bosing — mos to‘plamlar shu yerda chiqadi.",
+          "matchCape": "Mos plash tanlash",
+          "partTarget": "Tahrirlash",
+          "tryingCapeText": "Keyin ham ishlatish uchun saqlang yoki hoziroq kiying. Har ikkala holatda ham plash yuklanadi.",
+          "tryingSetText": "Ikkalasini to‘plam sifatida saqlang yoki hoziroq kiying. Har ikkala holatda ham qiyofa va plash yuklanadi.",
+          "defaultCapeName": "Mening plashim",
+          "defaultSetName": "Mening to‘plamim",
+          "capeSections": {
+            "cloth": "Mato",
+            "emblem": "Ramz",
+            "finish": "Bezak"
+          },
+          "capeGroups": {
+            "background": "Naqsh",
+            "layer0": "Birinchi shakl",
+            "layer1": "Ikkinchi shakl",
+            "emblem": "Ramz",
+            "place": "Joylashuv",
+            "border": "Hoshiya",
+            "light": "Yorug‘-soya",
+            "outline": "Ramz konturi"
+          },
+          "capeColors": {
+            "main": "Mato",
+            "second": "Naqsh",
+            "trim": "Hoshiya",
+            "mark": "Ramz"
+          },
+          "capePlaces": {
+            "top": "Yuqorida",
+            "middle": "O‘rtada",
+            "bottom": "Pastda"
+          },
+          "capeLights": {
+            "0": "Tekis",
+            "1": "Yumshoq",
+            "2": "O‘rtacha",
+            "3": "Chuqur"
+          },
+          "capeOutlineOn": "Bor",
+          "capeOutlineOff": "Yo‘q"
         },
         "editor": {
           "title": "Qiyofa muharriri",
@@ -1690,7 +1757,7 @@
           "worn": "Minecraft’da qiyofa kiyildi. Uni istalgan serverda barcha o‘yinchilar ko‘radi.",
           "wornOn": "Minecraft’da {name} akkauntida qiyofa kiyildi. Uni istalgan serverda barcha o‘yinchilar ko‘radi.",
           "wornEverywhere": "Launcher va Minecraft’da qiyofa kiyildi.",
-          "smaller": "Minecraft faqat 64 × 64 qiyofalarni qabul qiladi, shuning uchun u yerga birinchi kadr nusxasi yuboriladi.",
+          "smaller": "Minecraft faqat 64 × 64 qiyofalarni qabul qiladi, shuning uchun u yerga birinchi kadrning kichraytirilgan nusxasi yuboriladi.",
           "account": "Microsoft akkaunti",
           "skin": "Qiyofa",
           "now": "Hozir Minecraft’da",
@@ -1713,7 +1780,7 @@
           "separate": "Launcher qiyofasi va Minecraft qiyofasi alohida: birinchisini Launcher modi bor o‘yinchilar, ikkinchisini esa hamma ko‘radi.",
           "problems": {
             "no_account": "Bu Microsoft akkaunti endi Launcher’da yöq.",
-            "sign_in": "«Akkauntlar» bölimida Microsoft akkauntingizga qayta kiring.",
+            "sign_in": "«Akkauntlar» bo‘limida Microsoft akkauntingizga qayta kiring.",
             "network": "Minecraft xizmatlariga ulanib bölmadi. Ulanishni tekşirib, qayta urinib köring.",
             "no_minecraft": "Bu Microsoft akkauntida Minecraft sotib olinmagan.",
             "rate_limited": "Urinishlar juda köp. Bir daqiqadan keyin qayta urinib köring.",
@@ -1934,7 +2001,6 @@
         "create": "Yaratiş va yuklaş",
         "creating": "Yaratilmoqda…",
         "allSettings": "Barça sozlamalar",
-        "quickTitle": "Yoki sozlamalarsiz",
         "latest": "Minecraft {version}",
         "latestText": "Eng sönggi reliz, modlarsiz",
         "play": "Öynaş",
@@ -2269,7 +2335,7 @@
       "zinkHint": "Zink OpenGL 4.6 imkoniyatlarini töliq beradi: OptiFine va Iris şeyderlari işlaydi, lekin öyin sekinlaşadi. Öyin birinçi marta işga tuşirilganda taxminan 10 MB yuklab olinadi.",
       "playElsewhere": {
         "title": "Boşqa öyin nusxasida öynaş",
-        "body": "U yerda «{name}» olamining nusxasi oçiladi, asl olam esa şu yerda qoladi.",
+        "body": "U yerda «{name}» olamining nusxasi ochiladi, asl olam esa shu yerda qoladi.",
         "checking": "Olam tekşirilmoqda…",
         "none": "Boşqa öyin nusxalari yöq.",
         "where": "Öyin nusxasi",
@@ -2307,7 +2373,7 @@
       "saves": {
         "allCount": "Barcha olamlar ({count, number})",
         "play": "Öynash",
-        "playIn": "«{name}»da öynash",
+        "playIn": "«{name}»da oʻynash",
         "more": "«{name}» olami amallari",
         "busy": "Öyin işlayotganda yoki boşqa vazifa bajarilayotganda olamlarni özgartirib bölmaydi.",
         "modes": {
@@ -2329,7 +2395,9 @@
           "elsewhere": "Boşqa öyin nusxasida öynaş",
           "delete": "Öçiriş",
           "rename": "Nomini özgartiriş",
-          "datapacks": "Ma’lumot töplamlari"
+          "datapacks": "Ma’lumot töplamlari",
+          "syncOff": "Faqat shu qurilmada",
+          "syncOn": "Qayta sinxronlash"
         },
         "copyName": "{name} (nusxa)",
         "copied": "«{name}» nusxasi tayyor.",
@@ -2337,7 +2405,7 @@
         "zipSaved": "Saqlandi: {file}",
         "iconTitle": "Olam uçun rasm tanlang",
         "iconBad": "Bu rasmni oçib bölmadi. PNG yoki JPEG tanlang.",
-        "iconSet": "«{name}» olamining belgisi özgartirildi.",
+        "iconSet": "«{name}» olamining belgisi oʻzgartirildi.",
         "info": {
           "seed": "Generatsiya kaliti",
           "copySeed": "Nusxalaş",
@@ -2364,25 +2432,25 @@
           "title": "Olamlar: {name}",
           "addZip": "Zip’dan qöşiş",
           "pickTitle": "Olam saqlangan zip’ni tanlang",
-          "added": "«{name}» olami qöşildi.",
+          "added": "«{name}» olami qoʻshildi.",
           "folder": "Olamlar papkasi",
           "more": "{total, number} ta olamdan {shown, number} tasi körsatilgan. Qolganlari olamlar papkasida.",
           "close": "Yopiş"
         },
         "remove": {
-          "title": "«{name}» öçirilsinmi?",
+          "title": "«{name}» olami oʻchirilsinmi?",
           "body": "Launcher avval olamning zaxira nusxasini yaratadi. Uni darhol yoki 7 kun içida «Zaxira nusxalari»dan tiklaş mumkin.",
           "confirm": "Öçiriş",
           "cancel": "Bekor qiliş",
           "copyFailed": "Zaxira nusxasini yaratib bölmadi: {reason}",
           "without": "Zaxirasiz öçiriş",
-          "deleted": "«{name}» olami öçirildi.",
-          "deletedNoCopy": "«{name}» olami zaxira nusxasisiz öçirildi.",
+          "deleted": "«{name}» olami oʻchirildi.",
+          "deletedNoCopy": "«{name}» olami zaxira nusxasisiz oʻchirildi.",
           "undo": "Tiklaş",
           "restored": "«{name}» olami tiklandi."
         },
         "rename": {
-          "title": "«{name}» nomini özgartiriş",
+          "title": "«{name}» nomini oʻzgartirish",
           "label": "Olam nomi",
           "hint": "Papka nomi özgarmaydi, öyinda esa şu nom körinadi.",
           "save": "Nomini özgartiriş",
@@ -2391,7 +2459,7 @@
         },
         "map": {
           "title": "Tepadan",
-          "alt": "«{name}» olamining paydo böliş nuqtasi atrofidagi xaritasi"
+          "alt": "«{name}» olamining paydo boʻlish nuqtasi atrofidagi xaritasi"
         },
         "datapacks": {
           "title": "Ma’lumot töplamlari: {name}",
@@ -2401,7 +2469,7 @@
           "folder": "Papka",
           "zip": "Zip",
           "on": "«{pack}» yoqildi.",
-          "off": "«{pack}» öçirildi.",
+          "off": "«{pack}» öçirilgan.",
           "close": "Yopiş"
         },
         "rules": {
@@ -2411,7 +2479,7 @@
           "lockHint": "Şunda uni öyinda özgartirib bölmaydi, lekin bu yerda istalgan payt qulfdan çiqariş mumkin.",
           "cheats": "Çitlarga ruxsat beriş",
           "cheatsHint": "/gamemode, /time, /tp va boşqa buyruqlardan foydalanishga ruxsat beradi. Yutuqlar ham işlayveradi.",
-          "hardcore": "Hardkor olam: qiyinlik doim «Qiyin» böladi va öyin uni qulflaydi.",
+          "hardcore": "Hardkor olam: qiyinlik doim «Qiyin» boʻladi va oʻyin uni qulflaydi.",
           "inUse": "Bu olam hozir öyinda oçiq. Qoidalarini özgartiriş uçun uni yoping.",
           "written": "Olamga saqlandi. Keyingi safar olam oçilganda öyin özgarişlarni qöllaydi.",
           "undo": "Qaytariş",
@@ -2431,7 +2499,17 @@
             "fireSpread": "Olov tarqaladi",
             "immediateRespawn": "Darhol qayta tiriliş"
           }
-        }
+        },
+        "sync": {
+          "cloud": "bulutda",
+          "sending": "yuborilmoqda",
+          "waiting": "yuborilishini kutmoqda",
+          "hereOnly": "faqat shu qurilmada",
+          "copy": "{device} qurilmasidan nusxa",
+          "copyElsewhere": "boshqa qurilmadan nusxa"
+        },
+        "syncOff": "«{name}» faqat shu qurilmada qoladi. Bulutdagi nusxasi o‘z joyida qoladi.",
+        "syncOn": "«{name}» yana sinxronlanadi."
       },
       "graphicsByPack": "Mod töplami muallifi belgilagan",
       "addNote": "Qayd qöşiş",
@@ -3082,8 +3160,8 @@
       "addBody": "Steam kutubxonangizning «Non-Steam» bo‘limida muqovali plitka paydo bo‘ladi. U o‘yinni darhol ishga tushiradi. O‘yinni yopsangiz, Launcher ham yopiladi.",
       "addLauncherBody": "Steam kutubxonangizning «Non-Steam» bo‘limida muqovali plitka paydo bo‘ladi. U Launcher’ni ochadi va uni geympad bilan boshqarish mumkin bo‘ladi.",
       "removeBody": "Faqat plitka va uning muqovasi olib tashlanadi. O‘yin nusxasi saqlanib qoladi.",
-      "steamOpen": "Steam ochiq. Ro‘yxatdagi o‘zgarishni saqlash uchun Steam bir necha soniyaga yopilib, keyin o‘zi qayta ochiladi.",
-      "steamOpenMac": "Avval Steam’ni yoping: u ochiq turganida o‘z ro‘yxatini qayta yozadi.",
+      "steamOpen": "Kutubxonani yangilash uchun Steam tezda qayta ishga tushadi.",
+      "steamOpenMac": "Avval Steam’ni yoping, aks holda o‘zgarishlar saqlanmaydi.",
       "closeAndAdd": "Steam’ni yopib qo‘shish",
       "closeAndRemove": "Steam’ni yopib olib tashlash",
       "working": "Qo‘shilmoqda…",
@@ -5316,7 +5394,6 @@
         "title": "«{room}» ochiq",
         "players": "{count, plural, =0 {Hali hech kim öynamayapti} one {# öyinchi: {names}} other {# öyinchi: {names}}}",
         "health": "{tps} TPS (bir tik {ms} ms davom etadi)",
-        "memory": "Server xotirasi: {used} (olam uchun {max} ajratilgan)",
         "behind": "{count, plural, one {Server oxirgi 10 daqiqada # marta kechikdi} other {Server oxirgi 10 daqiqada # marta kechikdi}}",
         "phases": {
           "starting": "Ishga tushmoqda",
@@ -5360,7 +5437,8 @@
           "restored": "Olam zaxira nusxasidan tiklandi. Uni qayta ochish uchun «Öynash»ni bosing.",
           "disabled": "Serverda «{mod}» modi öchirildi. Olamni qayta ochish uchun «Öynash»ni bosing.",
           "sent": "Hisobot yuborildi. Rahmat!"
-        }
+        },
+        "memory": "Xotira: {used}/{max}"
       },
       "guest": {
         "title": "«{room}» xonasida",
@@ -5440,13 +5518,11 @@
         "fromInstallation": "{version}, öyin nusxasidan",
         "noVersion": "Öyin nusxasi yöq",
         "modSource": "{name} · {game}",
-        "modsNote": "Olam bu öyin nusxasidagi modlar va ularning sozlamalaridan foydalanadi. Server faqat öziga kerakli modlarni işga tuşiradi. Sodium kabi faqat öyin uçun möljallangan modlar serverga örnatilmaydi. Har bir mod katalogda bölişi kerak.",
         "version": "Minecraft versiyasi",
         "snapshots": "Snapşotlarni körsatiş",
         "snapshotsNote": "Snapşotlar — sinov versiyalari: ular har hafta özgaradi va olamga zarar yetkazişi mumkin. Snapşotda yaratilgan olam eskiroq versiyada oçilmaydi. Döstlaringizga ham aynan öşa snapşot kerak.",
         "special": "Maxsus versiyalarni körsatiş",
         "specialGroup": "Maxsus",
-        "specialNote": "Maxsus versiyalar Mojang röyxatida yöq. Bularga 1-aprel hazil versiyalari, Combat Test, tajribaviy snapşotlar va dastlabki versiyalar kiradi. Launcher ularni öz serveridan yuklab oladi. Bunday versiyada yaratilgan olam faqat öşa versiyada oçiladi. Döstlaringizga ham aynan öşa versiya kerak.",
         "gameMode": "Öyin rejimi",
         "modes": {
           "survival": "Omon qoliş",
@@ -5475,7 +5551,10 @@
         "eula": "Minecraft EULA şartlarini qabul qilaman",
         "submit": "Yaratiş",
         "creating": "Yaratilmoqda…",
-        "keptHint": "Olam şu kompyuterda saqlanadi. Olam bu Launcher’da oçiq turgan paytda döstlaringiz unga kira oladi."
+        "keptHint": "Olam şu kompyuterda saqlanadi. Olam bu Launcher’da oçiq turgan paytda döstlaringiz unga kira oladi.",
+        "moreSettings": "Qo‘shimcha sozlamalar",
+        "modsNote": "Olam bu o‘yin nusxasidagi modlarni sozlamalari bilan birga ishlatadi.",
+        "specialNote": "Maxsus versiyalar — Minecraft’ning noodatiy nashrlari, masalan, 1-aprel hazili uchun chiqarilganlari. Do‘stlaringga ham aynan shu versiya kerak."
       },
       "code": {
         "label": "Taklif kodi yoki havolasi",
@@ -5595,14 +5674,6 @@
         "added": "Qo‘shilgan: {date}",
         "revoke": "Chiqish",
         "confirm": "{name} kompyuterida akkauntdan chiqilsinmi?"
-      },
-      "privacy": {
-        "title": "Maxfiylik",
-        "short": "Faqat vositachi server orqali: do‘stlaringiz kompyuteringiz manzilini bilmaydi.",
-        "more": "Batafsil",
-        "less": "Yig‘ish",
-        "relayOnly": "Faqat vositachi server orqali ulanish",
-        "relayOnlyHint": "Boshqa o‘yinchilar kompyuteringiz manzilini bilmaydi. Vositachi server (o‘z serverimiz) ikkala kompyuterning manzilini va u orqali qancha ma’lumot o‘tayotganini ko‘radi, lekin o‘yinning o‘zini ko‘rmaydi: u shifrlangan. O‘yinda kechikish ko‘payishi mumkin. Bu sozlama keyingi safar Olamni ochganingizda yoki unga ulanganingizda kuchga kiradi."
       },
       "state": {
         "label": "Olam holati"
@@ -5860,7 +5931,9 @@
         "phoneLimit": "Bir vaqtda {count, plural, one {# tagacha döst} other {# tagacha döst}}: telefon ham olamni, ham öyiningizni işlatadi, şuning uçun köproq qiziydi va quvvati tezroq tugaydi.",
         "phoneWeakHint": "Bu telefonda server va öyin birga juda sekin işlaydi. Buning örniga döstlaringiz sizni öz olamiga çaqirişi mumkin.",
         "phoneWeakTitle": "Bu telefon döstlar bilan öynaladigan olamni işlatolmaydi"
-      }
+      },
+      "openCount": "Ochiq · {max} tadan {online} tasi",
+      "playingCount": "{max} tadan {online} tasi"
     },
     "advancements": {
       "title": "Yutuqlar",
@@ -6282,7 +6355,7 @@
         "joinOnSite": "Saytda",
         "joinInLauncher": "Launcher ichida",
         "joinPage": "Server sahifasini oçganlar",
-        "joinPageLaunch": "«Launcherni oçiş»ni bosganlar",
+        "joinPageLaunch": "«Launcherni ochish»ni bosganlar",
         "joinPageDownload": "«Yuklab oliş»ni bosganlar",
         "joinAsked": "Kiriş oynasini körganlar",
         "joinInstalled": "Mod töplamini örnatganlar",
@@ -6406,7 +6479,7 @@
           "modsUnlisted": "Server Modlari röyxatini bermaydi, soliştirişning iloji yöq.",
           "modsReading": "katalog hali Mod töplamini tekşirmoqda",
           "modsAll": "serverning barça Modlari bor",
-          "modsMissing": "{count, plural, one {serverning # ta Modi yetişmaydi} other {serverning # ta Modi yetişmaydi}}",
+          "modsMissing": "{count, plural, one {serverning # ta modi yetishmayapti} other {serverning # ta modi yetishmayapti}}",
           "modsMore": "va yana {count, number} ta",
           "modsTruncated": "Server barça Modlarini körsatmagan.",
           "newTitle": "Yangi Mod töplami",
@@ -6596,7 +6669,6 @@
       "readyBody": "Yangilanish yuklab olindi va tekshirildi. Launcher yopilganda o‘rnatiladi. Uni hozir o‘rnatish uchun Launcherni qayta ishga tushirishingiz ham mumkin.",
       "readyShort": "Yuklab olindi. Launcher yopilganda o‘rnatiladi.",
       "restartNow": "Qayta işga tuşiriş",
-      "readyBodyPhone": "Yangilanish yuklab olindi va tekshirildi. «O‘rnatish»ni bosing. Android o‘rnatishni tasdiqlashingizni so‘raydi, birinchi marta esa Launcherga ilovalar o‘rnatishga ruxsat berishingizni ham so‘raydi.",
       "readyShortPhone": "Yuklab olindi. «O‘rnatish»ni bossangiz o‘rnatiladi.",
       "install": "Örnatiş",
       "later": "Launcherni yopganimda",
@@ -6631,7 +6703,8 @@
           "available": "{version} versiyasi mavjud.",
           "downloading": "{version} versiyasi yuklanmoqda…",
           "ready": "{version} versiyasi yuklab olindi va Launcher yopilganda o‘rnatiladi.",
-          "failed": "Oxirgi yangilanishni o‘rnatib bo‘lmadi."
+          "failed": "Oxirgi yangilanishni o‘rnatib bo‘lmadi.",
+          "readyPhone": "{version} versiyasi yuklab olindi. Uni o‘rnatish uchun «O‘rnatish»ni bosing."
         }
       },
       "errors": {
@@ -6641,7 +6714,22 @@
       },
       "rolledBack": "{failed} versiyasi to‘g‘ri ishga tushmadi, shuning uchun Launcher {version} versiyasiga qaytdi. Sozlamalaringiz yangilanishdan oldingi holatda qoldi. {failed} versiyasi qayta o‘rnatilmaydi, ammo tuzatilgan versiya o‘rnatiladi.",
       "notesLead": "Nima yangi:",
-      "notesLabel": "Bu versiyada nima yangi"
+      "notesLabel": "Bu versiyada nima yangi",
+      "availableBodyPhone": "Hozir yuklab oling, keyin «O‘rnatish»ni bosing.",
+      "sheet": {
+        "title": "{version} versiyasi chiqdi",
+        "help": "Android yangilanish haqiqatan ham bizdan kelganini tekshiradi va uni o‘rnatishni tasdiqlashingizni so‘raydi. O‘yin nusxalari, olamlar va sozlamalar o‘z holicha qoladi.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "yuklab olindi",
+        "update": "Yangilash",
+        "later": "Keyinroq",
+        "hide": "Yashirish",
+        "downloadingOf": "Yuklanmoqda… {total} dan {done}",
+        "allowTitle": "O‘rnatishga ruxsat bering",
+        "allowSwitch": "Bu manbadan o‘rnatishga ruxsat",
+        "allowBody": "Android buni faqat bir marta so‘raydi. Tugmani yoqing va ortga qayting. Yangilanish o‘zi davom etadi.",
+        "openSettings": "Sozlamalarni ochish"
+      }
     },
     "downloads": {
       "title": "Yuklamalar",
@@ -8174,23 +8262,57 @@
       "cloudWorlds": "Olamlar",
       "cloudFolder": "Olamlar OneDrive xizmatingizdagi «Apps/{app}» jildida saqlanadi. Launcher boshqa fayllaringizni köra olmaydi.",
       "pickTitle": "Olamlarni qayerda saqlash kerak",
-      "pickText": "Brauzer ochiladi. Launcher barcha fayllaringizga emas, faqat öz jildiga kirish uchun ruxsat söraydi.",
-      "pickOneDriveHint": "Minecraft uchun ishlatadigan Microsoft akkauntingiz. 5 GB bepul",
       "pickGoogle": "Google Drive",
-      "pickGoogleHint": "Tez kunda. Android telefonidagi kabi Google akkauntingiz. Barcha Google xizmatlari uchun jami 15 GB bepul",
       "pickNone": "Bulutsiz",
       "pickNoneHint": "Har bir qurilma öz olamlarini alohida saqlaydi",
-      "connect": "Ulash",
       "done": "Tayyor",
-      "waitTitle": "Brauzerda akkauntga kiring",
-      "waitText": "Microsoft akkauntingizga kiring va Launcherga öz jildiga kirish uchun ruxsat bering. Bu oyna özi yopiladi.",
-      "reopen": "Brauzerni qayta ochish",
+      "cloudFolderGoogle": "Olamlar Google Drive xizmatingizdagi Launcherning yashirin jildida saqlanadi. Launcher boshqa fayllaringizni köra olmaydi.",
       "cloudProblem": {
-        "declined": "OneDrive ulanmadi: brauzerda kirishga ruxsat berilmadi.",
-        "unavailable": "Launcherning bu versiyasi OneDrive xizmatini ulay olmaydi.",
-        "later": "Microsoft javob bermadi. Biroz keyinroq urinib köring.",
-        "cloud_signed_out": "Olamlaringiz sinxronlanishda davom etishi uchun OneDrive xizmatini qayta ulang.",
-        "cloud_full": "OneDrive xizmatingizda joy qolmadi. Unda joy böshating, shunda olamlar yana sinxronlanadi."
+        "declined": "{cloud} ulanmadi: brauzerda kirishga ruxsat berilmadi.",
+        "unavailable": "Launcherning bu versiyasi {cloud} xizmatiga ulana olmaydi.",
+        "later": "{cloud} javob bermadi. Birozdan keyin qayta urinib köring.",
+        "cloud_signed_out": "Olamlaringiz sinxronlanishda davom etishi uchun {cloud} xizmatini qayta ulang.",
+        "cloud_full": "{cloud} bulutingizda joy qolmadi. Joy böshating, shunda olamlaringiz yana sinxronlana boshlaydi.",
+        "in_onedrive": "Olamlaringiz OneDrive xizmatida saqlanadi. Ular sinxronlanishi uchun bu qurilmada ham OneDrive xizmatini ulang.",
+        "in_google": "Olamlaringiz Google Drive xizmatida saqlanadi. Ular sinxronlanishi uchun bu qurilmada ham Google Drive xizmatini ulang."
+      },
+      "pickText": "Launcher bulutdagi faqat o‘z jildini ko‘ra oladi, boshqa fayllaringizni esa ko‘ra olmaydi.",
+      "pickOneDriveAccount": "Minecraft’dagi kabi Microsoft akkauntingiz",
+      "pickOneDriveFree": "5 GB bepul",
+      "pickGoogleAccount": "Android telefonidagi kabi Google akkauntingiz",
+      "pickGoogleFree": "15 GB bepul",
+      "connectTo": "{cloud} xizmatini ulash",
+      "waitTitle": "{cloud} xizmatiga kiring",
+      "waitSignIn": "Brauzerda {account} akkauntingizga kiring",
+      "waitAllow": "Launcherga o‘z jildidan foydalanishga ruxsat bering",
+      "waitClose": "Hammasi tayyor bo‘lgach, bu oyna o‘zi yopiladi.",
+      "reopen": "Qayta ochish",
+      "cloudList": "Bulutdagi olamlar",
+      "cloudFrom": "{device} qurilmasidan",
+      "cloudBring": "Yuklab olish",
+      "cloudHere": "Bu qurilmada bor",
+      "moveTo": "{cloud} xizmatiga ko‘chirish",
+      "moveTitle": "Olamlaringiz {cloud} xizmatiga ko‘chirilsinmi?",
+      "moveFacts": "{count, plural, one {# ta olam} other {# ta olam}} · {size}",
+      "moveSignIn": "Brauzerda {from} xizmatiga kirish",
+      "moveWorlds": "Olamlaringiz {cloud} xizmatiga ko‘chiriladi",
+      "moveDevices": "Boshqa qurilmalaringizda {cloud} xizmatiga kiring",
+      "moveKeeps": "{from} xizmatidagi nusxalar o‘zingiz o‘chirmaguningizcha saqlanadi.",
+      "moveWaitTitle": "{from} xizmatiga kiring",
+      "moveWait": "Brauzer ochildi. Akkauntingizga kirishingiz bilan Launcher o‘zi davom etadi.",
+      "moveRunningTitle": "Olamlaringiz ko‘chirilmoqda",
+      "moveCount": "{count} tadan {done} tasi",
+      "moveEmpty": "Hozircha olamlar yo‘q",
+      "moveDoneTitle": "Tayyor",
+      "moveDone": "{count, plural, one {# ta olam} other {# ta olam}} {cloud} xizmatiga ko‘chirildi.",
+      "moveHide": "Yashirish",
+      "moveClose": "Tayyor",
+      "move": "Ko‘chirish",
+      "moveShow": "Olamlaringiz ko‘chirilmoqda · {percent}%",
+      "transfer": {
+        "up": "Olamlar {cloud} bulutiga yuborilmoqda",
+        "down": "Olamlar {cloud} bulutidan yuklab olinmoqda",
+        "move": "Olamlar {cloud} bulutiga ko‘chirilmoqda"
       }
     },
     "helpTip": "Izoh",
@@ -8251,6 +8373,8 @@
       "installIdNone": "Birinchi hisobot bilan paydo bo‘ladi",
       "newInstallId": "Yangi ID yaratish",
       "newInstallIdHint": "Bu tasodifiy ID bitta kompyuterdan kelgan hisobotlarni bog‘laydi. Yangi ID bilan hisobotlar yangidan boshlanadi.",
+      "worldsRelayOnly": "Faqat vositachi server orqali ulanish",
+      "worldsRelayOnlyHint": "Boshqa o‘yinchilar kompyuteringiz manzilini bilmaydi. Vositachi server (o‘z serverimiz) ikkala kompyuterning manzilini va u orqali qancha ma’lumot o‘tayotganini ko‘radi, lekin o‘yinning o‘zini ko‘rmaydi: u shifrlangan. O‘yinda kechikish ko‘payishi mumkin. Bu sozlama keyingi safar Olamni ochganingizda yoki unga ulanganingizda kuchga kiradi.",
       "discordTitle": "Discord holati",
       "discord": "O‘yinni Discord’da ko‘rsatish",
       "discordHint": "O‘ynayotganingizda Discord’dagi do‘stlaringiz Minecraft versiyasini, qancha vaqtdan beri o‘ynayotganingizni va «Launcher yuklab olish» tugmasini ko‘radi. Discord bu ma’lumotlarni to‘g‘ridan-to‘g‘ri kompyuteringizdan oladi, bizning serverlarimizga hech narsa yuborilmaydi.",
@@ -8264,7 +8388,8 @@
       },
       "discordAdvancement": "Oxirgi yutuqni ko‘rsatish",
       "discordAdvancementHint": "Yutuqqa erishganingizdan keyin 10 daqiqa davomida holatingizdagi o‘yin ostida «Oxirgisi: Olmoslar!» kabi yozuv ko‘rinadi.",
-      "discordBuildName": "Öyin nusxasi nomini ko‘rsatish"
+      "discordBuildName": "Öyin nusxasi nomini ko‘rsatish",
+      "worldsTitle": "Do‘stlar bilan Olamlar"
     },
     "voice": {
       "call": "Qo‘ng‘iroq qilish",
@@ -8916,7 +9041,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "Bu mod guruhlaridan biri hali Minecraft’ning bu versiyasi uçun tayyor emas. Boşqasini tanlang.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "Bu modlardan biri endi katalogda yöq. Keyinroq qayta urinib köring yoki boshqa mod guruhlarini tanlang.",
     "One of the file names in this installation isn’t allowed.": "Bu öyin nusxasidagi fayllardan birining nomiga ruxsat berilmagan.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "OneDrive ulanmadi: kiriş rad etildi.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Faqat Minecraft 1.12.2 da Forge va Cleanroom yoki Minecraft 1.7.10 da lwjgl3ify bor va yöq Forge bir-birini almashtira oladi.",
     "You can only make a new installation from a backup of a whole installation.": "Faqat butun öyin nusxasining zaxira nusxasidan yangi öyin nusxasi yaratiş mumkin.",
     "Only phones have their own Java versions.": "Faqat telefonda öz Java versiyalari bor.",
@@ -9371,7 +9495,6 @@
     "This backup is too old to become a new installation.": "Bu zaxira nusxasi juda eski, undan yangi öyin nusxasini yaratib bölmaydi.",
     "This backup doesn’t exist anymore.": "Bu zaxira nusxasi endi yöq.",
     "This block can’t be added to this installation.": "Bu mod guruhini bu öyin nusxasiga qöşib bölmaydi.",
-    "This build of the launcher can’t sign in to Microsoft.": "Launcher’ning bu yig‘ilmasi orqali Microsoft akkauntiga kirib bölmaydi.",
     "This change to your favourites can’t be made.": "Saralanganlarga bunday özgartiriş kiritib bölmaydi.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Bu bola akkauntini Microsoft oilasiga qöşiş kerak yoki ota-ona tarmoqda öynaşga ruxsat berişi kerak.",
     "This code has expired. Show a new one on the computer.": "Bu kod endi amal qilmaydi. Kompyuterda yangi kodni oçing.",
@@ -9674,6 +9797,10 @@
     "No random bytes for the sync device ID.": "Sinxronlaş uçun qurilma identifikatorini yaratib bölmadi.",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Bu Java öyin nusxasi papkasida, u yerda öyin uni almaştirib qöyişi mumkin. Boşqa joydagi Java’ni tanlang.",
     "This Java wasn’t started.": "Bu Java ishga tushirilmagan.",
-    "Write a few words first.": "Avval bir-ikki söz yozing."
+    "Write a few words first.": "Avval bir-ikki söz yozing.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Bulutga ulanib bo‘lmadi: kirish rad etildi.",
+    "The cloud didn’t finish signing you in.": "Bulutga kirish yakunlanmadi.",
+    "This build of the launcher can’t connect this cloud.": "Launcher’ning bu talqini bu bulutni ulay olmaydi.",
+    "Sync doesn’t know this world.": "Sinxronlash bu olamni tanimaydi."
   }
 }

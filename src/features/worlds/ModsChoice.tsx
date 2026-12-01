@@ -1,7 +1,9 @@
 import { useId } from 'react';
 import { Button } from '../../components/Button';
+import { HelpTip } from '../../components/HelpTip';
 import { Icon } from '../../components/Icon';
 import { InstanceTile } from '../../components/InstanceTile';
+import { Segmented } from '../../components/Segmented';
 import type { WorldsModSources, WorldsUnfitSource } from '../../lib/contracts';
 import { strings } from '../../lib/strings';
 import { gameLabel } from '../instances/loaderLabel';
@@ -57,44 +59,34 @@ function UnfitList({ list }: { list: readonly WorldsUnfitSource[] }) {
  */
 export function ModsChoice({ sources, withMods, chosen, onWithMods, onChoose, onNeedMods }: Props) {
   const t = strings.worlds.form;
-  const name = useId();
   const pickName = useId();
   const fit = sources?.fit ?? [];
   const unfit = sources?.unfit ?? [];
 
   return (
     <fieldset className={styles.choice}>
-      <legend className={styles.legend}>{t.mods}</legend>
-      <div className={styles.cards}>
-        <label className={[styles.card, !withMods && styles.on].filter(Boolean).join(' ')}>
-          <input
-            type="radio"
-            name={name}
-            checked={!withMods}
-            onChange={() => {
-              onWithMods(false);
-            }}
-          />
-          <span className={styles.cardText}>
-            <span className={styles.cardTitle}>{t.noMods}</span>
-            <span className={styles.muted}>{t.noModsHint}</span>
-          </span>
-        </label>
-        <label className={[styles.card, withMods && styles.on].filter(Boolean).join(' ')}>
-          <input
-            type="radio"
-            name={name}
-            checked={withMods}
-            onChange={() => {
-              onWithMods(true);
-            }}
-          />
-          <span className={styles.cardText}>
-            <span className={styles.cardTitle}>{t.withMods}</span>
-            <span className={styles.muted}>{t.withModsHint}</span>
-          </span>
-        </label>
-      </div>
+      <legend className={styles.legend}>
+        <span className={styles.legendRow}>
+          {t.mods}
+          <HelpTip label={t.mods}>
+            <b className={styles.tipLine}>{t.noMods}</b>
+            <span className={[styles.tipLine, styles.tipGap].join(' ')}>{t.noModsHint}</span>
+            <b className={styles.tipLine}>{t.withMods}</b>
+            <span className={styles.tipLine}>{t.withModsHint}</span>
+            <span className={[styles.tipLine, styles.tipGap].join(' ')}>{t.modsNote}</span>
+          </HelpTip>
+        </span>
+      </legend>
+      <Segmented
+        label={t.mods}
+        fill
+        value={withMods}
+        options={[
+          { value: false, label: t.noMods },
+          { value: true, label: t.withMods },
+        ]}
+        onChange={onWithMods}
+      />
 
       {withMods && sources !== null && fit.length === 0 && (
         <div className={styles.none}>
@@ -165,7 +157,6 @@ export function ModsChoice({ sources, withMods, chosen, onWithMods, onChoose, on
               </label>
             ))}
           </div>
-          <p className={styles.muted}>{t.modsNote}</p>
           {unfit.length > 0 && (
             <details className={styles.more}>
               <summary>{t.unfitMore({ count: unfit.length })}</summary>

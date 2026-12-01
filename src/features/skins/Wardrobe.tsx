@@ -27,6 +27,7 @@ import { shortWhen } from '../../lib/time';
 import { ByNick } from './ByNick';
 import { Catalog } from './Catalog';
 import { Create, type CreateStart, type CreateTrial } from './Create';
+import { CreateSessionStore } from './createKit';
 import { launcherCreate } from './launcherCreate';
 import { catalogAuthor, catalogWardrobeName, licenseName, sentProblemText } from './catalogEntries';
 import { type Draft, durationsToSend, newDraft, pickedOf, trialTexture } from './draft';
@@ -131,6 +132,10 @@ interface Props {
   mcAccounts?: readonly McPerson[];
   /** Who the launcher plays as: the Microsoft account changes go to first. */
   played?: ProfileRef | null;
+  /** The launcher account's id, used to scope the in-memory Create session. */
+  accountId?: string | null | undefined;
+  /** Account-scoped holder keeping Create's variants across screen switches. */
+  createSession?: CreateSessionStore | undefined;
 }
 
 /**
@@ -147,9 +152,18 @@ export function Wardrobe({
   hint,
   mcAccounts = [],
   played = null,
+  accountId = null,
+  createSession,
 }: Props) {
   const s = strings.accounts.skins;
   const w = s.wardrobe;
+  const [localSession] = useState(() => new CreateSessionStore());
+  const session = createSession ?? localSession;
+  const sessionId = accountId ?? nick;
+  const [savedCreate] = useState(() =>
+    handed === null && handedEntry === null ? session.get(sessionId) : null,
+  );
+  const reopenCreate = savedCreate !== null && savedCreate.returnToCreate;
   const [closet, setCloset] = useState<Closet | null>(null);
   const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
@@ -164,8 +178,8 @@ export function Wardrobe({
   /** What is tried on from the catalog, instead of a trial of the wardrobe's. */
   const [fromCatalog, setFromCatalog] = useState<CatalogEntry | null>(handedEntry);
   /** "Create" is open, and has been (it keeps its variants from one visit to the next). */
-  const [createOpen, setCreateOpen] = useState(false);
-  const [createSeen, setCreateSeen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(reopenCreate);
+  const [createSeen, setCreateSeen] = useState(reopenCreate);
   /** The "Minecraft" tab is open. */
   const [mcOpen, setMcOpen] = useState(false);
   /** What the Minecraft tab shows on the character: worn there now, or a skin it wore. */
@@ -182,7 +196,25 @@ export function Wardrobe({
   /** "Similar" of a kept skin, handed to "Create". */
   const [createStart, setCreateStart] = useState<CreateStart | null>(null);
   /** What is tried on from "Create", drawn here. */
-  const [fromCreate, setFromCreate] = useState<CreateTrial | null>(null);
+  const [fromCreate, setFromCreate] = useState<CreateTrial | null>(() =>
+    reopenCreate ? savedCreate.tried : null,
+  );
+  /** Incremented when trying on a generated cape so the 3D stage turns to the back. */
+  const [showBack, setShowBack] = useState(0);
+  useEffect(() => {
+    const current = session.get(sessionId);
+    if (current === null) return;
+    const hasWork =
+      current.variants.length > 0 ||
+      current.earlier.length > 0 ||
+      current.asking !== null ||
+      current.text.trim() !== '' ||
+      fromCreate !== null;
+    session.patch(sessionId, {
+      tried: fromCreate,
+      returnToCreate: createOpen && hasWork,
+    });
+  }, [session, sessionId, fromCreate, createOpen]);
   /** What is being sent to the catalog: its dialog is open. */
   const [toSend, setToSend] = useState<ToSend | null>(null);
   /** The report's reasons are open for what is tried on from the catalog. */
@@ -548,15 +580,135 @@ export function Wardrobe({
   /** What is tried on from "Create", drawn by the core into the picked file for
    * Minecraft. */
   const createdSource = (made: CreateTrial) => async (): Promise<McSkinSource> => {
+    if (made.recipe === undefined) throw new Error('missing skin recipe');
     const name = wardrobeName(made.title ?? '') || (wardrobeName(s.create.defaultName) ?? '');
     await ipc.skinsCreateTake(made.recipe, name, made.finish ?? null);
     return { from: 'picked', slim: made.recipe.arms === 'slim' };
   };
 
-  /** Keeps what is tried on from "Create": drawn again by the core into the picked
-   * file, then an upload like any other. */
+  /** Keeps (and optionally wears) what is tried on from "Create": a skin, a cape, or a
+   * matching set (Option B: uploads both items and saves a Set card without changing worn
+   * items when clicking "To wardrobe"). */
   const keepCreated = async (wear: boolean): Promise<boolean> => {
-    if (fromCreate === null) return false;
+    if (fromCreate === null || closet === null) return false;
+    if (fromCreate.kind === 'cape') {
+      if (fromCreate.cape === undefined) return false;
+      const name =
+        wardrobeName(fromCreate.title ?? '') || (wardrobeName(s.create.defaultCapeName) ?? '');
+      const { cape } = fromCreate;
+      const ok = await keepPicked('cape', false, null, name, wear, async () => {
+        await ipc.skinsCreateCapeTake(cape, name, fromCreate.capeFinish ?? null);
+      });
+      if (ok) setFromCreate(null);
+      return ok;
+    }
+    if (fromCreate.kind === 'set') {
+      if (busy || fromCreate.recipe === undefined || fromCreate.cape === undefined) return false;
+      const { recipe, cape } = fromCreate;
+      const skinName =
+        wardrobeName(fromCreate.title ?? '') || (wardrobeName(s.create.defaultName) ?? '');
+      const capeName =
+        wardrobeName(fromCreate.title ?? '') || (wardrobeName(s.create.defaultCapeName) ?? '');
+      const setName =
+        wardrobeName(fromCreate.title ?? '') || (wardrobeName(s.create.defaultSetName) ?? '');
+      remember();
+      start();
+      try {
+        if (!wear) {
+          const prevSkinIds = new Set(
+            closet.items.filter((i) => i.kind === 'skin').map((i) => i.id),
+          );
+          const prevCapeIds = new Set(
+            closet.items.filter((i) => i.kind === 'cape').map((i) => i.id),
+          );
+          await ipc.skinsCreateTake(recipe, skinName, fromCreate.finish ?? null);
+          let next = closetOf(await ipc.skinsKeep('skin', recipe.arms === 'slim', null, skinName));
+          if (next === null) {
+            setProblem('server');
+            return false;
+          }
+          const keptSkin =
+            next.items.find((i) => i.kind === 'skin' && !prevSkinIds.has(i.id)) ??
+            next.items.find((i) => i.kind === 'skin');
+          await ipc.skinsCreateCapeTake(cape, capeName, fromCreate.capeFinish ?? null);
+          next = closetOf(await ipc.skinsKeep('cape', false, null, capeName));
+          if (next === null) {
+            setProblem('server');
+            return false;
+          }
+          const keptCape =
+            next.items.find((i) => i.kind === 'cape' && !prevCapeIds.has(i.id)) ??
+            next.items.find((i) => i.kind === 'cape');
+          const setSpace = room(next, 'set');
+          if (keptSkin !== undefined && keptCape !== undefined && setSpace.count < setSpace.limit) {
+            const withSet = closetOf(
+              await ipc.skinsWardrobeChange({
+                action: 'keepSet',
+                name: setName,
+                skinId: keptSkin.id,
+                capeId: keptCape.id,
+              }),
+            );
+            if (withSet !== null) next = withSet;
+          }
+          setCloset(next);
+          setTab('set');
+          setDone(w.setSaved);
+          setFromCreate(null);
+          return true;
+        }
+        // Wear both skin and cape, keeping each item and saving the pair as a Set when room allows.
+        await ipc.skinsCreateTake(recipe, skinName, fromCreate.finish ?? null);
+        let next = closetOf({
+          ...closet,
+          worn: await ipc.skinsUpload('skin', recipe.arms === 'slim', null),
+        });
+        if (next === null) {
+          setProblem('server');
+          return false;
+        }
+        if (room(next, 'skin').count < room(next, 'skin').limit) {
+          const kept = closetOf(
+            await ipc.skinsWardrobeChange({ action: 'keepWorn', kind: 'skin', name: skinName }),
+          );
+          if (kept !== null) next = kept;
+        }
+        await ipc.skinsCreateCapeTake(cape, capeName, fromCreate.capeFinish ?? null);
+        next = closetOf({
+          ...next,
+          worn: await ipc.skinsUpload('cape', false, null),
+        });
+        if (next === null) {
+          setProblem('server');
+          return false;
+        }
+        if (room(next, 'cape').count < room(next, 'cape').limit) {
+          const kept = closetOf(
+            await ipc.skinsWardrobeChange({ action: 'keepWorn', kind: 'cape', name: capeName }),
+          );
+          if (kept !== null) next = kept;
+        }
+        if (room(next, 'set').count < room(next, 'set').limit) {
+          const withSet = closetOf(
+            await ipc.skinsWardrobeChange({ action: 'keepSet', name: setName }),
+          );
+          if (withSet !== null) next = withSet;
+        }
+        ownSkinChanged();
+        markStep('skin');
+        setCloset(next);
+        setTab('set');
+        setDone(w.worn);
+        setFromCreate(null);
+        return true;
+      } catch (e) {
+        setProblem(skinsProblem(e));
+        return false;
+      } finally {
+        setBusy(false);
+      }
+    }
+    if (fromCreate.recipe === undefined) return false;
     // The model's name when there is one and it may be a wardrobe name.
     const name = wardrobeName(fromCreate.title ?? '') || (wardrobeName(s.create.defaultName) ?? '');
     const { recipe } = fromCreate;
@@ -885,7 +1037,10 @@ export function Wardrobe({
           cape: fromCatalog.kind === 'cape' ? (catalogTexture ?? worn.cape) : worn.cape,
         }
       : fromCreate !== null
-        ? { skin: fromCreate.texture, cape: worn.cape }
+        ? {
+            skin: fromCreate.kind === 'cape' ? worn.skin : (fromCreate.texture ?? worn.skin),
+            cape: fromCreate.kind === 'skin' ? worn.cape : (fromCreate.capeTexture ?? worn.cape),
+          }
         : pieces === null
           ? null
           : { skin: shown('skin'), cape: shown('cape') };
@@ -914,6 +1069,7 @@ export function Wardrobe({
   });
   const trialSkin = pieces?.skin ?? null;
   const skinsRoom = room(closet, 'skin');
+  const capesRoom = room(closet, 'cape');
   const catalogName = fromCatalog === null ? null : fromCatalog.title;
   const catalogBy = fromCatalog === null ? null : catalogAuthor(fromCatalog);
   const catalogRoom = fromCatalog === null ? null : room(closet, fromCatalog.kind);
@@ -973,7 +1129,9 @@ export function Wardrobe({
                 },
               ]
             : []),
-          ...(item.kind === 'skin' && item.recipe != null
+          ...(item.recipe != null &&
+          ((item.kind === 'skin' && 'recipe' in item.recipe) ||
+            (item.kind === 'cape' && 'cape' in item.recipe))
             ? [
                 {
                   kind: 'item' as const,
@@ -982,11 +1140,21 @@ export function Wardrobe({
                   onSelect: () => {
                     const kept = item.recipe;
                     if (kept == null) return;
-                    setCreateStart({
-                      recipe: kept.recipe,
-                      finish: kept.finish ?? null,
-                      key: Date.now(),
-                    });
+                    if ('cape' in kept) {
+                      setCreateStart({
+                        kind: 'cape',
+                        cape: kept.cape,
+                        ...(kept.size !== undefined ? { size: kept.size } : {}),
+                        key: Date.now(),
+                      });
+                    } else {
+                      setCreateStart({
+                        kind: 'skin',
+                        recipe: kept.recipe,
+                        finish: kept.finish ?? null,
+                        key: Date.now(),
+                      });
+                    }
                     openTab('create');
                   },
                 },
@@ -1148,6 +1316,7 @@ export function Wardrobe({
             trial={mcOpen && trialOutfit === null ? mcOutfit : trialOutfit}
             nick={nick}
             frame={null}
+            focusBack={showBack}
             below={<CheckNotes worn={closet.worn} />}
             headEnd={
               <Button
@@ -1268,11 +1437,14 @@ export function Wardrobe({
                     kit={launcherCreate}
                     start={createStart}
                     tried={fromCreate}
+                    session={session}
+                    sessionId={sessionId}
                     onTry={(made) => {
                       setTrial(null);
                       setFromCatalog(null);
                       setReporting(false);
                       setFromCreate(made);
+                      if (made?.kind === 'cape') setShowBack((n) => n + 1);
                     }}
                   />
                 </div>
@@ -1401,10 +1573,23 @@ export function Wardrobe({
                     ? s.create.tryingChanged({ n: fromCreate.n })
                     : s.create.trying({ n: fromCreate.n })
                 }
-                help={s.create.tryingText}
+                help={
+                  fromCreate.kind === 'cape'
+                    ? s.create.tryingCapeText
+                    : fromCreate.kind === 'set'
+                      ? s.create.tryingSetText
+                      : s.create.tryingText
+                }
                 notes={[
-                  ...(skinsRoom.count >= skinsRoom.limit ? [w.full.skin] : []),
-                  ...(mcAccount !== null && shrinksForMinecraft(fromCreate.texture)
+                  ...(fromCreate.kind !== 'cape' && skinsRoom.count >= skinsRoom.limit
+                    ? [w.full.skin]
+                    : []),
+                  ...(fromCreate.kind !== 'skin' && capesRoom.count >= capesRoom.limit
+                    ? [w.full.cape]
+                    : []),
+                  ...(mcAccount !== null &&
+                  fromCreate.texture !== undefined &&
+                  shrinksForMinecraft(fromCreate.texture)
                     ? [s.minecraft.smaller]
                     : []),
                 ]}
@@ -1417,23 +1602,33 @@ export function Wardrobe({
                   key: 'keep',
                   label: s.create.keep,
                   icon: 'bookmark',
-                  disabled: skinsRoom.count >= skinsRoom.limit,
+                  disabled:
+                    fromCreate.kind === 'cape'
+                      ? capesRoom.count >= capesRoom.limit
+                      : fromCreate.kind === 'set'
+                        ? skinsRoom.count >= skinsRoom.limit || capesRoom.count >= capesRoom.limit
+                        : skinsRoom.count >= skinsRoom.limit,
                   onSelect: () => void keepCreated(false),
                 }}
-                more={[
-                  {
-                    key: 'edit',
-                    label: s.editor.edit,
-                    onSelect: () => {
-                      const title = fromCreate.title ?? '';
-                      const { src, frameMs } = fromCreate.texture;
-                      setFromCreate(null);
-                      void openEditor(src, title, null, frameMs);
-                    },
-                  },
-                ]}
+                more={
+                  fromCreate.texture !== undefined
+                    ? [
+                        {
+                          key: 'edit',
+                          label: s.editor.edit,
+                          onSelect: () => {
+                            const tex = fromCreate.texture;
+                            if (tex === undefined) return;
+                            const title = fromCreate.title ?? '';
+                            setFromCreate(null);
+                            void openEditor(tex.src, title, null, tex.frameMs);
+                          },
+                        },
+                      ]
+                    : []
+                }
                 minecraft={
-                  mcAccount !== null
+                  mcAccount !== null && fromCreate.recipe !== undefined
                     ? {
                         onWear: () => void wearMc(createdSource(fromCreate)),
                         onEverywhere: () =>

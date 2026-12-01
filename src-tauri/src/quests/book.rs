@@ -6,8 +6,7 @@
 
 use std::collections::HashMap;
 use std::fs;
-use std::io::Read;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
@@ -118,44 +117,42 @@ pub fn quest_id(text: &str) -> Option<String> {
         .then(|| format!("{:0>16}", text.to_ascii_uppercase()))
 }
 
-/// Reads a file of at most `most` bytes, never through a link.
-pub(super) fn read(path: &Path, most: u64, budget: &mut u64) -> Option<String> {
-    let meta = fs::symlink_metadata(path).ok()?;
-    if !meta.is_file() || meta.len() > most || meta.len() > *budget {
+/// Reads a file of at most `most` bytes, as opened by `storage::plain` (never
+/// through a link, never waiting on a pipe), from that handle only.
+pub(super) fn read(file: fs::File, most: u64, budget: &mut u64) -> Option<String> {
+    let len = file.metadata().ok()?.len();
+    if len > most || len > *budget {
         return None;
     }
-    let mut bytes = Vec::new();
-    fs::File::open(path)
-        .ok()?
-        .take(most + 1)
-        .read_to_end(&mut bytes)
-        .ok()?;
-    if bytes.len() as u64 > most {
+    let bytes = crate::storage::plain::read_start(file, most + 1).ok()?;
+    if bytes.len() as u64 > most || bytes.len() as u64 > *budget {
         return None;
     }
     *budget = budget.saturating_sub(bytes.len() as u64);
     String::from_utf8(bytes).ok()
 }
 
-fn snbt_file(path: &Path, budget: &mut u64) -> Option<Value> {
-    snbt::parse(&read(path, MAX_FILE, budget)?)
+/// The `.snbt` file at `relative` in `game_dir`, read through no link.
+fn snbt_file(game_dir: &Path, relative: &Path, budget: &mut u64) -> Option<Value> {
+    let file = crate::storage::plain::open(game_dir, relative).ok()??;
+    snbt::parse(&read(file, MAX_FILE, budget)?)
 }
 
-/// The `.snbt` files of a folder (not through links), by name.
-fn snbt_files(dir: &Path) -> Vec<std::path::PathBuf> {
-    let Ok(meta) = fs::symlink_metadata(dir) else {
-        return Vec::new();
-    };
-    if !meta.is_dir() {
+/// The `.snbt` files of the folder `dir` in `game_dir` (reached and listed
+/// through no link), by name, as paths in `game_dir`.
+fn snbt_files(game_dir: &Path, dir: &Path) -> Vec<PathBuf> {
+    if !crate::sandbox::plain_way(game_dir, &dir.join("x"))
+        || !fs::symlink_metadata(game_dir.join(dir)).is_ok_and(|m| m.is_dir())
+    {
         return Vec::new();
     }
-    let mut out: Vec<_> = fs::read_dir(dir)
+    let mut out: Vec<_> = fs::read_dir(game_dir.join(dir))
         .map(|entries| {
             entries
                 .flatten()
                 .take(MAX_FOLDER * 4)
                 .filter(|e| e.file_type().is_ok_and(|t| t.is_file()))
-                .map(|e| e.path())
+                .map(|e| dir.join(e.file_name()))
                 .filter(|p| p.extension().is_some_and(|x| x == "snbt"))
                 .collect()
         })
@@ -230,13 +227,13 @@ fn shape(value: Option<&Value>) -> Option<String> {
 
 /// The words of the book in one language: a `lang/<code>.snbt` file or the
 /// files of a `lang/<code>/` folder.
-fn language(dir: &Path, code: &str, budget: &mut u64) -> HashMap<String, Value> {
+fn language(game_dir: &Path, dir: &Path, code: &str, budget: &mut u64) -> HashMap<String, Value> {
     let mut out = HashMap::new();
     let lang = dir.join("lang");
     let mut files = vec![lang.join(format!("{code}.snbt"))];
-    files.extend(snbt_files(&lang.join(code)));
+    files.extend(snbt_files(game_dir, &lang.join(code)));
     for file in files {
-        if let Some(Value::Object(map)) = snbt_file(&file, budget) {
+        if let Some(Value::Object(map)) = snbt_file(game_dir, &file, budget) {
             for (key, value) in map {
                 if key.len() <= 128 {
                     out.insert(key, value);
@@ -251,15 +248,16 @@ fn language(dir: &Path, code: &str, budget: &mut u64) -> HashMap<String, Value> 
 /// language `code` (`en_us` where that has none); none when there is no book
 /// FTB Quests 1.16+ writes.
 pub fn read_book(game_dir: &Path, code: &str) -> Option<Book> {
-    let dir = game_dir.join("config/ftbquests/quests");
+    // Every file is read from `game_dir` down through no link.
+    let dir = Path::new("config/ftbquests/quests");
     let mut budget = MAX_BOOK;
     // `data.snbt` marks a book; its absence is no book of this form.
-    let data = snbt_file(&dir.join("data.snbt"), &mut budget)?;
-    let mut lang = language(&dir, "en_us", &mut budget);
+    let data = snbt_file(game_dir, &dir.join("data.snbt"), &mut budget)?;
+    let mut lang = language(game_dir, dir, "en_us", &mut budget);
     if code != "en_us" && code.bytes().all(|b| b.is_ascii_lowercase() || b == b'_') {
-        lang.extend(language(&dir, code, &mut budget));
+        lang.extend(language(game_dir, dir, code, &mut budget));
     }
-    let groups: Vec<String> = snbt_file(&dir.join("chapter_groups.snbt"), &mut budget)
+    let groups: Vec<String> = snbt_file(game_dir, &dir.join("chapter_groups.snbt"), &mut budget)
         .and_then(|v| {
             v.get("chapter_groups")?.as_array().map(|list| {
                 list.iter()
@@ -270,11 +268,11 @@ pub fn read_book(game_dir: &Path, code: &str) -> Option<Book> {
         .unwrap_or_default();
     let mut chapters = Vec::new();
     let mut quests_left = MAX_QUESTS;
-    for file in snbt_files(&dir.join("chapters")) {
+    for file in snbt_files(game_dir, &dir.join("chapters")) {
         if chapters.len() >= MAX_CHAPTERS {
             break;
         }
-        let Some(value) = snbt_file(&file, &mut budget) else {
+        let Some(value) = snbt_file(game_dir, &file, &mut budget) else {
             continue;
         };
         let Some((order, chapter)) = read_chapter(&value, &lang, &groups, &mut quests_left) else {

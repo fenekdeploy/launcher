@@ -1251,7 +1251,7 @@
           "waiting": "Navrhování variant…",
           "failed": "Varianty se nepodařilo navrhnout. Zkus to znovu nebo použij „Náhodný“.",
           "limit": "Dnešní popisy jsou vyčerpané. „Náhodný“ a „Po částech“ fungují bez omezení.",
-          "empty": "Popiš vzhled postavy nebo stiskni „Náhodný“. Varianty se objeví tady.",
+          "empty": "Popište vzhled postavy nebo stiskněte „Náhodný“. Varianty se objeví tady.",
           "results": "Výsledky",
           "resultsHint": "Kliknutím na variantu si ji vyzkoušíš",
           "variant": "Varianta {n}",
@@ -1500,12 +1500,12 @@
           "tone": "odstín {n}",
           "drawFailed": "Varianty se nepodařilo nakreslit. Zkus to znovu.",
           "newAccount": "Tvorba vzhledu podle popisu se odemkne den po registraci nebo hned po potvrzení e-mailu. „Náhodný“ a „Po částech“ fungují už teď.",
-          "rateLimited": "Příliš mnoho popisů za hodinu. Chvíli počkej nebo použij „Náhodný“.",
+          "rateLimited": "Příliš mnoho popisů za hodinu. Chvíli počkejte nebo použijte „Náhodný“.",
           "busy": "Právě je tu hodně hráčů. Zkus to za minutu.",
           "refused": "Tento popis se nepodařilo použít. Popiš postavu jinak, bez jmen skutečných lidí a postav z cizích děl.",
           "onlySkin": "Podle popisu lze zatím tvořit jen vzhledy postavy. Pláště a sady přijdou později.",
           "wordsElsewhere": "Vzhled postavy můžeš popsat slovy v launcheru. Tady se vzhledy sestavují z našich částí přímo v prohlížeči.",
-          "emptyNoWords": "Stiskni „Náhodný“ a varianty se objeví tady.",
+          "emptyNoWords": "Stiskněte „Náhodný“ a varianty se objeví tady.",
           "similarTried": "Podobné tomuto",
           "earlier": "Dřívější",
           "earlierPick": "Vrátit dřívější variantu {n}",
@@ -1515,7 +1515,74 @@
           "redo": "Znovu",
           "shade": "Sytost a jas",
           "hue": "Odstín",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Popište podrobně oblečení, účes i doplňky — vzhled postavy tak bude přesně podle vašich představ.",
+          "describeCape": "Popište plášť slovy",
+          "describeCapePlaceholder": "Zadejte barvy, symbol nebo náladu — výrazné detaily pomohou plášti vyniknout.",
+          "describeSet": "Popište vzhled postavy a plášť slovy",
+          "describeSetPlaceholder": "Popište oblečení, barvy a symbol na plášti — vytvoříme vzhled postavy a plášť ve stejném stylu.",
+          "capeExample1": "noční obloha se zlatým půlměsícem",
+          "capeExample2": "šarlatový rytířský prapor s mečem",
+          "capeExample3": "ledově modrý plášť se sněhovou vločkou",
+          "capeExample4": "tmavý plášť s neonovými vlnami",
+          "setExample1": "smaragdový rytíř a plášť se štítem",
+          "setExample2": "hvězdný mág v tmavě modrém plášti",
+          "setExample3": "podzimní liščí hraničář s listem na plášti",
+          "setExample4": "bílo-zlatý kyberpilot",
+          "skinAnimation": "Animace vzhledu postavy",
+          "capeAnimation": "Animace pláště",
+          "capeAnimations": {
+            "none": "Žádná",
+            "twinkle": "Třpyt",
+            "shine": "Odlesk",
+            "flame": "Plamen",
+            "wave": "Vlna",
+            "pulse": "Pulzování"
+          },
+          "modOnlyCape": "HD a animaci pláště vidí hráči s modem Launcheru. Ostatní uvidí plášť v rozlišení 64 a bez pohybu.",
+          "modOnlySet": "HD a animace vidí hráči s modem Launcheru. Ostatní uvidí vzhled postavy a plášť v rozlišení 64 a bez pohybu.",
+          "emptyCape": "Popište plášť nebo stiskněte „Náhodný“ a tady se objeví varianty.",
+          "emptySet": "Popište vzhled postavy a plášť nebo stiskněte „Náhodný“ a tady se objeví sladěné sady.",
+          "matchCape": "Vybrat plášť",
+          "partTarget": "Co upravit",
+          "tryingCapeText": "Uložte si ho na později, nebo si ho rovnou nasaďte. V obou případech se plášť nahraje.",
+          "tryingSetText": "Uložte si vzhled postavy a plášť jako sadu, nebo si je rovnou nasaďte. V obou případech se nahraje vzhled postavy i plášť.",
+          "defaultCapeName": "Můj plášť",
+          "defaultSetName": "Moje sada",
+          "capeSections": {
+            "cloth": "Látka",
+            "emblem": "Znak",
+            "finish": "Zdobení"
+          },
+          "capeGroups": {
+            "background": "Vzor",
+            "layer0": "První tvar",
+            "layer1": "Druhý tvar",
+            "emblem": "Znak",
+            "place": "Umístění",
+            "border": "Lem",
+            "light": "Stínování",
+            "outline": "Obrys znaku"
+          },
+          "capeColors": {
+            "main": "Látka",
+            "second": "Vzor",
+            "trim": "Lem",
+            "mark": "Znak"
+          },
+          "capePlaces": {
+            "top": "Nahoře",
+            "middle": "Uprostřed",
+            "bottom": "Dole"
+          },
+          "capeLights": {
+            "0": "Ploché",
+            "1": "Jemné",
+            "2": "Vyvážené",
+            "3": "Hluboké"
+          },
+          "capeOutlineOn": "Zapnuto",
+          "capeOutlineOff": "Vypnuto"
         },
         "editor": {
           "title": "Editor vzhledů",
@@ -1690,7 +1757,7 @@
           "worn": "Vzhled postavy nastaven v Minecraftu. Uvidí ho všichni hráči na jakémkoli serveru.",
           "wornOn": "Vzhled postavy nastaven v Minecraftu na účtu {name}. Uvidí ho všichni hráči na jakémkoli serveru.",
           "wornEverywhere": "Vzhled postavy nastaven v launcheru i v Minecraftu.",
-          "smaller": "Minecraft používá vzhledy postavy o rozměrech 64 × 64, proto se tam odešle kopie prvního snímku.",
+          "smaller": "Minecraft přijímá jen vzhledy postavy o rozměrech 64 × 64, proto se tam odešle zmenšená kopie prvního snímku.",
           "account": "Účet Microsoft",
           "skin": "Vzhled postavy",
           "now": "Teď v Minecraftu",
@@ -1707,13 +1774,13 @@
           "historyHint": "Na tomto počítači se uchovává posledních 10 vzhledů postavy, které účet používal v Minecraftu.",
           "changed": "Vzhled postavy byl změněn na minecraft.net nebo v jiném launcheru.",
           "changedOk": "Rozumím",
-          "noAccount": "V sekci „Účty“ přidej účet Microsoft s Minecraftem, abys mohl používat vzhledy postavy přímo v Minecraftu.",
+          "noAccount": "V sekci „Účty“ přidejte účet Microsoft s Minecraftem, abyste mohli používat vzhledy postavy přímo v Minecraftu.",
           "loading": "Načítání dat z Minecraftu…",
           "retry": "Zkusit znovu",
           "separate": "Vzhled postavy v launcheru a v Minecraftu jsou nezávislé: první vidí hráči s modem launcheru, druhý vidí všichni.",
           "problems": {
             "no_account": "Tento účet Microsoft už v launcheru není.",
-            "sign_in": "V sekci „Účty“ se znovu přihlas ke svému účtu Microsoft.",
+            "sign_in": "V sekci „Účty“ se znovu přihlaste ke svému účtu Microsoft.",
             "network": "Ke službám Minecraftu se nejde připojit. Zkontroluj připojení a zkus to znovu.",
             "no_minecraft": "Tento účet Microsoft nevlastní Minecraft.",
             "rate_limited": "Příliš mnoho pokusů. Zkus to znovu za minutu.",
@@ -1934,7 +2001,6 @@
         "create": "Vytvořit a stáhnout",
         "creating": "Vytváření…",
         "allSettings": "Všechna nastavení",
-        "quickTitle": "Nebo bez nastavování",
         "latest": "Minecraft {version}",
         "latestText": "Nejnovější vydání, bez modů",
         "play": "Hrát",
@@ -2329,7 +2395,9 @@
           "elsewhere": "Hrát v jiné instalaci",
           "delete": "Smazat",
           "rename": "Přejmenovat",
-          "datapacks": "Datové balíčky"
+          "datapacks": "Datové balíčky",
+          "syncOff": "Jen na tomto zařízení",
+          "syncOn": "Znovu synchronizovat"
         },
         "copyName": "{name} (kopie)",
         "copied": "Kopie „{name}“ je připravena.",
@@ -2411,7 +2479,7 @@
           "lockHint": "Ve hře pak nepůjde změnit, ale tady ji můžeš kdykoli odemknout.",
           "cheats": "Povolit cheaty",
           "cheatsHint": "Povolí /gamemode, /time, /tp a další příkazy. Pokroky fungují i nadále.",
-          "hardcore": "Nemilosrdný svět: obtížnost je vždy Těžká a hra ji zamyká.",
+          "hardcore": "Nemilosrdný svět: obtížnost je vždy těžká a hra ji zamyká.",
           "inUse": "Tento svět je právě otevřený ve hře. Pro změnu pravidel ho zavři.",
           "written": "Uloženo do světa. Hra změny použije při jeho příštím otevření.",
           "undo": "Zpět",
@@ -2431,7 +2499,17 @@
             "fireSpread": "Šíření ohně",
             "immediateRespawn": "Okamžité znovuzrození"
           }
-        }
+        },
+        "sync": {
+          "cloud": "v cloudu",
+          "sending": "odesílá se",
+          "waiting": "čeká na odeslání",
+          "hereOnly": "jen na tomto zařízení",
+          "copy": "kopie ze zařízení {device}",
+          "copyElsewhere": "kopie z jiného zařízení"
+        },
+        "syncOff": "„{name}“ zůstává jen na tomto zařízení. Kopie v cloudu zůstane zachovaná.",
+        "syncOn": "„{name}“ se znovu synchronizuje."
       },
       "graphicsByPack": "Nastaveno autorem modpacku",
       "addNote": "Přidat poznámku",
@@ -3082,8 +3160,8 @@
       "addBody": "V knihovně Steamu se v sekci „Mimo Steam“ objeví dlaždice s obalem. Spustí rovnou hru. Po zavření hry se zavře i launcher.",
       "addLauncherBody": "V knihovně Steamu se v sekci „Mimo Steam“ objeví dlaždice s obalem. Otevře launcher připravený k ovládání gamepadem.",
       "removeBody": "Odebere se jen dlaždice a její obal. Instalace zůstane.",
-      "steamOpen": "Steam je spuštěný. Aby se změna v jeho seznamu uložila, na pár sekund se zavře a pak se sám znovu otevře.",
-      "steamOpenMac": "Nejdřív ukonči Steam. Dokud běží, přepisuje si vlastní seznam.",
+      "steamOpen": "Steam se na chvíli restartuje, aby aktualizoval knihovnu.",
+      "steamOpenMac": "Nejdřív ukončete Steam, jinak se změny neuloží.",
       "closeAndAdd": "Zavřít Steam a přidat",
       "closeAndRemove": "Zavřít Steam a odebrat",
       "working": "Přidávání…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "Objeví se s prvním hlášením",
       "newInstallId": "Vytvořit nové ID",
       "newInstallIdHint": "Toto náhodné ID propojuje hlášení ze stejného počítače. S novým ID začnou tvá hlášení od začátku.",
+      "worldsRelayOnly": "Připojovat jen přes prostředníka",
+      "worldsRelayOnlyHint": "Ostatní hráči nezjistí adresu tvého počítače. Prostředník (náš vlastní server) vidí adresy obou počítačů a množství přenášených dat, ale ne samotnou hru, protože přenos je šifrovaný. Hra může mít větší zpoždění. Nastavení se projeví při příštím otevření světa nebo připojení ke světu.",
       "discordTitle": "Stav na Discordu",
       "discord": "Zobrazovat hru na Discordu",
       "discordHint": "Během hraní vidí tví přátelé na Discordu verzi Minecraftu, jak dlouho hraješ, a tlačítko „Stáhnout Launcher“. Discord tyto údaje získává přímo z tvého počítače, takže na naše servery nic neodchází.",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "Nastavení soukromí"
       },
       "discordAdvancement": "Zobrazovat poslední pokrok",
-      "discordAdvancementHint": "Po získání pokroku se na 10 minut pod hrou ve tvém stavu objeví řádek jako „Poslední: Diamanty!“."
+      "discordAdvancementHint": "Po získání pokroku se na 10 minut pod hrou ve tvém stavu objeví řádek jako „Poslední: Diamanty!“.",
+      "worldsTitle": "Světy s přáteli"
     },
     "storage": {
       "issuesTitle": "Upozornění k úložišti"
@@ -5371,7 +5452,6 @@
         "title": "Svět „{room}“ je otevřený",
         "players": "{count, plural, =0 {Zatím nikdo nehraje} one {# hráč: {names}} few {# hráči: {names}} many {# hráče: {names}} other {# hráčů: {names}}}",
         "health": "{tps} TPS (jeden tik trvá {ms} ms)",
-        "memory": "Paměť serveru: {used} (světu přiděleno {max})",
         "behind": "{count, plural, one {Server se za posledních 10 minut zpozdil #krát} few {Server se za posledních 10 minut zpozdil #krát} many {Server se za posledních 10 minut zpozdil #krát} other {Server se za posledních 10 minut zpozdil #krát}}",
         "phases": {
           "starting": "Spouštění",
@@ -5415,7 +5495,8 @@
           "restored": "Svět byl obnoven ze zálohy. Stisknutím „Hrát“ ho znovu otevřeš.",
           "disabled": "Mod „{mod}“ je na serveru vypnutý. Stisknutím „Hrát“ svět znovu otevřeš.",
           "sent": "Hlášení bylo odesláno. Děkujeme!"
-        }
+        },
+        "memory": "Paměť: {used} z {max}"
       },
       "guest": {
         "title": "V místnosti {room}",
@@ -5495,13 +5576,11 @@
         "fromInstallation": "{version}, z instalace",
         "noVersion": "Žádná instalace",
         "modSource": "{name} · {game}",
-        "modsNote": "Svět používá mody z této instalace i jejich nastavení. Server spouští jen mody, které potřebuje. Mody určené jen pro hru na tvém počítači, například Sodium, se na něj nepřenášejí. Každý mod musí být v katalogu.",
         "version": "Verze Minecraftu",
         "snapshots": "Zobrazit snapshoty",
         "snapshotsNote": "Snapshoty jsou testovací verze: mění se každý týden a mohou poškodit svět. Svět vytvořený ve snapshotu neotevřeš ve starší verzi a přátelé potřebují přesně stejný snapshot.",
         "special": "Zobrazit speciální verze",
         "specialGroup": "Speciální",
-        "specialNote": "Speciální verze nejsou v seznamu Mojangu. Patří mezi ně aprílové verze, Combat Test, experimentální snapshoty a raná sestavení. Launcher je stahuje z vlastního serveru. Svět vytvořený v některé z nich lze otevřít jen v dané verzi a přátelé potřebují přesně stejnou verzi.",
         "gameMode": "Herní režim",
         "modes": {
           "survival": "Přežití",
@@ -5530,7 +5609,10 @@
         "eula": "Přijímám smlouvu EULA Minecraftu",
         "submit": "Vytvořit",
         "creating": "Vytváření…",
-        "keptHint": "Svět je uložený na tomto počítači. Přátelé se do něj mohou připojit, dokud je otevřený v tomto launcheru."
+        "keptHint": "Svět je uložený na tomto počítači. Přátelé se do něj mohou připojit, dokud je otevřený v tomto launcheru.",
+        "moreSettings": "Další nastavení",
+        "modsNote": "Svět používá mody z této instalace včetně jejich nastavení.",
+        "specialNote": "Speciální verze jsou neobvyklá vydání Minecraftu, třeba ta aprílová. Přátelé potřebují přesně stejnou verzi."
       },
       "code": {
         "label": "Kód nebo odkaz pozvánky",
@@ -5650,14 +5732,6 @@
         "added": "Přidáno {date}",
         "revoke": "Odhlásit",
         "confirm": "Odhlásit se na {name}?"
-      },
-      "privacy": {
-        "title": "Soukromí",
-        "short": "Jen přes prostředníka: přátelé nezjistí adresu tvého počítače.",
-        "more": "Více",
-        "less": "Méně",
-        "relayOnly": "Připojovat jen přes prostředníka",
-        "relayOnlyHint": "Ostatní hráči nezjistí adresu tvého počítače. Prostředník (náš vlastní server) vidí adresy obou počítačů a množství přenášených dat, ale ne samotnou hru, protože přenos je šifrovaný. Hra může mít větší zpoždění. Nastavení se projeví při příštím otevření světa nebo připojení ke světu."
       },
       "state": {
         "label": "Stav světa"
@@ -5915,7 +5989,9 @@
         "phoneLimit": "Najednou se {count, plural, one {může připojit nejvýše # kamarád} few {mohou připojit nejvýše # kamarádi} many {může připojit nejvýše # kamaráda} other {může připojit nejvýše # kamarádů}}: na telefonu běží svět i tvá hra, takže se víc zahřívá a rychleji se mu vybíjí baterie.",
         "phoneWeakTitle": "Tento telefon nezvládne svět pro přátele",
         "phoneWeakHint": "Server a hra běží na tomto telefonu společně příliš pomalu. Přátelé tě místo toho mohou pozvat do svého světa."
-      }
+      },
+      "openCount": "Otevřeno · {online} z {max}",
+      "playingCount": "{online} z {max}"
     },
     "advancements": {
       "count": "{done} z {total}",
@@ -6651,7 +6727,6 @@
       "readyBody": "Aktualizace je stažená a ověřená. Nainstaluje se při zavření Launcheru. Pokud ji chceš nainstalovat hned, restartuj Launcher.",
       "readyShort": "Staženo. Nainstaluje se při zavření Launcheru.",
       "restartNow": "Restartovat teď",
-      "readyBodyPhone": "Aktualizace je stažená a ověřená. Klepni na „Nainstalovat“. Android tě požádá o potvrzení instalace a poprvé také o povolení, aby Launcher mohl instalovat aplikace.",
       "readyShortPhone": "Staženo. Nainstaluje se klepnutím na „Nainstalovat“.",
       "install": "Nainstalovat",
       "later": "Při zavření Launcheru",
@@ -6686,7 +6761,8 @@
           "available": "Je dostupná verze {version}.",
           "downloading": "Stahuje se verze {version}…",
           "ready": "Verze {version} je stažená a nainstaluje se při zavření Launcheru.",
-          "failed": "Poslední aktualizace se nezdařila."
+          "failed": "Poslední aktualizace se nezdařila.",
+          "readyPhone": "Verze {version} je stažená. Nainstalujete ji klepnutím na „Nainstalovat“."
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "Verze {failed} se nespustila správně, proto se Launcher vrátil k verzi {version}. Tvoje nastavení zůstalo stejné jako před aktualizací. Verze {failed} se už znovu nenainstaluje, ale opravená verze ano.",
       "notesLead": "Co je nového:",
-      "notesLabel": "Co je nového v této verzi"
+      "notesLabel": "Co je nového v této verzi",
+      "availableBodyPhone": "Stáhněte aktualizaci teď a pak klepněte na „Nainstalovat“.",
+      "sheet": {
+        "title": "Vyšla verze {version}",
+        "help": "Android ověří, že aktualizace opravdu pochází od nás, a požádá vás o potvrzení instalace. Vaše instalace, světy a nastavení zůstanou beze změny.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "staženo",
+        "update": "Aktualizovat",
+        "later": "Později",
+        "hide": "Skrýt",
+        "downloadingOf": "Stahování… {done} z {total}",
+        "allowTitle": "Povolte instalaci",
+        "allowSwitch": "Povolit z tohoto zdroje",
+        "allowBody": "Android se zeptá jen jednou. Zapněte přepínač a vraťte se zpět. Aktualizace bude automaticky pokračovat.",
+        "openSettings": "Otevřít nastavení"
+      }
     },
     "downloads": {
       "title": "Stahování",
@@ -8332,23 +8423,57 @@
       "cloudWorlds": "Světy",
       "cloudFolder": "Světy jsou uložené ve složce „Aplikace/{app}“ na tvém OneDrivu. K ostatním souborům launcher nemá přístup.",
       "pickTitle": "Kam ukládat světy",
-      "pickText": "Otevře se prohlížeč. Launcher požádá o přístup jen ke své složce, ne ke všem tvým souborům.",
-      "pickOneDriveHint": "Tvůj účet Microsoft, stejný jako pro Minecraft. 5 GB zdarma",
       "pickGoogle": "Disk Google",
-      "pickGoogleHint": "Již brzy. Tvůj účet Google, jako na telefonu s Androidem. 15 GB zdarma pro všechny služby Google dohromady",
       "pickNone": "Bez cloudu",
       "pickNoneHint": "Každé zařízení má své vlastní světy",
-      "connect": "Připojit",
       "done": "Hotovo",
-      "waitTitle": "Přihlas se v prohlížeči",
-      "waitText": "Přihlas se k účtu Microsoft a povol launcheru přístup k jeho složce. Toto okno se zavře samo.",
-      "reopen": "Znovu otevřít prohlížeč",
+      "cloudFolderGoogle": "Světy jsou uložené ve skryté složce launcheru na vašem Disku Google. K ostatním souborům launcher nemá přístup.",
       "cloudProblem": {
-        "declined": "OneDrive nebyl připojen, protože v prohlížeči nebyl povolen přístup.",
-        "unavailable": "Tato verze launcheru neumí připojit OneDrive.",
-        "later": "Microsoft neodpověděl. Zkus to za chvíli znovu.",
-        "cloud_signed_out": "Znovu připoj OneDrive, aby se světy dál synchronizovaly.",
-        "cloud_full": "Tvůj OneDrive je plný. Uvolni na něm místo a světy se zase budou synchronizovat."
+        "declined": "Připojení ke službě {cloud} se nezdařilo: v prohlížeči nebyl povolen přístup.",
+        "unavailable": "Tato verze launcheru se ke službě {cloud} nemůže připojit.",
+        "later": "Služba {cloud} neodpovídá. Zkuste to za chvíli znovu.",
+        "cloud_signed_out": "Znovu připojte {cloud}, aby synchronizace světů mohla pokračovat.",
+        "cloud_full": "V úložišti {cloud} došlo místo. Uvolněte v něm místo a světy se začnou znovu synchronizovat.",
+        "in_onedrive": "Vaše světy jsou na OneDrivu. Připojte OneDrive i na tomto zařízení, aby se dál synchronizovaly.",
+        "in_google": "Vaše světy jsou na Disku Google. Připojte Disk Google i na tomto zařízení, aby se dál synchronizovaly."
+      },
+      "pickText": "Launcher má přístup jen ke své složce v cloudu, ne k ostatním souborům.",
+      "pickOneDriveAccount": "Účet Microsoft jako v Minecraftu",
+      "pickOneDriveFree": "5 GB zdarma",
+      "pickGoogleAccount": "Účet Google jako v telefonu s Androidem",
+      "pickGoogleFree": "15 GB zdarma",
+      "connectTo": "Připojit {cloud}",
+      "waitTitle": "Přihlášení k {cloud}",
+      "waitSignIn": "V prohlížeči se přihlaste k účtu {account}",
+      "waitAllow": "Povolte launcheru přístup k jeho složce",
+      "waitClose": "Po dokončení se toto okno samo zavře.",
+      "reopen": "Otevřít znovu",
+      "cloudList": "Světy v cloudu",
+      "cloudFrom": "ze zařízení {device}",
+      "cloudBring": "Stáhnout",
+      "cloudHere": "Na tomto zařízení",
+      "moveTo": "Přenést do {cloud}",
+      "moveTitle": "Přenést světy do {cloud}?",
+      "moveFacts": "{count, plural, one {# svět} few {# světy} many {# světa} other {# světů}} · {size}",
+      "moveSignIn": "Přihlásit se k {from} v prohlížeči",
+      "moveWorlds": "Světy se přenesou do {cloud}",
+      "moveDevices": "Na ostatních zařízeních se přihlaste k {cloud}",
+      "moveKeeps": "Kopie v {from} zůstanou, dokud je nesmažete.",
+      "moveWaitTitle": "Přihlášení k {from}",
+      "moveWait": "Prohlížeč už je otevřený. Jakmile se přihlásíte, launcher bude sám pokračovat.",
+      "moveRunningTitle": "Přenášení světů",
+      "moveCount": "{done} z {count}",
+      "moveEmpty": "Zatím žádné světy",
+      "moveDoneTitle": "Hotovo",
+      "moveDone": "{count, plural, one {# svět je nyní} few {# světy jsou nyní} many {# světa je nyní} other {# světů je nyní}} v {cloud}.",
+      "moveHide": "Skrýt",
+      "moveClose": "Hotovo",
+      "move": "Přenést",
+      "moveShow": "Přesouvání světů · {percent} %",
+      "transfer": {
+        "up": "Odesílání světů do {cloud}",
+        "down": "Stahování světů z cloudu {cloud}",
+        "move": "Přesouvání světů do {cloud}"
       }
     },
     "helpTip": "Vysvětlení",
@@ -8924,7 +9049,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "Jedna z těchto skupin modů ještě není připravená pro tuto verzi Minecraftu. Vyber jinou.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "Jeden z těchto modů už není v katalogu. Zkus to později nebo vyber jiné skupiny modů.",
     "One of the file names in this installation isn’t allowed.": "Název jednoho ze souborů této instalace není povolený.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "OneDrive se nepřipojil: přihlášení bylo zamítnuto.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Navzájem se dají nahradit jen Forge a Cleanroom pro Minecraft 1.12.2 nebo Forge s lwjgl3ify a bez něj pro Minecraft 1.7.10.",
     "You can only make a new installation from a backup of a whole installation.": "Novou instalaci lze vytvořit jen ze zálohy celé instalace.",
     "Only phones have their own Java versions.": "Vlastní verze Javy má jen telefon.",
@@ -9381,7 +9505,6 @@
     "This backup is too old to become a new installation.": "Tato záloha je příliš stará na vytvoření nové instalace.",
     "This backup doesn’t exist anymore.": "Tato záloha už neexistuje.",
     "This block can’t be added to this installation.": "Tuto skupinu modů nelze přidat do této instalace.",
-    "This build of the launcher can’t sign in to Microsoft.": "Toto sestavení launcheru nepodporuje přihlášení k Microsoftu.",
     "This change to your favourites can’t be made.": "Tuto změnu v oblíbených nelze provést.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Tento dětský účet je potřeba přidat do rodiny Microsoft nebo musí rodič povolit hraní online.",
     "This code has expired. Show a new one on the computer.": "Tento kód už neplatí. Zobraz si na počítači nový.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "Zápis zálohy",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Tato Java je ve složce instalace, kde ji hra může nahradit jinou. Vyberte Javu z jiného umístění.",
     "This Java wasn’t started.": "Tato Java nebyla spuštěna.",
-    "Write a few words first.": "Nejdřív napište pár slov."
+    "Write a few words first.": "Nejdřív napište pár slov.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Cloud se nepodařilo připojit: přihlášení bylo zamítnuto.",
+    "The cloud didn’t finish signing you in.": "Cloud nedokončil přihlášení.",
+    "This build of the launcher can’t connect this cloud.": "Toto sestavení launcheru se nemůže připojit k tomuto cloudu.",
+    "Sync doesn’t know this world.": "Synchronizace tento svět nezná."
   }
 }

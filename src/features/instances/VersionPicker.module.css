@@ -193,7 +193,7 @@
 
 .tag {
   padding: 0.0625rem var(--space-2);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   background: var(--color-neutral-bg);
   color: var(--color-neutral-text);
   font-size: var(--font-size-xs);

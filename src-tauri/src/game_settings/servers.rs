@@ -134,17 +134,15 @@ fn save(path: &Path, servers: &[Server]) -> io::Result<()> {
 
 /// The installation's servers: `Ok(None)` without a file, an error for one not to
 /// be touched.
+/// The game in the sandbox may swap the file at any time: it is opened once,
+/// without following a link or waiting on a pipe, and read from that handle up to a
+/// bound.
 pub fn read(game: &Path) -> io::Result<Option<Vec<Server>>> {
-    let path = game.join(SERVERS);
-    match std::fs::symlink_metadata(&path) {
-        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
-        Err(e) => return Err(e),
-        Ok(meta) if !meta.is_file() || meta.len() > MAX_FILE => {
-            return Err(io::Error::other("servers.dat is not a plain file"));
-        }
-        Ok(_) => {}
-    }
-    let bytes = std::fs::read(&path)?;
+    let Some(bytes) = crate::storage::plain::read_bytes(game, Path::new(SERVERS), MAX_FILE)
+        .map_err(|_| io::Error::other("servers.dat is not a plain file"))?
+    else {
+        return Ok(None);
+    };
     parse(&bytes)
         .map(Some)
         .ok_or_else(|| io::Error::other("servers.dat is not understood"))

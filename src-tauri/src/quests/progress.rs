@@ -70,7 +70,10 @@ fn team_files(save: &Path) -> Vec<(uuid::Uuid, std::path::PathBuf)> {
                 .filter_map(|e| {
                     let name = e.file_name();
                     let stem = name.to_str()?.strip_suffix(".snbt")?;
-                    Some((uuid::Uuid::parse_str(stem).ok()?, e.path()))
+                    Some((
+                        uuid::Uuid::parse_str(stem).ok()?,
+                        Path::new("ftbquests").join(&name),
+                    ))
                 })
                 .collect()
         })
@@ -80,9 +83,12 @@ fn team_files(save: &Path) -> Vec<(uuid::Uuid, std::path::PathBuf)> {
     out
 }
 
-fn read_team(path: &Path) -> Option<Value> {
+/// The team file at `relative` in the save: opened from above the save down,
+/// through no link and never waiting on a pipe.
+fn read_team(save: &Path, relative: &Path) -> Option<Value> {
     let mut budget = MAX_FILE;
-    snbt::parse(&read(path, MAX_FILE, &mut budget)?)
+    let file = crate::worlds::saves::open_in(save, relative).ok()??;
+    snbt::parse(&read(file, MAX_FILE, &mut budget)?)
 }
 
 /// A team in a save: the UUID its file is named by, the players it lists
@@ -100,7 +106,7 @@ pub fn teams(save: &Path) -> Vec<Team> {
     team_files(save)
         .into_iter()
         .filter_map(|(id, path)| {
-            let value = read_team(&path)?;
+            let value = read_team(save, &path)?;
             let players = value
                 .get("player_data")
                 .and_then(Value::as_object)

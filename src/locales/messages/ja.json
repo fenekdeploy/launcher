@@ -1515,7 +1515,74 @@
           "redo": "やり直す",
           "shade": "彩度と明るさ",
           "hue": "色相",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "服や髪型、アクセサリーなどを詳しく書くと、イメージどおりのスキンに仕上がりやすくなります。",
+          "describeCape": "マントのイメージを入力",
+          "describeCapePlaceholder": "色やマーク、雰囲気を教えてください。具体的に書くほど、個性のあるマントになります。",
+          "describeSet": "スキンとマントのイメージを入力",
+          "describeSetPlaceholder": "服装や色、マントのマークを教えてください。スキンとマントを同じスタイルに仕上げます。",
+          "capeExample1": "金色の三日月が浮かぶ夜空",
+          "capeExample2": "剣が描かれた真紅の騎士の旗",
+          "capeExample3": "雪の結晶が入った氷のように青いマント",
+          "capeExample4": "ネオンの波が光る暗いマント",
+          "setExample1": "エメラルド色の騎士と盾のマーク入りマント",
+          "setExample2": "濃い青のマントをまとった星の魔法使い",
+          "setExample3": "葉っぱのマントをまとった秋色のキツネのレンジャー",
+          "setExample4": "白と金のサイバーパイロット",
+          "skinAnimation": "スキンのアニメーション",
+          "capeAnimation": "マントのアニメーション",
+          "capeAnimations": {
+            "none": "なし",
+            "twinkle": "きらめき",
+            "shine": "光沢",
+            "flame": "炎",
+            "wave": "波",
+            "pulse": "脈動"
+          },
+          "modOnlyCape": "ランチャーのModを使っているプレイヤーには、マントがHD画質で動いて見えます。それ以外のプレイヤーには、解像度64の動かないマントが表示されます。",
+          "modOnlySet": "ランチャーのModを使っているプレイヤーには、HD画質で動いて見えます。それ以外のプレイヤーには、解像度64の動かないスキンとマントが表示されます。",
+          "emptyCape": "マントのイメージを入力するか「ランダム」を押すと、ここに候補が表示されます。",
+          "emptySet": "スキンとマントのイメージを入力するか「ランダム」を押すと、ここにおそろいのセットが表示されます。",
+          "matchCape": "合うマントを探す",
+          "partTarget": "編集する部分",
+          "tryingCapeText": "取っておきたい場合は保存、すぐに使いたい場合は着用してください。どちらでもマントがアップロードされます。",
+          "tryingSetText": "セットとして保存するか、両方をすぐに着用できます。どちらでもスキンとマントがアップロードされます。",
+          "defaultCapeName": "自分のマント",
+          "defaultSetName": "自分のセット",
+          "capeSections": {
+            "cloth": "生地",
+            "emblem": "エンブレム",
+            "finish": "仕上げ"
+          },
+          "capeGroups": {
+            "background": "模様",
+            "layer0": "図形1",
+            "layer1": "図形2",
+            "emblem": "エンブレム",
+            "place": "位置",
+            "border": "縁取り",
+            "light": "陰影",
+            "outline": "エンブレムの輪郭"
+          },
+          "capeColors": {
+            "main": "生地",
+            "second": "模様",
+            "trim": "縁取り",
+            "mark": "エンブレム"
+          },
+          "capePlaces": {
+            "top": "上",
+            "middle": "中央",
+            "bottom": "下"
+          },
+          "capeLights": {
+            "0": "なし",
+            "1": "弱め",
+            "2": "標準",
+            "3": "強め"
+          },
+          "capeOutlineOn": "あり",
+          "capeOutlineOff": "なし"
         },
         "editor": {
           "title": "スキンエディター",
@@ -1690,7 +1757,7 @@
           "worn": "Minecraftで着用しました。どのサーバーでも、すべてのプレイヤーに表示されます。",
           "wornOn": "アカウント「{name}」のMinecraftで着用しました。どのサーバーでも、すべてのプレイヤーに表示されます。",
           "wornEverywhere": "ランチャーとMinecraftで着用しました。",
-          "smaller": "Minecraftで使えるスキンは64 × 64なので、最初のフレームのコピーを送信します。",
+          "smaller": "Minecraftで使えるスキンは64 × 64だけなので、最初のフレームを縮小したコピーを送信します。",
           "account": "Microsoft アカウント",
           "skin": "スキン",
           "now": "Minecraftで着用中",
@@ -1934,7 +2001,6 @@
         "create": "作成してダウンロード",
         "creating": "作成中…",
         "allSettings": "すべての設定",
-        "quickTitle": "設定なしですぐに",
         "latest": "Minecraft {version}",
         "latestText": "最新リリース、Modなし",
         "play": "プレイ",
@@ -2329,7 +2395,9 @@
           "elsewhere": "別のインスタンスでプレイ",
           "delete": "削除",
           "rename": "名前を変更",
-          "datapacks": "データパック"
+          "datapacks": "データパック",
+          "syncOff": "この端末だけに保存",
+          "syncOn": "同期を再開"
         },
         "copyName": "{name}（コピー）",
         "copied": "コピー「{name}」を作成しました。",
@@ -2431,7 +2499,17 @@
             "fireSpread": "火の延焼",
             "immediateRespawn": "即時リスポーン"
           }
-        }
+        },
+        "sync": {
+          "cloud": "クラウドに保存済み",
+          "sending": "送信中",
+          "waiting": "送信待ち",
+          "hereOnly": "この端末のみ",
+          "copy": "{device}からのコピー",
+          "copyElsewhere": "別の端末からのコピー"
+        },
+        "syncOff": "「{name}」はこの端末だけに保存されます。クラウドのコピーはそのまま残ります。",
+        "syncOn": "「{name}」の同期を再開しました。"
       },
       "graphicsByPack": "Modパックの作者による設定",
       "addNote": "メモを追加",
@@ -3082,8 +3160,8 @@
       "addBody": "Steamライブラリの「非Steam」にカバー画像付きのタイルが追加されます。タイルから直接ゲームを起動でき、ゲームを終了するとランチャーも終了します。",
       "addLauncherBody": "Steamライブラリの「非Steam」にカバー画像付きのタイルが追加されます。タイルからランチャーを開くと、すぐにゲームパッドで操作できます。",
       "removeBody": "タイルとカバー画像だけが削除されます。インスタンスは残ります。",
-      "steamOpen": "Steamが起動中です。一覧への変更を保存するため、Steamを数秒間終了してから自動で起動し直します。",
-      "steamOpenMac": "先にSteamを終了してください。起動中はSteamが一覧を上書きしてしまいます。",
+      "steamOpen": "ライブラリを更新するため、Steamが再起動します。数秒で完了します。",
+      "steamOpenMac": "先にSteamを終了してください。終了しないと変更が保存されません。",
       "closeAndAdd": "Steamを終了して追加",
       "closeAndRemove": "Steamを終了して削除",
       "working": "追加中…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "最初のレポートで作成されます",
       "newInstallId": "新しいIDを作成",
       "newInstallIdHint": "ランダムなIDで、同じパソコンからのレポートをまとめます。新しいIDを作ると、それまでのレポートとは別に扱われます。",
+      "worldsRelayOnly": "中継サーバー経由でのみ接続",
+      "worldsRelayOnlyHint": "ほかのプレイヤーに自分のパソコンのアドレスが伝わりません。中継サーバー（私たちが運営するサーバー）には、両方のパソコンのアドレスと通信量がわかりますが、ゲームの通信内容は暗号化されているため見えません。ゲームのラグが増える場合があります。次にワールドを開くか、参加するときから適用されます。",
       "discordTitle": "Discordのステータス",
       "discord": "Discordにゲームを表示",
       "discordHint": "プレイ中、DiscordのフレンドにMinecraftのバージョン、プレイ時間、「ランチャーをダウンロード」ボタンが表示されます。この情報はパソコンからDiscordに直接渡され、私たちのサーバーには何も送信されません。",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "プライバシー設定"
       },
       "discordAdvancement": "最新の進捗を表示",
-      "discordAdvancementHint": "進捗を達成してから10分間、ステータスのゲーム名の下に「最新：ダイヤモンド！」のような行が表示されます。"
+      "discordAdvancementHint": "進捗を達成してから10分間、ステータスのゲーム名の下に「最新：ダイヤモンド！」のような行が表示されます。",
+      "worldsTitle": "フレンドとのワールド"
     },
     "storage": {
       "issuesTitle": "ストレージのお知らせ"
@@ -5371,7 +5452,6 @@
         "title": "「{room}」を公開中",
         "players": "{count, plural, =0 {まだ誰もプレイしていません} other {#人がプレイ中：{names}}}",
         "health": "{tps} TPS（1ティックに{ms} ms）",
-        "memory": "サーバーメモリ：{used}（ワールドへの割り当て：{max}）",
         "behind": "{count, plural, other {過去10分間でサーバーの処理遅延が#回発生}}",
         "phases": {
           "starting": "起動中",
@@ -5415,7 +5495,8 @@
           "restored": "バックアップからワールドを復元しました。「プレイ」を押すと、もう一度公開できます。",
           "disabled": "サーバーのMod「{mod}」を無効にしました。「プレイ」を押すと、ワールドをもう一度公開できます。",
           "sent": "レポートを送信しました。ありがとうございます！"
-        }
+        },
+        "memory": "メモリ：{used} / {max}"
       },
       "guest": {
         "title": "ルーム「{room}」に参加中",
@@ -5495,13 +5576,11 @@
         "fromInstallation": "{version}（インスタンスから）",
         "noVersion": "インスタンスなし",
         "modSource": "{name} · {game}",
-        "modsNote": "このインスタンスのModとその設定をワールドに使用します。サーバーでは必要なModだけを実行し、Sodiumなどのクライアント専用Modは除外します。すべてのModがカタログに登録されている必要があります。",
         "version": "Minecraftのバージョン",
         "snapshots": "スナップショットを表示",
         "snapshotsNote": "スナップショットは毎週更新されるテスト版で、ワールドが壊れることがあります。スナップショットで作成したワールドは古いバージョンでは開けません。フレンドもまったく同じスナップショットを使う必要があります。",
         "special": "特別なバージョンを表示",
         "specialGroup": "特別版",
-        "specialNote": "特別なバージョンはMojangの一覧にはないバージョンです。エイプリルフール版、Combat Test、実験的スナップショット、初期の開発版などが含まれます。ランチャー専用のサーバーからダウンロードします。これらで作成したワールドは同じバージョンでしか開けません。フレンドもまったく同じバージョンを使う必要があります。",
         "gameMode": "ゲームモード",
         "modes": {
           "survival": "サバイバル",
@@ -5530,7 +5609,10 @@
         "eula": "Minecraft EULAに同意する",
         "submit": "作成",
         "creating": "作成中…",
-        "keptHint": "ワールドはこのパソコンに保存されます。このランチャーでワールドを公開している間、フレンドが参加できます。"
+        "keptHint": "ワールドはこのパソコンに保存されます。このランチャーでワールドを公開している間、フレンドが参加できます。",
+        "moreSettings": "その他の設定",
+        "modsNote": "このインスタンスのModとその設定をワールドで使用します。",
+        "specialNote": "特別なバージョンは、エイプリルフール版など、通常とは違うMinecraftです。フレンドもまったく同じバージョンを使う必要があります。"
       },
       "code": {
         "label": "招待コード・リンク",
@@ -5650,14 +5732,6 @@
         "added": "追加日：{date}",
         "revoke": "サインアウト",
         "confirm": "{name}でサインアウトしますか？"
-      },
-      "privacy": {
-        "title": "プライバシー",
-        "short": "中継サーバー経由のみ：友達に自分のパソコンのアドレスが伝わりません。",
-        "more": "詳しく",
-        "less": "閉じる",
-        "relayOnly": "中継サーバー経由でのみ接続",
-        "relayOnlyHint": "ほかのプレイヤーに自分のパソコンのアドレスが伝わりません。中継サーバー（私たちが運営するサーバー）には、両方のパソコンのアドレスと通信量がわかりますが、ゲームの通信内容は暗号化されているため見えません。ゲームのラグが増える場合があります。次にワールドを開くか、参加するときから適用されます。"
       },
       "state": {
         "label": "ワールドの状態"
@@ -5915,7 +5989,9 @@
         "phoneLimit": "同時に参加できるフレンドは{count, plural, other {#人}}までです。スマートフォンでワールドとゲームの両方を動かすため、本体が熱くなりやすく、バッテリーの消費も早くなります。",
         "phoneWeakTitle": "このスマートフォンではフレンドに公開できません",
         "phoneWeakHint": "このスマートフォンでは、サーバーとゲームを同時に動かすと動作が遅くなりすぎます。代わりに、フレンドのワールドに招待してもらいましょう。"
-      }
+      },
+      "openCount": "公開中 · {online}/{max}人",
+      "playingCount": "{online}/{max}人"
     },
     "advancements": {
       "title": "進捗",
@@ -6651,7 +6727,6 @@
       "readyBody": "更新のダウンロードと確認が完了しました。ランチャーを閉じたときにインストールされます。今すぐ再起動してインストールすることもできます。",
       "readyShort": "ダウンロード済み。ランチャーを閉じるとインストールされます。",
       "restartNow": "今すぐ再起動",
-      "readyBodyPhone": "更新のダウンロードと確認が完了しました。「インストール」を押すと、Androidでインストールの確認を求められます。初回は、ランチャーからのアプリのインストールも許可してください。",
       "readyShortPhone": "ダウンロード済み。「インストール」を押すとインストールされます。",
       "install": "インストール",
       "later": "ランチャーを閉じるとき",
@@ -6686,7 +6761,8 @@
           "available": "バージョン {version} が利用可能です。",
           "downloading": "バージョン {version} をダウンロード中…",
           "ready": "バージョン {version} をダウンロードしました。ランチャーを閉じるとインストールされます。",
-          "failed": "前回の更新に失敗しました。"
+          "failed": "前回の更新に失敗しました。",
+          "readyPhone": "バージョン {version} はダウンロード済みです。「インストール」を押してインストールしてください。"
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "バージョン {failed} が正常に起動しなかったため、ランチャーをバージョン {version} に戻しました。設定は更新前のままです。バージョン {failed} は再インストールせず、修正版が公開されたらインストールします。",
       "notesLead": "更新内容：",
-      "notesLabel": "このバージョンの更新内容"
+      "notesLabel": "このバージョンの更新内容",
+      "availableBodyPhone": "今ダウンロードしてから「インストール」を押してください。",
+      "sheet": {
+        "title": "バージョン {version} が公開",
+        "help": "Androidが提供元を確認し、インストールの確認を求めます。インスタンス、ワールド、設定はそのまま残ります。",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "ダウンロード済み",
+        "update": "更新",
+        "later": "後で",
+        "hide": "非表示",
+        "downloadingOf": "ダウンロード中… {done} / {total}",
+        "allowTitle": "インストールを許可",
+        "allowSwitch": "この提供元のアプリを許可",
+        "allowBody": "Androidでのこの確認は初回のみです。スイッチをオンにして元の画面に戻ってください。更新は自動で再開されます。",
+        "openSettings": "設定を開く"
+      }
     },
     "downloads": {
       "title": "ダウンロード",
@@ -8332,23 +8423,57 @@
       "cloudWorlds": "ワールド数",
       "cloudFolder": "ワールドはOneDriveの「アプリ/{app}」フォルダーに保存されます。ランチャーはほかのファイルにはアクセスできません。",
       "pickTitle": "ワールドの保存先",
-      "pickText": "ブラウザーが開きます。ランチャーは専用フォルダーへのアクセスのみを求め、ほかのファイルへのアクセスは求めません。",
-      "pickOneDriveHint": "Minecraftと同じMicrosoft アカウント。5 GBまで無料",
       "pickGoogle": "Google ドライブ",
-      "pickGoogleHint": "近日対応。Androidスマートフォンなどで使うGoogle アカウント。Googleの全サービス合計で15 GBまで無料",
       "pickNone": "クラウドなし",
       "pickNoneHint": "各デバイスにワールドを個別に保存します",
-      "connect": "接続",
       "done": "完了",
-      "waitTitle": "ブラウザーでサインイン",
-      "waitText": "Microsoft アカウントにサインインし、ランチャー専用フォルダーへのアクセスを許可してください。このウィンドウは自動で閉じます。",
-      "reopen": "ブラウザーを再度開く",
+      "cloudFolderGoogle": "ワールドはGoogle ドライブ内のランチャー専用の隠しフォルダーに保存されます。ランチャーはほかのファイルにはアクセスできません。",
       "cloudProblem": {
-        "declined": "ブラウザーでアクセスが許可されなかったため、OneDriveに接続できませんでした。",
-        "unavailable": "このバージョンのランチャーではOneDriveに接続できません。",
-        "later": "Microsoftから応答がありませんでした。少し待ってからもう一度お試しください。",
-        "cloud_signed_out": "ワールドの同期を続けるには、OneDriveにもう一度接続してください。",
-        "cloud_full": "OneDriveの空き容量がありません。空き容量を増やすと、ワールドの同期が再開されます。"
+        "declined": "ブラウザーでアクセスが許可されなかったため、{cloud}に接続できませんでした。",
+        "unavailable": "このバージョンのランチャーでは{cloud}に接続できません。",
+        "later": "{cloud}から応答がありません。しばらくしてからもう一度お試しください。",
+        "cloud_signed_out": "ワールドの同期を続けるには、{cloud}にもう一度接続してください。",
+        "cloud_full": "{cloud}の空き容量がありません。空き容量を増やすと、ワールドの同期が再開されます。",
+        "in_onedrive": "ワールドはOneDriveに保存されています。同期を続けるには、このデバイスでもOneDriveに接続してください。",
+        "in_google": "ワールドはGoogle ドライブに保存されています。同期を続けるには、このデバイスでもGoogle ドライブに接続してください。"
+      },
+      "pickText": "ランチャーはクラウド内の専用フォルダーにのみアクセスし、ほかのファイルにはアクセスできません。",
+      "pickOneDriveAccount": "Minecraftで使うMicrosoftアカウント",
+      "pickOneDriveFree": "5 GBまで無料",
+      "pickGoogleAccount": "Androidスマートフォンなどで使うGoogleアカウント",
+      "pickGoogleFree": "15 GBまで無料",
+      "connectTo": "{cloud}に接続",
+      "waitTitle": "{cloud}にサインイン",
+      "waitSignIn": "ブラウザーで{account}アカウントにサインインしてください",
+      "waitAllow": "ランチャーに専用フォルダーへのアクセスを許可してください",
+      "waitClose": "完了すると、このウィンドウは自動で閉じます。",
+      "reopen": "もう一度開く",
+      "cloudList": "クラウド内のワールド",
+      "cloudFrom": "{device}から",
+      "cloudBring": "ダウンロード",
+      "cloudHere": "このデバイスに保存済み",
+      "moveTo": "{cloud}に移行",
+      "moveTitle": "ワールドを{cloud}に移行？",
+      "moveFacts": "{count, plural, other {#ワールド}} · {size}",
+      "moveSignIn": "ブラウザーで{from}にサインイン",
+      "moveWorlds": "ワールドを{cloud}に移行します",
+      "moveDevices": "ほかのデバイスでは{cloud}にサインインしてください",
+      "moveKeeps": "{from}にあるコピーは、自分で削除するまで残ります。",
+      "moveWaitTitle": "{from}にサインイン",
+      "moveWait": "ブラウザーを開きました。サインインすると、ランチャーが自動で続行します。",
+      "moveRunningTitle": "ワールドを移行中",
+      "moveCount": "{done} / {count}",
+      "moveEmpty": "ワールドはまだありません",
+      "moveDoneTitle": "完了",
+      "moveDone": "{count, plural, other {#個のワールドを{cloud}に移行しました。}}",
+      "moveHide": "非表示",
+      "moveClose": "完了",
+      "move": "移行",
+      "moveShow": "ワールドを移動中 · {percent}%",
+      "transfer": {
+        "up": "ワールドを{cloud}に送信中",
+        "down": "{cloud}からワールドをダウンロード中",
+        "move": "ワールドを{cloud}に移動中"
       }
     },
     "helpTip": "説明",
@@ -8404,8 +8529,8 @@
         "dutyGaveUpMod": "サーバーが何度もクラッシュしたため、ワールド「{name}」を閉じました。Mod「{cause}」が原因のようです。ワールドは保存されています。",
         "dutyGaveUp": "サーバーが何度もクラッシュしたため、ワールド「{name}」を閉じました。ワールドは保存されています。",
         "dutyNotStarted": "サーバーがクラッシュし、再起動できなかったため、ワールド「{name}」を閉じました。",
-        "dutyWoken": "{by}からのアクセスで、ワールド「{name}」を公開しています。",
-        "dutyNotWoken": "{by}がワールド「{name}」に参加しようとしましたが、ワールドを公開できませんでした。ランチャーから公開してください。"
+        "dutyWoken": "{by}がワールド「{name}」に入ろうとしたため、ワールドを開いています。",
+        "dutyNotWoken": "{by}がワールド「{name}」に参加しようとしましたが、ワールドを開けませんでした。ランチャーから開いてください。"
       },
       "feed": {
         "startsIn": "あと{minutes}分で開始",
@@ -8924,7 +9049,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "このModグループのいずれかは、まだこのMinecraftバージョンに対応していません。別のグループを選んでください。",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "この中のいずれかのModは、カタログから削除されています。後でもう一度試すか、別のModグループを選んでください。",
     "One of the file names in this installation isn’t allowed.": "このインスタンスに、使用できない名前のファイルがあります。",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "サインインが拒否されたため、OneDriveに接続できませんでした。",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "相互に切り替えられるのは、Minecraft 1.12.2のForgeとCleanroom、またはMinecraft 1.7.10のlwjgl3ifyあり・なしのForgeだけです。",
     "You can only make a new installation from a backup of a whole installation.": "新しいインスタンスを作成できるのは、インスタンス全体のバックアップからのみです。",
     "Only phones have their own Java versions.": "専用のJavaバージョンがあるのはスマートフォンだけです。",
@@ -9381,7 +9505,6 @@
     "This backup is too old to become a new installation.": "このバックアップは古すぎるため、新しいインスタンスを作成できません。",
     "This backup doesn’t exist anymore.": "このバックアップはすでに削除されています。",
     "This block can’t be added to this installation.": "このModグループはこのインスタンスに追加できません。",
-    "This build of the launcher can’t sign in to Microsoft.": "このランチャーのビルドではMicrosoftにサインインできません。",
     "This change to your favourites can’t be made.": "お気に入りをこのように変更することはできません。",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "この子ども用アカウントをMicrosoft ファミリーに追加するか、保護者がオンラインプレイを許可する必要があります。",
     "This code has expired. Show a new one on the computer.": "このコードは期限切れです。コンピューターで新しいコードを表示してください。",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "バックアップを書き込み中",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "このJavaはインスタンスのフォルダー内にあるため、ゲームによって書き換えられる可能性があります。別の場所にあるJavaを選んでください。",
     "This Java wasn’t started.": "このJavaは起動されていません。",
-    "Write a few words first.": "まずはひと言入力してください。"
+    "Write a few words first.": "まずはひと言入力してください。",
+    "Couldn’t connect the cloud: the sign-in was declined.": "サインインが拒否されたため、クラウドに接続できませんでした。",
+    "The cloud didn’t finish signing you in.": "クラウドへのログインが完了しませんでした。",
+    "This build of the launcher can’t connect this cloud.": "このビルドのランチャーでは、このクラウドに接続できません。",
+    "Sync doesn’t know this world.": "このワールドは同期に登録されていません。"
   }
 }

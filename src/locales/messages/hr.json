@@ -1251,7 +1251,7 @@
           "waiting": "Osmišljavanje varijanti…",
           "failed": "Nije uspjelo osmišljavanje varijanti. Pokušaj ponovno ili odaberi „Nasumično”.",
           "limit": "Svi današnji opisi su potrošeni. „Nasumično” i „Po dijelovima” nemaju ograničenje.",
-          "empty": "Opiši presvlaku ili pritisni „Nasumično” i varijante će se pojaviti ovdje.",
+          "empty": "Opišite presvlaku ili pritisnite „Nasumično” i varijante će se pojaviti ovdje.",
           "results": "Rezultati",
           "resultsHint": "Pritisni varijantu da je isprobaš",
           "variant": "Varijanta {n}",
@@ -1500,12 +1500,12 @@
           "tone": "nijansa {n}",
           "drawFailed": "Crtanje varijanti nije uspjelo. Pokušaj ponovno.",
           "newAccount": "Opisivanje presvlake riječima otključava se dan nakon registracije ili odmah nakon potvrde e-pošte. „Nasumično” i „Po dijelovima” dostupni su već sada.",
-          "rateLimited": "Previše opisa u ovom satu. Pričekaj malo ili odaberi „Nasumično”.",
+          "rateLimited": "Previše opisa u ovom satu. Pričekajte malo ili odaberite „Nasumično”.",
           "busy": "Trenutačno ovo koristi mnogo igrača. Pokušaj ponovno za minutu.",
           "refused": "Ovaj opis nije prihvaćen. Opiši lik drukčije, bez imena stvarnih osoba ili likova iz drugih djela.",
           "onlySkin": "Opisima se zasad mogu izrađivati samo presvlake. Plaštevi i kompleti dolaze poslije.",
           "wordsElsewhere": "Presvlaku možeš opisati riječima u pokretaču. Ovdje se presvlake sastavljaju od naših dijelova izravno u pregledniku.",
-          "emptyNoWords": "Pritisni „Nasumično” i varijante će se pojaviti ovdje.",
+          "emptyNoWords": "Pritisnite „Nasumično” i varijante će se pojaviti ovdje.",
           "similarTried": "Slično odabranom",
           "earlier": "Ranije",
           "earlierPick": "Vrati raniju varijantu {n}",
@@ -1515,7 +1515,74 @@
           "redo": "Ponovi",
           "shade": "Zasićenost i svjetlina",
           "hue": "Nijansa",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Detaljno opišite odjeću, frizuru i dodatke kako bi presvlaka ispala baš onako kako ste zamislili.",
+          "describeCape": "Opišite plašt riječima",
+          "describeCapePlaceholder": "Navedite boje, simbol ili ugođaj koji želite — jasni detalji učinit će plašt upečatljivijim.",
+          "describeSet": "Opišite presvlaku i plašt riječima",
+          "describeSetPlaceholder": "Opišite odjeću, boje i simbol za plašt kako bi presvlaka i plašt bili u istom stilu.",
+          "capeExample1": "noćno nebo sa zlatnim polumjesecom",
+          "capeExample2": "grimizni viteški barjak s mačem",
+          "capeExample3": "ledeno plavi plašt sa snježnom pahuljicom",
+          "capeExample4": "tamni plašt s neonskim valovima",
+          "setExample1": "smaragdni vitez i plašt sa štitom",
+          "setExample2": "zvjezdani čarobnjak u tamnoplavom plaštu",
+          "setExample3": "jesenska lisica s listom na plaštu",
+          "setExample4": "bijelo-zlatni kiberpilot",
+          "skinAnimation": "Animacija presvlake",
+          "capeAnimation": "Animacija plašta",
+          "capeAnimations": {
+            "none": "Nema",
+            "twinkle": "Svjetlucanje",
+            "shine": "Odsjaj",
+            "flame": "Plamen",
+            "wave": "Val",
+            "pulse": "Pulsiranje"
+          },
+          "modOnlyCape": "HD i animaciju plašta vide igrači s modom pokretača. Ostali vide ovaj plašt u razlučivosti 64, bez animacije.",
+          "modOnlySet": "HD i animaciju vide igrači s modom pokretača. Ostali vide presvlaku i plašt u razlučivosti 64, bez animacije.",
+          "emptyCape": "Opišite plašt ili pritisnite „Nasumično” i ovdje će se pojaviti prijedlozi.",
+          "emptySet": "Opišite presvlaku i plašt ili pritisnite „Nasumično” i ovdje će se pojaviti usklađeni kompleti.",
+          "matchCape": "Uskladi plašt",
+          "partTarget": "Uređivanje",
+          "tryingCapeText": "Spremite plašt da ga sačuvate ili ga odmah odjenite. U oba će se slučaja plašt prenijeti.",
+          "tryingSetText": "Spremite presvlaku i plašt kao komplet ili odmah odjenite oboje. U oba će se slučaja presvlaka i plašt prenijeti.",
+          "defaultCapeName": "Moj plašt",
+          "defaultSetName": "Moj komplet",
+          "capeSections": {
+            "cloth": "Tkanina",
+            "emblem": "Amblem",
+            "finish": "Završna obrada"
+          },
+          "capeGroups": {
+            "background": "Uzorak",
+            "layer0": "Prvi oblik",
+            "layer1": "Drugi oblik",
+            "emblem": "Amblem",
+            "place": "Položaj",
+            "border": "Obrub",
+            "light": "Sjenčanje",
+            "outline": "Kontura amblema"
+          },
+          "capeColors": {
+            "main": "Tkanina",
+            "second": "Uzorak",
+            "trim": "Obrub",
+            "mark": "Amblem"
+          },
+          "capePlaces": {
+            "top": "Gore",
+            "middle": "U sredini",
+            "bottom": "Dolje"
+          },
+          "capeLights": {
+            "0": "Ravno",
+            "1": "Blago",
+            "2": "Uravnoteženo",
+            "3": "Duboko"
+          },
+          "capeOutlineOn": "Uključeno",
+          "capeOutlineOff": "Isključeno"
         },
         "editor": {
           "title": "Uređivač presvlaka",
@@ -1690,7 +1757,7 @@
           "worn": "Sada nosiš ovu presvlaku u Minecraftu. Vide je svi igrači na svakom poslužitelju.",
           "wornOn": "Sada nosiš ovu presvlaku u Minecraftu na računu {name}. Vide je svi igrači na svakom poslužitelju.",
           "wornEverywhere": "Sada nosiš ovu presvlaku u pokretaču i u Minecraftu.",
-          "smaller": "Minecraft koristi presvlake veličine 64 × 64 pa će se tamo poslati kopija prvog kadra.",
+          "smaller": "Minecraft prihvaća samo presvlake veličine 64 × 64 pa će se tamo poslati smanjena kopija prvog kadra.",
           "account": "Microsoftov račun",
           "skin": "Presvlaka",
           "now": "Sada u Minecraftu",
@@ -1707,13 +1774,13 @@
           "historyHint": "Posljednjih 10 presvlaka koje je ovaj račun nosio u Minecraftu čuva se na ovom računalu.",
           "changed": "Presvlaka je promijenjena na minecraft.net ili u drugom pokretaču.",
           "changedOk": "Jasno",
-          "noAccount": "Dodaj Microsoftov račun s Minecraftom u odjeljku „Računi” kako bi mogao nositi presvlake u samom Minecraftu.",
+          "noAccount": "Dodajte Microsoftov račun s Minecraftom u odjeljku „Računi” kako biste mogli nositi presvlake u samom Minecraftu.",
           "loading": "Dohvaćanje podataka iz Minecrafta…",
           "retry": "Pokušaj ponovno",
           "separate": "Presvlaka pokretača i presvlaka Minecrafta odvojene su: prvu vide igrači s modom pokretača, a drugu svi igrači.",
           "problems": {
             "no_account": "Ovaj Microsoftov račun više nije u pokretaču.",
-            "sign_in": "Ponovno se prijavi na Microsoftov račun u odjeljku „Računi”.",
+            "sign_in": "Ponovno se prijavite na Microsoftov račun u odjeljku „Računi”.",
             "network": "Nije moguće pristupiti uslugama Minecrafta. Provjeri vezu i pokušaj ponovno.",
             "no_minecraft": "Ovaj Microsoftov račun ne posjeduje Minecraft.",
             "rate_limited": "Previše pokušaja. Pokušaj ponovno za minutu.",
@@ -1934,7 +2001,6 @@
         "create": "Stvori i preuzmi",
         "creating": "Stvaranje…",
         "allSettings": "Sve postavke",
-        "quickTitle": "Ili bez postavki",
         "latest": "Minecraft {version}",
         "latestText": "Najnovije izdanje, bez modova",
         "play": "Igraj",
@@ -2269,7 +2335,7 @@
       "zinkHint": "Zink pruža punu podršku za OpenGL 4.6 pa shaderi za OptiFine i Iris rade, ali igra je sporija. Pri prvom pokretanju preuzet će se oko 10 MB.",
       "playElsewhere": {
         "title": "Igraj u drugoj instalaciji",
-        "body": "Ondje će se otvoriti kopija svijeta «{name}», a izvorni svijet ostaje ovdje.",
+        "body": "Ondje će se otvoriti kopija svijeta „{name}”, a izvorni svijet ostaje ovdje.",
         "checking": "Provjera svijeta…",
         "none": "Nema drugih instalacija.",
         "where": "Instalacija",
@@ -2307,8 +2373,8 @@
       "saves": {
         "allCount": "Svi svjetovi: {count, number}",
         "play": "Igraj",
-        "playIn": "Igraj «{name}»",
-        "more": "Radnje za «{name}»",
+        "playIn": "Igraj „{name}”",
+        "more": "Radnje za „{name}”",
         "busy": "Ne možeš mijenjati svjetove dok je igra pokrenuta ili je drugi zadatak u tijeku.",
         "modes": {
           "survival": "Preživljavanje",
@@ -2329,15 +2395,17 @@
           "elsewhere": "Igraj u drugoj instalaciji",
           "delete": "Izbriši",
           "rename": "Preimenuj",
-          "datapacks": "Podatkovni paketi"
+          "datapacks": "Podatkovni paketi",
+          "syncOff": "Zadrži samo na ovom uređaju",
+          "syncOn": "Ponovno sinkroniziraj"
         },
         "copyName": "{name} (kopija)",
-        "copied": "Kopija «{name}» je spremna.",
+        "copied": "Kopija „{name}” je spremna.",
         "zipTitle": "Spremi svijet kao zip",
         "zipSaved": "Spremljeno: {file}",
         "iconTitle": "Odaberi sliku za svijet",
         "iconBad": "Ovu sliku nije moguće otvoriti. Odaberi PNG ili JPEG.",
-        "iconSet": "Ikona svijeta «{name}» je promijenjena.",
+        "iconSet": "Ikona svijeta „{name}” je promijenjena.",
         "info": {
           "seed": "Sjeme",
           "copySeed": "Kopiraj",
@@ -2364,34 +2432,34 @@
           "title": "Svjetovi: {name}",
           "addZip": "Dodaj iz zipa",
           "pickTitle": "Odaberi zip sa svijetom",
-          "added": "Svijet «{name}» je dodan.",
+          "added": "Svijet „{name}” je dodan.",
           "folder": "Mapa svjetova",
           "more": "Prikazano je {shown, number} od {total, number} svjetova. Ostali su u mapi svjetova.",
           "close": "Zatvori"
         },
         "remove": {
-          "title": "Izbrisati «{name}»?",
+          "title": "Izbrisati „{name}”?",
           "body": "Pokretač će prvo izraditi sigurnosnu kopiju svijeta. Možeš ga vratiti odmah ili iz odjeljka Sigurnosne kopije u roku od 7 dana.",
           "confirm": "Izbriši",
           "cancel": "Odustani",
           "copyFailed": "Izrada sigurnosne kopije nije uspjela: {reason}",
           "without": "Izbriši bez sigurnosne kopije",
-          "deleted": "Svijet «{name}» je izbrisan.",
-          "deletedNoCopy": "Svijet «{name}» je izbrisan bez sigurnosne kopije.",
+          "deleted": "Svijet „{name}” je izbrisan.",
+          "deletedNoCopy": "Svijet „{name}” je izbrisan bez sigurnosne kopije.",
           "undo": "Vrati",
-          "restored": "Svijet «{name}» je vraćen."
+          "restored": "Svijet „{name}” je vraćen."
         },
         "rename": {
-          "title": "Preimenuj «{name}»",
+          "title": "Preimenuj „{name}”",
           "label": "Naziv svijeta",
           "hint": "Mapa zadržava stari naziv, ali u igri će se prikazivati ovaj.",
           "save": "Preimenuj",
           "cancel": "Odustani",
-          "done": "Svijet se sada zove «{name}»."
+          "done": "Svijet se sada zove „{name}”."
         },
         "map": {
           "title": "Odozgo",
-          "alt": "Karta svijeta «{name}» oko točke stvaranja"
+          "alt": "Karta svijeta „{name}” oko točke stvaranja"
         },
         "datapacks": {
           "title": "Podatkovni paketi: {name}",
@@ -2400,8 +2468,8 @@
           "hint": "Promjene će se primijeniti pri sljedećem otvaranju svijeta.",
           "folder": "Mapa",
           "zip": "Zip",
-          "on": "«{pack}» je uključen.",
-          "off": "«{pack}» je isključen.",
+          "on": "„{pack}” je uključen.",
+          "off": "„{pack}” je isključen.",
           "close": "Zatvori"
         },
         "rules": {
@@ -2431,7 +2499,17 @@
             "fireSpread": "Vatra se širi",
             "immediateRespawn": "Trenutačno ponovno stvaranje"
           }
-        }
+        },
+        "sync": {
+          "cloud": "u oblaku",
+          "sending": "šalje se",
+          "waiting": "čeka slanje",
+          "hereOnly": "samo na ovom uređaju",
+          "copy": "kopija s uređaja {device}",
+          "copyElsewhere": "kopija s drugog uređaja"
+        },
+        "syncOff": "„{name}” ostaje samo na ovom uređaju. Kopija u oblaku ostaje ondje.",
+        "syncOn": "„{name}” ponovno se sinkronizira."
       },
       "graphicsByPack": "Postavio autor paketa modova",
       "addNote": "Dodaj bilješku",
@@ -3082,8 +3160,8 @@
       "addBody": "U tvojoj Steam zbirci, u odjeljku „Non-Steam”, pojavit će se pločica s naslovnicom. Ona odmah pokreće igru, a kad zatvoriš igru, zatvara se i pokretač.",
       "addLauncherBody": "U tvojoj Steam zbirci, u odjeljku „Non-Steam”, pojavit će se pločica s naslovnicom. Ona otvara pokretač kojim možeš upravljati kontrolerom.",
       "removeBody": "Uklonit će se samo pločica i njezina naslovnica. Instalacija ostaje.",
-      "steamOpen": "Steam je otvoren. Kako bi spremio promjenu na svom popisu, zatvorit će se na nekoliko sekundi i zatim se sam ponovno otvoriti.",
-      "steamOpenMac": "Prvo zatvori Steam: dok je otvoren, prepisuje vlastiti popis.",
+      "steamOpen": "Steam će se nakratko ponovno pokrenuti kako bi ažurirao zbirku.",
+      "steamOpenMac": "Prvo zatvorite Steam, inače se promjene neće spremiti.",
       "closeAndAdd": "Zatvori Steam i dodaj",
       "closeAndRemove": "Zatvori Steam i ukloni",
       "working": "Dodavanje…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "Pojavit će se s prvim izvješćem",
       "newInstallId": "Stvori novi ID",
       "newInstallIdHint": "Ovaj nasumični ID povezuje izvješća s istog računala. S novim ID-jem tvoja izvješća kreću ispočetka.",
+      "worldsRelayOnly": "Povezuj se samo preko posrednika",
+      "worldsRelayOnlyHint": "Drugi igrači neće saznati adresu tvog računala. Posrednik (naš vlastiti poslužitelj) vidi adrese obaju računala i količinu podataka koja kroz njega prolazi, ali ne i samu igru jer je šifrirana. Igra može više kasniti. Ova postavka vrijedi od sljedećeg otvaranja svijeta ili pridruživanja svijetu.",
       "discordTitle": "Status na Discordu",
       "discord": "Prikaži igru na Discordu",
       "discordHint": "Dok igraš, tvoji prijatelji na Discordu vide verziju Minecrafta, koliko dugo igraš i gumb „Preuzmi pokretač”. Discord to dobiva izravno s tvog računala pa se ništa ne šalje na naše poslužitelje.",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "Postavke privatnosti"
       },
       "discordAdvancement": "Prikaži zadnji napredak",
-      "discordAdvancementHint": "Kad ostvariš napredak, ispod igre u tvom statusu na 10 minuta pojavljuje se redak poput „Zadnje: Dijamanti!”."
+      "discordAdvancementHint": "Kad ostvariš napredak, ispod igre u tvom statusu na 10 minuta pojavljuje se redak poput „Zadnje: Dijamanti!”.",
+      "worldsTitle": "Svjetovi s prijateljima"
     },
     "storage": {
       "issuesTitle": "Obavijesti o pohrani"
@@ -5371,7 +5452,6 @@
         "title": "Svijet „{room}” je otvoren",
         "players": "{count, plural, =0 {Još nitko ne igra} one {# igrač: {names}} few {# igrača: {names}} other {# igrača: {names}}}",
         "health": "{tps} TPS (jedan tick traje {ms} ms)",
-        "memory": "Memorija poslužitelja: {used} (svijetu dodijeljeno {max})",
         "behind": "{count, plural, one {Poslužitelj je kasnio # put u posljednjih 10 minuta} few {Poslužitelj je kasnio # puta u posljednjih 10 minuta} other {Poslužitelj je kasnio # puta u posljednjih 10 minuta}}",
         "phases": {
           "starting": "Pokretanje",
@@ -5415,7 +5495,8 @@
           "restored": "Svijet je vraćen iz sigurnosne kopije. Pritisni „Igraj” za ponovno otvaranje.",
           "disabled": "Mod „{mod}” isključen je na poslužitelju. Pritisni „Igraj” za ponovno otvaranje svijeta.",
           "sent": "Izvješće je poslano. Hvala!"
-        }
+        },
+        "memory": "Memorija: {used} od {max}"
       },
       "guest": {
         "title": "U sobi {room}",
@@ -5495,13 +5576,11 @@
         "fromInstallation": "{version}, iz instalacije",
         "noVersion": "Nema instalacije",
         "modSource": "{name} · {game}",
-        "modsNote": "Svijet koristi modove i njihove postavke iz ove instalacije. Poslužitelj pokreće samo modove koji su mu potrebni, a izostavlja one namijenjene samo igri, poput Sodiuma. Svaki mod mora biti u katalogu.",
         "version": "Verzija Minecrafta",
         "snapshots": "Prikaži razvojne verzije",
         "snapshotsNote": "Razvojne verzije služe testiranju: mijenjaju se svaki tjedan i mogu oštetiti svijet. Svijet izrađen u razvojnoj verziji neće se otvoriti u starijoj verziji, a prijateljima treba potpuno ista razvojna verzija.",
         "special": "Prikaži posebne verzije",
         "specialGroup": "Posebne",
-        "specialNote": "Posebne verzije nisu na Mojangovu popisu. To su prvotravanjske verzije, Combat Test, eksperimentalne razvojne verzije i rana izdanja. Pokretač ih preuzima sa svojeg poslužitelja. Svijet izrađen u nekoj od njih otvara se samo u toj verziji, a prijateljima treba potpuno ista verzija.",
         "gameMode": "Način igre",
         "modes": {
           "survival": "Preživljavanje",
@@ -5530,7 +5609,10 @@
         "eula": "Prihvaćam Minecraft EULA-u",
         "submit": "Izradi",
         "creating": "Izrada…",
-        "keptHint": "Svijet se čuva na ovom računalu. Prijatelji mu se mogu pridružiti dok je otvoren u ovom pokretaču."
+        "keptHint": "Svijet se čuva na ovom računalu. Prijatelji mu se mogu pridružiti dok je otvoren u ovom pokretaču.",
+        "moreSettings": "Više postavki",
+        "modsNote": "Svijet koristi modove iz ove instalacije i njihove postavke.",
+        "specialNote": "Posebne verzije neobična su izdanja Minecrafta, primjerice ona za prvi travnja. Prijateljima treba potpuno ista verzija."
       },
       "code": {
         "label": "Kod ili poveznica pozivnice",
@@ -5650,14 +5732,6 @@
         "added": "Dodano {date}",
         "revoke": "Odjavi se",
         "confirm": "Odjaviti se s računala {name}?"
-      },
-      "privacy": {
-        "title": "Privatnost",
-        "short": "Samo preko posrednika: prijatelji neće saznati adresu tvog računala.",
-        "more": "Više",
-        "less": "Manje",
-        "relayOnly": "Povezuj se samo preko posrednika",
-        "relayOnlyHint": "Drugi igrači neće saznati adresu tvog računala. Posrednik (naš vlastiti poslužitelj) vidi adrese obaju računala i količinu podataka koja kroz njega prolazi, ali ne i samu igru jer je šifrirana. Igra može više kasniti. Ova postavka vrijedi od sljedećeg otvaranja svijeta ili pridruživanja svijetu."
       },
       "state": {
         "label": "Stanje svijeta"
@@ -5915,7 +5989,9 @@
         "phoneLimit": "Do {count, plural, one {# prijatelja} few {# prijatelja} other {# prijatelja}} istodobno: telefon pokreće i svijet i tvoju igru pa se više zagrijava i brže troši bateriju.",
         "phoneWeakTitle": "Ovaj telefon ne može pokretati svijet za prijatelje",
         "phoneWeakHint": "Poslužitelj i igra zajedno rade presporo na ovom telefonu. Prijatelji te umjesto toga mogu pozvati u svoj svijet."
-      }
+      },
+      "openCount": "Otvoren · {online} od {max}",
+      "playingCount": "{online} od {max}"
     },
     "advancements": {
       "title": "Napredci",
@@ -6651,7 +6727,6 @@
       "readyBody": "Ažuriranje je preuzeto i provjereno. Instalirat će se kad zatvoriš pokretač ili možeš odmah ponovno pokrenuti pokretač da ga instaliraš.",
       "readyShort": "Preuzeto. Instalirat će se kad zatvoriš pokretač.",
       "restartNow": "Pokreni ponovno",
-      "readyBodyPhone": "Ažuriranje je preuzeto i provjereno. Pritisni „Instaliraj”. Android će tražiti potvrdu instalacije, a prvi put i dopuštenje da pokretač instalira aplikacije.",
       "readyShortPhone": "Preuzeto. Instalirat će se kad pritisneš „Instaliraj”.",
       "install": "Instaliraj",
       "later": "Kad zatvorim pokretač",
@@ -6686,7 +6761,8 @@
           "available": "Dostupna je verzija {version}.",
           "downloading": "Preuzima se verzija {version}…",
           "ready": "Verzija {version} je preuzeta i instalirat će se kad zatvoriš pokretač.",
-          "failed": "Posljednje ažuriranje nije uspjelo."
+          "failed": "Posljednje ažuriranje nije uspjelo.",
+          "readyPhone": "Verzija {version} je preuzeta. Za instalaciju pritisnite „Instaliraj”."
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "Verzija {failed} nije se ispravno pokrenula pa se pokretač vratio na verziju {version}. Tvoje su postavke iste kao prije ažuriranja. Verzija {failed} neće se ponovno instalirati, ali ispravljena verzija hoće.",
       "notesLead": "Što je novo:",
-      "notesLabel": "Što je novo u ovoj verziji"
+      "notesLabel": "Što je novo u ovoj verziji",
+      "availableBodyPhone": "Preuzmite je sada, a zatim pritisnite „Instaliraj”.",
+      "sheet": {
+        "title": "Izašla je verzija {version}",
+        "help": "Android provjerava dolazi li ažuriranje doista od nas i traži potvrdu instalacije. Vaše instalacije, svjetovi i postavke ostaju nepromijenjeni.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "preuzeto",
+        "update": "Ažurirajte",
+        "later": "Kasnije",
+        "hide": "Sakrijte",
+        "downloadingOf": "Preuzimanje… {done} od {total}",
+        "allowTitle": "Dopustite instalaciju",
+        "allowSwitch": "Dopusti iz ovog izvora",
+        "allowBody": "Android to traži samo jednom. Uključite prekidač i vratite se. Ažuriranje će se nastaviti samo.",
+        "openSettings": "Otvorite postavke"
+      }
     },
     "downloads": {
       "title": "Preuzimanja",
@@ -8332,23 +8423,57 @@
       "cloudWorlds": "Svjetovi",
       "cloudFolder": "Svjetovi se čuvaju u mapi „Aplikacije/{app}” na tvojem servisu OneDrive. Pokretač ne može vidjeti tvoje ostale datoteke.",
       "pickTitle": "Gdje čuvati svjetove",
-      "pickText": "Otvorit će se preglednik. Pokretač će tražiti pristup samo svojoj mapi, a ne svim tvojim datotekama.",
-      "pickOneDriveHint": "Tvoj Microsoftov račun, isti kao za Minecraft. 5 GB besplatno",
       "pickGoogle": "Google disk",
-      "pickGoogleHint": "Uskoro. Tvoj Google račun, kao na Android telefonu. Ukupno 15 GB besplatno za sve Googleove usluge",
       "pickNone": "Bez oblaka",
       "pickNoneHint": "Svaki uređaj čuva svoje svjetove",
-      "connect": "Poveži",
       "done": "Gotovo",
-      "waitTitle": "Prijavi se u pregledniku",
-      "waitText": "Prijavi se na Microsoftov račun i dopusti pokretaču pristup njegovoj mapi. Ovaj će se prozor sam zatvoriti.",
-      "reopen": "Ponovno otvori preglednik",
+      "cloudFolderGoogle": "Svjetovi se čuvaju u skrivenoj mapi pokretača na Google disku. Pokretač ne može vidjeti vaše ostale datoteke.",
       "cloudProblem": {
-        "declined": "OneDrive nije povezan jer u pregledniku nije dopušten pristup.",
-        "unavailable": "Ova verzija pokretača ne može se povezati sa servisom OneDrive.",
-        "later": "Microsoft ne odgovara. Pokušaj ponovno malo kasnije.",
-        "cloud_signed_out": "Ponovno poveži OneDrive za nastavak sinkronizacije svjetova.",
-        "cloud_full": "Tvoj je OneDrive pun. Oslobodi prostor na njemu i svjetovi će se ponovno sinkronizirati."
+        "declined": "Oblak {cloud} nije povezan jer pristup nije dopušten u pregledniku.",
+        "unavailable": "Ova verzija pokretača ne može se povezati s oblakom {cloud}.",
+        "later": "{cloud} ne odgovara. Pokušajte ponovno malo kasnije.",
+        "cloud_signed_out": "Ponovno povežite {cloud} za nastavak sinkronizacije svjetova.",
+        "cloud_full": "U oblaku {cloud} nema više mjesta. Oslobodite prostor kako bi se svjetovi ponovno sinkronizirali.",
+        "in_onedrive": "Vaši su svjetovi na servisu OneDrive. Povežite OneDrive i na ovom uređaju za nastavak sinkronizacije.",
+        "in_google": "Vaši su svjetovi na Google disku. Povežite Google disk i na ovom uređaju za nastavak sinkronizacije."
+      },
+      "pickText": "Pokretač vidi samo svoju mapu u oblaku, a ne vaše ostale datoteke.",
+      "pickOneDriveAccount": "Microsoftov račun, kao u Minecraftu",
+      "pickOneDriveFree": "5 GB besplatno",
+      "pickGoogleAccount": "Googleov račun, kao na telefonu s Androidom",
+      "pickGoogleFree": "15 GB besplatno",
+      "connectTo": "Poveži {cloud}",
+      "waitTitle": "Prijavite se u {cloud}",
+      "waitSignIn": "Prijavite se na račun {account} u pregledniku",
+      "waitAllow": "Dopustite pokretaču pristup njegovoj mapi",
+      "waitClose": "Ovaj će se prozor sam zatvoriti kad završite.",
+      "reopen": "Otvori ponovno",
+      "cloudList": "Svjetovi u oblaku",
+      "cloudFrom": "s uređaja {device}",
+      "cloudBring": "Preuzmi",
+      "cloudHere": "Na ovom uređaju",
+      "moveTo": "Premjesti u {cloud}",
+      "moveTitle": "Premjestiti svjetove u {cloud}?",
+      "moveFacts": "{count, plural, one {# svijet} few {# svijeta} other {# svjetova}} · {size}",
+      "moveSignIn": "Prijavite se u {from} u pregledniku",
+      "moveWorlds": "Svjetovi će se premjestiti u {cloud}",
+      "moveDevices": "Na drugim se uređajima prijavite u {cloud}",
+      "moveKeeps": "Kopije u {from} ostat će dok ih ne izbrišete.",
+      "moveWaitTitle": "Prijavite se u {from}",
+      "moveWait": "Preglednik je već otvoren. Čim se prijavite, pokretač će sam nastaviti.",
+      "moveRunningTitle": "Premještanje svjetova",
+      "moveCount": "{done} od {count}",
+      "moveEmpty": "Još nema svjetova",
+      "moveDoneTitle": "Gotovo",
+      "moveDone": "{count, plural, one {# svijet sada je} few {# svijeta sada su} other {# svjetova sada je}} u {cloud}.",
+      "moveHide": "Sakrij",
+      "moveClose": "Gotovo",
+      "move": "Premjesti",
+      "moveShow": "Prijenos svjetova · {percent}%",
+      "transfer": {
+        "up": "Slanje svjetova u {cloud}",
+        "down": "Preuzimanje svjetova iz oblaka {cloud}",
+        "move": "Prijenos svjetova u {cloud}"
       }
     },
     "helpTip": "Objašnjenje",
@@ -8924,7 +9049,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "Jedna od ovih grupa modova još nije spremna za ovu verziju Minecrafta. Odaberi drugu.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "Jednog od ovih modova više nema u katalogu. Pokušaj kasnije ili odaberi druge grupe modova.",
     "One of the file names in this installation isn’t allowed.": "Naziv jedne od datoteka ove instalacije nije dopušten.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "OneDrive nije povezan: prijava je odbijena.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Međusobno se mogu zamijeniti samo Forge i Cleanroom za Minecraft 1.12.2 ili Forge s dodatkom lwjgl3ify i bez njega za Minecraft 1.7.10.",
     "You can only make a new installation from a backup of a whole installation.": "Samo sigurnosna kopija cijele instalacije može postati nova instalacija.",
     "Only phones have their own Java versions.": "Samo telefon ima vlastite verzije Jave.",
@@ -9381,7 +9505,6 @@
     "This backup is too old to become a new installation.": "Ova sigurnosna kopija prestara je za izradu nove instalacije.",
     "This backup doesn’t exist anymore.": "Ova sigurnosna kopija više ne postoji.",
     "This block can’t be added to this installation.": "Ovu grupu modova nije moguće dodati u ovu instalaciju.",
-    "This build of the launcher can’t sign in to Microsoft.": "Ova međuverzija pokretača ne podržava prijavu na Microsoft.",
     "This change to your favourites can’t be made.": "Ovu promjenu favorita nije moguće napraviti.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Ovaj dječji račun treba dodati u Microsoftovu obitelj ili roditelj mora dopustiti mrežno igranje.",
     "This code has expired. Show a new one on the computer.": "Ovaj kod više ne vrijedi. Prikaži novi na računalu.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "Zapisivanje sigurnosne kopije",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Ova Java nalazi se u mapi instalacije, gdje je igra može zamijeniti. Odaberite Javu s drugog mjesta.",
     "This Java wasn’t started.": "Ova Java nije pokrenuta.",
-    "Write a few words first.": "Najprije napišite nekoliko riječi."
+    "Write a few words first.": "Najprije napišite nekoliko riječi.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Nije moguće povezati oblak: prijava je odbijena.",
+    "The cloud didn’t finish signing you in.": "Oblak nije dovršio prijavu.",
+    "This build of the launcher can’t connect this cloud.": "Ova međuverzija pokretača ne može povezati ovaj oblak.",
+    "Sync doesn’t know this world.": "Sinkronizacija ne prepoznaje ovaj svijet."
   }
 }

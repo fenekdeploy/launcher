@@ -1515,7 +1515,74 @@
           "redo": "Refazer",
           "shade": "Saturação e brilho",
           "hue": "Matiz",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Descreve bem a roupa, o cabelo e os acessórios — assim a skin fica como a imaginaste.",
+          "describeCape": "Descreve a capa por palavras",
+          "describeCapePlaceholder": "Indica as cores, o emblema ou o ambiente que queres — os detalhes ajudam a dar destaque à capa.",
+          "describeSet": "Descreve a skin e a capa por palavras",
+          "describeSetPlaceholder": "Descreve a roupa, as cores e um emblema a condizer para que a skin e a capa combinem.",
+          "capeExample1": "céu noturno com uma lua dourada",
+          "capeExample2": "estandarte de cavaleiro vermelho-vivo com uma espada",
+          "capeExample3": "capa azul-gelo com um floco de neve",
+          "capeExample4": "capa escura com ondas de néon",
+          "setExample1": "cavaleiro esmeralda com um escudo na capa",
+          "setExample2": "mago das estrelas com uma capa azul-escura",
+          "setExample3": "raposa exploradora outonal com uma folha na capa",
+          "setExample4": "ciberpiloto em branco e dourado",
+          "skinAnimation": "Animação da skin",
+          "capeAnimation": "Animação da capa",
+          "capeAnimations": {
+            "none": "Nenhuma",
+            "twinkle": "Cintilar",
+            "shine": "Reflexo",
+            "flame": "Chama",
+            "wave": "Onda",
+            "pulse": "Pulsar"
+          },
+          "modOnlyCape": "Quem tem o mod do Launcher vê a capa em HD e com animação. Os restantes veem esta capa em 64, sem movimento.",
+          "modOnlySet": "Quem tem o mod do Launcher vê a skin e a capa em HD e com animação. Os restantes veem-nas em 64, sem movimento.",
+          "emptyCape": "Descreve uma capa ou carrega em «Aleatório» para veres aqui as opções.",
+          "emptySet": "Descreve uma skin e uma capa ou carrega em «Aleatório» para veres aqui conjuntos a condizer.",
+          "matchCape": "Combinar capa",
+          "partTarget": "A editar",
+          "tryingCapeText": "Guarda a capa para ficares com ela ou usa-a já. Em ambos os casos, a capa será enviada.",
+          "tryingSetText": "Guarda a skin e a capa como conjunto ou usa já as duas. Em ambos os casos, a skin e a capa serão enviadas.",
+          "defaultCapeName": "A minha capa",
+          "defaultSetName": "O meu conjunto",
+          "capeSections": {
+            "cloth": "Tecido",
+            "emblem": "Emblema",
+            "finish": "Acabamento"
+          },
+          "capeGroups": {
+            "background": "Padrão",
+            "layer0": "Primeira forma",
+            "layer1": "Segunda forma",
+            "emblem": "Emblema",
+            "place": "Posição",
+            "border": "Rebordo",
+            "light": "Sombreado",
+            "outline": "Contorno do emblema"
+          },
+          "capeColors": {
+            "main": "Tecido",
+            "second": "Padrão",
+            "trim": "Rebordo",
+            "mark": "Emblema"
+          },
+          "capePlaces": {
+            "top": "Topo",
+            "middle": "Centro",
+            "bottom": "Fundo"
+          },
+          "capeLights": {
+            "0": "Plano",
+            "1": "Suave",
+            "2": "Equilibrado",
+            "3": "Profundo"
+          },
+          "capeOutlineOn": "Sim",
+          "capeOutlineOff": "Não"
         },
         "editor": {
           "title": "Editor de skins",
@@ -1690,7 +1757,7 @@
           "worn": "Skin vestida no Minecraft. Todos os jogadores a veem em qualquer servidor.",
           "wornOn": "Skin vestida no Minecraft na conta {name}. Todos os jogadores a veem em qualquer servidor.",
           "wornEverywhere": "Skin vestida no Launcher e no Minecraft.",
-          "smaller": "O Minecraft usa skins de 64 × 64, por isso será enviada uma cópia do primeiro fotograma.",
+          "smaller": "O Minecraft só aceita skins de 64 × 64, por isso será enviada uma cópia reduzida do primeiro fotograma.",
           "account": "Conta Microsoft",
           "skin": "Skin",
           "now": "Agora no Minecraft",
@@ -1934,7 +2001,6 @@
         "create": "Criar e transferir",
         "creating": "A criar…",
         "allSettings": "Todas as definições",
-        "quickTitle": "Ou sem configurar",
         "latest": "Minecraft {version}",
         "latestText": "A versão estável mais recente, sem mods",
         "play": "Jogar",
@@ -2329,7 +2395,9 @@
           "elsewhere": "Jogar noutra instalação",
           "delete": "Eliminar",
           "rename": "Mudar nome",
-          "datapacks": "Pacotes de dados"
+          "datapacks": "Pacotes de dados",
+          "syncOff": "Manter só neste dispositivo",
+          "syncOn": "Voltar a sincronizar"
         },
         "copyName": "{name} (cópia)",
         "copied": "A cópia «{name}» está pronta.",
@@ -2431,7 +2499,17 @@
             "fireSpread": "O fogo propaga-se",
             "immediateRespawn": "Renascer imediatamente"
           }
-        }
+        },
+        "sync": {
+          "cloud": "na nuvem",
+          "sending": "a enviar",
+          "waiting": "a aguardar envio",
+          "hereOnly": "só neste dispositivo",
+          "copy": "cópia de {device}",
+          "copyElsewhere": "cópia de outro dispositivo"
+        },
+        "syncOff": "«{name}» fica só neste dispositivo. A cópia na nuvem mantém-se lá.",
+        "syncOn": "«{name}» volta a sincronizar."
       },
       "graphicsByPack": "Definido pelo autor do modpack",
       "addNote": "Adicionar nota",
@@ -3082,8 +3160,8 @@
       "addBody": "Vai aparecer um mosaico com uma capa na tua biblioteca Steam, em «Não Steam». Abre o jogo diretamente e, quando fechas o jogo, o Launcher também fecha.",
       "addLauncherBody": "Vai aparecer um mosaico com uma capa na tua biblioteca Steam, em «Não Steam». Abre o Launcher, pronto a usar com um comando.",
       "removeBody": "Só o mosaico e a respetiva capa serão removidos. A Instalação mantém-se.",
-      "steamOpen": "O Steam está aberto. Para guardar a alteração na lista, vai fechar durante alguns segundos e voltar a abrir automaticamente.",
-      "steamOpenMac": "Fecha primeiro o Steam: enquanto está aberto, reescreve a sua própria lista.",
+      "steamOpen": "O Steam vai fechar durante alguns segundos e voltar a abrir para atualizar a tua biblioteca.",
+      "steamOpenMac": "Fecha primeiro o Steam, senão a alteração não fica guardada.",
       "closeAndAdd": "Fechar Steam e adicionar",
       "closeAndRemove": "Fechar Steam e remover",
       "working": "A adicionar…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "Aparece com o primeiro relatório",
       "newInstallId": "Criar novo ID",
       "newInstallIdHint": "Este ID aleatório associa os relatórios do mesmo computador. Com um novo ID, os teus relatórios começam do zero.",
+      "worldsRelayOnly": "Ligar só através do retransmissor",
+      "worldsRelayOnlyHint": "Os outros jogadores não ficam a saber o endereço do teu computador. O retransmissor (um servidor nosso) vê os endereços dos dois computadores e a quantidade de dados transmitidos, mas não o que acontece no jogo, pois os dados do jogo estão encriptados. O jogo pode ter mais atraso. Esta opção aplica-se da próxima vez que abrires um mundo ou entrares num.",
       "discordTitle": "Estado no Discord",
       "discord": "Mostrar o jogo no Discord",
       "discordHint": "Enquanto jogas, os teus amigos no Discord veem a versão do Minecraft, há quanto tempo estás a jogar e um botão «Obter o Launcher». O Discord recebe estes dados diretamente do teu computador, por isso nada é enviado para os nossos servidores.",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "Definições de privacidade"
       },
       "discordAdvancement": "Mostrar último progresso",
-      "discordAdvancementHint": "Durante 10 minutos após obteres um progresso, aparece uma linha como «Último: Diamantes!» por baixo do jogo no teu estado."
+      "discordAdvancementHint": "Durante 10 minutos após obteres um progresso, aparece uma linha como «Último: Diamantes!» por baixo do jogo no teu estado.",
+      "worldsTitle": "Mundos com amigos"
     },
     "storage": {
       "issuesTitle": "Avisos de armazenamento"
@@ -5371,7 +5452,6 @@
         "title": "{room} está aberto",
         "players": "{count, plural, =0 {Ainda ninguém está a jogar} one {# jogador: {names}} many {# jogadores: {names}} other {# jogadores: {names}}}",
         "health": "{tps} TPS, {ms} ms por tick",
-        "memory": "Memória do servidor: {used} ({max} atribuídos ao mundo)",
         "behind": "{count, plural, one {O servidor atrasou-se # vez nos últimos 10 minutos} many {O servidor atrasou-se # vezes nos últimos 10 minutos} other {O servidor atrasou-se # vezes nos últimos 10 minutos}}",
         "phases": {
           "starting": "A iniciar",
@@ -5415,7 +5495,8 @@
           "restored": "O mundo foi restaurado a partir da cópia. Carrega em Jogar para o abrires de novo.",
           "disabled": "O mod «{mod}» está desativado no servidor. Carrega em Jogar para abrires o mundo de novo.",
           "sent": "O relatório foi enviado. Obrigado!"
-        }
+        },
+        "memory": "Memória: {used} de {max}"
       },
       "guest": {
         "title": "Na sala {room}",
@@ -5495,13 +5576,11 @@
         "fromInstallation": "{version}, da instalação",
         "noVersion": "Sem instalação",
         "modSource": "{name} · {game}",
-        "modsNote": "O mundo usa os mods desta instalação e as respetivas definições. O servidor executa apenas os mods de que precisa e deixa de fora os que só funcionam no jogo, como o Sodium. Todos os mods têm de estar no catálogo.",
         "version": "Versão do Minecraft",
         "snapshots": "Mostrar snapshots",
         "snapshotsNote": "As snapshots são versões de teste: mudam todas as semanas e podem danificar o teu mundo. Um mundo criado numa snapshot não abre numa versão mais antiga, e os teus amigos precisam de ter exatamente a mesma snapshot.",
         "special": "Mostrar versões especiais",
         "specialGroup": "Especiais",
-        "specialNote": "As versões especiais não constam da lista da Mojang. Incluem versões do Dia das Mentiras, Combat Tests, snapshots experimentais e versões de desenvolvimento iniciais. O Launcher transfere-as do seu próprio servidor. Um mundo criado numa destas versões só abre nessa versão, e os teus amigos precisam de ter exatamente a mesma versão.",
         "gameMode": "Modo de jogo",
         "modes": {
           "survival": "Sobrevivência",
@@ -5530,7 +5609,10 @@
         "eula": "Aceito o EULA do Minecraft",
         "submit": "Criar",
         "creating": "A criar…",
-        "keptHint": "O mundo fica guardado neste computador. Os amigos podem entrar enquanto este Launcher o mantiver aberto."
+        "keptHint": "O mundo fica guardado neste computador. Os amigos podem entrar enquanto este Launcher o mantiver aberto.",
+        "moreSettings": "Mais definições",
+        "modsNote": "O mundo usa os mods desta instalação e as respetivas definições.",
+        "specialNote": "As versões especiais são versões invulgares do Minecraft, como as do Dia das Mentiras. Os teus amigos precisam de ter exatamente a mesma versão."
       },
       "code": {
         "label": "Código ou link de convite",
@@ -5650,14 +5732,6 @@
         "added": "Adicionado em {date}",
         "revoke": "Terminar sessão",
         "confirm": "Terminar sessão em {name}?"
-      },
-      "privacy": {
-        "title": "Privacidade",
-        "short": "Só por retransmissor: os teus amigos não ficam a saber o endereço do teu computador.",
-        "more": "Mais",
-        "less": "Menos",
-        "relayOnly": "Ligar só através do retransmissor",
-        "relayOnlyHint": "Os outros jogadores não ficam a saber o endereço do teu computador. O retransmissor (um servidor nosso) vê os endereços dos dois computadores e a quantidade de dados transmitidos, mas não o que acontece no jogo, pois os dados do jogo estão encriptados. O jogo pode ter mais atraso. Esta opção aplica-se da próxima vez que abrires um mundo ou entrares num."
       },
       "state": {
         "label": "Estado do mundo"
@@ -5915,7 +5989,9 @@
         "phoneLimit": "Até {count, plural, one {# amigo} many {# amigos} other {# amigos}} de cada vez: o telemóvel executa o mundo e o teu jogo ao mesmo tempo, por isso aquece mais e gasta a bateria mais depressa.",
         "phoneWeakTitle": "Este telemóvel não aguenta um mundo com amigos",
         "phoneWeakHint": "O servidor e o jogo ficam demasiado lentos ao funcionar ao mesmo tempo neste telemóvel. Em alternativa, os teus amigos podem convidar-te para o mundo deles."
-      }
+      },
+      "openCount": "Aberto · {online} de {max}",
+      "playingCount": "{online} de {max}"
     },
     "advancements": {
       "title": "Progressos",
@@ -6651,7 +6727,6 @@
       "readyBody": "A atualização foi transferida e verificada. Será instalada quando fechares o Launcher. Também podes reiniciar agora para a instalar.",
       "readyShort": "Transferida. Será instalada ao fechar o Launcher.",
       "restartNow": "Reiniciar agora",
-      "readyBodyPhone": "A atualização foi transferida e verificada. Toca em «Instalar». O Android vai pedir confirmação e, na primeira vez, também vai pedir que permitas ao Launcher instalar aplicações.",
       "readyShortPhone": "Transferida. Será instalada ao tocar em «Instalar».",
       "install": "Instalar",
       "later": "Ao fechar o Launcher",
@@ -6686,7 +6761,8 @@
           "available": "A versão {version} está disponível.",
           "downloading": "A transferir a versão {version}…",
           "ready": "A versão {version} foi transferida e será instalada quando fechares o Launcher.",
-          "failed": "A última atualização falhou."
+          "failed": "A última atualização falhou.",
+          "readyPhone": "A versão {version} foi transferida. Toca em «Instalar» para a instalar."
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "A versão {failed} não iniciou corretamente, por isso o Launcher voltou à versão {version}. As tuas definições estão como estavam antes da atualização. A versão {failed} não voltará a ser instalada, mas será instalada uma versão corrigida.",
       "notesLead": "Novidades:",
-      "notesLabel": "Novidades desta versão"
+      "notesLabel": "Novidades desta versão",
+      "availableBodyPhone": "Transfere agora e depois toca em «Instalar».",
+      "sheet": {
+        "title": "Já saiu a versão {version}",
+        "help": "O Android verifica se a atualização é mesmo nossa e pede-te que confirmes a instalação. As tuas Instalações, Mundos e definições ficam como estão.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "transferida",
+        "update": "Atualizar",
+        "later": "Mais tarde",
+        "hide": "Ocultar",
+        "downloadingOf": "A transferir… {done} de {total}",
+        "allowTitle": "Permitir instalação",
+        "allowSwitch": "Permitir desta fonte",
+        "allowBody": "O Android só pede isto uma vez. Ativa o interruptor e volta atrás. A atualização continua automaticamente.",
+        "openSettings": "Abrir definições"
+      }
     },
     "downloads": {
       "title": "Transferências",
@@ -8332,23 +8423,57 @@
       "cloudWorlds": "Mundos",
       "cloudFolder": "Os mundos ficam na pasta «Aplicações/{app}» do teu OneDrive. O Launcher não tem acesso aos teus outros ficheiros.",
       "pickTitle": "Onde guardar os mundos",
-      "pickText": "Vai abrir-se o navegador. O Launcher só vai pedir acesso à sua própria pasta, não a todos os teus ficheiros.",
-      "pickOneDriveHint": "A tua conta Microsoft, a mesma que usas no Minecraft. 5 GB grátis",
       "pickGoogle": "Google Drive",
-      "pickGoogleHint": "Em breve. A tua conta Google, como num telemóvel Android. 15 GB grátis para todos os serviços Google",
       "pickNone": "Sem nuvem",
       "pickNoneHint": "Cada dispositivo guarda os seus próprios mundos",
-      "connect": "Ligar",
       "done": "Concluído",
-      "waitTitle": "Inicia sessão no navegador",
-      "waitText": "Inicia sessão na tua conta Microsoft e permite que o Launcher aceda à sua pasta. Esta janela fecha-se automaticamente.",
-      "reopen": "Voltar a abrir o navegador",
+      "cloudFolderGoogle": "Os mundos ficam na pasta oculta do Launcher no teu Google Drive. O Launcher não tem acesso aos teus outros ficheiros.",
       "cloudProblem": {
-        "declined": "O OneDrive não foi ligado porque o acesso não foi permitido no navegador.",
-        "unavailable": "Esta versão do Launcher não permite ligar o OneDrive.",
-        "later": "A Microsoft não respondeu. Tenta novamente daqui a pouco.",
-        "cloud_signed_out": "Volta a ligar o OneDrive para continuares a sincronizar os teus mundos.",
-        "cloud_full": "O teu OneDrive está cheio. Liberta espaço para os teus mundos voltarem a ser sincronizados."
+        "declined": "A ligação a {cloud} não foi feita porque não foi permitido o acesso no navegador.",
+        "unavailable": "Esta versão do Launcher não consegue estabelecer ligação a {cloud}.",
+        "later": "{cloud} não respondeu. Tenta novamente daqui a pouco.",
+        "cloud_signed_out": "Volta a estabelecer ligação a {cloud} para continuares a sincronizar os teus mundos.",
+        "cloud_full": "O teu espaço em {cloud} está cheio. Liberta algum espaço para voltares a sincronizar os teus mundos.",
+        "in_onedrive": "Os teus mundos estão no OneDrive. Estabelece ligação ao OneDrive também neste dispositivo para continuares a sincronizá-los.",
+        "in_google": "Os teus mundos estão no Google Drive. Estabelece ligação ao Google Drive também neste dispositivo para continuares a sincronizá-los."
+      },
+      "pickText": "O Launcher só tem acesso à sua própria pasta na nuvem, nunca aos teus outros ficheiros.",
+      "pickOneDriveAccount": "A tua conta Microsoft, como no Minecraft",
+      "pickOneDriveFree": "5 GB grátis",
+      "pickGoogleAccount": "A tua conta Google, como num telemóvel Android",
+      "pickGoogleFree": "15 GB grátis",
+      "connectTo": "Ligar a {cloud}",
+      "waitTitle": "Inicia sessão em {cloud}",
+      "waitSignIn": "Inicia sessão na tua conta {account} no navegador",
+      "waitAllow": "Permite que o Launcher use a sua própria pasta",
+      "waitClose": "Esta janela fecha-se automaticamente quando terminares.",
+      "reopen": "Abrir novamente",
+      "cloudList": "Mundos na nuvem",
+      "cloudFrom": "de {device}",
+      "cloudBring": "Transferir",
+      "cloudHere": "Neste dispositivo",
+      "moveTo": "Mover para {cloud}",
+      "moveTitle": "Mover os teus mundos para {cloud}?",
+      "moveFacts": "{count, plural, one {# mundo} many {# mundos} other {# mundos}} · {size}",
+      "moveSignIn": "Inicia sessão em {from} no navegador",
+      "moveWorlds": "Os teus mundos passam para {cloud}",
+      "moveDevices": "Nos teus outros dispositivos, inicia sessão em {cloud}",
+      "moveKeeps": "As cópias em {from} ficam lá até as eliminares.",
+      "moveWaitTitle": "Inicia sessão em {from}",
+      "moveWait": "Já abrimos o navegador. Assim que iniciares sessão, o Launcher continua automaticamente.",
+      "moveRunningTitle": "A mover os teus mundos",
+      "moveCount": "{done} de {count}",
+      "moveEmpty": "Ainda sem mundos",
+      "moveDoneTitle": "Tudo pronto",
+      "moveDone": "{count, plural, one {# mundo já está} many {# mundos já estão} other {# mundos já estão}} em {cloud}.",
+      "moveHide": "Ocultar",
+      "moveClose": "Concluir",
+      "move": "Mover",
+      "moveShow": "A mover os teus mundos · {percent}%",
+      "transfer": {
+        "up": "A enviar mundos para {cloud}",
+        "down": "A transferir mundos de {cloud}",
+        "move": "A mover mundos para {cloud}"
       }
     },
     "helpTip": "Explicação",
@@ -8405,7 +8530,7 @@
         "dutyGaveUp": "O mundo «{name}» foi fechado: o servidor estava a falhar com demasiada frequência. O mundo foi guardado.",
         "dutyNotStarted": "O mundo «{name}» foi fechado: o servidor falhou e não voltou a arrancar.",
         "dutyWoken": "{by} reativou o mundo «{name}»: está a abrir.",
-        "dutyNotWoken": "{by} quer entrar no mundo «{name}», mas o mundo não abriu. Abra-o no Launcher."
+        "dutyNotWoken": "{by} quer entrar no mundo «{name}», mas o mundo não abriu. Abre-o no Launcher."
       },
       "feed": {
         "startsIn": "Começa daqui a {minutes} min",
@@ -8924,7 +9049,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "Um destes grupos de Mods ainda não está pronto para esta versão do Minecraft. Escolhe outro.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "Um destes Mods já não está no catálogo. Tenta mais tarde ou escolhe outros grupos de Mods.",
     "One of the file names in this installation isn’t allowed.": "O nome de um dos ficheiros desta Instalação não é permitido.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "O OneDrive não foi ligado: o início de sessão foi recusado.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Só é possível trocar entre Forge e Cleanroom no Minecraft 1.12.2, ou entre Forge com e sem lwjgl3ify no Minecraft 1.7.10.",
     "You can only make a new installation from a backup of a whole installation.": "Só uma Cópia de uma Instalação completa pode tornar-se uma nova Instalação.",
     "Only phones have their own Java versions.": "Só um telemóvel tem as suas próprias versões do Java.",
@@ -9381,7 +9505,6 @@
     "This backup is too old to become a new installation.": "Esta cópia é demasiado antiga para criar uma nova instalação a partir dela.",
     "This backup doesn’t exist anymore.": "Esta cópia já não existe.",
     "This block can’t be added to this installation.": "Não é possível adicionar este grupo de mods a esta instalação.",
-    "This build of the launcher can’t sign in to Microsoft.": "Esta compilação do Launcher não permite iniciar sessão na Microsoft.",
     "This change to your favourites can’t be made.": "Não é possível fazer esta alteração aos favoritos.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Esta conta de criança tem de ser adicionada a uma família Microsoft ou um dos pais tem de permitir o jogo online.",
     "This code has expired. Show a new one on the computer.": "Este código já não é válido. Mostra um novo no computador.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "A gravar a cópia",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Esta versão de Java está na pasta de uma instalação, onde o jogo a pode alterar. Escolhe uma que esteja noutro local.",
     "This Java wasn’t started.": "Esta versão de Java não foi iniciada.",
-    "Write a few words first.": "Escreve primeiro algumas palavras."
+    "Write a few words first.": "Escreve primeiro algumas palavras.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Não foi possível ligar à nuvem: o início de sessão foi recusado.",
+    "The cloud didn’t finish signing you in.": "A nuvem não concluiu o início de sessão.",
+    "This build of the launcher can’t connect this cloud.": "Esta compilação do Launcher não permite ligar a esta nuvem.",
+    "Sync doesn’t know this world.": "A sincronização não reconhece este Mundo."
   }
 }

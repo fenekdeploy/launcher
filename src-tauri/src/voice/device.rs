@@ -219,11 +219,22 @@ fn streams(
     Ok((input, output))
 }
 
+/// Maps a running stream's error to a problem to show, or `None` when the
+/// stream keeps running (buffer glitches, rerouting, scheduling priority).
+fn stream_problem(error: &cpal::Error) -> Option<DeviceProblem> {
+    match error.kind() {
+        cpal::ErrorKind::DeviceChanged
+        | cpal::ErrorKind::Xrun
+        | cpal::ErrorKind::RealtimeDenied => None,
+        _ => Some(problem(error, DeviceProblem::Gone)),
+    }
+}
+
 fn on_error(queues: &Queues) -> impl FnMut(cpal::Error) + Send + 'static {
     let slot = Arc::clone(&queues.problem);
     move |error| {
-        if error.kind() != cpal::ErrorKind::DeviceChanged {
-            *lock(&slot) = Some(problem(&error, DeviceProblem::Gone));
+        if let Some(found) = stream_problem(&error) {
+            *lock(&slot) = Some(found);
         }
     }
 }
@@ -342,4 +353,44 @@ where
         on_error(queues),
         None,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn non_fatal_stream_notifications_leave_no_problem() {
+        let queues = Queues::default();
+        let mut handle = on_error(&queues);
+        for kind in [
+            cpal::ErrorKind::Xrun,
+            cpal::ErrorKind::DeviceChanged,
+            cpal::ErrorKind::RealtimeDenied,
+        ] {
+            handle(cpal::Error::new(kind));
+            assert_eq!(*lock(&queues.problem), None, "{kind:?}");
+        }
+    }
+
+    #[test]
+    fn fatal_stream_errors_record_their_problem() {
+        for (kind, expected) in [
+            (cpal::ErrorKind::DeviceNotAvailable, DeviceProblem::Gone),
+            (cpal::ErrorKind::HostUnavailable, DeviceProblem::Gone),
+            (cpal::ErrorKind::DeviceBusy, DeviceProblem::Busy),
+            (
+                cpal::ErrorKind::PermissionDenied,
+                DeviceProblem::MicrophoneDenied,
+            ),
+            (cpal::ErrorKind::StreamInvalidated, DeviceProblem::Failed),
+            (cpal::ErrorKind::BackendError, DeviceProblem::Failed),
+        ] {
+            assert_eq!(
+                stream_problem(&cpal::Error::new(kind)),
+                Some(expected),
+                "{kind:?}"
+            );
+        }
+    }
 }

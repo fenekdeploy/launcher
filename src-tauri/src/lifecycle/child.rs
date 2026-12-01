@@ -26,6 +26,29 @@ pub const TAIL_LINES: usize = 2_000;
 pub const TAIL_BYTES: usize = 2 * 1024 * 1024;
 
 pub const TRUNCATION_MARKER: &str = " …[line truncated]";
+/// How long a start waits for a program that is still held open for writing.
+const BUSY_LIMIT: Duration = Duration::from_secs(3);
+
+/// Starts `command`, trying again for a moment while its program is "busy" (ETXTBSY).
+///
+/// A program the launcher has just written (a Java it unpacked, a script) is held
+/// open for writing by any process another thread forks while the file is open,
+/// until that process calls exec. Starting the program then fails with ETXTBSY:
+/// nothing ran, and the hold ends on its own.
+pub fn spawn_when_free(command: &mut Command) -> std::io::Result<Child> {
+    let deadline = Instant::now() + BUSY_LIMIT;
+    loop {
+        match command.spawn() {
+            Err(error)
+                if error.kind() == std::io::ErrorKind::ExecutableFileBusy
+                    && Instant::now() < deadline =>
+            {
+                thread::sleep(Duration::from_millis(10));
+            }
+            started => return started,
+        }
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Stream {
@@ -245,8 +268,11 @@ pub enum Tree {
     /// ends the whole group.
     Group,
     /// Everything the child started ends with it, on a kill and when it exits by
-    /// itself (LabyMod): a process group on Unix, a job on Windows.
-    EndsWithChild,
+    /// itself (LabyMod): a process group on Unix, a job on Windows. The
+    /// child starts in the job, so nothing it starts can slip out before the job
+    /// holds it; `windows_flags` are its process creation flags there (the
+    /// command's own are replaced), unused elsewhere.
+    EndsWithChild { windows_flags: u32 },
 }
 
 /// [`spawn`] for a child that started its own process group (a command or a
@@ -303,26 +329,23 @@ fn spawn_inner(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     #[cfg(unix)]
-    if tree == Tree::EndsWithChild {
+    if matches!(tree, Tree::EndsWithChild { .. }) {
         use std::os::unix::process::CommandExt;
         command.process_group(0);
     }
     let started = Instant::now();
-    let mut child = command.spawn()?;
-    let pid = child.id();
-    // The job holds the child from here on, and what it starts; closing it ends them.
+    // The job holds the child from its start, and what it starts; closing it ends them.
     #[cfg(windows)]
-    let job = match tree {
-        Tree::EndsWithChild => match process_tree::Job::holding(&child) {
-            Ok(job) => Some(job),
-            Err(error) => {
-                let _ = child.kill();
-                let _ = child.wait();
-                return Err(error);
-            }
-        },
-        _ => None,
+    let (mut child, job) = match tree {
+        Tree::EndsWithChild { windows_flags } => {
+            let (child, job) = process_tree::Job::start(&mut command, windows_flags)?;
+            (child, Some(job))
+        }
+        _ => (spawn_when_free(&mut command)?, None),
     };
+    #[cfg(not(windows))]
+    let mut child = spawn_when_free(&mut command)?;
+    let pid = child.id();
     let stdin = child.stdin.take();
     let stdout = child.stdout.take();
     let stderr = child.stderr.take();
@@ -417,7 +440,7 @@ fn wait_or_kill(
     tree: Tree,
 ) -> Result<ExitStatus, String> {
     loop {
-        if tree == Tree::EndsWithChild {
+        if matches!(tree, Tree::EndsWithChild { .. }) {
             match exited_unreaped(child) {
                 Ok(true) => {
                     // The child is not yet reaped, so its id still names its group.
@@ -855,7 +878,7 @@ mod tests {
     fn what_a_labymod_game_started_ends_with_it() {
         for crash in [false, true] {
             assert!(
-                !left_behind_outlives(Tree::EndsWithChild, crash),
+                !left_behind_outlives(Tree::EndsWithChild { windows_flags: 0 }, crash),
                 "a process the game started outlived the game (crash: {crash})"
             );
             // The same shell alone leaves it running: the check above means something.

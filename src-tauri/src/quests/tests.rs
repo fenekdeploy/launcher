@@ -580,3 +580,29 @@ fn a_room_s_book_and_progress_go_to_members_and_read_back_the_same() {
     assert!(!none.played);
     assert_eq!(none.done, 0);
 }
+
+/// A book reached through a link the game left for `config/ftbquests`, or a
+/// chapter left as a pipe, is not read, and nothing waits on the pipe.
+#[cfg(unix)]
+#[test]
+fn a_linked_book_or_a_piped_chapter_is_not_read() {
+    let dir = tempfile::tempdir().unwrap();
+    let outside = dir.path().join("outside");
+    write(&outside.join("quests/data.snbt"), "{ }");
+    write(
+        &outside.join("quests/chapters/a.snbt"),
+        "{ id: \"01\", quests: [] }",
+    );
+    let game = dir.path().join("game");
+    std::fs::create_dir_all(game.join("config")).unwrap();
+    std::os::unix::fs::symlink(&outside, game.join("config/ftbquests")).unwrap();
+    assert_eq!(book::read_book(&game, "en_us"), None);
+    std::fs::remove_file(game.join("config/ftbquests")).unwrap();
+    write(&game.join("config/ftbquests/quests/data.snbt"), "{ }");
+    crate::test_script::fifo(game.join("config/ftbquests/quests/data.snbt.pipe"));
+    std::fs::create_dir_all(game.join("config/ftbquests/quests/chapters")).unwrap();
+    crate::test_script::fifo(game.join("config/ftbquests/quests/chapters/b.snbt"));
+    let started = std::time::Instant::now();
+    let _ = book::read_book(&game, "en_us");
+    assert!(started.elapsed() < std::time::Duration::from_secs(5));
+}

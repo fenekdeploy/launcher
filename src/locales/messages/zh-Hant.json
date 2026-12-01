@@ -1251,7 +1251,7 @@
           "waiting": "正在構思不同版本…",
           "failed": "無法構思不同版本。請再試一次，或使用「隨機」。",
           "limit": "今天的描述次數已用完。「隨機」和「零件組合」沒有次數限制。",
-          "empty": "描述外觀或按下「隨機」，這裡就會出現不同版本。",
+          "empty": "請描述外觀或按下「隨機」，這裡就會出現不同版本。",
           "results": "結果",
           "resultsHint": "點選任一版本即可試穿",
           "variant": "版本 {n}",
@@ -1505,7 +1505,7 @@
           "refused": "這段描述未被接受。請換個方式描述角色，不要使用真實人物的姓名或他人創作的角色。",
           "onlySkin": "目前只能用文字描述製作外觀。披風和搭配將於日後推出。",
           "wordsElsewhere": "你可以在啟動器中用文字描述外觀。這裡則是直接在瀏覽器中，用我們的零件組合外觀。",
-          "emptyNoWords": "按下「隨機」，這裡就會出現不同版本。",
+          "emptyNoWords": "請按下「隨機」，這裡就會出現不同版本。",
           "similarTried": "類似這個",
           "earlier": "先前版本",
           "earlierPick": "還原先前的版本 {n}",
@@ -1515,7 +1515,74 @@
           "redo": "重做",
           "shade": "飽和度與亮度",
           "hue": "色相",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "請詳細描述服裝、髮型或配件，讓外觀更符合您的想像。",
+          "describeCape": "請用文字描述披風",
+          "describeCapePlaceholder": "請描述想要的顏色、標誌或氛圍，細節越鮮明，披風就越有特色。",
+          "describeSet": "請用文字描述外觀和披風",
+          "describeSetPlaceholder": "請描述服裝、顏色和披風上的搭配標誌，讓外觀和披風成為風格一致的一套。",
+          "capeExample1": "夜空中掛著金色彎月",
+          "capeExample2": "帶有劍形圖案的緋紅騎士旗幟",
+          "capeExample3": "帶有雪花圖案的冰藍色披風",
+          "capeExample4": "帶有霓虹波紋的深色披風",
+          "setExample1": "翡翠騎士搭配盾牌圖案披風",
+          "setExample2": "身披深藍披風的星光法師",
+          "setExample3": "秋日狐狸遊俠搭配葉子圖案披風",
+          "setExample4": "白金配色的未來科技飛行員",
+          "skinAnimation": "外觀動畫",
+          "capeAnimation": "披風動畫",
+          "capeAnimations": {
+            "none": "無",
+            "twinkle": "閃爍",
+            "shine": "反光",
+            "flame": "火焰",
+            "wave": "波浪",
+            "pulse": "脈動"
+          },
+          "modOnlyCape": "安裝啟動器模組的玩家才能看到 HD 畫質和披風動畫。其他玩家看到的披風解析度為 64，且沒有動畫。",
+          "modOnlySet": "安裝啟動器模組的玩家才能看到 HD 畫質和動畫。其他玩家看到的外觀和披風解析度為 64，且沒有動畫。",
+          "emptyCape": "請描述披風或按「隨機」，這裡就會出現可選的設計。",
+          "emptySet": "請描述外觀和披風或按「隨機」，這裡就會出現搭配好的套組。",
+          "matchCape": "搭配披風",
+          "partTarget": "編輯項目",
+          "tryingCapeText": "請儲存以保留這件披風，或直接穿上。兩種方式都會上傳披風。",
+          "tryingSetText": "請將外觀和披風儲存為套組，或直接一起穿上。兩種方式都會上傳外觀和披風。",
+          "defaultCapeName": "我的披風",
+          "defaultSetName": "我的套組",
+          "capeSections": {
+            "cloth": "布料",
+            "emblem": "徽章",
+            "finish": "修飾"
+          },
+          "capeGroups": {
+            "background": "花紋",
+            "layer0": "第一個圖形",
+            "layer1": "第二個圖形",
+            "emblem": "徽章",
+            "place": "位置",
+            "border": "邊框",
+            "light": "光影層次",
+            "outline": "徽章外框"
+          },
+          "capeColors": {
+            "main": "布料",
+            "second": "花紋",
+            "trim": "邊框",
+            "mark": "徽章"
+          },
+          "capePlaces": {
+            "top": "上方",
+            "middle": "中央",
+            "bottom": "下方"
+          },
+          "capeLights": {
+            "0": "平面",
+            "1": "柔和",
+            "2": "適中",
+            "3": "深邃"
+          },
+          "capeOutlineOn": "開啟",
+          "capeOutlineOff": "關閉"
         },
         "editor": {
           "title": "外觀編輯器",
@@ -1690,7 +1757,7 @@
           "worn": "已在 Minecraft 中穿上。此外觀在任何伺服器都能讓所有玩家看見。",
           "wornOn": "帳號 {name} 已在 Minecraft 中穿上此外觀。在任何伺服器都能讓所有玩家看見。",
           "wornEverywhere": "已在啟動器和 Minecraft 中穿上。",
-          "smaller": "Minecraft 只接受 64 × 64 的外觀，因此會傳送第一個影格的副本。",
+          "smaller": "Minecraft 只接受 64 × 64 的外觀，因此會傳送第一個影格縮小後的副本。",
           "account": "Microsoft 帳戶",
           "skin": "外觀",
           "now": "目前的 Minecraft 外觀",
@@ -1713,7 +1780,7 @@
           "separate": "啟動器外觀與 Minecraft 外觀彼此獨立：裝有啟動器模組的玩家會看到前者，所有玩家都能看到後者。",
           "problems": {
             "no_account": "此 Microsoft 帳戶已不在啟動器中。",
-            "sign_in": "請在「帳號」中重新登入 Microsoft 帳戶。",
+            "sign_in": "請在「帳號」中重新登入 Microsoft 帳號。",
             "network": "無法連線至 Minecraft 服務。請檢查網路連線後再試一次。",
             "no_minecraft": "此 Microsoft 帳戶未擁有 Minecraft。",
             "rate_limited": "嘗試次數過多，請稍候一分鐘再試。",
@@ -1934,7 +2001,6 @@
         "create": "建立並下載",
         "creating": "建立中…",
         "allSettings": "所有設定",
-        "quickTitle": "也可以直接玩",
         "latest": "Minecraft {version}",
         "latestText": "最新正式版，不含模組",
         "play": "開始遊戲",
@@ -2329,7 +2395,9 @@
           "elsewhere": "在其他實例中遊玩",
           "delete": "刪除",
           "rename": "重新命名",
-          "datapacks": "資料包"
+          "datapacks": "資料包",
+          "syncOff": "僅保留在這台裝置",
+          "syncOn": "恢復同步"
         },
         "copyName": "{name}（副本）",
         "copied": "副本「{name}」已建立。",
@@ -2431,7 +2499,17 @@
             "fireSpread": "火焰蔓延",
             "immediateRespawn": "立即重生"
           }
-        }
+        },
+        "sync": {
+          "cloud": "已存於雲端",
+          "sending": "傳送中",
+          "waiting": "等待傳送",
+          "hereOnly": "僅限這台裝置",
+          "copy": "來自 {device} 的副本",
+          "copyElsewhere": "來自其他裝置的副本"
+        },
+        "syncOff": "「{name}」只會保留在這台裝置上，雲端的副本仍會保留。",
+        "syncOn": "「{name}」已恢復同步。"
       },
       "graphicsByPack": "由模組包作者設定",
       "addNote": "新增筆記",
@@ -3082,8 +3160,8 @@
       "addBody": "Steam 收藏庫的「非 Steam」分類中會出現一張附有封面的圖塊。點選就能直接啟動遊戲，關閉遊戲時也會一併關閉啟動器。",
       "addLauncherBody": "Steam 收藏庫的「非 Steam」分類中會出現一張附有封面的圖塊。點選就能開啟啟動器，並直接用控制器操作。",
       "removeBody": "只會移除圖塊和封面，實例會保留。",
-      "steamOpen": "Steam 目前開啟中。為了儲存清單變更，Steam 會關閉幾秒鐘，然後自動重新開啟。",
-      "steamOpenMac": "請先結束 Steam：只要 Steam 還開著，就會覆寫自己的清單。",
+      "steamOpen": "Steam 會快速重新啟動，以更新收藏庫。",
+      "steamOpenMac": "請先結束 Steam，否則變更不會儲存。",
       "closeAndAdd": "關閉 Steam 並新增",
       "closeAndRemove": "關閉 Steam 並移除",
       "working": "正在新增…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "傳送第一份報告時產生",
       "newInstallId": "產生新 ID",
       "newInstallIdHint": "這組隨機 ID 用來連結同一台電腦的報告。產生新 ID 後，報告將重新累計。",
+      "worldsRelayOnly": "僅透過轉送伺服器連線",
+      "worldsRelayOnlyHint": "其他玩家不會得知你電腦的位址。轉送伺服器（我們自己的伺服器）能看到雙方電腦的位址和傳輸的資料量，但遊戲內容已加密，因此無法看到。遊戲延遲可能會增加。此設定會在下次開放或加入世界時生效。",
       "discordTitle": "Discord 狀態",
       "discord": "在 Discord 顯示遊戲",
       "discordHint": "遊玩時，Discord 好友會看到 Minecraft 版本、你已遊玩多久，以及「下載啟動器」按鈕。Discord 直接從你的電腦取得這些資訊，不會傳送到我們的伺服器。",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "隱私設定"
       },
       "discordAdvancement": "顯示最新進度",
-      "discordAdvancementHint": "獲得進度後的 10 分鐘內，狀態中的遊戲下方會顯示「最新進度：鑽石！」之類的文字。"
+      "discordAdvancementHint": "獲得進度後的 10 分鐘內，狀態中的遊戲下方會顯示「最新進度：鑽石！」之類的文字。",
+      "worldsTitle": "與好友共遊的世界"
     },
     "storage": {
       "issuesTitle": "儲存空間提醒"
@@ -5371,7 +5452,6 @@
         "title": "「{room}」已開放",
         "players": "{count, plural, =0 {還沒有人在玩} other {# 位玩家：{names}}}",
         "health": "{tps} TPS（每個遊戲刻耗時 {ms} 毫秒）",
-        "memory": "伺服器記憶體：{used}（已分配 {max} 給世界）",
         "behind": "{count, plural, other {伺服器在過去 10 分鐘內有 # 次跟不上運作速度}}",
         "phases": {
           "starting": "啟動中",
@@ -5415,7 +5495,8 @@
           "restored": "世界已從備份還原。按下「開始遊戲」即可重新開放。",
           "disabled": "已在伺服器上停用模組「{mod}」。按下「開始遊戲」即可重新開放世界。",
           "sent": "報告已傳送，謝謝！"
-        }
+        },
+        "memory": "記憶體：{used}／{max}"
       },
       "guest": {
         "title": "在 {room} 房間中",
@@ -5495,13 +5576,11 @@
         "fromInstallation": "{version}，來自實例",
         "noVersion": "沒有實例",
         "modSource": "{name} · {game}",
-        "modsNote": "世界會使用這個實例的模組及其設定。伺服器只會執行需要的模組，不會加入 Sodium 等僅供遊戲用戶端使用的模組。所有模組都必須收錄在目錄中。",
         "version": "Minecraft 版本",
         "snapshots": "顯示快照",
         "snapshotsNote": "快照是測試版本，每週都會更新，可能損壞世界。在快照中建立的世界無法用較舊版本開啟，好友也必須使用完全相同的快照。",
         "special": "顯示特殊版本",
         "specialGroup": "特殊版本",
-        "specialNote": "特殊版本未列在 Mojang 的版本清單中，包括愚人節版本、Combat Test、實驗性快照及早期版本。啟動器會從自己的伺服器下載這些版本。使用特殊版本建立的世界只能用該版本開啟，好友也必須使用完全相同的版本。",
         "gameMode": "遊戲模式",
         "modes": {
           "survival": "生存",
@@ -5530,7 +5609,10 @@
         "eula": "我接受 Minecraft 使用者授權合約",
         "submit": "建立",
         "creating": "建立中…",
-        "keptHint": "世界會儲存在這台電腦上。只要這個啟動器持續開放世界，好友就能加入。"
+        "keptHint": "世界會儲存在這台電腦上。只要這個啟動器持續開放世界，好友就能加入。",
+        "moreSettings": "更多設定",
+        "modsNote": "世界會使用此實例的模組及其設定。",
+        "specialNote": "特殊版本是 Minecraft 的特別版本，例如愚人節版本。好友必須使用完全相同的版本。"
       },
       "code": {
         "label": "邀請碼或連結",
@@ -5650,14 +5732,6 @@
         "added": "於 {date} 新增",
         "revoke": "登出",
         "confirm": "要登出 {name} 嗎？"
-      },
-      "privacy": {
-        "title": "隱私",
-        "short": "僅透過轉送伺服器：好友不會得知你電腦的位址。",
-        "more": "更多",
-        "less": "收合",
-        "relayOnly": "僅透過轉送伺服器連線",
-        "relayOnlyHint": "其他玩家不會得知你電腦的位址。轉送伺服器（我們自己的伺服器）能看到雙方電腦的位址和傳輸的資料量，但遊戲內容已加密，因此無法看到。遊戲延遲可能會增加。此設定會在下次開放或加入世界時生效。"
       },
       "state": {
         "label": "世界狀態"
@@ -5915,7 +5989,9 @@
         "phoneLimit": "一次最多可讓 {count, plural, other {# 位好友}}加入：手機必須同時執行世界和你的遊戲，因此會更燙、耗電更快。",
         "phoneWeakTitle": "這支手機無法開放世界給好友",
         "phoneWeakHint": "這支手機同時執行伺服器和遊戲會太慢。可以改請好友邀請你加入他們的世界。"
-      }
+      },
+      "openCount": "已開放 · {online}/{max}",
+      "playingCount": "{online}/{max}"
     },
     "advancements": {
       "title": "進度",
@@ -6651,7 +6727,6 @@
       "readyBody": "更新已下載並通過檢查，將在關閉啟動器時安裝。你也可以立即重新啟動來安裝更新。",
       "readyShort": "已下載，將在關閉啟動器時安裝。",
       "restartNow": "立即重新啟動",
-      "readyBodyPhone": "更新已下載並通過檢查。請按「安裝」，Android 會要求你確認安裝。第一次安裝時，還會要求你允許啟動器安裝應用程式。",
       "readyShortPhone": "已下載，按「安裝」即可安裝。",
       "install": "安裝",
       "later": "關閉啟動器時安裝",
@@ -6686,7 +6761,8 @@
           "available": "版本 {version} 已推出。",
           "downloading": "正在下載版本 {version}…",
           "ready": "版本 {version} 已下載，將在關閉啟動器時安裝。",
-          "failed": "上次更新失敗。"
+          "failed": "上次更新失敗。",
+          "readyPhone": "版本 {version} 已下載。按「安裝」即可安裝。"
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "版本 {failed} 無法正常啟動，因此啟動器已還原到版本 {version}。設定與更新前相同。版本 {failed} 不會再次安裝，之後會安裝修正後的版本。",
       "notesLead": "更新內容：",
-      "notesLabel": "此版本的更新內容"
+      "notesLabel": "此版本的更新內容",
+      "availableBodyPhone": "現在下載，然後按「安裝」。",
+      "sheet": {
+        "title": "版本 {version} 已推出",
+        "help": "Android 會確認更新確實來自我們，並請你確認安裝。你的實例、世界和設定都會保持不變。",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "已下載",
+        "update": "更新",
+        "later": "稍後",
+        "hide": "隱藏",
+        "downloadingOf": "下載中… {done} / {total}",
+        "allowTitle": "允許安裝",
+        "allowSwitch": "允許這個來源的應用程式",
+        "allowBody": "Android 只會詢問這一次。開啟開關後返回，更新就會自動繼續。",
+        "openSettings": "開啟設定"
+      }
     },
     "downloads": {
       "title": "下載",
@@ -8332,23 +8423,57 @@
       "cloudWorlds": "世界",
       "cloudFolder": "世界會儲存在你 OneDrive 的「Apps/{app}」資料夾中。啟動器無法查看你的其他檔案。",
       "pickTitle": "選擇世界儲存位置",
-      "pickText": "接下來會開啟瀏覽器。啟動器只會要求存取自己的資料夾，不會要求存取所有檔案。",
-      "pickOneDriveHint": "使用與 Minecraft 相同的 Microsoft 帳號。免費提供 5 GB 空間",
       "pickGoogle": "Google Drive",
-      "pickGoogleHint": "即將推出。使用 Google 帳號，與 Android 手機上的帳號相同。所有 Google 服務共用 15 GB 免費空間",
       "pickNone": "不使用雲端",
       "pickNoneHint": "各裝置的世界只保留在各自的裝置上",
-      "connect": "連結",
       "done": "完成",
-      "waitTitle": "請在瀏覽器中登入",
-      "waitText": "登入 Microsoft 帳號，並允許啟動器存取自己的資料夾。此視窗會自動關閉。",
-      "reopen": "重新開啟瀏覽器",
+      "cloudFolderGoogle": "世界會儲存在你 Google 雲端硬碟中啟動器專用的隱藏資料夾內。啟動器無法查看你的其他檔案。",
       "cloudProblem": {
-        "declined": "未連結 OneDrive，因為未在瀏覽器中允許存取。",
-        "unavailable": "此版本的啟動器無法連結 OneDrive。",
-        "later": "Microsoft 沒有回應。請稍後再試。",
-        "cloud_signed_out": "請重新連結 OneDrive，讓世界繼續同步。",
-        "cloud_full": "你的 OneDrive 空間已滿。請先釋出一些空間，世界就會恢復同步。"
+        "declined": "未連結 {cloud}，因為尚未在瀏覽器中允許存取。",
+        "unavailable": "此版本的啟動器無法連結 {cloud}。",
+        "later": "{cloud} 沒有回應。請稍後再試。",
+        "cloud_signed_out": "請重新連結 {cloud}，以繼續同步世界。",
+        "cloud_full": "你的 {cloud} 空間已滿。請清出一些空間，即可繼續同步世界。",
+        "in_onedrive": "你的世界儲存在 OneDrive。請在此裝置上也連結 OneDrive，以繼續同步。",
+        "in_google": "你的世界儲存在 Google 雲端硬碟。請在此裝置上也連結 Google 雲端硬碟，以繼續同步。"
+      },
+      "pickText": "啟動器只能查看雲端空間中自己的資料夾，無法查看你的其他檔案。",
+      "pickOneDriveAccount": "你的 Microsoft 帳號，和 Minecraft 使用的相同",
+      "pickOneDriveFree": "免費 5 GB",
+      "pickGoogleAccount": "你的 Google 帳號，就像 Android 手機上使用的帳號",
+      "pickGoogleFree": "免費 15 GB",
+      "connectTo": "連結 {cloud}",
+      "waitTitle": "登入 {cloud}",
+      "waitSignIn": "請在瀏覽器中登入你的 {account} 帳號",
+      "waitAllow": "允許啟動器使用自己的資料夾",
+      "waitClose": "完成後，這個視窗會自動關閉。",
+      "reopen": "重新開啟",
+      "cloudList": "雲端世界",
+      "cloudFrom": "來自 {device}",
+      "cloudBring": "下載",
+      "cloudHere": "已在此裝置上",
+      "moveTo": "移至 {cloud}",
+      "moveTitle": "要將世界移至 {cloud} 嗎？",
+      "moveFacts": "{count, plural, other {# 個世界}} · {size}",
+      "moveSignIn": "在瀏覽器中登入 {from}",
+      "moveWorlds": "你的世界將移至 {cloud}",
+      "moveDevices": "在其他裝置上登入 {cloud}",
+      "moveKeeps": "{from} 中的副本會保留，直到你自行刪除。",
+      "moveWaitTitle": "登入 {from}",
+      "moveWait": "已開啟瀏覽器。登入後，啟動器會自動繼續。",
+      "moveRunningTitle": "正在移動世界",
+      "moveCount": "{done} / {count}",
+      "moveEmpty": "還沒有世界",
+      "moveDoneTitle": "全部完成",
+      "moveDone": "{count, plural, other {# 個世界}}已移至 {cloud}。",
+      "moveHide": "隱藏",
+      "moveClose": "完成",
+      "move": "移動",
+      "moveShow": "正在搬移世界 · {percent}%",
+      "transfer": {
+        "up": "正在上傳世界至 {cloud}",
+        "down": "正在從 {cloud} 下載世界",
+        "move": "正在將世界搬移至 {cloud}"
       }
     },
     "helpTip": "說明",
@@ -8924,7 +9049,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "其中一個模組組合尚未支援這個 Minecraft 版本，請選擇其他組合。",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "其中一個模組已從目錄中移除，請稍後再試，或選擇其他模組組合。",
     "One of the file names in this installation isn’t allowed.": "這個實例中有一個檔案的名稱不符合規定。",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "未連線至 OneDrive：登入遭到拒絕。",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "只有 Minecraft 1.12.2 的 Forge 與 Cleanroom 可以互換，或是 Minecraft 1.7.10 有裝和沒裝 lwjgl3ify 的 Forge 可以互換。",
     "You can only make a new installation from a backup of a whole installation.": "只有完整實例的備份才能建立為新實例。",
     "Only phones have their own Java versions.": "只有手機有專用的 Java 版本。",
@@ -9381,7 +9505,6 @@
     "This backup is too old to become a new installation.": "這份備份太舊，無法用來建立新實例。",
     "This backup doesn’t exist anymore.": "這份備份已不存在。",
     "This block can’t be added to this installation.": "無法將這個模組組合加入此實例。",
-    "This build of the launcher can’t sign in to Microsoft.": "這個啟動器組建無法登入 Microsoft。",
     "This change to your favourites can’t be made.": "無法對我的最愛進行這項變更。",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "請將這個兒童帳號加入 Microsoft 家庭群組，或請家長允許線上遊玩。",
     "This code has expired. Show a new one on the computer.": "這個代碼已失效。請在電腦上顯示新的代碼。",
@@ -9674,6 +9797,10 @@
     "Copying the world": "複製世界",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "這個 Java 位於實例資料夾內，遊戲可能會替換它。請選擇其他位置的 Java。",
     "This Java wasn’t started.": "尚未啟動過這個 Java。",
-    "Write a few words first.": "請先寫幾個字。"
+    "Write a few words first.": "請先寫幾個字。",
+    "Couldn’t connect the cloud: the sign-in was declined.": "無法連接雲端：登入遭拒。",
+    "The cloud didn’t finish signing you in.": "雲端服務未能完成登入。",
+    "This build of the launcher can’t connect this cloud.": "此版本的啟動器無法連接這個雲端服務。",
+    "Sync doesn’t know this world.": "同步功能無法辨識這個世界。"
   }
 }

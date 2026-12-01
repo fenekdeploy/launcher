@@ -11,6 +11,13 @@
 
 !define LAUNCHER_UNINSTALLER "${__FILEDIR__}\launcher-uninstall.exe"
 
+; The package's file details (Properties → Details) name its publisher, as the
+; launcher's own exe and the installer do. Tauri's template sets the other keys but not
+; this one, and includes this file before it defines MANUFACTURER, so it is read here
+; from the same bundle.publisher; a missing key stops the build.
+!searchparse /file "${__FILEDIR__}\..\tauri.conf.json" '"publisher": "' LAUNCHER_PUBLISHER '"'
+VIAddVersionKey "CompanyName" "${LAUNCHER_PUBLISHER}"
+
 ; Links from the website: fenek://<kind>/<slug> opens the launcher with that
 ; page. The player's own classes (the package installs for the current user), so no
 ; administrator rights; the link is the only argument the launcher is given.

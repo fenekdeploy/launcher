@@ -36,6 +36,7 @@ import { calendarDays, daysAgo, shortWhen } from '../../lib/time';
 import { useCommand } from '../../lib/useCommand';
 import { InstanceList } from '../instances/InstanceList';
 import { gameLabel } from '../instances/loaderLabel';
+import { GROUNDS } from '../instances/icons/installIcon';
 import { mainActionOf } from '../instances/mainAction';
 import { ShareWithFriends } from '../friends/ShareWithFriends';
 import { EXAMPLES } from './examples';
@@ -642,7 +643,7 @@ function StartCard({
   return (
     <section className={styles.startCard} aria-labelledby={titleId}>
       <div className={styles.startHead}>
-        <InstanceTile id="" size={56} look={{ kind: 'art', key: 'book', ground: '#e3ecf7' }} />
+        <InstanceTile id="" size={56} look={{ kind: 'art', key: 'book', ground: GROUNDS[2] }} />
         <div className={styles.startText}>
           <h3 id={titleId} className={styles.startTitle}>
             {t.start.title}

@@ -6,6 +6,10 @@ import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
 import { Segmented } from '../../components/Segmented';
 import type {
+  CapeAnimation,
+  CapeFinish,
+  CapeRecipe,
+  CreateKind,
   SkinCreateAsked,
   SkinCreateState,
   SkinFinish,
@@ -13,32 +17,41 @@ import type {
   SkinRecipe,
   SkinsProblem,
 } from '../../lib/contracts';
-import { type CreateKit, CreateKitContext, useCreateKit } from './createKit';
+import { CapeParts } from './CapeParts';
+import {
+  type CreateKit,
+  CreateKitContext,
+  type CreateSessionStore,
+  type CreateTrial,
+  type CreateVariant,
+  useCreateKit,
+} from './createKit';
 import { ColorPicker } from './editor/ColorPicker';
 import { hexOf, parseHex } from './editor/picture';
 import { SkinPreview } from './SkinPreview';
 import styles from './Skins.module.css';
 import type { Texture } from './textures';
 
-/** What is tried on from "Create": a recipe drawn here, the number of the
- * variant it came from, and whether the player changed it by parts. */
-export interface CreateTrial {
-  recipe: SkinRecipe;
-  texture: Texture;
-  /** From 1. */
-  n: number;
-  changed: boolean;
-  /** The model's name for it, the wardrobe's name when kept; empty for none. */
-  title?: string;
-  /** Drawn larger or moving (stage 5); none for a still 64 skin. */
-  finish?: SkinFinish;
-}
+export type { CreateTrial };
 
 const STILL_64: SkinFinish = { size: 64, animation: 'none' };
+const STILL_CAPE_64: CapeFinish = { size: 64, animation: 'none' };
 const SIZES: readonly SkinFinish['size'][] = [64, 128, 256];
 const ANIMATIONS: readonly SkinFinish['animation'][] = ['none', 'blink', 'glow'];
+const CAPE_ANIMATIONS: readonly CapeAnimation[] = [
+  'none',
+  'twinkle',
+  'shine',
+  'flame',
+  'wave',
+  'pulse',
+];
 
 function plain(finish: SkinFinish): boolean {
+  return finish.size === 64 && finish.animation === 'none';
+}
+
+function plainCape(finish: CapeFinish): boolean {
   return finish.size === 64 && finish.animation === 'none';
 }
 
@@ -46,6 +59,7 @@ function plain(finish: SkinFinish): boolean {
 function still(trial: CreateTrial): CreateTrial {
   const out = { ...trial };
   delete out.finish;
+  delete out.capeFinish;
   return out;
 }
 
@@ -188,23 +202,37 @@ function viewOf(field: PartField): PartView {
   return 'clothes';
 }
 
-interface Variant {
-  recipe: SkinRecipe;
-  preview: string;
-  slim: boolean;
-  by: 'text' | 'random' | 'similar';
-  /** The model's name for it (the player's words' language); empty otherwise. */
-  title: string;
-}
+type Variant = CreateVariant;
+
+const REFUSALS = new Set<string>([
+  'unavailable',
+  'new_account',
+  'limit',
+  'rate_limited',
+  'busy',
+  'refused',
+  'failed',
+]);
 
 /** A skin drawn here, as the character wears it. */
 function drawnTexture(preview: string, slim: boolean): Texture {
   return { src: preview, kind: 'skin', slim, width: 64, height: 64, frames: 1, frameMs: [] };
 }
 
+/** A cape drawn here, as the character wears it. */
+function drawnCapeTexture(
+  preview: string,
+  size = 64,
+  frames = 1,
+  frameMs: readonly number[] = [],
+): Texture {
+  const height = (size / 2) * frames;
+  return { src: preview, kind: 'cape', slim: false, width: size, height, frames, frameMs };
+}
+
 const isColor = (text: string) => /^#[0-9a-f]{6}$/.test(text);
 
-/** Draws recipes; those the core refuses are left out. */
+/** Draws skin recipes; those the core refuses are left out. */
 async function drawAll(
   kit: CreateKit,
   recipes: readonly SkinRecipe[],
@@ -218,20 +246,108 @@ async function drawAll(
     if (answer.status !== 'fulfilled' || recipe === undefined) return;
     const { preview, slim } = answer.value;
     if (typeof preview !== 'string' || !preview.startsWith('data:image/png;base64,')) return;
-    out.push({ recipe, preview, slim, by, title: titles[i] ?? '' });
+    out.push({ kind: 'skin', recipe, preview, slim, by, title: titles[i] ?? '' });
   });
   return out;
+}
+
+/** Draws cape recipes statically at 64×32 for variant cards. */
+async function drawAllCapes(
+  kit: CreateKit,
+  capes: readonly CapeRecipe[],
+  by: Variant['by'],
+  titles: readonly string[] = [],
+): Promise<Variant[]> {
+  const capeKit = kit.cape;
+  if (capeKit == null) return [];
+  const drawn = await Promise.allSettled(capes.map((r) => capeKit.draw(r, STILL_CAPE_64)));
+  const out: Variant[] = [];
+  drawn.forEach((answer, i) => {
+    const cape = capes[i];
+    if (answer.status !== 'fulfilled' || cape === undefined) return;
+    const { preview, size, frames, frameMs } = answer.value;
+    if (typeof preview !== 'string' || !preview.startsWith('data:image/png;base64,')) return;
+    out.push({
+      kind: 'cape',
+      cape,
+      capePreview: preview,
+      capeSize: size,
+      capeFrames: frames,
+      capeFrameMs: frameMs,
+      by,
+      title: titles[i] ?? '',
+    });
+  });
+  return out;
+}
+
+/** Draws matching skin + cape pairs for variant cards. */
+async function drawAllSets(
+  kit: CreateKit,
+  pairs: readonly { recipe: SkinRecipe; cape: CapeRecipe }[],
+  by: Variant['by'],
+  titles: readonly string[] = [],
+): Promise<Variant[]> {
+  const capeKit = kit.cape;
+  if (capeKit == null) return [];
+  const drawn = await Promise.allSettled(
+    pairs.map(async (p) => {
+      const [skin, cape] = await Promise.all([
+        kit.draw(p.recipe),
+        capeKit.draw(p.cape, STILL_CAPE_64),
+      ]);
+      return { skin, cape };
+    }),
+  );
+  const out: Variant[] = [];
+  drawn.forEach((answer, i) => {
+    const pair = pairs[i];
+    if (answer.status !== 'fulfilled' || pair === undefined) return;
+    const { skin, cape } = answer.value;
+    if (
+      typeof skin.preview !== 'string' ||
+      !skin.preview.startsWith('data:image/png;base64,') ||
+      typeof cape.preview !== 'string' ||
+      !cape.preview.startsWith('data:image/png;base64,')
+    ) {
+      return;
+    }
+    out.push({
+      kind: 'set',
+      recipe: pair.recipe,
+      preview: skin.preview,
+      slim: skin.slim,
+      cape: pair.cape,
+      capePreview: cape.preview,
+      capeSize: cape.size,
+      capeFrames: cape.frames,
+      capeFrameMs: cape.frameMs,
+      by,
+      title: titles[i] ?? '',
+    });
+  });
+  return out;
+}
+
+function variantKey(variant: Variant, index: number): string {
+  const s = variant.recipe?.seed ?? 0;
+  const c = variant.cape?.seed ?? 0;
+  return `${variant.kind}-${String(index)}-${String(s)}-${String(c)}`;
 }
 
 /** Why words are not taken now, as the composer says it. */
 type Refusal = Exclude<Extract<SkinCreateAsked, { state: 'refused' }>['reason'], 'waiting'>;
 
-/** "Similar" of a wardrobe skin made here: its recipe and finish; a new `key` starts again. */
-export interface CreateStart {
-  recipe: SkinRecipe;
-  finish: SkinFinish | null;
-  key: number;
+function refusalOf(value: string | null | undefined): Refusal | 'refused' | 'failed' | null {
+  return value !== null && value !== undefined && REFUSALS.has(value)
+    ? (value as Refusal | 'refused' | 'failed')
+    : null;
 }
+
+/** "Similar" of a wardrobe skin or cape made here; a new `key` starts again. */
+export type CreateStart =
+  | { kind?: 'skin'; recipe: SkinRecipe; finish: SkinFinish | null; key: number }
+  | { kind: 'cape'; cape: CapeRecipe; size?: 64 | 128 | 256; key: number };
 
 interface Props {
   tried: CreateTrial | null;
@@ -242,6 +358,10 @@ interface Props {
   rollFirst?: boolean;
   /** How it draws and what it says: the launcher's core, or the site's module. */
   kit: CreateKit;
+  /** Account-scoped session holder so leaving the screen keeps generated variants. */
+  session?: CreateSessionStore | undefined;
+  /** Account key for `session`. */
+  sessionId?: string | null | undefined;
 }
 
 /**
@@ -259,20 +379,35 @@ export function Create({ kit, ...props }: Props) {
   );
 }
 
-function Composer({ tried, onTry, start = null, rollFirst = false }: Omit<Props, 'kit'>) {
+function Composer({
+  tried,
+  onTry,
+  start = null,
+  rollFirst = false,
+  session,
+  sessionId = null,
+}: Omit<Props, 'kit'>) {
   const kit = useCreateKit();
   const t = kit.texts;
   const c = t.create;
   const words = kit.words;
-  const [text, setText] = useState('');
-  const [what, setWhat] = useState<'skin' | 'cape' | 'set'>('skin');
-  const [style, setStyle] = useState<'' | (typeof STYLES)[number]>('');
-  const [arms, setArms] = useState<'classic' | 'slim'>('classic');
-  const [colors, setColors] = useState<readonly ColorName[]>([]);
-  const [freedom, setFreedom] = useState<'close' | 'bold'>('close');
-  const [variants, setVariants] = useState<readonly Variant[]>([]);
+  const capeKit = kit.cape ?? null;
+  const [saved] = useState(() => session?.get(sessionId) ?? null);
+  const [text, setText] = useState(() => saved?.text ?? '');
+  const [what, setWhat] = useState<CreateKind>(() => saved?.what ?? 'skin');
+  const [style, setStyle] = useState<'' | (typeof STYLES)[number]>(
+    () => STYLES.find((x) => x === saved?.style) ?? '',
+  );
+  const [arms, setArms] = useState<'classic' | 'slim'>(() => saved?.arms ?? 'classic');
+  const [colors, setColors] = useState<readonly ColorName[]>(() =>
+    (saved?.colors ?? []).filter((x): x is ColorName => PALETTE.some(([n]) => n === x)),
+  );
+  const [freedom, setFreedom] = useState<'close' | 'bold'>(() => saved?.freedom ?? 'close');
+  const [variants, setVariants] = useState<readonly Variant[]>(() => saved?.variants ?? []);
   /** Sets of four from before, newest first: "Earlier". */
-  const [earlier, setEarlier] = useState<readonly (readonly Variant[])[]>([]);
+  const [earlier, setEarlier] = useState<readonly (readonly Variant[])[]>(
+    () => saved?.earlier ?? [],
+  );
   const variantsRef = useRef(variants);
   useEffect(() => {
     variantsRef.current = variants;
@@ -285,56 +420,176 @@ function Composer({ tried, onTry, start = null, rollFirst = false }: Omit<Props,
     setVariants(made);
   }, []);
   /** The variant open by parts, by its index. */
-  const [tuning, setTuning] = useState<number | null>(null);
+  const [tuning, setTuning] = useState<number | null>(() => saved?.tuning ?? null);
+  /** Inside a Set's "By parts", whether the player is tuning the skin or the cape. */
+  const [partTarget, setPartTarget] = useState<'skin' | 'cape'>('skin');
   const [working, setWorking] = useState(false);
   const [problem, setProblem] = useState<SkinsProblem | null>(null);
   /** Whether words are taken now; null until the service answers (or when it does not). */
   const [state, setState] = useState<SkinCreateState | null>(null);
   /** The ask being made, followed until it is done. */
-  const [asking, setAsking] = useState<string | null>(null);
+  const [asking, setAsking] = useState<string | null>(() => saved?.asking ?? null);
+  /** Poll immediately when returning to an already-submitted ask. */
+  const resumedAsk = useRef<string | null>(saved?.asking ?? null);
   /** Why the last words were not taken, or came to nothing. */
-  const [refusal, setRefusal] = useState<Refusal | 'refused' | 'failed' | null>(null);
+  const [refusal, setRefusal] = useState<Refusal | 'refused' | 'failed' | null>(() =>
+    refusalOf(saved?.refusal),
+  );
   const resultsId = useId();
+  const setPartsTitleId = useId();
   const tryRef = useRef(onTry);
   useEffect(() => {
     tryRef.current = onTry;
   });
   /** How large and how moving what is tried on is drawn (stage 5). */
-  const [finish, setFinish] = useState<SkinFinish>(STILL_64);
+  const [finish, setFinish] = useState<SkinFinish>(() => saved?.finish ?? STILL_64);
+  const [capeFinish, setCapeFinish] = useState<CapeFinish>(
+    () => saved?.capeFinish ?? STILL_CAPE_64,
+  );
   const finishRef = useRef(finish);
+  const prevFinish = useRef(finish);
+  const capeFinishRef = useRef(capeFinish);
+  const prevCapeFinish = useRef(capeFinish);
   const triedRef = useRef(tried);
   useEffect(() => {
     finishRef.current = finish;
+    capeFinishRef.current = capeFinish;
     triedRef.current = tried;
   });
+
+  // Keep the composer's working set in the account-scoped store so leaving Skins or
+  // opening the editor never loses generated variants or an in-flight ask.
+  useEffect(() => {
+    if (session === undefined || sessionId === null) return;
+    const prev = session.get(sessionId);
+    const hasWork =
+      variants.length > 0 ||
+      earlier.length > 0 ||
+      asking !== null ||
+      text.trim() !== '' ||
+      tried !== null;
+    session.set({
+      accountId: sessionId,
+      text,
+      what,
+      style,
+      arms,
+      colors,
+      freedom,
+      finish,
+      capeFinish,
+      variants,
+      earlier,
+      tuning,
+      asking,
+      refusal,
+      tried,
+      returnToCreate: prev?.returnToCreate ?? hasWork,
+    });
+  }, [
+    session,
+    sessionId,
+    text,
+    what,
+    style,
+    arms,
+    colors,
+    freedom,
+    finish,
+    capeFinish,
+    variants,
+    earlier,
+    tuning,
+    asking,
+    refusal,
+    tried,
+  ]);
   /** The last trial asked to be finished: an older answer is dropped. */
   const finishing = useRef(0);
   /** Tries a variant on: at once as drawn, then larger or moving when asked. */
   const tryOn = useCallback(
     (trial: CreateTrial | null) => {
       const ask = (finishing.current += 1);
+      if (trial === null) {
+        tryRef.current(null);
+        return;
+      }
       const f = finishRef.current;
-      if (trial === null || kit.finish === null || plain(f)) {
-        tryRef.current(trial === null ? null : still(trial));
+      const cf = capeFinishRef.current;
+      const needSkin = trial.recipe !== undefined && kit.finish !== null && !plain(f);
+      const needCape =
+        trial.cape !== undefined && kit.finish !== null && kit.cape != null && !plainCape(cf);
+      if (!needSkin && !needCape) {
+        tryRef.current(still(trial));
         return;
       }
       tryRef.current(trial);
-      kit
-        .finish(trial.recipe, f)
-        .then((texture) => {
-          if (ask === finishing.current) tryRef.current({ ...trial, texture, finish: f });
-        })
-        .catch(() => {
-          // The 64 picture stays tried on.
-        });
+      const skinTask =
+        needSkin && trial.recipe !== undefined && kit.finish !== null
+          ? kit.finish(trial.recipe, f).catch(() => null)
+          : Promise.resolve<Texture | null>(null);
+      const capeTask =
+        needCape && trial.cape !== undefined && kit.cape != null
+          ? kit.cape
+              .draw(trial.cape, cf)
+              .then((d) => drawnCapeTexture(d.preview, d.size, d.frames, d.frameMs))
+              .catch(() => null)
+          : Promise.resolve<Texture | null>(null);
+      void Promise.all([skinTask, capeTask]).then(([texture, capeTexture]) => {
+        if (ask !== finishing.current) return;
+        const next: CreateTrial = { ...trial };
+        if (texture !== null) {
+          next.texture = texture;
+          next.finish = f;
+        }
+        if (capeTexture !== null) {
+          next.capeTexture = capeTexture;
+          next.capeFinish = cf;
+        }
+        tryRef.current(next);
+      });
     },
     [kit],
   );
   // A new size or animation is drawn into what is tried on now.
   useEffect(() => {
+    const skinChanged =
+      prevFinish.current.size !== finish.size || prevFinish.current.animation !== finish.animation;
+    const capeChanged =
+      prevCapeFinish.current.size !== capeFinish.size ||
+      prevCapeFinish.current.animation !== capeFinish.animation;
+    if (!skinChanged && !capeChanged) return;
+    prevFinish.current = finish;
+    prevCapeFinish.current = capeFinish;
     const now = triedRef.current;
     if (now !== null) tryOn(now);
-  }, [finish, tryOn]);
+  }, [finish, capeFinish, tryOn]);
+
+  const tryVariant = useCallback(
+    (variant: Variant, n: number) => {
+      const next: CreateTrial = {
+        kind: variant.kind,
+        n,
+        changed: false,
+        title: variant.title,
+      };
+      if (variant.recipe !== undefined && variant.preview !== undefined) {
+        next.recipe = variant.recipe;
+        next.texture = drawnTexture(variant.preview, variant.slim ?? false);
+      }
+      if (variant.cape !== undefined && variant.capePreview !== undefined) {
+        next.cape = variant.cape;
+        next.capeTexture = drawnCapeTexture(
+          variant.capePreview,
+          variant.capeSize ?? 64,
+          variant.capeFrames ?? 1,
+          variant.capeFrameMs ?? [],
+        );
+      }
+      tryOn(next);
+    },
+    [tryOn],
+  );
 
   useEffect(() => {
     if (words === null) return;
@@ -379,12 +634,39 @@ function Composer({ tried, onTry, start = null, rollFirst = false }: Omit<Props,
           end(out.reason === 'refused' ? 'refused' : 'failed');
           return;
         }
-        const made = await drawAll(
-          kit,
-          out.skins.map((one) => one.recipe),
-          'text',
-          out.skins.map((one) => one.title),
-        );
+        const kind = out.kind ?? 'skin';
+        let made: Variant[] = [];
+        if (kind === 'cape') {
+          const capes: CapeRecipe[] = [];
+          const titles: string[] = [];
+          for (const one of out.skins) {
+            if (one.cape !== undefined) {
+              capes.push(one.cape);
+              titles.push(one.title);
+            }
+          }
+          made = await drawAllCapes(kit, capes, 'text', titles);
+        } else if (kind === 'set') {
+          const pairs: { recipe: SkinRecipe; cape: CapeRecipe }[] = [];
+          const titles: string[] = [];
+          for (const one of out.skins) {
+            if (one.recipe !== undefined && one.cape !== undefined) {
+              pairs.push({ recipe: one.recipe, cape: one.cape });
+              titles.push(one.title);
+            }
+          }
+          made = await drawAllSets(kit, pairs, 'text', titles);
+        } else {
+          const recipes: SkinRecipe[] = [];
+          const titles: string[] = [];
+          for (const one of out.skins) {
+            if (one.recipe !== undefined) {
+              recipes.push(one.recipe);
+              titles.push(one.title);
+            }
+          }
+          made = await drawAll(kit, recipes, 'text', titles);
+        }
         if (stopped()) return;
         if (made.length === 0) {
           end('failed');
@@ -393,15 +675,7 @@ function Composer({ tried, onTry, start = null, rollFirst = false }: Omit<Props,
         showSet(made);
         setTuning(null);
         const first = made[0];
-        if (first !== undefined) {
-          tryOn({
-            recipe: first.recipe,
-            texture: drawnTexture(first.preview, first.slim),
-            n: 1,
-            changed: false,
-            title: first.title,
-          });
-        }
+        if (first !== undefined) tryVariant(first, 1);
         end(null);
       } catch (e) {
         if (stopped()) return;
@@ -409,19 +683,21 @@ function Composer({ tried, onTry, start = null, rollFirst = false }: Omit<Props,
         setAsking(null);
       }
     };
-    timer = setTimeout(() => void look(), ASK_EVERY_MS);
+    const immediate = resumedAsk.current === asking;
+    resumedAsk.current = null;
+    timer = setTimeout(() => void look(), immediate ? 0 : ASK_EVERY_MS);
     return () => {
       followed.live = false;
       clearTimeout(timer);
     };
-  }, [asking, kit, words, tryOn, showSet]);
+  }, [asking, kit, words, tryVariant, showSet]);
 
   const ask = async () => {
     if (words === null || asking !== null || working || text.trim() === '') return;
     setProblem(null);
     setRefusal(null);
     try {
-      const out = await words.ask({ text, style, arms, freedom, colors: [...colors] });
+      const out = await words.ask({ text, kind: what, style, arms, freedom, colors: [...colors] });
       if (out.state === 'asked') {
         setAsking(out.id);
         setState((was) => (was === null ? was : { ...was, left: out.left }));
@@ -442,16 +718,6 @@ function Composer({ tried, onTry, start = null, rollFirst = false }: Omit<Props,
     } catch (e) {
       setProblem(kit.problemOf(e));
     }
-  };
-
-  const tryVariant = (variant: Variant, n: number) => {
-    tryOn({
-      recipe: variant.recipe,
-      texture: drawnTexture(variant.preview, variant.slim),
-      n,
-      changed: false,
-      title: variant.title,
-    });
   };
 
   const run = async (make: () => Promise<Variant[]>, first: number) => {
@@ -477,6 +743,21 @@ function Composer({ tried, onTry, start = null, rollFirst = false }: Omit<Props,
 
   const random = () =>
     run(async () => {
+      if (what === 'cape') {
+        if (capeKit === null) return [];
+        return drawAllCapes(kit, await capeKit.random(), 'random');
+      }
+      if (what === 'set') {
+        if (capeKit === null) return [];
+        const recipes = (await kit.random()).map((r) => ({ ...r, arms }));
+        const capes = await Promise.all(recipes.map((r) => capeKit.forSkin(r)));
+        const pairs: { recipe: SkinRecipe; cape: CapeRecipe }[] = [];
+        recipes.forEach((recipe, i) => {
+          const cape = capes[i];
+          if (cape !== undefined) pairs.push({ recipe, cape });
+        });
+        return drawAllSets(kit, pairs, 'random');
+      }
       const recipes = (await kit.random()).map((r) => ({ ...r, arms }));
       return drawAll(kit, recipes, 'random');
     }, 0);
@@ -485,23 +766,105 @@ function Composer({ tried, onTry, start = null, rollFirst = false }: Omit<Props,
   const similar = (index: number) => {
     const base = variants[index];
     if (base === undefined) return;
-    const own =
-      tried !== null && tried.n === index + 1 && tried.changed
-        ? {
-            ...base,
-            recipe: tried.recipe,
-            preview: tried.texture.src,
-            slim: tried.texture.slim,
-            title: '',
-          }
-        : base;
+    const edited = tried !== null && tried.n === index + 1 && tried.changed;
+    const own: Variant = edited
+      ? {
+          ...base,
+          ...(tried.recipe !== undefined && tried.texture !== undefined
+            ? { recipe: tried.recipe, preview: tried.texture.src, slim: tried.texture.slim }
+            : {}),
+          ...(tried.cape !== undefined && tried.capeTexture !== undefined
+            ? {
+                cape: tried.cape,
+                capePreview: tried.capeTexture.src,
+                capeSize: tried.capeTexture.width,
+                capeFrames: tried.capeTexture.frames,
+                capeFrameMs: [...tried.capeTexture.frameMs],
+              }
+            : {}),
+          title: '',
+        }
+      : base;
+    if (own.kind === 'cape' && own.cape !== undefined && capeKit !== null) {
+      const baseCape = own.cape;
+      void run(async () => {
+        const others = await drawAllCapes(kit, await capeKit.similar(baseCape), 'similar');
+        return [own, ...others.slice(0, 3)];
+      }, 0);
+      return;
+    }
+    if (
+      own.kind === 'set' &&
+      own.recipe !== undefined &&
+      own.cape !== undefined &&
+      capeKit !== null
+    ) {
+      const baseRecipe = own.recipe;
+      const baseCape = own.cape;
+      void run(async () => {
+        const [skinOthers, capeOthers] = await Promise.all([
+          kit.similar(baseRecipe),
+          capeKit.similar(baseCape),
+        ]);
+        const pairs: { recipe: SkinRecipe; cape: CapeRecipe }[] = [];
+        const count = Math.min(3, skinOthers.length, capeOthers.length);
+        for (let i = 0; i < count; i += 1) {
+          const r = skinOthers[i];
+          const cp = capeOthers[i];
+          if (r !== undefined && cp !== undefined) pairs.push({ recipe: r, cape: cp });
+        }
+        const others = await drawAllSets(kit, pairs, 'similar');
+        return [own, ...others.slice(0, 3)];
+      }, 0);
+      return;
+    }
+    if (own.recipe === undefined) return;
+    const baseRecipe = own.recipe;
     void run(async () => {
-      const others = await drawAll(kit, await kit.similar(own.recipe), 'similar');
+      const others = await drawAll(kit, await kit.similar(baseRecipe), 'similar');
       return [own, ...others.slice(0, 3)];
     }, 0);
   };
 
-  // "Similar" from the wardrobe: the kept skin first, at its finish, three like it after.
+  /** Generates a matching cape for a skin card and turns it into a Set in place. */
+  const matchCape = async (index: number) => {
+    const base = variants[index];
+    if (working || capeKit === null || base === undefined || base.kind !== 'skin') return;
+    const edited = tried !== null && tried.n === index + 1 && tried.changed;
+    const recipe = edited && tried.recipe !== undefined ? tried.recipe : base.recipe;
+    const preview = edited && tried.texture !== undefined ? tried.texture.src : base.preview;
+    const slim = edited && tried.texture !== undefined ? tried.texture.slim : (base.slim ?? false);
+    if (recipe === undefined || preview === undefined) return;
+    setWorking(true);
+    setProblem(null);
+    try {
+      const cape = await capeKit.forSkin(recipe);
+      const drawn = await capeKit.draw(cape, STILL_CAPE_64);
+      const upgraded: Variant = {
+        kind: 'set',
+        recipe,
+        preview,
+        slim,
+        cape,
+        capePreview: drawn.preview,
+        capeSize: drawn.size,
+        capeFrames: drawn.frames,
+        capeFrameMs: drawn.frameMs,
+        by: base.by,
+        title: base.title,
+      };
+      const next = variantsRef.current.map((v, i) => (i === index ? upgraded : v));
+      variantsRef.current = next;
+      setVariants(next);
+      tryVariant(upgraded, index + 1);
+    } catch (e) {
+      setProblem(kit.problemOf(e));
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  // "Similar" from the wardrobe: the kept skin or cape first, at its finish, three like it after.
   const startKey = start?.key ?? null;
   const startRef = useRef(start);
   useEffect(() => {
@@ -510,9 +873,24 @@ function Composer({ tried, onTry, start = null, rollFirst = false }: Omit<Props,
   useEffect(() => {
     const from = startRef.current;
     if (startKey === null || from === null) return;
+    if (from.kind === 'cape') {
+      if (capeKit === null) return;
+      const cf: CapeFinish = { size: from.size ?? 64, animation: 'none' };
+      capeFinishRef.current = cf;
+      setCapeFinish(cf);
+      setWhat('cape');
+      void run(async () => {
+        const own = await drawAllCapes(kit, [from.cape], 'similar');
+        if (own.length === 0) return [];
+        const others = await drawAllCapes(kit, await capeKit.similar(from.cape), 'similar');
+        return [...own, ...others.slice(0, 3)];
+      }, 0);
+      return;
+    }
     const f = kit.finish === null ? STILL_64 : (from.finish ?? STILL_64);
     finishRef.current = f;
     setFinish(f);
+    setWhat('skin');
     void run(async () => {
       const own = await drawAll(kit, [from.recipe], 'similar');
       if (own.length === 0) return [];
@@ -561,7 +939,9 @@ function Composer({ tried, onTry, start = null, rollFirst = false }: Omit<Props,
   };
 
   const available = state?.available === true;
-  const canAsk = available && state.allowed && state.left > 0 && what === 'skin' && asking === null;
+  const supportedKinds = state?.kinds ?? ['skin'];
+  const kindAllowed = supportedKinds.includes(what);
+  const canAsk = available && state.allowed && state.left > 0 && kindAllowed && asking === null;
   /** What the composer says under the buttons, the most pressing first. */
   const said =
     refusal !== null
@@ -580,19 +960,206 @@ function Composer({ tried, onTry, start = null, rollFirst = false }: Omit<Props,
           ? c.newAccount
           : state.left <= 0
             ? c.limit
-            : what !== 'skin'
+            : !kindAllowed
               ? c.onlySkin
               : null;
 
+  const describeLabel =
+    what === 'cape' ? c.describeCape : what === 'set' ? c.describeSet : c.describe;
+  const describePlaceholder =
+    what === 'cape'
+      ? c.describeCapePlaceholder
+      : what === 'set'
+        ? c.describeSetPlaceholder
+        : c.describePlaceholder;
+  const examples =
+    what === 'cape'
+      ? [c.capeExample1, c.capeExample2, c.capeExample3, c.capeExample4]
+      : what === 'set'
+        ? [c.setExample1, c.setExample2, c.setExample3, c.setExample4]
+        : [c.example1, c.example2, c.example3, c.example4];
+  const emptyText =
+    words === null
+      ? c.emptyNoWords
+      : what === 'cape'
+        ? c.emptyCape
+        : what === 'set'
+          ? c.emptySet
+          : c.empty;
+  const modHint =
+    kit.finish === null
+      ? null
+      : what === 'cape'
+        ? !plainCape(capeFinish)
+          ? c.modOnlyCape
+          : null
+        : what === 'set'
+          ? !plain(finish) || !plainCape(capeFinish)
+            ? c.modOnlySet
+            : null
+          : !plain(finish)
+            ? c.modOnly
+            : null;
+
   const tunedIndex = tuning !== null && variants[tuning] !== undefined ? tuning : null;
   const tunedVariant = tunedIndex === null ? undefined : variants[tunedIndex];
+
+  const renderTuned = () => {
+    if (tunedVariant === undefined || tunedIndex === null) return null;
+    const n = tunedIndex + 1;
+    const active = tried !== null && tried.n === n;
+    if (tunedVariant.kind === 'cape' && tunedVariant.cape !== undefined) {
+      const capeRecipe = active && tried.cape !== undefined ? tried.cape : tunedVariant.cape;
+      return (
+        <CapeParts
+          n={n}
+          recipe={capeRecipe}
+          onBack={() => {
+            setTuning(null);
+          }}
+          onChange={(cape, drawn) => {
+            tryOn({
+              kind: 'cape',
+              cape,
+              capeTexture: drawnCapeTexture(drawn.preview, drawn.size, drawn.frames, drawn.frameMs),
+              n,
+              changed: true,
+              title: tunedVariant.title,
+            });
+          }}
+        />
+      );
+    }
+    if (
+      tunedVariant.kind === 'set' &&
+      tunedVariant.recipe !== undefined &&
+      tunedVariant.preview !== undefined &&
+      tunedVariant.cape !== undefined &&
+      tunedVariant.capePreview !== undefined
+    ) {
+      const skinRecipe = active && tried.recipe !== undefined ? tried.recipe : tunedVariant.recipe;
+      const skinTexture =
+        active && tried.texture !== undefined
+          ? tried.texture
+          : drawnTexture(tunedVariant.preview, tunedVariant.slim ?? false);
+      const capeRecipe = active && tried.cape !== undefined ? tried.cape : tunedVariant.cape;
+      const capeTexture =
+        active && tried.capeTexture !== undefined
+          ? tried.capeTexture
+          : drawnCapeTexture(
+              tunedVariant.capePreview,
+              tunedVariant.capeSize ?? 64,
+              tunedVariant.capeFrames ?? 1,
+              tunedVariant.capeFrameMs ?? [],
+            );
+      return (
+        <section className={styles.create} aria-labelledby={setPartsTitleId}>
+          <div className={styles.partsHead}>
+            <Button
+              variant="ghost"
+              size="small"
+              onClick={() => {
+                setTuning(null);
+              }}
+            >
+              <Icon name="back" size={16} className={styles.mirror} />
+              {c.back}
+            </Button>
+            <h3 id={setPartsTitleId}>{c.partsTitle({ n })}</h3>
+            <span className={styles.pushEnd}>
+              <Segmented
+                label={c.partTarget}
+                compact
+                options={[
+                  { value: 'skin', label: c.whatSkin },
+                  { value: 'cape', label: c.whatCape },
+                ]}
+                value={partTarget}
+                onChange={setPartTarget}
+              />
+            </span>
+          </div>
+          <p className={styles.hint}>{c.partsHint}</p>
+          {partTarget === 'skin' ? (
+            <Parts
+              n={n}
+              recipe={skinRecipe}
+              embedded
+              onBack={() => {
+                setTuning(null);
+              }}
+              onChange={(recipe, preview) => {
+                tryOn({
+                  kind: 'set',
+                  recipe,
+                  texture: drawnTexture(preview, recipe.arms === 'slim'),
+                  cape: capeRecipe,
+                  capeTexture,
+                  n,
+                  changed: true,
+                  title: tunedVariant.title,
+                });
+              }}
+            />
+          ) : (
+            <CapeParts
+              n={n}
+              recipe={capeRecipe}
+              embedded
+              onBack={() => {
+                setTuning(null);
+              }}
+              onChange={(cape, drawn) => {
+                tryOn({
+                  kind: 'set',
+                  recipe: skinRecipe,
+                  texture: skinTexture,
+                  cape,
+                  capeTexture: drawnCapeTexture(
+                    drawn.preview,
+                    drawn.size,
+                    drawn.frames,
+                    drawn.frameMs,
+                  ),
+                  n,
+                  changed: true,
+                  title: tunedVariant.title,
+                });
+              }}
+            />
+          )}
+        </section>
+      );
+    }
+    if (tunedVariant.recipe === undefined) return null;
+    const skinRecipe = active && tried.recipe !== undefined ? tried.recipe : tunedVariant.recipe;
+    return (
+      <Parts
+        n={n}
+        recipe={skinRecipe}
+        onBack={() => {
+          setTuning(null);
+        }}
+        onChange={(recipe, preview) => {
+          tryOn({
+            kind: 'skin',
+            recipe,
+            texture: drawnTexture(preview, recipe.arms === 'slim'),
+            n,
+            changed: true,
+            title: tunedVariant.title,
+          });
+        }}
+      />
+    );
+  };
 
   return (
     <div className={styles.create}>
       <div className={styles.composer}>
         {words !== null && (
           <>
-            <Field label={c.describe} hint={c.describeHint}>
+            <Field label={describeLabel} hint={c.describeHint}>
               {(props) => (
                 <textarea
                   {...props}
@@ -600,6 +1167,7 @@ function Composer({ tried, onTry, start = null, rollFirst = false }: Omit<Props,
                   rows={2}
                   maxLength={DESCRIBE_MAX}
                   dir="auto"
+                  placeholder={describePlaceholder}
                   value={text}
                   onChange={(event) => {
                     setText(event.target.value.slice(0, DESCRIBE_MAX));
@@ -608,7 +1176,7 @@ function Composer({ tried, onTry, start = null, rollFirst = false }: Omit<Props,
               )}
             </Field>
             <div className={styles.chips} role="group" aria-label={c.examplesLabel}>
-              {[c.example1, c.example2, c.example3, c.example4].map((example) => (
+              {examples.map((example) => (
                 <button
                   key={example}
                   type="button"
@@ -625,62 +1193,60 @@ function Composer({ tried, onTry, start = null, rollFirst = false }: Omit<Props,
         )}
         {words !== null && (
           <div className={styles.settings}>
-            {
-              <>
-                <Field label={c.what}>
-                  {(props) => (
-                    <select
-                      {...props}
-                      className={forms.select}
-                      value={what}
-                      onChange={(event) => {
-                        const next = event.target.value;
-                        if (next === 'skin' || next === 'cape' || next === 'set') setWhat(next);
-                      }}
-                    >
-                      <option value="skin">{c.whatSkin}</option>
-                      <option value="cape">{c.whatCape}</option>
-                      <option value="set">{c.whatSet}</option>
-                    </select>
-                  )}
-                </Field>
-                <Field label={c.style}>
-                  {(props) => (
-                    <select
-                      {...props}
-                      className={forms.select}
-                      value={style}
-                      onChange={(event) => {
-                        const next = STYLES.find((x) => x === event.target.value);
-                        setStyle(next ?? '');
-                      }}
-                    >
-                      <option value="">{c.styleAny}</option>
-                      {STYLES.map((item) => (
-                        <option key={item} value={item}>
-                          {t.categories[item]}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </Field>
-              </>
-            }
-            <Field label={c.arms}>
+            <Field label={c.what}>
               {(props) => (
                 <select
                   {...props}
                   className={forms.select}
-                  value={arms}
+                  value={what}
                   onChange={(event) => {
-                    setArms(event.target.value === 'slim' ? 'slim' : 'classic');
+                    const next = event.target.value;
+                    if (next === 'skin' || next === 'cape' || next === 'set') setWhat(next);
                   }}
                 >
-                  <option value="classic">{c.armsClassic}</option>
-                  <option value="slim">{c.armsSlim}</option>
+                  <option value="skin">{c.whatSkin}</option>
+                  <option value="cape">{c.whatCape}</option>
+                  <option value="set">{c.whatSet}</option>
                 </select>
               )}
             </Field>
+            <Field label={c.style}>
+              {(props) => (
+                <select
+                  {...props}
+                  className={forms.select}
+                  value={style}
+                  onChange={(event) => {
+                    const next = STYLES.find((x) => x === event.target.value);
+                    setStyle(next ?? '');
+                  }}
+                >
+                  <option value="">{c.styleAny}</option>
+                  {STYLES.map((item) => (
+                    <option key={item} value={item}>
+                      {t.categories[item]}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
+            {what !== 'cape' && (
+              <Field label={c.arms}>
+                {(props) => (
+                  <select
+                    {...props}
+                    className={forms.select}
+                    value={arms}
+                    onChange={(event) => {
+                      setArms(event.target.value === 'slim' ? 'slim' : 'classic');
+                    }}
+                  >
+                    <option value="classic">{c.armsClassic}</option>
+                    <option value="slim">{c.armsSlim}</option>
+                  </select>
+                )}
+              </Field>
+            )}
             {kit.finish !== null && (
               <>
                 <Field label={c.size}>
@@ -688,10 +1254,13 @@ function Composer({ tried, onTry, start = null, rollFirst = false }: Omit<Props,
                     <select
                       {...props}
                       className={forms.select}
-                      value={finish.size}
+                      value={what === 'cape' ? capeFinish.size : finish.size}
                       onChange={(event) => {
                         const next = SIZES.find((x) => String(x) === event.target.value);
-                        if (next !== undefined) setFinish((was) => ({ ...was, size: next }));
+                        if (next !== undefined) {
+                          setFinish((was) => ({ ...was, size: next }));
+                          setCapeFinish((was) => ({ ...was, size: next }));
+                        }
                       }}
                     >
                       {SIZES.map((size) => (
@@ -702,30 +1271,55 @@ function Composer({ tried, onTry, start = null, rollFirst = false }: Omit<Props,
                     </select>
                   )}
                 </Field>
-                <Field label={c.animation}>
-                  {(props) => (
-                    <select
-                      {...props}
-                      className={forms.select}
-                      value={finish.animation}
-                      onChange={(event) => {
-                        const next = ANIMATIONS.find((x) => x === event.target.value);
-                        if (next !== undefined) setFinish((was) => ({ ...was, animation: next }));
-                      }}
-                    >
-                      {ANIMATIONS.map((a) => (
-                        <option key={a} value={a}>
-                          {c.animations[a]}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </Field>
+                {what !== 'cape' && (
+                  <Field label={what === 'set' ? c.skinAnimation : c.animation}>
+                    {(props) => (
+                      <select
+                        {...props}
+                        className={forms.select}
+                        value={finish.animation}
+                        onChange={(event) => {
+                          const next = ANIMATIONS.find((x) => x === event.target.value);
+                          if (next !== undefined) setFinish((was) => ({ ...was, animation: next }));
+                        }}
+                      >
+                        {ANIMATIONS.map((a) => (
+                          <option key={a} value={a}>
+                            {c.animations[a]}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </Field>
+                )}
+                {what !== 'skin' && capeKit !== null && (
+                  <Field label={what === 'set' ? c.capeAnimation : c.animation}>
+                    {(props) => (
+                      <select
+                        {...props}
+                        className={forms.select}
+                        value={capeFinish.animation}
+                        onChange={(event) => {
+                          const next = CAPE_ANIMATIONS.find((x) => x === event.target.value);
+                          if (next !== undefined) {
+                            setCapeFinish((was) => ({ ...was, animation: next }));
+                          }
+                        }}
+                      >
+                        {CAPE_ANIMATIONS.map((a) => (
+                          <option key={a} value={a}>
+                            {c.capeAnimations[a]}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </Field>
+                )}
               </>
             )}
           </div>
         )}
-        {kit.finish !== null && !plain(finish) && <p className={styles.hint}>{c.modOnly}</p>}
+        {modHint !== null && <p className={styles.hint}>{modHint}</p>}
         {words !== null && (
           <>
             <div className={styles.composerRow}>
@@ -841,22 +1435,7 @@ function Composer({ tried, onTry, start = null, rollFirst = false }: Omit<Props,
         )}
       </div>
       {tunedVariant !== undefined && tunedIndex !== null ? (
-        <Parts
-          n={tunedIndex + 1}
-          recipe={tried !== null && tried.n === tunedIndex + 1 ? tried.recipe : tunedVariant.recipe}
-          onBack={() => {
-            setTuning(null);
-          }}
-          onChange={(recipe, preview) => {
-            tryOn({
-              recipe,
-              texture: drawnTexture(preview, recipe.arms === 'slim'),
-              n: tunedIndex + 1,
-              changed: true,
-              title: tunedVariant.title,
-            });
-          }}
-        />
+        renderTuned()
       ) : (
         <section className={styles.create} aria-labelledby={resultsId}>
           <div className={styles.resultsHead}>
@@ -866,24 +1445,35 @@ function Composer({ tried, onTry, start = null, rollFirst = false }: Omit<Props,
             )}
           </div>
           {variants.length === 0 ? (
-            <p className={styles.hint}>{words === null ? c.emptyNoWords : c.empty}</p>
+            <p className={styles.hint}>{emptyText}</p>
           ) : (
             <ul className={styles.variants}>
               {variants.map((variant, i) => {
                 const n = i + 1;
                 const on = tried !== null && tried.n === n;
-                const shown =
-                  on && tried.finish !== undefined
-                    ? tried.texture
-                    : on && tried.changed
-                      ? drawnTexture(tried.texture.src, tried.texture.slim)
-                      : drawnTexture(variant.preview, variant.slim);
+                const skinShown =
+                  variant.preview !== undefined
+                    ? on &&
+                      tried.texture !== undefined &&
+                      (tried.finish !== undefined || tried.changed)
+                      ? tried.texture
+                      : drawnTexture(variant.preview, variant.slim ?? false)
+                    : null;
+                const capeShown =
+                  variant.capePreview !== undefined
+                    ? on &&
+                      tried.capeTexture !== undefined &&
+                      (tried.capeFinish !== undefined || tried.changed)
+                      ? tried.capeTexture
+                      : drawnCapeTexture(
+                          variant.capePreview,
+                          variant.capeSize ?? 64,
+                          variant.capeFrames ?? 1,
+                          variant.capeFrameMs ?? [],
+                        )
+                    : null;
                 return (
-                  <li
-                    key={`${String(n)}-${String(variant.recipe.seed)}`}
-                    className={styles.variant}
-                    data-tried={on}
-                  >
+                  <li key={variantKey(variant, i)} className={styles.variant} data-tried={on}>
                     <button
                       type="button"
                       className={styles.cardTry}
@@ -895,7 +1485,18 @@ function Composer({ tried, onTry, start = null, rollFirst = false }: Omit<Props,
                       }}
                     >
                       <span className={styles.cardPicture} aria-hidden="true">
-                        <SkinPreview label={c.variant({ n })} {...shown} />
+                        {variant.kind === 'set' && skinShown !== null && capeShown !== null ? (
+                          <span className={styles.setCardPreview}>
+                            <SkinPreview label={c.variant({ n })} {...skinShown} />
+                            <span className={styles.setCardCape}>
+                              <SkinPreview label="" {...capeShown} small />
+                            </span>
+                          </span>
+                        ) : variant.kind === 'cape' && capeShown !== null ? (
+                          <SkinPreview label={c.variant({ n })} {...capeShown} />
+                        ) : skinShown !== null ? (
+                          <SkinPreview label={c.variant({ n })} {...skinShown} />
+                        ) : null}
                       </span>
                       {on && <span className={styles.wornTag}>{t.tryingTag}</span>}
                     </button>
@@ -926,12 +1527,25 @@ function Composer({ tried, onTry, start = null, rollFirst = false }: Omit<Props,
                         size="small"
                         onClick={() => {
                           if (!on) tryVariant(variant, n);
+                          setPartTarget('skin');
                           setTuning(i);
                         }}
                       >
                         <Icon name="sliders" size={16} />
                         {c.parts}
                       </Button>
+                      {variant.kind === 'skin' && capeKit !== null && (
+                        <Button
+                          size="small"
+                          aria-disabled={working || undefined}
+                          onClick={() => {
+                            void matchCape(i);
+                          }}
+                        >
+                          <Icon name="sparkles" size={16} />
+                          {c.matchCape}
+                        </Button>
+                      )}
                     </div>
                   </li>
                 );
@@ -941,29 +1555,43 @@ function Composer({ tried, onTry, start = null, rollFirst = false }: Omit<Props,
           {earlier.length > 0 && (
             <div className={styles.earlier}>
               <h4>{c.earlier}</h4>
-              {earlier.map((set, k) => (
-                <ul key={`${String(k)}-${String(set[0]?.recipe.seed ?? 0)}`}>
-                  {set.map((variant, i) => (
-                    <li key={`${String(i)}-${String(variant.recipe.seed)}`}>
-                      <button
-                        type="button"
-                        className={styles.earlierTry}
-                        aria-label={c.earlierPick({ n: i + 1 })}
-                        title={c.earlierPick({ n: i + 1 })}
-                        onClick={() => {
-                          restore(k, i);
-                        }}
-                      >
-                        <SkinPreview
-                          label=""
-                          {...drawnTexture(variant.preview, variant.slim)}
-                          small
-                        />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ))}
+              {earlier.map((set, k) => {
+                const head = set[0];
+                const setKey =
+                  head !== undefined ? `${String(k)}-${variantKey(head, 0)}` : String(k);
+                return (
+                  <ul key={setKey}>
+                    {set.map((variant, i) => {
+                      const previewTex =
+                        variant.kind === 'cape' && variant.capePreview !== undefined
+                          ? drawnCapeTexture(
+                              variant.capePreview,
+                              variant.capeSize ?? 64,
+                              variant.capeFrames ?? 1,
+                              variant.capeFrameMs ?? [],
+                            )
+                          : variant.preview !== undefined
+                            ? drawnTexture(variant.preview, variant.slim ?? false)
+                            : null;
+                      return (
+                        <li key={variantKey(variant, i)}>
+                          <button
+                            type="button"
+                            className={styles.earlierTry}
+                            aria-label={c.earlierPick({ n: i + 1 })}
+                            title={c.earlierPick({ n: i + 1 })}
+                            onClick={() => {
+                              restore(k, i);
+                            }}
+                          >
+                            {previewTex !== null && <SkinPreview label="" {...previewTex} small />}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                );
+              })}
             </div>
           )}
         </section>
@@ -986,11 +1614,13 @@ function Parts({
   recipe,
   onBack,
   onChange,
+  embedded = false,
 }: {
   n: number;
   recipe: SkinRecipe;
   onBack: () => void;
   onChange: (recipe: SkinRecipe, preview: string) => void;
+  embedded?: boolean;
 }) {
   const kit = useCreateKit();
   const c = kit.texts.create;
@@ -1044,42 +1674,37 @@ function Parts({
       .catch(() => undefined);
   };
 
-  return (
-    <section className={styles.create} aria-labelledby={titleId}>
-      <div className={styles.partsHead}>
-        <Button variant="ghost" size="small" onClick={onBack}>
-          <Icon name="back" size={16} className={styles.mirror} />
-          {c.back}
-        </Button>
-        <h3 id={titleId}>{c.partsTitle({ n })}</h3>
-        <span className={[styles.partsTools, styles.pushEnd].join(' ')}>
-          <Button
-            variant="ghost"
-            size="small"
-            disabled={past.length === 0}
-            aria-label={c.undo}
-            title={c.undo}
-            onClick={() => {
-              step(true);
-            }}
-          >
-            <Icon name="undo" size={16} className={styles.mirror} />
-          </Button>
-          <Button
-            variant="ghost"
-            size="small"
-            disabled={ahead.length === 0}
-            aria-label={c.redo}
-            title={c.redo}
-            onClick={() => {
-              step(false);
-            }}
-          >
-            <Icon name="redo" size={16} className={styles.mirror} />
-          </Button>
-        </span>
-      </div>
-      <p className={styles.hint}>{c.partsHint}</p>
+  const tools = (
+    <span className={[styles.partsTools, styles.pushEnd].join(' ')}>
+      <Button
+        variant="ghost"
+        size="small"
+        disabled={past.length === 0}
+        aria-label={c.undo}
+        title={c.undo}
+        onClick={() => {
+          step(true);
+        }}
+      >
+        <Icon name="undo" size={16} className={styles.mirror} />
+      </Button>
+      <Button
+        variant="ghost"
+        size="small"
+        disabled={ahead.length === 0}
+        aria-label={c.redo}
+        title={c.redo}
+        onClick={() => {
+          step(false);
+        }}
+      >
+        <Icon name="redo" size={16} className={styles.mirror} />
+      </Button>
+    </span>
+  );
+
+  const body = (
+    <>
       <Segmented
         label={c.sectionsLabel}
         options={SECTIONS.map((x) => ({ value: x.key, label: c.sections[x.key] }))}
@@ -1140,6 +1765,30 @@ function Parts({
           {(refused === 'arms' || refused === 'style') && <p className={styles.hint}>{c.notFit}</p>}
         </>
       )}
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <div className={styles.create}>
+        <div className={styles.composerRow}>{tools}</div>
+        {body}
+      </div>
+    );
+  }
+
+  return (
+    <section className={styles.create} aria-labelledby={titleId}>
+      <div className={styles.partsHead}>
+        <Button variant="ghost" size="small" onClick={onBack}>
+          <Icon name="back" size={16} className={styles.mirror} />
+          {c.back}
+        </Button>
+        <h3 id={titleId}>{c.partsTitle({ n })}</h3>
+        {tools}
+      </div>
+      <p className={styles.hint}>{c.partsHint}</p>
+      {body}
     </section>
   );
 }

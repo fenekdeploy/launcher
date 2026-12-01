@@ -3,6 +3,7 @@ import { Icon, type IconName } from '../../components/Icon';
 import { Loading } from '../../components/Loading';
 import { Screen } from '../../components/Screen';
 import type { AppSnapshot } from '../../lib/contracts';
+import { onPhone } from '../../lib/phone';
 import { strings } from '../../lib/strings';
 import { LauncherSignIn } from '../accounts/LauncherSignIn';
 import { ASPECT } from '../feed/mosaic';
@@ -36,6 +37,9 @@ export function WorldsSignedOut({ snapshot }: { snapshot: AppSnapshot }) {
   }, [network]);
   const { ads, state } = useServerAdsState('worlds', ADS_SHOWN, returns);
   const offline = ads.length === 0 && (network === 'offline' || state === 'failed');
+  // A phone has no room to spare: the servers' column shows only with servers in it
+  // the computer keeps its place for them.
+  const servers = !onPhone() || ads.length > 0;
   const ownId = useId();
   const serversId = useId();
   const moreId = useId();
@@ -49,7 +53,7 @@ export function WorldsSignedOut({ snapshot }: { snapshot: AppSnapshot }) {
       <div className={styles.firstRun}>
         {/* The servers' column is there from the start, so the own world's never
             narrows when they come. */}
-        <div className={[styles.paths, styles.pathsTwo].join(' ')}>
+        <div className={[styles.paths, servers && styles.pathsTwo].filter(Boolean).join(' ')}>
           <section className={styles.ownPath} aria-labelledby={ownId}>
             <div className={styles.ownPicture}>
               <WorldsHero cover className={styles.ownArt} />
@@ -63,49 +67,51 @@ export function WorldsSignedOut({ snapshot }: { snapshot: AppSnapshot }) {
               <LauncherSignIn account={account} />
             </div>
           </section>
-          <section className={styles.serverPath} aria-labelledby={serversId}>
-            <h3 id={serversId} className={styles.pathTitle}>
-              {t.serversTitle}
-            </h3>
-            <p className={styles.pathText}>{t.serversText}</p>
-            {/* The servers' place keeps one height while they come, fail or are not
+          {servers && (
+            <section className={styles.serverPath} aria-labelledby={serversId}>
+              <h3 id={serversId} className={styles.pathTitle}>
+                {t.serversTitle}
+              </h3>
+              <p className={styles.pathText}>{t.serversText}</p>
+              {/* The servers' place keeps one height while they come, fail or are not
                 there: shapes of the tiles hold it, and the words sit over them.
 */}
-            {ads.length > 0 ? (
-              <div className={styles.pathAds}>
-                {ads.map((ad) => (
-                  <ServerAdTile key={ad.id} ad={ad} snapshot={snapshot} />
-                ))}
-              </div>
-            ) : (
-              <div className={styles.pathWaiting}>
-                <div className={styles.pathAds} aria-hidden="true">
-                  {Array.from({ length: ADS_SHOWN }, (_, index) => (
-                    <div key={index} className={styles.ghostTile}>
-                      <div className={styles.ghostMedia} style={{ aspectRatio: ASPECT.wide }} />
-                      <div className={styles.ghostWords} />
-                    </div>
+              {ads.length > 0 ? (
+                <div className={styles.pathAds}>
+                  {ads.map((ad) => (
+                    <ServerAdTile key={ad.id} ad={ad} snapshot={snapshot} />
                   ))}
                 </div>
-                {offline ? (
-                  <div className={[styles.pathOver, styles.pathOffline].join(' ')}>
-                    <span className={styles.pathOfflineIcon} aria-hidden="true">
-                      <Icon name="offline" size={24} />
-                    </span>
-                    <span className={styles.pathOfflineTitle}>{t.serversOfflineTitle}</span>
-                    <span className={styles.pathOfflineText}>{t.serversOfflineText}</span>
+              ) : (
+                <div className={styles.pathWaiting}>
+                  <div className={styles.pathAds} aria-hidden="true">
+                    {Array.from({ length: ADS_SHOWN }, (_, index) => (
+                      <div key={index} className={styles.ghostTile}>
+                        <div className={styles.ghostMedia} style={{ aspectRatio: ASPECT.wide }} />
+                        <div className={styles.ghostWords} />
+                      </div>
+                    ))}
                   </div>
-                ) : state === 'loading' ? (
-                  <Loading label={t.serversLoading} className={styles.pathOver} />
-                ) : (
-                  <div className={[styles.pathOver, styles.pathOffline].join(' ')}>
-                    <p className={styles.pathOfflineText}>{t.serversNone}</p>
-                  </div>
-                )}
-              </div>
-            )}
-            {/* Unseen without the servers, so its line stays taken. */}
-          </section>
+                  {offline ? (
+                    <div className={[styles.pathOver, styles.pathOffline].join(' ')}>
+                      <span className={styles.pathOfflineIcon} aria-hidden="true">
+                        <Icon name="offline" size={24} />
+                      </span>
+                      <span className={styles.pathOfflineTitle}>{t.serversOfflineTitle}</span>
+                      <span className={styles.pathOfflineText}>{t.serversOfflineText}</span>
+                    </div>
+                  ) : state === 'loading' ? (
+                    <Loading label={t.serversLoading} className={styles.pathOver} />
+                  ) : (
+                    <div className={[styles.pathOver, styles.pathOffline].join(' ')}>
+                      <p className={styles.pathOfflineText}>{t.serversNone}</p>
+                    </div>
+                  )}
+                </div>
+              )}
+              {/* Unseen without the servers, so its line stays taken. */}
+            </section>
+          )}
         </div>
         <section className={styles.opens} aria-labelledby={moreId}>
           <h3 id={moreId} className={styles.opensTitle}>

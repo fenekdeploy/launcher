@@ -19,7 +19,6 @@ import { Devices } from './Devices';
 import { ImportWorld } from './ImportWorld';
 import { JoinByCode } from './JoinByCode';
 import { FriendsNow } from './FriendsNow';
-import { RelayOnly } from './RelayOnly';
 import { RoomPage } from './RoomPage';
 import { RoomRow } from './RoomRow';
 import { SinglePlayerWorlds } from './SinglePlayerWorlds';
@@ -355,7 +354,6 @@ export function WorldsView({
         <div className={styles.column}>
           {rooms !== null && rooms.length > 0 && <WorldsActivity rooms={rooms} />}
           <WorldsAd snapshot={snapshot} refreshes={refreshes} />
-          <RelayOnly settings={snapshot.settings} />
         </div>
       </div>
       {dialog?.kind === 'create' && (

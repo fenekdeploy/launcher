@@ -349,7 +349,7 @@ a {
 .boot-chips span {
   width: 5rem;
   height: 1.75rem;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   background: var(--color-border-soft);
 }
 

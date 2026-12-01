@@ -109,6 +109,9 @@ import {
   type McFriendsAction,
   type McFriendsView,
   type SyncParts,
+  type SyncCloudProvider,
+  type SyncMoveStep,
+  type SyncTransfer,
   type SyncView,
   SHOT_PROBLEMS,
   type ShotFetched,
@@ -133,6 +136,9 @@ import {
   type SkinCreateState,
   type SkinRecipe,
   type SkinWords,
+  type CapeFinish,
+  type CapeRecipe,
+  type DrawnCape,
   type DrawnSkin,
   type FinishedSkin,
   type SkinFinish,
@@ -1113,11 +1119,18 @@ export const ipc = {
   syncForgetDevice: (device: string): Promise<SyncView> =>
     invoke<SyncView>('sync_forget_device', { device }),
   /** Ends once the player signed in in the browser, cancelled, or the wait ran out. */
-  syncCloudConnect: (provider: 'onedrive'): Promise<SyncView> =>
+  syncCloudConnect: (provider: SyncCloudProvider): Promise<SyncView> =>
     invoke<SyncView>('sync_cloud_connect', { provider }),
   syncCloudReopen: (): Promise<boolean> => invoke<boolean>('sync_cloud_reopen'),
   syncCloudCancel: (): Promise<void> => invoke('sync_cloud_cancel'),
   syncCloudDisconnect: (): Promise<SyncView> => invoke<SyncView>('sync_cloud_disconnect'),
+  /** Keeps a world on this device only, or lets it sync again. */
+  syncWorldKeepHere: (instanceId: string, folder: string, keep: boolean): Promise<void> =>
+    invoke('sync_world_keep_here', { instanceId, folder, keep }),
+  /** Brings one of the account's worlds from the cloud to this device now. */
+  syncWorldBring: (key: string): Promise<SyncView> => invoke<SyncView>('sync_world_bring', { key }),
+  /** Moves the account's worlds from the other cloud into the one connected here. */
+  syncCloudMove: (): Promise<SyncView> => invoke<SyncView>('sync_cloud_move'),
   // Friends and chats. These reject with a FriendsProblem string;
   // `friendsProblem` reads it.
   friendsState: (): Promise<FriendsView> => invoke<FriendsView>('friends_state'),
@@ -1289,6 +1302,28 @@ export const ipc = {
   /** A recipe drawn at the size and with the animation picked, for the fitting room. */
   skinsCreateFinish: (recipe: SkinRecipe, finish: SkinFinish): Promise<FinishedSkin> =>
     invoke<FinishedSkin>('skins_create_finish', { recipe, finish }),
+  /** Four random cape recipes, made here without a model. */
+  skinsCreateCapeRandom: (): Promise<CapeRecipe[]> =>
+    invoke<CapeRecipe[]>('skins_create_cape_random'),
+  /** Four cape recipes like this one ("Similar"). */
+  skinsCreateCapeSimilar: (recipe: CapeRecipe): Promise<CapeRecipe[]> =>
+    invoke<CapeRecipe[]>('skins_create_cape_similar', { recipe }),
+  /** A cape matched to a skin recipe's palette and motif. */
+  skinsCreateCapeForSkin: (recipe: SkinRecipe): Promise<CapeRecipe> =>
+    invoke<CapeRecipe>('skins_create_cape_for_skin', { recipe }),
+  /** A cape recipe drawn here at its optional size and animation. */
+  skinsCreateCapeDraw: (recipe: CapeRecipe, finish: CapeFinish | null = null): Promise<DrawnCape> =>
+    invoke<DrawnCape>('skins_create_cape_draw', { recipe, finish }),
+  /** Every choice of a cape part, each drawn static into the recipe ("By parts"). */
+  skinsCreateCapeChoices: (recipe: CapeRecipe, field: string): Promise<SkinPartChoice[]> =>
+    invoke<SkinPartChoice[]>('skins_create_cape_choices', { recipe, field }),
+  /** A cape recipe drawn and kept as the picked cape, to wear or keep as an upload. */
+  skinsCreateCapeTake: (
+    recipe: CapeRecipe,
+    title: string,
+    finish: CapeFinish | null = null,
+  ): Promise<PickedTexture> =>
+    invoke<PickedTexture>('skins_create_cape_take', { recipe, title, finish }),
   /** Saves a picture of the character (a PNG in base64) where the player chooses;
    * the file's name, or null if the dialog was closed. */
   skinsSavePicture: (
@@ -2420,6 +2455,16 @@ export function monitorProblem(error: unknown): MonitorProblem {
 /** Sync's view changed. */
 export function onSyncState(handler: (view: SyncView) => void): () => void {
   return listenTo('account-sync://state', handler);
+}
+
+/** A move of the worlds between clouds went a step further. */
+export function onSyncMove(handler: (step: SyncMoveStep) => void): () => void {
+  return listenTo('account-sync://move', handler);
+}
+
+/** A world goes to or comes from the cloud; `null` once none does. */
+export function onSyncTransfer(handler: (transfer: SyncTransfer | null) => void): () => void {
+  return listenTo('account-sync://transfer', handler);
 }
 
 /** Minecraft's own friends changed. */

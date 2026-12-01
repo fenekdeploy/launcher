@@ -42,24 +42,36 @@ pub enum Origin {
     Datapack,
 }
 
-/// A zip or a folder, read through bounds.
+/// A zip or a folder, read through bounds. A folder keeps the folder two above
+/// it and the way from there: each of its files is opened from there down.
 pub enum Source {
     Zip(zip::ZipArchive<fs::File>),
-    Folder(PathBuf),
+    Folder { base: PathBuf, relative: PathBuf },
+}
+
+/// The folder two above `path` (a game's or a world's folder, for a mod jar in
+/// `mods/` or a datapack in `datapacks/`) and the way from there to `path`.
+fn from_above(path: &Path) -> Option<(PathBuf, PathBuf)> {
+    let base = path.parent()?.parent()?;
+    Some((
+        base.to_path_buf(),
+        path.strip_prefix(base).ok()?.to_path_buf(),
+    ))
 }
 
 impl Source {
-    /// Opens a jar, a zip or a folder; none for a link, a junk zip or one with
-    /// too many entries.
+    /// Opens a jar, a zip or a folder; none for a link, a pipe, a junk zip or one
+    /// with too many entries. A jar or zip is opened once from the folder two above
+    /// it down, through no link and never waiting on a pipe, and read from
+    /// that handle.
     pub fn open(path: &Path) -> Option<Source> {
+        let (base, relative) = from_above(path)?;
         let meta = fs::symlink_metadata(path).ok()?;
         if meta.is_dir() {
-            return Some(Source::Folder(path.to_path_buf()));
+            return Some(Source::Folder { base, relative });
         }
-        if !meta.is_file() {
-            return None;
-        }
-        let zip = zip::ZipArchive::new(fs::File::open(path).ok()?).ok()?;
+        let file = crate::storage::plain::open(&base, &relative).ok()??;
+        let zip = zip::ZipArchive::new(file).ok()?;
         (zip.len() <= MAX_ENTRIES).then_some(Source::Zip(zip))
     }
 
@@ -72,7 +84,8 @@ impl Source {
                 .filter(|n| prefixes.iter().any(|p| n.starts_with(p)) && !n.ends_with('/'))
                 .map(std::borrow::Cow::into_owned)
                 .collect(),
-            Source::Folder(root) => {
+            Source::Folder { base, relative } => {
+                let root = base.join(relative);
                 let mut out = Vec::new();
                 let mut seen = 0usize;
                 // `data/` is the only folder looked into.
@@ -123,17 +136,14 @@ impl Source {
                 }
                 entry.take(most + 1).read_to_end(&mut bytes).ok()?;
             }
-            Source::Folder(root) => {
-                let path = root.join(name);
-                let meta = fs::symlink_metadata(&path).ok()?;
-                if !meta.is_file() || meta.len() > most {
+            Source::Folder { base, relative } => {
+                // From the folder above down, never through a link swapped in on
+                // the way or for the file, never waiting on a pipe.
+                let file = crate::storage::plain::open(base, &relative.join(name)).ok()??;
+                if file.metadata().ok()?.len() > most {
                     return None;
                 }
-                fs::File::open(path)
-                    .ok()?
-                    .take(most + 1)
-                    .read_to_end(&mut bytes)
-                    .ok()?;
+                bytes = crate::storage::plain::read_start(file, most + 1).ok()?;
             }
         }
         (bytes.len() as u64 <= most).then_some(bytes)

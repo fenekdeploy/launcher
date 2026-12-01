@@ -39,14 +39,18 @@ public final class DoorHooks {
      * and the screenshot line gets its words.
      */
     public static Component shot(Component message, Object into) {
+        // The words first: the game's own screenshot line then passes the safe chat as it is.
         try {
-            message = SafeLine.system(message);
-            if (!chat || !click || !(into instanceof ChatComponent)) {
-                return message;
+            if (chat && click && into instanceof ChatComponent) {
+                Shots.hooked();
+                ChatComponent target = (ChatComponent) into;
+                message = ShotLine.line(message, target::addMessage);
             }
-            Shots.hooked();
-            ChatComponent target = (ChatComponent) into;
-            return ShotLine.line(message, target::addMessage);
+        } catch (LinkageError e) {
+            // No words, then; the line still goes through the safe chat.
+        }
+        try {
+            return SafeLine.system(message);
         } catch (LinkageError e) {
             return message;
         }

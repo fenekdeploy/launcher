@@ -58,8 +58,8 @@
 
 .source {
   padding: 0 var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
+  border: 0;
+  border-radius: var(--radius-xs);
   background: var(--color-neutral-bg);
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);

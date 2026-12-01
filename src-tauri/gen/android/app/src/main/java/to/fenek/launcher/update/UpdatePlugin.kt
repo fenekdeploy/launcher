@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
+import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -20,6 +21,8 @@ import java.io.File
 class InstallArgs {
   // The checked APK: updates/launcher-<version>.apk in the app's own storage.
   var path: String = ""
+  // Opens Android's page for allowing installs when the launcher may not install yet.
+  var ask: Boolean = false
 }
 
 // Launcher updates on a phone (stage 8, src-tauri/src/update/phone.rs). The core
@@ -36,12 +39,14 @@ class UpdatePlugin(private val activity: Activity) : Plugin(activity) {
       val args = invoke.parseArgs(InstallArgs::class.java)
       val context = activity.applicationContext
       val apk = ownApk(context, args.path)
-      // The first time, Android's page for allowing installs from the launcher; the player
-      // comes back and presses Install again.
+      // The first time the launcher may not install apps: the player is shown how to allow
+      // it, then (ask) Android's page for that opens; the core goes on when they come back.
       if (!context.packageManager.canRequestPackageInstalls()) {
-        val allow =
-          Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
-        activity.runOnUiThread { activity.startActivity(allow) }
+        if (args.ask) {
+          val allow =
+            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
+          activity.runOnUiThread { activity.startActivity(allow) }
+        }
         invoke.resolve(JSObject().put("installing", false))
         return
       }
@@ -72,6 +77,13 @@ class UpdatePlugin(private val activity: Activity) : Plugin(activity) {
     } catch (e: Exception) {
       invoke.reject(e.javaClass.simpleName)
     }
+  }
+
+  // Mobile data or a hotspot: the core then downloads an update only on a press.
+  @Command
+  fun metered(invoke: Invoke) {
+    val connectivity = activity.getSystemService(ConnectivityManager::class.java)
+    invoke.resolve(JSObject().put("metered", connectivity?.isActiveNetworkMetered ?: false))
   }
 
   companion object {

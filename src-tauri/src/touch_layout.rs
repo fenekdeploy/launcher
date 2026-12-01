@@ -305,14 +305,7 @@ mod tests {
     #[test]
     fn a_pipe_in_the_file_place_does_not_hold_the_read() {
         let dir = tempfile::tempdir().unwrap();
-        rustix::fs::mknodat(
-            rustix::fs::CWD,
-            dir.path().join(FILE),
-            rustix::fs::FileType::Fifo,
-            rustix::fs::Mode::from_raw_mode(0o600),
-            0,
-        )
-        .unwrap();
+        crate::test_script::fifo(dir.path().join(FILE));
         assert_eq!(read(dir.path()).state, TouchState::Broken);
         assert!(crate::storage::plain::read_small(dir.path(), Path::new(FILE), 64).is_err());
     }

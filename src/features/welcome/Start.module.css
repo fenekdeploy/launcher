@@ -24,16 +24,7 @@
 
 .bar {
   flex: 0 0 8rem;
-  block-size: 0.375rem;
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-sunken);
-}
-
-.bar > span {
-  display: block;
-  block-size: 100%;
-  background: var(--color-accent);
+  inline-size: 8rem;
 }
 
 .count {

@@ -1515,7 +1515,74 @@
           "redo": "Refă",
           "shade": "Saturație și luminozitate",
           "hue": "Nuanță",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Descrie în detaliu hainele, coafura și accesoriile — așa skinul va ieși cum ți-l dorești.",
+          "describeCape": "Descrie pelerina în cuvinte",
+          "describeCapePlaceholder": "Spune ce culori, emblemă sau atmosferă îți dorești — detaliile clare fac pelerina să iasă în evidență.",
+          "describeSet": "Descrie skinul și pelerina în cuvinte",
+          "describeSetPlaceholder": "Descrie ținuta, culorile și o emblemă potrivită pentru pelerină, ca să obții un set în același stil.",
+          "capeExample1": "cer de miezul nopții cu o semilună aurie",
+          "capeExample2": "stindard stacojiu de cavaler, cu o sabie",
+          "capeExample3": "pelerină albastră ca gheața, cu un fulg de nea",
+          "capeExample4": "pelerină întunecată cu valuri de neon",
+          "setExample1": "cavaler de smarald cu un scut pe pelerină",
+          "setExample2": "mag al stelelor cu o pelerină albastru-închis",
+          "setExample3": "vulpe pădurar în culori de toamnă, cu o frunză pe pelerină",
+          "setExample4": "pilot cibernetic în alb și auriu",
+          "skinAnimation": "Animație skin",
+          "capeAnimation": "Animație pelerină",
+          "capeAnimations": {
+            "none": "Fără",
+            "twinkle": "Sclipire",
+            "shine": "Luciu",
+            "flame": "Flacără",
+            "wave": "Val",
+            "pulse": "Pulsație"
+          },
+          "modOnlyCape": "Jucătorii cu modul Launcherului văd pelerina în HD și animată. Ceilalți o văd la rezoluția 64, fără animație.",
+          "modOnlySet": "Jucătorii cu modul Launcherului văd skinul și pelerina în HD și animate. Ceilalți le văd la rezoluția 64, fără animație.",
+          "emptyCape": "Descrie o pelerină sau apasă „Aleatoriu”, iar variantele vor apărea aici.",
+          "emptySet": "Descrie un skin și o pelerină sau apasă „Aleatoriu”, iar seturile asortate vor apărea aici.",
+          "matchCape": "Asortează o pelerină",
+          "partTarget": "Editezi",
+          "tryingCapeText": "Salvează pelerina ca s-o păstrezi sau poart-o direct. În ambele cazuri, pelerina va fi încărcată.",
+          "tryingSetText": "Salvează skinul și pelerina ca set sau poartă-le direct. În ambele cazuri, vor fi încărcate amândouă.",
+          "defaultCapeName": "Pelerina mea",
+          "defaultSetName": "Setul meu",
+          "capeSections": {
+            "cloth": "Țesătură",
+            "emblem": "Emblemă",
+            "finish": "Finisaj"
+          },
+          "capeGroups": {
+            "background": "Model",
+            "layer0": "Prima formă",
+            "layer1": "A doua formă",
+            "emblem": "Emblemă",
+            "place": "Poziție",
+            "border": "Chenar",
+            "light": "Umbrire",
+            "outline": "Contur emblemă"
+          },
+          "capeColors": {
+            "main": "Țesătură",
+            "second": "Model",
+            "trim": "Chenar",
+            "mark": "Emblemă"
+          },
+          "capePlaces": {
+            "top": "Sus",
+            "middle": "Centru",
+            "bottom": "Jos"
+          },
+          "capeLights": {
+            "0": "Fără",
+            "1": "Discretă",
+            "2": "Moderată",
+            "3": "Intensă"
+          },
+          "capeOutlineOn": "Activat",
+          "capeOutlineOff": "Dezactivat"
         },
         "editor": {
           "title": "Editor de skinuri",
@@ -1690,7 +1757,7 @@
           "worn": "Porți acest skin în Minecraft. Îl văd toți jucătorii pe orice server.",
           "wornOn": "Porți acest skin în Minecraft pe contul {name}. Îl văd toți jucătorii pe orice server.",
           "wornEverywhere": "Porți acest skin în Launcher și în Minecraft.",
-          "smaller": "Minecraft folosește skinuri de 64 × 64, așa că acolo va fi trimisă o copie a primului cadru.",
+          "smaller": "Minecraft acceptă doar skinuri de 64 × 64, așa că acolo va fi trimisă o copie micșorată a primului cadru.",
           "account": "Cont Microsoft",
           "skin": "Skin",
           "now": "Acum în Minecraft",
@@ -1934,7 +2001,6 @@
         "create": "Creează și descarcă",
         "creating": "Se creează…",
         "allSettings": "Toate setările",
-        "quickTitle": "Sau fără setări",
         "latest": "Minecraft {version}",
         "latestText": "Cea mai nouă versiune stabilă, fără moduri",
         "play": "Joacă",
@@ -2329,7 +2395,9 @@
           "elsewhere": "Joacă în altă instalare",
           "delete": "Șterge",
           "rename": "Redenumește",
-          "datapacks": "Pachete de date"
+          "datapacks": "Pachete de date",
+          "syncOff": "Păstrează doar pe acest dispozitiv",
+          "syncOn": "Sincronizează din nou"
         },
         "copyName": "{name} (copie)",
         "copied": "Copia „{name}” este gata.",
@@ -2431,7 +2499,17 @@
             "fireSpread": "Focul se răspândește",
             "immediateRespawn": "Reapariție instantanee"
           }
-        }
+        },
+        "sync": {
+          "cloud": "în cloud",
+          "sending": "se trimite",
+          "waiting": "în așteptarea trimiterii",
+          "hereOnly": "doar pe acest dispozitiv",
+          "copy": "copie de pe {device}",
+          "copyElsewhere": "copie de pe alt dispozitiv"
+        },
+        "syncOff": "„{name}” rămâne doar pe acest dispozitiv. Copia din cloud rămâne acolo.",
+        "syncOn": "„{name}” se sincronizează din nou."
       },
       "graphicsByPack": "Stabilit de autorul modpackului",
       "addNote": "Adaugă o notiță",
@@ -3082,8 +3160,8 @@
       "addBody": "În biblioteca Steam, la „Non-Steam”, va apărea o dală cu o copertă. De acolo pornești direct jocul, iar când închizi jocul, se închide și Launcherul.",
       "addLauncherBody": "În biblioteca Steam, la „Non-Steam”, va apărea o dală cu o copertă. De acolo deschizi Launcherul, pe care îl poți controla cu un controler.",
       "removeBody": "Se elimină doar dala și coperta ei. Instalarea rămâne.",
-      "steamOpen": "Steam este deschis. Pentru a salva lista, Steam se va închide câteva secunde, apoi se va redeschide automat.",
-      "steamOpenMac": "Închide mai întâi Steam: cât timp este deschis, își rescrie propria listă.",
+      "steamOpen": "Steam va reporni rapid pentru a actualiza biblioteca.",
+      "steamOpenMac": "Închide mai întâi Steam, altfel modificarea nu se va salva.",
       "closeAndAdd": "Închide Steam și adaugă",
       "closeAndRemove": "Închide Steam și elimină",
       "working": "Se adaugă…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "Apare la primul raport",
       "newInstallId": "Creează un ID nou",
       "newInstallIdHint": "Acest ID aleatoriu leagă rapoartele de pe același calculator. Cu un ID nou, rapoartele tale o iau de la zero.",
+      "worldsRelayOnly": "Conectare doar prin releu",
+      "worldsRelayOnlyHint": "Ceilalți jucători nu vor afla adresa calculatorului tău. Releul (serverul nostru) vede adresele ambelor calculatoare și volumul de date transferate, dar nu și ce se întâmplă în joc, deoarece datele jocului sunt criptate. Este posibil să ai mai mult lag. Setarea se aplică data viitoare când deschizi o lume sau te conectezi la una.",
       "discordTitle": "Stare pe Discord",
       "discord": "Arată jocul pe Discord",
       "discordHint": "Cât timp te joci, prietenii de pe Discord văd versiunea Minecraft, de cât timp te joci și un buton „Descarcă Launcherul”. Discord primește aceste date direct de pe calculatorul tău, deci nu se trimite nimic către serverele noastre.",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "Setări de confidențialitate"
       },
       "discordAdvancement": "Arată ultimul progres",
-      "discordAdvancementHint": "Timp de 10 minute după ce obții un progres, sub joc apare în starea ta un rând precum „Ultimul: Diamante!”."
+      "discordAdvancementHint": "Timp de 10 minute după ce obții un progres, sub joc apare în starea ta un rând precum „Ultimul: Diamante!”.",
+      "worldsTitle": "Lumi cu prietenii"
     },
     "storage": {
       "issuesTitle": "Notificări despre stocare"
@@ -5371,7 +5452,6 @@
         "title": "Lumea „{room}” este deschisă",
         "players": "{count, plural, =0 {Încă nu joacă nimeni} one {# jucător: {names}} few {# jucători: {names}} other {# de jucători: {names}}}",
         "health": "{tps} TPS (un tick durează {ms} ms)",
-        "memory": "Memoria serverului: {used} (din {max} alocați lumii)",
         "behind": "{count, plural, one {Serverul a rămas în urmă o dată în 10 minute} few {Serverul a rămas în urmă de # ori în 10 minute} other {Serverul a rămas în urmă de # de ori în 10 minute}}",
         "phases": {
           "starting": "Pornește",
@@ -5415,7 +5495,8 @@
           "restored": "Lumea a fost restaurată din backup. Apasă „Joacă” pentru a o deschide din nou.",
           "disabled": "Modul „{mod}” este dezactivat pe server. Apasă „Joacă” pentru a deschide lumea din nou.",
           "sent": "Raportul a fost trimis. Mulțumim!"
-        }
+        },
+        "memory": "Memorie: {used} din {max}"
       },
       "guest": {
         "title": "În camera „{room}”",
@@ -5495,13 +5576,11 @@
         "fromInstallation": "{version}, din instalare",
         "noVersion": "Nicio instalare",
         "modSource": "{name} · {game}",
-        "modsNote": "Lumea folosește modurile și setările lor din această instalare. Serverul rulează doar modurile de care are nevoie, iar cele destinate doar jocului, precum Sodium, nu sunt incluse pe server. Fiecare mod trebuie să fie în catalog.",
         "version": "Versiunea Minecraft",
         "snapshots": "Arată snapshoturi",
         "snapshotsNote": "Snapshoturile sunt versiuni de test: se schimbă în fiecare săptămână și îți pot deteriora lumea. O lume creată într-un snapshot nu se va deschide într-o versiune mai veche, iar prietenii tăi au nevoie de exact același snapshot.",
         "special": "Arată versiuni speciale",
         "specialGroup": "Speciale",
-        "specialNote": "Versiunile speciale nu apar în lista Mojang. Acestea includ versiuni de 1 aprilie, Combat Test, snapshoturi experimentale și versiuni timpurii. Launcherul le descarcă de pe propriul server. O lume creată într-o astfel de versiune se deschide doar în acea versiune, iar prietenii tăi au nevoie de exact aceeași versiune.",
         "gameMode": "Mod de joc",
         "modes": {
           "survival": "Supraviețuire",
@@ -5530,7 +5609,10 @@
         "eula": "Accept EULA Minecraft",
         "submit": "Creează",
         "creating": "Se creează…",
-        "keptHint": "Lumea este salvată pe acest computer. Prietenii pot intra în ea cât timp este deschisă în acest Launcher."
+        "keptHint": "Lumea este salvată pe acest computer. Prietenii pot intra în ea cât timp este deschisă în acest Launcher.",
+        "moreSettings": "Mai multe setări",
+        "modsNote": "Lumea folosește modurile din această instalare, împreună cu setările lor.",
+        "specialNote": "Versiunile speciale sunt ediții neobișnuite de Minecraft, cum ar fi cele de 1 aprilie. Prietenii tăi au nevoie de exact aceeași versiune."
       },
       "code": {
         "label": "Cod sau link de invitație",
@@ -5650,14 +5732,6 @@
         "added": "Adăugat la {date}",
         "revoke": "Deconectare",
         "confirm": "Deconectezi contul de pe {name}?"
-      },
-      "privacy": {
-        "title": "Confidențialitate",
-        "short": "Doar prin releu: prietenii nu vor afla adresa calculatorului tău.",
-        "more": "Mai mult",
-        "less": "Mai puțin",
-        "relayOnly": "Conectare doar prin releu",
-        "relayOnlyHint": "Ceilalți jucători nu vor afla adresa calculatorului tău. Releul (serverul nostru) vede adresele ambelor calculatoare și volumul de date transferate, dar nu și ce se întâmplă în joc, deoarece datele jocului sunt criptate. Este posibil să ai mai mult lag. Setarea se aplică data viitoare când deschizi o lume sau te conectezi la una."
       },
       "state": {
         "label": "Starea lumii"
@@ -5915,7 +5989,9 @@
         "phoneLimit": "Cel mult {count, plural, one {# prieten} few {# prieteni} other {# de prieteni}} simultan: telefonul rulează atât lumea, cât și jocul tău, așa că se încălzește mai tare și bateria se descarcă mai repede.",
         "phoneWeakTitle": "Telefonul nu poate găzdui o lume pentru prieteni",
         "phoneWeakHint": "Serverul și jocul rulează prea lent împreună pe acest telefon. În schimb, prietenii te pot invita în lumea lor."
-      }
+      },
+      "openCount": "Deschisă · {online} din {max}",
+      "playingCount": "{online} din {max}"
     },
     "advancements": {
       "title": "Realizări",
@@ -6651,7 +6727,6 @@
       "readyBody": "Actualizarea a fost descărcată și verificată. Se va instala când închizi Launcherul sau poți reporni acum pentru a o instala.",
       "readyShort": "Descărcată. Se instalează când închizi Launcherul.",
       "restartNow": "Repornește acum",
-      "readyBodyPhone": "Actualizarea a fost descărcată și verificată. Apasă „Instalează”. Android îți va cere să confirmi instalarea, iar prima dată îți va cere și să permiți Launcherului să instaleze aplicații.",
       "readyShortPhone": "Descărcată. Se instalează când apeși „Instalează”.",
       "install": "Instalează",
       "later": "Când închid Launcherul",
@@ -6686,7 +6761,8 @@
           "available": "Versiunea {version} este disponibilă.",
           "downloading": "Se descarcă versiunea {version}…",
           "ready": "Versiunea {version} a fost descărcată și se va instala când închizi Launcherul.",
-          "failed": "Ultima actualizare a eșuat."
+          "failed": "Ultima actualizare a eșuat.",
+          "readyPhone": "Versiunea {version} a fost descărcată. Apasă „Instalează” pentru a o instala."
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "Versiunea {failed} nu a pornit corect, așa că Launcherul a revenit la versiunea {version}. Setările tale sunt aceleași ca înainte de actualizare. Versiunea {failed} nu va mai fi instalată, dar se va instala o versiune cu problema remediată.",
       "notesLead": "Noutăți:",
-      "notesLabel": "Noutăți în această versiune"
+      "notesLabel": "Noutăți în această versiune",
+      "availableBodyPhone": "Descarc-o acum, apoi apasă „Instalează”.",
+      "sheet": {
+        "title": "A apărut versiunea {version}",
+        "help": "Android verifică dacă actualizarea vine într-adevăr de la noi și îți cere să confirmi instalarea. Instalările, lumile și setările tale rămân neschimbate.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "descărcată",
+        "update": "Actualizează",
+        "later": "Mai târziu",
+        "hide": "Ascunde",
+        "downloadingOf": "Se descarcă… {done} din {total}",
+        "allowTitle": "Permite instalarea",
+        "allowSwitch": "Permite din această sursă",
+        "allowBody": "Android îți cere permisiunea o singură dată. Activează comutatorul și revino aici. Actualizarea va continua automat.",
+        "openSettings": "Deschide setările"
+      }
     },
     "downloads": {
       "title": "Descărcări",
@@ -8332,23 +8423,57 @@
       "cloudWorlds": "Lumi",
       "cloudFolder": "Lumile sunt păstrate în folderul „Aplicații/{app}” din OneDrive. Launcherul nu are acces la celelalte fișiere ale tale.",
       "pickTitle": "Unde să păstrezi lumile",
-      "pickText": "Se va deschide browserul. Launcherul va cere acces doar la propriul folder, nu la toate fișierele tale.",
-      "pickOneDriveHint": "Contul tău Microsoft, același ca pentru Minecraft. 5 GB gratuit",
       "pickGoogle": "Google Drive",
-      "pickGoogleHint": "În curând. Contul tău Google, ca pe un telefon Android. 15 GB gratuit în total pentru toate serviciile Google",
       "pickNone": "Fără cloud",
       "pickNoneHint": "Fiecare dispozitiv își păstrează propriile lumi",
-      "connect": "Conectează",
       "done": "Gata",
-      "waitTitle": "Conectează-te în browser",
-      "waitText": "Conectează-te la contul Microsoft și permite Launcherului accesul la propriul folder. Această fereastră se va închide automat.",
-      "reopen": "Redeschide browserul",
+      "cloudFolderGoogle": "Lumile sunt păstrate în folderul ascuns al Launcherului din Google Drive. Launcherul nu are acces la celelalte fișiere ale tale.",
       "cloudProblem": {
-        "declined": "OneDrive nu a fost conectat deoarece accesul nu a fost permis în browser.",
-        "unavailable": "Această versiune a Launcherului nu se poate conecta la OneDrive.",
-        "later": "Microsoft nu a răspuns. Încearcă din nou puțin mai târziu.",
-        "cloud_signed_out": "Conectează din nou OneDrive pentru a continua sincronizarea lumilor.",
-        "cloud_full": "OneDrive este plin. Eliberează spațiu acolo, iar lumile se vor sincroniza din nou."
+        "declined": "Conectarea la {cloud} nu s-a realizat: nu ai permis accesul în browser.",
+        "unavailable": "Această versiune a Launcherului nu se poate conecta la {cloud}.",
+        "later": "{cloud} nu răspunde. Încearcă din nou puțin mai târziu.",
+        "cloud_signed_out": "Conectează din nou {cloud} pentru a continua sincronizarea lumilor.",
+        "cloud_full": "Nu mai ai spațiu în {cloud}. Eliberează spațiu acolo pentru a relua sincronizarea lumilor.",
+        "in_onedrive": "Lumile tale sunt în OneDrive. Conectează OneDrive și pe acest dispozitiv pentru a continua sincronizarea lor.",
+        "in_google": "Lumile tale sunt în Google Drive. Conectează Google Drive și pe acest dispozitiv pentru a continua sincronizarea lor."
+      },
+      "pickText": "Launcherul are acces doar la propriul folder din cloud, nu și la celelalte fișiere ale tale.",
+      "pickOneDriveAccount": "Contul tău Microsoft, ca în Minecraft",
+      "pickOneDriveFree": "5 GB gratuit",
+      "pickGoogleAccount": "Contul tău Google, ca pe un telefon Android",
+      "pickGoogleFree": "15 GB gratuit",
+      "connectTo": "Conectează {cloud}",
+      "waitTitle": "Conectare la {cloud}",
+      "waitSignIn": "Conectează-te la contul tău {account} în browser",
+      "waitAllow": "Permite Launcherului să-și folosească propriul folder",
+      "waitClose": "Fereastra se închide automat după ce termini.",
+      "reopen": "Deschide din nou",
+      "cloudList": "Lumi în cloud",
+      "cloudFrom": "de pe {device}",
+      "cloudBring": "Descarcă",
+      "cloudHere": "Pe acest dispozitiv",
+      "moveTo": "Mută în {cloud}",
+      "moveTitle": "Muți lumile în {cloud}?",
+      "moveFacts": "{count, plural, one {# lume} few {# lumi} other {# de lumi}} · {size}",
+      "moveSignIn": "Conectează-te la {from} în browser",
+      "moveWorlds": "Lumile tale vor fi mutate în {cloud}",
+      "moveDevices": "Pe celelalte dispozitive, conectează-te la {cloud}",
+      "moveKeeps": "Copiile din {from} rămân acolo până le ștergi.",
+      "moveWaitTitle": "Conectare la {from}",
+      "moveWait": "Am deschis browserul. După ce te conectezi, Launcherul continuă automat.",
+      "moveRunningTitle": "Se mută lumile",
+      "moveCount": "{done} din {count}",
+      "moveEmpty": "Încă nu ai lumi",
+      "moveDoneTitle": "Gata",
+      "moveDone": "{count, plural, one {# lume este acum} few {# lumi sunt acum} other {# de lumi sunt acum}} în {cloud}.",
+      "moveHide": "Ascunde",
+      "moveClose": "Gata",
+      "move": "Mută",
+      "moveShow": "Se mută lumile · {percent}%",
+      "transfer": {
+        "up": "Se trimit lumile în {cloud}",
+        "down": "Se descarcă lumile din {cloud}",
+        "move": "Se mută lumile în {cloud}"
       }
     },
     "helpTip": "Explicație",
@@ -8405,7 +8530,7 @@
         "dutyGaveUp": "Lumea „{name}” a fost închisă: serverul se bloca prea des. Lumea a fost salvată.",
         "dutyNotStarted": "Lumea „{name}” a fost închisă: serverul s-a blocat și nu a mai pornit.",
         "dutyWoken": "{by} trezește lumea „{name}”: aceasta se deschide.",
-        "dutyNotWoken": "{by} vrea să intre în lumea „{name}”, dar aceasta nu s-a deschis. Deschideți-o din Launcher."
+        "dutyNotWoken": "{by} vrea să intre în lumea „{name}”, dar aceasta nu s-a deschis. Deschide-o din Launcher."
       },
       "feed": {
         "startsIn": "Începe în {minutes} min",
@@ -8923,7 +9048,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "Unul dintre aceste grupuri de moduri nu este încă pregătit pentru această versiune de Minecraft. Alege altul.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "Unul dintre aceste moduri nu mai este în catalog. Încearcă mai târziu sau alege alte grupuri de moduri.",
     "One of the file names in this installation isn’t allowed.": "Numele unuia dintre fișierele acestei instalări nu este permis.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "OneDrive nu a fost conectat: autentificarea a fost refuzată.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Doar Forge și Cleanroom pe Minecraft 1.12.2 sau Forge cu și fără lwjgl3ify pe Minecraft 1.7.10 se pot înlocui între ele.",
     "You can only make a new installation from a backup of a whole installation.": "Doar un backup al unei instalări întregi poate deveni o instalare nouă.",
     "Only phones have their own Java versions.": "Doar telefonul are propriile versiuni Java.",
@@ -9379,7 +9503,6 @@
     "This backup is too old to become a new installation.": "Acest backup este prea vechi pentru a fi transformat într-o instalare nouă.",
     "This backup doesn’t exist anymore.": "Acest backup nu mai există.",
     "This block can’t be added to this installation.": "Acest grup de moduri nu poate fi adăugat la această instalare.",
-    "This build of the launcher can’t sign in to Microsoft.": "Această versiune a launcherului nu permite conectarea la Microsoft.",
     "This change to your favourites can’t be made.": "Această modificare a favoritelor nu poate fi făcută.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Acest cont de copil trebuie adăugat la o familie Microsoft sau un părinte trebuie să permită jocul online.",
     "This code has expired. Show a new one on the computer.": "Acest cod nu mai este valid. Afișează unul nou pe computer.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "Se scrie backupul",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Această versiune Java se află în folderul unei instalări, unde jocul o poate modifica. Alege una din altă parte.",
     "This Java wasn’t started.": "Această versiune Java nu a fost pornită.",
-    "Write a few words first.": "Scrie mai întâi câteva cuvinte."
+    "Write a few words first.": "Scrie mai întâi câteva cuvinte.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Conectarea la cloud nu a reușit: autentificarea a fost refuzată.",
+    "The cloud didn’t finish signing you in.": "Serviciul cloud nu a finalizat autentificarea.",
+    "This build of the launcher can’t connect this cloud.": "Această versiune a Launcherului nu se poate conecta la acest serviciu cloud.",
+    "Sync doesn’t know this world.": "Sincronizarea nu recunoaște această lume."
   }
 }

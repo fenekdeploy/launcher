@@ -147,8 +147,9 @@
 
 .stageTag {
   justify-self: start;
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-pill);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
   background: var(--color-surface-raised);
   font-size: var(--font-size-xs);
   font-weight: 600;
@@ -265,10 +266,192 @@
   gap: var(--space-2);
 }
 
-.chipRows {
+/* Three compact rows under the 3D view: main poses (+ More), angle, background (+ display switches). */
+.stageControls {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 27.5rem;
+}
+
+.stageControls :global([role='radiogroup']) {
+  width: 100%;
+}
+
+.stageControls :global([role='radio']) {
+  padding-inline: var(--space-2);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.stageBarRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.stageBarRow > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.poseSegmented {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+}
+
+.poseSegmented > button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 1.875rem;
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.poseSegmented > button:hover {
+  color: var(--color-text);
+}
+
+.poseSegmented > button[aria-pressed='true'],
+.poseSegmented > button[aria-expanded='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-surface);
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+.poseSegmented > button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.poseMore {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.poseMoreLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stageOptionsButton {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--control-height);
+  block-size: var(--control-height);
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  cursor: pointer;
+}
+
+.stageOptionsButton:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.stageOptionsButton[aria-expanded='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.stageOptionsButton:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.stageOptionsDot {
+  position: absolute;
+  top: 5px;
+  inset-inline-end: 5px;
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.stagePopover {
+  position: fixed;
+  z-index: 60;
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 13rem;
+  max-inline-size: min(18rem, calc(100vw - var(--space-4)));
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-solid);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-text);
+}
+
+.stagePopover .toggle {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  text-align: start;
+}
+
+.stagePopover .toggle:hover:not(:disabled) {
+  background: var(--color-hover);
+}
+
+.stageMenuItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-align: start;
+  cursor: pointer;
+}
+
+.stageMenuItem:hover {
+  background: var(--color-hover);
+}
+
+.stageMenuItem[aria-pressed='true'] {
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+.stageMenuItem:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
 }
 
 .chip,
@@ -276,25 +459,28 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 2rem;
+  min-block-size: 1.875rem;
   padding: 0 var(--space-3);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
   background: var(--color-surface);
-  color: var(--color-text);
+  color: var(--color-text-muted);
   font: inherit;
   font-size: var(--font-size-sm);
+  font-weight: 500;
   cursor: pointer;
 }
 
 .chip:hover,
 .toggle:hover:not(:disabled) {
-  background: var(--color-neutral-bg);
+  background: var(--color-hover);
+  color: var(--color-text);
 }
 
 .chip[aria-pressed='true'] {
   border-color: var(--color-accent);
-  background: var(--color-accent-soft);
+  background: var(--color-surface);
+  color: var(--color-accent-text);
   font-weight: 600;
 }
 
@@ -438,11 +624,12 @@
 /* ------------------------------------------------------------------ Wardrobe */
 
 .accountChip {
-  padding: var(--space-1) var(--space-3);
+  padding: var(--space-1) var(--space-2);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
 }
 
 .closet {
@@ -620,7 +807,8 @@ button.cardTry:hover .cardPicture {
 .tryTag,
 .wornTag {
   padding: 0 var(--space-2);
-  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-accent);
+  border-radius: 5px;
   background: var(--color-accent-soft);
   color: var(--color-accent-text);
   font-size: var(--font-size-xs);
@@ -699,8 +887,9 @@ button.cardTry:hover .cardPicture {
 .cardChips li {
   padding: 0 var(--space-2);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   color: var(--color-text-muted);
+  font-family: var(--font-mono);
   font-size: var(--font-size-xs);
   line-height: 1.375rem;
 }
@@ -1248,8 +1437,8 @@ button.cardTry:hover .cardPicture {
   inset-block-start: calc(var(--space-2) * 2);
   inset-inline-start: calc(var(--space-2) * 2);
   padding: 0 var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 5px;
   background: var(--color-surface);
   color: var(--color-text-2);
   font-size: var(--font-size-xs);
@@ -1338,7 +1527,7 @@ button.cardTry:hover .cardPicture {
 .fitStepNow {
   margin-inline-start: auto;
   padding: 0 var(--space-2);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   background: var(--color-accent);
   color: var(--color-accent-contrast);
   font-size: var(--font-size-xs);
@@ -1474,7 +1663,7 @@ button.cardTry:hover .cardPicture {
 .tryBarSticky {
   position: sticky;
   bottom: var(--space-3);
-  z-index: 1;
+  z-index: 6;
 }
 
 /* Sending to the catalog: the style's list in the dialog. */
@@ -1834,6 +2023,38 @@ button.cardTry:hover .cardPicture {
   inline-size: 80px;
   block-size: 80px;
   image-rendering: pixelated;
+}
+
+.capeTile .capePreview {
+  height: 4.5rem;
+  border: 0;
+  background: transparent;
+}
+
+.setCardPreview {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.setCardCape {
+  position: absolute;
+  inset-inline-end: -6px;
+  inset-block-end: -4px;
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+}
+
+.setCardCape .capePreview {
+  height: 3rem;
+  padding: 2px;
+  border: 0;
 }
 
 /* The "Minecraft" tab: the skin and capes of a Microsoft account in the game. */

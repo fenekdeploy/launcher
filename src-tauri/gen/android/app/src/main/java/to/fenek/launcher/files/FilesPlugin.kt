@@ -453,10 +453,12 @@ class FilesPlugin(private val activity: Activity) : Plugin(activity) {
 
     /** OpenActivity's copy (or its problem) for the page to take. */
     fun noteOpened(path: String?, problem: String?) {
+      val copy = path?.takeIf { it.isNotEmpty() }
       synchronized(lock) {
         // An older copy nobody took goes: only the newest open counts.
         opened?.first?.let { File(it).parentFile?.deleteRecursively() }
-        opened = Pair(path, if (path == null) (problem ?: "unreadable") else null)
+        val word = problem?.takeIf { it.isNotEmpty() } ?: "unreadable"
+        opened = Pair(copy, if (copy == null) word else null)
       }
     }
 

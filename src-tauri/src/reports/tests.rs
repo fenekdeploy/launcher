@@ -619,3 +619,34 @@ fn a_game_file_is_never_read_through_a_link() {
     std::os::unix::fs::symlink(outside.join("latest.log"), server.join("logs/latest.log")).unwrap();
     assert_eq!(read_game_text(&server, Path::new("logs/latest.log")), None);
 }
+
+/// A mod's hash in the report is read from the jar as it is now: a link a game
+/// swapped in is never followed (a link to `/dev/zero` would never end), a pipe is
+/// never waited on, and a plain jar still gets its hash.
+#[cfg(unix)]
+#[test]
+fn a_mods_hash_never_follows_a_link_or_waits_on_a_pipe() {
+    let game = tempfile::tempdir().unwrap();
+    let mods = game.path().join("mods");
+    fs::create_dir_all(&mods).unwrap();
+    fs::write(mods.join("plain.jar"), b"abc").unwrap();
+    assert_eq!(
+        super::sha1_of_game_file(game.path(), Path::new("mods/plain.jar")).as_deref(),
+        Some("a9993e364706816aba3e25717850c26c9cd0d89d")
+    );
+    std::os::unix::fs::symlink("/dev/zero", mods.join("zero.jar")).unwrap();
+    assert_eq!(
+        super::sha1_of_game_file(game.path(), Path::new("mods/zero.jar")),
+        None
+    );
+    crate::test_script::fifo(mods.join("pipe.jar"));
+    let (sent, got) = std::sync::mpsc::channel();
+    let base = game.path().to_path_buf();
+    std::thread::spawn(move || {
+        sent.send(super::sha1_of_game_file(&base, Path::new("mods/pipe.jar")))
+    });
+    let hashed = got
+        .recv_timeout(std::time::Duration::from_secs(10))
+        .expect("a pipe is never waited on");
+    assert_eq!(hashed, None);
+}

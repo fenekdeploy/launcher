@@ -406,8 +406,7 @@
   text-align: center;
 }
 
-.terms,
-.notice {
+.terms {
   margin: 0;
 }
 
@@ -685,6 +684,7 @@
 
 .swap > [data-off] {
   visibility: hidden;
+  pointer-events: none;
 }
 
 /* A phone: the two ways one under another, each card at full width. */

@@ -144,7 +144,6 @@ function Brand({
           )}
         </div>
       </div>
-      {/* Every screen's footer says the launcher is independent of Mojang. */}
       <p className={styles.hint}>{t.license}</p>
       {/* The bundled fonts travel with their copyright notice and license (OFL 1.1). */}
       <details className={styles.fonts}>
@@ -194,6 +193,8 @@ export function AboutView({ snapshot }: { snapshot: AppSnapshot | null }) {
             reviews={snapshot !== null}
             discord={snapshot !== null && snapshot.discordCommunity && !snapshot.parental.on}
           />
+          {/* The one place that says the launcher is independent of Mojang. */}
+          <p className={styles.independent}>{strings.independentNotice}</p>
           <Panel title={t.officialTitle} level={3}>
             <div className={styles.actions}>
               <LinkButton link="minecraft_eula" label={t.eula} />

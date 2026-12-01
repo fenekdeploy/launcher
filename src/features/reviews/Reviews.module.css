@@ -161,10 +161,10 @@
   gap: var(--space-1);
   min-block-size: 1.75rem;
   max-inline-size: 100%;
-  padding-inline: 0.625rem 0.125rem;
+  padding-inline: 0.5rem 0.125rem;
   /* Transparent here; the edge forced colors draw. */
   border: 1px solid transparent;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   background: var(--color-neutral-bg);
   color: var(--color-neutral-text);
   font-size: var(--font-size-xs);

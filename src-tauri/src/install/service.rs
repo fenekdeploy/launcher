@@ -343,6 +343,18 @@ fn lock_or<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
+/// Empties the active slot only while it still holds `operation_id`: a newer operation
+/// that took the slot keeps its cancel token, progress and metered-download gate.
+fn clear_active(slot: &Mutex<Option<Active>>, operation_id: &str) {
+    let mut active = lock_or(slot);
+    if active
+        .as_ref()
+        .is_some_and(|entry| entry.operation_id == operation_id)
+    {
+        *active = None;
+    }
+}
+
 impl InstallService {
     pub fn new(
         host: Arc<dyn StateAccess>,
@@ -436,12 +448,14 @@ impl InstallService {
             gate,
         };
         let active = Arc::clone(&self.active);
+        let own = operation_id.clone();
         tokio::spawn(async move {
             let (outcome, report) = operation.run().await;
-            // Release the permit before announcing the result so the announced
-            // active operation is the truth.
+            // Clear this operation's entry before the permit goes: once it is
+            // released the next operation may already sit in the slot, and its
+            // entry must stay.
+            clear_active(&active, &own);
             drop(permit);
-            *lock_or(&active) = None;
             operation.finish(outcome, report);
         });
 

@@ -620,7 +620,7 @@ fn in_the_way(path: &Path) -> bool {
 /// SHA-256 of the plain file at `game/relative`, which the game may have written: opened
 /// once without following a link or waiting on a pipe, and `None` past `max` bytes
 ///
-pub(super) fn sha256_in(game: &Path, relative: &str, max: u64) -> Option<String> {
+pub(crate) fn sha256_in(game: &Path, relative: &str, max: u64) -> Option<String> {
     use sha2::Digest as _;
     let file = crate::storage::plain::open(game, Path::new(relative)).ok()??;
     if file.metadata().ok()?.len() > max {

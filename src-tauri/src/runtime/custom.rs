@@ -57,10 +57,11 @@ pub fn issues(probe: &probe::JavaProbe, required_major: u16, arch: TargetArch) -
     issues
 }
 
-/// Checks that `path` names a Java executable file by an absolute path, outside
-/// `instances`: a game in the sandbox may change any file in its installation's folder
-/// and the launcher starts this Java outside it.
-pub fn validate_path(path: &Path, instances: &Path) -> LauncherResult<()> {
+/// Checks that `path` names a Java executable file by an absolute path, outside the
+/// `game_folders` ([`crate::storage::paths::DataRoot::game_folders`]): a game or a hosted
+/// world's server in the sandbox may change any file in its folder, and the
+/// launcher starts this Java outside it.
+pub fn validate_path(path: &Path, game_folders: &[PathBuf]) -> LauncherResult<()> {
     if !path.is_absolute() {
         return Err(LauncherError::invalid_input("Enter the full path to Java."));
     }
@@ -72,8 +73,10 @@ pub fn validate_path(path: &Path, instances: &Path) -> LauncherResult<()> {
     }
     let real = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
     let inside = [path.to_path_buf(), real].iter().any(|p| {
-        p.starts_with(instances)
-            || std::fs::canonicalize(instances).is_ok_and(|real| p.starts_with(real))
+        game_folders.iter().any(|folder| {
+            p.starts_with(folder)
+                || std::fs::canonicalize(folder).is_ok_and(|real| p.starts_with(real))
+        })
     });
     if inside {
         return Err(LauncherError::invalid_input(
@@ -84,14 +87,14 @@ pub fn validate_path(path: &Path, instances: &Path) -> LauncherResult<()> {
 }
 
 /// Blocking: starts the Java at `path` and compares it with what the game needs.
-/// `instances`: the installations' folder, where it may not lie.
+/// `game_folders`: where it may not lie ([`validate_path`]).
 pub fn check(
     path: &Path,
-    instances: &Path,
+    game_folders: &[PathBuf],
     required_major: u16,
     arch: TargetArch,
 ) -> LauncherResult<JavaCheck> {
-    validate_path(path, instances)?;
+    validate_path(path, game_folders)?;
     let probe = probe::run(path, CHECK_TIMEOUT).map_err(|e| {
         // Blocked by antivirus software or the system says more than "not Java".
         if e.code == ErrorCode::PermissionDenied {
@@ -246,7 +249,7 @@ mod tests {
     #[test]
     fn a_path_must_be_absolute_and_exist() {
         let dir = tempfile::tempdir().unwrap();
-        let instances = dir.path().join("instances");
+        let instances = [dir.path().join("instances")];
         assert_eq!(
             validate_path(Path::new("java"), &instances)
                 .unwrap_err()
@@ -262,13 +265,13 @@ mod tests {
         assert!(validate_path(dir.path(), &instances).is_err());
     }
 
-    /// A game in the sandbox may replace anything in its installation's folder, and the
-    /// launcher starts the chosen Java outside the sandbox.
+    /// A game or a hosted world's server in the sandbox may replace anything in its
+    /// folder, and the launcher starts the chosen Java outside the sandbox.
     #[test]
     fn a_java_in_an_installations_folder_is_refused() {
         let dir = tempfile::tempdir().unwrap();
-        let instances = dir.path().join("instances");
-        let inside = instances.join("a/game/java");
+        let instances = [dir.path().join("instances")];
+        let inside = instances[0].join("a/game/java");
         std::fs::create_dir_all(inside.parent().unwrap()).unwrap();
         std::fs::write(&inside, "").unwrap();
         let refused = validate_path(&inside, &instances).unwrap_err();
@@ -284,6 +287,15 @@ mod tests {
             std::os::unix::fs::symlink(&inside, &link).unwrap();
             assert!(validate_path(&link, &instances).is_err());
         }
+        // Nor in a hosted world's server folder.
+        let root = crate::storage::paths::DataRoot::new(dir.path().to_path_buf()).unwrap();
+        let server = root.worlds_dir().join("w/server/java");
+        std::fs::create_dir_all(server.parent().unwrap()).unwrap();
+        std::fs::write(&server, "").unwrap();
+        let refused = validate_path(&server, &root.game_folders()).unwrap_err();
+        assert_eq!(refused.code, ErrorCode::InvalidInput);
+        assert!(validate_path(&inside, &root.game_folders()).is_err());
+        assert!(validate_path(&outside, &root.game_folders()).is_ok());
     }
 
     #[cfg(unix)]
@@ -295,7 +307,7 @@ mod tests {
         assert_eq!(
             check(
                 &fake,
-                Path::new("/nonexistent-instances"),
+                &[PathBuf::from("/nonexistent-instances")],
                 21,
                 TargetArch::X64
             )
@@ -309,7 +321,7 @@ mod tests {
         );
         let checked = check(
             &fake,
-            Path::new("/nonexistent-instances"),
+            &[PathBuf::from("/nonexistent-instances")],
             21,
             TargetArch::X64,
         )

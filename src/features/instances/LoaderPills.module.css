@@ -1,4 +1,4 @@
-/* The mod loader as a row of pills: native radios under styled faces. */
+/* The mod loader as a row of underline tabs: native radios under styled faces. */
 .group {
   display: grid;
   gap: var(--space-2);
@@ -19,11 +19,12 @@
   color: var(--color-text-2);
 }
 
-/* Six pills wrap onto more lines in a narrow column and in longer languages. */
+/* Choices wrap onto more lines in a narrow column and in longer languages. */
 .pills {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 2px var(--space-1);
+  border-block-end: 1px solid var(--color-border);
 }
 
 .pill {
@@ -48,12 +49,14 @@
 .face {
   display: inline-flex;
   align-items: center;
-  min-height: var(--control-height);
-  padding-inline: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-text);
+  min-block-size: 2rem;
+  margin-block-end: -1px;
+  padding-inline: var(--space-3);
+  border: 0;
+  border-block-end: 2px solid transparent;
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  background: transparent;
+  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   font-weight: 500;
   line-height: 1.25;
@@ -68,16 +71,17 @@
 
 .face:hover {
   background: var(--color-hover);
-  border-color: var(--color-border-strong);
+  color: var(--color-text);
 }
 
 .input:checked + .face {
-  background: var(--color-selected);
-  border-color: var(--color-accent);
+  border-block-end-color: var(--color-accent);
+  background: transparent;
   color: var(--color-accent-text);
+  font-weight: 600;
 }
 
-/* The ring sits on the pill the player sees, not on the hidden radio. */
+/* The ring sits on the tab the player sees, not on the hidden radio. */
 .input:focus-visible + .face {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
@@ -97,7 +101,6 @@
 
 @media (forced-colors: active) {
   .input:checked + .face {
-    border-width: 2px;
-    border-color: Highlight;
+    border-block-end-color: Highlight;
   }
 }

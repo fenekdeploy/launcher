@@ -1,4 +1,5 @@
 import type { UpdateView } from '../../lib/contracts';
+import { onPhone } from '../../lib/phone';
 import { strings } from '../../lib/strings';
 
 const t = strings.updates.settings.phases;
@@ -15,6 +16,7 @@ export function phaseText(update: UpdateView): string | null {
     case 'downloading':
       return t.downloading({ version });
     case 'ready':
-      return t.ready({ version });
+      // A phone installs on a press, never when the launcher closes.
+      return onPhone() ? t.readyPhone({ version }) : t.ready({ version });
   }
 }

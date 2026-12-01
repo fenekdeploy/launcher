@@ -132,7 +132,9 @@ impl Watch {
 /// The game's language from `options.txt` (`lang:xx_xx`), as a tag the
 /// catalog takes (`xx-xx`); the source language without one.
 fn game_language(game_dir: &Path) -> String {
-    super::read_bounded(&game_dir.join("options.txt"), MAX_OPTIONS)
+    crate::storage::plain::read_bytes(game_dir, Path::new("options.txt"), MAX_OPTIONS)
+        .ok()
+        .flatten()
         .and_then(|bytes| {
             String::from_utf8_lossy(&bytes).lines().find_map(|l| {
                 let code = l.strip_prefix("lang:")?.trim();

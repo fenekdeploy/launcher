@@ -290,6 +290,7 @@ export function LauncherAccountCard({
     body = (
       <>
         <ProfileTiles
+          account={view.id}
           closet={closet}
           friends={friends.friends}
           incoming={friends.incoming}

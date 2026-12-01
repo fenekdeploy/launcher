@@ -1033,3 +1033,38 @@ fn a_linked_mods_folder_is_never_followed() {
     assert!(super::world::source(&f.dirs.game, "W").is_none());
     assert!(!super::world::remove(&f.dirs.game));
 }
+
+#[test]
+fn a_run_that_showed_the_menu_and_then_broke_reached_the_menu() {
+    let f = folder();
+    let mods = mods_of(&f);
+    many_mods(&mods, 4);
+    let lock = crate::mods::content::ContentLock::default();
+    let mut ledger = prepare(&f.dirs.game, &start_of(&lock)).unwrap();
+    let crash = |signature: &str| Crash {
+        signature: signature.to_owned(),
+        kind: "native_crash".to_owned(),
+        mod_id: None,
+        dependency_id: None,
+    };
+    let searched = ledger.signature.clone();
+    // The game failed as it was closed after its menu.
+    let after = Seen {
+        menu: true,
+        crash: Some(crash("native_crash/")),
+    };
+    assert_eq!(verdict_of(&mut ledger, &after), Some(Verdict::Menu));
+    // The searched crash itself still counts, menu or not.
+    let again = Seen {
+        menu: true,
+        crash: Some(crash(&searched)),
+    };
+    assert_eq!(verdict_of(&mut ledger, &again), Some(Verdict::Crash));
+    // Another crash before any menu stays unclear.
+    let other = Seen {
+        menu: false,
+        crash: Some(crash("native_crash/")),
+    };
+    assert_eq!(verdict_of(&mut ledger, &other), Some(Verdict::Unclear));
+    assert_eq!(ledger.unclear, 1);
+}

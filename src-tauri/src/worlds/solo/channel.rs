@@ -633,12 +633,7 @@ mod tests {
         use std::os::unix::fs::symlink;
         let dir = tempfile::tempdir().unwrap();
         let share = make_folder(dir.path()).unwrap();
-        rustix::fs::mkfifoat(
-            rustix::fs::CWD,
-            share.join(GAME),
-            rustix::fs::Mode::RUSR | rustix::fs::Mode::WUSR,
-        )
-        .unwrap();
+        crate::test_script::fifo(share.join(GAME));
         assert_eq!(read_game(&share), None);
         // Nor is a share folder that is a link to a good report.
         let outside = tempfile::tempdir().unwrap();

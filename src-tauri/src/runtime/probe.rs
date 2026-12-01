@@ -141,12 +141,13 @@ pub fn settings_output(
     extra: &[String],
     timeout: Duration,
 ) -> LauncherResult<Vec<u8>> {
-    let mut child = sanitized_command(java)
+    let mut command = sanitized_command(java);
+    command
         .args(extra)
         .args(["-XshowSettings:properties", "-version"])
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
+        .stderr(Stdio::piped());
+    let mut child = crate::lifecycle::child::spawn_when_free(&mut command)
         .map_err(|e| crate::error::java_blocked(&e).unwrap_or_else(|| probe_failed("spawn")))?;
     let stdout = capture(child.stdout.take().ok_or_else(|| probe_failed("pipe"))?);
     let stderr = capture(child.stderr.take().ok_or_else(|| probe_failed("pipe"))?);

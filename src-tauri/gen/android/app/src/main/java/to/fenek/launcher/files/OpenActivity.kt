@@ -30,8 +30,10 @@ class OpenActivity : Activity() {
         } catch (_: Exception) {
           null
         }
-      val path = answer?.getString("path")
-      FilesPlugin.noteOpened(path, answer?.getString("problem"))
+      // The nullable reads: JSObject's one-argument getString gives "" for a missing key,
+      // which hid a too large file's or a full disk's word behind an empty path.
+      val path = answer?.getString("path", null)
+      FilesPlugin.noteOpened(path, answer?.getString("problem", null))
       runOnUiThread {
         val main = Intent(context, MainActivity::class.java)
         main.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)

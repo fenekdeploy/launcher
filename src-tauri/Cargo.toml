@@ -1,8 +1,9 @@
 [package]
 name = "launcher"
-version = "1.0.1"
-description = "Independent desktop launcher for Minecraft: Java Edition (provisional name)"
-authors = ["Fenek Launcher contributors"]
+version = "1.0.2"
+description = "Independent desktop launcher for Minecraft: Java Edition"
+# The first author is the Linux package's maintainer, which Debian wants with a mail address.
+authors = ["Fenek Launcher contributors <support@fenek.to>"]
 edition = "2024"
 rust-version = "1.97"
 publish = false

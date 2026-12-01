@@ -1233,7 +1233,7 @@
           "left": "Oggi restano {left} descrizioni su {day}. «Casuale», «Simili» e «Per parti» non hanno limiti.",
           "waiting": "Ideazione delle varianti…",
           "failed": "Non è stato possibile ideare le varianti. Riprova o usa «Casuale».",
-          "limit": "Hai esaurito le descrizioni per oggi. «Casuale» e «Per parti» non hanno limiti.",
+          "limit": "Le descrizioni per oggi sono esaurite. «Casuale» e «Per parti» non hanno limiti.",
           "results": "Risultati",
           "resultsHint": "Premi una variante per provarla",
           "variant": "Variante {n}",
@@ -1478,10 +1478,10 @@
           "colorNow": "attuale",
           "tone": "tonalità {n}",
           "drawFailed": "Non è stato possibile disegnare le varianti. Riprova.",
-          "rateLimited": "Troppe descrizioni in quest'ora. Aspetta un po' o usa «Casuale».",
+          "rateLimited": "Troppe descrizioni nell'ultima ora. Attenda un po' o usi «Casuale».",
           "busy": "Molti giocatori stanno usando questa funzione. Riprova tra un minuto.",
           "refused": "Questa descrizione non è stata accettata. Descrivi il personaggio in un altro modo, senza nomi di persone reali o personaggi di altre opere.",
-          "emptyNoWords": "Premi «Casuale»: le varianti appariranno qui.",
+          "emptyNoWords": "Prema «Casuale»: le varianti appariranno qui.",
           "similarTried": "Simili a questa",
           "earlier": "Precedenti",
           "earlierPick": "Ripristina la variante precedente {n}",
@@ -1497,13 +1497,80 @@
           "whatSet": "Completo: aspetto e mantello",
           "modOnly": "I giocatori con la mod del Launcher vedono l'HD e le animazioni. Gli altri vedono questo aspetto del personaggio statico a 64×64 pixel.",
           "unavailable": "La creazione tramite descrizione è disattivata al momento. Parti da un aspetto del personaggio casuale e componilo con le varie parti.",
-          "empty": "Descrivi un aspetto del personaggio o premi «Casuale»: le varianti appariranno qui.",
+          "empty": "Descriva un aspetto del personaggio o prema «Casuale»: le varianti appariranno qui.",
           "notice": "Il nostro codice disegna le immagini usando parti già pronte; l'IA sceglie solo le parti e i colori. Ogni variante viene controllata come qualsiasi aspetto del personaggio caricato.",
           "tryingText": "Salvalo per conservarlo o indossalo subito. In entrambi i casi, l'aspetto del personaggio viene caricato.",
           "defaultName": "Il mio aspetto del personaggio",
           "newAccount": "La creazione di un aspetto del personaggio tramite descrizione si sblocca un giorno dopo la registrazione, o subito dopo la conferma dell'email. «Casuale» e «Per parti» sono già disponibili.",
           "onlySkin": "Per ora le descrizioni possono creare solo aspetti del personaggio. Mantelli e completi arriveranno in seguito.",
-          "wordsElsewhere": "Puoi descrivere un aspetto del personaggio a parole nel Launcher. Qui gli aspetti del personaggio si compongono con le nostre parti direttamente nel browser."
+          "wordsElsewhere": "Puoi descrivere un aspetto del personaggio a parole nel Launcher. Qui gli aspetti del personaggio si compongono con le nostre parti direttamente nel browser.",
+          "describePlaceholder": "Descriva nei dettagli vestiti, capelli e accessori: aiuterà a creare l'aspetto del personaggio proprio come lo immagina.",
+          "describeCape": "Descrivi il mantello a parole",
+          "describeCapePlaceholder": "Indica i colori, il simbolo o l'atmosfera che desideri: dettagli precisi rendono il mantello più espressivo.",
+          "describeSet": "Descrivi l'aspetto del personaggio e il mantello a parole",
+          "describeSetPlaceholder": "Descrivi l'abbigliamento, i colori e il simbolo sul mantello: creeremo un aspetto del personaggio e un mantello abbinati.",
+          "capeExample1": "cielo notturno con una mezzaluna dorata",
+          "capeExample2": "stendardo scarlatto da cavaliere con una spada",
+          "capeExample3": "mantello azzurro ghiaccio con un fiocco di neve",
+          "capeExample4": "mantello scuro con onde al neon",
+          "setExample1": "cavaliere smeraldo con uno scudo sul mantello",
+          "setExample2": "mago delle stelle con un mantello blu scuro",
+          "setExample3": "volpe esploratrice autunnale con una foglia sul mantello",
+          "setExample4": "pilota cibernetico in bianco e oro",
+          "skinAnimation": "Animazione del personaggio",
+          "capeAnimation": "Animazione mantello",
+          "capeAnimations": {
+            "none": "Nessuna",
+            "twinkle": "Scintillio",
+            "shine": "Riflesso",
+            "flame": "Fiamma",
+            "wave": "Onda",
+            "pulse": "Pulsazione"
+          },
+          "modOnlyCape": "Solo chi ha la mod del Launcher vede il mantello in HD e animato. Gli altri lo vedono a 64 pixel, senza animazione.",
+          "modOnlySet": "Solo chi ha la mod del Launcher vede l'HD e le animazioni. Gli altri vedono l'aspetto del personaggio e il mantello a 64 pixel, senza animazioni.",
+          "emptyCape": "Descrivi un mantello o premi «Casuale»: le varianti appariranno qui.",
+          "emptySet": "Descrivi un aspetto del personaggio e un mantello o premi «Casuale»: i set abbinati appariranno qui.",
+          "matchCape": "Abbina un mantello",
+          "partTarget": "Da modificare",
+          "tryingCapeText": "Salvalo per conservarlo o indossalo subito. In entrambi i casi il mantello verrà caricato.",
+          "tryingSetText": "Salva la coppia come set o indossa subito entrambi. In entrambi i casi verranno caricati l'aspetto del personaggio e il mantello.",
+          "defaultCapeName": "Il mio mantello",
+          "defaultSetName": "Il mio set",
+          "capeSections": {
+            "cloth": "Tessuto",
+            "emblem": "Emblema",
+            "finish": "Finiture"
+          },
+          "capeGroups": {
+            "background": "Motivo",
+            "layer0": "Prima forma",
+            "layer1": "Seconda forma",
+            "emblem": "Emblema",
+            "place": "Posizione",
+            "border": "Bordo",
+            "light": "Ombreggiatura",
+            "outline": "Contorno emblema"
+          },
+          "capeColors": {
+            "main": "Tessuto",
+            "second": "Motivo",
+            "trim": "Bordo",
+            "mark": "Emblema"
+          },
+          "capePlaces": {
+            "top": "In alto",
+            "middle": "Al centro",
+            "bottom": "In basso"
+          },
+          "capeLights": {
+            "0": "Piatta",
+            "1": "Tenue",
+            "2": "Bilanciata",
+            "3": "Profonda"
+          },
+          "capeOutlineOn": "Sì",
+          "capeOutlineOff": "No"
         },
         "editor": {
           "open": "Editor",
@@ -1694,7 +1761,7 @@
           "retry": "Riprova",
           "problems": {
             "no_account": "Questo account Microsoft non è più nel launcher.",
-            "sign_in": "Accedi di nuovo al tuo account Microsoft nella sezione «Account».",
+            "sign_in": "Acceda di nuovo al suo account Microsoft nella sezione «Account».",
             "network": "Impossibile contattare i servizi di Minecraft. Controlla la connessione e riprova.",
             "no_minecraft": "Questo account Microsoft non possiede Minecraft.",
             "rate_limited": "Troppi tentativi. Riprova tra un minuto.",
@@ -1703,12 +1770,12 @@
             "refused": "Minecraft non ha accettato questo aspetto del personaggio.",
             "not_a_skin": "Questo file non può essere usato come aspetto del personaggio in Minecraft. Scegline un altro."
           },
-          "smaller": "Minecraft usa aspetti del personaggio di 64 × 64 pixel: verrà inviata una copia del primo fotogramma.",
+          "smaller": "Minecraft accetta solo aspetti del personaggio di 64 × 64 pixel: verrà inviata una copia ridotta del primo fotogramma.",
           "skin": "Aspetto del personaggio",
           "defaultSkin": "Aspetto del personaggio predefinito di Minecraft",
           "historyHint": "Gli ultimi 10 aspetti del personaggio indossati da questo account in Minecraft sono conservati su questo computer.",
           "changed": "L'aspetto del personaggio è stato cambiato su minecraft.net o in un altro Launcher.",
-          "noAccount": "Aggiungi un account Microsoft con Minecraft nella sezione «Account» per indossare gli aspetti del personaggio in Minecraft stesso.",
+          "noAccount": "Aggiunga un account Microsoft con Minecraft nella sezione «Account» per usare gli aspetti del personaggio in Minecraft stesso.",
           "separate": "L'aspetto del personaggio del Launcher e quello di Minecraft sono indipendenti: il primo è visibile ai giocatori con la mod del Launcher, il secondo a tutti."
         },
         "viewOptions": "Posa, vista e sfondo",
@@ -1934,7 +2001,6 @@
         "create": "Crea e scarica",
         "creating": "Creazione…",
         "allSettings": "Tutte le impostazioni",
-        "quickTitle": "Oppure senza impostazioni",
         "latest": "Minecraft {version}",
         "latestText": "L'ultima versione stabile, senza mod",
         "play": "Gioca",
@@ -2325,7 +2391,9 @@
           "elsewhere": "Gioca in un'altra installazione",
           "delete": "Elimina",
           "rename": "Rinomina",
-          "datapacks": "Pacchetti di dati"
+          "datapacks": "Pacchetti di dati",
+          "syncOff": "Solo su questo dispositivo",
+          "syncOn": "Sincronizza di nuovo"
         },
         "copyName": "{name} (copia)",
         "copied": "La copia «{name}» è pronta.",
@@ -2427,7 +2495,17 @@
             "fireSpread": "Il fuoco si propaga",
             "immediateRespawn": "Rinascita immediata"
           }
-        }
+        },
+        "sync": {
+          "cloud": "nel cloud",
+          "sending": "invio in corso",
+          "waiting": "in attesa di invio",
+          "hereOnly": "solo su questo dispositivo",
+          "copy": "copia da {device}",
+          "copyElsewhere": "copia da un altro dispositivo"
+        },
+        "syncOff": "«{name}» resta solo su questo dispositivo. La copia nel cloud non viene eliminata.",
+        "syncOn": "La sincronizzazione di «{name}» è di nuovo attiva."
       },
       "graphicsByPack": "Impostata dall'autore del modpack",
       "addNote": "Aggiungi nota",
@@ -3082,8 +3160,8 @@
       "addBody": "Nella libreria di Steam, sotto «Non di Steam», apparirà un riquadro con una copertina. Avvia subito il gioco e, quando chiudi il gioco, si chiude anche il launcher.",
       "addLauncherBody": "Nella libreria di Steam, sotto «Non di Steam», apparirà un riquadro con una copertina. Apre il launcher, pronto per l'uso con un controller.",
       "removeBody": "Verranno rimossi solo il riquadro e la sua copertina. L'installazione resterà.",
-      "steamOpen": "Steam è aperto. Per salvare la modifica al suo elenco, si chiuderà per qualche secondo e poi si riaprirà da solo.",
-      "steamOpenMac": "Prima chiudi Steam: finché è aperto, riscrive il proprio elenco.",
+      "steamOpen": "Steam si riavvierà rapidamente per aggiornare la tua libreria.",
+      "steamOpenMac": "Prima chiudi Steam, altrimenti le modifiche non verranno salvate.",
       "closeAndAdd": "Chiudi Steam e aggiungi",
       "closeAndRemove": "Chiudi Steam e rimuovi",
       "working": "Aggiunta…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "Compare con il primo rapporto",
       "newInstallId": "Crea un nuovo ID",
       "newInstallIdHint": "Questo ID casuale collega i rapporti dello stesso computer. Con un nuovo ID, i tuoi rapporti ripartono da zero.",
+      "worldsRelayOnly": "Connettiti solo tramite relay",
+      "worldsRelayOnlyHint": "Gli altri giocatori non vedranno l'indirizzo del tuo computer. Il relay (un nostro server) vede gli indirizzi di entrambi i computer e la quantità di dati trasmessi, ma non ciò che accade nel gioco, perché i dati sono crittografati. Potresti avere più lag. Questa impostazione avrà effetto la prossima volta che aprirai un mondo o ti unirai a un mondo.",
       "discordTitle": "Stato su Discord",
       "discord": "Mostra il gioco su Discord",
       "discordHint": "Mentre giochi, i tuoi amici su Discord vedono la versione di Minecraft, da quanto tempo stai giocando e un pulsante «Scarica il launcher». Discord riceve queste informazioni direttamente dal tuo computer: ai nostri server non viene inviato nulla.",
@@ -3740,7 +3820,8 @@
         "text": "Il launcher invia statistiche anonime senza alcun ID: versioni, sistema, paese, cosa viene avviato e come termina, installazioni, aggiornamenti, schede, mod, mondi condivisi con gli amici e chiamate, catalogo dei server, aspetti del personaggio, temi, notizie, velocità del launcher, codici di errore e visualizzazioni degli annunci."
       },
       "discordAdvancement": "Mostra l’ultimo progresso",
-      "discordAdvancementHint": "Quando ottieni un progresso, sotto il gioco nel tuo stato compare per 10 minuti una riga come «Ultimo: Diamanti!»."
+      "discordAdvancementHint": "Quando ottieni un progresso, sotto il gioco nel tuo stato compare per 10 minuti una riga come «Ultimo: Diamanti!».",
+      "worldsTitle": "Mondi con gli amici"
     },
     "storage": {
       "issuesTitle": "Avvisi di archiviazione"
@@ -5365,7 +5446,6 @@
       "hosting": {
         "players": "{count, plural, =0 {Non sta ancora giocando nessuno} one {# giocatore: {names}} many {# giocatori: {names}} other {# giocatori: {names}}}",
         "health": "{tps} TPS, {ms} ms per tick",
-        "memory": "Memoria del server: {used} ({max} assegnati al mondo)",
         "behind": "{count, plural, one {Il server è rimasto indietro # volta negli ultimi 10 minuti} many {Il server è rimasto indietro # volte negli ultimi 10 minuti} other {Il server è rimasto indietro # volte negli ultimi 10 minuti}}",
         "phases": {
           "starting": "Avvio",
@@ -5410,7 +5490,8 @@
         "title": "«{room}» è aperto",
         "titleStopping": "«{room}»: salvataggio e chiusura",
         "titleClosed": "«{room}» è chiuso",
-        "titleRestarting": "«{room}» si sta riavviando"
+        "titleRestarting": "«{room}» si sta riavviando",
+        "memory": "Memoria: {used} su {max}"
       },
       "guest": {
         "title": "Nella stanza «{room}»",
@@ -5490,13 +5571,11 @@
         "fromInstallation": "{version}, dall'installazione",
         "noVersion": "Nessuna installazione",
         "modSource": "{name} · {game}",
-        "modsNote": "Il mondo usa le mod di questa installazione e le loro impostazioni. Il server avvia solo le mod di cui ha bisogno, escludendo quelle che servono solo al gioco, come Sodium. Ogni mod deve essere presente nel catalogo.",
         "version": "Versione di Minecraft",
         "snapshots": "Mostra snapshot",
         "snapshotsNote": "Gli snapshot sono versioni di prova: cambiano ogni settimana e possono danneggiare il tuo mondo. Un mondo creato con uno snapshot non si apre in una versione precedente e i tuoi amici devono usare esattamente lo stesso snapshot.",
         "special": "Mostra versioni speciali",
         "specialGroup": "Speciali",
-        "specialNote": "Le versioni speciali non sono nell'elenco di Mojang. Comprendono le versioni del pesce d'aprile, i Combat Test, gli snapshot sperimentali e le prime build. Il launcher le scarica dal proprio server. Un mondo creato con una di queste versioni si apre solo con quella versione e i tuoi amici devono usare esattamente la stessa.",
         "gameMode": "Modalità di gioco",
         "modes": {
           "survival": "Sopravvivenza",
@@ -5525,7 +5604,10 @@
         "eula": "Accetto l'EULA di Minecraft",
         "submit": "Crea",
         "creating": "Creazione…",
-        "keptHint": "Il mondo viene salvato su questo computer. Gli amici possono entrarci finché lo tieni aperto in questo launcher."
+        "keptHint": "Il mondo viene salvato su questo computer. Gli amici possono entrarci finché lo tieni aperto in questo launcher.",
+        "moreSettings": "Altre impostazioni",
+        "modsNote": "Il mondo usa le mod di questa installazione e le relative impostazioni.",
+        "specialNote": "Le versioni speciali sono edizioni insolite di Minecraft, come quelle del primo aprile. I tuoi amici devono usare esattamente la stessa versione."
       },
       "code": {
         "label": "Codice o link d'invito",
@@ -5645,14 +5727,6 @@
         "added": "Aggiunto il {date}",
         "revoke": "Disconnetti",
         "confirm": "Disconnettersi su {name}?"
-      },
-      "privacy": {
-        "title": "Privacy",
-        "short": "Solo tramite relay: gli amici non vedranno l'indirizzo del tuo computer.",
-        "more": "Di più",
-        "less": "Di meno",
-        "relayOnly": "Connettiti solo tramite relay",
-        "relayOnlyHint": "Gli altri giocatori non vedranno l'indirizzo del tuo computer. Il relay (un nostro server) vede gli indirizzi di entrambi i computer e la quantità di dati trasmessi, ma non ciò che accade nel gioco, perché i dati sono crittografati. Potresti avere più lag. Questa impostazione avrà effetto la prossima volta che aprirai un mondo o ti unirai a un mondo."
       },
       "state": {
         "label": "Stato del mondo"
@@ -5915,7 +5989,9 @@
       "removeConfirm": "Vuoi rimuovere {nick} dalla stanza? Potrà tornare solo con un nuovo invito.",
       "banConfirm": "Vuoi bandire {nick}? Non potrà tornare, nemmeno con un invito.",
       "leaveConfirm": "Vuoi lasciare «{room}»? Potrai tornare solo con un nuovo invito.",
-      "betterHost": "Il ping sarebbe più basso per tutti se {nick} aprisse questo mondo: il ping più alto nella stanza sarebbe di circa {worst, number} ms anziché {now, number} ms."
+      "betterHost": "Il ping sarebbe più basso per tutti se {nick} aprisse questo mondo: il ping più alto nella stanza sarebbe di circa {worst, number} ms anziché {now, number} ms.",
+      "openCount": "Aperto · {online} su {max}",
+      "playingCount": "{online} su {max}"
     },
     "advancements": {
       "title": "Progressi",
@@ -6461,7 +6537,7 @@
           "modsUnlisted": "Il server non elenca le sue mod, quindi non è possibile confrontarle.",
           "modsReading": "il catalogo sta ancora analizzando il modpack",
           "modsAll": "contiene tutte le mod del server",
-          "modsMissing": "{count, plural, many {mancano # mod del server} one {manca # mod del server} other {mancano # mod del server}}",
+          "modsMissing": "{count, plural, one {manca # mod del server} many {mancano # mod del server} other {mancano # mod del server}}",
           "modsMore": "e altre {count, number}",
           "modsTruncated": "Il server non ha elencato tutte le sue mod.",
           "newTitle": "Nuovo modpack",
@@ -6651,7 +6727,6 @@
       "readyBody": "L'aggiornamento è stato scaricato e verificato. Si installerà quando chiudi il launcher, oppure puoi riavviarlo ora per installarlo subito.",
       "readyShort": "Scaricato. Si installerà quando chiudi il launcher.",
       "restartNow": "Riavvia ora",
-      "readyBodyPhone": "L'aggiornamento è stato scaricato e verificato. Premi «Installa». Android ti chiederà di confermare e, la prima volta, anche di consentire al launcher di installare app.",
       "readyShortPhone": "Scaricato. Si installerà quando premi «Installa».",
       "install": "Installa",
       "later": "Quando chiudo il launcher",
@@ -6686,7 +6761,8 @@
           "available": "È disponibile la versione {version}.",
           "downloading": "Download della versione {version}…",
           "ready": "La versione {version} è stata scaricata e si installerà quando chiudi il launcher.",
-          "failed": "L'ultimo aggiornamento non è riuscito."
+          "failed": "L'ultimo aggiornamento non è riuscito.",
+          "readyPhone": "La versione {version} è stata scaricata. Premi «Installa» per installarla."
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "La versione {failed} non si è avviata correttamente, quindi il launcher è tornato alla versione {version}. Le tue impostazioni sono rimaste come prima dell'aggiornamento. La versione {failed} non verrà più installata, ma verrà installata una versione corretta.",
       "notesLead": "Novità:",
-      "notesLabel": "Novità di questa versione"
+      "notesLabel": "Novità di questa versione",
+      "availableBodyPhone": "Scaricala ora, poi premi «Installa».",
+      "sheet": {
+        "title": "È uscita la versione {version}",
+        "help": "Android verifica che l'aggiornamento provenga davvero da noi e ti chiede di confermare l'installazione. Le tue installazioni, i mondi e le impostazioni resteranno come sono.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "scaricato",
+        "update": "Aggiorna",
+        "later": "Più tardi",
+        "hide": "Nascondi",
+        "downloadingOf": "Download… {done} di {total}",
+        "allowTitle": "Consenti l'installazione",
+        "allowSwitch": "Consenti da questa origine",
+        "allowBody": "Android lo chiede solo una volta. Attiva l'interruttore e torna indietro. L'aggiornamento continuerà da solo.",
+        "openSettings": "Apri impostazioni"
+      }
     },
     "downloads": {
       "title": "Download",
@@ -8329,27 +8420,61 @@
       "cloudWorlds": "Mondi",
       "cloudFolder": "I mondi sono salvati nella cartella «Applicazioni/{app}» del tuo OneDrive. Il launcher non può vedere gli altri tuoi file.",
       "pickTitle": "Dove salvare i mondi",
-      "pickText": "Si aprirà il browser. Il launcher chiederà l'accesso solo alla propria cartella, non a tutti i tuoi file.",
-      "pickOneDriveHint": "Il tuo account Microsoft, lo stesso che usi per Minecraft. 5 GB gratis",
       "pickGoogle": "Google Drive",
-      "pickGoogleHint": "In arrivo. Il tuo account Google, come su un telefono Android. 15 GB gratis in totale per tutti i servizi Google",
       "pickNone": "Senza cloud",
       "pickNoneHint": "Ogni dispositivo conserva i propri mondi",
-      "connect": "Collega",
       "done": "Fatto",
-      "waitTitle": "Accedi nel browser",
-      "waitText": "Accedi al tuo account Microsoft e consenti al launcher di accedere alla propria cartella. Questa finestra si chiuderà da sola.",
-      "reopen": "Riapri il browser",
-      "cloudProblem": {
-        "declined": "OneDrive non è stato collegato: l'accesso non è stato consentito nel browser.",
-        "unavailable": "Questa versione del launcher non può collegarsi a OneDrive.",
-        "later": "Microsoft non ha risposto. Riprova tra poco.",
-        "cloud_signed_out": "Collega di nuovo OneDrive per continuare a sincronizzare i tuoi mondi.",
-        "cloud_full": "Il tuo OneDrive è pieno. Libera spazio per riprendere la sincronizzazione dei mondi."
-      },
       "updated": "Account {nick} · aggiornato {when}",
       "waiting": "Account {nick} · aggiornamento…",
-      "playtime": "Per il controllo parentale, il tempo di gioco viene sempre sommato tra tutti i dispositivi."
+      "playtime": "Per il controllo parentale, il tempo di gioco viene sempre sommato tra tutti i dispositivi.",
+      "cloudFolderGoogle": "I mondi sono salvati nella cartella nascosta del launcher sul tuo Google Drive. Il launcher non può vedere gli altri tuoi file.",
+      "cloudProblem": {
+        "declined": "Collegamento a {cloud} non riuscito: l'accesso non è stato consentito nel browser.",
+        "unavailable": "Questa versione del launcher non può collegarsi a {cloud}.",
+        "later": "{cloud} non risponde. Riprova tra poco.",
+        "cloud_signed_out": "Collega di nuovo {cloud} per continuare a sincronizzare i tuoi mondi.",
+        "cloud_full": "Lo spazio su {cloud} è esaurito. Libera un po' di spazio per riprendere la sincronizzazione dei tuoi mondi.",
+        "in_onedrive": "I tuoi mondi sono salvati su OneDrive. Collega OneDrive anche su questo dispositivo per continuare a sincronizzarli.",
+        "in_google": "I tuoi mondi sono salvati su Google Drive. Collega Google Drive anche su questo dispositivo per continuare a sincronizzarli."
+      },
+      "pickText": "Il launcher può vedere solo la propria cartella nel cloud, non gli altri tuoi file.",
+      "pickOneDriveAccount": "Il tuo account Microsoft, come in Minecraft",
+      "pickOneDriveFree": "5 GB gratis",
+      "pickGoogleAccount": "Il tuo account Google, come su un telefono Android",
+      "pickGoogleFree": "15 GB gratis",
+      "connectTo": "Collega {cloud}",
+      "waitTitle": "Accedi a {cloud}",
+      "waitSignIn": "Accedi al tuo account {account} nel browser",
+      "waitAllow": "Consenti al launcher di usare la propria cartella",
+      "waitClose": "La finestra si chiuderà da sola quando avrai finito.",
+      "reopen": "Riapri",
+      "cloudList": "Mondi nel cloud",
+      "cloudFrom": "da {device}",
+      "cloudBring": "Scarica",
+      "cloudHere": "Su questo dispositivo",
+      "moveTo": "Sposta su {cloud}",
+      "moveTitle": "Spostare i tuoi mondi su {cloud}?",
+      "moveFacts": "{count, plural, one {# mondo} many {# mondi} other {# mondi}} · {size}",
+      "moveSignIn": "Accedi a {from} nel browser",
+      "moveWorlds": "I tuoi mondi verranno spostati su {cloud}",
+      "moveDevices": "Sugli altri dispositivi, accedi a {cloud}",
+      "moveKeeps": "Le copie su {from} resteranno finché non le elimini.",
+      "moveWaitTitle": "Accedi a {from}",
+      "moveWait": "Il browser è già aperto. Appena accedi, il launcher proseguirà da solo.",
+      "moveRunningTitle": "Spostamento dei mondi",
+      "moveCount": "{done} di {count}",
+      "moveEmpty": "Ancora nessun mondo",
+      "moveDoneTitle": "Tutto fatto",
+      "moveDone": "{count, plural, one {# mondo è stato spostato} many {# mondi sono stati spostati} other {# mondi sono stati spostati}} su {cloud}.",
+      "moveHide": "Nascondi",
+      "moveClose": "Fatto",
+      "move": "Sposta",
+      "moveShow": "Trasferimento dei mondi · {percent}%",
+      "transfer": {
+        "up": "Invio dei mondi a {cloud}",
+        "down": "Download dei mondi da {cloud}",
+        "move": "Trasferimento dei mondi a {cloud}"
+      }
     },
     "helpTip": "Spiegazione",
     "helpTipFor": "Spiegazione: {name}",
@@ -8405,7 +8530,7 @@
         "dutyGaveUp": "Il mondo «{name}» è stato chiuso: il server andava in crash troppo spesso. Il mondo è stato salvato.",
         "dutyNotStarted": "Il mondo «{name}» è stato chiuso: il server è andato in crash e non si è più riavviato.",
         "dutyWoken": "{by} sta riattivando il mondo «{name}»: apertura in corso.",
-        "dutyNotWoken": "{by} vuole entrare nel mondo «{name}», ma non si è aperto. Aprilo nel Launcher."
+        "dutyNotWoken": "{by} vuole entrare nel mondo «{name}», ma non si è aperto. Lo apra nel Launcher."
       },
       "feed": {
         "startsIn": "Inizia tra {minutes} min",
@@ -8915,7 +9040,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "Uno di questi blocchi non è ancora pronto per questa versione di Minecraft. Scegline un altro.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "Una di queste mod non è più nel catalogo. Riprova più tardi o scegli altri blocchi.",
     "One of the file names in this installation isn’t allowed.": "Il nome di uno dei file di questa installazione non è consentito.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "OneDrive non è stato collegato: l'accesso è stato rifiutato.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Solo Forge e Cleanroom su Minecraft 1.12.2, oppure Forge con e senza lwjgl3ify su Minecraft 1.7.10, possono essere sostituiti l'uno con l'altro.",
     "You can only make a new installation from a backup of a whole installation.": "Solo il backup di un'intera installazione può diventare una nuova installazione.",
     "Only phones have their own Java versions.": "Solo un telefono ha versioni di Java proprie.",
@@ -9368,7 +9492,6 @@
     "This backup is too old to become a new installation.": "Questo backup è troppo vecchio per creare una nuova installazione.",
     "This backup doesn’t exist anymore.": "Questo backup non esiste più.",
     "This block can’t be added to this installation.": "Questo blocco non può essere aggiunto a questa installazione.",
-    "This build of the launcher can’t sign in to Microsoft.": "Questa build del launcher non può accedere a Microsoft.",
     "This change to your favourites can’t be made.": "Non è possibile apportare questa modifica ai preferiti.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Questo account per minori deve essere aggiunto a una famiglia Microsoft, oppure un genitore deve consentire il gioco online.",
     "This code has expired. Show a new one on the computer.": "Questo codice non è più valido. Visualizzane uno nuovo sul computer.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "Scrittura del backup",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Questa versione di Java si trova nella cartella di un'installazione, dove il gioco può modificarla. Scegline una da un'altra posizione.",
     "This Java wasn’t started.": "Questa versione di Java non è stata avviata.",
-    "Write a few words first.": "Prima scrivi qualche parola."
+    "Write a few words first.": "Prima scrivi qualche parola.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Impossibile collegare il cloud: accesso rifiutato.",
+    "The cloud didn’t finish signing you in.": "Il servizio cloud non ha completato l'accesso.",
+    "This build of the launcher can’t connect this cloud.": "Questa build del Launcher non può collegare questo servizio cloud.",
+    "Sync doesn’t know this world.": "La sincronizzazione non riconosce questo mondo."
   }
 }

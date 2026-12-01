@@ -401,3 +401,30 @@ fn own_jar_mods_come_along() {
         fs::read(&source).unwrap()
     );
 }
+
+/// Sizes a game in the sandbox set on sparse files never wrap the space needed below
+/// what the disk must hold: the sum stops at the largest number, which no check passes.
+#[test]
+fn sizes_near_the_largest_never_wrap_the_space_needed() {
+    let entry = |size| Entry {
+        relative: PathBuf::from("big"),
+        dir: false,
+        size,
+        way: Way::Copy,
+        part: Part::Other,
+    };
+    let plan = Plan {
+        entries: vec![entry(u64::MAX / 2), entry(u64::MAX / 2), entry(10)],
+        skipped: 0,
+    };
+    assert_eq!(plan.bytes(), u64::MAX);
+    assert!(!crate::worlds::safety::enough_space(
+        Some(1 << 60),
+        plan.bytes()
+    ));
+    let plan = Plan {
+        entries: vec![entry(3), entry(4)],
+        skipped: 0,
+    };
+    assert_eq!(plan.bytes(), 7);
+}

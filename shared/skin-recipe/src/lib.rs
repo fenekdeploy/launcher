@@ -6,6 +6,7 @@
 //! for a change of hair.
 
 pub mod cape;
+pub mod cape_make;
 pub mod make;
 pub mod skin;
 

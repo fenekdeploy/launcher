@@ -1,5 +1,5 @@
 //! Puts the launcher's NSIS package inside the installer and gives the installer its
-//! Windows manifest and the app's icon.
+//! Windows manifest, the app's icon and the file details Explorer shows.
 //!
 //! `SETUP_PAYLOAD` names the NSIS `*-setup.exe` that Tauri built. Without it the
 //! installer is built empty: it checks and plans, but refuses to install.
@@ -42,7 +42,7 @@ fn main() {
             "cargo:rustc-link-arg-bins=/MANIFESTINPUT:{}",
             manifest.display()
         );
-        // The app's icon on the exe itself (Downloads, the taskbar, the app list):
+        // The app's icon and the file's details (Properties → Details) on the exe itself (Downloads, the taskbar, the app list):
         // a compiled resource file made here from icon.ico, which the linker takes
         // as it is.
         let ico = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap_or_default())
@@ -50,7 +50,15 @@ fn main() {
         println!("cargo:rerun-if-changed={}", ico.display());
         let bytes =
             std::fs::read(&ico).unwrap_or_else(|e| panic!("the app's icon {}: {e}", ico.display()));
-        let res = icon_resources(&bytes).expect("icon.ico is a valid icon file");
+        let mut res = icon_resources(&bytes).expect("icon.ico is a valid icon file");
+        let details = file_details(&version);
+        entry(
+            &mut res,
+            RT_VERSION,
+            1,
+            0x0030,
+            &version_info(&version, &details),
+        );
         let out = Path::new(&env::var_os("OUT_DIR").expect("OUT_DIR")).join("icon.res");
         std::fs::write(&out, res).expect("writing icon.res");
         println!("cargo:rustc-link-arg-bins={}", out.display());
@@ -109,6 +117,148 @@ fn package_version(toml: &str) -> Option<String> {
         }
     }
     None
+}
+
+const RT_VERSION: u16 = 16;
+
+/// The strings of the installer's version resource, from the files the launcher's
+/// package takes them from: its name, publisher and copyright from tauri.conf.json, the
+/// description from the installer's source catalog (texts/en.json), and the published
+/// file's name.
+fn file_details(version: &str) -> Vec<(&'static str, String)> {
+    let root = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap_or_default());
+    let conf_path = root.join("../../src-tauri/tauri.conf.json");
+    let texts_path = root.join("texts/en.json");
+    println!("cargo:rerun-if-changed={}", conf_path.display());
+    let read = |path: &Path| -> serde_json::Value {
+        let text =
+            std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        serde_json::from_str(&text).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+    };
+    let conf = read(&conf_path);
+    let texts = read(&texts_path);
+    let text = |value: &serde_json::Value, what: &str| -> String {
+        let s = value
+            .as_str()
+            .unwrap_or_else(|| panic!("{what} is a string"))
+            .to_owned();
+        assert!(
+            !s.is_empty() && s.len() <= 200 && !s.chars().any(char::is_control),
+            "{what} is one short line"
+        );
+        s
+    };
+    let product = text(&conf["productName"], "tauri.conf.json productName");
+    let arch = match env::var("CARGO_CFG_TARGET_ARCH")
+        .unwrap_or_default()
+        .as_str()
+    {
+        "aarch64" => "ARM",
+        _ => "x64",
+    };
+    vec![
+        (
+            "CompanyName",
+            text(&conf["bundle"]["publisher"], "bundle.publisher"),
+        ),
+        (
+            "FileDescription",
+            text(&texts["caption"], "texts/en.json caption"),
+        ),
+        ("FileVersion", version.to_owned()),
+        ("InternalName", "launcher-installer".to_owned()),
+        (
+            "LegalCopyright",
+            text(&conf["bundle"]["copyright"], "bundle.copyright"),
+        ),
+        (
+            "OriginalFilename",
+            format!("{}_{version}_Windows-{arch}.exe", product.replace(' ', "-")),
+        ),
+        ("ProductName", product),
+        ("ProductVersion", version.to_owned()),
+    ]
+}
+
+/// A VS_VERSIONINFO: the numeric version (from its leading numbers, "1.0.1-beta.2" is
+/// 1.0.1.0) and one string table in the catalog's language (0409, Unicode).
+fn version_info(version: &str, strings: &[(&str, String)]) -> Vec<u8> {
+    let mut parts = version
+        .split(|c: char| !c.is_ascii_digit())
+        .take(3)
+        .map(|n| n.parse::<u16>().unwrap_or(0));
+    let (major, minor, patch) = (
+        parts.next().unwrap_or(0),
+        parts.next().unwrap_or(0),
+        parts.next().unwrap_or(0),
+    );
+    let ms = (u32::from(major) << 16) | u32::from(minor);
+    let ls = u32::from(patch) << 16;
+    let mut fixed = Vec::new();
+    for word in [
+        0xFEEF_04BD, // signature
+        0x0001_0000, // structure version
+        ms,
+        ls, // file version
+        ms,
+        ls,          // product version
+        0x3F,        // flags mask
+        0,           // flags
+        0x0004_0004, // VOS_NT_WINDOWS32
+        1,           // VFT_APP
+        0,
+        0,
+        0,
+    ] {
+        fixed.extend_from_slice(&u32::to_le_bytes(word));
+    }
+    let table: Vec<Vec<u8>> = strings
+        .iter()
+        .map(|(key, value)| {
+            let text = utf16z(value);
+            let words = u16::try_from(text.len() / 2).expect("a short string");
+            node(key, 1, words, &text, &[])
+        })
+        .collect();
+    let table = node("040904B0", 1, 0, &[], &table);
+    let string_info = node("StringFileInfo", 1, 0, &[], &[table]);
+    let mut translation = Vec::new();
+    translation.extend_from_slice(&0x0409u16.to_le_bytes());
+    translation.extend_from_slice(&1200u16.to_le_bytes());
+    let var = node("Translation", 0, 4, &translation, &[]);
+    let var_info = node("VarFileInfo", 1, 0, &[], &[var]);
+    node("VS_VERSION_INFO", 0, 52, &fixed, &[string_info, var_info])
+}
+
+/// One version resource block: length, value length, type, key, value, children, each
+/// part starting on a 4-byte boundary.
+fn node(key: &str, kind: u16, value_len: u16, value: &[u8], children: &[Vec<u8>]) -> Vec<u8> {
+    let mut out = vec![0, 0];
+    out.extend_from_slice(&value_len.to_le_bytes());
+    out.extend_from_slice(&kind.to_le_bytes());
+    out.extend_from_slice(&utf16z(key));
+    pad4(&mut out);
+    out.extend_from_slice(value);
+    for child in children {
+        pad4(&mut out);
+        out.extend_from_slice(child);
+    }
+    let len = u16::try_from(out.len()).expect("a version resource under 64 KiB");
+    out[..2].copy_from_slice(&len.to_le_bytes());
+    out
+}
+
+fn utf16z(text: &str) -> Vec<u8> {
+    text.encode_utf16()
+        .chain([0])
+        .flat_map(u16::to_le_bytes)
+        .collect()
+}
+
+fn pad4(out: &mut Vec<u8>) {
+    while !out.len().is_multiple_of(4) {
+        out.push(0);
+    }
 }
 
 /// A compiled resource file (.res) holding an .ico file's images as RT_ICON 1..n and

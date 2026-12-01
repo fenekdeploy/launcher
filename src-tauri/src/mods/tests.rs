@@ -2120,16 +2120,6 @@ async fn a_file_the_catalog_holds_back_is_not_installed() {
 #[test]
 fn the_mods_view_reads_no_link_or_pipe_the_game_left() {
     use sha1::Digest as _;
-    fn fifo(at: &Path) {
-        rustix::fs::mknodat(
-            rustix::fs::CWD,
-            at,
-            rustix::fs::FileType::Fifo,
-            rustix::fs::Mode::from_raw_mode(0o600),
-            0,
-        )
-        .unwrap();
-    }
     let (dir, root, id) = instance();
     let game = root.game_dir(id);
     let outside = dir.path().join("outside.jar");
@@ -2140,14 +2130,14 @@ fn the_mods_view_reads_no_link_or_pipe_the_game_left() {
     let swaps: [fn(&Path, &Path); 3] = [
         |jar, outside| std::os::unix::fs::symlink(outside, jar).unwrap(),
         |jar, _| std::os::unix::fs::symlink("/dev/zero", jar).unwrap(),
-        |jar, _| fifo(jar),
+        |jar, _| crate::test_script::fifo(jar),
     ];
     let installer = std::sync::Arc::new(content::Installer::new("0.0.0-test").unwrap());
     for (n, swap) in swaps.into_iter().enumerate() {
         let jar = game.join("mods/a.jar");
         let _ = fs::remove_file(&jar);
         swap(&jar, &outside);
-        fifo(&game.join(format!("mods/f{n}.jar")));
+        crate::test_script::fifo(game.join(format!("mods/f{n}.jar")));
         let (root, installer) = (root.clone(), std::sync::Arc::clone(&installer));
         let (sent, got) = std::sync::mpsc::channel();
         std::thread::spawn(move || {
@@ -6080,11 +6070,7 @@ fn a_gathered_mod_swapped_since_is_hashed_never_through_it() {
     let swaps: [fn(&Path, &Path); 3] = [
         |jar, host| std::os::unix::fs::symlink(host, jar).unwrap(),
         |jar, _| {
-            let made = std::process::Command::new("mkfifo")
-                .arg(jar)
-                .status()
-                .unwrap();
-            assert!(made.success());
+            crate::test_script::fifo(jar);
         },
         |jar, _| fs::write(jar, "a longer mod").unwrap(),
     ];

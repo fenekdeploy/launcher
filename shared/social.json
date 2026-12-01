@@ -1,5 +1,5 @@
 {
-  "about": "The social networks and video sites the site counts visits from. `id` is the word of our links' `utm_source` and the name a visit from the network's own pages is counted by; `group` is `video` or `social`; `hosts` are the domains its links come from (a host counts with every name under it); `short` begins its short addresses (fenek.to/tt, tt2, …; the panel's Social links, deploy/site/nginx/site-pages.inc takes each). `sources` are the other `utm_source` words of our links, `other` for any word not here. The site's backend and the stats service read this file at build time, so the stats service, which deploys in minutes, takes a new word before the site sends it. A new network: one entry here.",
+  "about": "The social networks and video sites the site counts visits from. `id` is the word of our links' `utm_source` and the name a visit from the network's own pages is counted by; `group` is `video` or `social`; `hosts` are the domains its links come from (a host counts with every name under it); `short` begins its short addresses (fenek.to/tt, tt2, …; the panel's Social links, deploy/site/nginx/site-pages.inc takes each). `sources` are the other `utm_source` words of our links, `other` for any word not here. The site's backend and the stats service read this file at build time, so the stats service, which deploys in minutes, takes a new word before the site sends it. `ours`, when set, is our own place on the network (https, on one of its `hosts`): its bare short address (fenek.to/ds) leads there instead of to the site, so a new invite or channel is one line here. A new network: one entry here.",
   "platforms": [
     {
       "id": "youtube",
@@ -41,7 +41,8 @@
       "name": "Discord",
       "group": "social",
       "hosts": ["discord.com", "discord.gg", "discordapp.com"],
-      "short": "ds"
+      "short": "ds",
+      "ours": "https://discord.gg/T8GmmGV2J"
     },
     {
       "id": "reddit",

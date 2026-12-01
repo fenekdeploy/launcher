@@ -126,7 +126,7 @@ public final class SafeLine {
                     return words(message, translation, language);
                 }
             }
-            ChatGuard.Result result = ChatGuard.check(message.getString(), language);
+            ChatGuard.Result result = ChatGuard.check(shown(message), language);
             if (result.kind == ChatGuard.Kind.HIDDEN) {
                 return hidden(result.text);
             }
@@ -153,9 +153,9 @@ public final class SafeLine {
         String[] texts = new String[args.length];
         for (int i = 0; i < args.length; i++) {
             Object arg = args[i];
-            String text = arg instanceof Component ? ((Component) arg).getString() : String.valueOf(arg);
-            texts[i] = text;
+            String text = shown(arg);
             ChatGuard.Result result = ChatGuard.check(text, language);
+            texts[i] = result.text;
             if (result.kind == ChatGuard.Kind.HIDDEN) {
                 return hidden(result.text);
             }
@@ -164,12 +164,13 @@ public final class SafeLine {
                 any = true;
             }
         }
-        // Words split between the arguments are read together too.
+        // Words split between the arguments are read together too, as they stand after their own
+        // check: whatever still changes there was split between them.
         ChatGuard.Result whole = ChatGuard.check(String.join(" ", texts), language);
         if (whole.kind == ChatGuard.Kind.HIDDEN) {
             return hidden(whole.text);
         }
-        if (whole.kind == ChatGuard.Kind.CHANGED && !any) {
+        if (whole.kind == ChatGuard.Kind.CHANGED) {
             Component line = json(text(whole.text).toString());
             return line == null ? plain(message, language) : line;
         }
@@ -203,8 +204,55 @@ public final class SafeLine {
 
     /** The whole line as checked plain words when its parts could not be kept: never as sent. */
     private static Component plain(Component message, String language) throws ReflectiveOperationException {
-        Component line = json(text(ChatGuard.check(message.getString(), language).text).toString());
+        Component line = json(text(ChatGuard.check(shown(message), language).text).toString());
         return line == null ? message : line;
+    }
+
+    /**
+     * What the game draws of a part of a line: each of its pieces read on its own, as the game
+     * reads them, so a colour sign at a piece's end never takes the next piece's first letter.
+     */
+    private static String shown(Object part) {
+        if (!(part instanceof Component)) {
+            return ChatGuard.visible(String.valueOf(part));
+        }
+        return shown((Component) part, 0);
+    }
+
+    /**
+     * A part's own text and then each of its following parts, the way every release here names
+     * them: its whole text ends with the texts of the parts that follow it.
+     */
+    private static String shown(Component part, int depth) {
+        String all = part.getString();
+        // A translation's own text holds its arguments, pieces of their own: a sign there is read alone.
+        boolean codes = !filled(part);
+        List<Component> following = part.getSiblings();
+        if (following.isEmpty() || depth > 32) {
+            return ChatGuard.visible(all, codes);
+        }
+        StringBuilder tail = new StringBuilder();
+        for (Component next : following) {
+            tail.append(next.getString());
+        }
+        if (!all.endsWith(tail.toString())) {
+            return ChatGuard.visible(all, false);
+        }
+        StringBuilder b = new StringBuilder(ChatGuard.visible(all.substring(0, all.length() - tail.length()), codes));
+        for (Component next : following) {
+            b.append(shown(next, depth + 1));
+        }
+        return b.toString();
+    }
+
+    /** Whether the part is a translation with arguments; when that cannot be told, it may be. */
+    private static boolean filled(Component part) {
+        try {
+            Translation translation = Translation.of(part);
+            return translation != null && translation.args.length > 0;
+        } catch (IllegalAccessException | RuntimeException e) {
+            return true;
+        }
     }
 
     private static Component hidden(String text) throws ReflectiveOperationException {

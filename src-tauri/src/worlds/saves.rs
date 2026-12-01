@@ -123,12 +123,27 @@ pub fn world_dir(game_dir: &Path, folder: &str) -> LauncherResult<PathBuf> {
 /// starts two folders above, in one of the launcher's, and no folder on the way down
 /// may be a link.
 pub(crate) fn open_in(dir: &Path, relative: &Path) -> std::io::Result<Option<fs::File>> {
+    let (base, relative) = from_above(dir, relative)?;
+    crate::storage::plain::open(base, &relative)
+}
+
+/// [`open_in`] for reading and writing, as a lock needs.
+pub(crate) fn open_rw_in(dir: &Path, relative: &Path) -> std::io::Result<Option<fs::File>> {
+    let (base, relative) = from_above(dir, relative)?;
+    crate::storage::plain::open_rw(base, &relative)
+}
+
+/// The folder two above the world folder `dir`, and `relative` from there.
+pub(crate) fn from_above<'a>(
+    dir: &'a Path,
+    relative: &Path,
+) -> std::io::Result<(&'a Path, PathBuf)> {
     let outside = || std::io::Error::other("not a world folder");
     let world = dir.file_name().ok_or_else(outside)?;
     let holder = dir.parent().ok_or_else(outside)?;
     let held = holder.file_name().ok_or_else(outside)?;
     let base = holder.parent().ok_or_else(outside)?;
-    crate::storage::plain::open(base, &Path::new(held).join(world).join(relative))
+    Ok((base, Path::new(held).join(world).join(relative)))
 }
 
 /// Java's "modified UTF-8" of NBT strings as text: NUL as two bytes and a

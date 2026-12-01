@@ -358,6 +358,32 @@ async fn downloads_are_verified_committed_and_then_reused() {
 }
 
 #[tokio::test]
+async fn identical_content_at_two_paths_downloads_once_and_lands_at_both() {
+    let f = Fixture::new().await;
+    // Big and slow enough that two workers on one part would overlap.
+    let body = content(9, 2_000_000);
+    f.server.serve("/same.jar", &body);
+    let first = request(&f.server, "/same.jar", &body);
+    let mut second = first.clone();
+    second.path = "instances/one/mods/same.jar".to_owned();
+    let config = ExecutorConfig {
+        concurrency: 2,
+        ..fast_config()
+    };
+    let report = f
+        .run(config, vec![first.clone(), second.clone()])
+        .await
+        .unwrap();
+    assert_eq!(report.unique_files, 2);
+    assert_eq!(report.downloaded_files, 1);
+    assert_eq!(report.committed_bytes, 4_000_000);
+    assert_eq!(f.server.hits("/same.jar"), 1);
+    assert_eq!(std::fs::read(f.file(&first)).unwrap(), body);
+    assert_eq!(std::fs::read(f.file(&second)).unwrap(), body);
+    assert!(f.no_staging_left());
+}
+
+#[tokio::test]
 async fn identical_content_from_another_url_is_not_fetched_again() {
     let f = Fixture::new().await;
     let a = content(3, 1000);

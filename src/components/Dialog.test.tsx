@@ -393,4 +393,51 @@ describe('Dialog close cross', () => {
     );
     expect(screen.getByRole('button', { name: 'Close' })).toBeDisabled();
   });
+
+  it('takes a phone screen with a back arrow, the focus on its first field', () => {
+    const agent = vi
+      .spyOn(navigator, 'userAgent', 'get')
+      .mockReturnValue('Mozilla/5.0 (Linux; Android 14)');
+    const onClose = vi.fn();
+    render(
+      <Dialog title="New world" screen help="Kept here" onClose={onClose}>
+        <input aria-label="Name" />
+      </Dialog>,
+    );
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Help: New world' })).toBeInTheDocument();
+    agent.mockRestore();
+  });
+
+  it('stays a dialog with no back arrow on a computer', () => {
+    render(
+      <Dialog title="New world" screen onClose={() => undefined}>
+        <input aria-label="Name" />
+      </Dialog>,
+    );
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
+  });
+});
+
+describe('Dialog with a "?" beside its title', () => {
+  it('lets Escape close the open tip first, and the dialog only after it', () => {
+    const onClose = vi.fn();
+    render(
+      <Dialog title="Settings" onClose={onClose} help="What these settings change.">
+        <button type="button">Save</button>
+      </Dialog>,
+    );
+    const tip = screen.getByRole('button', { expanded: false });
+    act(() => {
+      tip.focus();
+    });
+    expect(tip).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.keyDown(tip, { key: 'Escape' });
+    expect(tip).toHaveAttribute('aria-expanded', 'false');
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(tip, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });

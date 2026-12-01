@@ -238,12 +238,7 @@ fn junk_jars_name_nothing() {
         std::os::unix::fs::symlink(&elsewhere, &linked).unwrap();
         assert!(jar_ids_at(&linked).is_empty());
         let pipe = dir.path().join("pipe.jar");
-        rustix::fs::mkfifoat(
-            rustix::fs::CWD,
-            &pipe,
-            rustix::fs::Mode::from_raw_mode(0o600),
-        )
-        .unwrap();
+        crate::test_script::fifo(&pipe);
         assert!(jar_ids_at(&pipe).is_empty());
     }
 

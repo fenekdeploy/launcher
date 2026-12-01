@@ -280,12 +280,10 @@ function Result({
   const max = Math.max(before.fps, after.fps, 1);
   const ba = (b: number, a: number) => t.beforeAfter({ before: b, after: a });
   const title = backend === null ? t.fps : `${t.fps} · ${backendNames[backend]}`;
-  const bar = (label: string, sample: FrameSample, fill: string | undefined) => (
+  const bar = (label: string, sample: FrameSample, look: string | undefined) => (
     <>
       <span className={styles.barLabel}>{label}</span>
-      <span className={styles.track}>
-        <span className={fill} style={{ inlineSize: `${String((sample.fps / max) * 100)}%` }} />
-      </span>
+      <ProgressBar value={sample.fps} max={max} label={label} className={look} />
       <strong className={styles.barValue}>{sample.fps}</strong>
     </>
   );
@@ -293,8 +291,8 @@ function Result({
     <div className={styles.result}>
       <Heading text={title} tip={t.compared} />
       <div className={styles.bars}>
-        {bar(t.was, before, styles.fillWas)}
-        {bar(t.now, after, styles.fillNow)}
+        {bar(t.was, before, styles.was)}
+        {bar(t.now, after, undefined)}
       </div>
       <span className={styles.tech}>
         {t.stutters} {ba(perMinute(before), perMinute(after))} · {t.low} {ba(before.low, after.low)}

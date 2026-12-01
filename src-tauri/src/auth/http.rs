@@ -27,6 +27,9 @@ pub struct Endpoints {
     pub entitlements: String,
     pub profile: String,
     pub attributes: String,
+    /// Google's sign-in for the player's Google Drive.
+    pub google_authorize: String,
+    pub google_token: String,
 }
 
 impl Endpoints {
@@ -41,6 +44,8 @@ impl Endpoints {
             entitlements: contract::ENTITLEMENTS_URL.into(),
             profile: contract::PROFILE_URL.into(),
             attributes: contract::ATTRIBUTES_URL.into(),
+            google_authorize: contract::GOOGLE_AUTHORIZE_URL.into(),
+            google_token: contract::GOOGLE_TOKEN_URL.into(),
         }
     }
 
@@ -57,6 +62,8 @@ impl Endpoints {
             entitlements: format!("{base}/entitlements/license"),
             profile: format!("{base}/minecraft/profile"),
             attributes: format!("{base}/player/attributes"),
+            google_authorize: format!("{base}/google/authorize"),
+            google_token: format!("{base}/google/token"),
         }
     }
 }

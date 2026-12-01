@@ -1,0 +1,251 @@
+/* The picture: the old cloud, the worlds on their way, the new cloud. */
+.scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+}
+
+.cloud {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  padding: var(--space-4) var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.to {
+  border-color: var(--color-accent);
+}
+
+.mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-soft);
+  background: var(--color-surface);
+}
+
+.badge {
+  position: absolute;
+  inset-block-end: -6px;
+  inset-inline-end: -6px;
+  display: grid;
+  place-items: center;
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.cloudName {
+  max-inline-size: 100%;
+  overflow: hidden;
+  font-size: var(--font-size-md);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cloudLine {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.path {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+}
+
+.worlds {
+  display: flex;
+}
+
+.world {
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border: 2px solid var(--color-surface-sunken);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-accent-text);
+}
+
+.world + .world {
+  margin-inline-start: -0.5rem;
+}
+
+.track {
+  display: flex;
+  align-items: center;
+  inline-size: 4.5rem;
+  color: var(--color-accent);
+}
+
+.line {
+  flex: 1 1 auto;
+  border-block-start: 2px dashed var(--color-border-strong);
+}
+
+/* While it moves the arrow steps forward and back, unless motion is turned down. */
+@media (prefers-reduced-motion: no-preference) {
+  .going {
+    animation: go 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes go {
+  50% {
+    translate: 3px 0;
+  }
+}
+
+:root[dir='rtl'] .going {
+  animation-direction: reverse;
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  color: var(--color-text);
+}
+
+.stepMark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-bg);
+  color: var(--color-text-2);
+}
+
+.stepText {
+  display: grid;
+  flex: 1 1 auto;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  padding-block-start: 0.2rem;
+}
+
+.now .stepMark {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.now .stepText {
+  font-weight: 600;
+}
+
+.done .stepMark {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.done .stepText {
+  color: var(--color-text-muted);
+}
+
+.stepNote {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+}
+
+.numbers {
+  font-variant-numeric: tabular-nums;
+}
+
+.stepProgress {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.keeps {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* A phone keeps both clouds' names whole: the worlds between them go, the track shortens. */
+:root[data-android] .scene {
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+
+:root[data-android] .worlds {
+  display: none;
+}
+
+:root[data-android] .track {
+  inline-size: 2rem;
+}
+
+:root[data-android] .cloud {
+  padding-inline: var(--space-1);
+}
+
+.logo {
+  inline-size: 2rem;
+  block-size: 2rem;
+}
+
+/* While the browser is open the line runs from the launcher to the cloud. */
+.link {
+  inline-size: 100%;
+  block-size: 2px;
+  overflow: visible;
+}
+
+.link line {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .link line {
+    animation: link 0.8s linear infinite;
+  }
+}
+
+@keyframes link {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+:root[dir='rtl'] .link line {
+  animation-direction: reverse;
+}

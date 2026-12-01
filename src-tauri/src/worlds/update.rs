@@ -40,7 +40,6 @@ use crate::download::{CancelToken, Executor, ProgressSink};
 use crate::error::{ErrorCode, LauncherError, LauncherResult};
 use crate::install::service::PlanSource;
 use crate::loader::LoaderChoice;
-use crate::mods::pack::hashes_of;
 use crate::runtime::RuntimeInstaller;
 use crate::state::activity::ActivityRegistry;
 use crate::storage::paths::{DataRoot, JavaProvider, Sha1, Sha256, WorldId};
@@ -226,10 +225,24 @@ fn make_inside(dir: &Path, relative: &str) -> LauncherResult<PathBuf> {
     Ok(file)
 }
 
-fn sha256_of(path: &Path) -> LauncherResult<(Sha256, u64)> {
-    let (_, _, sha256) = hashes_of(path).map_err(|e| disk(&e))?;
-    let size = fs::metadata(path).map_err(|e| disk(&e))?.len();
-    Ok((Sha256::parse(&sha256)?, size))
+/// The SHA-256 and size of the server's own setting at `relative` in `server`:
+/// opened once, through no link and never waiting on a pipe, and read no
+/// further than a setting a world pack can hold.
+fn sha256_of(server: &Path, relative: &str) -> LauncherResult<(Sha256, u64)> {
+    use std::io::Read as _;
+    let too_big = || disk(&std::io::Error::other("a setting past the bound"));
+    let file = pack::open_made(server, relative)?;
+    let size = file.metadata().map_err(|e| disk(&e))?.len();
+    if size > crate::mods::publish::MAX_OVERRIDE {
+        return Err(too_big());
+    }
+    let mut hasher = sha2::Sha256::new();
+    let read =
+        std::io::copy(&mut file.take(size.saturating_add(1)), &mut hasher).map_err(|e| disk(&e))?;
+    if read != size {
+        return Err(disk(&std::io::Error::other("changed while it was read")));
+    }
+    Ok((Sha256::parse(&hex::encode(hasher.finalize()))?, size))
 }
 
 /// What a preview shows of a file: its first [`SHOWN`] bytes, read from
@@ -282,10 +295,10 @@ fn settings(root: &DataRoot, world: &WorldFile, now: &WorldPack, new: &WorldPack
         .filter(|f| !f.is_mod() && f.side.on_server())
     {
         // A setting the server does not have is written at the next start.
-        let Some(mine_path) = inside(&server, &theirs.path) else {
+        if inside(&server, &theirs.path).is_none() {
             continue;
-        };
-        let Ok((mine, mine_bytes)) = sha256_of(&mine_path) else {
+        }
+        let Ok((mine, mine_bytes)) = sha256_of(&server, &theirs.path) else {
             continue;
         };
         let base = base.get(theirs.path.as_str());
@@ -721,10 +734,10 @@ pub fn commit(
     let store = root.world_pack_dir(id);
     let mut replaced = Vec::new();
     for path in &staged.take {
-        let Some(file) = inside(&server, path) else {
+        if inside(&server, path).is_none() {
             continue;
-        };
-        let (sha256, size) = sha256_of(&file)?;
+        }
+        let (sha256, size) = sha256_of(&server, path)?;
         let kept = store.join(sha256.as_str());
         if !pack::holds(&kept, size, &sha256) {
             pack::copy_verified(pack::open_made(&server, path)?, size, &kept, &sha256)?;

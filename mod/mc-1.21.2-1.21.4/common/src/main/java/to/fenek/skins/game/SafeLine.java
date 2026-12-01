@@ -2,6 +2,7 @@ package to.fenek.skins.game;
 
 import to.fenek.skins.parental.ChatGuard;
 import to.fenek.skins.parental.PlayClock;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -100,7 +101,7 @@ public final class SafeLine {
                     return words(message, translatable, language);
                 }
             }
-            ChatGuard.Result result = ChatGuard.check(message.getString(), language);
+            ChatGuard.Result result = ChatGuard.check(shown(message), language);
             if (result.kind == ChatGuard.Kind.HIDDEN) {
                 return hidden(result.text);
             }
@@ -125,8 +126,8 @@ public final class SafeLine {
         String[] texts = new String[args.length];
         for (int i = 0; i < args.length; i++) {
             Object arg = args[i];
-            texts[i] = arg instanceof Component c ? c.getString() : String.valueOf(arg);
-            ChatGuard.Result result = ChatGuard.check(texts[i], language);
+            ChatGuard.Result result = ChatGuard.check(shown(arg), language);
+            texts[i] = result.text;
             if (result.kind == ChatGuard.Kind.HIDDEN) {
                 return hidden(result.text);
             }
@@ -135,12 +136,13 @@ public final class SafeLine {
                 any = true;
             }
         }
-        // Words split between the arguments are read together too.
+        // Words split between the arguments are read together too, as they stand after their own
+        // check: whatever still changes there was split between them.
         ChatGuard.Result whole = ChatGuard.check(String.join(" ", texts), language);
         if (whole.kind == ChatGuard.Kind.HIDDEN) {
             return hidden(whole.text);
         }
-        if (whole.kind == ChatGuard.Kind.CHANGED && !any) {
+        if (whole.kind == ChatGuard.Kind.CHANGED) {
             return Component.literal(whole.text);
         }
         if (!any && !unsafe(message.getStyle())) {
@@ -150,6 +152,48 @@ public final class SafeLine {
         MutableComponent line = Component.translatable(translatable.getKey(), changed);
         Style style = message.getStyle() == null ? Style.EMPTY : message.getStyle();
         return line.setStyle(style.withClickEvent(null).withHoverEvent(null).withInsertion(null));
+    }
+
+    /**
+     * What the game draws of a part of a line: each of its pieces read on its own, as the game
+     * reads them, so a colour sign at a piece's end never takes the next piece's first letter.
+     */
+    private static String shown(Object part) {
+        if (!(part instanceof Component)) {
+            return ChatGuard.visible(String.valueOf(part));
+        }
+        return shown((Component) part, 0);
+    }
+
+    /**
+     * A part's own text and then each of its following parts, the way every release here names
+     * them: its whole text ends with the texts of the parts that follow it.
+     */
+    private static String shown(Component part, int depth) {
+        String all = part.getString();
+        // A translation's own text holds its arguments, pieces of their own: a sign there is read alone.
+        boolean codes = !filled(part);
+        List<Component> following = part.getSiblings();
+        if (following.isEmpty() || depth > 32) {
+            return ChatGuard.visible(all, codes);
+        }
+        StringBuilder tail = new StringBuilder();
+        for (Component next : following) {
+            tail.append(next.getString());
+        }
+        if (!all.endsWith(tail.toString())) {
+            return ChatGuard.visible(all, false);
+        }
+        StringBuilder b = new StringBuilder(ChatGuard.visible(all.substring(0, all.length() - tail.length()), codes));
+        for (Component next : following) {
+            b.append(shown(next, depth + 1));
+        }
+        return b.toString();
+    }
+
+    /** Whether the part is a translation with arguments. */
+    private static boolean filled(Component part) {
+        return part.getContents() instanceof TranslatableContents translatable && translatable.getArgs().length > 0;
     }
 
     private static Component hidden(String text) {

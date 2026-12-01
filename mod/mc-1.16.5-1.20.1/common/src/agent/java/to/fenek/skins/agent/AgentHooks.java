@@ -74,7 +74,8 @@ public final class AgentHooks {
      * and the screenshot line gets its words.
      */
     public static Component shot(Component message, ChatComponent chat) {
-        return ShotLine.line(SafeLine.system(message), chat::addMessage);
+        // The words first: the game's own screenshot line then passes the safe chat as it is.
+        return SafeLine.system(ShotLine.line(message, chat::addMessage));
     }
 
     /**

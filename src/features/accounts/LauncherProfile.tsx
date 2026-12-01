@@ -52,19 +52,22 @@ function wornName(closet: Closet | null): string {
  * start, not as zeros.
  */
 export function ProfileTiles({
+  account,
   closet,
   friends,
   incoming,
   onOpenSkins,
   onOpenWorlds,
 }: {
+  /** The signed-in launcher account, whose worlds the tile shows. */
+  account: string | null;
   closet: Closet | null;
   friends: FriendPerson[] | null;
   incoming: number;
   onOpenSkins?: (() => void) | undefined;
   onOpenWorlds?: (() => void) | undefined;
 }) {
-  const rooms = useProfileRooms();
+  const rooms = useProfileRooms(account);
   const online = friends?.filter((f) => f.online).length ?? 0;
   const hosted = rooms?.find((room) => room.hosting) ?? null;
   return (

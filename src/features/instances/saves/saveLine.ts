@@ -1,4 +1,4 @@
-import type { SaveSummary } from '../../../lib/contracts';
+import type { SaveSummary, SaveSync } from '../../../lib/contracts';
 import { numberLocale, strings } from '../../../lib/strings';
 import { calendarDays, daysAgo } from '../../../lib/time';
 
@@ -30,12 +30,24 @@ export function whenText(at: number, now = Date.now()): string {
   }).format(date);
 }
 
-/** "Survival · 41 h · today": what is known of a world, in one line. */
-export function saveLine(world: SaveSummary, now = Date.now()): string {
+/** "in the cloud", "open on Honor 200": where a world stands with the player's cloud. */
+export function syncText(sync: SaveSync | null): string | null {
+  if (sync === null) return null;
+  switch (sync.state) {
+    case 'copy':
+      return sync.device === null ? t.sync.copyElsewhere : t.sync.copy({ device: sync.device });
+    default:
+      return t.sync[sync.state];
+  }
+}
+
+/** "Survival · 41 h · today · in the cloud": what is known of a world, in one line. */
+export function saveLine(world: SaveSummary, sync: SaveSync | null, now = Date.now()): string {
   return [
     world.mode === null ? null : t.modes[world.mode],
     world.playedTicks === null ? null : playedText(world.playedTicks),
     world.lastPlayed === null ? null : whenText(world.lastPlayed, now),
+    syncText(sync),
   ]
     .filter((part) => part !== null)
     .join(' · ');

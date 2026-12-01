@@ -13,9 +13,10 @@ use tauri::{AppHandle, Emitter, Manager, Runtime};
 
 use super::cloud::{Cloud, Provider};
 use super::installs::{self, Item, Recipe};
-use super::onedrive::OneDrive;
 use super::round::{self, Local, Parts};
 use super::saves::{self, Shelf, Stop};
+use super::sign_in::{self, CloudSignIn};
+use super::worlds::Blobs as _;
 use super::worlds::CloudProblem;
 use super::{Client, Device, DeviceId, Http, Problem};
 use crate::error::ErrorCode;
@@ -57,19 +58,107 @@ pub struct SyncView {
     pub cloud_problem: Option<String>,
     /// The cloud the worlds go to, once connected on this device.
     pub cloud: Option<CloudView>,
+    /// Where a move of the worlds between clouds stands while it runs, so
+    /// its window can come back.
+    pub moving: Option<MoveStep>,
+    /// The world going to or coming from the cloud now, for Downloads.
+    pub transfer: Option<CloudTransfer>,
+}
+
+/// The world a round sends or takes now: its bytes after whole files, of
+/// `total`, and the cloud's streamed bytes then.
+#[derive(Clone)]
+struct Going {
+    up: bool,
+    name: String,
+    done: u64,
+    total: u64,
+    mark: u64,
+}
+
+/// A world on its way to or from the cloud, as Downloads shows it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CloudTransfer {
+    /// `up` to the cloud, `down` from it, or `move` between two.
+    pub way: &'static str,
+    /// `onedrive` or `google`: where it goes, or where it comes from.
+    pub cloud: String,
+    /// The world's folder.
+    pub name: String,
+    pub bytes: u64,
+    /// The world's bytes, or every world's for a move.
+    pub total: u64,
 }
 
 /// Settings → Sync's "Where worlds are kept" card.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CloudView {
-    /// `onedrive`.
+    /// `onedrive` or `google`.
     pub provider: String,
     /// What the launcher's folder there holds, once a round asked.
     pub used: Option<u64>,
     /// The account's worlds.
     pub worlds: usize,
+    /// Each of the account's worlds, for "Worlds in the cloud".
+    pub list: Vec<CloudWorld>,
 }
+
+/// One of the account's worlds in "Worlds in the cloud".
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CloudWorld {
+    /// The world's key, for "Download".
+    pub key: String,
+    /// Its folder, which the game shows as its name until the player renames it.
+    pub name: String,
+    /// The installation's name here, or its recipe's.
+    pub install: String,
+    pub bytes: u64,
+    /// The name of the device that sent this version, when it is the account's.
+    pub device: Option<String>,
+    /// On this device already, or kept here by the player.
+    pub here: bool,
+}
+
+/// Where one world here stands with the cloud, for its line on the
+/// installation's page.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SaveSync {
+    /// `cloud`, `sending`, `waiting`, `hereOnly` or `copy`.
+    pub state: &'static str,
+    /// The device a copy came from.
+    pub device: Option<String>,
+}
+
+/// How a move of the worlds to the cloud connected here goes, for its window.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase", tag = "stage")]
+pub enum MoveStep {
+    /// The old cloud's sign-in waits in the browser.
+    SignIn,
+    /// `done` worlds went; `name` goes now; `bytes` of the worlds' `total`
+    /// moved.
+    Moving {
+        done: usize,
+        count: usize,
+        name: String,
+        bytes: u64,
+        total: u64,
+    },
+}
+
+/// Told to the window while the worlds move between clouds.
+pub const MOVE_EVENT: &str = "account-sync://move";
+
+/// Told to Downloads as worlds go to and come from the cloud; `null` once
+/// none does.
+pub const TRANSFER_EVENT: &str = "account-sync://transfer";
+
+/// How often at most a move tells the window its bytes.
+const MOVE_TELL_EVERY: std::time::Duration = std::time::Duration::from_millis(250);
 
 /// Why connecting a cloud did not end connected, as the screen says it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -355,6 +444,21 @@ impl<R: Runtime> Local for Here<R> {
 }
 
 /// The installations and the game of this device, for the worlds' round.
+/// The installations here whose recipe the account carries, by recipe key:
+/// one first made here goes by its own ID, one made from another device's
+/// recipe by that recipe's key.
+fn carried_installs(dir: &Path, here: &[InstanceId]) -> BTreeMap<String, String> {
+    let links = installs::Links::load(dir);
+    let account = installs::in_mirror(&super::Mirror::load(dir));
+    here.iter()
+        .map(|id| {
+            let local = id.to_string();
+            (links.key_of(&local), local)
+        })
+        .filter(|(key, _)| account.contains_key(key))
+        .collect()
+}
+
 struct HereShelf<R: Runtime> {
     root: DataRoot,
     app: AppHandle<R>,
@@ -362,7 +466,23 @@ struct HereShelf<R: Runtime> {
     keys: BTreeMap<String, String>,
 }
 
+/// The launcher account's access token for the sync service, as it is now.
+async fn account_token<R: Runtime>(app: &AppHandle<R>) -> Result<String, Problem> {
+    let account = Arc::clone(&app.state::<Arc<LauncherAccount>>());
+    match account.access_token(&app.state::<AppState>()).await {
+        Ok(token) => Ok(token.expose().to_owned()),
+        Err(AccountProblem::Network | AccountProblem::Server | AccountProblem::TooMany) => {
+            Err(Problem::Later)
+        }
+        Err(_) => Err(Problem::SignedOut),
+    }
+}
+
 impl<R: Runtime> Shelf for HereShelf<R> {
+    fn token(&self) -> super::cloud::Boxed<'_, Result<String, Problem>> {
+        Box::pin(account_token(&self.app))
+    }
+
     fn installs(&self) -> BTreeMap<String, (InstanceId, PathBuf)> {
         let state = self.app.state::<AppState>();
         self.keys
@@ -427,6 +547,16 @@ fn cloud_code(problem: &CloudProblem) -> &'static str {
     }
 }
 
+/// The cloud the account's worlds are in, when it has any: a cloud named but
+/// empty may be left for another one.
+fn account_cloud(mirror: &super::Mirror) -> Option<Provider> {
+    if saves::in_mirror(mirror).is_empty() {
+        return None;
+    }
+    let named = mirror.get(super::Kind::Cloud, saves::CLOUD_KEY)?;
+    Provider::from_name(named.get("provider")?.as_str()?)
+}
+
 fn woken() -> &'static tokio::sync::Notify {
     static WAKE: std::sync::OnceLock<tokio::sync::Notify> = std::sync::OnceLock::new();
     WAKE.get_or_init(tokio::sync::Notify::new)
@@ -443,9 +573,12 @@ const QUOTA_EVERY: Duration = Duration::from_secs(30 * 60);
 pub struct AccountSync {
     client: Client,
     /// The player's OneDrive for the worlds, when connected here.
-    onedrive: Arc<OneDrive>,
-    /// Reused OneDrive blob client, initialized lazily once OneDrive is active.
-    onedrive_cloud: Mutex<Option<Arc<Cloud>>>,
+    onedrive: Arc<CloudSignIn>,
+    /// The player's Google Drive for the worlds, when connected here. One
+    /// cloud at a time: connecting one forgets the other's sign-in.
+    google: Arc<CloudSignIn>,
+    /// Reused blob client of the cloud connected here, made once it is used.
+    cloud: Mutex<Option<Arc<Cloud>>>,
     /// Last `cloud.used()` result and timestamp so idle 5m ticks skip quota calls.
     last_quota: Mutex<Option<(std::time::Instant, Option<u64>)>>,
     app_version: String,
@@ -453,6 +586,10 @@ pub struct AccountSync {
     /// One round at a time, also against the commands.
     busy: tokio::sync::Mutex<()>,
     connecting: Mutex<Option<Connecting>>,
+    /// What the log said of the last round, so an unchanged one is not said again.
+    said: Mutex<String>,
+    /// The worlds' round runs now: a world that waits to go is going.
+    worlds_running: std::sync::atomic::AtomicBool,
 }
 
 pub fn code(problem: &Problem) -> &'static str {
@@ -467,18 +604,27 @@ pub fn code(problem: &Problem) -> &'static str {
 
 impl AccountSync {
     pub fn new(app_version: &str) -> crate::error::LauncherResult<Self> {
-        let client_id = crate::auth::client_id::build_time_client_id()
+        let microsoft = crate::auth::client_id::build_time_client_id()
             .ok()
             .flatten();
         Ok(Self {
             client: Client::new(Box::new(Http::new(app_version)?)),
-            onedrive: Arc::new(OneDrive::new(
+            onedrive: Arc::new(CloudSignIn::new(
+                Provider::OneDrive,
                 crate::auth::http::AuthHttp::production(app_version)?,
-                client_id,
+                microsoft.as_ref().map(sign_in::App::onedrive),
                 crate::auth::vault::system_store(),
             )),
-            onedrive_cloud: Mutex::new(None),
+            google: Arc::new(CloudSignIn::new(
+                Provider::Google,
+                crate::auth::http::AuthHttp::production(app_version)?,
+                sign_in::google_app(),
+                crate::auth::vault::system_store(),
+            )),
+            cloud: Mutex::new(None),
             last_quota: Mutex::new(None),
+            said: Mutex::new(String::new()),
+            worlds_running: std::sync::atomic::AtomicBool::new(false),
             app_version: app_version.to_owned(),
             view: Mutex::new(SyncView::default()),
             busy: tokio::sync::Mutex::new(()),
@@ -486,35 +632,70 @@ impl AccountSync {
         })
     }
 
-    /// A sync whose OneDrive sign-in is kept in `store`.
+    /// A sync whose cloud sign-ins are kept in `store`.
     #[cfg(test)]
     fn with_store(store: Arc<dyn crate::auth::vault::SecretStore>) -> Self {
         let mut sync = Self::new("test").unwrap();
-        sync.onedrive = Arc::new(OneDrive::new(
-            crate::auth::http::AuthHttp::production("test").unwrap(),
-            None,
-            store,
-        ));
+        for (provider, slot) in [
+            (Provider::OneDrive, &mut sync.onedrive),
+            (Provider::Google, &mut sync.google),
+        ] {
+            *slot = Arc::new(CloudSignIn::new(
+                provider,
+                crate::auth::http::AuthHttp::production("test").unwrap(),
+                None,
+                Arc::clone(&store),
+            ));
+        }
         sync
     }
 
-    fn onedrive_cloud(&self) -> Result<Arc<Cloud>, Problem> {
-        let mut slot = self
-            .onedrive_cloud
-            .lock()
-            .unwrap_or_else(|e| e.into_inner());
-        if let Some(cloud) = slot.as_ref() {
+    fn sign_in(&self, provider: Provider) -> &Arc<CloudSignIn> {
+        match provider {
+            Provider::OneDrive => &self.onedrive,
+            Provider::Google => &self.google,
+        }
+    }
+
+    /// The cloud whose sign-in this device keeps.
+    fn connected(&self) -> Option<&Arc<CloudSignIn>> {
+        [&self.onedrive, &self.google]
+            .into_iter()
+            .find(|c| c.connected())
+    }
+
+    /// Forgets every cloud's sign-in here.
+    fn disconnect_all(&self) -> crate::error::LauncherResult<()> {
+        *self.cloud.lock().unwrap_or_else(|e| e.into_inner()) = None;
+        self.onedrive.disconnect()?;
+        self.google.disconnect()
+    }
+
+    fn blobs(&self, sign_in: &Arc<CloudSignIn>) -> Result<Arc<Cloud>, Problem> {
+        let provider = sign_in.provider();
+        let mut slot = self.cloud.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(cloud) = slot.as_ref().filter(|c| c.provider() == provider) {
             return Ok(Arc::clone(cloud));
         }
-        let web = super::cloud::Http::new(Provider::OneDrive, &self.app_version)
-            .map_err(|_| Problem::Later)?;
+        let web =
+            super::cloud::Http::new(provider, &self.app_version).map_err(|_| Problem::Later)?;
         let cloud = Arc::new(Cloud::new(
-            Provider::OneDrive,
+            provider,
             Box::new(web),
-            Box::new(Arc::clone(&self.onedrive)),
+            Box::new(Arc::clone(sign_in)),
         ));
         *slot = Some(Arc::clone(&cloud));
+        *self.last_quota.lock().unwrap_or_else(|e| e.into_inner()) = None;
         Ok(cloud)
+    }
+
+    /// A line in the launcher's log, unless the last round said the same.
+    fn say<R: Runtime>(&self, app: &AppHandle<R>, line: String) {
+        let mut said = lock(&self.said);
+        if *said != line {
+            app.state::<AppState>().console().info(&line);
+            *said = line;
+        }
     }
 
     pub fn view(&self) -> SyncView {
@@ -538,14 +719,7 @@ impl AccountSync {
     }
 
     async fn token<R: Runtime>(&self, app: &AppHandle<R>) -> Result<String, Problem> {
-        let account = Arc::clone(&app.state::<Arc<LauncherAccount>>());
-        match account.access_token(&app.state::<AppState>()).await {
-            Ok(token) => Ok(token.expose().to_owned()),
-            Err(AccountProblem::Network | AccountProblem::Server | AccountProblem::TooMany) => {
-                Err(Problem::Later)
-            }
-            Err(_) => Err(Problem::SignedOut),
-        }
+        account_token(app).await
     }
 
     /// Turns sync on here: registers this device, then runs a round.
@@ -651,13 +825,16 @@ impl AccountSync {
     /// signed out, or another one is signed in now. What the account and the
     /// cloud keep stays there.
     pub async fn forget_here<R: Runtime>(&self, app: &AppHandle<R>) {
+        app.state::<AppState>()
+            .console()
+            .info("Sync: forgotten on this device, with its cloud sign-in");
         self.cancel_cloud();
         let _one = self.busy.lock().await;
         if let Some(root) = app.state::<AppState>().data_root() {
             let store = crate::backup::Store::new(root.path());
             forget_dir(&dir_of(&root), Some(&store));
         }
-        let _ = self.onedrive.disconnect();
+        let _ = self.disconnect_all();
         crate::parental::shared().played_elsewhere(chrono::Local::now().date_naive(), 0);
         self.set_view(app, |v| *v = SyncView::default());
     }
@@ -675,12 +852,170 @@ impl AccountSync {
     }
 
     /// The card's value now: the account's worlds as this device last heard.
-    fn cloud_view(&self, dir: &Path, used: Option<u64>) -> Option<CloudView> {
-        self.onedrive.connected().then(|| CloudView {
-            provider: "onedrive".to_owned(),
+    fn cloud_view<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        dir: &Path,
+        used: Option<u64>,
+    ) -> Option<CloudView> {
+        let provider = self.connected()?.provider().name().to_owned();
+        let mirror = super::Mirror::load(dir);
+        let account = saves::in_mirror(&mirror);
+        let kept = saves::Kept::load(dir);
+        let state = app.state::<AppState>();
+        let here = carried_installs(dir, &state.instance_ids());
+        let recipes = installs::in_mirror(&mirror);
+        let devices = self.view().devices;
+        let list = account
+            .iter()
+            .map(|(key, world)| {
+                let install = here
+                    .get(&world.install)
+                    .and_then(|local| local.parse::<InstanceId>().ok())
+                    .and_then(|id| state.instance(id))
+                    .map(|i| i.display_name)
+                    .or_else(|| recipes.get(&world.install).map(|r| r.name.clone()))
+                    .unwrap_or_default();
+                CloudWorld {
+                    key: key.clone(),
+                    name: world.folder.clone(),
+                    install,
+                    bytes: world.bytes,
+                    device: devices
+                        .iter()
+                        .find(|d| d.id == world.device)
+                        .map(|d| d.name.clone()),
+                    here: kept.links.contains_key(key)
+                        || kept
+                            .never
+                            .contains(&saves::world_name(&world.install, &world.folder)),
+                }
+            })
+            .collect();
+        Some(CloudView {
+            provider,
             used,
-            worlds: saves::in_mirror(&super::Mirror::load(dir)).len(),
+            worlds: account.len(),
+            list,
         })
+    }
+
+    /// Where each world of `instance` stands with the cloud, by folder; none
+    /// when its worlds do not sync now.
+    pub fn world_marks<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        instance: InstanceId,
+        folders: &[String],
+    ) -> Option<BTreeMap<String, SaveSync>> {
+        let root = app.state::<AppState>().data_root()?;
+        let dir = dir_of(&root);
+        let file = on_file(&dir);
+        let view = self.view();
+        if !file.on
+            || !file.parts.worlds
+            || !file.parts.installs
+            || self.connected().is_none()
+            || view
+                .cloud_problem
+                .as_deref()
+                .is_some_and(|p| p.starts_with("in_"))
+        {
+            return None;
+        }
+        let (install, _) = carried_installs(&dir, &[instance]).into_iter().next()?;
+        let kept = saves::Kept::load(&dir);
+        let running = self
+            .worlds_running
+            .load(std::sync::atomic::Ordering::Relaxed);
+        let to_go = if running { "sending" } else { "waiting" };
+        let device_name = |id: &str| {
+            view.devices
+                .iter()
+                .find(|d| d.id == id)
+                .map(|d| d.name.clone())
+        };
+        let marks = folders
+            .iter()
+            .map(|folder| {
+                let name = saves::world_name(&install, folder);
+                let linked = kept
+                    .links
+                    .iter()
+                    .find(|(_, l)| l.install == install && &l.folder == folder);
+                let mark = if kept.never.contains(&name) {
+                    SaveSync {
+                        state: "hereOnly",
+                        device: None,
+                    }
+                } else if let Some(from) = kept.copies.get(&name) {
+                    SaveSync {
+                        state: "copy",
+                        device: device_name(from),
+                    }
+                } else {
+                    match linked {
+                        Some((key, _)) if !kept.pending.contains_key(key) => SaveSync {
+                            state: "cloud",
+                            device: None,
+                        },
+                        _ => SaveSync {
+                            state: to_go,
+                            device: None,
+                        },
+                    }
+                };
+                (folder.clone(), mark)
+            })
+            .collect();
+        Some(marks)
+    }
+
+    /// Keeps a world on this device only, or lets it sync again.
+    pub async fn keep_here<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        instance: InstanceId,
+        folder: &str,
+        keep: bool,
+    ) -> Result<(), Problem> {
+        let root = app.state::<AppState>().data_root().ok_or(Problem::Later)?;
+        let dir = dir_of(&root);
+        let (install, _) = carried_installs(&dir, &[instance])
+            .into_iter()
+            .next()
+            .ok_or(Problem::Later)?;
+        let _one = self.busy.lock().await;
+        let store = crate::backup::Store::new(root.path());
+        saves::keep_here(
+            &dir,
+            &store,
+            &super::Mirror::load(&dir),
+            &install,
+            folder,
+            keep,
+        )
+        .map_err(|_| Problem::Later)?;
+        drop(_one);
+        let card = self.cloud_view(app, &dir, self.view().cloud.and_then(|c| c.used));
+        self.set_view(app, |v| v.cloud = card);
+        self.wake();
+        Ok(())
+    }
+
+    /// Lets one of the account's worlds come here with a round that starts now.
+    pub async fn bring_world<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        key: &str,
+    ) -> Result<SyncView, Problem> {
+        let root = app.state::<AppState>().data_root().ok_or(Problem::Later)?;
+        let dir = dir_of(&root);
+        let _one = self.busy.lock().await;
+        saves::bring_here(&dir, key).map_err(|_| Problem::Later)?;
+        drop(_one);
+        self.wake();
+        Ok(self.view())
     }
 
     /// Connects the player's cloud for the worlds in the browser `open`
@@ -691,15 +1026,59 @@ impl AccountSync {
         provider: &str,
         open: &(dyn Fn(&str) -> crate::error::LauncherResult<()> + Send + Sync),
     ) -> Result<SyncView, ConnectProblem> {
-        if provider != "onedrive" {
-            return Err(ConnectProblem::Unavailable);
-        }
+        let provider = Provider::from_name(provider).ok_or(ConnectProblem::Unavailable)?;
+        let sign_in = Arc::clone(self.sign_in(provider));
         let root = app
             .state::<AppState>()
             .data_root()
             .ok_or(ConnectProblem::Later)?;
         let owner = signed_in(app).ok_or(ConnectProblem::Later)?;
         self.check_account(app).await;
+        let cancelled = self.sign_in_browser(&sign_in, open).await?;
+        // Cancelled while the sign-in finished, or another account signed in
+        // meanwhile: the new sign-in is not kept.
+        let dir = dir_of(&root);
+        let kept = !cancelled
+            && signed_in(app).as_deref() == Some(owner.as_str())
+            && write_on_file(
+                &dir,
+                &OnFile {
+                    cloud_account: Some(owner),
+                    ..on_file(&dir)
+                },
+            )
+            .is_ok();
+        if !kept {
+            let _ = sign_in.disconnect();
+            return Err(if cancelled {
+                ConnectProblem::Cancelled
+            } else {
+                ConnectProblem::Later
+            });
+        }
+        // One cloud at a time: the other one's sign-in goes.
+        for other in [&self.onedrive, &self.google] {
+            if other.provider() != provider {
+                let _ = other.disconnect();
+            }
+        }
+        let card = self.cloud_view(app, &dir, None);
+        self.set_view(app, |v| {
+            v.cloud = card;
+            v.cloud_problem = None;
+        });
+        self.wake();
+        Ok(self.view())
+    }
+
+    /// Signs in to a cloud in the browser as the one attempt "Open the
+    /// browser again" and "Cancel" reach: true when it ended cancelled or
+    /// replaced by a newer attempt, though signed in.
+    async fn sign_in_browser(
+        &self,
+        sign_in: &CloudSignIn,
+        open: &(dyn Fn(&str) -> crate::error::LauncherResult<()> + Send + Sync),
+    ) -> Result<bool, ConnectProblem> {
         static ATTEMPTS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let id = ATTEMPTS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let (cancel, wait) = tokio::sync::watch::channel(false);
@@ -717,7 +1096,7 @@ impl AccountSync {
             }
             open(url)
         };
-        let result = self.onedrive.connect(&opened, wait).await;
+        let result = sign_in.connect(&opened, wait).await;
         // Cancel, or a newer attempt, takes this one away first.
         let cancelled = {
             let mut connecting = lock(&self.connecting);
@@ -727,43 +1106,201 @@ impl AccountSync {
             }
             !mine
         };
-        if let Err(error) = result {
-            return Err(match error.code {
+        match result {
+            Ok(()) => Ok(cancelled),
+            Err(error) => Err(match error.code {
                 _ if cancelled => ConnectProblem::Cancelled,
                 ErrorCode::AuthCancelled => ConnectProblem::Declined,
                 ErrorCode::AuthTimeout => ConnectProblem::Cancelled,
                 ErrorCode::AuthNotConfigured => ConnectProblem::Unavailable,
                 _ => ConnectProblem::Later,
-            });
+            }),
         }
-        // Cancelled while the sign-in finished, or another account signed in
-        // meanwhile: the new sign-in is not kept.
+    }
+
+    /// Moves the account's worlds from the cloud they are in to the one
+    /// connected here: the old cloud's sign-in in the browser, each world's
+    /// files from there to here, then the account names the new cloud and
+    /// the old sign-in is forgotten again. The copies there stay.
+    pub async fn move_cloud<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        open: &(dyn Fn(&str) -> crate::error::LauncherResult<()> + Send + Sync),
+    ) -> Result<SyncView, ConnectProblem> {
+        let root = app
+            .state::<AppState>()
+            .data_root()
+            .ok_or(ConnectProblem::Later)?;
         let dir = dir_of(&root);
-        let kept = !cancelled
-            && signed_in(app).as_deref() == Some(owner.as_str())
-            && write_on_file(
-                &dir,
-                &OnFile {
-                    cloud_account: Some(owner),
-                    ..on_file(&dir)
-                },
-            )
-            .is_ok();
-        if !kept {
-            let _ = self.onedrive.disconnect();
-            return Err(if cancelled {
-                ConnectProblem::Cancelled
-            } else {
-                ConnectProblem::Later
-            });
+        let owner = signed_in(app).ok_or(ConnectProblem::Later)?;
+        let to = Arc::clone(self.connected().ok_or(ConnectProblem::Unavailable)?);
+        let from_provider = account_cloud(&super::Mirror::load(&dir))
+            .filter(|p| *p != to.provider())
+            .ok_or(ConnectProblem::Unavailable)?;
+        let from = Arc::clone(self.sign_in(from_provider));
+        // No round while two clouds are signed in here.
+        let _one = self.busy.lock().await;
+        self.note_move(app, Some(MoveStep::SignIn));
+        let result = match self.sign_in_browser(&from, open).await {
+            Ok(true) => Err(ConnectProblem::Cancelled),
+            Ok(false) if signed_in(app).as_deref() != Some(owner.as_str()) => {
+                self.say(
+                    app,
+                    "Sync: moving the worlds stopped: account_changed".to_owned(),
+                );
+                Err(ConnectProblem::Later)
+            }
+            Ok(false) => self.carry_worlds(app, &dir, &root, &from, &to).await,
+            Err(problem) => {
+                if problem != ConnectProblem::Cancelled {
+                    self.say(
+                        app,
+                        format!(
+                            "Sync: moving the worlds stopped: sign_in_{}",
+                            problem.code()
+                        ),
+                    );
+                }
+                Err(problem)
+            }
+        };
+        // One cloud at a time: the old one's sign-in goes, moved or not.
+        let _ = from.disconnect();
+        self.note_move(app, None);
+        self.note_transfer(app, None);
+        // The screen hears a move that stopped, even one whose window was
+        // left; one that ended well tells it with the new card below.
+        if result.is_err() {
+            self.set_view(app, |_| {});
         }
-        let card = self.cloud_view(&dir, None);
+        drop(_one);
+        result?;
+        self.say(
+            app,
+            format!(
+                "Sync: the account's worlds moved from {} to {}",
+                from_provider.name(),
+                to.provider().name()
+            ),
+        );
+        let card = self.cloud_view(app, &dir, None);
         self.set_view(app, |v| {
             v.cloud = card;
             v.cloud_problem = None;
         });
         self.wake();
         Ok(self.view())
+    }
+
+    /// The files of every world from `from` to `to`, and the account's
+    /// `cloud` item after them; the caller holds off the rounds.
+    async fn carry_worlds<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        dir: &Path,
+        root: &DataRoot,
+        from: &Arc<CloudSignIn>,
+        to: &Arc<CloudSignIn>,
+    ) -> Result<(), ConnectProblem> {
+        // Every stop says its fixed word in the log.
+        let stopped = |word: &str| {
+            self.say(app, format!("Sync: moving the worlds stopped: {word}"));
+            ConnectProblem::Later
+        };
+        let me = DeviceId::load_or_make(dir).map_err(|_| stopped("device"))?;
+        let web = super::cloud::Http::new(from.provider(), &self.app_version)
+            .map_err(|_| stopped("cloud_client"))?;
+        let old = Cloud::new(from.provider(), Box::new(web), Box::new(Arc::clone(from)));
+        let new = self.blobs(to).map_err(|_| stopped("cloud_client"))?;
+        let mut mirror = super::Mirror::load(dir);
+        let worlds = saves::in_mirror(&mirror);
+        let count = worlds.len();
+        let total = worlds.values().map(|w| w.bytes).sum();
+        let store = crate::backup::Store::new(root.path());
+        // Where the move stands: the world, its number, the bytes counted
+        // twice (each file as it comes and as it goes) after whole files, and
+        // the clouds' streamed bytes then. Between files, the pieces that went
+        // since move the bar on.
+        let streamed = || old.streamed() + new.streamed();
+        let live: Mutex<Option<(usize, String, u64, u64)>> = Mutex::new(None);
+        let mut progress = |done: usize, name: &str, bytes: u64| {
+            *lock(&live) = Some((done, name.to_owned(), bytes * 2, streamed()));
+        };
+        let finished = std::sync::atomic::AtomicBool::new(false);
+        let work = async {
+            let moved =
+                saves::move_worlds(&store, &worlds, &old, new.as_ref(), &mut progress).await;
+            finished.store(true, std::sync::atomic::Ordering::Relaxed);
+            moved
+        };
+        // Told even when nothing moved, so the speed falls to what it is.
+        let tell = async {
+            while !finished.load(std::sync::atomic::Ordering::Relaxed) {
+                tokio::time::sleep(MOVE_TELL_EVERY).await;
+                let Some((done, name, halves, mark)) = lock(&live).clone() else {
+                    continue;
+                };
+                let going = streamed().saturating_sub(mark);
+                let bytes = (halves.saturating_add(going) / 2).min(total);
+                self.note_move(
+                    app,
+                    Some(MoveStep::Moving {
+                        done,
+                        count,
+                        name: name.clone(),
+                        bytes,
+                        total,
+                    }),
+                );
+                self.note_transfer(
+                    app,
+                    Some(CloudTransfer {
+                        way: "move",
+                        cloud: to.provider().name().to_owned(),
+                        name,
+                        bytes,
+                        total,
+                    }),
+                );
+            }
+        };
+        let (moved, ()) = tokio::join!(work, tell);
+        if let Err(problem) = moved {
+            return Err(stopped(cloud_code(&problem)));
+        }
+        let change = super::Change {
+            kind: super::Kind::Cloud,
+            key: saves::CLOUD_KEY.to_owned(),
+            value: Some(serde_json::json!({ "provider": to.provider().name() })),
+        };
+        // Taken now: the worlds may have taken longer to go than a token lives.
+        let token = self.token(app).await.map_err(|p| stopped(code(&p)))?;
+        self.client
+            .push(&token, &me, std::slice::from_ref(&change))
+            .await
+            .map_err(|p| stopped(code(&p)))?;
+        round::mirror_put(&mut mirror, change);
+        mirror.save(dir).map_err(|_| stopped("mirror"))
+    }
+
+    /// Keeps where the move stands in the view, without a state event, and
+    /// tells the window.
+    fn note_move<R: Runtime>(&self, app: &AppHandle<R>, step: Option<MoveStep>) {
+        if let Ok(mut view) = self.view.lock() {
+            view.moving.clone_from(&step);
+        }
+        if let Some(step) = step {
+            let _ = app.emit(MOVE_EVENT, step);
+        }
+    }
+
+    /// Keeps the world on its way in the view and tells Downloads; `None`
+    /// once none goes. Callers tell it a few times a second at most.
+    fn note_transfer<R: Runtime>(&self, app: &AppHandle<R>, transfer: Option<CloudTransfer>) {
+        if let Ok(mut view) = self.view.lock() {
+            view.transfer.clone_from(&transfer);
+        }
+        let _ = app.emit(TRANSFER_EVENT, transfer);
     }
 
     /// Opens the waiting sign-in's page again; false when none waits.
@@ -788,9 +1325,7 @@ impl AccountSync {
         app: &AppHandle<R>,
     ) -> Result<SyncView, ConnectProblem> {
         let _one = self.busy.lock().await;
-        self.onedrive
-            .disconnect()
-            .map_err(|_| ConnectProblem::Later)?;
+        self.disconnect_all().map_err(|_| ConnectProblem::Later)?;
         if let Some(root) = app.state::<AppState>().data_root() {
             let dir = dir_of(&root);
             let _ = write_on_file(
@@ -825,14 +1360,17 @@ impl AccountSync {
             }
             Bound::Adopt | Bound::Here => {}
         }
-        let token = self.token(app).await?;
         let _one = self.busy.lock().await;
+        // Taken once the lock is held: a move may have held it for longer than
+        // a token lives.
+        let token = self.token(app).await?;
         // While this round waited, sync may have been erased, turned off or
         // forgotten here, or another account signed in: then it does not run.
         let file = on_file(&dir);
         if !still_bound(&file, signed_in(app).as_deref(), &owner) {
             return Ok(());
         }
+        let cloud_was_connected = file.cloud_account.is_some();
         if file.account.is_none() {
             write_on_file(
                 &dir,
@@ -865,25 +1403,136 @@ impl AccountSync {
             parts,
         };
         round::round(&self.client, &token, &me, &dir, &mut here).await?;
-        if parts.worlds && parts.installs && self.onedrive.connected() {
-            let cloud = self.onedrive_cloud()?;
+        let connected = self
+            .connected()
+            .filter(|_| parts.worlds && parts.installs)
+            .map(Arc::clone);
+        if cloud_was_connected && self.connected().is_none() {
+            // Connected here, and not by "No cloud": its sign-in left the vault.
+            self.say(
+                app,
+                "Sync: a cloud was connected here, but its sign-in is no longer in this computer's vault".to_owned(),
+            );
+        }
+        // The account's worlds are in another cloud than the one connected
+        // here: none is sent or taken until the player connects that one.
+        let elsewhere = connected.as_ref().and_then(|c| {
+            let theirs = account_cloud(&super::Mirror::load(&dir))?;
+            (theirs != c.provider()).then_some(theirs)
+        });
+        if let Some(theirs) = elsewhere {
+            self.say(
+                app,
+                format!(
+                    "Sync: the account's worlds are in {}, another cloud than this device's; none go now",
+                    theirs.name()
+                ),
+            );
+            let card = self.cloud_view(app, &dir, None);
+            self.set_view(app, |v| {
+                v.cloud = card;
+                v.cloud_problem = Some(format!("in_{}", theirs.name()));
+            });
+        } else if let Some(sign_in) = connected {
+            let cloud = self.blobs(&sign_in)?;
             let store = crate::backup::Store::new(here.root.path());
             let mut shelf = HereShelf {
                 root: here.root.clone(),
                 app: app.clone(),
-                keys: installs::Links::load(&dir).keys,
+                keys: carried_installs(&dir, &app.state::<AppState>().instance_ids()),
             };
-            let worlds = saves::round(
-                &self.client,
-                &token,
-                &me,
-                &dir,
-                "onedrive",
-                &store,
-                cloud.as_ref(),
-                &mut shelf,
-            )
-            .await;
+            let carried = shelf.installs().len();
+            self.worlds_running
+                .store(true, std::sync::atomic::Ordering::Relaxed);
+            // The world going now, its bytes after whole files and the
+            // cloud's streamed bytes then; Downloads hears it a few times a
+            // second, with the pieces that went since.
+            let live: Mutex<Option<Going>> = Mutex::new(None);
+            let record = |up: bool, name: &str, done: u64, total: u64| {
+                *lock(&live) = Some(Going {
+                    up,
+                    name: name.to_owned(),
+                    done,
+                    total,
+                    mark: cloud.streamed(),
+                });
+            };
+            let finished = std::sync::atomic::AtomicBool::new(false);
+            let work = async {
+                let worlds = saves::round(
+                    &self.client,
+                    &token,
+                    &me,
+                    &dir,
+                    sign_in.provider().name(),
+                    &store,
+                    cloud.as_ref(),
+                    &mut shelf,
+                    &record,
+                )
+                .await;
+                finished.store(true, std::sync::atomic::Ordering::Relaxed);
+                worlds
+            };
+            let tell = async {
+                while !finished.load(std::sync::atomic::Ordering::Relaxed) {
+                    tokio::time::sleep(MOVE_TELL_EVERY).await;
+                    let Some(Going {
+                        up,
+                        name,
+                        done,
+                        total,
+                        mark,
+                    }) = lock(&live).clone()
+                    else {
+                        continue;
+                    };
+                    let going = cloud.streamed().saturating_sub(mark);
+                    let bytes = done.saturating_add(going).min(total);
+                    self.note_transfer(
+                        app,
+                        Some(CloudTransfer {
+                            way: if up { "up" } else { "down" },
+                            cloud: sign_in.provider().name().to_owned(),
+                            name,
+                            bytes,
+                            total,
+                        }),
+                    );
+                }
+            };
+            let (worlds, ()) = tokio::join!(work, tell);
+            self.worlds_running
+                .store(false, std::sync::atomic::Ordering::Relaxed);
+            self.note_transfer(app, None);
+            let failure = cloud.last_failure();
+            let failure = failure.map(|f| format!("; the cloud's last refusal: {f}"));
+            let failure = failure.as_deref().unwrap_or("");
+            let provider = sign_in.provider().name();
+            match &worlds {
+                Ok(r) => self.say(
+                    app,
+                    format!(
+                        "Sync: worlds in {provider}: {carried} installations, {} sent, {} taken, {} copies, {} left for later{}{failure}",
+                        r.sent,
+                        r.taken,
+                        r.copies,
+                        r.skipped,
+                        r.why.map(|w| format!(" (first: {w})")).unwrap_or_default(),
+                    ),
+                ),
+                Err(Stop::Sync(problem)) => self.say(
+                    app,
+                    format!("Sync: worlds in {provider} stopped: {}{failure}", code(problem)),
+                ),
+                Err(Stop::Cloud(problem)) => self.say(
+                    app,
+                    format!(
+                        "Sync: worlds in {provider} stopped: {}{failure}",
+                        cloud_code(problem)
+                    ),
+                ),
+            }
             match worlds {
                 Ok(report) => {
                     let cached_used = {
@@ -901,7 +1550,7 @@ impl AccountSync {
                             fresh
                         }
                     };
-                    let card = self.cloud_view(&dir, used);
+                    let card = self.cloud_view(app, &dir, used);
                     self.set_view(app, |v| {
                         v.cloud_problem = None;
                         v.cloud = card;
@@ -931,6 +1580,7 @@ impl AccountSync {
             match self.tick(&app).await {
                 Ok(()) => wait = EVERY,
                 Err(problem) => {
+                    self.say(&app, format!("Sync: the round stopped: {}", code(&problem)));
                     if problem == Problem::Forgotten
                         && let Some(root) = app.state::<AppState>().data_root()
                     {
@@ -971,6 +1621,40 @@ mod tests {
             account: account.map(str::to_owned),
             cloud_account: None,
         }
+    }
+
+    #[test]
+    fn the_worlds_go_with_installations_first_made_here_too() {
+        let dir = tempfile::tempdir().unwrap();
+        let (mine, made, alone) = (
+            InstanceId::generate(),
+            InstanceId::generate(),
+            InstanceId::generate(),
+        );
+        // `made` came from another device's recipe; `mine` was first made
+        // here and goes by its own ID; `alone` is not carried by the account.
+        let mut links = installs::Links::default();
+        links.keys.insert("their-key".to_owned(), made.to_string());
+        links.save(dir.path()).unwrap();
+        let recipe = installs::value_of(&Recipe {
+            name: "Island".to_owned(),
+            version: "1.21.9".to_owned(),
+            loader: None,
+            items: Vec::new(),
+        })
+        .unwrap();
+        let mut mirror = super::super::Mirror::default();
+        for key in [mine.to_string(), "their-key".to_owned()] {
+            mirror
+                .items
+                .insert(format!("install/{key}"), recipe.clone());
+        }
+        mirror.save(dir.path()).unwrap();
+
+        let carried = carried_installs(dir.path(), &[mine, made, alone]);
+        assert_eq!(carried.get(&mine.to_string()), Some(&mine.to_string()));
+        assert_eq!(carried.get("their-key"), Some(&made.to_string()));
+        assert_eq!(carried.len(), 2);
     }
 
     #[test]
@@ -1035,7 +1719,7 @@ mod tests {
         let vault = Arc::new(crate::auth::vault::MemoryStore::default());
         crate::auth::vault::SecretStore::put(
             vault.as_ref(),
-            super::super::onedrive::VAULT_KEY,
+            super::super::sign_in::ONEDRIVE_VAULT_KEY,
             &crate::secrets::SecretString::new("refresh-of-a"),
         )
         .unwrap();
@@ -1048,7 +1732,8 @@ mod tests {
     fn forgotten(root: &Path, vault: &crate::auth::vault::MemoryStore) -> bool {
         let dir = root.join("sync");
         let file = on_file(&dir);
-        let token = crate::auth::vault::SecretStore::get(vault, super::super::onedrive::VAULT_KEY);
+        let token =
+            crate::auth::vault::SecretStore::get(vault, super::super::sign_in::ONEDRIVE_VAULT_KEY);
         file.account.is_none()
             && file.cloud_account.is_none()
             && !dir.join(super::super::MIRROR_FILE).exists()

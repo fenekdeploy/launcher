@@ -196,12 +196,6 @@
   background: var(--color-surface);
 }
 
-.kicker {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-}
-
 .preview {
   display: flex;
   align-items: center;

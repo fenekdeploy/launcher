@@ -132,6 +132,27 @@ function DiscordStatus({ settings }: { settings: SettingsView }) {
   );
 }
 
+/** Worlds with friends through the relay only (W10): other players never learn this
+ * computer's address. Off by default; it moved here from Worlds. */
+function WorldsRelayOnly({ settings }: { settings: SettingsView }) {
+  const update = useCommand((requestId: string, patch: SettingsPatch) =>
+    ipc.setAppSettings(patch, requestId),
+  );
+  return (
+    <Panel title={t.worldsTitle} level={3}>
+      <Switch
+        label={t.worldsRelayOnly}
+        hint={t.worldsRelayOnlyHint}
+        checked={settings.worldsRelayOnly}
+        disabled={!settings.writable}
+        pending={update.pending}
+        onChange={(on) => void update.run({ worldsRelayOnly: on })}
+      />
+      {update.error !== null && <Notice tone="danger">{update.error}</Notice>}
+    </Panel>
+  );
+}
+
 /** What goes to the developers and with which consent. */
 export function PrivacySettings({ settings }: { settings: SettingsView }) {
   const update = useCommand((requestId: string, patch: SettingsPatch) =>
@@ -207,6 +228,7 @@ export function PrivacySettings({ settings }: { settings: SettingsView }) {
         {update.error !== null && <Notice tone="danger">{update.error}</Notice>}
       </Panel>
       {settings.discordAvailable && <DiscordStatus settings={settings} />}
+      <WorldsRelayOnly settings={settings} />
       <Panel title={t.reportsTitle} level={3}>
         <p>{t.reports}</p>
         <Facts>

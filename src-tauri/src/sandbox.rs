@@ -421,8 +421,12 @@ impl Applied {
 /// write such a file: the other names are other installations' and the store's.
 pub const LINKED_FOLDERS: &[&str] = &["mods", "resourcepacks", "shaderpacks", "resources"];
 /// At most this many files of a place are looked at, this deep.
-const MAX_LINKED_FILES: usize = 100_000;
-const MAX_LINKED_DEPTH: usize = 12;
+/// Smaller in tests, which fill a place past each bound.
+const MAX_LINKED_FILES: usize = if cfg!(test) { 1_000 } else { 100_000 };
+const MAX_LINKED_DEPTH: usize = 24;
+/// At most this many entries, files and folders, are read: a game's empty folders cost
+/// a walk as much as its files.
+const MAX_LINKED_ENTRIES: usize = if cfg!(test) { 3_000 } else { 300_000 };
 
 /// Whether the launcher may give a game folder a hard link to a file another
 /// installation or the store has. On Windows the start denies the game writes to such a
@@ -433,7 +437,19 @@ pub const LINKS_SHARED: bool = cfg!(windows) || !OFFERED;
 
 /// The files of `place`'s [`LINKED_FOLDERS`] and its worlds' `datapacks`; links to
 /// folders are not followed, a linked root or a linked folder on its way included.
-pub fn linked_files(place: &Path) -> Vec<PathBuf> {
+/// `None` when the place holds more than can be looked at (more files than
+/// [`MAX_LINKED_FILES`], more entries than [`MAX_LINKED_ENTRIES`], or folders deeper
+/// than [`MAX_LINKED_DEPTH`]): a game could
+/// otherwise pad its worlds until a shared file is never reached, so the caller treats
+/// that as a check that failed.
+pub fn linked_files(place: &Path) -> Option<Vec<PathBuf>> {
+    let (found, whole) = walk_linked(place);
+    whole.then_some(found)
+}
+
+/// [`linked_files`] as far as it got, and whether that was the whole place. The
+/// launcher's own folders come first, the worlds' last, breadth first.
+fn walk_linked(place: &Path) -> (Vec<PathBuf>, bool) {
     let mut roots: Vec<PathBuf> = LINKED_FOLDERS.iter().map(PathBuf::from).collect();
     if plain_way(place, Path::new("saves/x"))
         && let Ok(worlds) = std::fs::read_dir(place.join("saves"))
@@ -445,39 +461,51 @@ pub fn linked_files(place: &Path) -> Vec<PathBuf> {
         );
     }
     let mut found = Vec::new();
-    let mut stack: Vec<(PathBuf, usize)> = roots
+    let mut queue: std::collections::VecDeque<(PathBuf, usize)> = roots
         .into_iter()
         .filter(|r| plain_way(place, &r.join("x")))
         .map(|r| (place.join(r), 0))
         .collect();
-    while let Some((dir, depth)) = stack.pop() {
+    let mut seen = 0usize;
+    while let Some((dir, depth)) = queue.pop_front() {
         let Ok(entries) = std::fs::read_dir(&dir) else {
             continue;
         };
         for entry in entries.flatten() {
+            seen += 1;
+            if seen > MAX_LINKED_ENTRIES {
+                return (found, false);
+            }
             let Ok(kind) = entry.file_type() else {
                 continue;
             };
             if kind.is_file() {
                 if found.len() >= MAX_LINKED_FILES {
-                    return found;
+                    return (found, false);
                 }
                 found.push(entry.path());
-            } else if kind.is_dir() && depth < MAX_LINKED_DEPTH {
-                stack.push((entry.path(), depth + 1));
+            } else if kind.is_dir() {
+                if depth >= MAX_LINKED_DEPTH {
+                    return (found, false);
+                }
+                queue.push_back((entry.path(), depth + 1));
             }
         }
     }
-    found
+    (found, true)
 }
 
 /// Gives each file of `places` that has another name (a hard link) a copy of its own,
-/// so the game writes no other installation's file. False when one could not be made.
+/// so the game writes no other installation's file. False when one could not be made,
+/// or a place holds more than can be looked at ([`linked_files`]).
 #[cfg(unix)]
 fn unshare(places: &[PathBuf]) -> bool {
     use std::os::unix::fs::MetadataExt;
     for place in places {
-        for file in linked_files(place) {
+        let Some(files) = linked_files(place) else {
+            return false;
+        };
+        for file in files {
             let shared =
                 std::fs::symlink_metadata(&file).is_ok_and(|m| m.is_file() && m.nlink() > 1);
             if !shared {
@@ -1242,11 +1270,17 @@ mod imp {
         // A file with other names (another installation's, the store's) is not the
         // game's to write: the deny lives on the file, under each of its names, with a
         // medium label of its own that the low label below does not replace.
-        let shared_ok = folders.own.iter().all(|place| {
-            linked_files(place)
-                .iter()
-                .all(|file| win::deny_shared_writes(file, sid).is_ok() || !file.exists())
-        });
+        let mut listed = Vec::new();
+        for place in &folders.own {
+            let Some(files) = linked_files(place) else {
+                why("too many files to check for shared ones");
+                return Err(Shut::Failed);
+            };
+            listed.extend(files);
+        }
+        let shared_ok = listed
+            .iter()
+            .all(|file| win::deny_shared_writes(file, sid).is_ok() || !file.exists());
         if !shared_ok {
             why("a shared file's deny failed");
             return Err(Shut::Failed);
@@ -1485,7 +1519,7 @@ mod imp {
         let mut files: Vec<PathBuf> = Vec::new();
         if let Ok(instances) = std::fs::read_dir(data.join("instances")) {
             for instance in instances.flatten() {
-                files.extend(linked_files(&instance.path().join("game")));
+                files.extend(walk_linked(&instance.path().join("game")).0);
             }
         }
         if let Ok(buckets) = std::fs::read_dir(data.join("shared").join("content")) {
@@ -2149,6 +2183,7 @@ mod tests {
             std::fs::write(&path, "x").unwrap();
         }
         let mut found: Vec<String> = linked_files(game.path())
+            .unwrap()
             .iter()
             .map(|p| {
                 p.strip_prefix(game.path())
@@ -2181,10 +2216,54 @@ mod tests {
             std::os::unix::fs::symlink(outside.path(), game.path().join("mods")).unwrap();
             std::fs::remove_dir_all(game.path().join("saves")).unwrap();
             std::os::unix::fs::symlink(outside.path(), game.path().join("saves")).unwrap();
-            let found = linked_files(game.path());
+            let found = linked_files(game.path()).unwrap();
             assert!(found.iter().all(|p| !p.ends_with("other.jar")), "{found:?}");
             assert_eq!(found.len(), 3, "{found:?}");
         }
+    }
+
+    /// A game that fills its worlds with files, or folders deep enough, past what is
+    /// looked at gets no start: its shared files would go unchecked. The launcher's own
+    /// folders are looked at first.
+    #[test]
+    fn a_place_too_big_to_look_through_fails_the_check() {
+        let game = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(game.path().join("mods")).unwrap();
+        std::fs::write(game.path().join("mods/a.jar"), "x").unwrap();
+        let junk = game.path().join("saves/w/datapacks/junk");
+        std::fs::create_dir_all(&junk).unwrap();
+        for i in 0..MAX_LINKED_FILES {
+            std::fs::write(junk.join(i.to_string()), "").unwrap();
+        }
+        assert!(linked_files(game.path()).is_none());
+        let (found, whole) = walk_linked(game.path());
+        assert!(!whole);
+        assert!(
+            found.iter().any(|p| p.ends_with("mods/a.jar")),
+            "mods/ first"
+        );
+        #[cfg(unix)]
+        assert!(!unshare(&[game.path().to_path_buf()]));
+        std::fs::remove_dir_all(&junk).unwrap();
+        assert!(linked_files(game.path()).is_some());
+        let mut deep = game.path().join("saves/w/datapacks");
+        for _ in 0..=MAX_LINKED_DEPTH {
+            deep.push("d");
+        }
+        std::fs::create_dir_all(&deep).unwrap();
+        assert!(linked_files(game.path()).is_none());
+        // Empty folders count too.
+        std::fs::remove_dir_all(game.path().join("saves")).unwrap();
+        let empty = game.path().join("saves/w/datapacks/empty");
+        std::fs::create_dir_all(&empty).unwrap();
+        for i in 0..MAX_LINKED_ENTRIES {
+            std::fs::create_dir(empty.join(i.to_string())).unwrap();
+        }
+        assert!(linked_files(game.path()).is_none());
+        std::fs::remove_dir(empty.join("0")).unwrap();
+        std::fs::remove_dir(empty.join("1")).unwrap();
+        std::fs::remove_dir(empty.join("2")).unwrap();
+        assert!(linked_files(game.path()).is_some());
     }
 
     /// A game in the sandbox may leave a file with two names as long as a name can be;
@@ -3076,11 +3155,15 @@ pub mod links {
             let game = tempfile::tempdir().unwrap();
             let bin = shim(run.path()).unwrap();
             for url in ["https://example.com/a?b=c d", "http://refused.example/"] {
-                let done = std::process::Command::new(bin.join("xdg-open"))
-                    .arg(url)
-                    .env(DIR_VARIABLE, requests_dir(run.path()))
-                    .status()
-                    .unwrap();
+                // Just written: a fork elsewhere may still hold it open (ETXTBSY).
+                let done = crate::lifecycle::child::spawn_when_free(
+                    std::process::Command::new(bin.join("xdg-open"))
+                        .arg(url)
+                        .env(DIR_VARIABLE, requests_dir(run.path())),
+                )
+                .unwrap()
+                .wait()
+                .unwrap();
                 assert!(done.success());
             }
             let taken = take(run.path(), game.path());

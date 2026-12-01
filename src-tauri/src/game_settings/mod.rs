@@ -278,12 +278,17 @@ pub fn take_values(root: &DataRoot, values: &BTreeMap<String, String>) -> io::Re
 }
 
 /// The installation's `options.txt`: `Ok(None)` when there is none, an error for a
-/// file that is not to be touched.
+/// file that is not to be touched. The game in the sandbox may swap it at any time
+/// so it is opened once, without following a link or waiting on a pipe, and
+/// read from that handle up to a bound. Every reader of the game's `options.txt` reads
+/// it through this.
 pub(crate) fn read_options(game: &Path) -> io::Result<Option<String>> {
-    read_options_file(&game.join(OPTIONS))
+    crate::storage::plain::read_small(game, Path::new(OPTIONS), MAX_OPTIONS_BYTES)
+        .map_err(|_| io::Error::other("options.txt is not a plain text file"))
 }
 
-/// A file of `options.txt`'s form, read the same careful way.
+/// The launcher's own copy of `options.txt` beside the game folder, which no game
+/// writes.
 fn read_options_file(path: &Path) -> io::Result<Option<String>> {
     match std::fs::symlink_metadata(path) {
         Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),

@@ -17,6 +17,9 @@ import { onPhone } from '../instances/onPhone';
 import { AsideApproval } from '../network/AsideApproval';
 import { PUBLIC_MIRROR } from '../network/DownloadSourceSettings';
 import { sourceNames } from '../network/sourceNames';
+import { CloudMark } from '../sync/CloudMark';
+import { cloudName, speedText, unbroken } from '../sync/cloudName';
+import { useCloudTransfer } from '../sync/useCloudTransfer';
 import { around, detailSentences, percentTail, resultLine, stateLine } from './operationText';
 import styles from './DownloadManager.module.css';
 
@@ -152,7 +155,11 @@ export function DownloadManager({
     active !== null && snapshot.operationProgress?.operationId === active.operationId
       ? snapshot.operationProgress
       : null;
-  const percent = progressPercent(progress);
+  const { transfer, rate } = useCloudTransfer();
+  const cloudPercent =
+    transfer === null ? null : Math.floor((transfer.bytes * 100) / Math.max(transfer.total, 1));
+  // The rail shows the install's percent first, a world's while none runs.
+  const percent = progressPercent(progress) ?? (active === null ? cloudPercent : null);
   const find = (id: string | null) => snapshot.instances.find((i) => i.id === id);
   const tileOf = (id: string | null) => (find(id) === undefined ? null : id);
   const name = (id: string | null) => find(id)?.displayName ?? t.unknown;
@@ -287,7 +294,37 @@ export function DownloadManager({
           </Button>
         </div>
       )}
-      {active === null && queue.length === 0 && <p className={styles.hint}>{t.none}</p>}
+      {transfer !== null && (
+        <div className={styles.card}>
+          <div className={styles.row}>
+            <span className={styles.cloudTile} aria-hidden="true">
+              <CloudMark provider={transfer.cloud} size={20} />
+            </span>
+            <div className={styles.what}>
+              <p className={styles.name}>
+                {strings.sync.transfer[transfer.way]({ cloud: cloudName(transfer.cloud) })}
+              </p>
+              <p className={[styles.hint, styles.numbers].join(' ')}>
+                <bdi>{transfer.name}</bdi>
+                {' · '}
+                {strings.sync.moveCount({
+                  done: unbroken(transfer.bytes),
+                  count: unbroken(transfer.total),
+                })}
+                {rate !== null && ` · ${speedText(rate)}`}
+              </p>
+            </div>
+          </div>
+          <ProgressBar
+            value={transfer.bytes}
+            max={Math.max(transfer.total, 1)}
+            label={strings.sync.transfer[transfer.way]({ cloud: cloudName(transfer.cloud) })}
+          />
+        </div>
+      )}
+      {active === null && queue.length === 0 && transfer === null && (
+        <p className={styles.hint}>{t.none}</p>
+      )}
       {active !== null && (
         <div className={styles.card}>
           <div className={styles.row}>
@@ -418,7 +455,9 @@ export function DownloadManager({
         ref={buttonRef}
         type="button"
         className={styles.railButton}
-        data-working={active !== null && asking === null ? 'true' : undefined}
+        data-working={
+          (active !== null && asking === null) || transfer !== null ? 'true' : undefined
+        }
         data-asking={asking !== null ? 'true' : undefined}
         aria-label={t.title}
         aria-expanded={open}

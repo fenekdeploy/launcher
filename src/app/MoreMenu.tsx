@@ -1,4 +1,12 @@
-import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import styles from './App.module.css';
 
 /** One entry of a menu: an item to choose, or a separator between groups. */
@@ -79,6 +87,71 @@ export function MoreMenu({
   useEffect(() => {
     if (active !== null) itemRefs.current[active]?.focus();
   }, [active]);
+
+  // Keep the list inside the visible area: flip upward when opening below would pass the
+  // bottom of the window or scrolling container (e.g. a sticky bar above the launch bar),
+  // and shift horizontally when near an inline edge (a phone or right-to-left layout).
+  const menuRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    const button = buttonRef.current;
+    if (!open || menu === null) return;
+    const margin = 8;
+    menu.style.transform = '';
+    menu.style.top = '';
+    menu.style.bottom = '';
+    menu.style.maxHeight = '';
+    menu.style.overflowY = '';
+
+    const fixed = getComputedStyle(menu).position === 'fixed';
+    if (!fixed && button !== null) {
+      let topLimit = margin;
+      let bottomLimit = window.innerHeight - margin;
+      let parent = menu.parentElement;
+      while (parent !== null && parent !== document.body && parent !== document.documentElement) {
+        const overflowY = getComputedStyle(parent).overflowY;
+        if (
+          overflowY === 'auto' ||
+          overflowY === 'scroll' ||
+          overflowY === 'hidden' ||
+          overflowY === 'clip'
+        ) {
+          const rect = parent.getBoundingClientRect();
+          if (rect.height >= 120) {
+            topLimit = Math.max(topLimit, rect.top + margin);
+            bottomLimit = Math.min(bottomLimit, rect.bottom - margin);
+          }
+        }
+        parent = parent.parentElement;
+      }
+      const box = menu.getBoundingClientRect();
+      const btn = button.getBoundingClientRect();
+      if (box.bottom > bottomLimit) {
+        const spaceAbove = btn.top - topLimit;
+        const spaceBelow = bottomLimit - btn.bottom;
+        if (spaceAbove > spaceBelow) {
+          menu.style.top = 'auto';
+          menu.style.bottom = 'calc(100% + var(--space-2))';
+          if (box.height > spaceAbove && spaceAbove > 0) {
+            menu.style.maxHeight = `${String(Math.floor(spaceAbove))}px`;
+            menu.style.overflowY = 'auto';
+          }
+        } else if (box.height > spaceBelow && spaceBelow > 0) {
+          menu.style.maxHeight = `${String(Math.floor(spaceBelow))}px`;
+          menu.style.overflowY = 'auto';
+        }
+      }
+    }
+
+    const box = menu.getBoundingClientRect();
+    const shift =
+      box.left < margin
+        ? margin - box.left
+        : box.right > window.innerWidth - margin
+          ? window.innerWidth - margin - box.right
+          : 0;
+    if (shift !== 0) menu.style.transform = `translateX(${String(shift)}px)`;
+  }, [open, entries.length]);
 
   const close = (refocus: boolean) => {
     setActive(null);
@@ -248,6 +321,7 @@ export function MoreMenu({
       </button>
       {open && (
         <div
+          ref={menuRef}
           id={menuId}
           role="menu"
           aria-labelledby={buttonId}

@@ -141,6 +141,31 @@ describe('DownloadManager', () => {
     expect(calls).toEqual(['op-1']);
   });
 
+  it('shows a world going to the cloud, on the rail too', async () => {
+    mockIPC((cmd) =>
+      cmd === 'sync_state'
+        ? {
+            transfer: {
+              way: 'up',
+              cloud: 'google',
+              name: 'Island',
+              bytes: 128 * 1024 * 1024,
+              total: 512 * 1024 * 1024,
+            },
+          }
+        : null,
+    );
+    render(<DownloadManager snapshot={snapshotFixture({ instances: [a] })} />);
+    const rail = screen.getByRole('button', { name: 'Downloads' });
+    await waitFor(() => {
+      expect(rail).toHaveTextContent('25%');
+    });
+    fireEvent.click(rail);
+    expect(screen.getByText('Sending worlds to Google Drive')).toBeVisible();
+    expect(screen.getByText(/128\.0 MiB of 512\.0 MiB/)).toBeVisible();
+    expect(screen.queryByText('Nothing is downloading.')).toBeNull();
+  });
+
   it('says downloads are quieter while the game runs, and goes faster once', async () => {
     let calls = 0;
     mockIPC((cmd) => {

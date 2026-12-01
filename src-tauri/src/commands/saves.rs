@@ -54,6 +54,9 @@ pub struct InstanceSaves {
     pub total: usize,
     /// Its game opens a world at once (`--quickPlaySingleplayer`, 1.20 and later).
     pub quick_play: bool,
+    /// Where each listed world stands with the player's cloud, by folder;
+    /// empty while its worlds do not sync.
+    pub sync: std::collections::BTreeMap<String, crate::account_sync::service::SaveSync>,
 }
 
 #[tauri::command]
@@ -61,7 +64,8 @@ pub async fn instance_saves<R: Runtime>(
     app: AppHandle<R>,
     instance_id: InstanceId,
 ) -> LauncherResult<InstanceSaves> {
-    blocking(app, move |state| {
+    let marks_app = app.clone();
+    let mut saves = blocking(app, move |state| {
         let root = state.require_data_root()?;
         let instance = state.require_instance(instance_id)?;
         let (worlds, total) = saves::list(&root.game_dir(instance_id));
@@ -69,9 +73,16 @@ pub async fn instance_saves<R: Runtime>(
             worlds,
             total,
             quick_play: crate::launch::server::opens_worlds(&instance.version_id),
+            sync: std::collections::BTreeMap::new(),
         })
     })
-    .await
+    .await?;
+    let folders: Vec<String> = saves.worlds.iter().map(|w| w.folder.clone()).collect();
+    let sync = marks_app.state::<std::sync::Arc<crate::account_sync::service::AccountSync>>();
+    saves.sync = sync
+        .world_marks(&marks_app, instance_id, &folders)
+        .unwrap_or_default();
+    Ok(saves)
 }
 
 #[tauri::command]

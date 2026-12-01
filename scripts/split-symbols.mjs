@@ -6,8 +6,8 @@
 // LAUNCHER_SYMBOLS_FROM (the Rust build's release folder), with the release profile's
 // debug set to line-tables-only and strip to none.
 //
-// - Linux: objcopy copies the debug information into rust/launcher.debug, then strips
-//   the launcher as `strip = true` would.
+// - Linux: objcopy copies the debug information of the program (fenek-launcher) into
+//   rust/launcher.debug, then strips it as `strip = true` would.
 // - macOS: dsymutil gathers the debug information from the objects the launcher's debug
 //   map names (split-debuginfo = unpacked, which keeps them in the build folder) into a
 //   dSYM, whose DWARF goes to rust/launcher.dwarf; then strip takes the debug and local
@@ -18,7 +18,15 @@
 // rust/symbols.json names the file and its format for the crash service. A missing
 // piece stops the build: a package must not go out without its symbols kept.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 
 const to = process.env.LAUNCHER_SYMBOLS;
@@ -80,7 +88,11 @@ if (process.platform === 'win32') {
   run('strip', ['-S', '-x', exe]);
   symbols = { format: 'macho', object: 'launcher.dwarf' };
 } else if (process.platform === 'linux') {
-  const exe = join(from, 'launcher');
+  // Tauri renames the build to the Linux program's name before this runs.
+  const linux = JSON.parse(
+    readFileSync(new URL('../src-tauri/tauri.linux.conf.json', import.meta.url), 'utf8'),
+  );
+  const exe = join(from, linux.mainBinaryName);
   const debug = join(rust, 'launcher.debug');
   need(exe, 'launcher');
   const sections = execFileSync('readelf', ['-S', '--wide', exe], { encoding: 'utf8' });

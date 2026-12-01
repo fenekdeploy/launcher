@@ -3,6 +3,8 @@ import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it, vi } from 'vitest';
 import type {
   AccountSummary,
+  CapeFinish,
+  CapeRecipe,
   CatalogEntry,
   CatalogPage,
   Closet,
@@ -17,8 +19,10 @@ import type {
   WardrobeSet,
   WornTexture,
 } from '../../lib/contracts';
+import { MoreMenu } from '../../app/MoreMenu';
 import { snapshotFixture } from '../../test/fixtures';
 import { dropOn, dropped } from '../../test/fileDrop';
+import { CreateSessionStore } from './createKit';
 import { onOwnSkinChanged } from './ownSkin';
 import { SkinsView } from './SkinsView';
 
@@ -658,9 +662,30 @@ describe('outfit', () => {
     await setup({
       skins_wardrobe: closet({ worn: { skin: texture(5), cape: null, uploads: null } }),
     });
+    fireEvent.click(screen.getByRole('button', { name: 'Pose, view and background' }));
     fireEvent.click(screen.getByRole('switch', { name: 'Without the mod' }));
     expect(screen.getByText('Seen by players without the mod')).toBeVisible();
     expect(screen.getByText(/Players without the launcher’s mod see/)).toBeVisible();
+  });
+
+  it('keeps the main poses in the bar and opens the rest from More', async () => {
+    await setup({
+      skins_wardrobe: closet({ worn: { skin: texture(5), cape: null, uploads: null } }),
+    });
+    expect(screen.getByRole('button', { name: 'Standing' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Walking' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Running' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Flying on elytra' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'More' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Flying on elytra' }));
+    expect(screen.getByRole('button', { name: 'Flying on elytra' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   });
 });
 
@@ -1379,6 +1404,35 @@ const drawnOf = (r: SkinRecipe) => ({
   slim: r.arms === 'slim',
 });
 
+function capeRecipe(seed: number, overrides: Partial<CapeRecipe> = {}): CapeRecipe {
+  return {
+    background: 'drape',
+    layers: [{ shape: 'chevron_down', color: '#d9b04c' }],
+    border: 'gold',
+    emblem: 'crown',
+    place: 'middle',
+    outline: true,
+    light: 2,
+    animation: 'none',
+    main: '#1b2640',
+    second: '#2e4470',
+    trim: '#d9b04c',
+    mark: '#f7e7b4',
+    seed,
+    ...overrides,
+  };
+}
+
+const drawnCapeOf = (r: CapeRecipe, finish?: CapeFinish | null) => ({
+  preview: `${PNG}cape${String(r.seed)}`,
+  size: finish?.size ?? 64,
+  frames: finish !== null && finish !== undefined && finish.animation !== 'none' ? 8 : 1,
+  frameMs:
+    finish !== null && finish !== undefined && finish.animation !== 'none'
+      ? [120, 120, 120, 120, 120, 120, 120, 120]
+      : [],
+});
+
 /** Whether words are taken now, as the core gives it. */
 const wordsState = (overrides: Record<string, unknown> = {}) => ({
   available: true,
@@ -1386,6 +1440,7 @@ const wordsState = (overrides: Record<string, unknown> = {}) => ({
   left: 20,
   day: 20,
   waiting: null,
+  kinds: ['skin', 'cape', 'set'],
   ...overrides,
 });
 
@@ -1406,6 +1461,20 @@ function createAnswers(overrides: Record<string, Answer> = {}): Record<string, A
           ]
         : [{ value: (args.recipe as Record<string, unknown>)[args.field as string], preview: PNG }],
     skins_create_take: picked({ height: 64, frames: 1, name: 'My skin' }),
+    skins_create_cape_random: [capeRecipe(101), capeRecipe(102), capeRecipe(103), capeRecipe(104)],
+    skins_create_cape_similar: [capeRecipe(111), capeRecipe(112), capeRecipe(113), capeRecipe(114)],
+    skins_create_cape_for_skin: (args: Record<string, unknown>) =>
+      capeRecipe(200 + (args.recipe as SkinRecipe).seed),
+    skins_create_cape_draw: (args: Record<string, unknown>) =>
+      drawnCapeOf(args.recipe as CapeRecipe, (args.finish as CapeFinish | null) ?? null),
+    skins_create_cape_choices: (args: Record<string, unknown>) =>
+      args.field === 'background'
+        ? [
+            { value: 'drape', preview: PNG },
+            { value: 'stars', preview: `${PNG}stars` },
+          ]
+        : [{ value: 'none', preview: PNG }],
+    skins_create_cape_take: picked({ kind: 'cape', height: 32, frames: 1, name: 'My cape' }),
     skins_create_state: wordsState({ available: false }),
     ...overrides,
   };
@@ -1424,6 +1493,7 @@ describe('creating a skin', () => {
       skins_create_ask: { state: 'asked', id: ASK, left: 2 },
       skins_create_result: {
         state: 'done',
+        kind: 'skin',
         skins: [
           { recipe: recipe(21, { arms: 'slim' }), title: 'Ночной маг' },
           { recipe: recipe(22, { arms: 'slim' }), title: '' },
@@ -1449,6 +1519,7 @@ describe('creating a skin', () => {
     expect(named(calls, 'skins_create_ask')[0]?.args).toEqual({
       words: {
         text: 'маг ночи\nсо звёздами',
+        kind: 'skin',
         style: '',
         arms: 'slim',
         freedom: 'close',
@@ -1505,7 +1576,7 @@ describe('creating a skin', () => {
 
     // An ask made before (another window, a restart) is followed; a refused one says so.
     await openCreate({
-      skins_create_state: wordsState({ waiting: ASK }),
+      skins_create_state: wordsState({ waiting: ASK, kinds: ['skin'] }),
       skins_create_result: { state: 'failed', reason: 'refused' },
     });
     panel = screen.getByRole('tabpanel');
@@ -1514,7 +1585,7 @@ describe('creating a skin', () => {
         timeout: 5000,
       }),
     ).toBeVisible();
-    // A cape is not made from words yet.
+    // An older server that only advertises skin keeps cape words disabled.
     fireEvent.change(within(panel).getByRole('combobox', { name: 'What to make' }), {
       target: { value: 'cape' },
     });
@@ -1526,7 +1597,7 @@ describe('creating a skin', () => {
     const panel = screen.getByRole('tabpanel');
     expect(within(panel).getByRole('button', { name: 'Come up with 4 variants' })).toBeDisabled();
     expect(await within(panel).findByText(/Describing in words is turned off/)).toBeVisible();
-    expect(within(panel).getByText(/Describe a skin or press «Random»/)).toBeVisible();
+    expect(within(panel).getByText(/Describe a skin or press “Random”/)).toBeVisible();
     // The description is never longer than the service takes.
     const words = within(panel).getByRole('textbox', { name: /Describe the skin in words/ });
     fireEvent.change(words, { target: { value: 'я'.repeat(250) } });
@@ -1603,6 +1674,263 @@ describe('creating a skin', () => {
     });
   });
 
+  it('adapts controls and animations across skin, cape, and set modes', async () => {
+    await openCreate();
+    const panel = screen.getByRole('tabpanel');
+    const box = within(panel).getByRole('textbox', { name: /Describe the skin in words/ });
+    expect(box).toHaveAttribute(
+      'placeholder',
+      'Go into detail on clothes, hair or accessories — it really helps the skin come out right.',
+    );
+    fireEvent.change(within(panel).getByRole('combobox', { name: 'Animation' }), {
+      target: { value: 'blink' },
+    });
+    expect(within(panel).getByText(/Players with the launcher’s mod see HD/)).toBeVisible();
+
+    const what = within(panel).getByRole('combobox', { name: 'What to make' });
+    fireEvent.change(what, { target: { value: 'cape' } });
+    expect(within(panel).queryByRole('combobox', { name: 'Arms' })).toBeNull();
+    expect(within(panel).getByRole('combobox', { name: 'Size' })).toBeVisible();
+    const capeAnim = within(panel).getByRole('combobox', { name: 'Animation' });
+    expect(
+      within(capeAnim)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['None', 'Twinkle', 'Shine', 'Flame', 'Wave', 'Pulse']);
+    fireEvent.change(capeAnim, { target: { value: 'twinkle' } });
+    expect(within(panel).getByText(/cape animation/)).toBeVisible();
+
+    fireEvent.change(what, { target: { value: 'set' } });
+    expect(within(panel).getByRole('combobox', { name: 'Arms' })).toBeVisible();
+    expect(within(panel).getByRole('combobox', { name: 'Skin animation' })).toHaveValue('blink');
+    expect(within(panel).getByRole('combobox', { name: 'Cape animation' })).toHaveValue('twinkle');
+
+    // Switching back to skin keeps previous skin animation intact.
+    fireEvent.change(what, { target: { value: 'skin' } });
+    expect(within(panel).getByRole('combobox', { name: 'Arms' })).toBeVisible();
+    expect(within(panel).getByRole('combobox', { name: 'Animation' })).toHaveValue('blink');
+  });
+
+  it('generates capes, edits them by parts, and keeps without showing skin-only actions', async () => {
+    const calls = await openCreate({
+      skins_keep: closet({ items: [item(9, { kind: 'cape', name: 'My cape' })] }),
+    });
+    const panel = screen.getByRole('tabpanel');
+    fireEvent.change(within(panel).getByRole('combobox', { name: 'What to make' }), {
+      target: { value: 'cape' },
+    });
+    fireEvent.click(within(panel).getByRole('button', { name: 'Random' }));
+    expect(await within(panel).findByRole('button', { name: 'Try on variant 4' })).toBeVisible();
+    expect(named(calls, 'skins_create_cape_random')).toHaveLength(1);
+    const bar = screen.getByRole('region', { name: 'Trying on' });
+    fireEvent.click(within(bar).getByRole('button', { name: 'Help: Trying on' }));
+    expect(screen.getByText(/Both upload the cape\./)).toBeVisible();
+    // Cape try bar has no Edit action (skin editor is skin-only).
+    expect(within(bar).queryByRole('button', { name: 'More actions' })).toBeNull();
+
+    // Open cape By parts and pick a background choice.
+    const [firstParts] = within(panel).getAllByRole('button', { name: 'By parts' });
+    expect(firstParts).toBeDefined();
+    if (firstParts !== undefined) fireEvent.click(firstParts);
+    expect(await within(panel).findByRole('button', { name: 'stars' })).toBeVisible();
+    fireEvent.click(within(panel).getByRole('button', { name: 'stars' }));
+    expect(screen.getByText('Trying on variant 1 with your changes')).toBeVisible();
+
+    fireEvent.click(within(bar).getByRole('button', { name: 'To wardrobe' }));
+    await waitFor(() => {
+      expect(named(calls, 'skins_create_cape_take')).toHaveLength(1);
+    });
+    expect(named(calls, 'skins_create_cape_take')[0]?.args.recipe).toMatchObject({
+      background: 'stars',
+    });
+    expect(named(calls, 'skins_keep')[0]?.args).toMatchObject({ kind: 'cape' });
+  });
+
+  it('matches a cape to a skin and saves a set directly to Sets without wearing it', async () => {
+    let keepCount = 0;
+    const calls = await openCreate({
+      skins_keep: () => {
+        keepCount += 1;
+        if (keepCount === 1) {
+          return closet({ items: [item(51, { kind: 'skin', name: 'My skin' })] });
+        }
+        return closet({
+          items: [
+            item(51, { kind: 'skin', name: 'My skin' }),
+            item(52, { kind: 'cape', name: 'My cape' }),
+          ],
+        });
+      },
+      skins_wardrobe_change: closet({
+        items: [
+          item(51, { kind: 'skin', name: 'My skin' }),
+          item(52, { kind: 'cape', name: 'My cape' }),
+        ],
+      }),
+    });
+    const panel = screen.getByRole('tabpanel');
+    fireEvent.click(within(panel).getByRole('button', { name: 'Random' }));
+    expect(await within(panel).findByRole('button', { name: 'Try on variant 1' })).toBeVisible();
+
+    // Match a cape turns skin card 1 into a Set card.
+    const [firstMatch] = within(panel).getAllByRole('button', { name: 'Match a cape' });
+    expect(firstMatch).toBeDefined();
+    if (firstMatch !== undefined) fireEvent.click(firstMatch);
+    await waitFor(() => {
+      expect(named(calls, 'skins_create_cape_for_skin')).toHaveLength(1);
+    });
+    const bar = screen.getByRole('region', { name: 'Trying on' });
+    fireEvent.click(within(bar).getByRole('button', { name: 'Help: Trying on' }));
+    expect(screen.getByText(/Both upload the skin and cape\./)).toBeVisible();
+
+    // Opening By parts on a Set shows the Skin / Cape editor switcher.
+    const [setParts] = within(panel).getAllByRole('button', { name: 'By parts' });
+    expect(setParts).toBeDefined();
+    if (setParts !== undefined) fireEvent.click(setParts);
+    expect(within(panel).getByRole('radiogroup', { name: 'Editing' })).toBeVisible();
+    fireEvent.click(within(panel).getByRole('radio', { name: 'Cape' }));
+    expect(await within(panel).findByRole('button', { name: 'stars' })).toBeVisible();
+
+    // Saving a Set to wardrobe uploads both items and saves a Set card via Option B.
+    fireEvent.click(within(bar).getByRole('button', { name: 'To wardrobe' }));
+    await waitFor(() => {
+      expect(changes(calls)).toEqual([
+        {
+          action: 'keepSet',
+          name: 'My set',
+          skinId: id(51),
+          capeId: id(52),
+        },
+      ]);
+    });
+    expect(named(calls, 'skins_upload')).toHaveLength(0);
+  });
+
+  it('asks the model for a matching set in words', async () => {
+    const calls = await openCreate({
+      skins_create_state: wordsState({ left: 5 }),
+      skins_create_ask: { state: 'asked', id: ASK, left: 4 },
+      skins_create_result: {
+        state: 'done',
+        kind: 'set',
+        skins: [{ recipe: recipe(31), cape: capeRecipe(301), title: 'Star Knight' }],
+      },
+    });
+    const panel = screen.getByRole('tabpanel');
+    fireEvent.change(within(panel).getByRole('combobox', { name: 'What to make' }), {
+      target: { value: 'set' },
+    });
+    fireEvent.change(
+      within(panel).getByRole('textbox', { name: /Describe the skin and cape in words/ }),
+      {
+        target: { value: 'star knight in navy and gold' },
+      },
+    );
+    await waitFor(() => {
+      expect(within(panel).getByRole('button', { name: 'Come up with 4 variants' })).toBeEnabled();
+    });
+    fireEvent.click(within(panel).getByRole('button', { name: 'Come up with 4 variants' }));
+    expect(named(calls, 'skins_create_ask')[0]?.args).toEqual({
+      words: {
+        text: 'star knight in navy and gold',
+        kind: 'set',
+        style: '',
+        arms: 'classic',
+        freedom: 'close',
+        colors: [],
+      },
+    });
+    expect(
+      await within(panel).findByText('Star Knight', undefined, { timeout: 5000 }),
+    ).toBeVisible();
+  });
+
+  it('keeps generated variants and the tried skin when leaving and returning to Skins', async () => {
+    const session = new CreateSessionStore();
+    backend(createAnswers());
+    const base = snapshotFixture();
+    const snapA = {
+      ...base,
+      account: { ...base.account, launcherAccount: view({ id: 'acct-a', nick: 'Alex' }) },
+    };
+    const first = render(<SkinsView snapshot={snapA} createSession={session} />);
+    await screen.findByRole('tab', { name: 'Create' });
+    fireEvent.click(screen.getByRole('tab', { name: 'Create' }));
+    const panel = screen.getByRole('tabpanel');
+    fireEvent.change(within(panel).getByRole('textbox', { name: /Describe the skin in words/ }), {
+      target: { value: 'forest ranger with green cloak' },
+    });
+    fireEvent.click(within(panel).getByRole('button', { name: 'Random' }));
+    await screen.findByText('Trying on variant 1');
+    expect(screen.getByRole('button', { name: 'Try on variant 4' })).toBeVisible();
+
+    // Simulate navigating away to another screen (unmounts SkinsView) and coming back.
+    first.unmount();
+    const second = render(<SkinsView snapshot={snapA} createSession={session} />);
+    await screen.findByText('Trying on variant 1');
+    expect(screen.getByRole('tab', { name: 'Create' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: 'Try on variant 4' })).toBeVisible();
+    expect(screen.getByRole('textbox', { name: /Describe the skin in words/ })).toHaveValue(
+      'forest ranger with green cloak',
+    );
+
+    // Another account never inherits the previous account's session.
+    second.unmount();
+    const snapB = {
+      ...base,
+      account: { ...base.account, launcherAccount: view({ id: 'acct-b', nick: 'Steve' }) },
+    };
+    render(<SkinsView snapshot={snapB} createSession={session} />);
+    await screen.findByRole('tab', { name: 'Create' });
+    expect(screen.getByRole('tab', { name: 'Create' })).toHaveAttribute('aria-selected', 'false');
+    expect(screen.queryByText('Trying on variant 1')).toBeNull();
+  });
+
+  it('flips MoreMenu upward when opening below would pass the container bottom', () => {
+    const { container } = render(
+      <div style={{ overflowY: 'auto' }} data-testid="scroller">
+        <MoreMenu
+          label="More"
+          ariaLabel="More"
+          current={false}
+          entries={[
+            { kind: 'item', key: 'edit', label: 'Edit', onSelect: vi.fn() },
+            { kind: 'item', key: 'mc', label: 'Wear in Minecraft', onSelect: vi.fn() },
+          ]}
+        />
+      </div>,
+    );
+    const scroller = container.querySelector('[data-testid="scroller"]') as HTMLElement;
+    const button = screen.getByRole('button', { name: 'More' });
+    const rectOf = (top: number, bottom: number, left: number, right: number): DOMRect => ({
+      top,
+      bottom,
+      left,
+      right,
+      width: right - left,
+      height: bottom - top,
+      x: left,
+      y: top,
+      toJSON: () => ({}),
+    });
+    const spy = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        if (this === scroller) return rectOf(0, 600, 0, 800);
+        if (this === button) return rectOf(540, 576, 400, 436);
+        if (this.getAttribute('role') === 'menu') return rectOf(584, 704, 250, 436);
+        return rectOf(0, 0, 0, 0);
+      });
+    try {
+      fireEvent.click(button);
+      const menuEl = screen.getByRole('menu');
+      expect(menuEl.style.top).toBe('auto');
+      expect(menuEl.style.bottom).toBe('calc(100% + var(--space-2))');
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it('keeps what is tried on as an upload, drawn again by the core', async () => {
     const calls = await openCreate({
       skins_keep: closet({ items: [item(7, { name: 'My skin' })] }),
@@ -1653,7 +1981,7 @@ describe('creating a skin', () => {
     fireEvent.click(hair);
     expect(screen.getByText('Trying on variant 2 with your changes')).toBeVisible();
     // A colour is drawn first; one the core refuses says so and changes nothing.
-    const hairColour = screen.getByRole('radiogroup', { name: 'Colour: «Hair»' });
+    const hairColour = screen.getByRole('radiogroup', { name: 'Colour: “Hair”' });
     fireEvent.click(within(hairColour).getByRole('radio', { name: 'Colour black' }));
     expect(await screen.findByText('Doesn’t go with these colours')).toBeVisible();
     expect(screen.getByText('Trying on variant 2 with your changes')).toBeVisible();
@@ -1813,6 +2141,7 @@ describe('the character', () => {
       }),
     });
     expect(await screen.findByRole('img', { name: 'Cape from the back' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Pose, view and background' }));
     fireEvent.click(screen.getByRole('switch', { name: 'Without the mod' }));
     expect(screen.queryByRole('img', { name: 'Cape from the back' })).not.toBeInTheDocument();
   });

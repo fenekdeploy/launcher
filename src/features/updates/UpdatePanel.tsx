@@ -72,7 +72,7 @@ export function UpdatePanel({ update }: { update: UpdateView }) {
   };
 
   const phaseLine = {
-    available: t.availableBody,
+    available: onPhone ? t.availableBodyPhone : t.availableBody,
     downloading: t.downloading,
     ready: onPhone ? t.readyShortPhone : t.readyShort,
     notice: t.noticeBody,

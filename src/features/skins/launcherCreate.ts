@@ -42,4 +42,11 @@ export const launcherCreate: CreateKit = {
     ask: (words) => ipc.skinsCreateAsk(words),
     result: (id) => ipc.skinsCreateResult(id),
   },
+  cape: {
+    random: () => ipc.skinsCreateCapeRandom(),
+    similar: (recipe) => ipc.skinsCreateCapeSimilar(recipe),
+    forSkin: (recipe) => ipc.skinsCreateCapeForSkin(recipe),
+    draw: (recipe, finish) => ipc.skinsCreateCapeDraw(recipe, finish ?? null),
+    choices: (recipe, field) => ipc.skinsCreateCapeChoices(recipe, field),
+  },
 };

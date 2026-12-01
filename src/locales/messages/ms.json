@@ -1515,7 +1515,74 @@
           "redo": "Buat semula",
           "shade": "Ketepuan dan kecerahan",
           "hue": "Rona",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Terangkan pakaian, rambut atau aksesori dengan terperinci supaya kekulit terhasil seperti yang anda bayangkan.",
+          "describeCape": "Terangkan jubah dengan kata-kata",
+          "describeCapePlaceholder": "Nyatakan warna, lambang atau suasana yang diingini — butiran yang jelas menjadikan jubah lebih menyerlah.",
+          "describeSet": "Terangkan kekulit dan jubah dengan kata-kata",
+          "describeSetPlaceholder": "Terangkan pakaian, warna dan lambang pada jubah supaya kekulit dan jubah tampil sedondon.",
+          "capeExample1": "langit malam dengan bulan sabit keemasan",
+          "capeExample2": "panji kesateria merah menyala dengan pedang",
+          "capeExample3": "jubah biru ais dengan emping salji",
+          "capeExample4": "jubah gelap dengan ombak neon",
+          "setExample1": "kesateria zamrud dengan jubah berlambang perisai",
+          "setExample2": "ahli sihir bintang berjubah biru tua",
+          "setExample3": "renjer musang musim luruh dengan jubah bercorak daun",
+          "setExample4": "juruterbang siber putih dan emas",
+          "skinAnimation": "Animasi kekulit",
+          "capeAnimation": "Animasi jubah",
+          "capeAnimations": {
+            "none": "Tiada",
+            "twinkle": "Kelipan",
+            "shine": "Kilauan",
+            "flame": "Nyalaan",
+            "wave": "Ombak",
+            "pulse": "Denyutan"
+          },
+          "modOnlyCape": "Pemain dengan mod pelancar dapat melihat HD dan animasi jubah. Pemain lain melihat jubah ini pada resolusi 64 tanpa gerakan.",
+          "modOnlySet": "Pemain dengan mod pelancar dapat melihat HD dan animasi. Pemain lain melihat kekulit dan jubah pada resolusi 64 tanpa gerakan.",
+          "emptyCape": "Terangkan jubah atau tekan “Rawak”, dan pilihan jubah akan muncul di sini.",
+          "emptySet": "Terangkan kekulit dan jubah atau tekan “Rawak”, dan set sedondon akan muncul di sini.",
+          "matchCape": "Padankan jubah",
+          "partTarget": "Sedang disunting",
+          "tryingCapeText": "Simpan jubah untuk kegunaan nanti, atau terus pakai. Kedua-duanya akan memuat naik jubah.",
+          "tryingSetText": "Simpan pasangan ini sebagai set, atau terus pakai kedua-duanya. Kedua-dua pilihan akan memuat naik kekulit dan jubah.",
+          "defaultCapeName": "Jubah saya",
+          "defaultSetName": "Set saya",
+          "capeSections": {
+            "cloth": "Kain",
+            "emblem": "Lambang",
+            "finish": "Kemasan"
+          },
+          "capeGroups": {
+            "background": "Corak",
+            "layer0": "Bentuk pertama",
+            "layer1": "Bentuk kedua",
+            "emblem": "Lambang",
+            "place": "Kedudukan",
+            "border": "Bingkai",
+            "light": "Pencahayaan",
+            "outline": "Garis luar lambang"
+          },
+          "capeColors": {
+            "main": "Kain",
+            "second": "Corak",
+            "trim": "Bingkai",
+            "mark": "Lambang"
+          },
+          "capePlaces": {
+            "top": "Atas",
+            "middle": "Tengah",
+            "bottom": "Bawah"
+          },
+          "capeLights": {
+            "0": "Rata",
+            "1": "Lembut",
+            "2": "Seimbang",
+            "3": "Pekat"
+          },
+          "capeOutlineOn": "Aktif",
+          "capeOutlineOff": "Nyahaktif"
         },
         "editor": {
           "title": "Penyunting kekulit",
@@ -1690,7 +1757,7 @@
           "worn": "Kini dipakai dalam Minecraft. Semua pemain dapat melihatnya di mana-mana pelayan.",
           "wornOn": "Kini dipakai dalam Minecraft pada akaun {name}. Semua pemain dapat melihatnya di mana-mana pelayan.",
           "wornEverywhere": "Kini dipakai dalam pelancar dan Minecraft.",
-          "smaller": "Minecraft menggunakan kekulit 64 × 64, jadi salinan bingkai pertama akan dihantar ke sana.",
+          "smaller": "Minecraft hanya menerima kekulit 64 × 64, jadi salinan bingkai pertama yang dikecilkan akan dihantar ke sana.",
           "account": "Akaun Microsoft",
           "skin": "Kekulit",
           "now": "Kini dalam Minecraft",
@@ -1707,7 +1774,7 @@
           "historyHint": "10 kekulit terakhir yang dipakai oleh akaun ini dalam Minecraft disimpan pada komputer ini.",
           "changed": "Kekulit telah ditukar di minecraft.net atau dalam pelancar lain.",
           "changedOk": "Faham",
-          "noAccount": "Tambah akaun Microsoft yang memiliki Minecraft dalam “Akaun” untuk memakai kekulit dalam Minecraft sendiri.",
+          "noAccount": "Tambah akaun Microsoft yang memiliki Minecraft dalam “Akaun” untuk memakai kekulit dalam permainan Minecraft itu sendiri.",
           "loading": "Menghubungi Minecraft…",
           "retry": "Cuba lagi",
           "separate": "Kekulit pelancar dan kekulit Minecraft berasingan. Pemain dengan mod pelancar melihat yang pertama, manakala semua pemain melihat yang kedua.",
@@ -1934,7 +2001,6 @@
         "create": "Cipta dan muat turun",
         "creating": "Mencipta…",
         "allSettings": "Semua tetapan",
-        "quickTitle": "Atau tanpa tetapan",
         "latest": "Minecraft {version}",
         "latestText": "Terbitan terkini, tanpa mod",
         "play": "Main",
@@ -2329,7 +2395,9 @@
           "elsewhere": "Main dalam pemasangan lain",
           "delete": "Padam",
           "rename": "Namakan semula",
-          "datapacks": "Pek data"
+          "datapacks": "Pek data",
+          "syncOff": "Simpan pada peranti ini sahaja",
+          "syncOn": "Segerakkan semula"
         },
         "copyName": "{name} (salinan)",
         "copied": "Salinan «{name}» sudah siap.",
@@ -2431,7 +2499,17 @@
             "fireSpread": "Api merebak",
             "immediateRespawn": "Muncul semula serta-merta"
           }
-        }
+        },
+        "sync": {
+          "cloud": "dalam awan",
+          "sending": "sedang dihantar",
+          "waiting": "menunggu untuk dihantar",
+          "hereOnly": "pada peranti ini sahaja",
+          "copy": "salinan daripada {device}",
+          "copyElsewhere": "salinan daripada peranti lain"
+        },
+        "syncOff": "{name} disimpan pada peranti ini sahaja. Salinannya dalam awan kekal di sana.",
+        "syncOn": "{name} disegerakkan semula."
       },
       "graphicsByPack": "Ditetapkan oleh pencipta pek mod",
       "addNote": "Tambah nota",
@@ -3082,8 +3160,8 @@
       "addBody": "Jubin dengan imej kulit akan muncul dalam pustaka Steam anda di bawah \"Non-Steam\". Jubin ini terus memulakan permainan. Apabila anda menutup permainan, Pelancar juga akan ditutup.",
       "addLauncherBody": "Jubin dengan imej kulit akan muncul dalam pustaka Steam anda di bawah \"Non-Steam\". Jubin ini membuka Pelancar yang boleh dikawal dengan pad permainan.",
       "removeBody": "Hanya jubin dan imej kulitnya akan dialih keluar. Pemasangan akan kekal.",
-      "steamOpen": "Steam sedang dibuka. Untuk menyimpan perubahan pada senarainya, Steam akan ditutup selama beberapa saat, kemudian dibuka semula secara automatik.",
-      "steamOpenMac": "Tutup Steam dahulu: selagi masih dibuka, Steam akan menulis semula senarainya sendiri.",
+      "steamOpen": "Steam akan dimulakan semula sebentar untuk mengemas kini pustaka anda.",
+      "steamOpenMac": "Tutup Steam dahulu, jika tidak perubahan tidak akan disimpan.",
       "closeAndAdd": "Tutup Steam dan tambah",
       "closeAndRemove": "Tutup Steam dan alih keluar",
       "working": "Menambah…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "Muncul dengan laporan pertama anda",
       "newInstallId": "Cipta ID baharu",
       "newInstallIdHint": "ID rawak ini mengaitkan laporan daripada komputer yang sama. Dengan ID baharu, laporan anda bermula semula.",
+      "worldsRelayOnly": "Sambung melalui geganti sahaja",
+      "worldsRelayOnlyHint": "Pemain lain tidak akan tahu alamat komputer anda. Geganti (pelayan kami sendiri) dapat melihat alamat kedua-dua komputer dan jumlah data yang melaluinya, tetapi bukan kandungan permainan kerana ia disulitkan. Permainan mungkin lebih lengah. Tetapan ini berkuat kuasa apabila anda membuka atau menyertai dunia pada kali seterusnya.",
       "discordTitle": "Status Discord",
       "discord": "Tunjukkan permainan di Discord",
       "discordHint": "Semasa anda bermain, rakan di Discord dapat melihat versi Minecraft, tempoh anda bermain dan butang “Muat turun Pelancar”. Discord menerima maklumat ini terus daripada komputer anda, jadi tiada apa-apa dihantar ke pelayan kami.",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "Tetapan privasi"
       },
       "discordAdvancement": "Tunjukkan kemajuan terkini",
-      "discordAdvancementHint": "Selama 10 minit selepas anda memperoleh kemajuan, baris seperti “Terkini: Berlian!” akan muncul di bawah permainan dalam status anda."
+      "discordAdvancementHint": "Selama 10 minit selepas anda memperoleh kemajuan, baris seperti “Terkini: Berlian!” akan muncul di bawah permainan dalam status anda.",
+      "worldsTitle": "Dunia bersama rakan"
     },
     "storage": {
       "issuesTitle": "Notis Storan"
@@ -5371,7 +5452,6 @@
         "title": "{room} dibuka",
         "players": "{count, plural, =0 {Belum ada sesiapa bermain} other {# pemain: {names}}}",
         "health": "{tps} TPS, {ms} ms setiap detik",
-        "memory": "Memori pelayan: {used} (daripada {max} yang diperuntukkan untuk dunia)",
         "behind": "{count, plural, other {Pelayan ketinggalan # kali dalam 10 minit terakhir}}",
         "phases": {
           "starting": "Memulakan",
@@ -5415,7 +5495,8 @@
           "restored": "Dunia telah dipulihkan daripada sandaran. Tekan Main untuk membukanya semula.",
           "disabled": "Mod “{mod}” telah dimatikan pada pelayan. Tekan Main untuk membuka dunia semula.",
           "sent": "Laporan telah dihantar. Terima kasih!"
-        }
+        },
+        "memory": "Memori: {used} daripada {max}"
       },
       "guest": {
         "title": "Dalam {room}",
@@ -5495,13 +5576,11 @@
         "fromInstallation": "{version}, daripada pemasangan",
         "noVersion": "Tiada pemasangan",
         "modSource": "{name} · {game}",
-        "modsNote": "Dunia ini menggunakan mod dan tetapan mod daripada pemasangan ini. Pelayan hanya menjalankan mod yang diperlukannya. Mod untuk klien permainan sahaja seperti Sodium tidak disertakan. Setiap mod mesti ada dalam katalog.",
         "version": "Versi Minecraft",
         "snapshots": "Tunjukkan petikan",
         "snapshotsNote": "Petikan ialah versi ujian: ia berubah setiap minggu dan boleh merosakkan dunia. Dunia yang dicipta dalam petikan tidak boleh dibuka dalam versi lebih lama, dan rakan anda memerlukan petikan yang betul-betul sama.",
         "special": "Tunjukkan versi khas",
         "specialGroup": "Khas",
-        "specialNote": "Versi khas tiada dalam senarai Mojang. Ini termasuk versi April Fools, Combat Test, petikan eksperimen dan binaan awal. Pelancar memuat turunnya daripada pelayannya sendiri. Dunia yang dicipta dalam salah satu versi ini hanya boleh dibuka dalam versi tersebut, dan rakan anda memerlukan versi yang betul-betul sama.",
         "gameMode": "Mod permainan",
         "modes": {
           "survival": "Kemandirian",
@@ -5530,7 +5609,10 @@
         "eula": "Saya menerima EULA Minecraft",
         "submit": "Cipta",
         "creating": "Mencipta…",
-        "keptHint": "Dunia ini disimpan pada komputer ini. Rakan boleh menyertainya selagi dunia ini dibuka melalui pelancar ini."
+        "keptHint": "Dunia ini disimpan pada komputer ini. Rakan boleh menyertainya selagi dunia ini dibuka melalui pelancar ini.",
+        "moreSettings": "Tetapan lanjut",
+        "modsNote": "Dunia ini menggunakan mod daripada pemasangan ini bersama tetapannya.",
+        "specialNote": "Versi khas ialah keluaran Minecraft yang luar biasa, seperti keluaran Hari April Fool. Rakan anda memerlukan versi yang betul-betul sama."
       },
       "code": {
         "label": "Kod atau pautan jemputan",
@@ -5650,14 +5732,6 @@
         "added": "Ditambah {date}",
         "revoke": "Log keluar",
         "confirm": "Log keluar pada {name}?"
-      },
-      "privacy": {
-        "title": "Privasi",
-        "short": "Melalui geganti sahaja: rakan tidak akan tahu alamat komputer anda.",
-        "more": "Lagi",
-        "less": "Tutup",
-        "relayOnly": "Sambung melalui geganti sahaja",
-        "relayOnlyHint": "Pemain lain tidak akan tahu alamat komputer anda. Geganti (pelayan kami sendiri) dapat melihat alamat kedua-dua komputer dan jumlah data yang melaluinya, tetapi bukan kandungan permainan kerana ia disulitkan. Permainan mungkin lebih lengah. Tetapan ini berkuat kuasa apabila anda membuka atau menyertai dunia pada kali seterusnya."
       },
       "state": {
         "label": "Keadaan Dunia"
@@ -5915,7 +5989,9 @@
         "phoneLimit": "Sehingga {count, plural, other {# rakan}} pada satu masa: telefon menjalankan dunia dan permainan anda serentak, jadi telefon lebih panas dan bateri lebih cepat habis.",
         "phoneWeakTitle": "Telefon ini tak mampu menampung dunia untuk rakan",
         "phoneWeakHint": "Pelayan dan permainan berjalan terlalu perlahan jika dijalankan serentak pada telefon ini. Sebaliknya, rakan boleh menjemput anda ke dunia mereka."
-      }
+      },
+      "openCount": "Dibuka · {online} daripada {max}",
+      "playingCount": "{online} daripada {max}"
     },
     "advancements": {
       "title": "Kemajuan",
@@ -6651,7 +6727,6 @@
       "readyBody": "Kemas kini telah dimuat turun dan disemak. Ia akan dipasang apabila anda menutup Pelancar, atau anda boleh memulakan semula Pelancar sekarang untuk memasangnya.",
       "readyShort": "Telah dimuat turun. Akan dipasang apabila anda menutup Pelancar.",
       "restartNow": "Mula semula sekarang",
-      "readyBodyPhone": "Kemas kini telah dimuat turun dan disemak. Tekan “Pasang”. Android akan meminta anda mengesahkan pemasangan. Pada kali pertama, Android juga akan meminta anda membenarkan Pelancar memasang aplikasi.",
       "readyShortPhone": "Telah dimuat turun. Akan dipasang apabila anda menekan “Pasang”.",
       "install": "Pasang",
       "later": "Apabila Pelancar ditutup",
@@ -6686,7 +6761,8 @@
           "available": "Versi {version} tersedia.",
           "downloading": "Memuat turun versi {version}…",
           "ready": "Versi {version} telah dimuat turun dan akan dipasang apabila anda menutup Pelancar.",
-          "failed": "Kemas kini terakhir gagal dipasang."
+          "failed": "Kemas kini terakhir gagal dipasang.",
+          "readyPhone": "Versi {version} telah dimuat turun. Tekan “Pasang” untuk memasangnya."
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "Versi {failed} tidak dapat dimulakan dengan betul, jadi Pelancar kembali ke versi {version}. Tetapan anda kekal seperti sebelum kemas kini. Versi {failed} tidak akan dipasang lagi, tetapi versi yang telah dibaiki akan dipasang.",
       "notesLead": "Apa yang baharu:",
-      "notesLabel": "Apa yang baharu dalam versi ini"
+      "notesLabel": "Apa yang baharu dalam versi ini",
+      "availableBodyPhone": "Muat turun sekarang, kemudian tekan “Pasang”.",
+      "sheet": {
+        "title": "Versi {version} kini tersedia",
+        "help": "Android akan menyemak bahawa kemas kini ini benar-benar daripada kami dan meminta anda mengesahkan pemasangan. Pemasangan, Dunia dan tetapan anda akan kekal seperti sedia ada.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "telah dimuat turun",
+        "update": "Kemas kini",
+        "later": "Nanti",
+        "hide": "Sembunyikan",
+        "downloadingOf": "Memuat turun… {done} daripada {total}",
+        "allowTitle": "Benarkan pemasangan",
+        "allowSwitch": "Benarkan daripada sumber ini",
+        "allowBody": "Android hanya meminta kebenaran ini sekali. Hidupkan suis, kemudian kembali ke sini. Kemas kini akan diteruskan secara automatik.",
+        "openSettings": "Buka tetapan"
+      }
     },
     "downloads": {
       "title": "Muat Turun",
@@ -8332,23 +8423,57 @@
       "cloudWorlds": "Dunia",
       "cloudFolder": "Dunia disimpan dalam folder “Apps/{app}” di OneDrive anda. Pelancar tidak dapat melihat fail anda yang lain.",
       "pickTitle": "Tempat menyimpan Dunia",
-      "pickText": "Pelayar akan dibuka. Pelancar hanya akan meminta akses kepada foldernya sendiri, bukan semua fail anda.",
-      "pickOneDriveHint": "Akaun Microsoft anda, sama seperti untuk Minecraft. 5 GB percuma",
       "pickGoogle": "Google Drive",
-      "pickGoogleHint": "Akan datang. Akaun Google anda, seperti pada telefon Android. 15 GB percuma dikongsi antara semua perkhidmatan Google",
       "pickNone": "Tanpa awan",
       "pickNoneHint": "Setiap peranti menyimpan Dunianya sendiri",
-      "connect": "Sambung",
       "done": "Selesai",
-      "waitTitle": "Log masuk dalam pelayar",
-      "waitText": "Log masuk ke akaun Microsoft anda dan benarkan Pelancar mengakses foldernya. Tetingkap ini akan ditutup secara automatik.",
-      "reopen": "Buka semula pelayar",
+      "cloudFolderGoogle": "Dunia disimpan dalam folder tersembunyi milik Pelancar di Google Drive anda. Pelancar tidak dapat melihat fail anda yang lain.",
       "cloudProblem": {
-        "declined": "OneDrive tidak disambungkan kerana akses tidak dibenarkan dalam pelayar.",
-        "unavailable": "Versi Pelancar ini tidak dapat menyambung ke OneDrive.",
-        "later": "Microsoft tidak memberikan respons. Cuba lagi sebentar nanti.",
-        "cloud_signed_out": "Sambungkan semula OneDrive supaya Dunia anda terus disegerakkan.",
-        "cloud_full": "OneDrive anda penuh. Kosongkan sedikit ruang di sana supaya Dunia anda dapat disegerakkan semula."
+        "declined": "{cloud} tidak disambungkan kerana akses tidak dibenarkan dalam pelayar.",
+        "unavailable": "Versi Pelancar ini tidak dapat menyambung ke {cloud}.",
+        "later": "{cloud} tidak memberikan respons. Cuba lagi sebentar nanti.",
+        "cloud_signed_out": "Sambungkan semula {cloud} untuk terus menyegerakkan Dunia anda.",
+        "cloud_full": "Storan {cloud} anda sudah penuh. Kosongkan sedikit ruang di situ untuk menyegerakkan semula Dunia anda.",
+        "in_onedrive": "Dunia anda disimpan di OneDrive. Sambungkan OneDrive pada peranti ini juga untuk terus menyegerakkannya.",
+        "in_google": "Dunia anda disimpan di Google Drive. Sambungkan Google Drive pada peranti ini juga untuk terus menyegerakkannya."
+      },
+      "pickText": "Pelancar hanya dapat melihat foldernya sendiri dalam storan awan, bukan fail anda yang lain.",
+      "pickOneDriveAccount": "Akaun Microsoft anda, seperti dalam Minecraft",
+      "pickOneDriveFree": "5 GB percuma",
+      "pickGoogleAccount": "Akaun Google anda, seperti pada telefon Android",
+      "pickGoogleFree": "15 GB percuma",
+      "connectTo": "Sambungkan {cloud}",
+      "waitTitle": "Log masuk ke {cloud}",
+      "waitSignIn": "Log masuk ke akaun {account} anda dalam pelayar",
+      "waitAllow": "Benarkan Pelancar menggunakan foldernya sendiri",
+      "waitClose": "Tetingkap ini akan tertutup sendiri setelah selesai.",
+      "reopen": "Buka semula",
+      "cloudList": "Dunia dalam storan awan",
+      "cloudFrom": "daripada {device}",
+      "cloudBring": "Muat turun",
+      "cloudHere": "Pada peranti ini",
+      "moveTo": "Pindah ke {cloud}",
+      "moveTitle": "Pindahkan Dunia anda ke {cloud}?",
+      "moveFacts": "{count, plural, other {# Dunia}} · {size}",
+      "moveSignIn": "Log masuk ke {from} dalam pelayar anda",
+      "moveWorlds": "Dunia anda akan dipindahkan ke {cloud}",
+      "moveDevices": "Pada peranti anda yang lain, log masuk ke {cloud}",
+      "moveKeeps": "Salinan dalam {from} akan kekal sehingga anda memadamkannya.",
+      "moveWaitTitle": "Log masuk ke {from}",
+      "moveWait": "Pelayar anda sudah dibuka. Pelancar akan meneruskan pemindahan secara automatik selepas anda log masuk.",
+      "moveRunningTitle": "Memindahkan Dunia anda",
+      "moveCount": "{done} daripada {count}",
+      "moveEmpty": "Belum ada Dunia",
+      "moveDoneTitle": "Selesai",
+      "moveDone": "{count, plural, other {# Dunia}} kini berada dalam {cloud}.",
+      "moveHide": "Sembunyikan",
+      "moveClose": "Selesai",
+      "move": "Pindah",
+      "moveShow": "Memindahkan Dunia · {percent}%",
+      "transfer": {
+        "up": "Menghantar Dunia ke {cloud}",
+        "down": "Memuat turun Dunia daripada {cloud}",
+        "move": "Memindahkan Dunia ke {cloud}"
       }
     },
     "helpTip": "Penjelasan",
@@ -8405,7 +8530,7 @@
         "dutyGaveUp": "Dunia «{name}» ditutup: pelayannya terlalu kerap ranap. Dunia telah disimpan.",
         "dutyNotStarted": "Dunia «{name}» ditutup: pelayannya ranap dan tidak dapat dimulakan semula.",
         "dutyWoken": "{by} membangunkan dunia «{name}»: dunia sedang dibuka.",
-        "dutyNotWoken": "{by} mahu menyertai dunia «{name}», tetapi dunia itu gagal dibuka. Sila bukanya dalam pelancar."
+        "dutyNotWoken": "{by} mahu menyertai dunia «{name}», tetapi dunia itu gagal dibuka. Sila bukanya dalam Pelancar."
       },
       "feed": {
         "startsIn": "Bermula dalam {minutes} min",
@@ -8413,7 +8538,7 @@
       },
       "advancedLaunch": {
         "title": "Pelancaran lanjutan",
-        "intro": "Pilihan pelancaran ini baru ditambah atau telah berubah. Pelancar akan menggunakannya setiap kali «{name}» dilancarkan.",
+        "intro": "Pilihan pelancaran ini baru ditambah atau telah berubah. Pelancar akan menggunakannya setiap kali “{name}” dilancarkan.",
         "preLaunch": "Sebelum pelancaran",
         "postExit": "Selepas keluar",
         "wrapper": "Lancarkan permainan melalui",
@@ -8617,7 +8742,7 @@
       },
       "customJava": {
         "title": "Jalankan Java ini?",
-        "intro": "Pelancar akan menjalankan program ini setiap kali anda bermain «{name}».",
+        "intro": "Pelancar akan menjalankan program ini setiap kali anda bermain “{name}”.",
         "warning": "Jika bukan anda yang memasukkan laluan ini, tekan Batal.",
         "run": "Jalankan",
         "cancel": "Batal"
@@ -8924,7 +9049,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "Salah satu kumpulan Mod ini belum sedia untuk versi Minecraft ini. Pilih yang lain.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "Salah satu Mod ini tiada lagi dalam katalog. Cuba lagi nanti atau pilih kumpulan Mod lain.",
     "One of the file names in this installation isn’t allowed.": "Salah satu nama fail Pemasangan ini tidak dibenarkan.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "OneDrive tidak disambungkan: daftar masuk ditolak.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Hanya Forge dan Cleanroom pada Minecraft 1.12.2, atau Forge dengan dan tanpa lwjgl3ify pada Minecraft 1.7.10, boleh saling menggantikan.",
     "You can only make a new installation from a backup of a whole installation.": "Hanya Sandaran seluruh Pemasangan boleh dijadikan Pemasangan baharu.",
     "Only phones have their own Java versions.": "Hanya telefon mempunyai versi Java sendiri.",
@@ -9381,7 +9505,6 @@
     "This backup is too old to become a new installation.": "Sandaran ini terlalu lama untuk dijadikan pemasangan baharu.",
     "This backup doesn’t exist anymore.": "Sandaran ini sudah tiada.",
     "This block can’t be added to this installation.": "Kumpulan mod ini tidak boleh ditambahkan pada pemasangan ini.",
-    "This build of the launcher can’t sign in to Microsoft.": "Binaan pelancar ini tidak boleh log masuk ke Microsoft.",
     "This change to your favourites can’t be made.": "Perubahan pada kegemaran anda ini tidak dapat dibuat.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Akaun kanak-kanak ini mesti ditambahkan pada keluarga Microsoft, atau ibu bapa mesti membenarkan permainan dalam talian.",
     "This code has expired. Show a new one on the computer.": "Kod ini tidak lagi sah. Paparkan kod baharu pada komputer.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "Menulis sandaran",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Java ini berada dalam folder pemasangan, jadi permainan boleh menggantikannya. Pilih Java dari lokasi lain.",
     "This Java wasn’t started.": "Java ini belum dijalankan.",
-    "Write a few words first.": "Tulis beberapa perkataan dahulu."
+    "Write a few words first.": "Tulis beberapa perkataan dahulu.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Tidak dapat menyambung ke awan: log masuk ditolak.",
+    "The cloud didn’t finish signing you in.": "Perkhidmatan awan tidak menyelesaikan proses log masuk.",
+    "This build of the launcher can’t connect this cloud.": "Binaan pelancar ini tidak dapat menyambung ke perkhidmatan awan ini.",
+    "Sync doesn’t know this world.": "Penyegerakan tidak mengenali dunia ini."
   }
 }

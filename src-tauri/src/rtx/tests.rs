@@ -606,12 +606,12 @@ fn the_pack_is_copied_once_and_never_through_a_link() {
     assert!(options.contains("\"file/RTX-Remix-Materials-0.61.0.zip\""));
     // Again: the same file stays, the options are not written twice.
     place_pack(&kept, &game, NAME, "1.21.1").unwrap();
-    assert!(
-        !game
-            .join("resourcepacks")
-            .join(format!(".{NAME}.part"))
-            .exists()
-    );
+    let left: Vec<_> = std::fs::read_dir(game.join("resourcepacks"))
+        .unwrap()
+        .flatten()
+        .map(|e| e.file_name())
+        .collect();
+    assert_eq!(left, [std::ffi::OsString::from(NAME)]);
     // A folder in the pack's place is not replaced.
     let other = temp.path().join("other");
     std::fs::create_dir_all(other.join("resourcepacks").join(NAME)).unwrap();
@@ -625,6 +625,20 @@ fn the_pack_is_copied_once_and_never_through_a_link() {
         std::os::unix::fs::symlink(&outside, linked.join("resourcepacks").join(NAME)).unwrap();
         assert!(place_pack(&kept, &linked, NAME, "1.21.1").is_err());
         assert_eq!(std::fs::read(&outside).unwrap(), b"x");
+        // A link the game left at the old copy's name is never written through.
+        let parted = temp.path().join("parted");
+        std::fs::create_dir_all(parted.join("resourcepacks")).unwrap();
+        std::os::unix::fs::symlink(
+            &outside,
+            parted.join("resourcepacks").join(format!(".{NAME}.part")),
+        )
+        .unwrap();
+        place_pack(&kept, &parted, NAME, "1.21.1").unwrap();
+        assert_eq!(std::fs::read(&outside).unwrap(), b"x");
+        assert_eq!(
+            std::fs::read(parted.join("resourcepacks").join(NAME)).unwrap(),
+            b"the pack"
+        );
     }
 }
 

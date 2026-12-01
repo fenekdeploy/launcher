@@ -1251,7 +1251,74 @@
           "redo": "Ponów",
           "shade": "Nasycenie i jasność",
           "hue": "Odcień",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Opisz dokładnie ubrania, fryzurę i dodatki — dzięki temu skórka wyjdzie tak, jak chcesz.",
+          "describeCape": "Opisz pelerynę słowami",
+          "describeCapePlaceholder": "Podaj kolory, symbol lub nastrój — wyraziste szczegóły nadadzą pelerynie charakter.",
+          "describeSet": "Opisz skórkę i pelerynę słowami",
+          "describeSetPlaceholder": "Opisz strój, kolory i symbol na pelerynie, by skórka i peleryna tworzyły zgrany zestaw.",
+          "capeExample1": "nocne niebo ze złotym półksiężycem",
+          "capeExample2": "szkarłatna chorągiew rycerska z mieczem",
+          "capeExample3": "lodowobłękitna peleryna ze śnieżynką",
+          "capeExample4": "ciemna peleryna z neonową falą",
+          "setExample1": "szmaragdowy rycerz i peleryna z tarczą",
+          "setExample2": "gwiezdny mag w granatowej pelerynie",
+          "setExample3": "lisi tropiciel w jesiennych barwach z peleryną z liściem",
+          "setExample4": "biało-złoty cyberpilot",
+          "skinAnimation": "Animacja skórki",
+          "capeAnimation": "Animacja peleryny",
+          "capeAnimations": {
+            "none": "Brak",
+            "twinkle": "Migotanie",
+            "shine": "Połysk",
+            "flame": "Płomień",
+            "wave": "Fala",
+            "pulse": "Pulsowanie"
+          },
+          "modOnlyCape": "HD i animację peleryny widzą gracze z modem Launchera. Pozostali zobaczą tę pelerynę w rozdzielczości 64, bez animacji.",
+          "modOnlySet": "HD i animacje widzą gracze z modem Launchera. Pozostali zobaczą skórkę i pelerynę w rozdzielczości 64, bez animacji.",
+          "emptyCape": "Opisz pelerynę lub naciśnij „Losuj”, a tutaj pojawią się propozycje.",
+          "emptySet": "Opisz skórkę i pelerynę lub naciśnij „Losuj”, a tutaj pojawią się pasujące zestawy.",
+          "matchCape": "Dobierz pelerynę",
+          "partTarget": "Edytujesz",
+          "tryingCapeText": "Zapisz pelerynę, by zachować ją na później, lub od razu ją załóż. W obu przypadkach peleryna zostanie przesłana.",
+          "tryingSetText": "Zapisz skórkę i pelerynę jako zestaw lub od razu załóż obie. W obu przypadkach skórka i peleryna zostaną przesłane.",
+          "defaultCapeName": "Moja peleryna",
+          "defaultSetName": "Mój zestaw",
+          "capeSections": {
+            "cloth": "Tkanina",
+            "emblem": "Emblemat",
+            "finish": "Wykończenie"
+          },
+          "capeGroups": {
+            "background": "Wzór",
+            "layer0": "Pierwszy kształt",
+            "layer1": "Drugi kształt",
+            "emblem": "Emblemat",
+            "place": "Położenie",
+            "border": "Obramowanie",
+            "light": "Cieniowanie",
+            "outline": "Kontur emblematu"
+          },
+          "capeColors": {
+            "main": "Tkanina",
+            "second": "Wzór",
+            "trim": "Obramowanie",
+            "mark": "Emblemat"
+          },
+          "capePlaces": {
+            "top": "U góry",
+            "middle": "Na środku",
+            "bottom": "U dołu"
+          },
+          "capeLights": {
+            "0": "Płaskie",
+            "1": "Łagodne",
+            "2": "Umiarkowane",
+            "3": "Głębokie"
+          },
+          "capeOutlineOn": "Wł.",
+          "capeOutlineOff": "Wył."
         },
         "editor": {
           "title": "Edytor skórek",
@@ -1426,7 +1493,7 @@
           "worn": "Założono w Minecraft. Wszyscy gracze widzą tę skórkę na każdym serwerze.",
           "wornOn": "Założono w Minecraft na koncie {name}. Wszyscy gracze widzą tę skórkę na każdym serwerze.",
           "wornEverywhere": "Założono w Launcherze i w Minecraft.",
-          "smaller": "Minecraft używa skórek 64 × 64, więc zostanie tam wysłana kopia pierwszej klatki.",
+          "smaller": "Minecraft przyjmuje tylko skórki 64 × 64, więc zostanie tam wysłana pomniejszona kopia pierwszej klatki.",
           "account": "Konto Microsoft",
           "skin": "Skórka",
           "now": "Teraz w Minecraft",
@@ -2042,7 +2109,9 @@
           "elsewhere": "Graj w innej instalacji",
           "delete": "Usuń",
           "rename": "Zmień nazwę",
-          "datapacks": "Paczki danych"
+          "datapacks": "Paczki danych",
+          "syncOff": "Tylko na tym urządzeniu",
+          "syncOn": "Synchronizuj ponownie"
         },
         "copyName": "{name} (kopia)",
         "copied": "Kopia „{name}” jest gotowa.",
@@ -2144,7 +2213,17 @@
             "fireSpread": "Ogień się rozprzestrzenia",
             "immediateRespawn": "Natychmiastowe odrodzenie"
           }
-        }
+        },
+        "sync": {
+          "cloud": "w chmurze",
+          "sending": "wysyłanie",
+          "waiting": "czeka na wysłanie",
+          "hereOnly": "tylko na tym urządzeniu",
+          "copy": "kopia z {device}",
+          "copyElsewhere": "kopia z innego urządzenia"
+        },
+        "syncOff": "„{name}” pozostaje tylko na tym urządzeniu. Kopia w chmurze nadal tam będzie.",
+        "syncOn": "Synchronizacja „{name}” została wznowiona."
       },
       "graphicsByPack": "Ustawione przez autora modpacka",
       "addNote": "Dodaj notatkę",
@@ -2782,8 +2861,8 @@
       "addBody": "W bibliotece Steam, w sekcji „Spoza Steam”, pojawi się kafelek z okładką. Uruchomi on od razu grę, a gdy ją zamkniesz, Launcher też się zamknie.",
       "addLauncherBody": "W bibliotece Steam, w sekcji „Spoza Steam”, pojawi się kafelek z okładką. Otworzy on Launcher gotowy do obsługi padem.",
       "removeBody": "Usunięte zostaną tylko kafelek i jego okładka. Instalacja pozostanie.",
-      "steamOpen": "Steam jest otwarty. Aby zapisać zmianę na liście, zamknie się na kilka sekund, a potem sam uruchomi się ponownie.",
-      "steamOpenMac": "Najpierw zamknij Steam — gdy jest otwarty, nadpisuje swoją listę.",
+      "steamOpen": "Steam na chwilę się zamknie i uruchomi ponownie, aby zaktualizować bibliotekę.",
+      "steamOpenMac": "Najpierw zamknij Steam, inaczej zmiany się nie zapiszą.",
       "closeAndAdd": "Zamknij Steam i dodaj",
       "closeAndRemove": "Zamknij Steam i usuń",
       "working": "Dodawanie…",
@@ -3368,6 +3447,8 @@
       "installIdNone": "Pojawi się przy pierwszym raporcie",
       "newInstallId": "Utwórz nowe ID",
       "newInstallIdHint": "To losowe ID łączy raporty z tego samego komputera. Z nowym ID historia raportów zaczyna się od nowa.",
+      "worldsRelayOnly": "Łącz tylko przez serwer pośredniczący",
+      "worldsRelayOnlyHint": "Inni gracze nie poznają adresu twojego komputera. Serwer pośredniczący (nasz własny serwer) widzi adresy obu komputerów i ilość przesyłanych danych, ale nie widzi, co dzieje się w grze, bo te dane są szyfrowane. Gra może bardziej lagować. Ustawienie zadziała, gdy następnym razem udostępnisz świat lub do niego dołączysz.",
       "discordTitle": "Status na Discordzie",
       "discord": "Pokazuj grę na Discordzie",
       "discordHint": "Gdy grasz, znajomi na Discordzie widzą wersję Minecraft, czas gry i przycisk „Pobierz Launcher”. Discord otrzymuje te dane bezpośrednio z twojego komputera — nic nie trafia na nasze serwery.",
@@ -3381,7 +3462,8 @@
         "settingsLabel": "Ustawienia prywatności"
       },
       "discordAdvancement": "Pokazuj ostatni postęp",
-      "discordAdvancementHint": "Przez 10 minut po zdobyciu postępu pod grą w twoim statusie pojawi się tekst, np. „Ostatni: Diamenty!”."
+      "discordAdvancementHint": "Przez 10 minut po zdobyciu postępu pod grą w twoim statusie pojawi się tekst, np. „Ostatni: Diamenty!”.",
+      "worldsTitle": "Światy ze znajomymi"
     },
     "storage": {
       "issuesTitle": "Uwagi o dysku"
@@ -4876,7 +4958,6 @@
         "title": "Świat „{room}” jest otwarty",
         "players": "{count, plural, =0 {Nikt jeszcze nie gra} one {# gracz: {names}} few {# gracze: {names}} many {# graczy: {names}} other {# gracza: {names}}}",
         "health": "{tps} TPS (jeden tick trwa {ms} ms)",
-        "memory": "Pamięć serwera: {used} (na świat przydzielono {max})",
         "behind": "{count, plural, one {Serwer nie nadążał # raz w ciągu ostatnich 10 minut} few {Serwer nie nadążał # razy w ciągu ostatnich 10 minut} many {Serwer nie nadążał # razy w ciągu ostatnich 10 minut} other {Serwer nie nadążał # raza w ciągu ostatnich 10 minut}}",
         "phases": {
           "starting": "Uruchamianie",
@@ -4920,7 +5001,8 @@
           "restored": "Świat został przywrócony z kopii. Kliknij „Graj”, aby otworzyć go ponownie.",
           "disabled": "Mod „{mod}” został wyłączony na serwerze. Kliknij „Graj”, aby ponownie otworzyć świat.",
           "sent": "Raport został wysłany. Dziękujemy!"
-        }
+        },
+        "memory": "Pamięć: {used} z {max}"
       },
       "guest": {
         "title": "W pokoju „{room}”",
@@ -5055,14 +5137,6 @@
         "added": "Dodano {date}",
         "revoke": "Wyloguj",
         "confirm": "Wylogować się na urządzeniu {name}?"
-      },
-      "privacy": {
-        "title": "Prywatność",
-        "short": "Tylko przez serwer pośredniczący: znajomi nie poznają adresu twojego komputera.",
-        "more": "Więcej",
-        "less": "Zwiń",
-        "relayOnly": "Łącz tylko przez serwer pośredniczący",
-        "relayOnlyHint": "Inni gracze nie poznają adresu twojego komputera. Serwer pośredniczący (nasz własny serwer) widzi adresy obu komputerów i ilość przesyłanych danych, ale nie widzi, co dzieje się w grze, bo te dane są szyfrowane. Gra może bardziej lagować. Ustawienie zadziała, gdy następnym razem udostępnisz świat lub do niego dołączysz."
       },
       "state": {
         "label": "Stan świata"
@@ -5389,13 +5463,11 @@
         "fromInstallation": "{version}, z instalacji",
         "noVersion": "Brak instalacji",
         "modSource": "{name} · {game}",
-        "modsNote": "Świat korzysta z modów tej instalacji i ich ustawień. Serwer uruchamia tylko potrzebne mu mody, pomijając te przeznaczone wyłącznie dla gracza, np. Sodium. Każdy mod musi być dostępny w katalogu.",
         "version": "Wersja Minecraft",
         "snapshots": "Pokaż snapshoty",
         "snapshotsNote": "Snapshoty to wersje testowe: zmieniają się co tydzień i mogą uszkodzić świat. Świat utworzony na snapshocie nie otworzy się w starszej wersji, a znajomi potrzebują dokładnie tego samego snapshota.",
         "special": "Pokaż wersje specjalne",
         "specialGroup": "Specjalne",
-        "specialNote": "Wersji specjalnych nie ma na liście Mojang. To wersje primaaprilisowe, Combat Test, eksperymentalne snapshoty i wczesne wersje gry. Launcher pobiera je z własnego serwera. Świat utworzony w takiej wersji otworzy się tylko w niej, a znajomi potrzebują dokładnie tej samej wersji.",
         "gameMode": "Tryb gry",
         "modes": {
           "survival": "Przetrwanie",
@@ -5424,7 +5496,10 @@
         "eula": "Akceptuję EULA Minecraft",
         "submit": "Utwórz",
         "creating": "Tworzenie…",
-        "keptHint": "Świat jest zapisany na tym komputerze. Znajomi mogą do niego dołączyć, gdy jest otwarty w tym Launcherze."
+        "keptHint": "Świat jest zapisany na tym komputerze. Znajomi mogą do niego dołączyć, gdy jest otwarty w tym Launcherze.",
+        "moreSettings": "Więcej ustawień",
+        "modsNote": "Świat korzysta z modów tej instalacji wraz z ich ustawieniami.",
+        "specialNote": "Wersje specjalne to nietypowe wydania Minecraft, na przykład primaaprilisowe. Znajomi potrzebują dokładnie tej samej wersji."
       },
       "safety": {
         "title": "Kopie zapasowe",
@@ -5473,7 +5548,9 @@
         "prepDone": "Wszystko pobrane. Gdy świat się otworzy, dołączenie zajmie kilka sekund.",
         "notify": "Powiadom mnie o otwarciu świata"
       },
-      "roomMeta": "{owner} · Minecraft {version} · {members, plural, one {# uczestnik} few {# uczestników} many {# uczestników} other {# uczestnika}}"
+      "roomMeta": "{owner} · Minecraft {version} · {members, plural, one {# uczestnik} few {# uczestników} many {# uczestników} other {# uczestnika}}",
+      "openCount": "Otwarty · {online} z {max}",
+      "playingCount": "{online} z {max}"
     },
     "advancements": {
       "title": "Postępy",
@@ -5963,7 +6040,7 @@
           "modsUnlisted": "Serwer nie udostępnia listy modów, więc nie ma z czym ich porównać.",
           "modsReading": "katalog nadal sprawdza modpack",
           "modsAll": "zawiera wszystkie mody serwera",
-          "modsMissing": "{count, plural, one {brakuje # modu serwera} few {brakuje # modów serwera} many {brakuje # modów serwera} other {brakuje # modu serwera}}",
+          "modsMissing": "{count, plural, one {brakuje # moda serwera} few {brakuje # modów serwera} many {brakuje # modów serwera} other {brakuje # moda serwera}}",
           "modsMore": "i jeszcze {count, number}",
           "modsTruncated": "Serwer nie podał wszystkich swoich modów.",
           "newTitle": "Nowy modpack",
@@ -6155,7 +6232,6 @@
       "readyBody": "Aktualizacja została pobrana i sprawdzona. Zainstaluje się po zamknięciu Launchera. Możesz też uruchomić go ponownie teraz, aby ją zainstalować.",
       "readyShort": "Pobrano. Zainstaluje się po zamknięciu Launchera.",
       "restartNow": "Uruchom ponownie",
-      "readyBodyPhone": "Aktualizacja została pobrana i sprawdzona. Naciśnij „Zainstaluj”. Android poprosi o potwierdzenie instalacji, a za pierwszym razem także o zgodę na instalowanie aplikacji przez Launcher.",
       "readyShortPhone": "Pobrano. Zainstaluje się po naciśnięciu „Zainstaluj”.",
       "install": "Zainstaluj",
       "later": "Po zamknięciu Launchera",
@@ -6190,7 +6266,8 @@
           "available": "Dostępna wersja {version}.",
           "downloading": "Pobieranie wersji {version}…",
           "ready": "Wersja {version} została pobrana i zainstaluje się po zamknięciu Launchera.",
-          "failed": "Ostatnia aktualizacja nie powiodła się."
+          "failed": "Ostatnia aktualizacja nie powiodła się.",
+          "readyPhone": "Wersja {version} została pobrana. Naciśnij „Zainstaluj”, aby ją zainstalować."
         }
       },
       "errors": {
@@ -6200,7 +6277,22 @@
       },
       "rolledBack": "Wersja {failed} nie uruchomiła się poprawnie, więc Launcher wrócił do wersji {version}. Ustawienia są takie same jak przed aktualizacją. Wersja {failed} nie zostanie zainstalowana ponownie, ale jej poprawiona wersja już tak.",
       "notesLead": "Co nowego:",
-      "notesLabel": "Co nowego w tej wersji"
+      "notesLabel": "Co nowego w tej wersji",
+      "availableBodyPhone": "Pobierz teraz, a potem naciśnij „Zainstaluj”.",
+      "sheet": {
+        "title": "Wyszła wersja {version}",
+        "help": "Android sprawdzi, czy aktualizacja rzeczywiście pochodzi od nas, i poprosi o potwierdzenie instalacji. Twoje instalacje, światy i ustawienia pozostaną bez zmian.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "pobrano",
+        "update": "Aktualizuj",
+        "later": "Później",
+        "hide": "Ukryj",
+        "downloadingOf": "Pobieranie… {done} z {total}",
+        "allowTitle": "Zezwól na instalację",
+        "allowSwitch": "Zezwól na instalację z tego źródła",
+        "allowBody": "Android pyta o to tylko raz. Włącz przełącznik i wróć. Aktualizacja będzie kontynuowana automatycznie.",
+        "openSettings": "Otwórz ustawienia"
+      }
     },
     "friends": {
       "tabs": {
@@ -7780,23 +7872,57 @@
       "cloudWorlds": "Światy",
       "cloudFolder": "Światy są przechowywane w folderze „Aplikacje/{app}” w twojej usłudze OneDrive. Launcher nie ma dostępu do pozostałych plików.",
       "pickTitle": "Gdzie zapisywać światy",
-      "pickText": "Otworzy się przeglądarka. Launcher poprosi o dostęp tylko do swojego folderu, a nie do wszystkich twoich plików.",
-      "pickOneDriveHint": "Twoje konto Microsoft, to samo co w Minecraft. 5 GB za darmo",
       "pickGoogle": "Dysk Google",
-      "pickGoogleHint": "Wkrótce. Twoje konto Google, jak na telefonie z Androidem. 15 GB za darmo łącznie na wszystkie usługi Google",
       "pickNone": "Bez chmury",
       "pickNoneHint": "Każde urządzenie ma własne światy",
-      "connect": "Połącz",
       "done": "Gotowe",
-      "waitTitle": "Zaloguj się w przeglądarce",
-      "waitText": "Zaloguj się na konto Microsoft i zezwól Launcherowi na dostęp do jego folderu. To okno zamknie się samo.",
-      "reopen": "Otwórz przeglądarkę ponownie",
+      "cloudFolderGoogle": "Światy są przechowywane w ukrytym folderze Launchera na twoim Dysku Google. Launcher nie ma dostępu do pozostałych plików.",
       "cloudProblem": {
-        "declined": "Nie połączono z OneDrive, bo nie udzielono dostępu w przeglądarce.",
-        "unavailable": "Ta wersja Launchera nie obsługuje połączenia z OneDrive.",
-        "later": "Brak odpowiedzi od Microsoft. Spróbuj ponownie za chwilę.",
-        "cloud_signed_out": "Połącz ponownie z OneDrive, aby dalej synchronizować światy.",
-        "cloud_full": "Brak miejsca w OneDrive. Zwolnij trochę miejsca, aby światy znów mogły się synchronizować."
+        "declined": "Nie połączono z chmurą {cloud}: nie udzielono dostępu w przeglądarce.",
+        "unavailable": "Ta wersja Launchera nie może połączyć się z chmurą {cloud}.",
+        "later": "Chmura {cloud} nie odpowiada. Spróbuj ponownie za chwilę.",
+        "cloud_signed_out": "Połącz ponownie z chmurą {cloud}, aby kontynuować synchronizację światów.",
+        "cloud_full": "W chmurze {cloud} zabrakło miejsca. Zwolnij trochę miejsca, aby wznowić synchronizację światów.",
+        "in_onedrive": "Twoje światy są w usłudze OneDrive. Połącz z nią także to urządzenie, aby je synchronizować.",
+        "in_google": "Twoje światy są na Dysku Google. Połącz z nim także to urządzenie, aby je synchronizować."
+      },
+      "pickText": "Launcher ma dostęp tylko do własnego folderu w chmurze, a nie do pozostałych plików.",
+      "pickOneDriveAccount": "Konto Microsoft, jak w Minecraft",
+      "pickOneDriveFree": "5 GB za darmo",
+      "pickGoogleAccount": "Konto Google, jak na telefonie z Androidem",
+      "pickGoogleFree": "15 GB za darmo",
+      "connectTo": "Połącz z {cloud}",
+      "waitTitle": "Zaloguj się do {cloud}",
+      "waitSignIn": "Zaloguj się na konto {account} w przeglądarce",
+      "waitAllow": "Zezwól Launcherowi na dostęp do własnego folderu",
+      "waitClose": "Okno zamknie się samo, gdy wszystko będzie gotowe.",
+      "reopen": "Otwórz ponownie",
+      "cloudList": "Światy w chmurze",
+      "cloudFrom": "z {device}",
+      "cloudBring": "Pobierz",
+      "cloudHere": "Na tym urządzeniu",
+      "moveTo": "Przenieś do {cloud}",
+      "moveTitle": "Przenieść światy do {cloud}?",
+      "moveFacts": "{count, plural, one {# świat} few {# światy} many {# światów} other {# świata}} · {size}",
+      "moveSignIn": "Zaloguj się do {from} w przeglądarce",
+      "moveWorlds": "Twoje światy trafią do {cloud}",
+      "moveDevices": "Na pozostałych urządzeniach zaloguj się do {cloud}",
+      "moveKeeps": "Kopie w {from} pozostaną, dopóki ich nie usuniesz.",
+      "moveWaitTitle": "Zaloguj się do {from}",
+      "moveWait": "Przeglądarka jest już otwarta. Gdy się zalogujesz, Launcher sam wznowi przenoszenie.",
+      "moveRunningTitle": "Przenoszenie światów",
+      "moveCount": "{done} z {count}",
+      "moveEmpty": "Nie ma jeszcze światów",
+      "moveDoneTitle": "Gotowe",
+      "moveDone": "{count, plural, one {# świat jest już w {cloud}.} few {# światy są już w {cloud}.} many {# światów jest już w {cloud}.} other {# świata jest już w {cloud}.}}",
+      "moveHide": "Ukryj",
+      "moveClose": "Gotowe",
+      "move": "Przenieś",
+      "moveShow": "Przenoszenie światów · {percent}%",
+      "transfer": {
+        "up": "Wysyłanie światów do {cloud}",
+        "down": "Pobieranie światów z chmury {cloud}",
+        "move": "Przenoszenie światów do {cloud}"
       }
     },
     "helpTip": "Wyjaśnienie",
@@ -7952,7 +8078,6 @@
         "create": "Utwórz i pobierz",
         "creating": "Tworzenie…",
         "allSettings": "Wszystkie ustawienia",
-        "quickTitle": "Lub bez ustawiania",
         "latest": "Minecraft {version}",
         "latestText": "Najnowsze wydanie, bez modów",
         "play": "Graj",
@@ -8879,7 +9004,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "Jedna z tych grup modów nie jest jeszcze gotowa na tę wersję Minecrafta. Wybierz inną.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "Jednego z tych modów nie ma już w katalogu. Spróbuj później lub wybierz inne grupy modów.",
     "One of the file names in this installation isn’t allowed.": "Nazwa jednego z plików tej instalacji jest niedozwolona.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "Nie połączono z OneDrive: logowanie zostało odrzucone.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Zamieniać można tylko Forge na Cleanroom i odwrotnie w Minecraft 1.12.2 lub Forge z lwjgl3ify na Forge bez lwjgl3ify i odwrotnie w Minecraft 1.7.10.",
     "You can only make a new installation from a backup of a whole installation.": "Nową instalację można utworzyć tylko z kopii zapasowej całej instalacji.",
     "Only phones have their own Java versions.": "Tylko telefon ma własne wersje Javy.",
@@ -9318,7 +9442,6 @@
     "This backup is too old to become a new installation.": "Ta kopia zapasowa jest zbyt stara, by utworzyć z niej nową instalację.",
     "This backup doesn’t exist anymore.": "Ta kopia zapasowa już nie istnieje.",
     "This block can’t be added to this installation.": "Nie można dodać tej grupy modów do tej instalacji.",
-    "This build of the launcher can’t sign in to Microsoft.": "Ta kompilacja launchera nie obsługuje logowania do Microsoft.",
     "This change to your favourites can’t be made.": "Nie można wprowadzić tej zmiany w ulubionych.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "To konto dziecka trzeba dodać do rodziny Microsoft lub rodzic musi zezwolić na grę online.",
     "This code has expired. Show a new one on the computer.": "Ten kod już nie działa. Wyświetl nowy na komputerze.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "Zapisywanie kopii zapasowej",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Ta Java znajduje się w folderze instalacji, gdzie gra może ją podmienić. Wybierz Javę z innego miejsca.",
     "This Java wasn’t started.": "Ta Java nie była uruchamiana.",
-    "Write a few words first.": "Najpierw napisz kilka słów."
+    "Write a few words first.": "Najpierw napisz kilka słów.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Nie udało się połączyć z chmurą: logowanie zostało odrzucone.",
+    "The cloud didn’t finish signing you in.": "Chmura nie dokończyła logowania.",
+    "This build of the launcher can’t connect this cloud.": "Ta kompilacja Launchera nie może połączyć się z tą chmurą.",
+    "Sync doesn’t know this world.": "Synchronizacja nie rozpoznaje tego świata."
   }
 }

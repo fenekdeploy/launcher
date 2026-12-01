@@ -95,6 +95,7 @@ export function useOurCells(
           key={card.id}
           picture={pictureUrl(card.picture)}
           chip={t.chip}
+          date={card.date}
           title={card.title}
           text={card.text}
           action={own?.label ?? null}

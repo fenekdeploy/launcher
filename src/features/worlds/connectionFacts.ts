@@ -76,9 +76,6 @@ export const pointOf = (place: WorldsPlace) => ({
   y: (WORLD.lat1 - place.lat) / WORLD.step,
 });
 
-/** A share of a whole as a CSS percentage. */
-export const percent = (part: number, whole: number) => `${String((part / whole) * 100)}%`;
-
 /** The view a place is seen closest in. */
 export function viewOf(place: WorldsPlace): View {
   const p = pointOf(place);

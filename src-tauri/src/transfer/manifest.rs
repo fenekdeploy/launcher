@@ -224,11 +224,13 @@ impl Manifest {
 
 /// SHA-256 of a file, read in pieces, with Stop checked between them.
 pub fn sha256_file(path: &Path, cancel: &CancelToken) -> LauncherResult<(String, u64)> {
-    sha256_read(fs::File::open(path).map_err(|e| io(&e))?, cancel)
+    sha256_read(fs::File::open(path).map_err(|e| io(&e))?, u64::MAX, cancel)
 }
 
-/// [`sha256_file`] of a file already opened.
-fn sha256_read(mut file: fs::File, cancel: &CancelToken) -> LauncherResult<(String, u64)> {
+/// [`sha256_file`] of a file already opened, reading at most `most` bytes and one
+/// more: a size past `most` says the file is longer, and the rest is never read.
+fn sha256_read(file: fs::File, most: u64, cancel: &CancelToken) -> LauncherResult<(String, u64)> {
+    let mut file = file.take(most.saturating_add(1));
     let mut hasher = Sha256::new();
     let mut buffer = vec![0u8; 256 * 1024];
     let mut size = 0u64;
@@ -314,6 +316,8 @@ fn offer_in(
     };
     let mut stack: Vec<(PathBuf, String, usize)> = vec![start];
     let mut walked = 0usize;
+    let mut total = 0u64;
+    let too_big = || LauncherError::invalid_input("This installation is too big for a phone.");
     let too_many =
         || LauncherError::invalid_input("This installation has too many files for a phone.");
     while let Some((dir, prefix, depth)) = stack.pop() {
@@ -360,7 +364,17 @@ fn offer_in(
                 let Some(file) = open_offered(&game, Path::new(&path)) else {
                     continue;
                 };
-                let (sha256, size) = sha256_read(file, cancel)?;
+                // The sizes counted before any is read, so a huge (or sparse) file
+                // is refused without hashing it; its read stops past what is left.
+                let left = MAX_TOTAL - total;
+                if file.metadata().map_err(|e| io(&e))?.len() > left {
+                    return Err(too_big());
+                }
+                let (sha256, size) = sha256_read(file, left, cancel)?;
+                if size > left {
+                    return Err(too_big());
+                }
+                total += size;
                 if let Some(folder) = world_of(&path)
                     && path == format!("saves/{folder}/level.dat")
                     && let Ok(changed) = entry.metadata().and_then(|m| m.modified())
@@ -384,7 +398,7 @@ fn offer_in(
         if file.metadata().map_err(|e| io(&e))?.len() > max {
             return Ok(None);
         }
-        let (sha256, size) = sha256_read(file, cancel)?;
+        let (sha256, size) = sha256_read(file, max, cancel)?;
         if size > max {
             return Ok(None);
         }
@@ -412,11 +426,5 @@ fn offer_in(
         files,
         last_world: last_world.map(|(_, w)| w),
     };
-    let total: u64 = manifest.files.iter().map(|f| f.size).sum();
-    if total > MAX_TOTAL {
-        return Err(LauncherError::invalid_input(
-            "This installation is too big for a phone.",
-        ));
-    }
     Ok(Offer { manifest, by_sum })
 }

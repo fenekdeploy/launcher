@@ -369,7 +369,6 @@ function Offer({
         )}
       </div>
       <aside className={create.summary} aria-label={t.result}>
-        <span className={create.kicker}>{t.result}</span>
         <div className={create.preview}>
           <InstanceTile id="new" size={56} look={{ kind: 'art', key: 'beacon', ground: null }} />
           <span className={create.previewText}>

@@ -30,19 +30,19 @@ public final class ShotHooks {
      * and the screenshot line gets its words.
      */
     public static Object shot(Object message, Object into) {
-        // The safe chat first, whatever the screenshot words' hooks.
-        message = SafeLine.filter(message);
-        if (!chat || !click || !(into instanceof GuiNewChat)) {
-            return message;
+        if (chat && click && into instanceof GuiNewChat) {
+            Shots.hooked();
+            final GuiNewChat target = (GuiNewChat) into;
+            message = ShotLine.line(message, new ShotLine.Sink() {
+                @Override
+                public void add(Object line) {
+                    target.printChatMessage((ITextComponent) line);
+                }
+            });
         }
-        Shots.hooked();
-        final GuiNewChat target = (GuiNewChat) into;
-        return ShotLine.line(message, new ShotLine.Sink() {
-            @Override
-            public void add(Object line) {
-                target.printChatMessage((ITextComponent) line);
-            }
-        });
+        // The safe chat after the words, whatever their hooks: the game's own screenshot
+        // line passes it as it is.
+        return SafeLine.filter(message);
     }
 
     /** After each click-event getter in the screen: a click on one of the words is the launcher's, the screen sees none. */

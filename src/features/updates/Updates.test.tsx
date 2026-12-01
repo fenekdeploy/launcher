@@ -52,23 +52,68 @@ describe('launcher updates', () => {
     });
   });
 
-  it('installs on a press on a phone, through Android', async () => {
+  it('offers Install in a sheet on a phone as soon as the update is ready', async () => {
     const agent = vi
       .spyOn(navigator, 'userAgent', 'get')
       .mockReturnValue('Mozilla/5.0 (Linux; Android 14)');
     vi.resetModules();
     const { UpdateBadge: PhoneBadge } = await import('./UpdateBadge');
     const seen = calls();
-    render(<PhoneBadge update={view({ phase: 'ready', downloaded: 10, total: 10 })} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Version 0.2.0 is ready' }));
-    const dialog = screen.getByRole('dialog', { name: 'Launcher 0.2.0' });
-    expect(dialog).toHaveTextContent('Android will ask you to confirm');
+    render(
+      <PhoneBadge update={view({ phase: 'ready', downloaded: 48_000_000, total: 48_000_000 })} />,
+    );
+    // Nobody has to find it in the menu: the sheet opens by itself.
+    const sheet = screen.getByRole('dialog', { name: 'Version 0.2.0 is out' });
+    expect(sheet).toHaveTextContent('Fenek Launcher 0.2.0');
+    expect(sheet).toHaveTextContent('downloaded');
+    expect(sheet).toHaveTextContent('Faster downloads');
     expect(screen.queryByRole('button', { name: 'Restart now' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'When I close the launcher' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Install' }));
     await waitFor(() => {
       expect(seen.some((c) => c.cmd === 'restart_to_update')).toBe(true);
     });
+    agent.mockRestore();
+  });
+
+  it('shows a phone how to allow installs, then opens Android’s page for it', async () => {
+    const agent = vi
+      .spyOn(navigator, 'userAgent', 'get')
+      .mockReturnValue('Mozilla/5.0 (Linux; Android 14)');
+    vi.resetModules();
+    const { UpdateBadge: PhoneBadge } = await import('./UpdateBadge');
+    const seen = calls();
+    render(<PhoneBadge update={view({ phase: 'ready', needsPermission: true })} />);
+    const sheet = screen.getByRole('dialog', { name: 'Allow installing' });
+    expect(sheet).toHaveTextContent('Allow from this source');
+    fireEvent.click(screen.getByRole('button', { name: 'Open settings' }));
+    await waitFor(() => {
+      expect(seen.some((c) => c.cmd === 'restart_to_update')).toBe(true);
+    });
+    agent.mockRestore();
+  });
+
+  it('downloads on a press on a phone, with the progress in the button', async () => {
+    const agent = vi
+      .spyOn(navigator, 'userAgent', 'get')
+      .mockReturnValue('Mozilla/5.0 (Linux; Android 14)');
+    vi.resetModules();
+    const { UpdateBadge: PhoneBadge } = await import('./UpdateBadge');
+    const seen = calls();
+    const { rerender } = render(<PhoneBadge update={view({ phase: 'available' })} />);
+    // An offer waits a moment: on Wi-Fi the download starts by itself instead.
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Version 0.2.0 is available' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Update' }));
+    await waitFor(() => {
+      expect(seen.some((c) => c.cmd === 'download_update')).toBe(true);
+    });
+    rerender(
+      <PhoneBadge
+        update={view({ phase: 'downloading', downloaded: 21_000_000, total: 48_000_000 })}
+      />,
+    );
+    expect(screen.getByRole('status')).toHaveTextContent(/Downloading… .* of /);
+    expect(screen.getByRole('button', { name: 'Hide' })).toBeVisible();
     agent.mockRestore();
   });
 

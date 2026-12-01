@@ -593,6 +593,22 @@ impl Executor {
             let secs = started.elapsed().as_secs_f64();
             (secs >= 1.0).then(|| (counters.network.load(Ordering::Relaxed) as f64 / secs) as u64)
         };
+        // The same content at several paths downloads once, into its one part name
+        // (two workers on one part would truncate each other), then is copied over.
+        let mut first: BTreeMap<(&'static str, String), PathBuf> = BTreeMap::new();
+        let mut copies = Vec::new();
+        let missing: Vec<_> = missing
+            .into_iter()
+            .filter_map(|(request, destination)| {
+                let key = (request.digest.label(), request.digest.hex().to_owned());
+                if let Some(source) = first.get(&key) {
+                    copies.push((request, source.clone(), destination));
+                    return None;
+                }
+                first.insert(key, destination.clone());
+                Some((request, destination))
+            })
+            .collect();
         sink.progress(&progress(DownloadPhase::Downloading, total_bytes, None));
         let mut workers = JoinSet::new();
         let mut queue = missing.into_iter();
@@ -651,6 +667,22 @@ impl Executor {
         if incomplete {
             return Err(cancelled_error());
         }
+        if !copies.is_empty() {
+            let staging = self.root.download_staging(job);
+            let copied = Arc::clone(&counters);
+            tokio::task::spawn_blocking(move || {
+                for (index, (request, source, destination)) in copies.into_iter().enumerate() {
+                    copy_committed(&staging, index, &request, &source, &destination)?;
+                    copied.credited.fetch_add(request.size, Ordering::Relaxed);
+                    copied.verified.fetch_add(1, Ordering::Relaxed);
+                    copied.committed.fetch_add(request.size, Ordering::Relaxed);
+                }
+                Ok::<_, LauncherError>(())
+            })
+            .await
+            .map_err(|_| LauncherError::internal("Copying a game file stopped unexpectedly."))??;
+            sink.progress(&progress(DownloadPhase::Downloading, total_bytes, rate()));
+        }
         let network = counters.network.load(Ordering::Relaxed);
         if let Some(quiet) = self.config.quiet
             && !slowed
@@ -671,6 +703,43 @@ impl Executor {
             corrupt_paths: corrupt,
         })
     }
+}
+
+/// Puts the content just committed at `source` at another path that asks for the
+/// same digest: copied to a staging file, checked again, then renamed into place.
+fn copy_committed(
+    staging: &Path,
+    index: usize,
+    request: &DownloadRequest,
+    source: &Path,
+    destination: &Path,
+) -> LauncherResult<()> {
+    let storage = |e: std::io::Error| LauncherError::from_io(&e, "Saving a download failed");
+    std::fs::create_dir_all(staging).map_err(storage)?;
+    // Never a part name: what is left of it is not kept for a later try.
+    let temp = staging.join(format!("copy-{index}.tmp"));
+    std::fs::copy(source, &temp).map_err(storage)?;
+    // Windows flushes a file only through a handle that may write it.
+    std::fs::OpenOptions::new()
+        .write(true)
+        .open(&temp)
+        .and_then(|file| file.sync_all())
+        .map_err(storage)?;
+    if !matches!(
+        verify_file(&temp, request.size, &request.digest)?,
+        FileCheck::Valid
+    ) {
+        let _ = std::fs::remove_file(&temp);
+        return Err(LauncherError::new(
+            ErrorCode::HashMismatch,
+            "A downloaded file did not match its expected checksum.",
+        )
+        .with_detail("algorithm", request.digest.label()));
+    }
+    if let Some(parent) = destination.parent() {
+        std::fs::create_dir_all(parent).map_err(storage)?;
+    }
+    crate::storage::atomic::rename(&temp, destination).map_err(storage)
 }
 
 /// Whether `path` is a regular file with the expected size and digest.

@@ -105,9 +105,9 @@ add 'agents:frames'
 // The public tree has only the invite door's second player of it (publish/allow.txt).
 if (file('gametest/core/build.gradle').exists()) {
     include 'gametest:core'
-    // The 1.21.x bots share mc-1.21.1's build scripts: every gametest/mc-1.21.<n> folder, with
-    // the loaders it has a folder for.
-    file('gametest').listFiles().findAll { it.name ==~ /mc-1\.21(\.\d+)?/ }.sort { it.name }.each { folder ->
+    // The 1.20.2 to 1.21.x bots share mc-1.21.1's build scripts: every gametest/mc-1.20.<n> and
+    // mc-1.21.<n> folder, with the loaders it has a folder for.
+    file('gametest').listFiles().findAll { it.name ==~ /mc-1\.2[01](\.\d+)?/ }.sort { it.name }.each { folder ->
         ['fabric', 'neoforge', 'forge', 'agent'].findAll { new File(folder, it).isDirectory() }.each { loader ->
             add "gametest:${folder.name}:${loader}", folder.name == 'mc-1.21.1' ? null : "../../mc-1.21.1/${loader}/build.gradle"
         }
@@ -143,12 +143,12 @@ if (file('gametest/core/build.gradle').exists()) {
             }
         }
     }
-    // The 1.20.2 to 1.20.6 bots: the same, with Forge and NeoForge built by arch.gradle there and
-    // Fabric and the agent by the 1.16.5 to 1.20.1 bots' scripts.
-    ['fabric', 'forge', 'neoforge', 'agent'].each { loader ->
+    // The 1.20.2 to 1.20.6 bots for the other loaders: the same, with Forge and NeoForge built by
+    // arch.gradle there and the agent by the 1.16.5 to 1.20.1 bots' script.
+    ['forge', 'neoforge', 'agent'].each { loader ->
         file("gametest/mc-1.20.2-1.20.6/${loader}").eachDir { dir ->
             if (new File(dir, 'gradle.properties').exists()) {
-                def script = loader in ['forge', 'neoforge'] ? '../../arch.gradle' : "../../../mc-1.16.5-1.20.1/${loader}/${loader}.gradle"
+                def script = loader == 'agent' ? '../../../mc-1.16.5-1.20.1/agent/agent.gradle' : '../../arch.gradle'
                 add "gametest:mc-1.20.2-1.20.6:${loader}:${dir.name}", script
             }
         }

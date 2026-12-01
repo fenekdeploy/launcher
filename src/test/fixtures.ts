@@ -239,6 +239,7 @@ export function snapshotFixture(overrides: Partial<AppSnapshot> = {}): AppSnapsh
       error: null,
       whatsNew: null,
       rolledBack: null,
+      needsPermission: false,
     },
     currentRun: null,
     lastRun: null,

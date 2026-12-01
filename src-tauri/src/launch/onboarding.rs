@@ -18,8 +18,6 @@ use std::path::Path;
 const OPTIONS: &str = "options.txt";
 const KEY: &str = "onboardAccessibility";
 const TUTORIAL: &str = "tutorialStep";
-/// The longest `options.txt` read (the game's own is a few kilobytes).
-const MAX_OPTIONS_BYTES: u64 = 256 * 1024;
 
 /// Versions that have the screen: 1.19.4 and later, their pre-releases, snapshots of
 /// the new year-based numbering and weekly snapshots. Old alpha, beta and classic do not.
@@ -99,20 +97,9 @@ pub fn skip_tutorial(game: &Path) -> bool {
 /// Adds `key:value` to the game's `options.txt` when the key is not there and `allowed`
 /// says yes; `allowed` is asked only when the file would change.
 fn add_if_missing(game: &Path, key: &str, value: &str, allowed: impl FnOnce() -> bool) -> bool {
-    let path = game.join(OPTIONS);
-    let text = match std::fs::symlink_metadata(&path) {
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
-        Err(_) => return false,
-        // A link, a folder or something too large is never touched.
-        Ok(meta) if !meta.is_file() || meta.len() > MAX_OPTIONS_BYTES => return false,
-        Ok(_) => match std::fs::read(&path) {
-            // Bytes that are not UTF-8 are not rewritten.
-            Ok(bytes) => match String::from_utf8(bytes) {
-                Ok(text) => Some(text),
-                Err(_) => return false,
-            },
-            Err(_) => return false,
-        },
+    // A link, a folder, a pipe, something too large or not UTF-8 is never touched.
+    let Ok(text) = crate::game_settings::read_options(game) else {
+        return false;
     };
     let Some(out) = added_line(text.as_deref(), key, value) else {
         return false;
@@ -124,7 +111,7 @@ fn add_if_missing(game: &Path, key: &str, value: &str, allowed: impl FnOnce() ->
     if std::fs::create_dir_all(game).is_err() {
         return false;
     }
-    crate::storage::atomic::write(&path, out.as_bytes()).is_ok()
+    crate::storage::atomic::write(&game.join(OPTIONS), out.as_bytes()).is_ok()
 }
 
 #[cfg(test)]

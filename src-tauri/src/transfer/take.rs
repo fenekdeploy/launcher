@@ -382,9 +382,10 @@ where
     let done = Control::Done(Done { done: true });
     let _ = write_frame(&mut session.send, &done, MAX_SMALL).await;
     let _ = session.send.finish();
-    // The computer hangs up once it has read it; at the latest when "done" has
-    // reached it, this side does.
-    let _ = timeout(Duration::from_secs(5), session.send.stopped()).await;
+    // The computer hangs up once it has read it. Hanging up first could lose it:
+    // words that reached the computer but were not yet read go with the connection.
+    // A computer that never hangs up is left after a while.
+    let _ = timeout(Duration::from_secs(5), session.connection.closed()).await;
     session.connection.close(0u32.into(), b"done");
     Ok(session.manifest)
 }

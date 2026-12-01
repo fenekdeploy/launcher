@@ -12,10 +12,9 @@ import { notesFor } from './notes';
 import styles from './Updates.module.css';
 
 const t = strings.updates;
-/** A phone installs on a press, through Android's installer (stage 8). */
-const onPhone = typeof navigator !== 'undefined' && navigator.userAgent.includes('Android');
 
-/** The update's version, notes and what can be done with it now. */
+/** The update's version, notes and what can be done with it now. A phone shows
+ * an update it can install in its own sheet (PhoneUpdate). */
 export function UpdateDialog({ update, onClose }: { update: UpdateView; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const download = useCommand(() => ipc.downloadUpdate());
@@ -50,7 +49,7 @@ export function UpdateDialog({ update, onClose }: { update: UpdateView; onClose:
           />
         </>
       )}
-      {update.phase === 'ready' && <p>{onPhone ? t.readyBodyPhone : t.readyBody}</p>}
+      {update.phase === 'ready' && <p>{t.readyBody}</p>}
       {update.phase === 'notice' && <p>{t.noticeBody}</p>}
       {/* The notes come from the release: text only, in their own direction. Long ones
           scroll, from the keyboard too. */}
@@ -88,7 +87,7 @@ export function UpdateDialog({ update, onClose }: { update: UpdateView; onClose:
             disabled={restart.pending}
             onClick={() => void restart.run()}
           >
-            {onPhone ? t.install : t.restartNow}
+            {t.restartNow}
           </Button>
         )}
         {(update.phase === 'notice' ||
@@ -103,7 +102,7 @@ export function UpdateDialog({ update, onClose }: { update: UpdateView; onClose:
           </Button>
         )}
         <Button ref={closeRef} size="small" onClick={onClose}>
-          {update.phase === 'ready' && !onPhone ? t.later : t.close}
+          {update.phase === 'ready' ? t.later : t.close}
         </Button>
       </div>
     </Dialog>

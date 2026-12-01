@@ -274,6 +274,7 @@ describe('InstanceDetails', () => {
           })),
           total: 5,
           quickPlay: true,
+          sync: {},
         };
       if (cmd === 'list_screenshots') {
         return {
@@ -301,12 +302,12 @@ describe('InstanceDetails', () => {
     expect(within(facts).getByText('Calculating size…')).toBeVisible();
     expect(await within(facts).findByText('5 worlds, 5 screenshots')).toBeVisible();
     const worlds = screen.getByRole('region', { name: 'Worlds' });
-    await within(worlds).findByRole('button', { name: 'Play «A»' });
+    await within(worlds).findByRole('button', { name: 'Play “A”' });
     expect(
       within(worlds)
-        .getAllByRole('button', { name: /^Play «/ })
+        .getAllByRole('button', { name: /^Play “/ })
         .map((button) => button.getAttribute('aria-label')),
-    ).toEqual(['Play «A»', 'Play «B»', 'Play «C»']);
+    ).toEqual(['Play “A”', 'Play “B”', 'Play “C”']);
     expect(within(worlds).getByRole('button', { name: 'All worlds (5)' })).toBeVisible();
     // Four of this installation's screenshots, none of another's.
     const shots = screen.getByRole('region', { name: 'Latest screenshots' });

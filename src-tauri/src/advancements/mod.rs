@@ -543,7 +543,7 @@ pub fn asset_files(
     let mut folders: Vec<Source> = first
         .iter()
         .filter(|p| fs::symlink_metadata(p).is_ok_and(|m| m.is_dir()))
-        .map(|p| Source::Folder(p.clone()))
+        .filter_map(|p| Source::open(p))
         .collect();
     let mut game = Source::open(&inputs.game_jar);
     let mut mods: Vec<Source> = inputs
@@ -699,11 +699,19 @@ pub fn taken_since(
         let Ok(save) = crate::worlds::saves::world_dir(&game_dir, world) else {
             continue;
         };
-        let files: Vec<PathBuf> = player_dirs(&save)
+        // Each file is opened through no link, its time read from the
+        // handle: a pipe or a link the game left there is never waited on.
+        let files: Vec<fs::File> = PLAYER_DIRS
             .iter()
-            .flat_map(|dir| entries(dir, &[".json"], false, 1000))
-            .filter(|p| {
-                fs::metadata(p)
+            .filter(|dir| crate::sandbox::plain_way(&save, &Path::new(dir).join("x")))
+            .flat_map(|dir| {
+                entries(&save.join(dir), &[".json"], false, 1000)
+                    .into_iter()
+                    .filter_map(|p| Some(Path::new(dir).join(p.file_name()?)))
+            })
+            .filter_map(|relative| crate::worlds::saves::open_in(&save, &relative).ok()?)
+            .filter(|file| {
+                file.metadata()
                     .and_then(|m| m.modified())
                     .is_ok_and(|at| at >= started)
             })
@@ -718,7 +726,7 @@ pub fn taken_since(
         };
         let shown: HashSet<&str> = catalog.shown.iter().map(|s| s.id.as_str()).collect();
         for file in files {
-            if let Some(bytes) = read_bounded(&file, MAX_PROGRESS) {
+            if let Some(bytes) = read_progress(file) {
                 let progress = Progress::parse(&bytes);
                 count += progress
                     .done_since(since)
@@ -733,20 +741,27 @@ pub fn taken_since(
 /// Where a save keeps its players' advancements: `players/advancements` since
 /// 26.1, `advancements` before. The newer first; a save the game has not moved
 /// yet has only the older.
-pub fn player_dirs(save: &Path) -> [PathBuf; 2] {
-    [
-        save.join("players").join("advancements"),
-        save.join("advancements"),
-    ]
-}
+const PLAYER_DIRS: [&str; 2] = ["players/advancements", "advancements"];
 
 /// The player file of `uuid` (hyphenated) in a save; none when it is not
-/// there or not a plain file.
+/// there or not a plain file. Opened from above the save through no link
+/// the game may run meanwhile and leave a pipe or a link there.
 pub fn player_file(save: &Path, uuid: &uuid::Uuid) -> Option<Vec<u8>> {
     let name = format!("{}.json", uuid.hyphenated());
-    player_dirs(save)
-        .iter()
-        .find_map(|dir| read_bounded(&dir.join(&name), MAX_PROGRESS))
+    PLAYER_DIRS.iter().find_map(|dir| {
+        let file = crate::worlds::saves::open_in(save, &Path::new(dir).join(&name)).ok()??;
+        read_progress(file)
+    })
+}
+
+/// A player file opened through no link, whole when it is no longer than
+/// [`MAX_PROGRESS`].
+fn read_progress(file: fs::File) -> Option<Vec<u8>> {
+    if file.metadata().ok()?.len() > MAX_PROGRESS {
+        return None;
+    }
+    let bytes = crate::storage::plain::read_start(file, MAX_PROGRESS + 1).ok()?;
+    (bytes.len() as u64 <= MAX_PROGRESS).then_some(bytes)
 }
 
 /// A world's advancements for a player. None when the game describes none
@@ -918,13 +933,22 @@ pub fn inputs_for(
             root.asset_index_source(&lock.asset_index.sha1),
             root.assets_root().join("objects"),
         )),
-        mod_jars: entries(&game_dir.join("mods"), &[".jar"], false, MAX_MODS),
-        datapacks: entries(
-            &save.join("datapacks"),
-            &[".zip", ".jar"],
-            true,
-            MAX_DATAPACKS,
-        ),
+        // Not through a link the game left for its `mods` or `datapacks`.
+        mod_jars: if crate::sandbox::plain_way(&game_dir, Path::new("mods/x")) {
+            entries(&game_dir.join("mods"), &[".jar"], false, MAX_MODS)
+        } else {
+            Vec::new()
+        },
+        datapacks: if crate::sandbox::plain_way(save, Path::new("datapacks/x")) {
+            entries(
+                &save.join("datapacks"),
+                &[".zip", ".jar"],
+                true,
+                MAX_DATAPACKS,
+            )
+        } else {
+            Vec::new()
+        },
         language: language.to_owned(),
     })
 }

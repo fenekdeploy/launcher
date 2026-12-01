@@ -2,7 +2,7 @@
   "name": "launcher",
   "private": true,
   "license": "AGPL-3.0-only",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Independent desktop launcher for Minecraft: Java Edition (provisional name).",
   "type": "module",
   "engines": {

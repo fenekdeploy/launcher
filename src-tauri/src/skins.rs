@@ -422,9 +422,13 @@ pub enum WardrobeChange {
         kind: Kind,
         name: String,
     },
-    /// Keeps the skin and cape worn now as a set.
+    /// Keeps the skin and cape worn now (or named wardrobe items) as a set.
     KeepSet {
         name: String,
+        #[serde(rename = "skinId", default, skip_serializing_if = "Option::is_none")]
+        skin_id: Option<String>,
+        #[serde(rename = "capeId", default, skip_serializing_if = "Option::is_none")]
+        cape_id: Option<String>,
     },
     Rename {
         of: Of,
@@ -628,10 +632,10 @@ fn closet_of(value: Value) -> Result<Closet, SkinsProblem> {
                 created: i.created,
                 worn: i.worn,
                 based_on: based_on_of(i.based_on),
-                recipe: (i.kind == Kind::Skin)
-                    .then_some(i.recipe)
-                    .flatten()
-                    .and_then(crate::skins_create::OwnRecipe::checked),
+                recipe: i
+                    .recipe
+                    .and_then(crate::skins_create::OwnRecipe::checked)
+                    .filter(|r| r.matches_kind(i.kind)),
             })
         })
         .collect::<Result<Vec<_>, _>>()?;
@@ -1031,11 +1035,30 @@ fn change_request(
             "/v1/me/wardrobe/save".to_owned(),
             Payload::Json(serde_json::json!({ "kind": kind, "name": name_of(name)? })),
         ),
-        WardrobeChange::KeepSet { name } => (
-            reqwest::Method::POST,
-            "/v1/me/wardrobe/sets".to_owned(),
-            Payload::Json(serde_json::json!({ "name": name_of(name)? })),
-        ),
+        WardrobeChange::KeepSet {
+            name,
+            skin_id,
+            cape_id,
+        } => {
+            let mut body = serde_json::json!({ "name": name_of(name)? });
+            if let Some(id) = skin_id {
+                if !is_wardrobe_id(id) {
+                    return Err(SkinsProblem::Invalid);
+                }
+                body["skin_id"] = serde_json::json!(id);
+            }
+            if let Some(id) = cape_id {
+                if !is_wardrobe_id(id) {
+                    return Err(SkinsProblem::Invalid);
+                }
+                body["cape_id"] = serde_json::json!(id);
+            }
+            (
+                reqwest::Method::POST,
+                "/v1/me/wardrobe/sets".to_owned(),
+                Payload::Json(body),
+            )
+        }
         WardrobeChange::Rename { of, id, name } => (
             reqwest::Method::PATCH,
             at(*of, id)?,
@@ -1356,6 +1379,21 @@ impl Skins {
     ) -> PickedView {
         let view = self.keep(Kind::Skin, name, imported, Some(slim));
         if let Some(picked) = lock(&self.picked)[Kind::Skin.slot()].as_mut() {
+            picked.recipe = Some(recipe);
+        }
+        view
+    }
+
+    /// A cape drawn from a recipe here (skins_create.rs), kept for upload as
+    /// a picked cape with its recipe.
+    pub fn keep_drawn_cape(
+        &self,
+        name: String,
+        imported: Imported,
+        recipe: crate::skins_create::OwnRecipe,
+    ) -> PickedView {
+        let view = self.keep(Kind::Cape, name, imported, None);
+        if let Some(picked) = lock(&self.picked)[Kind::Cape.slot()].as_mut() {
             picked.recipe = Some(recipe);
         }
         view
@@ -3551,17 +3589,30 @@ mod tests {
             closet_of(answer).map(|c| c.items[0].recipe.clone())
         };
         let plain = with(json!({ "recipe": recipe }), "skin").unwrap().unwrap();
-        assert_eq!(plain.finish, None);
+        assert_eq!(plain.finish(), None);
         let finished = json!({ "recipe": recipe, "finish": { "size": 256, "animation": "blink" } });
         let hd = with(finished, "skin").unwrap().unwrap();
-        assert_eq!(hd.finish.unwrap().size, 256);
-        // A cape never has one, and the second item (a cape) dropped its own.
+        assert_eq!(hd.finish().unwrap().size, 256);
+        // A skin recipe on a cape item is dropped, while a cape recipe is kept.
         let closet = {
             let mut answer = closet_json();
             answer["items"][1]["recipe"] = json!({ "recipe": recipe });
             closet_of(answer).unwrap()
         };
         assert_eq!(closet.items[1].recipe, None);
+        let cape_r = crate::skins_create::cape_random(3)[0].clone();
+        let cape_closet = {
+            let mut answer = closet_json();
+            answer["items"][1]["recipe"] = json!({ "cape": cape_r, "size": 128 });
+            closet_of(answer).unwrap()
+        };
+        assert!(matches!(
+            cape_closet.items[1].recipe,
+            Some(crate::skins_create::OwnRecipe::Cape {
+                size: Some(128),
+                ..
+            })
+        ));
         // Junk is left out; the wardrobe itself still shows.
         let mut unknown = recipe.clone();
         unknown["hair"] = json!("../../x");
@@ -3578,13 +3629,13 @@ mod tests {
         // Kept from a drawing: the finish only when not 64 and still.
         let base = crate::skins_create::random(7)[0].clone();
         let own = crate::skins_create::OwnRecipe::of(base.clone(), &Default::default());
-        assert_eq!(own.finish, None);
+        assert_eq!(own.finish(), None);
         let blink = crate::skins_create::Finish {
             size: 128,
             animation: "blink".into(),
         };
         let own = crate::skins_create::OwnRecipe::of(base, &blink);
-        assert_eq!(own.finish, Some(blink));
+        assert_eq!(own.finish(), Some(&blink));
     }
 
     #[test]
@@ -3905,6 +3956,8 @@ mod tests {
         }
         let change = WardrobeChange::KeepSet {
             name: "x\u{202E}".into(),
+            skin_id: None,
+            cape_id: None,
         };
         assert!(matches!(
             change_request(&change),

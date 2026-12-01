@@ -1500,7 +1500,7 @@
           "tone": "색조 {n}",
           "drawFailed": "시안을 그리지 못했어요. 다시 시도하세요.",
           "newAccount": "가입 후 하루가 지나거나 이메일을 인증하면 설명으로 만들기를 사용할 수 있어요. ‘무작위’와 ‘부분별 편집’은 지금도 사용할 수 있어요.",
-          "rateLimited": "한 시간 동안 설명을 너무 많이 사용했어요. 잠시 기다리거나 ‘무작위’를 사용하세요.",
+          "rateLimited": "한 시간 동안 설명을 너무 많이 사용했어요. 잠시 기다리거나 ‘무작위’를 사용해 주세요.",
           "busy": "지금 이용 중인 플레이어가 많아요. 1분 뒤에 다시 시도하세요.",
           "refused": "이 설명은 사용할 수 없어요. 실제 사람의 이름이나 다른 작품의 캐릭터를 빼고 다르게 설명해 보세요.",
           "onlySkin": "지금은 설명으로 스킨만 만들 수 있어요. 망토와 세트는 나중에 추가될 예정이에요.",
@@ -1515,7 +1515,74 @@
           "redo": "다시 실행",
           "shade": "채도 및 밝기",
           "hue": "색상",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "옷, 머리 모양, 액세서리 등을 자세히 적어 주세요. 자세할수록 원하는 스킨에 가까워져요.",
+          "describeCape": "원하는 망토를 설명해 주세요",
+          "describeCapePlaceholder": "원하는 색상, 문양, 분위기를 적어 주세요. 구체적으로 설명할수록 개성 있는 망토가 완성돼요.",
+          "describeSet": "원하는 스킨과 망토를 설명해 주세요",
+          "describeSetPlaceholder": "의상, 색상, 망토에 넣을 문양을 설명해 주세요. 스킨과 망토를 어울리는 스타일로 만들어 드려요.",
+          "capeExample1": "금빛 초승달이 뜬 밤하늘",
+          "capeExample2": "검이 그려진 진홍빛 기사 깃발",
+          "capeExample3": "눈송이가 그려진 차가운 푸른빛 망토",
+          "capeExample4": "네온 물결이 그려진 어두운 망토",
+          "setExample1": "에메랄드 기사와 방패 문양 망토",
+          "setExample2": "짙은 파란색 망토를 두른 별빛 마법사",
+          "setExample3": "나뭇잎 문양 망토를 두른 가을 여우 레인저",
+          "setExample4": "흰색과 금색의 사이버 파일럿",
+          "skinAnimation": "스킨 애니메이션",
+          "capeAnimation": "망토 애니메이션",
+          "capeAnimations": {
+            "none": "없음",
+            "twinkle": "반짝임",
+            "shine": "광택",
+            "flame": "불꽃",
+            "wave": "물결",
+            "pulse": "맥동"
+          },
+          "modOnlyCape": "런처 모드가 있는 플레이어에게는 망토가 HD와 애니메이션으로 보여요. 다른 플레이어에게는 움직임 없이 64 해상도로 보여요.",
+          "modOnlySet": "런처 모드가 있는 플레이어에게는 HD와 애니메이션으로 보여요. 다른 플레이어에게는 스킨과 망토가 움직임 없이 64 해상도로 보여요.",
+          "emptyCape": "망토를 설명하거나 ‘무작위’를 누르면 여기에 여러 망토가 나타나요.",
+          "emptySet": "스킨과 망토를 설명하거나 ‘무작위’를 누르면 여기에 서로 어울리는 세트가 나타나요.",
+          "matchCape": "어울리는 망토 찾기",
+          "partTarget": "편집 대상",
+          "tryingCapeText": "저장해서 보관하거나 바로 착용해 보세요. 어느 쪽을 선택해도 망토가 업로드돼요.",
+          "tryingSetText": "스킨과 망토를 세트로 저장하거나 둘 다 바로 착용해 보세요. 어느 쪽을 선택해도 스킨과 망토가 업로드돼요.",
+          "defaultCapeName": "내 망토",
+          "defaultSetName": "내 세트",
+          "capeSections": {
+            "cloth": "원단",
+            "emblem": "문양",
+            "finish": "마감"
+          },
+          "capeGroups": {
+            "background": "무늬",
+            "layer0": "첫 번째 도형",
+            "layer1": "두 번째 도형",
+            "emblem": "문양",
+            "place": "위치",
+            "border": "테두리",
+            "light": "명암",
+            "outline": "문양 윤곽선"
+          },
+          "capeColors": {
+            "main": "원단",
+            "second": "무늬",
+            "trim": "테두리",
+            "mark": "문양"
+          },
+          "capePlaces": {
+            "top": "위",
+            "middle": "가운데",
+            "bottom": "아래"
+          },
+          "capeLights": {
+            "0": "평면",
+            "1": "부드럽게",
+            "2": "보통",
+            "3": "깊게"
+          },
+          "capeOutlineOn": "켜기",
+          "capeOutlineOff": "끄기"
         },
         "editor": {
           "title": "스킨 편집기",
@@ -1690,7 +1757,7 @@
           "worn": "Minecraft에서 착용했어요. 어떤 서버에서든 모든 플레이어에게 보여요.",
           "wornOn": "{name} 계정의 Minecraft에서 착용했어요. 어떤 서버에서든 모든 플레이어에게 보여요.",
           "wornEverywhere": "런처와 Minecraft에서 착용했어요.",
-          "smaller": "Minecraft는 64 × 64 스킨만 사용할 수 있어서 첫 프레임의 복사본을 보내요.",
+          "smaller": "Minecraft는 64 × 64 스킨만 사용할 수 있어서 첫 프레임을 이 크기로 줄인 복사본을 보내요.",
           "account": "Microsoft 계정",
           "skin": "스킨",
           "now": "현재 Minecraft 스킨",
@@ -1934,7 +2001,6 @@
         "create": "만들고 다운로드",
         "creating": "만드는 중…",
         "allSettings": "모든 설정",
-        "quickTitle": "설정 없이 바로",
         "latest": "Minecraft {version}",
         "latestText": "모드 없는 최신 릴리스",
         "play": "플레이",
@@ -2329,7 +2395,9 @@
           "elsewhere": "다른 설치본에서 플레이",
           "delete": "삭제",
           "rename": "이름 변경",
-          "datapacks": "데이터 팩"
+          "datapacks": "데이터 팩",
+          "syncOff": "이 기기에만 보관",
+          "syncOn": "다시 동기화"
         },
         "copyName": "{name} (복사본)",
         "copied": "‘{name}’ 복사본이 준비됐어요.",
@@ -2370,7 +2438,7 @@
           "close": "닫기"
         },
         "remove": {
-          "title": "‘{name}’ 삭제할까요?",
+          "title": "‘{name}’ 세계를 삭제할까요?",
           "body": "런처가 먼저 세계를 백업해요. 삭제 직후 복원하거나, 7일 이내에 ‘백업’에서 복원할 수 있어요.",
           "confirm": "삭제",
           "cancel": "취소",
@@ -2431,7 +2499,17 @@
             "fireSpread": "불 번짐",
             "immediateRespawn": "즉시 리스폰"
           }
-        }
+        },
+        "sync": {
+          "cloud": "클라우드에 보관됨",
+          "sending": "전송 중",
+          "waiting": "전송 대기 중",
+          "hereOnly": "이 기기에만 보관됨",
+          "copy": "{device}에서 가져온 사본",
+          "copyElsewhere": "다른 기기에서 가져온 사본"
+        },
+        "syncOff": "‘{name}’ 세계는 이 기기에만 저장돼요. 클라우드에 있는 사본은 그대로 남아 있어요.",
+        "syncOn": "‘{name}’ 세계를 다시 동기화해요."
       },
       "graphicsByPack": "모드팩 제작자가 설정함",
       "addNote": "메모 추가",
@@ -3082,8 +3160,8 @@
       "addBody": "Steam 라이브러리의 '비 Steam' 항목에 표지가 있는 타일이 추가돼요. 타일을 누르면 게임이 바로 실행되고, 게임을 종료하면 런처도 함께 종료돼요.",
       "addLauncherBody": "Steam 라이브러리의 '비 Steam' 항목에 표지가 있는 타일이 추가돼요. 타일을 누르면 게임패드로 조작할 수 있는 런처가 열려요.",
       "removeBody": "타일과 표지만 제거돼요. 설치본은 그대로 남아요.",
-      "steamOpen": "Steam이 실행 중이에요. 목록 변경 사항을 저장하기 위해 Steam이 잠시 종료된 뒤 자동으로 다시 실행돼요.",
-      "steamOpenMac": "먼저 Steam을 종료해 주세요. 실행 중에는 Steam이 자체 목록을 덮어써요.",
+      "steamOpen": "라이브러리를 업데이트하기 위해 Steam이 잠시 종료된 뒤 다시 실행돼요.",
+      "steamOpenMac": "먼저 Steam을 종료해 주세요. 그렇지 않으면 변경 사항이 저장되지 않아요.",
       "closeAndAdd": "Steam 종료 후 추가",
       "closeAndRemove": "Steam 종료 후 제거",
       "working": "추가 중…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "첫 보고서를 보낼 때 생성돼요",
       "newInstallId": "새 ID 만들기",
       "newInstallIdHint": "같은 컴퓨터에서 보낸 보고서를 연결하는 무작위 ID예요. 새 ID를 만들면 이전 보고서와 연결되지 않아요.",
+      "worldsRelayOnly": "중계 서버로만 연결",
+      "worldsRelayOnlyHint": "다른 플레이어에게 내 컴퓨터 주소를 숨겨요. 중계 서버(저희가 운영하는 서버)는 양쪽 컴퓨터의 주소와 오가는 데이터양은 알 수 있지만, 게임 내용은 암호화되어 볼 수 없어요. 게임 지연이 더 심해질 수 있어요. 다음에 세계를 열거나 참가할 때부터 적용돼요.",
       "discordTitle": "Discord 상태",
       "discord": "Discord에 게임 표시",
       "discordHint": "플레이하는 동안 Discord 친구들에게 Minecraft 버전, 플레이 시간, ‘런처 다운로드’ 버튼이 표시돼요. Discord가 컴퓨터에서 직접 받는 정보라서 저희 서버에는 전송되지 않아요.",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "개인정보 설정"
       },
       "discordAdvancement": "최근 발전 과제 표시",
-      "discordAdvancementHint": "발전 과제를 달성하면 10분 동안 Discord 상태의 게임 아래에 ‘최근: 다이아몬드다!’ 같은 문구가 표시돼요."
+      "discordAdvancementHint": "발전 과제를 달성하면 10분 동안 Discord 상태의 게임 아래에 ‘최근: 다이아몬드다!’ 같은 문구가 표시돼요.",
+      "worldsTitle": "친구와 함께하는 세계"
     },
     "storage": {
       "issuesTitle": "저장소 알림"
@@ -5371,7 +5452,6 @@
         "title": "{room} 열림",
         "players": "{count, plural, =0 {아직 플레이 중인 사람이 없어요} other {#명: {names}}}",
         "health": "{tps} TPS, 틱당 {ms} ms",
-        "memory": "서버 메모리: {used} (세계에 할당된 메모리: {max})",
         "behind": "{count, plural, other {최근 10분 동안 서버 처리가 #번 지연됐어요}}",
         "phases": {
           "starting": "시작 중",
@@ -5415,7 +5495,8 @@
           "restored": "백업에서 세계를 복원했어요. 다시 열려면 ‘플레이’를 누르세요.",
           "disabled": "서버에서 ‘{mod}’ 모드를 껐어요. 세계를 다시 열려면 ‘플레이’를 누르세요.",
           "sent": "보고서를 보냈어요. 감사합니다!"
-        }
+        },
+        "memory": "메모리: {used} / {max}"
       },
       "guest": {
         "title": "{room} 방에서",
@@ -5495,13 +5576,11 @@
         "fromInstallation": "{version}, 설치본에서 가져옴",
         "noVersion": "설치본 없음",
         "modSource": "{name} · {game}",
-        "modsNote": "이 세계는 선택한 설치본의 모드와 설정을 사용해요. 서버에서는 필요한 모드만 실행되며, Sodium처럼 클라이언트 전용인 모드는 제외돼요. 모든 모드는 카탈로그에 등록되어 있어야 해요.",
         "version": "Minecraft 버전",
         "snapshots": "스냅샷 표시",
         "snapshotsNote": "스냅샷은 매주 바뀌는 테스트 버전으로, 세계가 손상될 수 있어요. 스냅샷에서 만든 세계는 이전 버전에서 열 수 없으며, 친구들도 정확히 같은 스냅샷이 필요해요.",
         "special": "특별 버전 표시",
         "specialGroup": "특별 버전",
-        "specialNote": "특별 버전은 Mojang 목록에 없는 만우절 버전, 전투 테스트, 실험용 스냅샷, 초기 빌드 등이에요. 런처 자체 서버에서 다운로드해요. 이런 버전에서 만든 세계는 해당 버전에서만 열 수 있으며, 친구들도 정확히 같은 버전이 필요해요.",
         "gameMode": "게임 모드",
         "modes": {
           "survival": "서바이벌",
@@ -5530,7 +5609,10 @@
         "eula": "Minecraft EULA에 동의합니다",
         "submit": "만들기",
         "creating": "만드는 중…",
-        "keptHint": "세계는 이 컴퓨터에 저장돼요. 이 런처로 세계를 열어 둔 동안 친구들이 들어올 수 있어요."
+        "keptHint": "세계는 이 컴퓨터에 저장돼요. 이 런처로 세계를 열어 둔 동안 친구들이 들어올 수 있어요.",
+        "moreSettings": "추가 설정",
+        "modsNote": "이 세계는 이 설치본의 모드와 모드 설정을 사용해요.",
+        "specialNote": "특별 버전은 만우절 버전처럼 색다른 Minecraft 버전이에요. 친구들도 정확히 같은 버전이 필요해요."
       },
       "code": {
         "label": "초대 코드 또는 링크",
@@ -5650,14 +5732,6 @@
         "added": "추가된 날짜: {date}",
         "revoke": "로그아웃",
         "confirm": "{name}에서 로그아웃할까요?"
-      },
-      "privacy": {
-        "title": "개인정보 보호",
-        "short": "중계 서버로만 연결해 친구에게 내 컴퓨터 주소를 숨겨요.",
-        "more": "더 보기",
-        "less": "접기",
-        "relayOnly": "중계 서버로만 연결",
-        "relayOnlyHint": "다른 플레이어에게 내 컴퓨터 주소를 숨겨요. 중계 서버(저희가 운영하는 서버)는 양쪽 컴퓨터의 주소와 오가는 데이터양은 알 수 있지만, 게임 내용은 암호화되어 볼 수 없어요. 게임 지연이 더 심해질 수 있어요. 다음에 세계를 열거나 참가할 때부터 적용돼요."
       },
       "state": {
         "label": "세계 상태"
@@ -5915,7 +5989,9 @@
         "phoneLimit": "한 번에 친구 {count, plural, other {최대 #명}}까지 함께할 수 있어요. 휴대폰에서 세계와 내 게임을 동시에 실행하므로 발열이 심해지고 배터리가 더 빨리 닳아요.",
         "phoneWeakTitle": "이 휴대폰에서는 친구에게 세계를 열 수 없어요",
         "phoneWeakHint": "이 휴대폰에서 서버와 게임을 함께 실행하면 너무 느려져요. 대신 친구의 세계로 초대받아 함께 플레이할 수 있어요."
-      }
+      },
+      "openCount": "열림 · {max}명 중 {online}명",
+      "playingCount": "{max}명 중 {online}명"
     },
     "advancements": {
       "title": "발전 과제",
@@ -6337,7 +6413,7 @@
         "joinOnSite": "사이트에서",
         "joinInLauncher": "런처에서",
         "joinPage": "서버 페이지를 연 수",
-        "joinPageLaunch": "‘런처 열기’를 누른 수",
+        "joinPageLaunch": "‘런처 열기’ 클릭",
         "joinPageDownload": "‘다운로드’를 누른 수",
         "joinAsked": "접속 창을 본 수",
         "joinInstalled": "모드팩을 설치한 수",
@@ -6651,7 +6727,6 @@
       "readyBody": "업데이트 다운로드와 확인이 끝났어요. 런처를 닫으면 설치돼요. 지금 다시 시작해서 설치할 수도 있어요.",
       "readyShort": "다운로드 완료. 런처를 닫으면 설치돼요.",
       "restartNow": "지금 다시 시작",
-      "readyBodyPhone": "업데이트 다운로드와 확인이 끝났어요. ‘설치’를 누르면 Android에서 설치 확인을 요청해요. 처음에는 런처가 앱을 설치할 수 있도록 허용해 달라는 요청도 나와요.",
       "readyShortPhone": "다운로드 완료. ‘설치’를 누르면 설치돼요.",
       "install": "설치",
       "later": "런처를 닫을 때",
@@ -6686,7 +6761,8 @@
           "available": "버전 {version}(으)로 업데이트할 수 있어요.",
           "downloading": "버전 {version} 다운로드 중…",
           "ready": "버전 {version} 다운로드가 끝났어요. 런처를 닫으면 설치돼요.",
-          "failed": "지난 업데이트를 설치하지 못했어요."
+          "failed": "지난 업데이트를 설치하지 못했어요.",
+          "readyPhone": "버전 {version} 다운로드가 끝났어요. ‘설치’를 눌러 설치해 주세요."
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "버전 {failed}이(가) 제대로 실행되지 않아 런처가 버전 {version}(으)로 돌아갔어요. 설정은 업데이트 전과 같아요. 버전 {failed}은(는) 다시 설치하지 않지만, 문제가 수정된 버전이 나오면 설치해요.",
       "notesLead": "새로운 점:",
-      "notesLabel": "이 버전의 새로운 점"
+      "notesLabel": "이 버전의 새로운 점",
+      "availableBodyPhone": "지금 다운로드한 다음 ‘설치’를 눌러 주세요.",
+      "sheet": {
+        "title": "버전 {version} 출시",
+        "help": "Android가 저희가 제공한 업데이트인지 확인하고 설치할지 물어봐요. 설치본, 세계, 설정은 그대로 유지돼요.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "다운로드 완료",
+        "update": "업데이트",
+        "later": "나중에",
+        "hide": "숨기기",
+        "downloadingOf": "다운로드 중… {done} / {total}",
+        "allowTitle": "설치 허용",
+        "allowSwitch": "이 출처 허용",
+        "allowBody": "Android에서 한 번만 허용하면 돼요. 스위치를 켠 다음 돌아와 주세요. 업데이트가 자동으로 계속돼요.",
+        "openSettings": "설정 열기"
+      }
     },
     "downloads": {
       "title": "다운로드",
@@ -8332,23 +8423,57 @@
       "cloudWorlds": "세계",
       "cloudFolder": "세계는 OneDrive의 ‘앱/{app}’ 폴더에 저장돼요. 런처는 다른 파일을 볼 수 없어요.",
       "pickTitle": "세계 저장 위치 선택",
-      "pickText": "브라우저가 열려요. 런처는 모든 파일이 아닌 전용 폴더에만 접근 권한을 요청해요.",
-      "pickOneDriveHint": "Minecraft에 쓰는 Microsoft 계정. 5GB 무료",
       "pickGoogle": "Google 드라이브",
-      "pickGoogleHint": "지원 예정. Android 휴대폰 등에서 쓰는 Google 계정. Google 서비스 전체에서 15GB 무료",
       "pickNone": "클라우드 없음",
       "pickNoneHint": "기기마다 세계를 따로 저장해요",
-      "connect": "연결",
       "done": "완료",
-      "waitTitle": "브라우저에서 로그인",
-      "waitText": "Microsoft 계정에 로그인하고 런처의 전용 폴더 접근을 허용하세요. 이 창은 자동으로 닫혀요.",
-      "reopen": "브라우저 다시 열기",
+      "cloudFolderGoogle": "세계는 Google 드라이브에 있는 런처의 숨겨진 폴더에 저장돼요. 런처는 다른 파일을 볼 수 없어요.",
       "cloudProblem": {
-        "declined": "브라우저에서 접근을 허용하지 않아 OneDrive가 연결되지 않았어요.",
-        "unavailable": "이 버전의 런처에서는 OneDrive에 연결할 수 없어요.",
-        "later": "Microsoft에서 응답이 없어요. 잠시 후 다시 시도하세요.",
-        "cloud_signed_out": "세계를 계속 동기화하려면 OneDrive를 다시 연결하세요.",
-        "cloud_full": "OneDrive 저장 공간이 가득 찼어요. 공간을 확보하면 세계가 다시 동기화돼요."
+        "declined": "브라우저에서 접근을 허용하지 않아 {cloud}에 연결하지 못했어요.",
+        "unavailable": "이 버전의 런처는 {cloud}에 연결할 수 없어요.",
+        "later": "{cloud}에서 응답이 없어요. 잠시 후 다시 시도하세요.",
+        "cloud_signed_out": "세계를 계속 동기화하려면 {cloud}에 다시 연결하세요.",
+        "cloud_full": "{cloud}의 저장 공간이 가득 찼어요. 공간을 비우면 세계 동기화가 다시 시작돼요.",
+        "in_onedrive": "세계가 OneDrive에 저장되어 있어요. 계속 동기화하려면 이 기기에서도 OneDrive에 연결하세요.",
+        "in_google": "세계가 Google 드라이브에 저장되어 있어요. 계속 동기화하려면 이 기기에서도 Google 드라이브에 연결하세요."
+      },
+      "pickText": "런처는 클라우드에 있는 전용 폴더만 볼 수 있고, 다른 파일은 볼 수 없어요.",
+      "pickOneDriveAccount": "Minecraft에서 사용하는 Microsoft 계정",
+      "pickOneDriveFree": "5 GB 무료",
+      "pickGoogleAccount": "Android 휴대폰에서 사용하는 Google 계정",
+      "pickGoogleFree": "15 GB 무료",
+      "connectTo": "{cloud} 연결",
+      "waitTitle": "{cloud} 로그인",
+      "waitSignIn": "브라우저에서 {account} 계정에 로그인하세요",
+      "waitAllow": "런처가 전용 폴더를 사용하도록 허용하세요",
+      "waitClose": "완료되면 이 창은 자동으로 닫혀요.",
+      "reopen": "다시 열기",
+      "cloudList": "클라우드의 세계",
+      "cloudFrom": "{device}에서 가져옴",
+      "cloudBring": "다운로드",
+      "cloudHere": "이 기기에 있음",
+      "moveTo": "{cloud}(으)로 이동",
+      "moveTitle": "세계를 {cloud}(으)로 옮길까요?",
+      "moveFacts": "{count, plural, other {세계 #개}} · {size}",
+      "moveSignIn": "브라우저에서 {from}에 로그인",
+      "moveWorlds": "세계를 {cloud}(으)로 옮겨요",
+      "moveDevices": "다른 기기에서도 {cloud}에 로그인하세요",
+      "moveKeeps": "{from}에 있는 복사본은 직접 삭제하기 전까지 남아 있어요.",
+      "moveWaitTitle": "{from} 로그인",
+      "moveWait": "브라우저를 열었어요. 로그인하면 런처가 자동으로 계속 진행해요.",
+      "moveRunningTitle": "세계 옮기는 중",
+      "moveCount": "{count}개 중 {done}개",
+      "moveEmpty": "아직 세계가 없어요",
+      "moveDoneTitle": "완료",
+      "moveDone": "{count, plural, other {세계 #개를}} {cloud}(으)로 옮겼어요.",
+      "moveHide": "숨기기",
+      "moveClose": "완료",
+      "move": "이동",
+      "moveShow": "세계 이동 중 · {percent}%",
+      "transfer": {
+        "up": "{cloud}(으)로 세계 업로드 중",
+        "down": "{cloud}에서 세계 다운로드 중",
+        "move": "{cloud}(으)로 세계 이동 중"
       }
     },
     "helpTip": "설명",
@@ -8924,7 +9049,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "이 모드 그룹 중 하나는 아직 이 Minecraft 버전을 지원하지 않아요. 다른 그룹을 선택해 주세요.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "이 모드 중 하나가 카탈로그에서 사라졌어요. 나중에 다시 시도하거나 다른 모드 그룹을 선택해 주세요.",
     "One of the file names in this installation isn’t allowed.": "이 설치본의 파일 중 하나에 허용되지 않는 이름이 있어요.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "로그인이 거부되어 OneDrive에 연결하지 못했어요.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Minecraft 1.12.2에서는 Forge와 Cleanroom끼리만, Minecraft 1.7.10에서는 lwjgl3ify가 있는 Forge와 없는 Forge끼리만 서로 바꿀 수 있어요.",
     "You can only make a new installation from a backup of a whole installation.": "설치본 전체를 백업한 파일만 새 설치본으로 만들 수 있어요.",
     "Only phones have their own Java versions.": "휴대폰에서만 전용 Java 버전을 사용할 수 있어요.",
@@ -9381,7 +9505,6 @@
     "This backup is too old to become a new installation.": "이 백업은 너무 오래되어 새 설치본으로 만들 수 없어요.",
     "This backup doesn’t exist anymore.": "이 백업이 더 이상 존재하지 않아요.",
     "This block can’t be added to this installation.": "이 모드 묶음은 이 설치본에 추가할 수 없어요.",
-    "This build of the launcher can’t sign in to Microsoft.": "이 런처 빌드에서는 Microsoft에 로그인할 수 없어요.",
     "This change to your favourites can’t be made.": "즐겨찾기를 이렇게 변경할 수 없어요.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "이 자녀 계정을 Microsoft 가족 그룹에 추가하거나 보호자가 온라인 플레이를 허용해야 해요.",
     "This code has expired. Show a new one on the computer.": "이 코드는 더 이상 유효하지 않아요. 컴퓨터에서 새 코드를 표시하세요.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "백업 저장 중",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "이 Java는 설치본 폴더 안에 있어서 게임이 바꿀 수 있어요. 다른 위치에 있는 Java를 선택해 주세요.",
     "This Java wasn’t started.": "이 Java는 실행한 적이 없어요.",
-    "Write a few words first.": "먼저 몇 마디 적어 주세요."
+    "Write a few words first.": "먼저 몇 마디 적어 주세요.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "로그인이 거부되어 클라우드에 연결하지 못했어요.",
+    "The cloud didn’t finish signing you in.": "클라우드 로그인을 완료하지 못했어요.",
+    "This build of the launcher can’t connect this cloud.": "이 런처 빌드에서는 이 클라우드에 연결할 수 없어요.",
+    "Sync doesn’t know this world.": "동기화에 등록되지 않은 세계예요."
   }
 }

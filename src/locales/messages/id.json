@@ -1499,7 +1499,7 @@
           "colorNow": "saat ini",
           "tone": "rona {n}",
           "drawFailed": "Gagal menggambar variasi. Coba lagi.",
-          "newAccount": "Deskripsi Rupa dengan kata-kata terbuka sehari setelah mendaftar, atau langsung setelah email dikonfirmasi. “Acak” dan “Per bagian” sudah bisa dipakai sekarang.",
+          "newAccount": "Membuat Rupa lewat deskripsi bisa kamu lakukan sehari setelah mendaftar, atau langsung setelah kamu mengonfirmasi email. “Acak” dan “Per bagian” sudah bisa dipakai sekarang.",
           "rateLimited": "Terlalu banyak deskripsi dalam satu jam ini. Tunggu sebentar atau gunakan “Acak”.",
           "busy": "Banyak pemain sedang menggunakan fitur ini. Coba lagi satu menit lagi.",
           "refused": "Deskripsi ini tidak dapat digunakan. Deskripsikan karakter dengan cara lain, tanpa nama orang sungguhan atau karakter dari karya lain.",
@@ -1515,7 +1515,74 @@
           "redo": "Ulangi",
           "shade": "Saturasi dan kecerahan",
           "hue": "Rona",
-          "hex": "HEX"
+          "hex": "HEX",
+          "describePlaceholder": "Jelaskan pakaian, rambut, atau aksesori secara rinci agar rupa yang dibuat sesuai keinginanmu.",
+          "describeCape": "Jelaskan jubah dengan kata-kata",
+          "describeCapePlaceholder": "Sebutkan warna, lambang, atau suasana yang kamu mau — detail yang jelas bikin jubah lebih menarik.",
+          "describeSet": "Jelaskan rupa dan jubah dengan kata-kata",
+          "describeSetPlaceholder": "Jelaskan pakaian, warna, dan lambang jubah yang serasi agar rupa dan jubah punya gaya yang sama.",
+          "capeExample1": "langit malam dengan bulan sabit keemasan",
+          "capeExample2": "panji kesatria merah menyala dengan pedang",
+          "capeExample3": "jubah biru es dengan kepingan salju",
+          "capeExample4": "jubah gelap dengan gelombang neon",
+          "setExample1": "kesatria zamrud dengan jubah berlambang perisai",
+          "setExample2": "penyihir bintang berjubah biru tua",
+          "setExample3": "rubah penjaga hutan bertema musim gugur dengan jubah bermotif daun",
+          "setExample4": "pilot siber putih dan emas",
+          "skinAnimation": "Animasi rupa",
+          "capeAnimation": "Animasi jubah",
+          "capeAnimations": {
+            "none": "Tidak ada",
+            "twinkle": "Kelap-kelip",
+            "shine": "Kilau",
+            "flame": "Api",
+            "wave": "Gelombang",
+            "pulse": "Denyut"
+          },
+          "modOnlyCape": "Pemain yang memakai mod dari launcher bisa melihat jubah HD dan animasinya. Pemain lain melihat jubah ini dalam resolusi 64 tanpa gerakan.",
+          "modOnlySet": "Pemain yang memakai mod dari launcher bisa melihat HD dan animasi. Pemain lain melihat rupa dan jubah dalam resolusi 64 tanpa gerakan.",
+          "emptyCape": "Jelaskan jubah atau tekan “Acak”, lalu pilihan jubah akan muncul di sini.",
+          "emptySet": "Jelaskan rupa dan jubah atau tekan “Acak”, lalu set yang serasi akan muncul di sini.",
+          "matchCape": "Cari jubah serasi",
+          "partTarget": "Diedit",
+          "tryingCapeText": "Simpan jubah agar bisa dipakai nanti, atau langsung pakai. Keduanya akan mengunggah jubah.",
+          "tryingSetText": "Simpan keduanya sebagai satu set, atau langsung pakai keduanya. Kedua pilihan akan mengunggah rupa dan jubah.",
+          "defaultCapeName": "Jubahku",
+          "defaultSetName": "Setku",
+          "capeSections": {
+            "cloth": "Kain",
+            "emblem": "Lambang",
+            "finish": "Hiasan"
+          },
+          "capeGroups": {
+            "background": "Pola",
+            "layer0": "Bentuk pertama",
+            "layer1": "Bentuk kedua",
+            "emblem": "Lambang",
+            "place": "Posisi",
+            "border": "Bingkai",
+            "light": "Bayangan",
+            "outline": "Garis tepi lambang"
+          },
+          "capeColors": {
+            "main": "Kain",
+            "second": "Pola",
+            "trim": "Bingkai",
+            "mark": "Lambang"
+          },
+          "capePlaces": {
+            "top": "Atas",
+            "middle": "Tengah",
+            "bottom": "Bawah"
+          },
+          "capeLights": {
+            "0": "Datar",
+            "1": "Lembut",
+            "2": "Sedang",
+            "3": "Pekat"
+          },
+          "capeOutlineOn": "Aktif",
+          "capeOutlineOff": "Nonaktif"
         },
         "editor": {
           "title": "Editor Rupa",
@@ -1690,7 +1757,7 @@
           "worn": "Kini dipakai di Minecraft. Semua pemain di Server mana pun bisa melihatnya.",
           "wornOn": "Kini dipakai di Minecraft pada Akun {name}. Semua pemain di Server mana pun bisa melihatnya.",
           "wornEverywhere": "Kini dipakai di Launcher dan Minecraft.",
-          "smaller": "Minecraft menggunakan Rupa berukuran 64 × 64, jadi salinan bingkai pertama akan dikirim ke sana.",
+          "smaller": "Minecraft hanya menerima rupa berukuran 64 × 64, jadi salinan bingkai pertama yang sudah diperkecil akan dikirim ke sana.",
           "account": "Akun Microsoft",
           "skin": "Rupa",
           "now": "Kini di Minecraft",
@@ -1713,7 +1780,7 @@
           "separate": "Rupa Launcher dan Rupa Minecraft terpisah: yang pertama terlihat oleh pemain dengan Mod Launcher, sedangkan yang kedua terlihat oleh semua pemain.",
           "problems": {
             "no_account": "Akun Microsoft ini sudah tidak ada di Launcher.",
-            "sign_in": "Masuk lagi ke Akun Microsoft di bagian “Akun”.",
+            "sign_in": "Masuk lagi ke Akun Microsoft kamu di bagian “Akun”.",
             "network": "Tidak bisa terhubung ke layanan Minecraft. Periksa koneksimu dan coba lagi.",
             "no_minecraft": "Akun Microsoft ini tidak memiliki Minecraft.",
             "rate_limited": "Terlalu banyak percobaan. Coba lagi satu menit lagi.",
@@ -1934,7 +2001,6 @@
         "create": "Buat dan unduh",
         "creating": "Membuat…",
         "allSettings": "Semua pengaturan",
-        "quickTitle": "Atau tanpa pengaturan",
         "latest": "Minecraft {version}",
         "latestText": "Rilisan terbaru, tanpa Mod",
         "play": "Main",
@@ -2269,7 +2335,7 @@
       "zinkHint": "Zink mendukung OpenGL 4.6 sepenuhnya, sehingga Shader OptiFine dan Iris bisa digunakan, tetapi game jadi lebih lambat. Sekitar 10 MB akan diunduh saat pertama kali kamu memulai game.",
       "playElsewhere": {
         "title": "Main di Instalasi Lain",
-        "body": "Salinan Dunia «{name}» akan dibuka di sana. Dunia aslinya tetap di sini.",
+        "body": "Salinan Dunia “{name}” akan dibuka di sana. Dunia aslinya tetap di sini.",
         "checking": "Memeriksa Dunia…",
         "none": "Tidak ada Instalasi lain.",
         "where": "Instalasi",
@@ -2307,8 +2373,8 @@
       "saves": {
         "allCount": "Semua Dunia ({count, number})",
         "play": "Main",
-        "playIn": "Main di «{name}»",
-        "more": "Tindakan untuk «{name}»",
+        "playIn": "Main di “{name}”",
+        "more": "Tindakan untuk “{name}”",
         "busy": "Dunia tidak bisa diubah saat game atau tugas lain sedang berjalan.",
         "modes": {
           "survival": "Bertahan Hidup",
@@ -2329,15 +2395,17 @@
           "elsewhere": "Main di Instalasi Lain",
           "delete": "Hapus",
           "rename": "Ganti Nama",
-          "datapacks": "Paket Data"
+          "datapacks": "Paket Data",
+          "syncOff": "Simpan Hanya di Perangkat Ini",
+          "syncOn": "Sinkronkan Lagi"
         },
         "copyName": "{name} (salinan)",
-        "copied": "Salinan «{name}» sudah siap.",
+        "copied": "Salinan “{name}” sudah siap.",
         "zipTitle": "Simpan Dunia sebagai zip",
         "zipSaved": "Tersimpan: {file}",
         "iconTitle": "Pilih Gambar untuk Dunia Ini",
         "iconBad": "Gambar ini tidak bisa dibuka. Pilih PNG atau JPEG.",
-        "iconSet": "Ikon Dunia «{name}» telah diubah.",
+        "iconSet": "Ikon Dunia “{name}” telah diubah.",
         "info": {
           "seed": "Benih",
           "copySeed": "Salin",
@@ -2364,34 +2432,34 @@
           "title": "Dunia: {name}",
           "addZip": "Tambah dari zip",
           "pickTitle": "Pilih zip Dunia",
-          "added": "Dunia «{name}» telah ditambahkan.",
+          "added": "Dunia “{name}” telah ditambahkan.",
           "folder": "Folder Dunia",
           "more": "Menampilkan {shown, number} dari {total, number} Dunia. Sisanya ada di folder Dunia.",
           "close": "Tutup"
         },
         "remove": {
-          "title": "Hapus «{name}»?",
+          "title": "Hapus “{name}”?",
           "body": "Launcher akan membuat Cadangan Dunia terlebih dahulu. Kamu bisa memulihkannya langsung, atau dari Cadangan dalam 7 hari.",
           "confirm": "Hapus",
           "cancel": "Batal",
           "copyFailed": "Gagal membuat Cadangan: {reason}",
           "without": "Hapus tanpa Cadangan",
-          "deleted": "Dunia «{name}» telah dihapus.",
-          "deletedNoCopy": "Dunia «{name}» telah dihapus tanpa Cadangan.",
+          "deleted": "Dunia “{name}” telah dihapus.",
+          "deletedNoCopy": "Dunia “{name}” telah dihapus tanpa Cadangan.",
           "undo": "Pulihkan",
-          "restored": "Dunia «{name}» telah dipulihkan."
+          "restored": "Dunia “{name}” telah dipulihkan."
         },
         "rename": {
-          "title": "Ganti Nama «{name}»",
+          "title": "Ganti Nama “{name}”",
           "label": "Nama Dunia",
           "hint": "Nama folder tetap sama, tetapi game akan menampilkan nama ini.",
           "save": "Ganti Nama",
           "cancel": "Batal",
-          "done": "Nama Dunia sekarang «{name}»."
+          "done": "Nama Dunia sekarang “{name}”."
         },
         "map": {
           "title": "Dari Atas",
-          "alt": "Peta Dunia «{name}» di sekitar titik kemunculan"
+          "alt": "Peta Dunia “{name}” di sekitar titik kemunculan"
         },
         "datapacks": {
           "title": "Paket Data: {name}",
@@ -2400,8 +2468,8 @@
           "hint": "Perubahan diterapkan saat Dunia dibuka lagi.",
           "folder": "Folder",
           "zip": "Zip",
-          "on": "«{pack}» aktif.",
-          "off": "«{pack}» nonaktif.",
+          "on": "“{pack}” aktif.",
+          "off": "“{pack}” nonaktif.",
           "close": "Tutup"
         },
         "rules": {
@@ -2431,7 +2499,17 @@
             "fireSpread": "Api menyebar",
             "immediateRespawn": "Langsung Hidup Kembali"
           }
-        }
+        },
+        "sync": {
+          "cloud": "di cloud",
+          "sending": "sedang dikirim",
+          "waiting": "menunggu dikirim",
+          "hereOnly": "hanya di perangkat ini",
+          "copy": "salinan dari {device}",
+          "copyElsewhere": "salinan dari perangkat lain"
+        },
+        "syncOff": "{name} hanya disimpan di perangkat ini. Salinannya di cloud tetap ada.",
+        "syncOn": "{name} disinkronkan lagi."
       },
       "graphicsByPack": "Diatur oleh pembuat Modpack",
       "addNote": "Tambah Catatan",
@@ -3082,8 +3160,8 @@
       "addBody": "Pintasan dengan gambar sampul akan muncul di pustaka Steam, di bagian \"Non-Steam\". Pintasan ini langsung menjalankan game. Saat kamu menutup game, Launcher juga akan tertutup.",
       "addLauncherBody": "Pintasan dengan gambar sampul akan muncul di pustaka Steam, di bagian \"Non-Steam\". Pintasan ini membuka Launcher yang bisa dikendalikan dengan gamepad.",
       "removeBody": "Hanya pintasan dan gambar sampulnya yang dihapus. Instalasi tetap ada.",
-      "steamOpen": "Steam sedang terbuka. Untuk menyimpan perubahan daftar, Steam akan ditutup selama beberapa detik, lalu terbuka lagi secara otomatis.",
-      "steamOpenMac": "Tutup Steam dulu. Selama masih terbuka, Steam akan menimpa daftarnya sendiri.",
+      "steamOpen": "Steam akan dimulai ulang sebentar untuk memperbarui pustaka kamu.",
+      "steamOpenMac": "Tutup Steam dulu, atau perubahan tidak akan tersimpan.",
       "closeAndAdd": "Tutup Steam dan tambah",
       "closeAndRemove": "Tutup Steam dan hapus",
       "working": "Menambahkan…",
@@ -3727,6 +3805,8 @@
       "installIdNone": "Muncul bersama laporan pertama",
       "newInstallId": "Buat ID baru",
       "newInstallIdHint": "ID acak ini menghubungkan laporan dari komputer yang sama. Dengan ID baru, laporanmu dimulai dari awal.",
+      "worldsRelayOnly": "Hubungkan hanya lewat relai",
+      "worldsRelayOnlyHint": "Pemain lain tidak akan tahu alamat komputermu. Relai (Server milik kami) bisa melihat alamat kedua komputer dan jumlah data yang lewat, tetapi tidak bisa melihat isi permainan karena datanya dienkripsi. Permainan mungkin jadi lebih lambat. Pengaturan ini mulai berlaku saat kamu membuka atau bergabung ke Dunia lagi nanti.",
       "discordTitle": "Status Discord",
       "discord": "Tampilkan game di Discord",
       "discordHint": "Saat kamu bermain, teman-temanmu di Discord bisa melihat versi Minecraft, durasi bermain, dan tombol “Unduh Launcher”. Discord mendapat data ini langsung dari komputermu, jadi tidak ada yang dikirim ke Server kami.",
@@ -3740,7 +3820,8 @@
         "settingsLabel": "Pengaturan privasi"
       },
       "discordAdvancement": "Tampilkan kemajuan terakhir",
-      "discordAdvancementHint": "Selama 10 menit setelah kamu meraih kemajuan, baris seperti “Terakhir: Berlian!” akan muncul di bawah game pada statusmu."
+      "discordAdvancementHint": "Selama 10 menit setelah kamu meraih kemajuan, baris seperti “Terakhir: Berlian!” akan muncul di bawah game pada statusmu.",
+      "worldsTitle": "Dunia bersama teman"
     },
     "storage": {
       "issuesTitle": "Info Penyimpanan"
@@ -5371,7 +5452,6 @@
         "title": "{room} terbuka",
         "players": "{count, plural, =0 {Belum ada yang bermain} other {# pemain: {names}}}",
         "health": "{tps} TPS, {ms} ms per tick",
-        "memory": "Memori Server: {used} ({max} dialokasikan untuk Dunia)",
         "behind": "{count, plural, other {Server tertinggal # kali dalam 10 menit terakhir}}",
         "phases": {
           "starting": "Memulai",
@@ -5415,7 +5495,8 @@
           "restored": "Dunia telah dipulihkan dari Cadangan. Tekan Main untuk membukanya lagi.",
           "disabled": "Mod “{mod}” dinonaktifkan di Server. Tekan Main untuk membuka Dunia lagi.",
           "sent": "Laporan terkirim. Terima kasih!"
-        }
+        },
+        "memory": "Memori: {used} dari {max}"
       },
       "guest": {
         "title": "Di {room}",
@@ -5495,13 +5576,11 @@
         "fromInstallation": "{version}, dari Instalasi",
         "noVersion": "Tidak ada Instalasi",
         "modSource": "{name} · {game}",
-        "modsNote": "Dunia memakai Mod dan pengaturannya dari Instalasi ini. Server hanya menjalankan Mod yang dibutuhkannya. Mod khusus sisi pemain, seperti Sodium, tidak disertakan di Server. Semua Mod harus tersedia di katalog.",
         "version": "Versi Minecraft",
         "snapshots": "Tampilkan Citra",
         "snapshotsNote": "Citra adalah versi uji coba yang berubah setiap minggu dan bisa merusak Dunia. Dunia yang dibuat pada Citra tidak bisa dibuka di versi yang lebih lama, dan temanmu harus memakai Citra yang persis sama.",
         "special": "Tampilkan versi khusus",
         "specialGroup": "Khusus",
-        "specialNote": "Versi khusus tidak ada dalam daftar Mojang. Ini mencakup versi April Mop, Combat Test, Citra eksperimental, dan versi awal. Launcher mengunduhnya dari Server miliknya sendiri. Dunia yang dibuat pada salah satu versi ini hanya bisa dibuka di versi tersebut, dan temanmu harus memakai versi yang persis sama.",
         "gameMode": "Mode permainan",
         "modes": {
           "survival": "Bertahan Hidup",
@@ -5530,7 +5609,10 @@
         "eula": "Saya menyetujui EULA Minecraft",
         "submit": "Buat",
         "creating": "Membuat…",
-        "keptHint": "Dunia disimpan di komputer ini. Teman bisa bergabung selama Dunia tetap terbuka di Launcher ini."
+        "keptHint": "Dunia disimpan di komputer ini. Teman bisa bergabung selama Dunia tetap terbuka di Launcher ini.",
+        "moreSettings": "Pengaturan lainnya",
+        "modsNote": "Dunia ini memakai Mod beserta pengaturannya dari Instalasi ini.",
+        "specialNote": "Versi khusus adalah versi Minecraft yang tidak biasa, seperti edisi April Mop. Temanmu harus memakai versi yang persis sama."
       },
       "code": {
         "label": "Kode atau tautan undangan",
@@ -5650,14 +5732,6 @@
         "added": "Ditambahkan {date}",
         "revoke": "Keluar",
         "confirm": "Keluar dari Akun di {name}?"
-      },
-      "privacy": {
-        "title": "Privasi",
-        "short": "Hanya lewat relai: teman tidak akan tahu alamat komputermu.",
-        "more": "Detail",
-        "less": "Tutup",
-        "relayOnly": "Hubungkan hanya lewat relai",
-        "relayOnlyHint": "Pemain lain tidak akan tahu alamat komputermu. Relai (Server milik kami) bisa melihat alamat kedua komputer dan jumlah data yang lewat, tetapi tidak bisa melihat isi permainan karena datanya dienkripsi. Permainan mungkin jadi lebih lambat. Pengaturan ini mulai berlaku saat kamu membuka atau bergabung ke Dunia lagi nanti."
       },
       "state": {
         "label": "Status Dunia"
@@ -5915,7 +5989,9 @@
         "phoneLimit": "Maksimal {count, plural, other {# teman}} sekaligus: ponsel menjalankan Dunia dan gamemu bersamaan, jadi lebih panas dan baterainya lebih cepat habis.",
         "phoneWeakTitle": "Ponsel ini tak kuat berbagi Dunia",
         "phoneWeakHint": "Menjalankan Server dan game bersamaan terlalu lambat di ponsel ini. Sebagai gantinya, temanmu bisa mengundangmu ke Dunia mereka."
-      }
+      },
+      "openCount": "Terbuka · {online} dari {max}",
+      "playingCount": "{online} dari {max}"
     },
     "advancements": {
       "title": "Kemajuan",
@@ -6651,7 +6727,6 @@
       "readyBody": "Pembaruan sudah diunduh dan diperiksa. Pembaruan akan dipasang saat kamu menutup Launcher, atau kamu bisa memulai ulang sekarang untuk memasangnya.",
       "readyShort": "Sudah diunduh. Akan dipasang saat Launcher ditutup.",
       "restartNow": "Mulai ulang",
-      "readyBodyPhone": "Pembaruan sudah diunduh dan diperiksa. Tekan “Pasang”. Android akan meminta konfirmasi. Saat pertama kali, Android juga akan meminta izin agar Launcher bisa memasang aplikasi.",
       "readyShortPhone": "Sudah diunduh. Akan dipasang saat kamu menekan “Pasang”.",
       "install": "Pasang",
       "later": "Saat Launcher ditutup",
@@ -6686,7 +6761,8 @@
           "available": "Versi {version} tersedia.",
           "downloading": "Mengunduh versi {version}…",
           "ready": "Versi {version} sudah diunduh dan akan dipasang saat kamu menutup Launcher.",
-          "failed": "Pembaruan terakhir gagal dipasang."
+          "failed": "Pembaruan terakhir gagal dipasang.",
+          "readyPhone": "Versi {version} sudah diunduh. Tekan “Pasang” untuk memasangnya."
         }
       },
       "errors": {
@@ -6696,7 +6772,22 @@
       },
       "rolledBack": "Versi {failed} tidak berjalan dengan benar, jadi Launcher kembali ke versi {version}. Pengaturanmu tetap sama seperti sebelum pembaruan. Versi {failed} tidak akan dipasang lagi, tetapi versi yang sudah diperbaiki akan dipasang.",
       "notesLead": "Yang baru:",
-      "notesLabel": "Yang baru di versi ini"
+      "notesLabel": "Yang baru di versi ini",
+      "availableBodyPhone": "Unduh sekarang, lalu tekan “Pasang”.",
+      "sheet": {
+        "title": "Versi {version} sudah rilis",
+        "help": "Android akan memeriksa apakah pembaruan ini benar-benar dari kami dan meminta konfirmasi kamu untuk memasangnya. Instalasi, Dunia, dan pengaturan kamu tetap seperti semula.",
+        "facts": "Fenek Launcher {version}",
+        "downloaded": "sudah diunduh",
+        "update": "Perbarui",
+        "later": "Nanti",
+        "hide": "Sembunyikan",
+        "downloadingOf": "Mengunduh… {done} dari {total}",
+        "allowTitle": "Izinkan pemasangan",
+        "allowSwitch": "Izinkan dari sumber ini",
+        "allowBody": "Android hanya meminta ini sekali. Aktifkan tombolnya, lalu kembali ke Launcher. Pembaruan akan berlanjut otomatis.",
+        "openSettings": "Buka pengaturan"
+      }
     },
     "downloads": {
       "title": "Unduhan",
@@ -8332,23 +8423,57 @@
       "cloudWorlds": "Dunia",
       "cloudFolder": "Dunia disimpan di folder “Aplikasi/{app}” di OneDrive kamu. Launcher tidak bisa melihat file kamu yang lain.",
       "pickTitle": "Tempat menyimpan Dunia",
-      "pickText": "Browser akan terbuka. Launcher hanya akan meminta akses ke foldernya sendiri, bukan ke semua file kamu.",
-      "pickOneDriveHint": "Akun Microsoft yang juga dipakai untuk Minecraft. Gratis 5 GB",
       "pickGoogle": "Google Drive",
-      "pickGoogleHint": "Segera hadir. Akun Google, seperti di ponsel Android. Gratis total 15 GB untuk semua layanan Google",
       "pickNone": "Tanpa cloud",
       "pickNoneHint": "Tiap perangkat menyimpan Dunianya sendiri",
-      "connect": "Hubungkan",
       "done": "Selesai",
-      "waitTitle": "Masuk lewat browser",
-      "waitText": "Masuk ke Akun Microsoft dan izinkan Launcher mengakses foldernya. Jendela ini akan tertutup otomatis.",
-      "reopen": "Buka browser lagi",
+      "cloudFolderGoogle": "Dunia disimpan di folder tersembunyi milik Launcher di Google Drive kamu. Launcher tidak bisa melihat file kamu yang lain.",
       "cloudProblem": {
-        "declined": "OneDrive tidak terhubung karena akses tidak diizinkan di browser.",
-        "unavailable": "Versi Launcher ini tidak bisa terhubung ke OneDrive.",
-        "later": "Microsoft tidak merespons. Coba lagi sebentar nanti.",
-        "cloud_signed_out": "Hubungkan OneDrive lagi agar Duniamu tetap disinkronkan.",
-        "cloud_full": "OneDrive kamu penuh. Kosongkan sebagian ruang agar Dunia bisa disinkronkan lagi."
+        "declined": "{cloud} tidak terhubung karena akses tidak diizinkan di browser.",
+        "unavailable": "Versi Launcher ini tidak bisa terhubung ke {cloud}.",
+        "later": "{cloud} tidak merespons. Coba lagi sebentar nanti.",
+        "cloud_signed_out": "Hubungkan lagi {cloud} untuk melanjutkan sinkronisasi Duniamu.",
+        "cloud_full": "Penyimpanan {cloud} kamu penuh. Kosongkan sebagian ruang agar Duniamu bisa disinkronkan lagi.",
+        "in_onedrive": "Duniamu disimpan di OneDrive. Hubungkan OneDrive di perangkat ini juga untuk melanjutkan sinkronisasi.",
+        "in_google": "Duniamu disimpan di Google Drive. Hubungkan Google Drive di perangkat ini juga untuk melanjutkan sinkronisasi."
+      },
+      "pickText": "Launcher hanya bisa melihat foldernya sendiri di cloud, bukan file kamu yang lain.",
+      "pickOneDriveAccount": "Akun Microsoft kamu, seperti di Minecraft",
+      "pickOneDriveFree": "5 GB gratis",
+      "pickGoogleAccount": "Akun Google kamu, seperti di ponsel Android",
+      "pickGoogleFree": "15 GB gratis",
+      "connectTo": "Hubungkan {cloud}",
+      "waitTitle": "Masuk ke {cloud}",
+      "waitSignIn": "Masuk ke Akun {account} kamu di browser",
+      "waitAllow": "Izinkan Launcher memakai foldernya sendiri",
+      "waitClose": "Jendela ini akan tertutup sendiri setelah selesai.",
+      "reopen": "Buka lagi",
+      "cloudList": "Dunia di cloud",
+      "cloudFrom": "dari {device}",
+      "cloudBring": "Unduh",
+      "cloudHere": "Di perangkat ini",
+      "moveTo": "Pindahkan ke {cloud}",
+      "moveTitle": "Pindahkan Duniamu ke {cloud}?",
+      "moveFacts": "{count, plural, other {# Dunia}} · {size}",
+      "moveSignIn": "Masuk ke {from} di browser",
+      "moveWorlds": "Duniamu akan dipindahkan ke {cloud}",
+      "moveDevices": "Di perangkat lain, masuk ke {cloud}",
+      "moveKeeps": "Salinan di {from} tetap ada sampai kamu menghapusnya.",
+      "moveWaitTitle": "Masuk ke {from}",
+      "moveWait": "Browser sudah terbuka. Setelah kamu masuk, Launcher akan melanjutkan secara otomatis.",
+      "moveRunningTitle": "Memindahkan Duniamu",
+      "moveCount": "{done} dari {count}",
+      "moveEmpty": "Belum ada Dunia",
+      "moveDoneTitle": "Selesai",
+      "moveDone": "{count, plural, other {# Dunia}} kini ada di {cloud}.",
+      "moveHide": "Sembunyikan",
+      "moveClose": "Selesai",
+      "move": "Pindahkan",
+      "moveShow": "Memindahkan Dunia · {percent}%",
+      "transfer": {
+        "up": "Mengirim Dunia ke {cloud}",
+        "down": "Mengunduh Dunia dari {cloud}",
+        "move": "Memindahkan Dunia ke {cloud}"
       }
     },
     "helpTip": "Penjelasan",
@@ -8405,7 +8530,7 @@
         "dutyGaveUp": "Dunia «{name}» ditutup: Server terlalu sering mengalami crash. Dunia sudah disimpan.",
         "dutyNotStarted": "Dunia «{name}» ditutup: Server mengalami crash dan tidak bisa dimulai lagi.",
         "dutyWoken": "{by} membangunkan Dunia «{name}»: Dunia sedang dibuka.",
-        "dutyNotWoken": "{by} ingin masuk ke Dunia «{name}», tetapi Dunia tidak berhasil dibuka. Silakan buka melalui Launcher."
+        "dutyNotWoken": "{by} ingin masuk ke Dunia «{name}», tetapi Dunia tidak berhasil dibuka. Buka lewat Launcher."
       },
       "feed": {
         "startsIn": "Mulai dalam {minutes} menit",
@@ -8413,7 +8538,7 @@
       },
       "advancedLaunch": {
         "title": "Peluncuran lanjutan",
-        "intro": "Parameter peluncuran berikut baru ditambahkan atau diubah. Launcher akan menerapkannya setiap kali «{name}» dijalankan.",
+        "intro": "Parameter peluncuran berikut baru ditambahkan atau diubah. Launcher akan menerapkannya setiap kali “{name}” dijalankan.",
         "preLaunch": "Sebelum peluncuran",
         "postExit": "Setelah keluar",
         "wrapper": "Jalankan game melalui",
@@ -8617,7 +8742,7 @@
       },
       "customJava": {
         "title": "Jalankan Java ini?",
-        "intro": "Launcher akan menjalankan program ini setiap kali kamu memainkan «{name}».",
+        "intro": "Launcher akan menjalankan program ini setiap kali kamu memainkan “{name}”.",
         "warning": "Kalau bukan kamu yang memasukkan lokasi ini, tekan Batal.",
         "run": "Jalankan",
         "cancel": "Batal"
@@ -8924,7 +9049,6 @@
     "One of these blocks isn’t ready for this Minecraft version yet. Choose a different one.": "Salah satu kelompok Mod ini belum siap untuk versi Minecraft ini. Pilih yang lain.",
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "Salah satu Mod ini sudah tidak ada di katalog. Coba lagi nanti atau pilih kelompok Mod lain.",
     "One of the file names in this installation isn’t allowed.": "Salah satu nama file dalam Instalasi ini tidak diizinkan.",
-    "Couldn’t connect OneDrive: the sign-in was declined.": "OneDrive tidak terhubung: proses masuk ditolak.",
     "Only two pairs can replace each other: Forge and Cleanroom on Minecraft 1.12.2, and Forge with or without lwjgl3ify on Minecraft 1.7.10.": "Hanya Forge dan Cleanroom di Minecraft 1.12.2, atau Forge dengan dan tanpa lwjgl3ify di Minecraft 1.7.10, yang bisa saling menggantikan.",
     "You can only make a new installation from a backup of a whole installation.": "Hanya Cadangan dari seluruh Instalasi yang bisa dijadikan Instalasi baru.",
     "Only phones have their own Java versions.": "Hanya ponsel yang memiliki versi Java sendiri.",
@@ -9381,7 +9505,6 @@
     "This backup is too old to become a new installation.": "Cadangan ini terlalu lama untuk dijadikan Instalasi baru.",
     "This backup doesn’t exist anymore.": "Cadangan ini sudah tidak ada.",
     "This block can’t be added to this installation.": "Kelompok Mod ini tidak bisa ditambahkan ke Instalasi ini.",
-    "This build of the launcher can’t sign in to Microsoft.": "Build Launcher ini tidak bisa masuk ke Microsoft.",
     "This change to your favourites can’t be made.": "Perubahan pada favorit ini tidak bisa dilakukan.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Akun anak ini harus ditambahkan ke keluarga Microsoft, atau orang tua harus mengizinkan permainan online.",
     "This code has expired. Show a new one on the computer.": "Kode ini sudah tidak berlaku. Tampilkan kode baru di komputer.",
@@ -9674,6 +9797,10 @@
     "Writing the backup": "Menulis Cadangan",
     "This Java is in an installation’s folder, where the game can change it. Choose one from somewhere else.": "Java ini ada di folder Instalasi, jadi bisa diubah oleh game. Pilih Java dari lokasi lain.",
     "This Java wasn’t started.": "Java ini belum dijalankan.",
-    "Write a few words first.": "Tulis beberapa kata dulu."
+    "Write a few words first.": "Tulis beberapa kata dulu.",
+    "Couldn’t connect the cloud: the sign-in was declined.": "Tidak dapat terhubung ke cloud: proses masuk ditolak.",
+    "The cloud didn’t finish signing you in.": "Layanan cloud tidak menyelesaikan proses masuk kamu.",
+    "This build of the launcher can’t connect this cloud.": "Build Launcher ini tidak bisa terhubung ke layanan cloud ini.",
+    "Sync doesn’t know this world.": "Sinkronisasi tidak mengenali Dunia ini."
   }
 }

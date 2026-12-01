@@ -75,6 +75,25 @@
   white-space: nowrap;
 }
 
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+/* The cloud's mark after the name: quiet when all is well, warning when it needs a look. */
+.syncMark {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.openElsewhere,
+.copy {
+  color: var(--color-warning-text);
+}
+
 .line {
   overflow: hidden;
   color: var(--color-text-muted);

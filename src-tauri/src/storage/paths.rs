@@ -104,6 +104,13 @@ impl DataRoot {
         self.root.join("instances")
     }
 
+    /// The folders a game or a hosted world's server in the sandbox may change:
+    /// the installations' and the worlds'. Nothing the launcher starts outside the
+    /// sandbox may come from them.
+    pub fn game_folders(&self) -> [PathBuf; 2] {
+        [self.instances_dir(), self.worlds_dir()]
+    }
+
     pub fn instance_dir(&self, id: InstanceId) -> PathBuf {
         self.instances_dir().join(id.to_string())
     }

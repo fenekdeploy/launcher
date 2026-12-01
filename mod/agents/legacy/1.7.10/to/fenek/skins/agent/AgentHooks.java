@@ -43,12 +43,14 @@ public final class AgentHooks {
      * and the screenshot line gets its words.
      */
     public static IChatComponent shot(IChatComponent message, final GuiNewChat chat) {
-        return (IChatComponent) ShotLine.line(SafeLine.filter(message), new ShotLine.Sink() {
+        // The words first: the game's own screenshot line then passes the safe chat as it is.
+        Object shown = ShotLine.line(message, new ShotLine.Sink() {
             @Override
             public void add(Object line) {
                 chat.printChatMessage((IChatComponent) line);
             }
         });
+        return (IChatComponent) SafeLine.filter(shown);
     }
 
     /** After each click-event getter in {@code GuiChat}: a click on one of the words is the launcher's. */

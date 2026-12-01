@@ -203,11 +203,7 @@ pub fn mods_in(mods: &Path, titles: &HashMap<String, String>) -> Vec<Mod> {
         if started.elapsed() > MAX_LOOK || out.len() >= MAX_MODS {
             break;
         }
-        let path = mods.join(&jar);
-        if std::fs::metadata(&path).map_or(true, |m| m.len() > MAX_JAR_BYTES) {
-            continue;
-        }
-        let Ok(file) = std::fs::File::open(&path) else {
+        let Some(file) = crate::launch::crash::fix::open_jar(mods, &jar, MAX_JAR_BYTES) else {
             continue;
         };
         let manifests = mod_meta::read(std::io::BufReader::new(file));
