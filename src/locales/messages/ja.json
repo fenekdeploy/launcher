@@ -669,6 +669,42 @@
         "hide": "非表示",
         "site": "ブラウザーで {domain} を開きます",
         "video": "動画を見る"
+      },
+      "forYou": {
+        "configure": "「おすすめ」を設定",
+        "hide": "非表示",
+        "resumeTitle": "ゲームの続き",
+        "resumeLine": "最近遊んだインスタンス",
+        "resumePlay": "プレイ",
+        "resumeMods": "Mod",
+        "resumeAll": "すべてのインスタンス",
+        "resumeTurnOff": "最近のインスタンスを表示しない",
+        "modsTitle": "{loader} {version}用のMod",
+        "modsLine": "「{name}」におすすめ",
+        "packsTitle": "人気のModパック",
+        "packsLine": "インストールしてすぐ遊べる",
+        "modsOpen": "開く",
+        "modsMore": "{version}用をもっと見る",
+        "modsCatalog": "Modカタログを開く",
+        "modsTurnOff": "おすすめのModを表示しない",
+        "serversTitle": "{version}用のサーバー",
+        "serversLine": "「{name}」で参加できます",
+        "serversAllTitle": "にぎわっているサーバー",
+        "serversAllLine": "今、プレイヤーがオンライン",
+        "serversOpen": "開く",
+        "serversMore": "すべてのサーバー",
+        "serversTurnOff": "「おすすめ」にサーバーを表示しない",
+        "recentShotsTitle": "最近のスクリーンショット：{count, number}枚",
+        "recentShotsLine": "過去14日間",
+        "recentShotsOpen": "スクリーンショットを開く",
+        "channelsEmptyTitle": "お気に入りのYouTube・Twitchチャンネル",
+        "channelsEmptyLine": "好きなクリエイターを追加するか、フィードでチャンネルに★を付けると、新しい動画やライブ配信がここに表示されます。",
+        "channelsOpenSettings": "チャンネルを設定",
+        "channelsTurnOff": "「おすすめ」にお気に入りのチャンネルを表示しない",
+        "newVersionTitle": "Minecraft {version}が登場",
+        "newVersionLine": "今あるインスタンスより新しいバージョンです",
+        "newVersionInstall": "インストール",
+        "tipTurnOff": "今日のヒントを表示しない"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "アカウント作成",
       "launcherWaiting": "開いたウィンドウでサインインを完了してください。",
       "launcherNick": "プレイヤー名",
-      "launcherEmailConfirmed": "メールアドレス確認済み",
       "launcherEmailNotConfirmed": "メールアドレス未確認",
       "launcherResend": "メールを再送信",
       "launcherResent": "新しいメールを送信しました。",
@@ -782,9 +817,6 @@
       "defaultNote": "プレイヤーを個別に指定していないインスタンスは、選択済みのプレイヤー（現在は{name}）で起動します。",
       "defaultNoneNote": "プレイヤーが選択されていません。プレイヤーを個別に指定していないインスタンスは、誰かを選択するまで起動できません。",
       "rowActions": "その他の操作: {name}",
-      "checkAccess": "利用権を確認",
-      "checkAccessHint": "利用権は起動するたびに自動で確認されます",
-      "accountSkinHint": "MicrosoftアカウントのスキンはMinecraftのサイトで変更できます",
       "removeFromLauncher": "ランチャーから削除",
       "removeName": "名前を削除",
       "removeQuestion": "{name}をランチャーから削除しますか？",
@@ -1902,7 +1934,8 @@
           "refused": "このアカウントでは、Minecraftがこの操作を許可していません。子ども用アカウントの場合は、ファミリー設定で許可するよう保護者にお願いしてください。",
           "server": "Minecraftのサービスで問題が起きています。しばらくしてからお試しください。"
         }
-      }
+      },
+      "changeSkin": "スキンを変更"
     },
     "phoneSignIn": {
       "title": "スマホでサインイン",
@@ -2933,6 +2966,11 @@
         "place": "{dimension}, {position}",
         "seen": "了解",
         "off": "オフにする"
+      },
+      "phoneModNative": {
+        "title": "Android非対応のMod",
+        "cause": "{modId, select, none {Mod} other {Mod {modId}}}が、AndroidにはないLinux PC用のライブラリを読み込もうとしました（{module}には{library}が必要です）。",
+        "fix": "このModを無効にするか、削除してください。Androidへの対応は、このModの作者にしかできません。"
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "hiddenChannels": "非表示",
       "hiddenChannelsHint": "これらのチャンネルの動画や配信はフィードに表示しません。",
       "noMarks": "まだありません。",
-      "removeMark": "{name}を削除"
+      "removeMark": "{name}を削除",
+      "startTab": "フィードの初期タブ",
+      "startTabHint": "「フィード」を開くたびに表示するタブです。選んだタブが非表示の場合は「すべて」が開きます。",
+      "startTabs": {
+        "all": "すべて",
+        "mine": "あなた向け",
+        "versions": "バージョン",
+        "news": "ニュース",
+        "videos": "動画",
+        "shorts": "ショート",
+        "streams": "配信",
+        "last": "前回のタブ"
+      },
+      "forYouTitle": "「あなた向け」タブ",
+      "forYouHint": "「あなた向け」に表示するカードを選べます。各カードの⋯メニューから非表示にすることもできます。",
+      "forYouResume": "ゲームの続き",
+      "forYouResumeHint": "最近遊んだ1～2個のインスタンスをすぐに起動できます。プレイ時間も表示します。",
+      "forYouMods": "インスタンスに合うMod・Modパック",
+      "forYouModsHint": "ゲームのバージョンとModローダーに対応したMod、シェーダー、Modパックを紹介します。",
+      "forYouServers": "バージョンに合うサーバー",
+      "forYouServersHint": "選択中のインスタンスで遊べる稼働中のサーバーを、サーバー一覧から紹介します。",
+      "forYouChannels": "登録チャンネルの動画・配信",
+      "forYouChannelsHint": "お気に入りや追加したYouTube・Twitchチャンネルの新しい動画やライブ配信を表示します。",
+      "forYouTip": "今日のヒント",
+      "forYouTipHint": "ランチャーの機能やショートカットキーのヒントを毎日紹介します。",
+      "videoLanguagesTitle": "動画・配信の言語",
+      "videoLanguagesHint": "表示言語に合わせるか、好きな言語を{max, number}個まで選べます。",
+      "videoLangInterface": "表示言語に合わせる（{language}）",
+      "videoLangCustom": "選択した言語（{count, number}）",
+      "videoLangSearch": "{count, number}言語から検索",
+      "videoLangEmpty": "言語が選ばれていないため、表示言語（{language}）を使用します。",
+      "videoLangLimit": "選べる言語は{max, number}個までです。別の言語を追加するには、選択した言語を1つ外してください。",
+      "videoLangRemove": "{name}を外す",
+      "videoLangInterfaceNote": "表示言語（{language}）に合わせて、動画や配信を自動で選びます。"
     },
     "privacy": {
       "stats": "匿名の統計情報",
@@ -4120,7 +4191,8 @@
         "before_mods": "Modの更新前",
         "before_nick_move": "別のプレイヤー名への移行前",
         "before_phone_world": "スマホからのワールド追加前",
-        "before_sync": "別の端末からのワールド追加前"
+        "before_sync": "別の端末からのワールド追加前",
+        "before_handoff": "ホストの引き継ぎ前"
       },
       "size": "{files, plural, other {#ファイル}} · {total} · 新規 {added}",
       "restore": "復元",
@@ -4505,7 +4577,30 @@
         "reviewTableChange": "変化",
         "reviewEnglish": "レビューは現在、英語のみです。",
         "reviewContents": "内容",
-        "reviewThingsPlain": "灰色の行は、比較用のModなしでの結果です"
+        "reviewThingsPlain": "灰色の行は、比較用のModなしでの結果です",
+        "phoneFail": "スマホで起動失敗",
+        "phoneFailPartial": "一部のスマホで問題あり",
+        "phoneFailCheck": "{day}：{game}、{loader} {loaderVersion}で、{phones, plural, other {スマホ#台}}中{failed}台で起動できませんでした（{reason}）",
+        "phoneFailHere": "このバージョンはテスト用のスマホで起動できませんでした（{reason}）。それでもインストールを試すか、別のバージョンを選べます。",
+        "phoneFailPartialHere": "このバージョンは一部のテスト用スマホで起動できませんでした（{reason}）。この端末でも動作しない可能性があります。",
+        "phoneFailReasons": {
+          "glibc": "PC版Linux用のライブラリ",
+          "unsatisfied_link": "ネイティブライブラリの互換性の問題",
+          "gl_unsupported": "非対応のグラフィックスAPI",
+          "mixin_crash": "ModのMixin読み込みエラー",
+          "oom": "メモリ不足",
+          "native_crash": "ネイティブコードのクラッシュ",
+          "timeout": "起動中に応答がなくなり、タイトル画面に到達せず",
+          "other": "起動時のクラッシュ"
+        },
+        "phoneRisk": "スマホでは動かない可能性あり",
+        "phoneRiskFact": "{reasons}を使うため、スマホでは起動しない可能性があります。",
+        "phoneRiskHint": "ファイルの自動検査で検出されました。スマホでの動作はまだ確認していません。",
+        "phoneRiskHere": "このバージョンはPC向けの機能（{reasons}）を使うため、このスマホでは動かない可能性があります。スマホでの動作はまだ確認していません。",
+        "phoneRiskReasons": {
+          "vulkan_only": "Vulkanレンダラー",
+          "desktop_gui": "PC向けのウィンドウ"
+        }
       },
       "add": {
         "title": "{title}を{name}に追加",
@@ -5612,7 +5707,12 @@
         "keptHint": "ワールドはこのパソコンに保存されます。このランチャーでワールドを公開している間、フレンドが参加できます。",
         "moreSettings": "その他の設定",
         "modsNote": "このインスタンスのModとその設定をワールドで使用します。",
-        "specialNote": "特別なバージョンは、エイプリルフール版など、通常とは違うMinecraftです。フレンドもまったく同じバージョンを使う必要があります。"
+        "specialNote": "特別なバージョンは、エイプリルフール版など、通常とは違うMinecraftです。フレンドもまったく同じバージョンを使う必要があります。",
+        "maxPlayersHigh": "プレイヤーが10人を超えると、パソコンのCPUやメモリへの負荷が大きくなります。",
+        "viewDistance": "描画距離",
+        "simulationDistance": "演算距離",
+        "chunks": "{count, plural, other {#チャンク}}",
+        "allowFlight": "飛行を許可（Mod使用時は推奨）"
       },
       "code": {
         "label": "招待コード・リンク",
@@ -5657,7 +5757,10 @@
         "solo_guest_stayed": "リストから削除したフレンドがまだワールドにいるため、フレンドへの公開を停止しました。",
         "solo_host_nick": "フレンドが参加するには、ホストのプレイヤー名が半角英数字とアンダースコア（_）の3～16文字である必要があります。",
         "solo_phone_weak": "このスマートフォンでは性能が足りないため、フレンド向けのワールドをホストできません。",
-        "wake_failed": "ワールドを開けませんでした。オーナーのパソコンの電源が切れているか、処理中のようです。時間をおいてもう一度お試しください。"
+        "wake_failed": "ワールドを開けませんでした。オーナーのパソコンの電源が切れているか、処理中のようです。時間をおいてもう一度お試しください。",
+        "solo_harmful_mods": "このインスタンスの一部のModは、有害と判断されたためブロックされています。",
+        "handoff_active": "現在、このワールドを別のメンバーに引き継いでいます。引き継ぎが終わるまで待つか、キャンセルしてください。",
+        "hosting_active": "現在、ワールドが開かれています。ホストを引き継ぐ前に、ワールドを閉じてください。"
       },
       "import": {
         "open": "ワールドをインポート",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "ルームを削除しました",
         "deletedKept": "ワールドを「削除済みワールド」フォルダーに{file}として保存しました。もう一度遊ぶには、ZIPを展開してワールドのフォルダーをいずれかのインスタンスのsavesフォルダーに入れ、ワールドをインポートしてください。",
         "openDeleted": "フォルダーを開く",
-        "done": "完了"
+        "done": "完了",
+        "handoffTitle": "ホストを引き継ぐ",
+        "handoffHint": "ワールドのセーブデータとホスト権限を別のメンバーのパソコンに移行します。移行後も管理者としてルームに残り、このパソコンのバックアップも保持されます。",
+        "handoffAction": "引き継ぐ",
+        "handoffClose": "先にワールドを閉じてください。",
+        "handoffBusy": "ホストの引き継ぎはすでに進行中です。"
       },
       "activity": {
         "title": "最近の出来事",
@@ -5980,18 +6088,65 @@
         "offHint": "設定でModがオフになっています。オンにすると、次にゲームを起動したときから使えます。",
         "turnedOn": "ランチャーのModをオンにしました。フレンドを招待するには、ゲームを再起動してください。",
         "turnOn": "オンにする",
-        "modsTitle": "フレンドが導入できないMod",
-        "modsHint": "これらのModはランチャーのカタログにありません。「Mod」タブでリンクから追加するか、インスタンスから削除してください。",
+        "modsTitle": "フレンドに自動インストールされないMod",
+        "modsHint": "これらのModはランチャーのカタログにありません。「Mod」タブでリンクから追加するか、インスタンスから削除してください。フレンドに同じModが入っていれば、そのままワールドを公開できます。",
         "showFiles": "ファイルを表示",
         "tag": "シングルプレイのワールド",
         "openWhile": "{owner}がプレイ中のみ公開",
         "hostLeft": "ホストがワールドを退出しました。",
         "phoneLimit": "同時に参加できるフレンドは{count, plural, other {#人}}までです。スマートフォンでワールドとゲームの両方を動かすため、本体が熱くなりやすく、バッテリーの消費も早くなります。",
         "phoneWeakTitle": "このスマートフォンではフレンドに公開できません",
-        "phoneWeakHint": "このスマートフォンでは、サーバーとゲームを同時に動かすと動作が遅くなりすぎます。代わりに、フレンドのワールドに招待してもらいましょう。"
+        "phoneWeakHint": "このスマートフォンでは、サーバーとゲームを同時に動かすと動作が遅くなりすぎます。代わりに、フレンドのワールドに招待してもらいましょう。",
+        "harmfulTitle": "有害と判断されブロックされたMod",
+        "harmfulHint": "フレンドにワールドを公開する前に、これらのModをインスタンスから削除してください。",
+        "openAnyway": "そのまま公開"
       },
       "openCount": "公開中 · {online}/{max}人",
-      "playingCount": "{online}/{max}人"
+      "playingCount": "{online}/{max}人",
+      "unban": "BANを解除",
+      "unbanConfirm": "{nick}のBANを解除しますか？新しい招待があれば再び参加できるようになります。",
+      "customMods": {
+        "title": "このワールドでは外部のModが使用されています",
+        "hint": "ホストと同じModが入っているMinecraft {version}のインスタンスを選んでください。",
+        "pick": "起動するインスタンス",
+        "none": "必要なModが入ったMinecraft {version}のインスタンスがまだありません。先にホストと同じModを入れたインスタンスを作成してください。"
+      },
+      "handoff": {
+        "title": "ホストを引き継ぐ",
+        "intro": "このワールドを自分のパソコンで動かすルームメンバーを選んでください。",
+        "memberLabel": "新しいホスト",
+        "noMembers": "まずルームにフレンドを1人以上招待してください。",
+        "details": "ランチャーがワールドのバックアップを作成してから、セーブデータ、サーバー設定、Modを新しいホストに直接送信します。引き継ぎ後はルームの管理者になります。新しいホストは、ワールドを開く前にMinecraftのEULAに同意する必要があります。転送が終わるまでFenekを閉じないでください。",
+        "stopFirst": "現在ワールドが開いています。引き継ぎを始めると、まず全プレイヤーに対してワールドが閉じられます。",
+        "start": "引き継ぎを開始",
+        "stopAndStart": "ワールドを閉じて引き継ぐ",
+        "starting": "準備中…",
+        "betterAction": "{nick}に引き継ぐ",
+        "sourceTitle": "{nick}にホストを引き継ぎ中",
+        "sourceTitleUnknown": "ホストを引き継ぎ中",
+        "targetTitle": "{nick}からホスト引き継ぎの申し出",
+        "targetTitleUnknown": "このワールドのホストを引き受ける",
+        "offerMeta": "{size} · {files, plural, other {#ファイル}}",
+        "offerHint": "このパソコンで承諾すると、ワールドをダウンロードしてホストになります。初めて開く前にMinecraftのEULAに同意する必要があります。転送が終わるまでFenekを閉じないでください。",
+        "phoneOnly": "このワールドを受け取ってホストになるには、パソコンでFenekを開いてください。",
+        "accept": "承諾してダウンロード",
+        "accepting": "承諾中…",
+        "decline": "辞退",
+        "progress": "{done} / {total} · {files, number} / {totalFiles, number}",
+        "doneSource": "ホストの引き継ぎが完了しました。引き続きルームの管理者として参加できます。このパソコンのバックアップは保存されています。",
+        "doneTarget": "このワールドのホストになりました。MinecraftのEULAに同意して、準備ができたらワールドを開いてください。",
+        "failed": "引き継ぎが完了しませんでした。ワールドは元の所有者のもとに残っています。",
+        "expired": "承諾される前に、引き継ぎの申し出の有効期限が切れました。",
+        "phases": {
+          "preparing": "ワールドのバックアップを作成し、転送を準備中…",
+          "waiting": "新しいホストがパソコンで承諾するのを待っています…",
+          "sending": "ワールドのファイルを送信中…",
+          "receiving": "ワールドのファイルをダウンロードして確認中…",
+          "committing": "ルームの所有権を移行中…",
+          "done": "引き継ぎが完了しました。",
+          "failed": "引き継ぎに失敗しました。"
+        }
+      }
     },
     "advancements": {
       "title": "進捗",
@@ -6356,7 +6511,9 @@
         "timelineReview": "モデレーターの審査",
         "timelineReviewNote": "通常1日以内",
         "timelineLive": "サーバー一覧に掲載",
-        "timelineLiveNote": "プレイヤーがサーバー一覧から見つけられるようになります"
+        "timelineLiveNote": "プレイヤーがサーバー一覧から見つけられるようになります",
+        "addLang": "言語を追加",
+        "done": "完了"
       },
       "mine": {
         "title": "マイサーバー",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "パスワードを忘れても、この端末からアカウントを復元できます",
       "signOutShared": "学校・共用のパソコン",
       "signOutSharedPhone": "他の人のスマホ",
-      "signOutSharedHint": "端末の登録を解除し、ここからは誰もアカウントを復元できないようにします"
+      "signOutSharedHint": "端末の登録を解除し、ここからは誰もアカウントを復元できないようにします",
+      "totp": "2要素認証",
+      "totpOff": "無効",
+      "totpOn": "有効 · {count, plural, other {バックアップコード残り#個}}",
+      "passkeys": "パスキー",
+      "passkeysNone": "なし",
+      "passkeysCount": "{count, plural, other {#個のパスキー}}",
+      "google": "Google",
+      "googleOff": "未連携",
+      "setUp": "有効にする",
+      "manage": "設定",
+      "connect": "連携",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "次回から表示しない"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "サインインが拒否されたため、クラウドに接続できませんでした。",
     "The cloud didn’t finish signing you in.": "クラウドへのログインが完了しませんでした。",
     "This build of the launcher can’t connect this cloud.": "このビルドのランチャーでは、このクラウドに接続できません。",
-    "Sync doesn’t know this world.": "このワールドは同期に登録されていません。"
+    "Sync doesn’t know this world.": "このワールドは同期に登録されていません。",
+    "Video languages must be up to 8 unique known language tags.": "動画の言語は、対応している言語から重複なしで8つまで選べます。",
+    "A world’s view distance must be between 4 and 16 chunks.": "ワールドの描画距離は4～16チャンクにしてください。",
+    "Choose one of your installations with the host’s mods to join this world.": "このワールドに参加するには、ホストと同じModが入っている自分のインスタンスを選んでください。",
+    "Choose one of your own installations.": "自分のインスタンスを選んでください。",
+    "Finish installing that installation before playing.": "起動する前に、このインスタンスのダウンロードを完了してください。",
+    "Simulation distance must be between 4 and 12 chunks.": "演算距離は4～12チャンクに設定してください。",
+    "That installation uses a different Minecraft version than the world.": "そのインスタンスとワールドでは、Minecraftのバージョンが異なります。",
+    "A downloaded world file is incomplete.": "ダウンロードしたワールドのファイルが不完全です。",
+    "A downloaded world file is missing.": "ダウンロードしたワールドのファイルが一部見つかりません。",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "現在のホストに接続できませんでした。両方のランチャーが開いているか確認してください。",
+    "Couldn’t prepare the list of files for handing off the world.": "ワールドの引き継ぎに必要なファイルのリストを準備できませんでした。",
+    "Couldn’t save the world files on this computer.": "このコンピューターにワールドのファイルを保存できませんでした。",
+    "Couldn’t save the world.": "ワールドを保存できませんでした。",
+    "Host handoff isn’t available on a phone.": "スマートフォンではホストを引き継げません。",
+    "Invalid host handoff endpoint.": "ホストの引き継ぎ先アドレスが正しくありません。",
+    "Only worlds hosted by the launcher can be handed off.": "ホストを引き継げるのは、ランチャーから起動したワールドだけです。",
+    "Reading the world folder": "ワールドフォルダーの読み取り",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "ワールドの転送中にホストとの接続が切れました。「承認してダウンロード」をもう一度押すと再開できます。",
+    "The current host didn’t recognize this transfer.": "現在のホストがこの転送を認識できませんでした。",
+    "The current host refused the world handoff.": "現在のホストがワールドの転送を拒否しました。",
+    "The transferred world files failed verification.": "転送されたワールドのファイルの整合性を確認できませんでした。",
+    "The world handoff contains an invalid file entry.": "ワールドの転送データに無効なファイル情報が含まれています。",
+    "The world handoff manifest does not match what the room promised.": "転送するファイルの一覧が、ルームから事前に通知された内容と一致しません。",
+    "The world handoff size does not match its files.": "ワールドの転送サイズが、ファイルの合計サイズと一致しません。",
+    "The world handoff was cancelled.": "ワールドの転送がキャンセルされました。",
+    "This world handoff uses an unsupported format.": "このワールドの転送形式には対応していません。"
   }
 }

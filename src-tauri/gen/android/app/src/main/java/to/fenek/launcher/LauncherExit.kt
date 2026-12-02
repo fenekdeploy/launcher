@@ -29,10 +29,17 @@ object LauncherExit {
     val exception: String?,
   )
 
+  @Volatile private var installed = false
+
   // Keeps a crash in the app's own code for the next start, then lets Android end the
-  // app as before.
+  // app as before. Installed once per process so recreating MainActivity never chains
+  // duplicate handlers.
   fun keepCrashes(context: Context) {
-    val file = File(context.filesDir, CRASH_FILE)
+    synchronized(this) {
+      if (installed) return
+      installed = true
+    }
+    val file = File(context.applicationContext.filesDir, CRASH_FILE)
     val previous = Thread.getDefaultUncaughtExceptionHandler()
     Thread.setDefaultUncaughtExceptionHandler { thread, error ->
       runCatching {
@@ -59,7 +66,7 @@ object LauncherExit {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || pid <= 1) return null
     val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
     val info =
-      manager.getHistoricalProcessExitReasons(context.packageName, pid, 4).firstOrNull {
+      manager.getHistoricalProcessExitReasons(context.packageName, pid, 16).firstOrNull {
         it.pid == pid && it.realUid == Process.myUid() && it.processName == context.packageName
       } ?: return null
     val exit = GameExit.describe(info)

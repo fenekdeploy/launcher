@@ -972,21 +972,25 @@ export function Wardrobe({
   }
 
   if (editing !== null) {
+    const leaveEditor = () => {
+      if (busy) return false;
+      setEditing(null);
+      setProblem(null);
+      setToHeading((n) => n + 1);
+    };
     return (
       <>
         <Screen
           title={s.editor.title}
           headingRef={heading}
+          onBack={leaveEditor}
           back={
             <button
               type="button"
               className={styles.back}
               aria-disabled={busy || undefined}
               onClick={() => {
-                if (busy) return;
-                setEditing(null);
-                setProblem(null);
-                setToHeading((n) => n + 1);
+                leaveEditor();
               }}
             >
               <Icon name="back" size={18} className={styles.mirror} />

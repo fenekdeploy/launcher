@@ -669,6 +669,42 @@
         "hide": "Ascunde",
         "site": "Deschide {domain} în browser",
         "video": "Vezi videoclipul"
+      },
+      "forYou": {
+        "configure": "Personalizează „Pentru tine”",
+        "hide": "Ascunde",
+        "resumeTitle": "Continuă jocul",
+        "resumeLine": "Instalările tale recente",
+        "resumePlay": "Joacă",
+        "resumeMods": "Moduri",
+        "resumeAll": "Toate instalările",
+        "resumeTurnOff": "Nu afișa instalările recente",
+        "modsTitle": "Moduri pentru {loader} {version}",
+        "modsLine": "Alese pentru „{name}”",
+        "packsTitle": "Modpackuri populare",
+        "packsLine": "Instalează și intră direct în joc",
+        "modsOpen": "Deschide",
+        "modsMore": "Mai multe pentru {version}",
+        "modsCatalog": "Deschide catalogul de moduri",
+        "modsTurnOff": "Nu afișa recomandări de moduri",
+        "serversTitle": "Servere pentru {version}",
+        "serversLine": "Intră cu „{name}”",
+        "serversAllTitle": "Servere active",
+        "serversAllLine": "Cu jucători online chiar acum",
+        "serversOpen": "Deschide",
+        "serversMore": "Toate serverele",
+        "serversTurnOff": "Nu afișa servere în „Pentru tine”",
+        "recentShotsTitle": "Capturi de ecran recente: {count, number}",
+        "recentShotsLine": "Din ultimele 14 zile",
+        "recentShotsOpen": "Deschide capturile de ecran",
+        "channelsEmptyTitle": "Canalele tale YouTube și Twitch",
+        "channelsEmptyLine": "Adaugă creatorii preferați sau marchează canalele cu ★ în Noutăți, iar videoclipurile și transmisiunile lor live noi vor apărea aici.",
+        "channelsOpenSettings": "Gestionează canalele",
+        "channelsTurnOff": "Nu afișa canalele tale în „Pentru tine”",
+        "newVersionTitle": "A apărut Minecraft {version}",
+        "newVersionLine": "Mai nou decât versiunile din instalările tale",
+        "newVersionInstall": "Instalează",
+        "tipTurnOff": "Nu afișa sfaturile zilei"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "Creează cont",
       "launcherWaiting": "Finalizează conectarea în fereastra care tocmai s-a deschis.",
       "launcherNick": "Nick",
-      "launcherEmailConfirmed": "E-mail confirmat",
       "launcherEmailNotConfirmed": "E-mail încă neconfirmat",
       "launcherResend": "Retrimite e-mailul",
       "launcherResent": "Ți-am trimis un nou e-mail.",
@@ -782,9 +817,6 @@
       "defaultNote": "Instalările fără un jucător propriu pornesc cu jucătorul marcat. Acum acesta este {name}.",
       "defaultNoneNote": "Niciun jucător nu este marcat. Instalările fără un jucător propriu nu vor porni până nu marchezi unul.",
       "rowActions": "Alte acțiuni: {name}",
-      "checkAccess": "Verifică accesul",
-      "checkAccessHint": "Accesul este oricum verificat la fiecare lansare",
-      "accountSkinHint": "Skinul Microsoft se schimbă pe site-ul Minecraft",
       "removeFromLauncher": "Elimină din Launcher",
       "removeName": "Elimină numele",
       "removeQuestion": "Elimini {name} din Launcher?",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft nu a permis această acțiune pentru contul tău. Dacă este un cont de copil, roagă un adult să o permită din setările familiei.",
           "server": "Serviciile Minecraft au o problemă. Încearcă mai târziu."
         }
-      }
+      },
+      "changeSkin": "Schimbă skinul"
     },
     "phoneSignIn": {
       "title": "Conectare de pe telefon",
@@ -2933,6 +2966,11 @@
         "place": "{dimension}, {position}",
         "seen": "Am înțeles",
         "off": "Dezactivează"
+      },
+      "phoneModNative": {
+        "title": "Un mod nu e compatibil cu Android",
+        "cause": "{modId, select, none {Un mod} other {Modul {modId}}} a încercat să încarce o bibliotecă pentru PC-uri cu Linux ({module}, care are nevoie de {library}), dar aceasta nu există pe Android.",
+        "fix": "Dezactivează sau șterge acest mod — doar autorul lui poate adăuga compatibilitate cu Android."
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "hiddenChannels": "Nu apar",
       "hiddenChannelsHint": "Videoclipurile și transmisiunile acestor canale nu apar în Noutăți.",
       "noMarks": "Nimic deocamdată.",
-      "removeMark": "Elimină {name}"
+      "removeMark": "Elimină {name}",
+      "startTab": "Fila implicită din Noutăți",
+      "startTabHint": "Se deschide de fiecare dată când intri în Noutăți. Dacă fila aleasă este ascunsă, se deschide „Toate”.",
+      "startTabs": {
+        "all": "Toate",
+        "mine": "Pentru tine",
+        "versions": "Versiuni",
+        "news": "Știri",
+        "videos": "Videoclipuri",
+        "shorts": "Shorts",
+        "streams": "Transmisiuni",
+        "last": "Ultima deschisă"
+      },
+      "forYouTitle": "Fila „Pentru tine”",
+      "forYouHint": "Alege ce carduri personalizate apar în „Pentru tine”. Poți ascunde orice card și din meniul său ⋯.",
+      "forYouResume": "Continuă jocul",
+      "forYouResumeHint": "Pornire rapidă pentru ultimele 1–2 instalări în care ai jucat, cu statistici despre timpul de joc.",
+      "forYouMods": "Moduri și modpackuri pentru instalările tale",
+      "forYouModsHint": "Moduri, shadere și modpackuri compatibile cu versiunea jocului și cu mod loaderul tău.",
+      "forYouServers": "Servere pentru versiunea ta",
+      "forYouServersHint": "Servere active din catalog, compatibile cu instalarea selectată.",
+      "forYouChannels": "Canalele și transmisiunile tale",
+      "forYouChannelsHint": "Videoclipuri noi și transmisiuni în direct de pe canalele YouTube și Twitch favorite sau adăugate de tine.",
+      "forYouTip": "Sfatul zilei",
+      "forYouTipHint": "Un scurt sfat zilnic despre funcțiile și comenzile rapide de la tastatură ale Launcherului.",
+      "videoLanguagesTitle": "Limbile videoclipurilor și transmisiunilor",
+      "videoLanguagesHint": "Alege una sau mai multe limbi (cel mult {max, number}) sau folosește limba interfeței.",
+      "videoLangInterface": "Limba interfeței ({language})",
+      "videoLangCustom": "Limbi selectate ({count, number})",
+      "videoLangSearch": "Caută printre limbile disponibile ({count, number})",
+      "videoLangEmpty": "Nu ai selectat nicio limbă — se folosește limba interfeței ({language}).",
+      "videoLangLimit": "Ai selectat numărul maxim de limbi ({max, number}). Elimină una ca să adaugi alta.",
+      "videoLangRemove": "Elimină {name}",
+      "videoLangInterfaceNote": "Videoclipurile și transmisiunile sunt alese automat în limba interfeței ({language})."
     },
     "privacy": {
       "stats": "Statistici anonime",
@@ -4120,7 +4191,8 @@
         "before_mods": "Înainte de actualizarea modurilor",
         "before_nick_move": "Înainte de transferul pe alt nick",
         "before_phone_world": "Înainte de a aduce o lume de pe telefon",
-        "before_sync": "Înainte de a aduce o lume de pe alt dispozitiv"
+        "before_sync": "Înainte de a aduce o lume de pe alt dispozitiv",
+        "before_handoff": "Înainte de transferul găzduirii"
       },
       "size": "{files, plural, one {# fișier} few {# fișiere} other {# de fișiere}} · {total} · nou: {added}",
       "restore": "Restaurează",
@@ -4505,7 +4577,30 @@
         "reviewTableChange": "Diferență",
         "reviewEnglish": "Recenzia noastră este deocamdată în engleză.",
         "reviewContents": "Cuprins",
-        "reviewThingsPlain": "rândurile gri arată jocul fără moduri, pentru comparație"
+        "reviewThingsPlain": "rândurile gri arată jocul fără moduri, pentru comparație",
+        "phoneFail": "Nu a pornit pe telefoane",
+        "phoneFailPartial": "Probleme pe unele telefoane",
+        "phoneFailCheck": "{day}: {game}, {loader} {loaderVersion}, pornirea a eșuat pe {failed} din {phones, plural, one {# telefon} few {# telefoane} other {# de telefoane}} ({reason})",
+        "phoneFailHere": "Această versiune nu a pornit pe telefoanele noastre de test ({reason}). Poți totuși să încerci să o instalezi sau să alegi altă versiune.",
+        "phoneFailPartialHere": "Această versiune nu a pornit pe unele telefoane de test ({reason}) și s-ar putea să nu funcționeze pe acest dispozitiv.",
+        "phoneFailReasons": {
+          "glibc": "bibliotecă Linux pentru PC",
+          "unsatisfied_link": "bibliotecă nativă incompatibilă",
+          "gl_unsupported": "API grafic neacceptat",
+          "mixin_crash": "eroare la încărcarea mixinurilor",
+          "oom": "memorie insuficientă",
+          "native_crash": "eroare fatală în codul nativ",
+          "timeout": "pornire blocată înainte de meniul principal",
+          "other": "eroare fatală la pornire"
+        },
+        "phoneRisk": "Poate să nu funcționeze pe telefon",
+        "phoneRiskFact": "Poate să nu pornească pe telefon: folosește {reasons}.",
+        "phoneRiskHint": "Detectat la scanarea automată a fișierului; încă netestat pe telefon.",
+        "phoneRiskHere": "Această versiune folosește funcții pentru PC ({reasons}) și poate să nu funcționeze pe acest telefon. Încă nu a fost testată pe telefon.",
+        "phoneRiskReasons": {
+          "vulkan_only": "randare Vulkan",
+          "desktop_gui": "ferestre pentru PC"
+        }
       },
       "add": {
         "title": "Adaugă {title} în {name}",
@@ -5612,7 +5707,12 @@
         "keptHint": "Lumea este salvată pe acest computer. Prietenii pot intra în ea cât timp este deschisă în acest Launcher.",
         "moreSettings": "Mai multe setări",
         "modsNote": "Lumea folosește modurile din această instalare, împreună cu setările lor.",
-        "specialNote": "Versiunile speciale sunt ediții neobișnuite de Minecraft, cum ar fi cele de 1 aprilie. Prietenii tăi au nevoie de exact aceeași versiune."
+        "specialNote": "Versiunile speciale sunt ediții neobișnuite de Minecraft, cum ar fi cele de 1 aprilie. Prietenii tăi au nevoie de exact aceeași versiune.",
+        "maxPlayersHigh": "Cu mai mult de 10 jucători, procesorul și memoria calculatorului tău sunt solicitate mai intens.",
+        "viewDistance": "Distanță de redare",
+        "simulationDistance": "Distanță de simulare",
+        "chunks": "{count, plural, one {# chunk} few {# chunkuri} other {# de chunkuri}}",
+        "allowFlight": "Permite zborul (recomandat cu moduri)"
       },
       "code": {
         "label": "Cod sau link de invitație",
@@ -5657,7 +5757,10 @@
         "solo_guest_stayed": "Un prieten eliminat din listă este încă în lume, așa că lumea a fost închisă pentru prieteni.",
         "solo_host_nick": "Prietenii se pot alătura doar unui jucător al cărui nick are între 3 și 16 litere latine, cifre sau caractere „_”.",
         "solo_phone_weak": "Acest telefon este prea lent pentru a găzdui o lume pentru prieteni.",
-        "wake_failed": "Lumea nu s-a deschis. Computerul proprietarului pare să fie oprit sau ocupat. Încearcă mai târziu."
+        "wake_failed": "Lumea nu s-a deschis. Computerul proprietarului pare să fie oprit sau ocupat. Încearcă mai târziu.",
+        "solo_harmful_mods": "Unele moduri din această instalare sunt blocate deoarece sunt dăunătoare.",
+        "handoff_active": "Această lume este în curs de transfer către alt membru. Așteaptă să se încheie transferul sau anulează-l.",
+        "hosting_active": "Lumea este deschisă acum. Închide-o înainte să transferi găzduirea."
       },
       "import": {
         "open": "Importă o lume",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "Cameră ștearsă",
         "deletedKept": "Lumea a fost salvată în fișierul {file} din folderul „Lumi șterse”. Pentru a juca din nou în ea, extrage folderul lumii în folderul saves al oricărei instalări, apoi importă lumea.",
         "openDeleted": "Deschide folderul",
-        "done": "Gata"
+        "done": "Gata",
+        "handoffTitle": "Transferă găzduirea",
+        "handoffHint": "Transferă salvarea lumii și drepturile de gazdă pe computerul altui membru. Rămâi în cameră ca administrator, iar backupul local se păstrează.",
+        "handoffAction": "Transferă",
+        "handoffClose": "Închide mai întâi lumea.",
+        "handoffBusy": "Un transfer al găzduirii este deja în curs."
       },
       "activity": {
         "title": "Ce e nou",
@@ -5980,18 +6088,65 @@
         "offHint": "Modul este dezactivat în Setări. Activează-l și va funcționa de la următoarea pornire a jocului.",
         "turnedOn": "Modul Launcherului este activat. Repornește jocul ca să inviți prieteni.",
         "turnOn": "Activează",
-        "modsTitle": "Prietenii nu pot instala aceste moduri",
-        "modsHint": "Aceste moduri nu sunt în catalogul Launcherului. Adaugă-le prin link în fila „Moduri” sau elimină-le din instalare.",
+        "modsTitle": "Aceste moduri nu se instalează automat la prieteni",
+        "modsHint": "Aceste moduri nu sunt în catalogul Launcherului. Adaugă-le prin link în fila „Moduri”, elimină-le din instalare sau deschide lumea oricum, dacă prietenii au deja aceleași moduri.",
         "showFiles": "Arată fișierele",
         "tag": "Lume pentru un jucător",
         "openWhile": "Deschisă cât timp {owner} joacă",
         "hostLeft": "Gazda a ieșit din lume.",
         "phoneLimit": "Cel mult {count, plural, one {# prieten} few {# prieteni} other {# de prieteni}} simultan: telefonul rulează atât lumea, cât și jocul tău, așa că se încălzește mai tare și bateria se descarcă mai repede.",
         "phoneWeakTitle": "Telefonul nu poate găzdui o lume pentru prieteni",
-        "phoneWeakHint": "Serverul și jocul rulează prea lent împreună pe acest telefon. În schimb, prietenii te pot invita în lumea lor."
+        "phoneWeakHint": "Serverul și jocul rulează prea lent împreună pe acest telefon. În schimb, prietenii te pot invita în lumea lor.",
+        "harmfulTitle": "Aceste moduri sunt blocate ca fiind dăunătoare",
+        "harmfulHint": "Elimină-le din instalare înainte să deschizi lumea pentru prieteni.",
+        "openAnyway": "Deschide oricum"
       },
       "openCount": "Deschisă · {online} din {max}",
-      "playingCount": "{online} din {max}"
+      "playingCount": "{online} din {max}",
+      "unban": "Deblochează",
+      "unbanConfirm": "Deblochezi jucătorul {nick}? Va putea reveni cu o invitație nouă.",
+      "customMods": {
+        "title": "Lumea folosește moduri proprii",
+        "hint": "Alege o instalare Minecraft {version} care are deja aceleași moduri ca gazda.",
+        "pick": "Instalare de pornit",
+        "none": "Nu ai încă o instalare Minecraft {version} pregătită. Mai întâi, creează una cu modurile gazdei."
+      },
+      "handoff": {
+        "title": "Transferă găzduirea",
+        "intro": "Alege membrul camerei care va găzdui această lume pe calculatorul său.",
+        "memberLabel": "Noua gazdă",
+        "noMembers": "Mai întâi, invită cel puțin un prieten în cameră.",
+        "details": "Launcherul va face mai întâi un backup al lumii, apoi va trimite salvarea, setările serverului și modurile direct noii gazde. Vei deveni administratorul camerei, iar noua gazdă va trebui să accepte EULA Minecraft înainte de a deschide lumea. Nu închide Fenek până nu se termină transferul.",
+        "stopFirst": "Lumea este deschisă acum. Începerea transferului o va închide mai întâi pentru toți jucătorii.",
+        "start": "Începe transferul",
+        "stopAndStart": "Închide lumea și transferă",
+        "starting": "Se pregătește…",
+        "betterAction": "Transferă către {nick}",
+        "sourceTitle": "Se transferă găzduirea către {nick}",
+        "sourceTitleUnknown": "Se transferă găzduirea",
+        "targetTitle": "{nick} vrea să-ți transfere găzduirea",
+        "targetTitleUnknown": "Preiei găzduirea acestei lumi",
+        "offerMeta": "{size} · {files, plural, one {# fișier} few {# fișiere} other {# de fișiere}}",
+        "offerHint": "Acceptă pe acest calculator pentru a descărca lumea și a deveni gazda ei. Va trebui să accepți EULA Minecraft înainte de a o deschide. Nu închide Fenek până nu se termină transferul.",
+        "phoneOnly": "Deschide Fenek pe un calculator pentru a accepta această lume și a o găzdui.",
+        "accept": "Acceptă și descarcă",
+        "accepting": "Se acceptă…",
+        "decline": "Refuză",
+        "progress": "{done} din {total} · {files, number} din {totalFiles, number}",
+        "doneSource": "Găzduirea a fost transferată. Acum ești administratorul camerei, iar backupul local a fost păstrat.",
+        "doneTarget": "Acum ești gazda acestei lumi. Acceptă EULA Minecraft și deschide lumea când ești gata.",
+        "failed": "Transferul nu s-a încheiat. Lumea a rămas la proprietarul actual.",
+        "expired": "Oferta de transfer a expirat înainte să fie acceptată.",
+        "phases": {
+          "preparing": "Se face un backup al lumii și se pregătește transferul…",
+          "waiting": "Se așteaptă ca noua gazdă să accepte transferul pe calculatorul său…",
+          "sending": "Se trimit fișierele lumii…",
+          "receiving": "Se descarcă și se verifică fișierele lumii…",
+          "committing": "Se transferă drepturile de proprietar al camerei…",
+          "done": "Transfer încheiat.",
+          "failed": "Transfer eșuat."
+        }
+      }
     },
     "advancements": {
       "title": "Realizări",
@@ -6356,7 +6511,9 @@
         "timelineReview": "Verificare de către moderator",
         "timelineReviewNote": "De obicei, în cel mult o zi",
         "timelineLive": "În catalog",
-        "timelineLiveNote": "Jucătorii vor găsi serverul în catalog"
+        "timelineLiveNote": "Jucătorii vor găsi serverul în catalog",
+        "addLang": "Adaugă o limbă",
+        "done": "Gata"
       },
       "mine": {
         "title": "Serverele mele",
@@ -8801,7 +8958,22 @@
       "signOutShared": "Comun sau de la școală",
       "signOutSharedPhone": "Telefonul altcuiva",
       "signOutSharedHint": "Îl vom uita, ca nimeni să nu vă poată recupera contul de pe el",
-      "askStop": "Oprește, nu sunt eu"
+      "askStop": "Oprește, nu sunt eu",
+      "totp": "Autentificare în doi pași",
+      "totpOff": "Dezactivată",
+      "totpOn": "Activată · {count, plural, one {# cod de rezervă rămas} few {# coduri de rezervă rămase} other {# de coduri de rezervă rămase}}",
+      "passkeys": "Chei de acces",
+      "passkeysNone": "Niciuna",
+      "passkeysCount": "{count, plural, one {# cheie de acces} few {# chei de acces} other {# de chei de acces}}",
+      "google": "Google",
+      "googleOff": "Neconectat",
+      "setUp": "Activează",
+      "manage": "Configurează",
+      "connect": "Conectează",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "Nu mai afișa"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "Conectarea la cloud nu a reușit: autentificarea a fost refuzată.",
     "The cloud didn’t finish signing you in.": "Serviciul cloud nu a finalizat autentificarea.",
     "This build of the launcher can’t connect this cloud.": "Această versiune a Launcherului nu se poate conecta la acest serviciu cloud.",
-    "Sync doesn’t know this world.": "Sincronizarea nu recunoaște această lume."
+    "Sync doesn’t know this world.": "Sincronizarea nu recunoaște această lume.",
+    "Video languages must be up to 8 unique known language tags.": "Poți alege cel mult 8 limbi recunoscute pentru videoclipuri, fără repetări.",
+    "A world’s view distance must be between 4 and 16 chunks.": "Distanța de randare a Lumii trebuie să fie între 4 și 16 chunkuri.",
+    "Choose one of your installations with the host’s mods to join this world.": "Alege una dintre instalările tale care are modurile gazdei ca să intri în această lume.",
+    "Choose one of your own installations.": "Alege una dintre instalările tale.",
+    "Finish installing that installation before playing.": "Așteaptă să se termine descărcarea acestei instalări înainte să joci.",
+    "Simulation distance must be between 4 and 12 chunks.": "Distanța de simulare trebuie să fie între 4 și 12 chunkuri.",
+    "That installation uses a different Minecraft version than the world.": "Acea instalare folosește o altă versiune de Minecraft decât cea a lumii.",
+    "A downloaded world file is incomplete.": "Un fișier descărcat al Lumii este incomplet.",
+    "A downloaded world file is missing.": "Lipsește unul dintre fișierele descărcate ale Lumii.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "Nu s-a putut realiza conexiunea cu gazda actuală. Asigură-te că ambele Launchere sunt deschise.",
+    "Couldn’t prepare the list of files for handing off the world.": "Nu s-a putut pregăti lista de fișiere pentru transferul lumii.",
+    "Couldn’t save the world files on this computer.": "Nu s-au putut salva fișierele lumii pe acest computer.",
+    "Couldn’t save the world.": "Nu s-a putut salva lumea.",
+    "Host handoff isn’t available on a phone.": "Nu poți transfera găzduirea pe telefon.",
+    "Invalid host handoff endpoint.": "Adresa pentru transferul găzduirii este incorectă.",
+    "Only worlds hosted by the launcher can be handed off.": "Poți transfera găzduirea doar pentru lumile pornite prin Launcher.",
+    "Reading the world folder": "Citirea folderului lumii",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Conexiunea cu gazda s-a întrerupt în timpul transferului lumii. Apasă din nou pe „Acceptă și descarcă” pentru a continua.",
+    "The current host didn’t recognize this transfer.": "Gazda actuală nu a recunoscut acest transfer.",
+    "The current host refused the world handoff.": "Gazda actuală a refuzat transferul lumii.",
+    "The transferred world files failed verification.": "Fișierele lumii transferate nu au trecut verificarea integrității.",
+    "The world handoff contains an invalid file entry.": "Lista de fișiere pentru transferul lumii conține o intrare nevalidă.",
+    "The world handoff manifest does not match what the room promised.": "Lista de fișiere pentru transfer nu corespunde cu cea anunțată de cameră.",
+    "The world handoff size does not match its files.": "Dimensiunea transferului lumii nu corespunde cu dimensiunea fișierelor sale.",
+    "The world handoff was cancelled.": "Transferul lumii a fost anulat.",
+    "This world handoff uses an unsupported format.": "Acest transfer al lumii folosește un format neacceptat."
   }
 }

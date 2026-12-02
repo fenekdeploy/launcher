@@ -1,6 +1,7 @@
 // Cape constructor ("By parts") for the Create tab: edits cloth pattern,
 // banner layers, emblem, border, shading, and colours with live previews and Undo/Redo.
 import { type CSSProperties, useEffect, useId, useState } from 'react';
+import { usePhoneBack } from '../../app/useBackCloses';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { Segmented } from '../../components/Segmented';
@@ -117,6 +118,7 @@ export function CapeParts({
   embedded?: boolean;
 }) {
   const kit = useCreateKit();
+  usePhoneBack(!embedded, onBack, 'subscreen');
   const c = kit.texts.create;
   const capeKit = kit.cape ?? null;
   const [section, setSection] = useState<CapeSection>('cloth');

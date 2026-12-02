@@ -65,6 +65,8 @@ pub enum Reason {
     /// A world just before its version from another of the player's devices
     /// replaced it.
     BeforeSync,
+    /// A hosted world just before hosting custody was handed off to another room member.
+    BeforeHandoff,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

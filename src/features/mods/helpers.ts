@@ -194,6 +194,31 @@ export function pcOnlyNames(platforms: readonly string[]): string {
   );
 }
 
+/** High-precision static bytecode risks surfaced as a soft hint only on unverified versions. */
+export function userFacingPhoneRisks(
+  version: Pick<ModsVersion, 'phone' | 'pcOnly' | 'phoneFail' | 'phoneRisks'>,
+): ('vulkan_only' | 'desktop_gui')[] {
+  if (
+    version.phone.length > 0 ||
+    version.pcOnly.length > 0 ||
+    (version.phoneFail?.length ?? 0) > 0
+  ) {
+    return [];
+  }
+  return (version.phoneRisks ?? []).filter(
+    (risk): risk is 'vulkan_only' | 'desktop_gui' =>
+      risk === 'vulkan_only' || risk === 'desktop_gui',
+  );
+}
+
+/** High-precision bytecode risk words joined into a human-readable list. */
+export function phoneRiskNames(risks: readonly ('vulkan_only' | 'desktop_gui')[]): string {
+  const names = strings.mods.project.phoneRiskReasons;
+  return new Intl.ListFormat(numberLocale(), { type: 'conjunction' }).format(
+    risks.map((risk) => names[risk]),
+  );
+}
+
 export function describeProblem(problem: ModsSetProblem): string {
   const t = strings.mods.problems;
   const names = t.names as Record<string, string | undefined>;

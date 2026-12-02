@@ -8,7 +8,7 @@ import type {
   MonitorServer,
   ServerTag,
 } from '../../../lib/contracts';
-import { numberLocale } from '../../../lib/strings';
+import { LANGUAGES, numberLocale } from '../../../lib/strings';
 
 /** The menu in its order, each with its picture; the same keys as the core's. */
 export const CATEGORIES: readonly { key: MonitorCategoryKey; icon: IconName }[] = [
@@ -28,7 +28,9 @@ export const CATEGORIES: readonly { key: MonitorCategoryKey; icon: IconName }[] 
 ];
 
 export const SORTS = ['online', 'votes', 'new', 'uptime'] as const;
-export const LANGS = ['ru', 'en', 'ar'] as const;
+export const LANGS: readonly string[] = LANGUAGES.map((l) => l.tag);
+/** Languages a server takes at most; the core's MAX_LANGS. */
+export const MAX_LANGS = 8;
 /** The search box takes at most this many characters; the core's MAX_SEARCH. */
 export const SEARCH_MAX_LENGTH = 64;
 /** Servers on a page; the core's PER_PAGE. */
@@ -272,7 +274,7 @@ export function fieldsProblem(
   const from = releases.indexOf(fields.from);
   const to = releases.indexOf(fields.to);
   if (from !== -1 && to !== -1 && from < to) return 'from';
-  if (fields.langs.length === 0) return 'langs';
+  if (fields.langs.length === 0 || fields.langs.length > MAX_LANGS) return 'langs';
   if (fields.tags.length > MAX_TAGS) return 'tags';
   return null;
 }

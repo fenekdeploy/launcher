@@ -1327,6 +1327,7 @@ export interface LauncherAccountView {
 /** How the launcher account gets back in without its email: what the account
  * service keeps for it, never an address in full. */
 export interface AccountSafetyView {
+  hasPassword: boolean;
   /** A grown-up's email for recovery, masked (`m•••@mail.ru`). */
   adultEmail: {
     masked: string;
@@ -1340,6 +1341,27 @@ export interface AccountSafetyView {
   devices: AccountDevice[];
   /** A recovery from a known device waiting to finish, which the owner can stop. */
   recovery: AccountRecoveryAsk | null;
+  /** Two-factor authenticator app state. */
+  totp: {
+    enabled: boolean;
+    added: string | null;
+    backupCodesLeft: number;
+  };
+  /** Registered passkeys. */
+  passkeys: {
+    id: string;
+    name: string;
+    synced: boolean;
+    created: string | null;
+    lastUsed: string | null;
+  }[];
+  /** Connected third-party sign-in providers. */
+  social: {
+    provider: string;
+    maskedEmail: string;
+    linked: string | null;
+    lastUsed: string | null;
+  }[];
 }
 
 export interface AccountDevice {
@@ -3287,7 +3309,8 @@ export type BackupReason =
   | 'while_playing'
   | 'before_nick_move'
   | 'before_phone_world'
-  | 'before_sync';
+  | 'before_sync'
+  | 'before_handoff';
 
 export interface BackupInfo {
   id: string;
@@ -4365,10 +4388,17 @@ export interface ModsVersion {
   source: ModsSource | null;
   /** The phone lab's checks of this very version, the newest first. */
   phone: ModsPhoneCheck[];
+  /** Confirmed single-mod failures of this very version on the lab's phones (Layer 2). */
+  phoneFail?: ModsPhoneFailCheck[];
+  /** Soft Android bytecode risk words from `.class` scanning (Layer 3). */
+  phoneRisks?: ModsPhoneRisk[];
   /** The computers whose native libraries its files carry, when none is for a phone: it
    * will not start on one (stage 7). Empty: nothing found. */
   pcOnly: ('windows' | 'macos' | 'linux')[];
 }
+
+/** Soft Android bytecode risk flags detected statically from `.class` constant pools. */
+export type ModsPhoneRisk = 'vulkan_only' | 'desktop_gui' | 'desktop_gl' | 'runtime_native_dl';
 
 /** A version went into a world over a loader on the lab's phones. */
 export interface ModsPhoneCheck {
@@ -4377,6 +4407,31 @@ export interface ModsPhoneCheck {
   loaderVersion: string;
   phones: number;
   passed: number;
+  /** Seconds since 1970. */
+  at: number;
+}
+
+/** Fixed failure reason words reported by the phone lab. */
+export type ModsPhoneFailReason =
+  | 'glibc'
+  | 'unsatisfied_link'
+  | 'gl_unsupported'
+  | 'mixin_crash'
+  | 'oom'
+  | 'native_crash'
+  | 'timeout'
+  | 'other';
+
+/** A version failed alone on one or more lab phones despite a passing baseline. */
+export interface ModsPhoneFailCheck {
+  game: string;
+  loader: string;
+  loaderVersion: string;
+  phones: number;
+  passed: number;
+  failed: number;
+  reason: ModsPhoneFailReason;
+  failedSlots: string[];
   /** Seconds since 1970. */
   at: number;
 }
@@ -5288,8 +5343,10 @@ export interface FeedUpdatesCard {
 
 // ---- The start page feed ----------------------------------------------
 
-/** The language of the feed's videos and streams: the interface's, or one of these. */
-export type VideoLanguage = 'ui' | 'en' | 'ru' | 'ar';
+/** A tab of the feed. */
+export type FeedTab = 'all' | 'mine' | 'versions' | 'news' | 'videos' | 'shorts' | 'streams';
+/** Which tab opens first when entering the feed. */
+export type FeedStartTab = FeedTab | 'last';
 /** Where a video or stream plays. */
 export type PlayerMode = 'window' | 'browser';
 /** A part of the feed the player can hide. */
@@ -5298,9 +5355,14 @@ export type FeedBlock = 'versions' | 'news' | 'videos' | 'streams';
 export interface FeedSettings {
   /** False hides the Feed tab; the launcher then asks the feed for nothing. */
   enabled: boolean;
+  /** Which tab opens first when entering Feed (`all` by default, or `last`). */
+  startTab: FeedStartTab;
+  /** Last tab opened in Feed (used when `startTab` is `last`). */
+  lastTab: FeedTab;
   /** Snapshots, pre-releases and release candidates. */
   snapshots: boolean;
-  videoLanguage: VideoLanguage;
+  /** Selected video and stream languages (empty = interface language; max 8 catalog tags). */
+  videoLanguages: string[];
   /** YouTube Shorts among the videos. */
   shorts: boolean;
   /** Patch notes and news machine-translated into the interface language. */
@@ -5317,16 +5379,26 @@ export interface FeedSettings {
   friendsSignIn: boolean;
   /** A card when a world the player plays has had no backup for a while. */
   worldBackups: boolean;
-  /** Now and then, a screenshot the player took a month or a year ago. */
+  /** Now and then, a screenshot the player took a month or a year ago (or recent shots). */
   memories: boolean;
   /** Minecraft events coming up and outages of the services a player needs. */
   alerts: boolean;
   /** Early in a week, how the week before went (counted on this computer). */
   week: boolean;
+  /** "Continue playing" recent installations card on For you. */
+  forYouResume: boolean;
+  /** Compatible mods, shaders and packs card on For you. */
+  forYouMods: boolean;
+  /** Live servers matching the player's version on For you. */
+  forYouServers: boolean;
+  /** Videos and live streams from favourite and added channels on For you. */
+  forYouChannels: boolean;
+  /** Tip of the day card on For you. */
+  forYouTip: boolean;
 }
 
-/** The feed's languages. */
-export type FeedLang = 'en' | 'ru' | 'ar';
+/** A feed language tag from the launcher's catalog. */
+export type FeedLang = string;
 export type VersionKind = 'release' | 'snapshot' | 'pre' | 'rc';
 
 /** A patch note (`j-…`) or a news article (`n-…`), as a card. */
@@ -5626,8 +5698,8 @@ export interface MonitorQuery {
   category: MonitorCategoryKey;
   /** A release the server must let in; empty is any. */
   version: string;
-  /** A language tag; empty is any. */
-  lang: '' | 'en' | 'ru' | 'ar';
+  /** A launcher catalog language tag; empty is any. */
+  lang: string;
   /** true: only servers that want a Microsoft sign-in; false: only those that let any name in. */
   licensed: boolean | null;
   online: boolean;
@@ -5883,7 +5955,7 @@ export interface MonitorForm {
   text?: string;
   from?: string;
   to?: string;
-  langs?: ('en' | 'ru' | 'ar')[];
+  langs?: string[];
   tags?: ServerTag[];
   modded?: boolean;
 }
@@ -5934,7 +6006,7 @@ export interface MyServer {
   text: string;
   oldest: string;
   newest: string;
-  langs: ('en' | 'ru' | 'ar')[];
+  langs: string[];
   tags: ServerTag[];
   modded: boolean;
   icon: string | null;
@@ -6197,6 +6269,8 @@ export type WorldsProblem =
   | 'room_full'
   | 'already_connected'
   | 'device'
+  | 'handoff_active'
+  | 'hosting_active'
   | 'refused'
   | 'solo_bind'
   | 'solo_world_changed'
@@ -6208,6 +6282,7 @@ export type WorldsProblem =
   | 'solo_no_world'
   | 'solo_mod_off'
   | 'solo_not_in_catalog'
+  | 'solo_harmful_mods'
   | 'solo_guest_stayed'
   | 'solo_host_nick'
   | 'solo_phone_weak'
@@ -6236,6 +6311,8 @@ export const WORLDS_PROBLEMS: readonly WorldsProblem[] = [
   'room_full',
   'already_connected',
   'device',
+  'handoff_active',
+  'hosting_active',
   'refused',
   'solo_bind',
   'solo_world_changed',
@@ -6247,6 +6324,7 @@ export const WORLDS_PROBLEMS: readonly WorldsProblem[] = [
   'solo_no_world',
   'solo_mod_off',
   'solo_not_in_catalog',
+  'solo_harmful_mods',
   'solo_guest_stayed',
   'solo_host_nick',
   'solo_phone_weak',
@@ -6295,6 +6373,43 @@ export interface WorldsRoom {
   waking?: boolean;
   /** The host's launcher shows the room's FTB Quests to members; older services do not say. */
   questsShared?: boolean;
+  /** Single-player room opened with uncatalogued mods guests bring themselves. */
+  customMods?: boolean;
+  /** Active stopped-world host handoff, visible only to the source and target accounts. */
+  handoff?: WorldsHandoffSummary | null;
+}
+
+export interface WorldsHandoffSummary {
+  id: string;
+  sourceAccount: string;
+  sourceNick: string;
+  targetAccount: string;
+  targetNick: string;
+  expectedRevision: number;
+  manifestSha256: string;
+  totalBytes: number;
+  fileCount: number;
+  state: 'offered' | 'accepted';
+  until: number;
+  giverEndpoint: string;
+  takerEndpoint?: string | null;
+}
+
+export type WorldsHandoffRole = 'source' | 'target';
+
+export type WorldsHandoffPhase =
+  'preparing' | 'waiting' | 'sending' | 'receiving' | 'committing' | 'done' | 'failed';
+
+export interface WorldsHandoffStatus {
+  room: string;
+  handoffId: string | null;
+  role: WorldsHandoffRole;
+  phase: WorldsHandoffPhase;
+  bytes: number;
+  totalBytes: number;
+  files: number;
+  totalFiles: number;
+  error?: string | null;
 }
 
 export type WorldsRoomKind = 'world' | 'single';
@@ -6322,6 +6437,8 @@ export interface WorldsSolo {
   /** Mod jars friends could not install, by name: the catalog lacks them (at most 30, then
    * `…`). */
   notInCatalog: string[];
+  /** Mod jars the catalog blocks as harmful (cannot be opened even manually). */
+  harmfulMods?: string[];
   /** Friends at once this device lets in: 8 on a computer (the mod's), fewer on a phone by
    * its tier, 0 on a phone too weak to host (stage 15). */
   limit: number;
@@ -6435,6 +6552,12 @@ export interface WorldsSettings {
   hardcore: boolean;
   pvp: boolean;
   maxPlayers: number;
+  /** Server view distance in chunks (4–16); absent when default (10). */
+  viewDistance?: number;
+  /** Server simulation distance in chunks (4–12); absent when default (10). */
+  simulationDistance?: number;
+  /** Whether players may fly without being kicked; absent when auto (on for modded). */
+  allowFlight?: boolean;
   /** "Keep the world open"; absent when off. */
   keepOpen?: boolean;
   /** The mod sandbox for its server; absent when off. */
@@ -6461,6 +6584,9 @@ export interface WorldsSettingsChange {
   gameMode: WorldsGameMode;
   pvp: boolean;
   maxPlayers: number;
+  viewDistance?: number | null;
+  simulationDistance?: number | null;
+  allowFlight?: boolean | null;
   keepOpen: boolean;
   sandbox: boolean;
 }
@@ -6747,6 +6873,8 @@ export interface WorldsState {
   maintenance: boolean;
   /** The game that runs now, for "Invite friends"; null while none runs. */
   solo?: WorldsSolo | null;
+  /** Active or recently finished stopped-world host handoff on this computer. */
+  handoff?: WorldsHandoffStatus | null;
 }
 
 /** Where one of our relays stands: never its address. */

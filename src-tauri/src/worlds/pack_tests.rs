@@ -1192,3 +1192,74 @@ async fn a_source_swapped_after_the_build_is_not_copied() {
         assert!(!s.root.world_pack_dir(world.id).join(sha256).exists());
     }
 }
+
+#[tokio::test]
+async fn solo_skips_uncatalogued_client_and_server_mods_and_reads_mods_toml() {
+    let s = setup();
+    let client_hud = fabric_jar("my-hud", Some("client"));
+    let server_util = fabric_jar("my-server-util", Some("server"));
+    let forge_client = zip_of(&[(
+        "META-INF/neoforge.mods.toml",
+        b"modLoader=\"javafml\"\nclientSideOnly = true # pure client\n[[mods]]\nmodId=\"hud\"\n",
+    )]);
+    let forge_both = zip_of(&[(
+        "META-INF/mods.toml",
+        b"modLoader=\"javafml\"\n[[mods]]\nmodId=\"content\"\nclientSideOnly = true\n",
+    )]);
+    put(&s.game.join("mods/my-hud.jar"), &client_hud);
+    put(&s.game.join("mods/my-server-util.jar"), &server_util);
+    put(&s.game.join("mods/forge-hud.jar"), &forge_client);
+
+    // Uncatalogued client-only (Fabric + NeoForge top-level clientSideOnly) and
+    // server-only mods do not block Solo.
+    let check = solo_check(&s.catalog, &HashSet::new(), &s.game)
+        .await
+        .unwrap();
+    assert!(check.harmful.is_empty());
+    assert!(check.uncatalogued.is_empty(), "{check:?}");
+
+    // Harmful client-only mod is STILL blocked.
+    let harmful: HashSet<String> = [sha1_of(&client_hud)].into();
+    let bad = solo_check(&s.catalog, &harmful, &s.game).await.unwrap();
+    assert_eq!(bad.harmful, ["my-hud.jar"]);
+    assert_eq!(
+        solo_harmful(&harmful, &s.game).await.unwrap(),
+        ["my-hud.jar"]
+    );
+
+    // `clientSideOnly = true` under [[mods]] (not top-level) is NOT treated as
+    // client-only, so it is flagged as uncatalogued.
+    put(&s.game.join("mods/forge-content.jar"), &forge_both);
+    let check2 = solo_check(&s.catalog, &HashSet::new(), &s.game)
+        .await
+        .unwrap();
+    assert_eq!(check2.uncatalogued, ["forge-content.jar"]);
+    fs::remove_file(s.game.join("mods/forge-content.jar")).unwrap();
+
+    // build_solo drops uncatalogued client/server jars and keeps catalogued ones.
+    let built = build_solo(&s.catalog, &HashSet::new(), &s.game, &fabric())
+        .await
+        .unwrap()
+        .expect("catalogued client mods remain");
+    assert!(
+        built
+            .pack
+            .files
+            .iter()
+            .all(|f| !f.path.ends_with("my-hud.jar") && !f.path.ends_with("forge-hud.jar"))
+    );
+
+    // When only uncatalogued client-only/server-only mods exist, build_solo
+    // returns None (no room pack needed).
+    let dir = tempfile::tempdir().unwrap();
+    let game = dir.path().join("game");
+    put(&game.join("mods/my-hud.jar"), &client_hud);
+    put(&game.join("mods/my-server-util.jar"), &server_util);
+    put(&game.join("mods/forge-hud.jar"), &forge_client);
+    assert!(
+        build_solo(&s.catalog, &HashSet::new(), &game, &fabric())
+            .await
+            .unwrap()
+            .is_none()
+    );
+}

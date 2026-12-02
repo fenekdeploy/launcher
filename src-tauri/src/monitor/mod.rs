@@ -50,8 +50,8 @@ pub const CATEGORIES: [(&str, &[&str]); 13] = [
     ("economy", &["economy"]),
 ];
 pub const SORTS: [&str; 4] = ["online", "votes", "new", "uptime"];
-/// Languages a server can say it speaks.
-pub const LANGS: [&str; 3] = ["en", "ru", "ar"];
+/// At most this many launcher catalog languages a server listing can name.
+pub const MAX_LANGS: usize = 8;
 pub const PER_PAGE: usize = 30;
 pub const MAX_PAGES: u32 = 50;
 /// Characters a search holds at most.
@@ -61,8 +61,12 @@ pub const ADS_ON_TOP: usize = 2;
 const MAX_PAGE_BYTES: usize = 512 * 1024;
 const MAX_SERVER_BYTES: usize = 64 * 1024;
 const MAX_MENU_BYTES: usize = 16 * 1024;
-const MAX_LANGS: usize = 3;
 pub(crate) const MAX_TAGS: usize = 3;
+
+/// Whether `lang` is an exact launcher catalog language tag.
+pub fn is_known_lang(lang: &str) -> bool {
+    !lang.is_empty() && crate::i18n::tag(lang) == lang
+}
 const MAX_VERSIONS: usize = 300;
 const MAX_HOURS: usize = 48;
 const MAX_COUNT: i64 = 10_000_000;
@@ -113,7 +117,7 @@ impl MonitorQuery {
         if !self.version.is_empty() && !ads::version_id(&self.version) {
             return bad;
         }
-        if !self.lang.is_empty() && !LANGS.contains(&self.lang.as_str()) {
+        if !self.lang.is_empty() && !is_known_lang(&self.lang) {
             return bad;
         }
         let sort = if self.sort.is_empty() {
@@ -333,6 +337,18 @@ fn keys(value: Option<&Value>, known: &[&str], max: usize) -> Option<Vec<String>
     Some(out)
 }
 
+/// Up to `max` known launcher catalog language tags, each once; unknown ones are left out.
+pub(crate) fn lang_keys(value: Option<&Value>, max: usize) -> Option<Vec<String>> {
+    let mut out: Vec<String> = Vec::new();
+    for item in value?.as_array()?.iter().take(max * 4) {
+        let key = item.as_str()?;
+        if is_known_lang(key) && !out.iter().any(|k| k == key) && out.len() < max {
+            out.push(key.to_owned());
+        }
+    }
+    Some(out)
+}
+
 pub(crate) fn listing_id(id: &str) -> bool {
     !id.is_empty() && id.len() <= 12 && id.bytes().all(|b| b.is_ascii_digit()) && id != "0"
 }
@@ -370,7 +386,7 @@ pub fn server(value: &Value) -> Option<(MonitorServer, Pictures)> {
             address: address.to_owned(),
             oldest: oldest.to_owned(),
             newest: newest.to_owned(),
-            langs: keys(value.get("langs"), &LANGS, MAX_LANGS)?,
+            langs: lang_keys(value.get("langs"), MAX_LANGS)?,
             tags: keys(value.get("tags"), &ads::TAGS, MAX_TAGS)?,
             modded: value.get("modded")?.as_bool()?,
             verified: value.get("verified")?.as_bool()?,

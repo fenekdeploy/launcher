@@ -669,6 +669,42 @@
         "hide": "چھپائیں",
         "site": "{domain} آپ کے براؤزر میں کھلے گا",
         "video": "ویڈیو دیکھیں"
+      },
+      "forYou": {
+        "configure": "”آپ کے لیے“ کی ترتیب",
+        "hide": "چھپائیں",
+        "resumeTitle": "کھیل جاری رکھیں",
+        "resumeLine": "آپ کی حالیہ انسٹالیشنز",
+        "resumePlay": "کھیلیں",
+        "resumeMods": "موڈز",
+        "resumeAll": "تمام انسٹالیشنز",
+        "resumeTurnOff": "حالیہ انسٹالیشنز نہ دکھائیں",
+        "modsTitle": "{loader} {version} کے لیے موڈز",
+        "modsLine": "”{name}“ کے لیے منتخب کردہ",
+        "packsTitle": "مقبول موڈ پیک",
+        "packsLine": "انسٹال کریں اور فوراً کھیلیں",
+        "modsOpen": "کھولیں",
+        "modsMore": "{version} کے لیے مزید",
+        "modsCatalog": "موڈ کیٹلاگ کھولیں",
+        "modsTurnOff": "موڈز کی تجاویز نہ دکھائیں",
+        "serversTitle": "{version} کے لیے سرورز",
+        "serversLine": "”{name}“ سے شامل ہوں",
+        "serversAllTitle": "فعال سرورز",
+        "serversAllLine": "کھلاڑی ابھی آن لائن ہیں",
+        "serversOpen": "کھولیں",
+        "serversMore": "تمام سرورز",
+        "serversTurnOff": "”آپ کے لیے“ میں سرورز نہ دکھائیں",
+        "recentShotsTitle": "حالیہ اسکرین شاٹس: {count, number}",
+        "recentShotsLine": "پچھلے 14 دنوں کے",
+        "recentShotsOpen": "اسکرین شاٹس کھولیں",
+        "channelsEmptyTitle": "آپ کے YouTube اور Twitch چینلز",
+        "channelsEmptyLine": "اپنے پسندیدہ تخلیق کار شامل کریں یا فیڈ میں چینلز پر ★ لگائیں — ان کی نئی ویڈیوز اور لائیو اسٹریمز یہاں نظر آئیں گی۔",
+        "channelsOpenSettings": "چینلز کی ترتیب",
+        "channelsTurnOff": "”آپ کے لیے“ میں اپنے چینلز نہ دکھائیں",
+        "newVersionTitle": "Minecraft {version} آ گیا",
+        "newVersionLine": "آپ کی موجودہ انسٹالیشنز سے نیا ورژن",
+        "newVersionInstall": "انسٹال کریں",
+        "tipTurnOff": "روزانہ کی تجاویز نہ دکھائیں"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "اکاؤنٹ بنائیں",
       "launcherWaiting": "ابھی کھلنے والی ونڈو میں سائن اِن مکمل کریں۔",
       "launcherNick": "نک نیم",
-      "launcherEmailConfirmed": "ای میل کی تصدیق ہو گئی",
       "launcherEmailNotConfirmed": "ای میل کی تصدیق باقی ہے",
       "launcherResend": "ای میل دوبارہ بھیجیں",
       "launcherResent": "ہم نے نئی ای میل بھیج دی ہے۔",
@@ -782,9 +817,6 @@
       "defaultNote": "جن انسٹالیشنز کے لیے الگ کھلاڑی منتخب نہیں، وہ نشان زدہ کھلاڑی کے نام سے چلیں گی، جو ابھی {name} ہے۔",
       "defaultNoneNote": "کوئی کھلاڑی نشان زد نہیں۔ جن انسٹالیشنز کے لیے الگ کھلاڑی منتخب نہیں، وہ تب تک نہیں چلیں گی جب تک آپ کسی کھلاڑی کو نشان زد نہ کریں۔",
       "rowActions": "مزید اختیارات: {name}",
-      "checkAccess": "رسائی چیک کریں",
-      "checkAccessHint": "ویسے بھی ہر بار گیم چلاتے وقت رسائی چیک ہوتی ہے",
-      "accountSkinHint": "Microsoft اکاؤنٹ کی اسکن Minecraft کی ویب سائٹ پر بدلیں",
       "removeFromLauncher": "لانچر سے ہٹائیں",
       "removeName": "نام ہٹائیں",
       "removeQuestion": "{name} کو لانچر سے ہٹائیں؟",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft نے آپ کے اکاؤنٹ کو اس کی اجازت نہیں دی۔ اگر یہ بچے کا اکاؤنٹ ہے تو کسی بڑے سے کہیں کہ خاندان کی ترتیبات میں اس کی اجازت دیں۔",
           "server": "Minecraft کی سروسز میں مسئلہ ہے۔ بعد میں دوبارہ کوشش کریں۔"
         }
-      }
+      },
+      "changeSkin": "اسکن بدلیں"
     },
     "phoneSignIn": {
       "title": "اپنے فون سے سائن ان کریں",
@@ -2933,6 +2966,11 @@
         "place": "{dimension}, {position}",
         "seen": "سمجھ گیا",
         "off": "بند کریں"
+      },
+      "phoneModNative": {
+        "title": "ایک موڈ Android پر نہیں چل سکتا",
+        "cause": "{modId, select, none {ایک موڈ} other {موڈ {modId}}} نے ڈیسک ٹاپ Linux کی لائبریری لوڈ کرنے کی کوشش کی ({module} کو {library} درکار ہے)، جو Android میں موجود نہیں ہے۔",
+        "fix": "یہ موڈ بند کر دیں یا ہٹا دیں — صرف اس کا بنانے والا ہی اسے Android پر چلنے کے قابل بنا سکتا ہے۔"
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "hiddenChannels": "نہیں دکھائے جاتے",
       "hiddenChannelsHint": "ان چینلز کی ویڈیوز اور اسٹریمز فیڈ میں نہیں دکھائی دیتیں۔",
       "noMarks": "ابھی کوئی نہیں۔",
-      "removeMark": "{name} ہٹائیں"
+      "removeMark": "{name} ہٹائیں",
+      "startTab": "فیڈ کا ڈیفالٹ ٹیب",
+      "startTabHint": "فیڈ کھولنے پر ہر بار یہی ٹیب کھلے گا۔ اگر یہ ٹیب چھپا ہوا ہو تو اس کی جگہ «سب» کھلے گا۔",
+      "startTabs": {
+        "all": "سب",
+        "mine": "آپ کے لیے",
+        "versions": "ورژنز",
+        "news": "خبریں",
+        "videos": "ویڈیوز",
+        "shorts": "Shorts",
+        "streams": "اسٹریمز",
+        "last": "آخری کھولا گیا"
+      },
+      "forYouTitle": "«آپ کے لیے» ٹیب",
+      "forYouHint": "چنیں کہ «آپ کے لیے» ٹیب میں کون سے ذاتی کارڈ دکھائے جائیں۔ کسی بھی کارڈ کو اس کے ⋯ مینو سے بھی چھپایا جا سکتا ہے۔",
+      "forYouResume": "کھیل جاری رکھیں",
+      "forYouResumeHint": "حال ہی میں کھیلی گئی 1–2 انسٹالیشنز فوراً چلائیں اور کھیلنے کا وقت دیکھیں۔",
+      "forYouMods": "آپ کی انسٹالیشنز کے لیے موڈز اور موڈ پیک",
+      "forYouModsHint": "آپ کے گیم ورژن اور موڈ لوڈر کے ساتھ چلنے والے موڈز، شیڈرز اور موڈ پیک۔",
+      "forYouServers": "آپ کے ورژن کے لیے سرورز",
+      "forYouServersHint": "سرورز کی فہرست سے فعال سرورز جو آپ کی منتخب انسٹالیشن کے ساتھ چلتے ہیں۔",
+      "forYouChannels": "آپ کے چینلز اور اسٹریمز",
+      "forYouChannelsHint": "آپ کے پسندیدہ اور شامل کیے گئے YouTube اور Twitch چینلز کی نئی ویڈیوز اور لائیو اسٹریمز۔",
+      "forYouTip": "آج کا مشورہ",
+      "forYouTipHint": "لانچر کی خصوصیات اور کی بورڈ شارٹ کٹس کے بارے میں روزانہ ایک مختصر مشورہ۔",
+      "videoLanguagesTitle": "ویڈیوز اور اسٹریمز کی زبانیں",
+      "videoLanguagesHint": "ایک یا زیادہ زبانیں چنیں (زیادہ سے زیادہ {max, number})، یا انٹرفیس کی زبان ہی رہنے دیں۔",
+      "videoLangInterface": "انٹرفیس کی زبان ({language})",
+      "videoLangCustom": "منتخب زبانیں ({count, number})",
+      "videoLangSearch": "{count, number} زبانوں میں تلاش کریں",
+      "videoLangEmpty": "کوئی زبان منتخب نہیں — انٹرفیس کی زبان ({language}) استعمال ہو رہی ہے۔",
+      "videoLangLimit": "زیادہ سے زیادہ {max, number} زبانیں منتخب ہو چکی ہیں۔ دوسری شامل کرنے کے لیے ایک ہٹائیں۔",
+      "videoLangRemove": "{name} ہٹائیں",
+      "videoLangInterfaceNote": "ویڈیوز اور اسٹریمز خود بخود انٹرفیس کی زبان ({language}) کے مطابق چنی جاتی ہیں۔"
     },
     "privacy": {
       "stats": "گمنام اعداد و شمار",
@@ -4120,7 +4191,8 @@
         "before_mods": "موڈ اپ ڈیٹ سے پہلے",
         "before_nick_move": "دوسرے نک نیم پر منتقل کرنے سے پہلے",
         "before_phone_world": "فون سے ورلڈ شامل کرنے سے پہلے",
-        "before_sync": "دوسری ڈیوائس سے ورلڈ شامل کرنے سے پہلے"
+        "before_sync": "دوسری ڈیوائس سے ورلڈ شامل کرنے سے پہلے",
+        "before_handoff": "ہوسٹنگ منتقل کرنے سے پہلے"
       },
       "size": "{files, plural, one {# فائل} other {# فائلیں}} · {total} · نیا: {added}",
       "restore": "بحال کریں",
@@ -4505,7 +4577,30 @@
         "reviewTableChange": "فرق",
         "reviewEnglish": "ہمارا جائزہ فی الحال انگریزی میں ہے۔",
         "reviewContents": "مشمولات",
-        "reviewThingsPlain": "موازنے کے لیے سرمئی قطاروں میں موڈز کے بغیر گیم دکھائی گئی ہے"
+        "reviewThingsPlain": "موازنے کے لیے سرمئی قطاروں میں موڈز کے بغیر گیم دکھائی گئی ہے",
+        "phoneFail": "فون پر نہیں چلا",
+        "phoneFailPartial": "کچھ فونز پر مسائل",
+        "phoneFailCheck": "{day}: {game}، {loader} {loaderVersion}، {phones, plural, one {# فون} other {# فونز}} میں سے {failed} پر نہیں چلا ({reason})",
+        "phoneFailHere": "یہ ورژن ہمارے ٹیسٹ فونز پر نہیں چلا ({reason})۔ آپ پھر بھی اسے انسٹال کر کے آزما سکتے ہیں یا کوئی اور ورژن منتخب کر سکتے ہیں۔",
+        "phoneFailPartialHere": "یہ ورژن کچھ ٹیسٹ فونز پر نہیں چلا ({reason}) اور ہو سکتا ہے اس ڈیوائس پر بھی نہ چلے۔",
+        "phoneFailReasons": {
+          "glibc": "ڈیسک ٹاپ Linux کی لائبریری",
+          "unsatisfied_link": "غیر موافق نیٹو لائبریری",
+          "gl_unsupported": "گرافکس API کی سپورٹ نہیں",
+          "mixin_crash": "مکس اِن لوڈ ہونے میں خرابی",
+          "oom": "میموری کی کمی",
+          "native_crash": "نیٹو کوڈ کریش ہو گیا",
+          "timeout": "شروع ہوتے وقت اٹک گیا",
+          "other": "شروع ہوتے وقت کریش ہو گیا"
+        },
+        "phoneRisk": "شاید فون پر نہ چلے",
+        "phoneRiskFact": "شاید فون پر شروع نہ ہو: اس میں {reasons} استعمال ہوتا ہے۔",
+        "phoneRiskHint": "فائل کی خودکار جانچ میں پتا چلا؛ ابھی فون پر نہیں آزمایا گیا۔",
+        "phoneRiskHere": "اس ورژن میں کمپیوٹر کے لیے بنائے گئے فیچر ({reasons}) استعمال ہوتے ہیں، اس لیے شاید یہ اس فون پر نہ چلے۔ اسے ابھی فون پر نہیں آزمایا گیا۔",
+        "phoneRiskReasons": {
+          "vulkan_only": "Vulkan رینڈرر",
+          "desktop_gui": "کمپیوٹر کی ونڈوز"
+        }
       },
       "add": {
         "title": "{title} کو {name} میں شامل کریں",
@@ -5612,7 +5707,12 @@
         "keptHint": "ورلڈ اسی کمپیوٹر پر محفوظ رہتی ہے۔ جب تک یہ اس لانچر میں کھلی ہو، دوست اس میں شامل ہو سکتے ہیں۔",
         "moreSettings": "مزید سیٹنگز",
         "modsNote": "ورلڈ میں اس انسٹالیشن کے موڈز اپنی سیٹنگز کے ساتھ استعمال ہوں گے۔",
-        "specialNote": "خاص ورژن Minecraft کی انوکھی ریلیزز ہیں، مثلاً اپریل فول والی۔ آپ کے دوستوں کو بھی بالکل وہی ورژن چاہیے۔"
+        "specialNote": "خاص ورژن Minecraft کی انوکھی ریلیزز ہیں، مثلاً اپریل فول والی۔ آپ کے دوستوں کو بھی بالکل وہی ورژن چاہیے۔",
+        "maxPlayersHigh": "10 سے زیادہ کھلاڑی ہوں تو آپ کے کمپیوٹر کے پروسیسر اور میموری پر بوجھ کافی بڑھ جاتا ہے۔",
+        "viewDistance": "دیکھنے کا فاصلہ",
+        "simulationDistance": "سمولیشن کا فاصلہ",
+        "chunks": "{count, plural, one {# چنک} other {# چنکس}}",
+        "allowFlight": "اڑنے کی اجازت (موڈز کے ساتھ بہتر ہے)"
       },
       "code": {
         "label": "دعوت کا کوڈ یا لنک",
@@ -5657,7 +5757,10 @@
         "solo_guest_stayed": "فہرست سے ہٹایا گیا ایک دوست ابھی بھی ورلڈ میں ہے، اس لیے ورلڈ دوستوں کے لیے بند ہے۔",
         "solo_host_nick": "دوست صرف اسی کھلاڑی کے ورلڈ میں شامل ہو سکتے ہیں جس کے نک نیم میں 3 سے 16 انگریزی حروف، ہندسے یا انڈر اسکور ہوں۔",
         "solo_phone_weak": "یہ فون اتنا تیز نہیں کہ دوستوں کے لیے ورلڈ چلا سکے۔",
-        "wake_failed": "ورلڈ نہیں کھل سکا۔ لگتا ہے اس کے مالک کا کمپیوٹر بند یا مصروف ہے۔ بعد میں دوبارہ کوشش کریں۔"
+        "wake_failed": "ورلڈ نہیں کھل سکا۔ لگتا ہے اس کے مالک کا کمپیوٹر بند یا مصروف ہے۔ بعد میں دوبارہ کوشش کریں۔",
+        "solo_harmful_mods": "اس انسٹالیشن میں کچھ موڈز کو نقصان دہ ہونے کی وجہ سے بلاک کر دیا گیا ہے۔",
+        "handoff_active": "یہ ورلڈ اس وقت دوسرے رکن کو منتقل کیا جا رہا ہے۔ منتقلی مکمل ہونے کا انتظار کریں یا اسے منسوخ کریں۔",
+        "hosting_active": "ورلڈ اس وقت کھلا ہے۔ میزبانی منتقل کرنے سے پہلے اسے بند کریں۔"
       },
       "import": {
         "open": "ورلڈ امپورٹ کریں",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "روم حذف ہو گیا",
         "deletedKept": "ورلڈ کو «حذف شدہ ورلڈز» فولڈر میں {file} کے نام سے محفوظ کر دیا گیا ہے۔ اس میں دوبارہ کھیلنے کے لیے ZIP سے ورلڈ کا فولڈر نکال کر کسی بھی انسٹالیشن کے saves فولڈر میں رکھیں، پھر ورلڈ درآمد کریں۔",
         "openDeleted": "فولڈر کھولیں",
-        "done": "ہو گیا"
+        "done": "ہو گیا",
+        "handoffTitle": "ہوسٹنگ منتقل کریں",
+        "handoffHint": "ورلڈ کا محفوظ ڈیٹا اور ہوسٹنگ کے اختیارات کسی دوسرے رکن کے کمپیوٹر پر منتقل کریں۔ آپ روم کے منتظم رہیں گے اور آپ کے کمپیوٹر پر بیک اپ بھی محفوظ رہے گا۔",
+        "handoffAction": "منتقل کریں",
+        "handoffClose": "پہلے ورلڈ بند کریں۔",
+        "handoffBusy": "ہوسٹنگ کی منتقلی پہلے ہی جاری ہے۔"
       },
       "activity": {
         "title": "کیا نیا ہے",
@@ -5980,18 +6088,65 @@
         "offHint": "سیٹنگز میں موڈ بند ہے۔ اسے آن کریں تو یہ اگلی بار گیم شروع کرنے پر کام کرے گا۔",
         "turnedOn": "لانچر کا موڈ آن ہے۔ دوستوں کو بلانے کے لیے گیم دوبارہ شروع کریں۔",
         "turnOn": "آن کریں",
-        "modsTitle": "دوست یہ موڈز انسٹال نہیں کر سکیں گے",
-        "modsHint": "یہ موڈز لانچر کے کیٹلاگ میں نہیں ہیں۔ «موڈز» ٹیب میں لنک کے ذریعے انہیں شامل کریں یا انسٹالیشن سے ہٹا دیں۔",
+        "modsTitle": "دوستوں کے پاس یہ موڈز خودکار طور پر انسٹال نہیں ہوں گے",
+        "modsHint": "یہ موڈز لانچر کے کیٹلاگ میں نہیں ہیں۔ «موڈز» ٹیب میں لنک کے ذریعے انہیں شامل کریں، انسٹالیشن سے ہٹا دیں، یا اگر دوستوں کے پاس یہی موڈز پہلے سے ہیں تو ورلڈ ایسے ہی کھول دیں۔",
         "showFiles": "فائلیں دکھائیں",
         "tag": "اکیلے کھیلنے کا ورلڈ",
         "openWhile": "جب تک {owner} کھیل رہے ہیں، کھلا ہے",
         "hostLeft": "میزبان ورلڈ سے نکل گیا۔",
         "phoneLimit": "ایک وقت میں زیادہ سے زیادہ {count, plural, one {# دوست} other {# دوست}}: فون ورلڈ اور آپ کی گیم دونوں چلاتا ہے، اس لیے زیادہ گرم ہوتا ہے اور بیٹری جلدی ختم ہوتی ہے۔",
         "phoneWeakTitle": "یہ فون دوستوں کے لیے ورلڈ نہیں چلا سکتا",
-        "phoneWeakHint": "اس فون پر سرور اور گیم ایک ساتھ بہت سست چلتے ہیں۔ اس کے بجائے آپ کے دوست آپ کو اپنے ورلڈ میں بلا سکتے ہیں۔"
+        "phoneWeakHint": "اس فون پر سرور اور گیم ایک ساتھ بہت سست چلتے ہیں۔ اس کے بجائے آپ کے دوست آپ کو اپنے ورلڈ میں بلا سکتے ہیں۔",
+        "harmfulTitle": "یہ موڈز نقصان دہ ہونے کی وجہ سے بلاک ہیں",
+        "harmfulHint": "ورلڈ دوستوں کے لیے کھولنے سے پہلے انہیں انسٹالیشن سے ہٹا دیں۔",
+        "openAnyway": "پھر بھی کھولیں"
       },
       "openCount": "کھلا ہے · {max} میں سے {online}",
-      "playingCount": "{max} میں سے {online}"
+      "playingCount": "{max} میں سے {online}",
+      "unban": "پابندی ہٹائیں",
+      "unbanConfirm": "{nick} کی پابندی ہٹا دیں؟ نئی دعوت ملنے پر دوبارہ شامل ہونا ممکن ہوگا۔",
+      "customMods": {
+        "title": "اس ورلڈ میں کسٹم موڈ ہیں",
+        "hint": "اپنی Minecraft {version} کی وہ انسٹالیشن منتخب کریں جس میں میزبان والے موڈ پہلے سے موجود ہوں۔",
+        "pick": "چلانے کے لیے انسٹالیشن",
+        "none": "آپ کے پاس ابھی Minecraft {version} کی تیار انسٹالیشن نہیں ہے۔ پہلے میزبان والے موڈ کے ساتھ ایک انسٹالیشن بنائیں۔"
+      },
+      "handoff": {
+        "title": "ہوسٹنگ منتقل کریں",
+        "intro": "روم کا وہ رکن منتخب کریں جو اپنے کمپیوٹر پر یہ ورلڈ چلائے گا۔",
+        "memberLabel": "نیا ہوسٹ",
+        "noMembers": "پہلے کم از کم ایک دوست کو روم میں بلائیں۔",
+        "details": "لانچر پہلے آپ کی ورلڈ کا بیک اپ بنائے گا، پھر محفوظ شدہ ورلڈ، سرور کی سیٹنگز اور موڈز براہ راست نئے ہوسٹ کو بھیجے گا۔ آپ روم کے منتظم بن جائیں گے، اور نئے ہوسٹ کو ورلڈ کھولنے سے پہلے Minecraft کا EULA قبول کرنا ہوگا۔ منتقلی مکمل ہونے تک Fenek کھلا رکھیں۔",
+        "stopFirst": "ورلڈ ابھی کھلی ہے۔ منتقلی شروع کرنے سے پہلے اسے تمام کھلاڑیوں کے لیے بند کر دیا جائے گا۔",
+        "start": "منتقلی شروع کریں",
+        "stopAndStart": "ورلڈ بند کر کے منتقل کریں",
+        "starting": "تیاری جاری ہے…",
+        "betterAction": "{nick} کو منتقل کریں",
+        "sourceTitle": "ہوسٹنگ {nick} کو منتقل ہو رہی ہے",
+        "sourceTitleUnknown": "ہوسٹنگ منتقل ہو رہی ہے",
+        "targetTitle": "{nick} آپ کو ہوسٹنگ منتقل کرنا چاہتے ہیں",
+        "targetTitleUnknown": "اس ورلڈ کی ہوسٹنگ موصول ہو رہی ہے",
+        "offerMeta": "{size} · {files, plural, one {# فائل} other {# فائلیں}}",
+        "offerHint": "ورلڈ ڈاؤن لوڈ کرنے اور اس کا ہوسٹ بننے کے لیے اس کمپیوٹر پر پیشکش قبول کریں۔ پہلی بار ورلڈ کھولنے سے پہلے آپ کو Minecraft کا EULA قبول کرنا ہوگا۔ منتقلی مکمل ہونے تک Fenek کھلا رکھیں۔",
+        "phoneOnly": "یہ ورلڈ وصول کرنے اور چلانے کے لیے کمپیوٹر پر Fenek کھولیں۔",
+        "accept": "قبول اور ڈاؤن لوڈ کریں",
+        "accepting": "قبول کیا جا رہا ہے…",
+        "decline": "مسترد کریں",
+        "progress": "{total} میں سے {done} · {totalFiles, number} میں سے {files, number}",
+        "doneSource": "ہوسٹنگ منتقل ہو گئی ہے۔ اب آپ روم کے منتظم ہیں، اور آپ کے کمپیوٹر پر بیک اپ محفوظ ہے۔",
+        "doneTarget": "اب آپ اس ورلڈ کے ہوسٹ ہیں۔ Minecraft کا EULA قبول کریں اور جب تیار ہوں تو ورلڈ کھولیں۔",
+        "failed": "منتقلی مکمل نہیں ہو سکی۔ ورلڈ اب بھی پچھلے مالک کے پاس ہے۔",
+        "expired": "قبول کیے جانے سے پہلے ہی منتقلی کی پیشکش کی مدت ختم ہو گئی۔",
+        "phases": {
+          "preparing": "ورلڈ کا بیک اپ بنایا جا رہا ہے اور منتقلی کی تیاری جاری ہے…",
+          "waiting": "نئے ہوسٹ کے اپنے کمپیوٹر پر منتقلی قبول کرنے کا انتظار ہے…",
+          "sending": "ورلڈ کی فائلیں بھیجی جا رہی ہیں…",
+          "receiving": "ورلڈ کی فائلیں ڈاؤن لوڈ اور چیک کی جا رہی ہیں…",
+          "committing": "روم کی ملکیت منتقل کی جا رہی ہے…",
+          "done": "منتقلی مکمل ہو گئی۔",
+          "failed": "منتقلی ناکام ہو گئی۔"
+        }
+      }
     },
     "advancements": {
       "title": "کامیابیاں",
@@ -6356,7 +6511,9 @@
         "timelineReview": "موڈریٹر کی جانچ",
         "timelineReviewNote": "عموماً ایک دن کے اندر",
         "timelineLive": "سرور فہرست میں",
-        "timelineLiveNote": "کھلاڑیوں کو سرور فہرست میں یہ سرور مل جائے گا"
+        "timelineLiveNote": "کھلاڑیوں کو سرور فہرست میں یہ سرور مل جائے گا",
+        "addLang": "زبان شامل کریں",
+        "done": "ہو گیا"
       },
       "mine": {
         "title": "میرے سرور",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "پاس ورڈ بھول جائیں تو اس سے اپنا اکاؤنٹ واپس پا سکتے ہیں",
       "signOutShared": "اسکول کا یا مشترکہ",
       "signOutSharedPhone": "کسی اور کا فون",
-      "signOutSharedHint": "ہم اس ڈیوائس کو بھلا دیں گے، تاکہ یہاں سے کوئی آپ کا اکاؤنٹ واپس نہ لے سکے"
+      "signOutSharedHint": "ہم اس ڈیوائس کو بھلا دیں گے، تاکہ یہاں سے کوئی آپ کا اکاؤنٹ واپس نہ لے سکے",
+      "totp": "دو مرحلوں میں تصدیق",
+      "totpOff": "بند",
+      "totpOn": "فعال · {count, plural, one {# بیک اپ کوڈ باقی ہے} other {# بیک اپ کوڈ باقی ہیں}}",
+      "passkeys": "پاس کیز",
+      "passkeysNone": "کوئی نہیں",
+      "passkeysCount": "{count, plural, one {# پاس کی} other {# پاس کیز}}",
+      "google": "Google",
+      "googleOff": "منسلک نہیں",
+      "setUp": "فعال کریں",
+      "manage": "ترتیب دیں",
+      "connect": "منسلک کریں",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "دوبارہ نہ دکھائیں"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "کلاؤڈ سے رابطہ نہیں ہو سکا: سائن ان مسترد ہو گیا۔",
     "The cloud didn’t finish signing you in.": "کلاؤڈ پر سائن اِن مکمل نہیں ہو سکا۔",
     "This build of the launcher can’t connect this cloud.": "لانچر کی یہ بلڈ اس کلاؤڈ کو منسلک نہیں کر سکتی۔",
-    "Sync doesn’t know this world.": "سنک اس ورلڈ کو نہیں پہچانتا۔"
+    "Sync doesn’t know this world.": "سنک اس ورلڈ کو نہیں پہچانتا۔",
+    "Video languages must be up to 8 unique known language tags.": "ویڈیو کے لیے زیادہ سے زیادہ 8 الگ الگ تسلیم شدہ زبانیں منتخب کی جا سکتی ہیں۔",
+    "A world’s view distance must be between 4 and 16 chunks.": "ورلڈ میں نظر آنے کا فاصلہ 4 سے 16 چنکس کے درمیان ہونا چاہیے۔",
+    "Choose one of your installations with the host’s mods to join this world.": "اس ورلڈ میں شامل ہونے کے لیے اپنی کوئی ایسی انسٹالیشن منتخب کریں جس میں ہوسٹ والے موڈز ہوں۔",
+    "Choose one of your own installations.": "اپنی انسٹالیشنز میں سے کوئی ایک منتخب کریں۔",
+    "Finish installing that installation before playing.": "کھیل شروع کرنے سے پہلے اس انسٹالیشن کا ڈاؤن لوڈ مکمل کریں۔",
+    "Simulation distance must be between 4 and 12 chunks.": "سیمولیشن کا فاصلہ 4 سے 12 چنکس کے درمیان ہونا چاہیے۔",
+    "That installation uses a different Minecraft version than the world.": "اس انسٹالیشن اور ورلڈ کے Minecraft ورژن مختلف ہیں۔",
+    "A downloaded world file is incomplete.": "ورلڈ کی ڈاؤن لوڈ کی گئی ایک فائل نامکمل ہے۔",
+    "A downloaded world file is missing.": "ورلڈ کی ڈاؤن لوڈ کی گئی ایک فائل غائب ہے۔",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "موجودہ ہوسٹ سے رابطہ نہیں ہو سکا۔ یقینی بنائیں کہ دونوں لانچر کھلے ہیں۔",
+    "Couldn’t prepare the list of files for handing off the world.": "ورلڈ منتقل کرنے کے لیے فائلوں کی فہرست تیار نہیں ہو سکی۔",
+    "Couldn’t save the world files on this computer.": "اس کمپیوٹر پر ورلڈ کی فائلیں محفوظ نہیں ہو سکیں۔",
+    "Couldn’t save the world.": "ورلڈ محفوظ نہیں ہو سکی۔",
+    "Host handoff isn’t available on a phone.": "فون پر ہوسٹنگ کسی اور کو منتقل نہیں کی جا سکتی۔",
+    "Invalid host handoff endpoint.": "ہوسٹنگ منتقل کرنے کا پتہ غلط ہے۔",
+    "Only worlds hosted by the launcher can be handed off.": "صرف لانچر کے ذریعے چلائی گئی ورلڈ کی ہوسٹنگ کسی اور کو دی جا سکتی ہے۔",
+    "Reading the world folder": "ورلڈ کا فولڈر پڑھنا",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "ورلڈ کی منتقلی کے دوران ہوسٹ سے رابطہ ٹوٹ گیا۔ جاری رکھنے کے لیے دوبارہ «قبول کریں اور ڈاؤن لوڈ کریں» دبائیں۔",
+    "The current host didn’t recognize this transfer.": "موجودہ ہوسٹ اس منتقلی کو پہچان نہیں سکا۔",
+    "The current host refused the world handoff.": "موجودہ ہوسٹ نے ورلڈ کی منتقلی مسترد کر دی۔",
+    "The transferred world files failed verification.": "منتقل شدہ ورلڈ کی فائلوں کی سالمیت کی تصدیق نہیں ہو سکی۔",
+    "The world handoff contains an invalid file entry.": "ورلڈ کی منتقلی میں ایک فائل کا اندراج درست نہیں ہے۔",
+    "The world handoff manifest does not match what the room promised.": "منتقل ہونے والی فائلوں کی فہرست روم کی بتائی ہوئی فہرست سے میل نہیں کھاتی۔",
+    "The world handoff size does not match its files.": "ورلڈ کی منتقلی کا سائز اس کی فائلوں کے سائز سے میل نہیں کھاتا۔",
+    "The world handoff was cancelled.": "ورلڈ کی منتقلی منسوخ کر دی گئی۔",
+    "This world handoff uses an unsupported format.": "ورلڈ کی اس منتقلی کا فارمیٹ سپورٹ نہیں کیا جاتا۔"
   }
 }

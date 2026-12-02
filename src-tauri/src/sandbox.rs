@@ -608,6 +608,8 @@ mod imp {
         "/gnu/store",
         "/snap",
         "/var/lib/flatpak",
+        "/app",
+        "/run/flatpak",
         "/var/cache/fontconfig",
         "/proc",
         "/sys",

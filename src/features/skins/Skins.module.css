@@ -1830,6 +1830,7 @@ button.cardTry:hover .cardPicture {
   display: grid;
   align-content: start;
   gap: var(--space-2);
+  min-width: 0;
   padding: var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -1854,6 +1855,14 @@ button.cardTry:hover .cardPicture {
 .variantFoot > * {
   justify-content: center;
   white-space: nowrap;
+}
+
+/* A phone's two columns are narrower than a button's words: they take a second line
+   inside the card instead of running past its edge. */
+:root[data-android] .variantFoot > * {
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
 }
 
 /* "Earlier": earlier sets of four, small, each brings its set back. */

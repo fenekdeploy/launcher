@@ -132,6 +132,9 @@ pub struct SoloView {
     /// Mod jars of the installation friends could not install: the catalog
     /// does not have them (at most [`mods::MAX_NAMES`] and `…`).
     pub not_in_catalog: Vec<String>,
+    /// Mod jars the catalog blocks as harmful (cannot be opened even manually).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub harmful_mods: Vec<String>,
     /// Friends at once this device lets in: 0 on a phone too weak to host.
     pub limit: u32,
 }
@@ -169,6 +172,8 @@ struct Inner {
     checked: Option<String>,
     /// What the catalog lacks of the run's mods, by run.
     uncatalogued: Option<(String, Vec<String>)>,
+    /// Jars the catalog blocks as harmful, by run.
+    harmful: Option<(String, Vec<String>)>,
     /// [`guest_limit`], once a look at the game has found it.
     limit: Option<u32>,
 }
@@ -207,6 +212,12 @@ impl Solo {
             failed: inner.failed.clone(),
             not_in_catalog: inner
                 .uncatalogued
+                .as_ref()
+                .filter(|(run, _)| *run == seen.run)
+                .map(|(_, names)| names.clone())
+                .unwrap_or_default(),
+            harmful_mods: inner
+                .harmful
                 .as_ref()
                 .filter(|(run, _)| *run == seen.run)
                 .map(|(_, names)| names.clone())
@@ -444,12 +455,15 @@ fn back_up(
 
 impl Worlds {
     /// Opens the world the player's game plays for the room's members, or
-    /// keeps it open; the room's ID.
+    /// keeps it open; the room's ID. With `manual_mods`, skips publishing a
+    /// room pack for uncatalogued mods so friends join with their own matching
+    /// installation (harmful mods are still refused).
     pub async fn solo_open(
         self: &Arc<Self>,
         state: &AppState,
         mods: &crate::mods::Mods,
         publish: hosting_pack::PublishRoom,
+        manual_mods: bool,
     ) -> LauncherResult<String> {
         if let Some(error) = self.occupied() {
             return Err(error);
@@ -466,7 +480,9 @@ impl Worlds {
             inner.failed = None;
         }
         self.tell();
-        let result = self.solo_open_inner(state, mods, publish).await;
+        let result = self
+            .solo_open_inner(state, mods, publish, manual_mods)
+            .await;
         {
             let mut inner = lock(&self.solo.inner);
             inner.opening = false;
@@ -487,6 +503,7 @@ impl Worlds {
         state: &AppState,
         mods: &crate::mods::Mods,
         publish: hosting_pack::PublishRoom,
+        manual_mods: bool,
     ) -> LauncherResult<Arc<Opened>> {
         let seen = lock(&self.solo.inner).seen.clone();
         let Some(seen) = seen else {
@@ -524,15 +541,33 @@ impl Worlds {
             .ok_or_else(LauncherError::instance_not_found)?;
         app::nick_of(state)?;
         let id = world_id(instance.id, &world.folder);
-        // A game with mods: guests get them from the catalog (W12).
-        let pack = match &instance.loader {
-            None => None,
-            Some(loader) => Some(
-                self.solo_pack(
-                    state, mods, &root, &instance, loader, &id, &seen.run, publish,
-                )
-                .await?,
-            ),
+        // A game with mods: guests get them from the catalog (W12), unless the
+        // host opens in manual-mods mode for uncatalogued mods (harmful mods
+        // remain blocked).
+        let (pack, custom_mods) = match &instance.loader {
+            None => (None, false),
+            Some(_) if manual_mods => {
+                let harmful = mods.harmful().await?;
+                let bad = hosting_pack::solo_harmful(&harmful, &root.game_dir(instance.id)).await?;
+                if !bad.is_empty() {
+                    let mut inner = lock(&self.solo.inner);
+                    inner.checked = Some(seen.run.clone());
+                    inner.harmful = Some((seen.run.clone(), self::mods::listed(bad)));
+                    return Err(named(
+                        "solo_harmful_mods",
+                        "The catalog blocks some of the game's mods as harmful.",
+                    ));
+                }
+                (None, true)
+            }
+            Some(loader) => {
+                let pack = self
+                    .solo_pack(
+                        state, mods, &root, &instance, loader, &id, &seen.run, publish,
+                    )
+                    .await?;
+                (pack, false)
+            }
         };
         let room = room_for(self, &world, &id, &instance.version_id).await?;
 
@@ -552,7 +587,7 @@ impl Worlds {
             key,
         ));
         let opened = self
-            .solo_start(state, &root, &seen, &room, &requests, pack)
+            .solo_start(state, &root, &seen, &room, &requests, pack, custom_mods)
             .await;
         lock(&self.solo.inner).written = Some((seen.run.clone(), requests.last()));
         match opened {
@@ -568,6 +603,7 @@ impl Worlds {
 
     /// Saves and backs up the world, has the mod open its listener and puts
     /// the room's tunnel in front of it.
+    #[allow(clippy::too_many_arguments)]
     async fn solo_start(
         self: &Arc<Self>,
         state: &AppState,
@@ -576,6 +612,7 @@ impl Worlds {
         room: &Room,
         requests: &Arc<Requests>,
         pack: Option<SessionPack>,
+        custom_mods: bool,
     ) -> LauncherResult<Arc<Opened>> {
         let share = seen
             .share
@@ -640,7 +677,7 @@ impl Worlds {
             let (relays, times) = (relays.clone(), times.clone());
             Box::pin(async move { app::bind_gates(&relays, &times, relay_only).await })
         });
-        let host = hosting::start(
+        let host = hosting::start_with_mods(
             Arc::clone(&self.client),
             Arc::clone(&server) as Arc<dyn WorldServer>,
             gates,
@@ -648,6 +685,7 @@ impl Worlds {
             &room.id,
             guest_limit(state),
             pack,
+            custom_mods,
             self.on_change(),
         )
         .await?;
@@ -662,8 +700,9 @@ impl Worlds {
         }))
     }
 
-    /// The room pack of a game with mods: every mod jar from the catalog, the
-    /// client side published once for each set of files.
+    /// The room pack of a game with mods: skips uncatalogued client-only and
+    /// server-only jars, publishes the client side once for each set of files,
+    /// and returns `None` when guests need no mods at all.
     #[allow(clippy::too_many_arguments)]
     async fn solo_pack(
         &self,
@@ -675,18 +714,27 @@ impl Worlds {
         world: &str,
         run: &str,
         publish: hosting_pack::PublishRoom,
-    ) -> LauncherResult<SessionPack> {
-        hosting_pack::check_supported(loader, &instance.version_id)?;
+    ) -> LauncherResult<Option<SessionPack>> {
         crate::mods::online(state)?;
         let harmful = mods.harmful().await?;
         let game = root.game_dir(instance.id);
-        let names = hosting_pack::uncatalogued(&mods.client, &harmful, &game).await?;
+        let check = hosting_pack::solo_check(&mods.client, &harmful, &game).await?;
         {
             let mut inner = lock(&self.solo.inner);
             inner.checked = Some(run.to_owned());
-            inner.uncatalogued = Some((run.to_owned(), self::mods::listed(names.clone())));
+            inner.harmful = Some((run.to_owned(), self::mods::listed(check.harmful.clone())));
+            inner.uncatalogued = Some((
+                run.to_owned(),
+                self::mods::listed(check.uncatalogued.clone()),
+            ));
         }
-        if !names.is_empty() {
+        if !check.harmful.is_empty() {
+            return Err(named(
+                "solo_harmful_mods",
+                "The catalog blocks some of the game's mods as harmful.",
+            ));
+        }
+        if !check.uncatalogued.is_empty() {
             return Err(named(
                 "solo_not_in_catalog",
                 "Friends cannot install some of the game's mods: the catalog does not have them.",
@@ -694,15 +742,13 @@ impl Worlds {
         }
         // Mod jars only: a player's own settings can hold tokens, server
         // addresses and waypoints, and the pack goes to the catalog.
-        let built = hosting_pack::build(
-            &mods.client,
-            &harmful,
-            &game,
-            loader,
-            hosting_pack::Settings::Left,
-        )
-        .await?;
-        self::mods::room_pack(root, world, built, &instance.version_id, publish).await
+        let Some(built) = hosting_pack::build_solo(&mods.client, &harmful, &game, loader).await?
+        else {
+            return Ok(None);
+        };
+        hosting_pack::check_supported(loader, &instance.version_id)?;
+        let pack = self::mods::room_pack(root, world, built, &instance.version_id, publish).await?;
+        Ok(Some(pack))
     }
 
     /// The game of an installation with mods plays its own world and its
@@ -742,7 +788,7 @@ impl Worlds {
             return;
         };
         let game = root.game_dir(instance);
-        let Ok(names) = hosting_pack::uncatalogued(&mods.client, &harmful, &game).await else {
+        let Ok(check) = hosting_pack::solo_check(&mods.client, &harmful, &game).await else {
             return;
         };
         {
@@ -750,7 +796,8 @@ impl Worlds {
             if inner.seen.as_ref().map(|s| &s.run) != Some(&run) {
                 return;
             }
-            inner.uncatalogued = Some((run, self::mods::listed(names)));
+            inner.harmful = Some((run.clone(), self::mods::listed(check.harmful)));
+            inner.uncatalogued = Some((run, self::mods::listed(check.uncatalogued)));
         }
         self.tell();
     }

@@ -478,3 +478,38 @@ fn leaving_never_writes_a_file_it_does_not_understand() {
     assert_eq!(leave_in(&place.root, &program, || false), Left::default());
     assert_eq!(std::fs::read(place.shortcuts()).unwrap(), b"\x00junk");
 }
+
+#[test]
+fn flatpak_tiles_use_flatpak_run_and_app_id() {
+    let (_dir, place, program) = steam();
+    let mut top = empty();
+    let id = id();
+    let app = upsert_for(
+        &mut top,
+        Target::Instance(id),
+        "Survival",
+        &program,
+        &place.grid(),
+        false,
+        Some("to.fenek.launcher"),
+    )
+    .unwrap();
+    assert!(app != 0);
+    let Value::Map(items) = top.get("shortcuts").unwrap() else {
+        panic!("shortcuts");
+    };
+    let entry = &items[0].1;
+    assert_eq!(entry.text("Exe"), Some("\"/usr/bin/flatpak\""));
+    assert_eq!(entry.text("StartDir"), Some("\"/usr/bin\""));
+    assert_eq!(entry.text("FlatpakAppID"), Some("to.fenek.launcher"));
+    assert_eq!(
+        entry.text("LaunchOptions"),
+        Some(format!("run to.fenek.launcher --from steam --instance {id}").as_str())
+    );
+    assert_eq!(
+        ours_for(entry, &program, Some("to.fenek.launcher")),
+        Some((Target::Instance(id), false))
+    );
+    assert_eq!(ours_for(entry, &program, Some("org.other.App")), None);
+    assert_eq!(ours_for(entry, &program, None), None);
+}

@@ -279,7 +279,10 @@ export function WorldsStatus({ state, rooms, actions, bandRef, buttons = true, p
             )}
           </div>
         )}
-        {(actions.consent !== null || actions.note !== null || actions.error !== null) && (
+        {(actions.consent !== null ||
+          actions.note !== null ||
+          actions.error !== null ||
+          (guest !== null && actions.customMods)) && (
           <div className={styles.bandWide}>
             <RoomMessages actions={actions} acceptRef={accept} />
           </div>

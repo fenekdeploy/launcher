@@ -430,6 +430,7 @@ function RulesPage({
       title={strings.earn.rules}
       headingRef={headingRef}
       className={styles.screen}
+      onBack={onBack}
       top={
         <button type="button" className={styles.back} onClick={onBack}>
           <Icon name="back" size={18} mirror />

@@ -669,6 +669,42 @@
         "hide": "Ẩn",
         "site": "Mở {domain} trong trình duyệt",
         "video": "Xem video"
+      },
+      "forYou": {
+        "configure": "Tùy chỉnh “Dành cho bạn”",
+        "hide": "Ẩn",
+        "resumeTitle": "Chơi tiếp",
+        "resumeLine": "Các bản cài đặt gần đây của bạn",
+        "resumePlay": "Chơi",
+        "resumeMods": "Mod",
+        "resumeAll": "Tất cả bản cài đặt",
+        "resumeTurnOff": "Không hiện bản cài đặt gần đây",
+        "modsTitle": "Mod cho {loader} {version}",
+        "modsLine": "Được chọn cho “{name}”",
+        "packsTitle": "Modpack phổ biến",
+        "packsLine": "Chỉ cần cài là chơi được ngay",
+        "modsOpen": "Mở",
+        "modsMore": "Thêm cho {version}",
+        "modsCatalog": "Mở danh mục mod",
+        "modsTurnOff": "Không hiện gợi ý mod",
+        "serversTitle": "Máy chủ cho {version}",
+        "serversLine": "Có thể vào bằng “{name}”",
+        "serversAllTitle": "Máy chủ đang hoạt động",
+        "serversAllLine": "Có người chơi trực tuyến ngay lúc này",
+        "serversOpen": "Mở",
+        "serversMore": "Tất cả máy chủ",
+        "serversTurnOff": "Không hiện máy chủ trong “Dành cho bạn”",
+        "recentShotsTitle": "Ảnh chụp màn hình gần đây: {count, number}",
+        "recentShotsLine": "Trong 14 ngày qua",
+        "recentShotsOpen": "Mở ảnh chụp màn hình",
+        "channelsEmptyTitle": "Kênh YouTube và Twitch của bạn",
+        "channelsEmptyLine": "Thêm nhà sáng tạo bạn yêu thích hoặc đánh dấu ★ cho các kênh trong bảng tin để video và buổi phát trực tiếp mới của họ xuất hiện ở đây.",
+        "channelsOpenSettings": "Quản lý kênh",
+        "channelsTurnOff": "Không hiện kênh của bạn trong “Dành cho bạn”",
+        "newVersionTitle": "Minecraft {version} đã ra mắt",
+        "newVersionLine": "Mới hơn các bản cài đặt hiện tại của bạn",
+        "newVersionInstall": "Cài đặt",
+        "tipTurnOff": "Không hiện mẹo mỗi ngày"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "Tạo tài khoản",
       "launcherWaiting": "Hãy hoàn tất đăng nhập trong cửa sổ vừa mở.",
       "launcherNick": "Tên người chơi",
-      "launcherEmailConfirmed": "Email đã xác nhận",
       "launcherEmailNotConfirmed": "Email chưa được xác nhận",
       "launcherResend": "Gửi lại email",
       "launcherResent": "Đã gửi email mới cho bạn.",
@@ -782,9 +817,6 @@
       "defaultNote": "Bản cài đặt chưa chọn người chơi riêng sẽ dùng người chơi được đánh dấu, hiện là {name}.",
       "defaultNoneNote": "Chưa đánh dấu người chơi nào, nên bản cài đặt chưa chọn người chơi riêng sẽ không thể khởi chạy cho đến khi bạn đánh dấu một người.",
       "rowActions": "Thao tác khác: {name}",
-      "checkAccess": "Kiểm tra quyền chơi",
-      "checkAccessHint": "Quyền chơi vẫn được kiểm tra mỗi lần khởi chạy",
-      "accountSkinHint": "Đổi ngoại hình của tài khoản Microsoft trên trang Minecraft",
       "removeFromLauncher": "Gỡ khỏi trình khởi chạy",
       "removeName": "Gỡ tên",
       "removeQuestion": "Gỡ {name} khỏi trình khởi chạy?",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft không cho phép tài khoản của bạn thực hiện việc này. Nếu đây là tài khoản trẻ em, hãy nhờ người lớn cho phép trong phần cài đặt gia đình.",
           "server": "Các dịch vụ Minecraft đang gặp sự cố. Hãy thử lại sau."
         }
-      }
+      },
+      "changeSkin": "Đổi ngoại hình"
     },
     "phoneSignIn": {
       "title": "Đăng nhập từ điện thoại",
@@ -2933,6 +2966,11 @@
         "place": "{dimension}, {position}",
         "seen": "Đã hiểu",
         "off": "Tắt"
+      },
+      "phoneModNative": {
+        "title": "Mod không tương thích với Android",
+        "cause": "{modId, select, none {Một mod} other {Mod {modId}}} đã cố tải thư viện dành cho máy tính Linux ({module}, cần {library}), nhưng Android không có thư viện này.",
+        "fix": "Bạn hãy tắt hoặc gỡ mod này — chỉ tác giả của mod mới có thể thêm hỗ trợ Android."
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "hiddenChannels": "Không hiển thị",
       "hiddenChannelsHint": "Video và các buổi phát trực tiếp từ những kênh này sẽ không xuất hiện trong bảng tin.",
       "noMarks": "Chưa có.",
-      "removeMark": "Bỏ {name}"
+      "removeMark": "Bỏ {name}",
+      "startTab": "Tab bảng tin mặc định",
+      "startTabHint": "Mở mỗi khi bạn vào Bảng tin. Nếu tab đã chọn bị ẩn, tab “Tất cả” sẽ mở thay thế.",
+      "startTabs": {
+        "all": "Tất cả",
+        "mine": "Dành cho bạn",
+        "versions": "Phiên bản",
+        "news": "Tin tức",
+        "videos": "Video",
+        "shorts": "Shorts",
+        "streams": "Phát trực tiếp",
+        "last": "Mở gần nhất"
+      },
+      "forYouTitle": "Tab “Dành cho bạn”",
+      "forYouHint": "Chọn các thẻ cá nhân sẽ hiện trong tab “Dành cho bạn”. Bạn cũng có thể ẩn từng thẻ qua menu ⋯.",
+      "forYouResume": "Chơi tiếp",
+      "forYouResumeHint": "Khởi chạy nhanh 1–2 bản cài đặt bạn chơi gần nhất, kèm thống kê thời gian chơi.",
+      "forYouMods": "Mod và modpack cho bản cài đặt",
+      "forYouModsHint": "Gợi ý mod, shader và modpack tương thích với phiên bản trò chơi và trình tải mod của bạn.",
+      "forYouServers": "Máy chủ cho phiên bản của bạn",
+      "forYouServersHint": "Các máy chủ đang hoạt động trong danh sách, tương thích với bản cài đặt bạn đã chọn.",
+      "forYouChannels": "Kênh và phát trực tiếp của bạn",
+      "forYouChannelsHint": "Video mới và nội dung phát trực tiếp từ các kênh YouTube và Twitch bạn yêu thích hoặc đã thêm.",
+      "forYouTip": "Mẹo mỗi ngày",
+      "forYouTipHint": "Mẹo ngắn mỗi ngày về các tính năng và phím tắt của trình khởi chạy.",
+      "videoLanguagesTitle": "Ngôn ngữ video và phát trực tiếp",
+      "videoLanguagesHint": "Chọn một hoặc nhiều ngôn ngữ (tối đa {max, number}), hoặc dùng ngôn ngữ giao diện.",
+      "videoLangInterface": "Theo giao diện ({language})",
+      "videoLangCustom": "Ngôn ngữ đã chọn ({count, number})",
+      "videoLangSearch": "Tìm trong {count, number} ngôn ngữ",
+      "videoLangEmpty": "Chưa chọn ngôn ngữ — đang dùng ngôn ngữ giao diện ({language}).",
+      "videoLangLimit": "Đã chọn tối đa {max, number} ngôn ngữ. Bỏ một ngôn ngữ để thêm ngôn ngữ khác.",
+      "videoLangRemove": "Bỏ {name}",
+      "videoLangInterfaceNote": "Video và nội dung phát trực tiếp được tự động chọn theo ngôn ngữ giao diện ({language})."
     },
     "privacy": {
       "stats": "Thống kê ẩn danh",
@@ -4120,7 +4191,8 @@
         "before_mods": "Trước khi cập nhật mod",
         "before_nick_move": "Trước khi chuyển sang tên người chơi khác",
         "before_phone_world": "Trước khi thêm thế giới từ điện thoại",
-        "before_sync": "Trước khi thêm thế giới từ thiết bị khác"
+        "before_sync": "Trước khi thêm thế giới từ thiết bị khác",
+        "before_handoff": "Trước khi chuyển quyền làm chủ phòng"
       },
       "size": "{files, plural, other {# tệp}} · {total} · {added} mới",
       "restore": "Khôi phục",
@@ -4505,7 +4577,30 @@
         "reviewTableChange": "Chênh lệch",
         "reviewEnglish": "Bài đánh giá của chúng tôi hiện chỉ có bằng tiếng Anh.",
         "reviewContents": "Nội dung",
-        "reviewThingsPlain": "các dòng màu xám là kết quả khi chơi không có mod, để so sánh"
+        "reviewThingsPlain": "các dòng màu xám là kết quả khi chơi không có mod, để so sánh",
+        "phoneFail": "Không chạy được trên điện thoại",
+        "phoneFailPartial": "Lỗi trên một số điện thoại",
+        "phoneFailCheck": "{day}: {game}, {loader} {loaderVersion}, không chạy được trên {failed} trong số {phones, plural, other {# điện thoại}} ({reason})",
+        "phoneFailHere": "Phiên bản này không khởi động được trên các điện thoại thử nghiệm của chúng tôi ({reason}). Bạn vẫn có thể thử cài đặt hoặc chọn phiên bản khác.",
+        "phoneFailPartialHere": "Phiên bản này không khởi động được trên một số điện thoại thử nghiệm ({reason}) và có thể không chạy được trên thiết bị này.",
+        "phoneFailReasons": {
+          "glibc": "thư viện dành cho Linux trên PC",
+          "unsatisfied_link": "thư viện mã gốc không tương thích",
+          "gl_unsupported": "API đồ họa không được hỗ trợ",
+          "mixin_crash": "xung đột trình tải mod khi tải mixin",
+          "oom": "không đủ bộ nhớ",
+          "native_crash": "lỗi văng game trong mã gốc",
+          "timeout": "bị treo khi khởi động",
+          "other": "văng game khi khởi động"
+        },
+        "phoneRisk": "Có thể không chạy trên điện thoại",
+        "phoneRiskFact": "Có thể không khởi động được trên điện thoại: sử dụng {reasons}.",
+        "phoneRiskHint": "Phát hiện qua quét tệp tự động; chưa thử trên điện thoại.",
+        "phoneRiskHere": "Phiên bản này sử dụng các tính năng dành cho máy tính ({reasons}) và có thể không chạy trên điện thoại này. Phiên bản này chưa được thử trên điện thoại.",
+        "phoneRiskReasons": {
+          "vulkan_only": "trình kết xuất Vulkan",
+          "desktop_gui": "cửa sổ dành cho máy tính"
+        }
       },
       "add": {
         "title": "Thêm {title} vào {name}",
@@ -5612,7 +5707,12 @@
         "keptHint": "Thế giới được lưu trên máy tính này. Bạn bè có thể tham gia khi trình khởi chạy này đang mở thế giới.",
         "moreSettings": "Cài đặt khác",
         "modsNote": "Thế giới dùng mod từ bản cài đặt này cùng các thiết lập của mod.",
-        "specialNote": "Phiên bản đặc biệt là những bản Minecraft khác thường, chẳng hạn như bản Cá tháng Tư. Bạn bè cần dùng đúng cùng phiên bản đó."
+        "specialNote": "Phiên bản đặc biệt là những bản Minecraft khác thường, chẳng hạn như bản Cá tháng Tư. Bạn bè cần dùng đúng cùng phiên bản đó.",
+        "maxPlayersHigh": "Có hơn 10 người chơi sẽ khiến CPU và bộ nhớ máy tính của bạn chịu tải nặng hơn đáng kể.",
+        "viewDistance": "Khoảng cách kết xuất",
+        "simulationDistance": "Khoảng cách mô phỏng",
+        "chunks": "{count, plural, other {# chunk}}",
+        "allowFlight": "Cho phép bay (nên bật khi có mod)"
       },
       "code": {
         "label": "Mã hoặc liên kết mời",
@@ -5657,7 +5757,10 @@
         "solo_guest_stayed": "Một người bạn bị xóa khỏi danh sách vẫn còn trong thế giới, nên thế giới đã đóng với bạn bè.",
         "solo_host_nick": "Bạn bè chỉ có thể tham gia cùng người chơi có tên gồm 3–16 chữ cái tiếng Anh, chữ số hoặc dấu gạch dưới.",
         "solo_phone_weak": "Điện thoại này quá chậm để mở thế giới cho bạn bè chơi cùng.",
-        "wake_failed": "Không mở được thế giới. Có vẻ máy tính của chủ thế giới đang tắt hoặc bận. Hãy thử lại sau."
+        "wake_failed": "Không mở được thế giới. Có vẻ máy tính của chủ thế giới đang tắt hoặc bận. Hãy thử lại sau.",
+        "solo_harmful_mods": "Một số mod trong bản cài đặt này bị chặn vì được xác định là có hại.",
+        "handoff_active": "Thế giới này đang được chuyển cho thành viên khác. Hãy chờ chuyển xong hoặc hủy việc chuyển.",
+        "hosting_active": "Thế giới hiện đang mở. Hãy đóng thế giới trước khi chuyển quyền mở thế giới cho người khác."
       },
       "import": {
         "open": "Nhập thế giới",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "Đã xóa phòng",
         "deletedKept": "Thế giới đã được lưu thành tệp {file} trong thư mục “Thế giới đã xóa”. Để chơi lại, hãy giải nén thư mục thế giới vào thư mục saves của một bản cài đặt bất kỳ rồi nhập thế giới.",
         "openDeleted": "Mở thư mục",
-        "done": "Xong"
+        "done": "Xong",
+        "handoffTitle": "Chuyển quyền chủ phòng",
+        "handoffHint": "Chuyển bản lưu thế giới và quyền chủ phòng sang máy tính của thành viên khác. Bạn vẫn ở trong phòng với vai trò quản lý, và bản sao lưu trên máy bạn vẫn được giữ lại.",
+        "handoffAction": "Chuyển",
+        "handoffClose": "Hãy đóng thế giới trước.",
+        "handoffBusy": "Đang chuyển quyền chủ phòng rồi."
       },
       "activity": {
         "title": "Có gì mới",
@@ -5980,18 +6088,65 @@
         "offHint": "Mod đang tắt trong Cài đặt. Khi bật, mod sẽ hoạt động từ lần khởi động trò chơi tiếp theo.",
         "turnedOn": "Đã bật mod của trình khởi chạy. Khởi động lại trò chơi để mời bạn bè.",
         "turnOn": "Bật",
-        "modsTitle": "Bạn bè không thể cài các mod này",
-        "modsHint": "Các mod này không có trong danh mục của trình khởi chạy. Hãy thêm chúng bằng liên kết trong thẻ Mod hoặc xóa chúng khỏi bản cài đặt.",
+        "modsTitle": "Bạn bè không thể tự động cài các mod này",
+        "modsHint": "Các mod này không có trong danh mục của trình khởi chạy. Hãy thêm chúng bằng liên kết trong thẻ Mod, xóa chúng khỏi bản cài đặt hoặc vẫn mở thế giới nếu bạn bè đã cài các mod giống hệt.",
         "showFiles": "Hiện tệp",
         "tag": "Thế giới chơi đơn",
         "openWhile": "Mở khi {owner} đang chơi",
         "hostLeft": "Chủ thế giới đã rời đi.",
         "phoneLimit": "Tối đa {count, plural, other {# người bạn}} cùng lúc: điện thoại chạy cả thế giới lẫn trò chơi của bạn nên sẽ nóng hơn và nhanh hết pin hơn.",
         "phoneWeakTitle": "Điện thoại này không đủ sức mở thế giới cho bạn bè",
-        "phoneWeakHint": "Chạy cả máy chủ và trò chơi cùng lúc trên điện thoại này sẽ quá chậm. Thay vào đó, bạn bè có thể mời bạn vào thế giới của họ."
+        "phoneWeakHint": "Chạy cả máy chủ và trò chơi cùng lúc trên điện thoại này sẽ quá chậm. Thay vào đó, bạn bè có thể mời bạn vào thế giới của họ.",
+        "harmfulTitle": "Các mod này bị chặn vì có mã độc",
+        "harmfulHint": "Xóa chúng khỏi bản cài đặt trước khi mở thế giới cho bạn bè.",
+        "openAnyway": "Vẫn mở"
       },
       "openCount": "Đang mở · {online}/{max}",
-      "playingCount": "{online}/{max}"
+      "playingCount": "{online}/{max}",
+      "unban": "Bỏ cấm",
+      "unbanConfirm": "Bỏ cấm {nick}? Người chơi này sẽ có thể quay lại bằng lời mời mới.",
+      "customMods": {
+        "title": "Thế giới này dùng mod riêng",
+        "hint": "Chọn bản cài đặt Minecraft {version} của bạn đã có cùng các mod với chủ phòng.",
+        "pick": "Bản cài đặt để khởi chạy",
+        "none": "Bạn chưa có bản cài đặt Minecraft {version} sẵn sàng để chơi. Hãy tạo một bản có các mod của chủ phòng trước."
+      },
+      "handoff": {
+        "title": "Chuyển quyền chủ phòng",
+        "intro": "Chọn thành viên trong phòng sẽ giữ và mở thế giới này trên máy tính của họ.",
+        "memberLabel": "Chủ phòng mới",
+        "noMembers": "Trước tiên, hãy mời ít nhất một người bạn vào phòng.",
+        "details": "Trình khởi chạy sẽ sao lưu thế giới của bạn trước, rồi gửi trực tiếp bản lưu, cấu hình máy chủ và các mod cho chủ phòng mới. Bạn sẽ trở thành quản lý phòng, còn chủ phòng mới cần chấp nhận EULA Minecraft trước khi mở thế giới. Đừng đóng Fenek cho đến khi chuyển xong.",
+        "stopFirst": "Thế giới hiện đang mở. Khi bắt đầu chuyển, thế giới sẽ đóng với tất cả người chơi trước.",
+        "start": "Bắt đầu chuyển",
+        "stopAndStart": "Đóng thế giới và chuyển",
+        "starting": "Đang chuẩn bị…",
+        "betterAction": "Chuyển cho {nick}",
+        "sourceTitle": "Đang chuyển quyền chủ phòng cho {nick}",
+        "sourceTitleUnknown": "Đang chuyển quyền chủ phòng",
+        "targetTitle": "{nick} muốn chuyển quyền chủ phòng cho bạn",
+        "targetTitleUnknown": "Đang nhận quyền chủ phòng của thế giới này",
+        "offerMeta": "{size} · {files, plural, other {# tệp}}",
+        "offerHint": "Chấp nhận trên máy tính này để tải thế giới về và trở thành chủ phòng. Bạn cần chấp nhận EULA Minecraft trước khi mở thế giới lần đầu. Đừng đóng Fenek cho đến khi chuyển xong.",
+        "phoneOnly": "Mở Fenek trên máy tính để nhận và chạy thế giới này.",
+        "accept": "Nhận và tải xuống",
+        "accepting": "Đang tiếp nhận…",
+        "decline": "Từ chối",
+        "progress": "{done} / {total} · {files, number} / {totalFiles, number}",
+        "doneSource": "Đã chuyển quyền chủ phòng. Bạn hiện là quản lý phòng. Bản sao lưu trên máy của bạn vẫn được giữ lại.",
+        "doneTarget": "Bạn hiện là chủ phòng của thế giới này. Hãy chấp nhận EULA Minecraft và mở thế giới khi bạn sẵn sàng.",
+        "failed": "Chưa chuyển xong. Thế giới vẫn ở chỗ chủ sở hữu cũ.",
+        "expired": "Lời đề nghị chuyển quyền chủ phòng đã hết hạn trước khi được chấp nhận.",
+        "phases": {
+          "preparing": "Đang sao lưu thế giới và chuẩn bị chuyển…",
+          "waiting": "Đang chờ chủ phòng mới chấp nhận trên máy tính của họ…",
+          "sending": "Đang gửi các tệp thế giới…",
+          "receiving": "Đang tải xuống và kiểm tra các tệp thế giới…",
+          "committing": "Đang chuyển quyền sở hữu phòng…",
+          "done": "Đã chuyển xong.",
+          "failed": "Chuyển không thành công."
+        }
+      }
     },
     "advancements": {
       "title": "Tiến trình",
@@ -6356,7 +6511,9 @@
         "timelineReview": "Người kiểm duyệt xét duyệt",
         "timelineReviewNote": "Thường trong vòng một ngày",
         "timelineLive": "Có trong danh sách",
-        "timelineLiveNote": "Người chơi sẽ tìm thấy máy chủ trong danh sách"
+        "timelineLiveNote": "Người chơi sẽ tìm thấy máy chủ trong danh sách",
+        "addLang": "Thêm ngôn ngữ",
+        "done": "Xong"
       },
       "mine": {
         "title": "Máy chủ của tôi",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "Có thể dùng thiết bị này để lấy lại tài khoản nếu bạn quên mật khẩu",
       "signOutShared": "Máy dùng chung hoặc ở trường",
       "signOutSharedPhone": "Điện thoại người khác",
-      "signOutSharedHint": "Chúng tôi sẽ quên thiết bị này để không ai có thể dùng nó lấy lại tài khoản của bạn"
+      "signOutSharedHint": "Chúng tôi sẽ quên thiết bị này để không ai có thể dùng nó lấy lại tài khoản của bạn",
+      "totp": "Xác thực hai yếu tố",
+      "totpOff": "Đã tắt",
+      "totpOn": "Đã bật · {count, plural, other {còn # mã dự phòng}}",
+      "passkeys": "Khóa truy cập",
+      "passkeysNone": "Chưa có",
+      "passkeysCount": "{count, plural, other {# khóa truy cập}}",
+      "google": "Google",
+      "googleOff": "Chưa liên kết",
+      "setUp": "Thiết lập",
+      "manage": "Quản lý",
+      "connect": "Liên kết",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "Không hiện lại"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "Không thể kết nối với đám mây: yêu cầu đăng nhập bị từ chối.",
     "The cloud didn’t finish signing you in.": "Dịch vụ đám mây chưa hoàn tất đăng nhập.",
     "This build of the launcher can’t connect this cloud.": "Bản dựng trình khởi chạy này không thể kết nối với dịch vụ đám mây này.",
-    "Sync doesn’t know this world.": "Đồng bộ chưa nhận diện được thế giới này."
+    "Sync doesn’t know this world.": "Đồng bộ chưa nhận diện được thế giới này.",
+    "Video languages must be up to 8 unique known language tags.": "Bạn có thể chọn tối đa 8 ngôn ngữ video được hỗ trợ, không trùng nhau.",
+    "A world’s view distance must be between 4 and 16 chunks.": "Khoảng cách kết xuất của thế giới phải từ 4 đến 16 chunk.",
+    "Choose one of your installations with the host’s mods to join this world.": "Chọn một bản cài đặt của bạn có các mod giống chủ phòng để vào thế giới này.",
+    "Choose one of your own installations.": "Chọn một bản cài đặt của bạn.",
+    "Finish installing that installation before playing.": "Hãy tải xong bản cài đặt này trước khi chơi.",
+    "Simulation distance must be between 4 and 12 chunks.": "Khoảng cách mô phỏng phải từ 4 đến 12 chunk.",
+    "That installation uses a different Minecraft version than the world.": "Bản cài đặt đó dùng phiên bản Minecraft khác với phiên bản của thế giới này.",
+    "A downloaded world file is incomplete.": "Một tệp thế giới tải xuống không đầy đủ.",
+    "A downloaded world file is missing.": "Thiếu một tệp thế giới đã tải xuống.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "Không thể kết nối tới máy đang mở thế giới. Hãy đảm bảo trình khởi chạy trên cả hai máy đều đang mở.",
+    "Couldn’t prepare the list of files for handing off the world.": "Không thể chuẩn bị danh sách tệp để chuyển giao thế giới.",
+    "Couldn’t save the world files on this computer.": "Không thể lưu các tệp của thế giới trên máy tính này.",
+    "Couldn’t save the world.": "Không thể lưu thế giới.",
+    "Host handoff isn’t available on a phone.": "Không thể chuyển quyền chủ phòng trên điện thoại.",
+    "Invalid host handoff endpoint.": "Địa chỉ chuyển giao máy chủ không hợp lệ.",
+    "Only worlds hosted by the launcher can be handed off.": "Chỉ có thể chuyển quyền làm chủ thế giới được mở qua trình khởi chạy.",
+    "Reading the world folder": "Đang đọc thư mục thế giới",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Mất kết nối với chủ phòng khi đang chuyển giao thế giới. Hãy nhấn lại «Chấp nhận và tải xuống» để tiếp tục.",
+    "The current host didn’t recognize this transfer.": "Chủ phòng hiện tại không nhận ra lượt chuyển giao này.",
+    "The current host refused the world handoff.": "Chủ phòng hiện tại đã từ chối chuyển giao thế giới.",
+    "The transferred world files failed verification.": "Các tệp thế giới đã chuyển không vượt qua được bước kiểm tra tính toàn vẹn.",
+    "The world handoff contains an invalid file entry.": "Danh sách tệp chuyển giao thế giới có mục không hợp lệ.",
+    "The world handoff manifest does not match what the room promised.": "Danh sách tệp chuyển giao không khớp với thông tin phòng đã cung cấp.",
+    "The world handoff size does not match its files.": "Dung lượng chuyển giao thế giới không khớp với dung lượng các tệp.",
+    "The world handoff was cancelled.": "Đã hủy chuyển giao thế giới.",
+    "This world handoff uses an unsupported format.": "Lượt chuyển giao thế giới này dùng định dạng không được hỗ trợ."
   }
 }

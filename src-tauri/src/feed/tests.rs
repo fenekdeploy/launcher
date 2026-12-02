@@ -1024,10 +1024,10 @@ async fn the_early_view_is_the_copy_on_disk_at_once() {
     let languages = Languages {
         interface: Lang::Ru,
         notes: Lang::En,
-        videos: Lang::En,
+        videos: vec![Lang::En],
     };
     // Without the interface language's copy there is nothing to give early.
-    assert_eq!(early_view(&root, languages), None);
+    assert_eq!(early_view(&root, &languages), None);
     let ru = feed(&sample("ru"), Lang::Ru).unwrap();
     let en = feed(&sample("en"), Lang::En).unwrap();
     for (lang, read) in [(Lang::Ru, &ru), (Lang::En, &en)] {
@@ -1044,7 +1044,7 @@ async fn the_early_view_is_the_copy_on_disk_at_once() {
         .unwrap();
     assert!(view.early);
     assert!(!view.stale);
-    assert_eq!(view.feed, compose(ru, Some(en.clone()), Some(en)));
+    assert_eq!(view.feed, compose(ru, Some(en.clone()), vec![en]));
 }
 
 #[test]
@@ -1081,7 +1081,7 @@ fn languages_follow_the_settings() {
     let ru = Languages::of("ru", &settings);
     assert_eq!(
         (ru.interface, ru.notes, ru.videos),
-        (Lang::Ru, Lang::Ru, Lang::Ru)
+        (Lang::Ru, Lang::Ru, vec![Lang::Ru])
     );
     // Any of the launcher's languages is the feed's too; junk is the source language.
     let other = Languages::of("pt-BR", &settings);
@@ -1089,19 +1089,19 @@ fn languages_follow_the_settings() {
         (other.interface.as_str(), other.notes.as_str()),
         ("pt-BR", "pt-BR")
     );
+    assert_eq!(other.video_query(), "pt-BR");
     assert_eq!(other.interface.people(), Lang::En);
     assert_eq!(Languages::of("<x>", &settings).interface, Lang::En);
     assert_eq!(Languages::of("ar-EG", &settings).interface, Lang::Ar);
     let settings = FeedSettings {
         machine_translation: false,
-        video_language: VideoLanguage::Ar,
+        video_languages: vec!["ar".to_owned(), "de".to_owned(), "uk".to_owned()],
         ..FeedSettings::default()
     };
     let ru = Languages::of("ru", &settings);
-    assert_eq!(
-        (ru.interface, ru.notes, ru.videos),
-        (Lang::Ru, Lang::En, Lang::Ar)
-    );
+    assert_eq!(ru.interface, Lang::Ru);
+    assert_eq!(ru.notes, Lang::En);
+    assert_eq!(ru.video_query(), "ar,de,uk");
 }
 
 #[test]
@@ -1111,14 +1111,14 @@ fn parts_are_composed_from_their_languages() {
     en_value["versions"][0]["title"] = json!("English title");
     en_value["videos"] = json!([]);
     let en = feed(&en_value, Lang::En).unwrap();
-    let composed = compose(ru.clone(), Some(en.clone()), None);
+    let composed = compose(ru.clone(), Some(en.clone()), Vec::new());
     assert_eq!(composed.versions[0].title, "English title");
     assert_eq!(composed.videos, ru.videos);
     assert_eq!(composed.lang, Lang::Ru);
-    let composed = compose(ru.clone(), None, Some(en));
+    let composed = compose(ru.clone(), None, vec![en]);
     assert!(composed.videos.is_empty());
     assert_eq!(composed.versions, ru.versions);
-    assert_eq!(compose(ru.clone(), None, None), ru);
+    assert_eq!(compose(ru.clone(), None, Vec::new()), ru);
 }
 
 #[test]

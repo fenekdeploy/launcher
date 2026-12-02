@@ -1410,39 +1410,51 @@
   white-space: nowrap;
 }
 
-/* Android: the installation in the title's place, beside Favourites and ⋯ as icons; the
-   bottom bar already names the screen, so the title is there for screen readers only. */
-:root[data-android] .pageHead {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-}
+/* Android phone (with bottom tab bar): the installation sits in the title's place beside
+   Favourites and ⋯ as icons; tablets keep the visible screen title beside the rail. */
+@media (max-width: 600px) {
+  :root[data-android] .pageHead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
 
-:root[data-android] .pageTitle,
-:root[data-android] .pageHead > :nth-child(2) > label {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
+  :root[data-android] .pageTitle,
+  :root[data-android] .pageHead > :nth-child(2) > label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 
-:root[data-android] .pageHead > :nth-child(2) {
-  grid-row: 1;
-  grid-column: 1;
-}
+  :root[data-android] .pageHead > :nth-child(2) {
+    grid-row: 1;
+    grid-column: 1;
+  }
 
-:root[data-android] .pageHead > :nth-child(2) > select:first-of-type {
-  flex: 1 1 auto;
-  font-weight: 600;
+  :root[data-android] .pageHead > :nth-child(2) > select:first-of-type {
+    flex: 1 1 auto;
+    font-weight: 600;
+  }
 }
 
 /* Android: the kinds as one row of underline tabs without their pictures. */
 :root[data-android] .tabs {
   gap: var(--space-1);
-  margin-inline: calc(-1 * var(--space-4));
-  padding-inline: var(--space-4);
   border-block-end: 1px solid var(--color-border);
+}
+
+@media (max-width: 600px) {
+  :root[data-android] .tabs {
+    margin-inline: calc(-1 * var(--space-4));
+    padding-inline: var(--space-4) var(--space-8);
+    mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 2.25rem), transparent 100%);
+  }
+
+  :root[data-android] .tabs:dir(rtl) {
+    mask-image: linear-gradient(to left, #000 0%, #000 calc(100% - 2.25rem), transparent 100%);
+  }
 }
 
 :root[data-android] .tab {

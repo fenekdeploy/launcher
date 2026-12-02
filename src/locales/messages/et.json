@@ -669,6 +669,42 @@
         "hide": "Peida",
         "site": "Avab brauseris {domain}",
         "video": "Vaata videot"
+      },
+      "forYou": {
+        "configure": "Kohanda jaotist „Teile“",
+        "hide": "Peida",
+        "resumeTitle": "Jätka mängimist",
+        "resumeLine": "Teie viimati kasutatud paigaldused",
+        "resumePlay": "Mängi",
+        "resumeMods": "Modid",
+        "resumeAll": "Kõik paigaldused",
+        "resumeTurnOff": "Ära näita viimati kasutatud paigaldusi",
+        "modsTitle": "Modid versioonile {loader} {version}",
+        "modsLine": "Valitud paigaldusele „{name}“",
+        "packsTitle": "Populaarsed modipakid",
+        "packsLine": "Paigaldage ja hakake kohe mängima",
+        "modsOpen": "Ava",
+        "modsMore": "Veel versioonile {version}",
+        "modsCatalog": "Ava modikataloog",
+        "modsTurnOff": "Ära näita modisoovitusi",
+        "serversTitle": "Serverid versioonile {version}",
+        "serversLine": "Saate liituda paigaldusega „{name}“",
+        "serversAllTitle": "Aktiivsed serverid",
+        "serversAllLine": "Mängijad on praegu võrgus",
+        "serversOpen": "Ava",
+        "serversMore": "Kõik serverid",
+        "serversTurnOff": "Ära näita jaotises „Teile“ servereid",
+        "recentShotsTitle": "Hiljutised kuvatõmmised: {count, number}",
+        "recentShotsLine": "Viimase 14 päeva jooksul",
+        "recentShotsOpen": "Ava kuvatõmmised",
+        "channelsEmptyTitle": "Teie YouTube’i ja Twitchi kanalid",
+        "channelsEmptyLine": "Lisage oma lemmikloojad või märkige uudistes kanalid tähega ★ – nende uued videod ja otseülekanded ilmuvad siia.",
+        "channelsOpenSettings": "Halda kanaleid",
+        "newVersionTitle": "Minecraft {version} on väljas",
+        "newVersionLine": "Uuem kui teie praegused paigaldused",
+        "newVersionInstall": "Paigalda",
+        "tipTurnOff": "Ära näita päevanippe",
+        "channelsTurnOff": "Ära näita jaotises „Teile“ teie kanaleid"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "Loo konto",
       "launcherWaiting": "Lõpeta sisselogimine avanenud aknas.",
       "launcherNick": "Kasutajanimi",
-      "launcherEmailConfirmed": "E-post kinnitatud",
       "launcherEmailNotConfirmed": "E-post pole veel kinnitatud",
       "launcherResend": "Saada kiri uuesti",
       "launcherResent": "Saatsime uue e-kirja.",
@@ -782,9 +817,6 @@
       "defaultNote": "Paigaldused, millele pole eraldi mängijat valitud, käivituvad märgitud mängijaga. Praegu on see {name}.",
       "defaultNoneNote": "Ühtegi mängijat pole märgitud. Ilma eraldi mängijata paigaldused ei käivitu enne, kui märgid mängija.",
       "rowActions": "Veel toiminguid: {name}",
-      "checkAccess": "Kontrolli ligipääsu",
-      "checkAccessHint": "Ligipääsu kontrollitakse niikuinii igal käivitamisel",
-      "accountSkinHint": "Microsofti konto välimust saad muuta Minecrafti veebilehel",
       "removeFromLauncher": "Eemalda käivitajast",
       "removeName": "Eemalda nimi",
       "removeQuestion": "Kas eemaldada {name} käivitajast?",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft ei lubanud sinu kontol seda teha. Kui see on lapsekonto, palu täiskasvanul seda peresätetes lubada.",
           "server": "Minecrafti teenustes on tõrge. Proovi hiljem uuesti."
         }
-      }
+      },
+      "changeSkin": "Muuda välimust"
     },
     "phoneSignIn": {
       "title": "Logi sisse telefonist",
@@ -2933,6 +2966,11 @@
         "place": "{dimension}, {position}",
         "seen": "Selge",
         "off": "Lülita välja"
+      },
+      "phoneModNative": {
+        "title": "Mod ei ühildu Androidiga",
+        "cause": "{modId, select, none {Üks mod} other {Mod {modId}}} proovis laadida Linuxi arvutitele mõeldud teeki ({module}, vajab teeki {library}), mida Androidis pole.",
+        "fix": "Lülitage see mod välja või eemaldage see — Androidi toe saab lisada ainult modi autor."
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "hiddenChannels": "Ei näidata",
       "hiddenChannelsHint": "Nende kanalite videod ja otseülekanded ei ilmu uudistesse.",
       "noMarks": "Veel tühi.",
-      "removeMark": "Eemalda {name}"
+      "removeMark": "Eemalda {name}",
+      "startTab": "Uudiste vaikevahekaart",
+      "startTabHint": "Avaneb iga kord, kui avate uudised. Kui valitud vahekaart on peidetud, avaneb selle asemel „Kõik“.",
+      "startTabs": {
+        "all": "Kõik",
+        "mine": "Teile",
+        "versions": "Versioonid",
+        "news": "Uudised",
+        "videos": "Videod",
+        "shorts": "Shorts",
+        "streams": "Otseülekanded",
+        "last": "Viimati avatud"
+      },
+      "forYouTitle": "Vahekaart „Teile“",
+      "forYouHint": "Valige, milliseid isiklikke kaarte vahekaardil „Teile“ näidata. Iga kaardi saab peita ka selle menüüst ⋯.",
+      "forYouResume": "Jätka mängu",
+      "forYouResumeHint": "1–2 viimati mängitud paigalduse kiirkäivitus koos mänguaja statistikaga.",
+      "forYouMods": "Modid ja modipakid teie paigaldustele",
+      "forYouModsHint": "Teie mänguversiooni ja modilaaduriga sobivad modid, shader'id ja modipakid.",
+      "forYouServers": "Serverid teie versioonile",
+      "forYouServersHint": "Serveriloendi aktiivsed serverid, mis sobivad teie valitud paigaldusega.",
+      "forYouChannels": "Teie kanalid ja otseülekanded",
+      "forYouChannelsHint": "Uued videod ja otseülekanded teie lemmikutelt ja lisatud YouTube’i ning Twitchi kanalitelt.",
+      "forYouTip": "Päeva nipp",
+      "forYouTipHint": "Iga päev lühike nõuanne käivitaja võimaluste ja kiirklahvide kohta.",
+      "videoLanguagesTitle": "Videote ja otseülekannete keeled",
+      "videoLanguagesHint": "Valige üks või mitu keelt (kuni {max, number}) või kasutage kasutajaliidese keelt.",
+      "videoLangInterface": "Kasutajaliidese keel ({language})",
+      "videoLangCustom": "Valitud keeled ({count, number})",
+      "videoLangSearch": "Otsi {count, number} keele seast",
+      "videoLangEmpty": "Ühtegi keelt pole valitud — kasutatakse kasutajaliidese keelt ({language}).",
+      "videoLangLimit": "Valitud on suurim lubatud arv keeli: {max, number}. Uue lisamiseks eemaldage üks keel.",
+      "videoLangRemove": "Eemalda {name}",
+      "videoLangInterfaceNote": "Videod ja otseülekanded valitakse automaatselt kasutajaliidese keele ({language}) järgi."
     },
     "privacy": {
       "stats": "Anonüümne statistika",
@@ -4120,7 +4191,8 @@
         "before_mods": "Enne modide uuendamist",
         "before_nick_move": "Enne teisele kasutajanimele üleviimist",
         "before_phone_world": "Enne maailma toomist telefonist",
-        "before_sync": "Enne maailma toomist teisest seadmest"
+        "before_sync": "Enne maailma toomist teisest seadmest",
+        "before_handoff": "Enne hostimise üleandmist"
       },
       "size": "{files, plural, one {# fail} other {# faili}} · {total} · lisatud {added}",
       "restore": "Taasta",
@@ -4505,7 +4577,30 @@
         "reviewTableChange": "Erinevus",
         "reviewEnglish": "Meie ülevaade on praegu inglise keeles.",
         "reviewContents": "Sisu",
-        "reviewThingsPlain": "hallid read näitavad võrdluseks mängu ilma modideta"
+        "reviewThingsPlain": "hallid read näitavad võrdluseks mängu ilma modideta",
+        "phoneFail": "Telefonis ei käivitunud",
+        "phoneFailPartial": "Mõnes telefonis on probleeme",
+        "phoneFailCheck": "{day}: {game}, {loader} {loaderVersion}, käivitamine ebaõnnestus {failed} telefonis {phones, plural, one {# telefonist} other {# telefonist}} ({reason})",
+        "phoneFailHere": "See versioon ei käivitunud meie testtelefonides ({reason}). Võite siiski proovida seda paigaldada või valida teise versiooni.",
+        "phoneFailPartialHere": "See versioon ei käivitunud mõnes testtelefonis ({reason}) ega pruugi selles seadmes töötada.",
+        "phoneFailReasons": {
+          "glibc": "arvuti Linuxile mõeldud teek",
+          "unsatisfied_link": "ühildumatu omakooditeek",
+          "gl_unsupported": "toetamata graafikaliides",
+          "mixin_crash": "konflikt miksinite laadimisel",
+          "oom": "mälu ei jätku",
+          "native_crash": "omakoodi krahh",
+          "timeout": "käivitamine takerdus enne avakuva",
+          "other": "krahh käivitamisel"
+        },
+        "phoneRisk": "Ei pruugi telefonis töötada",
+        "phoneRiskFact": "Ei pruugi telefonis käivituda: kasutusel on {reasons}.",
+        "phoneRiskHint": "Leitud faili automaatkontrolliga; telefonis pole veel testitud.",
+        "phoneRiskHere": "See versioon kasutab arvutile mõeldud funktsioone ({reasons}) ega pruugi selles telefonis töötada. Seda pole veel telefonis testitud.",
+        "phoneRiskReasons": {
+          "vulkan_only": "Vulkani renderdaja",
+          "desktop_gui": "arvutile mõeldud aknad"
+        }
       },
       "add": {
         "title": "Lisa {title} paigaldusse {name}",
@@ -5612,7 +5707,12 @@
         "keptHint": "Maailm salvestatakse sellesse arvutisse. Sõbrad saavad liituda seni, kuni maailm on selles käivitajas avatud.",
         "moreSettings": "Veel seadeid",
         "modsNote": "Maailm kasutab selle paigalduse mode koos nende seadetega.",
-        "specialNote": "Eriversioonid on ebatavalised Minecrafti väljalasked, näiteks aprillinaljaversioonid. Sõpradel peab olema täpselt sama versioon."
+        "specialNote": "Eriversioonid on ebatavalised Minecrafti väljalasked, näiteks aprillinaljaversioonid. Sõpradel peab olema täpselt sama versioon.",
+        "maxPlayersHigh": "Üle 10 mängija suurendab märgatavalt teie arvuti protsessori ja mälu koormust.",
+        "viewDistance": "Vaatekaugus",
+        "simulationDistance": "Simulatsioonikaugus",
+        "chunks": "{count, plural, one {# kamakas} other {# kamakat}}",
+        "allowFlight": "Luba lendamine (modidega soovitatav)"
       },
       "code": {
         "label": "Kutsekood või -link",
@@ -5657,7 +5757,10 @@
         "solo_guest_stayed": "Nimekirjast eemaldatud sõber on endiselt maailmas, seega on maailm sõpradele suletud.",
         "solo_host_nick": "Sõbrad saavad liituda ainult mängijaga, kelle kasutajanimes on 3–16 ladina tähte, numbrit või alakriipsu.",
         "solo_phone_weak": "See telefon on liiga aeglane, et sõpradele maailma majutada.",
-        "wake_failed": "Maailm ei avanenud. Omaniku arvuti on ilmselt välja lülitatud või hõivatud. Proovi hiljem uuesti."
+        "wake_failed": "Maailm ei avanenud. Omaniku arvuti on ilmselt välja lülitatud või hõivatud. Proovi hiljem uuesti.",
+        "solo_harmful_mods": "Mõned selle paigalduse modid on blokeeritud, sest need on pahatahtlikud.",
+        "handoff_active": "Seda maailma antakse praegu teisele liikmele üle. Oodake, kuni üleandmine lõpeb, või tühistage see.",
+        "hosting_active": "Maailm on praegu avatud. Enne majutamise üleandmist sulgege see."
       },
       "import": {
         "open": "Impordi maailm",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "Tuba kustutatud",
         "deletedKept": "Maailm on salvestatud failina {file} kausta „Kustutatud maailmad“. Et selles uuesti mängida, paki maailma kaust lahti mis tahes paigalduse kausta saves ja impordi maailm.",
         "openDeleted": "Ava kaust",
-        "done": "Valmis"
+        "done": "Valmis",
+        "handoffTitle": "Anna majutus üle",
+        "handoffHint": "Andke maailma salvestus ja hostimisõigused üle teise liikme arvutisse. Jääte tuppa haldajana ja teie kohalik varukoopia jääb alles.",
+        "handoffAction": "Anna üle",
+        "handoffClose": "Sulgege esmalt maailm.",
+        "handoffBusy": "Majutuse üleandmine on juba pooleli."
       },
       "activity": {
         "title": "Mis uut?",
@@ -5980,18 +6088,65 @@
         "offHint": "Mod on seadetes välja lülitatud. Lülita see sisse ja see hakkab tööle järgmisel mängu käivitamisel.",
         "turnedOn": "Käivitaja mod on sisse lülitatud. Sõprade kutsumiseks taaskäivita mäng.",
         "turnOn": "Lülita sisse",
-        "modsTitle": "Sõbrad ei saa neid mode paigaldada",
-        "modsHint": "Neid mode pole käivitaja kataloogis. Lisa need lingi kaudu vahekaardil „Modid“ või eemalda need paigaldusest.",
+        "modsTitle": "Neid mode ei paigaldata sõpradele automaatselt",
+        "modsHint": "Neid mode pole käivitaja kataloogis. Lisage need lingi kaudu vahekaardil „Modid“, eemaldage need paigaldusest või avage maailm ikkagi, kui sõpradel on samad modid juba olemas.",
         "showFiles": "Näita faile",
         "tag": "Üksikmängumaailm",
         "openWhile": "Avatud, kuni {owner} mängib",
         "hostLeft": "Võõrustaja lahkus maailmast.",
         "phoneLimit": "Korraga kuni {count, plural, one {# sõber} other {# sõpra}}: telefon jooksutab nii maailma kui ka sinu mängu, mistõttu kuumeneb see rohkem ja aku tühjeneb kiiremini.",
         "phoneWeakTitle": "See telefon ei jaksa sõpradele maailma käitada",
-        "phoneWeakHint": "Server ja mäng töötavad selles telefonis koos liiga aeglaselt. Sõbrad saavad sind hoopis oma maailma kutsuda."
+        "phoneWeakHint": "Server ja mäng töötavad selles telefonis koos liiga aeglaselt. Sõbrad saavad sind hoopis oma maailma kutsuda.",
+        "harmfulTitle": "Need modid on pahavarana blokeeritud",
+        "harmfulHint": "Eemaldage need paigaldusest enne maailma sõpradele avamist.",
+        "openAnyway": "Ava ikkagi"
       },
       "openCount": "Avatud · {online}/{max}",
-      "playingCount": "{online}/{max}"
+      "playingCount": "{online}/{max}",
+      "unban": "Tühista blokeering",
+      "unbanConfirm": "Kas tühistada mängija {nick} blokeering? Uue kutsega saab ta taas liituda.",
+      "customMods": {
+        "title": "See maailm kasutab väliseid mode",
+        "hint": "Valige oma Minecraft {version} paigaldus, milles on samad modid mis võõrustajal.",
+        "pick": "Käivitatav paigaldus",
+        "none": "Teil pole veel sobivat Minecraft {version} paigaldust. Looge esmalt paigaldus võõrustaja modidega."
+      },
+      "handoff": {
+        "title": "Anna majutamine üle",
+        "intro": "Valige toaliige, kelle arvutis hakkab see maailm töötama.",
+        "memberLabel": "Uus majutaja",
+        "noMembers": "Kutsuge esmalt tuppa vähemalt üks sõber.",
+        "details": "Käivitaja teeb esmalt maailmast varukoopia ning saadab seejärel salvestuse, serveri seaded ja modid otse uuele majutajale. Teist saab toa haldaja ning uus majutaja peab enne maailma avamist nõustuma Minecrafti EULA-ga. Ärge sulgege Fenekit enne, kui üleandmine on lõppenud.",
+        "stopFirst": "Maailm on praegu avatud. Enne üleandmist suletakse see kõigi mängijate jaoks.",
+        "start": "Alusta üleandmist",
+        "stopAndStart": "Sulge maailm ja anna üle",
+        "starting": "Ettevalmistamine…",
+        "betterAction": "Anna üle: {nick}",
+        "sourceTitle": "Majutamise üleandmine mängijale {nick}",
+        "sourceTitleUnknown": "Majutamise üleandmine",
+        "targetTitle": "{nick} soovib majutamise teile üle anda",
+        "targetTitleUnknown": "Selle maailma majutamise ülevõtmine",
+        "offerMeta": "{size} · {files, plural, one {# fail} other {# faili}}",
+        "offerHint": "Maailma allalaadimiseks ja selle majutajaks saamiseks võtke pakkumine selles arvutis vastu. Enne maailma esimest avamist peate nõustuma Minecrafti EULA-ga. Ärge sulgege Fenekit enne, kui üleandmine on lõppenud.",
+        "phoneOnly": "Avage Fenek arvutis, et see maailm vastu võtta ja seda majutada.",
+        "accept": "Võta vastu ja laadi alla",
+        "accepting": "Vastuvõtmine…",
+        "decline": "Keeldu",
+        "progress": "{done} / {total} · {files, number} / {totalFiles, number}",
+        "doneSource": "Majutamine on üle antud. Olete nüüd toa haldaja ja teie arvutis olev varukoopia on alles.",
+        "doneTarget": "Olete nüüd selle maailma majutaja. Nõustuge Minecrafti EULA-ga ja avage maailm, kui olete valmis.",
+        "failed": "Üleandmine jäi pooleli. Maailm on endiselt senise omaniku käes.",
+        "expired": "Üleandmispakkumine aegus enne selle vastuvõtmist.",
+        "phases": {
+          "preparing": "Maailmast varukoopia tegemine ja üleandmise ettevalmistamine…",
+          "waiting": "Ootame, et uus majutaja võtaks üleandmise oma arvutis vastu…",
+          "sending": "Maailma failide saatmine…",
+          "receiving": "Maailma failide allalaadimine ja kontrollimine…",
+          "committing": "Toa omanikuõiguste üleandmine…",
+          "done": "Üleandmine on lõpetatud.",
+          "failed": "Üleandmine ebaõnnestus."
+        }
+      }
     },
     "advancements": {
       "title": "Edusammud",
@@ -6356,7 +6511,9 @@
         "timelineReview": "Moderaatori kontroll",
         "timelineReviewNote": "Tavaliselt ühe päeva jooksul",
         "timelineLive": "Kataloogis",
-        "timelineLiveNote": "Mängijad leiavad serveri kataloogist"
+        "timelineLiveNote": "Mängijad leiavad serveri kataloogist",
+        "addLang": "Lisa keel",
+        "done": "Valmis"
       },
       "mine": {
         "title": "Minu serverid",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "Sellest seadmest saate konto taastada, kui unustate parooli",
       "signOutShared": "Kooli või ühiskasutuses",
       "signOutSharedPhone": "Kellegi teise telefon",
-      "signOutSharedHint": "Unustame selle seadme, et keegi ei saaks siit teie kontot taastada"
+      "signOutSharedHint": "Unustame selle seadme, et keegi ei saaks siit teie kontot taastada",
+      "totp": "Kaheastmeline autentimine",
+      "totpOff": "Väljas",
+      "totpOn": "Sees · {count, plural, one {# varukood alles} other {# varukoodi alles}}",
+      "passkeys": "Pääsuvõtmed",
+      "passkeysNone": "Puuduvad",
+      "passkeysCount": "{count, plural, one {# pääsuvõti} other {# pääsuvõtit}}",
+      "google": "Google",
+      "googleOff": "Sidumata",
+      "setUp": "Lülita sisse",
+      "manage": "Seadista",
+      "connect": "Seo",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "Ära enam näita"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "Pilvega ei saadud ühendust: sisselogimine lükati tagasi.",
     "The cloud didn’t finish signing you in.": "Pilveteenusesse sisselogimine jäi pooleli.",
     "This build of the launcher can’t connect this cloud.": "Selle käivitaja versiooniga ei saa seda pilveteenust ühendada.",
-    "Sync doesn’t know this world.": "Sünkroonimine ei tunne seda maailma."
+    "Sync doesn’t know this world.": "Sünkroonimine ei tunne seda maailma.",
+    "Video languages must be up to 8 unique known language tags.": "Video jaoks saad valida kuni 8 erinevat toetatud keelt.",
+    "A world’s view distance must be between 4 and 16 chunks.": "Maailma vaatekaugus peab olema 4–16 maailmatükki.",
+    "Choose one of your installations with the host’s mods to join this world.": "Selle maailmaga liitumiseks valige üks oma paigaldustest, kus on samad modid mis võõrustajal.",
+    "Choose one of your own installations.": "Valige üks oma paigaldustest.",
+    "Finish installing that installation before playing.": "Enne käivitamist laadige see paigaldus lõpuni alla.",
+    "Simulation distance must be between 4 and 12 chunks.": "Simulatsioonikaugus peab olema 4–12 tükki.",
+    "That installation uses a different Minecraft version than the world.": "Sellel paigaldusel ja maailmal on erinevad Minecrafti versioonid.",
+    "A downloaded world file is incomplete.": "Allalaaditud maailmafail on poolik.",
+    "A downloaded world file is missing.": "Üks allalaaditud maailmafail puudub.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "Praeguse hostiga ei õnnestunud ühendust luua. Veenduge, et mõlemad käivitajad on avatud.",
+    "Couldn’t prepare the list of files for handing off the world.": "Maailma üleandmiseks ei õnnestunud faililoendit koostada.",
+    "Couldn’t save the world files on this computer.": "Maailma faile ei õnnestunud sellesse arvutisse salvestada.",
+    "Couldn’t save the world.": "Maailma ei õnnestunud salvestada.",
+    "Host handoff isn’t available on a phone.": "Telefonis ei saa majutamist üle anda.",
+    "Invalid host handoff endpoint.": "Hostimise üleandmise aadress on vigane.",
+    "Only worlds hosted by the launcher can be handed off.": "Majutamist saab üle anda ainult käivitaja kaudu käivitatud maailmadel.",
+    "Reading the world folder": "Maailma kausta lugemine",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Ühendus võõrustajaga katkes maailma edastamise ajal. Jätkamiseks vajutage uuesti „Võta vastu ja laadi alla“.",
+    "The current host didn’t recognize this transfer.": "Praegune majutaja ei tundnud seda üleandmist ära.",
+    "The current host refused the world handoff.": "Praegune majutaja keeldus maailma üleandmisest.",
+    "The transferred world files failed verification.": "Üleantud maailma failid ei läbinud tervikluse kontrolli.",
+    "The world handoff contains an invalid file entry.": "Maailma üleandmise andmetes on lubamatu failikirje.",
+    "The world handoff manifest does not match what the room promised.": "Üleantavate failide loend ei vasta toa lubatule.",
+    "The world handoff size does not match its files.": "Maailma üleandmise maht ei vasta selle failide kogumahule.",
+    "The world handoff was cancelled.": "Maailma üleandmine tühistati.",
+    "This world handoff uses an unsupported format.": "Selle maailma üleandmiseks kasutatakse toetamata vormingut."
   }
 }

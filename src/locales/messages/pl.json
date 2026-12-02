@@ -631,6 +631,42 @@
         "shots": "Zrzuty ekranu z tego tygodnia",
         "hide": "Ukryj",
         "turnOff": "Nie pokazuj podsumowań tygodnia"
+      },
+      "forYou": {
+        "configure": "Dostosuj „Dla ciebie”",
+        "hide": "Ukryj",
+        "resumeTitle": "Kontynuuj grę",
+        "resumeLine": "Twoje ostatnie instalacje",
+        "resumePlay": "Graj",
+        "resumeMods": "Mody",
+        "resumeAll": "Wszystkie instalacje",
+        "resumeTurnOff": "Nie pokazuj ostatnich instalacji",
+        "modsTitle": "Mody do {loader} {version}",
+        "modsLine": "Wybrane dla „{name}”",
+        "packsTitle": "Popularne modpacki",
+        "packsLine": "Zainstaluj i od razu graj",
+        "modsOpen": "Otwórz",
+        "modsMore": "Więcej do {version}",
+        "modsCatalog": "Otwórz katalog modów",
+        "modsTurnOff": "Nie pokazuj polecanych modów",
+        "serversTitle": "Serwery do {version}",
+        "serversLine": "Dołącz z instalacji „{name}”",
+        "serversAllTitle": "Aktywne serwery",
+        "serversAllLine": "Gracze online w tej chwili",
+        "serversOpen": "Otwórz",
+        "serversMore": "Wszystkie serwery",
+        "serversTurnOff": "Nie pokazuj serwerów w „Dla ciebie”",
+        "recentShotsTitle": "Ostatnie zrzuty ekranu: {count, number}",
+        "recentShotsLine": "Z ostatnich 14 dni",
+        "recentShotsOpen": "Otwórz zrzuty ekranu",
+        "channelsEmptyTitle": "Twoje kanały YouTube i Twitch",
+        "channelsEmptyLine": "Dodaj ulubionych twórców lub oznacz kanały gwiazdką ★ w aktualnościach — ich nowe filmy i transmisje pojawią się tutaj.",
+        "channelsOpenSettings": "Zarządzaj kanałami",
+        "channelsTurnOff": "Nie pokazuj twoich kanałów w „Dla ciebie”",
+        "newVersionTitle": "Minecraft {version} już jest",
+        "newVersionLine": "Wersja nowsza niż w twoich instalacjach",
+        "newVersionInstall": "Zainstaluj",
+        "tipTurnOff": "Nie pokazuj porad dnia"
       }
     },
     "bootstrap": {
@@ -700,7 +736,6 @@
       "launcherRegister": "Utwórz konto",
       "launcherWaiting": "Dokończ logowanie w otwartym oknie.",
       "launcherNick": "Nick",
-      "launcherEmailConfirmed": "E-mail potwierdzony",
       "launcherEmailNotConfirmed": "E-mail jeszcze niepotwierdzony",
       "launcherResend": "Wyślij e-mail ponownie",
       "launcherResent": "Wysłaliśmy nowy e-mail.",
@@ -744,9 +779,6 @@
       "defaultNote": "Instalacje bez przypisanego gracza uruchamiają się jako zaznaczony gracz — teraz jest to {name}.",
       "defaultNoneNote": "Nie zaznaczono gracza. Instalacje bez przypisanego gracza nie uruchomią się, dopóki kogoś nie zaznaczysz.",
       "rowActions": "Więcej opcji: {name}",
-      "checkAccess": "Sprawdź dostęp",
-      "checkAccessHint": "Dostęp i tak jest sprawdzany przy każdym uruchomieniu",
-      "accountSkinHint": "Skórkę konta Microsoft zmienisz na stronie Minecraft",
       "removeFromLauncher": "Usuń z Launchera",
       "removeName": "Usuń nazwę",
       "removeQuestion": "Usunąć {name} z Launchera?",
@@ -1864,7 +1896,8 @@
         "addFriend": "Dodaj znajomego",
         "nobodyTitle": "Nikt nie jest teraz online",
         "nobodyText": "Znajomi pojawią się tutaj, gdy otworzą Launcher."
-      }
+      },
+      "changeSkin": "Zmień skórkę"
     },
     "createForm": {
       "title": "Nowa instalacja",
@@ -2634,6 +2667,11 @@
         "putBack": "Przywróć stan",
         "damaged": "Zapis szukania jest uszkodzony, więc Launcher nie może sam przywrócić modów. Pliki wyłączonych modów mają na końcu nazwy .disabled. Możesz je ponownie włączyć w zakładce „Mody”.",
         "forget": "Zapomnij szukanie"
+      },
+      "phoneModNative": {
+        "title": "Mod jest niezgodny z Androidem",
+        "cause": "{modId, select, none {Jeden z modów próbował} other {Mod {modId} próbował}} załadować bibliotekę dla komputerów z Linuksem ({module}, wymaga {library}), której nie ma na Androidzie.",
+        "fix": "Wyłącz lub usuń ten mod — tylko jego autor może dodać obsługę Androida."
       }
     },
     "reports": {
@@ -3405,7 +3443,40 @@
       "hiddenChannels": "Ukryte",
       "hiddenChannelsHint": "Filmy i transmisje z tych kanałów nie pojawiają się w aktualnościach.",
       "noMarks": "Na razie pusto.",
-      "removeMark": "Usuń {name}"
+      "removeMark": "Usuń {name}",
+      "startTab": "Domyślna karta aktualności",
+      "startTabHint": "Otwiera się przy każdym wejściu do aktualności. Jeśli wybrana karta jest ukryta, otworzy się karta „Wszystko”.",
+      "startTabs": {
+        "all": "Wszystko",
+        "mine": "Dla ciebie",
+        "versions": "Wersje",
+        "news": "Wiadomości",
+        "videos": "Filmy",
+        "shorts": "Shorts",
+        "streams": "Transmisje",
+        "last": "Ostatnio otwarta"
+      },
+      "forYouTitle": "Karta „Dla ciebie”",
+      "forYouHint": "Wybierz, jakie spersonalizowane karty mają się pojawiać w zakładce „Dla ciebie”. Każdą kartę możesz też ukryć w menu ⋯.",
+      "forYouResume": "Kontynuuj grę",
+      "forYouResumeHint": "Szybki dostęp do 1–2 ostatnio uruchamianych instalacji ze statystykami czasu gry.",
+      "forYouMods": "Mody i modpacki do twoich instalacji",
+      "forYouModsHint": "Mody, shadery i modpacki zgodne z twoją wersją gry i loaderem modów.",
+      "forYouServers": "Serwery do twojej wersji",
+      "forYouServersHint": "Aktywne serwery z katalogu zgodne z wybraną instalacją.",
+      "forYouChannels": "Twoje kanały i transmisje",
+      "forYouChannelsHint": "Nowe filmy i transmisje na żywo z ulubionych i dodanych przez ciebie kanałów YouTube i Twitch.",
+      "forYouTip": "Porada dnia",
+      "forYouTipHint": "Codzienna krótka porada o funkcjach i skrótach klawiszowych launchera.",
+      "videoLanguagesTitle": "Języki filmów i transmisji",
+      "videoLanguagesHint": "Wybierz jeden lub kilka języków (maksymalnie {max, number}) albo pozostań przy języku interfejsu.",
+      "videoLangInterface": "Język interfejsu ({language})",
+      "videoLangCustom": "Wybrane języki ({count, number})",
+      "videoLangSearch": "Szukaj wśród języków ({count, number})",
+      "videoLangEmpty": "Nie wybrano języków — używany jest język interfejsu ({language}).",
+      "videoLangLimit": "Wybrano maksymalną liczbę języków: {max, number}. Usuń jeden, aby dodać inny.",
+      "videoLangRemove": "Usuń {name}",
+      "videoLangInterfaceNote": "Filmy i transmisje są automatycznie dobierane do języka interfejsu ({language})."
     },
     "privacy": {
       "stats": "Anonimowe statystyki",
@@ -3679,7 +3750,8 @@
         "before_mods": "Przed aktualizacją modów",
         "before_nick_move": "Przed przeniesieniem na inny nick",
         "before_phone_world": "Przed dodaniem świata z telefonu",
-        "before_sync": "Przed dodaniem świata z innego urządzenia"
+        "before_sync": "Przed dodaniem świata z innego urządzenia",
+        "before_handoff": "Przed przekazaniem hostingu"
       },
       "size": "{files, plural, one {# plik} few {# pliki} many {# plików} other {# pliku}} · {total} · nowe: {added}",
       "restore": "Przywróć",
@@ -4041,7 +4113,30 @@
         "reviewTableChange": "Różnica",
         "reviewEnglish": "Nasza recenzja jest na razie po angielsku.",
         "reviewContents": "Zawartość",
-        "reviewThingsPlain": "szare wiersze pokazują dla porównania grę bez modów"
+        "reviewThingsPlain": "szare wiersze pokazują dla porównania grę bez modów",
+        "phoneFail": "Nie działa na telefonach",
+        "phoneFailPartial": "Problemy na części telefonów",
+        "phoneFailCheck": "{day}: {game}, {loader} {loaderVersion}, nie uruchomił się na {failed} z {phones, plural, one {# telefonu} few {# telefonów} many {# telefonów} other {# telefonów}} ({reason})",
+        "phoneFailHere": "Ta wersja nie uruchomiła się na naszych telefonach testowych ({reason}). Nadal możesz spróbować ją zainstalować lub wybrać inną wersję.",
+        "phoneFailPartialHere": "Ta wersja nie uruchomiła się na części telefonów testowych ({reason}) i może nie działać na tym urządzeniu.",
+        "phoneFailReasons": {
+          "glibc": "biblioteka dla Linuksa na PC",
+          "unsatisfied_link": "niezgodna biblioteka natywna",
+          "gl_unsupported": "nieobsługiwane API graficzne",
+          "mixin_crash": "błąd wczytywania mixinów",
+          "oom": "za mało pamięci",
+          "native_crash": "awaria kodu natywnego",
+          "timeout": "zawieszenie podczas uruchamiania",
+          "other": "awaria przy uruchamianiu"
+        },
+        "phoneRisk": "Może nie działać na telefonie",
+        "phoneRiskFact": "Może nie uruchomić się na telefonie: wykorzystuje {reasons}.",
+        "phoneRiskHint": "Wykryto podczas automatycznego sprawdzania pliku; nie sprawdzono jeszcze na telefonie.",
+        "phoneRiskHere": "Ta wersja korzysta z funkcji przeznaczonych dla komputerów ({reasons}) i może nie działać na tym telefonie. Nie została jeszcze sprawdzona na telefonie.",
+        "phoneRiskReasons": {
+          "vulkan_only": "renderer Vulkan",
+          "desktop_gui": "okna dla komputerów"
+        }
       },
       "problems": {
         "intro": "Z plików modów wynika, że gra może się nie uruchomić z tych powodów:",
@@ -5077,7 +5172,10 @@
         "solo_guest_stayed": "Znajomy usunięty z listy nadal jest w świecie, dlatego świat jest zamknięty dla znajomych.",
         "solo_host_nick": "Znajomi mogą dołączyć tylko do gracza, którego nick składa się z 3–16 liter alfabetu łacińskiego, cyfr lub podkreśleń.",
         "solo_phone_weak": "Ten telefon jest zbyt słaby, by udostępniać świat znajomym.",
-        "wake_failed": "Świat się nie otworzył. Komputer właściciela jest chyba wyłączony lub zajęty. Spróbuj później."
+        "wake_failed": "Świat się nie otworzył. Komputer właściciela jest chyba wyłączony lub zajęty. Spróbuj później.",
+        "solo_harmful_mods": "Niektóre mody w tej Instalacji są zablokowane jako szkodliwe.",
+        "handoff_active": "Ten świat jest teraz przekazywany innemu uczestnikowi. Zaczekaj na zakończenie przekazywania lub anuluj je.",
+        "hosting_active": "Ten świat jest teraz otwarty. Zamknij go, zanim przekażesz hosting."
       },
       "import": {
         "open": "Importuj świat",
@@ -5241,7 +5339,12 @@
         "deletedTitle": "Pokój usunięty",
         "deletedKept": "Świat został zapisany jako {file} w folderze „Usunięte światy”. Aby znów w nim grać, wypakuj folder świata do folderu saves dowolnej instalacji i zaimportuj świat.",
         "openDeleted": "Otwórz folder",
-        "done": "Gotowe"
+        "done": "Gotowe",
+        "handoffTitle": "Przekaż hosting",
+        "handoffHint": "Przenieś zapis świata i prawa hosta na komputer innego uczestnika. Pozostaniesz w pokoju jako zarządzający, a lokalna kopia zapasowa zostanie zachowana.",
+        "handoffAction": "Przekaż",
+        "handoffClose": "Najpierw zamknij świat.",
+        "handoffBusy": "Przekazywanie hostingu już trwa."
       },
       "activity": {
         "title": "Co nowego",
@@ -5352,8 +5455,8 @@
         "offHint": "Mod jest wyłączony w Ustawieniach. Włącz go, a zacznie działać przy następnym uruchomieniu gry.",
         "turnedOn": "Mod Launchera jest włączony. Uruchom grę ponownie, aby zaprosić znajomych.",
         "turnOn": "Włącz",
-        "modsTitle": "Znajomi nie zainstalują tych modów",
-        "modsHint": "Tych modów nie ma w katalogu Launchera. Dodaj je przez link w zakładce „Mody” lub usuń z instalacji.",
+        "modsTitle": "Te mody nie zainstalują się znajomym automatycznie",
+        "modsHint": "Tych modów nie ma w katalogu Launchera. Dodaj je przez link w zakładce „Mody”, usuń z instalacji lub otwórz świat mimo to, jeśli znajomi mają już te same mody.",
         "showFiles": "Pokaż pliki",
         "tag": "Świat jednoosobowy",
         "openWhile": "Otwarty, gdy {owner} gra",
@@ -5361,7 +5464,10 @@
         "phoneWeakTitle": "Ten telefon nie udźwignie świata ze znajomymi",
         "phoneWeakHint": "Serwer i gra działają razem zbyt wolno na tym telefonie. Zamiast tego znajomi mogą zaprosić cię do swojego świata.",
         "phoneLimit": "Do {count, plural, one {# znajomego} few {# znajomych} many {# znajomych} other {# znajomego}} naraz: telefon obsługuje jednocześnie świat i twoją grę, więc bardziej się nagrzewa, a bateria szybciej się rozładowuje.",
-        "players": "{count, plural, =0 {Żaden znajomy jeszcze nie dołączył} one {# gracz: {names}} few {# graczy: {names}} many {# graczy: {names}} other {# gracza: {names}}}"
+        "players": "{count, plural, =0 {Żaden znajomy jeszcze nie dołączył} one {# gracz: {names}} few {# graczy: {names}} many {# graczy: {names}} other {# gracza: {names}}}",
+        "harmfulTitle": "Te mody zablokowano jako szkodliwe",
+        "harmfulHint": "Usuń je z instalacji, zanim otworzysz świat dla znajomych.",
+        "openAnyway": "Otwórz mimo to"
       },
       "title": "Światy ze znajomymi",
       "heroAlt": "Gracze przy domu nad jeziorem: gospodarz macha przy drzwiach, znajomy stoi przy ognisku, a kolejny idzie ścieżką.",
@@ -5499,7 +5605,12 @@
         "keptHint": "Świat jest zapisany na tym komputerze. Znajomi mogą do niego dołączyć, gdy jest otwarty w tym Launcherze.",
         "moreSettings": "Więcej ustawień",
         "modsNote": "Świat korzysta z modów tej instalacji wraz z ich ustawieniami.",
-        "specialNote": "Wersje specjalne to nietypowe wydania Minecraft, na przykład primaaprilisowe. Znajomi potrzebują dokładnie tej samej wersji."
+        "specialNote": "Wersje specjalne to nietypowe wydania Minecraft, na przykład primaaprilisowe. Znajomi potrzebują dokładnie tej samej wersji.",
+        "maxPlayersHigh": "Przy ponad 10 graczach procesor i pamięć twojego komputera są znacznie bardziej obciążone.",
+        "viewDistance": "Zasięg renderowania",
+        "simulationDistance": "Zasięg symulacji",
+        "chunks": "{count, plural, one {# chunk} few {# chunki} many {# chunków} other {# chunka}}",
+        "allowFlight": "Zezwalaj na latanie (zalecane z modami)"
       },
       "safety": {
         "title": "Kopie zapasowe",
@@ -5550,7 +5661,51 @@
       },
       "roomMeta": "{owner} · Minecraft {version} · {members, plural, one {# uczestnik} few {# uczestników} many {# uczestników} other {# uczestnika}}",
       "openCount": "Otwarty · {online} z {max}",
-      "playingCount": "{online} z {max}"
+      "playingCount": "{online} z {max}",
+      "unban": "Odblokuj",
+      "unbanConfirm": "Odblokować gracza {nick}? Powrót będzie możliwy z nowym zaproszeniem.",
+      "customMods": {
+        "title": "Ten świat używa niestandardowych modów",
+        "hint": "Wybierz swoją instalację Minecraft {version}, w której są już te same mody co u hosta.",
+        "pick": "Instalacja do uruchomienia",
+        "none": "Nie masz jeszcze gotowej instalacji Minecraft {version}. Najpierw utwórz ją z modami hosta."
+      },
+      "handoff": {
+        "title": "Przekaż hosting",
+        "intro": "Wybierz uczestnika pokoju, który będzie hostować ten świat na swoim komputerze.",
+        "memberLabel": "Nowy host",
+        "noMembers": "Najpierw zaproś do pokoju przynajmniej jednego znajomego.",
+        "details": "Launcher najpierw utworzy kopię zapasową świata, a potem prześle zapis, ustawienia serwera i mody bezpośrednio do nowego hosta. Zostaniesz zarządcą pokoju, a nowy host będzie musiał zaakceptować umowę EULA Minecraft przed otwarciem świata. Nie zamykaj Fenek do końca przesyłania.",
+        "stopFirst": "Świat jest teraz otwarty. Przed rozpoczęciem przekazywania zostanie zamknięty dla wszystkich graczy.",
+        "start": "Rozpocznij przekazywanie",
+        "stopAndStart": "Zamknij świat i przekaż",
+        "starting": "Przygotowywanie…",
+        "betterAction": "Przekaż graczowi {nick}",
+        "sourceTitle": "Przekazywanie hostingu graczowi {nick}",
+        "sourceTitleUnknown": "Przekazywanie hostingu",
+        "targetTitle": "{nick} chce przekazać ci hosting",
+        "targetTitleUnknown": "Przejmowanie hostingu świata",
+        "offerMeta": "{size} · {files, plural, one {# plik} few {# pliki} many {# plików} other {# pliku}}",
+        "offerHint": "Zaakceptuj na tym komputerze, aby pobrać świat i zostać jego hostem. Przed pierwszym otwarciem świata musisz zaakceptować umowę EULA Minecraft. Nie zamykaj Fenek do końca przesyłania.",
+        "phoneOnly": "Otwórz Fenek na komputerze, aby przyjąć ten świat i go hostować.",
+        "accept": "Przyjmij i pobierz",
+        "accepting": "Przyjmowanie…",
+        "decline": "Odrzuć",
+        "progress": "{done} z {total} · {files, number} z {totalFiles, number}",
+        "doneSource": "Hosting został przekazany. Jesteś teraz zarządcą pokoju, a lokalna kopia zapasowa została zachowana.",
+        "doneTarget": "Jesteś teraz hostem tego świata. Zaakceptuj umowę EULA Minecraft i otwórz świat, gdy zechcesz.",
+        "failed": "Przekazywanie nie zostało ukończone. Świat pozostał u dotychczasowego właściciela.",
+        "expired": "Propozycja przekazania wygasła, zanim została przyjęta.",
+        "phases": {
+          "preparing": "Tworzymy kopię zapasową świata i przygotowujemy przesyłanie…",
+          "waiting": "Czekamy, aż nowy host zaakceptuje przekazanie na swoim komputerze…",
+          "sending": "Wysyłamy pliki świata…",
+          "receiving": "Pobieramy i sprawdzamy pliki świata…",
+          "committing": "Przekazujemy prawa właściciela pokoju…",
+          "done": "Przekazywanie zakończone.",
+          "failed": "Przekazywanie nie powiodło się."
+        }
+      }
     },
     "advancements": {
       "title": "Postępy",
@@ -5859,7 +6014,9 @@
         "timelineReview": "Ocena moderatora",
         "timelineReviewNote": "Zwykle w ciągu doby",
         "timelineLive": "W katalogu",
-        "timelineLiveNote": "Gracze znajdą serwer w katalogu"
+        "timelineLiveNote": "Gracze znajdą serwer w katalogu",
+        "addLang": "Dodaj język",
+        "done": "Gotowe"
       },
       "mine": {
         "title": "Moje serwery",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "Pozwoli odzyskać konto w razie zapomnienia hasła",
       "signOutShared": "Wspólny lub szkolny",
       "signOutSharedPhone": "Cudzy telefon",
-      "signOutSharedHint": "Zapomnimy to urządzenie, więc nikt nie odzyska z niego Państwa konta"
+      "signOutSharedHint": "Zapomnimy to urządzenie, więc nikt nie odzyska z niego Państwa konta",
+      "totp": "Uwierzytelnianie dwuskładnikowe",
+      "totpOff": "Wyłączone",
+      "totpOn": "Włączone · {count, plural, one {pozostał # kod zapasowy} few {pozostały # kody zapasowe} many {pozostało # kodów zapasowych} other {pozostało # kodu zapasowego}}",
+      "passkeys": "Klucze dostępu",
+      "passkeysNone": "Brak",
+      "passkeysCount": "{count, plural, one {# klucz dostępu} few {# klucze dostępu} many {# kluczy dostępu} other {# klucza dostępu}}",
+      "google": "Google",
+      "googleOff": "Niepołączone",
+      "setUp": "Włącz",
+      "manage": "Ustawienia",
+      "connect": "Połącz",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "Nie pokazuj ponownie"
     }
   },
   "errors": {
@@ -9801,6 +9973,31 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "Nie udało się połączyć z chmurą: logowanie zostało odrzucone.",
     "The cloud didn’t finish signing you in.": "Chmura nie dokończyła logowania.",
     "This build of the launcher can’t connect this cloud.": "Ta kompilacja Launchera nie może połączyć się z tą chmurą.",
-    "Sync doesn’t know this world.": "Synchronizacja nie rozpoznaje tego świata."
+    "Sync doesn’t know this world.": "Synchronizacja nie rozpoznaje tego świata.",
+    "Video languages must be up to 8 unique known language tags.": "Możesz wybrać maksymalnie 8 różnych obsługiwanych języków filmów.",
+    "A world’s view distance must be between 4 and 16 chunks.": "Zasięg renderowania świata musi wynosić od 4 do 16 chunków.",
+    "Choose one of your installations with the host’s mods to join this world.": "Wybierz jedną ze swoich instalacji z modami gospodarza, aby dołączyć do tego świata.",
+    "Choose one of your own installations.": "Wybierz jedną ze swoich instalacji.",
+    "Finish installing that installation before playing.": "Dokończ pobieranie tej instalacji przed uruchomieniem gry.",
+    "Simulation distance must be between 4 and 12 chunks.": "Zasięg symulacji musi wynosić od 4 do 12 chunków.",
+    "That installation uses a different Minecraft version than the world.": "Ta instalacja używa innej wersji Minecraft niż ten świat.",
+    "A downloaded world file is incomplete.": "Pobrany plik świata jest niekompletny.",
+    "A downloaded world file is missing.": "Brakuje jednego z pobranych plików świata.",
+    "Couldn’t prepare the list of files for handing off the world.": "Nie udało się przygotować listy plików do przekazania świata.",
+    "Couldn’t save the world files on this computer.": "Nie udało się zapisać plików świata na tym komputerze.",
+    "Couldn’t save the world.": "Nie udało się zapisać świata.",
+    "Host handoff isn’t available on a phone.": "Przekazanie hostowania nie jest dostępne na telefonie.",
+    "Invalid host handoff endpoint.": "Nieprawidłowy adres przekazania hostingu.",
+    "Only worlds hosted by the launcher can be handed off.": "Hosting można przekazać tylko dla światów uruchomionych przez Launcher.",
+    "Reading the world folder": "Odczytywanie folderu świata",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Połączenie z hostem zostało przerwane podczas przekazywania świata. Kliknij ponownie „Przyjmij i pobierz”, aby kontynuować.",
+    "The current host didn’t recognize this transfer.": "Obecny host nie rozpoznał tego transferu.",
+    "The current host refused the world handoff.": "Obecny host odrzucił przekazanie świata.",
+    "The transferred world files failed verification.": "Przesłane pliki świata nie przeszły kontroli integralności.",
+    "The world handoff contains an invalid file entry.": "Lista plików przekazywanego świata zawiera nieprawidłowy wpis.",
+    "The world handoff manifest does not match what the room promised.": "Lista przesyłanych plików nie zgadza się z listą podaną przez pokój.",
+    "The world handoff size does not match its files.": "Rozmiar transferu świata nie zgadza się z rozmiarem jego plików.",
+    "The world handoff was cancelled.": "Przekazywanie świata zostało anulowane.",
+    "This world handoff uses an unsupported format.": "Format przekazywanego świata nie jest obsługiwany."
   }
 }

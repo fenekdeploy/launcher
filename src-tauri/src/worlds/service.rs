@@ -72,6 +72,10 @@ pub enum Problem {
     AlreadyConnected,
     /// This computer's device was refused.
     Device,
+    /// A host handoff is already in progress for this room.
+    HandoffActive,
+    /// The room is currently hosted; stop it before handing off.
+    HostingActive,
     /// Another refusal the service gave.
     Refused,
 }
@@ -99,6 +103,8 @@ impl Problem {
             "wrong_session" => Self::WrongSession,
             "room_full" => Self::RoomFull,
             "already_connected" => Self::AlreadyConnected,
+            "handoff_active" => Self::HandoffActive,
+            "hosting_active" => Self::HostingActive,
             "invalid_proof" | "device_unknown" | "device_revoked" | "device_key_taken" => {
                 Self::Device
             }
@@ -200,6 +206,44 @@ pub struct Room {
     /// an older service that does not say shows them.
     #[serde(default = "shown")]
     pub quests_shared: bool,
+    /// Single-player room opened with uncatalogued mods guests bring themselves.
+    #[serde(default)]
+    pub custom_mods: bool,
+    /// Active stopped-world host handoff, visible only to the source and target.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub handoff: Option<HandoffSummary>,
+}
+
+/// Active stopped-world host handoff metadata from worlds.lapi.sh.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HandoffSummary {
+    pub id: String,
+    pub source_account: String,
+    pub source_nick: String,
+    pub target_account: String,
+    pub target_nick: String,
+    pub expected_revision: i64,
+    pub manifest_sha256: String,
+    pub total_bytes: i64,
+    pub file_count: i64,
+    pub state: String,
+    pub until: i64,
+    pub giver_endpoint: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub giver_gates: Vec<Gate>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub taker_endpoint: Option<String>,
+}
+
+/// Response to renewing an active handoff lease.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HandoffRenew {
+    pub until: i64,
+    pub state: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub taker_endpoint: Option<String>,
 }
 
 fn shown() -> bool {
@@ -530,12 +574,12 @@ pub struct BestHost {
 }
 
 /// The host's endpoint on one relay, with its round trip to that relay.
-#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Gate {
     pub relay: String,
     pub endpoint: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rtt_ms: Option<u32>,
 }
 
@@ -1111,6 +1155,7 @@ impl WorldsClient {
         max_players: u32,
         pack: Option<&SessionPack>,
         gates: &[Gate],
+        custom_mods: bool,
     ) -> Result<Session, Problem> {
         let mut body = json!({ "endpoint": endpoint, "maxPlayers": max_players });
         if let Some(pack) = pack {
@@ -1118,6 +1163,9 @@ impl WorldsClient {
         }
         if !gates.is_empty() {
             body["gates"] = json!(gates);
+        }
+        if custom_mods {
+            body["customMods"] = json!(true);
         }
         self.call(
             reqwest::Method::POST,
@@ -1191,6 +1239,102 @@ impl WorldsClient {
                 &format!("/v1/transfers/{}/end", id(transfer)?),
                 None,
                 Proof::Device,
+            )
+            .await?;
+        Ok(())
+    }
+
+    /// Offers hosting custody of a stopped `kind = world` room to another
+    /// active member of the room.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn handoff_start(
+        &self,
+        room: &str,
+        target_account: &str,
+        manifest_sha256: &str,
+        total_bytes: i64,
+        file_count: i64,
+        endpoint: &str,
+        gates: &[Gate],
+    ) -> Result<HandoffSummary, Problem> {
+        let mut body = json!({
+            "targetAccount": id(target_account)?,
+            "manifestSha256": manifest_sha256,
+            "totalBytes": total_bytes,
+            "fileCount": file_count,
+            "endpoint": endpoint,
+        });
+        if !gates.is_empty() {
+            body["gates"] = json!(gates);
+        }
+        let summary: HandoffSummary = self
+            .call(
+                reqwest::Method::POST,
+                &format!("/v1/rooms/{}/handoffs", id(room)?),
+                Some(body),
+                Proof::Device,
+            )
+            .await?;
+        id(&summary.id)?;
+        Ok(summary)
+    }
+
+    /// Accepts an offered host handoff and registers the target's iroh endpoint.
+    pub async fn handoff_accept(
+        &self,
+        room: &str,
+        handoff: &str,
+        endpoint: &str,
+    ) -> Result<HandoffSummary, Problem> {
+        self.call(
+            reqwest::Method::POST,
+            &format!("/v1/rooms/{}/handoffs/{}/accept", id(room)?, id(handoff)?),
+            Some(json!({ "endpoint": endpoint })),
+            Proof::Device,
+        )
+        .await
+    }
+
+    /// Renews an active host handoff lease and retrieves the latest state and
+    /// accepted taker endpoint.
+    pub async fn handoff_renew(&self, room: &str, handoff: &str) -> Result<HandoffRenew, Problem> {
+        self.call(
+            reqwest::Method::POST,
+            &format!("/v1/rooms/{}/handoffs/{}/renew", id(room)?, id(handoff)?),
+            None,
+            Proof::Device,
+        )
+        .await
+    }
+
+    /// Atomically commits a verified host handoff on worlds.lapi.sh.
+    pub async fn handoff_commit(
+        &self,
+        room: &str,
+        handoff: &str,
+        target_world: &str,
+        manifest_sha256: &str,
+    ) -> Result<Room, Problem> {
+        self.call(
+            reqwest::Method::POST,
+            &format!("/v1/rooms/{}/handoffs/{}/commit", id(room)?, id(handoff)?),
+            Some(json!({
+                "targetWorld": id(target_world)?,
+                "manifestSha256": manifest_sha256,
+            })),
+            Proof::Device,
+        )
+        .await
+    }
+
+    /// Cancels a live host handoff before commit (allowed for source or target).
+    pub async fn handoff_cancel(&self, room: &str, handoff: &str) -> Result<(), Problem> {
+        let _: Value = self
+            .call(
+                reqwest::Method::POST,
+                &format!("/v1/rooms/{}/handoffs/{}/cancel", id(room)?, id(handoff)?),
+                None,
+                Proof::No,
             )
             .await?;
         Ok(())
@@ -1863,7 +2007,7 @@ mod tests {
         // by name.
         assert_eq!(
             other
-                .start_session(ROOM, &endpoint, 8, None, &[])
+                .start_session(ROOM, &endpoint, 8, None, &[], false)
                 .await
                 .unwrap_err(),
             Problem::Forbidden

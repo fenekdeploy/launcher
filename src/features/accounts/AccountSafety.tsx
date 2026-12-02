@@ -17,6 +17,7 @@ import { accountProblem, ipc } from '../../lib/ipc';
 import { onPhone } from '../../lib/phone';
 import { numberLocale, strings } from '../../lib/strings';
 import { RowMenu } from './PlayersTable';
+import { pageLook } from './pageLook';
 import { wrapLines } from './wrapLines';
 import styles from './AccountSafety.module.css';
 
@@ -72,9 +73,9 @@ function Way({
 }
 
 /**
- * "Account protection", from the launcher account's ⋯: the grown-up's email
- * and the recovery code that can bring the account back. Both are offered, never
- * required.
+ * "Account protection", from the launcher account's ⋯: 2FA, passkeys,
+ * connected sign-in methods, the grown-up's email, the recovery code, and known
+ * devices that can bring the account back.
  */
 export function AccountSafetyDialog({
   nick,
@@ -94,10 +95,24 @@ export function AccountSafetyDialog({
   const [password, setPassword] = useState('');
 
   useEffect(() => {
-    ipc.accountSafety().then(setView, (e: unknown) => {
+    const load = () => {
+      ipc.accountSafety().then(setView, (e: unknown) => {
+        setProblem(problemText(e));
+      });
+    };
+    load();
+    window.addEventListener('focus', load);
+    return () => {
+      window.removeEventListener('focus', load);
+    };
+  }, []);
+
+  const openSecurity = (section: 'security' | 'totp' | 'passkeys' | 'protection' | 'social') => {
+    setProblem(null);
+    ipc.accountSafetyOpenSecurity(section, pageLook()).catch((e: unknown) => {
       setProblem(problemText(e));
     });
-  }, []);
+  };
 
   const act = (run: () => Promise<AccountSafetyView>) => {
     setProblem(null);
@@ -107,6 +122,10 @@ export function AccountSafetyDialog({
   };
 
   const ask = (what: 'code' | 'remove') => {
+    if (view !== null && !view.hasPassword) {
+      openSecurity('protection');
+      return;
+    }
     setProblem(null);
     setPassword('');
     setAdding(false);
@@ -203,12 +222,74 @@ export function AccountSafetyDialog({
   }
 
   const adult = view?.adultEmail ?? null;
+  const totp = view?.totp ?? { enabled: false, added: null, backupCodesLeft: 0 };
+  const passkeys = view?.passkeys ?? [];
+  const google = view?.social.find((s) => s.provider === 'google') ?? null;
+  const discord = view?.social.find((s) => s.provider === 'discord') ?? null;
 
   return (
     <Dialog title={t.title} help={t.help} onClose={onClose} initialFocus="dialog">
       {view === null && problem === null && <p role="status">{strings.accounts.launcherWaiting}</p>}
       {view !== null && (
         <ul className={styles.ways}>
+          <Way
+            icon="shield"
+            name={t.totp}
+            state={totp.enabled ? t.totpOn({ count: totp.backupCodesLeft }) : t.totpOff}
+          >
+            <Button
+              size="small"
+              onClick={() => {
+                openSecurity('totp');
+              }}
+            >
+              {totp.enabled ? t.manage : t.setUp}
+            </Button>
+          </Way>
+          <Way
+            icon="key"
+            name={t.passkeys}
+            state={
+              passkeys.length > 0 ? t.passkeysCount({ count: passkeys.length }) : t.passkeysNone
+            }
+          >
+            <Button
+              size="small"
+              onClick={() => {
+                openSecurity('passkeys');
+              }}
+            >
+              {passkeys.length > 0 ? t.manage : t.adultAdd}
+            </Button>
+          </Way>
+          <Way
+            icon="link"
+            name={t.google}
+            state={google !== null ? google.maskedEmail : t.googleOff}
+          >
+            <Button
+              size="small"
+              onClick={() => {
+                openSecurity('social');
+              }}
+            >
+              {google !== null ? t.manage : t.connect}
+            </Button>
+          </Way>
+          <Way
+            icon="link"
+            name={t.discord}
+            state={discord !== null ? discord.maskedEmail : t.googleOff}
+          >
+            <Button
+              size="small"
+              onClick={() => {
+                openSecurity('social');
+              }}
+            >
+              {discord !== null ? t.manage : t.connect}
+            </Button>
+          </Way>
           <Way
             icon="users"
             name={t.adult}
@@ -227,6 +308,10 @@ export function AccountSafetyDialog({
                   <Button
                     size="small"
                     onClick={() => {
+                      if (!view.hasPassword) {
+                        openSecurity('protection');
+                        return;
+                      }
                       setAsking(null);
                       setPassword('');
                       setAdding(true);

@@ -56,6 +56,10 @@ object GameExit {
       ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "resources"
       ApplicationExitInfo.REASON_USER_REQUESTED, ApplicationExitInfo.REASON_USER_STOPPED -> "user"
       ApplicationExitInfo.REASON_EXIT_SELF -> "exit_self"
+      // API 33+ REASON_FREEZER (14) and API 34+ REASON_PACKAGE_STATE_CHANGE (15) /
+      // REASON_PACKAGE_UPDATED (16): normal Android lifecycle ends, never crashes.
+      14 -> "freezer"
+      15, 16 -> "package_updated"
       ApplicationExitInfo.REASON_PERMISSION_CHANGE, ApplicationExitInfo.REASON_DEPENDENCY_DIED,
       ApplicationExitInfo.REASON_INITIALIZATION_FAILURE, ApplicationExitInfo.REASON_OTHER,
       ApplicationExitInfo.REASON_UNKNOWN -> "other"

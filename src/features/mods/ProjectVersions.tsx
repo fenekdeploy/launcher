@@ -7,6 +7,7 @@ import type {
   DocNode,
   InstanceSummary,
   ModsPhoneCheck,
+  ModsPhoneFailCheck,
   ModsProject,
   ModsVersion,
 } from '../../lib/contracts';
@@ -22,6 +23,8 @@ import {
   isolate,
   packArchive,
   pcOnlyNames,
+  phoneRiskNames,
+  userFacingPhoneRisks,
   validGame,
 } from './helpers';
 import { dayOf, fits, pageOf, shortDayOf } from './versions';
@@ -83,6 +86,20 @@ function phoneLine(t: typeof strings.mods.project, check: ModsPhoneCheck): strin
     loaderVersion: isolate(check.loaderVersion),
     passed: check.passed,
     phones: check.phones,
+  });
+}
+
+/** One confirmed single-mod phone failure, for details and row tooltip. */
+function phoneFailLine(t: typeof strings.mods.project, check: ModsPhoneFailCheck): string {
+  const reason = t.phoneFailReasons[check.reason];
+  return t.phoneFailCheck({
+    day: dayOf(check.at),
+    game: isolate(gameVersionName(check.game)),
+    loader: loaderName(check.loader),
+    loaderVersion: isolate(check.loaderVersion),
+    failed: check.failed,
+    phones: check.phones,
+    reason,
   });
 }
 
@@ -166,6 +183,41 @@ function VersionDialog({
             </dd>
           </>
         )}
+        {version.phone.length === 0 &&
+          version.pcOnly.length === 0 &&
+          (version.phoneFail?.length ?? 0) > 0 && (
+            <>
+              <dt>{t.phoneFact}</dt>
+              <dd>
+                {(version.phoneFail ?? []).map((check) => (
+                  <span
+                    key={`${check.game} ${check.loader}`}
+                    className={check.passed === 0 ? styles.phoneFail : styles.pcOnly}
+                  >
+                    <Icon name="warn" size={12} />
+                    {phoneFailLine(t, check)}
+                  </span>
+                ))}
+                <span className={styles.forLoaders}>{t.phoneHint}</span>
+              </dd>
+            </>
+          )}
+        {(() => {
+          const risks = userFacingPhoneRisks(version);
+          if (risks.length === 0) return null;
+          return (
+            <>
+              <dt>{t.phoneFact}</dt>
+              <dd>
+                <span className={styles.pcOnly}>
+                  <Icon name="warn" size={12} />
+                  {t.phoneRiskFact({ reasons: phoneRiskNames(risks) })}
+                </span>
+                <span className={styles.forLoaders}>{t.phoneRiskHint}</span>
+              </dd>
+            </>
+          );
+        })()}
         {version.phone.length > 0 && (
           <>
             <dt>{t.phoneFact}</dt>
@@ -173,6 +225,12 @@ function VersionDialog({
               {version.phone.map((check) => (
                 <span key={`${check.game} ${check.loader}`} className={styles.forGames}>
                   {phoneLine(t, check)}
+                </span>
+              ))}
+              {(version.phoneFail ?? []).map((check) => (
+                <span key={`fail-${check.game} ${check.loader}`} className={styles.pcOnly}>
+                  <Icon name="warn" size={12} />
+                  {phoneFailLine(t, check)}
                 </span>
               ))}
               <span className={styles.forLoaders}>{t.phoneHint}</span>
@@ -695,15 +753,56 @@ export function ProjectVersions({
                                   {t.pcOnly}
                                 </span>
                               )}
-                              {version.phone.length > 0 && (
+                              {version.phone.length === 0 &&
+                                version.pcOnly.length === 0 &&
+                                (version.phoneFail?.length ?? 0) > 0 && (
+                                  <span
+                                    className={styles.phoneFail}
+                                    title={(version.phoneFail ?? [])
+                                      .map((check) => phoneFailLine(t, check))
+                                      .join('\n')}
+                                  >
+                                    <Icon name="warn" size={12} />
+                                    {t.phoneFail}
+                                  </span>
+                                )}
+                              {(() => {
+                                const risks = userFacingPhoneRisks(version);
+                                if (risks.length === 0) return null;
+                                return (
+                                  <span
+                                    className={styles.pcOnly}
+                                    title={t.phoneRiskFact({ reasons: phoneRiskNames(risks) })}
+                                  >
+                                    <Icon name="warn" size={12} />
+                                    {t.phoneRisk}
+                                  </span>
+                                );
+                              })()}
+                              {version.phone.length > 0 &&
+                                (version.phoneFail?.length ?? 0) === 0 && (
+                                  <span
+                                    className={styles.onPhone}
+                                    title={version.phone
+                                      .map((check) => phoneLine(t, check))
+                                      .join('\n')}
+                                  >
+                                    <Icon name="check" size={12} />
+                                    {t.onPhone}
+                                  </span>
+                                )}
+                              {version.phone.length > 0 && (version.phoneFail?.length ?? 0) > 0 && (
                                 <span
-                                  className={styles.onPhone}
-                                  title={version.phone
-                                    .map((check) => phoneLine(t, check))
-                                    .join('\n')}
+                                  className={styles.pcOnly}
+                                  title={[
+                                    ...version.phone.map((check) => phoneLine(t, check)),
+                                    ...(version.phoneFail ?? []).map((check) =>
+                                      phoneFailLine(t, check),
+                                    ),
+                                  ].join('\n')}
                                 >
-                                  <Icon name="check" size={12} />
-                                  {t.onPhone}
+                                  <Icon name="warn" size={12} />
+                                  {t.phoneFailPartial}
                                 </span>
                               )}
                             </td>

@@ -249,32 +249,64 @@ fn allowed(path: &str) -> bool {
 }
 
 /// The side a mod states in its jar: `client`, `server` (Fabric) or
-/// `dedicated_server` (Quilt); `*` or nothing says nothing. `file` is the jar
+/// `dedicated_server` (Quilt), or top-level `clientSideOnly = true` in
+/// Forge/NeoForge `mods.toml`; `*` or nothing says nothing. `file` is the jar
 /// as opened once, never by its name again.
 pub fn jar_side(file: fs::File) -> Option<Side> {
     let mut zip = zip::ZipArchive::new(file).ok()?;
-    let mut text = |name: &str| -> Option<Value> {
+    let mut raw = |name: &str| -> Option<String> {
         let entry = zip.by_name(name).ok()?;
         if entry.size() > MAX_META {
             return None;
         }
         let mut out = String::new();
         entry.take(MAX_META).read_to_string(&mut out).ok()?;
-        serde_json::from_str(&out).ok()
+        Some(out)
     };
-    let environment = match text("quilt.mod.json") {
+    let mut json = |name: &str| -> Option<Value> { serde_json::from_str(&raw(name)?).ok() };
+    let environment = match json("quilt.mod.json") {
         Some(quilt) => quilt["minecraft"]["environment"]
             .as_str()
             .map(str::to_owned),
-        None => text("fabric.mod.json")?["environment"]
-            .as_str()
-            .map(str::to_owned),
-    }?;
-    match environment.as_str() {
-        "client" => Some(Side::Client),
-        "server" | "dedicated_server" => Some(Side::Server),
-        _ => None,
+        None => json("fabric.mod.json")
+            .and_then(|fabric| fabric["environment"].as_str().map(str::to_owned)),
+    };
+    if let Some(env) = environment {
+        return match env.as_str() {
+            "client" => Some(Side::Client),
+            "server" | "dedicated_server" => Some(Side::Server),
+            _ => None,
+        };
     }
+    for toml_path in ["META-INF/neoforge.mods.toml", "META-INF/mods.toml"] {
+        if let Some(text) = raw(toml_path)
+            && toml_client_side_only(&text)
+        {
+            return Some(Side::Client);
+        }
+    }
+    None
+}
+
+/// Whether a Forge/NeoForge `mods.toml` declares top-level `clientSideOnly = true`.
+fn toml_client_side_only(text: &str) -> bool {
+    for line in text.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() || trimmed.starts_with('#') {
+            continue;
+        }
+        if trimmed.starts_with('[') {
+            break;
+        }
+        if let Some((key, value)) = trimmed.split_once('=') {
+            let key = key.trim().trim_matches(['"', '\'']);
+            if key == "clientSideOnly" {
+                let value = value.split_once('#').map_or(value, |(v, _)| v).trim();
+                return value == "true";
+            }
+        }
+    }
+    false
 }
 
 /// The side the catalog gives a project, when it knows.
@@ -674,6 +706,65 @@ async fn look_up<C: Catalog>(
     })
 }
 
+/// Catalog lookup of a single-player installation's mods.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SoloCheck {
+    /// Jars the catalog blocks as harmful (never allowed, regardless of side).
+    pub harmful: Vec<String>,
+    /// Uncatalogued jars that may be required on guests (not declared
+    /// client-only or server-only in their jar metadata).
+    pub uncatalogued: Vec<String>,
+}
+
+/// Checks a single-player installation's mod jars against the catalog: harmful
+/// jars always block opening; uncatalogued jars declared client-only or
+/// server-only in their jar metadata are skipped because guests do not need
+/// them to connect.
+pub async fn solo_check<C: Catalog>(
+    catalog: &C,
+    harmful: &HashSet<String>,
+    game: &Path,
+) -> LauncherResult<SoloCheck> {
+    let looked = look_up(catalog, harmful, game).await?;
+    let mut bad = looked.harmful;
+    bad.sort_unstable_by_key(|n| n.to_lowercase());
+    bad.dedup();
+    let mut missing: Vec<String> = looked
+        .found
+        .iter()
+        .filter(|c| mod_name(&c.path).is_some())
+        .filter(|c| !harmful.contains(&c.sha1))
+        .filter(|c| !looked.known.contains_key(&c.sha256))
+        .filter(|c| !matches!(c.jar_side, Some(Side::Client | Side::Server)))
+        .filter_map(|c| mod_name(&c.path))
+        .map(str::to_owned)
+        .collect();
+    missing.sort_unstable_by_key(|n| n.to_lowercase());
+    missing.dedup();
+    Ok(SoloCheck {
+        harmful: bad,
+        uncatalogued: missing,
+    })
+}
+
+/// Returns any mod jars in `game` that the catalog blocks as harmful (used
+/// even when opening a single-player world in manual-mods mode).
+pub async fn solo_harmful(harmful: &HashSet<String>, game: &Path) -> LauncherResult<Vec<String>> {
+    let game = game.to_path_buf();
+    let found = tokio::task::spawn_blocking(move || candidates(&game))
+        .await
+        .map_err(|_| LauncherError::internal("A file check stopped unexpectedly."))??;
+    let mut bad: Vec<String> = found
+        .iter()
+        .filter(|c| mod_name(&c.path).is_some() && harmful.contains(&c.sha1))
+        .filter_map(|c| mod_name(&c.path))
+        .map(str::to_owned)
+        .collect();
+    bad.sort_unstable_by_key(|n| n.to_lowercase());
+    bad.dedup();
+    Ok(bad)
+}
+
 /// The mod jars of the installation in `game` friends could not install:
 /// those the catalog does not have or holds back, by name, sorted.
 pub async fn uncatalogued<C: Catalog>(
@@ -681,8 +772,12 @@ pub async fn uncatalogued<C: Catalog>(
     harmful: &HashSet<String>,
     game: &Path,
 ) -> LauncherResult<Vec<String>> {
-    let looked = look_up(catalog, harmful, game).await?;
-    let mut names: Vec<String> = looked.harmful.into_iter().chain(looked.missing).collect();
+    let check = solo_check(catalog, harmful, game).await?;
+    let mut names: Vec<String> = check
+        .harmful
+        .into_iter()
+        .chain(check.uncatalogued)
+        .collect();
     names.sort_unstable_by_key(|n| n.to_lowercase());
     names.dedup();
     Ok(names)
@@ -696,6 +791,55 @@ pub enum Settings {
     /// A player's own installation opened for friends: mod jars only, since its
     /// settings can hold mods' tokens, server addresses and waypoints.
     Left,
+}
+
+/// Builds the room pack for a single-player installation: skips uncatalogued
+/// client-only and server-only jars, and returns `None` when no catalogued
+/// client-side mod remains (so guests join without needing a room pack).
+pub async fn build_solo<C: Catalog>(
+    catalog: &C,
+    harmful: &HashSet<String>,
+    game: &Path,
+    loader: &LoaderChoice,
+) -> LauncherResult<Option<Built>> {
+    let Looked {
+        mut found,
+        known,
+        harmful: bad,
+        ..
+    } = look_up(catalog, harmful, game).await?;
+    found.retain(|c| mod_name(&c.path).is_some());
+    if !bad.is_empty() {
+        let bad: Vec<&str> = bad.iter().map(String::as_str).collect();
+        return Err(LauncherError::templated(
+            ErrorCode::InvalidInput,
+            "The catalog blocks these mods as harmful: {files}. Remove them from the installation.",
+            crate::error::params([("files", named(&bad).into())]),
+        ));
+    }
+    let missing: Vec<String> = found
+        .iter()
+        .filter(|c| !known.contains_key(&c.sha256))
+        .filter(|c| !matches!(c.jar_side, Some(Side::Client | Side::Server)))
+        .filter_map(|c| mod_name(&c.path))
+        .map(str::to_owned)
+        .collect();
+    if !missing.is_empty() {
+        let missing: Vec<&str> = missing.iter().map(String::as_str).collect();
+        return Err(LauncherError::templated(
+            ErrorCode::InvalidInput,
+            "These mods are not in the catalog: {files}. Add them with a link on the Mods tab, or remove them from the installation.",
+            crate::error::params([("files", named(&missing).into())]),
+        ));
+    }
+    // Drop uncatalogued client-only / server-only jars so only catalogued jars
+    // enter the published room pack.
+    found.retain(|c| known.contains_key(&c.sha256));
+    let built = assemble(catalog, found, known, loader).await?;
+    if !built.pack.files.iter().any(|f| f.side.on_client()) {
+        return Ok(None);
+    }
+    Ok(Some(built))
 }
 
 /// The first generation of a world made from the installation in `game`,
@@ -733,7 +877,15 @@ pub async fn build<C: Catalog>(
             crate::error::params([("files", named(&missing).into())]),
         ));
     }
+    assemble(catalog, found, known, loader).await
+}
 
+async fn assemble<C: Catalog>(
+    catalog: &C,
+    found: Vec<Candidate>,
+    known: HashMap<String, crate::mods::Found>,
+    loader: &LoaderChoice,
+) -> LauncherResult<Built> {
     let mut projects: HashMap<String, Option<Side>> = HashMap::new();
     let mut files = Vec::with_capacity(found.len());
     let mut sources = Vec::with_capacity(found.len());

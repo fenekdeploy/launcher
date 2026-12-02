@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { MenuItem } from '../../app/MoreMenu';
 import { Button } from '../../components/Button';
-import { Notice } from '../../components/Notice';
 import { Icon } from '../../components/Icon';
+import { Logo } from '../../components/Logo';
+import { Notice } from '../../components/Notice';
 import { StatusBadge } from '../../components/StatusBadge';
 import forms from '../../components/forms.module.css';
 import type { LauncherAccountProblem, LauncherAccountView } from '../../lib/contracts';
@@ -181,12 +182,9 @@ export function LauncherAccountCard({
 
   const badge = view.needsSignIn ? (
     <StatusBadge tone="warning" label={a.launcherSignInEnded} />
-  ) : (
-    <StatusBadge
-      tone={view.emailVerified ? 'success' : 'warning'}
-      label={view.emailVerified ? a.launcherEmailConfirmed : a.launcherEmailNotConfirmed}
-    />
-  );
+  ) : !view.emailVerified ? (
+    <StatusBadge tone="warning" label={a.launcherEmailNotConfirmed} />
+  ) : null;
 
   const windowBusy = view.signingIn || open.pending;
   const status = (
@@ -327,16 +325,19 @@ export function LauncherAccountCard({
         />
       </div>
       <div className={styles.heroBody}>
-        <p className={styles.tags}>
-          <span className={styles.chip}>{a.launcherTitle}</span>
-          {badge}
-        </p>
         <div className={styles.nickLine}>
           <h3 className={styles.heroNick} dir="ltr">
             {view.nick}
           </h3>
           <RowMenu label={a.launcherActions} entries={entries} />
         </div>
+        <p className={styles.tags}>
+          <span className={styles.accountKind}>
+            <Logo className={styles.accountMark} />
+            <span>{a.launcherTitle}</span>
+          </span>
+          {badge}
+        </p>
         {body}
         {status}
         {safety && (

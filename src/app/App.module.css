@@ -4,6 +4,7 @@
   display: grid;
   grid-template-columns: var(--rail-width) minmax(0, 1fr);
   height: 100vh;
+  height: 100dvh;
 }
 
 .rail {
@@ -14,6 +15,7 @@
   flex-direction: column;
   gap: var(--space-3);
   height: 100vh;
+  height: 100dvh;
   padding: var(--space-4) var(--space-3) var(--space-3);
   overflow-y: auto;
   background: var(--color-rail);
@@ -217,6 +219,7 @@
   flex-direction: column;
   min-width: 0;
   height: 100vh;
+  height: 100dvh;
 }
 
 /* The page scrolls here, not the window: the launch bar under it then reaches the

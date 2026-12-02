@@ -669,6 +669,42 @@
         "hide": "Piilota",
         "site": "Avaa sivuston {domain} selaimessa",
         "video": "Katso video"
+      },
+      "forYou": {
+        "configure": "Mukauta suosituksia",
+        "hide": "Piilota",
+        "resumeTitle": "Jatka pelaamista",
+        "resumeLine": "Viimeksi käytetyt asennukset",
+        "resumePlay": "Pelaa",
+        "resumeMods": "Modit",
+        "resumeAll": "Kaikki asennukset",
+        "resumeTurnOff": "Älä näytä viimeksi käytettyjä asennuksia",
+        "modsTitle": "Modit versiolle {loader} {version}",
+        "modsLine": "Valittu asennukselle ”{name}”",
+        "packsTitle": "Suositut modipaketit",
+        "packsLine": "Valmiina asennettavaksi ja pelattavaksi",
+        "modsOpen": "Avaa",
+        "modsMore": "Lisää versiolle {version}",
+        "modsCatalog": "Avaa modiluettelo",
+        "modsTurnOff": "Älä näytä modisuosituksia",
+        "serversTitle": "Palvelimet versiolle {version}",
+        "serversLine": "Liity asennuksella ”{name}”",
+        "serversAllTitle": "Aktiiviset palvelimet",
+        "serversAllLine": "Pelaajia paikalla juuri nyt",
+        "serversOpen": "Avaa",
+        "serversMore": "Kaikki palvelimet",
+        "serversTurnOff": "Älä näytä palvelimia suosituksissa",
+        "recentShotsTitle": "Viimeisimmät kuvankaappaukset: {count, number}",
+        "recentShotsLine": "Viimeisten 14 päivän ajalta",
+        "recentShotsOpen": "Avaa kuvankaappaukset",
+        "channelsEmptyTitle": "Omat YouTube- ja Twitch-kanavat",
+        "channelsEmptyLine": "Lisää suosikkitekijöitäsi tai merkitse kanavia tähdellä ★ uutisissa, niin niiden uudet videot ja suorat lähetykset näkyvät täällä.",
+        "channelsOpenSettings": "Hallitse kanavia",
+        "channelsTurnOff": "Älä näytä kanavia suosituksissa",
+        "newVersionTitle": "Minecraft {version} on julkaistu",
+        "newVersionLine": "Uudempi kuin nykyisten asennusten versiot",
+        "newVersionInstall": "Asenna",
+        "tipTurnOff": "Älä näytä päivän vinkkejä"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "Luo tili",
       "launcherWaiting": "Viimeistele kirjautuminen avautuneessa ikkunassa.",
       "launcherNick": "Nimimerkki",
-      "launcherEmailConfirmed": "Sähköposti vahvistettu",
       "launcherEmailNotConfirmed": "Sähköpostia ei ole vielä vahvistettu",
       "launcherResend": "Lähetä viesti uudelleen",
       "launcherResent": "Uusi sähköpostiviesti on lähetetty.",
@@ -782,9 +817,6 @@
       "defaultNote": "Asennukset, joille ei ole valittu omaa pelaajaa, käynnistyvät merkityllä pelaajalla. Tällä hetkellä se on {name}.",
       "defaultNoneNote": "Pelaajaa ei ole merkitty. Asennukset, joille ei ole valittu omaa pelaajaa, eivät käynnisty ennen kuin merkitset pelaajan.",
       "rowActions": "Lisää toimintoja: {name}",
-      "checkAccess": "Tarkista käyttöoikeus",
-      "checkAccessHint": "Käyttöoikeus tarkistetaan joka tapauksessa joka käynnistyksellä",
-      "accountSkinHint": "Vaihda Microsoft-tilin skini Minecraftin sivustolla",
       "removeFromLauncher": "Poista käynnistimestä",
       "removeName": "Poista nimi",
       "removeQuestion": "Poistetaanko {name} käynnistimestä?",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft ei sallinut tätä tililläsi. Jos käytät lapsen tiliä, pyydä aikuista sallimaan se perheasetuksissa.",
           "server": "Minecraftin palveluissa on ongelma. Yritä myöhemmin uudelleen."
         }
-      }
+      },
+      "changeSkin": "Vaihda skini"
     },
     "phoneSignIn": {
       "title": "Kirjaudu puhelimella",
@@ -2933,6 +2966,11 @@
         "place": "{dimension}, {position}",
         "seen": "Selvä",
         "off": "Poista käytöstä"
+      },
+      "phoneModNative": {
+        "title": "Modi ei ole Android-yhteensopiva",
+        "cause": "{modId, select, none {Modi} other {Modi {modId}}} yritti ladata Linux-tietokoneille tarkoitetun kirjaston ({module}, vaatii kirjaston {library}), jota Androidissa ei ole.",
+        "fix": "Poista tämä modi käytöstä tai poista se kokonaan. Vain modin tekijä voi lisätä siihen Android-tuen."
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "hiddenChannels": "Piilotetut",
       "hiddenChannelsHint": "Näiden kanavien videot ja striimit eivät näy uutisissa.",
       "noMarks": "Ei vielä mitään.",
-      "removeMark": "Poista {name}"
+      "removeMark": "Poista {name}",
+      "startTab": "Uutisten oletusvälilehti",
+      "startTabHint": "Avautuu aina, kun siirryt uutisiin. Jos valittu välilehti on piilotettu, avautuu Kaikki-välilehti.",
+      "startTabs": {
+        "all": "Kaikki",
+        "mine": "Sinulle",
+        "versions": "Versiot",
+        "news": "Uutiset",
+        "videos": "Videot",
+        "shorts": "Shorts",
+        "streams": "Striimit",
+        "last": "Viimeksi avattu"
+      },
+      "forYouTitle": "Sinulle-välilehti",
+      "forYouHint": "Valitse, mitkä omat kortit näkyvät Sinulle-välilehdellä. Voit myös piilottaa minkä tahansa kortin sen ⋯-valikosta.",
+      "forYouResume": "Jatka pelaamista",
+      "forYouResumeHint": "Pikakäynnistys 1–2 viimeksi pelattuun asennukseen sekä niiden peliajat.",
+      "forYouMods": "Modit ja modipaketit asennuksiisi",
+      "forYouModsHint": "Peliversioosi ja modilataajaasi sopivia modeja, shadereita ja modipaketteja.",
+      "forYouServers": "Palvelimet versiollesi",
+      "forYouServersHint": "Palvelinluettelon aktiiviset palvelimet, jotka sopivat valitsemaasi asennukseen.",
+      "forYouChannels": "Omat kanavat ja striimit",
+      "forYouChannelsHint": "Uudet videot ja suorat lähetykset suosikeiksi merkitsemiltäsi ja lisäämiltäsi YouTube- ja Twitch-kanavilta.",
+      "forYouTip": "Päivän vinkki",
+      "forYouTipHint": "Lyhyt päivittäinen vinkki käynnistimen toiminnoista ja pikanäppäimistä.",
+      "videoLanguagesTitle": "Videoiden ja striimien kielet",
+      "videoLanguagesHint": "Valitse yksi tai useampi kieli (enintään {max, number}) tai käytä käyttöliittymän kieltä.",
+      "videoLangInterface": "Käyttöliittymän kieli ({language})",
+      "videoLangCustom": "Valitut kielet ({count, number})",
+      "videoLangSearch": "Hae kielistä ({count, number})",
+      "videoLangEmpty": "Kieliä ei ole valittu – käytetään käyttöliittymän kieltä ({language}).",
+      "videoLangLimit": "Valittuna on enimmäismäärä kieliä ({max, number}). Poista yksi, jotta voit lisätä toisen.",
+      "videoLangRemove": "Poista {name}",
+      "videoLangInterfaceNote": "Videot ja striimit valitaan automaattisesti käyttöliittymän kielen ({language}) mukaan."
     },
     "privacy": {
       "stats": "Anonyymit tilastot",
@@ -4120,7 +4191,8 @@
         "before_mods": "Ennen modien päivitystä",
         "before_nick_move": "Ennen siirtoa toiselle nimimerkille",
         "before_phone_world": "Ennen maailman tuontia puhelimesta",
-        "before_sync": "Ennen maailman tuontia toiselta laitteelta"
+        "before_sync": "Ennen maailman tuontia toiselta laitteelta",
+        "before_handoff": "Ennen isännöinnin siirtoa"
       },
       "size": "{files, plural, one {# tiedosto} other {# tiedostoa}} · {total} · uutta: {added}",
       "restore": "Palauta",
@@ -4505,7 +4577,30 @@
         "reviewTableChange": "Muutos",
         "reviewEnglish": "Arviomme on toistaiseksi englanniksi.",
         "reviewContents": "Sisältö",
-        "reviewThingsPlain": "harmaat rivit näyttävät vertailuksi pelin ilman modeja"
+        "reviewThingsPlain": "harmaat rivit näyttävät vertailuksi pelin ilman modeja",
+        "phoneFail": "Ei käynnistynyt puhelimella",
+        "phoneFailPartial": "Ongelmia osassa puhelimista",
+        "phoneFailCheck": "{day}: {game}, {loader} {loaderVersion}, käynnistys epäonnistui {failed} puhelimella {phones, plural, one {# puhelimesta} other {# puhelimesta}} ({reason})",
+        "phoneFailHere": "Tämä versio ei käynnistynyt testipuhelimillamme ({reason}). Voitte silti kokeilla sen asentamista tai valita toisen version.",
+        "phoneFailPartialHere": "Tämä versio ei käynnistynyt osassa testipuhelimista ({reason}), eikä se välttämättä toimi tällä laitteella.",
+        "phoneFailReasons": {
+          "glibc": "tietokoneen Linuxille tarkoitettu kirjasto",
+          "unsatisfied_link": "yhteensopimaton natiivikirjasto",
+          "gl_unsupported": "grafiikkarajapintaa ei tueta",
+          "mixin_crash": "modilataajan ristiriita mixinien latauksessa",
+          "oom": "muisti ei riitä",
+          "native_crash": "natiivikoodin kaatuminen",
+          "timeout": "käynnistys jumittui ennen päävalikkoa",
+          "other": "kaatuminen käynnistyksessä"
+        },
+        "phoneRisk": "Ei ehkä toimi puhelimella",
+        "phoneRiskFact": "Ei ehkä käynnisty puhelimella. Käytössä: {reasons}.",
+        "phoneRiskHint": "Havaittu tiedoston automaattisessa tarkistuksessa. Ei vielä testattu puhelimella.",
+        "phoneRiskHere": "Tämä versio käyttää tietokoneille tarkoitettuja toimintoja ({reasons}), eikä se välttämättä toimi tällä puhelimella. Sitä ei ole vielä testattu puhelimella.",
+        "phoneRiskReasons": {
+          "vulkan_only": "Vulkan-renderöinti",
+          "desktop_gui": "työpöytäikkunat"
+        }
       },
       "add": {
         "title": "Lisää {title} asennukseen {name}",
@@ -5612,7 +5707,12 @@
         "keptHint": "Maailma tallennetaan tälle tietokoneelle. Kaverit voivat liittyä siihen, kun se on avoinna tässä käynnistimessä.",
         "moreSettings": "Lisää asetuksia",
         "modsNote": "Maailma käyttää tämän asennuksen modeja ja niiden asetuksia.",
-        "specialNote": "Erikoisversiot ovat tavallisesta poikkeavia Minecraft-julkaisuja, kuten aprillipäivän versiot. Kaverisi tarvitsevat täsmälleen saman version."
+        "specialNote": "Erikoisversiot ovat tavallisesta poikkeavia Minecraft-julkaisuja, kuten aprillipäivän versiot. Kaverisi tarvitsevat täsmälleen saman version.",
+        "maxPlayersHigh": "Yli 10 pelaajaa kuormittaa tietokoneesi suoritinta ja muistia huomattavasti enemmän.",
+        "viewDistance": "Näköetäisyys",
+        "simulationDistance": "Simulointietäisyys",
+        "chunks": "{count, plural, one {# lohko} other {# lohkoa}}",
+        "allowFlight": "Salli lentäminen (suositellaan modeilla)"
       },
       "code": {
         "label": "Kutsukoodi tai -linkki",
@@ -5657,7 +5757,10 @@
         "solo_guest_stayed": "Listalta poistettu kaveri on yhä maailmassa, joten maailma on suljettu kavereilta.",
         "solo_host_nick": "Kaverit voivat liittyä vain sellaisen pelaajan maailmaan, jonka nimimerkissä on 3–16 merkkiä ja vain kirjaimia a–z ja A–Z, numeroita tai alaviivoja.",
         "solo_phone_weak": "Tämä puhelin on liian hidas maailman ylläpitämiseen kavereille.",
-        "wake_failed": "Maailma ei avautunut. Omistajan tietokone näyttää olevan sammutettu tai varattu. Yritä myöhemmin uudelleen."
+        "wake_failed": "Maailma ei avautunut. Omistajan tietokone näyttää olevan sammutettu tai varattu. Yritä myöhemmin uudelleen.",
+        "solo_harmful_mods": "Jotkin tämän asennuksen modit on estetty haitallisina.",
+        "handoff_active": "Tätä maailmaa siirretään parhaillaan toiselle jäsenelle. Odota siirron valmistumista tai peruuta se.",
+        "hosting_active": "Maailma on nyt avoinna. Sulje se ennen kuin siirrät isännyyden toiselle."
       },
       "import": {
         "open": "Tuo maailma",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "Huone poistettu",
         "deletedKept": "Maailma on tallennettu tiedostoon {file} Poistetut maailmat -kansioon. Jos haluat pelata siinä uudelleen, pura maailman kansio minkä tahansa asennuksen saves-kansioon ja tuo maailma.",
         "openDeleted": "Avaa kansio",
-        "done": "Valmis"
+        "done": "Valmis",
+        "handoffTitle": "Siirrä isännöinti",
+        "handoffHint": "Siirrä maailman tallennus toisen jäsenen tietokoneelle ja anna hänelle isännän oikeudet. Jäät huoneen hallinnoijaksi, ja paikallinen varmuuskopiosi säilyy.",
+        "handoffAction": "Siirrä",
+        "handoffClose": "Sulje maailma ensin.",
+        "handoffBusy": "Isännöinnin siirto on jo käynnissä."
       },
       "activity": {
         "title": "Uutta",
@@ -5980,18 +6088,65 @@
         "offHint": "Modi on poistettu käytöstä asetuksissa. Ota se käyttöön, niin se toimii pelin seuraavasta käynnistyksestä alkaen.",
         "turnedOn": "Käynnistimen modi on käytössä. Käynnistä peli uudelleen, niin voit kutsua kavereita.",
         "turnOn": "Ota käyttöön",
-        "modsTitle": "Kaverit eivät voi asentaa näitä modeja",
-        "modsHint": "Näitä modeja ei ole käynnistimen luettelossa. Lisää ne linkillä Modit-välilehdellä tai poista ne asennuksesta.",
+        "modsTitle": "Nämä modit eivät asennu kavereille automaattisesti",
+        "modsHint": "Näitä modeja ei ole käynnistimen luettelossa. Lisää ne linkillä Modit-välilehdellä, poista ne asennuksesta tai avaa maailma silti, jos kavereillasi on jo samat modit.",
         "showFiles": "Näytä tiedostot",
         "tag": "Yksinpelimaailma",
         "openWhile": "Avoinna, kun {owner} pelaa",
         "hostLeft": "Isäntä poistui maailmasta.",
         "phoneLimit": "Enintään {count, plural, one {# kaveri} other {# kaveria}} kerrallaan: puhelin pyörittää sekä maailmaa että peliäsi, joten se kuumenee enemmän ja akku kuluu nopeammin.",
         "phoneWeakTitle": "Tämä puhelin ei jaksa pyörittää maailmaa kavereille",
-        "phoneWeakHint": "Palvelin ja peli toimivat yhdessä liian hitaasti tällä puhelimella. Kaverisi voivat sen sijaan kutsua sinut omaan maailmaansa."
+        "phoneWeakHint": "Palvelin ja peli toimivat yhdessä liian hitaasti tällä puhelimella. Kaverisi voivat sen sijaan kutsua sinut omaan maailmaansa.",
+        "harmfulTitle": "Nämä modit on estetty haitallisina",
+        "harmfulHint": "Poista ne asennuksesta ennen kuin avaat maailman kavereille.",
+        "openAnyway": "Avaa silti"
       },
       "openCount": "Auki · {online}/{max}",
-      "playingCount": "{online}/{max}"
+      "playingCount": "{online}/{max}",
+      "unban": "Poista esto",
+      "unbanConfirm": "Poistetaanko pelaajan {nick} esto? Takaisin pääsee taas uudella kutsulla.",
+      "customMods": {
+        "title": "Tässä maailmassa on ulkopuolisia modeja",
+        "hint": "Valitkaa Minecraft {version} -asennuksenne, jossa on samat modit kuin isännällä.",
+        "pick": "Käynnistettävä asennus",
+        "none": "Teillä ei vielä ole valmista Minecraft {version} -asennusta. Luokaa ensin asennus, jossa on isännän modit."
+      },
+      "handoff": {
+        "title": "Siirrä isännöinti",
+        "intro": "Valitkaa huoneen jäsen, jonka tietokoneella tätä maailmaa jatkossa ylläpidetään.",
+        "memberLabel": "Uusi isäntä",
+        "noMembers": "Kutsukaa ensin huoneeseen ainakin yksi kaveri.",
+        "details": "Käynnistin tekee ensin maailmastanne varmuuskopion ja siirtää sitten tallennuksen, palvelimen asetukset ja modit suoraan uudelle isännälle. Teistä tulee huoneen hallinnoija, ja uuden isännän on hyväksyttävä Minecraftin käyttöoikeussopimus (EULA) ennen maailman avaamista. Älkää sulkeko Fenekiä ennen kuin siirto on valmis.",
+        "stopFirst": "Maailma on nyt auki. Siirron aloittaminen sulkee sen ensin kaikilta pelaajilta.",
+        "start": "Aloita siirto",
+        "stopAndStart": "Sulje maailma ja siirrä",
+        "starting": "Valmistellaan…",
+        "betterAction": "Siirrä pelaajalle {nick}",
+        "sourceTitle": "Isännöinti siirretään pelaajalle {nick}",
+        "sourceTitleUnknown": "Isännöintiä siirretään",
+        "targetTitle": "{nick} haluaa siirtää isännöinnin teille",
+        "targetTitleUnknown": "Maailman isännöinnin vastaanotto",
+        "offerMeta": "{size} · {files, plural, one {# tiedosto} other {# tiedostoa}}",
+        "offerHint": "Hyväksykää tällä tietokoneella, niin maailma ladataan ja teistä tulee sen isäntä. Teidän on hyväksyttävä Minecraftin käyttöoikeussopimus (EULA) ennen maailman ensimmäistä avaamista. Älkää sulkeko Fenekiä ennen kuin siirto on valmis.",
+        "phoneOnly": "Avatkaa Fenek tietokoneella, jotta voitte vastaanottaa tämän maailman ja toimia sen isäntänä.",
+        "accept": "Hyväksy ja lataa",
+        "accepting": "Hyväksytään…",
+        "decline": "Hylkää",
+        "progress": "{done} / {total} · {files, number} / {totalFiles, number}",
+        "doneSource": "Isännyys on siirretty. Olette nyt huoneen hallinnoija. Paikallinen varmuuskopionne on säilytetty.",
+        "doneTarget": "Olette nyt tämän maailman isäntä. Hyväksykää Minecraftin käyttöoikeussopimus (EULA) ja avatkaa maailma, kun olette valmis.",
+        "failed": "Siirto jäi kesken. Maailma on yhä nykyisellä omistajalla.",
+        "expired": "Siirtopyyntö vanheni ennen sen hyväksymistä.",
+        "phases": {
+          "preparing": "Varmuuskopioidaan maailmaa ja valmistellaan siirtoa…",
+          "waiting": "Odotetaan, että uusi isäntä hyväksyy siirron tietokoneellaan…",
+          "sending": "Lähetetään maailman tiedostoja…",
+          "receiving": "Ladataan ja tarkistetaan maailman tiedostoja…",
+          "committing": "Siirretään huoneen omistajuutta…",
+          "done": "Siirto valmis.",
+          "failed": "Siirto epäonnistui."
+        }
+      }
     },
     "advancements": {
       "title": "Saavutukset",
@@ -6356,7 +6511,9 @@
         "timelineReview": "Moderaattorin tarkistus",
         "timelineReviewNote": "Yleensä vuorokauden kuluessa",
         "timelineLive": "Luettelossa",
-        "timelineLiveNote": "Pelaajat löytävät palvelimen luettelosta"
+        "timelineLiveNote": "Pelaajat löytävät palvelimen luettelosta",
+        "addLang": "Lisää kieli",
+        "done": "Valmis"
       },
       "mine": {
         "title": "Omat palvelimet",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "Tällä laitteella voitte palauttaa tilinne, jos unohdatte salasanan",
       "signOutShared": "Koulun tai yhteinen",
       "signOutSharedPhone": "Jonkun muun puhelin",
-      "signOutSharedHint": "Unohdamme laitteen, jotta kukaan ei voi palauttaa tiliänne sillä"
+      "signOutSharedHint": "Unohdamme laitteen, jotta kukaan ei voi palauttaa tiliänne sillä",
+      "totp": "Kaksivaiheinen tunnistautuminen",
+      "totpOff": "Pois käytöstä",
+      "totpOn": "Käytössä · {count, plural, one {# varakoodi jäljellä} other {# varakoodia jäljellä}}",
+      "passkeys": "Todentamisavaimet",
+      "passkeysNone": "Ei avaimia",
+      "passkeysCount": "{count, plural, one {# todentamisavain} other {# todentamisavainta}}",
+      "google": "Google",
+      "googleOff": "Ei yhdistetty",
+      "setUp": "Ota käyttöön",
+      "manage": "Hallitse",
+      "connect": "Yhdistä",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "Älä näytä uudelleen"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "Pilvipalvelua ei voitu yhdistää: kirjautuminen hylättiin.",
     "The cloud didn’t finish signing you in.": "Pilvipalveluun kirjautuminen jäi kesken.",
     "This build of the launcher can’t connect this cloud.": "Tämä käynnistimen koontiversio ei voi yhdistää tähän pilvipalveluun.",
-    "Sync doesn’t know this world.": "Synkronointi ei tunnista tätä maailmaa."
+    "Sync doesn’t know this world.": "Synkronointi ei tunnista tätä maailmaa.",
+    "Video languages must be up to 8 unique known language tags.": "Videon kieliksi voit valita enintään 8 eri kieltä, joiden kielitunnisteet tunnetaan.",
+    "A world’s view distance must be between 4 and 16 chunks.": "Maailman piirtoetäisyyden on oltava 4–16 lohkoa.",
+    "Choose one of your installations with the host’s mods to join this world.": "Liity tähän maailmaan valitsemalla oma asennuksesi, jossa on samat modit kuin maailman jakajalla.",
+    "Choose one of your own installations.": "Valitse jokin omista asennuksistasi.",
+    "Finish installing that installation before playing.": "Lataa asennus loppuun ennen käynnistämistä.",
+    "Simulation distance must be between 4 and 12 chunks.": "Simulointietäisyyden on oltava 4–12 lohkoa.",
+    "That installation uses a different Minecraft version than the world.": "Tuossa asennuksessa on eri Minecraft-versio kuin maailmassa.",
+    "A downloaded world file is incomplete.": "Ladattu maailmatiedosto on puutteellinen.",
+    "A downloaded world file is missing.": "Yksi ladatuista maailmatiedostoista puuttuu.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "Nykyiseen isäntään ei saatu yhteyttä. Varmista, että molemmat käynnistimet ovat auki.",
+    "Couldn’t prepare the list of files for handing off the world.": "Maailman siirtoon tarvittavaa tiedostoluetteloa ei voitu valmistella.",
+    "Couldn’t save the world files on this computer.": "Maailman tiedostoja ei voitu tallentaa tälle tietokoneelle.",
+    "Couldn’t save the world.": "Maailmaa ei voitu tallentaa.",
+    "Host handoff isn’t available on a phone.": "Isännyyttä ei voi siirtää puhelimella.",
+    "Invalid host handoff endpoint.": "Virheellinen osoite isännöinnin siirtoa varten.",
+    "Only worlds hosted by the launcher can be handed off.": "Vain käynnistimen kautta käynnistettyjen maailmojen isännöinnin voi siirtää toiselle.",
+    "Reading the world folder": "Luetaan maailman kansiota",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Yhteys isäntään katkesi maailman siirron aikana. Jatka painamalla uudelleen ”Hyväksy ja lataa”.",
+    "The current host didn’t recognize this transfer.": "Nykyinen isäntä ei tunnistanut tätä siirtoa.",
+    "The current host refused the world handoff.": "Nykyinen isäntä hylkäsi maailman siirron.",
+    "The transferred world files failed verification.": "Siirretyt maailman tiedostot eivät läpäisseet eheystarkistusta.",
+    "The world handoff contains an invalid file entry.": "Maailman siirrossa on virheellinen tiedostomerkintä.",
+    "The world handoff manifest does not match what the room promised.": "Siirrettävien tiedostojen luettelo ei vastaa huoneen ilmoittamaa luetteloa.",
+    "The world handoff size does not match its files.": "Maailman siirron koko ei vastaa tiedostojen kokoa.",
+    "The world handoff was cancelled.": "Maailman siirto peruttiin.",
+    "This world handoff uses an unsupported format.": "Tässä maailman siirrossa käytettyä muotoa ei tueta."
   }
 }

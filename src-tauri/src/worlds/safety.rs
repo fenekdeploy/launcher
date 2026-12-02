@@ -35,8 +35,8 @@ pub const KEEP_WHILE_PLAYING: usize = 12;
 /// Room left on the disk beyond what a change needs.
 const SPACE_MARGIN: u64 = 64 * 1024 * 1024;
 /// Most files and bytes a world brought in or written out may have.
-const MAX_FILES: usize = 200_000;
-const MAX_BYTES: u64 = 64 * 1024 * 1024 * 1024;
+pub(crate) const MAX_FILES: usize = 200_000;
+pub(crate) const MAX_BYTES: u64 = 64 * 1024 * 1024 * 1024;
 /// Names in an export.
 const MANIFEST: &str = "manifest.json";
 const FORMAT: &str = "launcher-world/1";

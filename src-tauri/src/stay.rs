@@ -25,13 +25,14 @@ pub fn plugin() -> TauriPlugin<Wry> {
 }
 
 /// Shows `line` in the service's notification (in the channel named `channel`), or ends
-/// the service with `None`. False when Android refused: no screen of the app's was in
-/// front to start it from. Blocks for the Kotlin side's answer.
-pub fn tell(line: Option<&str>, channel: &str) -> bool {
+/// the service with `None`. With `microphone`, asks Android to include the microphone
+/// foreground service type while a voice call is active. False when Android refused: no
+/// screen of the app's was in front to start it from. Blocks for the Kotlin side's answer.
+pub fn tell(line: Option<&str>, channel: &str, microphone: bool) -> bool {
     STAY.get().is_some_and(|stay| {
         stay.run_mobile_plugin::<serde_json::Value>(
             "stay",
-            serde_json::json!({ "line": line, "channel": channel }),
+            serde_json::json!({ "line": line, "channel": channel, "microphone": microphone }),
         )
         .is_ok()
     })

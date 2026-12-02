@@ -54,6 +54,31 @@ pub fn public_key() -> Option<&'static str> {
     option_env!("LAUNCHER_UPDATE_PUBKEY").filter(|k| !k.trim().is_empty())
 }
 
+/// Whether this install receives binary updates from an external store or package
+/// manager without an updater manifest of its own (Flatpak, or a non-bundle Linux
+/// install such as AUR). `.deb` and `.rpm` keep `false` so the player still gets
+/// the notice-only manifest.
+fn externally_managed(
+    flatpak: bool,
+    linux: bool,
+    bundle: Option<tauri::utils::config::BundleType>,
+    appimage: bool,
+) -> bool {
+    flatpak || (linux && bundle.is_none() && !appimage)
+}
+
+/// Whether this install should check `upd.lapi.sh` for launcher binary updates.
+/// Signed data, routes, and skins-mod refreshes still use [`public_key`] directly.
+pub fn self_update_configured() -> bool {
+    public_key().is_some()
+        && !externally_managed(
+            crate::app_menu::is_flatpak(),
+            cfg!(target_os = "linux"),
+            tauri::utils::platform::bundle_type(),
+            std::env::var_os("APPIMAGE").is_some(),
+        )
+}
+
 /// Asks the update server for the skins mod's signed list of the player's
 /// channel and keeps it when it is newer; with the update check, under
 /// the same conditions: a key built in, not offline, checks not turned off
@@ -730,7 +755,7 @@ fn failure(state: &AppState, what: &str, error: &tauri_plugin_updater::Error) ->
 impl Updates {
     fn view(state: &AppState) -> UpdateView {
         let mut view = state.update();
-        view.configured = public_key().is_some();
+        view.configured = self_update_configured();
         view
     }
 
@@ -743,6 +768,9 @@ impl Updates {
     /// Asks the channel's manifest; `manual` reports a failure to the player.
     pub async fn check<R: Runtime>(&self, app: &AppHandle<R>, manual: bool) {
         let state = app.state::<AppState>();
+        if !self_update_configured() {
+            return;
+        }
         let Some(key) = public_key() else {
             return;
         };
@@ -1663,5 +1691,41 @@ mod tests {
             None,
             "no notes for 0.3.0"
         );
+    }
+
+    #[test]
+    fn flatpak_and_unbundled_linux_installs_are_externally_managed() {
+        use tauri::utils::config::BundleType;
+        assert!(externally_managed(true, true, None, false));
+        assert!(externally_managed(true, true, Some(BundleType::Deb), false));
+        // AUR / manual Linux binary without a Tauri bundle or AppImage.
+        assert!(externally_managed(false, true, None, false));
+        // AppImage, .deb, .rpm, and non-Linux installs keep update checks on.
+        assert!(!externally_managed(false, true, None, true));
+        assert!(!externally_managed(
+            false,
+            true,
+            Some(BundleType::AppImage),
+            true
+        ));
+        assert!(!externally_managed(
+            false,
+            true,
+            Some(BundleType::Deb),
+            false
+        ));
+        assert!(!externally_managed(
+            false,
+            true,
+            Some(BundleType::Rpm),
+            false
+        ));
+        assert!(!externally_managed(
+            false,
+            false,
+            Some(BundleType::Nsis),
+            false
+        ));
+        assert!(!externally_managed(false, false, None, false));
     }
 }

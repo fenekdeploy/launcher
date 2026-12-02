@@ -552,11 +552,30 @@ describe('FeedView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'For you' }));
     expect(screen.getByRole('button', { name: 'For you' })).toHaveAttribute('aria-pressed', 'true');
     const mine = screen.getByRole('list', { name: 'For you' });
-    expect(within(mine).getAllByRole('article')).toHaveLength(1);
+    expect(within(mine).getByRole('article', { name: /Continue playing/ })).toBeVisible();
     expect(within(mine).getByRole('article', { name: /Updates available for/ })).toBeVisible();
+    expect(within(mine).queryByText('A new mob')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'All' }));
     await listed('All');
     expect(screen.queryByRole('list', { name: 'For you' })).not.toBeInTheDocument();
+  });
+
+  it('opens on the configured default feed tab and saves lastTab when set to last', async () => {
+    const calls = backend();
+    show(snapshotWith({ startTab: 'last', lastTab: 'mine' }));
+    await screen.findByRole('button', { name: 'For you' });
+    expect(screen.getByRole('button', { name: 'For you' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'News' }));
+    await waitFor(() => {
+      expect(
+        calls.some(
+          (c) =>
+            c.cmd === 'set_app_settings' &&
+            (c.args.request as { payload?: { feed?: { lastTab?: string } } }).payload?.feed
+              ?.lastTab === 'news',
+        ),
+      ).toBe(true);
+    });
   });
 
   it('puts friends cards past the first three after the first cards of All', async () => {
@@ -600,7 +619,7 @@ describe('FeedView', () => {
 
   it('For you says what will come when there is nothing yet', async () => {
     backend();
-    show();
+    show(snapshotWith({ forYouChannels: false, forYouTip: false }));
     await listed('All');
     fireEvent.click(screen.getByRole('button', { name: 'For you' }));
     expect(

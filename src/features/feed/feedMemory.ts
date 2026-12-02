@@ -24,6 +24,7 @@ export interface FeedPlace {
   favorites: FavoriteFeed;
   watched: ReadonlySet<string>;
   filter: FeedFilter;
+  forYou: boolean;
   scrollY: number;
 }
 

@@ -1266,7 +1266,10 @@ fn the_words_are_the_services() {
             .find(&format!("pub const {name}: [&str; "))
             .unwrap_or_else(|| panic!("{name}"));
         let rest = &model[start..];
-        let body = &rest[rest.find("= [").unwrap() + 3..rest.find("];").unwrap()];
+        let eq = rest.find('=').unwrap();
+        let open = eq + rest[eq..].find('[').unwrap() + 1;
+        let close = open + rest[open..].find("];").unwrap();
+        let body = &rest[open..close];
         body.split(',')
             .map(|w| w.trim().trim_matches('"').to_owned())
             .filter(|w| !w.is_empty())
@@ -1307,6 +1310,7 @@ fn the_words_are_the_services() {
         ("DOWNLOAD_SPEEDS", &usage::DOWNLOAD_SPEEDS[..]),
         ("FREE_SPACE", &usage::FREE_SPACE[..]),
         ("PHONE_GPUS", &usage::PHONE_GPUS[..]),
+        ("PHONE_MOD_CRASH_KINDS", &usage::PHONE_MOD_CRASH_KINDS[..]),
         ("PHONE_TITLE_TIMES", &usage::PHONE_TITLE_TIMES[..]),
         ("PHONE_RESOLUTIONS", &usage::PHONE_RESOLUTIONS[..]),
         ("FPS_PERCENTS", &crate::phone_fps::PERCENTS[..]),
@@ -2033,6 +2037,67 @@ fn a_phones_title_time_and_graphics_chip_are_words_of_the_service() {
     assert_eq!(usage::event_cap("phone_gpu:Adreno (TM) 720"), None);
     assert_eq!(usage::event_cap("phone_crash:adreno-9xx"), None);
     assert_eq!(crate::launch::phone::gpu_word(), "unknown");
+
+    // Layer 4: per-GPU mod crash keys are validated and capped to 1/key and 20 keys/day.
+    assert_eq!(
+        usage::event_cap("phone_mod_crash:mali-valhall/gl/distant-horizons"),
+        Some(1)
+    );
+    assert_eq!(
+        usage::event_cap("phone_mod_crash:adreno-9xx/gl/sodium"),
+        None
+    );
+    assert_eq!(
+        usage::event_cap("phone_mod_crash:mali-valhall/unknown_kind/sodium"),
+        None
+    );
+    assert_eq!(
+        usage::event_cap("phone_mod_crash:mali-valhall/gl/minecraft"),
+        None
+    );
+    assert_eq!(
+        usage::event_cap("phone_mod_crash:mali-valhall/gl/BadMod"),
+        None
+    );
+    let mut day = usage::Usage::default();
+    for i in 0..25 {
+        let mut one = usage::Usage::default();
+        one.events
+            .insert(format!("phone_mod_crash:adreno-7xx/gl/mod-{i:02}"), 5);
+        day.take(&one);
+    }
+    assert_eq!(day.events.len(), usage::MAX_PHONE_MOD_CRASH);
+    assert!(day.events.values().all(|&n| n == 1));
+
+    let mut diag = crate::launch::crash::CrashDiagnosis {
+        kind: crate::launch::crash::CrashKind::PhoneGraphics,
+        details: std::collections::BTreeMap::from([("modId".to_owned(), "sodium".to_owned())]),
+        evidence: vec!["GL_INVALID_OPERATION".to_owned()],
+        suspects: vec![],
+        report: None,
+        actions: vec![],
+        notes: vec![],
+        signature: String::new(),
+        fix: Default::default(),
+        ours: false,
+        changes: None,
+        in_world: None,
+    };
+    assert_eq!(
+        crate::launch::crash::phone_mod_crash_word(&diag, "mali-valhall").as_deref(),
+        Some("mali-valhall/gl/sodium")
+    );
+    diag.evidence = vec!["dlopen failed: libc.so.6 not found".to_owned()];
+    assert_eq!(
+        crate::launch::crash::phone_mod_crash_word(&diag, "adreno-7xx").as_deref(),
+        Some("adreno-7xx/glibc/sodium")
+    );
+    diag.details.clear();
+    diag.suspects = vec!["minecraft".to_owned()];
+    assert_eq!(
+        crate::launch::crash::phone_mod_crash_word(&diag, "adreno-7xx"),
+        None
+    );
 }
 
 #[tokio::test]

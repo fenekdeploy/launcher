@@ -26,8 +26,8 @@ import { onPhone } from '../instances/onPhone';
 const MODES: WorldsGameMode[] = ['survival', 'creative', 'adventure'];
 const DIFFICULTIES: WorldsDifficulty[] = ['peaceful', 'easy', 'normal', 'hard'];
 const PRESETS: WorldsPreset[] = ['normal', 'flat', 'large_biomes', 'amplified'];
-/** Players a new world lets in at once: a small group of friends. */
-const PLAYER_COUNTS = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+/** Players a new world lets in at once: up to the core's 20-player limit. */
+const PLAYER_COUNTS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20];
 
 const DEFAULTS: WorldsSettings = {
   seed: '',
@@ -319,6 +319,7 @@ export function CreateWorld({ onClose, onCreated, initialSource = null, onNeedMo
                 )}
               </Field>
             </div>
+            {settings.maxPlayers > 10 && <p className={styles.muted}>{t.maxPlayersHigh}</p>}
             <label className={styles.check}>
               <input
                 type="checkbox"

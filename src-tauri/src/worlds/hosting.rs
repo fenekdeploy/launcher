@@ -766,6 +766,8 @@ struct Opening {
     max_players: u32,
     /// The world's room pack, named by every session it opens.
     pack: Option<SessionPack>,
+    /// Single-player room opened with uncatalogued mods guests bring themselves.
+    custom_mods: bool,
     on_change: Arc<dyn Fn() + Send + Sync>,
     rebind: Rebind,
 }
@@ -853,6 +855,34 @@ pub async fn start(
     pack: Option<SessionPack>,
     on_change: Arc<dyn Fn() + Send + Sync>,
 ) -> LauncherResult<RoomHost> {
+    start_with_mods(
+        client,
+        server,
+        gates,
+        rebind,
+        room,
+        max_players,
+        pack,
+        false,
+        on_change,
+    )
+    .await
+}
+
+/// Like [`start`], with `custom_mods` for a single-player room whose guests
+/// launch their own modded installation instead of downloading a room pack.
+#[allow(clippy::too_many_arguments)]
+pub async fn start_with_mods(
+    client: Arc<WorldsClient>,
+    server: Arc<dyn WorldServer>,
+    gates: Vec<Gate>,
+    rebind: Rebind,
+    room: &str,
+    max_players: u32,
+    pack: Option<SessionPack>,
+    custom_mods: bool,
+    on_change: Arc<dyn Fn() + Send + Sync>,
+) -> LauncherResult<RoomHost> {
     if !server.running() {
         return Err(LauncherError::new(
             ErrorCode::GameExitedWithError,
@@ -865,6 +895,7 @@ pub async fn start(
         room: room.to_owned(),
         max_players: max_players.clamp(1, 20),
         pack,
+        custom_mods,
         on_change,
         rebind,
     };
@@ -911,6 +942,7 @@ async fn open(opening: &Opening, gates: Vec<Gate>) -> Result<(Arc<Shared>, Grant
             opening.max_players,
             opening.pack.as_ref(),
             &named,
+            opening.custom_mods,
         )
         .await
     {

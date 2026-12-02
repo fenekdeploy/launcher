@@ -336,7 +336,7 @@ fn spawn_inner(
     let started = Instant::now();
     // The job holds the child from its start, and what it starts; closing it ends them.
     #[cfg(windows)]
-    let (mut child, job) = match tree {
+    let (mut child, mut job) = match tree {
         Tree::EndsWithChild { windows_flags } => {
             let (child, job) = process_tree::Job::start(&mut command, windows_flags)?;
             (child, Some(job))
@@ -361,7 +361,13 @@ fn spawn_inner(
     thread::Builder::new()
         .name(format!("child-{pid}"))
         .spawn(move || {
-            let status = wait_or_kill(&mut child, &kill_rx, tree);
+            let status = wait_or_kill(
+                &mut child,
+                &kill_rx,
+                tree,
+                #[cfg(windows)]
+                &mut job,
+            );
             // Whatever the game started that is still running ends here.
             #[cfg(windows)]
             drop(job);
@@ -438,6 +444,7 @@ fn wait_or_kill(
     child: &mut Child,
     kill_rx: &mpsc::Receiver<Request>,
     tree: Tree,
+    #[cfg(windows)] job: &mut Option<process_tree::Job>,
 ) -> Result<ExitStatus, String> {
     loop {
         if matches!(tree, Tree::EndsWithChild { .. }) {
@@ -461,6 +468,14 @@ fn wait_or_kill(
         }
         match kill_rx.recv_timeout(Duration::from_millis(250)) {
             Ok(Request::Kill) => {
+                // On Windows, `Tree::EndsWithChild` already holds the child and
+                // everything it started in `job`; dropping it terminates the
+                // whole tree at once instead of blocking on `taskkill.exe`.
+                #[cfg(windows)]
+                if job.take().is_none() && tree == Tree::Group {
+                    kill_group(child.id());
+                }
+                #[cfg(not(windows))]
                 if tree != Tree::Alone {
                     kill_group(child.id());
                 }

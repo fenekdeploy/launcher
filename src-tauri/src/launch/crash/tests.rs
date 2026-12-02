@@ -46,6 +46,35 @@ fn unknown_jvm_option() {
 }
 
 #[test]
+fn experimental_jvm_option_without_unlock() {
+    let d = run(
+        2,
+        "Error: VM option 'G1NewSizePercent' is experimental and must be enabled via -XX:+UnlockExperimentalVMOptions.\n\
+         Error: The unlock option must precede 'G1NewSizePercent'.",
+    );
+    assert_eq!(d.kind, CrashKind::JvmOption);
+    assert_eq!(detail(&d, "option"), "G1NewSizePercent");
+    assert_eq!(detail(&d, "exitCode"), "2");
+}
+
+#[test]
+fn android_glibc_mod_native_library_failure() {
+    let d = run(
+        1,
+        "Caused by: java.lang.UnsatisfiedLinkError: /data/data/to.fenek.launcher/instances/x/game/.sable/natives/sable_rapier_aarch64_linux.so: dlopen failed: library \"libm.so.6\" not found: needed by /data/data/to.fenek.launcher/instances/x/game/.sable/natives/sable_rapier_aarch64_linux.so in namespace clns-9",
+    );
+    assert_eq!(d.kind, CrashKind::ModFailedToLoad);
+    assert_eq!(detail(&d, "area"), "android_native");
+    assert_eq!(detail(&d, "modId"), "sable");
+    assert_eq!(detail(&d, "module"), "sable_rapier_aarch64_linux.so");
+    assert_eq!(detail(&d, "library"), "libm.so.6");
+    assert_eq!(
+        d.signature,
+        "mod_failed_to_load:modId=sable,module=sable_rapier_aarch64_linux.so,library=libm.so.6,area=android_native"
+    );
+}
+
+#[test]
 fn java_too_old_names_both_versions() {
     let d = run(1, include_str!("fixtures/java-too-old.log"));
     assert_eq!(d.kind, CrashKind::JavaTooOld);

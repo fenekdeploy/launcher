@@ -6,6 +6,7 @@
 }
 
 .button {
+  position: relative;
   display: inline-grid;
   place-items: center;
   inline-size: 1.5rem;
@@ -16,6 +17,14 @@
   background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .button::after {
+    content: '';
+    position: absolute;
+    inset: -0.5rem;
+  }
 }
 
 .button:hover,

@@ -1,6 +1,7 @@
 import { LoadingGrid } from '../../components/Loading';
 import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import { type MenuItem, MoreMenu } from '../../app/MoreMenu';
+import { usePhoneBack } from '../../app/useBackCloses';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import forms from '../../components/forms.module.css';
@@ -108,6 +109,13 @@ export function ChatView({
   onBack?: () => void;
 }) {
   const me = view.me;
+  usePhoneBack(
+    onBack !== undefined,
+    () => {
+      onBack?.();
+    },
+    'overlay',
+  );
   const voice = useVoice();
   const [messages, setMessages] = useState<ChatMessage[]>(() => rememberedChat(room.id) ?? []);
   const [more, setMore] = useState(false);

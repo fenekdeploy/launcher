@@ -11,7 +11,7 @@ import { ShareWithFriends } from '../friends/ShareWithFriends';
 import { categoryName, categoryOf } from './catalogCategories';
 import { Bookmark } from './favs/Bookmark';
 import { ProjectIcon } from './CatalogTile';
-import { compact, isolate } from './helpers';
+import { compact, isolate, phoneRiskNames, userFacingPhoneRisks } from './helpers';
 import { dayOf } from './versions';
 import { ReportForm } from './ReportForm';
 import { onPhone } from '../instances/onPhone';
@@ -240,6 +240,31 @@ export function ProjectCard({
         {version !== null && version.pcOnly.length > 0 && onPhone() && (
           <Notice tone="warning">{t.pcOnlyHere}</Notice>
         )}
+        {version !== null &&
+          version.pcOnly.length === 0 &&
+          onPhone() &&
+          (() => {
+            const fails = version.phoneFail ?? [];
+            const fullFail = fails.find((f) => f.failed > 0 && f.passed === 0);
+            if (fullFail !== undefined) {
+              const reason = t.phoneFailReasons[fullFail.reason];
+              return <Notice tone="danger">{t.phoneFailHere({ reason })}</Notice>;
+            }
+            const partialFail = fails.find((f) => f.failed > 0 && f.passed > 0);
+            if (partialFail !== undefined) {
+              const reason = t.phoneFailReasons[partialFail.reason];
+              return <Notice tone="warning">{t.phoneFailPartialHere({ reason })}</Notice>;
+            }
+            const risks = userFacingPhoneRisks(version);
+            if (risks.length > 0) {
+              return (
+                <Notice tone="warning">
+                  {t.phoneRiskHere({ reasons: phoneRiskNames(risks) })}
+                </Notice>
+              );
+            }
+            return null;
+          })()}
         {keep && (
           <div className={styles.keep}>
             <p className={styles.hint}>{asked === version.id ? t.fetchAsked : t.notKept}</p>

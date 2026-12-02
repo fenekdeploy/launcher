@@ -237,6 +237,16 @@ fn launch_agent(program: &Path) -> Option<String> {
 
 #[cfg_attr(any(windows, target_os = "macos"), allow(dead_code))]
 fn desktop_entry(program: &Path) -> Option<String> {
+    desktop_entry_for(program, crate::app_menu::flatpak_id().as_deref())
+}
+
+#[cfg_attr(any(windows, target_os = "macos"), allow(dead_code))]
+fn desktop_entry_for(program: &Path, flatpak: Option<&str>) -> Option<String> {
+    if let Some(id) = flatpak.and_then(crate::app_menu::valid_flatpak_id) {
+        return Some(format!(
+            "[Desktop Entry]\nType=Application\nName=Fenek Launcher\nExec=/usr/bin/flatpak run {id} {BACKGROUND}\nTryExec=/usr/bin/flatpak\nTerminal=false\nNoDisplay=true\nX-GNOME-Autostart-enabled=true\n{MARK}\n"
+        ));
+    }
     let program = plain(program)?;
     Some(format!(
         "[Desktop Entry]\nType=Application\nName=Fenek Launcher\nExec={program} {BACKGROUND}\nTryExec={program}\nTerminal=false\nNoDisplay=true\nX-GNOME-Autostart-enabled=true\n{MARK}\n"
@@ -323,5 +333,17 @@ mod tests {
             assert!(run_command(Path::new(r"C:\%TEMP%\launcher.exe")).is_none());
         }
         assert!(run_command(Path::new("relative.exe")).is_none());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn flatpak_autostart_uses_flatpak_run() {
+        let entry = desktop_entry_for(
+            Path::new("/app/bin/fenek-launcher"),
+            Some("to.fenek.launcher"),
+        )
+        .unwrap();
+        assert!(entry.contains("Exec=/usr/bin/flatpak run to.fenek.launcher --background\n"));
+        assert!(entry.contains("TryExec=/usr/bin/flatpak\n"));
     }
 }

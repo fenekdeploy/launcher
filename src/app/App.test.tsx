@@ -1176,4 +1176,159 @@ describe('App', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('steps back through drawer and visited views on Android Back without looping', async () => {
+    const agent = vi
+      .spyOn(navigator, 'userAgent', 'get')
+      .mockReturnValue('Mozilla/5.0 (Linux; Android 14)');
+    const push = vi.spyOn(window.history, 'pushState').mockImplementation(() => undefined);
+    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(max-width: 600px)',
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    try {
+      fakeBackend(snapshotFixture());
+      const { unmount } = render(<App />);
+      const tabs = await screen.findByRole('navigation', { name: 'Sections' });
+      await waitFor(() => {
+        expect(within(tabs).getByRole('button', { name: 'Installations' })).toHaveAttribute(
+          'aria-current',
+          'page',
+        );
+      });
+
+      // Opening the drawer and pressing Back closes only the drawer.
+      const menu = within(tabs).getByRole('button', { name: 'Menu' });
+      fireEvent.click(menu);
+      const rail = document.getElementById(menu.getAttribute('aria-controls') ?? '');
+      if (rail === null) throw new Error('Menu controls no drawer');
+      expect(rail).toHaveAttribute('data-open');
+      act(() => {
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      });
+      expect(rail).not.toHaveAttribute('data-open');
+      expect(document.activeElement).toBe(menu);
+
+      // Navigate home -> mods -> settings -> mods (deduplicates to [home, settings]).
+      fireEvent.click(within(tabs).getByRole('button', { name: 'Mods' }));
+      await waitFor(() => {
+        expect(within(tabs).getByRole('button', { name: 'Mods' })).toHaveAttribute(
+          'aria-current',
+          'page',
+        );
+      });
+      fireEvent.click(menu);
+      fireEvent.click(within(rail).getByRole('button', { name: 'Settings' }));
+      await waitFor(() => {
+        expect(within(tabs).getByRole('button', { name: 'Settings' })).toBeInTheDocument();
+      });
+      fireEvent.click(within(tabs).getByRole('button', { name: 'Mods' }));
+      await waitFor(() => {
+        expect(within(tabs).getByRole('button', { name: 'Mods' })).toHaveAttribute(
+          'aria-current',
+          'page',
+        );
+      });
+
+      // First Back returns to Settings; second returns to Installations (root) and empties history.
+      act(() => {
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      });
+      await waitFor(() => {
+        expect(within(tabs).getByRole('button', { name: 'Settings' })).toBeInTheDocument();
+      });
+      act(() => {
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      });
+      await waitFor(() => {
+        expect(within(tabs).getByRole('button', { name: 'Installations' })).toHaveAttribute(
+          'aria-current',
+          'page',
+        );
+      });
+
+      // Returning directly to the root screen clears history so Back hands off to Android.
+      fireEvent.click(within(tabs).getByRole('button', { name: 'Mods' }));
+      await waitFor(() => {
+        expect(within(tabs).getByRole('button', { name: 'Mods' })).toHaveAttribute(
+          'aria-current',
+          'page',
+        );
+      });
+      const backsBeforeRoot = back.mock.calls.length;
+      fireEvent.click(within(tabs).getByRole('button', { name: 'Installations' }));
+      await waitFor(() => {
+        expect(within(tabs).getByRole('button', { name: 'Installations' })).toHaveAttribute(
+          'aria-current',
+          'page',
+        );
+      });
+      expect(back.mock.calls.length).toBeGreaterThan(backsBeforeRoot);
+      unmount();
+    } finally {
+      vi.unstubAllGlobals();
+      push.mockRestore();
+      back.mockRestore();
+      agent.mockRestore();
+    }
+  });
+
+  it('asks before leaving unsaved settings on Android Back and closes the dialog on a second Back', async () => {
+    const agent = vi
+      .spyOn(navigator, 'userAgent', 'get')
+      .mockReturnValue('Mozilla/5.0 (Linux; Android 14)');
+    const push = vi.spyOn(window.history, 'pushState').mockImplementation(() => undefined);
+    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    try {
+      fakeBackend(snapshotFixture());
+      const { unmount } = render(<App />);
+      fireEvent.click(await screen.findByRole('button', { name: 'Settings' }));
+      fireEvent.click(await screen.findByRole('tab', { name: 'Installation defaults' }));
+      fireEvent.click(await screen.findByRole('switch', { name: /Match to this phone/ }));
+
+      // First Back opens the unsaved-changes dialog instead of leaving Settings.
+      act(() => {
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      });
+      const dialog = await screen.findByRole('dialog');
+      expect(dialog).toBeVisible();
+
+      // Second Back dismisses the dialog and stays on Settings.
+      act(() => {
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      });
+      await waitFor(() => {
+        expect(screen.queryByRole('dialog')).toBeNull();
+      });
+      expect(screen.getByRole('button', { name: 'Settings' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+
+      // Third Back asks again; discarding returns to Installations.
+      act(() => {
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      });
+      const again = await screen.findByRole('dialog');
+      fireEvent.click(within(again).getByRole('button', { name: 'Don’t save' }));
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: 'Installations' })).toHaveAttribute(
+          'aria-current',
+          'page',
+        );
+      });
+      unmount();
+    } finally {
+      push.mockRestore();
+      back.mockRestore();
+      agent.mockRestore();
+    }
+  });
 });

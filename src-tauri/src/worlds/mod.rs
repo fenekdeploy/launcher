@@ -17,6 +17,7 @@ pub mod failure;
 pub(crate) mod fake_service;
 pub mod fml_toml;
 pub mod forge_cfg;
+pub mod handoff;
 pub mod health;
 pub mod host;
 pub mod hosting;

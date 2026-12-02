@@ -669,6 +669,42 @@
         "hide": "Skrýt",
         "site": "Otevře {domain} v prohlížeči",
         "video": "Přehrát video"
+      },
+      "forYou": {
+        "configure": "Nastavit „Pro vás“",
+        "hide": "Skrýt",
+        "resumeTitle": "Pokračovat ve hře",
+        "resumeLine": "Vaše poslední instalace",
+        "resumePlay": "Hrát",
+        "resumeMods": "Mody",
+        "resumeAll": "Všechny instalace",
+        "resumeTurnOff": "Nezobrazovat poslední instalace",
+        "modsTitle": "Mody pro {loader} {version}",
+        "modsLine": "Vybráno pro „{name}“",
+        "packsTitle": "Oblíbené modpacky",
+        "packsLine": "Stačí nainstalovat a hrát",
+        "modsOpen": "Otevřít",
+        "modsMore": "Další pro {version}",
+        "modsCatalog": "Otevřít katalog modů",
+        "modsTurnOff": "Nezobrazovat doporučené mody",
+        "serversTitle": "Servery pro {version}",
+        "serversLine": "Lze se připojit z „{name}“",
+        "serversAllTitle": "Aktivní servery",
+        "serversAllLine": "Hráči právě online",
+        "serversOpen": "Otevřít",
+        "serversMore": "Všechny servery",
+        "serversTurnOff": "Nezobrazovat servery v „Pro vás“",
+        "recentShotsTitle": "Poslední snímky obrazovky: {count, number}",
+        "recentShotsLine": "Za posledních 14 dní",
+        "recentShotsOpen": "Otevřít snímky obrazovky",
+        "channelsEmptyTitle": "Vaše kanály na YouTube a Twitchi",
+        "channelsEmptyLine": "Přidejte oblíbené tvůrce nebo v novinkách označte kanály hvězdičkou ★. Jejich nová videa a živé přenosy se pak objeví tady.",
+        "channelsOpenSettings": "Spravovat kanály",
+        "channelsTurnOff": "Nezobrazovat vaše kanály v „Pro vás“",
+        "newVersionTitle": "Vyšel Minecraft {version}",
+        "newVersionLine": "Novější než vaše současné instalace",
+        "newVersionInstall": "Nainstalovat",
+        "tipTurnOff": "Nezobrazovat tipy dne"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "Vytvořit účet",
       "launcherWaiting": "Dokonči přihlášení v otevřeném okně.",
       "launcherNick": "Přezdívka",
-      "launcherEmailConfirmed": "E-mail potvrzen",
       "launcherEmailNotConfirmed": "E-mail zatím nepotvrzen",
       "launcherResend": "Poslat e-mail znovu",
       "launcherResent": "Poslali jsme nový e-mail.",
@@ -782,9 +817,6 @@
       "defaultNote": "Instalace bez vlastního hráče se spouštějí za označeného hráče. Teď je to {name}.",
       "defaultNoneNote": "Není označený žádný hráč. Instalace bez vlastního hráče se nespustí, dokud někoho neoznačíš.",
       "rowActions": "Další akce: {name}",
-      "checkAccess": "Ověřit přístup",
-      "checkAccessHint": "Přístup se stejně ověřuje při každém spuštění",
-      "accountSkinHint": "Vzhled postavy účtu Microsoft změníš na webu Minecraftu",
       "removeFromLauncher": "Odebrat z Launcheru",
       "removeName": "Odebrat jméno",
       "removeQuestion": "Odebrat {name} z Launcheru?",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft tuto akci u tvého účtu nepovolil. Pokud máš dětský účet, požádej dospělého, aby ji povolil v nastavení rodiny.",
           "server": "Služby Minecraftu mají potíže. Zkus to později."
         }
-      }
+      },
+      "changeSkin": "Změnit vzhled postavy"
     },
     "phoneSignIn": {
       "title": "Přihlášení z telefonu",
@@ -2933,6 +2966,11 @@
         "place": "{dimension}, {position}",
         "seen": "Rozumím",
         "off": "Vypnout"
+      },
+      "phoneModNative": {
+        "title": "Mod není kompatibilní s Androidem",
+        "cause": "{modId, select, none {Mod} other {Mod {modId}}} se pokusil načíst knihovnu pro počítače s Linuxem ({module}, vyžaduje {library}), která na Androidu není dostupná.",
+        "fix": "Vypněte nebo odstraňte tento mod — podporu Androidu může přidat jen jeho autor."
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "hiddenChannels": "Nezobrazovat",
       "hiddenChannelsHint": "Videa a streamy z těchto kanálů se v Novinkách nezobrazují.",
       "noMarks": "Zatím nic.",
-      "removeMark": "Odebrat {name}"
+      "removeMark": "Odebrat {name}",
+      "startTab": "Výchozí karta Novinek",
+      "startTabHint": "Otevře se při každém přechodu do Novinek. Pokud je vybraná karta skrytá, otevře se místo ní „Vše“.",
+      "startTabs": {
+        "all": "Vše",
+        "mine": "Pro vás",
+        "versions": "Verze",
+        "news": "Zprávy",
+        "videos": "Videa",
+        "shorts": "Shorts",
+        "streams": "Streamy",
+        "last": "Naposledy otevřená"
+      },
+      "forYouTitle": "Karta „Pro vás“",
+      "forYouHint": "Vyberte, které osobní karty se mají zobrazovat na kartě „Pro vás“. Každou kartu můžete také skrýt přes nabídku ⋯.",
+      "forYouResume": "Pokračovat ve hře",
+      "forYouResumeHint": "Rychlé spuštění 1–2 naposledy hraných instalací s přehledem odehraného času.",
+      "forYouMods": "Mody a modpacky pro vaše instalace",
+      "forYouModsHint": "Výběr kompatibilních modů, shaderů a modpacků pro vaši verzi hry a mod loader.",
+      "forYouServers": "Servery pro vaši verzi",
+      "forYouServersHint": "Aktivní servery z katalogu, které jsou kompatibilní s vybranou instalací.",
+      "forYouChannels": "Vaše kanály a streamy",
+      "forYouChannelsHint": "Nová videa a živá vysílání z oblíbených a přidaných kanálů na YouTube a Twitchi.",
+      "forYouTip": "Tip dne",
+      "forYouTipHint": "Každý den krátký tip k funkcím a klávesovým zkratkám Launcheru.",
+      "videoLanguagesTitle": "Jazyky videí a streamů",
+      "videoLanguagesHint": "Vyberte jeden nebo více jazyků (nejvýše {max, number}), nebo ponechte jazyk rozhraní.",
+      "videoLangInterface": "Jazyk rozhraní ({language})",
+      "videoLangCustom": "Vybrané jazyky ({count, number})",
+      "videoLangSearch": "Hledat mezi jazyky ({count, number})",
+      "videoLangEmpty": "Nejsou vybrané žádné jazyky — používá se jazyk rozhraní ({language}).",
+      "videoLangLimit": "Máte vybraný maximální počet jazyků ({max, number}). Pokud chcete přidat další, nejdřív některý odeberte.",
+      "videoLangRemove": "Odebrat {name}",
+      "videoLangInterfaceNote": "Videa a streamy se automaticky vybírají podle jazyka rozhraní ({language})."
     },
     "privacy": {
       "stats": "Anonymní statistiky",
@@ -4120,7 +4191,8 @@
         "before_mods": "Před aktualizací modů",
         "before_nick_move": "Před přenosem na jinou přezdívku",
         "before_phone_world": "Před přidáním světa z telefonu",
-        "before_sync": "Před přidáním světa z jiného zařízení"
+        "before_sync": "Před přidáním světa z jiného zařízení",
+        "before_handoff": "Před předáním hostování"
       },
       "size": "{files, plural, one {# soubor} few {# soubory} many {# souboru} other {# souborů}} · {total} · nově {added}",
       "restore": "Obnovit",
@@ -4505,7 +4577,30 @@
         "reviewTableChange": "Rozdíl",
         "reviewEnglish": "Naše recenze je zatím v angličtině.",
         "reviewContents": "Obsah",
-        "reviewThingsPlain": "šedé řádky ukazují pro srovnání hru bez modů"
+        "reviewThingsPlain": "šedé řádky ukazují pro srovnání hru bez modů",
+        "phoneFail": "Na telefonu se nespustí",
+        "phoneFailPartial": "Problémy na některých telefonech",
+        "phoneFailCheck": "{day}: {game}, {loader} {loaderVersion}, spuštění selhalo na {failed} z {phones, plural, one {# telefonu} few {# telefonů} many {# telefonu} other {# telefonů}} ({reason})",
+        "phoneFailHere": "Tato verze se na našich testovacích telefonech nespustila ({reason}). Přesto ji můžete zkusit nainstalovat nebo vybrat jinou verzi.",
+        "phoneFailPartialHere": "Tato verze se na některých testovacích telefonech nespustila ({reason}) a nemusí fungovat ani na tomto zařízení.",
+        "phoneFailReasons": {
+          "glibc": "knihovna pro Linux na PC",
+          "unsatisfied_link": "nekompatibilní nativní knihovna",
+          "gl_unsupported": "nepodporované grafické rozhraní",
+          "mixin_crash": "chyba při načítání mixinů",
+          "oom": "nedostatek paměti",
+          "native_crash": "pád nativního kódu",
+          "timeout": "zaseknutí při spouštění",
+          "other": "pád při spuštění"
+        },
+        "phoneRisk": "Na telefonu nemusí fungovat",
+        "phoneRiskFact": "Na telefonu se nemusí spustit: používá {reasons}.",
+        "phoneRiskHint": "Zjištěno automatickou kontrolou souboru. Na telefonu zatím neověřeno.",
+        "phoneRiskHere": "Tato verze používá funkce pro PC ({reasons}) a na tomto telefonu nemusí fungovat. Na telefonu zatím nebyla ověřena.",
+        "phoneRiskReasons": {
+          "vulkan_only": "vykreslování přes Vulkan",
+          "desktop_gui": "okna pro PC"
+        }
       },
       "add": {
         "title": "Přidat {title} do {name}",
@@ -5612,7 +5707,12 @@
         "keptHint": "Svět je uložený na tomto počítači. Přátelé se do něj mohou připojit, dokud je otevřený v tomto launcheru.",
         "moreSettings": "Další nastavení",
         "modsNote": "Svět používá mody z této instalace včetně jejich nastavení.",
-        "specialNote": "Speciální verze jsou neobvyklá vydání Minecraftu, třeba ta aprílová. Přátelé potřebují přesně stejnou verzi."
+        "specialNote": "Speciální verze jsou neobvyklá vydání Minecraftu, třeba ta aprílová. Přátelé potřebují přesně stejnou verzi.",
+        "maxPlayersHigh": "Více než 10 hráčů výrazně zvyšuje zatížení procesoru a paměti vašeho počítače.",
+        "viewDistance": "Vykreslovací vzdálenost",
+        "simulationDistance": "Simulační vzdálenost",
+        "chunks": "{count, plural, one {# chunk} few {# chunky} many {# chunku} other {# chunků}}",
+        "allowFlight": "Povolit létání (doporučeno s mody)"
       },
       "code": {
         "label": "Kód nebo odkaz pozvánky",
@@ -5657,7 +5757,10 @@
         "solo_guest_stayed": "Přítel odebraný ze seznamu je stále ve světě, proto je svět pro přátele zavřený.",
         "solo_host_nick": "Přátelé se mohou připojit jen k hráči, jehož přezdívka má 3–16 znaků: písmena bez diakritiky, číslice nebo podtržítka.",
         "solo_phone_weak": "Tento telefon nemá dost výkonu na hostování světa pro přátele.",
-        "wake_failed": "Svět se neotevřel. Počítač vlastníka je nejspíš vypnutý nebo zaneprázdněný. Zkus to později."
+        "wake_failed": "Svět se neotevřel. Počítač vlastníka je nejspíš vypnutý nebo zaneprázdněný. Zkus to později.",
+        "solo_harmful_mods": "Některé mody v této instalaci jsou zablokované jako škodlivé.",
+        "handoff_active": "Tento svět se právě předává jinému členovi. Počkejte na dokončení předání, nebo ho zrušte.",
+        "hosting_active": "Svět je teď otevřený. Před předáním hostování ho nejdřív zavřete."
       },
       "import": {
         "open": "Importovat svět",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "Místnost smazána",
         "deletedKept": "Svět je uložený v souboru {file} ve složce „Smazané světy“. Pokud si v něm chceš znovu zahrát, rozbal složku světa do složky saves v libovolné instalaci a importuj svět.",
         "openDeleted": "Otevřít složku",
-        "done": "Hotovo"
+        "done": "Hotovo",
+        "handoffTitle": "Předat hostování",
+        "handoffHint": "Přesunout uložený svět a práva hostitele na počítač jiného člena. V místnosti zůstanete jako správce a místní záloha se zachová.",
+        "handoffAction": "Předat",
+        "handoffClose": "Nejdřív zavřete svět.",
+        "handoffBusy": "Předávání hostování už probíhá."
       },
       "activity": {
         "title": "Co je nového",
@@ -5980,18 +6088,65 @@
         "offHint": "Mod je vypnutý v Nastavení. Když ho zapneš, začne fungovat při příštím spuštění hry.",
         "turnedOn": "Mod launcheru je zapnutý. Restartuj hru, abys mohl pozvat přátele.",
         "turnOn": "Zapnout",
-        "modsTitle": "Přátelé tyto mody nenainstalují",
-        "modsHint": "Tyto mody nejsou v katalogu launcheru. Přidej je pomocí odkazu na kartě Mody, nebo je odeber z instalace.",
+        "modsTitle": "Tyto mody se přátelům nenainstalují automaticky",
+        "modsHint": "Tyto mody nejsou v katalogu launcheru. Přidejte je pomocí odkazu na kartě Mody, odeberte je z instalace, nebo svět přesto otevřete, pokud už přátelé mají stejné mody.",
         "showFiles": "Zobrazit soubory",
         "tag": "Svět pro jednoho hráče",
         "openWhile": "Otevřený, dokud {owner} hraje",
         "hostLeft": "Hostitel opustil svět.",
         "phoneLimit": "Najednou se {count, plural, one {může připojit nejvýše # kamarád} few {mohou připojit nejvýše # kamarádi} many {může připojit nejvýše # kamaráda} other {může připojit nejvýše # kamarádů}}: na telefonu běží svět i tvá hra, takže se víc zahřívá a rychleji se mu vybíjí baterie.",
         "phoneWeakTitle": "Tento telefon nezvládne svět pro přátele",
-        "phoneWeakHint": "Server a hra běží na tomto telefonu společně příliš pomalu. Přátelé tě místo toho mohou pozvat do svého světa."
+        "phoneWeakHint": "Server a hra běží na tomto telefonu společně příliš pomalu. Přátelé tě místo toho mohou pozvat do svého světa.",
+        "harmfulTitle": "Tyto mody jsou blokované jako škodlivé",
+        "harmfulHint": "Odeberte je z instalace, než svět otevřete přátelům.",
+        "openAnyway": "Přesto otevřít"
       },
       "openCount": "Otevřeno · {online} z {max}",
-      "playingCount": "{online} z {max}"
+      "playingCount": "{online} z {max}",
+      "unban": "Odblokovat",
+      "unbanConfirm": "Odblokovat hráče {nick}? S novou pozvánkou se bude moct znovu připojit.",
+      "customMods": {
+        "title": "Tento svět používá vlastní mody",
+        "hint": "Vyberte svou instalaci Minecraftu {version}, ve které už máte stejné mody jako hostitel.",
+        "pick": "Instalace ke spuštění",
+        "none": "Zatím nemáte připravenou instalaci Minecraftu {version}. Nejprve ji vytvořte s mody hostitele."
+      },
+      "handoff": {
+        "title": "Předat hostování",
+        "intro": "Vyberte člena místnosti, který bude tento svět hostovat na svém počítači.",
+        "memberLabel": "Nový hostitel",
+        "noMembers": "Nejdřív do místnosti pozvěte alespoň jednoho kamaráda.",
+        "details": "Launcher nejdřív vytvoří zálohu světa a pak uložený svět, nastavení serveru a mody pošle přímo novému hostiteli. Vy se stanete správcem místnosti a nový hostitel bude muset před otevřením světa přijmout licenční smlouvu EULA pro Minecraft. Nezavírejte Fenek, dokud přenos neskončí.",
+        "stopFirst": "Svět je právě otevřený. Před zahájením předání se zavře pro všechny hráče.",
+        "start": "Zahájit předání",
+        "stopAndStart": "Zavřít svět a předat",
+        "starting": "Příprava…",
+        "betterAction": "Předat hráči {nick}",
+        "sourceTitle": "Předávání hostování hráči {nick}",
+        "sourceTitleUnknown": "Předávání hostování",
+        "targetTitle": "{nick} vám chce předat hostování",
+        "targetTitleUnknown": "Přebírání hostování tohoto světa",
+        "offerMeta": "{size} · {files, plural, one {# soubor} few {# soubory} many {# souboru} other {# souborů}}",
+        "offerHint": "Přijměte předání na tomto počítači. Svět se stáhne a vy se stanete jeho hostitelem. Před prvním otevřením budete muset přijmout licenční smlouvu EULA pro Minecraft. Nezavírejte Fenek, dokud přenos neskončí.",
+        "phoneOnly": "Otevřete Fenek na počítači, abyste mohli tento svět převzít a hostovat.",
+        "accept": "Přijmout a stáhnout",
+        "accepting": "Přijímání…",
+        "decline": "Odmítnout",
+        "progress": "{done} z {total} · {files, number} z {totalFiles, number}",
+        "doneSource": "Hostování bylo předáno. V místnosti zůstáváte jako správce a záloha na vašem počítači zůstala zachována.",
+        "doneTarget": "Nyní jste hostitelem tohoto světa. Přijměte licenční smlouvu EULA pro Minecraft a otevřete svět, až budete připraveni.",
+        "failed": "Předání se nedokončilo. Svět zůstal u původního vlastníka.",
+        "expired": "Platnost nabídky předání vypršela, než byla přijata.",
+        "phases": {
+          "preparing": "Vytváření zálohy světa a příprava přenosu…",
+          "waiting": "Čekání, až nový hostitel přijme předání na svém počítači…",
+          "sending": "Odesílání souborů světa…",
+          "receiving": "Stahování a kontrola souborů světa…",
+          "committing": "Převádění vlastnictví místnosti…",
+          "done": "Předání dokončeno.",
+          "failed": "Předání se nezdařilo."
+        }
+      }
     },
     "advancements": {
       "count": "{done} z {total}",
@@ -6356,7 +6511,9 @@
         "timelineReview": "Kontrola moderátorem",
         "timelineReviewNote": "Obvykle do jednoho dne",
         "timelineLive": "V katalogu",
-        "timelineLiveNote": "Hráči server najdou v katalogu"
+        "timelineLiveNote": "Hráči server najdou v katalogu",
+        "addLang": "Přidat jazyk",
+        "done": "Hotovo"
       },
       "mine": {
         "title": "Moje servery",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "Pokud zapomenete heslo, z tohoto zařízení můžete získat účet zpět",
       "signOutShared": "Školní nebo sdílený",
       "signOutSharedPhone": "Cizí telefon",
-      "signOutSharedHint": "Zařízení zapomeneme, takže z něj nikdo nebude moct obnovit přístup k vašemu účtu"
+      "signOutSharedHint": "Zařízení zapomeneme, takže z něj nikdo nebude moct obnovit přístup k vašemu účtu",
+      "totp": "Dvoufázové ověřování",
+      "totpOff": "Vypnuto",
+      "totpOn": "Zapnuto · {count, plural, one {zbývá # záložní kód} few {zbývají # záložní kódy} many {zbývá # záložního kódu} other {zbývá # záložních kódů}}",
+      "passkeys": "Přístupové klíče",
+      "passkeysNone": "Žádné",
+      "passkeysCount": "{count, plural, one {# přístupový klíč} few {# přístupové klíče} many {# přístupového klíče} other {# přístupových klíčů}}",
+      "google": "Google",
+      "googleOff": "Nepropojeno",
+      "setUp": "Zapnout",
+      "manage": "Nastavit",
+      "connect": "Propojit",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "Příště nezobrazovat"
     }
   },
   "errors": {
@@ -9801,6 +9973,31 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "Cloud se nepodařilo připojit: přihlášení bylo zamítnuto.",
     "The cloud didn’t finish signing you in.": "Cloud nedokončil přihlášení.",
     "This build of the launcher can’t connect this cloud.": "Toto sestavení launcheru se nemůže připojit k tomuto cloudu.",
-    "Sync doesn’t know this world.": "Synchronizace tento svět nezná."
+    "Sync doesn’t know this world.": "Synchronizace tento svět nezná.",
+    "Video languages must be up to 8 unique known language tags.": "Pro video lze vybrat nejvýše 8 různých podporovaných jazyků.",
+    "A world’s view distance must be between 4 and 16 chunks.": "Vzdálenost vykreslování světa musí být 4 až 16 chunků.",
+    "Choose one of your installations with the host’s mods to join this world.": "Pro připojení k tomuto světu vyberte jednu ze svých instalací s mody hostitele.",
+    "Choose one of your own installations.": "Vyberte jednu ze svých instalací.",
+    "Finish installing that installation before playing.": "Před spuštěním hry dokončete stahování této instalace.",
+    "Simulation distance must be between 4 and 12 chunks.": "Simulační vzdálenost musí být od 4 do 12 chunků.",
+    "That installation uses a different Minecraft version than the world.": "Tato instalace používá jinou verzi Minecraftu než tento svět.",
+    "A downloaded world file is incomplete.": "Stažený soubor světa je neúplný.",
+    "A downloaded world file is missing.": "Jeden ze stažených souborů světa chybí.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "Nepodařilo se připojit k aktuálnímu hostiteli. Ujistěte se, že jsou oba launchery otevřené.",
+    "Couldn’t prepare the list of files for handing off the world.": "Nepodařilo se připravit seznam souborů pro předání světa.",
+    "Couldn’t save the world files on this computer.": "Nepodařilo se uložit soubory světa do tohoto počítače.",
+    "Couldn’t save the world.": "Nepodařilo se uložit svět.",
+    "Host handoff isn’t available on a phone.": "Na telefonu nejde předat hostování.",
+    "Invalid host handoff endpoint.": "Neplatná adresa pro předání hostování.",
+    "Only worlds hosted by the launcher can be handed off.": "Hostování lze předat jen u světů spuštěných přes Launcher.",
+    "Reading the world folder": "Načítání složky světa",
+    "The current host didn’t recognize this transfer.": "Současný hostitel tento přenos nerozpoznal.",
+    "The current host refused the world handoff.": "Současný hostitel odmítl předání světa.",
+    "The transferred world files failed verification.": "Přenesené soubory světa neprošly kontrolou integrity.",
+    "The world handoff contains an invalid file entry.": "Přenos světa obsahuje neplatný záznam souboru.",
+    "The world handoff manifest does not match what the room promised.": "Seznam přenášených souborů neodpovídá údajům z místnosti.",
+    "The world handoff size does not match its files.": "Velikost přenosu světa neodpovídá velikosti jeho souborů.",
+    "The world handoff was cancelled.": "Předání světa bylo zrušeno.",
+    "This world handoff uses an unsupported format.": "Tento přenos světa používá nepodporovaný formát."
   }
 }

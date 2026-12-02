@@ -669,6 +669,42 @@
         "hide": "Fela",
         "site": "Opnar {domain} í vafranum þínum",
         "video": "Horfa á myndband"
+      },
+      "forYou": {
+        "configure": "Sérsníða „Fyrir þig“",
+        "hide": "Fela",
+        "resumeTitle": "Halda áfram að spila",
+        "resumeLine": "Nýlega spilaðar uppsetningar",
+        "resumePlay": "Spila",
+        "resumeMods": "Mod",
+        "resumeAll": "Allar uppsetningar",
+        "resumeTurnOff": "Ekki sýna nýlega spilaðar uppsetningar",
+        "modsTitle": "Mod fyrir {loader} {version}",
+        "modsLine": "Valið fyrir „{name}“",
+        "packsTitle": "Vinsælir modpakkar",
+        "packsLine": "Tilbúnir til uppsetningar og spilunar",
+        "modsOpen": "Opna",
+        "modsMore": "Fleira fyrir {version}",
+        "modsCatalog": "Opna modasafn",
+        "modsTurnOff": "Ekki sýna tillögur að modum",
+        "serversTitle": "Netþjónar fyrir {version}",
+        "serversLine": "Spilaðu með „{name}“",
+        "serversAllTitle": "Virkir netþjónar",
+        "serversAllLine": "Spilarar tengdir núna",
+        "serversOpen": "Opna",
+        "serversMore": "Allir netþjónar",
+        "serversTurnOff": "Ekki sýna netþjóna í „Fyrir þig“",
+        "recentShotsTitle": "Nýleg skjáskot: {count, number}",
+        "recentShotsLine": "Síðustu 14 daga",
+        "recentShotsOpen": "Opna skjáskot",
+        "channelsEmptyTitle": "YouTube- og Twitch-rásirnar þínar",
+        "channelsEmptyLine": "Bættu við uppáhaldsefnishöfundunum þínum eða merktu rásir með ★ í fréttunum. Þá birtast ný myndbönd og beinar útsendingar frá þeim hér.",
+        "channelsOpenSettings": "Stjórna rásum",
+        "channelsTurnOff": "Ekki sýna rásirnar þínar í „Fyrir þig“",
+        "newVersionTitle": "Minecraft {version} er komið út",
+        "newVersionLine": "Nýrra en núverandi uppsetningar þínar",
+        "newVersionInstall": "Setja upp",
+        "tipTurnOff": "Ekki sýna ráð dagsins"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "Stofna aðgang",
       "launcherWaiting": "Ljúktu við innskráningu í glugganum sem opnaðist.",
       "launcherNick": "Notandanafn",
-      "launcherEmailConfirmed": "Netfang staðfest",
       "launcherEmailNotConfirmed": "Netfang ekki enn staðfest",
       "launcherResend": "Senda póstinn aftur",
       "launcherResent": "Nýr tölvupóstur hefur verið sendur.",
@@ -782,9 +817,6 @@
       "defaultNote": "Uppsetningar án eigin spilara ræsast með merkta spilaranum. Nú er það {name}.",
       "defaultNoneNote": "Enginn spilari er merktur. Uppsetningar án eigin spilara ræsast ekki fyrr en þú merkir einn.",
       "rowActions": "Fleiri aðgerðir: {name}",
-      "checkAccess": "Athuga aðgang",
-      "checkAccessHint": "Aðgangur er hvort sem er athugaður við hverja ræsingu",
-      "accountSkinHint": "Ásýnd Microsoft-aðgangs er breytt á vef Minecraft",
       "removeFromLauncher": "Fjarlægja úr ræsiforriti",
       "removeName": "Fjarlægja nafn",
       "removeQuestion": "Fjarlægja {name} úr ræsiforritinu?",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft leyfði þetta ekki fyrir aðganginn þinn. Ef þetta er barnsaðgangur skaltu biðja fullorðinn um að leyfa þetta í fjölskyldustillingunum.",
           "server": "Vandamál er hjá þjónustum Minecraft. Reyndu aftur síðar."
         }
-      }
+      },
+      "changeSkin": "Breyta ásýnd"
     },
     "phoneSignIn": {
       "title": "Skrá inn úr síma",
@@ -2933,6 +2966,11 @@
         "entity": "{count, plural, =1 {Vera {id}} one {# vera {id}} other {# verur {id}}}",
         "block": "{count, plural, =1 {Kubbur {id}} one {# kubbur {id}} other {# kubbar {id}}}",
         "item": "{count, plural, =1 {Hlutur {id}} one {# hlutur {id}} other {# hlutir {id}}}"
+      },
+      "phoneModNative": {
+        "title": "Mod er ósamhæft við Android",
+        "cause": "{modId, select, none {Mod} other {Modið {modId}}} reyndi að hlaða inn forritasafni fyrir Linux á tölvum ({module}, þarf {library}), sem er ekki til staðar í Android.",
+        "fix": "Slökktu á þessu modi eða fjarlægðu það — aðeins höfundur þess getur bætt við stuðningi við Android."
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "hiddenChannels": "Birtast ekki",
       "hiddenChannelsHint": "Myndbönd og streymi frá þessum rásum birtast ekki í fréttum.",
       "noMarks": "Ekkert enn.",
-      "removeMark": "Fjarlægja {name}"
+      "removeMark": "Fjarlægja {name}",
+      "startTab": "Sjálfgefinn fréttaflipi",
+      "startTabHint": "Opnast í hvert sinn sem þú ferð í Fréttir. Ef flipinn er falinn opnast „Allt“ í staðinn.",
+      "startTabs": {
+        "all": "Allt",
+        "mine": "Fyrir þig",
+        "versions": "Útgáfur",
+        "news": "Fréttir",
+        "videos": "Myndbönd",
+        "shorts": "Shorts",
+        "streams": "Streymi",
+        "last": "Síðast opnaði"
+      },
+      "forYouTitle": "Flipinn „Fyrir þig“",
+      "forYouHint": "Veldu hvaða persónulegu spjöld birtast í „Fyrir þig“. Þú getur líka falið hvert spjald í valmyndinni ⋯.",
+      "forYouResume": "Halda áfram að spila",
+      "forYouResumeHint": "Flýtiræsing fyrir 1–2 uppsetningar sem þú spilaðir síðast, með yfirliti yfir spilatíma.",
+      "forYouMods": "Mod og modpakkar fyrir uppsetningarnar þínar",
+      "forYouModsHint": "Úrval moda, shadera og modpakka sem passa við leikjaútgáfuna þína og modhleðara.",
+      "forYouServers": "Netþjónar fyrir þína útgáfu",
+      "forYouServersHint": "Virkir netþjónar úr netþjónaskránni sem passa við valda uppsetningu.",
+      "forYouChannels": "Rásirnar þínar og streymi",
+      "forYouChannelsHint": "Ný myndbönd og beint streymi frá uppáhaldsrásunum þínum á YouTube og Twitch og rásum sem þú hefur bætt við.",
+      "forYouTip": "Ábending dagsins",
+      "forYouTipHint": "Stutt dagleg ábending um eiginleika ræsiforritsins og flýtilykla.",
+      "videoLanguagesTitle": "Tungumál myndbanda og streyma",
+      "videoLanguagesHint": "Veldu eitt eða fleiri tungumál (allt að {max, number}) eða notaðu tungumál viðmótsins.",
+      "videoLangInterface": "Tungumál viðmóts ({language})",
+      "videoLangCustom": "Valin tungumál ({count, number})",
+      "videoLangSearch": "Leita meðal {count, number} tungumála",
+      "videoLangEmpty": "Ekkert tungumál valið — tungumál viðmótsins er notað ({language}).",
+      "videoLangLimit": "Þú hefur valið hámarksfjölda tungumála ({max, number}). Fjarlægðu eitt til að bæta öðru við.",
+      "videoLangRemove": "Fjarlægja {name}",
+      "videoLangInterfaceNote": "Myndbönd og streymi eru sjálfkrafa valin eftir tungumáli viðmótsins ({language})."
     },
     "privacy": {
       "stats": "Nafnlaus tölfræði",
@@ -4120,7 +4191,8 @@
         "before_mods": "Fyrir uppfærslu moda",
         "before_nick_move": "Fyrir flutning á annað notandanafn",
         "before_phone_world": "Áður en heimi úr síma er bætt við",
-        "before_sync": "Áður en heimi úr öðru tæki er bætt við"
+        "before_sync": "Áður en heimi úr öðru tæki er bætt við",
+        "before_handoff": "Áður en hýsing er afhent"
       },
       "size": "{files, plural, one {# skrá} other {# skrár}} · {total} · nýtt: {added}",
       "restore": "Endurheimta",
@@ -5383,7 +5455,30 @@
         "reviewTableChange": "Breyting",
         "reviewEnglish": "Umfjöllunin okkar er aðeins á ensku enn sem komið er.",
         "reviewContents": "Efni",
-        "reviewThingsPlain": "gráar línur sýna leikinn án moda til samanburðar"
+        "reviewThingsPlain": "gráar línur sýna leikinn án moda til samanburðar",
+        "phoneFail": "Ræstist ekki í síma",
+        "phoneFailPartial": "Vandamál í sumum símum",
+        "phoneFailCheck": "{day}: {game}, {loader} {loaderVersion}, ræstist ekki í {failed} af {phones, plural, one {# síma} other {# símum}} ({reason})",
+        "phoneFailHere": "Þessi útgáfa ræstist ekki í prófunarsímunum okkar ({reason}). Þú getur samt prófað að setja hana upp eða valið aðra útgáfu.",
+        "phoneFailPartialHere": "Þessi útgáfa fór ekki í gang í sumum prófunarsímum ({reason}) og virkar ef til vill ekki í þessu tæki.",
+        "phoneFailReasons": {
+          "glibc": "Linux-safn fyrir tölvur",
+          "unsatisfied_link": "ósamhæft vélkóðasafn",
+          "gl_unsupported": "grafíkviðmót ekki stutt",
+          "mixin_crash": "villa við hleðslu mixina",
+          "oom": "ekki nóg minni",
+          "native_crash": "hrun í vélkóða",
+          "timeout": "festist við ræsingu",
+          "other": "hrun við ræsingu"
+        },
+        "phoneRisk": "Virkar kannski ekki í síma",
+        "phoneRiskFact": "Ræsist kannski ekki í síma: notar {reasons}.",
+        "phoneRiskHint": "Þetta kom í ljós við sjálfvirka skráarskoðun. Ekki enn prófað í síma.",
+        "phoneRiskHere": "Þessi útgáfa notar eiginleika fyrir tölvur ({reasons}) og virkar kannski ekki í þessum síma. Hún hefur ekki verið prófuð í síma enn.",
+        "phoneRiskReasons": {
+          "vulkan_only": "Vulkan-myndbirti",
+          "desktop_gui": "skjáborðsglugga"
+        }
       }
     },
     "worlds": {
@@ -5612,7 +5707,12 @@
         "keptHint": "Heimurinn er geymdur á þessari tölvu. Vinir geta tengst honum á meðan hann er opinn í þessu ræsiforriti.",
         "moreSettings": "Fleiri stillingar",
         "modsNote": "Heimurinn notar modin úr þessari uppsetningu og stillingarnar þeirra.",
-        "specialNote": "Sérútgáfur eru óvenjulegar útgáfur af Minecraft, til dæmis aprílgabbsútgáfur. Vinir þínir þurfa nákvæmlega sömu útgáfu."
+        "specialNote": "Sérútgáfur eru óvenjulegar útgáfur af Minecraft, til dæmis aprílgabbsútgáfur. Vinir þínir þurfa nákvæmlega sömu útgáfu.",
+        "maxPlayersHigh": "Fleiri en 10 spilarar auka álagið á örgjörva og minni tölvunnar þinnar töluvert.",
+        "viewDistance": "Sjónlengd",
+        "simulationDistance": "Hermifjarlægð",
+        "chunks": "{count, plural, one {# bútur} other {# bútar}}",
+        "allowFlight": "Leyfa flug (mælt með með modum)"
       },
       "code": {
         "label": "Boðskóði eða hlekkur",
@@ -5657,7 +5757,10 @@
         "solo_guest_stayed": "Vinur sem þú fjarlægðir af listanum er enn í heiminum. Þess vegna er heimurinn lokaður fyrir vinum.",
         "solo_host_nick": "Vinir geta aðeins tengst spilara með notandanafn sem er 3–16 stafir, aðeins latneskir bókstafir, tölustafir eða undirstrik.",
         "solo_phone_weak": "Þessi sími er of hægur til að hýsa heim fyrir vini.",
-        "wake_failed": "Heimurinn opnaðist ekki. Það virðist vera slökkt á tölvu eigandans eða hún upptekin. Reyndu aftur síðar."
+        "wake_failed": "Heimurinn opnaðist ekki. Það virðist vera slökkt á tölvu eigandans eða hún upptekin. Reyndu aftur síðar.",
+        "solo_harmful_mods": "Sum mod í þessari uppsetningu eru lokuð vegna þess að þau eru talin skaðleg.",
+        "handoff_active": "Verið er að flytja þennan heim til annars meðlims. Bíddu þar til flutningnum er lokið eða hættu við hann.",
+        "hosting_active": "Þessi heimur er opinn núna. Lokaðu honum áður en þú lætur annan taka við hýsingu."
       },
       "import": {
         "open": "Flytja inn heim",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "Herbergi eytt",
         "deletedKept": "Heimurinn hefur verið vistaður í skrána {file} í möppunni „Eyddir heimar“. Til að spila í honum aftur skaltu afþjappa möppu heimsins í saves-möppu einhverrar uppsetningar og flytja svo heiminn inn.",
         "openDeleted": "Opna möppuna",
-        "done": "Lokið"
+        "done": "Lokið",
+        "handoffTitle": "Afhenda hýsingu",
+        "handoffHint": "Færðu vistaða heiminn yfir á tölvu annars þátttakanda og láttu hann taka við hýsingunni. Þú verður áfram stjórnandi í herberginu og afritið á tölvunni þinni verður varðveitt.",
+        "handoffAction": "Afhenda",
+        "handoffClose": "Lokaðu heiminum fyrst.",
+        "handoffBusy": "Afhending hýsingar er þegar í gangi."
       },
       "activity": {
         "title": "Hvað er nýtt?",
@@ -5980,18 +6088,65 @@
         "offHint": "Slökkt er á modinu í stillingum. Kveiktu á því og það virkar næst þegar þú ræsir leikinn.",
         "turnedOn": "Kveikt er á modi ræsiforritsins. Endurræstu leikinn til að bjóða vinum.",
         "turnOn": "Kveikja",
-        "modsTitle": "Vinir geta ekki sett upp þessi mod",
-        "modsHint": "Þessi mod eru ekki í safni ræsiforritsins. Bættu þeim við með tengli á flipanum Mod eða fjarlægðu þau úr uppsetningunni.",
+        "modsTitle": "Þessi mod setjast ekki sjálfkrafa upp hjá vinum",
+        "modsHint": "Þessi mod eru ekki í safni ræsiforritsins. Bættu þeim við með tengli á flipanum Mod, fjarlægðu þau úr uppsetningunni eða opnaðu heiminn samt ef vinir þínir eru þegar með sömu mod.",
         "showFiles": "Sýna skrár",
         "tag": "Einspilunarheimur",
         "openWhile": "Opinn meðan {owner} spilar",
         "hostLeft": "Gestgjafinn fór úr heiminum.",
         "phoneWeakTitle": "Þessi sími ræður ekki við heim fyrir vini",
         "phoneWeakHint": "Netþjónninn og leikurinn keyra of hægt saman á þessum síma. Vinir þínir geta boðið þér í sinn heim í staðinn.",
-        "phoneLimit": "Allt að {count, plural, one {# vinur} other {# vinir}} í einu: síminn keyrir bæði heiminn og leikinn þinn, svo hann hitnar meira og rafhlaðan tæmist hraðar."
+        "phoneLimit": "Allt að {count, plural, one {# vinur} other {# vinir}} í einu: síminn keyrir bæði heiminn og leikinn þinn, svo hann hitnar meira og rafhlaðan tæmist hraðar.",
+        "harmfulTitle": "Þessi mod eru lokuð vegna skaðlegs innihalds",
+        "harmfulHint": "Fjarlægðu þau úr uppsetningunni áður en þú opnar heiminn fyrir vinum.",
+        "openAnyway": "Opna samt"
       },
       "openCount": "Opinn · {online} af {max}",
-      "playingCount": "{online} af {max}"
+      "playingCount": "{online} af {max}",
+      "unban": "Aflétta útilokun",
+      "unbanConfirm": "Aflétta útilokun {nick}? Viðkomandi getur þá komið aftur með nýju boði.",
+      "customMods": {
+        "title": "Þessi heimur notar utanaðkomandi mod",
+        "hint": "Veldu Minecraft {version} uppsetningu sem er þegar með sömu mod og gestgjafinn notar.",
+        "pick": "Uppsetning til að ræsa",
+        "none": "Þú ert ekki með tilbúna Minecraft {version} uppsetningu enn. Búðu fyrst til uppsetningu með sömu modum og gestgjafinn notar."
+      },
+      "handoff": {
+        "title": "Framselja hýsingu",
+        "intro": "Veldu hvaða meðlimur herbergisins á að hýsa þennan heim á tölvunni sinni.",
+        "memberLabel": "Nýr gestgjafi",
+        "noMembers": "Bjóddu fyrst að minnsta kosti einum vini í herbergið.",
+        "details": "Ræsiforritið tekur fyrst afrit af heiminum þínum og sendir síðan vistunina, stillingar netþjónsins og mod beint til nýja gestgjafans. Þú verður stjórnandi herbergisins og nýi gestgjafinn þarf að samþykkja notendaleyfissamning Minecraft (EULA) áður en heimurinn er opnaður. Hafðu Fenek opið þar til flutningnum er lokið.",
+        "stopFirst": "Heimurinn er opinn núna. Honum verður lokað fyrir öllum spilurum áður en flutningurinn hefst.",
+        "start": "Hefja flutning",
+        "stopAndStart": "Loka heimi og framselja",
+        "starting": "Undirbúningur…",
+        "betterAction": "Framselja til {nick}",
+        "sourceTitle": "Hýsing færð til {nick}",
+        "sourceTitleUnknown": "Hýsing færð",
+        "targetTitle": "{nick} vill fela þér hýsinguna",
+        "targetTitleUnknown": "Tekið við hýsingu heimsins",
+        "offerMeta": "{size} · {files, plural, one {# skrá} other {# skrár}}",
+        "offerHint": "Samþykktu á þessari tölvu til að sækja heiminn og gerast gestgjafi hans. Þú þarft að samþykkja notendaleyfissamning Minecraft (EULA) áður en heimurinn er opnaður í fyrsta sinn. Hafðu Fenek opið þar til flutningnum er lokið.",
+        "phoneOnly": "Opnaðu Fenek á tölvu til að taka við þessum heimi og hýsa hann.",
+        "accept": "Samþykkja og sækja",
+        "accepting": "Samþykki í vinnslu…",
+        "decline": "Hafna",
+        "progress": "{done} af {total} · {files, number} af {totalFiles, number}",
+        "doneSource": "Hýsingin hefur verið afhent nýjum gestgjafa. Þú ert nú stjórnandi herbergisins og afritið er enn geymt á tölvunni þinni.",
+        "doneTarget": "Þú ert nú gestgjafi þessa heims. Samþykktu notendaleyfissamning Minecraft (EULA) og opnaðu heiminn þegar þú ert tilbúin(n).",
+        "failed": "Flutningnum lauk ekki. Heimurinn er enn hjá fyrri eiganda.",
+        "expired": "Tilboðið um flutning rann út áður en það var samþykkt.",
+        "phases": {
+          "preparing": "Afrit tekið af heiminum og flutningur undirbúinn…",
+          "waiting": "Beðið eftir að nýi gestgjafinn samþykki á tölvunni sinni…",
+          "sending": "Skrár heimsins sendar…",
+          "receiving": "Skrár heimsins sóttar og yfirfarnar…",
+          "committing": "Eignarhald herbergisins fært…",
+          "done": "Flutningi lokið.",
+          "failed": "Flutningur mistókst."
+        }
+      }
     },
     "advancements": {
       "title": "Afrek",
@@ -6356,7 +6511,9 @@
         "timelineReview": "Yfirferð umsjónarmanns",
         "timelineReviewNote": "Yfirleitt innan sólarhrings",
         "timelineLive": "Á netþjónalistanum",
-        "timelineLiveNote": "Spilarar finna netþjóninn á netþjónalistanum"
+        "timelineLiveNote": "Spilarar finna netþjóninn á netþjónalistanum",
+        "addLang": "Bæta við tungumáli",
+        "done": "Tilbúið"
       },
       "mine": {
         "title": "Netþjónarnir mínir",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "Þú getur endurheimt aðganginn með þessu tæki ef þú gleymir lykilorðinu",
       "signOutShared": "Skólatölva eða samnýtt",
       "signOutSharedPhone": "Sími annars",
-      "signOutSharedHint": "Við gleymum tækinu svo enginn geti endurheimt aðganginn þinn með því"
+      "signOutSharedHint": "Við gleymum tækinu svo enginn geti endurheimt aðganginn þinn með því",
+      "totp": "Tvíþætt auðkenning",
+      "totpOff": "Óvirk",
+      "totpOn": "Virk · {count, plural, one {# varakóði eftir} other {# varakóðar eftir}}",
+      "passkeys": "Aðgangslyklar",
+      "passkeysNone": "Engir",
+      "passkeysCount": "{count, plural, one {# aðgangslykill} other {# aðgangslyklar}}",
+      "google": "Google",
+      "googleOff": "Ekki tengdur",
+      "setUp": "Virkja",
+      "manage": "Stilla",
+      "connect": "Tengja",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "Ekki sýna aftur"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "Ekki tókst að tengjast skýinu: innskráningu var hafnað.",
     "The cloud didn’t finish signing you in.": "Ekki tókst að ljúka innskráningu í skýið.",
     "This build of the launcher can’t connect this cloud.": "Þessi smíði ræsiforritsins getur ekki tengst þessu skýi.",
-    "Sync doesn’t know this world.": "Samstillingin þekkir ekki þennan heim."
+    "Sync doesn’t know this world.": "Samstillingin þekkir ekki þennan heim.",
+    "Video languages must be up to 8 unique known language tags.": "Þú getur valið allt að 8 mismunandi tungumál fyrir myndskeið úr þeim sem eru í boði.",
+    "A world’s view distance must be between 4 and 16 chunks.": "Sjónlengd heimsins verður að vera á bilinu 4–16 bútar.",
+    "Choose one of your installations with the host’s mods to join this world.": "Veljið eina af uppsetningunum ykkar með modum hýsilsins til að komast inn í þennan heim.",
+    "Choose one of your own installations.": "Veljið eina af ykkar eigin uppsetningum.",
+    "Finish installing that installation before playing.": "Ljúktu við að sækja þessa uppsetningu áður en þú byrjar að spila.",
+    "Simulation distance must be between 4 and 12 chunks.": "Hermifjarlægð verður að vera á bilinu 4–12 bútar.",
+    "That installation uses a different Minecraft version than the world.": "Þessi uppsetning notar aðra útgáfu af Minecraft en heimurinn.",
+    "A downloaded world file is incomplete.": "Heimsskráin sem var sótt er ekki í heilu lagi.",
+    "A downloaded world file is missing.": "Eina af heimsskránum sem voru sóttar vantar.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "Ekki tókst að tengjast núverandi hýsli. Gakktu úr skugga um að bæði ræsiforritin séu opin.",
+    "Couldn’t prepare the list of files for handing off the world.": "Ekki tókst að undirbúa skráalistann fyrir afhendingu heimsins.",
+    "Couldn’t save the world files on this computer.": "Ekki tókst að vista skrár heimsins á þessari tölvu.",
+    "Couldn’t save the world.": "Ekki tókst að vista heiminn.",
+    "Host handoff isn’t available on a phone.": "Flutningur á hýsingu er ekki í boði í símum.",
+    "Invalid host handoff endpoint.": "Ógilt veffang fyrir flutning hýsingar.",
+    "Only worlds hosted by the launcher can be handed off.": "Aðeins er hægt að færa hýsingu heima sem eru ræstir í gegnum ræsiforritið.",
+    "Reading the world folder": "Les möppu heimsins",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Tengingin við hýsilinn rofnaði við flutning heimsins. Ýttu aftur á „Samþykkja og sækja“ til að halda áfram.",
+    "The current host didn’t recognize this transfer.": "Núverandi hýsill kannaðist ekki við þennan flutning.",
+    "The current host refused the world handoff.": "Núverandi hýsill hafnaði flutningi heimsins.",
+    "The transferred world files failed verification.": "Skrár heimsins sem voru fluttar stóðust ekki heilleikaprófun.",
+    "The world handoff contains an invalid file entry.": "Ógild skráarfærsla fannst í flutningi heimsins.",
+    "The world handoff manifest does not match what the room promised.": "Skráalistinn fyrir flutninginn stemmir ekki við það sem herbergið gaf upp.",
+    "The world handoff size does not match its files.": "Stærð heimsflutningsins stemmir ekki við stærð skráa hans.",
+    "The world handoff was cancelled.": "Hætt var við flutning heimsins.",
+    "This world handoff uses an unsupported format.": "Þessi heimsflutningur er á sniði sem er ekki stutt."
   }
 }

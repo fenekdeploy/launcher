@@ -72,6 +72,18 @@ impl LoopbackServer {
         self,
         expected_state: &SecretString,
         timeout: Duration,
+        cancel: watch::Receiver<bool>,
+    ) -> LauncherResult<Callback> {
+        self.wait_path(contract::REDIRECT_PATH, expected_state, timeout, cancel)
+            .await
+    }
+
+    /// Waits for a callback on an explicit path (for example `/callback`).
+    pub async fn wait_path(
+        self,
+        expected_path: &str,
+        expected_state: &SecretString,
+        timeout: Duration,
         mut cancel: watch::Receiver<bool>,
     ) -> LauncherResult<Callback> {
         let deadline = tokio::time::Instant::now() + timeout;
@@ -96,7 +108,7 @@ impl LoopbackServer {
                 }
             };
             let Some(stream) = accepted else { continue };
-            if let Some(callback) = handle(stream, expected_state).await {
+            if let Some(callback) = handle(stream, expected_path, expected_state).await {
                 return Ok(callback);
             }
         }
@@ -111,12 +123,19 @@ async fn accept_optional(listener: Option<&TcpListener>) -> Option<TcpStream> {
 }
 
 /// Reads one request and answers it. Returns a callback only for a valid match.
-async fn handle(mut stream: TcpStream, expected_state: &SecretString) -> Option<Callback> {
+async fn handle(
+    mut stream: TcpStream,
+    expected_path: &str,
+    expected_state: &SecretString,
+) -> Option<Callback> {
     let request = tokio::time::timeout(CONNECTION_TIMEOUT, read_head(&mut stream))
         .await
         .ok()
         .flatten();
-    let (status, body, result) = match request.as_deref().map(|r| evaluate(r, expected_state)) {
+    let (status, body, result) = match request
+        .as_deref()
+        .map(|r| evaluate(r, expected_path, expected_state))
+    {
         Some(Evaluation::Accepted(callback)) => {
             let body = match &callback {
                 Callback::Code(_) => {
@@ -171,7 +190,7 @@ enum Evaluation {
     Rejected,
 }
 
-fn evaluate(request: &str, expected_state: &SecretString) -> Evaluation {
+fn evaluate(request: &str, expected_path: &str, expected_state: &SecretString) -> Evaluation {
     let Some(line) = request.lines().next() else {
         return Evaluation::Rejected;
     };
@@ -185,7 +204,7 @@ fn evaluate(request: &str, expected_state: &SecretString) -> Evaluation {
         return Evaluation::Rejected;
     }
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
-    if path != contract::REDIRECT_PATH {
+    if path != expected_path {
         return Evaluation::NotFound;
     }
     let mut state = None;

@@ -3,6 +3,7 @@ import { Fact, Facts } from '../../../components/Facts';
 import { Icon } from '../../../components/Icon';
 import { StateDot } from '../../../components/StateDot';
 import { Tag } from '../../../components/Tag';
+import { languageName } from '../../../lib/languageName';
 import { numberLocale, strings } from '../../../lib/strings';
 import { ServerIcon } from '../ServerIcon';
 import type { Fields, PreviewServer } from './monitor';
@@ -98,7 +99,7 @@ export function Preview({
             <Fact term={m.license}>{server.licensed ? m.licenseNeeded : a.licenseNot}</Fact>
           )}
           {fields.langs.length > 0 && (
-            <Fact term={m.lang}>{fields.langs.map((lang) => m.langs[lang]).join(', ')}</Fact>
+            <Fact term={m.lang}>{fields.langs.map(languageName).join(', ')}</Fact>
           )}
           {fields.modded && <Fact term={a.modsTerm}>{m.modded}</Fact>}
         </Facts>

@@ -1,5 +1,6 @@
 import { Loading } from '../../components/Loading';
 import { useEffect, useId, useRef, useState } from 'react';
+import { usePhoneBack } from '../../app/useBackCloses';
 import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
 import type {
@@ -113,6 +114,7 @@ export function ProjectPage({
   onQuickAdd,
 }: Props) {
   const t = strings.mods.project;
+  usePhoneBack(true, onBack, 'subscreen');
   const selectId = useId();
   const select = useRef<HTMLSelectElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -404,7 +406,11 @@ export function ProjectPage({
         <div className={styles.main}>
           {project.status === 'importing' && <Notice tone="info">{t.importingHint}</Notice>}
           {project.goneAt !== null && <Notice tone="info">{t.gone}</Notice>}
-          {kind === 'modpack' && <Notice tone="info">{strings.mods.modpacksHint}</Notice>}
+          {kind === 'modpack' && (
+            <Notice tone="info" dismissKey="mods.modpacksHint">
+              {strings.mods.modpacksHint}
+            </Notice>
+          )}
           <ProjectDescription key={project.id} project={project} review={review} onLink={onLink} />
           {versionsError !== null ? (
             <section className={styles.panel} aria-label={t.versions}>

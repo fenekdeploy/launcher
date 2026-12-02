@@ -1,4 +1,5 @@
 import { useId, type ReactNode, type Ref } from 'react';
+import { type BackHandler, usePhoneBack } from '../app/useBackCloses';
 import styles from './Screen.module.css';
 
 interface ScreenProps {
@@ -8,6 +9,8 @@ interface ScreenProps {
   isolateTitle?: boolean;
   /** A way back before the title, on a screen opened from another ("‹ Wardrobe"). */
   back?: ReactNode;
+  /** Runs when Android system Back leaves this subscreen; return false to block. */
+  onBack?: BackHandler | undefined;
   /** A way back on its own line above the title, for a long title with facts after it. */
   top?: ReactNode;
   /** Facts right after the title, such as tags. */
@@ -29,6 +32,7 @@ export function Screen({
   title,
   isolateTitle = false,
   back,
+  onBack,
   top,
   aside,
   actions,
@@ -36,6 +40,7 @@ export function Screen({
   className,
   children,
 }: ScreenProps) {
+  usePhoneBack(onBack !== undefined, () => onBack?.(), 'subscreen');
   const headingId = useId();
   const heading = (
     <h2

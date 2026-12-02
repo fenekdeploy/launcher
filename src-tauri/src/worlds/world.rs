@@ -57,6 +57,8 @@ pub enum MutationKind {
     Restore,
     /// Its mods are updated (W12).
     Update,
+    /// Hosting custody is moving to another room member.
+    Handoff,
 }
 
 /// An operation changing this world, recorded before it starts.
@@ -120,6 +122,10 @@ pub struct WorldFile {
     /// often, by their file name in `mods/`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub server_off: Vec<String>,
+    /// When hosting custody of this world was handed off to another room member;
+    /// the local files stay on disk as an archive, excluded from active room worlds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub handed_off_at: Option<DateTime<Utc>>,
 }
 
 impl WorldFile {
@@ -206,6 +212,7 @@ pub fn create_as(
         update: None,
         trial_of: None,
         server_off: Vec::new(),
+        handed_off_at: None,
     };
     std::fs::create_dir_all(root.world_server_dir(world.id)).map_err(|e| io(&e))?;
     save(root, &world)?;
@@ -263,7 +270,7 @@ pub fn trials(root: &DataRoot) -> Vec<WorldFile> {
 /// skipped, never removed.
 pub fn list(root: &DataRoot) -> Vec<WorldFile> {
     let mut worlds: Vec<WorldFile> = found(root)
-        .filter(|w| w.trial_of.is_none())
+        .filter(|w| w.trial_of.is_none() && w.handed_off_at.is_none())
         .take(MAX_WORLDS)
         .collect();
     worlds.sort_by(|a, b| {
@@ -369,7 +376,7 @@ pub fn prepare_run(
     // on, sandbox.rs gives the servers' account its own entry on the file.
     atomic::write_private(
         &dir.join("server.properties"),
-        properties::render(&world.settings, binding, version).as_bytes(),
+        properties::render(&world.settings, binding, version, world.pack.is_some()).as_bytes(),
     )
     .map_err(|e| io(&e))?;
     write_whitelist(root, world.id, members)?;

@@ -108,7 +108,7 @@ describe('Accounts: first open', () => {
   it('offers the three ways to play when no one is added', async () => {
     const { calls } = setup({});
     expect(screen.getByRole('heading', { name: 'Microsoft account' })).toBeVisible();
-    expect(screen.getByRole('heading', { name: 'Launcher account' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Fenek account' })).toBeVisible();
     expect(screen.getByRole('heading', { name: 'Name only' })).toBeVisible();
     expect(screen.queryByLabelText(/password/i)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Sign in with Microsoft' }));
@@ -214,7 +214,7 @@ describe('Accounts: the players table', () => {
     });
     expect(screen.getByRole('heading', { name: 'Who’s playing 3' })).toBeVisible();
     expect(within(row('Steve_Test')).getByText('Microsoft')).toBeVisible();
-    expect(within(row('Steve_2')).getByText('Launcher account')).toBeInTheDocument();
+    expect(within(row('Steve_2')).getByText('Fenek account')).toBeInTheDocument();
     expect(within(row('Tester')).getByText('No account')).toBeVisible();
     // The default plays the installations that name no one; another plays its own.
     expect(within(row('Steve_Test')).getAllByText('1 installation')[0]).toBeInTheDocument();
@@ -300,20 +300,29 @@ describe('Accounts: the players table', () => {
     expect(screen.getByRole('radio', { name: 'Default player: Steve_Test' })).toHaveFocus();
   });
 
-  it('checks an account from its menu and opens its pages there', async () => {
-    const { calls } = setup(players);
-    choose('More actions: Steve_Test', 'Check access');
-    await waitFor(() => {
-      expect(payloads('verify_account', calls)).toEqual([{ profileId: 'steve' }]);
+  it('opens Skins and account pages from a Microsoft account menu without Check access', async () => {
+    const calls: Calls = [];
+    mockIPC((cmd, args) => {
+      calls.push({ cmd, args });
+      if (cmd === 'skins_microsoft_heads') return {};
+      return null;
     });
+    let openedSkins = 0;
+    render(
+      <AccountView
+        snapshot={snapshotWith(players)}
+        onOpenSkins={() => {
+          openedSkins += 1;
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'More actions: Steve_Test' }));
+    expect(screen.queryByRole('menuitem', { name: /Check access/i })).toBeNull();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Change skin' }));
+    expect(openedSkins).toBe(1);
     choose('More actions: Steve_Test', 'Microsoft family settings');
     await waitFor(() => {
       expect(named('open_external', calls)[0]?.args).toEqual({ link: 'family_settings' });
-    });
-    // A Microsoft skin is not the launcher's: the Minecraft site changes it.
-    choose('More actions: Steve_Test', 'Change skin on minecraft.net');
-    await waitFor(() => {
-      expect(named('open_external', calls)[1]?.args).toEqual({ link: 'minecraft_skin' });
     });
   });
 
@@ -431,7 +440,7 @@ describe('Accounts: adding a player', () => {
 
   it('offers the launcher account only while no one is signed in to it', async () => {
     const { calls } = setup({ ...players, launcherAccount: launcher({ id: null, nick: null }) });
-    choose('Add player', 'Launcher account');
+    choose('Add player', 'Fenek account');
     await waitFor(() => {
       expect(named('launcher_account_open', calls)[0]?.args).toEqual({
         screen: 'login',
@@ -439,13 +448,13 @@ describe('Accounts: adding a player', () => {
       });
     });
     fireEvent.click(screen.getByRole('button', { name: 'Add player' }));
-    expect(screen.getByRole('menuitem', { name: /^Launcher account/ })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: /^Fenek account/ })).toBeInTheDocument();
   });
 
   it('has no launcher account item once one is signed in', () => {
     setup(players);
     fireEvent.click(screen.getByRole('button', { name: 'Add player' }));
-    expect(screen.queryByRole('menuitem', { name: /^Launcher account/ })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: /^Fenek account/ })).toBeNull();
     expect(screen.getByRole('menuitem', { name: /^Microsoft account/ })).toBeInTheDocument();
   });
 
@@ -531,7 +540,7 @@ describe('Accounts: play without Microsoft', () => {
     fireEvent.click(what);
     expect(what).toHaveAttribute('aria-expanded', 'true');
     expect(
-      screen.getByText(/This is how launcher accounts and names without an account/),
+      screen.getByText(/This is how Fenek accounts and names without an account/),
     ).toBeVisible();
   });
 
@@ -546,7 +555,7 @@ describe('Accounts: play without Microsoft', () => {
 });
 
 describe('Accounts: the launcher account card', () => {
-  const card = () => screen.getByRole('region', { name: 'Launcher account' });
+  const card = () => screen.getByRole('region', { name: 'Fenek account' });
 
   it('signs in or registers in its own window, never with a password here', async () => {
     const { calls } = setup({ ...players, launcherAccount: launcher({ id: null, nick: null }) });
@@ -575,6 +584,7 @@ describe('Accounts: the launcher account card', () => {
         }}
       />,
     );
+    expect(within(card()).queryByText('Email confirmed')).toBeNull();
     fireEvent.click(within(card()).getByRole('button', { name: 'Friends' }));
     fireEvent.click(within(card()).getByRole('button', { name: 'Skin and cape' }));
     stop();
@@ -584,7 +594,7 @@ describe('Accounts: the launcher account card', () => {
 
   it('changes the nick and says why one is refused', async () => {
     const { calls } = setup(players, {}, { launcher_account_set_nick: 'nick_taken' });
-    choose('More: launcher account', 'Change nick');
+    choose('More: Fenek account', 'Change nick');
     const input = screen.getByRole('textbox', { name: 'Nick' });
     expect(input).toHaveValue('Steve_2');
     expect(input).toHaveFocus();
@@ -621,16 +631,16 @@ describe('Accounts: the launcher account card', () => {
 
   it('saves my data, signs out and deletes the account only on its own page', async () => {
     const { calls } = setup(players, {}, { launcher_account_export: 'launcher-account.json' });
-    choose('More: launcher account', 'Download my data');
+    choose('More: Fenek account', 'Download my data');
     expect(await screen.findByText('Saved as launcher-account.json.')).toBeVisible();
-    choose('More: launcher account', 'Delete account…');
+    choose('More: Fenek account', 'Delete account…');
     await waitFor(() => {
       expect(named('launcher_account_open', calls)[0]?.args).toEqual({
         screen: 'delete',
         title: 'Delete launcher account',
       });
     });
-    choose('More: launcher account', 'Sign out');
+    choose('More: Fenek account', 'Sign out');
     // Where the player is: a school or shared computer forgets this device too.
     const dialog = await screen.findByRole('dialog', { name: 'Sign out of Steve_2?' });
     expect(within(dialog).getByRole('radio', { name: /My computer/ })).toBeChecked();
@@ -645,7 +655,7 @@ describe('Accounts: the launcher account card', () => {
 
   it('says when the export could not be saved', async () => {
     setup(players, {}, { launcher_account_export: new Error('not_saved') });
-    choose('More: launcher account', 'Download my data');
+    choose('More: Fenek account', 'Download my data');
     expect(
       await screen.findByText('Couldn’t save the file there. Choose another location.'),
     ).toBeVisible();
@@ -661,7 +671,7 @@ describe('Accounts: the launcher account card', () => {
     await waitFor(() => {
       expect(named('launcher_account_open', calls)[0]?.args).toMatchObject({ screen: 'login' });
     });
-    fireEvent.click(within(card()).getByRole('button', { name: 'More: launcher account' }));
+    fireEvent.click(within(card()).getByRole('button', { name: 'More: Fenek account' }));
     expect(screen.queryByRole('menuitem', { name: /^Change nick/ })).toBeNull();
   });
 
@@ -681,7 +691,7 @@ describe('Accounts: the launcher account card', () => {
       <PlayAs instance={instance} account={{ ...base.account, launcherAccount: launcher() }} />,
     );
     fireEvent.click(screen.getByRole('combobox', { name: 'Play as' }));
-    fireEvent.click(screen.getByRole('option', { name: 'Steve_2 (launcher account)' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Steve_2 (Fenek account)' }));
     await waitFor(() => {
       expect(payloads('set_instance_profile', calls)).toEqual([
         {
@@ -715,7 +725,7 @@ describe('Accounts: variant 1 blocks', () => {
   it('shows what each way gives beside how to run the game on the first open', () => {
     setup({});
     const table = screen.getByRole('table');
-    expect(within(table).getByRole('columnheader', { name: 'Launcher account' })).toBeVisible();
+    expect(within(table).getByRole('columnheader', { name: 'Fenek account' })).toBeVisible();
     expect(within(table).getByRole('rowheader', { name: 'Worlds with friends' })).toBeVisible();
     expect(screen.getByRole('heading', { name: 'What you get with each' })).toBeVisible();
   });
@@ -744,7 +754,7 @@ describe('Accounts: variant 1 blocks', () => {
     expect(list).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getAllByRole('option').map((o) => o.getAttribute('aria-label'))).toEqual([
       'Default: Steve_Test (Microsoft)',
-      'Steve_2 (launcher account)',
+      'Steve_2 (Fenek account)',
       'Tester',
     ]);
     fireEvent.keyDown(list, { key: 'End' });

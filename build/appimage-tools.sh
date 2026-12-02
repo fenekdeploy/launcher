@@ -18,12 +18,28 @@ set -euo pipefail
 tools="${1:?name the folder of the bundler tools}"
 mkdir -p "$tools"
 
+arch="$(uname -m)"
 # <file in the folder> <release download on github.com> <SHA-256>
-pinned='
+case "$arch" in
+  x86_64)
+    pinned='
 AppRun-x86_64 tauri-apps/binary-releases/releases/download/apprun-old/AppRun-x86_64 f30140a43a0a59e46db21bdefdf749b9e9f2c6946e92afabbacf98b8ae73fb4f
 linuxdeploy-07333c6-x86_64.AppImage tauri-apps/binary-releases/releases/download/linuxdeploy-07333c6/linuxdeploy-x86_64.AppImage 36a2d7e274d12e1050d0e9ecfe11d339ed54720b2bec464c286d53f8b07f5c62
 runtime-x86_64 AppImage/type2-runtime/releases/download/continuous/runtime-x86_64 617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46
 '
+    ;;
+  aarch64)
+    pinned='
+AppRun-aarch64 tauri-apps/binary-releases/releases/download/apprun-old/AppRun-aarch64 072f17c0895a85c490282fe5395c5007e5fc75da727e553b3b8fb680feb11578
+linuxdeploy-07333c6-aarch64.AppImage tauri-apps/binary-releases/releases/download/linuxdeploy-07333c6/linuxdeploy-aarch64.AppImage 556ab80baa98e600aa80f0dcedfb70bca0e1ce7e9f147fb345be3fcc3e91b2b1
+runtime-aarch64 AppImage/type2-runtime/releases/download/continuous/runtime-aarch64 9a72a744d221576c9347ec074243acc5c3c7568896b12714e0e82e9f0bf47900
+'
+    ;;
+  *)
+    echo "::error::unsupported architecture for AppImage tools: $arch" >&2
+    exit 1
+    ;;
+esac
 
 # The folder outlives the job (each runner keeps its own), so nothing in it is
 # trusted from an earlier build: the bundler's own downloads (its plugins) go, and it

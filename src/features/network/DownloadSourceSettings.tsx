@@ -95,10 +95,14 @@ export function DownloadSourceSettings({
         onChange={(on) => void togglePublic.run(on)}
       />
       {mirrored.length > 0 && (
-        <Notice tone="info">{t.inUse({ sites: mirrored.join(', ') })}</Notice>
+        <Notice tone="info" dismissKey="network.mirrorInUse">
+          {t.inUse({ sites: mirrored.join(', ') })}
+        </Notice>
       )}
       {publicMirror && !originOnly && settings.publicMirrors && (
-        <Notice tone="info">{t.publicInUse({ name: PUBLIC_MIRROR })}</Notice>
+        <Notice tone="info" dismissKey="network.publicMirrorInUse">
+          {t.publicInUse({ name: PUBLIC_MIRROR })}
+        </Notice>
       )}
       {update.error !== null && <Notice tone="danger">{update.error}</Notice>}
       {togglePublic.error !== null && <Notice tone="danger">{togglePublic.error}</Notice>}

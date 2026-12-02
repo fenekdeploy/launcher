@@ -8,7 +8,9 @@
 use std::collections::HashMap;
 use std::sync::{Mutex, PoisonError};
 
-use crate::error::{ErrorCode, LauncherError, LauncherResult};
+use crate::error::LauncherResult;
+#[cfg(any(test, not(any(target_os = "android", target_os = "ios"))))]
+use crate::error::{ErrorCode, LauncherError};
 use crate::secrets::SecretString;
 
 /// Vault service name; one entry per account under this service.
@@ -43,6 +45,7 @@ pub trait SecretStore: Send + Sync {
     fn persistent(&self) -> bool;
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn unavailable(error: &keyring::Error) -> LauncherError {
     LauncherError::new(
         ErrorCode::SecretStoreUnavailable,
@@ -51,6 +54,7 @@ fn unavailable(error: &keyring::Error) -> LauncherError {
     .with_detail("vaultError", vault_error_kind(error))
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn vault_error_kind(error: &keyring::Error) -> &'static str {
     match error {
         keyring::Error::PlatformFailure(_) => "platform_failure",
@@ -65,8 +69,10 @@ fn vault_error_kind(error: &keyring::Error) -> &'static str {
 }
 
 /// The operating-system credential vault.
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 pub struct KeyringStore;
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 impl KeyringStore {
     fn entry(key: &str) -> LauncherResult<keyring::Entry> {
         keyring::Entry::new(SERVICE, key).map_err(|e| unavailable(&e))
@@ -81,6 +87,7 @@ impl KeyringStore {
     }
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 impl SecretStore for KeyringStore {
     fn put(&self, key: &str, secret: &SecretString) -> LauncherResult<()> {
         Self::entry(key)?
@@ -203,6 +210,7 @@ mod tests {
     /// Exercises the real OS vault when one is available (desktop sessions). On
     /// headless CI runners the vault is typically unavailable, which is reported as
     /// SECRET_STORE_UNAVAILABLE rather than silently falling back.
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     #[test]
     fn os_vault_round_trip_or_explicit_unavailability() {
         match KeyringStore::probe() {

@@ -26,17 +26,22 @@ pub fn facts() -> &'static Facts {
     static FACTS: OnceLock<Facts> = OnceLock::new();
     FACTS.get_or_init(|| {
         let os = os(std::env::consts::OS);
+        #[cfg(target_os = "linux")]
+        let distribution = crate::app_menu::host_os_release()
+            .as_deref()
+            .and_then(crate::app_menu::os_release_id)
+            .unwrap_or_else(sysinfo::System::distribution_id);
+        #[cfg(not(target_os = "linux"))]
+        let distribution = sysinfo::System::distribution_id();
         Facts {
             os,
-            os_version: os_version(
-                os,
-                sysinfo::System::os_version().as_deref(),
-                &sysinfo::System::distribution_id(),
-            ),
+            os_version: os_version(os, sysinfo::System::os_version().as_deref(), &distribution),
             arch: arch(std::env::consts::ARCH),
             // The APK is the only way the launcher comes onto a phone (stage 8).
             bundle: if cfg!(target_os = "android") {
                 "apk"
+            } else if crate::app_menu::is_flatpak() {
+                "flatpak"
             } else {
                 bundle(tauri::utils::platform::bundle_type())
             },

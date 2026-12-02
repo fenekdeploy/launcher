@@ -39,7 +39,7 @@ import { mainActionOf } from '../features/instances/mainAction';
 import styles from './App.module.css';
 import { CommandPalette } from './CommandPalette';
 import { LaunchBar, type LaunchRequest } from './LaunchBar';
-import { useBackCloses } from './useBackCloses';
+import { useBackCloses, usePhoneBack } from './useBackCloses';
 import { onPhone } from '../features/instances/onPhone';
 import { useLatestRelease, useQuickPlay } from './useQuickPlay';
 import { useCompatRetry } from './useCompatRetry';
@@ -186,6 +186,8 @@ const RAIL_ID = 'app-rail';
 const PHONE_QUERY = '(max-width: 600px)';
 /** Screens in a phone's tab bar, beside Menu; the rest are in the drawer. */
 const PHONE_TABS: readonly View[] = ['servers', 'feed', 'home', 'mods'];
+/** Most previous top-level screens kept for Android Back navigation. */
+const MAX_VIEW_HISTORY = 12;
 
 /** Whether the window is a phone's (`PHONE_QUERY`), kept current as it turns or resizes. */
 function usePhone(): boolean {
@@ -295,7 +297,27 @@ export function App() {
     else skinCreateSession.get(launcherAccountId);
   }, [launcherAccountId, skinCreateSession]);
   // The start screen is picked once, from the first state the core sends.
-  if (chosenView === null && snapshot !== null) setView(startViewOf(snapshot));
+  const [rootView, setRootView] = useState<View | null>(null);
+  const [viewHistory, setViewHistory] = useState<View[]>([]);
+  if (chosenView === null && snapshot !== null) {
+    const start = startViewOf(snapshot);
+    setView(start);
+    setRootView(start);
+  }
+  const settings = snapshot?.settings;
+  // The feed switched off while open gives way to Installations.
+  const view = chosenView !== null && viewShown(chosenView, settings) ? chosenView : 'home';
+  const effectiveRoot = rootView !== null && viewShown(rootView, settings) ? rootView : 'home';
+  const recordVisit = (from: View, to: View) => {
+    if (to === from) return;
+    if (to === effectiveRoot) {
+      setViewHistory([]);
+      return;
+    }
+    setViewHistory((prev) =>
+      [...prev.filter((item) => item !== to && item !== from), from].slice(-MAX_VIEW_HISTORY),
+    );
+  };
   const madeForWorld =
     modsWanted === null
       ? undefined
@@ -305,16 +327,15 @@ export function App() {
   if (madeForWorld !== undefined) {
     setModsWanted(null);
     setWorldsCreate((current) => ({ source: madeForWorld.id, at: (current?.at ?? 0) + 1 }));
+    recordVisit(view, 'worlds');
     setView('worlds');
     setVisits((count) => count + 1);
   }
-  const settings = snapshot?.settings;
-  // The feed switched off while open gives way to Installations.
-  const view = chosenView !== null && viewShown(chosenView, settings) ? chosenView : 'home';
   const tabs = rowViews.filter((item) => viewShown(item, settings));
   /** Opens a screen; with "Last opened" the core remembers it for the next start. Settings
    * not saved yet ask first. */
-  const navigateNow = (next: View) => {
+  const navigateNow = (next: View, options?: { fromBack?: boolean }) => {
+    if (options?.fromBack !== true) recordVisit(view, next);
     setView(next);
     setConsoleScreen(false);
     setBigScreen(false);
@@ -362,9 +383,35 @@ export function App() {
     clearConsoleError();
     void ipc.openConsole().catch(consoleFailed);
   };
-  useBackCloses(consoleScreen, () => {
-    setConsoleScreen(false);
-  });
+  useBackCloses(
+    consoleScreen,
+    () => {
+      setConsoleScreen(false);
+    },
+    'subscreen',
+  );
+  usePhoneBack(
+    drawerOpen,
+    () => {
+      setDrawerOpen(false);
+      drawerButton.current?.focus();
+    },
+    'overlay',
+  );
+  usePhoneBack(
+    paletteOpen,
+    () => {
+      setPaletteOpen(false);
+    },
+    'overlay',
+  );
+  usePhoneBack(
+    bigScreen,
+    () => {
+      setBigScreen(false);
+    },
+    'subscreen',
+  );
   // macOS takes ⌘ where the others take Ctrl; there Ctrl+K deletes to the end of a line.
   const macos = appInfo.status === 'ready' && appInfo.info.os === 'macos';
   /**
@@ -402,6 +449,25 @@ export function App() {
   // The welcome at the first start takes the whole window until it is gone through.
   const welcome = snapshot !== null && welcomeOpen(snapshot);
   const welcomeShown = useRef(welcome);
+  const hasBackView = !welcome && viewHistory.some((item) => viewShown(item, settings));
+  const stepBackView = (): boolean | undefined => {
+    for (let i = viewHistory.length - 1; i >= 0; i -= 1) {
+      const target = viewHistory[i];
+      if (target !== undefined && viewShown(target, settings)) {
+        const remaining = viewHistory.slice(0, i);
+        const step = { ran: false };
+        leaveGuarded(() => {
+          step.ran = true;
+          setViewHistory(remaining);
+          navigateNow(target, { fromBack: true });
+        });
+        if (!step.ran || remaining.some((item) => viewShown(item, settings))) return false;
+        return;
+      }
+    }
+    setViewHistory([]);
+  };
+  usePhoneBack(hasBackView, stepBackView, 'view');
   // While a game with "Smooth play" runs the window keeps still.
   const run = snapshot?.currentRun ?? null;
   const quiet =
@@ -792,8 +858,14 @@ export function App() {
   // A Play with nobody set to play opens Accounts instead: the
   // player sets their name there first.
   const shownSnapshot = useRef(snapshot);
+  const recordVisitRef = useRef((to: View) => {
+    recordVisit(view, to);
+  });
   useEffect(() => {
     shownSnapshot.current = snapshot;
+    recordVisitRef.current = (to: View) => {
+      recordVisit(view, to);
+    };
   });
   useEffect(
     () =>
@@ -806,6 +878,7 @@ export function App() {
           return hasPlayer(now.account, instance?.profile ?? null);
         },
         missing: () => {
+          recordVisitRef.current('account');
           setView('account');
           setVisits((count) => count + 1);
         },
@@ -819,7 +892,10 @@ export function App() {
         setReview({ prefill, at: Date.now() });
         // The welcome has no rail and takes the whole window: the review opens over it.
         if (welcomeShown.current) setWelcomeReview(true);
-        else setView('reviews');
+        else {
+          recordVisitRef.current('reviews');
+          setView('reviews');
+        }
       }),
     [],
   );
@@ -1288,6 +1364,27 @@ export function App() {
                               navigate('servers');
                               setServerRequest({ id, at: Date.now() });
                             }}
+                            onOpenProject={(id) => {
+                              setModsProject({ id, at: Date.now() });
+                              navigate('mods');
+                            }}
+                            onOpenModsCatalog={(instanceId) => {
+                              if (instanceId !== null) setModsInstance(instanceId);
+                              setModsSection('mod');
+                              navigate('mods');
+                            }}
+                            onOpenMonitorServer={(id, address) => {
+                              navigate('servers');
+                              setServerRequest({
+                                id: null,
+                                listing: { id, address },
+                                at: Date.now(),
+                              });
+                            }}
+                            onOpenFeedSettings={() => {
+                              setSettingsSection('feed');
+                              navigate('settings');
+                            }}
                             start={startList}
                             onOurAction={(action) => {
                               // Our news's buttons: each a screen of the launcher.
@@ -1583,7 +1680,7 @@ export function App() {
                 <Suspense fallback={null}>
                   <ConsoleScreen
                     onBack={() => {
-                      window.history.back();
+                      setConsoleScreen(false);
                     }}
                   />
                 </Suspense>

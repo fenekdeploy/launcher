@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import { dayOf, shortDayOf } from './versions';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { ModsVersion } from '../../lib/contracts';
+import { instanceFixture } from '../../test/fixtures';
+import { userFacingPhoneRisks } from './helpers';
+import { bestVersion, dayOf, shortDayOf } from './versions';
 
 describe('dayOf', () => {
   const now = Date.UTC(2026, 9, 23);
@@ -14,5 +17,179 @@ describe('dayOf', () => {
       expect(dayOf(seconds, now)).toBe('');
       expect(shortDayOf(seconds, now)).toBe('');
     }
+  });
+});
+
+describe('bestVersion on a phone', () => {
+  const fabric = instanceFixture({
+    versionId: '1.21.4',
+    loader: { kind: 'fabric', version: '0.16.10' },
+  });
+
+  const makeVersion = (id: string, overrides: Partial<ModsVersion> = {}): ModsVersion => ({
+    id,
+    projectId: 'p1',
+    number: id,
+    name: id,
+    changelog: [],
+    channel: 'release',
+    published: 1_760_000_000,
+    downloads: 100,
+    saved: 'none',
+    games: ['1.21.4'],
+    loaders: ['fabric'],
+    files: [
+      {
+        name: `${id}.jar`,
+        size: 1024,
+        sha256: null,
+        primary: true,
+        url: null,
+        held: false,
+        checked: false,
+      },
+    ],
+    dependencies: [],
+    goneAt: null,
+    source: null,
+    phone: [],
+    pcOnly: [],
+    ...overrides,
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('prefers a phone-compatible version over a newer pcOnly release on Android', () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 15)');
+    const newerPcOnly = makeVersion('2.0', { pcOnly: ['windows', 'linux'] });
+    const olderCompat = makeVersion('1.0', { pcOnly: [] });
+    expect(bestVersion('mod', [newerPcOnly, olderCompat], fabric, false)?.id).toBe('1.0');
+  });
+
+  it('falls back to a pcOnly version on Android when no compatible version exists', () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 15)');
+    const onlyPc = makeVersion('2.0', { pcOnly: ['windows', 'linux'] });
+    expect(bestVersion('mod', [onlyPc], fabric, false)?.id).toBe('2.0');
+  });
+
+  it('keeps the newest release on desktop regardless of pcOnly', () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (X11; Linux x86_64)');
+    const newerPcOnly = makeVersion('2.0', { pcOnly: ['windows', 'linux'] });
+    const olderCompat = makeVersion('1.0', { pcOnly: [] });
+    expect(bestVersion('mod', [newerPcOnly, olderCompat], fabric, false)?.id).toBe('2.0');
+  });
+
+  it('prefers a working version over a newer version that failed on all test phones', () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 15)');
+    const broken = makeVersion('2.0', {
+      phoneFail: [
+        {
+          game: '1.21.4',
+          loader: 'fabric',
+          loaderVersion: '0.20.1',
+          phones: 3,
+          passed: 0,
+          failed: 3,
+          reason: 'gl_unsupported',
+          failedSlots: ['adreno', 'mali-old', 'tablet'],
+          at: 1_760_000_000,
+        },
+      ],
+    });
+    const partial = makeVersion('1.5', {
+      phone: [
+        {
+          game: '1.21.4',
+          loader: 'fabric',
+          loaderVersion: '0.20.1',
+          phones: 3,
+          passed: 2,
+          at: 1_760_000_000,
+        },
+      ],
+      phoneFail: [
+        {
+          game: '1.21.4',
+          loader: 'fabric',
+          loaderVersion: '0.20.1',
+          phones: 3,
+          passed: 2,
+          failed: 1,
+          reason: 'native_crash',
+          failedSlots: ['mali-old'],
+          at: 1_760_000_000,
+        },
+      ],
+    });
+    const working = makeVersion('1.0');
+    expect(bestVersion('mod', [broken, partial, working], fabric, false)?.id).toBe('1.0');
+    expect(bestVersion('mod', [broken, partial], fabric, false)?.id).toBe('1.5');
+  });
+});
+
+describe('userFacingPhoneRisks', () => {
+  it('surfaces only high-precision flags on unverified versions', () => {
+    expect(
+      userFacingPhoneRisks({
+        phone: [],
+        pcOnly: [],
+        phoneRisks: ['vulkan_only', 'desktop_gui', 'desktop_gl', 'runtime_native_dl'],
+      }),
+    ).toEqual(['vulkan_only', 'desktop_gui']);
+    expect(
+      userFacingPhoneRisks({
+        phone: [],
+        pcOnly: [],
+        phoneRisks: ['desktop_gl', 'runtime_native_dl'],
+      }),
+    ).toEqual([]);
+  });
+
+  it('suppresses soft risks when real phone checks, pcOnly, or phoneFail exist', () => {
+    expect(
+      userFacingPhoneRisks({
+        phone: [
+          {
+            game: '1.21.4',
+            loader: 'fabric',
+            loaderVersion: '0.20.1',
+            phones: 3,
+            passed: 3,
+            at: 1_760_000_000,
+          },
+        ],
+        pcOnly: [],
+        phoneRisks: ['vulkan_only'],
+      }),
+    ).toEqual([]);
+    expect(
+      userFacingPhoneRisks({
+        phone: [],
+        pcOnly: ['windows'],
+        phoneRisks: ['desktop_gui'],
+      }),
+    ).toEqual([]);
+    expect(
+      userFacingPhoneRisks({
+        phone: [],
+        pcOnly: [],
+        phoneFail: [
+          {
+            game: '1.21.4',
+            loader: 'fabric',
+            loaderVersion: '0.20.1',
+            phones: 3,
+            passed: 0,
+            failed: 3,
+            reason: 'gl_unsupported',
+            failedSlots: ['adreno'],
+            at: 1_760_000_000,
+          },
+        ],
+        phoneRisks: ['vulkan_only'],
+      }),
+    ).toEqual([]);
   });
 });

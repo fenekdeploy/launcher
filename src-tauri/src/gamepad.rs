@@ -271,7 +271,9 @@ mod tests {
                     gone_at: None,
                     source: None,
                     phone: Vec::new(),
+                    phone_fail: Vec::new(),
                     pc_only: Vec::new(),
+                    phone_risks: Vec::new(),
                 })
                 .collect())
         }

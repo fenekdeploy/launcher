@@ -669,6 +669,42 @@
         "hide": "Fshih",
         "site": "Hap {domain} në shfletues",
         "video": "Shiko videon"
+      },
+      "forYou": {
+        "configure": "Personalizo “Për ju”",
+        "hide": "Fshih",
+        "resumeTitle": "Vazhdoni lojën",
+        "resumeLine": "Instalimet tuaja të fundit",
+        "resumePlay": "Luaj",
+        "resumeMods": "Mode",
+        "resumeAll": "Të gjitha instalimet",
+        "resumeTurnOff": "Mos shfaq instalimet e fundit",
+        "modsTitle": "Mode për {loader} {version}",
+        "modsLine": "Zgjedhur për “{name}”",
+        "packsTitle": "Paketa modesh të njohura",
+        "packsLine": "Gati për t’u instaluar e luajtur",
+        "modsOpen": "Hap",
+        "modsMore": "Më shumë për {version}",
+        "modsCatalog": "Hap katalogun e modeve",
+        "modsTurnOff": "Mos shfaq sugjerime modesh",
+        "serversTitle": "Serverë për {version}",
+        "serversLine": "Mund të hyni me “{name}”",
+        "serversAllTitle": "Serverë aktivë",
+        "serversAllLine": "Me lojtarë në linjë tani",
+        "serversOpen": "Hap",
+        "serversMore": "Të gjithë serverët",
+        "serversTurnOff": "Mos shfaq serverë te “Për ju”",
+        "recentShotsTitle": "Pamjet e fundit të ekranit: {count, number}",
+        "recentShotsLine": "Gjatë 14 ditëve të fundit",
+        "recentShotsOpen": "Hap pamjet e ekranit",
+        "channelsEmptyTitle": "Kanalet tuaja në YouTube dhe Twitch",
+        "channelsEmptyLine": "Shtoni krijuesit tuaj të preferuar ose shënoni kanalet me ★ te Lajmet — videot dhe transmetimet e tyre të reja drejtpërdrejt do të shfaqen këtu.",
+        "channelsOpenSettings": "Menaxho kanalet",
+        "channelsTurnOff": "Mos shfaq kanalet tuaja te “Për ju”",
+        "newVersionTitle": "Doli Minecraft {version}",
+        "newVersionLine": "Më i ri se instalimet tuaja aktuale",
+        "newVersionInstall": "Instalo",
+        "tipTurnOff": "Mos shfaq këshillat e ditës"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "Krijo llogari",
       "launcherWaiting": "Përfundo hyrjen në dritaren që sapo u hap.",
       "launcherNick": "Nofkë",
-      "launcherEmailConfirmed": "Email-i u konfirmua",
       "launcherEmailNotConfirmed": "Email-i ende s’është konfirmuar",
       "launcherResend": "Ridërgo email-in",
       "launcherResent": "Dërguam një email të ri.",
@@ -782,9 +817,6 @@
       "defaultNote": "Instalimet pa lojtar të caktuar nisen me lojtarin e shënuar. Për momentin, ky është {name}.",
       "defaultNoneNote": "Nuk është shënuar asnjë lojtar, ndaj instalimet pa lojtar të caktuar nuk nisen derisa të shënosh një.",
       "rowActions": "Veprime të tjera: {name}",
-      "checkAccess": "Kontrollo qasjen",
-      "checkAccessHint": "Sidoqoftë, qasja kontrollohet sa herë nis lojën",
-      "accountSkinHint": "Pamjet e Microsoft ndryshohen në faqen e Minecraft",
       "removeFromLauncher": "Hiq nga Launcher-i",
       "removeName": "Hiq emrin",
       "removeQuestion": "Ta heqësh {name} nga Launcher-i?",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft nuk e lejoi këtë për llogarinë tënde. Nëse është llogari fëmije, kërkoji një të rrituri ta lejojë te cilësimet e familjes.",
           "server": "Shërbimet e Minecraft kanë një problem. Provo më vonë."
         }
-      }
+      },
+      "changeSkin": "Ndrysho pamjen"
     },
     "phoneSignIn": {
       "title": "Hyr nga telefoni",
@@ -2933,6 +2966,11 @@
         "place": "{dimension}, {position}",
         "seen": "E kuptova",
         "off": "Çaktivizo"
+      },
+      "phoneModNative": {
+        "title": "Një mod nuk përputhet me Android",
+        "cause": "{modId, select, none {Një mod} other {Modi {modId}}} u përpoq të ngarkonte një bibliotekë për kompjuterë Linux ({module}, kërkon {library}), e cila nuk gjendet në Android.",
+        "fix": "Çaktivizojeni ose hiqeni këtë mod — vetëm autori i tij mund ta përshtatë për Android."
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "hiddenChannels": "Nuk shfaqen",
       "hiddenChannelsHint": "Videot dhe transmetimet nga këto kanale nuk shfaqen te Lajmet.",
       "noMarks": "Ende asnjë.",
-      "removeMark": "Hiq {name}"
+      "removeMark": "Hiq {name}",
+      "startTab": "Skeda fillestare e Lajmeve",
+      "startTabHint": "Hapet sa herë që hyni te «Lajme». Nëse skeda e zgjedhur është e fshehur, hapet «Të gjitha».",
+      "startTabs": {
+        "all": "Të gjitha",
+        "mine": "Për ju",
+        "versions": "Versione",
+        "news": "Lajme",
+        "videos": "Video",
+        "shorts": "Shorts",
+        "streams": "Transmetime",
+        "last": "E hapura së fundmi"
+      },
+      "forYouTitle": "Skeda «Për ju»",
+      "forYouHint": "Zgjidhni cilat karta personale të shfaqen te «Për ju». Çdo kartë mund ta fshihni edhe nga menyja ⋯.",
+      "forYouResume": "Vazhdoni lojën",
+      "forYouResumeHint": "Nisje e shpejtë e 1–2 instalimeve ku keni luajtur së fundmi, me statistika të kohës së lojës.",
+      "forYouMods": "Mode dhe paketa modesh për instalimet tuaja",
+      "forYouModsHint": "Mode, shader dhe paketa modesh që përputhen me versionin tuaj të lojës dhe ngarkuesin tuaj të modeve.",
+      "forYouServers": "Serverë për versionin tuaj",
+      "forYouServersHint": "Serverë aktivë nga katalogu që përshtaten me instalimin e zgjedhur.",
+      "forYouChannels": "Kanalet dhe transmetimet tuaja",
+      "forYouChannelsHint": "Video të reja dhe transmetime drejtpërdrejt nga kanalet e preferuara dhe ato që keni shtuar në YouTube e Twitch.",
+      "forYouTip": "Këshilla e ditës",
+      "forYouTipHint": "Një këshillë e shkurtër çdo ditë për funksionet dhe shkurtoret e tastierës të Launcher-it.",
+      "videoLanguagesTitle": "Gjuhët e videove dhe transmetimeve",
+      "videoLanguagesHint": "Zgjidhni një ose disa gjuhë (deri në {max, number}), ose përdorni gjuhën e ndërfaqes.",
+      "videoLangInterface": "Gjuha e ndërfaqes ({language})",
+      "videoLangCustom": "Gjuhët e zgjedhura ({count, number})",
+      "videoLangSearch": "Kërkoni mes {count, number} gjuhëve",
+      "videoLangEmpty": "Nuk keni zgjedhur asnjë gjuhë — përdoret gjuha e ndërfaqes ({language}).",
+      "videoLangLimit": "Keni zgjedhur numrin maksimal prej {max, number} gjuhësh. Hiqni njërën për të shtuar një tjetër.",
+      "videoLangRemove": "Hiqni {name}",
+      "videoLangInterfaceNote": "Videot dhe transmetimet zgjidhen automatikisht sipas gjuhës së ndërfaqes ({language})."
     },
     "privacy": {
       "stats": "Statistika anonime",
@@ -4120,7 +4191,8 @@
         "before_mods": "Para përditësimit të modeve",
         "before_nick_move": "Para kalimit te një nofkë tjetër",
         "before_phone_world": "Para shtimit të një bote nga telefoni",
-        "before_sync": "Para shtimit të një bote nga një pajisje tjetër"
+        "before_sync": "Para shtimit të një bote nga një pajisje tjetër",
+        "before_handoff": "Para kalimit të hostimit"
       },
       "size": "{files, plural, one {# skedar} other {# skedarë}} · {total} · të reja: {added}",
       "restore": "Rikthe",
@@ -4505,7 +4577,30 @@
         "reviewTableChange": "Ndryshimi",
         "reviewEnglish": "Përmbledhja jonë tani për tani është në anglisht.",
         "reviewContents": "Përmbajtja",
-        "reviewThingsPlain": "rreshtat gri tregojnë lojën pa mode, për krahasim"
+        "reviewThingsPlain": "rreshtat gri tregojnë lojën pa mode, për krahasim",
+        "phoneFail": "Nuk u hap në telefon",
+        "phoneFailPartial": "Probleme në disa telefona",
+        "phoneFailCheck": "{day}: {game}, {loader} {loaderVersion}, nuk u hap në {failed} nga {phones, plural, one {# telefon} other {# telefona}} ({reason})",
+        "phoneFailHere": "Ky version nuk u nis në telefonat tanë të testimit ({reason}). Prapë mund të provoni ta instaloni ose të zgjidhni një version tjetër.",
+        "phoneFailPartialHere": "Ky version nuk u hap në disa telefona testimi ({reason}) dhe mund të mos punojë në këtë pajisje.",
+        "phoneFailReasons": {
+          "glibc": "bibliotekë për Linux në PC",
+          "unsatisfied_link": "bibliotekë native e papajtueshme",
+          "gl_unsupported": "API grafike e pambështetur",
+          "mixin_crash": "gabim gjatë ngarkimit të mixin-eve",
+          "oom": "mungesë memorieje",
+          "native_crash": "ndërprerje në kodin nativ",
+          "timeout": "ngeci gjatë hapjes",
+          "other": "ndërprerje gjatë hapjes"
+        },
+        "phoneRisk": "Mund të mos punojë në telefon",
+        "phoneRiskFact": "Mund të mos hapet në telefon: përdor {reasons}.",
+        "phoneRiskHint": "U zbulua nga kontrolli automatik i skedarit; ende nuk është testuar në telefon.",
+        "phoneRiskHere": "Ky version përdor veçori për kompjuter ({reasons}) dhe mund të mos punojë në këtë telefon. Ende nuk është testuar në telefon.",
+        "phoneRiskReasons": {
+          "vulkan_only": "renderuesin Vulkan",
+          "desktop_gui": "dritare për kompjuter"
+        }
       },
       "add": {
         "title": "Shto {title} te {name}",
@@ -5612,7 +5707,12 @@
         "keptHint": "Bota ruhet në këtë kompjuter. Miqtë mund të hyjnë në të për sa kohë ky Launcher e mban të hapur.",
         "moreSettings": "Më shumë cilësime",
         "modsNote": "Bota përdor modet e këtij instalimi bashkë me cilësimet e tyre.",
-        "specialNote": "Versionet e veçanta janë versione të pazakonta të Minecraft, si ato për 1 prillin. Miqve u duhet pikërisht i njëjti version."
+        "specialNote": "Versionet e veçanta janë versione të pazakonta të Minecraft, si ato për 1 prillin. Miqve u duhet pikërisht i njëjti version.",
+        "maxPlayersHigh": "Më shumë se 10 lojtarë e rrisin ndjeshëm ngarkesën në procesorin dhe kujtesën e kompjuterit tuaj.",
+        "viewDistance": "Largësia e shikimit",
+        "simulationDistance": "Largësia e simulimit",
+        "chunks": "{count, plural, one {# chunk} other {# chunk-e}}",
+        "allowFlight": "Lejo fluturimin (rekomandohet me mode)"
       },
       "code": {
         "label": "Kod ose lidhje ftese",
@@ -5657,7 +5757,10 @@
         "solo_guest_stayed": "Një mik që e hoqe nga lista është ende në botë, ndaj bota është mbyllur për miqtë.",
         "solo_host_nick": "Miqtë mund të bashkohen vetëm me një lojtar që ka nofkë me 3 deri në 16 shkronja latine, shifra ose nënvija.",
         "solo_phone_weak": "Ky telefon është tepër i ngadaltë për të mbajtur hapur një botë për miqtë.",
-        "wake_failed": "Bota nuk u hap. Kompjuteri i pronarit duket se është i fikur ose i zënë. Provo më vonë."
+        "wake_failed": "Bota nuk u hap. Kompjuteri i pronarit duket se është i fikur ose i zënë. Provo më vonë.",
+        "solo_harmful_mods": "Disa mode në këtë instalim janë bllokuar si të dëmshme.",
+        "handoff_active": "Kjo botë po i transferohet një anëtari tjetër. Prisni derisa të përfundojë transferimi ose anulojeni.",
+        "hosting_active": "Bota është e hapur për momentin. Mbylleni para se t’ia kaloni dikujt tjetër mbajtjen e saj hapur."
       },
       "import": {
         "open": "Importo një botë",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "Dhoma u fshi",
         "deletedKept": "Bota u ruajt si {file} në dosjen «Botët e fshira». Për të luajtur sërish në të, nxirr dosjen e botës nga arkivi në dosjen saves të cilitdo instalim, pastaj importo botën.",
         "openDeleted": "Hap dosjen",
-        "done": "U krye"
+        "done": "U krye",
+        "handoffTitle": "Transfero hostimin",
+        "handoffHint": "Transferoni botën e ruajtur dhe të drejtat e hostit te një pjesëtar tjetër në kompjuter. Ju mbeteni në dhomë si drejtues dhe kopja rezervë lokale ruhet.",
+        "handoffAction": "Transfero",
+        "handoffClose": "Mbyllni botën më parë.",
+        "handoffBusy": "Transferimi i hostimit është tashmë në vazhdim."
       },
       "activity": {
         "title": "Ç’ka të re",
@@ -5980,18 +6088,65 @@
         "offHint": "Modi është çaktivizuar te Cilësimet. Aktivizoje dhe do të funksionojë kur ta nisësh lojën sërish.",
         "turnedOn": "Modi i Launcher-it u aktivizua. Rinis lojën për të ftuar miqtë.",
         "turnOn": "Aktivizo",
-        "modsTitle": "Miqtë s'mund t'i instalojnë këto mode",
-        "modsHint": "Këto mode nuk janë në katalogun e Launcher-it. Shtoji me një lidhje te skeda «Modet» ose hiqi nga instalimi.",
+        "modsTitle": "Këto mode s'instalohen automatikisht te miqtë",
+        "modsHint": "Këto mode nuk janë në katalogun e Launcher-it. Shtojini me një lidhje te skeda «Modet», hiqini nga instalimi ose hapeni botën gjithsesi — nëse miqtë i kanë tashmë të njëjtat mode.",
         "showFiles": "Shfaq skedarët",
         "tag": "Botë për një lojtar",
         "openWhile": "Hapur ndërsa {owner} luan",
         "hostLeft": "Pritësi doli nga bota.",
         "phoneLimit": "Deri në {count, plural, one {# mik} other {# miq}} njëherësh: telefoni mban në punë edhe botën, edhe lojën tënde, ndaj nxehet më shumë dhe bateria harxhohet më shpejt.",
         "phoneWeakTitle": "Ky telefon s'mban dot një botë për miqtë",
-        "phoneWeakHint": "Serveri dhe loja punojnë tepër ngadalë së bashku në këtë telefon. Miqtë mund të të ftojnë në botën e tyre."
+        "phoneWeakHint": "Serveri dhe loja punojnë tepër ngadalë së bashku në këtë telefon. Miqtë mund të të ftojnë në botën e tyre.",
+        "harmfulTitle": "Këto mode janë bllokuar si të dëmshme",
+        "harmfulHint": "Hiqini nga instalimi para se ta hapni botën për miqtë.",
+        "openAnyway": "Hape prapëseprapë"
       },
       "openCount": "Hapur · {online} nga {max}",
-      "playingCount": "{online} nga {max}"
+      "playingCount": "{online} nga {max}",
+      "unban": "Zhblloko",
+      "unbanConfirm": "Ta zhbllokosh {nick}? Mund të kthehet me një ftesë të re.",
+      "customMods": {
+        "title": "Kjo botë përdor mode të jashtme",
+        "hint": "Zgjidhni një nga instalimet tuaja të Minecraft {version} që ka të njëjtat mode si organizuesi.",
+        "pick": "Instalimi për t’u nisur",
+        "none": "Nuk keni ende një instalim të gatshëm të Minecraft {version}. Krijoni fillimisht një me modet e organizuesit."
+      },
+      "handoff": {
+        "title": "Transferoni hostimin",
+        "intro": "Zgjidhni anëtarin e dhomës që do ta mbajë këtë botë në kompjuterin e vet.",
+        "memberLabel": "Hostuesi i ri",
+        "noMembers": "Së pari, ftoni të paktën një mik në dhomë.",
+        "details": "Launcher do të krijojë fillimisht një kopje rezervë të botës suaj, pastaj do t'ia dërgojë drejtpërdrejt hostuesit të ri botën e ruajtur, cilësimet e serverit dhe modet. Ju do të bëheni administrator i dhomës, ndërsa hostuesi i ri duhet të pranojë EULA-n e Minecraft para se të hapë botën. Mos e mbyllni Fenek derisa të përfundojë transferimi.",
+        "stopFirst": "Bota është e hapur tani. Para se të nisë transferimi, ajo do të mbyllet për të gjithë lojtarët.",
+        "start": "Nisni transferimin",
+        "stopAndStart": "Mbyllni botën dhe transferojeni",
+        "starting": "Duke përgatitur…",
+        "betterAction": "Transferojani {nick}",
+        "sourceTitle": "Duke i transferuar hostimin {nick}",
+        "sourceTitleUnknown": "Duke transferuar hostimin",
+        "targetTitle": "{nick} dëshiron t'jua transferojë hostimin",
+        "targetTitleUnknown": "Duke marrë hostimin e kësaj bote",
+        "offerMeta": "{size} · {files, plural, one {# skedar} other {# skedarë}}",
+        "offerHint": "Pranojeni në këtë kompjuter për të shkarkuar botën dhe për t'u bërë hostuesi i saj. Para se ta hapni për herë të parë, duhet të pranoni EULA-n e Minecraft. Mos e mbyllni Fenek derisa të përfundojë transferimi.",
+        "phoneOnly": "Hapni Fenek në një kompjuter për ta pranuar këtë botë dhe për ta mbajtur të hapur prej tij.",
+        "accept": "Pranoni dhe shkarkoni",
+        "accepting": "Duke pranuar…",
+        "decline": "Refuzoni",
+        "progress": "{done} nga {total} · {files, number} nga {totalFiles, number}",
+        "doneSource": "Hostimi u transferua. Tani jeni administrator i dhomës dhe kopja rezervë në kompjuterin tuaj u ruajt.",
+        "doneTarget": "Tani jeni hostuesi i kësaj bote. Pranoni EULA-n e Minecraft dhe hapeni botën kur të jeni gati.",
+        "failed": "Transferimi nuk përfundoi. Bota mbeti te pronari i mëparshëm.",
+        "expired": "Ofertës për transferim i mbaroi afati para se të pranohej.",
+        "phases": {
+          "preparing": "Po krijohet kopja rezervë e botës dhe po përgatitet transferimi…",
+          "waiting": "Në pritje që hostuesi i ri të pranojë transferimin në kompjuterin e vet…",
+          "sending": "Po dërgohen skedarët e botës…",
+          "receiving": "Po shkarkohen dhe verifikohen skedarët e botës…",
+          "committing": "Po transferohen të drejtat e pronarit të dhomës…",
+          "done": "Transferimi përfundoi.",
+          "failed": "Transferimi dështoi."
+        }
+      }
     },
     "advancements": {
       "title": "Arritjet",
@@ -6356,7 +6511,9 @@
         "timelineReview": "Shqyrtim nga moderatori",
         "timelineReviewNote": "Zakonisht brenda një dite",
         "timelineLive": "Në katalog",
-        "timelineLiveNote": "Lojtarët do ta gjejnë serverin në katalog"
+        "timelineLiveNote": "Lojtarët do ta gjejnë serverin në katalog",
+        "addLang": "Shto gjuhë",
+        "done": "U krye"
       },
       "mine": {
         "title": "Serverët e mi",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "Nga kjo pajisje mund ta riktheni llogarinë nëse harroni fjalëkalimin",
       "signOutShared": "I shkollës ose i përbashkët",
       "signOutSharedPhone": "Telefoni i dikujt tjetër",
-      "signOutSharedHint": "Do ta harrojmë këtë pajisje, që askush të mos mund ta rikthejë llogarinë tuaj prej saj"
+      "signOutSharedHint": "Do ta harrojmë këtë pajisje, që askush të mos mund ta rikthejë llogarinë tuaj prej saj",
+      "totp": "Verifikimi me dy faktorë",
+      "totpOff": "Joaktiv",
+      "totpOn": "Aktiv · {count, plural, one {Mbetet # kod rezervë} other {Mbeten # kode rezervë}}",
+      "passkeys": "Çelësat e hyrjes",
+      "passkeysNone": "Asnjë",
+      "passkeysCount": "{count, plural, one {# çelës hyrjeje} other {# çelësa hyrjeje}}",
+      "google": "Google",
+      "googleOff": "I palidhur",
+      "setUp": "Aktivizo",
+      "manage": "Konfiguro",
+      "connect": "Lidh",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "Mos e shfaq më"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "Nuk u lidh dot shërbimi në re: hyrja u refuzua.",
     "The cloud didn’t finish signing you in.": "Shërbimi në re nuk e përfundoi hyrjen.",
     "This build of the launcher can’t connect this cloud.": "Ky variant i Launcher-it nuk mund të lidhet me këtë shërbim në re.",
-    "Sync doesn’t know this world.": "Sinkronizimi nuk e njeh këtë botë."
+    "Sync doesn’t know this world.": "Sinkronizimi nuk e njeh këtë botë.",
+    "Video languages must be up to 8 unique known language tags.": "Mund të zgjedhësh deri në 8 gjuhë të njohura për videot, pa përsëritje.",
+    "A world’s view distance must be between 4 and 16 chunks.": "Distanca e shfaqjes së botës duhet të jetë nga 4 deri në 16 copëza.",
+    "Choose one of your installations with the host’s mods to join this world.": "Zgjidhni një nga instalimet tuaja me modet e pritësit për të hyrë në këtë botë.",
+    "Choose one of your own installations.": "Zgjidhni një nga instalimet tuaja.",
+    "Finish installing that installation before playing.": "Përfundoni shkarkimin e këtij instalimi para se të luani.",
+    "Simulation distance must be between 4 and 12 chunks.": "Distanca e simulimit duhet të jetë nga 4 deri në 12 chunks.",
+    "That installation uses a different Minecraft version than the world.": "Ai instalim përdor një version tjetër të Minecraft nga ai i botës.",
+    "A downloaded world file is incomplete.": "Një skedar i shkarkuar i botës është i paplotë.",
+    "A downloaded world file is missing.": "Mungon një nga skedarët e shkarkuar të botës.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "Nuk u lidh dot me pritësin aktual. Sigurohuni që të dy Launcher-at janë të hapur.",
+    "Couldn’t prepare the list of files for handing off the world.": "Nuk u përgatit dot lista e skedarëve për transferimin e botës.",
+    "Couldn’t save the world files on this computer.": "Nuk u ruajtën dot skedarët e botës në këtë kompjuter.",
+    "Couldn’t save the world.": "Nuk u ruajt dot bota.",
+    "Host handoff isn’t available on a phone.": "Kalimi i rolit të pritësit nuk është i disponueshëm në telefon.",
+    "Invalid host handoff endpoint.": "Adresë e pavlefshme për transferimin e hostimit.",
+    "Only worlds hosted by the launcher can be handed off.": "Mund t’ia kalosh dikujt tjetër hostimin vetëm për botët e nisura përmes Launcher-it.",
+    "Reading the world folder": "Leximi i dosjes së botës",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Lidhja me pritësin u ndërpre gjatë transferimit të botës. Shtypni përsëri «Prano dhe shkarko» për të vazhduar.",
+    "The current host didn’t recognize this transfer.": "Pritësi aktual nuk e njohu këtë transferim.",
+    "The current host refused the world handoff.": "Pritësi aktual e refuzoi transferimin e botës.",
+    "The transferred world files failed verification.": "Skedarët e transferuar të botës nuk e kaluan kontrollin e integritetit.",
+    "The world handoff contains an invalid file entry.": "Lista e skedarëve të transferimit të botës përmban një hyrje të pavlefshme.",
+    "The world handoff manifest does not match what the room promised.": "Lista e skedarëve të transferimit nuk përputhet me atë që njoftoi dhoma.",
+    "The world handoff size does not match its files.": "Madhësia e transferimit të botës nuk përputhet me madhësinë e skedarëve të saj.",
+    "The world handoff was cancelled.": "Transferimi i botës u anulua.",
+    "This world handoff uses an unsupported format.": "Ky transferim i botës përdor një format të pambështetur."
   }
 }

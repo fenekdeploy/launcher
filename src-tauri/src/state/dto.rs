@@ -592,9 +592,14 @@ pub struct FeedSettingsPatch {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub enabled: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub snapshots: Option<bool>,
+    pub start_tab: Option<crate::storage::models::FeedStartTab>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub video_language: Option<crate::storage::models::VideoLanguage>,
+    pub last_tab: Option<crate::storage::models::FeedTab>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub snapshots: Option<bool>,
+    /// Selected video and stream languages (empty = interface language; at most 8 valid tags).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub video_languages: Option<Vec<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shorts: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -620,6 +625,16 @@ pub struct FeedSettingsPatch {
     pub alerts: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub week: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub for_you_resume: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub for_you_mods: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub for_you_servers: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub for_you_channels: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub for_you_tip: Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

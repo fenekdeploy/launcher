@@ -1183,7 +1183,7 @@ mod natives {
     fn the_bytes_decide_whom_a_library_is_for() {
         use crate::natives::platform_of;
         assert_eq!(platform_of(PE), Some(Platform::Windows));
-        assert_eq!(platform_of(MACHO), Some(Platform::Macos));
+        assert_eq!(platform_of(MACHO), Some(Platform::MacosX64));
         assert_eq!(
             platform_of(&[0xFE, 0xED, 0xFA, 0xCE]),
             Some(Platform::Macos)
@@ -1195,12 +1195,12 @@ mod natives {
         );
         assert_eq!(platform_of(&[0xCA, 0xFE, 0xBA, 0xBE, 0, 0, 0, 52]), None);
         assert_eq!(platform_of(&[0xCA, 0xFE, 0xBA, 0xBE]), None);
-        assert_eq!(platform_of(&elf(true, 62)), Some(Platform::Linux));
+        assert_eq!(platform_of(&elf(true, 62)), Some(Platform::LinuxX64));
         assert_eq!(platform_of(&elf(true, 3)), Some(Platform::Linux));
-        assert_eq!(platform_of(&elf(true, 183)), Some(Platform::Arm));
-        assert_eq!(platform_of(&elf(true, 40)), Some(Platform::Arm));
-        assert_eq!(platform_of(&elf(false, 183)), Some(Platform::Arm));
-        assert_eq!(platform_of(&elf(false, 62)), Some(Platform::Linux));
+        assert_eq!(platform_of(&elf(true, 183)), Some(Platform::AndroidArm64));
+        assert_eq!(platform_of(&elf(true, 40)), Some(Platform::AndroidArm32));
+        assert_eq!(platform_of(&elf(false, 183)), Some(Platform::AndroidArm64));
+        assert_eq!(platform_of(&elf(false, 62)), Some(Platform::LinuxX64));
         // Junk: cut short, an unknown byte order, a script, a letter, nothing.
         assert_eq!(platform_of(&elf(true, 183)[..19]), None);
         let mut odd = elf(true, 183);
@@ -1209,6 +1209,232 @@ mod natives {
         assert_eq!(platform_of(b"#!/bin/sh\n"), None);
         assert_eq!(platform_of(b"M"), None);
         assert_eq!(platform_of(&[]), None);
+    }
+
+    /// Build a minimal valid ELF64 or ELF32 little-endian binary with PT_LOAD,
+    /// PT_DYNAMIC (DT_NEEDED + DT_STRTAB), optional PT_INTERP and optional PT_NOTE.
+    fn build_elf(
+        is_64: bool,
+        machine: u16,
+        load_align: u64,
+        needed: &[&str],
+        interp: Option<&str>,
+        note: Option<(&[u8], u32)>,
+    ) -> Vec<u8> {
+        let ehdr_len = if is_64 { 64usize } else { 52usize };
+        let phent_len = if is_64 { 56usize } else { 32usize };
+        let dynent_len = if is_64 { 16usize } else { 8usize };
+
+        let mut phnum = 2usize; // PT_LOAD + PT_DYNAMIC
+        if interp.is_some() {
+            phnum += 1;
+        }
+        if note.is_some() {
+            phnum += 1;
+        }
+        let phoff = ehdr_len;
+        let data_start = phoff + phnum * phent_len;
+
+        // Build strtab starting with a NUL byte.
+        let mut strtab = vec![0u8];
+        let mut needed_offs = Vec::new();
+        for name in needed {
+            needed_offs.push(strtab.len() as u64);
+            strtab.extend_from_slice(name.as_bytes());
+            strtab.push(0);
+        }
+
+        let strtab_off = data_start;
+        let dyn_off = strtab_off + strtab.len();
+        // DT_STRTAB + DT_STRSZ + needed.len() + DT_NULL
+        let dyn_entries = needed_offs.len() + 3;
+        let dyn_len = dyn_entries * dynent_len;
+
+        let mut cursor = dyn_off + dyn_len;
+        let interp_loc = interp.map(|s| {
+            let off = cursor;
+            let len = s.len() + 1;
+            cursor += len;
+            (off, len, s)
+        });
+        let note_loc = note.map(|(name, ntype)| {
+            let off = cursor;
+            let namesz = name.len();
+            let padded = (namesz + 3) & !3;
+            let len = 12 + padded;
+            cursor += len;
+            (off, len, name, ntype)
+        });
+
+        let total_len = cursor;
+        let mut out = vec![0u8; total_len];
+        out[0..4].copy_from_slice(b"\x7FELF");
+        out[4] = if is_64 { 2 } else { 1 };
+        out[5] = 1; // LE
+        out[6] = 1; // EV_CURRENT
+        out[16..18].copy_from_slice(&3u16.to_le_bytes()); // ET_DYN
+        out[18..20].copy_from_slice(&machine.to_le_bytes());
+
+        if is_64 {
+            out[32..40].copy_from_slice(&(phoff as u64).to_le_bytes());
+            out[54..56].copy_from_slice(&(phent_len as u16).to_le_bytes());
+            out[56..58].copy_from_slice(&(phnum as u16).to_le_bytes());
+        } else {
+            out[28..32].copy_from_slice(&(phoff as u32).to_le_bytes());
+            out[42..44].copy_from_slice(&(phent_len as u16).to_le_bytes());
+            out[44..46].copy_from_slice(&(phnum as u16).to_le_bytes());
+        }
+
+        let write_phdr = |buf: &mut [u8],
+                          idx: usize,
+                          p_type: u32,
+                          off: usize,
+                          vaddr: usize,
+                          sz: usize,
+                          align: u64| {
+            let p = phoff + idx * phent_len;
+            if is_64 {
+                buf[p..p + 4].copy_from_slice(&p_type.to_le_bytes());
+                buf[p + 8..p + 16].copy_from_slice(&(off as u64).to_le_bytes());
+                buf[p + 16..p + 24].copy_from_slice(&(vaddr as u64).to_le_bytes());
+                buf[p + 32..p + 40].copy_from_slice(&(sz as u64).to_le_bytes());
+                buf[p + 40..p + 48].copy_from_slice(&(sz as u64).to_le_bytes());
+                buf[p + 48..p + 56].copy_from_slice(&align.to_le_bytes());
+            } else {
+                buf[p..p + 4].copy_from_slice(&p_type.to_le_bytes());
+                buf[p + 4..p + 8].copy_from_slice(&(off as u32).to_le_bytes());
+                buf[p + 8..p + 12].copy_from_slice(&(vaddr as u32).to_le_bytes());
+                buf[p + 16..p + 20].copy_from_slice(&(sz as u32).to_le_bytes());
+                buf[p + 20..p + 24].copy_from_slice(&(sz as u32).to_le_bytes());
+                buf[p + 28..p + 32].copy_from_slice(&(align as u32).to_le_bytes());
+            }
+        };
+
+        let mut ph_i = 0;
+        write_phdr(&mut out, ph_i, 1, 0, 0, total_len, load_align); // PT_LOAD
+        ph_i += 1;
+        write_phdr(&mut out, ph_i, 2, dyn_off, dyn_off, dyn_len, 8); // PT_DYNAMIC
+        ph_i += 1;
+        if let Some((off, len, s)) = interp_loc {
+            write_phdr(&mut out, ph_i, 3, off, off, len, 1); // PT_INTERP
+            ph_i += 1;
+            out[off..off + s.len()].copy_from_slice(s.as_bytes());
+            out[off + s.len()] = 0;
+        }
+        if let Some((off, len, name, ntype)) = note_loc {
+            write_phdr(&mut out, ph_i, 4, off, off, len, 4); // PT_NOTE
+            out[off..off + 4].copy_from_slice(&(name.len() as u32).to_le_bytes());
+            out[off + 4..off + 8].copy_from_slice(&0u32.to_le_bytes());
+            out[off + 8..off + 12].copy_from_slice(&ntype.to_le_bytes());
+            out[off + 12..off + 12 + name.len()].copy_from_slice(name);
+        }
+
+        out[strtab_off..strtab_off + strtab.len()].copy_from_slice(&strtab);
+
+        let mut d_i = 0;
+        let mut write_dyn = |tag: u64, val: u64| {
+            let p = dyn_off + d_i * dynent_len;
+            d_i += 1;
+            if is_64 {
+                out[p..p + 8].copy_from_slice(&tag.to_le_bytes());
+                out[p + 8..p + 16].copy_from_slice(&val.to_le_bytes());
+            } else {
+                out[p..p + 4].copy_from_slice(&(tag as u32).to_le_bytes());
+                out[p + 4..p + 8].copy_from_slice(&(val as u32).to_le_bytes());
+            }
+        };
+        write_dyn(5, strtab_off as u64); // DT_STRTAB
+        write_dyn(10, strtab.len() as u64); // DT_STRSZ
+        for off in needed_offs {
+            write_dyn(1, off); // DT_NEEDED
+        }
+        write_dyn(0, 0); // DT_NULL
+        out
+    }
+
+    #[test]
+    fn arm_elf_abi_distinguishes_glibc_from_bionic_and_checks_page_alignment() {
+        use crate::natives::platform_of;
+        // Desktop Linux ARM64 linked against glibc: incompatible with Android.
+        let glibc_arm64 = build_elf(true, 183, 65536, &["libc.so.6", "libm.so.6"], None, None);
+        let jar = zip_of(&[
+            ("natives/windows-x64/mod.dll", PE),
+            ("natives/linux-aarch64/libmod.so", &glibc_arm64),
+        ]);
+        let found = natives_bytes(&jar);
+        assert!(found.has(Platform::LinuxArm64));
+        assert!(!found.has(Platform::AndroidArm64));
+        assert!(found.computers_only_for(crate::AndroidArch::Arm64));
+        assert_eq!(found.pc_only_words(), ["windows", "linux"]);
+        assert!(!found.align_4k());
+
+        // Desktop Linux ARM64 linked against X11 or musl: also desktop-only.
+        let x11_arm64 = build_elf(true, 183, 65536, &["libX11.so.6"], None, None);
+        assert_eq!(platform_of(&x11_arm64), Some(Platform::LinuxArm64));
+        let musl_arm64 = build_elf(
+            true,
+            183,
+            65536,
+            &[],
+            Some("/lib/ld-musl-aarch64.so.1"),
+            None,
+        );
+        assert_eq!(platform_of(&musl_arm64), Some(Platform::LinuxArm64));
+        let gnu_note_arm64 = build_elf(true, 183, 65536, &[], None, Some((b"GNU\0", 1)));
+        assert_eq!(platform_of(&gnu_note_arm64), Some(Platform::LinuxArm64));
+
+        // Android NDK ARM64 linked against Bionic + NT_GNU_BUILD_ID (type 3) + 16 KB aligned.
+        let bionic_16k = build_elf(
+            true,
+            183,
+            16384,
+            &["libc.so", "liblog.so", "libdl.so"],
+            None,
+            Some((b"GNU\0", 3)),
+        );
+        let ok_jar = zip_of(&[
+            ("natives/windows-x64/mod.dll", PE),
+            ("natives/android-arm64/libmod.so", &bionic_16k),
+        ]);
+        let found = natives_bytes(&ok_jar);
+        assert!(found.has(Platform::AndroidArm64));
+        assert!(!found.computers_only_for(crate::AndroidArch::Arm64));
+        assert!(found.supports_android(crate::AndroidArch::Arm64));
+        assert!(!found.align_4k());
+        assert_eq!(found.android_arch_words(), ["android-arm64"]);
+
+        // Android ARM64 with 4 KB PT_LOAD alignment: compatible, flagged align-4k for Android 15+.
+        let bionic_4k = build_elf(true, 183, 4096, &["libc.so", "libm.so"], None, None);
+        let warn_jar = zip_of(&[("lib/arm64-v8a/libmod.so", &bionic_4k)]);
+        let found = natives_bytes(&warn_jar);
+        assert!(found.has(Platform::AndroidArm64));
+        assert!(found.align_4k());
+        assert_eq!(found.words(), ["android-arm64", "align-4k"]);
+        let roundtrip = crate::Natives::from_words(found.words());
+        assert_eq!(roundtrip, found);
+
+        // 32-bit Android ARM only: incompatible with 64-bit Android, compatible with 32-bit Android.
+        let bionic_arm32 = build_elf(false, 40, 4096, &["libc.so", "liblog.so"], None, None);
+        let arm32_jar = zip_of(&[
+            ("natives/windows/mod.dll", PE),
+            ("natives/android-arm32/libmod.so", &bionic_arm32),
+        ]);
+        let found = natives_bytes(&arm32_jar);
+        assert!(found.has(Platform::AndroidArm32));
+        assert!(!found.supports_android(crate::AndroidArch::Arm64));
+        assert!(found.supports_android(crate::AndroidArch::Arm32));
+        assert_eq!(found.pc_only_words(), ["windows"]);
+        assert_eq!(found.android_arch_words(), ["android-arm32"]);
+
+        // Desktop Linux 32-bit ARM with glibc: incompatible with both Android ABIs.
+        let glibc_arm32 = build_elf(false, 40, 4096, &["libc.so.6"], None, None);
+        assert_eq!(platform_of(&glibc_arm32), Some(Platform::LinuxArm32));
+
+        // Legacy "arm" word from older DB rows stays compatible during rolling re-index.
+        let legacy = crate::Natives::from_words(["windows", "arm"]);
+        assert!(legacy.supports_android(crate::AndroidArch::Arm64));
+        assert!(legacy.supports_android(crate::AndroidArch::Arm32));
+        assert!(!legacy.computers_only());
     }
 
     #[test]
@@ -1226,15 +1452,16 @@ mod natives {
         ]);
         let found = natives_bytes(&physics);
         assert!(found.computers_only());
-        assert_eq!(found.words(), ["windows", "macos", "linux"]);
-        // Simple Voice Chat: linux-aarch64 too.
-        let arm = elf(true, 183);
+        assert_eq!(found.words(), ["windows", "macos-x64", "linux-x64"]);
+        assert_eq!(found.pc_only_words(), ["windows", "macos", "linux"]);
+        // Simple Voice Chat with Android-compatible aarch64 binary.
+        let arm = build_elf(true, 183, 16384, &["libc.so"], None, None);
         let voice = zip_of(&[
             ("natives/windows-x64/libopus4j.dll", PE),
             ("natives/linux-aarch64/libopus4j.so", &arm),
         ]);
         let found = natives_bytes(&voice);
-        assert!(!found.computers_only() && found.has(Platform::Arm));
+        assert!(!found.computers_only() && found.has(Platform::AndroidArm64));
         // A library inside a jar inside the jar counts.
         let inner = zip_of(&[("lib/x.dll", PE)]);
         let outer = zip_of(&[("META-INF/jars/lib.jar", &inner), ("a.txt", b"hi")]);
@@ -1244,6 +1471,189 @@ mod natives {
         assert_eq!(
             natives_bytes(&zip_of(&[("z.jar", &deep)])).words(),
             Vec::<&str>::new()
+        );
+    }
+
+    /// Build a minimal Windows PE header with the requested COFF machine id.
+    fn build_pe(machine: u16) -> Vec<u8> {
+        let mut buf = vec![0u8; 0x90];
+        buf[0] = b'M';
+        buf[1] = b'Z';
+        buf[0x3C..0x40].copy_from_slice(&0x80u32.to_le_bytes());
+        buf[0x80..0x84].copy_from_slice(b"PE\0\0");
+        buf[0x84..0x86].copy_from_slice(&machine.to_le_bytes());
+        buf
+    }
+
+    /// Build a minimal little-endian 64-bit thin Mach-O header with `cputype`.
+    fn build_macho_thin(cputype: u32) -> Vec<u8> {
+        let mut buf = vec![0u8; 16];
+        buf[0..4].copy_from_slice(&[0xCF, 0xFA, 0xED, 0xFE]);
+        buf[4..8].copy_from_slice(&cputype.to_le_bytes());
+        buf
+    }
+
+    /// Build a minimal universal (fat) Mach-O header listing `cputypes`.
+    fn build_macho_universal(cputypes: &[u32]) -> Vec<u8> {
+        let mut buf = Vec::with_capacity(8 + cputypes.len() * 20);
+        buf.extend_from_slice(&[0xCA, 0xFE, 0xBA, 0xBE]);
+        buf.extend_from_slice(&(cputypes.len() as u32).to_be_bytes());
+        for &cpu in cputypes {
+            buf.extend_from_slice(&cpu.to_be_bytes());
+            buf.extend_from_slice(&[0u8; 16]);
+        }
+        buf
+    }
+
+    #[test]
+    fn pe_and_macho_headers_detect_cpu_architectures_and_universal_binaries() {
+        let win_x64 = build_pe(0x8664);
+        let win_arm64 = build_pe(0xAA64);
+        let win_x86 = build_pe(0x014C);
+        let mac_arm64 = build_macho_thin(0x0100_000C);
+        let mac_x64 = build_macho_thin(0x0100_0007);
+        let mac_uni = build_macho_universal(&[0x0100_0007, 0x0100_000C]);
+        let lin_x64 = elf(true, 62);
+
+        let jar = zip_of(&[
+            ("natives/win64/a.dll", &win_x64),
+            ("natives/winarm/a.dll", &win_arm64),
+            ("natives/mac/liba.dylib", &mac_uni),
+            ("natives/lin64/liba.so", &lin_x64),
+        ]);
+        let found = natives_bytes(&jar);
+        assert_eq!(
+            found.words(),
+            [
+                "windows-x64",
+                "windows-arm64",
+                "macos-arm64",
+                "macos-x64",
+                "linux-x64"
+            ]
+        );
+        assert_eq!(found.pc_only_words(), ["windows", "macos", "linux"]);
+
+        assert_eq!(
+            crate::natives::platform_of(&win_x86),
+            Some(Platform::Windows)
+        );
+        assert_eq!(
+            crate::natives::platform_of(&mac_arm64),
+            Some(Platform::MacosArm64)
+        );
+        assert_eq!(
+            crate::natives::platform_of(&mac_x64),
+            Some(Platform::MacosX64)
+        );
+    }
+
+    #[test]
+    fn cross_platform_compatibility_distinguishes_optional_dll_from_mandatory_and_arch_mismatch() {
+        use crate::{HostTarget, NativeCompat, Natives};
+
+        // Pure Java: compatible everywhere.
+        let pure = Natives::default();
+        for host in [
+            HostTarget::WindowsX64,
+            HostTarget::MacosArm64,
+            HostTarget::MacosX64,
+            HostTarget::LinuxX64,
+            HostTarget::AndroidArm64,
+        ] {
+            assert_eq!(pure.compatibility(host), NativeCompat::Compatible);
+        }
+
+        // Single Windows-only DLL: soft warning on macOS/Linux (often optional),
+        // strong on Windows ARM64 (same-OS arch mismatch) and Android.
+        let win_only = Natives::from_words(["windows-x64"]);
+        assert_eq!(
+            win_only.compatibility(HostTarget::WindowsX64),
+            NativeCompat::Compatible
+        );
+        assert_eq!(
+            win_only.compatibility(HostTarget::MacosArm64),
+            NativeCompat::Incompatible {
+                platforms: vec!["windows"],
+                strong: false,
+            }
+        );
+        assert_eq!(
+            win_only.compatibility(HostTarget::WindowsArm64),
+            NativeCompat::Incompatible {
+                platforms: vec!["windows-x64"],
+                strong: true,
+            }
+        );
+        assert_eq!(
+            win_only.compatibility(HostTarget::AndroidArm64),
+            NativeCompat::Incompatible {
+                platforms: vec!["windows"],
+                strong: true,
+            }
+        );
+
+        // Windows + Linux (no macOS): 2+ other desktop OSes -> strong on macOS.
+        let win_lin = Natives::from_words(["windows-x64", "linux-x64"]);
+        assert_eq!(
+            win_lin.compatibility(HostTarget::MacosArm64),
+            NativeCompat::Incompatible {
+                platforms: vec!["windows", "linux"],
+                strong: true,
+            }
+        );
+        assert_eq!(
+            win_lin.compatibility(HostTarget::LinuxX64),
+            NativeCompat::Compatible
+        );
+
+        // Intel-only macOS dylib: strong on Apple Silicon, compatible on Intel Mac.
+        let intel_mac = Natives::from_words(["windows-x64", "macos-x64", "linux-x64"]);
+        assert_eq!(
+            intel_mac.compatibility(HostTarget::MacosX64),
+            NativeCompat::Compatible
+        );
+        assert_eq!(
+            intel_mac.compatibility(HostTarget::MacosArm64),
+            NativeCompat::Incompatible {
+                platforms: vec!["windows", "macos-x64", "linux"],
+                strong: true,
+            }
+        );
+
+        // Legacy coarse words remain compatible with their whole OS family.
+        let legacy = Natives::from_words(["windows", "macos", "linux"]);
+        assert_eq!(
+            legacy.compatibility(HostTarget::MacosArm64),
+            NativeCompat::Compatible
+        );
+        assert_eq!(
+            legacy.compatibility(HostTarget::WindowsArm64),
+            NativeCompat::Compatible
+        );
+        assert_eq!(
+            legacy.compatibility(HostTarget::LinuxArm64),
+            NativeCompat::Compatible
+        );
+
+        // Server-side manual overrides always produce strong incompatibility on matching hosts.
+        assert_eq!(
+            pure.compatibility_with_overrides(HostTarget::MacosArm64, &["macos-arm64"]),
+            NativeCompat::Incompatible {
+                platforms: vec![],
+                strong: true,
+            }
+        );
+        assert_eq!(
+            pure.compatibility_with_overrides(HostTarget::MacosX64, &["macos-arm64"]),
+            NativeCompat::Compatible
+        );
+        assert_eq!(
+            pure.compatibility_with_overrides(HostTarget::MacosX64, &["macos"]),
+            NativeCompat::Incompatible {
+                platforms: vec![],
+                strong: true,
+            }
         );
     }
 
@@ -1260,15 +1670,15 @@ mod natives {
             ("notes/readme.md", b"MZ"),
         ]);
         let found = natives_bytes(&liar);
-        assert_eq!(found.words(), ["arm"]);
+        assert_eq!(found.words(), ["android-arm64"]);
         assert!(!found.computers_only());
         assert!(natives_bytes(b"not a zip").is_empty());
         assert!(natives_bytes(&[]).is_empty());
         assert!(!natives_bytes(&zip_of(&[("a.class", b"MZ")])).computers_only());
         // Stored words round trip; unknown ones are dropped.
         assert_eq!(
-            crate::Natives::from_words(["linux", "arm", "<b>", ""]).words(),
-            ["linux", "arm"]
+            crate::Natives::from_words(["linux", "android-arm64", "align-4k", "<b>", ""]).words(),
+            ["linux", "android-arm64", "align-4k"]
         );
     }
 
@@ -1293,6 +1703,101 @@ mod natives {
     #[test]
     fn a_jar_too_large_is_not_read_at_all() {
         assert!(crate::natives(Huge).is_empty());
+    }
+}
+
+mod risk_tests {
+    use super::zip_of;
+    use crate::{PhoneRisk, PhoneRisks, phone_risks_bytes};
+
+    /// Build a minimal valid JVM `.class` header + constant pool with UTF-8 entries,
+    /// optionally interleaved with a 2-slot `CONSTANT_Long` entry to verify slot accounting.
+    fn class_with_utf8(entries: &[&str], with_long_before_last: bool) -> Vec<u8> {
+        let mut out = vec![0xCA, 0xFE, 0xBA, 0xBE, 0, 0, 0, 65];
+        let extra_slots = if with_long_before_last && !entries.is_empty() {
+            2
+        } else {
+            0
+        };
+        let cp_count = (1 + entries.len() + extra_slots) as u16;
+        out.extend_from_slice(&cp_count.to_be_bytes());
+        for (i, s) in entries.iter().enumerate() {
+            if with_long_before_last && i + 1 == entries.len() {
+                out.push(5); // CONSTANT_Long (8 bytes, 2 CP slots)
+                out.extend_from_slice(&42u64.to_be_bytes());
+            }
+            out.push(1); // CONSTANT_Utf8
+            out.extend_from_slice(&(s.len() as u16).to_be_bytes());
+            out.extend_from_slice(s.as_bytes());
+        }
+        out
+    }
+
+    #[test]
+    fn detects_vulkan_desktop_gui_and_desktop_gl_from_constant_pool() {
+        let vulkan = class_with_utf8(
+            &["net/vulkanmod/Initializer", "org/lwjgl/vulkan/VK10"],
+            true,
+        );
+        let gui = class_with_utf8(&["javax/swing/JFrame", "org/cef/CefApp"], false);
+        let gl = class_with_utf8(
+            &["org/lwjgl/opengl/GL46", "org/lwjgl/glfw/GLFWNativeWin32"],
+            true,
+        );
+
+        let r1 = phone_risks_bytes(&zip_of(&[("a/Vulkan.class", &vulkan)]));
+        assert!(r1.has(PhoneRisk::VulkanOnly));
+        assert_eq!(r1.words(), ["vulkan_only"]);
+        assert!(PhoneRisk::VulkanOnly.is_user_facing());
+
+        let r2 = phone_risks_bytes(&zip_of(&[("a/Gui.class", &gui)]));
+        assert!(r2.has(PhoneRisk::DesktopGui));
+        assert!(PhoneRisk::DesktopGui.is_user_facing());
+
+        let r3 = phone_risks_bytes(&zip_of(&[("a/Gl.class", &gl)]));
+        assert!(r3.has(PhoneRisk::DesktopGl));
+        assert!(!PhoneRisk::DesktopGl.is_user_facing());
+
+        // Clean pure-Java mod triggers no risk flags.
+        let clean = class_with_utf8(
+            &["net/minecraft/client/Minecraft", "java/lang/Object"],
+            false,
+        );
+        assert!(phone_risks_bytes(&zip_of(&[("a/Clean.class", &clean)])).is_empty());
+    }
+
+    #[test]
+    fn detects_runtime_native_download_only_when_no_native_is_bundled() {
+        let dl = class_with_utf8(
+            &["java/lang/System", "load", "java/net/URL", "libfoo.so"],
+            false,
+        );
+        let no_native = phone_risks_bytes(&zip_of(&[("a/Loader.class", &dl)]));
+        assert!(no_native.has(PhoneRisk::RuntimeNativeDl));
+        assert!(!PhoneRisk::RuntimeNativeDl.is_user_facing());
+
+        // If the jar already bundles a native library, runtime_native_dl is suppressed.
+        let with_native = phone_risks_bytes(&zip_of(&[
+            ("a/Loader.class", &dl),
+            ("natives/libfoo.so", b"\x7FELF"),
+        ]));
+        assert!(!with_native.has(PhoneRisk::RuntimeNativeDl));
+    }
+
+    #[test]
+    fn corrupt_class_bytes_and_word_roundtrip_are_safe() {
+        let truncated = vec![0xCA, 0xFE, 0xBA, 0xBE, 0, 0, 0, 65, 0, 10, 1, 0, 200, b'a'];
+        let bad_tag = vec![0xCA, 0xFE, 0xBA, 0xBE, 0, 0, 0, 65, 0, 5, 99, 1, 2, 3];
+        let jar = zip_of(&[
+            ("a/Trunc.class", &truncated),
+            ("a/BadTag.class", &bad_tag),
+            ("a/NotClass.class", b"hello"),
+        ]);
+        assert!(phone_risks_bytes(&jar).is_empty());
+        assert_eq!(
+            PhoneRisks::from_words(["vulkan_only", "desktop_gl", "junk", ""]).words(),
+            ["vulkan_only", "desktop_gl"]
+        );
     }
 }
 

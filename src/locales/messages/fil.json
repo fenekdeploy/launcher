@@ -669,6 +669,42 @@
         "hide": "Itago",
         "site": "Magbubukas ang {domain} sa browser mo",
         "video": "Panoorin ang video"
+      },
+      "forYou": {
+        "configure": "I-personalize ang “Para sa iyo”",
+        "hide": "Itago",
+        "resumeTitle": "Ituloy ang laro",
+        "resumeLine": "Mga huli mong Instance",
+        "resumePlay": "Maglaro",
+        "resumeMods": "Mga Mod",
+        "resumeAll": "Lahat ng Instance",
+        "resumeTurnOff": "Huwag ipakita ang mga huling Instance",
+        "modsTitle": "Mga Mod para sa {loader} {version}",
+        "modsLine": "Pinili para sa “{name}”",
+        "packsTitle": "Sikat na Modpack",
+        "packsLine": "I-install lang at puwede nang maglaro",
+        "modsOpen": "Buksan",
+        "modsMore": "Iba pa para sa {version}",
+        "modsCatalog": "Buksan ang katalogo ng Mod",
+        "modsTurnOff": "Huwag ipakita ang mga mungkahing Mod",
+        "serversTitle": "Mga Server para sa {version}",
+        "serversLine": "Puwedeng salihan gamit ang “{name}”",
+        "serversAllTitle": "Mga aktibong Server",
+        "serversAllLine": "May mga manlalarong online ngayon",
+        "serversOpen": "Buksan",
+        "serversMore": "Lahat ng Server",
+        "serversTurnOff": "Huwag ipakita ang mga Server sa “Para sa iyo”",
+        "recentShotsTitle": "Mga bagong Screenshot: {count, number}",
+        "recentShotsLine": "Sa nakaraang 14 na araw",
+        "recentShotsOpen": "Buksan ang mga Screenshot",
+        "channelsEmptyTitle": "Mga YouTube at Twitch channel mo",
+        "channelsEmptyLine": "Idagdag ang mga paborito mong creator o markahan ng ★ ang mga channel sa Feed para lumabas dito ang mga bago nilang video at live stream.",
+        "channelsOpenSettings": "Pamahalaan ang mga channel",
+        "channelsTurnOff": "Huwag ipakita ang mga channel mo sa “Para sa iyo”",
+        "newVersionTitle": "May Minecraft {version} na",
+        "newVersionLine": "Mas bago kaysa sa mga Instance mo ngayon",
+        "newVersionInstall": "I-install",
+        "tipTurnOff": "Huwag ipakita ang mga tip ng araw"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "Gumawa ng Account",
       "launcherWaiting": "Tapusin ang pag-sign in sa bumukas na window.",
       "launcherNick": "Username",
-      "launcherEmailConfirmed": "Kumpirmado ang email",
       "launcherEmailNotConfirmed": "Hindi pa kumpirmado ang email",
       "launcherResend": "Ipadala ulit ang email",
       "launcherResent": "Nagpadala na kami ng bagong email.",
@@ -782,9 +817,6 @@
       "defaultNote": "Ang mga Instance na walang sariling manlalaro ay magbubukas gamit ang napiling manlalaro. Sa ngayon, si {name} iyon.",
       "defaultNoneNote": "Walang napiling manlalaro, kaya hindi magbubukas ang mga Instance na walang sariling manlalaro hangga't hindi ka pumipili ng isa.",
       "rowActions": "Iba pang aksyon: {name}",
-      "checkAccess": "Suriin ang access",
-      "checkAccessHint": "Sinusuri rin ang access sa bawat paglunsad",
-      "accountSkinHint": "Sa website ng Minecraft pinapalitan ang mga Skin ng Microsoft",
       "removeFromLauncher": "Alisin sa Launcher",
       "removeName": "Alisin ang pangalan",
       "removeQuestion": "Alisin si {name} sa Launcher?",
@@ -1902,7 +1934,8 @@
           "refused": "Hindi ito pinayagan ng Minecraft para sa Account mo. Kung Account ito ng bata, magpatulong sa isang nakatatanda para payagan ito sa mga setting ng pamilya.",
           "server": "May problema sa mga serbisyo ng Minecraft. Subukan ulit mamaya."
         }
-      }
+      },
+      "changeSkin": "Palitan ang Skin"
     },
     "phoneSignIn": {
       "title": "Mag-sign in sa phone",
@@ -2933,6 +2966,11 @@
         "place": "{dimension}, {position}",
         "seen": "Sige",
         "off": "I-off"
+      },
+      "phoneModNative": {
+        "title": "Hindi tugma sa Android ang isang Mod",
+        "cause": "Sinubukan ng {modId, select, none {isang Mod} other {Mod na {modId}}} na mag-load ng library para sa Linux PC ({module}, kailangan ang {library}), pero wala nito sa Android.",
+        "fix": "I-disable o alisin ang Mod na ito — ang gumawa lang nito ang puwedeng magdagdag ng suporta para sa Android."
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "hiddenChannels": "Hindi ipinapakita",
       "hiddenChannelsHint": "Hindi lumalabas sa Feed ang mga video at stream mula sa mga channel na ito.",
       "noMarks": "Wala pa.",
-      "removeMark": "Alisin ang {name}"
+      "removeMark": "Alisin ang {name}",
+      "startTab": "Default na tab ng Feed",
+      "startTabHint": "Bubukas sa tuwing pupunta ka sa Feed. Kung nakatago ang napiling tab, “Lahat” ang bubukas.",
+      "startTabs": {
+        "all": "Lahat",
+        "mine": "Para sa iyo",
+        "versions": "Mga bersiyon",
+        "news": "Balita",
+        "videos": "Mga video",
+        "shorts": "Shorts",
+        "streams": "Mga stream",
+        "last": "Huling binuksan"
+      },
+      "forYouTitle": "Tab na “Para sa iyo”",
+      "forYouHint": "Piliin kung aling mga personal na card ang lalabas sa “Para sa iyo”. Puwede ring itago ang kahit anong card sa menu nitong ⋯.",
+      "forYouResume": "Ituloy ang laro",
+      "forYouResumeHint": "Mabilis na pagbukas ng 1–2 Instance na huli mong nilaro, kasama ang oras ng paglalaro.",
+      "forYouMods": "Mga Mod at Modpack para sa mga Instance mo",
+      "forYouModsHint": "Mga Mod, Shader at Modpack na tugma sa bersiyon ng laro at Mod Loader mo.",
+      "forYouServers": "Mga Server para sa bersiyon mo",
+      "forYouServersHint": "Mga aktibong Server mula sa katalogo na tugma sa napili mong Instance.",
+      "forYouChannels": "Mga channel at stream mo",
+      "forYouChannelsHint": "Mga bagong video at live stream mula sa mga paborito at idinagdag mong YouTube at Twitch channel.",
+      "forYouTip": "Tip ngayong araw",
+      "forYouTipHint": "Maikling tip araw-araw tungkol sa mga feature at keyboard shortcut ng Launcher.",
+      "videoLanguagesTitle": "Mga wika ng video at stream",
+      "videoLanguagesHint": "Pumili ng isa o higit pang wika (hanggang {max, number}), o sundin ang wika ng interface.",
+      "videoLangInterface": "Wika ng interface ({language})",
+      "videoLangCustom": "Mga napiling wika ({count, number})",
+      "videoLangSearch": "Maghanap sa {count, number} wika",
+      "videoLangEmpty": "Walang napiling wika — ginagamit ang wika ng interface ({language}).",
+      "videoLangLimit": "Napili na ang pinakamaraming pinapayagang wika: {max, number}. Mag-alis ng isa para makapagdagdag ng iba.",
+      "videoLangRemove": "Alisin ang {name}",
+      "videoLangInterfaceNote": "Awtomatikong pinipili ang mga video at stream ayon sa wika ng interface mo ({language})."
     },
     "privacy": {
       "stats": "Anonimong estadistika",
@@ -4120,7 +4191,8 @@
         "before_mods": "Bago i-update ang mga Mod",
         "before_nick_move": "Bago lumipat sa ibang Username",
         "before_phone_world": "Bago magpasok ng Mundo mula sa telepono",
-        "before_sync": "Bago magpasok ng Mundo mula sa ibang device"
+        "before_sync": "Bago magpasok ng Mundo mula sa ibang device",
+        "before_handoff": "Bago ipasa ang pagho-host"
       },
       "size": "{files, plural, one {# file} other {# file}} · {total} · {added} na bago",
       "restore": "Ibalik",
@@ -4505,7 +4577,30 @@
         "reviewTableChange": "Pagbabago",
         "reviewEnglish": "Nasa English pa lang ang aming review.",
         "reviewContents": "Nilalaman",
-        "reviewThingsPlain": "larong walang Mod ang nasa mga abong hanay, para maikumpara"
+        "reviewThingsPlain": "larong walang Mod ang nasa mga abong hanay, para maikumpara",
+        "phoneFail": "Hindi gumana sa phone",
+        "phoneFailPartial": "May isyu sa ilang phone",
+        "phoneFailCheck": "{day}: {game}, {loader} {loaderVersion}, hindi gumana sa {failed} sa {phones, plural, one {# phone} other {# phone}} ({reason})",
+        "phoneFailHere": "Hindi nagbukas ang bersiyong ito sa aming mga pansubok na phone ({reason}). Puwede mo pa ring subukang i-install ito o pumili ng ibang bersiyon.",
+        "phoneFailPartialHere": "Hindi nagbukas ang bersiyong ito sa ilan sa aming mga pansubok na phone ({reason}) at baka hindi rin gumana sa device na ito.",
+        "phoneFailReasons": {
+          "glibc": "library para sa desktop Linux",
+          "unsatisfied_link": "hindi tugmang native library",
+          "gl_unsupported": "hindi suportadong graphics API",
+          "mixin_crash": "problema sa pag-load ng mga mixin ng Mod Loader",
+          "oom": "kulang sa memory",
+          "native_crash": "nag-crash ang native code",
+          "timeout": "natigil sa pagbubukas bago lumabas ang title screen",
+          "other": "nag-crash sa pagbubukas"
+        },
+        "phoneRisk": "Baka hindi gumana sa phone",
+        "phoneRiskFact": "Baka hindi magbukas sa phone: gumagamit ng {reasons}.",
+        "phoneRiskHint": "Natukoy sa awtomatikong pagsusuri ng file; hindi pa nasusubukan sa phone.",
+        "phoneRiskHere": "Gumagamit ang bersiyong ito ng mga feature para sa PC ({reasons}) at baka hindi gumana sa phone na ito. Hindi pa ito nasusubukan sa phone.",
+        "phoneRiskReasons": {
+          "vulkan_only": "Vulkan renderer",
+          "desktop_gui": "mga window para sa PC"
+        }
       },
       "add": {
         "title": "Idagdag ang {title} sa {name}",
@@ -5612,7 +5707,12 @@
         "keptHint": "Naka-save ang Mundo sa computer na ito. Makakasali ang mga kaibigan habang bukas ang Mundo sa Launcher na ito.",
         "moreSettings": "Iba pang setting",
         "modsNote": "Gagamitin ng Mundo ang mga Mod at mga setting ng mga ito mula sa Instance na ito.",
-        "specialNote": "Mga kakaibang bersiyon ng Minecraft ang mga espesyal na bersiyon, gaya ng mga inilalabas tuwing April Fools. Kailangan ng mga kaibigan mo ang mismong bersiyon na iyon."
+        "specialNote": "Mga kakaibang bersiyon ng Minecraft ang mga espesyal na bersiyon, gaya ng mga inilalabas tuwing April Fools. Kailangan ng mga kaibigan mo ang mismong bersiyon na iyon.",
+        "maxPlayersHigh": "Kapag higit sa 10 ang manlalaro, mas mabigat ang trabaho ng CPU at mas maraming memory ang ginagamit sa computer mo.",
+        "viewDistance": "Layo ng tanaw",
+        "simulationDistance": "Layo ng simulation",
+        "chunks": "{count, plural, one {# chunk} other {# chunk}}",
+        "allowFlight": "Payagang lumipad (mainam kung may mga Mod)"
       },
       "code": {
         "label": "Code o link ng imbitasyon",
@@ -5657,7 +5757,10 @@
         "solo_guest_stayed": "Nasa Mundo pa ang isang kaibigang inalis mo sa listahan, kaya sarado ang Mundo para sa mga kaibigan.",
         "solo_host_nick": "Makakasali lang ang mga kaibigan sa manlalarong may Username na binubuo ng 3–16 na letrang Ingles, numero o underscore.",
         "solo_phone_weak": "Masyadong mabagal ang teleponong ito para mag-host ng Mundo para sa mga kaibigan.",
-        "wake_failed": "Hindi nabuksan ang Mundo. Mukhang naka-off o abala ang computer ng may-ari. Subukan ulit mamaya."
+        "wake_failed": "Hindi nabuksan ang Mundo. Mukhang naka-off o abala ang computer ng may-ari. Subukan ulit mamaya.",
+        "solo_harmful_mods": "Naka-block ang ilang Mod sa Instance na ito dahil mapanganib ang mga ito.",
+        "handoff_active": "Inililipat ngayon ang Mundong ito sa ibang miyembro. Hintaying matapos ang paglilipat o kanselahin ito.",
+        "hosting_active": "Bukas ngayon ang Mundo. Isara muna ito bago ilipat ang pagho-host."
       },
       "import": {
         "open": "Mag-import ng Mundo",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "Nabura na ang Room",
         "deletedKept": "Na-save na ang Mundo bilang {file} sa folder na Mga Binurang Mundo. Para makapaglaro ulit dito, i-extract ang folder ng Mundo papunta sa folder na saves ng anumang Instance, saka i-import ang Mundo.",
         "openDeleted": "Buksan ang folder",
-        "done": "Tapos na"
+        "done": "Tapos na",
+        "handoffTitle": "Ilipat ang hosting",
+        "handoffHint": "Ilipat ang save ng Mundo at mga karapatan ng host sa computer ng ibang kasali. Mananatili kang tagapamahala sa Room, at itatago ang Backup sa computer mo.",
+        "handoffAction": "Ilipat",
+        "handoffClose": "Isara muna ang Mundo.",
+        "handoffBusy": "Inililipat na ang hosting."
       },
       "activity": {
         "title": "Ano’ng bago",
@@ -5980,18 +6088,65 @@
         "offHint": "Naka-off ang Mod sa Mga Setting. I-on ito at gagana ito sa susunod na pagbukas ng laro.",
         "turnedOn": "Naka-on na ang Mod ng Launcher. I-restart ang laro para makapag-imbita ng mga kaibigan.",
         "turnOn": "I-on",
-        "modsTitle": "Hindi mai-install ng mga kaibigan ang mga Mod na ito",
-        "modsHint": "Wala ang mga ito sa katalogo ng Launcher. Idagdag ang mga ito gamit ang link sa tab na Mga Mod, o alisin sa Instance.",
+        "modsTitle": "Hindi awtomatikong mai-install ng mga kaibigan mo ang mga Mod na ito",
+        "modsHint": "Wala ang mga ito sa katalogo ng Launcher. Idagdag ang mga ito gamit ang link sa tab na Mga Mod, alisin sa Instance, o buksan pa rin ang Mundo kung may kaparehong mga Mod na ang mga kaibigan mo.",
         "showFiles": "Ipakita ang files",
         "tag": "Solong Mundo",
         "openWhile": "Bukas habang naglalaro si {owner}",
         "hostLeft": "Umalis na sa Mundo ang host.",
         "phoneLimit": "Hanggang {count, plural, one {# kaibigan} other {# kaibigan}} nang sabay-sabay: pinapatakbo ng phone ang Mundo at ang laro mo, kaya mas umiinit ito at mas mabilis maubos ang baterya.",
         "phoneWeakTitle": "Hindi kaya ng phone na ito ang Mundo para sa mga kaibigan",
-        "phoneWeakHint": "Masyadong mabagal sa phone na ito ang sabay na pagpapatakbo ng Server at laro. Puwede ka na lang imbitahan ng mga kaibigan mo sa Mundo nila."
+        "phoneWeakHint": "Masyadong mabagal sa phone na ito ang sabay na pagpapatakbo ng Server at laro. Puwede ka na lang imbitahan ng mga kaibigan mo sa Mundo nila.",
+        "harmfulTitle": "Naka-block ang mga Mod na ito dahil mapaminsala",
+        "harmfulHint": "Alisin ang mga ito sa Instance bago buksan ang Mundo sa mga kaibigan.",
+        "openAnyway": "Buksan pa rin"
       },
       "openCount": "Bukas · {online} sa {max}",
-      "playingCount": "{online} sa {max}"
+      "playingCount": "{online} sa {max}",
+      "unban": "Alisin ang ban",
+      "unbanConfirm": "Alisin ang ban kay {nick}? Makakasali na ulit siya gamit ang bagong imbitasyon.",
+      "customMods": {
+        "title": "May custom na mga Mod ang Mundong ito",
+        "hint": "Pumili ng Instance ninyo ng Minecraft {version} na may kaparehong mga Mod ng sa host.",
+        "pick": "Instance na ilulunsad",
+        "none": "Wala pa kayong handang Instance ng Minecraft {version}. Gumawa muna nito na may mga Mod ng host."
+      },
+      "handoff": {
+        "title": "Ilipat ang hosting",
+        "intro": "Piliin kung sinong miyembro ng Room ang magho-host ng Mundong ito sa sarili niyang computer.",
+        "memberLabel": "Bagong host",
+        "noMembers": "Mag-imbita muna ng kahit isang kaibigan sa Room.",
+        "details": "Gagawa muna ang Launcher ng Backup ng inyong Mundo, saka direktang ipapadala sa bagong host ang save, mga setting ng Server, at mga Mod. Magiging tagapamahala kayo ng Room, at kailangang tanggapin ng bagong host ang Minecraft EULA bago buksan ang Mundo. Huwag isara ang Fenek hangga't hindi tapos ang paglilipat.",
+        "stopFirst": "Bukas ngayon ang Mundo. Isasara muna ito para sa lahat ng manlalaro bago simulan ang paglilipat.",
+        "start": "Simulan ang paglilipat",
+        "stopAndStart": "Isara ang Mundo at ilipat",
+        "starting": "Naghahanda…",
+        "betterAction": "Ilipat kay {nick}",
+        "sourceTitle": "Inililipat ang hosting kay {nick}",
+        "sourceTitleUnknown": "Inililipat ang hosting",
+        "targetTitle": "Gustong ilipat ni {nick} sa inyo ang hosting",
+        "targetTitleUnknown": "Tinatanggap ang hosting ng Mundong ito",
+        "offerMeta": "{size} · {files, plural, one {# file} other {# file}}",
+        "offerHint": "Tanggapin sa computer na ito para ma-download ang Mundo at maging host nito. Kailangan ninyong tanggapin ang Minecraft EULA bago ito buksan sa unang pagkakataon. Huwag isara ang Fenek hangga't hindi tapos ang paglilipat.",
+        "phoneOnly": "Buksan ang Fenek sa isang computer para tanggapin ang Mundong ito at maging host nito.",
+        "accept": "Tanggapin at i-download",
+        "accepting": "Tinatanggap…",
+        "decline": "Tanggihan",
+        "progress": "{done} sa {total} · {files, number} sa {totalFiles, number}",
+        "doneSource": "Nailipat na ang hosting. Tagapamahala na kayo ng Room, at nasa computer pa rin ninyo ang Backup.",
+        "doneTarget": "Kayo na ang host ng Mundong ito. Tanggapin ang Minecraft EULA at buksan ang Mundo kapag handa na kayo.",
+        "failed": "Hindi natapos ang paglilipat. Nasa dating may-ari pa rin ang Mundo.",
+        "expired": "Nag-expire ang alok na paglilipat bago ito natanggap.",
+        "phases": {
+          "preparing": "Gumagawa ng Backup ng Mundo at inihahanda ang paglilipat…",
+          "waiting": "Hinihintay na tanggapin ng bagong host ang paglilipat sa sarili niyang computer…",
+          "sending": "Ipinapadala ang mga file ng Mundo…",
+          "receiving": "Dina-download at sinusuri ang mga file ng Mundo…",
+          "committing": "Inililipat ang pagmamay-ari ng Room…",
+          "done": "Tapos na ang paglilipat.",
+          "failed": "Hindi nailipat."
+        }
+      }
     },
     "advancements": {
       "title": "Mga Pagsulong",
@@ -6356,7 +6511,9 @@
         "timelineReview": "Pagsusuri ng moderator",
         "timelineReviewNote": "Karaniwan sa loob ng isang araw",
         "timelineLive": "Nasa katalogo",
-        "timelineLiveNote": "Mahahanap ng mga manlalaro ang Server sa katalogo"
+        "timelineLiveNote": "Mahahanap ng mga manlalaro ang Server sa katalogo",
+        "addLang": "Magdagdag ng wika",
+        "done": "Tapos na"
       },
       "mine": {
         "title": "Mga Server ko",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "Magagamit ito para mabawi ang Account ninyo kung malimutan ninyo ang password",
       "signOutShared": "Pang-eskuwela o pinagsasaluhan",
       "signOutSharedPhone": "Phone ng iba",
-      "signOutSharedHint": "Kakalimutan namin ang device na ito para walang makabawi ng Account ninyo gamit ito"
+      "signOutSharedHint": "Kakalimutan namin ang device na ito para walang makabawi ng Account ninyo gamit ito",
+      "totp": "Two-factor authentication",
+      "totpOff": "Naka-off",
+      "totpOn": "Naka-on · {count, plural, one {# natitirang backup code} other {# natitirang backup code}}",
+      "passkeys": "Mga passkey",
+      "passkeysNone": "Wala",
+      "passkeysCount": "{count, plural, one {# passkey} other {# passkey}}",
+      "google": "Google",
+      "googleOff": "Hindi nakakonekta",
+      "setUp": "I-set up",
+      "manage": "Pamahalaan",
+      "connect": "Ikonekta",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "Huwag nang ipakita"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "Hindi makakonekta sa cloud: tinanggihan ang pag-sign in.",
     "The cloud didn’t finish signing you in.": "Hindi natapos ng cloud ang pag-sign in mo.",
     "This build of the launcher can’t connect this cloud.": "Hindi maikonekta ng build na ito ng Launcher ang cloud na ito.",
-    "Sync doesn’t know this world.": "Hindi kilala ng pag-sync ang Mundong ito."
+    "Sync doesn’t know this world.": "Hindi kilala ng pag-sync ang Mundong ito.",
+    "Video languages must be up to 8 unique known language tags.": "Puwede kang pumili ng hanggang 8 magkakaibang kinikilalang wika para sa video.",
+    "A world’s view distance must be between 4 and 16 chunks.": "Dapat 4 hanggang 16 na chunk ang layo ng tanaw sa Mundo.",
+    "Choose one of your installations with the host’s mods to join this world.": "Pumili ng isa sa mga Instance mo na may mga Mod ng host para makapasok sa Mundong ito.",
+    "Choose one of your own installations.": "Pumili ng isa sa sarili mong mga Instance.",
+    "Finish installing that installation before playing.": "Tapusin muna ang pag-install ng Instance na iyon bago maglaro.",
+    "Simulation distance must be between 4 and 12 chunks.": "Dapat nasa 4 hanggang 12 chunk ang distansya ng simulation.",
+    "That installation uses a different Minecraft version than the world.": "Magkaiba ang bersiyon ng Minecraft ng Instance na iyon at ng Mundo.",
+    "A downloaded world file is incomplete.": "Hindi kumpleto ang isang na-download na file ng Mundo.",
+    "A downloaded world file is missing.": "Nawawala ang isa sa mga na-download na file ng Mundo.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "Hindi makakonekta sa kasalukuyang host. Tiyaking bukas ang parehong Launcher.",
+    "Couldn’t prepare the list of files for handing off the world.": "Hindi maihanda ang listahan ng mga file para sa paglilipat ng Mundo.",
+    "Couldn’t save the world files on this computer.": "Hindi ma-save ang mga file ng Mundo sa computer na ito.",
+    "Couldn’t save the world.": "Hindi ma-save ang Mundo.",
+    "Host handoff isn’t available on a phone.": "Hindi puwedeng ilipat sa iba ang pag-host sa telepono.",
+    "Invalid host handoff endpoint.": "Hindi wasto ang address para sa paglilipat ng pagho-host.",
+    "Only worlds hosted by the launcher can be handed off.": "Maililipat lang ang pagho-host ng mga Mundong pinapatakbo sa Launcher.",
+    "Reading the world folder": "Binabasa ang folder ng Mundo",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Naputol ang koneksyon sa host habang inililipat ang Mundo. Pindutin ulit ang “Tanggapin at i-download” para magpatuloy.",
+    "The current host didn’t recognize this transfer.": "Hindi nakilala ng kasalukuyang host ang paglilipat na ito.",
+    "The current host refused the world handoff.": "Tinanggihan ng kasalukuyang host ang paglilipat ng Mundo.",
+    "The transferred world files failed verification.": "Hindi pumasa sa pagsusuri ng integridad ang mga inilipat na file ng Mundo.",
+    "The world handoff contains an invalid file entry.": "May hindi wastong entry ng file sa paglilipat ng Mundo.",
+    "The world handoff manifest does not match what the room promised.": "Hindi tugma ang listahan ng mga file na ililipat sa ipinangako ng Room.",
+    "The world handoff size does not match its files.": "Hindi tugma ang laki ng paglilipat ng Mundo sa laki ng mga file nito.",
+    "The world handoff was cancelled.": "Kinansela ang paglilipat ng Mundo.",
+    "This world handoff uses an unsupported format.": "Hindi suportado ang format ng paglilipat na ito ng Mundo."
   }
 }

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { usePhoneBack } from '../../app/useBackCloses';
 import { Button } from '../../components/Button';
 import { Field } from '../../components/Field';
 import { Icon } from '../../components/Icon';
@@ -170,6 +171,14 @@ export function CreateInstanceForm({
     });
     if (made) onDone(made.id);
   };
+  usePhoneBack(
+    true,
+    () => {
+      if (create.pending) return false;
+      onDone();
+    },
+    'subscreen',
+  );
 
   return (
     <section className={styles.page} aria-labelledby={headingId}>

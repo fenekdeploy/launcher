@@ -321,6 +321,17 @@ export function ThemeEditor({
   return (
     <Screen
       title={isNew ? t.newTitle : t.editTitle}
+      onBack={() => {
+        if (open !== null) {
+          closePanel();
+          return false;
+        }
+        if (dirty) {
+          setAsking(true);
+          return false;
+        }
+        onLeave();
+      }}
       top={
         <button type="button" className={styles.back} onClick={leave}>
           <Icon name="back" size={18} mirror />

@@ -33,10 +33,15 @@ RUN for try in 1 2 3; do \
 # The Node of .nvmrc, checked against nodejs.org's list of checksums.
 ARG NODE_VERSION
 RUN cd /tmp \
- && curl -sSfO --retry 5 --retry-all-errors "https://nodejs.org/dist/v$NODE_VERSION/node-v$NODE_VERSION-linux-x64.tar.xz" \
+ && case "$(dpkg --print-architecture)" in \
+      amd64) node_arch=x64 ;; \
+      arm64) node_arch=arm64 ;; \
+      *) echo "unsupported architecture: $(dpkg --print-architecture)" >&2; exit 1 ;; \
+    esac \
+ && curl -sSfO --retry 5 --retry-all-errors "https://nodejs.org/dist/v$NODE_VERSION/node-v$NODE_VERSION-linux-$node_arch.tar.xz" \
  && curl -sSf --retry 5 --retry-all-errors "https://nodejs.org/dist/v$NODE_VERSION/SHASUMS256.txt" \
-      | grep " node-v$NODE_VERSION-linux-x64.tar.xz\$" | sha256sum -c - \
- && tar -xJf "node-v$NODE_VERSION-linux-x64.tar.xz" -C /usr/local --strip-components=1 \
+      | grep " node-v$NODE_VERSION-linux-$node_arch.tar.xz\$" | sha256sum -c - \
+ && tar -xJf "node-v$NODE_VERSION-linux-$node_arch.tar.xz" -C /usr/local --strip-components=1 \
       --exclude CHANGELOG.md --exclude LICENSE --exclude README.md \
- && rm "node-v$NODE_VERSION-linux-x64.tar.xz" \
+ && rm "node-v$NODE_VERSION-linux-$node_arch.tar.xz" \
  && node --version

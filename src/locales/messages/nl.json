@@ -669,6 +669,42 @@
         "hide": "Verbergen",
         "site": "Opent {domain} in je browser",
         "video": "Video bekijken"
+      },
+      "forYou": {
+        "configure": "‘Voor jou’ aanpassen",
+        "hide": "Verbergen",
+        "resumeTitle": "Verder spelen",
+        "resumeLine": "Je recente installaties",
+        "resumePlay": "Spelen",
+        "resumeMods": "Mods",
+        "resumeAll": "Alle installaties",
+        "resumeTurnOff": "Recente installaties niet tonen",
+        "modsTitle": "Mods voor {loader} {version}",
+        "modsLine": "Gekozen voor ‘{name}’",
+        "packsTitle": "Populaire modpacks",
+        "packsLine": "Meteen installeren en spelen",
+        "modsOpen": "Openen",
+        "modsMore": "Meer voor {version}",
+        "modsCatalog": "Modcatalogus openen",
+        "modsTurnOff": "Modaanbevelingen niet tonen",
+        "serversTitle": "Servers voor {version}",
+        "serversLine": "Speel mee met ‘{name}’",
+        "serversAllTitle": "Actieve servers",
+        "serversAllLine": "Er zijn nu spelers online",
+        "serversOpen": "Openen",
+        "serversMore": "Alle servers",
+        "serversTurnOff": "Geen servers tonen in ‘Voor jou’",
+        "recentShotsTitle": "Recente schermafbeeldingen: {count, number}",
+        "recentShotsLine": "Van de afgelopen 14 dagen",
+        "recentShotsOpen": "Schermafbeeldingen openen",
+        "channelsEmptyTitle": "Je YouTube- en Twitch-kanalen",
+        "channelsEmptyLine": "Voeg je favoriete makers toe of markeer kanalen met ★ in Nieuws. Hun nieuwe video's en livestreams verschijnen dan hier.",
+        "channelsOpenSettings": "Kanalen beheren",
+        "channelsTurnOff": "Je kanalen niet tonen in ‘Voor jou’",
+        "newVersionTitle": "Minecraft {version} is uit",
+        "newVersionLine": "Nieuwer dan je huidige installaties",
+        "newVersionInstall": "Installeren",
+        "tipTurnOff": "Tips van de dag niet tonen"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "Account maken",
       "launcherWaiting": "Rond het aanmelden af in het geopende venster.",
       "launcherNick": "Spelersnaam",
-      "launcherEmailConfirmed": "E-mailadres bevestigd",
       "launcherEmailNotConfirmed": "E-mailadres nog niet bevestigd",
       "launcherResend": "E-mail opnieuw sturen",
       "launcherResent": "We hebben een nieuwe e-mail verstuurd.",
@@ -782,9 +817,6 @@
       "defaultNote": "Installaties zonder eigen speler starten als de gemarkeerde speler. Op dit moment is dat {name}.",
       "defaultNoneNote": "Er is geen speler gemarkeerd. Installaties zonder eigen speler starten pas als je een speler markeert.",
       "rowActions": "Meer acties: {name}",
-      "checkAccess": "Toegang controleren",
-      "checkAccessHint": "De toegang wordt sowieso bij elke start gecontroleerd",
-      "accountSkinHint": "Wijzig Microsoft-skins op de Minecraft-website",
       "removeFromLauncher": "Uit Launcher verwijderen",
       "removeName": "Naam verwijderen",
       "removeQuestion": "{name} uit de Launcher verwijderen?",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft staat dit niet toe voor je account. Heb je een kinderaccount? Vraag dan een volwassene om dit toe te staan in de gezinsinstellingen.",
           "server": "Er is een probleem met de Minecraft-diensten. Probeer het later opnieuw."
         }
-      }
+      },
+      "changeSkin": "Skin wijzigen"
     },
     "phoneSignIn": {
       "title": "Inloggen via je telefoon",
@@ -2933,6 +2966,11 @@
         "place": "{dimension}, {position}",
         "seen": "Begrepen",
         "off": "Uitzetten"
+      },
+      "phoneModNative": {
+        "title": "Een mod werkt niet op Android",
+        "cause": "{modId, select, none {Een mod} other {De mod {modId}}} probeerde een bibliotheek voor Linux-pc’s te laden ({module}, vereist {library}), maar die is niet beschikbaar op Android.",
+        "fix": "Schakel deze mod uit of verwijder hem — alleen de maker kan ondersteuning voor Android toevoegen."
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "hiddenChannels": "Niet getoond",
       "hiddenChannelsHint": "Video's en streams van deze kanalen verschijnen niet in Nieuws.",
       "noMarks": "Nog geen.",
-      "removeMark": "{name} verwijderen"
+      "removeMark": "{name} verwijderen",
+      "startTab": "Standaardtabblad van Nieuws",
+      "startTabHint": "Dit tabblad opent telkens als je naar Nieuws gaat. Als het verborgen is, opent ‘Alles’.",
+      "startTabs": {
+        "all": "Alles",
+        "mine": "Voor jou",
+        "versions": "Versies",
+        "news": "Nieuws",
+        "videos": "Video's",
+        "shorts": "Shorts",
+        "streams": "Streams",
+        "last": "Laatst geopend"
+      },
+      "forYouTitle": "Tabblad ‘Voor jou’",
+      "forYouHint": "Kies welke persoonlijke kaarten in ‘Voor jou’ verschijnen. Je kunt elke kaart ook verbergen via het menu ⋯.",
+      "forYouResume": "Verder spelen",
+      "forYouResumeHint": "Start snel je 1–2 laatst gespeelde Installaties en bekijk je speeltijd.",
+      "forYouMods": "Mods en Modpacks voor je Installaties",
+      "forYouModsHint": "Mods, Shaders en Modpacks die bij je gameversie en Modloader passen.",
+      "forYouServers": "Servers voor je versie",
+      "forYouServersHint": "Actieve Servers uit de serverlijst die bij je geselecteerde Installatie passen.",
+      "forYouChannels": "Je kanalen en streams",
+      "forYouChannelsHint": "Nieuwe video's en livestreams van je favoriete en toegevoegde YouTube- en Twitch-kanalen.",
+      "forYouTip": "Tip van de dag",
+      "forYouTipHint": "Elke dag een korte tip over functies en sneltoetsen van de Launcher.",
+      "videoLanguagesTitle": "Talen van video's en streams",
+      "videoLanguagesHint": "Kies één of meer talen (maximaal {max, number}), of gebruik de interfacetaal.",
+      "videoLangInterface": "Interfacetaal ({language})",
+      "videoLangCustom": "Gekozen talen ({count, number})",
+      "videoLangSearch": "Zoeken in {count, number} talen",
+      "videoLangEmpty": "Geen taal gekozen — de interfacetaal ({language}) wordt gebruikt.",
+      "videoLangLimit": "Je hebt het maximum van {max, number} talen gekozen. Verwijder een taal om een andere toe te voegen.",
+      "videoLangRemove": "{name} verwijderen",
+      "videoLangInterfaceNote": "Video's en streams worden automatisch afgestemd op je interfacetaal ({language})."
     },
     "privacy": {
       "stats": "Anonieme statistieken",
@@ -4120,7 +4191,8 @@
         "before_mods": "Vóór een modupdate",
         "before_nick_move": "Vóór overzetten naar een andere spelersnaam",
         "before_phone_world": "Vóór toevoegen van een wereld vanaf een telefoon",
-        "before_sync": "Vóór toevoegen van een wereld vanaf een ander apparaat"
+        "before_sync": "Vóór toevoegen van een wereld vanaf een ander apparaat",
+        "before_handoff": "Vóór overdragen van hosting"
       },
       "size": "{files, plural, one {# bestand} other {# bestanden}} · {total} · {added} nieuw",
       "restore": "Herstellen",
@@ -4505,7 +4577,30 @@
         "reviewTableChange": "Verschil",
         "reviewEnglish": "Onze review is voorlopig alleen in het Engels.",
         "reviewContents": "Inhoud",
-        "reviewThingsPlain": "grijze rijen tonen het spel zonder Mods, ter vergelijking"
+        "reviewThingsPlain": "grijze rijen tonen het spel zonder Mods, ter vergelijking",
+        "phoneFail": "Start niet op telefoons",
+        "phoneFailPartial": "Problemen op sommige telefoons",
+        "phoneFailCheck": "{day}: {game}, {loader} {loaderVersion}, niet gestart op {failed} van {phones, plural, one {# telefoon} other {# telefoons}} ({reason})",
+        "phoneFailHere": "Deze versie startte niet op onze testtelefoons ({reason}). Je kunt deze versie toch proberen te installeren of een andere versie kiezen.",
+        "phoneFailPartialHere": "Deze versie startte niet op sommige testtelefoons ({reason}) en werkt mogelijk niet op dit apparaat.",
+        "phoneFailReasons": {
+          "glibc": "bibliotheek voor Linux op pc's",
+          "unsatisfied_link": "incompatibele native bibliotheek",
+          "gl_unsupported": "niet-ondersteunde grafische API",
+          "mixin_crash": "conflict bij het laden van mixins",
+          "oom": "onvoldoende geheugen",
+          "native_crash": "crash in native code",
+          "timeout": "vastgelopen tijdens het opstarten",
+          "other": "crash bij het opstarten"
+        },
+        "phoneRisk": "Werkt mogelijk niet op telefoons",
+        "phoneRiskFact": "Start mogelijk niet op telefoons: gebruikt {reasons}.",
+        "phoneRiskHint": "Gevonden bij een automatische bestandscontrole; nog niet getest op een telefoon.",
+        "phoneRiskHere": "Deze versie gebruikt pc-functies ({reasons}) en werkt mogelijk niet op deze telefoon. Deze versie is nog niet getest op een telefoon.",
+        "phoneRiskReasons": {
+          "vulkan_only": "Vulkan-renderer",
+          "desktop_gui": "pc-vensters"
+        }
       },
       "add": {
         "title": "{title} toevoegen aan {name}",
@@ -5612,7 +5707,12 @@
         "keptHint": "De wereld wordt op deze computer bewaard. Vrienden kunnen meedoen zolang deze launcher de wereld openhoudt.",
         "moreSettings": "Meer instellingen",
         "modsNote": "De wereld gebruikt de mods en bijbehorende instellingen uit deze installatie.",
-        "specialNote": "Speciale versies zijn bijzondere uitgaven van Minecraft, zoals de 1 aprilversies. Je vrienden hebben precies dezelfde versie nodig."
+        "specialNote": "Speciale versies zijn bijzondere uitgaven van Minecraft, zoals de 1 aprilversies. Je vrienden hebben precies dezelfde versie nodig.",
+        "maxPlayersHigh": "Met meer dan 10 spelers worden de processor en het geheugen van je computer merkbaar zwaarder belast.",
+        "viewDistance": "Renderafstand",
+        "simulationDistance": "Simulatieafstand",
+        "chunks": "{count, plural, one {# chunk} other {# chunks}}",
+        "allowFlight": "Vliegen toestaan (aanbevolen met mods)"
       },
       "code": {
         "label": "Uitnodigingscode of -link",
@@ -5657,7 +5757,10 @@
         "solo_guest_stayed": "Een vriend die uit de lijst is verwijderd, is nog in de wereld. Daarom is de wereld gesloten voor vrienden.",
         "solo_host_nick": "Vrienden kunnen alleen meespelen met een speler met een spelersnaam van 3 tot 16 Latijnse letters, cijfers of onderstrepingstekens.",
         "solo_phone_weak": "Deze telefoon is te traag om een wereld voor vrienden te hosten.",
-        "wake_failed": "De wereld is niet geopend. De computer van de eigenaar staat waarschijnlijk uit of is bezet. Probeer het later opnieuw."
+        "wake_failed": "De wereld is niet geopend. De computer van de eigenaar staat waarschijnlijk uit of is bezet. Probeer het later opnieuw.",
+        "solo_harmful_mods": "Sommige mods in deze installatie zijn geblokkeerd omdat ze schadelijk zijn.",
+        "handoff_active": "Deze wereld wordt nu overgedragen aan een ander lid. Wacht tot de overdracht klaar is of annuleer deze.",
+        "hosting_active": "Deze wereld is nu geopend. Sluit de wereld voordat je het hosten overdraagt."
       },
       "import": {
         "open": "Wereld importeren",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "Kamer verwijderd",
         "deletedKept": "De Wereld is opgeslagen als {file} in de map ‘Verwijderde werelden’. Wil je er weer in spelen? Pak dan de wereldmap uit in de map saves van een Installatie en importeer de Wereld.",
         "openDeleted": "Map openen",
-        "done": "Klaar"
+        "done": "Klaar",
+        "handoffTitle": "Hosting overdragen",
+        "handoffHint": "Draag de opgeslagen Wereld en de hostrechten over aan een ander lid op een computer. Je blijft beheerder in de Kamer en je lokale Back-up blijft bewaard.",
+        "handoffAction": "Overdragen",
+        "handoffClose": "Sluit eerst de Wereld.",
+        "handoffBusy": "De hosting wordt al overgedragen."
       },
       "activity": {
         "title": "Wat is er nieuw?",
@@ -5980,18 +6088,65 @@
         "offHint": "De Mod staat uit in Instellingen. Zet hem aan, dan werkt hij vanaf de volgende keer dat je het spel start.",
         "turnedOn": "De Launcher-mod staat aan. Start het spel opnieuw om vrienden uit te nodigen.",
         "turnOn": "Inschakelen",
-        "modsTitle": "Vrienden kunnen deze Mods niet installeren",
-        "modsHint": "Deze Mods staan niet in de catalogus van de Launcher. Voeg ze via een link toe op het tabblad Mods, of verwijder ze uit de Installatie.",
+        "modsTitle": "Vrienden kunnen deze Mods niet automatisch installeren",
+        "modsHint": "Deze Mods staan niet in de catalogus van de Launcher. Voeg ze via een link toe op het tabblad Mods, verwijder ze uit de Installatie of open de wereld toch als je vrienden dezelfde Mods al hebben.",
         "showFiles": "Bestanden tonen",
         "tag": "Singleplayerwereld",
         "openWhile": "Open zolang {owner} speelt",
         "hostLeft": "De host heeft de wereld verlaten.",
         "phoneLimit": "Maximaal {count, plural, one {# vriend} other {# vrienden}} tegelijk: je telefoon draait zowel de wereld als je spel, waardoor hij warmer wordt en de batterij sneller leegloopt.",
         "phoneWeakTitle": "Deze telefoon kan geen wereld voor vrienden draaien",
-        "phoneWeakHint": "De server en het spel tegelijk draaien gaat te traag op deze telefoon. Je vrienden kunnen jou wel uitnodigen voor hun wereld."
+        "phoneWeakHint": "De server en het spel tegelijk draaien gaat te traag op deze telefoon. Je vrienden kunnen jou wel uitnodigen voor hun wereld.",
+        "harmfulTitle": "Deze Mods zijn geblokkeerd als schadelijk",
+        "harmfulHint": "Verwijder ze uit de Installatie voordat je de wereld openstelt voor vrienden.",
+        "openAnyway": "Toch openen"
       },
       "openCount": "Open · {online} van {max}",
-      "playingCount": "{online} van {max}"
+      "playingCount": "{online} van {max}",
+      "unban": "Deblokkeren",
+      "unbanConfirm": "{nick} deblokkeren? Terugkomen kan dan weer met een nieuwe uitnodiging.",
+      "customMods": {
+        "title": "Deze wereld gebruikt eigen mods",
+        "hint": "Kies een van je Minecraft {version}-installaties met dezelfde mods als de host.",
+        "pick": "Installatie om te starten",
+        "none": "Je hebt nog geen Minecraft {version}-installatie klaarstaan. Maak er eerst een met de mods van de host."
+      },
+      "handoff": {
+        "title": "Hosting overdragen",
+        "intro": "Kies welk kamerlid deze wereld op zijn of haar computer gaat hosten.",
+        "memberLabel": "Nieuwe host",
+        "noMembers": "Nodig eerst minstens één vriend uit voor de kamer.",
+        "details": "De Launcher maakt eerst een back-up van je wereld en stuurt daarna de opgeslagen wereld, serverinstellingen en mods rechtstreeks naar de nieuwe host. Jij wordt beheerder van de kamer. De nieuwe host moet de Minecraft-EULA accepteren voordat de wereld open kan. Houd Fenek open tot de overdracht klaar is.",
+        "stopFirst": "De wereld is nu open. Als je de overdracht start, wordt de wereld eerst voor iedereen gesloten.",
+        "start": "Overdracht starten",
+        "stopAndStart": "Wereld sluiten en overdragen",
+        "starting": "Voorbereiden…",
+        "betterAction": "Overdragen aan {nick}",
+        "sourceTitle": "Hosting overdragen aan {nick}",
+        "sourceTitleUnknown": "Hosting overdragen",
+        "targetTitle": "{nick} wil de hosting aan je overdragen",
+        "targetTitleUnknown": "Hosting van deze wereld overnemen",
+        "offerMeta": "{size} · {files, plural, one {# bestand} other {# bestanden}}",
+        "offerHint": "Accepteer op deze computer om de wereld te downloaden en de nieuwe host te worden. Je moet de Minecraft-EULA accepteren voordat je de wereld kunt openen. Houd Fenek open tot de overdracht klaar is.",
+        "phoneOnly": "Open Fenek op een computer om deze wereld te accepteren en te hosten.",
+        "accept": "Accepteren en downloaden",
+        "accepting": "Accepteren…",
+        "decline": "Weigeren",
+        "progress": "{done} van {total} · {files, number} van {totalFiles, number}",
+        "doneSource": "De hosting is overgedragen. Je bent nu beheerder van de kamer. Je lokale back-up is bewaard.",
+        "doneTarget": "Je bent nu de host van deze wereld. Accepteer de Minecraft-EULA en open de wereld wanneer je klaar bent.",
+        "failed": "De overdracht is niet voltooid. De wereld is nog bij de huidige eigenaar.",
+        "expired": "Het aanbod voor de overdracht is verlopen voordat het werd geaccepteerd.",
+        "phases": {
+          "preparing": "Back-up van de wereld maken en overdracht voorbereiden…",
+          "waiting": "Wachten tot de nieuwe host de overdracht op zijn of haar computer accepteert…",
+          "sending": "Wereldbestanden versturen…",
+          "receiving": "Wereldbestanden downloaden en controleren…",
+          "committing": "Eigendom van de kamer overdragen…",
+          "done": "Overdracht voltooid.",
+          "failed": "Overdracht mislukt."
+        }
+      }
     },
     "advancements": {
       "title": "Vooruitgang",
@@ -6356,7 +6511,9 @@
         "timelineReview": "Moderatorcontrole",
         "timelineReviewNote": "Meestal binnen een dag",
         "timelineLive": "In de serverlijst",
-        "timelineLiveNote": "Spelers kunnen de server in de serverlijst vinden"
+        "timelineLiveNote": "Spelers kunnen de server in de serverlijst vinden",
+        "addLang": "Taal toevoegen",
+        "done": "Klaar"
       },
       "mine": {
         "title": "Mijn servers",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "Hiermee kunt u uw account terugkrijgen als u uw wachtwoord vergeet",
       "signOutShared": "Gedeeld of op school",
       "signOutSharedPhone": "Telefoon van een ander",
-      "signOutSharedHint": "We vergeten dit apparaat, zodat niemand hiermee uw account kan herstellen"
+      "signOutSharedHint": "We vergeten dit apparaat, zodat niemand hiermee uw account kan herstellen",
+      "totp": "Tweestapsverificatie",
+      "totpOff": "Uit",
+      "totpOn": "Aan · {count, plural, one {# back-upcode over} other {# back-upcodes over}}",
+      "passkeys": "Toegangssleutels",
+      "passkeysNone": "Geen",
+      "passkeysCount": "{count, plural, one {# toegangssleutel} other {# toegangssleutels}}",
+      "google": "Google",
+      "googleOff": "Niet gekoppeld",
+      "setUp": "Instellen",
+      "manage": "Beheren",
+      "connect": "Koppelen",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "Niet meer tonen"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "Kan geen verbinding maken met de cloud: het aanmelden is geweigerd.",
     "The cloud didn’t finish signing you in.": "Het aanmelden bij de cloud is niet voltooid.",
     "This build of the launcher can’t connect this cloud.": "Deze build van de Launcher kan geen verbinding maken met deze cloud.",
-    "Sync doesn’t know this world.": "Deze wereld is niet bekend bij de synchronisatie."
+    "Sync doesn’t know this world.": "Deze wereld is niet bekend bij de synchronisatie.",
+    "Video languages must be up to 8 unique known language tags.": "Je kunt maximaal 8 verschillende herkende talen voor video's kiezen.",
+    "A world’s view distance must be between 4 and 16 chunks.": "De renderafstand van een Wereld moet tussen 4 en 16 chunks liggen.",
+    "Choose one of your installations with the host’s mods to join this world.": "Kies een van je Installaties met de Mods van de host om deze Wereld binnen te gaan.",
+    "Choose one of your own installations.": "Kies een van je eigen Installaties.",
+    "Finish installing that installation before playing.": "Rond eerst het downloaden van deze installatie af voordat je gaat spelen.",
+    "Simulation distance must be between 4 and 12 chunks.": "De simulatieafstand moet tussen 4 en 12 chunks liggen.",
+    "That installation uses a different Minecraft version than the world.": "Die installatie gebruikt een andere Minecraft-versie dan de wereld.",
+    "A downloaded world file is incomplete.": "Een gedownload wereldbestand is onvolledig.",
+    "A downloaded world file is missing.": "Een gedownload wereldbestand ontbreekt.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "Kan geen verbinding maken met de huidige host. Zorg dat beide Launchers open zijn.",
+    "Couldn’t prepare the list of files for handing off the world.": "Kan de bestandslijst voor het overdragen van de Wereld niet voorbereiden.",
+    "Couldn’t save the world files on this computer.": "Kan de bestanden van de Wereld niet op deze computer opslaan.",
+    "Couldn’t save the world.": "Kan de Wereld niet opslaan.",
+    "Host handoff isn’t available on a phone.": "Je kunt het hosten niet overdragen op een telefoon.",
+    "Invalid host handoff endpoint.": "Ongeldig adres voor het overdragen van de hosting.",
+    "Only worlds hosted by the launcher can be handed off.": "Je kunt de hosting alleen overdragen voor Werelden die via de Launcher zijn gestart.",
+    "Reading the world folder": "Wereldmap lezen",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "De verbinding met de host is verbroken tijdens het overdragen van de wereld. Klik opnieuw op ‘Accepteren en downloaden’ om verder te gaan.",
+    "The current host didn’t recognize this transfer.": "De huidige host herkende deze overdracht niet.",
+    "The current host refused the world handoff.": "De huidige host heeft de overdracht van de wereld geweigerd.",
+    "The transferred world files failed verification.": "De overgedragen wereldbestanden zijn niet door de integriteitscontrole gekomen.",
+    "The world handoff contains an invalid file entry.": "De overdracht van de wereld bevat een ongeldige bestandsvermelding.",
+    "The world handoff manifest does not match what the room promised.": "De bestandslijst van de overdracht komt niet overeen met wat de kamer had aangekondigd.",
+    "The world handoff size does not match its files.": "De opgegeven grootte van de wereldoverdracht komt niet overeen met de grootte van de bestanden.",
+    "The world handoff was cancelled.": "De overdracht van de wereld is geannuleerd.",
+    "This world handoff uses an unsupported format.": "Deze wereldoverdracht gebruikt een niet-ondersteund formaat."
   }
 }

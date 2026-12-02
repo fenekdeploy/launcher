@@ -3,8 +3,8 @@ import type { ComponentProps } from 'react';
 import { emit } from '@tauri-apps/api/event';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it, vi } from 'vitest';
-import type { LocalWorld, WorldsRoom, WorldsState } from '../../lib/contracts';
-import { accountFixture, snapshotFixture } from '../../test/fixtures';
+import type { InstanceSummary, LocalWorld, WorldsRoom, WorldsState } from '../../lib/contracts';
+import { accountFixture, instanceFixture, snapshotFixture } from '../../test/fixtures';
 import { onShowChat } from '../friends/showChat';
 import { asked as askedWorlds } from './askedWorlds';
 import { forgetMaps } from './pictures';
@@ -122,6 +122,7 @@ function setup(
   answers: Answers = {},
   signedIn = true,
   props: Omit<ComponentProps<typeof WorldsView>, 'snapshot'> = {},
+  instances?: InstanceSummary[],
 ) {
   const calls: Call[] = [];
   mockIPC(
@@ -172,7 +173,12 @@ function setup(
         }
       : {},
   );
-  render(<WorldsView snapshot={snapshotFixture({ account })} {...props} />);
+  render(
+    <WorldsView
+      snapshot={snapshotFixture({ account, ...(instances !== undefined ? { instances } : {}) })}
+      {...props}
+    />,
+  );
   return { calls };
 }
 
@@ -710,7 +716,7 @@ describe('WorldsView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Create a world' }));
     const dialog = within(screen.getByRole('dialog'));
     fireEvent.change(dialog.getByLabelText('World name'), { target: { value: ' New world ' } });
-    // A small group by default, 2 to 10; the seed says what empty means inside the field.
+    // Small groups by default with larger choices up to 20; the seed says what empty means inside the field.
     fireEvent.click(dialog.getByRole('button', { name: 'More settings' }));
     const most = dialog.getByLabelText('Max players');
     expect(most).toHaveValue('5');
@@ -718,7 +724,7 @@ describe('WorldsView', () => {
       within(most)
         .getAllByRole('option')
         .map((o) => o.textContent),
-    ).toEqual(['2', '3', '4', '5', '6', '7', '8', '9', '10']);
+    ).toEqual(['2', '3', '4', '5', '6', '7', '8', '9', '10', '12', '15', '20']);
     expect(dialog.getByLabelText('Seed')).toHaveAttribute(
       'placeholder',
       'Leave empty for a random world.',
@@ -1101,8 +1107,8 @@ describe('WorldsView', () => {
     const card = within((await screen.findByText('Friend world')).closest('li') as HTMLElement);
     fireEvent.click(card.getByRole('button', { name: 'Details' }));
     const members = within(await screen.findByRole('region', { name: 'Members 4' }));
-    // A manager moderates members only: not the owner, not another manager, not itself.
-    expect(members.getAllByRole('button', { name: /^Actions for/ })).toHaveLength(1);
+    // A manager moderates lower-role members only: not the owner, not another manager, not itself.
+    expect(members.getAllByRole('button', { name: /^Actions for/ })).toHaveLength(2);
     const player = within(members.getByText('Player_3').closest('li') as HTMLElement);
     const playerMenu = player.getByRole('button', { name: 'Actions for Player_3' });
     fireEvent.click(playerMenu);
@@ -1113,7 +1119,10 @@ describe('WorldsView', () => {
     fireEvent.click(playerMenu);
     const gone = within(members.getByText('Gone_4').closest('li') as HTMLElement);
     expect(gone.getByText('Banned')).toBeInTheDocument();
-    expect(gone.queryByRole('button')).toBeNull();
+    const goneMenu = gone.getByRole('button', { name: 'Actions for Gone_4' });
+    fireEvent.click(goneMenu);
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Unban']);
+    fireEvent.click(goneMenu);
 
     const menu = screen.getByRole('button', { name: 'Room actions' });
     fireEvent.click(menu);
@@ -2265,8 +2274,8 @@ describe('WorldsView', () => {
 
   it('renames a room and changes its server from the room settings', async () => {
     const { calls } = setup({
-      // Made before the list of 2 to 10.
-      worlds_local: () => [{ ...local, settings: { ...local.settings, maxPlayers: 12 } }],
+      // Non-preset player limit stays selectable in the dropdown.
+      worlds_local: () => [{ ...local, settings: { ...local.settings, maxPlayers: 18 } }],
       worlds_update_room: () => ({ ...mine, name: 'New base', revision: 2 }),
       worlds_change_settings: (args) => ({
         ...local,
@@ -2274,7 +2283,7 @@ describe('WorldsView', () => {
       }),
     });
     const manage = await openMine();
-    expect(manage.getByText('Survival · Normal · PvP on · Max players: 12')).toBeInTheDocument();
+    expect(manage.getByText('Survival · Normal · PvP on · Max players: 18')).toBeInTheDocument();
 
     fireEvent.click(manage.getByRole('button', { name: 'Change name and description' }));
     let dialog = within(screen.getByRole('dialog'));
@@ -2294,13 +2303,13 @@ describe('WorldsView', () => {
 
     fireEvent.click(manage.getByRole('button', { name: 'Change server settings' }));
     dialog = within(screen.getByRole('dialog'));
-    // A world made with 12 keeps 12 among the choices.
+    // A world made with 18 keeps 18 among the choices.
     expect(
       within(dialog.getByLabelText('Max players'))
         .getAllByRole('option')
         .map((o) => o.textContent),
-    ).toEqual(['2', '3', '4', '5', '6', '7', '8', '9', '10', '12']);
-    expect(dialog.getByLabelText('Max players')).toHaveValue('12');
+    ).toEqual(['2', '3', '4', '5', '6', '7', '8', '9', '10', '12', '15', '18', '20']);
+    expect(dialog.getByLabelText('Max players')).toHaveValue('18');
     fireEvent.change(dialog.getByLabelText('Difficulty'), { target: { value: 'hard' } });
     fireEvent.change(dialog.getByLabelText('Max players'), { target: { value: '4' } });
     fireEvent.click(dialog.getByLabelText('Players can hurt each other'));
@@ -2893,5 +2902,389 @@ describe('WorldsView', () => {
     // Misha plays in a room this player is in: it opens.
     fireEvent.click(panel.getByRole('button', { name: 'Open \u2068Friend world\u2069' }));
     expect(await screen.findByRole('heading', { name: 'Our base' })).toBeInTheDocument();
+  });
+
+  it('lets a desktop owner start and cancel a stopped-world host handoff', async () => {
+    const HANDOFF = '99999999-9999-4999-8999-999999999999';
+    let offer: Record<string, unknown> | null = null;
+    const { calls } = setup({
+      worlds_room: () => ({
+        room: { ...mine, handoff: offer },
+        members: [
+          {
+            account: ME,
+            nick: 'Host_Player',
+            role: 'owner',
+            state: 'active',
+            joined: 1_700_000_000,
+            playing: false,
+          },
+          {
+            account: FRIEND,
+            nick: 'Misha',
+            role: 'member',
+            state: 'active',
+            joined: 1_700_000_010,
+            playing: false,
+          },
+        ],
+      }),
+      worlds_handoff_start: (args) => {
+        offer = {
+          id: HANDOFF,
+          sourceAccount: ME,
+          sourceNick: 'Host_Player',
+          targetAccount: args.targetAccount,
+          targetNick: 'Misha',
+          expectedRevision: 1,
+          manifestSha256: 'a'.repeat(64),
+          totalBytes: 4_096,
+          fileCount: 3,
+          state: 'offered',
+          until: 1_800_000_000,
+          giverEndpoint: 'giver-ep',
+          takerEndpoint: null,
+        };
+        return offer;
+      },
+      worlds_handoff_cancel: () => {
+        offer = null;
+        return null;
+      },
+    });
+    const card = within((await screen.findByText('Our base')).closest('li') as HTMLElement);
+    fireEvent.click(card.getByRole('button', { name: 'Details' }));
+    const manage = within(await screen.findByRole('region', { name: 'Room settings' }));
+    fireEvent.click(manage.getByRole('button', { name: 'Hand off' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Hand off hosting' }));
+    expect(dialog.getByLabelText('New host')).toHaveValue(FRIEND);
+    fireEvent.click(dialog.getByRole('button', { name: 'Start handoff' }));
+    await waitFor(() => {
+      expect(called(calls, 'worlds_handoff_start')).toHaveLength(1);
+    });
+    expect(called(calls, 'worlds_handoff_start')[0]?.args).toEqual({
+      room: ROOM,
+      targetAccount: FRIEND,
+    });
+    const banner = within(await screen.findByRole('region', { name: 'Hand off hosting' }));
+    expect(banner.getByText(/Handing off hosting to/)).toBeInTheDocument();
+    fireEvent.click(banner.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => {
+      expect(called(calls, 'worlds_handoff_cancel')).toHaveLength(1);
+    });
+    expect(called(calls, 'worlds_handoff_cancel')[0]?.args).toEqual({
+      room: ROOM,
+      handoff: HANDOFF,
+    });
+  });
+
+  it('disables Room settings handoff while hosting and links betterHost hint to quick handoff', async () => {
+    const { calls } = setup({
+      worlds_state: () => ({
+        ...idle,
+        hosting: {
+          room: ROOM,
+          world: WORLD,
+          phase: 'ready',
+          players: ['Host_Player', 'Misha'],
+          ended: null,
+          reopening: false,
+          betterHost: { nick: 'Misha', worstMs: 28, nowMs: 112 },
+        },
+      }),
+      worlds_room: () => ({
+        room: { ...mine, hosting: true, online: 2 },
+        members: [
+          {
+            account: ME,
+            nick: 'Host_Player',
+            role: 'owner',
+            state: 'active',
+            joined: 1_700_000_000,
+            playing: true,
+          },
+          {
+            account: FRIEND,
+            nick: 'Misha',
+            role: 'member',
+            state: 'active',
+            joined: 1_700_000_010,
+            playing: true,
+          },
+        ],
+      }),
+      worlds_stop_hosting: () => null,
+      worlds_handoff_start: () => ({
+        id: '99999999-9999-4999-8999-999999999998',
+        sourceAccount: ME,
+        sourceNick: 'Host_Player',
+        targetAccount: FRIEND,
+        targetNick: 'Misha',
+        expectedRevision: 1,
+        manifestSha256: 'a'.repeat(64),
+        totalBytes: 2_048,
+        fileCount: 2,
+        state: 'offered',
+        until: 1_800_000_000,
+        giverEndpoint: 'giver-ep',
+        takerEndpoint: null,
+      }),
+    });
+    const card = within((await screen.findByText('Our base')).closest('li') as HTMLElement);
+    fireEvent.click(card.getByRole('button', { name: 'Details' }));
+    const manage = within(await screen.findByRole('region', { name: 'Room settings' }));
+    expect(manage.getByRole('button', { name: 'Hand off' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    const members = within(await screen.findByRole('region', { name: /^Members/ }));
+    fireEvent.click(members.getByRole('button', { name: /Hand off to .*Misha/ }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Hand off hosting' }));
+    expect(dialog.getByText(/The world is open right now/)).toBeInTheDocument();
+    fireEvent.click(dialog.getByRole('button', { name: 'Close world and hand off' }));
+    await waitFor(() => {
+      expect(called(calls, 'worlds_handoff_start')).toHaveLength(1);
+    });
+    expect(called(calls, 'worlds_stop_hosting')).toHaveLength(1);
+    expect(called(calls, 'worlds_handoff_start')[0]?.args).toEqual({
+      room: ROOM,
+      targetAccount: FRIEND,
+    });
+  });
+
+  it('shows incoming handoff offer to the target member on desktop and lets them accept', async () => {
+    const HANDOFF = '99999999-9999-4999-8999-999999999997';
+    const incomingRoom = {
+      ...theirs,
+      hosting: false,
+      online: 0,
+      handoff: {
+        id: HANDOFF,
+        sourceAccount: FRIEND,
+        sourceNick: 'Misha',
+        targetAccount: ME,
+        targetNick: 'Host_Player',
+        expectedRevision: 1,
+        manifestSha256: 'b'.repeat(64),
+        totalBytes: 5_242_880,
+        fileCount: 42,
+        state: 'offered',
+        until: 1_800_000_000,
+        giverEndpoint: 'giver-ep',
+        takerEndpoint: null,
+      },
+    };
+    const { calls } = setup({
+      worlds_rooms: () => [incomingRoom],
+      worlds_room: () => ({ room: incomingRoom, members: [] }),
+      worlds_handoff_accept: () => ({
+        ...local,
+        id: '77777777-7777-4777-8777-777777777777',
+        room: OTHER,
+        eulaAccepted: false,
+      }),
+    });
+    fireEvent.click(
+      within((await screen.findByText('Friend world')).closest('li') as HTMLElement).getByRole(
+        'button',
+        { name: 'Details' },
+      ),
+    );
+    const banner = within(await screen.findByRole('region', { name: 'Hand off hosting' }));
+    expect(banner.getByText(/wants to hand off hosting to you/)).toBeInTheDocument();
+    expect(banner.getByText(/42 files/)).toBeInTheDocument();
+    fireEvent.click(banner.getByRole('button', { name: 'Accept and download' }));
+    await waitFor(() => {
+      expect(called(calls, 'worlds_handoff_accept')).toHaveLength(1);
+    });
+    expect(called(calls, 'worlds_handoff_accept')[0]?.args).toEqual({
+      room: OTHER,
+      handoff: HANDOFF,
+    });
+  });
+
+  it('tells a target member on a phone to open Fenek on a computer to accept a handoff', async () => {
+    const HANDOFF = '99999999-9999-4999-8999-999999999996';
+    const originalUa = navigator.userAgent;
+    Object.defineProperty(navigator, 'userAgent', {
+      value: 'Mozilla/5.0 (Linux; Android 14)',
+      configurable: true,
+    });
+    try {
+      const incomingRoom = {
+        ...theirs,
+        hosting: false,
+        online: 0,
+        handoff: {
+          id: HANDOFF,
+          sourceAccount: FRIEND,
+          sourceNick: 'Misha',
+          targetAccount: ME,
+          targetNick: 'Host_Player',
+          expectedRevision: 1,
+          manifestSha256: 'c'.repeat(64),
+          totalBytes: 1_048_576,
+          fileCount: 10,
+          state: 'offered',
+          until: 1_800_000_000,
+          giverEndpoint: 'giver-ep',
+          takerEndpoint: null,
+        },
+      };
+      setup({
+        worlds_rooms: () => [incomingRoom],
+        worlds_room: () => ({ room: incomingRoom, members: [] }),
+      });
+      fireEvent.click(
+        within((await screen.findByText('Friend world')).closest('li') as HTMLElement).getByRole(
+          'button',
+          { name: 'Details' },
+        ),
+      );
+      const banner = within(await screen.findByRole('region', { name: 'Hand off hosting' }));
+      expect(
+        banner.getByText('Open Fenek on a computer to accept this world and host it.'),
+      ).toBeInTheDocument();
+      expect(banner.queryByRole('button', { name: 'Accept and download' })).toBeNull();
+      expect(banner.getByRole('button', { name: 'Decline' })).toBeInTheDocument();
+    } finally {
+      Object.defineProperty(navigator, 'userAgent', {
+        value: originalUa,
+        configurable: true,
+      });
+    }
+  });
+
+  it('edits view distance, simulation distance, allow flight and up to 20 players in server settings', async () => {
+    const { calls } = setup({
+      worlds_change_settings: (args) => ({
+        ...local,
+        settings: { ...local.settings, ...(args.change as Record<string, unknown>) },
+      }),
+    });
+    const manage = await openMine();
+    fireEvent.click(manage.getByRole('button', { name: 'Change server settings' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Server settings' }));
+    fireEvent.change(dialog.getByLabelText('Max players'), { target: { value: '20' } });
+    expect(
+      dialog.getByText('More than 10 players increases CPU and memory load on your computer.'),
+    ).toBeInTheDocument();
+    fireEvent.change(dialog.getByLabelText('View distance'), { target: { value: '14' } });
+    fireEvent.change(dialog.getByLabelText('Simulation distance'), { target: { value: '6' } });
+    fireEvent.click(dialog.getByLabelText('Allow flight (recommended with mods)'));
+    fireEvent.click(dialog.getByRole('button', { name: 'Save' }));
+    await waitFor(() => {
+      expect(called(calls, 'worlds_change_settings')[0]?.args).toEqual({
+        world: WORLD,
+        change: {
+          difficulty: local.settings.difficulty,
+          gameMode: local.settings.gameMode,
+          pvp: local.settings.pvp,
+          maxPlayers: 20,
+          viewDistance: 14,
+          simulationDistance: 6,
+          allowFlight: true,
+          keepOpen: false,
+          sandbox: false,
+        },
+      });
+    });
+  });
+
+  it('unbans a banned member from the room page', async () => {
+    const { calls } = setup({
+      worlds_room: () => ({
+        room: mine,
+        members: [
+          {
+            account: ME,
+            nick: 'Host_Player',
+            role: 'owner',
+            state: 'active',
+            joined: 1,
+            playing: false,
+          },
+          {
+            account: 'bad-1',
+            nick: 'Banned_One',
+            role: 'member',
+            state: 'banned',
+            joined: 2,
+            playing: false,
+          },
+        ],
+      }),
+      worlds_moderate: () => null,
+    });
+    await openMine();
+    const members = within(await screen.findByRole('region', { name: 'Members 1' }));
+    fireEvent.click(members.getByRole('button', { name: 'Actions for Banned_One' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Unban' }));
+    const confirm = within(await screen.findByRole('alertdialog'));
+    fireEvent.click(confirm.getByRole('button', { name: 'Unban' }));
+    await waitFor(() => {
+      expect(called(calls, 'worlds_moderate')[0]?.args).toEqual({
+        room: ROOM,
+        account: 'bad-1',
+        action: 'unban',
+      });
+    });
+  });
+
+  it('lets a guest pick their own matching installation for a customMods room', async () => {
+    const modded = instanceFixture({
+      id: '33333333-3333-4333-8333-333333333333',
+      displayName: 'Our Fabric Pack',
+      versionId: '1.21.1',
+      loader: { kind: 'fabric', version: '0.16.10' },
+      health: 'ready',
+    });
+    const otherVersion = instanceFixture({
+      id: '44444444-4444-4444-8444-444444444444',
+      displayName: 'Old 1.20',
+      versionId: '1.20.1',
+      health: 'ready',
+    });
+    const customRoom: WorldsRoom = {
+      ...mine,
+      id: '99999999-9999-4999-8999-999999999999',
+      name: 'Friends Custom',
+      role: 'member',
+      world: null,
+      kind: 'single',
+      hosting: true,
+      customMods: true,
+    };
+    const { calls } = setup(
+      {
+        worlds_rooms: () => [customRoom],
+        worlds_state: () => ({
+          ...idle,
+          guest: {
+            room: customRoom.id,
+            connected: true,
+            reconnecting: false,
+            refused: null,
+            path: 'direct',
+            relayPlace: null,
+          },
+        }),
+        worlds_play: () => ({ runId: 'r1' }),
+      },
+      true,
+      {},
+      [modded, otherVersion],
+    );
+    expect(await screen.findByText('This world uses custom mods')).toBeInTheDocument();
+    const select = screen.getByLabelText<HTMLSelectElement>('Installation to launch');
+    expect(select.value).toBe(modded.id);
+    expect(screen.queryByRole('option', { name: 'Old 1.20' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+    await waitFor(() => {
+      expect(called(calls, 'worlds_play')).toHaveLength(1);
+    });
+    expect(called(calls, 'worlds_instance')).toHaveLength(0);
+    const payload = (called(calls, 'worlds_play')[0]?.args.request as { payload: unknown }).payload;
+    expect(payload).toEqual({ room: customRoom.id, instanceId: modded.id });
   });
 });

@@ -669,6 +669,42 @@
         "hide": "Sembunyikan",
         "site": "Membuka {domain} di browser",
         "video": "Tonton video"
+      },
+      "forYou": {
+        "configure": "Atur “Untukmu”",
+        "hide": "Sembunyikan",
+        "resumeTitle": "Lanjut main",
+        "resumeLine": "Instalasi yang terakhir kamu mainkan",
+        "resumePlay": "Main",
+        "resumeMods": "Mod",
+        "resumeAll": "Semua Instalasi",
+        "resumeTurnOff": "Jangan tampilkan Instalasi terakhir",
+        "modsTitle": "Mod untuk {loader} {version}",
+        "modsLine": "Pilihan untuk “{name}”",
+        "packsTitle": "Modpack populer",
+        "packsLine": "Siap dipasang dan dimainkan",
+        "modsOpen": "Buka",
+        "modsMore": "Lainnya untuk {version}",
+        "modsCatalog": "Buka katalog Mod",
+        "modsTurnOff": "Jangan tampilkan rekomendasi Mod",
+        "serversTitle": "Server untuk {version}",
+        "serversLine": "Gabung pakai “{name}”",
+        "serversAllTitle": "Server aktif",
+        "serversAllLine": "Ada pemain online sekarang",
+        "serversOpen": "Buka",
+        "serversMore": "Semua Server",
+        "serversTurnOff": "Jangan tampilkan Server di “Untukmu”",
+        "recentShotsTitle": "Tangkapan Layar terbaru: {count, number}",
+        "recentShotsLine": "14 hari terakhir",
+        "recentShotsOpen": "Buka Tangkapan Layar",
+        "channelsEmptyTitle": "Channel YouTube & Twitch kamu",
+        "channelsEmptyLine": "Tambahkan kreator favoritmu atau tandai channel dengan ★ di Berita agar video dan siaran langsung terbaru mereka muncul di sini.",
+        "channelsOpenSettings": "Kelola channel",
+        "channelsTurnOff": "Jangan tampilkan channel kamu di “Untukmu”",
+        "newVersionTitle": "Minecraft {version} sudah rilis",
+        "newVersionLine": "Lebih baru dari Instalasi kamu saat ini",
+        "newVersionInstall": "Pasang",
+        "tipTurnOff": "Jangan tampilkan tips harian"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "Buat akun",
       "launcherWaiting": "Selesaikan proses masuk di jendela yang baru terbuka.",
       "launcherNick": "Nama Pemain",
-      "launcherEmailConfirmed": "Email terkonfirmasi",
       "launcherEmailNotConfirmed": "Email belum terkonfirmasi",
       "launcherResend": "Kirim ulang email",
       "launcherResent": "Email baru sudah dikirim.",
@@ -782,9 +817,6 @@
       "defaultNote": "Instalasi tanpa pemain khusus akan dijalankan sebagai pemain yang ditandai. Saat ini, pemainnya adalah {name}.",
       "defaultNoneNote": "Belum ada pemain yang ditandai. Instalasi tanpa pemain khusus tidak bisa dijalankan sampai kamu menandai seorang pemain.",
       "rowActions": "Tindakan lainnya: {name}",
-      "checkAccess": "Periksa akses",
-      "checkAccessHint": "Akses tetap diperiksa setiap kali game dijalankan",
-      "accountSkinHint": "Rupa Microsoft diubah di situs Minecraft",
       "removeFromLauncher": "Hapus dari Launcher",
       "removeName": "Hapus nama",
       "removeQuestion": "Hapus {name} dari Launcher?",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft tidak mengizinkan tindakan ini untuk Akun kamu. Jika ini Akun anak, minta orang dewasa untuk mengizinkannya di pengaturan keluarga.",
           "server": "Layanan Minecraft sedang bermasalah. Coba lagi nanti."
         }
-      }
+      },
+      "changeSkin": "Ubah rupa"
     },
     "phoneSignIn": {
       "title": "Masuk lewat ponsel",
@@ -2933,6 +2966,11 @@
         "place": "{dimension}, {position}",
         "seen": "Mengerti",
         "off": "Matikan"
+      },
+      "phoneModNative": {
+        "title": "Mod tidak kompatibel dengan Android",
+        "cause": "{modId, select, none {Sebuah Mod} other {Mod {modId}}} mencoba memuat pustaka Linux untuk PC ({module}, membutuhkan {library}) yang tidak tersedia di Android.",
+        "fix": "Nonaktifkan atau hapus Mod ini — hanya pembuatnya yang bisa menambahkan dukungan Android."
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "hiddenChannels": "Tidak ditampilkan",
       "hiddenChannelsHint": "Video dan siaran langsung dari kanal ini tidak muncul di Berita.",
       "noMarks": "Belum ada.",
-      "removeMark": "Hapus {name}"
+      "removeMark": "Hapus {name}",
+      "startTab": "Tab awal Berita",
+      "startTabHint": "Dibuka setiap kali kamu masuk ke Berita. Jika tab itu disembunyikan, tab “Semua” yang dibuka.",
+      "startTabs": {
+        "all": "Semua",
+        "mine": "Untuk kamu",
+        "versions": "Versi",
+        "news": "Berita",
+        "videos": "Video",
+        "shorts": "Shorts",
+        "streams": "Siaran langsung",
+        "last": "Terakhir dibuka"
+      },
+      "forYouTitle": "Tab “Untuk kamu”",
+      "forYouHint": "Pilih kartu pribadi yang muncul di “Untuk kamu”. Setiap kartu juga bisa disembunyikan lewat menu ⋯.",
+      "forYouResume": "Lanjut main",
+      "forYouResumeHint": "Jalankan 1–2 Instalasi yang terakhir kamu mainkan dengan cepat, lengkap dengan statistik waktu bermain.",
+      "forYouMods": "Mod dan Modpack untuk Instalasimu",
+      "forYouModsHint": "Pilihan Mod, Shader, dan Modpack yang cocok dengan versi game dan Mod Loader kamu.",
+      "forYouServers": "Server untuk versimu",
+      "forYouServersHint": "Server aktif dari katalog yang cocok dengan Instalasi pilihanmu.",
+      "forYouChannels": "Kanal dan siaranmu",
+      "forYouChannelsHint": "Video baru dan siaran langsung dari kanal YouTube dan Twitch yang kamu favoritkan atau tambahkan.",
+      "forYouTip": "Tips hari ini",
+      "forYouTipHint": "Tips singkat setiap hari tentang fitur dan pintasan keyboard Launcher.",
+      "videoLanguagesTitle": "Bahasa video dan siaran langsung",
+      "videoLanguagesHint": "Pilih satu atau beberapa bahasa (maksimal {max, number}), atau ikuti bahasa antarmuka.",
+      "videoLangInterface": "Bahasa antarmuka ({language})",
+      "videoLangCustom": "Bahasa pilihan ({count, number})",
+      "videoLangSearch": "Cari di antara {count, number} bahasa",
+      "videoLangEmpty": "Belum ada bahasa yang dipilih — menggunakan bahasa antarmuka ({language}).",
+      "videoLangLimit": "Sudah memilih maksimal {max, number} bahasa. Hapus satu untuk menambahkan bahasa lain.",
+      "videoLangRemove": "Hapus {name}",
+      "videoLangInterfaceNote": "Video dan siaran langsung otomatis dipilih sesuai bahasa antarmuka kamu ({language})."
     },
     "privacy": {
       "stats": "Statistik anonim",
@@ -4120,7 +4191,8 @@
         "before_mods": "Sebelum pembaruan Mod",
         "before_nick_move": "Sebelum pindah Nama Pemain",
         "before_phone_world": "Sebelum menambahkan Dunia dari ponsel",
-        "before_sync": "Sebelum menambahkan Dunia dari perangkat lain"
+        "before_sync": "Sebelum menambahkan Dunia dari perangkat lain",
+        "before_handoff": "Sebelum menyerahkan hosting"
       },
       "size": "{files, plural, other {# berkas}} · {total} · {added} baru",
       "restore": "Pulihkan",
@@ -4505,7 +4577,30 @@
         "reviewTableChange": "Perubahan",
         "reviewEnglish": "Ulasan kami saat ini hanya tersedia dalam bahasa Inggris.",
         "reviewContents": "Isi",
-        "reviewThingsPlain": "baris abu-abu menunjukkan game tanpa Mod sebagai pembanding"
+        "reviewThingsPlain": "baris abu-abu menunjukkan game tanpa Mod sebagai pembanding",
+        "phoneFail": "Gagal berjalan di ponsel",
+        "phoneFailPartial": "Bermasalah di sebagian ponsel",
+        "phoneFailCheck": "{day}: {game}, {loader} {loaderVersion}, gagal berjalan di {failed} dari {phones, plural, other {# ponsel}} ({reason})",
+        "phoneFailHere": "Versi ini gagal berjalan di ponsel pengujian kami ({reason}). Kamu tetap bisa mencoba memasangnya atau memilih versi lain.",
+        "phoneFailPartialHere": "Versi ini gagal berjalan di sebagian ponsel pengujian ({reason}) dan mungkin tidak bisa berjalan di perangkat ini.",
+        "phoneFailReasons": {
+          "glibc": "pustaka untuk Linux di PC",
+          "unsatisfied_link": "pustaka native tidak kompatibel",
+          "gl_unsupported": "API grafis tidak didukung",
+          "mixin_crash": "konflik Mod Loader saat memuat mixin",
+          "oom": "kehabisan memori",
+          "native_crash": "crash pada kode native",
+          "timeout": "macet sebelum layar judul muncul",
+          "other": "crash saat memulai"
+        },
+        "phoneRisk": "Mungkin tidak bisa berjalan di ponsel",
+        "phoneRiskFact": "Mungkin tidak bisa dijalankan di ponsel: memakai {reasons}.",
+        "phoneRiskHint": "Terdeteksi lewat pemindaian file otomatis; belum diuji di ponsel.",
+        "phoneRiskHere": "Versi ini memakai fitur PC ({reasons}) dan mungkin tidak bisa berjalan di ponsel ini. Versi ini belum diuji di ponsel.",
+        "phoneRiskReasons": {
+          "vulkan_only": "perender Vulkan",
+          "desktop_gui": "jendela desktop"
+        }
       },
       "add": {
         "title": "Tambah {title} ke {name}",
@@ -5612,7 +5707,12 @@
         "keptHint": "Dunia disimpan di komputer ini. Teman bisa bergabung selama Dunia tetap terbuka di Launcher ini.",
         "moreSettings": "Pengaturan lainnya",
         "modsNote": "Dunia ini memakai Mod beserta pengaturannya dari Instalasi ini.",
-        "specialNote": "Versi khusus adalah versi Minecraft yang tidak biasa, seperti edisi April Mop. Temanmu harus memakai versi yang persis sama."
+        "specialNote": "Versi khusus adalah versi Minecraft yang tidak biasa, seperti edisi April Mop. Temanmu harus memakai versi yang persis sama.",
+        "maxPlayersHigh": "Lebih dari 10 pemain akan menambah beban prosesor dan memori komputer kamu secara signifikan.",
+        "viewDistance": "Jarak pandang",
+        "simulationDistance": "Jarak simulasi",
+        "chunks": "{count, plural, other {# chunk}}",
+        "allowFlight": "Izinkan terbang (disarankan jika memakai Mod)"
       },
       "code": {
         "label": "Kode atau tautan undangan",
@@ -5657,7 +5757,10 @@
         "solo_guest_stayed": "Teman yang sudah dihapus dari daftar masih berada di Dunia, jadi Dunia ditutup untuk teman.",
         "solo_host_nick": "Teman hanya bisa bergabung dengan pemain yang Nama Pemainnya terdiri dari 3–16 karakter berupa huruf Latin, angka, atau garis bawah.",
         "solo_phone_weak": "Ponsel ini terlalu lambat untuk menjadi tuan rumah Dunia bagi teman.",
-        "wake_failed": "Dunia tidak berhasil dibuka. Komputer pemiliknya sepertinya mati atau sedang sibuk. Coba lagi nanti."
+        "wake_failed": "Dunia tidak berhasil dibuka. Komputer pemiliknya sepertinya mati atau sedang sibuk. Coba lagi nanti.",
+        "solo_harmful_mods": "Beberapa Mod di Instalasi ini diblokir karena berbahaya.",
+        "handoff_active": "Dunia ini sedang dialihkan ke anggota lain. Tunggu sampai pengalihan selesai atau batalkan.",
+        "hosting_active": "Dunia ini sedang terbuka. Tutup dulu sebelum mengalihkan peran tuan rumah."
       },
       "import": {
         "open": "Impor Dunia",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "Ruang dihapus",
         "deletedKept": "Dunia telah disimpan sebagai {file} di folder Dunia Terhapus. Untuk memainkannya lagi, ekstrak folder Dunia ke folder saves di Instalasi mana pun, lalu impor Dunia tersebut.",
         "openDeleted": "Buka folder",
-        "done": "Selesai"
+        "done": "Selesai",
+        "handoffTitle": "Alihkan hosting",
+        "handoffHint": "Pindahkan data Dunia dan hak sebagai host ke komputer anggota lain. Kamu tetap menjadi pengelola Ruang, dan Cadangan di komputermu tetap disimpan.",
+        "handoffAction": "Alihkan",
+        "handoffClose": "Tutup Dunia dulu.",
+        "handoffBusy": "Pengalihan hosting sedang berlangsung."
       },
       "activity": {
         "title": "Apa yang Baru",
@@ -5980,18 +6088,65 @@
         "offHint": "Mod dinonaktifkan di Pengaturan. Jika diaktifkan, Mod akan berfungsi saat kamu menjalankan game lagi.",
         "turnedOn": "Mod Launcher aktif. Mulai ulang game untuk mengundang teman.",
         "turnOn": "Aktifkan",
-        "modsTitle": "Teman tak bisa memasang Mod ini",
-        "modsHint": "Mod ini tidak ada di katalog Launcher. Tambahkan lewat tautan di tab Mod, atau hapus dari Instalasi.",
+        "modsTitle": "Mod ini tak bisa dipasang otomatis oleh teman",
+        "modsHint": "Mod ini tidak ada di katalog Launcher. Tambahkan lewat tautan di tab Mod, hapus dari Instalasi, atau tetap buka Dunia jika temanmu sudah punya Mod yang sama.",
         "showFiles": "Lihat berkas",
         "tag": "Dunia pemain tunggal",
         "openWhile": "Terbuka saat {owner} bermain",
         "hostLeft": "Tuan rumah keluar dari Dunia.",
         "phoneLimit": "Maksimal {count, plural, other {# teman}} sekaligus: ponsel menjalankan Dunia dan gamemu bersamaan, jadi lebih panas dan baterainya lebih cepat habis.",
         "phoneWeakTitle": "Ponsel ini tak kuat berbagi Dunia",
-        "phoneWeakHint": "Menjalankan Server dan game bersamaan terlalu lambat di ponsel ini. Sebagai gantinya, temanmu bisa mengundangmu ke Dunia mereka."
+        "phoneWeakHint": "Menjalankan Server dan game bersamaan terlalu lambat di ponsel ini. Sebagai gantinya, temanmu bisa mengundangmu ke Dunia mereka.",
+        "harmfulTitle": "Mod ini diblokir karena berbahaya",
+        "harmfulHint": "Hapus Mod ini dari Instalasi sebelum membuka Dunia untuk teman.",
+        "openAnyway": "Tetap buka"
       },
       "openCount": "Terbuka · {online} dari {max}",
-      "playingCount": "{online} dari {max}"
+      "playingCount": "{online} dari {max}",
+      "unban": "Buka blokir",
+      "unbanConfirm": "Buka blokir {nick}? Dia bisa kembali dengan undangan baru.",
+      "customMods": {
+        "title": "Dunia ini memakai Mod khusus",
+        "hint": "Pilih Instalasi Minecraft {version} milikmu yang sudah punya Mod yang sama dengan milik host.",
+        "pick": "Instalasi untuk dijalankan",
+        "none": "Kamu belum punya Instalasi Minecraft {version} yang siap dipakai. Buat dulu Instalasi dengan Mod yang sama dengan milik host."
+      },
+      "handoff": {
+        "title": "Alihkan Hosting",
+        "intro": "Pilih anggota Ruang yang akan menjalankan Dunia ini di komputernya.",
+        "memberLabel": "Host baru",
+        "noMembers": "Undang setidaknya satu teman ke Ruang dulu.",
+        "details": "Launcher akan membuat Cadangan Dunia kamu dulu, lalu mengirim data simpanan, pengaturan Server, dan Mod langsung ke host baru. Kamu akan menjadi pengelola Ruang, dan host baru perlu menyetujui EULA Minecraft sebelum membuka Dunia. Jangan tutup Fenek sampai transfer selesai.",
+        "stopFirst": "Dunia sedang terbuka. Saat pengalihan dimulai, Dunia akan ditutup dulu untuk semua pemain.",
+        "start": "Mulai Pengalihan",
+        "stopAndStart": "Tutup Dunia dan Alihkan",
+        "starting": "Menyiapkan…",
+        "betterAction": "Alihkan ke {nick}",
+        "sourceTitle": "Mengalihkan hosting ke {nick}",
+        "sourceTitleUnknown": "Mengalihkan hosting",
+        "targetTitle": "{nick} ingin mengalihkan hosting ke kamu",
+        "targetTitleUnknown": "Menerima hosting Dunia ini",
+        "offerMeta": "{size} · {files, plural, other {# file}}",
+        "offerHint": "Terima di komputer ini untuk mengunduh Dunia dan menjadi host-nya. Kamu perlu menyetujui EULA Minecraft sebelum membuka Dunia. Jangan tutup Fenek sampai transfer selesai.",
+        "phoneOnly": "Buka Fenek di komputer untuk menerima Dunia ini dan menjadi host-nya.",
+        "accept": "Terima dan Unduh",
+        "accepting": "Menerima…",
+        "decline": "Tolak",
+        "progress": "{done} dari {total} · {files, number} dari {totalFiles, number}",
+        "doneSource": "Hosting sudah dialihkan. Sekarang kamu menjadi pengelola Ruang, dan Cadangan di komputer kamu tetap disimpan.",
+        "doneTarget": "Sekarang kamu menjadi host Dunia ini. Setujui EULA Minecraft, lalu buka Dunia saat kamu siap.",
+        "failed": "Pengalihan tidak selesai. Dunia masih ada pada pemilik sebelumnya.",
+        "expired": "Tawaran pengalihan kedaluwarsa sebelum diterima.",
+        "phases": {
+          "preparing": "Membuat Cadangan Dunia dan menyiapkan transfer…",
+          "waiting": "Menunggu host baru menerima pengalihan di komputernya…",
+          "sending": "Mengirim file Dunia…",
+          "receiving": "Mengunduh dan memeriksa file Dunia…",
+          "committing": "Mengalihkan kepemilikan Ruang…",
+          "done": "Pengalihan selesai.",
+          "failed": "Pengalihan gagal."
+        }
+      }
     },
     "advancements": {
       "title": "Kemajuan",
@@ -6356,7 +6511,9 @@
         "timelineReview": "Tinjauan moderator",
         "timelineReviewNote": "Biasanya dalam sehari",
         "timelineLive": "Di katalog",
-        "timelineLiveNote": "Pemain akan menemukan Server di katalog"
+        "timelineLiveNote": "Pemain akan menemukan Server di katalog",
+        "addLang": "Tambah bahasa",
+        "done": "Selesai"
       },
       "mine": {
         "title": "Server Saya",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "Bisa digunakan untuk memulihkan Akun jika Anda lupa kata sandi",
       "signOutShared": "Komputer bersama atau sekolah",
       "signOutSharedPhone": "Ponsel orang lain",
-      "signOutSharedHint": "Kami akan melupakan perangkat ini agar tidak ada yang bisa memulihkan Akun Anda dari sini"
+      "signOutSharedHint": "Kami akan melupakan perangkat ini agar tidak ada yang bisa memulihkan Akun Anda dari sini",
+      "totp": "Autentikasi dua faktor",
+      "totpOff": "Nonaktif",
+      "totpOn": "Aktif · {count, plural, other {# kode cadangan tersisa}}",
+      "passkeys": "Kunci akses",
+      "passkeysNone": "Tidak ada",
+      "passkeysCount": "{count, plural, other {# kunci akses}}",
+      "google": "Google",
+      "googleOff": "Belum terhubung",
+      "setUp": "Aktifkan",
+      "manage": "Kelola",
+      "connect": "Hubungkan",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "Jangan tampilkan lagi"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "Tidak dapat terhubung ke cloud: proses masuk ditolak.",
     "The cloud didn’t finish signing you in.": "Layanan cloud tidak menyelesaikan proses masuk kamu.",
     "This build of the launcher can’t connect this cloud.": "Build Launcher ini tidak bisa terhubung ke layanan cloud ini.",
-    "Sync doesn’t know this world.": "Sinkronisasi tidak mengenali Dunia ini."
+    "Sync doesn’t know this world.": "Sinkronisasi tidak mengenali Dunia ini.",
+    "Video languages must be up to 8 unique known language tags.": "Pilih maksimal 8 bahasa video yang berbeda dan dikenali.",
+    "A world’s view distance must be between 4 and 16 chunks.": "Jarak pandang Dunia harus antara 4 dan 16 chunk.",
+    "Choose one of your installations with the host’s mods to join this world.": "Pilih salah satu Instalasi kamu yang berisi Mod milik host untuk masuk ke Dunia ini.",
+    "Choose one of your own installations.": "Pilih salah satu Instalasi kamu sendiri.",
+    "Finish installing that installation before playing.": "Selesaikan pemasangan Instalasi itu sebelum bermain.",
+    "Simulation distance must be between 4 and 12 chunks.": "Jarak simulasi harus antara 4 dan 12 chunk.",
+    "That installation uses a different Minecraft version than the world.": "Versi Minecraft di Instalasi itu berbeda dari versi Dunia ini.",
+    "A downloaded world file is incomplete.": "File Dunia yang diunduh tidak lengkap.",
+    "A downloaded world file is missing.": "Salah satu file Dunia yang diunduh hilang.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "Tidak dapat terhubung ke host saat ini. Pastikan kedua Launcher terbuka.",
+    "Couldn’t prepare the list of files for handing off the world.": "Tidak dapat menyiapkan daftar file untuk menyerahkan Dunia.",
+    "Couldn’t save the world files on this computer.": "Tidak dapat menyimpan file Dunia di komputer ini.",
+    "Couldn’t save the world.": "Tidak dapat menyimpan Dunia.",
+    "Host handoff isn’t available on a phone.": "Hosting tidak bisa dialihkan di ponsel.",
+    "Invalid host handoff endpoint.": "Alamat pengalihan hosting tidak valid.",
+    "Only worlds hosted by the launcher can be handed off.": "Hosting hanya bisa dialihkan untuk Dunia yang dijalankan lewat Launcher.",
+    "Reading the world folder": "Membaca folder Dunia",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Koneksi ke host terputus saat transfer Dunia. Klik “Terima dan unduh” lagi untuk melanjutkan.",
+    "The current host didn’t recognize this transfer.": "Host saat ini tidak mengenali transfer ini.",
+    "The current host refused the world handoff.": "Host saat ini menolak transfer Dunia.",
+    "The transferred world files failed verification.": "File Dunia yang ditransfer gagal dalam pemeriksaan keutuhan.",
+    "The world handoff contains an invalid file entry.": "Transfer Dunia berisi entri file yang tidak valid.",
+    "The world handoff manifest does not match what the room promised.": "Daftar file transfer Dunia tidak sesuai dengan yang dijanjikan Ruang.",
+    "The world handoff size does not match its files.": "Ukuran transfer Dunia tidak sesuai dengan ukuran file di dalamnya.",
+    "The world handoff was cancelled.": "Transfer Dunia dibatalkan.",
+    "This world handoff uses an unsupported format.": "Transfer Dunia ini menggunakan format yang tidak didukung."
   }
 }

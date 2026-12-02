@@ -2969,7 +2969,7 @@ fn apply_feed_patch(
     feed: &mut crate::storage::models::FeedSettings,
     patch: dto::FeedSettingsPatch,
 ) -> LauncherResult<()> {
-    use crate::storage::models::{FeedBlock, FeedSettings};
+    use crate::storage::models::{FeedBlock, FeedSettings, MAX_VIDEO_LANGUAGES};
     if let Some(hidden) = &patch.hidden {
         let set = FeedSettings::hidden_set(hidden.iter().copied());
         if hidden.len() > FeedBlock::ALL.len() || set.len() != hidden.len() {
@@ -2978,14 +2978,29 @@ fn apply_feed_patch(
             ));
         }
     }
+    if let Some(languages) = &patch.video_languages {
+        let cleaned = FeedSettings::video_languages_set(languages.iter().map(String::as_str));
+        if languages.len() > MAX_VIDEO_LANGUAGES || cleaned.len() != languages.len() {
+            return Err(LauncherError::invalid_input(
+                "Video languages must be up to 8 unique known language tags.",
+            ));
+        }
+    }
     if let Some(on) = patch.enabled {
         feed.enabled = on;
+    }
+    if let Some(start_tab) = patch.start_tab {
+        feed.start_tab = start_tab;
+    }
+    if let Some(last_tab) = patch.last_tab {
+        feed.last_tab = last_tab;
     }
     if let Some(on) = patch.snapshots {
         feed.snapshots = on;
     }
-    if let Some(language) = patch.video_language {
-        feed.video_language = language;
+    if let Some(languages) = patch.video_languages {
+        feed.video_languages =
+            FeedSettings::video_languages_set(languages.iter().map(String::as_str));
     }
     if let Some(on) = patch.shorts {
         feed.shorts = on;
@@ -3022,6 +3037,21 @@ fn apply_feed_patch(
     }
     if let Some(on) = patch.week {
         feed.week = on;
+    }
+    if let Some(on) = patch.for_you_resume {
+        feed.for_you_resume = on;
+    }
+    if let Some(on) = patch.for_you_mods {
+        feed.for_you_mods = on;
+    }
+    if let Some(on) = patch.for_you_servers {
+        feed.for_you_servers = on;
+    }
+    if let Some(on) = patch.for_you_channels {
+        feed.for_you_channels = on;
+    }
+    if let Some(on) = patch.for_you_tip {
+        feed.for_you_tip = on;
     }
     Ok(())
 }

@@ -1,31 +1,35 @@
 package to.fenek.launcher.stay
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import to.fenek.launcher.R
 
 // The foreground service that keeps the launcher's process while it is out of sight
 // (StayPlugin.kt). It does no work of its own: the core's connections, the game's
-// supervision and the world's tunnel go on in the same process because it stays. Its
-// notification says why, opens the launcher, and makes no sound.
+// supervision, active voice calls and the world's tunnel go on in the same process because
+// it stays. Its notification says why, opens the launcher, and makes no sound.
 class StayService : Service() {
   override fun onBind(intent: Intent?): IBinder? = null
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
     val line = intent?.getStringExtra(EXTRA_LINE)
     val channel = intent?.getStringExtra(EXTRA_CHANNEL).orEmpty()
+    val microphone = intent?.getBooleanExtra(EXTRA_MICROPHONE, false) == true
     // Started without the core's words (never by the app itself): Android still wants the
     // notification shown before the service may end.
-    startForeground(note(line.orEmpty(), channel))
+    startForeground(note(line.orEmpty(), channel), line != null && microphone)
     if (line == null) {
       ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
       stopSelf(startId)
@@ -34,9 +38,20 @@ class StayService : Service() {
     return START_NOT_STICKY
   }
 
-  private fun startForeground(note: Notification) {
-    val type = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
-    ServiceCompat.startForeground(this, NOTE_ID, note, type)
+  private fun startForeground(note: Notification, microphone: Boolean) {
+    val mic =
+      microphone &&
+        Build.VERSION.SDK_INT >= 30 &&
+        ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
+          PackageManager.PERMISSION_GRANTED
+    val base = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
+    val type = if (mic) base or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else base
+    try {
+      ServiceCompat.startForeground(this, NOTE_ID, note, type)
+    } catch (e: SecurityException) {
+      if (!mic) throw e
+      ServiceCompat.startForeground(this, NOTE_ID, note, base)
+    }
   }
 
   private fun note(line: String, channel: String): Notification {
@@ -76,6 +91,7 @@ class StayService : Service() {
   companion object {
     const val EXTRA_LINE = "line"
     const val EXTRA_CHANNEL = "channel"
+    const val EXTRA_MICROPHONE = "microphone"
     private const val CHANNEL = "stay"
     private const val NOTE_ID = 7302
   }

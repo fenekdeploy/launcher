@@ -2155,8 +2155,14 @@ impl LaunchService {
             launch.lwjgl2 = super::phone::lwjgl2(&plan.libraries);
             launch.applet = super::phone::applet(&plan.main_class, &plan.game_arguments);
             let mut launch = launch.on_java(&java, &root.runtimes_dir())?;
-            let language = self.host.app_state().settings().language;
+            let settings = self.host.app_state().settings();
+            let language = settings.language;
             launch.touch = Box::new(super::phone::TouchWords::for_language(language.as_str()));
+            launch.dark = match settings.theme {
+                crate::storage::models::Theme::Dark => Some(true),
+                crate::storage::models::Theme::Light => Some(false),
+                crate::storage::models::Theme::System => None,
+            };
             launch.hosts = crate::worlds::solo::guest_limit(self.host.app_state()) > 0;
             launch.resolution = phone_resolution;
             // What the game screen shows while the game starts: the installation's name,
@@ -2848,11 +2854,11 @@ impl LaunchService {
             // A probe's crash is the crash searched for, already counted.
             if let Some(d) = diagnosis.as_ref().filter(|_| !probe) {
                 if cfg!(target_os = "android") {
-                    crate::stats::event(
-                        state,
-                        crate::stats::Area::PhoneCrash,
-                        super::phone::gpu_word(),
-                    );
+                    let gpu = super::phone::gpu_word();
+                    crate::stats::event(state, crate::stats::Area::PhoneCrash, gpu);
+                    if let Some(word) = super::crash::phone_mod_crash_word(d, gpu) {
+                        crate::stats::event(state, crate::stats::Area::PhoneModCrash, &word);
+                    }
                 }
                 let instance = state.instance(instance_id);
                 let loader = instance.as_ref().and_then(|i| i.loader.clone());

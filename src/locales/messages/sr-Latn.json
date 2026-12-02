@@ -669,6 +669,42 @@
         "hide": "Sakrij",
         "site": "Otvara {domain} u pregledaču",
         "video": "Pogledaj video"
+      },
+      "forYou": {
+        "configure": "Prilagodite „Za vas“",
+        "hide": "Sakrij",
+        "resumeTitle": "Nastavite igru",
+        "resumeLine": "Vaše nedavne instalacije",
+        "resumePlay": "Igraj",
+        "resumeMods": "Modovi",
+        "resumeAll": "Sve instalacije",
+        "resumeTurnOff": "Ne prikazuj nedavne instalacije",
+        "modsTitle": "Modovi za {loader} {version}",
+        "modsLine": "Izabrano za „{name}“",
+        "packsTitle": "Popularni modpakovi",
+        "packsLine": "Spremni za instaliranje i igru",
+        "modsOpen": "Otvori",
+        "modsMore": "Još za {version}",
+        "modsCatalog": "Otvori katalog modova",
+        "modsTurnOff": "Ne prikazuj preporuke modova",
+        "serversTitle": "Serveri za {version}",
+        "serversLine": "Pridružite se uz „{name}“",
+        "serversAllTitle": "Aktivni serveri",
+        "serversAllLine": "Igrači su trenutno na mreži",
+        "serversOpen": "Otvori",
+        "serversMore": "Svi serveri",
+        "serversTurnOff": "Ne prikazuj servere u „Za vas“",
+        "recentShotsTitle": "Nedavne slike: {count, number}",
+        "recentShotsLine": "U poslednjih 14 dana",
+        "recentShotsOpen": "Otvori slike",
+        "channelsEmptyTitle": "Vaši YouTube i Twitch kanali",
+        "channelsEmptyLine": "Dodajte omiljene autore ili označite kanale zvezdicom ★ u vestima — njihovi novi video-snimci i prenosi uživo pojaviće se ovde.",
+        "channelsOpenSettings": "Podesi kanale",
+        "channelsTurnOff": "Ne prikazuj vaše kanale u „Za vas“",
+        "newVersionTitle": "Izašao je Minecraft {version}",
+        "newVersionLine": "Noviji od vaših trenutnih instalacija",
+        "newVersionInstall": "Instaliraj",
+        "tipTurnOff": "Ne prikazuj savete dana"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "Napravi nalog",
       "launcherWaiting": "Dovrši prijavu u prozoru koji se otvorio.",
       "launcherNick": "Nadimak",
-      "launcherEmailConfirmed": "Imejl je potvrđen",
       "launcherEmailNotConfirmed": "Imejl još nije potvrđen",
       "launcherResend": "Ponovo pošalji imejl",
       "launcherResent": "Poslali smo novu imejl poruku.",
@@ -782,9 +817,6 @@
       "defaultNote": "Instalacije bez svog igrača pokreću se sa označenim igračem. Trenutno je to {name}.",
       "defaultNoneNote": "Nijedan igrač nije označen, pa se instalacije bez svog igrača neće pokrenuti dok nekog ne označiš.",
       "rowActions": "Još radnji: {name}",
-      "checkAccess": "Proveri pristup",
-      "checkAccessHint": "Pristup se ionako proverava pri svakom pokretanju",
-      "accountSkinHint": "Izgled za Microsoft nalog menja se na sajtu Minecrafta",
       "removeFromLauncher": "Ukloni iz Launchera",
       "removeName": "Ukloni ime",
       "removeQuestion": "Ukloniti {name} iz Launchera?",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft nije dozvolio ovu radnju za tvoj nalog. Ako je nalog dečji, zamoli odraslu osobu da to dozvoli u porodičnim podešavanjima.",
           "server": "Minecraft servisi imaju problem. Pokušaj kasnije."
         }
-      }
+      },
+      "changeSkin": "Promeni izgled"
     },
     "phoneSignIn": {
       "title": "Prijava preko telefona",
@@ -2933,6 +2966,11 @@
         "place": "{dimension}, {position}",
         "seen": "Jasno",
         "off": "Isključi"
+      },
+      "phoneModNative": {
+        "title": "Mod nije kompatibilan sa Androidom",
+        "cause": "{modId, select, none {Mod} other {Mod {modId}}} je pokušao da učita biblioteku za Linux na računaru ({module}, potrebna je {library}), koje nema na Androidu.",
+        "fix": "Isključite ili uklonite ovaj mod — samo njegov autor može da doda podršku za Android."
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "hiddenChannels": "Ne prikazuju se",
       "hiddenChannelsHint": "Snimci i strimovi ovih kanala ne pojavljuju se u vestima.",
       "noMarks": "Još nema ničega.",
-      "removeMark": "Ukloni {name}"
+      "removeMark": "Ukloni {name}",
+      "startTab": "Podrazumevana kartica vesti",
+      "startTabHint": "Otvara se svaki put kada uđeš u „Vesti”. Ako je izabrana kartica skrivena, otvoriće se „Sve”.",
+      "startTabs": {
+        "all": "Sve",
+        "mine": "Za vas",
+        "versions": "Verzije",
+        "news": "Novosti",
+        "videos": "Video-snimci",
+        "shorts": "Shorts",
+        "streams": "Strimovi",
+        "last": "Poslednja otvorena"
+      },
+      "forYouTitle": "Kartica „Za vas”",
+      "forYouHint": "Izaberite koje će se lične kartice prikazivati u „Za vas”. Svaku karticu možete i da sakrijete preko menija ⋯.",
+      "forYouResume": "Nastavi igru",
+      "forYouResumeHint": "Brzo pokretanje 1–2 instalacije koje si poslednje igrao, uz pregled vremena igranja.",
+      "forYouMods": "Modovi i modpakovi za vaše instalacije",
+      "forYouModsHint": "Izbor kompatibilnih modova, šejdera i modpakova za vašu verziju igre i učitavač modova.",
+      "forYouServers": "Serveri za vašu verziju",
+      "forYouServersHint": "Aktivni serveri iz kataloga koji odgovaraju vašoj izabranoj instalaciji.",
+      "forYouChannels": "Vaši kanali i strimovi",
+      "forYouChannelsHint": "Novi snimci i strimovi uživo sa omiljenih i dodatih YouTube i Twitch kanala.",
+      "forYouTip": "Savet dana",
+      "forYouTipHint": "Kratak dnevni savet o funkcijama Launchera i prečicama na tastaturi.",
+      "videoLanguagesTitle": "Jezici snimaka i strimova",
+      "videoLanguagesHint": "Izaberite jedan ili više jezika (najviše {max, number}) ili ostavite jezik interfejsa.",
+      "videoLangInterface": "Jezik interfejsa ({language})",
+      "videoLangCustom": "Izabrani jezici ({count, number})",
+      "videoLangSearch": "Pretraži jezike ({count, number})",
+      "videoLangEmpty": "Nijedan jezik nije izabran — koristi se jezik interfejsa ({language}).",
+      "videoLangLimit": "Izabran je maksimalan broj jezika: {max, number}. Uklonite jedan da dodate drugi.",
+      "videoLangRemove": "Ukloni {name}",
+      "videoLangInterfaceNote": "Snimci i strimovi se automatski biraju prema jeziku interfejsa ({language})."
     },
     "privacy": {
       "stats": "Anonimna statistika",
@@ -4120,7 +4191,8 @@
         "before_mods": "Pre ažuriranja modova",
         "before_nick_move": "Pre prelaska na drugi nadimak",
         "before_phone_world": "Pre dodavanja sveta s telefona",
-        "before_sync": "Pre dodavanja sveta s drugog uređaja"
+        "before_sync": "Pre dodavanja sveta s drugog uređaja",
+        "before_handoff": "Pre predaje hostovanja"
       },
       "size": "{files, plural, one {# fajl} few {# fajla} other {# fajlova}} · {total} · novo: {added}",
       "restore": "Vrati",
@@ -4505,7 +4577,30 @@
         "reviewTableChange": "Razlika",
         "reviewEnglish": "Naš pregled je za sada na engleskom.",
         "reviewContents": "Sadržaj",
-        "reviewThingsPlain": "sivi redovi prikazuju igru bez modova, radi poređenja"
+        "reviewThingsPlain": "sivi redovi prikazuju igru bez modova, radi poređenja",
+        "phoneFail": "Ne radi na telefonu",
+        "phoneFailPartial": "Problemi na nekim telefonima",
+        "phoneFailCheck": "{day}: {game}, {loader} {loaderVersion}, pokretanje nije uspelo na {failed} od {phones, plural, one {# telefona} few {# telefona} other {# telefona}} ({reason})",
+        "phoneFailHere": "Ova verzija se nije pokrenula na našim testnim telefonima ({reason}). Ipak možete da probate da je instalirate ili da izaberete drugu verziju.",
+        "phoneFailPartialHere": "Ova verzija nije mogla da se pokrene na nekim testnim telefonima ({reason}) i možda neće raditi na ovom uređaju.",
+        "phoneFailReasons": {
+          "glibc": "biblioteka za Linux na računaru",
+          "unsatisfied_link": "nekompatibilna nativna biblioteka",
+          "gl_unsupported": "nepodržan grafički API",
+          "mixin_crash": "greška pri učitavanju miksina",
+          "oom": "nedovoljno memorije",
+          "native_crash": "pad nativnog koda",
+          "timeout": "zastoj pri pokretanju",
+          "other": "pad pri pokretanju"
+        },
+        "phoneRisk": "Možda ne radi na telefonu",
+        "phoneRiskFact": "Možda se neće pokrenuti na telefonu: koristi {reasons}.",
+        "phoneRiskHint": "Otkriveno automatskom proverom datoteke; još nije testirano na telefonu.",
+        "phoneRiskHere": "Ova verzija koristi funkcije za računar ({reasons}) i možda neće raditi na ovom telefonu. Još nije testirana na telefonu.",
+        "phoneRiskReasons": {
+          "vulkan_only": "Vulkan za prikaz grafike",
+          "desktop_gui": "prozore za računar"
+        }
       },
       "add": {
         "title": "Dodaj {title} u {name}",
@@ -5612,7 +5707,12 @@
         "keptHint": "Svet se čuva na ovom računaru. Prijatelji mogu da mu se pridruže dok je otvoren u ovom Launcheru.",
         "moreSettings": "Još podešavanja",
         "modsNote": "Svet koristi modove iz ove instalacije i njihova podešavanja.",
-        "specialNote": "Posebne verzije su neobična izdanja Minecrafta, poput onih za prvi april. Prijateljima je potrebna potpuno ista verzija."
+        "specialNote": "Posebne verzije su neobična izdanja Minecrafta, poput onih za prvi april. Prijateljima je potrebna potpuno ista verzija.",
+        "maxPlayersHigh": "Više od 10 igrača znatno povećava opterećenje procesora i memorije vašeg računara.",
+        "viewDistance": "Daljina iscrtavanja",
+        "simulationDistance": "Daljina simulacije",
+        "chunks": "{count, plural, one {# čank} few {# čanka} other {# čankova}}",
+        "allowFlight": "Dozvoli letenje (preporučeno uz modove)"
       },
       "code": {
         "label": "Kod ili link pozivnice",
@@ -5657,7 +5757,10 @@
         "solo_guest_stayed": "Prijatelj uklonjen sa liste je još u svetu, pa je svet zatvoren za prijatelje.",
         "solo_host_nick": "Prijatelji mogu da se pridruže samo igraču čiji nadimak ima od 3 do 16 engleskih slova, cifara ili donjih crta (_).",
         "solo_phone_weak": "Ovaj telefon je prespor da bude domaćin sveta za prijatelje.",
-        "wake_failed": "Svet se nije otvorio. Izgleda da je računar vlasnika isključen ili zauzet. Pokušaj kasnije."
+        "wake_failed": "Svet se nije otvorio. Izgleda da je računar vlasnika isključen ili zauzet. Pokušaj kasnije.",
+        "solo_harmful_mods": "Neki modovi u ovoj instalaciji su blokirani jer su štetni.",
+        "handoff_active": "Ovaj svet se trenutno prenosi drugom članu. Sačekajte da se prenos završi ili ga otkažite.",
+        "hosting_active": "Svet je trenutno otvoren. Zatvorite ga pre nego što prepustite ulogu domaćina."
       },
       "import": {
         "open": "Uvezi svet",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "Soba je obrisana",
         "deletedKept": "Svet je sačuvan kao {file} u fascikli „Obrisani svetovi“. Da ponovo igraš u njemu, raspakuj fasciklu sveta u fasciklu saves bilo koje instalacije i uvezi svet.",
         "openDeleted": "Otvori fasciklu",
-        "done": "Gotovo"
+        "done": "Gotovo",
+        "handoffTitle": "Predaj hostovanje",
+        "handoffHint": "Prenesite sačuvani svet i prava domaćina drugom članu koji koristi računar. Ostajete u sobi kao upravnik, a lokalna rezerva se čuva.",
+        "handoffAction": "Predaj",
+        "handoffClose": "Prvo zatvorite svet.",
+        "handoffBusy": "Predaja hostovanja je već u toku."
       },
       "activity": {
         "title": "Šta je novo",
@@ -5980,18 +6088,65 @@
         "offHint": "Mod je isključen u Podešavanjima. Uključi ga i radiće od sledećeg pokretanja igre.",
         "turnedOn": "Mod Launchera je uključen. Ponovo pokreni igru da bi pozvao prijatelje.",
         "turnOn": "Uključi",
-        "modsTitle": "Prijatelji ne mogu da instaliraju ove modove",
-        "modsHint": "Ovih modova nema u katalogu Launchera. Dodaj ih preko linka na kartici „Modovi“ ili ih ukloni iz instalacije.",
+        "modsTitle": "Ovi modovi se ne instaliraju automatski kod prijatelja",
+        "modsHint": "Ovih modova nema u katalogu Launchera. Dodajte ih preko linka na kartici „Modovi“, uklonite ih iz instalacije ili ipak otvorite svet ako prijatelji već imaju iste modove.",
         "showFiles": "Prikaži datoteke",
         "tag": "Svet za jednog igrača",
         "openWhile": "Otvoren dok {owner} igra",
         "hostLeft": "Domaćin je izašao iz sveta.",
         "phoneLimit": "Do {count, plural, one {# prijatelja} few {# prijatelja} other {# prijatelja}} istovremeno: telefon pokreće i svet i tvoju igru, pa se više zagreva i baterija se brže prazni.",
         "phoneWeakTitle": "Ovaj telefon ne može da pokrene svet za prijatelje",
-        "phoneWeakHint": "Server i igra zajedno rade presporo na ovom telefonu. Umesto toga, prijatelji mogu da te pozovu u svoj svet."
+        "phoneWeakHint": "Server i igra zajedno rade presporo na ovom telefonu. Umesto toga, prijatelji mogu da te pozovu u svoj svet.",
+        "harmfulTitle": "Ovi modovi su blokirani jer su štetni",
+        "harmfulHint": "Uklonite ih iz instalacije pre nego što otvorite svet za prijatelje.",
+        "openAnyway": "Ipak otvorite"
       },
       "openCount": "Otvoren · {online} od {max}",
-      "playingCount": "{online} od {max}"
+      "playingCount": "{online} od {max}",
+      "unban": "Odblokiraj",
+      "unbanConfirm": "Da li želiš da odblokiraš igrača {nick}? Povratak će biti moguć uz novi poziv.",
+      "customMods": {
+        "title": "Ovaj svet koristi dodatne modove",
+        "hint": "Izaberite svoju instalaciju Minecraft {version} koja ima iste modove kao i domaćin.",
+        "pick": "Instalacija za pokretanje",
+        "none": "Još nemate spremnu instalaciju Minecraft {version}. Prvo je napravite sa modovima domaćina."
+      },
+      "handoff": {
+        "title": "Predaja hostinga",
+        "intro": "Izaberite člana sobe koji će pokretati ovaj svet na svom računaru.",
+        "memberLabel": "Novi domaćin",
+        "noMembers": "Prvo pozovite bar jednog prijatelja u sobu.",
+        "details": "Launcher će prvo napraviti rezervu sveta, a zatim poslati sačuvani svet, podešavanja servera i modove direktno novom domaćinu. Vi ćete postati upravnik sobe, a novi domaćin će morati da prihvati Minecraft EULA ugovor pre otvaranja sveta. Ne zatvarajte Fenek dok se prenos ne završi.",
+        "stopFirst": "Svet je trenutno otvoren. Pre početka prenosa biće zatvoren za sve igrače.",
+        "start": "Započni predaju",
+        "stopAndStart": "Zatvori svet i predaj",
+        "starting": "Priprema…",
+        "betterAction": "Predaj igraču {nick}",
+        "sourceTitle": "Predaja hostinga igraču {nick}",
+        "sourceTitleUnknown": "Predaja hostinga",
+        "targetTitle": "{nick} želi da vam preda hosting",
+        "targetTitleUnknown": "Preuzimanje hostinga ovog sveta",
+        "offerMeta": "{size} · {files, plural, one {# datoteka} few {# datoteke} other {# datoteka}}",
+        "offerHint": "Prihvatite na ovom računaru da biste preuzeli svet i postali njegov domaćin. Pre prvog otvaranja moraćete da prihvatite Minecraft EULA ugovor. Ne zatvarajte Fenek dok se prenos ne završi.",
+        "phoneOnly": "Otvorite Fenek na računaru da biste prihvatili ovaj svet i pokretali ga.",
+        "accept": "Prihvati i preuzmi",
+        "accepting": "Prihvatanje…",
+        "decline": "Odbij",
+        "progress": "{done} od {total} · {files, number} od {totalFiles, number}",
+        "doneSource": "Hosting je predat. Sada ste upravnik sobe, a lokalna rezerva je sačuvana.",
+        "doneTarget": "Sada ste domaćin ovog sveta. Prihvatite Minecraft EULA ugovor i otvorite svet kada budete spremni.",
+        "failed": "Predaja nije dovršena. Svet je i dalje kod dosadašnjeg vlasnika.",
+        "expired": "Ponuda za predaju je istekla pre nego što je prihvaćena.",
+        "phases": {
+          "preparing": "Pravimo rezervu sveta i pripremamo prenos…",
+          "waiting": "Čekamo da novi domaćin prihvati predaju na svom računaru…",
+          "sending": "Šaljemo datoteke sveta…",
+          "receiving": "Preuzimamo i proveravamo datoteke sveta…",
+          "committing": "Prenosimo vlasništvo nad sobom…",
+          "done": "Predaja je završena.",
+          "failed": "Predaja nije uspela."
+        }
+      }
     },
     "advancements": {
       "title": "Napreci",
@@ -6356,7 +6511,9 @@
         "timelineReview": "Provera moderatora",
         "timelineReviewNote": "Obično u roku od jednog dana",
         "timelineLive": "U katalogu",
-        "timelineLiveNote": "Igrači će pronaći server u katalogu"
+        "timelineLiveNote": "Igrači će pronaći server u katalogu",
+        "addLang": "Dodaj jezik",
+        "done": "Gotovo"
       },
       "mine": {
         "title": "Moji serveri",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "Sa njega možete da vratite nalog ako zaboravite lozinku",
       "signOutShared": "Školski ili zajednički",
       "signOutSharedPhone": "Tuđi telefon",
-      "signOutSharedHint": "Zaboravićemo ovaj uređaj, pa sa njega niko neće moći da vrati vaš nalog"
+      "signOutSharedHint": "Zaboravićemo ovaj uređaj, pa sa njega niko neće moći da vrati vaš nalog",
+      "totp": "Dvofaktorska zaštita",
+      "totpOff": "Isključena",
+      "totpOn": "Uključena · {count, plural, one {Preostao je # rezervni kod} few {Preostala su # rezervna koda} other {Preostalo je # rezervnih kodova}}",
+      "passkeys": "Pristupni ključevi",
+      "passkeysNone": "Nema",
+      "passkeysCount": "{count, plural, one {# pristupni ključ} few {# pristupna ključa} other {# pristupnih ključeva}}",
+      "google": "Google",
+      "googleOff": "Nije povezan",
+      "setUp": "Uključi",
+      "manage": "Podesi",
+      "connect": "Poveži",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "Ne prikazuj ponovo"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "Nije moguće povezati oblak: prijava je odbijena.",
     "The cloud didn’t finish signing you in.": "Prijava u oblak nije dovršena.",
     "This build of the launcher can’t connect this cloud.": "Ova verzija Launchera ne može da poveže ovaj oblak.",
-    "Sync doesn’t know this world.": "Sinhronizacija ne prepoznaje ovaj svet."
+    "Sync doesn’t know this world.": "Sinhronizacija ne prepoznaje ovaj svet.",
+    "Video languages must be up to 8 unique known language tags.": "Možeš da izabereš najviše 8 različitih podržanih jezika videa.",
+    "A world’s view distance must be between 4 and 16 chunks.": "Daljina iscrtavanja sveta mora da bude od 4 do 16 čankova.",
+    "Choose one of your installations with the host’s mods to join this world.": "Izaberite jednu od svojih instalacija sa modovima domaćina da uđete u ovaj svet.",
+    "Choose one of your own installations.": "Izaberite jednu od svojih instalacija.",
+    "Finish installing that installation before playing.": "Dovršite preuzimanje ove instalacije pre pokretanja.",
+    "Simulation distance must be between 4 and 12 chunks.": "Udaljenost simulacije mora biti između 4 i 12 čankova.",
+    "That installation uses a different Minecraft version than the world.": "Ta instalacija koristi drugačiju verziju Minecrafta od one koju koristi svet.",
+    "A downloaded world file is incomplete.": "Preuzeta datoteka sveta nije potpuna.",
+    "A downloaded world file is missing.": "Nedostaje jedna od preuzetih datoteka sveta.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "Nije moguće povezati se sa trenutnim domaćinom. Proverite da li su oba Launcher-a otvorena.",
+    "Couldn’t prepare the list of files for handing off the world.": "Nije moguće pripremiti listu datoteka za predaju sveta.",
+    "Couldn’t save the world files on this computer.": "Nije moguće sačuvati datoteke sveta na ovom računaru.",
+    "Couldn’t save the world.": "Nije moguće sačuvati svet.",
+    "Host handoff isn’t available on a phone.": "Prebacivanje domaćina nije dostupno na telefonu.",
+    "Invalid host handoff endpoint.": "Neispravna adresa za prenos hostovanja.",
+    "Only worlds hosted by the launcher can be handed off.": "Hostovanje se može preneti samo za svetove pokrenute preko Launchera.",
+    "Reading the world folder": "Čitanje fascikle sveta",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Veza sa domaćinom je prekinuta tokom prenosa sveta. Ponovo kliknite na „Prihvati i preuzmi“ da biste nastavili.",
+    "The current host didn’t recognize this transfer.": "Trenutni domaćin nije prepoznao ovaj prenos.",
+    "The current host refused the world handoff.": "Trenutni domaćin je odbio prenos sveta.",
+    "The transferred world files failed verification.": "Prenete datoteke sveta nisu prošle proveru ispravnosti.",
+    "The world handoff contains an invalid file entry.": "Spisak datoteka za prenos sveta sadrži neispravnu stavku.",
+    "The world handoff manifest does not match what the room promised.": "Spisak datoteka za prenos ne odgovara spisku koji je soba najavila.",
+    "The world handoff size does not match its files.": "Veličina prenosa sveta ne odgovara veličini njegovih datoteka.",
+    "The world handoff was cancelled.": "Prenos sveta je otkazan.",
+    "This world handoff uses an unsupported format.": "Ovaj prenos sveta koristi nepodržan format."
   }
 }

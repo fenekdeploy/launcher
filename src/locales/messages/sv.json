@@ -669,6 +669,42 @@
         "hide": "Dölj",
         "site": "Öppnar {domain} i din webbläsare",
         "video": "Se videon"
+      },
+      "forYou": {
+        "configure": "Anpassa ”För dig”",
+        "hide": "Dölj",
+        "resumeTitle": "Fortsätt spela",
+        "resumeLine": "Dina senaste installationer",
+        "resumePlay": "Spela",
+        "resumeMods": "Moddar",
+        "resumeAll": "Alla installationer",
+        "resumeTurnOff": "Visa inte senaste installationer",
+        "modsTitle": "Moddar för {loader} {version}",
+        "modsLine": "Utvalda för ”{name}”",
+        "packsTitle": "Populära modpaket",
+        "packsLine": "Bara att installera och spela",
+        "modsOpen": "Öppna",
+        "modsMore": "Fler för {version}",
+        "modsCatalog": "Öppna modkatalogen",
+        "modsTurnOff": "Visa inte modtips",
+        "serversTitle": "Servrar för {version}",
+        "serversLine": "Spela med ”{name}”",
+        "serversAllTitle": "Aktiva servrar",
+        "serversAllLine": "Med spelare online just nu",
+        "serversOpen": "Öppna",
+        "serversMore": "Alla servrar",
+        "serversTurnOff": "Visa inte servrar i ”För dig”",
+        "recentShotsTitle": "Senaste skärmdumparna: {count, number}",
+        "recentShotsLine": "De senaste 14 dagarna",
+        "recentShotsOpen": "Öppna skärmdumpar",
+        "channelsEmptyTitle": "Dina YouTube- och Twitch-kanaler",
+        "channelsEmptyLine": "Lägg till dina favoritkreatörer eller markera kanaler med ★ i flödet, så visas deras nya videor och livesändningar här.",
+        "channelsOpenSettings": "Hantera kanaler",
+        "channelsTurnOff": "Visa inte dina kanaler i ”För dig”",
+        "newVersionTitle": "Minecraft {version} är här",
+        "newVersionLine": "Nyare än dina nuvarande installationer",
+        "newVersionInstall": "Installera",
+        "tipTurnOff": "Visa inte dagens tips"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "Skapa konto",
       "launcherWaiting": "Slutför inloggningen i fönstret som öppnades.",
       "launcherNick": "Spelarnamn",
-      "launcherEmailConfirmed": "E-postadressen är bekräftad",
       "launcherEmailNotConfirmed": "E-postadressen är inte bekräftad än",
       "launcherResend": "Skicka mejlet igen",
       "launcherResent": "Vi har skickat ett nytt mejl.",
@@ -782,9 +817,6 @@
       "defaultNote": "Installationer utan egen spelare startar som den markerade spelaren, just nu {name}.",
       "defaultNoneNote": "Ingen spelare är markerad. Installationer utan egen spelare kan inte starta förrän du markerar en.",
       "rowActions": "Fler åtgärder: {name}",
-      "checkAccess": "Kolla åtkomst",
-      "checkAccessHint": "Åtkomsten kontrolleras ändå varje gång du startar spelet",
-      "accountSkinHint": "Byt utseende för Microsoft-konton på Minecrafts webbplats",
       "removeFromLauncher": "Ta bort från Launcher",
       "removeName": "Ta bort namn",
       "removeQuestion": "Ta bort {name} från Launcher?",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft tillät inte detta för ditt konto. Om det är ett barnkonto kan du be en vuxen att tillåta det i familjeinställningarna.",
           "server": "Minecrafts tjänster har problem. Försök igen senare."
         }
-      }
+      },
+      "changeSkin": "Byt utseende"
     },
     "phoneSignIn": {
       "title": "Logga in via mobilen",
@@ -2933,6 +2966,11 @@
         "place": "{dimension}, {position}",
         "seen": "Okej",
         "off": "Stäng av"
+      },
+      "phoneModNative": {
+        "title": "En mod fungerar inte på Android",
+        "cause": "{modId, select, none {En mod} other {Modden {modId}}} försökte läsa in ett bibliotek för Linux på datorer ({module}, kräver {library}) som inte finns på Android.",
+        "fix": "Stäng av eller ta bort modden – bara den som har skapat den kan lägga till stöd för Android."
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "hiddenChannels": "Visas inte",
       "hiddenChannelsHint": "Videor och livesändningar från de här kanalerna visas inte i flödet.",
       "noMarks": "Inga än.",
-      "removeMark": "Ta bort {name}"
+      "removeMark": "Ta bort {name}",
+      "startTab": "Standardflik i flödet",
+      "startTabHint": "Öppnas varje gång du går till Flöde. Om fliken är dold öppnas ”Allt” i stället.",
+      "startTabs": {
+        "all": "Allt",
+        "mine": "För dig",
+        "versions": "Versioner",
+        "news": "Nyheter",
+        "videos": "Videor",
+        "shorts": "Shorts",
+        "streams": "Livesändningar",
+        "last": "Senast öppnade"
+      },
+      "forYouTitle": "Fliken ”För dig”",
+      "forYouHint": "Välj vilka personliga kort som visas i ”För dig”. Du kan också dölja kort via deras ⋯-meny.",
+      "forYouResume": "Fortsätt spela",
+      "forYouResumeHint": "Snabbstart för de 1–2 installationer du spelat senast, med statistik över speltiden.",
+      "forYouMods": "Moddar och modpaket för dina installationer",
+      "forYouModsHint": "Kompatibla moddar, shaders och modpaket för din spelversion och modladdare.",
+      "forYouServers": "Servrar för din version",
+      "forYouServersHint": "Aktiva servrar från katalogen som passar din valda installation.",
+      "forYouChannels": "Dina kanaler och livesändningar",
+      "forYouChannelsHint": "Nya videor och livesändningar från dina favoritkanaler och tillagda kanaler på YouTube och Twitch.",
+      "forYouTip": "Dagens tips",
+      "forYouTipHint": "Ett kort tips varje dag om launcherns funktioner och kortkommandon.",
+      "videoLanguagesTitle": "Språk för videor och livesändningar",
+      "videoLanguagesHint": "Välj ett eller flera språk (högst {max, number}), eller använd gränssnittets språk.",
+      "videoLangInterface": "Gränssnittets språk ({language})",
+      "videoLangCustom": "Valda språk ({count, number})",
+      "videoLangSearch": "Sök bland {count, number} språk",
+      "videoLangEmpty": "Inget språk valt – gränssnittets språk ({language}) används.",
+      "videoLangLimit": "Du har valt maxantalet språk: {max, number}. Ta bort ett för att lägga till ett annat.",
+      "videoLangRemove": "Ta bort {name}",
+      "videoLangInterfaceNote": "Videor och livesändningar väljs automatiskt utifrån gränssnittets språk ({language})."
     },
     "privacy": {
       "stats": "Anonym statistik",
@@ -4120,7 +4191,8 @@
         "before_mods": "Före modduppdatering",
         "before_nick_move": "Före flytt till annat spelarnamn",
         "before_phone_world": "Innan en värld läggs till från mobilen",
-        "before_sync": "Innan en värld läggs till från en annan enhet"
+        "before_sync": "Innan en värld läggs till från en annan enhet",
+        "before_handoff": "Före överlämning av värdskap"
       },
       "size": "{files, plural, one {# fil} other {# filer}} · {total} · {added} nytt",
       "restore": "Återställ",
@@ -4505,7 +4577,30 @@
         "reviewTableChange": "Skillnad",
         "reviewEnglish": "Vårt omdöme finns än så länge bara på engelska.",
         "reviewContents": "Innehåll",
-        "reviewThingsPlain": "grå rader visar spelet utan moddar, som jämförelse"
+        "reviewThingsPlain": "grå rader visar spelet utan moddar, som jämförelse",
+        "phoneFail": "Startade inte på telefon",
+        "phoneFailPartial": "Problem på vissa telefoner",
+        "phoneFailCheck": "{day}: {game}, {loader} {loaderVersion}, startade inte på {failed} av {phones, plural, one {# telefon} other {# telefoner}} ({reason})",
+        "phoneFailHere": "Den här versionen kunde inte starta på våra testtelefoner ({reason}). Du kan ändå prova att installera den eller välja en annan version.",
+        "phoneFailPartialHere": "Den här versionen startade inte på vissa testtelefoner ({reason}) och kanske inte fungerar på den här enheten.",
+        "phoneFailReasons": {
+          "glibc": "bibliotek för Linux på datorer",
+          "unsatisfied_link": "inkompatibelt plattformsspecifikt bibliotek",
+          "gl_unsupported": "grafik-API stöds inte",
+          "mixin_crash": "modladdarkonflikt vid inläsning av mixins",
+          "oom": "slut på minne",
+          "native_crash": "krasch i plattformsspecifik kod",
+          "timeout": "fastnade vid start",
+          "other": "krasch vid start"
+        },
+        "phoneRisk": "Fungerar kanske inte på telefon",
+        "phoneRiskFact": "Startar kanske inte på telefon: använder {reasons}.",
+        "phoneRiskHint": "Upptäckt vid automatisk filkontroll. Har inte testats på telefon än.",
+        "phoneRiskHere": "Den här versionen använder datorfunktioner ({reasons}) och fungerar kanske inte på den här telefonen. Den har inte testats på telefon än.",
+        "phoneRiskReasons": {
+          "vulkan_only": "Vulkan-renderare",
+          "desktop_gui": "fönster för datorer"
+        }
       },
       "add": {
         "title": "Lägg till {title} i {name}",
@@ -5612,7 +5707,12 @@
         "keptHint": "Världen sparas på den här datorn. Vänner kan gå med så länge världen är öppen i den här launchern.",
         "moreSettings": "Fler inställningar",
         "modsNote": "Världen använder moddarna från den här installationen och deras inställningar.",
-        "specialNote": "Specialversioner är ovanliga Minecraft-utgåvor, till exempel aprilskämt. Dina vänner behöver exakt samma version."
+        "specialNote": "Specialversioner är ovanliga Minecraft-utgåvor, till exempel aprilskämt. Dina vänner behöver exakt samma version.",
+        "maxPlayersHigh": "Fler än 10 spelare ökar belastningen på din dators processor och minne märkbart.",
+        "viewDistance": "Renderingsavstånd",
+        "simulationDistance": "Simuleringsavstånd",
+        "chunks": "{count, plural, one {# chunk} other {# chunkar}}",
+        "allowFlight": "Tillåt flygning (rekommenderas med moddar)"
       },
       "code": {
         "label": "Inbjudningskod eller länk",
@@ -5657,7 +5757,10 @@
         "solo_guest_stayed": "En vän som du tagit bort från listan är kvar i världen, så världen är stängd för vänner.",
         "solo_host_nick": "Vänner kan bara ansluta till spelare vars spelarnamn har 3–16 tecken: engelska bokstäver, siffror eller understreck.",
         "solo_phone_weak": "Den här telefonen är för långsam för att vara värd för en värld med vänner.",
-        "wake_failed": "Världen öppnades inte. Ägarens dator verkar vara avstängd eller upptagen. Försök igen senare."
+        "wake_failed": "Världen öppnades inte. Ägarens dator verkar vara avstängd eller upptagen. Försök igen senare.",
+        "solo_harmful_mods": "Vissa moddar i den här installationen är blockerade eftersom de bedöms vara skadliga.",
+        "handoff_active": "Den här världen håller på att överföras till en annan medlem. Vänta tills överföringen är klar eller avbryt den.",
+        "hosting_active": "Världen är öppen just nu. Stäng den innan du lämnar över värdskapet."
       },
       "import": {
         "open": "Importera en värld",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "Rummet har raderats",
         "deletedKept": "Världen har sparats som {file} i mappen Raderade världar. För att spela i den igen packar du upp världens mapp i mappen saves i valfri installation och importerar världen.",
         "openDeleted": "Öppna mappen",
-        "done": "Klart"
+        "done": "Klart",
+        "handoffTitle": "Lämna över värdskapet",
+        "handoffHint": "Flytta den sparade världen och värdrättigheterna till en annan deltagares dator. Du blir kvar i rummet som administratör och din lokala säkerhetskopia sparas.",
+        "handoffAction": "Lämna över",
+        "handoffClose": "Stäng världen först.",
+        "handoffBusy": "Värdskapet håller redan på att lämnas över."
       },
       "activity": {
         "title": "Nyheter",
@@ -5980,18 +6088,65 @@
         "offHint": "Modden är avstängd i Inställningar. Slå på den så fungerar den nästa gång du startar spelet.",
         "turnedOn": "Launcherns mod är på. Starta om spelet för att bjuda in vänner.",
         "turnOn": "Slå på",
-        "modsTitle": "Vänner kan inte installera dessa moddar",
-        "modsHint": "Dessa moddar finns inte i launcherns katalog. Lägg till dem via en länk på fliken Moddar eller ta bort dem från installationen.",
+        "modsTitle": "Dessa moddar installeras inte automatiskt hos vänner",
+        "modsHint": "Dessa moddar finns inte i launcherns katalog. Lägg till dem via en länk på fliken Moddar, ta bort dem från installationen eller öppna världen ändå om dina vänner redan har samma moddar.",
         "showFiles": "Visa filer",
         "tag": "Enspelarvärld",
         "openWhile": "Öppen medan {owner} spelar",
         "hostLeft": "Värden lämnade världen.",
         "phoneLimit": "Högst {count, plural, one {# vän} other {# vänner}} åt gången: telefonen kör både världen och ditt spel, så den blir varmare och batteriet laddas ur snabbare.",
         "phoneWeakTitle": "Telefonen orkar inte köra en värld för vänner",
-        "phoneWeakHint": "Servern och spelet går för långsamt tillsammans på den här telefonen. Dina vänner kan bjuda in dig till sin värld i stället."
+        "phoneWeakHint": "Servern och spelet går för långsamt tillsammans på den här telefonen. Dina vänner kan bjuda in dig till sin värld i stället.",
+        "harmfulTitle": "Dessa moddar är blockerade som skadliga",
+        "harmfulHint": "Ta bort dem från installationen innan du öppnar världen för vänner.",
+        "openAnyway": "Öppna ändå"
       },
       "openCount": "Öppen · {online} av {max}",
-      "playingCount": "{online} av {max}"
+      "playingCount": "{online} av {max}",
+      "unban": "Avblockera",
+      "unbanConfirm": "Avblockera {nick}? Då kan spelaren gå med igen med en ny inbjudan.",
+      "customMods": {
+        "title": "Världen använder egna moddar",
+        "hint": "Välj en av dina Minecraft {version}-installationer som har samma moddar som värdens.",
+        "pick": "Installation att starta",
+        "none": "Du har ingen färdig Minecraft {version}-installation än. Skapa först en med samma moddar som värden."
+      },
+      "handoff": {
+        "title": "Lämna över värdskapet",
+        "intro": "Välj vilken deltagare i rummet som ska ha världen på sin dator.",
+        "memberLabel": "Ny värd",
+        "noMembers": "Bjud först in minst en vän till rummet.",
+        "details": "Launchern säkerhetskopierar först din värld och skickar sedan sparfilen, serverinställningarna och moddarna direkt till den nya värden. Du blir rumsansvarig, och den nya värden måste godkänna Minecrafts slutanvändaravtal (EULA) innan världen kan öppnas. Låt Fenek vara öppet tills överföringen är klar.",
+        "stopFirst": "Världen är öppen just nu. Innan överföringen börjar stängs den för alla spelare.",
+        "start": "Starta överföring",
+        "stopAndStart": "Stäng världen och lämna över",
+        "starting": "Förbereder…",
+        "betterAction": "Lämna över till {nick}",
+        "sourceTitle": "Lämnar över värdskapet till {nick}",
+        "sourceTitleUnknown": "Lämnar över värdskapet",
+        "targetTitle": "{nick} vill lämna över värdskapet till dig",
+        "targetTitleUnknown": "Tar över värdskapet för världen",
+        "offerMeta": "{size} · {files, plural, one {# fil} other {# filer}}",
+        "offerHint": "Acceptera på den här datorn för att ladda ner världen och bli dess värd. Du måste godkänna Minecrafts slutanvändaravtal (EULA) innan du öppnar den. Låt Fenek vara öppet tills överföringen är klar.",
+        "phoneOnly": "Öppna Fenek på en dator för att ta emot världen och vara värd för den.",
+        "accept": "Acceptera och ladda ner",
+        "accepting": "Accepterar…",
+        "decline": "Avböj",
+        "progress": "{done} av {total} · {files, number} av {totalFiles, number}",
+        "doneSource": "Värdskapet har lämnats över. Du är nu administratör för rummet, och din lokala säkerhetskopia finns kvar.",
+        "doneTarget": "Du är nu värd för världen. Godkänn Minecrafts slutanvändaravtal (EULA) och öppna världen när du är redo.",
+        "failed": "Överföringen slutfördes inte. Världen finns kvar hos den nuvarande ägaren.",
+        "expired": "Erbjudandet om att ta över värdskapet gick ut innan det accepterades.",
+        "phases": {
+          "preparing": "Säkerhetskopierar världen och förbereder överföringen…",
+          "waiting": "Väntar på att den nya värden accepterar på sin dator…",
+          "sending": "Skickar världens filer…",
+          "receiving": "Laddar ner och kontrollerar världens filer…",
+          "committing": "Överför ägarskapet för rummet…",
+          "done": "Överföringen är klar.",
+          "failed": "Överföringen misslyckades."
+        }
+      }
     },
     "advancements": {
       "title": "Framsteg",
@@ -6356,7 +6511,9 @@
         "timelineReview": "Moderatorgranskning",
         "timelineReviewNote": "Vanligtvis inom ett dygn",
         "timelineLive": "I katalogen",
-        "timelineLiveNote": "Spelarna hittar servern i katalogen"
+        "timelineLiveNote": "Spelarna hittar servern i katalogen",
+        "addLang": "Lägg till språk",
+        "done": "Klart"
       },
       "mine": {
         "title": "Mina servrar",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "Du kan få tillbaka kontot från den här enheten om du glömmer lösenordet",
       "signOutShared": "Skoldator eller delad dator",
       "signOutSharedPhone": "Någon annans telefon",
-      "signOutSharedHint": "Vi glömmer enheten så att ingen kan återställa ditt konto härifrån"
+      "signOutSharedHint": "Vi glömmer enheten så att ingen kan återställa ditt konto härifrån",
+      "totp": "Tvåfaktorsautentisering",
+      "totpOff": "Av",
+      "totpOn": "På · {count, plural, one {# reservkod kvar} other {# reservkoder kvar}}",
+      "passkeys": "Nycklar",
+      "passkeysNone": "Inga",
+      "passkeysCount": "{count, plural, one {# nyckel} other {# nycklar}}",
+      "google": "Google",
+      "googleOff": "Inte kopplat",
+      "setUp": "Aktivera",
+      "manage": "Hantera",
+      "connect": "Koppla",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "Visa inte igen"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "Det gick inte att ansluta till molnet: inloggningen nekades.",
     "The cloud didn’t finish signing you in.": "Molntjänsten slutförde inte inloggningen.",
     "This build of the launcher can’t connect this cloud.": "Den här versionen av launchern kan inte ansluta till den här molntjänsten.",
-    "Sync doesn’t know this world.": "Synkroniseringen känner inte igen den här världen."
+    "Sync doesn’t know this world.": "Synkroniseringen känner inte igen den här världen.",
+    "Video languages must be up to 8 unique known language tags.": "Du kan välja högst 8 olika språk för videor som finns i listan.",
+    "A world’s view distance must be between 4 and 16 chunks.": "Världens renderingsavstånd måste vara mellan 4 och 16 chunkar.",
+    "Choose one of your installations with the host’s mods to join this world.": "Välj en av dina installationer med värdens moddar för att gå med i den här världen.",
+    "Choose one of your own installations.": "Välj en av dina egna installationer.",
+    "Finish installing that installation before playing.": "Låt installationen laddas ner klart innan du startar spelet.",
+    "Simulation distance must be between 4 and 12 chunks.": "Simuleringsavståndet måste vara mellan 4 och 12 chunkar.",
+    "That installation uses a different Minecraft version than the world.": "Den installationen använder en annan Minecraft-version än världen.",
+    "A downloaded world file is incomplete.": "En nedladdad världsfil är ofullständig.",
+    "A downloaded world file is missing.": "En nedladdad världsfil saknas.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "Det gick inte att ansluta till den nuvarande värden. Kontrollera att båda har launchern öppen.",
+    "Couldn’t prepare the list of files for handing off the world.": "Det gick inte att förbereda fillistan för överlämningen av världen.",
+    "Couldn’t save the world files on this computer.": "Det gick inte att spara världens filer på den här datorn.",
+    "Couldn’t save the world.": "Det gick inte att spara världen.",
+    "Host handoff isn’t available on a phone.": "Det går inte att lämna över värdskapet på en telefon.",
+    "Invalid host handoff endpoint.": "Ogiltig adress för överlämning av värdskap.",
+    "Only worlds hosted by the launcher can be handed off.": "Du kan bara lämna över värdskapet för världar som startats via launchern.",
+    "Reading the world folder": "Läser världens mapp",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Anslutningen till värden bröts medan världen överfördes. Klicka på ”Godkänn och ladda ner” igen för att fortsätta.",
+    "The current host didn’t recognize this transfer.": "Den nuvarande värden kände inte igen överföringen.",
+    "The current host refused the world handoff.": "Den nuvarande värden nekade överföringen av världen.",
+    "The transferred world files failed verification.": "De överförda världsfilerna klarade inte integritetskontrollen.",
+    "The world handoff contains an invalid file entry.": "Överföringen av världen innehåller en ogiltig filpost.",
+    "The world handoff manifest does not match what the room promised.": "Överföringens fillista stämmer inte med vad rummet angav.",
+    "The world handoff size does not match its files.": "Storleken på överföringen av världen stämmer inte med filernas storlek.",
+    "The world handoff was cancelled.": "Överföringen av världen avbröts.",
+    "This world handoff uses an unsupported format.": "Överföringen av världen använder ett format som inte stöds."
   }
 }

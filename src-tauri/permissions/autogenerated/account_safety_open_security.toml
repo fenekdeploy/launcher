@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-account-safety-open-security"
+description = "Enables the account_safety_open_security command without any pre-configured scope."
+commands.allow = ["account_safety_open_security"]
+
+[[permission]]
+identifier = "deny-account-safety-open-security"
+description = "Denies the account_safety_open_security command without any pre-configured scope."
+commands.deny = ["account_safety_open_security"]

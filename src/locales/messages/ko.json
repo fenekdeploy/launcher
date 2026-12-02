@@ -669,6 +669,42 @@
         "hide": "숨기기",
         "site": "브라우저에서 {domain} 열기",
         "video": "동영상 보기"
+      },
+      "forYou": {
+        "configure": "‘맞춤 추천’ 설정",
+        "hide": "숨기기",
+        "resumeTitle": "이어서 플레이",
+        "resumeLine": "최근 플레이한 설치본",
+        "resumePlay": "플레이",
+        "resumeMods": "모드",
+        "resumeAll": "모든 설치본",
+        "resumeTurnOff": "최근 설치본 표시 안 함",
+        "modsTitle": "{loader} {version}용 모드",
+        "modsLine": "‘{name}’에 맞는 추천 모드",
+        "packsTitle": "인기 모드팩",
+        "packsLine": "설치하고 바로 즐기는 모드팩",
+        "modsOpen": "열기",
+        "modsMore": "{version}용 더 보기",
+        "modsCatalog": "모드 목록 열기",
+        "modsTurnOff": "추천 모드 표시 안 함",
+        "serversTitle": "{version}용 서버",
+        "serversLine": "‘{name}’ 설치본으로 접속할 수 있어요",
+        "serversAllTitle": "활성 서버",
+        "serversAllLine": "지금 플레이어가 접속 중이에요",
+        "serversOpen": "열기",
+        "serversMore": "모든 서버",
+        "serversTurnOff": "‘맞춤 추천’에 서버 표시 안 함",
+        "recentShotsTitle": "최근 스크린샷: {count, number}장",
+        "recentShotsLine": "최근 14일",
+        "recentShotsOpen": "스크린샷 열기",
+        "channelsEmptyTitle": "내 YouTube 및 Twitch 채널",
+        "channelsEmptyLine": "좋아하는 크리에이터를 추가하거나 소식에서 채널에 ★를 표시해 보세요. 새로운 동영상과 라이브 방송이 여기에 표시돼요.",
+        "channelsOpenSettings": "채널 관리",
+        "channelsTurnOff": "‘맞춤 추천’에 내 채널 표시 안 함",
+        "newVersionTitle": "Minecraft {version} 출시",
+        "newVersionLine": "현재 설치본보다 새로운 버전이에요",
+        "newVersionInstall": "설치",
+        "tipTurnOff": "오늘의 팁 표시 안 함"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "계정 만들기",
       "launcherWaiting": "새로 열린 창에서 로그인을 완료하세요.",
       "launcherNick": "닉네임",
-      "launcherEmailConfirmed": "이메일 인증됨",
       "launcherEmailNotConfirmed": "이메일 미인증",
       "launcherResend": "메일 다시 보내기",
       "launcherResent": "새 인증 메일을 보냈어요.",
@@ -782,9 +817,6 @@
       "defaultNote": "플레이어가 따로 지정되지 않은 설치본은 기본 플레이어로 실행돼요. 현재 기본 플레이어: {name}",
       "defaultNoneNote": "기본 플레이어가 없어요. 플레이어가 따로 지정되지 않은 설치본을 실행하려면 기본 플레이어를 선택하세요.",
       "rowActions": "추가 작업: {name}",
-      "checkAccess": "이용 권한 확인",
-      "checkAccessHint": "이용 권한은 게임을 실행할 때마다 자동으로 확인해요",
-      "accountSkinHint": "Microsoft 계정의 스킨은 Minecraft 사이트에서 변경하세요",
       "removeFromLauncher": "런처에서 제거",
       "removeName": "이름 제거",
       "removeQuestion": "런처에서 {name} 계정을 제거할까요?",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft에서 이 계정의 요청을 허용하지 않았어요. 자녀 계정이라면 어른에게 가족 설정에서 허용해 달라고 부탁해 보세요.",
           "server": "Minecraft 서비스에 문제가 생겼어요. 나중에 다시 시도해 주세요."
         }
-      }
+      },
+      "changeSkin": "스킨 변경"
     },
     "phoneSignIn": {
       "title": "휴대폰으로 로그인",
@@ -2933,6 +2966,11 @@
         "place": "{dimension}, {position}",
         "seen": "확인",
         "off": "끄기"
+      },
+      "phoneModNative": {
+        "title": "Android와 호환되지 않는 모드",
+        "cause": "{modId, select, none {모드가} other {{modId} 모드가}} Android에 없는 데스크톱 Linux용 라이브러리({module}, {library} 필요)를 불러오려고 했어요.",
+        "fix": "이 모드를 끄거나 삭제해 주세요. Android 지원은 모드 제작자만 추가할 수 있어요."
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "hiddenChannels": "표시 안 함",
       "hiddenChannelsHint": "이 채널들의 동영상과 방송은 소식에 표시하지 않아요.",
       "noMarks": "아직 없어요.",
-      "removeMark": "{name} 삭제"
+      "removeMark": "{name} 삭제",
+      "startTab": "소식 기본 탭",
+      "startTabHint": "소식에 들어갈 때마다 열리는 탭이에요. 선택한 탭이 숨겨져 있으면 ‘전체’가 열려요.",
+      "startTabs": {
+        "all": "전체",
+        "mine": "맞춤 추천",
+        "versions": "버전",
+        "news": "뉴스",
+        "videos": "동영상",
+        "shorts": "Shorts",
+        "streams": "방송",
+        "last": "마지막으로 연 탭"
+      },
+      "forYouTitle": "‘맞춤 추천’ 탭",
+      "forYouHint": "‘맞춤 추천’에 표시할 개인화 카드를 선택하세요. 각 카드의 ⋯ 메뉴에서도 숨길 수 있어요.",
+      "forYouResume": "이어서 플레이",
+      "forYouResumeHint": "최근 플레이한 설치본 1~2개의 플레이 시간을 확인하고 빠르게 실행할 수 있어요.",
+      "forYouMods": "내 설치본에 맞는 모드와 모드팩",
+      "forYouModsHint": "게임 버전과 모드 로더에 맞는 모드, 셰이더, 모드팩을 추천해요.",
+      "forYouServers": "내 버전에 맞는 서버",
+      "forYouServersHint": "서버 목록에서 선택한 설치본과 호환되는 운영 중인 서버를 보여줘요.",
+      "forYouChannels": "내 채널과 방송",
+      "forYouChannelsHint": "즐겨찾거나 추가한 YouTube 및 Twitch 채널의 새 동영상과 실시간 방송을 보여줘요.",
+      "forYouTip": "오늘의 팁",
+      "forYouTipHint": "런처 기능과 단축키에 관한 짧은 팁을 매일 보여줘요.",
+      "videoLanguagesTitle": "동영상 및 방송 언어",
+      "videoLanguagesHint": "언어를 최대 {max, number}개 선택하거나 인터페이스 언어를 그대로 사용하세요.",
+      "videoLangInterface": "인터페이스 언어({language})",
+      "videoLangCustom": "선택한 언어({count, number}개)",
+      "videoLangSearch": "{count, number}개 언어 검색",
+      "videoLangEmpty": "선택한 언어가 없어 인터페이스 언어({language})를 사용해요.",
+      "videoLangLimit": "언어를 최대 {max, number}개까지 선택했어요. 다른 언어를 추가하려면 하나를 삭제하세요.",
+      "videoLangRemove": "{name} 삭제",
+      "videoLangInterfaceNote": "인터페이스 언어({language})에 맞는 동영상과 방송을 자동으로 보여줘요."
     },
     "privacy": {
       "stats": "익명 통계",
@@ -4120,7 +4191,8 @@
         "before_mods": "모드 업데이트 전",
         "before_nick_move": "다른 닉네임으로 이전 전",
         "before_phone_world": "휴대폰에서 세계를 가져오기 전",
-        "before_sync": "다른 기기에서 세계를 가져오기 전"
+        "before_sync": "다른 기기에서 세계를 가져오기 전",
+        "before_handoff": "호스팅 이전 전"
       },
       "size": "{files, plural, other {파일 #개}} · {total} · 새로 추가: {added}",
       "restore": "복원",
@@ -4505,7 +4577,30 @@
         "reviewTableChange": "차이",
         "reviewEnglish": "리뷰는 아직 영어로만 제공돼요.",
         "reviewContents": "내용",
-        "reviewThingsPlain": "회색 행은 비교를 위해 모드 없이 실행한 게임을 보여줘요."
+        "reviewThingsPlain": "회색 행은 비교를 위해 모드 없이 실행한 게임을 보여줘요.",
+        "phoneFail": "휴대폰에서 실행 실패",
+        "phoneFailPartial": "일부 휴대폰에서 문제 발생",
+        "phoneFailCheck": "{day}: {game}, {loader} {loaderVersion}, 휴대폰 {phones, plural, other {#대}} 중 {failed}대에서 실행 실패 ({reason})",
+        "phoneFailHere": "테스트용 휴대폰에서 이 버전이 실행되지 않았어요 ({reason}). 그래도 설치해 보거나 다른 버전을 선택할 수 있어요.",
+        "phoneFailPartialHere": "일부 테스트용 휴대폰에서 이 버전이 실행되지 않았어요 ({reason}). 이 기기에서도 작동하지 않을 수 있어요.",
+        "phoneFailReasons": {
+          "glibc": "PC용 Linux 라이브러리",
+          "unsatisfied_link": "호환되지 않는 네이티브 라이브러리",
+          "gl_unsupported": "지원하지 않는 그래픽 API",
+          "mixin_crash": "믹스인 로딩 중 충돌",
+          "oom": "메모리 부족",
+          "native_crash": "네이티브 코드 충돌",
+          "timeout": "시작 화면에 도달하기 전에 멈춤",
+          "other": "실행 중 충돌"
+        },
+        "phoneRisk": "휴대폰에서 작동하지 않을 수 있음",
+        "phoneRiskFact": "휴대폰에서 실행되지 않을 수 있어요. 사용하는 기능: {reasons}.",
+        "phoneRiskHint": "자동 파일 검사로 확인한 정보이며, 휴대폰에서는 아직 테스트하지 않았어요.",
+        "phoneRiskHere": "이 버전은 PC용 기능({reasons})을 사용하므로 이 휴대폰에서 작동하지 않을 수 있어요. 휴대폰에서는 아직 테스트하지 않았어요.",
+        "phoneRiskReasons": {
+          "vulkan_only": "Vulkan 렌더러",
+          "desktop_gui": "PC용 창"
+        }
       },
       "add": {
         "title": "{name}에 {title} 추가",
@@ -5612,7 +5707,12 @@
         "keptHint": "세계는 이 컴퓨터에 저장돼요. 이 런처로 세계를 열어 둔 동안 친구들이 들어올 수 있어요.",
         "moreSettings": "추가 설정",
         "modsNote": "이 세계는 이 설치본의 모드와 모드 설정을 사용해요.",
-        "specialNote": "특별 버전은 만우절 버전처럼 색다른 Minecraft 버전이에요. 친구들도 정확히 같은 버전이 필요해요."
+        "specialNote": "특별 버전은 만우절 버전처럼 색다른 Minecraft 버전이에요. 친구들도 정확히 같은 버전이 필요해요.",
+        "maxPlayersHigh": "플레이어가 10명을 넘으면 컴퓨터의 CPU와 메모리 부하가 크게 늘어나요.",
+        "viewDistance": "렌더 거리",
+        "simulationDistance": "시뮬레이션 거리",
+        "chunks": "{count, plural, other {#청크}}",
+        "allowFlight": "비행 허용 (모드 사용 시 권장)"
       },
       "code": {
         "label": "초대 코드 또는 링크",
@@ -5657,7 +5757,10 @@
         "solo_guest_stayed": "목록에서 삭제한 친구가 아직 세계에 남아 있어 친구 접속을 닫았어요.",
         "solo_host_nick": "닉네임이 영문, 숫자, 밑줄(_)로 이루어진 3~16자인 플레이어의 세계에만 친구가 접속할 수 있어요.",
         "solo_phone_weak": "이 휴대폰은 성능이 부족해 친구들이 접속할 세계를 열 수 없어요.",
-        "wake_failed": "세계를 열지 못했어요. 소유자의 컴퓨터가 꺼져 있거나 다른 작업 중인 것 같아요. 나중에 다시 시도하세요."
+        "wake_failed": "세계를 열지 못했어요. 소유자의 컴퓨터가 꺼져 있거나 다른 작업 중인 것 같아요. 나중에 다시 시도하세요.",
+        "solo_harmful_mods": "이 설치본의 일부 모드는 유해한 모드로 판단되어 차단되었어요.",
+        "handoff_active": "지금 이 세계를 다른 멤버에게 이전 중이에요. 이전이 끝날 때까지 기다리거나 취소하세요.",
+        "hosting_active": "지금 세계가 열려 있어요. 호스팅을 넘기려면 먼저 세계를 닫으세요."
       },
       "import": {
         "open": "세계 가져오기",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "방 삭제됨",
         "deletedKept": "세계가 ‘삭제된 세계’ 폴더에 {file} 파일로 저장됐어요. 다시 플레이하려면 압축을 풀어 세계 폴더를 원하는 설치본의 saves 폴더에 넣고 세계를 가져오세요.",
         "openDeleted": "폴더 열기",
-        "done": "완료"
+        "done": "완료",
+        "handoffTitle": "호스팅 넘기기",
+        "handoffHint": "저장된 세계와 호스트 권한을 다른 멤버의 컴퓨터로 넘겨요. 방에는 관리자로 남고, 이 컴퓨터의 백업도 유지돼요.",
+        "handoffAction": "넘기기",
+        "handoffClose": "먼저 세계를 닫아 주세요.",
+        "handoffBusy": "이미 호스팅을 넘기는 중이에요."
       },
       "activity": {
         "title": "새 소식",
@@ -5980,18 +6088,65 @@
         "offHint": "설정에서 모드가 꺼져 있어요. 켜면 다음에 게임을 시작할 때부터 적용돼요.",
         "turnedOn": "런처 모드가 켜졌어요. 친구를 초대하려면 게임을 다시 시작하세요.",
         "turnOn": "켜기",
-        "modsTitle": "친구가 설치할 수 없는 모드가 있어요",
-        "modsHint": "이 모드들은 런처 카탈로그에 없어요. ‘모드’ 탭에서 링크로 추가하거나 설치본에서 제거하세요.",
+        "modsTitle": "이 모드는 친구에게 자동으로 설치되지 않아요",
+        "modsHint": "이 모드들은 런처 카탈로그에 없어요. ‘모드’ 탭에서 링크로 추가하거나 설치본에서 제거하세요. 친구에게 이미 같은 모드가 있다면 그대로 세계를 열어도 돼요.",
         "showFiles": "파일 보기",
         "tag": "싱글플레이 세계",
         "openWhile": "{owner} 님이 플레이하는 동안 공개",
         "hostLeft": "방장이 세계에서 나갔어요.",
         "phoneLimit": "한 번에 친구 {count, plural, other {최대 #명}}까지 함께할 수 있어요. 휴대폰에서 세계와 내 게임을 동시에 실행하므로 발열이 심해지고 배터리가 더 빨리 닳아요.",
         "phoneWeakTitle": "이 휴대폰에서는 친구에게 세계를 열 수 없어요",
-        "phoneWeakHint": "이 휴대폰에서 서버와 게임을 함께 실행하면 너무 느려져요. 대신 친구의 세계로 초대받아 함께 플레이할 수 있어요."
+        "phoneWeakHint": "이 휴대폰에서 서버와 게임을 함께 실행하면 너무 느려져요. 대신 친구의 세계로 초대받아 함께 플레이할 수 있어요.",
+        "harmfulTitle": "유해한 모드로 차단되었어요",
+        "harmfulHint": "친구에게 세계를 열기 전에 설치본에서 이 모드들을 제거하세요.",
+        "openAnyway": "그래도 열기"
       },
       "openCount": "열림 · {max}명 중 {online}명",
-      "playingCount": "{max}명 중 {online}명"
+      "playingCount": "{max}명 중 {online}명",
+      "unban": "차단 해제",
+      "unbanConfirm": "{nick} 님의 차단을 해제할까요? 새 초대를 받으면 다시 들어올 수 있어요.",
+      "customMods": {
+        "title": "외부 모드를 사용하는 세계",
+        "hint": "호스트와 같은 모드가 설치된 Minecraft {version} 설치본을 선택하세요.",
+        "pick": "실행할 설치본",
+        "none": "아직 준비된 Minecraft {version} 설치본이 없어요. 먼저 호스트와 같은 모드로 설치본을 만드세요."
+      },
+      "handoff": {
+        "title": "호스팅 넘기기",
+        "intro": "이 세계를 자신의 컴퓨터에서 호스팅할 방 멤버를 선택하세요.",
+        "memberLabel": "새 호스트",
+        "noMembers": "먼저 방에 친구를 한 명 이상 초대하세요.",
+        "details": "런처가 먼저 세계를 백업한 다음, 저장 파일과 서버 설정, 모드를 새 호스트에게 직접 전송해요. 회원님은 방 관리자가 되며, 새 호스트는 세계를 열기 전에 Minecraft EULA에 동의해야 해요. 전송이 끝날 때까지 Fenek을 닫지 마세요.",
+        "stopFirst": "현재 세계가 열려 있어요. 호스팅을 넘기기 전에 모든 플레이어에게 세계가 닫혀요.",
+        "start": "넘기기 시작",
+        "stopAndStart": "세계 닫고 넘기기",
+        "starting": "준비 중…",
+        "betterAction": "{nick} 님에게 넘기기",
+        "sourceTitle": "{nick} 님에게 호스팅 넘기는 중",
+        "sourceTitleUnknown": "호스팅 넘기는 중",
+        "targetTitle": "{nick} 님이 호스팅을 넘기려고 해요",
+        "targetTitleUnknown": "이 세계의 호스팅 받기",
+        "offerMeta": "{size} · {files, plural, other {파일 #개}}",
+        "offerHint": "이 컴퓨터에서 수락하면 세계를 다운로드하고 호스트가 돼요. 세계를 처음 열기 전에 Minecraft EULA에 동의해야 해요. 전송이 끝날 때까지 Fenek을 닫지 마세요.",
+        "phoneOnly": "이 세계를 넘겨받아 호스팅하려면 컴퓨터에서 Fenek을 여세요.",
+        "accept": "수락하고 다운로드",
+        "accepting": "수락 중…",
+        "decline": "거절",
+        "progress": "{done} / {total} · {files, number} / {totalFiles, number}",
+        "doneSource": "호스팅을 넘겼어요. 이제 방 관리자가 되었으며, 이 컴퓨터의 백업은 그대로 보관돼요.",
+        "doneTarget": "이제 이 세계의 호스트가 되었어요. Minecraft EULA에 동의한 후 준비가 되면 세계를 여세요.",
+        "failed": "호스팅을 넘기지 못했어요. 세계는 기존 소유자에게 그대로 있어요.",
+        "expired": "수락하기 전에 호스팅 이전 요청이 만료되었어요.",
+        "phases": {
+          "preparing": "세계를 백업하고 전송 준비 중…",
+          "waiting": "새 호스트가 자신의 컴퓨터에서 수락하기를 기다리는 중…",
+          "sending": "세계 파일 전송 중…",
+          "receiving": "세계 파일 다운로드 및 확인 중…",
+          "committing": "방 소유권 이전 중…",
+          "done": "호스팅을 넘겼어요.",
+          "failed": "호스팅을 넘기지 못했어요."
+        }
+      }
     },
     "advancements": {
       "title": "발전 과제",
@@ -6356,7 +6511,9 @@
         "timelineReview": "운영자 검토",
         "timelineReviewNote": "보통 하루 이내에 완료돼요",
         "timelineLive": "서버 목록에 등록",
-        "timelineLiveNote": "플레이어가 서버 목록에서 이 서버를 찾을 수 있어요"
+        "timelineLiveNote": "플레이어가 서버 목록에서 이 서버를 찾을 수 있어요",
+        "addLang": "언어 추가",
+        "done": "완료"
       },
       "mine": {
         "title": "내 서버",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "비밀번호를 잊어도 이 기기로 계정을 되찾을 수 있어요",
       "signOutShared": "학교·공용 컴퓨터",
       "signOutSharedPhone": "다른 사람의 휴대폰",
-      "signOutSharedHint": "기기 정보를 삭제해서 아무도 이 기기로 계정을 복구할 수 없게 해요"
+      "signOutSharedHint": "기기 정보를 삭제해서 아무도 이 기기로 계정을 복구할 수 없게 해요",
+      "totp": "2단계 인증",
+      "totpOff": "꺼짐",
+      "totpOn": "켜짐 · {count, plural, other {백업 코드 #개 남음}}",
+      "passkeys": "패스키",
+      "passkeysNone": "없음",
+      "passkeysCount": "{count, plural, other {패스키 #개}}",
+      "google": "Google",
+      "googleOff": "연결 안 됨",
+      "setUp": "설정",
+      "manage": "관리",
+      "connect": "연결",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "다시 표시하지 않기"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "로그인이 거부되어 클라우드에 연결하지 못했어요.",
     "The cloud didn’t finish signing you in.": "클라우드 로그인을 완료하지 못했어요.",
     "This build of the launcher can’t connect this cloud.": "이 런처 빌드에서는 이 클라우드에 연결할 수 없어요.",
-    "Sync doesn’t know this world.": "동기화에 등록되지 않은 세계예요."
+    "Sync doesn’t know this world.": "동기화에 등록되지 않은 세계예요.",
+    "Video languages must be up to 8 unique known language tags.": "동영상 언어는 지원되는 언어 중에서 중복 없이 최대 8개까지 선택할 수 있어요.",
+    "A world’s view distance must be between 4 and 16 chunks.": "세계의 렌더 거리는 4~16청크여야 해요.",
+    "Choose one of your installations with the host’s mods to join this world.": "이 세계에 들어가려면 내 설치본 중 호스트의 모드가 있는 설치본을 선택하세요.",
+    "Choose one of your own installations.": "내 설치본 중 하나를 선택하세요.",
+    "Finish installing that installation before playing.": "이 설치본의 다운로드를 완료한 뒤 실행해 주세요.",
+    "Simulation distance must be between 4 and 12 chunks.": "시뮬레이션 거리는 4~12청크로 설정해 주세요.",
+    "That installation uses a different Minecraft version than the world.": "해당 설치본과 세계의 Minecraft 버전이 달라요.",
+    "A downloaded world file is incomplete.": "다운로드한 세계 파일이 완전하지 않아요.",
+    "A downloaded world file is missing.": "다운로드한 세계 파일 중 하나가 없어요.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "현재 호스트에 연결할 수 없어요. 양쪽 모두 런처가 열려 있는지 확인하세요.",
+    "Couldn’t prepare the list of files for handing off the world.": "세계를 넘겨주는 데 필요한 파일 목록을 준비하지 못했어요.",
+    "Couldn’t save the world files on this computer.": "이 컴퓨터에 세계 파일을 저장하지 못했어요.",
+    "Couldn’t save the world.": "세계를 저장하지 못했어요.",
+    "Host handoff isn’t available on a phone.": "휴대폰에서는 호스트를 넘길 수 없어요.",
+    "Invalid host handoff endpoint.": "호스팅을 넘겨줄 주소가 올바르지 않아요.",
+    "Only worlds hosted by the launcher can be handed off.": "런처로 연 세계만 호스팅을 넘길 수 있어요.",
+    "Reading the world folder": "세계 폴더 읽는 중",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "세계를 전송하던 중 호스트와의 연결이 끊겼어요. 계속하려면 ‘수락하고 다운로드’를 다시 눌러 주세요.",
+    "The current host didn’t recognize this transfer.": "현재 호스트가 이 전송을 인식하지 못했어요.",
+    "The current host refused the world handoff.": "현재 호스트가 세계 전송을 거절했어요.",
+    "The transferred world files failed verification.": "전송된 세계 파일의 무결성 검사에 실패했어요.",
+    "The world handoff contains an invalid file entry.": "세계 전송 목록에 올바르지 않은 파일 항목이 있어요.",
+    "The world handoff manifest does not match what the room promised.": "세계 전송 파일 목록이 방에서 알린 목록과 달라요.",
+    "The world handoff size does not match its files.": "세계 전송 크기가 실제 파일 크기와 맞지 않아요.",
+    "The world handoff was cancelled.": "세계 전송이 취소됐어요.",
+    "This world handoff uses an unsupported format.": "이 세계 전송은 지원하지 않는 형식을 사용해요."
   }
 }

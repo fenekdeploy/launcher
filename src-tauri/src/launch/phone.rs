@@ -67,6 +67,9 @@ pub struct PhoneLaunch {
     pub title: String,
     pub facts: String,
     pub cover: Option<PathBuf>,
+    /// The launcher's chosen theme for the start screen (`Some(true)` dark, `Some(false)`
+    /// light, `None` to follow the phone's system theme).
+    pub dark: Option<bool>,
     /// Whether launchwrapper opens the game as an applet ([`applet`]): its Java 8 must
     /// carry Caciocavallo. The game process gives every Java 8 game that AWT, so it is
     /// not sent.
@@ -604,7 +607,7 @@ pub struct PhoneExit {
 }
 
 /// Android's reasons as `GameExit.kt` names them.
-pub const EXIT_REASONS: [&str; 10] = [
+pub const EXIT_REASONS: [&str; 12] = [
     "low_memory",
     "crash_native",
     "crash",
@@ -613,6 +616,8 @@ pub const EXIT_REASONS: [&str; 10] = [
     "resources",
     "user",
     "exit_self",
+    "freezer",
+    "package_updated",
     "other",
     "unknown",
 ];
@@ -714,7 +719,13 @@ impl LauncherExit {
     pub fn quiet(&self) -> bool {
         matches!(
             self.exit.reason.as_str(),
-            "low_memory" | "user" | "exit_self" | "signaled" | "other"
+            "low_memory"
+                | "user"
+                | "exit_self"
+                | "signaled"
+                | "freezer"
+                | "package_updated"
+                | "other"
         )
     }
 
@@ -881,6 +892,9 @@ const REFUSED_XX: &[&str] = &[
     "Flags",
     "VMOptionsFile",
     "Unlock",
+    "G1NewSizePercent",
+    "G1MaxNewSizePercent",
+    "G1MixedGCLiveThresholdPercent",
     "SharedArchiveFile",
     "SharedClassListFile",
     "ArchiveClassesAtExit",
@@ -1269,6 +1283,7 @@ pub fn prepare_with(
             title: String::new(),
             facts: String::new(),
             cover: None,
+            dark: None,
             applet: false,
         },
         left_out,
@@ -1796,6 +1811,9 @@ mod tests {
             "-XX:ErrorFile=/sdcard/hs_err.log",
             "-XX:-UnlockDiagnosticVMOptions",
             "-XX:+UnlockExperimentalVMOptions",
+            "-XX:G1NewSizePercent=30",
+            "-XX:G1MaxNewSizePercent=40",
+            "-XX:G1MixedGCLiveThresholdPercent=90",
             "-XX:OnError=sh",
             "-XX:",
             "-Xmx",
@@ -1960,6 +1978,7 @@ mod tests {
                 "title": "",
                 "facts": "",
                 "cover": null,
+                "dark": null,
             })
         );
     }
@@ -2677,8 +2696,10 @@ mod launcher_exit_tests {
         let junk: LauncherExit =
             serde_json::from_value(serde_json::json!({ "reason": "nope" })).unwrap();
         assert_eq!(junk.checked(), None);
-        let memory: LauncherExit =
-            serde_json::from_value(serde_json::json!({ "reason": "low_memory" })).unwrap();
-        assert!(memory.checked().unwrap().quiet());
+        for reason in ["low_memory", "freezer", "package_updated"] {
+            let exit: LauncherExit =
+                serde_json::from_value(serde_json::json!({ "reason": reason })).unwrap();
+            assert!(exit.checked().unwrap().quiet(), "{reason}");
+        }
     }
 }

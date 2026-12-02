@@ -364,7 +364,9 @@ export function PackDialog({
                       }}
                     />
                   )}
-                  <Notice tone="info">{t.updateNote}</Notice>
+                  <Notice tone="info" dismissKey="mods.packUpdateBackup">
+                    {t.updateNote}
+                  </Notice>
                 </>
               ) : (
                 <div className={styles.field}>

@@ -47,6 +47,7 @@ class GameLaunch(
   val title: String = "",
   val facts: String = "",
   val cover: File? = null,
+  val dark: Boolean? = null,
 ) {
   companion object {
     private const val FORMAT = 4
@@ -66,7 +67,8 @@ class GameLaunch(
     private val ALLOWED_X = listOf("-Xmx", "-Xms", "-Xss", "-Xmn")
     // By the flag's name after "+" or "-".
     private val REFUSED_XX = listOf(
-      "On", "Flags", "VMOptionsFile", "Unlock", "SharedArchiveFile", "SharedClassListFile",
+      "On", "Flags", "VMOptionsFile", "Unlock", "G1NewSizePercent", "G1MaxNewSizePercent",
+      "G1MixedGCLiveThresholdPercent", "SharedArchiveFile", "SharedClassListFile",
       "ArchiveClassesAtExit", "AOTCache", "AOTConfiguration", "HeapDump", "StartFlightRecording",
       "FlightRecorder", "ErrorFile",
     )
@@ -239,9 +241,10 @@ class GameLaunch(
       val cover =
         if (json.isNull("cover") || !json.has("cover")) null
         else own(context, json.getString("cover")).takeIf { it.name == COVER_FILE && it.isFile && it.length() <= COVER_BYTES }
+      val dark = if (json.isNull("dark") || !json.has("dark")) null else json.opt("dark") as? Boolean
       return GameLaunch(
         run, dir, jvm, classpath, modulePath, lwjgl2, main, strings(json.getJSONArray("args")), renderer, touch, hosts,
-        java, javaHome, resolution, pace, mesaHome, title, facts, cover,
+        java, javaHome, resolution, pace, mesaHome, title, facts, cover, dark,
       )
     }
 

@@ -14,6 +14,7 @@ import { strings } from '../lib/strings';
 import { HelpTip } from './HelpTip';
 import { Icon } from './Icon';
 import { onPhone } from '../features/instances/onPhone';
+import { usePhoneBack } from '../app/useBackCloses';
 import styles from './Dialog.module.css';
 import { addDialog, inDialog, removeDialog, topDialog } from './dialogStack';
 
@@ -109,6 +110,14 @@ export function Dialog({
     initialRef.current = initialFocus;
     returnRef.current = returnFocus;
   });
+  usePhoneBack(
+    true,
+    () => {
+      if (topDialog()?.id !== me || !closableRef.current) return false;
+      onCloseRef.current();
+    },
+    'overlay',
+  );
   // Where the focus goes in, on opening and each time it is outside: what was asked
   // for while it is there, else the first control, else the dialog until one shows up.
   const refocus = useCallback(() => {

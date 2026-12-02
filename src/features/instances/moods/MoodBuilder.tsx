@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { usePhoneBack } from '../../../app/useBackCloses';
 import { ProgressBar } from '../../../components/ProgressBar';
 import { Button } from '../../../components/Button';
 import { Field } from '../../../components/Field';
@@ -99,6 +100,14 @@ export function MoodBuilder({ initialMood = null, maxBlocks, onDone }: MoodBuild
   const { data, pending, error, retry } = useMoods(game);
   // The way back waits while the installation is made and its mods go in.
   const [locked, setLocked] = useState(false);
+  usePhoneBack(
+    true,
+    () => {
+      if (locked) return false;
+      onDone();
+    },
+    'subscreen',
+  );
 
   // The page replaces what was on screen: start reading it from its title.
   useEffect(() => {

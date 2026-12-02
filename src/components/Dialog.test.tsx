@@ -440,4 +440,67 @@ describe('Dialog with a "?" beside its title', () => {
     fireEvent.keyDown(tip, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('closes an open tip before the dialog on Android Back and respects closable=false', () => {
+    const agent = vi
+      .spyOn(navigator, 'userAgent', 'get')
+      .mockReturnValue('Mozilla/5.0 (Linux; Android 14)');
+    const push = vi.spyOn(window.history, 'pushState').mockImplementation(() => undefined);
+    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    try {
+      const onClose = vi.fn();
+      const { rerender, unmount } = render(
+        <Dialog title="Settings" onClose={onClose} help="What these settings change.">
+          <button type="button">Save</button>
+        </Dialog>,
+      );
+      const tip = screen.getByRole('button', { expanded: false });
+      act(() => {
+        tip.focus();
+      });
+      expect(tip).toHaveAttribute('aria-expanded', 'true');
+      // Popup layer closes before the dialog overlay.
+      act(() => {
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      });
+      expect(tip).toHaveAttribute('aria-expanded', 'false');
+      expect(onClose).not.toHaveBeenCalled();
+
+      // An unclosable dialog blocks Back and re-arms the sentinel instead of exiting.
+      rerender(
+        <Dialog
+          title="Settings"
+          onClose={onClose}
+          closable={false}
+          help="What these settings change."
+        >
+          <button type="button">Save</button>
+        </Dialog>,
+      );
+      const pushesBefore = push.mock.calls.length;
+      act(() => {
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      });
+      expect(onClose).not.toHaveBeenCalled();
+      expect(push.mock.calls.length).toBeGreaterThan(pushesBefore);
+
+      // Once closable again, Back closes the dialog.
+      rerender(
+        <Dialog title="Settings" onClose={onClose} help="What these settings change.">
+          <button type="button">Save</button>
+        </Dialog>,
+      );
+      act(() => {
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      });
+      expect(onClose).toHaveBeenCalledTimes(1);
+      unmount();
+    } finally {
+      push.mockRestore();
+      back.mockRestore();
+      agent.mockRestore();
+    }
+  });
 });

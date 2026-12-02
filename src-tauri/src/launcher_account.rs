@@ -97,17 +97,66 @@ fn password_typed(password: &str) -> Result<(), AccountProblem> {
     }
 }
 
-/// "Account protection" as the interface shows it: masked, dates as
-/// RFC 3339.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+/// "Account protection" and security methods as the interface shows them: masked,
+/// dates as RFC 3339.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SafetyView {
+    pub has_password: bool,
     pub adult_email: Option<AdultView>,
     pub code_made: Option<String>,
     /// Devices whose launcher keeps a key for the account, newest use first.
     pub devices: Vec<DeviceView>,
     /// A recovery from a known device waiting to finish, which the owner can stop.
     pub recovery: Option<RecoveryView>,
+    pub totp: TotpView,
+    pub passkeys: Vec<PasskeyView>,
+    pub social: Vec<SocialView>,
+}
+
+impl Default for SafetyView {
+    fn default() -> Self {
+        Self {
+            has_password: true,
+            adult_email: None,
+            code_made: None,
+            devices: Vec::new(),
+            recovery: None,
+            totp: TotpView::default(),
+            passkeys: Vec::new(),
+            social: Vec::new(),
+        }
+    }
+}
+
+/// Two-factor authenticator app state.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TotpView {
+    pub enabled: bool,
+    pub added: Option<String>,
+    pub backup_codes_left: u32,
+}
+
+/// One registered passkey summary.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PasskeyView {
+    pub id: String,
+    pub name: String,
+    pub synced: bool,
+    pub created: Option<String>,
+    pub last_used: Option<String>,
+}
+
+/// One connected third-party sign-in provider.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SocialView {
+    pub provider: String,
+    pub masked_email: String,
+    pub linked: Option<String>,
+    pub last_used: Option<String>,
 }
 
 /// A device that can bring the account back (stage 3).
@@ -166,6 +215,11 @@ fn safety_view(answer: Answer, here: Option<&str>) -> Result<SafetyView, Account
     if answer.status != 200 || !answer.body.is_object() {
         return Err(answer.problem());
     }
+    let has_password = answer
+        .body
+        .get("hasPassword")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(true);
     let adult = answer.body.get("adultEmail").filter(|a| a.is_object());
     let adult_email = match adult {
         None => None,
@@ -220,11 +274,82 @@ fn safety_view(answer: Answer, here: Option<&str>) -> Result<SafetyView, Account
                 ends: when(r.get("ends").and_then(|e| e.as_i64()))?,
             })
         });
+    let totp = answer
+        .body
+        .get("totp")
+        .filter(|t| t.is_object())
+        .map(|t| TotpView {
+            enabled: t.get("enabled").and_then(|v| v.as_bool()) == Some(true),
+            added: when(t.get("added").and_then(|v| v.as_i64())),
+            backup_codes_left: t
+                .get("backupCodesLeft")
+                .and_then(|v| v.as_u64())
+                .filter(|&n| n <= 32)
+                .unwrap_or(0) as u32,
+        })
+        .unwrap_or_default();
+    let passkeys = answer
+        .body
+        .get("passkeys")
+        .and_then(|p| p.as_array())
+        .map(|list| {
+            list.iter()
+                .take(16)
+                .filter_map(|p| {
+                    let id = shown(p.get("id"), 64).filter(|id| known::is_token(id, 64))?;
+                    let name = shown(p.get("name"), 80)?;
+                    let last = p
+                        .get("lastUsed")
+                        .and_then(|v| v.as_i64())
+                        .filter(|&s| s > 0);
+                    Some(PasskeyView {
+                        id,
+                        name,
+                        synced: p.get("synced").and_then(|v| v.as_bool()) == Some(true),
+                        created: when(p.get("created").and_then(|v| v.as_i64())),
+                        last_used: when(last),
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let social = answer
+        .body
+        .get("social")
+        .and_then(|s| s.as_array())
+        .map(|list| {
+            list.iter()
+                .take(8)
+                .filter_map(|s| {
+                    let provider = match s.get("provider").and_then(|v| v.as_str()) {
+                        Some("google") => "google",
+                        Some("discord") => "discord",
+                        _ => return None,
+                    };
+                    let masked_email = shown(s.get("maskedEmail"), 260)?;
+                    let last = s
+                        .get("lastUsed")
+                        .and_then(|v| v.as_i64())
+                        .filter(|&s| s > 0);
+                    Some(SocialView {
+                        provider: provider.to_owned(),
+                        masked_email,
+                        linked: when(s.get("linked").and_then(|v| v.as_i64())),
+                        last_used: when(last),
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
     Ok(SafetyView {
+        has_password,
         adult_email,
         code_made: when(answer.body.get("codeMade").and_then(|c| c.as_i64())),
         devices,
         recovery,
+        totp,
+        passkeys,
+        social,
     })
 }
 
@@ -285,6 +410,8 @@ struct Pending {
     verifier: SecretString,
     /// The server the sign-in began on, where its code is traded.
     server: String,
+    /// The redirect_uri sent in `/authorize` (either `{server}/app/done` or loopback).
+    redirect_uri: String,
 }
 
 /// A sign-in from a phone in progress.
@@ -325,6 +452,8 @@ pub struct LauncherAccount {
     /// refresh token works once, and a second use ends the session).
     access: tokio::sync::Mutex<Option<Access>>,
     phone: Mutex<Option<PhoneAttempt>>,
+    /// Cancels a system-browser OAuth handoff listener when superseded.
+    handoff_cancel: Mutex<Option<tokio::sync::watch::Sender<bool>>>,
     /// One second of the device-code protocol; shorter in tests.
     device_unit: Duration,
 }
@@ -441,6 +570,7 @@ impl LauncherAccount {
             pending: Mutex::new(None),
             access: tokio::sync::Mutex::new(None),
             phone: Mutex::new(None),
+            handoff_cancel: Mutex::new(None),
             device_unit: Duration::from_secs(1),
         })
     }
@@ -593,22 +723,36 @@ impl LauncherAccount {
         let _ = self.vault.delete(VAULT_KEY);
     }
 
-    /// The address the window opens.
-    fn authorize_url(
+    /// Cancels any system-browser OAuth handoff listener currently waiting.
+    fn cancel_handoff(&self) {
+        if let Some(tx) = lock(&self.handoff_cancel).take() {
+            let _ = tx.send(true);
+        }
+    }
+
+    /// The address the window or system browser opens.
+    #[allow(clippy::too_many_arguments)]
+    fn authorize_url_opts(
         &self,
+        server_override: Option<&str>,
+        redirect_override: Option<&str>,
         screen: &str,
         lang: &str,
         look: Option<&PageLook>,
         known: &str,
-    ) -> Result<url::Url, AccountProblem> {
+        go: Option<&str>,
+    ) -> Result<(url::Url, SecretString), AccountProblem> {
         let pkce = Pkce::generate().map_err(|_| AccountProblem::Server)?;
         let state = new_state().map_err(|_| AccountProblem::Server)?;
-        let server = base();
+        let server = server_override.map(str::to_owned).unwrap_or_else(base);
+        let redirect_uri = redirect_override
+            .map(str::to_owned)
+            .unwrap_or_else(|| done_url(&server));
         let mut url =
             url::Url::parse(&format!("{server}/authorize")).map_err(|_| AccountProblem::Server)?;
         url.query_pairs_mut()
             .append_pair("client_id", CLIENT_ID)
-            .append_pair("redirect_uri", &done_url(&server))
+            .append_pair("redirect_uri", &redirect_uri)
             .append_pair("response_type", "code")
             .append_pair("code_challenge", &pkce.challenge)
             .append_pair("code_challenge_method", "S256")
@@ -629,11 +773,50 @@ impl LauncherAccount {
         if !known.is_empty() {
             url.query_pairs_mut().append_pair("known", known);
         }
+        if let Some(go) = go {
+            url.query_pairs_mut().append_pair("go", go);
+        }
+        let state_copy = SecretString::new(state.expose());
         *lock(&self.pending) = Some(Pending {
             state,
             verifier: pkce.verifier,
             server,
+            redirect_uri,
         });
+        Ok((url, state_copy))
+    }
+
+    /// The address the window opens.
+    fn authorize_url(
+        &self,
+        screen: &str,
+        lang: &str,
+        look: Option<&PageLook>,
+        known: &str,
+    ) -> Result<url::Url, AccountProblem> {
+        self.authorize_url_opts(None, None, screen, lang, look, known, None)
+            .map(|(url, _)| url)
+    }
+
+    /// Address of the account security hub on our server for opening in the system browser.
+    pub fn security_url(
+        section: Option<&str>,
+        lang: &str,
+        look: Option<&PageLook>,
+    ) -> Result<url::Url, AccountProblem> {
+        let path = match section.unwrap_or("security") {
+            "totp" => "/account/totp",
+            "passkeys" => "/account/passkeys",
+            "protection" => "/account/protection",
+            "social" => "/account/social",
+            _ => "/account/security",
+        };
+        let mut url =
+            url::Url::parse(&format!("{}{path}", base())).map_err(|_| AccountProblem::Server)?;
+        url.query_pairs_mut().append_pair("lang", lang);
+        if let Some(look) = look {
+            url.query_pairs_mut().append_pair("theme", look.code());
+        }
         Ok(url)
     }
 
@@ -650,6 +833,7 @@ impl LauncherAccount {
         look: Option<PageLook>,
         known: &str,
     ) {
+        self.cancel_handoff();
         let state = app.state::<AppState>();
         if let Some(window) = app.get_webview_window(WINDOW) {
             let _ = window.set_focus();
@@ -681,10 +865,10 @@ impl LauncherAccount {
         {
             // The screen has no title bar: the pages say what they are.
             let _ = title;
-            self.open_on_phone(app, url, look.as_ref());
+            self.open_on_phone(app, url, &lang, look, known.to_owned());
         }
         #[cfg(not(target_os = "android"))]
-        self.open_window(app, url, title, look);
+        self.open_window(app, url, title, lang, look, known.to_owned());
     }
 
     /// The computer's account window.
@@ -694,7 +878,9 @@ impl LauncherAccount {
         app: &AppHandle<R>,
         url: url::Url,
         title: &str,
+        lang: String,
         look: Option<PageLook>,
+        known: String,
     ) {
         let state = app.state::<AppState>();
         let account = Arc::clone(self);
@@ -706,6 +892,7 @@ impl LauncherAccount {
         // white until the page answers).
         let _opening = crate::watchdog::busy(crate::watchdog::Work::Window(WINDOW));
         let opened = std::sync::atomic::AtomicBool::new(false);
+        let handed_off = Arc::new(std::sync::atomic::AtomicBool::new(false));
         let mut builder = tauri::WebviewWindowBuilder::new(
             app,
             WINDOW,
@@ -729,6 +916,8 @@ impl LauncherAccount {
                 .background_color(tauri::window::Color(r, g, b, 255))
                 .initialization_script(look.loading_script());
         }
+        let nav_handed_off = Arc::clone(&handed_off);
+        let nav_look = look.clone();
         let built = builder
             .title(title)
             .on_page_load(move |window, payload| {
@@ -753,6 +942,26 @@ impl LauncherAccount {
                             let _ = window.close();
                         }
                         account.finish(&handle, &code, &returned_state).await;
+                    });
+                    return false;
+                }
+                // Seamless handoff to the system browser for Google OAuth or passkeys
+                // that cannot complete inside an embedded WebView.
+                if let Some(mode) = handoff_mode(url, &server) {
+                    nav_handed_off.store(true, std::sync::atomic::Ordering::SeqCst);
+                    let account = Arc::clone(&account);
+                    let handle = handle.clone();
+                    let server = server.clone();
+                    let lang = lang.clone();
+                    let look = nav_look.clone();
+                    let known = known.clone();
+                    tauri::async_runtime::spawn(async move {
+                        if let Some(window) = handle.get_webview_window(WINDOW) {
+                            let _ = window.close();
+                        }
+                        account
+                            .handoff_browser(&handle, &server, &mode, &lang, look.as_ref(), &known)
+                            .await;
                     });
                     return false;
                 }
@@ -785,7 +994,9 @@ impl LauncherAccount {
             Ok(window) => {
                 let handle = app.clone();
                 window.on_window_event(move |event| {
-                    if matches!(event, tauri::WindowEvent::Destroyed) {
+                    if matches!(event, tauri::WindowEvent::Destroyed)
+                        && !handed_off.load(std::sync::atomic::Ordering::SeqCst)
+                    {
                         handle
                             .state::<AppState>()
                             .set_launcher_account_status(|s| s.signing_in = false);
@@ -805,6 +1016,85 @@ impl LauncherAccount {
         }
     }
 
+    /// Continues sign-in in the system browser with a one-shot loopback listener on
+    /// `http://127.0.0.1:<port>/callback`, then brings the main launcher window forward.
+    #[cfg(not(target_os = "android"))]
+    async fn handoff_browser<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        server: &str,
+        mode: &str,
+        lang: &str,
+        look: Option<&PageLook>,
+        known: &str,
+    ) {
+        use tauri_plugin_opener::OpenerExt;
+
+        self.cancel_handoff();
+        let state = app.state::<AppState>();
+        let listener = match crate::auth::loopback::LoopbackServer::bind().await {
+            Ok(listener) => listener,
+            Err(_) => {
+                state.set_launcher_account_status(|s| {
+                    s.signing_in = false;
+                    s.problem = Some(AccountProblem::Server);
+                });
+                return;
+            }
+        };
+        let redirect_uri = format!("http://127.0.0.1:{}/callback", listener.port());
+        let (auth_url, expected_state) = match self.authorize_url_opts(
+            Some(server),
+            Some(&redirect_uri),
+            "login",
+            lang,
+            look,
+            known,
+            Some(mode),
+        ) {
+            Ok(pair) => pair,
+            Err(problem) => {
+                state.set_launcher_account_status(|s| {
+                    s.signing_in = false;
+                    s.problem = Some(problem);
+                });
+                return;
+            }
+        };
+        let (cancel_tx, cancel_rx) = tokio::sync::watch::channel(false);
+        *lock(&self.handoff_cancel) = Some(cancel_tx);
+        if app
+            .opener()
+            .open_url(auth_url.as_str(), None::<&str>)
+            .is_err()
+        {
+            self.cancel_handoff();
+            state.set_launcher_account_status(|s| {
+                s.signing_in = false;
+                s.problem = Some(AccountProblem::Server);
+            });
+            return;
+        }
+        let outcome = listener
+            .wait_path(
+                "/callback",
+                &expected_state,
+                Duration::from_secs(300),
+                cancel_rx,
+            )
+            .await;
+        *lock(&self.handoff_cancel) = None;
+        if let Ok(crate::auth::loopback::Callback::Code(code)) = outcome {
+            self.finish(app, code.expose(), expected_state.expose())
+                .await;
+            if let Some(main) = app.get_webview_window("main") {
+                let _ = main.unminimize();
+                let _ = main.set_focus();
+            }
+        }
+        state.set_launcher_account_status(|s| s.signing_in = false);
+    }
+
     /// The pages in the phone's account screen (stage 6, `crate::auth::phone`): as
     /// the computer's window, the finished address is checked here again and only then
     /// traded with this sign-in's own verifier.
@@ -813,18 +1103,21 @@ impl LauncherAccount {
         self: &Arc<Self>,
         app: &AppHandle<R>,
         url: url::Url,
-        look: Option<&PageLook>,
+        lang: &str,
+        look: Option<PageLook>,
+        known: String,
     ) {
         let state = app.state::<AppState>();
         state.set_launcher_account_status(|s| {
             s.signing_in = true;
             s.problem = None;
         });
-        let ground = look.map(PageLook::ground);
+        let ground = look.as_ref().map(PageLook::ground);
         let account = Arc::clone(self);
         let handle = app.clone();
         let server = url.origin().ascii_serialization();
         let opened_on = server.clone();
+        let lang = lang.to_owned();
         tauri::async_runtime::spawn(async move {
             let ended = tauri::async_runtime::spawn_blocking(move || {
                 crate::auth::phone::pages(url.as_str(), &opened_on, ground)
@@ -845,8 +1138,31 @@ impl LauncherAccount {
                         account.forget(&state).await;
                         account_left(&handle).await;
                     }
-                    let done = end
-                        .done
+                    let mut done_url_str = end.done;
+                    if done_url_str.is_none()
+                        && let Some(mode) = end
+                            .handoff
+                            .as_deref()
+                            .filter(|m| matches!(*m, "google" | "discord" | "passkey"))
+                        && let Ok((browser_url, _)) = account.authorize_url_opts(
+                            Some(&server),
+                            None,
+                            "login",
+                            &lang,
+                            look.as_ref(),
+                            &known,
+                            Some(mode),
+                        )
+                    {
+                        let origin = server.clone();
+                        done_url_str = tauri::async_runtime::spawn_blocking(move || {
+                            crate::auth::phone::handoff_browser(browser_url.as_str(), &origin)
+                        })
+                        .await
+                        .ok()
+                        .flatten();
+                    }
+                    let done = done_url_str
                         .as_deref()
                         .and_then(|done| url::Url::parse(done).ok())
                         .and_then(|done| finished(&done, &server));
@@ -878,7 +1194,7 @@ impl LauncherAccount {
                         ("code", code),
                         ("code_verifier", pending.verifier.expose()),
                         ("client_id", CLIENT_ID),
-                        ("redirect_uri", &done_url(&pending.server)),
+                        ("redirect_uri", &pending.redirect_uri),
                     ]),
             )
             .await;
@@ -1455,6 +1771,24 @@ fn deleted_page(url: &url::Url, server: &str) -> bool {
         && url.host_str() == ours.host_str()
         && url.port_or_known_default() == ours.port_or_known_default()
         && url.path() == "/app/deleted"
+}
+
+/// `/browser-handoff?go=google|discord|passkey` on our server: hands off from the embedded
+/// account window to the system browser.
+#[cfg_attr(target_os = "android", allow(dead_code))]
+fn handoff_mode(url: &url::Url, server: &str) -> Option<String> {
+    let ours = url::Url::parse(server).ok()?;
+    if url.scheme() != ours.scheme()
+        || url.host_str() != ours.host_str()
+        || url.port_or_known_default() != ours.port_or_known_default()
+        || url.path() != "/browser-handoff"
+    {
+        return None;
+    }
+    url.query_pairs().find_map(|(k, v)| {
+        (k == "go" && matches!(v.as_ref(), "google" | "discord" | "passkey"))
+            .then(|| v.into_owned())
+    })
 }
 
 /// The launcher's look for the account window: `l` or `d`, then the

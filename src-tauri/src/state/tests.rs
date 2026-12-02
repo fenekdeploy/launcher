@@ -539,19 +539,22 @@ fn onboarding_steps_only_add_up_and_persist() {
 
 #[test]
 fn feed_settings_are_validated_and_persist() {
-    use crate::storage::models::{FeedBlock, PlayerMode, VideoLanguage};
+    use crate::storage::models::{FeedBlock, FeedStartTab, FeedTab, PlayerMode};
     let dir = tempfile::tempdir().unwrap();
     let state = state_at(dir.path(), RecordingSink::default());
     assert!(state.snapshot().settings.feed.enabled);
     let view = state
         .set_app_settings(request(SettingsPatch {
             feed: Some(FeedSettingsPatch {
+                start_tab: Some(FeedStartTab::Last),
+                last_tab: Some(FeedTab::Mine),
                 snapshots: Some(false),
-                video_language: Some(VideoLanguage::Ru),
+                video_languages: Some(vec!["ru".to_owned(), "de".to_owned(), "pt-BR".to_owned()]),
                 shorts: Some(true),
                 player: Some(PlayerMode::Browser),
                 hidden: Some(vec![FeedBlock::Streams, FeedBlock::News]),
                 live_notifications: Some(true),
+                for_you_tip: Some(false),
                 ..FeedSettingsPatch::default()
             }),
             ..SettingsPatch::default()
@@ -559,7 +562,10 @@ fn feed_settings_are_validated_and_persist() {
         .unwrap();
     assert!(!view.feed.snapshots && view.feed.shorts && view.feed.machine_translation);
     assert!(view.feed.live_notifications);
-    assert_eq!(view.feed.video_language, VideoLanguage::Ru);
+    assert_eq!(view.feed.start_tab, FeedStartTab::Last);
+    assert_eq!(view.feed.last_tab, FeedTab::Mine);
+    assert_eq!(view.feed.video_languages, vec!["ru", "de", "pt-BR"]);
+    assert!(!view.feed.for_you_tip && view.feed.for_you_resume);
     assert_eq!(view.feed.player, PlayerMode::Browser);
     assert_eq!(view.feed.hidden, [FeedBlock::News, FeedBlock::Streams]);
     // A block twice, or more than there are, is refused and changes nothing.
@@ -579,6 +585,27 @@ fn feed_settings_are_validated_and_persist() {
             .unwrap_err();
         assert_eq!(error.code, ErrorCode::InvalidInput);
     }
+    // Duplicate, unknown, or >8 video languages are refused and change nothing.
+    for bad_langs in [
+        vec!["ru".to_owned(), "ru".to_owned()],
+        vec!["not-a-lang".to_owned()],
+        vec!["en", "ru", "ar", "de", "es", "fr", "pl", "uk", "ja"]
+            .into_iter()
+            .map(str::to_owned)
+            .collect(),
+    ] {
+        let error = state
+            .set_app_settings(request(SettingsPatch {
+                feed: Some(FeedSettingsPatch {
+                    enabled: Some(false),
+                    video_languages: Some(bad_langs),
+                    ..FeedSettingsPatch::default()
+                }),
+                ..SettingsPatch::default()
+            }))
+            .unwrap_err();
+        assert_eq!(error.code, ErrorCode::InvalidInput);
+    }
     assert!(state.snapshot().settings.feed.enabled);
     // Unknown fields and values are refused when the patch is read.
     for junk in [
@@ -586,6 +613,7 @@ fn feed_settings_are_validated_and_persist() {
         r#"{"feed":{"player":"popup"}}"#,
         r#"{"feed":{"hidden":["videos","<img>"]}}"#,
         r#"{"feed":{"videoLanguage":"de"}}"#,
+        r#"{"feed":{"startTab":"bogus"}}"#,
         r#"{"feed":{"liveNotifications":"yes"}}"#,
     ] {
         assert!(
@@ -608,7 +636,10 @@ fn feed_settings_are_validated_and_persist() {
     let feed = state.snapshot().settings.feed;
     assert!(!feed.enabled && !feed.snapshots && feed.shorts && feed.live_notifications);
     assert!(feed.hidden.is_empty());
-    assert_eq!(feed.video_language, VideoLanguage::Ru);
+    assert_eq!(feed.start_tab, FeedStartTab::Last);
+    assert_eq!(feed.last_tab, FeedTab::Mine);
+    assert_eq!(feed.video_languages, vec!["ru", "de", "pt-BR"]);
+    assert!(!feed.for_you_tip);
 }
 
 #[test]

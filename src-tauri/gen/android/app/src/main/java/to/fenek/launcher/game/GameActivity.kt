@@ -342,7 +342,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     if (game == null) {
       runOnUiThread { leaveStart() }
     } else {
-      runOnUiThread { if (!isDestroyed) start?.show(game.title, game.facts, game.cover, game.touch) }
+      runOnUiThread { if (!isDestroyed) start?.show(game.title, game.facts, game.cover, game.touch, game.dark) }
       watchFirstFrame()
     }
     runOnUiThread { if (!isDestroyed) startPace(game?.pace ?: PacePlan(), game?.run) }

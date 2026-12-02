@@ -9,7 +9,7 @@ import { Tag } from '../../components/Tag';
 import btn from '../../components/Button.module.css';
 import { Dot } from '../../components/StateDot';
 import type { InstanceSummary, WorldsSolo, WorldsState } from '../../lib/contracts';
-import { blockedByMods, canInvite, phoneLimit, phoneTooWeak } from './soloState';
+import { blockedByHarmful, blockedByMods, canInvite, phoneLimit, phoneTooWeak } from './soloState';
 import { ipc } from '../../lib/ipc';
 import { language, numberLocale, strings } from '../../lib/strings';
 import { sitePageUrl } from '../../lib/sitePage';
@@ -28,8 +28,8 @@ function downloadUrl(): string {
 }
 
 /** Opens the world for friends (once) and makes a one-time code for one friend. */
-async function inviteBody(): Promise<string> {
-  const room = await ipc.worldsSoloOpen();
+async function inviteBody(manualMods = false): Promise<string> {
+  const room = await ipc.worldsSoloOpen(manualMods);
   const made = await ipc.worldsInvite(room, 24, 1);
   return worldInviteBody(made.code);
 }
@@ -39,10 +39,15 @@ export function SoloInvite({
   solo,
   instance,
   primary,
+  manualMods = false,
+  label,
 }: {
   solo: WorldsSolo;
   instance: InstanceSummary;
   primary: boolean;
+  /** Open with uncatalogued mods without publishing a room pack; friends bring their own. */
+  manualMods?: boolean;
+  label?: string;
 }) {
   const t = strings.worlds.solo;
   const name = solo.world?.name ?? solo.open?.folder ?? instance.displayName;
@@ -53,7 +58,7 @@ export function SoloInvite({
         ' ',
       )}
       share={{
-        body: inviteBody,
+        body: () => inviteBody(manualMods),
         url: downloadUrl(),
         name,
         detail: `Minecraft ${gameVersionName(instance.versionId)}`,
@@ -61,7 +66,7 @@ export function SoloInvite({
         icon: <WorldIconFallback className={styles.shareIcon} />,
         words: {
           ...strings.servers.share,
-          button: t.invite,
+          button: label ?? t.invite,
           title: t.shareTitle,
           lead: t.shareLead,
           signedOut: t.signedOut,
@@ -182,6 +187,40 @@ export function SoloBand({
     );
   }
 
+  if (blockedByHarmful(solo)) {
+    return (
+      <section className={[ws.band, ws.bandWarning].join(' ')} aria-label={t.harmfulTitle}>
+        <div className={ws.bandRow}>
+          <WorldIconFallback className={styles.bandIcon} />
+          <div className={ws.bandText}>
+            <p className={ws.bandTitle}>{t.harmfulTitle}</p>
+            <p className={ws.bandHint}>{t.harmfulHint}</p>
+            <ul className={ws.chipList}>
+              {(solo.harmfulMods ?? []).map((name, index) => (
+                <li key={`${String(index)}:${name}`}>
+                  <Tag tone="outline">
+                    <bdi>{name}</bdi>
+                  </Tag>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className={ws.bandActions}>
+            <Button
+              size="small"
+              onClick={() => {
+                void ipc.openInstanceFolder(instance.id, undefined, 'mods').catch(() => undefined);
+              }}
+            >
+              <Icon name="folder" size={16} />
+              {t.showFiles}
+            </Button>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   if (blockedByMods(solo)) {
     return (
       <section className={[ws.band, ws.bandWarning].join(' ')} aria-label={t.modsTitle}>
@@ -201,6 +240,13 @@ export function SoloBand({
             </ul>
           </div>
           <div className={ws.bandActions}>
+            <SoloInvite
+              solo={solo}
+              instance={instance}
+              primary={false}
+              manualMods
+              label={t.openAnyway}
+            />
             <Button
               size="small"
               onClick={() => {

@@ -59,11 +59,25 @@ impl Target {
         }
     }
 
+    fn launch_options_for(self, flatpak: Option<&str>) -> String {
+        match flatpak {
+            Some(id) => format!("run {id} {}", self.launch_options()),
+            None => self.launch_options(),
+        }
+    }
+
     fn of(options: &str) -> Option<Self> {
-        if options == "--from steam" {
+        let rest = if let Some(after) = options.strip_prefix("run ") {
+            let (id, tail) = after.split_once(' ')?;
+            crate::app_menu::valid_flatpak_id(id)?;
+            tail
+        } else {
+            options
+        };
+        if rest == "--from steam" {
             return Some(Self::Launcher);
         }
-        let id = options.strip_prefix("--from steam --instance ")?;
+        let id = rest.strip_prefix("--from steam --instance ")?;
         id.parse().ok().map(Self::Instance)
     }
 }
@@ -216,18 +230,21 @@ fn place_in(root: &Path) -> Option<Place> {
     })
 }
 
-/// Whether this computer runs SteamOS (`/etc/os-release`).
+/// Whether this computer runs SteamOS (`/run/host/etc/os-release` in Flatpak, else `/etc/os-release`).
 pub fn steamos() -> bool {
-    cfg!(target_os = "linux")
-        && read_small(Path::new("/etc/os-release"))
-            .and_then(|bytes| String::from_utf8(bytes).ok())
-            .is_some_and(|text| os_release_is_steamos(&text))
+    #[cfg(target_os = "linux")]
+    {
+        crate::app_menu::host_os_release().is_some_and(|text| os_release_is_steamos(&text))
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        false
+    }
 }
 
+#[cfg(any(target_os = "linux", test))]
 fn os_release_is_steamos(text: &str) -> bool {
-    text.lines()
-        .filter_map(|l| l.trim().strip_prefix("ID="))
-        .any(|id| id.trim_matches('"') == "steamos")
+    crate::app_menu::os_release_id(text).as_deref() == Some("steamos")
 }
 
 fn read_small(path: &Path) -> Option<Vec<u8>> {
@@ -259,9 +276,9 @@ pub fn running() -> bool {
     })
 }
 
-/// Whether the launcher can ask Steam to close.
-pub const fn can_close() -> bool {
-    cfg!(any(windows, target_os = "linux"))
+/// Whether the launcher can ask Steam to close (false inside Flatpak: no host-escape grant).
+pub fn can_close() -> bool {
+    cfg!(windows) || (cfg!(target_os = "linux") && !crate::app_menu::is_flatpak())
 }
 
 /// Steam's program, to ask it to close or to start it.
@@ -386,12 +403,24 @@ fn entries(top: &mut Value) -> Option<&mut Vec<(Vec<u8>, Value)>> {
         })
 }
 
+const FLATPAK_BIN: &str = "/usr/bin/flatpak";
+
 /// What an entry of ours starts, when it is ours: its launch options name a target and
-/// it runs this launcher, or an AppImage no longer where it was while this launcher is
-/// an AppImage too (only an AppImage is moved by hand).
+/// it runs this launcher (directly, through Flatpak, or an AppImage no longer where it
+/// was while this launcher is an AppImage too).
 fn ours(entry: &Value, program: &Path) -> Option<(Target, bool)> {
+    ours_for(entry, program, crate::app_menu::flatpak_id().as_deref())
+}
+
+fn ours_for(entry: &Value, program: &Path, flatpak: Option<&str>) -> Option<(Target, bool)> {
     let target = Target::of(entry.text("LaunchOptions")?)?;
     let exe = Path::new(unquoted(entry.text("Exe")?));
+    if let Some(id) = flatpak {
+        if exe == Path::new(FLATPAK_BIN) && entry.text("FlatpakAppID") == Some(id) {
+            return Some((target, false));
+        }
+        return None;
+    }
     if exe == program {
         return Some((target, false));
     }
@@ -427,8 +456,34 @@ fn upsert(
     grid: &Path,
     has_icon: bool,
 ) -> Option<u32> {
-    let exe = quoted(program)?;
-    let start_dir = quoted(program.parent()?)?;
+    upsert_for(
+        top,
+        target,
+        name,
+        program,
+        grid,
+        has_icon,
+        crate::app_menu::flatpak_id().as_deref(),
+    )
+}
+
+fn upsert_for(
+    top: &mut Value,
+    target: Target,
+    name: &str,
+    program: &Path,
+    grid: &Path,
+    has_icon: bool,
+    flatpak: Option<&str>,
+) -> Option<u32> {
+    let (exe, start_dir, flatpak_app_id) = match flatpak {
+        Some(id) => (
+            quoted(Path::new(FLATPAK_BIN))?,
+            quoted(Path::new("/usr/bin"))?,
+            id,
+        ),
+        None => (quoted(program)?, quoted(program.parent()?)?, ""),
+    };
     let name: String = name
         .chars()
         .filter(|c| !c.is_control())
@@ -442,7 +497,7 @@ fn upsert(
     let entries = entries(top)?;
     let at = entries
         .iter()
-        .position(|(_, e)| ours(e, program).is_some_and(|(t, _)| t == target));
+        .position(|(_, e)| ours_for(e, program, flatpak).is_some_and(|(t, _)| t == target));
     // A tile keeps its id, so its covers and play time stay with it.
     let app = at
         .and_then(|i| entries[i].1.int("appid"))
@@ -464,7 +519,7 @@ fn upsert(
         (b"ShortcutPath".to_vec(), Value::str("")),
         (
             b"LaunchOptions".to_vec(),
-            Value::str(&target.launch_options()),
+            Value::str(&target.launch_options_for(flatpak)),
         ),
         (b"IsHidden".to_vec(), Value::Int(0)),
         (b"AllowDesktopConfig".to_vec(), Value::Int(1)),
@@ -474,7 +529,7 @@ fn upsert(
         (b"DevkitGameID".to_vec(), Value::str("")),
         (b"DevkitOverrideAppID".to_vec(), Value::Int(0)),
         (b"LastPlayTime".to_vec(), Value::Int(0)),
-        (b"FlatpakAppID".to_vec(), Value::str("")),
+        (b"FlatpakAppID".to_vec(), Value::str(flatpak_app_id)),
         (b"tags".to_vec(), Value::Map(Vec::new())),
     ]);
     match at {

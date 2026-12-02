@@ -84,7 +84,11 @@ export function WorldsView({
   useFocusBack(active, band, heading);
 
   const onLocal = (world: LocalWorld) => {
-    setLocal((current) => current.map((w) => (w.id === world.id ? world : w)));
+    setLocal((current) =>
+      current.some((w) => w.id === world.id)
+        ? current.map((w) => (w.id === world.id ? world : w))
+        : [...current, world],
+    );
   };
   // What was pressed for the room this computer is in goes on between the list and a
   // room's page: Play waiting for the mods, the mods question, what failed.
@@ -93,6 +97,7 @@ export function WorldsView({
     roomId: active ?? '',
     room: activeEntry,
     local: local.find((w) => w.id === activeEntry?.world) ?? null,
+    instances: snapshot.instances,
     onLocal,
   });
 
@@ -169,19 +174,18 @@ export function WorldsView({
     if (signedIn && hostingRoom !== null && hostingRoom !== prev) void load();
   }, [signedIn, hostingRoom, load]);
 
-  // A world played for the first time, restored, imported, or with its mods updated or
-  // rolled back (that gets its room ready) shows at once.
-  const busy = state.maintenance || state.preparing !== null;
+  // A world played for the first time, restored, imported, handed off, or with its mods
+  // updated or rolled back (that gets its room ready) shows at once.
+  const handoffBusy =
+    state.handoff != null && state.handoff.phase !== 'done' && state.handoff.phase !== 'failed';
+  const busy = state.maintenance || state.preparing !== null || handoffBusy;
   const changing = useRef(busy);
   useEffect(() => {
     if (changing.current && !busy) {
-      void ipc
-        .worldsLocal()
-        .then(setLocal)
-        .catch(() => undefined);
+      void load();
     }
     changing.current = busy;
-  }, [busy]);
+  }, [busy, load]);
 
   if (!signedIn) return <WorldsSignedOut snapshot={snapshot} />;
 
@@ -194,6 +198,7 @@ export function WorldsView({
         rooms={rooms ?? []}
         me={snapshot.account.launcherAccount.id}
         local={local}
+        instances={snapshot.instances}
         state={state}
         bandActions={bandActions}
         bandRef={band}

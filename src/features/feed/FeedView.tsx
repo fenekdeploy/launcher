@@ -1,5 +1,6 @@
 import { onPhone } from '../instances/onPhone';
 import {
+  isValidElement,
   type ReactNode,
   type Ref,
   useCallback,
@@ -21,6 +22,7 @@ import type {
   FeedProblem,
   FeedSettings,
   FeedStream,
+  FeedTab,
   FeedVideo,
   FeedMarks,
   FeedView as FeedAnswer,
@@ -36,7 +38,8 @@ import { AddChannel } from './AddChannel';
 import { Mosaic } from './Card';
 import { recallFeed, rememberFeed } from './feedMemory';
 import { FeedList, FeedLoading, type ListHandle } from './FeedList';
-import type { FeedFilter } from './list';
+import { type FeedFilter, forYouTabShown, resolveInitialFeedTab } from './list';
+import { useForYouCells } from './forYouCells';
 import { NotePanel } from './NotePanel';
 import { useFriendCells } from './friendCells';
 import { usePersonalCells } from './personal';
@@ -62,6 +65,7 @@ import { visibleParts } from './parts';
 import { dateTime, relativeTime } from './when';
 import { Flakes } from '../themes/Snow';
 import styles from './Feed.module.css';
+import forYouStyles from './ForYou.module.css';
 import { pageScrollTop, scrollPageTo } from '../../lib/pageScroll';
 import { gameVersionName } from '../../lib/format';
 
@@ -111,6 +115,14 @@ interface FeedViewProps {
   onOpenScreenshots: () => void;
   /** Opens the Servers tab, at a server of its list or at its top. */
   onOpenServers: (adId: string | null) => void;
+  /** Opens a catalog project page in Mods. */
+  onOpenProject?: ((projectId: string) => void) | undefined;
+  /** Opens the Mods catalog for an installation. */
+  onOpenModsCatalog?: ((instanceId: string | null) => void) | undefined;
+  /** Opens a server listing on the Servers screen. */
+  onOpenMonitorServer?: ((id: string, address: string) => void) | undefined;
+  /** Opens Settings → Feed. */
+  onOpenFeedSettings?: (() => void) | undefined;
   /** Shown under the head: «Where to start» after the welcome. */
   start?: ReactNode;
   /**
@@ -245,6 +257,10 @@ export function FeedView({
   onOpenScreenshot,
   onOpenScreenshots,
   onOpenServers,
+  onOpenProject,
+  onOpenModsCatalog,
+  onOpenMonitorServer,
+  onOpenFeedSettings,
   start,
   onOurAction,
 }: FeedViewProps) {
@@ -252,6 +268,9 @@ export function FeedView({
   // The feed as it was left earlier in this run: shown at once, then asked again
   // quietly, so going back to it does not build it anew.
   const [place] = useState(recallFeed);
+  const [initialTab] = useState<FeedTab>(() =>
+    place !== null ? (place.forYou ? 'mine' : place.filter) : resolveInitialFeedTab(settings),
+  );
   const [result, setResult] = useState<{
     view: FeedAnswer | null;
     problem: FeedProblem | null;
@@ -269,7 +288,9 @@ export function FeedView({
   // Every few minutes while the launcher is shown: live streams are asked again.
   const [liveTick, setLiveTick] = useState(0);
   const [watched, setWatched] = useState<ReadonlySet<string>>(place?.watched ?? new Set());
-  const [chosen, setFilter] = useState<FeedFilter>(place?.filter ?? 'all');
+  const [chosen, setFilter] = useState<FeedFilter>(
+    place !== null ? place.filter : initialTab === 'mine' ? 'all' : initialTab,
+  );
   // Each Refresh asks for streams, favourites and ads again.
   const [refreshes, setRefreshes] = useState(0);
   const updates = usePersonalCells(snapshot, refreshes, { onOpenMods, onPlay, onOpenWaits });
@@ -288,7 +309,14 @@ export function FeedView({
   // Outages stand before everything else, in All and in For you.
   const outages = useOutageCells(snapshot, refreshes, liveTick, { onOpenAccounts });
   // For you: the player's own cards alone, all of them.
-  const [forYou, setForYou] = useState(false);
+  const [forYou, setForYou] = useState<boolean>(
+    place !== null ? place.forYou : initialTab === 'mine',
+  );
+  const rememberLastTab = (tab: FeedTab) => {
+    if (settings.startTab === 'last' && snapshot.settings.writable && settings.lastTab !== tab) {
+      void ipc.setAppSettings({ feed: { lastTab: tab } }).catch(() => undefined);
+    }
+  };
   const [open, setOpen] = useState<NoteCard | null>(null);
   const [actionProblem, setActionProblem] = useState<FeedProblem | null>(null);
   const fetchFeed = useCallback((refresh: boolean, early = false) => {
@@ -312,9 +340,19 @@ export function FeedView({
 
   // Kept for the rest of the run when the player goes to another screen, and
   // scrolled back to where they were when they return.
-  const latest = useRef({ result, own, ownStreams, ads, marks, favorites, watched, chosen });
+  const latest = useRef({
+    result,
+    own,
+    ownStreams,
+    ads,
+    marks,
+    favorites,
+    watched,
+    chosen,
+    forYou,
+  });
   useLayoutEffect(() => {
-    latest.current = { result, own, ownStreams, ads, marks, favorites, watched, chosen };
+    latest.current = { result, own, ownStreams, ads, marks, favorites, watched, chosen, forYou };
   });
   useLayoutEffect(
     () => () => {
@@ -324,6 +362,7 @@ export function FeedView({
         ...now,
         result: { view: now.result.view, problem: null },
         filter: now.chosen,
+        forYou: now.forYou,
         scrollY: pageScrollTop(),
       });
     },
@@ -333,7 +372,7 @@ export function FeedView({
     if (place !== null && place.scrollY > 0) scrollPageTo(place.scrollY);
   }, [place]);
   // Asked again when its languages change or the connection returns.
-  const languages = `${snapshot.settings.language} ${String(settings.machineTranslation)} ${settings.videoLanguage}`;
+  const languages = `${snapshot.settings.language} ${String(settings.machineTranslation)} ${settings.videoLanguages.join(',')}`;
   const online = snapshot.network !== 'offline';
   // The first time in a run the copy on disk comes first, so the feed shows at once.
   const asked = useRef(place !== null);
@@ -344,7 +383,9 @@ export function FeedView({
   useEffect(() => {
     ipc
       .feedOwnVideos()
-      .then(setOwn)
+      .then((list) => {
+        if (Array.isArray(list)) setOwn(list);
+      })
       .catch(() => {
         setOwn([]);
       });
@@ -353,7 +394,9 @@ export function FeedView({
   useEffect(() => {
     ipc
       .feedOwnStreams()
-      .then(setOwnStreams)
+      .then((list) => {
+        if (Array.isArray(list)) setOwnStreams(list);
+      })
       .catch(() => {
         setOwnStreams([]);
       });
@@ -362,7 +405,12 @@ export function FeedView({
   useEffect(() => {
     ipc
       .feedMarks()
-      .then(setMarks)
+      .then((next) => {
+        const shaped = next as Partial<FeedMarks> | null;
+        if (shaped !== null && Array.isArray(shaped.favorite) && Array.isArray(shaped.hidden)) {
+          setMarks(next);
+        }
+      })
       .catch(() => {
         setMarks(NO_MARKS);
       })
@@ -376,7 +424,12 @@ export function FeedView({
     if (!marksReady) return;
     ipc
       .feedFavorites()
-      .then(setFavorites)
+      .then((next) => {
+        const shaped = next as Partial<FavoriteFeed> | null;
+        if (shaped !== null && Array.isArray(shaped.videos) && Array.isArray(shaped.streams)) {
+          setFavorites(next);
+        }
+      })
       .catch(() => {
         setFavorites(NO_FAVORITES);
       });
@@ -605,6 +658,51 @@ export function FeedView({
     </header>
   );
 
+  const hasMemoryCard = worlds.some(
+    (node) =>
+      isValidElement(node) && typeof node.key === 'string' && node.key.startsWith('worlds:memory:'),
+  );
+  const forYouCards = useForYouCells({
+    active: forYou,
+    snapshot,
+    refreshes,
+    latestRelease: view?.feed.latest.release ?? null,
+    hasMemoryCard,
+    own,
+    ownStreams,
+    favorites,
+    itemActions: { marks, onMark: mark, onCopyLink: copyLink, watched },
+    actions: {
+      onPlay,
+      onOpenMods,
+      onOpenInstallations,
+      onInstallVersion,
+      onOpenProject,
+      onOpenModsCatalog,
+      onOpenServers,
+      onOpenMonitorServer,
+      onOpenScreenshot,
+      onOpenScreenshots,
+      onOpenFeedSettings,
+      onPlayVideo: playVideo,
+      onPlayStream: playStream,
+    },
+  });
+  const forYouTip = settings.forYouTip
+    ? tipCell(
+        tipText === hiddenTip ? null : tipText,
+        () => {
+          setHiddenTip(tipText);
+        },
+        {
+          label: t.forYou.tipTurnOff,
+          run: () => {
+            void ipc.setAppSettings({ feed: { forYouTip: false } }).catch(() => undefined);
+          },
+        },
+      )
+    : [];
+
   const content =
     view === null ? null : (
       <FeedParts
@@ -625,12 +723,27 @@ export function FeedView({
         onFilter={(next) => {
           setForYou(false);
           setFilter(next);
+          rememberLastTab(next);
         }}
         forYou={forYou}
         onForYou={() => {
           setForYou(true);
+          rememberLastTab('mine');
         }}
-        everything={[...outages, ...updates, ...friends.all, ...week, ...worlds]}
+        everything={[
+          ...outages,
+          ...forYouCards.resume,
+          ...updates,
+          ...friends.all,
+          ...week,
+          ...worlds,
+          ...forYouCards.recentShots,
+          ...forYouCards.mods,
+          ...forYouCards.servers,
+          ...forYouCards.channels,
+          ...forYouTip,
+        ]}
+        onOpenFeedSettings={onOpenFeedSettings}
         later={friends.later}
         onOpen={setOpen}
         onLink={openLink}
@@ -749,6 +862,7 @@ interface FeedPartsProps {
   onForYou: () => void;
   /** Every personal card, for For you. */
   everything: ReactNode[];
+  onOpenFeedSettings?: (() => void) | undefined;
   /** Our banners: whole rows over the mosaic under All. */
   banners: ReactNode[];
   /** Our article and video tiles, among the news and the videos. */
@@ -789,6 +903,7 @@ function FeedParts({
   forYou,
   onForYou,
   everything,
+  onOpenFeedSettings,
   banners,
   ours,
   onHideOurs,
@@ -803,13 +918,8 @@ function FeedParts({
         : !parts.hidden.has(item),
   );
   const filter = filters.includes(chosen) ? chosen : 'all';
-  // For you, while the player's own cards are on.
-  const mineShown =
-    settings.modUpdates ||
-    settings.friends ||
-    settings.worldBackups ||
-    settings.memories ||
-    settings.week;
+  // For you, while at least one personal card category is on.
+  const mineShown = forYouTabShown(settings);
   const newest = parts.versions[0] ?? null;
   const featured =
     filter === 'all' && (newest !== null || feed.latest.release !== null)
@@ -857,7 +967,16 @@ function FeedParts({
       {forYou && mineShown ? (
         <>
           {everything.length > 0 && <Mosaic label={t.filter.mine}>{everything}</Mosaic>}
-          {everything.length === 0 && <p className={styles.muted}>{t.mineEmpty}</p>}
+          {everything.length === 0 && (
+            <div className={forYouStyles.empty}>
+              <p className={styles.muted}>{t.mineEmpty}</p>
+              {onOpenFeedSettings !== undefined && (
+                <Button size="small" onClick={onOpenFeedSettings}>
+                  {t.forYou.configure}
+                </Button>
+              )}
+            </div>
+          )}
         </>
       ) : (
         <FeedList

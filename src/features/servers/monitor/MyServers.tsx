@@ -788,6 +788,14 @@ export function MyServers({
     <Screen
       title={open === undefined ? y.title : open.name}
       headingRef={heading}
+      onBack={
+        open === undefined
+          ? onBack
+          : () => {
+              setChosen(null);
+              return false;
+            }
+      }
       back={
         // An opened server goes back to the list; the list, to the catalog.
         <button

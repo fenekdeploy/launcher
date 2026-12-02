@@ -669,6 +669,42 @@
         "hide": "ເຊື່ອງ",
         "site": "ຈະເປີດ {domain} ໃນບຣາວເຊີຂອງເຈົ້າ",
         "video": "ເບິ່ງວິດີໂອ"
+      },
+      "forYou": {
+        "configure": "ປັບແຕ່ງ “ສຳລັບທ່ານ”",
+        "hide": "ເຊື່ອງ",
+        "resumeTitle": "ຫຼິ້ນຕໍ່",
+        "resumeLine": "ຊຸດເກມທີ່ທ່ານຫຼິ້ນຫຼ້າສຸດ",
+        "resumePlay": "ຫຼິ້ນ",
+        "resumeMods": "ມອດ",
+        "resumeAll": "ຊຸດເກມທັງໝົດ",
+        "resumeTurnOff": "ບໍ່ສະແດງຊຸດເກມທີ່ຫຼິ້ນຫຼ້າສຸດ",
+        "modsTitle": "ມອດສຳລັບ {loader} {version}",
+        "modsLine": "ຄັດມາໃຫ້ “{name}”",
+        "packsTitle": "ມອດແພັກຍອດນິຍົມ",
+        "packsLine": "ຕິດຕັ້ງແລ້ວຫຼິ້ນໄດ້ເລີຍ",
+        "modsOpen": "ເປີດ",
+        "modsMore": "ເພີ່ມເຕີມສຳລັບ {version}",
+        "modsCatalog": "ເປີດລາຍການມອດ",
+        "modsTurnOff": "ບໍ່ສະແດງມອດແນະນຳ",
+        "serversTitle": "ເຊີບເວີສຳລັບ {version}",
+        "serversLine": "ເຂົ້າຫຼິ້ນດ້ວຍ “{name}” ໄດ້",
+        "serversAllTitle": "ເຊີບເວີທີ່ມີຄົນຫຼິ້ນ",
+        "serversAllLine": "ມີຜູ້ຫຼິ້ນອອນລາຍຢູ່ຕອນນີ້",
+        "serversOpen": "ເປີດ",
+        "serversMore": "ເຊີບເວີທັງໝົດ",
+        "serversTurnOff": "ບໍ່ສະແດງເຊີບເວີໃນ “ສຳລັບທ່ານ”",
+        "recentShotsTitle": "ພາບໜ້າຈໍຫຼ້າສຸດ: {count, number}",
+        "recentShotsLine": "ໃນ 14 ມື້ທີ່ຜ່ານມາ",
+        "recentShotsOpen": "ເປີດພາບໜ້າຈໍ",
+        "channelsEmptyTitle": "ຊ່ອງ YouTube ແລະ Twitch ຂອງທ່ານ",
+        "channelsEmptyLine": "ເພີ່ມຜູ້ສ້າງທີ່ທ່ານມັກ ຫຼື ຕິດດາວ ★ ໃຫ້ຊ່ອງໃນຟີດ ເພື່ອໃຫ້ວິດີໂອໃໝ່ ແລະ ການຖ່າຍທອດສົດຂອງພວກເຂົາປາກົດຢູ່ບ່ອນນີ້.",
+        "channelsOpenSettings": "ຈັດການຊ່ອງ",
+        "channelsTurnOff": "ບໍ່ສະແດງຊ່ອງຂອງທ່ານໃນ “ສຳລັບທ່ານ”",
+        "newVersionTitle": "Minecraft {version} ອອກແລ້ວ",
+        "newVersionLine": "ໃໝ່ກວ່າຊຸດເກມທີ່ທ່ານມີຢູ່",
+        "newVersionInstall": "ຕິດຕັ້ງ",
+        "tipTurnOff": "ບໍ່ສະແດງຄຳແນະນຳປະຈຳວັນ"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "ສ້າງບັນຊີ",
       "launcherWaiting": "ເຂົ້າລະບົບໃຫ້ສຳເລັດໃນໜ້າຕ່າງທີ່ຫາກໍເປີດຂຶ້ນ.",
       "launcherNick": "ຊື່ຫຼິ້ນ",
-      "launcherEmailConfirmed": "ຢືນຢັນອີເມວແລ້ວ",
       "launcherEmailNotConfirmed": "ຍັງບໍ່ໄດ້ຢືນຢັນອີເມວ",
       "launcherResend": "ສົ່ງອີເມວອີກ",
       "launcherResent": "ສົ່ງອີເມວໃໝ່ໃຫ້ແລ້ວ.",
@@ -782,9 +817,6 @@
       "defaultNote": "ຊຸດເກມທີ່ບໍ່ໄດ້ກຳນົດຜູ້ຫຼິ້ນຈະໃຊ້ຜູ້ຫຼິ້ນທີ່ໝາຍໄວ້, ຕອນນີ້ແມ່ນ {name}.",
       "defaultNoneNote": "ຍັງບໍ່ໄດ້ໝາຍຜູ້ຫຼິ້ນໄວ້. ຊຸດເກມທີ່ບໍ່ໄດ້ກຳນົດຜູ້ຫຼິ້ນຈະເປີດບໍ່ໄດ້ຈົນກວ່າຈະໝາຍຜູ້ຫຼິ້ນໜຶ່ງຄົນ.",
       "rowActions": "ຕົວເລືອກເພີ່ມ: {name}",
-      "checkAccess": "ກວດສິດຫຼິ້ນ",
-      "checkAccessHint": "ມີການກວດສິດທຸກຄັ້ງທີ່ເປີດເກມຢູ່ແລ້ວ",
-      "accountSkinHint": "ປ່ຽນສະກິນ Microsoft ຢູ່ເວັບໄຊ Minecraft",
       "removeFromLauncher": "ເອົາອອກຈາກລັນເຊີ",
       "removeName": "ເອົາຊື່ອອກ",
       "removeQuestion": "ເອົາ {name} ອອກຈາກລັນເຊີບໍ?",
@@ -1902,7 +1934,8 @@
           }
         },
         "viewOptions": "ທ່າທາງ, ມຸມເບິ່ງ ແລະ ພື້ນຫຼັງ"
-      }
+      },
+      "changeSkin": "ປ່ຽນສະກິນ"
     },
     "phoneSignIn": {
       "title": "ເຂົ້າລະບົບຜ່ານໂທລະສັບ",
@@ -2700,6 +2733,11 @@
         "place": "{dimension}, {position}",
         "seen": "ເຂົ້າໃຈແລ້ວ",
         "off": "ປິດ"
+      },
+      "phoneModNative": {
+        "title": "ມອດບໍ່ຮອງຮັບ Android",
+        "cause": "{modId, select, none {ມອດໜຶ່ງ} other {ມອດ {modId}}} ພະຍາຍາມໂຫຼດໄລບຣາຣີສຳລັບຄອມພິວເຕີ Linux ({module} ຕ້ອງໃຊ້ {library}) ແຕ່ Android ບໍ່ມີໄລບຣາຣີນີ້.",
+        "fix": "ກະລຸນາປິດ ຫຼື ລຶບມອດນີ້ອອກ — ມີພຽງຜູ້ສ້າງມອດເທົ່ານັ້ນທີ່ຈະເຮັດໃຫ້ມອດຮອງຮັບ Android ໄດ້."
       }
     },
     "reports": {
@@ -3530,7 +3568,40 @@
       "hiddenChannels": "ບໍ່ສະແດງ",
       "hiddenChannelsHint": "ວິດີໂອ ແລະການຖ່າຍທອດສົດຈາກຊ່ອງເຫຼົ່ານີ້ຈະບໍ່ສະແດງໃນຟີດ.",
       "noMarks": "ຍັງບໍ່ມີ.",
-      "removeMark": "ເອົາ {name} ອອກ"
+      "removeMark": "ເອົາ {name} ອອກ",
+      "startTab": "ແຖບຟີດເລີ່ມຕົ້ນ",
+      "startTabHint": "ເປີດທຸກຄັ້ງທີ່ເຂົ້າຟີດ. ຖ້າແຖບນັ້ນຖືກເຊື່ອງໄວ້ ຈະເປີດ “ທັງໝົດ” ແທນ.",
+      "startTabs": {
+        "all": "ທັງໝົດ",
+        "mine": "ສຳລັບເຈົ້າ",
+        "versions": "ລຸ້ນ",
+        "news": "ຂ່າວ",
+        "videos": "ວິດີໂອ",
+        "shorts": "Shorts",
+        "streams": "ຖ່າຍທອດສົດ",
+        "last": "ເປີດຫຼ້າສຸດ"
+      },
+      "forYouTitle": "ແຖບ “ສຳລັບເຈົ້າ”",
+      "forYouHint": "ເລືອກວ່າຈະສະແດງກາດສ່ວນຕົວໃດແດ່ໃນແຖບ “ສຳລັບທ່ານ”. ທ່ານຍັງສາມາດເຊື່ອງກາດໃດກໍໄດ້ຜ່ານເມນູ ⋯.",
+      "forYouResume": "ຫຼິ້ນຕໍ່",
+      "forYouResumeHint": "ເປີດ 1–2 ຊຸດເກມທີ່ຫຼິ້ນຫຼ້າສຸດໄດ້ໄວ ພ້ອມສະຖິຕິເວລາຫຼິ້ນ.",
+      "forYouMods": "ມອດ ແລະມອດແພັກສຳລັບຊຸດເກມ",
+      "forYouModsHint": "ແນະນຳມອດ, ເຊດເດີ ແລະມອດແພັກທີ່ໃຊ້ໄດ້ກັບລຸ້ນເກມ ແລະຕົວໂຫຼດມອດຂອງເຈົ້າ.",
+      "forYouServers": "ເຊີບເວີສຳລັບລຸ້ນຂອງເຈົ້າ",
+      "forYouServersHint": "ເຊີບເວີທີ່ຍັງເປີດຢູ່ໃນລາຍການ ແລະໃຊ້ໄດ້ກັບຊຸດເກມທີ່ເລືອກ.",
+      "forYouChannels": "ຊ່ອງ ແລະຖ່າຍທອດສົດຂອງເຈົ້າ",
+      "forYouChannelsHint": "ວິດີໂອໃໝ່ ແລະຖ່າຍທອດສົດຈາກຊ່ອງ YouTube ແລະ Twitch ທີ່ເຈົ້າມັກ ຫຼືເພີ່ມໄວ້.",
+      "forYouTip": "ເຄັດລັບປະຈຳວັນ",
+      "forYouTipHint": "ເຄັດລັບສັ້ນໆປະຈຳວັນກ່ຽວກັບຟັງຊັນ ແລະປຸ່ມລັດຂອງລັນເຊີ.",
+      "videoLanguagesTitle": "ພາສາວິດີໂອ ແລະຖ່າຍທອດສົດ",
+      "videoLanguagesHint": "ເລືອກໜຶ່ງພາສາ ຫຼືຫຼາຍພາສາ (ສູງສຸດ {max, number}) ຫຼືໃຊ້ຕາມພາສາໜ້າຕາແອັບ.",
+      "videoLangInterface": "ພາສາໜ້າຕາແອັບ ({language})",
+      "videoLangCustom": "ພາສາທີ່ເລືອກ ({count, number})",
+      "videoLangSearch": "ຄົ້ນຫາໃນ {count, number} ພາສາ",
+      "videoLangEmpty": "ຍັງບໍ່ໄດ້ເລືອກພາສາ — ກຳລັງໃຊ້ພາສາໜ້າຕາແອັບ ({language}).",
+      "videoLangLimit": "ເລືອກຄົບ {max, number} ພາສາແລ້ວ. ເອົາອອກໜຶ່ງພາສາກ່ອນຈຶ່ງຈະເພີ່ມພາສາອື່ນໄດ້.",
+      "videoLangRemove": "ເອົາ {name} ອອກ",
+      "videoLangInterfaceNote": "ວິດີໂອ ແລະຖ່າຍທອດສົດຈະຖືກເລືອກໃຫ້ກົງກັບພາສາໜ້າຕາແອັບ ({language}) ໂດຍອັດຕະໂນມັດ."
     },
     "privacy": {
       "stats": "ສະຖິຕິແບບບໍ່ລະບຸຕົວຕົນ",
@@ -3887,7 +3958,8 @@
         "before_mods": "ກ່ອນອັບເດດມອດ",
         "before_nick_move": "ກ່ອນຍ້າຍໄປຊື່ຫຼິ້ນອື່ນ",
         "before_phone_world": "ກ່ອນຮັບໂລກຈາກໂທລະສັບ",
-        "before_sync": "ກ່ອນຮັບໂລກຈາກອຸປະກອນອື່ນ"
+        "before_sync": "ກ່ອນຮັບໂລກຈາກອຸປະກອນອື່ນ",
+        "before_handoff": "ກ່ອນສົ່ງຕໍ່ການໂຮສ"
       },
       "size": "{files, plural, other {# ໄຟລ໌}} · {total} · ເພີ່ມໃໝ່ {added}",
       "restore": "ກູ້ຄືນ",
@@ -4272,7 +4344,30 @@
         "reviewTableChange": "ຜົນຕ່າງ",
         "reviewEnglish": "ຕອນນີ້ບົດຣີວິວຂອງພວກເຮົາຍັງມີແຕ່ພາສາອັງກິດ.",
         "reviewContents": "ເນື້ອຫາ",
-        "reviewThingsPlain": "ແຖວສີເທົາແມ່ນເກມທີ່ບໍ່ມີມອດ ໄວ້ສຳລັບປຽບທຽບ"
+        "reviewThingsPlain": "ແຖວສີເທົາແມ່ນເກມທີ່ບໍ່ມີມອດ ໄວ້ສຳລັບປຽບທຽບ",
+        "phoneFail": "ເປີດໃນໂທລະສັບບໍ່ໄດ້",
+        "phoneFailPartial": "ມີບັນຫາໃນບາງໂທລະສັບ",
+        "phoneFailCheck": "{day}: {game}, {loader} {loaderVersion}, ເປີດບໍ່ໄດ້ໃນໂທລະສັບ {failed} ຈາກ {phones, plural, other {# ເຄື່ອງ}} ({reason})",
+        "phoneFailHere": "ເວີຊັນນີ້ເປີດບໍ່ໄດ້ໃນໂທລະສັບທົດສອບຂອງພວກເຮົາ ({reason}). ທ່ານຍັງລອງຕິດຕັ້ງໄດ້ ຫຼືເລືອກເວີຊັນອື່ນ.",
+        "phoneFailPartialHere": "ເວີຊັນນີ້ເປີດບໍ່ໄດ້ໃນໂທລະສັບທົດສອບບາງເຄື່ອງ ({reason}) ແລະອາດໃຊ້ບໍ່ໄດ້ໃນອຸປະກອນນີ້.",
+        "phoneFailReasons": {
+          "glibc": "ໄລບຣາຣີສຳລັບ Linux ໃນຄອມພິວເຕີ",
+          "unsatisfied_link": "ໄລບຣາຣີ native ບໍ່ຮອງຮັບອຸປະກອນນີ້",
+          "gl_unsupported": "ບໍ່ຮອງຮັບ API ກຣາຟິກ",
+          "mixin_crash": "ໂຫຼດ mixin ບໍ່ສຳເລັດ",
+          "oom": "ໜ່ວຍຄວາມຈຳບໍ່ພໍ",
+          "native_crash": "ໂຄດ native ຂັດຂ້ອງ",
+          "timeout": "ຄ້າງຕອນເປີດ ບໍ່ເຖິງໜ້າຈໍຫຼັກ",
+          "other": "ເກມປິດເອງຕອນເປີດ"
+        },
+        "phoneRisk": "ອາດໃຊ້ໃນໂທລະສັບບໍ່ໄດ້",
+        "phoneRiskFact": "ອາດເປີດໃນໂທລະສັບບໍ່ໄດ້: ໃຊ້ {reasons}.",
+        "phoneRiskHint": "ພົບຈາກການກວດໄຟລ໌ອັດຕະໂນມັດ; ຍັງບໍ່ໄດ້ທົດສອບໃນໂທລະສັບ.",
+        "phoneRiskHere": "ເວີຊັນນີ້ໃຊ້ຄຸນສົມບັດສຳລັບຄອມພິວເຕີ ({reasons}) ຈຶ່ງອາດໃຊ້ໃນໂທລະສັບເຄື່ອງນີ້ບໍ່ໄດ້. ຍັງບໍ່ໄດ້ທົດສອບໃນໂທລະສັບ.",
+        "phoneRiskReasons": {
+          "vulkan_only": "ຕົວສະແດງຜົນ Vulkan",
+          "desktop_gui": "ໜ້າຕ່າງສຳລັບຄອມພິວເຕີ"
+        }
       },
       "add": {
         "title": "ເພີ່ມ {title} ໃສ່ {name}",
@@ -5379,7 +5474,12 @@
         "keptHint": "ໂລກຈະຖືກເກັບໄວ້ໃນຄອມພິວເຕີນີ້. ໝູ່ສາມາດເຂົ້າຮ່ວມໄດ້ຂະນະທີ່ລັນເຊີນີ້ເປີດໂລກຢູ່.",
         "moreSettings": "ການຕັ້ງຄ່າເພີ່ມເຕີມ",
         "modsNote": "ໂລກຈະໃຊ້ມອດຈາກຊຸດເກມນີ້ ພ້ອມກັບການຕັ້ງຄ່າຂອງມອດເຫຼົ່ານັ້ນ.",
-        "specialNote": "ລຸ້ນພິເສດແມ່ນ Minecraft ລຸ້ນແປກໆ ເຊັ່ນ ລຸ້ນວັນຂີ້ຕົວະ 1 ເມສາ. ໝູ່ຕ້ອງໃຊ້ລຸ້ນດຽວກັນແທ້ໆ."
+        "specialNote": "ລຸ້ນພິເສດແມ່ນ Minecraft ລຸ້ນແປກໆ ເຊັ່ນ ລຸ້ນວັນຂີ້ຕົວະ 1 ເມສາ. ໝູ່ຕ້ອງໃຊ້ລຸ້ນດຽວກັນແທ້ໆ.",
+        "maxPlayersHigh": "ຖ້າມີຜູ້ຫຼິ້ນເກີນ 10 ຄົນ ຈະເຮັດໃຫ້ CPU ແລະ ໜ່ວຍຄວາມຈຳຂອງຄອມພິວເຕີເຈົ້າເຮັດວຽກໜັກຂຶ້ນຫຼາຍ.",
+        "viewDistance": "ໄລຍະເບິ່ງເຫັນ",
+        "simulationDistance": "ໄລຍະຈຳລອງ",
+        "chunks": "{count, plural, other {# ຊັງ}}",
+        "allowFlight": "ອະນຸຍາດໃຫ້ບິນ (ແນະນຳເມື່ອໃຊ້ມອດ)"
       },
       "code": {
         "label": "ລະຫັດ ຫຼື ລິ້ງເຊີນ",
@@ -5424,7 +5524,10 @@
         "solo_guest_stayed": "ໝູ່ທີ່ເຈົ້າລຶບອອກຈາກລາຍຊື່ຍັງຢູ່ໃນໂລກ ຈຶ່ງປິດໂລກບໍ່ໃຫ້ໝູ່ເຂົ້າຮ່ວມ.",
         "solo_host_nick": "ໝູ່ເຂົ້າຮ່ວມໄດ້ສະເພາະຜູ້ຫຼິ້ນທີ່ມີຊື່ຫຼິ້ນ 3–16 ຕົວ ໂດຍໃຊ້ຕົວອັກສອນອັງກິດ, ຕົວເລກ ຫຼື ຂີດກ້ອງ (_) ເທົ່ານັ້ນ.",
         "solo_phone_weak": "ໂທລະສັບເຄື່ອງນີ້ຊ້າເກີນໄປ ບໍ່ສາມາດເປີດໂລກໃຫ້ໝູ່ຫຼິ້ນໄດ້.",
-        "wake_failed": "ເປີດໂລກບໍ່ສຳເລັດ. ຄອມພິວເຕີຂອງເຈົ້າຂອງອາດປິດຢູ່ ຫຼື ກຳລັງເຮັດວຽກອື່ນ. ລອງໃໝ່ພາຍຫຼັງ."
+        "wake_failed": "ເປີດໂລກບໍ່ສຳເລັດ. ຄອມພິວເຕີຂອງເຈົ້າຂອງອາດປິດຢູ່ ຫຼື ກຳລັງເຮັດວຽກອື່ນ. ລອງໃໝ່ພາຍຫຼັງ.",
+        "solo_harmful_mods": "ບາງມອດໃນຊຸດເກມນີ້ຖືກບລັອກ ເພາະເປັນມອດອັນຕະລາຍ.",
+        "handoff_active": "ຕອນນີ້ກຳລັງໂອນໂລກນີ້ໃຫ້ສະມາຊິກຄົນອື່ນ. ລໍຖ້າໃຫ້ໂອນສຳເລັດ ຫຼື ຍົກເລີກການໂອນ.",
+        "hosting_active": "ຕອນນີ້ໂລກເປີດຢູ່. ປິດໂລກກ່ອນ ແລ້ວຈຶ່ງໂອນໃຫ້ຄົນອື່ນເປັນຜູ້ເປີດໂລກ."
       },
       "import": {
         "open": "ນຳເຂົ້າໂລກ",
@@ -5608,7 +5711,12 @@
         "deletedTitle": "ລຶບຫ້ອງແລ້ວ",
         "deletedKept": "ໂລກຖືກບັນທຶກເປັນໄຟລ໌ {file} ໃນໂຟນເດີ «ໂລກທີ່ລຶບແລ້ວ». ຫາກຢາກຫຼິ້ນອີກ ໃຫ້ແຕກໄຟລ໌ເອົາໂຟນເດີໂລກໄປໃສ່ໃນໂຟນເດີ saves ຂອງຊຸດເກມໃດກໍໄດ້ ແລ້ວນຳເຂົ້າໂລກ.",
         "openDeleted": "ເປີດໂຟນເດີ",
-        "done": "ສຳເລັດ"
+        "done": "ສຳເລັດ",
+        "handoffTitle": "ໂອນການໂຮສ",
+        "handoffHint": "ຍ້າຍໄຟລ໌ບັນທຶກໂລກ ແລະ ສິດໂຮສໄປໃຫ້ສະມາຊິກຄົນອື່ນທີ່ໃຊ້ຄອມພິວເຕີ. ເຈົ້າຈະຍັງຢູ່ໃນຫ້ອງໃນຖານະຜູ້ຈັດການ ແລະ ຂໍ້ມູນສຳຮອງໃນເຄື່ອງຈະຍັງຢູ່.",
+        "handoffAction": "ໂອນ",
+        "handoffClose": "ປິດໂລກກ່ອນ.",
+        "handoffBusy": "ກຳລັງໂອນການໂຮສຢູ່ແລ້ວ."
       },
       "activity": {
         "title": "ມີຫຍັງໃໝ່",
@@ -5747,18 +5855,65 @@
         "offHint": "ມອດຖືກປິດຢູ່ໃນການຕັ້ງຄ່າ. ຖ້າເປີດມັນ ມັນຈະເລີ່ມເຮັດວຽກເມື່ອເປີດເກມຄັ້ງຕໍ່ໄປ.",
         "turnedOn": "ເປີດມອດລັນເຊີແລ້ວ. ປິດແລ້ວເປີດເກມໃໝ່ເພື່ອເຊີນໝູ່.",
         "turnOn": "ເປີດ",
-        "modsTitle": "ໝູ່ຈະຕິດຕັ້ງມອດເຫຼົ່ານີ້ບໍ່ໄດ້",
-        "modsHint": "ມອດເຫຼົ່ານີ້ບໍ່ມີໃນລາຍການຂອງລັນເຊີ. ເພີ່ມມອດດ້ວຍລິ້ງໃນແຖບ «ມອດ» ຫຼື ເອົາອອກຈາກຊຸດເກມ.",
+        "modsTitle": "ໝູ່ຈະຕິດຕັ້ງມອດເຫຼົ່ານີ້ອັດຕະໂນມັດບໍ່ໄດ້",
+        "modsHint": "ມອດເຫຼົ່ານີ້ບໍ່ມີໃນລາຍການຂອງລັນເຊີ. ເພີ່ມມອດດ້ວຍລິ້ງໃນແຖບ «ມອດ», ເອົາອອກຈາກຊຸດເກມ ຫຼື ເປີດໂລກຕໍ່ໄປໄດ້ ຖ້າໝູ່ມີມອດດຽວກັນຢູ່ແລ້ວ.",
         "showFiles": "ສະແດງໄຟລ໌",
         "tag": "ໂລກຫຼິ້ນຄົນດຽວ",
         "openWhile": "ເປີດຂະນະທີ່ {owner} ຫຼິ້ນຢູ່",
         "hostLeft": "ເຈົ້າຂອງໂລກອອກຈາກໂລກແລ້ວ.",
         "phoneLimit": "ໝູ່ເຂົ້າໄດ້ສູງສຸດ {count, plural, other {# ຄົນ}} ພ້ອມກັນ: ໂທລະສັບຕ້ອງເປີດທັງໂລກ ແລະ ເກມຂອງເຈົ້າ ຈຶ່ງຮ້ອນຂຶ້ນ ແລະ ແບັດໝົດໄວຂຶ້ນ.",
         "phoneWeakTitle": "ໂທລະສັບນີ້ເປີດໂລກໃຫ້ໝູ່ບໍ່ໄຫວ",
-        "phoneWeakHint": "ການເປີດເຊີບເວີ ແລະ ເກມພ້ອມກັນໃນໂທລະສັບນີ້ຊ້າເກີນໄປ. ໃຫ້ໝູ່ເຊີນເຈົ້າເຂົ້າໂລກຂອງເຂົາເຈົ້າແທນໄດ້."
+        "phoneWeakHint": "ການເປີດເຊີບເວີ ແລະ ເກມພ້ອມກັນໃນໂທລະສັບນີ້ຊ້າເກີນໄປ. ໃຫ້ໝູ່ເຊີນເຈົ້າເຂົ້າໂລກຂອງເຂົາເຈົ້າແທນໄດ້.",
+        "harmfulTitle": "ມອດເຫຼົ່ານີ້ຖືກບລັອກເພາະເປັນອັນຕະລາຍ",
+        "harmfulHint": "ເອົາມອດເຫຼົ່ານີ້ອອກຈາກຊຸດເກມກ່ອນເປີດໂລກໃຫ້ໝູ່.",
+        "openAnyway": "ເປີດຕໍ່ໄປ"
       },
       "openCount": "ເປີດ · {online} ຈາກ {max}",
-      "playingCount": "{online} ຈາກ {max}"
+      "playingCount": "{online} ຈາກ {max}",
+      "unban": "ປົດບລັອກ",
+      "unbanConfirm": "ປົດບລັອກ {nick} ບໍ? ຈະກັບເຂົ້າມາໄດ້ອີກເມື່ອມີຄຳເຊີນໃໝ່.",
+      "customMods": {
+        "title": "ໂລກນີ້ໃຊ້ມອດຈາກພາຍນອກ",
+        "hint": "ເລືອກຊຸດເກມ Minecraft {version} ຂອງທ່ານທີ່ມີມອດຄືກັນກັບຂອງເຈົ້າຂອງຫ້ອງ.",
+        "pick": "ຊຸດເກມທີ່ຈະເປີດ",
+        "none": "ທ່ານຍັງບໍ່ມີຊຸດເກມ Minecraft {version} ທີ່ພ້ອມໃຊ້. ກະລຸນາສ້າງຊຸດເກມທີ່ມີມອດຄືກັນກັບຂອງເຈົ້າຂອງຫ້ອງກ່ອນ."
+      },
+      "handoff": {
+        "title": "ໂອນການໂຮສ",
+        "intro": "ເລືອກສະມາຊິກໃນຫ້ອງທີ່ຈະໃຊ້ຄອມພິວເຕີຂອງຕົນເປີດໂລກນີ້.",
+        "memberLabel": "ໂຮສໃໝ່",
+        "noMembers": "ກະລຸນາເຊີນໝູ່ເຂົ້າຫ້ອງຢ່າງໜ້ອຍໜຶ່ງຄົນກ່ອນ.",
+        "details": "ລັນເຊີຈະສຳຮອງຂໍ້ມູນໂລກຂອງທ່ານກ່ອນ ແລ້ວສົ່ງໄຟລ໌ເຊບ, ການຕັ້ງຄ່າເຊີບເວີ ແລະ ມອດໄປຫາໂຮສໃໝ່ໂດຍກົງ. ທ່ານຈະກາຍເປັນຜູ້ຈັດການຫ້ອງ ແລະ ໂຮສໃໝ່ຈະຕ້ອງຍອມຮັບ EULA ຂອງ Minecraft ກ່ອນເປີດໂລກ. ຢ່າປິດ Fenek ຈົນກວ່າຈະໂອນສຳເລັດ.",
+        "stopFirst": "ຕອນນີ້ໂລກຍັງເປີດຢູ່. ກ່ອນເລີ່ມໂອນ ໂລກຈະຖືກປິດສຳລັບຜູ້ຫຼິ້ນທຸກຄົນ.",
+        "start": "ເລີ່ມໂອນ",
+        "stopAndStart": "ປິດໂລກແລ້ວໂອນ",
+        "starting": "ກຳລັງກຽມ…",
+        "betterAction": "ໂອນໃຫ້ {nick}",
+        "sourceTitle": "ກຳລັງໂອນການໂຮສໃຫ້ {nick}",
+        "sourceTitleUnknown": "ກຳລັງໂອນການໂຮສ",
+        "targetTitle": "{nick} ຕ້ອງການໂອນການໂຮສໃຫ້ທ່ານ",
+        "targetTitleUnknown": "ກຳລັງຮັບການໂຮສໂລກນີ້",
+        "offerMeta": "{size} · {files, plural, other {# ໄຟລ໌}}",
+        "offerHint": "ກົດຮັບໃນຄອມພິວເຕີເຄື່ອງນີ້ເພື່ອດາວໂຫຼດໂລກ ແລະ ເປັນໂຮສ. ທ່ານຕ້ອງຍອມຮັບ EULA ຂອງ Minecraft ກ່ອນເປີດໂລກຄັ້ງທຳອິດ. ຢ່າປິດ Fenek ຈົນກວ່າຈະໂອນສຳເລັດ.",
+        "phoneOnly": "ເປີດ Fenek ໃນຄອມພິວເຕີເພື່ອຮັບໂລກນີ້ ແລະ ເປັນໂຮສ.",
+        "accept": "ຮັບແລະດາວໂຫຼດ",
+        "accepting": "ກຳລັງຮັບ…",
+        "decline": "ປະຕິເສດ",
+        "progress": "{done} ຈາກ {total} · {files, number} ຈາກ {totalFiles, number}",
+        "doneSource": "ໂອນການໂຮສແລ້ວ. ຕອນນີ້ທ່ານເປັນຜູ້ຈັດການຫ້ອງ ແລະ ຍັງເກັບຂໍ້ມູນສຳຮອງໄວ້ໃນເຄື່ອງຂອງທ່ານ.",
+        "doneTarget": "ຕອນນີ້ທ່ານເປັນໂຮສຂອງໂລກນີ້ແລ້ວ. ກະລຸນາຍອມຮັບ EULA ຂອງ Minecraft ແລ້ວເປີດໂລກເມື່ອທ່ານພ້ອມ.",
+        "failed": "ການໂອນບໍ່ສຳເລັດ. ໂລກຍັງຢູ່ກັບເຈົ້າຂອງເດີມ.",
+        "expired": "ຄຳຂໍໂອນໝົດອາຍຸກ່ອນທີ່ຈະມີການຕອບຮັບ.",
+        "phases": {
+          "preparing": "ກຳລັງສຳຮອງຂໍ້ມູນໂລກ ແລະ ກຽມໂອນ…",
+          "waiting": "ກຳລັງລໍຖ້າໂຮສໃໝ່ກົດຮັບໃນຄອມພິວເຕີຂອງຕົນ…",
+          "sending": "ກຳລັງສົ່ງໄຟລ໌ໂລກ…",
+          "receiving": "ກຳລັງດາວໂຫຼດ ແລະ ກວດສອບໄຟລ໌ໂລກ…",
+          "committing": "ກຳລັງໂອນສິດເຈົ້າຂອງຫ້ອງ…",
+          "done": "ໂອນສຳເລັດແລ້ວ.",
+          "failed": "ໂອນບໍ່ສຳເລັດ."
+        }
+      }
     },
     "advancements": {
       "title": "ຄວາມກ້າວໜ້າ",
@@ -6123,7 +6278,9 @@
         "timelineReview": "ຜູ້ດູແລກວດສອບ",
         "timelineReviewNote": "ປົກກະຕິພາຍໃນໜຶ່ງມື້",
         "timelineLive": "ຢູ່ໃນລາຍຊື່ເຊີບເວີ",
-        "timelineLiveNote": "ຜູ້ຫຼິ້ນຈະຊອກເຫັນເຊີບເວີໃນລາຍຊື່ເຊີບເວີ"
+        "timelineLiveNote": "ຜູ້ຫຼິ້ນຈະຊອກເຫັນເຊີບເວີໃນລາຍຊື່ເຊີບເວີ",
+        "addLang": "ເພີ່ມພາສາ",
+        "done": "ສຳເລັດ"
       },
       "build": {
         "title": "ມອດແພັກເຊີບເວີ",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "ສາມາດໃຊ້ກູ້ບັນຊີໄດ້ ຖ້າທ່ານລືມລະຫັດຜ່ານ",
       "signOutShared": "ຂອງໂຮງຮຽນ ຫຼືໃຊ້ຮ່ວມກັນ",
       "signOutSharedPhone": "ໂທລະສັບຂອງຄົນອື່ນ",
-      "signOutSharedHint": "ເຮົາຈະລືມອຸປະກອນນີ້ ເພື່ອບໍ່ໃຫ້ໃຜໃຊ້ກູ້ບັນຊີຂອງທ່ານໄດ້."
+      "signOutSharedHint": "ເຮົາຈະລືມອຸປະກອນນີ້ ເພື່ອບໍ່ໃຫ້ໃຜໃຊ້ກູ້ບັນຊີຂອງທ່ານໄດ້.",
+      "totp": "ການຢືນຢັນສອງຂັ້ນຕອນ",
+      "totpOff": "ປິດຢູ່",
+      "totpOn": "ເປີດແລ້ວ · {count, plural, other {ເຫຼືອລະຫັດສຳຮອງ # ລະຫັດ}}",
+      "passkeys": "ກະແຈເຂົ້າໃຊ້",
+      "passkeysNone": "ບໍ່ມີ",
+      "passkeysCount": "{count, plural, other {# ກະແຈເຂົ້າໃຊ້}}",
+      "google": "Google",
+      "googleOff": "ຍັງບໍ່ໄດ້ເຊື່ອມຕໍ່",
+      "setUp": "ເປີດໃຊ້",
+      "manage": "ຕັ້ງຄ່າ",
+      "connect": "ເຊື່ອມຕໍ່",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "ບໍ່ຕ້ອງສະແດງອີກ"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "ເຊື່ອມຕໍ່ຄລາວບໍ່ໄດ້: ການເຂົ້າສູ່ລະບົບຖືກປະຕິເສດ.",
     "The cloud didn’t finish signing you in.": "ຄລາວດ໌ດຳເນີນການເຂົ້າສູ່ລະບົບບໍ່ສຳເລັດ.",
     "This build of the launcher can’t connect this cloud.": "ລັນເຊີບິວນີ້ເຊື່ອມຕໍ່ກັບຄລາວດ໌ນີ້ບໍ່ໄດ້.",
-    "Sync doesn’t know this world.": "ບໍ່ພົບໂລກນີ້ໃນຂໍ້ມູນການຊິງ."
+    "Sync doesn’t know this world.": "ບໍ່ພົບໂລກນີ້ໃນຂໍ້ມູນການຊິງ.",
+    "Video languages must be up to 8 unique known language tags.": "ເລືອກພາສາວິດີໂອທີ່ຮອງຮັບໄດ້ສູງສຸດ 8 ພາສາ ໂດຍບໍ່ຊ້ຳກັນ.",
+    "A world’s view distance must be between 4 and 16 chunks.": "ໄລຍະສະແດງຜົນຂອງໂລກຕ້ອງຢູ່ລະຫວ່າງ 4–16 ຊັງ.",
+    "Choose one of your installations with the host’s mods to join this world.": "ເລືອກຊຸດເກມຂອງເຈົ້າທີ່ມີມອດຄືກັບເຈົ້າຂອງໂລກ ເພື່ອເຂົ້າຫຼິ້ນໃນໂລກນີ້.",
+    "Choose one of your own installations.": "ເລືອກຊຸດເກມຂອງເຈົ້າໜຶ່ງຊຸດ.",
+    "Finish installing that installation before playing.": "ໃຫ້ດາວໂຫຼດຊຸດເກມນີ້ໃຫ້ສຳເລັດກ່ອນເລີ່ມຫຼິ້ນ.",
+    "Simulation distance must be between 4 and 12 chunks.": "ໄລຍະຈຳລອງຕ້ອງຢູ່ລະຫວ່າງ 4 ຫາ 12 ຊັງ.",
+    "That installation uses a different Minecraft version than the world.": "ຊຸດເກມນັ້ນໃຊ້ Minecraft ຄົນລະລຸ້ນກັບໂລກນີ້.",
+    "A downloaded world file is incomplete.": "ໄຟລ໌ໂລກທີ່ດາວໂຫຼດມາບໍ່ຄົບຖ້ວນ.",
+    "A downloaded world file is missing.": "ໄຟລ໌ໂລກທີ່ດາວໂຫຼດມາຂາດໄປໜຶ່ງໄຟລ໌.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "ເຊື່ອມຕໍ່ຫາຜູ້ເປີດໂລກຄົນປັດຈຸບັນບໍ່ໄດ້. ກວດເບິ່ງວ່າລັນເຊີຂອງທັງສອງຝ່າຍຍັງເປີດຢູ່.",
+    "Couldn’t prepare the list of files for handing off the world.": "ກຽມລາຍການໄຟລ໌ເພື່ອສົ່ງຕໍ່ໂລກບໍ່ໄດ້.",
+    "Couldn’t save the world files on this computer.": "ບັນທຶກໄຟລ໌ຂອງໂລກລົງໃນຄອມພິວເຕີເຄື່ອງນີ້ບໍ່ໄດ້.",
+    "Couldn’t save the world.": "ບັນທຶກໂລກບໍ່ໄດ້.",
+    "Host handoff isn’t available on a phone.": "ບໍ່ສາມາດໂອນການເປັນໂຮສໃນໂທລະສັບໄດ້.",
+    "Invalid host handoff endpoint.": "ທີ່ຢູ່ສຳລັບໂອນການເປັນໂຮສບໍ່ຖືກຕ້ອງ.",
+    "Only worlds hosted by the launcher can be handed off.": "ສາມາດໂອນການໂຮສໄດ້ສະເພາະໂລກທີ່ເປີດຜ່ານລັນເຊີເທົ່ານັ້ນ.",
+    "Reading the world folder": "ກຳລັງອ່ານໂຟນເດີຂອງໂລກ",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "ການເຊື່ອມຕໍ່ກັບເຈົ້າຂອງຫ້ອງຂາດໄປລະຫວ່າງສົ່ງຕໍ່ໂລກ. ກົດ «ຍອມຮັບແລະດາວໂຫຼດ» ອີກຄັ້ງເພື່ອສືບຕໍ່.",
+    "The current host didn’t recognize this transfer.": "ເຈົ້າຂອງຫ້ອງປັດຈຸບັນບໍ່ຮູ້ຈັກການສົ່ງຕໍ່ນີ້.",
+    "The current host refused the world handoff.": "ເຈົ້າຂອງຫ້ອງປັດຈຸບັນປະຕິເສດການສົ່ງຕໍ່ໂລກ.",
+    "The transferred world files failed verification.": "ໄຟລ໌ໂລກທີ່ສົ່ງມາບໍ່ຜ່ານການກວດສອບຄວາມຄົບຖ້ວນ.",
+    "The world handoff contains an invalid file entry.": "ພົບລາຍການໄຟລ໌ທີ່ບໍ່ຖືກຕ້ອງໃນການສົ່ງຕໍ່ໂລກ.",
+    "The world handoff manifest does not match what the room promised.": "ລາຍການໄຟລ໌ທີ່ສົ່ງຕໍ່ບໍ່ກົງກັບທີ່ຫ້ອງແຈ້ງໄວ້.",
+    "The world handoff size does not match its files.": "ຂະໜາດການສົ່ງຕໍ່ໂລກບໍ່ກົງກັບຂະໜາດໄຟລ໌ຂອງມັນ.",
+    "The world handoff was cancelled.": "ຍົກເລີກການສົ່ງຕໍ່ໂລກແລ້ວ.",
+    "This world handoff uses an unsupported format.": "ການສົ່ງຕໍ່ໂລກນີ້ໃຊ້ຮູບແບບທີ່ບໍ່ຮອງຮັບ."
   }
 }

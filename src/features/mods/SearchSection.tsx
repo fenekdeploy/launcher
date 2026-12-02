@@ -553,7 +553,11 @@ export function SearchSection({
           phone it is the first of the filters, in their box under the search. */}
       {!phone && categoryPanel}
       <div role="tabpanel" aria-labelledby={tabId} className={styles.panel}>
-        {kind === 'modpack' && <Notice tone="info">{t.modpacksHint}</Notice>}
+        {kind === 'modpack' && (
+          <Notice tone="info" dismissKey="mods.modpacksHint">
+            {t.modpacksHint}
+          </Notice>
+        )}
         <form
           className={styles.filters}
           role="search"

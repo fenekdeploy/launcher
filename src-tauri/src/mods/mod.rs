@@ -688,9 +688,16 @@ pub struct Version {
     /// The phone lab's checks of this very version (stage 7), the newest first:
     /// a mod's other versions are not checked by them.
     pub phone: Vec<PhoneCheck>,
+    /// Confirmed single-mod phone lab failures of this very version (Layer 2), newest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub phone_fail: Vec<PhoneFailCheck>,
     /// The computers its main file has native libraries for, when it has none for a
     /// phone (stage 7): it will not start on one. Empty otherwise.
     pub pc_only: Vec<&'static str>,
+    /// Soft Android bytecode risk words from `.class` constant pool scanning (Layer 3),
+    /// suppressed by the catalog once a real phone check passes.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub phone_risks: Vec<&'static str>,
 }
 
 /// The catalog's `pcOnly`: known words only, at most one each, and none at all when
@@ -705,10 +712,23 @@ fn pc_only(value: &Value) -> Vec<&'static str> {
             .filter_map(Value::as_str),
     );
     if found.computers_only() {
-        found.words()
+        found.pc_only_words()
     } else {
         Vec::new()
     }
+}
+
+/// The catalog's `phoneRisks`: known fixed risk words only, deduplicated in fixed order.
+fn phone_risks(value: &Value) -> Vec<&'static str> {
+    mod_meta::PhoneRisks::from_words(
+        value
+            .as_array()
+            .into_iter()
+            .flatten()
+            .take(8)
+            .filter_map(Value::as_str),
+    )
+    .words()
 }
 
 /// This version started over a loader and went into a world on the lab's phones.
@@ -746,6 +766,71 @@ impl PhoneCheck {
             loader_version: loader_version.to_owned(),
             phones,
             passed,
+            at: value["at"].as_i64().filter(|at| *at > 0)?,
+        })
+    }
+}
+
+/// This version failed alone on one or more lab phones despite a passing baseline.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PhoneFailCheck {
+    pub game: String,
+    pub loader: String,
+    pub loader_version: String,
+    pub phones: u32,
+    pub passed: u32,
+    pub failed: u32,
+    pub reason: String,
+    pub failed_slots: Vec<String>,
+    pub at: i64,
+}
+
+impl PhoneFailCheck {
+    fn from(value: &Value) -> Option<Self> {
+        let game = value["game"].as_str().filter(|g| game_version(g))?;
+        let loader_name = value["loader"].as_str().filter(|l| loader(l))?;
+        let loader_version = value["loaderVersion"].as_str().filter(|v| {
+            !v.is_empty()
+                && v.len() <= 40
+                && v.bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_' | b'+'))
+        })?;
+        let phones = u32::try_from(value["phones"].as_u64()?)
+            .ok()
+            .filter(|n| (1..=8).contains(n))?;
+        let passed = u32::try_from(value["passed"].as_u64().unwrap_or(0)).ok()?;
+        let failed = u32::try_from(value["failed"].as_u64()?)
+            .ok()
+            .filter(|n| *n >= 1 && passed.saturating_add(*n) <= phones)?;
+        let reason = match value["reason"].as_str()? {
+            r @ ("glibc" | "unsatisfied_link" | "gl_unsupported" | "mixin_crash" | "oom"
+            | "native_crash" | "timeout" | "other") => r.to_owned(),
+            _ => return None,
+        };
+        let failed_slots = value["failedSlots"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .take(8)
+            .filter_map(Value::as_str)
+            .filter(|s| {
+                !s.is_empty()
+                    && s.len() <= 32
+                    && s.bytes()
+                        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+            })
+            .map(str::to_owned)
+            .collect();
+        Some(Self {
+            game: game.to_owned(),
+            loader: loader_name.to_owned(),
+            loader_version: loader_version.to_owned(),
+            phones,
+            passed,
+            failed,
+            reason,
+            failed_slots,
             at: value["at"].as_i64().filter(|at| *at > 0)?,
         })
     }
@@ -853,7 +938,15 @@ impl Version {
                 .take(20)
                 .filter_map(PhoneCheck::from)
                 .collect(),
+            phone_fail: value["phoneFail"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .take(20)
+                .filter_map(PhoneFailCheck::from)
+                .collect(),
             pc_only: pc_only(&value["pcOnly"]),
+            phone_risks: phone_risks(&value["phoneRisks"]),
         })
     }
 

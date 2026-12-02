@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { usePhoneBack } from '../app/useBackCloses';
 import { Icon } from './Icon';
 import forms from './forms.module.css';
 import styles from './PickList.module.css';
@@ -80,6 +81,7 @@ export function PickList({
     setOpen(false);
     setPlace(null);
   }, []);
+  usePhoneBack(open, close, 'popup');
   const take = (index: number) => {
     const option = options[index];
     close();

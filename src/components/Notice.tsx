@@ -1,5 +1,10 @@
-import type { ReactNode } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import { openReview } from '../features/reviews/openReview';
+import {
+  dismissNotice,
+  isNoticeDismissed,
+  onDismissedNoticesChange,
+} from '../lib/dismissedNotices';
 import { shownError } from '../lib/shownErrors';
 import { strings } from '../lib/strings';
 import { Button } from './Button';
@@ -16,6 +21,10 @@ interface NoticeProps {
   /** Small buttons at the inline end, the line's text centred on them; they move under
    * the text when the line is narrow. */
   actions?: ReactNode;
+  /** When set, shows a close button that hides this notice permanently on this device. */
+  dismissKey?: string;
+  /** Runs after the player closes a dismissible notice. */
+  onDismiss?: () => void;
 }
 
 const icons = { info: 'info', warning: 'warn', danger: 'warn' } as const;
@@ -25,7 +34,20 @@ const icons = { info: 'info', warning: 'warn', danger: 'warn' } as const;
  * danger notice that shows an error from the core offers "Report the error" with
  * its diagnostic ID.
  */
-export function Notice({ tone, live = true, children, actions }: NoticeProps) {
+export function Notice({
+  tone,
+  live = true,
+  children,
+  actions,
+  dismissKey,
+  onDismiss,
+}: NoticeProps) {
+  const dismissed = useSyncExternalStore(
+    onDismissedNoticesChange,
+    () => dismissKey !== undefined && isNoticeDismissed(dismissKey),
+  );
+  if (dismissed) return null;
+
   const role = !live ? undefined : tone === 'danger' ? 'alert' : 'status';
   const shown = tone === 'danger' && typeof children === 'string' ? shownError(children) : null;
   // "Report the error" stands with the notice's own buttons, at the inline end.
@@ -41,11 +63,26 @@ export function Notice({ tone, live = true, children, actions }: NoticeProps) {
   const classes = [styles.notice, styles[tone], buttons !== undefined && styles.withActions]
     .filter(Boolean)
     .join(' ');
+  const dismissLabel = strings.notice.dismiss;
   return (
     <div className={classes} role={role}>
       <Icon name={icons[tone]} size={18} className={styles.icon} />
       <div className={styles.text}>{children}</div>
       {buttons !== undefined && <div className={styles.actions}>{buttons}</div>}
+      {dismissKey !== undefined && (
+        <button
+          type="button"
+          className={styles.dismiss}
+          aria-label={dismissLabel}
+          title={dismissLabel}
+          onClick={() => {
+            dismissNotice(dismissKey);
+            onDismiss?.();
+          }}
+        >
+          <Icon name="x" size={16} />
+        </button>
+      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { usePhoneBack } from '../../app/useBackCloses';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { InstanceTile } from '../../components/InstanceTile';
@@ -50,6 +51,14 @@ export function WelcomeWhat({
     titleRef.current?.focus();
   }, []);
   const busy = finishing || create.pending;
+  usePhoneBack(
+    true,
+    () => {
+      if (busy) return false;
+      onBack();
+    },
+    'subscreen',
+  );
   const phone = onPhone();
 
   const go = () => {

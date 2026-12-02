@@ -214,6 +214,8 @@ import {
   type WorldsSettingsChange,
   type WorldsConsoleLines,
   type WorldsDeletedRoom,
+  type WorldsHandoffStatus,
+  type WorldsHandoffSummary,
   type WorldsPreview,
   type WorldsProblem,
   type WorldsRoom,
@@ -1109,6 +1111,11 @@ export const ipc = {
   /** "It's not me": stops a recovery waiting to finish. */
   accountSafetyStopRecovery: (id: string): Promise<AccountSafetyView> =>
     invoke<AccountSafetyView>('account_safety_stop_recovery', { id }),
+  /** Opens the account's security hub in the system browser. */
+  accountSafetyOpenSecurity: (
+    section?: 'security' | 'totp' | 'passkeys' | 'protection' | 'social',
+    look?: string,
+  ): Promise<void> => invoke('account_safety_open_security', { section, look }),
   // Sync between the player's devices. These reject with a SyncProblem string.
   syncState: (): Promise<SyncView> => invoke<SyncView>('sync_state'),
   syncTurnOn: (): Promise<SyncView> => invoke<SyncView>('sync_turn_on'),
@@ -2018,8 +2025,21 @@ export const ipc = {
   worldsHost: (room: string): Promise<void> => invoke('worlds_host', { room }),
   worldsStopHosting: (): Promise<void> => invoke('worlds_stop_hosting'),
   /** Opens the world the game plays for the room's members; the room's ID. */
-  worldsSoloOpen: (): Promise<string> => invoke('worlds_solo_open'),
+  worldsSoloOpen: (manualMods?: boolean): Promise<string> =>
+    invoke('worlds_solo_open', manualMods === true ? { manualMods: true } : undefined),
   worldsSoloClose: (): Promise<void> => invoke('worlds_solo_close'),
+  /** Offers hosting custody of a stopped world room to another active member. */
+  worldsHandoffStart: (room: string, targetAccount: string): Promise<WorldsHandoffSummary> =>
+    invoke<WorldsHandoffSummary>('worlds_handoff_start', { room, targetAccount }),
+  /** Accepts an offered host handoff, transfers and verifies the world, and takes ownership. */
+  worldsHandoffAccept: (room: string, handoff: string): Promise<LocalWorld> =>
+    invoke<LocalWorld>('worlds_handoff_accept', { room, handoff }),
+  /** Cancels an active host handoff (either side). */
+  worldsHandoffCancel: (room: string, handoff: string): Promise<void> =>
+    invoke('worlds_handoff_cancel', { room, handoff }),
+  /** Current local host handoff progress, if any. */
+  worldsHandoffState: (): Promise<WorldsHandoffStatus | null> =>
+    invoke<WorldsHandoffStatus | null>('worlds_handoff_state'),
   /** The tab the phone's game screen asked for when it brought the launcher back. */
   phoneWantedScreen: (): Promise<'worlds' | null> => invoke('phone_wanted_screen'),
   /** The computer's sign-in code the phone was opened with, once. */
@@ -2045,8 +2065,10 @@ export const ipc = {
   /** Everything the room plays is on this computer already: Download ahead is done. */
   worldsPrepared: (room: string): Promise<boolean> => invoke<boolean>('worlds_prepared', { room }),
   /** Starts the game into the room as the launcher account's nick. */
-  worldsPlay: (room: string, requestId?: string): Promise<RunSummary> =>
-    invoke<RunSummary>('worlds_play', { request: mutation({ room }, requestId) }),
+  worldsPlay: (room: string, requestId?: string, instanceId?: string): Promise<RunSummary> =>
+    invoke<RunSummary>('worlds_play', {
+      request: mutation(instanceId === undefined ? { room } : { room, instanceId }, requestId),
+    }),
   /** The account's computers for worlds, this one first. */
   worldsDevices: (): Promise<WorldsDevice[]> => invoke<WorldsDevice[]>('worlds_devices'),
   /** Signs another computer out of worlds; the worlds it hosts close. */

@@ -14,18 +14,21 @@ function say(message: Message, details: Record<string, string>): string {
   return typeof message === 'string' ? message : message(crashValues(details));
 }
 
-function texts(kind: CrashKind): KindTexts {
+function texts(kind: CrashKind, details: Record<string, string>): KindTexts {
+  if (kind === 'mod_failed_to_load' && details.area === 'android_native') {
+    return strings.crash.phoneModNative as unknown as KindTexts;
+  }
   return strings.crash.kinds[kind] as unknown as KindTexts;
 }
 
 /** The short name of a cause, such as "The game ran out of memory". */
 export function crashTitle(kind: CrashKind, details: Record<string, string> = {}): string {
-  return say(texts(kind).title, details);
+  return say(texts(kind, details).title, details);
 }
 
 /** What happened and what to do, in the current language. */
 export function crashText(note: CrashNote): { title: string; cause: string; fix: string } {
-  const message = texts(note.kind);
+  const message = texts(note.kind, note.details);
   return {
     title: say(message.title, note.details),
     cause: say(message.cause, note.details),

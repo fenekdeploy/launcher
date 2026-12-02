@@ -24,6 +24,8 @@ class StayArgs {
   var line: String? = null
   // The notification channel's name, in the launcher's language.
   var channel: String = ""
+  // Whether a voice call is active and needs microphone access in the background.
+  var microphone: Boolean = false
 }
 
 // The launcher kept while it is out of sight (stage 6, src-tauri/src/stay.rs). A
@@ -76,6 +78,7 @@ class StayPlugin(private val activity: Activity) : Plugin(activity) {
         service
           .putExtra(StayService.EXTRA_LINE, line.take(MAX_TEXT))
           .putExtra(StayService.EXTRA_CHANNEL, args.channel.take(MAX_TEXT))
+          .putExtra(StayService.EXTRA_MICROPHONE, args.microphone)
         // Refused while no screen of the app's is in front (Android 12 and newer): the
         // core asks again in a few seconds.
         ContextCompat.startForegroundService(context, service)

@@ -670,6 +670,42 @@
         "hide": "إخفاء",
         "site": "يفتح {domain} في متصفحك",
         "video": "شاهد الفيديو"
+      },
+      "forYou": {
+        "configure": "تخصيص «لك»",
+        "hide": "إخفاء",
+        "resumeTitle": "متابعة اللعب",
+        "resumeLine": "تثبيتاتك الأخيرة",
+        "resumePlay": "العب",
+        "resumeMods": "التعديلات",
+        "resumeAll": "كل التثبيتات",
+        "resumeTurnOff": "عدم عرض التثبيتات الأخيرة",
+        "modsTitle": "تعديلات لـ {loader} {version}",
+        "modsLine": "مختارة لـ «{name}»",
+        "packsTitle": "حزم تعديلات رائجة",
+        "packsLine": "جاهزة للتثبيت واللعب",
+        "modsOpen": "فتح",
+        "modsMore": "المزيد لـ {version}",
+        "modsCatalog": "فتح دليل التعديلات",
+        "modsTurnOff": "عدم عرض اقتراحات التعديلات",
+        "serversTitle": "خوادم لـ {version}",
+        "serversLine": "انضم باستخدام «{name}»",
+        "serversAllTitle": "خوادم نشطة",
+        "serversAllLine": "فيها لاعبون الآن",
+        "serversOpen": "فتح",
+        "serversMore": "كل الخوادم",
+        "serversTurnOff": "عدم عرض الخوادم في «لك»",
+        "recentShotsTitle": "لقطات الشاشة الأخيرة: {count, number}",
+        "recentShotsLine": "خلال آخر 14 يومًا",
+        "recentShotsOpen": "فتح لقطات الشاشة",
+        "channelsEmptyTitle": "قنواتك على YouTube وTwitch",
+        "channelsEmptyLine": "أضف صناع المحتوى المفضلين لديك أو ضع علامة ★ على القنوات في الموجز لتظهر هنا فيديوهاتهم الجديدة وبثوثهم المباشرة.",
+        "channelsOpenSettings": "إدارة القنوات",
+        "channelsTurnOff": "عدم عرض قنواتك في «لك»",
+        "newVersionTitle": "صدرت Minecraft {version}",
+        "newVersionLine": "أحدث من تثبيتاتك الحالية",
+        "newVersionInstall": "تثبيت",
+        "tipTurnOff": "عدم عرض نصائح اليوم"
       }
     },
     "bootstrap": {
@@ -739,7 +775,6 @@
       "launcherRegister": "إنشاء حساب",
       "launcherWaiting": "أكمل تسجيل الدخول في النافذة التي فُتحت.",
       "launcherNick": "الاسم المستعار",
-      "launcherEmailConfirmed": "تم تأكيد البريد الإلكتروني",
       "launcherEmailNotConfirmed": "لم يُؤكَّد البريد الإلكتروني بعد",
       "launcherResend": "إعادة إرسال الرسالة",
       "launcherResent": "أرسلنا رسالة جديدة.",
@@ -801,9 +836,6 @@
       "defaultNote": "التثبيتات التي ليس لها لاعب خاص بها تبدأ باسم اللاعب المحدَّد. حاليًا هو {name}.",
       "defaultNoneNote": "لم يُحدَّد أي لاعب، لذا لن تبدأ التثبيتات التي ليس لها لاعب خاص بها حتى تحدِّد لاعبًا.",
       "rowActions": "إجراءات أخرى: {name}",
-      "checkAccess": "تحقّق من الوصول",
-      "checkAccessHint": "يُتحقق من الوصول عند كل تشغيل على أي حال",
-      "accountSkinHint": "يُغيَّر مظهر حساب Microsoft على موقع Minecraft",
       "removeFromLauncher": "إزالة من المشغّل",
       "removeName": "إزالة الاسم",
       "removeQuestion": "إزالة {name} من المشغّل؟",
@@ -1903,7 +1935,8 @@
           "refused": "لم يسمح Minecraft بذلك لحسابك. إن كان حساب طفل، فاطلب من شخص بالغ السماح بذلك في إعدادات العائلة.",
           "server": "هناك خلل في خدمات Minecraft. حاول لاحقًا."
         }
-      }
+      },
+      "changeSkin": "تغيير المظهر"
     },
     "phoneSignIn": {
       "title": "تسجيل الدخول من هاتفك",
@@ -2934,7 +2967,12 @@
         "seen": "حسنًا",
         "off": "إيقاف"
       },
-      "details": "التفاصيل"
+      "details": "التفاصيل",
+      "phoneModNative": {
+        "title": "تعديل غير متوافق مع Android",
+        "cause": "حاول {modId, select, none {أحد التعديلات} other {التعديل {modId}}} تحميل مكتبة مخصصة لحواسيب Linux ‏({module}، تتطلب {library})، وهي غير متوفرة على Android.",
+        "fix": "عطّل هذا التعديل أو احذفه — وحده مطوّره يستطيع إضافة دعم Android إليه."
+      }
     },
     "reports": {
       "offer": "إرسال تقرير إلى المطوّرين",
@@ -3764,7 +3802,40 @@
       "hiddenChannels": "لا تظهر",
       "hiddenChannelsHint": "لا تظهر فيديوهات هذه القنوات وبثوثها في الموجز.",
       "noMarks": "لا شيء بعد.",
-      "removeMark": "إزالة {name}"
+      "removeMark": "إزالة {name}",
+      "startTab": "تبويب الموجز الافتراضي",
+      "startTabHint": "يُفتح كلما دخلت إلى الموجز. إذا كان التبويب المحدد مخفيًا، يُفتح «الكل» بدلًا منه.",
+      "startTabs": {
+        "all": "الكل",
+        "mine": "لك",
+        "versions": "الإصدارات",
+        "news": "الأخبار",
+        "videos": "الفيديوهات",
+        "shorts": "Shorts",
+        "streams": "البث المباشر",
+        "last": "آخر تبويب مفتوح"
+      },
+      "forYouTitle": "تبويب «لك»",
+      "forYouHint": "اختر البطاقات الشخصية التي تظهر في تبويب «لك». يمكنك أيضًا إخفاء أي بطاقة من قائمة ⋯ الخاصة بها.",
+      "forYouResume": "متابعة اللعب",
+      "forYouResumeHint": "تشغيل سريع لآخر تثبيت أو تثبيتين لعبت بهما، مع إحصاءات وقت اللعب.",
+      "forYouMods": "تعديلات وحزم تعديلات لتثبيتاتك",
+      "forYouModsHint": "تعديلات ومظللات وحزم تعديلات متوافقة مع إصدار لعبتك ومحمّل التعديلات لديك.",
+      "forYouServers": "خوادم لإصدارك",
+      "forYouServersHint": "خوادم نشطة من دليل الخوادم، متوافقة مع التثبيت المحدد.",
+      "forYouChannels": "قنواتك وبثها المباشر",
+      "forYouChannelsHint": "أحدث الفيديوهات والبث المباشر من قنوات YouTube وTwitch المفضلة والتي أضفتها.",
+      "forYouTip": "نصيحة اليوم",
+      "forYouTipHint": "نصيحة يومية قصيرة عن ميزات المشغّل واختصارات لوحة المفاتيح.",
+      "videoLanguagesTitle": "لغات الفيديوهات والبث",
+      "videoLanguagesHint": "اختر لغة أو أكثر (بحد أقصى {max, number})، أو استخدم لغة الواجهة.",
+      "videoLangInterface": "لغة الواجهة ({language})",
+      "videoLangCustom": "اللغات المحددة ({count, number})",
+      "videoLangSearch": "ابحث بين اللغات ({count, number})",
+      "videoLangEmpty": "لم تُحدَّد أي لغة — تُستخدم لغة الواجهة ({language}).",
+      "videoLangLimit": "وصلت إلى الحد الأقصى للغات ({max, number}). أزل لغة لإضافة أخرى.",
+      "videoLangRemove": "أزل {name}",
+      "videoLangInterfaceNote": "تُختار الفيديوهات والبث المباشر تلقائيًا وفق لغة الواجهة ({language})."
     },
     "privacy": {
       "stats": "إحصاءات مجهولة الهوية",
@@ -4121,7 +4192,8 @@
         "before_mods": "قبل تحديث التعديلات",
         "before_nick_move": "قبل النقل إلى اسم مستعار آخر",
         "before_phone_world": "قبل جلب عالم من الهاتف",
-        "before_sync": "قبل جلب عالم من جهاز آخر"
+        "before_sync": "قبل جلب عالم من جهاز آخر",
+        "before_handoff": "قبل نقل الاستضافة"
       },
       "size": "{files, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {# ملفات} many {# ملفًا} other {# ملف}} · {total} · الجديد: {added}",
       "restore": "استعادة",
@@ -4505,7 +4577,30 @@
         "pcOnlyHere": "في هذا الإصدار مكتبات للحاسوب فقط، لذا لن يعمل على هذا الهاتف.",
         "graphicsPhone": "{pc}، وعلى الهاتف {phone}",
         "reviewContents": "المحتويات",
-        "reviewThingsPlain": "الصفوف الرمادية تعرض اللعبة بلا تعديلات، للمقارنة"
+        "reviewThingsPlain": "الصفوف الرمادية تعرض اللعبة بلا تعديلات، للمقارنة",
+        "phoneFail": "تعذّر تشغيله على الهاتف",
+        "phoneFailPartial": "مشاكل على بعض الهواتف",
+        "phoneFailCheck": "{day}: {game}، {loader} {loaderVersion}، تعذّر تشغيله على {failed} من {phones, plural, zero {# هواتف} one {هاتف واحد} two {هاتفين} few {# هواتف} many {# هاتفًا} other {# هاتف}} ({reason})",
+        "phoneFailHere": "تعذّر تشغيل هذا الإصدار على هواتف الاختبار لدينا ({reason}). لا يزال بإمكانك تجربة تثبيته أو اختيار إصدار آخر.",
+        "phoneFailPartialHere": "تعذّر تشغيل هذا الإصدار على بعض هواتف الاختبار ({reason})، وقد لا يعمل على هذا الجهاز.",
+        "phoneFailReasons": {
+          "glibc": "مكتبة مخصّصة لنظام Linux على الحاسوب",
+          "unsatisfied_link": "مكتبة أصلية غير متوافقة",
+          "gl_unsupported": "واجهة رسومات غير مدعومة",
+          "mixin_crash": "خطأ في تحميل Mixin",
+          "oom": "ذاكرة غير كافية",
+          "native_crash": "تعطّل في الكود الأصلي",
+          "timeout": "توقّف أثناء بدء التشغيل",
+          "other": "تعطّل عند بدء التشغيل"
+        },
+        "phoneRisk": "قد لا يعمل على الهاتف",
+        "phoneRiskFact": "قد لا يبدأ على الهاتف: يستخدم {reasons}.",
+        "phoneRiskHint": "اكتُشف ذلك بفحص آلي للملف؛ لم يُختبر على هاتف بعد.",
+        "phoneRiskHere": "يستخدم هذا الإصدار ميزات مخصصة للحاسوب ({reasons}) وقد لا يعمل على هذا الهاتف. لم يُختبر على هاتف بعد.",
+        "phoneRiskReasons": {
+          "vulkan_only": "محرّك عرض Vulkan",
+          "desktop_gui": "نوافذ مخصصة للحاسوب"
+        }
       },
       "add": {
         "title": "أضف {title} إلى {name}",
@@ -5602,7 +5697,12 @@
         "keptHint": "يُحفظ العالم على هذا الحاسوب. يستطيع الأصدقاء دخوله ما دام مفتوحًا في هذا المشغّل.",
         "moreSettings": "إعدادات إضافية",
         "modsNote": "يستخدم العالم تعديلات هذا التثبيت وإعداداتها.",
-        "specialNote": "الإصدارات الخاصة هي إصدارات غير معتادة من Minecraft، مثل إصدارات كذبة أبريل. يحتاج أصدقاؤك إلى الإصدار نفسه تمامًا."
+        "specialNote": "الإصدارات الخاصة هي إصدارات غير معتادة من Minecraft، مثل إصدارات كذبة أبريل. يحتاج أصدقاؤك إلى الإصدار نفسه تمامًا.",
+        "maxPlayersHigh": "وجود أكثر من 10 لاعبين يزيد الحمل على معالج حاسوبك وذاكرته بشكل ملحوظ.",
+        "viewDistance": "مسافة العرض",
+        "simulationDistance": "مسافة المحاكاة",
+        "chunks": "{count, plural, zero {لا قطع} one {قطعة واحدة} two {قطعتان} few {# قطع} many {# قطعةً} other {# قطعة}}",
+        "allowFlight": "السماح بالطيران (يُنصح به مع التعديلات)"
       },
       "code": {
         "label": "رمز الدعوة أو رابطها",
@@ -5647,7 +5747,10 @@
         "solo_guest_stayed": "لا يزال صديق أزلته من القائمة في العالم، لذلك أُغلق العالم أمام الأصدقاء.",
         "solo_host_nick": "لا يستطيع الأصدقاء الانضمام إلا إلى لاعب يتكوّن اسمه المستعار من 3 إلى 16 حرفًا إنجليزيًا أو رقمًا أو شرطة سفلية (_).",
         "solo_phone_weak": "هذا الهاتف أبطأ من أن يستضيف عالمًا للأصدقاء.",
-        "wake_failed": "لم يُفتح العالم. يبدو أن حاسوب المالك مطفأ أو مشغول. حاول لاحقًا."
+        "wake_failed": "لم يُفتح العالم. يبدو أن حاسوب المالك مطفأ أو مشغول. حاول لاحقًا.",
+        "solo_harmful_mods": "حُظرت بعض التعديلات في هذا التثبيت لأنها ضارّة.",
+        "handoff_active": "يجري الآن نقل هذا العالم إلى عضو آخر. انتظر حتى يكتمل النقل أو ألغِه.",
+        "hosting_active": "العالم مفتوح الآن. أغلقه قبل نقل الاستضافة."
       },
       "import": {
         "open": "استيراد عالم",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "حُذفت الغرفة",
         "deletedKept": "حُفظ العالم في الملف {file} داخل مجلد «العوالم المحذوفة». للعب فيه مجددًا، فكّ ضغط مجلد العالم إلى مجلد saves في أي تثبيت، ثم استورد العالم.",
         "openDeleted": "فتح المجلد",
-        "done": "تم"
+        "done": "تم",
+        "handoffTitle": "نقل الاستضافة",
+        "handoffHint": "انقل بيانات العالم المحفوظة وصلاحيات المضيف إلى حاسوب عضو آخر. ستبقى في الغرفة بصفتك مديرًا، وستُحفظ نسختك الاحتياطية المحلية.",
+        "handoffAction": "نقل",
+        "handoffClose": "أغلق العالم أولًا.",
+        "handoffBusy": "جارٍ نقل الاستضافة بالفعل."
       },
       "activity": {
         "title": "ما الجديد",
@@ -5980,19 +6088,66 @@
         "offHint": "التعديل متوقف في الإعدادات. شغّله ليعمل عند تشغيل اللعبة في المرة القادمة.",
         "turnedOn": "تعديل المشغّل يعمل. أعد تشغيل اللعبة لتدعو الأصدقاء.",
         "turnOn": "تشغيل",
-        "modsTitle": "لن يتمكن الأصدقاء من تثبيت هذه التعديلات",
-        "modsHint": "ليست في كتالوج المشغّل. أضفها برابط في تبويب «التعديلات»، أو أزلها من التثبيت.",
+        "modsTitle": "لن تُثبّت هذه التعديلات تلقائيًا لدى الأصدقاء",
+        "modsHint": "ليست في كتالوج المشغّل. أضفها برابط في تبويب «التعديلات»، أو أزلها من التثبيت، أو افتح العالم على أي حال إذا كانت التعديلات نفسها مثبّتة لدى أصدقائك.",
         "showFiles": "عرض الملفات",
         "tag": "عالم فردي",
         "openWhile": "مفتوح ما دام {owner} يلعب",
         "hostLeft": "خرج المضيف من العالم.",
         "phoneLimit": "{count, plural, zero {لا يمكن لأي صديق الدخول} one {حتى صديق واحد} two {حتى صديقين} few {حتى # أصدقاء} many {حتى # صديقًا} other {حتى # صديق}} في وقت واحد: يشغّل الهاتف العالم ولعبتك معًا، فيسخن أكثر ويستهلك البطارية أسرع.",
         "phoneWeakTitle": "هذا الهاتف لا يستطيع استضافة عالم للأصدقاء",
-        "phoneWeakHint": "الخادم واللعبة معًا يعملان ببطء شديد على هذا الهاتف. يمكن لأصدقائك دعوتك إلى عالمهم بدلًا من ذلك."
+        "phoneWeakHint": "الخادم واللعبة معًا يعملان ببطء شديد على هذا الهاتف. يمكن لأصدقائك دعوتك إلى عالمهم بدلًا من ذلك.",
+        "harmfulTitle": "هذه التعديلات محظورة لأنها ضارة",
+        "harmfulHint": "أزلها من التثبيت قبل فتح العالم للأصدقاء.",
+        "openAnyway": "فتح على أي حال"
       },
       "restartingNow": "جارٍ إعادة التشغيل",
       "openCount": "مفتوح · {online} من {max}",
-      "playingCount": "{online} من {max}"
+      "playingCount": "{online} من {max}",
+      "unban": "إلغاء الحظر",
+      "unbanConfirm": "إلغاء حظر {nick}؟ سيتمكن من العودة بدعوة جديدة.",
+      "customMods": {
+        "title": "هذا العالم يستخدم تعديلات خارجية",
+        "hint": "اختر أحد تثبيتات Minecraft {version} لديك التي تحتوي على التعديلات نفسها التي يستخدمها المضيف.",
+        "pick": "التثبيت المراد تشغيله",
+        "none": "ليس لديك تثبيت جاهز لـ Minecraft {version} بعد. أنشئ تثبيتًا بتعديلات المضيف أولًا."
+      },
+      "handoff": {
+        "title": "نقل الاستضافة",
+        "intro": "اختر عضوًا في الغرفة ليستضيف هذا العالم على جهازه.",
+        "memberLabel": "المضيف الجديد",
+        "noMembers": "ادعُ صديقًا واحدًا على الأقل إلى الغرفة أولًا.",
+        "details": "سينشئ المشغّل نسخة احتياطية من عالمك أولًا، ثم يرسل ملفات الحفظ وإعدادات الخادم والتعديلات مباشرةً إلى المضيف الجديد. ستصبح مديرًا للغرفة، وسيحتاج المضيف الجديد إلى قبول اتفاقية ترخيص المستخدم النهائي (EULA) للعبة Minecraft قبل فتح العالم. لا تغلق Fenek حتى يكتمل النقل.",
+        "stopFirst": "العالم مفتوح الآن. سيُغلق أمام جميع اللاعبين قبل بدء النقل.",
+        "start": "بدء النقل",
+        "stopAndStart": "إغلاق العالم ونقله",
+        "starting": "جارٍ التحضير…",
+        "betterAction": "نقل إلى {nick}",
+        "sourceTitle": "جارٍ نقل الاستضافة إلى {nick}",
+        "sourceTitleUnknown": "جارٍ نقل الاستضافة",
+        "targetTitle": "يريد {nick} نقل الاستضافة إليك",
+        "targetTitleUnknown": "استلام استضافة هذا العالم",
+        "offerMeta": "{size} · {files, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {# ملفات} many {# ملفًا} other {# ملف}}",
+        "offerHint": "اقبل النقل على هذا الجهاز لتنزيل العالم واستضافته. ستحتاج إلى قبول اتفاقية ترخيص المستخدم النهائي (EULA) للعبة Minecraft قبل فتحه لأول مرة. لا تغلق Fenek حتى يكتمل النقل.",
+        "phoneOnly": "افتح Fenek على جهاز كمبيوتر لقبول هذا العالم واستضافته.",
+        "accept": "قبول وتنزيل",
+        "accepting": "جارٍ القبول…",
+        "decline": "رفض",
+        "progress": "{done} من {total} · {files, number} من {totalFiles, number}",
+        "doneSource": "نُقلت الاستضافة. أصبحت الآن مديرًا للغرفة، واحتُفظ بالنسخة الاحتياطية على جهازك.",
+        "doneTarget": "أصبحت الآن مضيف هذا العالم. اقبل اتفاقية ترخيص المستخدم النهائي (EULA) للعبة Minecraft وافتح العالم عندما تكون جاهزًا.",
+        "failed": "لم يكتمل النقل. ما زال العالم لدى مالكه السابق.",
+        "expired": "انتهت صلاحية عرض النقل قبل قبوله.",
+        "phases": {
+          "preparing": "جارٍ إنشاء نسخة احتياطية من العالم والتحضير للنقل…",
+          "waiting": "بانتظار قبول المضيف الجديد للنقل على جهازه…",
+          "sending": "جارٍ إرسال ملفات العالم…",
+          "receiving": "جارٍ تنزيل ملفات العالم والتحقق منها…",
+          "committing": "جارٍ نقل ملكية الغرفة…",
+          "done": "اكتمل النقل.",
+          "failed": "فشل النقل."
+        }
+      }
     },
     "advancements": {
       "title": "الإنجازات",
@@ -6357,7 +6512,9 @@
         "timelineReview": "مراجعة المشرف",
         "timelineReviewNote": "عادةً خلال يوم",
         "timelineLive": "في الدليل",
-        "timelineLiveNote": "سيجده اللاعبون في فهرس الخوادم"
+        "timelineLiveNote": "سيجده اللاعبون في فهرس الخوادم",
+        "addLang": "إضافة لغة",
+        "done": "تم"
       },
       "mine": {
         "title": "خوادمي",
@@ -8802,7 +8959,22 @@
       "signOutMineHint": "يمكنك استعادة حسابك من هذا الجهاز إذا نسيت كلمة المرور",
       "signOutShared": "مشترك أو مدرسي",
       "signOutSharedPhone": "هاتف شخص آخر",
-      "signOutSharedHint": "سننسى هذا الجهاز، كي لا يتمكن أحد من استعادة حسابك من خلاله"
+      "signOutSharedHint": "سننسى هذا الجهاز، كي لا يتمكن أحد من استعادة حسابك من خلاله",
+      "totp": "المصادقة الثنائية",
+      "totpOff": "معطّلة",
+      "totpOn": "مفعّلة · {count, plural, zero {لم تتبقَّ رموز احتياطية} one {تبقّى رمز احتياطي واحد} two {تبقّى رمزان احتياطيان} few {تبقّت # رموز احتياطية} many {تبقّى # رمزًا احتياطيًا} other {تبقّى # رمز احتياطي}}",
+      "passkeys": "مفاتيح المرور",
+      "passkeysNone": "لا توجد",
+      "passkeysCount": "{count, plural, zero {لا توجد مفاتيح مرور} one {مفتاح مرور واحد} two {مفتاحا مرور} few {# مفاتيح مرور} many {# مفتاح مرور} other {# مفتاح مرور}}",
+      "google": "Google",
+      "googleOff": "غير مرتبط",
+      "setUp": "تفعيل",
+      "manage": "إعداد",
+      "connect": "ربط",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "عدم الإظهار مجددًا"
     }
   },
   "errors": {
@@ -9802,6 +9974,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "تعذّر الاتصال بالسحابة: رُفض تسجيل الدخول.",
     "The cloud didn’t finish signing you in.": "لم تُكمل الخدمة السحابية تسجيل دخولك.",
     "This build of the launcher can’t connect this cloud.": "لا يمكن لهذا الإصدار من المشغّل الاتصال بهذه الخدمة السحابية.",
-    "Sync doesn’t know this world.": "هذا العالم غير معروف للمزامنة."
+    "Sync doesn’t know this world.": "هذا العالم غير معروف للمزامنة.",
+    "Video languages must be up to 8 unique known language tags.": "يمكنك اختيار ما يصل إلى 8 لغات معروفة ومختلفة للفيديو.",
+    "A world’s view distance must be between 4 and 16 chunks.": "يجب أن تكون مسافة رؤية العالم بين 4 و16 منطقة.",
+    "Choose one of your installations with the host’s mods to join this world.": "اختر أحد تثبيتاتك التي تحتوي على تعديلات المضيف للدخول إلى هذا العالم.",
+    "Choose one of your own installations.": "اختر أحد تثبيتاتك.",
+    "Finish installing that installation before playing.": "أكمل تنزيل هذا التثبيت قبل اللعب.",
+    "Simulation distance must be between 4 and 12 chunks.": "يجب أن تكون مسافة المحاكاة بين 4 و12 مقطعًا.",
+    "That installation uses a different Minecraft version than the world.": "يستخدم هذا التثبيت إصدارًا من Minecraft مختلفًا عن إصدار العالم.",
+    "A downloaded world file is incomplete.": "أحد ملفات العالم المنزّلة غير مكتمل.",
+    "A downloaded world file is missing.": "أحد ملفات العالم المنزّلة مفقود.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "تعذّر الاتصال بالمضيف الحالي. تأكد من أن المشغّل مفتوح على كلا الجهازين.",
+    "Couldn’t prepare the list of files for handing off the world.": "تعذّر إعداد قائمة الملفات لنقل العالم.",
+    "Couldn’t save the world files on this computer.": "تعذّر حفظ ملفات العالم على هذا الكمبيوتر.",
+    "Couldn’t save the world.": "تعذّر حفظ العالم.",
+    "Host handoff isn’t available on a phone.": "نقل الاستضافة غير متاح على الهاتف.",
+    "Invalid host handoff endpoint.": "عنوان نقل الاستضافة غير صالح.",
+    "Only worlds hosted by the launcher can be handed off.": "لا يمكن نقل الاستضافة إلا للعوالم المشغّلة عبر المشغّل.",
+    "Reading the world folder": "قراءة مجلد العالم",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "انقطع الاتصال بالمضيف أثناء نقل العالم. اضغط «قبول وتنزيل» مرة أخرى لاستئناف النقل.",
+    "The current host didn’t recognize this transfer.": "لم يتعرّف المضيف الحالي على عملية النقل هذه.",
+    "The current host refused the world handoff.": "رفض المضيف الحالي نقل العالم.",
+    "The transferred world files failed verification.": "لم تجتز ملفات العالم المنقولة فحص السلامة.",
+    "The world handoff contains an invalid file entry.": "تحتوي عملية نقل العالم على سجل ملف غير صالح.",
+    "The world handoff manifest does not match what the room promised.": "لا تطابق قائمة ملفات النقل ما أعلنت عنه الغرفة.",
+    "The world handoff size does not match its files.": "لا يطابق حجم نقل العالم حجم ملفاته.",
+    "The world handoff was cancelled.": "أُلغي نقل العالم.",
+    "This world handoff uses an unsupported format.": "تستخدم عملية نقل العالم هذه تنسيقًا غير مدعوم."
   }
 }

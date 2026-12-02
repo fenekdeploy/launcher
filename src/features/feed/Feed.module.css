@@ -1144,9 +1144,17 @@
 /* A phone: the filter chips in one row that scrolls sideways. */
 @media (max-width: 600px) {
   .pills {
+    display: flex;
     flex-wrap: nowrap;
+    max-inline-size: 100%;
+    padding-inline-end: var(--space-8);
     overflow-x: auto;
     scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 2.25rem), transparent 100%);
+  }
+
+  .pills:dir(rtl) {
+    mask-image: linear-gradient(to left, #000 0%, #000 calc(100% - 2.25rem), transparent 100%);
   }
 
   .pills > * {

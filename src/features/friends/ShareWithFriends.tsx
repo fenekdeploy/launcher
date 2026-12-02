@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { usePhoneBack } from '../../app/useBackCloses';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import a11y from '../../components/a11y.module.css';
@@ -87,6 +88,13 @@ export function ShareWithFriends({
     setOpen(false);
     if (focusBack) button.current?.focus();
   }, []);
+  usePhoneBack(
+    open,
+    () => {
+      close(true);
+    },
+    'popup',
+  );
   return (
     <>
       {labelled ? (

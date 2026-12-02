@@ -13,16 +13,21 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use iroh::RelayMode;
+#[cfg(not(target_os = "android"))]
+use iroh::{EndpointAddr, EndpointId, SecretKey};
 use serde::{Deserialize, Serialize};
 
 use super::console::ConsoleLines;
+use super::handoff::HandoffStatus;
+#[cfg(not(target_os = "android"))]
+use super::handoff::{self, HandoffPhase, HandoffRole};
 use super::hosting::{self, Ending, RoomHost, Served, WorldServer};
 use super::identity::Nick;
 use super::joining::{self, RoomGuest, Route, Visit};
 use super::ops::Commands;
 use super::properties::{Difficulty, GameMode, WorldSettings};
 use super::relays::{self, Place, Places, Relay, RelayTimes, Times};
-use super::service::{Problem, Room, Token, WorldsClient};
+use super::service::{self, Problem, Room, Token, WorldsClient};
 use super::{health, host, install, pack, safety, tuple, update, world};
 use crate::backup::store::{Reason, SnapshotInfo};
 use crate::catalog::source::MetadataService;
@@ -36,6 +41,8 @@ use crate::state::AppState;
 use crate::storage::models::OperationKind;
 use crate::storage::paths::{DataRoot, InstanceId, WorldId};
 use crate::sync::lock;
+#[cfg(not(target_os = "android"))]
+use crate::tunnel::endpoint::bind_for;
 use crate::tunnel::endpoint::{Reach, bind};
 use crate::tunnel::frame::Refusal;
 
@@ -216,6 +223,9 @@ pub struct WorldsView {
     pub maintenance: bool,
     /// The game that runs now, as "Invite friends" sees it.
     pub solo: Option<super::solo::SoloView>,
+    /// Active or recently finished stopped-world host handoff on this computer.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub handoff: Option<HandoffStatus>,
 }
 
 /// A world kept on this computer.
@@ -289,6 +299,12 @@ pub struct SettingsChange {
     pub game_mode: GameMode,
     pub pvp: bool,
     pub max_players: u8,
+    #[serde(default)]
+    pub view_distance: Option<u8>,
+    #[serde(default)]
+    pub simulation_distance: Option<u8>,
+    #[serde(default)]
+    pub allow_flight: Option<bool>,
     /// "Keep the world open"; applies at once.
     #[serde(default)]
     pub keep_open: bool,
@@ -454,6 +470,9 @@ struct Inner {
     maintenance: bool,
     /// The relays the service listed last, with where they stand.
     listed: Option<(Vec<Relay>, Places)>,
+    /// Active or recently finished host handoff status and its cancel token.
+    handoff: Option<HandoffStatus>,
+    handoff_cancel: Option<CancelToken>,
 }
 
 type Emit = Box<dyn Fn(&WorldsView) + Send + Sync>;
@@ -776,7 +795,11 @@ impl Worlds {
     /// ready for one, or changing a world.
     pub(super) fn occupied(&self) -> Option<LauncherError> {
         let inner = lock(&self.inner);
-        if inner.preparing.is_some() || inner.hosting.is_some() || inner.guest.is_some() {
+        if inner.preparing.is_some()
+            || inner.hosting.is_some()
+            || inner.guest.is_some()
+            || inner.handoff_cancel.is_some()
+        {
             Some(busy())
         } else if inner.maintenance {
             Some(changing())
@@ -926,6 +949,13 @@ impl Worlds {
             game_mode: change.game_mode,
             pvp: change.pvp,
             max_players: change.max_players,
+            view_distance: change
+                .view_distance
+                .filter(|&v| v != super::properties::DEFAULT_VIEW_DISTANCE),
+            simulation_distance: change
+                .simulation_distance
+                .filter(|&v| v != super::properties::DEFAULT_SIMULATION_DISTANCE),
+            allow_flight: change.allow_flight,
             keep_open: change.keep_open,
             sandbox: change.sandbox,
             ..found.settings.clone()
@@ -2148,10 +2178,665 @@ impl Worlds {
     /// Ends everything at quit: hosting stops and saves the world.
     pub async fn shutdown(&self) {
         self.cancel();
+        if let Some(cancel) = lock(&self.inner).handoff_cancel.take() {
+            cancel.cancel();
+        }
         self.disconnect().await;
         // No backup on the way out: the next session's backup covers it.
         self.stop_hosting_and(false).await;
     }
+
+    /// Current local host handoff progress, if any.
+    pub fn handoff_state(&self) -> Option<HandoffStatus> {
+        lock(&self.inner).handoff.clone()
+    }
+
+    /// Starts a stopped-world host handoff from the current owner to
+    /// `target_account`. Runs a pre-handoff backup, hashes the world, opens
+    /// regional `wwf-handoff/1` endpoints, offers the handoff on
+    /// `worlds.lapi.sh`, and serves the files in the background until committed
+    /// or cancelled.
+    pub async fn handoff_start(
+        self: &Arc<Self>,
+        state: &AppState,
+        room_id: &str,
+        target_account: &str,
+    ) -> LauncherResult<service::HandoffSummary> {
+        #[cfg(target_os = "android")]
+        {
+            let _ = (state, room_id, target_account);
+            Err(LauncherError::invalid_input(
+                "Host handoff isn’t available on a phone.",
+            ))
+        }
+        #[cfg(not(target_os = "android"))]
+        {
+            if let Some(err) = self.occupied() {
+                return Err(err);
+            }
+            let root = self.root()?.clone();
+            let room = self
+                .client
+                .room(room_id)
+                .await
+                .map_err(LauncherError::from)?;
+            if room.role != "owner" {
+                return Err(LauncherError::from(Problem::Forbidden));
+            }
+            if room.kind != service::RoomKind::World {
+                return Err(LauncherError::invalid_input(
+                    "Only worlds hosted by the launcher can be handed off.",
+                ));
+            }
+            if room.hosting {
+                return Err(LauncherError::from(Problem::HostingActive));
+            }
+            let world_id: WorldId = room
+                .world
+                .as_deref()
+                .ok_or_else(elsewhere)?
+                .parse()
+                .map_err(|_| elsewhere())?;
+            if world::load(&root, world_id).is_err() {
+                return Err(elsewhere());
+            }
+
+            let cancel = CancelToken::new();
+            {
+                let mut inner = lock(&self.inner);
+                if inner.preparing.is_some()
+                    || inner.hosting.is_some()
+                    || inner.guest.is_some()
+                    || inner.handoff_cancel.is_some()
+                {
+                    return Err(busy());
+                }
+                if inner.maintenance {
+                    return Err(changing());
+                }
+                inner.handoff_cancel = Some(cancel.clone());
+                inner.handoff = Some(HandoffStatus {
+                    room: room_id.to_owned(),
+                    handoff_id: None,
+                    role: HandoffRole::Source,
+                    phase: HandoffPhase::Preparing,
+                    bytes: 0,
+                    total_bytes: 0,
+                    files: 0,
+                    total_files: 0,
+                    error: None,
+                });
+            }
+            self.tell();
+
+            let prepared = async {
+                let root_for_work = root.clone();
+                let offer = blocking(move || {
+                    if safety::played(&root_for_work, world_id) {
+                        safety::backup(&root_for_work, world_id, Reason::BeforeHandoff)?;
+                    }
+                    handoff::manifest::build_offer(&root_for_work, world_id)
+                })
+                .await?;
+                let offer = Arc::new(offer);
+
+                let (relays, times) = self.relays().await;
+                let relay_only = state.settings().worlds_relay_only;
+                let mut endpoints = Vec::new();
+                let mut gate_dtos = Vec::new();
+                for relay in &relays {
+                    match bind_for(
+                        relay_reach(std::slice::from_ref(relay), relay_only),
+                        Some(handoff::ALPN),
+                        SecretKey::generate(),
+                    )
+                    .await
+                    {
+                        Ok(ep) => {
+                            gate_dtos.push(service::Gate {
+                                relay: relay.name.clone(),
+                                endpoint: ep.id().to_string(),
+                                rtt_ms: times.get(&relay.name).copied(),
+                            });
+                            endpoints.push(ep);
+                        }
+                        Err(e) => {
+                            for ep in endpoints {
+                                ep.close().await;
+                            }
+                            return Err(e);
+                        }
+                    }
+                }
+                if endpoints.is_empty() {
+                    let ep = bind_for(
+                        relay_reach(&relays, relay_only),
+                        Some(handoff::ALPN),
+                        SecretKey::generate(),
+                    )
+                    .await?;
+                    endpoints.push(ep);
+                }
+                let primary = endpoints[0].id().to_string();
+                let total_bytes = i64::try_from(offer.manifest.total_bytes)
+                    .map_err(|_| LauncherError::invalid_input("This world is too big."))?;
+                let file_count = i64::try_from(offer.manifest.file_count)
+                    .map_err(|_| LauncherError::invalid_input("This world has too many files."))?;
+                let summary = match self
+                    .client
+                    .handoff_start(
+                        room_id,
+                        target_account,
+                        &offer.manifest_sha256,
+                        total_bytes,
+                        file_count,
+                        &primary,
+                        &gate_dtos,
+                    )
+                    .await
+                {
+                    Ok(s) => s,
+                    Err(e) => {
+                        for ep in endpoints {
+                            ep.close().await;
+                        }
+                        return Err(LauncherError::from(e));
+                    }
+                };
+                Ok((offer, endpoints, summary))
+            }
+            .await;
+
+            let (offer, endpoints, summary) = match prepared {
+                Ok(ok) => ok,
+                Err(err) => {
+                    let mut inner = lock(&self.inner);
+                    inner.handoff_cancel = None;
+                    inner.handoff = Some(HandoffStatus {
+                        room: room_id.to_owned(),
+                        handoff_id: None,
+                        role: HandoffRole::Source,
+                        phase: HandoffPhase::Failed,
+                        bytes: 0,
+                        total_bytes: 0,
+                        files: 0,
+                        total_files: 0,
+                        error: Some(failure_name(&err)),
+                    });
+                    drop(inner);
+                    self.tell();
+                    return Err(err);
+                }
+            };
+
+            let handoff_id = summary.id.clone();
+            let old_owner = summary.source_account.clone();
+            {
+                let mut inner = lock(&self.inner);
+                inner.handoff = Some(HandoffStatus {
+                    room: room_id.to_owned(),
+                    handoff_id: Some(handoff_id.clone()),
+                    role: HandoffRole::Source,
+                    phase: HandoffPhase::Waiting,
+                    bytes: 0,
+                    total_bytes: offer.manifest.total_bytes,
+                    files: 0,
+                    total_files: offer.manifest.file_count,
+                    error: None,
+                });
+            }
+            self.tell();
+
+            // Background task: renew lease (learning taker_endpoint) + serve files.
+            let worlds = Arc::clone(self);
+            let room_owned = room_id.to_owned();
+            let hid = handoff_id.clone();
+            tokio::spawn(async move {
+                let (peer_tx, peer_rx) = tokio::sync::watch::channel::<Option<EndpointId>>(None);
+                let renew_client = Arc::clone(&worlds.client);
+                let renew_room = room_owned.clone();
+                let renew_hid = hid.clone();
+                let renew_cancel = cancel.clone();
+                let renew_peer = peer_tx.clone();
+                let renew_task = tokio::spawn(async move {
+                    let mut interval = tokio::time::interval(Duration::from_secs(3));
+                    let mut last_renew = Instant::now();
+                    loop {
+                        tokio::select! {
+                            () = renew_cancel.cancelled() => break,
+                            _ = interval.tick() => {
+                                // Poll every 3s until taker_endpoint is learned, then every 45s.
+                                let have_peer = renew_peer.borrow().is_some();
+                                if have_peer && last_renew.elapsed() < Duration::from_secs(45) {
+                                    continue;
+                                }
+                                last_renew = Instant::now();
+                                match renew_client.handoff_renew(&renew_room, &renew_hid).await {
+                                    Ok(r) => {
+                                        if let Some(ep_str) = r.taker_endpoint
+                                            && let Ok(ep_id) = ep_str.parse::<EndpointId>()
+                                        {
+                                            let _ = renew_peer.send(Some(ep_id));
+                                        }
+                                    }
+                                    Err(Problem::NotFound | Problem::Forbidden) => {
+                                        renew_cancel.cancel();
+                                        break;
+                                    }
+                                    Err(_) => {}
+                                }
+                            }
+                        }
+                    }
+                });
+
+                let worlds_tell = Arc::downgrade(&worlds);
+                let room_tell = room_owned.clone();
+                let hid_tell = hid.clone();
+                let tell = Arc::new(move |g: handoff::give::Giving| {
+                    let Some(w) = worlds_tell.upgrade() else {
+                        return;
+                    };
+                    let phase = match g.phase {
+                        handoff::give::GivePhase::Waiting => HandoffPhase::Waiting,
+                        handoff::give::GivePhase::Sending => HandoffPhase::Sending,
+                    };
+                    lock(&w.inner).handoff = Some(HandoffStatus {
+                        room: room_tell.clone(),
+                        handoff_id: Some(hid_tell.clone()),
+                        role: HandoffRole::Source,
+                        phase,
+                        bytes: g.bytes,
+                        total_bytes: g.total_bytes,
+                        files: g.files,
+                        total_files: g.total_files,
+                        error: None,
+                    });
+                    w.tell();
+                });
+
+                let given = handoff::give::serve(
+                    endpoints,
+                    hid.clone(),
+                    Arc::clone(&offer),
+                    peer_rx,
+                    tell,
+                    cancel.clone(),
+                    Duration::from_secs(2 * 60 * 60),
+                )
+                .await;
+                cancel.cancel();
+                renew_task.abort();
+
+                // Check whether commit landed on worlds.lapi.sh so local archive
+                // metadata stays consistent even if the source was stopped late.
+                let mut committed = false;
+                if given == handoff::give::Given::Done {
+                    for _ in 0..10 {
+                        if let Ok(after) = worlds.client.room(&room_owned).await
+                            && after.owner != old_owner
+                        {
+                            committed = true;
+                            break;
+                        }
+                        tokio::time::sleep(Duration::from_secs(1)).await;
+                    }
+                } else if let Ok(after) = worlds.client.room(&room_owned).await
+                    && after.owner != old_owner
+                {
+                    committed = true;
+                }
+
+                if committed {
+                    let _ = blocking(move || {
+                        if let Ok(mut w) = world::load(&root, world_id) {
+                            w.handed_off_at = Some(chrono::Utc::now());
+                            world::save(&root, &w)?;
+                        }
+                        Ok(())
+                    })
+                    .await;
+                }
+
+                let mut inner = lock(&worlds.inner);
+                inner.handoff_cancel = None;
+                inner.handoff = if committed {
+                    Some(HandoffStatus {
+                        room: room_owned,
+                        handoff_id: Some(hid),
+                        role: HandoffRole::Source,
+                        phase: HandoffPhase::Done,
+                        bytes: offer.manifest.total_bytes,
+                        total_bytes: offer.manifest.total_bytes,
+                        files: offer.manifest.file_count,
+                        total_files: offer.manifest.file_count,
+                        error: None,
+                    })
+                } else if given == handoff::give::Given::Expired {
+                    Some(HandoffStatus {
+                        room: room_owned,
+                        handoff_id: Some(hid),
+                        role: HandoffRole::Source,
+                        phase: HandoffPhase::Failed,
+                        bytes: 0,
+                        total_bytes: offer.manifest.total_bytes,
+                        files: 0,
+                        total_files: offer.manifest.file_count,
+                        error: Some("expired".into()),
+                    })
+                } else {
+                    None
+                };
+                drop(inner);
+                worlds.tell();
+            });
+
+            Ok(summary)
+        }
+    }
+
+    /// Accepts a pending stopped-world host handoff offered to this account,
+    /// downloads and verifies every file over `wwf-handoff/1`, assembles the
+    /// world atomically, and commits ownership on `worlds.lapi.sh`.
+    pub async fn handoff_accept(
+        self: &Arc<Self>,
+        state: &AppState,
+        room_id: &str,
+        handoff_id: &str,
+    ) -> LauncherResult<LocalWorld> {
+        #[cfg(target_os = "android")]
+        {
+            let _ = (state, room_id, handoff_id);
+            Err(LauncherError::invalid_input(
+                "Host handoff isn’t available on a phone.",
+            ))
+        }
+        #[cfg(not(target_os = "android"))]
+        {
+            if let Some(err) = self.occupied() {
+                return Err(err);
+            }
+            let root = self.root()?.clone();
+            let room = self
+                .client
+                .room(room_id)
+                .await
+                .map_err(LauncherError::from)?;
+            let summary = room
+                .handoff
+                .filter(|h| h.id == handoff_id)
+                .ok_or_else(|| LauncherError::from(Problem::NotFound))?;
+            let total_bytes = u64::try_from(summary.total_bytes).unwrap_or(0);
+            let total_files = u64::try_from(summary.file_count).unwrap_or(0);
+            safety::ensure_space(&root.worlds_dir(), total_bytes)?;
+
+            let cancel = CancelToken::new();
+            {
+                let mut inner = lock(&self.inner);
+                if inner.preparing.is_some()
+                    || inner.hosting.is_some()
+                    || inner.guest.is_some()
+                    || inner.handoff_cancel.is_some()
+                {
+                    return Err(busy());
+                }
+                if inner.maintenance {
+                    return Err(changing());
+                }
+                inner.handoff_cancel = Some(cancel.clone());
+                inner.handoff = Some(HandoffStatus {
+                    room: room_id.to_owned(),
+                    handoff_id: Some(handoff_id.to_owned()),
+                    role: HandoffRole::Target,
+                    phase: HandoffPhase::Receiving,
+                    bytes: 0,
+                    total_bytes,
+                    files: 0,
+                    total_files,
+                    error: None,
+                });
+            }
+            self.tell();
+
+            let work = async {
+                let (relays, times) = self.relays().await;
+                let relay_only = state.settings().worlds_relay_only;
+                let endpoint = bind_for(
+                    relay_reach(&relays, relay_only),
+                    None,
+                    SecretKey::generate(),
+                )
+                .await?;
+                let taker_key = endpoint.id().to_string();
+                let accepted = match self
+                    .client
+                    .handoff_accept(room_id, handoff_id, &taker_key)
+                    .await
+                {
+                    Ok(a) => a,
+                    Err(e) => {
+                        endpoint.close().await;
+                        return Err(LauncherError::from(e));
+                    }
+                };
+
+                // Choose best reachable giver endpoint + relay URL.
+                let (giver_key, chosen_relay) = pick_handoff_gate(&accepted, &relays, &times);
+                let giver_id: EndpointId = giver_key
+                    .parse()
+                    .map_err(|_| LauncherError::internal("Invalid host handoff endpoint."))?;
+                let mut giver_addr = EndpointAddr::new(giver_id);
+                if let Some(url) = chosen_relay {
+                    giver_addr = giver_addr.with_relay_url(url);
+                }
+
+                // Keep lease renewed while downloading.
+                let renew_client = Arc::clone(&self.client);
+                let renew_room = room_id.to_owned();
+                let renew_hid = handoff_id.to_owned();
+                let renew_cancel = cancel.clone();
+                let renew_task = tokio::spawn(async move {
+                    let mut interval = tokio::time::interval(Duration::from_secs(45));
+                    interval.tick().await;
+                    loop {
+                        tokio::select! {
+                            () = renew_cancel.cancelled() => break,
+                            _ = interval.tick() => {
+                                let _ = renew_client.handoff_renew(&renew_room, &renew_hid).await;
+                            }
+                        }
+                    }
+                });
+
+                let worlds_tell = Arc::downgrade(self);
+                let room_tell = room_id.to_owned();
+                let hid_tell = handoff_id.to_owned();
+                let tell = Arc::new(move |t: handoff::take::Taken| {
+                    let Some(w) = worlds_tell.upgrade() else {
+                        return;
+                    };
+                    lock(&w.inner).handoff = Some(HandoffStatus {
+                        room: room_tell.clone(),
+                        handoff_id: Some(hid_tell.clone()),
+                        role: HandoffRole::Target,
+                        phase: HandoffPhase::Receiving,
+                        bytes: t.bytes,
+                        total_bytes: t.total_bytes,
+                        files: t.files,
+                        total_files: t.total_files,
+                        error: None,
+                    });
+                    w.tell();
+                });
+
+                let blobs = handoff::manifest::blobs_dir(&root, handoff_id);
+                let fetched = handoff::take::fetch(
+                    &endpoint,
+                    giver_addr,
+                    handoff_id,
+                    &accepted.manifest_sha256,
+                    &blobs,
+                    tell,
+                    cancel.clone(),
+                    handoff::take::RELAY_CONNECT_DEADLINE,
+                )
+                .await;
+                renew_task.abort();
+                endpoint.close().await;
+                let manifest = fetched.map_err(handoff::take::Problem::error)?;
+
+                // Assemble world into a fresh WorldId directory.
+                lock(&self.inner).handoff = Some(HandoffStatus {
+                    room: room_id.to_owned(),
+                    handoff_id: Some(handoff_id.to_owned()),
+                    role: HandoffRole::Target,
+                    phase: HandoffPhase::Committing,
+                    bytes: manifest.total_bytes,
+                    total_bytes: manifest.total_bytes,
+                    files: manifest.file_count,
+                    total_files: manifest.file_count,
+                    error: None,
+                });
+                self.tell();
+
+                let root_assemble = root.clone();
+                let blobs_assemble = blobs.clone();
+                let hid_assemble = handoff_id.to_owned();
+                let manifest_clone = manifest.clone();
+                let assembled = blocking(move || {
+                    handoff::manifest::assemble_world(
+                        &root_assemble,
+                        &manifest_clone,
+                        &blobs_assemble,
+                        &hid_assemble,
+                    )
+                })
+                .await?;
+
+                // Commit atomically on worlds.lapi.sh (idempotent retry on network blip).
+                let target_world_str = assembled.id.to_string();
+                let mut committed = Err(Problem::Network);
+                for attempt in 0..3 {
+                    match self
+                        .client
+                        .handoff_commit(
+                            room_id,
+                            handoff_id,
+                            &target_world_str,
+                            &accepted.manifest_sha256,
+                        )
+                        .await
+                    {
+                        Ok(room) => {
+                            committed = Ok(room);
+                            break;
+                        }
+                        Err(Problem::Network | Problem::Server) if attempt < 2 => {
+                            tokio::time::sleep(Duration::from_secs(1)).await;
+                        }
+                        Err(err) => {
+                            committed = Err(err);
+                            break;
+                        }
+                    }
+                }
+                if let Err(err) = committed {
+                    let _ = std::fs::remove_dir_all(root.world_dir(assembled.id));
+                    return Err(LauncherError::from(err));
+                }
+                let _ = std::fs::remove_dir_all(&blobs);
+                let played = safety::played(&root, assembled.id);
+                Ok(LocalWorld {
+                    played,
+                    ..LocalWorld::from(assembled)
+                })
+            }
+            .await;
+
+            let mut inner = lock(&self.inner);
+            inner.handoff_cancel = None;
+            match &work {
+                Ok(_) => {
+                    inner.handoff = Some(HandoffStatus {
+                        room: room_id.to_owned(),
+                        handoff_id: Some(handoff_id.to_owned()),
+                        role: HandoffRole::Target,
+                        phase: HandoffPhase::Done,
+                        bytes: total_bytes,
+                        total_bytes,
+                        files: total_files,
+                        total_files,
+                        error: None,
+                    });
+                }
+                Err(err) => {
+                    inner.handoff = Some(HandoffStatus {
+                        room: room_id.to_owned(),
+                        handoff_id: Some(handoff_id.to_owned()),
+                        role: HandoffRole::Target,
+                        phase: HandoffPhase::Failed,
+                        bytes: 0,
+                        total_bytes,
+                        files: 0,
+                        total_files,
+                        error: Some(failure_name(err)),
+                    });
+                }
+            }
+            drop(inner);
+            self.tell();
+            work
+        }
+    }
+
+    /// Cancels an active stopped-world host handoff (either side).
+    pub async fn handoff_cancel(&self, room_id: &str, handoff_id: &str) -> LauncherResult<()> {
+        {
+            let mut inner = lock(&self.inner);
+            if inner
+                .handoff
+                .as_ref()
+                .is_some_and(|h| h.room == room_id && h.handoff_id.as_deref() == Some(handoff_id))
+            {
+                if let Some(cancel) = inner.handoff_cancel.take() {
+                    cancel.cancel();
+                }
+                inner.handoff = None;
+            }
+        }
+        self.tell();
+        self.client
+            .handoff_cancel(room_id, handoff_id)
+            .await
+            .map_err(LauncherError::from)
+    }
+}
+
+#[cfg(not(target_os = "android"))]
+fn pick_handoff_gate(
+    summary: &service::HandoffSummary,
+    relays: &[Relay],
+    times: &Times,
+) -> (String, Option<iroh::RelayUrl>) {
+    let mut best: Option<(u32, String, iroh::RelayUrl)> = None;
+    for gate in &summary.giver_gates {
+        if let Some(relay) = relays.iter().find(|r| r.name == gate.relay) {
+            let cost = gate
+                .rtt_ms
+                .unwrap_or(500)
+                .saturating_add(times.get(&relay.name).copied().unwrap_or(500));
+            if best.as_ref().is_none_or(|(b, _, _)| cost < *b) {
+                best = Some((cost, gate.endpoint.clone(), relay.url.clone()));
+            }
+        }
+    }
+    if let Some((_, ep, url)) = best {
+        return (ep, Some(url));
+    }
+    (
+        summary.giver_endpoint.clone(),
+        relays.first().map(|r| r.url.clone()),
+    )
 }
 
 /// A generation of mods from an installation with a mod loader.
@@ -2312,6 +2997,7 @@ fn view_of(inner: &Inner, solo: Option<super::solo::SoloView>) -> WorldsView {
         failed: inner.failed.clone(),
         maintenance: inner.maintenance,
         solo,
+        handoff: inner.handoff.clone(),
     }
 }
 

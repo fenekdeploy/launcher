@@ -26,6 +26,7 @@ import { ipc } from '../../lib/ipc';
 import { hintSeen, markHint } from '../../lib/onboarding';
 import { SandboxIntro } from '../sandbox/SandboxIntro';
 import { strings } from '../../lib/strings';
+import { onPhone } from '../instances/onPhone';
 import { isolate } from '../mods/helpers';
 import { RoomIconDialog, RoomTile } from './RoomIcon';
 import { worldsErrorText } from './useWorlds';
@@ -37,8 +38,12 @@ const m = strings.worlds.manage;
 const MODES: WorldsGameMode[] = ['survival', 'creative', 'adventure'];
 const DIFFICULTIES: WorldsDifficulty[] = ['peaceful', 'easy', 'normal', 'hard'];
 const COMMANDS_MODES: WorldsCommandsMode[] = ['off', 'owner', 'friends'];
-/** As a new world offers; a world made before keeps its own count in the list too. */
-const PLAYER_COUNTS = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+/** Up to the core's 20-player limit; a world made before keeps its own count too. */
+const PLAYER_COUNTS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20];
+const DEFAULT_VIEW_DISTANCE = 10;
+const VIEW_DISTANCES = [4, 6, 8, 10, 12, 14, 16];
+const DEFAULT_SIM_DISTANCE = 10;
+const SIM_DISTANCES = [4, 6, 8, 10, 12];
 /** The console asks for new lines this often while it is open. */
 const CONSOLE_EVERY_MS = 1000;
 /** Lines the console shows at most, as the core keeps. */
@@ -58,6 +63,8 @@ interface Props {
   onLocal: (world: LocalWorld) => void;
   /** The room is gone. */
   onDeleted: () => void;
+  /** Opens the host handoff dialog (desktop owners of a stopped world room). */
+  onHandoff?: (() => void) | undefined;
 }
 
 /**
@@ -66,12 +73,24 @@ interface Props {
  * server's settings, its console while it runs and the world's folder; and deleting
  * the room.
  */
-export function RoomManage({ room, world, state, members, onChanged, onLocal, onDeleted }: Props) {
+export function RoomManage({
+  room,
+  world,
+  state,
+  members,
+  onChanged,
+  onLocal,
+  onDeleted,
+  onHandoff,
+}: Props) {
   const [open, setOpen] = useState<Open>(null);
   const [error, setError] = useState<string | null>(null);
   const owner = room.role === 'owner';
   const hosted =
     state.hosting !== null && state.hosting.room === room.id && state.hosting.ended === null;
+  const handoffActive =
+    room.handoff != null ||
+    (state.handoff != null && state.handoff.phase !== 'done' && state.handoff.phase !== 'failed');
   const close = () => {
     setOpen(null);
   };
@@ -193,6 +212,33 @@ export function RoomManage({ room, world, state, members, onChanged, onLocal, on
                 {m.openFolder}
               </Button>
             </li>
+            {room.kind !== 'single' && !onPhone() && onHandoff !== undefined && (
+              <li className={styles.manageRow}>
+                <span className={styles.manageText}>
+                  <span className={styles.manageHead}>
+                    <span className={styles.manageTitle}>{m.handoffTitle}</span>
+                    <HelpTip label={m.handoffTitle}>{m.handoffHint}</HelpTip>
+                  </span>
+                </span>
+                {hosted || handoffActive ? (
+                  <HelpTip
+                    trigger={(tip) => (
+                      <Button size="small" aria-disabled="true" {...tip}>
+                        <Icon name="share" size={16} />
+                        {m.handoffAction}
+                      </Button>
+                    )}
+                  >
+                    {hosted ? m.handoffClose : m.handoffBusy}
+                  </HelpTip>
+                ) : (
+                  <Button size="small" onClick={onHandoff}>
+                    <Icon name="share" size={16} />
+                    {m.handoffAction}
+                  </Button>
+                )}
+              </li>
+            )}
           </>
         )}
         {owner && (
@@ -279,6 +325,11 @@ function WorldSandbox({
         gameMode: settings.gameMode,
         pvp: settings.pvp,
         maxPlayers: settings.maxPlayers,
+        ...(settings.viewDistance !== undefined ? { viewDistance: settings.viewDistance } : {}),
+        ...(settings.simulationDistance !== undefined
+          ? { simulationDistance: settings.simulationDistance }
+          : {}),
+        ...(settings.allowFlight !== undefined ? { allowFlight: settings.allowFlight } : {}),
         keepOpen: settings.keepOpen === true,
         sandbox: on,
       })
@@ -520,6 +571,13 @@ function KeepOpen({
               gameMode: settings.gameMode,
               pvp: settings.pvp,
               maxPlayers: settings.maxPlayers,
+              ...(settings.viewDistance !== undefined
+                ? { viewDistance: settings.viewDistance }
+                : {}),
+              ...(settings.simulationDistance !== undefined
+                ? { simulationDistance: settings.simulationDistance }
+                : {}),
+              ...(settings.allowFlight !== undefined ? { allowFlight: settings.allowFlight } : {}),
               keepOpen: on,
               sandbox: settings.sandbox === true,
             })
@@ -712,11 +770,23 @@ function ServerDialog({
   onClose: () => void;
   onSaved: (world: LocalWorld) => void;
 }) {
+  const defaultFlight = world.loader !== null;
+  const currentView = world.settings.viewDistance ?? DEFAULT_VIEW_DISTANCE;
+  const currentSim = world.settings.simulationDistance ?? DEFAULT_SIM_DISTANCE;
   const [change, setChange] = useState<WorldsSettingsChange>({
     difficulty: world.settings.difficulty,
     gameMode: world.settings.gameMode,
     pvp: world.settings.pvp,
     maxPlayers: world.settings.maxPlayers,
+    ...(world.settings.viewDistance !== undefined
+      ? { viewDistance: world.settings.viewDistance }
+      : {}),
+    ...(world.settings.simulationDistance !== undefined
+      ? { simulationDistance: world.settings.simulationDistance }
+      : {}),
+    ...(world.settings.allowFlight !== undefined
+      ? { allowFlight: world.settings.allowFlight }
+      : {}),
     keepOpen: world.settings.keepOpen === true,
     sandbox: world.settings.sandbox === true,
   });
@@ -725,6 +795,12 @@ function ServerDialog({
   const counts = PLAYER_COUNTS.includes(world.settings.maxPlayers)
     ? PLAYER_COUNTS
     : [...PLAYER_COUNTS, world.settings.maxPlayers].sort((a, b) => a - b);
+  const viewChoices = VIEW_DISTANCES.includes(currentView)
+    ? VIEW_DISTANCES
+    : [...VIEW_DISTANCES, currentView].sort((a, b) => a - b);
+  const simChoices = SIM_DISTANCES.includes(currentSim)
+    ? SIM_DISTANCES
+    : [...SIM_DISTANCES, currentSim].sort((a, b) => a - b);
   const set = <K extends keyof WorldsSettingsChange>(key: K, value: WorldsSettingsChange[K]) => {
     setChange((current) => ({ ...current, [key]: value }));
   };
@@ -808,6 +884,57 @@ function ServerDialog({
             </select>
           )}
         </Field>
+        {change.maxPlayers > 10 && <p className={styles.muted}>{t.form.maxPlayersHigh}</p>}
+        <div className={forms.row}>
+          <Field label={t.form.viewDistance}>
+            {(props) => (
+              <select
+                {...props}
+                className={forms.select}
+                value={change.viewDistance ?? DEFAULT_VIEW_DISTANCE}
+                onChange={(e) => {
+                  const next = Number(e.target.value);
+                  setChange((current) => {
+                    const copy = { ...current };
+                    if (next === DEFAULT_VIEW_DISTANCE) delete copy.viewDistance;
+                    else copy.viewDistance = next;
+                    return copy;
+                  });
+                }}
+              >
+                {viewChoices.map((count) => (
+                  <option key={count} value={count}>
+                    {t.form.chunks({ count })}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+          <Field label={t.form.simulationDistance}>
+            {(props) => (
+              <select
+                {...props}
+                className={forms.select}
+                value={change.simulationDistance ?? DEFAULT_SIM_DISTANCE}
+                onChange={(e) => {
+                  const next = Number(e.target.value);
+                  setChange((current) => {
+                    const copy = { ...current };
+                    if (next === DEFAULT_SIM_DISTANCE) delete copy.simulationDistance;
+                    else copy.simulationDistance = next;
+                    return copy;
+                  });
+                }}
+              >
+                {simChoices.map((count) => (
+                  <option key={count} value={count}>
+                    {t.form.chunks({ count })}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+        </div>
         <label className={styles.check}>
           <input
             type="checkbox"
@@ -817,6 +944,22 @@ function ServerDialog({
             }}
           />
           {t.form.pvp}
+        </label>
+        <label className={styles.check}>
+          <input
+            type="checkbox"
+            checked={change.allowFlight ?? defaultFlight}
+            onChange={(e) => {
+              const next = e.target.checked;
+              setChange((current) => {
+                const copy = { ...current };
+                if (next === defaultFlight) delete copy.allowFlight;
+                else copy.allowFlight = next;
+                return copy;
+              });
+            }}
+          />
+          {t.form.allowFlight}
         </label>
         <p className={styles.muted}>{m.serverNote}</p>
         {error !== null && <Notice tone="danger">{error}</Notice>}

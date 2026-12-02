@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { usePhoneBack } from '../../app/useBackCloses';
 import { Button } from '../../components/Button';
 import { Loading } from '../../components/Loading';
 import { Notice } from '../../components/Notice';
@@ -22,6 +23,14 @@ export function SentList({ onBack }: { onBack: () => void }) {
   const m = c.mine;
   const [list, setList] = useState<SentEntry[] | null>(null);
   const [busy, setBusy] = useState(false);
+  usePhoneBack(
+    true,
+    () => {
+      if (busy) return false;
+      onBack();
+    },
+    'subscreen',
+  );
   const [problem, setProblem] = useState<SkinsProblem | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);

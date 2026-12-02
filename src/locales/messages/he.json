@@ -669,6 +669,42 @@
         "hide": "הסתרה",
         "site": "פתיחת {domain} בדפדפן",
         "video": "צפייה בסרטון"
+      },
+      "forYou": {
+        "configure": "התאמת ״בשבילכם״",
+        "hide": "הסתרה",
+        "resumeTitle": "להמשיך לשחק",
+        "resumeLine": "ההתקנות האחרונות שלכם",
+        "resumePlay": "לשחק",
+        "resumeMods": "מודים",
+        "resumeAll": "כל ההתקנות",
+        "resumeTurnOff": "לא להציג התקנות אחרונות",
+        "modsTitle": "מודים ל־{loader} {version}",
+        "modsLine": "נבחרו עבור ״{name}״",
+        "packsTitle": "חבילות מודים פופולריות",
+        "packsLine": "חבילות מוכנות — רק להתקין ולשחק",
+        "modsOpen": "פתיחה",
+        "modsMore": "עוד ל־{version}",
+        "modsCatalog": "פתיחת קטלוג המודים",
+        "modsTurnOff": "לא להציג המלצות למודים",
+        "serversTitle": "שרתים ל־{version}",
+        "serversLine": "אפשר להצטרף עם ״{name}״",
+        "serversAllTitle": "שרתים פעילים",
+        "serversAllLine": "שחקנים מחוברים ממש עכשיו",
+        "serversOpen": "פתיחה",
+        "serversMore": "כל השרתים",
+        "serversTurnOff": "לא להציג שרתים ב״בשבילכם״",
+        "recentShotsTitle": "צילומי מסך אחרונים: {count, number}",
+        "recentShotsLine": "מ־14 הימים האחרונים",
+        "recentShotsOpen": "פתיחת צילומי מסך",
+        "channelsEmptyTitle": "ערוצי YouTube ו־Twitch שלכם",
+        "channelsEmptyLine": "הוסיפו יוצרים אהובים או סמנו ערוצים בכוכב ★ בפיד — הסרטונים והשידורים החיים החדשים שלהם יופיעו כאן.",
+        "channelsOpenSettings": "ניהול ערוצים",
+        "channelsTurnOff": "לא להציג את הערוצים שלכם ב״בשבילכם״",
+        "newVersionTitle": "Minecraft {version} יצאה",
+        "newVersionLine": "חדשה יותר מהגרסאות בהתקנות שלכם",
+        "newVersionInstall": "התקנה",
+        "tipTurnOff": "לא להציג טיפים יומיים"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "יצירת חשבון",
       "launcherWaiting": "יש להשלים את הכניסה בחלון שנפתח.",
       "launcherNick": "כינוי",
-      "launcherEmailConfirmed": "כתובת האימייל אומתה",
       "launcherEmailNotConfirmed": "כתובת האימייל עדיין לא אומתה",
       "launcherResend": "שליחת המייל שוב",
       "launcherResent": "שלחנו מייל חדש.",
@@ -782,9 +817,6 @@
       "defaultNote": "התקנות שלא נבחר עבורן שחקן יופעלו בתור השחקן המסומן, כרגע {name}.",
       "defaultNoneNote": "לא סומן שחקן, ולכן התקנות שלא נבחר עבורן שחקן לא יופעלו עד לסימון שחקן.",
       "rowActions": "פעולות נוספות: {name}",
-      "checkAccess": "בדיקת גישה",
-      "checkAccessHint": "הגישה נבדקת בכל הפעלה בכל מקרה",
-      "accountSkinHint": "תלבושות של חשבון Microsoft משנים באתר Minecraft",
       "removeFromLauncher": "הסרה מהלאנצ'ר",
       "removeName": "הסרת שם",
       "removeQuestion": "להסיר את {name} מהלאנצ'ר?",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft לא אישר את הפעולה בחשבון שלך. אם זה חשבון של ילד, צריך לבקש ממבוגר לאפשר זאת בהגדרות המשפחה.",
           "server": "יש בעיה בשירותי Minecraft. כדאי לנסות שוב מאוחר יותר."
         }
-      }
+      },
+      "changeSkin": "החלפת תלבושת"
     },
     "phoneSignIn": {
       "title": "כניסה מהטלפון",
@@ -2933,6 +2966,11 @@
         "place": "{dimension}, {position}",
         "seen": "הבנתי",
         "off": "כיבוי"
+      },
+      "phoneModNative": {
+        "title": "מוד לא תואם ל-Android",
+        "cause": "{modId, select, none {מוד} other {המוד {modId}}} ניסה לטעון ספרייה למחשבי Linux ({module}, שדורשת את {library}), שלא קיימת ב-Android.",
+        "fix": "השביתו או הסירו את המוד הזה — רק היוצר שלו יכול להוסיף לו תמיכה ב-Android."
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "hiddenChannels": "לא מוצגים",
       "hiddenChannelsHint": "סרטונים ושידורים מהערוצים האלה לא מופיעים בפיד.",
       "noMarks": "עדיין אין כאן כלום.",
-      "removeMark": "הסרת {name}"
+      "removeMark": "הסרת {name}",
+      "startTab": "לשונית ברירת המחדל בפיד",
+      "startTabHint": "נפתחת בכל כניסה לפיד. אם הלשונית שנבחרה מוסתרת, תיפתח במקומה „הכול”.",
+      "startTabs": {
+        "all": "הכול",
+        "mine": "בשבילך",
+        "versions": "גרסאות",
+        "news": "חדשות",
+        "videos": "סרטונים",
+        "shorts": "Shorts",
+        "streams": "שידורים חיים",
+        "last": "האחרונה שנפתחה"
+      },
+      "forYouTitle": "לשונית „בשבילך”",
+      "forYouHint": "אפשר לבחור אילו כרטיסים אישיים יופיעו בלשונית „בשבילך”. אפשר גם להסתיר כל כרטיס דרך תפריט ⋯ שלו.",
+      "forYouResume": "המשך משחק",
+      "forYouResumeHint": "הפעלה מהירה של התקנה אחת או שתיים ששיחקת בהן לאחרונה, עם נתוני זמן משחק.",
+      "forYouMods": "מודים וחבילות מודים להתקנות שלך",
+      "forYouModsHint": "מבחר מודים, שיידרים וחבילות מודים שתואמים לגרסת המשחק ולטוען המודים שלך.",
+      "forYouServers": "שרתים לגרסה שלך",
+      "forYouServersHint": "שרתים פעילים מרשימת השרתים שתואמים להתקנה שבחרת.",
+      "forYouChannels": "הערוצים והשידורים שלך",
+      "forYouChannelsHint": "סרטונים חדשים ושידורים חיים מערוצי YouTube ו־Twitch שהוספת או סימנת כמועדפים.",
+      "forYouTip": "הטיפ היומי",
+      "forYouTipHint": "טיפ יומי קצר על תכונות וקיצורי מקשים בלאנצ'ר.",
+      "videoLanguagesTitle": "שפות הסרטונים והשידורים",
+      "videoLanguagesHint": "אפשר לבחור שפה אחת או יותר (עד {max, number}), או להשתמש בשפת הממשק.",
+      "videoLangInterface": "שפת הממשק ({language})",
+      "videoLangCustom": "שפות שנבחרו ({count, number})",
+      "videoLangSearch": "חיפוש בין {count, number} שפות",
+      "videoLangEmpty": "לא נבחרו שפות — נעשה שימוש בשפת הממשק ({language}).",
+      "videoLangLimit": "נבחר המספר המרבי של שפות: {max, number}. כדי להוסיף שפה אחרת, צריך להסיר אחת.",
+      "videoLangRemove": "הסרת {name}",
+      "videoLangInterfaceNote": "הסרטונים והשידורים מותאמים אוטומטית לשפת הממשק שלך ({language})."
     },
     "privacy": {
       "stats": "סטטיסטיקה אנונימית",
@@ -4120,7 +4191,8 @@
         "before_mods": "לפני עדכון מודים",
         "before_nick_move": "לפני מעבר לכינוי אחר",
         "before_phone_world": "לפני הוספת עולם מהטלפון",
-        "before_sync": "לפני הוספת עולם ממכשיר אחר"
+        "before_sync": "לפני הוספת עולם ממכשיר אחר",
+        "before_handoff": "לפני העברת האירוח"
       },
       "size": "{files, plural, one {קובץ #} two {# קבצים} other {# קבצים}} · {total} · נוספו {added}",
       "restore": "שחזור",
@@ -4505,7 +4577,30 @@
         "reviewTableChange": "הפרש",
         "reviewEnglish": "הסקירה שלנו זמינה כרגע באנגלית בלבד.",
         "reviewContents": "תוכן",
-        "reviewThingsPlain": "השורות האפורות מציגות את המשחק בלי מודים, לשם השוואה"
+        "reviewThingsPlain": "השורות האפורות מציגות את המשחק בלי מודים, לשם השוואה",
+        "phoneFail": "לא פעל בטלפון",
+        "phoneFailPartial": "בעיות בחלק מהטלפונים",
+        "phoneFailCheck": "{day}: {game}, {loader} {loaderVersion}, ההפעלה נכשלה ב־{failed} מתוך {phones, plural, one {טלפון #} two {# טלפונים} other {# טלפונים}} ({reason})",
+        "phoneFailHere": "הגרסה הזו לא הצליחה לפעול בטלפוני הבדיקה שלנו ({reason}). עדיין אפשר לנסות להתקין אותה או לבחור גרסה אחרת.",
+        "phoneFailPartialHere": "הגרסה הזו לא הצליחה לפעול בחלק מטלפוני הבדיקה ({reason}), וייתכן שלא תעבוד במכשיר הזה.",
+        "phoneFailReasons": {
+          "glibc": "ספרייה ל־Linux במחשב",
+          "unsatisfied_link": "ספרייה לא תואמת של קוד מכונה",
+          "gl_unsupported": "ממשק גרפי לא נתמך",
+          "mixin_crash": "שגיאה בטעינת מיקסינים",
+          "oom": "אין מספיק זיכרון",
+          "native_crash": "קריסה בקוד מכונה",
+          "timeout": "ההפעלה נתקעה לפני המסך הראשי",
+          "other": "קריסה בהפעלה"
+        },
+        "phoneRisk": "עלול לא לעבוד בטלפון",
+        "phoneRiskFact": "עלול לא להיפתח בטלפון: משתמש ב־{reasons}.",
+        "phoneRiskHint": "זוהה בסריקה אוטומטית של הקובץ; עדיין לא נבדק בטלפון.",
+        "phoneRiskHere": "הגרסה הזו משתמשת בתכונות שמיועדות למחשב ({reasons}), וייתכן שלא תעבוד בטלפון הזה. היא עדיין לא נבדקה בטלפון.",
+        "phoneRiskReasons": {
+          "vulkan_only": "מנוע רינדור Vulkan",
+          "desktop_gui": "חלונות שמיועדים למחשב"
+        }
       },
       "add": {
         "title": "הוספת {title} אל {name}",
@@ -5612,7 +5707,12 @@
         "keptHint": "העולם נשמר במחשב הזה. חברים יכולים להצטרף כל עוד העולם פתוח בלאנצ'ר הזה.",
         "moreSettings": "הגדרות נוספות",
         "modsNote": "העולם משתמש במודים של ההתקנה הזו ובהגדרות שלהם.",
-        "specialNote": "גרסאות מיוחדות הן גרסאות יוצאות דופן של Minecraft, כמו אלה של 1 באפריל. החברים צריכים בדיוק את אותה גרסה."
+        "specialNote": "גרסאות מיוחדות הן גרסאות יוצאות דופן של Minecraft, כמו אלה של 1 באפריל. החברים צריכים בדיוק את אותה גרסה.",
+        "maxPlayersHigh": "יותר מ־10 שחקנים מגבירים משמעותית את העומס על המעבד והזיכרון במחשב שלך.",
+        "viewDistance": "מרחק תצוגה",
+        "simulationDistance": "מרחק סימולציה",
+        "chunks": "{count, plural, one {צ'אנק אחד} two {שני צ'אנקים} other {# צ'אנקים}}",
+        "allowFlight": "לאפשר תעופה (מומלץ עם מודים)"
       },
       "code": {
         "label": "קוד או קישור להזמנה",
@@ -5657,7 +5757,10 @@
         "solo_guest_stayed": "חבר שהוסר מהרשימה עדיין נמצא בעולם, ולכן העולם סגור לחברים.",
         "solo_host_nick": "חברים יכולים להצטרף רק לשחקן עם כינוי באורך 3–16 תווים: אותיות באנגלית, ספרות או קווים תחתונים.",
         "solo_phone_weak": "הטלפון הזה איטי מדי לאירוח עולם לחברים.",
-        "wake_failed": "העולם לא נפתח. נראה שהמחשב של בעלי העולם כבוי או עסוק. נסו שוב מאוחר יותר."
+        "wake_failed": "העולם לא נפתח. נראה שהמחשב של בעלי העולם כבוי או עסוק. נסו שוב מאוחר יותר.",
+        "solo_harmful_mods": "חלק מהמודים בהתקנה הזאת נחסמו כי זוהו כמזיקים.",
+        "handoff_active": "העולם הזה מועבר כרגע לחבר אחר בחדר. חכו שההעברה תסתיים או בטלו אותה.",
+        "hosting_active": "העולם פתוח כרגע. סגרו אותו לפני שתעבירו את האירוח."
       },
       "import": {
         "open": "ייבוא עולם",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "החדר נמחק",
         "deletedKept": "העולם נשמר בקובץ {file} בתיקייה ״עולמות שנמחקו״. כדי לשחק בו שוב, יש לחלץ את תיקיית העולם לתוך תיקיית saves של התקנה כלשהי ולייבא את העולם.",
         "openDeleted": "פתיחת התיקייה",
-        "done": "סיום"
+        "done": "סיום",
+        "handoffTitle": "העברת האירוח",
+        "handoffHint": "העברת שמירת העולם והרשאות האירוח למחשב של משתתף אחר. ההרשאות שלך לניהול החדר יישארו, והגיבוי המקומי יישמר.",
+        "handoffAction": "העברה",
+        "handoffClose": "יש לסגור קודם את העולם.",
+        "handoffBusy": "העברת האירוח כבר מתבצעת."
       },
       "activity": {
         "title": "מה חדש",
@@ -5980,18 +6088,65 @@
         "offHint": "המוד כבוי בהגדרות. אם תפעילו אותו, הוא יעבוד מההפעלה הבאה של המשחק.",
         "turnedOn": "מוד הלאנצ'ר מופעל. הפעילו מחדש את המשחק כדי להזמין חברים.",
         "turnOn": "הפעלה",
-        "modsTitle": "החברים לא יוכלו להתקין את המודים האלה",
-        "modsHint": "המודים האלה לא נמצאים בקטלוג של הלאנצ'ר. הוסיפו אותם באמצעות קישור בלשונית ״מודים״, או הסירו אותם מההתקנה.",
+        "modsTitle": "המודים האלה לא יותקנו אוטומטית אצל החברים",
+        "modsHint": "המודים האלה לא נמצאים בקטלוג של הלאנצ'ר. הוסיפו אותם באמצעות קישור בלשונית ״מודים״, הסירו אותם מההתקנה, או פתחו את העולם בכל זאת אם לחברים כבר מותקנים אותם מודים.",
         "showFiles": "הצגת קבצים",
         "tag": "עולם לשחקן יחיד",
         "openWhile": "פתוח כל עוד {owner} במשחק",
         "hostLeft": "המארח יצא מהעולם.",
         "phoneLimit": "עד {count, plural, one {חבר אחד} two {# חברים} other {# חברים}} בו־זמנית: הטלפון מריץ גם את העולם וגם את המשחק שלכם, ולכן הוא מתחמם יותר והסוללה נגמרת מהר יותר.",
         "phoneWeakTitle": "הטלפון הזה לא יכול להריץ עולם לחברים",
-        "phoneWeakHint": "הרצת השרת והמשחק יחד איטית מדי בטלפון הזה. במקום זה, החברים יכולים להזמין אתכם לעולם שלהם."
+        "phoneWeakHint": "הרצת השרת והמשחק יחד איטית מדי בטלפון הזה. במקום זה, החברים יכולים להזמין אתכם לעולם שלהם.",
+        "harmfulTitle": "המודים האלה חסומים כי הם מזיקים",
+        "harmfulHint": "הסירו אותם מההתקנה לפני שתפתחו את העולם לחברים.",
+        "openAnyway": "פתיחה בכל זאת"
       },
       "openCount": "פתוח · {online} מתוך {max}",
-      "playingCount": "{online} מתוך {max}"
+      "playingCount": "{online} מתוך {max}",
+      "unban": "ביטול חסימה",
+      "unbanConfirm": "לבטל את החסימה של {nick}? יהיה אפשר לחזור עם הזמנה חדשה.",
+      "customMods": {
+        "title": "בעולם הזה יש מודים חיצוניים",
+        "hint": "בחרו התקנה שלכם של Minecraft {version} שכבר מותקנים בה אותם מודים כמו אצל המארח.",
+        "pick": "התקנה להפעלה",
+        "none": "עדיין אין לכם התקנה מוכנה של Minecraft {version}. קודם צרו התקנה עם המודים של המארח."
+      },
+      "handoff": {
+        "title": "העברת אירוח",
+        "intro": "בחרו מי מחברי החדר יארח את העולם הזה במחשב שלו.",
+        "memberLabel": "המארח החדש",
+        "noMembers": "קודם הזמינו לחדר לפחות חבר אחד.",
+        "details": "הלאנצ'ר יגבה קודם את העולם שלכם, ואז יעביר את השמירה, הגדרות השרת והמודים ישירות למארח החדש. אתם תהפכו למנהלי החדר, והמארח החדש יצטרך לאשר את הסכם הרישיון למשתמש הקצה (EULA) של Minecraft לפני פתיחת העולם. השאירו את Fenek פתוח עד לסיום ההעברה.",
+        "stopFirst": "העולם פתוח כרגע. לפני תחילת ההעברה הוא ייסגר לכל השחקנים.",
+        "start": "התחלת העברה",
+        "stopAndStart": "סגירת העולם והעברה",
+        "starting": "בהכנה…",
+        "betterAction": "העברה אל {nick}",
+        "sourceTitle": "העברת האירוח אל {nick}",
+        "sourceTitleUnknown": "העברת האירוח",
+        "targetTitle": "הצעה מ־{nick} להעביר אליכם את האירוח",
+        "targetTitleUnknown": "קבלת האירוח של העולם הזה",
+        "offerMeta": "{size} · {files, plural, one {קובץ אחד} two {# קבצים} other {# קבצים}}",
+        "offerHint": "אשרו את ההעברה במחשב הזה כדי להוריד את העולם ולהפוך למארחים שלו. לפני פתיחתו תצטרכו לאשר את הסכם הרישיון למשתמש הקצה (EULA) של Minecraft. השאירו את Fenek פתוח עד לסיום ההעברה.",
+        "phoneOnly": "פתחו את Fenek במחשב כדי לקבל את העולם הזה ולארח אותו.",
+        "accept": "אישור והורדה",
+        "accepting": "מאשרים…",
+        "decline": "דחייה",
+        "progress": "{done} מתוך {total} · {files, number} מתוך {totalFiles, number}",
+        "doneSource": "האירוח הועבר. אתם כעת מנהלי החדר, והגיבוי המקומי שלכם נשמר.",
+        "doneTarget": "אתם כעת המארחים של העולם הזה. אשרו את הסכם הרישיון למשתמש הקצה (EULA) של Minecraft ופתחו את העולם כשתהיו מוכנים.",
+        "failed": "ההעברה לא הושלמה. העולם נשאר אצל הבעלים הקודמים.",
+        "expired": "תוקף הצעת ההעברה פג לפני שהיא אושרה.",
+        "phases": {
+          "preparing": "מגבים את העולם ומכינים את ההעברה…",
+          "waiting": "ממתינים שהמארח החדש יאשר את ההעברה במחשב שלו…",
+          "sending": "שולחים את קובצי העולם…",
+          "receiving": "מורידים ובודקים את קובצי העולם…",
+          "committing": "מעבירים את הבעלות על החדר…",
+          "done": "ההעברה הושלמה.",
+          "failed": "ההעברה נכשלה."
+        }
+      }
     },
     "advancements": {
       "title": "התקדמויות",
@@ -6356,7 +6511,9 @@
         "timelineReview": "בדיקת אחראי תוכן",
         "timelineReviewNote": "בדרך כלל תוך יום",
         "timelineLive": "ברשימת השרתים",
-        "timelineLiveNote": "שחקנים ימצאו את השרת ברשימת השרתים"
+        "timelineLiveNote": "שחקנים ימצאו את השרת ברשימת השרתים",
+        "addLang": "הוספת שפה",
+        "done": "סיום"
       },
       "mine": {
         "title": "השרתים שלי",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "אפשר לשחזר את החשבון מהמכשיר הזה אם תשכחו את הסיסמה",
       "signOutShared": "משותף או של בית הספר",
       "signOutSharedPhone": "טלפון של מישהו אחר",
-      "signOutSharedHint": "נשכח את המכשיר הזה, כדי שאף אחד לא יוכל לשחזר ממנו את החשבון שלכם"
+      "signOutSharedHint": "נשכח את המכשיר הזה, כדי שאף אחד לא יוכל לשחזר ממנו את החשבון שלכם",
+      "totp": "אימות דו־שלבי",
+      "totpOff": "כבוי",
+      "totpOn": "פעיל · {count, plural, one {נותר קוד גיבוי אחד} two {נותרו # קודי גיבוי} other {נותרו # קודי גיבוי}}",
+      "passkeys": "מפתחות גישה",
+      "passkeysNone": "אין",
+      "passkeysCount": "{count, plural, one {מפתח גישה אחד} two {# מפתחות גישה} other {# מפתחות גישה}}",
+      "google": "Google",
+      "googleOff": "לא מקושר",
+      "setUp": "הפעלה",
+      "manage": "הגדרות",
+      "connect": "קישור",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "לא להציג שוב"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "לא ניתן להתחבר לענן: הכניסה נדחתה.",
     "The cloud didn’t finish signing you in.": "ההתחברות לענן לא הושלמה.",
     "This build of the launcher can’t connect this cloud.": "גרסת הלאנצ'ר הזו לא יכולה להתחבר לענן הזה.",
-    "Sync doesn’t know this world.": "העולם הזה לא מוכר לסנכרון."
+    "Sync doesn’t know this world.": "העולם הזה לא מוכר לסנכרון.",
+    "Video languages must be up to 8 unique known language tags.": "אפשר לבחור עד 8 שפות מוכרות לסרטון, ללא כפילויות.",
+    "A world’s view distance must be between 4 and 16 chunks.": "מרחק התצוגה בעולם חייב להיות בין 4 ל-16 צ'אנקים.",
+    "Choose one of your installations with the host’s mods to join this world.": "בחרו אחת מההתקנות שלכם שמכילה את המודים של המארח כדי להצטרף לעולם הזה.",
+    "Choose one of your own installations.": "בחרו אחת מההתקנות שלכם.",
+    "Finish installing that installation before playing.": "השלימו את הורדת ההתקנה לפני שתתחילו לשחק.",
+    "Simulation distance must be between 4 and 12 chunks.": "מרחק הסימולציה חייב להיות בין 4 ל־12 צ'אנקים.",
+    "That installation uses a different Minecraft version than the world.": "בהתקנה הזאת יש גרסת Minecraft שונה מזו של העולם.",
+    "A downloaded world file is incomplete.": "קובץ עולם שהורד אינו שלם.",
+    "A downloaded world file is missing.": "אחד מקובצי העולם שהורדו חסר.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "לא ניתן להתחבר למארח הנוכחי. ודאו ששני הלאנצ'רים פתוחים.",
+    "Couldn’t prepare the list of files for handing off the world.": "לא ניתן להכין את רשימת הקבצים להעברת העולם.",
+    "Couldn’t save the world files on this computer.": "לא ניתן לשמור את קובצי העולם במחשב הזה.",
+    "Couldn’t save the world.": "לא ניתן לשמור את העולם.",
+    "Host handoff isn’t available on a phone.": "אי אפשר להעביר את האירוח בטלפון.",
+    "Invalid host handoff endpoint.": "כתובת לא תקינה להעברת האירוח.",
+    "Only worlds hosted by the launcher can be handed off.": "אפשר להעביר את האירוח רק של עולמות שהופעלו דרך הלאנצ'ר.",
+    "Reading the world folder": "קריאת תיקיית העולם",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "החיבור למארח נותק במהלך העברת העולם. לחצו שוב על „אישור והורדה” כדי להמשיך.",
+    "The current host didn’t recognize this transfer.": "המארח הנוכחי לא זיהה את ההעברה הזו.",
+    "The current host refused the world handoff.": "המארח הנוכחי דחה את העברת העולם.",
+    "The transferred world files failed verification.": "קובצי העולם שהועברו לא עברו את בדיקת התקינות.",
+    "The world handoff contains an invalid file entry.": "נמצאה רשומת קובץ לא תקינה בהעברת העולם.",
+    "The world handoff manifest does not match what the room promised.": "רשימת הקבצים להעברה לא תואמת לרשימה שהחדר הצהיר עליה.",
+    "The world handoff size does not match its files.": "גודל העברת העולם לא תואם לגודל הקבצים שלו.",
+    "The world handoff was cancelled.": "העברת העולם בוטלה.",
+    "This world handoff uses an unsupported format.": "העברת העולם הזו משתמשת בפורמט לא נתמך."
   }
 }

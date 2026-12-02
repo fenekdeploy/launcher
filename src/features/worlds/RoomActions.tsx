@@ -1,10 +1,12 @@
 import { useId, useRef, type Ref } from 'react';
 import { Button } from '../../components/Button';
+import { Field } from '../../components/Field';
 import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
 import { useFocusBack } from '../../components/useFocusBack';
+import forms from '../../components/forms.module.css';
 import type { LocalWorld, WorldsRoom, WorldsState } from '../../lib/contracts';
-import { formatBytes } from '../../lib/format';
+import { formatBytes, gameVersionName } from '../../lib/format';
 import { ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { useRoomActions, type RoomActionsApi, type RoomTarget } from './useRoomActions';
@@ -135,7 +137,9 @@ export function RoomPlayButtons({
   // focus meanwhile; the ways out wait only for each other.
   const canPlay = hosting
     ? state.hosting?.phase === 'ready'
-    : guest?.connected === true && actions.consent === null;
+    : guest?.connected === true &&
+      actions.consent === null &&
+      (!actions.customMods || actions.chosenInstance !== null);
   const playPending = actions.busy || actions.leaving || !canPlay || undefined;
   const leaving = actions.leaving || undefined;
   const playButton = (
@@ -192,12 +196,44 @@ export function RoomMessages({
   /** Install the mods: it takes the focus from Play when the question comes. */
   acceptRef?: Ref<HTMLButtonElement> | undefined;
 }) {
-  const { consent, note, error } = actions;
+  const { consent, note, error, customMods, roomMinecraft, matchingInstances, chosenInstance } =
+    actions;
   const pending = actions.busy || undefined;
   const titleId = useId();
   const newId = useId();
+  const version = roomMinecraft === null ? '' : gameVersionName(roomMinecraft);
   return (
     <>
+      {customMods && (
+        <Notice tone="info">
+          <strong>{t.customMods.title}</strong>
+          {matchingInstances.length > 0 ? (
+            <>
+              <p>{t.customMods.hint({ version })}</p>
+              <Field label={t.customMods.pick}>
+                {(props) => (
+                  <select
+                    {...props}
+                    className={forms.select}
+                    value={chosenInstance ?? ''}
+                    onChange={(e) => {
+                      actions.setChosenInstance(e.target.value);
+                    }}
+                  >
+                    {matchingInstances.map((inst) => (
+                      <option key={inst.id} value={inst.id}>
+                        {inst.displayName}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </Field>
+            </>
+          ) : (
+            <p>{t.customMods.none({ version })}</p>
+          )}
+        </Notice>
+      )}
       {consent !== null && (
         <Notice tone="warning">
           <strong id={titleId}>{t.consent.title({ mods: consent.mods })}</strong>

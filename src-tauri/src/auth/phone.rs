@@ -51,6 +51,8 @@ pub struct PagesEnd {
     /// The account was deleted on the server's page.
     #[serde(default)]
     pub deleted: bool,
+    /// Seamless browser handoff requested (`google` or `passkey`).
+    pub handoff: Option<String>,
 }
 
 /// Opens `url` (on `origin`, our server) in the account screen and waits until it
@@ -68,6 +70,23 @@ pub fn pages(url: &str, origin: &str, ground: Option<[u8; 3]>) -> Option<PagesEn
             serde_json::json!({ "url": url, "origin": origin, "ground": ground }),
         )
         .ok()
+}
+
+#[derive(Debug, Default, Deserialize)]
+struct HandoffEnd {
+    done: Option<String>,
+}
+
+/// Opens `url` in the system browser and waits for the App Link return to `/app/done`.
+pub fn handoff_browser(url: &str, origin: &str) -> Option<String> {
+    ACCOUNT
+        .get()?
+        .run_mobile_plugin::<HandoffEnd>(
+            "handoffBrowser",
+            serde_json::json!({ "url": url, "origin": origin }),
+        )
+        .ok()
+        .and_then(|end| end.done)
 }
 
 #[derive(Deserialize)]

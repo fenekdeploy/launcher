@@ -26,7 +26,7 @@ pub use fix::CrashFix;
 
 /// Bumped when the rules change, so reports and statistics say which rules
 /// explained a crash.
-pub const ANALYZER_VERSION: u32 = 5;
+pub const ANALYZER_VERSION: u32 = 6;
 /// Kept in a run's log folder after a crash.
 pub const DIAGNOSIS_FILE: &str = "diagnosis.json";
 pub const REPORT_COPY: &str = "crash-report.txt";
@@ -503,6 +503,9 @@ fn jvm_setup(cx: &Context) -> Option<CrashDiagnosis> {
             r"(?:Unrecognized VM option|Improperly specified VM option|Unrecognized option:|Invalid -XX option) ?'?([^'\s]+)'?",
         )
     });
+    static EXPERIMENTAL: LazyLock<Regex> = LazyLock::new(|| {
+        re(r"VM option '([^'\s]+)' is (?:experimental|diagnostic) and must be enabled via")
+    });
     static HEAP: LazyLock<Regex> = LazyLock::new(|| {
         re(
             r"Could not reserve enough space for (\d+)KB object heap|Invalid (?:maximum|initial) heap size|Initial heap size set to a larger value than the maximum heap size|The specified size exceeds the maximum representable size",
@@ -510,7 +513,7 @@ fn jvm_setup(cx: &Context) -> Option<CrashDiagnosis> {
     });
     static MAIN: LazyLock<Regex> =
         LazyLock::new(|| re(r"Error: Could not find or load main class (\S+)"));
-    if let Some((line, c)) = cx.find(&OPTION) {
+    if let Some((line, c)) = cx.find(&OPTION).or_else(|| cx.find(&EXPERIMENTAL)) {
         return Some(diagnosis(
             CrashKind::JvmOption,
             &[("option", c[1].to_owned())],
@@ -1322,6 +1325,9 @@ fn graphics(cx: &Context) -> Option<CrashDiagnosis> {
             vec![line],
         ));
     }
+    if let Some(d) = android_glibc_mod(cx) {
+        return Some(d);
+    }
     if let Some((line, c)) = cx.find(&NATIVES) {
         let library = [1, 2, 3]
             .iter()
@@ -1336,6 +1342,48 @@ fn graphics(cx: &Context) -> Option<CrashDiagnosis> {
         return Some(d);
     }
     None
+}
+
+/// A desktop Linux mod shipping a glibc `.so` (requiring `libm.so.6`, `libc.so.6`, etc.)
+/// cannot load on Android's Bionic linker (`dlopen failed: library "..." not found`).
+fn android_glibc_mod(cx: &Context) -> Option<CrashDiagnosis> {
+    static DLOPEN: LazyLock<Regex> = LazyLock::new(|| {
+        re(
+            r#"UnsatisfiedLinkError:[^\n]*/([^/\s:]+\.so):\s*dlopen failed:\s*library "(lib(?:c|m|dl|pthread|rt|gcc_s|stdc\+\+)\.so\.\d+)" not found"#,
+        )
+    });
+    static DOT_DIR: LazyLock<Regex> = LazyLock::new(|| re(r"/\.([a-z][a-z0-9_-]{1,39})/"));
+    let (line, c) = cx.find(&DLOPEN)?;
+    let module = c[1].to_owned();
+    let library = c[2].to_owned();
+    let mod_id = DOT_DIR
+        .captures(&line)
+        .map(|m| m[1].to_owned())
+        .or_else(|| {
+            module
+                .strip_prefix("lib")
+                .unwrap_or(&module)
+                .split(['_', '-', '.'])
+                .next()
+                .filter(|s| {
+                    (2..=40).contains(&s.len())
+                        && s.bytes()
+                            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+                })
+                .map(str::to_owned)
+        })
+        .unwrap_or_default();
+    let mut details = vec![
+        ("module", module),
+        ("library", library),
+        ("area", "android_native".to_owned()),
+    ];
+    if !mod_id.is_empty() {
+        details.push(("modId", mod_id));
+    }
+    let mut d = diagnosis(CrashKind::ModFailedToLoad, &details, vec![line]);
+    d.actions = vec![CrashAction::OpenMods];
+    Some(d)
 }
 
 /// The vendor of a graphics driver module, by file name.
@@ -1817,12 +1865,25 @@ const OUR_MOD: &str = "fenekskins";
 /// mod, its agents, the frames counter, the JVM helpers) or of the skins mod's
 /// Mixins, or the skins mod named as the mod that failed. The skins mod in a
 /// list of loaded mods does not count: it is there in almost every game.
+fn mentions_our_package(line: &str) -> bool {
+    let mut rest = line;
+    while let Some(i) = rest.find("to.fenek.") {
+        let before = rest[..i].chars().next_back();
+        let after = &rest[i..];
+        if !(before == Some('/') && after.starts_with("to.fenek.launcher/")) {
+            return true;
+        }
+        rest = &rest[i + "to.fenek.".len()..];
+    }
+    false
+}
+
 fn ours(cx: &Context, d: &CrashDiagnosis) -> bool {
     let framed = cx.lines.iter().any(|line| {
         let line = line.trim_start();
         let frame = line.starts_with("at ") || line.starts_with("Caused by:");
         frame
-            && (line.contains("to.fenek.")
+            && (mentions_our_package(line)
                 || line.contains(&format!("${OUR_MOD}$"))
                 || line.contains(&format!("{OUR_MOD}.mixins")))
     });
@@ -1970,6 +2031,59 @@ impl ExitInfo {
             signal,
         }
     }
+}
+
+/// Builds the anonymous `phone_mod_crash` event word `<gpu>/<kind>/<mod_id>` from a crash
+/// diagnosis on Android, or `None` when no valid culprit mod ID is identified.
+pub fn phone_mod_crash_word(diagnosis: &CrashDiagnosis, gpu_family: &str) -> Option<String> {
+    let mod_id = diagnosis
+        .details
+        .get("modId")
+        .map(String::as_str)
+        .filter(|id| crate::stats::usage::mod_id_fine(id))
+        .or_else(|| {
+            diagnosis
+                .suspects
+                .iter()
+                .map(String::as_str)
+                .find(|id| crate::stats::usage::mod_id_fine(id))
+        })?;
+    let has_glibc = diagnosis.evidence.iter().any(|line| {
+        line.contains("libc.so.6") || line.contains("ld-linux") || line.contains("GLIBC_")
+    });
+    let kind = if has_glibc {
+        "glibc"
+    } else {
+        match diagnosis.kind {
+            CrashKind::PhoneGraphics | CrashKind::OpenglUnsupported | CrashKind::GraphicsDriver => {
+                "gl"
+            }
+            CrashKind::PhoneCrash | CrashKind::NativeCrash | CrashKind::MissingNativeLibrary => {
+                "native"
+            }
+            CrashKind::MixinFailed => "mixin",
+            CrashKind::OutOfMemory
+            | CrashKind::PhoneMemory
+            | CrashKind::SystemMemory
+            | CrashKind::PackNeedsMemory => "oom",
+            CrashKind::ModFailedToLoad
+            | CrashKind::MissingDependency
+            | CrashKind::WrongDependencyVersion
+            | CrashKind::WrongMinecraftVersion
+            | CrashKind::LoaderTooOld
+            | CrashKind::IncompatibleMods
+            | CrashKind::DuplicateMods
+            | CrashKind::ModForOtherLoader
+            | CrashKind::CorruptModFile => "early",
+            _ => "other",
+        }
+    };
+    let gpu = crate::stats::usage::PHONE_GPUS
+        .iter()
+        .find(|&&family| family == gpu_family)
+        .copied()
+        .unwrap_or("other");
+    Some(format!("{gpu}/{kind}/{mod_id}"))
 }
 
 #[cfg(test)]

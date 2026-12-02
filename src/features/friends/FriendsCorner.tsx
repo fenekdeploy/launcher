@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { usePhoneBack } from '../../app/useBackCloses';
 import { Button } from '../../components/Button';
 import { coveredByDialog, inDialog } from '../../components/dialogStack';
 import { Icon } from '../../components/Icon';
@@ -541,6 +542,18 @@ function FriendsSheet({
   const openRoom = (id: string) => {
     onPlace({ tab: 'chats', room: id, grouping: false });
   };
+  const chatOpen =
+    !unconfirmed && view.signedIn && tab === 'chats' && !grouping && room !== undefined;
+  const groupOpen = !unconfirmed && view.signedIn && tab === 'chats' && grouping;
+  usePhoneBack(!chatOpen && !groupOpen, onClose, 'overlay');
+  usePhoneBack(
+    groupOpen,
+    () => {
+      afterGroup.current = 'plus';
+      onPlace((current) => ({ ...current, grouping: false }));
+    },
+    'overlay',
+  );
   const fewFriends = view.friends.length < 2;
   const nothingFound =
     query.trim().length > 0 &&
@@ -558,7 +571,7 @@ function FriendsSheet({
         onOpenAccounts={onOpenAccounts}
         play={mcPlay}
         note={
-          <Notice tone="info">
+          <Notice tone="info" dismissKey="friends.mcSignedOut">
             {t.mc.signedOut}{' '}
             <Button size="small" onClick={onOpenAccounts}>
               {t.signIn}

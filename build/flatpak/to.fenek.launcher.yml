@@ -1,0 +1,64 @@
+# Flathub-compatible Flatpak manifest for Fenek Launcher.
+# For offline Flathub submissions, generate cargo-sources.json and
+# node-sources.json with flatpak-builder-tools and list them under sources.
+id: to.fenek.launcher
+runtime: org.gnome.Platform
+runtime-version: '47'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+  - org.freedesktop.Sdk.Extension.node22
+command: fenek-launcher
+
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  # Required for GPU (DRI) and evdev/hidraw gamepads on desktop Linux and Steam Deck.
+  - --device=all
+  # System keyring for Microsoft account refresh tokens.
+  - --talk-name=org.freedesktop.secrets
+  # System tray icon (StatusNotifierWatcher).
+  - --talk-name=org.kde.StatusNotifierWatcher
+  # Feral GameMode integration when available on the host.
+  - --talk-name=com.feralinteractive.GameMode
+  # Discord Rich Presence IPC socket.
+  - --filesystem=xdg-run/app/com.discordapp.Discord:create
+  # Steam shortcuts and Steam Deck integration.
+  - --filesystem=xdg-data/Steam:rw
+
+modules:
+  - name: fenek-launcher
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/node22/bin
+      env:
+        CARGO_HOME: /run/build/fenek-launcher/cargo
+        XDG_CACHE_HOME: /run/build/fenek-launcher/flatpak-node/cache
+        npm_config_cache: /run/build/fenek-launcher/flatpak-node/npm-cache
+        npm_config_offline: 'true'
+    build-commands:
+      - npm ci --offline
+      - npm run build
+      - cargo build --manifest-path src-tauri/Cargo.toml --release --locked
+      - install -Dm755 src-tauri/target/release/launcher /app/bin/fenek-launcher
+      - install -Dm644 src-tauri/icons/32x32.png /app/share/icons/hicolor/32x32/apps/to.fenek.launcher.png
+      - install -Dm644 src-tauri/icons/128x128.png /app/share/icons/hicolor/128x128/apps/to.fenek.launcher.png
+      - install -Dm644 src-tauri/icons/128x128@2x.png /app/share/icons/hicolor/256x256/apps/to.fenek.launcher.png
+      - install -Dm644 src-tauri/linux/to.fenek.launcher.metainfo.xml /app/share/metainfo/to.fenek.launcher.metainfo.xml
+      - |
+        sed \
+          -e 's|{{categories}}|Game;|g' \
+          -e 's|{{comment}}|Independent Minecraft: Java Edition launcher|g' \
+          -e 's|{{exec}}|fenek-launcher|g' \
+          -e 's|{{icon}}|to.fenek.launcher|g' \
+          -e 's|{{name}}|Fenek Launcher|g' \
+          -e '/^{{#if comment}}$/d' \
+          -e '/^{{\/if}}$/d' \
+          src-tauri/linux/launcher.desktop > to.fenek.launcher.desktop
+        install -Dm644 to.fenek.launcher.desktop /app/share/applications/to.fenek.launcher.desktop
+    sources:
+      - type: dir
+        path: ../..

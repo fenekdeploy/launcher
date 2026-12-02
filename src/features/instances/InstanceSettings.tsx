@@ -1,4 +1,5 @@
 import { useEffect, useId, useState, type RefObject } from 'react';
+import { usePhoneBack } from '../../app/useBackCloses';
 import { Button } from '../../components/Button';
 import { Choice } from '../../components/Choice';
 import { Field } from '../../components/Field';
@@ -149,6 +150,7 @@ export function InstanceSettings({
   defaults,
 }: InstanceSettingsProps) {
   const titleId = useId();
+  usePhoneBack(true, onBack, 'subscreen');
   const nameHintId = useId();
   const memoryId = useId();
   const memoryHintId = useId();

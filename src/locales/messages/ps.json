@@ -669,6 +669,42 @@
         "hide": "پټول",
         "site": "{domain} به ستاسو په براوزر کې پرانیستل شي",
         "video": "ویډیو وګورئ"
+      },
+      "forYou": {
+        "configure": "«ستاسو لپاره» برابرول",
+        "hide": "پټول",
+        "resumeTitle": "لوبې ته دوام ورکړئ",
+        "resumeLine": "ستاسو د لوبې وروستۍ کاپۍ",
+        "resumePlay": "لوبه کول",
+        "resumeMods": "موډونه",
+        "resumeAll": "د لوبې ټولې کاپۍ",
+        "resumeTurnOff": "د لوبې وروستۍ کاپۍ مه ښیئ",
+        "modsTitle": "د {loader} {version} لپاره موډونه",
+        "modsLine": "د «{name}» لپاره غوره شوي",
+        "packsTitle": "مشهور موډپکونه",
+        "packsLine": "د ژر پیل لپاره چمتو موډپکونه",
+        "modsOpen": "پرانیستل",
+        "modsMore": "د {version} لپاره نور",
+        "modsCatalog": "د موډونو لړلیک پرانیستل",
+        "modsTurnOff": "وړاندیز شوي موډونه مه ښیئ",
+        "serversTitle": "د {version} لپاره سرورونه",
+        "serversLine": "له «{name}» سره ورننوتلی شئ",
+        "serversAllTitle": "فعال سرورونه",
+        "serversAllLine": "همدا اوس لوبغاړي آنلاین دي",
+        "serversOpen": "پرانیستل",
+        "serversMore": "ټول سرورونه",
+        "serversTurnOff": "په «ستاسو لپاره» کې سرورونه مه ښیئ",
+        "recentShotsTitle": "وروستي سکرین شاټونه: {count, number}",
+        "recentShotsLine": "د تېرو 14 ورځو",
+        "recentShotsOpen": "سکرین شاټونه پرانیستل",
+        "channelsEmptyTitle": "ستاسو د YouTube او Twitch چینلونه",
+        "channelsEmptyLine": "خپل د خوښې جوړوونکي ورزیات کړئ یا په خبرونو کې چینلونه په ★ ستوري نښه کړئ، چې نوې ویډیوګانې او ژوندۍ خپرونې یې دلته ښکاره شي.",
+        "channelsOpenSettings": "د چینلونو تنظیمول",
+        "channelsTurnOff": "په «ستاسو لپاره» کې خپل چینلونه مه ښیئ",
+        "newVersionTitle": "Minecraft {version} خپور شو",
+        "newVersionLine": "ستاسو د لوبې له اوسنیو کاپیو نوی دی",
+        "newVersionInstall": "نصبول",
+        "tipTurnOff": "د ورځې لارښوونې مه ښیئ"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "حساب جوړول",
       "launcherWaiting": "په پرانیستل شوې کړکۍ کې ننوتل بشپړ کړئ.",
       "launcherNick": "مستعار نوم",
-      "launcherEmailConfirmed": "برېښنالیک تایید شوی",
       "launcherEmailNotConfirmed": "برېښنالیک لا نه دی تایید شوی",
       "launcherResend": "برېښنالیک بیا لېږل",
       "launcherResent": "نوی برېښنالیک مو درولېږه.",
@@ -782,9 +817,6 @@
       "defaultNote": "د لوبې هغه کاپۍ چې خپل لوبغاړی نه لري، د نښه شوي لوبغاړي په نوم پیلېږي؛ اوس دا {name} دی.",
       "defaultNoneNote": "هېڅ لوبغاړی نښه شوی نه دی. د لوبې هغه کاپۍ چې خپل لوبغاړی نه لري، تر هغې نه پیلېږي چې یو لوبغاړی نښه کړئ.",
       "rowActions": "نور کارونه: {name}",
-      "checkAccess": "لاسرسی کتل",
-      "checkAccessHint": "لاسرسی هسې هم د هر ځل پیل پر مهال کتل کېږي",
-      "accountSkinHint": "د Microsoft سکین د Minecraft په وېبپاڼه کې بدل کړئ",
       "removeFromLauncher": "له لانچر څخه لرې کول",
       "removeName": "نوم لرې کول",
       "removeQuestion": "{name} له لانچر څخه لرې کړئ؟",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft ستاسو حساب ته د دې کار اجازه ورنه کړه. که د ماشوم حساب وي، له یوه لوی کس وغواړئ چې د کورنۍ په امستنو کې اجازه ورکړي.",
           "server": "د Minecraft په خدمتونو کې ستونزه ده. وروسته بیا هڅه وکړئ."
         }
-      }
+      },
+      "changeSkin": "سکین بدلول"
     },
     "phoneSignIn": {
       "title": "له خپل تلیفون څخه ننوتل",
@@ -2933,6 +2966,11 @@
         "place": "{dimension}, {position}",
         "seen": "پوه شوم",
         "off": "بندول"
+      },
+      "phoneModNative": {
+        "title": "یو موډ له Android سره نه جوړېږي",
+        "cause": "{modId, select, none {یو موډ} other {د {modId} موډ}} هڅه وکړه چې د کمپیوټر د Linux یو کتابتون پورته کړي ({module}، چې {library} ته اړتیا لري)، خو دا کتابتون په Android کې نشته.",
+        "fix": "دا موډ غیرفعال یا لرې کړئ — یوازې د موډ جوړوونکی کولی شي د Android ملاتړ ورزیات کړي."
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "hiddenChannels": "نه ښودل کېږي",
       "hiddenChannelsHint": "د دې چینلونو ویډیوګانې او ژوندۍ خپرونې په خبرونو کې نه ښکاري.",
       "noMarks": "تر اوسه هېڅ نشته.",
-      "removeMark": "{name} لرې کول"
+      "removeMark": "{name} لرې کول",
+      "startTab": "د خبرونو اصلي ټب",
+      "startTabHint": "هر ځل چې «خبرونه» ته ننوځئ، دا ټب پرانیستل کېږي. که ټاکل شوی ټب پټ وي، پر ځای یې «ټول» پرانیستل کېږي.",
+      "startTabs": {
+        "all": "ټول",
+        "mine": "ستاسو لپاره",
+        "versions": "نسخې",
+        "news": "خبرونه",
+        "videos": "ویډیوګانې",
+        "shorts": "Shorts",
+        "streams": "ژوندۍ خپرونې",
+        "last": "وروستی پرانیستل شوی"
+      },
+      "forYouTitle": "د «ستاسو لپاره» ټب",
+      "forYouHint": "وټاکئ چې په «ستاسو لپاره» ټب کې کوم شخصي کارتونه ښکاره شي. هر کارت د هغه د ⋯ غورنۍ له لارې هم پټولی شئ.",
+      "forYouResume": "لوبې ته دوام",
+      "forYouResumeHint": "د لوبې د هغو ۱–۲ کاپیو چټک پیل چې وروستی ځل مو پکې لوبه کړې، د لوبې د وخت له شمېرنو سره.",
+      "forYouMods": "ستاسو د لوبې کاپیو لپاره موډونه او موډپکونه",
+      "forYouModsHint": "ستاسو د لوبې له نسخې او موډ لوډر سره برابر موډونه، شېډرونه او موډپکونه.",
+      "forYouServers": "ستاسو د نسخې سرورونه",
+      "forYouServersHint": "د سرورونو له لړلیک څخه فعال سرورونه چې ستاسو د لوبې له ټاکل شوې کاپۍ سره برابر دي.",
+      "forYouChannels": "ستاسو چینلونه او ژوندۍ خپرونې",
+      "forYouChannelsHint": "ستاسو د خوښو او ورزیاتو شوو YouTube او Twitch چینلونو نوې ویډیوګانې او ژوندۍ خپرونې.",
+      "forYouTip": "د ورځې لارښوونه",
+      "forYouTipHint": "هره ورځ د لانچر د ځانګړنو او لنډلارو کیلیو په اړه یوه لنډه لارښوونه.",
+      "videoLanguagesTitle": "د ویډیوګانو او ژوندیو خپرونو ژبې",
+      "videoLanguagesHint": "یوه یا څو ژبې وټاکئ (تر {max, number} پورې)، یا د انټرفېس ژبه پرېږدئ.",
+      "videoLangInterface": "د انټرفېس ژبه ({language})",
+      "videoLangCustom": "ټاکل شوې ژبې ({count, number})",
+      "videoLangSearch": "په {count, number} ژبو کې لټون",
+      "videoLangEmpty": "هېڅ ژبه نه ده ټاکل شوې — د انټرفېس ژبه ({language}) کارول کېږي.",
+      "videoLangLimit": "د ژبو حد پوره شو: {max, number} ژبې ټاکل شوې دي. د بلې ژبې د زیاتولو لپاره یوه لرې کړئ.",
+      "videoLangRemove": "{name} لرې کول",
+      "videoLangInterfaceNote": "ویډیوګانې او ژوندۍ خپرونې په اوتومات ډول د انټرفېس له ژبې ({language}) سره سم ټاکل کېږي."
     },
     "privacy": {
       "stats": "بې‌نومه احصایې",
@@ -4120,7 +4191,8 @@
         "before_mods": "د موډونو له تازه کولو مخکې",
         "before_nick_move": "بل مستعار نوم ته له لېږدولو مخکې",
         "before_phone_world": "له ټیلیفون څخه د نړۍ له راوړلو مخکې",
-        "before_sync": "له بلې وسیلې څخه د نړۍ له راوړلو مخکې"
+        "before_sync": "له بلې وسیلې څخه د نړۍ له راوړلو مخکې",
+        "before_handoff": "د کوربه‌توب له سپارلو مخکې"
       },
       "size": "{files, plural, one {# فایل} other {# فایلونه}} · {total} · نوي: {added}",
       "restore": "بېرته راګرځول",
@@ -4505,7 +4577,30 @@
         "reviewTableChange": "توپیر",
         "reviewEnglish": "زموږ کتنه اوس یوازې په انګلیسي ده.",
         "reviewContents": "منځپانګه",
-        "reviewThingsPlain": "خړې کرښې د پرتله کولو لپاره له موډونو پرته لوبه ښيي"
+        "reviewThingsPlain": "خړې کرښې د پرتله کولو لپاره له موډونو پرته لوبه ښيي",
+        "phoneFail": "په تلیفونونو کې پیل نه شو",
+        "phoneFailPartial": "په ځینو تلیفونونو کې ستونزې",
+        "phoneFailCheck": "{day}: {game}، {loader} {loaderVersion}، له {phones, plural, one {# تلیفون} other {# تلیفونونو}} څخه په {failed} کې پیل نه شو ({reason})",
+        "phoneFailHere": "دا نسخه زموږ په ازمایښتي تلیفونونو کې پیل نه شوه ({reason}). بیا هم کولای شئ نصب یې وازمویئ یا بله نسخه وټاکئ.",
+        "phoneFailPartialHere": "دا نسخه په ځینو ازمایښتي تلیفونونو کې پیل نه شوه ({reason}) او ښايي په دې وسیله هم کار ونه کړي.",
+        "phoneFailReasons": {
+          "glibc": "د کمپیوټر د Linux لپاره کتابتون",
+          "unsatisfied_link": "ناسازګار اصلي کتابتون",
+          "gl_unsupported": "د ګرافیک API ملاتړ نشته",
+          "mixin_crash": "د موډ لوډر د میکسینونو په پورته کولو کې تېروتنه",
+          "oom": "حافظه کمه ده",
+          "native_crash": "په اصلي کوډ کې خرابوالی",
+          "timeout": "د پیل پر مهال بند پاتې شو",
+          "other": "د پیل پر مهال ناڅاپه بند شو"
+        },
+        "phoneRisk": "ښايي په تلیفون کې کار ونه کړي",
+        "phoneRiskFact": "ښايي په تلیفون کې چالان نه شي: {reasons} کاروي.",
+        "phoneRiskHint": "دا د فایل په اتومات پلټنه کې موندل شوي؛ لا په تلیفون کې نه دي ازمویل شوي.",
+        "phoneRiskHere": "دا نسخه د کمپیوټر ځانګړنې ({reasons}) کاروي او ښايي په دې تلیفون کې کار ونه کړي. لا په تلیفون کې نه ده ازمویل شوې.",
+        "phoneRiskReasons": {
+          "vulkan_only": "Vulkan رېنډرر",
+          "desktop_gui": "د کمپیوټر کړکۍ"
+        }
       },
       "add": {
         "title": "{title} په {name} کې زیاتول",
@@ -5612,7 +5707,12 @@
         "keptHint": "نړۍ په دې کمپیوټر کې ساتل کېږي. ملګري تر هغه ورننوتلی شي چې په دې لانچر کې پرانیستې وي.",
         "moreSettings": "نورې امستنې",
         "modsNote": "نړۍ د لوبې د دې کاپي موډونه او د هغوی تنظیمات کاروي.",
-        "specialNote": "ځانګړې نسخې د Minecraft غیرمعمولي نسخې دي، لکه د اپرېل د لومړۍ نېټې د ټوکو نسخې. ستاسو ملګري هم کټ مټ هماغې نسخې ته اړتیا لري."
+        "specialNote": "ځانګړې نسخې د Minecraft غیرمعمولي نسخې دي، لکه د اپرېل د لومړۍ نېټې د ټوکو نسخې. ستاسو ملګري هم کټ مټ هماغې نسخې ته اړتیا لري.",
+        "maxPlayersHigh": "له ۱۰ څخه ډېر لوبغاړي ستاسو د کمپیوټر پر پروسېسر او حافظه بار په څرګند ډول زیاتوي.",
+        "viewDistance": "د لید واټن",
+        "simulationDistance": "د سیمولېشن واټن",
+        "chunks": "{count, plural, one {# چنک} other {# چنکونه}}",
+        "allowFlight": "الوتنې ته اجازه (له موډونو سره سپارښتنه کېږي)"
       },
       "code": {
         "label": "د بلنې کوډ یا لینک",
@@ -5657,7 +5757,10 @@
         "solo_guest_stayed": "له لېسته لرې شوی ملګری لا هم په نړۍ کې دی، نو نړۍ د ملګرو پر مخ تړل شوې ده.",
         "solo_host_nick": "ملګري یوازې د هغه لوبغاړي نړۍ ته ننوتلای شي چې مستعار نوم یې له ۳ تر ۱۶ انګلیسي تورو، شمېرو یا «_» نښو جوړ وي.",
         "solo_phone_weak": "دا ټیلیفون دومره ورو دی چې د ملګرو لپاره نړۍ نه شي چلولای.",
-        "wake_failed": "نړۍ پرانیستل نه شوه. ښايي د خاوند کمپیوټر یې بند یا بوخت وي. وروسته بیا هڅه وکړئ."
+        "wake_failed": "نړۍ پرانیستل نه شوه. ښايي د خاوند کمپیوټر یې بند یا بوخت وي. وروسته بیا هڅه وکړئ.",
+        "solo_harmful_mods": "د دې لوبې په کاپي کې ځینې موډونه د زیان رسوونکو په توګه بند شوي دي.",
+        "handoff_active": "دا نړۍ اوس بل غړي ته سپارل کېږي. د سپارلو تر بشپړېدو صبر وکړئ یا یې لغوه کړئ.",
+        "hosting_active": "نړۍ اوس پرانیستې ده. مخکې له دې چې کوربتوب بل چا ته وسپارئ، لومړی یې وتړئ."
       },
       "import": {
         "open": "نړۍ راوړل",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "خونه ړنګه شوه",
         "deletedKept": "نړۍ د «ړنګې شوې نړۍ» په پوښۍ کې د {file} په نوم خوندي شوه. د بیا لوبېدو لپاره، د نړۍ پوښۍ له ZIP څخه د لوبې د هرې کاپۍ saves پوښۍ ته راوباسئ، بیا نړۍ وارد کړئ.",
         "openDeleted": "پوښۍ پرانیستل",
-        "done": "وشول"
+        "done": "وشول",
+        "handoffTitle": "کوربه‌توب سپارل",
+        "handoffHint": "د نړۍ خوندي شوي معلومات او د کوربه‌توب واک د بل غړي کمپیوټر ته لېږدول کېږي. تاسو په خونه کې د سمبالوونکي په توګه پاتې کېږئ او ستاسو په کمپیوټر کې بیک اپ هم ساتل کېږي.",
+        "handoffAction": "سپارل",
+        "handoffClose": "لومړی نړۍ وتړئ.",
+        "handoffBusy": "کوربه‌توب لا له وړاندې د سپارلو په حال کې دی."
       },
       "activity": {
         "title": "څه نوي دي",
@@ -5980,18 +6088,65 @@
         "offHint": "موډ په امستنو کې بند دی. که یې چالان کړئ، بل ځل چې لوبه پیل کړئ، کار به وکړي.",
         "turnedOn": "د لانچر موډ چالان دی. د ملګرو رابللو لپاره لوبه بیا پیل کړئ.",
         "turnOn": "چالانول",
-        "modsTitle": "ملګري دا موډونه نه شي نصبولی",
-        "modsHint": "دا موډونه د لانچر په لړلیک کې نشته. د «موډونه» په ټب کې یې د لینک له لارې زیات کړئ، یا یې د لوبې له کاپي څخه لرې کړئ.",
+        "modsTitle": "دا موډونه د ملګرو لپاره په خپله نه نصبېږي",
+        "modsHint": "دا موډونه د لانچر په لړلیک کې نشته. د «موډونه» په ټب کې یې د لینک له لارې زیات کړئ، د لوبې له کاپي څخه یې لرې کړئ، یا که ملګرو مو همدا موډونه لا نصب کړي وي، نړۍ همداسې پرانیزئ.",
         "showFiles": "فایلونه ښودل",
         "tag": "د یوازې لوبې نړۍ",
         "openWhile": "تر هغه پرانیستې ده چې {owner} لوبه کوي",
         "hostLeft": "کوربه له نړۍ ووت.",
         "phoneLimit": "په یو وخت کې تر {count, plural, one {# ملګري} other {# ملګرو}} پورې: ټیلیفون هم نړۍ او هم ستاسو لوبه چلوي، نو ډېر تودېږي او بیټرۍ یې ژر خلاصېږي.",
         "phoneWeakTitle": "دا ټیلیفون د ملګرو لپاره نړۍ نه شي چلولی",
-        "phoneWeakHint": "په دې ټیلیفون کې سرور او لوبه یوځای ډېر ورو چلېږي. پر ځای یې ملګري کولای شي تاسو خپلې نړۍ ته راوبلي."
+        "phoneWeakHint": "په دې ټیلیفون کې سرور او لوبه یوځای ډېر ورو چلېږي. پر ځای یې ملګري کولای شي تاسو خپلې نړۍ ته راوبلي.",
+        "harmfulTitle": "دا موډونه د زیان رسولو له امله بند شوي",
+        "harmfulHint": "مخکې له دې چې نړۍ ملګرو ته پرانیزئ، دا موډونه د لوبې له کاپي څخه لرې کړئ.",
+        "openAnyway": "بیا هم پرانیستل"
       },
       "openCount": "خلاصه ده · له {max} څخه {online}",
-      "playingCount": "له {max} څخه {online}"
+      "playingCount": "له {max} څخه {online}",
+      "unban": "بندیز لرې کول",
+      "unbanConfirm": "د {nick} بندیز لرې کوئ؟ بیا به په نوې بلنه بېرته راتلای شي.",
+      "customMods": {
+        "title": "دا نړۍ بهرني موډونه کاروي",
+        "hint": "د Minecraft {version} هغه کاپي مو غوره کړئ چې د کوربه په شان موډونه پکې نصب وي.",
+        "pick": "د چلولو لپاره د لوبې کاپي",
+        "none": "تاسو لا د Minecraft {version} چمتو کاپي نه لرئ. لومړی یې د کوربه له موډونو سره جوړه کړئ."
+      },
+      "handoff": {
+        "title": "کوربه‌توب سپارل",
+        "intro": "د خونې هغه غړی وټاکئ چې دا نړۍ به په خپل کمپیوټر کې چلوي.",
+        "memberLabel": "نوی کوربه",
+        "noMembers": "لومړی لږ تر لږه یو ملګری خونې ته راوبلئ.",
+        "details": "لانچر به لومړی ستاسو د نړۍ بیک اپ جوړ کړي، بیا به خوندي شوې نړۍ، د سرور تنظیمات او موډونه نېغ نوي کوربه ته ولېږي. تاسو به د خونې سمبالوونکی شئ او نوی کوربه به د نړۍ تر پرانیستلو مخکې د Minecraft EULA منلو ته اړتیا ولري. تر لېږد بشپړېدو پورې Fenek مه بندوئ.",
+        "stopFirst": "نړۍ اوس پرانیستې ده. د سپارلو له پیل مخکې به د ټولو لوبغاړو لپاره وتړل شي.",
+        "start": "سپارل پیل کړئ",
+        "stopAndStart": "نړۍ وتړئ او ویې سپارئ",
+        "starting": "چمتو کېږي…",
+        "betterAction": "{nick} ته یې وسپارئ",
+        "sourceTitle": "{nick} ته کوربه‌توب سپارل کېږي",
+        "sourceTitleUnknown": "کوربه‌توب سپارل کېږي",
+        "targetTitle": "{nick} غواړي کوربه‌توب تاسو ته وسپاري",
+        "targetTitleUnknown": "د دې نړۍ کوربه‌توب ترلاسه کېږي",
+        "offerMeta": "{size} · {files, plural, one {# فایل} other {# فایلونه}}",
+        "offerHint": "په دې کمپیوټر کې یې ومنئ، څو نړۍ ډاونلوډ کړئ او کوربه یې شئ. د لومړي ځل پرانیستلو مخکې به د Minecraft EULA منلو ته اړتیا ولرئ. تر لېږد بشپړېدو پورې Fenek مه بندوئ.",
+        "phoneOnly": "په کمپیوټر کې Fenek پرانیزئ، څو دا نړۍ ومنئ او پکې کوربه‌توب وکړئ.",
+        "accept": "ومنئ او ډاونلوډ کړئ",
+        "accepting": "منل کېږي…",
+        "decline": "رد کړئ",
+        "progress": "له {total} څخه {done} · له {totalFiles, number} څخه {files, number}",
+        "doneSource": "کوربه‌توب وسپارل شو. تاسو اوس د خونې سمبالوونکی یاست او ستاسو په کمپیوټر کې بیک اپ ساتل شوی دی.",
+        "doneTarget": "تاسو اوس د دې نړۍ کوربه یاست. د Minecraft EULA ومنئ او چې چمتو شوئ، نړۍ پرانیزئ.",
+        "failed": "سپارل بشپړ نه شول. نړۍ لا هم له پخواني خاوند سره ده.",
+        "expired": "د سپارلو وړاندیز تر منل کېدو مخکې پای ته ورسېد.",
+        "phases": {
+          "preparing": "د نړۍ بیک اپ جوړېږي او لېږد ته چمتووالی نیول کېږي…",
+          "waiting": "په تمه یو چې نوی کوربه په خپل کمپیوټر کې سپارل ومني…",
+          "sending": "د نړۍ فایلونه لېږل کېږي…",
+          "receiving": "د نړۍ فایلونه ډاونلوډ او کتل کېږي…",
+          "committing": "د خونې د خاوند واکونه سپارل کېږي…",
+          "done": "سپارل بشپړ شول.",
+          "failed": "سپارل ناکام شول."
+        }
+      }
     },
     "advancements": {
       "title": "لاسته راوړنې",
@@ -6356,7 +6511,9 @@
         "timelineReview": "د څارونکي کتنه",
         "timelineReviewNote": "معمولاً په یوه ورځ کې",
         "timelineLive": "د سرورونو په لړ کې",
-        "timelineLiveNote": "لوبغاړي به سرور د سرورونو په لړ کې ومومي"
+        "timelineLiveNote": "لوبغاړي به سرور د سرورونو په لړ کې ومومي",
+        "addLang": "ژبه زیاتول",
+        "done": "وشول"
       },
       "mine": {
         "title": "زما سرورونه",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "که مو پټنوم هېر شي، له دې وسیلې خپل حساب بېرته ترلاسه کولی شئ",
       "signOutShared": "د ښوونځي یا ګډ",
       "signOutSharedPhone": "د بل چا ټیلیفون",
-      "signOutSharedHint": "دا وسیله به هېره کړو، څو هېڅوک ترې ستاسې حساب بېرته ترلاسه نه کړي"
+      "signOutSharedHint": "دا وسیله به هېره کړو، څو هېڅوک ترې ستاسې حساب بېرته ترلاسه نه کړي",
+      "totp": "دوه‌پړاویزه ساتنه",
+      "totpOff": "بنده ده",
+      "totpOn": "فعاله ده · {count, plural, one {# بیک اپ کوډ پاتې دی} other {# بیک اپ کوډونه پاتې دي}}",
+      "passkeys": "د لاسرسي کیليانې",
+      "passkeysNone": "نشته",
+      "passkeysCount": "{count, plural, one {# د لاسرسي کیلي} other {# د لاسرسي کیليانې}}",
+      "google": "Google",
+      "googleOff": "نه دی نښلول شوی",
+      "setUp": "فعالول",
+      "manage": "تنظیمول",
+      "connect": "نښلول",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "بیا یې مه ښیه"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "له کلاوډ سره اړیکه ټینګه نه شوه: ننوتل رد شول.",
     "The cloud didn’t finish signing you in.": "کلاوډ د ننوتلو بهیر بشپړ نه کړ.",
     "This build of the launcher can’t connect this cloud.": "د لانچر دا نسخه له دې کلاوډ سره نه شي نښلېدای.",
-    "Sync doesn’t know this world.": "همغږي دا نړۍ نه پېژني."
+    "Sync doesn’t know this world.": "همغږي دا نړۍ نه پېژني.",
+    "Video languages must be up to 8 unique known language tags.": "د ویډیو لپاره تر 8 پورې بېلابېلې پېژندل شوې ژبې ټاکلی شې.",
+    "A world’s view distance must be between 4 and 16 chunks.": "په نړۍ کې د لید واټن باید له 4 تر 16 چنکونو وي.",
+    "Choose one of your installations with the host’s mods to join this world.": "دې نړۍ ته د ننوتلو لپاره د خپلې لوبې داسې کاپي وټاکئ چې د کوربه موډونه پکې وي.",
+    "Choose one of your own installations.": "د خپلې لوبې له کاپیانو یوه وټاکئ.",
+    "Finish installing that installation before playing.": "د لوبې له پیلولو مخکې د دې لوبې د کاپي ډاونلوډ بشپړ کړئ.",
+    "Simulation distance must be between 4 and 12 chunks.": "د سیمولیشن واټن باید له 4 تر 12 چنکونو پورې وي.",
+    "That installation uses a different Minecraft version than the world.": "د لوبې د هغې کاپي د Minecraft نسخه د نړۍ له نسخې سره توپیر لري.",
+    "A downloaded world file is incomplete.": "د نړۍ یو ډاونلوډ شوی فایل نیمګړی دی.",
+    "A downloaded world file is missing.": "د نړۍ یو ډاونلوډ شوی فایل ورک دی.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "له اوسني کوربه سره اړیکه ټینګه نه شوه. ډاډ ترلاسه کړئ چې دواړه لانچرونه خلاص دي.",
+    "Couldn’t prepare the list of files for handing off the world.": "د نړۍ د سپارلو لپاره د فایلونو لېست چمتو نه شو.",
+    "Couldn’t save the world files on this computer.": "په دې کمپیوټر کې د نړۍ فایلونه خوندي نه شول.",
+    "Couldn’t save the world.": "نړۍ خوندي نه شوه.",
+    "Host handoff isn’t available on a phone.": "په ټیلیفون کې بل چا ته د کوربه‌توب سپارل شوني نه دي.",
+    "Invalid host handoff endpoint.": "د کوربه‌توب د لېږد پته ناسمه ده.",
+    "Only worlds hosted by the launcher can be handed off.": "یوازې د هغو نړۍ‌ګانو کوربه‌توب بل چا ته سپارلی شئ چې د لانچر له لارې چلېږي.",
+    "Reading the world folder": "د نړۍ د پوښۍ لوستل",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "د نړۍ د لېږد پر مهال له کوربه سره اړیکه پرې شوه. د دوام لپاره بیا «منل او ډاونلوډ» کېکاږئ.",
+    "The current host didn’t recognize this transfer.": "اوسني کوربه دا لېږد ونه پېژانده.",
+    "The current host refused the world handoff.": "اوسني کوربه د نړۍ لېږد ونه مانه.",
+    "The transferred world files failed verification.": "د نړۍ د رالېږل شویو فایلونو د بشپړتیا پلټنه بریالۍ نه شوه.",
+    "The world handoff contains an invalid file entry.": "د نړۍ د لېږد په لېست کې د فایل ناسم ثبت وموندل شو.",
+    "The world handoff manifest does not match what the room promised.": "د لېږد د فایلونو لېست له هغه لېست سره سمون نه لري چې خونې یې ژمنه کړې وه.",
+    "The world handoff size does not match its files.": "د نړۍ د لېږد اندازه د هغې د فایلونو له اندازې سره سمون نه لري.",
+    "The world handoff was cancelled.": "د نړۍ لېږد لغوه شو.",
+    "This world handoff uses an unsupported format.": "د نړۍ په دې لېږد کې داسې بڼه کارول شوې چې ملاتړ یې نه کېږي."
   }
 }

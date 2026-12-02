@@ -14,7 +14,7 @@ use base64::Engine as _;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use super::{LANGS, MAX_TAGS, MonitorHour, base, listing_id};
+use super::{MAX_LANGS, MAX_TAGS, MonitorHour, base, is_known_lang, lang_keys, listing_id};
 use crate::feed::ads;
 use crate::reviews::{Accounts, Token};
 use crate::state::AppState;
@@ -270,8 +270,8 @@ impl ServerForm {
         }
         if let Some(langs) = &self.langs
             && (langs.is_empty()
-                || langs.len() > LANGS.len()
-                || langs.iter().any(|l| !LANGS.contains(&l.as_str())))
+                || langs.len() > MAX_LANGS
+                || langs.iter().any(|l| !is_known_lang(l)))
         {
             return Err(WriteProblem::Langs);
         }
@@ -827,7 +827,7 @@ fn my_server(
             text: words,
             oldest: version("oldest")?,
             newest: version("newest")?,
-            langs: strings(value.get("langs"), &LANGS, LANGS.len())?,
+            langs: lang_keys(value.get("langs"), MAX_LANGS)?,
             tags: strings(value.get("tags"), &ads::TAGS, MAX_TAGS)?,
             modded: value.get("modded")?.as_bool()?,
             icon: None,

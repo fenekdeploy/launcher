@@ -159,13 +159,18 @@
 }
 
 .sorts {
-  display: inline-flex;
-  flex-wrap: wrap;
+  display: flex;
+  flex-wrap: nowrap;
   gap: 2px var(--space-1);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
   border-block-end: 1px solid var(--color-border);
 }
 
 .pill {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -180,11 +185,22 @@
   font: inherit;
   font-size: var(--font-size-sm);
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background-color var(--motion-duration) ease-out,
     border-color var(--motion-duration) ease-out,
     color var(--motion-duration) ease-out;
+}
+
+@media (max-width: 900px) {
+  .sorts {
+    gap: 2px;
+  }
+
+  .pill {
+    padding: 0 0.375rem;
+  }
 }
 
 .pill:hover {

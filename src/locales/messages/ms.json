@@ -669,6 +669,42 @@
         "hide": "Sembunyi",
         "site": "Membuka {domain} dalam pelayar anda",
         "video": "Tonton video"
+      },
+      "forYou": {
+        "configure": "Sesuaikan “Untuk Anda”",
+        "hide": "Sembunyikan",
+        "resumeTitle": "Teruskan bermain",
+        "resumeLine": "Pemasangan terkini anda",
+        "resumePlay": "Main",
+        "resumeMods": "Mod",
+        "resumeAll": "Semua pemasangan",
+        "resumeTurnOff": "Jangan tunjuk pemasangan terkini",
+        "modsTitle": "Mod untuk {loader} {version}",
+        "modsLine": "Dipilih untuk “{name}”",
+        "packsTitle": "Pek mod popular",
+        "packsLine": "Sedia untuk dipasang dan dimainkan",
+        "modsOpen": "Buka",
+        "modsMore": "Lagi untuk {version}",
+        "modsCatalog": "Buka katalog mod",
+        "modsTurnOff": "Jangan tunjuk cadangan mod",
+        "serversTitle": "Pelayan untuk {version}",
+        "serversLine": "Boleh disertai dengan “{name}”",
+        "serversAllTitle": "Pelayan aktif",
+        "serversAllLine": "Ada pemain dalam talian sekarang",
+        "serversOpen": "Buka",
+        "serversMore": "Semua pelayan",
+        "serversTurnOff": "Jangan tunjuk pelayan dalam “Untuk Anda”",
+        "recentShotsTitle": "Tangkap layar terkini: {count, number}",
+        "recentShotsLine": "Dalam 14 hari terakhir",
+        "recentShotsOpen": "Buka tangkap layar",
+        "channelsEmptyTitle": "Saluran YouTube & Twitch anda",
+        "channelsEmptyLine": "Tambah pencipta kegemaran anda atau tandakan saluran dengan ★ dalam Berita supaya video dan siaran langsung terbaharu mereka muncul di sini.",
+        "channelsOpenSettings": "Urus saluran",
+        "channelsTurnOff": "Jangan tunjuk saluran anda dalam “Untuk Anda”",
+        "newVersionTitle": "Minecraft {version} sudah tersedia",
+        "newVersionLine": "Lebih baharu daripada pemasangan semasa anda",
+        "newVersionInstall": "Pasang",
+        "tipTurnOff": "Jangan tunjuk petua harian"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "Cipta akaun",
       "launcherWaiting": "Selesaikan log masuk dalam tetingkap yang baru dibuka.",
       "launcherNick": "Nama Panggilan",
-      "launcherEmailConfirmed": "E-mel disahkan",
       "launcherEmailNotConfirmed": "E-mel belum disahkan",
       "launcherResend": "Hantar semula e-mel",
       "launcherResent": "Kami telah menghantar e-mel baharu.",
@@ -782,9 +817,6 @@
       "defaultNote": "Pemasangan tanpa pemain sendiri akan bermula sebagai pemain yang ditandakan, iaitu {name} buat masa ini.",
       "defaultNoneNote": "Tiada pemain ditandakan. Pemasangan tanpa pemain sendiri tidak boleh dimulakan sehingga anda menandakan seorang pemain.",
       "rowActions": "Tindakan lain: {name}",
-      "checkAccess": "Semak akses",
-      "checkAccessHint": "Akses tetap disemak setiap kali anda melancarkan permainan",
-      "accountSkinHint": "Tukar kekulit Microsoft di laman web Minecraft",
       "removeFromLauncher": "Alih keluar dari Pelancar",
       "removeName": "Alih keluar nama",
       "removeQuestion": "Alih keluar {name} dari Pelancar?",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft tidak membenarkan tindakan ini untuk akaun anda. Jika ini akaun kanak-kanak, minta orang dewasa membenarkannya dalam tetapan keluarga.",
           "server": "Perkhidmatan Minecraft sedang bermasalah. Cuba lagi nanti."
         }
-      }
+      },
+      "changeSkin": "Tukar kekulit"
     },
     "phoneSignIn": {
       "title": "Log masuk dari telefon",
@@ -2933,6 +2966,11 @@
         "place": "{dimension}, {position}",
         "seen": "Faham",
         "off": "Matikan"
+      },
+      "phoneModNative": {
+        "title": "Mod tidak serasi dengan Android",
+        "cause": "{modId, select, none {Satu mod} other {Mod {modId}}} cuba memuatkan pustaka untuk PC Linux ({module}, memerlukan {library}) yang tiada pada Android.",
+        "fix": "Nyahaktifkan atau buang mod ini — hanya pencipta mod ini boleh menambah sokongan Android."
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "hiddenChannels": "Tidak dipaparkan",
       "hiddenChannelsHint": "Video dan siaran langsung saluran ini tidak dipaparkan dalam Berita.",
       "noMarks": "Belum ada.",
-      "removeMark": "Buang {name}"
+      "removeMark": "Buang {name}",
+      "startTab": "Tab lalai Berita",
+      "startTabHint": "Dibuka setiap kali anda masuk ke Berita. Jika tab yang dipilih disembunyikan, “Semua” dibuka.",
+      "startTabs": {
+        "all": "Semua",
+        "mine": "Untuk anda",
+        "versions": "Versi",
+        "news": "Berita",
+        "videos": "Video",
+        "shorts": "Shorts",
+        "streams": "Siaran langsung",
+        "last": "Terakhir dibuka"
+      },
+      "forYouTitle": "Tab “Untuk anda”",
+      "forYouHint": "Pilih kad peribadi yang dipaparkan dalam “Untuk anda”. Mana-mana kad juga boleh disembunyikan melalui menu ⋯.",
+      "forYouResume": "Teruskan bermain",
+      "forYouResumeHint": "Lancarkan 1–2 Pemasangan yang terakhir dimainkan dengan cepat, berserta statistik masa bermain.",
+      "forYouMods": "Mod dan Pek Mod untuk Pemasangan anda",
+      "forYouModsHint": "Pilihan Mod, Shader dan Pek Mod yang serasi dengan versi permainan dan Pemuat Mod anda.",
+      "forYouServers": "Pelayan untuk versi anda",
+      "forYouServersHint": "Pelayan aktif daripada katalog yang serasi dengan Pemasangan pilihan anda.",
+      "forYouChannels": "Saluran dan siaran langsung anda",
+      "forYouChannelsHint": "Video baharu dan siaran langsung daripada saluran YouTube dan Twitch kegemaran serta saluran yang anda tambah.",
+      "forYouTip": "Petua hari ini",
+      "forYouTipHint": "Petua ringkas harian tentang ciri dan pintasan papan kekunci Pelancar.",
+      "videoLanguagesTitle": "Bahasa video dan siaran langsung",
+      "videoLanguagesHint": "Pilih satu atau beberapa bahasa (sehingga {max, number}), atau ikut bahasa antara muka.",
+      "videoLangInterface": "Bahasa antara muka ({language})",
+      "videoLangCustom": "Bahasa pilihan ({count, number})",
+      "videoLangSearch": "Cari dalam {count, number} bahasa",
+      "videoLangEmpty": "Tiada bahasa dipilih — bahasa antara muka ({language}) digunakan.",
+      "videoLangLimit": "Had {max, number} bahasa telah dicapai. Buang satu untuk menambah bahasa lain.",
+      "videoLangRemove": "Buang {name}",
+      "videoLangInterfaceNote": "Video dan siaran langsung dipilih secara automatik mengikut bahasa antara muka anda ({language})."
     },
     "privacy": {
       "stats": "Statistik tanpa nama",
@@ -4120,7 +4191,8 @@
         "before_mods": "Sebelum kemas kini mod",
         "before_nick_move": "Sebelum berpindah ke nama panggilan lain",
         "before_phone_world": "Sebelum menambah dunia dari telefon",
-        "before_sync": "Sebelum menambah dunia dari peranti lain"
+        "before_sync": "Sebelum menambah dunia dari peranti lain",
+        "before_handoff": "Sebelum menyerahkan pengehosan"
       },
       "size": "{files, plural, other {# fail}} · {total} · {added} baharu",
       "restore": "Pulihkan",
@@ -4505,7 +4577,30 @@
         "reviewTableChange": "Perubahan",
         "reviewEnglish": "Buat masa ini, ulasan kami dalam bahasa Inggeris sahaja.",
         "reviewContents": "Kandungan",
-        "reviewThingsPlain": "baris kelabu menunjukkan permainan tanpa mod, untuk perbandingan"
+        "reviewThingsPlain": "baris kelabu menunjukkan permainan tanpa mod, untuk perbandingan",
+        "phoneFail": "Gagal pada telefon",
+        "phoneFailPartial": "Masalah pada sesetengah telefon",
+        "phoneFailCheck": "{day}: {game}, {loader} {loaderVersion}, gagal dimulakan pada {failed} daripada {phones, plural, other {# telefon}} ({reason})",
+        "phoneFailHere": "Versi ini gagal dimulakan pada telefon ujian kami ({reason}). Masih boleh cuba memasangnya atau pilih versi lain.",
+        "phoneFailPartialHere": "Versi ini gagal dimulakan pada sesetengah telefon ujian ({reason}) dan mungkin tidak berfungsi pada peranti ini.",
+        "phoneFailReasons": {
+          "glibc": "pustaka Linux untuk PC",
+          "unsatisfied_link": "pustaka natif tidak serasi",
+          "gl_unsupported": "API grafik tidak disokong",
+          "mixin_crash": "ralat pemuatan mixin",
+          "oom": "memori tidak mencukupi",
+          "native_crash": "ranap dalam kod natif",
+          "timeout": "tersekat sebelum skrin tajuk",
+          "other": "ranap semasa dimulakan"
+        },
+        "phoneRisk": "Mungkin tidak berfungsi pada telefon",
+        "phoneRiskFact": "Mungkin tidak dapat dimulakan pada telefon: menggunakan {reasons}.",
+        "phoneRiskHint": "Dikesan melalui imbasan fail automatik; belum diuji pada telefon.",
+        "phoneRiskHere": "Versi ini menggunakan ciri komputer ({reasons}) dan mungkin tidak berfungsi pada telefon ini. Versi ini belum diuji pada telefon.",
+        "phoneRiskReasons": {
+          "vulkan_only": "Pemapar Vulkan",
+          "desktop_gui": "tetingkap komputer"
+        }
       },
       "add": {
         "title": "Tambah {title} ke {name}",
@@ -5612,7 +5707,12 @@
         "keptHint": "Dunia ini disimpan pada komputer ini. Rakan boleh menyertainya selagi dunia ini dibuka melalui pelancar ini.",
         "moreSettings": "Tetapan lanjut",
         "modsNote": "Dunia ini menggunakan mod daripada pemasangan ini bersama tetapannya.",
-        "specialNote": "Versi khas ialah keluaran Minecraft yang luar biasa, seperti keluaran Hari April Fool. Rakan anda memerlukan versi yang betul-betul sama."
+        "specialNote": "Versi khas ialah keluaran Minecraft yang luar biasa, seperti keluaran Hari April Fool. Rakan anda memerlukan versi yang betul-betul sama.",
+        "maxPlayersHigh": "Lebih daripada 10 pemain akan meningkatkan beban pada CPU dan memori komputer anda dengan ketara.",
+        "viewDistance": "Jarak pandangan",
+        "simulationDistance": "Jarak simulasi",
+        "chunks": "{count, plural, other {# cebisan}}",
+        "allowFlight": "Benarkan penerbangan (disyorkan untuk mod)"
       },
       "code": {
         "label": "Kod atau pautan jemputan",
@@ -5657,7 +5757,10 @@
         "solo_guest_stayed": "Rakan yang anda buang daripada senarai masih berada di dunia ini, jadi dunia ditutup kepada rakan.",
         "solo_host_nick": "Rakan hanya boleh menyertai pemain yang nama panggilannya terdiri daripada 3 hingga 16 aksara berupa huruf Latin, angka atau garis bawah.",
         "solo_phone_weak": "Telefon ini terlalu perlahan untuk mengehos dunia bagi rakan.",
-        "wake_failed": "Dunia tidak dapat dibuka. Komputer pemiliknya mungkin dimatikan atau sedang sibuk. Cuba lagi nanti."
+        "wake_failed": "Dunia tidak dapat dibuka. Komputer pemiliknya mungkin dimatikan atau sedang sibuk. Cuba lagi nanti.",
+        "solo_harmful_mods": "Sesetengah mod dalam pemasangan ini disekat kerana berbahaya.",
+        "handoff_active": "Dunia ini sedang dipindahkan kepada ahli lain. Tunggu sehingga pemindahan selesai atau batalkannya.",
+        "hosting_active": "Dunia ini sedang dibuka. Tutup dahulu sebelum menyerahkan tugas hos."
       },
       "import": {
         "open": "Import dunia",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "Bilik dipadamkan",
         "deletedKept": "Dunia telah disimpan sebagai {file} dalam folder Dunia Dipadam. Untuk bermain semula, ekstrak folder dunia ke dalam folder saves bagi mana-mana pemasangan, kemudian import dunia itu.",
         "openDeleted": "Buka folder",
-        "done": "Selesai"
+        "done": "Selesai",
+        "handoffTitle": "Serahkan pengehosan",
+        "handoffHint": "Pindahkan simpanan dunia dan hak hos kepada ahli lain yang menggunakan komputer. Anda kekal dalam bilik sebagai pengurus, dan sandaran setempat anda disimpan.",
+        "handoffAction": "Serahkan",
+        "handoffClose": "Tutup dunia dahulu.",
+        "handoffBusy": "Penyerahan pengehosan sedang berjalan."
       },
       "activity": {
         "title": "Apa yang baharu",
@@ -5980,18 +6088,65 @@
         "offHint": "Mod ini dimatikan dalam Tetapan. Jika dihidupkan, mod akan mula berfungsi apabila anda melancarkan permainan sekali lagi.",
         "turnedOn": "Mod pelancar dihidupkan. Mulakan semula permainan untuk menjemput rakan.",
         "turnOn": "Hidupkan",
-        "modsTitle": "Rakan tak dapat memasang mod ini",
-        "modsHint": "Mod ini tiada dalam katalog pelancar. Tambahkannya melalui pautan di tab Mod, atau buangnya daripada pemasangan.",
+        "modsTitle": "Mod ini tak dapat dipasang secara automatik oleh rakan",
+        "modsHint": "Mod ini tiada dalam katalog pelancar. Tambahkannya melalui pautan di tab Mod, buangnya daripada pemasangan, atau buka dunia juga jika rakan anda sudah memasang mod yang sama.",
         "showFiles": "Tunjuk fail",
         "tag": "Dunia pemain tunggal",
         "openWhile": "Terbuka selagi {owner} bermain",
         "hostLeft": "Hos telah keluar dari dunia.",
         "phoneLimit": "Sehingga {count, plural, other {# rakan}} pada satu masa: telefon menjalankan dunia dan permainan anda serentak, jadi telefon lebih panas dan bateri lebih cepat habis.",
         "phoneWeakTitle": "Telefon ini tak mampu menampung dunia untuk rakan",
-        "phoneWeakHint": "Pelayan dan permainan berjalan terlalu perlahan jika dijalankan serentak pada telefon ini. Sebaliknya, rakan boleh menjemput anda ke dunia mereka."
+        "phoneWeakHint": "Pelayan dan permainan berjalan terlalu perlahan jika dijalankan serentak pada telefon ini. Sebaliknya, rakan boleh menjemput anda ke dunia mereka.",
+        "harmfulTitle": "Mod ini disekat kerana berbahaya",
+        "harmfulHint": "Buang mod ini daripada pemasangan sebelum membuka dunia untuk rakan.",
+        "openAnyway": "Buka juga"
       },
       "openCount": "Dibuka · {online} daripada {max}",
-      "playingCount": "{online} daripada {max}"
+      "playingCount": "{online} daripada {max}",
+      "unban": "Nyahsekat",
+      "unbanConfirm": "Nyahsekat {nick}? Dia boleh masuk semula dengan jemputan baharu.",
+      "customMods": {
+        "title": "Dunia ini menggunakan mod tersuai",
+        "hint": "Pilih pemasangan Minecraft {version} anda yang sudah mempunyai mod yang sama dengan hos.",
+        "pick": "Pemasangan untuk dilancarkan",
+        "none": "Anda belum mempunyai pemasangan Minecraft {version} yang sedia digunakan. Cipta pemasangan dengan mod yang sama dengan hos dahulu."
+      },
+      "handoff": {
+        "title": "Serahkan pengehosan",
+        "intro": "Pilih ahli bilik yang akan mengehoskan dunia ini pada komputer mereka.",
+        "memberLabel": "Hos baharu",
+        "noMembers": "Jemput sekurang-kurangnya seorang rakan ke bilik dahulu.",
+        "details": "Pelancar akan membuat sandaran dunia anda dahulu, kemudian menghantar fail simpanan, tetapan pelayan dan mod terus kepada hos baharu. Anda akan menjadi pengurus bilik, dan hos baharu perlu menerima EULA Minecraft sebelum membuka dunia ini. Jangan tutup Fenek sehingga pemindahan selesai.",
+        "stopFirst": "Dunia ini sedang dibuka. Memulakan penyerahan akan menutupnya untuk semua pemain dahulu.",
+        "start": "Mulakan penyerahan",
+        "stopAndStart": "Tutup dunia dan serahkan",
+        "starting": "Menyediakan…",
+        "betterAction": "Serahkan kepada {nick}",
+        "sourceTitle": "Menyerahkan pengehosan kepada {nick}",
+        "sourceTitleUnknown": "Menyerahkan pengehosan",
+        "targetTitle": "{nick} mahu menyerahkan pengehosan kepada anda",
+        "targetTitleUnknown": "Menerima pengehosan dunia ini",
+        "offerMeta": "{size} · {files, plural, other {# fail}}",
+        "offerHint": "Terima pada komputer ini untuk memuat turun dunia dan menjadi hosnya. Anda perlu menerima EULA Minecraft sebelum membuka dunia ini buat kali pertama. Jangan tutup Fenek sehingga pemindahan selesai.",
+        "phoneOnly": "Buka Fenek pada komputer untuk menerima dunia ini dan mengehoskannya.",
+        "accept": "Terima dan muat turun",
+        "accepting": "Menerima…",
+        "decline": "Tolak",
+        "progress": "{done} daripada {total} · {files, number} daripada {totalFiles, number}",
+        "doneSource": "Pengehosan telah diserahkan. Anda kini pengurus bilik, dan sandaran pada komputer anda masih disimpan.",
+        "doneTarget": "Anda kini hos dunia ini. Terima EULA Minecraft dan buka dunia apabila anda bersedia.",
+        "failed": "Penyerahan tidak selesai. Dunia masih berada pada pemilik asal.",
+        "expired": "Tawaran penyerahan telah tamat tempoh sebelum diterima.",
+        "phases": {
+          "preparing": "Membuat sandaran dunia dan menyediakan pemindahan…",
+          "waiting": "Menunggu hos baharu menerima penyerahan pada komputer mereka…",
+          "sending": "Menghantar fail dunia…",
+          "receiving": "Memuat turun dan mengesahkan fail dunia…",
+          "committing": "Memindahkan hak milik bilik…",
+          "done": "Penyerahan selesai.",
+          "failed": "Penyerahan gagal."
+        }
+      }
     },
     "advancements": {
       "title": "Kemajuan",
@@ -6356,7 +6511,9 @@
         "timelineReview": "Semakan moderator",
         "timelineReviewNote": "Biasanya dalam sehari",
         "timelineLive": "Dalam katalog",
-        "timelineLiveNote": "Pemain akan menemui pelayan dalam katalog"
+        "timelineLiveNote": "Pemain akan menemui pelayan dalam katalog",
+        "addLang": "Tambah bahasa",
+        "done": "Selesai"
       },
       "mine": {
         "title": "Pelayan Saya",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "Boleh digunakan untuk memulihkan akaun jika anda terlupa kata laluan",
       "signOutShared": "Komputer sekolah atau kongsi",
       "signOutSharedPhone": "Telefon orang lain",
-      "signOutSharedHint": "Kami akan melupakan peranti ini supaya tiada sesiapa boleh memulihkan akaun anda melaluinya"
+      "signOutSharedHint": "Kami akan melupakan peranti ini supaya tiada sesiapa boleh memulihkan akaun anda melaluinya",
+      "totp": "Pengesahan dua faktor",
+      "totpOff": "Dimatikan",
+      "totpOn": "Diaktifkan · {count, plural, other {# kod sandaran berbaki}}",
+      "passkeys": "Kunci laluan",
+      "passkeysNone": "Tiada",
+      "passkeysCount": "{count, plural, other {# kunci laluan}}",
+      "google": "Google",
+      "googleOff": "Belum dipautkan",
+      "setUp": "Sediakan",
+      "manage": "Urus",
+      "connect": "Pautkan",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "Jangan tunjuk lagi"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "Tidak dapat menyambung ke awan: log masuk ditolak.",
     "The cloud didn’t finish signing you in.": "Perkhidmatan awan tidak menyelesaikan proses log masuk.",
     "This build of the launcher can’t connect this cloud.": "Binaan pelancar ini tidak dapat menyambung ke perkhidmatan awan ini.",
-    "Sync doesn’t know this world.": "Penyegerakan tidak mengenali dunia ini."
+    "Sync doesn’t know this world.": "Penyegerakan tidak mengenali dunia ini.",
+    "Video languages must be up to 8 unique known language tags.": "Pilih sehingga 8 tag bahasa video yang dikenali, tanpa pengulangan.",
+    "A world’s view distance must be between 4 and 16 chunks.": "Jarak pandangan Dunia mesti antara 4 hingga 16 cebis.",
+    "Choose one of your installations with the host’s mods to join this world.": "Pilih salah satu pemasangan anda yang mempunyai mod hos untuk menyertai dunia ini.",
+    "Choose one of your own installations.": "Pilih salah satu pemasangan anda sendiri.",
+    "Finish installing that installation before playing.": "Selesaikan muat turun pemasangan ini sebelum bermain.",
+    "Simulation distance must be between 4 and 12 chunks.": "Jarak simulasi mestilah antara 4 hingga 12 cebis.",
+    "That installation uses a different Minecraft version than the world.": "Versi Minecraft dalam pemasangan itu berbeza daripada versi dunia ini.",
+    "A downloaded world file is incomplete.": "Fail Dunia yang dimuat turun tidak lengkap.",
+    "A downloaded world file is missing.": "Salah satu fail Dunia yang dimuat turun hilang.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "Tidak dapat menyambung kepada hos semasa. Pastikan kedua-dua pelancar dibuka.",
+    "Couldn’t prepare the list of files for handing off the world.": "Tidak dapat menyediakan senarai fail untuk memindahkan dunia.",
+    "Couldn’t save the world files on this computer.": "Tidak dapat menyimpan fail dunia pada komputer ini.",
+    "Couldn’t save the world.": "Tidak dapat menyimpan dunia.",
+    "Host handoff isn’t available on a phone.": "Pemindahan hos tidak tersedia pada telefon.",
+    "Invalid host handoff endpoint.": "Alamat pemindahan pengehosan tidak sah.",
+    "Only worlds hosted by the launcher can be handed off.": "Hanya Dunia yang dihoskan melalui Pelancar boleh dipindahkan kepada hos lain.",
+    "Reading the world folder": "Membaca folder Dunia",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Sambungan ke hos terputus semasa pemindahan dunia. Tekan “Terima dan muat turun” sekali lagi untuk menyambung semula.",
+    "The current host didn’t recognize this transfer.": "Hos semasa tidak mengenali pemindahan ini.",
+    "The current host refused the world handoff.": "Hos semasa menolak pemindahan dunia.",
+    "The transferred world files failed verification.": "Fail dunia yang dipindahkan gagal dalam semakan integriti.",
+    "The world handoff contains an invalid file entry.": "Pemindahan dunia mengandungi entri fail yang tidak sah.",
+    "The world handoff manifest does not match what the room promised.": "Senarai fail pemindahan tidak sepadan dengan yang dinyatakan oleh bilik.",
+    "The world handoff size does not match its files.": "Saiz pemindahan dunia tidak sepadan dengan saiz failnya.",
+    "The world handoff was cancelled.": "Pemindahan dunia dibatalkan.",
+    "This world handoff uses an unsupported format.": "Pemindahan dunia ini menggunakan format yang tidak disokong."
   }
 }

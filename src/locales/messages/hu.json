@@ -669,6 +669,42 @@
         "hide": "Elrejtés",
         "site": "Megnyitja a(z) {domain} oldalt a böngésződben",
         "video": "Videó megtekintése"
+      },
+      "forYou": {
+        "configure": "Az „Önnek” testreszabása",
+        "hide": "Elrejtés",
+        "resumeTitle": "Játék folytatása",
+        "resumeLine": "Legutóbbi telepítései",
+        "resumePlay": "Játék",
+        "resumeMods": "Modok",
+        "resumeAll": "Összes telepítés",
+        "resumeTurnOff": "Legutóbbi telepítések elrejtése",
+        "modsTitle": "Modok: {loader} {version}",
+        "modsLine": "A(z) „{name}” telepítéshez válogatva",
+        "packsTitle": "Népszerű modcsomagok",
+        "packsLine": "Kész modcsomagok a gyors kezdéshez",
+        "modsOpen": "Megnyitás",
+        "modsMore": "Továbbiak: {version}",
+        "modsCatalog": "Modkatalógus megnyitása",
+        "modsTurnOff": "Modajánlók elrejtése",
+        "serversTitle": "Szerverek: {version}",
+        "serversLine": "A(z) „{name}” telepítéssel elérhetők",
+        "serversAllTitle": "Aktív szerverek",
+        "serversAllLine": "Most is vannak rajtuk játékosok",
+        "serversOpen": "Megnyitás",
+        "serversMore": "Összes szerver",
+        "serversTurnOff": "Szerverek elrejtése az „Önnek” lapon",
+        "recentShotsTitle": "Legutóbbi képernyőképek: {count, number}",
+        "recentShotsLine": "Az elmúlt 14 napból",
+        "recentShotsOpen": "Képernyőképek megnyitása",
+        "channelsEmptyTitle": "YouTube- és Twitch-csatornái",
+        "channelsEmptyLine": "Adja hozzá kedvenc tartalomkészítőit, vagy jelölje meg csatornáikat ★ csillaggal a hírfolyamban – itt jelennek majd meg az új videóik és élő közvetítéseik.",
+        "channelsOpenSettings": "Csatornák kezelése",
+        "channelsTurnOff": "Csatornái elrejtése az „Önnek” lapon",
+        "newVersionTitle": "Megjelent a Minecraft {version}",
+        "newVersionLine": "Újabb a jelenlegi telepítéseinél",
+        "newVersionInstall": "Telepítés",
+        "tipTurnOff": "Napi tippek elrejtése"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "Fiók létrehozása",
       "launcherWaiting": "Fejezd be a bejelentkezést a megnyílt ablakban.",
       "launcherNick": "Játékosnév",
-      "launcherEmailConfirmed": "E-mail-cím megerősítve",
       "launcherEmailNotConfirmed": "Az e-mail-cím még nincs megerősítve",
       "launcherResend": "Levél újraküldése",
       "launcherResent": "Elküldtük az új e-mailt.",
@@ -782,9 +817,6 @@
       "defaultNote": "Azok a telepítések, amelyekhez nincs külön játékos megadva, a kijelölt játékossal indulnak. Jelenleg: {name}.",
       "defaultNoneNote": "Nincs kijelölt játékos. A saját játékos nélküli telepítések addig nem indulnak el, amíg ki nem jelölsz valakit.",
       "rowActions": "További műveletek: {name}",
-      "checkAccess": "Hozzáférés ellenőrzése",
-      "checkAccessHint": "A hozzáférést egyébként is minden indításkor ellenőrizzük",
-      "accountSkinHint": "A Microsoft-fiókodhoz tartozó kinézetet a Minecraft weboldalán módosíthatod",
       "removeFromLauncher": "Eltávolítás a Launcherből",
       "removeName": "Név eltávolítása",
       "removeQuestion": "Eltávolítod a Launcherből ezt a játékost: {name}?",
@@ -1902,7 +1934,8 @@
           "refused": "A Minecraft ezt nem engedélyezte a fiókodnak. Ha gyermekfiókod van, kérj meg egy felnőttet, hogy engedélyezze a családi beállításokban.",
           "server": "Gond van a Minecraft szolgáltatásaival. Próbáld újra később."
         }
-      }
+      },
+      "changeSkin": "Kinézet cseréje"
     },
     "phoneSignIn": {
       "title": "Belépés telefonról",
@@ -2933,6 +2966,11 @@
         "place": "{dimension}, {position}",
         "seen": "Értem",
         "off": "Kikapcsolás"
+      },
+      "phoneModNative": {
+        "title": "Egy mod nem kompatibilis az Androiddal",
+        "cause": "{modId, select, none {Egy mod} other {A(z) {modId} mod}} egy asztali Linuxhoz készült programkönyvtárat próbált betölteni ({module}, amelyhez a(z) {library} szükséges), de ez Androidon nem érhető el.",
+        "fix": "Kapcsolja ki vagy távolítsa el ezt a modot — az Android támogatását csak a mod készítője tudja hozzáadni."
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "hiddenChannels": "Nem jelennek meg",
       "hiddenChannelsHint": "Ezeknek a csatornáknak a videói és streamjei nem jelennek meg a hírfolyamban.",
       "noMarks": "Még nincs ilyen.",
-      "removeMark": "{name} eltávolítása"
+      "removeMark": "{name} eltávolítása",
+      "startTab": "Hírfolyam alapértelmezett lapja",
+      "startTabHint": "A Hírfolyam megnyitásakor mindig ez a lap jelenik meg. Ha rejtve van, helyette az „Összes” nyílik meg.",
+      "startTabs": {
+        "all": "Összes",
+        "mine": "Neked",
+        "versions": "Verziók",
+        "news": "Hírek",
+        "videos": "Videók",
+        "shorts": "Shorts",
+        "streams": "Streamek",
+        "last": "Legutóbb megnyitott"
+      },
+      "forYouTitle": "„Neked” lap",
+      "forYouHint": "Válaszd ki, mely személyre szabott kártyák jelenjenek meg a „Neked” lapon. Bármelyik kártyát elrejtheted a ⋯ menüjéből is.",
+      "forYouResume": "Játék folytatása",
+      "forYouResumeHint": "Az 1–2 legutóbb használt telepítés gyors indítása, játékidő-statisztikával.",
+      "forYouMods": "Modok és modcsomagok a telepítéseidhez",
+      "forYouModsHint": "A játékverziódhoz és modbetöltődhöz illő modok, shaderek és modcsomagok.",
+      "forYouServers": "Szerverek a verziódhoz",
+      "forYouServersHint": "A kiválasztott telepítéseddel kompatibilis, aktív szerverek a szerverlistából.",
+      "forYouChannels": "Csatornáid és streamjeid",
+      "forYouChannelsHint": "Új videók és élő adások a kedvenc és hozzáadott YouTube- és Twitch-csatornáidról.",
+      "forYouTip": "A nap tippje",
+      "forYouTipHint": "Naponta egy rövid tipp a Launcher funkcióiról és billentyűparancsairól.",
+      "videoLanguagesTitle": "Videók és streamek nyelve",
+      "videoLanguagesHint": "Válassz egy vagy több nyelvet (legfeljebb {max, number} lehet), vagy használd a felület nyelvét.",
+      "videoLangInterface": "Felület nyelve ({language})",
+      "videoLangCustom": "Kiválasztott nyelvek ({count, number})",
+      "videoLangSearch": "Keresés {count, number} nyelv között",
+      "videoLangEmpty": "Nincs kiválasztott nyelv – a felület nyelvét használjuk ({language}).",
+      "videoLangLimit": "Elérted a felső határt: {max, number} nyelv. Új nyelv hozzáadásához távolíts el egyet.",
+      "videoLangRemove": "{name} eltávolítása",
+      "videoLangInterfaceNote": "A videók és streamek nyelve automatikusan a felület nyelvéhez igazodik ({language})."
     },
     "privacy": {
       "stats": "Névtelen statisztika",
@@ -4120,7 +4191,8 @@
         "before_mods": "Modfrissítés előtt",
         "before_nick_move": "Másik játékosnévre költözés előtt",
         "before_phone_world": "Világ hozzáadása előtt telefonról",
-        "before_sync": "Világ hozzáadása előtt másik eszközről"
+        "before_sync": "Világ hozzáadása előtt másik eszközről",
+        "before_handoff": "Hosztolás átadása előtt"
       },
       "size": "{files, plural, one {# fájl} other {# fájl}} · {total} · {added} új",
       "restore": "Visszaállítás",
@@ -4505,7 +4577,30 @@
         "reviewTableChange": "Változás",
         "reviewEnglish": "Az áttekintésünk egyelőre angolul olvasható.",
         "reviewContents": "Tartalom",
-        "reviewThingsPlain": "a szürke sorok a modok nélküli játékot mutatják, összehasonlításként"
+        "reviewThingsPlain": "a szürke sorok a modok nélküli játékot mutatják, összehasonlításként",
+        "phoneFail": "Telefonon nem indult el",
+        "phoneFailPartial": "Gondok egyes telefonokon",
+        "phoneFailCheck": "{day}: {game}, {loader} {loaderVersion}, {phones, plural, one {# telefonból} other {# telefonból}} {failed} esetén nem indult el ({reason})",
+        "phoneFailHere": "Ez a verzió nem indult el a teszttelefonjainkon ({reason}). Ettől még megpróbálhatod telepíteni, vagy választhatsz másik verziót.",
+        "phoneFailPartialHere": "Ez a verzió néhány teszttelefonon nem indult el ({reason}), és lehet, hogy ezen az eszközön sem fog működni.",
+        "phoneFailReasons": {
+          "glibc": "asztali Linuxhoz készült programkönyvtár",
+          "unsatisfied_link": "nem kompatibilis natív programkönyvtár",
+          "gl_unsupported": "nem támogatott grafikus API",
+          "mixin_crash": "mixinbetöltési hiba",
+          "oom": "elfogyott a memória",
+          "native_crash": "natív kód összeomlása",
+          "timeout": "elakadt indításkor",
+          "other": "összeomlás indításkor"
+        },
+        "phoneRisk": "Telefonon nem biztos, hogy működik",
+        "phoneRiskFact": "Telefonon nem biztos, hogy elindul. Ezt használja: {reasons}.",
+        "phoneRiskHint": "Automatikus fájlellenőrzés észlelte; telefonon még nem teszteltük.",
+        "phoneRiskHere": "Ez a verzió számítógépes funkciókat használ ({reasons}), ezért ezen a telefonon nem biztos, hogy működik. Telefonon még nem teszteltük.",
+        "phoneRiskReasons": {
+          "vulkan_only": "Vulkan-megjelenítő",
+          "desktop_gui": "számítógépes ablakok"
+        }
       },
       "add": {
         "title": "{title} hozzáadása: {name}",
@@ -5612,7 +5707,12 @@
         "keptHint": "A világ ezen a számítógépen van mentve. A barátaid addig csatlakozhatnak, amíg ez a Launcher nyitva tartja a világot.",
         "moreSettings": "További beállítások",
         "modsNote": "A világ ennek a telepítésnek a modjait és azok beállításait használja.",
-        "specialNote": "A különleges verziók szokatlan Minecraft-kiadások, például az április elsejei változatok. A barátaidnak is pontosan ugyanaz a verzió kell."
+        "specialNote": "A különleges verziók szokatlan Minecraft-kiadások, például az április elsejei változatok. A barátaidnak is pontosan ugyanaz a verzió kell.",
+        "maxPlayersHigh": "Több mint 10 játékos jelentősen megterheli a számítógépe processzorát és memóriáját.",
+        "viewDistance": "Látótávolság",
+        "simulationDistance": "Szimulációs távolság",
+        "chunks": "{count, plural, one {# chunk} other {# chunk}}",
+        "allowFlight": "Repülés engedélyezése (modokkal ajánlott)"
       },
       "code": {
         "label": "Meghívókód vagy -link",
@@ -5657,7 +5757,10 @@
         "solo_guest_stayed": "A listáról eltávolított egyik barátod még a világban van, ezért a világ bezárult a barátaid előtt.",
         "solo_host_nick": "A barátok csak olyan játékoshoz csatlakozhatnak, akinek a játékosneve 3–16 karakterből áll, és csak angol betűket, számokat vagy aláhúzásjeleket tartalmaz.",
         "solo_phone_weak": "Ez a telefon túl lassú ahhoz, hogy világot futtasson a barátaidnak.",
-        "wake_failed": "A világ nem nyílt meg. Úgy tűnik, a tulajdonos számítógépe ki van kapcsolva vagy foglalt. Próbáld újra később."
+        "wake_failed": "A világ nem nyílt meg. Úgy tűnik, a tulajdonos számítógépe ki van kapcsolva vagy foglalt. Próbáld újra később.",
+        "solo_harmful_mods": "A telepítésben néhány mod le van tiltva, mert kártékony.",
+        "handoff_active": "A világ átadása egy másik tagnak folyamatban van. Várja meg, amíg befejeződik, vagy szakítsa meg.",
+        "hosting_active": "A világ most meg van nyitva. Zárja be, mielőtt átadja a futtatását."
       },
       "import": {
         "open": "Világ importálása",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "Szoba törölve",
         "deletedKept": "A világ a Törölt világok mappába lett mentve, ebbe a fájlba: {file}. Ha újra játszani szeretnél benne, csomagold ki a világ mappáját bármelyik telepítés saves mappájába, majd importáld a világot.",
         "openDeleted": "Mappa megnyitása",
-        "done": "Kész"
+        "done": "Kész",
+        "handoffTitle": "Üzemeltetés átadása",
+        "handoffHint": "A világ mentése és az üzemeltetői jogok átkerülnek egy másik, számítógépen játszó taghoz. Te kezelőként a szobában maradsz, és a gépeden lévő biztonsági mentés is megmarad.",
+        "handoffAction": "Átadás",
+        "handoffClose": "Előbb zárd be a világot.",
+        "handoffBusy": "Már folyamatban van az üzemeltetés átadása."
       },
       "activity": {
         "title": "Újdonságok",
@@ -5980,18 +6088,65 @@
         "offHint": "A mod ki van kapcsolva a Beállításokban. Ha bekapcsolod, a játék következő indításától működik.",
         "turnedOn": "A Launcher modja bekapcsolva. Indítsd újra a játékot a barátaid meghívásához.",
         "turnOn": "Bekapcsolás",
-        "modsTitle": "Ezeket a modokat a barátaid nem tudják telepíteni",
-        "modsHint": "Ezek a modok nincsenek benne a Launcher katalógusában. Add hozzá őket linkkel a Modok lapon, vagy távolítsd el őket a telepítésből.",
+        "modsTitle": "Ezek a modok nem települnek automatikusan a barátaidnál",
+        "modsHint": "Ezek a modok nincsenek benne a Launcher katalógusában. Add hozzá őket linkkel a Modok lapon, távolítsd el őket a telepítésből, vagy nyisd meg így a világot, ha a barátaidnál már telepítve vannak ugyanezek a modok.",
         "showFiles": "Fájlok mutatása",
         "tag": "Egyjátékos világ",
         "openWhile": "Nyitva, amíg {owner} játszik",
         "hostLeft": "A házigazda kilépett a világból.",
         "phoneLimit": "Egyszerre legfeljebb {count, plural, one {# barát} other {# barát}} csatlakozhat: a telefon a világot és a játékodat is futtatja, ezért jobban melegszik és gyorsabban merül.",
         "phoneWeakTitle": "Ez a telefon nem bírja a közös világ futtatását",
-        "phoneWeakHint": "A szerver és a játék együtt túl lassan fut ezen a telefonon. A barátaid viszont meghívhatnak a saját világukba."
+        "phoneWeakHint": "A szerver és a játék együtt túl lassan fut ezen a telefonon. A barátaid viszont meghívhatnak a saját világukba.",
+        "harmfulTitle": "Ezek a modok kártékonyság miatt le vannak tiltva",
+        "harmfulHint": "Távolítsd el őket a telepítésből, mielőtt megnyitod a világot a barátaidnak.",
+        "openAnyway": "Megnyitás mégis"
       },
       "openCount": "Nyitva · {online} / {max}",
-      "playingCount": "{online} / {max}"
+      "playingCount": "{online} / {max}",
+      "unban": "Kitiltás feloldása",
+      "unbanConfirm": "Feloldod {nick} játékos kitiltását? Új meghívóval ismét beléphet.",
+      "customMods": {
+        "title": "Ez a világ külső modokat használ",
+        "hint": "Válassz egy olyan Minecraft {version} telepítést, amelyben már ugyanazok a modok vannak, mint a házigazdánál.",
+        "pick": "Indítandó telepítés",
+        "none": "Még nincs kész Minecraft {version} telepítésed. Előbb hozz létre egyet a házigazda modjaival."
+      },
+      "handoff": {
+        "title": "Hosztolás átadása",
+        "intro": "Válassza ki, hogy a szoba melyik tagja futtassa a világot a saját számítógépén.",
+        "memberLabel": "Új házigazda",
+        "noMembers": "Előbb hívjon meg legalább egy barátot a szobába.",
+        "details": "A Launcher először biztonsági mentést készít a világról, majd közvetlenül elküldi a mentést, a szerver beállításait és a modokat az új házigazdának. Ön a szoba kezelője lesz, az új házigazdának pedig el kell fogadnia a Minecraft végfelhasználói licencszerződését (EULA), mielőtt megnyitja a világot. Ne zárja be a Feneket, amíg az átadás be nem fejeződik.",
+        "stopFirst": "A világ jelenleg nyitva van. Az átadás elindításakor előbb minden játékos számára bezárul.",
+        "start": "Átadás indítása",
+        "stopAndStart": "Világ bezárása és átadása",
+        "starting": "Előkészítés…",
+        "betterAction": "Átadás neki: {nick}",
+        "sourceTitle": "Hosztolás átadása neki: {nick}",
+        "sourceTitleUnknown": "Hosztolás átadása",
+        "targetTitle": "{nick} átadná Önnek a hosztolást",
+        "targetTitleUnknown": "Világ hosztolásának átvétele",
+        "offerMeta": "{size} · {files, plural, one {# fájl} other {# fájl}}",
+        "offerHint": "Fogadja el az átadást ezen a számítógépen a világ letöltéséhez és a házigazda szerepének átvételéhez. Az első megnyitás előtt el kell fogadnia a Minecraft végfelhasználói licencszerződését (EULA). Ne zárja be a Feneket, amíg az átadás be nem fejeződik.",
+        "phoneOnly": "Nyissa meg a Feneket egy számítógépen a világ átvételéhez és futtatásához.",
+        "accept": "Elfogadás és letöltés",
+        "accepting": "Elfogadás…",
+        "decline": "Elutasítás",
+        "progress": "{done} / {total} · {files, number} / {totalFiles, number}",
+        "doneSource": "A hosztolás átadása kész. Ön mostantól a szoba kezelője. A helyi biztonsági mentés megmaradt.",
+        "doneTarget": "Mostantól Ön a világ házigazdája. Fogadja el a Minecraft végfelhasználói licencszerződését (EULA), és nyissa meg a világot, amikor készen áll.",
+        "failed": "Az átadás nem fejeződött be. A világ az eddigi tulajdonosnál maradt.",
+        "expired": "Az átadási ajánlat lejárt, mielőtt elfogadták volna.",
+        "phases": {
+          "preparing": "A világ biztonsági mentése és az átadás előkészítése…",
+          "waiting": "Várakozás arra, hogy az új házigazda elfogadja az átadást a számítógépén…",
+          "sending": "A világ fájljainak küldése…",
+          "receiving": "A világ fájljainak letöltése és ellenőrzése…",
+          "committing": "A szoba tulajdonjogának átadása…",
+          "done": "Az átadás kész.",
+          "failed": "Az átadás sikertelen."
+        }
+      }
     },
     "advancements": {
       "title": "Előrelépések",
@@ -6356,7 +6511,9 @@
         "timelineReview": "Moderátori ellenőrzés",
         "timelineReviewNote": "Általában egy napon belül",
         "timelineLive": "A szerverlistában",
-        "timelineLiveNote": "A játékosok megtalálják a szervert a szerverlistában"
+        "timelineLiveNote": "A játékosok megtalálják a szervert a szerverlistában",
+        "addLang": "Nyelv hozzáadása",
+        "done": "Kész"
       },
       "mine": {
         "title": "Szervereim",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "Erről visszaszerezheti a fiókját, ha elfelejti a jelszavát",
       "signOutShared": "Iskolai vagy közös",
       "signOutSharedPhone": "Más telefonja",
-      "signOutSharedHint": "Elfelejtjük az eszközt, így innen senki sem szerezheti vissza a fiókját"
+      "signOutSharedHint": "Elfelejtjük az eszközt, így innen senki sem szerezheti vissza a fiókját",
+      "totp": "Kétfaktoros hitelesítés",
+      "totpOff": "Kikapcsolva",
+      "totpOn": "Bekapcsolva · {count, plural, one {# tartalék kód maradt} other {# tartalék kód maradt}}",
+      "passkeys": "Hozzáférési kulcsok",
+      "passkeysNone": "Nincs",
+      "passkeysCount": "{count, plural, one {# hozzáférési kulcs} other {# hozzáférési kulcs}}",
+      "google": "Google",
+      "googleOff": "Nincs összekapcsolva",
+      "setUp": "Bekapcsolás",
+      "manage": "Beállítás",
+      "connect": "Összekapcsolás",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "Ne jelenjen meg újra"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "Nem sikerült csatlakozni a felhőhöz: a bejelentkezést elutasították.",
     "The cloud didn’t finish signing you in.": "Nem fejeződött be a bejelentkezés a felhőbe.",
     "This build of the launcher can’t connect this cloud.": "A Launcher ezen kiadása nem tud csatlakozni ehhez a felhőhöz.",
-    "Sync doesn’t know this world.": "A szinkronizálás nem ismeri ezt a világot."
+    "Sync doesn’t know this world.": "A szinkronizálás nem ismeri ezt a világot.",
+    "Video languages must be up to 8 unique known language tags.": "Legfeljebb 8 különböző, ismert nyelvet választhatsz a videóhoz.",
+    "A world’s view distance must be between 4 and 16 chunks.": "A világ látótávolságának 4 és 16 chunk között kell lennie.",
+    "Choose one of your installations with the host’s mods to join this world.": "A csatlakozáshoz válassz olyan saját telepítést, amelyben megvannak a világ gazdájának modjai.",
+    "Choose one of your own installations.": "Válassz egyet a saját telepítéseid közül.",
+    "Finish installing that installation before playing.": "Indítás előtt fejezze be ennek a telepítésnek a letöltését.",
+    "Simulation distance must be between 4 and 12 chunks.": "A szimulációs távolságnak 4 és 12 chunk között kell lennie.",
+    "That installation uses a different Minecraft version than the world.": "A telepítés és a világ Minecraft-verziója eltér.",
+    "A downloaded world file is incomplete.": "A világ egyik letöltött fájlja hiányos.",
+    "A downloaded world file is missing.": "A világ egyik letöltött fájlja hiányzik.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "Nem sikerült csatlakozni a jelenlegi házigazdához. Győződjön meg róla, hogy mindkét Launcher meg van nyitva.",
+    "Couldn’t prepare the list of files for handing off the world.": "Nem sikerült előkészíteni a világ átadásához szükséges fájlok listáját.",
+    "Couldn’t save the world files on this computer.": "Nem sikerült menteni a világ fájljait erre a számítógépre.",
+    "Couldn’t save the world.": "Nem sikerült menteni a világot.",
+    "Host handoff isn’t available on a phone.": "Telefonon nem adható át a házigazda szerepe.",
+    "Invalid host handoff endpoint.": "Érvénytelen cím a kiszolgálás átadásához.",
+    "Only worlds hosted by the launcher can be handed off.": "Csak a Launcheren keresztül indított világok üzemeltetését adhatod át.",
+    "Reading the world folder": "A világ mappájának beolvasása",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "A világ átadása közben megszakadt a kapcsolat a házigazdával. A folytatáshoz kattints újra az „Elfogadás és letöltés” gombra.",
+    "The current host didn’t recognize this transfer.": "A jelenlegi házigazda nem ismerte fel ezt az átadást.",
+    "The current host refused the world handoff.": "A jelenlegi házigazda elutasította a világ átadását.",
+    "The transferred world files failed verification.": "Az átadott világ fájljainak épségellenőrzése sikertelen.",
+    "The world handoff contains an invalid file entry.": "A világ átadása érvénytelen fájlbejegyzést tartalmaz.",
+    "The world handoff manifest does not match what the room promised.": "Az átadás fájllistája nem egyezik meg a szoba által megadottal.",
+    "The world handoff size does not match its files.": "A világ átadásához megadott méret nem egyezik meg a fájlok méretével.",
+    "The world handoff was cancelled.": "A világ átadása megszakítva.",
+    "This world handoff uses an unsupported format.": "A világ átadása nem támogatott formátumot használ."
   }
 }

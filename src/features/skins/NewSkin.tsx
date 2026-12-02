@@ -150,6 +150,10 @@ export function NewSkin({
     <Screen
       title={skin ? t.titleSkin : t.titleCape}
       headingRef={headingRef}
+      onBack={() => {
+        if (busy) return false;
+        onCancel();
+      }}
       back={
         <button
           type="button"
@@ -339,7 +343,7 @@ export function NewSkin({
           </div>
 
           {blocked === null ? (
-            <Notice tone="info">
+            <Notice tone="info" dismissKey="skins.uploadCheck">
               {uploadsLine(uploads)} {n.serverCheck}
             </Notice>
           ) : (

@@ -439,7 +439,9 @@ function settingsTopics(): Record<SettingsSection, string[]> {
     language: [s.languages.title, s.gameSettings.gameLanguage],
     feed: [
       feed.showTitle,
-      feed.videoLanguage,
+      feed.startTab,
+      feed.videoLanguagesTitle,
+      feed.forYouTitle,
       feed.channels,
       feed.streamers,
       feed.hidden,

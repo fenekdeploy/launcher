@@ -40,7 +40,7 @@ export default defineConfig({
     port: devPort,
     strictPort: true,
     host: host ?? 'localhost',
-    hmr: host ? { protocol: 'ws', host, port: devPort + 1 } : undefined,
+    ws: host ? { protocol: 'ws', host, port: devPort + 1 } : undefined,
     watch: {
       // The Rust side has its own watcher in `tauri dev`.
       ignored: ['**/src-tauri/**'],

@@ -10,10 +10,20 @@ import styles from './Personal.module.css';
  * The tip of the day as a card of the mosaic (a card, not a line
  * over the filters). Hide puts away this tip; the next day's tip comes back.
  */
-export function tipCell(tip: string | null, onHide: () => void): ReactNode[] {
+export function tipCell(
+  tip: string | null,
+  onHide: () => void,
+  onTurnOff?: { label: string; run: () => void },
+): ReactNode[] {
   if (tip === null) return [];
   const t = strings.feed;
   const menu: MenuItem[] = [{ kind: 'item', key: 'hide', label: t.tipHide, onSelect: onHide }];
+  if (onTurnOff !== undefined) {
+    menu.push(
+      { kind: 'separator', key: 's' },
+      { kind: 'item', key: 'off', label: onTurnOff.label, onSelect: onTurnOff.run },
+    );
+  }
   return [
     <Cell key="tip">
       <PersonalFrame

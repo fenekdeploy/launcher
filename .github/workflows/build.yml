@@ -1,7 +1,7 @@
 name: Build
 
 # Builds every package of a version from its tag, here, on GitHub's own machines: Linux
-# (.deb, AppImage), Windows x64 and ARM (the installer and the updater's package), Mac
+# (.deb, .rpm, AppImage), Windows x64 and ARM (the installer and the updater's package), Mac
 # Apple silicon and Intel (DMG and the updater's bundle) and the phone's APK. GitHub
 # attests each file (who built it, from which commit, with which workflow), and the
 # files go into the release of the tag. No key is here: the Windows and Linux files are
@@ -66,9 +66,15 @@ jobs:
           fi
 
   linux:
-    name: Linux x64
+    name: ${{ matrix.name }}
     needs: release
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x64, os: ubuntu-24.04 }
+          - { name: linux-arm64, os: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     permissions:
       contents: write
@@ -88,7 +94,7 @@ jobs:
         run: build/settings.sh
       # In the Debian 12 image of build/debian12, the oldest qualified glibc and
       # WebKitGTK: packages built there also run on newer systems.
-      - name: Build .deb and AppImage
+      - name: Build .deb, .rpm and AppImage
         env:
           CARGO_PROFILE_RELEASE_DEBUG: line-tables-only
           CARGO_PROFILE_RELEASE_STRIP: none
@@ -100,7 +106,7 @@ jobs:
           build/appimage-tools.sh "$RUNNER_TEMP/.home-debian12/.cache/tauri"
           build/debian12/run.sh sh -c 'npm ci && build/linux.sh dist-packages'
       - name: Name the files
-        run: build/release-files.sh linux-x64 dist-packages dist-symbols
+        run: build/release-files.sh ${{ matrix.name }} dist-packages dist-symbols
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: dist-packages/*

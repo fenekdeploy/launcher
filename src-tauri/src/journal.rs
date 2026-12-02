@@ -400,7 +400,7 @@ pub fn current_language() -> String {
 /// Starts the session in `logs_dir`: records an unclean end of the last one,
 /// marks this one as running and lets the panic hook write there.
 pub fn begin(logs_dir: &Path, version: &str) -> Option<Failure> {
-    let (unclean, session, last) = begin_session(logs_dir, version);
+    let (mut unclean, session, last) = begin_session(logs_dir, version);
     if let Some(early) = early_dir() {
         adopt(&early, logs_dir);
     }
@@ -410,26 +410,49 @@ pub fn begin(logs_dir: &Path, version: &str) -> Option<Failure> {
         session: Some(Mutex::new(session)),
         frontend: Mutex::new(Vec::new()),
     });
-    // The system's own record of that end, looked for out of the way of the start.
-    if let (Some(failure), Some(last)) = (&unclean, last)
+    // The system's own record of that end. On Android, querying ApplicationExitInfo is
+    // a fast local Binder call and apps routinely exit in the background without a close
+    // event, so resolve it synchronously here and surface a banner only when Android
+    // explicitly reports a crash, ANR or resource kill. On desktop (Windows wevtutil /
+    // macOS .ips), keep the lookup off the startup path.
+    if let (Some(failure), Some(last)) = (&mut unclean, last)
         && failure.kind == FailureKind::UncleanExit
-        && !failure.quiet
     {
-        let logs = logs_dir.to_path_buf();
-        let id = failure.id.clone();
-        let _ = std::thread::Builder::new()
-            .name("journal-system-record".into())
-            .spawn(move || {
-                if let Some(found) = system::record_of(last.pid, last.started_at) {
-                    let _ = update(&logs, &id, |f| {
-                        f.system = Some(found.text);
-                        if found.cause.is_some() {
-                            f.cause = found.cause;
-                        }
-                        f.quiet |= found.quiet;
-                    });
+        #[cfg(target_os = "android")]
+        if (!failure.quiet || failure.cause.as_deref() == Some("ended"))
+            && let Some(found) = system::record_of(last.pid, last.started_at)
+        {
+            failure.system = Some(found.text.clone());
+            if let Some(cause) = &found.cause {
+                failure.cause = Some(cause.clone());
+            }
+            failure.quiet = found.quiet;
+            let _ = update(logs_dir, &failure.id, |f| {
+                f.system = Some(found.text);
+                if found.cause.is_some() {
+                    f.cause = found.cause;
                 }
+                f.quiet = found.quiet;
             });
+        }
+        #[cfg(not(target_os = "android"))]
+        if !failure.quiet {
+            let logs = logs_dir.to_path_buf();
+            let id = failure.id.clone();
+            let _ = std::thread::Builder::new()
+                .name("journal-system-record".into())
+                .spawn(move || {
+                    if let Some(found) = system::record_of(last.pid, last.started_at) {
+                        let _ = update(&logs, &id, |f| {
+                            f.system = Some(found.text);
+                            if found.cause.is_some() {
+                                f.cause = found.cause;
+                            }
+                            f.quiet |= found.quiet;
+                        });
+                    }
+                });
+        }
     }
     unclean
 }
@@ -517,7 +540,9 @@ fn unclean_record(logs_dir: &Path, last: &Session, booted: Option<DateTime<Utc>>
         ),
     );
     failure.cause = Some(cause.to_owned());
-    failure.quiet = restarted;
+    // On Android there is no window close button, so OS kills in the background or during
+    // APK updates are normal; stay quiet unless LauncherExit reports a real crash or ANR.
+    failure.quiet = restarted || cfg!(target_os = "android");
     failure.log_tail = tail(&logs_dir.join(LOG_FILE), TAIL_LINES);
     let _ = record(logs_dir, &failure);
     failure

@@ -669,6 +669,42 @@
         "hide": "Yashirish",
         "site": "{domain} brauzeringizda ochiladi",
         "video": "Videoni ko‘rish"
+      },
+      "forYou": {
+        "configure": "“Siz uchun”ni sozlash",
+        "hide": "Yashirish",
+        "resumeTitle": "Öyinni davom ettirish",
+        "resumeLine": "Oxirgi o‘ynagan öyin nusxalaringiz",
+        "resumePlay": "O‘ynash",
+        "resumeMods": "Modlar",
+        "resumeAll": "Barcha öyin nusxalari",
+        "resumeTurnOff": "Oxirgi öyin nusxalarini ko‘rsatmaslik",
+        "modsTitle": "{loader} {version} uchun modlar",
+        "modsLine": "“{name}” uchun tanlangan",
+        "packsTitle": "Mashhur mod töplamlari",
+        "packsLine": "O‘rnatib, darhol o‘ynashga tayyor",
+        "modsOpen": "Ochish",
+        "modsMore": "{version} uchun yana",
+        "modsCatalog": "Modlar katalogini ochish",
+        "modsTurnOff": "Mod tavsiyalarini ko‘rsatmaslik",
+        "serversTitle": "{version} uchun serverlar",
+        "serversLine": "“{name}” bilan kirish mumkin",
+        "serversAllTitle": "Faol serverlar",
+        "serversAllLine": "Hozir o‘yinchilar onlayn",
+        "serversOpen": "Ochish",
+        "serversMore": "Barcha serverlar",
+        "serversTurnOff": "“Siz uchun”da serverlarni ko‘rsatmaslik",
+        "recentShotsTitle": "So‘nggi skrinşotlar: {count, number}",
+        "recentShotsLine": "Oxirgi 14 kun ichida",
+        "recentShotsOpen": "Skrinşotlarni ochish",
+        "channelsEmptyTitle": "YouTube va Twitch kanallaringiz",
+        "channelsEmptyLine": "Sevimli ijodkorlaringizni qo‘shing yoki lentada kanallarni ★ bilan belgilang — ularning yangi videolari va jonli efirlari shu yerda ko‘rinadi.",
+        "channelsOpenSettings": "Kanallarni sozlash",
+        "channelsTurnOff": "“Siz uchun”da kanallaringizni ko‘rsatmaslik",
+        "newVersionTitle": "Minecraft {version} chiqdi",
+        "newVersionLine": "Hozirgi öyin nusxalaringizdan yangiroq",
+        "newVersionInstall": "O‘rnatish",
+        "tipTurnOff": "Kun maslahatlarini ko‘rsatmaslik"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "Akkaunt yaratiş",
       "launcherWaiting": "Oçilgan oynada kirişni yakunlang.",
       "launcherNick": "Nik",
-      "launcherEmailConfirmed": "Email tasdiqlangan",
       "launcherEmailNotConfirmed": "Email hali tasdiqlanmagan",
       "launcherResend": "Xatni qayta yuboriş",
       "launcherResent": "Yangi xat yubordik.",
@@ -782,9 +817,6 @@
       "defaultNote": "Öyinçisi alohida tanlanmagan öyin nusxalari belgilangan öyinçi nomidan işga tuşadi. Hozir bu — {name}.",
       "defaultNoneNote": "Heç kim belgilanmagan. Öyinçisi alohida tanlanmagan öyin nusxalari biror öyinçini belgilamaguningizça işga tuşmaydi.",
       "rowActions": "Boşqa amallar: {name}",
-      "checkAccess": "Ruxsatni tekşiriş",
-      "checkAccessHint": "Öynaş huquqi baribir har safar öyin işga tuşirilganda tekşiriladi",
-      "accountSkinHint": "Microsoft akkaunti qiyofasi Minecraft saytida özgartiriladi",
       "removeFromLauncher": "Launcherdan olib taşlaş",
       "removeName": "Ismni olib taşlaş",
       "removeQuestion": "{name} Launcherdan olib taşlansinmi?",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft akkauntingizga buni bajarishga ruxsat bermadi. Agar bu bolalar akkaunti bo‘lsa, kattalardan oila sozlamalarida bunga ruxsat berishni so‘rang.",
           "server": "Minecraft xizmatlarida muammo bor. Keyinroq urinib ko‘ring."
         }
-      }
+      },
+      "changeSkin": "Qiyofani o‘zgartirish"
     },
     "phoneSignIn": {
       "title": "Telefondan kirish",
@@ -2933,6 +2966,11 @@
         "seen": "Tushunarli",
         "off": "O‘chirish",
         "on": "Bu öyin nusxasi uchun yoqilgan: o‘yinni ishdan chiqaradigan jonzot, blok yoki buyum endi o‘yinni yopib yuborish o‘rniga joyida qotib qoladi. Mod tuzatilgach yoki olib tashlangach, buni o‘chiring."
+      },
+      "phoneModNative": {
+        "title": "Mod Android bilan mos emas",
+        "cause": "{modId, select, none {Bir mod} other {{modId} modi}} Linux kompyuterlari uchun kutubxonani yuklashga urindi ({module}, unga {library} kerak), ammo Android’da bu kutubxona yo‘q.",
+        "fix": "Bu modni o‘chiring yoki olib tashlang — uni Android’da ishlaydigan qilish faqat muallifining qo‘lidan keladi."
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "hiddenChannels": "Körsatilmaydi",
       "hiddenChannelsHint": "Bu kanallarning video va strimlari lentada körinmaydi.",
       "noMarks": "Hozirça böş.",
-      "removeMark": "{name} kanalini olib taşlaş"
+      "removeMark": "{name} kanalini olib taşlaş",
+      "startTab": "Lentaning asosiy varaqasi",
+      "startTabHint": "«Lenta»ga har kirganingizda oçiladi. Tanlangan varaqa yaşirilgan bölsa, «Barchasi» oçiladi.",
+      "startTabs": {
+        "all": "Barchasi",
+        "mine": "Siz uçun",
+        "versions": "Versiyalar",
+        "news": "Yangiliklar",
+        "videos": "Videolar",
+        "shorts": "Shorts",
+        "streams": "Strimlar",
+        "last": "Oxirgi oçilgan"
+      },
+      "forYouTitle": "«Siz uçun» varaqasi",
+      "forYouHint": "«Siz uçun» varaqasida qaysi şaxsiy kartoçkalar körsatilişini tanlang. Istalgan kartoçkani ⋯ menyusi orqali ham yaşiriş mumkin.",
+      "forYouResume": "Öyinni davom ettiriş",
+      "forYouResumeHint": "Oxirgi öynagan 1–2 ta öyin nusxangizni tez işga tuşiriş va öynalgan vaqtni köriş.",
+      "forYouMods": "Öyin nusxalaringiz uçun mod va mod töplamlari",
+      "forYouModsHint": "Öyin versiyangiz va mod yuklagičingizga mos modlar, şeyderlar va mod töplamlari.",
+      "forYouServers": "Versiyangizga mos serverlar",
+      "forYouServersHint": "Katalogdan tanlangan öyin nusxangizga mos faol serverlar.",
+      "forYouChannels": "Kanallaringiz va strimlar",
+      "forYouChannelsHint": "Sevimli va özingiz qöşgan YouTube hamda Twitch kanallaridan yangi videolar va jonli efirlar.",
+      "forYouTip": "Kun maslahati",
+      "forYouTipHint": "Har kuni Launcher imkoniyatlari va tezkor tugmalar haqida qisqa maslahat.",
+      "videoLanguagesTitle": "Video va strimlar tillari",
+      "videoLanguagesHint": "Bir yoki bir neçta tilni tanlang (köpi bilan {max, number} ta) yoki interfeys tilini qoldiring.",
+      "videoLangInterface": "Interfeys tili ({language})",
+      "videoLangCustom": "Tanlangan tillar ({count, number})",
+      "videoLangSearch": "{count, number} ta til orasidan qidiriş",
+      "videoLangEmpty": "Til tanlanmagan — interfeys tili ({language}) işlatiladi.",
+      "videoLangLimit": "Eng köpi {max, number} ta til tanlandi. Boshqasini qöşiş uçun bittasini olib taşlang.",
+      "videoLangRemove": "{name} tilini olib taşlaş",
+      "videoLangInterfaceNote": "Video va strimlar interfeys tiliga ({language}) mos ravişda avtomatik tanlanadi."
     },
     "storage": {
       "issuesTitle": "Xotira haqida eslatmalar"
@@ -4062,7 +4133,8 @@
         "before_mods": "Modlarni yangilaşdan oldin",
         "before_nick_move": "Boshqa nikka köçirişdan oldin",
         "before_phone_world": "Telefondan olam olişdan oldin",
-        "before_sync": "Boşqa qurilmadan olam olişdan oldin"
+        "before_sync": "Boşqa qurilmadan olam olişdan oldin",
+        "before_handoff": "Xostingni topshirishdan oldin"
       },
       "size": "{files, plural, one {# ta fayl} other {# ta fayl}} · {total} · yangi: {added}",
       "restore": "Tiklaş",
@@ -4447,7 +4519,30 @@
         "reviewTableChange": "Farq",
         "reviewEnglish": "Şarhimiz hozirça ingliz tilida.",
         "reviewContents": "Mundarija",
-        "reviewThingsPlain": "kulrang qatorlarda taqqoslaş uçun modsiz öyin körsatilgan"
+        "reviewThingsPlain": "kulrang qatorlarda taqqoslaş uçun modsiz öyin körsatilgan",
+        "phoneFail": "Telefonda ishga tushmadi",
+        "phoneFailPartial": "Ayrim telefonlarda muammo bor",
+        "phoneFailCheck": "{day}: {game}, {loader} {loaderVersion}, {phones, plural, one {# ta telefondan} other {# ta telefondan}} {failed} tasida ishga tushmadi ({reason})",
+        "phoneFailHere": "Bu versiya sinov telefonlarimizda ishga tushmadi ({reason}). Baribir uni o‘rnatib ko‘rishingiz yoki boshqa versiyani tanlashingiz mumkin.",
+        "phoneFailPartialHere": "Bu versiya ayrim sinov telefonlarimizda ishga tushmadi ({reason}) va bu qurilmada ham ishlamasligi mumkin.",
+        "phoneFailReasons": {
+          "glibc": "kompyuterdagi Linux uchun kutubxona",
+          "unsatisfied_link": "qurilmaga mos kelmaydigan nativ kutubxona",
+          "gl_unsupported": "grafika qo‘llab-quvvatlanmaydi",
+          "mixin_crash": "miksinlarni yuklashda xato",
+          "oom": "xotira yetishmadi",
+          "native_crash": "nativ kodda nosozlik",
+          "timeout": "ishga tushayotganda qotib qoldi",
+          "other": "ishga tushayotganda ishdan chiqdi"
+        },
+        "phoneRisk": "Telefonda ishlamasligi mumkin",
+        "phoneRiskFact": "Telefonda ishga tushmasligi mumkin: {reasons} ishlatiladi.",
+        "phoneRiskHint": "Faylni avtomatik tekshirishda aniqlandi; telefonda hali tekshirilmagan.",
+        "phoneRiskHere": "Bu versiya kompyuterga xos funksiyalardan ({reasons}) foydalanadi va bu telefonda ishlamasligi mumkin. U telefonda hali tekshirilmagan.",
+        "phoneRiskReasons": {
+          "vulkan_only": "Vulkan rendereri",
+          "desktop_gui": "kompyuter oynalari"
+        }
       },
       "add": {
         "title": "{title} — {name}ga qöşiş",
@@ -5554,7 +5649,12 @@
         "keptHint": "Olam şu kompyuterda saqlanadi. Olam bu Launcher’da oçiq turgan paytda döstlaringiz unga kira oladi.",
         "moreSettings": "Qo‘shimcha sozlamalar",
         "modsNote": "Olam bu o‘yin nusxasidagi modlarni sozlamalari bilan birga ishlatadi.",
-        "specialNote": "Maxsus versiyalar — Minecraft’ning noodatiy nashrlari, masalan, 1-aprel hazili uchun chiqarilganlari. Do‘stlaringga ham aynan shu versiya kerak."
+        "specialNote": "Maxsus versiyalar — Minecraft’ning noodatiy nashrlari, masalan, 1-aprel hazili uchun chiqarilganlari. Do‘stlaringga ham aynan shu versiya kerak.",
+        "maxPlayersHigh": "O‘yinchilar soni 10 tadan oshsa, kompyuteringiz protsessori va xotirasiga tushadigan yuklama ancha ortadi.",
+        "viewDistance": "Ko‘rish masofasi",
+        "simulationDistance": "Simulyatsiya masofasi",
+        "chunks": "{count, plural, one {# ta chank} other {# ta chank}}",
+        "allowFlight": "Uchishga ruxsat berish (modlar bilan tavsiya etiladi)"
       },
       "code": {
         "label": "Taklif kodi yoki havolasi",
@@ -5599,7 +5699,10 @@
         "solo_host_nick": "Do‘stlar faqat niki 3–16 ta lotin harfi, raqam yoki pastki chiziqdan iborat o‘yinchiga qo‘shila oladi.",
         "solo_phone_weak": "Bu telefonning quvvati do‘stlar uchun olamni ishlatib turishga yetmaydi.",
         "wake_failed": "Olam ochilmadi. Egasining kompyuteri o‘chiq yoki band ko‘rinadi. Keyinroq qayta urinib ko‘ring.",
-        "solo_mod_off": "Bu o‘yin nusxasida Launcher modi o‘chirilgan."
+        "solo_mod_off": "Bu o‘yin nusxasida Launcher modi o‘chirilgan.",
+        "solo_harmful_mods": "Bu öyin nusxasidagi ayrim modlar zararli deb topilib, bloklangan.",
+        "handoff_active": "Bu olam hozir boshqa a’zoga o‘tkazilyapti. O‘tkazish tugashini kuting yoki uni bekor qiling.",
+        "hosting_active": "Olam hozir ochiq. Mezbonlikni topshirishdan oldin uni yoping."
       },
       "import": {
         "open": "Olamni import qilish",
@@ -5783,7 +5886,12 @@
         "deletedTitle": "Xona öçirildi",
         "deletedKept": "Olam «Öçirilgan olamlar» jildidagi {file} fayliga saqlandi. Unda yana öynaş uçun arxivdagi olam jildini istalgan öyin nusxasining saves jildiga çiqaring va olamni import qiling.",
         "openDeleted": "Jildni oçiş",
-        "done": "Tayyor"
+        "done": "Tayyor",
+        "handoffTitle": "Xostingni topshirish",
+        "handoffHint": "Olamning saqlangan nusxasi va xost huquqlarini kompyuterda oʻynaydigan boshqa ishtirokchiga oʻtkazish. Siz xonada boshqaruvchi boʻlib qolasiz, kompyuteringizdagi zaxira nusxasi ham saqlanadi.",
+        "handoffAction": "Topshirish",
+        "handoffClose": "Avval olamni yoping.",
+        "handoffBusy": "Xosting allaqachon topshirilmoqda."
       },
       "activity": {
         "title": "Nima yangi",
@@ -5922,18 +6030,65 @@
         "offHint": "Mod Sozlamalarda öçirilgan. Uni yoqsangiz, öyin keyingi safar işga tuşirilganda işlaydi.",
         "turnedOn": "Launcher modi yoqildi. Döstlarni çaqiriş uçun öyinni qayta işga tuşiring.",
         "turnOn": "Yoqiş",
-        "modsTitle": "Döstlar bu modlarni örnata olmaydi",
-        "modsHint": "Bu modlar Launcher katalogida yöq. Ularni «Modlar» varaqasida havola orqali qöşing yoki öyin nusxasidan olib taşlang.",
+        "modsTitle": "Bu modlar do'stlaringizda avtomatik o'rnatilmaydi",
+        "modsHint": "Bu modlar Launcher katalogida yo'q. Ularni «Modlar» varag'ida havola orqali qo'shing, o'yin nusxasidan olib tashlang yoki do'stlaringizda ham shu modlar o'rnatilgan bo'lsa, olamni shundayligicha oching.",
         "showFiles": "Fayllarni körsatiş",
         "tag": "Yakka öyin olami",
         "openWhile": "{owner} öynayotganida oçiq",
         "hostLeft": "Olam egasi olamdan çiqdi.",
         "phoneLimit": "Bir vaqtda {count, plural, one {# tagacha döst} other {# tagacha döst}}: telefon ham olamni, ham öyiningizni işlatadi, şuning uçun köproq qiziydi va quvvati tezroq tugaydi.",
         "phoneWeakHint": "Bu telefonda server va öyin birga juda sekin işlaydi. Buning örniga döstlaringiz sizni öz olamiga çaqirişi mumkin.",
-        "phoneWeakTitle": "Bu telefon döstlar bilan öynaladigan olamni işlatolmaydi"
+        "phoneWeakTitle": "Bu telefon döstlar bilan öynaladigan olamni işlatolmaydi",
+        "harmfulTitle": "Bu modlar zararli sifatida bloklangan",
+        "harmfulHint": "Olamni do'stlaringiz uchun ochishdan oldin bu modlarni o'yin nusxasidan olib tashlang.",
+        "openAnyway": "Baribir ochish"
       },
       "openCount": "Ochiq · {max} tadan {online} tasi",
-      "playingCount": "{max} tadan {online} tasi"
+      "playingCount": "{max} tadan {online} tasi",
+      "unban": "Blokdan chiqarish",
+      "unbanConfirm": "{nick} blokdan chiqarilsinmi? U yangi taklif bilan qayta kira oladi.",
+      "customMods": {
+        "title": "Bu olamda tashqi modlar bor",
+        "hint": "Minecraft {version} o‘yin nusxalaringizdan xona egasiniki bilan bir xil modlar o‘rnatilganini tanlang.",
+        "pick": "Ishga tushiriladigan o‘yin nusxasi",
+        "none": "Sizda hali tayyor Minecraft {version} o‘yin nusxasi yo‘q. Avval xona egasidagi modlar bilan o‘yin nusxasini yarating."
+      },
+      "handoff": {
+        "title": "Xostlikni topshirish",
+        "intro": "Olamni o‘z kompyuterida ishga tushiradigan xona ishtirokchisini tanlang.",
+        "memberLabel": "Yangi xost",
+        "noMembers": "Avval xonaga kamida bitta do‘stingizni taklif qiling.",
+        "details": "Launcher avval olamingizning zaxira nusxasini yaratadi, keyin saqlangan olamni, server sozlamalari va modlarni bevosita yangi xostga yuboradi. Siz xona boshqaruvchisi bo‘lasiz. Yangi xost esa olamni ochishdan oldin Minecraft EULA shartlarini qabul qilishi kerak bo‘ladi. Uzatish tugaguncha Fenek’ni yopmang.",
+        "stopFirst": "Olam hozir ochiq. Topshirish boshlanishidan oldin u barcha o‘yinchilar uchun yopiladi.",
+        "start": "Topshirishni boshlash",
+        "stopAndStart": "Olamni yopib topshirish",
+        "starting": "Tayyorlanmoqda…",
+        "betterAction": "{nick}ga topshirish",
+        "sourceTitle": "Xostlik {nick}ga topshirilmoqda",
+        "sourceTitleUnknown": "Xostlik topshirilmoqda",
+        "targetTitle": "{nick} sizga xostlikni topshirmoqchi",
+        "targetTitleUnknown": "Bu olamning xostligi qabul qilinmoqda",
+        "offerMeta": "{size} · {files, plural, one {# ta fayl} other {# ta fayl}}",
+        "offerHint": "Olamni yuklab olib, uning xosti bo‘lish uchun shu kompyuterda taklifni qabul qiling. Olamni birinchi marta ochishdan oldin Minecraft EULA shartlarini qabul qilishingiz kerak bo‘ladi. Uzatish tugaguncha Fenek’ni yopmang.",
+        "phoneOnly": "Bu olamni qabul qilib, ishga tushirish uchun kompyuterda Fenek’ni oching.",
+        "accept": "Qabul qilib yuklash",
+        "accepting": "Qabul qilinmoqda…",
+        "decline": "Rad etish",
+        "progress": "{total} dan {done} · {totalFiles, number} dan {files, number}",
+        "doneSource": "Xostlik topshirildi. Siz xonada boshqaruvchi bo‘lib qoldingiz. Kompyuteringizdagi zaxira nusxasi saqlandi.",
+        "doneTarget": "Endi bu olamning xosti sizsiz. Minecraft EULA shartlarini qabul qiling va tayyor bo‘lganingizda olamni oching.",
+        "failed": "Topshirish yakunlanmadi. Olam avvalgi egasida qoldi.",
+        "expired": "Topshirish taklifi qabul qilinmasidan muddati tugadi.",
+        "phases": {
+          "preparing": "Olamning zaxira nusxasi yaratilmoqda va uzatishga tayyorlanmoqda…",
+          "waiting": "Yangi xost o‘z kompyuterida taklifni qabul qilishi kutilmoqda…",
+          "sending": "Olam fayllari yuborilmoqda…",
+          "receiving": "Olam fayllari yuklab olinmoqda va tekshirilmoqda…",
+          "committing": "Xona egasining huquqlari topshirilmoqda…",
+          "done": "Topshirish yakunlandi.",
+          "failed": "Topshirish amalga oshmadi."
+        }
+      }
     },
     "advancements": {
       "title": "Yutuqlar",
@@ -6298,7 +6453,9 @@
         "timelineReview": "Moderator tekshiruvi",
         "timelineReviewNote": "Odatda bir kun ichida",
         "timelineLive": "Katalogda",
-        "timelineLiveNote": "O‘yinchilar serverni katalogdan topadi"
+        "timelineLiveNote": "O‘yinchilar serverni katalogdan topadi",
+        "addLang": "Til qo‘shish",
+        "done": "Tayyor"
       },
       "mine": {
         "title": "Serverlarim",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "Parolingizni unutsangiz, bu qurilmadan akkauntingizni tiklay olasiz",
       "signOutShared": "Umumiy yoki maktabniki",
       "signOutSharedPhone": "Birovning telefoni",
-      "signOutSharedHint": "Qurilmani unutamiz: undan hech kim akkauntingizni tiklay olmaydi"
+      "signOutSharedHint": "Qurilmani unutamiz: undan hech kim akkauntingizni tiklay olmaydi",
+      "totp": "Ikki bosqichli himoya",
+      "totpOff": "O‘chirilgan",
+      "totpOn": "Yoqilgan · {count, plural, one {# ta zaxira kod qoldi} other {# ta zaxira kod qoldi}}",
+      "passkeys": "Kirish kalitlari",
+      "passkeysNone": "Yo‘q",
+      "passkeysCount": "{count, plural, one {# ta kalit} other {# ta kalit}}",
+      "google": "Google",
+      "googleOff": "Bog‘lanmagan",
+      "setUp": "Yoqish",
+      "manage": "Sozlash",
+      "connect": "Bog‘lash",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "Boshqa ko‘rsatilmasin"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "Bulutga ulanib bo‘lmadi: kirish rad etildi.",
     "The cloud didn’t finish signing you in.": "Bulutga kirish yakunlanmadi.",
     "This build of the launcher can’t connect this cloud.": "Launcher’ning bu talqini bu bulutni ulay olmaydi.",
-    "Sync doesn’t know this world.": "Sinxronlash bu olamni tanimaydi."
+    "Sync doesn’t know this world.": "Sinxronlash bu olamni tanimaydi.",
+    "Video languages must be up to 8 unique known language tags.": "Video uchun ro‘yxatdagi tillardan 8 tagacha tanlash mumkin. Tillar takrorlanmasligi kerak.",
+    "A world’s view distance must be between 4 and 16 chunks.": "Olamning ko‘rinish masofasi 4 tadan 16 tagacha chank bo‘lishi kerak.",
+    "Choose one of your installations with the host’s mods to join this world.": "Ushbu olamga kirish uchun olam egasiniki bilan bir xil modlar o‘rnatilgan o‘yin nusxalaringizdan birini tanlang.",
+    "Choose one of your own installations.": "O‘zingizning o‘yin nusxalaringizdan birini tanlang.",
+    "Finish installing that installation before playing.": "O‘yinni boshlashdan oldin bu o‘yin nusxasini yuklab olishni yakunlang.",
+    "Simulation distance must be between 4 and 12 chunks.": "Simulyatsiya masofasi 4 dan 12 chankgacha bo‘lishi kerak.",
+    "That installation uses a different Minecraft version than the world.": "Bu o'yin nusxasidagi Minecraft versiyasi olamnikidan farq qiladi.",
+    "A downloaded world file is incomplete.": "Yuklab olingan olam fayli to‘liq emas.",
+    "A downloaded world file is missing.": "Yuklab olingan olam fayllaridan biri yo‘q.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "Joriy xostga ulanib bo‘lmadi. Ikkala launcher ham ochiq ekanini tekshiring.",
+    "Couldn’t prepare the list of files for handing off the world.": "Olamni topshirish uchun fayllar ro‘yxatini tayyorlab bo‘lmadi.",
+    "Couldn’t save the world files on this computer.": "Olam fayllarini bu kompyuterga saqlab bo‘lmadi.",
+    "Couldn’t save the world.": "Olamni saqlab bo‘lmadi.",
+    "Host handoff isn’t available on a phone.": "Telefonda xostlikni boshqaga topshirib bo‘lmaydi.",
+    "Invalid host handoff endpoint.": "Xostingni topshirish manzili noto‘g‘ri.",
+    "Only worlds hosted by the launcher can be handed off.": "Faqat Launcher orqali ishga tushirilgan olamlar xostingini boshqalarga topshirish mumkin.",
+    "Reading the world folder": "Olam jildini o‘qish",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Olamni uzatish paytida xost bilan aloqa uzildi. Davom ettirish uchun «Qabul qilish va yuklab olish» tugmasini yana bosing.",
+    "The current host didn’t recognize this transfer.": "Hozirgi xost bu uzatishni tanimadi.",
+    "The current host refused the world handoff.": "Hozirgi xost olamni uzatishni rad etdi.",
+    "The transferred world files failed verification.": "Uzatilgan olam fayllari yaxlitlik tekshiruvidan o‘tmadi.",
+    "The world handoff contains an invalid file entry.": "Olamni uzatish ma’lumotlarida yaroqsiz fayl yozuvi topildi.",
+    "The world handoff manifest does not match what the room promised.": "Uzatilayotgan fayllar ro‘yxati xona bildirgan ro‘yxatga mos emas.",
+    "The world handoff size does not match its files.": "Uzatiladigan olam hajmi uning fayllari hajmiga mos kelmaydi.",
+    "The world handoff was cancelled.": "Olamni uzatish bekor qilindi.",
+    "This world handoff uses an unsupported format.": "Bu olam qo‘llab-quvvatlanmaydigan formatda uzatilyapti."
   }
 }

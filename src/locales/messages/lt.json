@@ -669,6 +669,42 @@
         "hide": "Slėpti",
         "site": "Naršyklėje atvers {domain}",
         "video": "Žiūrėti vaizdo įrašą"
+      },
+      "forYou": {
+        "configure": "Tinkinti „Jums“",
+        "hide": "Slėpti",
+        "resumeTitle": "Tęsti žaidimą",
+        "resumeLine": "Jūsų naujausios įdiegtys",
+        "resumePlay": "Žaisti",
+        "resumeMods": "Modai",
+        "resumeAll": "Visos įdiegtys",
+        "resumeTurnOff": "Nerodyti naujausių įdiegčių",
+        "modsTitle": "Modai, skirti {loader} {version}",
+        "modsLine": "Parinkta įdiegčiai „{name}“",
+        "packsTitle": "Populiarūs modų paketai",
+        "packsLine": "Įsidiekite ir iškart žaiskite",
+        "modsOpen": "Atverti",
+        "modsMore": "Daugiau modų {version}",
+        "modsCatalog": "Atverti modų katalogą",
+        "modsTurnOff": "Nerodyti modų rekomendacijų",
+        "serversTitle": "Serveriai, skirti {version}",
+        "serversLine": "Prisijunkite su įdiegtimi „{name}“",
+        "serversAllTitle": "Aktyvūs serveriai",
+        "serversAllLine": "Žaidėjai prisijungę jau dabar",
+        "serversOpen": "Atverti",
+        "serversMore": "Visi serveriai",
+        "serversTurnOff": "Nerodyti serverių skiltyje „Jums“",
+        "recentShotsTitle": "Naujausios ekrano nuotraukos: {count, number}",
+        "recentShotsLine": "Per pastarąsias 14 dienų",
+        "recentShotsOpen": "Atverti ekrano nuotraukas",
+        "channelsEmptyTitle": "Jūsų YouTube ir Twitch kanalai",
+        "channelsEmptyLine": "Pridėkite mėgstamus kūrėjus arba naujienose pažymėkite kanalus žvaigždute ★ – čia matysite jų naujus vaizdo įrašus ir tiesiogines transliacijas.",
+        "channelsOpenSettings": "Tvarkyti kanalus",
+        "channelsTurnOff": "Nerodyti jūsų kanalų skiltyje „Jums“",
+        "newVersionTitle": "Išleista Minecraft {version}",
+        "newVersionLine": "Naujesnė už jūsų turimų įdiegčių versijas",
+        "newVersionInstall": "Įdiegti",
+        "tipTurnOff": "Nerodyti dienos patarimų"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "Sukurti paskyrą",
       "launcherWaiting": "Užbaik prisijungimą atsidariusiame lange.",
       "launcherNick": "Slapyvardis",
-      "launcherEmailConfirmed": "El. paštas patvirtintas",
       "launcherEmailNotConfirmed": "El. paštas dar nepatvirtintas",
       "launcherResend": "Siųsti laišką dar kartą",
       "launcherResent": "Išsiuntėme naują laišką.",
@@ -782,9 +817,6 @@
       "defaultNote": "Įdiegtys, kurioms neparinktas atskiras žaidėjas, paleidžiamos pažymėto žaidėjo vardu. Dabar tai {name}.",
       "defaultNoneNote": "Nepažymėtas joks žaidėjas. Įdiegtys, kurioms neparinktas atskiras žaidėjas, nepasileis, kol kurio nors nepažymėsi.",
       "rowActions": "Daugiau veiksmų: {name}",
-      "checkAccess": "Tikrinti prieigą",
-      "checkAccessHint": "Prieiga ir taip tikrinama kaskart paleidžiant",
-      "accountSkinHint": "„Microsoft“ paskyros išvaizda keičiama „Minecraft“ svetainėje",
       "removeFromLauncher": "Pašalinti iš paleidiklio",
       "removeName": "Pašalinti vardą",
       "removeQuestion": "Pašalinti {name} iš paleidiklio?",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft neleido to padaryti su tavo paskyra. Jei tai vaiko paskyra, paprašyk suaugusiojo suteikti leidimą šeimos nustatymuose.",
           "server": "Sutriko Minecraft paslaugų veikimas. Bandyk vėliau."
         }
-      }
+      },
+      "changeSkin": "Keisti išvaizdą"
     },
     "phoneSignIn": {
       "title": "Prisijungti telefonu",
@@ -2933,7 +2966,12 @@
         "block": "{count, plural, one {Blokas {id}} few {# blokai {id}} many {# bloko {id}} other {# blokų {id}}}",
         "item": "{count, plural, one {Daiktas {id}} few {# daiktai {id}} many {# daikto {id}} other {# daiktų {id}}}"
       },
-      "untrustedTitle": "Antivirusinė programa trukdo žaidimui matyti išvaizdas ir serverius"
+      "untrustedTitle": "Antivirusinė programa trukdo žaidimui matyti išvaizdas ir serverius",
+      "phoneModNative": {
+        "title": "Modas nesuderinamas su Android",
+        "cause": "{modId, select, none {Modas} other {Modas {modId}}} bandė įkelti Linux kompiuteriams skirtą biblioteką ({module}, reikia {library}), kurios Android neturi.",
+        "fix": "Išjunkite arba pašalinkite šį modą — tik jo autorius gali pritaikyti jį Android."
+      }
     },
     "reports": {
       "offer": "Siųsti ataskaitą kūrėjams",
@@ -3763,7 +3801,40 @@
       "hiddenChannelsHint": "Šių kanalų įrašai ir transliacijos naujienose nerodomi.",
       "noMarks": "Kol kas tuščia.",
       "removeMark": "Pašalinti {name}",
-      "snapshots": "Tarpinės, išankstinės ir kandidatinės versijos"
+      "snapshots": "Tarpinės, išankstinės ir kandidatinės versijos",
+      "startTab": "Numatytasis naujienų skirtukas",
+      "startTabHint": "Atidaromas kaskart atvėrus „Naujienas“. Jei pasirinktas skirtukas paslėptas, atidaroma „Viskas“.",
+      "startTabs": {
+        "all": "Viskas",
+        "mine": "Jums",
+        "versions": "Versijos",
+        "news": "Naujienos",
+        "videos": "Vaizdo įrašai",
+        "shorts": "Shorts",
+        "streams": "Transliacijos",
+        "last": "Paskutinis atvertas"
+      },
+      "forYouTitle": "Skirtukas „Jums“",
+      "forYouHint": "Pasirinkite, kurias asmenines korteles rodyti skirtuke „Jums“. Bet kurią kortelę taip pat galite paslėpti per jos meniu ⋯.",
+      "forYouResume": "Tęsti žaidimą",
+      "forYouResumeHint": "Greitas 1–2 paskutinių žaistų įdiegčių paleidimas ir žaidimo laiko statistika.",
+      "forYouMods": "Modai ir modų paketai jūsų įdiegtims",
+      "forYouModsHint": "Modai, šeideriai ir modų paketai, tinkantys jūsų žaidimo versijai ir modų įkėlikliui.",
+      "forYouServers": "Serveriai jūsų versijai",
+      "forYouServersHint": "Aktyvūs serveriai iš katalogo, tinkantys pasirinktai įdiegčiai.",
+      "forYouChannels": "Jūsų kanalai ir transliacijos",
+      "forYouChannelsHint": "Nauji vaizdo įrašai ir tiesioginės transliacijos iš mėgstamų ir jūsų pridėtų „YouTube“ bei „Twitch“ kanalų.",
+      "forYouTip": "Dienos patarimas",
+      "forYouTipHint": "Trumpas kasdienis patarimas apie paleidiklio funkcijas ir sparčiuosius klavišus.",
+      "videoLanguagesTitle": "Įrašų ir transliacijų kalbos",
+      "videoLanguagesHint": "Pasirinkite vieną ar kelias kalbas (iki {max, number}) arba palikite sąsajos kalbą.",
+      "videoLangInterface": "Sąsajos kalba ({language})",
+      "videoLangCustom": "Pasirinktos kalbos ({count, number})",
+      "videoLangSearch": "Ieškoti tarp {count, number} kalbų",
+      "videoLangEmpty": "Nepasirinkta jokia kalba – naudojama sąsajos kalba ({language}).",
+      "videoLangLimit": "Pasiektas kalbų skaičiaus limitas ({max, number}). Norėdami pridėti kitą kalbą, vieną pašalinkite.",
+      "videoLangRemove": "Pašalinti {name}",
+      "videoLangInterfaceNote": "Vaizdo įrašai ir transliacijos automatiškai parenkami pagal sąsajos kalbą ({language})."
     },
     "privacy": {
       "stats": "Anoniminė statistika",
@@ -4120,7 +4191,8 @@
         "before_mods": "Prieš modų atnaujinimą",
         "before_nick_move": "Prieš perkeliant į kitą slapyvardį",
         "before_phone_world": "Prieš įkeliant pasaulį iš telefono",
-        "before_sync": "Prieš įkeliant pasaulį iš kito įrenginio"
+        "before_sync": "Prieš įkeliant pasaulį iš kito įrenginio",
+        "before_handoff": "Prieš perduodant prieglobą"
       },
       "size": "{files, plural, one {# failas} few {# failai} many {# failo} other {# failų}} · {total} · naujų: {added}",
       "restore": "Atkurti",
@@ -4505,7 +4577,30 @@
         "reviewTableChange": "Skirtumas",
         "reviewEnglish": "Mūsų apžvalga kol kas tik anglų kalba.",
         "reviewContents": "Turinys",
-        "reviewThingsPlain": "pilkos eilutės – žaidimas be modų, kad būtų galima palyginti"
+        "reviewThingsPlain": "pilkos eilutės – žaidimas be modų, kad būtų galima palyginti",
+        "phoneFail": "Nepasileido telefone",
+        "phoneFailPartial": "Problemos kai kuriuose telefonuose",
+        "phoneFailCheck": "{day}: {game}, {loader} {loaderVersion}, nepasileido {failed} iš {phones, plural, one {# telefono} few {# telefonų} many {# telefono} other {# telefonų}} ({reason})",
+        "phoneFailHere": "Ši versija nepasileido mūsų bandymų telefonuose ({reason}). Vis tiek galite pabandyti ją įdiegti arba pasirinkti kitą versiją.",
+        "phoneFailPartialHere": "Ši versija nepasileido kai kuriuose bandymų telefonuose ({reason}), todėl gali neveikti ir šiame įrenginyje.",
+        "phoneFailReasons": {
+          "glibc": "kompiuteriams skirta Linux biblioteka",
+          "unsatisfied_link": "nesuderinama savoji biblioteka",
+          "gl_unsupported": "nepalaikoma grafikos API",
+          "mixin_crash": "miksinų įkėlimo klaida",
+          "oom": "nepakanka atminties",
+          "native_crash": "savojo kodo strigtis",
+          "timeout": "paleidžiant užstrigo",
+          "other": "strigtis paleidžiant"
+        },
+        "phoneRisk": "Gali neveikti telefone",
+        "phoneRiskFact": "Telefone gali nepasileisti, nes naudoja: {reasons}.",
+        "phoneRiskHint": "Aptikta automatiškai tikrinant failą. Telefone dar neišbandyta.",
+        "phoneRiskHere": "Ši versija naudoja kompiuteriams skirtas funkcijas ({reasons}), todėl šiame telefone gali neveikti. Telefone ji dar neišbandyta.",
+        "phoneRiskReasons": {
+          "vulkan_only": "Vulkan atvaizdavimo modulis",
+          "desktop_gui": "kompiuteriams skirti langai"
+        }
       },
       "add": {
         "title": "Pridėti {title} į „{name}“",
@@ -5612,7 +5707,12 @@
         "keptHint": "Pasaulis saugomas šiame kompiuteryje. Draugai gali prisijungti, kol jis atvertas šiame paleidiklyje.",
         "moreSettings": "Daugiau nustatymų",
         "modsNote": "Pasaulyje naudojami šios įdiegties modai ir jų nustatymai.",
-        "specialNote": "Ypatingos versijos – tai neįprastos Minecraft versijos, pavyzdžiui, išleistos balandžio 1-osios proga. Draugams reikės lygiai tos pačios versijos."
+        "specialNote": "Ypatingos versijos – tai neįprastos Minecraft versijos, pavyzdžiui, išleistos balandžio 1-osios proga. Draugams reikės lygiai tos pačios versijos.",
+        "maxPlayersHigh": "Daugiau nei 10 žaidėjų gerokai padidina kompiuterio procesoriaus ir atminties apkrovą.",
+        "viewDistance": "Atvaizdavimo atstumas",
+        "simulationDistance": "Simuliacijos atstumas",
+        "chunks": "{count, plural, one {# gabalas} few {# gabalai} many {# gabalo} other {# gabalų}}",
+        "allowFlight": "Leisti skraidyti (rekomenduojama su modais)"
       },
       "code": {
         "label": "Kvietimo kodas ar nuoroda",
@@ -5657,7 +5757,10 @@
         "solo_guest_stayed": "Iš sąrašo pašalintas draugas vis dar yra pasaulyje, todėl pasaulis uždarytas draugams.",
         "solo_host_nick": "Draugai gali prisijungti tik prie žaidėjo, kurio slapyvardį sudaro 3–16 lotyniškų raidžių, skaitmenų ar apatinių brūkšnių.",
         "solo_phone_weak": "Šis telefonas per lėtas, kad jame būtų galima atverti pasaulį draugams.",
-        "wake_failed": "Pasaulis neatsivėrė. Atrodo, jo savininko kompiuteris išjungtas arba užimtas. Bandykite vėliau."
+        "wake_failed": "Pasaulis neatsivėrė. Atrodo, jo savininko kompiuteris išjungtas arba užimtas. Bandykite vėliau.",
+        "solo_harmful_mods": "Kai kurie šios įdiegties modai užblokuoti kaip kenkėjiški.",
+        "handoff_active": "Šis pasaulis šiuo metu perduodamas kitam nariui. Palaukite, kol perdavimas bus baigtas, arba jį atšaukite.",
+        "hosting_active": "Pasaulis šiuo metu atvertas. Prieš perduodami jo prieglobą, jį uždarykite."
       },
       "import": {
         "open": "Importuoti pasaulį",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "Kambarys ištrintas",
         "deletedKept": "Pasaulis išsaugotas faile {file}, aplanke „Ištrinti pasauliai“. Norėdamas vėl jame žaisti, išarchyvuok pasaulio aplanką į bet kurios įdiegties aplanką saves ir importuok pasaulį.",
         "openDeleted": "Atidaryti aplanką",
-        "done": "Baigta"
+        "done": "Baigta",
+        "handoffTitle": "Perduoti talpinimą",
+        "handoffHint": "Perkelti išsaugotą pasaulį į kito dalyvio kompiuterį ir perduoti jam talpinimo teises. Kambaryje liksite valdytoju, o atsarginė kopija liks jūsų kompiuteryje.",
+        "handoffAction": "Perduoti",
+        "handoffClose": "Pirmiausia uždarykite pasaulį.",
+        "handoffBusy": "Talpinimas jau perduodamas."
       },
       "activity": {
         "title": "Kas naujo",
@@ -5980,18 +6088,65 @@
         "offHint": "Modas išjungtas nustatymuose. Įjunk jį – jis veiks kitą kartą paleidus žaidimą.",
         "turnedOn": "Paleidiklio modas įjungtas. Paleisk žaidimą iš naujo, kad galėtum pakviesti draugus.",
         "turnOn": "Įjungti",
-        "modsTitle": "Draugai negalės įsidiegti šių modų",
-        "modsHint": "Šių modų nėra paleidiklio kataloge. Pridėk juos pagal nuorodą kortelėje „Modai“ arba pašalink iš įdiegties.",
+        "modsTitle": "Šie modai draugams neįsidiegs automatiškai",
+        "modsHint": "Šių modų nėra paleidiklio kataloge. Pridėkite juos pagal nuorodą kortelėje „Modai“, pašalinkite iš įdiegties arba vis tiek atverkite pasaulį, jei draugai jau turi tuos pačius modus.",
         "showFiles": "Rodyti failus",
         "tag": "Vieno žaidėjo pasaulis",
         "openWhile": "Atviras, kol {owner} žaidžia",
         "hostLeft": "Šeimininkas išėjo iš pasaulio.",
         "phoneLimit": "Iki {count, plural, one {# draugo} few {# draugų} many {# draugo} other {# draugų}} vienu metu: telefone veikia ir pasaulis, ir tavo žaidimas, todėl jis labiau kaista, o baterija greičiau išsikrauna.",
         "phoneWeakTitle": "Šis telefonas per silpnas pasauliui su draugais",
-        "phoneWeakHint": "Serveris ir žaidimas šiame telefone kartu veikia per lėtai. Verčiau paprašyk draugų pakviesti tave į jų pasaulį."
+        "phoneWeakHint": "Serveris ir žaidimas šiame telefone kartu veikia per lėtai. Verčiau paprašyk draugų pakviesti tave į jų pasaulį.",
+        "harmfulTitle": "Šie modai užblokuoti kaip kenkėjiški",
+        "harmfulHint": "Pašalinkite juos iš įdiegties prieš atverdami pasaulį draugams.",
+        "openAnyway": "Vis tiek atverti"
       },
       "openCount": "Atviras · {online} iš {max}",
-      "playingCount": "{online} iš {max}"
+      "playingCount": "{online} iš {max}",
+      "unban": "Atblokuoti",
+      "unbanConfirm": "Atblokuoti {nick}? Grįžti bus galima su nauju kvietimu.",
+      "customMods": {
+        "title": "Šiame pasaulyje yra trečiųjų šalių modų",
+        "hint": "Pasirinkite savo Minecraft {version} įdiegtį, kurioje yra tie patys modai kaip ir pas pasaulio šeimininką.",
+        "pick": "Paleidžiama įdiegtis",
+        "none": "Dar neturite paruoštos Minecraft {version} įdiegties. Pirmiausia sukurkite ją su pasaulio šeimininko modais."
+      },
+      "handoff": {
+        "title": "Perduoti prieglobą",
+        "intro": "Pasirinkite kambario narį, kurio kompiuteryje bus laikomas šis pasaulis.",
+        "memberLabel": "Naujas šeimininkas",
+        "noMembers": "Pirmiausia pakvieskite į kambarį bent vieną draugą.",
+        "details": "Paleidiklis pirmiausia sukurs atsarginę pasaulio kopiją, tada tiesiogiai perduos išsaugotą pasaulį, serverio nustatymus ir modus naujam šeimininkui. Jūs tapsite kambario valdytoju, o naujam šeimininkui prieš atveriant pasaulį reikės sutikti su Minecraft EULA. Neuždarykite Fenek, kol perdavimas nesibaigs.",
+        "stopFirst": "Pasaulis šiuo metu atvertas. Prieš pradedant perdavimą jis bus užvertas visiems žaidėjams.",
+        "start": "Pradėti perdavimą",
+        "stopAndStart": "Užverti pasaulį ir perduoti",
+        "starting": "Ruošiama…",
+        "betterAction": "Perduoti žaidėjui {nick}",
+        "sourceTitle": "Priegloba perduodama žaidėjui {nick}",
+        "sourceTitleUnknown": "Perduodama priegloba",
+        "targetTitle": "{nick} siūlo jums perimti prieglobą",
+        "targetTitleUnknown": "Perimama šio pasaulio priegloba",
+        "offerMeta": "{size} · {files, plural, one {# failas} few {# failai} many {# failo} other {# failų}}",
+        "offerHint": "Priimkite šiame kompiuteryje, kad atsisiųstumėte pasaulį ir taptumėte jo šeimininku. Prieš pirmą kartą atverdami pasaulį turėsite sutikti su Minecraft EULA. Neuždarykite Fenek, kol perdavimas nesibaigs.",
+        "phoneOnly": "Atverkite Fenek kompiuteryje, kad galėtumėte priimti šį pasaulį ir jį paleisti.",
+        "accept": "Priimti ir atsisiųsti",
+        "accepting": "Priimama…",
+        "decline": "Atmesti",
+        "progress": "{done} iš {total} · {files, number} iš {totalFiles, number}",
+        "doneSource": "Priegloba perduota. Likote kambario valdytoju, o atsarginė kopija jūsų kompiuteryje išsaugota.",
+        "doneTarget": "Dabar jūs esate šio pasaulio šeimininkas. Sutikite su Minecraft EULA ir atverkite pasaulį, kai būsite pasiruošę.",
+        "failed": "Perdavimas nebaigtas. Pasaulis liko pas ankstesnį savininką.",
+        "expired": "Pasiūlymo perimti prieglobą galiojimas baigėsi nespėjus jo priimti.",
+        "phases": {
+          "preparing": "Kuriama atsarginė pasaulio kopija ir ruošiamasi perduoti…",
+          "waiting": "Laukiama, kol naujas šeimininkas priims perdavimą savo kompiuteryje…",
+          "sending": "Siunčiami pasaulio failai…",
+          "receiving": "Atsisiunčiami ir tikrinami pasaulio failai…",
+          "committing": "Perduodamos kambario savininko teisės…",
+          "done": "Perdavimas baigtas.",
+          "failed": "Perduoti nepavyko."
+        }
+      }
     },
     "advancements": {
       "title": "Pasiekimai",
@@ -6356,7 +6511,9 @@
         "timelineReview": "Moderatoriaus patikra",
         "timelineReviewNote": "Paprastai per parą",
         "timelineLive": "Kataloge",
-        "timelineLiveNote": "Žaidėjai ras serverį kataloge"
+        "timelineLiveNote": "Žaidėjai ras serverį kataloge",
+        "addLang": "Pridėti kalbą",
+        "done": "Atlikta"
       },
       "mine": {
         "title": "Mano serveriai",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "Šiuo įrenginiu galėsite atgauti paskyrą, jei pamiršite slaptažodį",
       "signOutShared": "Mokyklos ar bendras",
       "signOutSharedPhone": "Svetimas telefonas",
-      "signOutSharedHint": "Pamiršime šį įrenginį, kad niekas negalėtų juo atgauti jūsų paskyros"
+      "signOutSharedHint": "Pamiršime šį įrenginį, kad niekas negalėtų juo atgauti jūsų paskyros",
+      "totp": "Dviejų veiksnių autentifikavimas",
+      "totpOff": "Išjungtas",
+      "totpOn": "Įjungtas · {count, plural, one {liko # atsarginis kodas} few {liko # atsarginiai kodai} many {liko # atsarginio kodo} other {liko # atsarginių kodų}}",
+      "passkeys": "Prieigos raktai",
+      "passkeysNone": "Nėra",
+      "passkeysCount": "{count, plural, one {# prieigos raktas} few {# prieigos raktai} many {# prieigos rakto} other {# prieigos raktų}}",
+      "google": "Google",
+      "googleOff": "Nesusieta",
+      "setUp": "Įjungti",
+      "manage": "Tvarkyti",
+      "connect": "Susieti",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "Daugiau nerodyti"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "Nepavyko prijungti debesijos: prisijungimas atmestas.",
     "The cloud didn’t finish signing you in.": "Prisijungimas prie debesijos neužbaigtas.",
     "This build of the launcher can’t connect this cloud.": "Ši paleidiklio versija negali prisijungti prie šios debesijos.",
-    "Sync doesn’t know this world.": "Sinchronizavimas neatpažįsta šio pasaulio."
+    "Sync doesn’t know this world.": "Sinchronizavimas neatpažįsta šio pasaulio.",
+    "Video languages must be up to 8 unique known language tags.": "Galima pasirinkti iki 8 skirtingų atpažįstamų vaizdo įrašo kalbų.",
+    "A world’s view distance must be between 4 and 16 chunks.": "Pasaulio atvaizdavimo atstumas turi būti nuo 4 iki 16 gabalų.",
+    "Choose one of your installations with the host’s mods to join this world.": "Kad prisijungtumėte prie šio pasaulio, pasirinkite vieną iš savo įdiegčių su pasaulio šeimininko modais.",
+    "Choose one of your own installations.": "Pasirinkite vieną iš savo įdiegčių.",
+    "Finish installing that installation before playing.": "Prieš paleisdami žaidimą, baikite siųstis šią įdiegtį.",
+    "Simulation distance must be between 4 and 12 chunks.": "Simuliacijos atstumas turi būti nuo 4 iki 12 gabalų.",
+    "That installation uses a different Minecraft version than the world.": "Šios įdiegties ir pasaulio „Minecraft“ versijos skiriasi.",
+    "A downloaded world file is incomplete.": "Atsisiųstas pasaulio failas nepilnas.",
+    "A downloaded world file is missing.": "Trūksta vieno iš atsisiųstų pasaulio failų.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "Nepavyko prisijungti prie dabartinio pasaulio šeimininko. Įsitikinkite, kad abu paleidikliai atidaryti.",
+    "Couldn’t prepare the list of files for handing off the world.": "Nepavyko paruošti failų sąrašo pasauliui perduoti.",
+    "Couldn’t save the world files on this computer.": "Nepavyko išsaugoti pasaulio failų šiame kompiuteryje.",
+    "Couldn’t save the world.": "Nepavyko išsaugoti pasaulio.",
+    "Host handoff isn’t available on a phone.": "Telefone negalima perduoti prieglobos.",
+    "Invalid host handoff endpoint.": "Neteisingas prieglobos perdavimo adresas.",
+    "Only worlds hosted by the launcher can be handed off.": "Perduoti prieglobą galima tik per paleidiklį paleistiems pasauliams.",
+    "Reading the world folder": "Pasaulio aplanko skaitymas",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Perduodant pasaulį nutrūko ryšys su jo šeimininku. Kad tęstumėte, dar kartą paspauskite „Priimti ir atsisiųsti“.",
+    "The current host didn’t recognize this transfer.": "Dabartinis šeimininkas neatpažino šio perdavimo.",
+    "The current host refused the world handoff.": "Dabartinis šeimininkas atmetė pasaulio perdavimą.",
+    "The transferred world files failed verification.": "Perduoti pasaulio failai nepraėjo vientisumo patikros.",
+    "The world handoff contains an invalid file entry.": "Perduodamo pasaulio failų sąraše aptiktas netinkamas įrašas.",
+    "The world handoff manifest does not match what the room promised.": "Perduodamų failų sąrašas neatitinka kambario nurodyto sąrašo.",
+    "The world handoff size does not match its files.": "Nurodytas perduodamo pasaulio dydis neatitinka jo failų dydžio.",
+    "The world handoff was cancelled.": "Pasaulio perdavimas atšauktas.",
+    "This world handoff uses an unsupported format.": "Šio pasaulio perdavimo formatas nepalaikomas."
   }
 }

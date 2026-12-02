@@ -1,0 +1,10 @@
+# The launcher's own RPM repository: it updates with the system.
+# Repository metadata is verified with this key only; packages remain unsigned
+# and byte-identical to the GitHub-attested public build.
+[fenek-launcher]
+name=Fenek Launcher
+baseurl=https://upd.lapi.sh
+enabled=1
+gpgcheck=0
+repo_gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/launcher-archive-keyring.asc

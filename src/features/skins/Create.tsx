@@ -1,4 +1,5 @@
 import { type CSSProperties, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { usePhoneBack } from '../../app/useBackCloses';
 import { Button } from '../../components/Button';
 import { Field } from '../../components/Field';
 import forms from '../../components/forms.module.css';
@@ -1003,6 +1004,20 @@ function Composer({
 
   const tunedIndex = tuning !== null && variants[tuning] !== undefined ? tuning : null;
   const tunedVariant = tunedIndex === null ? undefined : variants[tunedIndex];
+  const tuningSet =
+    tunedVariant !== undefined &&
+    tunedVariant.kind === 'set' &&
+    tunedVariant.recipe !== undefined &&
+    tunedVariant.preview !== undefined &&
+    tunedVariant.cape !== undefined &&
+    tunedVariant.capePreview !== undefined;
+  usePhoneBack(
+    tuningSet,
+    () => {
+      setTuning(null);
+    },
+    'subscreen',
+  );
 
   const renderTuned = () => {
     if (tunedVariant === undefined || tunedIndex === null) return null;
@@ -1600,7 +1615,7 @@ function Composer({
         <Notice tone="warning">{problem === 'invalid' ? c.drawFailed : t.problems[problem]}</Notice>
       )}
       {words !== null && (
-        <Notice tone="info" live={false}>
+        <Notice tone="info" live={false} dismissKey="skins.createNotice">
           {c.notice}
         </Notice>
       )}
@@ -1623,6 +1638,7 @@ function Parts({
   embedded?: boolean;
 }) {
   const kit = useCreateKit();
+  usePhoneBack(!embedded, onBack, 'subscreen');
   const c = kit.texts.create;
   const [section, setSection] = useState<Section>('head');
   const [refused, setRefused] = useState<string | null>(null);

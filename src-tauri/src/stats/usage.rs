@@ -24,8 +24,17 @@ use serde::{Deserialize, Serialize};
 use crate::error::ErrorCode;
 
 /// The service's words (`services/stats/src/model.rs`).
-pub const LOADERS: [&str; 6] = [
-    "vanilla", "fabric", "quilt", "forge", "neoforge", "optifine",
+pub const LOADERS: [&str; 10] = [
+    "vanilla",
+    "fabric",
+    "quilt",
+    "legacyfabric",
+    "forge",
+    "neoforge",
+    "optifine",
+    "liteloader",
+    "cleanroom",
+    "lwjgl3ify",
 ];
 pub const LENGTHS: [&str; 6] = ["0-1", "1-10", "10-30", "30-60", "60-180", "180+"];
 pub const INSTALL_STEPS: [&str; 6] = ["resolve", "files", "java", "loader", "finish", "other"];
@@ -257,6 +266,9 @@ pub const DOWNLOAD_SPEEDS: [&str; 5] = ["0-1", "1-5", "5-20", "20-50", "50+"];
 pub const FREE_SPACE: [&str; 6] = ["0-5", "5-20", "20-50", "50-100", "100-500", "500+"];
 /// A phone's graphics chip by family (stage 10): its launches and its crashes.
 pub const PHONE_GPUS: [&str; 15] = crate::launch::phone::GPU_FAMILIES;
+/// Anonymous Android per-GPU mod crash kinds (Layer 4): fixed allowlist shared with the stats service.
+pub const PHONE_MOD_CRASH_KINDS: [&str; 7] =
+    ["glibc", "native", "gl", "mixin", "oom", "early", "other"];
 /// A phone's game resolution: "auto" or the player's own, and the percent.
 pub const PHONE_RESOLUTIONS: [&str; 13] = crate::phone_resolution::WORDS;
 /// A phone's screen rate: the player's choice, the highest rate a game had, and
@@ -648,6 +660,8 @@ pub const MAX_EVENT_KEYS: usize = 200;
 pub const MAX_RUNS: u32 = 100;
 /// `phone_vulkan` counts of one launcher in a day, as the privacy notice says.
 pub const MAX_PHONE_VULKAN: u32 = 20;
+/// Distinct `phone_mod_crash` keys counted per launcher-day (Layer 4).
+pub const MAX_PHONE_MOD_CRASH: usize = 20;
 pub const MAX_RUN_KEYS: usize = 30;
 pub const MAX_MINUTES: u32 = 24 * 60;
 pub const MAX_INSTALLS: u32 = 100;
@@ -813,6 +827,8 @@ pub enum Area {
     PhoneGpu,
     PhoneTitle,
     PhoneCrash,
+    /// Anonymous Android per-GPU mod crash telemetry (Layer 4): `<gpu>/<kind>/<mod_id>`.
+    PhoneModCrash,
     PhoneResolution,
     /// How a phone's game ran: `phone_fps::key`.
     PhoneFps,
@@ -882,6 +898,7 @@ impl Area {
             Self::PhoneGpu => "phone_gpu",
             Self::PhoneTitle => "phone_title",
             Self::PhoneCrash => "phone_crash",
+            Self::PhoneModCrash => "phone_mod_crash",
             Self::PhoneResolution => "phone_resolution",
             Self::PhoneFps => "phone_fps",
             Self::PhoneVulkan => "phone_vulkan",
@@ -918,6 +935,27 @@ impl Area {
     }
 }
 
+/// Whether `text` is a valid lowercase mod ID (`sodium`, `create`), matching `services/stats/src/mods.rs`.
+pub fn mod_id_fine(text: &str) -> bool {
+    (2..=64).contains(&text.len())
+        && text.as_bytes()[0].is_ascii_lowercase()
+        && text
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'_' | b'-'))
+        && !matches!(text, "minecraft" | "java")
+}
+
+/// Whether `word` is a valid `phone_mod_crash` key: `<gpu>/<kind>/<mod_id>`.
+pub fn phone_mod_crash_fine(word: &str) -> bool {
+    let mut parts = word.split('/');
+    let (Some(gpu), Some(kind), Some(mod_id), None) =
+        (parts.next(), parts.next(), parts.next(), parts.next())
+    else {
+        return false;
+    };
+    PHONE_GPUS.contains(&gpu) && PHONE_MOD_CRASH_KINDS.contains(&kind) && mod_id_fine(mod_id)
+}
+
 /// What one launcher counts of an `events` key in a day, or `None` for a
 /// key that is not one of the service's.
 pub fn event_cap(key: &str) -> Option<u32> {
@@ -939,6 +977,8 @@ pub fn event_cap(key: &str) -> Option<u32> {
         "phone_fps" => crate::phone_fps::fine(word).then_some(MAX_RUNS),
         // How a phone's 26.2+ game drew: eight plain words, 20 a day.
         "phone_vulkan" => crate::phone_vulkan::count::fine(word).then_some(MAX_PHONE_VULKAN),
+        // Android per-GPU mod crash (Layer 4): counted at most once per launcher-day per key.
+        "phone_mod_crash" => phone_mod_crash_fine(word).then_some(1),
         "update_path" => {
             let (from, to) = word.split_once('>')?;
             (crate::feed::ads::version_id(from) && crate::feed::ads::version_id(to)).then_some(1)
@@ -1030,7 +1070,13 @@ fn event_room(events: &BTreeMap<String, u32>, key: &str) -> bool {
         .keys()
         .filter(|k| k.starts_with("update_path:"))
         .count();
-    events.len() < MAX_EVENT_KEYS && (!key.starts_with("update_path:") || paths < MAX_UPDATE_PATHS)
+    let phone_mod_crashes = events
+        .keys()
+        .filter(|k| k.starts_with("phone_mod_crash:"))
+        .count();
+    events.len() < MAX_EVENT_KEYS
+        && (!key.starts_with("update_path:") || paths < MAX_UPDATE_PATHS)
+        && (!key.starts_with("phone_mod_crash:") || phone_mod_crashes < MAX_PHONE_MOD_CRASH)
 }
 
 /// Adds `n` to an `events` key within its cap: what was added.

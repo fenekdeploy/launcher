@@ -391,7 +391,13 @@ class FilesPlugin(private val activity: Activity) : Plugin(activity) {
      * Copies a document into cache/<folder>/<random>/<clean name>, at most `limit` bytes:
      * the answer for the core, with the copy's path or a problem's word.
      */
-    fun copyIn(context: Context, uri: Uri, limit: Long, folder: String = PICKED): JSObject {
+    fun copyIn(
+      context: Context,
+      uri: Uri,
+      limit: Long,
+      folder: String = PICKED,
+      onProgress: ((copied: Long, total: Long) -> Unit)? = null,
+    ): JSObject {
       val size = sizeOf(context, uri)
       if (limit > 0 && size > limit) return JSObject().put("problem", "too_large")
       val cache = context.cacheDir
@@ -401,9 +407,12 @@ class FilesPlugin(private val activity: Activity) : Plugin(activity) {
       val dir = File(File(cache, folder), UUID.randomUUID().toString())
       if (!dir.mkdirs()) return JSObject().put("problem", "no_space")
       val target = File(dir, cleanName(displayName(context, uri) ?: "file"))
+      onProgress?.invoke(0L, size)
       try {
         val input = context.contentResolver.openInputStream(uri) ?: throw IOException()
-        input.use { copyBounded(it, target, if (limit > 0) limit else Long.MAX_VALUE) }
+        input.use {
+          copyBounded(it, target, if (limit > 0) limit else Long.MAX_VALUE, size, onProgress)
+        }
       } catch (_: TooLarge) {
         dir.deleteRecursively()
         return JSObject().put("problem", "too_large")
@@ -419,18 +428,32 @@ class FilesPlugin(private val activity: Activity) : Plugin(activity) {
 
     internal class TooLarge : IOException()
 
+    private const val PROGRESS_STEP = 256L * 1024
+
     /** Copies at most `limit` bytes, refusing more; how many it copied. */
-    internal fun copyBounded(input: InputStream, target: File, limit: Long): Long {
+    internal fun copyBounded(
+      input: InputStream,
+      target: File,
+      limit: Long,
+      totalHint: Long = -1L,
+      onProgress: ((copied: Long, total: Long) -> Unit)? = null,
+    ): Long {
       target.outputStream().use { out ->
         val buffer = ByteArray(BUFFER)
         var total = 0L
+        var reported = 0L
         while (true) {
           val read = input.read(buffer)
           if (read < 0) break
           total += read
           if (total > limit) throw TooLarge()
           out.write(buffer, 0, read)
+          if (onProgress != null && total - reported >= PROGRESS_STEP) {
+            reported = total
+            onProgress(total, totalHint)
+          }
         }
+        if (onProgress != null && total != reported) onProgress(total, totalHint)
         return total
       }
     }

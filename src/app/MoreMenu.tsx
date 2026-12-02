@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react';
 import styles from './App.module.css';
+import { usePhoneBack } from './useBackCloses';
 
 /** One entry of a menu: an item to choose, or a separator between groups. */
 export type MenuItem =
@@ -157,6 +158,13 @@ export function MoreMenu({
     setActive(null);
     if (refocus) buttonRef.current?.focus();
   };
+  usePhoneBack(
+    open,
+    () => {
+      close(true);
+    },
+    'popup',
+  );
 
   const openAt = (index: number) => {
     if (!open) onOpen?.();

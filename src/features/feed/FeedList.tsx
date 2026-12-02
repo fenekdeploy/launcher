@@ -179,7 +179,7 @@ async function liveStreams(): Promise<FeedStream[]> {
 }
 
 /** What a card's ⋯ menu does. */
-interface ItemActions {
+export interface ItemActions {
   marks: FeedMarks;
   onMark: (channel: ChannelMark, list: MarkList | null) => void;
   onCopyLink: (url: string) => void;
@@ -346,7 +346,7 @@ function VersionCard({
   );
 }
 
-function VideoItem({
+export function VideoItem({
   video,
   onPlay,
   actions,
@@ -448,7 +448,7 @@ function OurItem({
   );
 }
 
-function StreamItem({
+export function StreamItem({
   stream,
   onPlay,
   actions,

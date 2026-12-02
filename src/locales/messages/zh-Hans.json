@@ -669,6 +669,42 @@
         "hide": "隐藏",
         "site": "将在浏览器中打开 {domain}",
         "video": "观看视频"
+      },
+      "forYou": {
+        "configure": "设置“为您推荐”",
+        "hide": "隐藏",
+        "resumeTitle": "继续游戏",
+        "resumeLine": "您最近的实例",
+        "resumePlay": "开始游戏",
+        "resumeMods": "模组",
+        "resumeAll": "所有实例",
+        "resumeTurnOff": "不显示最近玩过的实例",
+        "modsTitle": "适用于 {loader} {version} 的模组",
+        "modsLine": "为“{name}”精选",
+        "packsTitle": "热门整合包",
+        "packsLine": "装好就能玩，轻松开始",
+        "modsOpen": "打开",
+        "modsMore": "更多 {version} 模组",
+        "modsCatalog": "打开模组目录",
+        "modsTurnOff": "不显示模组推荐",
+        "serversTitle": "适用于 {version} 的服务器",
+        "serversLine": "可用“{name}”加入",
+        "serversAllTitle": "活跃服务器",
+        "serversAllLine": "现在就有玩家在线",
+        "serversOpen": "打开",
+        "serversMore": "所有服务器",
+        "serversTurnOff": "不在“为您推荐”中显示服务器",
+        "recentShotsTitle": "最近截图：{count, number} 张",
+        "recentShotsLine": "最近 14 天",
+        "recentShotsOpen": "打开截图",
+        "channelsEmptyTitle": "您的 YouTube 和 Twitch 频道",
+        "channelsEmptyLine": "添加喜爱的创作者，或在资讯中用 ★ 标记频道，他们的最新视频和直播就会出现在这里。",
+        "channelsOpenSettings": "管理频道",
+        "channelsTurnOff": "不在“为您推荐”中显示您的频道",
+        "newVersionTitle": "Minecraft {version} 发布了",
+        "newVersionLine": "比您当前实例更新的版本",
+        "newVersionInstall": "安装",
+        "tipTurnOff": "不显示每日提示"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "创建账户",
       "launcherWaiting": "请在刚打开的窗口中完成登录。",
       "launcherNick": "玩家名",
-      "launcherEmailConfirmed": "邮箱已验证",
       "launcherEmailNotConfirmed": "邮箱尚未验证",
       "launcherResend": "重新发送邮件",
       "launcherResent": "新邮件已发送。",
@@ -782,9 +817,6 @@
       "defaultNote": "未单独指定玩家的实例将使用标记的玩家启动，当前为 {name}。",
       "defaultNoneNote": "尚未标记玩家。请先标记一位玩家，否则未单独指定玩家的实例将无法启动。",
       "rowActions": "更多操作：{name}",
-      "checkAccess": "检查游玩权限",
-      "checkAccessHint": "每次启动时都会检查游玩权限",
-      "accountSkinHint": "Microsoft 账户的皮肤需在 Minecraft 网站更改",
       "removeFromLauncher": "从启动器移除",
       "removeName": "移除玩家名",
       "removeQuestion": "要从启动器移除 {name} 吗？",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft 不允许你的账户执行此操作。如果这是儿童账户，请让家长在家庭设置中允许此操作。",
           "server": "Minecraft 服务出现问题，请稍后重试。"
         }
-      }
+      },
+      "changeSkin": "更换皮肤"
     },
     "phoneSignIn": {
       "title": "用手机登录",
@@ -2933,6 +2966,11 @@
         "place": "{dimension}，{position}",
         "seen": "知道了",
         "off": "关闭"
+      },
+      "phoneModNative": {
+        "title": "模组与 Android 不兼容",
+        "cause": "{modId, select, none {某个模组} other {模组 {modId}}}尝试加载桌面版 Linux 的库（{module}，需要 {library}），但 Android 上没有这个库。",
+        "fix": "请禁用或移除这个模组，只有模组作者才能为它添加 Android 支持。"
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "hiddenChannels": "不显示",
       "hiddenChannelsHint": "这些频道的视频和直播不会出现在资讯中。",
       "noMarks": "暂无。",
-      "removeMark": "移除 {name}"
+      "removeMark": "移除 {name}",
+      "startTab": "资讯默认选项卡",
+      "startTabHint": "每次进入“资讯”时打开此选项卡。如果该选项卡已隐藏，则打开“全部”。",
+      "startTabs": {
+        "all": "全部",
+        "mine": "为你推荐",
+        "versions": "版本",
+        "news": "新闻",
+        "videos": "视频",
+        "shorts": "短视频",
+        "streams": "直播",
+        "last": "上次打开的"
+      },
+      "forYouTitle": "“为你推荐”选项卡",
+      "forYouHint": "选择在“为你推荐”中显示哪些个性化卡片。也可以通过卡片的 ⋯ 菜单隐藏任意卡片。",
+      "forYouResume": "继续游戏",
+      "forYouResumeHint": "快速启动最近玩过的 1–2 个实例，并查看游玩时长统计。",
+      "forYouMods": "适合你的实例的模组和整合包",
+      "forYouModsHint": "推荐与你的游戏版本和模组加载器兼容的模组、光影和整合包。",
+      "forYouServers": "适合你的版本的服务器",
+      "forYouServersHint": "从服务器列表中推荐与所选实例兼容的活跃服务器。",
+      "forYouChannels": "你的频道和直播",
+      "forYouChannelsHint": "你收藏和添加的 YouTube 和 Twitch 频道的最新视频和直播。",
+      "forYouTip": "每日提示",
+      "forYouTipHint": "每天一条关于启动器功能和快捷键的小提示。",
+      "videoLanguagesTitle": "视频和直播的语言",
+      "videoLanguagesHint": "选择一种或多种语言（最多 {max, number} 种），也可以跟随界面语言。",
+      "videoLangInterface": "界面语言（{language}）",
+      "videoLangCustom": "已选语言（{count, number}）",
+      "videoLangSearch": "搜索 {count, number} 种语言",
+      "videoLangEmpty": "未选择语言，将使用界面语言（{language}）。",
+      "videoLangLimit": "已选满 {max, number} 种语言。移除一种后才能添加其他语言。",
+      "videoLangRemove": "移除{name}",
+      "videoLangInterfaceNote": "视频和直播会自动按界面语言（{language}）推荐。"
     },
     "privacy": {
       "stats": "匿名统计",
@@ -4120,7 +4191,8 @@
         "before_mods": "更新模组前",
         "before_nick_move": "迁移到其他玩家名前",
         "before_phone_world": "从手机导入世界前",
-        "before_sync": "从其他设备导入世界前"
+        "before_sync": "从其他设备导入世界前",
+        "before_handoff": "移交房主前"
       },
       "size": "{files, plural, other {# 个文件}} · {total} · 新增 {added}",
       "restore": "恢复",
@@ -4505,7 +4577,30 @@
         "reviewTableChange": "变化",
         "reviewEnglish": "我们的评测暂时只有英文版。",
         "reviewContents": "内容",
-        "reviewThingsPlain": "灰色行是未安装模组时的游戏表现，供对比参考"
+        "reviewThingsPlain": "灰色行是未安装模组时的游戏表现，供对比参考",
+        "phoneFail": "手机启动失败",
+        "phoneFailPartial": "部分手机存在问题",
+        "phoneFailCheck": "{day}：{game}，{loader} {loaderVersion}，{phones, plural, other {# 台手机中有 {failed} 台启动失败}}（{reason}）",
+        "phoneFailHere": "此版本未能在我们的测试手机上启动（{reason}）。您仍可尝试安装，或选择其他版本。",
+        "phoneFailPartialHere": "此版本未能在部分测试手机上启动（{reason}），也可能无法在此设备上运行。",
+        "phoneFailReasons": {
+          "glibc": "使用了电脑版 Linux 的库",
+          "unsatisfied_link": "原生库不兼容",
+          "gl_unsupported": "图形 API 不受支持",
+          "mixin_crash": "模组加载冲突（Mixin 加载失败）",
+          "oom": "内存不足",
+          "native_crash": "原生代码崩溃",
+          "timeout": "启动卡住，未进入标题界面",
+          "other": "启动时崩溃"
+        },
+        "phoneRisk": "可能无法在手机上运行",
+        "phoneRiskFact": "可能无法在手机上启动：使用了{reasons}。",
+        "phoneRiskHint": "由文件自动扫描发现，尚未在手机上测试。",
+        "phoneRiskHere": "此版本使用了电脑端功能（{reasons}），可能无法在这台手机上运行。此版本尚未在手机上测试。",
+        "phoneRiskReasons": {
+          "vulkan_only": "Vulkan 渲染器",
+          "desktop_gui": "电脑端窗口"
+        }
       },
       "add": {
         "title": "将 {title} 添加到 {name}",
@@ -5612,7 +5707,12 @@
         "keptHint": "世界保存在这台电脑上。只要世界在此启动器中保持开启，好友就能加入。",
         "moreSettings": "更多设置",
         "modsNote": "世界会使用此实例中的模组及其设置。",
-        "specialNote": "特殊版本是 Minecraft 的特别版本，比如愚人节版本。好友需要使用完全相同的版本。"
+        "specialNote": "特殊版本是 Minecraft 的特别版本，比如愚人节版本。好友需要使用完全相同的版本。",
+        "maxPlayersHigh": "超过 10 名玩家会明显增加您电脑的 CPU 和内存负担。",
+        "viewDistance": "视距",
+        "simulationDistance": "模拟距离",
+        "chunks": "{count, plural, other {# 个区块}}",
+        "allowFlight": "允许飞行（使用模组时建议开启）"
       },
       "code": {
         "label": "邀请码或链接",
@@ -5657,7 +5757,10 @@
         "solo_guest_stayed": "已从列表中移除的好友仍在世界中，因此世界已停止向好友开放。",
         "solo_host_nick": "只有当玩家名由 3–16 个英文字母、数字或下划线组成时，好友才能加入该玩家的世界。",
         "solo_phone_weak": "这部手机性能不足，无法为好友运行世界。",
-        "wake_failed": "世界未能开放。房主的电脑可能已关机或正忙。请稍后重试。"
+        "wake_failed": "世界未能开放。房主的电脑可能已关机或正忙。请稍后重试。",
+        "solo_harmful_mods": "此实例中的部分模组因被判定为有害而遭到屏蔽。",
+        "handoff_active": "此世界正在移交给另一位成员。请等待移交完成，或取消移交。",
+        "hosting_active": "世界目前已开放。请先关闭世界，再移交托管。"
       },
       "import": {
         "open": "导入世界",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "房间已删除",
         "deletedKept": "世界已保存为“已删除的世界”文件夹中的 {file}。若要再次游玩，请将压缩包内的世界文件夹解压到任意实例的 saves 文件夹中，然后导入世界。",
         "openDeleted": "打开文件夹",
-        "done": "完成"
+        "done": "完成",
+        "handoffTitle": "移交托管",
+        "handoffHint": "将世界存档和托管权限转交给另一位使用电脑的成员。你仍会作为管理员留在房间内，本地备份也会保留。",
+        "handoffAction": "移交",
+        "handoffClose": "请先关闭世界。",
+        "handoffBusy": "正在移交托管。"
       },
       "activity": {
         "title": "最新动态",
@@ -5980,18 +6088,65 @@
         "offHint": "启动器模组已在设置中关闭。开启后，下次启动游戏时生效。",
         "turnedOn": "启动器模组已开启。重启游戏后即可邀请好友。",
         "turnOn": "开启",
-        "modsTitle": "好友无法安装这些模组",
-        "modsHint": "启动器的模组库中没有这些模组。请在“模组”选项卡中通过链接添加，或将它们从实例中移除。",
+        "modsTitle": "这些模组无法为好友自动安装",
+        "modsHint": "启动器的模组库中没有这些模组。请在“模组”选项卡中通过链接添加，或将它们从实例中移除。如果好友已经安装了相同的模组，也可以直接开放世界。",
         "showFiles": "显示文件",
         "tag": "单人世界",
         "openWhile": "{owner} 在游戏中时开放",
         "hostLeft": "房主已离开世界。",
         "phoneLimit": "同时最多可有 {count, plural, other {# 位好友}}加入：手机要同时运行世界和你的游戏，因此会更热，耗电也更快。",
         "phoneWeakTitle": "这部手机无法为好友运行世界",
-        "phoneWeakHint": "这部手机同时运行服务器和游戏会太卡。可以请好友邀请你加入他们的世界。"
+        "phoneWeakHint": "这部手机同时运行服务器和游戏会太卡。可以请好友邀请你加入他们的世界。",
+        "harmfulTitle": "这些模组因含有恶意内容已被拦截",
+        "harmfulHint": "请先将它们从实例中移除，再向好友开放世界。",
+        "openAnyway": "仍然开放"
       },
       "openCount": "已开放 · {online}/{max}",
-      "playingCount": "{online}/{max}"
+      "playingCount": "{online}/{max}",
+      "unban": "解除封禁",
+      "unbanConfirm": "要解除对 {nick} 的封禁吗？解除后，对方可以通过新的邀请重新加入。",
+      "customMods": {
+        "title": "此世界使用了第三方模组",
+        "hint": "请选择一个已安装与房主相同模组的 Minecraft {version} 实例。",
+        "pick": "要启动的实例",
+        "none": "您还没有可用的 Minecraft {version} 实例。请先创建一个实例，并安装与房主相同的模组。"
+      },
+      "handoff": {
+        "title": "转让房主",
+        "intro": "请选择一位房间成员，由对方在自己的电脑上运行这个世界。",
+        "memberLabel": "新房主",
+        "noMembers": "请先邀请至少一位好友加入房间。",
+        "details": "启动器会先备份您的世界，再将存档、服务器配置和模组直接发送给新房主。您将成为房间管理员，新房主需要同意 Minecraft 最终用户许可协议（EULA）才能开放世界。传输完成前，请勿关闭 Fenek。",
+        "stopFirst": "世界目前已开放。开始转让前，会先对所有玩家关闭世界。",
+        "start": "开始转让",
+        "stopAndStart": "关闭世界并转让",
+        "starting": "正在准备…",
+        "betterAction": "转让给 {nick}",
+        "sourceTitle": "正在将房主转让给 {nick}",
+        "sourceTitleUnknown": "正在转让房主",
+        "targetTitle": "{nick} 想将房主转让给您",
+        "targetTitleUnknown": "正在接手这个世界",
+        "offerMeta": "{size} · {files, plural, other {# 个文件}}",
+        "offerHint": "在这台电脑上接受转让，即可下载世界并成为房主。首次开放世界前，您需要同意 Minecraft 最终用户许可协议（EULA）。传输完成前，请勿关闭 Fenek。",
+        "phoneOnly": "请在电脑上打开 Fenek，以接收并运行这个世界。",
+        "accept": "接受并下载",
+        "accepting": "正在接受…",
+        "decline": "拒绝",
+        "progress": "{done} / {total} · {files, number} / {totalFiles, number}",
+        "doneSource": "房主已转让。您现在是房间管理员，本地备份已保留。",
+        "doneTarget": "您现在是这个世界的房主了。请先同意 Minecraft 最终用户许可协议（EULA），准备好后即可开放世界。",
+        "failed": "转让未完成。世界仍由原房主持有。",
+        "expired": "转让邀请在被接受前已过期。",
+        "phases": {
+          "preparing": "正在备份世界并准备传输…",
+          "waiting": "正在等待新房主在电脑上接受转让…",
+          "sending": "正在发送世界文件…",
+          "receiving": "正在下载并校验世界文件…",
+          "committing": "正在移交房间所有权…",
+          "done": "转让完成。",
+          "failed": "转让失败。"
+        }
+      }
     },
     "advancements": {
       "title": "进度",
@@ -6356,7 +6511,9 @@
         "timelineReview": "管理员审核",
         "timelineReviewNote": "通常在一天内完成",
         "timelineLive": "已加入服务器列表",
-        "timelineLiveNote": "玩家将能在服务器列表中找到此服务器"
+        "timelineLiveNote": "玩家将能在服务器列表中找到此服务器",
+        "addLang": "添加语言",
+        "done": "完成"
       },
       "mine": {
         "title": "我的服务器",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "如果您忘记密码，可以用此设备找回账户",
       "signOutShared": "学校或共用电脑",
       "signOutSharedPhone": "他人的手机",
-      "signOutSharedHint": "我们会忘记此设备，任何人都无法再用它找回您的账户"
+      "signOutSharedHint": "我们会忘记此设备，任何人都无法再用它找回您的账户",
+      "totp": "双重验证",
+      "totpOff": "已关闭",
+      "totpOn": "已启用 · {count, plural, other {剩余 # 个备用码}}",
+      "passkeys": "通行密钥",
+      "passkeysNone": "无",
+      "passkeysCount": "{count, plural, other {# 个通行密钥}}",
+      "google": "Google",
+      "googleOff": "未绑定",
+      "setUp": "启用",
+      "manage": "管理",
+      "connect": "绑定",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "不再显示"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "无法连接云端：登录被拒绝。",
     "The cloud didn’t finish signing you in.": "云端未能完成登录。",
     "This build of the launcher can’t connect this cloud.": "此构建版本的启动器无法连接此云端。",
-    "Sync doesn’t know this world.": "同步功能无法识别这个世界。"
+    "Sync doesn’t know this world.": "同步功能无法识别这个世界。",
+    "Video languages must be up to 8 unique known language tags.": "最多可选择 8 种视频语言，语言标签必须有效且不能重复。",
+    "A world’s view distance must be between 4 and 16 chunks.": "世界的渲染距离必须为 4 至 16 个区块。",
+    "Choose one of your installations with the host’s mods to join this world.": "请选择一个装有房主所用模组的实例，以加入此世界。",
+    "Choose one of your own installations.": "请选择一个你自己的实例。",
+    "Finish installing that installation before playing.": "请先完成此实例的下载，再启动游戏。",
+    "Simulation distance must be between 4 and 12 chunks.": "模拟距离必须在 4 到 12 个区块之间。",
+    "That installation uses a different Minecraft version than the world.": "该实例使用的 Minecraft 版本与此世界的版本不同。",
+    "A downloaded world file is incomplete.": "下载的某个世界文件不完整。",
+    "A downloaded world file is missing.": "下载的某个世界文件已丢失。",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "无法连接到当前主机。请确认双方的启动器都已打开。",
+    "Couldn’t prepare the list of files for handing off the world.": "无法准备移交世界所需的文件列表。",
+    "Couldn’t save the world files on this computer.": "无法将世界文件保存到此电脑。",
+    "Couldn’t save the world.": "无法保存世界。",
+    "Host handoff isn’t available on a phone.": "手机上无法移交房主。",
+    "Invalid host handoff endpoint.": "主机托管移交地址无效。",
+    "Only worlds hosted by the launcher can be handed off.": "只有通过启动器托管的世界才能转交托管。",
+    "Reading the world folder": "读取世界文件夹",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "传输世界时与房主的连接中断。请再次点击“接受并下载”以继续。",
+    "The current host didn’t recognize this transfer.": "当前房主未能识别此次传输。",
+    "The current host refused the world handoff.": "当前房主拒绝了世界传输。",
+    "The transferred world files failed verification.": "传输的世界文件未通过完整性校验。",
+    "The world handoff contains an invalid file entry.": "世界传输中包含无效的文件条目。",
+    "The world handoff manifest does not match what the room promised.": "传输文件清单与房间提供的信息不一致。",
+    "The world handoff size does not match its files.": "世界传输的大小与实际文件大小不一致。",
+    "The world handoff was cancelled.": "世界传输已取消。",
+    "This world handoff uses an unsupported format.": "此次世界传输使用了不支持的格式。"
   }
 }

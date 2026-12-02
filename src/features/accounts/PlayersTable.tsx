@@ -57,7 +57,6 @@ const helpLinks: Partial<Record<AccountState, AccountLink[]>> = {
 
 /** States in which checking the account again can tell something new. */
 const checkable: ReadonlySet<AccountState> = new Set<AccountState>([
-  'verified_access',
   'no_access',
   'profile_setup_required',
   'service_unavailable',
@@ -192,6 +191,7 @@ interface MicrosoftRowProps {
   onSignIn: () => void;
   /** Sign-in from a phone; absent where it is not offered. */
   onPhone?: (() => void) | undefined;
+  onOpenSkins: (() => void) | undefined;
   onDefault: () => void;
 }
 
@@ -206,6 +206,7 @@ function MicrosoftRow({
   busy,
   onSignIn,
   onPhone,
+  onOpenSkins,
   onDefault,
 }: MicrosoftRowProps) {
   const signOut = useCommand((requestId: string, id: string) => ipc.signOut(id, requestId));
@@ -225,15 +226,6 @@ function MicrosoftRow({
     void ipc.openExternal(link).catch(opening.catcher);
   };
   const entries: MenuItem[] = [];
-  if (checkable.has(state)) {
-    entries.push({
-      kind: 'item',
-      key: 'check',
-      label: a.checkAccess,
-      hint: a.checkAccessHint,
-      onSelect: () => void check.run(account.profileId),
-    });
-  }
   if (state === 'verified_access') {
     entries.push({
       kind: 'item',
@@ -244,16 +236,15 @@ function MicrosoftRow({
       },
     });
   }
-  entries.push(
-    {
+  if (onOpenSkins !== undefined) {
+    entries.push({
       kind: 'item',
       key: 'skin',
-      label: t.links.minecraft_skin,
-      hint: a.accountSkinHint,
-      onSelect: () => {
-        open('minecraft_skin');
-      },
-    },
+      label: a.changeSkin,
+      onSelect: onOpenSkins,
+    });
+  }
+  entries.push(
     {
       kind: 'item',
       key: 'xbox',
@@ -678,6 +669,7 @@ export function PlayersTable({
               busy={signInPending || cancelPending}
               onSignIn={onSignIn}
               onPhone={onPhone}
+              onOpenSkins={onOpenSkins}
               onDefault={() => {
                 choose({ kind: 'microsoft', id: item.profileId });
               }}

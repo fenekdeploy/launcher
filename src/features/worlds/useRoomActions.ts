@@ -1,5 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
-import type { LocalWorld, RoomConsent, WorldsRoom, WorldsState } from '../../lib/contracts';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type {
+  InstanceSummary,
+  LocalWorld,
+  RoomConsent,
+  WorldsRoom,
+  WorldsState,
+} from '../../lib/contracts';
 import { ipc, isLauncherError } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { worldsErrorText, worldsMarked } from './useWorlds';
@@ -14,6 +20,8 @@ export interface RoomTarget {
   /** The room's world when it is kept on this computer. */
   local: LocalWorld | null;
   state: WorldsState;
+  /** The user's installations, used to choose a local modded installation for customMods rooms. */
+  instances?: readonly InstanceSummary[] | undefined;
   /** The local world changed (the EULA was accepted). */
   onLocal: (world: LocalWorld) => void;
 }
@@ -29,7 +37,13 @@ export type RoomActionsApi = ReturnType<typeof useRoomActions>;
  * the room this computer is in) starts afresh, and what was under way for the last one
  * is left undone.
  */
-export function useRoomActions({ roomId, room, local, onLocal }: Omit<RoomTarget, 'state'>) {
+export function useRoomActions({
+  roomId,
+  room,
+  local,
+  instances = [],
+  onLocal,
+}: Omit<RoomTarget, 'state'>) {
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -41,6 +55,8 @@ export function useRoomActions({ roomId, room, local, onLocal }: Omit<RoomTarget
   const [intent, setIntent] = useState<'play' | 'prepare'>('play');
   /** Everything the room plays is on this computer: told after Download ahead. */
   const [prepared, setPrepared] = useState(false);
+  /** Guest's chosen installation when joining a single-player room with customMods. */
+  const [pickedInstance, setPickedInstance] = useState<string>('');
   const [target, setTarget] = useState(roomId);
   if (target !== roomId) {
     setTarget(roomId);
@@ -52,7 +68,18 @@ export function useRoomActions({ roomId, room, local, onLocal }: Omit<RoomTarget
     setConsent(null);
     setIntent('play');
     setPrepared(false);
+    setPickedInstance('');
   }
+  const customMods = room?.customMods === true && room.role !== 'owner';
+  const matchingInstances = useMemo(() => {
+    if (!customMods) return [];
+    return instances
+      .filter((i) => i.health === 'ready' && i.versionId === room.minecraft)
+      .sort((a, b) => Number(b.loader !== null) - Number(a.loader !== null));
+  }, [customMods, instances, room]);
+  const chosenInstance = matchingInstances.some((i) => i.id === pickedInstance)
+    ? pickedInstance
+    : (matchingInstances[0]?.id ?? null);
   // Counts the rooms followed and the ways out taken: what a step started before
   // either changed is left undone.
   const rooms = useRef(0);
@@ -64,7 +91,7 @@ export function useRoomActions({ roomId, room, local, onLocal }: Omit<RoomTarget
   // asked again whenever the room plays another version or another set of mods.
   const plays = room === null ? null : `${room.minecraft} ${room.lastPack?.version ?? ''}`;
   useEffect(() => {
-    if (plays === null || room?.role === 'owner') return;
+    if (plays === null || room?.role === 'owner' || room?.customMods === true) return;
     let gone = false;
     ipc
       .worldsPrepared(roomId)
@@ -75,7 +102,7 @@ export function useRoomActions({ roomId, room, local, onLocal }: Omit<RoomTarget
     return () => {
       gone = true;
     };
-  }, [roomId, plays, room?.role]);
+  }, [roomId, plays, room?.role, room?.customMods]);
 
   /** `said` is false where the state already tells why a step failed. */
   const run = (action: (stale: () => boolean) => Promise<unknown>, said = true) => {
@@ -123,6 +150,13 @@ export function useRoomActions({ roomId, room, local, onLocal }: Omit<RoomTarget
    */
   const play = (accept?: string, mode: 'play' | 'prepare' = 'play') => {
     if (busy || leaving) return;
+    if (customMods) {
+      if (chosenInstance === null) return;
+      run(async () => {
+        await ipc.worldsPlay(roomId, undefined, chosenInstance);
+      });
+      return;
+    }
     setConsent(null);
     setIntent(mode);
     run(async (stale) => {
@@ -158,6 +192,11 @@ export function useRoomActions({ roomId, room, local, onLocal }: Omit<RoomTarget
     note,
     error,
     prepared,
+    customMods,
+    roomMinecraft: room?.minecraft ?? null,
+    matchingInstances,
+    chosenInstance,
+    setChosenInstance: setPickedInstance,
     play,
     /** Download ahead: the room's installation made ready, nothing started. */
     prepare: () => {

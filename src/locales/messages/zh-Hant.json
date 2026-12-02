@@ -669,6 +669,42 @@
         "hide": "隱藏",
         "site": "在瀏覽器中開啟 {domain}",
         "video": "觀看影片"
+      },
+      "forYou": {
+        "configure": "自訂「為你推薦」",
+        "hide": "隱藏",
+        "resumeTitle": "繼續遊玩",
+        "resumeLine": "你最近玩過的實例",
+        "resumePlay": "開始遊玩",
+        "resumeMods": "模組",
+        "resumeAll": "所有實例",
+        "resumeTurnOff": "不顯示最近玩過的實例",
+        "modsTitle": "適用於 {loader} {version} 的模組",
+        "modsLine": "為「{name}」精選",
+        "packsTitle": "熱門模組包",
+        "packsLine": "安裝就能玩，輕鬆開始",
+        "modsOpen": "開啟",
+        "modsMore": "更多 {version} 模組",
+        "modsCatalog": "開啟模組目錄",
+        "modsTurnOff": "不顯示模組推薦",
+        "serversTitle": "適用於 {version} 的伺服器",
+        "serversLine": "可用「{name}」加入",
+        "serversAllTitle": "活躍伺服器",
+        "serversAllLine": "現在就有玩家在線上",
+        "serversOpen": "開啟",
+        "serversMore": "所有伺服器",
+        "serversTurnOff": "不在「為你推薦」顯示伺服器",
+        "recentShotsTitle": "最近的螢幕擷取畫面：{count, number}",
+        "recentShotsLine": "最近 14 天",
+        "recentShotsOpen": "開啟螢幕擷取畫面",
+        "channelsEmptyTitle": "你的 YouTube 與 Twitch 頻道",
+        "channelsEmptyLine": "新增喜歡的創作者，或在動態中為頻道標上 ★，就能在這裡看到他們的最新影片和直播。",
+        "channelsOpenSettings": "管理頻道",
+        "channelsTurnOff": "不在「為你推薦」顯示你的頻道",
+        "newVersionTitle": "Minecraft {version} 推出了",
+        "newVersionLine": "比你目前實例使用的版本更新",
+        "newVersionInstall": "安裝",
+        "tipTurnOff": "不顯示每日小提示"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "建立帳號",
       "launcherWaiting": "請在剛開啟的視窗中完成登入。",
       "launcherNick": "玩家名稱",
-      "launcherEmailConfirmed": "電子郵件已驗證",
       "launcherEmailNotConfirmed": "電子郵件尚未驗證",
       "launcherResend": "重寄驗證信",
       "launcherResent": "已寄出新的驗證信。",
@@ -782,9 +817,6 @@
       "defaultNote": "未指定玩家的實例會以標記的玩家身分啟動，目前為 {name}。",
       "defaultNoneNote": "尚未標記任何玩家。請先標記一位玩家，才能啟動未指定玩家的實例。",
       "rowActions": "更多操作：{name}",
-      "checkAccess": "檢查遊玩權限",
-      "checkAccessHint": "每次啟動時都會檢查遊玩權限",
-      "accountSkinHint": "請至 Minecraft 網站變更 Microsoft 帳號的外觀",
       "removeFromLauncher": "從啟動器移除",
       "removeName": "移除名稱",
       "removeQuestion": "要從啟動器移除 {name} 嗎？",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft 不允許你的帳號執行這項操作。如果這是兒童帳號，請家長在家庭設定中允許這項操作。",
           "server": "Minecraft 服務發生問題，請稍後再試。"
         }
-      }
+      },
+      "changeSkin": "變更外觀"
     },
     "phoneSignIn": {
       "title": "使用手機登入",
@@ -2933,6 +2966,11 @@
         "place": "{dimension}，{position}",
         "seen": "知道了",
         "off": "關閉"
+      },
+      "phoneModNative": {
+        "title": "模組與 Android 不相容",
+        "cause": "{modId, select, none {某個模組} other {模組 {modId}}}嘗試載入桌面版 Linux 的程式庫（{module} 需要 {library}），但 Android 沒有這個程式庫。",
+        "fix": "請停用或移除這個模組，只有模組作者才能讓它支援 Android。"
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "hiddenChannels": "不顯示",
       "hiddenChannelsHint": "這些頻道的影片與實況不會出現在動態中。",
       "noMarks": "目前沒有。",
-      "removeMark": "移除 {name}"
+      "removeMark": "移除 {name}",
+      "startTab": "動態預設分頁",
+      "startTabHint": "每次進入「動態」時開啟的分頁。若該分頁已隱藏，則開啟「全部」。",
+      "startTabs": {
+        "all": "全部",
+        "mine": "為你推薦",
+        "versions": "版本",
+        "news": "新聞",
+        "videos": "影片",
+        "shorts": "Shorts",
+        "streams": "實況",
+        "last": "上次開啟的分頁"
+      },
+      "forYouTitle": "「為你推薦」分頁",
+      "forYouHint": "選擇要在「為你推薦」中顯示哪些個人化卡片。你也可以透過卡片的 ⋯ 選單隱藏任何卡片。",
+      "forYouResume": "繼續遊玩",
+      "forYouResumeHint": "快速啟動最近玩過的 1–2 個實例，並顯示遊玩時間統計。",
+      "forYouMods": "適合你實例的模組與模組包",
+      "forYouModsHint": "依你的遊戲版本與模組載入器，推薦相容的模組、光影與模組包。",
+      "forYouServers": "適合你版本的伺服器",
+      "forYouServersHint": "從伺服器清單中推薦與所選實例相容的活躍伺服器。",
+      "forYouChannels": "你的頻道與實況",
+      "forYouChannelsHint": "來自你喜愛或新增的 YouTube 與 Twitch 頻道的最新影片與實況。",
+      "forYouTip": "每日小提示",
+      "forYouTipHint": "每天提供一則關於啟動器功能與快捷鍵的小提示。",
+      "videoLanguagesTitle": "影片與實況的語言",
+      "videoLanguagesHint": "選擇一種或多種語言（最多 {max, number} 種），或使用介面語言。",
+      "videoLangInterface": "介面語言（{language}）",
+      "videoLangCustom": "已選語言（{count, number}）",
+      "videoLangSearch": "搜尋 {count, number} 種語言",
+      "videoLangEmpty": "尚未選擇語言，將使用介面語言（{language}）。",
+      "videoLangLimit": "已選滿 {max, number} 種語言。請先移除一種，再新增其他語言。",
+      "videoLangRemove": "移除 {name}",
+      "videoLangInterfaceNote": "自動依介面語言（{language}）挑選影片與實況。"
     },
     "privacy": {
       "stats": "匿名統計",
@@ -4120,7 +4191,8 @@
         "before_mods": "更新模組前",
         "before_nick_move": "轉移至其他玩家名稱前",
         "before_phone_world": "匯入手機世界前",
-        "before_sync": "匯入其他裝置的世界前"
+        "before_sync": "匯入其他裝置的世界前",
+        "before_handoff": "移交主持權前"
       },
       "size": "{files, plural, other {# 個檔案}} · {total} · 新增 {added}",
       "restore": "還原",
@@ -4505,7 +4577,30 @@
         "reviewTableChange": "差異",
         "reviewEnglish": "我們的評測目前只有英文版。",
         "reviewContents": "內容",
-        "reviewThingsPlain": "灰色列為未安裝模組的遊戲，供比較用"
+        "reviewThingsPlain": "灰色列為未安裝模組的遊戲，供比較用",
+        "phoneFail": "手機啟動失敗",
+        "phoneFailPartial": "部分手機有問題",
+        "phoneFailCheck": "{day}：{game}，{loader} {loaderVersion}，在 {phones, plural, other {# 支手機}}中有 {failed} 支啟動失敗（{reason}）",
+        "phoneFailHere": "這個版本無法在我們的測試手機上啟動（{reason}）。您仍可試著安裝，或選擇其他版本。",
+        "phoneFailPartialHere": "這個版本在部分測試手機上無法啟動（{reason}），可能也無法在這部裝置上執行。",
+        "phoneFailReasons": {
+          "glibc": "使用電腦版 Linux 程式庫",
+          "unsatisfied_link": "原生程式庫不相容",
+          "gl_unsupported": "不支援的圖形 API",
+          "mixin_crash": "模組載入器的 Mixin 載入錯誤",
+          "oom": "記憶體不足",
+          "native_crash": "原生程式碼當機",
+          "timeout": "啟動時卡住，未進入標題畫面",
+          "other": "啟動時當機"
+        },
+        "phoneRisk": "可能無法在手機上執行",
+        "phoneRiskFact": "使用了 {reasons}，可能無法在手機上啟動。",
+        "phoneRiskHint": "由檔案自動掃描發現，尚未在手機上測試。",
+        "phoneRiskHere": "這個版本使用了電腦專用功能（{reasons}），可能無法在這支手機上執行，目前尚未在手機上測試。",
+        "phoneRiskReasons": {
+          "vulkan_only": "Vulkan 算繪器",
+          "desktop_gui": "電腦版視窗"
+        }
       },
       "add": {
         "title": "將 {title} 加入 {name}",
@@ -5612,7 +5707,12 @@
         "keptHint": "世界會儲存在這台電腦上。只要這個啟動器持續開放世界，好友就能加入。",
         "moreSettings": "更多設定",
         "modsNote": "世界會使用此實例的模組及其設定。",
-        "specialNote": "特殊版本是 Minecraft 的特別版本，例如愚人節版本。好友必須使用完全相同的版本。"
+        "specialNote": "特殊版本是 Minecraft 的特別版本，例如愚人節版本。好友必須使用完全相同的版本。",
+        "maxPlayersHigh": "超過 10 位玩家會明顯增加你電腦的處理器和記憶體負擔。",
+        "viewDistance": "視野距離",
+        "simulationDistance": "模擬距離",
+        "chunks": "{count, plural, other {# 個區塊}}",
+        "allowFlight": "允許飛行（使用模組時建議開啟）"
       },
       "code": {
         "label": "邀請碼或連結",
@@ -5657,7 +5757,10 @@
         "solo_guest_stayed": "已從名單移除的好友仍在世界中，因此世界已停止對好友開放。",
         "solo_host_nick": "玩家名稱必須由 3–16 個英文字母、數字或底線組成，好友才能加入。",
         "solo_phone_weak": "這支手機效能不足，無法為好友開放世界。",
-        "wake_failed": "世界未能開放。世界擁有者的電腦似乎已關機或忙碌中。請稍後再試。"
+        "wake_failed": "世界未能開放。世界擁有者的電腦似乎已關機或忙碌中。請稍後再試。",
+        "solo_harmful_mods": "這個實例中的部分模組被判定有害，已遭封鎖。",
+        "handoff_active": "這個世界正在移交給另一位成員。請等待移交完成，或取消移交。",
+        "hosting_active": "世界目前仍開放中。請先關閉世界，再移交主持權。"
       },
       "import": {
         "open": "匯入世界",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "房間已刪除",
         "deletedKept": "世界已儲存為「已刪除的世界」資料夾中的 {file}。若要再次遊玩，請將世界資料夾解壓縮到任一實例的 saves 資料夾中，再匯入世界。",
         "openDeleted": "開啟資料夾",
-        "done": "完成"
+        "done": "完成",
+        "handoffTitle": "移交主機",
+        "handoffHint": "將世界存檔移至另一位成員的電腦，並把主機權限交給對方。你仍會留在房間擔任管理員，本機備份也會保留。",
+        "handoffAction": "移交",
+        "handoffClose": "請先關閉世界。",
+        "handoffBusy": "主機移交作業已在進行中。"
       },
       "activity": {
         "title": "最新動態",
@@ -5980,18 +6088,65 @@
         "offHint": "啟動器模組已在「設定」中關閉。開啟後，下次啟動遊戲時就會生效。",
         "turnedOn": "已開啟啟動器模組。重新啟動遊戲後，即可邀請好友。",
         "turnOn": "開啟",
-        "modsTitle": "好友無法安裝這些模組",
-        "modsHint": "啟動器的模組目錄中沒有這些模組。請在「模組」分頁透過連結新增，或將它們從實例中移除。",
+        "modsTitle": "好友無法自動安裝這些模組",
+        "modsHint": "啟動器的模組目錄中沒有這些模組。請在「模組」分頁透過連結新增，或將它們從實例中移除。如果好友已安裝相同模組，也可以直接開放世界。",
         "showFiles": "顯示檔案",
         "tag": "單人世界",
         "openWhile": "{owner} 遊玩時開放",
         "hostLeft": "房主已離開世界。",
         "phoneLimit": "一次最多可讓 {count, plural, other {# 位好友}}加入：手機必須同時執行世界和你的遊戲，因此會更燙、耗電更快。",
         "phoneWeakTitle": "這支手機無法開放世界給好友",
-        "phoneWeakHint": "這支手機同時執行伺服器和遊戲會太慢。可以改請好友邀請你加入他們的世界。"
+        "phoneWeakHint": "這支手機同時執行伺服器和遊戲會太慢。可以改請好友邀請你加入他們的世界。",
+        "harmfulTitle": "這些模組有害，已遭封鎖",
+        "harmfulHint": "請先將它們從實例中移除，再對好友開放世界。",
+        "openAnyway": "仍要開放"
       },
       "openCount": "已開放 · {online}/{max}",
-      "playingCount": "{online}/{max}"
+      "playingCount": "{online}/{max}",
+      "unban": "解除封鎖",
+      "unbanConfirm": "要解除封鎖 {nick} 嗎？對方收到新的邀請後就能重新加入。",
+      "customMods": {
+        "title": "這個世界使用自訂模組",
+        "hint": "請選擇已安裝與房主相同模組的 Minecraft {version} 實例。",
+        "pick": "要啟動的實例",
+        "none": "你還沒有準備好的 Minecraft {version} 實例。請先建立實例，並安裝與房主相同的模組。"
+      },
+      "handoff": {
+        "title": "移交房主身分",
+        "intro": "選擇一位房間成員，由對方在自己的電腦上執行這個世界。",
+        "memberLabel": "新房主",
+        "noMembers": "請先邀請至少一位朋友加入房間。",
+        "details": "啟動器會先備份您的世界，再將存檔、伺服器設定和模組直接傳給新房主。您將成為房間管理員，新房主則需要先接受 Minecraft EULA 才能開啟世界。傳輸完成前，請勿關閉 Fenek。",
+        "stopFirst": "世界目前已開啟。開始移交前，會先關閉世界，所有玩家都會中斷連線。",
+        "start": "開始移交",
+        "stopAndStart": "關閉世界並移交",
+        "starting": "準備中…",
+        "betterAction": "移交給 {nick}",
+        "sourceTitle": "正在將房主身分移交給 {nick}",
+        "sourceTitleUnknown": "正在移交房主身分",
+        "targetTitle": "{nick} 想將房主身分移交給您",
+        "targetTitleUnknown": "正在接收這個世界的房主身分",
+        "offerMeta": "{size} · {files, plural, other {# 個檔案}}",
+        "offerHint": "在這台電腦上接受移交，即可下載世界並成為房主。首次開啟世界前，您需要先接受 Minecraft EULA。傳輸完成前，請勿關閉 Fenek。",
+        "phoneOnly": "請在電腦上開啟 Fenek，以接收並執行這個世界。",
+        "accept": "接受並下載",
+        "accepting": "正在接受…",
+        "decline": "拒絕",
+        "progress": "{done} / {total} · {files, number} / {totalFiles, number}",
+        "doneSource": "房主身分已移交。您現在是房間管理員，電腦上的備份也已保留。",
+        "doneTarget": "您現在是這個世界的房主。接受 Minecraft EULA 後，隨時都能開啟世界。",
+        "failed": "移交未完成。世界仍由原擁有者持有。",
+        "expired": "移交邀請尚未被接受就已到期。",
+        "phases": {
+          "preparing": "正在備份世界並準備傳輸…",
+          "waiting": "正在等待新房主在自己的電腦上接受移交…",
+          "sending": "正在傳送世界檔案…",
+          "receiving": "正在下載並驗證世界檔案…",
+          "committing": "正在移交房間擁有權…",
+          "done": "移交完成。",
+          "failed": "移交失敗。"
+        }
+      }
     },
     "advancements": {
       "title": "進度",
@@ -6356,7 +6511,9 @@
         "timelineReview": "人員審核",
         "timelineReviewNote": "通常會在一天內完成",
         "timelineLive": "已列入伺服器列表",
-        "timelineLiveNote": "玩家將能在列表中找到伺服器"
+        "timelineLiveNote": "玩家將能在列表中找到伺服器",
+        "addLang": "新增語言",
+        "done": "完成"
       },
       "mine": {
         "title": "我的伺服器",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "如果您忘記密碼，可以用這部裝置找回帳號",
       "signOutShared": "學校或共用電腦",
       "signOutSharedPhone": "別人的手機",
-      "signOutSharedHint": "我們會忘記這部裝置，這樣就沒有人能用它找回您的帳號"
+      "signOutSharedHint": "我們會忘記這部裝置，這樣就沒有人能用它找回您的帳號",
+      "totp": "雙因素驗證",
+      "totpOff": "已關閉",
+      "totpOn": "已啟用 · {count, plural, other {剩餘 # 組備用碼}}",
+      "passkeys": "通行金鑰",
+      "passkeysNone": "無",
+      "passkeysCount": "{count, plural, other {# 組通行金鑰}}",
+      "google": "Google",
+      "googleOff": "尚未連結",
+      "setUp": "啟用",
+      "manage": "管理",
+      "connect": "連結",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "不再顯示"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "無法連接雲端：登入遭拒。",
     "The cloud didn’t finish signing you in.": "雲端服務未能完成登入。",
     "This build of the launcher can’t connect this cloud.": "此版本的啟動器無法連接這個雲端服務。",
-    "Sync doesn’t know this world.": "同步功能無法辨識這個世界。"
+    "Sync doesn’t know this world.": "同步功能無法辨識這個世界。",
+    "Video languages must be up to 8 unique known language tags.": "影片語言最多可選 8 種，且必須是已知的語言標籤，不可重複。",
+    "A world’s view distance must be between 4 and 16 chunks.": "世界的視野距離必須介於 4 到 16 個區塊之間。",
+    "Choose one of your installations with the host’s mods to join this world.": "請選擇你已裝有房主所用模組的實例，以加入這個世界。",
+    "Choose one of your own installations.": "請選擇你自己的實例。",
+    "Finish installing that installation before playing.": "請先完成此實例的下載與安裝，再開始遊玩。",
+    "Simulation distance must be between 4 and 12 chunks.": "模擬距離必須介於 4 到 12 個區塊之間。",
+    "That installation uses a different Minecraft version than the world.": "該實例使用的 Minecraft 版本與這個世界不同。",
+    "A downloaded world file is incomplete.": "下載的世界檔案不完整。",
+    "A downloaded world file is missing.": "缺少其中一個下載的世界檔案。",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "無法連線至目前的房主。請確認雙方的啟動器都已開啟。",
+    "Couldn’t prepare the list of files for handing off the world.": "無法準備移交世界所需的檔案清單。",
+    "Couldn’t save the world files on this computer.": "無法將世界檔案儲存到這台電腦。",
+    "Couldn’t save the world.": "無法儲存世界。",
+    "Host handoff isn’t available on a phone.": "手機不支援轉移房主。",
+    "Invalid host handoff endpoint.": "主機移交位址不正確。",
+    "Only worlds hosted by the launcher can be handed off.": "只有透過啟動器架設的世界才能移交主機。",
+    "Reading the world folder": "讀取世界資料夾",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "傳送世界時與房主的連線中斷。請再次按下「接受並下載」以繼續。",
+    "The current host didn’t recognize this transfer.": "目前的房主無法識別這次傳送。",
+    "The current host refused the world handoff.": "目前的房主拒絕傳送世界。",
+    "The transferred world files failed verification.": "傳送的世界檔案未通過完整性驗證。",
+    "The world handoff contains an invalid file entry.": "傳送世界的檔案清單中含有無效項目。",
+    "The world handoff manifest does not match what the room promised.": "傳送世界的檔案清單與房間提供的資訊不符。",
+    "The world handoff size does not match its files.": "世界傳送大小與檔案的實際大小不符。",
+    "The world handoff was cancelled.": "已取消傳送世界。",
+    "This world handoff uses an unsupported format.": "這次傳送的世界使用不支援的格式。"
   }
 }

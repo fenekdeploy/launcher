@@ -669,6 +669,42 @@
         "hide": "Skjul",
         "site": "Åbner {domain} i din browser",
         "video": "Se videoen"
+      },
+      "forYou": {
+        "configure": "Tilpas “Til dig”",
+        "hide": "Skjul",
+        "resumeTitle": "Spil videre",
+        "resumeLine": "Dine seneste installationer",
+        "resumePlay": "Spil",
+        "resumeMods": "Mods",
+        "resumeAll": "Alle installationer",
+        "resumeTurnOff": "Vis ikke seneste installationer",
+        "modsTitle": "Mods til {loader} {version}",
+        "modsLine": "Udvalgt til “{name}”",
+        "packsTitle": "Populære modpakker",
+        "packsLine": "Klar til at installere og spille",
+        "modsOpen": "Åbn",
+        "modsMore": "Flere til {version}",
+        "modsCatalog": "Åbn modkatalog",
+        "modsTurnOff": "Vis ikke anbefalede mods",
+        "serversTitle": "Servere til {version}",
+        "serversLine": "Spil med “{name}”",
+        "serversAllTitle": "Aktive servere",
+        "serversAllLine": "Spillere online lige nu",
+        "serversOpen": "Åbn",
+        "serversMore": "Alle servere",
+        "serversTurnOff": "Vis ikke servere i “Til dig”",
+        "recentShotsTitle": "Seneste skærmbilleder: {count, number}",
+        "recentShotsLine": "De seneste 14 dage",
+        "recentShotsOpen": "Åbn skærmbilleder",
+        "channelsEmptyTitle": "Dine YouTube- og Twitch-kanaler",
+        "channelsEmptyLine": "Tilføj dine yndlingsskabere, eller markér kanaler med ★ i feedet, så deres nye videoer og livestreams vises her.",
+        "channelsOpenSettings": "Administrer kanaler",
+        "channelsTurnOff": "Vis ikke dine kanaler i “Til dig”",
+        "newVersionTitle": "Minecraft {version} er ude",
+        "newVersionLine": "Nyere end dine nuværende installationer",
+        "newVersionInstall": "Installer",
+        "tipTurnOff": "Vis ikke dagens tip"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "Opret konto",
       "launcherWaiting": "Gør dit login færdigt i det vindue, der lige er åbnet.",
       "launcherNick": "Spillernavn",
-      "launcherEmailConfirmed": "E-mail bekræftet",
       "launcherEmailNotConfirmed": "E-mail ikke bekræftet endnu",
       "launcherResend": "Send e-mail igen",
       "launcherResent": "Vi har sendt en ny e-mail.",
@@ -782,9 +817,6 @@
       "defaultNote": "Installationer uden deres egen spiller starter som den markerede spiller. Lige nu er det {name}.",
       "defaultNoneNote": "Ingen spiller er markeret. Installationer uden deres egen spiller kan ikke starte, før du markerer en.",
       "rowActions": "Flere handlinger: {name}",
-      "checkAccess": "Tjek adgang",
-      "checkAccessHint": "Adgangen tjekkes alligevel, hver gang du starter spillet",
-      "accountSkinHint": "Skift skin til din Microsoft-konto på Minecrafts hjemmeside",
       "removeFromLauncher": "Fjern fra Launcher",
       "removeName": "Fjern navn",
       "removeQuestion": "Vil du fjerne {name} fra Launcher?",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft tillod ikke dette for din konto. Hvis det er en børnekonto, så bed en voksen om at tillade det i familieindstillingerne.",
           "server": "Der er et problem med Minecrafts tjenester. Prøv igen senere."
         }
-      }
+      },
+      "changeSkin": "Skift skin"
     },
     "phoneSignIn": {
       "title": "Log ind fra din telefon",
@@ -2933,6 +2966,11 @@
         "place": "{dimension}, {position}",
         "seen": "Forstået",
         "off": "Slå fra"
+      },
+      "phoneModNative": {
+        "title": "En mod er ikke kompatibel med Android",
+        "cause": "{modId, select, none {En mod} other {Modden {modId}}} forsøgte at indlæse et bibliotek til Linux på pc ({module}, kræver {library}), som ikke findes på Android.",
+        "fix": "Deaktivér eller fjern denne mod — kun moddens udvikler kan tilføje understøttelse af Android."
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "hiddenChannels": "Vises ikke",
       "hiddenChannelsHint": "Videoer og streams fra disse kanaler vises ikke i feedet.",
       "noMarks": "Ingen endnu.",
-      "removeMark": "Fjern {name}"
+      "removeMark": "Fjern {name}",
+      "startTab": "Standardfane i feedet",
+      "startTabHint": "Åbnes, hver gang du går ind i Feed. Hvis fanen er skjult, åbnes »Alt« i stedet.",
+      "startTabs": {
+        "all": "Alt",
+        "mine": "Til dig",
+        "versions": "Versioner",
+        "news": "Nyheder",
+        "videos": "Videoer",
+        "shorts": "Shorts",
+        "streams": "Streams",
+        "last": "Senest åbnet"
+      },
+      "forYouTitle": "Fanen »Til dig«",
+      "forYouHint": "Vælg, hvilke personlige kort der vises under »Til dig«. Du kan også skjule hvert kort via menuen ⋯.",
+      "forYouResume": "Spil videre",
+      "forYouResumeHint": "Hurtig start af de 1–2 installationer, du senest har spillet, med statistik over spilletid.",
+      "forYouMods": "Mods og modpakker til dine installationer",
+      "forYouModsHint": "Kompatible mods, shadere og modpakker til din spilversion og modloader.",
+      "forYouServers": "Servere til din version",
+      "forYouServersHint": "Aktive servere fra kataloget, som passer til din valgte installation.",
+      "forYouChannels": "Dine kanaler og streams",
+      "forYouChannelsHint": "Nye videoer og livestreams fra dine favoritkanaler og de kanaler, du har tilføjet på YouTube og Twitch.",
+      "forYouTip": "Dagens tip",
+      "forYouTipHint": "Et kort dagligt tip om launcherens funktioner og tastaturgenveje.",
+      "videoLanguagesTitle": "Sprog i videoer og streams",
+      "videoLanguagesHint": "Vælg et eller flere sprog (op til {max, number}), eller brug grænsefladens sprog.",
+      "videoLangInterface": "Grænsefladens sprog ({language})",
+      "videoLangCustom": "Valgte sprog ({count, number})",
+      "videoLangSearch": "Søg blandt {count, number} sprog",
+      "videoLangEmpty": "Ingen sprog valgt — grænsefladens sprog bruges ({language}).",
+      "videoLangLimit": "Du har valgt det maksimale antal sprog: {max, number}. Fjern et for at tilføje et andet.",
+      "videoLangRemove": "Fjern {name}",
+      "videoLangInterfaceNote": "Videoer og streams vælges automatisk ud fra grænsefladens sprog ({language})."
     },
     "privacy": {
       "stats": "Anonym statistik",
@@ -4120,7 +4191,8 @@
         "before_mods": "Før opdatering af mods",
         "before_nick_move": "Før flytning til et andet spillernavn",
         "before_phone_world": "Før import af verden fra telefon",
-        "before_sync": "Før import af verden fra anden enhed"
+        "before_sync": "Før import af verden fra anden enhed",
+        "before_handoff": "Før overdragelse af værtsrollen"
       },
       "size": "{files, plural, one {# fil} other {# filer}} · {total} · {added} nyt",
       "restore": "Gendan",
@@ -4505,7 +4577,30 @@
         "reviewTableChange": "Forskel",
         "reviewEnglish": "Vores gennemgang er indtil videre på engelsk.",
         "reviewContents": "Indhold",
-        "reviewThingsPlain": "grå rækker viser spillet uden mods til sammenligning"
+        "reviewThingsPlain": "grå rækker viser spillet uden mods til sammenligning",
+        "phoneFail": "Kunne ikke starte på telefoner",
+        "phoneFailPartial": "Problemer på nogle telefoner",
+        "phoneFailCheck": "{day}: {game}, {loader} {loaderVersion}, kunne ikke starte på {failed} af {phones, plural, one {# telefon} other {# telefoner}} ({reason})",
+        "phoneFailHere": "Denne version kunne ikke starte på vores testtelefoner ({reason}). Du kan stadig prøve at installere den eller vælge en anden version.",
+        "phoneFailPartialHere": "Denne version kunne ikke starte på nogle af vores testtelefoner ({reason}) og virker måske ikke på denne enhed.",
+        "phoneFailReasons": {
+          "glibc": "bibliotek til Linux på pc",
+          "unsatisfied_link": "inkompatibelt platformspecifikt bibliotek",
+          "gl_unsupported": "grafik-API understøttes ikke",
+          "mixin_crash": "konflikt ved indlæsning af mixins",
+          "oom": "ikke nok hukommelse",
+          "native_crash": "nedbrud i platformspecifik kode",
+          "timeout": "gik i stå før titelskærmen",
+          "other": "nedbrud ved opstart"
+        },
+        "phoneRisk": "Virker måske ikke på telefoner",
+        "phoneRiskFact": "Kan måske ikke starte på telefoner: bruger {reasons}.",
+        "phoneRiskHint": "Fundet ved automatisk scanning af filen; endnu ikke testet på en telefon.",
+        "phoneRiskHere": "Denne version bruger pc-funktioner ({reasons}) og virker måske ikke på denne telefon. Den er endnu ikke testet på en telefon.",
+        "phoneRiskReasons": {
+          "vulkan_only": "Vulkan-renderer",
+          "desktop_gui": "pc-vinduer"
+        }
       },
       "add": {
         "title": "Føj {title} til {name}",
@@ -5612,7 +5707,12 @@
         "keptHint": "Verdenen gemmes på denne computer. Venner kan være med, så længe verdenen er åben i denne launcher.",
         "moreSettings": "Flere indstillinger",
         "modsNote": "Verdenen bruger denne installations mods og deres indstillinger.",
-        "specialNote": "Særlige versioner er usædvanlige udgaver af Minecraft, f.eks. dem til 1. april. Dine venner skal have præcis samme version."
+        "specialNote": "Særlige versioner er usædvanlige udgaver af Minecraft, f.eks. dem til 1. april. Dine venner skal have præcis samme version.",
+        "maxPlayersHigh": "Mere end 10 spillere belaster din computers processor og hukommelse mærkbart mere.",
+        "viewDistance": "Synsvidde",
+        "simulationDistance": "Simulationsafstand",
+        "chunks": "{count, plural, one {# chunk} other {# chunks}}",
+        "allowFlight": "Tillad flyvning (anbefales med mods)"
       },
       "code": {
         "label": "Invitationskode eller -link",
@@ -5657,7 +5757,10 @@
         "solo_guest_stayed": "En ven, du har fjernet fra listen, er stadig i verdenen. Derfor er verdenen lukket for venner.",
         "solo_host_nick": "Venner kan kun slutte sig til en spiller, hvis spillernavnet består af 3–16 engelske bogstaver, tal eller understregningstegn.",
         "solo_phone_weak": "Denne telefon er for langsom til at være vært for en verden med venner.",
-        "wake_failed": "Verdenen blev ikke åbnet. Ejerens computer er nok slukket eller optaget. Prøv igen senere."
+        "wake_failed": "Verdenen blev ikke åbnet. Ejerens computer er nok slukket eller optaget. Prøv igen senere.",
+        "solo_harmful_mods": "Nogle mods i denne installation er blokeret, fordi de er skadelige.",
+        "handoff_active": "Denne verden er ved at blive overdraget til et andet medlem. Vent, til overførslen er færdig, eller annuller den.",
+        "hosting_active": "Verdenen er åben lige nu. Luk den, før du overdrager værtsrollen."
       },
       "import": {
         "open": "Importér en verden",
@@ -5841,7 +5944,12 @@
         "deletedTitle": "Rum slettet",
         "deletedKept": "Verdenen er gemt som {file} i mappen Slettede verdener. For at spille i den igen skal du pakke verdensmappen ud i mappen saves i en valgfri installation og importere verdenen.",
         "openDeleted": "Åbn mappen",
-        "done": "Færdig"
+        "done": "Færdig",
+        "handoffTitle": "Overdrag hosting",
+        "handoffHint": "Flyt den gemte verden og værtsrettighederne til et andet medlems computer. Du bliver i rummet som administrator, og din lokale sikkerhedskopi bevares.",
+        "handoffAction": "Overdrag",
+        "handoffClose": "Luk verdenen først.",
+        "handoffBusy": "Hosting er allerede ved at blive overdraget."
       },
       "activity": {
         "title": "Hvad er nyt?",
@@ -5980,18 +6088,65 @@
         "offHint": "Modden er slået fra i Indstillinger. Slå den til, så virker den, næste gang du starter spillet.",
         "turnedOn": "Launcherens mod er slået til. Genstart spillet for at invitere venner.",
         "turnOn": "Slå til",
-        "modsTitle": "Venner kan ikke installere disse mods",
-        "modsHint": "Disse mods findes ikke i launcherens katalog. Tilføj dem via et link på fanen Mods, eller fjern dem fra installationen.",
+        "modsTitle": "Disse mods installeres ikke automatisk hos venner",
+        "modsHint": "Disse mods findes ikke i launcherens katalog. Tilføj dem via et link på fanen Mods, fjern dem fra installationen, eller åbn verdenen alligevel, hvis dine venner allerede har de samme mods.",
         "showFiles": "Vis filer",
         "tag": "Enkeltspillerverden",
         "openWhile": "Åben, mens {owner} spiller",
         "hostLeft": "Værten har forladt verdenen.",
         "phoneLimit": "Op til {count, plural, one {# ven} other {# venner}} ad gangen: Telefonen kører både verdenen og dit spil, så den bliver varmere og bruger batteriet hurtigere.",
         "phoneWeakTitle": "Telefonen kan ikke køre en verden for venner",
-        "phoneWeakHint": "Serveren og spillet kører for langsomt sammen på denne telefon. Dine venner kan invitere dig til deres verden i stedet."
+        "phoneWeakHint": "Serveren og spillet kører for langsomt sammen på denne telefon. Dine venner kan invitere dig til deres verden i stedet.",
+        "harmfulTitle": "Disse mods er blokeret som skadelige",
+        "harmfulHint": "Fjern dem fra installationen, før du åbner verdenen for venner.",
+        "openAnyway": "Åbn alligevel"
       },
       "openCount": "Åben · {online} af {max}",
-      "playingCount": "{online} af {max}"
+      "playingCount": "{online} af {max}",
+      "unban": "Fjern blokering",
+      "unbanConfirm": "Fjern blokeringen af {nick}? Spilleren kan komme tilbage med en ny invitation.",
+      "customMods": {
+        "title": "Denne verden bruger egne mods",
+        "hint": "Vælg en af dine Minecraft {version}-installationer, der har de samme mods som værtens.",
+        "pick": "Installation, der skal startes",
+        "none": "Du har endnu ingen Minecraft {version}-installation klar. Opret først en med værtens mods."
+      },
+      "handoff": {
+        "title": "Overdrag hosting",
+        "intro": "Vælg det medlem af rummet, der skal være vært for verdenen på sin computer.",
+        "memberLabel": "Ny vært",
+        "noMembers": "Inviter først mindst én ven til rummet.",
+        "details": "Launcheren laver først en sikkerhedskopi af din verden og sender derefter gemte spildata, serverindstillinger og mods direkte til den nye vært. Du bliver administrator i rummet, og den nye vært skal acceptere Minecrafts slutbrugerlicensaftale (EULA), før verdenen kan åbnes. Hold Fenek åbent, indtil overførslen er færdig.",
+        "stopFirst": "Verdenen er åben lige nu. Når du starter overdragelsen, lukkes den først for alle spillere.",
+        "start": "Start overdragelse",
+        "stopAndStart": "Luk verden og overdrag",
+        "starting": "Forbereder…",
+        "betterAction": "Overdrag til {nick}",
+        "sourceTitle": "Overdrager hosting til {nick}",
+        "sourceTitleUnknown": "Overdrager hosting",
+        "targetTitle": "{nick} vil overdrage hosting til dig",
+        "targetTitleUnknown": "Overtager hosting af verdenen",
+        "offerMeta": "{size} · {files, plural, one {# fil} other {# filer}}",
+        "offerHint": "Accepter på denne computer for at downloade verdenen og blive dens vært. Du skal acceptere Minecrafts slutbrugerlicensaftale (EULA), før du åbner den første gang. Hold Fenek åbent, indtil overførslen er færdig.",
+        "phoneOnly": "Åbn Fenek på en computer for at modtage verdenen og være vært for den.",
+        "accept": "Accepter og download",
+        "accepting": "Accepterer…",
+        "decline": "Afvis",
+        "progress": "{done} af {total} · {files, number} af {totalFiles, number}",
+        "doneSource": "Hosting er overdraget. Du er nu administrator i rummet, og din lokale sikkerhedskopi er bevaret.",
+        "doneTarget": "Du er nu vært for verdenen. Accepter Minecrafts slutbrugerlicensaftale (EULA), og åbn verdenen, når du er klar.",
+        "failed": "Overdragelsen blev ikke gennemført. Verdenen er stadig hos den hidtidige ejer.",
+        "expired": "Tilbuddet om overdragelse udløb, før det blev accepteret.",
+        "phases": {
+          "preparing": "Sikkerhedskopierer verdenen og forbereder overførslen…",
+          "waiting": "Venter på, at den nye vært accepterer på sin computer…",
+          "sending": "Sender verdensfiler…",
+          "receiving": "Downloader og kontrollerer verdensfiler…",
+          "committing": "Overdrager ejerskabet af rummet…",
+          "done": "Overdragelsen er gennemført.",
+          "failed": "Overdragelsen mislykkedes."
+        }
+      }
     },
     "advancements": {
       "title": "Fremskridt",
@@ -6356,7 +6511,9 @@
         "timelineReview": "Tjek af moderator",
         "timelineReviewNote": "Normalt inden for et døgn",
         "timelineLive": "I kataloget",
-        "timelineLiveNote": "Spillerne kan finde serveren i kataloget"
+        "timelineLiveNote": "Spillerne kan finde serveren i kataloget",
+        "addLang": "Tilføj sprog",
+        "done": "Færdig"
       },
       "mine": {
         "title": "Mine servere",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "Du kan få din konto tilbage fra denne enhed, hvis du glemmer din adgangskode",
       "signOutShared": "Delt eller skolecomputer",
       "signOutSharedPhone": "En andens telefon",
-      "signOutSharedHint": "Vi glemmer enheden, så ingen kan gendanne din konto herfra"
+      "signOutSharedHint": "Vi glemmer enheden, så ingen kan gendanne din konto herfra",
+      "totp": "Tofaktorgodkendelse",
+      "totpOff": "Slået fra",
+      "totpOn": "Slået til · {count, plural, one {# reservekode tilbage} other {# reservekoder tilbage}}",
+      "passkeys": "Adgangsnøgler",
+      "passkeysNone": "Ingen",
+      "passkeysCount": "{count, plural, one {# adgangsnøgle} other {# adgangsnøgler}}",
+      "google": "Google",
+      "googleOff": "Ikke tilknyttet",
+      "setUp": "Slå til",
+      "manage": "Administrer",
+      "connect": "Tilknyt",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "Vis ikke igen"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "Kunne ikke oprette forbindelse til skyen: Login blev afvist.",
     "The cloud didn’t finish signing you in.": "Login i skyen blev ikke gennemført.",
     "This build of the launcher can’t connect this cloud.": "Denne udgave af launcheren kan ikke oprette forbindelse til denne sky.",
-    "Sync doesn’t know this world.": "Synkroniseringen kender ikke denne verden."
+    "Sync doesn’t know this world.": "Synkroniseringen kender ikke denne verden.",
+    "Video languages must be up to 8 unique known language tags.": "Du kan vælge op til 8 forskellige understøttede videosprog.",
+    "A world’s view distance must be between 4 and 16 chunks.": "En verdens visningsafstand skal være mellem 4 og 16 chunks.",
+    "Choose one of your installations with the host’s mods to join this world.": "Vælg en af dine installationer med værtens mods for at komme ind i denne verden.",
+    "Choose one of your own installations.": "Vælg en af dine egne installationer.",
+    "Finish installing that installation before playing.": "Gør installationen færdig, før du starter spillet.",
+    "Simulation distance must be between 4 and 12 chunks.": "Simulationsafstanden skal være mellem 4 og 12 chunks.",
+    "That installation uses a different Minecraft version than the world.": "Den installation bruger en anden Minecraft-version end verdenen.",
+    "A downloaded world file is incomplete.": "En downloadet verdensfil er ufuldstændig.",
+    "A downloaded world file is missing.": "En af de downloadede verdensfiler mangler.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "Kunne ikke få forbindelse til den nuværende vært. Sørg for, at begge launchere er åbne.",
+    "Couldn’t prepare the list of files for handing off the world.": "Kunne ikke klargøre listen over filer til overdragelse af verdenen.",
+    "Couldn’t save the world files on this computer.": "Kunne ikke gemme verdenens filer på denne computer.",
+    "Couldn’t save the world.": "Kunne ikke gemme verdenen.",
+    "Host handoff isn’t available on a phone.": "Overdragelse af værtsrollen er ikke tilgængelig på en telefon.",
+    "Invalid host handoff endpoint.": "Ugyldig adresse til overdragelse af hosting.",
+    "Only worlds hosted by the launcher can be handed off.": "Du kan kun overdrage hosting af verdener, der er startet via launcheren.",
+    "Reading the world folder": "Læser verdenens mappe",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Forbindelsen til værten blev afbrudt under overførslen af verdenen. Tryk på »Acceptér og download« igen for at fortsætte.",
+    "The current host didn’t recognize this transfer.": "Den nuværende vært kunne ikke genkende denne overførsel.",
+    "The current host refused the world handoff.": "Den nuværende vært afviste overførslen af verdenen.",
+    "The transferred world files failed verification.": "De overførte verdensfiler bestod ikke integritetskontrollen.",
+    "The world handoff contains an invalid file entry.": "Overførslen af verdenen indeholder en ugyldig filpost.",
+    "The world handoff manifest does not match what the room promised.": "Overførslens filliste stemmer ikke overens med det, rummet oplyste.",
+    "The world handoff size does not match its files.": "Den angivne størrelse på overførslen af verdenen stemmer ikke med filernes størrelse.",
+    "The world handoff was cancelled.": "Overførslen af verdenen blev annulleret.",
+    "This world handoff uses an unsupported format.": "Denne overførsel af verdenen bruger et format, der ikke understøttes."
   }
 }

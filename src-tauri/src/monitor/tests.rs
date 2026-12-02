@@ -182,6 +182,15 @@ fn the_query_is_checked_before_it_is_sent() {
             .unwrap()
             .starts_with("cat=all&")
     );
+    assert!(
+        MonitorQuery {
+            lang: "pt-BR".into(),
+            ..Default::default()
+        }
+        .to_query()
+        .unwrap()
+        .contains("lang=pt-BR")
+    );
     for bad in [
         MonitorQuery {
             category: "space".into(),
@@ -192,7 +201,7 @@ fn the_query_is_checked_before_it_is_sent() {
             ..Default::default()
         },
         MonitorQuery {
-            lang: "de".into(),
+            lang: "xx".into(),
             ..Default::default()
         },
         MonitorQuery {

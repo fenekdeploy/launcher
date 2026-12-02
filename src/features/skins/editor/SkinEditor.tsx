@@ -14,6 +14,7 @@ import {
   useState,
 } from 'react';
 import { MoreMenu } from '../../../app/MoreMenu';
+import { usePhoneBack } from '../../../app/useBackCloses';
 import { Button } from '../../../components/Button';
 import { HelpTip } from '../../../components/HelpTip';
 import { Icon, type IconName } from '../../../components/Icon';
@@ -169,6 +170,14 @@ export function SkinEditor({
   onImport,
   onSave,
 }: Props) {
+  usePhoneBack(
+    onBack !== undefined,
+    () => {
+      if (busy) return false;
+      onBack?.();
+    },
+    'subscreen',
+  );
   const first = useMemo(() => initial(start), [start]);
   // The picture is changed in place by the tools; `version` tells React it changed.
   const [doc, setDoc] = useState<Doc>(() =>

@@ -1,25 +1,15 @@
 import { useId } from 'react';
-import { Choice } from '../../../components/Choice';
 import { Field } from '../../../components/Field';
 import { Icon } from '../../../components/Icon';
 import { Switch } from '../../../components/Switch';
 import forms from '../../../components/forms.module.css';
 import type { ServerTag } from '../../../lib/contracts';
 import { strings } from '../../../lib/strings';
-import {
-  LANGS,
-  MAX_NAME,
-  MAX_TAGS,
-  MAX_TEXT,
-  TAG_ICONS,
-  TAG_KEYS,
-  type Fields,
-  type Lang,
-} from './monitor';
+import { MAX_NAME, MAX_TAGS, MAX_TEXT, TAG_ICONS, TAG_KEYS, type Fields } from './monitor';
+import { ServerLangsPicker } from './ServerLangsPicker';
 import styles from './Monitor.module.css';
 
 const a = strings.monitor.add;
-const m = strings.monitor;
 const s = strings.feed.serverAd;
 
 /** A version select over the releases, keeping a version the list lacks. */
@@ -74,7 +64,6 @@ export function ServerFields({
   versionsHint?: string | undefined;
   onChange: (change: Partial<Fields>) => void;
 }) {
-  const langsId = useId();
   const tagsId = useId();
   const full = fields.tags.length >= MAX_TAGS;
   return (
@@ -149,25 +138,13 @@ export function ServerFields({
         </Field>
       </div>
       {versionsHint !== undefined && <p className={styles.filled}>{versionsHint}</p>}
-      <fieldset className={[forms.choices, styles.inline].join(' ')} aria-labelledby={langsId}>
-        <legend id={langsId}>{a.langs}</legend>
-        {LANGS.map((lang: Lang) => (
-          <Choice
-            key={lang}
-            type="checkbox"
-            title={m.langs[lang]}
-            checked={fields.langs.includes(lang)}
-            disabled={disabled}
-            onChange={(event) => {
-              onChange({
-                langs: event.target.checked
-                  ? LANGS.filter((one) => one === lang || fields.langs.includes(one))
-                  : fields.langs.filter((one) => one !== lang),
-              });
-            }}
-          />
-        ))}
-      </fieldset>
+      <ServerLangsPicker
+        selected={fields.langs}
+        disabled={disabled}
+        onChange={(langs) => {
+          onChange({ langs });
+        }}
+      />
       <div className={styles.group} role="group" aria-labelledby={tagsId}>
         <p id={tagsId} className={styles.groupTitle}>
           {a.tags}

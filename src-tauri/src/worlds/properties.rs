@@ -15,6 +15,12 @@ use crate::secrets::SecretString;
 pub const MAX_SEED_CHARS: usize = 64;
 pub const MAX_PLAYERS: u8 = 20;
 pub const DEFAULT_MAX_PLAYERS: u8 = 8;
+pub const MIN_VIEW_DISTANCE: u8 = 4;
+pub const MAX_VIEW_DISTANCE: u8 = 16;
+pub const DEFAULT_VIEW_DISTANCE: u8 = 10;
+pub const MIN_SIMULATION_DISTANCE: u8 = 4;
+pub const MAX_SIMULATION_DISTANCE: u8 = 12;
+pub const DEFAULT_SIMULATION_DISTANCE: u8 = 10;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -115,6 +121,18 @@ pub struct WorldSettings {
     pub pvp: bool,
     #[serde(default = "default_max_players")]
     pub max_players: u8,
+    /// Server view distance in chunks (`MIN_VIEW_DISTANCE..=MAX_VIEW_DISTANCE`);
+    /// omitted when unset (defaults to `DEFAULT_VIEW_DISTANCE`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub view_distance: Option<u8>,
+    /// Server simulation distance in chunks (`MIN_SIMULATION_DISTANCE..=MAX_SIMULATION_DISTANCE`);
+    /// omitted when unset (defaults to `DEFAULT_SIMULATION_DISTANCE`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub simulation_distance: Option<u8>,
+    /// Whether players may fly without being kicked; omitted when unset
+    /// (automatically enabled for worlds with mods, disabled for vanilla).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub allow_flight: Option<bool>,
     /// "Keep the world open": friends find the world open while this
     /// computer is on. Not in `server.properties`; written only when on, so an
     /// older launcher still reads the world.
@@ -149,6 +167,9 @@ impl Default for WorldSettings {
             hardcore: false,
             pvp: true,
             max_players: DEFAULT_MAX_PLAYERS,
+            view_distance: None,
+            simulation_distance: None,
+            allow_flight: None,
             keep_open: false,
             sandbox: false,
             commands: Commands::default(),
@@ -171,6 +192,20 @@ impl WorldSettings {
                 "A world can have 1 to 20 players.",
             ));
         }
+        if let Some(view) = self.view_distance
+            && !(MIN_VIEW_DISTANCE..=MAX_VIEW_DISTANCE).contains(&view)
+        {
+            return Err(LauncherError::invalid_input(
+                "A world’s view distance must be between 4 and 16 chunks.",
+            ));
+        }
+        if let Some(sim) = self.simulation_distance
+            && !(MIN_SIMULATION_DISTANCE..=MAX_SIMULATION_DISTANCE).contains(&sim)
+        {
+            return Err(LauncherError::invalid_input(
+                "Simulation distance must be between 4 and 12 chunks.",
+            ));
+        }
         self.commands.validate()
     }
 }
@@ -184,14 +219,20 @@ pub struct RunBinding {
 
 /// The whole file for a server of `version`. `settings` must have passed
 /// [`WorldSettings::validate`]. Keys an older server does not know are kept
-/// and ignored by it.
-pub fn render(settings: &WorldSettings, binding: &RunBinding, version: WorldVersion) -> String {
+/// and ignored by it. A modded world allows flight by default so jetpacks and
+/// similar mods are not kicked as cheats.
+pub fn render(
+    settings: &WorldSettings,
+    binding: &RunBinding,
+    version: WorldVersion,
+    modded: bool,
+) -> String {
     let difficulty = if settings.hardcore {
         Difficulty::Hard
     } else {
         settings.difficulty
     };
-    let entries: [(&str, String); 37] = [
+    let entries: [(&str, String); 39] = [
         // Who may enter is decided by the tunnel and the whitelist (A3).
         ("online-mode", "false".into()),
         ("enforce-secure-profile", "false".into()),
@@ -228,8 +269,25 @@ pub fn render(settings: &WorldSettings, binding: &RunBinding, version: WorldVers
         ("hardcore", settings.hardcore.to_string()),
         ("pvp", settings.pvp.to_string()),
         ("max-players", settings.max_players.to_string()),
+        (
+            "view-distance",
+            settings
+                .view_distance
+                .unwrap_or(DEFAULT_VIEW_DISTANCE)
+                .to_string(),
+        ),
+        (
+            "simulation-distance",
+            settings
+                .simulation_distance
+                .unwrap_or(DEFAULT_SIMULATION_DISTANCE)
+                .to_string(),
+        ),
         ("spawn-protection", "0".into()),
-        ("allow-flight", "false".into()),
+        (
+            "allow-flight",
+            settings.allow_flight.unwrap_or(modded).to_string(),
+        ),
         ("enable-command-block", "false".into()),
         // What `op` gives a chosen friend; the owner's level 4 is in
         // `ops.json`.
@@ -291,8 +349,25 @@ pub fn public(
         ("hardcore", settings.hardcore.to_string()),
         ("pvp", settings.pvp.to_string()),
         ("max-players", settings.max_players.to_string()),
+        (
+            "view-distance",
+            settings
+                .view_distance
+                .unwrap_or(DEFAULT_VIEW_DISTANCE)
+                .to_string(),
+        ),
+        (
+            "simulation-distance",
+            settings
+                .simulation_distance
+                .unwrap_or(DEFAULT_SIMULATION_DISTANCE)
+                .to_string(),
+        ),
         ("spawn-protection", "0".into()),
-        ("allow-flight", modded.to_string()),
+        (
+            "allow-flight",
+            settings.allow_flight.unwrap_or(modded).to_string(),
+        ),
         ("enable-command-block", "false".into()),
         ("op-permission-level", "4".into()),
         ("function-permission-level", "2".into()),
@@ -399,7 +474,7 @@ mod tests {
 
     #[test]
     fn fixed_security_settings() {
-        let text = render(&WorldSettings::default(), &binding(), newest());
+        let text = render(&WorldSettings::default(), &binding(), newest(), false);
         for (key, expected) in [
             ("online-mode", "false"),
             ("white-list", "true"),
@@ -415,6 +490,9 @@ mod tests {
             ("level-type", "minecraft:normal"),
             ("op-permission-level", "2"),
             ("broadcast-console-to-ops", "false"),
+            ("view-distance", "10"),
+            ("simulation-distance", "10"),
+            ("allow-flight", "false"),
         ] {
             assert_eq!(value(&text, key), vec![expected.to_owned()], "{key}");
         }
@@ -423,6 +501,61 @@ mod tests {
         unique.sort();
         unique.dedup();
         assert_eq!(keys.len(), unique.len(), "every key once");
+    }
+
+    #[test]
+    fn allow_flight_and_distances_follow_settings_and_modded() {
+        let defaults = WorldSettings::default();
+        assert_eq!(
+            value(
+                &render(&defaults, &binding(), newest(), true),
+                "allow-flight"
+            ),
+            vec!["true".to_owned()]
+        );
+        let custom = WorldSettings {
+            view_distance: Some(14),
+            simulation_distance: Some(6),
+            allow_flight: Some(false),
+            ..WorldSettings::default()
+        };
+        assert!(custom.validate().is_ok());
+        let text = render(&custom, &binding(), newest(), true);
+        assert_eq!(value(&text, "view-distance"), vec!["14".to_owned()]);
+        assert_eq!(value(&text, "simulation-distance"), vec!["6".to_owned()]);
+        assert_eq!(value(&text, "allow-flight"), vec!["false".to_owned()]);
+
+        let vanilla_flight = WorldSettings {
+            allow_flight: Some(true),
+            ..WorldSettings::default()
+        };
+        assert_eq!(
+            value(
+                &render(&vanilla_flight, &binding(), newest(), false),
+                "allow-flight"
+            ),
+            vec!["true".to_owned()]
+        );
+
+        for bad_view in [0, 3, 17, 32] {
+            let s = WorldSettings {
+                view_distance: Some(bad_view),
+                ..WorldSettings::default()
+            };
+            assert!(s.validate().is_err(), "view {bad_view}");
+        }
+        for bad_sim in [0, 3, 13, 32] {
+            let s = WorldSettings {
+                simulation_distance: Some(bad_sim),
+                ..WorldSettings::default()
+            };
+            assert!(s.validate().is_err(), "sim {bad_sim}");
+        }
+        // Unset optional fields stay absent from JSON for older launchers.
+        let json = serde_json::to_string(&defaults).unwrap();
+        assert!(!json.contains("viewDistance"));
+        assert!(!json.contains("simulationDistance"));
+        assert!(!json.contains("allowFlight"));
     }
 
     #[test]
@@ -439,7 +572,7 @@ mod tests {
                 seed: seed.to_owned(),
                 ..WorldSettings::default()
             };
-            let text = render(&settings, &binding(), newest());
+            let text = render(&settings, &binding(), newest(), false);
             assert_eq!(
                 value(&text, "level-seed"),
                 vec![seed.to_owned()],
@@ -475,7 +608,7 @@ mod tests {
             difficulty: Difficulty::Peaceful,
             ..WorldSettings::default()
         };
-        let text = render(&settings, &binding(), newest());
+        let text = render(&settings, &binding(), newest(), false);
         assert_eq!(value(&text, "difficulty"), vec!["hard".to_owned()]);
         assert_eq!(value(&text, "hardcore"), vec!["true".to_owned()]);
     }
@@ -499,7 +632,7 @@ mod tests {
             ("26.1-snapshot-2", "largebiomes", "1", "1"),
         ] {
             let version = crate::worlds::tuple::version(id).unwrap();
-            let text = render(&settings, &binding(), version);
+            let text = render(&settings, &binding(), version, false);
             assert_eq!(value(&text, "level-type"), vec![preset.to_owned()], "{id}");
             assert_eq!(
                 value(&text, "difficulty"),
@@ -519,7 +652,7 @@ mod tests {
             hardcore: true,
             ..WorldSettings::default()
         };
-        let text = render(&hardcore, &binding(), old);
+        let text = render(&hardcore, &binding(), old, false);
         assert_eq!(value(&text, "difficulty"), vec!["3".to_owned()]);
     }
 

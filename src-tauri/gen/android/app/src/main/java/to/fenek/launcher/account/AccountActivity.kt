@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.webkit.CookieManager
@@ -64,6 +65,7 @@ class AccountActivity : Activity() {
       setSupportMultipleWindows(false)
       setGeolocationEnabled(false)
       saveFormData = false
+      cacheMode = WebSettings.LOAD_NO_CACHE
     }
     web.webViewClient =
       object : WebViewClient() {
@@ -87,11 +89,21 @@ class AccountActivity : Activity() {
       view.setPadding(clear.left, clear.top, clear.right, clear.bottom)
       WindowInsetsCompat.CONSUMED
     }
+    // Back on Android 13 and newer comes as a back callback, not onBackPressed(), under
+    // predictive back: without its own callback the system closes the screen instead of
+    // stepping back inside the account WebView.
+    if (Build.VERSION.SDK_INT >= 33) {
+      onBackInvokedDispatcher.registerOnBackInvokedCallback(
+        android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+      ) {
+        if (this::web.isInitialized && web.canGoBack()) web.goBack() else finish()
+      }
+    }
     web.loadUrl(url)
   }
 
   // Whether `url` may load. The finished pages close the screen with the address for the
-  // core; the deleted account's page loads and is noted.
+  // core; browser handoff closes the screen with its mode; the deleted page loads and is noted.
   private fun take(url: Uri): Boolean {
     if (url.scheme == "about") return true
     val ours = url.scheme == origin.scheme && url.host == origin.host && url.port == origin.port
@@ -99,6 +111,14 @@ class AccountActivity : Activity() {
       answer = JSObject().put("done", url.toString())
       finish()
       return false
+    }
+    if (ours && url.path == HANDOFF_PATH) {
+      val mode = url.getQueryParameter("go")
+      if (mode == "google" || mode == "discord" || mode == "passkey") {
+        answer = JSObject().put("handoff", mode)
+        finish()
+        return false
+      }
     }
     if (ours && url.path == DELETED_PATH) answer = JSObject().put("deleted", true)
     return ours || url.scheme == "https" && url.host == TURNSTILE
@@ -131,7 +151,9 @@ class AccountActivity : Activity() {
     }
     cookies.flush()
     web.clearHistory()
-    web.clearCache(true)
+    // LOAD_NO_CACHE keeps sign-in pages off disk; clearing disk cache here would wipe
+    // the process-wide WebView cache shared with the main launcher screen.
+    web.clearCache(false)
     web.clearFormData()
     web.visibility = View.GONE
     web.destroy()
@@ -159,6 +181,7 @@ class AccountActivity : Activity() {
     private const val EXTRA_ORIGIN = "origin"
     private const val EXTRA_GROUND = "ground"
     private const val DONE_PATH = "/app/done"
+    private const val HANDOFF_PATH = "/browser-handoff"
     private const val DELETED_PATH = "/app/deleted"
     private const val TURNSTILE = "challenges.cloudflare.com"
 

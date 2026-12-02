@@ -20,15 +20,27 @@ import type {
   OwnStreamer,
   PlayerMode,
   SettingsView,
-  VideoLanguage,
 } from '../../lib/contracts';
 import { feedProblem, ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { useCommand } from '../../lib/useCommand';
 import styles from '../settings/SettingsView.module.css';
 
+import { Field } from '../../components/Field';
+import { MAX_VIDEO_LANGUAGES, VideoLanguagesPicker } from './VideoLanguagesPicker';
+import type { FeedStartTab } from '../../lib/contracts';
+
 const t = strings.feedSettings;
-const LANGUAGES: readonly VideoLanguage[] = ['ui', 'en', 'ru', 'ar'];
+const START_TABS: readonly FeedStartTab[] = [
+  'all',
+  'mine',
+  'versions',
+  'news',
+  'videos',
+  'shorts',
+  'streams',
+  'last',
+];
 const PLAYERS: readonly PlayerMode[] = ['window', 'browser'];
 const BLOCKS: readonly FeedBlock[] = ['versions', 'news', 'videos', 'streams'];
 /** The service's limit on a player's own channels. */
@@ -347,7 +359,6 @@ export function FeedSettings({ settings }: { settings: SettingsView }) {
   const save = (patch: Partial<Settings>) => {
     if (!update.pending) void update.run(patch);
   };
-  const languageId = useId();
   const playerId = useId();
   // "Reset" applies at once here, as every choice of this section does.
   const factory = useSettingsDefaults()?.feed ?? null;
@@ -359,6 +370,11 @@ export function FeedSettings({ settings }: { settings: SettingsView }) {
       | 'shorts'
       | 'machineTranslation'
       | 'liveNotifications'
+      | 'forYouResume'
+      | 'forYouMods'
+      | 'forYouServers'
+      | 'forYouChannels'
+      | 'forYouTip'
       | 'modUpdates'
       | 'friends'
       | 'worldBackups'
@@ -383,16 +399,46 @@ export function FeedSettings({ settings }: { settings: SettingsView }) {
     <>
       <Panel title={t.showTitle} level={3}>
         {toggle('enabled', t.enabledHint)}
+        <Field
+          label={t.startTab}
+          hint={t.startTabHint}
+          reset={
+            factory !== null && feed.startTab !== factory.startTab ? (
+              <ResetButton
+                value={t.startTabs[factory.startTab]}
+                disabled={disabled}
+                pending={update.pending}
+                onReset={() => {
+                  save({ startTab: factory.startTab });
+                }}
+              />
+            ) : undefined
+          }
+        >
+          {(props) => (
+            <select
+              {...props}
+              className={[forms.select, styles.wide].join(' ')}
+              value={feed.startTab}
+              disabled={disabled}
+              aria-busy={update.pending || undefined}
+              onChange={(event) => {
+                const startTab = START_TABS.find((item) => item === event.target.value);
+                if (startTab !== undefined) save({ startTab });
+              }}
+            >
+              {START_TABS.map((item) => (
+                <option key={item} value={item}>
+                  {t.startTabs[item]}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
         {toggle('snapshots')}
         {toggle('shorts')}
         {toggle('machineTranslation', t.machineTranslationHint)}
         {toggle('liveNotifications', t.liveNotificationsHint)}
-        {toggle('modUpdates', t.modUpdatesHint)}
-        {toggle('friends', t.friendsHint)}
-        {toggle('worldBackups', t.worldBackupsHint)}
-        {toggle('memories', t.memoriesHint)}
-        {toggle('week', t.weekHint)}
-        {toggle('alerts', t.alertsHint)}
         <fieldset
           className={forms.choices}
           disabled={disabled}
@@ -417,41 +463,33 @@ export function FeedSettings({ settings }: { settings: SettingsView }) {
         </fieldset>
         {update.error !== null && <Notice tone="danger">{update.error}</Notice>}
       </Panel>
-      <Panel>
-        <div className={styles.field}>
+
+      <Panel
+        title={t.videoLanguagesTitle}
+        help={t.videoLanguagesHint({ max: MAX_VIDEO_LANGUAGES })}
+        count={feed.videoLanguages.length > 0 ? feed.videoLanguages.length : undefined}
+        level={3}
+      >
+        {factory !== null && feed.videoLanguages.length > 0 && (
           <span className={resetStyles.labelled}>
-            <label htmlFor={languageId} className={styles.label}>
-              {t.videoLanguage}
-            </label>
-            {factory !== null && feed.videoLanguage !== factory.videoLanguage && (
-              <ResetButton
-                value={t.videoLanguages[factory.videoLanguage]}
-                disabled={disabled}
-                pending={update.pending}
-                onReset={() => {
-                  save({ videoLanguage: factory.videoLanguage });
-                }}
-              />
-            )}
+            <ResetButton
+              value={t.videoLanguages.ui}
+              disabled={disabled}
+              pending={update.pending}
+              onReset={() => {
+                save({ videoLanguages: [] });
+              }}
+            />
           </span>
-          <select
-            id={languageId}
-            className={[forms.select, styles.wide].join(' ')}
-            value={feed.videoLanguage}
-            disabled={disabled}
-            aria-busy={update.pending || undefined}
-            onChange={(event) => {
-              const videoLanguage = LANGUAGES.find((item) => item === event.target.value);
-              if (videoLanguage !== undefined) save({ videoLanguage });
-            }}
-          >
-            {LANGUAGES.map((item) => (
-              <option key={item} value={item}>
-                {t.videoLanguages[item]}
-              </option>
-            ))}
-          </select>
-        </div>
+        )}
+        <VideoLanguagesPicker
+          selected={feed.videoLanguages}
+          disabled={disabled}
+          pending={update.pending}
+          onChange={(videoLanguages) => {
+            save({ videoLanguages });
+          }}
+        />
         <fieldset
           className={forms.choices}
           disabled={disabled}
@@ -490,6 +528,21 @@ export function FeedSettings({ settings }: { settings: SettingsView }) {
           ))}
         </fieldset>
       </Panel>
+
+      <Panel title={t.forYouTitle} help={t.forYouHint} level={3}>
+        {toggle('forYouResume', t.forYouResumeHint)}
+        {toggle('forYouMods', t.forYouModsHint)}
+        {toggle('forYouServers', t.forYouServersHint)}
+        {toggle('forYouChannels', t.forYouChannelsHint)}
+        {toggle('forYouTip', t.forYouTipHint)}
+        {toggle('modUpdates', t.modUpdatesHint)}
+        {toggle('friends', t.friendsHint)}
+        {toggle('worldBackups', t.worldBackupsHint)}
+        {toggle('memories', t.memoriesHint)}
+        {toggle('week', t.weekHint)}
+        {toggle('alerts', t.alertsHint)}
+      </Panel>
+
       <OwnChannels disabled={disabled} />
       <OwnStreamers disabled={disabled} />
       <MarkedChannels disabled={disabled} />

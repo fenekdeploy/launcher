@@ -177,7 +177,19 @@ async fn junk_is_refused_before_it_goes() {
         ),
         (
             ServerForm {
-                langs: Some(vec!["de".into()]),
+                langs: Some(vec!["xx".into()]),
+                ..form()
+            },
+            WriteProblem::Langs,
+        ),
+        (
+            ServerForm {
+                langs: Some(
+                    ["en", "ru", "ar", "de", "es", "fr", "pl", "uk", "ja"]
+                        .into_iter()
+                        .map(str::to_owned)
+                        .collect(),
+                ),
                 ..form()
             },
             WriteProblem::Langs,

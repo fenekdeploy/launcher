@@ -1,14 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- The phone's nameservers for the worlds tunnel: iroh reads them from the active
          network's link properties (ConnectivityManager), which needs this. Without it
          the relay's name never resolves (stage 7).
          Granted at install, no prompt. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- The launcher kept while out of sight (stage 6, stay/StayService.kt). -->
+    <!-- The launcher kept while out of sight (stage 6, stay/StayService.kt),
+         including active voice calls while the screen is off or another app is open. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- Notifications for StayService and friends chat (Android 13+, StayPlugin.kt). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Calls with friends (voice/VoicePlugin.kt): Android asks the player right
          before the first call or microphone check, never at install or start. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -16,6 +21,10 @@
          Android's installer, which asks the player each time; the first time Android also
          asks the player to allow installs from the launcher. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- The launcher sends immediate notifications only, never scheduled across reboots:
+         drop the boot receiver permissions merged by tauri-plugin-notification. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" tools:node="remove" />
     <!-- Chromebooks and tablets without a touch screen (stage 16): a mouse and a
          keyboard play the game (game/MouseCapture.kt), so a store may offer the app there. -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -67,6 +76,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="oauth.lapi.sh" android:path="/link" />
+                <data android:scheme="https" android:host="oauth.lapi.sh" android:path="/app/done" />
             </intent-filter>
             <!-- A computer's QR code for an installation: our site's /take page opens
                  in the app, which connects to that computer and shows what it gives
@@ -159,11 +169,17 @@
         <service
             android:name=".stay.StayService"
             android:exported="false"
-            android:foregroundServiceType="specialUse">
+            android:foregroundServiceType="specialUse|microphone">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Keeps the game launcher's friends chat, the running game's supervision and the tunnel of a world open to friends while the launcher is in the background" />
         </service>
+
+        <!-- Drop the boot receiver merged by tauri-plugin-notification: the launcher sends
+             immediate notifications only and never restores scheduled notifications at boot. -->
+        <receiver
+            android:name="app.tauri.notification.LocalNotificationRestoreReceiver"
+            tools:node="remove" />
 
         <!-- What Android's installer says about a launcher update (update/UpdateReceiver.kt):
              only the installer's answer to the app's own session reaches it. -->

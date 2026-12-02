@@ -74,7 +74,7 @@ export function RtxCard({ instance, record }: { instance: InstanceSummary; recor
         </span>
       </div>
       {newer !== null && (
-        <Notice tone="info">
+        <Notice tone="info" dismissKey={`rtx.update:${newer}`}>
           <strong>{t.updateOut({ version: newer })}</strong>
           <p>{t.updateHint}</p>
           <div className={styles.actions}>

@@ -151,16 +151,37 @@ fn remembered_view<'de, D: serde::Deserializer<'de>>(
         .unwrap_or_default())
 }
 
-/// The language of the feed's videos and streams: the interface's, or
-/// one of the feed's own languages.
+/// Maximum video and stream languages a player can choose at once.
+pub const MAX_VIDEO_LANGUAGES: usize = 8;
+
+/// A tab of the feed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
-pub enum VideoLanguage {
+pub enum FeedTab {
     #[default]
-    Ui,
-    En,
-    Ru,
-    Ar,
+    All,
+    Mine,
+    Versions,
+    News,
+    Videos,
+    Shorts,
+    Streams,
+}
+
+/// Which tab opens first when the player enters the feed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum FeedStartTab {
+    #[default]
+    All,
+    Mine,
+    Versions,
+    News,
+    Videos,
+    Shorts,
+    Streams,
+    /// Whichever tab was open last (`FeedSettings::last_tab`).
+    Last,
 }
 
 /// Where a video or stream plays: the launcher's player window or the
@@ -296,9 +317,15 @@ impl<'de> Deserialize<'de> for Onboarding {
 pub struct FeedSettings {
     /// False hides the Feed tab, and the launcher asks the feed for nothing.
     pub enabled: bool,
+    /// Which tab opens when entering Feed (`All` by default, or `Last`).
+    pub start_tab: FeedStartTab,
+    /// Last tab the player opened in Feed (used when `start_tab` is `Last`).
+    pub last_tab: FeedTab,
     /// Snapshots, pre-releases and release candidates in the feed.
     pub snapshots: bool,
-    pub video_language: VideoLanguage,
+    /// Selected video and stream languages (empty = interface language; at most
+    /// [`MAX_VIDEO_LANGUAGES`] valid catalog tags, unique in order).
+    pub video_languages: Vec<String>,
     /// YouTube Shorts among the videos.
     pub shorts: bool,
     /// Patch notes and news machine-translated into the interface language.
@@ -316,20 +343,32 @@ pub struct FeedSettings {
     pub friends_sign_in: bool,
     /// A card when a world the player plays has had no backup for a while.
     pub world_backups: bool,
-    /// Now and then, a screenshot the player took a month or a year ago.
+    /// Now and then, a screenshot the player took a month or a year ago (or recent shots).
     pub memories: bool,
     /// Minecraft events coming up and outages of the services a player needs.
     pub alerts: bool,
     /// Early in a week, how the week before went (counted on this computer).
     pub week: bool,
+    /// "Continue playing" recent installations card on For you.
+    pub for_you_resume: bool,
+    /// Compatible mods, shaders and packs card on For you.
+    pub for_you_mods: bool,
+    /// Live servers matching the player's version on For you.
+    pub for_you_servers: bool,
+    /// Videos and live streams from favourite and added channels on For you.
+    pub for_you_channels: bool,
+    /// Tip of the day card on For you.
+    pub for_you_tip: bool,
 }
 
 impl Default for FeedSettings {
     fn default() -> Self {
         Self {
             enabled: true,
+            start_tab: FeedStartTab::All,
+            last_tab: FeedTab::All,
             snapshots: true,
-            video_language: VideoLanguage::Ui,
+            video_languages: Vec::new(),
             shorts: false,
             machine_translation: true,
             player: PlayerMode::Window,
@@ -342,6 +381,11 @@ impl Default for FeedSettings {
             memories: true,
             alerts: true,
             week: true,
+            for_you_resume: true,
+            for_you_mods: true,
+            for_you_servers: true,
+            for_you_channels: true,
+            for_you_tip: true,
         }
     }
 }
@@ -353,6 +397,22 @@ impl FeedSettings {
         hidden.sort();
         hidden.dedup();
         hidden
+    }
+
+    /// Valid catalog language tags, each once in order, capped at [`MAX_VIDEO_LANGUAGES`].
+    pub fn video_languages_set<'a>(tags: impl IntoIterator<Item = &'a str>) -> Vec<String> {
+        let mut out = Vec::new();
+        for raw in tags {
+            let trimmed = raw.trim();
+            let canonical = crate::i18n::tag(trimmed);
+            if canonical == trimmed && !out.iter().any(|existing| existing == canonical) {
+                out.push(canonical.to_owned());
+                if out.len() >= MAX_VIDEO_LANGUAGES {
+                    break;
+                }
+            }
+        }
+        out
     }
 }
 
@@ -386,10 +446,35 @@ impl<'de> Deserialize<'de> for FeedSettings {
                 )
             })
             .unwrap_or_default();
+        let video_languages = if let Some(items) = fields
+            .get("videoLanguages")
+            .and_then(serde_json::Value::as_array)
+        {
+            Self::video_languages_set(
+                items
+                    .iter()
+                    .take(MAX_VIDEO_LANGUAGES * 4)
+                    .filter_map(serde_json::Value::as_str),
+            )
+        } else if let Some(legacy) = fields
+            .get("videoLanguage")
+            .and_then(serde_json::Value::as_str)
+        {
+            // Legacy migration from the old single-language enum.
+            if legacy == "ui" {
+                Vec::new()
+            } else {
+                Self::video_languages_set([legacy])
+            }
+        } else {
+            Vec::new()
+        };
         Ok(Self {
             enabled: flag("enabled", default.enabled),
+            start_tab: named(fields.get("startTab")).unwrap_or(default.start_tab),
+            last_tab: named(fields.get("lastTab")).unwrap_or(default.last_tab),
             snapshots: flag("snapshots", default.snapshots),
-            video_language: named(fields.get("videoLanguage")).unwrap_or(default.video_language),
+            video_languages,
             shorts: flag("shorts", default.shorts),
             machine_translation: flag("machineTranslation", default.machine_translation),
             player: named(fields.get("player")).unwrap_or(default.player),
@@ -402,6 +487,11 @@ impl<'de> Deserialize<'de> for FeedSettings {
             memories: flag("memories", default.memories),
             alerts: flag("alerts", default.alerts),
             week: flag("week", default.week),
+            for_you_resume: flag("forYouResume", default.for_you_resume),
+            for_you_mods: flag("forYouMods", default.for_you_mods),
+            for_you_servers: flag("forYouServers", default.for_you_servers),
+            for_you_channels: flag("forYouChannels", default.for_you_channels),
+            for_you_tip: flag("forYouTip", default.for_you_tip),
         })
     }
 }
@@ -1666,26 +1756,44 @@ mod tests {
         assert_eq!(default.feed, FeedSettings::default());
         assert!(default.feed.enabled && default.feed.snapshots);
         assert!(default.feed.machine_translation && !default.feed.shorts);
+        assert_eq!(default.feed.start_tab, FeedStartTab::All);
+        assert_eq!(default.feed.last_tab, FeedTab::All);
         assert_eq!(default.feed.player, PlayerMode::Window);
-        assert_eq!(default.feed.video_language, VideoLanguage::Ui);
+        assert!(default.feed.video_languages.is_empty());
         assert!(default.feed.hidden.is_empty());
         assert!(!default.feed.live_notifications);
+        assert!(
+            default.feed.for_you_resume
+                && default.feed.for_you_mods
+                && default.feed.for_you_servers
+                && default.feed.for_you_channels
+                && default.feed.for_you_tip
+        );
         for junk in [
             "null",
             "7",
             r#""feed""#,
             "[]",
-            r#"{"enabled":"no","snapshots":1,"shorts":null,"player":"popup","videoLanguage":"de","hidden":"videos","machineTranslation":[],"liveNotifications":"yes","modUpdates":"no","friends":0,"friendsSignIn":"x","worldBackups":"off","memories":{},"alerts":"no","week":[]}"#,
-            r#"{"player":{"x":1},"videoLanguage":["ru"],"hidden":[1,null,{"a":1},"<script>"]}"#,
+            r#"{"enabled":"no","startTab":"bogus","lastTab":9,"snapshots":1,"shorts":null,"player":"popup","videoLanguage":"xx","videoLanguages":"ru","hidden":"videos","machineTranslation":[],"liveNotifications":"yes","modUpdates":"no","friends":0,"friendsSignIn":"x","worldBackups":"off","memories":{},"alerts":"no","week":[],"forYouResume":"no","forYouMods":1,"forYouServers":null,"forYouChannels":[],"forYouTip":{}}"#,
+            r#"{"player":{"x":1},"videoLanguage":["ru"],"videoLanguages":[1,null,"<script>","xx"],"hidden":[1,null,{"a":1},"<script>"]}"#,
         ] {
             let json = format!(r#"{{"schemaVersion":1,"theme":"dark","feed":{junk}}}"#);
             let read: Settings = serde_json::from_str(&json).unwrap();
             assert_eq!(read.feed, FeedSettings::default(), "{junk}");
             assert_eq!(read.theme, Theme::Dark, "{junk}");
         }
+        // Legacy videoLanguage migrates cleanly when videoLanguages is absent.
+        let legacy: Settings =
+            serde_json::from_str(r#"{"schemaVersion":1,"feed":{"videoLanguage":"ar"}}"#).unwrap();
+        assert_eq!(legacy.feed.video_languages, vec!["ar"]);
+        let legacy_ui: Settings =
+            serde_json::from_str(r#"{"schemaVersion":1,"feed":{"videoLanguage":"ui"}}"#).unwrap();
+        assert!(legacy_ui.feed.video_languages.is_empty());
+
         let read: Settings = serde_json::from_str(
-            r#"{"schemaVersion":1,"feed":{"enabled":false,"snapshots":false,"videoLanguage":"ar",
+            r#"{"schemaVersion":1,"feed":{"enabled":false,"startTab":"last","lastTab":"mine","snapshots":false,"videoLanguages":["ru","en","uk","ru","bogus","pt-BR"],
             "shorts":true,"machineTranslation":false,"player":"browser","liveNotifications":true,"modUpdates":false,"friends":false,"friendsSignIn":false,"worldBackups":false,"memories":false,"alerts":false,"week":false,
+            "forYouResume":false,"forYouMods":false,"forYouServers":false,"forYouChannels":false,"forYouTip":false,
             "hidden":["videos","news","videos","bogus","streams"],"future":1}}"#,
         )
         .unwrap();
@@ -1693,8 +1801,15 @@ mod tests {
             read.feed,
             FeedSettings {
                 enabled: false,
+                start_tab: FeedStartTab::Last,
+                last_tab: FeedTab::Mine,
                 snapshots: false,
-                video_language: VideoLanguage::Ar,
+                video_languages: vec![
+                    "ru".to_owned(),
+                    "en".to_owned(),
+                    "uk".to_owned(),
+                    "pt-BR".to_owned(),
+                ],
                 shorts: true,
                 machine_translation: false,
                 player: PlayerMode::Browser,
@@ -1707,10 +1822,20 @@ mod tests {
                 memories: false,
                 alerts: false,
                 week: false,
+                for_you_resume: false,
+                for_you_mods: false,
+                for_you_servers: false,
+                for_you_channels: false,
+                for_you_tip: false,
             }
         );
         let json = serde_json::to_value(&read).unwrap();
-        assert_eq!(json["feed"]["videoLanguage"], "ar");
+        assert_eq!(
+            json["feed"]["videoLanguages"],
+            serde_json::json!(["ru", "en", "uk", "pt-BR"])
+        );
+        assert_eq!(json["feed"]["startTab"], "last");
+        assert_eq!(json["feed"]["lastTab"], "mine");
         assert_eq!(json["feed"]["liveNotifications"], true);
         assert_eq!(
             json["feed"]["hidden"],

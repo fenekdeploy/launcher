@@ -669,6 +669,42 @@
         "hide": "Paslēpt",
         "site": "Pārlūkā atvērsies {domain}",
         "video": "Skatīties video"
+      },
+      "forYou": {
+        "configure": "Pielāgot „Jums”",
+        "hide": "Paslēpt",
+        "resumeTitle": "Turpināt spēli",
+        "resumeLine": "Jūsu nesenās instalācijas",
+        "resumePlay": "Spēlēt",
+        "resumeMods": "Modi",
+        "resumeAll": "Visas instalācijas",
+        "resumeTurnOff": "Nerādīt nesenās instalācijas",
+        "modsTitle": "Modi {loader} {version}",
+        "modsLine": "Atlasīti instalācijai „{name}”",
+        "packsTitle": "Populāras modu pakas",
+        "packsLine": "Gatavas instalēšanai un spēlēšanai",
+        "modsOpen": "Atvērt",
+        "modsMore": "Vēl versijai {version}",
+        "modsCatalog": "Atvērt modu katalogu",
+        "modsTurnOff": "Nerādīt modu ieteikumus",
+        "serversTitle": "Serveri versijai {version}",
+        "serversLine": "Pievienojieties ar instalāciju „{name}”",
+        "serversAllTitle": "Aktīvi serveri",
+        "serversAllLine": "Spēlētāji tiešsaistē tieši tagad",
+        "serversOpen": "Atvērt",
+        "serversMore": "Visi serveri",
+        "serversTurnOff": "Nerādīt serverus sadaļā „Jums”",
+        "recentShotsTitle": "Nesenie ekrānuzņēmumi: {count, number}",
+        "recentShotsLine": "Pēdējās 14 dienās",
+        "recentShotsOpen": "Atvērt ekrānuzņēmumus",
+        "channelsEmptyTitle": "Jūsu YouTube un Twitch kanāli",
+        "channelsEmptyLine": "Pievienojiet iecienītos satura veidotājus vai atzīmējiet kanālus plūsmā ar zvaigznīti ★ — viņu jaunākie video un tiešraides būs redzami šeit.",
+        "channelsOpenSettings": "Pārvaldīt kanālus",
+        "channelsTurnOff": "Nerādīt jūsu kanālus sadaļā „Jums”",
+        "newVersionTitle": "Iznākusi Minecraft {version}",
+        "newVersionLine": "Jaunāka par jūsu pašreizējām instalācijām",
+        "newVersionInstall": "Instalēt",
+        "tipTurnOff": "Nerādīt dienas padomus"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "Izveidot kontu",
       "launcherWaiting": "Pabeidz pierakstīšanos atvērtajā logā.",
       "launcherNick": "Segvārds",
-      "launcherEmailConfirmed": "E-pasts apstiprināts",
       "launcherEmailNotConfirmed": "E-pasts vēl nav apstiprināts",
       "launcherResend": "Sūtīt vēstuli vēlreiz",
       "launcherResent": "Jauna e-pasta vēstule ir nosūtīta.",
@@ -782,9 +817,6 @@
       "defaultNote": "Instalācijas bez sava spēlētāja tiek palaistas ar atzīmēto spēlētāju — pašlaik tas ir {name}.",
       "defaultNoneNote": "Neviens spēlētājs nav atzīmēts. Instalācijas bez sava spēlētāja nevarēs palaist, kamēr kādu neatzīmēsi.",
       "rowActions": "Citas darbības: {name}",
-      "checkAccess": "Pārbaudīt piekļuvi",
-      "checkAccessHint": "Piekļuve tāpat tiek pārbaudīta katrā palaišanas reizē",
-      "accountSkinHint": "Microsoft konta izskatu maina Minecraft vietnē",
       "removeFromLauncher": "Noņemt no palaidēja",
       "removeName": "Noņemt vārdu",
       "removeQuestion": "Noņemt {name} no palaidēja?",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft to neatļāva tavam kontam. Ja tas ir bērna konts, palūdz pieaugušajam to atļaut ģimenes iestatījumos.",
           "server": "Minecraft pakalpojumos radusies problēma. Mēģini vēlāk."
         }
-      }
+      },
+      "changeSkin": "Mainīt izskatu"
     },
     "phoneSignIn": {
       "title": "Pieraksties no tālruņa",
@@ -2770,6 +2803,11 @@
         "place": "{dimension}, {position}",
         "seen": "Skaidrs",
         "off": "Izslēgt"
+      },
+      "phoneModNative": {
+        "title": "Mods nav saderīgs ar Android",
+        "cause": "{modId, select, none {Mods} other {Mods {modId}}} mēģināja ielādēt Linux datoriem paredzētu bibliotēku ({module}, nepieciešama {library}), kas nav pieejama Android sistēmā.",
+        "fix": "Atspējojiet vai noņemiet šo modu — Android atbalstu var pievienot tikai moda autors."
       }
     },
     "reports": {
@@ -3600,7 +3638,40 @@
       "hiddenChannels": "Netiek rādīti",
       "hiddenChannelsHint": "Šo kanālu video un tiešraides plūsmā neparādās.",
       "noMarks": "Pagaidām tukšs.",
-      "removeMark": "Noņemt {name}"
+      "removeMark": "Noņemt {name}",
+      "startTab": "Plūsmas noklusējuma cilne",
+      "startTabHint": "Atveras ikreiz, kad atverat plūsmu. Ja izvēlētā cilne ir paslēpta, tās vietā atveras «Viss».",
+      "startTabs": {
+        "all": "Viss",
+        "mine": "Jums",
+        "versions": "Versijas",
+        "news": "Ziņas",
+        "videos": "Video",
+        "shorts": "Shorts",
+        "streams": "Tiešraides",
+        "last": "Pēdējā atvērtā"
+      },
+      "forYouTitle": "Cilne «Jums»",
+      "forYouHint": "Izvēlieties, kuras jums pielāgotās kartītes rādīt cilnē «Jums». Jebkuru kartīti varat arī paslēpt tās izvēlnē ⋯.",
+      "forYouResume": "Turpināt spēli",
+      "forYouResumeHint": "Ātra 1–2 pēdējo spēlēto instalāciju palaišana ar tajās pavadītā laika statistiku.",
+      "forYouMods": "Modi un modu pakas jūsu instalācijām",
+      "forYouModsHint": "Saderīgi modi, šeideri un modu pakas jūsu spēles versijai un modu ielādētājam.",
+      "forYouServers": "Serveri jūsu versijai",
+      "forYouServersHint": "Aktīvi serveri no kataloga, kas ir saderīgi ar izvēlēto instalāciju.",
+      "forYouChannels": "Jūsu kanāli un tiešraides",
+      "forYouChannelsHint": "Jauni video un tiešraides no jūsu iecienītajiem un pievienotajiem YouTube un Twitch kanāliem.",
+      "forYouTip": "Dienas padoms",
+      "forYouTipHint": "Īss ikdienas padoms par palaidēja iespējām un īsinājumtaustiņiem.",
+      "videoLanguagesTitle": "Video un tiešraižu valodas",
+      "videoLanguagesHint": "Izvēlieties vienu vai vairākas valodas (līdz {max, number}) vai izmantojiet saskarnes valodu.",
+      "videoLangInterface": "Saskarnes valoda ({language})",
+      "videoLangCustom": "Izvēlētās valodas ({count, number})",
+      "videoLangSearch": "Meklēt valodas ({count, number})",
+      "videoLangEmpty": "Nav izvēlēta neviena valoda — tiek izmantota saskarnes valoda ({language}).",
+      "videoLangLimit": "Atlasīts maksimālais valodu skaits: {max, number}. Noņemiet vienu, lai pievienotu citu.",
+      "videoLangRemove": "Noņemt {name}",
+      "videoLangInterfaceNote": "Video un tiešraides tiek automātiski atlasīti atbilstoši saskarnes valodai ({language})."
     },
     "privacy": {
       "stats": "Anonīma statistika",
@@ -3945,7 +4016,8 @@
         "before_mods": "Pirms modu atjaunināšanas",
         "before_nick_move": "Pirms pārcelšanas uz citu segvārdu",
         "before_phone_world": "Pirms pasaules pievienošanas no tālruņa",
-        "before_sync": "Pirms pasaules pievienošanas no citas ierīces"
+        "before_sync": "Pirms pasaules pievienošanas no citas ierīces",
+        "before_handoff": "Pirms mitināšanas nodošanas"
       },
       "size": "{files, plural, zero {# failu} one {# fails} other {# faili}} · {total} · jauni: {added}",
       "restore": "Atjaunot",
@@ -4330,7 +4402,30 @@
         "reviewTableChange": "Atšķirība",
         "reviewEnglish": "Mūsu apskats pagaidām ir angļu valodā.",
         "reviewContents": "Saturs",
-        "reviewThingsPlain": "pelēkajās rindās salīdzinājumam parādīta spēle bez modiem"
+        "reviewThingsPlain": "pelēkajās rindās salīdzinājumam parādīta spēle bez modiem",
+        "phoneFail": "Tālrunī nepalaidās",
+        "phoneFailPartial": "Problēmas dažos tālruņos",
+        "phoneFailCheck": "{day}: {game}, {loader} {loaderVersion}, nepalaidās {failed} no {phones, plural, zero {# tālruņiem} one {# tālruņa} other {# tālruņiem}} ({reason})",
+        "phoneFailHere": "Šī versija mūsu testa tālruņos nepalaidās ({reason}). Tomēr varat mēģināt to instalēt vai izvēlēties citu versiju.",
+        "phoneFailPartialHere": "Šī versija dažos testa tālruņos nepalaidās ({reason}) un var nedarboties arī šajā ierīcē.",
+        "phoneFailReasons": {
+          "glibc": "datoru Linux bibliotēka",
+          "unsatisfied_link": "nesaderīga natīvā bibliotēka",
+          "gl_unsupported": "neatbalstīts grafikas API",
+          "mixin_crash": "miksinu ielādes kļūda",
+          "oom": "nepietiek atmiņas",
+          "native_crash": "avārija natīvajā kodā",
+          "timeout": "palaižot iestrēga pirms sākuma ekrāna",
+          "other": "avārija palaišanas laikā"
+        },
+        "phoneRisk": "Tālrunī var nedarboties",
+        "phoneRiskFact": "Tālrunī var nepalaisties: izmanto {reasons}.",
+        "phoneRiskHint": "Konstatēts automātiskā faila pārbaudē; tālrunī vēl nav pārbaudīts.",
+        "phoneRiskHere": "Šī versija izmanto datoriem paredzētas iespējas ({reasons}) un šajā tālrunī var nedarboties. Tā vēl nav pārbaudīta tālrunī.",
+        "phoneRiskReasons": {
+          "vulkan_only": "Vulkan renderētāju",
+          "desktop_gui": "datoriem paredzētus logus"
+        }
       },
       "add": {
         "title": "Pievienot {title} instalācijai «{name}»",
@@ -5437,7 +5532,12 @@
         "keptHint": "Pasaule glabājas šajā datorā. Draugi var tai pievienoties, kamēr tā ir atvērta šajā palaidējā.",
         "moreSettings": "Vairāk iestatījumu",
         "modsNote": "Pasaule izmanto šīs instalācijas modus un to iestatījumus.",
-        "specialNote": "Īpašās versijas ir neparasti Minecraft izlaidumi, piemēram, 1. aprīļa versijas. Draugiem vajadzīga tieši tā pati versija."
+        "specialNote": "Īpašās versijas ir neparasti Minecraft izlaidumi, piemēram, 1. aprīļa versijas. Draugiem vajadzīga tieši tā pati versija.",
+        "maxPlayersHigh": "Vairāk nekā 10 spēlētāju ievērojami palielina jūsu datora procesora un atmiņas noslodzi.",
+        "viewDistance": "Renderēšanas attālums",
+        "simulationDistance": "Simulācijas attālums",
+        "chunks": "{count, plural, zero {# gabalu} one {# gabals} other {# gabali}}",
+        "allowFlight": "Atļaut lidot (ieteicams ar modiem)"
       },
       "code": {
         "label": "Uzaicinājuma kods vai saite",
@@ -5482,7 +5582,10 @@
         "solo_guest_stayed": "No saraksta noņemtais draugs joprojām ir pasaulē, tāpēc pasaule ir slēgta draugiem.",
         "solo_host_nick": "Draugi var pievienoties tikai spēlētājam, kura segvārdā ir 3–16 latīņu burti, cipari vai pasvītrojuma zīmes.",
         "solo_phone_weak": "Šis tālrunis ir pārāk lēns, lai uzturētu pasauli draugiem.",
-        "wake_failed": "Pasaule neatvērās. Šķiet, tās īpašnieka dators ir izslēgts vai aizņemts. Mēģini vēlāk."
+        "wake_failed": "Pasaule neatvērās. Šķiet, tās īpašnieka dators ir izslēgts vai aizņemts. Mēģini vēlāk.",
+        "solo_harmful_mods": "Daži modi šajā instalācijā ir bloķēti kā kaitīgi.",
+        "handoff_active": "Šī pasaule pašlaik tiek nodota citam dalībniekam. Sagaidiet, līdz nodošana ir pabeigta, vai atceliet to.",
+        "hosting_active": "Pasaule pašlaik ir atvērta. Pirms nododat tās uzturēšanu citam dalībniekam, aizveriet to."
       },
       "import": {
         "open": "Importēt pasauli",
@@ -5666,7 +5769,12 @@
         "deletedTitle": "Istaba izdzēsta",
         "deletedKept": "Pasaule ir saglabāta failā {file} mapē “Dzēstās pasaules”. Lai tajā atkal spēlētu, izpako pasaules mapi jebkuras instalācijas mapē saves un importē pasauli.",
         "openDeleted": "Atvērt mapi",
-        "done": "Gatavs"
+        "done": "Gatavs",
+        "handoffTitle": "Nodot mitināšanu",
+        "handoffHint": "Pārsūtīt pasaules saglabājumu uz cita dalībnieka datoru un nodot viņam mitinātāja tiesības. Jūs paliksiet istabā kā pārvaldnieks, un rezerves kopija jūsu datorā saglabāsies.",
+        "handoffAction": "Nodot",
+        "handoffClose": "Vispirms aizveriet pasauli.",
+        "handoffBusy": "Mitināšanas nodošana jau notiek."
       },
       "activity": {
         "title": "Kas jauns",
@@ -5805,18 +5913,65 @@
         "offHint": "Mods iestatījumos ir izslēgts. Ieslēdz to, un tas darbosies nākamajā spēles palaišanas reizē.",
         "turnedOn": "Palaidēja mods ir ieslēgts. Pārstartē spēli, lai uzaicinātu draugus.",
         "turnOn": "Ieslēgt",
-        "modsTitle": "Draugi nevarēs instalēt šos modus",
-        "modsHint": "Šo modu nav palaidēja katalogā. Pievieno tos ar saiti cilnē «Modi» vai izņem tos no instalācijas.",
+        "modsTitle": "Šie modi draugiem netiks instalēti automātiski",
+        "modsHint": "Šo modu nav palaidēja katalogā. Pievienojiet tos ar saiti cilnē «Modi», izņemiet tos no instalācijas vai atveriet pasauli tāpat — ja draugiem jau ir instalēti tie paši modi.",
         "showFiles": "Rādīt failus",
         "tag": "Vienspēlētāja pasaule",
         "openWhile": "Atvērta, kamēr {owner} spēlē",
         "hostLeft": "Saimnieks izgāja no pasaules.",
         "phoneLimit": "Vienlaikus līdz {count, plural, zero {# draugiem} one {# draugam} other {# draugiem}}: tālrunis darbina gan pasauli, gan tavu spēli, tāpēc tas vairāk sakarst un akumulators izlādējas ātrāk.",
         "phoneWeakTitle": "Šis tālrunis nevar darbināt pasauli draugiem",
-        "phoneWeakHint": "Serveris un spēle kopā šajā tālrunī darbojas pārāk lēni. Draugi var uzaicināt tevi savā pasaulē."
+        "phoneWeakHint": "Serveris un spēle kopā šajā tālrunī darbojas pārāk lēni. Draugi var uzaicināt tevi savā pasaulē.",
+        "harmfulTitle": "Šie modi ir bloķēti kā kaitīgi",
+        "harmfulHint": "Izņemiet tos no instalācijas, pirms atverat pasauli draugiem.",
+        "openAnyway": "Tomēr atvērt"
       },
       "openCount": "Atvērta · {online} no {max}",
-      "playingCount": "{online} no {max}"
+      "playingCount": "{online} no {max}",
+      "unban": "Atbloķēt",
+      "unbanConfirm": "Atbloķēt {nick}? Atgriezties varēs ar jaunu uzaicinājumu.",
+      "customMods": {
+        "title": "Šajā pasaulē ir pielāgoti modi",
+        "hint": "Izvēlieties savu Minecraft {version} instalāciju, kurā jau ir tie paši modi, kas pasaules saimniekam.",
+        "pick": "Palaižamā instalācija",
+        "none": "Jums vēl nav gatavas Minecraft {version} instalācijas. Vispirms izveidojiet to ar pasaules saimnieka modiem."
+      },
+      "handoff": {
+        "title": "Nodot mitināšanu",
+        "intro": "Izvēlieties istabas dalībnieku, kura datorā turpmāk darbosies šī pasaule.",
+        "memberLabel": "Jaunais mitinātājs",
+        "noMembers": "Vispirms uzaiciniet istabā vismaz vienu draugu.",
+        "details": "Palaidējs vispirms izveidos pasaules rezerves kopiju un pēc tam nosūtīs pasaules saglabājumu, servera iestatījumus un modus tieši jaunajam mitinātājam. Jūs kļūsiet par istabas pārvaldnieku, bet jaunajam mitinātājam pirms pasaules atvēršanas būs jāpiekrīt Minecraft EULA noteikumiem. Neaizveriet Fenek, līdz pārsūtīšana ir pabeigta.",
+        "stopFirst": "Pasaule pašlaik ir atvērta. Pirms nodošanas tā tiks aizvērta visiem spēlētājiem.",
+        "start": "Sākt nodošanu",
+        "stopAndStart": "Aizvērt pasauli un nodot",
+        "starting": "Sagatavošana…",
+        "betterAction": "Nodot: {nick}",
+        "sourceTitle": "Mitināšanas nodošana dalībniekam {nick}",
+        "sourceTitleUnknown": "Mitināšanas nodošana",
+        "targetTitle": "{nick} vēlas nodot jums mitināšanu",
+        "targetTitleUnknown": "Šīs pasaules mitināšanas pārņemšana",
+        "offerMeta": "{size} · {files, plural, zero {# failu} one {# fails} other {# faili}}",
+        "offerHint": "Pieņemiet piedāvājumu šajā datorā, lai lejupielādētu pasauli un kļūtu par tās mitinātāju. Pirms pirmās atvēršanas būs jāpiekrīt Minecraft EULA noteikumiem. Neaizveriet Fenek, līdz pārsūtīšana ir pabeigta.",
+        "phoneOnly": "Atveriet Fenek datorā, lai pieņemtu šo pasauli un darbinātu to.",
+        "accept": "Pieņemt un lejupielādēt",
+        "accepting": "Pieņemšana…",
+        "decline": "Noraidīt",
+        "progress": "{done} no {total} · {files, number} no {totalFiles, number}",
+        "doneSource": "Mitināšana ir nodota. Jūs tagad esat istabas pārvaldnieks, un pasaules rezerves kopija ir saglabāta jūsu datorā.",
+        "doneTarget": "Jūs tagad esat šīs pasaules mitinātājs. Piekrītiet Minecraft EULA noteikumiem un atveriet pasauli, kad esat gatavs.",
+        "failed": "Nodošana netika pabeigta. Pasaule palika pie līdzšinējā īpašnieka.",
+        "expired": "Nodošanas piedāvājuma derīguma termiņš beidzās, pirms tas tika pieņemts.",
+        "phases": {
+          "preparing": "Veidojam pasaules rezerves kopiju un gatavojam pārsūtīšanu…",
+          "waiting": "Gaidām, līdz jaunais mitinātājs pieņems nodošanu savā datorā…",
+          "sending": "Sūtām pasaules failus…",
+          "receiving": "Lejupielādējam un pārbaudām pasaules failus…",
+          "committing": "Nododam istabas īpašnieka tiesības…",
+          "done": "Nodošana pabeigta.",
+          "failed": "Nodošana neizdevās."
+        }
+      }
     },
     "advancements": {
       "title": "Sasniegumi",
@@ -6181,7 +6336,9 @@
         "timelineReview": "Moderatora pārbaude",
         "timelineReviewNote": "Parasti diennakts laikā",
         "timelineLive": "Katalogā",
-        "timelineLiveNote": "Spēlētāji atradīs serveri katalogā"
+        "timelineLiveNote": "Spēlētāji atradīs serveri katalogā",
+        "addLang": "Pievienot valodu",
+        "done": "Gatavs"
       },
       "mine": {
         "title": "Mani serveri",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "No šīs ierīces varēsiet atgūt kontu, ja aizmirsīsiet paroli",
       "signOutShared": "Koplietojams vai skolas",
       "signOutSharedPhone": "Cita tālrunis",
-      "signOutSharedHint": "Aizmirsīsim šo ierīci, lai neviens no tās nevarētu atgūt jūsu kontu"
+      "signOutSharedHint": "Aizmirsīsim šo ierīci, lai neviens no tās nevarētu atgūt jūsu kontu",
+      "totp": "Divfaktoru autentifikācija",
+      "totpOff": "Izslēgta",
+      "totpOn": "Ieslēgta · {count, plural, zero {atlikuši # rezerves kodi} one {atlicis # rezerves kods} other {atlikuši # rezerves kodi}}",
+      "passkeys": "Piekļuves atslēgas",
+      "passkeysNone": "Nav",
+      "passkeysCount": "{count, plural, zero {# piekļuves atslēgu} one {# piekļuves atslēga} other {# piekļuves atslēgas}}",
+      "google": "Google",
+      "googleOff": "Nav piesaistīts",
+      "setUp": "Ieslēgt",
+      "manage": "Iestatīt",
+      "connect": "Piesaistīt",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "Vairs nerādīt"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "Neizdevās pieslēgt mākoņkrātuvi: pierakstīšanās tika noraidīta.",
     "The cloud didn’t finish signing you in.": "Mākoņpakalpojums nepabeidza pierakstīšanos.",
     "This build of the launcher can’t connect this cloud.": "Šis palaidēja būvējums nevar izveidot savienojumu ar šo mākoņpakalpojumu.",
-    "Sync doesn’t know this world.": "Sinhronizācija neatpazīst šo pasauli."
+    "Sync doesn’t know this world.": "Sinhronizācija neatpazīst šo pasauli.",
+    "Video languages must be up to 8 unique known language tags.": "Var izvēlēties līdz 8 dažādām atpazītām video valodām.",
+    "A world’s view distance must be between 4 and 16 chunks.": "Pasaules attēlošanas attālumam jābūt no 4 līdz 16 gabaliem.",
+    "Choose one of your installations with the host’s mods to join this world.": "Izvēlieties kādu no savām instalācijām ar pasaules saimnieka modiem, lai pievienotos šai pasaulei.",
+    "Choose one of your own installations.": "Izvēlieties kādu no savām instalācijām.",
+    "Finish installing that installation before playing.": "Pirms spēles palaišanas pabeidziet šīs instalācijas lejupielādi.",
+    "Simulation distance must be between 4 and 12 chunks.": "Simulācijas attālumam jābūt no 4 līdz 12 gabaliem.",
+    "That installation uses a different Minecraft version than the world.": "Šai instalācijai ir cita Minecraft versija nekā pasaulei.",
+    "A downloaded world file is incomplete.": "Lejupielādētais pasaules fails ir nepilnīgs.",
+    "A downloaded world file is missing.": "Trūkst viena no lejupielādētajiem pasaules failiem.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "Neizdevās izveidot savienojumu ar pašreizējo saimniekdatoru. Pārliecinieties, ka abi palaidēji ir atvērti.",
+    "Couldn’t prepare the list of files for handing off the world.": "Neizdevās sagatavot failu sarakstu pasaules nodošanai.",
+    "Couldn’t save the world files on this computer.": "Neizdevās saglabāt pasaules failus šajā datorā.",
+    "Couldn’t save the world.": "Neizdevās saglabāt pasauli.",
+    "Host handoff isn’t available on a phone.": "Tālrunī nevar nodot mitināšanu citam spēlētājam.",
+    "Invalid host handoff endpoint.": "Nederīga mitināšanas nodošanas adrese.",
+    "Only worlds hosted by the launcher can be handed off.": "Mitināšanu var nodot tikai pasaulēm, kas palaistas ar palaidēju.",
+    "Reading the world folder": "Pasaules mapes nolasīšana",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Pasaules pārsūtīšanas laikā pārtrūka savienojums ar saimnieku. Lai turpinātu, vēlreiz nospiediet «Pieņemt un lejupielādēt».",
+    "The current host didn’t recognize this transfer.": "Pašreizējais saimnieks neatpazina šo pārsūtīšanu.",
+    "The current host refused the world handoff.": "Pašreizējais saimnieks noraidīja pasaules pārsūtīšanu.",
+    "The transferred world files failed verification.": "Pārsūtītie pasaules faili neizturēja integritātes pārbaudi.",
+    "The world handoff contains an invalid file entry.": "Pasaules pārsūtīšanas datos ir nederīgs faila ieraksts.",
+    "The world handoff manifest does not match what the room promised.": "Pārsūtāmo failu saraksts neatbilst istabas norādītajam.",
+    "The world handoff size does not match its files.": "Pasaules pārsūtīšanas apjoms neatbilst failu kopējam izmēram.",
+    "The world handoff was cancelled.": "Pasaules pārsūtīšana atcelta.",
+    "This world handoff uses an unsupported format.": "Šīs pasaules pārsūtīšanai izmantots neatbalstīts formāts."
   }
 }

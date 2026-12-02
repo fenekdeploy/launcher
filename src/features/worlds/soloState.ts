@@ -7,10 +7,11 @@ export function soloOf(state: WorldsState, instanceId: string): WorldsSolo | nul
 }
 
 /** Whether the world can be opened for friends from here, or is open. A game with mods the
- * catalog lacks cannot be: friends could not install them. */
+ * catalog lacks cannot be opened automatically: friends could not install them. */
 export function canInvite(solo: WorldsSolo): boolean {
   if (solo.reach !== 'linked') return false;
   if (solo.open === null && phoneTooWeak(solo)) return false;
+  if (solo.open === null && (solo.harmfulMods?.length ?? 0) > 0) return false;
   return solo.open !== null || (solo.world !== null && solo.notInCatalog.length === 0);
 }
 
@@ -27,12 +28,23 @@ export function phoneTooWeak(solo: WorldsSolo): boolean {
   return solo.reach === 'linked' && solo.world !== null && solo.limit === 0;
 }
 
-/** The game plays its own world with mods friends could not install. */
+/** The game plays its own world with mods the catalog blocks as harmful (never allowed). */
+export function blockedByHarmful(solo: WorldsSolo): boolean {
+  return (
+    solo.reach === 'linked' &&
+    solo.open === null &&
+    solo.world !== null &&
+    (solo.harmfulMods?.length ?? 0) > 0
+  );
+}
+
+/** The game plays its own world with mods friends could not install automatically. */
 export function blockedByMods(solo: WorldsSolo): boolean {
   return (
     solo.reach === 'linked' &&
     solo.open === null &&
     solo.world !== null &&
+    (solo.harmfulMods?.length ?? 0) === 0 &&
     solo.notInCatalog.length > 0
   );
 }

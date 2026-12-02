@@ -40,7 +40,7 @@ export function CameFrom({ instanceId, played }: { instanceId: string; played: b
         ? t.cameFromPhone({ name: isolate(device.name) })
         : t.cameFromPc({ name: isolate(device.name) });
   return (
-    <Notice tone="info">
+    <Notice tone="info" dismissKey={`sync.cameFrom:${instanceId}`}>
       <p>
         <strong>{title}</strong>
       </p>

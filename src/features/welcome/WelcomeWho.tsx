@@ -625,7 +625,6 @@ function DonePlayer({
   }
 
   if (player.kind === 'launcher') {
-    const own = account.launcherAccount;
     return (
       <StepCard
         at={1}
@@ -645,11 +644,6 @@ function DonePlayer({
               <bdi className={styles.playerName}>{player.name}</bdi>
               <span>{a.launcherTitle}</span>
             </span>
-            {own.emailVerified && (
-              <Tag tone="success">
-                <span>{a.launcherEmailConfirmed}</span>
-              </Tag>
-            )}
           </div>
           {mode(settings.launcherAccountOffline, 'launcherAccountOffline')}
         </div>

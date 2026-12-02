@@ -669,6 +669,42 @@
         "hide": "Gizlət",
         "site": "{domain} brauzerinizdə açılacaq",
         "video": "Videoya bax"
+      },
+      "forYou": {
+        "configure": "“Sizin üçün”ü fərdiləşdir",
+        "hide": "Gizlət",
+        "resumeTitle": "Oyuna davam et",
+        "resumeLine": "Son oynadığınız oyun nüsxələri",
+        "resumePlay": "Oyna",
+        "resumeMods": "Modlar",
+        "resumeAll": "Bütün oyun nüsxələri",
+        "resumeTurnOff": "Son oyun nüsxələrini göstərmə",
+        "modsTitle": "{loader} {version} üçün modlar",
+        "modsLine": "“{name}” üçün seçilib",
+        "packsTitle": "Populyar mod paketləri",
+        "packsLine": "Quraşdırıb oynamaq üçün hazır paketlər",
+        "modsOpen": "Aç",
+        "modsMore": "{version} üçün daha çox",
+        "modsCatalog": "Mod kataloqunu aç",
+        "modsTurnOff": "Mod tövsiyələrini göstərmə",
+        "serversTitle": "{version} üçün serverlər",
+        "serversLine": "“{name}” ilə qoşula bilərsiniz",
+        "serversAllTitle": "Aktiv serverlər",
+        "serversAllLine": "Hazırda oyunçular onlayndır",
+        "serversOpen": "Aç",
+        "serversMore": "Bütün serverlər",
+        "serversTurnOff": "“Sizin üçün”də serverləri göstərmə",
+        "recentShotsTitle": "Son ekran görünüşləri: {count, number}",
+        "recentShotsLine": "Son 14 gün ərzində",
+        "recentShotsOpen": "Ekran görünüşlərini aç",
+        "channelsEmptyTitle": "YouTube və Twitch kanallarınız",
+        "channelsEmptyLine": "Sevdiyiniz müəllifləri əlavə edin və ya xəbər lentində kanalları ★ ilə işarələyin — onların yeni videoları və canlı yayımları burada görünəcək.",
+        "channelsOpenSettings": "Kanalları tənzimlə",
+        "channelsTurnOff": "“Sizin üçün”də kanallarınızı göstərmə",
+        "newVersionTitle": "Minecraft {version} çıxdı",
+        "newVersionLine": "Hazırkı oyun nüsxələrinizdən daha yenidir",
+        "newVersionInstall": "Quraşdır",
+        "tipTurnOff": "Günün məsləhətlərini göstərmə"
       }
     },
     "bootstrap": {
@@ -738,7 +774,6 @@
       "launcherRegister": "Hesab yarat",
       "launcherWaiting": "Açılan pəncərədə girişi tamamlayın.",
       "launcherNick": "Nik",
-      "launcherEmailConfirmed": "E-poçt təsdiqlənib",
       "launcherEmailNotConfirmed": "E-poçt hələ təsdiqlənməyib",
       "launcherResend": "Məktubu yenidən göndər",
       "launcherResent": "Yeni məktub göndərdik.",
@@ -782,9 +817,6 @@
       "defaultNote": "Ayrıca oyunçu seçilməmiş oyun nüsxələri işarələnmiş oyunçu ilə başlayır. Hazırda bu, {name} oyunçusudur.",
       "defaultNoneNote": "Heç bir oyunçu işarələnməyib. Birini işarələyənədək ayrıca oyunçu seçilməmiş oyun nüsxələri başlamayacaq.",
       "rowActions": "Digər əməliyyatlar: {name}",
-      "checkAccess": "Girişi yoxla",
-      "checkAccessHint": "Oynamaq icazəsi onsuz da hər başlatmada yoxlanılır",
-      "accountSkinHint": "Microsoft hesabının görünüşünü Minecraft saytında dəyişin",
       "removeFromLauncher": "Launcher-dən sil",
       "removeName": "Adı sil",
       "removeQuestion": "{name} Launcher-dən silinsin?",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft hesabınız üçün buna icazə vermədi. Uşaq hesabıdırsa, böyüklərdən birindən ailə ayarlarında buna icazə verməsini xahiş edin.",
           "server": "Minecraft xidmətlərində problem var. Daha sonra cəhd edin."
         }
-      }
+      },
+      "changeSkin": "Görünüşü dəyiş"
     },
     "phoneSignIn": {
       "title": "Telefonla daxil olun",
@@ -2920,6 +2953,11 @@
         "place": "{dimension}, {position}",
         "seen": "Aydındır",
         "off": "Söndür"
+      },
+      "phoneModNative": {
+        "title": "Mod Android ilə uyğun deyil",
+        "cause": "{modId, select, none {Bir mod} other {{modId} modu}} Linux kompüterləri üçün olan və Android-də olmayan kitabxananı yükləməyə çalışdı ({module}, {library} tələb olunur).",
+        "fix": "Bu modu söndürün və ya silin — ona Android dəstəyini yalnız müəllifi əlavə edə bilər."
       }
     },
     "reports": {
@@ -3750,7 +3788,40 @@
       "hiddenChannels": "Göstərilməyənlər",
       "hiddenChannelsHint": "Bu kanalların video və yayımları xəbər lentində görünmür.",
       "noMarks": "Hələ boşdur.",
-      "removeMark": "{name} kanalını sil"
+      "removeMark": "{name} kanalını sil",
+      "startTab": "Xəbər lentinin standart vərəqi",
+      "startTabHint": "«Xəbər lenti»nə hər daxil olanda açılır. Seçilmiş vərəq gizlidirsə, «Hamısı» açılır.",
+      "startTabs": {
+        "all": "Hamısı",
+        "mine": "Sizin üçün",
+        "versions": "Versiyalar",
+        "news": "Xəbərlər",
+        "videos": "Videolar",
+        "shorts": "Shorts",
+        "streams": "Canlı yayımlar",
+        "last": "Son açılan"
+      },
+      "forYouTitle": "«Sizin üçün» vərəqi",
+      "forYouHint": "«Sizin üçün» vərəqində hansı fərdi kartların görünəcəyini seçin. İstənilən kartı ⋯ menyusundan da gizlətmək olar.",
+      "forYouResume": "Oyuna davam et",
+      "forYouResumeHint": "Son oynadığınız 1–2 oyun nüsxəsini sürətlə başlatmaq imkanı və oyun vaxtının statistikası.",
+      "forYouMods": "Oyun nüsxələrinizə uyğun mod və mod paketləri",
+      "forYouModsHint": "Oyun versiyanıza və mod yükləyicinizə uyğun modlar, şeyderlər və mod paketləri.",
+      "forYouServers": "Versiyanıza uyğun serverlər",
+      "forYouServersHint": "Kataloqdan seçilmiş oyun nüsxənizə uyğun aktiv serverlər.",
+      "forYouChannels": "Kanallarınız və canlı yayımlar",
+      "forYouChannelsHint": "Sevimli və əlavə etdiyiniz YouTube və Twitch kanallarından yeni videolar və canlı yayımlar.",
+      "forYouTip": "Günün məsləhəti",
+      "forYouTipHint": "Launcher funksiyaları və klaviatura qısayolları barədə hər gün qısa məsləhət.",
+      "videoLanguagesTitle": "Video və yayımların dilləri",
+      "videoLanguagesHint": "Bir və ya bir neçə dil seçin (ən çox {max, number}) və ya interfeys dilini saxlayın.",
+      "videoLangInterface": "İnterfeys dili ({language})",
+      "videoLangCustom": "Seçilmiş dillər ({count, number})",
+      "videoLangSearch": "{count, number} dil arasında axtar",
+      "videoLangEmpty": "Dil seçilməyib — interfeys dili ({language}) istifadə olunur.",
+      "videoLangLimit": "Maksimum sayda dil ({max, number}) seçilib. Başqasını əlavə etmək üçün birini silin.",
+      "videoLangRemove": "{name} dilini sil",
+      "videoLangInterfaceNote": "Video və canlı yayımlar avtomatik olaraq interfeys dilinə ({language}) uyğun seçilir."
     },
     "privacy": {
       "stats": "Anonim statistika",
@@ -4107,7 +4178,8 @@
         "before_mods": "Modlar yenilənməzdən əvvəl",
         "before_nick_move": "Başqa nikə köçürmədən əvvəl",
         "before_phone_world": "Telefondan dünya gətirməzdən əvvəl",
-        "before_sync": "Başqa cihazdan dünya gətirməzdən əvvəl"
+        "before_sync": "Başqa cihazdan dünya gətirməzdən əvvəl",
+        "before_handoff": "Hostluğu ötürməzdən əvvəl"
       },
       "size": "{files, plural, one {# fayl} other {# fayl}} · {total} · yeni: {added}",
       "restore": "Bərpa et",
@@ -4492,7 +4564,30 @@
         "reviewTableChange": "Fərq",
         "reviewEnglish": "İcmalımız hələlik ingilis dilindədir.",
         "reviewContents": "Məzmun",
-        "reviewThingsPlain": "müqayisə üçün boz sətirlərdə modsuz oyun göstərilir"
+        "reviewThingsPlain": "müqayisə üçün boz sətirlərdə modsuz oyun göstərilir",
+        "phoneFail": "Telefonda açılmadı",
+        "phoneFailPartial": "Bəzi telefonlarda problem var",
+        "phoneFailCheck": "{day}: {game}, {loader} {loaderVersion}, {phones, plural, one {# telefondan} other {# telefondan}} {failed} cihazda açılmadı ({reason})",
+        "phoneFailHere": "Bu versiya test telefonlarımızda açılmadı ({reason}). Yenə də onu quraşdırmağa cəhd edə və ya başqa versiya seçə bilərsiniz.",
+        "phoneFailPartialHere": "Bu versiya bəzi test telefonlarında açılmadı ({reason}) və bu cihazda da işləməyə bilər.",
+        "phoneFailReasons": {
+          "glibc": "kompüterdəki Linux üçün kitabxana",
+          "unsatisfied_link": "uyğun olmayan yerli kitabxana",
+          "gl_unsupported": "dəstəklənməyən qrafika API-si",
+          "mixin_crash": "miksinlərin yüklənməsində xəta",
+          "oom": "yaddaş çatışmazlığı",
+          "native_crash": "yerli kodda çökmə",
+          "timeout": "açılışda donub qaldı",
+          "other": "açılışda çökmə"
+        },
+        "phoneRisk": "Telefonda işləməyə bilər",
+        "phoneRiskFact": "Telefonda açılmaya bilər: {reasons} istifadə edir.",
+        "phoneRiskHint": "Faylın avtomatik yoxlanışı zamanı aşkarlanıb; telefonda hələ yoxlanılmayıb.",
+        "phoneRiskHere": "Bu versiya kompüterə xas funksiyalardan ({reasons}) istifadə edir və bu telefonda işləməyə bilər. Telefonda hələ yoxlanılmayıb.",
+        "phoneRiskReasons": {
+          "vulkan_only": "Vulkan render mühərriki",
+          "desktop_gui": "kompüter pəncərələri"
+        }
       },
       "add": {
         "title": "{title} → {name}: əlavə et",
@@ -5599,7 +5694,12 @@
         "keptHint": "Dünya bu kompüterdə saxlanılır. Bu Launcher dünyanı açıq saxladığı müddətdə dostların ona qoşula bilər.",
         "moreSettings": "Əlavə ayarlar",
         "modsNote": "Dünya bu oyun nüsxəsindəki modlardan və onların ayarlarından istifadə edir.",
-        "specialNote": "Xüsusi versiyalar Minecraft-ın qeyri-adi buraxılışlarıdır, məsələn, 1 aprel zarafatları üçün hazırlananlar. Dostlarına da məhz eyni versiya lazımdır."
+        "specialNote": "Xüsusi versiyalar Minecraft-ın qeyri-adi buraxılışlarıdır, məsələn, 1 aprel zarafatları üçün hazırlananlar. Dostlarına da məhz eyni versiya lazımdır.",
+        "maxPlayersHigh": "Oyunçu sayı 10-dan çox olduqda kompüterinizin prosessoruna və yaddaşına düşən yük xeyli artır.",
+        "viewDistance": "Görünüş məsafəsi",
+        "simulationDistance": "Simulyasiya məsafəsi",
+        "chunks": "{count, plural, one {# çank} other {# çank}}",
+        "allowFlight": "Uçuşa icazə ver (modlarla tövsiyə olunur)"
       },
       "code": {
         "label": "Dəvət kodu və ya keçidi",
@@ -5644,7 +5744,10 @@
         "solo_guest_stayed": "Siyahıdan çıxarılan dost hələ də dünyadadır, buna görə dünya dostlar üçün bağlanıb.",
         "solo_host_nick": "Dostlar yalnız niki 3–16 latın hərfi, rəqəm və ya alt xətdən ibarət olan oyunçuya qoşula bilər.",
         "solo_phone_weak": "Bu telefon dostlar üçün dünya açmağa çox zəifdir.",
-        "wake_failed": "Dünya açılmadı. Deyəsən, sahibinin kompüteri sönülüdür və ya məşğuldur. Sonra yenidən cəhd edin."
+        "wake_failed": "Dünya açılmadı. Deyəsən, sahibinin kompüteri sönülüdür və ya məşğuldur. Sonra yenidən cəhd edin.",
+        "solo_harmful_mods": "Bu oyun nüsxəsindəki bəzi modlar zərərli olduğu üçün bloklanıb.",
+        "handoff_active": "Bu dünya hazırda başqa üzvə ötürülür. Ötürmənin bitməsini gözləyin və ya onu ləğv edin.",
+        "hosting_active": "Dünya hazırda açıqdır. Dünyanı açmaq imkanını başqasına ötürməzdən əvvəl onu bağlayın."
       },
       "import": {
         "open": "Dünya idxal et",
@@ -5828,7 +5931,12 @@
         "deletedTitle": "Otaq silindi",
         "deletedKept": "Dünya «Silinmiş dünyalar» qovluğunda {file} faylı kimi saxlanıb. Yenidən oynamaq üçün arxivdəki dünya qovluğunu istənilən oyun nüsxəsinin saves qovluğuna çıxarın və dünyanı idxal edin.",
         "openDeleted": "Qovluğu aç",
-        "done": "Hazır"
+        "done": "Hazır",
+        "handoffTitle": "Hostinqi ötür",
+        "handoffHint": "Dünyanın yadda saxlanmış nüsxəsini və host hüquqlarını başqa üzvün kompüterinə köçürün. Siz otaqda idarəçi olaraq qalacaqsınız, kompüterinizdəki ehtiyat nüsxə də saxlanacaq.",
+        "handoffAction": "Ötür",
+        "handoffClose": "Əvvəlcə dünyanı bağlayın.",
+        "handoffBusy": "Hostinq artıq ötürülür."
       },
       "activity": {
         "title": "Nə yenilik var",
@@ -5967,18 +6075,65 @@
         "offHint": "Mod Ayarlarda söndürülüb. Onu yandırsanız, oyunu növbəti dəfə açanda işləyəcək.",
         "turnedOn": "Launcher modu yandırıldı. Dostlarınızı dəvət etmək üçün oyunu yenidən başladın.",
         "turnOn": "Yandır",
-        "modsTitle": "Dostlar bu modları quraşdıra bilməyəcək",
-        "modsHint": "Bu modlar Launcher-in kataloqunda yoxdur. Onları «Modlar» bölməsində keçidlə əlavə edin və ya oyun nüsxəsindən silin.",
+        "modsTitle": "Bu modlar dostlarda avtomatik quraşdırılmayacaq",
+        "modsHint": "Bu modlar Launcher-in kataloqunda yoxdur. Onları «Modlar» bölməsində keçidlə əlavə edin, oyun nüsxəsindən silin və ya dostlarınızda eyni modlar artıq varsa, dünyanı belə açın.",
         "showFiles": "Faylları göstər",
         "tag": "Təkoyunçulu dünya",
         "openWhile": "{owner} oynadığı müddətdə açıqdır",
         "hostLeft": "Ev sahibi dünyadan çıxdı.",
         "phoneLimit": "Eyni vaxtda ən çox {count, plural, one {# dost} other {# dost}}: telefon həm dünyanı, həm də oyununuzu işlətdiyi üçün daha çox qızır və enerjisi daha tez tükənir.",
         "phoneWeakTitle": "Bu telefon dostlarla oynamaq üçün dünya işlədə bilmir",
-        "phoneWeakHint": "Server və oyun bu telefonda birlikdə çox yavaş işləyir. Əvəzində dostlarınız sizi öz dünyalarına dəvət edə bilər."
+        "phoneWeakHint": "Server və oyun bu telefonda birlikdə çox yavaş işləyir. Əvəzində dostlarınız sizi öz dünyalarına dəvət edə bilər.",
+        "harmfulTitle": "Bu modlar zərərli olduğu üçün bloklanıb",
+        "harmfulHint": "Dünyanı dostlara açmazdan əvvəl bu modları oyun nüsxəsindən silin.",
+        "openAnyway": "Yenə də aç"
       },
       "openCount": "Açıqdır · {online} / {max}",
-      "playingCount": "{online} / {max}"
+      "playingCount": "{online} / {max}",
+      "unban": "Blokdan çıxar",
+      "unbanConfirm": "{nick} blokdan çıxarılsın? Yeni dəvətlə yenidən qoşula biləcək.",
+      "customMods": {
+        "title": "Bu dünyada kənar modlar var",
+        "hint": "Minecraft {version} oyun nüsxələrinizdən dünya sahibindəki modların quraşdırıldığı nüsxəni seçin.",
+        "pick": "Açılacaq oyun nüsxəsi",
+        "none": "Hələ hazır Minecraft {version} oyun nüsxəniz yoxdur. Əvvəlcə dünya sahibindəki modlarla birini yaradın."
+      },
+      "handoff": {
+        "title": "Hostluğu ötürmək",
+        "intro": "Bu dünyanı öz kompüterində işlədəcək otaq üzvünü seçin.",
+        "memberLabel": "Yeni host",
+        "noMembers": "Əvvəlcə otağa ən azı bir dostunuzu dəvət edin.",
+        "details": "Launcher əvvəlcə dünyanızın ehtiyat nüsxəsini yaradacaq, sonra yadda saxlanmış dünyanı, server ayarlarını və modları birbaşa yeni hosta göndərəcək. Siz otağın idarəçisi olacaqsınız. Yeni host isə dünyanı açmazdan əvvəl Minecraft EULA-sını qəbul etməlidir. Ötürmə bitənədək Fenek-i bağlamayın.",
+        "stopFirst": "Dünya hazırda açıqdır. Ötürmə başlamazdan əvvəl bütün oyunçular üçün bağlanacaq.",
+        "start": "Ötürməyə başla",
+        "stopAndStart": "Dünyanı bağla və ötür",
+        "starting": "Hazırlanır…",
+        "betterAction": "{nick} adlı üzvə ötür",
+        "sourceTitle": "Hostluq {nick} adlı üzvə ötürülür",
+        "sourceTitleUnknown": "Hostluq ötürülür",
+        "targetTitle": "{nick} hostluğu sizə ötürmək istəyir",
+        "targetTitleUnknown": "Bu dünyanın hostluğu qəbul edilir",
+        "offerMeta": "{size} · {files, plural, one {# fayl} other {# fayl}}",
+        "offerHint": "Dünyanı endirmək və onun hostu olmaq üçün bu kompüterdə təklifi qəbul edin. Dünyanı ilk dəfə açmazdan əvvəl Minecraft EULA-sını qəbul etməlisiniz. Ötürmə bitənədək Fenek-i bağlamayın.",
+        "phoneOnly": "Bu dünyanı qəbul edib işlətmək üçün Fenek-i kompüterdə açın.",
+        "accept": "Qəbul et və endir",
+        "accepting": "Qəbul edilir…",
+        "decline": "Rədd et",
+        "progress": "{total} həcmindən {done} · {totalFiles, number} fayldan {files, number}",
+        "doneSource": "Hostluq ötürüldü. Siz indi otağın idarəçisisiniz. Kompüterinizdəki ehtiyat nüsxə saxlanıldı.",
+        "doneTarget": "Artıq bu dünyanın hostusunuz. Minecraft EULA-sını qəbul edin və hazır olanda dünyanı açın.",
+        "failed": "Ötürmə tamamlanmadı. Dünya əvvəlki sahibində qaldı.",
+        "expired": "Ötürmə təklifinin vaxtı qəbul edilmədən bitdi.",
+        "phases": {
+          "preparing": "Dünyanın ehtiyat nüsxəsi yaradılır və ötürmə hazırlanır…",
+          "waiting": "Yeni hostun öz kompüterində ötürməni qəbul etməsi gözlənilir…",
+          "sending": "Dünya faylları göndərilir…",
+          "receiving": "Dünya faylları endirilir və yoxlanılır…",
+          "committing": "Otağın sahiblik hüquqları ötürülür…",
+          "done": "Ötürmə tamamlandı.",
+          "failed": "Ötürmə alınmadı."
+        }
+      }
     },
     "advancements": {
       "title": "Nailiyyətlər",
@@ -6343,7 +6498,9 @@
         "timelineReview": "Moderator yoxlaması",
         "timelineReviewNote": "Adətən bir gün ərzində",
         "timelineLive": "Kataloqda",
-        "timelineLiveNote": "Oyunçular serveri kataloqda tapacaq"
+        "timelineLiveNote": "Oyunçular serveri kataloqda tapacaq",
+        "addLang": "Dil əlavə et",
+        "done": "Hazırdır"
       },
       "mine": {
         "title": "Serverlərim",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "Şifrənizi unutsanız, bu cihazdan hesabınızı bərpa edə bilərsiniz",
       "signOutShared": "Ortaq və ya məktəb kompüteri",
       "signOutSharedPhone": "Başqasının telefonu",
-      "signOutSharedHint": "Bu cihazı unudacağıq ki, heç kim buradan hesabınızı bərpa edə bilməsin"
+      "signOutSharedHint": "Bu cihazı unudacağıq ki, heç kim buradan hesabınızı bərpa edə bilməsin",
+      "totp": "İkimərhələli qoruma",
+      "totpOff": "Söndürülüb",
+      "totpOn": "Aktivdir · {count, plural, one {# ehtiyat kod qalıb} other {# ehtiyat kod qalıb}}",
+      "passkeys": "Giriş açarları",
+      "passkeysNone": "Yoxdur",
+      "passkeysCount": "{count, plural, one {# açar} other {# açar}}",
+      "google": "Google",
+      "googleOff": "Əlaqələndirilməyib",
+      "setUp": "Aktiv et",
+      "manage": "Tənzimlə",
+      "connect": "Əlaqələndir",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "Bir daha göstərmə"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "Buluda qoşulmaq mümkün olmadı: giriş rədd edildi.",
     "The cloud didn’t finish signing you in.": "Bulud xidməti girişi tamamlaya bilmədi.",
     "This build of the launcher can’t connect this cloud.": "Launcher-in bu yığımı bu bulud xidmətinə qoşula bilmir.",
-    "Sync doesn’t know this world.": "Sinxronizasiya bu dünyanı tanımır."
+    "Sync doesn’t know this world.": "Sinxronizasiya bu dünyanı tanımır.",
+    "Video languages must be up to 8 unique known language tags.": "Video üçün tanınan dillərdən ən çox 8 fərqli dil seçmək olar.",
+    "A world’s view distance must be between 4 and 16 chunks.": "Dünyanın görüntüləmə məsafəsi 4–16 çank arasında olmalıdır.",
+    "Choose one of your installations with the host’s mods to join this world.": "Bu dünyaya qoşulmaq üçün dünya sahibinin modları olan oyun nüsxələrinizdən birini seçin.",
+    "Choose one of your own installations.": "Öz oyun nüsxələrinizdən birini seçin.",
+    "Finish installing that installation before playing.": "Oyuna başlamazdan əvvəl bu oyun nüsxəsinin yüklənməsini tamamlayın.",
+    "Simulation distance must be between 4 and 12 chunks.": "Simulyasiya məsafəsi 4–12 çank arasında olmalıdır.",
+    "That installation uses a different Minecraft version than the world.": "Həmin oyun nüsxəsi ilə dünyanın Minecraft versiyaları fərqlidir.",
+    "A downloaded world file is incomplete.": "Yüklənmiş dünya faylı tam deyil.",
+    "A downloaded world file is missing.": "Yüklənmiş dünya fayllarından biri yoxdur.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "Hazırda dünyanı paylaşan oyunçuya qoşulmaq mümkün olmadı. Hər iki Launcher-in açıq olduğuna əmin olun.",
+    "Couldn’t prepare the list of files for handing off the world.": "Dünyanı ötürmək üçün fayl siyahısını hazırlamaq mümkün olmadı.",
+    "Couldn’t save the world files on this computer.": "Dünyanın fayllarını bu kompüterdə saxlamaq mümkün olmadı.",
+    "Couldn’t save the world.": "Dünyanı saxlamaq mümkün olmadı.",
+    "Host handoff isn’t available on a phone.": "Telefonda hostluğu başqasına ötürmək mümkün deyil.",
+    "Invalid host handoff endpoint.": "Hostinqin ötürülməsi üçün ünvan yanlışdır.",
+    "Only worlds hosted by the launcher can be handed off.": "Hostinqi yalnız Launcher vasitəsilə başladılmış dünyalar üçün başqasına ötürmək olar.",
+    "Reading the world folder": "Dünyanın qovluğu oxunur",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Dünya ötürülərkən hostla əlaqə kəsildi. Davam etmək üçün yenidən «Qəbul et və yüklə» düyməsinə basın.",
+    "The current host didn’t recognize this transfer.": "Hazırkı host bu ötürməni tanımadı.",
+    "The current host refused the world handoff.": "Hazırkı host dünyanın ötürülməsini rədd etdi.",
+    "The transferred world files failed verification.": "Ötürülən dünya faylları bütövlük yoxlamasından keçmədi.",
+    "The world handoff contains an invalid file entry.": "Dünyanın ötürmə siyahısında yanlış fayl qeydi var.",
+    "The world handoff manifest does not match what the room promised.": "Ötürülən faylların siyahısı otağın bildirdiyi siyahı ilə uyğun gəlmir.",
+    "The world handoff size does not match its files.": "Dünya üçün göstərilən ötürmə ölçüsü fayllarının ölçüsü ilə uyğun gəlmir.",
+    "The world handoff was cancelled.": "Dünyanın ötürülməsi ləğv edildi.",
+    "This world handoff uses an unsupported format.": "Bu dünyanın ötürmə formatı dəstəklənmir."
   }
 }

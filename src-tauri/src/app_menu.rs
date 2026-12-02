@@ -88,6 +88,61 @@ pub fn plain(path: &Path) -> Option<&str> {
     fine.then_some(text)
 }
 
+/// Validates a reverse-DNS Flatpak application ID (e.g. `to.fenek.launcher`).
+pub fn valid_flatpak_id(text: &str) -> Option<String> {
+    let fine = (3..=128).contains(&text.len())
+        && text.contains('.')
+        && !text.starts_with('.')
+        && !text.ends_with('.')
+        && !text.contains("..")
+        && text
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'));
+    fine.then(|| text.to_owned())
+}
+
+/// The Flatpak application ID when the launcher runs inside a Flatpak sandbox.
+pub fn flatpak_id() -> Option<String> {
+    if !cfg!(target_os = "linux") {
+        return None;
+    }
+    valid_flatpak_id(&std::env::var("FLATPAK_ID").ok()?)
+}
+
+/// Whether the launcher runs inside a Flatpak sandbox.
+pub fn is_flatpak() -> bool {
+    flatpak_id().is_some()
+}
+
+/// Reads the host distribution's `os-release` text on Linux (`/run/host/etc/os-release`
+/// inside Flatpak, else `/etc/os-release`).
+#[cfg(target_os = "linux")]
+pub fn host_os_release() -> Option<String> {
+    let read = |path: &Path| {
+        let file = fs::File::open(path).ok()?;
+        if !file.metadata().is_ok_and(|m| m.is_file()) {
+            return None;
+        }
+        let mut text = String::new();
+        file.take(MAX_ENTRY + 1).read_to_string(&mut text).ok()?;
+        (text.len() as u64 <= MAX_ENTRY).then_some(text)
+    };
+    if is_flatpak() {
+        read(Path::new("/run/host/etc/os-release")).or_else(|| read(Path::new("/etc/os-release")))
+    } else {
+        read(Path::new("/etc/os-release"))
+    }
+}
+
+/// Extracts `ID=` from an `os-release` file.
+pub fn os_release_id(text: &str) -> Option<String> {
+    text.lines()
+        .filter_map(|l| l.trim().strip_prefix("ID="))
+        .map(|id| id.trim_matches('"').trim_matches('\''))
+        .find(|id| !id.is_empty())
+        .map(str::to_owned)
+}
+
 /// The entry for `image`, with `icon` when there is one.
 pub fn entry_text(image: &Path, icon: Option<&Path>, name: &str, comment: &str) -> Option<String> {
     let image = plain(image)?;
@@ -284,6 +339,9 @@ pub fn decline(places: &Places) -> std::io::Result<()> {
 /// This launcher's places when it runs from an AppImage on Linux.
 #[cfg(target_os = "linux")]
 pub fn places(config: PathBuf) -> Option<Places> {
+    if is_flatpak() {
+        return None;
+    }
     let absolute = |name: &str| {
         std::env::var_os(name)
             .map(PathBuf::from)
@@ -475,5 +533,43 @@ mod tests {
         fs::write(mount.join(".DirIcon"), b"<svg/>").unwrap();
         assert_eq!(add(&places, NAME, COMMENT), Added::Added);
         assert!(entry(&places).contains("\nIcon=applications-games\n"));
+    }
+
+    #[test]
+    fn flatpak_ids_are_strictly_validated() {
+        assert_eq!(
+            valid_flatpak_id("to.fenek.launcher"),
+            Some("to.fenek.launcher".to_owned())
+        );
+        assert_eq!(
+            valid_flatpak_id("org.example.App-1_beta"),
+            Some("org.example.App-1_beta".to_owned())
+        );
+        for junk in [
+            "",
+            "nodot",
+            ".leading.dot",
+            "trailing.dot.",
+            "a..b",
+            "to.fenek.launcher --command=sh",
+            "to.fenek.launcher\nExec=evil",
+            "to.fenek/launcher",
+            &format!("a.{}", "b".repeat(130)),
+        ] {
+            assert_eq!(valid_flatpak_id(junk), None, "{junk:?}");
+        }
+    }
+
+    #[test]
+    fn os_release_id_reads_plain_and_quoted_values() {
+        assert_eq!(
+            os_release_id("NAME=\"SteamOS\"\nID=steamos\n"),
+            Some("steamos".to_owned())
+        );
+        assert_eq!(
+            os_release_id("ID=\"fedora\"\nVERSION_ID=41\n"),
+            Some("fedora".to_owned())
+        );
+        assert_eq!(os_release_id("NAME=Arch\n"), None);
     }
 }

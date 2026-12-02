@@ -177,4 +177,40 @@ describe('freshList', () => {
       'video:v1',
     ]);
   });
+
+  it('resolves initial feed tab with hidden-tab and last-tab fallbacks', async () => {
+    const { resolveInitialFeedTab, forYouTabShown } = await import('./list');
+    const { snapshotFixture } = await import('../../test/fixtures');
+    const base = snapshotFixture().settings.feed;
+    expect(resolveInitialFeedTab(base)).toBe('all');
+    expect(resolveInitialFeedTab({ ...base, startTab: 'mine' })).toBe('mine');
+    expect(resolveInitialFeedTab({ ...base, startTab: 'last', lastTab: 'streams' })).toBe(
+      'streams',
+    );
+    // Hidden tab falls back to All.
+    expect(
+      resolveInitialFeedTab({ ...base, startTab: 'last', lastTab: 'streams', hidden: ['streams'] }),
+    ).toBe('all');
+    // Shorts only opens when Shorts are enabled and Videos are not hidden.
+    expect(resolveInitialFeedTab({ ...base, startTab: 'shorts', shorts: false })).toBe('all');
+    expect(resolveInitialFeedTab({ ...base, startTab: 'shorts', shorts: true })).toBe('shorts');
+    // All personal blocks off hides For you and falls back to All.
+    const allOff = {
+      ...base,
+      startTab: 'mine' as const,
+      forYouResume: false,
+      forYouMods: false,
+      forYouServers: false,
+      forYouChannels: false,
+      forYouTip: false,
+      modUpdates: false,
+      friends: false,
+      worldBackups: false,
+      memories: false,
+      week: false,
+      alerts: false,
+    };
+    expect(forYouTabShown(allOff)).toBe(false);
+    expect(resolveInitialFeedTab(allOff)).toBe('all');
+  });
 });

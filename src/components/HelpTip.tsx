@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { usePhoneBack } from '../app/useBackCloses';
 import { Icon } from './Icon';
 import { strings } from '../lib/strings';
 import styles from './HelpTip.module.css';
@@ -38,6 +39,14 @@ export function HelpTip({ label, children, trigger }: HelpTipProps) {
   const root = useRef<HTMLSpanElement>(null);
   const bubble = useRef<HTMLSpanElement>(null);
   const [place, setPlace] = useState<{ top: number; left: number } | null>(null);
+  usePhoneBack(
+    open,
+    () => {
+      setOpen(false);
+      setPinned(false);
+    },
+    'popup',
+  );
 
   // The bubble lies over the whole window, under the "?" (above it when there is no room
   // below), and never past the window's edges: a "?" near a side or inside a box that

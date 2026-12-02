@@ -6,12 +6,51 @@ import type {
   FeedItem,
   FeedSettings,
   FeedStream,
+  FeedTab,
   FeedVideo,
 } from '../../lib/contracts';
 import { visibleParts } from './parts';
 
 /** What the chips show: Shorts are videos alone. */
 export type FeedFilter = 'all' | FeedBlock | 'shorts';
+
+/** Whether the "For you" tab has at least one personal card category enabled. */
+export function forYouTabShown(settings: FeedSettings): boolean {
+  return (
+    settings.forYouResume ||
+    settings.forYouMods ||
+    settings.forYouServers ||
+    settings.forYouChannels ||
+    settings.forYouTip ||
+    settings.modUpdates ||
+    settings.friends ||
+    settings.worldBackups ||
+    settings.memories ||
+    settings.week ||
+    settings.alerts
+  );
+}
+
+/** Filters visible under current feed settings (excluding "For you"). */
+export function availableFeedFilters(settings: FeedSettings): FeedFilter[] {
+  const hidden = new Set(settings.hidden);
+  const all: readonly FeedFilter[] = ['all', 'versions', 'news', 'videos', 'shorts', 'streams'];
+  return all.filter((item) =>
+    item === 'all'
+      ? true
+      : item === 'shorts'
+        ? settings.shorts && !hidden.has('videos')
+        : !hidden.has(item),
+  );
+}
+
+/** Resolves which tab opens when entering Feed based on `startTab` and `lastTab`. */
+export function resolveInitialFeedTab(settings: FeedSettings): FeedTab {
+  const wanted: FeedTab = settings.startTab === 'last' ? settings.lastTab : settings.startTab;
+  if (wanted === 'mine') return forYouTabShown(settings) ? 'mine' : 'all';
+  const filters = availableFeedFilters(settings);
+  return filters.includes(wanted) ? wanted : 'all';
+}
 
 /** The part of the feed a filter pages through; null for all. */
 export function filterPart(filter: FeedFilter): FeedBlock | null {

@@ -1,0 +1,84 @@
+/* Compact chip list + searchable dialog picker for server languages. */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: 4px;
+  padding-inline: 12px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.chipRemove {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 18px;
+  block-size: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.chipRemove:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-accent-text) 14%, transparent);
+}
+
+.chipRemove:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.dialogBody {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.searchWrap {
+  margin-block-end: 0;
+}
+
+.gridScroll {
+  max-block-size: 22rem;
+  overflow-y: auto;
+  padding-inline-end: 2px;
+}
+
+.cardCompact {
+  min-height: 3.1rem;
+  padding: var(--space-2) var(--space-3);
+  padding-inline-end: calc(var(--space-3) + 22px);
+}
+
+.limitNote {
+  margin: 0;
+  color: var(--color-accent-text);
+  font-size: var(--font-size-xs);
+}
+
+.dialogFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  margin: 0;
+}

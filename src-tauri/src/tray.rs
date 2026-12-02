@@ -238,33 +238,61 @@ pub fn start<R: Runtime>(app: &AppHandle<R>) {
     });
 }
 
+/// Wakes the phone's background service loop immediately when a voice call starts or ends,
+/// so the microphone foreground service type is attached while the app is still in front.
+pub fn note_call(in_call: bool) {
+    #[cfg(target_os = "android")]
+    {
+        static WAS_IN_CALL: AtomicBool = AtomicBool::new(false);
+        if WAS_IN_CALL.swap(in_call, Ordering::SeqCst) != in_call {
+            stay_nudge().notify_one();
+        }
+    }
+    #[cfg(not(target_os = "android"))]
+    let _ = in_call;
+}
+
+#[cfg(target_os = "android")]
+fn stay_nudge() -> &'static tokio::sync::Notify {
+    static NUDGE: OnceLock<tokio::sync::Notify> = OnceLock::new();
+    NUDGE.get_or_init(tokio::sync::Notify::new)
+}
+
 /// Phones have no tray: a phone keeps the launcher with the notification of a
-/// foreground service instead (stage 6, [`crate::stay`]), told every few seconds what
-/// keeps it, and only when that changed.
+/// foreground service instead (stage 6, [`crate::stay`]), told every few seconds (and
+/// immediately when a voice call starts or ends) what keeps it, and only when that changed.
 #[cfg(mobile)]
 pub fn start<R: Runtime>(app: &AppHandle<R>) {
     #[cfg(target_os = "android")]
     {
         let handle = app.clone();
         tauri::async_runtime::spawn(async move {
-            // What the phone shows now; unknown until it first answers.
-            let mut shown: Option<Option<String>> = None;
+            // What the phone shows now (notification line and microphone type); unknown
+            // until it first answers.
+            let mut shown: Option<(Option<String>, bool)> = None;
+            let nudge = stay_nudge();
             loop {
                 let language = handle.state::<AppState>().settings().language;
-                let line = keeping(&handle).map(|keep| keep_line(language.as_str(), &keep));
-                if shown.as_ref() != Some(&line) {
-                    let (told, channel) = (line.clone(), channel_name(language.as_str()));
+                let in_call = voice_in_call(&handle);
+                let line =
+                    keeping(&handle, in_call).map(|keep| keep_line(language.as_str(), &keep));
+                let next = (line.clone(), line.is_some() && in_call);
+                if shown.as_ref() != Some(&next) {
+                    let (told, channel, mic) = (line, channel_name(language.as_str()), next.1);
                     let ok = tauri::async_runtime::spawn_blocking(move || {
-                        crate::stay::tell(told.as_deref(), channel)
+                        crate::stay::tell(told.as_deref(), channel, mic)
                     })
                     .await
                     .unwrap_or(false);
                     // Refused (nothing of the app's in front): asked again next time.
                     if ok {
-                        shown = Some(line);
+                        shown = Some(next);
                     }
                 }
-                tokio::time::sleep(Duration::from_secs(3)).await;
+                tokio::select! {
+                    _ = tokio::time::sleep(Duration::from_secs(3)) => {}
+                    _ = nudge.notified() => {}
+                }
             }
         });
     }
@@ -282,8 +310,8 @@ enum Keep {
     Game,
     /// An installation, a repair, a backup or a move goes on.
     Work,
-    /// The player stays with friends: signed in, and did not choose to leave
-    /// when the launcher is out of sight.
+    /// The player stays with friends: signed in (and did not choose to leave when the
+    /// launcher is out of sight), or currently sitting in a voice call.
     Friends,
 }
 
@@ -293,6 +321,7 @@ fn keep_of(
     open: Option<Open>,
     current: Option<crate::storage::models::OperationKind>,
     hosting: bool,
+    in_call: bool,
     signed_in: bool,
     close: crate::storage::models::CloseWindow,
 ) -> Option<Keep> {
@@ -306,17 +335,24 @@ fn keep_of(
         None if hosting => return Some(Keep::Work),
         None => {}
     }
-    (signed_in && close != CloseWindow::Quit).then_some(Keep::Friends)
+    (in_call || (signed_in && close != CloseWindow::Quit)).then_some(Keep::Friends)
 }
 
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
-fn keeping<R: Runtime>(app: &AppHandle<R>) -> Option<Keep> {
+fn voice_in_call<R: Runtime>(app: &AppHandle<R>) -> bool {
+    app.try_state::<std::sync::Arc<crate::voice::call::Voice>>()
+        .is_some_and(|voice| voice.state().room.is_some())
+}
+
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+fn keeping<R: Runtime>(app: &AppHandle<R>, in_call: bool) -> Option<Keep> {
     let state = app.state::<AppState>();
     let activity = state.activity();
     keep_of(
         open_world(app),
         activity.current().map(|current| current.kind),
         activity.hosting().is_some(),
+        in_call,
         state.accounts_file().launcher_account.is_some(),
         state.settings().close_window,
     )
@@ -710,13 +746,14 @@ mod tests {
             players: 2,
             sleeping: false,
         };
-        let keep = |open: Option<Open>, current, hosting, signed_in, close| {
-            keep_of(open, current, hosting, signed_in, close)
+        let keep = |open: Option<Open>, current, hosting, in_call, signed_in, close| {
+            keep_of(open, current, hosting, in_call, signed_in, close)
         };
         assert_eq!(
             keep(
                 Some(open.clone()),
                 Some(OperationKind::Launch),
+                true,
                 true,
                 true,
                 CloseWindow::Quit
@@ -729,6 +766,7 @@ mod tests {
                 Some(OperationKind::Launch),
                 false,
                 false,
+                false,
                 CloseWindow::Quit
             ),
             Some(Keep::Game)
@@ -739,21 +777,36 @@ mod tests {
             OperationKind::Relocate,
         ] {
             assert_eq!(
-                keep(None, Some(work), false, true, CloseWindow::Tray),
+                keep(None, Some(work), false, false, true, CloseWindow::Tray),
                 Some(Keep::Work)
             );
         }
         assert_eq!(
-            keep(None, None, true, false, CloseWindow::Quit),
+            keep(None, None, true, false, false, CloseWindow::Quit),
             Some(Keep::Work)
+        );
+        // An active voice call keeps the launcher even when the player chose to leave
+        // friends out of sight.
+        assert_eq!(
+            keep(None, None, false, true, true, CloseWindow::Quit),
+            Some(Keep::Friends)
         );
         // With friends unless the player chose to leave them out of sight; a phone
         // never asked counts as staying.
         for close in [CloseWindow::Ask, CloseWindow::Tray] {
-            assert_eq!(keep(None, None, false, true, close), Some(Keep::Friends));
+            assert_eq!(
+                keep(None, None, false, false, true, close),
+                Some(Keep::Friends)
+            );
         }
-        assert_eq!(keep(None, None, false, true, CloseWindow::Quit), None);
-        assert_eq!(keep(None, None, false, false, CloseWindow::Tray), None);
+        assert_eq!(
+            keep(None, None, false, false, true, CloseWindow::Quit),
+            None
+        );
+        assert_eq!(
+            keep(None, None, false, false, false, CloseWindow::Tray),
+            None
+        );
     }
 
     #[test]

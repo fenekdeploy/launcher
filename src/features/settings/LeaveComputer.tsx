@@ -14,7 +14,7 @@ import styles from './SettingsView.module.css';
 const t = strings.settings.leave;
 
 /** The terminal command that removes our package. */
-export const REMOVE_PACKAGE = 'sudo apt remove launcher';
+export const REMOVE_PACKAGE = 'sudo apt remove fenek-launcher';
 
 /** Stands for the path while the sentence is formatted. */
 const MARK = '\uE000';

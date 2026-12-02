@@ -4452,6 +4452,30 @@ pub async fn account_safety_save_code<R: Runtime>(
         .map_err(|_| AccountProblem::NotSaved)
 }
 
+/// Opens the account's security hub (2FA, passkeys, connected sign-in methods,
+/// protection settings) on our server in the system browser.
+#[tauri::command]
+pub async fn account_safety_open_security<R: Runtime>(
+    app: AppHandle<R>,
+    section: Option<String>,
+    look: Option<String>,
+) -> Result<(), crate::launcher_account::AccountProblem> {
+    use crate::launcher_account::{AccountProblem, LauncherAccount, PageLook};
+    use tauri_plugin_opener::OpenerExt;
+
+    let lang = app
+        .state::<AppState>()
+        .settings()
+        .language
+        .as_str()
+        .to_owned();
+    let look = look.as_deref().and_then(PageLook::parse);
+    let url = LauncherAccount::security_url(section.as_deref(), &lang, look.as_ref())?;
+    app.opener()
+        .open_url(url.as_str(), None::<&str>)
+        .map_err(|_| AccountProblem::Server)
+}
+
 #[tauri::command]
 pub async fn launcher_account_resend_confirmation<R: Runtime>(
     app: AppHandle<R>,
@@ -4787,6 +4811,7 @@ fn voice<R: Runtime>(app: &AppHandle<R>) -> Arc<crate::voice::call::Voice> {
 fn voice_tell<R: Runtime>(app: &AppHandle<R>) -> crate::voice::call::Tell {
     let app = app.clone();
     Arc::new(move |state| {
+        crate::tray::note_call(state.room.is_some());
         let _ = tauri::Emitter::emit(&app, VOICE_EVENT, state);
     })
 }
@@ -12160,6 +12185,10 @@ pub struct WorldsUpdatePayload {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct WorldsRoomPayload {
     pub room: String,
+    /// Guest's own installation when joining a single-player room opened with
+    /// manual/custom mods (no room pack published).
+    #[serde(default)]
+    pub instance_id: Option<crate::storage::paths::InstanceId>,
 }
 
 /// What this computer does for a room now.
@@ -13121,10 +13150,18 @@ pub async fn worlds_stop_hosting<R: Runtime>(app: AppHandle<R>) {
 /// game with mods publishes its room pack to the catalog first, as this
 /// account, when its mods changed.
 #[tauri::command]
-pub async fn worlds_solo_open<R: Runtime>(app: AppHandle<R>) -> LauncherResult<String> {
+pub async fn worlds_solo_open<R: Runtime>(
+    app: AppHandle<R>,
+    manual_mods: Option<bool>,
+) -> LauncherResult<String> {
     let publish = room_publisher(&app);
     let result = worlds(&app)
-        .solo_open(&app.state::<AppState>(), &mods(&app), publish)
+        .solo_open(
+            &app.state::<AppState>(),
+            &mods(&app),
+            publish,
+            manual_mods.unwrap_or(false),
+        )
         .await;
     // Openings are counted with their own counter; failures as errors.
     if result.is_err() {
@@ -13137,6 +13174,49 @@ pub async fn worlds_solo_open<R: Runtime>(app: AppHandle<R>) -> LauncherResult<S
 #[tauri::command]
 pub async fn worlds_solo_close<R: Runtime>(app: AppHandle<R>) {
     worlds(&app).solo_close().await;
+}
+
+/// Starts a stopped-world host handoff from the current room owner to `target_account`.
+#[tauri::command]
+pub async fn worlds_handoff_start<R: Runtime>(
+    app: AppHandle<R>,
+    room: String,
+    target_account: String,
+) -> LauncherResult<crate::worlds::service::HandoffSummary> {
+    worlds(&app)
+        .handoff_start(&app.state::<AppState>(), &room, &target_account)
+        .await
+}
+
+/// Accepts an offered stopped-world host handoff, downloads and verifies all
+/// world files, and commits ownership on worlds.lapi.sh.
+#[tauri::command]
+pub async fn worlds_handoff_accept<R: Runtime>(
+    app: AppHandle<R>,
+    room: String,
+    handoff: String,
+) -> LauncherResult<crate::worlds::app::LocalWorld> {
+    worlds(&app)
+        .handoff_accept(&app.state::<AppState>(), &room, &handoff)
+        .await
+}
+
+/// Cancels an active stopped-world host handoff (either side).
+#[tauri::command]
+pub async fn worlds_handoff_cancel<R: Runtime>(
+    app: AppHandle<R>,
+    room: String,
+    handoff: String,
+) -> LauncherResult<()> {
+    worlds(&app).handoff_cancel(&room, &handoff).await
+}
+
+/// Current local stopped-world host handoff progress, if any.
+#[tauri::command]
+pub fn worlds_handoff_state<R: Runtime>(
+    app: AppHandle<R>,
+) -> Option<crate::worlds::handoff::HandoffStatus> {
+    worlds(&app).handoff_state()
 }
 
 /// A computer's sign-in code this phone was opened with (stage 6), asked once;
@@ -13265,6 +13345,9 @@ pub async fn worlds_instance<R: Runtime>(
 pub async fn worlds_prepared<R: Runtime>(app: AppHandle<R>, room: String) -> LauncherResult<bool> {
     let worlds = worlds(&app);
     let found = worlds.client.room(&room).await?;
+    if found.custom_mods {
+        return Ok(false);
+    }
     let state = app.state::<AppState>();
     let Some(instance) = state
         .instance_ids()
@@ -13405,32 +13488,61 @@ pub async fn worlds_play<R: Runtime>(
         )
     })?;
     let nick = crate::worlds::app::nick_of(&state)?;
-    let instance = state
-        .instance_ids()
-        .into_iter()
-        .filter_map(|id| state.instance(id))
-        .find(|i| i.world_room.as_deref() == Some(room.as_str()))
-        .ok_or_else(|| {
-            crate::error::LauncherError::new(
-                crate::error::ErrorCode::InstanceNotFound,
-                "The room's installation no longer exists.",
+    let found = worlds(&app).client.room(&room).await?;
+    let instance = if found.custom_mods && worlds(&app).local_world_of(&found).is_none() {
+        let id = request.payload.instance_id.ok_or_else(|| {
+            crate::error::LauncherError::invalid_input(
+                "Choose one of your installations with the host’s mods to join this world.",
             )
         })?;
-    mods.content.ensure_idle(instance.id)?;
-    // A guest plays the mods the room plays now, never an older set.
-    let found = worlds(&app).client.room(&room).await?;
-    if worlds(&app).local_world_of(&found).is_none()
-        && let Some(root) = state.data_root()
-    {
-        let installed = crate::mods::content::load_lock(&root, instance.id)
-            .pack
-            .map(|p| p.version_id);
-        if installed.as_deref() != found.pack.as_ref().map(|p| p.version.as_str()) {
+        let chosen = state
+            .instance(id)
+            .ok_or_else(crate::error::LauncherError::instance_not_found)?;
+        if chosen.world_room.is_some() {
             return Err(crate::error::LauncherError::invalid_input(
-                "The host changed the room's mods. Press Play again to get them.",
+                "Choose one of your own installations.",
             ));
         }
-    }
+        if chosen.version_id != found.minecraft {
+            return Err(crate::error::LauncherError::invalid_input(
+                "That installation uses a different Minecraft version than the world.",
+            ));
+        }
+        if chosen.health != crate::storage::models::InstallationHealth::Ready {
+            return Err(crate::error::LauncherError::invalid_input(
+                "Finish installing that installation before playing.",
+            ));
+        }
+        mods.content.ensure_idle(chosen.id)?;
+        chosen
+    } else {
+        let instance = state
+            .instance_ids()
+            .into_iter()
+            .filter_map(|id| state.instance(id))
+            .find(|i| i.world_room.as_deref() == Some(room.as_str()))
+            .ok_or_else(|| {
+                crate::error::LauncherError::new(
+                    crate::error::ErrorCode::InstanceNotFound,
+                    "The room's installation no longer exists.",
+                )
+            })?;
+        mods.content.ensure_idle(instance.id)?;
+        // A guest plays the mods the room plays now, never an older set.
+        if worlds(&app).local_world_of(&found).is_none()
+            && let Some(root) = state.data_root()
+        {
+            let installed = crate::mods::content::load_lock(&root, instance.id)
+                .pack
+                .map(|p| p.version_id);
+            if installed.as_deref() != found.pack.as_ref().map(|p| p.version.as_str()) {
+                return Err(crate::error::LauncherError::invalid_input(
+                    "The host changed the room's mods. Press Play again to get them.",
+                ));
+            }
+        }
+        instance
+    };
     let mode = crate::launch::service::LaunchMode::World(crate::launch::service::WorldPlay {
         nick,
         port,

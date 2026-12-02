@@ -23,6 +23,7 @@ import type {
   ServerTag,
 } from '../../../lib/contracts';
 import { ipc, monitorProblem } from '../../../lib/ipc';
+import { languageName, orderedLanguages } from '../../../lib/languageName';
 import { numberLocale, strings } from '../../../lib/strings';
 import { countAd, useAdPlay, useAdShown, useInSight } from '../../feed/useAdPlay';
 import { openReview } from '../../reviews/openReview';
@@ -800,13 +801,11 @@ function About({ details, votes }: { details: MonitorDetails; votes: number }) {
             <Tag tone="neutral">{m.modded}</Tag>
           </li>
         )}
-        {server.langs.map((lang) =>
-          lang === 'en' || lang === 'ru' || lang === 'ar' ? (
-            <li key={lang}>
-              <Tag tone="outline">{m.langs[lang]}</Tag>
-            </li>
-          ) : null,
-        )}
+        {server.langs.map((lang) => (
+          <li key={lang}>
+            <Tag tone="outline">{languageName(lang)}</Tag>
+          </li>
+        ))}
       </ul>
       <p className={styles.facts}>{facts.join(' · ')}</p>
       {details.place > 0 && (
@@ -1031,9 +1030,9 @@ function Filters({
             }}
           >
             <option value="">{m.anyLang}</option>
-            {LANGS.map((lang) => (
-              <option key={lang} value={lang}>
-                {m.langs[lang]}
+            {orderedLanguages().map((item) => (
+              <option key={item.tag} value={item.tag} lang={item.tag} dir={item.dir}>
+                {item.name}
               </option>
             ))}
           </select>
@@ -1209,6 +1208,7 @@ export function MonitorView({
     <Screen
       title={m.title}
       headingRef={heading}
+      onBack={onBack}
       // A phone: the way back on its own line, so the title, its count and "⋯" share one.
       {...(phone ? { top: backButton } : { back: backButton })}
       className={phone ? styles.phoneScreen : undefined}

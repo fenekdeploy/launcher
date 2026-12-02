@@ -141,13 +141,13 @@ pub fn text(
              </dict>\n</plist>\n"
         )),
         Kind::Desktop => {
-            let program = crate::app_menu::plain(program?)?;
+            let (exec, try_exec) = desktop_exec(program, crate::app_menu::flatpak_id().as_deref())?;
             Some(format!(
                 "[Desktop Entry]\n\
                  Type=Application\n\
                  Name={}\n\
-                 Exec=\"{program}\" --play {server} --build {build}\n\
-                 TryExec={program}\n\
+                 Exec={exec} --play {server} --build {build}\n\
+                 TryExec={try_exec}\n\
                  Icon=applications-games\n\
                  Terminal=false\n\
                  Categories=Game;\n\
@@ -156,6 +156,19 @@ pub fn text(
             ))
         }
     }
+}
+
+/// The command prefix and `TryExec` for a Linux `.desktop` shortcut: `flatpak run <id>`
+/// inside Flatpak, else the quoted program path.
+fn desktop_exec(program: Option<&Path>, flatpak: Option<&str>) -> Option<(String, String)> {
+    if let Some(id) = flatpak.and_then(crate::app_menu::valid_flatpak_id) {
+        return Some((
+            format!("\"/usr/bin/flatpak\" run {id}"),
+            "/usr/bin/flatpak".to_owned(),
+        ));
+    }
+    let program = crate::app_menu::plain(program?)?;
+    Some((format!("\"{program}\""), program.to_owned()))
 }
 
 /// The text of an installation's shortcut: its link with the key on Windows
@@ -192,13 +205,13 @@ pub fn instance_text(
              </dict>\n</plist>\n"
         )),
         Kind::Desktop => {
-            let program = crate::app_menu::plain(program?)?;
+            let (exec, try_exec) = desktop_exec(program, crate::app_menu::flatpak_id().as_deref())?;
             Some(format!(
                 "[Desktop Entry]\n\
                  Type=Application\n\
                  Name={}\n\
-                 Exec=\"{program}\" --instance {id} --from shortcut\n\
-                 TryExec={program}\n\
+                 Exec={exec} --instance {id} --from shortcut\n\
+                 TryExec={try_exec}\n\
                  Icon=applications-games\n\
                  Terminal=false\n\
                  Categories=Game;\n\
@@ -605,5 +618,33 @@ mod tests {
         #[cfg(unix)]
         assert!(fs::symlink_metadata(folder.join("Link.url")).is_ok());
         assert_eq!(remove_ours(&folder.join("missing")), 0);
+    }
+
+    #[test]
+    fn desktop_exec_uses_flatpak_run_inside_flatpak() {
+        assert_eq!(
+            desktop_exec(
+                Some(Path::new("/app/bin/fenek-launcher")),
+                Some("to.fenek.launcher")
+            ),
+            Some((
+                "\"/usr/bin/flatpak\" run to.fenek.launcher".to_owned(),
+                "/usr/bin/flatpak".to_owned()
+            ))
+        );
+        // Invalid Flatpak ID falls back to validating program path instead of injecting.
+        #[cfg(unix)]
+        assert_eq!(
+            desktop_exec(Some(Path::new("/usr/bin/fenek-launcher")), Some("bad id")),
+            Some((
+                "\"/usr/bin/fenek-launcher\"".to_owned(),
+                "/usr/bin/fenek-launcher".to_owned()
+            ))
+        );
+        #[cfg(windows)]
+        assert_eq!(
+            desktop_exec(Some(Path::new("/usr/bin/fenek-launcher")), Some("bad id")),
+            None
+        );
     }
 }

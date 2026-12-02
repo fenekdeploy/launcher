@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { usePhoneBack } from '../../../app/useBackCloses';
 import { Button } from '../../../components/Button';
 import { Choice } from '../../../components/Choice';
 import { Icon, type IconName } from '../../../components/Icon';
@@ -147,6 +148,14 @@ export function RtxSetup({
     reports: false,
   });
   const make = useMakeRtx();
+  usePhoneBack(
+    true,
+    () => {
+      if (make.pending) return false;
+      onDone();
+    },
+    'subscreen',
+  );
 
   // The page replaces what was on screen: start reading it from its title.
   useEffect(() => {

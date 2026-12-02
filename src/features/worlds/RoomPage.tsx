@@ -13,6 +13,7 @@ import { useFocusBack } from '../../components/useFocusBack';
 import forms from '../../components/forms.module.css';
 import type {
   FriendPerson,
+  InstanceSummary,
   LocalWorld,
   WorldsMember,
   WorldsNewInvite,
@@ -33,6 +34,7 @@ import { usePlayerHeads } from '../skins/usePlayerHeads';
 import { RoomMessages, RoomPlayButtons, RoomStartButtons } from './RoomActions';
 import { ServerPackDialog } from '../serverPack/ServerPackDialog';
 import { RoomTile } from './RoomIcon';
+import { HandoffBanner, HandoffDialog } from './RoomHandoff';
 import { RoomState } from './RoomState';
 import { RoomManage } from './RoomManage';
 import { WorldBackups } from './WorldBackups';
@@ -72,7 +74,7 @@ const onPhone = () => typeof navigator !== 'undefined' && navigator.userAgent.in
 
 const RANK: Record<WorldsRole, number> = { owner: 3, manager: 2, member: 1 };
 
-type Asking = { kind: 'remove' | 'ban'; member: WorldsMember } | { kind: 'leave' };
+type Asking = { kind: 'remove' | 'ban' | 'unban'; member: WorldsMember } | { kind: 'leave' };
 
 interface Props {
   room: string;
@@ -83,6 +85,7 @@ interface Props {
   /** The signed-in launcher account. */
   me: string | null;
   local: LocalWorld[];
+  instances?: readonly InstanceSummary[] | undefined;
   state: WorldsState;
   /** What was pressed for the room this computer is in, kept by the view. */
   bandActions: RoomActionsApi;
@@ -105,6 +108,7 @@ export function RoomPage({
   rooms,
   me,
   local,
+  instances,
   state,
   bandActions,
   bandRef,
@@ -118,6 +122,7 @@ export function RoomPage({
   const [asking, setAsking] = useState<Asking | null>(null);
   const [checking, setChecking] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [handoffTarget, setHandoffTarget] = useState<string | null | undefined>(undefined);
   const [answering, setAnswering] = useState(false);
   const [askError, setAskError] = useState<string | null>(null);
   const [questCounts, setQuestCounts] = useState<QuestCounts | null>(null);
@@ -168,7 +173,7 @@ export function RoomPage({
 
   const found = page?.room ?? listed;
   const world = found === null ? null : (local.find((w) => w.id === found.world) ?? null);
-  const actions = useRoomActions({ roomId: room, room: found, local: world, onLocal });
+  const actions = useRoomActions({ roomId: room, room: found, local: world, instances, onLocal });
   // Accept the EULA goes with its answer: Open for friends takes the focus, or the title
   // while another room is played here.
   useFocusBack(world?.eulaAccepted, start, headingRef);
@@ -210,7 +215,7 @@ export function RoomPage({
 
   if (found === null) {
     return (
-      <Screen title={t.title} headingRef={headingRef} top={back}>
+      <Screen title={t.title} headingRef={headingRef} top={back} onBack={onBack}>
         {error !== null ? <Notice tone="danger">{error}</Notice> : <Loading label={t.loading} />}
       </Screen>
     );
@@ -222,7 +227,7 @@ export function RoomPage({
   const backups = owner && world !== null;
   const aside = manages || backups || member;
   // Closed: a member downloads what the room plays ahead, and the answers show there.
-  const prepare = member && !now.open && !here;
+  const prepare = member && !now.open && !here && found.customMods !== true;
 
   const check: MenuItem = {
     kind: 'item',
@@ -299,6 +304,7 @@ export function RoomPage({
       isolateTitle
       headingRef={headingRef}
       top={back}
+      onBack={onBack}
       back={<RoomTile room={found} />}
       aside={
         <>
@@ -352,6 +358,20 @@ export function RoomPage({
           }}
         />
       )}
+      {handoffTarget !== undefined && world !== null && (
+        <HandoffDialog
+          room={found}
+          members={page?.members ?? []}
+          initialTarget={handoffTarget}
+          hosted={hostedHere !== null && hostedHere.ended === null}
+          onClose={() => {
+            setHandoffTarget(undefined);
+          }}
+          onStarted={() => {
+            void load();
+          }}
+        />
+      )}
       {checking && (
         <ConnectionCheck
           room={room}
@@ -386,6 +406,18 @@ export function RoomPage({
         </div>
       )}
       {member && !here && <RoomWaiting room={found} open={now} feed={feed} />}
+      <HandoffBanner
+        room={found}
+        me={me}
+        state={state}
+        onChanged={() => {
+          void load();
+        }}
+        onAccepted={(accepted) => {
+          onLocal(accepted);
+          void load();
+        }}
+      />
       <WorldsStatus
         state={state}
         rooms={rooms}
@@ -417,6 +449,13 @@ export function RoomPage({
             onDone={load}
             listRef={memberList}
             quests={questCounts?.room === room ? questCounts : null}
+            onHandoffTo={
+              owner && world !== null && found.kind !== 'single' && !onPhone()
+                ? (account) => {
+                    setHandoffTarget(account);
+                  }
+                : undefined
+            }
           />
           <RoomQuests
             room={found}
@@ -445,6 +484,13 @@ export function RoomPage({
                 }}
                 onLocal={onLocal}
                 onDeleted={onLeft}
+                onHandoff={
+                  owner && world !== null && found.kind !== 'single' && !onPhone()
+                    ? () => {
+                        setHandoffTarget(null);
+                      }
+                    : undefined
+                }
               />
             )}
             {owner && world !== null && <WorldMap world={world} name={found.name} />}
@@ -473,6 +519,7 @@ function Members({
   onDone,
   listRef,
   quests,
+  onHandoffTo,
 }: {
   page: WorldsRoomPage | null;
   role: WorldsRole;
@@ -490,6 +537,8 @@ function Members({
   listRef: RefObject<HTMLUListElement | null>;
   /** Each member's quest count, when the room shows its quests. */
   quests: QuestCounts | null;
+  /** Opens host handoff pre-selected to the suggested member. */
+  onHandoffTo?: ((account: string) => void) | undefined;
 }) {
   const friends = useFriends();
   const members = page?.members ?? [];
@@ -573,7 +622,9 @@ function Members({
     const path = here ? guestPath(state, room, member.nick) : null;
     const ping = path !== null ? guestPing(state, room, member.nick) : null;
     const friend: FriendPerson | undefined = known.find((f) => f.id === member.account);
-    const moderates = active && member.account !== me && RANK[member.role] < RANK[role];
+    const lowerRole = member.account !== me && RANK[member.role] < RANK[role];
+    const moderates = active && lowerRole;
+    const canUnban = member.state === 'banned' && lowerRole;
     const question =
       asking !== null && asking.kind !== 'leave' && asking.member.account === member.account;
     const moderation: MenuItem[] = moderates
@@ -591,7 +642,22 @@ function Members({
             );
           },
         }))
-      : [];
+      : canUnban
+        ? [
+            {
+              kind: 'item',
+              key: 'unban',
+              label: t.unban,
+              onSelect: () => {
+                if (answering) return;
+                onAsk(
+                  { kind: 'unban', member },
+                  document.activeElement instanceof HTMLElement ? document.activeElement : null,
+                );
+              },
+            },
+          ]
+        : [];
     const mine = personal(member);
     const entries: MenuItem[] =
       mine.length > 0 && moderation.length > 0
@@ -666,10 +732,15 @@ function Members({
           <div className={styles.rowWide}>
             <Confirm
               label={member.nick}
-              text={(asking.kind === 'remove' ? t.removeConfirm : t.banConfirm)({
+              text={(asking.kind === 'remove'
+                ? t.removeConfirm
+                : asking.kind === 'ban'
+                  ? t.banConfirm
+                  : t.unbanConfirm)({
                 nick: isolate(member.nick),
               })}
-              action={asking.kind === 'remove' ? t.remove : t.ban}
+              action={asking.kind === 'remove' ? t.remove : asking.kind === 'ban' ? t.ban : t.unban}
+              actionVariant={asking.kind === 'unban' ? 'primary' : 'danger'}
               cancel={t.cancel}
               pending={answering}
               onYes={() => {
@@ -688,12 +759,29 @@ function Members({
   };
 
   const better = betterHost(state, room);
+  const betterMember =
+    better === null
+      ? null
+      : (present.find((m) => m.nick === better.nick && m.role !== 'owner') ?? null);
   return (
     <Panel title={t.members} level={3} count={page === null ? undefined : present.length}>
       {better !== null && (
-        <p className={styles.muted}>
-          {t.betterHost({ nick: isolate(better.nick), worst: better.worstMs, now: better.nowMs })}
-        </p>
+        <div className={styles.actionRow}>
+          <p className={styles.muted}>
+            {t.betterHost({ nick: isolate(better.nick), worst: better.worstMs, now: better.nowMs })}
+          </p>
+          {onHandoffTo !== undefined && betterMember !== null && (
+            <Button
+              size="small"
+              onClick={() => {
+                onHandoffTo(betterMember.account);
+              }}
+            >
+              <Icon name="share" size={16} />
+              {t.handoff.betterAction({ nick: isolate(better.nick) })}
+            </Button>
+          )}
+        </div>
       )}
       {action.error !== null && <Notice tone="danger">{action.error}</Notice>}
       {told !== null && (

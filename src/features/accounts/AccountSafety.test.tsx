@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it } from 'vitest';
 import type { AccountSafetyView } from '../../lib/contracts';
@@ -6,7 +6,16 @@ import { strings } from '../../lib/strings';
 import { AccountSafetyDialog, RecoveryWatch } from './AccountSafety';
 
 const t = strings.accountSafety;
-const empty: AccountSafetyView = { adultEmail: null, codeMade: null, devices: [], recovery: null };
+const empty: AccountSafetyView = {
+  hasPassword: true,
+  adultEmail: null,
+  codeMade: null,
+  devices: [],
+  recovery: null,
+  totp: { enabled: false, added: null, backupCodesLeft: 0 },
+  passkeys: [],
+  social: [],
+};
 const here = {
   id: 'dev-here',
   name: 'Windows (x86_64)',
@@ -100,7 +109,9 @@ describe('AccountSafetyDialog', () => {
         ? { ...empty, adultEmail: { masked: 'm***@example.org', confirmed: false, leaves: null } }
         : empty,
     );
-    fireEvent.click(await screen.findByRole('button', { name: t.adultAdd }));
+    const adultRow = (await screen.findByText(t.adult)).closest('li');
+    if (adultRow === null) throw new Error('missing adult row');
+    fireEvent.click(within(adultRow).getByRole('button', { name: t.adultAdd }));
     fireEvent.change(screen.getByLabelText(t.adultField), { target: { value: 'mum@example.org' } });
     fireEvent.change(screen.getByLabelText(t.password), { target: { value: 'secret pass' } });
     fireEvent.click(screen.getByRole('button', { name: t.adultSend }));

@@ -56,8 +56,11 @@ function stepLabel(step: Exclude<Step, 'done'>): string {
 
 /** The languages a new server starts with: the interface's, if the catalog has it. */
 function firstLangs(): Fields['langs'] {
-  const found = LANGS.find((lang) => language().startsWith(lang));
-  return found === undefined ? [] : [found];
+  const current = language();
+  const exact = LANGS.find((lang) => lang === current);
+  if (exact !== undefined) return [exact];
+  const prefix = LANGS.find((lang) => current.startsWith(lang));
+  return prefix === undefined ? [] : [prefix];
 }
 
 /** The clock, read in handlers and timers only. */
@@ -410,7 +413,15 @@ export function AddServer({
   const verifiedNow = claim?.verified === true;
 
   return (
-    <Screen title={title} headingRef={heading} back={back}>
+    <Screen
+      title={title}
+      headingRef={heading}
+      back={back}
+      onBack={() => {
+        if (busy) return false;
+        onBack();
+      }}
+    >
       {!signedIn ? (
         <div className={styles.page}>
           <Notice tone="info">{a.signIn}</Notice>

@@ -3,6 +3,7 @@ import { cleanup, configure } from '@testing-library/react';
 import { clearMocks } from '@tauri-apps/api/mocks';
 import { afterEach } from 'vitest';
 import { forgetAppInfo } from '../app/useAppInfo';
+import { forgetBack } from '../app/useBackCloses';
 import { forgetCutHeads } from '../components/cutHeads';
 import { forgetMicrosoftHeads } from '../features/accounts/useMicrosoftHeads';
 import { forgetCloset, forgetProfileRooms } from '../features/accounts/useProfile';
@@ -34,6 +35,7 @@ afterEach(() => {
   Reflect.deleteProperty(document, 'elementFromPoint');
   // The catalog and the feed keep their place for the run; every test starts afresh.
   forgetAppInfo();
+  forgetBack();
   forgetCatalog();
   forgetUnsaved();
   forgetSettingsDefaults();

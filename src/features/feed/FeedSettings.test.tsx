@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it } from 'vitest';
@@ -23,6 +24,8 @@ function setup(
   let channels: OwnChannel[] = [];
   let streamers: OwnStreamer[] = [];
   let marks: FeedMarks = startMarks;
+  let current = snapshotFixture().settings;
+  let rerenderFn: ((ui: ReactElement) => void) | null = null;
   mockIPC((cmd, payload) => {
     const args = (payload ?? {}) as Record<string, unknown>;
     calls.push({ cmd, args });
@@ -51,13 +54,20 @@ function setup(
           favorite: marks.favorite.filter((m) => m.id !== args.id),
         };
         return marks;
-      case 'set_app_settings':
-        return snapshotFixture().settings;
+      case 'set_app_settings': {
+        const patch = (args.request as MutationRequest<SettingsPatch>).payload;
+        if (patch.feed !== undefined) {
+          current = { ...current, feed: { ...current.feed, ...patch.feed } };
+          rerenderFn?.(<FeedSettings settings={current} />);
+        }
+        return current;
+      }
       default:
         return null;
     }
   });
-  render(<FeedSettings settings={snapshotFixture().settings} />);
+  const { rerender } = render(<FeedSettings settings={current} />);
+  rerenderFn = rerender;
   return calls;
 }
 
@@ -105,21 +115,30 @@ describe('FeedSettings', () => {
       screen.getByRole('switch', { name: /Tell me when a favourite streamer goes live/ }),
     ).not.toBeChecked();
     expect(screen.getByRole('radio', { name: 'In the launcher window' })).toBeChecked();
-    expect(screen.getByRole('combobox', { name: 'Language of videos and streams' })).toHaveValue(
-      'ui',
-    );
+    expect(screen.getByRole('combobox', { name: /Default feed tab/ })).toHaveValue('all');
+    expect(screen.getByRole('switch', { name: /Continue playing/ })).toBeChecked();
     const hide = screen.getByRole('group', { name: 'Hide in the feed' });
     for (const box of within(hide).getAllByRole('checkbox')) expect(box).not.toBeChecked();
 
     fireEvent.click(screen.getByRole('switch', { name: 'YouTube Shorts' }));
     await saved(calls, { feed: { shorts: true } });
     expect(patches(calls)).toHaveLength(1);
+    fireEvent.change(screen.getByRole('combobox', { name: /Default feed tab/ }), {
+      target: { value: 'last' },
+    });
+    await saved(calls, { feed: { startTab: 'last' } });
     fireEvent.click(screen.getByRole('radio', { name: 'In the browser' }));
     await saved(calls, { feed: { player: 'browser' } });
-    fireEvent.change(screen.getByRole('combobox', { name: 'Language of videos and streams' }), {
-      target: { value: 'ar' },
+    // Switch video languages from interface language to multi-select and add a second language.
+    fireEvent.click(screen.getByRole('button', { name: /Selected languages/ }));
+    await saved(calls, { feed: { videoLanguages: ['en'] } });
+    fireEvent.change(screen.getByRole('searchbox', { name: /Search 64 languages/ }), {
+      target: { value: 'Deutsch' },
     });
-    await saved(calls, { feed: { videoLanguage: 'ar' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /Deutsch/ }));
+    await saved(calls, { feed: { videoLanguages: ['en', 'de'] } });
+    fireEvent.click(screen.getByRole('switch', { name: /Continue playing/ }));
+    await saved(calls, { feed: { forYouResume: false } });
     fireEvent.click(within(hide).getByRole('checkbox', { name: 'Streams' }));
     await saved(calls, { feed: { hidden: ['streams'] } });
     fireEvent.click(

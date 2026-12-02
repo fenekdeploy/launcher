@@ -19,45 +19,45 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import java.io.File
 
 // The game screen while the game starts: until the
 // game draws its first frame, the installation's picture, name and facts line, the
 // crafting grid with "Starting the game…" and a "Stop" button, over the whole screen; the
-// touch controls wait under it. Colors are tokens.css's, dark or light as the phone is.
+// touch controls wait under it. Colors are tokens.css's, following the launcher's chosen
+// theme or falling back to the phone's system theme.
 internal class GameStart(context: Context, private val onStop: () -> Unit) : FrameLayout(context) {
-  private val night =
+  private var night =
     (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-  private val bg = if (night) Color.rgb(0x0f, 0x17, 0x13) else Color.rgb(0xf3, 0xf5, 0xf0)
-  private val surface = if (night) Color.rgb(0x16, 0x21, 0x1b) else Color.WHITE
-  private val sunken = if (night) Color.rgb(0x12, 0x1c, 0x17) else Color.rgb(0xee, 0xf2, 0xec)
-  private val border = if (night) Color.rgb(0x26, 0x3a, 0x2f) else Color.rgb(0xd6, 0xde, 0xd8)
-  private val borderStrong = if (night) Color.rgb(0x36, 0x50, 0x3f) else Color.rgb(0xb9, 0xc6, 0xbd)
-  private val ink = if (night) Color.rgb(0xe6, 0xef, 0xe9) else Color.rgb(0x15, 0x23, 0x1c)
-  private val muted = if (night) Color.rgb(0x9d, 0xb3, 0xa6) else Color.rgb(0x5b, 0x6b, 0x61)
-  private val accent = if (night) Color.rgb(0x3d, 0xd6, 0x8c) else Color.rgb(0x1e, 0x7a, 0x4e)
+  private var bg = 0
+  private var surface = 0
+  private var sunken = 0
+  private var border = 0
+  private var borderStrong = 0
+  private var ink = 0
+  private var muted = 0
+  private var accent = 0
 
   private val picture = ImageView(context)
   private val tile =
     FrameLayout(context).apply {
-      background = box(sunken, border, 12f)
       visibility = View.GONE
       addView(picture, LayoutParams(px(64f), px(64f), Gravity.CENTER))
     }
-  private val title = line(22f, ink, true).apply { visibility = View.GONE }
-  private val facts = line(14f, muted, false).apply { visibility = View.GONE }
-  private val status = line(14f, muted, false)
+  private val title = line(22f, true).apply { visibility = View.GONE }
+  private val facts = line(14f, false).apply { visibility = View.GONE }
+  private val status = line(14f, false)
   private val grid = Grid()
   private val stop =
     TextView(context).apply {
-      setTextColor(ink)
       setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
       typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
       isAllCaps = false
       gravity = Gravity.CENTER
-      minHeight = px(36f)
+      minHeight = px(44f)
       setPadding(px(16f), 0, px(16f), 0)
-      background = box(surface, borderStrong, 8f)
       isClickable = true
       isFocusable = true
       visibility = View.GONE
@@ -65,9 +65,9 @@ internal class GameStart(context: Context, private val onStop: () -> Unit) : Fra
     }
 
   init {
-    setBackgroundColor(bg)
     // It takes every touch while it is shown: none reaches the controls under it.
     isClickable = true
+    applyTheme(night)
     val head =
       LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -92,14 +92,48 @@ internal class GameStart(context: Context, private val onStop: () -> Unit) : Fra
         addView(waiting, spaced(24f))
       }
     addView(column, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER))
-    // The bottom end corner: the left one right to left.
+    // The bottom end corner: clear of display cutouts and system bars (SHORT_EDGES).
     addView(stop, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END).apply {
       setMargins(px(24f), px(24f), px(24f), px(24f))
     })
+    ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
+      val clear =
+        insets.getInsets(
+          WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.systemBars(),
+        )
+      val base = px(24f)
+      val endInset = if (layoutDirection == View.LAYOUT_DIRECTION_RTL) clear.left else clear.right
+      val lp = stop.layoutParams as LayoutParams
+      lp.setMargins(base, base, base, base + clear.bottom)
+      lp.marginEnd = base + endInset
+      stop.layoutParams = lp
+      insets
+    }
   }
 
-  /** What the launch says: the installation's name, facts and picture, and the words. */
-  fun show(name: String, about: String, cover: File?, words: TouchWords) {
+  private fun applyTheme(isDark: Boolean) {
+    night = isDark
+    bg = if (night) Color.rgb(0x0f, 0x17, 0x13) else Color.rgb(0xf3, 0xf5, 0xf0)
+    surface = if (night) Color.rgb(0x16, 0x21, 0x1b) else Color.WHITE
+    sunken = if (night) Color.rgb(0x12, 0x1c, 0x17) else Color.rgb(0xee, 0xf2, 0xec)
+    border = if (night) Color.rgb(0x26, 0x3a, 0x2f) else Color.rgb(0xd6, 0xde, 0xd8)
+    borderStrong = if (night) Color.rgb(0x36, 0x50, 0x3f) else Color.rgb(0xb9, 0xc6, 0xbd)
+    ink = if (night) Color.rgb(0xe6, 0xef, 0xe9) else Color.rgb(0x15, 0x23, 0x1c)
+    muted = if (night) Color.rgb(0x9d, 0xb3, 0xa6) else Color.rgb(0x5b, 0x6b, 0x61)
+    accent = if (night) Color.rgb(0x3d, 0xd6, 0x8c) else Color.rgb(0x1e, 0x7a, 0x4e)
+    setBackgroundColor(bg)
+    tile.background = box(sunken, border, 12f)
+    title.setTextColor(ink)
+    facts.setTextColor(muted)
+    status.setTextColor(muted)
+    stop.setTextColor(ink)
+    stop.background = box(surface, borderStrong, 8f)
+    grid.invalidate()
+  }
+
+  /** What the launch says: the installation's name, facts and picture, the words and theme. */
+  fun show(name: String, about: String, cover: File?, words: TouchWords, dark: Boolean? = null) {
+    if (dark != null && dark != night) applyTheme(dark)
     title.text = name
     title.visibility = if (name.isEmpty()) View.GONE else View.VISIBLE
     facts.text = about
@@ -151,9 +185,8 @@ internal class GameStart(context: Context, private val onStop: () -> Unit) : Fra
       null
     }
 
-  private fun line(size: Float, color: Int, strong: Boolean): TextView =
+  private fun line(size: Float, strong: Boolean): TextView =
     TextView(context).apply {
-      setTextColor(color)
       setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
       typeface =
         android.graphics.Typeface.create(if (strong) "sans-serif-medium" else "sans-serif", android.graphics.Typeface.NORMAL)

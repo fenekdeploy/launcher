@@ -575,6 +575,13 @@ button.itemName:focus-visible {
   color: var(--color-warning-text);
 }
 
+.phoneFail {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-danger-text);
+}
+
 .dateCell {
   white-space: nowrap;
 }
@@ -762,7 +769,8 @@ button.itemName:focus-visible {
   }
 
   .onPhone,
-  .pcOnly {
+  .pcOnly,
+  .phoneFail {
     display: flex;
     margin-block-start: 2px;
   }

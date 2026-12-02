@@ -1505,14 +1505,22 @@ pub fn check_folder(
             local
                 .iter()
                 .filter(|j| !j.path.ends_with(DISABLED) && j.natives.computers_only())
-                .map(|j| SetProblem {
-                    kind: "pc_only".to_owned(),
-                    titles: vec![title_of(&j.path)],
-                    id: String::new(),
-                    versions: j.natives.words().into_iter().map(str::to_owned).collect(),
-                    found: None,
-                    from: None,
-                    loader: None,
+                .filter_map(|j| {
+                    let platforms: Vec<String> = j
+                        .natives
+                        .pc_only_words()
+                        .into_iter()
+                        .map(str::to_owned)
+                        .collect();
+                    (!platforms.is_empty()).then(|| SetProblem {
+                        kind: "pc_only".to_owned(),
+                        titles: vec![title_of(&j.path)],
+                        id: String::new(),
+                        versions: platforms,
+                        found: None,
+                        from: None,
+                        loader: None,
+                    })
                 }),
         );
     }

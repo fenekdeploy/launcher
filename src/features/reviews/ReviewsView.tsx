@@ -307,6 +307,7 @@ export function ReviewsView({ snapshot, prefill, onUnseen, onBack }: ReviewsView
     <Screen
       title={t.title}
       aside={<HelpTip label={t.title}>{t.intro}</HelpTip>}
+      onBack={onBack}
       back={
         onBack === undefined ? undefined : (
           <Button variant="ghost" size="small" onClick={onBack}>

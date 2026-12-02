@@ -39,7 +39,7 @@
     "tag": "cs",
     "name": "Čeština",
     "dir": "ltr",
-    "translated": 100
+    "translated": 99
   },
   {
     "tag": "da",
@@ -117,7 +117,7 @@
     "tag": "hr",
     "name": "Hrvatski",
     "dir": "ltr",
-    "translated": 100
+    "translated": 99
   },
   {
     "tag": "hu",
@@ -249,7 +249,7 @@
     "tag": "pl",
     "name": "Polski",
     "dir": "ltr",
-    "translated": 100
+    "translated": 99
   },
   {
     "tag": "ps",

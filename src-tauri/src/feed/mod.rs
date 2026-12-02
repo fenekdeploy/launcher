@@ -20,7 +20,7 @@ pub mod reminders;
 #[cfg(test)]
 mod tests;
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -33,7 +33,7 @@ use url::Url;
 use crate::error::{ErrorCode, LauncherResult};
 use crate::net::{PublicClient, SourcePolicy};
 use crate::storage::atomic;
-use crate::storage::models::{FeedBlock, FeedSettings, VideoLanguage};
+use crate::storage::models::{FeedBlock, FeedSettings};
 use crate::storage::paths::DataRoot;
 use crate::sync::lock;
 use model::{
@@ -124,20 +124,31 @@ pub struct NoteView {
 }
 
 /// The languages the parts of the feed are read in.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Languages {
     /// Events, announcements and the tip.
     pub interface: Lang,
     /// Patch notes and news: the interface's, or the source language without machine
     /// translation.
     pub notes: Lang,
-    /// Videos and streams.
-    pub videos: Lang,
+    /// One or more languages of videos and streams (always non-empty).
+    pub videos: Vec<Lang>,
 }
 
 impl Languages {
     pub fn of(interface_tag: &str, settings: &FeedSettings) -> Self {
         let interface = Lang::of_interface(interface_tag);
+        let mut videos: Vec<Lang> = Vec::new();
+        for tag in &settings.video_languages {
+            if let Some(lang) = Lang::parse(tag)
+                && !videos.contains(&lang)
+            {
+                videos.push(lang);
+            }
+        }
+        if videos.is_empty() {
+            videos.push(interface);
+        }
         Self {
             interface,
             notes: if settings.machine_translation {
@@ -145,26 +156,59 @@ impl Languages {
             } else {
                 Lang::En
             },
-            videos: match settings.video_language {
-                VideoLanguage::Ui => interface,
-                VideoLanguage::En => Lang::En,
-                VideoLanguage::Ru => Lang::Ru,
-                VideoLanguage::Ar => Lang::Ar,
-            },
+            videos,
         }
+    }
+
+    /// Comma-separated language tags for `/v1/page?videos=...`.
+    pub fn video_query(&self) -> String {
+        self.videos
+            .iter()
+            .map(|l| l.as_str())
+            .collect::<Vec<_>>()
+            .join(",")
     }
 }
 
 /// The feed of the interface language with its patch notes and news from
-/// `notes` and its videos and streams from `videos`, when given.
-pub fn compose(mut base: Feed, notes: Option<Feed>, videos: Option<Feed>) -> Feed {
+/// `notes` and its videos and streams merged from `video_feeds` when given.
+pub fn compose(mut base: Feed, notes: Option<Feed>, video_feeds: Vec<Feed>) -> Feed {
     if let Some(notes) = notes {
         base.versions = notes.versions;
         base.news = notes.news;
     }
-    if let Some(videos) = videos {
-        base.videos = videos.videos;
-        base.streams = videos.streams;
+    if video_feeds.len() == 1 {
+        if let Some(single) = video_feeds.into_iter().next() {
+            base.videos = single.videos;
+            base.streams = single.streams;
+        }
+    } else if video_feeds.len() > 1 {
+        let mut seen_videos = HashSet::new();
+        let mut merged_videos: Vec<Video> = Vec::new();
+        let mut seen_streams = HashSet::new();
+        let mut merged_streams: Vec<Stream> = Vec::new();
+        for feed in video_feeds {
+            for video in feed.videos {
+                if seen_videos.insert(video.id.clone()) {
+                    merged_videos.push(video);
+                }
+            }
+            for stream in feed.streams {
+                if seen_streams.insert(stream.login.clone()) {
+                    merged_streams.push(stream);
+                }
+            }
+        }
+        merged_videos.sort_by(|a, b| b.date.cmp(&a.date).then_with(|| a.id.cmp(&b.id)));
+        merged_videos.truncate(60);
+        merged_streams.sort_by(|a, b| {
+            b.viewers
+                .cmp(&a.viewers)
+                .then_with(|| a.login.cmp(&b.login))
+        });
+        merged_streams.truncate(60);
+        base.videos = merged_videos;
+        base.streams = merged_streams;
     }
     base
 }
@@ -315,15 +359,30 @@ pub fn cached_feed(root: &DataRoot, lang: Lang) -> Option<Feed> {
 
 /// The feed in `languages` from the copies on disk, marked `early`; none when
 /// the interface language's copy is missing.
-fn early_view(root: &DataRoot, languages: Languages) -> Option<FeedView> {
+fn early_view(root: &DataRoot, languages: &Languages) -> Option<FeedView> {
     let base = cached_feed(root, languages.interface)?;
-    let other = |lang: Lang| {
-        (lang != languages.interface)
-            .then(|| cached_feed(root, lang))
-            .flatten()
+    let notes = (languages.notes != languages.interface)
+        .then(|| cached_feed(root, languages.notes))
+        .flatten();
+    let video_feeds = if languages.videos.as_slice() == [languages.interface] {
+        Vec::new()
+    } else {
+        languages
+            .videos
+            .iter()
+            .filter_map(|&lang| {
+                if lang == languages.interface {
+                    Some(base.clone())
+                } else if lang == languages.notes {
+                    notes.clone()
+                } else {
+                    cached_feed(root, lang)
+                }
+            })
+            .collect()
     };
     Some(FeedView {
-        feed: compose(base, other(languages.notes), other(languages.videos)),
+        feed: compose(base, notes, video_feeds),
         stale: false,
         problem: None,
         early: true,
@@ -793,41 +852,59 @@ impl FeedService {
     ) -> FeedResult<FeedView> {
         if early
             && !refresh
-            && !self.fresh_in_memory(languages)
-            && let Some(view) = root.and_then(|root| early_view(root, languages))
+            && !self.fresh_in_memory(&languages)
+            && let Some(view) = root.and_then(|root| early_view(root, &languages))
         {
             return Ok(view);
         }
-        let other = |lang: Lang| async move {
-            if lang == languages.interface {
-                return (None, None);
+        let mut extra_langs: Vec<Lang> = Vec::new();
+        if languages.notes != languages.interface {
+            extra_langs.push(languages.notes);
+        }
+        for &lang in &languages.videos {
+            if lang != languages.interface && !extra_langs.contains(&lang) {
+                extra_langs.push(lang);
             }
-            match self.feed(root, lang, refresh).await {
-                Ok((feed, problem)) => (Some(feed), problem),
-                Err(problem) => (None, Some(problem)),
-            }
-        };
-        // Videos in the notes' language come with the notes' feed.
-        let videos_lang = (languages.videos != languages.notes).then_some(languages.videos);
-        let (base, (notes, notes_problem), (videos, videos_problem)) = tokio::join!(
+        }
+        let (base, extras) = tokio::join!(
             self.feed(root, languages.interface, refresh),
-            other(languages.notes),
-            async {
-                match videos_lang {
-                    Some(lang) => other(lang).await,
-                    None => (None, None),
+            futures_util::future::join_all(extra_langs.iter().copied().map(|lang| async move {
+                match self.feed(root, lang, refresh).await {
+                    Ok((feed, problem)) => (lang, Some(feed), problem),
+                    Err(problem) => (lang, None, Some(problem)),
                 }
-            },
+            })),
         );
-        let (base, problem) = base?;
-        let videos = if videos_lang.is_some() {
-            videos
+        let (base, mut problem) = base?;
+        let mut by_lang: HashMap<Lang, Feed> = HashMap::new();
+        for (lang, feed, err) in extras {
+            if problem.is_none() {
+                problem = err;
+            }
+            if let Some(feed) = feed {
+                by_lang.insert(lang, feed);
+            }
+        }
+        let notes = (languages.notes != languages.interface)
+            .then(|| by_lang.get(&languages.notes).cloned())
+            .flatten();
+        let video_feeds = if languages.videos.as_slice() == [languages.interface] {
+            Vec::new()
         } else {
-            notes.clone()
+            languages
+                .videos
+                .iter()
+                .filter_map(|&lang| {
+                    if lang == languages.interface {
+                        Some(base.clone())
+                    } else {
+                        by_lang.get(&lang).cloned()
+                    }
+                })
+                .collect()
         };
-        let problem = problem.or(notes_problem).or(videos_problem);
         Ok(FeedView {
-            feed: compose(base, notes, videos),
+            feed: compose(base, notes, video_feeds),
             stale: problem.is_some(),
             problem,
             early: false,
@@ -835,10 +912,11 @@ impl FeedService {
     }
 
     /// Whether every feed `languages` needs was fetched within `FEED_FRESH`.
-    fn fresh_in_memory(&self, languages: Languages) -> bool {
+    fn fresh_in_memory(&self, languages: &Languages) -> bool {
         let fresh = lock(&self.fresh);
-        [languages.interface, languages.notes, languages.videos]
+        [languages.interface, languages.notes]
             .iter()
+            .chain(languages.videos.iter())
             .all(|lang| {
                 fresh
                     .get(lang)
@@ -880,10 +958,11 @@ impl FeedService {
         let mut url =
             Url::parse(&format!("{}/v1/page", base())).map_err(|_| FeedProblem::Server)?;
         {
+            let video_param = languages.video_query();
             let mut query = url.query_pairs_mut();
             query
                 .append_pair("notes", languages.notes.as_str())
-                .append_pair("videos", languages.videos.as_str())
+                .append_pair("videos", &video_param)
                 .append_pair("kinds", &kind_list(&kinds))
                 .append_pair("snapshots", if settings.snapshots { "1" } else { "0" })
                 .append_pair(

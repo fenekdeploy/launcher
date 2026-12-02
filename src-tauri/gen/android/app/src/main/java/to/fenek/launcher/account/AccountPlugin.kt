@@ -2,6 +2,7 @@ package to.fenek.launcher.account
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
@@ -32,6 +33,12 @@ class PagesArgs {
 }
 
 @InvokeArg
+class BrowserArgs {
+  lateinit var url: String
+  lateinit var origin: String
+}
+
+@InvokeArg
 class PutArgs {
   lateinit var key: String
   lateinit var value: String
@@ -41,7 +48,8 @@ class PutArgs {
 //
 // `pages` opens the account's pages on our server in a screen of the app's own
 // (AccountActivity), as a computer opens them in a window of its own, and answers once the
-// pages finish or the player leaves them.
+// pages finish or the player leaves them. `handoffBrowser` opens the system browser for
+// third-party sign-in or passkeys and answers when the verified App Link returns `/app/done`.
 //
 // The rest is the phone's credential store (src-tauri/src/auth/vault.rs): what a computer
 // keeps in its system vault, a phone keeps here. Each secret is sealed with AES-256-GCM
@@ -52,6 +60,20 @@ class PutArgs {
 @TauriPlugin
 class AccountPlugin(private val activity: Activity) : Plugin(activity) {
   private val prefs by lazy { activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
+  private var waitingHandoff: Invoke? = null
+  private var handoffOrigin: Uri = Uri.EMPTY
+
+  override fun onNewIntent(intent: Intent) {
+    if (intent.action != Intent.ACTION_VIEW) return
+    val uri = intent.data ?: return
+    val origin = handoffOrigin
+    val pending = waitingHandoff ?: return
+    if (uri.scheme == origin.scheme && uri.host == origin.host && uri.port == origin.port && uri.path == "/app/done") {
+      waitingHandoff = null
+      handoffOrigin = Uri.EMPTY
+      pending.resolve(JSObject().put("done", uri.toString()))
+    }
+  }
 
   // One sign-in at a time: a new one ends the screen of the old one, which then answers
   // that it was left.
@@ -63,7 +85,38 @@ class AccountPlugin(private val activity: Activity) : Plugin(activity) {
       require(origin.scheme == "https" && !origin.host.isNullOrEmpty() && args.url.startsWith(args.origin + "/")) {
         "not our pages"
       }
+      activity.runOnUiThread {
+        waitingHandoff?.resolve(JSObject())
+        waitingHandoff = null
+        handoffOrigin = Uri.EMPTY
+      }
       AccountActivity.open(activity, invoke, args.url, args.origin, args.ground)
+    } catch (e: Exception) {
+      invoke.reject(e.javaClass.simpleName)
+    }
+  }
+
+  @Command
+  fun handoffBrowser(invoke: Invoke) {
+    try {
+      val args = invoke.parseArgs(BrowserArgs::class.java)
+      val origin = Uri.parse(args.origin)
+      require(origin.scheme == "https" && !origin.host.isNullOrEmpty() && args.url.startsWith(args.origin + "/")) {
+        "not our pages"
+      }
+      activity.runOnUiThread {
+        waitingHandoff?.resolve(JSObject())
+        waitingHandoff = invoke
+        handoffOrigin = origin
+        try {
+          val intent = Intent(Intent.ACTION_VIEW, Uri.parse(args.url))
+          activity.startActivity(intent)
+        } catch (e: Exception) {
+          waitingHandoff = null
+          handoffOrigin = Uri.EMPTY
+          invoke.reject(e.javaClass.simpleName)
+        }
+      }
     } catch (e: Exception) {
       invoke.reject(e.javaClass.simpleName)
     }

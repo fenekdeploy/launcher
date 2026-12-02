@@ -669,7 +669,43 @@
       "cyclePre": "{count, plural, many {# préversions} one {# préversion} other {# préversions}}",
       "cycleRc": "{count, plural, many {# versions candidates} one {# version candidate} other {# versions candidates}}",
       "channelHidden": "{name} ne s’affichera plus dans les actualités.",
-      "channelAdded": "{name} a été ajouté au fil."
+      "channelAdded": "{name} a été ajouté au fil.",
+      "forYou": {
+        "configure": "Personnaliser « Pour vous »",
+        "hide": "Masquer",
+        "resumeTitle": "Reprendre la partie",
+        "resumeLine": "Vos dernières installations",
+        "resumePlay": "Jouer",
+        "resumeMods": "Mods",
+        "resumeAll": "Toutes les installations",
+        "resumeTurnOff": "Masquer les installations récentes",
+        "modsTitle": "Mods pour {loader} {version}",
+        "modsLine": "Une sélection pour « {name} »",
+        "packsTitle": "Modpacks populaires",
+        "packsLine": "Installez et jouez sans attendre",
+        "modsOpen": "Ouvrir",
+        "modsMore": "Plus pour {version}",
+        "modsCatalog": "Ouvrir le catalogue de mods",
+        "modsTurnOff": "Masquer les recommandations de mods",
+        "serversTitle": "Serveurs pour {version}",
+        "serversLine": "Accessibles avec « {name} »",
+        "serversAllTitle": "Serveurs actifs",
+        "serversAllLine": "Des joueurs en ligne en ce moment",
+        "serversOpen": "Ouvrir",
+        "serversMore": "Tous les serveurs",
+        "serversTurnOff": "Masquer les serveurs dans « Pour vous »",
+        "recentShotsTitle": "Captures d'écran récentes : {count, number}",
+        "recentShotsLine": "Ces 14 derniers jours",
+        "recentShotsOpen": "Ouvrir les captures d'écran",
+        "channelsEmptyTitle": "Vos chaînes YouTube et Twitch",
+        "channelsEmptyLine": "Ajoutez vos créateurs préférés ou marquez des chaînes d'une étoile ★ dans les actualités pour retrouver ici leurs nouvelles vidéos et leurs directs.",
+        "channelsOpenSettings": "Gérer les chaînes",
+        "channelsTurnOff": "Masquer vos chaînes dans « Pour vous »",
+        "newVersionTitle": "Minecraft {version} est disponible",
+        "newVersionLine": "Plus récent que vos installations actuelles",
+        "newVersionInstall": "Installer",
+        "tipTurnOff": "Masquer les astuces du jour"
+      }
     },
     "bootstrap": {
       "loading": "Chargement du Launcher…",
@@ -738,7 +774,6 @@
       "launcherRegister": "Créer un compte",
       "launcherWaiting": "Terminez la connexion dans la fenêtre qui s’est ouverte.",
       "launcherNick": "Pseudo",
-      "launcherEmailConfirmed": "Adresse e-mail confirmée",
       "launcherEmailNotConfirmed": "Adresse e-mail non confirmée",
       "launcherResend": "Renvoyer l’e-mail",
       "launcherResent": "Un nouvel e-mail a été envoyé.",
@@ -782,9 +817,6 @@
       "defaultNote": "Les installations sans joueur attitré se lancent avec le joueur sélectionné, actuellement {name}.",
       "defaultNoneNote": "Aucun joueur n’est sélectionné. Les installations sans joueur attitré ne pourront pas démarrer tant que vous n’en aurez pas sélectionné un.",
       "rowActions": "Autres actions : {name}",
-      "checkAccess": "Vérifier l’accès",
-      "checkAccessHint": "L’accès est de toute façon vérifié à chaque lancement",
-      "accountSkinHint": "Modifiez les skins Microsoft sur le site de Minecraft",
       "removeFromLauncher": "Retirer du launcher",
       "removeName": "Retirer le nom",
       "removeQuestion": "Retirer {name} du launcher ?",
@@ -1902,7 +1934,8 @@
           "refused": "Minecraft n’a pas autorisé cette action pour votre compte. S’il s’agit d’un compte enfant, demandez à un adulte de l’autoriser dans les paramètres de la famille.",
           "server": "Les services Minecraft rencontrent un problème. Réessayez plus tard."
         }
-      }
+      },
+      "changeSkin": "Changer de skin"
     },
     "phoneSignIn": {
       "title": "Connexion par téléphone",
@@ -2933,6 +2966,11 @@
         "place": "{dimension}, {position}",
         "seen": "Compris",
         "off": "Désactiver"
+      },
+      "phoneModNative": {
+        "title": "Un mod est incompatible avec Android",
+        "cause": "{modId, select, none {Un mod} other {Le mod {modId}}} a tenté de charger une bibliothèque pour PC sous Linux ({module}, qui nécessite {library}), absente d’Android.",
+        "fix": "Désactivez ou supprimez ce mod : seul son auteur peut le rendre compatible avec Android."
       }
     },
     "reports": {
@@ -3763,7 +3801,40 @@
       "channelsHint": "Leurs nouvelles vidéos apparaissent dans les actualités. La liste est stockée uniquement sur cet ordinateur ; seuls les ID des chaînes sont envoyés au service d’actualités pour récupérer les vidéos.",
       "streamersHint": "Leurs directs apparaissent dans les actualités pendant leur diffusion. La liste est stockée uniquement sur cet ordinateur ; seuls les noms des chaînes sont envoyés au service d’actualités pour vérifier si elles sont en direct.",
       "favoritesHint": "Les vidéos et directs de ces chaînes apparaissent en premier dans les actualités. Pour ajouter une chaîne, utilise ⋯ sur sa carte.",
-      "hiddenChannelsHint": "Les vidéos et directs de ces chaînes n’apparaissent pas dans les actualités."
+      "hiddenChannelsHint": "Les vidéos et directs de ces chaînes n’apparaissent pas dans les actualités.",
+      "startTab": "Onglet par défaut des actualités",
+      "startTabHint": "S’ouvre à chaque visite dans les Actualités. Si cet onglet est masqué, « Tout » s’ouvre à la place.",
+      "startTabs": {
+        "all": "Tout",
+        "mine": "Pour vous",
+        "versions": "Versions",
+        "news": "Actus",
+        "videos": "Vidéos",
+        "shorts": "Shorts",
+        "streams": "Directs",
+        "last": "Dernier ouvert"
+      },
+      "forYouTitle": "Onglet « Pour vous »",
+      "forYouHint": "Choisissez les cartes personnalisées à afficher dans « Pour vous ». Vous pouvez aussi masquer chaque carte depuis son menu ⋯.",
+      "forYouResume": "Reprendre la partie",
+      "forYouResumeHint": "Lancement rapide de vos 1 à 2 dernières installations utilisées, avec leur temps de jeu.",
+      "forYouMods": "Mods et modpacks pour vos installations",
+      "forYouModsHint": "Une sélection de mods, shaders et modpacks compatibles avec votre version du jeu et votre chargeur de mods.",
+      "forYouServers": "Serveurs pour votre version",
+      "forYouServersHint": "Des serveurs actifs du catalogue, compatibles avec l’installation sélectionnée.",
+      "forYouChannels": "Vos chaînes et directs",
+      "forYouChannelsHint": "Les dernières vidéos et les directs des chaînes YouTube et Twitch que vous avez ajoutées ou mises en favoris.",
+      "forYouTip": "Astuce du jour",
+      "forYouTipHint": "Une petite astuce chaque jour sur les fonctions et les raccourcis clavier du launcher.",
+      "videoLanguagesTitle": "Langues des vidéos et directs",
+      "videoLanguagesHint": "Choisissez une ou plusieurs langues (jusqu’à {max, number}), ou gardez la langue de l’interface.",
+      "videoLangInterface": "Langue de l’interface ({language})",
+      "videoLangCustom": "Langues choisies ({count, number})",
+      "videoLangSearch": "Rechercher parmi {count, number} langues",
+      "videoLangEmpty": "Aucune langue choisie — la langue de l’interface est utilisée ({language}).",
+      "videoLangLimit": "La limite de {max, number} langues est atteinte. Retirez une langue pour en ajouter une autre.",
+      "videoLangRemove": "Retirer {name}",
+      "videoLangInterfaceNote": "Les vidéos et directs sont automatiquement sélectionnés selon la langue de votre interface ({language})."
     },
     "privacy": {
       "stats": "Statistiques anonymes",
@@ -4120,7 +4191,8 @@
         "before_mods": "Avant mise à jour des mods",
         "before_nick_move": "Avant transfert vers un autre pseudo",
         "before_phone_world": "Avant l’import d’un monde depuis un téléphone",
-        "before_sync": "Avant l’import d’un monde depuis un autre appareil"
+        "before_sync": "Avant l’import d’un monde depuis un autre appareil",
+        "before_handoff": "Avant transfert de l’hébergement"
       },
       "size": "{files, plural, many {# fichiers} one {# fichier} other {# fichiers}} · {total} · ajout : {added}",
       "restore": "Restaurer",
@@ -4505,7 +4577,30 @@
         "reviewTableChange": "Écart",
         "reviewEnglish": "Notre analyse est en anglais pour le moment.",
         "reviewContents": "Contenu",
-        "reviewThingsPlain": "les lignes grises montrent le jeu sans mods, pour comparer"
+        "reviewThingsPlain": "les lignes grises montrent le jeu sans mods, pour comparer",
+        "phoneFail": "Échec sur téléphone",
+        "phoneFailPartial": "Problèmes sur certains téléphones",
+        "phoneFailCheck": "{day} : {game}, {loader} {loaderVersion}, échec du lancement sur {failed} sur {phones, plural, one {# téléphone} many {# téléphones} other {# téléphones}} ({reason})",
+        "phoneFailHere": "Cette version n’a pas démarré sur nos téléphones de test ({reason}). Vous pouvez quand même essayer de l’installer ou choisir une autre version.",
+        "phoneFailPartialHere": "Cette version n’a pas démarré sur certains téléphones de test ({reason}) et risque de ne pas fonctionner sur cet appareil.",
+        "phoneFailReasons": {
+          "glibc": "bibliothèque Linux pour PC",
+          "unsatisfied_link": "bibliothèque native incompatible",
+          "gl_unsupported": "API graphique non prise en charge",
+          "mixin_crash": "erreur de chargement des mixins",
+          "oom": "mémoire insuffisante",
+          "native_crash": "plantage du code natif",
+          "timeout": "démarrage bloqué avant l’écran titre",
+          "other": "plantage au démarrage"
+        },
+        "phoneRisk": "Peut ne pas fonctionner sur téléphone",
+        "phoneRiskFact": "Peut ne pas démarrer sur téléphone : utilise {reasons}.",
+        "phoneRiskHint": "Détecté par une analyse automatique du fichier ; pas encore testé sur téléphone.",
+        "phoneRiskHere": "Cette version utilise des fonctions pour PC ({reasons}) et peut ne pas fonctionner sur ce téléphone. Elle n’a pas encore été testée sur téléphone.",
+        "phoneRiskReasons": {
+          "vulkan_only": "un moteur de rendu Vulkan",
+          "desktop_gui": "des fenêtres pour PC"
+        }
       },
       "add": {
         "title": "Ajouter {title} à {name}",
@@ -5607,7 +5702,12 @@
         "keptHint": "Le monde est stocké sur cet ordinateur. Tes amis peuvent le rejoindre tant qu’il reste ouvert dans ce Launcher.",
         "moreSettings": "Plus de réglages",
         "modsNote": "Le monde utilise les mods de cette installation et leurs réglages.",
-        "specialNote": "Les versions spéciales sont des versions inhabituelles de Minecraft, comme celles du 1er avril. Vos amis auront besoin d’exactement la même version."
+        "specialNote": "Les versions spéciales sont des versions inhabituelles de Minecraft, comme celles du 1er avril. Vos amis auront besoin d’exactement la même version.",
+        "maxPlayersHigh": "Au-delà de 10 joueurs, la charge sur le processeur et la mémoire de votre ordinateur augmente nettement.",
+        "viewDistance": "Distance d’affichage",
+        "simulationDistance": "Distance de simulation",
+        "chunks": "{count, plural, one {# tronçon} many {# tronçons} other {# tronçons}}",
+        "allowFlight": "Autoriser le vol (conseillé avec des mods)"
       },
       "code": {
         "label": "Code ou lien d’invitation",
@@ -5652,7 +5752,10 @@
         "solo_guest_stayed": "Un ami retiré de la liste est toujours dans le monde. Le monde est donc fermé aux amis.",
         "solo_host_nick": "Les amis ne peuvent rejoindre qu’un joueur dont le pseudo contient de 3 à 16 caractères : lettres de A à Z, chiffres ou tirets bas (_).",
         "solo_phone_weak": "Ce téléphone n’est pas assez puissant pour héberger un monde pour des amis.",
-        "wake_failed": "Le monde ne s’est pas ouvert. L’ordinateur de son propriétaire semble éteint ou occupé. Réessayez plus tard."
+        "wake_failed": "Le monde ne s’est pas ouvert. L’ordinateur de son propriétaire semble éteint ou occupé. Réessayez plus tard.",
+        "solo_harmful_mods": "Certains mods de cette installation sont bloqués, car ils sont malveillants.",
+        "handoff_active": "Ce monde est en cours de transfert à un autre membre. Attendez la fin du transfert ou annulez-le.",
+        "hosting_active": "Le monde est ouvert pour le moment. Fermez-le avant de transférer l’hébergement."
       },
       "import": {
         "open": "Importer un monde",
@@ -5836,7 +5939,12 @@
         "deletedTitle": "Salon supprimé",
         "deletedKept": "Le monde a été enregistré dans le fichier {file}, dans le dossier « Mondes supprimés ». Pour y rejouer, extrais le dossier du monde dans le dossier saves de n’importe quelle installation, puis importe le monde.",
         "openDeleted": "Ouvrir le dossier",
-        "done": "Terminé"
+        "done": "Terminé",
+        "handoffTitle": "Transférer l’hébergement",
+        "handoffHint": "Transférer la sauvegarde du monde et les droits d’hébergement à un autre membre sur son ordinateur. Vous restez gestionnaire du salon et votre sauvegarde locale est conservée.",
+        "handoffAction": "Transférer",
+        "handoffClose": "Fermez d’abord le monde.",
+        "handoffBusy": "Un transfert d’hébergement est déjà en cours."
       },
       "activity": {
         "title": "Quoi de neuf ?",
@@ -5972,8 +6080,8 @@
         "offHint": "Le mod est désactivé dans les Paramètres. Active-le : il fonctionnera au prochain démarrage du jeu.",
         "turnedOn": "Le mod du launcher est activé. Redémarre le jeu pour inviter des amis.",
         "turnOn": "Activer",
-        "modsTitle": "Tes amis ne pourront pas installer ces mods",
-        "modsHint": "Ces mods ne sont pas dans le catalogue du launcher. Ajoute-les via un lien dans l’onglet Mods ou retire-les de l’installation.",
+        "modsTitle": "Ces mods ne s’installeront pas automatiquement chez vos amis",
+        "modsHint": "Ces mods ne sont pas dans le catalogue du launcher. Ajoutez-les via un lien dans l’onglet Mods, retirez-les de l’installation ou ouvrez quand même le monde si vos amis ont déjà les mêmes mods.",
         "showFiles": "Voir les fichiers",
         "tag": "Monde solo",
         "openWhile": "Ouvert tant que {owner} joue",
@@ -5983,7 +6091,10 @@
         "inWorld": "Dans « {world} »",
         "youIn": "Tu es dans « {world} »",
         "sharedTitle": "« {world} » est ouvert aux amis",
-        "phoneWeakTitle": "Ce téléphone ne peut pas héberger tes amis"
+        "phoneWeakTitle": "Ce téléphone ne peut pas héberger tes amis",
+        "harmfulTitle": "Ces mods sont bloqués car malveillants",
+        "harmfulHint": "Retirez-les de l’installation avant d’ouvrir le monde à vos amis.",
+        "openAnyway": "Ouvrir quand même"
       },
       "memberMenu": "Actions pour {nick}",
       "removeConfirm": "Retirer {nick} du salon ? Une nouvelle invitation sera nécessaire pour revenir.",
@@ -5991,7 +6102,51 @@
       "leaveConfirm": "Quitter « {room} » ? Vous ne pourrez revenir qu’avec une nouvelle invitation.",
       "betterHost": "Le ping serait plus bas si {nick} ouvrait ce monde : le ping le plus élevé du salon serait d’environ {worst, number} ms au lieu de {now, number} ms.",
       "openCount": "Ouvert · {online} sur {max}",
-      "playingCount": "{online} sur {max}"
+      "playingCount": "{online} sur {max}",
+      "unban": "Débannir",
+      "unbanConfirm": "Débannir {nick} ? Ce joueur pourra revenir avec une nouvelle invitation.",
+      "customMods": {
+        "title": "Ce monde utilise des mods externes",
+        "hint": "Choisissez une de vos installations de Minecraft {version} contenant les mêmes mods que celle de l’hôte.",
+        "pick": "Installation à lancer",
+        "none": "Vous n’avez pas encore d’installation de Minecraft {version} prête à jouer. Créez-en d’abord une avec les mods de l’hôte."
+      },
+      "handoff": {
+        "title": "Transférer l’hébergement",
+        "intro": "Choisissez le membre du salon qui hébergera ce monde sur son ordinateur.",
+        "memberLabel": "Nouvel hôte",
+        "noMembers": "Invitez d’abord au moins un ami dans le salon.",
+        "details": "Le Launcher créera d’abord une sauvegarde de votre monde, puis enverra les données du monde, les paramètres du serveur et les mods directement au nouvel hôte. Vous deviendrez gestionnaire du salon. Le nouvel hôte devra accepter le contrat de licence utilisateur final (EULA) de Minecraft avant d’ouvrir le monde. Gardez Fenek ouvert jusqu’à la fin du transfert.",
+        "stopFirst": "Le monde est actuellement ouvert. Il sera fermé pour tous les joueurs avant le début du transfert.",
+        "start": "Lancer le transfert",
+        "stopAndStart": "Fermer le monde et transférer",
+        "starting": "Préparation…",
+        "betterAction": "Transférer à {nick}",
+        "sourceTitle": "Transfert de l’hébergement à {nick}",
+        "sourceTitleUnknown": "Transfert de l’hébergement",
+        "targetTitle": "{nick} vous propose de devenir l’hôte",
+        "targetTitleUnknown": "Réception de l’hébergement du monde",
+        "offerMeta": "{size} · {files, plural, one {# fichier} many {# fichiers} other {# fichiers}}",
+        "offerHint": "Acceptez sur cet ordinateur pour télécharger le monde et en devenir l’hôte. Vous devrez accepter le contrat de licence utilisateur final (EULA) de Minecraft avant de l’ouvrir pour la première fois. Gardez Fenek ouvert jusqu’à la fin du transfert.",
+        "phoneOnly": "Ouvrez Fenek sur un ordinateur pour accepter ce monde et l’héberger.",
+        "accept": "Accepter et télécharger",
+        "accepting": "Acceptation…",
+        "decline": "Refuser",
+        "progress": "{done} sur {total} · {files, number} sur {totalFiles, number}",
+        "doneSource": "L’hébergement a été transféré. Vous êtes désormais gestionnaire du salon et votre sauvegarde locale a été conservée.",
+        "doneTarget": "Vous êtes désormais l’hôte de ce monde. Acceptez le contrat de licence utilisateur final (EULA) de Minecraft, puis ouvrez le monde quand vous le souhaitez.",
+        "failed": "Le transfert n’a pas abouti. Le monde est resté chez son propriétaire actuel.",
+        "expired": "La proposition de transfert a expiré avant d’être acceptée.",
+        "phases": {
+          "preparing": "Sauvegarde du monde et préparation du transfert…",
+          "waiting": "En attente de l’acceptation du nouvel hôte sur son ordinateur…",
+          "sending": "Envoi des fichiers du monde…",
+          "receiving": "Téléchargement et vérification des fichiers du monde…",
+          "committing": "Transfert des droits de propriétaire du salon…",
+          "done": "Transfert terminé.",
+          "failed": "Échec du transfert."
+        }
+      }
     },
     "advancements": {
       "title": "Progrès",
@@ -6356,7 +6511,9 @@
         "timelineReview": "Examen par un modérateur",
         "timelineReviewNote": "Généralement sous 24 heures",
         "timelineLive": "Dans le catalogue",
-        "timelineLiveNote": "Les joueurs trouveront le serveur dans le catalogue"
+        "timelineLiveNote": "Les joueurs trouveront le serveur dans le catalogue",
+        "addLang": "Ajouter une langue",
+        "done": "Terminé"
       },
       "mine": {
         "title": "Mes serveurs",
@@ -8801,7 +8958,22 @@
       "signOutMineHint": "Cet appareil permet de récupérer votre compte si vous oubliez votre mot de passe",
       "signOutShared": "Partagé ou scolaire",
       "signOutSharedPhone": "Téléphone d’un autre",
-      "signOutSharedHint": "Cet appareil sera oublié : personne ne pourra l’utiliser pour récupérer votre compte"
+      "signOutSharedHint": "Cet appareil sera oublié : personne ne pourra l’utiliser pour récupérer votre compte",
+      "totp": "Authentification à deux facteurs",
+      "totpOff": "Désactivée",
+      "totpOn": "Activée · {count, plural, one {# code de secours restant} many {# codes de secours restants} other {# codes de secours restants}}",
+      "passkeys": "Clés d’accès",
+      "passkeysNone": "Aucune",
+      "passkeysCount": "{count, plural, one {# clé d’accès} many {# clés d’accès} other {# clés d’accès}}",
+      "google": "Google",
+      "googleOff": "Non associé",
+      "setUp": "Activer",
+      "manage": "Configurer",
+      "connect": "Associer",
+      "discord": "Discord"
+    },
+    "notice": {
+      "dismiss": "Ne plus afficher"
     }
   },
   "errors": {
@@ -9801,6 +9973,32 @@
     "Couldn’t connect the cloud: the sign-in was declined.": "Impossible de connecter le cloud : la connexion au compte a été refusée.",
     "The cloud didn’t finish signing you in.": "Le cloud n’a pas terminé la connexion.",
     "This build of the launcher can’t connect this cloud.": "Cette version du Launcher ne peut pas se connecter à ce cloud.",
-    "Sync doesn’t know this world.": "Ce monde est inconnu de la synchronisation."
+    "Sync doesn’t know this world.": "Ce monde est inconnu de la synchronisation.",
+    "Video languages must be up to 8 unique known language tags.": "Tu peux choisir jusqu’à 8 langues reconnues pour les vidéos, sans doublons.",
+    "A world’s view distance must be between 4 and 16 chunks.": "La distance d’affichage du monde doit être comprise entre 4 et 16 tronçons.",
+    "Choose one of your installations with the host’s mods to join this world.": "Choisissez une de vos installations contenant les mods de l’hôte pour rejoindre ce monde.",
+    "Choose one of your own installations.": "Choisissez une de vos propres installations.",
+    "Finish installing that installation before playing.": "Terminez le téléchargement de cette installation avant de jouer.",
+    "Simulation distance must be between 4 and 12 chunks.": "La distance de simulation doit être comprise entre 4 et 12 tronçons.",
+    "That installation uses a different Minecraft version than the world.": "Cette installation n’utilise pas la même version de Minecraft que le monde.",
+    "A downloaded world file is incomplete.": "Un fichier téléchargé du monde est incomplet.",
+    "A downloaded world file is missing.": "Un fichier téléchargé du monde est manquant.",
+    "Couldn’t connect to the current host. Make sure both launchers are open.": "Impossible de se connecter à l’hôte actuel. Vérifiez que les deux launchers sont ouverts.",
+    "Couldn’t prepare the list of files for handing off the world.": "Impossible de préparer la liste des fichiers pour le transfert du monde.",
+    "Couldn’t save the world files on this computer.": "Impossible d’enregistrer les fichiers du monde sur cet ordinateur.",
+    "Couldn’t save the world.": "Impossible d’enregistrer le monde.",
+    "Host handoff isn’t available on a phone.": "Le transfert de l’hébergement n’est pas disponible sur téléphone.",
+    "Invalid host handoff endpoint.": "Adresse de transfert de l’hébergement invalide.",
+    "Only worlds hosted by the launcher can be handed off.": "Seuls les mondes lancés via le Launcher peuvent être confiés à un autre hébergeur.",
+    "Reading the world folder": "Lecture du dossier du monde",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "La connexion à l’hôte a été interrompue pendant le transfert du monde. Cliquez à nouveau sur « Accepter et télécharger » pour reprendre.",
+    "The current host didn’t recognize this transfer.": "L’hôte actuel n’a pas reconnu ce transfert.",
+    "The current host refused the world handoff.": "L’hôte actuel a refusé le transfert du monde.",
+    "The transferred world files failed verification.": "La vérification de l’intégrité des fichiers du monde transférés a échoué.",
+    "The world handoff contains an invalid file entry.": "Le transfert du monde contient une entrée de fichier non valide.",
+    "The world handoff manifest does not match what the room promised.": "La liste des fichiers du transfert ne correspond pas à celle annoncée par le salon.",
+    "The world handoff size does not match its files.": "La taille du transfert du monde ne correspond pas à celle de ses fichiers.",
+    "The world handoff was cancelled.": "Le transfert du monde a été annulé.",
+    "This world handoff uses an unsupported format.": "Ce transfert de monde utilise un format non pris en charge."
   }
 }

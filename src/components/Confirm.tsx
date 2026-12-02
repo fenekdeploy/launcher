@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { usePhoneBack } from '../app/useBackCloses';
 import { Button } from './Button';
 import styles from './Confirm.module.css';
 
@@ -43,6 +44,14 @@ export function Confirm({
 }) {
   const box = useRef<HTMLDivElement>(null);
   const textId = useId();
+  usePhoneBack(
+    true,
+    () => {
+      if (pending) return false;
+      onNo();
+    },
+    'popup',
+  );
   useEffect(() => {
     box.current?.focus();
   }, []);

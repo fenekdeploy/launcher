@@ -825,6 +825,32 @@ describe('CrashHelp', () => {
     setLanguage('en');
   });
 
+  it('explains a desktop Linux native library in a mod on Android', async () => {
+    for (const [tag, expected] of [
+      ['en', 'not compatible with Android'],
+      ['ru', 'несовместим с Android'],
+    ] as const) {
+      setLanguage(tag === 'en' ? 'en' : await loadLanguage(tag));
+      const text = crashText({
+        kind: 'mod_failed_to_load',
+        details: {
+          area: 'android_native',
+          modId: 'sable',
+          module: 'sable_rapier_aarch64_linux.so',
+          library: 'libm.so.6',
+        },
+      });
+      expect(text.title.toLowerCase(), tag).toContain(
+        tag === 'en' ? 'android' : expected.toLowerCase(),
+      );
+      expect(text.cause, tag).toContain('sable');
+      expect(text.cause, tag).toContain('sable_rapier_aarch64_linux.so');
+      expect(text.cause, tag).toContain('libm.so.6');
+      expect(text.fix, tag).not.toMatch(/\{|\bnone\b/);
+    }
+    setLanguage('en');
+  });
+
   it('has a sentence for every cause in every language, with or without details', async () => {
     for (const tag of ['en', 'ru', 'ar']) {
       setLanguage(tag === 'en' ? 'en' : await loadLanguage(tag));

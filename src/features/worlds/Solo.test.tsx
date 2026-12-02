@@ -156,7 +156,7 @@ describe('SoloBand', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('names the mods friends could not install and invites no one', async () => {
+  it('names the mods friends could not install and allows opening anyway', async () => {
     const calls = answer();
     render(
       <SoloBand
@@ -165,7 +165,7 @@ describe('SoloBand', () => {
       />,
     );
     expect(
-      screen.getByRole('region', { name: "Friends can't install these mods" }),
+      screen.getByRole('region', { name: 'Friends can’t install these mods automatically' }),
     ).toBeInTheDocument();
     expect(screen.getByText('my-private-tweaks-1.4.jar')).toBeInTheDocument();
     expect(screen.getByText('shaderfix-beta.jar')).toBeInTheDocument();
@@ -177,6 +177,29 @@ describe('SoloBand', () => {
       };
       expect(request.payload).toEqual({ instanceId: instance.id, folder: 'mods' });
     });
+    // Opening anyway sends manualMods: true to worlds_solo_open.
+    fireEvent.click(screen.getByRole('button', { name: 'Open anyway' }));
+    expect(await screen.findByRole('dialog', { name: 'Invite to the world' })).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'Invite Guest_One' }));
+    await waitFor(() => {
+      expect(called(calls, 'worlds_solo_open')[0]?.args).toEqual({ manualMods: true });
+    });
+  });
+
+  it('hard-blocks harmful mods without an Open anyway option', () => {
+    answer();
+    render(
+      <SoloBand
+        state={withSolo({ harmfulMods: ['bad-mod.jar'], notInCatalog: ['other.jar'] })}
+        instances={[instance]}
+      />,
+    );
+    expect(
+      screen.getByRole('region', { name: 'These mods are blocked as harmful' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('bad-mod.jar')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Open anyway' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Invite friends' })).toBeNull();
   });
 
   it('keeps an open world open even if its mods are named', () => {

@@ -190,9 +190,13 @@ export function DownloadManager({
     setOpen(false);
     buttonRef.current?.focus();
   };
-  useBackCloses(open && sheet, () => {
-    setOpen(false);
-  });
+  useBackCloses(
+    open && sheet,
+    () => {
+      setOpen(false);
+    },
+    'overlay',
+  );
   const stop = (id: string) => {
     if (!cancel.pending) void cancel.run(id);
   };
