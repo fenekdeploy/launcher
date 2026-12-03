@@ -271,3 +271,34 @@ pub fn opened() -> Option<Result<PathBuf, FileProblem>> {
         Err(FileProblem::Failed)
     })
 }
+
+/// Outcome of asking Android to open an exposed game or world folder via SAF.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FolderOpenStatus {
+    /// Android's file manager opened the folder directly.
+    Opened,
+    /// The SAF DocumentsProvider is active, but the device's firmware refused to
+    /// launch the file manager directly: the UI should show the guided fallback sheet.
+    Fallback,
+}
+
+/// Opens an exposed game or world folder in Android's file manager through
+/// `LauncherDocumentsProvider`.
+pub fn open_folder(path: &Path) -> Result<FolderOpenStatus, FileProblem> {
+    #[derive(Deserialize)]
+    struct OpenFolderAnswer {
+        #[serde(default)]
+        status: Option<String>,
+    }
+    let answer: OpenFolderAnswer = files()?
+        .run_mobile_plugin(
+            "openFolder",
+            serde_json::json!({ "path": path.to_string_lossy() }),
+        )
+        .map_err(|_| FileProblem::Failed)?;
+    match answer.status.as_deref() {
+        Some("opened") => Ok(FolderOpenStatus::Opened),
+        Some("fallback") => Ok(FolderOpenStatus::Fallback),
+        _ => Err(FileProblem::Failed),
+    }
+}

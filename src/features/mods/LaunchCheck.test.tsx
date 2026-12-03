@@ -175,6 +175,32 @@ describe('the check before a launch', () => {
     expect(launches).toHaveLength(1);
   });
 
+  it('warns on desktop when a mod only ships native libraries for another OS or architecture', async () => {
+    const { launches } = setup([
+      {
+        ...problem,
+        kind: 'other_platform',
+        titles: ['Physics Mod'],
+        id: '',
+        versions: ['macos-x64'],
+      },
+    ]);
+    let started: Promise<unknown> = Promise.resolve();
+    act(() => {
+      started = ipc.launchGame(INSTANCE, 'mac');
+    });
+    const dialog = await screen.findByRole('dialog', { name: 'The game may not start' });
+    expect(strip(dialog.textContent)).toContain(
+      'Physics Mod only includes native libraries for macOS (Intel), so it may not start on this computer.',
+    );
+    expect(within(dialog).queryByRole('button', { name: /^Install/ })).toBeNull();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Start anyway' }));
+    await act(async () => {
+      await started;
+    });
+    expect(launches).toHaveLength(1);
+  });
+
   it('puts in from the catalog what is missing, then plays', async () => {
     const { launches, asked } = setup(
       [

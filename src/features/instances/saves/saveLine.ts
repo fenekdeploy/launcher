@@ -36,6 +36,8 @@ export function syncText(sync: SaveSync | null): string | null {
   switch (sync.state) {
     case 'copy':
       return sync.device === null ? t.sync.copyElsewhere : t.sync.copy({ device: sync.device });
+    case 'openElsewhere':
+      return sync.device === null ? t.sync.openElsewhere : t.sync.open({ device: sync.device });
     default:
       return t.sync[sync.state];
   }

@@ -247,8 +247,8 @@ struct RunSettings {
     compat: crate::compat::Record,
     /// The game's resolution on a phone, percent of each side.
     phone_resolution: u8,
-    /// Zink on an Adreno phone, as the player picked it (stage 8).
-    zink: bool,
+    /// Built-in OpenGL renderer choice on a phone (includes Zink on eligible Adreno phones).
+    phone_renderer: super::phone::PhoneRendererChoice,
     /// The window at fewer pixels: without a Mac's Retina or Windows' scale
     /// (`crate::retina::in_launch`).
     retina_off: bool,
@@ -1361,7 +1361,7 @@ impl LaunchService {
                         instance.phone_resolution,
                         state.physical_mib(),
                     ),
-                    zink: instance.zink,
+                    phone_renderer: instance.effective_phone_renderer(),
                     retina_off: crate::retina::in_launch(&instance),
                     jar_mods: instance.jar_mods.clone(),
                     sandbox: instance.sandbox,
@@ -1575,7 +1575,7 @@ impl LaunchService {
             probe_world,
             compat,
             phone_resolution,
-            zink,
+            phone_renderer,
             retina_off,
             jar_mods,
             sandbox,
@@ -2141,14 +2141,22 @@ impl LaunchService {
                     error.kind()
                 ));
             }
+            if phone_renderer == super::phone::PhoneRendererChoice::Gl4es && plan.runtime.major > 21
+            {
+                console.warn(
+                    "GL4ES is not supported on Java 22+ (Minecraft 26.2+): using the automatic renderer",
+                );
+            }
+            let base_renderer = super::phone::Renderer::resolve(
+                phone_renderer,
+                plan.runtime.major,
+                plan.loader.as_ref().map(|loader| loader.kind),
+            );
             let (mut launch, left_out) = super::phone::prepare_with(
                 &compiled,
                 &run_dir,
                 &super::phone::lwjgl_paths(&plan.libraries),
-                super::phone::Renderer::for_game(
-                    plan.runtime.major,
-                    plan.loader.as_ref().map(|loader| loader.kind),
-                ),
+                base_renderer,
                 skins.agent.as_deref(),
                 closed_servers.as_ref().map(|(option, _)| option.as_str()),
             )?;
@@ -2187,7 +2195,7 @@ impl LaunchService {
             );
             // Zink (stage 8): our Mesa, checked file by file before every game and
             // downloaded the first time; without it the game draws as it would.
-            if zink {
+            if phone_renderer == super::phone::PhoneRendererChoice::Zink {
                 let list = crate::phone_mesa::list();
                 match crate::phone_mesa::offered(&list, launch.java, this_phone) {
                     Ok(build) => {
@@ -2212,7 +2220,7 @@ impl LaunchService {
             }
             // After zink: the facts line says how the game draws.
             if let Some(version) = version {
-                launch.facts = super::phone::start_facts(&version, &launch);
+                launch.facts = super::phone::start_facts(&version, &launch, phone_renderer);
             }
             if !left_out.is_empty() {
                 console.warn(format!(

@@ -259,7 +259,10 @@ describe('friends corner', () => {
     await waitFor(() => {
       expect(within(history).getByText(HOSTILE)).toBeVisible();
     });
-    expect(document.querySelector('img')).toBeNull();
+    expect(document.querySelector('img[src="x"], img[onerror]')).toBeNull();
+    for (const img of document.querySelectorAll('img')) {
+      expect(img.getAttribute('src')).toMatch(/^\/emotes\/[a-z0-9_]+\.webp$/);
+    }
     expect(document.querySelector('script')).toBeNull();
     expect(within(history).getByText(HOSTILE)).toHaveAttribute('dir', 'auto');
     // Seen on screen: read up to the newest message.
@@ -1872,6 +1875,76 @@ describe('friends corner', () => {
         'true',
       );
       expect(await within(panel).findByText('Kostya_PvP')).toBeVisible();
+    });
+  });
+
+  describe('reactions and Fenek stickers', () => {
+    it('sends a Fenek sticker, double-clicks to heart, and renders live reaction events', async () => {
+      const { calls } = setup(signedIn(), {
+        friends_messages: () => [
+          {
+            ...message(1, ALEX.id, 'Ready to mine?'),
+            reactions: [{ emoji: '🔥', users: [ALEX.id] }],
+          },
+          { ...message(2, ME.id, 'fenek_hi'), kind: 'emote' },
+        ],
+        friends_send_emote: (args) => {
+          const { emote } = args as { room: string; emote: string };
+          return { ...message(3, ME.id, emote), kind: 'emote' };
+        },
+        friends_react: () => true,
+      });
+
+      await screen.findByRole('button', { name: /Friends and chats/ });
+      act(() => {
+        showChat(ROOM);
+      });
+      const panel = await screen.findByRole('region', { name: 'Friends and chats' });
+      const msgText = await within(panel).findByText('Ready to mine?');
+      expect(msgText).toBeVisible();
+
+      // Existing Fenek sticker renders its bundled WebP image.
+      const stickerImg = panel.querySelector('img[src="/emotes/fenek_hi.webp"]');
+      expect(stickerImg).not.toBeNull();
+
+      // Double-click message toggles quick heart ❤️.
+      fireEvent.doubleClick(msgText);
+      await waitFor(() => {
+        expect(
+          calls.some(
+            (c) =>
+              c.cmd === 'friends_react' &&
+              (c.args as { message: number; emoji: string }).message === 1 &&
+              (c.args as { message: number; emoji: string }).emoji === '❤️',
+          ),
+        ).toBe(true);
+      });
+
+      // Live WebSocket reaction event from Alex adds a diamond reaction chip.
+      await act(async () => {
+        await emit('friends://reaction', {
+          room: ROOM,
+          message: 1,
+          account: ALEX.id,
+          emoji: '💎',
+          added: true,
+        });
+      });
+      expect(await within(panel).findByRole('button', { name: /💎/ })).toBeVisible();
+
+      // Open Emoji and stickers picker and send a Fenek sticker.
+      fireEvent.click(within(panel).getByRole('button', { name: 'Emoji and stickers' }));
+      const stickerBtn = await within(panel).findByRole('button', { name: 'fenek hi' });
+      fireEvent.click(stickerBtn);
+      await waitFor(() => {
+        expect(
+          calls.some(
+            (c) =>
+              c.cmd === 'friends_send_emote' &&
+              (c.args as { room: string; emote: string }).emote === 'fenek_hi',
+          ),
+        ).toBe(true);
+      });
     });
   });
 });

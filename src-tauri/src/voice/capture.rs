@@ -14,6 +14,19 @@ const HANGOVER: u32 = 20;
 /// The quietest level reported, in dBFS.
 pub const FLOOR_DB: f32 = -90.0;
 
+/// Target RMS level for automatic gain control (~-16.5 dBFS, matching typical VoIP speech).
+const AGC_TARGET_RMS: f32 = 0.15;
+/// Minimum frame RMS (~-55 dBFS) required before AGC updates its gain estimate.
+const AGC_FLOOR_RMS: f32 = 0.0018;
+/// Minimum RNNoise speech probability required before AGC updates its gain when denoising is on.
+const AGC_VAD_MIN: f32 = 0.35;
+/// AGC gain bounds: −12 dB to +12 dB.
+const AGC_MIN_GAIN: f32 = 0.25;
+const AGC_MAX_GAIN: f32 = 4.0;
+/// Smoothing factors per 10 ms half-frame: fast attenuation on shouts, gentle lift on quiet mics.
+const AGC_ALPHA_DOWN: f32 = 0.35;
+const AGC_ALPHA_UP: f32 = 0.03;
+
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize, Default,
 )]
@@ -34,6 +47,8 @@ pub struct Shaping {
     /// For [`Activation::Voice`], in dBFS (−80 to 0).
     pub threshold_db: f32,
     pub noise_suppression: bool,
+    /// Automatic gain control: levels quiet and loud microphones toward a consistent volume.
+    pub auto_gain: bool,
     /// The microphone's volume, 0 to 2.
     pub gain: f32,
 }
@@ -44,8 +59,46 @@ impl Default for Shaping {
             activation: Activation::Voice,
             threshold_db: -50.0,
             noise_suppression: true,
+            auto_gain: true,
             gain: 1.0,
         }
+    }
+}
+
+/// Speech-gated automatic gain controller operating on 10 ms frames.
+struct AutoGain {
+    gain: f32,
+}
+
+impl Default for AutoGain {
+    fn default() -> Self {
+        Self { gain: 1.0 }
+    }
+}
+
+impl AutoGain {
+    fn reset(&mut self) {
+        self.gain = 1.0;
+    }
+
+    fn process(&mut self, samples: &mut [f32], speech_likely: bool) {
+        if samples.is_empty() {
+            return;
+        }
+        let rms = (samples.iter().map(|s| s * s).sum::<f32>() / samples.len() as f32).sqrt();
+        if speech_likely && rms >= AGC_FLOOR_RMS {
+            let desired = (AGC_TARGET_RMS / rms).clamp(AGC_MIN_GAIN, AGC_MAX_GAIN);
+            let alpha = if desired < self.gain {
+                AGC_ALPHA_DOWN
+            } else {
+                AGC_ALPHA_UP
+            };
+            self.gain += (desired - self.gain) * alpha;
+        }
+        for sample in samples.iter_mut() {
+            *sample *= self.gain;
+        }
+        super::mix::limit(samples);
     }
 }
 
@@ -61,6 +114,7 @@ pub struct Out {
 pub struct Capture {
     shaping: Shaping,
     denoise: Box<nnnoiseless::DenoiseState<'static>>,
+    agc: AutoGain,
     pending: Vec<f32>,
     frame: Vec<f32>,
     /// Frames left of the hangover.
@@ -82,6 +136,7 @@ impl Capture {
         Self {
             shaping,
             denoise: nnnoiseless::DenoiseState::new(),
+            agc: AutoGain::default(),
             pending: Vec::with_capacity(HALF * 2),
             frame: Vec::with_capacity(FRAME),
             open_for: 0,
@@ -90,6 +145,9 @@ impl Capture {
     }
 
     pub fn set_shaping(&mut self, shaping: Shaping) {
+        if !shaping.auto_gain && self.shaping.auto_gain {
+            self.agc.reset();
+        }
         self.shaping = shaping;
     }
 
@@ -108,15 +166,21 @@ impl Capture {
             if self.pending.len() < HALF {
                 continue;
             }
-            let half: Vec<f32> = if self.shaping.noise_suppression {
-                // RNNoise counts in 16-bit steps.
+            let (mut half, speech_likely): (Vec<f32>, bool) = if self.shaping.noise_suppression {
+                // RNNoise counts in 16-bit steps and returns speech probability (0..=1).
                 let scaled: Vec<f32> = self.pending.iter().map(|s| s * 32767.0).collect();
                 let mut out = [0.0; HALF];
-                self.denoise.process_frame(&mut out, &scaled);
-                out.iter().map(|s| (s / 32767.0).clamp(-1.0, 1.0)).collect()
+                let vad = self.denoise.process_frame(&mut out, &scaled);
+                (
+                    out.iter().map(|s| (s / 32767.0).clamp(-1.0, 1.0)).collect(),
+                    vad >= AGC_VAD_MIN,
+                )
             } else {
-                self.pending.clone()
+                (self.pending.clone(), true)
             };
+            if self.shaping.auto_gain {
+                self.agc.process(&mut half, speech_likely);
+            }
             self.pending.clear();
             self.frame.extend(half);
             if self.frame.len() == FRAME {
@@ -222,6 +286,84 @@ mod tests {
             frames
                 .iter()
                 .all(|f| f.pcm.as_ref().unwrap().iter().all(|s| s.is_finite()))
+        );
+    }
+
+    #[test]
+    fn auto_gain_levels_quiet_and_loud_speech_without_clipping() {
+        let base = voice(FRAME * 60);
+        // Quiet microphone (~-36 dBFS).
+        let quiet: Vec<f32> = base.iter().map(|s| s * 0.08).collect();
+        let raw_quiet = Capture::new(Shaping {
+            activation: Activation::Always,
+            noise_suppression: false,
+            auto_gain: false,
+            ..Shaping::default()
+        })
+        .push(&quiet);
+        let agc_quiet = Capture::new(Shaping {
+            activation: Activation::Always,
+            noise_suppression: false,
+            auto_gain: true,
+            ..Shaping::default()
+        })
+        .push(&quiet);
+        let tail = |frames: &[Out]| frames[40..].iter().map(|f| f.level_db).sum::<f32>() / 20.0;
+        assert!(
+            tail(&agc_quiet) > tail(&raw_quiet) + 6.0,
+            "quiet speech lifted: agc={} raw={}",
+            tail(&agc_quiet),
+            tail(&raw_quiet)
+        );
+
+        // Loud microphone (near full scale).
+        let loud: Vec<f32> = base.iter().map(|s| (s * 3.0).clamp(-1.0, 1.0)).collect();
+        let raw_loud = Capture::new(Shaping {
+            activation: Activation::Always,
+            noise_suppression: false,
+            auto_gain: false,
+            ..Shaping::default()
+        })
+        .push(&loud);
+        let agc_loud = Capture::new(Shaping {
+            activation: Activation::Always,
+            noise_suppression: false,
+            auto_gain: true,
+            ..Shaping::default()
+        })
+        .push(&loud);
+        assert!(
+            tail(&agc_loud) < tail(&raw_loud) - 4.0,
+            "loud speech attenuated: agc={} raw={}",
+            tail(&agc_loud),
+            tail(&raw_loud)
+        );
+        assert!(
+            agc_loud
+                .iter()
+                .all(|f| f.pcm.as_ref().unwrap().iter().all(|s| s.abs() <= 1.0))
+        );
+    }
+
+    #[test]
+    fn auto_gain_does_not_boost_steady_background_noise() {
+        let mut seed = 13_u32;
+        let mut hiss = || {
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            ((seed >> 8) as f32 / (1 << 24) as f32 - 0.5) * 0.004
+        };
+        let noise: Vec<f32> = (0..FRAME * 80).map(|_| hiss()).collect();
+        let mut capture = Capture::new(Shaping {
+            activation: Activation::Always,
+            noise_suppression: true,
+            auto_gain: true,
+            ..Shaping::default()
+        });
+        let _ = capture.push(&noise);
+        assert!(
+            capture.agc.gain <= 1.05,
+            "AGC must not pump background noise, gain={}",
+            capture.agc.gain
         );
     }
 }

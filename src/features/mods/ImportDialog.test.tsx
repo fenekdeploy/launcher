@@ -130,9 +130,9 @@ describe('ImportDialog', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Choose a folder…' }));
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Choose a zip…' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Choose a zip or .mrpack…' })).toBeEnabled();
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Choose a zip…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a zip or .mrpack…' }));
     expect(
       await screen.findByText(/We couldn’t tell which Minecraft version this is\./),
     ).toBeVisible();
@@ -164,7 +164,7 @@ describe('ImportDialog', () => {
 
   it('reads the folder dropped on its field, through the core', async () => {
     const { calls } = setup();
-    expect(screen.getByText('Drag a folder or zip here')).toBeVisible();
+    expect(screen.getByText('Drag a folder, zip or .mrpack here')).toBeVisible();
     for (const source of ['Prism Launcher', 'HMCL', 'Lunar Client', 'Game folder/mods']) {
       expect(screen.getByText(source)).toBeVisible();
     }
@@ -175,7 +175,7 @@ describe('ImportDialog', () => {
       'title',
       'MultiMC, ATLauncher, GDLauncher, PCL, Feather Client, LabyMod, Badlion Client',
     );
-    const field = screen.getByText('Drag a folder or zip here').parentElement;
+    const field = screen.getByText('Drag a folder, zip or .mrpack here').parentElement;
     if (field === null) throw new Error('no drop field');
     await dropOn(field, { items: 1, folders: 1, zips: 0 }, { hold: true });
     expect(field).toHaveAttribute('data-over', 'true');
@@ -187,20 +187,66 @@ describe('ImportDialog', () => {
     expect(named('mods_import_pick', calls)).toHaveLength(0);
   });
 
+  it('imports a dropped .mrpack and shows the downloading phase', async () => {
+    let finish: (report: unknown) => void = () => undefined;
+    const { instance } = setup({
+      mods_import_dropped: () => ({
+        found: [
+          {
+            ...found,
+            format: 'mrpack',
+            name: 'Cozy Pack',
+            game: '1.21.1',
+            loader: 'fabric',
+            guessed: false,
+          },
+        ],
+        skipped: 0,
+      }),
+      mods_import_apply: () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    });
+    const field = screen.getByText('Drag a folder, zip or .mrpack here').parentElement;
+    if (field === null) throw new Error('no drop field');
+    await dropOn(field, { items: 1, folders: 0, zips: 1 });
+    expect(await screen.findByText('Modrinth modpack (.mrpack)')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Create installation' }));
+    await waitFor(async () => {
+      await act(async () => {
+        await emit('mods://progress', {
+          instanceId: instance.id,
+          phase: 'downloading',
+          files: 1,
+          totalFiles: 4,
+          bytes: 512,
+          totalBytes: 2048,
+        });
+      });
+      expect(screen.getByText('Downloading mods')).toBeVisible();
+    });
+    await act(async () => {
+      finish({ files: 4, kept: 0, leftOut: 0, turnedOff: 0 });
+      await Promise.resolve();
+    });
+    expect(await screen.findByText(/4 files copied/)).toBeVisible();
+  });
+
   it('says what it takes when more is dropped, as the core refuses it', async () => {
     const { calls } = setup({
       mods_import_dropped: () => {
         // The Rust core rejects with a plain error envelope, not an Error instance.
         // eslint-disable-next-line @typescript-eslint/only-throw-error
-        throw { code: 'INVALID_INPUT', message: 'Drag in one folder or one zip.' };
+        throw { code: 'INVALID_INPUT', message: 'Drag in just one folder, zip or .mrpack.' };
       },
     });
-    const field = screen.getByText('Drag a folder or zip here').parentElement;
+    const field = screen.getByText('Drag a folder, zip or .mrpack here').parentElement;
     if (field === null) throw new Error('no drop field');
     await dropOn(field, { items: 2, folders: 1, zips: 1 }, { hold: true });
-    expect(screen.getByText('Drop just one folder or one zip')).toBeVisible();
+    expect(screen.getByText('Drop just one folder, zip or .mrpack')).toBeVisible();
     await dropOn(field, { items: 2, folders: 1, zips: 1 });
-    expect(await screen.findByText('Drag in one folder or one zip.')).toBeVisible();
+    expect(await screen.findByText('Drag in just one folder, zip or .mrpack.')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Choose a folder…' })).toBeVisible();
     expect(named('mods_import_create', calls)).toHaveLength(0);
   });
@@ -301,7 +347,7 @@ describe('ImportDialog', () => {
     expect(names.map((box) => (box as HTMLInputElement).checked)).toEqual([true, true, false]);
     expect(screen.getByText('Already here')).toBeVisible();
     expect(screen.getByText('2 of 3')).toBeVisible();
-    const bring = screen.getByRole('button', { name: 'Bring in 2 builds' });
+    const bring = screen.getByRole('button', { name: 'Import 2 modpacks' });
     expect(bring).toBeDisabled();
     expect(screen.getByText('Choose a version for the ticked modpacks.')).toBeVisible();
     await screen.findByRole('option', { name: '1.21.1' });
@@ -363,7 +409,7 @@ describe('ImportDialog', () => {
       },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Choose a folder…' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Bring in 2 builds' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Import 2 modpacks' }));
     expect(await screen.findByText('1 modpack of 2 imported')).toBeVisible();
     expect(screen.getByText(/Not enough space on the disk/)).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
@@ -529,7 +575,7 @@ describe('ImportDialog', () => {
     expect(boxes.map((box) => box.checked)).toEqual([true, true, false]);
     expect(screen.getByText(/There isn’t enough space for every modpack,/)).toBeVisible();
     expect(screen.getByText(/Needs .*, .* free on your phone/)).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Bring in 2 builds' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Import 2 modpacks' })).toBeEnabled();
     agent.mockRestore();
   });
 });

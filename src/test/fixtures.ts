@@ -182,10 +182,13 @@ export function snapshotFixture(overrides: Partial<AppSnapshot> = {}): AppSnapsh
         activation: 'voice',
         thresholdDb: -50,
         noiseSuppression: true,
+        autoGain: true,
         inputVolume: 100,
         outputVolume: 100,
         relayOnly: false,
         pushKey: null,
+        muteKey: null,
+        deafenKey: null,
       },
       appearance: {
         palette: 'verstak',

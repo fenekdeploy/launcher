@@ -591,7 +591,9 @@
           "friends": "A barátok és a csevegés nem működik. Nálunk van a hiba, nem nálad",
           "worlds": "A közös világok nem működnek. Nálunk van a hiba, nem nálad",
           "mods": "A modkatalógus nem működik. Nálunk van a hiba, nem nálad",
-          "skins": "A kinézetek nem működnek. Nálunk van a hiba, nem nálad"
+          "skins": "A kinézetek nem működnek. Nálunk van a hiba, nem nálad",
+          "oauth": "A Fenek-fiókba való bejelentkezés nem működik. Nálunk van a hiba, nem nálad",
+          "updates": "A Launcher frissítései és a letöltési tükörszerver nem működnek. Nálunk van a hiba, nem nálad"
         },
         "meaning": {
           "microsoft": "Egyelőre nem tudsz bejelentkezni vagy kinézetet váltani.",
@@ -600,7 +602,9 @@
           "friends": "A Launcher többi része továbbra is működik.",
           "worlds": "Az egyjátékos mód továbbra is működik.",
           "mods": "A telepített modok továbbra is működnek.",
-          "skins": "A játék működik, a kinézetek később jelennek meg."
+          "skins": "A játék működik, a kinézetek később jelennek meg.",
+          "oauth": "Egyelőre nem tudsz bejelentkezni a Fenek-fiókodba. A telepített játékokat továbbra is elindíthatod.",
+          "updates": "A frissítések és a tükörszerveres letöltések egyelőre nem érhetők el. A telepített játékok továbbra is működnek."
         },
         "name": {
           "microsoft": "Microsoft-bejelentkezés",
@@ -609,7 +613,9 @@
           "friends": "Barátok és csevegés",
           "worlds": "Közös világok",
           "mods": "Modkatalógus",
-          "skins": "Kinézetek"
+          "skins": "Kinézetek",
+          "oauth": "Fenek-fiók",
+          "updates": "Frissítések és tükörszerver"
         },
         "severalTitle": "Most több szolgáltatás sem működik",
         "severalLine": "Nem nálad van a hiba: a szerverünk is ezt tapasztalja.",
@@ -1779,7 +1785,17 @@
             "bad": "Ez nem kinézet. Egy 64, 128 vagy 256 pixel széles négyzetes kép kell, vagy egy legfeljebb 32 ilyen képkockából álló képsáv."
           },
           "zoom": "Nagyítás",
-          "more": "Több"
+          "more": "Több",
+          "paint": "Mit festesz?",
+          "glow": {
+            "title": "Világítás",
+            "level": "Fényerő",
+            "levelN": "Fényerő: {n}",
+            "hint": "A világító pixelek sötétben is látszanak, akárcsak a pók szeme. A ceruzával 1 és 15 között állíthatod be, milyen erősen világítson egy pixel, a radírral pedig kikapcsolhatod a világítását. A pixel színe közben nem változik. A világítást azok a játékosok látják, akik használják a Launcher modját. Az itt látható figura az éjszakai kinézetedet mutatja.",
+            "count": "{n, plural, one {# pixel világít} other {# pixel világít}}",
+            "none": "Még semmi sem világít.",
+            "clear": "Mind kikapcsolása"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "küldésre vár",
           "hereOnly": "csak ezen az eszközön",
           "copy": "másolat erről: {device}",
-          "copyElsewhere": "másolat másik eszközről"
+          "copyElsewhere": "másolat másik eszközről",
+          "open": "megnyitva ezen: {device}",
+          "openElsewhere": "megnyitva másik eszközön",
+          "openNotice": "Az egyik világ most egy másik eszközön van megnyitva. Ha itt is megnyitod, mindkét példány megmarad."
         },
         "syncOff": "A(z) „{name}” csak ezen az eszközön marad meg. A felhőben lévő másolata továbbra is megmarad.",
         "syncOn": "A(z) „{name}” újra szinkronizálódik."
@@ -2552,7 +2571,14 @@
         "resourcepacks": "Forráscsomagok mappája",
         "shaderpacks": "Shaderek mappája",
         "logs": "Naplók mappája"
-      }
+      },
+      "phoneRenderer": "OpenGL-megjelenítő",
+      "phoneRendererAuto": "Automatikus",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "Az Automatikus beállítás az 1.17-es és újabb verziókhoz MobileGlues-t, az 1.16-os és régebbi modcsomagokhoz GL4ES-t választ. Csak akkor módosítsd, ha a játékban vagy egy modban megjelenítési hibákat tapasztalsz.",
+      "phoneRendererWarnGl4es": "A GL4ES csak az OpenGL 2.1-et támogatja — a Minecraft 1.17-es és újabb verzióihoz általában MobileGlues kell (vagy az Automatikus beállítás).",
+      "phoneRendererWarnMobileglues": "A MobileGlues nem támogatja az OpenGL 2.1 rögzített funkcióit — a Minecraft 1.16-os és régebbi verzióiban emiatt üres maradhat a képernyő. Használd a GL4ES-t (vagy az Automatikus beállítást)."
     },
     "memory": {
       "recommended": "Ajánlott: {mib, number, ::group-off} MiB. Ehhez: {reason}.",
@@ -2971,6 +2997,21 @@
         "title": "Egy mod nem kompatibilis az Androiddal",
         "cause": "{modId, select, none {Egy mod} other {A(z) {modId} mod}} egy asztali Linuxhoz készült programkönyvtárat próbált betölteni ({module}, amelyhez a(z) {library} szükséges), de ez Androidon nem érhető el.",
         "fix": "Kapcsolja ki vagy távolítsa el ezt a modot — az Android támogatását csak a mod készítője tudja hozzáadni."
+      },
+      "phoneModAlign": {
+        "title": "Egy mod nem kompatibilis a 16 KB-os lapokat használó Android-eszközökkel",
+        "cause": "{modId, select, none {Egy mod} other {A(z) {modId} mod}} 4 KB-os igazítással készült könyvtárat ({module}) tartalmaz, amelyet az Android 15-öt vagy újabbat futtató, 16 KB-os lapokat használó eszközök nem tudnak betölteni.",
+        "fix": "Kapcsolja ki vagy távolítsa el ezt a modot, vagy keressen egy újabb, Android 15-öt és újabb rendszereket támogató verziót."
+      },
+      "macModArch": {
+        "title": "Egy mod más Mac-processzorhoz készült",
+        "cause": "{modId, select, none {Egy mod} other {A(z) {modId} mod}} megpróbált betölteni egy {have} architektúrához készült programkönyvtárat ({module}), de ehhez a Machez {need} szükséges.",
+        "fix": "Kapcsold ki ezt a modot, vagy válassz a Maced processzorához készült verziót."
+      },
+      "platformModNative": {
+        "title": "Egy mod natív könyvtára nem kompatibilis a rendszerrel",
+        "cause": "{modId, select, none {Egy mod} other {A(z) {modId} mod}} olyan natív könyvtárat ({module}) próbált betölteni, amely nem kompatibilis az operációs rendszerével vagy a processzorával.",
+        "fix": "Kapcsolja ki vagy távolítsa el ezt a modot, vagy válasszon a rendszerével kompatibilis verziót."
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux számítógépen"
+          "linux": "Linux számítógépen",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "Ez a verzió csak számítógéphez tartalmaz programkönyvtárakat, ezért ezen a telefonon nem indul el.",
         "graphicsPhone": "{pc}, telefonon: {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan-megjelenítő",
           "desktop_gui": "számítógépes ablakok"
-        }
+        },
+        "platformFact": "Rendszerek",
+        "otherPlatform": "Más rendszerek",
+        "otherPlatformFact": "Lehet, hogy itt nem indul el: csak ezekhez a rendszerekhez tartalmaz natív könyvtárakat: {platforms}.",
+        "otherPlatformHere": "Ez a verzió csak ezekhez a rendszerekhez tartalmaz natív könyvtárakat: {platforms}. Lehet, hogy ezen a gépen nem indul el. Ettől még megpróbálhatod telepíteni, vagy választhatsz másik verziót.",
+        "osIncompatible": "Nem ehhez a rendszerhez",
+        "osIncompatibleFact": "Az operációs rendszereddel nem kompatibilisként van megjelölve.",
+        "osIncompatibleHere": "Ez a mod az operációs rendszereddel nem kompatibilisként van megjelölve, ezért lehet, hogy itt nem indul el."
       },
       "add": {
         "title": "{title} hozzáadása: {name}",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} csak ezekhez tartalmaz programkönyvtárakat: {platforms}, így a mod telefonon nem indul el."
+        "pcOnly": "{title} csak ezekhez tartalmaz programkönyvtárakat: {platforms}, így a mod telefonon nem indul el.",
+        "otherPlatform": "{title} csak ezekhez tartalmaz natív programkönyvtárakat: {platforms}, így lehet, hogy a mod ezen a számítógépen nem indul el."
       },
       "launchCheck": {
         "title": "Lehet, hogy a játék nem indul el",
@@ -4690,17 +4749,17 @@
         "stepChoose": "Kiválasztás",
         "stepReview": "Ellenőrzés",
         "stepCopy": "Másolás",
-        "dropHere": "Húzz ide egy mappát vagy zipet",
+        "dropHere": "Húzz ide egy mappát, zipet vagy .mrpack fájlt",
         "dropOr": "vagy",
         "dropRelease": "Engedd el a tartalom megtekintéséhez",
-        "dropOne": "Csak egy mappát vagy egy zipet húzz ide",
+        "dropOne": "Csak egy mappát, zipet vagy .mrpack fájlt húzz ide",
         "fits": "Támogatott:",
         "gameFolder": "Játékmappa/mods",
         "fitsMore": "további {count}",
         "untouched": "Az eredeti fájlok nem változnak: minden egy új Telepítésbe másolódik.",
-        "pickZip": "Zip kiválasztása…",
+        "pickZip": "Zip vagy .mrpack kiválasztása…",
         "pickFolder": "Mappa kiválasztása…",
-        "pickZipTitle": "Exportált Telepítés kiválasztása (zip)",
+        "pickZipTitle": "Exportált Telepítés kiválasztása (zip vagy .mrpack)",
         "pickFolderTitle": "Telepítés vagy Modok mappájának kiválasztása",
         "reading": "Tartalom ellenőrzése…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "Badlion Client-játékmappa",
           "zalith": "Zalith Launcher-modcsomag",
           "fcl": "Fold Craft Launcher-modcsomag",
-          "folder": "Modok mappája"
+          "folder": "Modok mappája",
+          "mrpack": "Modrinth-modcsomag (.mrpack)"
         },
         "mods": "{count, plural, one {# Mod} other {# Mod}}",
         "files": "{count, plural, one {# fájl} other {# fájl}}",
@@ -4831,7 +4891,8 @@
           "free": "Szükséges: {need}, szabad a telefonon: {free}",
           "short": "Nem fér el az összes Modcsomag. Azokat jelöltük ki, amelyek elférnek.",
           "zone": "Válassz mappát vagy zipet"
-        }
+        },
+        "downloading": "Modok letöltése"
       },
       "pack": {
         "install": "Telepítés",
@@ -4951,7 +5012,7 @@
         "updateAll": "Összes frissítése ({count})",
         "updating": "Frissítés: {done} / {total}…",
         "updatedAll": "Minden naprakész.",
-        "updatedSome": "{failed, plural, one {# fájlt} other {# fájlt}} nem sikerült automatikusan frissíteni. Az okát a projekt megnyitásával nézheted meg.",
+        "updatedSome": "{failed, plural, one {# fájlt} other {# fájlt}} nem sikerült automatikusan frissíteni. Nyissa meg a projektet, hogy megtudja az okát.",
         "openFolder": "Modmappa megnyitása",
         "empty": "Itt még nincs semmi",
         "emptyHint": "Itt jelennek meg a telepítéshez hozzáadott modok, forráscsomagok és shaderek. A katalógusban találhatsz ilyeneket:",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "Legsimább",
         "publishGraphicsHint": "A játékosok ezt módosíthatják. Ha a Vulkan nem működik, a Launcher OpenGL-re vált.",
         "packGraphics": "Grafika: {pc}",
-        "packGraphicsPhone": "Grafika: {pc}, telefonon: {phone}"
+        "packGraphicsPhone": "Grafika: {pc}, telefonon: {phone}",
+        "dropHint": "Engedd el a modok, forráscsomagok vagy shaderek hozzáadásához",
+        "dropAdded": "{count, plural, one {Fájl hozzáadva: {names}} other {{count} fájl hozzáadva: {names}}}",
+        "dropWrongLoader": "{count, plural, one {Hozzáadva, de más modbetöltőhöz készült: {names}} other {Hozzáadva, de más modbetöltőhöz készültek: {names}}}",
+        "dropBlocked": "{count, plural, one {A katalógus kártékonyként letiltotta: {names}} other {A katalógus kártékonyként letiltotta: {names}}}",
+        "dropUnsupported": "{count, plural, one {Nem támogatott fájl kihagyva: {names}} other {Nem támogatott fájlok kihagyva: {names}}}",
+        "searchLabel": "Keresés a telepített fájlokban",
+        "searchPlaceholder": "Keresés név vagy fájlnév alapján…",
+        "searchClear": "Keresés törlése",
+        "filterLabel": "Szűrő",
+        "filterAll": "Összes ({count})",
+        "filterGroupStatus": "Állapot",
+        "filterGroupFolder": "Rész",
+        "filterEnabled": "Bekapcsolva ({count})",
+        "filterDisabled": "Kikapcsolva ({count})",
+        "filterUpdates": "Frissíthető ({count})",
+        "filterPinned": "Rögzítve ({count})",
+        "filterUnused": "Már nem kell ({count})",
+        "filterByHand": "Kézzel hozzáadva ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "Rendezés",
+        "sortDefault": "Alapértelmezett",
+        "sortName": "Név (A–Z)",
+        "sortSize": "Méret",
+        "sortDisabledFirst": "Kikapcsoltak elöl",
+        "sortUpdatesFirst": "Frissíthetők elöl",
+        "moreActions": "További műveletek a telepített fájlokkal",
+        "bulkMoreActions": "További csoportos műveletek",
+        "shownCount": "Megjelenítve: {shown} / {total}",
+        "resetFilters": "Szűrők törlése",
+        "nothingMatches": "Nincs a szűrőknek megfelelő találat.",
+        "selectMode": "Kijelölés",
+        "selectDone": "Kész",
+        "selectItem": "{name} kijelölése",
+        "selectAllInFolder": "Összes kijelölése ({count})",
+        "clearFolderSelection": "Összes kijelölés törlése",
+        "bulkRegion": "Csoportos műveletek",
+        "selectedCount": "Kijelölve: {count}",
+        "clearSelection": "Kijelölés törlése",
+        "bulkEnable": "Bekapcsolás",
+        "bulkDisable": "Kikapcsolás",
+        "bulkRemove": "Eltávolítás",
+        "bulkPin": "Kijelöltek rögzítése",
+        "bulkUnpin": "Rögzítés feloldása",
+        "bulkSaveFavs": "Kijelöltek mentése mappába",
+        "bulkConfirmRemove": "Eltávolítás ({count})",
+        "bulkRemoveQuestion": "{count, plural, one {Eltávolítja a kijelölt # fájlt a telepítésből? Előtte biztonsági mentés készül a világokról.} other {Eltávolítja a kijelölt # fájlt a telepítésből? Előtte egy közös biztonsági mentés készül a világokról.}}",
+        "bulkNeededBy": "Néhányra más bekapcsolt modoknak is szükségük van: {names}. Nélkülük ezek nem indulnak el.",
+        "bulkInWorlds": "Ezekben a világokban vannak blokkok ezekből a modokból: {worlds}. A modok nélkül ezek a blokkok eltűnnek, amikor a játék legközelebb menti a világot.",
+        "bulkAlsoRemove": "A csak ezekhez a modokhoz szükséges programkönyvtárak eltávolítása is: {names}",
+        "bulkCheckingNeeds": "Függőségek ellenőrzése…"
       },
       "catalog": {
         "requestsGroup": "Kéréseid a katalógushoz",
@@ -6434,7 +6545,9 @@
         "game": "Minden modcsomagnak ugyanazt a Minecraft-verziót és modbetöltőt kell használnia.",
         "loader": "Válassz modbetöltőt: Fabric, Quilt, Forge vagy NeoForge.",
         "banned": "Legfeljebb 50 modot tilthatsz le a katalógusból.",
-        "server": "Valami hiba történt. Próbáld újra."
+        "server": "Valami hiba történt. Próbáld újra.",
+        "webhook": "Adj meg egy érvényes Discord-webhook-hivatkozást (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "A Discord nem fogadta el a tesztüzenetet. Ellenőrizd, hogy nem törölték-e a webhookot."
       },
       "add": {
         "title": "Szerver hozzáadása",
@@ -6739,7 +6852,23 @@
           "joinArgs": "Indítási beállítások",
           "copy": "Másolás: {what}",
           "copied": "Másolva"
-        }
+        },
+        "month": "Játékosok, 30 nap",
+        "monthRange": "30 nap alatt: {min, number}–{max, number}",
+        "monthEmpty": "Az elmúlt 30 napban nem volt játékos",
+        "periodWeek": "7 nap",
+        "periodMonth": "30 nap",
+        "downSince": "Nem válaszol ekkortól: {since}",
+        "alertsTitle": "Leállási értesítések (Discord)",
+        "alertsHint": "Illeszd be egy Discord-csatorna webhookját, hogy értesítést kapj, ha a szerver két egymást követő óránkénti ellenőrzéskor sem válaszol, majd ha újra elérhető.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "Webhook mentése",
+        "alertsTest": "Teszt küldése",
+        "alertsRemove": "Webhook törlése",
+        "alertsSaved": "Webhook mentve.",
+        "alertsTested": "Tesztüzenet elküldve a Discordra.",
+        "alertsRemoved": "Webhook törölve.",
+        "alertsActive": "Csatlakoztatva: {masked}"
       },
       "build": {
         "title": "Szervermodcsomag",
@@ -7320,6 +7449,34 @@
         "listSwitch": "Barátlista",
         "acceptSwitch": "Barátjelölések fogadása",
         "sameList": "Ez ugyanaz a lista, mint a Minecraft 26.2-es és újabb verzióiban. Attól, hogy a Launcher nyitva van, a barátaid még nem látnak elérhetőnek."
+      },
+      "emotes": {
+        "open": "Emodzsik és matricák",
+        "stickersTab": "Fenek",
+        "emojiTab": "Emodzsik",
+        "recent": "Legutóbbiak",
+        "addReaction": "Reakció hozzáadása",
+        "quickReactions": "Gyorsreakciók",
+        "moreReactions": "További reakciók",
+        "stickerPreview": "Matrica"
+      },
+      "actions": {
+        "muteRoom": "Értesítések kikapcsolása",
+        "unmuteRoom": "Értesítések bekapcsolása",
+        "mutePrompt": "Hang és értesítések kikapcsolása:",
+        "mute1h": "1 órára",
+        "mute8h": "8 órára",
+        "muteForever": "Visszakapcsolásig",
+        "roomMuted": "Értesítések kikapcsolva",
+        "reply": "Válasz",
+        "replyingTo": "Válasz neki: {nick}",
+        "replyDeleted": "Törölt üzenet",
+        "edit": "Szerkesztés",
+        "editing": "Üzenet szerkesztése",
+        "edited": "szerkesztve",
+        "save": "Mentés",
+        "delete": "Törlés",
+        "confirmDelete": "Mindenkinél törlöd ezt az üzenetet?"
       }
     },
     "voice": {
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "macOS-en a rendszer megkér, hogy engedélyezd a Launcher hozzáférését a Kisegítő lehetőségek beállításaiban. Enélkül a billentyű csak a Launcher ablakában működik.",
         "pushKeyNone": "Válassz egy billentyűt. Addig nem kapcsol be a mikrofon.",
         "keyWindowOnly": "A rendszer nem engedi, hogy a Launcher más ablakokban is érzékelje a gombnyomást, ezért a billentyű csak itt működik. macOS-en engedélyezd a Launcher hozzáférését itt: Rendszerbeállítások → Adatvédelem és biztonság → Kisegítő lehetőségek.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "Automatikus hangerőszabályozás",
+        "autoGainHint": "Finoman felerősíti a halk mikrofon hangját, és tompítja a hirtelen kiáltásokat.",
+        "hotkeys": "Gyorsbillentyűk",
+        "muteKey": "Mikrofon kikapcsolása",
+        "deafenKey": "Hang kikapcsolása",
+        "keyClear": "Törlés",
+        "hotkeysHint": "Hívás közben ezekkel a billentyűkkel kapcsolhatod ki és be a mikrofont vagy a hangot, akár játék közben is. A billentyűleütést a játék is érzékeli."
       },
       "keys": {
         "left": "{key} (bal)",
@@ -8425,7 +8589,8 @@
           "world": "Világ",
           "mod": "Mod",
           "resourcePack": "Forráscsomag",
-          "skin": "Kinézet"
+          "skin": "Kinézet",
+          "shaderPack": "Shaderek"
         },
         "installPack": "Modcsomag megnyitása a katalógusban",
         "packNotInCatalog": "Ez a modcsomag nincs a katalógusban. A Launcher csak a katalógusból tud modcsomagokat telepíteni.",
@@ -8442,7 +8607,39 @@
         "notOpened": "A Launcher nem tud ilyen típusú fájlt megnyitni.",
         "noSpace": "Nincs elég hely a telefonon a fájlnak.",
         "tooLarge": "A fájl túl nagy a Launcher számára.",
-        "unreadable": "Nem sikerült beolvasni a fájlt."
+        "unreadable": "Nem sikerült beolvasni a fájlt.",
+        "addShaderPack": "Shaderek hozzáadása"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "Játék mappája",
+          "mods": "Modok mappája",
+          "saves": "Világok mappája",
+          "resourcepacks": "Forráscsomagok mappája",
+          "shaderpacks": "Shaderek mappája",
+          "logs": "Naplók mappája",
+          "screenshots": "Képernyőképek mappája",
+          "config": "Beállítások mappája",
+          "crashReports": "Összeomlási jelentések mappája"
+        },
+        "intro": "A telefon rendszere nem engedte közvetlenül megnyitni a rendszer fájlkezelőjét. A mappát kézzel is megnyithatja a Fájlok vagy a ZArchiver alkalmazásban – a Launcher már csatlakozik az Android rendszertárhelyéhez.",
+        "pathLabel": "Elérési út a fájlkezelőben",
+        "filesApp": "Fájlok",
+        "appName": "Fenek Launcher",
+        "step1": "Nyissa meg a Fájlok alkalmazást (vagy a ZArchivert).",
+        "step2": "Az oldalsó menüben válassza a Fenek Launcher elemet.",
+        "step3Root": "Nyissa meg ezt a mappát: {target}.",
+        "step3Sub": "Nyissa meg ezt a mappát: {target} → {subpath}.",
+        "addMod": ".jar fájl hozzáadása a telefonról",
+        "addingMod": "Hozzáadás…",
+        "pickModTitle": "Mod kiválasztása (.jar)",
+        "modAdded": "Hozzáadva {name} néven.",
+        "retry": "Újra",
+        "retryFull": "Megnyitás újra",
+        "retrying": "Megnyitás…",
+        "copyPath": "Elérési út másolása",
+        "copied": "Másolva",
+        "close": "Bezárás"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "Launcher konzol",
         "filterZip": "ZIP-archívum",
         "filterModrinthPack": "Modrinth-modcsomag",
-        "filterCurseforgePack": "CurseForge-modcsomag"
+        "filterCurseforgePack": "CurseForge-modcsomag",
+        "filterImportArchive": "Modcsomagok és ZIP-archívumok"
       },
       "phoneEditor": {
         "done": "Kész",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "Régi adatmappa törlése",
     "Couldn’t save details of an interrupted operation.": "Nem sikerült menteni a megszakított művelet adatait.",
     "Couldn’t download {what} (HTTP {status}).": "Nem sikerült letölteni: {what} (HTTP {status}).",
-    "Drag in just one folder or one zip.": "Húzz ide egy mappát vagy egy zip-fájlt.",
     "The map stopped drawing.": "A térkép kirajzolása leállt.",
     "Duplicating stopped.": "A másolat készítése leállt.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Minden JVM-paraméternek „-” jellel kell kezdődnie, az értékét pedig az „=” jel után kell megadni: {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "Az átadás fájllistája nem egyezik meg a szoba által megadottal.",
     "The world handoff size does not match its files.": "A világ átadásához megadott méret nem egyezik meg a fájlok méretével.",
     "The world handoff was cancelled.": "A világ átadása megszakítva.",
-    "This world handoff uses an unsupported format.": "A világ átadása nem támogatott formátumot használ."
+    "This world handoff uses an unsupported format.": "A világ átadása nem támogatott formátumot használ.",
+    "This file isn’t a Minecraft mod (.jar).": "Ez a fájl nem Minecraft-mod (.jar).",
+    "Drag in just one folder, zip or .mrpack.": "Csak egy mappát, zipet vagy .mrpack fájlt húzz ide.",
+    "Too many files selected.": "Túl sok fájlt választottál ki."
   }
 }

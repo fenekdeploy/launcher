@@ -111,15 +111,17 @@ pub fn link_in_apk(maps: &str, identifier: &str) -> Option<String> {
 }
 
 /// The launcher's own APK among the files the process maps
-/// (`/data/app/…/<identifier>-…/base.apk`), not another app's such as the WebView's.
+/// (`/data/app/…/<identifier>-…/base.apk` or `/data/app/…/<identifier>/base.apk`),
+/// not another app's such as the WebView's.
 fn own_apk<'a>(maps: &'a str, identifier: &str) -> Option<&'a str> {
-    let own = format!("/{identifier}-");
+    let with_dash = format!("/{identifier}-");
+    let bare = format!("/{identifier}/");
     maps.lines()
         .filter_map(|line| line.split_whitespace().nth(5))
         .find(|path| {
             (path.starts_with("/data/app/") || path.starts_with("/mnt/expand/"))
                 && path.ends_with("/base.apk")
-                && path.contains(&own)
+                && (path.contains(&with_dash) || path.contains(&bare))
                 && !path.contains("/../")
         })
 }
@@ -490,6 +492,20 @@ mod tests {
         assert_eq!(
             own_apk(maps, "to.fenek.launcher"),
             Some("/data/app/~~a1/to.fenek.launcher-b2/base.apk")
+        );
+        assert_eq!(
+            own_apk(
+                "7300-7400 r--p 00000000 fd:01 3 /data/app/to.fenek.launcher/base.apk\n",
+                "to.fenek.launcher"
+            ),
+            Some("/data/app/to.fenek.launcher/base.apk")
+        );
+        assert_eq!(
+            own_apk(
+                "7300-7400 r--p 00000000 fd:01 3 /data/app/to.fenek.launcher.other/base.apk\n",
+                "to.fenek.launcher"
+            ),
+            None
         );
         assert_eq!(own_apk(maps, "to.fenek"), None);
         for junk in [

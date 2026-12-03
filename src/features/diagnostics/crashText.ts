@@ -15,8 +15,19 @@ function say(message: Message, details: Record<string, string>): string {
 }
 
 function texts(kind: CrashKind, details: Record<string, string>): KindTexts {
-  if (kind === 'mod_failed_to_load' && details.area === 'android_native') {
-    return strings.crash.phoneModNative as unknown as KindTexts;
+  if (kind === 'mod_failed_to_load') {
+    if (details.area === 'android_native') {
+      return strings.crash.phoneModNative as unknown as KindTexts;
+    }
+    if (details.area === 'android_align') {
+      return strings.crash.phoneModAlign as unknown as KindTexts;
+    }
+    if (details.area === 'macos_arch') {
+      return strings.crash.macModArch as unknown as KindTexts;
+    }
+    if (details.area === 'platform_native') {
+      return strings.crash.platformModNative as unknown as KindTexts;
+    }
   }
   return strings.crash.kinds[kind] as unknown as KindTexts;
 }

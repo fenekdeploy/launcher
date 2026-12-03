@@ -652,3 +652,334 @@ fn accounts_files_are_never_named_in_the_code() {
         assert!(!source.contains(name), "{name}");
     }
 }
+
+#[test]
+fn local_mrpack_reads_index_overrides_and_client_overrides() {
+    use std::io::Write as _;
+
+    let dir = tempfile::tempdir().unwrap();
+    let archive_path = dir.path().join("MyPack.mrpack");
+    let sha_sodium = "a".repeat(40);
+    let sha_server = "b".repeat(40);
+    let sha_missing = "c".repeat(40);
+    let index = serde_json::json!({
+        "formatVersion": 1,
+        "game": "minecraft",
+        "versionId": "1.0.0",
+        "name": "Cozy Craft",
+        "dependencies": {
+            "minecraft": "1.21.1",
+            "fabric-loader": "0.16.9"
+        },
+        "files": [
+            {
+                "path": "mods/sodium.jar",
+                "hashes": { "sha1": sha_sodium },
+                "downloads": ["https://evil.example/sodium.jar"],
+                "fileSize": 1234
+            },
+            {
+                "path": "mods/server-only.jar",
+                "hashes": { "sha1": sha_server },
+                "env": { "client": "unsupported", "server": "required" },
+                "fileSize": 500
+            },
+            {
+                "path": "mods/extra.jar",
+                "hashes": { "sha1": sha_missing },
+                "fileSize": 2048
+            },
+            {
+                "path": "../escape.exe",
+                "hashes": { "sha1": "d".repeat(40) },
+                "fileSize": 100
+            }
+        ]
+    });
+
+    {
+        let file = fs::File::create(&archive_path).unwrap();
+        let mut zip = zip::ZipWriter::new(file);
+        let opts = zip::write::SimpleFileOptions::default();
+        zip.start_file("modrinth.index.json", opts).unwrap();
+        zip.write_all(index.to_string().as_bytes()).unwrap();
+        zip.start_file("overrides/config/a.toml", opts).unwrap();
+        zip.write_all(b"from=overrides").unwrap();
+        zip.start_file("client-overrides/config/a.toml", opts)
+            .unwrap();
+        zip.write_all(b"from=client").unwrap();
+        zip.start_file("overrides/options.txt", opts).unwrap();
+        zip.write_all(b"fov:0.5").unwrap();
+        zip.finish().unwrap();
+    }
+
+    let picked = read(&archive_path).unwrap();
+    assert_eq!(picked.found.format, "mrpack");
+    assert_eq!(picked.found.name, "Cozy Craft");
+    assert_eq!(picked.found.game.as_deref(), Some("1.21.1"));
+    assert_eq!(picked.found.loader, Some(LoaderKind::Fabric));
+    assert_eq!(picked.loader_hint.as_deref(), Some("0.16.9"));
+    assert_eq!(picked.found.mods, 2);
+    assert_eq!(picked.found.left_out, 1);
+    assert_eq!(picked.mrpack_files.len(), 2);
+    assert_eq!(picked.items.len(), 2);
+
+    // scan_source includes mrpack_files with their SHA-1 for catalog pre-check.
+    let scanned = super::report::scan_source(&picked);
+    assert_eq!(scanned.len(), 2);
+    assert_eq!(scanned[0].sha1.as_deref(), Some(sha_sodium.as_str()));
+
+    // Unpacking copies overrides with client-overrides taking precedence.
+    let game = dir.path().join("game");
+    let cancel = CancelToken::new();
+    let rep = copy(&picked, &game, InstanceId::generate(), &cancel, &|_| {}).unwrap();
+    assert_eq!(rep.files, 2);
+    assert_eq!(
+        fs::read_to_string(game.join("config/a.toml")).unwrap(),
+        "from=client"
+    );
+    assert_eq!(
+        fs::read_to_string(game.join("options.txt")).unwrap(),
+        "fov:0.5"
+    );
+}
+
+#[tokio::test]
+async fn mrpack_resolve_uses_catalog_queues_missing_and_blocks_harmful() {
+    use super::mrpack;
+    use crate::error::{LauncherError, LauncherResult};
+    use crate::mods::{Catalog, FindState, Found as CatFound, Project, Version, VersionFile};
+    use std::collections::{HashMap, HashSet};
+    use std::sync::Mutex;
+
+    struct MockCatalog {
+        found_map: HashMap<String, CatFound>,
+        versions: HashMap<String, Version>,
+        find_called: Mutex<Vec<String>>,
+        fetch_called: Mutex<Vec<String>>,
+    }
+
+    impl Catalog for MockCatalog {
+        async fn version(&self, id: &str) -> LauncherResult<Version> {
+            self.versions
+                .get(id)
+                .cloned()
+                .ok_or_else(|| LauncherError::invalid_input("missing version"))
+        }
+        async fn project(&self, _id: &str) -> LauncherResult<Project> {
+            Err(LauncherError::invalid_input("unused"))
+        }
+        async fn versions(
+            &self,
+            _project: &str,
+            _game: Option<&str>,
+            _loader: Option<&str>,
+        ) -> LauncherResult<Vec<Version>> {
+            Ok(Vec::new())
+        }
+        async fn fetch(&self, id: &str) -> LauncherResult<()> {
+            self.fetch_called.lock().unwrap().push(id.to_owned());
+            Ok(())
+        }
+        async fn lookup(&self, hashes: &[String]) -> LauncherResult<Vec<CatFound>> {
+            Ok(hashes
+                .iter()
+                .filter_map(|h| self.found_map.get(h).cloned())
+                .collect())
+        }
+        async fn find(
+            &self,
+            files: &[(String, Option<u64>)],
+        ) -> LauncherResult<Vec<(String, FindState)>> {
+            self.find_called
+                .lock()
+                .unwrap()
+                .extend(files.iter().map(|(h, _)| h.clone()));
+            Ok(files
+                .iter()
+                .map(|(h, _)| (h.clone(), FindState::Searching))
+                .collect())
+        }
+    }
+
+    let sha_ok = "1".repeat(40);
+    let sha_uncached = "2".repeat(40);
+    let sha_held = "3".repeat(40);
+    let sha_harmful = "4".repeat(40);
+    let sha_missing = "5".repeat(40);
+    let sha256_ok = "a".repeat(64);
+    let url_ok = format!("https://files-mods.lapi.sh/f/{sha256_ok}/ok.jar");
+
+    let mk_found = |hash: &str, vid: &str| CatFound {
+        hash: hash.to_owned(),
+        project_id: format!("p-{vid}"),
+        version_id: vid.to_owned(),
+        title: None,
+        icon: None,
+        version_number: Some("1.0".to_owned()),
+        source: None,
+        curseforge: None,
+    };
+    let mk_version = |vid: &str, file: VersionFile| Version {
+        id: vid.to_owned(),
+        project_id: format!("p-{vid}"),
+        name: "1.0".to_owned(),
+        number: "1.0".to_owned(),
+        changelog: Vec::new(),
+        channel: "release".to_owned(),
+        published: 0,
+        downloads: 0,
+        saved: "all".to_owned(),
+        games: vec!["1.21.1".to_owned()],
+        loaders: vec!["fabric".to_owned()],
+        files: vec![file],
+        dependencies: Vec::new(),
+        gone_at: None,
+        source: None,
+        phone: Vec::new(),
+        phone_fail: Vec::new(),
+        pc_only: Vec::new(),
+        phone_risks: Vec::new(),
+        native_targets: Vec::new(),
+        incompatible_os: Vec::new(),
+        native_compat: "ok",
+        native_platforms: Vec::new(),
+    };
+
+    let mut found_map = HashMap::new();
+    found_map.insert(sha_ok.clone(), mk_found(&sha_ok, "v-ok"));
+    found_map.insert(sha_uncached.clone(), mk_found(&sha_uncached, "v-uncached"));
+    found_map.insert(sha_held.clone(), mk_found(&sha_held, "v-held"));
+    found_map.insert(sha_harmful.clone(), mk_found(&sha_harmful, "v-harmful"));
+
+    let mut versions = HashMap::new();
+    versions.insert(
+        "v-ok".to_owned(),
+        mk_version(
+            "v-ok",
+            VersionFile {
+                name: "ok.jar".to_owned(),
+                size: 100,
+                sha256: Some(sha256_ok.clone()),
+                primary: true,
+                url: Some(url_ok.clone()),
+                held: false,
+                checked: true,
+                origin: None,
+                manifests: None,
+            },
+        ),
+    );
+    versions.insert(
+        "v-uncached".to_owned(),
+        mk_version(
+            "v-uncached",
+            VersionFile {
+                name: "uncached.jar".to_owned(),
+                size: 200,
+                sha256: None,
+                primary: true,
+                url: None,
+                held: false,
+                checked: false,
+                origin: None,
+                manifests: None,
+            },
+        ),
+    );
+    versions.insert(
+        "v-held".to_owned(),
+        mk_version(
+            "v-held",
+            VersionFile {
+                name: "held.jar".to_owned(),
+                size: 300,
+                sha256: Some("b".repeat(64)),
+                primary: true,
+                url: Some(format!(
+                    "https://files-mods.lapi.sh/f/{}/held.jar",
+                    "b".repeat(64)
+                )),
+                held: true,
+                checked: false,
+                origin: None,
+                manifests: None,
+            },
+        ),
+    );
+    versions.insert(
+        "v-harmful".to_owned(),
+        mk_version(
+            "v-harmful",
+            VersionFile {
+                name: "harmful.jar".to_owned(),
+                size: 400,
+                sha256: Some("c".repeat(64)),
+                primary: true,
+                url: Some(format!(
+                    "https://files-mods.lapi.sh/f/{}/harmful.jar",
+                    "c".repeat(64)
+                )),
+                held: false,
+                checked: false,
+                origin: None,
+                manifests: None,
+            },
+        ),
+    );
+
+    let catalog = MockCatalog {
+        found_map,
+        versions,
+        find_called: Mutex::new(Vec::new()),
+        fetch_called: Mutex::new(Vec::new()),
+    };
+    let harmful: HashSet<String> = [sha_harmful.clone()].into_iter().collect();
+    let files = vec![
+        mrpack::MrpackFile {
+            path: "mods/ok.jar".to_owned(),
+            sha1: Some(sha_ok),
+            size: 100,
+        },
+        mrpack::MrpackFile {
+            path: "mods/uncached.jar".to_owned(),
+            sha1: Some(sha_uncached),
+            size: 200,
+        },
+        mrpack::MrpackFile {
+            path: "mods/held.jar".to_owned(),
+            sha1: Some(sha_held),
+            size: 300,
+        },
+        mrpack::MrpackFile {
+            path: "mods/harmful.jar".to_owned(),
+            sha1: Some(sha_harmful),
+            size: 400,
+        },
+        mrpack::MrpackFile {
+            path: "mods/missing.jar".to_owned(),
+            sha1: Some(sha_missing.clone()),
+            size: 500,
+        },
+    ];
+
+    let dir = tempfile::tempdir().unwrap();
+    let plan = mrpack::resolve(
+        &catalog,
+        dir.path(),
+        InstanceId::generate(),
+        &files,
+        &harmful,
+        &CancelToken::new(),
+    )
+    .await
+    .unwrap();
+
+    assert_eq!(plan.requests.len(), 1);
+    assert_eq!(plan.requests[0].url.as_str(), url_ok);
+    assert_eq!(plan.left_out, 4);
+    assert_eq!(plan.queued_for_catalog, 1);
+    assert_eq!(plan.requested_fetch, 1);
+    assert_eq!(*catalog.find_called.lock().unwrap(), vec![sha_missing]);
+    assert_eq!(*catalog.fetch_called.lock().unwrap(), vec!["v-uncached"]);
+}

@@ -4,6 +4,7 @@
 // launcher and on the site; each gives it its texts and what "Download", "To the wardrobe"
 // and "Wear" do.
 import {
+  type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
   useCallback,
@@ -46,10 +47,9 @@ import {
   type EditorDraft,
   SKIN_MAX_BYTES,
   framesPng,
-  loadPicture,
   newDraftId,
+  openPng,
   readDataUrl,
-  openImage,
   readDrafts,
   removeDraft,
   saveDraft,
@@ -67,6 +67,7 @@ import { type Hit, texel } from './pick';
 import {
   type Frame,
   Frames,
+  GLOW_FULL,
   History,
   type Picture,
   type Rgba,
@@ -80,11 +81,15 @@ import { blankSkin } from './template';
 import {
   BRUSH_SIZES,
   type FillScope,
+  type Ink,
   type Target,
   brush,
+  clearGlow,
   fill,
+  glowCount,
   line,
   pick,
+  pickGlow,
   replaceColor,
   skinColors,
 } from './tools';
@@ -95,6 +100,24 @@ export type EditorTexts = Messages['accounts']['skins']['editor'];
 type Tool = 'pencil' | 'eraser' | 'fill' | 'picker';
 type LayerChoice = 'base' | 'outer' | 'both';
 type Backdrop = 'light' | 'dark' | 'grass' | 'night';
+/** What the tools paint: colours, or how much pixels glow in the dark. */
+type Paint = 'color' | 'glow';
+
+const GLOW_LEVELS = Array.from({ length: GLOW_FULL }, (_, i) => i + 1);
+/** How bright a pixel that does not glow looks on the night preview. */
+const NIGHT = 0.25;
+
+/** The picture as the game shows it at night: each pixel as bright as its glow,
+ * the rest dark. */
+function atNight(picture: Picture) {
+  const d = picture.data;
+  for (let i = 0; i < picture.pixels; i++) {
+    const k = NIGHT + ((1 - NIGHT) * picture.level(i)) / GLOW_FULL;
+    d[i * 4] = Math.round((d[i * 4] ?? 0) * k);
+    d[i * 4 + 1] = Math.round((d[i * 4 + 1] ?? 0) * k);
+    d[i * 4 + 2] = Math.round((d[i * 4 + 2] ?? 0) * k);
+  }
+}
 
 const TOOLS: readonly { id: Tool; icon: IconName; key: string }[] = [
   { id: 'pencil', icon: 'edit', key: 'b' },
@@ -198,6 +221,8 @@ export function SkinEditor({
   const [scope, setScope] = useState<FillScope>('face');
   const [tolerance, setTolerance] = useState(0);
   const [layer, setLayer] = useState<LayerChoice>('both');
+  const [paintWhat, setPaintWhat] = useState<Paint>('color');
+  const [level, setLevel] = useState(GLOW_FULL);
   const [hidden, setHidden] = useState<readonly PartName[]>([]);
   const [color, setColor] = useState<Rgba>({ r: 242, g: 193, b: 46, a: 255 });
   const [recent, setRecent] = useState<readonly Rgba[]>([]);
@@ -251,6 +276,10 @@ export function SkinEditor({
   );
   const checks = useMemo(() => check(doc.frames.picture, layout), [doc, layout]);
   const colors = useMemo(() => skinColors(doc.frames.picture, layout, 16), [doc, layout]);
+  const glowing = useMemo(() => glowCount(doc.frames.picture, layout), [doc, layout]);
+  const glowMode = paintWhat === 'glow';
+  /** The backdrop to go back to when glow mode, which shows the night, ends. */
+  const dayBackdrop = useRef<Backdrop>('light');
   const bytes = png === null ? 0 : dataUrlBytes(png);
   const tooBig = bytes > SKIN_MAX_BYTES;
   // One more frame of about the same size would not fit.
@@ -349,12 +378,27 @@ export function SkinEditor({
     const shown = (playedFrame ?? pic).clone();
     const light = pack({ r: 46, g: 204, b: 113, a: 255 });
     if (hover !== null) shown.setWord(hover[1] * shown.size + hover[0], light);
+    if (glowMode) atNight(shown);
     if (holesShown)
       for (const i of checks.holes) shown.setWord(i, pack({ r: 230, g: 40, b: 60, a: 255 }));
     s.show(toCanvas(shown), slim);
     s.setHidden(hidden);
     s.setLayers(layer !== 'base' || !checks.emptyOuter);
-  }, [figure, doc, pic, list, playing, playAt, hover, holesShown, checks, slim, hidden, layer]);
+  }, [
+    figure,
+    doc,
+    pic,
+    list,
+    playing,
+    playAt,
+    hover,
+    holesShown,
+    checks,
+    slim,
+    hidden,
+    layer,
+    glowMode,
+  ]);
 
   useEffect(() => {
     if (figure === 'ready') stage.current?.setView(view);
@@ -375,6 +419,7 @@ export function SkinEditor({
       px: UNWRAP_PX[editorSize],
       under: before ?? null,
       grid,
+      night: glowMode,
       hidden,
       hover,
       holes: holesShown ? checks.holes : [],
@@ -388,6 +433,7 @@ export function SkinEditor({
     onion,
     layout,
     grid,
+    glowMode,
     hidden,
     hover,
     holesShown,
@@ -447,6 +493,16 @@ export function SkinEditor({
   const choose = (c: Rgba) => {
     setColor(c);
   };
+  /** Colours or glow: glow shows the night, and the backdrop comes back after. */
+  const paintOn = (next: Paint) => {
+    setPaintWhat(next);
+    if (next === 'glow') {
+      dayBackdrop.current = backdrop;
+      setBackdrop('night');
+    } else if (backdrop === 'night') {
+      setBackdrop(dayBackdrop.current);
+    }
+  };
   const remember = (c: Rgba) => {
     setRecent((r) => withRecent(r, c));
   };
@@ -455,20 +511,26 @@ export function SkinEditor({
   const apply = (x: number, y: number, mode: 'start' | 'move', straight: boolean) => {
     const p = pic;
     if (activeTool === 'picker') {
+      if (glowMode) {
+        const found = pickGlow(p, x, y);
+        if (found !== null && found > 0) setLevel(found);
+        return;
+      }
       const c = pick(p, x, y);
       if (c !== null && c.a > 0) choose(c);
       return;
     }
+    const ink: Ink = glowMode ? { glow: level } : color;
     if (activeTool === 'fill') {
       if (mode !== 'start') return;
       const step = new Step(p, others);
-      fill(step, p, layout, target, x, y, color, scope, tolerance, mirror);
+      fill(step, p, layout, target, x, y, ink, scope, tolerance, mirror);
       history.push(step.done());
-      remember(color);
+      if (!glowMode) remember(color);
       changed();
       return;
     }
-    const paintColor = activeTool === 'eraser' ? null : color;
+    const paintColor: Ink = activeTool !== 'eraser' ? ink : glowMode ? { glow: 0 } : null;
     if (mode === 'start') {
       setPlaying(false);
       stroke.current = { step: new Step(p, others), last: null };
@@ -490,7 +552,7 @@ export function SkinEditor({
     turning.current = null;
     if (s === null) return;
     history.push(s.step.done());
-    if (activeTool === 'pencil') remember(color);
+    if (activeTool === 'pencil' && !glowMode) remember(color);
     changed();
   };
 
@@ -634,7 +696,7 @@ export function SkinEditor({
       const kind = animatedKind(new Uint8Array(await file.slice(0, 64 * 1024).arrayBuffer()));
       const imported = kind === null || onImport === undefined ? null : await onImport(file);
       if (imported !== null) {
-        const frames = openImage(await loadPicture(imported.png));
+        const frames = await openPng(imported.png);
         if (frames === null) {
           setNotes([t.opened.bad]);
           return;
@@ -654,7 +716,7 @@ export function SkinEditor({
         return;
       }
       // A data: URL, not a blob: one: the launcher's and the site's CSP allow only data:.
-      const opened = openImage(await loadPicture(await readDataUrl(file)));
+      const opened = await openPng(await readDataUrl(file));
       if (opened === null) {
         setNotes([t.opened.bad]);
         return;
@@ -678,7 +740,7 @@ export function SkinEditor({
   const openDraft = async (draft: EditorDraft) => {
     setMenu(false);
     try {
-      const opened = openImage(await loadPicture(draft.png));
+      const opened = await openPng(draft.png);
       if (opened === null) return;
       replace(opened.frames, draft.frameMs ?? null);
       setSlim(draft.slim);
@@ -698,9 +760,8 @@ export function SkinEditor({
     resumed.current = true;
     const newest = readDrafts()[0];
     if (newest === undefined) return;
-    void loadPicture(newest.png)
-      .then((image) => {
-        const opened = openImage(image);
+    void openPng(newest.png)
+      .then((opened) => {
         if (opened === null) return;
         replace(opened.frames, newest.frameMs ?? null);
         setSlim(newest.slim);
@@ -1140,7 +1201,7 @@ export function SkinEditor({
                 <HelpTip label={t.keys}>{t.keysHint}</HelpTip>
               </span>
             </div>
-            {tool === 'eraser' && layer !== 'outer' && (
+            {tool === 'eraser' && layer !== 'outer' && !glowMode && (
               <p className={styles.muted}>{t.eraseBase}</p>
             )}
           </section>
@@ -1527,48 +1588,124 @@ export function SkinEditor({
             <p className={styles.muted}>{t.layerHint}</p>
           </section>
 
-          {/* Colour. */}
-          <section className={styles.panel} aria-label={t.color}>
-            <strong>{t.color}</strong>
-            <ColorPicker texts={t} color={color} onChange={choose} />
-            {layer === 'base' && color.a < 255 && <p className={styles.muted}>{t.opacityHint}</p>}
-            {recent.length > 0 && (
-              <>
-                <p className={styles.label}>{t.recent}</p>
-                <Swatches colors={recent} chosen={color} label={t.pickColor} onPick={choose} />
-              </>
-            )}
-            <p className={styles.label}>{t.skinColors}</p>
-            <Swatches
-              colors={colors}
-              chosen={color}
-              label={t.pickColor}
-              onPick={choose}
-              onTwice={(from, to) => {
-                if (sameColor(from, to)) return;
-                // Every pixel of this colour, on every frame.
-                const made = list.map((f) => {
-                  const step = new Step(f.picture);
-                  replaceColor(step, f.picture, layout, from, to);
-                  return step.done();
-                });
-                history.push(joined(made));
-                choose(to);
-                changed();
-              }}
+          {/* Colour, or how much pixels glow in the dark. */}
+          <section className={styles.panel} aria-label={glowMode ? t.glow.title : t.color}>
+            <Segmented
+              label={t.paint}
+              fill
+              options={[
+                { value: 'color' as const, label: t.color },
+                { value: 'glow' as const, label: t.glow.title },
+              ]}
+              value={paintWhat}
+              onChange={paintOn}
             />
-            <p className={styles.label}>{t.sets}</p>
-            {COLOR_SETS.map((set) => (
-              <div key={set} className={styles.setRow}>
-                <span className={styles.setName}>{t.setNames[set]}</span>
+            {glowMode ? (
+              <>
+                <label className={[styles.row, styles.levelRow].join(' ')}>
+                  <span>{t.glow.level}</span>
+                  <input
+                    className={styles.level}
+                    type="range"
+                    min={1}
+                    max={GLOW_FULL}
+                    value={level}
+                    onChange={(e) => {
+                      setLevel(
+                        Math.min(GLOW_FULL, Math.max(1, Math.round(Number(e.target.value)))),
+                      );
+                    }}
+                  />
+                  <span className={styles.num}>{level}</span>
+                  <HelpTip label={t.glow.title}>{t.glow.hint}</HelpTip>
+                </label>
+                <div className={styles.levels} role="group" aria-label={t.glow.level}>
+                  {GLOW_LEVELS.map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      className={styles.levelButton}
+                      // The scale's light, from the night's dark to the day's haze.
+                      style={
+                        {
+                          '--level': `${String(Math.round((n / GLOW_FULL) * 100))}%`,
+                        } as CSSProperties
+                      }
+                      aria-pressed={level === n}
+                      aria-label={t.glow.levelN({ n })}
+                      title={t.glow.levelN({ n })}
+                      onClick={() => {
+                        setLevel(n);
+                      }}
+                    />
+                  ))}
+                </div>
+                <p className={styles.muted}>
+                  {glowing > 0 ? t.glow.count({ n: glowing }) : t.glow.none}
+                </p>
+                {list.some((f) => f.picture.glows()) && (
+                  <Button
+                    size="small"
+                    variant="ghost"
+                    onClick={() => {
+                      const made = list.map((f) => {
+                        const step = new Step(f.picture);
+                        clearGlow(step, f.picture);
+                        return step.done();
+                      });
+                      history.push(joined(made));
+                      changed();
+                    }}
+                  >
+                    {t.glow.clear}
+                  </Button>
+                )}
+              </>
+            ) : (
+              <>
+                <ColorPicker texts={t} color={color} onChange={choose} />
+                {layer === 'base' && color.a < 255 && (
+                  <p className={styles.muted}>{t.opacityHint}</p>
+                )}
+                {recent.length > 0 && (
+                  <>
+                    <p className={styles.label}>{t.recent}</p>
+                    <Swatches colors={recent} chosen={color} label={t.pickColor} onPick={choose} />
+                  </>
+                )}
+                <p className={styles.label}>{t.skinColors}</p>
                 <Swatches
-                  colors={setColors(set)}
+                  colors={colors}
                   chosen={color}
                   label={t.pickColor}
                   onPick={choose}
+                  onTwice={(from, to) => {
+                    if (sameColor(from, to)) return;
+                    // Every pixel of this colour, on every frame.
+                    const made = list.map((f) => {
+                      const step = new Step(f.picture);
+                      replaceColor(step, f.picture, layout, from, to);
+                      return step.done();
+                    });
+                    history.push(joined(made));
+                    choose(to);
+                    changed();
+                  }}
                 />
-              </div>
-            ))}
+                <p className={styles.label}>{t.sets}</p>
+                {COLOR_SETS.map((set) => (
+                  <div key={set} className={styles.setRow}>
+                    <span className={styles.setName}>{t.setNames[set]}</span>
+                    <Swatches
+                      colors={setColors(set)}
+                      chosen={color}
+                      label={t.pickColor}
+                      onPick={choose}
+                    />
+                  </div>
+                ))}
+              </>
+            )}
           </section>
 
           {/* Checks. */}
@@ -1764,6 +1901,8 @@ interface UnwrapOptions {
   /** The frame before, shown through where this one differs ("Onion skin"). */
   under: Picture | null;
   grid: boolean;
+  /** Glow mode: each pixel as bright as it glows, the rest dark. */
+  night: boolean;
   hidden: readonly PartName[];
   hover: [number, number] | null;
   holes: readonly number[];
@@ -1796,7 +1935,13 @@ function drawUnwrap(canvas: HTMLCanvasElement, picture: Picture, layout: Layout,
   c.fillRect(0, 0, side, side);
   // Faces: a check under see-through pixels, then the pixels.
   const image = c.createImageData(size, size);
-  image.data.set(picture.data);
+  if (o.night) {
+    const dark = picture.clone();
+    atNight(dark);
+    image.data.set(dark.data);
+  } else {
+    image.data.set(picture.data);
+  }
   const pixels = document.createElement('canvas');
   pixels.width = size;
   pixels.height = size;

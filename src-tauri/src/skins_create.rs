@@ -40,10 +40,16 @@ pub struct PartChoice {
     pub tile: Option<String>,
 }
 
+/// A drawn PNG with what glows in the dark in it, if anything does.
+fn with_glow(png: &[u8], glow: Option<Vec<u8>>) -> Result<Vec<u8>, SkinsProblem> {
+    skin_recipe::glow::attach(png, glow.as_deref()).ok_or(SkinsProblem::BadPng)
+}
+
 /// The PNG of a recipe that passes, or why not.
 pub fn png(recipe: &Recipe) -> Result<(Vec<u8>, bool), SkinsProblem> {
     let checked = recipe.check().map_err(|_| SkinsProblem::Invalid)?;
     let png = crate::skins_import::encode(S as u32, S as u32, &checked.draw())?;
+    let png = with_glow(&png, checked.glow_strip(S, "none"))?;
     Ok((png, checked.slim()))
 }
 
@@ -324,6 +330,7 @@ fn cape_strip(
     let k = size / cape::W;
     let png =
         crate::skins_import::encode((cape::W * k) as u32, ((cape::H * k) as u32) * frames, &rgba)?;
+    let png = with_glow(&png, checked.glow_at(size))?;
     let frame_ms = if frames > 1 {
         vec![ms; frames as usize]
     } else {
@@ -405,6 +412,7 @@ fn strip(
     let (rgba, ms) = checked.draw_strip(size, animation);
     let frames = ms.len();
     let png = crate::skins_import::encode(size as u32, (size * frames) as u32, &rgba)?;
+    let png = with_glow(&png, checked.glow_strip(size, animation))?;
     let ms = if frames > 1 { ms } else { Vec::new() };
     Ok((png, checked.slim(), size, ms))
 }
@@ -822,6 +830,13 @@ mod tests {
             (256, 512, 2)
         );
         assert_eq!(imported.frame_ms, vec![2600, 140]);
+        assert_eq!(skin_recipe::glow::find(&imported.png), Ok(None));
+        // Glowing eyes travel in the file, a level per pixel of the strip.
+        let (imported, _) = picked(&make::random(5), &finish(128, "glow")).unwrap();
+        let mask = skin_recipe::glow::mask_of(&imported.png, 128 * 128 * 8)
+            .unwrap()
+            .expect("a mask");
+        assert_eq!(mask.iter().copied().max(), Some(15));
         let shown = finished(&make::random(5), &finish(128, "glow")).unwrap();
         assert_eq!(
             (shown.size, shown.frames, shown.frame_ms.len()),

@@ -1,0 +1,62 @@
+package to.fenek.skins.game;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+
+/**
+ * What glows in the dark for Minecraft 1.20.2 to 1.21.1: the player drawn again over
+ * itself in its skin's glow, at full light. One jar serves releases whose model draws with
+ * a different colour argument, so the model's parts are drawn one by one, a call all of
+ * them share.
+ */
+public final class GlowLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
+    public GlowLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
+        super(parent);
+    }
+
+    @Override
+    public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player,
+            float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw,
+            float headPitch) {
+        body(getParentModel(), player, pose, buffers);
+    }
+
+    /** The player just drawn, again in its skin's glow if it has one. */
+    public static void body(PlayerModel<?> model, AbstractClientPlayer player, PoseStack pose,
+            MultiBufferSource buffers) {
+        if (player.isInvisible()) {
+            return;
+        }
+        VertexConsumer buffer = buffer(buffers, player.getSkin().texture());
+        if (buffer != null) {
+            for (ModelPart part : new ModelPart[] {model.head, model.hat, model.body, model.rightArm, model.leftArm,
+                    model.rightLeg, model.leftLeg, model.jacket, model.rightSleeve, model.leftSleeve, model.rightPants,
+                    model.leftPants}) {
+                part.render(pose, buffer, FenekSkins.FULL_LIGHT, OverlayTexture.NO_OVERLAY);
+            }
+        }
+    }
+
+    /** The cape just drawn by its layer, again in its glow if it has one. */
+    public static void cape(PlayerModel<?> model, AbstractClientPlayer player, PoseStack pose,
+            MultiBufferSource buffers) {
+        VertexConsumer buffer = buffer(buffers, player.getSkin().capeTexture());
+        if (buffer != null) {
+            model.renderCloak(pose, buffer, FenekSkins.FULL_LIGHT, OverlayTexture.NO_OVERLAY);
+        }
+    }
+
+    private static VertexConsumer buffer(MultiBufferSource buffers, ResourceLocation texture) {
+        ResourceLocation glow = FenekSkins.glow(texture);
+        return glow == null ? null : buffers.getBuffer(RenderType.entityTranslucent(glow));
+    }
+}

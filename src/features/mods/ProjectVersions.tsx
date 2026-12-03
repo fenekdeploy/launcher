@@ -171,6 +171,30 @@ function VersionDialog({
             <dd>{version.loaders.map(loaderName).join(', ')}</dd>
           </>
         )}
+        {version.nativeCompat === 'os_incompatible' && (
+          <>
+            <dt>{t.platformFact}</dt>
+            <dd>
+              <span className={styles.pcOnly}>
+                <Icon name="warn" size={12} />
+                {t.osIncompatibleFact}
+              </span>
+            </dd>
+          </>
+        )}
+        {version.nativeCompat === 'likely_incompatible' &&
+          (version.nativePlatforms?.length ?? 0) > 0 && (
+            <>
+              <dt>{t.platformFact}</dt>
+              <dd>
+                <span className={styles.pcOnly}>
+                  <Icon name="warn" size={12} />
+                  {t.otherPlatformFact({ platforms: pcOnlyNames(version.nativePlatforms ?? []) })}
+                </span>
+                <span className={styles.forLoaders}>{t.pcOnlyHint}</span>
+              </dd>
+            </>
+          )}
         {version.phone.length === 0 && version.pcOnly.length > 0 && (
           <>
             <dt>{t.phoneFact}</dt>
@@ -742,6 +766,24 @@ export function ProjectVersions({
                                   {version.loaders.map(loaderName).join(', ')}
                                 </span>
                               )}
+                              {version.nativeCompat === 'os_incompatible' && (
+                                <span className={styles.pcOnly} title={t.osIncompatibleFact}>
+                                  <Icon name="warn" size={12} />
+                                  {t.osIncompatible}
+                                </span>
+                              )}
+                              {version.nativeCompat === 'likely_incompatible' &&
+                                (version.nativePlatforms?.length ?? 0) > 0 && (
+                                  <span
+                                    className={styles.pcOnly}
+                                    title={t.otherPlatformFact({
+                                      platforms: pcOnlyNames(version.nativePlatforms ?? []),
+                                    })}
+                                  >
+                                    <Icon name="warn" size={12} />
+                                    {t.otherPlatform}
+                                  </span>
+                                )}
                               {version.phone.length === 0 && version.pcOnly.length > 0 && (
                                 <span
                                   className={styles.pcOnly}

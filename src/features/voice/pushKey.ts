@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { VoiceSettings } from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
@@ -120,12 +120,20 @@ export function keyLabel(name: string): string {
 
 /** While a call or the microphone check uses push-to-talk, the key pressed in the
  * launcher's own window holds the microphone open too: the core reads the key over
- * other windows, and under Wayland it hears only this way. The key still does what
- * it does here (it types, it scrolls). */
+ * other windows, and under Wayland it hears only this way. When the system refuses
+ * global reads (`keyWindowOnly`), the mute and deafen hotkeys also toggle here. The
+ * key still does what it does here (it types, it scrolls). */
 export function usePushToTalk(voice: VoiceSettings) {
   const { state } = useVoice();
   const live = state.room !== null || state.testing;
   const key = voice.activation === 'push' && live ? voice.pushKey : null;
+  const mutedRef = useRef(state.muted);
+  const deafenedRef = useRef(state.deafened);
+  useEffect(() => {
+    mutedRef.current = state.muted;
+    deafenedRef.current = state.deafened;
+  }, [state.muted, state.deafened]);
+
   useEffect(() => {
     if (key === null) return;
     let held = false;
@@ -163,4 +171,35 @@ export function usePushToTalk(voice: VoiceSettings) {
       hold(false);
     };
   }, [key]);
+
+  const muteKey = state.room !== null && state.keyWindowOnly ? voice.muteKey : null;
+  const deafenKey = state.room !== null && state.keyWindowOnly ? voice.deafenKey : null;
+  useEffect(() => {
+    if (muteKey === null && deafenKey === null) return;
+    const trigger = (pressed: string | null) => {
+      if (pressed === null) return;
+      if (pressed === muteKey) {
+        const next = !mutedRef.current;
+        mutedRef.current = next;
+        void ipc.voiceSet({ muted: next }).catch(() => undefined);
+      }
+      if (pressed === deafenKey) {
+        const next = !deafenedRef.current;
+        deafenedRef.current = next;
+        void ipc.voiceSet({ deafened: next }).catch(() => undefined);
+      }
+    };
+    const down = (event: KeyboardEvent) => {
+      if (!event.repeat) trigger(keyName(event.code));
+    };
+    const press = (event: MouseEvent) => {
+      trigger(buttonName(event.button));
+    };
+    window.addEventListener('keydown', down, true);
+    window.addEventListener('mousedown', press, true);
+    return () => {
+      window.removeEventListener('keydown', down, true);
+      window.removeEventListener('mousedown', press, true);
+    };
+  }, [muteKey, deafenKey]);
 }

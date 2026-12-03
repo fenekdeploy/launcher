@@ -17,6 +17,9 @@ const BEAT: u32 = 25;
 const SPEAKING_TICKS: u32 = 15;
 /// Friends whose own volume is kept, at most: more than any friends list.
 pub const MAX_VOLUMES: usize = 512;
+/// Maximum simultaneous peers Opus-decoded and mixed per 20 ms tick so weak
+/// mobile CPUs stay responsive in a full 10-seat call.
+pub const MAX_MIXED: usize = 5;
 
 struct Peer {
     jitter: Jitter,
@@ -26,6 +29,8 @@ struct Peer {
     muted: bool,
     /// Play ticks left in which they count as speaking.
     speaking: u32,
+    /// Monotonic receive counter of the peer's latest speaking packet.
+    last_heard: u64,
 }
 
 impl Peer {
@@ -36,6 +41,7 @@ impl Peer {
             volume,
             muted: false,
             speaking: 0,
+            last_heard: 0,
         }
     }
 }
@@ -57,6 +63,7 @@ pub struct Engine {
     volumes: HashMap<String, f32>,
     level_db: f32,
     sending: bool,
+    heard_seq: u64,
 }
 
 /// How the call sounds now, for the interface.
@@ -86,6 +93,7 @@ impl Engine {
             volumes: HashMap::new(),
             level_db: FLOOR_DB,
             sending: false,
+            heard_seq: 0,
         }
     }
 
@@ -164,6 +172,8 @@ impl Engine {
         };
         peer.muted = frame.muted;
         if frame.speaking() {
+            self.heard_seq = self.heard_seq.wrapping_add(1);
+            peer.last_heard = self.heard_seq;
             peer.jitter.insert(frame.seq, frame.opus);
         }
     }
@@ -171,22 +181,40 @@ impl Engine {
     /// The next 20 ms for the speakers.
     pub fn play(&mut self) -> Vec<f32> {
         let mut out = vec![0.0; FRAME];
-        for peer in self.peers.values_mut() {
-            let pcm = match peer.jitter.pop() {
+        // Pop every peer's jitter buffer first so unmixed peers never build up lag.
+        let mut active: Vec<(String, Next, u64)> = Vec::with_capacity(self.peers.len());
+        for (id, peer) in &mut self.peers {
+            match peer.jitter.pop() {
                 Next::Idle => {
                     peer.speaking = peer.speaking.saturating_sub(1);
-                    continue;
                 }
-                Next::Play(opus) => {
-                    peer.speaking = SPEAKING_TICKS;
-                    peer.decoder.decode(Some(&opus))
+                next => {
+                    if matches!(next, Next::Play(_)) {
+                        peer.speaking = SPEAKING_TICKS;
+                    }
+                    active.push((id.clone(), next, peer.last_heard));
                 }
+            }
+        }
+        if self.deafened {
+            return out;
+        }
+        if active.len() > MAX_MIXED {
+            active.sort_by(|a, b| b.2.cmp(&a.2).then_with(|| a.0.cmp(&b.0)));
+            active.truncate(MAX_MIXED);
+        }
+        let master = self.volume.clamp(0.0, 2.0);
+        for (id, next, _) in active {
+            let Some(peer) = self.peers.get_mut(&id) else {
+                continue;
+            };
+            let pcm = match next {
+                Next::Play(opus) => peer.decoder.decode(Some(&opus)),
                 Next::Recover(next) => peer.decoder.recover(&next),
                 Next::Conceal => peer.decoder.decode(None),
+                Next::Idle => continue,
             };
-            if !self.deafened {
-                mix::add(&mut out, &pcm, peer.volume * self.volume.clamp(0.0, 2.0));
-            }
+            mix::add(&mut out, &pcm, peer.volume * master);
         }
         mix::limit(&mut out);
         out
@@ -303,5 +331,32 @@ mod tests {
             heard.extend(b.play());
         }
         assert!(heard.iter().all(|s| *s == 0.0));
+    }
+
+    #[test]
+    fn ten_seat_call_caps_concurrent_decodes_and_stays_within_bounds() {
+        let mut speakers: Vec<Engine> = (0..9).map(|_| always()).collect();
+        let peer_ids: Vec<String> = (0..9).map(|i| format!("p{i}")).collect();
+        let mut listener = always();
+        listener.set_peers(&peer_ids);
+        let sound = voice(FRAME * 20);
+        let mut heard = Vec::new();
+        for chunk in sound.chunks(FRAME) {
+            for (i, speaker) in speakers.iter_mut().enumerate() {
+                for frame in speaker.capture(chunk) {
+                    listener.receive(&peer_ids[i], &frame.encode());
+                }
+            }
+            heard.extend(listener.play());
+        }
+        assert!(heard.iter().all(|s| s.is_finite() && s.abs() <= 1.0));
+        let energy: f32 = heard[FRAME * 8..].iter().map(|s| s * s).sum();
+        assert!(energy > 1.0, "mixed voices audible: {energy}");
+        assert_eq!(listener.sound().speakers.len(), 9);
+        // After everyone stops speaking, jitter buffers drain quickly (no backlog built up).
+        for _ in 0..SPEAKING_TICKS + 10 {
+            let _ = listener.play();
+        }
+        assert!(listener.sound().speakers.is_empty());
     }
 }

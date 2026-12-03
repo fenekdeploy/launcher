@@ -21,6 +21,7 @@ import type {
   VoiceSettingsPatch,
 } from '../../lib/contracts';
 import { ipc, voiceProblem } from '../../lib/ipc';
+import { onPhone } from '../../lib/phone';
 import { strings } from '../../lib/strings';
 import { useCommand } from '../../lib/useCommand';
 import { voiceProblemText } from './callText';
@@ -33,10 +34,14 @@ const tv = strings.voice;
 
 /** The ways the microphone opens. */
 const activations: readonly VoiceActivation[] = ['voice', 'push', 'always'];
+const phoneActivations: readonly VoiceActivation[] = ['voice', 'always'];
 /** The meter's floor, dBFS: the threshold's lowest setting. */
 const FLOOR_DB = -80;
 /** A slider saves this long after it stops moving, ms. */
 const SETTLE_MS = 400;
+
+const onMac = () =>
+  typeof navigator !== 'undefined' && /Macintosh|Mac OS X/i.test(navigator.userAgent);
 
 const share = (db: number) => Math.min(100, Math.max(0, ((db - FLOOR_DB) / -FLOOR_DB) * 100));
 
@@ -113,15 +118,23 @@ function DeviceChoice({
   );
 }
 
-/** The push-to-talk key: shown as a key cap, chosen by pressing it (Escape cancels). */
+/** A voice key binding: shown as a key cap, chosen by pressing it (Escape cancels). */
 function KeyChoice({
+  label,
   value,
   disabled,
+  hint,
+  showMacHint = false,
   onChoose,
+  onClear,
 }: {
+  label: string;
   value: string | null;
   disabled: boolean;
+  hint?: string;
+  showMacHint?: boolean;
   onChoose: (name: string) => void;
+  onClear?: () => void;
 }) {
   const [listening, setListening] = useState(false);
   const labelId = useId();
@@ -165,7 +178,7 @@ function KeyChoice({
   return (
     <div className={styles.sliderRow} role="group" aria-labelledby={labelId}>
       <span className={styles.label} id={labelId}>
-        {t.pushKey}
+        {label}
       </span>
       <div className={styles.check}>
         <kbd className={styles.keyCap} data-listening={listening || undefined} aria-live="polite">
@@ -181,9 +194,14 @@ function KeyChoice({
         >
           {value === null ? t.pushKeyChoose : t.pushKeyChange}
         </Button>
+        {onClear !== undefined && value !== null && (
+          <Button size="small" variant="ghost" disabled={disabled} onClick={onClear}>
+            {t.keyClear}
+          </Button>
+        )}
       </div>
-      <span className={styles.quiet}>{t.pushKeyHint}</span>
-      <span className={styles.quiet}>{t.pushKeyMac}</span>
+      {hint !== undefined && <span className={styles.quiet}>{hint}</span>}
+      {showMacHint && <span className={styles.quiet}>{t.pushKeyMac}</span>}
     </div>
   );
 }
@@ -252,6 +270,11 @@ export function VoiceSettings({ settings }: { settings: SettingsView }) {
     [],
   );
 
+  const phone = onPhone();
+  const mac = !phone && onMac();
+  const shownActivations = phone ? phoneActivations : activations;
+  const activeActivation: VoiceActivation =
+    phone && voice.activation === 'push' ? 'voice' : voice.activation;
   const inCall = state.room !== null;
   const test = (on: boolean) => {
     setTestProblem(null);
@@ -384,7 +407,7 @@ export function VoiceSettings({ settings }: { settings: SettingsView }) {
         asideAtTitle
         aside={
           factory !== null &&
-          voice.activation !== factory.activation && (
+          activeActivation !== factory.activation && (
             <ResetButton
               value={t.activations[factory.activation]}
               disabled={disabled}
@@ -398,8 +421,8 @@ export function VoiceSettings({ settings }: { settings: SettingsView }) {
       >
         <Segmented
           label={t.activation}
-          options={activations.map((value) => ({ value, label: t.activations[value] }))}
-          value={voice.activation}
+          options={shownActivations.map((value) => ({ value, label: t.activations[value] }))}
+          value={activeActivation}
           disabled={disabled}
           pending={update.pending}
           compact
@@ -407,11 +430,14 @@ export function VoiceSettings({ settings }: { settings: SettingsView }) {
             save({ activation });
           }}
         />
-        {voice.activation === 'push' && (
+        {!phone && activeActivation === 'push' && (
           <>
             <KeyChoice
+              label={t.pushKey}
               value={voice.pushKey}
               disabled={disabled}
+              hint={t.pushKeyHint}
+              showMacHint={mac}
               onChoose={(pushKey) => {
                 save({ pushKey });
               }}
@@ -428,7 +454,7 @@ export function VoiceSettings({ settings }: { settings: SettingsView }) {
             )}
           </>
         )}
-        {voice.activation === 'voice' && (
+        {activeActivation === 'voice' && (
           <div className={styles.sliderRow}>
             <span className={styles.labelRow}>
               <span className={styles.label} id={thresholdId}>
@@ -477,7 +503,54 @@ export function VoiceSettings({ settings }: { settings: SettingsView }) {
             save({ noiseSuppression });
           }}
         />
+        <Switch
+          label={t.autoGain}
+          hint={t.autoGainHint}
+          checked={voice.autoGain}
+          disabled={disabled}
+          pending={update.pending}
+          onChange={(autoGain) => {
+            save({ autoGain });
+          }}
+        />
       </Panel>
+      {!phone && (
+        <Panel title={t.hotkeys}>
+          <KeyChoice
+            label={t.muteKey}
+            value={voice.muteKey}
+            disabled={disabled}
+            onChoose={(muteKey) => {
+              save({ muteKey });
+            }}
+            onClear={() => {
+              save({ muteKey: '' });
+            }}
+          />
+          <KeyChoice
+            label={t.deafenKey}
+            value={voice.deafenKey}
+            disabled={disabled}
+            onChoose={(deafenKey) => {
+              save({ deafenKey });
+            }}
+            onClear={() => {
+              save({ deafenKey: '' });
+            }}
+          />
+          <span className={styles.quiet}>{t.hotkeysHint}</span>
+          {mac && activeActivation !== 'push' && (
+            <span className={styles.quiet}>{t.pushKeyMac}</span>
+          )}
+          {state.keyWindowOnly &&
+            activeActivation !== 'push' &&
+            (voice.muteKey !== null || voice.deafenKey !== null) && (
+              <div className={styles.settingsProblem}>
+                <Notice tone="warning">{t.keyWindowOnly}</Notice>
+              </div>
+            )}
+        </Panel>
+      )}
       <Panel title={t.network}>
         <Switch
           label={t.relayOnly}

@@ -254,6 +254,35 @@
   display: grid;
   gap: var(--space-4);
   min-inline-size: 0;
+  border-radius: var(--radius-md);
+  transition: outline-color var(--duration-fast) var(--ease-standard);
+}
+
+.installed[data-over='true'] {
+  outline: 2px dashed var(--color-accent);
+  outline-offset: 6px;
+}
+
+.dropHint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.5rem var(--space-3);
+  border: 1px dashed var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elevated);
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.dropLines {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.dropLines p {
+  margin: 0;
 }
 
 .packCard {
@@ -373,6 +402,236 @@
   font-size: var(--font-size-sm);
 }
 
+/* Search, filter, sort and selection mode toggle for installed content. */
+.contentControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.contentSearch {
+  display: flex;
+  flex: 1 1 15rem;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 11rem;
+  min-block-size: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}
+
+.contentSearch:focus-within {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-focus);
+  outline-offset: -1px;
+}
+
+.contentSearchInput {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  outline: none;
+}
+
+.contentSearchClear {
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.contentSearchClear:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.contentSelect {
+  flex: 0 1 auto;
+  max-inline-size: 100%;
+  min-block-size: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.contentFilterSummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Selection mode rows: checkbox + icon + text only, clickable across the whole row. */
+.pickList {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  margin: 0 calc(-1 * var(--space-3));
+  padding: 0;
+  list-style: none;
+}
+
+.pickItem {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  row-gap: 0.125rem;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  user-select: none;
+}
+
+.pickItem:hover {
+  background: var(--color-hover);
+}
+
+.pickItemSelected,
+.pickItemSelected:hover {
+  background: var(--color-selected);
+}
+
+.pickItemDisabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.pickCheck {
+  display: grid;
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+}
+
+.pickCheck input {
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.pickIcon {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.pickName {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 3;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-inline-size: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.pickMeta {
+  grid-column: 3;
+  min-inline-size: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.contentEmptyFilter {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.contentEmptyFilter p {
+  margin: 0;
+}
+
+/* Sticky floating bulk bar (SaveBar pattern). */
+.bulkBar {
+  position: sticky;
+  inset-block-end: var(--space-4);
+  z-index: 4;
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-solid);
+  box-shadow: var(--shadow-float);
+}
+
+.bulkTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.bulkCount {
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bulkActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+.bulkStatus {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.bulkConfirm {
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.bulkMenuUp {
+  inset-block-start: auto;
+  inset-block-end: calc(100% + var(--space-1));
+}
+
 /* Without room beside the name, the switch and the buttons go under it, in one line. */
 @container catalog (max-width: 46rem) {
   .items {
@@ -397,6 +656,24 @@
 
   .packCard .itemActions {
     grid-column: 2 / -1;
+  }
+
+  .contentSelect {
+    flex: 1 1 8rem;
+  }
+
+  .bulkBar {
+    inset-block-end: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .bulkActions {
+    inline-size: 100%;
+    margin-inline-start: 0;
+  }
+
+  .bulkMoreTop {
+    margin-inline-start: auto;
   }
 }
 

@@ -316,6 +316,8 @@ export interface InstanceSummary {
   graphics: GraphicsRecord;
   /** Zink on an Adreno phone (stage 8): whether it is chosen; absent where not offered. */
   zink?: boolean | null;
+  /** Built-in OpenGL renderer override on a phone; absent on desktop or on 26.2+. */
+  phoneRenderer?: PhoneRendererChoice | null;
   /** "Retina sharpness" on a Mac, "Full screen sharpness" on a scaled Windows screen
    * whether the game draws at the screen's full pixels, the player's choice and
    * Smooth play's together; absent or null where neither is offered. */
@@ -574,6 +576,9 @@ export type GraphicsBackend = 'opengl' | 'vulkan';
 
 /** What an installation asks for: "As in the game", OpenGL or Vulkan. */
 export type GraphicsChoice = 'game' | GraphicsBackend;
+
+/** Built-in OpenGL renderer override on Android (`auto` follows the game version). */
+export type PhoneRendererChoice = 'auto' | 'mobileglues' | 'gl4es' | 'zink';
 
 /** An installation's graphics; fields with nothing known are left out. */
 export interface GraphicsRecord {
@@ -1003,6 +1008,8 @@ export interface VoiceSettings {
   /** The level that opens the microphone by voice, in dBFS (−80 to 0). */
   thresholdDb: number;
   noiseSuppression: boolean;
+  /** Automatic gain control: levels quiet and loud microphones. */
+  autoGain: boolean;
   /** Percent, 0 to 200. */
   inputVolume: number;
   outputVolume: number;
@@ -1010,13 +1017,21 @@ export interface VoiceSettings {
   relayOnly: boolean;
   /** The push-to-talk key's name (voice::key in the core); null until one is chosen. */
   pushKey: string | null;
+  /** Global hotkey to toggle microphone mute during a call; null until chosen. */
+  muteKey: string | null;
+  /** Global hotkey to toggle deafen during a call; null until chosen. */
+  deafenKey: string | null;
 }
 
-/** Changes to the voice settings; `''` for a device or the key clears it. */
-export type VoiceSettingsPatch = Partial<Omit<VoiceSettings, 'input' | 'output' | 'pushKey'>> & {
+/** Changes to the voice settings; `''` for a device or a key clears it. */
+export type VoiceSettingsPatch = Partial<
+  Omit<VoiceSettings, 'input' | 'output' | 'pushKey' | 'muteKey' | 'deafenKey'>
+> & {
   input?: string;
   output?: string;
   pushKey?: string;
+  muteKey?: string;
+  deafenKey?: string;
 };
 
 /** A microphone or speakers the system has. */
@@ -1466,6 +1481,12 @@ export interface RoomMember {
   nick: string;
 }
 
+/** One reaction chip on a chat message: the emoji or emote ID and who added it. */
+export interface MessageReaction {
+  emoji: string;
+  users: string[];
+}
+
 /** A chat message as the friends server stored it; `body` is plain text. */
 export interface ChatMessage {
   id: number;
@@ -1478,8 +1499,9 @@ export interface ChatMessage {
    * the seconds talked, `sender` who started it. `shot` for a screenshot sent to
    * friends: `body` is its JSON (size, sha256, width, height, endpoint). `pack` for a
    * modpack shared by code: `body` is `{"code":"K7QM3XRP"}` and nothing else.
+   * `emote` for a built-in Fenek sticker (`shared/chat-emotes.json`): `body` is its ID.
    * Absent for what people wrote. */
-  kind?: 'call' | 'shot' | 'pack';
+  kind?: 'call' | 'shot' | 'pack' | 'emote';
   /** Its sender spread one site to many rooms in a few minutes, as a taken-over
    * account does (the friends service decides). */
   suspect?: boolean;
@@ -1488,6 +1510,22 @@ export interface ChatMessage {
   deviceCode?: boolean;
   /** A screenshot's (`shot`): the accounts that have fetched it so far. */
   fetchedBy?: string[];
+  /** Reactions on this message, grouped by emoji or emote ID. */
+  reactions?: MessageReaction[];
+  /** Unix seconds when the author last edited this message (`0` or absent if never edited). */
+  editedAt?: number;
+  /** ID of the message this message replies to, if any. */
+  replyTo?: number;
+  /** Snapshot preview of the replied-to message (or null when deleted/unavailable). */
+  reply?: ReplyPreview | null;
+}
+
+/** Compact preview of a message referenced by `replyTo`. */
+export interface ReplyPreview {
+  id: number;
+  sender: string;
+  body: string;
+  kind?: 'call' | 'shot' | 'pack' | 'emote';
 }
 
 /** Why a screenshot could not be sent or fetched ("Screenshot to a friend"). */
@@ -1529,6 +1567,8 @@ export interface ChatRoom {
   members: RoomMember[];
   last: ChatMessage | null;
   unread: number;
+  /** Per-room mute state for this player: `0`/absent = unmuted, `-1` = muted forever, `>0` = Unix seconds. */
+  mutedUntil?: number;
 }
 
 /** A friend's status in Minecraft's own friends list. */
@@ -1945,7 +1985,8 @@ export type ImportNote =
 
 /** A file picked in the native dialog as it is: its name and its bytes as base64. */
 /** What a file another app opened on a phone is, by its content. */
-export type OpenedKind = 'pack' | 'world' | 'mod' | 'resourcePack' | 'skin' | 'unknown';
+export type OpenedKind =
+  'pack' | 'world' | 'mod' | 'shaderPack' | 'resourcePack' | 'skin' | 'unknown';
 
 /** A file another app opened in the launcher on a phone, for its sheet. */
 export interface OpenedView {
@@ -2748,6 +2789,15 @@ export type GameFolder =
   | 'shaderpacks'
   | 'screenshots';
 
+/** Returned only on Android when firmware blocks launching the system file manager directly. */
+export interface FolderFallback {
+  instanceId: string | null;
+  worldId: string | null;
+  targetName: string;
+  folder: GameFolder | null;
+  subpath: string;
+}
+
 export type LifecycleScenario =
   'immediate_exit' | 'short' | 'long' | 'crash' | 'inherited_pipe' | 'noisy';
 
@@ -2957,6 +3007,8 @@ export interface UpdateInstanceSettingsPayload {
   compat?: boolean;
   /** Zink on an Adreno phone (stage 8); left unchanged when omitted. */
   zink?: boolean;
+  /** Built-in OpenGL renderer on Android; left unchanged when omitted. */
+  phoneRenderer?: PhoneRendererChoice;
   /** "Retina sharpness" on a Mac; left unchanged when omitted. */
   retina?: boolean;
   /** The game's resolution on a phone; left unchanged when omitted. */
@@ -3049,8 +3101,8 @@ export interface SaveSummary {
 
 /** Where a world stands with the player's cloud. */
 export interface SaveSync {
-  state: 'cloud' | 'sending' | 'waiting' | 'hereOnly' | 'copy';
-  /** The device a copy came from. */
+  state: 'cloud' | 'sending' | 'waiting' | 'hereOnly' | 'copy' | 'openElsewhere';
+  /** The device a copy came from or the device holding the world open. */
   device: string | null;
 }
 
@@ -4395,6 +4447,14 @@ export interface ModsVersion {
   /** The computers whose native libraries its files carry, when none is for a phone: it
    * will not start on one (stage 7). Empty: nothing found. */
   pcOnly: ('windows' | 'macos' | 'linux')[];
+  /** Exact native library targets carried by the main file (`windows-x64`, `macos-arm64`, ...). */
+  nativeTargets?: string[];
+  /** Manual per-OS incompatibility tags set in the catalog (`macos-arm64`, `android`, ...). */
+  incompatibleOs?: string[];
+  /** Compatibility with this machine (`ok`, `pc_only`, `likely_incompatible`, `os_incompatible`). */
+  nativeCompat?: 'ok' | 'pc_only' | 'likely_incompatible' | 'os_incompatible';
+  /** Platforms the mod carries natives for when `nativeCompat` flags a mismatch. */
+  nativePlatforms?: string[];
 }
 
 /** Soft Android bytecode risk flags detected statically from `.class` constant pools. */
@@ -4557,7 +4617,7 @@ export interface ModsPlan {
 
 /** Something in the way of a set of mods starting, as their jars say. */
 export interface ModsSetProblem {
-  kind: 'missing' | 'wrong' | 'breaks' | 'twice' | 'other_loader' | 'pc_only';
+  kind: 'missing' | 'wrong' | 'breaks' | 'twice' | 'other_loader' | 'pc_only' | 'other_platform';
   /** The mod that says so; for `twice`, the files that are the same mod. */
   titles: string[];
   /** The mod it needs or breaks: a mod ID, or `minecraft`, the loader's ID or `java`. */
@@ -4711,6 +4771,7 @@ export interface ModsImportFound {
     | 'gdlauncher'
     | 'curseforge'
     | 'modrinth'
+    | 'mrpack'
     | 'hmcl'
     | 'pcl'
     | 'lunar'
@@ -4737,6 +4798,14 @@ export interface ModsImportFound {
   leftOut: number;
   /** The same by kind. */
   left: ModsImportLeft;
+}
+
+/** Result of dropping content files onto the Installed tab on a computer. */
+export interface ModsContentDropReport {
+  added: string[];
+  blocked: string[];
+  wrongLoader: string[];
+  unsupported: string[];
 }
 
 /** What stays in the other launcher, by kind. */
@@ -5309,7 +5378,15 @@ export interface WeekSummary {
 
 /** A service feed.lapi.sh watches for a player. */
 export type OutageService =
-  'microsoft' | 'sessions' | 'files' | 'friends' | 'worlds' | 'mods' | 'skins';
+  | 'microsoft'
+  | 'sessions'
+  | 'files'
+  | 'oauth'
+  | 'updates'
+  | 'friends'
+  | 'worlds'
+  | 'mods'
+  | 'skins';
 
 /** A service a player needs that is down now, as our server saw it. */
 export interface Outage {
@@ -5883,6 +5960,8 @@ export type MonitorProblem =
   | 'game'
   | 'loader'
   | 'banned'
+  | 'webhook'
+  | 'webhook_failed'
   | 'server';
 
 export const MONITOR_PROBLEMS: readonly MonitorProblem[] = [
@@ -5916,6 +5995,8 @@ export const MONITOR_PROBLEMS: readonly MonitorProblem[] = [
   'game',
   'loader',
   'banned',
+  'webhook',
+  'webhook_failed',
   'server',
 ];
 
@@ -6020,10 +6101,11 @@ export interface MyServer {
   online: number | null;
   max: number | null;
   licensed: boolean | null;
+  downSince: number | null;
   changes: MonitorChange[];
   history: MonitorEvent[];
   people: MonitorPerson[];
-  /** A week of players by hour. */
+  /** Up to 30 days of players by hour. */
   hours: MonitorHour[];
   inCatalog: boolean;
   votes: number;
@@ -6037,6 +6119,13 @@ export interface MyServer {
   join: JoinRules;
   /** What a Forge or NeoForge server listed when last asked (stage 5); null before. */
   serverMods: ServerMods | null;
+  /** Owner-configured Discord downtime/recovery alert status (token stays masked). */
+  alerts: ServerAlerts;
+}
+
+export interface ServerAlerts {
+  enabled: boolean;
+  masked: string | null;
 }
 
 /** One mod a Forge or NeoForge server lists. */

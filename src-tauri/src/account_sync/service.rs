@@ -127,9 +127,9 @@ pub struct CloudWorld {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SaveSync {
-    /// `cloud`, `sending`, `waiting`, `hereOnly` or `copy`.
+    /// `cloud`, `sending`, `waiting`, `hereOnly`, `copy` or `openElsewhere`.
     pub state: &'static str,
-    /// The device a copy came from.
+    /// The device a copy came from or the device holding the world open.
     pub device: Option<String>,
 }
 
@@ -590,6 +590,8 @@ pub struct AccountSync {
     said: Mutex<String>,
     /// The worlds' round runs now: a world that waits to go is going.
     worlds_running: std::sync::atomic::AtomicBool,
+    /// Worlds currently open on another device: world key to device name.
+    open_elsewhere: Mutex<BTreeMap<String, String>>,
 }
 
 pub fn code(problem: &Problem) -> &'static str {
@@ -597,7 +599,7 @@ pub fn code(problem: &Problem) -> &'static str {
         Problem::SignedOut => "signed_out",
         Problem::Forgotten => "forgotten",
         Problem::Full(_) => "full",
-        Problem::TooMany | Problem::Later => "later",
+        Problem::TooMany | Problem::Stale(_) | Problem::Later => "later",
         Problem::Refused(_) => "refused",
     }
 }
@@ -625,6 +627,7 @@ impl AccountSync {
             last_quota: Mutex::new(None),
             said: Mutex::new(String::new()),
             worlds_running: std::sync::atomic::AtomicBool::new(false),
+            open_elsewhere: Mutex::new(BTreeMap::new()),
             app_version: app_version.to_owned(),
             view: Mutex::new(SyncView::default()),
             busy: tokio::sync::Mutex::new(()),
@@ -935,6 +938,7 @@ impl AccountSync {
                 .find(|d| d.id == id)
                 .map(|d| d.name.clone())
         };
+        let open_elsewhere = lock(&self.open_elsewhere).clone();
         let marks = folders
             .iter()
             .map(|folder| {
@@ -947,6 +951,11 @@ impl AccountSync {
                     SaveSync {
                         state: "hereOnly",
                         device: None,
+                    }
+                } else if let Some(holder) = linked.and_then(|(key, _)| open_elsewhere.get(key)) {
+                    SaveSync {
+                        state: "openElsewhere",
+                        device: (!holder.is_empty()).then(|| holder.clone()),
                     }
                 } else if let Some(from) = kept.copies.get(&name) {
                     SaveSync {
@@ -1276,7 +1285,7 @@ impl AccountSync {
         // Taken now: the worlds may have taken longer to go than a token lives.
         let token = self.token(app).await.map_err(|p| stopped(code(&p)))?;
         self.client
-            .push(&token, &me, std::slice::from_ref(&change))
+            .push(&token, &me, std::slice::from_ref(&change), None)
             .await
             .map_err(|p| stopped(code(&p)))?;
         round::mirror_put(&mut mirror, change);
@@ -1402,7 +1411,8 @@ impl AccountSync {
             app: app.clone(),
             parts,
         };
-        round::round(&self.client, &token, &me, &dir, &mut here).await?;
+        let round_report = round::round(&self.client, &token, &me, &dir, &mut here).await?;
+        *lock(&self.open_elsewhere) = round_report.open;
         let connected = self
             .connected()
             .filter(|_| parts.worlds && parts.installs)
@@ -1535,6 +1545,9 @@ impl AccountSync {
             }
             match worlds {
                 Ok(report) => {
+                    if !report.open_elsewhere.is_empty() {
+                        lock(&self.open_elsewhere).extend(report.open_elsewhere);
+                    }
                     let cached_used = {
                         let slot = self.last_quota.lock().unwrap_or_else(|e| e.into_inner());
                         slot.as_ref()

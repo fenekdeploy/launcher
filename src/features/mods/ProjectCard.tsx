@@ -11,7 +11,7 @@ import { ShareWithFriends } from '../friends/ShareWithFriends';
 import { categoryName, categoryOf } from './catalogCategories';
 import { Bookmark } from './favs/Bookmark';
 import { ProjectIcon } from './CatalogTile';
-import { compact, isolate, phoneRiskNames, userFacingPhoneRisks } from './helpers';
+import { compact, isolate, pcOnlyNames, phoneRiskNames, userFacingPhoneRisks } from './helpers';
 import { dayOf } from './versions';
 import { ReportForm } from './ReportForm';
 import { onPhone } from '../instances/onPhone';
@@ -237,10 +237,24 @@ export function ProjectCard({
             {hint}
           </p>
         )}
-        {version !== null && version.pcOnly.length > 0 && onPhone() && (
-          <Notice tone="warning">{t.pcOnlyHere}</Notice>
+        {version !== null && version.nativeCompat === 'os_incompatible' && (
+          <Notice tone="warning">{t.osIncompatibleHere}</Notice>
         )}
         {version !== null &&
+          version.nativeCompat !== 'os_incompatible' &&
+          !onPhone() &&
+          version.nativeCompat === 'likely_incompatible' &&
+          (version.nativePlatforms?.length ?? 0) > 0 && (
+            <Notice tone="warning">
+              {t.otherPlatformHere({ platforms: pcOnlyNames(version.nativePlatforms ?? []) })}
+            </Notice>
+          )}
+        {version !== null &&
+          version.nativeCompat !== 'os_incompatible' &&
+          version.pcOnly.length > 0 &&
+          onPhone() && <Notice tone="warning">{t.pcOnlyHere}</Notice>}
+        {version !== null &&
+          version.nativeCompat !== 'os_incompatible' &&
           version.pcOnly.length === 0 &&
           onPhone() &&
           (() => {

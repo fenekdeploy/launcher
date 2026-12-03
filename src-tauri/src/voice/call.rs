@@ -211,24 +211,61 @@ pub struct Setup {
     pub relay_only: bool,
     /// The key read for push-to-talk; none for the other activations.
     pub push_key: Option<PushKey>,
+    /// Global hotkey to toggle microphone mute during a call.
+    pub mute_key: Option<PushKey>,
+    /// Global hotkey to toggle deafen during a call.
+    pub deafen_key: Option<PushKey>,
 }
 
 impl Setup {
     pub fn of(voice: &crate::storage::models::VoiceSettings) -> Self {
+        let activation = if cfg!(mobile) && voice.activation == super::capture::Activation::Push {
+            super::capture::Activation::Voice
+        } else {
+            voice.activation
+        };
+        let (push_key, mute_key, deafen_key) = if cfg!(mobile) {
+            (None, None, None)
+        } else {
+            (
+                (activation == super::capture::Activation::Push)
+                    .then(|| voice.push_key.as_deref().and_then(PushKey::parse))
+                    .flatten(),
+                voice.mute_key.as_deref().and_then(PushKey::parse),
+                voice.deafen_key.as_deref().and_then(PushKey::parse),
+            )
+        };
         Self {
             shaping: Shaping {
-                activation: voice.activation,
+                activation,
                 threshold_db: voice.threshold_db as f32,
                 noise_suppression: voice.noise_suppression,
+                auto_gain: voice.auto_gain,
                 gain: voice.input_volume as f32 / 100.0,
             },
             input: voice.input.clone(),
             output: voice.output.clone(),
             volume: voice.output_volume as f32 / 100.0,
             relay_only: voice.relay_only,
-            push_key: (voice.activation == super::capture::Activation::Push)
-                .then(|| voice.push_key.as_deref().and_then(PushKey::parse))
-                .flatten(),
+            push_key,
+            mute_key,
+            deafen_key,
+        }
+    }
+
+    fn bindings(&self, in_call: bool) -> key::Bindings {
+        if in_call {
+            key::Bindings {
+                push: self.push_key,
+                mute: self.mute_key,
+                deafen: self.deafen_key,
+            }
+        } else {
+            key::Bindings {
+                push: self.push_key,
+                mute: None,
+                deafen: None,
+            }
         }
     }
 }
@@ -283,10 +320,10 @@ pub struct Voice {
     lifecycle: tokio::sync::Mutex<()>,
     /// The call's state, kept for a reload of the interface.
     state: Arc<Mutex<VoiceState>>,
-    /// The player's own choices, kept across calls.
-    muted: AtomicBool,
-    deafened: AtomicBool,
-    /// The push-to-talk key, read over any window.
+    /// The player's own choices, kept across calls and updated by global hotkeys.
+    muted: Arc<AtomicBool>,
+    deafened: Arc<AtomicBool>,
+    /// Global voice keys, read over any window.
     key: Arc<key::Shared>,
     /// The key held while the launcher's window has the focus (the
     /// interface tells; under Wayland the only way to hear it).
@@ -464,7 +501,8 @@ impl Voice {
             Route::Call { mesh, .. } => Some(mesh.sender()),
             Route::Test => None,
         };
-        *lock(&self.key.key) = setup.push_key;
+        *lock(&self.key.bindings) = setup.bindings(room.is_some());
+        self.key.clear_toggles();
         self.window_held.store(false, Ordering::Relaxed);
         let pump = Pump {
             engine: Arc::clone(&engine),
@@ -472,6 +510,8 @@ impl Voice {
             stop: Arc::clone(&stop),
             mesh,
             state: Arc::clone(&self.state),
+            muted: Arc::clone(&self.muted),
+            deafened: Arc::clone(&self.deafened),
             room,
             tell: Arc::clone(&tell),
             key: Arc::clone(&self.key),
@@ -619,7 +659,7 @@ impl Voice {
             let mut engine = lock(&active.engine);
             engine.set_shaping(setup.shaping);
             engine.volume = setup.volume;
-            *lock(&self.key.key) = setup.push_key;
+            *lock(&self.key.bindings) = setup.bindings(active.room().is_some());
         }
     }
 }
@@ -632,6 +672,8 @@ struct Pump {
     /// Sends to friends; none in the microphone check.
     mesh: Option<super::net::Sender>,
     state: Arc<Mutex<VoiceState>>,
+    muted: Arc<AtomicBool>,
+    deafened: Arc<AtomicBool>,
     room: Option<String>,
     tell: Tell,
     key: Arc<key::Shared>,
@@ -642,12 +684,38 @@ struct Pump {
 impl Pump {
     fn run(self) {
         let mut echo: std::collections::VecDeque<Vec<u8>> = std::collections::VecDeque::new();
+        let mut chime: std::collections::VecDeque<f32> = std::collections::VecDeque::new();
         let mut told: Option<Instant> = None;
         let mut next = Instant::now();
         while !self.stop.load(Ordering::Relaxed) {
             let input = self.queues.take_input();
+            let mut toggled = false;
             {
                 let mut engine = lock(&self.engine);
+                if self.room.is_some() {
+                    if self.key.take_mute_toggles() % 2 == 1 {
+                        engine.muted = !engine.muted;
+                        self.muted.store(engine.muted, Ordering::Relaxed);
+                        chime.clear();
+                        chime.extend(super::mix::chime(if engine.muted {
+                            super::mix::Tone::Off
+                        } else {
+                            super::mix::Tone::On
+                        }));
+                        toggled = true;
+                    }
+                    if self.key.take_deafen_toggles() % 2 == 1 {
+                        engine.deafened = !engine.deafened;
+                        self.deafened.store(engine.deafened, Ordering::Relaxed);
+                        chime.clear();
+                        chime.extend(super::mix::chime(if engine.deafened {
+                            super::mix::Tone::Off
+                        } else {
+                            super::mix::Tone::On
+                        }));
+                        toggled = true;
+                    }
+                }
                 engine.hold(
                     self.key.held.load(Ordering::Relaxed)
                         || self.window_held.load(Ordering::Relaxed),
@@ -666,12 +734,22 @@ impl Pump {
                         }
                     }
                 }
+                let chime_volume = engine.volume.clamp(0.25, 2.0);
                 while self.queues.queued_output() < QUEUED_LEAST {
-                    let pcm = engine.play();
+                    let mut pcm = engine.play();
+                    if !chime.is_empty() {
+                        for sample in &mut pcm {
+                            let Some(tone) = chime.pop_front() else {
+                                break;
+                            };
+                            *sample += tone * chime_volume;
+                        }
+                        super::mix::limit(&mut pcm);
+                    }
                     self.queues.play(&pcm);
                 }
             }
-            if told.is_none_or(|at| at.elapsed() >= TELL_EVERY) {
+            if toggled || told.is_none_or(|at| at.elapsed() >= TELL_EVERY) {
                 told = Some(Instant::now());
                 self.tell_state();
             }
@@ -701,7 +779,7 @@ impl Pump {
             muted_peers: sound.muted.into_iter().filter(|s| s != ME).collect(),
             paths: self.mesh.as_ref().map(|m| m.paths()).unwrap_or_default(),
             problem: lock(&self.queues.problem).map(VoiceProblem::from),
-            key_window_only: lock(&self.key.key).is_some()
+            key_window_only: lock(&self.key.bindings).any()
                 && self.key.unreadable.load(Ordering::Relaxed),
         };
         if self.room.is_some() {
@@ -731,6 +809,8 @@ mod tests {
             volume: 1.0,
             relay_only: false,
             push_key: None,
+            mute_key: None,
+            deafen_key: None,
         }
     }
 
@@ -768,5 +848,44 @@ mod tests {
             count_after_stop,
             "no stale state emitted after stop"
         );
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn global_hotkeys_toggle_mute_and_deafen_and_emit_state_immediately() {
+        let voice = Voice::default();
+        let heard: Arc<Mutex<Vec<VoiceState>>> = Arc::new(Mutex::new(Vec::new()));
+        let seen = Arc::clone(&heard);
+        let tell: Tell = Arc::new(move |state| lock(&seen).push(state));
+        let setup = test_setup();
+        let endpoint = bind_for(
+            Reach::Loopback,
+            Some(super::super::frame::ALPN),
+            SecretKey::generate(),
+        )
+        .await
+        .unwrap();
+        let addr_of: AddrOf = Arc::new(EndpointAddr::new);
+        voice
+            .start_call("room-1".into(), endpoint, addr_of, setup, false, tell)
+            .await
+            .unwrap();
+
+        voice.key.mute_toggles.fetch_add(1, Ordering::AcqRel);
+        let deadline = Instant::now() + Duration::from_secs(1);
+        while !voice.state().muted && Instant::now() < deadline {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+        assert!(voice.state().muted);
+        assert!(voice.muted.load(Ordering::Relaxed));
+
+        voice.key.deafen_toggles.fetch_add(1, Ordering::AcqRel);
+        let deadline = Instant::now() + Duration::from_secs(1);
+        while !voice.state().deafened && Instant::now() < deadline {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+        assert!(voice.state().deafened);
+        assert!(voice.deafened.load(Ordering::Relaxed));
+
+        voice.stop().await;
     }
 }

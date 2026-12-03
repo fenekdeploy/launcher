@@ -21,7 +21,7 @@ pub mod phone;
 mod tests;
 
 /// People in one call at most, as friends.lapi.sh seats them.
-pub const SEATS: usize = 5;
+pub const SEATS: usize = 10;
 
 /// Whether text has the shape of a key as friends.lapi.sh writes it: 64
 /// lowercase hex digits.

@@ -378,25 +378,34 @@ describe('InstallationForm', () => {
     });
     const none = render(<Shown instance={instanceFixture()} memory={snapshotFixture().memory} />);
     expect(screen.queryByRole('radio', { name: 'Zink' })).toBeNull();
+    expect(screen.queryByRole('radio', { name: 'GL4ES' })).toBeNull();
     none.unmount();
-    const usual = instanceFixture({ versionId: '1.21.4', zink: false });
+    const usual = instanceFixture({ versionId: '1.21.4', zink: false, phoneRenderer: 'auto' });
     const shown = render(<Shown instance={usual} memory={snapshotFixture().memory} />);
-    expect(screen.getByRole('radio', { name: 'Standard' })).toBeChecked();
-    expect(screen.getByText(/Zink gives you full OpenGL 4\.6/)).toBeVisible();
-    // Picking zink first asks, and Cancel keeps the usual graphics.
+    expect(screen.getByRole('radio', { name: 'Auto' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'MobileGlues' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'GL4ES' })).toBeInTheDocument();
+    expect(screen.queryByText(/Zink gives you full OpenGL 4\.6/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Graphics/i }));
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/Zink gives you full OpenGL 4\.6/);
+    // Picking zink first asks, and Cancel keeps Auto.
     fireEvent.click(screen.getByRole('radio', { name: 'Zink' }));
     expect(screen.getByRole('alertdialog')).toHaveTextContent(/several times slower/);
-    expect(screen.getByRole('radio', { name: 'Standard' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Auto' })).toBeChecked();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('alertdialog')).toBeNull();
-    expect(screen.getByRole('radio', { name: 'Standard' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Auto' })).toBeChecked();
     fireEvent.click(screen.getByRole('radio', { name: 'Zink' }));
     fireEvent.click(screen.getByRole('button', { name: 'Turn on Zink' }));
     expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(screen.getByRole('radio', { name: 'Zink' })).toBeChecked();
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => {
-      expect(sentOf(calls)).toMatchObject({ instanceId: usual.id, zink: true });
+      expect(sentOf(calls)).toMatchObject({
+        instanceId: usual.id,
+        phoneRenderer: 'zink',
+        zink: true,
+      });
     });
     shown.unmount();
     render(
@@ -406,5 +415,44 @@ describe('InstallationForm', () => {
       />,
     );
     expect(screen.getByRole('radio', { name: 'Zink' })).toBeChecked();
+  });
+
+  it('offers built-in Android OpenGL renderers with non-blocking mismatch hints', async () => {
+    const calls: { cmd: string; args: unknown }[] = [];
+    mockIPC((cmd, args) => {
+      calls.push({ cmd, args });
+      if (cmd === 'update_instance_settings') return instanceFixture();
+      if (cmd === 'get_app_snapshot') return snapshotFixture();
+      return null;
+    });
+    const modern = instanceFixture({
+      versionId: '1.21.4',
+      javaMajor: 21,
+      phoneRenderer: 'auto',
+      zink: null,
+    });
+    const shown = render(<Shown instance={modern} memory={snapshotFixture().memory} />);
+    expect(screen.queryByRole('radio', { name: 'Zink' })).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: 'GL4ES' }));
+    expect(screen.getByText(/GL4ES only provides OpenGL 2\.1/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => {
+      expect(sentOf(calls)).toMatchObject({ instanceId: modern.id, phoneRenderer: 'gl4es' });
+    });
+    shown.unmount();
+
+    // Hidden on 26.2+ where OpenGL/Vulkan selector is shown instead.
+    const nextGen = render(
+      <Shown
+        instance={instanceFixture({
+          versionId: '26.3',
+          graphics: { phone: true },
+          phoneRenderer: 'auto',
+        })}
+        memory={snapshotFixture().memory}
+      />,
+    );
+    expect(screen.queryByRole('radio', { name: 'GL4ES' })).toBeNull();
+    nextGen.unmount();
   });
 });

@@ -61,18 +61,22 @@ export function timed(list: readonly Frame[], at: number | null, ms: number): Fr
   return next.every((f, i) => f.ms === list[i]?.ms) ? null : next;
 }
 
-/** All frames as one picture's pixels, one under another (the saved strip). */
+/** All frames as one picture's pixels, one under another (the saved strip), and
+ * their glow levels in the same order. */
 export function stripPixels(list: readonly Frame[]): {
   width: number;
   height: number;
   data: Uint8ClampedArray<ArrayBuffer>;
+  glow: Uint8Array;
 } {
   const width = list[0]?.picture.size ?? 0;
   const data = new Uint8ClampedArray(width * width * 4 * list.length);
+  const glow = new Uint8Array(width * width * list.length);
   list.forEach((f, i) => {
     data.set(f.picture.data, i * width * width * 4);
+    glow.set(f.picture.glow, i * width * width);
   });
-  return { width, height: width * list.length, data };
+  return { width, height: width * list.length, data, glow };
 }
 
 /** The frames' times for the upload, or null for a still skin. */
@@ -80,13 +84,25 @@ export function timesOf(list: readonly Frame[]): number[] | null {
   return list.length > 1 ? list.map((f) => f.ms) : null;
 }
 
-/** The pictures of a strip's pixels (`height` a whole number of squares, at most 32). */
-export function splitStrip(width: number, height: number, data: Uint8ClampedArray): Picture[] {
+/** The pictures of a strip's pixels (`height` a whole number of squares, at most 32),
+ * each with its part of the strip's glow, if it has one. */
+export function splitStrip(
+  width: number,
+  height: number,
+  data: Uint8ClampedArray,
+  glow: Uint8Array | null = null,
+): Picture[] {
   if (width <= 0 || height % width !== 0 || data.length !== width * height * 4) return [];
+  const levels = glow !== null && glow.length === width * height ? glow : null;
   const count = Math.min(FRAMES_MAX, height / width);
-  const one = width * width * 4;
+  const one = width * width;
   return Array.from(
     { length: count },
-    (_, i) => new Picture(width, data.slice(i * one, (i + 1) * one)),
+    (_, i) =>
+      new Picture(
+        width,
+        data.slice(i * one * 4, (i + 1) * one * 4),
+        levels?.slice(i * one, (i + 1) * one),
+      ),
   );
 }

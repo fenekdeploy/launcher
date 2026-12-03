@@ -33,6 +33,10 @@ pub const CALL_EVENT: &str = "friends://call";
 pub const SITE_LINKS_EVENT: &str = "friends://site-links";
 /// A friend fetched a screenshot: `{ room, message, account }`.
 pub const SHOT_GOT_EVENT: &str = "friends://shot-got";
+/// A member added or removed a reaction: `{ room, message, account, emoji, added }`.
+pub const REACTION_EVENT: &str = "friends://reaction";
+/// The author edited a message: `{ room, message, body, editedAt, deviceCode? }`.
+pub const EDITED_EVENT: &str = "friends://edited";
 /// Links one answer carries at most (the service keeps 20 an account).
 const MAX_SITE_LINKS: usize = 20;
 /// Calls kept at most: one per room the account is in.
@@ -133,6 +137,24 @@ pub struct Member {
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct MessageReaction {
+    pub emoji: String,
+    pub users: Vec<String>,
+}
+
+/// Compact snapshot of a quoted parent message for inline reply previews.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ReplyPreview {
+    pub id: i64,
+    pub sender: String,
+    pub body: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub kind: String,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ChatMessage {
     pub id: i64,
     pub room: String,
@@ -141,7 +163,8 @@ pub struct ChatMessage {
     pub created: i64,
     /// Empty for what someone wrote; `call` for the line an ended call
     /// leaves, its body `missed` or the seconds talked; `shot` for a
-    /// screenshot, its body what [`crate::shots::Shot`] holds.
+    /// screenshot, its body what [`crate::shots::Shot`] holds; `emote` for a
+    /// built-in Fenek sticker emote (`shared/chat-emotes.json`).
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub kind: String,
     /// Its sender spread one site to many rooms, as a taken-over account
@@ -154,11 +177,28 @@ pub struct ChatMessage {
     /// Names a Microsoft sign-in page next to a code: the chat warns reader and sender.
     #[serde(default, skip_serializing_if = "is_false")]
     pub device_code: bool,
+    /// Reactions on this message, grouped by emoji or emote ID.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub reactions: Vec<MessageReaction>,
+    /// Unix seconds when last edited by its author; 0 when never edited.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub edited_at: i64,
+    /// Parent message ID in the same room when replying.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reply_to: Option<i64>,
+    /// Preview of the quoted parent message (absent when deleted or not a reply).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reply: Option<ReplyPreview>,
 }
 
 #[allow(clippy::trivially_copy_pass_by_ref)]
 fn is_false(value: &bool) -> bool {
     !*value
+}
+
+#[allow(clippy::trivially_copy_pass_by_ref)]
+fn is_zero(value: &i64) -> bool {
+    *value == 0
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -172,6 +212,19 @@ pub struct Room {
     pub members: Vec<Member>,
     pub last: Option<ChatMessage>,
     pub unread: i64,
+    /// Per-room notification mute (`0` = unmuted, `-1` = forever, `>0` = Unix seconds).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub muted_until: i64,
+}
+
+fn now_unix_seconds() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs() as i64)
+}
+
+fn room_muted(room: &Room, now_sec: i64) -> bool {
+    room.muted_until == -1 || room.muted_until > now_sec
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
@@ -355,7 +408,13 @@ impl Friends {
             let mut view = lock(&self.view);
             let before = view.clone();
             edit(&mut view);
-            view.unread = view.rooms.iter().map(|r| r.unread).sum();
+            let now_sec = now_unix_seconds();
+            view.unread = view
+                .rooms
+                .iter()
+                .filter(|r| !room_muted(r, now_sec))
+                .map(|r| r.unread)
+                .sum();
             if *view == before {
                 return;
             }
@@ -657,13 +716,18 @@ impl Friends {
                     });
                 }
                 if !mine
-                    && (message.kind.is_empty() || message.kind == "shot" || message.kind == "pack")
+                    && (message.kind.is_empty()
+                        || message.kind == "shot"
+                        || message.kind == "pack"
+                        || message.kind == "emote")
                 {
+                    let now_sec = now_unix_seconds();
                     let title = {
                         let view = lock(&self.view);
                         view.rooms
                             .iter()
                             .find(|r| r.id == message.room)
+                            .filter(|room| !room_muted(room, now_sec))
                             .map(|room| {
                                 let sender = room
                                     .members
@@ -683,6 +747,8 @@ impl Friends {
                             shot_words(settings.language.as_str())
                         } else if message.kind == "pack" {
                             pack_words(settings.language.as_str())
+                        } else if message.kind == "emote" {
+                            emote_fallback(&message.body)
                         } else {
                             message_words(&message.body, settings.language.as_str())
                         };
@@ -699,6 +765,66 @@ impl Friends {
                     return;
                 };
                 let _ = app.emit(REMOVED_EVENT, json!({ "room": room, "message": message }));
+            }
+            Some("edited") => {
+                let (Some(room), Some(message), Some(body), Some(edited_at)) = (
+                    event["room"]
+                        .as_str()
+                        .filter(|r| uuid::Uuid::parse_str(r).is_ok()),
+                    event["message"].as_i64(),
+                    event["body"].as_str(),
+                    event["editedAt"].as_i64(),
+                ) else {
+                    return;
+                };
+                let device_code = event["deviceCode"].as_bool() == Some(true);
+                self.set(app, |view| {
+                    if let Some(target) = view.rooms.iter_mut().find(|r| r.id == room)
+                        && let Some(last) = target.last.as_mut()
+                        && last.id == message
+                    {
+                        last.body = body.to_owned();
+                        last.edited_at = edited_at;
+                        last.device_code = device_code;
+                    }
+                });
+                let mut payload = json!({
+                    "room": room,
+                    "message": message,
+                    "body": body,
+                    "editedAt": edited_at,
+                });
+                if device_code {
+                    payload["deviceCode"] = json!(true);
+                }
+                let _ = app.emit(EDITED_EVENT, payload);
+            }
+            Some("reaction") => {
+                let (Some(room), Some(message), Some(account), Some(emoji), Some(added)) = (
+                    event["room"]
+                        .as_str()
+                        .filter(|r| uuid::Uuid::parse_str(r).is_ok()),
+                    event["message"].as_i64(),
+                    event["account"]
+                        .as_str()
+                        .filter(|a| uuid::Uuid::parse_str(a).is_ok()),
+                    event["emoji"]
+                        .as_str()
+                        .filter(|e| !e.is_empty() && e.len() <= 40),
+                    event["added"].as_bool(),
+                ) else {
+                    return;
+                };
+                let _ = app.emit(
+                    REACTION_EVENT,
+                    json!({
+                        "room": room,
+                        "message": message,
+                        "account": account,
+                        "emoji": emoji,
+                        "added": added,
+                    }),
+                );
             }
             Some("suspect") => {
                 let Some(room) = event["room"].as_str() else {
@@ -999,6 +1125,51 @@ impl Friends {
                 reqwest::Method::POST,
                 &format!("/v1/rooms/{room}/packs"),
                 Some(json!({ "code": code })),
+            )
+            .await?;
+        serde_json::from_value(answer["message"].clone()).map_err(|_| FriendsProblem::Server)
+    }
+
+    /// Toggles a curated reaction (safe Unicode emoji or built-in Fenek emote ID)
+    /// on a message; returns whether the reaction is now added.
+    pub async fn react<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        message: i64,
+        emoji: &str,
+    ) -> Result<bool, FriendsProblem> {
+        let emoji = emoji.trim();
+        if message <= 0 || emoji.is_empty() || emoji.len() > 40 {
+            return Err(FriendsProblem::Invalid);
+        }
+        let answer = self
+            .call(
+                app,
+                reqwest::Method::POST,
+                &format!("/v1/messages/{message}/react"),
+                Some(json!({ "emoji": emoji })),
+            )
+            .await?;
+        Ok(answer["added"].as_bool() == Some(true))
+    }
+
+    /// Sends a built-in Fenek sticker emote (`kind = "emote"`) to a room.
+    pub async fn send_emote<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        room: &str,
+        emote: &str,
+    ) -> Result<ChatMessage, FriendsProblem> {
+        let emote = emote.trim();
+        if uuid::Uuid::parse_str(room).is_err() || !emote_fallbacks().contains_key(emote) {
+            return Err(FriendsProblem::Invalid);
+        }
+        let answer = self
+            .call(
+                app,
+                reqwest::Method::POST,
+                &format!("/v1/rooms/{room}/emotes"),
+                Some(json!({ "emote": emote })),
             )
             .await?;
         serde_json::from_value(answer["message"].clone()).map_err(|_| FriendsProblem::Server)
@@ -1378,22 +1549,93 @@ impl Friends {
         app: &AppHandle<R>,
         room: &str,
         body: &str,
+        reply_to: Option<i64>,
     ) -> Result<ChatMessage, FriendsProblem> {
         if uuid::Uuid::parse_str(room).is_err()
             || body.trim().is_empty()
             || body.chars().count() > 2000
+            || reply_to.is_some_and(|id| id <= 0)
         {
             return Err(FriendsProblem::Invalid);
+        }
+        let mut payload = json!({ "body": body });
+        if let Some(parent) = reply_to {
+            payload["replyTo"] = json!(parent);
         }
         let answer = self
             .call(
                 app,
                 reqwest::Method::POST,
                 &format!("/v1/rooms/{room}/messages"),
+                Some(payload),
+            )
+            .await?;
+        serde_json::from_value(answer["message"].clone()).map_err(|_| FriendsProblem::Server)
+    }
+
+    /// Sets per-room notification mute (`0` = unmuted, `-1` = forever, `>0` = Unix seconds).
+    pub async fn set_room_mute<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        room: &str,
+        until: i64,
+    ) -> Result<(), FriendsProblem> {
+        if uuid::Uuid::parse_str(room).is_err() || !(-1..=4_102_444_800).contains(&until) {
+            return Err(FriendsProblem::Invalid);
+        }
+        self.call(
+            app,
+            reqwest::Method::POST,
+            &format!("/v1/rooms/{room}/mute"),
+            Some(json!({ "until": until })),
+        )
+        .await?;
+        self.set(app, |view| {
+            if let Some(target) = view.rooms.iter_mut().find(|r| r.id == room) {
+                target.muted_until = until;
+            }
+        });
+        Ok(())
+    }
+
+    /// Edits one's own plain-text message within the 15-minute window.
+    pub async fn edit<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        message: i64,
+        body: &str,
+    ) -> Result<ChatMessage, FriendsProblem> {
+        if message <= 0 || body.trim().is_empty() || body.chars().count() > 2000 {
+            return Err(FriendsProblem::Invalid);
+        }
+        let answer = self
+            .call(
+                app,
+                reqwest::Method::POST,
+                &format!("/v1/messages/{message}/edit"),
                 Some(json!({ "body": body })),
             )
             .await?;
         serde_json::from_value(answer["message"].clone()).map_err(|_| FriendsProblem::Server)
+    }
+
+    /// Deletes one's own message (excluding ended call records).
+    pub async fn delete<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        message: i64,
+    ) -> Result<(), FriendsProblem> {
+        if message <= 0 {
+            return Err(FriendsProblem::Invalid);
+        }
+        self.call(
+            app,
+            reqwest::Method::POST,
+            &format!("/v1/messages/{message}/delete"),
+            None,
+        )
+        .await?;
+        Ok(())
     }
 
     /// The room was read up to `upto`.
@@ -1541,6 +1783,27 @@ fn shot_words(language: &str) -> &'static str {
 
 fn pack_words(language: &str) -> &'static str {
     crate::i18n::t(language, "friends.packInvite")
+}
+
+fn emote_fallbacks() -> &'static std::collections::HashMap<String, String> {
+    static FALLBACKS: std::sync::OnceLock<std::collections::HashMap<String, String>> =
+        std::sync::OnceLock::new();
+    FALLBACKS.get_or_init(|| {
+        #[derive(Deserialize)]
+        struct RawEmotes {
+            fallbacks: std::collections::HashMap<String, String>,
+        }
+        serde_json::from_str::<RawEmotes>(include_str!("../../shared/chat-emotes.json"))
+            .map(|r| r.fallbacks)
+            .unwrap_or_default()
+    })
+}
+
+fn emote_fallback(emote: &str) -> &'static str {
+    emote_fallbacks()
+        .get(emote)
+        .map(String::as_str)
+        .unwrap_or("🦊")
 }
 
 fn pack_updated_words(language: &str) -> &'static str {
@@ -1725,6 +1988,7 @@ mod tests {
             phone_resolution: Default::default(),
             frames_resolution: None,
             zink: false,
+            phone_renderer: Default::default(),
             retina_off: false,
         };
         assert_eq!(playing_text(&instance), "Minecraft 1.21.1");

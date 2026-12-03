@@ -623,7 +623,7 @@ async fn mine_is_asked_with_the_account() {
     let mut server = my_server();
     server["changes"] = json!([]);
     fake.answer(
-        "GET /v1/mine",
+        "GET /v1/mine?days=30",
         200,
         json!({ "servers": [server], "claims": [] }),
     );
@@ -808,4 +808,101 @@ fn my_server_s_builds_are_read_through_the_rules() {
     assert!(found.servers[0].builds.is_empty() && found.servers[0].join.now);
     s["builds"][0]["source"] = json!("../x");
     assert!(mine(&json!({ "servers": [s], "claims": [] }), ME).is_none());
+}
+
+#[tokio::test]
+async fn alerts_and_thirty_day_mine_history_are_handled() {
+    let (_dir, state, writes, fake) = setup();
+    let me = Account(Some(ME));
+
+    // Bad id or empty webhook is refused locally without a network call.
+    assert_eq!(
+        writes
+            .set_alerts(
+                &state,
+                &me,
+                "../4",
+                "https://discord.com/api/webhooks/1/abc"
+            )
+            .await,
+        Err(WriteProblem::NotFound)
+    );
+    assert_eq!(
+        writes.set_alerts(&state, &me, "4", "   ").await,
+        Err(WriteProblem::Webhook)
+    );
+    assert!(fake.calls().is_empty());
+
+    fake.answer(
+        "PUT /v1/listings/4/alerts",
+        400,
+        json!({ "error": "webhook" }),
+    );
+    assert_eq!(
+        writes
+            .set_alerts(&state, &me, "4", "https://evil.example/hook")
+            .await,
+        Err(WriteProblem::Webhook)
+    );
+
+    let hook = "https://discord.com/api/webhooks/123456/secret-token-abcd";
+    fake.answer(
+        "PUT /v1/listings/4/alerts",
+        200,
+        json!({ "enabled": true, "masked": "https://discord.com/api/webhooks/123456/…abcd" }),
+    );
+    writes.set_alerts(&state, &me, "4", hook).await.unwrap();
+    assert_eq!(fake.calls().last().unwrap().2, json!({ "webhook": hook }));
+
+    fake.answer(
+        "POST /v1/listings/4/alerts/test",
+        502,
+        json!({ "error": "webhook_failed" }),
+    );
+    assert_eq!(
+        writes.test_alerts(&state, &me, "4").await,
+        Err(WriteProblem::WebhookFailed)
+    );
+
+    fake.answer(
+        "POST /v1/listings/4/alerts/test",
+        200,
+        json!({ "sent": true }),
+    );
+    writes.test_alerts(&state, &me, "4").await.unwrap();
+
+    fake.answer(
+        "DELETE /v1/listings/4/alerts",
+        200,
+        json!({ "removed": true }),
+    );
+    writes.delete_alerts(&state, &me, "4").await.unwrap();
+
+    // 30-day history (720 hours), downSince, and masked alerts parse cleanly.
+    let mut s = my_server();
+    s["ping"] = json!({
+        "at": 1_800_003_600,
+        "up": false,
+        "online": null,
+        "max": 100,
+        "licensed": false,
+        "down_since": 1_800_000_000,
+    });
+    s["alerts"] = json!({
+        "enabled": true,
+        "masked": "https://discord.com/api/webhooks/123456/…abcd",
+    });
+    s["hours"] = json!(
+        (0..720)
+            .map(|i| json!({ "at": 1_800_000_000 + i * 3600, "up": true, "online": i % 50 }))
+            .collect::<Vec<_>>()
+    );
+    let (found, _) = mine(&json!({ "servers": [s], "claims": [] }), ME).unwrap();
+    assert_eq!(found.servers[0].hours.len(), 720);
+    assert_eq!(found.servers[0].down_since, Some(1_800_000_000));
+    assert!(found.servers[0].alerts.enabled);
+    assert_eq!(
+        found.servers[0].alerts.masked.as_deref(),
+        Some("https://discord.com/api/webhooks/123456/…abcd")
+    );
 }

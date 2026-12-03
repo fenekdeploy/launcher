@@ -1925,8 +1925,100 @@ fn on_a_phone_a_mod_with_libraries_only_for_computers_is_named() {
             ("pc_only", "Other Mod.jar", vec!["windows"]),
         ]
     );
-    // On a computer it is no problem.
-    assert!(content::check_folder(&fabric_at("0.16.14"), &lock, &local, &[], false).is_empty());
+    // On a Linux computer it is no problem (the single windows-only helper stays quiet).
+    // The host is named, because on a Mac the Windows+Linux library is `other_platform`
+    // (checked below).
+    assert!(
+        content::check_folder_for(
+            &fabric_at("0.16.14"),
+            &lock,
+            &local,
+            &[],
+            mod_meta::HostTarget::LinuxX64,
+        )
+        .is_empty()
+    );
+
+    // On macOS Apple Silicon: a mod shipping Windows+Linux (2+ other desktop OSes) or
+    // macOS Intel only triggers `other_platform`, while a single Windows `.dll` does not.
+    let desktop_local = [
+        jar("mods/phys.jar", "phys", &["windows-x64", "linux-x64"]),
+        jar("mods/intel.jar", "intel", &["macos-x64"]),
+        jar(
+            "mods/universal.jar",
+            "universal",
+            &["macos-x64", "macos-arm64"],
+        ),
+        jar("mods/win_helper.jar", "helper", &["windows-x64"]),
+    ];
+    let mac_problems = content::check_folder_for(
+        &fabric_at("0.16.14"),
+        &ContentLock::default(),
+        &desktop_local,
+        &[],
+        mod_meta::HostTarget::MacosArm64,
+    );
+    let mac_found: Vec<(&str, &str, Vec<&str>)> = mac_problems
+        .iter()
+        .map(|p| {
+            (
+                p.kind.as_str(),
+                p.titles[0].as_str(),
+                p.versions.iter().map(String::as_str).collect(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        mac_found,
+        [
+            ("other_platform", "phys.jar", vec!["windows", "linux"]),
+            ("other_platform", "intel.jar", vec!["macos-x64"]),
+        ]
+    );
+}
+
+#[test]
+fn native_info_distinguishes_optional_dll_mandatory_mismatch_and_manual_overrides() {
+    let win_linux = json!({ "nativeTargets": ["windows-x64", "linux-x64"] });
+    let (targets, overrides, compat, platforms) =
+        super::native_info(&win_linux, mod_meta::HostTarget::MacosArm64);
+    assert_eq!(targets, ["windows-x64", "linux-x64"]);
+    assert!(overrides.is_empty());
+    assert_eq!(compat, "likely_incompatible");
+    assert_eq!(platforms, ["windows", "linux"]);
+
+    // Single Windows `.dll` stays quiet on macOS, but flags Windows ARM64 and Android.
+    let single_win = json!({ "nativeTargets": ["windows-x64"] });
+    assert_eq!(
+        super::native_info(&single_win, mod_meta::HostTarget::MacosArm64).2,
+        "ok"
+    );
+    assert_eq!(
+        super::native_info(&single_win, mod_meta::HostTarget::WindowsArm64).2,
+        "likely_incompatible"
+    );
+    assert_eq!(
+        super::native_info(&single_win, mod_meta::HostTarget::AndroidArm64).2,
+        "pc_only"
+    );
+
+    // Manual override on a pure-Java mod emits `os_incompatible` with empty platforms.
+    let manual = json!({ "incompatibleOs": ["macos-arm64", "android", "junk"] });
+    let (_, overrides, compat, platforms) =
+        super::native_info(&manual, mod_meta::HostTarget::MacosArm64);
+    assert_eq!(overrides, ["android", "macos-arm64"]);
+    assert_eq!(compat, "os_incompatible");
+    assert!(platforms.is_empty());
+
+    // Manual Android override even when an Android native is present still emits `os_incompatible`.
+    let manual_android = json!({
+        "nativeTargets": ["windows-x64", "android-arm64"],
+        "incompatibleOs": ["android"]
+    });
+    let (_, _, compat, platforms) =
+        super::native_info(&manual_android, mod_meta::HostTarget::AndroidArm64);
+    assert_eq!(compat, "os_incompatible");
+    assert!(platforms.is_empty());
 }
 
 #[test]
@@ -6483,6 +6575,7 @@ mod shared_packs {
             phone_resolution: Default::default(),
             frames_resolution: None,
             zink: false,
+            phone_renderer: Default::default(),
             retina_off: false,
         }
     }
@@ -7798,4 +7891,329 @@ async fn an_install_never_follows_a_link_in_place_of_a_content_folder() {
     );
     assert_eq!(fs::read_dir(outside.path()).unwrap().count(), 0);
     assert_eq!(fs::read_dir(world_outside.path()).unwrap().count(), 0);
+}
+
+#[tokio::test]
+async fn updates_uses_batch_endpoint_without_per_project_version_calls() {
+    struct BatchOnly {
+        hits: Vec<super::BatchUpdateHit>,
+        calls: std::sync::atomic::AtomicUsize,
+    }
+    impl Catalog for BatchOnly {
+        async fn version(&self, _: &str) -> LauncherResult<Version> {
+            panic!("per-project version() must not be called when batch succeeds");
+        }
+        async fn project(&self, _: &str) -> LauncherResult<Project> {
+            panic!("per-project project() must not be called when batch succeeds");
+        }
+        async fn versions(
+            &self,
+            _: &str,
+            _: Option<&str>,
+            _: Option<&str>,
+        ) -> LauncherResult<Vec<Version>> {
+            panic!("per-project versions() must not be called when batch succeeds");
+        }
+        async fn fetch(&self, _: &str) -> LauncherResult<()> {
+            Ok(())
+        }
+        async fn lookup(&self, _: &[String]) -> LauncherResult<Vec<Found>> {
+            Ok(Vec::new())
+        }
+        async fn batch_updates(
+            &self,
+            game: &str,
+            loaders: &[&str],
+            items: &[super::BatchUpdateAsk],
+        ) -> LauncherResult<Option<Vec<super::BatchUpdateHit>>> {
+            self.calls.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            assert_eq!(game, "1.21.1");
+            assert_eq!(loaders, &["fabric"]);
+            assert_eq!(items.len(), 2);
+            Ok(Some(self.hits.clone()))
+        }
+    }
+
+    let dir = tempfile::tempdir().unwrap();
+    touch(dir.path(), "mods/terralith.jar");
+    touch(dir.path(), "saves/World/datapacks/terralith.zip");
+    let mut dp = locked("saves/World/datapacks/terralith.zip", 1, 11);
+    dp.kind = "datapack".to_owned();
+    let lock = ContentLock {
+        schema_version: 1,
+        items: vec![locked("mods/terralith.jar", 1, 10), dp],
+        pack: None,
+        published: None,
+        pinned: Vec::new(),
+    };
+    let catalog = BatchOnly {
+        calls: std::sync::atomic::AtomicUsize::new(0),
+        hits: vec![
+            super::BatchUpdateHit {
+                project_id: id(1),
+                kind: "mod".to_owned(),
+                version_id: id(13),
+                number: "2.0.0".to_owned(),
+                published: 200,
+            },
+            super::BatchUpdateHit {
+                project_id: id(1),
+                kind: "datapack".to_owned(),
+                version_id: id(12),
+                number: "2.0-dp".to_owned(),
+                published: 200,
+            },
+        ],
+    };
+    let offers = content::updates(&catalog, &fabric(), &lock, &[], dir.path())
+        .await
+        .unwrap();
+    assert_eq!(catalog.calls.load(std::sync::atomic::Ordering::SeqCst), 1);
+    assert_eq!(offers.len(), 2);
+    assert_eq!(offers[0].path, "mods/terralith.jar");
+    assert_eq!(offers[0].to_version_id, id(13));
+    assert_eq!(offers[0].to_number, "2.0.0");
+    assert_eq!(offers[1].path, "saves/World/datapacks/terralith.zip");
+    assert_eq!(offers[1].to_version_id, id(12));
+    assert_eq!(offers[1].to_number, "2.0-dp");
+}
+
+#[test]
+fn set_enabled_many_toggles_valid_batch_and_rejects_collision_atomically() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+    let inst = InstanceId::generate();
+    let game = root.game_dir(inst);
+    touch(&game, "mods/a.jar");
+    touch(&game, "mods/b.jar");
+    touch(&game, "mods/c.jar.disabled");
+
+    // Disable a + b + already-disabled c (duplicate path ignored).
+    let changed = content::set_enabled_many(
+        &root,
+        inst,
+        &[
+            "mods/a.jar".to_owned(),
+            "mods/b.jar".to_owned(),
+            "mods/a.jar".to_owned(),
+            "mods/c.jar.disabled".to_owned(),
+        ],
+        false,
+    )
+    .unwrap();
+    assert_eq!(changed, 2);
+    assert!(game.join("mods/a.jar.disabled").exists());
+    assert!(game.join("mods/b.jar.disabled").exists());
+    assert!(game.join("mods/c.jar.disabled").exists());
+
+    // Create a collision on mods/b.jar so re-enabling [a, b] fails before moving anything.
+    touch(&game, "mods/b.jar");
+    assert!(
+        content::set_enabled_many(
+            &root,
+            inst,
+            &[
+                "mods/a.jar.disabled".to_owned(),
+                "mods/b.jar.disabled".to_owned(),
+            ],
+            true,
+        )
+        .is_err()
+    );
+    // Atomicity: mods/a.jar.disabled was NOT renamed when mods/b.jar.disabled failed validation.
+    assert!(game.join("mods/a.jar.disabled").exists());
+    assert!(!game.join("mods/a.jar").exists());
+}
+
+#[test]
+fn pin_many_pins_unpins_once_and_rejects_datapacks() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+    let inst = InstanceId::generate();
+    let game = root.game_dir(inst);
+    touch(&game, "mods/a.jar");
+    touch(&game, "resourcepacks/pack.zip.disabled");
+    touch(&game, "saves/World/datapacks/dp.zip");
+
+    // Datapacks cannot be pinned, and the whole call fails before touching the lock.
+    assert!(
+        content::pin_many(
+            &root,
+            inst,
+            &[
+                "mods/a.jar".to_owned(),
+                "saves/World/datapacks/dp.zip".to_owned(),
+            ],
+            true,
+        )
+        .is_err()
+    );
+    assert!(content::load_lock(&root, inst).pinned.is_empty());
+
+    // Pin mod + disabled resourcepack in one pass.
+    let count = content::pin_many(
+        &root,
+        inst,
+        &[
+            "mods/a.jar".to_owned(),
+            "resourcepacks/pack.zip.disabled".to_owned(),
+            "mods/a.jar".to_owned(),
+        ],
+        true,
+    )
+    .unwrap();
+    assert_eq!(count, 2);
+    let lock = content::load_lock(&root, inst);
+    assert_eq!(lock.pinned.len(), 2);
+    assert!(lock.pinned.iter().any(|p| p.path == "mods/a.jar"));
+    assert!(
+        lock.pinned
+            .iter()
+            .any(|p| p.path == "resourcepacks/pack.zip")
+    );
+
+    // Unpin both in one pass.
+    let unpinned = content::pin_many(
+        &root,
+        inst,
+        &[
+            "mods/a.jar".to_owned(),
+            "resourcepacks/pack.zip.disabled".to_owned(),
+        ],
+        false,
+    )
+    .unwrap();
+    assert_eq!(unpinned, 2);
+    assert!(content::load_lock(&root, inst).pinned.is_empty());
+}
+
+#[test]
+fn remove_many_deletes_files_and_cleans_lock_and_pins() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+    let inst = InstanceId::generate();
+    let game = root.game_dir(inst);
+    touch(&game, "mods/a.jar");
+    touch(&game, "mods/b.jar.disabled");
+    touch(&game, "mods/keep.jar");
+
+    let lock = ContentLock {
+        schema_version: 1,
+        items: vec![
+            locked("mods/a.jar", 1, 10),
+            locked("mods/b.jar", 2, 20),
+            locked("mods/keep.jar", 3, 30),
+        ],
+        pack: None,
+        published: None,
+        pinned: Vec::new(),
+    };
+    content::save_published(&root, inst, &lock).unwrap();
+    content::pin_many(
+        &root,
+        inst,
+        &["mods/a.jar".to_owned(), "mods/keep.jar".to_owned()],
+        true,
+    )
+    .unwrap();
+
+    // Missing file fails pre-validation without deleting anything.
+    assert!(
+        content::remove_many(
+            &root,
+            inst,
+            &["mods/a.jar".to_owned(), "mods/missing.jar".to_owned()],
+        )
+        .is_err()
+    );
+    assert!(game.join("mods/a.jar").exists());
+
+    // Valid batch removes files and strips both lock items and pins in one save.
+    let removed = content::remove_many(
+        &root,
+        inst,
+        &["mods/a.jar".to_owned(), "mods/b.jar.disabled".to_owned()],
+    )
+    .unwrap();
+    assert_eq!(removed, 2);
+    assert!(!game.join("mods/a.jar").exists());
+    assert!(!game.join("mods/b.jar.disabled").exists());
+    assert!(game.join("mods/keep.jar").exists());
+    let after = content::load_lock(&root, inst);
+    assert_eq!(after.items.len(), 1);
+    assert_eq!(after.items[0].path, "mods/keep.jar");
+    assert_eq!(after.pinned.len(), 1);
+    assert_eq!(after.pinned[0].path, "mods/keep.jar");
+}
+
+#[tokio::test]
+async fn needed_by_many_ignores_co_selected_dependents_and_finds_shared_unused_lib() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+    let inst = InstanceId::generate();
+    let game = root.game_dir(inst);
+    touch(&game, "mods/app-one.jar");
+    touch(&game, "mods/app-two.jar");
+    touch(&game, "mods/shared-lib.jar");
+    touch(&game, "mods/other-app.jar");
+
+    let mut app_one = locked("mods/app-one.jar", 1, 10);
+    app_one.title = "App One".to_owned();
+    app_one.requires = Some(vec![id(3)]);
+
+    let mut app_two = locked("mods/app-two.jar", 2, 20);
+    app_two.title = "App Two".to_owned();
+    app_two.requires = Some(vec![id(3)]);
+
+    let mut shared_lib = locked("mods/shared-lib.jar", 3, 30);
+    shared_lib.title = "Shared Lib".to_owned();
+    shared_lib.dependency = true;
+    shared_lib.requires = Some(Vec::new());
+
+    let mut other_app = locked("mods/other-app.jar", 4, 40);
+    other_app.title = "Other App".to_owned();
+    other_app.requires = Some(vec![id(1)]);
+
+    let lock = ContentLock {
+        schema_version: 1,
+        items: vec![app_one, app_two, shared_lib, other_app],
+        pack: None,
+        published: None,
+        pinned: Vec::new(),
+    };
+    content::save_published(&root, inst, &lock).unwrap();
+
+    let installer = content::Installer::new("0.0.0-test").unwrap();
+
+    // Removing BOTH app-one and app-two: shared-lib becomes unused, only other-app still needs app-one.
+    let res = installer
+        .needed_by_many(
+            None::<&Fake>,
+            &root,
+            inst,
+            &[],
+            &["mods/app-one.jar".to_owned(), "mods/app-two.jar".to_owned()],
+        )
+        .await;
+    assert_eq!(res.needed_by, vec!["Other App"]);
+    assert_eq!(res.unused.len(), 1);
+    assert_eq!(res.unused[0].path, "mods/shared-lib.jar");
+
+    // Removing app-one + app-two + shared-lib together: shared-lib is already selected so not in unused,
+    // and app-one/app-two do NOT spuriously warn that they need shared-lib.
+    let res_all = installer
+        .needed_by_many(
+            None::<&Fake>,
+            &root,
+            inst,
+            &[],
+            &[
+                "mods/app-one.jar".to_owned(),
+                "mods/app-two.jar".to_owned(),
+                "mods/shared-lib.jar".to_owned(),
+            ],
+        )
+        .await;
+    assert_eq!(res_all.needed_by, vec!["Other App"]);
+    assert!(res_all.unused.is_empty());
 }

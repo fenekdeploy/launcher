@@ -160,6 +160,57 @@ impl Drop for Audio {
     }
 }
 
+#[cfg(target_os = "android")]
+struct CallAudioGuard;
+
+#[cfg(target_os = "android")]
+impl CallAudioGuard {
+    fn enter() -> Self {
+        super::phone::start_call_audio();
+        Self
+    }
+}
+
+#[cfg(target_os = "android")]
+impl Drop for CallAudioGuard {
+    fn drop(&mut self) {
+        super::phone::stop_call_audio();
+    }
+}
+
+#[cfg(target_os = "android")]
+#[allow(dead_code)]
+enum AndroidOpened {
+    Voice(android_voice::Streams),
+    Cpal(cpal::Stream, cpal::Stream),
+}
+
+#[cfg(target_os = "android")]
+fn open_android(
+    input: Option<&str>,
+    output: Option<&str>,
+    queues: &Queues,
+) -> Result<AndroidOpened, DeviceProblem> {
+    let slot = Arc::clone(&queues.problem);
+    let on_error: Arc<dyn Fn(bool) + Send + Sync> = Arc::new(move |disconnected| {
+        if disconnected {
+            *lock(&slot) = Some(DeviceProblem::Gone);
+        } else {
+            *lock(&slot) = Some(DeviceProblem::Failed);
+        }
+    });
+    if let Ok(opened) = android_voice::open(
+        Arc::clone(&queues.input),
+        Arc::clone(&queues.output),
+        on_error,
+    ) {
+        super::phone::attach_echo_canceler(opened.session_id());
+        return Ok(AndroidOpened::Voice(opened));
+    }
+    streams(input, output, queues)
+        .map(|(in_stream, out_stream)| AndroidOpened::Cpal(in_stream, out_stream))
+}
+
 /// Opens the microphone and the speakers into `queues`.
 pub fn open(
     input: Option<String>,
@@ -177,14 +228,19 @@ pub fn open(
     let thread = std::thread::Builder::new()
         .name("voice-devices".into())
         .spawn(move || {
-            let streams = streams(input.as_deref(), output.as_deref(), &queues);
-            let ok = streams.is_ok();
-            let _ = ready_tx.send(streams.as_ref().map(|_| ()).map_err(|p| *p));
+            #[cfg(target_os = "android")]
+            let _call_audio = CallAudioGuard::enter();
+            #[cfg(target_os = "android")]
+            let opened = open_android(input.as_deref(), output.as_deref(), &queues);
+            #[cfg(not(target_os = "android"))]
+            let opened = streams(input.as_deref(), output.as_deref(), &queues);
+            let ok = opened.is_ok();
+            let _ = ready_tx.send(opened.as_ref().map(|_| ()).map_err(|p| *p));
             if ok {
                 // Until the call drops its `Audio`.
                 let _ = stopped.recv();
             }
-            drop(streams);
+            drop(opened);
         })
         .map_err(|_| DeviceProblem::Failed)?;
     match ready.recv() {

@@ -1,5 +1,6 @@
 // The editor's first tools: pencil, eraser, fill, eyedropper and the colours of a
-// skin. Each paints through a Step, so one stroke or fill is one undo.
+// skin. Each paints through a Step, so one stroke or fill is one undo. In glow mode
+// they paint a pixel's glow level and leave its colour.
 import { type Layer, type Layout, type PartName } from './layout';
 import { type Picture, type Rgba, type Step, distance, pack, unpack } from './picture';
 
@@ -13,6 +14,14 @@ export const BRUSH_SIZES = [1, 2, 3, 4] as const;
 export const TOLERANCE_MAX = 255;
 
 export type FillScope = 'face' | 'part' | 'all';
+
+/** What a tool puts on a pixel: a colour, nothing (the eraser), or a glow level (0
+ * turns the glow off and leaves the colour). */
+export type Ink = Rgba | null | { glow: number };
+
+function isGlow(ink: Ink): ink is { glow: number } {
+  return ink !== null && 'glow' in ink;
+}
 
 /** Whether a tool may change this pixel. */
 export function allowed(layout: Layout, target: Target, x: number, y: number): boolean {
@@ -34,12 +43,20 @@ function paint(
   target: Target,
   x: number,
   y: number,
-  color: Rgba | null,
+  ink: Ink,
   mirror: boolean,
 ) {
+  const pixels = layout.size * layout.size;
   const put = (px: number, py: number) => {
     if (!allowed(layout, target, px, py)) return;
-    step.set(py * layout.size + px, color === null ? 0 : wordFor(layout, px, py, color));
+    const index = py * layout.size + px;
+    if (isGlow(ink)) {
+      step.set(pixels + index, ink.glow);
+      return;
+    }
+    step.set(index, ink === null ? 0 : wordFor(layout, px, py, ink));
+    // A pixel erased glows no more.
+    if (ink === null) step.set(pixels + index, 0);
   };
   put(x, y);
   if (mirror) {
@@ -48,7 +65,7 @@ function paint(
   }
 }
 
-/** A square brush of 1–4 pixels around a point; `color` null erases to transparent
+/** A square brush of 1–4 pixels around a point; `ink` null erases to transparent
  * (on the base layer that is the hole the game shows black: the checks say so). */
 export function brush(
   step: Step,
@@ -57,14 +74,14 @@ export function brush(
   x: number,
   y: number,
   size: number,
-  color: Rgba | null,
+  ink: Ink,
   mirror: boolean,
 ) {
   const n = Math.min(Math.max(Math.trunc(size), 1), 4);
   const from = -Math.floor((n - 1) / 2);
   for (let dy = from; dy < from + n; dy++) {
     for (let dx = from; dx < from + n; dx++)
-      paint(step, layout, target, x + dx, y + dy, color, mirror);
+      paint(step, layout, target, x + dx, y + dy, ink, mirror);
   }
 }
 
@@ -98,7 +115,8 @@ export function line(x0: number, y0: number, x1: number, y1: number): [number, n
 }
 
 /** Fills from a pixel: the touching pixels of its face, every pixel of its part, or
- * every pixel the tools may touch, that are within `tolerance` of its colour. */
+ * every pixel the tools may touch, that are within `tolerance` of its colour (in glow
+ * mode too: the glow fills a patch of one colour). */
 export function fill(
   step: Step,
   picture: Picture,
@@ -106,7 +124,7 @@ export function fill(
   target: Target,
   x: number,
   y: number,
-  color: Rgba,
+  ink: Ink,
   scope: FillScope,
   tolerance: number,
   mirror: boolean,
@@ -151,7 +169,7 @@ export function fill(
   }
   // Pixels are compared as they were before the fill: chosen first, painted after.
   for (const index of chosen) {
-    paint(step, layout, target, index % size, Math.floor(index / size), color, mirror);
+    paint(step, layout, target, index % size, Math.floor(index / size), ink, mirror);
   }
 }
 
@@ -160,6 +178,30 @@ export function pick(picture: Picture, x: number, y: number): Rgba | null {
   if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0) return null;
   if (x >= picture.size || y >= picture.size) return null;
   return picture.get(y * picture.size + x);
+}
+
+/** A pixel's glow level (the eyedropper in glow mode), or null outside the picture. */
+export function pickGlow(picture: Picture, x: number, y: number): number | null {
+  if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0) return null;
+  if (x >= picture.size || y >= picture.size) return null;
+  return picture.level(y * picture.size + x);
+}
+
+/** How many pixels a player sees glow: on the skin's faces, not see-through. */
+export function glowCount(picture: Picture, layout: Layout): number {
+  let n = 0;
+  for (const layer of ['base', 'outer'] as const) {
+    for (const index of layout.layerPixels(layer)) {
+      if (picture.level(index) > 0 && picture.alpha(index) > 0) n++;
+    }
+  }
+  return n;
+}
+
+/** Turns every pixel's glow off. */
+export function clearGlow(step: Step, picture: Picture) {
+  const n = picture.pixels;
+  for (let i = 0; i < n; i++) if (picture.level(i) > 0) step.set(n + i, 0);
 }
 
 /** The colours a skin is painted with, most used first (seen pixels only). */

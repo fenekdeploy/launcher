@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type {
+  ChatMessage,
   ChatRoom,
   FriendPerson,
   FriendsProblem,
@@ -15,6 +16,7 @@ import { parseServerShare } from '../../lib/serverShare';
 import { parseProjectShare } from '../../lib/projectShare';
 import { parseFolderShare } from '../../lib/folderShare';
 import { parseWorldAsk, parseWorldInvite, parseWorldOpen, worldOfPresence } from './worldInvite';
+import { emoteFallback } from './emotes';
 
 /** The last view read this run, shared across FriendsCorner, Feed, and Accounts. */
 let last: FriendsView | null = null;
@@ -107,22 +109,43 @@ export function previewText(room: ChatRoom, me: RoomMember | null): string | nul
       ? t.shot.preview
       : last.kind === 'pack'
         ? t.pack.preview
-        : parseInvite(last.body) !== null || parseServerShare(last.body) !== null
-          ? t.previewServerInvite
-          : parseProjectShare(last.body) !== null
-            ? t.previewProjectShare
-            : parseFolderShare(last.body) !== null
-              ? t.favFolder.preview
-              : parseWorldInvite(last.body) !== null
-                ? t.previewWorldInvite
-                : parseWorldAsk(last.body) !== null
-                  ? t.previewWorldAsk
-                  : parseWorldOpen(last.body) !== null
-                    ? t.previewWorldOpen
-                    : last.body;
+        : last.kind === 'emote'
+          ? `${emoteFallback(last.body)} ${t.emotes.stickerPreview}`
+          : parseInvite(last.body) !== null || parseServerShare(last.body) !== null
+            ? t.previewServerInvite
+            : parseProjectShare(last.body) !== null
+              ? t.previewProjectShare
+              : parseFolderShare(last.body) !== null
+                ? t.favFolder.preview
+                : parseWorldInvite(last.body) !== null
+                  ? t.previewWorldInvite
+                  : parseWorldAsk(last.body) !== null
+                    ? t.previewWorldAsk
+                    : parseWorldOpen(last.body) !== null
+                      ? t.previewWorldOpen
+                      : last.body;
   if (me !== null && last.sender === me.id) return `${t.you}: ${body}`;
   if (room.kind === 'direct') return body;
   return `${room.members.find((m) => m.id === last.sender)?.nick ?? '—'}: ${body}`;
+}
+
+/** Whether a room's notifications are currently muted for the signed-in player. */
+export function isRoomMuted(
+  room: Pick<ChatRoom, 'mutedUntil'>,
+  nowSec: number = Math.floor(Date.now() / 1000),
+): boolean {
+  const until = room.mutedUntil ?? 0;
+  return until === -1 || until > nowSec;
+}
+
+/** Compact one-line preview of a message or reply snapshot. */
+export function replyPreviewText(message: Pick<ChatMessage, 'body' | 'kind'>): string {
+  const t = strings.friends;
+  if (message.kind === 'shot') return t.shot.preview;
+  if (message.kind === 'pack') return t.pack.preview;
+  if (message.kind === 'emote') return `${emoteFallback(message.body)} ${t.emotes.stickerPreview}`;
+  if (message.kind === 'call') return strings.voice.call;
+  return message.body.replace(/\s+/g, ' ').trim();
 }
 
 /** "Playing Minecraft 1.21.1", "In the world Our base", "Online" or "Offline". */

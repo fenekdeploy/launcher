@@ -297,6 +297,8 @@ pub enum Problem {
     TooMany,
     /// The account keeps as much as it may (`too_many_devices`, `full`, …).
     Full(String),
+    /// Another device pushed a newer revision before ours (`409 stale_rev`).
+    Stale(i64),
     /// Refused as bad: a bug here, never retried as it is.
     Refused(String),
     /// The network or the service is down, or answered junk: try later.
@@ -347,11 +349,32 @@ struct RawItem {
 }
 
 #[derive(Deserialize)]
+struct RawOpen {
+    world: String,
+    device: String,
+    #[serde(default)]
+    name: String,
+    #[serde(default)]
+    since: i64,
+}
+
+#[derive(Deserialize)]
 struct RawPage {
     rev: i64,
     full: bool,
     more: bool,
     items: Vec<RawItem>,
+    #[serde(default)]
+    open: Vec<RawOpen>,
+}
+
+/// A world currently open on another device of the account.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OpenWorld {
+    pub world: String,
+    pub device: String,
+    pub name: String,
+    pub since: i64,
 }
 
 /// What a pull brought.
@@ -364,6 +387,8 @@ pub struct Pulled {
     /// The pull stopped after [`MAX_PAGES`]: more waits for next time.
     pub more: bool,
     pub items: Vec<Item>,
+    /// Fresh world locks currently held by other devices.
+    pub open: Vec<OpenWorld>,
 }
 
 /// One change: `value: None` removes the item.
@@ -407,8 +432,9 @@ pub struct Client {
 }
 
 fn problem_of(status: u16, body: &[u8]) -> Problem {
-    let code = serde_json::from_slice::<Value>(body)
-        .ok()
+    let parsed = serde_json::from_slice::<Value>(body).ok();
+    let code = parsed
+        .as_ref()
         .and_then(|v| v.get("error").and_then(Value::as_str).map(str::to_owned))
         .filter(|c| c.len() <= 40 && c.bytes().all(|b| b.is_ascii_lowercase() || b == b'_'))
         .unwrap_or_default();
@@ -417,6 +443,11 @@ fn problem_of(status: u16, body: &[u8]) -> Problem {
         (403, "device_forgotten") => Problem::Forgotten,
         (429, _) => Problem::TooMany,
         (413, _) => Problem::Full("too_large".to_owned()),
+        (409, "stale_rev") => parsed
+            .as_ref()
+            .and_then(|v| v.get("rev").and_then(Value::as_i64))
+            .filter(|&r| r >= 0)
+            .map_or(Problem::Later, Problem::Stale),
         (409, "too_many_devices" | "full" | "too_many_items") => Problem::Full(code),
         (400..=499, _) => Problem::Refused(if code.is_empty() {
             status.to_string()
@@ -580,6 +611,18 @@ impl Client {
                     device: item.device,
                 });
             }
+            pulled.open = raw
+                .open
+                .into_iter()
+                .take(MAX_DEVICES)
+                .filter(|o| world_key_ok(&o.world) && device_id_ok(&o.device))
+                .map(|o| OpenWorld {
+                    world: o.world,
+                    device: o.device,
+                    name: clean_name(&o.name).unwrap_or_default(),
+                    since: o.since,
+                })
+                .collect();
             if raw.more {
                 if last <= pulled.rev && !pulled.full {
                     return Err(Problem::Later);
@@ -596,17 +639,21 @@ impl Client {
     }
 
     /// Sends changes, split into calls the service takes; the account's
-    /// revision after the last. A change outside the bounds is a bug here and
-    /// sends nothing.
+    /// revision after the last. When `base_rev` is given, passes `?baseRev=`
+    /// (keeping the JSON body unchanged for older servers) and chains the
+    /// returned revision across chunks. A change outside the bounds is a bug
+    /// here and sends nothing.
     pub async fn push(
         &self,
         token: &str,
         device: &DeviceId,
         changes: &[Change],
+        base_rev: Option<i64>,
     ) -> Result<i64, Problem> {
         if !changes.iter().all(Change::sound) {
             return Err(Problem::Refused("bad_request".to_owned()));
         }
+        let mut expected = base_rev;
         let mut rev = 0;
         let mut start = 0;
         while start < changes.len() {
@@ -624,11 +671,15 @@ impl Client {
             struct Answer {
                 rev: i64,
             }
+            let path = match expected {
+                Some(base) => format!("/v1/items?baseRev={base}"),
+                None => "/v1/items".to_owned(),
+            };
             let answer = self
                 .ok(
                     token,
                     "POST",
-                    "/v1/items",
+                    &path,
                     Some(json!({ "device": device.as_str(), "changes": &changes[start..end] })),
                 )
                 .await?;
@@ -637,6 +688,9 @@ impl Client {
                 .map(|a| a.rev)
                 .filter(|&r| r > rev)
                 .ok_or(Problem::Later)?;
+            if expected.is_some() {
+                expected = Some(rev);
+            }
             start = end;
         }
         Ok(rev)

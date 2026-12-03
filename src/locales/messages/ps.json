@@ -591,7 +591,9 @@
           "friends": "ملګري او چټ اوس کار نه کوي. ستونزه زموږ له خوا ده، ستاسو نه",
           "worlds": "له ملګرو سره نړۍ اوس کار نه کوي. ستونزه زموږ له خوا ده، ستاسو نه",
           "mods": "د موډونو لړلیک اوس کار نه کوي. ستونزه زموږ له خوا ده، ستاسو نه",
-          "skins": "سکینونه اوس کار نه کوي. ستونزه زموږ له خوا ده، ستاسو نه"
+          "skins": "سکینونه اوس کار نه کوي. ستونزه زموږ له خوا ده، ستاسو نه",
+          "oauth": "د Fenek حساب ته ننوتل اوس کار نه کوي. ستونزه زموږ له خوا ده، ستاسو نه",
+          "updates": "د لانچر تازه کول او د ډاونلوډ بدیل سرور اوس کار نه کوي. ستونزه زموږ له خوا ده، ستاسو نه"
         },
         "meaning": {
           "microsoft": "اوس حساب ته نه شئ ننوتلی او سکین نه شئ بدلولی.",
@@ -600,7 +602,9 @@
           "friends": "د لانچر نورې ټولې برخې لا هم کار کوي.",
           "worlds": "یوازې لوبه لا هم کار کوي.",
           "mods": "نصب شوي موډونه مو لا هم کار کوي.",
-          "skins": "لوبه کار کوي؛ سکینونه به وروسته ښکاره شي."
+          "skins": "لوبه کار کوي؛ سکینونه به وروسته ښکاره شي.",
+          "oauth": "اوس خپل Fenek حساب ته نه شئ ننوتلی. نصب شوې لوبې لا هم چلېږي.",
+          "updates": "اوس تازه کول او له بدیل سرور څخه ډاونلوډ کول شوني نه دي. نصب شوې لوبې لا هم کار کوي."
         },
         "name": {
           "microsoft": "Microsoft ته ننوتل",
@@ -609,7 +613,9 @@
           "friends": "ملګري او چټ",
           "worlds": "له ملګرو سره نړۍ",
           "mods": "د موډونو لړلیک",
-          "skins": "سکینونه"
+          "skins": "سکینونه",
+          "oauth": "د Fenek حساب",
+          "updates": "تازه کول او بدیل سرور"
         },
         "severalTitle": "اوس څو خدمتونه کار نه کوي",
         "severalLine": "ستونزه ستاسو له خوا نه ده: زموږ سرور هم همدا ستونزه ویني.",
@@ -1779,7 +1785,17 @@
             "bad": "دا سکین نه دی. یو مربع انځور پکار دی چې سور یې 64، 128 یا 256 وي، یا د همداسې انځورونو لړۍ چې تر 32 چوکاټونو پورې وي."
           },
           "zoom": "لویوالی",
-          "more": "نور"
+          "more": "نور",
+          "paint": "څه رنګوئ",
+          "glow": {
+            "title": "ځلا",
+            "level": "روښانتیا",
+            "levelN": "روښانتیا {n}",
+            "hint": "ځلېدونکي پیکسلونه په تیاره کې د غڼې د سترګو په څېر ښکاري. په پنسل د پیکسل د ځلا روښانتیا له 1 تر 15 پورې ټاکئ او په پاکوونکي یې ځلا بندوئ. د پیکسل رنګ نه بدلېږي. ځلا هغه لوبغاړي ویني چې د لانچر موډ لري؛ دلته کرکټر د شپې له خوا ستاسو سکین ښيي.",
+            "count": "{n, plural, one {# پیکسل ځلېږي} other {# پیکسلونه ځلېږي}}",
+            "none": "تر اوسه هېڅ نه ځلېږي.",
+            "clear": "ټوله ځلا بنده کړئ"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "لېږلو ته په تمه",
           "hereOnly": "یوازې په دې وسیله",
           "copy": "له {device} څخه کاپي",
-          "copyElsewhere": "له بلې وسیلې څخه کاپي"
+          "copyElsewhere": "له بلې وسیلې څخه کاپي",
+          "open": "په {device} کې پرانیستې ده",
+          "openElsewhere": "په بله وسیله کې پرانیستې ده",
+          "openNotice": "له دې نړۍ‌ګانو یوه اوس په بله وسیله پرانیستې ده. که دلته یې هم پرانیزې، دواړه کاپۍ به وساتل شي."
         },
         "syncOff": "«{name}» یوازې په دې وسیله پاتې کېږي. په کلاوډ کې یې کاپي هماغلته پاتې کېږي.",
         "syncOn": "«{name}» بیا همغږي کېږي."
@@ -2552,7 +2571,14 @@
         "resourcepacks": "د ریسورس پکونو پوښۍ",
         "shaderpacks": "د شېډر پکونو پوښۍ",
         "logs": "د لاګونو پوښۍ"
-      }
+      },
+      "phoneRenderer": "د OpenGL رېنډرر",
+      "phoneRendererAuto": "اتومات",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "اتومات د 1.17+ لپاره MobileGlues او د 1.16 او پخوانیو موډپکونو لپاره GL4ES ټاکي. یوازې هغه وخت یې بدل کړئ چې لوبه یا کوم موډ انځورونه سم نه ښيي.",
+      "phoneRendererWarnGl4es": "GL4ES یوازې OpenGL 2.1 برابروي — د Minecraft د 1.17+ نسخو لپاره عموماً MobileGlues (یا اتومات) ته اړتیا وي.",
+      "phoneRendererWarnMobileglues": "MobileGlues د OpenGL 2.1 د ثابتو ګرافیکي دندو ملاتړ نه کوي — د Minecraft په 1.16 او پخوانیو نسخو کې ښايي سکرین تش ښکاره شي؛ GL4ES (یا اتومات) وکاروئ."
     },
     "memory": {
       "recommended": "د {reason} لپاره سپارښتنه: {mib, number, ::group-off} MiB.",
@@ -2971,6 +2997,21 @@
         "title": "یو موډ له Android سره نه جوړېږي",
         "cause": "{modId, select, none {یو موډ} other {د {modId} موډ}} هڅه وکړه چې د کمپیوټر د Linux یو کتابتون پورته کړي ({module}، چې {library} ته اړتیا لري)، خو دا کتابتون په Android کې نشته.",
         "fix": "دا موډ غیرفعال یا لرې کړئ — یوازې د موډ جوړوونکی کولی شي د Android ملاتړ ورزیات کړي."
+      },
+      "phoneModAlign": {
+        "title": "یو موډ له 16 KB Android وسیلو سره سازګار نه دی",
+        "cause": "{modId, select, none {یو موډ} other {د {modId} موډ}} داسې کتابتون ({module}) لري چې د 4 KB په سمون جوړ شوی او د Android 15+ هغه وسیلې یې نه شي پورته کولای چې د حافظې پاڼې یې 16 KB دي.",
+        "fix": "دا موډ بند یا لرې کړئ، یا یې داسې نوې نسخه وازمویئ چې د Android 15+ ملاتړ کوي."
+      },
+      "macModArch": {
+        "title": "موډ د Mac د بل پروسېسر لپاره جوړ شوی",
+        "cause": "{modId, select, none {یوه موډ} other {{modId} موډ}} هڅه وکړه چې د {have} لپاره جوړ شوی کتابتون ({module}) پورته کړي، خو دا Mac د {need} لپاره جوړ شوي کتابتون ته اړتیا لري.",
+        "fix": "دا موډ بند کړئ یا د خپل Mac د پروسېسر لپاره جوړه شوې نسخه وټاکئ."
+      },
+      "platformModNative": {
+        "title": "د موډ اصلي کتابتون له دې سیسټم سره جوړ نه دی",
+        "cause": "{modId, select, none {یوه موډ} other {{modId} موډ}} هڅه وکړه چې یو اصلي کتابتون ({module}) پورته کړي چې ستاسو له عملیاتي سیسټم یا پروسېسر سره سمون نه لري.",
+        "fix": "دا موډ بند یا لرې کړئ، یا یې داسې نسخه غوره کړئ چې ستاسو د سیسټم لپاره جوړه شوې وي."
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "په کمپیوټر کې Linux"
+          "linux": "په کمپیوټر کې Linux",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "دا نسخه یوازې د کمپیوټرونو لپاره کتابتونونه لري، نو په دې تلیفون کې نه پیلېږي.",
         "graphicsPhone": "{pc}، په تلیفون کې {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan رېنډرر",
           "desktop_gui": "د کمپیوټر کړکۍ"
-        }
+        },
+        "platformFact": "سیسټمونه",
+        "otherPlatform": "نور سیسټمونه",
+        "otherPlatformFact": "ښايي دلته چالان نه شي: یوازې د {platforms} لپاره ځانګړي کتابتونونه لري.",
+        "otherPlatformHere": "دا نسخه یوازې د {platforms} لپاره ځانګړي کتابتونونه لري، نو ښايي په دې کمپیوټر کې چالان نه شي. بیا هم کولای شئ نصب یې کړئ یا بله نسخه وټاکئ.",
+        "osIncompatible": "د دې سیسټم لپاره نه دی",
+        "osIncompatibleFact": "ستاسو له چليز سیسټم سره ناساز نښه شوی دی.",
+        "osIncompatibleHere": "دا موډ ستاسو له چليز سیسټم سره ناساز نښه شوی او ښايي دلته چالان نه شي."
       },
       "add": {
         "title": "{title} په {name} کې زیاتول",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} یوازې د {platforms} لپاره کتابتونونه لري، نو دا موډ په ټیلیفون کې نه چلېږي."
+        "pcOnly": "{title} یوازې د {platforms} لپاره کتابتونونه لري، نو دا موډ په ټیلیفون کې نه چلېږي.",
+        "otherPlatform": "{title} یوازې د {platforms} لپاره اصلي کتابتونونه لري، نو ښايي دا موډ په دې کمپیوټر کې ونه چلېږي."
       },
       "launchCheck": {
         "title": "لوبه ښايي پیل نه شي",
@@ -4690,17 +4749,17 @@
         "stepChoose": "ټاکل",
         "stepReview": "کتل",
         "stepCopy": "کاپي کول",
-        "dropHere": "فولډر یا zip دلته راکش کړئ",
+        "dropHere": "فولډر، zip یا .mrpack دلته راکش کړئ",
         "dropOr": "یا",
         "dropRelease": "پرې یې ږدئ چې منځپانګه یې وګورئ",
-        "dropOne": "یوازې یو فولډر یا یو zip دلته پرېږدئ",
+        "dropOne": "یوازې یو فولډر، یو zip یا یو .mrpack دلته پرېږدئ",
         "fits": "منل کېږي:",
         "gameFolder": "د لوبې فولډر/mods",
         "fitsMore": "{count} نور",
         "untouched": "اصلي فایلونه نه بدلېږي: هر څه د لوبې نوې کاپۍ ته کاپي کېږي.",
-        "pickZip": "zip ټاکل…",
+        "pickZip": "zip یا .mrpack ټاکل…",
         "pickFolder": "فولډر ټاکل…",
-        "pickZipTitle": "د لوبې صادره شوې کاپي (zip) وټاکئ",
+        "pickZipTitle": "د لوبې صادره شوې کاپي (zip یا .mrpack) وټاکئ",
         "pickFolderTitle": "د لوبې د کاپۍ یا موډونو فولډر وټاکئ",
         "reading": "منځپانګه کتل کېږي…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "د Badlion Client د لوبې فولډر",
           "zalith": "د Zalith Launcher موډپک",
           "fcl": "د Fold Craft Launcher موډپک",
-          "folder": "د موډونو فولډر"
+          "folder": "د موډونو فولډر",
+          "mrpack": "د Modrinth موډپک (.mrpack)"
         },
         "mods": "{count, plural, one {# موډ} other {# موډونه}}",
         "files": "{count, plural, one {# فایل} other {# فایلونه}}",
@@ -4831,7 +4891,8 @@
           "free": "{need} ځای پکار دی، په تلیفون کې {free} خالي دی",
           "short": "د ټولو موډپکونو لپاره ځای نشته، نو یوازې هغه نښه شوي چې ځای ورته شته.",
           "zone": "فولډر یا zip وټاکئ"
-        }
+        },
+        "downloading": "موډونه ډاونلوډ کېږي"
       },
       "pack": {
         "install": "نصب",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "تر ټولو روان",
         "publishGraphicsHint": "لوبغاړي دا بدلولی شي. که Vulkan کار ونه کړي، لانچر به پر ځای یې OpenGL وکاروي.",
         "packGraphics": "ګرافیک: {pc}",
-        "packGraphicsPhone": "ګرافیک: {pc}، په ټیلیفون کې {phone}"
+        "packGraphicsPhone": "ګرافیک: {pc}، په ټیلیفون کې {phone}",
+        "dropHint": "د موډونو، ریسورس پکونو یا شېډرونو ورزیاتولو لپاره یې خوشې کړئ",
+        "dropAdded": "{count, plural, one {فایل ورزیات شو: {names}} other {{count} فایلونه ورزیات شول: {names}}}",
+        "dropWrongLoader": "{count, plural, one {ورزیات شو، خو د بل موډ لوډر لپاره جوړ شوی: {names}} other {ورزیات شول، خو د بل موډ لوډر لپاره جوړ شوي: {names}}}",
+        "dropBlocked": "{count, plural, one {کټلاګ د زیانمن فایل په توګه بند کړ: {names}} other {کټلاګ د زیانمنو فایلونو په توګه بند کړل: {names}}}",
+        "dropUnsupported": "{count, plural, one {نه ملاتړ کېدونکی فایل پرېښودل شو: {names}} other {نه ملاتړ کېدونکي فایلونه پرېښودل شول: {names}}}",
+        "searchLabel": "په نصب شویو فایلونو کې لټون",
+        "searchPlaceholder": "په نوم یا فایل لټون…",
+        "searchClear": "لټون پاک کړئ",
+        "filterLabel": "چاڼ",
+        "filterAll": "ټول ({count})",
+        "filterGroupStatus": "حالت",
+        "filterGroupFolder": "برخه",
+        "filterEnabled": "چالان ({count})",
+        "filterDisabled": "بند ({count})",
+        "filterUpdates": "تازه‌کونې لري ({count})",
+        "filterPinned": "ټینګ شوي ({count})",
+        "filterUnused": "اړتیا ورته نشته ({count})",
+        "filterByHand": "په لاس ورزیات شوي ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "ترتیب",
+        "sortDefault": "اصلي ترتیب",
+        "sortName": "نوم (ا–ی)",
+        "sortSize": "اندازه",
+        "sortDisabledFirst": "لومړی بند شوي",
+        "sortUpdatesFirst": "لومړی تازه‌کونې لرونکي",
+        "moreActions": "د نصب شویو فایلونو نور کارونه",
+        "bulkMoreActions": "نور ډله‌ییز کارونه",
+        "shownCount": "له {total} څخه {shown} ښودل کېږي",
+        "resetFilters": "چاڼونه پاک کړئ",
+        "nothingMatches": "له دې چاڼونو سره سمون لرونکی څه ونه موندل شول.",
+        "selectMode": "وټاکئ",
+        "selectDone": "وشول",
+        "selectItem": "{name} وټاکئ",
+        "selectAllInFolder": "ټول وټاکئ ({count})",
+        "clearFolderSelection": "ټول ناټاکلي کړئ",
+        "bulkRegion": "ډله‌ییز کارونه",
+        "selectedCount": "ټاکل شوي: {count}",
+        "clearSelection": "ناټاکلي کړئ",
+        "bulkEnable": "چالان کړئ",
+        "bulkDisable": "بند کړئ",
+        "bulkRemove": "لرې کړئ",
+        "bulkPin": "ټاکل شوي ټینګ کړئ",
+        "bulkUnpin": "ټاکل شوي له ټینګښت وباسئ",
+        "bulkSaveFavs": "ټاکل شوي په پوښۍ کې خوندي کړئ",
+        "bulkConfirmRemove": "لرې کړئ ({count})",
+        "bulkRemoveQuestion": "{count, plural, one {د لوبې له کاپۍ څخه # ټاکل شوی فایل لرې شي؟ لومړی به مو د نړۍو بیک اپ جوړ شي.} other {د لوبې له کاپۍ څخه # ټاکل شوي فایلونه لرې شي؟ لومړی به مو د ټولو نړۍو یو ګډ بیک اپ جوړ شي.}}",
+        "bulkNeededBy": "نور چالان موډونه له دې څخه ځینو ته اړتیا لري: {names}. له دغو پرته به هغه موډونه چالان نه شي.",
+        "bulkInWorlds": "په دې نړۍو کې د دغو موډونو بلاکونه شته: {worlds}. که موډونه لرې شي، دا بلاکونه به بل ځل د نړۍ د خوندي کېدو پر مهال ورک شي.",
+        "bulkAlsoRemove": "هغه کتابتونونه هم لرې کړئ چې یوازې دې موډونو ورته اړتیا لرله: {names}",
+        "bulkCheckingNeeds": "اړین تړاوونه کتل کېږي…"
       },
       "catalog": {
         "requestsGroup": "کتلاګ ته ستاسو غوښتنې",
@@ -6434,7 +6545,9 @@
         "game": "ټول موډپکونه باید د Minecraft یوه نسخه او یو شان موډ لوډر وکاروي.",
         "loader": "یو موډ لوډر وټاکئ: Fabric، Quilt، Forge یا NeoForge.",
         "banned": "له لړلیک څخه تر 50 موډونو پورې منع کولی شئ.",
-        "server": "کومه ستونزه پېښه شوه. بیا هڅه وکړئ."
+        "server": "کومه ستونزه پېښه شوه. بیا هڅه وکړئ.",
+        "webhook": "د Discord وېب‌هوک سم لینک ولیکئ (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord ازمایښتي پیغام ونه مانه. وګورئ چې وېب‌هوک ړنګ شوی نه وي."
       },
       "add": {
         "title": "سرور زیاتول",
@@ -6739,7 +6852,23 @@
           "joinArgs": "د پیل غوراوي",
           "copy": "کاپي کول: {what}",
           "copied": "کاپي شو"
-        }
+        },
+        "month": "په 30 ورځو کې لوبغاړي",
+        "monthRange": "په 30 ورځو کې: له {min, number} تر {max, number} پورې",
+        "monthEmpty": "په تېرو 30 ورځو کې لوبغاړي نه وو",
+        "periodWeek": "7 ورځې",
+        "periodMonth": "30 ورځې",
+        "downSince": "له {since} راهیسې ځواب نه ورکوي",
+        "alertsTitle": "د بندېدو خبرتیاوې (Discord)",
+        "alertsHint": "د Discord چینل وېبهوک دلته واچوئ، څو خبرتیا درشي که سرور دوه پرله‌پسې ساعتي کتنو ته ځواب ور نه کړي، او کله چې بېرته فعال شي.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "وېبهوک خوندي کول",
+        "alertsTest": "ازمویل",
+        "alertsRemove": "وېبهوک لرې کول",
+        "alertsSaved": "وېبهوک خوندي شو.",
+        "alertsTested": "ازمایښتي پیغام Discord ته ولېږل شو.",
+        "alertsRemoved": "وېبهوک لرې شو.",
+        "alertsActive": "وصل دی: {masked}"
       },
       "build": {
         "title": "د سرور موډپک",
@@ -7320,6 +7449,34 @@
         "listSwitch": "د ملګرو لېست",
         "acceptSwitch": "د ملګرتیا غوښتنې منل",
         "sameList": "دا هماغه لېست دی چې په Minecraft 26.2 او نوو نسخو کې دی. یوازې د لانچر په پرانیستلو ملګرو ته آنلاین نه ښکارئ."
+      },
+      "emotes": {
+        "open": "ایموجي او سټیکرونه",
+        "stickersTab": "فېنېک",
+        "emojiTab": "ایموجي",
+        "recent": "وروستي",
+        "addReaction": "غبرګون زیاتول",
+        "quickReactions": "چټک غبرګونونه",
+        "moreReactions": "نور غبرګونونه",
+        "stickerPreview": "سټیکر"
+      },
+      "actions": {
+        "muteRoom": "خبرتیاوې بندول",
+        "unmuteRoom": "خبرتیاوې فعالول",
+        "mutePrompt": "غږ او خبرتیاوې بندول:",
+        "mute1h": "۱ ساعت",
+        "mute8h": "۸ ساعته",
+        "muteForever": "تر بیا فعالولو پورې",
+        "roomMuted": "خبرتیاوې بندې دي",
+        "reply": "ځواب ورکول",
+        "replyingTo": "{nick} ته ځواب",
+        "replyDeleted": "پیغام ړنګ شوی",
+        "edit": "سمول",
+        "editing": "د پیغام سمون",
+        "edited": "سم شوی",
+        "save": "خوندي کول",
+        "delete": "ړنګول",
+        "confirmDelete": "دا پیغام د ټولو لپاره ړنګ شي؟"
       }
     },
     "voice": {
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "په macOS کې به سیسټم له تاسو وغواړي چې لانچر ته د لاسرسي (Accessibility) اجازه ورکړئ. له دې اجازې پرته تڼۍ یوازې د لانچر په کړکۍ کې کار کوي.",
         "pushKeyNone": "یوه تڼۍ وټاکئ. تر هغې مایکروفون نه چالانېږي.",
         "keyWindowOnly": "ستاسو سیسټم لانچر ته اجازه نه ورکوي چې په نورو کړکیو کې د تڼۍ کېکاږل وپېژني، نو تڼۍ یوازې دلته کار کوي. په macOS کې لانچر ته دلته اجازه ورکړئ: د سیسټم امستنې ← محرمیت او امنیت ← لاسرسی (Accessibility).",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "د غږ کچې اتومات برابرول",
+        "autoGainHint": "د مایکروفون ټیټ غږ ورو ورو لوړوي او ناڅاپي چیغې نرموي.",
+        "hotkeys": "لنډلارې کیلي",
+        "muteKey": "مایکروفون بند کړئ",
+        "deafenKey": "غږ بند کړئ",
+        "keyClear": "لرې کړئ",
+        "hotkeysHint": "د زنګ پر مهال یې د بندولو یا چالانولو لپاره کیلي کېکاږئ، ان په لوبه کې هم. لوبه به هم د دې کیلي کېکاږلو ته غبرګون وښيي."
       },
       "keys": {
         "left": "{key} (کیڼ)",
@@ -8425,7 +8589,8 @@
           "world": "نړۍ",
           "mod": "موډ",
           "resourcePack": "ریسورس پک",
-          "skin": "سکین"
+          "skin": "سکین",
+          "shaderPack": "شېډرونه"
         },
         "installPack": "په کټلاګ کې موډپک پرانیستل",
         "packNotInCatalog": "دا موډپک په کټلاګ کې نشته. لانچر یوازې له کټلاګ څخه موډپکونه نصبوي.",
@@ -8442,7 +8607,39 @@
         "notOpened": "لانچر دا ډول فایل نشي پرانیستلی.",
         "noSpace": "په موبایل کې د دې فایل لپاره کافي ځای نشته.",
         "tooLarge": "دا فایل د لانچر لپاره ډېر لوی دی.",
-        "unreadable": "فایل ونه لوستل شو."
+        "unreadable": "فایل ونه لوستل شو.",
+        "addShaderPack": "شېډرونه زیاتول"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "د لوبې پوښۍ",
+          "mods": "د موډونو پوښۍ",
+          "saves": "د نړۍ‌ګانو پوښۍ",
+          "resourcepacks": "د ریسورس پکونو پوښۍ",
+          "shaderpacks": "د شېډرونو پوښۍ",
+          "logs": "د لاګونو پوښۍ",
+          "screenshots": "د سکرین شاټونو پوښۍ",
+          "config": "د امستنو پوښۍ",
+          "crashReports": "د کرش راپورونو پوښۍ"
+        },
+        "intro": "د موبایل فرم‌وېیر د سیسټم فایل سمبالګر ته د مستقیم پرانیستل کېدو اجازه ورنه کړه. دا پوښۍ د «فایلونه» یا ZArchiver له لارې پخپله پرانیستلی شئ — لانچر لا له وړاندې د Android د سیسټم له زېرمتون سره نښلول شوی دی.",
+        "pathLabel": "په فایل سمبالګر کې لار",
+        "filesApp": "فایلونه",
+        "appName": "Fenek Launcher",
+        "step1": "د «فایلونه» اپ (یا ZArchiver) پرانیزئ.",
+        "step2": "په اړخیزه غورنۍ کې Fenek Launcher وټاکئ.",
+        "step3Root": "د {target} پوښۍ پرانیزئ.",
+        "step3Sub": "د {target} → {subpath} پوښۍ پرانیزئ.",
+        "addMod": "له موبایل څخه د .jar فایل زیاتول",
+        "addingMod": "زیاتېږي…",
+        "pickModTitle": "موډ (.jar) وټاکئ",
+        "modAdded": "د {name} په نوم زیات شو.",
+        "retry": "بیا هڅه",
+        "retryFull": "بیا د پرانیستلو هڅه",
+        "retrying": "پرانیستل کېږي…",
+        "copyPath": "لار کاپي کول",
+        "copied": "کاپي شوه",
+        "close": "تړل"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "د لانچر کنسول",
         "filterZip": "ZIP ارشیف",
         "filterModrinthPack": "Modrinth موډپک",
-        "filterCurseforgePack": "CurseForge موډپک"
+        "filterCurseforgePack": "CurseForge موډپک",
+        "filterImportArchive": "موډپکونه او ZIP ارشیفونه"
       },
       "phoneEditor": {
         "done": "وشو",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "د معلوماتو د زاړه فولډر ړنګول",
     "Couldn’t save details of an interrupted operation.": "د نیمګړي پاتې شوي کار جزئیات خوندي نه شول.",
     "Couldn’t download {what} (HTTP {status}).": "د {what} ډاونلوډ ناکام شو (HTTP {status}).",
-    "Drag in just one folder or one zip.": "یو فولډر یا یو zip فایل راکش کړئ.",
     "The map stopped drawing.": "د نقشې رسمول ودرېدل.",
     "Duplicating stopped.": "د کاپي جوړول ودرول شول.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "د JVM هر پارامتر باید په \"-\" پیل شي او ارزښت یې له \"=\" وروسته ولیکل شي: {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "د لېږد د فایلونو لېست له هغه لېست سره سمون نه لري چې خونې یې ژمنه کړې وه.",
     "The world handoff size does not match its files.": "د نړۍ د لېږد اندازه د هغې د فایلونو له اندازې سره سمون نه لري.",
     "The world handoff was cancelled.": "د نړۍ لېږد لغوه شو.",
-    "This world handoff uses an unsupported format.": "د نړۍ په دې لېږد کې داسې بڼه کارول شوې چې ملاتړ یې نه کېږي."
+    "This world handoff uses an unsupported format.": "د نړۍ په دې لېږد کې داسې بڼه کارول شوې چې ملاتړ یې نه کېږي.",
+    "This file isn’t a Minecraft mod (.jar).": "دا فایل د Minecraft موډ (.jar) نه دی.",
+    "Drag in just one folder, zip or .mrpack.": "یوازې یو فولډر، یو zip یا یو .mrpack فایل راکش کړئ.",
+    "Too many files selected.": "ډېر زیات فایلونه ټاکل شوي دي."
   }
 }

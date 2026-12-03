@@ -16,6 +16,8 @@ const SERVICES: readonly OutageService[] = [
   'microsoft',
   'sessions',
   'files',
+  'oauth',
+  'updates',
   'friends',
   'worlds',
   'mods',

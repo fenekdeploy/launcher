@@ -591,7 +591,9 @@
           "friends": "החברים והצ'אט לא עובדים כרגע. הבעיה אצלנו, לא אצלכם",
           "worlds": "עולמות עם חברים לא עובדים כרגע. הבעיה אצלנו, לא אצלכם",
           "mods": "קטלוג המודים לא עובד כרגע. הבעיה אצלנו, לא אצלכם",
-          "skins": "התלבושות לא עובדות כרגע. הבעיה אצלנו, לא אצלכם"
+          "skins": "התלבושות לא עובדות כרגע. הבעיה אצלנו, לא אצלכם",
+          "oauth": "הכניסה לחשבון Fenek לא עובדת כרגע. הבעיה אצלנו, לא אצלכם",
+          "updates": "עדכוני הלאנצ'ר ושרת ההורדות החלופי לא עובדים כרגע. הבעיה אצלנו, לא אצלכם"
         },
         "meaning": {
           "microsoft": "בינתיים אי אפשר להיכנס לחשבון או להחליף תלבושת.",
@@ -600,7 +602,9 @@
           "friends": "כל השאר בלאנצ'ר עובד כרגיל.",
           "worlds": "משחק לשחקן יחיד עדיין עובד.",
           "mods": "מודים שכבר מותקנים ממשיכים לעבוד.",
-          "skins": "המשחק עובד; התלבושות יופיעו בהמשך."
+          "skins": "המשחק עובד; התלבושות יופיעו בהמשך.",
+          "oauth": "בינתיים אי אפשר להיכנס לחשבון Fenek. משחקים שכבר מותקנים עדיין נפתחים.",
+          "updates": "בינתיים אי אפשר לקבל עדכונים או להוריד דרך השרת החלופי. משחקים שכבר מותקנים ממשיכים לעבוד."
         },
         "name": {
           "microsoft": "כניסה דרך Microsoft",
@@ -609,7 +613,9 @@
           "friends": "חברים וצ'אט",
           "worlds": "עולמות עם חברים",
           "mods": "קטלוג מודים",
-          "skins": "תלבושות"
+          "skins": "תלבושות",
+          "oauth": "חשבון Fenek",
+          "updates": "עדכונים ושרת חלופי"
         },
         "severalTitle": "כמה שירותים לא עובדים כרגע",
         "severalLine": "הבעיה לא אצלכם: גם השרת שלנו מזהה אותה.",
@@ -1779,7 +1785,17 @@
             "bad": "זו לא תלבושת. נדרשת תמונה ריבועית ברוחב 64, 128 או 256 פיקסלים, או רצועה של עד 32 פריימים כאלה."
           },
           "zoom": "תקריב",
-          "more": "עוד"
+          "more": "עוד",
+          "paint": "מה לצבוע",
+          "glow": {
+            "title": "זוהר",
+            "level": "בהירות",
+            "levelN": "בהירות {n}",
+            "hint": "פיקסלים זוהרים נראים בחושך, כמו עיניים של עכביש. העיפרון קובע את עוצמת הזוהר של הפיקסל, מ־1 עד 15, והמחק מכבה את הזוהר. צבע הפיקסל לא משתנה. שחקנים עם המוד של הלאנצ'ר רואים את הזוהר; הדמות כאן מציגה את התלבושת שלך בלילה.",
+            "count": "{n, plural, one {פיקסל אחד זוהר} two {# פיקסלים זוהרים} other {# פיקסלים זוהרים}}",
+            "none": "שום דבר עדיין לא זוהר.",
+            "clear": "כיבוי הכול"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "בהמתנה לשליחה",
           "hereOnly": "רק במכשיר הזה",
           "copy": "עותק מ־{device}",
-          "copyElsewhere": "עותק ממכשיר אחר"
+          "copyElsewhere": "עותק ממכשיר אחר",
+          "open": "פתוח ב־{device}",
+          "openElsewhere": "פתוח במכשיר אחר",
+          "openNotice": "אחד העולמות האלה פתוח כרגע במכשיר אחר. אם תפתח אותו גם כאן, שני העותקים יישמרו."
         },
         "syncOff": "‏{name} נשאר רק במכשיר הזה. העותק שבענן נשאר שם.",
         "syncOn": "‏{name} מסתנכרן שוב."
@@ -2552,7 +2571,14 @@
         "resourcepacks": "תיקיית חבילות המשאבים",
         "shaderpacks": "תיקיית השיידרים",
         "logs": "תיקיית היומנים"
-      }
+      },
+      "phoneRenderer": "מנוע רינדור OpenGL",
+      "phoneRendererAuto": "אוטומטי",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "במצב אוטומטי נבחר MobileGlues לגרסאות 1.17 ומעלה, ו־GL4ES לגרסה 1.16 ולחבילות מודים ישנות יותר. כדאי לשנות רק אם יש שגיאות תצוגה במשחק או במוד.",
+      "phoneRendererWarnGl4es": "GL4ES תומך רק ב־OpenGL 2.1 — לגרסאות Minecraft מ־1.17 ומעלה בדרך כלל צריך MobileGlues (או מצב אוטומטי).",
+      "phoneRendererWarnMobileglues": "MobileGlues לא תומך בפונקציות הגרפיות הקבועות של OpenGL 2.1 — בגרסאות Minecraft מ־1.16 ומטה עלול להופיע מסך ריק. בדרך כלל צריך GL4ES (או מצב אוטומטי)."
     },
     "memory": {
       "recommended": "מומלץ: {mib, number, ::group-off} MiB עבור {reason}.",
@@ -2971,6 +2997,21 @@
         "title": "מוד לא תואם ל-Android",
         "cause": "{modId, select, none {מוד} other {המוד {modId}}} ניסה לטעון ספרייה למחשבי Linux ({module}, שדורשת את {library}), שלא קיימת ב-Android.",
         "fix": "השביתו או הסירו את המוד הזה — רק היוצר שלו יכול להוסיף לו תמיכה ב-Android."
+      },
+      "phoneModAlign": {
+        "title": "מוד לא תואם למכשירי Android עם דפי 16 KB",
+        "cause": "{modId, select, none {מוד} other {המוד {modId}}} כולל ספרייה ({module}) שנבנתה עם יישור של 4 KB. מכשירי Android 15+ עם דפים בגודל 16 KB לא יכולים לטעון אותה.",
+        "fix": "השביתו או הסירו את המוד הזה, או נסו גרסה חדשה יותר עם תמיכה ב-Android 15+."
+      },
+      "macModArch": {
+        "title": "מוד נבנה למעבד Mac אחר",
+        "cause": "{modId, select, none {מוד} other {המוד {modId}}} ניסה לטעון ספרייה ({module}) שנבנתה לארכיטקטורת {have}, אבל ה-Mac הזה צריך {need}.",
+        "fix": "השביתו את המוד הזה או בחרו גרסה שמתאימה למעבד של ה-Mac שלכם."
+      },
+      "platformModNative": {
+        "title": "ספרייה של מוד לא תואמת למערכת הזו",
+        "cause": "{modId, select, none {מוד} other {המוד {modId}}} ניסה לטעון ספרייה ייעודית למערכת ({module}) שלא מתאימה למערכת ההפעלה או למעבד שלכם.",
+        "fix": "השביתו או הסירו את המוד הזה, או בחרו גרסה שמתאימה למערכת שלכם."
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux במחשב"
+          "linux": "Linux במחשב",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "הגרסה הזו כוללת ספריות למחשבים בלבד, ולכן לא תפעל בטלפון הזה.",
         "graphicsPhone": "{pc}, בטלפון {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "מנוע רינדור Vulkan",
           "desktop_gui": "חלונות שמיועדים למחשב"
-        }
+        },
+        "platformFact": "מערכות",
+        "otherPlatform": "מערכות אחרות",
+        "otherPlatformFact": "ייתכן שלא יפעל כאן: הוא כולל ספריות מערכת רק עבור {platforms}.",
+        "otherPlatformHere": "הגרסה הזו כוללת ספריות מערכת רק עבור {platforms}, וייתכן שלא תפעל במחשב הזה. עדיין אפשר לנסות להתקין אותה או לבחור גרסה אחרת.",
+        "osIncompatible": "לא למערכת הזו",
+        "osIncompatibleFact": "מסומן כלא תואם למערכת ההפעלה שלך.",
+        "osIncompatibleHere": "המוד הזה מסומן כלא תואם למערכת ההפעלה שלך, וייתכן שלא יפעל כאן."
       },
       "add": {
         "title": "הוספת {title} אל {name}",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} כולל ספריות רק עבור {platforms}, ולכן המוד לא יפעל בטלפון."
+        "pcOnly": "{title} כולל ספריות רק עבור {platforms}, ולכן המוד לא יפעל בטלפון.",
+        "otherPlatform": "{title} כולל ספריות מערכת רק עבור {platforms}, ולכן ייתכן שהמוד לא יפעל במחשב הזה."
       },
       "launchCheck": {
         "title": "ייתכן שהמשחק לא ייפתח",
@@ -4690,17 +4749,17 @@
         "stepChoose": "בחירה",
         "stepReview": "בדיקה",
         "stepCopy": "העתקה",
-        "dropHere": "גררו לכאן תיקייה או קובץ zip",
+        "dropHere": "גררו לכאן תיקייה או קובץ zip או .mrpack",
         "dropOr": "או",
         "dropRelease": "שחררו כדי לראות מה בפנים",
-        "dropOne": "גררו רק תיקייה אחת או קובץ zip אחד",
+        "dropOne": "גררו רק תיקייה אחת או קובץ zip אחד או קובץ .mrpack אחד",
         "fits": "תומך ב:",
         "gameFolder": "תיקיית המשחק/mods",
         "fitsMore": "עוד {count}",
         "untouched": "הקבצים המקוריים לא משתנים: הכול מועתק להתקנה חדשה.",
-        "pickZip": "בחירת zip…",
+        "pickZip": "בחירת zip או .mrpack…",
         "pickFolder": "בחירת תיקייה…",
-        "pickZipTitle": "בחירת התקנה שיוצאה (zip)",
+        "pickZipTitle": "בחירת התקנה שיוצאה (zip או .mrpack)",
         "pickFolderTitle": "בחירת תיקיית התקנה או תיקיית מודים",
         "reading": "בודקים מה בפנים…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "תיקיית המשחק של Badlion Client",
           "zalith": "חבילת מודים של Zalith Launcher",
           "fcl": "חבילת מודים של Fold Craft Launcher",
-          "folder": "תיקיית מודים"
+          "folder": "תיקיית מודים",
+          "mrpack": "חבילת מודים של Modrinth (.mrpack)"
         },
         "mods": "{count, plural, one {מוד אחד} two {# מודים} other {# מודים}}",
         "files": "{count, plural, one {קובץ אחד} two {# קבצים} other {# קבצים}}",
@@ -4831,7 +4891,8 @@
           "free": "נדרשים {need}, פנויים בטלפון {free}",
           "short": "אין מספיק מקום לכל חבילות המודים, אז סומנו רק אלה שיש להן מקום.",
           "zone": "בחירת תיקייה או zip"
-        }
+        },
+        "downloading": "מורידים מודים"
       },
       "pack": {
         "install": "התקנה",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "הכי חלק",
         "publishGraphicsHint": "השחקנים יכולים לשנות את זה. אם Vulkan לא יפעל, הלאנצ'ר ישתמש ב־OpenGL במקום.",
         "packGraphics": "גרפיקה: {pc}",
-        "packGraphicsPhone": "גרפיקה: {pc}, בטלפון {phone}"
+        "packGraphicsPhone": "גרפיקה: {pc}, בטלפון {phone}",
+        "dropHint": "שחררו כדי להוסיף מודים, חבילות משאבים או שיידרים",
+        "dropAdded": "{count, plural, one {נוסף קובץ: {names}} two {נוספו שני קבצים: {names}} other {נוספו {count} קבצים: {names}}}",
+        "dropWrongLoader": "{count, plural, one {נוסף, אבל מיועד לטוען מודים אחר: {names}} two {נוספו, אבל מיועדים לטוען מודים אחר: {names}} other {נוספו, אבל מיועדים לטוען מודים אחר: {names}}}",
+        "dropBlocked": "{count, plural, one {נחסם על ידי הקטלוג כי זוהה כמזיק: {names}} two {נחסמו על ידי הקטלוג כי זוהו כמזיקים: {names}} other {נחסמו על ידי הקטלוג כי זוהו כמזיקים: {names}}}",
+        "dropUnsupported": "{count, plural, one {דילגנו על קובץ לא נתמך: {names}} two {דילגנו על קבצים לא נתמכים: {names}} other {דילגנו על קבצים לא נתמכים: {names}}}",
+        "searchLabel": "חיפוש בקבצים המותקנים",
+        "searchPlaceholder": "חיפוש לפי שם או קובץ…",
+        "searchClear": "ניקוי החיפוש",
+        "filterLabel": "סינון",
+        "filterAll": "הכול ({count})",
+        "filterGroupStatus": "מצב",
+        "filterGroupFolder": "קטגוריה",
+        "filterEnabled": "פעילים ({count})",
+        "filterDisabled": "כבויים ({count})",
+        "filterUpdates": "יש עדכונים ({count})",
+        "filterPinned": "נעוצים ({count})",
+        "filterUnused": "לא נדרשים ({count})",
+        "filterByHand": "נוספו ידנית ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "מיון",
+        "sortDefault": "ברירת מחדל",
+        "sortName": "שם (א–ת)",
+        "sortSize": "גודל",
+        "sortDisabledFirst": "כבויים תחילה",
+        "sortUpdatesFirst": "עם עדכונים תחילה",
+        "moreActions": "פעולות נוספות לקבצים המותקנים",
+        "bulkMoreActions": "פעולות נוספות לבחירה",
+        "shownCount": "מוצגים {shown} מתוך {total}",
+        "resetFilters": "איפוס הסינון",
+        "nothingMatches": "לא נמצא דבר שתואם לסינון הנוכחי.",
+        "selectMode": "בחירה",
+        "selectDone": "סיום",
+        "selectItem": "בחירת {name}",
+        "selectAllInFolder": "בחירת הכול ({count})",
+        "clearFolderSelection": "ביטול כל הבחירות",
+        "bulkRegion": "פעולות לבחירה",
+        "selectedCount": "נבחרו: {count}",
+        "clearSelection": "ביטול בחירה",
+        "bulkEnable": "הפעלה",
+        "bulkDisable": "כיבוי",
+        "bulkRemove": "הסרה",
+        "bulkPin": "נעיצת הנבחרים",
+        "bulkUnpin": "ביטול נעיצת הנבחרים",
+        "bulkSaveFavs": "שמירת הנבחרים בתיקייה",
+        "bulkConfirmRemove": "הסרה ({count})",
+        "bulkRemoveQuestion": "{count, plural, one {להסיר מההתקנה את הקובץ שנבחר? לפני ההסרה ייווצר גיבוי של העולמות שלכם.} two {להסיר מההתקנה את שני הקבצים שנבחרו? לפני ההסרה ייווצר גיבוי אחד של כל העולמות שלכם.} other {להסיר מההתקנה את # הקבצים שנבחרו? לפני ההסרה ייווצר גיבוי אחד של כל העולמות שלכם.}}",
+        "bulkNeededBy": "מודים פעילים אחרים זקוקים לחלק מהם: {names}. בלעדיהם, המודים האלה לא יפעלו.",
+        "bulkInWorlds": "יש בלוקים מהמודים האלה בעולמות הבאים: {worlds}. בלי המודים, הבלוקים ייעלמו בפעם הבאה שהמשחק ישמור את העולם.",
+        "bulkAlsoRemove": "להסיר גם ספריות שרק המודים האלה צריכים: {names}",
+        "bulkCheckingNeeds": "בודק תלויות…"
       },
       "catalog": {
         "requestsGroup": "הבקשות שלך לקטלוג",
@@ -6434,7 +6545,9 @@
         "game": "כל חבילות המודים חייבות להשתמש באותה גרסת Minecraft ובאותו טוען מודים.",
         "loader": "בחרו טוען מודים: Fabric, Quilt, Forge או NeoForge.",
         "banned": "אפשר לחסום עד 50 מודים מהקטלוג.",
-        "server": "משהו השתבש. נסו שוב."
+        "server": "משהו השתבש. נסו שוב.",
+        "webhook": "הזינו קישור תקין ל־webhook של Discord ‏(https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord לא קיבל את הודעת הבדיקה. בדקו שה־webhook עדיין קיים."
       },
       "add": {
         "title": "הוספת שרת",
@@ -6739,7 +6852,23 @@
           "joinArgs": "אפשרויות הפעלה",
           "copy": "העתקה: {what}",
           "copied": "הועתק"
-        }
+        },
+        "month": "שחקנים ב־30 יום",
+        "monthRange": "ב־30 יום: מ־{min, number} עד {max, number}",
+        "monthEmpty": "לא היו שחקנים ב־30 הימים האחרונים",
+        "periodWeek": "7 ימים",
+        "periodMonth": "30 יום",
+        "downSince": "לא מגיב מאז {since}",
+        "alertsTitle": "התראות על נפילות (Discord)",
+        "alertsHint": "אפשר להדביק כאן כתובת webhook של ערוץ Discord כדי לקבל התראה כשהשרת לא מגיב בשתי בדיקות שעתיות רצופות, וכשהוא חוזר לפעול.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "שמירת webhook",
+        "alertsTest": "שליחת בדיקה",
+        "alertsRemove": "הסרת webhook",
+        "alertsSaved": "ה־webhook נשמר.",
+        "alertsTested": "הודעת בדיקה נשלחה ל־Discord.",
+        "alertsRemoved": "ה־webhook הוסר.",
+        "alertsActive": "מחובר: {masked}"
       },
       "build": {
         "title": "חבילת המודים של השרת",
@@ -7320,6 +7449,34 @@
         "listSwitch": "רשימת חברים",
         "acceptSwitch": "קבלת בקשות חברות",
         "sameList": "זו אותה רשימה כמו ב־Minecraft מגרסה 26.2 ומעלה. החברים לא יראו אתכם כמחוברים רק כי הלאנצ'ר פתוח."
+      },
+      "emotes": {
+        "open": "אימוג'י וסטיקרים",
+        "stickersTab": "פנק",
+        "emojiTab": "אימוג'י",
+        "recent": "אחרונים",
+        "addReaction": "הוספת תגובה",
+        "quickReactions": "תגובות מהירות",
+        "moreReactions": "עוד תגובות",
+        "stickerPreview": "סטיקר"
+      },
+      "actions": {
+        "muteRoom": "השתקת התראות",
+        "unmuteRoom": "הפעלת התראות",
+        "mutePrompt": "השתקת צלילים והתראות:",
+        "mute1h": "שעה",
+        "mute8h": "8 שעות",
+        "muteForever": "עד להפעלה מחדש",
+        "roomMuted": "ההתראות הושתקו",
+        "reply": "השב",
+        "replyingTo": "תשובה ל־{nick}",
+        "replyDeleted": "ההודעה נמחקה",
+        "edit": "עריכה",
+        "editing": "עריכת הודעה",
+        "edited": "נערכה",
+        "save": "שמירה",
+        "delete": "מחיקה",
+        "confirmDelete": "למחוק את ההודעה לכולם?"
       }
     },
     "voice": {
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "ב־macOS המערכת תבקש לאפשר ללאנצ'ר גישה בהגדרות הנגישות. בלי ההרשאה הזאת, המקש יעבוד רק בחלון הלאנצ'ר.",
         "pushKeyNone": "צריך לבחור מקש. עד אז המיקרופון לא יופעל.",
         "keyWindowOnly": "המערכת לא מאפשרת ללאנצ'ר לזהות לחיצות על המקש בחלונות אחרים, ולכן הוא עובד רק כאן. ב־macOS צריך לאפשר ללאנצ'ר גישה דרך הגדרות המערכת ← פרטיות ואבטחה ← נגישות.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "איזון עוצמת קול אוטומטי",
+        "autoGainHint": "מגביר בעדינות מיקרופונים חלשים ומנמיך צעקות פתאומיות.",
+        "hotkeys": "מקשי קיצור",
+        "muteKey": "השתקת מיקרופון",
+        "deafenKey": "השתקת שמע",
+        "keyClear": "להסיר",
+        "hotkeysHint": "לחיצה מפעילה או מכבה בזמן שיחה, גם בתוך המשחק. הלחיצה תיקלט גם במשחק."
       },
       "keys": {
         "left": "{key} (שמאל)",
@@ -8425,7 +8589,8 @@
           "world": "עולם",
           "mod": "מוד",
           "resourcePack": "חבילת משאבים",
-          "skin": "תלבושת"
+          "skin": "תלבושת",
+          "shaderPack": "חבילת שיידרים"
         },
         "installPack": "פתיחת חבילת המודים בקטלוג",
         "packNotInCatalog": "חבילת המודים הזו לא נמצאת בקטלוג, והלאנצ'ר מתקין חבילות מודים רק מהקטלוג.",
@@ -8442,7 +8607,39 @@
         "notOpened": "הלאנצ'ר לא יכול לפתוח קבצים מהסוג הזה.",
         "noSpace": "אין מספיק מקום בטלפון לקובץ הזה.",
         "tooLarge": "הקובץ גדול מדי ללאנצ'ר.",
-        "unreadable": "לא ניתן לקרוא את הקובץ."
+        "unreadable": "לא ניתן לקרוא את הקובץ.",
+        "addShaderPack": "הוספת חבילת השיידרים"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "תיקיית המשחק",
+          "mods": "תיקיית המודים",
+          "saves": "תיקיית העולמות",
+          "resourcepacks": "תיקיית חבילות המשאבים",
+          "shaderpacks": "תיקיית השיידרים",
+          "logs": "תיקיית היומנים",
+          "screenshots": "תיקיית צילומי המסך",
+          "config": "תיקיית ההגדרות",
+          "crashReports": "תיקיית דוחות הקריסה"
+        },
+        "intro": "הקושחה של הטלפון לא אפשרה לפתוח ישירות את מנהל הקבצים של המערכת. אפשר לפתוח את התיקייה ידנית דרך האפליקציה \"קבצים\" או ZArchiver — הלאנצ'ר כבר מחובר לאחסון המערכת של Android.",
+        "pathLabel": "הנתיב במנהל הקבצים",
+        "filesApp": "קבצים",
+        "appName": "Fenek Launcher",
+        "step1": "פתחו את האפליקציה \"קבצים\" (או את ZArchiver).",
+        "step2": "בתפריט הצד, בחרו ב-Fenek Launcher.",
+        "step3Root": "פתחו את התיקייה {target}.",
+        "step3Sub": "פתחו את {target} ← {subpath}.",
+        "addMod": "הוספת קובץ ‎.jar מהטלפון",
+        "addingMod": "מוסיף…",
+        "pickModTitle": "בחרו מוד (‎.jar)",
+        "modAdded": "נוסף בשם {name}.",
+        "retry": "ניסיון נוסף",
+        "retryFull": "ניסיון פתיחה נוסף",
+        "retrying": "פותח…",
+        "copyPath": "העתקת הנתיב",
+        "copied": "הועתק",
+        "close": "סגירה"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "קונסולת הלאנצ'ר",
         "filterZip": "ארכיון ZIP",
         "filterModrinthPack": "חבילת מודים של Modrinth",
-        "filterCurseforgePack": "חבילת מודים של CurseForge"
+        "filterCurseforgePack": "חבילת מודים של CurseForge",
+        "filterImportArchive": "חבילות מודים וארכיוני ZIP"
       },
       "phoneEditor": {
         "done": "סיום",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "מחיקת תיקיית הנתונים הישנה",
     "Couldn’t save details of an interrupted operation.": "לא ניתן לשמור פרטים על פעולה שנקטעה.",
     "Couldn’t download {what} (HTTP {status}).": "ההורדה של {what} נכשלה (HTTP {status}).",
-    "Drag in just one folder or one zip.": "גררו לכאן תיקייה אחת או קובץ zip אחד.",
     "The map stopped drawing.": "ציור המפה נעצר.",
     "Duplicating stopped.": "השכפול הופסק.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "כל פרמטר JVM חייב להתחיל ב־\"-\", והערך שלו נכתב אחרי \"=\": {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "רשימת הקבצים להעברה לא תואמת לרשימה שהחדר הצהיר עליה.",
     "The world handoff size does not match its files.": "גודל העברת העולם לא תואם לגודל הקבצים שלו.",
     "The world handoff was cancelled.": "העברת העולם בוטלה.",
-    "This world handoff uses an unsupported format.": "העברת העולם הזו משתמשת בפורמט לא נתמך."
+    "This world handoff uses an unsupported format.": "העברת העולם הזו משתמשת בפורמט לא נתמך.",
+    "This file isn’t a Minecraft mod (.jar).": "הקובץ הזה אינו מוד של Minecraft (.jar).",
+    "Drag in just one folder, zip or .mrpack.": "גרור לכאן רק תיקייה אחת, קובץ zip אחד או קובץ .mrpack אחד.",
+    "Too many files selected.": "נבחרו יותר מדי קבצים."
   }
 }

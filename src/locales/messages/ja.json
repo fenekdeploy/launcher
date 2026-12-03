@@ -591,7 +591,9 @@
           "friends": "フレンドとチャットが使えません。運営側の問題です",
           "worlds": "フレンドとのワールドが使えません。運営側の問題です",
           "mods": "Modカタログが使えません。運営側の問題です",
-          "skins": "スキンが使えません。運営側の問題です"
+          "skins": "スキンが使えません。運営側の問題です",
+          "oauth": "Fenekアカウントにサインインできません。運営側の問題です",
+          "updates": "ランチャーの更新とダウンロード用ミラーサーバーが使えません。運営側の問題です"
         },
         "meaning": {
           "microsoft": "現在、サインインとスキンの変更はできません。",
@@ -600,7 +602,9 @@
           "friends": "ランチャーのほかの機能は使えます。",
           "worlds": "シングルプレイは遊べます。",
           "mods": "インストール済みのModは引き続き使えます。",
-          "skins": "ゲームは遊べます。スキンは後で表示されます。"
+          "skins": "ゲームは遊べます。スキンは後で表示されます。",
+          "oauth": "現在、Fenekアカウントにはサインインできません。インストール済みのゲームは引き続き起動できます。",
+          "updates": "現在、更新とミラーサーバーからのダウンロードはできません。インストール済みのゲームは引き続き遊べます。"
         },
         "name": {
           "microsoft": "Microsoftサインイン",
@@ -609,7 +613,9 @@
           "friends": "フレンドとチャット",
           "worlds": "フレンドとのワールド",
           "mods": "Modカタログ",
-          "skins": "スキン"
+          "skins": "スキン",
+          "oauth": "Fenekアカウント",
+          "updates": "更新とミラー"
         },
         "severalTitle": "複数のサービスで障害が発生しています",
         "severalLine": "お使いの環境の問題ではありません。運営のサーバーでも同じ障害を確認しています。",
@@ -1779,7 +1785,17 @@
             "bad": "スキンとして使えません。幅64、128、256ピクセルの正方形の画像か、それを最大32フレーム並べた画像が必要です。"
           },
           "zoom": "ズーム",
-          "more": "その他"
+          "more": "その他",
+          "paint": "描くもの",
+          "glow": {
+            "title": "発光",
+            "level": "明るさ",
+            "levelN": "明るさ {n}",
+            "hint": "発光するピクセルは、クモの目のように暗闇でも見えます。鉛筆でピクセルの明るさを1〜15に設定し、消しゴムで発光を消せます。ピクセルの色は変わりません。発光が見えるのは、ランチャーのModを入れているプレイヤーです。ここでは、夜のスキンの見え方を表示しています。",
+            "count": "{n, plural, other {#ピクセルが発光中}}",
+            "none": "まだ光っているピクセルはありません。",
+            "clear": "すべて消す"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "送信待ち",
           "hereOnly": "この端末のみ",
           "copy": "{device}からのコピー",
-          "copyElsewhere": "別の端末からのコピー"
+          "copyElsewhere": "別の端末からのコピー",
+          "open": "{device}で開いています",
+          "openElsewhere": "別のデバイスで開いています",
+          "openNotice": "この中のワールドが別のデバイスで開かれています。ここでも開くと、両方のコピーが保存されます。"
         },
         "syncOff": "「{name}」はこの端末だけに保存されます。クラウドのコピーはそのまま残ります。",
         "syncOn": "「{name}」の同期を再開しました。"
@@ -2552,7 +2571,14 @@
         "resourcepacks": "リソースパックフォルダー",
         "shaderpacks": "シェーダーフォルダー",
         "logs": "ログフォルダー"
-      }
+      },
+      "phoneRenderer": "OpenGLレンダラー",
+      "phoneRendererAuto": "自動",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "自動では、1.17以降にはMobileGlues、1.16および古いModパックにはGL4ESを選びます。ゲームやModの表示に問題がある場合だけ変更してください。",
+      "phoneRendererWarnGl4es": "GL4ESはOpenGL 2.1にしか対応していません。Minecraft 1.17以降では通常、MobileGlues（または「自動」）が必要です。",
+      "phoneRendererWarnMobileglues": "MobileGluesはOpenGL 2.1の固定機能に対応していないため、Minecraft 1.16以前では画面に何も表示されないことがあります。GL4ES（または「自動」）を使ってください。"
     },
     "memory": {
       "recommended": "推奨: {mib, number, ::group-off} MiB（{reason}）",
@@ -2971,6 +2997,21 @@
         "title": "Android非対応のMod",
         "cause": "{modId, select, none {Mod} other {Mod {modId}}}が、AndroidにはないLinux PC用のライブラリを読み込もうとしました（{module}には{library}が必要です）。",
         "fix": "このModを無効にするか、削除してください。Androidへの対応は、このModの作者にしかできません。"
+      },
+      "phoneModAlign": {
+        "title": "Modが16 KBのAndroid端末に非対応",
+        "cause": "{modId, select, none {Mod} other {Mod {modId}}}に含まれるライブラリ（{module}）は4 KBアライメントで作られているため、ページサイズが16 KBのAndroid 15以降の端末では読み込めません。",
+        "fix": "このModを無効にするか削除するか、Android 15以降に対応した新しいバージョンをお試しください。"
+      },
+      "macModArch": {
+        "title": "Modが別のMacプロセッサ向けです",
+        "cause": "{modId, select, none {Mod} other {Mod {modId}}}が{have}向けのライブラリ（{module}）を読み込もうとしましたが、このMacには{need}向けのものが必要です。",
+        "fix": "このModを無効にするか、お使いのMacのプロセッサに対応したバージョンを選んでください。"
+      },
+      "platformModNative": {
+        "title": "Modのネイティブライブラリがこのシステムに対応していません",
+        "cause": "{modId, select, none {Mod} other {Mod「{modId}」}}が、お使いのOSやプロセッサに対応していないネイティブライブラリ（{module}）を読み込もうとしました。",
+        "fix": "このModを無効にするか削除するか、お使いのシステムに対応した別のバージョンを選んでください。"
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "PC版Linux"
+          "linux": "PC版Linux",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "このバージョンにはPC用のライブラリしかないため、このスマホでは起動できません。",
         "graphicsPhone": "{pc}、スマホでは{phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "Vulkanレンダラー",
           "desktop_gui": "PC向けのウィンドウ"
-        }
+        },
+        "platformFact": "対応OS",
+        "otherPlatform": "ほかのOS向け",
+        "otherPlatformFact": "{platforms}用のネイティブライブラリしか含まれていないため、この環境では起動しない可能性があります。",
+        "otherPlatformHere": "このバージョンには{platforms}用のネイティブライブラリしか含まれていないため、このパソコンでは起動しない可能性があります。そのままインストールして試すことも、別のバージョンを選ぶこともできます。",
+        "osIncompatible": "このOSには非対応",
+        "osIncompatibleFact": "お使いのOSには対応していないと報告されています。",
+        "osIncompatibleHere": "このModはお使いのOSには対応していないと報告されており、起動しない可能性があります。"
       },
       "add": {
         "title": "{title}を{name}に追加",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title}には{platforms}用のライブラリしかないため、スマートフォンではこのModを起動できません。"
+        "pcOnly": "{title}には{platforms}用のライブラリしかないため、スマートフォンではこのModを起動できません。",
+        "otherPlatform": "{title}には{platforms}用のネイティブライブラリしかないため、このパソコンではこのModが起動しない可能性があります。"
       },
       "launchCheck": {
         "title": "ゲームが起動しない可能性があります",
@@ -4690,17 +4749,17 @@
         "stepChoose": "選択",
         "stepReview": "確認",
         "stepCopy": "コピー",
-        "dropHere": "フォルダーかzipをここにドラッグ",
+        "dropHere": "フォルダーかzip、.mrpackをここにドラッグ",
         "dropOr": "または",
         "dropRelease": "ドロップして中身を確認",
-        "dropOne": "フォルダーかzipを1つだけドロップしてください",
+        "dropOne": "フォルダーかzip、.mrpackを1つだけドロップしてください",
         "fits": "対応形式：",
         "gameFolder": "ゲームフォルダー/mods",
         "fitsMore": "ほか{count}件",
         "untouched": "元のファイルは変更されません。すべて新しいインスタンスにコピーされます。",
-        "pickZip": "zipを選択…",
+        "pickZip": "zipか.mrpackを選択…",
         "pickFolder": "フォルダーを選択…",
-        "pickZipTitle": "エクスポートしたインスタンス（zip）を選択",
+        "pickZipTitle": "エクスポートしたインスタンス（zipか.mrpack）を選択",
         "pickFolderTitle": "インスタンスのフォルダーかModフォルダーを選択",
         "reading": "中身を確認中…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "Badlion Clientのゲームフォルダー",
           "zalith": "Zalith LauncherのModパック",
           "fcl": "Fold Craft LauncherのModパック",
-          "folder": "Modフォルダー"
+          "folder": "Modフォルダー",
+          "mrpack": "ModrinthのModパック（.mrpack）"
         },
         "mods": "{count, plural, other {Mod #個}}",
         "files": "{count, plural, other {#ファイル}}",
@@ -4831,7 +4891,8 @@
           "free": "必要な容量：{need}、スマートフォンの空き容量：{free}",
           "short": "すべてのModパックを取り込むには容量が足りないため、容量内に収まるものにチェックを入れています。",
           "zone": "フォルダーかzipを選択"
-        }
+        },
+        "downloading": "Modをダウンロード中"
       },
       "pack": {
         "install": "インストール",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "滑らかさ優先",
         "publishGraphicsHint": "プレイヤーがあとから変更できます。Vulkanが動作しない環境では、ランチャーがOpenGLを使います。",
         "packGraphics": "グラフィックス：{pc}",
-        "packGraphicsPhone": "グラフィックス：{pc}、スマートフォンでは{phone}"
+        "packGraphicsPhone": "グラフィックス：{pc}、スマートフォンでは{phone}",
+        "dropHint": "ここにドロップしてMod、リソースパック、シェーダーを追加",
+        "dropAdded": "{count, plural, other {{count}個のファイルを追加しました：{names}}}",
+        "dropWrongLoader": "{count, plural, other {追加しましたが、別のModローダー用です：{names}}}",
+        "dropBlocked": "{count, plural, other {カタログで有害と判定されているためブロックしました：{names}}}",
+        "dropUnsupported": "{count, plural, other {対応していないファイルをスキップしました：{names}}}",
+        "searchLabel": "インストール済みファイルを検索",
+        "searchPlaceholder": "名前やファイル名で検索…",
+        "searchClear": "検索をクリア",
+        "filterLabel": "絞り込み",
+        "filterAll": "すべて ({count})",
+        "filterGroupStatus": "状態",
+        "filterGroupFolder": "セクション",
+        "filterEnabled": "オン ({count})",
+        "filterDisabled": "オフ ({count})",
+        "filterUpdates": "更新あり ({count})",
+        "filterPinned": "固定済み ({count})",
+        "filterUnused": "必要なし ({count})",
+        "filterByHand": "手動で追加 ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "並べ替え",
+        "sortDefault": "標準",
+        "sortName": "名前順 (A–Z)",
+        "sortSize": "サイズ順",
+        "sortDisabledFirst": "オフを先に表示",
+        "sortUpdatesFirst": "更新ありを先に表示",
+        "moreActions": "インストール済みファイルのその他の操作",
+        "bulkMoreActions": "その他の一括操作",
+        "shownCount": "{total}件中{shown}件を表示",
+        "resetFilters": "絞り込みをリセット",
+        "nothingMatches": "絞り込み条件に一致するものはありません。",
+        "selectMode": "選択",
+        "selectDone": "完了",
+        "selectItem": "{name}を選択",
+        "selectAllInFolder": "すべて選択 ({count})",
+        "clearFolderSelection": "すべて選択解除",
+        "bulkRegion": "一括操作",
+        "selectedCount": "選択中：{count}",
+        "clearSelection": "選択解除",
+        "bulkEnable": "オンにする",
+        "bulkDisable": "オフにする",
+        "bulkRemove": "削除",
+        "bulkPin": "選択した項目を固定",
+        "bulkUnpin": "選択した項目の固定を解除",
+        "bulkSaveFavs": "選択した項目をフォルダーに保存",
+        "bulkConfirmRemove": "削除 ({count})",
+        "bulkRemoveQuestion": "{count, plural, other {選択した#個のファイルをインスタンスから削除しますか？削除前にワールドをまとめてバックアップします。}}",
+        "bulkNeededBy": "選択したModの一部は、オンになっている他のMod（{names}）に必要です。削除すると、それらのModが起動しなくなります。",
+        "bulkInWorlds": "次のワールドには、これらのModのブロックがあります：{worlds}。Modを削除すると、次にワールドが保存されるときに、そのブロックが消えてしまいます。",
+        "bulkAlsoRemove": "これらのModだけが使うライブラリも削除する：{names}",
+        "bulkCheckingNeeds": "依存関係を確認中…"
       },
       "catalog": {
         "requestsGroup": "カタログへのリクエスト",
@@ -6434,7 +6545,9 @@
         "game": "すべてのModパックで、MinecraftのバージョンとModローダーをそろえてください。",
         "loader": "ModローダーをFabric、Quilt、Forge、NeoForgeから選んでください。",
         "banned": "カタログのModは50個まで禁止できます。",
-        "server": "問題が発生しました。もう一度お試しください。"
+        "server": "問題が発生しました。もう一度お試しください。",
+        "webhook": "有効なDiscordのWebhookリンク（https://discord.com/api/webhooks/…）を入力してください。",
+        "webhook_failed": "Discordがテストメッセージを受け付けませんでした。Webhookが削除されていないか確認してください。"
       },
       "add": {
         "title": "サーバーを追加",
@@ -6739,7 +6852,23 @@
           "joinArgs": "起動オプション",
           "copy": "コピー：{what}",
           "copied": "コピーしました"
-        }
+        },
+        "month": "30日間のプレイヤー数",
+        "monthRange": "30日間：{min, number}～{max, number}人",
+        "monthEmpty": "過去30日間のプレイヤーはいません",
+        "periodWeek": "7日間",
+        "periodMonth": "30日間",
+        "downSince": "{since}から応答なし",
+        "alertsTitle": "サーバー停止通知（Discord）",
+        "alertsHint": "DiscordチャンネルのWebhookを貼り付けると、1時間ごとのチェックで2回続けてサーバーの応答がなかったときと、復旧したときに通知を受け取れます。",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "Webhookを保存",
+        "alertsTest": "テスト送信",
+        "alertsRemove": "Webhookを削除",
+        "alertsSaved": "Webhookを保存しました。",
+        "alertsTested": "Discordにテストメッセージを送信しました。",
+        "alertsRemoved": "Webhookを削除しました。",
+        "alertsActive": "接続済み：{masked}"
       },
       "build": {
         "title": "サーバー用Modパック",
@@ -7320,6 +7449,34 @@
         "listSwitch": "フレンドリスト",
         "acceptSwitch": "フレンド申請を受け取る",
         "sameList": "Minecraft 26.2以降と同じフレンドリストです。ランチャーを開いているだけでは、フレンドにオンラインと表示されることはありません。"
+      },
+      "emotes": {
+        "open": "絵文字とスタンプ",
+        "stickersTab": "フェネック",
+        "emojiTab": "絵文字",
+        "recent": "最近使ったもの",
+        "addReaction": "リアクションを追加",
+        "quickReactions": "クイックリアクション",
+        "moreReactions": "その他のリアクション",
+        "stickerPreview": "スタンプ"
+      },
+      "actions": {
+        "muteRoom": "通知をオフ",
+        "unmuteRoom": "通知をオン",
+        "mutePrompt": "通知音と通知をオフにする期間：",
+        "mute1h": "1時間",
+        "mute8h": "8時間",
+        "muteForever": "オンにするまで",
+        "roomMuted": "通知はオフです",
+        "reply": "返信",
+        "replyingTo": "{nick}に返信",
+        "replyDeleted": "メッセージは削除されました",
+        "edit": "編集",
+        "editing": "メッセージを編集中",
+        "edited": "編集済み",
+        "save": "保存",
+        "delete": "削除",
+        "confirmDelete": "このメッセージを全員のチャットから削除しますか？"
       }
     },
     "voice": {
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "macOSでは、アクセシビリティ設定でランチャーを許可するよう求められます。許可しない場合、キーはランチャーのウィンドウ内でのみ使えます。",
         "pushKeyNone": "キーを選択してください。選択するまでマイクはオンになりません。",
         "keyWindowOnly": "システムが別のウィンドウでのキー入力の検出を許可していないため、このキーはランチャー内でのみ使えます。macOSでは「システム設定 → プライバシーとセキュリティ → アクセシビリティ」でランチャーを許可してください。",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "音量の自動調整",
+        "autoGainHint": "小さなマイク音声を自然に大きくし、突然の大声を抑えます。",
+        "hotkeys": "ショートカットキー",
+        "muteKey": "マイクをオフ",
+        "deafenKey": "音声をオフ",
+        "keyClear": "解除",
+        "hotkeysHint": "通話中に押すと、ゲーム中でもオン・オフを切り替えられます。押したキーはゲームにも入力されます。"
       },
       "keys": {
         "left": "{key}（左）",
@@ -8425,7 +8589,8 @@
           "world": "ワールド",
           "mod": "Mod",
           "resourcePack": "リソースパック",
-          "skin": "スキン"
+          "skin": "スキン",
+          "shaderPack": "シェーダー"
         },
         "installPack": "カタログでModパックを開く",
         "packNotInCatalog": "このModパックはカタログにありません。ランチャーでインストールできるのは、カタログにあるModパックだけです。",
@@ -8442,7 +8607,39 @@
         "notOpened": "この種類のファイルはランチャーで開けません。",
         "noSpace": "このファイルを保存するには、スマートフォンの空き容量が足りません。",
         "tooLarge": "ファイルが大きすぎるため、ランチャーで扱えません。",
-        "unreadable": "ファイルを読み込めませんでした。"
+        "unreadable": "ファイルを読み込めませんでした。",
+        "addShaderPack": "シェーダーを追加"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "ゲームフォルダー",
+          "mods": "Modフォルダー",
+          "saves": "ワールドフォルダー",
+          "resourcepacks": "リソースパックフォルダー",
+          "shaderpacks": "シェーダーフォルダー",
+          "logs": "ログフォルダー",
+          "screenshots": "スクリーンショットフォルダー",
+          "config": "設定フォルダー",
+          "crashReports": "クラッシュレポートフォルダー"
+        },
+        "intro": "スマートフォンのファームウェアの制限により、システムのファイルマネージャーを直接開けませんでした。ランチャーはすでにAndroidのシステムストレージに接続されているので、「ファイル」やZArchiverからこのフォルダーを手動で開けます。",
+        "pathLabel": "ファイルマネージャー内のパス",
+        "filesApp": "ファイル",
+        "appName": "Fenek Launcher",
+        "step1": "「ファイル」アプリ（またはZArchiver）を開いてください。",
+        "step2": "サイドメニューで「Fenek Launcher」を選んでください。",
+        "step3Root": "フォルダー「{target}」を開いてください。",
+        "step3Sub": "{target} → {subpath}の順にフォルダーを開いてください。",
+        "addMod": "スマートフォンから.jarファイルを追加",
+        "addingMod": "追加中…",
+        "pickModTitle": "Mod（.jar）を選択",
+        "modAdded": "{name}として追加しました。",
+        "retry": "再試行",
+        "retryFull": "もう一度開く",
+        "retrying": "開いています…",
+        "copyPath": "パスをコピー",
+        "copied": "コピーしました",
+        "close": "閉じる"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "ランチャーのコンソール",
         "filterZip": "ZIPアーカイブ",
         "filterModrinthPack": "Modrinth Modパック",
-        "filterCurseforgePack": "CurseForge Modパック"
+        "filterCurseforgePack": "CurseForge Modパック",
+        "filterImportArchive": "ModパックとZIPアーカイブ"
       },
       "phoneEditor": {
         "done": "完了",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "古いデータフォルダーの削除",
     "Couldn’t save details of an interrupted operation.": "中断された操作の詳細を保存できませんでした。",
     "Couldn’t download {what} (HTTP {status}).": "{what}のダウンロードに失敗しました（HTTP {status}）。",
-    "Drag in just one folder or one zip.": "フォルダーかzipファイルを1つドラッグしてください。",
     "The map stopped drawing.": "マップの描画が停止しました。",
     "Duplicating stopped.": "複製が中断されました。",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "各JVMオプションは「-」で始め、値は「=」の後に指定してください: {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "転送するファイルの一覧が、ルームから事前に通知された内容と一致しません。",
     "The world handoff size does not match its files.": "ワールドの転送サイズが、ファイルの合計サイズと一致しません。",
     "The world handoff was cancelled.": "ワールドの転送がキャンセルされました。",
-    "This world handoff uses an unsupported format.": "このワールドの転送形式には対応していません。"
+    "This world handoff uses an unsupported format.": "このワールドの転送形式には対応していません。",
+    "This file isn’t a Minecraft mod (.jar).": "このファイルはMinecraftのMod（.jar）ではありません。",
+    "Drag in just one folder, zip or .mrpack.": "フォルダー、zip、.mrpackのいずれか1つだけをドラッグしてください。",
+    "Too many files selected.": "選択したファイルが多すぎます。"
   }
 }

@@ -28,22 +28,37 @@ export function fits(
 
 /** Whether a version is flagged as incompatible on a phone without a passing check. */
 function phoneTier(version: ModsVersion): 0 | 1 | 2 {
+  if (version.nativeCompat === 'os_incompatible') return 2;
   if (version.phone.some((check) => check.phones > 0 && check.passed === check.phones)) {
     return 0;
   }
-  if (version.pcOnly.length > 0 && version.phone.length === 0) return 2;
+  if (
+    (version.pcOnly.length > 0 || version.nativeCompat === 'pc_only') &&
+    version.phone.length === 0
+  ) {
+    return 2;
+  }
   const fails = version.phoneFail ?? [];
   if (fails.some((fail) => fail.failed > 0 && fail.passed === 0)) return 2;
   if (fails.some((fail) => fail.failed > 0)) return 1;
   return 0;
 }
 
+/** Whether a version is flagged as incompatible with this desktop OS/CPU. */
+function desktopIncompatible(version: ModsVersion): boolean {
+  return (
+    version.nativeCompat === 'likely_incompatible' || version.nativeCompat === 'os_incompatible'
+  );
+}
+
 /**
  * The version Add takes: the newest release made for the installation, else its
  * newest version of another type. On a phone, clean versions come before partial
- * phone failures, which come before full `phoneFail` or `pcOnly` versions. Opened
- * from the data packs, a mod's data pack versions come first; `strict` takes no
- * other (the tiles' quick add), otherwise the rest are next.
+ * phone failures, which come before full `phoneFail`, `pcOnly`, or `os_incompatible`
+ * versions. On desktop, versions compatible with this OS/CPU come before
+ * `likely_incompatible` or `os_incompatible` versions. Opened from the data packs, a
+ * mod's data pack versions come first; `strict` takes no other (the tiles' quick add),
+ * otherwise the rest are next.
  */
 export function bestVersion(
   kind: ModsKind,
@@ -65,6 +80,9 @@ export function bestVersion(
         const group = list.filter((version) => phoneTier(version) === tier);
         if (group.length > 0) return pickRelease(group);
       }
+    } else {
+      const compatible = list.filter((version) => !desktopIncompatible(version));
+      if (compatible.length > 0) return pickRelease(compatible);
     }
     return pickRelease(list);
   };

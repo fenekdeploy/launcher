@@ -66,6 +66,12 @@ class GalleryArgs {
   var name: String = "screenshot.png"
 }
 
+@InvokeArg
+class OpenFolderArgs {
+  // A game or world folder in the app's own storage (the core resolved and checked it).
+  var path: String = ""
+}
+
 // The launcher's file picks and saves on a phone (src-tauri/src/file_dialog.rs).
 // Android's dialog gives the address of another app's document (content://), which the
 // core cannot open as a path. A pick is copied here into the app's cache,
@@ -321,6 +327,58 @@ class FilesPlugin(private val activity: Activity) : Plugin(activity) {
     if (path != null) answer.put("path", path)
     if (problem != null) answer.put("problem", problem)
     invoke.resolve(answer)
+  }
+
+  /**
+   * Opens an exposed game or world folder in Android's system file manager via our SAF
+   * DocumentsProvider. Tries generic directory VIEW first, then Google/AOSP DocumentsUI;
+   * if the device's firmware refuses all of them, returns `status = "fallback"` so the
+   * UI can show the guided bottom-sheet instead of a raw error.
+   */
+  @Command
+  fun openFolder(invoke: Invoke) {
+    val args = invoke.parseArgs(OpenFolderArgs::class.java)
+    val context = activity.applicationContext
+    val docId = LauncherDocumentsProvider.documentIdForPath(context, args.path)
+    if (docId == null) {
+      invoke.resolve(JSObject().put("status", "unavailable"))
+      return
+    }
+    val docUri = DocumentsContract.buildDocumentUri(LauncherDocumentsProvider.authority(context), docId)
+    val baseFlags =
+      Intent.FLAG_GRANT_READ_URI_PERMISSION or
+        Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+        Intent.FLAG_ACTIVITY_NEW_TASK
+
+    fun buildIntent(pkg: String?): Intent =
+      Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(docUri, DocumentsContract.Document.MIME_TYPE_DIR)
+        addFlags(baseFlags)
+        if (pkg != null) setPackage(pkg)
+      }
+
+    activity.runOnUiThread {
+      val candidates =
+        listOf(
+          buildIntent(null),
+          buildIntent("com.google.android.documentsui"),
+          buildIntent("com.android.documentsui"),
+        )
+      for (intent in candidates) {
+        try {
+          val resolved = context.packageManager.resolveActivity(intent, 0)
+          if (resolved != null && resolved.activityInfo?.packageName == context.packageName) {
+            continue
+          }
+          activity.startActivity(intent)
+          invoke.resolve(JSObject().put("status", "opened"))
+          return@runOnUiThread
+        } catch (_: Exception) {
+          // Try next file manager candidate.
+        }
+      }
+      invoke.resolve(JSObject().put("status", "fallback"))
+    }
   }
 
   private fun forgetDocument(context: Context, number: Int) {

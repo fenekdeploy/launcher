@@ -10,10 +10,13 @@ const m = strings.monitor;
 export function Sparkline({
   hours,
   week = false,
+  period,
 }: {
   hours: readonly MonitorHour[];
   /** The hours are a week's, not a day's. */
   week?: boolean;
+  /** Explicit range label: day, week, or month (30 days). */
+  period?: 'day' | 'week' | 'month';
 }) {
   const { points, min, max } = sparkline(hours);
   const runs: string[] = [];
@@ -28,13 +31,19 @@ export function Sparkline({
     run += run === '' ? `M${at}` : ` L${at}`;
   }
   if (run !== '') runs.push(run);
-  const label = week
-    ? max === 0
-      ? m.mine.weekEmpty
-      : m.mine.weekRange({ min, max })
-    : max === 0
-      ? m.dayEmpty
-      : m.day({ min, max });
+  const range = period ?? (week ? 'week' : 'day');
+  const label =
+    range === 'month'
+      ? max === 0
+        ? m.mine.monthEmpty
+        : m.mine.monthRange({ min, max })
+      : range === 'week'
+        ? max === 0
+          ? m.mine.weekEmpty
+          : m.mine.weekRange({ min, max })
+        : max === 0
+          ? m.dayEmpty
+          : m.day({ min, max });
   return (
     <figure className={styles.spark}>
       <svg

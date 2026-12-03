@@ -591,7 +591,9 @@
           "friends": "دوست اور چیٹ فی الحال بند ہیں۔ مسئلہ ہماری طرف ہے، آپ کی طرف نہیں",
           "worlds": "دوستوں کے ساتھ ورلڈز فی الحال بند ہیں۔ مسئلہ ہماری طرف ہے، آپ کی طرف نہیں",
           "mods": "موڈ کیٹلاگ فی الحال بند ہے۔ مسئلہ ہماری طرف ہے، آپ کی طرف نہیں",
-          "skins": "اسکنز فی الحال کام نہیں کر رہیں۔ مسئلہ ہماری طرف ہے، آپ کی طرف نہیں"
+          "skins": "اسکنز فی الحال کام نہیں کر رہیں۔ مسئلہ ہماری طرف ہے، آپ کی طرف نہیں",
+          "oauth": "Fenek اکاؤنٹ میں سائن اِن فی الحال بند ہے۔ مسئلہ ہماری طرف ہے، آپ کی طرف نہیں",
+          "updates": "لانچر کی اپ ڈیٹس اور ڈاؤن لوڈ کا متبادل سرور فی الحال بند ہیں۔ مسئلہ ہماری طرف ہے، آپ کی طرف نہیں"
         },
         "meaning": {
           "microsoft": "فی الحال سائن اِن کرنا یا اسکن بدلنا ممکن نہیں۔",
@@ -600,7 +602,9 @@
           "friends": "لانچر کے باقی حصے کام کر رہے ہیں۔",
           "worlds": "اب بھی اکیلے کھیل سکتے ہیں۔",
           "mods": "پہلے سے انسٹال موڈز کام کرتے رہیں گے۔",
-          "skins": "گیم چل رہی ہے؛ اسکنز بعد میں نظر آئیں گی۔"
+          "skins": "گیم چل رہی ہے؛ اسکنز بعد میں نظر آئیں گی۔",
+          "oauth": "فی الحال اپنے Fenek اکاؤنٹ میں سائن اِن کرنا ممکن نہیں۔ پہلے سے انسٹال گیمز اب بھی چل سکتی ہیں۔",
+          "updates": "فی الحال اپ ڈیٹس اور متبادل سرور سے ڈاؤن لوڈ دستیاب نہیں۔ پہلے سے انسٹال گیمز کام کر رہی ہیں۔"
         },
         "name": {
           "microsoft": "Microsoft سائن اِن",
@@ -609,7 +613,9 @@
           "friends": "دوست اور چیٹ",
           "worlds": "دوستوں کے ساتھ ورلڈز",
           "mods": "موڈ کیٹلاگ",
-          "skins": "اسکنز"
+          "skins": "اسکنز",
+          "oauth": "Fenek اکاؤنٹ",
+          "updates": "اپ ڈیٹس اور متبادل سرور"
         },
         "severalTitle": "اس وقت کئی سروسز بند ہیں",
         "severalLine": "مسئلہ آپ کی طرف نہیں ہے۔ ہمارے سرور کو بھی یہی مسئلہ نظر آ رہا ہے۔",
@@ -1779,7 +1785,17 @@
             "bad": "یہ اسکن نہیں ہے۔ 64، 128 یا 256 پکسل چوڑی مربع تصویر، یا ایسے زیادہ سے زیادہ 32 فریموں کی پٹی چاہیے۔"
           },
           "zoom": "زوم",
-          "more": "مزید"
+          "more": "مزید",
+          "paint": "کیا رنگیں",
+          "glow": {
+            "title": "چمک",
+            "level": "روشنی کی شدت",
+            "levelN": "روشنی کی شدت {n}",
+            "hint": "چمکتے پکسل اندھیرے میں نظر آتے ہیں، جیسے مکڑی کی آنکھیں۔ پنسل سے پکسل کی روشنی کی شدت 1 سے 15 تک رکھی جا سکتی ہے، اور ربڑ سے اس کی چمک بند کی جا سکتی ہے۔ اس سے پکسل کا رنگ نہیں بدلتا۔ یہ چمک ان کھلاڑیوں کو نظر آتی ہے جن کے پاس لانچر کا موڈ ہو۔ یہاں دکھایا گیا کردار بتاتا ہے کہ رات میں آپ کی اسکن کیسی نظر آئے گی۔",
+            "count": "{n, plural, one {# پکسل چمک رہا ہے} other {# پکسل چمک رہے ہیں}}",
+            "none": "ابھی کچھ بھی نہیں چمک رہا۔",
+            "clear": "سب کی چمک بند کریں"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "بھیجے جانے کا منتظر",
           "hereOnly": "صرف اس ڈیوائس پر",
           "copy": "{device} سے لی گئی کاپی",
-          "copyElsewhere": "دوسری ڈیوائس سے لی گئی کاپی"
+          "copyElsewhere": "دوسری ڈیوائس سے لی گئی کاپی",
+          "open": "{device} پر کھلا ہے",
+          "openElsewhere": "دوسرے آلے پر کھلا ہے",
+          "openNotice": "ان میں سے ایک ورلڈ ابھی دوسرے آلے پر کھلا ہے۔ اسے یہاں بھی کھولنے پر دونوں کاپیاں محفوظ رہیں گی۔"
         },
         "syncOff": "«{name}» اب صرف اس ڈیوائس پر رہے گا۔ کلاؤڈ میں اس کی کاپی وہیں رہے گی۔",
         "syncOn": "«{name}» دوبارہ سنک ہو رہا ہے۔"
@@ -2552,7 +2571,14 @@
         "resourcepacks": "ریسورس پیک کا فولڈر",
         "shaderpacks": "شیڈر پیک کا فولڈر",
         "logs": "لاگز کا فولڈر"
-      }
+      },
+      "phoneRenderer": "OpenGL رینڈرر",
+      "phoneRendererAuto": "خودکار",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "خودکار موڈ میں 1.17+ کے لیے MobileGlues اور 1.16 اور اس سے پرانے موڈ پیکس کے لیے GL4ES منتخب ہوتا ہے۔ اسے صرف تب بدلیں جب گیم یا کسی موڈ میں چیزیں صحیح نظر نہ آ رہی ہوں۔",
+      "phoneRendererWarnGl4es": "GL4ES صرف OpenGL 2.1 فراہم کرتا ہے — Minecraft 1.17+ کے لیے عموماً MobileGlues (یا خودکار موڈ) چاہیے۔",
+      "phoneRendererWarnMobileglues": "MobileGlues میں OpenGL 2.1 کے فکسڈ فنکشن کی سہولت نہیں ہے — Minecraft 1.16 اور اس سے پرانے ورژنز میں اسکرین خالی نظر آ سکتی ہے؛ GL4ES (یا خودکار موڈ) استعمال کریں۔"
     },
     "memory": {
       "recommended": "تجویز کردہ: {reason} کے لیے {mib, number, ::group-off} MiB۔",
@@ -2971,6 +2997,21 @@
         "title": "ایک موڈ Android پر نہیں چل سکتا",
         "cause": "{modId, select, none {ایک موڈ} other {موڈ {modId}}} نے ڈیسک ٹاپ Linux کی لائبریری لوڈ کرنے کی کوشش کی ({module} کو {library} درکار ہے)، جو Android میں موجود نہیں ہے۔",
         "fix": "یہ موڈ بند کر دیں یا ہٹا دیں — صرف اس کا بنانے والا ہی اسے Android پر چلنے کے قابل بنا سکتا ہے۔"
+      },
+      "phoneModAlign": {
+        "title": "موڈ 16 KB والے Android آلات کے ساتھ مطابقت نہیں رکھتا",
+        "cause": "{modId, select, none {ایک موڈ} other {موڈ {modId}}} میں ایک لائبریری ({module}) ہے جس کی الائنمنٹ 4 KB ہے۔ 16 KB پیجز والے Android 15+ آلات اسے لوڈ نہیں کر سکتے۔",
+        "fix": "اس موڈ کو بند کریں یا ہٹا دیں، یا اس کا نیا ورژن تلاش کریں جو Android 15+ کو سپورٹ کرتا ہو۔"
+      },
+      "macModArch": {
+        "title": "موڈ دوسرے Mac پروسیسر کے لیے بنا ہے",
+        "cause": "{modId, select, none {ایک موڈ} other {موڈ {modId}}} نے {have} کے لیے بنی لائبریری ({module}) لوڈ کرنے کی کوشش کی، جبکہ اس Mac کو {need} کے لیے بنی لائبریری چاہیے۔",
+        "fix": "یہ موڈ بند کریں یا اپنے Mac کے پروسیسر کے لیے بنا ورژن منتخب کریں۔"
+      },
+      "platformModNative": {
+        "title": "موڈ کی نیٹو لائبریری اس سسٹم پر نہیں چل سکتی",
+        "cause": "{modId, select, none {ایک موڈ} other {موڈ {modId}}} نے ایک نیٹو لائبریری ({module}) لوڈ کرنے کی کوشش کی جو آپ کے آپریٹنگ سسٹم یا پروسیسر کے لیے موزوں نہیں ہے۔",
+        "fix": "اس موڈ کو بند کر دیں یا ہٹا دیں، یا اپنے سسٹم کے لیے بنا کوئی دوسرا ورژن منتخب کریں۔"
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "کمپیوٹر پر Linux"
+          "linux": "کمپیوٹر پر Linux",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "اس ورژن میں صرف کمپیوٹر کے لیے لائبریریاں ہیں، اس لیے یہ اس فون پر نہیں چلے گا۔",
         "graphicsPhone": "{pc}، فون پر {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan رینڈرر",
           "desktop_gui": "کمپیوٹر کی ونڈوز"
-        }
+        },
+        "platformFact": "سسٹم",
+        "otherPlatform": "دوسرے سسٹم",
+        "otherPlatformFact": "شاید یہاں نہ چلے: اس میں صرف {platforms} کے لیے نیٹو لائبریریاں ہیں۔",
+        "otherPlatformHere": "اس ورژن میں صرف {platforms} کے لیے نیٹو لائبریریاں ہیں، اس لیے شاید یہ اس کمپیوٹر پر نہ چلے۔ آپ پھر بھی اسے انسٹال کر کے آزما سکتے ہیں یا کوئی اور ورژن منتخب کر سکتے ہیں۔",
+        "osIncompatible": "اس سسٹم کے لیے نہیں",
+        "osIncompatibleFact": "آپ کے آپریٹنگ سسٹم کے ساتھ مطابقت نہ رکھنے کی نشاندہی کی گئی ہے۔",
+        "osIncompatibleHere": "اس موڈ کے بارے میں نشاندہی کی گئی ہے کہ یہ آپ کے آپریٹنگ سسٹم کے ساتھ مطابقت نہیں رکھتا، اس لیے شاید یہاں نہ چلے۔"
       },
       "add": {
         "title": "{title} کو {name} میں شامل کریں",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} میں صرف {platforms} کے لیے لائبریریاں ہیں، اس لیے یہ موڈ فون پر نہیں چلے گا۔"
+        "pcOnly": "{title} میں صرف {platforms} کے لیے لائبریریاں ہیں، اس لیے یہ موڈ فون پر نہیں چلے گا۔",
+        "otherPlatform": "{title} میں صرف {platforms} کے لیے نیٹو لائبریریاں ہیں، اس لیے یہ موڈ شاید اس کمپیوٹر پر نہ چلے۔"
       },
       "launchCheck": {
         "title": "شاید گیم شروع نہ ہو",
@@ -4690,17 +4749,17 @@
         "stepChoose": "انتخاب",
         "stepReview": "جانچ",
         "stepCopy": "کاپی",
-        "dropHere": "فولڈر یا zip یہاں گھسیٹیں",
+        "dropHere": "فولڈر، zip یا .mrpack یہاں گھسیٹیں",
         "dropOr": "یا",
         "dropRelease": "اندر کیا ہے دیکھنے کے لیے چھوڑیں",
-        "dropOne": "صرف ایک فولڈر یا ایک zip چھوڑیں",
+        "dropOne": "صرف ایک فولڈر، zip یا .mrpack چھوڑیں",
         "fits": "یہ لا سکتے ہیں:",
         "gameFolder": "گیم کا فولڈر/mods",
         "fitsMore": "مزید {count}",
         "untouched": "اصل فائلیں ویسی ہی رہیں گی: سب کچھ نئی انسٹالیشن میں کاپی ہوگا۔",
-        "pickZip": "zip چنیں…",
+        "pickZip": "zip یا .mrpack چنیں…",
         "pickFolder": "فولڈر چنیں…",
-        "pickZipTitle": "ایکسپورٹ شدہ انسٹالیشن (zip) چنیں",
+        "pickZipTitle": "ایکسپورٹ شدہ انسٹالیشن (zip یا .mrpack) چنیں",
         "pickFolderTitle": "انسٹالیشن یا موڈز کا فولڈر چنیں",
         "reading": "اندر موجود فائلوں کی جانچ جاری ہے…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "Badlion Client کا گیم فولڈر",
           "zalith": "Zalith Launcher کا موڈ پیک",
           "fcl": "Fold Craft Launcher کا موڈ پیک",
-          "folder": "موڈز کا فولڈر"
+          "folder": "موڈز کا فولڈر",
+          "mrpack": "Modrinth کا موڈ پیک (.mrpack)"
         },
         "mods": "{count, plural, one {# موڈ} other {# موڈز}}",
         "files": "{count, plural, one {# فائل} other {# فائلیں}}",
@@ -4831,7 +4891,8 @@
           "free": "{need} درکار، فون پر {free} خالی ہے",
           "short": "سب موڈ پیکس کے لیے جگہ نہیں ہے، اس لیے صرف ان پر نشان لگایا ہے جن کے لیے جگہ کافی ہے۔",
           "zone": "فولڈر یا zip چنیں"
-        }
+        },
+        "downloading": "موڈز ڈاؤن لوڈ ہو رہے ہیں"
       },
       "pack": {
         "install": "انسٹال کریں",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "سب سے ہموار",
         "publishGraphicsHint": "کھلاڑی اسے بدل سکتے ہیں۔ اگر Vulkan کام نہیں کرے گا تو لانچر اس کی جگہ OpenGL استعمال کرے گا۔",
         "packGraphics": "گرافکس: {pc}",
-        "packGraphicsPhone": "گرافکس: {pc}، فون پر {phone}"
+        "packGraphicsPhone": "گرافکس: {pc}، فون پر {phone}",
+        "dropHint": "موڈز، ریسورس پیک یا شیڈرز شامل کرنے کے لیے یہاں چھوڑیں",
+        "dropAdded": "{count, plural, one {فائل شامل ہو گئی: {names}} other {{count} فائلیں شامل ہو گئیں: {names}}}",
+        "dropWrongLoader": "{count, plural, one {فائل شامل ہو گئی، مگر یہ دوسرے موڈ لوڈر کے لیے ہے: {names}} other {فائلیں شامل ہو گئیں، مگر یہ دوسرے موڈ لوڈر کے لیے ہیں: {names}}}",
+        "dropBlocked": "{count, plural, one {کیٹلاگ نے نقصان دہ ہونے کی وجہ سے فائل روک دی: {names}} other {کیٹلاگ نے نقصان دہ ہونے کی وجہ سے فائلیں روک دیں: {names}}}",
+        "dropUnsupported": "{count, plural, one {غیر معاون فائل چھوڑ دی گئی: {names}} other {غیر معاون فائلیں چھوڑ دی گئیں: {names}}}",
+        "searchLabel": "انسٹال شدہ فائلیں تلاش کریں",
+        "searchPlaceholder": "نام یا فائل سے تلاش کریں…",
+        "searchClear": "تلاش صاف کریں",
+        "filterLabel": "فلٹر",
+        "filterAll": "سب ({count})",
+        "filterGroupStatus": "حالت",
+        "filterGroupFolder": "حصہ",
+        "filterEnabled": "چالو ({count})",
+        "filterDisabled": "بند ({count})",
+        "filterUpdates": "اپ ڈیٹس دستیاب ({count})",
+        "filterPinned": "پن کیے گئے ({count})",
+        "filterUnused": "اب ضرورت نہیں ({count})",
+        "filterByHand": "خود شامل کیے گئے ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "ترتیب",
+        "sortDefault": "پہلے سے طے شدہ ترتیب",
+        "sortName": "نام (ا–ے)",
+        "sortSize": "سائز",
+        "sortDisabledFirst": "بند پہلے",
+        "sortUpdatesFirst": "اپ ڈیٹ والے پہلے",
+        "moreActions": "انسٹال شدہ فائلوں کے مزید اختیارات",
+        "bulkMoreActions": "ایک ساتھ مزید کارروائیاں",
+        "shownCount": "{total} میں سے {shown} دکھائے گئے",
+        "resetFilters": "فلٹرز ری سیٹ کریں",
+        "nothingMatches": "ان فلٹرز کے مطابق کچھ نہیں ملا۔",
+        "selectMode": "منتخب کریں",
+        "selectDone": "ہو گیا",
+        "selectItem": "{name} منتخب کریں",
+        "selectAllInFolder": "سب منتخب کریں ({count})",
+        "clearFolderSelection": "سب کا انتخاب ہٹائیں",
+        "bulkRegion": "ایک ساتھ کارروائیاں",
+        "selectedCount": "منتخب: {count}",
+        "clearSelection": "انتخاب ہٹائیں",
+        "bulkEnable": "چالو کریں",
+        "bulkDisable": "بند کریں",
+        "bulkRemove": "ہٹائیں",
+        "bulkPin": "منتخب کو پن کریں",
+        "bulkUnpin": "منتخب کا پن ہٹائیں",
+        "bulkSaveFavs": "منتخب کو فولڈر میں محفوظ کریں",
+        "bulkConfirmRemove": "ہٹائیں ({count})",
+        "bulkRemoveQuestion": "{count, plural, one {انسٹالیشن سے # منتخب فائل ہٹا دیں؟ پہلے آپ کی ورلڈز کا بیک اپ بنایا جائے گا۔} other {انسٹالیشن سے # منتخب فائلیں ہٹا دیں؟ پہلے آپ کی تمام ورلڈز کا ایک ہی بیک اپ بنایا جائے گا۔}}",
+        "bulkNeededBy": "ان میں سے کچھ دوسرے چالو موڈز کو درکار ہیں: {names}۔ ان کے بغیر وہ موڈز نہیں چلیں گے۔",
+        "bulkInWorlds": "ان موڈز کے بلاکس ان ورلڈز میں موجود ہیں: {worlds}۔ موڈز کے بغیر، اگلی بار گیم کے ورلڈ محفوظ کرنے پر یہ بلاکس غائب ہو جائیں گے۔",
+        "bulkAlsoRemove": "وہ لائبریریاں بھی ہٹائیں جو صرف ان موڈز کو درکار تھیں: {names}",
+        "bulkCheckingNeeds": "انحصار چیک ہو رہے ہیں…"
       },
       "catalog": {
         "requestsGroup": "کیٹلاگ میں آپ کی درخواستیں",
@@ -6434,7 +6545,9 @@
         "game": "تمام موڈ پیکس میں Minecraft کا ایک ہی ورژن اور ایک ہی موڈ لوڈر ہونا چاہیے۔",
         "loader": "موڈ لوڈر منتخب کریں: Fabric، Quilt، Forge یا NeoForge۔",
         "banned": "آپ کیٹلاگ کے زیادہ سے زیادہ 50 موڈز پر پابندی لگا سکتے ہیں۔",
-        "server": "کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔"
+        "server": "کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔",
+        "webhook": "Discord ویب ہُک کا درست لنک درج کریں (https://discord.com/api/webhooks/…)۔",
+        "webhook_failed": "Discord نے آزمائشی پیغام قبول نہیں کیا۔ چیک کریں کہ ویب ہُک حذف تو نہیں ہو گیا۔"
       },
       "add": {
         "title": "سرور شامل کریں",
@@ -6739,7 +6852,23 @@
           "joinArgs": "لانچ کے اختیارات",
           "copy": "کاپی کریں: {what}",
           "copied": "کاپی ہو گیا"
-        }
+        },
+        "month": "30 دن میں کھلاڑی",
+        "monthRange": "30 دن میں: {min, number} سے {max, number} تک",
+        "monthEmpty": "پچھلے 30 دن میں کوئی کھلاڑی نہیں آیا",
+        "periodWeek": "7 دن",
+        "periodMonth": "30 دن",
+        "downSince": "{since} سے جواب نہیں دے رہا",
+        "alertsTitle": "سرور بند ہونے کی اطلاعات (Discord)",
+        "alertsHint": "Discord چینل کا ویب ہُک پیسٹ کریں تاکہ ہر گھنٹے ہونے والی جانچ میں سرور کے لگاتار 2 بار جواب نہ دینے پر اور دوبارہ چلنے پر آپ کو اطلاع ملے۔",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "ویب ہُک محفوظ کریں",
+        "alertsTest": "ٹیسٹ بھیجیں",
+        "alertsRemove": "ویب ہُک ہٹائیں",
+        "alertsSaved": "ویب ہُک محفوظ ہو گیا۔",
+        "alertsTested": "ٹیسٹ پیغام Discord پر بھیج دیا گیا۔",
+        "alertsRemoved": "ویب ہُک ہٹا دیا گیا۔",
+        "alertsActive": "منسلک ہے: {masked}"
       },
       "build": {
         "title": "سرور کا موڈ پیک",
@@ -7320,7 +7449,35 @@
         "acceptSwitch": "دوستی کی درخواستیں قبول کریں",
         "sameList": "یہ وہی فہرست ہے جو Minecraft 26.2 اور اس سے نئے ورژنز میں ہے۔ صرف لانچر کھلا ہونے سے آپ دوستوں کو آن لائن نظر نہیں آتے۔"
       },
-      "moreOnline": "{count, plural, one {اور # آن لائن} other {اور # آن لائن}}"
+      "moreOnline": "{count, plural, one {اور # آن لائن} other {اور # آن لائن}}",
+      "emotes": {
+        "open": "ایموجی اور اسٹیکرز",
+        "stickersTab": "فینک",
+        "emojiTab": "ایموجی",
+        "recent": "حالیہ",
+        "addReaction": "ردعمل دیں",
+        "quickReactions": "فوری ردعمل",
+        "moreReactions": "مزید ردعمل",
+        "stickerPreview": "اسٹیکر"
+      },
+      "actions": {
+        "muteRoom": "اطلاعات بند کریں",
+        "unmuteRoom": "اطلاعات آن کریں",
+        "mutePrompt": "آواز اور اطلاعات بند کریں:",
+        "mute1h": "1 گھنٹہ",
+        "mute8h": "8 گھنٹے",
+        "muteForever": "دوبارہ چالو کرنے تک",
+        "roomMuted": "اطلاعات بند ہیں",
+        "reply": "جواب دیں",
+        "replyingTo": "{nick} کو جواب",
+        "replyDeleted": "پیغام حذف ہو گیا",
+        "edit": "ترمیم کریں",
+        "editing": "پیغام میں ترمیم",
+        "edited": "ترمیم شدہ",
+        "save": "محفوظ کریں",
+        "delete": "حذف کریں",
+        "confirmDelete": "یہ پیغام سب کے لیے حذف کرنا ہے؟"
+      }
     },
     "voice": {
       "call": "کال کریں",
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "macOS پر سسٹم آپ سے رسائی پذیری کی ترتیبات میں لانچر کو اجازت دینے کے لیے کہے گا۔ اس کے بغیر کلید صرف لانچر کی ونڈو میں کام کرے گی۔",
         "pushKeyNone": "ایک کلید چنیں۔ تب تک مائیک آن نہیں ہو گا۔",
         "keyWindowOnly": "آپ کا سسٹم لانچر کو دوسری ونڈوز میں کلید دبانے کا پتا لگانے نہیں دیتا، اس لیے یہ صرف یہاں کام کرتی ہے۔ macOS پر لانچر کو یہاں اجازت دیں: سسٹم کی ترتیبات → رازداری اور سیکیورٹی → رسائی پذیری۔",
-        "thresholdValue": "{value} ڈیسی بل"
+        "thresholdValue": "{value} ڈیسی بل",
+        "autoGain": "آواز کی خودکار برابری",
+        "autoGainHint": "مائیک کی دھیمی آواز آہستہ سے بڑھاتا ہے اور اچانک چیخنے کی آواز کم کرتا ہے۔",
+        "hotkeys": "شارٹ کٹ کیز",
+        "muteKey": "مائیک بند کریں",
+        "deafenKey": "آواز بند کریں",
+        "keyClear": "ہٹائیں",
+        "hotkeysHint": "کال کے دوران بند یا آن کرنے کے لیے کلید دبائیں، کھیلتے ہوئے بھی۔ یہ کلید گیم میں بھی اپنا کام کرے گی۔"
       },
       "keys": {
         "left": "{key} (بائیں)",
@@ -8425,7 +8589,8 @@
           "world": "ورلڈ",
           "mod": "موڈ",
           "resourcePack": "ریسورس پیک",
-          "skin": "اسکن"
+          "skin": "اسکن",
+          "shaderPack": "شیڈرز"
         },
         "installPack": "کیٹلاگ میں موڈ پیک کھولیں",
         "packNotInCatalog": "یہ موڈ پیک کیٹلاگ میں نہیں ہے، اور لانچر صرف کیٹلاگ کے موڈ پیک انسٹال کرتا ہے۔",
@@ -8442,7 +8607,39 @@
         "notOpened": "لانچر اس قسم کی فائل نہیں کھول سکتا۔",
         "noSpace": "فون میں اس فائل کے لیے کافی جگہ نہیں ہے۔",
         "tooLarge": "فائل لانچر کے لیے بہت بڑی ہے۔",
-        "unreadable": "فائل پڑھی نہیں جا سکی۔"
+        "unreadable": "فائل پڑھی نہیں جا سکی۔",
+        "addShaderPack": "شیڈرز شامل کریں"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "گیم کا فولڈر",
+          "mods": "موڈز کا فولڈر",
+          "saves": "ورلڈز کا فولڈر",
+          "resourcepacks": "ریسورس پیکس کا فولڈر",
+          "shaderpacks": "شیڈرز کا فولڈر",
+          "logs": "لاگز کا فولڈر",
+          "screenshots": "اسکرین شاٹس کا فولڈر",
+          "config": "سیٹنگز کا فولڈر",
+          "crashReports": "کریش رپورٹس کا فولڈر"
+        },
+        "intro": "آپ کے فون کے فرم ویئر نے سسٹم کا فائل مینیجر براہِ راست کھولنے کی اجازت نہیں دی۔ آپ یہ فولڈر خود فائلز یا ZArchiver میں کھول سکتے ہیں — لانچر پہلے ہی Android کی سسٹم اسٹوریج سے جڑا ہوا ہے۔",
+        "pathLabel": "فائل مینیجر میں راستہ",
+        "filesApp": "فائلز",
+        "appName": "Fenek Launcher",
+        "step1": "فائلز ایپ (یا ZArchiver) کھولیں۔",
+        "step2": "سائیڈ مینو میں Fenek Launcher منتخب کریں۔",
+        "step3Root": "{target} فولڈر کھولیں۔",
+        "step3Sub": "{target} → {subpath} فولڈر کھولیں۔",
+        "addMod": "فون سے .jar فائل شامل کریں",
+        "addingMod": "شامل ہو رہا ہے…",
+        "pickModTitle": "موڈ (.jar) منتخب کریں",
+        "modAdded": "{name} کے نام سے شامل کر دیا گیا۔",
+        "retry": "دوبارہ کوشش کریں",
+        "retryFull": "دوبارہ کھولنے کی کوشش کریں",
+        "retrying": "کھل رہا ہے…",
+        "copyPath": "راستہ کاپی کریں",
+        "copied": "کاپی ہو گیا",
+        "close": "بند کریں"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "لانچر کنسول",
         "filterZip": "ZIP آرکائیو",
         "filterModrinthPack": "Modrinth موڈ پیک",
-        "filterCurseforgePack": "CurseForge موڈ پیک"
+        "filterCurseforgePack": "CurseForge موڈ پیک",
+        "filterImportArchive": "موڈ پیک اور ZIP آرکائیوز"
       },
       "phoneEditor": {
         "done": "ہو گیا",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "ڈیٹا کا پرانا فولڈر حذف کرنا",
     "Couldn’t save details of an interrupted operation.": "ادھورے رہ جانے والے عمل کی تفصیلات محفوظ نہیں ہو سکیں۔",
     "Couldn’t download {what} (HTTP {status}).": "{what} ڈاؤن لوڈ نہیں ہو سکا (HTTP {status})۔",
-    "Drag in just one folder or one zip.": "ایک فولڈر یا ایک zip کھینچ کر یہاں لائیں۔",
     "The map stopped drawing.": "نقشہ بننا رک گیا۔",
     "Duplicating stopped.": "نقل بنانا روک دیا گیا۔",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "ہر JVM آپشن \"-\" سے شروع ہونا چاہیے، اور اس کی ویلیو \"=\" کے بعد لکھی جائے: {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "منتقل ہونے والی فائلوں کی فہرست روم کی بتائی ہوئی فہرست سے میل نہیں کھاتی۔",
     "The world handoff size does not match its files.": "ورلڈ کی منتقلی کا سائز اس کی فائلوں کے سائز سے میل نہیں کھاتا۔",
     "The world handoff was cancelled.": "ورلڈ کی منتقلی منسوخ کر دی گئی۔",
-    "This world handoff uses an unsupported format.": "ورلڈ کی اس منتقلی کا فارمیٹ سپورٹ نہیں کیا جاتا۔"
+    "This world handoff uses an unsupported format.": "ورلڈ کی اس منتقلی کا فارمیٹ سپورٹ نہیں کیا جاتا۔",
+    "This file isn’t a Minecraft mod (.jar).": "یہ فائل Minecraft کا موڈ (.jar) نہیں ہے۔",
+    "Drag in just one folder, zip or .mrpack.": "صرف ایک فولڈر، zip یا .mrpack فائل گھسیٹ کر لائیں۔",
+    "Too many files selected.": "بہت زیادہ فائلیں منتخب کی گئی ہیں۔"
   }
 }

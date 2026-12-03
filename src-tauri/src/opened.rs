@@ -35,7 +35,9 @@ pub enum Kind {
     World,
     /// A mod of a loader.
     Mod,
-    /// A resource pack (`pack.mcmeta`, and no mod).
+    /// A shader pack (`shaders/` with shader files or `shaders.properties`).
+    ShaderPack,
+    /// A resource pack (`pack.mcmeta`, and no mod or shader pack).
     ResourcePack,
     /// A PNG of 64×64 or 64×32: a skin.
     Skin,
@@ -51,6 +53,22 @@ pub enum Loader {
     Quilt,
     Forge,
     Neoforge,
+}
+
+impl Loader {
+    /// Whether an installation with `instance` can run a mod built for `self`.
+    pub fn matches_instance(self, instance: Option<crate::loader::LoaderKind>) -> bool {
+        use crate::loader::LoaderKind;
+        matches!(
+            (self, instance),
+            (
+                Self::Fabric,
+                Some(LoaderKind::Fabric | LoaderKind::LegacyFabric | LoaderKind::Quilt),
+            ) | (Self::Quilt, Some(LoaderKind::Quilt))
+                | (Self::Forge, Some(LoaderKind::Forge))
+                | (Self::Neoforge, Some(LoaderKind::NeoForge))
+        )
+    }
 }
 
 /// What the content says: the kind, and a mod's loader.
@@ -135,10 +153,41 @@ fn zip_kind<R: Read + Seek>(reader: R) -> Sniffed {
     if has("level.dat") || world_in_one_folder(&names) {
         return Sniffed::of(Kind::World);
     }
+    if is_shader_pack(&names) {
+        return Sniffed::of(Kind::ShaderPack);
+    }
     if has("pack.mcmeta") {
         return Sniffed::of(Kind::ResourcePack);
     }
     Sniffed::of(Kind::Unknown)
+}
+
+/// A shader pack: `shaders/shaders.properties` or shader programs (`.fsh`, `.vsh`,
+/// `.glsl`, `.csh`) under `shaders/` at the root or inside the archive's one top folder.
+fn is_shader_pack(names: &[String]) -> bool {
+    let shader_entry = |rel: &str| {
+        let lower = rel.to_ascii_lowercase();
+        lower == "shaders/shaders.properties"
+            || (lower.starts_with("shaders/")
+                && (lower.ends_with(".fsh")
+                    || lower.ends_with(".vsh")
+                    || lower.ends_with(".glsl")
+                    || lower.ends_with(".csh")))
+    };
+    if names.iter().any(|n| shader_entry(n)) {
+        return true;
+    }
+    let Some(first) = names.first().and_then(|n| n.split('/').next()) else {
+        return false;
+    };
+    if first.is_empty() || !names.iter().all(|n| n.split('/').next() == Some(first)) {
+        return false;
+    }
+    let prefix = format!("{first}/");
+    names
+        .iter()
+        .filter_map(|n| n.strip_prefix(&prefix))
+        .any(shader_entry)
 }
 
 /// A CurseForge modpack's `manifest.json`: `"manifestType": "minecraftModpack"`.
@@ -322,8 +371,34 @@ mod tests {
             Some(Loader::Neoforge)
         );
         assert_eq!(kind(&[("pack.mcmeta", b"{}")]).kind, Kind::ResourcePack);
+        assert_eq!(
+            kind(&[("shaders/final.fsh", b"void main(){}")]).kind,
+            Kind::ShaderPack
+        );
+        assert_eq!(
+            kind(&[
+                ("shaders/shaders.properties", b"shadow=true"),
+                ("pack.mcmeta", b"{}")
+            ])
+            .kind,
+            Kind::ShaderPack
+        );
+        assert_eq!(
+            kind(&[("Complementary/shaders/gbuffers_terrain.vsh", b"")]).kind,
+            Kind::ShaderPack
+        );
+        // A mod that ships shader files is still a mod.
+        assert_eq!(
+            kind(&[("fabric.mod.json", b"{}"), ("shaders/final.fsh", b"")]).kind,
+            Kind::Mod
+        );
         assert_eq!(kind(&[("readme.txt", b"hi")]).kind, Kind::Unknown);
         assert_eq!(kind(&[]).kind, Kind::Unknown);
+        assert!(Loader::Fabric.matches_instance(Some(crate::loader::LoaderKind::Fabric)));
+        assert!(Loader::Fabric.matches_instance(Some(crate::loader::LoaderKind::LegacyFabric)));
+        assert!(Loader::Fabric.matches_instance(Some(crate::loader::LoaderKind::Quilt)));
+        assert!(!Loader::Forge.matches_instance(Some(crate::loader::LoaderKind::Fabric)));
+        assert!(!Loader::Fabric.matches_instance(None));
     }
 
     #[test]

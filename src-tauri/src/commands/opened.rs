@@ -170,6 +170,7 @@ fn add(state: &AppState, id: InstanceId, file: &OpenedFile) -> LauncherResult<St
     let folder = match file.sniffed.kind {
         Kind::World => return crate::worlds::saves::import_zip(&game, &file.path),
         Kind::Mod => "mods",
+        Kind::ShaderPack => "shaderpacks",
         Kind::ResourcePack => "resourcepacks",
         _ => {
             return Err(LauncherError::invalid_input(
@@ -192,6 +193,7 @@ fn add(state: &AppState, id: InstanceId, file: &OpenedFile) -> LauncherResult<St
         })?;
     state.console().info(match file.sniffed.kind {
         Kind::Mod => "Opened file: a mod was put in an installation",
+        Kind::ShaderPack => "Opened file: a shader pack was put in an installation",
         _ => "Opened file: a resource pack was put in an installation",
     });
     Ok(target
@@ -223,4 +225,68 @@ pub async fn phone_opened_skin<R: Runtime>(
     };
     drop(file);
     Ok(picked)
+}
+
+/// Picks a `.jar` mod file from the system file picker, checks it against the harmful
+/// catalog, and copies it into the installation's `mods/` folder. Returns `Ok(None)` when
+/// the picker is cancelled.
+#[tauri::command]
+pub async fn phone_pick_mod_file<R: Runtime>(
+    app: AppHandle<R>,
+    instance_id: InstanceId,
+    title: Option<String>,
+) -> LauncherResult<Option<String>> {
+    {
+        let state = app.state::<AppState>();
+        state.require_instance(instance_id)?;
+        state.activity().ensure_instance_idle(instance_id)?;
+    }
+    let title = super::window_title(title, "Choose a mod (.jar)");
+    let filter = crate::file_dialog::Filter {
+        name: "Minecraft Mod (.jar)",
+        extensions: &["jar"],
+    };
+    let picked = crate::file_dialog::pick_file(&app, title, filter, super::IMPORT_ZIP_MAX)
+        .await
+        .map_err(FileProblem::launcher_error)?;
+    let Some(picked) = picked else {
+        return Ok(None);
+    };
+    let (path, copy) = picked.into_parts();
+    let looked = path.clone();
+    let read = tauri::async_runtime::spawn_blocking(move || {
+        let sniffed = crate::opened::sniff(&looked);
+        let (sha1, _, _) = crate::mods::pack::hashes_of(&looked).ok()?;
+        Some((sniffed, sha1))
+    })
+    .await
+    .map_err(|_| LauncherError::internal("A file operation stopped unexpectedly."))?;
+    let Some((sniffed, sha1)) = read else {
+        return Err(LauncherError::new(
+            ErrorCode::StorageError,
+            "Couldn’t read the file.",
+        ));
+    };
+    if sniffed.kind != Kind::Mod {
+        return Err(LauncherError::invalid_input(
+            "This file isn’t a Minecraft mod (.jar).",
+        ));
+    }
+    let Ok(harmful) = mods(&app).harmful().await else {
+        return Err(LauncherError::new(
+            ErrorCode::ServiceUnavailable,
+            "Couldn’t check the catalog to see if this mod is safe. Try again when you’re online.",
+        ));
+    };
+    if harmful.contains(&sha1) {
+        return Err(LauncherError::new(
+            ErrorCode::PermissionDenied,
+            "The catalog marks this mod as harmful, so it wasn’t added.",
+        ));
+    }
+    let file = OpenedFile::new(path, copy, sniffed, sha1);
+    blocking(app, move |state: &AppState| {
+        add(state, instance_id, &file).map(Some)
+    })
+    .await
 }

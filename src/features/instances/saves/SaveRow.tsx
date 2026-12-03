@@ -28,6 +28,7 @@ const SYNC_MARK = {
   waiting: 'clock',
   hereOnly: 'pin',
   copy: 'copies',
+  openElsewhere: 'warn',
 } as const satisfies Record<SaveSync['state'], string>;
 
 /**

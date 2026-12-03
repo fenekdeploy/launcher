@@ -502,6 +502,7 @@ mod tests {
             phone_resolution: Default::default(),
             frames_resolution: None,
             zink: false,
+            phone_renderer: Default::default(),
             retina_off: false,
         }
     }

@@ -207,9 +207,9 @@ impl launch::service::LaunchHost for TauriLaunchHost {
                 .map_err(|_| ()),
             // Never a link, only revealed on macOS (the folder may be a bundle the game
             // wrote) and only by the file manager on Linux.
-            sandbox::links::Request::Folder(path) => {
-                commands::show_folder(&self.0, path, true).map_err(|_| ())
-            }
+            sandbox::links::Request::Folder(path) => commands::show_folder(&self.0, path, true)
+                .map(|_| ())
+                .map_err(|_| ()),
         };
     }
     fn store_handle(&self, run_id: &str, supervised: lifecycle::child::Supervised) {
@@ -946,11 +946,16 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     {
         let handle = app.handle().clone();
         tauri::async_runtime::spawn(async move {
-            // Failures of earlier sessions count once in the statistics.
+            // Failures of earlier sessions count once in the statistics; quiet ends
+            // (OS restarts, normal Android background/swipe kills) are not launcher crashes.
             if let Some(root) = handle.state::<AppState>().data_root() {
                 let state = handle.state::<AppState>();
                 let logs = root.logs_dir();
                 for failure in journal::failures(&logs).into_iter().filter(|f| !f.counted) {
+                    if failure.quiet {
+                        let _ = journal::update(&logs, &failure.id, |f| f.counted = true);
+                        continue;
+                    }
                     reports::count(
                         &state,
                         reports::Event {
@@ -1569,6 +1574,20 @@ pub fn run() {
         } => {
             handle.state::<Arc<update::Updates>>().resumed(handle);
         }
+        // Going to the background on a phone: Android may end the process without
+        // running `RunEvent::Exit`, so seal what was counted and try to send it now.
+        #[cfg(mobile)]
+        RunEvent::WindowEvent {
+            event: tauri::WindowEvent::Focused(false),
+            ..
+        } => {
+            let stats = Arc::clone(&handle.state::<Arc<stats::Stats>>());
+            stats.seal(&handle.state::<AppState>());
+            let app_handle = handle.clone();
+            tauri::async_runtime::spawn(async move {
+                stats.send(&app_handle.state::<AppState>()).await;
+            });
+        }
         // Write the last counted traffic before the process ends.
         RunEvent::Exit => {
             // The main window's place, if the launcher ends with it open.
@@ -1737,6 +1756,7 @@ fn every_command<R: tauri::Runtime>()
         commands::opened::phone_opened_drop,
         commands::opened::phone_opened_add,
         commands::opened::phone_opened_skin,
+        commands::opened::phone_pick_mod_file,
         commands::open_screenshot,
         commands::read_console,
         commands::console_stop_game,
@@ -1887,6 +1907,11 @@ fn every_command<R: tauri::Runtime>()
         commands::friends_act,
         commands::friends_open_direct,
         commands::friends_send_pack,
+        commands::friends_react,
+        commands::friends_send_emote,
+        commands::friends_set_room_mute,
+        commands::friends_edit,
+        commands::friends_delete,
         commands::friends_create_group,
         commands::friends_change_room,
         commands::friends_messages,
@@ -1934,6 +1959,7 @@ fn every_command<R: tauri::Runtime>()
         commands::mods_install_world,
         commands::mods_import_pick,
         commands::mods_import_dropped,
+        commands::content_drop::mods_content_drop,
         commands::mods_import_places,
         commands::mods_import_place,
         commands::mods_import_phone,
@@ -1963,6 +1989,7 @@ fn every_command<R: tauri::Runtime>()
         commands::mods_pack_newest,
         commands::mods_pack_items,
         commands::mods_pin,
+        commands::mods_pin_many,
         commands::mods_pack_code,
         commands::mods_pack_due,
         commands::mods_pack_changes,
@@ -1998,6 +2025,7 @@ fn every_command<R: tauri::Runtime>()
         commands::mods_identify,
         commands::mods_updates,
         commands::mods_set_enabled,
+        commands::mods_set_enabled_many,
         commands::bisect_status,
         commands::bisect_offer,
         commands::bisect_start,
@@ -2007,8 +2035,10 @@ fn every_command<R: tauri::Runtime>()
         commands::bisect_answer,
         commands::bisect_dismiss,
         commands::mods_needed_by,
+        commands::mods_needed_by_many,
         commands::mods_links,
         commands::mods_remove,
+        commands::mods_remove_many,
         commands::mods_open_link,
         commands::skins_mine,
         commands::skins_texture,
@@ -2062,6 +2092,9 @@ fn every_command<R: tauri::Runtime>()
         commands::monitor_build_picture_pick,
         commands::monitor_build_picture_remove,
         commands::monitor_remove,
+        commands::monitor_set_alerts,
+        commands::monitor_delete_alerts,
+        commands::monitor_test_alerts,
         commands::monitor_vote,
         commands::feed_server_ad_event,
         commands::monitor_server_shown,

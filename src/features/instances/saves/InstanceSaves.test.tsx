@@ -124,6 +124,29 @@ describe('InstanceSaves', () => {
     expect(screen.getByRole('menuitem', { name: 'Sync again' })).toBeTruthy();
   });
 
+  it('warns when a world is open on another device', async () => {
+    backend({
+      instance_saves: {
+        worlds: [world('Island', { name: 'Island at the edge' }), world('Town')],
+        total: 2,
+        quickPlay: true,
+        sync: {
+          Island: { state: 'openElsewhere', device: 'Honor 200' },
+          Town: { state: 'openElsewhere', device: null },
+        },
+      },
+    });
+    render(<InstanceSaves instance={instance} data={data} />);
+    const region = screen.getByRole('region', { name: 'Worlds' });
+    expect(await within(region).findByText(/open on Honor 200$/)).toBeTruthy();
+    expect(within(region).getByText(/open on another device$/)).toBeTruthy();
+    expect(
+      within(region).getByText(
+        'One of these worlds is open on another device. Playing it here too will keep both copies.',
+      ),
+    ).toBeTruthy();
+  });
+
   it('offers no sync item while the worlds do not sync', async () => {
     backend();
     render(<InstanceSaves instance={instance} data={data} />);

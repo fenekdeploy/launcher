@@ -591,7 +591,9 @@
           "friends": "ຕອນນີ້ໝູ່ ແລະ ແຊັດໃຊ້ບໍ່ໄດ້. ບັນຫາຢູ່ຝັ່ງເຮົາ ບໍ່ແມ່ນຝັ່ງເຈົ້າ",
           "worlds": "ຕອນນີ້ໂລກກັບໝູ່ໃຊ້ບໍ່ໄດ້. ບັນຫາຢູ່ຝັ່ງເຮົາ ບໍ່ແມ່ນຝັ່ງເຈົ້າ",
           "mods": "ຕອນນີ້ລາຍການມອດໃຊ້ບໍ່ໄດ້. ບັນຫາຢູ່ຝັ່ງເຮົາ ບໍ່ແມ່ນຝັ່ງເຈົ້າ",
-          "skins": "ຕອນນີ້ສະກິນໃຊ້ບໍ່ໄດ້. ບັນຫາຢູ່ຝັ່ງເຮົາ ບໍ່ແມ່ນຝັ່ງເຈົ້າ"
+          "skins": "ຕອນນີ້ສະກິນໃຊ້ບໍ່ໄດ້. ບັນຫາຢູ່ຝັ່ງເຮົາ ບໍ່ແມ່ນຝັ່ງເຈົ້າ",
+          "oauth": "ຕອນນີ້ເຂົ້າບັນຊີ Fenek ບໍ່ໄດ້. ບັນຫາຢູ່ຝັ່ງເຮົາ ບໍ່ແມ່ນຝັ່ງເຈົ້າ",
+          "updates": "ຕອນນີ້ອັບເດດລັນເຊີ ແລະ ເຊີບເວີສຳເນົາສຳລັບດາວໂຫຼດໃຊ້ບໍ່ໄດ້. ບັນຫາຢູ່ຝັ່ງເຮົາ ບໍ່ແມ່ນຝັ່ງເຈົ້າ"
         },
         "meaning": {
           "microsoft": "ຕອນນີ້ຍັງເຂົ້າບັນຊີ ຫຼື ປ່ຽນສະກິນບໍ່ໄດ້.",
@@ -600,7 +602,9 @@
           "friends": "ສ່ວນອື່ນໆທັງໝົດຂອງລັນເຊີຍັງໃຊ້ໄດ້.",
           "worlds": "ຍັງຫຼິ້ນຄົນດຽວໄດ້.",
           "mods": "ມອດທີ່ຕິດຕັ້ງໄວ້ແລ້ວຍັງໃຊ້ໄດ້.",
-          "skins": "ຍັງຫຼິ້ນເກມໄດ້; ສະກິນຈະສະແດງພາຍຫຼັງ."
+          "skins": "ຍັງຫຼິ້ນເກມໄດ້; ສະກິນຈະສະແດງພາຍຫຼັງ.",
+          "oauth": "ຕອນນີ້ຍັງເຂົ້າບັນຊີ Fenek ບໍ່ໄດ້. ເກມທີ່ຕິດຕັ້ງໄວ້ແລ້ວຍັງເປີດໄດ້.",
+          "updates": "ຕອນນີ້ຍັງອັບເດດ ຫຼື ດາວໂຫຼດຜ່ານເຊີບເວີສຳເນົາບໍ່ໄດ້. ເກມທີ່ຕິດຕັ້ງໄວ້ແລ້ວຍັງຫຼິ້ນໄດ້."
         },
         "name": {
           "microsoft": "ເຂົ້າບັນຊີ Microsoft",
@@ -609,7 +613,9 @@
           "friends": "ໝູ່ ແລະ ແຊັດ",
           "worlds": "ໂລກກັບໝູ່",
           "mods": "ລາຍການມອດ",
-          "skins": "ສະກິນ"
+          "skins": "ສະກິນ",
+          "oauth": "ບັນຊີ Fenek",
+          "updates": "ອັບເດດ ແລະ ເຊີບເວີສຳເນົາ"
         },
         "severalTitle": "ຕອນນີ້ຫຼາຍບໍລິການໃຊ້ບໍ່ໄດ້",
         "severalLine": "ບໍ່ແມ່ນບັນຫາຈາກເຈົ້າ. ເຊີບເວີຂອງເຮົາກໍພົບບັນຫາດຽວກັນ.",
@@ -1890,7 +1896,17 @@
             "bad": "ນີ້ບໍ່ແມ່ນສະກິນ. ຕ້ອງເປັນຮູບສີ່ຫຼ່ຽມຈະຕຸລັດກວ້າງ 64, 128 ຫຼື 256 ພິກເຊວ ຫຼື ແຖບພາບທີ່ມີເຟຣມແບບນີ້ບໍ່ເກີນ 32 ເຟຣມ."
           },
           "zoom": "ຊູມ",
-          "more": "ເພີ່ມເຕີມ"
+          "more": "ເພີ່ມເຕີມ",
+          "paint": "ຈະແຕ້ມຫຍັງ",
+          "glow": {
+            "title": "ເຮືອງແສງ",
+            "level": "ຄວາມສະຫວ່າງ",
+            "levelN": "ຄວາມສະຫວ່າງ {n}",
+            "hint": "ພິກເຊວທີ່ເຮືອງແສງຈະເຫັນໄດ້ໃນຄວາມມືດ ຄືກັບຕາແມງມຸມ. ໃຊ້ສໍກຳນົດຄວາມສະຫວ່າງຂອງແຕ່ລະພິກເຊວໄດ້ແຕ່ 1 ຫາ 15 ແລະ ໃຊ້ຢາງລຶບເພື່ອປິດແສງ. ສີຂອງພິກເຊວຈະຍັງຄືເກົ່າ. ຜູ້ຫຼິ້ນທີ່ມີມອດຂອງລັນເຊີຈະເຫັນແສງນີ້ ສ່ວນຕົວລະຄອນຢູ່ນີ້ສະແດງສະກິນຂອງເຈົ້າໃນຕອນກາງຄືນ.",
+            "count": "{n, plural, other {ມີ # ພິກເຊວເຮືອງແສງ}}",
+            "none": "ຍັງບໍ່ມີຫຍັງເຮືອງແສງ.",
+            "clear": "ປິດແສງທັງໝົດ"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2738,6 +2754,21 @@
         "title": "ມອດບໍ່ຮອງຮັບ Android",
         "cause": "{modId, select, none {ມອດໜຶ່ງ} other {ມອດ {modId}}} ພະຍາຍາມໂຫຼດໄລບຣາຣີສຳລັບຄອມພິວເຕີ Linux ({module} ຕ້ອງໃຊ້ {library}) ແຕ່ Android ບໍ່ມີໄລບຣາຣີນີ້.",
         "fix": "ກະລຸນາປິດ ຫຼື ລຶບມອດນີ້ອອກ — ມີພຽງຜູ້ສ້າງມອດເທົ່ານັ້ນທີ່ຈະເຮັດໃຫ້ມອດຮອງຮັບ Android ໄດ້."
+      },
+      "phoneModAlign": {
+        "title": "ມອດບໍ່ຮອງຮັບອຸປະກອນ Android ແບບ 16 KB",
+        "cause": "{modId, select, none {ມອດໜຶ່ງ} other {ມອດ {modId}}} ມີໄລບຣາຣີ ({module}) ທີ່ຈັດແນວຂໍ້ມູນແບບ 4 KB ເຊິ່ງອຸປະກອນ Android 15+ ທີ່ໃຊ້ໜ້າໜ່ວຍຄວາມຈຳຂະໜາດ 16 KB ໂຫຼດບໍ່ໄດ້.",
+        "fix": "ກະລຸນາປິດ ຫຼື ລຶບມອດນີ້ອອກ ຫຼື ລອງໃຊ້ລຸ້ນໃໝ່ກວ່າທີ່ຮອງຮັບ Android 15+."
+      },
+      "macModArch": {
+        "title": "ມອດສ້າງມາສຳລັບໂປຣເຊດເຊີ Mac ຊະນິດອື່ນ",
+        "cause": "{modId, select, none {ມອດໜຶ່ງ} other {ມອດ {modId}}} ພະຍາຍາມໂຫຼດໄລບຣາຣີ ({module}) ທີ່ສ້າງມາສຳລັບ {have} ແຕ່ Mac ເຄື່ອງນີ້ຕ້ອງໃຊ້ {need}.",
+        "fix": "ກະລຸນາປິດມອດນີ້ ຫຼື ເລືອກລຸ້ນທີ່ສ້າງມາສຳລັບໂປຣເຊດເຊີຂອງ Mac ທີ່ທ່ານໃຊ້."
+      },
+      "platformModNative": {
+        "title": "ໄລບຣາຣີຂອງມອດບໍ່ຮອງຮັບລະບົບນີ້",
+        "cause": "{modId, select, none {ມອດໜຶ່ງ} other {ມອດ {modId}}} ພະຍາຍາມໂຫຼດໄລບຣາຣີແບບເນທີບ ({module}) ທີ່ບໍ່ຮອງຮັບລະບົບປະຕິບັດການ ຫຼື ໂປຣເຊສເຊີຂອງທ່ານ.",
+        "fix": "ກະລຸນາປິດ ຫຼື ລຶບມອດນີ້ອອກ ຫຼື ເລືອກລຸ້ນທີ່ຮອງຮັບລະບົບຂອງທ່ານ."
       }
     },
     "reports": {
@@ -4330,7 +4361,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux ໃນຄອມພິວເຕີ"
+          "linux": "Linux ໃນຄອມພິວເຕີ",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "ເວີຊັນນີ້ມີໄລບຣາຣີສຳລັບຄອມພິວເຕີເທົ່ານັ້ນ ຈຶ່ງເປີດໃນໂທລະສັບເຄື່ອງນີ້ບໍ່ໄດ້.",
         "graphicsPhone": "{pc}, ໃນໂທລະສັບ {phone}",
@@ -4367,7 +4408,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "ຕົວສະແດງຜົນ Vulkan",
           "desktop_gui": "ໜ້າຕ່າງສຳລັບຄອມພິວເຕີ"
-        }
+        },
+        "platformFact": "ລະບົບ",
+        "otherPlatform": "ລະບົບອື່ນ",
+        "otherPlatformFact": "ອາດເປີດໃຊ້ບໍ່ໄດ້ໃນເຄື່ອງນີ້: ມີໄລບຣາຣີສະເພາະລະບົບສຳລັບ {platforms} ເທົ່ານັ້ນ.",
+        "otherPlatformHere": "ເວີຊັນນີ້ມີໄລບຣາຣີສະເພາະລະບົບສຳລັບ {platforms} ເທົ່ານັ້ນ ຈຶ່ງອາດເປີດໃຊ້ບໍ່ໄດ້ໃນຄອມພິວເຕີນີ້. ທ່ານຍັງສາມາດລອງຕິດຕັ້ງ ຫຼືເລືອກເວີຊັນອື່ນໄດ້.",
+        "osIncompatible": "ບໍ່ຮອງຮັບລະບົບນີ້",
+        "osIncompatibleFact": "ຖືກລະບຸວ່າໃຊ້ກັບລະບົບປະຕິບັດການຂອງທ່ານບໍ່ໄດ້.",
+        "osIncompatibleHere": "ມອດນີ້ຖືກລະບຸວ່າໃຊ້ກັບລະບົບປະຕິບັດການຂອງທ່ານບໍ່ໄດ້ ແລະອາດເປີດໃຊ້ບໍ່ໄດ້ໃນເຄື່ອງນີ້."
       },
       "add": {
         "title": "ເພີ່ມ {title} ໃສ່ {name}",
@@ -4429,7 +4477,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} ມີໄລບຣາຣີສຳລັບ {platforms} ເທົ່ານັ້ນ ຈຶ່ງເປີດໃຊ້ມອດນີ້ໃນໂທລະສັບບໍ່ໄດ້."
+        "pcOnly": "{title} ມີໄລບຣາຣີສຳລັບ {platforms} ເທົ່ານັ້ນ ຈຶ່ງເປີດໃຊ້ມອດນີ້ໃນໂທລະສັບບໍ່ໄດ້.",
+        "otherPlatform": "{title} ມີໄລບຣາຣີແບບ native ສຳລັບ {platforms} ເທົ່ານັ້ນ ຈຶ່ງອາດເປີດໃຊ້ມອດນີ້ໃນຄອມພິວເຕີເຄື່ອງນີ້ບໍ່ໄດ້."
       },
       "launchCheck": {
         "title": "ເກມອາດເປີດບໍ່ໄດ້",
@@ -4457,17 +4506,17 @@
         "stepChoose": "ເລືອກ",
         "stepReview": "ກວດສອບ",
         "stepCopy": "ຄັດລອກ",
-        "dropHere": "ລາກໂຟນເດີ ຫຼື zip ມາໃສ່ນີ້",
+        "dropHere": "ລາກໂຟນເດີ, zip ຫຼື .mrpack ມາໃສ່ນີ້",
         "dropOr": "ຫຼື",
         "dropRelease": "ປ່ອຍເພື່ອເບິ່ງຂ້າງໃນ",
-        "dropOne": "ປ່ອຍພຽງໂຟນເດີດຽວ ຫຼື zip ດຽວ",
+        "dropOne": "ປ່ອຍພຽງໂຟນເດີດຽວ, zip ດຽວ ຫຼື .mrpack ດຽວ",
         "fits": "ຮອງຮັບ:",
         "gameFolder": "ໂຟນເດີເກມ/mods",
         "fitsMore": "ອີກ {count}",
         "untouched": "ໄຟລ໌ຕົ້ນສະບັບຈະບໍ່ປ່ຽນແປງ. ທຸກຢ່າງຈະຖືກຄັດລອກໄປໃສ່ຊຸດເກມໃໝ່.",
-        "pickZip": "ເລືອກ zip…",
+        "pickZip": "ເລືອກ zip ຫຼື .mrpack…",
         "pickFolder": "ເລືອກໂຟນເດີ…",
-        "pickZipTitle": "ເລືອກຊຸດເກມທີ່ສົ່ງອອກໄວ້ (zip)",
+        "pickZipTitle": "ເລືອກຊຸດເກມທີ່ສົ່ງອອກໄວ້ (zip ຫຼື .mrpack)",
         "pickFolderTitle": "ເລືອກໂຟນເດີຊຸດເກມ ຫຼື ໂຟນເດີມອດ",
         "reading": "ກຳລັງກວດເບິ່ງຂ້າງໃນ…",
         "formats": {
@@ -4486,7 +4535,8 @@
           "badlion": "ໂຟນເດີເກມ Badlion Client",
           "zalith": "ມອດແພັກ Zalith Launcher",
           "fcl": "ມອດແພັກ Fold Craft Launcher",
-          "folder": "ໂຟນເດີມອດ"
+          "folder": "ໂຟນເດີມອດ",
+          "mrpack": "ມອດແພັກ Modrinth (.mrpack)"
         },
         "mods": "{count, plural, other {# ມອດ}}",
         "files": "{count, plural, other {# ໄຟລ໌}}",
@@ -4598,7 +4648,8 @@
           "free": "ຕ້ອງໃຊ້ {need}, ໂທລະສັບມີບ່ອນຫວ່າງ {free}",
           "short": "ພື້ນທີ່ບໍ່ພໍສຳລັບທຸກມອດແພັກ ຈຶ່ງໝາຍເລືອກສະເພາະອັນທີ່ໃສ່ໄດ້.",
           "zone": "ເລືອກໂຟນເດີ ຫຼື zip"
-        }
+        },
+        "downloading": "ກຳລັງດາວໂຫຼດມອດ"
       },
       "pack": {
         "install": "ຕິດຕັ້ງ",
@@ -4834,7 +4885,57 @@
         "publishGraphicsSmooth": "ລື່ນໄຫຼທີ່ສຸດ",
         "publishGraphicsHint": "ຜູ້ຫຼິ້ນປ່ຽນຄ່ານີ້ໄດ້. ຖ້າ Vulkan ໃຊ້ບໍ່ໄດ້ ລັນເຊີຈະໃຊ້ OpenGL ແທນ.",
         "packGraphics": "ກຣາຟິກ: {pc}",
-        "packGraphicsPhone": "ກຣາຟິກ: {pc}, ໃນໂທລະສັບ {phone}"
+        "packGraphicsPhone": "ກຣາຟິກ: {pc}, ໃນໂທລະສັບ {phone}",
+        "dropHint": "ປ່ອຍເພື່ອເພີ່ມມອດ, ຣີຊອຣ໌ດແພັກ ຫຼື ເຊດເດີ",
+        "dropAdded": "{count, plural, other {ເພີ່ມ {count} ໄຟລ໌ແລ້ວ: {names}}}",
+        "dropWrongLoader": "{count, plural, other {ເພີ່ມແລ້ວ ແຕ່ເປັນໄຟລ໌ສຳລັບຕົວໂຫຼດມອດອື່ນ: {names}}}",
+        "dropBlocked": "{count, plural, other {ລາຍການໄດ້ບລັອກໄວ້ເພາະເປັນໄຟລ໌ອັນຕະລາຍ: {names}}}",
+        "dropUnsupported": "{count, plural, other {ຂ້າມໄຟລ໌ທີ່ບໍ່ຮອງຮັບແລ້ວ: {names}}}",
+        "searchLabel": "ຄົ້ນຫາໄຟລ໌ທີ່ຕິດຕັ້ງ",
+        "searchPlaceholder": "ຄົ້ນຫາຕາມຊື່ ຫຼື ໄຟລ໌…",
+        "searchClear": "ລ້າງການຄົ້ນຫາ",
+        "filterLabel": "ຕົວກອງ",
+        "filterAll": "ທັງໝົດ ({count})",
+        "filterGroupStatus": "ສະຖານະ",
+        "filterGroupFolder": "ໝວດ",
+        "filterEnabled": "ເປີດ ({count})",
+        "filterDisabled": "ປິດ ({count})",
+        "filterUpdates": "ມີອັບເດດ ({count})",
+        "filterPinned": "ປັກໝຸດ ({count})",
+        "filterUnused": "ບໍ່ຈຳເປັນແລ້ວ ({count})",
+        "filterByHand": "ເພີ່ມເອງ ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "ຈັດລຽງ",
+        "sortDefault": "ລຳດັບເດີມ",
+        "sortName": "ຊື່ (A–Z)",
+        "sortSize": "ຂະໜາດ",
+        "sortDisabledFirst": "ທີ່ປິດກ່ອນ",
+        "sortUpdatesFirst": "ທີ່ມີອັບເດດກ່ອນ",
+        "moreActions": "ການຈັດການອື່ນໆສຳລັບໄຟລ໌ທີ່ຕິດຕັ້ງ",
+        "bulkMoreActions": "ຈັດການຫຼາຍລາຍການແບບອື່ນໆ",
+        "shownCount": "ສະແດງ {shown} ຈາກ {total}",
+        "resetFilters": "ລ້າງຕົວກອງ",
+        "nothingMatches": "ບໍ່ພົບລາຍການທີ່ກົງກັບຕົວກອງນີ້.",
+        "selectMode": "ເລືອກ",
+        "selectDone": "ສຳເລັດ",
+        "selectItem": "ເລືອກ {name}",
+        "selectAllInFolder": "ເລືອກທັງໝົດ ({count})",
+        "clearFolderSelection": "ຍົກເລີກເລືອກທັງໝົດ",
+        "bulkRegion": "ຈັດການຫຼາຍລາຍການ",
+        "selectedCount": "ເລືອກແລ້ວ: {count}",
+        "clearSelection": "ຍົກເລີກເລືອກ",
+        "bulkEnable": "ເປີດ",
+        "bulkDisable": "ປິດ",
+        "bulkRemove": "ລຶບ",
+        "bulkPin": "ປັກໝຸດທີ່ເລືອກ",
+        "bulkUnpin": "ຖອນໝຸດທີ່ເລືອກ",
+        "bulkSaveFavs": "ບັນທຶກທີ່ເລືອກໃສ່ໂຟນເດີ",
+        "bulkConfirmRemove": "ລຶບ ({count})",
+        "bulkRemoveQuestion": "{count, plural, other {ລຶບ # ໄຟລ໌ທີ່ເລືອກອອກຈາກຊຸດເກມບໍ? ຈະສຳຮອງຂໍ້ມູນໂລກທັງໝົດຮ່ວມກັນໄວ້ໜຶ່ງຊຸດກ່ອນລຶບ.}}",
+        "bulkNeededBy": "ມອດອື່ນທີ່ເປີດໃຊ້ຢູ່ຕ້ອງໃຊ້ບາງມອດທີ່ເລືອກ: {names}. ຖ້າຂາດມອດທີ່ຈຳເປັນເຫຼົ່ານີ້ ມອດທີ່ອາໄສພວກມັນຈະເປີດບໍ່ໄດ້.",
+        "bulkInWorlds": "ມີບລັອກຈາກມອດເຫຼົ່ານີ້ຢູ່ໃນໂລກ: {worlds}. ຖ້າຂາດມອດເຫຼົ່ານີ້ ບລັອກຈະຫາຍໄປເມື່ອເກມບັນທຶກໂລກຄັ້ງຕໍ່ໄປ.",
+        "bulkAlsoRemove": "ລຶບໄລບຣາຣີທີ່ມີພຽງມອດເຫຼົ່ານີ້ຕ້ອງໃຊ້ນຳ: {names}",
+        "bulkCheckingNeeds": "ກຳລັງກວດວ່າຕ້ອງໃຊ້ມອດໃດແດ່…"
       },
       "catalog": {
         "requestsGroup": "ຄຳຂໍໃນແຄັດຕາລັອກຂອງເຈົ້າ",
@@ -6201,7 +6302,9 @@
         "game": "ທຸກມອດແພັກຕ້ອງໃຊ້ Minecraft ລຸ້ນດຽວກັນ ແລະ ຕົວໂຫຼດມອດດຽວກັນ.",
         "loader": "ເລືອກຕົວໂຫຼດມອດ: Fabric, Quilt, Forge ຫຼື NeoForge.",
         "banned": "ຫ້າມມອດຈາກລາຍການໄດ້ບໍ່ເກີນ 50 ມອດ.",
-        "server": "ມີບາງຢ່າງຜິດພາດ. ລອງໃໝ່."
+        "server": "ມີບາງຢ່າງຜິດພາດ. ລອງໃໝ່.",
+        "webhook": "ໃສ່ລິ້ງ webhook ຂອງ Discord ທີ່ຖືກຕ້ອງ (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord ບໍ່ຮັບຂໍ້ຄວາມທົດສອບ. ກວດເບິ່ງວ່າ webhook ຍັງບໍ່ຖືກລຶບ."
       },
       "add": {
         "title": "ເພີ່ມເຊີບເວີ",
@@ -6530,7 +6633,23 @@
           "joinArgs": "ຕົວເລືອກການເປີດ",
           "copy": "ສຳເນົາ: {what}",
           "copied": "ສຳເນົາແລ້ວ"
-        }
+        },
+        "month": "ຜູ້ຫຼິ້ນໃນ 30 ມື້",
+        "monthRange": "ໃນ 30 ມື້: {min, number} ຫາ {max, number}",
+        "monthEmpty": "ບໍ່ມີຜູ້ຫຼິ້ນໃນ 30 ມື້ຜ່ານມາ",
+        "periodWeek": "7 ມື້",
+        "periodMonth": "30 ມື້",
+        "downSince": "ບໍ່ຕອບສະໜອງຕັ້ງແຕ່ {since}",
+        "alertsTitle": "ແຈ້ງເຕືອນເຊີບເວີລົ້ມ (Discord)",
+        "alertsHint": "ວາງເວັບຮຸກຂອງຊ່ອງ Discord ເພື່ອຮັບແຈ້ງເຕືອນເມື່ອເຊີບເວີບໍ່ຕອບສະໜອງຕໍ່ການກວດທຸກຊົ່ວໂມງ 2 ຄັ້ງຕິດຕໍ່ກັນ ແລະເມື່ອກັບມາໃຊ້ງານໄດ້.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "ບັນທຶກເວັບຮຸກ",
+        "alertsTest": "ສົ່ງທົດສອບ",
+        "alertsRemove": "ລຶບເວັບຮຸກ",
+        "alertsSaved": "ບັນທຶກເວັບຮຸກແລ້ວ.",
+        "alertsTested": "ສົ່ງຂໍ້ຄວາມທົດສອບໄປ Discord ແລ້ວ.",
+        "alertsRemoved": "ລຶບເວັບຮຸກແລ້ວ.",
+        "alertsActive": "ເຊື່ອມຕໍ່ແລ້ວ: {masked}"
       },
       "emptyTitle": "ຍັງບໍ່ມີເຊີບເວີໃນລາຍຊື່",
       "emptyText": "ເພີ່ມເຊີບເວີຂອງທ່ານເປັນເຊີບເວີທຳອິດໄດ້ເລີຍ. ບໍ່ເສຍຄ່າ!"
@@ -7087,7 +7206,35 @@
       "projectOpen": "ເປີດ",
       "previewProjectShare": "ຈາກລາຍການມອດ",
       "deviceCodeWarning": "ເບິ່ງຄືລະຫັດເຂົ້າລະບົບ Microsoft. ຖ້າເຈົ້າປ້ອນລະຫັດຂອງຄົນອື່ນ ເຈົ້າຈະມອບບັນຊີ Minecraft ຂອງເຈົ້າໃຫ້ເຂົາ.",
-      "deviceCodeOwnWarning": "ຢ່າສົ່ງລະຫັດເຂົ້າລະບົບຂອງເຈົ້າໃຫ້ໃຜເດັດຂາດ."
+      "deviceCodeOwnWarning": "ຢ່າສົ່ງລະຫັດເຂົ້າລະບົບຂອງເຈົ້າໃຫ້ໃຜເດັດຂາດ.",
+      "emotes": {
+        "open": "ອີໂມຈິ ແລະ ສະຕິກເກີ",
+        "stickersTab": "ເຟເນັກ",
+        "emojiTab": "ອີໂມຈິ",
+        "recent": "ໃຊ້ຫຼ້າສຸດ",
+        "addReaction": "ເພີ່ມຣີແອັກຊັນ",
+        "quickReactions": "ຣີແອັກຊັນດ່ວນ",
+        "moreReactions": "ຣີແອັກຊັນເພີ່ມເຕີມ",
+        "stickerPreview": "ສະຕິກເກີ"
+      },
+      "actions": {
+        "muteRoom": "ປິດແຈ້ງເຕືອນ",
+        "unmuteRoom": "ເປີດແຈ້ງເຕືອນ",
+        "mutePrompt": "ປິດສຽງ ແລະ ແຈ້ງເຕືອນ:",
+        "mute1h": "1 ຊົ່ວໂມງ",
+        "mute8h": "8 ຊົ່ວໂມງ",
+        "muteForever": "ຈົນກວ່າຈະເປີດຄືນ",
+        "roomMuted": "ປິດແຈ້ງເຕືອນແລ້ວ",
+        "reply": "ຕອບກັບ",
+        "replyingTo": "ຕອບກັບ {nick}",
+        "replyDeleted": "ຂໍ້ຄວາມຖືກລຶບແລ້ວ",
+        "edit": "ແກ້ໄຂ",
+        "editing": "ກຳລັງແກ້ໄຂ",
+        "edited": "ແກ້ໄຂແລ້ວ",
+        "save": "ບັນທຶກ",
+        "delete": "ລຶບ",
+        "confirmDelete": "ລຶບຂໍ້ຄວາມນີ້ສຳລັບທຸກຄົນບໍ?"
+      }
     },
     "voice": {
       "call": "ໂທ",
@@ -7170,7 +7317,14 @@
         "pushKeyMac": "ໃນ macOS ລະບົບຈະຂໍໃຫ້ອະນຸຍາດລັນເຊີໃນການຕັ້ງຄ່າການຊ່ວຍການເຂົ້າເຖິງ. ຖ້າບໍ່ອະນຸຍາດ ປຸ່ມຈະໃຊ້ໄດ້ໃນໜ້າຕ່າງລັນເຊີເທົ່ານັ້ນ.",
         "pushKeyNone": "ເລືອກປຸ່ມກ່ອນ. ໄມຈະບໍ່ເປີດຈົນກວ່າຈະເລືອກປຸ່ມ.",
         "keyWindowOnly": "ລະບົບບໍ່ໃຫ້ລັນເຊີກວດຈັບການກົດປຸ່ມໃນໜ້າຕ່າງອື່ນ ປຸ່ມຈຶ່ງໃຊ້ໄດ້ແຕ່ຢູ່ທີ່ນີ້. ໃນ macOS ໃຫ້ອະນຸຍາດລັນເຊີທີ່ ການຕັ້ງຄ່າລະບົບ → ຄວາມເປັນສ່ວນຕົວ ແລະ ຄວາມປອດໄພ → ການຊ່ວຍການເຂົ້າເຖິງ.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "ປັບຄວາມດັງອັດຕະໂນມັດ",
+        "autoGainHint": "ຄ່ອຍໆ ເພີ່ມສຽງໄມທີ່ເບົາ ແລະ ຫຼຸດສຽງຮ້ອງທີ່ດັງຂຶ້ນກະທັນຫັນ.",
+        "hotkeys": "ປຸ່ມລັດ",
+        "muteKey": "ປິດໄມ",
+        "deafenKey": "ປິດສຽງ",
+        "keyClear": "ລ້າງ",
+        "hotkeysHint": "ກົດເພື່ອສະຫຼັບເປີດ–ປິດໃນຂະນະສົນທະນາ ໄດ້ແມ່ນແຕ່ຕອນຫຼິ້ນເກມ. ເກມກໍຈະຮັບການກົດປຸ່ມນັ້ນນຳ."
       },
       "keys": {
         "left": "{key} (ຊ້າຍ)",
@@ -8192,7 +8346,8 @@
           "world": "ໂລກ",
           "mod": "ມອດ",
           "resourcePack": "ຣີຊອຣ໌ດແພັກ",
-          "skin": "ສະກິນ"
+          "skin": "ສະກິນ",
+          "shaderPack": "ເຊດເດີ"
         },
         "installPack": "ເປີດມອດແພັກໃນລາຍການ",
         "packNotInCatalog": "ມອດແພັກນີ້ບໍ່ມີໃນລາຍການ ແລະລັນເຊີຕິດຕັ້ງໄດ້ສະເພາະມອດແພັກຈາກລາຍການເທົ່ານັ້ນ.",
@@ -8209,7 +8364,39 @@
         "notOpened": "ລັນເຊີເປີດໄຟລ໌ປະເພດນີ້ບໍ່ໄດ້.",
         "noSpace": "ໂທລະສັບມີພື້ນທີ່ບໍ່ພໍສຳລັບໄຟລ໌ນີ້.",
         "tooLarge": "ໄຟລ໌ນີ້ໃຫຍ່ເກີນໄປສຳລັບລັນເຊີ.",
-        "unreadable": "ອ່ານໄຟລ໌ບໍ່ໄດ້."
+        "unreadable": "ອ່ານໄຟລ໌ບໍ່ໄດ້.",
+        "addShaderPack": "ເພີ່ມເຊດເດີ"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "ໂຟນເດີເກມ",
+          "mods": "ໂຟນເດີມອດ",
+          "saves": "ໂຟນເດີໂລກ",
+          "resourcepacks": "ໂຟນເດີຣີຊອຣ໌ດແພັກ",
+          "shaderpacks": "ໂຟນເດີເຊດເດີ",
+          "logs": "ໂຟນເດີບັນທຶກ",
+          "screenshots": "ໂຟນເດີພາບໜ້າຈໍ",
+          "config": "ໂຟນເດີການຕັ້ງຄ່າ",
+          "crashReports": "ໂຟນເດີລາຍງານເກມຄ້າງ"
+        },
+        "intro": "ເຟີມແວຂອງໂທລະສັບບໍ່ອະນຸຍາດໃຫ້ເປີດຕົວຈັດການໄຟລ໌ຂອງລະບົບໂດຍກົງ. ທ່ານສາມາດເປີດໂຟນເດີນີ້ເອງຜ່ານແອັບ ໄຟລ໌ ຫຼື ZArchiver — ລັນເຊີເຊື່ອມຕໍ່ກັບພື້ນທີ່ເກັບຂໍ້ມູນຂອງລະບົບ Android ແລ້ວ.",
+        "pathLabel": "ເສັ້ນທາງໃນຕົວຈັດການໄຟລ໌",
+        "filesApp": "ໄຟລ໌",
+        "appName": "Fenek Launcher",
+        "step1": "ເປີດແອັບ ໄຟລ໌ (ຫຼື ZArchiver).",
+        "step2": "ເລືອກ Fenek Launcher ໃນເມນູດ້ານຂ້າງ.",
+        "step3Root": "ເປີດໂຟນເດີ {target}.",
+        "step3Sub": "ເປີດ {target} → {subpath}.",
+        "addMod": "ເພີ່ມໄຟລ໌ .jar ຈາກໂທລະສັບ",
+        "addingMod": "ກຳລັງເພີ່ມ…",
+        "pickModTitle": "ເລືອກມອດ (.jar)",
+        "modAdded": "ເພີ່ມເປັນ {name} ແລ້ວ.",
+        "retry": "ລອງອີກຄັ້ງ",
+        "retryFull": "ລອງເປີດອີກຄັ້ງ",
+        "retrying": "ກຳລັງເປີດ…",
+        "copyPath": "ສຳເນົາເສັ້ນທາງ",
+        "copied": "ສຳເນົາແລ້ວ",
+        "close": "ປິດ"
       }
     },
     "parental": {
@@ -8636,7 +8823,10 @@
           "waiting": "ລໍຖ້າສົ່ງ",
           "hereOnly": "ໃນອຸປະກອນນີ້ເທົ່ານັ້ນ",
           "copy": "ສຳເນົາຈາກ {device}",
-          "copyElsewhere": "ສຳເນົາຈາກອຸປະກອນອື່ນ"
+          "copyElsewhere": "ສຳເນົາຈາກອຸປະກອນອື່ນ",
+          "open": "ເປີດຢູ່ໃນ {device}",
+          "openElsewhere": "ເປີດຢູ່ໃນອຸປະກອນອື່ນ",
+          "openNotice": "ໜຶ່ງໃນໂລກເຫຼົ່ານີ້ກຳລັງເປີດຢູ່ໃນອຸປະກອນອື່ນ. ຖ້າເປີດຫຼິ້ນໃນເຄື່ອງນີ້ນຳ, ຈະເກັບໄວ້ທັງສອງສຳເນົາ."
         },
         "syncOff": "«{name}» ຈະເກັບໄວ້ໃນອຸປະກອນນີ້ເທົ່ານັ້ນ. ສຳເນົາໃນຄລາວຍັງຢູ່ຄືເກົ່າ.",
         "syncOn": "«{name}» ກັບມາຊິງຄ໌ອີກຄັ້ງແລ້ວ."
@@ -8649,7 +8839,14 @@
         "resourcepacks": "ໂຟນເດີຣີຊອຣ໌ດແພັກ",
         "shaderpacks": "ໂຟນເດີເຊດເດີ",
         "logs": "ໂຟນເດີລັອກ"
-      }
+      },
+      "phoneRenderer": "ຕົວສະແດງຜົນ OpenGL",
+      "phoneRendererAuto": "ອັດຕະໂນມັດ",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "ແບບອັດຕະໂນມັດຈະເລືອກ MobileGlues ສຳລັບ 1.17+ ແລະ GL4ES ສຳລັບມອດແພັກ 1.16 ແລະ ເກົ່າກວ່າ. ປ່ຽນຄ່ານີ້ສະເພາະເມື່ອເກມ ຫຼື ມອດສະແດງພາບຜິດປົກກະຕິ.",
+      "phoneRendererWarnGl4es": "GL4ES ຮອງຮັບພຽງ OpenGL 2.1 — Minecraft 1.17+ ມັກຕ້ອງໃຊ້ MobileGlues (ຫຼື ອັດຕະໂນມັດ).",
+      "phoneRendererWarnMobileglues": "MobileGlues ບໍ່ຮອງຮັບການສະແດງຜົນແບບ fixed-function ຂອງ OpenGL 2.1 — Minecraft 1.16 ແລະ ເກົ່າກວ່າອາດສະແດງພຽງໜ້າຈໍວ່າງ. ໃຫ້ໃຊ້ GL4ES (ຫຼື ອັດຕະໂນມັດ)."
     },
     "native": {
       "tray": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "ຄອນໂຊນລັນເຊີ",
         "filterZip": "ໄຟລ໌ ZIP",
         "filterModrinthPack": "ມອດແພັກ Modrinth",
-        "filterCurseforgePack": "ມອດແພັກ CurseForge"
+        "filterCurseforgePack": "ມອດແພັກ CurseForge",
+        "filterImportArchive": "ມອດແພັກ ແລະ ໄຟລ໌ ZIP"
       },
       "phoneEditor": {
         "done": "ສຳເລັດ",
@@ -9031,7 +9229,6 @@
     "Deleting the old data folder": "ກຳລັງລຶບໂຟນເດີຂໍ້ມູນເກົ່າ",
     "Couldn’t save details of an interrupted operation.": "ບໍ່ສາມາດບັນທຶກລາຍລະອຽດຂອງການດຳເນີນການທີ່ຖືກຂັດຈັງຫວະໄດ້.",
     "Couldn’t download {what} (HTTP {status}).": "ດາວໂຫຼດ {what} ບໍ່ສຳເລັດ (HTTP {status}).",
-    "Drag in just one folder or one zip.": "ລາກໂຟນເດີໜຶ່ງ ຫຼື ໄຟລ໌ zip ໜຶ່ງມາໃສ່.",
     "The map stopped drawing.": "ການແຕ້ມແຜນທີ່ຢຸດແລ້ວ.",
     "Duplicating stopped.": "ການສ້າງສຳເນົາຖືກຢຸດແລ້ວ.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "ແຕ່ລະຕົວເລືອກ JVM ຕ້ອງຂຶ້ນຕົ້ນດ້ວຍ \"-\" ແລະຂຽນຄ່າຫຼັງ \"=\": {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "ລາຍການໄຟລ໌ທີ່ສົ່ງຕໍ່ບໍ່ກົງກັບທີ່ຫ້ອງແຈ້ງໄວ້.",
     "The world handoff size does not match its files.": "ຂະໜາດການສົ່ງຕໍ່ໂລກບໍ່ກົງກັບຂະໜາດໄຟລ໌ຂອງມັນ.",
     "The world handoff was cancelled.": "ຍົກເລີກການສົ່ງຕໍ່ໂລກແລ້ວ.",
-    "This world handoff uses an unsupported format.": "ການສົ່ງຕໍ່ໂລກນີ້ໃຊ້ຮູບແບບທີ່ບໍ່ຮອງຮັບ."
+    "This world handoff uses an unsupported format.": "ການສົ່ງຕໍ່ໂລກນີ້ໃຊ້ຮູບແບບທີ່ບໍ່ຮອງຮັບ.",
+    "This file isn’t a Minecraft mod (.jar).": "ໄຟລ໌ນີ້ບໍ່ແມ່ນມອດ Minecraft (.jar).",
+    "Drag in just one folder, zip or .mrpack.": "ລາກໂຟນເດີ, ໄຟລ໌ zip ຫຼື .mrpack ເຂົ້າມາພຽງອັນດຽວ.",
+    "Too many files selected.": "ເລືອກໄຟລ໌ຫຼາຍເກີນໄປ."
   }
 }

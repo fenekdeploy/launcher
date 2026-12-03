@@ -103,7 +103,11 @@ function OpenedFile({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
-  const into = file.kind === 'world' || file.kind === 'mod' || file.kind === 'resourcePack';
+  const into =
+    file.kind === 'world' ||
+    file.kind === 'mod' ||
+    file.kind === 'shaderPack' ||
+    file.kind === 'resourcePack';
 
   const cancel = () => {
     if (busy) return;
@@ -147,9 +151,11 @@ function OpenedFile({
         ? t.kinds.world
         : file.kind === 'mod'
           ? t.kinds.mod
-          : file.kind === 'resourcePack'
-            ? t.kinds.resourcePack
-            : t.kinds.skin;
+          : file.kind === 'shaderPack'
+            ? t.kinds.shaderPack
+            : file.kind === 'resourcePack'
+              ? t.kinds.resourcePack
+              : t.kinds.skin;
   const button =
     file.kind === 'pack'
       ? t.installPack
@@ -159,7 +165,9 @@ function OpenedFile({
           ? t.addWorld
           : file.kind === 'mod'
             ? t.addMod
-            : t.addResourcePack;
+            : file.kind === 'shaderPack'
+              ? t.addShaderPack
+              : t.addResourcePack;
   const blocked = (file.kind === 'pack' && file.pack === null) || (into && rows.length === 0);
 
   return (

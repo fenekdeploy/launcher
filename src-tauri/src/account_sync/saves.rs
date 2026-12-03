@@ -156,8 +156,8 @@ pub enum Stop {
     Cloud(CloudProblem),
 }
 
-/// What the worlds' round did, as numbers only.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+/// What the worlds' round did.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Report {
     pub sent: usize,
     pub taken: usize,
@@ -166,6 +166,8 @@ pub struct Report {
     pub skipped: usize,
     /// Why the first world left was left, a fixed word for the log.
     pub why: Option<&'static str>,
+    /// Worlds reported open on another device when this device tried to mark them open.
+    pub open_elsewhere: BTreeMap<String, String>,
 }
 
 impl Report {
@@ -562,8 +564,14 @@ pub async fn round(
             Ok(Opened::Here) => {
                 kept.open.insert(key.clone());
             }
-            // Played elsewhere too: the copy keeps both when they meet.
-            Ok(Opened::Elsewhere(_)) => {}
+            // Played elsewhere too: remember who holds it so the UI warns,
+            // and the copy keeps both when they meet.
+            Ok(Opened::Elsewhere(holder)) => {
+                report.open_elsewhere.insert(
+                    key.clone(),
+                    super::clean_name(&holder.name).unwrap_or_default(),
+                );
+            }
             Err(problem) => return Err(Stop::Sync(problem)),
         }
     }
@@ -826,22 +834,74 @@ pub async fn round(
         }
     }
     let _ = kept.save(dir);
-    let pushed = if changes.is_empty() {
+    let pushed: Result<(), Problem> = if changes.is_empty() {
         Ok(())
     } else {
-        match shelf.token().await {
-            Ok(fresh) => client.push(&fresh, me, &changes).await.map(drop),
-            Err(problem) => Err(problem),
+        let mut pushed_rev = None;
+        let mut last_err = None;
+        for attempt in 0..3 {
+            let fresh = match shelf.token().await {
+                Ok(fresh) => fresh,
+                Err(problem) => {
+                    last_err = Some(problem);
+                    break;
+                }
+            };
+            match client.push(&fresh, me, &changes, Some(mirror.rev)).await {
+                Ok(rev) => {
+                    pushed_rev = Some(rev);
+                    break;
+                }
+                Err(Problem::Stale(_)) if attempt < 2 => {
+                    // Another device pushed while we uploaded blobs. Pull fresh items:
+                    // if none of our pushed keys were touched remotely, retry with the
+                    // updated baseRev; if a world we are pushing changed remotely, keep
+                    // `kept.pending` so the next round forks into a copy instead of clobbering.
+                    match client.pull(&fresh, me, mirror.rev).await {
+                        Ok(pulled) => {
+                            let conflict = pulled.items.iter().any(|item| {
+                                changes
+                                    .iter()
+                                    .any(|c| c.kind == item.kind && c.key == item.key)
+                            });
+                            mirror.take(pulled);
+                            let _ = mirror.save(dir);
+                            if conflict {
+                                last_err = Some(Problem::Later);
+                                break;
+                            }
+                        }
+                        Err(problem) => {
+                            last_err = Some(problem);
+                            break;
+                        }
+                    }
+                }
+                Err(Problem::Stale(_)) => {
+                    last_err = Some(Problem::Later);
+                    break;
+                }
+                Err(problem) => {
+                    last_err = Some(problem);
+                    break;
+                }
+            }
+        }
+        if let Some(rev) = pushed_rev {
+            if rev == mirror.rev + 1 {
+                mirror.rev = rev;
+            }
+            for change in changes {
+                super::round::mirror_put(&mut mirror, change);
+            }
+            let _ = mirror.save(dir);
+            kept.pending.clear();
+            let _ = kept.save(dir);
+            Ok(())
+        } else {
+            Err(last_err.unwrap_or(Problem::Later))
         }
     };
-    if pushed.is_ok() {
-        for change in changes {
-            super::round::mirror_put(&mut mirror, change);
-        }
-        let _ = mirror.save(dir);
-        kept.pending.clear();
-        let _ = kept.save(dir);
-    }
     pushed.map_err(Stop::Sync)?;
     match stop {
         Some(problem) => Err(Stop::Cloud(problem)),
@@ -888,9 +948,42 @@ mod tests {
                     .unwrap_or(Value::Null);
                 let answer =
                     |status: u16, value: Value| Ok((status, serde_json::to_vec(&value).unwrap()));
-                if method == "POST" && path == "/v1/items" {
+                if method == "GET" && path.starts_with("/v1/items?") {
+                    let rev = *self.0.rev.lock().unwrap();
+                    let items: Vec<Value> = self
+                        .0
+                        .items
+                        .lock()
+                        .unwrap()
+                        .iter()
+                        .filter_map(|(k, v)| {
+                            let (kind, key) = k.split_once('/')?;
+                            Some(json!({
+                                "kind": kind,
+                                "key": key,
+                                "value": v,
+                                "rev": rev.max(1),
+                                "at": 1,
+                                "device": "bbbbbbbbbbbbbbbbbbbbbb",
+                            }))
+                        })
+                        .collect();
+                    return answer(
+                        200,
+                        json!({ "rev": rev, "full": true, "more": false, "items": items }),
+                    );
+                }
+                if method == "POST" && (path == "/v1/items" || path.starts_with("/v1/items?")) {
                     if *self.0.down.lock().unwrap() {
                         return answer(503, json!({ "error": "later" }));
+                    }
+                    let mut rev = self.0.rev.lock().unwrap();
+                    if let Some(expected) = path
+                        .strip_prefix("/v1/items?baseRev=")
+                        .and_then(|s| s.parse::<i64>().ok())
+                        && expected != *rev
+                    {
+                        return answer(409, json!({ "error": "stale_rev", "rev": *rev }));
                     }
                     for change in body["changes"].as_array().unwrap() {
                         let key = format!(
@@ -903,7 +996,6 @@ mod tests {
                             value => self.0.items.lock().unwrap().insert(key, value.clone()),
                         };
                     }
-                    let mut rev = self.0.rev.lock().unwrap();
                     *rev += 1;
                     return answer(200, json!({ "rev": *rev }));
                 }

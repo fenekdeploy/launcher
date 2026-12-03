@@ -1066,18 +1066,23 @@
 
 .composer {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   flex: none;
   gap: var(--space-1);
+  min-inline-size: 0;
 }
 
 .composerRow {
+  position: relative;
   display: flex;
   align-items: flex-end;
   gap: var(--space-2);
+  min-inline-size: 0;
 }
 
 .draft {
   flex: 1;
+  min-inline-size: 0;
   min-block-size: 2.5rem;
   max-block-size: 8rem;
   /* One line sits in the middle of the box, level with Send. */
@@ -1698,4 +1703,520 @@ button.shotPicture:focus-visible {
 
 .mcAccountButton:hover {
   border-color: var(--color-border);
+}
+
+/* Chat reactions, Jumboji, Fenek sticker emotes, and emoji picker. */
+.emoteImg {
+  display: block;
+  object-fit: contain;
+  user-select: none;
+}
+
+.emojiChar {
+  display: inline-block;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.bubbleWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-inline-size: 100%;
+}
+
+.bubbleJumbo {
+  margin: 0;
+  padding: 2px var(--space-1);
+  background: transparent;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  font-size: 2.25rem;
+  line-height: 1.15;
+  letter-spacing: 2px;
+  user-select: text;
+}
+
+.emoteSticker {
+  display: inline-flex;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  transition: transform 140ms ease;
+}
+
+.emoteSticker:hover {
+  transform: scale(1.06);
+}
+
+.quickBar {
+  position: absolute;
+  inset-block-start: -2rem;
+  inset-inline-start: 0;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 5px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-float);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(3px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+
+.message[data-mine] .quickBar {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+
+.message:hover .quickBar,
+.message:focus-within .quickBar,
+.quickBar[data-open='true'] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.quickBtn {
+  display: grid;
+  place-items: center;
+  inline-size: 1.65rem;
+  block-size: 1.65rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 110ms ease,
+    background 110ms ease;
+}
+
+.quickBtn:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+  transform: scale(1.16);
+}
+
+.quickSep {
+  inline-size: 1px;
+  block-size: 1rem;
+  margin-inline: 2px;
+  background: var(--color-border);
+}
+
+.reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-block-start: 2px;
+}
+
+.message[data-mine] .reactions {
+  justify-content: flex-end;
+}
+
+.reactChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  block-size: 1.625rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  animation: reactPop 220ms cubic-bezier(0.22, 1.5, 0.36, 1);
+  transition:
+    background 120ms ease,
+    border-color 120ms ease;
+}
+
+.reactChip:hover:not(:disabled) {
+  border-color: var(--color-border-strong);
+  background: var(--color-hover);
+}
+
+.reactChip[data-active='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+@keyframes reactPop {
+  from {
+    transform: scale(0.76);
+  }
+  65% {
+    transform: scale(1.1);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.emoteAttach {
+  flex: none;
+}
+
+.emotePicker {
+  position: absolute;
+  inset-block-end: calc(100% + var(--space-2));
+  inset-inline-start: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  inline-size: min(21.5rem, 100%);
+  max-inline-size: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-raised);
+}
+
+.reactionPicker {
+  inset-block-end: auto;
+  inset-block-start: calc(100% + var(--space-1));
+  inset-inline-start: 0;
+  inline-size: 21.5rem;
+  max-inline-size: calc(100vw - 2rem);
+}
+
+.message[data-mine] .reactionPicker {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+
+.emoteModeTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2) 0;
+  border-block-end: 1px solid var(--color-border-soft);
+}
+
+.emoteModeTab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-1) var(--space-2);
+  border: 0;
+  border-block-end: 2px solid transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.emoteModeTab[aria-selected='true'] {
+  border-block-end-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.emoteCatStrip {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-1) var(--space-2);
+  overflow-x: auto;
+  border-block-end: 1px solid var(--color-border-soft);
+  background: var(--color-surface-sunken);
+}
+
+.emoteCatBtn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.9rem;
+  block-size: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  opacity: 0.72;
+  cursor: pointer;
+}
+
+.emoteCatBtn:hover,
+.emoteCatBtn[aria-selected='true'] {
+  background: var(--color-selected);
+  opacity: 1;
+}
+
+.emotePickerBody {
+  max-block-size: 15.5rem;
+  padding: var(--space-2);
+  overflow-y: auto;
+}
+
+.emojiGrid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+}
+
+.emojiCell {
+  display: grid;
+  place-items: center;
+  block-size: 2.1rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+  transition:
+    transform 100ms ease,
+    background 100ms ease;
+}
+
+.emojiCell:hover {
+  background: var(--color-hover);
+  transform: scale(1.16);
+}
+
+.stickerGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-1);
+}
+
+.stickerCell {
+  display: grid;
+  place-items: center;
+  padding: var(--space-1);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  cursor: pointer;
+  transition:
+    transform 110ms ease,
+    border-color 110ms ease,
+    background 110ms ease;
+}
+
+.stickerCell:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  background: var(--color-selected);
+  transform: scale(1.08);
+}
+
+.quickBtnDanger:hover {
+  color: var(--color-danger-text, var(--color-danger));
+}
+
+.mutedBell {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: 4px;
+  color: var(--color-text-muted);
+  vertical-align: -1px;
+}
+
+.count[data-muted='true'] {
+  background: var(--color-border-strong);
+  color: var(--color-text-2);
+}
+
+.muteBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  font-size: var(--font-size-xs);
+}
+
+.mutePrompt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-2);
+  font-weight: 600;
+}
+
+.muteChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-inline-start: auto;
+}
+
+.replyQuote {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin-block-end: 4px;
+  padding: 4px 8px;
+  overflow: hidden;
+  border: 0;
+  border-inline-start: 2.5px solid var(--color-accent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--color-accent) 9%, transparent);
+  color: var(--color-text-2);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+
+.replyQuote:hover {
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+}
+
+.replyQuoteAuthor {
+  color: var(--color-accent-text);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.replyQuoteBody {
+  max-inline-size: 100%;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bubbleWithReply {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.message[data-highlight='true'] .bubble,
+.message[data-highlight='true'] .emoteSticker,
+.message[data-highlight='true'] .bubbleJumbo {
+  box-shadow: 0 0 0 2px var(--color-accent);
+  transition: box-shadow 220ms ease;
+}
+
+.editedMark {
+  margin-inline-start: 4px;
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.composerBanner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding: 6px 8px 6px 10px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-soft);
+  border-inline-start: 3px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  font-size: var(--font-size-xs);
+}
+
+.composerBannerIcon {
+  flex: none;
+  color: var(--color-accent-text);
+}
+
+.composerBannerText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-inline-size: 0;
+  gap: 1px;
+}
+
+.composerBannerTitle {
+  color: var(--color-accent-text);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.composerBannerBody {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composerBannerClose {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.composerBannerClose:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.deleteAsk {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  max-inline-size: 100%;
+  margin-block-start: 2px;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  color: var(--color-text-2);
+  font-size: var(--font-size-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reactChip,
+  .quickBar,
+  .quickBtn,
+  .emoteSticker,
+  .emojiCell,
+  .stickerCell {
+    animation: none;
+    transition: none;
+  }
+}
+
+:global(:root[data-motion='off']) .reactChip,
+:global(:root[data-motion='off']) .quickBar,
+:global(:root[data-motion='off']) .quickBtn,
+:global(:root[data-motion='off']) .emoteSticker,
+:global(:root[data-motion='off']) .emojiCell,
+:global(:root[data-motion='off']) .stickerCell {
+  animation: none;
+  transition: none;
 }

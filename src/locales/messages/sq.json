@@ -591,7 +591,9 @@
           "friends": "Miqtë dhe biseda nuk punojnë. Problemi është te ne, jo te ti",
           "worlds": "Botët me miqtë nuk punojnë. Problemi është te ne, jo te ti",
           "mods": "Katalogu i modeve nuk punon. Problemi është te ne, jo te ti",
-          "skins": "Pamjet nuk punojnë. Problemi është te ne, jo te ti"
+          "skins": "Pamjet nuk punojnë. Problemi është te ne, jo te ti",
+          "oauth": "Hyrja në llogarinë Fenek nuk punon tani. Problemi është te ne, jo te ju",
+          "updates": "Përditësimet e Launcher dhe serveri alternativ i shkarkimeve nuk punojnë tani. Problemi është te ne, jo te ju"
         },
         "meaning": {
           "microsoft": "Për momentin nuk mund të hysh ose të ndryshosh pamjen.",
@@ -600,7 +602,9 @@
           "friends": "Gjithçka tjetër në Launcher punon.",
           "worlds": "Loja me një lojtar ende punon.",
           "mods": "Modet e instaluara vazhdojnë të punojnë.",
-          "skins": "Loja punon; pamjet do të shfaqen më vonë."
+          "skins": "Loja punon; pamjet do të shfaqen më vonë.",
+          "oauth": "Për momentin nuk mund të hyni në llogarinë tuaj Fenek. Lojërat e instaluara ende hapen.",
+          "updates": "Përditësimet dhe shkarkimet nga serveri alternativ nuk janë të disponueshme për momentin. Lojërat e instaluara vazhdojnë të punojnë."
         },
         "name": {
           "microsoft": "Hyrja në Microsoft",
@@ -609,7 +613,9 @@
           "friends": "Miqtë dhe biseda",
           "worlds": "Botët me miqtë",
           "mods": "Katalogu i modeve",
-          "skins": "Pamjet"
+          "skins": "Pamjet",
+          "oauth": "Llogaria Fenek",
+          "updates": "Përditësimet dhe serveri alternativ"
         },
         "severalTitle": "Disa shërbime nuk punojnë tani",
         "severalLine": "Problemi nuk është te ti: edhe serveri ynë sheh të njëjtën gjë.",
@@ -1779,7 +1785,17 @@
             "bad": "Kjo nuk është pamje. Duhet një figurë katrore me gjerësi 64, 128 ose 256 pikselë, ose një shirit me deri në 32 kuadro të tillë."
           },
           "zoom": "Zmadhimi",
-          "more": "Më shumë"
+          "more": "Më shumë",
+          "paint": "Çfarë të ngjyrosësh",
+          "glow": {
+            "title": "Ndriçim",
+            "level": "Shkëlqimi",
+            "levelN": "Shkëlqimi {n}",
+            "hint": "Pikselët që ndriçojnë duken në errësirë, si sytë e merimangës. Me lapsin cakton sa fort ndriçon një piksel, nga 1 deri në 15, ndërsa me gomën ia fik ndriçimin. Ngjyra e pikselit nuk ndryshon. Ndriçimin e shohin lojtarët që kanë modin e Launcher-it; figura këtu tregon pamjen tënde natën.",
+            "count": "{n, plural, one {# piksel ndriçon} other {# pikselë ndriçojnë}}",
+            "none": "Ende asgjë nuk ndriçon.",
+            "clear": "Fiki të gjitha"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "në pritje për t’u dërguar",
           "hereOnly": "vetëm në këtë pajisje",
           "copy": "kopje nga {device}",
-          "copyElsewhere": "kopje nga një pajisje tjetër"
+          "copyElsewhere": "kopje nga një pajisje tjetër",
+          "open": "e hapur në {device}",
+          "openElsewhere": "e hapur në një pajisje tjetër",
+          "openNotice": "Një nga këto botë është e hapur në një pajisje tjetër. Nëse e hap edhe këtu, do të ruhen të dyja kopjet."
         },
         "syncOff": "«{name}» mbetet vetëm në këtë pajisje. Kopja në re mbetet atje.",
         "syncOn": "«{name}» po sinkronizohet sërish."
@@ -2552,7 +2571,14 @@
         "resourcepacks": "Dosja e paketave të burimeve",
         "shaderpacks": "Dosja e shader-ave",
         "logs": "Dosja e regjistrave"
-      }
+      },
+      "phoneRenderer": "Renderuesi OpenGL",
+      "phoneRendererAuto": "Auto",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "Auto zgjedh MobileGlues për 1.17+ dhe GL4ES për paketat e modeve me versionin 1.16 ose më të vjetër. Ndryshojeni vetëm nëse loja ose një mod ka gabime në shfaqjen e grafikës.",
+      "phoneRendererWarnGl4es": "GL4ES ofron vetëm OpenGL 2.1 — Minecraft 1.17+ zakonisht kërkon MobileGlues (ose Auto).",
+      "phoneRendererWarnMobileglues": "MobileGlues nuk i mbështet funksionet fikse të OpenGL 2.1 — në Minecraft 1.16 dhe versionet më të vjetra ekrani mund të shfaqet bosh; përdor GL4ES (ose Auto)."
     },
     "memory": {
       "recommended": "Rekomandohen {mib, number, ::group-off} MiB për {reason}.",
@@ -2971,6 +2997,21 @@
         "title": "Një mod nuk përputhet me Android",
         "cause": "{modId, select, none {Një mod} other {Modi {modId}}} u përpoq të ngarkonte një bibliotekë për kompjuterë Linux ({module}, kërkon {library}), e cila nuk gjendet në Android.",
         "fix": "Çaktivizojeni ose hiqeni këtë mod — vetëm autori i tij mund ta përshtatë për Android."
+      },
+      "phoneModAlign": {
+        "title": "Një mod nuk përputhet me pajisjet Android me 16 KB",
+        "cause": "{modId, select, none {Një mod} other {Modi {modId}}} përmban një bibliotekë ({module}) me rreshtim 4 KB, të cilën pajisjet Android 15+ me faqe memorieje 16 KB nuk mund ta ngarkojnë.",
+        "fix": "Çaktivizoni ose hiqni këtë mod, ose provoni një version më të ri që mbështet Android 15+."
+      },
+      "macModArch": {
+        "title": "Modi është krijuar për një procesor tjetër Mac",
+        "cause": "{modId, select, none {Një mod} other {Modi {modId}}} provoi të ngarkonte një bibliotekë ({module}) për arkitekturën {have}, por këtij Mac i duhet {need}.",
+        "fix": "Çaktivizoni këtë mod ose zgjidhni një version për procesorin e Mac-ut tuaj."
+      },
+      "platformModNative": {
+        "title": "Biblioteka e një modi nuk përputhet me këtë sistem",
+        "cause": "{modId, select, none {Një mod} other {Modi {modId}}} u përpoq të ngarkonte një bibliotekë native ({module}) që nuk përputhet me sistemin tuaj operativ ose procesorin tuaj.",
+        "fix": "Çaktivizojeni ose hiqeni këtë mod, ose zgjidhni një version për sistemin tuaj."
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux në kompjuter"
+          "linux": "Linux në kompjuter",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "Ky version ka biblioteka vetëm për kompjuterë, ndaj nuk do të niset në këtë telefon.",
         "graphicsPhone": "{pc}, në telefon {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "renderuesin Vulkan",
           "desktop_gui": "dritare për kompjuter"
-        }
+        },
+        "platformFact": "Sisteme",
+        "otherPlatform": "Sisteme të tjera",
+        "otherPlatformFact": "Mund të mos niset këtu: përmban biblioteka native vetëm për {platforms}.",
+        "otherPlatformHere": "Ky version përmban biblioteka native vetëm për {platforms} dhe mund të mos niset në këtë kompjuter. Megjithatë, mund të provoni ta instaloni ose të zgjidhni një version tjetër.",
+        "osIncompatible": "Jo për këtë sistem",
+        "osIncompatibleFact": "Është shënuar si i papajtueshëm me sistemin tuaj operativ.",
+        "osIncompatibleHere": "Ky mod është shënuar si i papajtueshëm me sistemin tuaj operativ dhe mund të mos niset."
       },
       "add": {
         "title": "Shto {title} te {name}",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} ka biblioteka vetëm për {platforms}, ndaj modi nuk do të niset në telefon."
+        "pcOnly": "{title} ka biblioteka vetëm për {platforms}, ndaj modi nuk do të niset në telefon.",
+        "otherPlatform": "{title} ka biblioteka vendëse vetëm për {platforms}, ndaj modi mund të mos niset në këtë kompjuter."
       },
       "launchCheck": {
         "title": "Loja mund të mos nisë",
@@ -4690,17 +4749,17 @@
         "stepChoose": "Zgjidh",
         "stepReview": "Kontrollo",
         "stepCopy": "Kopjo",
-        "dropHere": "Tërhiq këtu një dosje ose zip",
+        "dropHere": "Tërhiqni këtu një dosje, zip ose .mrpack",
         "dropOr": "ose",
         "dropRelease": "Lëshoje për të parë çfarë ka brenda",
-        "dropOne": "Lësho vetëm një dosje ose një zip",
+        "dropOne": "Lësho vetëm një dosje, një zip ose një .mrpack",
         "fits": "Punon me:",
         "gameFolder": "Dosja e lojës/mods",
         "fitsMore": "edhe {count} të tjera",
         "untouched": "Skedarët origjinalë mbeten siç janë: gjithçka kopjohet në një instalim të ri.",
-        "pickZip": "Zgjidh një zip…",
+        "pickZip": "Zgjidh një zip ose .mrpack…",
         "pickFolder": "Zgjidh një dosje…",
-        "pickZipTitle": "Zgjidh një instalim të eksportuar (zip)",
+        "pickZipTitle": "Zgjidhni një instalim të eksportuar (zip ose .mrpack)",
         "pickFolderTitle": "Zgjidh dosjen e instalimit ose të modeve",
         "reading": "Po kontrollohet përmbajtja…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "Dosja e lojës Badlion Client",
           "zalith": "Paketë modesh Zalith Launcher",
           "fcl": "Paketë modesh Fold Craft Launcher",
-          "folder": "Dosje me mode"
+          "folder": "Dosje me mode",
+          "mrpack": "Paketë modesh Modrinth (.mrpack)"
         },
         "mods": "{count, plural, one {# mod} other {# mode}}",
         "files": "{count, plural, one {# skedar} other {# skedarë}}",
@@ -4831,7 +4891,8 @@
           "free": "Duhen {need}, në telefon ka {free} të lira",
           "short": "Nuk ka vend për të gjitha paketat e modeve, ndaj janë shënuar vetëm ato që nxë hapësira e lirë.",
           "zone": "Zgjidh një dosje ose zip"
-        }
+        },
+        "downloading": "Po shkarkohen modet"
       },
       "pack": {
         "install": "Instalo",
@@ -4951,7 +5012,7 @@
         "updateAll": "Përditëso të gjitha ({count})",
         "updating": "Duke përditësuar {done} nga {total}…",
         "updatedAll": "Gjithçka është e përditësuar.",
-        "updatedSome": "{failed, plural, one {# skedar nuk u përditësua automatikisht.} other {# skedarë nuk u përditësuan automatikisht.}} Hap projektin për të parë arsyen.",
+        "updatedSome": "{failed, plural, one {# skedar nuk u përditësua automatikisht.} other {# skedarë nuk u përditësuan automatikisht.}} Hapni projektin për të parë arsyen.",
         "openFolder": "Hap dosjen e modeve",
         "empty": "Ende asgjë këtu",
         "emptyHint": "Modet, paketat e burimeve dhe shader-at që shton në këtë instalim shfaqen këtu. Gjeji në katalog:",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "Më e rrjedhshmja",
         "publishGraphicsHint": "Lojtarët mund ta ndryshojnë këtë. Nëse Vulkan nuk punon, Launcher do të përdorë OpenGL.",
         "packGraphics": "Grafika: {pc}",
-        "packGraphicsPhone": "Grafika: {pc}, në telefon {phone}"
+        "packGraphicsPhone": "Grafika: {pc}, në telefon {phone}",
+        "dropHint": "Lësho për të shtuar mode, paketa burimesh ose shader-a",
+        "dropAdded": "{count, plural, one {U shtua skedari: {names}} other {U shtuan {count} skedarë: {names}}}",
+        "dropWrongLoader": "{count, plural, one {U shtua, por është për një ngarkues tjetër modesh: {names}} other {U shtuan, por janë për një ngarkues tjetër modesh: {names}}}",
+        "dropBlocked": "{count, plural, one {U bllokua nga katalogu si i dëmshëm: {names}} other {U bllokuan nga katalogu si të dëmshëm: {names}}}",
+        "dropUnsupported": "{count, plural, one {U anashkalua skedari i pambështetur: {names}} other {U anashkaluan skedarët e pambështetur: {names}}}",
+        "searchLabel": "Kërko skedarët e instaluar",
+        "searchPlaceholder": "Kërko sipas emrit ose skedarit…",
+        "searchClear": "Pastro kërkimin",
+        "filterLabel": "Filtër",
+        "filterAll": "Të gjithë ({count})",
+        "filterGroupStatus": "Gjendja",
+        "filterGroupFolder": "Seksioni",
+        "filterEnabled": "Aktivë ({count})",
+        "filterDisabled": "Joaktivë ({count})",
+        "filterUpdates": "Me përditësime ({count})",
+        "filterPinned": "Të fiksuar ({count})",
+        "filterUnused": "Nuk nevojiten më ({count})",
+        "filterByHand": "Shtuar manualisht ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "Rendit",
+        "sortDefault": "Renditja fillestare",
+        "sortName": "Emri (A–Z)",
+        "sortSize": "Madhësia",
+        "sortDisabledFirst": "Joaktivët në fillim",
+        "sortUpdatesFirst": "Me përditësime në fillim",
+        "moreActions": "Veprime të tjera për skedarët e instaluar",
+        "bulkMoreActions": "Veprime të tjera në grup",
+        "shownCount": "Shfaqen {shown} nga {total}",
+        "resetFilters": "Rivendos filtrat",
+        "nothingMatches": "Asgjë nuk përputhet me këta filtra.",
+        "selectMode": "Zgjidh",
+        "selectDone": "U krye",
+        "selectItem": "Zgjidh {name}",
+        "selectAllInFolder": "Zgjidh të gjithë ({count})",
+        "clearFolderSelection": "Hiq të gjitha zgjedhjet",
+        "bulkRegion": "Veprime në grup",
+        "selectedCount": "Të zgjedhur: {count}",
+        "clearSelection": "Hiq zgjedhjen",
+        "bulkEnable": "Aktivizo",
+        "bulkDisable": "Çaktivizo",
+        "bulkRemove": "Hiq",
+        "bulkPin": "Fikso të zgjedhurit",
+        "bulkUnpin": "Shfikso të zgjedhurit",
+        "bulkSaveFavs": "Ruaj të zgjedhurit në dosje",
+        "bulkConfirmRemove": "Hiq ({count})",
+        "bulkRemoveQuestion": "{count, plural, one { të hiqet nga instalimi # skedar i zgjedhur? Fillimisht do të krijohet një kopje rezervë e botëve.} other {Të hiqen nga instalimi # skedarë të zgjedhur? Fillimisht do të krijohet një kopje e vetme rezervë e botëve.}}",
+        "bulkNeededBy": "Disa prej tyre u duhen modeve të tjera aktive: {names}. Këto mode nuk do të nisen pa to.",
+        "bulkInWorlds": "Blloqe nga këto mode gjenden në botët: {worlds}. Nëse i heq modet, blloqet do të zhduken herën tjetër që loja ruan botën.",
+        "bulkAlsoRemove": "Hiq edhe bibliotekat që u duheshin vetëm këtyre modeve: {names}",
+        "bulkCheckingNeeds": "Duke kontrolluar varësitë…"
       },
       "catalog": {
         "requestsGroup": "Kërkesat e tua për katalogun",
@@ -6434,7 +6545,9 @@
         "game": "Të gjitha paketat e modeve duhet të përdorin të njëjtin version të Minecraft dhe të njëjtin ngarkues modesh.",
         "loader": "Zgjidh një ngarkues modesh: Fabric, Quilt, Forge ose NeoForge.",
         "banned": "Mund të ndalosh deri në 50 mode nga katalogu.",
-        "server": "Diçka shkoi keq. Provo përsëri."
+        "server": "Diçka shkoi keq. Provo përsëri.",
+        "webhook": "Shkruani një lidhje të vlefshme webhook të Discord (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord nuk e pranoi mesazhin e provës. Kontrolloni që webhook-u nuk është fshirë."
       },
       "add": {
         "title": "Shto server",
@@ -6739,7 +6852,23 @@
           "joinArgs": "Opsionet e nisjes",
           "copy": "Kopjo: {what}",
           "copied": "U kopjua"
-        }
+        },
+        "month": "Lojtarë në 30 ditë",
+        "monthRange": "Në 30 ditë: nga {min, number} deri në {max, number}",
+        "monthEmpty": "Nuk pati lojtarë në 30 ditët e fundit",
+        "periodWeek": "7 ditë",
+        "periodMonth": "30 ditë",
+        "downSince": "Nuk përgjigjet që nga {since}",
+        "alertsTitle": "Njoftime për ndërprerje (Discord)",
+        "alertsHint": "Ngjitni webhook-un e një kanali Discord që të njoftoheni nëse serveri nuk përgjigjet në 2 kontrolle të njëpasnjëshme çdo orë dhe kur të jetë sërish aktiv.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "Ruaj webhook-un",
+        "alertsTest": "Dërgo provë",
+        "alertsRemove": "Hiq webhook-un",
+        "alertsSaved": "Webhook-u u ruajt.",
+        "alertsTested": "Mesazhi i provës u dërgua në Discord.",
+        "alertsRemoved": "Webhook-u u hoq.",
+        "alertsActive": "I lidhur: {masked}"
       },
       "build": {
         "title": "Paketa e modeve të serverit",
@@ -7320,6 +7449,34 @@
         "listSwitch": "Lista e miqve",
         "acceptSwitch": "Prano kërkesa miqësie",
         "sameList": "Kjo është e njëjta listë si në Minecraft 26.2 e më të rinj. Miqtë nuk të shohin në linjë vetëm sepse ke hapur Launcher-in."
+      },
+      "emotes": {
+        "open": "Emoji dhe ngjitëse",
+        "stickersTab": "Fenek",
+        "emojiTab": "Emoji",
+        "recent": "Të fundit",
+        "addReaction": "Shto reagim",
+        "quickReactions": "Reagime të shpejta",
+        "moreReactions": "Më shumë reagime",
+        "stickerPreview": "Ngjitëse"
+      },
+      "actions": {
+        "muteRoom": "Çaktivizo njoftimet",
+        "unmuteRoom": "Aktivizo njoftimet",
+        "mutePrompt": "Çaktivizo zërin dhe njoftimet:",
+        "mute1h": "1 orë",
+        "mute8h": "8 orë",
+        "muteForever": "Pa afat",
+        "roomMuted": "Njoftimet u çaktivizuan",
+        "reply": "Përgjigju",
+        "replyingTo": "Përgjigje për {nick}",
+        "replyDeleted": "Mesazhi u fshi",
+        "edit": "Ndrysho",
+        "editing": "Ndryshim mesazhi",
+        "edited": "ndryshuar",
+        "save": "Ruaj",
+        "delete": "Fshi",
+        "confirmDelete": "Ta fshish këtë mesazh për të gjithë?"
       }
     },
     "voice": {
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "Në macOS, sistemi do të të kërkojë t'i japësh leje Launcher-it te cilësimet e aksesueshmërisë (Accessibility). Pa këtë leje, tasti punon vetëm në dritaren e Launcher-it.",
         "pushKeyNone": "Zgjidh një tast. Deri atëherë, mikrofoni nuk do të ndizet.",
         "keyWindowOnly": "Sistemi nuk e lejon Launcher-in të dallojë shtypjen e tastit në dritare të tjera, ndaj tasti punon vetëm këtu. Në macOS, jepi leje Launcher-it te System Settings → Privacy & Security → Accessibility.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "Rregullim automatik i volumit",
+        "autoGainHint": "Ngre lehtë zërin e ulët të mikrofonit dhe zbut britmat e papritura.",
+        "hotkeys": "Shkurtore tastiere",
+        "muteKey": "Fik mikrofonin",
+        "deafenKey": "Fik zërin",
+        "keyClear": "Hiq",
+        "hotkeysHint": "Shtypni tastin për ta ndezur ose fikur gjatë telefonatës, edhe kur jeni në lojë. Shtypja e tastit do të regjistrohet edhe në lojë."
       },
       "keys": {
         "left": "{key} (majtas)",
@@ -8425,7 +8589,8 @@
           "world": "Botë",
           "mod": "Mod",
           "resourcePack": "Paketë burimesh",
-          "skin": "Pamje"
+          "skin": "Pamje",
+          "shaderPack": "Paketë shader-ash"
         },
         "installPack": "Hap paketën e modeve në katalog",
         "packNotInCatalog": "Kjo paketë modesh nuk është në katalog dhe Launcher-i instalon vetëm paketa modesh nga katalogu.",
@@ -8442,7 +8607,39 @@
         "notOpened": "Launcher-i nuk mund ta hapë këtë lloj skedari.",
         "noSpace": "Nuk ka hapësirë të mjaftueshme në telefon për këtë skedar.",
         "tooLarge": "Skedari është tepër i madh për Launcher-in.",
-        "unreadable": "Skedari nuk mund të lexohej."
+        "unreadable": "Skedari nuk mund të lexohej.",
+        "addShaderPack": "Shto paketën e shader-ave"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "Dosja e lojës",
+          "mods": "Dosja e modeve",
+          "saves": "Dosja e botëve",
+          "resourcepacks": "Dosja e paketave të burimeve",
+          "shaderpacks": "Dosja e shader-ave",
+          "logs": "Dosja e regjistrave",
+          "screenshots": "Dosja e pamjeve të ekranit",
+          "config": "Dosja e cilësimeve",
+          "crashReports": "Dosja e raporteve të ndërprerjeve"
+        },
+        "intro": "Sistemi i telefonit nuk lejoi hapjen e drejtpërdrejtë të menaxherit të skedarëve të sistemit. Mund ta hapni këtë dosje manualisht përmes aplikacionit Skedarët ose ZArchiver — Launcher-i është tashmë i lidhur me hapësirën ruajtëse të sistemit Android.",
+        "pathLabel": "Shtegu në menaxherin e skedarëve",
+        "filesApp": "Skedarët",
+        "appName": "Fenek Launcher",
+        "step1": "Hapni aplikacionin Skedarët (ose ZArchiver).",
+        "step2": "Në menynë anësore, zgjidhni Fenek Launcher.",
+        "step3Root": "Hapni dosjen {target}.",
+        "step3Sub": "Hapni {target} → {subpath}.",
+        "addMod": "Shto skedar .jar nga telefoni",
+        "addingMod": "Po shtohet…",
+        "pickModTitle": "Zgjidhni një mod (.jar)",
+        "modAdded": "U shtua si {name}.",
+        "retry": "Provo sërish",
+        "retryFull": "Provo ta hapësh sërish",
+        "retrying": "Po hapet…",
+        "copyPath": "Kopjo shtegun",
+        "copied": "U kopjua",
+        "close": "Mbyll"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "Konsola e Launcher-it",
         "filterZip": "Arkiv ZIP",
         "filterModrinthPack": "Paketë modesh Modrinth",
-        "filterCurseforgePack": "Paketë modesh CurseForge"
+        "filterCurseforgePack": "Paketë modesh CurseForge",
+        "filterImportArchive": "Paketa modesh dhe arkiva ZIP"
       },
       "phoneEditor": {
         "done": "U krye",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "Fshirja e dosjes së vjetër të të dhënave",
     "Couldn’t save details of an interrupted operation.": "Nuk u ruajtën dot hollësitë e veprimit të ndërprerë.",
     "Couldn’t download {what} (HTTP {status}).": "Shkarkimi i {what} dështoi (HTTP {status}).",
-    "Drag in just one folder or one zip.": "Tërhiq këtu një dosje ose një skedar zip.",
     "The map stopped drawing.": "Vizatimi i hartës u ndal.",
     "Duplicating stopped.": "Dyfishimi u ndal.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Çdo parametër JVM duhet të fillojë me \"-\" dhe vlera të shkruhet pas \"=\": {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "Lista e skedarëve të transferimit nuk përputhet me atë që njoftoi dhoma.",
     "The world handoff size does not match its files.": "Madhësia e transferimit të botës nuk përputhet me madhësinë e skedarëve të saj.",
     "The world handoff was cancelled.": "Transferimi i botës u anulua.",
-    "This world handoff uses an unsupported format.": "Ky transferim i botës përdor një format të pambështetur."
+    "This world handoff uses an unsupported format.": "Ky transferim i botës përdor një format të pambështetur.",
+    "This file isn’t a Minecraft mod (.jar).": "Ky skedar nuk është mod Minecraft (.jar).",
+    "Drag in just one folder, zip or .mrpack.": "Tërhiqni vetëm një dosje, një skedar zip ose një skedar .mrpack.",
+    "Too many files selected.": "Janë zgjedhur tepër skedarë."
   }
 }

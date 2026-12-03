@@ -11,14 +11,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * The invite door's guests have no rights, whatever "Open to LAN" gave guests:
- * from 26.1 the integrated server answers a guest's rights itself, without asking whether
- * they are an operator. Its own Mixin config, fenekskins.guests.mixins.json, which only
- * 26.x's jars name: 1.21.11 shares this code but has no such method, and an operator is
- * all a guest can be there.
+ * from 26.3 the integrated server answers a guest's rights itself, without asking whether
+ * they are an operator. 26.1 and 26.2 leave it to the server, which asks
+ * {@code PlayerList.isOp} ({@link PlayerListMixin}), so there the hook is not put in. Its
+ * own Mixin config, fenekskins.guests.mixins.json, which only 26.x's jars name: 1.21.11
+ * shares this code but has no such method, and an operator is all a guest can be there.
  */
 @Mixin(IntegratedServer.class)
 abstract class IntegratedServerPermissionsMixin {
-    @Inject(method = "getProfilePermissions", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "getProfilePermissions", at = @At("RETURN"), cancellable = true, require = 0)
     private void fenekskins$permissions(NameAndId profile, CallbackInfoReturnable<LevelBasedPermissionSet> cir) {
         if (Invite.guest(profile.name())) {
             // ALL is level 0, what every player has.

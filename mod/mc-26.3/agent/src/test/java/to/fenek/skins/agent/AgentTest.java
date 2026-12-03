@@ -77,10 +77,20 @@ class AgentTest {
         assertEquals(List.of(HOOKS + ".published"), calls(hooked, "isPublished"));
         assertEquals(List.of(HOOKS + ".permissions"), calls(hooked, "getProfilePermissions"));
         ClassFile.of().verify(hooked).forEach(error -> { throw error; });
-        // Without both the class is left alone.
+        // 26.1 and 26.2: no rights of its own, so only publishing passes through the door.
+        byte[] older = Agent.integrated(ClassFile.of().build(ClassDesc.ofInternalName(Agent.INTEGRATED), cls -> cls
+                .withMethodBody("isPublished", MethodTypeDesc.ofDescriptor("()Z"), ClassFile.ACC_PUBLIC,
+                        code -> code.iconst_0().ireturn())));
+        assertEquals(List.of(HOOKS + ".published"), calls(older, "isPublished"));
+        ClassFile.of().verify(older).forEach(error -> { throw error; });
+        // Rights of its own that cannot be hooked: the class is left alone.
         assertNull(Agent.integrated(ClassFile.of().build(ClassDesc.ofInternalName(Agent.INTEGRATED), cls -> cls
                 .withMethodBody("isPublished", MethodTypeDesc.ofDescriptor("()Z"), ClassFile.ACC_PUBLIC,
-                        code -> code.iconst_0().ireturn()))));
+                        code -> code.iconst_0().ireturn())
+                .withMethodBody("getProfilePermissions", MethodTypeDesc.of(RIGHTS, NAME), ClassFile.ACC_PUBLIC,
+                        code -> code.aconst_null().athrow()))));
+        // Not publishing at all: left alone.
+        assertNull(Agent.integrated(ClassFile.of().build(ClassDesc.ofInternalName(Agent.INTEGRATED), cls -> { })));
 
         byte[] players = ClassFile.of().build(ClassDesc.ofInternalName(Agent.PLAYERS), cls -> cls
                 .withMethodBody("isOp", MethodTypeDesc.of(java.lang.constant.ConstantDescs.CD_boolean, NAME),
@@ -110,6 +120,52 @@ class AgentTest {
         assertEquals(List.of(), calls(hooked, "screen"));
         ClassFile.of().verify(hooked).forEach(error -> { throw error; });
         assertNull(Agent.screens(ClassFile.of().build(ClassDesc.ofInternalName(Agent.GUI), cls -> { })));
+        // Up to 26.1.2 the game sets screens itself.
+        byte[] game = Agent.screens(ClassFile.of().build(ClassDesc.ofInternalName(Agent.MINECRAFT), cls -> cls
+                .withMethodBody("setScreen", MethodTypeDesc.of(ClassDesc.ofDescriptor("V"), screen),
+                        ClassFile.ACC_PUBLIC, code -> code.return_())));
+        assertEquals(List.of(HOOKS + ".restart"), calls(game, "setScreen"));
+        ClassFile.of().verify(game).forEach(error -> { throw error; });
+    }
+
+    @Test
+    void everyPlayerRendererGetsTheGlowLayer() {
+        ClassDesc avatar = ClassDesc.ofInternalName(Agent.AVATAR);
+        byte[] renderer = ClassFile.of().build(avatar, cls -> cls
+                .withMethodBody("<init>", MethodTypeDesc.ofDescriptor("()V"), ClassFile.ACC_PUBLIC,
+                        code -> code.aload(0).invokespecial(ClassDesc.of("java.lang.Object"), "<init>",
+                                MethodTypeDesc.ofDescriptor("()V")).return_()));
+        byte[] hooked = Agent.glowLayer(renderer);
+        assertEquals(List.of("java/lang/Object.<init>", HOOKS + ".glowLayer", Agent.AVATAR + ".addLayer"),
+                calls(hooked, "<init>"));
+        ClassFile.of().verify(hooked).forEach(error -> { throw error; });
+    }
+
+    @Test
+    void theCapeIsDrawnThroughTheGlowHook() {
+        ClassDesc collector = ClassDesc.ofInternalName("net/minecraft/client/renderer/SubmitNodeCollector");
+        byte[] cape = ClassFile.of().build(ClassDesc.ofInternalName(Agent.CAPE), cls -> cls
+                .withMethodBody("submit", MethodTypeDesc.ofDescriptor("(L" + "net/minecraft/client/renderer/SubmitNodeCollector;)V"),
+                        ClassFile.ACC_PUBLIC, code -> code.aload(1).aconst_null().aconst_null().aconst_null().aconst_null()
+                                .iconst_0().iconst_0().iconst_0()
+                                .invokeinterface(collector, "submitModel", MethodTypeDesc.ofDescriptor(Agent.SUBMIT_MODEL))
+                                .return_()));
+        byte[] hooked = Agent.glowCape(cape);
+        assertEquals(List.of(HOOKS + ".cape"), calls(hooked, "submit"));
+        ClassFile.of().verify(hooked).forEach(error -> { throw error; });
+        // 26.1 and 26.2 draw it with a crumbling overlay after it.
+        byte[] older = ClassFile.of().build(ClassDesc.ofInternalName(Agent.CAPE), cls -> cls
+                .withMethodBody("submit", MethodTypeDesc.ofDescriptor("(L" + "net/minecraft/client/renderer/SubmitNodeCollector;)V"),
+                        ClassFile.ACC_PUBLIC, code -> code.aload(1).aconst_null().aconst_null().aconst_null().aconst_null()
+                                .iconst_0().iconst_0().iconst_0().aconst_null()
+                                .invokeinterface(collector, "submitModel",
+                                        MethodTypeDesc.ofDescriptor(Agent.SUBMIT_MODEL_CRUMBLING))
+                                .return_()));
+        byte[] hookedOlder = Agent.glowCape(older);
+        assertEquals(List.of(HOOKS + ".capeWithCrumbling"), calls(hookedOlder, "submit"));
+        ClassFile.of().verify(hookedOlder).forEach(error -> { throw error; });
+        // A cape layer drawn some other way is left as it is.
+        assertNull(Agent.glowCape(ClassFile.of().build(ClassDesc.ofInternalName(Agent.CAPE), cls -> { })));
     }
 
     @Test

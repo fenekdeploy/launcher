@@ -86,7 +86,8 @@ pub struct Failure {
     /// event, macOS' crash report; without paths.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub system: Option<String>,
-    /// Counted but not offered: the player could tell nothing (a restart).
+    /// Neither offered to the player nor counted as a launcher crash (OS restart,
+    /// normal Android background kill or APK update).
     #[serde(default)]
     pub quiet: bool,
     /// The Package run that built this launcher (stage 3): with `os` and `arch` it
@@ -632,6 +633,49 @@ pub fn build() -> Option<&'static str> {
         .filter(|b| (1..=20).contains(&b.len()) && b.bytes().all(|c| c.is_ascii_digit()))
 }
 
+/// Strips machine- and CI-specific prefixes from a Rust panic `Location::file()` and
+/// normalizes Windows backslashes so telemetry signatures keep `crate/src/file.rs:line`
+/// without leaking host paths or triggering path redaction (`panic:other`).
+fn normalize_panic_file(file: &str) -> String {
+    let norm = file.replace('\\', "/");
+    // Cargo registry crate: `.../.cargo/registry/src/<index-hash>/<crate-ver>/src/...`
+    if let Some((_, after)) = norm.split_once("/registry/src/")
+        && let Some((_, crate_rel)) = after.split_once('/')
+        && !crate_rel.is_empty()
+    {
+        return crate_rel.to_owned();
+    }
+    // Rust standard library: `/rustc/<hash>/library/...`
+    if let Some((_, after)) = norm.split_once("/rustc/")
+        && let Some((_, std_rel)) = after.split_once('/')
+        && !std_rel.is_empty()
+    {
+        return std_rel.to_owned();
+    }
+    // Workspace-local paths when built with absolute paths.
+    for marker in ["/src-tauri/", "/crates/"] {
+        if let Some((_, after)) = norm.split_once(marker)
+            && !after.is_empty()
+        {
+            return if marker == "/crates/" {
+                format!("crates/{after}")
+            } else {
+                after.to_owned()
+            };
+        }
+    }
+    // Any remaining absolute or home-relative path: keep only the last 3 segments.
+    if norm.starts_with(['/', '~']) || norm.contains(":/") {
+        let parts: Vec<&str> = norm
+            .split('/')
+            .filter(|s| !s.is_empty() && !s.ends_with(':'))
+            .collect();
+        let start = parts.len().saturating_sub(3);
+        return parts[start..].join("/");
+    }
+    norm
+}
+
 /// Records panics, then lets the default hook print them. Installed before
 /// anything else runs; it writes only once [`begin`] knows the folder.
 pub fn install_panic_hook() {
@@ -649,7 +693,7 @@ pub fn install_panic_hook() {
             let mut failure = Failure::new(FailureKind::Panic, &journal.version, message.clone());
             failure.place = info
                 .location()
-                .map(|l| format!("{}:{}", l.file(), l.line()));
+                .map(|l| format!("{}:{}", normalize_panic_file(l.file()), l.line()));
             failure.thread = std::thread::current().name().map(str::to_owned);
             failure.stack = Some(std::backtrace::Backtrace::force_capture().to_string());
             failure.frames = stack_frames::capture();
@@ -891,5 +935,42 @@ mod tests {
         mark_reported(dir.path(), &list[0].id).unwrap();
         assert!(failures(dir.path())[0].reported);
         assert_eq!(list[0].signature(), "frontend:error ");
+    }
+
+    #[test]
+    fn panic_locations_drop_host_prefixes_and_survive_signature_check() {
+        let cases = [
+            (
+                "/home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.5.1/src/webview/mod.rs",
+                "tauri-2.5.1/src/webview/mod.rs",
+            ),
+            (
+                "/rustc/1159e78c4747b02ef996e55082b704c09b970588/library/core/src/slice/mod.rs",
+                "library/core/src/slice/mod.rs",
+            ),
+            (
+                "/home/runner/_work/launcher/launcher/src-tauri/src/launch/phone.rs",
+                "src/launch/phone.rs",
+            ),
+            (
+                r"C:\Users\runner\work\launcher\crates\stack-frames\src\lib.rs",
+                "crates/stack-frames/src/lib.rs",
+            ),
+            (r"src\state\mod.rs", "src/state/mod.rs"),
+            (
+                "/Users/alice/dev/unknown-crate/src/foo.rs",
+                "unknown-crate/src/foo.rs",
+            ),
+        ];
+        for (raw, want) in cases {
+            let place = normalize_panic_file(raw);
+            assert_eq!(place, want, "raw={raw}");
+            let sig = format!("panic:{place}:42");
+            assert_eq!(
+                crate::stats::usage::crash_signature(&sig),
+                sig,
+                "signature must survive telemetry redaction: {sig}"
+            );
+        }
     }
 }

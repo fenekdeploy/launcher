@@ -274,6 +274,10 @@ mod tests {
                     phone_fail: Vec::new(),
                     pc_only: Vec::new(),
                     phone_risks: Vec::new(),
+                    native_targets: Vec::new(),
+                    incompatible_os: Vec::new(),
+                    native_compat: "ok",
+                    native_platforms: Vec::new(),
                 })
                 .collect())
         }

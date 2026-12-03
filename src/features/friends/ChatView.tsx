@@ -1,5 +1,5 @@
 import { LoadingGrid } from '../../components/Loading';
-import { Fragment, useEffect, useId, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { type MenuItem, MoreMenu } from '../../app/MoreMenu';
 import { usePhoneBack } from '../../app/useBackCloses';
 import { Button } from '../../components/Button';
@@ -9,7 +9,9 @@ import type { ChatMessage, ChatRoom, FriendsView } from '../../lib/contracts';
 import {
   friendsProblem,
   ipc,
+  onFriendsEdited,
   onFriendsMessage,
+  onFriendsReaction,
   onFriendsRemoved,
   onFriendsSuspect,
   onShotGot,
@@ -20,6 +22,9 @@ import { around } from '../downloads/operationText';
 import { rememberChat, rememberedChat } from './chatMemory';
 import { isoTime, messageTime } from './chatTime';
 import { Confirm } from '../../components/Confirm';
+import { EmojiPicker } from './EmojiPicker';
+import { EmoteGlyph } from './EmoteGlyph';
+import { applyReaction, isEmoteId, isJumboEmoji } from './emotes';
 import { focusLost, useRowFocus } from './focus';
 import styles from './Friends.module.css';
 import { type GameForInvites, InviteCard } from './InviteCard';
@@ -29,6 +34,7 @@ import { inviteBody, parseInvite } from './invite';
 import { hasLink } from './links';
 import { asksForSecret, givesSecret } from './secrets';
 import { PlayerHead, Presence, RoomAvatar } from './People';
+import { QuickReactionBar, ReactionBar } from './ReactionBar';
 import { Spinner } from './Spinner';
 import { WorldAskCard } from './WorldAskCard';
 import { WorldInviteCard } from './WorldInviteCard';
@@ -43,7 +49,7 @@ import { WorldOpenCard } from './WorldOpenCard';
 import { ShotCard } from './ShotCard';
 import { ShotPicker } from './ShotPicker';
 import { shotFacts, shotProblemText } from './shot';
-import { problemText, roomTitle, sanctionText } from './useFriends';
+import { isRoomMuted, problemText, replyPreviewText, roomTitle, sanctionText } from './useFriends';
 import {
   CallButton,
   CallLine,
@@ -62,6 +68,8 @@ const PAGE = 50;
 const MESSAGE_MAX = 2000;
 const NAME_MAX = 40;
 const REASON_MAX = 500;
+/** Authors can edit their own text messages within 15 minutes of sending. */
+const EDIT_WINDOW_SECONDS = 900;
 /** One-tap report reasons, in the words the moderators read, whatever the language. */
 const REPORT_SCAM = 'Мошенничество';
 const REPORT_HIJACKED = 'Аккаунт взломан';
@@ -136,6 +144,13 @@ export function ChatView({
   const [reported, setReported] = useState<Set<number>>(new Set());
   const [showMembers, setShowMembers] = useState(false);
   const [loadingEarlier, setLoadingEarlier] = useState(false);
+  const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
+  const [editing, setEditing] = useState<ChatMessage | null>(null);
+  const [deleting, setDeleting] = useState<number | null>(null);
+  const [muteOpen, setMuteOpen] = useState(false);
+  const [highlightedId, setHighlightedId] = useState<number | null>(null);
+  const highlightTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [nowSec, setNowSec] = useState(() => Math.floor(Date.now() / 1000));
   // What was unread when the chat opened stays marked while it is open.
   const [unreadAtOpen] = useState(room.unread);
   const divider = useRef<HTMLLIElement>(null);
@@ -155,9 +170,18 @@ export function ChatView({
   /** The first page came: the history shown is worth remembering. */
   const answered = useRef(false);
   const stick = useRef(true);
-  const hintId = useId();
   // The control in the chat that had the focus last.
   const lastFocus = useRef<Element | null>(null);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setNowSec(Math.floor(Date.now() / 1000));
+    }, 60_000);
+    return () => {
+      clearInterval(id);
+      if (highlightTimer.current !== null) clearTimeout(highlightTimer.current);
+    };
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -165,11 +189,36 @@ export function ChatView({
     const stop = onFriendsMessage((message) => {
       if (live && message.room === room.id) setMessages((current) => merge(current, [message]));
     });
-    // A moderator removed a message: it leaves the chat at once.
+    // A moderator or the author removed a message: it leaves the chat at once.
     const stopRemoved = onFriendsRemoved((removed) => {
       if (live && removed.room === room.id) {
-        setMessages((current) => current.filter((m) => m.id !== removed.message));
+        setMessages((current) =>
+          current
+            .filter((m) => m.id !== removed.message)
+            .map((m) => (m.replyTo === removed.message ? { ...m, reply: null } : m)),
+        );
+        setReplyTo((cur) => (cur?.id === removed.message ? null : cur));
+        setEditing((cur) => (cur?.id === removed.message ? null : cur));
+        setDeleting((cur) => (cur === removed.message ? null : cur));
       }
+    });
+    // The author edited a message within the 15-minute window.
+    const stopEdited = onFriendsEdited((edited) => {
+      if (!live || edited.room !== room.id) return;
+      setMessages((current) =>
+        current.map((m) =>
+          m.id === edited.message
+            ? {
+                ...m,
+                body: edited.body,
+                editedAt: edited.editedAt,
+                ...(edited.deviceCode !== undefined ? { deviceCode: edited.deviceCode } : {}),
+              }
+            : m.replyTo === edited.message && m.reply != null
+              ? { ...m, reply: { ...m.reply, body: edited.body } }
+              : m,
+        ),
+      );
     });
     // The friends service saw its sender spread one site to many rooms.
     const stopSuspect = onFriendsSuspect((suspect) => {
@@ -213,12 +262,33 @@ export function ChatView({
         ),
       );
     });
+    // Live reactions added or removed by any member in this room.
+    const stopReaction = onFriendsReaction((reaction) => {
+      if (!live || reaction.room !== room.id) return;
+      setMessages((current) =>
+        current.map((m) =>
+          m.id === reaction.message
+            ? {
+                ...m,
+                reactions: applyReaction(
+                  m.reactions,
+                  reaction.emoji,
+                  reaction.account,
+                  reaction.added,
+                ),
+              }
+            : m,
+        ),
+      );
+    });
     return () => {
       live = false;
       stop();
       stopRemoved();
+      stopEdited();
       stopSuspect();
       stopShotGot();
+      stopReaction();
     };
   }, [room.id]);
 
@@ -461,6 +531,70 @@ export function ChatView({
     }
   };
 
+  const muted = isRoomMuted(room, nowSec);
+
+  const setRoomMute = async (until: number) => {
+    setMuteOpen(false);
+    await run(() => ipc.friendsSetRoomMute(room.id, until));
+  };
+
+  const jumpToMessage = (id: number) => {
+    const el = list.current?.querySelector<HTMLElement>(`[data-msg-id="${String(id)}"]`);
+    if (el == null) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setHighlightedId(id);
+    if (highlightTimer.current !== null) clearTimeout(highlightTimer.current);
+    highlightTimer.current = setTimeout(() => {
+      setHighlightedId((cur) => (cur === id ? null : cur));
+    }, 1400);
+  };
+
+  const startReply = (message: ChatMessage) => {
+    setEditing(null);
+    setDeleting(null);
+    setReplyTo(message);
+    requestAnimationFrame(() => {
+      box.current?.focus();
+    });
+  };
+
+  const startEdit = (message: ChatMessage) => {
+    setReplyTo(null);
+    setDeleting(null);
+    setEditing(message);
+    setDraft(message.body);
+    setSecretAsk(false);
+    requestAnimationFrame(() => {
+      const el = box.current;
+      if (el === null) return;
+      el.focus();
+      el.setSelectionRange(message.body.length, message.body.length);
+    });
+  };
+
+  const cancelComposerMode = () => {
+    if (editing !== null) {
+      setEditing(null);
+      setDraft('');
+    }
+    setReplyTo(null);
+    setSecretAsk(false);
+  };
+
+  const confirmDelete = async (id: number) => {
+    const ok = await run(() => ipc.friendsDelete(id));
+    if (ok) {
+      setMessages((current) =>
+        current
+          .filter((m) => m.id !== id)
+          .map((m) => (m.replyTo === id ? { ...m, reply: null } : m)),
+      );
+      setDeleting(null);
+      setReplyTo((cur) => (cur?.id === id ? null : cur));
+      setEditing((cur) => (cur?.id === id ? null : cur));
+    }
+  };
+
   const send = async (anyway = false) => {
     const body = draft.trim();
     if (body.length === 0 || sending) return;
@@ -470,13 +604,97 @@ export function ChatView({
       return;
     }
     setSecretAsk(false);
+    if (editing !== null) {
+      if (body === editing.body) {
+        setEditing(null);
+        setDraft('');
+        return;
+      }
+      setSending(true);
+      const targetId = editing.id;
+      const ok = await run(async () => {
+        const updated = await ipc.friendsEdit(targetId, body);
+        setMessages((current) =>
+          current.map((m) =>
+            m.id === updated.id
+              ? { ...m, ...updated }
+              : m.replyTo === updated.id && m.reply != null
+                ? { ...m, reply: { ...m.reply, body: updated.body } }
+                : m,
+          ),
+        );
+      });
+      if (ok) {
+        setEditing(null);
+        setDraft('');
+      }
+      setSending(false);
+      return;
+    }
     setSending(true);
+    const parentId = replyTo?.id;
     const ok = await run(async () => {
-      const message = await ipc.friendsSend(room.id, body);
+      const message = await ipc.friendsSend(room.id, body, parentId);
       setMessages((current) => merge(current, [message]));
     });
-    if (ok) setDraft('');
+    if (ok) {
+      setDraft('');
+      setReplyTo(null);
+    }
     setSending(false);
+  };
+
+  const toggleReaction = async (messageId: number, emoji: string) => {
+    if (!canWrite || me === null) return;
+    const target = messages.find((m) => m.id === messageId);
+    const already =
+      target?.reactions?.some((g) => g.emoji === emoji && g.users.includes(me.id)) === true;
+    const optimisticAdded = !already;
+    setMessages((current) =>
+      current.map((m) =>
+        m.id === messageId
+          ? { ...m, reactions: applyReaction(m.reactions, emoji, me.id, optimisticAdded) }
+          : m,
+      ),
+    );
+    const ok = await run(() => ipc.friendsReact(messageId, emoji));
+    if (!ok) {
+      setMessages((current) =>
+        current.map((m) =>
+          m.id === messageId
+            ? { ...m, reactions: applyReaction(m.reactions, emoji, me.id, already) }
+            : m,
+        ),
+      );
+    }
+  };
+
+  const sendEmote = async (emoteId: string) => {
+    if (!canWrite || sending) return;
+    setSending(true);
+    await run(async () => {
+      const message = await ipc.friendsSendEmote(room.id, emoteId);
+      setMessages((current) => merge(current, [message]));
+    });
+    setSending(false);
+  };
+
+  const insertEmoji = (emoji: string) => {
+    const el = box.current;
+    if (el === null) {
+      setDraft((current) => (current + emoji).slice(0, MESSAGE_MAX));
+      return;
+    }
+    const start = el.selectionStart;
+    const end = el.selectionEnd;
+    const next = (draft.slice(0, start) + emoji + draft.slice(end)).slice(0, MESSAGE_MAX);
+    setDraft(next);
+    setSecretAsk(false);
+    const caret = Math.min(start + emoji.length, next.length);
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(caret, caret);
+    });
   };
 
   const ask = (what: Asking) => {
@@ -516,6 +734,15 @@ export function ChatView({
       },
     });
   }
+  entries.push({
+    kind: 'item',
+    key: 'mute',
+    label: muted ? t.actions.unmuteRoom : t.actions.muteRoom,
+    onSelect: () => {
+      if (muted) void setRoomMute(0);
+      else setMuteOpen(true);
+    },
+  });
   if (isGroup && me !== null) {
     entries.push({
       kind: 'item',
@@ -570,6 +797,15 @@ export function ChatView({
         <h3 className={styles.chatTitle} dir="auto">
           {title}
         </h3>
+        {muted && (
+          <span
+            className={styles.mutedBell}
+            title={t.actions.roomMuted}
+            aria-label={t.actions.roomMuted}
+          >
+            <Icon name="bellOff" size={14} />
+          </span>
+        )}
         {friend !== undefined && <Presence person={friend} />}
         {isGroup && (
           <button
@@ -601,6 +837,52 @@ export function ChatView({
           </div>
         )}
       </div>
+
+      {muteOpen && (
+        <div
+          className={styles.muteBar}
+          role="region"
+          aria-label={t.actions.mutePrompt}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              event.preventDefault();
+              event.stopPropagation();
+              setMuteOpen(false);
+            }
+          }}
+        >
+          <span className={styles.mutePrompt}>
+            <Icon name="bellOff" size={14} />
+            <span>{t.actions.mutePrompt}</span>
+          </span>
+          <div className={styles.muteChoices}>
+            <Button
+              size="small"
+              onClick={() => void setRoomMute(Math.floor(Date.now() / 1000) + 3600)}
+            >
+              {t.actions.mute1h}
+            </Button>
+            <Button
+              size="small"
+              onClick={() => void setRoomMute(Math.floor(Date.now() / 1000) + 8 * 3600)}
+            >
+              {t.actions.mute8h}
+            </Button>
+            <Button size="small" onClick={() => void setRoomMute(-1)}>
+              {t.actions.muteForever}
+            </Button>
+            <Button
+              size="small"
+              variant="ghost"
+              onClick={() => {
+                setMuteOpen(false);
+              }}
+            >
+              {t.cancel}
+            </Button>
+          </div>
+        </div>
+      )}
 
       {showStrip && (
         <CallStrip call={call} state={voice.state} me={me} other={other} heads={heads} />
@@ -830,9 +1112,42 @@ export function ChatView({
           const sharedFolder = folderShares.get(message.id);
           const isShot = message.kind === 'shot';
           const isPack = message.kind === 'pack';
+          const isEmote = message.kind === 'emote';
           const packCode = isPack ? packCodeOf(message) : null;
           const shot = isShot ? shotFacts(message) : null;
           const sender = nick(message.sender);
+          const isPlainText =
+            message.kind === undefined &&
+            shared === undefined &&
+            sharedProject === undefined &&
+            sharedFolder === undefined &&
+            invite === undefined &&
+            worldCode === undefined &&
+            worldOpen === undefined &&
+            worldAsk === undefined;
+          const canEdit = mine && isPlainText && nowSec - message.created <= EDIT_WINDOW_SECONDS;
+          const replyQuoteNode =
+            message.replyTo !== undefined ? (
+              <button
+                type="button"
+                className={styles.replyQuote}
+                disabled={message.reply == null}
+                onClick={() => {
+                  if (message.reply != null) jumpToMessage(message.reply.id);
+                }}
+              >
+                {message.reply != null ? (
+                  <>
+                    <span className={styles.replyQuoteAuthor}>{nick(message.reply.sender)}</span>
+                    <span className={styles.replyQuoteBody} dir="auto">
+                      {replyPreviewText(message.reply)}
+                    </span>
+                  </>
+                ) : (
+                  <span className={styles.replyQuoteBody}>{t.actions.replyDeleted}</span>
+                )}
+              </button>
+            ) : null;
           // Only the time is a <time>; the words around it are the language's.
           const [before, after] = around((value) => t.messageMeta({ nick: sender, time: value }));
           return (
@@ -842,93 +1157,192 @@ export function ChatView({
                   <span>{t.newMessages}</span>
                 </li>
               )}
-              <li className={styles.message} data-mine={mine ? 'true' : undefined}>
+              <li
+                className={styles.message}
+                data-mine={mine ? 'true' : undefined}
+                data-msg-id={message.id}
+                data-highlight={highlightedId === message.id ? 'true' : undefined}
+              >
                 <p className={styles.meta}>
                   {before}
                   <time dateTime={isoTime(message.created)}>{messageTime(message.created)}</time>
                   {after}
+                  {(message.editedAt ?? 0) > 0 && (
+                    <span className={styles.editedMark}>· {t.actions.edited}</span>
+                  )}
                 </p>
-                {isShot ? (
-                  shot === null ? (
-                    <p className={styles.muted}>{t.shot.problems.invalid}</p>
-                  ) : (
-                    <ShotCard
-                      message={message}
-                      facts={shot}
+                <div
+                  className={styles.bubbleWrap}
+                  onDoubleClick={() => {
+                    if (canWrite) void toggleReaction(message.id, '❤️');
+                  }}
+                >
+                  {canWrite && (
+                    <QuickReactionBar
+                      onReact={(emoji) => {
+                        void toggleReaction(message.id, emoji);
+                      }}
+                      onReply={() => {
+                        startReply(message);
+                      }}
+                      onEdit={
+                        canEdit
+                          ? () => {
+                              startEdit(message);
+                            }
+                          : undefined
+                      }
+                      onDelete={
+                        mine
+                          ? () => {
+                              setDeleting(message.id);
+                            }
+                          : undefined
+                      }
+                    />
+                  )}
+                  {isShot ? (
+                    shot === null ? (
+                      <p className={styles.muted}>{t.shot.problems.invalid}</p>
+                    ) : (
+                      <ShotCard
+                        message={message}
+                        facts={shot}
+                        mine={mine}
+                        from={sender}
+                        peer={
+                          other === undefined
+                            ? null
+                            : {
+                                nick: other.nick,
+                                online: friend?.online === true,
+                              }
+                        }
+                        others={Math.max(1, room.members.length - 1)}
+                      />
+                    )
+                  ) : isPack ? (
+                    packCode === null ? (
+                      <p className={styles.muted}>{t.pack.invalid}</p>
+                    ) : (
+                      <PackShareCard
+                        code={packCode}
+                        mine={mine}
+                        from={sender}
+                        onOpen={game.openShare}
+                      />
+                    )
+                  ) : isEmote && isEmoteId(message.body) ? (
+                    <div className={styles.bubbleWithReply}>
+                      {replyQuoteNode}
+                      <div className={styles.emoteSticker}>
+                        <EmoteGlyph value={message.body} size={64} decorative={false} />
+                      </div>
+                    </div>
+                  ) : shared !== undefined ? (
+                    <ServerShareCard server={shared} mine={mine} game={game} from={sender} />
+                  ) : sharedProject !== undefined ? (
+                    <ProjectShareCard
+                      project={sharedProject}
                       mine={mine}
                       from={sender}
-                      peer={
-                        other === undefined
-                          ? null
-                          : {
-                              nick: other.nick,
-                              online: friend?.online === true,
-                            }
-                      }
-                      others={Math.max(1, room.members.length - 1)}
+                      onOpen={game.openProject}
                     />
-                  )
-                ) : isPack ? (
-                  packCode === null ? (
-                    <p className={styles.muted}>{t.pack.invalid}</p>
-                  ) : (
-                    <PackShareCard
-                      code={packCode}
+                  ) : sharedFolder !== undefined ? (
+                    <FolderShareCard
+                      code={sharedFolder}
                       mine={mine}
                       from={sender}
                       onOpen={game.openShare}
                     />
-                  )
-                ) : shared !== undefined ? (
-                  <ServerShareCard server={shared} mine={mine} game={game} from={sender} />
-                ) : sharedProject !== undefined ? (
-                  <ProjectShareCard
-                    project={sharedProject}
-                    mine={mine}
-                    from={sender}
-                    onOpen={game.openProject}
-                  />
-                ) : sharedFolder !== undefined ? (
-                  <FolderShareCard
-                    code={sharedFolder}
-                    mine={mine}
-                    from={sender}
-                    onOpen={game.openShare}
-                  />
-                ) : invite !== undefined ? (
-                  <InviteCard invite={invite} mine={mine} game={game} from={sender} />
-                ) : worldCode !== undefined ? (
-                  <WorldInviteCard
-                    code={worldCode}
-                    from={sender}
-                    mine={mine}
-                    onOpen={game.openWorld}
-                  />
-                ) : worldOpen !== undefined ? (
-                  <WorldOpenCard
-                    room={worldOpen}
-                    from={sender}
-                    mine={mine}
-                    onOpen={game.openWorld}
-                  />
-                ) : worldAsk !== undefined ? (
-                  <WorldAskCard
-                    message={message}
-                    name={worldAsk}
-                    from={sender}
-                    mine={mine}
-                    onSent={(invite) => {
-                      setMessages((current) => merge(current, [invite]));
+                  ) : invite !== undefined ? (
+                    <InviteCard invite={invite} mine={mine} game={game} from={sender} />
+                  ) : worldCode !== undefined ? (
+                    <WorldInviteCard
+                      code={worldCode}
+                      from={sender}
+                      mine={mine}
+                      onOpen={game.openWorld}
+                    />
+                  ) : worldOpen !== undefined ? (
+                    <WorldOpenCard
+                      room={worldOpen}
+                      from={sender}
+                      mine={mine}
+                      onOpen={game.openWorld}
+                    />
+                  ) : worldAsk !== undefined ? (
+                    <WorldAskCard
+                      message={message}
+                      name={worldAsk}
+                      from={sender}
+                      mine={mine}
+                      onSent={(invite) => {
+                        setMessages((current) => merge(current, [invite]));
+                      }}
+                    />
+                  ) : isJumboEmoji(message.body) && replyQuoteNode === null ? (
+                    <p className={styles.bubbleJumbo} dir="auto">
+                      {message.body}
+                    </p>
+                  ) : replyQuoteNode !== null ? (
+                    <div className={[styles.bubble, styles.bubbleWithReply].join(' ')}>
+                      {replyQuoteNode}
+                      <span dir="auto">{message.body}</span>
+                    </div>
+                  ) : (
+                    <p className={styles.bubble} dir="auto">
+                      {message.body}
+                    </p>
+                  )}
+                </div>
+                {message.reactions !== undefined && message.reactions.length > 0 && (
+                  <ReactionBar
+                    reactions={message.reactions}
+                    meId={me?.id}
+                    canReact={canWrite}
+                    nickOf={nick}
+                    onReact={(emoji) => {
+                      void toggleReaction(message.id, emoji);
                     }}
                   />
-                ) : (
-                  <p className={styles.bubble} dir="auto">
-                    {message.body}
-                  </p>
+                )}
+                {mine && deleting === message.id && (
+                  <div
+                    className={styles.deleteAsk}
+                    role="alertdialog"
+                    aria-label={t.actions.confirmDelete}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Escape') {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        setDeleting(null);
+                      }
+                    }}
+                  >
+                    <span>{t.actions.confirmDelete}</span>
+                    <Button
+                      size="small"
+                      variant="danger"
+                      onClick={() => void confirmDelete(message.id)}
+                    >
+                      {t.actions.delete}
+                    </Button>
+                    <Button
+                      size="small"
+                      variant="ghost"
+                      onClick={() => {
+                        setDeleting(null);
+                      }}
+                    >
+                      {t.cancel}
+                    </Button>
+                  </div>
                 )}
                 {!mine &&
                   !isShot &&
                   !isPack &&
+                  !isEmote &&
                   shared === undefined &&
                   sharedProject === undefined &&
                   invite === undefined &&
@@ -1088,6 +1502,34 @@ export function ChatView({
             });
           }}
         >
+          {(editing ?? replyTo) !== null && (
+            <div className={styles.composerBanner}>
+              <Icon
+                name={editing !== null ? 'edit' : 'reply'}
+                size={15}
+                className={styles.composerBannerIcon}
+              />
+              <div className={styles.composerBannerText}>
+                <span className={styles.composerBannerTitle}>
+                  {editing !== null
+                    ? t.actions.editing
+                    : t.actions.replyingTo({ nick: nick((replyTo ?? editing)?.sender ?? '') })}
+                </span>
+                <span className={styles.composerBannerBody} dir="auto">
+                  {replyPreviewText(editing ?? replyTo ?? { body: '' })}
+                </span>
+              </div>
+              <button
+                type="button"
+                className={styles.composerBannerClose}
+                aria-label={t.cancel}
+                title={t.cancel}
+                onClick={cancelComposerMode}
+              >
+                <Icon name="x" size={14} />
+              </button>
+            </div>
+          )}
           <div className={styles.composerRow}>
             <ShotPicker
               room={room.id}
@@ -1095,11 +1537,17 @@ export function ChatView({
                 setMessages((current) => merge(current, [message]));
               }}
             />
+            <EmojiPicker
+              sending={sending}
+              onInsertEmoji={insertEmoji}
+              onSendSticker={(emoteId) => {
+                void sendEmote(emoteId);
+              }}
+            />
             <textarea
               ref={box}
               className={[forms.input, styles.draft].join(' ')}
               aria-label={t.write}
-              aria-describedby={hintId}
               placeholder={t.write}
               rows={1}
               dir="auto"
@@ -1110,6 +1558,12 @@ export function ChatView({
                 setSecretAsk(false);
               }}
               onKeyDown={(event) => {
+                if (event.key === 'Escape' && (replyTo !== null || editing !== null)) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  cancelComposerMode();
+                  return;
+                }
                 if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                   event.preventDefault();
                   void send();
@@ -1120,12 +1574,16 @@ export function ChatView({
               type="submit"
               variant="primary"
               className={styles.send}
-              aria-label={t.send}
-              title={t.send}
+              aria-label={editing !== null ? t.actions.save : t.send}
+              title={editing !== null ? t.actions.save : t.send}
               // Never disabled: the focus stays on it while the message goes.
               aria-disabled={sending || draft.trim().length === 0 || undefined}
             >
-              <Icon name="send" size={18} className={styles.mirror} />
+              <Icon
+                name={editing !== null ? 'check' : 'send'}
+                size={18}
+                className={editing !== null ? undefined : styles.mirror}
+              />
             </Button>
           </div>
           {secretAsk && (
@@ -1151,9 +1609,6 @@ export function ChatView({
               </span>
             </div>
           )}
-          <p id={hintId} className={styles.hint}>
-            {t.sendHint}
-          </p>
         </form>
       )}
     </div>

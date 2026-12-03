@@ -538,7 +538,9 @@
           "friends": "Tsy mandeha ny namana sy ny resaka. Avy aty aminay ny olana, fa tsy avy aminao",
           "worlds": "Tsy mandeha ny Tontolo miaraka amin'ny namana. Avy aty aminay ny olana, fa tsy avy aminao",
           "mods": "Tsy mandeha ny lisitry ny Mod. Avy aty aminay ny olana, fa tsy avy aminao",
-          "skins": "Tsy mandeha ny Skin. Avy aty aminay ny olana, fa tsy avy aminao"
+          "skins": "Tsy mandeha ny Skin. Avy aty aminay ny olana, fa tsy avy aminao",
+          "oauth": "Tsy mandeha izao ny fidirana amin'ny Kaonty Fenek. Avy aty aminay ny olana, fa tsy avy aminao",
+          "updates": "Tsy mandeha ny fanavaozana ny Launcher sy ny Serveur solony ho an'ny fampidinana. Avy aty aminay ny olana, fa tsy avy aminao"
         },
         "meaning": {
           "microsoft": "Tsy afaka miditra na manova Skin ianao aloha.",
@@ -547,7 +549,9 @@
           "friends": "Mbola mandeha ny sisa rehetra ao amin'ny Launcher.",
           "worlds": "Mbola mandeha ny filalaovana irery.",
           "mods": "Mbola mandeha ny Mod efa napetrakao.",
-          "skins": "Mandeha ny lalao; hiseho aoriana ny Skin."
+          "skins": "Mandeha ny lalao; hiseho aoriana ny Skin.",
+          "oauth": "Tsy afaka miditra amin'ny Kaonty Fenek ianao aloha. Mbola azo alefa ny lalao efa napetraka.",
+          "updates": "Tsy misy aloha ny fanavaozana sy ny fampidinana avy amin'ny Serveur solonay. Mbola mandeha ny lalao efa napetraka."
         },
         "name": {
           "microsoft": "Fidirana Microsoft",
@@ -556,7 +560,9 @@
           "friends": "Namana sy resaka",
           "worlds": "Tontolo miaraka amin'ny namana",
           "mods": "Lisitry ny Mod",
-          "skins": "Skin"
+          "skins": "Skin",
+          "oauth": "Kaonty Fenek",
+          "updates": "Fanavaozana sy Serveur solony"
         },
         "severalTitle": "Misy tolotra maromaro tsy mandeha izao",
         "severalLine": "Tsy avy aminao ny olana: mahita izany koa ny Serveur anay.",
@@ -1779,7 +1785,17 @@
             "bad": "Tsy Skin ity. Mila sary efamira mirefy 64, 128 na 256 piksely ny sakany, na sary toy izany mifanesy tsy mihoatra ny 32."
           },
           "zoom": "Zòma",
-          "more": "Fanampiny"
+          "more": "Fanampiny",
+          "paint": "Holokoina",
+          "glow": {
+            "title": "Famirapiratana",
+            "level": "Hamafin'ny hazavana",
+            "levelN": "Hamafin'ny hazavana {n}",
+            "hint": "Hita ao anaty haizina ny piksely mamirapiratra, toy ny mason'ny hala. Ny pensilihazo no mamaritra ny hamafin'ny hazavan'ny piksely, manomboka amin'ny 1 ka hatramin'ny 15, ary ny gaoma no mamono azy. Tsy miova ny lokon'ilay piksely. Ny mpilalao manana ny Mod an'ny Launcher no mahita ilay famirapiratana. Ny mpilalao aseho eto kosa dia mampiseho ny Skin amin'ny alina.",
+            "count": "{n, plural, one {Piksely # no mamirapiratra} other {Piksely # no mamirapiratra}}",
+            "none": "Mbola tsy misy mamirapiratra.",
+            "clear": "Vonoy daholo"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2376,7 +2392,10 @@
           "waiting": "miandry halefa",
           "hereOnly": "eto amin'ity fitaovana ity ihany",
           "copy": "kopia avy amin'ny {device}",
-          "copyElsewhere": "kopia avy amin'ny fitaovana hafa"
+          "copyElsewhere": "kopia avy amin'ny fitaovana hafa",
+          "open": "misokatra ao amin'ny {device}",
+          "openElsewhere": "misokatra amin'ny fitaovana hafa",
+          "openNotice": "Misy Tontolo iray amin'ireto misokatra amin'ny fitaovana hafa izao. Raha sokafanao eto koa io, dia samy hotehirizina ireo dika roa."
         },
         "syncOff": "Eto amin'ity fitaovana ity ihany no hijanona ny «{name}». Mbola ao ihany ny kopiany ao amin'ny rahona.",
         "syncOn": "Ampifanarahana indray ny «{name}»."
@@ -2389,7 +2408,14 @@
         "resourcepacks": "Lahatahiry Resource pack",
         "shaderpacks": "Lahatahiry Shader",
         "logs": "Lahatahiry tatitra"
-      }
+      },
+      "phoneRenderer": "Mpandrafitra sary OpenGL",
+      "phoneRendererAuto": "Ho azy",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "Ny safidy Ho azy dia mampiasa MobileGlues ho an'ny 1.17 no ho miakatra, ary GL4ES ho an'ny Modpack 1.16 no ho midina. Ovay raha misy lesoka amin'ny sary asehon'ny lalao na Mod ihany.",
+      "phoneRendererWarnGl4es": "OpenGL 2.1 ihany no tohanan'ny GL4ES — mila MobileGlues (na Ho azy) matetika ny Minecraft 1.17 no ho miakatra.",
+      "phoneRendererWarnMobileglues": "Tsy manohana ny fiasa raikitra ao amin'ny OpenGL 2.1 ny MobileGlues — mety tsy hisy sary hiseho amin'ny Minecraft 1.16 no ho midina; ampiasao GL4ES (na Ho azy)."
     },
     "memory": {
       "recommended": "Atolotra: {mib, number, ::group-off} MiB ho an'ny {reason}.",
@@ -2808,6 +2834,21 @@
         "title": "Misy mod tsy mifanaraka amin'ny Android",
         "cause": "Nanandrana nampiditra biblioteka ho an'ny solosaina Linux ({module}, mila {library}) ny {modId, select, none {mod iray} other {mod {modId}}}, nefa tsy misy ao amin'ny Android io biblioteka io.",
         "fix": "Atsaharo na esory io mod io — ny mpamorona azy ihany no afaka manao azy hiasa amin'ny Android."
+      },
+      "phoneModAlign": {
+        "title": "Mod tsy mifanaraka amin'ny fitaovana Android 16 KB",
+        "cause": "{modId, select, none {Misy mod} other {Ny mod {modId}}} mampiasa tahirim-kaody ({module}) namboarina tamin'ny fampifanarahana 4 KB, ka tsy azon'ny fitaovana Android 15+ manana pejy fitadidiana 16 KB ampidirina.",
+        "fix": "Atsaharo na esory io mod io, na manandrama dika vaovao kokoa mifanaraka amin'ny Android 15+."
+      },
+      "macModArch": {
+        "title": "Natao ho an'ny processeur Mac hafa ny Mod",
+        "cause": "Nanandrana nampiditra tranomboky ({module}) natao ho an'ny {have} {modId, select, none {ny Mod iray} other {ny Mod {modId}}}, nefa {need} no ilain'ity Mac ity.",
+        "fix": "Atsaharo ity Mod ity, na mitadiava dika natao ho an'ny processeur an'ny Mac-nao."
+      },
+      "platformModNative": {
+        "title": "Tsy mifanaraka amin’ity rafitra ity ny tranomboky nativan’ny Mod",
+        "fix": "Atsaharo na esory io Mod io, na mifidiana dika natao ho an’ny rafitra ampiasainareo.",
+        "cause": "Nanandrana nampiditra tranomboky nativa ({module}) tsy mifanaraka amin’ny rafitra fiasana na processeur ampiasainareo {modId, select, none {ny Mod iray} other {ny Mod {modId}}}."
       }
     },
     "reports": {
@@ -4378,7 +4419,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux amin'ny solosaina"
+          "linux": "Linux amin'ny solosaina",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "Tahirim-kaody ho an'ny solosaina ihany no ao amin'ity dika ity, ka tsy handeha amin'ity finday ity izy.",
         "graphicsPhone": "{pc}, amin'ny finday {phone}",
@@ -4415,7 +4466,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "mpandrafitra sary Vulkan",
           "desktop_gui": "varavarankely natao ho an'ny solosaina"
-        }
+        },
+        "platformFact": "Rafitra",
+        "otherPlatform": "Rafitra hafa",
+        "otherPlatformFact": "Mety tsy handeha eto: ho an'ny {platforms} ihany ireo tranomboky natif ao anatiny.",
+        "otherPlatformHere": "Ho an'ny {platforms} ihany ireo tranomboky natif ao amin'ity dika ity, ka mety tsy handeha amin'ity solosaina ity izy. Mbola afaka manandrana mametraka azy ianao na misafidy dika hafa.",
+        "osIncompatible": "Tsy ho an'ity rafitra ity",
+        "osIncompatibleFact": "Voamarika fa tsy mifanaraka amin'ny rafitra fiasanao.",
+        "osIncompatibleHere": "Voamarika fa tsy mifanaraka amin'ny rafitra fiasanao ity Mod ity, ka mety tsy handeha eto."
       },
       "add": {
         "title": "Ampio {title} ao amin'ny {name}",
@@ -4477,7 +4535,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "Ho an'ny {platforms} ihany ny tranomboky ao amin'ny {title}, ka tsy handeha amin'ny finday io Mod io."
+        "pcOnly": "Ho an'ny {platforms} ihany ny tranomboky ao amin'ny {title}, ka tsy handeha amin'ny finday io Mod io.",
+        "otherPlatform": "Ho an'ny {platforms} ihany ny tranomboky ao amin'ny {title}, ka mety tsy handeha amin'ity solosaina ity io Mod io."
       },
       "launchCheck": {
         "title": "Mety tsy hisokatra ny lalao",
@@ -4505,17 +4564,17 @@
         "stepChoose": "Hisafidy",
         "stepReview": "Hanamarina",
         "stepCopy": "Handika",
-        "dropHere": "Tariho eto ny lahatahiry na zip",
+        "dropHere": "Tariho eto ny lahatahiry, zip na .mrpack",
         "dropOr": "na",
         "dropRelease": "Alefaso hijerena ny ao anatiny",
-        "dropOne": "Lahatahiry iray na zip iray ihany",
+        "dropOne": "Lahatahiry iray, zip iray na .mrpack iray ihany",
         "fits": "Azo ampiasaina:",
         "gameFolder": "Lahatahirin'ny lalao/mods",
         "fitsMore": "{count} hafa",
         "untouched": "Tsy ovaina ny rakitra niaviana: adika ao anaty Dika lalao vaovao ny zava-drehetra.",
-        "pickZip": "Hisafidy zip…",
+        "pickZip": "Hisafidy zip na .mrpack…",
         "pickFolder": "Hisafidy lahatahiry…",
-        "pickZipTitle": "Safidio ny Dika lalao naondrana (zip)",
+        "pickZipTitle": "Safidio ny Dika lalao naondrana (zip na .mrpack)",
         "pickFolderTitle": "Safidio ny lahatahirin'ny Dika lalao na ny misy Mod",
         "reading": "Manamarina ny ao anatiny…",
         "formats": {
@@ -4534,7 +4593,8 @@
           "badlion": "Lahatahirin'ny lalao Badlion Client",
           "zalith": "Modpack Zalith Launcher",
           "fcl": "Modpack Fold Craft Launcher",
-          "folder": "Lahatahiry misy Mod"
+          "folder": "Lahatahiry misy Mod",
+          "mrpack": "Modpack Modrinth (.mrpack)"
         },
         "mods": "{count, plural, one {Mod #} other {Mod #}}",
         "files": "{count, plural, one {Rakitra #} other {Rakitra #}}",
@@ -4646,7 +4706,8 @@
           "free": "{need} no ilaina, {free} no malalaka amin'ny finday",
           "short": "Tsy ampy ho an'ny Modpack rehetra ny toerana, ka ireo antonona ihany no nasiana marika.",
           "zone": "Hisafidy lahatahiry na zip"
-        }
+        },
+        "downloading": "Mampidina Mod"
       },
       "pack": {
         "install": "Hametraka",
@@ -4882,7 +4943,57 @@
         "publishGraphicsSmooth": "Milamina indrindra",
         "publishGraphicsHint": "Afaka manova an'io ny mpilalao. Hampiasa OpenGL ny Launcher raha tsy mandeha ny Vulkan.",
         "packGraphics": "Sary: {pc}",
-        "packGraphicsPhone": "Sary: {pc}, amin'ny finday {phone}"
+        "packGraphicsPhone": "Sary: {pc}, amin'ny finday {phone}",
+        "dropHint": "Alefaso eto hanampiana Mod, Resource pack na Shader",
+        "dropAdded": "{count, plural, one {Nampidirina ny rakitra: {names}} other {Nampidirina ny rakitra {count}: {names}}}",
+        "dropWrongLoader": "{count, plural, one {Nampidirina, saingy natao ho an'ny Mod loader hafa: {names}} other {Nampidirina, saingy natao ho an'ny Mod loader hafa: {names}}}",
+        "dropBlocked": "{count, plural, one {Nosakanan'ny katalaogy satria manimba: {names}} other {Nosakanan'ny katalaogy satria manimba: {names}}}",
+        "dropUnsupported": "{count, plural, one {Tsy nampidirina ilay rakitra tsy tohanana: {names}} other {Tsy nampidirina ireo rakitra tsy tohanana: {names}}}",
+        "searchLabel": "Hitady rakitra napetraka",
+        "searchPlaceholder": "Hitady anarana na rakitra…",
+        "searchClear": "Fafao ny fikarohana",
+        "filterLabel": "Sivana",
+        "filterAll": "Rehetra ({count})",
+        "filterGroupStatus": "Toetra",
+        "filterGroupFolder": "Sokajy",
+        "filterEnabled": "Mandeha ({count})",
+        "filterDisabled": "Maty ({count})",
+        "filterUpdates": "Misy fanavaozana ({count})",
+        "filterPinned": "Voapetaka ({count})",
+        "filterUnused": "Tsy ilaina intsony ({count})",
+        "filterByHand": "Nampidirina tanana ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "Fandaharana",
+        "sortDefault": "Filaharana mahazatra",
+        "sortName": "Anarana (A–Z)",
+        "sortSize": "Habe",
+        "sortDisabledFirst": "Ny maty aloha",
+        "sortUpdatesFirst": "Ny misy fanavaozana aloha",
+        "moreActions": "Hetsika hafa amin'ny rakitra napetraka",
+        "bulkMoreActions": "Hetsika iombonana hafa",
+        "shownCount": "{shown} amin'ny {total} no aseho",
+        "resetFilters": "Avereno ny sivana",
+        "nothingMatches": "Tsy misy mifanaraka amin'ireo sivana ireo.",
+        "selectMode": "Hisafidy",
+        "selectDone": "Vita",
+        "selectItem": "Fidio ny {name}",
+        "selectAllInFolder": "Fidio daholo ({count})",
+        "clearFolderSelection": "Foano daholo ny safidy",
+        "bulkRegion": "Hetsika iombonana",
+        "selectedCount": "Voafidy: {count}",
+        "clearSelection": "Foano ny safidy",
+        "bulkEnable": "Alefaso",
+        "bulkDisable": "Vonoy",
+        "bulkRemove": "Esory",
+        "bulkPin": "Apetaho ireo voafidy",
+        "bulkUnpin": "Vahao ireo voafidy",
+        "bulkSaveFavs": "Tehirizo anaty lahatahiry ireo voafidy",
+        "bulkConfirmRemove": "Esory ({count})",
+        "bulkRemoveQuestion": "{count, plural, one {Esorina amin'ny Dika lalao ve ny rakitra # voafidy? Hamoronana Tahiry fiarovana aloha ny Tontolonao.} other {Esorina amin'ny Dika lalao ve ireo rakitra # voafidy? Hamoronana Tahiry fiarovana iray iombonana aloha ny Tontolonao.}}",
+        "bulkNeededBy": "Misy amin'ireo ilain'ny Mod hafa mandeha: {names}. Tsy afaka manomboka ireo Mod ireo raha tsy eo izay ilainy.",
+        "bulkInWorlds": "Misy bolongana avy amin'ireo Mod ireo ao amin'ireto Tontolo ireto: {worlds}. Raha esorina ireo Mod, dia hanjavona ireo bolongana ireo rehefa mitahiry ny Tontolo indray ny lalao.",
+        "bulkAlsoRemove": "Esory koa ny tranomboky ilain'ireo Mod ireo ihany: {names}",
+        "bulkCheckingNeeds": "Manamarina ny fifampiankinana…"
       },
       "catalog": {
         "requestsGroup": "Ny fangatahanao ao amin'ny katalaogy",
@@ -6249,7 +6360,9 @@
         "game": "Tsy maintsy mitovy ny dikan'ny Minecraft sy ny Mod loader ampiasain'ny Modpack rehetra.",
         "loader": "Misafidiana Mod loader: Fabric, Quilt, Forge na NeoForge.",
         "banned": "Afaka mandrara Mod 50 raha be indrindra ao amin'ny lisitra ianao.",
-        "server": "Nisy olana nitranga. Andramo indray."
+        "server": "Nisy olana nitranga. Andramo indray.",
+        "webhook": "Mampidira rohy webhook Discord manankery (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Tsy neken'ny Discord ilay hafatra fitsapana. Jereo raha mbola misy ilay webhook."
       },
       "mine": {
         "title": "Serveur-ko",
@@ -6475,7 +6588,23 @@
           "joinArgs": "Safidy fanombohana",
           "copy": "Handika: {what}",
           "copied": "Voadika"
-        }
+        },
+        "month": "Mpilalao tao anatin'ny 30 andro",
+        "monthRange": "Tao anatin'ny 30 andro: {min, number} hatramin'ny {max, number}",
+        "monthEmpty": "Tsy nisy mpilalao tao anatin'ny 30 andro farany",
+        "periodWeek": "7 andro",
+        "periodMonth": "30 andro",
+        "downSince": "Tsy mamaly hatramin'ny {since}",
+        "alertsTitle": "Fanairana rehefa tapaka (Discord)",
+        "alertsHint": "Apetaho eto ny webhook an'ny fantsona Discord handraisana fampandrenesana rehefa tsy mamaly fanamarinana in-2 misesy ilay serveur (indray mandeha isan'ora no anamarinana azy), sy rehefa miverina mandeha izy.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "Hitahiry webhook",
+        "alertsTest": "Hanandrana",
+        "alertsRemove": "Hanala webhook",
+        "alertsSaved": "Voatahiry ny webhook.",
+        "alertsTested": "Nalefa tany amin'ny Discord ny hafatra andrana.",
+        "alertsRemoved": "Nesorina ny webhook.",
+        "alertsActive": "Mifandray: {masked}"
       },
       "build": {
         "title": "Modpack an'ny Serveur",
@@ -7135,6 +7264,34 @@
         "listSwitch": "Lisitry ny namana",
         "acceptSwitch": "Handray fangatahana ho namana",
         "sameList": "Io ihany ny lisitra ao amin'ny Minecraft 26.2 sy ny vaovao kokoa. Tsy ho hitan'ny namanao hoe an-tserasera ianao raha ny Launcher fotsiny no misokatra."
+      },
+      "emotes": {
+        "open": "Emoji sy sticker",
+        "stickersTab": "Fenek",
+        "emojiTab": "Emoji",
+        "recent": "Nampiasaina farany",
+        "addReaction": "Hanampy fihetseham-po",
+        "quickReactions": "Fihetseham-po haingana",
+        "moreReactions": "Fihetseham-po hafa",
+        "stickerPreview": "Sticker"
+      },
+      "actions": {
+        "muteRoom": "Atsaharo ny fampandrenesana",
+        "unmuteRoom": "Alefaso ny fampandrenesana",
+        "mutePrompt": "Atsaharo ny feo sy fampandrenesana:",
+        "mute1h": "Adiny 1",
+        "mute8h": "Adiny 8",
+        "muteForever": "Mandra-pamelona azy indray",
+        "roomMuted": "Natsahatra ny fampandrenesana",
+        "reply": "Valio",
+        "replyingTo": "Valiny ho an'i {nick}",
+        "replyDeleted": "Voafafa ny hafatra",
+        "edit": "Ovay",
+        "editing": "Manova hafatra",
+        "edited": "novaina",
+        "save": "Tehirizo",
+        "delete": "Fafao",
+        "confirmDelete": "Hofafana amin'ny rehetra ve ity hafatra ity?"
       }
     },
     "voice": {
@@ -7218,7 +7375,14 @@
         "pushKeyMac": "Ao amin'ny macOS, hangataka anao hanome alalana ny Launcher ao amin'ny fikirakirana Accessibility ny rafitra. Raha tsy izany dia ao amin'ny varavarankelin'ny Launcher ihany no miasa ilay bokotra.",
         "pushKeyNone": "Misafidiana bokotra. Tsy handeha ny mikrô raha tsy voafidy izany.",
         "keyWindowOnly": "Tsy avelan'ny rafitra hamantatra ny fanindriana bokotra ao amin'ny varavarankely hafa ny Launcher, ka eto ihany ilay bokotra no miasa. Ao amin'ny macOS, omeo alalana ny Launcher ao amin'ny System Settings → Privacy & Security → Accessibility.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "Fandrindrana feo ho azy",
+        "autoGainHint": "Mampiakatra moramora ny feon'ny mikrô iva loatra ary mampihena ny horakoraka tampoka.",
+        "hotkeys": "Kitendry hitsin-dalana",
+        "muteKey": "Hamono mikrô",
+        "deafenKey": "Hamono feo",
+        "keyClear": "Hanala",
+        "hotkeysHint": "Tsindrio mba hamonoana na hamelomana mandritra ny antso, na eo am-pilalaovana aza. Handray an'ilay tsindry koa ny lalao."
       },
       "keys": {
         "left": "{key} (havia)",
@@ -8240,7 +8404,8 @@
           "world": "Tontolo",
           "mod": "Mod",
           "resourcePack": "Resource pack",
-          "skin": "Skin"
+          "skin": "Skin",
+          "shaderPack": "Shader"
         },
         "installPack": "Sokafy ao amin'ny katalaogy ny Modpack",
         "packNotInCatalog": "Tsy ao amin'ny katalaogy ity Modpack ity. Modpack avy ao amin'ny katalaogy ihany no azon'ny Launcher apetraka.",
@@ -8257,7 +8422,39 @@
         "notOpened": "Tsy afaka manokatra io karazana rakitra io ny Launcher.",
         "noSpace": "Tsy ampy ny toerana ao amin'ny finday handraisana ity rakitra ity.",
         "tooLarge": "Lehibe loatra ho an'ny Launcher ity rakitra ity.",
-        "unreadable": "Tsy voavaky ny rakitra."
+        "unreadable": "Tsy voavaky ny rakitra.",
+        "addShaderPack": "Hanampy Shader"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "Lahatahirin'ny lalao",
+          "mods": "Lahatahirin'ny Mod",
+          "saves": "Lahatahirin'ny Tontolo",
+          "resourcepacks": "Lahatahirin'ny Resource pack",
+          "shaderpacks": "Lahatahirin'ny Shader",
+          "logs": "Lahatahirin'ny tatitra",
+          "screenshots": "Lahatahirin'ny Sary efijery",
+          "config": "Lahatahirin'ny fikirana",
+          "crashReports": "Lahatahirin'ny tatitra fikatsoana"
+        },
+        "intro": "Tsy navelan'ny rafitry ny finday hisokatra mivantana ny mpitantana rakitra ao aminy. Azonao sokafana amin'ny alalan'ny Rakitra na ZArchiver ity lahatahiry ity — efa mifandray amin'ny fitahirizan'ny rafitra Android ny Launcher.",
+        "pathLabel": "Lalana ao amin'ny mpitantana rakitra",
+        "filesApp": "Rakitra",
+        "appName": "Fenek Launcher",
+        "step1": "Sokafy ny rindranasa Rakitra (na ZArchiver).",
+        "step2": "Fidio ao amin'ny menio an-tsisiny ny Fenek Launcher.",
+        "step3Root": "Sokafy ny lahatahiry {target}.",
+        "step3Sub": "Sokafy ny {target} → {subpath}.",
+        "addMod": "Ampio .jar avy amin'ny finday",
+        "addingMod": "Manampy…",
+        "pickModTitle": "Misafidiana Mod (.jar)",
+        "modAdded": "Nampiana tamin'ny anarana hoe {name}.",
+        "retry": "Andramo indray",
+        "retryFull": "Andramo sokafana indray",
+        "retrying": "Manokatra…",
+        "copyPath": "Adikao ny lalana",
+        "copied": "Voadika",
+        "close": "Akatony"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "Konsolin'ny Launcher",
         "filterZip": "Arisiva ZIP",
         "filterModrinthPack": "Modpack Modrinth",
-        "filterCurseforgePack": "Modpack CurseForge"
+        "filterCurseforgePack": "Modpack CurseForge",
+        "filterImportArchive": "Modpack sy arisiva ZIP"
       },
       "phoneEditor": {
         "done": "Vita",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "Famafana ny lahatahiry angona taloha",
     "Couldn’t save details of an interrupted operation.": "Tsy voatahiry ny antsipirian'ilay asa tapaka.",
     "Couldn’t download {what} (HTTP {status}).": "Tsy tafidina ny {what} (HTTP {status}).",
-    "Drag in just one folder or one zip.": "Tariho eto ny lahatahiry iray na zip iray.",
     "The map stopped drawing.": "Nijanona ny fanaovana ny sarintany.",
     "Duplicating stopped.": "Natsahatra ny fanaovana dika mitovy.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Tsy maintsy manomboka amin'ny \"-\" ny safidy JVM tsirairay, ary aorian'ny \"=\" no soratana ny sandany: {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "Tsy mifanaraka amin'izay nambaran'ny efitrano ny lisitry ny rakitra hafindra.",
     "The world handoff size does not match its files.": "Tsy mifanaraka amin'ny haben'ny rakitra ao aminy ny haben'ny tontolo hafindra.",
     "The world handoff was cancelled.": "Nofoanana ny famindrana ny tontolo.",
-    "This world handoff uses an unsupported format.": "Endrika tsy tohanana no ampiasaina amin'ity famindrana tontolo ity."
+    "This world handoff uses an unsupported format.": "Endrika tsy tohanana no ampiasaina amin'ity famindrana tontolo ity.",
+    "This file isn’t a Minecraft mod (.jar).": "Tsy Mod Minecraft (.jar) ity rakitra ity.",
+    "Drag in just one folder, zip or .mrpack.": "Lahatahiry iray, zip iray na .mrpack iray ihany no tariho eto.",
+    "Too many files selected.": "Be loatra ny rakitra voafantina."
   }
 }

@@ -33,7 +33,7 @@ import { catalogAuthor, catalogWardrobeName, licenseName, sentProblemText } from
 import { type Draft, durationsToSend, newDraft, pickedOf, trialTexture } from './draft';
 import { type EditorStart, SkinEditor } from './editor/SkinEditor';
 import { type AnimationImport, IMPORT_MAX_BYTES } from './editor/animated';
-import { loadPicture, openImage, readDataUrl } from './editor/io';
+import { openPng, readDataUrl } from './editor/io';
 import { NewSkin } from './NewSkin';
 import { MinecraftTab } from './MinecraftTab';
 import { TryBar } from './TryBar';
@@ -734,7 +734,7 @@ export function Wardrobe({
       return;
     }
     try {
-      const opened = openImage(await loadPicture(src));
+      const opened = await openPng(src);
       if (opened === null) {
         setProblem('bad_png');
         return;

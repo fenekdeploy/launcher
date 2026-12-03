@@ -591,7 +591,9 @@
           "friends": "Hindi gumagana ang mga kaibigan at chat ngayon. Nasa amin ang problema, hindi sa iyo",
           "worlds": "Hindi gumagana ang mga Mundo kasama ang mga kaibigan ngayon. Nasa amin ang problema, hindi sa iyo",
           "mods": "Hindi gumagana ang katalogo ng Mod ngayon. Nasa amin ang problema, hindi sa iyo",
-          "skins": "Hindi gumagana ang mga Skin ngayon. Nasa amin ang problema, hindi sa iyo"
+          "skins": "Hindi gumagana ang mga Skin ngayon. Nasa amin ang problema, hindi sa iyo",
+          "oauth": "Hindi gumagana ang pag-sign in sa Fenek Account ngayon. Nasa amin ang problema, hindi sa iyo",
+          "updates": "Hindi gumagana ang mga update ng Launcher at download mirror ngayon. Nasa amin ang problema, hindi sa iyo"
         },
         "meaning": {
           "microsoft": "Hindi ka muna makakapag-sign in o makakapagpalit ng Skin.",
@@ -600,7 +602,9 @@
           "friends": "Gumagana pa rin ang lahat ng iba pang bahagi ng Launcher.",
           "worlds": "Gumagana pa rin ang Isang Manlalaro.",
           "mods": "Gumagana pa rin ang mga Mod na na-install mo.",
-          "skins": "Gumagana ang laro; lilitaw ang mga Skin mamaya."
+          "skins": "Gumagana ang laro; lilitaw ang mga Skin mamaya.",
+          "oauth": "Hindi ka muna makakapag-sign in sa iyong Fenek Account. Mabubuksan pa rin ang mga larong naka-install.",
+          "updates": "Hindi muna available ang mga update at pag-download mula sa mirror. Gumagana pa rin ang mga larong naka-install."
         },
         "name": {
           "microsoft": "Pag-sign in sa Microsoft",
@@ -609,7 +613,9 @@
           "friends": "Mga kaibigan at chat",
           "worlds": "Mundo kasama ang kaibigan",
           "mods": "Katalogo ng Mod",
-          "skins": "Mga Skin"
+          "skins": "Mga Skin",
+          "oauth": "Fenek Account",
+          "updates": "Mga update at mirror"
         },
         "severalTitle": "May ilang serbisyong hindi gumagana ngayon",
         "severalLine": "Wala sa iyo ang problema. Ganito rin ang nakikita ng aming Server.",
@@ -1779,7 +1785,17 @@
             "bad": "Hindi ito Skin. Kailangan ng parisukat na larawan na 64, 128 o 256 ang lapad, o isang hanay ng hanggang 32 ganoong frame."
           },
           "zoom": "Zoom",
-          "more": "Higit pa"
+          "more": "Higit pa",
+          "paint": "Ano ang pipintahan",
+          "glow": {
+            "title": "Pagliwanag",
+            "level": "Liwanag",
+            "levelN": "Liwanag {n}",
+            "hint": "Nakikita sa dilim ang mga pixel na lumiliwanag, gaya ng mga mata ng gagamba. Gamit ang lapis, itakda kung gaano kaliwanag ang pixel, mula 1 hanggang 15. Gamit ang pambura, patayin ang liwanag nito. Hindi magbabago ang kulay ng pixel. Makikita ang liwanag ng mga manlalarong may Mod ng Launcher. Ipinapakita ng karakter dito ang Skin mo sa gabi.",
+            "count": "{n, plural, one {# pixel ang lumiliwanag} other {# pixel ang lumiliwanag}}",
+            "none": "Wala pang lumiliwanag.",
+            "clear": "Patayin lahat"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "naghihintay na maipadala",
           "hereOnly": "sa device na ito lang",
           "copy": "kopya mula sa {device}",
-          "copyElsewhere": "kopya mula sa ibang device"
+          "copyElsewhere": "kopya mula sa ibang device",
+          "open": "nakabukas sa {device}",
+          "openElsewhere": "nakabukas sa ibang device",
+          "openNotice": "Nakabukas sa ibang device ang isa sa mga Mundong ito. Kung bubuksan mo rin ito rito, parehong kopya ang mase-save."
         },
         "syncOff": "Sa device na ito lang mananatili ang {name}. Mananatili rin sa cloud ang kopya nito.",
         "syncOn": "Nagsi-sync na ulit ang {name}."
@@ -2552,7 +2571,14 @@
         "resourcepacks": "Folder ng mga Resource Pack",
         "shaderpacks": "Folder ng mga Shader",
         "logs": "Folder ng mga log"
-      }
+      },
+      "phoneRenderer": "Renderer ng OpenGL",
+      "phoneRendererAuto": "Awtomatiko",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "Sa Awtomatiko, MobileGlues ang pinipili para sa 1.17+ at GL4ES para sa mga Modpack na 1.16 o mas luma. Baguhin lang ito kung may mali sa pag-display ng laro o ng isang Mod.",
+      "phoneRendererWarnGl4es": "OpenGL 2.1 lang ang suportado ng GL4ES — karaniwang kailangan ng Minecraft 1.17+ ang MobileGlues (o Awtomatiko).",
+      "phoneRendererWarnMobileglues": "Walang suporta ang MobileGlues para sa fixed-function ng OpenGL 2.1 — maaaring walang lumabas sa screen sa Minecraft 1.16 o mas luma; gamitin ang GL4ES (o Awtomatiko)."
     },
     "memory": {
       "recommended": "Inirerekomenda: {mib, number, ::group-off} MiB para sa {reason}.",
@@ -2971,6 +2997,21 @@
         "title": "Hindi tugma sa Android ang isang Mod",
         "cause": "Sinubukan ng {modId, select, none {isang Mod} other {Mod na {modId}}} na mag-load ng library para sa Linux PC ({module}, kailangan ang {library}), pero wala nito sa Android.",
         "fix": "I-disable o alisin ang Mod na ito — ang gumawa lang nito ang puwedeng magdagdag ng suporta para sa Android."
+      },
+      "phoneModAlign": {
+        "title": "Hindi tugma ang Mod sa 16 KB na Android device",
+        "cause": "{modId, select, none {May Mod na may kasamang library ({module})} other {May kasamang library ({module}) ang Mod na {modId}}} na ginawa gamit ang 4 KB alignment. Hindi ito ma-load ng mga Android 15+ device na may 16 KB na page.",
+        "fix": "I-off o alisin ang Mod na ito, o sumubok ng mas bagong bersiyon na may suporta para sa Android 15+."
+      },
+      "macModArch": {
+        "title": "Para sa ibang processor ng Mac ang Mod",
+        "cause": "Sinubukan ng {modId, select, none {isang Mod} other {Mod na {modId}}} na mag-load ng library ({module}) na para sa {have}, pero {need} ang kailangan ng Mac na ito.",
+        "fix": "I-off ang Mod na ito o pumili ng bersiyong para sa processor ng inyong Mac."
+      },
+      "platformModNative": {
+        "title": "Hindi tugma sa system na ito ang native library ng Mod",
+        "cause": "Sinubukan ng {modId, select, none {isang Mod} other {Mod na {modId}}} na mag-load ng native library ({module}) na hindi tugma sa operating system o processor mo.",
+        "fix": "I-off o alisin ang Mod na ito, o pumili ng bersiyong para sa system mo."
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux sa computer"
+          "linux": "Linux sa computer",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "Pang-computer lang ang mga library ng bersiyong ito, kaya hindi ito tatakbo sa phone na ito.",
         "graphicsPhone": "{pc}, sa phone {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan renderer",
           "desktop_gui": "mga window para sa PC"
-        }
+        },
+        "platformFact": "Mga sistema",
+        "otherPlatform": "Ibang sistema",
+        "otherPlatformFact": "Maaaring hindi gumana rito: para lang sa {platforms} ang mga kasamang native library.",
+        "otherPlatformHere": "Para lang sa {platforms} ang mga native library sa bersiyong ito, kaya maaaring hindi ito gumana sa computer na ito. Puwede mo pa rin itong subukang i-install o pumili ng ibang bersiyon.",
+        "osIncompatible": "Hindi para sa sistemang ito",
+        "osIncompatibleFact": "Minarkahang hindi tugma sa operating system mo.",
+        "osIncompatibleHere": "Minarkahang hindi tugma sa operating system mo ang Mod na ito, kaya maaaring hindi ito gumana rito."
       },
       "add": {
         "title": "Idagdag ang {title} sa {name}",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "Para lang sa {platforms} ang mga library ng {title}, kaya hindi gagana ang Mod sa telepono."
+        "pcOnly": "Para lang sa {platforms} ang mga library ng {title}, kaya hindi gagana ang Mod sa telepono.",
+        "otherPlatform": "Para lang sa {platforms} ang mga native library ng {title}, kaya maaaring hindi gumana ang Mod sa computer na ito."
       },
       "launchCheck": {
         "title": "Baka hindi gumana ang laro",
@@ -4690,17 +4749,17 @@
         "stepChoose": "Pumili",
         "stepReview": "Suriin",
         "stepCopy": "Kopyahin",
-        "dropHere": "Mag-drag ng folder o zip dito",
+        "dropHere": "Mag-drag ng folder, zip o .mrpack dito",
         "dropOr": "o",
         "dropRelease": "Bitawan para makita ang laman",
-        "dropOne": "Isang folder o zip lang ang gamitin",
+        "dropOne": "Isang folder, zip o .mrpack lang ang gamitin",
         "fits": "Puwede ang:",
         "gameFolder": "Folder ng laro/mods",
         "fitsMore": "{count} pa",
         "untouched": "Hindi mababago ang mga orihinal na file. Kokopyahin ang lahat sa bagong Instance.",
-        "pickZip": "Pumili ng zip…",
+        "pickZip": "Pumili ng zip o .mrpack…",
         "pickFolder": "Pumili ng folder…",
-        "pickZipTitle": "Pumili ng na-export na Instance (zip)",
+        "pickZipTitle": "Pumili ng na-export na Instance (zip o .mrpack)",
         "pickFolderTitle": "Piliin ang folder ng Instance o ng mga Mod",
         "reading": "Sinusuri ang laman…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "Folder ng laro ng Badlion Client",
           "zalith": "Modpack ng Zalith Launcher",
           "fcl": "Modpack ng Fold Craft Launcher",
-          "folder": "Folder ng mga Mod"
+          "folder": "Folder ng mga Mod",
+          "mrpack": "Modpack ng Modrinth (.mrpack)"
         },
         "mods": "{count, plural, one {# Mod} other {# mga Mod}}",
         "files": "{count, plural, one {# file} other {# mga file}}",
@@ -4758,7 +4818,7 @@
         "chooseVersion": "Pumili ng bersiyon",
         "had": "Narito na",
         "needVersion": "Pumili ng bersiyon para sa mga naka-check na Modpack.",
-        "bring": "{count, plural, one {Ilipat ang # Modpack} other {Ilipat ang # mga Modpack}}",
+        "bring": "{count, plural, one {Ilipat ang # Modpack} other {Ilipat ang # Modpack}}",
         "queue": "Modpack {at} sa {total}",
         "waiting": "Naghihintay",
         "now": "Ngayon",
@@ -4831,7 +4891,8 @@
           "free": "Kailangan ng {need}, may {free} pang espasyo sa telepono",
           "short": "Kulang ang espasyo para sa lahat ng Modpack, kaya ang mga kasya lang ang naka-check.",
           "zone": "Pumili ng folder o zip"
-        }
+        },
+        "downloading": "Dina-download ang mga Mod"
       },
       "pack": {
         "install": "I-install",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "Pinakamaayos",
         "publishGraphicsHint": "Puwede itong baguhin ng mga manlalaro. Kapag hindi gumana ang Vulkan, gagamit ang Launcher ng OpenGL.",
         "packGraphics": "Graphics: {pc}",
-        "packGraphicsPhone": "Graphics: {pc}, sa phone {phone}"
+        "packGraphicsPhone": "Graphics: {pc}, sa phone {phone}",
+        "dropHint": "Bitawan para magdagdag ng mga Mod, Resource Pack o Shader",
+        "dropAdded": "{count, plural, one {Naidagdag: {names}} other {Naidagdag ang {count} file: {names}}}",
+        "dropWrongLoader": "{count, plural, one {Naidagdag, pero para sa ibang Mod Loader: {names}} other {Naidagdag, pero para sa ibang Mod Loader: {names}}}",
+        "dropBlocked": "{count, plural, one {Hinarang ng katalogo dahil mapaminsala: {names}} other {Hinarang ng katalogo dahil mapaminsala: {names}}}",
+        "dropUnsupported": "{count, plural, one {Nilaktawan ang hindi suportadong file: {names}} other {Nilaktawan ang mga hindi suportadong file: {names}}}",
+        "searchLabel": "Maghanap sa mga naka-install na file",
+        "searchPlaceholder": "Hanapin ayon sa pangalan o file…",
+        "searchClear": "Burahin ang paghahanap",
+        "filterLabel": "Filter",
+        "filterAll": "Lahat ({count})",
+        "filterGroupStatus": "Katayuan",
+        "filterGroupFolder": "Seksyon",
+        "filterEnabled": "Naka-on ({count})",
+        "filterDisabled": "Naka-off ({count})",
+        "filterUpdates": "May update ({count})",
+        "filterPinned": "Naka-pin ({count})",
+        "filterUnused": "Hindi na kailangan ({count})",
+        "filterByHand": "Manwal na idinagdag ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "Ayusin",
+        "sortDefault": "Default na ayos",
+        "sortName": "Pangalan (A–Z)",
+        "sortSize": "Laki",
+        "sortDisabledFirst": "Naka-off muna",
+        "sortUpdatesFirst": "May update muna",
+        "moreActions": "Iba pang aksyon sa mga naka-install na file",
+        "bulkMoreActions": "Iba pang sabayang aksyon",
+        "shownCount": "Ipinapakita ang {shown} sa {total}",
+        "resetFilters": "I-reset ang mga filter",
+        "nothingMatches": "Walang tugma sa mga filter na ito.",
+        "selectMode": "Pumili",
+        "selectDone": "Tapos na",
+        "selectItem": "Piliin ang {name}",
+        "selectAllInFolder": "Piliin lahat ({count})",
+        "clearFolderSelection": "Alisin lahat sa pagpili",
+        "bulkRegion": "Sabayang aksyon",
+        "selectedCount": "Napili: {count}",
+        "clearSelection": "Alisin sa pagpili",
+        "bulkEnable": "I-on",
+        "bulkDisable": "I-off",
+        "bulkRemove": "Alisin",
+        "bulkPin": "I-pin ang napili",
+        "bulkUnpin": "I-unpin ang napili",
+        "bulkSaveFavs": "I-save sa folder ang napili",
+        "bulkConfirmRemove": "Alisin ({count})",
+        "bulkRemoveQuestion": "{count, plural, one {Alisin ang # napiling file sa Instance? Gagawa muna ng Backup ng mga Mundo mo.} other {Alisin ang # napiling file sa Instance? Gagawa muna ng isang Backup para sa lahat ng Mundo mo.}}",
+        "bulkNeededBy": "Kailangan ng ibang naka-on na Mod ang ilan sa mga ito: {names}. Hindi gagana ang mga Mod na iyon kung wala ang mga ito.",
+        "bulkInWorlds": "May mga bloke mula sa mga Mod na ito sa mga Mundong ito: {worlds}. Kapag inalis ang mga Mod, mawawala ang mga blokeng iyon sa susunod na pag-save ng laro sa Mundo.",
+        "bulkAlsoRemove": "Alisin din ang mga library na ang mga Mod lang na ito ang nangangailangan: {names}",
+        "bulkCheckingNeeds": "Tinitingnan ang mga dependency…"
       },
       "catalog": {
         "requestsGroup": "Mga hiling mo sa katalogo",
@@ -6434,7 +6545,9 @@
         "game": "Dapat pareho ang bersiyon ng Minecraft at Mod Loader ng lahat ng Modpack.",
         "loader": "Pumili ng Mod Loader: Fabric, Quilt, Forge o NeoForge.",
         "banned": "Puwede kang magbawal ng hanggang 50 Mod mula sa katalogo.",
-        "server": "May nagkaproblema. Subukan ulit."
+        "server": "May nagkaproblema. Subukan ulit.",
+        "webhook": "Maglagay ng valid na link ng Discord webhook (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Hindi tinanggap ng Discord ang pansubok na mensahe. Tiyaking hindi pa nabubura ang webhook."
       },
       "add": {
         "title": "Magdagdag ng Server",
@@ -6739,7 +6852,23 @@
           "joinArgs": "Mga opsiyon sa paglunsad",
           "copy": "Kopyahin: {what}",
           "copied": "Nakopya na"
-        }
+        },
+        "month": "Mga manlalaro sa 30 araw",
+        "monthRange": "Sa 30 araw: {min, number} hanggang {max, number}",
+        "monthEmpty": "Walang manlalaro sa huling 30 araw",
+        "periodWeek": "7 araw",
+        "periodMonth": "30 araw",
+        "downSince": "Hindi tumutugon mula {since}",
+        "alertsTitle": "Mga alerto sa downtime (Discord)",
+        "alertsHint": "I-paste ang webhook ng channel sa Discord para makatanggap ng abiso kapag hindi tumugon ang Server sa 2 magkasunod na pagsusuri kada oras at kapag gumana na ito ulit.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "I-save ang webhook",
+        "alertsTest": "Subukan",
+        "alertsRemove": "Alisin ang webhook",
+        "alertsSaved": "Na-save na ang webhook.",
+        "alertsTested": "Naipadala na ang test message sa Discord.",
+        "alertsRemoved": "Naalis na ang webhook.",
+        "alertsActive": "Nakakonekta: {masked}"
       },
       "build": {
         "title": "Modpack ng Server",
@@ -7320,6 +7449,34 @@
         "listSwitch": "Listahan ng kaibigan",
         "acceptSwitch": "Tumanggap ng friend request",
         "sameList": "Ito rin ang listahan sa Minecraft 26.2 at mas bago. Hindi ka makikitang online ng mga kaibigan mo dahil lang bukas ang Launcher."
+      },
+      "emotes": {
+        "open": "Emoji at mga sticker",
+        "stickersTab": "Fenek",
+        "emojiTab": "Emoji",
+        "recent": "Kamakailan",
+        "addReaction": "Mag-react",
+        "quickReactions": "Mabilisang reaksyon",
+        "moreReactions": "Iba pang reaksyon",
+        "stickerPreview": "Sticker"
+      },
+      "actions": {
+        "muteRoom": "I-off ang mga abiso",
+        "unmuteRoom": "I-on ang mga abiso",
+        "mutePrompt": "I-off ang tunog at mga abiso:",
+        "mute1h": "1 oras",
+        "mute8h": "8 oras",
+        "muteForever": "Hanggang i-on muli",
+        "roomMuted": "Naka-off ang mga abiso",
+        "reply": "Tumugon",
+        "replyingTo": "Tugon kay {nick}",
+        "replyDeleted": "Binura ang mensahe",
+        "edit": "I-edit",
+        "editing": "Nag-e-edit ng mensahe",
+        "edited": "na-edit",
+        "save": "I-save",
+        "delete": "Burahin",
+        "confirmDelete": "Burahin ang mensaheng ito para sa lahat?"
       }
     },
     "voice": {
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "Sa macOS, hihilingin ng system na bigyan mo ang Launcher ng access sa Accessibility. Kung hindi, sa window lang ng Launcher gagana ang key.",
         "pushKeyNone": "Pumili ng key. Hindi bubukas ang mikropono hangga't wala kang napipili.",
         "keyWindowOnly": "Hindi pinapayagan ng system ang Launcher na matukoy ang pagpindot ng key sa ibang window, kaya dito lang ito gumagana. Sa macOS, payagan ang Launcher sa System Settings → Privacy & Security → Accessibility.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "Awtomatikong pagpantay ng lakas",
+        "autoGainHint": "Dahan-dahang nilalakasan ang mahinang mikropono at pinapahina ang biglang pagsigaw.",
+        "hotkeys": "Mga hotkey",
+        "muteKey": "I-off ang mikropono",
+        "deafenKey": "I-off ang tunog",
+        "keyClear": "Alisin",
+        "hotkeysHint": "Pindutin para i-on o i-off habang nasa tawag, kahit naglalaro. Tutugon din ang laro sa pagpindot na iyon."
       },
       "keys": {
         "left": "{key} (kaliwa)",
@@ -8425,7 +8589,8 @@
           "world": "Mundo",
           "mod": "Mod",
           "resourcePack": "Resource Pack",
-          "skin": "Skin"
+          "skin": "Skin",
+          "shaderPack": "Shader"
         },
         "installPack": "Buksan ang Modpack sa katalogo",
         "packNotInCatalog": "Wala sa katalogo ang Modpack na ito. Mga Modpack lang mula sa katalogo ang puwedeng i-install ng Launcher.",
@@ -8442,7 +8607,39 @@
         "notOpened": "Hindi kayang buksan ng Launcher ang ganitong uri ng file.",
         "noSpace": "Kulang ang espasyo sa telepono para sa file na ito.",
         "tooLarge": "Masyadong malaki ang file para sa Launcher.",
-        "unreadable": "Hindi mabasa ang file."
+        "unreadable": "Hindi mabasa ang file.",
+        "addShaderPack": "Idagdag ang Shader"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "Folder ng laro",
+          "mods": "Folder ng mga Mod",
+          "saves": "Folder ng mga Mundo",
+          "resourcepacks": "Folder ng mga Resource Pack",
+          "shaderpacks": "Folder ng mga Shader",
+          "logs": "Folder ng mga log",
+          "screenshots": "Folder ng mga Screenshot",
+          "config": "Folder ng mga setting",
+          "crashReports": "Folder ng mga ulat ng crash"
+        },
+        "intro": "Hindi pinayagan ng firmware ng telepono ninyo na direktang buksan ang file manager ng system. Puwede ninyong buksan ang folder na ito sa Files o ZArchiver — nakakonekta na ang Launcher sa system storage ng Android.",
+        "pathLabel": "Path sa file manager",
+        "filesApp": "Files",
+        "appName": "Fenek Launcher",
+        "step1": "Buksan ang Files app (o ZArchiver).",
+        "step2": "Sa menu sa gilid, piliin ang Fenek Launcher.",
+        "step3Root": "Buksan ang folder na {target}.",
+        "step3Sub": "Buksan ang {target} → {subpath}.",
+        "addMod": "Magdagdag ng .jar mula sa telepono",
+        "addingMod": "Idinaragdag…",
+        "pickModTitle": "Pumili ng Mod (.jar)",
+        "modAdded": "Naidagdag bilang {name}.",
+        "retry": "Subukan muli",
+        "retryFull": "Subukang buksan muli",
+        "retrying": "Binubuksan…",
+        "copyPath": "Kopyahin ang path",
+        "copied": "Nakopya na",
+        "close": "Isara"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "Console ng Launcher",
         "filterZip": "ZIP archive",
         "filterModrinthPack": "Modrinth Modpack",
-        "filterCurseforgePack": "CurseForge Modpack"
+        "filterCurseforgePack": "CurseForge Modpack",
+        "filterImportArchive": "Mga Modpack at ZIP archive"
       },
       "phoneEditor": {
         "done": "Tapos",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "Pagtanggal ng lumang folder ng data",
     "Couldn’t save details of an interrupted operation.": "Hindi na-save ang mga detalye ng naantalang operasyon.",
     "Couldn’t download {what} (HTTP {status}).": "Hindi na-download ang {what} (HTTP {status}).",
-    "Drag in just one folder or one zip.": "Mag-drag dito ng isang folder o isang zip.",
     "The map stopped drawing.": "Huminto ang pagguhit ng mapa.",
     "Duplicating stopped.": "Itinigil ang pagdoble.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Dapat magsimula sa \"-\" ang bawat opsyon ng JVM, at ilagay ang halaga pagkatapos ng \"=\": {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "Hindi tugma ang listahan ng mga file na ililipat sa ipinangako ng Room.",
     "The world handoff size does not match its files.": "Hindi tugma ang laki ng paglilipat ng Mundo sa laki ng mga file nito.",
     "The world handoff was cancelled.": "Kinansela ang paglilipat ng Mundo.",
-    "This world handoff uses an unsupported format.": "Hindi suportado ang format ng paglilipat na ito ng Mundo."
+    "This world handoff uses an unsupported format.": "Hindi suportado ang format ng paglilipat na ito ng Mundo.",
+    "This file isn’t a Minecraft mod (.jar).": "Hindi Mod ng Minecraft (.jar) ang file na ito.",
+    "Drag in just one folder, zip or .mrpack.": "Mag-drag ng isang folder, zip o .mrpack lang.",
+    "Too many files selected.": "Masyadong maraming napiling file."
   }
 }

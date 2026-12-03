@@ -1,8 +1,13 @@
 import { onPhone } from '../instances/onPhone';
-import { useRef, useState } from 'react';
+import {
+  effectivePhoneRenderer,
+  phoneRendererOffered,
+  zinkOfferedFor,
+} from '../instances/phoneRenderer';
+import { PhoneRendererField } from '../instances/PhoneRendererField';
+import { useRef } from 'react';
 import { Button } from '../../components/Button';
 import { Choice } from '../../components/Choice';
-import { Confirm } from '../../components/Confirm';
 import { Field } from '../../components/Field';
 import { Notice } from '../../components/Notice';
 import { Segmented } from '../../components/Segmented';
@@ -62,8 +67,8 @@ function savedOf(instance: InstanceSummary) {
     gameArguments: instance.gameArguments,
     // OpenGL or Vulkan: only for a game that has both.
     graphics: instance.graphics.choice ?? 'game',
-    // Zink on an Adreno phone (stage 8): only where the launcher offers it.
-    zink: instance.zink === true ? 'zink' : 'usual',
+    // Built-in Android OpenGL renderer (MobileGlues / GL4ES / optional Zink).
+    phoneRenderer: effectivePhoneRenderer(instance),
   };
 }
 
@@ -81,9 +86,8 @@ export function InstallationForm({ instance, memory, defaults }: InstallationFor
   const offered = instance.graphics.offered === true || phone;
   const unfit = phone && instance.graphics.phoneUnfit === true;
   const gameLabel = phone ? t.graphicsSmoothest : t.graphicsGame;
-  const zinkOffered = instance.zink !== null && instance.zink !== undefined;
-  // Picking zink first asks, under the row: the game runs several times slower with it.
-  const [askZink, setAskZink] = useState(false);
+  const rendererOffered = phoneRendererOffered(instance);
+  const zinkOffered = zinkOfferedFor(instance);
   // Every value sent is an argument: useCommand keeps a request ID only for
   // a retry with the same ones.
   const save = useCommand((requestId: string, payload: UpdateInstanceSettingsPayload) =>
@@ -120,7 +124,12 @@ export function InstallationForm({ instance, memory, defaults }: InstallationFor
       ...(changed('launcherSkins') ? { launcherSkins: sent.launcherSkins } : {}),
       ...(changed('shared') ? { ownGameSettings: !sent.shared } : {}),
       ...(offered && changed('graphics') ? { graphics: sent.graphics } : {}),
-      ...(zinkOffered && changed('zink') ? { zink: sent.zink === 'zink' } : {}),
+      ...(rendererOffered && changed('phoneRenderer')
+        ? {
+            phoneRenderer: sent.phoneRenderer,
+            ...(zinkOffered ? { zink: sent.phoneRenderer === 'zink' } : {}),
+          }
+        : {}),
     });
     if (result === undefined) return false;
     draft.settle(sent);
@@ -341,59 +350,18 @@ export function InstallationForm({ instance, memory, defaults }: InstallationFor
           <p className={fieldStyles.hint}>{t.graphicsShaders}</p>
         </div>
       )}
-      {zinkOffered && (
-        <div className={fieldStyles.field}>
-          <span className={resetStyles.labelled}>
-            <span className={fieldStyles.label} aria-hidden="true">
-              {t.graphics}
-            </span>
-            {values.zink !== 'usual' && (
-              <ResetButton
-                value={t.zinkUsual}
-                disabled={instance.busy}
-                pending={save.pending}
-                onReset={() => {
-                  edit({ zink: 'usual' });
-                }}
-              />
-            )}
-          </span>
-          <div className={styles.fit}>
-            <Segmented
-              label={t.graphics}
-              options={[
-                { value: 'usual', label: t.zinkUsual },
-                { value: 'zink', label: t.zinkName },
-              ]}
-              value={values.zink}
-              disabled={instance.busy}
-              pending={save.pending}
-              compact
-              onChange={(choice) => {
-                if (choice === 'zink') setAskZink(true);
-                else edit({ zink: choice });
-              }}
-            />
-          </div>
-          {askZink && (
-            <Confirm
-              label={t.zinkName}
-              text={t.zinkAsk}
-              action={t.zinkTurnOn}
-              actionVariant="primary"
-              cancel={t.cancel}
-              pending={false}
-              onYes={() => {
-                setAskZink(false);
-                edit({ zink: 'zink' });
-              }}
-              onNo={() => {
-                setAskZink(false);
-              }}
-            />
-          )}
-          <p className={fieldStyles.hint}>{t.zinkHint}</p>
-        </div>
+      {rendererOffered && (
+        <PhoneRendererField
+          label={t.graphics}
+          instance={instance}
+          value={values.phoneRenderer}
+          disabled={instance.busy}
+          pending={save.pending}
+          fitClassName={styles.fit}
+          onChange={(choice) => {
+            edit({ phoneRenderer: choice });
+          }}
+        />
       )}
       {/* Boxes, not switches: they apply with Save, as the fields do. */}
       <div className={forms.choices}>

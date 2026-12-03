@@ -7,7 +7,7 @@
 //! never logged, counted or sent.
 
 use std::str::FromStr;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -19,9 +19,9 @@ use super::no_keys::{DeviceState, Keycode};
 
 use crate::sync::lock;
 
-/// How often the key is read while push-to-talk is on.
+/// How often the keys are read while at least one binding is active.
 const POLL: Duration = Duration::from_millis(15);
-/// How often the key is looked for while push-to-talk is off.
+/// How often bindings are checked while none are active.
 const IDLE: Duration = Duration::from_millis(100);
 /// How long after the system refused before asking again.
 const RETRY: Duration = Duration::from_secs(5);
@@ -101,35 +101,97 @@ impl PushKey {
     }
 }
 
+/// Global voice keys polled by the watcher thread.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct Bindings {
+    pub push: Option<PushKey>,
+    pub mute: Option<PushKey>,
+    pub deafen: Option<PushKey>,
+}
+
+impl Bindings {
+    pub fn any(self) -> bool {
+        self.push.is_some() || self.mute.is_some() || self.deafen.is_some()
+    }
+}
+
 /// What the call and the watcher share.
 #[derive(Default)]
 pub struct Shared {
-    /// The key to read; none while push-to-talk is off.
-    pub key: Mutex<Option<PushKey>>,
+    /// The keys to read; all `None` while no global voice key is active.
+    pub bindings: Mutex<Bindings>,
     pub held: AtomicBool,
+    /// Rising-edge toggle counts for global mute / deafen hotkeys.
+    pub mute_toggles: AtomicU32,
+    pub deafen_toggles: AtomicU32,
     /// The system does not let the launcher read keys outside its window
     /// (no X display under Wayland, or macOS Accessibility not allowed).
     pub unreadable: AtomicBool,
 }
 
-/// Reads the key until `stop`; runs on a thread of its own, since the
-/// system's handle may not leave the thread that opened it.
+impl Shared {
+    pub fn take_mute_toggles(&self) -> u32 {
+        self.mute_toggles.swap(0, Ordering::AcqRel)
+    }
+
+    pub fn take_deafen_toggles(&self) -> u32 {
+        self.deafen_toggles.swap(0, Ordering::AcqRel)
+    }
+
+    pub fn clear_toggles(&self) {
+        self.mute_toggles.store(0, Ordering::Relaxed);
+        self.deafen_toggles.store(0, Ordering::Relaxed);
+    }
+}
+
+/// Reads the configured voice keys until `stop`; runs on a thread of its own,
+/// since the system's handle may not leave the thread that opened it.
 pub fn watch(shared: &Shared, stop: &AtomicBool) {
     let mut state: Option<DeviceState> = None;
     let mut refused: Option<Instant> = None;
+    let mut prev_bindings = Bindings::default();
+    let mut prev_mute = false;
+    let mut prev_deafen = false;
     while !stop.load(Ordering::Relaxed) {
-        let Some(key) = *lock(&shared.key) else {
+        let bindings = *lock(&shared.bindings);
+        if !bindings.any() {
             shared.held.store(false, Ordering::Relaxed);
+            prev_bindings = Bindings::default();
+            prev_mute = false;
+            prev_deafen = false;
             std::thread::sleep(IDLE);
             continue;
-        };
+        }
+        if bindings.mute != prev_bindings.mute {
+            prev_mute = false;
+        }
+        if bindings.deafen != prev_bindings.deafen {
+            prev_deafen = false;
+        }
+        prev_bindings = bindings;
         if state.is_none() && refused.is_none_or(|at| at.elapsed() >= RETRY) {
             state = open();
             refused = state.is_none().then(Instant::now);
             shared.unreadable.store(state.is_none(), Ordering::Relaxed);
         }
-        let held = state.as_ref().is_some_and(|state| key.held(state));
+        let held = bindings
+            .push
+            .is_some_and(|key| state.as_ref().is_some_and(|s| key.held(s)));
         shared.held.store(held, Ordering::Relaxed);
+        let mute_down = bindings
+            .mute
+            .is_some_and(|key| state.as_ref().is_some_and(|s| key.held(s)));
+        if mute_down && !prev_mute {
+            shared.mute_toggles.fetch_add(1, Ordering::AcqRel);
+        }
+        prev_mute = mute_down;
+        let deafen_down = bindings
+            .deafen
+            .is_some_and(|key| state.as_ref().is_some_and(|s| key.held(s)));
+        if deafen_down && !prev_deafen {
+            shared.deafen_toggles.fetch_add(1, Ordering::AcqRel);
+        }
+        prev_deafen = deafen_down;
         std::thread::sleep(POLL);
     }
     shared.held.store(false, Ordering::Relaxed);

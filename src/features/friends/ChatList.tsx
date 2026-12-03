@@ -1,4 +1,5 @@
 import type { ChatRoom, FriendsView } from '../../lib/contracts';
+import { Icon } from '../../components/Icon';
 import { strings } from '../../lib/strings';
 import { isoTime, listTime } from './chatTime';
 import styles from './Friends.module.css';
@@ -6,7 +7,7 @@ import { RoomAvatar } from './People';
 import { InVoice } from '../voice/CallParts';
 import { useVoice } from '../voice/useVoice';
 import { matches } from './search';
-import { previewText, roomTitle } from './useFriends';
+import { isRoomMuted, previewText, roomTitle } from './useFriends';
 
 const t = strings.friends;
 
@@ -40,6 +41,7 @@ export function ChatList({
       {rooms.map((room) => {
         const preview = previewText(room, view.me);
         const voice = room.kind === 'group' ? calls.get(room.id) : undefined;
+        const muted = isRoomMuted(room);
         return (
           <li key={room.id}>
             <button
@@ -56,6 +58,15 @@ export function ChatList({
                 <span className={styles.roomLine}>
                   <span className={styles.roomName} dir="auto">
                     {roomTitle(room, view.me)}
+                    {muted && (
+                      <span
+                        className={styles.mutedBell}
+                        title={t.actions.roomMuted}
+                        aria-label={t.actions.roomMuted}
+                      >
+                        <Icon name="bellOff" size={12} />
+                      </span>
+                    )}
                   </span>
                   {room.last !== null && (
                     <time className={styles.roomTime} dateTime={isoTime(room.last.created)}>
@@ -69,7 +80,11 @@ export function ChatList({
                   </span>
                   {voice !== undefined && <InVoice count={voice.seats.length} />}
                   {room.unread > 0 && (
-                    <span className={styles.count} aria-label={t.unread({ count: room.unread })}>
+                    <span
+                      className={styles.count}
+                      data-muted={muted ? 'true' : undefined}
+                      aria-label={t.unread({ count: room.unread })}
+                    >
                       {room.unread > 99 ? '99+' : room.unread}
                     </span>
                   )}

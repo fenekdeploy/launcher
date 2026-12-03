@@ -321,14 +321,20 @@ async fn changes_are_checked_and_split_into_calls_the_service_takes() {
     fake.answer(200, json!({ "rev": 1 }))
         .answer(200, json!({ "rev": 2 }))
         .answer(200, json!({ "rev": 3 }));
-    assert_eq!(fake.client().push("t", &me(), &changes).await, Ok(3));
-    let sizes: Vec<usize> = fake
-        .asked()
+    assert_eq!(
+        fake.client().push("t", &me(), &changes, Some(0)).await,
+        Ok(3)
+    );
+    let asked = fake.asked();
+    let sizes: Vec<usize> = asked
         .iter()
         .map(|a| a.2.as_ref().unwrap()["changes"].as_array().unwrap().len())
         .collect();
     assert_eq!(sizes, [500, 500, 200]);
-    assert_eq!(fake.asked()[0].2.as_ref().unwrap()["device"], ME);
+    assert_eq!(asked[0].1, "/v1/items?baseRev=0");
+    assert_eq!(asked[1].1, "/v1/items?baseRev=1");
+    assert_eq!(asked[2].1, "/v1/items?baseRev=2");
+    assert_eq!(asked[0].2.as_ref().unwrap()["device"], ME);
 
     // Large installations go in calls under the body limit.
     let fake = Fake::default();
@@ -342,8 +348,9 @@ async fn changes_are_checked_and_split_into_calls_the_service_takes() {
     for rev in 1..=10 {
         fake.answer(200, json!({ "rev": rev }));
     }
-    fake.client().push("t", &me(), &big).await.unwrap();
+    fake.client().push("t", &me(), &big, None).await.unwrap();
     for asked in fake.asked() {
+        assert_eq!(asked.1, "/v1/items");
         assert!(serde_json::to_vec(&asked.2.unwrap()).unwrap().len() < 2 * 1024 * 1024);
     }
 
@@ -362,7 +369,7 @@ async fn changes_are_checked_and_split_into_calls_the_service_takes() {
         },
     ];
     assert_eq!(
-        fake.client().push("t", &me(), &bad).await,
+        fake.client().push("t", &me(), &bad, Some(0)).await,
         Err(Problem::Refused("bad_request".to_owned()))
     );
     assert!(fake.asked().is_empty());
@@ -432,6 +439,7 @@ fn the_mirror_takes_pulls_and_sums_other_devices_playtime() {
                 4,
             ),
         ],
+        ..Pulled::default()
     });
     assert_eq!(mirror.minutes_elsewhere(&me(), day), 70);
     assert_eq!(mirror.minutes_elsewhere(&other, day), 50);
@@ -452,6 +460,7 @@ fn the_mirror_takes_pulls_and_sums_other_devices_playtime() {
             },
             5,
         )],
+        ..Pulled::default()
     });
     assert_eq!(mirror.minutes_elsewhere(&me(), day), 20);
     mirror.take(Pulled {
@@ -459,6 +468,7 @@ fn the_mirror_takes_pulls_and_sums_other_devices_playtime() {
         full: true,
         more: false,
         items: vec![],
+        ..Pulled::default()
     });
     assert!(mirror.items.is_empty() && mirror.rev == 9);
 
@@ -492,6 +502,7 @@ fn game_settings_go_both_ways_without_echoes() {
             setting("lang", json!("ru"), 3),
             setting("game/bad", json!(5), 3),
         ],
+        ..Pulled::default()
     };
     let came = pulled.game_values();
     assert_eq!(came.len(), 2);
@@ -577,7 +588,8 @@ async fn a_first_round_takes_the_account_s_settings_and_sends_this_device_s() {
             read: 2,
             taken: 1,
             sent: 2,
-            made: 0
+            made: 0,
+            ..round::Report::default()
         }
     );
     assert_eq!(here.game, map(&[("fov", "90"), ("guiScale", "3")]));
@@ -604,7 +616,7 @@ async fn a_first_round_takes_the_account_s_settings_and_sends_this_device_s() {
         .unwrap();
     assert_eq!(report, round::Report::default());
     assert_eq!(fake.asked().len(), 3);
-    assert!(fake.asked()[2].1.ends_with("since=3"));
+    assert!(fake.asked()[2].1.ends_with("since=4"));
 }
 
 #[tokio::test]
@@ -1054,4 +1066,47 @@ async fn an_installation_made_here_remembers_the_device_it_came_from() {
     assert_eq!(links.from.get(local).map(String::as_str), Some(OTHER));
     // Nothing is sent back while its mods are still on their way.
     assert_eq!(report.sent, 0);
+}
+
+#[tokio::test]
+async fn round_retries_pull_merge_push_on_stale_rev_and_reports_open_worlds() {
+    let dir = tempfile::tempdir().unwrap();
+    let fake = Fake::default();
+    // Attempt 1: pull rev 1, push with baseRev=1 gets 409 stale_rev (rev 2).
+    // Attempt 2: pull rev 2 (brings another device's guiScale + open world lock),
+    // merges without clobbering, and pushes with baseRev=2 -> rev 3.
+    fake.answer(
+        200,
+        json!({ "rev": 1, "full": false, "more": false, "items": [] }),
+    )
+    .answer(409, json!({ "error": "stale_rev", "rev": 2 }))
+    .answer(
+        200,
+        json!({
+            "rev": 2,
+            "full": false,
+            "more": false,
+            "items": [written(2, "setting", "game/guiScale", json!("4"), OTHER)],
+            "open": [{ "world": "w1", "device": OTHER, "name": "Honor 200", "since": 100 }],
+        }),
+    )
+    .answer(200, json!({ "rev": 3 }));
+
+    let mut here = Here {
+        game: map(&[("fov", "95")]),
+        ..Here::default()
+    };
+    let report = round::round(&fake.client(), "t", &me(), dir.path(), &mut here)
+        .await
+        .unwrap();
+    assert_eq!(report.taken, 1);
+    assert_eq!(report.sent, 1);
+    assert_eq!(report.open.get("w1").map(String::as_str), Some("Honor 200"));
+    assert_eq!(here.game.get("guiScale").map(String::as_str), Some("4"));
+    assert_eq!(here.game.get("fov").map(String::as_str), Some("95"));
+
+    let asked = fake.asked();
+    assert_eq!(asked[1].1, "/v1/items?baseRev=1");
+    assert_eq!(asked[3].1, "/v1/items?baseRev=2");
+    assert_eq!(Mirror::load(dir.path()).rev, 3);
 }

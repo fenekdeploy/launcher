@@ -591,7 +591,9 @@
           "friends": "Venner og chat virker ikke. Fejlen er hos os",
           "worlds": "Verdener med venner virker ikke. Fejlen er hos os",
           "mods": "Modkataloget virker ikke. Fejlen er hos os",
-          "skins": "Skins virker ikke. Fejlen er hos os"
+          "skins": "Skins virker ikke. Fejlen er hos os",
+          "oauth": "Login til Fenek-konto virker ikke. Fejlen er hos os",
+          "updates": "Launcheropdateringer og reserveserveren virker ikke. Fejlen er hos os"
         },
         "meaning": {
           "microsoft": "Du kan ikke logge ind eller skifte skin lige nu.",
@@ -600,7 +602,9 @@
           "friends": "Resten af launcheren virker stadig.",
           "worlds": "Singleplayer virker stadig.",
           "mods": "De mods, du har installeret, virker stadig.",
-          "skins": "Spillet virker. Skins dukker op senere."
+          "skins": "Spillet virker. Skins dukker op senere.",
+          "oauth": "Du kan ikke logge ind på din Fenek-konto lige nu. Installerede spil kan stadig startes.",
+          "updates": "Opdateringer og downloads fra reserveserveren er ikke tilgængelige lige nu. Installerede spil virker stadig."
         },
         "name": {
           "microsoft": "Microsoft-login",
@@ -609,7 +613,9 @@
           "friends": "Venner og chat",
           "worlds": "Verdener med venner",
           "mods": "Modkatalog",
-          "skins": "Skins"
+          "skins": "Skins",
+          "oauth": "Fenek-konto",
+          "updates": "Opdateringer og reserveserver"
         },
         "severalTitle": "Flere tjenester er nede lige nu",
         "severalLine": "Fejlen er ikke hos dig. Vores server oplever det samme.",
@@ -1779,7 +1785,17 @@
             "bad": "Dette er ikke et skin. Det skal være et kvadratisk billede med en bredde på 64, 128 eller 256 pixels eller en stribe med op til 32 af den slags billeder."
           },
           "zoom": "Zoom",
-          "more": "Mere"
+          "more": "Mere",
+          "paint": "Hvad vil du male?",
+          "glow": {
+            "title": "Glød",
+            "level": "Lysstyrke",
+            "levelN": "Lysstyrke {n}",
+            "hint": "Lysende pixels kan ses i mørket, ligesom en edderkops øjne. Blyanten bestemmer, hvor kraftigt en pixel lyser, fra 1 til 15, og viskelæderet slukker lyset. Pixelens farve ændres ikke. Spillere med Launcherens mod kan se lyset. Figuren her viser dit skin om natten.",
+            "count": "{n, plural, one {# pixel lyser} other {# pixels lyser}}",
+            "none": "Intet lyser endnu.",
+            "clear": "Sluk alt"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "venter på at blive sendt",
           "hereOnly": "kun på denne enhed",
           "copy": "kopi fra {device}",
-          "copyElsewhere": "kopi fra en anden enhed"
+          "copyElsewhere": "kopi fra en anden enhed",
+          "open": "åben på {device}",
+          "openElsewhere": "åben på en anden enhed",
+          "openNotice": "En af disse verdener er åben på en anden enhed. Hvis du også åbner den her, gemmes begge kopier."
         },
         "syncOff": "{name} gemmes nu kun på denne enhed. Kopien i skyen bliver der.",
         "syncOn": "{name} synkroniseres igen."
@@ -2552,7 +2571,14 @@
         "resourcepacks": "Ressourcepakkemappe",
         "shaderpacks": "Shadermappe",
         "logs": "Logmappe"
-      }
+      },
+      "phoneRenderer": "OpenGL-renderer",
+      "phoneRendererAuto": "Auto",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "Auto vælger MobileGlues til 1.17+ og GL4ES til 1.16 og ældre modpakker. Skift kun dette, hvis spillet eller et mod viser grafikfejl.",
+      "phoneRendererWarnGl4es": "GL4ES understøtter kun OpenGL 2.1 — Minecraft 1.17+ kræver normalt MobileGlues (eller Auto).",
+      "phoneRendererWarnMobileglues": "MobileGlues understøtter ikke de faste grafikfunktioner i OpenGL 2.1 — i Minecraft 1.16 og ældre kan skærmen derfor være tom. Brug GL4ES (eller Auto)."
     },
     "memory": {
       "recommended": "Anbefalet: {mib, number, ::group-off} MiB til {reason}.",
@@ -2971,6 +2997,21 @@
         "title": "En mod er ikke kompatibel med Android",
         "cause": "{modId, select, none {En mod} other {Modden {modId}}} forsøgte at indlæse et bibliotek til Linux på pc ({module}, kræver {library}), som ikke findes på Android.",
         "fix": "Deaktivér eller fjern denne mod — kun moddens udvikler kan tilføje understøttelse af Android."
+      },
+      "phoneModAlign": {
+        "title": "En mod er ikke kompatibel med 16 KB Android-enheder",
+        "cause": "{modId, select, none {En mod} other {Modden {modId}}} indeholder et bibliotek ({module}) med 4 KB-justering, som enheder med Android 15+ og 16 KB-sider ikke kan indlæse.",
+        "fix": "Deaktiver eller fjern denne mod, eller prøv en nyere version med understøttelse af Android 15+."
+      },
+      "macModArch": {
+        "title": "Et mod er bygget til en anden Mac-processor",
+        "cause": "{modId, select, none {Et mod} other {Moddet {modId}}} forsøgte at indlæse et bibliotek ({module}) bygget til {have}, men denne Mac kræver {need}.",
+        "fix": "Slå dette mod fra, eller vælg en version til processoren i din Mac."
+      },
+      "platformModNative": {
+        "title": "Et mods systembibliotek er ikke kompatibelt med dit system",
+        "cause": "{modId, select, none {Et mod} other {Moddet {modId}}} forsøgte at indlæse et systembibliotek ({module}), som ikke passer til dit styresystem eller din processor.",
+        "fix": "Deaktiver eller fjern moddet, eller vælg en version, der passer til dit system."
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux på en computer"
+          "linux": "Linux på en computer",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "Denne version har kun biblioteker til computere, så den kan ikke starte på denne telefon.",
         "graphicsPhone": "{pc}, på en telefon {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan-renderer",
           "desktop_gui": "pc-vinduer"
-        }
+        },
+        "platformFact": "Systemer",
+        "otherPlatform": "Andre systemer",
+        "otherPlatformFact": "Kan muligvis ikke starte her: indeholder kun systemspecifikke biblioteker til {platforms}.",
+        "otherPlatformHere": "Denne version indeholder kun systemspecifikke biblioteker til {platforms} og kan muligvis ikke starte på denne computer. Du kan stadig prøve at installere den eller vælge en anden version.",
+        "osIncompatible": "Ikke til dette system",
+        "osIncompatibleFact": "Markeret som inkompatibel med dit operativsystem.",
+        "osIncompatibleHere": "Dette mod er markeret som inkompatibelt med dit operativsystem og kan muligvis ikke starte her."
       },
       "add": {
         "title": "Føj {title} til {name}",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} har kun biblioteker til {platforms}, så moddet kan ikke starte på en telefon."
+        "pcOnly": "{title} har kun biblioteker til {platforms}, så moddet kan ikke starte på en telefon.",
+        "otherPlatform": "{title} har kun platformspecifikke biblioteker til {platforms}, så moddet kan muligvis ikke starte på denne computer."
       },
       "launchCheck": {
         "title": "Spillet kan måske ikke starte",
@@ -4690,17 +4749,17 @@
         "stepChoose": "Vælg",
         "stepReview": "Tjek",
         "stepCopy": "Kopiér",
-        "dropHere": "Træk en mappe eller zip hertil",
+        "dropHere": "Træk en mappe, zip eller .mrpack hertil",
         "dropOr": "eller",
         "dropRelease": "Slip for at se indholdet",
-        "dropOne": "Slip kun én mappe eller én zip",
+        "dropOne": "Slip kun én mappe, én zip eller én .mrpack",
         "fits": "Virker med:",
         "gameFolder": "Spilmappe/mods",
         "fitsMore": "{count} mere",
         "untouched": "De oprindelige filer ændres ikke: alt kopieres til en ny installation.",
-        "pickZip": "Vælg en zip…",
+        "pickZip": "Vælg en zip eller .mrpack…",
         "pickFolder": "Vælg en mappe…",
-        "pickZipTitle": "Vælg en eksporteret installation (zip)",
+        "pickZipTitle": "Vælg en eksporteret installation (zip eller .mrpack)",
         "pickFolderTitle": "Vælg installationsmappen eller mappen med mods",
         "reading": "Tjekker indholdet…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "Badlion Client-spilmappe",
           "zalith": "Zalith Launcher-modpakke",
           "fcl": "Fold Craft Launcher-modpakke",
-          "folder": "Mappe med mods"
+          "folder": "Mappe med mods",
+          "mrpack": "Modrinth-modpakke (.mrpack)"
         },
         "mods": "{count, plural, one {# mod} other {# mods}}",
         "files": "{count, plural, one {# fil} other {# filer}}",
@@ -4831,7 +4891,8 @@
           "free": "Kræver {need}, {free} ledig plads på telefonen",
           "short": "Der er ikke plads til alle modpakker, så dem, der er plads til, er markeret.",
           "zone": "Vælg en mappe eller zip"
-        }
+        },
+        "downloading": "Downloader mods"
       },
       "pack": {
         "install": "Installer",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "Mest flydende",
         "publishGraphicsHint": "Spillere kan ændre dette. Hvis Vulkan ikke virker, bruger launcheren OpenGL i stedet.",
         "packGraphics": "Grafik: {pc}",
-        "packGraphicsPhone": "Grafik: {pc}, på telefon {phone}"
+        "packGraphicsPhone": "Grafik: {pc}, på telefon {phone}",
+        "dropHint": "Slip for at tilføje mods, ressourcepakker eller shaders",
+        "dropAdded": "{count, plural, one {Fil tilføjet: {names}} other {{count} filer tilføjet: {names}}}",
+        "dropWrongLoader": "{count, plural, one {Fil tilføjet, men lavet til en anden modloader: {names}} other {Filer tilføjet, men lavet til en anden modloader: {names}}}",
+        "dropBlocked": "{count, plural, one {Fil blokeret af kataloget som skadelig: {names}} other {Filer blokeret af kataloget som skadelige: {names}}}",
+        "dropUnsupported": "{count, plural, one {Fil sprunget over, da den ikke understøttes: {names}} other {Filer sprunget over, da de ikke understøttes: {names}}}",
+        "searchLabel": "Søg i installerede filer",
+        "searchPlaceholder": "Søg efter navn eller fil…",
+        "searchClear": "Ryd søgning",
+        "filterLabel": "Filter",
+        "filterAll": "Alle ({count})",
+        "filterGroupStatus": "Status",
+        "filterGroupFolder": "Sektion",
+        "filterEnabled": "Slået til ({count})",
+        "filterDisabled": "Slået fra ({count})",
+        "filterUpdates": "Opdateringer klar ({count})",
+        "filterPinned": "Fastgjort ({count})",
+        "filterUnused": "Ikke nødvendige ({count})",
+        "filterByHand": "Tilføjet manuelt ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "Sortér",
+        "sortDefault": "Standardrækkefølge",
+        "sortName": "Navn (A–Å)",
+        "sortSize": "Størrelse",
+        "sortDisabledFirst": "Deaktiverede først",
+        "sortUpdatesFirst": "Opdateringer først",
+        "moreActions": "Flere handlinger for installerede filer",
+        "bulkMoreActions": "Flere massehandlinger",
+        "shownCount": "Viser {shown} af {total}",
+        "resetFilters": "Nulstil filtre",
+        "nothingMatches": "Ingen filer matcher filtrene.",
+        "selectMode": "Vælg",
+        "selectDone": "Færdig",
+        "selectItem": "Vælg {name}",
+        "selectAllInFolder": "Vælg alle ({count})",
+        "clearFolderSelection": "Fravælg alle",
+        "bulkRegion": "Massehandlinger",
+        "selectedCount": "Valgt: {count}",
+        "clearSelection": "Fravælg",
+        "bulkEnable": "Slå til",
+        "bulkDisable": "Slå fra",
+        "bulkRemove": "Fjern",
+        "bulkPin": "Fastgør valgte",
+        "bulkUnpin": "Frigør valgte",
+        "bulkSaveFavs": "Gem valgte i en mappe",
+        "bulkConfirmRemove": "Fjern ({count})",
+        "bulkRemoveQuestion": "{count, plural, one {Vil du fjerne # valgt fil fra installationen? Først oprettes en sikkerhedskopi af dine verdener.} other {Vil du fjerne # valgte filer fra installationen? Først oprettes én samlet sikkerhedskopi af dine verdener.}}",
+        "bulkNeededBy": "Andre mods, der er slået til, kræver nogle af dem: {names}. De kan ikke starte uden.",
+        "bulkInWorlds": "Der er blokke fra disse mods i verdenerne: {worlds}. Hvis du fjerner disse mods, forsvinder blokkene, næste gang spillet gemmer verdenen.",
+        "bulkAlsoRemove": "Fjern også biblioteker, som kun disse mods kræver: {names}",
+        "bulkCheckingNeeds": "Tjekker afhængigheder…"
       },
       "catalog": {
         "requestsGroup": "Dine ønsker til kataloget",
@@ -6434,7 +6545,9 @@
         "game": "Alle modpakker skal bruge samme Minecraft-version og samme modloader.",
         "loader": "Vælg en modloader: Fabric, Quilt, Forge eller NeoForge.",
         "banned": "Du kan forbyde op til 50 mods fra kataloget.",
-        "server": "Noget gik galt. Prøv igen."
+        "server": "Noget gik galt. Prøv igen.",
+        "webhook": "Indtast et gyldigt link til en Discord-webhook (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord afviste testbeskeden. Tjek, at webhooken ikke er slettet."
       },
       "add": {
         "title": "Tilføj server",
@@ -6739,7 +6852,23 @@
           "joinArgs": "Startindstillinger",
           "copy": "Kopiér: {what}",
           "copied": "Kopieret"
-        }
+        },
+        "month": "Spillere de seneste 30 dage",
+        "monthRange": "30 dage: {min, number} til {max, number}",
+        "monthEmpty": "Ingen spillere de seneste 30 dage",
+        "periodWeek": "7 dage",
+        "periodMonth": "30 dage",
+        "downSince": "Svarer ikke siden {since}",
+        "alertsTitle": "Besked om nedetid (Discord)",
+        "alertsHint": "Indsæt en webhook til en Discord-kanal for at få besked, hvis serveren ikke svarer ved 2 timekontroller i træk, og når den svarer igen.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "Gem webhook",
+        "alertsTest": "Send test",
+        "alertsRemove": "Fjern webhook",
+        "alertsSaved": "Webhook gemt.",
+        "alertsTested": "Testbesked sendt til Discord.",
+        "alertsRemoved": "Webhook fjernet.",
+        "alertsActive": "Tilsluttet: {masked}"
       },
       "build": {
         "title": "Servermodpakke",
@@ -7320,6 +7449,34 @@
         "listSwitch": "Venneliste",
         "acceptSwitch": "Modtag venneanmodninger",
         "sameList": "Det er den samme liste som i Minecraft 26.2 og nyere. Dine venner ser dig ikke som online, bare fordi launcheren er åben."
+      },
+      "emotes": {
+        "open": "Emojis og klistermærker",
+        "stickersTab": "Fenek",
+        "emojiTab": "Emojis",
+        "recent": "Seneste",
+        "addReaction": "Tilføj reaktion",
+        "quickReactions": "Hurtige reaktioner",
+        "moreReactions": "Flere reaktioner",
+        "stickerPreview": "Klistermærke"
+      },
+      "actions": {
+        "muteRoom": "Slå notifikationer fra",
+        "unmuteRoom": "Slå notifikationer til",
+        "mutePrompt": "Slå lyd og notifikationer fra:",
+        "mute1h": "1 time",
+        "mute8h": "8 timer",
+        "muteForever": "Indtil de slås til igen",
+        "roomMuted": "Notifikationer slået fra",
+        "reply": "Svar",
+        "replyingTo": "Svar til {nick}",
+        "replyDeleted": "Beskeden er slettet",
+        "edit": "Rediger",
+        "editing": "Redigerer besked",
+        "edited": "redigeret",
+        "save": "Gem",
+        "delete": "Slet",
+        "confirmDelete": "Vil du slette denne besked for alle?"
       }
     },
     "voice": {
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "På macOS beder systemet dig om at give launcheren adgang under Tilgængelighed. Uden adgang virker tasten kun i launcherens vindue.",
         "pushKeyNone": "Vælg en tast. Indtil da kan mikrofonen ikke tændes.",
         "keyWindowOnly": "Dit system lader ikke launcheren registrere tastetryk i andre vinduer, så tasten virker kun her. På macOS skal du give launcheren adgang under Systemindstillinger → Anonymitet & sikkerhed → Tilgængelighed.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "Automatisk lydstyrke",
+        "autoGainHint": "Skruer blidt op for svage mikrofoner og dæmper pludselige råb.",
+        "hotkeys": "Genvejstaster",
+        "muteKey": "Slå mikrofon fra",
+        "deafenKey": "Slå lyd fra",
+        "keyClear": "Fjern",
+        "hotkeysHint": "Tryk for at slå til eller fra under et opkald, også i spillet. Spillet registrerer også tastetrykket."
       },
       "keys": {
         "left": "{key} (venstre)",
@@ -8425,7 +8589,8 @@
           "world": "Verden",
           "mod": "Mod",
           "resourcePack": "Ressourcepakke",
-          "skin": "Skin"
+          "skin": "Skin",
+          "shaderPack": "Shaderpakke"
         },
         "installPack": "Åbn modpakken i kataloget",
         "packNotInCatalog": "Denne modpakke er ikke i kataloget, og launcheren kan kun installere modpakker fra kataloget.",
@@ -8442,7 +8607,39 @@
         "notOpened": "Launcheren kan ikke åbne denne filtype.",
         "noSpace": "Der er ikke nok plads på telefonen til denne fil.",
         "tooLarge": "Filen er for stor til launcheren.",
-        "unreadable": "Kunne ikke læse filen."
+        "unreadable": "Kunne ikke læse filen.",
+        "addShaderPack": "Tilføj shaderpakke"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "Spilmappe",
+          "mods": "Modmappe",
+          "saves": "Verdensmappe",
+          "resourcepacks": "Mappe til ressourcepakker",
+          "shaderpacks": "Shadermappe",
+          "logs": "Logmappe",
+          "screenshots": "Mappe til skærmbilleder",
+          "config": "Indstillingsmappe",
+          "crashReports": "Mappe til nedbrudsrapporter"
+        },
+        "intro": "Telefonens firmware tillod ikke, at systemets filhåndtering blev åbnet direkte. Du kan åbne mappen manuelt i Filer eller ZArchiver – launcheren er allerede tilsluttet Androids systemlager.",
+        "pathLabel": "Sti i filhåndteringen",
+        "filesApp": "Filer",
+        "appName": "Fenek Launcher",
+        "step1": "Åbn appen Filer (eller ZArchiver).",
+        "step2": "Vælg Fenek Launcher i sidemenuen.",
+        "step3Root": "Åbn mappen {target}.",
+        "step3Sub": "Åbn {target} → {subpath}.",
+        "addMod": "Tilføj .jar-fil fra telefonen",
+        "addingMod": "Tilføjer…",
+        "pickModTitle": "Vælg en mod (.jar)",
+        "modAdded": "Tilføjet som {name}.",
+        "retry": "Prøv igen",
+        "retryFull": "Prøv at åbne igen",
+        "retrying": "Åbner…",
+        "copyPath": "Kopiér sti",
+        "copied": "Kopieret",
+        "close": "Luk"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "Launcher-konsol",
         "filterZip": "ZIP-arkiv",
         "filterModrinthPack": "Modrinth-modpakke",
-        "filterCurseforgePack": "CurseForge-modpakke"
+        "filterCurseforgePack": "CurseForge-modpakke",
+        "filterImportArchive": "Modpakker og ZIP-arkiver"
       },
       "phoneEditor": {
         "done": "Færdig",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "Sletter den gamle datamappe",
     "Couldn’t save details of an interrupted operation.": "Oplysninger om en afbrudt handling kunne ikke gemmes.",
     "Couldn’t download {what} (HTTP {status}).": "Kunne ikke downloade {what} (HTTP {status}).",
-    "Drag in just one folder or one zip.": "Træk én mappe eller én zip-fil hertil.",
     "The map stopped drawing.": "Tegningen af kortet blev stoppet.",
     "Duplicating stopped.": "Duplikeringen blev stoppet.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Hver JVM-parameter skal starte med \"-\", og en eventuel værdi skal stå efter \"=\": {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "Overførslens filliste stemmer ikke overens med det, rummet oplyste.",
     "The world handoff size does not match its files.": "Den angivne størrelse på overførslen af verdenen stemmer ikke med filernes størrelse.",
     "The world handoff was cancelled.": "Overførslen af verdenen blev annulleret.",
-    "This world handoff uses an unsupported format.": "Denne overførsel af verdenen bruger et format, der ikke understøttes."
+    "This world handoff uses an unsupported format.": "Denne overførsel af verdenen bruger et format, der ikke understøttes.",
+    "This file isn’t a Minecraft mod (.jar).": "Denne fil er ikke en Minecraft-mod (.jar).",
+    "Drag in just one folder, zip or .mrpack.": "Træk kun én mappe, zip-fil eller .mrpack-fil ind.",
+    "Too many files selected.": "Der er valgt for mange filer."
   }
 }

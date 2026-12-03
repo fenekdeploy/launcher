@@ -2,6 +2,7 @@ package to.fenek.skins.game;
 
 import to.fenek.skins.core.Api;
 import to.fenek.skins.core.DiskCache;
+import to.fenek.skins.core.Glow;
 import to.fenek.skins.core.Nicks;
 import to.fenek.skins.core.Profile;
 import to.fenek.skins.core.Rules;
@@ -53,13 +54,24 @@ public final class FenekSkins implements Skins.Sink {
     private final Map<String, Worn> worn = new ConcurrentHashMap<>();
     /** Texture hash → its frames and how many players wear it. Render thread only. */
     private final Map<String, Registered> registered = new HashMap<>();
+    /**
+     * A frame → its glow, for the frames that have one: what {@code GlowLayer} draws
+     * again at full light. Render thread only.
+     */
+    private final Map<Identifier, Identifier> glows = new HashMap<>();
+
+    /** The light the game draws a glowing pixel with: block and sky light 15. */
+    public static final int FULL_LIGHT = 0xF000F0;
 
     private static final class Registered {
         final Identifier[] frames;
+        /** Per frame, its glow or null. */
+        final Identifier[] glows;
         int users;
 
-        Registered(Identifier[] frames) {
+        Registered(Identifier[] frames, Identifier[] glows) {
             this.frames = frames;
+            this.glows = glows;
         }
     }
 
@@ -172,6 +184,15 @@ public final class FenekSkins implements Skins.Sink {
                 vanilla.secure());
     }
 
+    /**
+     * The glow of a texture the game draws (a frame of ours), or null when it has none: then
+     * nothing is drawn again. Called by the render layers on the render thread.
+     */
+    public static Identifier glow(Identifier texture) {
+        FenekSkins self = instance;
+        return self == null || texture == null || self.glows.isEmpty() ? null : self.glows.get(texture);
+    }
+
     @Override
     public void ready(String key, Profile profile, byte[] skin, byte[] cape) {
         Minecraft.getInstance().execute(() -> {
@@ -193,12 +214,17 @@ public final class FenekSkins implements Skins.Sink {
     private Identifier[] take(Texture texture, byte[] png) {
         Registered known = registered.get(texture.hash);
         if (known == null) {
-            Identifier[] frames = register(texture, png);
-            if (frames == null) {
+            Identifier[][] made = register(texture, png);
+            if (made == null) {
                 return null;
             }
-            known = new Registered(frames);
+            known = new Registered(made[0], made[1]);
             registered.put(texture.hash, known);
+            for (int f = 0; f < made[0].length; f++) {
+                if (made[1][f] != null) {
+                    glows.put(made[0][f], made[1][f]);
+                }
+            }
         }
         known.users++;
         return known.frames;
@@ -217,20 +243,32 @@ public final class FenekSkins implements Skins.Sink {
         if (known != null && --known.users <= 0) {
             registered.remove(texture.hash);
             for (Identifier frame : known.frames) {
+                glows.remove(frame);
                 Textures.release(frame);
+            }
+            for (Identifier glow : known.glows) {
+                if (glow != null) {
+                    Textures.release(glow);
+                }
             }
         }
     }
 
-    /** Decodes a checked PNG and registers each frame as a texture; null if it cannot be. */
-    private static Identifier[] register(Texture texture, byte[] png) {
+    /**
+     * Decodes a checked PNG and registers each frame as a texture, and each frame's glow
+     * where its mask lights anything: the frames, then the glows (null where none).
+     * Null if it cannot be.
+     */
+    private static Identifier[][] register(Texture texture, byte[] png) {
         try (NativeImage image = NativeImage.read(png)) {
             if (image.getWidth() != texture.width || image.getHeight() != texture.height) {
                 return null;
             }
             int width = texture.width;
             int height = texture.frameHeight();
+            byte[] mask = Glow.mask(png, texture.width, texture.height);
             Identifier[] frames = new Identifier[texture.frames];
+            Identifier[] glows = new Identifier[texture.frames];
             for (int f = 0; f < texture.frames; f++) {
                 int[] argb = new int[width * height];
                 for (int y = 0; y < height; y++) {
@@ -238,28 +276,39 @@ public final class FenekSkins implements Skins.Sink {
                         argb[y * width + x] = image.getPixel(x, f * height + y);
                     }
                 }
+                int[] lit = mask == null ? null : Glow.asAlpha(mask, f * width * height, width * height);
                 int frameHeight = height;
                 if (texture.kind == Rules.Kind.SKIN) {
                     if (height * 2 == width) {
                         argb = SkinImage.upgradeLegacy(argb, width);
+                        lit = lit == null ? null : SkinImage.upgradeLegacy(lit, width);
                         frameHeight = width;
                     }
                     SkinImage.opaqueInnerLayer(argb, width);
                 }
-                NativeImage frame = new NativeImage(width, frameHeight, true);
-                for (int y = 0; y < frameHeight; y++) {
-                    for (int x = 0; x < width; x++) {
-                        frame.setPixel(x, y, argb[y * width + x]);
-                    }
+                String name = texture.kind.name().toLowerCase(java.util.Locale.ROOT) + "/" + texture.hash + "/" + f;
+                frames[f] = Identifier.fromNamespaceAndPath(ID, name);
+                Textures.register(frames[f], image(argb, width, frameHeight));
+                int[] glow = lit == null ? null : Glow.frame(argb, Glow.fromAlpha(lit));
+                if (glow != null) {
+                    glows[f] = Identifier.fromNamespaceAndPath(ID, "glow/" + name);
+                    Textures.register(glows[f], image(glow, width, frameHeight));
                 }
-                frames[f] = Identifier.fromNamespaceAndPath(ID,
-                        texture.kind.name().toLowerCase(java.util.Locale.ROOT) + "/" + texture.hash + "/" + f);
-                Textures.register(frames[f], frame);
             }
-            return frames;
+            return new Identifier[][] {frames, glows};
         } catch (IOException | RuntimeException e) {
             LOG.warn("A texture could not be used: {}", e.getClass().getSimpleName());
             return null;
         }
+    }
+
+    private static NativeImage image(int[] argb, int width, int height) {
+        NativeImage image = new NativeImage(width, height, true);
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                image.setPixel(x, y, argb[y * width + x]);
+            }
+        }
+        return image;
     }
 }

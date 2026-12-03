@@ -54,6 +54,7 @@ import { leaveGuarded } from '../lib/unsaved';
 import { ConfirmComputer } from '../features/accounts/ConfirmComputer';
 import { WorldFromPhone } from '../features/instances/FromComputer';
 import { TakeFromComputer } from '../features/instances/TakeFromComputer';
+import { FolderFallbackSheet } from '../features/files/FolderFallbackSheet';
 import { OpenedSheet } from '../features/files/OpenedSheet';
 import { RailDiscord } from './RailDiscord';
 import { RailEarn } from './RailEarn';
@@ -1788,6 +1789,7 @@ export function App() {
             }}
           />
         )}
+        <FolderFallbackSheet />
         {takeLink !== null && (
           <TakeFromComputer
             key={takeLink}

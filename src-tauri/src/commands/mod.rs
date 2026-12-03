@@ -30,6 +30,7 @@ use crate::state::dto::{
 use crate::worlds::safety::export_file_name;
 
 pub mod account_sync;
+pub mod content_drop;
 pub mod favs;
 pub mod keys;
 pub mod mc_friends;
@@ -2787,17 +2788,33 @@ pub fn instance_jar_mods_remove(
     Ok(crate::jar_mods::view(&instance))
 }
 
+/// Returned only on Android when the device's firmware blocks launching the system
+/// file manager directly into our SAF DocumentsProvider; desktop platforms and direct
+/// Android opens return `None` (`null` in JSON).
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FolderFallback {
+    pub instance_id: Option<crate::storage::paths::InstanceId>,
+    pub world_id: Option<crate::storage::paths::WorldId>,
+    pub target_name: String,
+    pub folder: Option<GameFolder>,
+    pub subpath: String,
+}
+
 /// Shows in the file manager a folder that a game or server may write in: only
 /// a real folder, never a link the game left in its place, and on macOS revealed in
 /// Finder, so LaunchServices never starts an app bundle the game wrote there. On Linux
 /// the desktop's file manager is asked over D-Bus: `xdg-open` looks the path up again
 /// later, when the game may have swapped a file of its own in, and opens a file with
 /// the app its type names. A folder the game asked for goes no other way (`by_game`).
+/// Returns `Ok(true)` when opened directly, or `Ok(false)` on Android when the device's
+/// firmware refused direct launch and the UI should show the guided SAF fallback sheet.
 pub(crate) fn show_folder<R: Runtime>(
     app: &AppHandle<R>,
     dir: &std::path::Path,
     by_game: bool,
-) -> LauncherResult<()> {
+) -> LauncherResult<bool> {
+    #[cfg(not(target_os = "android"))]
     use tauri_plugin_opener::OpenerExt;
     if !std::fs::symlink_metadata(dir).is_ok_and(|m| m.is_dir()) {
         return Err(crate::error::LauncherError::internal(
@@ -2812,29 +2829,53 @@ pub(crate) fn show_folder<R: Runtime>(
             "This is not a regular folder.",
         ));
     }
-    #[cfg(target_os = "macos")]
-    let opened = {
-        let _ = by_game;
-        app.opener().reveal_item_in_dir(dir).map_err(|_| ())
-    };
-    #[cfg(target_os = "linux")]
-    let opened = file_manager_shows(dir).or_else(|()| {
-        if by_game {
-            Err(())
-        } else {
+    #[cfg(target_os = "android")]
+    {
+        let _ = app;
+        match crate::file_dialog::phone::open_folder(dir) {
+            Ok(crate::file_dialog::phone::FolderOpenStatus::Opened) => Ok(true),
+            Ok(crate::file_dialog::phone::FolderOpenStatus::Fallback) => {
+                if by_game {
+                    Err(crate::error::LauncherError::internal(
+                        "Couldn’t open the file manager.",
+                    ))
+                } else {
+                    Ok(false)
+                }
+            }
+            Err(_) => Err(crate::error::LauncherError::internal(
+                "Couldn’t open the file manager.",
+            )),
+        }
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        #[cfg(target_os = "macos")]
+        let opened = {
+            let _ = by_game;
+            app.opener().reveal_item_in_dir(dir).map_err(|_| ())
+        };
+        #[cfg(target_os = "linux")]
+        let opened = file_manager_shows(dir).or_else(|()| {
+            if by_game {
+                Err(())
+            } else {
+                app.opener()
+                    .open_path(dir.to_string_lossy(), None::<&str>)
+                    .map_err(|_| ())
+            }
+        });
+        #[cfg(not(any(target_os = "macos", target_os = "linux")))]
+        let opened = {
+            let _ = by_game;
             app.opener()
                 .open_path(dir.to_string_lossy(), None::<&str>)
                 .map_err(|_| ())
-        }
-    });
-    #[cfg(not(any(target_os = "macos", target_os = "linux")))]
-    let opened = {
-        let _ = by_game;
-        app.opener()
-            .open_path(dir.to_string_lossy(), None::<&str>)
-            .map_err(|_| ())
-    };
-    opened.map_err(|()| crate::error::LauncherError::internal("Couldn’t open the file manager."))
+        };
+        opened
+            .map(|()| true)
+            .map_err(|()| crate::error::LauncherError::internal("Couldn’t open the file manager."))
+    }
 }
 
 /// Asks the desktop's file manager to show `dir` (`org.freedesktop.FileManager1`): a
@@ -2891,13 +2932,27 @@ pub fn open_instance_folder<R: Runtime>(
     app: AppHandle<R>,
     state: State<'_, AppState>,
     request: MutationRequest<FolderPayload>,
-) -> LauncherResult<()> {
+) -> LauncherResult<Option<FolderFallback>> {
     crate::state::ledger::validate_request_id(&request.request_id)?;
     let id = request.payload.instance_id;
-    state.require_instance(id)?;
+    let instance = state.require_instance(id)?;
     let root = state.require_data_root()?;
     let dir = game_folder(&root.instance_dir(id), request.payload.folder)?;
-    show_folder(&app, &dir, false)
+    if show_folder(&app, &dir, false)? {
+        Ok(None)
+    } else {
+        Ok(Some(FolderFallback {
+            instance_id: Some(id),
+            world_id: None,
+            target_name: instance.display_name,
+            folder: request.payload.folder,
+            subpath: request
+                .payload
+                .folder
+                .map(|f| f.name().to_owned())
+                .unwrap_or_default(),
+        }))
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -2975,6 +3030,14 @@ pub(crate) fn zip_filter(language: &str) -> crate::file_dialog::Filter {
     crate::file_dialog::Filter {
         name: crate::i18n::t(language, "dialogs.filterZip"),
         extensions: &["zip"],
+    }
+}
+
+/// The archive filter of the import dialog (`.zip` and `.mrpack`).
+pub(crate) fn import_archive_filter(language: &str) -> crate::file_dialog::Filter {
+    crate::file_dialog::Filter {
+        name: crate::i18n::t(language, "dialogs.filterImportArchive"),
+        extensions: &["zip", "mrpack"],
     }
 }
 
@@ -4633,8 +4696,9 @@ pub async fn friends_send<R: Runtime>(
     app: AppHandle<R>,
     room: String,
     body: String,
+    reply_to: Option<i64>,
 ) -> FriendsResult<crate::friends::ChatMessage> {
-    friends(&app).send(&app, &room, &body).await
+    friends(&app).send(&app, &room, &body, reply_to).await
 }
 
 #[tauri::command]
@@ -6966,11 +7030,11 @@ pub async fn mods_import_pick<R: Runtime>(
     let fallback = if folder {
         "Choose the instance or mods folder"
     } else {
-        "Choose the exported instance (zip)"
+        "Choose an archive (.zip or .mrpack)"
     };
     let title = window_title(title, fallback);
     if !folder {
-        let filter = zip_filter(app.state::<AppState>().settings().language.as_str());
+        let filter = import_archive_filter(app.state::<AppState>().settings().language.as_str());
         let picked = crate::file_dialog::pick_file(&app, title, filter, IMPORT_ZIP_MAX)
             .await
             .map_err(crate::file_dialog::FileProblem::launcher_error)?;
@@ -7345,41 +7409,80 @@ pub async fn mods_import_apply<R: Runtime>(
     let game = root.game_dir(id);
     let emitter = app.clone();
     let cancel = claim.cancel.clone();
-    let result = tauri::async_runtime::spawn_blocking(move || -> LauncherResult<_> {
-        let emit = move |progress: crate::mods::content::Progress| {
-            let _ = emitter.emit(crate::mods::PROGRESS_EVENT, progress);
-        };
-        // A build from a phone launcher: its worlds, screenshots and packs come from
-        // that launcher's folder now.
-        let mirror = phone_mirror().clone().filter(|m| m.holds(picked.path()));
-        if let Some(mirror) = &mirror {
-            #[cfg(target_os = "android")]
-            crate::file_dialog::phone_move::fill(&mirror.second_pass(picked.path()))
-                .map_err(crate::file_dialog::FileProblem::launcher_error)?;
-            #[cfg(not(target_os = "android"))]
-            let _ = mirror;
-        }
-        // Listed again when a phone launcher's second pass ran: what it brought in was
-        // not there when the build was read.
-        let picked = if mirror.is_some() {
-            crate::mods::import::listed_again(picked)?
+    let mrpack_files = picked.mrpack_files().to_vec();
+    let result: LauncherResult<crate::mods::import::Report> = async {
+        let dl_summary = if !mrpack_files.is_empty() {
+            crate::mods::online(&state)?;
+            let harmful = mods.harmful().await.map_err(|_| {
+                crate::error::LauncherError::new(
+                    ErrorCode::ServiceUnavailable,
+                    "Couldn’t check the catalog to see if this mod is safe. Try again when you’re online.",
+                )
+            })?;
+            let dl_emitter = emitter.clone();
+            let emit_dl = move |progress: crate::mods::content::Progress| {
+                let _ = dl_emitter.emit(crate::mods::PROGRESS_EVENT, progress);
+            };
+            crate::mods::import::mrpack::download(
+                &mods.client,
+                &mods.content,
+                &root,
+                id,
+                &mrpack_files,
+                &harmful,
+                &cancel,
+                &emit_dl,
+            )
+            .await?
         } else {
-            crate::mods::import::listed(picked)?
+            crate::mods::import::mrpack::DownloadSummary::default()
         };
-        let mut report = crate::mods::import::copy(&picked, &game, id, &cancel, &emit)?;
-        if let Some(mirror) = &mirror {
-            mirror.moved(picked.path());
-        }
-        // Prism's and MultiMC's jar mods go to the installation's own list.
-        let (jar_mods, left) = crate::mods::import::take_jar_mods(&picked, &root, id, &cancel)?;
-        report.left_out += left;
-        // The band in its Installed tab says what came over.
-        let _ = crate::mods::import::report::save_record(&root, id, &picked);
-        Ok((report, jar_mods, root))
-    })
-    .await
-    .map_err(|_| crate::error::LauncherError::internal("A file operation stopped unexpectedly."))?;
-    let result = result.and_then(|(mut report, jar_mods, root)| {
+
+        let copy_root = root.clone();
+        let copy_cancel = cancel.clone();
+        let copy_emitter = emitter.clone();
+        let (mut report, jar_mods, root) =
+            tauri::async_runtime::spawn_blocking(move || -> LauncherResult<_> {
+                let emit = move |progress: crate::mods::content::Progress| {
+                    let _ = copy_emitter.emit(crate::mods::PROGRESS_EVENT, progress);
+                };
+                // A build from a phone launcher: its worlds, screenshots and packs come from
+                // that launcher's folder now.
+                let mirror = phone_mirror().clone().filter(|m| m.holds(picked.path()));
+                if let Some(mirror) = &mirror {
+                    #[cfg(target_os = "android")]
+                    crate::file_dialog::phone_move::fill(&mirror.second_pass(picked.path()))
+                        .map_err(crate::file_dialog::FileProblem::launcher_error)?;
+                    #[cfg(not(target_os = "android"))]
+                    let _ = mirror;
+                }
+                // Listed again when a phone launcher's second pass ran: what it brought in was
+                // not there when the build was read.
+                let picked = if mirror.is_some() {
+                    crate::mods::import::listed_again(picked)?
+                } else {
+                    crate::mods::import::listed(picked)?
+                };
+                let mut report =
+                    crate::mods::import::copy(&picked, &game, id, &copy_cancel, &emit)?;
+                if let Some(mirror) = &mirror {
+                    mirror.moved(picked.path());
+                }
+                // Prism's and MultiMC's jar mods go to the installation's own list.
+                let (jar_mods, left) =
+                    crate::mods::import::take_jar_mods(&picked, &copy_root, id, &copy_cancel)?;
+                report.left_out += left;
+                // The band in its Installed tab says what came over.
+                let _ = crate::mods::import::report::save_record(&copy_root, id, &picked);
+                Ok((report, jar_mods, copy_root))
+            })
+            .await
+            .map_err(|_| {
+                crate::error::LauncherError::internal("A file operation stopped unexpectedly.")
+            })??;
+        report.files += dl_summary.files;
+        report.kept += dl_summary.kept;
+        report.left_out += dl_summary.left_out;
         if jar_mods.is_empty() {
             return Ok(report);
         }
@@ -7394,7 +7497,8 @@ pub async fn mods_import_apply<R: Runtime>(
         })?;
         crate::jar_mods::sweep(&root, id, &instance.jar_mods);
         Ok(report)
-    });
+    }
+    .await;
     let phase = match &result {
         Ok(_) => {
             let mut left = picked_import(&mods);
@@ -9560,6 +9664,53 @@ pub async fn friends_send_pack<R: Runtime>(
     friends(&app).send_pack(&app, &room, &code).await
 }
 
+/// Toggles a curated reaction (safe Unicode emoji or built-in Fenek emote ID)
+/// on a chat message.
+#[tauri::command]
+pub async fn friends_react<R: Runtime>(
+    app: AppHandle<R>,
+    message: i64,
+    emoji: String,
+) -> FriendsResult<bool> {
+    friends(&app).react(&app, message, &emoji).await
+}
+
+/// Sends a built-in Fenek sticker emote (`kind = "emote"`) to a chat room.
+#[tauri::command]
+pub async fn friends_send_emote<R: Runtime>(
+    app: AppHandle<R>,
+    room: String,
+    emote: String,
+) -> FriendsResult<crate::friends::ChatMessage> {
+    friends(&app).send_emote(&app, &room, &emote).await
+}
+
+/// Sets per-room notification mute (`0` = unmuted, `-1` = forever, `>0` = Unix seconds).
+#[tauri::command]
+pub async fn friends_set_room_mute<R: Runtime>(
+    app: AppHandle<R>,
+    room: String,
+    until: i64,
+) -> FriendsResult<()> {
+    friends(&app).set_room_mute(&app, &room, until).await
+}
+
+/// Edits one's own plain-text message within the 15-minute window.
+#[tauri::command]
+pub async fn friends_edit<R: Runtime>(
+    app: AppHandle<R>,
+    message: i64,
+    body: String,
+) -> FriendsResult<crate::friends::ChatMessage> {
+    friends(&app).edit(&app, message, &body).await
+}
+
+/// Deletes one's own message (excluding ended call records).
+#[tauri::command]
+pub async fn friends_delete<R: Runtime>(app: AppHandle<R>, message: i64) -> FriendsResult<()> {
+    friends(&app).delete(&app, message).await
+}
+
 /// The owner takes a friend off the code's list "Installed by": they keep the
 /// pack and get no more word of its updates.
 #[tauri::command]
@@ -10241,6 +10392,40 @@ pub async fn mods_set_enabled<R: Runtime>(
     .await
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ModsManyEnabledPayload {
+    pub instance_id: crate::storage::paths::InstanceId,
+    pub paths: Vec<String>,
+    pub enabled: bool,
+}
+
+/// Turns multiple files of an installation on or off in one validated batch.
+#[tauri::command]
+pub async fn mods_set_enabled_many<R: Runtime>(
+    app: AppHandle<R>,
+    request: MutationRequest<ModsManyEnabledPayload>,
+) -> LauncherResult<usize> {
+    crate::state::ledger::validate_request_id(&request.request_id)?;
+    let payload = request.payload;
+    if payload.paths.len() > crate::mods::content::MAX_LISTED {
+        return Err(LauncherError::invalid_input("Too many files selected."));
+    }
+    let mods = mods(&app);
+    let _claim = mods.content.claim(payload.instance_id)?;
+    blocking(app, move |state| {
+        state.activity().ensure_instance_idle(payload.instance_id)?;
+        let (root, _) = crate::mods::content::instance_of(state, payload.instance_id)?;
+        crate::mods::content::set_enabled_many(
+            &root,
+            payload.instance_id,
+            &payload.paths,
+            payload.enabled,
+        )
+    })
+    .await
+}
+
 // ----- "Find the culprit" -----
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -10399,6 +10584,34 @@ pub async fn mods_pin<R: Runtime>(
     .await
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ModsManyPinPayload {
+    pub instance_id: crate::storage::paths::InstanceId,
+    pub paths: Vec<String>,
+    pub pinned: bool,
+}
+
+/// Pins or unpins multiple files of an installation in a single lock pass.
+#[tauri::command]
+pub async fn mods_pin_many<R: Runtime>(
+    app: AppHandle<R>,
+    request: MutationRequest<ModsManyPinPayload>,
+) -> LauncherResult<usize> {
+    crate::state::ledger::validate_request_id(&request.request_id)?;
+    let payload = request.payload;
+    if payload.paths.len() > crate::mods::content::MAX_LISTED {
+        return Err(LauncherError::invalid_input("Too many files selected."));
+    }
+    let mods = mods(&app);
+    let _claim = mods.content.claim(payload.instance_id)?;
+    blocking(app, move |state| {
+        let (root, _) = crate::mods::content::instance_of(state, payload.instance_id)?;
+        crate::mods::content::pin_many(&root, payload.instance_id, &payload.paths, payload.pinned)
+    })
+    .await
+}
+
 /// Which mods need a mod about to be turned off or removed, and what only it
 /// needed; without the catalog, what the launcher noted when it installed
 /// them.
@@ -10408,10 +10621,31 @@ pub async fn mods_needed_by<R: Runtime>(
     instance_id: crate::storage::paths::InstanceId,
     path: String,
 ) -> LauncherResult<crate::mods::content::NeededBy> {
+    mods_needed_by_many(app, instance_id, vec![path]).await
+}
+
+/// Which remaining enabled mods need any of `paths` about to be turned off or removed,
+/// which launcher-installed libraries outside `paths` go unused, and which worlds hold
+/// blocks from them.
+#[tauri::command]
+pub async fn mods_needed_by_many<R: Runtime>(
+    app: AppHandle<R>,
+    instance_id: crate::storage::paths::InstanceId,
+    paths: Vec<String>,
+) -> LauncherResult<crate::mods::content::NeededBy> {
     use crate::mods::content;
+    if paths.len() > content::MAX_LISTED {
+        return Err(LauncherError::invalid_input("Too many files selected."));
+    }
     let state = app.state::<AppState>();
     let (root, _) = content::instance_of(&state, instance_id)?;
-    content::content_path(&root.game_dir(instance_id), &path)?;
+    let game = root.game_dir(instance_id);
+    for path in &paths {
+        content::content_path(&game, path)?;
+    }
+    if paths.is_empty() {
+        return Ok(content::NeededBy::default());
+    }
     let online = crate::mods::online(&state).is_ok();
     let mods = mods(&app);
     let identified = if online {
@@ -10433,25 +10667,34 @@ pub async fn mods_needed_by<R: Runtime>(
     };
     let mut needed = mods
         .content
-        .needed_by(
+        .needed_by_many(
             online.then_some(&mods.client),
             &root,
             instance_id,
             &identified,
-            &path,
+            &paths,
         )
         .await;
-    if path.starts_with("mods/") {
-        let game = root.game_dir(instance_id);
+    let mod_paths: Vec<String> = paths
+        .into_iter()
+        .filter(|p| p.starts_with("mods/"))
+        .collect();
+    if !mod_paths.is_empty() {
         let found = tauri::async_runtime::spawn_blocking(move || {
             use crate::worlds::blocks;
-            let ids = blocks::jar_ids(&game, std::path::Path::new(&path));
+            let mut ids = std::collections::BTreeSet::new();
+            for path in &mod_paths {
+                ids.extend(blocks::jar_ids(&game, std::path::Path::new(path)));
+            }
+            if ids.is_empty() {
+                return Vec::new();
+            }
             let deadline = std::time::Instant::now() + blocks::BUDGET;
-            blocks::worlds_holding(&game.join("saves"), &ids, deadline)
+            blocks::worlds_holding(&game.join("saves"), &ids, deadline).worlds
         })
         .await
         .unwrap_or_default();
-        needed.worlds = found.worlds;
+        needed.worlds = found;
     }
     Ok(needed)
 }
@@ -10502,6 +10745,48 @@ pub async fn mods_remove<R: Runtime>(
         )?;
         let (root, _) = crate::mods::content::instance_of(state, payload.instance_id)?;
         crate::mods::content::remove(&root, payload.instance_id, &payload.path)
+    })
+    .await
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ModsManyRemovePayload {
+    pub instance_id: crate::storage::paths::InstanceId,
+    pub paths: Vec<String>,
+    /// A removal goes on without copying the worlds.
+    #[serde(default)]
+    pub without_copy: bool,
+}
+
+/// Deletes multiple files from an installation's content folders with a single
+/// pre-change world snapshot and a single lock update.
+#[tauri::command]
+pub async fn mods_remove_many<R: Runtime>(
+    app: AppHandle<R>,
+    request: MutationRequest<ModsManyRemovePayload>,
+) -> LauncherResult<usize> {
+    crate::state::ledger::validate_request_id(&request.request_id)?;
+    let payload = request.payload;
+    if payload.paths.len() > crate::mods::content::MAX_LISTED {
+        return Err(LauncherError::invalid_input("Too many files selected."));
+    }
+    let mods = mods(&app);
+    let _claim = mods.content.claim(payload.instance_id)?;
+    blocking(app, move |state| {
+        state.activity().ensure_instance_idle(payload.instance_id)?;
+        if payload.paths.is_empty() {
+            return Ok(0);
+        }
+        // Kept with the worlds once for the whole batch: "Put back as it was" brings them all back.
+        keep_before_change(
+            state,
+            payload.instance_id,
+            &payload.paths,
+            payload.without_copy,
+        )?;
+        let (root, _) = crate::mods::content::instance_of(state, payload.instance_id)?;
+        crate::mods::content::remove_many(&root, payload.instance_id, &payload.paths)
     })
     .await
 }
@@ -11815,6 +12100,43 @@ pub async fn monitor_remove<R: Runtime>(
         .await
 }
 
+/// Configures or updates a Discord webhook for downtime/recovery alerts (owner only).
+#[tauri::command]
+pub async fn monitor_set_alerts<R: Runtime>(
+    app: AppHandle<R>,
+    id: String,
+    webhook: String,
+) -> crate::monitor::write::WriteResult<crate::monitor::write::ServerAlerts> {
+    let accounts = launcher_account_of(&app);
+    monitor_writes(&app)
+        .set_alerts(&app.state::<AppState>(), &*accounts, &id, &webhook)
+        .await
+}
+
+/// Disables and removes the configured Discord alert webhook (owner only).
+#[tauri::command]
+pub async fn monitor_delete_alerts<R: Runtime>(
+    app: AppHandle<R>,
+    id: String,
+) -> crate::monitor::write::WriteResult<crate::monitor::write::ServerAlerts> {
+    let accounts = launcher_account_of(&app);
+    monitor_writes(&app)
+        .delete_alerts(&app.state::<AppState>(), &*accounts, &id)
+        .await
+}
+
+/// Sends a rate-limited test notification to the configured Discord webhook (owner only).
+#[tauri::command]
+pub async fn monitor_test_alerts<R: Runtime>(
+    app: AppHandle<R>,
+    id: String,
+) -> crate::monitor::write::WriteResult<()> {
+    let accounts = launcher_account_of(&app);
+    monitor_writes(&app)
+        .test_alerts(&app.state::<AppState>(), &*accounts, &id)
+        .await
+}
+
 /// A vote for a server of the catalog: once a day, never for one's own.
 #[tauri::command]
 pub async fn monitor_vote<R: Runtime>(
@@ -13008,16 +13330,26 @@ pub fn worlds_open_folder<R: Runtime>(
     app: AppHandle<R>,
     state: State<'_, AppState>,
     world: crate::storage::paths::WorldId,
-) -> LauncherResult<()> {
+) -> LauncherResult<Option<FolderFallback>> {
     let root = state.require_data_root()?;
-    crate::worlds::world::load(&root, world)?;
+    let record = crate::worlds::world::load(&root, world)?;
     // The server may write in its folder: never through a link it left there.
     let dir = if crate::worlds::safety::played(&root, world) {
         crate::worlds::safety::save_dir(&root, world)
     } else {
         root.world_dir(world)
     };
-    show_folder(&app, &dir, false)
+    if show_folder(&app, &dir, false)? {
+        Ok(None)
+    } else {
+        Ok(Some(FolderFallback {
+            instance_id: None,
+            world_id: Some(world),
+            target_name: record.name,
+            folder: None,
+            subpath: String::new(),
+        }))
+    }
 }
 
 /// A computer of the account, for the device list.

@@ -591,7 +591,9 @@
           "friends": "بخش دوستان و چت فعلاً کار نمی‌کند. مشکل از ماست، نه شما",
           "worlds": "دنیاهای مشترک با دوستان فعلاً کار نمی‌کنند. مشکل از ماست، نه شما",
           "mods": "فهرست مادها فعلاً کار نمی‌کند. مشکل از ماست، نه شما",
-          "skins": "پوسته‌ها فعلاً کار نمی‌کنند. مشکل از ماست، نه شما"
+          "skins": "پوسته‌ها فعلاً کار نمی‌کنند. مشکل از ماست، نه شما",
+          "oauth": "ورود به حساب Fenek فعلاً کار نمی‌کند. مشکل از ماست، نه شما",
+          "updates": "به‌روزرسانی لانچر و سرور جایگزین دانلود فعلاً کار نمی‌کنند. مشکل از ماست، نه شما"
         },
         "meaning": {
           "microsoft": "فعلاً نمی‌توانید وارد حساب شوید یا پوسته‌تان را عوض کنید.",
@@ -600,7 +602,9 @@
           "friends": "بقیه بخش‌های لانچر همچنان کار می‌کنند.",
           "worlds": "بازی تک‌نفره همچنان کار می‌کند.",
           "mods": "مادهایی که نصب کرده‌اید همچنان کار می‌کنند.",
-          "skins": "بازی کار می‌کند؛ پوسته‌ها بعداً نمایش داده می‌شوند."
+          "skins": "بازی کار می‌کند؛ پوسته‌ها بعداً نمایش داده می‌شوند.",
+          "oauth": "فعلاً نمی‌توانید وارد حساب Fenek شوید. بازی‌های نصب‌شده همچنان اجرا می‌شوند.",
+          "updates": "فعلاً به‌روزرسانی و دانلود از سرور جایگزین در دسترس نیست. بازی‌های نصب‌شده همچنان کار می‌کنند."
         },
         "name": {
           "microsoft": "ورود با Microsoft",
@@ -609,7 +613,9 @@
           "friends": "دوستان و چت",
           "worlds": "دنیاهای مشترک با دوستان",
           "mods": "فهرست مادها",
-          "skins": "پوسته‌ها"
+          "skins": "پوسته‌ها",
+          "oauth": "حساب Fenek",
+          "updates": "به‌روزرسانی و سرور جایگزین"
         },
         "severalTitle": "چند سرویس فعلاً قطع هستند",
         "severalLine": "مشکل از شما نیست. سرور ما هم همین وضعیت را می‌بیند.",
@@ -1779,7 +1785,17 @@
             "bad": "این فایل پوسته نیست. باید تصویری مربعی با عرض ۶۴، ۱۲۸ یا ۲۵۶ پیکسل، یا نواری از حداکثر ۳۲ فریم با همین اندازه‌ها باشد."
           },
           "zoom": "بزرگ‌نمایی",
-          "more": "بیشتر"
+          "more": "بیشتر",
+          "paint": "چه چیزی را رنگ کنیم",
+          "glow": {
+            "title": "درخشش",
+            "level": "شدت نور",
+            "levelN": "شدت نور {n}",
+            "hint": "پیکسل‌های درخشان در تاریکی دیده می‌شوند، مثل چشم‌های عنکبوت. با مداد، شدت نور هر پیکسل را از ۱ تا ۱۵ تنظیم کنید و با پاک‌کن، درخشش آن را خاموش کنید. رنگ پیکسل تغییری نمی‌کند. بازیکنانی که ماد لانچر را دارند، این درخشش را می‌بینند؛ شخصیت اینجا هم پوسته شما را در شب نشان می‌دهد.",
+            "count": "{n, plural, one {# پیکسل می‌درخشد} other {# پیکسل می‌درخشند}}",
+            "none": "هنوز چیزی نمی‌درخشد.",
+            "clear": "خاموش کردن همه"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "در انتظار ارسال",
           "hereOnly": "فقط در این دستگاه",
           "copy": "کپی از {device}",
-          "copyElsewhere": "کپی از دستگاهی دیگر"
+          "copyElsewhere": "کپی از دستگاهی دیگر",
+          "open": "روی {device} باز است",
+          "openElsewhere": "روی دستگاه دیگری باز است",
+          "openNotice": "یکی از این دنیاها الان روی دستگاه دیگری باز است. اگر اینجا هم بازش کنی، هر دو نسخه نگه داشته می‌شوند."
         },
         "syncOff": "«{name}» فقط در این دستگاه می‌ماند. کپی آن در فضای ابری هم سر جایش می‌ماند.",
         "syncOn": "«{name}» دوباره همگام‌سازی می‌شود."
@@ -2552,7 +2571,14 @@
         "resourcepacks": "پوشه بسته‌های منابع",
         "shaderpacks": "پوشه شیدرها",
         "logs": "پوشه گزارش‌ها"
-      }
+      },
+      "phoneRenderer": "رندرکننده OpenGL",
+      "phoneRendererAuto": "خودکار",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "حالت خودکار برای نسخه‌های 1.17 به بعد MobileGlues و برای مادپک‌های 1.16 و قدیمی‌تر GL4ES را انتخاب می‌کند. فقط اگر بازی یا مادی مشکل نمایش دارد، این گزینه را تغییر دهید.",
+      "phoneRendererWarnGl4es": "GL4ES فقط از OpenGL 2.1 پشتیبانی می‌کند؛ نسخه‌های 1.17 به بعد Minecraft معمولاً به MobileGlues (یا حالت خودکار) نیاز دارند.",
+      "phoneRendererWarnMobileglues": "MobileGlues از توابع ثابت OpenGL 2.1 پشتیبانی نمی‌کند؛ در نسخه‌های 1.16 و قدیمی‌تر Minecraft ممکن است صفحه خالی بماند. از GL4ES (یا حالت خودکار) استفاده کنید."
     },
     "memory": {
       "recommended": "پیشنهاد: {mib, number, ::group-off} MiB برای {reason}.",
@@ -2971,6 +2997,21 @@
         "title": "یک ماد با Android سازگار نیست",
         "cause": "{modId, select, none {یک ماد} other {ماد {modId}}} سعی کرد کتابخانه‌ای مخصوص Linux کامپیوتر را بارگذاری کند ({module} به {library} نیاز دارد)، اما این کتابخانه در Android وجود ندارد.",
         "fix": "این ماد را غیرفعال یا حذف کنید — فقط سازندهٔ ماد می‌تواند پشتیبانی از Android را به آن اضافه کند."
+      },
+      "phoneModAlign": {
+        "title": "ماد با دستگاه‌های Android با صفحات ۱۶ کیلوبایتی سازگار نیست",
+        "cause": "{modId, select, none {یک ماد} other {ماد {modId}}} شامل کتابخانه‌ای ({module}) با هم‌ترازی ۴ کیلوبایتی است که دستگاه‌های Android 15+ با صفحات حافظهٔ ۱۶ کیلوبایتی نمی‌توانند آن را بارگذاری کنند.",
+        "fix": "این ماد را غیرفعال یا حذف کنید، یا نسخهٔ جدیدتری از آن را که از Android 15+ پشتیبانی می‌کند امتحان کنید."
+      },
+      "macModArch": {
+        "title": "ماد برای پردازندهٔ دیگری از Mac ساخته شده",
+        "cause": "{modId, select, none {یک ماد} other {ماد {modId}}} سعی کرد کتابخانهٔ ({module}) را که برای معماری {have} ساخته شده بارگذاری کند، اما این Mac به {need} نیاز دارد.",
+        "fix": "این ماد را غیرفعال کنید یا نسخه‌ای را انتخاب کنید که برای پردازندهٔ Mac شما ساخته شده باشد."
+      },
+      "platformModNative": {
+        "title": "کتابخانهٔ بومی ماد با این سیستم سازگار نیست",
+        "cause": "{modId, select, none {یک ماد} other {ماد {modId}}} سعی کرد کتابخانهٔ بومی ({module}) را بارگذاری کند که با سیستم‌عامل یا پردازندهٔ شما سازگار نیست.",
+        "fix": "این ماد را غیرفعال یا حذف کنید، یا نسخه‌ای سازگار با سیستم خود انتخاب کنید."
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux روی کامپیوتر"
+          "linux": "Linux روی کامپیوتر",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "این نسخه فقط کتابخانه‌های مخصوص کامپیوتر را دارد، پس روی این گوشی اجرا نمی‌شود.",
         "graphicsPhone": "{pc}، روی گوشی {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "رندرکننده Vulkan",
           "desktop_gui": "پنجره‌های مخصوص کامپیوتر"
-        }
+        },
+        "platformFact": "سیستم‌ها",
+        "otherPlatform": "سیستم‌های دیگر",
+        "otherPlatformFact": "ممکن است روی این سیستم اجرا نشود: فقط کتابخانه‌های بومی مخصوص {platforms} را دارد.",
+        "otherPlatformHere": "این نسخه فقط کتابخانه‌های بومی مخصوص {platforms} را دارد و ممکن است روی این کامپیوتر اجرا نشود. با این حال می‌توانید نصبش کنید یا نسخه دیگری انتخاب کنید.",
+        "osIncompatible": "ناسازگار با این سیستم",
+        "osIncompatibleFact": "به‌عنوان ناسازگار با سیستم‌عامل شما مشخص شده است.",
+        "osIncompatibleHere": "این ماد به‌عنوان ناسازگار با سیستم‌عامل شما مشخص شده و ممکن است اجرا نشود."
       },
       "add": {
         "title": "افزودن {title} به {name}",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} فقط برای {platforms} کتابخانه دارد، پس این ماد روی گوشی اجرا نمی‌شود."
+        "pcOnly": "{title} فقط برای {platforms} کتابخانه دارد، پس این ماد روی گوشی اجرا نمی‌شود.",
+        "otherPlatform": "{title} فقط برای {platforms} کتابخانهٔ بومی دارد، پس ممکن است این ماد روی این کامپیوتر اجرا نشود."
       },
       "launchCheck": {
         "title": "شاید بازی اجرا نشود",
@@ -4690,17 +4749,17 @@
         "stepChoose": "انتخاب",
         "stepReview": "بررسی",
         "stepCopy": "کپی",
-        "dropHere": "پوشه یا فایل zip را اینجا بکشید",
+        "dropHere": "پوشه یا فایل zip یا .mrpack را اینجا بکشید",
         "dropOr": "یا",
         "dropRelease": "رها کنید تا محتویاتش را ببینید",
-        "dropOne": "فقط یک پوشه یا یک فایل zip اینجا رها کنید",
+        "dropOne": "فقط یک پوشه یا یک فایل zip یا .mrpack اینجا رها کنید",
         "fits": "سازگار با:",
         "gameFolder": "پوشه بازی/mods",
         "fitsMore": "{count} مورد دیگر",
         "untouched": "فایل‌های اصلی دست‌نخورده می‌مانند: همه‌چیز در یک نمونه بازی جدید کپی می‌شود.",
-        "pickZip": "انتخاب zip…",
+        "pickZip": "انتخاب zip یا .mrpack…",
         "pickFolder": "انتخاب پوشه…",
-        "pickZipTitle": "انتخاب نمونه بازی خروجی‌گرفته‌شده (zip)",
+        "pickZipTitle": "انتخاب نمونه بازی خروجی‌گرفته‌شده (zip یا .mrpack)",
         "pickFolderTitle": "انتخاب پوشه نمونه بازی یا پوشه مادها",
         "reading": "در حال بررسی محتویات…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "پوشه بازی Badlion Client",
           "zalith": "مادپک Zalith Launcher",
           "fcl": "مادپک Fold Craft Launcher",
-          "folder": "پوشه مادها"
+          "folder": "پوشه مادها",
+          "mrpack": "مادپک Modrinth (.mrpack)"
         },
         "mods": "{count, plural, one {# ماد} other {# ماد}}",
         "files": "{count, plural, one {# فایل} other {# فایل}}",
@@ -4831,7 +4891,8 @@
           "free": "فضای لازم: {need}، فضای خالی گوشی: {free}",
           "short": "برای همه مادپک‌ها جا نیست؛ آن‌هایی که جا می‌شوند انتخاب شده‌اند.",
           "zone": "انتخاب پوشه یا zip"
-        }
+        },
+        "downloading": "در حال دانلود مادها"
       },
       "pack": {
         "install": "نصب",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "روان‌ترین",
         "publishGraphicsHint": "بازیکنان می‌توانند این تنظیم را تغییر دهند. اگر Vulkan کار نکند، لانچر از OpenGL استفاده می‌کند.",
         "packGraphics": "گرافیک: {pc}",
-        "packGraphicsPhone": "گرافیک: {pc}، در گوشی {phone}"
+        "packGraphicsPhone": "گرافیک: {pc}، در گوشی {phone}",
+        "dropHint": "برای افزودن ماد، بسته منابع یا شیدر، رها کنید",
+        "dropAdded": "{count, plural, one {فایل اضافه شد: {names}} other {{count} فایل اضافه شد: {names}}}",
+        "dropWrongLoader": "{count, plural, one {اضافه شد، اما برای ماد لودر دیگری ساخته شده است: {names}} other {اضافه شدند، اما برای ماد لودر دیگری ساخته شده‌اند: {names}}}",
+        "dropBlocked": "{count, plural, one {فهرست این فایل را مخرب تشخیص داد و مسدود کرد: {names}} other {فهرست این فایل‌ها را مخرب تشخیص داد و مسدود کرد: {names}}}",
+        "dropUnsupported": "{count, plural, one {این فایل پشتیبانی نمی‌شود و اضافه نشد: {names}} other {این فایل‌ها پشتیبانی نمی‌شوند و اضافه نشدند: {names}}}",
+        "searchLabel": "جستجو در فایل‌های نصب‌شده",
+        "searchPlaceholder": "جستجو با نام یا نام فایل…",
+        "searchClear": "پاک کردن جستجو",
+        "filterLabel": "فیلتر",
+        "filterAll": "همه ({count})",
+        "filterGroupStatus": "وضعیت",
+        "filterGroupFolder": "بخش",
+        "filterEnabled": "روشن ({count})",
+        "filterDisabled": "خاموش ({count})",
+        "filterUpdates": "دارای به‌روزرسانی ({count})",
+        "filterPinned": "سنجاق‌شده ({count})",
+        "filterUnused": "دیگر لازم نیست ({count})",
+        "filterByHand": "دستی اضافه شده ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "مرتب‌سازی",
+        "sortDefault": "ترتیب پیش‌فرض",
+        "sortName": "نام (الف تا ی)",
+        "sortSize": "اندازه",
+        "sortDisabledFirst": "اول خاموش‌ها",
+        "sortUpdatesFirst": "اول دارای به‌روزرسانی",
+        "moreActions": "کارهای بیشتر با فایل‌های نصب‌شده",
+        "bulkMoreActions": "کارهای گروهی بیشتر",
+        "shownCount": "نمایش {shown} از {total}",
+        "resetFilters": "بازنشانی فیلترها",
+        "nothingMatches": "با این فیلترها چیزی پیدا نشد.",
+        "selectMode": "انتخاب",
+        "selectDone": "تمام",
+        "selectItem": "انتخاب {name}",
+        "selectAllInFolder": "انتخاب همه ({count})",
+        "clearFolderSelection": "لغو انتخاب همه",
+        "bulkRegion": "کارهای گروهی",
+        "selectedCount": "انتخاب‌شده: {count}",
+        "clearSelection": "لغو انتخاب",
+        "bulkEnable": "روشن کردن",
+        "bulkDisable": "خاموش کردن",
+        "bulkRemove": "حذف",
+        "bulkPin": "سنجاق کردن انتخاب‌شده‌ها",
+        "bulkUnpin": "برداشتن سنجاق انتخاب‌شده‌ها",
+        "bulkSaveFavs": "ذخیره انتخاب‌شده‌ها در پوشه",
+        "bulkConfirmRemove": "حذف ({count})",
+        "bulkRemoveQuestion": "{count, plural, one {# فایل انتخاب‌شده از نمونه بازی حذف شود؟ پیش از حذف، یک نسخه پشتیبان از دنیاهای شما ساخته می‌شود.} other {# فایل انتخاب‌شده از نمونه بازی حذف شود؟ پیش از حذف، یک نسخه پشتیبان مشترک از دنیاهای شما ساخته می‌شود.}}",
+        "bulkNeededBy": "مادهای روشن دیگری به بعضی از این موارد نیاز دارند: {names}. بدون آن‌ها، این مادها اجرا نمی‌شوند.",
+        "bulkInWorlds": "بلوک‌های این مادها در این دنیاها وجود دارند: {worlds}. بدون این مادها، دفعه بعد که بازی دنیا را ذخیره کند، این بلوک‌ها ناپدید می‌شوند.",
+        "bulkAlsoRemove": "کتابخانه‌هایی که فقط این مادها به آن‌ها نیاز داشتند هم حذف شوند: {names}",
+        "bulkCheckingNeeds": "در حال بررسی وابستگی‌ها…"
       },
       "catalog": {
         "requestsGroup": "درخواست‌های شما از کاتالوگ",
@@ -6434,7 +6545,9 @@
         "game": "همه مادپک‌ها باید از یک نسخه Minecraft و یک ماد لودر یکسان استفاده کنند.",
         "loader": "یک ماد لودر انتخاب کنید: Fabric، Quilt، Forge یا NeoForge.",
         "banned": "می‌توانید حداکثر ۵۰ ماد از فهرست را ممنوع کنید.",
-        "server": "مشکلی پیش آمد. دوباره امتحان کنید."
+        "server": "مشکلی پیش آمد. دوباره امتحان کنید.",
+        "webhook": "یک لینک معتبر وب‌هوک Discord وارد کنید (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord پیام آزمایشی را نپذیرفت. بررسی کنید که وب‌هوک حذف نشده باشد."
       },
       "add": {
         "title": "افزودن سرور",
@@ -6739,7 +6852,23 @@
           "joinArgs": "گزینه‌های اجرا",
           "copy": "کپی: {what}",
           "copied": "کپی شد"
-        }
+        },
+        "month": "بازیکن‌ها در ۳۰ روز",
+        "monthRange": "در ۳۰ روز: از {min, number} تا {max, number}",
+        "monthEmpty": "در ۳۰ روز گذشته بازیکنی نبوده",
+        "periodWeek": "۷ روز",
+        "periodMonth": "۳۰ روز",
+        "downSince": "از {since} پاسخ نمی‌دهد",
+        "alertsTitle": "هشدارهای قطعی (Discord)",
+        "alertsHint": "وب‌هوک کانال Discord را وارد کنید تا اگر سرور در دو بررسی ساعتیِ پیاپی پاسخ نداد و وقتی دوباره فعال شد، به شما خبر بدهیم.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "ذخیره وب‌هوک",
+        "alertsTest": "ارسال آزمایشی",
+        "alertsRemove": "حذف وب‌هوک",
+        "alertsSaved": "وب‌هوک ذخیره شد.",
+        "alertsTested": "پیام آزمایشی به Discord فرستاده شد.",
+        "alertsRemoved": "وب‌هوک حذف شد.",
+        "alertsActive": "متصل: {masked}"
       },
       "build": {
         "title": "مادپک سرور",
@@ -7320,6 +7449,34 @@
         "listSwitch": "فهرست دوستان",
         "acceptSwitch": "پذیرش درخواست دوستی",
         "sameList": "این همان فهرست دوستان در Minecraft 26.2 و جدیدتر است. فقط باز بودن لانچر باعث نمی‌شود دوستان شما را آنلاین ببینند."
+      },
+      "emotes": {
+        "open": "ایموجی و استیکر",
+        "stickersTab": "فنک",
+        "emojiTab": "ایموجی",
+        "recent": "اخیر",
+        "addReaction": "افزودن واکنش",
+        "quickReactions": "واکنش‌های سریع",
+        "moreReactions": "واکنش‌های بیشتر",
+        "stickerPreview": "استیکر"
+      },
+      "actions": {
+        "muteRoom": "قطع اعلان‌ها",
+        "unmuteRoom": "فعال کردن اعلان‌ها",
+        "mutePrompt": "قطع صدا و اعلان‌های این گفتگو:",
+        "mute1h": "۱ ساعت",
+        "mute8h": "۸ ساعت",
+        "muteForever": "تا فعال‌سازی دوباره",
+        "roomMuted": "اعلان‌ها قطع شدند",
+        "reply": "پاسخ",
+        "replyingTo": "پاسخ به {nick}",
+        "replyDeleted": "پیام حذف شده",
+        "edit": "ویرایش",
+        "editing": "ویرایش پیام",
+        "edited": "ویرایش‌شده",
+        "save": "ذخیره",
+        "delete": "حذف",
+        "confirmDelete": "این پیام برای همه حذف شود؟"
       }
     },
     "voice": {
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "در macOS، سیستم از شما می‌خواهد در تنظیمات دسترس‌پذیری به لانچر اجازهٔ دسترسی بدهید. بدون این اجازه، کلید فقط در پنجرهٔ لانچر کار می‌کند.",
         "pushKeyNone": "یک کلید انتخاب کنید. تا آن موقع میکروفون روشن نمی‌شود.",
         "keyWindowOnly": "سیستم به لانچر اجازه نمی‌دهد فشردن کلید را در پنجره‌های دیگر تشخیص دهد، پس کلید فقط اینجا کار می‌کند. در macOS، از این مسیر به لانچر اجازهٔ دسترسی بدهید: تنظیمات سیستم ← حریم خصوصی و امنیت ← دسترس‌پذیری.",
-        "thresholdValue": "{value} دسی‌بل"
+        "thresholdValue": "{value} دسی‌بل",
+        "autoGain": "تنظیم خودکار بلندی صدا",
+        "autoGainHint": "صدای ضعیف میکروفون را به‌آرامی بلندتر و فریادهای ناگهانی را آرام‌تر می‌کند.",
+        "hotkeys": "کلیدهای میانبر",
+        "muteKey": "خاموش کردن میکروفون",
+        "deafenKey": "قطع صدا",
+        "keyClear": "پاک کردن",
+        "hotkeysHint": "هنگام تماس، حتی داخل بازی، با زدن این کلیدها میکروفون یا صدا را قطع و وصل کنید. بازی هم زدن این کلیدها را دریافت می‌کند."
       },
       "keys": {
         "left": "{key} (چپ)",
@@ -8425,7 +8589,8 @@
           "world": "دنیا",
           "mod": "ماد",
           "resourcePack": "بسته منابع",
-          "skin": "پوسته"
+          "skin": "پوسته",
+          "shaderPack": "بسته شیدر"
         },
         "installPack": "باز کردن مادپک در فهرست",
         "packNotInCatalog": "این مادپک در فهرست نیست و لانچر فقط مادپک‌های موجود در فهرست را نصب می‌کند.",
@@ -8442,7 +8607,39 @@
         "notOpened": "لانچر نمی‌تواند این نوع فایل را باز کند.",
         "noSpace": "فضای کافی در گوشی برای این فایل نیست.",
         "tooLarge": "حجم فایل برای لانچر بیش از حد زیاد است.",
-        "unreadable": "خواندن فایل ممکن نشد."
+        "unreadable": "خواندن فایل ممکن نشد.",
+        "addShaderPack": "افزودن بسته شیدر"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "پوشه بازی",
+          "mods": "پوشه مادها",
+          "saves": "پوشه دنیاها",
+          "resourcepacks": "پوشه بسته‌های منابع",
+          "shaderpacks": "پوشه شیدرها",
+          "logs": "پوشه گزارش‌ها",
+          "screenshots": "پوشه عکس‌های صفحه",
+          "config": "پوشه تنظیمات",
+          "crashReports": "پوشه گزارش‌های خرابی"
+        },
+        "intro": "نرم‌افزار سیستمی گوشی اجازه نداد مدیر فایل سیستم مستقیم باز شود. می‌توانید این پوشه را خودتان با برنامه «فایل‌ها» یا ZArchiver باز کنید؛ لانچر از قبل به فضای ذخیره‌سازی سیستمی Android متصل است.",
+        "pathLabel": "مسیر در مدیر فایل",
+        "filesApp": "فایل‌ها",
+        "appName": "Fenek Launcher",
+        "step1": "برنامه «فایل‌ها» (یا ZArchiver) را باز کنید.",
+        "step2": "از منوی کناری، Fenek Launcher را انتخاب کنید.",
+        "step3Root": "پوشه {target} را باز کنید.",
+        "step3Sub": "مسیر {target} → {subpath} را باز کنید.",
+        "addMod": "افزودن فایل .jar از گوشی",
+        "addingMod": "در حال افزودن…",
+        "pickModTitle": "انتخاب ماد (.jar)",
+        "modAdded": "با نام {name} اضافه شد.",
+        "retry": "تلاش دوباره",
+        "retryFull": "تلاش دوباره برای باز کردن",
+        "retrying": "در حال باز کردن…",
+        "copyPath": "کپی مسیر",
+        "copied": "کپی شد",
+        "close": "بستن"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "کنسول لانچر",
         "filterZip": "آرشیو ZIP",
         "filterModrinthPack": "مادپک Modrinth",
-        "filterCurseforgePack": "مادپک CurseForge"
+        "filterCurseforgePack": "مادپک CurseForge",
+        "filterImportArchive": "مادپک‌ها و آرشیوهای ZIP"
       },
       "phoneEditor": {
         "done": "تمام",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "حذف پوشه قدیمی داده‌ها",
     "Couldn’t save details of an interrupted operation.": "ذخیره جزئیات عملیات متوقف‌شده ممکن نشد.",
     "Couldn’t download {what} (HTTP {status}).": "دانلود {what} انجام نشد (HTTP {status}).",
-    "Drag in just one folder or one zip.": "یک پوشه یا یک فایل zip را به اینجا بکشید.",
     "The map stopped drawing.": "رسم نقشه متوقف شد.",
     "Duplicating stopped.": "ساخت کپی متوقف شد.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "هر گزینه JVM باید با «-» شروع شود و مقدار آن بعد از «=» بیاید: {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "فهرست فایل‌های انتقال با آنچه اتاق اعلام کرده بود مطابقت ندارد.",
     "The world handoff size does not match its files.": "حجم انتقال دنیا با حجم فایل‌های آن مطابقت ندارد.",
     "The world handoff was cancelled.": "انتقال دنیا لغو شد.",
-    "This world handoff uses an unsupported format.": "قالب این انتقال دنیا پشتیبانی نمی‌شود."
+    "This world handoff uses an unsupported format.": "قالب این انتقال دنیا پشتیبانی نمی‌شود.",
+    "This file isn’t a Minecraft mod (.jar).": "این فایل ماد Minecraft (.jar) نیست.",
+    "Drag in just one folder, zip or .mrpack.": "فقط یک پوشه یا یک فایل zip یا .mrpack را بکشید و رها کنید.",
+    "Too many files selected.": "تعداد فایل‌های انتخاب‌شده بیش از حد مجاز است."
   }
 }

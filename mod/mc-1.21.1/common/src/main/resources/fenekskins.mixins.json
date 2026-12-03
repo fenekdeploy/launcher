@@ -11,7 +11,10 @@
     "PlayerListMixin",
     "ChatComponentMixin",
     "ScreenClickMixin",
-    "RestartMixin"
+    "RestartMixin",
+    "PlayerRendererMixin",
+    "CapeLayerMixin",
+    "LayersAccess"
   ],
   "injectors": {
     "defaultRequire": 1

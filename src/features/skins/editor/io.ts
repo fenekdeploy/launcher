@@ -2,6 +2,7 @@
 // this device only: in the launcher's webview storage, on the site in the browser's.
 import { fromLegacy, resized } from './convert';
 import { FRAMES_MAX, FRAME_MS_MAX, FRAME_MS_MIN, splitStrip, stripPixels } from './frames';
+import { bytesOfDataUrl, dataUrlOf, glowOf, withGlow } from './glow';
 import { type EditorSize, isEditorSize } from './layout';
 import { type Frame, Picture } from './picture';
 import { dataUrlBytes, isPngDataUrl, looksSlim } from '../textures';
@@ -21,20 +22,19 @@ export function toCanvas(picture: Picture): HTMLCanvasElement {
   return canvas;
 }
 
-export function toPng(picture: Picture): string {
-  return toCanvas(picture).toDataURL('image/png');
-}
-
-/** The frames as one PNG, one under another (a still skin is its one picture). */
+/** The frames as one PNG, one under another (a still skin is its one picture), with
+ * what glows in them in its own chunk. */
 export function framesPng(list: readonly Frame[]): string {
-  const first = list[0];
-  if (list.length === 1 && first !== undefined) return toPng(first.picture);
-  const { width, height, data } = stripPixels(list);
+  const { width, height, data, glow } = stripPixels(list);
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   canvas.getContext('2d')?.putImageData(new ImageData(data, width, height), 0, 0);
-  return canvas.toDataURL('image/png');
+  const plain = canvas.toDataURL('image/png');
+  if (!glow.some((level) => level > 0)) return plain;
+  const bytes = bytesOfDataUrl(plain);
+  const lit = bytes === null ? null : withGlow(bytes, glow);
+  return lit === null ? plain : dataUrlOf(lit);
 }
 
 /** What an opened picture became, and what the screen should say about it. */
@@ -50,9 +50,11 @@ export interface Opened {
 }
 
 /** A skin from an image: 64, 128 or 256 square, the old half-height layout, a strip
- * of frames or a larger HD skin (made 256). Anything else is null. */
+ * of frames or a larger HD skin (made 256). Anything else is null. `glow` is the
+ * file's glow, a level for each pixel of the whole image (the old layout has none). */
 export function openImage(
   image: CanvasImageSource & { width: number; height: number },
+  glow: Uint8Array | null = null,
 ): Opened | null {
   const { width, height } = image;
   if (!Number.isInteger(width) || width < 64 || width > 1024 || width % 64 !== 0) return null;
@@ -70,7 +72,9 @@ export function openImage(
   context.imageSmoothingEnabled = false;
   context.drawImage(image, 0, 0, width, canvas.height, 0, 0, width, canvas.height);
   const data = new Uint8ClampedArray(context.getImageData(0, 0, width, canvas.height).data);
-  let frames = legacy ? [fromLegacy(width, data)] : splitStrip(width, canvas.height, data);
+  let frames = legacy
+    ? [fromLegacy(width, data)]
+    : splitStrip(width, canvas.height, data, glow?.length === width * height ? glow : null);
   const first = frames[0];
   if (first === undefined) return null;
   const slim = !legacy && looksSlim(count === 1 ? canvas : toCanvas(first));
@@ -80,7 +84,15 @@ export function openImage(
   return { picture, slim, legacy, shrunk, frames };
 }
 
-export function loadPicture(src: string): Promise<HTMLImageElement> {
+/** A skin from a PNG `data:` URL, with its glow (`openImage`). */
+export async function openPng(src: string): Promise<Opened | null> {
+  const image = await loadPicture(src);
+  const bytes = bytesOfDataUrl(src);
+  const glow = bytes === null ? null : glowOf(bytes, image.width * image.height);
+  return openImage(image, glow);
+}
+
+function loadPicture(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => {

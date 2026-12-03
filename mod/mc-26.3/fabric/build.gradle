@@ -19,6 +19,7 @@ sourceSets.main {
                     // lacks; the newest snapshot keeps its own copy (mc-snapshot/screen).
                     file("${projectDir}/../screen/java").isDirectory() ? "${projectDir}/../screen/java"
                                                                         : "${rootDir}/mc-26.3/screen/java",
+                    "${rootDir}/mc-26.3/across/java",
                     "${rootDir}/guard/mojang/java", "${rootDir}/guard/bound/java", "${rootDir}/guard/slot/java",
                     "${rootDir}/mc-26.3/fabric/src/main/java"]
     resources.srcDirs = ["${rootDir}/mc-26.3/common/src/main/resources", "${rootDir}/guard/mojang/resources",

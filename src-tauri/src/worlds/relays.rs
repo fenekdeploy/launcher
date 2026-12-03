@@ -17,7 +17,7 @@ use iroh::RelayUrl;
 use super::joining;
 
 /// Relays a list names at most, as the service allows.
-pub const MOST: usize = 8;
+pub const MOST: usize = 16;
 /// Times are measured again after this.
 const FRESH: Duration = Duration::from_secs(5 * 60);
 /// Requests to each relay: the first also opens the connection, so only the
@@ -259,7 +259,7 @@ mod tests {
 
     #[test]
     fn only_our_relays_are_taken() {
-        let listed: Vec<String> = [
+        let mut listed: Vec<String> = [
             "https://relay.lapi.sh",
             "https://relay-asia.lapi.sh",
             "https://relay.lapi.sh",
@@ -269,22 +269,25 @@ mod tests {
             "https://RELAY.lapi.sh",
             "https://relay.lapi.sh/path",
             "https://relay.lapi.sh:8443",
-            "https://relay-eu.lapi.sh",
         ]
         .map(str::to_owned)
         .into();
+        while listed.len() < MOST {
+            listed.push("https://relay.example".to_owned());
+        }
+        listed.push("https://relay-eu.lapi.sh".to_owned());
         let names: Vec<String> = parse(&listed).into_iter().map(|r| r.name).collect();
         assert_eq!(
             names,
             ["https://relay.lapi.sh", "https://relay-asia.lapi.sh"],
-            "past the eighth entry nothing is read"
+            "past the sixteenth entry nothing is read"
         );
-        let names: Vec<String> = parse(&listed[9..]).into_iter().map(|r| r.name).collect();
+        let names: Vec<String> = parse(&listed[MOST..]).into_iter().map(|r| r.name).collect();
         assert_eq!(names, ["https://relay-eu.lapi.sh"]);
         // Nothing usable: the default relay.
         assert_eq!(parse(&[]), default_list());
         assert_eq!(parse(&["junk".to_owned()]), default_list());
-        let many: Vec<String> = (0..20).map(|n| format!("https://r{n}.lapi.sh")).collect();
+        let many: Vec<String> = (0..24).map(|n| format!("https://r{n}.lapi.sh")).collect();
         assert_eq!(parse(&many).len(), MOST);
     }
 

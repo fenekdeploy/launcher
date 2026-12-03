@@ -84,15 +84,21 @@ pub enum Phase {
     Drop,
 }
 
-fn is_zip(path: &Path) -> bool {
+/// Maximum regular files taken from one drop for installation content.
+pub const MAX_CONTENT_FILES: usize = 32;
+
+fn is_archive(path: &Path) -> bool {
     path.extension()
-        .is_some_and(|e| e.eq_ignore_ascii_case("zip"))
+        .is_some_and(|e| e.eq_ignore_ascii_case("zip") || e.eq_ignore_ascii_case("mrpack"))
 }
 
 fn counted(phase: Phase, x: f64, y: f64, paths: &[PathBuf]) -> Signal {
     let looked = &paths[..paths.len().min(LOOKED_AT)];
     let folders = looked.iter().filter(|p| p.is_dir()).count();
-    let zips = looked.iter().filter(|p| is_zip(p) && p.is_file()).count();
+    let zips = looked
+        .iter()
+        .filter(|p| is_archive(p) && p.is_file())
+        .count();
     Signal {
         phase,
         x,
@@ -138,10 +144,10 @@ pub fn on_drag_drop<R: Runtime>(window: &Window<R>, event: &DragDropEvent) {
 }
 
 fn drop_one_thing() -> LauncherError {
-    LauncherError::invalid_input("Drag in just one folder or one zip.")
+    LauncherError::invalid_input("Drag in just one folder, zip or .mrpack.")
 }
 
-/// The one folder or zip of the last drop.
+/// The one folder, zip or `.mrpack` of the last drop.
 pub fn take_one(dropped: &Dropped) -> LauncherResult<PathBuf> {
     let mut paths = dropped.take().ok_or_else(drop_one_thing)?;
     if paths.len() != 1 {
@@ -149,11 +155,30 @@ pub fn take_one(dropped: &Dropped) -> LauncherResult<PathBuf> {
     }
     let path = paths.remove(0);
     let meta = std::fs::metadata(&path).map_err(|_| drop_one_thing())?;
-    if meta.is_dir() || (meta.is_file() && is_zip(&path)) {
+    if meta.is_dir() || (meta.is_file() && is_archive(&path)) {
         Ok(path)
     } else {
         Err(drop_one_thing())
     }
+}
+
+/// The regular files of the last drop (folders left out), up to
+/// [`MAX_CONTENT_FILES`], kept inside the core without reading them into base64.
+pub fn take_paths(dropped: &Dropped) -> LauncherResult<Vec<PathBuf>> {
+    let Some(paths) = dropped.take() else {
+        return Ok(Vec::new());
+    };
+    let mut out = Vec::new();
+    for path in paths {
+        if out.len() >= MAX_CONTENT_FILES {
+            break;
+        }
+        // A link is followed: the player dropped it as the file it opens.
+        if std::fs::metadata(&path).is_ok_and(|m| m.is_file()) {
+            out.push(path);
+        }
+    }
+    Ok(out)
 }
 
 /// A dropped file for a field of the page.
@@ -278,10 +303,13 @@ mod tests {
     fn the_import_takes_one_folder_or_one_zip() {
         let dir = tempfile::tempdir().unwrap();
         let zip = dir.path().join("Pack.ZIP");
+        let mrpack = dir.path().join("MyPack.MRPACK");
         let text = dir.path().join("notes.txt");
         std::fs::write(&zip, b"PK").unwrap();
+        std::fs::write(&mrpack, b"PK").unwrap();
         std::fs::write(&text, b"hi").unwrap();
         assert_eq!(take_one(&dropped(vec![zip.clone()])).unwrap(), zip);
+        assert_eq!(take_one(&dropped(vec![mrpack.clone()])).unwrap(), mrpack);
         assert!(take_one(&dropped(vec![text.clone()])).is_err());
         assert!(take_one(&dropped(vec![zip.clone(), text])).is_err());
         assert!(take_one(&dropped(vec![dir.path().join("gone")])).is_err());
@@ -323,12 +351,36 @@ mod tests {
     }
 
     #[test]
+    fn take_paths_keeps_regular_files_up_to_limit() {
+        let dir = tempfile::tempdir().unwrap();
+        let sub = dir.path().join("folder");
+        std::fs::create_dir(&sub).unwrap();
+        let mut paths = vec![sub];
+        for i in 0..(MAX_CONTENT_FILES + 4) {
+            let path = dir.path().join(format!("mod-{i}.jar"));
+            std::fs::write(&path, b"PK").unwrap();
+            paths.push(path);
+        }
+        let state = dropped(paths);
+        let taken = take_paths(&state).unwrap();
+        assert_eq!(taken.len(), MAX_CONTENT_FILES);
+        assert!(take_paths(&state).unwrap().is_empty());
+    }
+
+    #[test]
     fn the_signal_counts_folders_and_zips() {
         let dir = tempfile::tempdir().unwrap();
         let zip = dir.path().join("a.zip");
+        let mrpack = dir.path().join("b.mrpack");
         std::fs::write(&zip, b"PK").unwrap();
-        let signal = counted(Phase::Drop, 1.0, 2.0, &[dir.path().to_path_buf(), zip]);
-        assert_eq!((signal.items, signal.folders, signal.zips), (2, 1, 1));
+        std::fs::write(&mrpack, b"PK").unwrap();
+        let signal = counted(
+            Phase::Drop,
+            1.0,
+            2.0,
+            &[dir.path().to_path_buf(), zip, mrpack],
+        );
+        assert_eq!((signal.items, signal.folders, signal.zips), (3, 1, 2));
         let json = serde_json::to_value(signal).unwrap();
         assert_eq!(json["phase"], "drop");
         assert!(json.get("paths").is_none());

@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -19,6 +20,7 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.VarInsnNode;
 
 class GuardAgentTest {
     private static final String CONSUMER = "java/util/function/Consumer";
@@ -113,6 +115,44 @@ class GuardAgentTest {
         // One without the call, or not naming the interface, is not changed.
         assertNull(transformer.transform(null, "z", null, null, level(false, "i")));
         assertNull(transformer.transform(null, "z", null, null, level(true)));
+    }
+
+    @Test
+    void aHookMayAlsoTakeTheMethodsOwnArguments() {
+        // What the glow draws with: all of them after the object, or none.
+        String withArgs = "(L" + CONSUMER + ";Ljava/lang/Object;La;L" + CONSUMER + ";Lc;)V";
+        List<GuardAgent.Swap> swaps = GuardAgent.read(targets(false, withArgs));
+        assertEquals(1, swaps.size());
+        assertTrue(swaps.get(0).withArgs());
+        ClassNode node = new ClassNode();
+        new ClassReader(GuardAgent.swap(level(true), swaps)).accept(node, 0);
+        List<Integer> loads = new ArrayList<>();
+        for (AbstractInsnNode insn : node.methods.get(0).instructions.toArray()) {
+            if (insn.getOpcode() == Opcodes.ALOAD) {
+                loads.add(((VarInsnNode) insn).var);
+            }
+        }
+        // The call's object and argument, then the object and the method's two arguments.
+        assertEquals(Arrays.asList(1, 2, 0, 1, 2), loads);
+        assertTrue(GuardAgent.read(targets(false, "(L" + CONSUMER + ";Ljava/lang/Object;La;L" + CONSUMER + ";)V"))
+                .isEmpty());
+        assertTrue(GuardAgent.read(targets(false, "(L" + CONSUMER + ";Ljava/lang/Object;La;Lc;L" + CONSUMER + ";)V"))
+                .isEmpty());
+    }
+
+    @Test
+    void aReleaseWithTheGlowHasItsTwoSwaps() {
+        // The cape's draw and a living thing's, where this release's jar has them at all.
+        boolean has = GuardAgent.class.getClassLoader().getResource(GuardAgent.GLOW + ".class") != null;
+        assertEquals(has ? 2 : 0, GuardAgent.swaps(GuardAgent.GLOW).size());
+    }
+
+    @Test
+    void aNestedClassNamesWhatOnlyItsKindCan() {
+        List<GuardAgent.Swap> swaps = GuardAgent.swaps("to/fenek/skins/agent/NestedTargets");
+        assertEquals(1, swaps.size());
+        assertEquals("java/util/ArrayList", swaps.get(0).in.owner);
+        assertEquals("clear", swaps.get(0).in.name);
     }
 
     @Test

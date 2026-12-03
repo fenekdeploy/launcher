@@ -591,7 +591,9 @@
           "friends": "Vrienden en chat werken niet. Het ligt aan ons, niet aan jou",
           "worlds": "Werelden met vrienden werken niet. Het ligt aan ons, niet aan jou",
           "mods": "De modcatalogus werkt niet. Het ligt aan ons, niet aan jou",
-          "skins": "Skins werken niet. Het ligt aan ons, niet aan jou"
+          "skins": "Skins werken niet. Het ligt aan ons, niet aan jou",
+          "oauth": "Aanmelden bij je Fenek-account werkt niet. Het ligt aan ons, niet aan jou",
+          "updates": "Launcher-updates en de reserveserver voor downloads werken niet. Het ligt aan ons, niet aan jou"
         },
         "meaning": {
           "microsoft": "Je kunt je nu niet aanmelden of je skin wijzigen.",
@@ -600,7 +602,9 @@
           "friends": "De rest van de Launcher werkt wel.",
           "worlds": "Singleplayer werkt nog wel.",
           "mods": "Je geïnstalleerde mods blijven werken.",
-          "skins": "Het spel werkt wel. Skins worden later weer zichtbaar."
+          "skins": "Het spel werkt wel. Skins worden later weer zichtbaar.",
+          "oauth": "Je kunt je nu niet aanmelden bij je Fenek-account. Geïnstalleerde spellen starten nog wel.",
+          "updates": "Updates en downloads via de reserveserver zijn nu niet beschikbaar. Geïnstalleerde spellen werken nog wel."
         },
         "name": {
           "microsoft": "Microsoft-aanmelding",
@@ -609,7 +613,9 @@
           "friends": "Vrienden en chat",
           "worlds": "Werelden met vrienden",
           "mods": "Modcatalogus",
-          "skins": "Skins"
+          "skins": "Skins",
+          "oauth": "Fenek-account",
+          "updates": "Updates en reserveserver"
         },
         "severalTitle": "Meerdere diensten werken nu niet",
         "severalLine": "Het ligt niet aan jou: onze server ziet hetzelfde probleem.",
@@ -1779,7 +1785,17 @@
             "bad": "Dit is geen skin. Gebruik een vierkante afbeelding van 64, 128 of 256 pixels breed, of een strook met maximaal 32 van zulke frames."
           },
           "zoom": "Zoom",
-          "more": "Meer"
+          "more": "Meer",
+          "paint": "Wat wil je tekenen?",
+          "glow": {
+            "title": "Gloed",
+            "level": "Helderheid",
+            "levelN": "Helderheid {n}",
+            "hint": "Lichtgevende pixels zijn zichtbaar in het donker, net als de ogen van een spin. Met het potlood stel je in hoe fel een pixel oplicht, van 1 tot 15. Met de gum zet je de gloed uit. De kleur van de pixel blijft hetzelfde. Spelers met de mod van de Launcher zien de gloed. Het personage hier laat je skin 's nachts zien.",
+            "count": "{n, plural, one {# pixel licht op} other {# pixels lichten op}}",
+            "none": "Er licht nog niets op.",
+            "clear": "Alles uit"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "wacht op verzending",
           "hereOnly": "alleen op dit apparaat",
           "copy": "kopie van {device}",
-          "copyElsewhere": "kopie van een ander apparaat"
+          "copyElsewhere": "kopie van een ander apparaat",
+          "open": "geopend op {device}",
+          "openElsewhere": "geopend op een ander apparaat",
+          "openNotice": "Een van deze werelden is geopend op een ander apparaat. Als je die wereld ook hier speelt, blijven beide kopieën bewaard."
         },
         "syncOff": "{name} blijft alleen op dit apparaat staan. De kopie in de cloud blijft bewaard.",
         "syncOn": "{name} wordt weer gesynchroniseerd."
@@ -2552,7 +2571,14 @@
         "resourcepacks": "Bronpakkettenmap",
         "shaderpacks": "Shadersmap",
         "logs": "Logboekmap"
-      }
+      },
+      "phoneRenderer": "OpenGL-renderer",
+      "phoneRendererAuto": "Automatisch",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "Automatisch kiest MobileGlues voor 1.17+ en GL4ES voor modpacks met 1.16 of ouder. Wijzig dit alleen als het spel of een mod weergavefouten heeft.",
+      "phoneRendererWarnGl4es": "GL4ES biedt alleen OpenGL 2.1. Voor Minecraft 1.17+ is meestal MobileGlues (of Automatisch) nodig.",
+      "phoneRendererWarnMobileglues": "MobileGlues ondersteunt de vaste functies van OpenGL 2.1 niet. Bij Minecraft 1.16 en ouder kan het scherm daardoor leeg blijven. Gebruik GL4ES (of Automatisch)."
     },
     "memory": {
       "recommended": "Aanbevolen: {mib, number, ::group-off} MiB voor {reason}.",
@@ -2971,6 +2997,21 @@
         "title": "Een mod werkt niet op Android",
         "cause": "{modId, select, none {Een mod} other {De mod {modId}}} probeerde een bibliotheek voor Linux-pc’s te laden ({module}, vereist {library}), maar die is niet beschikbaar op Android.",
         "fix": "Schakel deze mod uit of verwijder hem — alleen de maker kan ondersteuning voor Android toevoegen."
+      },
+      "phoneModAlign": {
+        "title": "Een mod werkt niet op Android-apparaten met 16 KB",
+        "cause": "{modId, select, none {Een mod} other {De mod {modId}}} bevat een bibliotheek ({module}) met een uitlijning van 4 KB. Android-apparaten met Android 15+ en geheugenpagina’s van 16 KB kunnen die niet laden.",
+        "fix": "Schakel deze mod uit of verwijder hem, of zoek een nieuwere versie met ondersteuning voor Android 15+."
+      },
+      "macModArch": {
+        "title": "Een mod is gemaakt voor een andere Mac-processor",
+        "cause": "{modId, select, none {Een mod} other {De mod {modId}}} probeerde een bibliotheek ({module}) voor {have} te laden, maar deze Mac heeft {need} nodig.",
+        "fix": "Schakel deze mod uit of zoek een versie voor de processor van je Mac."
+      },
+      "platformModNative": {
+        "title": "Een native bibliotheek van een mod is niet geschikt voor dit systeem",
+        "cause": "{modId, select, none {Een mod} other {De mod {modId}}} probeerde een native bibliotheek ({module}) te laden die niet geschikt is voor je besturingssysteem of processor.",
+        "fix": "Schakel deze mod uit, verwijder hem of kies een versie die geschikt is voor je systeem."
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux op een computer"
+          "linux": "Linux op een computer",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "Deze versie bevat alleen bibliotheken voor computers en start dus niet op deze telefoon.",
         "graphicsPhone": "{pc}, op een telefoon {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan-renderer",
           "desktop_gui": "pc-vensters"
-        }
+        },
+        "platformFact": "Systemen",
+        "otherPlatform": "Andere systemen",
+        "otherPlatformFact": "Start hier mogelijk niet: bevat alleen native bibliotheken voor {platforms}.",
+        "otherPlatformHere": "Deze versie bevat alleen native bibliotheken voor {platforms} en start mogelijk niet op deze computer. Je kunt de versie toch installeren of een andere versie kiezen.",
+        "osIncompatible": "Niet voor dit systeem",
+        "osIncompatibleFact": "Gemarkeerd als ongeschikt voor je besturingssysteem.",
+        "osIncompatibleHere": "Deze Mod is gemarkeerd als ongeschikt voor je besturingssysteem en start hier mogelijk niet."
       },
       "add": {
         "title": "{title} toevoegen aan {name}",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} bevat alleen bibliotheken voor {platforms} en start daarom niet op een telefoon."
+        "pcOnly": "{title} bevat alleen bibliotheken voor {platforms} en start daarom niet op een telefoon.",
+        "otherPlatform": "{title} bevat alleen native bibliotheken voor {platforms} en start daarom mogelijk niet op deze computer."
       },
       "launchCheck": {
         "title": "Het spel start mogelijk niet",
@@ -4690,17 +4749,17 @@
         "stepChoose": "Kiezen",
         "stepReview": "Controleren",
         "stepCopy": "Kopiëren",
-        "dropHere": "Sleep hier een map of zip naartoe",
+        "dropHere": "Sleep hier een map, zip of .mrpack naartoe",
         "dropOr": "of",
         "dropRelease": "Laat los om de inhoud te bekijken",
-        "dropOne": "Sleep maar één map of zip hierheen",
+        "dropOne": "Sleep maar één map, zip of .mrpack hierheen",
         "fits": "Geschikt voor:",
         "gameFolder": "Spelmap/mods",
         "fitsMore": "Nog {count}",
         "untouched": "De originele bestanden blijven ongewijzigd: alles wordt naar een nieuwe Installatie gekopieerd.",
-        "pickZip": "Zip kiezen…",
+        "pickZip": "Zip of .mrpack kiezen…",
         "pickFolder": "Map kiezen…",
-        "pickZipTitle": "Geëxporteerde Installatie kiezen (zip)",
+        "pickZipTitle": "Geëxporteerde Installatie kiezen (zip of .mrpack)",
         "pickFolderTitle": "Installatie- of Mods-map kiezen",
         "reading": "Inhoud controleren…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "Badlion Client-spelmap",
           "zalith": "Zalith Launcher-Modpack",
           "fcl": "Fold Craft Launcher-Modpack",
-          "folder": "Map met Mods"
+          "folder": "Map met Mods",
+          "mrpack": "Modrinth-Modpack (.mrpack)"
         },
         "mods": "{count, plural, one {# Mod} other {# Mods}}",
         "files": "{count, plural, one {# bestand} other {# bestanden}}",
@@ -4831,7 +4891,8 @@
           "free": "{need} nodig, {free} vrij op je telefoon",
           "short": "Er is niet genoeg ruimte voor alle Modpacks. De Modpacks die passen zijn aangevinkt.",
           "zone": "Map of zip kiezen"
-        }
+        },
+        "downloading": "Mods downloaden"
       },
       "pack": {
         "install": "Installeren",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "Soepelst",
         "publishGraphicsHint": "Spelers kunnen dit aanpassen. Als Vulkan niet werkt, gebruikt de Launcher OpenGL.",
         "packGraphics": "Grafische opties: {pc}",
-        "packGraphicsPhone": "Grafische opties: {pc}, op een telefoon {phone}"
+        "packGraphicsPhone": "Grafische opties: {pc}, op een telefoon {phone}",
+        "dropHint": "Laat los om Mods, Bronpakketten of Shaders toe te voegen",
+        "dropAdded": "{count, plural, one {Toegevoegd: {names}} other {{count} bestanden toegevoegd: {names}}}",
+        "dropWrongLoader": "{count, plural, one {Toegevoegd, maar gemaakt voor een andere Modloader: {names}} other {Toegevoegd, maar gemaakt voor een andere Modloader: {names}}}",
+        "dropBlocked": "{count, plural, one {Door de catalogus geblokkeerd als schadelijk: {names}} other {Door de catalogus geblokkeerd als schadelijk: {names}}}",
+        "dropUnsupported": "{count, plural, one {Niet-ondersteund bestand overgeslagen: {names}} other {Niet-ondersteunde bestanden overgeslagen: {names}}}",
+        "searchLabel": "Geïnstalleerde bestanden zoeken",
+        "searchPlaceholder": "Zoeken op naam of bestand…",
+        "searchClear": "Zoekopdracht wissen",
+        "filterLabel": "Filter",
+        "filterAll": "Alles ({count})",
+        "filterGroupStatus": "Status",
+        "filterGroupFolder": "Onderdeel",
+        "filterEnabled": "Aan ({count})",
+        "filterDisabled": "Uit ({count})",
+        "filterUpdates": "Updates beschikbaar ({count})",
+        "filterPinned": "Vastgezet ({count})",
+        "filterUnused": "Niet nodig ({count})",
+        "filterByHand": "Handmatig toegevoegd ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "Sorteren",
+        "sortDefault": "Standaardvolgorde",
+        "sortName": "Naam (A–Z)",
+        "sortSize": "Grootte",
+        "sortDisabledFirst": "Uitgeschakelde eerst",
+        "sortUpdatesFirst": "Met updates eerst",
+        "moreActions": "Meer acties voor geïnstalleerde bestanden",
+        "bulkMoreActions": "Meer groepsacties",
+        "shownCount": "{shown} van {total} getoond",
+        "resetFilters": "Filters herstellen",
+        "nothingMatches": "Geen bestanden die aan deze filters voldoen.",
+        "selectMode": "Selecteren",
+        "selectDone": "Klaar",
+        "selectItem": "{name} selecteren",
+        "selectAllInFolder": "Alles selecteren ({count})",
+        "clearFolderSelection": "Alles deselecteren",
+        "bulkRegion": "Groepsacties",
+        "selectedCount": "Geselecteerd: {count}",
+        "clearSelection": "Deselecteren",
+        "bulkEnable": "Aanzetten",
+        "bulkDisable": "Uitzetten",
+        "bulkRemove": "Verwijderen",
+        "bulkPin": "Selectie vastzetten",
+        "bulkUnpin": "Selectie losmaken",
+        "bulkSaveFavs": "Selectie opslaan in een map",
+        "bulkConfirmRemove": "Verwijderen ({count})",
+        "bulkRemoveQuestion": "{count, plural, one {# geselecteerd bestand uit de Installatie verwijderen? Er wordt eerst een Back-up van je Werelden gemaakt.} other {# geselecteerde bestanden uit de Installatie verwijderen? Er wordt eerst één gezamenlijke Back-up van je Werelden gemaakt.}}",
+        "bulkNeededBy": "Andere ingeschakelde Mods hebben sommige hiervan nodig: {names}. Zonder deze bestanden kunnen die Mods niet starten.",
+        "bulkInWorlds": "In deze Werelden staan blokken uit deze Mods: {worlds}. Zonder deze Mods verdwijnen die blokken zodra de game de Wereld weer opslaat.",
+        "bulkAlsoRemove": "Ook bibliotheken verwijderen die alleen deze Mods nodig hadden: {names}",
+        "bulkCheckingNeeds": "Afhankelijkheden controleren…"
       },
       "catalog": {
         "requestsGroup": "Je catalogusverzoeken",
@@ -6434,7 +6545,9 @@
         "game": "Alle Modpacks moeten dezelfde Minecraft-versie en dezelfde Modloader gebruiken.",
         "loader": "Kies een Modloader: Fabric, Quilt, Forge of NeoForge.",
         "banned": "Je kunt maximaal 50 Mods uit de catalogus verbieden.",
-        "server": "Er is iets misgegaan. Probeer het opnieuw."
+        "server": "Er is iets misgegaan. Probeer het opnieuw.",
+        "webhook": "Voer een geldige Discord-webhooklink in (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord heeft het testbericht niet geaccepteerd. Controleer of de webhook nog bestaat."
       },
       "add": {
         "title": "Server toevoegen",
@@ -6739,7 +6852,23 @@
           "joinArgs": "Startopties",
           "copy": "Kopiëren: {what}",
           "copied": "Gekopieerd"
-        }
+        },
+        "month": "Spelers in 30 dagen",
+        "monthRange": "30 dagen: {min, number} tot {max, number}",
+        "monthEmpty": "Geen spelers in de afgelopen 30 dagen",
+        "periodWeek": "7 dagen",
+        "periodMonth": "30 dagen",
+        "downSince": "Onbereikbaar sinds {since}",
+        "alertsTitle": "Uitvalmeldingen (Discord)",
+        "alertsHint": "Plak de webhook van een Discord-kanaal om een melding te krijgen als de server bij 2 opeenvolgende controles niet reageert en wanneer hij weer bereikbaar is. De controles vinden elk uur plaats.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "Webhook opslaan",
+        "alertsTest": "Test versturen",
+        "alertsRemove": "Webhook verwijderen",
+        "alertsSaved": "Webhook opgeslagen.",
+        "alertsTested": "Testbericht verstuurd naar Discord.",
+        "alertsRemoved": "Webhook verwijderd.",
+        "alertsActive": "Verbonden: {masked}"
       },
       "build": {
         "title": "Servermodpack",
@@ -7320,6 +7449,34 @@
         "listSwitch": "Vriendenlijst",
         "acceptSwitch": "Vriendschapsverzoeken accepteren",
         "sameList": "Dit is dezelfde lijst als in Minecraft 26.2 en nieuwer. Je vrienden zien je niet als online alleen omdat de launcher openstaat."
+      },
+      "emotes": {
+        "open": "Emoji en stickers",
+        "stickersTab": "Fenek",
+        "emojiTab": "Emoji",
+        "recent": "Recent",
+        "addReaction": "Reactie toevoegen",
+        "quickReactions": "Snelle reacties",
+        "moreReactions": "Meer reacties",
+        "stickerPreview": "Sticker"
+      },
+      "actions": {
+        "muteRoom": "Meldingen uitzetten",
+        "unmuteRoom": "Meldingen aanzetten",
+        "mutePrompt": "Geluid en meldingen uitzetten:",
+        "mute1h": "1 uur",
+        "mute8h": "8 uur",
+        "muteForever": "Tot je ze aanzet",
+        "roomMuted": "Meldingen staan uit",
+        "reply": "Beantwoorden",
+        "replyingTo": "Antwoord op {nick}",
+        "replyDeleted": "Bericht verwijderd",
+        "edit": "Bewerken",
+        "editing": "Bericht bewerken",
+        "edited": "bewerkt",
+        "save": "Opslaan",
+        "delete": "Verwijderen",
+        "confirmDelete": "Dit bericht voor iedereen verwijderen?"
       }
     },
     "voice": {
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "Op macOS vraagt het systeem je om de Launcher toestemming te geven bij Toegankelijkheid. Zonder die toestemming werkt de toets alleen in het Launcher-venster.",
         "pushKeyNone": "Kies een toets. Tot die tijd gaat de microfoon niet aan.",
         "keyWindowOnly": "Je systeem laat de Launcher geen toetsaanslagen in andere vensters herkennen. De toets werkt daarom alleen hier. Geef op macOS de Launcher toestemming via Systeeminstellingen → Privacy en beveiliging → Toegankelijkheid.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "Automatische volumeregeling",
+        "autoGainHint": "Maakt zachte microfoons geleidelijk luider en dempt plotseling geschreeuw.",
+        "hotkeys": "Sneltoetsen",
+        "muteKey": "Microfoon uit",
+        "deafenKey": "Geluid uit",
+        "keyClear": "Wissen",
+        "hotkeysHint": "Druk tijdens een gesprek om aan of uit te zetten, ook in het spel. Het spel reageert ook op die toetsdruk."
       },
       "keys": {
         "left": "{key} (links)",
@@ -8425,7 +8589,8 @@
           "world": "Wereld",
           "mod": "Mod",
           "resourcePack": "Bronpakket",
-          "skin": "Skin"
+          "skin": "Skin",
+          "shaderPack": "Shaderpakket"
         },
         "installPack": "Modpack in catalogus openen",
         "packNotInCatalog": "Deze modpack staat niet in de catalogus. De Launcher installeert alleen modpacks uit de catalogus.",
@@ -8442,7 +8607,39 @@
         "notOpened": "De Launcher kan dit soort bestand niet openen.",
         "noSpace": "Er is niet genoeg ruimte op je telefoon voor dit bestand.",
         "tooLarge": "Het bestand is te groot voor de Launcher.",
-        "unreadable": "Kan het bestand niet lezen."
+        "unreadable": "Kan het bestand niet lezen.",
+        "addShaderPack": "Shaderpakket toevoegen"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "Spelmap",
+          "mods": "Modmap",
+          "saves": "Wereldenmap",
+          "resourcepacks": "Bronpakkettenmap",
+          "shaderpacks": "Shadermap",
+          "logs": "Logboekmap",
+          "screenshots": "Schermafbeeldingenmap",
+          "config": "Instellingenmap",
+          "crashReports": "Crashrapportenmap"
+        },
+        "intro": "De firmware van je telefoon liet niet toe om de bestandsbeheerder van Android rechtstreeks te openen. Je kunt deze map zelf openen via Bestanden of ZArchiver — de Launcher is al verbonden met de systeemopslag van Android.",
+        "pathLabel": "Pad in bestandsbeheerder",
+        "filesApp": "Bestanden",
+        "appName": "Fenek Launcher",
+        "step1": "Open de app Bestanden (of ZArchiver).",
+        "step2": "Kies Fenek Launcher in het zijmenu.",
+        "step3Root": "Open de map {target}.",
+        "step3Sub": "Open {target} → {subpath}.",
+        "addMod": ".jar-bestand van telefoon toevoegen",
+        "addingMod": "Toevoegen…",
+        "pickModTitle": "Kies een mod (.jar)",
+        "modAdded": "Toegevoegd als {name}.",
+        "retry": "Opnieuw proberen",
+        "retryFull": "Opnieuw openen",
+        "retrying": "Openen…",
+        "copyPath": "Pad kopiëren",
+        "copied": "Gekopieerd",
+        "close": "Sluiten"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "Launcherconsole",
         "filterZip": "ZIP-archief",
         "filterModrinthPack": "Modrinth-modpack",
-        "filterCurseforgePack": "CurseForge-modpack"
+        "filterCurseforgePack": "CurseForge-modpack",
+        "filterImportArchive": "Modpacks en ZIP-archieven"
       },
       "phoneEditor": {
         "done": "Klaar",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "Oude gegevensmap verwijderen",
     "Couldn’t save details of an interrupted operation.": "De gegevens van een onderbroken bewerking konden niet worden opgeslagen.",
     "Couldn’t download {what} (HTTP {status}).": "Downloaden van {what} mislukt (HTTP {status}).",
-    "Drag in just one folder or one zip.": "Sleep één map of één zipbestand hierheen.",
     "The map stopped drawing.": "Het tekenen van de kaart is gestopt.",
     "Duplicating stopped.": "Het dupliceren is gestopt.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Elke JVM-optie moet beginnen met \"-\", met een eventuele waarde na \"=\": {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "De bestandslijst van de overdracht komt niet overeen met wat de kamer had aangekondigd.",
     "The world handoff size does not match its files.": "De opgegeven grootte van de wereldoverdracht komt niet overeen met de grootte van de bestanden.",
     "The world handoff was cancelled.": "De overdracht van de wereld is geannuleerd.",
-    "This world handoff uses an unsupported format.": "Deze wereldoverdracht gebruikt een niet-ondersteund formaat."
+    "This world handoff uses an unsupported format.": "Deze wereldoverdracht gebruikt een niet-ondersteund formaat.",
+    "This file isn’t a Minecraft mod (.jar).": "Dit bestand is geen Minecraft-mod (.jar).",
+    "Drag in just one folder, zip or .mrpack.": "Sleep maar één map, zip of .mrpack hierheen.",
+    "Too many files selected.": "Te veel bestanden geselecteerd."
   }
 }

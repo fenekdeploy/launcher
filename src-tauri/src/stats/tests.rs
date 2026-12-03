@@ -751,7 +751,7 @@ fn sent_with(fake: &Fake, key: &str) -> Vec<Value> {
 
 #[tokio::test]
 async fn own_use_goes_in_batches_of_its_own() {
-    let (_dir, state, stats, fake, _clock) = setup();
+    let (_dir, state, stats, fake, clock) = setup();
     stats.init(&state);
     stats.ad_event(&state, "7", AdEvent::Shown);
     fabric_run(&stats, 25, Ending::Crash);
@@ -809,7 +809,11 @@ async fn own_use_goes_in_batches_of_its_own() {
     assert_eq!(newcomer.len(), 1);
     assert_eq!(
         newcomer[0]["newcomer"],
-        json!({ "cohort": "2026-W43", "steps": ["install", "launch", "played"] })
+        json!({
+            "cohort": "2026-W43",
+            "steps": ["install", "launch", "played"],
+            "os": system::os(std::env::consts::OS),
+        })
     );
     // Nothing that names anything: only the service's words.
     let text = usage[0].to_string();
@@ -824,17 +828,26 @@ async fn own_use_goes_in_batches_of_its_own() {
             s.link_code = Some("tt2".to_owned());
         })
         .unwrap();
-    stats.seal(&state);
+    // Newcomer steps seal and go out on the very next send without waiting an hour.
+    clock.advance(60);
     stats.send(&state).await;
     let newcomer = sent_with(&fake, "newcomer");
     assert_eq!(newcomer.len(), 2);
     assert_eq!(newcomer[1]["newcomer"]["steps"], json!(["welcome"]));
     assert_eq!(newcomer[1]["newcomer"]["link"], "tt2");
+    assert_eq!(
+        newcomer[1]["newcomer"]["os"],
+        system::os(std::env::consts::OS)
+    );
     let view = stats.sent(&state);
     assert_eq!(
         view.newcomer.unwrap()["newcomer"]["steps"],
         json!(["welcome"])
     );
+    // Usage counts wait for the hourly seal or exit.
+    stats.seal(&state);
+    stats.send(&state).await;
+    let view = stats.sent(&state);
     assert_eq!(view.usage.unwrap()["usage"]["ended"], json!({ "exit": 1 }));
     assert_eq!(
         view.today.unwrap()["runs"]["1.21.4/fabric"],

@@ -591,7 +591,9 @@
           "friends": "Prietenii și chatul nu funcționează. Problema e la noi, nu la tine",
           "worlds": "Lumile cu prietenii nu funcționează. Problema e la noi, nu la tine",
           "mods": "Catalogul de moduri nu funcționează. Problema e la noi, nu la tine",
-          "skins": "Skinurile nu funcționează. Problema e la noi, nu la tine"
+          "skins": "Skinurile nu funcționează. Problema e la noi, nu la tine",
+          "oauth": "Autentificarea în contul Fenek nu funcționează. Problema e la noi, nu la tine",
+          "updates": "Actualizările launcherului și serverul alternativ de descărcare nu funcționează. Problema e la noi, nu la tine"
         },
         "meaning": {
           "microsoft": "Deocamdată nu te poți autentifica și nu poți schimba skinul.",
@@ -600,7 +602,9 @@
           "friends": "Restul launcherului funcționează în continuare.",
           "worlds": "Modul pentru un jucător funcționează în continuare.",
           "mods": "Modurile instalate funcționează în continuare.",
-          "skins": "Jocul funcționează; skinurile vor apărea mai târziu."
+          "skins": "Jocul funcționează; skinurile vor apărea mai târziu.",
+          "oauth": "Deocamdată nu te poți autentifica în contul Fenek. Jocurile instalate pornesc în continuare.",
+          "updates": "Actualizările și descărcările de pe serverul alternativ sunt momentan indisponibile. Jocurile instalate funcționează în continuare."
         },
         "name": {
           "microsoft": "Autentificare Microsoft",
@@ -609,7 +613,9 @@
           "friends": "Prieteni și chat",
           "worlds": "Lumi cu prietenii",
           "mods": "Catalog de moduri",
-          "skins": "Skinuri"
+          "skins": "Skinuri",
+          "oauth": "Cont Fenek",
+          "updates": "Actualizări și server alternativ"
         },
         "severalTitle": "Mai multe servicii nu funcționează acum",
         "severalLine": "Nu e de la tine: serverul nostru vede aceeași problemă.",
@@ -1779,7 +1785,17 @@
             "bad": "Acesta nu este un skin. Ai nevoie de o imagine pătrată cu lățimea de 64, 128 sau 256 de pixeli ori de o bandă cu cel mult 32 de astfel de cadre."
           },
           "zoom": "Zoom",
-          "more": "Mai mult"
+          "more": "Mai mult",
+          "paint": "Ce desenezi",
+          "glow": {
+            "title": "Strălucire",
+            "level": "Luminozitate",
+            "levelN": "Luminozitate {n}",
+            "hint": "Pixelii luminoși se văd în întuneric, ca ochii unui păianjen. Creionul stabilește cât de puternic luminează un pixel, de la 1 la 15, iar radiera îi stinge lumina. Culoarea pixelului rămâne aceeași. Jucătorii care au modul Launcherului văd strălucirea, iar personajul de aici îți arată skinul noaptea.",
+            "count": "{n, plural, one {# pixel luminează} few {# pixeli luminează} other {# de pixeli luminează}}",
+            "none": "Încă nu luminează nimic.",
+            "clear": "Stinge tot"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "în așteptarea trimiterii",
           "hereOnly": "doar pe acest dispozitiv",
           "copy": "copie de pe {device}",
-          "copyElsewhere": "copie de pe alt dispozitiv"
+          "copyElsewhere": "copie de pe alt dispozitiv",
+          "open": "deschisă pe {device}",
+          "openElsewhere": "deschisă pe alt dispozitiv",
+          "openNotice": "Una dintre aceste lumi este deschisă pe alt dispozitiv. Dacă o deschizi și aici, se vor păstra ambele copii."
         },
         "syncOff": "„{name}” rămâne doar pe acest dispozitiv. Copia din cloud rămâne acolo.",
         "syncOn": "„{name}” se sincronizează din nou."
@@ -2552,7 +2571,14 @@
         "resourcepacks": "Folderul pachetelor de resurse",
         "shaderpacks": "Folderul shaderelor",
         "logs": "Folderul jurnalelor"
-      }
+      },
+      "phoneRenderer": "Motor OpenGL",
+      "phoneRendererAuto": "Automat",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "Modul Automat alege MobileGlues pentru 1.17+ și GL4ES pentru modpackuri cu versiunea 1.16 sau mai veche. Schimbă această setare doar dacă jocul sau un mod are erori de afișare.",
+      "phoneRendererWarnGl4es": "GL4ES oferă doar OpenGL 2.1 — Minecraft 1.17+ are de obicei nevoie de MobileGlues (sau Automat).",
+      "phoneRendererWarnMobileglues": "MobileGlues nu acceptă funcțiile fixe din OpenGL 2.1 — în Minecraft 1.16 și versiunile mai vechi, ecranul poate rămâne gol. Folosește GL4ES (sau Automat)."
     },
     "memory": {
       "recommended": "Recomandat: {mib, number, ::group-off} MiB pentru {reason}.",
@@ -2971,6 +2997,21 @@
         "title": "Un mod nu e compatibil cu Android",
         "cause": "{modId, select, none {Un mod} other {Modul {modId}}} a încercat să încarce o bibliotecă pentru PC-uri cu Linux ({module}, care are nevoie de {library}), dar aceasta nu există pe Android.",
         "fix": "Dezactivează sau șterge acest mod — doar autorul lui poate adăuga compatibilitate cu Android."
+      },
+      "phoneModAlign": {
+        "title": "Un mod e incompatibil cu dispozitivele Android de 16 KB",
+        "cause": "{modId, select, none {Un mod} other {Modul {modId}}} include o bibliotecă ({module}) cu aliniere la 4 KB, pe care dispozitivele cu Android 15+ și pagini de memorie de 16 KB nu o pot încărca.",
+        "fix": "Dezactivează sau șterge acest mod ori caută o versiune mai nouă, compatibilă cu Android 15+."
+      },
+      "macModArch": {
+        "title": "Un mod e creat pentru alt procesor Mac",
+        "cause": "{modId, select, none {Un mod} other {Modul {modId}}} a încercat să încarce o bibliotecă ({module}) pentru arhitectura {have}, dar acest Mac are nevoie de {need}.",
+        "fix": "Dezactivează acest mod sau caută o versiune pentru procesorul Mac-ului tău."
+      },
+      "platformModNative": {
+        "title": "Biblioteca nativă a unui mod nu e compatibilă cu sistemul",
+        "cause": "{modId, select, none {Un mod} other {Modul {modId}}} a încercat să încarce o bibliotecă nativă ({module}) care nu e compatibilă cu sistemul tău de operare sau cu procesorul tău.",
+        "fix": "Dezactivează sau elimină acest mod ori alege o versiune compatibilă cu sistemul tău."
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux pe calculator"
+          "linux": "Linux pe calculator",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "Această versiune are biblioteci doar pentru calculatoare, deci nu va porni pe acest telefon.",
         "graphicsPhone": "{pc}, pe telefon {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "randare Vulkan",
           "desktop_gui": "ferestre pentru PC"
-        }
+        },
+        "platformFact": "Sisteme",
+        "otherPlatform": "Alte sisteme",
+        "otherPlatformFact": "S-ar putea să nu pornească aici: include biblioteci native doar pentru {platforms}.",
+        "otherPlatformHere": "Această versiune include biblioteci native doar pentru {platforms} și s-ar putea să nu pornească pe acest calculator. Poți totuși să încerci să o instalezi sau să alegi altă versiune.",
+        "osIncompatible": "Nu e pentru acest sistem",
+        "osIncompatibleFact": "Marcat ca incompatibil cu sistemul tău de operare.",
+        "osIncompatibleHere": "Acest mod este marcat ca incompatibil cu sistemul tău de operare și s-ar putea să nu pornească aici."
       },
       "add": {
         "title": "Adaugă {title} în {name}",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} are biblioteci doar pentru {platforms}, deci modul nu va porni pe telefon."
+        "pcOnly": "{title} are biblioteci doar pentru {platforms}, deci modul nu va porni pe telefon.",
+        "otherPlatform": "{title} are biblioteci native doar pentru {platforms}, deci modul ar putea să nu pornească pe acest calculator."
       },
       "launchCheck": {
         "title": "Jocul s-ar putea să nu pornească",
@@ -4690,17 +4749,17 @@
         "stepChoose": "Alege",
         "stepReview": "Verifică",
         "stepCopy": "Copiază",
-        "dropHere": "Trage aici un folder sau un zip",
+        "dropHere": "Trage aici un folder, un zip sau un .mrpack",
         "dropOr": "sau",
         "dropRelease": "Eliberează ca să vezi ce conține",
-        "dropOne": "Trage un singur folder sau zip",
+        "dropOne": "Trage un singur folder, zip sau .mrpack",
         "fits": "Compatibil cu:",
         "gameFolder": "Folderul jocului/mods",
         "fitsMore": "încă {count}",
         "untouched": "Fișierele originale rămân neschimbate: totul se copiază într-o instalare nouă.",
-        "pickZip": "Alege un zip…",
+        "pickZip": "Alege un zip sau .mrpack…",
         "pickFolder": "Alege un folder…",
-        "pickZipTitle": "Alege o instalare exportată (zip)",
+        "pickZipTitle": "Alege o instalare exportată (zip sau .mrpack)",
         "pickFolderTitle": "Alege folderul instalării sau al modurilor",
         "reading": "Se verifică ce conține…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "Folderul jocului Badlion Client",
           "zalith": "Modpack Zalith Launcher",
           "fcl": "Modpack Fold Craft Launcher",
-          "folder": "Folder cu moduri"
+          "folder": "Folder cu moduri",
+          "mrpack": "Modpack Modrinth (.mrpack)"
         },
         "mods": "{count, plural, one {# mod} few {# moduri} other {# de moduri}}",
         "files": "{count, plural, one {# fișier} few {# fișiere} other {# de fișiere}}",
@@ -4831,7 +4891,8 @@
           "free": "Necesar: {need}, disponibil pe telefon: {free}",
           "short": "Nu este loc pentru toate modpackurile, așa că sunt bifate cele care încap.",
           "zone": "Alege un folder sau zip"
-        }
+        },
+        "downloading": "Se descarcă modurile"
       },
       "pack": {
         "install": "Instalează",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "Fluiditate maximă",
         "publishGraphicsHint": "Jucătorii pot schimba această setare. Dacă Vulkan nu funcționează, launcherul va folosi OpenGL.",
         "packGraphics": "Grafică: {pc}",
-        "packGraphicsPhone": "Grafică: {pc}, pe telefon {phone}"
+        "packGraphicsPhone": "Grafică: {pc}, pe telefon {phone}",
+        "dropHint": "Dă drumul fișierelor ca să adaugi moduri, pachete de resurse sau shadere",
+        "dropAdded": "{count, plural, one {Fișier adăugat: {names}} few {{count} fișiere adăugate: {names}} other {{count} de fișiere adăugate: {names}}}",
+        "dropWrongLoader": "{count, plural, one {Adăugat, dar creat pentru alt mod loader: {names}} few {Adăugate, dar create pentru alt mod loader: {names}} other {Adăugate, dar create pentru alt mod loader: {names}}}",
+        "dropBlocked": "{count, plural, one {Blocat de catalog ca dăunător: {names}} few {Blocate de catalog ca dăunătoare: {names}} other {Blocate de catalog ca dăunătoare: {names}}}",
+        "dropUnsupported": "{count, plural, one {Fișier omis fiindcă nu este acceptat: {names}} few {Fișiere omise fiindcă nu sunt acceptate: {names}} other {Fișiere omise fiindcă nu sunt acceptate: {names}}}",
+        "searchLabel": "Caută în fișierele instalate",
+        "searchPlaceholder": "Caută după nume sau fișier…",
+        "searchClear": "Golește căutarea",
+        "filterLabel": "Filtru",
+        "filterAll": "Toate ({count})",
+        "filterGroupStatus": "Stare",
+        "filterGroupFolder": "Secțiune",
+        "filterEnabled": "Activate ({count})",
+        "filterDisabled": "Dezactivate ({count})",
+        "filterUpdates": "Actualizări disponibile ({count})",
+        "filterPinned": "Fixate ({count})",
+        "filterUnused": "Nu mai sunt necesare ({count})",
+        "filterByHand": "Adăugate manual ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "Sortare",
+        "sortDefault": "Ordine implicită",
+        "sortName": "Nume (A–Z)",
+        "sortSize": "Dimensiune",
+        "sortDisabledFirst": "Întâi cele dezactivate",
+        "sortUpdatesFirst": "Întâi cele cu actualizări",
+        "moreActions": "Alte acțiuni pentru fișierele instalate",
+        "bulkMoreActions": "Alte acțiuni în grup",
+        "shownCount": "Se afișează {shown} din {total}",
+        "resetFilters": "Resetează filtrele",
+        "nothingMatches": "Niciun rezultat pentru filtrele alese.",
+        "selectMode": "Selectează",
+        "selectDone": "Gata",
+        "selectItem": "Selectează {name}",
+        "selectAllInFolder": "Selectează tot ({count})",
+        "clearFolderSelection": "Deselectează tot",
+        "bulkRegion": "Acțiuni în grup",
+        "selectedCount": "Selectate: {count}",
+        "clearSelection": "Deselectează",
+        "bulkEnable": "Activează",
+        "bulkDisable": "Dezactivează",
+        "bulkRemove": "Șterge",
+        "bulkPin": "Fixează selecția",
+        "bulkUnpin": "Anulează fixarea selecției",
+        "bulkSaveFavs": "Salvează selecția într-un folder",
+        "bulkConfirmRemove": "Șterge ({count})",
+        "bulkRemoveQuestion": "{count, plural, one {Ștergi # fișier selectat din instalare? Mai întâi se va crea un backup al lumilor tale.} few {Ștergi # fișiere selectate din instalare? Mai întâi se va crea un singur backup al lumilor tale.} other {Ștergi # de fișiere selectate din instalare? Mai întâi se va crea un singur backup al lumilor tale.}}",
+        "bulkNeededBy": "Unele dintre ele sunt necesare altor moduri activate: {names}. Aceste moduri nu vor porni fără ele.",
+        "bulkInWorlds": "Lumile {worlds} conțin blocuri din aceste moduri. Fără moduri, blocurile vor dispărea data viitoare când jocul salvează lumea.",
+        "bulkAlsoRemove": "Șterge și bibliotecile necesare doar acestor moduri: {names}",
+        "bulkCheckingNeeds": "Se verifică dependențele…"
       },
       "catalog": {
         "requestsGroup": "Cererile tale pentru catalog",
@@ -6434,7 +6545,9 @@
         "game": "Toate Modpackurile trebuie să folosească aceeași versiune de Minecraft și același Mod loader.",
         "loader": "Alege un Mod loader: Fabric, Quilt, Forge sau NeoForge.",
         "banned": "Poți interzice cel mult 50 de Moduri din catalog.",
-        "server": "Ceva nu a mers bine. Încearcă din nou."
+        "server": "Ceva nu a mers bine. Încearcă din nou.",
+        "webhook": "Introdu un link valid de webhook Discord (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord nu a acceptat mesajul de test. Verifică dacă webhookul mai există."
       },
       "add": {
         "title": "Adaugă un server",
@@ -6739,7 +6852,23 @@
           "joinArgs": "Opțiuni de pornire",
           "copy": "Copiază: {what}",
           "copied": "Copiat"
-        }
+        },
+        "month": "Jucători în 30 de zile",
+        "monthRange": "În 30 de zile: de la {min, number} la {max, number}",
+        "monthEmpty": "Niciun jucător în ultimele 30 de zile",
+        "periodWeek": "7 zile",
+        "periodMonth": "30 de zile",
+        "downSince": "Nu răspunde din {since}",
+        "alertsTitle": "Alerte de întrerupere (Discord)",
+        "alertsHint": "Lipește webhookul unui canal Discord ca să primești notificări când serverul nu răspunde la 2 verificări orare consecutive și când funcționează din nou.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "Salvează webhookul",
+        "alertsTest": "Trimite test",
+        "alertsRemove": "Elimină webhookul",
+        "alertsSaved": "Webhook salvat.",
+        "alertsTested": "Mesaj de test trimis pe Discord.",
+        "alertsRemoved": "Webhook eliminat.",
+        "alertsActive": "Conectat: {masked}"
       },
       "build": {
         "title": "Modpack-ul serverului",
@@ -7320,6 +7449,34 @@
         "listSwitch": "Lista de prieteni",
         "acceptSwitch": "Acceptă cereri de prietenie",
         "sameList": "Este aceeași listă ca în Minecraft 26.2 și versiunile mai noi. Prietenii nu te văd online doar pentru că ai Launcherul deschis."
+      },
+      "emotes": {
+        "open": "Emoji și stickere",
+        "stickersTab": "Fenek",
+        "emojiTab": "Emoji",
+        "recent": "Recente",
+        "addReaction": "Adaugă o reacție",
+        "quickReactions": "Reacții rapide",
+        "moreReactions": "Mai multe reacții",
+        "stickerPreview": "Sticker"
+      },
+      "actions": {
+        "muteRoom": "Dezactivează notificările",
+        "unmuteRoom": "Activează notificările",
+        "mutePrompt": "Dezactivează sunetul și notificările:",
+        "mute1h": "1 oră",
+        "mute8h": "8 ore",
+        "muteForever": "Până le reactivezi",
+        "roomMuted": "Notificări dezactivate",
+        "reply": "Răspunde",
+        "replyingTo": "Răspuns pentru {nick}",
+        "replyDeleted": "Mesaj șters",
+        "edit": "Editează",
+        "editing": "Editare mesaj",
+        "edited": "editat",
+        "save": "Salvează",
+        "delete": "Șterge",
+        "confirmDelete": "Ștergi acest mesaj pentru toți?"
       }
     },
     "voice": {
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "Pe macOS, sistemul îți va cere să permiți accesul Launcherului în setările de Accesibilitate. Fără această permisiune, tasta funcționează doar în fereastra Launcherului.",
         "pushKeyNone": "Alege o tastă. Până atunci, microfonul nu se va activa.",
         "keyWindowOnly": "Sistemul nu permite Launcherului să detecteze apăsarea tastei în alte ferestre, așa că funcționează doar aici. Pe macOS, permite accesul Launcherului din Configurări sistem → Intimitate și securitate → Accesibilitate.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "Reglare automată a volumului",
+        "autoGainHint": "Crește treptat volumul microfoanelor care se aud încet și atenuează țipetele bruște.",
+        "hotkeys": "Taste rapide",
+        "muteKey": "Oprește microfonul",
+        "deafenKey": "Oprește sunetul",
+        "keyClear": "Șterge",
+        "hotkeysHint": "Apasă tasta pentru a activa sau dezactiva opțiunea în timpul apelului, chiar și în joc. Tasta apăsată va avea efect și în joc."
       },
       "keys": {
         "left": "{key} (stânga)",
@@ -8425,7 +8589,8 @@
           "world": "Lume",
           "mod": "Mod",
           "resourcePack": "Pachet de resurse",
-          "skin": "Skin"
+          "skin": "Skin",
+          "shaderPack": "Shadere"
         },
         "installPack": "Deschide modpackul în catalog",
         "packNotInCatalog": "Acest modpack nu este în catalog, iar launcherul instalează doar modpackuri din catalog.",
@@ -8442,7 +8607,39 @@
         "notOpened": "Launcherul nu poate deschide acest tip de fișier.",
         "noSpace": "Nu este suficient spațiu pe telefon pentru acest fișier.",
         "tooLarge": "Fișierul este prea mare pentru launcher.",
-        "unreadable": "Fișierul nu a putut fi citit."
+        "unreadable": "Fișierul nu a putut fi citit.",
+        "addShaderPack": "Adaugă shaderele"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "Folderul jocului",
+          "mods": "Folderul de moduri",
+          "saves": "Folderul de lumi",
+          "resourcepacks": "Folderul de pachete de resurse",
+          "shaderpacks": "Folderul de shadere",
+          "logs": "Folderul de jurnale",
+          "screenshots": "Folderul de capturi de ecran",
+          "config": "Folderul de setări",
+          "crashReports": "Folderul de rapoarte de eroare"
+        },
+        "intro": "Sistemul telefonului nu a permis deschiderea directă a managerului de fișiere. Poți deschide manual acest folder din Fișiere sau ZArchiver — launcherul este deja conectat la spațiul de stocare al sistemului Android.",
+        "pathLabel": "Cale în managerul de fișiere",
+        "filesApp": "Fișiere",
+        "appName": "Fenek Launcher",
+        "step1": "Deschide aplicația Fișiere (sau ZArchiver).",
+        "step2": "Alege Fenek Launcher din meniul lateral.",
+        "step3Root": "Deschide folderul {target}.",
+        "step3Sub": "Deschide {target} → {subpath}.",
+        "addMod": "Adaugă un fișier .jar de pe telefon",
+        "addingMod": "Se adaugă…",
+        "pickModTitle": "Alege un mod (.jar)",
+        "modAdded": "Adăugat ca {name}.",
+        "retry": "Reîncearcă",
+        "retryFull": "Încearcă să deschizi din nou",
+        "retrying": "Se deschide…",
+        "copyPath": "Copiază calea",
+        "copied": "Copiată",
+        "close": "Închide"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "Consola Launcherului",
         "filterZip": "Arhivă ZIP",
         "filterModrinthPack": "Modpack Modrinth",
-        "filterCurseforgePack": "Modpack CurseForge"
+        "filterCurseforgePack": "Modpack CurseForge",
+        "filterImportArchive": "Modpackuri și arhive ZIP"
       },
       "phoneEditor": {
         "done": "Gata",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "Ștergerea vechiului folder de date",
     "Couldn’t save details of an interrupted operation.": "Nu s-au putut salva detaliile unei operațiuni întrerupte.",
     "Couldn’t download {what} (HTTP {status}).": "Descărcarea pentru {what} a eșuat (HTTP {status}).",
-    "Drag in just one folder or one zip.": "Trage aici un singur folder sau o singură arhivă zip.",
     "The map stopped drawing.": "Desenarea hărții s-a oprit.",
     "Duplicating stopped.": "Duplicarea a fost oprită.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Fiecare opțiune JVM trebuie să înceapă cu „-”, iar valoarea se scrie după „=”: {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "Lista de fișiere pentru transfer nu corespunde cu cea anunțată de cameră.",
     "The world handoff size does not match its files.": "Dimensiunea transferului lumii nu corespunde cu dimensiunea fișierelor sale.",
     "The world handoff was cancelled.": "Transferul lumii a fost anulat.",
-    "This world handoff uses an unsupported format.": "Acest transfer al lumii folosește un format neacceptat."
+    "This world handoff uses an unsupported format.": "Acest transfer al lumii folosește un format neacceptat.",
+    "This file isn’t a Minecraft mod (.jar).": "Acest fișier nu este un mod Minecraft (.jar).",
+    "Drag in just one folder, zip or .mrpack.": "Trage aici un singur folder sau fișier zip ori .mrpack.",
+    "Too many files selected.": "Ai selectat prea multe fișiere."
   }
 }

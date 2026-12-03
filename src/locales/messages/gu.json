@@ -591,7 +591,9 @@
           "friends": "મિત્રો અને ચેટ અત્યારે કામ કરતાં નથી. સમસ્યા અમારી તરફ છે, તમારી નહીં",
           "worlds": "મિત્રો સાથેના વર્લ્ડ અત્યારે કામ કરતા નથી. સમસ્યા અમારી તરફ છે, તમારી નહીં",
           "mods": "મોડની સૂચિ અત્યારે કામ કરતી નથી. સમસ્યા અમારી તરફ છે, તમારી નહીં",
-          "skins": "સ્કિન અત્યારે કામ કરતી નથી. સમસ્યા અમારી તરફ છે, તમારી નહીં"
+          "skins": "સ્કિન અત્યારે કામ કરતી નથી. સમસ્યા અમારી તરફ છે, તમારી નહીં",
+          "oauth": "Fenek એકાઉન્ટમાં અત્યારે સાઇન ઇન થઈ શકતું નથી. સમસ્યા અમારી તરફ છે, તમારી નહીં",
+          "updates": "લૉન્ચરનાં અપડેટ અને ડાઉનલોડ મિરર અત્યારે કામ કરતાં નથી. સમસ્યા અમારી તરફ છે, તમારી નહીં"
         },
         "meaning": {
           "microsoft": "હમણાં સાઇન ઇન કરી શકશો નહીં કે સ્કિન બદલી શકશો નહીં.",
@@ -600,7 +602,9 @@
           "friends": "લૉન્ચરનું બાકીનું બધું કામ કરે છે.",
           "worlds": "હજી પણ એકલા રમી શકો છો.",
           "mods": "તમે ઇન્સ્ટોલ કરેલા મોડ કામ કરતા રહેશે.",
-          "skins": "ગેમ ચાલે છે; સ્કિન પછી દેખાશે."
+          "skins": "ગેમ ચાલે છે; સ્કિન પછી દેખાશે.",
+          "oauth": "હમણાં તમારા Fenek એકાઉન્ટમાં સાઇન ઇન કરી શકશો નહીં. ઇન્સ્ટોલ કરેલી ગેમ હજી પણ ચાલુ કરી શકો છો.",
+          "updates": "હમણાં અપડેટ મેળવી શકાતાં નથી કે મિરર પરથી ડાઉનલોડ થઈ શકતું નથી. ઇન્સ્ટોલ કરેલી ગેમ ચાલતી રહેશે."
         },
         "name": {
           "microsoft": "Microsoft સાઇન ઇન",
@@ -609,7 +613,9 @@
           "friends": "મિત્રો અને ચેટ",
           "worlds": "મિત્રો સાથેના વર્લ્ડ",
           "mods": "મોડની સૂચિ",
-          "skins": "સ્કિન"
+          "skins": "સ્કિન",
+          "oauth": "Fenek એકાઉન્ટ",
+          "updates": "અપડેટ અને મિરર"
         },
         "severalTitle": "અત્યારે ઘણી સેવાઓ બંધ છે",
         "severalLine": "સમસ્યા તમારી તરફ નથી. અમારા સર્વરને પણ એ જ સમસ્યા દેખાય છે.",
@@ -1779,7 +1785,17 @@
             "bad": "આ સ્કિન નથી. 64, 128 કે 256 પિક્સેલ પહોળું ચોરસ ચિત્ર અથવા એવી વધુમાં વધુ 32 ફ્રેમની પટ્ટી જોઈએ."
           },
           "zoom": "ઝૂમ",
-          "more": "વધુ"
+          "more": "વધુ",
+          "paint": "શું રંગવું",
+          "glow": {
+            "title": "ચમક",
+            "level": "તેજ",
+            "levelN": "તેજ {n}",
+            "hint": "ચમકતા પિક્સેલ અંધારામાં કરોળિયાની આંખો જેવા દેખાય છે. પેન્સિલથી પિક્સેલનું તેજ 1થી 15 સુધી રાખી શકાય છે અને રબરથી તેની ચમક બંધ કરી શકાય છે. પિક્સેલનો રંગ બદલાતો નથી. લૉન્ચરનો મોડ વાપરતા ખેલાડીઓને આ ચમક દેખાય છે. અહીંનું પાત્ર રાત્રે તમારી સ્કિન કેવી દેખાય છે તે બતાવે છે.",
+            "count": "{n, plural, one {# પિક્સેલ ચમકે છે} other {# પિક્સેલ ચમકે છે}}",
+            "none": "હજુ કંઈ ચમકતું નથી.",
+            "clear": "બધી ચમક બંધ કરો"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "મોકલવાની રાહમાં",
           "hereOnly": "ફક્ત આ ડિવાઇસ પર",
           "copy": "{device} પરથી નકલ",
-          "copyElsewhere": "બીજા ડિવાઇસ પરથી નકલ"
+          "copyElsewhere": "બીજા ડિવાઇસ પરથી નકલ",
+          "open": "{device} પર ખુલ્લું છે",
+          "openElsewhere": "બીજા ડિવાઇસ પર ખુલ્લું છે",
+          "openNotice": "આમાંથી એક વર્લ્ડ અત્યારે બીજા ડિવાઇસ પર ખુલ્લું છે. તેને અહીં પણ ખોલશો તો બંને નકલો સચવાશે."
         },
         "syncOff": "હવે «{name}» ફક્ત આ ડિવાઇસ પર રહેશે. ક્લાઉડમાં તેની નકલ પણ ત્યાં જ રહેશે.",
         "syncOn": "«{name}» ફરી સિંક થઈ રહ્યું છે."
@@ -2552,7 +2571,14 @@
         "resourcepacks": "રિસોર્સ પેકનું ફોલ્ડર",
         "shaderpacks": "શેડર પેકનું ફોલ્ડર",
         "logs": "લૉગનું ફોલ્ડર"
-      }
+      },
+      "phoneRenderer": "OpenGL રેન્ડરર",
+      "phoneRendererAuto": "આપમેળે",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "આપમેળે પસંદગીમાં 1.17+ માટે MobileGlues અને 1.16 તથા જૂના મોડપેક માટે GL4ES પસંદ થાય છે. ગેમ કે મોડનાં દૃશ્યો દેખાડવામાં ભૂલ થતી હોય તો જ આમાં ફેરફાર કરો.",
+      "phoneRendererWarnGl4es": "GL4ES ફક્ત OpenGL 2.1 આપે છે — Minecraft 1.17+ માટે સામાન્ય રીતે MobileGlues (અથવા આપમેળે પસંદગી) જરૂરી છે.",
+      "phoneRendererWarnMobileglues": "MobileGluesમાં OpenGL 2.1ના fixed-functionનો સપોર્ટ નથી — Minecraft 1.16 અને જૂનાં વર્ઝનમાં સ્ક્રીન ખાલી દેખાઈ શકે છે; GL4ES (અથવા આપમેળે પસંદગી) વાપરો."
     },
     "memory": {
       "recommended": "ભલામણ: {reason} માટે {mib, number, ::group-off} MiB.",
@@ -2971,6 +2997,21 @@
         "title": "મોડ Android સાથે સુસંગત નથી",
         "cause": "{modId, select, none {એક મોડે} other {{modId} મોડે}} ડેસ્કટૉપ Linux માટેની લાઇબ્રેરી લોડ કરવાનો પ્રયાસ કર્યો ({module}, જેને {library} જોઈએ છે), પણ તે Android પર નથી.",
         "fix": "આ મોડ બંધ કરો અથવા દૂર કરો — તેના માટે Android સપોર્ટ ફક્ત તેના બનાવનાર જ ઉમેરી શકે છે."
+      },
+      "phoneModAlign": {
+        "title": "મોડ 16 KB વાળા Android ઉપકરણો સાથે સુસંગત નથી",
+        "cause": "{modId, select, none {એક મોડમાં} other {{modId} મોડમાં}} 4 KB અલાઇનમેન્ટ સાથે બનેલી લાઇબ્રેરી ({module}) છે, જેને 16 KB પેજવાળા Android 15+ ઉપકરણો લોડ કરી શકતા નથી.",
+        "fix": "આ મોડ બંધ કરો કે દૂર કરો અથવા Android 15+ માટે અપડેટ કરેલું નવું વર્ઝન અજમાવો."
+      },
+      "macModArch": {
+        "title": "મોડ બીજા Mac પ્રોસેસર માટે બનાવેલો છે",
+        "cause": "{modId, select, none {એક મોડે} other {{modId} મોડે}} {have} માટે બનાવેલી લાઇબ્રેરી ({module}) લોડ કરવાનો પ્રયાસ કર્યો, પણ આ Mac માટે {need} જરૂરી છે.",
+        "fix": "આ મોડ બંધ કરો અથવા તમારા Macના પ્રોસેસર માટે બનાવેલું વર્ઝન પસંદ કરો."
+      },
+      "platformModNative": {
+        "title": "મોડની નેટિવ લાઇબ્રેરી આ સિસ્ટમ સાથે સુસંગત નથી",
+        "cause": "{modId, select, none {એક મોડે} other {{modId} મોડે}} એવી નેટિવ લાઇબ્રેરી ({module}) લોડ કરવાનો પ્રયાસ કર્યો જે તમારી ઑપરેટિંગ સિસ્ટમ અથવા પ્રોસેસર માટે યોગ્ય નથી.",
+        "fix": "આ મોડ બંધ કરો અથવા દૂર કરો, અથવા તમારી સિસ્ટમ માટે બનાવેલું બીજું વર્ઝન પસંદ કરો."
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "કમ્પ્યુટર પર Linux"
+          "linux": "કમ્પ્યુટર પર Linux",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "આ વર્ઝનમાં ફક્ત કમ્પ્યુટર માટેની લાઇબ્રેરી છે, એટલે તે આ ફોન પર ચાલુ નહીં થાય.",
         "graphicsPhone": "{pc}, ફોન પર {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan રેન્ડરર",
           "desktop_gui": "પીસી માટેની વિન્ડો"
-        }
+        },
+        "platformFact": "સિસ્ટમ",
+        "otherPlatform": "બીજી સિસ્ટમ",
+        "otherPlatformFact": "અહીં કદાચ ન ચાલે: તેમાં ફક્ત {platforms} માટેની નેટિવ લાઇબ્રેરી છે.",
+        "otherPlatformHere": "આ વર્ઝનમાં ફક્ત {platforms} માટેની નેટિવ લાઇબ્રેરી છે, એટલે તે આ કમ્પ્યુટર પર કદાચ ન ચાલે. છતાં તમે તેને ઇન્સ્ટોલ કરી જોઈ શકો છો અથવા બીજું વર્ઝન પસંદ કરી શકો છો.",
+        "osIncompatible": "આ સિસ્ટમ માટે નથી",
+        "osIncompatibleFact": "તમારી ઑપરેટિંગ સિસ્ટમ સાથે સુસંગત નથી એવું ચિહ્નિત કરેલું છે.",
+        "osIncompatibleHere": "આ મોડ તમારી ઑપરેટિંગ સિસ્ટમ સાથે સુસંગત નથી એવું ચિહ્નિત કરેલું છે, એટલે તે અહીં કદાચ ન ચાલે."
       },
       "add": {
         "title": "{name}માં {title} ઉમેરો",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title}માં ફક્ત {platforms} માટેની લાઇબ્રેરીઓ છે, એટલે આ મોડ ફોન પર ચાલશે નહીં."
+        "pcOnly": "{title}માં ફક્ત {platforms} માટેની લાઇબ્રેરીઓ છે, એટલે આ મોડ ફોન પર ચાલશે નહીં.",
+        "otherPlatform": "{title}માં ફક્ત {platforms} માટેની નેટિવ લાઇબ્રેરીઓ છે, એટલે આ મોડ આ કમ્પ્યુટર પર ન પણ ચાલે."
       },
       "launchCheck": {
         "title": "ગેમ કદાચ શરૂ ન થાય",
@@ -4690,17 +4749,17 @@
         "stepChoose": "પસંદગી",
         "stepReview": "તપાસ",
         "stepCopy": "કૉપિ",
-        "dropHere": "ફોલ્ડર કે zip અહીં ખેંચો",
+        "dropHere": "ફોલ્ડર, zip કે .mrpack અહીં ખેંચો",
         "dropOr": "અથવા",
         "dropRelease": "અંદર શું છે તે જોવા છોડો",
-        "dropOne": "એક જ ફોલ્ડર કે zip અહીં છોડો",
+        "dropOne": "એક જ ફોલ્ડર, zip કે .mrpack અહીં છોડો",
         "fits": "આમાંથી લાવી શકાય:",
         "gameFolder": "ગેમનું ફોલ્ડર/mods",
         "fitsMore": "વધુ {count}",
         "untouched": "મૂળ ફાઇલો બદલાશે નહીં. બધું નવા ઇન્સ્ટોલેશનમાં કૉપિ થશે.",
-        "pickZip": "zip પસંદ કરો…",
+        "pickZip": "zip કે .mrpack પસંદ કરો…",
         "pickFolder": "ફોલ્ડર પસંદ કરો…",
-        "pickZipTitle": "એક્સપોર્ટ કરેલું ઇન્સ્ટોલેશન (zip) પસંદ કરો",
+        "pickZipTitle": "એક્સપોર્ટ કરેલું ઇન્સ્ટોલેશન (zip કે .mrpack) પસંદ કરો",
         "pickFolderTitle": "ઇન્સ્ટોલેશન કે મોડનું ફોલ્ડર પસંદ કરો",
         "reading": "અંદર શું છે તે તપાસી રહ્યાં છીએ…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "Badlion Client ગેમનું ફોલ્ડર",
           "zalith": "Zalith Launcher મોડપેક",
           "fcl": "Fold Craft Launcher મોડપેક",
-          "folder": "મોડનું ફોલ્ડર"
+          "folder": "મોડનું ફોલ્ડર",
+          "mrpack": "Modrinth મોડપેક (.mrpack)"
         },
         "mods": "{count, plural, one {# મોડ} other {# મોડ}}",
         "files": "{count, plural, one {# ફાઇલ} other {# ફાઇલો}}",
@@ -4831,7 +4891,8 @@
           "free": "{need} જોઈએ, ફોનમાં {free} ખાલી છે",
           "short": "બધાં મોડપેક માટે જગ્યા નથી, એટલે જેટલાં સમાય તેટલાં પસંદ કર્યાં છે.",
           "zone": "ફોલ્ડર કે zip પસંદ કરો"
-        }
+        },
+        "downloading": "મોડ ડાઉનલોડ થઈ રહ્યા છે"
       },
       "pack": {
         "install": "ઇન્સ્ટોલ કરો",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "સૌથી સ્મૂથ",
         "publishGraphicsHint": "ખેલાડીઓ આ બદલી શકે છે. જો Vulkan કામ ન કરે, તો લૉન્ચર OpenGL વાપરશે.",
         "packGraphics": "ગ્રાફિક્સ: {pc}",
-        "packGraphicsPhone": "ગ્રાફિક્સ: {pc}, ફોન પર {phone}"
+        "packGraphicsPhone": "ગ્રાફિક્સ: {pc}, ફોન પર {phone}",
+        "dropHint": "મોડ, રિસોર્સ પેક કે શેડર ઉમેરવા અહીં છોડો",
+        "dropAdded": "{count, plural, one {ફાઇલ ઉમેરાઈ: {names}} other {{count} ફાઇલો ઉમેરાઈ: {names}}}",
+        "dropWrongLoader": "{count, plural, one {ફાઇલ ઉમેરાઈ, પણ તે બીજા મોડ લોડર માટે બનાવેલી છે: {names}} other {ફાઇલો ઉમેરાઈ, પણ તે બીજા મોડ લોડર માટે બનાવેલી છે: {names}}}",
+        "dropBlocked": "{count, plural, one {કેટલોગે હાનિકારક ગણીને ફાઇલ બ્લૉક કરી: {names}} other {કેટલોગે હાનિકારક ગણીને ફાઇલો બ્લૉક કરી: {names}}}",
+        "dropUnsupported": "{count, plural, one {સપોર્ટ ન થતી ફાઇલ છોડી દીધી: {names}} other {સપોર્ટ ન થતી ફાઇલો છોડી દીધી: {names}}}",
+        "searchLabel": "ઇન્સ્ટોલ કરેલી ફાઇલો શોધો",
+        "searchPlaceholder": "નામ કે ફાઇલથી શોધો…",
+        "searchClear": "શોધ સાફ કરો",
+        "filterLabel": "ફિલ્ટર",
+        "filterAll": "બધી ({count})",
+        "filterGroupStatus": "સ્થિતિ",
+        "filterGroupFolder": "વિભાગ",
+        "filterEnabled": "ચાલુ ({count})",
+        "filterDisabled": "બંધ ({count})",
+        "filterUpdates": "અપડેટ ઉપલબ્ધ ({count})",
+        "filterPinned": "પિન કરેલી ({count})",
+        "filterUnused": "હવે જરૂરી નથી ({count})",
+        "filterByHand": "જાતે ઉમેરેલી ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "ક્રમ",
+        "sortDefault": "મૂળ ક્રમ",
+        "sortName": "નામ (A–Z)",
+        "sortSize": "કદ",
+        "sortDisabledFirst": "બંધ હોય તે પહેલાં",
+        "sortUpdatesFirst": "અપડેટ હોય તે પહેલાં",
+        "moreActions": "ઇન્સ્ટોલ કરેલી ફાઇલો માટે વધુ ક્રિયાઓ",
+        "bulkMoreActions": "એકસાથે કરવા માટે વધુ ક્રિયાઓ",
+        "shownCount": "{total}માંથી {shown} દેખાય છે",
+        "resetFilters": "ફિલ્ટર રીસેટ કરો",
+        "nothingMatches": "આ ફિલ્ટર મુજબ કંઈ મળ્યું નથી.",
+        "selectMode": "પસંદ કરો",
+        "selectDone": "થઈ ગયું",
+        "selectItem": "{name} પસંદ કરો",
+        "selectAllInFolder": "બધી પસંદ કરો ({count})",
+        "clearFolderSelection": "બધીની પસંદગી દૂર કરો",
+        "bulkRegion": "એકસાથે કરવાની ક્રિયાઓ",
+        "selectedCount": "પસંદ કરેલી: {count}",
+        "clearSelection": "પસંદગી દૂર કરો",
+        "bulkEnable": "ચાલુ કરો",
+        "bulkDisable": "બંધ કરો",
+        "bulkRemove": "દૂર કરો",
+        "bulkPin": "પસંદ કરેલી પિન કરો",
+        "bulkUnpin": "પસંદ કરેલી અનપિન કરો",
+        "bulkSaveFavs": "પસંદ કરેલી ફોલ્ડરમાં સાચવો",
+        "bulkConfirmRemove": "દૂર કરો ({count})",
+        "bulkRemoveQuestion": "{count, plural, one {પસંદ કરેલી # ફાઇલ ઇન્સ્ટોલેશનમાંથી દૂર કરવી છે? પહેલાં તમારા વર્લ્ડનું બેકઅપ લેવાશે.} other {પસંદ કરેલી # ફાઇલો ઇન્સ્ટોલેશનમાંથી દૂર કરવી છે? પહેલાં તમારા વર્લ્ડનું એક જ બેકઅપ લેવાશે.}}",
+        "bulkNeededBy": "આમાંથી કેટલાક મોડ બીજા ચાલુ મોડને જરૂરી છે: {names}. તેમના વગર એ મોડ શરૂ નહીં થાય.",
+        "bulkInWorlds": "આ વર્લ્ડમાં આ મોડના બ્લોક છે: {worlds}. આ મોડ વગર, ગેમ આગલી વખતે વર્લ્ડ સાચવશે ત્યારે એ બ્લોક ગાયબ થઈ જશે.",
+        "bulkAlsoRemove": "ફક્ત આ મોડને જરૂરી હોય તેવી લાઇબ્રેરીઓ પણ દૂર કરો: {names}",
+        "bulkCheckingNeeds": "નિર્ભરતા તપાસી રહ્યાં છીએ…"
       },
       "catalog": {
         "requestsGroup": "કૅટલોગ માટે તમારી વિનંતીઓ",
@@ -6434,7 +6545,9 @@
         "game": "બધાં મોડપેકમાં Minecraftનું એક જ વર્ઝન અને એક જ મોડ લોડર હોવું જરૂરી છે.",
         "loader": "મોડ લોડર પસંદ કરો: Fabric, Quilt, Forge અથવા NeoForge.",
         "banned": "તમે કેટલોગમાંથી વધુમાં વધુ 50 મોડ પર પ્રતિબંધ મૂકી શકો છો.",
-        "server": "કંઈક ખોટું થયું. ફરી પ્રયાસ કરો."
+        "server": "કંઈક ખોટું થયું. ફરી પ્રયાસ કરો.",
+        "webhook": "Discord વેબહૂકની માન્ય લિંક દાખલ કરો (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discordએ પરીક્ષણ માટેનો સંદેશ સ્વીકાર્યો નથી. વેબહૂક હજી છે કે કાઢી નાખ્યો છે તે તપાસો."
       },
       "add": {
         "title": "સર્વર ઉમેરો",
@@ -6739,7 +6852,23 @@
           "joinArgs": "શરૂ કરવાના વિકલ્પો",
           "copy": "કૉપિ કરો: {what}",
           "copied": "કૉપિ કર્યું"
-        }
+        },
+        "month": "30 દિવસના ખેલાડીઓ",
+        "monthRange": "30 દિવસમાં: {min, number} થી {max, number}",
+        "monthEmpty": "છેલ્લા 30 દિવસમાં કોઈ ખેલાડી નહોતો",
+        "periodWeek": "7 દિવસ",
+        "periodMonth": "30 દિવસ",
+        "downSince": "{since}થી જવાબ આપતું નથી",
+        "alertsTitle": "સર્વર બંધ પડ્યાની સૂચનાઓ (Discord)",
+        "alertsHint": "Discord ચૅનલનો વેબહુક પેસ્ટ કરો, જેથી જો સર્વર દર કલાકે થતી તપાસમાં સતત 2 વાર જવાબ ન આપે અને જ્યારે તે ફરી ચાલુ થાય, ત્યારે તમને સૂચના મળે.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "વેબહુક સાચવો",
+        "alertsTest": "ટેસ્ટ મોકલો",
+        "alertsRemove": "વેબહુક દૂર કરો",
+        "alertsSaved": "વેબહુક સાચવ્યો.",
+        "alertsTested": "Discord પર ટેસ્ટ સંદેશ મોકલ્યો.",
+        "alertsRemoved": "વેબહુક દૂર કર્યો.",
+        "alertsActive": "જોડાયેલ: {masked}"
       },
       "build": {
         "title": "સર્વર મોડપેક",
@@ -7320,6 +7449,34 @@
         "listSwitch": "મિત્રોની યાદી",
         "acceptSwitch": "મિત્રતાની વિનંતીઓ સ્વીકારો",
         "sameList": "આ Minecraft 26.2 અને પછીનાં વર્ઝનમાં હોય છે એ જ યાદી છે. માત્ર લૉન્ચર ખુલ્લું હોવાથી તમે મિત્રોને ઑનલાઇન દેખાતા નથી."
+      },
+      "emotes": {
+        "open": "ઇમોજી અને સ્ટિકર",
+        "stickersTab": "ફેનેક",
+        "emojiTab": "ઇમોજી",
+        "recent": "તાજેતરનાં",
+        "addReaction": "પ્રતિક્રિયા ઉમેરો",
+        "quickReactions": "ઝડપી પ્રતિક્રિયાઓ",
+        "moreReactions": "વધુ પ્રતિક્રિયાઓ",
+        "stickerPreview": "સ્ટિકર"
+      },
+      "actions": {
+        "muteRoom": "સૂચનાઓ બંધ કરો",
+        "unmuteRoom": "સૂચનાઓ ચાલુ કરો",
+        "mutePrompt": "આ ચેટનો અવાજ અને સૂચનાઓ બંધ કરો:",
+        "mute1h": "1 કલાક",
+        "mute8h": "8 કલાક",
+        "muteForever": "ફરી ચાલુ કરો ત્યાં સુધી",
+        "roomMuted": "સૂચનાઓ બંધ છે",
+        "reply": "જવાબ આપો",
+        "replyingTo": "{nick}ને જવાબ",
+        "replyDeleted": "મેસેજ ડિલીટ થયો છે",
+        "edit": "ફેરફાર કરો",
+        "editing": "મેસેજમાં ફેરફાર",
+        "edited": "ફેરફાર કરેલો",
+        "save": "સાચવો",
+        "delete": "ડિલીટ કરો",
+        "confirmDelete": "આ મેસેજ બધા માટે ડિલીટ કરવો છે?"
       }
     },
     "voice": {
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "macOS પર સિસ્ટમ તમને ઍક્સેસિબિલિટી સેટિંગ્સમાં લૉન્ચરને મંજૂરી આપવા કહેશે. તેના વગર આ કી ફક્ત લૉન્ચરની વિન્ડોમાં જ કામ કરશે.",
         "pushKeyNone": "કી પસંદ કરો. ત્યાં સુધી માઇક્રોફોન ચાલુ થશે નહીં.",
         "keyWindowOnly": "તમારી સિસ્ટમ લૉન્ચરને બીજી વિન્ડોમાં કી દબાવ્યાની જાણ થવા દેતી નથી, એટલે આ કી ફક્ત અહીં જ કામ કરે છે. macOS પર સિસ્ટમ સેટિંગ્સ → ગોપનીયતા અને સુરક્ષા → ઍક્સેસિબિલિટીમાં લૉન્ચરને મંજૂરી આપો.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "અવાજનું સ્તર આપમેળે ગોઠવો",
+        "autoGainHint": "માઇક્રોફોનનો ધીમો અવાજ હળવેથી વધારે છે અને અચાનક પડતી બૂમોનો અવાજ ઘટાડે છે.",
+        "hotkeys": "શૉર્ટકટ કી",
+        "muteKey": "માઇક્રોફોન બંધ કરો",
+        "deafenKey": "અવાજ બંધ કરો",
+        "keyClear": "દૂર કરો",
+        "hotkeysHint": "કૉલ દરમિયાન ચાલુ કે બંધ કરવા આ કી દબાવો, રમતી વખતે પણ. આ કી દબાવવાથી ગેમમાં તેનું કામ પણ થશે."
       },
       "keys": {
         "left": "{key} (ડાબી)",
@@ -8425,7 +8589,8 @@
           "world": "વર્લ્ડ",
           "mod": "મોડ",
           "resourcePack": "રિસોર્સ પેક",
-          "skin": "સ્કિન"
+          "skin": "સ્કિન",
+          "shaderPack": "શેડર"
         },
         "installPack": "કૅટલૉગમાં મોડપેક ખોલો",
         "packNotInCatalog": "આ મોડપેક કૅટલૉગમાં નથી. લૉન્ચર ફક્ત કૅટલૉગમાંથી જ મોડપેક ઇન્સ્ટોલ કરી શકે છે.",
@@ -8442,7 +8607,39 @@
         "notOpened": "લૉન્ચર આ પ્રકારની ફાઇલ ખોલી શકતું નથી.",
         "noSpace": "આ ફાઇલ માટે ફોનમાં પૂરતી જગ્યા નથી.",
         "tooLarge": "લૉન્ચર માટે આ ફાઇલ ખૂબ મોટી છે.",
-        "unreadable": "ફાઇલ વાંચી શકાઈ નહીં."
+        "unreadable": "ફાઇલ વાંચી શકાઈ નહીં.",
+        "addShaderPack": "શેડર ઉમેરો"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "ગેમનું ફોલ્ડર",
+          "mods": "મોડનું ફોલ્ડર",
+          "saves": "વર્લ્ડનું ફોલ્ડર",
+          "resourcepacks": "રિસોર્સ પેકનું ફોલ્ડર",
+          "shaderpacks": "શેડરનું ફોલ્ડર",
+          "logs": "લૉગનું ફોલ્ડર",
+          "screenshots": "સ્ક્રીનશોટનું ફોલ્ડર",
+          "config": "સેટિંગ્સનું ફોલ્ડર",
+          "crashReports": "ક્રૅશ રિપોર્ટનું ફોલ્ડર"
+        },
+        "intro": "ફોનના ફર્મવેરે સિસ્ટમનું ફાઇલ મૅનેજર સીધું ખોલવા દીધું નહીં. તમે ફાઇલો અથવા ZArchiver ઍપમાં આ ફોલ્ડર જાતે ખોલી શકો છો — લૉન્ચર પહેલેથી જ Androidના સિસ્ટમ સ્ટોરેજ સાથે જોડાયેલું છે.",
+        "pathLabel": "ફાઇલ મૅનેજરમાં પાથ",
+        "filesApp": "ફાઇલો",
+        "appName": "Fenek Launcher",
+        "step1": "ફાઇલો ઍપ (અથવા ZArchiver) ખોલો.",
+        "step2": "બાજુના મેનૂમાં Fenek Launcher પસંદ કરો.",
+        "step3Root": "{target} ફોલ્ડર ખોલો.",
+        "step3Sub": "{target} → {subpath} ખોલો.",
+        "addMod": "ફોનમાંથી .jar ફાઇલ ઉમેરો",
+        "addingMod": "ઉમેરાઈ રહ્યું છે…",
+        "pickModTitle": "મોડ (.jar) પસંદ કરો",
+        "modAdded": "{name} નામે ઉમેર્યું.",
+        "retry": "ફરી પ્રયાસ કરો",
+        "retryFull": "ફરી ખોલવાનો પ્રયાસ કરો",
+        "retrying": "ખૂલી રહ્યું છે…",
+        "copyPath": "પાથ કૉપિ કરો",
+        "copied": "કૉપિ થયું",
+        "close": "બંધ કરો"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "લૉન્ચર કન્સોલ",
         "filterZip": "ZIP આર્કાઇવ",
         "filterModrinthPack": "Modrinth મોડપેક",
-        "filterCurseforgePack": "CurseForge મોડપેક"
+        "filterCurseforgePack": "CurseForge મોડપેક",
+        "filterImportArchive": "મોડપેક અને ZIP આર્કાઇવ"
       },
       "phoneEditor": {
         "done": "થઈ ગયું",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "જૂનું ડેટા ફોલ્ડર કાઢી રહ્યા છીએ",
     "Couldn’t save details of an interrupted operation.": "અધવચ્ચે અટકેલા કામની વિગતો સાચવી શકાઈ નથી.",
     "Couldn’t download {what} (HTTP {status}).": "{what} ડાઉનલોડ થઈ શક્યું નથી (HTTP {status}).",
-    "Drag in just one folder or one zip.": "એક ફોલ્ડર અથવા એક zip અહીં ખેંચી લાવો.",
     "The map stopped drawing.": "નકશો દોરવાનું અટકી ગયું.",
     "Duplicating stopped.": "નકલ બનાવવાનું અટકાવી દેવાયું.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "દરેક JVM વિકલ્પની શરૂઆત \"-\" થી થવી જોઈએ અને તેનું મૂલ્ય \"=\" પછી લખવું જોઈએ: {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "ટ્રાન્સફરની ફાઇલ સૂચિ રૂમે આપેલી માહિતી સાથે મેળ ખાતી નથી.",
     "The world handoff size does not match its files.": "વર્લ્ડ ટ્રાન્સફરનું કદ તેની ફાઇલોના કદ સાથે મેળ ખાતું નથી.",
     "The world handoff was cancelled.": "વર્લ્ડ ટ્રાન્સફર રદ થયું છે.",
-    "This world handoff uses an unsupported format.": "આ વર્લ્ડ ટ્રાન્સફરનું ફોર્મેટ સપોર્ટ થતું નથી."
+    "This world handoff uses an unsupported format.": "આ વર્લ્ડ ટ્રાન્સફરનું ફોર્મેટ સપોર્ટ થતું નથી.",
+    "This file isn’t a Minecraft mod (.jar).": "આ ફાઇલ Minecraft મોડ (.jar) નથી.",
+    "Drag in just one folder, zip or .mrpack.": "ફક્ત એક ફોલ્ડર, zip અથવા .mrpack ખેંચીને અહીં મૂકો.",
+    "Too many files selected.": "ઘણી બધી ફાઇલો પસંદ કરી છે."
   }
 }

@@ -652,6 +652,8 @@ export type Messages = {
         readonly microsoft: string;
         readonly sessions: string;
         readonly files: string;
+        readonly oauth: string;
+        readonly updates: string;
         readonly friends: string;
         readonly worlds: string;
         readonly mods: string;
@@ -661,6 +663,8 @@ export type Messages = {
         readonly microsoft: string;
         readonly sessions: string;
         readonly files: string;
+        readonly oauth: string;
+        readonly updates: string;
         readonly friends: string;
         readonly worlds: string;
         readonly mods: string;
@@ -670,6 +674,8 @@ export type Messages = {
         readonly microsoft: string;
         readonly sessions: string;
         readonly files: string;
+        readonly oauth: string;
+        readonly updates: string;
         readonly friends: string;
         readonly worlds: string;
         readonly mods: string;
@@ -1799,6 +1805,16 @@ export type Messages = {
         };
         readonly layerHint: string;
         readonly color: string;
+        readonly paint: string;
+        readonly glow: {
+          readonly title: string;
+          readonly level: string;
+          readonly levelN: (values: { n: string | number }) => string;
+          readonly hint: string;
+          readonly count: (values: { n: number }) => string;
+          readonly none: string;
+          readonly clear: string;
+        };
         readonly hex: string;
         readonly hue: string;
         readonly shade: string;
@@ -2442,6 +2458,13 @@ export type Messages = {
     readonly zinkAsk: string;
     readonly zinkTurnOn: string;
     readonly zinkHint: string;
+    readonly phoneRenderer: string;
+    readonly phoneRendererAuto: string;
+    readonly phoneRendererMobileglues: string;
+    readonly phoneRendererGl4es: string;
+    readonly phoneRendererHint: string;
+    readonly phoneRendererWarnGl4es: string;
+    readonly phoneRendererWarnMobileglues: string;
     readonly playElsewhere: {
       readonly title: string;
       readonly body: (values: { name: string | number }) => string;
@@ -2616,6 +2639,9 @@ export type Messages = {
         readonly hereOnly: string;
         readonly copy: (values: { device: string | number }) => string;
         readonly copyElsewhere: string;
+        readonly open: (values: { device: string | number }) => string;
+        readonly openElsewhere: string;
+        readonly openNotice: string;
       };
       readonly syncOff: (values: { name: string | number }) => string;
       readonly syncOn: (values: { name: string | number }) => string;
@@ -2916,6 +2942,26 @@ export type Messages = {
         module: string | number;
         library: string | number;
       }) => string;
+      readonly fix: string;
+    };
+    readonly phoneModAlign: {
+      readonly title: string;
+      readonly cause: (values: { modId: string; module: string | number }) => string;
+      readonly fix: string;
+    };
+    readonly macModArch: {
+      readonly title: string;
+      readonly cause: (values: {
+        modId: string;
+        module: string | number;
+        have: string | number;
+        need: string | number;
+      }) => string;
+      readonly fix: string;
+    };
+    readonly platformModNative: {
+      readonly title: string;
+      readonly cause: (values: { modId: string; module: string | number }) => string;
       readonly fix: string;
     };
     readonly afterUpdate: string;
@@ -4777,10 +4823,27 @@ export type Messages = {
       readonly pcOnlyHint: string;
       readonly pcOnlyPlatforms: {
         readonly windows: string;
+        readonly 'windows-x64': string;
+        readonly 'windows-arm64': string;
         readonly macos: string;
+        readonly 'macos-arm64': string;
+        readonly 'macos-x64': string;
         readonly linux: string;
+        readonly 'linux-x64': string;
+        readonly 'linux-arm64': string;
+        readonly 'linux-arm32': string;
+        readonly android: string;
+        readonly 'android-arm64': string;
+        readonly 'android-arm32': string;
       };
       readonly pcOnlyHere: string;
+      readonly platformFact: string;
+      readonly otherPlatform: string;
+      readonly otherPlatformFact: (values: { platforms: string | number }) => string;
+      readonly otherPlatformHere: (values: { platforms: string | number }) => string;
+      readonly osIncompatible: string;
+      readonly osIncompatibleFact: string;
+      readonly osIncompatibleHere: string;
       readonly phoneFail: string;
       readonly phoneFailPartial: string;
       readonly phoneFailCheck: (values: {
@@ -4894,6 +4957,10 @@ export type Messages = {
         readonly java: string;
       };
       readonly pcOnly: (values: { title: string | number; platforms: string | number }) => string;
+      readonly otherPlatform: (values: {
+        title: string | number;
+        platforms: string | number;
+      }) => string;
     };
     readonly launchCheck: {
       readonly title: string;
@@ -4942,6 +5009,7 @@ export type Messages = {
         readonly gdlauncher: string;
         readonly curseforge: string;
         readonly modrinth: string;
+        readonly mrpack: string;
         readonly hmcl: string;
         readonly pcl: string;
         readonly lunar: string;
@@ -4964,6 +5032,7 @@ export type Messages = {
       readonly create: string;
       readonly creating: string;
       readonly copying: string;
+      readonly downloading: string;
       readonly copied: (values: { files: string | number; total: string | number }) => string;
       readonly copiedBytes: (values: { bytes: string | number; total: string | number }) => string;
       readonly halted: string;
@@ -5191,6 +5260,11 @@ export type Messages = {
       readonly updatedAll: string;
       readonly updatedSome: (values: { failed: number }) => string;
       readonly openFolder: string;
+      readonly dropHint: string;
+      readonly dropAdded: (values: { count: number; names: string | number }) => string;
+      readonly dropWrongLoader: (values: { count: number; names: string | number }) => string;
+      readonly dropBlocked: (values: { count: number; names: string | number }) => string;
+      readonly dropUnsupported: (values: { count: number; names: string | number }) => string;
       readonly empty: string;
       readonly emptyHint: string;
       readonly folders: {
@@ -5330,6 +5404,51 @@ export type Messages = {
         pc: string | number;
         phone: string | number;
       }) => string;
+      readonly searchLabel: string;
+      readonly searchPlaceholder: string;
+      readonly searchClear: string;
+      readonly filterLabel: string;
+      readonly filterAll: (values: { count: string | number }) => string;
+      readonly filterGroupStatus: string;
+      readonly filterGroupFolder: string;
+      readonly filterEnabled: (values: { count: string | number }) => string;
+      readonly filterDisabled: (values: { count: string | number }) => string;
+      readonly filterUpdates: (values: { count: string | number }) => string;
+      readonly filterPinned: (values: { count: string | number }) => string;
+      readonly filterUnused: (values: { count: string | number }) => string;
+      readonly filterByHand: (values: { count: string | number }) => string;
+      readonly filterFolder: (values: { name: string | number; count: string | number }) => string;
+      readonly sortLabel: string;
+      readonly sortDefault: string;
+      readonly sortName: string;
+      readonly sortSize: string;
+      readonly sortDisabledFirst: string;
+      readonly sortUpdatesFirst: string;
+      readonly moreActions: string;
+      readonly bulkMoreActions: string;
+      readonly shownCount: (values: { shown: string | number; total: string | number }) => string;
+      readonly resetFilters: string;
+      readonly nothingMatches: string;
+      readonly selectMode: string;
+      readonly selectDone: string;
+      readonly selectItem: (values: { name: string | number }) => string;
+      readonly selectAllInFolder: (values: { count: string | number }) => string;
+      readonly clearFolderSelection: string;
+      readonly bulkRegion: string;
+      readonly selectedCount: (values: { count: string | number }) => string;
+      readonly clearSelection: string;
+      readonly bulkEnable: string;
+      readonly bulkDisable: string;
+      readonly bulkRemove: string;
+      readonly bulkPin: string;
+      readonly bulkUnpin: string;
+      readonly bulkSaveFavs: string;
+      readonly bulkConfirmRemove: (values: { count: string | number }) => string;
+      readonly bulkRemoveQuestion: (values: { count: number }) => string;
+      readonly bulkNeededBy: (values: { names: string | number }) => string;
+      readonly bulkInWorlds: (values: { worlds: string | number }) => string;
+      readonly bulkAlsoRemove: (values: { names: string | number }) => string;
+      readonly bulkCheckingNeeds: string;
     };
     readonly catalog: {
       readonly requestsGroup: string;
@@ -6756,6 +6875,8 @@ export type Messages = {
       readonly game: string;
       readonly loader: string;
       readonly banned: string;
+      readonly webhook: string;
+      readonly webhook_failed: string;
       readonly server: string;
     };
     readonly add: {
@@ -6922,6 +7043,22 @@ export type Messages = {
       readonly week: string;
       readonly weekRange: (values: { min: number; max: number }) => string;
       readonly weekEmpty: string;
+      readonly month: string;
+      readonly monthRange: (values: { min: number; max: number }) => string;
+      readonly monthEmpty: string;
+      readonly periodWeek: string;
+      readonly periodMonth: string;
+      readonly downSince: (values: { since: string | number }) => string;
+      readonly alertsTitle: string;
+      readonly alertsHint: string;
+      readonly alertsPlaceholder: string;
+      readonly alertsSave: string;
+      readonly alertsTest: string;
+      readonly alertsRemove: string;
+      readonly alertsSaved: string;
+      readonly alertsTested: string;
+      readonly alertsRemoved: string;
+      readonly alertsActive: (values: { masked: string | number }) => string;
       readonly history: string;
       readonly events: {
         readonly added: string;
@@ -7666,6 +7803,34 @@ export type Messages = {
       readonly acceptSwitch: string;
       readonly sameList: string;
     };
+    readonly emotes: {
+      readonly open: string;
+      readonly stickersTab: string;
+      readonly emojiTab: string;
+      readonly recent: string;
+      readonly addReaction: string;
+      readonly quickReactions: string;
+      readonly moreReactions: string;
+      readonly stickerPreview: string;
+    };
+    readonly actions: {
+      readonly muteRoom: string;
+      readonly unmuteRoom: string;
+      readonly mutePrompt: string;
+      readonly mute1h: string;
+      readonly mute8h: string;
+      readonly muteForever: string;
+      readonly roomMuted: string;
+      readonly reply: string;
+      readonly replyingTo: (values: { nick: string | number }) => string;
+      readonly replyDeleted: string;
+      readonly edit: string;
+      readonly editing: string;
+      readonly edited: string;
+      readonly save: string;
+      readonly delete: string;
+      readonly confirmDelete: string;
+    };
   };
   readonly voice: {
     readonly call: string;
@@ -7737,9 +7902,16 @@ export type Messages = {
       readonly level: string;
       readonly noise: string;
       readonly noiseHint: string;
+      readonly autoGain: string;
+      readonly autoGainHint: string;
       readonly network: string;
       readonly relayOnly: string;
       readonly relayOnlyHint: string;
+      readonly hotkeys: string;
+      readonly muteKey: string;
+      readonly deafenKey: string;
+      readonly keyClear: string;
+      readonly hotkeysHint: string;
       readonly pushKey: string;
       readonly pushKeyChoose: string;
       readonly pushKeyChange: string;
@@ -8789,6 +8961,7 @@ export type Messages = {
         readonly pack: string;
         readonly world: string;
         readonly mod: string;
+        readonly shaderPack: string;
         readonly resourcePack: string;
         readonly skin: string;
       };
@@ -8796,6 +8969,7 @@ export type Messages = {
       readonly packNotInCatalog: string;
       readonly addWorld: string;
       readonly addMod: string;
+      readonly addShaderPack: string;
       readonly addResourcePack: string;
       readonly makeSkin: string;
       readonly where: string;
@@ -8808,6 +8982,37 @@ export type Messages = {
       readonly noSpace: string;
       readonly tooLarge: string;
       readonly unreadable: string;
+    };
+    readonly folderFallback: {
+      readonly titles: {
+        readonly game: string;
+        readonly mods: string;
+        readonly saves: string;
+        readonly resourcepacks: string;
+        readonly shaderpacks: string;
+        readonly logs: string;
+        readonly screenshots: string;
+        readonly config: string;
+        readonly crashReports: string;
+      };
+      readonly intro: string;
+      readonly pathLabel: string;
+      readonly filesApp: string;
+      readonly appName: string;
+      readonly step1: string;
+      readonly step2: string;
+      readonly step3Root: (values: { target: string | number }) => string;
+      readonly step3Sub: (values: { target: string | number; subpath: string | number }) => string;
+      readonly addMod: string;
+      readonly addingMod: string;
+      readonly pickModTitle: string;
+      readonly modAdded: (values: { name: string | number }) => string;
+      readonly retry: string;
+      readonly retryFull: string;
+      readonly retrying: string;
+      readonly copyPath: string;
+      readonly copied: string;
+      readonly close: string;
     };
   };
   readonly parental: {
@@ -9095,6 +9300,7 @@ export type Messages = {
     readonly dialogs: {
       readonly consoleTitle: string;
       readonly filterZip: string;
+      readonly filterImportArchive: string;
       readonly filterModrinthPack: string;
       readonly filterCurseforgePack: string;
     };

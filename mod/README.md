@@ -8,11 +8,45 @@ none for them: a profile without textures whose UUID is not a Mojang one (versio
 ## Layout
 
 - `core/`: plain Java 8 with no game classes: the API client, the disk cache by
-  SHA-256, the texture rules, frame timing and the whose-skin rule. Its tests run in
-  `build`.
+  SHA-256, the texture rules, frame timing, the glow mask in a texture's PNG (`Glow`)
+  and the whose-skin rule. Its tests run in `build`.
+- Glowing skins: each game layer's `FenekSkins` registers each frame's glow (the frame's
+  colours with the mask's level as their opacity) and a mixin into the player renderer's
+  constructor (`AvatarRendererMixin`, `PlayerRendererMixin` before 1.21.9) adds
+  `GlowLayer` to it; `CapeLayerMixin` draws the cape again in its glow. `GlowLayer` and
+  `CapeLayerMixin` call the game's drawing, so 26.x (`mc-26.3/screen`), the newest test
+  build (`mc-snapshot/screen`), 1.21.11 (`mc-1.21.11/common`), 1.21.9 to 1.21.10, 1.21.5 to
+  1.21.8, 1.21.2 to 1.21.4, 1.20.2 to 1.21.1, 1.15 to 1.20.1, 1.14.x and 1.13.2 each have
+  their own; 1.20.2 to 1.21.1 draws the model's parts one by one, as its one jar serves
+  releases whose whole-model draw differs. 1.15 to 1.20.1 keep theirs in
+  `mc-1.16.5-1.20.1/common/src/glow` and 1.14.x, which draws with GL's own state, in
+  `mc-1.14.4-1.15.2/common/src/glow` (`glow` in a jar's gradle.properties names the
+  folder); their Mixins that add it are `mc-1.16.5-1.20.1/common/src/glow-mixins`. Forge
+  1.13.2 to 1.16.4 has no Mixin: `fenekskins-glow.js` (in `mc-1.14.4-1.15.2/forge` and
+  `mc-1.13.2/forge`) adds the layer in the player renderer's constructor and calls
+  `GlowLayer.cape` with the cape's draw. Without a loader the 26.x agent does
+  the same: `Agent.glowLayer` ends `AvatarRenderer`'s constructors by adding the layer and
+  `Agent.glowCape` sends the cape's draw through `AgentHooks.cape`. The agents of 1.15 to
+  1.21.11 swap the calls that draw a living thing and a cape for the hooks in their
+  layer's `GlowTargets` (`src/agent-glow`, `glow_targets` in `agents/<release>`), which
+  draw as always and then the glow; `GuardAgent` makes those swaps as it does the guard's.
+  The 1.14.x agents' `GlowTargets` (`mc-1.14.4-1.15.2/common/src/agent-glow`) give each
+  player renderer the layer from the first call of its public draw, as the renderer's own
+  model draw is protected. 1.8.9 to 1.12.2 (`mc-1.12.2/forge`) and 1.13.2 have a layer of
+  the same kind: Forge's entry point gives it to each player renderer before 1.13 (the
+  coremod after), and `GlowTransformer` swaps the cape's draw for `GlowLayer.cape`. 1.7.10
+  has no layers: its `GlowTransformer` swaps the living renderer's model draw and the
+  player renderer's cape draw for `GlowLayer.body` and `GlowLayer.cape`. Their agents'
+  `GlowTargets` are in each folder's `src/agent-glow` (`glow_targets` in
+  `agents/<release>`); 1.7.10's names the renderers' protected methods from nested
+  classes of their kind, which `GuardAgent` reads too.
 - `mc-<versions>/common/`: the game hook for the game versions in the folder's name,
   which share the same game code (a Mixin into `PlayerInfo.getSkin()`), written once in
   Mojang names. `mc-1.21.11` takes its code from `mc-26.3/common`.
+- `mc-26.3/across/`: the game calls whose shape changed within 26.1 to 26.3, which one jar
+  runs in (a model submitted with or without a crumbling overlay, a screen set by
+  `Minecraft` or by `Gui`); the Mixins into such methods go in for each shape, as optional
+  hooks.
 - `mc-snapshot/{fabric,agent}/`: the newest snapshot only, built from `mc-26.3`'s
   sources by its scripts; only gradle.properties name the snapshot. A newer snapshot
   replaces it there, in `builds.json` and in the launcher's `BUILDS`. Snapshots have no

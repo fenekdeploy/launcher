@@ -12,6 +12,8 @@ import { ResetButton, SharedTag } from '../../components/ResetButton';
 import resetStyles from '../../components/ResetButton.module.css';
 import { Switch } from '../../components/Switch';
 import forms from '../../components/forms.module.css';
+import { effectivePhoneRenderer, phoneRendererOffered } from './phoneRenderer';
+import { PhoneRendererField } from './PhoneRendererField';
 import type {
   InstanceLabel,
   InstanceSummary,
@@ -181,7 +183,9 @@ export function InstanceSettings({
   const loaderVersions = useLoaderVersions(instance);
   const recommendation = useRecommendation({ instanceId: instance.id });
   const [advanced, setAdvanced] = useState(
-    instance.jvmArguments !== '' || instance.gameArguments !== '',
+    instance.jvmArguments !== '' ||
+      instance.gameArguments !== '' ||
+      (phoneRendererOffered(instance) && effectivePhoneRenderer(instance) !== 'auto'),
   );
   const picking = useShownError();
   const folder = useCommand((requestId: string, id: string) =>
@@ -929,6 +933,18 @@ export function InstanceSettings({
           </div>
           {advanced && (
             <div id={advancedId} className={styles.advanced}>
+              {phoneRendererOffered(instance) && (
+                <PhoneRendererField
+                  label={td.phoneRenderer}
+                  instance={instance}
+                  value={draft.phoneRenderer}
+                  disabled={locked}
+                  pending={pending}
+                  onChange={(choice) => {
+                    edit({ phoneRenderer: choice });
+                  }}
+                />
+              )}
               {draft.javaMode === 'managed' && (
                 <label className={styles.group}>
                   <span className={styles.label}>{t.javaSource}</span>

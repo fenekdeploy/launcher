@@ -79,6 +79,7 @@ fn created_instance_and_selection_survive_restart() {
                 sandbox: None,
                 offline: None,
                 zink: None,
+                phone_renderer: None,
                 retina: None,
                 phone_resolution: None,
             }))
@@ -192,6 +193,7 @@ fn invalid_inputs_are_rejected_without_changes() {
                 sandbox: None,
                 offline: None,
                 zink: None,
+                phone_renderer: None,
                 retina: None,
                 phone_resolution: None,
             }))
@@ -215,6 +217,7 @@ fn invalid_inputs_are_rejected_without_changes() {
             sandbox: None,
             offline: None,
             zink: None,
+            phone_renderer: None,
             retina: None,
             phone_resolution: None,
         }))
@@ -404,16 +407,22 @@ fn voice_settings_are_checked_kept_and_survive_damage() {
         input: Some("wasapi:{0.0.1.00000000}".into()),
         activation: Some(Activation::Push),
         threshold_db: Some(-30),
+        auto_gain: Some(false),
         input_volume: Some(150),
         relay_only: Some(true),
         push_key: Some("LControl".into()),
+        mute_key: Some("M".into()),
+        deafen_key: Some("F9".into()),
         ..VoiceSettingsPatch::default()
     })
     .unwrap();
     assert_eq!(view.voice.input.as_deref(), Some("wasapi:{0.0.1.00000000}"));
     assert_eq!(view.voice.push_key.as_deref(), Some("LControl"));
+    assert_eq!(view.voice.mute_key.as_deref(), Some("M"));
+    assert_eq!(view.voice.deafen_key.as_deref(), Some("F9"));
     assert_eq!(view.voice.activation, Activation::Push);
     assert!(view.voice.noise_suppression, "left as it was");
+    assert!(!view.voice.auto_gain);
     // Out of range, too long or with control characters: nothing changes.
     for junk in [
         VoiceSettingsPatch {
@@ -440,27 +449,43 @@ fn voice_settings_are_checked_kept_and_survive_damage() {
             push_key: Some("<b>V</b>".into()),
             ..VoiceSettingsPatch::default()
         },
+        VoiceSettingsPatch {
+            mute_key: Some("Escape".into()),
+            ..VoiceSettingsPatch::default()
+        },
+        VoiceSettingsPatch {
+            deafen_key: Some("Mouse9".into()),
+            ..VoiceSettingsPatch::default()
+        },
     ] {
         assert!(patch(junk).is_err());
     }
     let view = patch(VoiceSettingsPatch {
         input: Some(String::new()),
+        mute_key: Some(String::new()),
         ..VoiceSettingsPatch::default()
     })
     .unwrap();
     assert_eq!(view.voice.input, None, "back to the system's default");
+    assert_eq!(view.voice.mute_key, None, "cleared");
     drop(state);
     let state = state_at(dir.path(), RecordingSink::default());
     assert!(state.settings().voice.relay_only);
+    assert!(!state.settings().voice.auto_gain);
     assert_eq!(state.settings().voice.push_key.as_deref(), Some("LControl"));
+    assert_eq!(state.settings().voice.mute_key, None);
+    assert_eq!(state.settings().voice.deafen_key.as_deref(), Some("F9"));
     // A damaged stored value reads field by field, else as the default.
     let read = |value: serde_json::Value| serde_json::from_value::<VoiceSettings>(value).unwrap();
     assert_eq!(read(serde_json::json!("junk")), VoiceSettings::default());
     let mixed = read(serde_json::json!({
         "thresholdDb": -500, "inputVolume": 120, "activation": "shout", "input": 7,
-        "pushKey": "Mouse9"
+        "pushKey": "Mouse9", "muteKey": "M", "deafenKey": "Escape", "autoGain": "yes"
     }));
     assert_eq!(mixed.push_key, None);
+    assert_eq!(mixed.mute_key.as_deref(), Some("M"));
+    assert_eq!(mixed.deafen_key, None);
+    assert!(mixed.auto_gain, "damaged bool falls back to default true");
     assert_eq!(mixed.threshold_db, -50);
     assert_eq!(mixed.input_volume, 120);
     assert_eq!(mixed.activation, Activation::Voice);
@@ -1042,6 +1067,7 @@ fn busy_instance_cannot_be_reconfigured() {
             sandbox: None,
             offline: None,
             zink: None,
+            phone_renderer: None,
             retina: None,
             phone_resolution: None,
         }))
@@ -1295,6 +1321,7 @@ fn fullscreen_and_game_arguments_are_saved_and_new_installations_take_the_defaul
             sandbox: None,
             offline: None,
             zink: None,
+            phone_renderer: None,
             retina: None,
             phone_resolution: None,
         }))
@@ -1344,6 +1371,7 @@ fn launcher_skins_is_on_for_new_installations_and_saved_when_changed() {
             sandbox: None,
             offline: None,
             zink: None,
+            phone_renderer: None,
             retina: None,
             phone_resolution: None,
         }))
@@ -1452,6 +1480,7 @@ fn the_memory_is_chosen_before_each_launch_until_the_player_sets_it() {
             sandbox: None,
             offline: None,
             zink: None,
+            phone_renderer: None,
             retina: None,
             phone_resolution: None,
         }))
@@ -1806,6 +1835,7 @@ fn compatibility_mode_is_the_players_switch() {
                 graphics: None,
                 compat,
                 zink: None,
+                phone_renderer: None,
                 retina: None,
                 phone_resolution: None,
                 sandbox: None,
@@ -1856,6 +1886,7 @@ fn the_phone_resolution_is_kept_per_installation_and_junk_never_reaches_it() {
                 sandbox: None,
                 offline: None,
                 zink: None,
+                phone_renderer: None,
                 retina: None,
                 phone_resolution,
             }))
@@ -1924,6 +1955,7 @@ fn shared_settings_reach_installations_until_they_have_their_own() {
             sandbox: None,
             offline: None,
             zink: None,
+            phone_renderer: None,
             retina: None,
             phone_resolution: None,
         }))
@@ -2012,6 +2044,7 @@ fn the_shared_phone_resolution_reaches_new_and_shared_installations_and_refuses_
             sandbox: None,
             offline: None,
             zink: None,
+            phone_renderer: None,
             retina: None,
             phone_resolution: Some(PhoneResolution::Percent(80)),
         }))
@@ -2146,6 +2179,7 @@ fn liteloader_goes_next_to_forge_on_its_versions_only() {
             sandbox: None,
             offline: None,
             zink: None,
+            phone_renderer: None,
             retina: None,
             phone_resolution: None,
         }))
@@ -2396,4 +2430,50 @@ fn the_labs_graphics_call_keeps_memory_and_window() {
     assert_eq!(updated.max_heap_mib, created.max_heap_mib);
     assert_eq!(updated.resolution, created.resolution);
     assert_eq!(updated.memory_auto, created.memory_auto);
+}
+
+#[test]
+fn phone_renderer_is_ignored_off_phone_and_syncs_with_zink() {
+    use crate::launch::phone::PhoneRendererChoice;
+    let dir = tempfile::tempdir().unwrap();
+    let state = state_at(dir.path(), RecordingSink::default());
+    let created = create(&state, "Classic", "1.20.1").unwrap();
+    let summary = serde_json::to_value(&created).unwrap();
+    let sent = serde_json::json!({
+        "requestId": "6f7b2c1e-8d6a-4b3f-9e2d-1a5c7b9d3e02",
+        "payload": {
+            "instanceId": summary["id"],
+            "maxHeapMib": summary["maxHeapMib"],
+            "resolution": summary["resolution"],
+            "phoneRenderer": "gl4es",
+        },
+    });
+    let request: MutationRequest<UpdateInstanceSettingsPayload> =
+        serde_json::from_value(sent).unwrap();
+    let updated = state.update_instance_settings(request).unwrap();
+    let stored = state.instance(created.id).unwrap();
+    if crate::smooth::PHONE {
+        assert_eq!(
+            stored.effective_phone_renderer(),
+            PhoneRendererChoice::Gl4es
+        );
+        assert!(!stored.zink);
+        assert_eq!(updated.phone_renderer, Some(PhoneRendererChoice::Gl4es));
+    } else {
+        assert_eq!(stored.effective_phone_renderer(), PhoneRendererChoice::Auto);
+        assert!(!stored.zink);
+        assert_eq!(updated.phone_renderer, None);
+    }
+
+    // Direct helper sync check (desktop & Android).
+    let mut file = stored;
+    file.set_phone_renderer(PhoneRendererChoice::Zink);
+    assert!(file.zink);
+    assert_eq!(file.effective_phone_renderer(), PhoneRendererChoice::Zink);
+    file.set_phone_renderer(PhoneRendererChoice::Gl4es);
+    assert!(!file.zink);
+    assert_eq!(file.effective_phone_renderer(), PhoneRendererChoice::Gl4es);
+    file.set_phone_renderer(PhoneRendererChoice::Auto);
+    assert!(!file.zink);
+    assert_eq!(file.effective_phone_renderer(), PhoneRendererChoice::Auto);
 }

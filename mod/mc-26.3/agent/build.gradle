@@ -21,7 +21,7 @@ sourceSets.main {
                     // The restart screen, drawn the 26.x way; the snapshot's own copy.
                     file("${projectDir}/../screen/java").isDirectory() ? "${projectDir}/../screen/java"
                                                                         : "${rootDir}/mc-26.3/screen/java",
-                    "${rootDir}/mc-26.3/agent/src/main/java",
+                    "${rootDir}/mc-26.3/across/java", "${rootDir}/mc-26.3/agent/src/main/java",
                     // "Stop the broken thing", on only with -Dfenekskins.guard: the hooks
                     // the loaders' Mixins share and the swaps of 1.21.5's shape, which 26.x keeps.
                     "${rootDir}/guard/mojang/java", "${rootDir}/guard/agent-slot/java"]

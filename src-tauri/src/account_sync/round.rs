@@ -76,8 +76,8 @@ pub trait Local: Send {
     fn played_elsewhere(&mut self, day: NaiveDate, minutes: u64);
 }
 
-/// What a round did, as numbers only.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+/// What a round did.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Report {
     /// Items read from the service.
     pub read: usize,
@@ -87,7 +87,12 @@ pub struct Report {
     pub sent: usize,
     /// Installations made here from other devices' recipes.
     pub made: usize,
+    /// Worlds currently open on another device: world key to device name.
+    pub open: BTreeMap<String, String>,
 }
+
+/// How many times a round retries pull -> merge -> push on `409 stale_rev`.
+const MAX_CAS_RETRIES: usize = 3;
 
 /// The launcher's settings that go between devices, by their name in the
 /// settings file. Only these are ever sent or taken: anything that starts code
@@ -164,104 +169,146 @@ pub async fn round(
 ) -> Result<Report, Problem> {
     let parts = local.parts();
     let mut mirror = Mirror::load(dir);
-    // What the account had at the last round, and what is here now. A part
-    // the player turned off reads nothing here, so it sends and takes
-    // nothing; the mirror still follows the account.
-    let before = game_in(&mirror);
-    let recipes_before = installs::in_mirror(&mirror);
     let mut links = Links::load(dir);
-    let recipes_here = if parts.installs {
-        local.recipes()
-    } else {
-        BTreeMap::new()
-    };
-    let here = if parts.settings {
-        local.game_values()
-    } else {
-        BTreeMap::new()
-    };
-    let launcher_before = launcher_in(&mirror);
-    let launcher_here: BTreeMap<String, Value> = if parts.settings {
-        local
-            .launcher_values()
-            .into_iter()
-            .filter(|(name, _)| LAUNCHER_SETTINGS.contains(&name.as_str()))
-            .collect()
-    } else {
-        BTreeMap::new()
-    };
+    let mut total_read = 0;
+    let mut total_taken = 0;
+    let mut total_made = 0;
+    let mut total_sent = 0;
+    let mut open = BTreeMap::new();
+    let mut day = local.played_here().0;
 
-    let pulled = client.pull(token, me, mirror.rev).await?;
-    let read = pulled.items.len();
-    // Which device wrote each recipe this pull brought.
-    let writers: BTreeMap<String, String> = pulled
-        .items
-        .iter()
-        .filter(|i| i.kind == Kind::Install && super::device_id_ok(&i.device))
-        .map(|i| (i.key.clone(), i.device.clone()))
-        .collect();
-    mirror.take(pulled);
+    for attempt in 0..MAX_CAS_RETRIES {
+        // What the account had at the last round, and what is here now. A part
+        // the player turned off reads nothing here, so it sends and takes
+        // nothing; the mirror still follows the account.
+        let before = game_in(&mirror);
+        let recipes_before = installs::in_mirror(&mirror);
+        let recipes_here = if parts.installs {
+            local.recipes()
+        } else {
+            BTreeMap::new()
+        };
+        let here = if parts.settings {
+            local.game_values()
+        } else {
+            BTreeMap::new()
+        };
+        let launcher_before = launcher_in(&mirror);
+        let launcher_here: BTreeMap<String, Value> = if parts.settings {
+            local
+                .launcher_values()
+                .into_iter()
+                .filter(|(name, _)| LAUNCHER_SETTINGS.contains(&name.as_str()))
+                .collect()
+        } else {
+            BTreeMap::new()
+        };
 
-    // Taken here: what another device changed, unless changed here as well.
-    let (changed_here, incoming) = sides(&before, &here, &game_in(&mirror));
-    let (launcher_changed, launcher_incoming) =
-        sides(&launcher_before, &launcher_here, &launcher_in(&mirror));
-    let mut taken = 0;
-    if parts.settings && !incoming.is_empty() {
-        taken += local.take_game_values(&incoming);
-    }
-    if parts.settings && !launcher_incoming.is_empty() {
-        taken += local.take_launcher_values(&launcher_incoming);
-    }
+        let pulled = client.pull(token, me, mirror.rev).await?;
+        total_read += pulled.items.len();
+        open = pulled
+            .open
+            .iter()
+            .map(|o| (o.world.clone(), o.name.clone()))
+            .collect();
+        // Which device wrote each recipe this pull brought.
+        let writers: BTreeMap<String, String> = pulled
+            .items
+            .iter()
+            .filter(|i| i.kind == Kind::Install && super::device_id_ok(&i.device))
+            .map(|i| (i.key.clone(), i.device.clone()))
+            .collect();
+        mirror.take(pulled);
 
-    let recipes_after = installs::in_mirror(&mirror);
-    let plan = if parts.installs {
-        installs::plan(&links, &recipes_here, &recipes_before, &recipes_after)
-    } else {
-        installs::Plan::default()
-    };
-    let mut made = 0;
-    for (key, recipe) in &plan.make {
-        if let Some(new) = local.make_install(recipe) {
-            if let Some(device) = writers.get(key) {
-                links.from.insert(new.clone(), device.clone());
+        // Taken here: what another device changed, unless changed here as well.
+        let (changed_here, incoming) = sides(&before, &here, &game_in(&mirror));
+        let (launcher_changed, launcher_incoming) =
+            sides(&launcher_before, &launcher_here, &launcher_in(&mirror));
+        if parts.settings && !incoming.is_empty() {
+            total_taken += local.take_game_values(&incoming);
+        }
+        if parts.settings && !launcher_incoming.is_empty() {
+            total_taken += local.take_launcher_values(&launcher_incoming);
+        }
+
+        let recipes_after = installs::in_mirror(&mirror);
+        let plan = if parts.installs {
+            installs::plan(&links, &recipes_here, &recipes_before, &recipes_after)
+        } else {
+            installs::Plan::default()
+        };
+        for (key, recipe) in &plan.make {
+            if let Some(new) = local.make_install(recipe) {
+                if let Some(device) = writers.get(key) {
+                    links.from.insert(new.clone(), device.clone());
+                }
+                links.keys.insert(key.clone(), new);
+                total_made += 1;
             }
-            links.keys.insert(key.clone(), new);
-            made += 1;
         }
-    }
-    for (installation, items) in &plan.add {
-        local.add_items(installation, items);
+        for (installation, items) in &plan.add {
+            local.add_items(installation, items);
+        }
+
+        let mut changes = game_changes(&changed_here, &mirror);
+        changes.extend(plan.changes);
+        for (name, value) in launcher_changed {
+            let key = format!("{LAUNCHER_PREFIX}{name}");
+            if value_ok(Kind::Setting, &key, &value) {
+                changes.push(Change {
+                    kind: Kind::Setting,
+                    key,
+                    value: Some(value),
+                });
+            }
+        }
+        let (today, minutes) = local.played_here();
+        day = today;
+        let play = play_change(me, day, minutes);
+        let kept_minutes = mirror.get(Kind::Play, &play.key).and_then(|v| v.as_u64());
+        // Minutes only grow within a day; nothing played yet sends nothing.
+        if minutes > 0 && kept_minutes.is_none_or(|kept| kept < minutes.min(1440)) {
+            changes.push(play);
+        }
+        if changes.is_empty() {
+            break;
+        }
+        let base_rev = mirror.rev;
+        match client.push(token, me, &changes, Some(base_rev)).await {
+            Ok(pushed_rev) => {
+                total_sent = changes.len();
+                // Under CAS, rev == base_rev + 1 proves no other device wrote in
+                // between; if a legacy pre-CAS server jumped further, keep
+                // mirror.rev so the next pull does not skip the other write.
+                if pushed_rev == base_rev + 1 {
+                    mirror.rev = pushed_rev;
+                }
+                // The next pull brings these back as well; until then the mirror
+                // already holds them, so the next round does not send them again.
+                for change in changes {
+                    mirror_put(&mut mirror, change);
+                }
+                break;
+            }
+            Err(Problem::Stale(_)) if attempt + 1 < MAX_CAS_RETRIES => {
+                continue;
+            }
+            Err(Problem::Stale(_)) => {
+                // Save the pulled state before yielding so the next tick starts fresh.
+                if parts.installs {
+                    let now_here = local.recipes();
+                    links.keys.retain(|_, l| now_here.contains_key(l));
+                    links.from.retain(|l, _| now_here.contains_key(l));
+                    links.last = installs::by_key(&links, &now_here);
+                    let _ = links.save(dir);
+                }
+                let _ = mirror.save(dir);
+                return Err(Problem::Later);
+            }
+            Err(problem) => return Err(problem),
+        }
     }
 
-    let mut changes = game_changes(&changed_here, &mirror);
-    changes.extend(plan.changes);
-    for (name, value) in launcher_changed {
-        let key = format!("{LAUNCHER_PREFIX}{name}");
-        if value_ok(Kind::Setting, &key, &value) {
-            changes.push(Change {
-                kind: Kind::Setting,
-                key,
-                value: Some(value),
-            });
-        }
-    }
-    let (day, minutes) = local.played_here();
-    let play = play_change(me, day, minutes);
-    let kept_minutes = mirror.get(Kind::Play, &play.key).and_then(|v| v.as_u64());
-    // Minutes only grow within a day; nothing played yet sends nothing.
-    if minutes > 0 && kept_minutes.is_none_or(|kept| kept < minutes.min(1440)) {
-        changes.push(play);
-    }
-    let sent = changes.len();
-    if !changes.is_empty() {
-        client.push(token, me, &changes).await?;
-        // The next pull brings these back as well; until then the mirror
-        // already holds them, so the next round does not send them again.
-        for change in changes {
-            mirror_put(&mut mirror, change);
-        }
-    }
     local.played_elsewhere(day, mirror.minutes_elsewhere(me, day));
     // What is here now is what the next round tells changes from. Links to
     // installations that are gone are dropped.
@@ -275,10 +322,11 @@ pub async fn round(
     // A mirror that could not be kept is read again in full next time.
     let _ = mirror.save(dir);
     Ok(Report {
-        read,
-        taken,
-        sent,
-        made,
+        read: total_read,
+        taken: total_taken,
+        sent: total_sent,
+        made: total_made,
+        open,
     })
 }
 

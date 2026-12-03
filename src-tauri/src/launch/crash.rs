@@ -1270,10 +1270,18 @@ fn no_window(cx: &Context, line: String, error: String) -> CrashDiagnosis {
 fn ran_on(cx: &Context) -> Option<crate::graphics::Backend> {
     static FORCED: LazyLock<Regex> =
         LazyLock::new(|| re(r"Graphics backend forced to (opengl|vulkan) by launch argument"));
+    static REPORT_BACKEND: LazyLock<Regex> =
+        LazyLock::new(|| re(r"(?i)^\s*Graphics Backend:\s*(opengl|vulkan)\s*$"));
     if let Some((_, c)) = cx.find(&FORCED) {
         return crate::graphics::Backend::from_word(&c[1]);
     }
-    cx.lines.iter().find_map(|line| crate::graphics::seen(line))
+    if let Some(backend) = cx.lines.iter().find_map(|line| crate::graphics::seen(line)) {
+        return Some(backend);
+    }
+    cx.report
+        .iter()
+        .find_map(|line| REPORT_BACKEND.captures(line))
+        .and_then(|c| crate::graphics::Backend::from_word(&c[1]))
 }
 
 /// Why each backend did not start (26.x lists them under the message).
@@ -1302,21 +1310,62 @@ fn gave_up(cx: &Context) -> Option<CrashDiagnosis> {
     ))
 }
 
+/// Harmless caught startup probes emitted on Android runs (our LWJGL fork checking
+/// for Pojav, and oshi's JNA probing glibc) before the game runs; these must not
+/// override the actual crash.
+fn is_harmless_native_probe(line: &str) -> bool {
+    line.contains("no pojavexec in java.library.path")
+        || line.contains("org.lwjgl.vulkan.VK.getVulkanDriverHandle")
+        || (line.contains("/.cache/JNA/temp/jna") && line.contains("dlopen failed:"))
+}
+
+/// Cleans a captured native library token to its bare filename so crash signatures stay
+/// specific and never carry host directory paths.
+fn clean_library_name(raw: &str) -> String {
+    raw.rsplit(['/', '\\'])
+        .next()
+        .unwrap_or(raw)
+        .trim_matches(|c: char| matches!(c, '"' | '\'' | ':' | ',' | ';' | ')' | '('))
+        .to_owned()
+}
+
 fn graphics(cx: &Context) -> Option<CrashDiagnosis> {
     static OPENGL: LazyLock<Regex> = LazyLock::new(|| {
         re(
             r"(?i)GLFW error (65542|65543|65544|65545)|driver does not appear to support OpenGL|Pixel format not accelerated|Couldn't set pixel format|GLXBadFBConfig|WGL_ARB_create_context(?:_profile)? is unavailable|Failed to create the GLFW window|Could not create context|OpenGL 3\.2 (?:is )?(?:required|not supported)|NSGL: Failed to find a suitable pixel format|Unable to initialise OpenGL|GLFW error before init|No supported graphics backend was found|Couldn't find matching GLX visual",
         )
     });
-    static NATIVES: LazyLock<Regex> = LazyLock::new(|| {
-        re(
-            r"UnsatisfiedLinkError.*(lwjgl|glfw|openal|jemalloc|jinput)|Failed to locate library: (\S+)|no (lwjgl\w*) in java\.library\.path|incompatible architecture \(have '?(\w+)'?, need '?(\w+)",
-        )
+    static NO_GL_CAPS: LazyLock<Regex> =
+        LazyLock::new(|| re(r"No GLCapabilities instance set for the current thread"));
+    static NATIVES: LazyLock<[Regex; 5]> = LazyLock::new(|| {
+        [
+            re(r"Failed to locate library: (\S+)"),
+            re(
+                r#"UnsatisfiedLinkError:[^\n]*dlopen failed:[^\n]*library "(lib(?:lwjgl\w*|glfw|openal|jemalloc|jinput|shaderc|spirv-cross|freetype|SDL3)[^"]*)""#,
+            ),
+            re(r"no (lwjgl\w*) in java\.library\.path"),
+            re(
+                r"UnsatisfiedLinkError[^\n]*?\b(lib(?:lwjgl|glfw|openal|jemalloc|jinput)[\w.-]*|(?:lwjgl|glfw|openal|jemalloc|jinput)\w*)",
+            ),
+            re(r"incompatible architecture \(have '?(\w+)'?, need '?(\w+)"),
+        ]
     });
     static RIVATUNER: LazyLock<Regex> = LazyLock::new(|| re(r"RivaTuner Statistics Server"));
     if let Some((line, c)) = cx.find(&OPENGL) {
         let error = c.get(1).map_or_else(String::new, |m| m.as_str().to_owned());
         return Some(no_window(cx, line, error));
+    }
+    if let Some((line, _)) = cx.find(&NO_GL_CAPS)
+        && ran_on(cx) == Some(crate::graphics::Backend::Vulkan)
+    {
+        return Some(diagnosis(
+            CrashKind::OpenglUnsupported,
+            &[
+                ("error", "No GLCapabilities".to_owned()),
+                ("api", "opengl".to_owned()),
+            ],
+            vec![line],
+        ));
     }
     if let Some((line, _)) = cx.find(&RIVATUNER) {
         return Some(diagnosis(
@@ -1325,14 +1374,21 @@ fn graphics(cx: &Context) -> Option<CrashDiagnosis> {
             vec![line],
         ));
     }
-    if let Some(d) = android_glibc_mod(cx) {
+    if let Some(d) = mod_native_incompatible(cx) {
         return Some(d);
     }
-    if let Some((line, c)) = cx.find(&NATIVES) {
-        let library = [1, 2, 3]
-            .iter()
-            .find_map(|i| c.get(*i))
-            .map_or_else(String::new, |m| m.as_str().to_owned());
+    if let Some((line, library)) = cx.lines.iter().find_map(|line| {
+        if is_harmless_native_probe(line) {
+            return None;
+        }
+        NATIVES.iter().find_map(|pat| {
+            let c = pat.captures(line)?;
+            let lib = c
+                .get(1)
+                .map_or_else(String::new, |m| clean_library_name(m.as_str()));
+            Some((line.clone(), lib))
+        })
+    }) {
         let mut d = diagnosis(
             CrashKind::MissingNativeLibrary,
             &[("library", library)],
@@ -1344,25 +1400,16 @@ fn graphics(cx: &Context) -> Option<CrashDiagnosis> {
     None
 }
 
-/// A desktop Linux mod shipping a glibc `.so` (requiring `libm.so.6`, `libc.so.6`, etc.)
-/// cannot load on Android's Bionic linker (`dlopen failed: library "..." not found`).
-fn android_glibc_mod(cx: &Context) -> Option<CrashDiagnosis> {
-    static DLOPEN: LazyLock<Regex> = LazyLock::new(|| {
-        re(
-            r#"UnsatisfiedLinkError:[^\n]*/([^/\s:]+\.so):\s*dlopen failed:\s*library "(lib(?:c|m|dl|pthread|rt|gcc_s|stdc\+\+)\.so\.\d+)" not found"#,
-        )
-    });
-    static DOT_DIR: LazyLock<Regex> = LazyLock::new(|| re(r"/\.([a-z][a-z0-9_-]{1,39})/"));
-    let (line, c) = cx.find(&DLOPEN)?;
-    let module = c[1].to_owned();
-    let library = c[2].to_owned();
-    let mod_id = DOT_DIR
-        .captures(&line)
+/// Infers a mod ID from a dot-directory (`/.sable/`) or library filename (`libsable_arm64.so`).
+fn infer_native_mod_id(line: &str, module: &str) -> String {
+    static DOT_DIR: LazyLock<Regex> = LazyLock::new(|| re(r"[/\\]\.([a-z][a-z0-9_-]{1,39})[/\\]"));
+    DOT_DIR
+        .captures(line)
         .map(|m| m[1].to_owned())
         .or_else(|| {
             module
                 .strip_prefix("lib")
-                .unwrap_or(&module)
+                .unwrap_or(module)
                 .split(['_', '-', '.'])
                 .next()
                 .filter(|s| {
@@ -1372,18 +1419,169 @@ fn android_glibc_mod(cx: &Context) -> Option<CrashDiagnosis> {
                 })
                 .map(str::to_owned)
         })
-        .unwrap_or_default();
-    let mut details = vec![
-        ("module", module),
-        ("library", library),
-        ("area", "android_native".to_owned()),
+        .unwrap_or_default()
+}
+
+/// True for vanilla Minecraft, LWJGL, or Java runtime native libraries that belong to
+/// `MissingNativeLibrary` (Repair) rather than a third-party mod.
+fn is_runtime_native_lib(module: &str, line: &str) -> bool {
+    let lower_mod = module.to_ascii_lowercase();
+    let stem = lower_mod.strip_prefix("lib").unwrap_or(&lower_mod);
+    const RUNTIME_PREFIXES: &[&str] = &[
+        "lwjgl",
+        "openal",
+        "soft_oal",
+        "glfw",
+        "jemalloc",
+        "stb",
+        "tinyfd",
+        "shaderc",
+        "jnidispatch",
+        "jinput",
+        "sapi",
+        "objc",
+        "java",
+        "jvm",
+        "jli",
+        "awt",
+        "nio",
+        "net",
+        "zip",
+        "verify",
+        "fontmanager",
+        "freetype",
+        "harfbuzz",
+        "lcms",
+        "mlib_image",
+        "javajpeg",
+        "splash",
+        "management",
+        "instrument",
+        "prefs",
+        "sunec",
+        "jsound",
+        "osx",
+        "windowsaccessbridge",
+        "vcruntime",
+        "msvcp",
+        "ucrtbase",
+        "api-ms-win",
     ];
-    if !mod_id.is_empty() {
-        details.push(("modId", mod_id));
+    if RUNTIME_PREFIXES.iter().any(|p| stem.starts_with(p)) {
+        return true;
     }
-    let mut d = diagnosis(CrashKind::ModFailedToLoad, &details, vec![line]);
-    d.actions = vec![CrashAction::OpenMods];
-    Some(d)
+    let lower_line = line.to_ascii_lowercase();
+    [
+        "/jre/",
+        "\\jre\\",
+        "/jdk/",
+        "\\jdk\\",
+        "/jbr/",
+        "\\jbr\\",
+        "/runtime/",
+        "\\runtime\\",
+    ]
+    .iter()
+    .any(|seg| lower_line.contains(seg))
+}
+
+/// A mod-bundled native library failed to load on the player's OS or CPU architecture:
+/// 1. Android Bionic rejecting a desktop Linux glibc `.so` (`area = "android_native"`).
+/// 2. Android 15+ rejecting a 4 KB-aligned `.so` on a 16 KB page device (`area = "android_align"`).
+/// 3. macOS rejecting a wrong-architecture Mach-O `.dylib` (e.g. Intel on Apple Silicon, `area = "macos_arch"`).
+/// 4. Any other mod-bundled `.dll`/`.dylib`/`.so` incompatible with the host (`area = "platform_native"`).
+fn mod_native_incompatible(cx: &Context) -> Option<CrashDiagnosis> {
+    static ANDROID_GLIBC: LazyLock<Regex> = LazyLock::new(|| {
+        re(
+            r#"UnsatisfiedLinkError:[^\n]*/([^/\s:]+\.so):\s*dlopen failed:\s*library "(lib(?:c|m|dl|pthread|rt|gcc_s|stdc\+\+)\.so\.\d+)" not found"#,
+        )
+    });
+    static ANDROID_ALIGN: LazyLock<Regex> = LazyLock::new(|| {
+        re(
+            r#"(?i)UnsatisfiedLinkError:[^\n]*(?:dlopen failed:[^\n]*/([^/\s":]+\.so)["']?[^\n]*(?:16\s*KB|p_align|LOAD\s+segment[^\n]*align)|/([^/\s:]+\.so):\s*dlopen failed:[^\n]*(?:16\s*KB|p_align|LOAD\s+segment[^\n]*align))"#,
+        )
+    });
+    static MACOS_ARCH: LazyLock<Regex> = LazyLock::new(|| {
+        re(
+            r"(?i)UnsatisfiedLinkError:[^\n]*/([^/\s:]+\.(?:dylib|jnilib)):[^\n]*mach-o file,\s*but is an incompatible architecture\s*\(have\s+'([^']+)',\s*need\s+'([^']+)'\)",
+        )
+    });
+    static PLATFORM_NATIVE: LazyLock<Regex> = LazyLock::new(|| {
+        re(
+            r"(?i)UnsatisfiedLinkError:[^\n]*[/\\]([^/\\\s:]+\.(?:dll|dylib|jnilib|so)):[^\n]*(?:not a valid Win32 application|wrong ELF class|cannot open shared object file|no suitable image found|incompatible architecture|invalid ELF header|cannot load[^\n]*bit)",
+        )
+    });
+
+    if let Some((line, c)) = cx.find(&ANDROID_GLIBC) {
+        let module = c[1].to_owned();
+        let library = c[2].to_owned();
+        let mod_id = infer_native_mod_id(&line, &module);
+        let mut details = vec![
+            ("module", module),
+            ("library", library),
+            ("area", "android_native".to_owned()),
+        ];
+        if !mod_id.is_empty() {
+            details.push(("modId", mod_id));
+        }
+        let mut d = diagnosis(CrashKind::ModFailedToLoad, &details, vec![line]);
+        d.actions = vec![CrashAction::OpenMods];
+        return Some(d);
+    }
+
+    if let Some((line, c)) = cx.find(&ANDROID_ALIGN) {
+        let module = c
+            .get(1)
+            .or_else(|| c.get(2))
+            .map_or_else(String::new, |m| m.as_str().to_owned());
+        if !module.is_empty() && !is_runtime_native_lib(&module, &line) {
+            let mod_id = infer_native_mod_id(&line, &module);
+            let mut details = vec![("module", module), ("area", "android_align".to_owned())];
+            if !mod_id.is_empty() {
+                details.push(("modId", mod_id));
+            }
+            let mut d = diagnosis(CrashKind::ModFailedToLoad, &details, vec![line]);
+            d.actions = vec![CrashAction::OpenMods];
+            return Some(d);
+        }
+    }
+
+    if let Some((line, c)) = cx.find(&MACOS_ARCH) {
+        let module = c[1].to_owned();
+        if !is_runtime_native_lib(&module, &line) {
+            let have = c[2].to_owned();
+            let need = c[3].to_owned();
+            let mod_id = infer_native_mod_id(&line, &module);
+            let mut details = vec![
+                ("module", module),
+                ("have", have),
+                ("need", need),
+                ("area", "macos_arch".to_owned()),
+            ];
+            if !mod_id.is_empty() {
+                details.push(("modId", mod_id));
+            }
+            let mut d = diagnosis(CrashKind::ModFailedToLoad, &details, vec![line]);
+            d.actions = vec![CrashAction::OpenMods];
+            return Some(d);
+        }
+    }
+
+    if let Some((line, c)) = cx.find(&PLATFORM_NATIVE) {
+        let module = c[1].to_owned();
+        if !is_runtime_native_lib(&module, &line) {
+            let mod_id = infer_native_mod_id(&line, &module);
+            let mut details = vec![("module", module), ("area", "platform_native".to_owned())];
+            if !mod_id.is_empty() {
+                details.push(("modId", mod_id));
+            }
+            let mut d = diagnosis(CrashKind::ModFailedToLoad, &details, vec![line]);
+            d.actions = vec![CrashAction::OpenMods];
+            return Some(d);
+        }
+    }
+
+    None
 }
 
 /// The vendor of a graphics driver module, by file name.
@@ -1870,7 +2068,9 @@ fn mentions_our_package(line: &str) -> bool {
     while let Some(i) = rest.find("to.fenek.") {
         let before = rest[..i].chars().next_back();
         let after = &rest[i..];
-        if !(before == Some('/') && after.starts_with("to.fenek.launcher/")) {
+        if !(before == Some('/')
+            && (after.starts_with("to.fenek.launcher/") || after.starts_with("to.fenek.launcher-")))
+        {
             return true;
         }
         rest = &rest[i + "to.fenek.".len()..];

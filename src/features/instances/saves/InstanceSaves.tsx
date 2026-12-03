@@ -360,6 +360,9 @@ export function InstanceSaves({
         </Notice>
       )}
       {loadError !== null && <Notice tone="danger">{loadError}</Notice>}
+      {Object.values(saves?.sync ?? {}).some((s) => s.state === 'openElsewhere') && (
+        <Notice tone="warning">{t.sync.openNotice}</Notice>
+      )}
       {(saves?.worlds.length ?? data?.worlds.length) === 0 && (
         <p className={instanceStyles.hint}>{td.worldsNone}</p>
       )}

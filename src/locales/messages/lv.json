@@ -591,7 +591,9 @@
           "friends": "Draugi un tērzēšana nedarbojas. Problēma ir mūsu pusē, nevis tavā",
           "worlds": "Pasaules ar draugiem nedarbojas. Problēma ir mūsu pusē, nevis tavā",
           "mods": "Modu katalogs nedarbojas. Problēma ir mūsu pusē, nevis tavā",
-          "skins": "Izskati nedarbojas. Problēma ir mūsu pusē, nevis tavā"
+          "skins": "Izskati nedarbojas. Problēma ir mūsu pusē, nevis tavā",
+          "oauth": "Pieteikšanās Fenek kontā pašlaik nedarbojas. Problēma ir mūsu pusē, nevis jūsu",
+          "updates": "Palaidēja atjauninājumi un lejupielāžu rezerves serveris pašlaik nedarbojas. Problēma ir mūsu pusē, nevis jūsu"
         },
         "meaning": {
           "microsoft": "Pagaidām nevar pieteikties vai mainīt izskatu.",
@@ -600,7 +602,9 @@
           "friends": "Pārējās palaidēja funkcijas darbojas.",
           "worlds": "Vienspēlētāja režīms joprojām darbojas.",
           "mods": "Instalētie modi turpina darboties.",
-          "skins": "Spēle darbojas; izskati parādīsies vēlāk."
+          "skins": "Spēle darbojas; izskati parādīsies vēlāk.",
+          "oauth": "Pagaidām nevar pieteikties Fenek kontā. Instalētās spēles joprojām var palaist.",
+          "updates": "Atjauninājumi un lejupielāde no rezerves servera pagaidām nav pieejami. Instalētās spēles turpina darboties."
         },
         "name": {
           "microsoft": "Pieteikšanās ar Microsoft",
@@ -609,7 +613,9 @@
           "friends": "Draugi un tērzēšana",
           "worlds": "Pasaules ar draugiem",
           "mods": "Modu katalogs",
-          "skins": "Izskati"
+          "skins": "Izskati",
+          "oauth": "Fenek konts",
+          "updates": "Atjauninājumi un rezerves serveris"
         },
         "severalTitle": "Pašlaik nedarbojas vairāki pakalpojumi",
         "severalLine": "Problēma nav tavā pusē: arī mūsu serveris redz to pašu.",
@@ -1779,7 +1785,17 @@
             "bad": "Tas nav izskats. Vajadzīgs kvadrātveida attēls 64, 128 vai 256 pikseļu platumā vai josla ar ne vairāk kā 32 šādiem kadriem."
           },
           "zoom": "Mērogs",
-          "more": "Vēl"
+          "more": "Vēl",
+          "paint": "Ko zīmēt",
+          "glow": {
+            "title": "Spīdēšana",
+            "level": "Spilgtums",
+            "levelN": "Spilgtums {n}",
+            "hint": "Spīdošie pikseļi ir redzami tumsā, tāpat kā zirnekļa acis. Ar zīmuli vari iestatīt pikseļa spīdēšanas spilgtumu no 1 līdz 15, bet ar dzēšgumiju — izslēgt tā spīdēšanu. Pikseļa krāsa nemainās. Spīdēšanu redz spēlētāji ar palaidēja modu, bet šeit redzamais tēls rāda tavu izskatu naktī.",
+            "count": "{n, plural, zero {Spīd # pikseļu} one {Spīd # pikselis} other {Spīd # pikseļi}}",
+            "none": "Vēl nekas nespīd.",
+            "clear": "Izslēgt visu"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2376,7 +2392,10 @@
           "waiting": "gaida nosūtīšanu",
           "hereOnly": "tikai šajā ierīcē",
           "copy": "kopija no {device}",
-          "copyElsewhere": "kopija no citas ierīces"
+          "copyElsewhere": "kopija no citas ierīces",
+          "open": "atvērta ierīcē {device}",
+          "openElsewhere": "atvērta citā ierīcē",
+          "openNotice": "Viena no šīm pasaulēm pašlaik ir atvērta citā ierīcē. Ja atvērsi to arī šeit, tiks saglabātas abas kopijas."
         },
         "syncOff": "“{name}” paliek tikai šajā ierīcē. Kopija mākonī saglabājas.",
         "syncOn": "“{name}” atkal tiek sinhronizēts."
@@ -2389,7 +2408,14 @@
         "resourcepacks": "Resursu paku mape",
         "shaderpacks": "Šeideru mape",
         "logs": "Žurnālu mape"
-      }
+      },
+      "phoneRenderer": "OpenGL renderētājs",
+      "phoneRendererAuto": "Automātiski",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "Automātiski tiek izvēlēts MobileGlues versijai 1.17 un jaunākām, bet GL4ES — modu pakām ar versiju 1.16 un vecākām. Mainiet šo iestatījumu tikai tad, ja spēlē vai modā ir attēlošanas kļūdas.",
+      "phoneRendererWarnGl4es": "GL4ES nodrošina tikai OpenGL 2.1 — Minecraft versijai 1.17 un jaunākām parasti vajadzīgs MobileGlues (vai iestatījums “Automātiski”).",
+      "phoneRendererWarnMobileglues": "MobileGlues neatbalsta OpenGL 2.1 fiksētās funkcijas — Minecraft versijā 1.16 un vecākās ekrāns var būt tukšs. Izmantojiet GL4ES (vai iestatījumu “Automātiski”)."
     },
     "memory": {
       "recommended": "Ieteicams: {mib, number, ::group-off} MiB — {reason}.",
@@ -2808,6 +2834,21 @@
         "title": "Mods nav saderīgs ar Android",
         "cause": "{modId, select, none {Mods} other {Mods {modId}}} mēģināja ielādēt Linux datoriem paredzētu bibliotēku ({module}, nepieciešama {library}), kas nav pieejama Android sistēmā.",
         "fix": "Atspējojiet vai noņemiet šo modu — Android atbalstu var pievienot tikai moda autors."
+      },
+      "phoneModAlign": {
+        "title": "Mods nav saderīgs ar Android ierīcēm (16 KB)",
+        "cause": "{modId, select, none {Modā} other {Modā {modId}}} ir bibliotēka ({module}) ar 4 KB līdzinājumu, kuru nevar ielādēt Android 15+ ierīcēs ar 16 KB atmiņas lapām.",
+        "fix": "Izslēdziet vai noņemiet šo modu vai izmēģiniet jaunāku versiju ar Android 15+ atbalstu."
+      },
+      "macModArch": {
+        "title": "Mods paredzēts citam Mac procesoram",
+        "cause": "{modId, select, none {Mods} other {Mods {modId}}} mēģināja ielādēt bibliotēku ({module}), kas paredzēta {have} arhitektūrai, bet šim Mac vajadzīga {need}.",
+        "fix": "Atspējojiet šo modu vai izvēlieties versiju, kas paredzēta jūsu Mac procesoram."
+      },
+      "platformModNative": {
+        "title": "Moda bibliotēka nav saderīga ar šo sistēmu",
+        "cause": "{modId, select, none {Mods} other {Mods {modId}}} mēģināja ielādēt natīvo bibliotēku ({module}), kas nav saderīga ar jūsu operētājsistēmu vai procesoru.",
+        "fix": "Izslēdziet vai noņemiet šo modu vai izvēlieties savai sistēmai piemērotu versiju."
       }
     },
     "reports": {
@@ -4388,7 +4429,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux datorā"
+          "linux": "Linux datorā",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "Šajā versijā bibliotēkas ir tikai datoriem, tāpēc šajā tālrunī tā nepalaidīsies.",
         "graphicsPhone": "{pc}, tālrunī {phone}",
@@ -4425,7 +4476,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan renderētāju",
           "desktop_gui": "datoriem paredzētus logus"
-        }
+        },
+        "platformFact": "Sistēmas",
+        "otherPlatform": "Citām sistēmām",
+        "otherPlatformFact": "Šeit var nedarboties: iekļautās sistēmai pielāgotās bibliotēkas paredzētas tikai {platforms}.",
+        "otherPlatformHere": "Šajā versijā ir iekļautas tikai {platforms} paredzētās sistēmas bibliotēkas, tāpēc tā šajā datorā var nepalaisties. Jūs joprojām varat mēģināt to instalēt vai izvēlēties citu versiju.",
+        "osIncompatible": "Nav šai sistēmai",
+        "osIncompatibleFact": "Atzīmēts kā nesaderīgs ar jūsu operētājsistēmu.",
+        "osIncompatibleHere": "Šis mods ir atzīmēts kā nesaderīgs ar jūsu operētājsistēmu un var nepalaisties."
       },
       "add": {
         "title": "Pievienot {title} instalācijai «{name}»",
@@ -4487,7 +4545,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} bibliotēkas ir tikai platformām {platforms}, tāpēc tālrunī šis mods nedarbosies."
+        "pcOnly": "{title} bibliotēkas ir tikai platformām {platforms}, tāpēc tālrunī šis mods nedarbosies.",
+        "otherPlatform": "Modā {title} ir sistēmas bibliotēkas tikai platformām {platforms}, tāpēc šajā datorā šis mods var nedarboties."
       },
       "launchCheck": {
         "title": "Spēle var nepalaisties",
@@ -4515,17 +4574,17 @@
         "stepChoose": "Izvēle",
         "stepReview": "Pārbaude",
         "stepCopy": "Kopēšana",
-        "dropHere": "Ievelc šeit mapi vai zip",
+        "dropHere": "Ievelciet šeit mapi, zip vai .mrpack",
         "dropOr": "vai",
         "dropRelease": "Atlaid, lai apskatītu saturu",
-        "dropOne": "Vajadzīga viena mape vai viens zip",
+        "dropOne": "Vajadzīga viena mape, viens zip vai viens .mrpack",
         "fits": "Atbalsta:",
         "gameFolder": "Spēles mape/mods",
         "fitsMore": "vēl {count}",
         "untouched": "Sākotnējie faili netiek mainīti: viss tiek kopēts jaunā instalācijā.",
-        "pickZip": "Izvēlēties zip…",
+        "pickZip": "Izvēlēties zip vai .mrpack…",
         "pickFolder": "Izvēlēties mapi…",
-        "pickZipTitle": "Izvēlies eksportētu instalāciju (zip)",
+        "pickZipTitle": "Izvēlieties eksportētu instalāciju (zip vai .mrpack)",
         "pickFolderTitle": "Izvēlies instalācijas vai modu mapi",
         "reading": "Pārbauda saturu…",
         "formats": {
@@ -4544,7 +4603,8 @@
           "badlion": "Badlion Client spēles mape",
           "zalith": "Zalith Launcher modu paka",
           "fcl": "Fold Craft Launcher modu paka",
-          "folder": "Modu mape"
+          "folder": "Modu mape",
+          "mrpack": "Modrinth modu paka (.mrpack)"
         },
         "mods": "{count, plural, zero {# modu} one {# mods} other {# modi}}",
         "files": "{count, plural, zero {# failu} one {# fails} other {# faili}}",
@@ -4583,7 +4643,7 @@
         "chooseVersion": "Izvēlēties versiju",
         "had": "Jau ir šeit",
         "needVersion": "Izvēlies versiju atzīmētajām modu pakām.",
-        "bring": "{count, plural, zero {Pārnest # modu paku} one {Pārnest # modu paku} other {Pārnest # modu pakas}}",
+        "bring": "{count, plural, zero {Pārnest # modu pakas} one {Pārnest # modu paku} other {Pārnest # modu pakas}}",
         "queue": "Modu paka {at} no {total}",
         "waiting": "Gaida",
         "now": "Tagad",
@@ -4656,7 +4716,8 @@
           "free": "Vajag {need}, tālrunī brīvi {free}",
           "short": "Visām modu pakām vietas nepietiek, tāpēc atzīmētas tās, kurām pietiek vietas.",
           "zone": "Izvēlies mapi vai zip"
-        }
+        },
+        "downloading": "Lejupielādē modus"
       },
       "pack": {
         "install": "Instalēt",
@@ -4776,7 +4837,7 @@
         "updateAll": "Atjaunināt visu ({count})",
         "updating": "Atjaunina {done} no {total}…",
         "updatedAll": "Viss ir atjaunināts.",
-        "updatedSome": "Neizdevās automātiski atjaunināt {failed, plural, zero {# failu} one {# failu} other {# failus}}. Atver projektu, lai uzzinātu iemeslu.",
+        "updatedSome": "Neizdevās automātiski atjaunināt {failed, plural, zero {# failu} one {# failu} other {# failus}}. Atveriet projektu, lai uzzinātu iemeslu.",
         "openFolder": "Atvērt modu mapi",
         "empty": "Te vēl nekā nav",
         "emptyHint": "Šeit parādīsies šai instalācijai pievienotie modi, resursu pakas un šeideri. Meklē tos katalogā:",
@@ -4892,7 +4953,57 @@
         "publishGraphicsSmooth": "Visplūstošākā",
         "publishGraphicsHint": "Spēlētāji to var mainīt. Ja Vulkan nedarbosies, palaidējs tā vietā izmantos OpenGL.",
         "packGraphics": "Grafika: {pc}",
-        "packGraphicsPhone": "Grafika: {pc}, tālrunī {phone}"
+        "packGraphicsPhone": "Grafika: {pc}, tālrunī {phone}",
+        "dropHint": "Atlaidiet, lai pievienotu modus, resursu pakas vai šeiderus",
+        "dropAdded": "{count, plural, zero {Pievienoti {count} faili: {names}} one {Pievienots {count} fails: {names}} other {Pievienoti {count} faili: {names}}}",
+        "dropWrongLoader": "{count, plural, zero {Pievienoti, bet paredzēti citam modu ielādētājam: {names}} one {Pievienots, bet paredzēts citam modu ielādētājam: {names}} other {Pievienoti, bet paredzēti citam modu ielādētājam: {names}}}",
+        "dropBlocked": "{count, plural, zero {Katalogā atzīmēti kā kaitīgi un bloķēti: {names}} one {Katalogā atzīmēts kā kaitīgs un bloķēts: {names}} other {Katalogā atzīmēti kā kaitīgi un bloķēti: {names}}}",
+        "dropUnsupported": "{count, plural, zero {Izlaisti neatbalstīti faili: {names}} one {Izlaists neatbalstīts fails: {names}} other {Izlaisti neatbalstīti faili: {names}}}",
+        "searchLabel": "Meklēt instalētajos failos",
+        "searchPlaceholder": "Meklēt pēc nosaukuma vai faila…",
+        "searchClear": "Notīrīt meklēšanu",
+        "filterLabel": "Filtrs",
+        "filterAll": "Visi ({count})",
+        "filterGroupStatus": "Stāvoklis",
+        "filterGroupFolder": "Sadaļa",
+        "filterEnabled": "Ieslēgti ({count})",
+        "filterDisabled": "Izslēgti ({count})",
+        "filterUpdates": "Ir atjauninājumi ({count})",
+        "filterPinned": "Piesprausti ({count})",
+        "filterUnused": "Vairs nav vajadzīgi ({count})",
+        "filterByHand": "Pievienoti manuāli ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "Kārtot",
+        "sortDefault": "Noklusējuma secība",
+        "sortName": "Nosaukums (A–Z)",
+        "sortSize": "Lielums",
+        "sortDisabledFirst": "Vispirms izslēgtie",
+        "sortUpdatesFirst": "Vispirms ar atjauninājumiem",
+        "moreActions": "Citas darbības ar instalētajiem failiem",
+        "bulkMoreActions": "Citas grupas darbības",
+        "shownCount": "Parādīti {shown} no {total}",
+        "resetFilters": "Atiestatīt filtrus",
+        "nothingMatches": "Neviens fails neatbilst šiem filtriem.",
+        "selectMode": "Atlasīt",
+        "selectDone": "Gatavs",
+        "selectItem": "Atlasīt {name}",
+        "selectAllInFolder": "Atlasīt visus ({count})",
+        "clearFolderSelection": "Noņemt visu atlasi",
+        "bulkRegion": "Grupas darbības",
+        "selectedCount": "Atlasīti: {count}",
+        "clearSelection": "Noņemt atlasi",
+        "bulkEnable": "Ieslēgt",
+        "bulkDisable": "Izslēgt",
+        "bulkRemove": "Noņemt",
+        "bulkPin": "Piespraust atlasītos",
+        "bulkUnpin": "Atspraust atlasītos",
+        "bulkSaveFavs": "Saglabāt atlasītos mapē",
+        "bulkConfirmRemove": "Noņemt ({count})",
+        "bulkRemoveQuestion": "{count, plural, zero {Noņemt no instalācijas # atlasīto failu? Vispirms tiks izveidota viena kopīga pasauļu rezerves kopija.} one {Noņemt no instalācijas # atlasīto failu? Vispirms tiks izveidota pasauļu rezerves kopija.} other {Noņemt no instalācijas # atlasītos failus? Vispirms tiks izveidota viena kopīga pasauļu rezerves kopija.}}",
+        "bulkNeededBy": "Daži no tiem ir vajadzīgi citiem ieslēgtajiem modiem: {names}. Bez tiem šie modi nepalaidīsies.",
+        "bulkInWorlds": "Šo modu bloki ir šajās pasaulēs: {worlds}. Bez šiem modiem bloki pazudīs, kad spēle nākamreiz saglabās pasauli.",
+        "bulkAlsoRemove": "Noņemt arī bibliotēkas, kas vajadzīgas tikai šiem modiem: {names}",
+        "bulkCheckingNeeds": "Pārbauda atkarības…"
       },
       "catalog": {
         "requestsGroup": "Tavi pieprasījumi katalogam",
@@ -6259,6 +6370,8 @@
         "game": "Visām modu pakām jāizmanto viena un tā pati Minecraft versija un viens un tas pats modu ielādētājs.",
         "loader": "Izvēlies modu ielādētāju: Fabric, Quilt, Forge vai NeoForge.",
         "banned": "Var aizliegt līdz 50 modiem no kataloga.",
+        "webhook": "Ievadi derīgu Discord webhook saiti (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord nepieņēma testa ziņojumu. Pārbaudi, vai webhook joprojām pastāv.",
         "server": "Kaut kas nogāja greizi. Mēģini vēlreiz."
       },
       "add": {
@@ -6564,7 +6677,23 @@
           "joinArgs": "Palaišanas parametri",
           "copy": "Kopēt: {what}",
           "copied": "Nokopēts"
-        }
+        },
+        "month": "Spēlētāji 30 dienās",
+        "monthRange": "30 dienās: no {min, number} līdz {max, number}",
+        "monthEmpty": "Pēdējās 30 dienās spēlētāju nebija",
+        "periodWeek": "7 dienas",
+        "periodMonth": "30 dienas",
+        "downSince": "Neatbild kopš {since}",
+        "alertsTitle": "Dīkstāves paziņojumi (Discord)",
+        "alertsHint": "Ievietojiet Discord kanāla webhook saiti, lai saņemtu paziņojumu, ja serveris neatbildēs divās secīgās ikstundas pārbaudēs un kad tas atkal darbosies.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "Saglabāt webhook",
+        "alertsTest": "Pārbaudīt",
+        "alertsRemove": "Dzēst webhook",
+        "alertsSaved": "Webhook saglabāts.",
+        "alertsTested": "Pārbaudes ziņojums nosūtīts uz Discord.",
+        "alertsRemoved": "Webhook izdzēsts.",
+        "alertsActive": "Pievienots: {masked}"
       },
       "build": {
         "title": "Servera modu paka",
@@ -7145,6 +7274,34 @@
         "listSwitch": "Draugu saraksts",
         "acceptSwitch": "Saņemt draugu uzaicinājumus",
         "sameList": "Šis ir tas pats saraksts, kas Minecraft 26.2 un jaunākās versijās. Draugi neredzēs tevi tiešsaistē tikai tāpēc, ka ir atvērts palaidējs."
+      },
+      "emotes": {
+        "open": "Emocijzīmes un uzlīmes",
+        "stickersTab": "Fenek",
+        "emojiTab": "Emocijzīmes",
+        "recent": "Nesen lietotās",
+        "addReaction": "Pievienot reakciju",
+        "quickReactions": "Ātrās reakcijas",
+        "moreReactions": "Citas reakcijas",
+        "stickerPreview": "Uzlīme"
+      },
+      "actions": {
+        "muteRoom": "Izslēgt paziņojumus",
+        "unmuteRoom": "Ieslēgt paziņojumus",
+        "mutePrompt": "Izslēgt skaņu un paziņojumus:",
+        "mute1h": "1 stundu",
+        "mute8h": "8 stundas",
+        "muteForever": "Līdz ieslēgšanai",
+        "roomMuted": "Paziņojumi izslēgti",
+        "reply": "Atbildēt",
+        "replyingTo": "Atbilde spēlētājam {nick}",
+        "replyDeleted": "Ziņa izdzēsta",
+        "edit": "Rediģēt",
+        "editing": "Ziņas rediģēšana",
+        "edited": "rediģēts",
+        "save": "Saglabāt",
+        "delete": "Dzēst",
+        "confirmDelete": "Dzēst šo ziņu visiem?"
       }
     },
     "voice": {
@@ -7228,7 +7385,14 @@
         "pushKeyMac": "macOS lūgs piešķirt palaidējam atļauju pieejamības iestatījumos. Bez tās taustiņš darbosies tikai palaidēja logā.",
         "pushKeyNone": "Izvēlies taustiņu. Kamēr tas nav izvēlēts, mikrofons neieslēgsies.",
         "keyWindowOnly": "Sistēma neļauj palaidējam uztvert taustiņa nospiešanu citos logos, tāpēc tas darbojas tikai šeit. macOS piešķir palaidējam atļauju: System Settings → Privacy & Security → Accessibility.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "Automātiska skaļuma izlīdzināšana",
+        "autoGainHint": "Pakāpeniski pastiprina klusu mikrofona skaņu un pieklusina pēkšņus kliedzienus.",
+        "hotkeys": "Īsinājumtaustiņi",
+        "muteKey": "Izslēgt mikrofonu",
+        "deafenKey": "Izslēgt skaņu",
+        "keyClear": "Noņemt",
+        "hotkeysHint": "Nospiediet taustiņu, lai pārslēgtu zvana laikā, arī spēlē. Uz šo taustiņa nospiešanu reaģēs arī spēle."
       },
       "keys": {
         "left": "{key} (kreisais)",
@@ -8250,7 +8414,8 @@
           "world": "Pasaule",
           "mod": "Mods",
           "resourcePack": "Resursu paka",
-          "skin": "Izskats"
+          "skin": "Izskats",
+          "shaderPack": "Šeideri"
         },
         "installPack": "Atvērt modu paku katalogā",
         "packNotInCatalog": "Šīs modu pakas katalogā nav, un palaidējs instalē modu pakas tikai no kataloga.",
@@ -8267,7 +8432,39 @@
         "notOpened": "Palaidējs nevar atvērt šāda veida failu.",
         "noSpace": "Tālrunī nepietiek vietas šim failam.",
         "tooLarge": "Fails ir pārāk liels palaidējam.",
-        "unreadable": "Neizdevās nolasīt failu."
+        "unreadable": "Neizdevās nolasīt failu.",
+        "addShaderPack": "Pievienot šeiderus"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "Spēles mape",
+          "mods": "Modu mape",
+          "saves": "Pasauļu mape",
+          "resourcepacks": "Resursu paku mape",
+          "shaderpacks": "Šeideru mape",
+          "logs": "Žurnālu mape",
+          "screenshots": "Ekrānuzņēmumu mape",
+          "config": "Iestatījumu mape",
+          "crashReports": "Avāriju pārskatu mape"
+        },
+        "intro": "Tālruņa programmaparatūra neļāva tieši atvērt sistēmas failu pārvaldnieku. Šo mapi varat atvērt lietotnē Faili vai ZArchiver — palaidējs jau ir savienots ar Android sistēmas krātuvi.",
+        "pathLabel": "Ceļš failu pārvaldniekā",
+        "filesApp": "Faili",
+        "appName": "Fenek Launcher",
+        "step1": "Atveriet lietotni Faili (vai ZArchiver).",
+        "step2": "Sānu izvēlnē izvēlieties Fenek Launcher.",
+        "step3Root": "Atveriet mapi {target}.",
+        "step3Sub": "Atveriet {target} → {subpath}.",
+        "addMod": "Pievienot .jar failu no tālruņa",
+        "addingMod": "Pievieno…",
+        "pickModTitle": "Izvēlieties modu (.jar)",
+        "modAdded": "Pievienots kā {name}.",
+        "retry": "Mēģināt vēlreiz",
+        "retryFull": "Atvērt vēlreiz",
+        "retrying": "Atver…",
+        "copyPath": "Kopēt ceļu",
+        "copied": "Nokopēts",
+        "close": "Aizvērt"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "Palaidēja konsole",
         "filterZip": "ZIP arhīvs",
         "filterModrinthPack": "Modrinth modu paka",
-        "filterCurseforgePack": "CurseForge modu paka"
+        "filterCurseforgePack": "CurseForge modu paka",
+        "filterImportArchive": "Modu pakas un ZIP arhīvi"
       },
       "phoneEditor": {
         "done": "Gatavs",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "Vecās datu mapes dzēšana",
     "Couldn’t save details of an interrupted operation.": "Neizdevās saglabāt ziņas par pārtraukto darbību.",
     "Couldn’t download {what} (HTTP {status}).": "Neizdevās lejupielādēt {what} (HTTP {status}).",
-    "Drag in just one folder or one zip.": "Ievelc vienu mapi vai vienu zip failu.",
     "The map stopped drawing.": "Kartes zīmēšana apstājās.",
     "Duplicating stopped.": "Dublēšana apturēta.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Katram JVM parametram jāsākas ar \"-\", un vērtība jāraksta pēc \"=\": {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "Pārsūtāmo failu saraksts neatbilst istabas norādītajam.",
     "The world handoff size does not match its files.": "Pasaules pārsūtīšanas apjoms neatbilst failu kopējam izmēram.",
     "The world handoff was cancelled.": "Pasaules pārsūtīšana atcelta.",
-    "This world handoff uses an unsupported format.": "Šīs pasaules pārsūtīšanai izmantots neatbalstīts formāts."
+    "This world handoff uses an unsupported format.": "Šīs pasaules pārsūtīšanai izmantots neatbalstīts formāts.",
+    "This file isn’t a Minecraft mod (.jar).": "Šis fails nav Minecraft mods (.jar).",
+    "Drag in just one folder, zip or .mrpack.": "Ievelciet tikai vienu mapi, zip vai .mrpack failu.",
+    "Too many files selected.": "Atlasīts pārāk daudz failu."
   }
 }

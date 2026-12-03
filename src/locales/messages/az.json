@@ -591,7 +591,9 @@
           "friends": "Dostlar və çat işləmir. Problem bizdədir, səndə deyil",
           "worlds": "Dostlarla dünyalar işləmir. Problem bizdədir, səndə deyil",
           "mods": "Mod kataloqu işləmir. Problem bizdədir, səndə deyil",
-          "skins": "Görünüşlər işləmir. Problem bizdədir, səndə deyil"
+          "skins": "Görünüşlər işləmir. Problem bizdədir, səndə deyil",
+          "oauth": "Fenek hesabına giriş hazırda işləmir. Problem bizdədir, sizdə deyil",
+          "updates": "Launcher yeniləmələri və alternativ yükləmə serveri hazırda işləmir. Problem bizdədir, sizdə deyil"
         },
         "meaning": {
           "microsoft": "Hələlik hesaba daxil olmaq və görünüşü dəyişmək olmur.",
@@ -600,7 +602,9 @@
           "friends": "Launcher-in qalan funksiyaları işləyir.",
           "worlds": "Tək oyunçu rejimi hələ də işləyir.",
           "mods": "Quraşdırdığın modlar işləməyə davam edir.",
-          "skins": "Oyun işləyir, görünüşlər daha sonra görünəcək."
+          "skins": "Oyun işləyir, görünüşlər daha sonra görünəcək.",
+          "oauth": "Hələlik Fenek hesabına daxil olmaq olmur. Quraşdırılmış oyunlar hələ də açılır.",
+          "updates": "Hələlik yeniləmələr və alternativ serverdən yükləmə əlçatan deyil. Quraşdırılmış oyunlar işləməyə davam edir."
         },
         "name": {
           "microsoft": "Microsoft girişi",
@@ -609,7 +613,9 @@
           "friends": "Dostlar və çat",
           "worlds": "Dostlarla dünyalar",
           "mods": "Mod kataloqu",
-          "skins": "Görünüşlər"
+          "skins": "Görünüşlər",
+          "oauth": "Fenek hesabı",
+          "updates": "Yeniləmələr və alternativ server"
         },
         "severalTitle": "Hazırda bir neçə xidmət işləmir",
         "severalLine": "Problem səndə deyil: serverimiz də eyni problemi görür.",
@@ -1779,7 +1785,17 @@
             "bad": "Bu, görünüş deyil. Eni 64, 128 və ya 256 piksel olan kvadrat şəkil, yaxud ən çox 32 belə kadrdan ibarət lent lazımdır."
           },
           "zoom": "Miqyas",
-          "more": "Daha çox"
+          "more": "Daha çox",
+          "paint": "Nə çəkək",
+          "glow": {
+            "title": "Parıltı",
+            "level": "Parlaqlıq",
+            "levelN": "Parlaqlıq {n}",
+            "hint": "Parıldayan piksellər hörümçəyin gözləri kimi qaranlıqda görünür. Qələm pikselin parlaqlığını 1-dən 15-ə qədər təyin edir, pozan isə parıltını söndürür. Pikselin rəngi dəyişmir. Parıltını Launcher modu olan oyunçular görür. Buradakı personaj görünüşünüzün gecə necə göründüyünü göstərir.",
+            "count": "{n, plural, one {# piksel parıldayır} other {# piksel parıldayır}}",
+            "none": "Hələ heç nə parıldamır.",
+            "clear": "Hamısını söndür"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "göndərilməyi gözləyir",
           "hereOnly": "yalnız bu cihazda",
           "copy": "{device} cihazından nüsxə",
-          "copyElsewhere": "başqa cihazdan nüsxə"
+          "copyElsewhere": "başqa cihazdan nüsxə",
+          "open": "{device} cihazında açıqdır",
+          "openElsewhere": "başqa cihazda açıqdır",
+          "openNotice": "Bu dünyalardan biri hazırda başqa cihazda açıqdır. Onu burada da açsan, hər iki nüsxə saxlanılacaq."
         },
         "syncOff": "«{name}» yalnız bu cihazda qalır. Buluddakı nüsxəsi də orada qalır.",
         "syncOn": "«{name}» yenidən sinxronlaşdırılır."
@@ -2552,7 +2571,14 @@
         "resourcepacks": "Qaynaq paketləri qovluğu",
         "shaderpacks": "Şeyder paketləri qovluğu",
         "logs": "Jurnallar qovluğu"
-      }
+      },
+      "phoneRenderer": "OpenGL renderləyicisi",
+      "phoneRendererAuto": "Avtomatik",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "Avtomatik seçim 1.17+ üçün MobileGlues, 1.16 və daha köhnə mod paketləri üçün GL4ES seçir. Yalnız oyunda və ya modda görüntü xətaları varsa dəyişin.",
+      "phoneRendererWarnGl4es": "GL4ES yalnız OpenGL 2.1-i dəstəkləyir — Minecraft 1.17+ üçün adətən MobileGlues (və ya Avtomatik rejim) lazımdır.",
+      "phoneRendererWarnMobileglues": "MobileGlues OpenGL 2.1-in sabit funksiyalarını dəstəkləmir — Minecraft 1.16 və daha köhnə versiyalarda ekran boş qala bilər; GL4ES-dən (və ya Avtomatik rejimdən) istifadə et."
     },
     "crash": {
       "title": "Oyun niyə dayandı",
@@ -2958,6 +2984,21 @@
         "title": "Mod Android ilə uyğun deyil",
         "cause": "{modId, select, none {Bir mod} other {{modId} modu}} Linux kompüterləri üçün olan və Android-də olmayan kitabxananı yükləməyə çalışdı ({module}, {library} tələb olunur).",
         "fix": "Bu modu söndürün və ya silin — ona Android dəstəyini yalnız müəllifi əlavə edə bilər."
+      },
+      "phoneModAlign": {
+        "title": "Mod 16 KB-lıq Android cihazları ilə uyğun deyil",
+        "cause": "{modId, select, none {Modda} other {{modId} modunda}} 4 KB sərhədlərinə uyğunlaşdırılmış kitabxana ({module}) var. 16 KB-lıq yaddaş səhifələrindən istifadə edən Android 15+ cihazları bu kitabxananı yükləyə bilmir.",
+        "fix": "Bu modu söndürün və ya silin, ya da Android 15+ dəstəyi olan daha yeni versiyasını sınayın."
+      },
+      "macModArch": {
+        "title": "Mod başqa Mac prosessoru üçün hazırlanıb",
+        "cause": "{modId, select, none {Bir mod} other {{modId} modu}} {have} arxitekturası üçün hazırlanmış kitabxananı ({module}) yükləməyə çalışdı, amma bu Mac üçün {need} lazımdır.",
+        "fix": "Bu modu söndürün və ya Mac prosessorunuza uyğun versiyanı seçin."
+      },
+      "platformModNative": {
+        "title": "Modun kitabxanası bu sistemlə uyğun deyil",
+        "cause": "{modId, select, none {Bir mod} other {{modId} modu}} əməliyyat sisteminizə və ya prosessorunuza uyğun olmayan nativ kitabxananı ({module}) yükləməyə çalışdı.",
+        "fix": "Bu modu söndürün və ya silin, ya da sisteminizə uyğun versiyasını seçin."
       }
     },
     "reports": {
@@ -4550,7 +4591,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Kompüterdə Linux"
+          "linux": "Kompüterdə Linux",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "Bu versiyada yalnız kompüter üçün kitabxanalar var, ona görə bu telefonda işə düşməyəcək.",
         "graphicsPhone": "{pc}, telefonda {phone}",
@@ -4587,7 +4638,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan render mühərriki",
           "desktop_gui": "kompüter pəncərələri"
-        }
+        },
+        "platformFact": "Sistemlər",
+        "otherPlatform": "Digər sistemlər",
+        "otherPlatformFact": "Bu cihazda açılmaya bilər: daxilində yalnız {platforms} üçün sistem kitabxanaları var.",
+        "otherPlatformHere": "Bu versiyada yalnız {platforms} üçün sistem kitabxanaları var, ona görə bu kompüterdə açılmaya bilər. Yenə də quraşdırmağı sınaya və ya başqa versiya seçə bilərsiniz.",
+        "osIncompatible": "Bu sistem üçün deyil",
+        "osIncompatibleFact": "Əməliyyat sisteminizlə uyğunsuz kimi qeyd olunub.",
+        "osIncompatibleHere": "Bu mod əməliyyat sisteminizlə uyğunsuz kimi qeyd olunub və bu cihazda açılmaya bilər."
       },
       "add": {
         "title": "{title} → {name}: əlavə et",
@@ -4649,7 +4707,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} yalnız {platforms} üçün kitabxanaları ehtiva edir, buna görə mod telefonda işləməyəcək."
+        "pcOnly": "{title} yalnız {platforms} üçün kitabxanaları ehtiva edir, buna görə mod telefonda işləməyəcək.",
+        "otherPlatform": "{title} yalnız {platforms} üçün nativ kitabxanaları ehtiva edir, buna görə mod bu kompüterdə işləməyə bilər."
       },
       "launchCheck": {
         "title": "Oyun açılmaya bilər",
@@ -4677,17 +4736,17 @@
         "stepChoose": "Seç",
         "stepReview": "Yoxla",
         "stepCopy": "Köçür",
-        "dropHere": "Qovluğu və ya zip faylını bura sürükləyin",
+        "dropHere": "Qovluğu, zip və ya .mrpack faylını bura sürükləyin",
         "dropOr": "və ya",
         "dropRelease": "İçindəkilərə baxmaq üçün buraxın",
-        "dropOne": "Yalnız bir qovluq və ya bir zip faylı buraxın",
+        "dropOne": "Yalnız bir qovluq, zip və ya .mrpack faylı buraxın",
         "fits": "Uyğundur:",
         "gameFolder": "Oyun qovluğu/mods",
         "fitsMore": "daha {count}",
         "untouched": "İlkin fayllar dəyişmir: hər şey yeni oyun nüsxəsinə kopyalanır.",
-        "pickZip": "Zip seç…",
+        "pickZip": "zip və ya .mrpack seç…",
         "pickFolder": "Qovluq seç…",
-        "pickZipTitle": "İxrac edilmiş oyun nüsxəsini seçin (zip)",
+        "pickZipTitle": "İxrac edilmiş oyun nüsxəsini seçin (zip və ya .mrpack)",
         "pickFolderTitle": "Oyun nüsxəsinin qovluğunu və ya mod qovluğunu seçin",
         "reading": "İçindəkilər yoxlanılır…",
         "formats": {
@@ -4706,7 +4765,8 @@
           "badlion": "Badlion Client oyun qovluğu",
           "zalith": "Zalith Launcher mod paketi",
           "fcl": "Fold Craft Launcher mod paketi",
-          "folder": "Mod qovluğu"
+          "folder": "Mod qovluğu",
+          "mrpack": "Modrinth mod paketi (.mrpack)"
         },
         "mods": "{count, plural, one {# mod} other {# mod}}",
         "files": "{count, plural, one {# fayl} other {# fayl}}",
@@ -4818,7 +4878,8 @@
           "free": "{need} lazımdır, telefonda {free} boş yer var",
           "short": "Bütün mod paketləri üçün yer çatmır. Yalnız boş yerə sığanlar işarələnib.",
           "zone": "Qovluq və ya zip seçin"
-        }
+        },
+        "downloading": "Modlar yüklənir"
       },
       "pack": {
         "install": "Quraşdır",
@@ -4938,7 +4999,7 @@
         "updateAll": "Hamısını yenilə ({count})",
         "updating": "Yenilənir: {done} / {total}…",
         "updatedAll": "Hər şey yenilənib.",
-        "updatedSome": "{failed, plural, one {# faylı} other {# faylı}} avtomatik yeniləmək olmadı. Səbəbini görmək üçün layihəni aç.",
+        "updatedSome": "{failed, plural, one {# faylı} other {# faylı}} avtomatik yeniləmək olmadı. Səbəbini görmək üçün layihəni açın.",
         "openFolder": "Mod qovluğunu aç",
         "empty": "Hələ heç nə yoxdur",
         "emptyHint": "Bu oyun nüsxəsinə əlavə etdiyin modlar, qaynaq paketləri və şeyderlər burada görünəcək. Onları kataloqda tap:",
@@ -5054,7 +5115,57 @@
         "publishGraphicsSmooth": "Ən rəvan",
         "publishGraphicsHint": "Oyunçular bunu dəyişə bilər. Vulkan işləmədikdə Launcher OpenGL-dən istifadə edəcək.",
         "packGraphics": "Qrafika: {pc}",
-        "packGraphicsPhone": "Qrafika: {pc}, telefonda {phone}"
+        "packGraphicsPhone": "Qrafika: {pc}, telefonda {phone}",
+        "dropHint": "Mod, qaynaq paketi və ya şeyder əlavə etmək üçün buraxın",
+        "dropAdded": "{count, plural, one {Fayl əlavə edildi: {names}} other {{count} fayl əlavə edildi: {names}}}",
+        "dropWrongLoader": "{count, plural, one {Əlavə edildi, amma başqa mod yükləyicisi üçün nəzərdə tutulub: {names}} other {Əlavə edildi, amma başqa mod yükləyicisi üçün nəzərdə tutulub: {names}}}",
+        "dropBlocked": "{count, plural, one {Zərərli olduğu üçün kataloq tərəfindən bloklandı: {names}} other {Zərərli olduğu üçün kataloq tərəfindən bloklandı: {names}}}",
+        "dropUnsupported": "{count, plural, one {Dəstəklənməyən fayl ötürüldü: {names}} other {Dəstəklənməyən fayllar ötürüldü: {names}}}",
+        "searchLabel": "Quraşdırılmış fayllarda axtar",
+        "searchPlaceholder": "Ad və ya fayl üzrə axtar…",
+        "searchClear": "Axtarışı təmizlə",
+        "filterLabel": "Filtr",
+        "filterAll": "Hamısı ({count})",
+        "filterGroupStatus": "Vəziyyət",
+        "filterGroupFolder": "Bölmə",
+        "filterEnabled": "Aktiv ({count})",
+        "filterDisabled": "Sönülü ({count})",
+        "filterUpdates": "Yeniləməsi var ({count})",
+        "filterPinned": "Sabitlənmiş ({count})",
+        "filterUnused": "Artıq lazım deyil ({count})",
+        "filterByHand": "Əllə əlavə edilib ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "Sırala",
+        "sortDefault": "Standart sıra",
+        "sortName": "Ad (A–Z)",
+        "sortSize": "Ölçü",
+        "sortDisabledFirst": "Əvvəl sönülülər",
+        "sortUpdatesFirst": "Əvvəl yeniləməsi olanlar",
+        "moreActions": "Quraşdırılmış fayllar üçün digər əməliyyatlar",
+        "bulkMoreActions": "Digər toplu əməliyyatlar",
+        "shownCount": "Göstərilir: {shown} / {total}",
+        "resetFilters": "Filtrləri sıfırla",
+        "nothingMatches": "Bu filtrlərə uyğun heç nə tapılmadı.",
+        "selectMode": "Seç",
+        "selectDone": "Hazırdır",
+        "selectItem": "{name} seç",
+        "selectAllInFolder": "Hamısını seç ({count})",
+        "clearFolderSelection": "Bütün seçimləri ləğv et",
+        "bulkRegion": "Toplu əməliyyatlar",
+        "selectedCount": "Seçilib: {count}",
+        "clearSelection": "Seçimi ləğv et",
+        "bulkEnable": "Aktiv et",
+        "bulkDisable": "Söndür",
+        "bulkRemove": "Sil",
+        "bulkPin": "Seçilənləri sabitlə",
+        "bulkUnpin": "Seçilənləri sabitlikdən çıxar",
+        "bulkSaveFavs": "Seçilənləri qovluqda saxla",
+        "bulkConfirmRemove": "Sil ({count})",
+        "bulkRemoveQuestion": "{count, plural, one {Seçilmiş # fayl oyun nüsxəsindən silinsin? Əvvəlcə dünyalarınızın ehtiyat nüsxəsi yaradılacaq.} other {Seçilmiş # fayl oyun nüsxəsindən silinsin? Əvvəlcə dünyalarınızın bir ümumi ehtiyat nüsxəsi yaradılacaq.}}",
+        "bulkNeededBy": "Bəziləri digər aktiv modlara lazımdır: {names}. Bunlar olmasa, həmin modlar işə düşməyəcək.",
+        "bulkInWorlds": "Bu dünyalarda həmin modların blokları var: {worlds}. Modlar olmasa, oyun dünyanı növbəti dəfə saxlayanda həmin bloklar yox olacaq.",
+        "bulkAlsoRemove": "Yalnız bu modlara lazım olan kitabxanaları da sil: {names}",
+        "bulkCheckingNeeds": "Asılılıqlar yoxlanılır…"
       },
       "catalog": {
         "requestsGroup": "Kataloqa sorğularınız",
@@ -6421,7 +6532,9 @@
         "game": "Bütün mod paketləri eyni Minecraft versiyasından və eyni mod yükləyicisindən istifadə etməlidir.",
         "loader": "Mod yükləyicisi seçin: Fabric, Quilt, Forge və ya NeoForge.",
         "banned": "Kataloqdan ən çox 50 modu qadağan edə bilərsiniz.",
-        "server": "Xəta baş verdi. Yenidən cəhd edin."
+        "server": "Xəta baş verdi. Yenidən cəhd edin.",
+        "webhook": "Düzgün Discord vebhuk keçidi daxil edin (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord sınaq mesajını qəbul etmədi. Vebhukun silinmədiyini yoxlayın."
       },
       "add": {
         "title": "Server əlavə et",
@@ -6726,7 +6839,23 @@
           "joinArgs": "Başlatma parametrləri",
           "copy": "Kopyala: {what}",
           "copied": "Kopyalandı"
-        }
+        },
+        "month": "30 gündə oyunçu sayı",
+        "monthRange": "30 gündə: {min, number} – {max, number}",
+        "monthEmpty": "Son 30 gündə oyunçu olmayıb",
+        "periodWeek": "7 gün",
+        "periodMonth": "30 gün",
+        "downSince": "{since} tarixindən cavab vermir",
+        "alertsTitle": "Dayanma bildirişləri (Discord)",
+        "alertsHint": "Server ardıcıl 2 saatlıq yoxlamaya cavab vermədikdə və yenidən işləməyə başladıqda bildiriş almaq üçün Discord kanalının vebhukunu daxil edin.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "Vebhuku saxla",
+        "alertsTest": "Yoxla",
+        "alertsRemove": "Vebhuku sil",
+        "alertsSaved": "Vebhuk saxlanıldı.",
+        "alertsTested": "Discord-a sınaq mesajı göndərildi.",
+        "alertsRemoved": "Vebhuk silindi.",
+        "alertsActive": "Qoşulub: {masked}"
       },
       "build": {
         "title": "Serverin mod paketi",
@@ -7307,6 +7436,34 @@
         "listSwitch": "Dost siyahısı",
         "acceptSwitch": "Dostluq istəklərini qəbul et",
         "sameList": "Bu, Minecraft 26.2 və daha yeni versiyalardakı ilə eyni siyahıdır. Təkcə Launcher açıq olduğuna görə dostların səni onlayn görməyəcək."
+      },
+      "emotes": {
+        "open": "Emocilər və stikerlər",
+        "stickersTab": "Fenek",
+        "emojiTab": "Emoci",
+        "recent": "Son istifadə olunanlar",
+        "addReaction": "Reaksiya əlavə et",
+        "quickReactions": "Sürətli reaksiyalar",
+        "moreReactions": "Digər reaksiyalar",
+        "stickerPreview": "Stiker"
+      },
+      "actions": {
+        "muteRoom": "Bildirişləri söndür",
+        "unmuteRoom": "Bildirişləri yandır",
+        "mutePrompt": "Səs və bildirişləri söndür:",
+        "mute1h": "1 saat",
+        "mute8h": "8 saat",
+        "muteForever": "Yenidən açılanadək",
+        "roomMuted": "Bildirişlər söndürülüb",
+        "reply": "Cavab ver",
+        "replyingTo": "{nick} üçün cavab",
+        "replyDeleted": "Mesaj silinib",
+        "edit": "Düzəliş et",
+        "editing": "Mesaja düzəliş",
+        "edited": "düzəliş edilib",
+        "save": "Saxla",
+        "delete": "Sil",
+        "confirmDelete": "Bu mesaj hamı üçün silinsin?"
       }
     },
     "voice": {
@@ -7390,7 +7547,14 @@
         "pushKeyMac": "macOS-da sistem Launcher üçün Əlçatanlıq ayarlarında icazə istəyəcək. Bu icazə olmadan düymə yalnız Launcher pəncərəsində işləyir.",
         "pushKeyNone": "Düymə seçin. Seçənədək mikrofon açılmayacaq.",
         "keyWindowOnly": "Sistem Launcher-ə digər pəncərələrdə düymə basılmasını qeydə almağa icazə vermir, ona görə düymə yalnız burada işləyir. macOS-da Launcher-ə bu bölmədə icazə verin: Sistem ayarları → Məxfilik və təhlükəsizlik → Əlçatanlıq.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "Səsin avtomatik tənzimlənməsi",
+        "autoGainHint": "Zəif mikrofon səsini tədricən artırır, qəfil qışqırıq səslərini isə azaldır.",
+        "hotkeys": "Qısayol düymələri",
+        "muteKey": "Mikrofonu söndür",
+        "deafenKey": "Səsi söndür",
+        "keyClear": "Sil",
+        "hotkeysHint": "Zəng zamanı, hətta oyunda da söndürüb-yandırmaq üçün bu düymələri basın. Oyun da basdığınız düyməyə reaksiya verəcək."
       },
       "keys": {
         "left": "{key} (sol)",
@@ -8412,7 +8576,8 @@
           "world": "Dünya",
           "mod": "Mod",
           "resourcePack": "Qaynaq paketi",
-          "skin": "Görünüş"
+          "skin": "Görünüş",
+          "shaderPack": "Şeyderlər"
         },
         "installPack": "Mod paketini kataloqda aç",
         "packNotInCatalog": "Bu mod paketi kataloqda yoxdur. Launcher yalnız kataloqdakı mod paketlərini quraşdırır.",
@@ -8429,7 +8594,39 @@
         "notOpened": "Launcher bu növ faylı aça bilmir.",
         "noSpace": "Telefonda bu fayl üçün kifayət qədər yer yoxdur.",
         "tooLarge": "Fayl Launcher üçün çox böyükdür.",
-        "unreadable": "Faylı oxumaq mümkün olmadı."
+        "unreadable": "Faylı oxumaq mümkün olmadı.",
+        "addShaderPack": "Şeyder əlavə et"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "Oyun qovluğu",
+          "mods": "Modlar qovluğu",
+          "saves": "Dünyalar qovluğu",
+          "resourcepacks": "Qaynaq paketləri qovluğu",
+          "shaderpacks": "Şeyderlər qovluğu",
+          "logs": "Jurnallar qovluğu",
+          "screenshots": "Ekran görünüşləri qovluğu",
+          "config": "Ayarlar qovluğu",
+          "crashReports": "Çökmə hesabatları qovluğu"
+        },
+        "intro": "Telefonun sistem proqramı sistem fayl menecerini birbaşa açmağa icazə vermədi. Bu qovluğu «Fayllar» və ya ZArchiver vasitəsilə özünüz aça bilərsiniz — Launcher artıq Android-in sistem yaddaşına qoşulub.",
+        "pathLabel": "Fayl menecerindəki yol",
+        "filesApp": "Fayllar",
+        "appName": "Fenek Launcher",
+        "step1": "«Fayllar» tətbiqini (və ya ZArchiver-i) açın.",
+        "step2": "Yan menyuda Fenek Launcher bölməsini seçin.",
+        "step3Root": "{target} qovluğunu açın.",
+        "step3Sub": "{target} → {subpath} qovluğunu açın.",
+        "addMod": "Telefondan .jar faylı əlavə et",
+        "addingMod": "Əlavə edilir…",
+        "pickModTitle": "Mod seçin (.jar)",
+        "modAdded": "{name} adı ilə əlavə edildi.",
+        "retry": "Yenidən cəhd et",
+        "retryFull": "Yenidən açmağa çalış",
+        "retrying": "Açılır…",
+        "copyPath": "Yolu kopyala",
+        "copied": "Kopyalandı",
+        "close": "Bağla"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "Launcher konsolu",
         "filterZip": "ZIP arxivi",
         "filterModrinthPack": "Modrinth mod paketi",
-        "filterCurseforgePack": "CurseForge mod paketi"
+        "filterCurseforgePack": "CurseForge mod paketi",
+        "filterImportArchive": "Mod paketləri və ZIP arxivləri"
       },
       "phoneEditor": {
         "done": "Hazırdır",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "Köhnə məlumat qovluğunun silinməsi",
     "Couldn’t save details of an interrupted operation.": "Yarımçıq qalmış əməliyyatın təfərrüatlarını saxlamaq mümkün olmadı.",
     "Couldn’t download {what} (HTTP {status}).": "{what} yüklənə bilmədi (HTTP {status}).",
-    "Drag in just one folder or one zip.": "Bir qovluq və ya bir zip faylını buraya sürükləyin.",
     "The map stopped drawing.": "Xəritənin çəkilməsi dayandı.",
     "Duplicating stopped.": "Nüsxələmə dayandırıldı.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Hər JVM parametri \"-\" ilə başlamalı, dəyəri isə \"=\" işarəsindən sonra yazılmalıdır: {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "Ötürülən faylların siyahısı otağın bildirdiyi siyahı ilə uyğun gəlmir.",
     "The world handoff size does not match its files.": "Dünya üçün göstərilən ötürmə ölçüsü fayllarının ölçüsü ilə uyğun gəlmir.",
     "The world handoff was cancelled.": "Dünyanın ötürülməsi ləğv edildi.",
-    "This world handoff uses an unsupported format.": "Bu dünyanın ötürmə formatı dəstəklənmir."
+    "This world handoff uses an unsupported format.": "Bu dünyanın ötürmə formatı dəstəklənmir.",
+    "This file isn’t a Minecraft mod (.jar).": "Bu fayl Minecraft modu (.jar) deyil.",
+    "Drag in just one folder, zip or .mrpack.": "Yalnız bir qovluq, zip və ya .mrpack faylı sürükləyib buraxın.",
+    "Too many files selected.": "Həddən çox fayl seçilib."
   }
 }

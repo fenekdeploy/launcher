@@ -10,7 +10,10 @@
     "IntegratedServerMixin",
     "PlayerListMixin",
     "ChatScreenMixin",
-    "RestartMixin"
+    "RestartMixin",
+    "AvatarRendererMixin",
+    "CapeLayerMixin",
+    "LayersAccess"
   ],
   "injectors": {
     "defaultRequire": 1

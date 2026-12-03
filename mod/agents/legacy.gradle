@@ -41,6 +41,10 @@ sourceSets.main.java {
         srcDir "${rootDir}/${shot_layer}"
     }
     srcDir "${rootDir}/agent/src/main/java"
+    // What glows in the dark: the swaps that draw it (`glow_targets`, under mod/).
+    if (findProperty('glow_targets')) {
+        srcDir "${rootDir}/${glow_targets}"
+    }
     // "Stop the broken thing", on only with -Dfenekskins.guard: the Forge jar's
     // guard hooks (in the game layer), what they need that a release names otherwise
     // (`tick_layer`), and the swaps of the release's shape (`guard_agent`, under mod/).

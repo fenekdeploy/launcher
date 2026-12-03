@@ -345,7 +345,9 @@ export function ImportDialog({
             launcher ??
               (found.format === 'prism' || found.format === 'folder'
                 ? t.manyFrom
-                : LAUNCHERS[found.format]),
+                : found.format === 'mrpack'
+                  ? 'Modrinth'
+                  : LAUNCHERS[found.format]),
           );
           setSkipped(batch.skipped);
           setStage({ step: 'list' });
@@ -892,7 +894,12 @@ export function ImportDialog({
                   size={56}
                   look={{
                     kind: 'art',
-                    key: found.format === 'folder' ? 'bookshelf' : PLACE_ART[found.format],
+                    key:
+                      found.format === 'folder'
+                        ? 'bookshelf'
+                        : found.format === 'mrpack'
+                          ? 'emerald_ore'
+                          : PLACE_ART[found.format],
                     ground: null,
                   }}
                 />
@@ -1033,7 +1040,13 @@ export function ImportDialog({
                 </div>
                 <div className={own.meter} role="status">
                   <p className={own.meterHead}>
-                    <strong>{stage.step === 'stopped' ? t.halted : t.copying}</strong>
+                    <strong>
+                      {stage.step === 'stopped'
+                        ? t.halted
+                        : shown?.phase === 'downloading'
+                          ? t.downloading
+                          : t.copying}
+                    </strong>
                     {shown !== null && (
                       <span className={own.count}>
                         {t.copied({ files: shown.files, total: shown.totalFiles })}
@@ -1043,7 +1056,7 @@ export function ImportDialog({
                   <ProgressBar
                     value={shown === null ? null : shown.files}
                     max={shown?.totalFiles}
-                    label={t.copying}
+                    label={shown?.phase === 'downloading' ? t.downloading : t.copying}
                   />
                   <p className={own.muted}>
                     {stage.step === 'stopped'

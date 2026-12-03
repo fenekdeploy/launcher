@@ -591,7 +591,9 @@
           "friends": "Rakan dan sembang tergendala. Masalah di pihak kami, bukan anda",
           "worlds": "Dunia bersama rakan tergendala. Masalah di pihak kami, bukan anda",
           "mods": "Katalog Mod tergendala. Masalah di pihak kami, bukan anda",
-          "skins": "Kekulit tergendala. Masalah di pihak kami, bukan anda"
+          "skins": "Kekulit tergendala. Masalah di pihak kami, bukan anda",
+          "oauth": "Log masuk Akaun Fenek tergendala. Masalah di pihak kami, bukan anda",
+          "updates": "Kemas kini Pelancar dan pelayan cermin muat turun tergendala. Masalah di pihak kami, bukan anda"
         },
         "meaning": {
           "microsoft": "Anda tidak dapat log masuk atau menukar Kekulit buat sementara waktu.",
@@ -600,7 +602,9 @@
           "friends": "Semua bahagian lain Pelancar masih berfungsi.",
           "worlds": "Pemain Tunggal masih berfungsi.",
           "mods": "Mod yang sudah dipasang masih berfungsi.",
-          "skins": "Permainan masih berfungsi; Kekulit akan muncul nanti."
+          "skins": "Permainan masih berfungsi; Kekulit akan muncul nanti.",
+          "oauth": "Anda tidak dapat log masuk ke Akaun Fenek buat sementara waktu. Permainan yang sudah dipasang masih boleh dilancarkan.",
+          "updates": "Kemas kini dan muat turun melalui pelayan cermin tidak tersedia buat sementara waktu. Permainan yang sudah dipasang masih berfungsi."
         },
         "name": {
           "microsoft": "Log masuk Microsoft",
@@ -609,7 +613,9 @@
           "friends": "Rakan dan sembang",
           "worlds": "Dunia bersama rakan",
           "mods": "Katalog Mod",
-          "skins": "Kekulit"
+          "skins": "Kekulit",
+          "oauth": "Akaun Fenek",
+          "updates": "Kemas kini dan pelayan cermin"
         },
         "severalTitle": "Beberapa perkhidmatan sedang tergendala",
         "severalLine": "Bukan masalah di pihak anda. Pelayan kami juga mengesan masalah yang sama.",
@@ -1779,7 +1785,17 @@
             "bad": "Ini bukan kekulit. Gunakan gambar segi empat sama selebar 64, 128 atau 256, atau jalur sehingga 32 bingkai sebegitu."
           },
           "zoom": "Zum",
-          "more": "Lagi"
+          "more": "Lagi",
+          "paint": "Apa nak dilukis",
+          "glow": {
+            "title": "Cahaya",
+            "level": "Kecerahan",
+            "levelN": "Kecerahan {n}",
+            "hint": "Piksel bercahaya kelihatan dalam gelap, seperti mata labah-labah. Pensel menetapkan kecerahan cahaya piksel dari 1 hingga 15, manakala pemadam mematikan cahayanya. Warna piksel tidak berubah. Pemain yang menggunakan mod pelancar boleh melihat cahaya ini. Watak di sini menunjukkan kekulit kamu pada waktu malam.",
+            "count": "{n, plural, other {# piksel bercahaya}}",
+            "none": "Belum ada yang bercahaya.",
+            "clear": "Padamkan semua"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "menunggu untuk dihantar",
           "hereOnly": "pada peranti ini sahaja",
           "copy": "salinan daripada {device}",
-          "copyElsewhere": "salinan daripada peranti lain"
+          "copyElsewhere": "salinan daripada peranti lain",
+          "open": "dibuka pada {device}",
+          "openElsewhere": "dibuka pada peranti lain",
+          "openNotice": "Salah satu dunia ini sedang dibuka pada peranti lain. Jika anda membukanya di sini juga, kedua-dua salinan akan disimpan."
         },
         "syncOff": "{name} disimpan pada peranti ini sahaja. Salinannya dalam awan kekal di sana.",
         "syncOn": "{name} disegerakkan semula."
@@ -2552,7 +2571,14 @@
         "resourcepacks": "Folder pek sumber",
         "shaderpacks": "Folder pek shader",
         "logs": "Folder log"
-      }
+      },
+      "phoneRenderer": "Pemapar OpenGL",
+      "phoneRendererAuto": "Auto",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "Auto memilih MobileGlues untuk 1.17+ dan GL4ES untuk pek mod 1.16 dan lebih lama. Ubah hanya jika paparan permainan atau mod bermasalah.",
+      "phoneRendererWarnGl4es": "GL4ES hanya menyokong OpenGL 2.1 — Minecraft 1.17+ biasanya memerlukan MobileGlues (atau Auto).",
+      "phoneRendererWarnMobileglues": "MobileGlues tidak menyokong fungsi tetap OpenGL 2.1 — Minecraft 1.16 dan lebih lama mungkin memaparkan skrin kosong; gunakan GL4ES (atau Auto)."
     },
     "memory": {
       "recommended": "Disyorkan: {mib, number, ::group-off} MiB untuk {reason}.",
@@ -2971,6 +2997,21 @@
         "title": "Mod tidak serasi dengan Android",
         "cause": "{modId, select, none {Satu mod} other {Mod {modId}}} cuba memuatkan pustaka untuk PC Linux ({module}, memerlukan {library}) yang tiada pada Android.",
         "fix": "Nyahaktifkan atau buang mod ini — hanya pencipta mod ini boleh menambah sokongan Android."
+      },
+      "phoneModAlign": {
+        "title": "Mod tidak serasi dengan peranti Android 16 KB",
+        "cause": "{modId, select, none {Satu mod} other {Mod {modId}}} mengandungi pustaka ({module}) dengan penjajaran 4 KB yang tidak dapat dimuatkan oleh peranti Android 15+ dengan saiz halaman 16 KB.",
+        "fix": "Nyahaktifkan atau buang mod ini, atau cuba versi lebih baharu yang menyokong Android 15+."
+      },
+      "macModArch": {
+        "title": "Mod dibina untuk pemproses Mac lain",
+        "cause": "{modId, select, none {Satu mod} other {Mod {modId}}} cuba memuatkan pustaka ({module}) yang dibina untuk {have}, tetapi Mac ini memerlukan {need}.",
+        "fix": "Nyahaktifkan mod ini atau pilih versi yang dibina untuk pemproses Mac anda."
+      },
+      "platformModNative": {
+        "title": "Pustaka natif mod tidak serasi dengan sistem ini",
+        "cause": "{modId, select, none {Satu mod} other {Mod {modId}}} cuba memuatkan pustaka natif ({module}) yang tidak serasi dengan sistem pengendalian atau pemproses anda.",
+        "fix": "Nyahaktifkan atau buang mod ini, atau pilih versi yang sesuai untuk sistem anda."
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux pada komputer"
+          "linux": "Linux pada komputer",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "Versi ini hanya ada pustaka untuk komputer, jadi ia tidak boleh dimulakan pada telefon ini.",
         "graphicsPhone": "{pc}, pada telefon {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "Pemapar Vulkan",
           "desktop_gui": "tetingkap komputer"
-        }
+        },
+        "platformFact": "Sistem",
+        "otherPlatform": "Sistem lain",
+        "otherPlatformFact": "Mungkin tidak dapat dijalankan di sini: hanya mengandungi pustaka natif untuk {platforms}.",
+        "otherPlatformHere": "Versi ini hanya mengandungi pustaka natif untuk {platforms} dan mungkin tidak dapat dijalankan pada komputer ini. Anda masih boleh cuba memasangnya atau memilih versi lain.",
+        "osIncompatible": "Bukan untuk sistem ini",
+        "osIncompatibleFact": "Ditandai sebagai tidak serasi dengan sistem pengendalian anda.",
+        "osIncompatibleHere": "Mod ini ditandai sebagai tidak serasi dengan sistem pengendalian anda dan mungkin tidak dapat dijalankan di sini."
       },
       "add": {
         "title": "Tambah {title} ke {name}",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} hanya mempunyai pustaka untuk {platforms}, jadi mod ini tidak boleh dijalankan pada telefon."
+        "pcOnly": "{title} hanya mempunyai pustaka untuk {platforms}, jadi mod ini tidak boleh dijalankan pada telefon.",
+        "otherPlatform": "{title} hanya mempunyai pustaka natif untuk {platforms}, jadi mod ini mungkin tidak dapat dijalankan pada komputer ini."
       },
       "launchCheck": {
         "title": "Permainan mungkin gagal bermula",
@@ -4690,17 +4749,17 @@
         "stepChoose": "Pilih",
         "stepReview": "Semak",
         "stepCopy": "Salin",
-        "dropHere": "Seret folder atau zip ke sini",
+        "dropHere": "Seret folder, zip atau .mrpack ke sini",
         "dropOr": "atau",
         "dropRelease": "Lepaskan untuk lihat kandungannya",
-        "dropOne": "Lepaskan satu folder atau satu zip sahaja",
+        "dropOne": "Lepaskan satu folder, zip atau .mrpack sahaja",
         "fits": "Serasi dengan:",
         "gameFolder": "Folder permainan/mods",
         "fitsMore": "{count} lagi",
         "untouched": "Fail asal tidak akan diubah. Semuanya disalin ke pemasangan baharu.",
-        "pickZip": "Pilih zip…",
+        "pickZip": "Pilih zip atau .mrpack…",
         "pickFolder": "Pilih folder…",
-        "pickZipTitle": "Pilih pemasangan yang dieksport (zip)",
+        "pickZipTitle": "Pilih pemasangan yang dieksport (zip atau .mrpack)",
         "pickFolderTitle": "Pilih folder pemasangan atau folder mod",
         "reading": "Menyemak kandungan…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "Folder permainan Badlion Client",
           "zalith": "Pek mod Zalith Launcher",
           "fcl": "Pek mod Fold Craft Launcher",
-          "folder": "Folder mod"
+          "folder": "Folder mod",
+          "mrpack": "Pek mod Modrinth (.mrpack)"
         },
         "mods": "{count, plural, other {# mod}}",
         "files": "{count, plural, other {# fail}}",
@@ -4831,7 +4891,8 @@
           "free": "Perlu {need}, ruang kosong telefon: {free}",
           "short": "Ruang tidak cukup untuk semua pek mod, jadi hanya yang muat ditandai.",
           "zone": "Pilih folder atau zip"
-        }
+        },
+        "downloading": "Memuat turun mod"
       },
       "pack": {
         "install": "Pasang",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "Paling lancar",
         "publishGraphicsHint": "Pemain boleh mengubahnya. Jika Vulkan tidak berfungsi, pelancar akan menggunakan OpenGL.",
         "packGraphics": "Grafik: {pc}",
-        "packGraphicsPhone": "Grafik: {pc}, pada telefon {phone}"
+        "packGraphicsPhone": "Grafik: {pc}, pada telefon {phone}",
+        "dropHint": "Lepaskan untuk tambah mod, pek sumber atau shader",
+        "dropAdded": "{count, plural, other {{count} fail ditambah: {names}}}",
+        "dropWrongLoader": "{count, plural, other {Ditambah, tetapi dibuat untuk pemuat mod lain: {names}}}",
+        "dropBlocked": "{count, plural, other {Disekat oleh katalog kerana berbahaya: {names}}}",
+        "dropUnsupported": "{count, plural, other {Fail yang tidak disokong dilangkau: {names}}}",
+        "searchLabel": "Cari fail dipasang",
+        "searchPlaceholder": "Cari nama atau fail…",
+        "searchClear": "Kosongkan carian",
+        "filterLabel": "Tapis",
+        "filterAll": "Semua ({count})",
+        "filterGroupStatus": "Status",
+        "filterGroupFolder": "Bahagian",
+        "filterEnabled": "Hidup ({count})",
+        "filterDisabled": "Mati ({count})",
+        "filterUpdates": "Ada kemas kini ({count})",
+        "filterPinned": "Disematkan ({count})",
+        "filterUnused": "Tidak diperlukan lagi ({count})",
+        "filterByHand": "Ditambah secara manual ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "Isih",
+        "sortDefault": "Susunan lalai",
+        "sortName": "Nama (A–Z)",
+        "sortSize": "Saiz",
+        "sortDisabledFirst": "Yang mati dahulu",
+        "sortUpdatesFirst": "Ada kemas kini dahulu",
+        "moreActions": "Tindakan lain untuk fail dipasang",
+        "bulkMoreActions": "Tindakan pukal lain",
+        "shownCount": "Memaparkan {shown} daripada {total}",
+        "resetFilters": "Tetapkan semula penapis",
+        "nothingMatches": "Tiada yang sepadan dengan penapis ini.",
+        "selectMode": "Pilih",
+        "selectDone": "Selesai",
+        "selectItem": "Pilih {name}",
+        "selectAllInFolder": "Pilih semua ({count})",
+        "clearFolderSelection": "Nyahpilih semua",
+        "bulkRegion": "Tindakan pukal",
+        "selectedCount": "Dipilih: {count}",
+        "clearSelection": "Nyahpilih",
+        "bulkEnable": "Hidupkan",
+        "bulkDisable": "Matikan",
+        "bulkRemove": "Buang",
+        "bulkPin": "Sematkan pilihan",
+        "bulkUnpin": "Nyahsemat pilihan",
+        "bulkSaveFavs": "Simpan pilihan ke folder",
+        "bulkConfirmRemove": "Buang ({count})",
+        "bulkRemoveQuestion": "{count, plural, other {Buang # fail yang dipilih daripada pemasangan ini? Satu sandaran untuk semua dunia anda akan dibuat dahulu.}}",
+        "bulkNeededBy": "Mod lain yang dihidupkan memerlukan sebahagian daripadanya: {names}. Mod lain itu tidak dapat berjalan tanpanya.",
+        "bulkInWorlds": "Blok daripada mod ini ada dalam dunia berikut: {worlds}. Tanpa mod ini, blok tersebut akan hilang apabila permainan menyimpan dunia itu nanti.",
+        "bulkAlsoRemove": "Buang juga pustaka yang hanya diperlukan oleh mod ini: {names}",
+        "bulkCheckingNeeds": "Menyemak kebergantungan…"
       },
       "catalog": {
         "requestsGroup": "Permintaan katalog anda",
@@ -6434,7 +6545,9 @@
         "game": "Semua pek mod mesti menggunakan versi Minecraft dan pemuat mod yang sama.",
         "loader": "Pilih pemuat mod: Fabric, Quilt, Forge atau NeoForge.",
         "banned": "Anda boleh melarang maksimum 50 mod daripada katalog.",
-        "server": "Ada masalah berlaku. Cuba lagi."
+        "server": "Ada masalah berlaku. Cuba lagi.",
+        "webhook": "Masukkan pautan webhook Discord yang sah (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord tidak menerima mesej ujian. Pastikan webhook belum dipadam."
       },
       "add": {
         "title": "Tambah pelayan",
@@ -6739,7 +6852,23 @@
           "joinArgs": "Pilihan pelancaran",
           "copy": "Salin: {what}",
           "copied": "Disalin"
-        }
+        },
+        "month": "Pemain sepanjang 30 hari",
+        "monthRange": "30 hari: {min, number} hingga {max, number}",
+        "monthEmpty": "Tiada pemain dalam 30 hari lalu",
+        "periodWeek": "7 hari",
+        "periodMonth": "30 hari",
+        "downSince": "Tidak respons sejak {since}",
+        "alertsTitle": "Makluman gangguan (Discord)",
+        "alertsHint": "Tampal webhook saluran Discord untuk menerima makluman jika pelayan tidak respons dalam 2 semakan setiap jam berturut-turut dan apabila pelayan kembali aktif.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "Simpan webhook",
+        "alertsTest": "Hantar ujian",
+        "alertsRemove": "Buang webhook",
+        "alertsSaved": "Webhook disimpan.",
+        "alertsTested": "Mesej ujian dihantar ke Discord.",
+        "alertsRemoved": "Webhook dibuang.",
+        "alertsActive": "Disambungkan: {masked}"
       },
       "build": {
         "title": "Pek Mod Pelayan",
@@ -7320,6 +7449,34 @@
         "listSwitch": "Senarai rakan",
         "acceptSwitch": "Terima permintaan rakan",
         "sameList": "Ini senarai yang sama seperti dalam Minecraft 26.2 dan lebih baharu. Membuka pelancar sahaja tidak akan membuatkan rakan melihat anda sebagai dalam talian."
+      },
+      "emotes": {
+        "open": "Emoji dan pelekat",
+        "stickersTab": "Fenek",
+        "emojiTab": "Emoji",
+        "recent": "Terkini",
+        "addReaction": "Tambah reaksi",
+        "quickReactions": "Reaksi pantas",
+        "moreReactions": "Lagi reaksi",
+        "stickerPreview": "Pelekat"
+      },
+      "actions": {
+        "muteRoom": "Senyapkan pemberitahuan",
+        "unmuteRoom": "Aktifkan pemberitahuan",
+        "mutePrompt": "Senyapkan bunyi dan pemberitahuan:",
+        "mute1h": "1 jam",
+        "mute8h": "8 jam",
+        "muteForever": "Sehingga diaktifkan semula",
+        "roomMuted": "Pemberitahuan disenyapkan",
+        "reply": "Balas",
+        "replyingTo": "Balas kepada {nick}",
+        "replyDeleted": "Mesej dipadam",
+        "edit": "Sunting",
+        "editing": "Menyunting mesej",
+        "edited": "disunting",
+        "save": "Simpan",
+        "delete": "Padam",
+        "confirmDelete": "Padam mesej ini untuk semua orang?"
       }
     },
     "voice": {
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "Pada macOS, sistem akan meminta anda memberikan kebenaran kepada Pelancar dalam tetapan Kebolehcapaian. Tanpanya, kekunci hanya berfungsi dalam tetingkap Pelancar.",
         "pushKeyNone": "Pilih kekunci dahulu. Selagi belum dipilih, mikrofon tidak akan dihidupkan.",
         "keyWindowOnly": "Sistem anda tidak membenarkan Pelancar mengesan tekanan kekunci dalam tetingkap lain, jadi kekunci hanya berfungsi di sini. Pada macOS, berikan kebenaran kepada Pelancar melalui Tetapan Sistem → Privasi & Keselamatan → Kebolehcapaian.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "Pelarasan kelantangan automatik",
+        "autoGainHint": "Menaikkan bunyi mikrofon yang perlahan secara beransur-ansur dan merendahkan jeritan tiba-tiba.",
+        "hotkeys": "Kekunci pintas",
+        "muteKey": "Matikan mikrofon",
+        "deafenKey": "Matikan bunyi",
+        "keyClear": "Kosongkan",
+        "hotkeysHint": "Tekan untuk menghidupkan atau mematikan semasa panggilan, walaupun ketika bermain. Permainan juga akan menerima tekanan kekunci itu."
       },
       "keys": {
         "left": "{key} (kiri)",
@@ -8425,7 +8589,8 @@
           "world": "Dunia",
           "mod": "Mod",
           "resourcePack": "Pek Sumber",
-          "skin": "Kekulit"
+          "skin": "Kekulit",
+          "shaderPack": "Shader"
         },
         "installPack": "Buka pek mod dalam katalog",
         "packNotInCatalog": "Pek mod ini tiada dalam katalog. Pelancar hanya boleh memasang pek mod daripada katalog.",
@@ -8442,7 +8607,39 @@
         "notOpened": "Pelancar tidak boleh membuka fail jenis ini.",
         "noSpace": "Ruang pada telefon tidak mencukupi untuk fail ini.",
         "tooLarge": "Fail ini terlalu besar untuk pelancar.",
-        "unreadable": "Gagal membaca fail."
+        "unreadable": "Gagal membaca fail.",
+        "addShaderPack": "Tambah shader"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "Folder permainan",
+          "mods": "Folder mod",
+          "saves": "Folder dunia",
+          "resourcepacks": "Folder pek sumber",
+          "shaderpacks": "Folder shader",
+          "logs": "Folder log",
+          "screenshots": "Folder tangkap layar",
+          "config": "Folder tetapan",
+          "crashReports": "Folder laporan ranap"
+        },
+        "intro": "Perisian tegar telefon tidak membenarkan pengurus fail sistem dibuka terus. Anda boleh membuka folder ini sendiri melalui Fail atau ZArchiver — pelancar sudah disambungkan ke storan sistem Android.",
+        "pathLabel": "Laluan dalam pengurus fail",
+        "filesApp": "Fail",
+        "appName": "Fenek Launcher",
+        "step1": "Buka aplikasi Fail (atau ZArchiver).",
+        "step2": "Pilih Fenek Launcher dalam menu sisi.",
+        "step3Root": "Buka folder {target}.",
+        "step3Sub": "Buka {target} → {subpath}.",
+        "addMod": "Tambah fail .jar dari telefon",
+        "addingMod": "Menambah…",
+        "pickModTitle": "Pilih mod (.jar)",
+        "modAdded": "Ditambah sebagai {name}.",
+        "retry": "Cuba lagi",
+        "retryFull": "Cuba buka lagi",
+        "retrying": "Membuka…",
+        "copyPath": "Salin laluan",
+        "copied": "Disalin",
+        "close": "Tutup"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "Konsol Pelancar",
         "filterZip": "Arkib ZIP",
         "filterModrinthPack": "Pek Mod Modrinth",
-        "filterCurseforgePack": "Pek Mod CurseForge"
+        "filterCurseforgePack": "Pek Mod CurseForge",
+        "filterImportArchive": "Pek Mod dan arkib ZIP"
       },
       "phoneEditor": {
         "done": "Selesai",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "Memadam folder data lama",
     "Couldn’t save details of an interrupted operation.": "Butiran operasi yang terganggu tidak dapat disimpan.",
     "Couldn’t download {what} (HTTP {status}).": "Gagal memuat turun {what} (HTTP {status}).",
-    "Drag in just one folder or one zip.": "Seret masuk satu folder atau satu zip.",
     "The map stopped drawing.": "Proses melukis peta terhenti.",
     "Duplicating stopped.": "Proses membuat salinan dihentikan.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Setiap parameter JVM mesti bermula dengan \"-\", dan nilainya ditulis selepas \"=\": {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "Senarai fail pemindahan tidak sepadan dengan yang dinyatakan oleh bilik.",
     "The world handoff size does not match its files.": "Saiz pemindahan dunia tidak sepadan dengan saiz failnya.",
     "The world handoff was cancelled.": "Pemindahan dunia dibatalkan.",
-    "This world handoff uses an unsupported format.": "Pemindahan dunia ini menggunakan format yang tidak disokong."
+    "This world handoff uses an unsupported format.": "Pemindahan dunia ini menggunakan format yang tidak disokong.",
+    "This file isn’t a Minecraft mod (.jar).": "Fail ini bukan mod Minecraft (.jar).",
+    "Drag in just one folder, zip or .mrpack.": "Seret satu folder, fail zip atau fail .mrpack sahaja.",
+    "Too many files selected.": "Terlalu banyak fail dipilih."
   }
 }

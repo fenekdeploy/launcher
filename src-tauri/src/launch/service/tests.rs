@@ -170,6 +170,7 @@ fn sandbox_off(f: &Fixture, instance: InstanceId) {
                 sandbox: Some(false),
                 offline: None,
                 zink: None,
+                phone_renderer: None,
                 retina: None,
                 phone_resolution: None,
             },

@@ -17,6 +17,9 @@
     <!-- Calls with friends (voice/VoicePlugin.kt): Android asks the player right
          before the first call or microphone check, never at install or start. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Voice communication mode and speakerphone/headset routing during calls
+         (voice/VoicePlugin.kt). Granted at install, no prompt. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <!-- Launcher updates (stage 8, update/UpdatePlugin.kt): the checked APK goes to
          Android's installer, which asks the player each time; the first time Android also
          asks the player to allow installs from the launcher. -->
@@ -39,6 +42,13 @@
         <package android:name="org.angelauramc.amethyst.debug" />
         <package android:name="com.movtery.zalithlauncher.v2" />
         <package android:name="com.tungsten.fcl" />
+        <!-- System Files / DocumentsUI apps for opening exposed game folders via SAF. -->
+        <package android:name="com.google.android.documentsui" />
+        <package android:name="com.android.documentsui" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="vnd.android.document/directory" />
+        </intent>
     </queries>
 
     <!-- Cleartext stays off except for the certificate authorities' signed revocation
@@ -195,6 +205,21 @@
           <meta-data
             android:name="android.support.FILE_PROVIDER_PATHS"
             android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- Exposes only each installation's game/ folder and each local world's
+             server/world/ folder to Android's system Files app and SAF file managers.
+             Protected by MANAGE_DOCUMENTS; accounts, settings and internal files are
+             never exposed (files/LauncherDocumentsProvider.kt). -->
+        <provider
+          android:name=".files.LauncherDocumentsProvider"
+          android:authorities="${applicationId}.documents"
+          android:exported="true"
+          android:grantUriPermissions="true"
+          android:permission="android.permission.MANAGE_DOCUMENTS">
+          <intent-filter>
+            <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+          </intent-filter>
         </provider>
     </application>
 </manifest>

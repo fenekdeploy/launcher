@@ -591,7 +591,9 @@
           "friends": "Teman dan obrolan sedang bermasalah. Gangguan ada di pihak kami",
           "worlds": "Dunia bersama teman sedang bermasalah. Gangguan ada di pihak kami",
           "mods": "Katalog Mod sedang bermasalah. Gangguan ada di pihak kami",
-          "skins": "Rupa sedang bermasalah. Gangguan ada di pihak kami"
+          "skins": "Rupa sedang bermasalah. Gangguan ada di pihak kami",
+          "oauth": "Login Akun Fenek sedang bermasalah. Masalahnya ada di pihak kami, bukan di kamu",
+          "updates": "Pembaruan Launcher dan server unduhan cadangan sedang bermasalah. Masalahnya ada di pihak kami, bukan di kamu"
         },
         "meaning": {
           "microsoft": "Untuk sementara, kamu tidak bisa login atau mengganti Rupa.",
@@ -600,7 +602,9 @@
           "friends": "Fitur Launcher lainnya tetap berfungsi.",
           "worlds": "Mode pemain tunggal tetap bisa dimainkan.",
           "mods": "Mod yang sudah dipasang tetap berfungsi.",
-          "skins": "Game tetap bisa dimainkan; Rupa akan muncul nanti."
+          "skins": "Game tetap bisa dimainkan; Rupa akan muncul nanti.",
+          "oauth": "Untuk sementara, kamu tidak bisa login ke Akun Fenek. Game yang sudah dipasang tetap bisa dijalankan.",
+          "updates": "Pembaruan dan unduhan dari server cadangan untuk sementara tidak tersedia. Game yang sudah dipasang tetap bisa dimainkan."
         },
         "name": {
           "microsoft": "Login Microsoft",
@@ -609,7 +613,9 @@
           "friends": "Teman dan obrolan",
           "worlds": "Dunia bersama teman",
           "mods": "Katalog Mod",
-          "skins": "Rupa"
+          "skins": "Rupa",
+          "oauth": "Akun Fenek",
+          "updates": "Pembaruan dan server cadangan"
         },
         "severalTitle": "Beberapa layanan sedang bermasalah",
         "severalLine": "Bukan karena kamu: server kami juga mendeteksi gangguan ini.",
@@ -1779,7 +1785,17 @@
             "bad": "Ini bukan Rupa. Gunakan gambar persegi dengan lebar 64, 128, atau 256 piksel, atau deretan maksimal 32 bingkai berukuran tersebut."
           },
           "zoom": "Zoom",
-          "more": "Lainnya"
+          "more": "Lainnya",
+          "paint": "Yang diwarnai",
+          "glow": {
+            "title": "Pendar",
+            "level": "Kecerahan",
+            "levelN": "Kecerahan {n}",
+            "hint": "Piksel yang berpendar terlihat dalam gelap, seperti mata laba-laba. Pensil mengatur kecerahan pendar piksel dari 1 sampai 15, sedangkan penghapus mematikan pendarnya. Warna piksel tetap sama. Pendar terlihat oleh pemain yang memakai Mod Launcher. Karakter di sini menampilkan rupa kamu pada malam hari.",
+            "count": "{n, plural, other {# piksel berpendar}}",
+            "none": "Belum ada yang berpendar.",
+            "clear": "Matikan semua"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "menunggu dikirim",
           "hereOnly": "hanya di perangkat ini",
           "copy": "salinan dari {device}",
-          "copyElsewhere": "salinan dari perangkat lain"
+          "copyElsewhere": "salinan dari perangkat lain",
+          "open": "terbuka di {device}",
+          "openElsewhere": "terbuka di perangkat lain",
+          "openNotice": "Salah satu Dunia ini sedang terbuka di perangkat lain. Kalau kamu juga memainkannya di sini, kedua salinannya akan disimpan."
         },
         "syncOff": "{name} hanya disimpan di perangkat ini. Salinannya di cloud tetap ada.",
         "syncOn": "{name} disinkronkan lagi."
@@ -2552,7 +2571,14 @@
         "resourcepacks": "Folder Paket Sumber",
         "shaderpacks": "Folder Shader",
         "logs": "Folder Log"
-      }
+      },
+      "phoneRenderer": "Perender OpenGL",
+      "phoneRendererAuto": "Otomatis",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "Otomatis memilih MobileGlues untuk 1.17+ dan GL4ES untuk Modpack versi 1.16 ke bawah. Ubah hanya jika tampilan game atau Mod bermasalah.",
+      "phoneRendererWarnGl4es": "GL4ES hanya mendukung OpenGL 2.1 — Minecraft 1.17+ biasanya perlu MobileGlues (atau Otomatis).",
+      "phoneRendererWarnMobileglues": "MobileGlues tidak mendukung fungsi tetap OpenGL 2.1 — layar Minecraft 1.16 ke bawah bisa kosong. Gunakan GL4ES (atau Otomatis)."
     },
     "memory": {
       "recommended": "Disarankan: {mib, number, ::group-off} MiB untuk {reason}.",
@@ -2971,6 +2997,21 @@
         "title": "Mod tidak kompatibel dengan Android",
         "cause": "{modId, select, none {Sebuah Mod} other {Mod {modId}}} mencoba memuat pustaka Linux untuk PC ({module}, membutuhkan {library}) yang tidak tersedia di Android.",
         "fix": "Nonaktifkan atau hapus Mod ini — hanya pembuatnya yang bisa menambahkan dukungan Android."
+      },
+      "phoneModAlign": {
+        "title": "Mod tidak kompatibel dengan perangkat Android 16 KB",
+        "cause": "{modId, select, none {Salah satu Mod} other {Mod {modId}}} menyertakan pustaka ({module}) dengan penyelarasan 4 KB, yang tidak bisa dimuat oleh perangkat Android 15+ dengan ukuran halaman memori 16 KB.",
+        "fix": "Nonaktifkan atau hapus Mod ini, atau cari versi lebih baru yang mendukung Android 15+."
+      },
+      "macModArch": {
+        "title": "Mod dibuat untuk prosesor Mac lain",
+        "cause": "{modId, select, none {Sebuah Mod} other {Mod {modId}}} mencoba memuat pustaka ({module}) untuk arsitektur {have}, tetapi Mac ini memerlukan {need}.",
+        "fix": "Nonaktifkan Mod ini, atau cari versi yang dibuat untuk prosesor Mac kamu."
+      },
+      "platformModNative": {
+        "title": "Pustaka native Mod tidak cocok dengan sistem ini",
+        "cause": "{modId, select, none {Sebuah Mod} other {Mod {modId}}} mencoba memuat pustaka native ({module}) yang tidak cocok dengan sistem operasi atau prosesor kamu.",
+        "fix": "Nonaktifkan atau hapus Mod ini, atau pilih versi lain yang cocok dengan sistem kamu."
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux di komputer"
+          "linux": "Linux di komputer",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "Versi ini hanya memiliki pustaka untuk komputer, jadi tidak bisa dijalankan di ponsel ini.",
         "graphicsPhone": "{pc}, di ponsel {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "perender Vulkan",
           "desktop_gui": "jendela desktop"
-        }
+        },
+        "platformFact": "Sistem",
+        "otherPlatform": "Sistem lain",
+        "otherPlatformFact": "Mungkin tidak bisa dijalankan di sini: hanya menyertakan pustaka native untuk {platforms}.",
+        "otherPlatformHere": "Versi ini hanya menyertakan pustaka native untuk {platforms} dan mungkin tidak bisa dijalankan di komputer ini. Kamu tetap bisa mencoba memasangnya atau memilih versi lain.",
+        "osIncompatible": "Bukan untuk sistem ini",
+        "osIncompatibleFact": "Ditandai tidak kompatibel dengan sistem operasi kamu.",
+        "osIncompatibleHere": "Mod ini ditandai tidak kompatibel dengan sistem operasi kamu dan mungkin tidak bisa dijalankan di sini."
       },
       "add": {
         "title": "Tambah {title} ke {name}",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} hanya memiliki pustaka untuk {platforms}, jadi Mod ini tidak bisa dijalankan di ponsel."
+        "pcOnly": "{title} hanya memiliki pustaka untuk {platforms}, jadi Mod ini tidak bisa dijalankan di ponsel.",
+        "otherPlatform": "{title} hanya memiliki pustaka native untuk {platforms}, jadi Mod ini mungkin tidak bisa dijalankan di komputer ini."
       },
       "launchCheck": {
         "title": "Game mungkin tidak bisa dimulai",
@@ -4690,17 +4749,17 @@
         "stepChoose": "Pilih",
         "stepReview": "Periksa",
         "stepCopy": "Salin",
-        "dropHere": "Seret folder atau zip ke sini",
+        "dropHere": "Seret folder, zip, atau .mrpack ke sini",
         "dropOr": "atau",
         "dropRelease": "Lepaskan untuk melihat isinya",
-        "dropOne": "Gunakan satu folder atau satu zip saja",
+        "dropOne": "Gunakan satu folder, zip, atau .mrpack saja",
         "fits": "Mendukung:",
         "gameFolder": "Folder game/mods",
         "fitsMore": "{count} lainnya",
         "untouched": "File asli tidak diubah. Semuanya disalin ke Instalasi baru.",
-        "pickZip": "Pilih zip…",
+        "pickZip": "Pilih zip atau .mrpack…",
         "pickFolder": "Pilih folder…",
-        "pickZipTitle": "Pilih Instalasi hasil ekspor (zip)",
+        "pickZipTitle": "Pilih Instalasi hasil ekspor (zip atau .mrpack)",
         "pickFolderTitle": "Pilih folder Instalasi atau folder Mod",
         "reading": "Memeriksa isinya…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "Folder game Badlion Client",
           "zalith": "Modpack Zalith Launcher",
           "fcl": "Modpack Fold Craft Launcher",
-          "folder": "Folder Mod"
+          "folder": "Folder Mod",
+          "mrpack": "Modpack Modrinth (.mrpack)"
         },
         "mods": "{count, plural, other {# Mod}}",
         "files": "{count, plural, other {# file}}",
@@ -4831,7 +4891,8 @@
           "free": "Perlu {need}, tersedia {free} di ponsel",
           "short": "Ruang tidak cukup untuk semua Modpack. Hanya Modpack yang muat yang dicentang.",
           "zone": "Pilih folder atau zip"
-        }
+        },
+        "downloading": "Mengunduh Mod"
       },
       "pack": {
         "install": "Pasang",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "Paling lancar",
         "publishGraphicsHint": "Pemain bisa mengubahnya. Jika Vulkan tidak berfungsi, Launcher akan memakai OpenGL.",
         "packGraphics": "Grafis: {pc}",
-        "packGraphicsPhone": "Grafis: {pc}, di ponsel {phone}"
+        "packGraphicsPhone": "Grafis: {pc}, di ponsel {phone}",
+        "dropHint": "Lepaskan untuk menambahkan Mod, Paket Sumber, atau Shader",
+        "dropAdded": "{count, plural, other {{count} file ditambahkan: {names}}}",
+        "dropWrongLoader": "{count, plural, other {Ditambahkan, tetapi dibuat untuk Mod Loader lain: {names}}}",
+        "dropBlocked": "{count, plural, other {Diblokir oleh katalog karena berbahaya: {names}}}",
+        "dropUnsupported": "{count, plural, other {File yang tidak didukung dilewati: {names}}}",
+        "searchLabel": "Cari file terpasang",
+        "searchPlaceholder": "Cari nama atau file…",
+        "searchClear": "Hapus pencarian",
+        "filterLabel": "Filter",
+        "filterAll": "Semua ({count})",
+        "filterGroupStatus": "Status",
+        "filterGroupFolder": "Bagian",
+        "filterEnabled": "Aktif ({count})",
+        "filterDisabled": "Nonaktif ({count})",
+        "filterUpdates": "Ada pembaruan ({count})",
+        "filterPinned": "Disematkan ({count})",
+        "filterUnused": "Tidak diperlukan lagi ({count})",
+        "filterByHand": "Ditambahkan manual ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "Urutkan",
+        "sortDefault": "Urutan bawaan",
+        "sortName": "Nama (A–Z)",
+        "sortSize": "Ukuran",
+        "sortDisabledFirst": "Nonaktif di awal",
+        "sortUpdatesFirst": "Ada pembaruan di awal",
+        "moreActions": "Tindakan lain untuk file terpasang",
+        "bulkMoreActions": "Tindakan massal lainnya",
+        "shownCount": "Menampilkan {shown} dari {total}",
+        "resetFilters": "Reset filter",
+        "nothingMatches": "Tidak ada yang cocok dengan filter ini.",
+        "selectMode": "Pilih",
+        "selectDone": "Selesai",
+        "selectItem": "Pilih {name}",
+        "selectAllInFolder": "Pilih semua ({count})",
+        "clearFolderSelection": "Batal pilih semua",
+        "bulkRegion": "Tindakan massal",
+        "selectedCount": "Dipilih: {count}",
+        "clearSelection": "Batal pilih",
+        "bulkEnable": "Aktifkan",
+        "bulkDisable": "Nonaktifkan",
+        "bulkRemove": "Hapus",
+        "bulkPin": "Sematkan pilihan",
+        "bulkUnpin": "Lepas sematan pilihan",
+        "bulkSaveFavs": "Simpan pilihan ke folder",
+        "bulkConfirmRemove": "Hapus ({count})",
+        "bulkRemoveQuestion": "{count, plural, other {Hapus # file yang dipilih dari Instalasi? Satu Cadangan untuk semua Duniamu akan dibuat lebih dulu.}}",
+        "bulkNeededBy": "Mod aktif lainnya membutuhkan beberapa Mod ini: {names}. Mod yang membutuhkan tidak bisa berjalan tanpa Mod tersebut.",
+        "bulkInWorlds": "Blok dari Mod ini ada di Dunia: {worlds}. Tanpa Mod tersebut, bloknya akan hilang saat game menyimpan Dunia lagi.",
+        "bulkAlsoRemove": "Hapus juga pustaka yang hanya dibutuhkan Mod ini: {names}",
+        "bulkCheckingNeeds": "Memeriksa dependensi…"
       },
       "catalog": {
         "requestsGroup": "Permintaanmu ke katalog",
@@ -6434,7 +6545,9 @@
         "game": "Semua Modpack harus menggunakan versi Minecraft dan Mod Loader yang sama.",
         "loader": "Pilih Mod Loader: Fabric, Quilt, Forge, atau NeoForge.",
         "banned": "Kamu bisa melarang maksimal 50 Mod dari katalog.",
-        "server": "Terjadi kesalahan. Coba lagi."
+        "server": "Terjadi kesalahan. Coba lagi.",
+        "webhook": "Masukkan tautan webhook Discord yang valid (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord menolak pesan uji coba. Pastikan webhook belum dihapus."
       },
       "add": {
         "title": "Tambah Server",
@@ -6739,7 +6852,23 @@
           "joinArgs": "Opsi Peluncuran",
           "copy": "Salin: {what}",
           "copied": "Disalin"
-        }
+        },
+        "month": "Pemain Selama 30 Hari",
+        "monthRange": "30 hari: {min, number} hingga {max, number}",
+        "monthEmpty": "Tidak ada pemain dalam 30 hari terakhir",
+        "periodWeek": "7 Hari",
+        "periodMonth": "30 Hari",
+        "downSince": "Tidak merespons sejak {since}",
+        "alertsTitle": "Notifikasi Gangguan (Discord)",
+        "alertsHint": "Tempel webhook kanal Discord untuk mendapat notifikasi saat server tidak merespons 2 pemeriksaan per jam berturut-turut dan saat kembali aktif.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "Simpan Webhook",
+        "alertsTest": "Kirim Tes",
+        "alertsRemove": "Hapus Webhook",
+        "alertsSaved": "Webhook tersimpan.",
+        "alertsTested": "Pesan tes dikirim ke Discord.",
+        "alertsRemoved": "Webhook dihapus.",
+        "alertsActive": "Terhubung: {masked}"
       },
       "build": {
         "title": "Modpack Server",
@@ -7320,6 +7449,34 @@
         "listSwitch": "Daftar teman",
         "acceptSwitch": "Terima permintaan pertemanan",
         "sameList": "Daftar ini sama dengan yang ada di Minecraft 26.2 dan yang lebih baru. Kamu tidak akan terlihat daring oleh teman hanya karena Launcher terbuka."
+      },
+      "emotes": {
+        "open": "Emoji dan stiker",
+        "stickersTab": "Fenek",
+        "emojiTab": "Emoji",
+        "recent": "Terbaru",
+        "addReaction": "Tambah reaksi",
+        "quickReactions": "Reaksi cepat",
+        "moreReactions": "Reaksi lainnya",
+        "stickerPreview": "Stiker"
+      },
+      "actions": {
+        "muteRoom": "Bisukan notifikasi",
+        "unmuteRoom": "Aktifkan notifikasi",
+        "mutePrompt": "Bisukan suara dan notifikasi:",
+        "mute1h": "1 jam",
+        "mute8h": "8 jam",
+        "muteForever": "Sampai diaktifkan lagi",
+        "roomMuted": "Notifikasi dibisukan",
+        "reply": "Balas",
+        "replyingTo": "Balas {nick}",
+        "replyDeleted": "Pesan dihapus",
+        "edit": "Edit",
+        "editing": "Mengedit pesan",
+        "edited": "diedit",
+        "save": "Simpan",
+        "delete": "Hapus",
+        "confirmDelete": "Hapus pesan ini untuk semua orang?"
       }
     },
     "voice": {
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "Di macOS, sistem akan meminta kamu memberi izin Aksesibilitas untuk Launcher. Tanpa izin ini, tombol hanya berfungsi di jendela Launcher.",
         "pushKeyNone": "Pilih tombol dulu. Mikrofon tidak akan menyala sebelum tombol dipilih.",
         "keyWindowOnly": "Sistem tidak mengizinkan Launcher mendeteksi penekanan tombol di jendela lain, jadi tombol hanya berfungsi di sini. Di macOS, beri izin untuk Launcher di Pengaturan Sistem → Privasi & Keamanan → Aksesibilitas.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "Volume otomatis",
+        "autoGainHint": "Perlahan memperkeras suara mikrofon yang pelan dan meredam teriakan mendadak.",
+        "hotkeys": "Pintasan",
+        "muteKey": "Matikan mikrofon",
+        "deafenKey": "Matikan suara",
+        "keyClear": "Hapus",
+        "hotkeysHint": "Tekan untuk menyalakan atau mematikan saat menelepon, bahkan saat bermain. Tombol yang kamu tekan juga tetap diterima oleh game."
       },
       "keys": {
         "left": "{key} (kiri)",
@@ -8425,7 +8589,8 @@
           "world": "Dunia",
           "mod": "Mod",
           "resourcePack": "Paket Sumber",
-          "skin": "Rupa"
+          "skin": "Rupa",
+          "shaderPack": "Shader"
         },
         "installPack": "Buka Modpack di katalog",
         "packNotInCatalog": "Modpack ini tidak ada di katalog. Launcher hanya bisa memasang Modpack dari katalog.",
@@ -8442,7 +8607,39 @@
         "notOpened": "Launcher tidak bisa membuka jenis file ini.",
         "noSpace": "Ruang di ponsel tidak cukup untuk file ini.",
         "tooLarge": "File terlalu besar untuk Launcher.",
-        "unreadable": "Tidak bisa membaca file."
+        "unreadable": "Tidak bisa membaca file.",
+        "addShaderPack": "Tambah Shader"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "Folder game",
+          "mods": "Folder Mod",
+          "saves": "Folder Dunia",
+          "resourcepacks": "Folder Paket Sumber",
+          "shaderpacks": "Folder Shader",
+          "logs": "Folder log",
+          "screenshots": "Folder Tangkapan Layar",
+          "config": "Folder pengaturan",
+          "crashReports": "Folder laporan crash"
+        },
+        "intro": "Firmware ponselmu tidak mengizinkan pengelola file sistem dibuka langsung. Kamu bisa membuka folder ini sendiri lewat File atau ZArchiver — Launcher sudah terhubung ke penyimpanan sistem Android.",
+        "pathLabel": "Lokasi di pengelola file",
+        "filesApp": "File",
+        "appName": "Fenek Launcher",
+        "step1": "Buka aplikasi File (atau ZArchiver).",
+        "step2": "Di menu samping, pilih Fenek Launcher.",
+        "step3Root": "Buka folder {target}.",
+        "step3Sub": "Buka {target} → {subpath}.",
+        "addMod": "Tambah file .jar dari ponsel",
+        "addingMod": "Menambahkan…",
+        "pickModTitle": "Pilih Mod (.jar)",
+        "modAdded": "Ditambahkan sebagai {name}.",
+        "retry": "Coba lagi",
+        "retryFull": "Coba buka lagi",
+        "retrying": "Membuka…",
+        "copyPath": "Salin lokasi",
+        "copied": "Disalin",
+        "close": "Tutup"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "Konsol Launcher",
         "filterZip": "Arsip ZIP",
         "filterModrinthPack": "Modpack Modrinth",
-        "filterCurseforgePack": "Modpack CurseForge"
+        "filterCurseforgePack": "Modpack CurseForge",
+        "filterImportArchive": "Modpack dan arsip ZIP"
       },
       "phoneEditor": {
         "done": "Selesai",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "Menghapus folder data lama",
     "Couldn’t save details of an interrupted operation.": "Detail operasi yang terhenti tidak dapat disimpan.",
     "Couldn’t download {what} (HTTP {status}).": "Gagal mengunduh {what} (HTTP {status}).",
-    "Drag in just one folder or one zip.": "Seret satu folder atau satu zip ke sini.",
     "The map stopped drawing.": "Penggambaran peta terhenti.",
     "Duplicating stopped.": "Penggandaan dihentikan.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Setiap opsi JVM harus diawali dengan \"-\", dan nilainya ditulis setelah \"=\": {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "Daftar file transfer Dunia tidak sesuai dengan yang dijanjikan Ruang.",
     "The world handoff size does not match its files.": "Ukuran transfer Dunia tidak sesuai dengan ukuran file di dalamnya.",
     "The world handoff was cancelled.": "Transfer Dunia dibatalkan.",
-    "This world handoff uses an unsupported format.": "Transfer Dunia ini menggunakan format yang tidak didukung."
+    "This world handoff uses an unsupported format.": "Transfer Dunia ini menggunakan format yang tidak didukung.",
+    "This file isn’t a Minecraft mod (.jar).": "File ini bukan Mod Minecraft (.jar).",
+    "Drag in just one folder, zip or .mrpack.": "Seret satu folder, zip, atau .mrpack saja.",
+    "Too many files selected.": "Terlalu banyak file yang dipilih."
   }
 }

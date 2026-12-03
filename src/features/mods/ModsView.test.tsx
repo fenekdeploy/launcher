@@ -248,7 +248,12 @@ function setup(
       case 'mods_install':
         return 1;
       case 'mods_needed_by':
+      case 'mods_needed_by_many':
         return { neededBy: [], unused: [] };
+      case 'mods_set_enabled_many':
+      case 'mods_pin_many':
+      case 'mods_remove_many':
+        return 1;
       case 'mods_content':
         return content;
       case 'mods_updates':
@@ -284,6 +289,11 @@ function setup(
 /** Presses an entry of the catalog's ⋯ menu. */
 async function fromCatalogMenu(name: string) {
   fireEvent.click(await screen.findByRole('button', { name: 'More' }));
+  fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name }));
+}
+
+async function fromContentMenu(name: string) {
+  fireEvent.click(await screen.findByRole('button', { name: 'More actions for installed files' }));
   fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name }));
 }
 
@@ -1183,7 +1193,11 @@ describe('ModsView', () => {
       expect(button).toBeDisabled();
     }
     expect(screen.getByRole('button', { name: 'Check for updates' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Save as a modpack' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Select' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'More actions for installed files' }));
+    expect(
+      within(screen.getByRole('menu')).queryByRole('menuitem', { name: 'Save as a modpack' }),
+    ).toBeNull();
   });
 
   it('gives the focus to Check for updates once a harmful file it removed is gone', async () => {
@@ -1416,7 +1430,7 @@ describe('ModsView', () => {
       },
       'installed',
     );
-    fireEvent.click(await screen.findByRole('button', { name: 'Publish to the catalog' }));
+    await fromContentMenu('Publish to the catalog');
     const dialog = await screen.findByRole('dialog', { name: 'Publish a modpack to the catalog' });
     expect(await within(dialog).findByText(/These files aren’t in the catalog/)).toBeVisible();
     expect(within(dialog).getByText('mods/mine.jar')).toBeVisible();
@@ -1476,7 +1490,7 @@ describe('ModsView', () => {
       },
       'installed',
     );
-    fireEvent.click(await screen.findByRole('button', { name: 'Publish to the catalog' }));
+    await fromContentMenu('Publish to the catalog');
     const dialog = await screen.findByRole('dialog', { name: 'Publish a modpack to the catalog' });
     expect(await within(dialog).findByText(/Published as My pack: 2 versions/)).toBeVisible();
     expect(within(dialog).getByLabelText('Title')).toHaveValue('My pack');
@@ -1898,7 +1912,7 @@ describe('ModsView', () => {
         },
         'installed',
       );
-      fireEvent.click(await screen.findByRole('button', { name: 'Save as a modpack' }));
+      await fromContentMenu('Save as a modpack');
       const dialog = await screen.findByRole('dialog', { name: 'Save as a modpack' });
       expect(
         within(dialog).getByRole('radio', { name: 'Modrinth, Prism and others' }),
@@ -1930,7 +1944,7 @@ describe('ModsView', () => {
         },
         'installed',
       );
-      fireEvent.click(await screen.findByRole('button', { name: 'Save as a modpack' }));
+      await fromContentMenu('Save as a modpack');
       const dialog = await screen.findByRole('dialog', { name: 'Save as a modpack' });
       fireEvent.click(within(dialog).getByRole('radio', { name: 'CurseForge app' }));
       expect(within(dialog).getByText(/Your friend opens the file in CurseForge/)).toBeVisible();
@@ -4392,5 +4406,260 @@ describe('Favourites', () => {
         { op: 'add', folder: expect.any(String) as string, project: PROJECT },
       ]);
     });
+  });
+});
+
+describe('Installed content search, filters and bulk actions', () => {
+  const richContent: ContentView = {
+    items: [
+      {
+        path: 'mods/sodium.jar',
+        folder: 'mods',
+        name: 'sodium.jar',
+        world: null,
+        enabled: true,
+        size: 1024,
+        directory: false,
+        projectId: PROJECT,
+        versionId: VERSION,
+        title: 'Sodium',
+        versionNumber: '0.6.0',
+        icon: null,
+        dependency: false,
+        source: 'modrinth',
+        fromPack: false,
+        pinned: false,
+      },
+      {
+        path: 'mods/iris.jar',
+        folder: 'mods',
+        name: 'iris.jar',
+        world: null,
+        enabled: true,
+        size: 4096,
+        directory: false,
+        projectId: '00000000-0000-4000-8000-000000000009',
+        versionId: '00000000-0000-4000-8000-000000000019',
+        title: 'Iris Shaders',
+        versionNumber: '1.8.0',
+        icon: null,
+        dependency: false,
+        source: 'modrinth',
+        fromPack: false,
+        pinned: false,
+      },
+      {
+        path: 'mods/mine.jar.disabled',
+        folder: 'mods',
+        name: 'mine.jar',
+        world: null,
+        enabled: false,
+        size: 2048,
+        directory: false,
+        projectId: null,
+        versionId: null,
+        title: null,
+        versionNumber: null,
+        icon: null,
+        dependency: false,
+        source: null,
+        fromPack: false,
+        pinned: false,
+      },
+      {
+        path: 'saves/Ёжик/datapacks/terralith.zip',
+        folder: 'datapacks',
+        name: 'terralith.zip',
+        world: 'Ёжик',
+        enabled: true,
+        size: 8192,
+        directory: false,
+        projectId: null,
+        versionId: null,
+        title: 'Terralith',
+        versionNumber: '2.5',
+        icon: null,
+        dependency: false,
+        source: null,
+        fromPack: false,
+        pinned: false,
+      },
+    ],
+    worlds: ['Ёжик'],
+    pack: null,
+  };
+
+  it('searches with U+0451 folded to U+0435, filters by status and folder, sorts, and hides Pin on datapacks', async () => {
+    setup({ mods_content: () => richContent }, 'installed');
+    const mods = await screen.findByRole('region', { name: /^Mods \d/ });
+    const datapacks = await screen.findByRole('region', { name: /^Data packs \d/ });
+
+    // Datapacks cannot be pinned by the core, so the Pin button is hidden on datapack rows.
+    expect(within(mods).getAllByRole('button', { name: 'Pin version' })).toHaveLength(3);
+    expect(within(datapacks).queryByRole('button', { name: 'Pin version' })).toBeNull();
+    // Normal browse mode shows no selection checkboxes.
+    expect(screen.queryByRole('checkbox', { name: /^Select / })).toBeNull();
+
+    // Search folds U+0451 to U+0435 and matches world names too.
+    const search = screen.getByRole('searchbox', { name: 'Search installed files' });
+    fireEvent.change(search, { target: { value: 'ежик' } });
+    expect(screen.getByText('Showing 1 of 4')).toBeVisible();
+    expect(screen.getByText('Terralith')).toBeVisible();
+    expect(screen.queryByText('Sodium')).toBeNull();
+
+    // Clear search button restores all rows.
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect(screen.getByText('Sodium')).toBeVisible();
+
+    // Filter by status (Disabled).
+    const filterSelect = screen.getByRole('combobox', { name: 'Filter' });
+    fireEvent.change(filterSelect, { target: { value: 'disabled' } });
+    expect(screen.getByText('Showing 1 of 4')).toBeVisible();
+    expect(screen.getByText('mine.jar')).toBeVisible();
+    expect(screen.queryByText('Sodium')).toBeNull();
+
+    // Filter combined with unmatched query shows empty-filter state + Reset filters.
+    fireEvent.change(search, { target: { value: 'nonexistent-mod-xyz' } });
+    expect(screen.getByText('Nothing matches these filters.')).toBeVisible();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Reset filters' })[0] as HTMLElement);
+    expect(screen.getByText('Sodium')).toBeVisible();
+
+    // Sort by size puts Iris Shaders (4096) before mine.jar (2048) before Sodium (1024) in Mods.
+    const sortSelect = screen.getByRole('combobox', { name: 'Sort' });
+    fireEvent.change(sortSelect, { target: { value: 'size' } });
+    const modsAfterSort = screen.getByRole('region', { name: /^Mods \d/ });
+    const titles = within(modsAfterSort)
+      .getAllByRole('listitem')
+      .map((li) => li.textContent);
+    expect(titles[0]).toContain('Iris Shaders');
+    expect(titles[1]).toContain('mine.jar');
+    expect(titles[2]).toContain('Sodium');
+  });
+
+  it('supports Select mode, Shift-range selection, bulk toggle/pin/favs/remove with dependency checks', async () => {
+    const calls = setup(
+      {
+        mods_content: () => richContent,
+        mods_needed_by_many: (args) => {
+          const paths = args.paths as string[];
+          if (paths.includes('mods/sodium.jar') && !paths.includes('mods/iris.jar')) {
+            return { neededBy: ['Iris Shaders'], unused: [] };
+          }
+          return {
+            neededBy: [],
+            unused: [{ path: 'mods/fabric-api.jar', title: 'Fabric API' }],
+          };
+        },
+        mods_favs: () => ({ folders: [], notes: {}, shared: [], follows: [] }),
+      },
+      'installed',
+    );
+    await screen.findByRole('region', { name: /^Mods \d/ });
+
+    // Enter explicit Select mode: per-row switches disappear, rows become selectable.
+    fireEvent.click(screen.getByRole('button', { name: 'Select' }));
+    expect(screen.queryByRole('switch')).toBeNull();
+
+    // Shift+click range selection across Sodium (0) -> mine.jar (2) picks all 3 mods.
+    const modsRegion = screen.getByRole('region', { name: /^Mods \d/ });
+    const modChecks = within(modsRegion).getAllByRole('checkbox');
+    fireEvent.click(modChecks[0] as HTMLElement);
+    fireEvent.click(modChecks[2] as HTMLElement, { shiftKey: true });
+    const bulkBar = screen.getByRole('region', { name: 'Bulk actions' });
+    expect(within(bulkBar).getByText('Selected: 3')).toBeVisible();
+
+    const reqPayload = (call: { args: Record<string, unknown> } | undefined) =>
+      (call?.args.request as { payload: unknown } | undefined)?.payload;
+
+    // Bulk enable sends only the disabled path.
+    fireEvent.click(within(bulkBar).getByRole('button', { name: 'Turn on' }));
+    await waitFor(() => {
+      expect(named('mods_set_enabled_many', calls)).toHaveLength(1);
+    });
+    expect(reqPayload(named('mods_set_enabled_many', calls)[0])).toEqual({
+      instanceId: fabric.id,
+      paths: ['mods/mine.jar.disabled'],
+      enabled: true,
+    });
+    // Selection clears after successful action.
+    await waitFor(() => {
+      expect(screen.queryByRole('region', { name: 'Bulk actions' })).toBeNull();
+    });
+
+    // Select only Sodium and try bulk disable -> dependency warning opens inline Confirm.
+    fireEvent.click(within(modsRegion).getByRole('checkbox', { name: 'Select ⁨Sodium⁩' }));
+    const bar2 = screen.getByRole('region', { name: 'Bulk actions' });
+    fireEvent.click(within(bar2).getByRole('button', { name: 'Turn off' }));
+    expect(
+      await within(bar2).findByText(/Other enabled mods need some of them: ⁨Iris Shaders⁩/),
+    ).toBeVisible();
+    fireEvent.click(within(bar2).getByRole('button', { name: 'Turn off anyway' }));
+    await waitFor(() => {
+      expect(named('mods_set_enabled_many', calls)).toHaveLength(2);
+    });
+    expect(reqPayload(named('mods_set_enabled_many', calls)[1])).toEqual({
+      instanceId: fabric.id,
+      paths: ['mods/sodium.jar'],
+      enabled: false,
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole('region', { name: 'Bulk actions' })).toBeNull();
+    });
+
+    // Use Select all (3) in panel header -> bulk pin via More menu.
+    fireEvent.click(within(modsRegion).getByRole('button', { name: 'Select all (3)' }));
+    const bar3 = screen.getByRole('region', { name: 'Bulk actions' });
+    fireEvent.click(within(bar3).getByRole('button', { name: 'More bulk actions' }));
+    fireEvent.click(
+      within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Pin selected' }),
+    );
+    await waitFor(() => {
+      expect(named('mods_pin_many', calls)).toHaveLength(1);
+    });
+    expect(reqPayload(named('mods_pin_many', calls)[0])).toEqual({
+      instanceId: fabric.id,
+      paths: ['mods/sodium.jar', 'mods/iris.jar', 'mods/mine.jar.disabled'],
+      pinned: true,
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole('region', { name: 'Bulk actions' })).toBeNull();
+    });
+
+    // Select Sodium + Iris -> open Save selected to a folder, then bulk Remove with unused library checkbox.
+    fireEvent.click(within(modsRegion).getByRole('checkbox', { name: 'Select ⁨Sodium⁩' }));
+    fireEvent.click(within(modsRegion).getByRole('checkbox', { name: 'Select ⁨Iris Shaders⁩' }));
+    const bar4 = screen.getByRole('region', { name: 'Bulk actions' });
+    fireEvent.click(within(bar4).getByRole('button', { name: 'More bulk actions' }));
+    fireEvent.click(
+      within(screen.getByRole('menu')).getByRole('menuitem', {
+        name: 'Save selected to a folder',
+      }),
+    );
+    const saveDialog = await screen.findByRole('dialog');
+    expect(within(saveDialog).getByText(/2 projects from the catalog/)).toBeVisible();
+    fireEvent.click(within(saveDialog).getByRole('button', { name: 'Cancel' }));
+
+    fireEvent.click(within(bar4).getByRole('button', { name: 'Remove' }));
+    expect(
+      await within(bar4).findByText(/Remove 2 selected files from the installation/),
+    ).toBeVisible();
+    expect(
+      within(bar4).getByRole('checkbox', {
+        name: /Also remove libraries only these mods needed: ⁨Fabric API⁩/,
+      }),
+    ).toBeChecked();
+    fireEvent.click(within(bar4).getByRole('button', { name: 'Remove (2)' }));
+    await waitFor(() => {
+      expect(named('mods_remove_many', calls)).toHaveLength(1);
+    });
+    expect(reqPayload(named('mods_remove_many', calls)[0])).toEqual({
+      instanceId: fabric.id,
+      paths: ['mods/sodium.jar', 'mods/iris.jar', 'mods/fabric-api.jar'],
+      withoutCopy: false,
+    });
+
+    // Exit Select mode via Done button.
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getAllByRole('switch').length).toBeGreaterThan(0);
   });
 });

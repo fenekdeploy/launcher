@@ -1307,6 +1307,8 @@ fn outages_keep_known_ids_and_times_only() {
         "services": [
             {"id": "microsoft", "state": "down", "since": now - 600},
             {"id": "microsoft", "state": "down", "since": now - 60},
+            {"id": "oauth", "state": "down", "since": now - 300},
+            {"id": "updates", "state": "down", "since": now - 180},
             {"id": "files", "state": "up", "since": now - 600},
             {"id": "<script>", "state": "down", "since": now - 600},
             {"id": "skins", "state": "down", "since": now + 10 * 86_400},
@@ -1316,10 +1318,12 @@ fn outages_keep_known_ids_and_times_only() {
         ]
     });
     let list = outages(&value, now).unwrap();
-    assert_eq!(list.len(), 2);
+    assert_eq!(list.len(), 4);
     assert_eq!(list[0].service, "microsoft");
     assert_eq!(list[0].since, "2027-01-15T07:50:00Z");
-    assert_eq!(list[1].service, "worlds");
+    assert_eq!(list[1].service, "oauth");
+    assert_eq!(list[2].service, "updates");
+    assert_eq!(list[3].service, "worlds");
     assert_eq!(outages(&json!({"services": []}), now), Some(Vec::new()));
     for junk in [
         json!(null),
@@ -1333,7 +1337,7 @@ fn outages_keep_known_ids_and_times_only() {
         .map(|_| json!({"id": "files", "state": "down", "since": now}))
         .collect();
     assert_eq!(outages(&json!({ "services": many }), now), None);
-    assert_eq!(STATUS_SERVICES.len(), 7);
+    assert_eq!(STATUS_SERVICES.len(), 9);
 }
 
 #[test]

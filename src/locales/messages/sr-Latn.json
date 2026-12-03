@@ -591,7 +591,9 @@
           "friends": "Prijatelji i ćaskanje ne rade. Do nas je, ne do tebe",
           "worlds": "Svetovi sa prijateljima ne rade. Do nas je, ne do tebe",
           "mods": "Katalog modova ne radi. Do nas je, ne do tebe",
-          "skins": "Izgledi ne rade. Do nas je, ne do tebe"
+          "skins": "Izgledi ne rade. Do nas je, ne do tebe",
+          "oauth": "Prijava na Fenek nalog ne radi. Do nas je, ne do vas",
+          "updates": "Ažuriranja launchera i rezervni server za preuzimanje ne rade. Do nas je, ne do vas"
         },
         "meaning": {
           "microsoft": "Trenutno ne možeš da se prijaviš ni da promeniš izgled.",
@@ -600,7 +602,9 @@
           "friends": "Sve ostalo u Launcheru i dalje radi.",
           "worlds": "Igra za jednog igrača i dalje radi.",
           "mods": "Instalirani modovi i dalje rade.",
-          "skins": "Igra radi, a izgledi će se pojaviti kasnije."
+          "skins": "Igra radi, a izgledi će se pojaviti kasnije.",
+          "oauth": "Trenutno ne možete da se prijavite na Fenek nalog. Instalirane igre se i dalje pokreću.",
+          "updates": "Ažuriranja i preuzimanje sa rezervnog servera trenutno nisu dostupni. Instalirane igre i dalje rade."
         },
         "name": {
           "microsoft": "Microsoft prijava",
@@ -609,7 +613,9 @@
           "friends": "Prijatelji i ćaskanje",
           "worlds": "Svetovi sa prijateljima",
           "mods": "Katalog modova",
-          "skins": "Izgledi"
+          "skins": "Izgledi",
+          "oauth": "Fenek nalog",
+          "updates": "Ažuriranja i rezervni server"
         },
         "severalTitle": "Više usluga trenutno ne radi",
         "severalLine": "Nije do tebe: i naš server vidi isti problem.",
@@ -1779,7 +1785,17 @@
             "bad": "Ovo nije izgled. Potrebna je kvadratna slika širine 64, 128 ili 256 piksela ili traka sa najviše 32 takva kadra."
           },
           "zoom": "Zum",
-          "more": "Još"
+          "more": "Još",
+          "paint": "Šta bojiš",
+          "glow": {
+            "title": "Sjaj",
+            "level": "Jačina sjaja",
+            "levelN": "Jačina sjaja {n}",
+            "hint": "Pikseli koji svetle vide se u mraku, kao paukove oči. Olovkom podešavaš koliko jako piksel svetli, od 1 do 15, a gumicom gasiš njegov sjaj. Boja piksela ostaje ista. Sjaj vide igrači koji imaju mod Launchera, a lik ovde pokazuje kako tvoj izgled izgleda noću.",
+            "count": "{n, plural, one {# piksel svetli} few {# piksela svetle} other {# piksela svetli}}",
+            "none": "Još ništa ne svetli.",
+            "clear": "Ugasi sve"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "čeka na slanje",
           "hereOnly": "samo na ovom uređaju",
           "copy": "kopija sa uređaja {device}",
-          "copyElsewhere": "kopija sa drugog uređaja"
+          "copyElsewhere": "kopija sa drugog uređaja",
+          "open": "otvoren na {device}",
+          "openElsewhere": "otvoren na drugom uređaju",
+          "openNotice": "Jedan od ovih svetova je trenutno otvoren na drugom uređaju. Ako ga otvoriš i ovde, obe kopije će biti sačuvane."
         },
         "syncOff": "„{name}“ ostaje samo na ovom uređaju. Kopija u oblaku ostaje tamo.",
         "syncOn": "„{name}“ se ponovo sinhronizuje."
@@ -2552,7 +2571,14 @@
         "resourcepacks": "Fascikla paketa resursa",
         "shaderpacks": "Fascikla šejdera",
         "logs": "Fascikla evidencija"
-      }
+      },
+      "phoneRenderer": "OpenGL renderer",
+      "phoneRendererAuto": "Auto",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "Automatski bira MobileGlues za 1.17+ i GL4ES za 1.16 i starije modpakove. Promenite ovo samo ako igra ili mod ima greške u prikazu.",
+      "phoneRendererWarnGl4es": "GL4ES podržava samo OpenGL 2.1 — za Minecraft 1.17+ obično je potreban MobileGlues (ili Auto).",
+      "phoneRendererWarnMobileglues": "MobileGlues ne podržava fiksne funkcije OpenGL 2.1 — u Minecraftu 1.16 i starijim verzijama ekran može biti prazan. Koristite GL4ES (ili Automatski)."
     },
     "memory": {
       "recommended": "Preporučeno: {mib, number, ::group-off} MiB za {reason}.",
@@ -2971,6 +2997,21 @@
         "title": "Mod nije kompatibilan sa Androidom",
         "cause": "{modId, select, none {Mod} other {Mod {modId}}} je pokušao da učita biblioteku za Linux na računaru ({module}, potrebna je {library}), koje nema na Androidu.",
         "fix": "Isključite ili uklonite ovaj mod — samo njegov autor može da doda podršku za Android."
+      },
+      "phoneModAlign": {
+        "title": "Mod nije kompatibilan sa Android uređajima (16 KB)",
+        "cause": "{modId, select, none {Mod} other {Mod {modId}}} sadrži biblioteku ({module}) sa poravnanjem od 4 KB, koju uređaji sa sistemom Android 15+ i stranicama memorije od 16 KB ne mogu da učitaju.",
+        "fix": "Isključite ili uklonite ovaj mod ili probajte noviju verziju sa podrškom za Android 15+."
+      },
+      "macModArch": {
+        "title": "Mod je napravljen za drugi Mac procesor",
+        "cause": "{modId, select, none {Mod} other {Mod {modId}}} je pokušao da učita biblioteku ({module}) za arhitekturu {have}, ali ovom Mac računaru treba {need}.",
+        "fix": "Isključite ovaj mod ili izaberite verziju za procesor vašeg Mac računara."
+      },
+      "platformModNative": {
+        "title": "Nativna biblioteka moda nije kompatibilna sa ovim sistemom",
+        "cause": "{modId, select, none {Mod} other {Mod {modId}}} je pokušao da učita nativnu biblioteku ({module}) koja ne odgovara vašem operativnom sistemu ili procesoru.",
+        "fix": "Isključite ili uklonite ovaj mod ili izaberite verziju za vaš sistem."
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux na računaru"
+          "linux": "Linux na računaru",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "Ova verzija sadrži biblioteke samo za računare, pa se neće pokrenuti na ovom telefonu.",
         "graphicsPhone": "{pc}, na telefonu {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan za prikaz grafike",
           "desktop_gui": "prozore za računar"
-        }
+        },
+        "platformFact": "Sistemi",
+        "otherPlatform": "Drugi sistemi",
+        "otherPlatformFact": "Možda se neće pokrenuti na ovom sistemu: sadrži izvorne biblioteke samo za {platforms}.",
+        "otherPlatformHere": "Ova verzija sadrži izvorne biblioteke samo za {platforms}, pa se možda neće pokrenuti na ovom računaru. Ipak možete da je instalirate ili da izaberete drugu verziju.",
+        "osIncompatible": "Nije za ovaj sistem",
+        "osIncompatibleFact": "Označen kao nekompatibilan sa vašim operativnim sistemom.",
+        "osIncompatibleHere": "Ovaj mod je označen kao nekompatibilan sa vašim operativnim sistemom i možda se neće pokrenuti."
       },
       "add": {
         "title": "Dodaj {title} u {name}",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} ima biblioteke samo za {platforms}, pa mod neće raditi na telefonu."
+        "pcOnly": "{title} ima biblioteke samo za {platforms}, pa mod neće raditi na telefonu.",
+        "otherPlatform": "{title} ima biblioteke samo za {platforms}, pa mod možda neće raditi na ovom računaru."
       },
       "launchCheck": {
         "title": "Igra se možda neće pokrenuti",
@@ -4690,17 +4749,17 @@
         "stepChoose": "Izbor",
         "stepReview": "Provera",
         "stepCopy": "Prenos",
-        "dropHere": "Prevuci fasciklu ili zip ovde",
+        "dropHere": "Prevucite fasciklu, zip ili .mrpack ovde",
         "dropOr": "ili",
         "dropRelease": "Otpusti da vidiš šta je unutra",
-        "dropOne": "Otpusti samo jednu fasciklu ili jedan zip",
+        "dropOne": "Prevucite samo jednu fasciklu, jedan zip ili jedan .mrpack",
         "fits": "Podržano:",
         "gameFolder": "Fascikla igre/mods",
         "fitsMore": "još {count}",
         "untouched": "Izvorne datoteke ostaju nepromenjene: sve se kopira u novu instalaciju.",
-        "pickZip": "Izaberi zip…",
+        "pickZip": "Izaberite zip ili .mrpack…",
         "pickFolder": "Izaberi fasciklu…",
-        "pickZipTitle": "Izaberi izvezenu instalaciju (zip)",
+        "pickZipTitle": "Izaberite izvezenu instalaciju (zip ili .mrpack)",
         "pickFolderTitle": "Izaberi fasciklu instalacije ili modova",
         "reading": "Provera sadržaja…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "Fascikla igre Badlion Client",
           "zalith": "Modpak za Zalith Launcher",
           "fcl": "Modpak za Fold Craft Launcher",
-          "folder": "Fascikla sa modovima"
+          "folder": "Fascikla sa modovima",
+          "mrpack": "Modrinth modpak (.mrpack)"
         },
         "mods": "{count, plural, one {# mod} few {# moda} other {# modova}}",
         "files": "{count, plural, one {# datoteka} few {# datoteke} other {# datoteka}}",
@@ -4831,7 +4891,8 @@
           "free": "Potrebno je {need}, slobodno na telefonu: {free}",
           "short": "Nema mesta za sve modpakove, pa su označeni oni koji mogu da stanu.",
           "zone": "Izaberi fasciklu ili zip"
-        }
+        },
+        "downloading": "Preuzimanje modova"
       },
       "pack": {
         "install": "Instaliraj",
@@ -4951,7 +5012,7 @@
         "updateAll": "Ažuriraj sve ({count})",
         "updating": "Ažuriranje {done} od {total}…",
         "updatedAll": "Sve je ažurirano.",
-        "updatedSome": "Nije moguće automatski ažurirati {failed, plural, one {# datoteku} few {# datoteke} other {# datoteka}}. Otvori projekat da vidiš zašto.",
+        "updatedSome": "Nije moguće automatski ažurirati {failed, plural, one {# datoteku} few {# datoteke} other {# datoteka}}. Otvorite projekat da vidite zašto.",
         "openFolder": "Otvori fasciklu modova",
         "empty": "Ovde još nema ničega",
         "emptyHint": "Ovde će se pojaviti modovi, paketi resursa i šejderi koje dodaš u ovu instalaciju. Pronađi ih u katalogu:",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "Najtečnije",
         "publishGraphicsHint": "Igrači ovo mogu promeniti. Ako Vulkan ne radi, Launcher će koristiti OpenGL.",
         "packGraphics": "Grafika: {pc}",
-        "packGraphicsPhone": "Grafika: {pc}, na telefonu {phone}"
+        "packGraphicsPhone": "Grafika: {pc}, na telefonu {phone}",
+        "dropHint": "Otpustite da dodate modove, pakete resursa ili šejdere",
+        "dropAdded": "{count, plural, one {Dodata {count} datoteka: {names}} few {Dodate {count} datoteke: {names}} other {Dodato {count} datoteka: {names}}}",
+        "dropWrongLoader": "{count, plural, one {Dodata datoteka, ali je namenjena drugom učitavaču modova: {names}} few {Dodate datoteke, ali su namenjene drugom učitavaču modova: {names}} other {Dodate datoteke, ali su namenjene drugom učitavaču modova: {names}}}",
+        "dropBlocked": "{count, plural, one {Katalog je blokirao datoteku kao štetnu: {names}} few {Katalog je blokirao datoteke kao štetne: {names}} other {Katalog je blokirao datoteke kao štetne: {names}}}",
+        "dropUnsupported": "{count, plural, one {Preskočena nepodržana datoteka: {names}} few {Preskočene nepodržane datoteke: {names}} other {Preskočene nepodržane datoteke: {names}}}",
+        "searchLabel": "Pretraži instalirane datoteke",
+        "searchPlaceholder": "Pretraži po nazivu ili datoteci…",
+        "searchClear": "Obriši pretragu",
+        "filterLabel": "Filter",
+        "filterAll": "Sve ({count})",
+        "filterGroupStatus": "Status",
+        "filterGroupFolder": "Odeljak",
+        "filterEnabled": "Uključeno ({count})",
+        "filterDisabled": "Isključeno ({count})",
+        "filterUpdates": "Dostupna ažuriranja ({count})",
+        "filterPinned": "Zakačeno ({count})",
+        "filterUnused": "Nije potrebno ({count})",
+        "filterByHand": "Ručno dodato ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "Poređaj",
+        "sortDefault": "Podrazumevano",
+        "sortName": "Naziv (A–Z)",
+        "sortSize": "Veličina",
+        "sortDisabledFirst": "Prvo isključeno",
+        "sortUpdatesFirst": "Prvo sa ažuriranjima",
+        "moreActions": "Još radnji za instalirane datoteke",
+        "bulkMoreActions": "Još grupnih radnji",
+        "shownCount": "Prikazano {shown} od {total}",
+        "resetFilters": "Poništi filtere",
+        "nothingMatches": "Ništa ne odgovara izabranim filterima.",
+        "selectMode": "Izaberi",
+        "selectDone": "Gotovo",
+        "selectItem": "Izaberi {name}",
+        "selectAllInFolder": "Izaberi sve ({count})",
+        "clearFolderSelection": "Poništi sve",
+        "bulkRegion": "Grupne radnje",
+        "selectedCount": "Izabrano: {count}",
+        "clearSelection": "Poništi",
+        "bulkEnable": "Uključi",
+        "bulkDisable": "Isključi",
+        "bulkRemove": "Ukloni",
+        "bulkPin": "Zakači izabrano",
+        "bulkUnpin": "Otkači izabrano",
+        "bulkSaveFavs": "Sačuvaj izabrano u fasciklu",
+        "bulkConfirmRemove": "Ukloni ({count})",
+        "bulkRemoveQuestion": "{count, plural, one {Ukloniti # izabranu datoteku iz instalacije? Pre uklanjanja će biti napravljena rezerva svetova.} few {Ukloniti # izabrane datoteke iz instalacije? Pre uklanjanja će biti napravljena jedna zajednička rezerva svetova.} other {Ukloniti # izabranih datoteka iz instalacije? Pre uklanjanja će biti napravljena jedna zajednička rezerva svetova.}}",
+        "bulkNeededBy": "Neki od njih su potrebni drugim uključenim modovima: {names}. Ti modovi se bez njih neće pokrenuti.",
+        "bulkInWorlds": "Blokovi iz ovih modova postoje u svetovima: {worlds}. Bez tih modova, blokovi će nestati kada igra sledeći put sačuva svet.",
+        "bulkAlsoRemove": "Ukloni i biblioteke potrebne samo ovim modovima: {names}",
+        "bulkCheckingNeeds": "Provera zavisnosti…"
       },
       "catalog": {
         "requestsGroup": "Tvoji zahtevi za katalog",
@@ -6434,7 +6545,9 @@
         "game": "Svi modpakovi moraju koristiti istu verziju igre Minecraft i isti učitavač modova.",
         "loader": "Izaberite učitavač modova: Fabric, Quilt, Forge ili NeoForge.",
         "banned": "Možete zabraniti najviše 50 modova iz kataloga.",
-        "server": "Nešto je pošlo naopako. Pokušajte ponovo."
+        "server": "Nešto je pošlo naopako. Pokušajte ponovo.",
+        "webhook": "Unesite važeći link za Discord webhook (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord nije prihvatio probnu poruku. Proverite da li webhook još postoji."
       },
       "add": {
         "title": "Dodaj server",
@@ -6739,7 +6852,23 @@
           "joinArgs": "Opcije pokretanja",
           "copy": "Kopiraj: {what}",
           "copied": "Kopirano"
-        }
+        },
+        "month": "Igrači tokom 30 dana",
+        "monthRange": "Za 30 dana: od {min, number} do {max, number}",
+        "monthEmpty": "Nije bilo igrača u poslednjih 30 dana",
+        "periodWeek": "7 dana",
+        "periodMonth": "30 dana",
+        "downSince": "Ne odgovara od {since}",
+        "alertsTitle": "Obaveštenja o prekidima (Discord)",
+        "alertsHint": "Nalepite webhook Discord kanala da biste dobili obaveštenje ako server ne odgovori na 2 uzastopne provere koje se obavljaju jednom na sat i kada ponovo bude dostupan.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "Sačuvaj webhook",
+        "alertsTest": "Pošalji test",
+        "alertsRemove": "Ukloni webhook",
+        "alertsSaved": "Webhook je sačuvan.",
+        "alertsTested": "Probna poruka je poslata na Discord.",
+        "alertsRemoved": "Webhook je uklonjen.",
+        "alertsActive": "Povezan: {masked}"
       },
       "build": {
         "title": "Modpak servera",
@@ -7320,7 +7449,35 @@
         "acceptSwitch": "Primaj zahteve za prijateljstvo",
         "sameList": "Ovo je ista lista kao u Minecraftu 26.2 i novijim verzijama. Prijatelji te ne vide na mreži samo zato što je launcher otvoren."
       },
-      "allRequests": "{count, plural, =1 {Otvori zahtev} one {Svi zahtevi (#)} few {Svi zahtevi (#)} other {Svi zahtevi (#)}}"
+      "allRequests": "{count, plural, =1 {Otvori zahtev} one {Svi zahtevi (#)} few {Svi zahtevi (#)} other {Svi zahtevi (#)}}",
+      "emotes": {
+        "open": "Emodžiji i stikeri",
+        "stickersTab": "Fenek",
+        "emojiTab": "Emodžiji",
+        "recent": "Nedavno korišćeni",
+        "addReaction": "Dodaj reakciju",
+        "quickReactions": "Brze reakcije",
+        "moreReactions": "Još reakcija",
+        "stickerPreview": "Stiker"
+      },
+      "actions": {
+        "muteRoom": "Isključi obaveštenja",
+        "unmuteRoom": "Uključi obaveštenja",
+        "mutePrompt": "Isključi zvuk i obaveštenja:",
+        "mute1h": "1 sat",
+        "mute8h": "8 sati",
+        "muteForever": "Do ponovnog uključivanja",
+        "roomMuted": "Obaveštenja su isključena",
+        "reply": "Odgovori",
+        "replyingTo": "Odgovor za {nick}",
+        "replyDeleted": "Poruka je obrisana",
+        "edit": "Izmeni",
+        "editing": "Izmena poruke",
+        "edited": "izmenjeno",
+        "save": "Sačuvaj",
+        "delete": "Obriši",
+        "confirmDelete": "Da li želiš da obrišeš ovu poruku za sve?"
+      }
     },
     "voice": {
       "call": "Pozovi",
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "Na macOS-u sistem će tražiti da dozvoliš Launcheru pristup u podešavanjima pristupačnosti. Bez toga taster radi samo u prozoru Launchera.",
         "pushKeyNone": "Izaberi taster. Dok ga ne izabereš, mikrofon se neće uključivati.",
         "keyWindowOnly": "Sistem ne dozvoljava Launcheru da prepozna pritisak tastera u drugim prozorima, pa on radi samo ovde. Na macOS-u dozvoli Launcheru pristup: System Settings → Privacy & Security → Accessibility.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "Automatsko ujednačavanje zvuka",
+        "autoGainHint": "Postepeno pojačava tih mikrofon i prigušuje iznenadne povike.",
+        "hotkeys": "Prečice",
+        "muteKey": "Isključi mikrofon",
+        "deafenKey": "Isključi zvuk",
+        "keyClear": "Ukloni",
+        "hotkeysHint": "Pritisnite da uključite ili isključite tokom poziva, čak i u igri. Igra će takođe registrovati taj pritisak na taster."
       },
       "keys": {
         "left": "{key} (levo)",
@@ -8425,7 +8589,8 @@
           "world": "Svet",
           "mod": "Mod",
           "resourcePack": "Paket resursa",
-          "skin": "Izgled"
+          "skin": "Izgled",
+          "shaderPack": "Šejderi"
         },
         "installPack": "Otvori modpak u katalogu",
         "packNotInCatalog": "Ovaj modpak nije u katalogu, a Launcher instalira samo modpakove iz kataloga.",
@@ -8442,7 +8607,39 @@
         "notOpened": "Launcher ne može da otvori ovu vrstu datoteke.",
         "noSpace": "Na telefonu nema dovoljno prostora za ovu datoteku.",
         "tooLarge": "Datoteka je prevelika za Launcher.",
-        "unreadable": "Čitanje datoteke nije uspelo."
+        "unreadable": "Čitanje datoteke nije uspelo.",
+        "addShaderPack": "Dodaj šejdere"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "Fascikla igre",
+          "mods": "Fascikla modova",
+          "saves": "Fascikla svetova",
+          "resourcepacks": "Fascikla paketa resursa",
+          "shaderpacks": "Fascikla šejdera",
+          "logs": "Fascikla evidencija",
+          "screenshots": "Fascikla slika",
+          "config": "Fascikla podešavanja",
+          "crashReports": "Fascikla izveštaja o padu"
+        },
+        "intro": "Firmver telefona nije dozvolio direktno otvaranje sistemskog upravljača datotekama. Ovu fasciklu možete otvoriti ručno u aplikaciji Datoteke ili ZArchiver — Launcher je već povezan sa sistemskim skladištem Androida.",
+        "pathLabel": "Putanja u upravljaču datotekama",
+        "filesApp": "Datoteke",
+        "appName": "Fenek Launcher",
+        "step1": "Otvorite aplikaciju Datoteke (ili ZArchiver).",
+        "step2": "U bočnom meniju izaberite Fenek Launcher.",
+        "step3Root": "Otvorite fasciklu {target}.",
+        "step3Sub": "Otvorite {target} → {subpath}.",
+        "addMod": "Dodaj .jar datoteku sa telefona",
+        "addingMod": "Dodavanje…",
+        "pickModTitle": "Izaberite mod (.jar)",
+        "modAdded": "Dodato kao {name}.",
+        "retry": "Pokušaj ponovo",
+        "retryFull": "Pokušaj ponovo da otvoriš",
+        "retrying": "Otvaranje…",
+        "copyPath": "Kopiraj putanju",
+        "copied": "Kopirano",
+        "close": "Zatvori"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "Konzola launchera",
         "filterZip": "ZIP arhiva",
         "filterModrinthPack": "Modrinth modpak",
-        "filterCurseforgePack": "CurseForge modpak"
+        "filterCurseforgePack": "CurseForge modpak",
+        "filterImportArchive": "Modpakovi i ZIP arhive"
       },
       "phoneEditor": {
         "done": "Gotovo",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "Brisanje stare fascikle sa podacima",
     "Couldn’t save details of an interrupted operation.": "Nije moguće sačuvati detalje prekinute radnje.",
     "Couldn’t download {what} (HTTP {status}).": "Preuzimanje nije uspelo: {what} (HTTP {status}).",
-    "Drag in just one folder or one zip.": "Prevuci jednu fasciklu ili jedan zip.",
     "The map stopped drawing.": "Iscrtavanje mape je zaustavljeno.",
     "Duplicating stopped.": "Dupliranje je zaustavljeno.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Svaki JVM parametar mora da počinje znakom „-“, a vrednost se piše posle „=“: {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "Spisak datoteka za prenos ne odgovara spisku koji je soba najavila.",
     "The world handoff size does not match its files.": "Veličina prenosa sveta ne odgovara veličini njegovih datoteka.",
     "The world handoff was cancelled.": "Prenos sveta je otkazan.",
-    "This world handoff uses an unsupported format.": "Ovaj prenos sveta koristi nepodržan format."
+    "This world handoff uses an unsupported format.": "Ovaj prenos sveta koristi nepodržan format.",
+    "This file isn’t a Minecraft mod (.jar).": "Ova datoteka nije mod za Minecraft (.jar).",
+    "Drag in just one folder, zip or .mrpack.": "Prevucite samo jednu fasciklu, zip ili .mrpack datoteku.",
+    "Too many files selected.": "Izabrano je previše datoteka."
   }
 }

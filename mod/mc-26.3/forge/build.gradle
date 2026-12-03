@@ -16,6 +16,8 @@ sourceSets.main {
     java.srcDir "${projectDir}/../common/src/main/java"
     // Screens drawn with 26.x's GuiGraphicsExtractor (1.21.11 shares common but not these).
     java.srcDir "${projectDir}/../screen/java"
+    // The calls whose shape changed between 26.1 and 26.3.
+    java.srcDir "${rootDir}/mc-26.3/across/java"
     resources.srcDir "${projectDir}/../common/src/main/resources"
     // "Stop the broken thing", on only with -Dfenekskins.guard.
     java.srcDir "${rootDir}/guard/mojang/java"

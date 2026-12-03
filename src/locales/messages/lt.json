@@ -591,7 +591,9 @@
           "friends": "Draugai ir pokalbiai neveikia. Problema mūsų pusėje, ne tavo",
           "worlds": "Pasauliai su draugais neveikia. Problema mūsų pusėje, ne tavo",
           "mods": "Modų katalogas neveikia. Problema mūsų pusėje, ne tavo",
-          "skins": "Išvaizdos neveikia. Problema mūsų pusėje, ne tavo"
+          "skins": "Išvaizdos neveikia. Problema mūsų pusėje, ne tavo",
+          "oauth": "Prisijungimas prie „Fenek“ paskyros dabar neveikia. Problema mūsų pusėje, o ne jūsų",
+          "updates": "Paleidiklio naujinimai ir atsarginis atsisiuntimo serveris dabar neveikia. Problema mūsų pusėje, o ne jūsų"
         },
         "meaning": {
           "microsoft": "Kol kas negali prisijungti ar pakeisti išvaizdos.",
@@ -600,7 +602,9 @@
           "friends": "Kitos paleidiklio funkcijos veikia.",
           "worlds": "Vieno žaidėjo režimas veikia.",
           "mods": "Įdiegti modai ir toliau veikia.",
-          "skins": "Žaidimas veikia, išvaizdos pasirodys vėliau."
+          "skins": "Žaidimas veikia, išvaizdos pasirodys vėliau.",
+          "oauth": "Kol kas prisijungti negalima prie „Fenek“ paskyros. Įdiegti žaidimai ir toliau pasileidžia.",
+          "updates": "Kol kas naujinimai ir atsisiuntimai iš atsarginio serverio nepasiekiami. Įdiegti žaidimai ir toliau veikia."
         },
         "name": {
           "microsoft": "Prisijungimas per „Microsoft“",
@@ -609,7 +613,9 @@
           "friends": "Draugai ir pokalbiai",
           "worlds": "Pasauliai su draugais",
           "mods": "Modų katalogas",
-          "skins": "Išvaizdos"
+          "skins": "Išvaizdos",
+          "oauth": "„Fenek“ paskyra",
+          "updates": "Naujinimai ir atsarginis serveris"
         },
         "severalTitle": "Dabar neveikia kelios paslaugos",
         "severalLine": "Problema ne tavo pusėje: mūsų serveris mato tą patį.",
@@ -1779,7 +1785,17 @@
             "bad": "Tai ne išvaizda. Reikia kvadratinio 64, 128 arba 256 pikselių pločio paveikslėlio arba iki 32 tokių kadrų juostos."
           },
           "zoom": "Mastelis",
-          "more": "Daugiau"
+          "more": "Daugiau",
+          "paint": "Ką piešti",
+          "glow": {
+            "title": "Švytėjimas",
+            "level": "Ryškumas",
+            "levelN": "Ryškumas {n}",
+            "hint": "Švytintys pikseliai matomi tamsoje, kaip voro akys. Pieštuku nustatomas pikselio švytėjimo ryškumas nuo 1 iki 15, o trintuku švytėjimas išjungiamas. Pikselio spalva nesikeičia. Švytėjimą mato žaidėjai su paleidiklio modu, o čia rodomas veikėjas su tavo išvaizda naktį.",
+            "count": "{n, plural, one {Švyti # pikselis} few {Švyti # pikseliai} many {Švyti # pikselio} other {Švyti # pikselių}}",
+            "none": "Kol kas niekas nešvyti.",
+            "clear": "Išjungti viską"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "laukiama siuntimo",
           "hereOnly": "tik šiame įrenginyje",
           "copy": "kopija iš {device}",
-          "copyElsewhere": "kopija iš kito įrenginio"
+          "copyElsewhere": "kopija iš kito įrenginio",
+          "open": "atvertas įrenginyje „{device}“",
+          "openElsewhere": "atvertas kitame įrenginyje",
+          "openNotice": "Vienas iš šių pasaulių dabar atvertas kitame įrenginyje. Jei atversi jį ir čia, bus išsaugotos abi kopijos."
         },
         "syncOff": "„{name}“ lieka tik šiame įrenginyje. Kopija debesyje išlieka.",
         "syncOn": "„{name}“ vėl sinchronizuojama."
@@ -2552,7 +2571,14 @@
         "resourcepacks": "Resursų paketų aplankas",
         "shaderpacks": "Šeiderių aplankas",
         "logs": "Žurnalų aplankas"
-      }
+      },
+      "phoneRenderer": "OpenGL atvaizduoklis",
+      "phoneRendererAuto": "Automatiškai",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "Automatiškai parenkamas MobileGlues 1.17 ir naujesnėms versijoms, o GL4ES – 1.16 ir senesniems modų paketams. Keiskite tik jei žaidimo ar modo vaizdas rodomas su klaidomis.",
+      "phoneRendererWarnGl4es": "GL4ES palaiko tik OpenGL 2.1 – Minecraft 1.17 ir naujesnėms versijoms paprastai reikia MobileGlues (arba parinkties „Automatiškai“).",
+      "phoneRendererWarnMobileglues": "MobileGlues nepalaiko OpenGL 2.1 fiksuotųjų funkcijų, todėl Minecraft 1.16 ir senesnėse versijose ekranas gali likti tuščias. Rinkitės GL4ES (arba parinktį „Automatiškai“)."
     },
     "memory": {
       "recommended": "Rekomenduojama {mib, number, ::group-off} MiB: {reason}.",
@@ -2971,6 +2997,21 @@
         "title": "Modas nesuderinamas su Android",
         "cause": "{modId, select, none {Modas} other {Modas {modId}}} bandė įkelti Linux kompiuteriams skirtą biblioteką ({module}, reikia {library}), kurios Android neturi.",
         "fix": "Išjunkite arba pašalinkite šį modą — tik jo autorius gali pritaikyti jį Android."
+      },
+      "phoneModAlign": {
+        "title": "Modas netinka Android įrenginiams su 16 KB puslapiais",
+        "cause": "{modId, select, none {Modas} other {Modas {modId}}} turi biblioteką ({module}) su 4 KB lygiavimu. Android 15+ įrenginiai su 16 KB puslapiais negali jos įkelti.",
+        "fix": "Išjunkite arba pašalinkite šį modą arba išbandykite naujesnę jo versiją, pritaikytą Android 15+."
+      },
+      "macModArch": {
+        "title": "Modas sukurtas kitam „Mac“ procesoriui",
+        "cause": "{modId, select, none {Modas} other {Modas {modId}}} bandė įkelti biblioteką ({module}), skirtą {have} architektūrai, o šiam „Mac“ reikia {need} architektūros.",
+        "fix": "Išjunkite šį modą arba pasirinkite savo „Mac“ procesoriui skirtą versiją."
+      },
+      "platformModNative": {
+        "title": "Modo biblioteka nesuderinama su šia sistema",
+        "cause": "{modId, select, none {Modas} other {Modas {modId}}} bandė įkelti savąją biblioteką ({module}), kuri netinka jūsų operacinei sistemai arba procesoriui.",
+        "fix": "Išjunkite arba pašalinkite šį modą arba pasirinkite jūsų sistemai skirtą jo versiją."
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux kompiuteryje"
+          "linux": "Linux kompiuteryje",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "Šioje versijoje yra tik kompiuteriams skirtos bibliotekos, todėl šiame telefone ji nepasileis.",
         "graphicsPhone": "{pc}, telefone {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan atvaizdavimo modulis",
           "desktop_gui": "kompiuteriams skirti langai"
-        }
+        },
+        "platformFact": "Sistemos",
+        "otherPlatform": "Kitos sistemos",
+        "otherPlatformFact": "Čia gali nepasileisti: yra tik sistemoms {platforms} skirtos bibliotekos.",
+        "otherPlatformHere": "Šioje versijoje yra tik {platforms} skirtos savosios bibliotekos, todėl šiame kompiuteryje ji gali nepasileisti. Vis tiek galite pabandyti ją įdiegti arba pasirinkti kitą versiją.",
+        "osIncompatible": "Ne šiai sistemai",
+        "osIncompatibleFact": "Pažymėtas kaip nesuderinamas su jūsų operacine sistema.",
+        "osIncompatibleHere": "Šis modas pažymėtas kaip nesuderinamas su jūsų operacine sistema ir gali nepasileisti."
       },
       "add": {
         "title": "Pridėti {title} į „{name}“",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} turi bibliotekas tik šioms platformoms: {platforms}. Todėl telefone šis modas nepasileis."
+        "pcOnly": "{title} turi bibliotekas tik šioms platformoms: {platforms}. Todėl telefone šis modas nepasileis.",
+        "otherPlatform": "{title} turi bibliotekas tik šioms platformoms: {platforms}. Todėl šiame kompiuteryje šis modas gali nepasileisti."
       },
       "launchCheck": {
         "title": "Žaidimas gali nepasileisti",
@@ -4690,17 +4749,17 @@
         "stepChoose": "Pasirinkti",
         "stepReview": "Patikrinti",
         "stepCopy": "Kopijuoti",
-        "dropHere": "Vilkite čia aplanką arba zip",
+        "dropHere": "Vilkite čia aplanką, zip arba .mrpack",
         "dropOr": "arba",
         "dropRelease": "Paleiskite, kad pamatytumėte turinį",
-        "dropOne": "Vilkite tik vieną aplanką arba zip",
+        "dropOne": "Vilkite tik vieną aplanką, zip arba .mrpack",
         "fits": "Tinka:",
         "gameFolder": "Žaidimo aplankas/mods",
         "fitsMore": "dar {count}",
         "untouched": "Pradiniai failai nekeičiami: viskas nukopijuojama į naują įdiegtį.",
-        "pickZip": "Pasirinkti zip…",
+        "pickZip": "Pasirinkti zip arba .mrpack…",
         "pickFolder": "Pasirinkti aplanką…",
-        "pickZipTitle": "Pasirinkite eksportuotą įdiegtį (zip)",
+        "pickZipTitle": "Pasirinkite eksportuotą įdiegtį (zip arba .mrpack)",
         "pickFolderTitle": "Pasirinkite įdiegties arba modų aplanką",
         "reading": "Tikrinamas turinys…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "Badlion Client žaidimo aplankas",
           "zalith": "Zalith Launcher modų paketas",
           "fcl": "Fold Craft Launcher modų paketas",
-          "folder": "Modų aplankas"
+          "folder": "Modų aplankas",
+          "mrpack": "Modrinth modų paketas (.mrpack)"
         },
         "mods": "{count, plural, one {# modas} few {# modai} many {# modo} other {# modų}}",
         "files": "{count, plural, one {# failas} few {# failai} many {# failo} other {# failų}}",
@@ -4831,7 +4891,8 @@
           "free": "Reikia {need}, telefone laisva {free}",
           "short": "Ne visiems modų paketams užtenka vietos, todėl pažymėti tik tie, kurie telpa.",
           "zone": "Pasirinkite aplanką arba zip"
-        }
+        },
+        "downloading": "Atsisiunčiami modai"
       },
       "pack": {
         "install": "Įdiegti",
@@ -4951,7 +5012,7 @@
         "updateAll": "Atnaujinti viską ({count})",
         "updating": "Atnaujinama {done} iš {total}…",
         "updatedAll": "Viskas atnaujinta.",
-        "updatedSome": "Nepavyko automatiškai atnaujinti {failed, plural, one {# failo} few {# failų} many {# failo} other {# failų}}. Atverk projektą ir sužinok kodėl.",
+        "updatedSome": "Nepavyko automatiškai atnaujinti {failed, plural, one {# failo} few {# failų} many {# failo} other {# failų}}. Atverkite projektą ir sužinokite kodėl.",
         "openFolder": "Atverti modų aplanką",
         "empty": "Čia dar nieko nėra",
         "emptyHint": "Čia bus rodomi į šią įdiegtį pridėti modai, resursų paketai ir šeideriai. Rask juos kataloge:",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "Sklandžiausia",
         "publishGraphicsHint": "Žaidėjai galės tai pakeisti. Jei Vulkan neveiks, paleidiklis naudos OpenGL.",
         "packGraphics": "Grafika: {pc}",
-        "packGraphicsPhone": "Grafika: {pc}, telefone – {phone}"
+        "packGraphicsPhone": "Grafika: {pc}, telefone – {phone}",
+        "dropHint": "Atleiskite, kad pridėtumėte modų, resursų paketų ar šeiderių",
+        "dropAdded": "{count, plural, one {Pridėtas failas: {names}} few {Pridėti {count} failai: {names}} many {Pridėta {count} failo: {names}} other {Pridėta {count} failų: {names}}}",
+        "dropWrongLoader": "{count, plural, one {Pridėtas, bet skirtas kitam modų įkėlikliui: {names}} few {Pridėti, bet skirti kitam modų įkėlikliui: {names}} many {Pridėti, bet skirti kitam modų įkėlikliui: {names}} other {Pridėti, bet skirti kitam modų įkėlikliui: {names}}}",
+        "dropBlocked": "{count, plural, one {Katalogas užblokavo kenkėjišką failą: {names}} few {Katalogas užblokavo kenkėjiškus failus: {names}} many {Katalogas užblokavo kenkėjiškus failus: {names}} other {Katalogas užblokavo kenkėjiškus failus: {names}}}",
+        "dropUnsupported": "{count, plural, one {Praleistas nepalaikomas failas: {names}} few {Praleisti nepalaikomi failai: {names}} many {Praleisti nepalaikomi failai: {names}} other {Praleisti nepalaikomi failai: {names}}}",
+        "searchLabel": "Ieškoti įdiegtų failų",
+        "searchPlaceholder": "Ieškoti pagal pavadinimą ar failą…",
+        "searchClear": "Išvalyti paiešką",
+        "filterLabel": "Filtras",
+        "filterAll": "Visi ({count})",
+        "filterGroupStatus": "Būsena",
+        "filterGroupFolder": "Skiltis",
+        "filterEnabled": "Įjungti ({count})",
+        "filterDisabled": "Išjungti ({count})",
+        "filterUpdates": "Yra naujinimų ({count})",
+        "filterPinned": "Prisegti ({count})",
+        "filterUnused": "Nereikalingi ({count})",
+        "filterByHand": "Pridėti rankiniu būdu ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "Rikiavimas",
+        "sortDefault": "Numatytoji tvarka",
+        "sortName": "Pavadinimas (A–Ž)",
+        "sortSize": "Dydis",
+        "sortDisabledFirst": "Pirma išjungti",
+        "sortUpdatesFirst": "Pirma su naujinimais",
+        "moreActions": "Kiti veiksmai su įdiegtais failais",
+        "bulkMoreActions": "Kiti grupiniai veiksmai",
+        "shownCount": "Rodoma {shown} iš {total}",
+        "resetFilters": "Atkurti filtrus",
+        "nothingMatches": "Nėra šiuos filtrus atitinkančių failų.",
+        "selectMode": "Pasirinkti",
+        "selectDone": "Baigta",
+        "selectItem": "Pasirinkti {name}",
+        "selectAllInFolder": "Pasirinkti visus ({count})",
+        "clearFolderSelection": "Atžymėti visus",
+        "bulkRegion": "Grupiniai veiksmai",
+        "selectedCount": "Pasirinkta: {count}",
+        "clearSelection": "Atžymėti",
+        "bulkEnable": "Įjungti",
+        "bulkDisable": "Išjungti",
+        "bulkRemove": "Pašalinti",
+        "bulkPin": "Prisegti pasirinktus",
+        "bulkUnpin": "Atsegti pasirinktus",
+        "bulkSaveFavs": "Išsaugoti pasirinktus aplanke",
+        "bulkConfirmRemove": "Pašalinti ({count})",
+        "bulkRemoveQuestion": "{count, plural, one {Pašalinti # pasirinktą failą iš įdiegties? Prieš pašalinant bus sukurta pasaulių atsarginė kopija.} few {Pašalinti # pasirinktus failus iš įdiegties? Prieš pašalinant bus sukurta viena bendra pasaulių atsarginė kopija.} many {Pašalinti # pasirinkto failo iš įdiegties? Prieš pašalinant bus sukurta viena bendra pasaulių atsarginė kopija.} other {Pašalinti # pasirinktų failų iš įdiegties? Prieš pašalinant bus sukurta viena bendra pasaulių atsarginė kopija.}}",
+        "bulkNeededBy": "Kai kurių iš jų reikia kitiems įjungtiems modams: {names}. Be jų šie modai nepasileis.",
+        "bulkInWorlds": "Šių modų blokų yra pasauliuose: {worlds}. Be šių modų blokai dings, kai žaidimas kitą kartą išsaugos pasaulį.",
+        "bulkAlsoRemove": "Taip pat pašalinti bibliotekas, kurių reikėjo tik šiems modams: {names}",
+        "bulkCheckingNeeds": "Tikrinamos priklausomybės…"
       },
       "catalog": {
         "requestsGroup": "Tavo užklausos katalogui",
@@ -6434,7 +6545,9 @@
         "game": "Visi modų paketai turi naudoti tą pačią Minecraft versiją ir tą patį modų įkėliklį.",
         "loader": "Pasirinkite modų įkėliklį: Fabric, Quilt, Forge arba NeoForge.",
         "banned": "Galite uždrausti iki 50 modų iš katalogo.",
-        "server": "Kažkas nepavyko. Bandykite dar kartą."
+        "server": "Kažkas nepavyko. Bandykite dar kartą.",
+        "webhook": "Įveskite tinkamą Discord „webhook“ nuorodą (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord nepriėmė bandomojo pranešimo. Patikrinkite, ar „webhook“ neištrintas."
       },
       "add": {
         "title": "Pridėti serverį",
@@ -6739,7 +6852,23 @@
           "joinArgs": "Paleidimo parametrai",
           "copy": "Kopijuoti: {what}",
           "copied": "Nukopijuota"
-        }
+        },
+        "month": "Žaidėjai per 30 dienų",
+        "monthRange": "Per 30 dienų: nuo {min, number} iki {max, number}",
+        "monthEmpty": "Per pastarąsias 30 dienų žaidėjų nebuvo",
+        "periodWeek": "7 dienos",
+        "periodMonth": "30 dienų",
+        "downSince": "Neatsako nuo {since}",
+        "alertsTitle": "Pranešimai apie sutrikimus (Discord)",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "Išsaugoti nuorodą",
+        "alertsTest": "Patikrinti",
+        "alertsRemove": "Pašalinti nuorodą",
+        "alertsSaved": "„Webhook“ nuoroda išsaugota.",
+        "alertsTested": "Bandomasis pranešimas išsiųstas į Discord.",
+        "alertsRemoved": "„Webhook“ nuoroda pašalinta.",
+        "alertsActive": "Prijungta: {masked}",
+        "alertsHint": "Įklijuokite Discord kanalo „webhook“ adresą, kad gautumėte pranešimą, jei serveris neatsakys per 2 iš eilės kas valandą atliekamas patikras ir kai vėl pradės veikti."
       },
       "build": {
         "title": "Serverio modų paketas",
@@ -7320,7 +7449,35 @@
         "acceptSwitch": "Priimti kvietimus draugauti",
         "sameList": "Tai tas pats sąrašas kaip Minecraft 26.2 ir naujesnėse versijose. Draugams nebūsi rodomas kaip prisijungęs vien dėl to, kad atidarytas paleidiklis."
       },
-      "allRequests": "{count, plural, one {Atverti užklausą} few {Visos # užklausos} many {Visos # užklausos} other {Visos # užklausų}}"
+      "allRequests": "{count, plural, one {Atverti užklausą} few {Visos # užklausos} many {Visos # užklausos} other {Visos # užklausų}}",
+      "emotes": {
+        "open": "Jaustukai ir lipdukai",
+        "stickersTab": "Fenek",
+        "emojiTab": "Jaustukai",
+        "recent": "Naujausi",
+        "addReaction": "Pridėti reakciją",
+        "quickReactions": "Greitos reakcijos",
+        "moreReactions": "Daugiau reakcijų",
+        "stickerPreview": "Lipdukas"
+      },
+      "actions": {
+        "muteRoom": "Išjungti pranešimus",
+        "unmuteRoom": "Įjungti pranešimus",
+        "mutePrompt": "Išjungti garsą ir pranešimus:",
+        "mute1h": "1 val.",
+        "mute8h": "8 val.",
+        "muteForever": "Kol vėl įjungsi",
+        "roomMuted": "Pranešimai išjungti",
+        "reply": "Atsakyti",
+        "replyingTo": "Atsakymas: {nick}",
+        "replyDeleted": "Žinutė ištrinta",
+        "edit": "Redaguoti",
+        "editing": "Žinutės redagavimas",
+        "edited": "redaguota",
+        "save": "Išsaugoti",
+        "delete": "Ištrinti",
+        "confirmDelete": "Ištrinti šią žinutę visiems?"
+      }
     },
     "voice": {
       "call": "Skambinti",
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "„macOS“ paprašys suteikti paleidikliui leidimą pritaikymo neįgaliesiems nustatymuose. Be šio leidimo klavišas veiks tik paleidiklio lange.",
         "pushKeyNone": "Pasirinkite klavišą. Kol jo nepasirinksite, mikrofonas neįsijungs.",
         "keyWindowOnly": "Sistema neleidžia paleidikliui aptikti klavišo paspaudimų kituose languose, todėl jis veikia tik čia. „macOS“ suteikite paleidikliui leidimą: sistemos nustatymai → privatumas ir sauga → pritaikymas neįgaliesiems.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "Automatinis garsumo reguliavimas",
+        "autoGainHint": "Tolygiai pagarsina tylų mikrofoną ir prislopina staigius šūksnius.",
+        "hotkeys": "Spartieji klavišai",
+        "muteKey": "Išjungti mikrofoną",
+        "deafenKey": "Išjungti garsą",
+        "keyClear": "Pašalinti",
+        "hotkeysHint": "Paspauskite, kad pokalbio metu įjungtumėte arba išjungtumėte, net ir žaisdami. Į klavišo paspaudimą reaguos ir žaidimas."
       },
       "keys": {
         "left": "{key} (kairysis)",
@@ -8425,7 +8589,8 @@
           "world": "Pasaulis",
           "mod": "Modas",
           "resourcePack": "Resursų paketas",
-          "skin": "Išvaizda"
+          "skin": "Išvaizda",
+          "shaderPack": "Šeideriai"
         },
         "installPack": "Atidaryti modų paketą kataloge",
         "packNotInCatalog": "Šio modų paketo kataloge nėra, o paleidiklis diegia tik modų paketus iš katalogo.",
@@ -8442,7 +8607,39 @@
         "notOpened": "Paleidiklis negali atidaryti šio tipo failų.",
         "noSpace": "Telefone nepakanka vietos šiam failui.",
         "tooLarge": "Failas per didelis paleidikliui.",
-        "unreadable": "Nepavyko perskaityti failo."
+        "unreadable": "Nepavyko perskaityti failo.",
+        "addShaderPack": "Pridėti šeiderius"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "Žaidimo aplankas",
+          "mods": "Modų aplankas",
+          "saves": "Pasaulių aplankas",
+          "resourcepacks": "Resursų paketų aplankas",
+          "shaderpacks": "Šeiderių aplankas",
+          "logs": "Žurnalų aplankas",
+          "screenshots": "Ekrano nuotraukų aplankas",
+          "config": "Nustatymų aplankas",
+          "crashReports": "Strigčių ataskaitų aplankas"
+        },
+        "intro": "Telefono programinė įranga neleido tiesiogiai atidaryti sistemos failų tvarkytuvės. Šį aplanką galite atidaryti patys per programą „Failai“ arba ZArchiver – paleidiklis jau prijungtas prie Android sistemos saugyklos.",
+        "pathLabel": "Kelias failų tvarkytuvėje",
+        "filesApp": "Failai",
+        "appName": "Fenek Launcher",
+        "step1": "Atidarykite programą „Failai“ (arba ZArchiver).",
+        "step2": "Šoniniame meniu pasirinkite Fenek Launcher.",
+        "step3Root": "Atidarykite aplanką {target}.",
+        "step3Sub": "Atidarykite {target} → {subpath}.",
+        "addMod": "Pridėti .jar failą iš telefono",
+        "addingMod": "Pridedama…",
+        "pickModTitle": "Pasirinkite modą (.jar)",
+        "modAdded": "Pridėta kaip {name}.",
+        "retry": "Bandyti dar kartą",
+        "retryFull": "Bandyti atidaryti dar kartą",
+        "retrying": "Atidaroma…",
+        "copyPath": "Kopijuoti kelią",
+        "copied": "Nukopijuota",
+        "close": "Užverti"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "Paleidiklio konsolė",
         "filterZip": "ZIP archyvas",
         "filterModrinthPack": "Modrinth modų paketas",
-        "filterCurseforgePack": "CurseForge modų paketas"
+        "filterCurseforgePack": "CurseForge modų paketas",
+        "filterImportArchive": "Modų paketai ir ZIP archyvai"
       },
       "phoneEditor": {
         "done": "Baigta",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "Seno duomenų aplanko trynimas",
     "Couldn’t save details of an interrupted operation.": "Nepavyko išsaugoti informacijos apie nutrauktą veiksmą.",
     "Couldn’t download {what} (HTTP {status}).": "Nepavyko atsisiųsti {what} (HTTP {status}).",
-    "Drag in just one folder or one zip.": "Nuvilk vieną aplanką arba vieną ZIP archyvą.",
     "The map stopped drawing.": "Žemėlapio piešimas sustojo.",
     "Duplicating stopped.": "Kopijos kūrimas sustabdytas.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Kiekvienas JVM parametras turi prasidėti „-“, o reikšmė rašoma po „=“: {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "Perduodamų failų sąrašas neatitinka kambario nurodyto sąrašo.",
     "The world handoff size does not match its files.": "Nurodytas perduodamo pasaulio dydis neatitinka jo failų dydžio.",
     "The world handoff was cancelled.": "Pasaulio perdavimas atšauktas.",
-    "This world handoff uses an unsupported format.": "Šio pasaulio perdavimo formatas nepalaikomas."
+    "This world handoff uses an unsupported format.": "Šio pasaulio perdavimo formatas nepalaikomas.",
+    "This file isn’t a Minecraft mod (.jar).": "Šis failas nėra „Minecraft“ modas (.jar).",
+    "Drag in just one folder, zip or .mrpack.": "Nuvilkite tik vieną aplanką, zip arba .mrpack failą.",
+    "Too many files selected.": "Pasirinkta per daug failų."
   }
 }

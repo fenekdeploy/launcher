@@ -591,7 +591,9 @@
           "friends": "Kaverit ja chat eivät toimi. Vika on meidän päässämme, ei sinun",
           "worlds": "Maailmat kavereiden kanssa eivät toimi. Vika on meidän päässämme, ei sinun",
           "mods": "Modiluettelo ei toimi. Vika on meidän päässämme, ei sinun",
-          "skins": "Skinit eivät toimi. Vika on meidän päässämme, ei sinun"
+          "skins": "Skinit eivät toimi. Vika on meidän päässämme, ei sinun",
+          "oauth": "Fenek-tilille kirjautuminen ei toimi. Vika on meidän päässämme, ei sinun",
+          "updates": "Käynnistimen päivitykset ja varapalvelin eivät toimi. Vika on meidän päässämme, ei sinun"
         },
         "meaning": {
           "microsoft": "Et voi juuri nyt kirjautua sisään tai vaihtaa skiniä.",
@@ -600,7 +602,9 @@
           "friends": "Käynnistin toimii muuten normaalisti.",
           "worlds": "Yksinpeli toimii edelleen.",
           "mods": "Asentamasi modit toimivat edelleen.",
-          "skins": "Peli toimii. Skinit tulevat näkyviin myöhemmin."
+          "skins": "Peli toimii. Skinit tulevat näkyviin myöhemmin.",
+          "oauth": "Et voi juuri nyt kirjautua Fenek-tilillesi. Asennetut pelit käynnistyvät edelleen.",
+          "updates": "Päivitykset ja lataukset varapalvelimelta eivät ole juuri nyt käytettävissä. Asennetut pelit toimivat edelleen."
         },
         "name": {
           "microsoft": "Microsoft-kirjautuminen",
@@ -609,7 +613,9 @@
           "friends": "Kaverit ja chat",
           "worlds": "Maailmat kavereiden kanssa",
           "mods": "Modiluettelo",
-          "skins": "Skinit"
+          "skins": "Skinit",
+          "oauth": "Fenek-tili",
+          "updates": "Päivitykset ja varapalvelin"
         },
         "severalTitle": "Useita palveluja on nyt poissa käytöstä",
         "severalLine": "Vika ei ole sinussa: palvelimemme havaitsee saman ongelman.",
@@ -1779,7 +1785,17 @@
             "bad": "Tämä ei ole skini. Kuvan on oltava 64, 128 tai 256 pikseliä leveä neliö tai enintään 32 tällaisen ruudun nauha."
           },
           "zoom": "Zoomaus",
-          "more": "Lisää"
+          "more": "Lisää",
+          "paint": "Mitä maalataan",
+          "glow": {
+            "title": "Hohto",
+            "level": "Kirkkaus",
+            "levelN": "Kirkkaus {n}",
+            "hint": "Hohtavat pikselit näkyvät pimeässä kuin hämähäkin silmät. Kynällä asetat pikselin hohdon kirkkauden väliltä 1–15, ja pyyhekumilla sammutat hohdon. Pikselin väri ei muutu. Hohdon näkevät pelaajat, joilla on käynnistimen modi. Tässä näkyvä hahmo näyttää, miltä skinisi näyttää yöllä.",
+            "count": "{n, plural, one {# pikseli hohtaa} other {# pikseliä hohtaa}}",
+            "none": "Mikään ei vielä hohda.",
+            "clear": "Sammuta kaikki"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "odottaa lähetystä",
           "hereOnly": "vain tällä laitteella",
           "copy": "kopio laitteelta {device}",
-          "copyElsewhere": "kopio toiselta laitteelta"
+          "copyElsewhere": "kopio toiselta laitteelta",
+          "open": "avoinna laitteella {device}",
+          "openElsewhere": "avoinna toisella laitteella",
+          "openNotice": "Yksi näistä maailmoista on avoinna toisella laitteella. Jos avaat sen myös täällä, molemmat kopiot säilytetään."
         },
         "syncOff": "{name} säilyy vain tällä laitteella. Pilvessä oleva kopio säilyy siellä.",
         "syncOn": "{name} synkronoidaan taas."
@@ -2552,7 +2571,14 @@
         "resourcepacks": "Resurssipakettien kansio",
         "shaderpacks": "Shaderien kansio",
         "logs": "Lokikansio"
-      }
+      },
+      "phoneRenderer": "OpenGL-renderöijä",
+      "phoneRendererAuto": "Automaattinen",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "Automaattinen valitsee MobileGluesin versiolle 1.17 ja uudemmille sekä GL4ES:n versiolle 1.16 ja vanhemmille modipaketeille. Muuta tätä vain, jos pelin tai modin grafiikassa on virheitä.",
+      "phoneRendererWarnGl4es": "GL4ES tukee vain OpenGL 2.1:tä. Minecraft 1.17 ja uudemmat tarvitsevat yleensä MobileGluesin (tai automaattisen valinnan).",
+      "phoneRendererWarnMobileglues": "MobileGlues ei tue OpenGL 2.1:n kiinteitä grafiikkatoimintoja. Minecraft 1.16:ssa ja vanhemmissa näyttö voi jäädä tyhjäksi. Käytä GL4ES:ää (tai automaattista valintaa)."
     },
     "memory": {
       "recommended": "Suositus: {mib, number, ::group-off} MiB ({reason}).",
@@ -2971,6 +2997,21 @@
         "title": "Modi ei ole Android-yhteensopiva",
         "cause": "{modId, select, none {Modi} other {Modi {modId}}} yritti ladata Linux-tietokoneille tarkoitetun kirjaston ({module}, vaatii kirjaston {library}), jota Androidissa ei ole.",
         "fix": "Poista tämä modi käytöstä tai poista se kokonaan. Vain modin tekijä voi lisätä siihen Android-tuen."
+      },
+      "phoneModAlign": {
+        "title": "Modi ei tue 16 kt:n Android-laitteita",
+        "cause": "{modId, select, none {Modi} other {Modi {modId}}} sisältää kirjaston ({module}), jonka kohdistus on 4 kt. Android 15:tä tai uudempaa käyttävät laitteet, joiden sivukoko on 16 kt, eivät voi ladata sitä.",
+        "fix": "Poista modi käytöstä tai kokonaan tai kokeile uudempaa versiota, joka tukee Android 15:tä ja uudempia versioita."
+      },
+      "macModArch": {
+        "title": "Modi on tehty eri Mac-suorittimelle",
+        "cause": "{modId, select, none {Modi} other {Modi {modId}}} yritti ladata arkkitehtuurille {have} tehdyn kirjaston ({module}), mutta tämä Mac vaatii arkkitehtuurin {need}.",
+        "fix": "Poistakaa tämä modi käytöstä tai valitkaa Mac-tietokoneenne suorittimelle tehty versio."
+      },
+      "platformModNative": {
+        "title": "Modin natiivikirjasto ei sovi tähän järjestelmään",
+        "cause": "{modId, select, none {Modi} other {Modi {modId}}} yritti ladata natiivikirjaston ({module}), joka ei sovi käyttöjärjestelmällesi tai suorittimellesi.",
+        "fix": "Poista tämä modi käytöstä tai poista se kokonaan, tai valitse järjestelmällesi sopiva versio."
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux tietokoneella"
+          "linux": "Linux tietokoneella",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "Tässä versiossa on kirjastot vain tietokoneille, joten se ei käynnisty tällä puhelimella.",
         "graphicsPhone": "{pc}, puhelimella {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan-renderöinti",
           "desktop_gui": "työpöytäikkunat"
-        }
+        },
+        "platformFact": "Järjestelmät",
+        "otherPlatform": "Muut järjestelmät",
+        "otherPlatformFact": "Ei välttämättä käynnisty täällä. Sisältää natiivikirjastot vain seuraaville järjestelmille: {platforms}.",
+        "otherPlatformHere": "Tämä versio ei välttämättä käynnisty tällä tietokoneella, sillä se sisältää natiivikirjastot vain seuraaville järjestelmille: {platforms}. Sen asentamista voi silti kokeilla tai valita toisen version.",
+        "osIncompatible": "Ei tälle järjestelmälle",
+        "osIncompatibleFact": "Merkitty yhteensopimattomaksi käyttöjärjestelmänne kanssa.",
+        "osIncompatibleHere": "Tämä modi on merkitty yhteensopimattomaksi käyttöjärjestelmänne kanssa, eikä se välttämättä käynnisty."
       },
       "add": {
         "title": "Lisää {title} asennukseen {name}",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} sisältää kirjastot vain seuraaville alustoille: {platforms}. Modi ei siis käynnisty puhelimella."
+        "pcOnly": "{title} sisältää kirjastot vain seuraaville alustoille: {platforms}. Modi ei siis käynnisty puhelimella.",
+        "otherPlatform": "{title} sisältää natiivikirjastot vain seuraaville alustoille: {platforms}. Modi ei siis välttämättä käynnisty tällä tietokoneella."
       },
       "launchCheck": {
         "title": "Peli ei ehkä käynnisty",
@@ -4690,17 +4749,17 @@
         "stepChoose": "Valitse",
         "stepReview": "Tarkista",
         "stepCopy": "Kopioi",
-        "dropHere": "Vedä kansio tai zip tähän",
+        "dropHere": "Vedä kansio, zip tai .mrpack tähän",
         "dropOr": "tai",
         "dropRelease": "Näet sisällön vapauttamalla",
-        "dropOne": "Pudota vain yksi kansio tai zip",
+        "dropOne": "Pudota vain yksi kansio, zip tai .mrpack",
         "fits": "Yhteensopivat:",
         "gameFolder": "Pelikansio/mods",
         "fitsMore": "{count} muuta",
         "untouched": "Alkuperäiset tiedostot eivät muutu: kaikki kopioidaan uuteen asennukseen.",
-        "pickZip": "Valitse zip…",
+        "pickZip": "Valitse zip tai .mrpack…",
         "pickFolder": "Valitse kansio…",
-        "pickZipTitle": "Valitse viety asennus (zip)",
+        "pickZipTitle": "Valitse viety asennus (zip tai .mrpack)",
         "pickFolderTitle": "Valitse asennus- tai modikansio",
         "reading": "Tarkistetaan sisältöä…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "Badlion Client -pelikansio",
           "zalith": "Zalith Launcher -modipaketti",
           "fcl": "Fold Craft Launcher -modipaketti",
-          "folder": "Modikansio"
+          "folder": "Modikansio",
+          "mrpack": "Modrinth-modipaketti (.mrpack)"
         },
         "mods": "{count, plural, one {# modi} other {# modia}}",
         "files": "{count, plural, one {# tiedosto} other {# tiedostoa}}",
@@ -4831,7 +4891,8 @@
           "free": "Tarvitaan {need}, puhelimessa vapaana {free}",
           "short": "Kaikille modipaketeille ei ole tilaa. Valittuina ovat ne, jotka mahtuvat.",
           "zone": "Valitse kansio tai zip"
-        }
+        },
+        "downloading": "Ladataan modeja"
       },
       "pack": {
         "install": "Asenna",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "Sulavin",
         "publishGraphicsHint": "Pelaajat voivat muuttaa tätä. Jos Vulkan ei toimi, käynnistin käyttää OpenGL:ää.",
         "packGraphics": "Grafiikka: {pc}",
-        "packGraphicsPhone": "Grafiikka: {pc}, puhelimella {phone}"
+        "packGraphicsPhone": "Grafiikka: {pc}, puhelimella {phone}",
+        "dropHint": "Lisää modeja, resurssipaketteja tai shadereita pudottamalla tähän",
+        "dropAdded": "{count, plural, one {Lisätty tiedosto: {names}} other {Lisätty {count} tiedostoa: {names}}}",
+        "dropWrongLoader": "{count, plural, one {Lisätty, mutta tehty toiselle modilataajalle: {names}} other {Lisätty, mutta tehty toiselle modilataajalle: {names}}}",
+        "dropBlocked": "{count, plural, one {Luettelo esti haitallisen tiedoston: {names}} other {Luettelo esti haitalliset tiedostot: {names}}}",
+        "dropUnsupported": "{count, plural, one {Ohitettu tiedosto, jota ei tueta: {names}} other {Ohitettu tiedostot, joita ei tueta: {names}}}",
+        "searchLabel": "Etsi asennettuja tiedostoja",
+        "searchPlaceholder": "Etsi nimellä tai tiedostolla…",
+        "searchClear": "Tyhjennä haku",
+        "filterLabel": "Suodatin",
+        "filterAll": "Kaikki ({count})",
+        "filterGroupStatus": "Tila",
+        "filterGroupFolder": "Osio",
+        "filterEnabled": "Päällä ({count})",
+        "filterDisabled": "Pois ({count})",
+        "filterUpdates": "Päivityksiä ({count})",
+        "filterPinned": "Kiinnitetyt ({count})",
+        "filterUnused": "Ei enää tarvita ({count})",
+        "filterByHand": "Lisätty käsin ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "Järjestä",
+        "sortDefault": "Oletusjärjestys",
+        "sortName": "Nimi (A–Ö)",
+        "sortSize": "Koko",
+        "sortDisabledFirst": "Pois käytöstä olevat ensin",
+        "sortUpdatesFirst": "Päivitettävät ensin",
+        "moreActions": "Asennettujen tiedostojen muut toiminnot",
+        "bulkMoreActions": "Muut joukkotoiminnot",
+        "shownCount": "Näytetään {shown}/{total}",
+        "resetFilters": "Nollaa suodattimet",
+        "nothingMatches": "Mikään ei vastaa näitä suodattimia.",
+        "selectMode": "Valitse",
+        "selectDone": "Valmis",
+        "selectItem": "Valitse {name}",
+        "selectAllInFolder": "Valitse kaikki ({count})",
+        "clearFolderSelection": "Poista valinnat",
+        "bulkRegion": "Joukkotoiminnot",
+        "selectedCount": "Valittu: {count}",
+        "clearSelection": "Tyhjennä",
+        "bulkEnable": "Ota käyttöön",
+        "bulkDisable": "Poista käytöstä",
+        "bulkRemove": "Poista",
+        "bulkPin": "Kiinnitä valitut",
+        "bulkUnpin": "Irrota valitut",
+        "bulkSaveFavs": "Tallenna valitut kansioon",
+        "bulkConfirmRemove": "Poista ({count})",
+        "bulkRemoveQuestion": "{count, plural, one {Poistetaanko # valittu tiedosto asennuksesta? Maailmoistasi tehdään ensin varmuuskopio.} other {Poistetaanko # valittua tiedostoa asennuksesta? Maailmoistasi tehdään ensin yksi yhteinen varmuuskopio.}}",
+        "bulkNeededBy": "Muut käytössä olevat modit tarvitsevat joitakin näistä: {names}. Niitä tarvitsevat modit eivät käynnisty ilman niitä.",
+        "bulkInWorlds": "Näiden modien kuutioita on maailmoissa: {worlds}. Jos poistat modit, kuutiot katoavat, kun peli seuraavan kerran tallentaa maailman.",
+        "bulkAlsoRemove": "Poista myös kirjastot, joita vain nämä modit tarvitsevat: {names}",
+        "bulkCheckingNeeds": "Tarkistetaan riippuvuuksia…"
       },
       "catalog": {
         "requestsGroup": "Pyyntösi luetteloon",
@@ -6434,7 +6545,9 @@
         "game": "Kaikkien modipakettien on käytettävä samaa Minecraft-versiota ja samaa modilataajaa.",
         "loader": "Valitse modilataaja: Fabric, Quilt, Forge tai NeoForge.",
         "banned": "Voit kieltää enintään 50 modia luettelosta.",
-        "server": "Jokin meni pieleen. Yritä uudelleen."
+        "server": "Jokin meni pieleen. Yritä uudelleen.",
+        "webhook": "Anna kelvollinen Discord-webhookin linkki (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord ei hyväksynyt testiviestiä. Tarkista, ettei webhookia ole poistettu."
       },
       "add": {
         "title": "Lisää palvelin",
@@ -6739,7 +6852,23 @@
           "joinArgs": "Käynnistysasetukset",
           "copy": "Kopioi: {what}",
           "copied": "Kopioitu"
-        }
+        },
+        "month": "Pelaajat 30 päivältä",
+        "monthRange": "30 päivää: {min, number}–{max, number}",
+        "monthEmpty": "Ei pelaajia viimeisten 30 päivän aikana",
+        "periodWeek": "7 päivää",
+        "periodMonth": "30 päivää",
+        "downSince": "Ei vastaa ({since} alkaen)",
+        "alertsTitle": "Katkosilmoitukset (Discord)",
+        "alertsHint": "Liitä Discord-kanavan webhook-osoite, niin saat ilmoituksen, jos palvelin ei vastaa kahteen peräkkäiseen tunnin välein tehtävään tarkistukseen ja kun se toimii taas.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "Tallenna webhook",
+        "alertsTest": "Lähetä testi",
+        "alertsRemove": "Poista webhook",
+        "alertsSaved": "Webhook tallennettu.",
+        "alertsTested": "Testiviesti lähetetty Discordiin.",
+        "alertsRemoved": "Webhook poistettu.",
+        "alertsActive": "Yhdistetty: {masked}"
       },
       "build": {
         "title": "Palvelimen modipaketti",
@@ -7320,7 +7449,35 @@
         "acceptSwitch": "Salli kaveripyynnöt",
         "sameList": "Tämä on sama lista kuin Minecraft 26.2:ssa ja uudemmissa. Et näy kavereillesi paikalla olevana vain siksi, että käynnistin on auki."
       },
-      "openAskUnknown": "Maailmaa, jonka avaamisesta sinulle lähetettiin pyyntö, ei löydy huoneistasi."
+      "openAskUnknown": "Maailmaa, jonka avaamisesta sinulle lähetettiin pyyntö, ei löydy huoneistasi.",
+      "emotes": {
+        "open": "Emojit ja tarrat",
+        "stickersTab": "Fenek",
+        "emojiTab": "Emojit",
+        "recent": "Viimeisimmät",
+        "addReaction": "Lisää reaktio",
+        "quickReactions": "Pikareaktiot",
+        "moreReactions": "Lisää reaktioita",
+        "stickerPreview": "Tarra"
+      },
+      "actions": {
+        "muteRoom": "Poista ilmoitukset käytöstä",
+        "unmuteRoom": "Ota ilmoitukset käyttöön",
+        "mutePrompt": "Mykistä äänet ja ilmoitukset:",
+        "mute1h": "1 tunti",
+        "mute8h": "8 tuntia",
+        "muteForever": "Toistaiseksi",
+        "roomMuted": "Ilmoitukset poistettu käytöstä",
+        "reply": "Vastaa",
+        "replyingTo": "Vastaus käyttäjälle {nick}",
+        "replyDeleted": "Viesti poistettu",
+        "edit": "Muokkaa",
+        "editing": "Viestin muokkaus",
+        "edited": "muokattu",
+        "save": "Tallenna",
+        "delete": "Poista",
+        "confirmDelete": "Poistetaanko tämä viesti kaikilta?"
+      }
     },
     "voice": {
       "call": "Soita",
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "macOS pyytää antamaan käynnistimelle käyttöoikeuden Käyttöapu-asetuksissa. Ilman sitä näppäin toimii vain käynnistimen ikkunassa.",
         "pushKeyNone": "Valitse näppäin. Mikrofoni ei avaudu ennen valintaa.",
         "keyWindowOnly": "Järjestelmä ei anna käynnistimen tunnistaa näppäinpainalluksia muissa ikkunoissa, joten näppäin toimii vain tässä. Anna macOS:ssä käynnistimelle käyttöoikeus kohdassa Järjestelmäasetukset → Tietosuoja ja suojaus → Käyttöapu.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "Automaattinen äänentasaus",
+        "autoGainHint": "Voimistaa hiljaista mikrofoniääntä pehmeästi ja vaimentaa äkillisiä huutoja.",
+        "hotkeys": "Pikanäppäimet",
+        "muteKey": "Sulje mikrofoni",
+        "deafenKey": "Poista äänet käytöstä",
+        "keyClear": "Tyhjennä",
+        "hotkeysHint": "Vaihda tilaa painamalla pikanäppäintä puhelun aikana, myös pelissä. Painallus välittyy myös peliin."
       },
       "keys": {
         "left": "{key} (vasen)",
@@ -8425,7 +8589,8 @@
           "world": "Maailma",
           "mod": "Modi",
           "resourcePack": "Resurssipaketti",
-          "skin": "Skini"
+          "skin": "Skini",
+          "shaderPack": "Shaderit"
         },
         "installPack": "Avaa modipaketti luettelossa",
         "packNotInCatalog": "Tätä modipakettia ei ole luettelossa. Käynnistin asentaa modipaketteja vain luettelosta.",
@@ -8442,7 +8607,39 @@
         "notOpened": "Käynnistin ei voi avata tämän tyyppistä tiedostoa.",
         "noSpace": "Puhelimessa ei ole tarpeeksi tilaa tälle tiedostolle.",
         "tooLarge": "Tiedosto on liian suuri käynnistimelle.",
-        "unreadable": "Tiedoston lukeminen epäonnistui."
+        "unreadable": "Tiedoston lukeminen epäonnistui.",
+        "addShaderPack": "Lisää shaderit"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "Pelikansio",
+          "mods": "Modikansio",
+          "saves": "Maailmakansio",
+          "resourcepacks": "Resurssipakettikansio",
+          "shaderpacks": "Shaderikansio",
+          "logs": "Lokikansio",
+          "screenshots": "Kuvankaappauskansio",
+          "config": "Asetuskansio",
+          "crashReports": "Kaatumisraporttikansio"
+        },
+        "intro": "Puhelimen laiteohjelmisto esti järjestelmän tiedostonhallinnan avaamisen suoraan. Voitte avata tämän kansion itse Tiedostot-sovelluksessa tai ZArchiverissa – käynnistin on jo yhdistetty Androidin järjestelmätallennustilaan.",
+        "pathLabel": "Polku tiedostonhallinnassa",
+        "filesApp": "Tiedostot",
+        "appName": "Fenek Launcher",
+        "step1": "Avatkaa Tiedostot-sovellus (tai ZArchiver).",
+        "step2": "Valitkaa sivuvalikosta Fenek Launcher.",
+        "step3Root": "Avatkaa kansio {target}.",
+        "step3Sub": "Avatkaa {target} → {subpath}.",
+        "addMod": "Lisää .jar-tiedosto puhelimesta",
+        "addingMod": "Lisätään…",
+        "pickModTitle": "Valitse modi (.jar)",
+        "modAdded": "Lisätty nimellä {name}.",
+        "retry": "Yritä uudelleen",
+        "retryFull": "Yritä avata uudelleen",
+        "retrying": "Avataan…",
+        "copyPath": "Kopioi polku",
+        "copied": "Kopioitu",
+        "close": "Sulje"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "Käynnistimen konsoli",
         "filterZip": "ZIP-arkisto",
         "filterModrinthPack": "Modrinth-modipaketti",
-        "filterCurseforgePack": "CurseForge-modipaketti"
+        "filterCurseforgePack": "CurseForge-modipaketti",
+        "filterImportArchive": "Modipaketit ja ZIP-arkistot"
       },
       "phoneEditor": {
         "done": "Valmis",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "Vanhan datakansion poistaminen",
     "Couldn’t save details of an interrupted operation.": "Keskeytyneen toiminnon tietoja ei voitu tallentaa.",
     "Couldn’t download {what} (HTTP {status}).": "Lataaminen epäonnistui: {what} (HTTP {status}).",
-    "Drag in just one folder or one zip.": "Vedä tähän yksi kansio tai zip-tiedosto.",
     "The map stopped drawing.": "Kartan piirtäminen pysähtyi.",
     "Duplicating stopped.": "Monistaminen keskeytettiin.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Jokaisen JVM-parametrin on alettava merkillä ”-”, ja arvo kirjoitetaan merkin ”=” jälkeen: {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "Siirrettävien tiedostojen luettelo ei vastaa huoneen ilmoittamaa luetteloa.",
     "The world handoff size does not match its files.": "Maailman siirron koko ei vastaa tiedostojen kokoa.",
     "The world handoff was cancelled.": "Maailman siirto peruttiin.",
-    "This world handoff uses an unsupported format.": "Tässä maailman siirrossa käytettyä muotoa ei tueta."
+    "This world handoff uses an unsupported format.": "Tässä maailman siirrossa käytettyä muotoa ei tueta.",
+    "This file isn’t a Minecraft mod (.jar).": "Tämä tiedosto ei ole Minecraft-modi (.jar).",
+    "Drag in just one folder, zip or .mrpack.": "Vedä tähän vain yksi kansio, zip tai .mrpack.",
+    "Too many files selected.": "Liian monta tiedostoa valittu."
   }
 }

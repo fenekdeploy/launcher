@@ -589,7 +589,9 @@
           "friends": "Los amigos y el chat no funcionan. El problema es nuestro, no tuyo",
           "worlds": "Los mundos con amigos no funcionan. El problema es nuestro, no tuyo",
           "mods": "El catálogo de mods no funciona. El problema es nuestro, no tuyo",
-          "skins": "Los aspectos no funcionan. El problema es nuestro, no tuyo"
+          "skins": "Los aspectos no funcionan. El problema es nuestro, no tuyo",
+          "oauth": "El inicio de sesión de Fenek no funciona. El problema es nuestro, no tuyo",
+          "updates": "Las actualizaciones del launcher y el servidor alternativo de descargas no funcionan. El problema es nuestro, no tuyo"
         },
         "meaning": {
           "sessions": "El modo de un jugador y los mundos con amigos siguen funcionando.",
@@ -598,7 +600,9 @@
           "worlds": "El modo de un jugador sigue funcionando.",
           "mods": "Los mods que tienes instalados siguen funcionando.",
           "microsoft": "Por ahora no puedes iniciar sesión ni cambiar de aspecto.",
-          "skins": "El juego funciona; los aspectos aparecerán más tarde."
+          "skins": "El juego funciona; los aspectos aparecerán más tarde.",
+          "oauth": "Por ahora no puedes iniciar sesión en tu cuenta de Fenek. Los juegos instalados se siguen iniciando.",
+          "updates": "Por ahora no están disponibles las actualizaciones ni las descargas desde el servidor alternativo. Los juegos instalados siguen funcionando."
         },
         "name": {
           "microsoft": "Inicio de sesión de Microsoft",
@@ -607,7 +611,9 @@
           "friends": "Amigos y chat",
           "worlds": "Mundos con amigos",
           "mods": "Catálogo de mods",
-          "skins": "Aspectos"
+          "skins": "Aspectos",
+          "oauth": "Cuenta de Fenek",
+          "updates": "Actualizaciones y servidor alternativo"
         },
         "severalTitle": "Varios servicios no funcionan ahora mismo",
         "severalLine": "No es cosa tuya: nuestro servidor detecta lo mismo.",
@@ -1768,7 +1774,17 @@
           "clean": "No hay problemas, el aspecto está listo.",
           "keys": "Teclas",
           "zoom": "Zoom",
-          "more": "Más"
+          "more": "Más",
+          "paint": "Qué pintar",
+          "glow": {
+            "title": "Resplandor",
+            "level": "Brillo",
+            "levelN": "Brillo {n}",
+            "hint": "Los píxeles con resplandor se ven en la oscuridad, como los ojos de una araña. El lápiz ajusta cuánto brilla cada píxel, de 1 a 15, y la goma apaga su resplandor. Su color no cambia. Los jugadores con el mod del Launcher ven el resplandor; el personaje que ves aquí muestra tu aspecto de noche.",
+            "count": "{n, plural, one {# píxel brilla} many {# píxeles brillan} other {# píxeles brillan}}",
+            "none": "Aún no brilla nada.",
+            "clear": "Apagar todo"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2537,7 +2553,10 @@
           "waiting": "pendiente de envío",
           "hereOnly": "solo en este dispositivo",
           "copy": "copia de {device}",
-          "copyElsewhere": "copia de otro dispositivo"
+          "copyElsewhere": "copia de otro dispositivo",
+          "open": "abierto en {device}",
+          "openElsewhere": "abierto en otro dispositivo",
+          "openNotice": "Uno de estos mundos está abierto en otro dispositivo. Si lo abres también aquí, se conservarán ambas copias."
         },
         "syncOff": "«{name}» se queda solo en este dispositivo. Su copia en la nube se conserva.",
         "syncOn": "«{name}» vuelve a sincronizarse."
@@ -2552,7 +2571,14 @@
         "logs": "Carpeta de registros"
       },
       "launcherSkins": "Aspectos del launcher",
-      "launcherSkinsHint": "Muestra en este juego los aspectos y las capas de las cuentas del launcher, incluidos los HD y animados. Solo funciona en versiones compatibles del juego."
+      "launcherSkinsHint": "Muestra en este juego los aspectos y las capas de las cuentas del launcher, incluidos los HD y animados. Solo funciona en versiones compatibles del juego.",
+      "phoneRenderer": "Renderizador OpenGL",
+      "phoneRendererAuto": "Auto",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "En automático se usa MobileGlues para 1.17 o posterior y GL4ES para 1.16 y modpacks antiguos. Cambie esta opción solo si el juego o algún mod muestra errores gráficos.",
+      "phoneRendererWarnGl4es": "GL4ES solo ofrece OpenGL 2.1. Minecraft 1.17 y las versiones posteriores suelen necesitar MobileGlues (o Auto).",
+      "phoneRendererWarnMobileglues": "MobileGlues no admite las funciones fijas de OpenGL 2.1. En Minecraft 1.16 y versiones anteriores, la pantalla puede quedarse en blanco; usa GL4ES (o Auto)."
     },
     "memory": {
       "recommended": "Memoria recomendada: {mib, number, ::group-off} MiB para {reason}.",
@@ -2971,6 +2997,21 @@
         "title": "Un mod no es compatible con Android",
         "cause": "{modId, select, none {Un mod} other {El mod {modId}}} ha intentado cargar una biblioteca de Linux para PC ({module}, que necesita {library}) que no existe en Android.",
         "fix": "Desactive o elimine este mod: solo su autor puede hacerlo compatible con Android."
+      },
+      "phoneModAlign": {
+        "title": "Un mod no es compatible con dispositivos Android de 16 KB",
+        "cause": "{modId, select, none {Un mod} other {El mod {modId}}} incluye una biblioteca ({module}) con alineación de 4 KB que los dispositivos con Android 15+ y páginas de 16 KB no pueden cargar.",
+        "fix": "Desactive o elimine este mod, o pruebe una versión más reciente compatible con Android 15+."
+      },
+      "macModArch": {
+        "title": "Un mod está hecho para otro procesador de Mac",
+        "cause": "{modId, select, none {Un mod} other {El mod {modId}}} intentó cargar una biblioteca ({module}) para la arquitectura {have}, pero este Mac necesita {need}.",
+        "fix": "Desactiva este mod o busca una versión para el procesador de tu Mac."
+      },
+      "platformModNative": {
+        "title": "La biblioteca nativa de un mod no es compatible con este sistema",
+        "cause": "{modId, select, none {Un mod} other {El mod {modId}}} ha intentado cargar una biblioteca nativa ({module}) que no es compatible con su sistema operativo o procesador.",
+        "fix": "Desactive o elimine este mod, o elija una versión compatible con su sistema."
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux en ordenador"
+          "linux": "Linux en ordenador",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "Esta versión solo incluye bibliotecas para ordenadores, así que no se iniciará en este móvil.",
         "graphicsPhone": "{pc}, en móvil {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "renderizador Vulkan",
           "desktop_gui": "ventanas de PC"
-        }
+        },
+        "platformFact": "Sistemas",
+        "otherPlatform": "Otros sistemas",
+        "otherPlatformFact": "Puede que no funcione aquí: solo incluye bibliotecas nativas para {platforms}.",
+        "otherPlatformHere": "Esta versión solo incluye bibliotecas nativas para {platforms} y puede que no funcione en este ordenador. Puedes probar a instalarla de todos modos o elegir otra versión.",
+        "osIncompatible": "No es para este sistema",
+        "osIncompatibleFact": "Marcado como incompatible con tu sistema operativo.",
+        "osIncompatibleHere": "Este mod está marcado como incompatible con tu sistema operativo y puede que no funcione aquí."
       },
       "add": {
         "title": "Añadir {title} a {name}",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} solo tiene bibliotecas para {platforms}, así que el mod no funcionará en un móvil."
+        "pcOnly": "{title} solo tiene bibliotecas para {platforms}, así que el mod no funcionará en un móvil.",
+        "otherPlatform": "{title} solo incluye bibliotecas nativas para {platforms}, así que el mod podría no funcionar en este ordenador."
       },
       "launchCheck": {
         "title": "Puede que el juego no arranque",
@@ -4690,17 +4749,17 @@
         "stepChoose": "Elegir",
         "stepReview": "Revisar",
         "stepCopy": "Copiar",
-        "dropHere": "Arrastra aquí una carpeta o un zip",
+        "dropHere": "Arrastra aquí una carpeta, un zip o un .mrpack",
         "dropOr": "o",
         "dropRelease": "Suelta para ver el contenido",
-        "dropOne": "Suelta una sola carpeta o un solo zip",
+        "dropOne": "Suelta una sola carpeta, un solo zip o un solo .mrpack",
         "fits": "Compatible con:",
         "gameFolder": "Carpeta del juego/mods",
         "fitsMore": "{count} más",
         "untouched": "Los archivos originales no cambian: todo se copia en una instalación nueva.",
-        "pickZip": "Elegir zip…",
+        "pickZip": "Elegir zip o .mrpack…",
         "pickFolder": "Elegir carpeta…",
-        "pickZipTitle": "Elige una instalación exportada (zip)",
+        "pickZipTitle": "Elige una instalación exportada (zip o .mrpack)",
         "pickFolderTitle": "Elige la carpeta de la instalación o de mods",
         "reading": "Comprobando el contenido…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "Carpeta del juego de Badlion Client",
           "zalith": "Modpack de Zalith Launcher",
           "fcl": "Modpack de Fold Craft Launcher",
-          "folder": "Carpeta de mods"
+          "folder": "Carpeta de mods",
+          "mrpack": "Modpack de Modrinth (.mrpack)"
         },
         "mods": "{count, plural, one {# mod} many {# mods} other {# mods}}",
         "files": "{count, plural, one {# archivo} many {# archivos} other {# archivos}}",
@@ -4831,7 +4891,8 @@
           "free": "Se necesitan {need}, hay {free} libres en el móvil",
           "zone": "Elige una carpeta o un zip",
           "short": "No hay espacio para todos los modpacks: están marcados los que caben."
-        }
+        },
+        "downloading": "Descargando mods"
       },
       "pack": {
         "install": "Instalar",
@@ -4951,7 +5012,7 @@
         "updateAll": "Actualizar todo ({count})",
         "updating": "Actualizando {done} de {total}…",
         "updatedAll": "Todo está actualizado.",
-        "updatedSome": "{failed, plural, one {No se ha podido actualizar # archivo automáticamente.} many {No se han podido actualizar # archivos automáticamente.} other {No se han podido actualizar # archivos automáticamente.}} Abre el proyecto para saber por qué.",
+        "updatedSome": "{failed, plural, one {No se ha podido actualizar # archivo automáticamente.} many {No se han podido actualizar # archivos automáticamente.} other {No se han podido actualizar # archivos automáticamente.}} Abra el proyecto para saber por qué.",
         "openFolder": "Abrir carpeta de mods",
         "empty": "Aún no hay nada",
         "emptyHint": "Aquí aparecerán los mods, paquetes de recursos y shaders que añadas a esta instalación. Búscalos en el catálogo:",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "Máxima fluidez",
         "publishGraphicsHint": "Los jugadores pueden cambiarlo. Si Vulkan no funciona, el launcher usará OpenGL.",
         "packGraphics": "Gráficos: {pc}",
-        "packGraphicsPhone": "Gráficos: {pc}, en móvil {phone}"
+        "packGraphicsPhone": "Gráficos: {pc}, en móvil {phone}",
+        "dropHint": "Suelte para añadir mods, paquetes de recursos o shaders",
+        "dropAdded": "{count, plural, one {Archivo añadido: {names}} many {{count} archivos añadidos: {names}} other {{count} archivos añadidos: {names}}}",
+        "dropWrongLoader": "{count, plural, one {Añadido, pero es para otro cargador de mods: {names}} many {Añadidos, pero son para otro cargador de mods: {names}} other {Añadidos, pero son para otro cargador de mods: {names}}}",
+        "dropBlocked": "{count, plural, one {El catálogo lo ha bloqueado por ser malicioso: {names}} many {El catálogo los ha bloqueado por ser maliciosos: {names}} other {El catálogo los ha bloqueado por ser maliciosos: {names}}}",
+        "dropUnsupported": "{count, plural, one {Archivo no compatible omitido: {names}} many {Archivos no compatibles omitidos: {names}} other {Archivos no compatibles omitidos: {names}}}",
+        "searchLabel": "Buscar archivos instalados",
+        "searchPlaceholder": "Buscar por nombre o archivo…",
+        "searchClear": "Borrar búsqueda",
+        "filterLabel": "Filtro",
+        "filterAll": "Todos ({count})",
+        "filterGroupStatus": "Estado",
+        "filterGroupFolder": "Sección",
+        "filterEnabled": "Activados ({count})",
+        "filterDisabled": "Desactivados ({count})",
+        "filterUpdates": "Con actualizaciones ({count})",
+        "filterPinned": "Fijados ({count})",
+        "filterUnused": "No se necesitan ({count})",
+        "filterByHand": "Añadidos manualmente ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "Ordenar",
+        "sortDefault": "Orden predeterminado",
+        "sortName": "Nombre (A–Z)",
+        "sortSize": "Tamaño",
+        "sortDisabledFirst": "Desactivados primero",
+        "sortUpdatesFirst": "Con actualizaciones primero",
+        "moreActions": "Más acciones para archivos instalados",
+        "bulkMoreActions": "Más acciones en grupo",
+        "shownCount": "Mostrando {shown} de {total}",
+        "resetFilters": "Restablecer filtros",
+        "nothingMatches": "No hay resultados con estos filtros.",
+        "selectMode": "Seleccionar",
+        "selectDone": "Listo",
+        "selectItem": "Seleccionar {name}",
+        "selectAllInFolder": "Seleccionar todo ({count})",
+        "clearFolderSelection": "Desmarcar todo",
+        "bulkRegion": "Acciones en grupo",
+        "selectedCount": "Seleccionados: {count}",
+        "clearSelection": "Desmarcar",
+        "bulkEnable": "Activar",
+        "bulkDisable": "Desactivar",
+        "bulkRemove": "Eliminar",
+        "bulkPin": "Fijar selección",
+        "bulkUnpin": "Desfijar selección",
+        "bulkSaveFavs": "Guardar selección en una carpeta",
+        "bulkConfirmRemove": "Eliminar ({count})",
+        "bulkRemoveQuestion": "{count, plural, one {¿Eliminar # archivo seleccionado de la instalación? Antes se creará una copia de seguridad de los mundos.} many {¿Eliminar # archivos seleccionados de la instalación? Antes se creará una única copia de seguridad de los mundos.} other {¿Eliminar # archivos seleccionados de la instalación? Antes se creará una única copia de seguridad de los mundos.}}",
+        "bulkNeededBy": "Otros mods activados necesitan algunos de ellos: {names}. Sin ellos, no podrán iniciarse.",
+        "bulkInWorlds": "Hay bloques de estos mods en los mundos: {worlds}. Sin estos mods, esos bloques desaparecerán la próxima vez que el juego guarde el mundo.",
+        "bulkAlsoRemove": "Eliminar también las bibliotecas que solo necesitan estos mods: {names}",
+        "bulkCheckingNeeds": "Comprobando dependencias…"
       },
       "catalog": {
         "requestsGroup": "Tus solicitudes al catálogo",
@@ -6434,7 +6545,9 @@
         "game": "Todos los modpacks deben usar la misma versión de Minecraft y el mismo cargador de mods.",
         "loader": "Elige un cargador de mods: Fabric, Quilt, Forge o NeoForge.",
         "banned": "Puedes prohibir hasta 50 mods del catálogo.",
-        "server": "Algo ha salido mal. Vuelve a intentarlo."
+        "server": "Algo ha salido mal. Vuelve a intentarlo.",
+        "webhook": "Introduce un enlace válido de webhook de Discord (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord no ha aceptado el mensaje de prueba. Comprueba que el webhook siga existiendo."
       },
       "add": {
         "title": "Añadir un servidor",
@@ -6739,7 +6852,23 @@
           "pictureTitle": "Imagen del modpack",
           "remove": "Quitar modpack",
           "removeTitle": "¿Quitar el modpack?"
-        }
+        },
+        "month": "Jugadores en 30 días",
+        "monthRange": "En 30 días: de {min, number} a {max, number}",
+        "monthEmpty": "No ha habido jugadores en los últimos 30 días",
+        "periodWeek": "7 días",
+        "periodMonth": "30 días",
+        "downSince": "No responde desde {since}",
+        "alertsTitle": "Avisos de caída (Discord)",
+        "alertsHint": "Pegue el webhook de un canal de Discord para recibir un aviso si el servidor no responde a 2 comprobaciones horarias seguidas y cuando vuelva a estar disponible.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "Guardar webhook",
+        "alertsTest": "Enviar prueba",
+        "alertsRemove": "Eliminar webhook",
+        "alertsSaved": "Webhook guardado.",
+        "alertsTested": "Mensaje de prueba enviado a Discord.",
+        "alertsRemoved": "Webhook eliminado.",
+        "alertsActive": "Conectado: {masked}"
       },
       "build": {
         "title": "Modpack del servidor",
@@ -7320,7 +7449,35 @@
       "reportSkin": "Denunciar aspecto",
       "reportSkinSent": "Se ha enviado tu denuncia sobre el aspecto de {nick}. ¡Gracias!",
       "reportSkinNone": "{nick} no tiene ningún aspecto del launcher que puedas denunciar.",
-      "worldAskFacts": "Un código válido durante 24 horas y para una sola entrada a «{room}»"
+      "worldAskFacts": "Un código válido durante 24 horas y para una sola entrada a «{room}»",
+      "emotes": {
+        "open": "Emojis y stickers",
+        "stickersTab": "Fenek",
+        "emojiTab": "Emojis",
+        "recent": "Recientes",
+        "addReaction": "Añadir reacción",
+        "quickReactions": "Reacciones rápidas",
+        "moreReactions": "Más reacciones",
+        "stickerPreview": "Sticker"
+      },
+      "actions": {
+        "muteRoom": "Silenciar notificaciones",
+        "unmuteRoom": "Activar notificaciones",
+        "mutePrompt": "Silenciar sonido y notificaciones:",
+        "mute1h": "1 hora",
+        "mute8h": "8 horas",
+        "muteForever": "Hasta que las actives",
+        "roomMuted": "Notificaciones silenciadas",
+        "reply": "Responder",
+        "replyingTo": "Respuesta a {nick}",
+        "replyDeleted": "Mensaje eliminado",
+        "edit": "Editar",
+        "editing": "Editando mensaje",
+        "edited": "editado",
+        "save": "Guardar",
+        "delete": "Eliminar",
+        "confirmDelete": "¿Eliminar este mensaje para todos?"
+      }
     },
     "voice": {
       "call": "Llamar",
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "En macOS, el sistema te pedirá que des permiso al launcher en los ajustes de Accesibilidad. Sin ese permiso, la tecla solo funciona en la ventana del launcher.",
         "pushKeyNone": "Elige una tecla. Hasta que lo hagas, el micrófono no se activará.",
         "keyWindowOnly": "El sistema no permite que el launcher detecte la tecla en otras ventanas, así que solo funciona aquí. En macOS, da permiso al launcher en Ajustes del Sistema → Privacidad y seguridad → Accesibilidad.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "Ajuste automático de volumen",
+        "autoGainHint": "Sube suavemente el volumen de los micrófonos que se oyen bajo y atenúa los gritos repentinos.",
+        "hotkeys": "Atajos de teclado",
+        "muteKey": "Desactivar micrófono",
+        "deafenKey": "Desactivar sonido",
+        "keyClear": "Quitar",
+        "hotkeysHint": "Pulsa la tecla para activar o desactivar la función durante una llamada, incluso mientras juegas. El juego también recibirá la pulsación."
       },
       "keys": {
         "left": "{key} (izquierda)",
@@ -8424,7 +8588,8 @@
           "mod": "Mod",
           "resourcePack": "Paquete de recursos",
           "pack": "Modpack",
-          "skin": "Aspecto"
+          "skin": "Aspecto",
+          "shaderPack": "Paquete de shaders"
         },
         "addWorld": "Añadir mundo",
         "addMod": "Añadir mod",
@@ -8441,9 +8606,41 @@
         "unreadable": "No se ha podido leer el archivo.",
         "installPack": "Abrir modpack en el catálogo",
         "packNotInCatalog": "Este modpack no está en el catálogo y el launcher solo instala modpacks del catálogo.",
-        "makeSkin": "Usar como aspecto"
+        "makeSkin": "Usar como aspecto",
+        "addShaderPack": "Añadir paquete de shaders"
       },
-      "shareSkinHint": "Enviar el archivo del aspecto a otra app"
+      "shareSkinHint": "Enviar el archivo del aspecto a otra app",
+      "folderFallback": {
+        "titles": {
+          "game": "Carpeta del juego",
+          "mods": "Carpeta de mods",
+          "saves": "Carpeta de mundos",
+          "resourcepacks": "Carpeta de paquetes de recursos",
+          "shaderpacks": "Carpeta de shaders",
+          "logs": "Carpeta de registros",
+          "screenshots": "Carpeta de capturas de pantalla",
+          "config": "Carpeta de ajustes",
+          "crashReports": "Carpeta de informes de errores"
+        },
+        "intro": "El firmware del móvil ha impedido abrir directamente el gestor de archivos del sistema. Puede abrir esta carpeta manualmente desde Archivos o ZArchiver: el launcher ya está conectado al almacenamiento del sistema Android.",
+        "pathLabel": "Ruta en el gestor de archivos",
+        "filesApp": "Archivos",
+        "appName": "Fenek Launcher",
+        "step1": "Abra la app Archivos (o ZArchiver).",
+        "step2": "Seleccione Fenek Launcher en el menú lateral.",
+        "step3Root": "Abra la carpeta {target}.",
+        "step3Sub": "Abra {target} → {subpath}.",
+        "addMod": "Añadir archivo .jar del móvil",
+        "addingMod": "Añadiendo…",
+        "pickModTitle": "Seleccione un mod (.jar)",
+        "modAdded": "Añadido como {name}.",
+        "retry": "Reintentar",
+        "retryFull": "Volver a intentar abrir",
+        "retrying": "Abriendo…",
+        "copyPath": "Copiar ruta",
+        "copied": "Copiado",
+        "close": "Cerrar"
+      }
     },
     "parental": {
       "section": "Para padres",
@@ -8715,7 +8912,8 @@
         "consoleTitle": "Consola del Launcher",
         "filterZip": "Archivo ZIP",
         "filterModrinthPack": "Modpack de Modrinth",
-        "filterCurseforgePack": "Modpack de CurseForge"
+        "filterCurseforgePack": "Modpack de CurseForge",
+        "filterImportArchive": "Modpacks y archivos ZIP"
       },
       "phoneEditor": {
         "done": "Listo",
@@ -9126,7 +9324,6 @@
     "Deleting the old data folder": "Eliminando la carpeta de datos antigua",
     "Couldn’t save details of an interrupted operation.": "No se han podido guardar los detalles de una operación interrumpida.",
     "Couldn’t download {what} (HTTP {status}).": "No se ha podido descargar {what} (HTTP {status}).",
-    "Drag in just one folder or one zip.": "Arrastra una sola carpeta o un solo zip.",
     "The map stopped drawing.": "Se ha detenido el dibujo del mapa.",
     "Duplicating stopped.": "Se ha detenido la duplicación.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Cada parámetro de la JVM debe empezar por «-», y su valor debe ir después de «=»: {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "La lista de archivos de la transferencia no coincide con la anunciada por la sala.",
     "The world handoff size does not match its files.": "El tamaño de la transferencia del mundo no coincide con el de sus archivos.",
     "The world handoff was cancelled.": "Se ha cancelado la transferencia del mundo.",
-    "This world handoff uses an unsupported format.": "Esta transferencia del mundo usa un formato no compatible."
+    "This world handoff uses an unsupported format.": "Esta transferencia del mundo usa un formato no compatible.",
+    "This file isn’t a Minecraft mod (.jar).": "Este archivo no es un mod de Minecraft (.jar).",
+    "Drag in just one folder, zip or .mrpack.": "Arrastre solo una carpeta, un zip o un .mrpack.",
+    "Too many files selected.": "Has seleccionado demasiados archivos."
   }
 }

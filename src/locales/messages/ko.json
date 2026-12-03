@@ -591,7 +591,9 @@
           "friends": "친구와 채팅 기능에 장애가 생겼어요. 저희 쪽 문제예요",
           "worlds": "친구와 함께하는 세계에 장애가 생겼어요. 저희 쪽 문제예요",
           "mods": "모드 목록에 장애가 생겼어요. 저희 쪽 문제예요",
-          "skins": "스킨 기능에 장애가 생겼어요. 저희 쪽 문제예요"
+          "skins": "스킨 기능에 장애가 생겼어요. 저희 쪽 문제예요",
+          "oauth": "Fenek 계정 로그인에 장애가 생겼어요. 저희 쪽 문제예요",
+          "updates": "런처 업데이트와 다운로드 미러 서버에 장애가 생겼어요. 저희 쪽 문제예요"
         },
         "meaning": {
           "microsoft": "지금은 로그인하거나 스킨을 바꿀 수 없어요.",
@@ -600,7 +602,9 @@
           "friends": "런처의 다른 기능은 정상적으로 작동해요.",
           "worlds": "싱글플레이는 이용할 수 있어요.",
           "mods": "이미 설치한 모드는 계속 사용할 수 있어요.",
-          "skins": "게임은 정상적으로 작동하며, 스킨은 나중에 표시돼요."
+          "skins": "게임은 정상적으로 작동하며, 스킨은 나중에 표시돼요.",
+          "oauth": "지금은 Fenek 계정에 로그인할 수 없어요. 이미 설치한 게임은 계속 실행할 수 있어요.",
+          "updates": "지금은 업데이트와 미러 서버를 통한 다운로드를 이용할 수 없어요. 이미 설치한 게임은 계속 플레이할 수 있어요."
         },
         "name": {
           "microsoft": "Microsoft 로그인",
@@ -609,7 +613,9 @@
           "friends": "친구와 채팅",
           "worlds": "친구와 함께하는 세계",
           "mods": "모드 목록",
-          "skins": "스킨"
+          "skins": "스킨",
+          "oauth": "Fenek 계정",
+          "updates": "업데이트 및 미러 서버"
         },
         "severalTitle": "현재 여러 서비스에 장애가 있어요",
         "severalLine": "사용자 쪽 문제는 아니에요. 저희 서버에서도 같은 장애가 확인돼요.",
@@ -1779,7 +1785,17 @@
             "bad": "스킨 파일이 아니에요. 너비가 64, 128, 256인 정사각형 이미지나, 이런 프레임을 최대 32개 이어 붙인 이미지가 필요해요."
           },
           "zoom": "확대·축소",
-          "more": "더 보기"
+          "more": "더 보기",
+          "paint": "그릴 대상",
+          "glow": {
+            "title": "발광",
+            "level": "밝기",
+            "levelN": "밝기 {n}",
+            "hint": "빛나는 픽셀은 거미의 눈처럼 어둠 속에서도 보여요. 연필로 픽셀의 발광 밝기를 1부터 15까지 정하고, 지우개로 빛을 끌 수 있어요. 픽셀의 색은 그대로 유지돼요. 런처 모드를 설치한 플레이어에게만 빛이 보여요. 여기 있는 캐릭터는 밤에 스킨이 어떻게 보이는지 보여줘요.",
+            "count": "{n, plural, other {#개 픽셀이 빛나요}}",
+            "none": "아직 빛나는 픽셀이 없어요.",
+            "clear": "모두 끄기"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "전송 대기 중",
           "hereOnly": "이 기기에만 보관됨",
           "copy": "{device}에서 가져온 사본",
-          "copyElsewhere": "다른 기기에서 가져온 사본"
+          "copyElsewhere": "다른 기기에서 가져온 사본",
+          "open": "{device}에서 열려 있음",
+          "openElsewhere": "다른 기기에서 열려 있음",
+          "openNotice": "이 세계들 중 하나가 다른 기기에서 열려 있어요. 여기서도 같은 세계를 열면 두 기기의 세계가 각각 저장돼요."
         },
         "syncOff": "‘{name}’ 세계는 이 기기에만 저장돼요. 클라우드에 있는 사본은 그대로 남아 있어요.",
         "syncOn": "‘{name}’ 세계를 다시 동기화해요."
@@ -2552,7 +2571,14 @@
         "resourcepacks": "리소스 팩 폴더",
         "shaderpacks": "셰이더 팩 폴더",
         "logs": "로그 폴더"
-      }
+      },
+      "phoneRenderer": "OpenGL 렌더러",
+      "phoneRendererAuto": "자동",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "자동으로 설정하면 1.17 이상에서는 MobileGlues를, 1.16 이하 모드팩에서는 GL4ES를 사용해요. 게임이나 모드의 화면이 제대로 표시되지 않을 때만 바꾸세요.",
+      "phoneRendererWarnGl4es": "GL4ES는 OpenGL 2.1만 지원해요. Minecraft 1.17 이상에서는 보통 MobileGlues 또는 자동 설정이 필요해요.",
+      "phoneRendererWarnMobileglues": "MobileGlues는 OpenGL 2.1의 고정 기능을 지원하지 않아 Minecraft 1.16 이하에서는 화면이 안 나올 수 있어요. GL4ES 또는 자동으로 설정하세요."
     },
     "memory": {
       "recommended": "{reason} 권장 메모리: {mib, number, ::group-off} MiB.",
@@ -2971,6 +2997,21 @@
         "title": "Android와 호환되지 않는 모드",
         "cause": "{modId, select, none {모드가} other {{modId} 모드가}} Android에 없는 데스크톱 Linux용 라이브러리({module}, {library} 필요)를 불러오려고 했어요.",
         "fix": "이 모드를 끄거나 삭제해 주세요. Android 지원은 모드 제작자만 추가할 수 있어요."
+      },
+      "phoneModAlign": {
+        "title": "모드가 16KB Android 기기와 호환되지 않음",
+        "cause": "{modId, select, none {모드에} other {{modId} 모드에}} 4KB 정렬로 빌드된 라이브러리({module})가 포함되어 있어요. 페이지 크기가 16KB인 Android 15 이상 기기에서는 이 라이브러리를 불러올 수 없어요.",
+        "fix": "이 모드를 끄거나 삭제하세요. 또는 Android 15 이상을 지원하는 최신 버전을 사용해 보세요."
+      },
+      "macModArch": {
+        "title": "다른 Mac 프로세서용 모드",
+        "cause": "{modId, select, none {모드가} other {{modId} 모드가}} {have} 아키텍처용 라이브러리({module})를 불러오려고 했지만, 이 Mac에는 {need} 아키텍처용 라이브러리가 필요해요.",
+        "fix": "이 모드를 끄거나 사용 중인 Mac 프로세서에 맞는 버전을 선택하세요."
+      },
+      "platformModNative": {
+        "title": "모드 라이브러리가 이 시스템과 호환되지 않아요",
+        "cause": "{modId, select, none {모드가} other {{modId} 모드가}} 운영 체제나 프로세서와 호환되지 않는 네이티브 라이브러리({module})를 불러오려고 했어요.",
+        "fix": "이 모드를 끄거나 삭제하거나, 사용 중인 시스템에 맞는 버전을 선택해 주세요."
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "컴퓨터용 Linux"
+          "linux": "컴퓨터용 Linux",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "이 버전에는 컴퓨터용 라이브러리만 있어 이 휴대폰에서는 실행할 수 없어요.",
         "graphicsPhone": "{pc}, 휴대폰에서는 {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan 렌더러",
           "desktop_gui": "PC용 창"
-        }
+        },
+        "platformFact": "운영 체제",
+        "otherPlatform": "다른 운영 체제용",
+        "otherPlatformFact": "{platforms}용 네이티브 라이브러리만 포함되어 있어 여기서는 실행되지 않을 수 있어요.",
+        "otherPlatformHere": "이 버전에는 {platforms}용 네이티브 라이브러리만 포함되어 있어 이 컴퓨터에서는 실행되지 않을 수 있어요. 그래도 설치해 보거나 다른 버전을 선택할 수 있어요.",
+        "osIncompatible": "이 운영 체제와 호환 안 됨",
+        "osIncompatibleFact": "현재 운영 체제와 호환되지 않는 것으로 표시되어 있어요.",
+        "osIncompatibleHere": "이 모드는 현재 운영 체제와 호환되지 않는 것으로 표시되어 있어 실행되지 않을 수 있어요."
       },
       "add": {
         "title": "{name}에 {title} 추가",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title}: {platforms}용 라이브러리만 있어서 휴대폰에서는 모드를 실행할 수 없어요."
+        "pcOnly": "{title}: {platforms}용 라이브러리만 있어서 휴대폰에서는 모드를 실행할 수 없어요.",
+        "otherPlatform": "{title}: {platforms}용 네이티브 라이브러리만 있어서 이 컴퓨터에서는 모드가 실행되지 않을 수 있어요."
       },
       "launchCheck": {
         "title": "게임이 실행되지 않을 수 있어요",
@@ -4690,17 +4749,17 @@
         "stepChoose": "선택",
         "stepReview": "확인",
         "stepCopy": "복사",
-        "dropHere": "폴더나 zip을 여기로 끌어오세요",
+        "dropHere": "폴더나 zip, .mrpack을 여기로 끌어오세요",
         "dropOr": "또는",
         "dropRelease": "놓으면 내용을 확인해요",
-        "dropOne": "폴더나 zip 하나만 놓으세요",
+        "dropOne": "폴더나 zip, .mrpack 하나만 놓으세요",
         "fits": "지원 형식:",
         "gameFolder": "게임 폴더/mods",
         "fitsMore": "외 {count}개",
         "untouched": "원본 파일은 그대로 두고, 모든 파일을 새 설치본에 복사해요.",
-        "pickZip": "zip 선택…",
+        "pickZip": "zip 또는 .mrpack 선택…",
         "pickFolder": "폴더 선택…",
-        "pickZipTitle": "내보낸 설치본(zip) 선택",
+        "pickZipTitle": "내보낸 설치본(zip 또는 .mrpack) 선택",
         "pickFolderTitle": "설치본 폴더 또는 모드 폴더 선택",
         "reading": "내용 확인 중…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "Badlion Client 게임 폴더",
           "zalith": "Zalith Launcher 모드팩",
           "fcl": "Fold Craft Launcher 모드팩",
-          "folder": "모드 폴더"
+          "folder": "모드 폴더",
+          "mrpack": "Modrinth 모드팩 (.mrpack)"
         },
         "mods": "{count, plural, other {모드 #개}}",
         "files": "{count, plural, other {파일 #개}}",
@@ -4831,7 +4891,8 @@
           "free": "필요 공간 {need}, 휴대전화의 여유 공간 {free}",
           "short": "모든 모드팩을 가져오기에는 공간이 부족해서, 공간에 맞게 일부만 체크했어요.",
           "zone": "폴더 또는 zip 선택"
-        }
+        },
+        "downloading": "모드 다운로드 중"
       },
       "pack": {
         "install": "설치",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "가장 부드럽게",
         "publishGraphicsHint": "플레이어가 변경할 수 있어요. Vulkan이 작동하지 않으면 런처가 대신 OpenGL을 사용해요.",
         "packGraphics": "그래픽: {pc}",
-        "packGraphicsPhone": "그래픽: {pc}, 휴대폰: {phone}"
+        "packGraphicsPhone": "그래픽: {pc}, 휴대폰: {phone}",
+        "dropHint": "여기에 놓으면 모드, 리소스 팩, 셰이더를 추가해요",
+        "dropAdded": "{count, plural, other {파일 {count}개를 추가했어요: {names}}}",
+        "dropWrongLoader": "{count, plural, other {추가했지만 다른 모드 로더용이에요: {names}}}",
+        "dropBlocked": "{count, plural, other {카탈로그에서 유해한 파일로 판단해 차단했어요: {names}}}",
+        "dropUnsupported": "{count, plural, other {지원하지 않는 파일이라 건너뛰었어요: {names}}}",
+        "searchLabel": "설치된 파일 검색",
+        "searchPlaceholder": "이름이나 파일명으로 검색…",
+        "searchClear": "검색 지우기",
+        "filterLabel": "필터",
+        "filterAll": "전체 ({count})",
+        "filterGroupStatus": "상태",
+        "filterGroupFolder": "분류",
+        "filterEnabled": "켜짐 ({count})",
+        "filterDisabled": "꺼짐 ({count})",
+        "filterUpdates": "업데이트 있음 ({count})",
+        "filterPinned": "고정됨 ({count})",
+        "filterUnused": "필요 없음 ({count})",
+        "filterByHand": "직접 추가함 ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "정렬",
+        "sortDefault": "기본 순서",
+        "sortName": "이름순 (가–힣)",
+        "sortSize": "크기순",
+        "sortDisabledFirst": "꺼진 항목 먼저",
+        "sortUpdatesFirst": "업데이트 있는 항목 먼저",
+        "moreActions": "설치된 파일 추가 작업",
+        "bulkMoreActions": "추가 일괄 작업",
+        "shownCount": "{total}개 중 {shown}개 표시",
+        "resetFilters": "필터 초기화",
+        "nothingMatches": "현재 필터에 맞는 항목이 없어요.",
+        "selectMode": "선택",
+        "selectDone": "완료",
+        "selectItem": "{name} 선택",
+        "selectAllInFolder": "모두 선택 ({count})",
+        "clearFolderSelection": "모두 선택 해제",
+        "bulkRegion": "일괄 작업",
+        "selectedCount": "선택: {count}",
+        "clearSelection": "선택 해제",
+        "bulkEnable": "켜기",
+        "bulkDisable": "끄기",
+        "bulkRemove": "삭제",
+        "bulkPin": "선택 항목 고정",
+        "bulkUnpin": "선택 항목 고정 해제",
+        "bulkSaveFavs": "선택 항목을 폴더에 저장",
+        "bulkConfirmRemove": "삭제 ({count})",
+        "bulkRemoveQuestion": "{count, plural, other {선택한 파일 #개를 설치본에서 삭제할까요? 삭제하기 전에 세계를 모두 하나의 백업으로 저장해요.}}",
+        "bulkNeededBy": "선택한 항목 중 일부는 켜져 있는 다른 모드에 필요해요: {names}. 필요한 항목이 없으면 해당 모드를 실행할 수 없어요.",
+        "bulkInWorlds": "이 모드의 블록이 있는 세계: {worlds}. 모드가 없으면 다음에 게임에서 세계를 저장할 때 해당 블록이 사라져요.",
+        "bulkAlsoRemove": "이 모드에만 필요한 라이브러리도 삭제: {names}",
+        "bulkCheckingNeeds": "의존 관계 확인 중…"
       },
       "catalog": {
         "requestsGroup": "내 카탈로그 요청",
@@ -6434,7 +6545,9 @@
         "game": "모든 모드팩은 같은 Minecraft 버전과 모드 로더를 사용해야 해요.",
         "loader": "모드 로더를 선택하세요: Fabric, Quilt, Forge 또는 NeoForge.",
         "banned": "목록에 있는 모드를 최대 50개까지 금지할 수 있어요.",
-        "server": "문제가 발생했어요. 다시 시도하세요."
+        "server": "문제가 발생했어요. 다시 시도하세요.",
+        "webhook": "올바른 Discord 웹후크 링크를 입력하세요(https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord가 테스트 메시지를 받지 못했어요. 웹후크가 삭제되지 않았는지 확인하세요."
       },
       "add": {
         "title": "서버 추가",
@@ -6739,7 +6852,23 @@
           "joinArgs": "실행 옵션",
           "copy": "복사: {what}",
           "copied": "복사됨"
-        }
+        },
+        "month": "30일간 플레이어 수",
+        "monthRange": "30일간: {min, number}~{max, number}명",
+        "monthEmpty": "최근 30일간 플레이어가 없었어요.",
+        "periodWeek": "7일",
+        "periodMonth": "30일",
+        "downSince": "{since}부터 응답 없음",
+        "alertsTitle": "서버 중단 알림 (Discord)",
+        "alertsHint": "Discord 채널의 웹훅을 붙여 넣으세요. 매시간 진행되는 확인에서 서버가 2회 연속 응답하지 않거나 다시 정상 작동하면 알림을 받을 수 있어요.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "웹훅 저장",
+        "alertsTest": "테스트 전송",
+        "alertsRemove": "웹훅 삭제",
+        "alertsSaved": "웹훅을 저장했어요.",
+        "alertsTested": "Discord로 테스트 메시지를 보냈어요.",
+        "alertsRemoved": "웹훅을 삭제했어요.",
+        "alertsActive": "연결됨: {masked}"
       },
       "build": {
         "title": "서버 모드팩",
@@ -7320,6 +7449,34 @@
         "listSwitch": "친구 목록",
         "acceptSwitch": "친구 요청 받기",
         "sameList": "Minecraft 26.2 이상 버전의 친구 목록과 같아요. 런처만 열어 둔다고 친구에게 온라인으로 표시되지는 않아요."
+      },
+      "emotes": {
+        "open": "이모지와 스티커",
+        "stickersTab": "페넥",
+        "emojiTab": "이모지",
+        "recent": "최근 사용",
+        "addReaction": "반응 추가",
+        "quickReactions": "빠른 반응",
+        "moreReactions": "반응 더 보기",
+        "stickerPreview": "스티커"
+      },
+      "actions": {
+        "muteRoom": "알림 끄기",
+        "unmuteRoom": "알림 켜기",
+        "mutePrompt": "소리와 알림 끄기:",
+        "mute1h": "1시간",
+        "mute8h": "8시간",
+        "muteForever": "다시 켤 때까지",
+        "roomMuted": "알림 꺼짐",
+        "reply": "답장",
+        "replyingTo": "{nick}에게 답장",
+        "replyDeleted": "삭제된 메시지",
+        "edit": "수정",
+        "editing": "메시지 수정 중",
+        "edited": "수정됨",
+        "save": "저장",
+        "delete": "삭제",
+        "confirmDelete": "모든 사람에게서 이 메시지를 삭제할까요?"
       }
     },
     "voice": {
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "macOS에서는 시스템이 런처에 손쉬운 사용 권한을 허용해 달라고 요청해요. 허용하지 않으면 런처 창에서만 키가 작동해요.",
         "pushKeyNone": "키를 선택해 주세요. 선택하기 전에는 마이크가 켜지지 않아요.",
         "keyWindowOnly": "시스템에서 런처가 다른 창의 키 입력을 감지하지 못하게 해서, 여기에서만 키가 작동해요. macOS에서는 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 런처에 권한을 허용해 주세요.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "자동 음량 조절",
+        "autoGainHint": "작은 마이크 소리는 부드럽게 키우고 갑자기 지르는 소리는 줄여 줘요.",
+        "hotkeys": "단축키",
+        "muteKey": "마이크 끄기",
+        "deafenKey": "소리 끄기",
+        "keyClear": "해제",
+        "hotkeysHint": "통화 중에 누르면 켜거나 끌 수 있어요. 게임 중에도 쓸 수 있지만, 같은 키 입력이 게임에도 전달돼요."
       },
       "keys": {
         "left": "{key} (왼쪽)",
@@ -8425,7 +8589,8 @@
           "world": "세계",
           "mod": "모드",
           "resourcePack": "리소스 팩",
-          "skin": "스킨"
+          "skin": "스킨",
+          "shaderPack": "셰이더"
         },
         "installPack": "카탈로그에서 모드팩 열기",
         "packNotInCatalog": "이 모드팩은 카탈로그에 없어요. 런처는 카탈로그에 있는 모드팩만 설치할 수 있어요.",
@@ -8442,7 +8607,39 @@
         "notOpened": "런처에서 열 수 없는 파일 형식이에요.",
         "noSpace": "휴대전화에 이 파일을 저장할 공간이 부족해요.",
         "tooLarge": "파일이 너무 커서 런처에서 처리할 수 없어요.",
-        "unreadable": "파일을 읽지 못했어요."
+        "unreadable": "파일을 읽지 못했어요.",
+        "addShaderPack": "셰이더 추가"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "게임 폴더",
+          "mods": "모드 폴더",
+          "saves": "세계 폴더",
+          "resourcepacks": "리소스 팩 폴더",
+          "shaderpacks": "셰이더 폴더",
+          "logs": "로그 폴더",
+          "screenshots": "스크린샷 폴더",
+          "config": "설정 폴더",
+          "crashReports": "충돌 보고서 폴더"
+        },
+        "intro": "휴대전화 펌웨어에서 시스템 파일 관리자를 바로 열지 못하게 했어요. 런처는 이미 Android 시스템 저장소에 연결되어 있으니, 파일 앱이나 ZArchiver에서 이 폴더를 직접 열 수 있어요.",
+        "pathLabel": "파일 관리자 경로",
+        "filesApp": "파일",
+        "appName": "Fenek Launcher",
+        "step1": "파일 앱이나 ZArchiver를 열어 주세요.",
+        "step2": "사이드 메뉴에서 Fenek Launcher를 선택해 주세요.",
+        "step3Root": "{target} 폴더를 열어 주세요.",
+        "step3Sub": "{target} → {subpath} 폴더를 열어 주세요.",
+        "addMod": "휴대전화에서 .jar 파일 추가",
+        "addingMod": "추가 중…",
+        "pickModTitle": "모드 선택 (.jar)",
+        "modAdded": "{name}(으)로 추가했어요.",
+        "retry": "다시 시도",
+        "retryFull": "다시 열기",
+        "retrying": "여는 중…",
+        "copyPath": "경로 복사",
+        "copied": "복사됨",
+        "close": "닫기"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "런처 콘솔",
         "filterZip": "ZIP 압축 파일",
         "filterModrinthPack": "Modrinth 모드팩",
-        "filterCurseforgePack": "CurseForge 모드팩"
+        "filterCurseforgePack": "CurseForge 모드팩",
+        "filterImportArchive": "모드팩 및 ZIP 압축 파일"
       },
       "phoneEditor": {
         "done": "완료",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "이전 데이터 폴더 삭제",
     "Couldn’t save details of an interrupted operation.": "중단된 작업의 세부 정보를 저장하지 못했어요.",
     "Couldn’t download {what} (HTTP {status}).": "{what} 다운로드에 실패했어요(HTTP {status}).",
-    "Drag in just one folder or one zip.": "폴더 하나 또는 zip 파일 하나를 끌어다 놓으세요.",
     "The map stopped drawing.": "지도 그리기가 중단됐어요.",
     "Duplicating stopped.": "복제가 중단됐어요.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "각 JVM 옵션은 \"-\"로 시작해야 하며, 값은 \"=\" 뒤에 입력해야 해요: {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "세계 전송 파일 목록이 방에서 알린 목록과 달라요.",
     "The world handoff size does not match its files.": "세계 전송 크기가 실제 파일 크기와 맞지 않아요.",
     "The world handoff was cancelled.": "세계 전송이 취소됐어요.",
-    "This world handoff uses an unsupported format.": "이 세계 전송은 지원하지 않는 형식을 사용해요."
+    "This world handoff uses an unsupported format.": "이 세계 전송은 지원하지 않는 형식을 사용해요.",
+    "This file isn’t a Minecraft mod (.jar).": "이 파일은 Minecraft 모드(.jar)가 아니에요.",
+    "Drag in just one folder, zip or .mrpack.": "폴더, zip 또는 .mrpack 중 하나만 끌어다 놓으세요.",
+    "Too many files selected.": "파일을 너무 많이 선택했어요."
   }
 }

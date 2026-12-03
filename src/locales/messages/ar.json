@@ -589,6 +589,8 @@
           "microsoft": "تسجيل الدخول إلى حساب Microsoft متوقف الآن. المشكلة ليست لديك",
           "sessions": "الخوادم التي تتحقق من الترخيص لا تسمح لأحد بالدخول الآن",
           "files": "خوادم Mojang لملفات اللعبة لا تستجيب",
+          "oauth": "تسجيل الدخول إلى حساب Fenek متوقف الآن. المشكلة لدينا، وليست لديك",
+          "updates": "تحديثات المشغّل وخادم التنزيل البديل متوقفة الآن. المشكلة لدينا، وليست لديك",
           "friends": "خدمة الأصدقاء والدردشة متوقفة الآن. المشكلة لدينا، وليست لديك",
           "worlds": "العوالم مع الأصدقاء متوقفة الآن. المشكلة لدينا، وليست لديك",
           "mods": "كتالوج التعديلات متوقف الآن. المشكلة لدينا، وليست لديك",
@@ -598,6 +600,8 @@
           "microsoft": "لا يمكنك تسجيل الدخول أو تغيير المظهر حاليًا.",
           "sessions": "اللعب الفردي والعوالم مع الأصدقاء ما زالت تعمل.",
           "files": "ينزّلها المشغّل من خادم التنزيل البديل لدينا.",
+          "oauth": "لا يمكنك تسجيل الدخول إلى حساب Fenek حاليًا. الألعاب المثبّتة ما زالت تعمل.",
+          "updates": "التحديثات والتنزيل عبر الخادم البديل غير متاحين حاليًا. الألعاب المثبّتة ما زالت تعمل.",
           "friends": "كل شيء آخر في المشغّل ما زال يعمل.",
           "worlds": "اللعب الفردي ما زال يعمل.",
           "mods": "التعديلات المثبّتة تواصل العمل.",
@@ -607,6 +611,8 @@
           "microsoft": "تسجيل الدخول عبر Microsoft",
           "sessions": "اللعب الجماعي",
           "files": "ملفات اللعبة",
+          "oauth": "حساب Fenek",
+          "updates": "التحديثات والخادم البديل",
           "friends": "الأصدقاء والدردشة",
           "worlds": "العوالم مع الأصدقاء",
           "mods": "كتالوج التعديلات",
@@ -1780,7 +1786,17 @@
             "bad": "هذه الصورة ليست مظهرًا: يجب أن تكون مربعة بعرض 64 أو 128 أو 256، أو شريطًا من 32 إطارًا كهذه على الأكثر."
           },
           "zoom": "التكبير",
-          "more": "المزيد"
+          "more": "المزيد",
+          "paint": "ما تريد رسمه",
+          "glow": {
+            "title": "التوهّج",
+            "level": "السطوع",
+            "levelN": "السطوع {n}",
+            "hint": "تظهر البكسلات المتوهّجة في الظلام، مثل عيون العنكبوت. يحدّد القلم سطوع توهّج البكسل من 1 إلى 15، وتطفئ الممحاة توهّجه دون تغيير لونه. يرى التوهّج اللاعبون الذين لديهم تعديل المشغّل، وتعرض الشخصية هنا مظهرك ليلًا.",
+            "count": "{n, plural, zero {لا بكسلات متوهّجة} one {بكسل واحد متوهّج} two {بكسلان متوهّجان} few {# بكسلات متوهّجة} many {# بكسلًا متوهّجًا} other {# بكسل متوهّج}}",
+            "none": "لا شيء يتوهّج بعد.",
+            "clear": "إطفاء الكل"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2540,7 +2556,10 @@
           "waiting": "بانتظار الإرسال",
           "hereOnly": "على هذا الجهاز فقط",
           "copy": "نسخة من {device}",
-          "copyElsewhere": "نسخة من جهاز آخر"
+          "copyElsewhere": "نسخة من جهاز آخر",
+          "open": "مفتوح على {device}",
+          "openElsewhere": "مفتوح على جهاز آخر",
+          "openNotice": "أحد هذه العوالم مفتوح على جهاز آخر. إذا فتحته هنا أيضاً فستُحفظ كلتا النسختين."
         },
         "syncOff": "يبقى «{name}» على هذا الجهاز فقط. وتبقى نسخته السحابية محفوظة.",
         "syncOn": "استُؤنفت مزامنة «{name}»."
@@ -2553,7 +2572,14 @@
         "resourcepacks": "مجلد حزم الموارد",
         "shaderpacks": "مجلد حزم المظللات",
         "logs": "مجلد السجلات"
-      }
+      },
+      "phoneRenderer": "عارض OpenGL",
+      "phoneRendererAuto": "تلقائي",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "يختار الوضع التلقائي MobileGlues للإصدار 1.17 والأحدث، وGL4ES لحزم تعديلات الإصدار 1.16 والأقدم. غيّر هذا الخيار فقط إذا ظهرت أخطاء في عرض اللعبة أو أحد التعديلات.",
+      "phoneRendererWarnGl4es": "يدعم GL4ES إصدار OpenGL 2.1 فقط — تحتاج إصدارات Minecraft بدءًا من 1.17 عادةً إلى MobileGlues (أو الوضع التلقائي).",
+      "phoneRendererWarnMobileglues": "لا يدعم MobileGlues الوظائف الثابتة في OpenGL 2.1 — قد تظهر شاشة فارغة في Minecraft 1.16 والإصدارات الأقدم؛ استخدم GL4ES (أو الوضع التلقائي)."
     },
     "memory": {
       "recommended": "المُوصى به: {mib, number, ::group-off} MiB لتشغيل {reason}.",
@@ -2972,6 +2998,21 @@
         "title": "تعديل غير متوافق مع Android",
         "cause": "حاول {modId, select, none {أحد التعديلات} other {التعديل {modId}}} تحميل مكتبة مخصصة لحواسيب Linux ‏({module}، تتطلب {library})، وهي غير متوفرة على Android.",
         "fix": "عطّل هذا التعديل أو احذفه — وحده مطوّره يستطيع إضافة دعم Android إليه."
+      },
+      "phoneModAlign": {
+        "title": "تعديل غير متوافق مع أجهزة Android ذات صفحات 16 كيلوبايت",
+        "cause": "{modId, select, none {يتضمن أحد التعديلات} other {يتضمن التعديل {modId}}} مكتبة ({module}) بمحاذاة 4 كيلوبايت، ولا تستطيع أجهزة Android 15+ ذات صفحات الذاكرة بحجم 16 كيلوبايت تحميلها.",
+        "fix": "عطّل هذا التعديل أو أزله، أو جرّب إصدارًا أحدث يدعم Android 15+."
+      },
+      "macModArch": {
+        "title": "تعديل مخصّص لمعالج Mac مختلف",
+        "cause": "حاول {modId, select, none {أحد التعديلات} other {التعديل {modId}}} تحميل مكتبة ({module}) مخصّصة لمعمارية {have}، لكن جهاز Mac هذا يحتاج إلى {need}.",
+        "fix": "عطّل هذا التعديل أو اختر إصدارًا مخصّصًا لمعالج جهاز Mac لديك."
+      },
+      "platformModNative": {
+        "title": "مكتبة أصلية لتعديل غير متوافقة مع هذا النظام",
+        "cause": "حاول {modId, select, none {أحد التعديلات} other {التعديل {modId}}} تحميل مكتبة أصلية ({module}) لا تتوافق مع نظام التشغيل أو المعالج لديك.",
+        "fix": "عطّل هذا التعديل أو أزله، أو اختر إصدارًا يناسب نظامك."
       }
     },
     "reports": {
@@ -4572,7 +4613,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux على الحاسوب"
+          "linux": "Linux على الحاسوب",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "في هذا الإصدار مكتبات للحاسوب فقط، لذا لن يعمل على هذا الهاتف.",
         "graphicsPhone": "{pc}، وعلى الهاتف {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "محرّك عرض Vulkan",
           "desktop_gui": "نوافذ مخصصة للحاسوب"
-        }
+        },
+        "platformFact": "الأنظمة",
+        "otherPlatform": "أنظمة أخرى",
+        "otherPlatformFact": "قد لا يعمل هنا: لا يتضمن مكتبات أصلية إلا لأنظمة {platforms}.",
+        "otherPlatformHere": "لا يتضمن هذا الإصدار مكتبات أصلية إلا لأنظمة {platforms}، لذا قد لا يعمل على هذا الحاسوب. يمكنك مع ذلك تجربة تثبيته أو اختيار إصدار آخر.",
+        "osIncompatible": "ليس لهذا النظام",
+        "osIncompatibleFact": "مصنّف على أنه غير متوافق مع نظام التشغيل لديك.",
+        "osIncompatibleHere": "هذا التعديل مصنّف على أنه غير متوافق مع نظام التشغيل لديك، وقد لا يعمل هنا."
       },
       "add": {
         "title": "أضف {title} إلى {name}",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "يحتوي {title} على مكتبات لـ {platforms} فقط، لذا لن يعمل التعديل على الهاتف."
+        "pcOnly": "يحتوي {title} على مكتبات لـ {platforms} فقط، لذا لن يعمل التعديل على الهاتف.",
+        "otherPlatform": "يحتوي {title} على مكتبات أصلية لـ {platforms} فقط، لذا قد لا يعمل التعديل على هذا الكمبيوتر."
       },
       "launchCheck": {
         "title": "قد لا تبدأ اللعبة",
@@ -4690,17 +4749,17 @@
         "stepChoose": "الاختيار",
         "stepReview": "التحقق",
         "stepCopy": "النسخ",
-        "dropHere": "اسحب مجلدًا أو ملف zip إلى هنا",
+        "dropHere": "اسحب مجلدًا أو ملف zip أو .mrpack إلى هنا",
         "dropOr": "أو",
         "dropRelease": "أفلِت لنرى ما بداخله",
-        "dropOne": "أفلِت مجلدًا واحدًا أو ملف zip واحدًا فقط",
+        "dropOne": "أفلِت مجلدًا واحدًا أو ملف zip أو .mrpack واحدًا فقط",
         "fits": "يناسب:",
         "gameFolder": "مجلد اللعبة/mods",
         "fitsMore": "{count} أخرى",
         "untouched": "لا تتغير الملفات الأصلية: يُنسخ كل شيء إلى تثبيت جديد.",
-        "pickZip": "اختر ملف zip…",
+        "pickZip": "اختر ملف zip أو .mrpack…",
         "pickFolder": "اختر مجلدًا…",
-        "pickZipTitle": "اختر التثبيت المصدَّر (zip)",
+        "pickZipTitle": "اختر التثبيت المصدَّر (zip أو .mrpack)",
         "pickFolderTitle": "اختر مجلد التثبيت أو مجلد التعديلات",
         "reading": "أفحص المحتوى…",
         "formats": {
@@ -4711,6 +4770,7 @@
           "gdlauncher": "نسخة GDLauncher",
           "curseforge": "ملف تعريف تطبيق CurseForge",
           "modrinth": "ملف تعريف Modrinth App",
+          "mrpack": "حزمة تعديلات Modrinth (.mrpack)",
           "hmcl": "حزمة تعديلات HMCL",
           "pcl": "حزمة تعديلات PCL",
           "lunar": "ملف تعريف Lunar Client",
@@ -4733,6 +4793,7 @@
         "create": "أنشئ التثبيت",
         "creating": "جارٍ إنشاء التثبيت…",
         "copying": "نسخ الملفات",
+        "downloading": "تنزيل التعديلات",
         "copied": "{files} من {total}",
         "copiedBytes": "{bytes} من {total}",
         "halted": "توقّف النسخ",
@@ -4758,7 +4819,7 @@
         "chooseVersion": "اختيار الإصدار",
         "had": "موجودة",
         "needVersion": "اختر الإصدار لحزم التعديلات المحددة.",
-        "bring": "{count, plural, zero {نقل الحزم} one {نقل حزمة واحدة} two {نقل حزمتين} few {نقل # حزم} many {نقل # حزمة} other {نقل # حزمة}}",
+        "bring": "{count, plural, zero {نقل حزم التعديلات} one {نقل حزمة تعديلات واحدة} two {نقل حزمتَي تعديلات} few {نقل # حزم تعديلات} many {نقل # حزمة تعديلات} other {نقل # حزمة تعديلات}}",
         "queue": "حزمة التعديلات {at} من {total}",
         "waiting": "تنتظر",
         "now": "الآن",
@@ -4951,8 +5012,13 @@
         "updateAll": "حدّث الكل ({count})",
         "updating": "جارٍ التحديث: {done} من {total}…",
         "updatedAll": "كل شيء محدّث.",
-        "updatedSome": "{failed, plural, few {تعذّر تحديث # ملفات تلقائيًا} many {تعذّر تحديث # ملفًا تلقائيًا} one {تعذّر تحديث ملف واحد تلقائيًا} two {تعذّر تحديث ملفين تلقائيًا} zero {لم يتعذّر تحديث أي ملف تلقائيًا} other {تعذّر تحديث # ملف تلقائيًا}}. افتح المشروع لمعرفة السبب.",
+        "updatedSome": "{failed, plural, zero {لم يتعذّر تحديث أي ملف تلقائيًا} one {تعذّر تحديث ملف واحد تلقائيًا} two {تعذّر تحديث ملفين تلقائيًا} few {تعذّر تحديث # ملفات تلقائيًا} many {تعذّر تحديث # ملفًا تلقائيًا} other {تعذّر تحديث # ملف تلقائيًا}}. افتح المشروع لمعرفة السبب.",
         "openFolder": "افتح مجلد التعديلات",
+        "dropHint": "أفلِت لإضافة التعديلات أو حزم الموارد أو المظللات",
+        "dropAdded": "{count, plural, one {تمت إضافة الملف: {names}} two {تمت إضافة ملفين: {names}} few {تمت إضافة {count} ملفات: {names}} many {تمت إضافة {count} ملفًا: {names}} other {تمت إضافة {count} ملف: {names}}}",
+        "dropWrongLoader": "{count, plural, one {تمت إضافته لكنه مخصّص لمحمّل تعديلات مختلف: {names}} other {تمت إضافتها لكنها مخصّصة لمحمّل تعديلات مختلف: {names}}}",
+        "dropBlocked": "{count, plural, one {تم حظره من الكتالوج باعتباره ضارًا: {names}} other {تم حظرها من الكتالوج باعتبارها ضارة: {names}}}",
+        "dropUnsupported": "{count, plural, one {تم تخطي ملف غير مدعوم: {names}} other {تم تخطي ملفات غير مدعومة: {names}}}",
         "empty": "لا شيء هنا بعد",
         "emptyHint": "تظهر هنا التعديلات وحزم الموارد والمظللات التي تضيفها إلى هذا التثبيت. ابحث عنها في الفهرس:",
         "folders": {
@@ -4997,7 +5063,7 @@
         "inWorlds": "كتله موجودة في هذه العوالم: {worlds}. بدونه ستختفي في المرة القادمة التي تحفظ فيها اللعبة العالم.",
         "turnOffAnyway": "إيقافه على أي حال",
         "alsoRemove": "إزالة ما كان يحتاجه وحده أيضًا: {names}",
-        "checkingNeeds": "جارٍ التحقق مما يحتاجه…",
+        "checkingNeeds": "جارٍ التحقق مما يحتاج إليه…",
         "harmfulTitle": "عُثر على ملفات ضارة",
         "harmfulText": "صنّف الفهرس هذه الملفات برمجياتٍ ضارة. احذفها من التثبيت.",
         "publish": "النشر في الفهرس",
@@ -5067,7 +5133,52 @@
         "publishGraphicsSmooth": "الأكثر سلاسة",
         "publishGraphicsHint": "يمكن للاعبين تغيير هذا الخيار. إذا لم يعمل Vulkan، فسيستخدم المشغّل OpenGL بدلًا منه.",
         "packGraphics": "الرسوميات: {pc}",
-        "packGraphicsPhone": "الرسوميات: {pc}، وعلى الهاتف {phone}"
+        "packGraphicsPhone": "الرسوميات: {pc}، وعلى الهاتف {phone}",
+        "searchLabel": "ابحث في الملفات المثبّتة",
+        "searchPlaceholder": "ابحث بالاسم أو الملف…",
+        "searchClear": "امسح البحث",
+        "filterLabel": "تصفية",
+        "filterAll": "الكل ({count})",
+        "filterGroupStatus": "الحالة",
+        "filterGroupFolder": "القسم",
+        "filterEnabled": "مفعّل ({count})",
+        "filterDisabled": "معطّل ({count})",
+        "filterUpdates": "تحديثات متاحة ({count})",
+        "filterPinned": "مثبّت ({count})",
+        "filterUnused": "لم تعد مطلوبة ({count})",
+        "filterByHand": "أُضيف يدويًا ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "ترتيب",
+        "sortDefault": "الترتيب الافتراضي",
+        "sortName": "الاسم (أ–ي)",
+        "sortSize": "الحجم",
+        "sortDisabledFirst": "المعطّل أولًا",
+        "sortUpdatesFirst": "التحديثات أولًا",
+        "moreActions": "إجراءات أخرى للملفات المثبّتة",
+        "bulkMoreActions": "إجراءات جماعية أخرى",
+        "shownCount": "يظهر {shown} من {total}",
+        "resetFilters": "أعد ضبط التصفية",
+        "nothingMatches": "لا نتائج تطابق عوامل التصفية الحالية.",
+        "selectMode": "حدّد",
+        "selectDone": "تم",
+        "selectItem": "حدّد {name}",
+        "selectAllInFolder": "حدّد الكل ({count})",
+        "clearFolderSelection": "ألغِ تحديد الكل",
+        "bulkRegion": "إجراءات جماعية",
+        "selectedCount": "المحدّد: {count}",
+        "clearSelection": "ألغِ التحديد",
+        "bulkEnable": "فعّل",
+        "bulkDisable": "عطّل",
+        "bulkRemove": "أزل",
+        "bulkPin": "ثبّت المحدّد",
+        "bulkUnpin": "ألغِ تثبيت المحدّد",
+        "bulkSaveFavs": "احفظ المحدّد في مجلد",
+        "bulkConfirmRemove": "أزل ({count})",
+        "bulkRemoveQuestion": "{count, plural, zero {هل تريد إزالة الملفات المحدّدة من التثبيت؟ ستُنشأ أولًا نسخة احتياطية واحدة لعوالمك.} one {هل تريد إزالة الملف المحدّد من التثبيت؟ ستُنشأ أولًا نسخة احتياطية لعوالمك.} two {هل تريد إزالة الملفين المحدّدين من التثبيت؟ ستُنشأ أولًا نسخة احتياطية واحدة لعوالمك.} few {هل تريد إزالة # ملفات محدّدة من التثبيت؟ ستُنشأ أولًا نسخة احتياطية واحدة لعوالمك.} many {هل تريد إزالة # ملفًا محدّدًا من التثبيت؟ ستُنشأ أولًا نسخة احتياطية واحدة لعوالمك.} other {هل تريد إزالة # ملف محدّد من التثبيت؟ ستُنشأ أولًا نسخة احتياطية واحدة لعوالمك.}}",
+        "bulkNeededBy": "تحتاج تعديلات مفعّلة أخرى إلى بعض هذه الملفات: {names}. ولن تعمل تلك التعديلات بدونها.",
+        "bulkInWorlds": "توجد كتل من هذه التعديلات في العوالم التالية: {worlds}. إذا أزلت التعديلات، فستختفي كتلها في المرة القادمة التي تحفظ فيها اللعبة العالم.",
+        "bulkAlsoRemove": "أزل أيضًا المكتبات التي تحتاجها هذه التعديلات وحدها: {names}",
+        "bulkCheckingNeeds": "جارٍ التحقق من المتطلبات…"
       },
       "catalog": {
         "requestsGroup": "طلباتك إلى الفهرس",
@@ -6435,6 +6546,8 @@
         "game": "يجب أن تستخدم كل حزم التعديلات إصدار Minecraft نفسه ومحمّل التعديلات نفسه.",
         "loader": "اختر المحمّل: Fabric أو Quilt أو Forge أو NeoForge.",
         "banned": "يمكن منع حتى 50 تعديلًا من الدليل.",
+        "webhook": "أدخل رابط Discord webhook صحيحًا (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "لم يقبل Discord الرسالة التجريبية. تحقّق من أن الرابط ما زال صالحًا.",
         "server": "حدث خطأ ما. حاول مرة أخرى."
       },
       "add": {
@@ -6601,6 +6714,22 @@
         "week": "اللاعبون خلال الأسبوع",
         "weekRange": "خلال الأسبوع: من {min, number} إلى {max, number}",
         "weekEmpty": "لم يكن هناك لاعبون خلال الأسبوع",
+        "month": "اللاعبون خلال 30 يومًا",
+        "monthRange": "خلال 30 يومًا: من {min, number} إلى {max, number}",
+        "monthEmpty": "لم يكن هناك لاعبون خلال 30 يومًا",
+        "periodWeek": "7 أيام",
+        "periodMonth": "30 يومًا",
+        "downSince": "متوقف منذ {since}",
+        "alertsTitle": "تنبيهات التوقف (Discord)",
+        "alertsHint": "ألصق رابط Discord webhook لقناتك لتصلك إشعارات إذا فشل الخادم في فحصين ساعيين متتاليين وعند عودته للعمل.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "حفظ الرابط",
+        "alertsTest": "إرسال تجربة",
+        "alertsRemove": "إزالة الرابط",
+        "alertsSaved": "تم حفظ الرابط.",
+        "alertsTested": "تم إرسال رسالة تجريبية إلى Discord.",
+        "alertsRemoved": "تمت إزالة الرابط.",
+        "alertsActive": "متصل: {masked}",
         "history": "السجل",
         "events": {
           "added": "أُضيف",
@@ -6716,7 +6845,7 @@
           "loader": "المحمّل",
           "version": "النسخة للاعبين",
           "versionLatest": "دائمًا الأحدث",
-          "versionPin": "تثبيت {version}",
+          "versionPin": "الإبقاء على {version}",
           "versionPinHint": "لن يحصل اللاعبون على تغييرات الحزمة إلا عندما تختار نسخة أخرى.",
           "weakSwitch": "اقتراحها للحواسيب الضعيفة",
           "mainSwitch": "الحزمة الأساسية",
@@ -7321,6 +7450,34 @@
         "listSwitch": "قائمة الأصدقاء",
         "acceptSwitch": "قبول طلبات الصداقة",
         "sameList": "القائمة نفسها في Minecraft 26.2 وما بعده. لا يرى الأصدقاء أنك متصل لمجرد أن المشغّل مفتوح."
+      },
+      "emotes": {
+        "open": "الرموز والملصقات",
+        "stickersTab": "Fenek",
+        "emojiTab": "الرموز",
+        "recent": "الأخيرة",
+        "addReaction": "إضافة تفاعل",
+        "quickReactions": "تفاعلات سريعة",
+        "moreReactions": "المزيد من التفاعلات",
+        "stickerPreview": "ملصق"
+      },
+      "actions": {
+        "muteRoom": "كتم الإشعارات",
+        "unmuteRoom": "إلغاء كتم الإشعارات",
+        "mutePrompt": "كتم هذه المحادثة:",
+        "mute1h": "ساعة واحدة",
+        "mute8h": "8 ساعات",
+        "muteForever": "حتى التشغيل",
+        "roomMuted": "الإشعارات مكتومة",
+        "reply": "رد",
+        "replyingTo": "الرد على {nick}",
+        "replyDeleted": "تم حذف الرسالة",
+        "edit": "تعديل",
+        "editing": "تعديل الرسالة",
+        "edited": "معدّلة",
+        "save": "حفظ",
+        "delete": "حذف",
+        "confirmDelete": "حذف هذه الرسالة للجميع؟"
       }
     },
     "voice": {
@@ -7404,7 +7561,14 @@
         "pushKeyMac": "على macOS، سيطلب النظام منح المشغّل إذن «تسهيلات الاستخدام». من دونه، لن يعمل المفتاح إلا داخل نافذة المشغّل.",
         "pushKeyNone": "اختر زرًا: لن يعمل الميكروفون حتى تختار زرًا.",
         "keyWindowOnly": "لا يسمح النظام للمشغّل برصد ضغطات المفاتيح في النوافذ الأخرى، لذا لا يعمل المفتاح إلا هنا. على macOS، اسمح للمشغّل بالوصول من إعدادات النظام ← الخصوصية والأمن ← تسهيلات الاستخدام.",
-        "thresholdValue": "{value} ديسيبل"
+        "thresholdValue": "{value} ديسيبل",
+        "autoGain": "ضبط مستوى الصوت تلقائيًا",
+        "autoGainHint": "يرفع صوت الميكروفون الهادئ تدريجيًا ويخفّف الصراخ المفاجئ.",
+        "hotkeys": "اختصارات لوحة المفاتيح",
+        "muteKey": "إيقاف الميكروفون",
+        "deafenKey": "كتم الصوت",
+        "keyClear": "إزالة",
+        "hotkeysHint": "اضغط للتشغيل أو الإيقاف أثناء المكالمة، حتى داخل اللعبة. ستستجيب اللعبة أيضًا لضغطة المفتاح."
       },
       "keys": {
         "left": "{key} الأيسر",
@@ -8425,6 +8589,7 @@
           "pack": "حزمة تعديلات",
           "world": "عالم",
           "mod": "تعديل",
+          "shaderPack": "حزمة مظللات",
           "resourcePack": "حزمة موارد",
           "skin": "مظهر"
         },
@@ -8432,6 +8597,7 @@
         "packNotInCatalog": "حزمة التعديلات هذه ليست في الكتالوج. لا يثبّت المشغّل إلا حزم التعديلات الموجودة في الكتالوج.",
         "addWorld": "إضافة العالم",
         "addMod": "إضافة التعديل",
+        "addShaderPack": "إضافة حزمة المظللات",
         "addResourcePack": "إضافة حزمة الموارد",
         "makeSkin": "اجعله المظهر",
         "where": "إلى أي تثبيت تريد الإضافة؟",
@@ -8444,6 +8610,37 @@
         "noSpace": "لا توجد مساحة كافية على هاتفك لهذا الملف.",
         "tooLarge": "الملف كبير جدًا على المشغّل.",
         "unreadable": "تعذّرت قراءة الملف."
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "مجلد اللعبة",
+          "mods": "مجلد التعديلات",
+          "saves": "مجلد العوالم",
+          "resourcepacks": "مجلد حزم الموارد",
+          "shaderpacks": "مجلد المظللات",
+          "logs": "مجلد السجلات",
+          "screenshots": "مجلد لقطات الشاشة",
+          "config": "مجلد الإعدادات",
+          "crashReports": "مجلد تقارير التعطّل"
+        },
+        "intro": "لم يسمح نظام هاتفك بفتح مدير ملفات النظام مباشرةً. يمكنك فتح هذا المجلد يدويًا عبر تطبيق «الملفات» أو ZArchiver — فالمشغّل متصل بالفعل بمساحة تخزين نظام Android.",
+        "pathLabel": "المسار في مدير الملفات",
+        "filesApp": "الملفات",
+        "appName": "Fenek Launcher",
+        "step1": "افتح تطبيق «الملفات» (أو ZArchiver).",
+        "step2": "اختر Fenek Launcher من القائمة الجانبية.",
+        "step3Root": "افتح مجلد {target}.",
+        "step3Sub": "افتح {target} → {subpath}.",
+        "addMod": "إضافة ملف .jar من الهاتف",
+        "addingMod": "جارٍ الإضافة…",
+        "pickModTitle": "اختر تعديلًا (.jar)",
+        "modAdded": "أُضيف باسم {name}.",
+        "retry": "إعادة المحاولة",
+        "retryFull": "محاولة الفتح مجددًا",
+        "retrying": "جارٍ الفتح…",
+        "copyPath": "نسخ المسار",
+        "copied": "تم النسخ",
+        "close": "إغلاق"
       }
     },
     "parental": {
@@ -8715,6 +8912,7 @@
       "dialogs": {
         "consoleTitle": "وحدة تحكم المشغّل",
         "filterZip": "أرشيف ZIP",
+        "filterImportArchive": "حزم التعديلات وأرشيفات ZIP",
         "filterModrinthPack": "حزمة تعديلات Modrinth",
         "filterCurseforgePack": "حزمة تعديلات CurseForge"
       },
@@ -9575,7 +9773,7 @@
     "The launcher can store up to 30 of your own themes.": "يحتفظ المشغّل بـ 30 سمة خاصة على الأكثر.",
     "This theme isn’t one of the built-in themes or one of yours.": "هذه ليست من سمات المشغّل ولا من سماتك.",
     "Two custom themes can’t have the same ID.": "لا يمكن أن يكون لسمتين خاصتين المعرّف نفسه.",
-    "Drag in just one folder or one zip.": "اسحب مجلدًا واحدًا أو ملف zip واحدًا.",
+    "Drag in just one folder, zip or .mrpack.": "اسحب مجلدًا واحدًا أو ملف zip أو .mrpack واحدًا فقط.",
     "This key can’t be read on this system.": "لا يمكن قراءة هذا الزر على هذا النظام.",
     "The room ID isn’t valid.": "معرّف الغرفة غير صالح.",
     "Too many worlds are already being watched.": "تتم متابعة عدد كبير جدًا من العوالم بالفعل.",
@@ -10000,6 +10198,8 @@
     "The world handoff manifest does not match what the room promised.": "لا تطابق قائمة ملفات النقل ما أعلنت عنه الغرفة.",
     "The world handoff size does not match its files.": "لا يطابق حجم نقل العالم حجم ملفاته.",
     "The world handoff was cancelled.": "أُلغي نقل العالم.",
-    "This world handoff uses an unsupported format.": "تستخدم عملية نقل العالم هذه تنسيقًا غير مدعوم."
+    "This world handoff uses an unsupported format.": "تستخدم عملية نقل العالم هذه تنسيقًا غير مدعوم.",
+    "This file isn’t a Minecraft mod (.jar).": "هذا الملف ليس تعديلًا لـMinecraft (.jar).",
+    "Too many files selected.": "تم تحديد ملفات أكثر من المسموح به."
   }
 }

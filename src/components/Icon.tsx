@@ -208,6 +208,17 @@ const paths = {
       <path d="M5 16.5h14l-2-3V8a5 5 0 0 0-10 0v5.5zM10 20.5h4" />
     </>
   ),
+  bellOff: (
+    <>
+      <path d="M8.6 5.2A5 5 0 0 1 17 8v4.5l1.5 2.5M6.3 10.5v3l-1.3 3h11M10 20.5h4M3.5 3.5l17 17" />
+    </>
+  ),
+  reply: (
+    <>
+      <path d="M9.5 14.5 4.5 9.5l5-5" />
+      <path d="M19.5 19.5v-5a5 5 0 0 0-5-5h-10" />
+    </>
+  ),
   x: (
     <>
       <path d="m5.5 5.5 13 13M18.5 5.5l-13 13" />
@@ -374,6 +385,14 @@ const paths = {
     <>
       <path d="M5.25 7h2.5l2-3h4.5l2 3h2.5c.97 0 1.75.78 1.75 1.75v9.5c0 .97-.78 1.75-1.75 1.75H5.25c-.97 0-1.75-.78-1.75-1.75v-9.5C3.5 7.78 4.28 7 5.25 7Z" />
       <circle cx="12" cy="13" r="3.5" />
+    </>
+  ),
+  smile: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M8.5 14.5c1 1.6 2.2 2.2 3.5 2.2s2.5-.6 3.5-2.2" />
+      <circle cx="9" cy="10" r="1" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="10" r="1" fill="currentColor" stroke="none" />
     </>
   ),
   console: (

@@ -591,7 +591,9 @@
           "friends": "好友與聊天暫時無法使用，是我們這邊的問題",
           "worlds": "好友同玩世界暫時無法使用，是我們這邊的問題",
           "mods": "模組目錄暫時無法使用，是我們這邊的問題",
-          "skins": "外觀服務暫時無法使用，是我們這邊的問題"
+          "skins": "外觀服務暫時無法使用，是我們這邊的問題",
+          "oauth": "Fenek 帳號暫時無法登入，是我們這邊的問題",
+          "updates": "啟動器更新與下載鏡像站暫時無法使用，是我們這邊的問題"
         },
         "meaning": {
           "microsoft": "目前無法登入或更換外觀。",
@@ -600,7 +602,9 @@
           "friends": "啟動器的其他功能仍可正常使用。",
           "worlds": "單人遊戲仍可正常遊玩。",
           "mods": "已安裝的模組仍可正常使用。",
-          "skins": "遊戲仍可正常遊玩，外觀稍後就會顯示。"
+          "skins": "遊戲仍可正常遊玩，外觀稍後就會顯示。",
+          "oauth": "目前無法登入 Fenek 帳號，已安裝的遊戲仍可正常啟動。",
+          "updates": "目前無法更新或從鏡像站下載，已安裝的遊戲仍可正常遊玩。"
         },
         "name": {
           "microsoft": "Microsoft 登入",
@@ -609,7 +613,9 @@
           "friends": "好友與聊天",
           "worlds": "好友同玩世界",
           "mods": "模組目錄",
-          "skins": "外觀"
+          "skins": "外觀",
+          "oauth": "Fenek 帳號",
+          "updates": "更新與鏡像站"
         },
         "severalTitle": "目前有多項服務無法使用",
         "severalLine": "不是你的問題，我們的伺服器也偵測到相同狀況。",
@@ -1779,7 +1785,17 @@
             "bad": "這不是有效的外觀。請使用寬度為 64、128 或 256 像素的正方形圖片，或由最多 32 個這類影格組成的長條圖。"
           },
           "zoom": "縮放",
-          "more": "更多"
+          "more": "更多",
+          "paint": "繪製內容",
+          "glow": {
+            "title": "發光",
+            "level": "亮度",
+            "levelN": "亮度 {n}",
+            "hint": "發光的像素在黑暗中也看得見，就像蜘蛛的眼睛。用鉛筆設定像素的發光亮度，範圍是 1 到 15；用橡皮擦則可關閉發光，像素的顏色不會改變。安裝啟動器模組的玩家才能看見發光效果；這裡的角色會顯示你的外觀在夜晚的樣子。",
+            "count": "{n, plural, other {# 個像素會發光}}",
+            "none": "目前還沒有發光的像素。",
+            "clear": "關閉全部發光"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "等待傳送",
           "hereOnly": "僅限這台裝置",
           "copy": "來自 {device} 的副本",
-          "copyElsewhere": "來自其他裝置的副本"
+          "copyElsewhere": "來自其他裝置的副本",
+          "open": "已在 {device} 開啟",
+          "openElsewhere": "已在其他裝置開啟",
+          "openNotice": "其中一個世界目前已在其他裝置開啟。如果也在這裡開啟，兩份世界都會保留。"
         },
         "syncOff": "「{name}」只會保留在這台裝置上，雲端的副本仍會保留。",
         "syncOn": "「{name}」已恢復同步。"
@@ -2552,7 +2571,14 @@
         "resourcepacks": "資源包資料夾",
         "shaderpacks": "光影資料夾",
         "logs": "記錄資料夾"
-      }
+      },
+      "phoneRenderer": "OpenGL 渲染器",
+      "phoneRendererAuto": "自動",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "自動模式會為 1.17 以上版本選用 MobileGlues，為 1.16 及更舊的模組包選用 GL4ES。只有遊戲或模組的畫面顯示異常時，才需要變更。",
+      "phoneRendererWarnGl4es": "GL4ES 僅支援 OpenGL 2.1，Minecraft 1.17 以上版本通常需要使用 MobileGlues（或「自動」）。",
+      "phoneRendererWarnMobileglues": "MobileGlues 不支援 OpenGL 2.1 的固定功能管線，Minecraft 1.16 及更舊版本可能會出現空白畫面，請使用 GL4ES（或「自動」）。"
     },
     "memory": {
       "recommended": "建議配置：{mib, number, ::group-off} MiB，適用於{reason}。",
@@ -2971,6 +2997,21 @@
         "title": "模組與 Android 不相容",
         "cause": "{modId, select, none {某個模組} other {模組 {modId}}}嘗試載入桌面版 Linux 的程式庫（{module} 需要 {library}），但 Android 沒有這個程式庫。",
         "fix": "請停用或移除這個模組，只有模組作者才能讓它支援 Android。"
+      },
+      "phoneModAlign": {
+        "title": "模組與 16 KB 的 Android 裝置不相容",
+        "cause": "{modId, select, none {某個模組} other {模組 {modId}}}包含採用 4 KB 對齊的程式庫（{module}），使用 16 KB 記憶體分頁的 Android 15 以上版本裝置無法載入。",
+        "fix": "請停用或移除此模組，或找找支援 Android 15 以上版本的新版模組。"
+      },
+      "macModArch": {
+        "title": "模組不適用於這台 Mac 的處理器",
+        "cause": "{modId, select, none {某個模組} other {模組 {modId}}}嘗試載入適用於 {have} 架構的程式庫（{module}），但這台 Mac 需要的是 {need} 架構。",
+        "fix": "請停用這個模組，或選擇適用於您 Mac 處理器的版本。"
+      },
+      "platformModNative": {
+        "title": "模組的原生程式庫與此系統不相容",
+        "cause": "{modId, select, none {某個模組} other {模組 {modId}}}嘗試載入的原生程式庫（{module}）不適用於您的作業系統或處理器。",
+        "fix": "請停用或移除此模組，或改用適合您系統的版本。"
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "電腦版 Linux"
+          "linux": "電腦版 Linux",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "這個版本僅包含電腦適用的程式庫，因此無法在這支手機上啟動。",
         "graphicsPhone": "{pc}，手機上為 {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan 算繪器",
           "desktop_gui": "電腦版視窗"
-        }
+        },
+        "platformFact": "系統",
+        "otherPlatform": "其他系統",
+        "otherPlatformFact": "可能無法在此啟動：內含的原生程式庫僅適用於 {platforms}。",
+        "otherPlatformHere": "這個版本內含的原生程式庫僅適用於 {platforms}，可能無法在這台電腦上啟動。你仍可嘗試安裝，或選擇其他版本。",
+        "osIncompatible": "不適用於此系統",
+        "osIncompatibleFact": "已標示為與你的作業系統不相容。",
+        "osIncompatibleHere": "這個模組已標示為與你的作業系統不相容，可能無法在此啟動。"
       },
       "add": {
         "title": "將 {title} 加入 {name}",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} 只包含適用於 {platforms} 的程式庫，因此這個模組無法在手機上啟動。"
+        "pcOnly": "{title} 只包含適用於 {platforms} 的程式庫，因此這個模組無法在手機上啟動。",
+        "otherPlatform": "{title} 只包含適用於 {platforms} 的原生程式庫，因此這個模組可能無法在這台電腦上啟動。"
       },
       "launchCheck": {
         "title": "遊戲可能無法啟動",
@@ -4690,17 +4749,17 @@
         "stepChoose": "選擇",
         "stepReview": "檢查",
         "stepCopy": "複製",
-        "dropHere": "將資料夾或 zip 拖曳到這裡",
+        "dropHere": "將資料夾、zip 或 .mrpack 拖曳到這裡",
         "dropOr": "或",
         "dropRelease": "放開以查看內容",
-        "dropOne": "一次只能拖入一個資料夾或 zip",
+        "dropOne": "一次只能拖入一個資料夾、zip 或 .mrpack",
         "fits": "支援：",
         "gameFolder": "遊戲資料夾/mods",
         "fitsMore": "還有 {count} 種",
         "untouched": "原始檔案不會改動，所有內容都會複製到新的實例。",
-        "pickZip": "選擇 zip…",
+        "pickZip": "選擇 zip 或 .mrpack…",
         "pickFolder": "選擇資料夾…",
-        "pickZipTitle": "選擇已匯出的實例（zip）",
+        "pickZipTitle": "選擇已匯出的實例（zip 或 .mrpack）",
         "pickFolderTitle": "選擇實例資料夾或模組資料夾",
         "reading": "正在檢查內容…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "Badlion Client 遊戲資料夾",
           "zalith": "Zalith Launcher 模組包",
           "fcl": "Fold Craft Launcher 模組包",
-          "folder": "模組資料夾"
+          "folder": "模組資料夾",
+          "mrpack": "Modrinth 模組包（.mrpack）"
         },
         "mods": "{count, plural, other {# 個模組}}",
         "files": "{count, plural, other {# 個檔案}}",
@@ -4831,7 +4891,8 @@
           "free": "需要 {need}，手機可用空間為 {free}",
           "short": "空間不足以匯入所有模組包，已勾選放得下的項目。",
           "zone": "選擇資料夾或 zip"
-        }
+        },
+        "downloading": "正在下載模組"
       },
       "pack": {
         "install": "安裝",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "最流暢",
         "publishGraphicsHint": "玩家可以自行變更。如果 Vulkan 無法使用，啟動器會改用 OpenGL。",
         "packGraphics": "圖形：{pc}",
-        "packGraphicsPhone": "圖形：{pc}，手機上為 {phone}"
+        "packGraphicsPhone": "圖形：{pc}，手機上為 {phone}",
+        "dropHint": "放開以加入模組、資源包或光影",
+        "dropAdded": "{count, plural, other {已加入 {count} 個檔案：{names}}}",
+        "dropWrongLoader": "{count, plural, other {已加入，但適用於其他模組載入器：{names}}}",
+        "dropBlocked": "{count, plural, other {目錄判定為有害檔案，已封鎖：{names}}}",
+        "dropUnsupported": "{count, plural, other {已略過不支援的檔案：{names}}}",
+        "searchLabel": "搜尋已安裝的檔案",
+        "searchPlaceholder": "搜尋名稱或檔名…",
+        "searchClear": "清除搜尋",
+        "filterLabel": "篩選",
+        "filterAll": "全部 ({count})",
+        "filterGroupStatus": "狀態",
+        "filterGroupFolder": "分類",
+        "filterEnabled": "已啟用 ({count})",
+        "filterDisabled": "已停用 ({count})",
+        "filterUpdates": "有可用更新 ({count})",
+        "filterPinned": "已釘選 ({count})",
+        "filterUnused": "沒有模組需要它 ({count})",
+        "filterByHand": "手動加入 ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "排序",
+        "sortDefault": "預設順序",
+        "sortName": "名稱 (A–Z)",
+        "sortSize": "大小",
+        "sortDisabledFirst": "已停用優先",
+        "sortUpdatesFirst": "有更新優先",
+        "moreActions": "已安裝檔案的更多操作",
+        "bulkMoreActions": "更多批次操作",
+        "shownCount": "顯示 {shown} 筆，共 {total} 筆",
+        "resetFilters": "重設篩選",
+        "nothingMatches": "沒有符合目前篩選條件的內容。",
+        "selectMode": "選取",
+        "selectDone": "完成",
+        "selectItem": "選取 {name}",
+        "selectAllInFolder": "全選 ({count})",
+        "clearFolderSelection": "全部取消選取",
+        "bulkRegion": "批次操作",
+        "selectedCount": "已選取：{count}",
+        "clearSelection": "取消選取",
+        "bulkEnable": "啟用",
+        "bulkDisable": "停用",
+        "bulkRemove": "移除",
+        "bulkPin": "釘選所選項目",
+        "bulkUnpin": "取消釘選所選項目",
+        "bulkSaveFavs": "將所選項目儲存至資料夾",
+        "bulkConfirmRemove": "移除 ({count})",
+        "bulkRemoveQuestion": "{count, plural, other {要從實例中移除選取的 # 個檔案嗎？移除前會先將所有世界一起備份一次。}}",
+        "bulkNeededBy": "其他已啟用的模組需要其中部分檔案：{names}。缺少這些檔案，那些模組就無法啟動。",
+        "bulkInWorlds": "這些世界中有來自這些模組的方塊：{worlds}。移除模組後，下次遊戲儲存世界時，這些方塊就會消失。",
+        "bulkAlsoRemove": "一併移除只有這些模組需要的程式庫：{names}",
+        "bulkCheckingNeeds": "正在檢查依賴關係…"
       },
       "catalog": {
         "requestsGroup": "你提交的收錄申請",
@@ -6434,7 +6545,9 @@
         "game": "所有模組包都必須使用相同的 Minecraft 版本和模組載入器。",
         "loader": "請選擇模組載入器：Fabric、Quilt、Forge 或 NeoForge。",
         "banned": "最多可禁用目錄中的 50 個模組。",
-        "server": "發生錯誤，請再試一次。"
+        "server": "發生錯誤，請再試一次。",
+        "webhook": "請輸入有效的 Discord Webhook 連結（https://discord.com/api/webhooks/…）。",
+        "webhook_failed": "Discord 未接受測試訊息。請確認 Webhook 尚未被刪除。"
       },
       "add": {
         "title": "新增伺服器",
@@ -6739,7 +6852,23 @@
           "joinArgs": "啟動選項",
           "copy": "複製：{what}",
           "copied": "已複製"
-        }
+        },
+        "month": "30 天玩家人數",
+        "monthRange": "30 天內：{min, number} 至 {max, number} 人",
+        "monthEmpty": "最近 30 天沒有玩家",
+        "periodWeek": "7 天",
+        "periodMonth": "30 天",
+        "downSince": "自 {since} 起無回應",
+        "alertsTitle": "離線通知 (Discord)",
+        "alertsHint": "貼上 Discord 頻道的 Webhook，即可在伺服器連續兩次未通過每小時檢查，以及恢復上線時收到通知。",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "儲存 Webhook",
+        "alertsTest": "傳送測試",
+        "alertsRemove": "移除 Webhook",
+        "alertsSaved": "已儲存 Webhook。",
+        "alertsTested": "已傳送測試訊息至 Discord。",
+        "alertsRemoved": "已移除 Webhook。",
+        "alertsActive": "已連接：{masked}"
       },
       "build": {
         "title": "伺服器模組包",
@@ -7320,6 +7449,34 @@
         "listSwitch": "好友清單",
         "acceptSwitch": "接受好友邀請",
         "sameList": "這與 Minecraft 26.2 以上版本中的好友清單相同。只開啟啟動器不會讓朋友看到你在線上。"
+      },
+      "emotes": {
+        "open": "表情符號與貼圖",
+        "stickersTab": "Fenek",
+        "emojiTab": "表情符號",
+        "recent": "最近使用",
+        "addReaction": "新增表情回應",
+        "quickReactions": "快速表情回應",
+        "moreReactions": "更多表情回應",
+        "stickerPreview": "貼圖"
+      },
+      "actions": {
+        "muteRoom": "關閉通知",
+        "unmuteRoom": "開啟通知",
+        "mutePrompt": "關閉此聊天的音效與通知：",
+        "mute1h": "1 小時",
+        "mute8h": "8 小時",
+        "muteForever": "直到手動開啟",
+        "roomMuted": "已關閉通知",
+        "reply": "回覆",
+        "replyingTo": "回覆 {nick}",
+        "replyDeleted": "訊息已刪除",
+        "edit": "編輯",
+        "editing": "編輯訊息",
+        "edited": "已編輯",
+        "save": "儲存",
+        "delete": "刪除",
+        "confirmDelete": "要為所有人刪除這則訊息嗎？"
       }
     },
     "voice": {
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "在 macOS 上，系統會要求你在「輔助使用」設定中允許啟動器存取。未授權時，按鍵只能在啟動器視窗中使用。",
         "pushKeyNone": "請先選擇按鍵，否則麥克風不會開啟。",
         "keyWindowOnly": "系統不允許啟動器偵測其他視窗中的按鍵操作，因此按鍵只能在這裡使用。在 macOS 上，請前往「系統設定」→「隱私權與安全性」→「輔助使用」，允許啟動器存取。",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "自動調整音量",
+        "autoGainHint": "平順地提高過小的麥克風音量，並降低突然的喊叫聲。",
+        "hotkeys": "快速鍵",
+        "muteKey": "關閉麥克風",
+        "deafenKey": "關閉聲音",
+        "keyClear": "清除",
+        "hotkeysHint": "通話時可按快速鍵切換，遊戲中也能使用。遊戲也會收到同一次按鍵輸入。"
       },
       "keys": {
         "left": "{key}（左）",
@@ -8425,7 +8589,8 @@
           "world": "世界",
           "mod": "模組",
           "resourcePack": "資源包",
-          "skin": "外觀"
+          "skin": "外觀",
+          "shaderPack": "光影"
         },
         "installPack": "在目錄中開啟模組包",
         "packNotInCatalog": "目錄中沒有這個模組包，啟動器只能安裝目錄中的模組包。",
@@ -8442,7 +8607,39 @@
         "notOpened": "啟動器無法開啟這類檔案。",
         "noSpace": "手機空間不足，無法儲存這個檔案。",
         "tooLarge": "檔案太大，啟動器無法處理。",
-        "unreadable": "無法讀取檔案。"
+        "unreadable": "無法讀取檔案。",
+        "addShaderPack": "新增光影"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "遊戲資料夾",
+          "mods": "模組資料夾",
+          "saves": "世界資料夾",
+          "resourcepacks": "資源包資料夾",
+          "shaderpacks": "光影資料夾",
+          "logs": "記錄資料夾",
+          "screenshots": "螢幕擷取畫面資料夾",
+          "config": "設定資料夾",
+          "crashReports": "當機報告資料夾"
+        },
+        "intro": "手機韌體不允許直接開啟系統檔案管理員。啟動器已連接到 Android 的系統儲存空間，您可以透過「檔案」或 ZArchiver 手動開啟這個資料夾。",
+        "pathLabel": "檔案管理員中的路徑",
+        "filesApp": "檔案",
+        "appName": "Fenek Launcher",
+        "step1": "開啟「檔案」應用程式（或 ZArchiver）。",
+        "step2": "在側邊選單中選擇 Fenek Launcher。",
+        "step3Root": "開啟 {target} 資料夾。",
+        "step3Sub": "依序開啟 {target} → {subpath}。",
+        "addMod": "從手機新增 .jar 檔案",
+        "addingMod": "新增中…",
+        "pickModTitle": "選擇模組（.jar）",
+        "modAdded": "已新增為 {name}。",
+        "retry": "重試",
+        "retryFull": "再次嘗試開啟",
+        "retrying": "開啟中…",
+        "copyPath": "複製路徑",
+        "copied": "已複製",
+        "close": "關閉"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "啟動器主控台",
         "filterZip": "ZIP 壓縮檔",
         "filterModrinthPack": "Modrinth 模組包",
-        "filterCurseforgePack": "CurseForge 模組包"
+        "filterCurseforgePack": "CurseForge 模組包",
+        "filterImportArchive": "模組包與 ZIP 壓縮檔"
       },
       "phoneEditor": {
         "done": "完成",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "刪除舊資料夾",
     "Couldn’t save details of an interrupted operation.": "無法儲存已中斷操作的詳細資訊。",
     "Couldn’t download {what} (HTTP {status}).": "下載 {what} 失敗（HTTP {status}）。",
-    "Drag in just one folder or one zip.": "請拖入一個資料夾或一個 zip 檔案。",
     "The map stopped drawing.": "地圖繪製已停止。",
     "Duplicating stopped.": "複製已停止。",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "每個 JVM 參數都必須以「-」開頭，值須寫在「=」後面：{option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "傳送世界的檔案清單與房間提供的資訊不符。",
     "The world handoff size does not match its files.": "世界傳送大小與檔案的實際大小不符。",
     "The world handoff was cancelled.": "已取消傳送世界。",
-    "This world handoff uses an unsupported format.": "這次傳送的世界使用不支援的格式。"
+    "This world handoff uses an unsupported format.": "這次傳送的世界使用不支援的格式。",
+    "This file isn’t a Minecraft mod (.jar).": "這個檔案不是 Minecraft 模組（.jar）。",
+    "Drag in just one folder, zip or .mrpack.": "一次只能拖入一個資料夾、zip 或 .mrpack 檔案。",
+    "Too many files selected.": "選取的檔案太多。"
   }
 }

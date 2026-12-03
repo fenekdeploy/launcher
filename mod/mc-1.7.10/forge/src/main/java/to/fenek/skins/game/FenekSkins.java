@@ -2,6 +2,7 @@ package to.fenek.skins.game;
 
 import to.fenek.skins.core.Api;
 import to.fenek.skins.core.DiskCache;
+import to.fenek.skins.core.Glow;
 import to.fenek.skins.core.Nicks;
 import to.fenek.skins.core.Profile;
 import to.fenek.skins.core.Rules;
@@ -47,13 +48,21 @@ public final class FenekSkins implements Skins.Sink {
     private final Map<String, Worn> worn = new ConcurrentHashMap<>();
     /** Texture hash → its frames and how many players wear it. Main thread only. */
     private final Map<String, Registered> registered = new HashMap<>();
+    /**
+     * A frame → its glow, for the frames that have one: what {@code GlowLayer} draws
+     * over the player in the dark. Main thread only.
+     */
+    private final Map<ResourceLocation, ResourceLocation> glows = new HashMap<>();
 
     private static final class Registered {
         final ResourceLocation[] frames;
+        /** Per frame, its glow or null. */
+        final ResourceLocation[] glows;
         int users;
 
-        Registered(ResourceLocation[] frames) {
+        Registered(ResourceLocation[] frames, ResourceLocation[] glows) {
             this.frames = frames;
+            this.glows = glows;
         }
     }
 
@@ -112,6 +121,15 @@ public final class FenekSkins implements Skins.Sink {
     }
 
     // 1.7.10's mappings leave addScheduledTask with its SRG name, func_152344_a.
+    /**
+     * The glow of a texture the game draws (a frame of ours), or null when it has none: then
+     * nothing of it glows.
+     */
+    public static ResourceLocation glow(ResourceLocation texture) {
+        FenekSkins self = instance;
+        return self == null || texture == null || self.glows.isEmpty() ? null : self.glows.get(texture);
+    }
+
     @Override
     public void ready(String key, Profile profile, byte[] skin, byte[] cape) {
         Minecraft.getMinecraft().func_152344_a(() -> {
@@ -133,12 +151,17 @@ public final class FenekSkins implements Skins.Sink {
     private ResourceLocation[] take(Texture texture, byte[] png) {
         Registered known = registered.get(texture.hash);
         if (known == null) {
-            ResourceLocation[] frames = register(texture, png);
-            if (frames == null) {
+            ResourceLocation[][] made = register(texture, png);
+            if (made == null) {
                 return null;
             }
-            known = new Registered(frames);
+            known = new Registered(made[0], made[1]);
             registered.put(texture.hash, known);
+            for (int f = 0; f < made[0].length; f++) {
+                if (made[1][f] != null) {
+                    glows.put(made[0][f], made[1][f]);
+                }
+            }
         }
         known.users++;
         return known.frames;
@@ -157,13 +180,23 @@ public final class FenekSkins implements Skins.Sink {
         if (known != null && --known.users <= 0) {
             registered.remove(texture.hash);
             for (ResourceLocation frame : known.frames) {
+                glows.remove(frame);
                 Minecraft.getMinecraft().getTextureManager().deleteTexture(frame);
+            }
+            for (ResourceLocation glow : known.glows) {
+                if (glow != null) {
+                    Minecraft.getMinecraft().getTextureManager().deleteTexture(glow);
+                }
             }
         }
     }
 
-    /** Decodes a checked PNG and registers each frame as a texture; null if it cannot be. */
-    private static ResourceLocation[] register(Texture texture, byte[] png) {
+    /**
+     * Decodes a checked PNG and registers each frame as a texture, and each frame's glow
+     * where its mask lights anything: the frames, then the glows (null where none).
+     * Null if it cannot be.
+     */
+    private static ResourceLocation[][] register(Texture texture, byte[] png) {
         try {
             BufferedImage image = ImageIO.read(new ByteArrayInputStream(png));
             if (image == null || image.getWidth() != texture.width || image.getHeight() != texture.height) {
@@ -171,29 +204,43 @@ public final class FenekSkins implements Skins.Sink {
             }
             int width = texture.width;
             int height = texture.frameHeight();
+            byte[] mask = Glow.mask(png, texture.width, texture.height);
             ResourceLocation[] frames = new ResourceLocation[texture.frames];
+            ResourceLocation[] glows = new ResourceLocation[texture.frames];
             for (int f = 0; f < texture.frames; f++) {
                 int[] argb = image.getRGB(0, f * height, width, height, null, 0, width);
                 int frameHeight = height;
+                int[] lit = mask == null ? null : Glow.asAlpha(mask, f * width * height, width * height);
                 if (texture.kind == Rules.Kind.SKIN) {
                     if (height * 2 == width) {
                         argb = SkinImage.upgradeLegacy(argb, width);
+                        lit = lit == null ? null : SkinImage.upgradeLegacy(lit, width);
                     }
                     SkinImage.opaqueInnerLayer(argb, width);
                     // The top half is the format before 1.8, all the 1.7.10 model reads.
                     frameHeight = width / 2;
                     argb = Arrays.copyOf(argb, width * frameHeight);
+                    lit = lit == null ? null : Arrays.copyOf(lit, width * frameHeight);
                 }
-                BufferedImage frame = new BufferedImage(width, frameHeight, BufferedImage.TYPE_INT_ARGB);
-                frame.setRGB(0, 0, width, frameHeight, argb, 0, width);
-                frames[f] = new ResourceLocation(ID,
-                        texture.kind.name().toLowerCase(Locale.ROOT) + "/" + texture.hash + "/" + f);
-                Minecraft.getMinecraft().getTextureManager().loadTexture(frames[f], new DynamicTexture(frame));
+                String name = texture.kind.name().toLowerCase(Locale.ROOT) + "/" + texture.hash + "/" + f;
+                frames[f] = new ResourceLocation(ID, name);
+                register(frames[f], argb, width, frameHeight);
+                int[] glow = lit == null ? null : Glow.frame(argb, Glow.fromAlpha(lit));
+                if (glow != null) {
+                    glows[f] = new ResourceLocation(ID, "glow/" + name);
+                    register(glows[f], glow, width, frameHeight);
+                }
             }
-            return frames;
+            return new ResourceLocation[][] {frames, glows};
         } catch (IOException | RuntimeException e) {
             LOG.warn("A texture could not be used: {}", e.getClass().getSimpleName());
             return null;
         }
+    }
+
+    private static void register(ResourceLocation id, int[] argb, int width, int height) {
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        image.setRGB(0, 0, width, height, argb, 0, width);
+        Minecraft.getMinecraft().getTextureManager().loadTexture(id, new DynamicTexture(image));
     }
 }

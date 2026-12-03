@@ -401,6 +401,10 @@ pub struct UpdateInstanceSettingsPayload {
     /// computer.
     #[serde(default)]
     pub zink: Option<bool>,
+    /// Built-in OpenGL renderer on a phone (`auto`, `mobileglues`, `gl4es`, `zink`);
+    /// left unchanged when omitted, and ignored on a computer.
+    #[serde(default)]
+    pub phone_renderer: Option<crate::launch::phone::PhoneRendererChoice>,
     /// "Retina sharpness" on a Mac, "Full screen sharpness" on a scaled Windows screen
     /// left unchanged when omitted, and where neither is offered.
     #[serde(default)]
@@ -558,6 +562,8 @@ pub struct VoiceSettingsPatch {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub noise_suppression: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub auto_gain: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub input_volume: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub output_volume: Option<u32>,
@@ -566,6 +572,12 @@ pub struct VoiceSettingsPatch {
     /// The push-to-talk key's name; empty clears it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub push_key: Option<String>,
+    /// The mute hotkey's name; empty clears it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mute_key: Option<String>,
+    /// The deafen hotkey's name; empty clears it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub deafen_key: Option<String>,
 }
 
 /// Changes to [`crate::storage::models::Onboarding`]; omitted fields stay. A step
@@ -814,6 +826,9 @@ pub struct InstanceSummary {
     /// Zink on an Adreno phone (stage 8): whether it is chosen; `None` where this
     /// phone or this game's Java does not get it.
     pub zink: Option<bool>,
+    /// Built-in OpenGL renderer choice on a phone; `None` on a computer or on 26.2+
+    /// where the OpenGL/Vulkan backend selector is used instead.
+    pub phone_renderer: Option<crate::launch::phone::PhoneRendererChoice>,
     /// "Retina sharpness" on a Mac, "Full screen sharpness" on a scaled Windows screen
     /// whether the game's window draws at the screen's full pixels, the player's
     /// choice and Smooth play's together; `None` where neither is offered.
@@ -888,7 +903,17 @@ impl InstanceSummary {
                     .java_major
                     .or(instance.java.as_ref().map(|java| java.major)),
             )
-            .then_some(instance.zink),
+            .then_some(
+                instance.effective_phone_renderer()
+                    == crate::launch::phone::PhoneRendererChoice::Zink,
+            ),
+            phone_renderer: crate::launch::phone::PhoneRendererChoice::offered(
+                instance
+                    .java_major
+                    .or(instance.java.as_ref().map(|java| java.major)),
+                instance.graphics,
+            )
+            .then_some(instance.effective_phone_renderer()),
             retina: crate::retina::offered().then(|| !crate::retina::off(instance)),
             retina_scale: crate::retina::windows_scale().filter(|_| crate::retina::offered()),
             jvm_arguments: instance.jvm_arguments.clone(),

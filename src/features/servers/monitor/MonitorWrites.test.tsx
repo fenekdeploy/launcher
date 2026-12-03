@@ -89,6 +89,7 @@ function mine(overrides: Partial<MyServer> = {}): MyServer {
     online: 42,
     max: 100,
     licensed: false,
+    downSince: null,
     changes: [],
     history: [{ at: 1_800_000_200, event: 'change_rejected', reason: 'untrue', note: '<b>x</b>' }],
     people: [
@@ -105,6 +106,7 @@ function mine(overrides: Partial<MyServer> = {}): MyServer {
     builds: [],
     join: { now: true, check: true, banned: [] },
     serverMods: null,
+    alerts: { enabled: false, masked: null },
     ...overrides,
   };
 }
@@ -578,12 +580,84 @@ describe('MyServers', () => {
     expect(screen.queryByText('YouTube')).toBeNull();
   });
 
-  it('lets a helper edit but not remove', async () => {
+  it('lets a helper edit but not remove or configure alerts', async () => {
     backend({ monitor_mine: () => ({ servers: [mine({ role: 'helper' })], claims: [] }) });
     render(<MyServers snapshot={signedIn()} onBack={() => {}} onAdd={() => {}} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Old name' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Team' }));
     expect(screen.queryByRole('button', { name: 'Remove from the catalog…' })).toBeNull();
+    expect(screen.queryByLabelText('Downtime alerts (Discord)')).toBeNull();
+  });
+
+  it('shows downSince and toggles 7-day / 30-day sparkline when >7d history is available', async () => {
+    const baseAt = 1_800_000_000;
+    const hours = Array.from({ length: 200 }, (_, i) => ({
+      at: baseAt + i * 3600,
+      up: true,
+      online: i < 32 ? 90 : i === 199 ? 20 : 10,
+    }));
+    backend({
+      monitor_mine: () => ({
+        servers: [mine({ up: false, online: null, downSince: 1_800_000_000, hours })],
+        claims: [],
+      }),
+    });
+    render(<MyServers snapshot={signedIn()} onBack={() => {}} onAdd={() => {}} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Old name' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Statistics' }));
+    expect(screen.getByText(/Down since /)).toBeTruthy();
+    expect(screen.getByText('Players this week')).toBeTruthy();
+    expect(screen.getByText(/This week: 10 to 20/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '30 days' }));
+    expect(screen.getByText('Players over 30 days')).toBeTruthy();
+    expect(screen.getByText(/30 days: 10 to 90/)).toBeTruthy();
+  });
+
+  it('lets an owner save, test, and remove a Discord alerts webhook', async () => {
+    let alerts: MyServer['alerts'] = { enabled: false, masked: null };
+    const calls = backend({
+      monitor_mine: () => ({ servers: [mine({ alerts })], claims: [] }),
+      monitor_set_alerts: ({ webhook }) => {
+        if (webhook === 'https://evil.example/hook') return 'webhook';
+        alerts = { enabled: true, masked: 'https://discord.com/api/webhooks/123456/…abcd' };
+        return null;
+      },
+      monitor_test_alerts: () => null,
+      monitor_delete_alerts: () => {
+        alerts = { enabled: false, masked: null };
+        return null;
+      },
+    });
+    render(<MyServers snapshot={signedIn()} onBack={() => {}} onAdd={() => {}} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Old name' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Team' }));
+
+    const input = screen.getByLabelText('Downtime alerts (Discord)');
+    fireEvent.change(input, { target: { value: 'https://evil.example/hook' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save webhook' }));
+    expect(await screen.findByRole('alert')).toHaveProperty(
+      'textContent',
+      'Enter a valid Discord webhook link (https://discord.com/api/webhooks/…).',
+    );
+
+    const hook = 'https://discord.com/api/webhooks/123456/secret-token-abcd';
+    fireEvent.change(input, { target: { value: hook } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save webhook' }));
+    expect(await screen.findByText('Webhook saved.')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        /Connected: .?https:\/\/discord\.com\/api\/webhooks\/123456\/…abcd.?/,
+      ),
+    ).toBeTruthy();
+    expect(sent(calls, 'monitor_set_alerts').at(-1)?.args).toEqual({ id: '7', webhook: hook });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Send test' }));
+    expect(await screen.findByText('Test message sent to Discord.')).toBeTruthy();
+    expect(sent(calls, 'monitor_test_alerts')[0]?.args).toEqual({ id: '7' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove webhook' }));
+    expect(await screen.findByText('Webhook removed.')).toBeTruthy();
+    expect(sent(calls, 'monitor_delete_alerts')[0]?.args).toEqual({ id: '7' });
   });
 
   it('says once what a moderator decided, and the Servers tab hears it', async () => {

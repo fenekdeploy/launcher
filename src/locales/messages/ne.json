@@ -591,7 +591,9 @@
           "friends": "साथीहरू र च्याट अहिले चलिरहेका छैनन्। समस्या हाम्रो तर्फबाट हो, तपाईंको होइन",
           "worlds": "साथीहरूसँगका वर्ल्डहरू अहिले चलिरहेका छैनन्। समस्या हाम्रो तर्फबाट हो, तपाईंको होइन",
           "mods": "मोड सूची अहिले चलिरहेको छैन। समस्या हाम्रो तर्फबाट हो, तपाईंको होइन",
-          "skins": "स्किनहरू अहिले काम गरिरहेका छैनन्। समस्या हाम्रो तर्फबाट हो, तपाईंको होइन"
+          "skins": "स्किनहरू अहिले काम गरिरहेका छैनन्। समस्या हाम्रो तर्फबाट हो, तपाईंको होइन",
+          "oauth": "अहिले Fenek खातामा साइन इन गर्न सकिँदैन। समस्या हाम्रो तर्फबाट हो, तपाईंको होइन",
+          "updates": "लन्चरका अपडेटहरू र डाउनलोडका लागि वैकल्पिक सर्भर अहिले चलिरहेका छैनन्। समस्या हाम्रो तर्फबाट हो, तपाईंको होइन"
         },
         "meaning": {
           "microsoft": "अहिले साइन इन गर्न वा स्किन बदल्न सकिँदैन।",
@@ -600,7 +602,9 @@
           "friends": "लन्चरका अरू सबै सुविधाहरू चलिरहेका छन्।",
           "worlds": "अझै पनि एक्लै खेल्न मिल्छ।",
           "mods": "इन्स्टल गरिएका मोडहरू चलिरहन्छन्।",
-          "skins": "खेल चल्छ; स्किनहरू पछि देखिनेछन्।"
+          "skins": "खेल चल्छ; स्किनहरू पछि देखिनेछन्।",
+          "oauth": "अहिले आफ्नो Fenek खातामा साइन इन गर्न सकिँदैन। इन्स्टल गरिएका खेलहरू अझै खोल्न मिल्छ।",
+          "updates": "अहिले अपडेटहरू लिन र वैकल्पिक सर्भरबाट डाउनलोड गर्न सकिँदैन। इन्स्टल गरिएका खेलहरू चलिरहन्छन्।"
         },
         "name": {
           "microsoft": "Microsoft साइन इन",
@@ -609,7 +613,9 @@
           "friends": "साथीहरू र च्याट",
           "worlds": "साथीहरूसँगका वर्ल्डहरू",
           "mods": "मोड सूची",
-          "skins": "स्किनहरू"
+          "skins": "स्किनहरू",
+          "oauth": "Fenek खाता",
+          "updates": "अपडेट र वैकल्पिक सर्भर"
         },
         "severalTitle": "अहिले धेरै सेवाहरू चलिरहेका छैनन्",
         "severalLine": "समस्या तपाईंको तर्फबाट होइन। हाम्रो सर्भरमा पनि उही समस्या देखिन्छ।",
@@ -1779,7 +1785,17 @@
             "bad": "यो स्किन होइन। 64, 128 वा 256 चौडाइको वर्गाकार तस्बिर वा त्यस्ता बढीमा 32 फ्रेमको पट्टी चाहिन्छ।"
           },
           "zoom": "जुम",
-          "more": "थप"
+          "more": "थप",
+          "paint": "के रङ्गाउने",
+          "glow": {
+            "title": "चमक",
+            "level": "उज्यालोपन",
+            "levelN": "उज्यालोपन {n}",
+            "hint": "चम्कने पिक्सेलहरू माकुराका आँखाजस्तै अँध्यारोमा देखिन्छन्। पेन्सिलले पिक्सेल कति उज्यालो चम्कन्छ भनेर 1 देखि 15 सम्म तोक्छ, अनि इरेजरले त्यसको चमक बन्द गर्छ। पिक्सेलको रङ भने उही रहन्छ। लन्चरको मोड भएका खेलाडीले यो चमक देख्छन्। यहाँको पात्रले रातमा तपाईंको स्किन कस्तो देखिन्छ भनेर देखाउँछ।",
+            "count": "{n, plural, one {# पिक्सेल चम्किरहेको छ} other {# पिक्सेल चम्किरहेका छन्}}",
+            "none": "अहिलेसम्म केही चम्किएको छैन।",
+            "clear": "सबैको चमक बन्द"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "पठाउन पर्खँदै छ",
           "hereOnly": "यही यन्त्रमा मात्र",
           "copy": "{device} बाट आएको प्रतिलिपि",
-          "copyElsewhere": "अर्को यन्त्रबाट आएको प्रतिलिपि"
+          "copyElsewhere": "अर्को यन्त्रबाट आएको प्रतिलिपि",
+          "open": "{device} मा खुला छ",
+          "openElsewhere": "अर्को डिभाइसमा खुला छ",
+          "openNotice": "यीमध्ये एउटा वर्ल्ड अहिले अर्को डिभाइसमा खुला छ। त्यसलाई यहाँ पनि खोल्नुभयो भने दुवै प्रतिलिपि सुरक्षित रहनेछन्।"
         },
         "syncOff": "अब «{name}» यही यन्त्रमा मात्र रहन्छ। क्लाउडमा भएको यसको प्रतिलिपि त्यहीँ रहन्छ।",
         "syncOn": "«{name}» फेरि सिंक हुँदै छ।"
@@ -2552,7 +2571,14 @@
         "resourcepacks": "रिसोर्स प्याकहरूको फोल्डर",
         "shaderpacks": "शेडर प्याकहरूको फोल्डर",
         "logs": "लगहरूको फोल्डर"
-      }
+      },
+      "phoneRenderer": "OpenGL रेन्डरर",
+      "phoneRendererAuto": "स्वतः",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "‘स्वतः’ ले 1.17+ का लागि MobileGlues र 1.16 तथा पुराना मोडप्याकका लागि GL4ES छान्छ। खेल वा मोडको दृश्यमा समस्या देखिए मात्र यो बदल्नुहोस्।",
+      "phoneRendererWarnGl4es": "GL4ES ले OpenGL 2.1 मात्र दिन्छ — Minecraft 1.17+ का लागि प्रायः MobileGlues (वा ‘स्वतः’) चाहिन्छ।",
+      "phoneRendererWarnMobileglues": "MobileGlues ले OpenGL 2.1 को फिक्स्ड-फङ्सन समर्थन गर्दैन — Minecraft 1.16 र पुराना संस्करणमा स्क्रिन खाली देखिन सक्छ। GL4ES (वा ‘स्वतः’) प्रयोग गर्नुहोस्।"
     },
     "memory": {
       "recommended": "सिफारिस: {reason} का लागि {mib, number, ::group-off} MiB।",
@@ -2971,6 +2997,21 @@
         "title": "एउटा मोड Android मा चल्दैन",
         "cause": "{modId, select, none {एउटा मोडले} other {{modId} मोडले}} डेस्कटप Linux को लाइब्रेरी लोड गर्न खोज्यो ({module}, जसलाई {library} चाहिन्छ), तर त्यो Android मा छैन।",
         "fix": "यो मोड बन्द गर्नुहोस् वा हटाउनुहोस् — यसलाई Android मा चल्ने बनाउन यसको निर्माताले मात्र सक्छन्।"
+      },
+      "phoneModAlign": {
+        "title": "मोड 16 KB भएका Android उपकरणसँग मिल्दैन",
+        "cause": "{modId, select, none {एउटा मोडमा} other {{modId} मोडमा}} 4 KB अलाइनमेन्टमा बनेको लाइब्रेरी ({module}) छ। 16 KB पेज भएका Android 15+ उपकरणले यसलाई लोड गर्न सक्दैनन्।",
+        "fix": "यो मोड बन्द गर्नुहोस् वा हटाउनुहोस्, अथवा Android 15+ मा चल्ने नयाँ संस्करण खोज्नुहोस्।"
+      },
+      "macModArch": {
+        "title": "मोड अर्को Mac प्रोसेसरका लागि बनाइएको छ",
+        "cause": "{modId, select, none {एउटा मोडले} other {{modId} मोडले}} {have} का लागि बनाइएको लाइब्रेरी ({module}) लोड गर्न खोज्यो, तर यो Mac लाई {need} चाहिन्छ।",
+        "fix": "यो मोड बन्द गर्नुहोस् वा आफ्नो Mac को प्रोसेसरका लागि बनाइएको संस्करण छान्नुहोस्।"
+      },
+      "platformModNative": {
+        "title": "मोडको नेटिभ लाइब्रेरी यो प्रणालीसँग मिल्दैन",
+        "cause": "{modId, select, none {एउटा मोडले} other {{modId} मोडले}} तपाईंको अपरेटिङ सिस्टम वा प्रोसेसरसँग नमिल्ने नेटिभ लाइब्रेरी ({module}) लोड गर्न खोज्यो।",
+        "fix": "यो मोड बन्द गर्नुहोस् वा हटाउनुहोस्, अथवा तपाईंको प्रणालीका लागि बनेको अर्को संस्करण छान्नुहोस्।"
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "कम्प्युटरमा Linux"
+          "linux": "कम्प्युटरमा Linux",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "यो संस्करणमा कम्प्युटरका लागि मात्र लाइब्रेरी छन्, त्यसैले यो फोनमा सुरु हुँदैन।",
         "graphicsPhone": "{pc}, फोनमा {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan रेन्डरर",
           "desktop_gui": "कम्प्युटरका विन्डोहरू"
-        }
+        },
+        "platformFact": "प्रणालीहरू",
+        "otherPlatform": "अन्य प्रणालीहरू",
+        "otherPlatformFact": "यसमा {platforms} का लागि मात्र नेटिभ लाइब्रेरीहरू भएकाले यहाँ नचल्न सक्छ।",
+        "otherPlatformHere": "यो संस्करणमा {platforms} का लागि मात्र नेटिभ लाइब्रेरीहरू छन्, त्यसैले यो कम्प्युटरमा नचल्न सक्छ। तैपनि इन्स्टल गरेर हेर्न वा अर्को संस्करण छान्न सक्नुहुन्छ।",
+        "osIncompatible": "यो प्रणालीका लागि होइन",
+        "osIncompatibleFact": "तपाईंको अपरेटिङ सिस्टमसँग नमिल्ने भनेर चिन्ह लगाइएको छ।",
+        "osIncompatibleHere": "यो मोड तपाईंको अपरेटिङ सिस्टमसँग नमिल्ने भनेर चिन्ह लगाइएको छ र यहाँ नचल्न सक्छ।"
       },
       "add": {
         "title": "{name} मा {title} थप्नुहोस्",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} मा {platforms} का लागि मात्र लाइब्रेरीहरू छन्, त्यसैले यो मोड फोनमा चल्दैन।"
+        "pcOnly": "{title} मा {platforms} का लागि मात्र लाइब्रेरीहरू छन्, त्यसैले यो मोड फोनमा चल्दैन।",
+        "otherPlatform": "{title} मा {platforms} का लागि मात्र नेटिभ लाइब्रेरीहरू छन्, त्यसैले यो मोड यस कम्प्युटरमा नचल्न सक्छ।"
       },
       "launchCheck": {
         "title": "खेल सुरु नहुन सक्छ",
@@ -4690,17 +4749,17 @@
         "stepChoose": "छान्नुहोस्",
         "stepReview": "जाँच्नुहोस्",
         "stepCopy": "कपी गर्नुहोस्",
-        "dropHere": "फोल्डर वा zip यहाँ तान्नुहोस्",
+        "dropHere": "फोल्डर, zip वा .mrpack यहाँ तान्नुहोस्",
         "dropOr": "वा",
         "dropRelease": "भित्र के छ हेर्न छोड्नुहोस्",
-        "dropOne": "एउटा मात्र फोल्डर वा zip यहाँ छोड्नुहोस्",
+        "dropOne": "एउटा मात्र फोल्डर, zip वा .mrpack यहाँ छोड्नुहोस्",
         "fits": "यीबाट ल्याउन मिल्छ:",
         "gameFolder": "खेलको फोल्डर/mods",
         "fitsMore": "थप {count}",
         "untouched": "मूल फाइलहरू जस्ताका त्यस्तै रहन्छन्। सबै कुरा नयाँ इन्स्टलेसनमा कपी हुन्छ।",
-        "pickZip": "zip छान्नुहोस्…",
+        "pickZip": "zip वा .mrpack छान्नुहोस्…",
         "pickFolder": "फोल्डर छान्नुहोस्…",
-        "pickZipTitle": "निर्यात गरिएको इन्स्टलेसन (zip) छान्नुहोस्",
+        "pickZipTitle": "निर्यात गरिएको इन्स्टलेसन (zip वा .mrpack) छान्नुहोस्",
         "pickFolderTitle": "इन्स्टलेसन वा मोडको फोल्डर छान्नुहोस्",
         "reading": "भित्र के छ जाँच्दै…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "Badlion Client खेलको फोल्डर",
           "zalith": "Zalith Launcher मोडप्याक",
           "fcl": "Fold Craft Launcher मोडप्याक",
-          "folder": "मोडको फोल्डर"
+          "folder": "मोडको फोल्डर",
+          "mrpack": "Modrinth मोडप्याक (.mrpack)"
         },
         "mods": "{count, plural, one {# मोड} other {# मोड}}",
         "files": "{count, plural, one {# फाइल} other {# फाइल}}",
@@ -4831,7 +4891,8 @@
           "free": "{need} चाहिन्छ, फोनमा {free} खाली छ",
           "short": "सबै मोडप्याकका लागि ठाउँ पुग्दैन, त्यसैले अटाउनेमा मात्र चिनो लगाइएको छ।",
           "zone": "फोल्डर वा zip छान्नुहोस्"
-        }
+        },
+        "downloading": "मोडहरू डाउनलोड हुँदै छन्"
       },
       "pack": {
         "install": "इन्स्टल गर्नुहोस्",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "सबैभन्दा सहज",
         "publishGraphicsHint": "खेलाडीले यो बदल्न सक्छन्। Vulkan चलेन भने लन्चरले त्यसको सट्टा OpenGL प्रयोग गर्नेछ।",
         "packGraphics": "ग्राफिक्स: {pc}",
-        "packGraphicsPhone": "ग्राफिक्स: {pc}, फोनमा {phone}"
+        "packGraphicsPhone": "ग्राफिक्स: {pc}, फोनमा {phone}",
+        "dropHint": "मोड, रिसोर्स प्याक वा शेडर थप्न यहाँ छोड्नुहोस्",
+        "dropAdded": "{count, plural, one {फाइल थपियो: {names}} other {{count} फाइल थपिए: {names}}}",
+        "dropWrongLoader": "{count, plural, one {थपियो, तर अर्को मोड लोडरका लागि बनेको हो: {names}} other {थपिए, तर अर्को मोड लोडरका लागि बनेका हुन्: {names}}}",
+        "dropBlocked": "{count, plural, one {हानिकारक भएकाले क्याटलगले रोक लगाएको छ: {names}} other {हानिकारक भएकाले क्याटलगले रोक लगाएको छ: {names}}}",
+        "dropUnsupported": "{count, plural, one {समर्थन नभएको फाइल छोडियो: {names}} other {समर्थन नभएका फाइलहरू छोडिए: {names}}}",
+        "searchLabel": "इन्स्टल गरिएका फाइल खोज्नुहोस्",
+        "searchPlaceholder": "नाम वा फाइलबाट खोज्नुहोस्…",
+        "searchClear": "खोज खाली गर्नुहोस्",
+        "filterLabel": "फिल्टर",
+        "filterAll": "सबै ({count})",
+        "filterGroupStatus": "अवस्था",
+        "filterGroupFolder": "खण्ड",
+        "filterEnabled": "चालु ({count})",
+        "filterDisabled": "बन्द ({count})",
+        "filterUpdates": "अपडेट उपलब्ध ({count})",
+        "filterPinned": "पिन गरिएका ({count})",
+        "filterUnused": "अब चाहिँदैन ({count})",
+        "filterByHand": "आफैँ थपिएका ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "क्रम मिलाउनुहोस्",
+        "sortDefault": "पूर्वनिर्धारित क्रम",
+        "sortName": "नाम (अ–ज्ञ)",
+        "sortSize": "आकार",
+        "sortDisabledFirst": "बन्द गरिएका पहिले",
+        "sortUpdatesFirst": "अपडेट भएका पहिले",
+        "moreActions": "इन्स्टल गरिएका फाइलका थप कार्य",
+        "bulkMoreActions": "एकैपटक गर्ने थप कार्य",
+        "shownCount": "{total} मध्ये {shown} देखाइँदै",
+        "resetFilters": "फिल्टर रिसेट गर्नुहोस्",
+        "nothingMatches": "यी फिल्टरसँग मिल्ने केही भेटिएन।",
+        "selectMode": "छान्नुहोस्",
+        "selectDone": "सकियो",
+        "selectItem": "{name} छान्नुहोस्",
+        "selectAllInFolder": "सबै छान्नुहोस् ({count})",
+        "clearFolderSelection": "सबैको छनोट हटाउनुहोस्",
+        "bulkRegion": "एकैपटक गर्ने कार्य",
+        "selectedCount": "छानिएका: {count}",
+        "clearSelection": "छनोट हटाउनुहोस्",
+        "bulkEnable": "चालु गर्नुहोस्",
+        "bulkDisable": "बन्द गर्नुहोस्",
+        "bulkRemove": "हटाउनुहोस्",
+        "bulkPin": "छानिएकालाई पिन गर्नुहोस्",
+        "bulkUnpin": "छानिएकाको पिन हटाउनुहोस्",
+        "bulkSaveFavs": "छानिएकालाई फोल्डरमा सेभ गर्नुहोस्",
+        "bulkConfirmRemove": "हटाउनुहोस् ({count})",
+        "bulkRemoveQuestion": "{count, plural, one {छानिएको # फाइल इन्स्टलेसनबाट हटाउने? पहिले तपाईंका वर्ल्डहरूको ब्याकअप बनाइनेछ।} other {छानिएका # फाइलहरू इन्स्टलेसनबाट हटाउने? पहिले तपाईंका वर्ल्डहरूको एउटै साझा ब्याकअप बनाइनेछ।}}",
+        "bulkNeededBy": "यीमध्ये केही मोड अरू चालु मोडलाई चाहिन्छन्: {names}। तिनलाई हटाएमा ती अरू मोड चल्नेछैनन्।",
+        "bulkInWorlds": "यी वर्ल्डमा यी मोडका ब्लक छन्: {worlds}। मोड हटाएपछि खेलले अर्को पटक वर्ल्ड सेभ गर्दा ती ब्लक हराउनेछन्।",
+        "bulkAlsoRemove": "यी मोडलाई मात्र चाहिने लाइब्रेरीहरू पनि हटाउनुहोस्: {names}",
+        "bulkCheckingNeeds": "निर्भरताहरू जाँच्दै…"
       },
       "catalog": {
         "requestsGroup": "क्याटलगमा तपाईंका अनुरोधहरू",
@@ -6434,7 +6545,9 @@
         "game": "सबै मोडप्याकमा Minecraft को एउटै संस्करण र एउटै मोड लोडर हुनुपर्छ।",
         "loader": "मोड लोडर छान्नुहोस्: Fabric, Quilt, Forge वा NeoForge।",
         "banned": "सूचीबाट बढीमा 50 मोड प्रतिबन्ध गर्न मिल्छ।",
-        "server": "केही गडबड भयो। फेरि प्रयास गर्नुहोस्।"
+        "server": "केही गडबड भयो। फेरि प्रयास गर्नुहोस्।",
+        "webhook": "Discord वेबहुकको सही लिङ्क राख्नुहोस् (https://discord.com/api/webhooks/…)।",
+        "webhook_failed": "Discord ले परीक्षण सन्देश स्वीकार गरेन। वेबहुक मेटिएको त छैन भनेर जाँच्नुहोस्।"
       },
       "add": {
         "title": "सर्भर थप्नुहोस्",
@@ -6739,7 +6852,23 @@
           "joinArgs": "सुरु गर्ने विकल्पहरू",
           "copy": "कपी गर्नुहोस्: {what}",
           "copied": "कपी भयो"
-        }
+        },
+        "month": "३० दिनका खेलाडी",
+        "monthRange": "३० दिनमा: {min, number} देखि {max, number} सम्म",
+        "monthEmpty": "पछिल्ला ३० दिनमा खेलाडी थिएनन्",
+        "periodWeek": "७ दिन",
+        "periodMonth": "३० दिन",
+        "downSince": "{since} देखि जवाफ आएको छैन",
+        "alertsTitle": "सर्भर बन्द हुँदाको सूचना (Discord)",
+        "alertsHint": "हरेक घण्टा हुने जाँचमा सर्भरले लगातार २ पटक जवाफ नदिँदा र फेरि चल्न थाल्दा सूचना पाउन Discord च्यानलको वेबहुक टाँस्नुहोस्।",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "वेबहुक सेभ गर्नुहोस्",
+        "alertsTest": "जाँच्नुहोस्",
+        "alertsRemove": "वेबहुक हटाउनुहोस्",
+        "alertsSaved": "वेबहुक सेभ भयो।",
+        "alertsTested": "Discord मा परीक्षण सन्देश पठाइयो।",
+        "alertsRemoved": "वेबहुक हटाइयो।",
+        "alertsActive": "जोडिएको छ: {masked}"
       },
       "build": {
         "title": "सर्भर मोडप्याक",
@@ -7320,6 +7449,34 @@
         "listSwitch": "साथी सूची",
         "acceptSwitch": "साथी अनुरोध स्वीकार्ने",
         "sameList": "यो Minecraft 26.2 र त्यसपछिका संस्करणकै साथी सूची हो। लन्चर खुला हुँदैमा साथीहरूले तपाईंलाई अनलाइन देख्दैनन्।"
+      },
+      "emotes": {
+        "open": "इमोजी र स्टिकर",
+        "stickersTab": "फेनेक",
+        "emojiTab": "इमोजी",
+        "recent": "हालैका",
+        "addReaction": "प्रतिक्रिया थप्ने",
+        "quickReactions": "छिटो प्रतिक्रिया",
+        "moreReactions": "थप प्रतिक्रिया",
+        "stickerPreview": "स्टिकर"
+      },
+      "actions": {
+        "muteRoom": "सूचना बन्द गर",
+        "unmuteRoom": "सूचना खोल",
+        "mutePrompt": "आवाज र सूचना बन्द गर्ने अवधि:",
+        "mute1h": "१ घण्टा",
+        "mute8h": "८ घण्टा",
+        "muteForever": "फेरि नखोलेसम्म",
+        "roomMuted": "सूचना बन्द छन्",
+        "reply": "जवाफ देऊ",
+        "replyingTo": "{nick} लाई जवाफ",
+        "replyDeleted": "सन्देश मेटाइयो",
+        "edit": "सम्पादन गर",
+        "editing": "सन्देश सम्पादन गर्दै",
+        "edited": "सम्पादित",
+        "save": "सेभ गर",
+        "delete": "मेटाऊ",
+        "confirmDelete": "यो सन्देश सबैका लागि मेटाउने?"
       }
     },
     "voice": {
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "macOS मा प्रणालीले लन्चरलाई पहुँचयोग्यताको अनुमति दिन भन्छ। यो अनुमति बिना कुञ्जीले लन्चरको विन्डोमा मात्र काम गर्छ।",
         "pushKeyNone": "कुञ्जी छान्नुहोस्। नछानेसम्म माइक खुल्दैन।",
         "keyWindowOnly": "तपाईंको प्रणालीले लन्चरलाई अरू विन्डोमा कुञ्जी थिचेको थाहा पाउन दिँदैन, त्यसैले यो कुञ्जीले यहीँ मात्र काम गर्छ। macOS मा प्रणाली सेटिङ → गोपनीयता र सुरक्षा → पहुँचयोग्यतामा लन्चरलाई अनुमति दिनुहोस्।",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "आवाज स्वतः मिलाउने",
+        "autoGainHint": "माइकको सानो आवाज बिस्तारै बढाउँछ र अचानक चिच्याउँदा आवाज कम गर्छ।",
+        "hotkeys": "सर्टकट कुञ्जीहरू",
+        "muteKey": "माइक बन्द गर्नुहोस्",
+        "deafenKey": "आवाज बन्द गर्नुहोस्",
+        "keyClear": "हटाउनुहोस्",
+        "hotkeysHint": "कलमा माइक वा आवाज बन्द वा खुला गर्न थिच्नुहोस्। खेलिरहँदा पनि काम गर्छ। यही कुञ्जी थिच्दा खेलमा हुने काम पनि हुन्छ।"
       },
       "keys": {
         "left": "{key} (बायाँ)",
@@ -8425,7 +8589,8 @@
           "world": "वर्ल्ड",
           "mod": "मोड",
           "resourcePack": "रिसोर्स प्याक",
-          "skin": "स्किन"
+          "skin": "स्किन",
+          "shaderPack": "शेडर प्याक"
         },
         "installPack": "क्याटलगमा मोडप्याक खोल्नुहोस्",
         "packNotInCatalog": "यो मोडप्याक क्याटलगमा छैन। लन्चरले क्याटलगमा भएका मोडप्याक मात्र इन्स्टल गर्न सक्छ।",
@@ -8442,7 +8607,39 @@
         "notOpened": "लन्चरले यस प्रकारको फाइल खोल्न सक्दैन।",
         "noSpace": "यो फाइलका लागि फोनमा पर्याप्त ठाउँ छैन।",
         "tooLarge": "यो फाइल लन्चरका लागि धेरै ठूलो छ।",
-        "unreadable": "फाइल पढ्न सकिएन।"
+        "unreadable": "फाइल पढ्न सकिएन।",
+        "addShaderPack": "शेडर प्याक थप्नुहोस्"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "खेलको फोल्डर",
+          "mods": "मोडहरूको फोल्डर",
+          "saves": "वर्ल्डहरूको फोल्डर",
+          "resourcepacks": "रिसोर्स प्याकहरूको फोल्डर",
+          "shaderpacks": "शेडरहरूको फोल्डर",
+          "logs": "लगहरूको फोल्डर",
+          "screenshots": "स्क्रिनसटहरूको फोल्डर",
+          "config": "सेटिङहरूको फोल्डर",
+          "crashReports": "क्र्यास रिपोर्टहरूको फोल्डर"
+        },
+        "intro": "फोनको फर्मवेयरले सिस्टमको फाइल म्यानेजर सीधै खोल्न दिएन। तपाईंले फाइलहरू वा ZArchiver एपबाट यो फोल्डर आफैँ खोल्न सक्नुहुन्छ — लन्चर पहिल्यै Android को सिस्टम स्टोरेजसँग जोडिएको छ।",
+        "pathLabel": "फाइल म्यानेजरमा पथ",
+        "filesApp": "फाइलहरू",
+        "appName": "Fenek Launcher",
+        "step1": "फाइलहरू एप (वा ZArchiver) खोल्नुहोस्।",
+        "step2": "छेउको मेनुमा Fenek Launcher छान्नुहोस्।",
+        "step3Root": "{target} फोल्डर खोल्नुहोस्।",
+        "step3Sub": "{target} → {subpath} खोल्नुहोस्।",
+        "addMod": "फोनबाट .jar फाइल थप्नुहोस्",
+        "addingMod": "थपिँदै छ…",
+        "pickModTitle": "मोड (.jar) छान्नुहोस्",
+        "modAdded": "{name} नाममा थपियो।",
+        "retry": "फेरि प्रयास गर्नुहोस्",
+        "retryFull": "फेरि खोल्ने प्रयास गर्नुहोस्",
+        "retrying": "खोलिँदै छ…",
+        "copyPath": "पथ कपी गर्नुहोस्",
+        "copied": "कपी भयो",
+        "close": "बन्द गर्नुहोस्"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "लन्चर कन्सोल",
         "filterZip": "ZIP आर्काइभ",
         "filterModrinthPack": "Modrinth मोडप्याक",
-        "filterCurseforgePack": "CurseForge मोडप्याक"
+        "filterCurseforgePack": "CurseForge मोडप्याक",
+        "filterImportArchive": "मोडप्याक र ZIP आर्काइभहरू"
       },
       "phoneEditor": {
         "done": "सकियो",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "पुरानो डाटा फोल्डर मेटाउँदै",
     "Couldn’t save details of an interrupted operation.": "बीचमै रोकिएको कामको विवरण सेभ गर्न सकिएन।",
     "Couldn’t download {what} (HTTP {status}).": "{what} डाउनलोड गर्न सकिएन (HTTP {status})।",
-    "Drag in just one folder or one zip.": "एउटा फोल्डर वा एउटा zip यहाँ तानेर ल्याउनुहोस्।",
     "The map stopped drawing.": "नक्सा बनाउने काम रोकियो।",
     "Duplicating stopped.": "प्रतिलिपि बनाउने काम रोकियो।",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "हरेक JVM विकल्प \"-\" बाट सुरु हुनुपर्छ र मान \"=\" पछि लेख्नुपर्छ: {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "स्थानान्तरण गरिने फाइलहरूको सूची कोठाले बताएको सूचीसँग मिल्दैन।",
     "The world handoff size does not match its files.": "वर्ल्ड स्थानान्तरणको आकार यसका फाइलहरूको कुल आकारसँग मिल्दैन।",
     "The world handoff was cancelled.": "वर्ल्डको स्थानान्तरण रद्द भयो।",
-    "This world handoff uses an unsupported format.": "यो वर्ल्ड स्थानान्तरणमा प्रयोग भएको ढाँचालाई समर्थन गरिँदैन।"
+    "This world handoff uses an unsupported format.": "यो वर्ल्ड स्थानान्तरणमा प्रयोग भएको ढाँचालाई समर्थन गरिँदैन।",
+    "This file isn’t a Minecraft mod (.jar).": "यो फाइल Minecraft मोड (.jar) होइन।",
+    "Drag in just one folder, zip or .mrpack.": "एउटा मात्र फोल्डर, zip वा .mrpack तानेर ल्याउनुहोस्।",
+    "Too many files selected.": "धेरै फाइलहरू छानिएका छन्।"
   }
 }

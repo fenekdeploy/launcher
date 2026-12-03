@@ -20,7 +20,7 @@ public final class LoadingPlugin implements IFMLLoadingPlugin {
         return new String[] {
             "to.fenek.skins.coremod.SkinTransformer", "to.fenek.skins.coremod.SoundTransformer",
             "to.fenek.skins.coremod.ShotTransformer",
-            "to.fenek.skins.coremod.GuardTransformer"
+            "to.fenek.skins.coremod.GuardTransformer", "to.fenek.skins.coremod.GlowTransformer"
         };
     }
 

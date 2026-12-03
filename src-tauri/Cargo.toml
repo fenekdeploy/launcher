@@ -1,6 +1,6 @@
 [package]
 name = "launcher"
-version = "1.0.3"
+version = "1.0.4"
 description = "Independent desktop launcher for Minecraft: Java Edition"
 # The first author is the Linux package's maintainer, which Debian wants with a mail address.
 authors = ["Fenek Launcher contributors <support@fenek.to>"]
@@ -136,6 +136,9 @@ game-sandbox = { path = "../crates/game-sandbox" }
 # Hands the app's JVM and context to rustls-platform-verifier, which otherwise panics
 # on the first HTTPS answer. Its JNI lives outside the core.
 android-tls = { path = "../crates/android-tls" }
+# Voice-communication AAudio streams so Android enables hardware echo cancellation
+# during speakerphone calls. Its FFI lives outside the core.
+android-voice = { path = "../crates/android-voice" }
 
 [target.'cfg(windows)'.dependencies]
 # Whether Windows shows apps dark, for the main window's first look

@@ -6,12 +6,14 @@ import type {
   JavaProvider,
   LoaderKind,
   MemoryLimits,
+  PhoneRendererChoice,
   PhoneResolution,
 } from '../../../lib/contracts';
 import { toInt } from '../../../lib/format';
 import { ipc } from '../../../lib/ipc';
 import { useCommand } from '../../../lib/useCommand';
 import { withCopy } from '../../undo/copyGuard';
+import { effectivePhoneRenderer, phoneRendererOffered, zinkOfferedFor } from '../phoneRenderer';
 
 /** The core accepts 1–64 characters (src-tauri/src/validation.rs). */
 export const NAME_MAX_LENGTH = 64;
@@ -47,6 +49,8 @@ export interface SettingsDraft {
   openConsole: boolean;
   /** The game's resolution on a phone. */
   phoneResolution: PhoneResolution;
+  /** Built-in OpenGL renderer override on a phone (`auto` follows the game). */
+  phoneRenderer: PhoneRendererChoice;
   javaMode: JavaMode;
   provider: JavaProvider;
   javaPath: string;
@@ -77,6 +81,7 @@ function draftOf(instance: InstanceSummary): SettingsDraft {
     liteloader: instance.liteloader != null,
     openConsole: instance.openConsole,
     phoneResolution: instance.phoneResolution,
+    phoneRenderer: effectivePhoneRenderer(instance),
     javaMode: instance.customJava === null ? 'managed' : 'custom',
     provider: instance.javaProvider ?? instance.java?.provider ?? 'mojang',
     javaPath: instance.customJava?.path ?? '',
@@ -108,6 +113,7 @@ export function changedValues(instance: InstanceSummary, draft: SettingsDraft) {
     openConsole: draft.openConsole !== now.openConsole,
     retina: draft.retina !== now.retina,
     phoneResolution: draft.phoneResolution !== now.phoneResolution,
+    phoneRenderer: draft.phoneRenderer !== now.phoneRenderer,
     compat: draft.compat !== now.compat,
     sandbox: draft.sandbox !== now.sandbox,
     offline: draft.offline !== now.offline,
@@ -190,6 +196,8 @@ export function useSettingsDraft(instance: InstanceSummary, memory: MemoryLimits
       openConsole: boolean,
       compat: boolean | null,
       phoneResolution: PhoneResolution | null,
+      phoneRenderer: PhoneRendererChoice | null,
+      zink: boolean | null,
       sandbox: boolean | null,
       offline: boolean | null,
       retina: boolean | null,
@@ -207,6 +215,8 @@ export function useSettingsDraft(instance: InstanceSummary, memory: MemoryLimits
           openConsole,
           ...(compat === null ? {} : { compat }),
           ...(phoneResolution === null ? {} : { phoneResolution }),
+          ...(phoneRenderer === null ? {} : { phoneRenderer }),
+          ...(zink === null ? {} : { zink }),
           ...(sandbox === null ? {} : { sandbox }),
           ...(offline === null ? {} : { offline }),
           ...(retina === null ? {} : { retina }),
@@ -296,10 +306,12 @@ export function useSettingsDraft(instance: InstanceSummary, memory: MemoryLimits
       changed.openConsole ||
       changed.compat ||
       changed.phoneResolution ||
+      changed.phoneRenderer ||
       changed.sandbox ||
       changed.offline ||
       changed.retina
     ) {
+      const rendererChanged = phoneRendererOffered(instance) && changed.phoneRenderer;
       const done = await game.run(
         // While the launcher chooses it, the number kept stays as it was.
         sent.memoryAuto ? instance.maxHeapMib : toInt(sent.heap),
@@ -316,6 +328,8 @@ export function useSettingsDraft(instance: InstanceSummary, memory: MemoryLimits
           ? sent.compat
           : null,
         changed.phoneResolution ? sent.phoneResolution : null,
+        rendererChanged ? sent.phoneRenderer : null,
+        rendererChanged && zinkOfferedFor(instance) ? sent.phoneRenderer === 'zink' : null,
         // Only where the installation has one, and only what changed.
         instance.sandbox != null && changed.sandbox ? sent.sandbox : null,
         instance.sandbox != null && changed.offline ? sent.offline : null,

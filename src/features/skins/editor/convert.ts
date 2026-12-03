@@ -1,5 +1,5 @@
 // Changes of a whole skin: the old 64×32 layout to 64×64, a size up or down, and
-// classic arms to slim ones and back. Each makes a new picture.
+// classic arms to slim ones and back. Each makes a new picture, its glow moved with it.
 import { type FaceName, Layout, type PartName } from './layout';
 import { Picture } from './picture';
 
@@ -38,7 +38,9 @@ export function resized(picture: Picture, size: number): Picture {
     for (let x = 0; x < size; x++) {
       const sx = Math.floor(x * scale);
       const sy = Math.floor(y * scale);
-      out.setWord(y * size + x, picture.word(sy * picture.size + sx));
+      const from = sy * picture.size + sx;
+      out.setWord(y * size + x, picture.word(from));
+      out.glow[y * size + x] = picture.level(from);
     }
   }
   return out;
@@ -65,7 +67,10 @@ export function withArms(picture: Picture, slim: boolean, wasSlim: boolean): Pic
   const out = picture.clone();
   for (const part of ARMS) {
     for (const layer of ['base', 'outer'] as const) {
-      for (const index of from.pixelsOf(part, layer)) out.setWord(index, 0);
+      for (const index of from.pixelsOf(part, layer)) {
+        out.setWord(index, 0);
+        out.glow[index] = 0;
+      }
     }
   }
   const columns = columnsFor(slim);
@@ -77,8 +82,9 @@ export function withArms(picture: Picture, slim: boolean, wasSlim: boolean): Pic
         for (let y = 0; y < b.h; y++) {
           for (let x = 0; x < b.w; x++) {
             const sx = WIDE.includes(name) ? (columns[Math.floor(x / k)] ?? 0) * k + (x % k) : x;
-            const word = picture.word((a.y + y) * size + a.x + sx);
-            out.setWord((b.y + y) * size + b.x + x, word);
+            const source = (a.y + y) * size + a.x + sx;
+            out.setWord((b.y + y) * size + b.x + x, picture.word(source));
+            out.glow[(b.y + y) * size + b.x + x] = picture.level(source);
           }
         }
       }

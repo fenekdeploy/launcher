@@ -1,14 +1,22 @@
 package to.fenek.skins.agent;
 
+import to.fenek.skins.game.Across;
 import to.fenek.skins.game.InviteHost;
 import to.fenek.skins.game.FenekSkins;
+import to.fenek.skins.game.GlowLayer;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import to.fenek.skins.game.RestartScreen;
 import to.fenek.skins.game.SafeLine;
 import to.fenek.skins.game.ShotLine;
 import to.fenek.skins.invite.Invite;
 import java.net.SocketAddress;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -80,9 +88,38 @@ public final class AgentHooks {
         return event != null && ShotLine.ours(event) ? null : event;
     }
 
-    /** The screen the game sets, or "The world is restarting…" in place of a lost room. */
-    public static Screen restart(Screen next, Gui gui) {
+    /**
+     * The screen the game sets, or "The world is restarting…" in place of a lost room;
+     * {@code owner} is the {@code Minecraft} or {@code Gui} that sets it.
+     */
+    public static Screen restart(Screen next, Object owner) {
         return RestartScreen.instead(Minecraft.getInstance(), next);
+    }
+
+    /** The glow layer for a player renderer being made. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static RenderLayer glowLayer(Object renderer) {
+        return new GlowLayer((RenderLayerParent) renderer);
+    }
+
+    /** A cape drawn as the game draws it, then again in its glow. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void cape(SubmitNodeCollector collector, Model model, Object state, PoseStack pose, RenderType type,
+            int light, int overlay, int outline) {
+        collector.submitModel(model, state, pose, type, light, overlay, outline);
+        if (state instanceof AvatarRenderState avatar) {
+            GlowLayer.cape(collector, model, avatar, pose);
+        }
+    }
+
+    /** The same in 26.1 and 26.2, whose call has a crumbling overlay ({@code crumbling}) after it. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void capeWithCrumbling(SubmitNodeCollector collector, Model model, Object state, PoseStack pose,
+            RenderType type, int light, int overlay, int outline, Object crumbling) {
+        Across.submitModel(collector, model, state, pose, type, light, overlay, outline, crumbling);
+        if (state instanceof AvatarRenderState avatar) {
+            GlowLayer.cape(collector, model, avatar, pose);
+        }
     }
 
     private static synchronized void start() {

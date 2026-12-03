@@ -70,6 +70,7 @@ fn instance(id: InstanceId, loader: Option<crate::loader::LoaderChoice>) -> Inst
         phone_resolution: Default::default(),
         frames_resolution: None,
         zink: false,
+        phone_renderer: Default::default(),
         retina_off: false,
     }
 }
@@ -91,6 +92,14 @@ fn a_restore_backs_up_the_current_save_first() {
     assert_eq!(first.file_count, 2);
 
     fs::write(save.join("level.dat"), b"level two").unwrap();
+    // A backup reuses a file of the same size and time; written in the backup's own
+    // millisecond, "level two" (as long as "level one") would read as unchanged.
+    fs::File::options()
+        .write(true)
+        .open(save.join("level.dat"))
+        .unwrap()
+        .set_modified(std::time::SystemTime::now() + std::time::Duration::from_secs(2))
+        .unwrap();
     fs::remove_file(save.join("region/r.0.0.mca")).unwrap();
     restore(&root, world.id, &first.id).unwrap();
     assert_eq!(read(&save.join("level.dat")), b"level one");

@@ -216,7 +216,8 @@ fn problem_of(status: u16, body: &Value) -> SkinsProblem {
         (401, _) => SkinsProblem::SignedOut,
         (429, _) => SkinsProblem::RateLimited,
         (403, "uploads_blocked") => SkinsProblem::UploadsBlocked,
-        (_, "bad_png") => SkinsProblem::BadPng,
+        // A broken glow mask is a damaged file too.
+        (_, "bad_png" | "bad_glow") => SkinsProblem::BadPng,
         (_, "bad_size") => SkinsProblem::BadSize,
         (_, "bad_frames") => SkinsProblem::BadFrames,
         (_, "bad_frame_ms") => SkinsProblem::BadFrameMs,

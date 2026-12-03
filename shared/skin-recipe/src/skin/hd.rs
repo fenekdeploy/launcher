@@ -95,6 +95,12 @@ impl Checked {
     /// The skin `size` px wide (64, 128 or 256), frame `frame` of its
     /// `animation`, RGBA. Any other size is drawn at 64.
     pub fn draw_at(&self, size: usize, animation: &str, frame: usize) -> Vec<u8> {
+        self.frame_at(size, animation, frame).0
+    }
+
+    /// Frame `frame` drawn, and its glow mask: one level (0–15) per
+    /// pixel, lit eyes only.
+    fn frame_at(&self, size: usize, animation: &str, frame: usize) -> (Vec<u8>, Vec<u8>) {
         let k = match size {
             128 => 2,
             256 => 4,
@@ -111,6 +117,17 @@ impl Checked {
         let n = S * k;
         let step = if self.shaded() { 0.12 } else { 0.09 };
         let mut out = vec![0u8; n * n * 4];
+        let mut levels = vec![0u8; n * n];
+        // Eyes drawn glowing shine in the dark too; moving ones as they light up.
+        let eyes_level = {
+            let still = if self.r().eyes == "glow" { 15 } else { 0 };
+            let moving = if animation == "glow" {
+                9 + (glow / 0.5 * 6.0).round() as u8
+            } else {
+                0
+            };
+            still.max(moving)
+        };
         for over in [false, true] {
             for part in PARTS {
                 for side in SIDES {
@@ -161,14 +178,15 @@ impl Checked {
                             } else {
                                 rgb
                             };
-                            let i = ((y0 * k + y) * n + x0 * k + x) * 4;
-                            out[i..i + 4].copy_from_slice(&[rgb.0, rgb.1, rgb.2, 255]);
+                            let p = (y0 * k + y) * n + x0 * k + x;
+                            out[p * 4..p * 4 + 4].copy_from_slice(&[rgb.0, rgb.1, rgb.2, 255]);
+                            levels[p] = if s == Slot::Eyes { eyes_level } else { 0 };
                         }
                     }
                 }
             }
         }
-        out
+        (out, levels)
     }
 
     /// The whole animation as a strip of frames one under another, and how
@@ -180,6 +198,16 @@ impl Checked {
             out.extend(self.draw_at(size, animation, frame));
         }
         (out, ms)
+    }
+
+    /// The glow mask of `draw_strip`'s strip, one level per pixel,
+    /// or `None` when nothing in it glows.
+    pub fn glow_strip(&self, size: usize, animation: &str) -> Option<Vec<u8>> {
+        let mut out = Vec::new();
+        for frame in 0..timing(animation).len() {
+            out.extend(self.frame_at(size, animation, frame).1);
+        }
+        crate::glow::any(&out).then_some(out)
     }
 
     /// A frame's change on the 64 grid: the eyes shut. (A glow is a colour,
@@ -450,5 +478,29 @@ mod tests {
         assert_ne!(frame(0), frame(3));
         let (still, ms) = checked.draw_strip(64, "none");
         assert_eq!((still.len(), ms), (64 * 64 * 4, vec![0]));
+    }
+
+    #[test]
+    fn lit_eyes_glow_in_the_dark() {
+        let mut r = recipe();
+        r.eyes = "normal".into();
+        let checked = r.check().expect("checked");
+        assert_eq!(checked.glow_strip(64, "none"), None);
+        assert_eq!(checked.glow_strip(64, "blink"), None);
+        // Moving glowing eyes: a mask per frame, brighter as they light up.
+        let mask = checked.glow_strip(128, "glow").expect("a mask");
+        assert_eq!(mask.len(), 8 * 128 * 128);
+        let frame = |i: usize| &mask[i * 128 * 128..(i + 1) * 128 * 128];
+        let top = |i: usize| frame(i).iter().copied().max().unwrap_or(0);
+        assert_eq!((top(0), top(3), top(7)), (9, 15, 9));
+        // Only the eyes: a few pixels of the face's front.
+        let lit = frame(3).iter().filter(|&&l| l > 0).count();
+        assert!(lit > 0 && lit < 64 * 4, "{lit}");
+        // Eyes drawn glowing glow still.
+        r.eyes = "glow".into();
+        let checked = r.check().expect("checked");
+        let mask = checked.glow_strip(64, "none").expect("a mask");
+        assert_eq!(mask.iter().copied().max(), Some(15));
+        assert_eq!(mask.len(), 64 * 64);
     }
 }

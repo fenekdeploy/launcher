@@ -39,6 +39,17 @@ public final class Agent {
     static final String CHAT = "net/minecraft/client/gui/components/ChatComponent";
     static final String CHAT_SCREEN = "net/minecraft/client/gui/screens/ChatScreen";
     static final String GUI = "net/minecraft/client/gui/Gui";
+    static final String MINECRAFT = "net/minecraft/client/Minecraft";
+    static final String AVATAR = "net/minecraft/client/renderer/entity/player/AvatarRenderer";
+    static final String CAPE = "net/minecraft/client/renderer/entity/layers/CapeLayer";
+    private static final String LAYER = "Lnet/minecraft/client/renderer/entity/layers/RenderLayer;";
+    private static final String COLLECTOR = "net/minecraft/client/renderer/SubmitNodeCollector";
+    /** What a cape is drawn with: model, state, pose, render type, light, overlay, outline. */
+    static final String SUBMIT_MODEL = "(Lnet/minecraft/client/model/Model;Ljava/lang/Object;"
+            + "Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;III)V";
+    /** The same in 26.1 and 26.2, with a crumbling overlay after it. */
+    static final String SUBMIT_MODEL_CRUMBLING = SUBMIT_MODEL.substring(0, SUBMIT_MODEL.length() - 2)
+            + "Lnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V";
     private static final String SCREEN = "Lnet/minecraft/client/gui/screens/Screen;";
     private static final String STYLE = "net/minecraft/network/chat/Style";
     private static final String COMPONENT = "Lnet/minecraft/network/chat/Component;";
@@ -81,7 +92,12 @@ public final class Agent {
                     case CHAT_SCREEN:
                         return clicks(bytes);
                     case GUI:
+                    case MINECRAFT:
                         return screens(bytes);
+                    case AVATAR:
+                        return glowLayer(bytes);
+                    case CAPE:
+                        return glowCape(bytes);
                     default:
                         return null;
                 }
@@ -126,13 +142,23 @@ public final class Agent {
         return out;
     }
 
-    /** {@code IntegratedServer}: published while the door is open, and no rights for its guests. */
+    /**
+     * {@code IntegratedServer}: published while the door is open, and no rights for its guests.
+     * From 26.3 it answers a player's rights itself; 26.1 and 26.2 leave that to the server,
+     * which asks {@code PlayerList.isOp} ({@link #op}), so there the rights need no hook.
+     */
     static byte[] integrated(byte[] bytes) {
         byte[] published = returns(bytes, "isPublished", "()Z", Opcode.IRETURN, false, "published", "(Z)Z", null);
         if (published == null) {
             return null;
         }
-        byte[] both = returns(published, "getProfilePermissions", "(" + NAME + ")" + RIGHTS, Opcode.ARETURN, false,
+        String rights = "(" + NAME + ")" + RIGHTS;
+        if (!declares(published, "getProfilePermissions", rights)) {
+            Invite.hook(Invite.PUBLISHED);
+            Invite.hook(Invite.PERMISSIONS);
+            return published;
+        }
+        byte[] both = returns(published, "getProfilePermissions", rights, Opcode.ARETURN, false,
                 "permissions", "(" + RIGHTS + NAME + ")" + RIGHTS, 1);
         if (both == null) {
             return null;
@@ -229,12 +255,13 @@ public final class Agent {
     }
 
     /**
-     * {@code Gui.setScreen}: "Connection lost" from a room world that restarts becomes "The
-     * world is restarting…".
+     * {@code setScreen} of {@code Minecraft} (up to 26.1.2) or {@code Gui} (from 26.2):
+     * "Connection lost" from a room world that restarts becomes "The world is restarting…"
+     *
      */
     static byte[] screens(byte[] bytes) {
         AtomicInteger sites = new AtomicInteger();
-        MethodTypeDesc type = MethodTypeDesc.ofDescriptor("(" + SCREEN + "L" + GUI + ";)" + SCREEN);
+        MethodTypeDesc type = MethodTypeDesc.ofDescriptor("(" + SCREEN + "Ljava/lang/Object;)" + SCREEN);
         ClassFile files = ClassFile.of();
         byte[] out = files.transformClass(files.parse(bytes), ClassTransform.transformingMethodBodies(
                 model -> model.methodName().equalsString("setScreen")
@@ -275,6 +302,54 @@ public final class Agent {
         return sites.get() == 0 ? null : out;
     }
 
+    /**
+     * {@code AvatarRenderer}'s constructors end by adding the layer that draws what glows in the
+     * dark, as the loaders' {@code AvatarRendererMixin} does.
+     */
+    static byte[] glowLayer(byte[] bytes) {
+        AtomicInteger sites = new AtomicInteger();
+        ClassDesc self = ClassDesc.ofInternalName(AVATAR);
+        byte[] out = rewrite(bytes, model -> model.methodName().equalsString("<init>"), (code, element) -> {
+            if (element instanceof ReturnInstruction) {
+                code.aload(0);
+                code.aload(0);
+                code.invokestatic(HOOKS, "glowLayer", MethodTypeDesc.ofDescriptor("(Ljava/lang/Object;)" + LAYER));
+                code.invokevirtual(self, "addLayer", MethodTypeDesc.ofDescriptor("(" + LAYER + ")Z"));
+                code.pop();
+                sites.incrementAndGet();
+            }
+            code.with(element);
+        });
+        return sites.get() == 0 ? null : out;
+    }
+
+    /**
+     * {@code CapeLayer}: the cape drawn through a hook, which draws it again in its glow;
+     * in 26.1 and 26.2 with the crumbling overlay their call has after it.
+     */
+    static byte[] glowCape(byte[] bytes) {
+        AtomicInteger sites = new AtomicInteger();
+        MethodTypeDesc type = MethodTypeDesc.ofDescriptor("(L" + COLLECTOR + ";" + SUBMIT_MODEL.substring(1));
+        MethodTypeDesc crumbling = MethodTypeDesc.ofDescriptor("(L" + COLLECTOR + ";"
+                + SUBMIT_MODEL.substring(1, SUBMIT_MODEL.length() - 2) + "Ljava/lang/Object;)V");
+        byte[] out = rewrite(bytes, model -> model.methodName().equalsString("submit")
+                && (model.flags().flagsMask() & ClassFile.ACC_BRIDGE) == 0, (code, element) -> {
+                    String called = element instanceof InvokeInstruction call
+                            && call.owner().asInternalName().equals(COLLECTOR) && call.name().equalsString("submitModel")
+                            ? call.typeSymbol().descriptorString() : null;
+                    if (SUBMIT_MODEL.equals(called)) {
+                        code.invokestatic(HOOKS, "cape", type);
+                        sites.incrementAndGet();
+                    } else if (SUBMIT_MODEL_CRUMBLING.equals(called)) {
+                        code.invokestatic(HOOKS, "capeWithCrumbling", crumbling);
+                        sites.incrementAndGet();
+                    } else {
+                        code.with(element);
+                    }
+                });
+        return sites.get() == 0 ? null : out;
+    }
+
     /** A class's bytes as the loader has them, without loading it; null if not there. */
     private static byte[] resource(ClassLoader loader, String name) {
         ClassLoader from = loader == null ? ClassLoader.getSystemClassLoader() : loader;
@@ -309,6 +384,12 @@ public final class Agent {
                     code.with(element);
                 });
         return sites.get() == 0 ? null : out;
+    }
+
+    /** Whether the class itself has this method. */
+    private static boolean declares(byte[] bytes, String name, String descriptor) {
+        return ClassFile.of().parse(bytes).methods().stream()
+                .anyMatch(m -> m.methodName().equalsString(name) && m.methodType().equalsString(descriptor));
     }
 
     private static byte[] rewrite(byte[] bytes, Predicate<MethodModel> methods, BiConsumer<CodeBuilder, CodeElement> edit) {

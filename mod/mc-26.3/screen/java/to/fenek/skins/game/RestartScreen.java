@@ -77,7 +77,7 @@ public final class RestartScreen extends Screen {
         }
         silent = state == Rejoin.State.RESTARTING || state == Rejoin.State.OPEN ? 0 : silent + LOOK_EVERY;
         if (silent >= SILENT_TICKS || ticks >= MOST_TICKS) {
-            minecraft.gui.setScreen(lost);
+            Across.setScreen(minecraft, lost);
         }
     }
 
@@ -104,7 +104,7 @@ public final class RestartScreen extends Screen {
     }
 
     private void toMenu() {
-        minecraft.gui.setScreen(new JoinMultiplayerScreen(new TitleScreen()));
+        Across.setScreen(minecraft, new JoinMultiplayerScreen(new TitleScreen()));
     }
 
     /** The screen to show for {@code next}: this one when a room connection was lost. */

@@ -46,6 +46,36 @@ function fromMenu(name: string | RegExp) {
 }
 
 describe('InstanceDetails', () => {
+  it('keeps "Put back as it was" in sight with what it did, though the point is gone', async () => {
+    let undone = false;
+    backend((cmd) => {
+      if (cmd === 'mods_restore_point')
+        return undone
+          ? null
+          : {
+              at: 1_790_000_000,
+              until: 1_790_604_800,
+              ranWell: false,
+              whole: false,
+              worlds: ['Home'],
+              changed: [],
+              withoutWorlds: false,
+            };
+      if (cmd === 'mods_restore_old') {
+        undone = true;
+        return { files: 4, worlds: ['Home'], lost: [], whole: false, reinstall: false };
+      }
+      return null;
+    });
+    render(<InstanceDetails instance={instanceFixture()} onEditSettings={() => undefined} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Put back as it was' }));
+    expect(await screen.findByText(/The mods and worlds are back to how/)).toBeVisible();
+    // The core is asked again and has no point any more; the result stays.
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.getByText(/The mods and worlds are back to how/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Put back as it was' })).toBeNull();
+  });
+
   it('saves notes for the installation', async () => {
     const calls: { cmd: string; args: unknown }[] = [];
     mockIPC((cmd, args) => {

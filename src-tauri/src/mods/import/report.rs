@@ -401,6 +401,21 @@ pub fn scan_source(picked: &Picked) -> Vec<Scanned> {
         };
         out.push(one.unwrap_or_else(unread));
     }
+    let remaining = MAX_SCANNED.saturating_sub(out.len());
+    for file in picked
+        .mrpack_files
+        .iter()
+        .filter(|f| counted(&f.path))
+        .take(remaining)
+    {
+        out.push(Scanned {
+            path: file.path.clone(),
+            sha1: file.sha1.clone(),
+            title: plain_name(&file.path),
+            ids: Vec::new(),
+            curseforge: None,
+        });
+    }
     out
 }
 
@@ -463,7 +478,7 @@ impl From<LeftCounts> for LeftOut {
 }
 
 /// The formats a record may name.
-const FORMATS: [&str; 16] = [
+const FORMATS: [&str; 17] = [
     "prism",
     "minecraft",
     "tlauncher",
@@ -471,6 +486,7 @@ const FORMATS: [&str; 16] = [
     "gdlauncher",
     "curseforge",
     "modrinth",
+    "mrpack",
     "hmcl",
     "pcl",
     "lunar",

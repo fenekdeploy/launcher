@@ -41,6 +41,7 @@ use crate::loader::LoaderKind;
 use crate::storage::paths::{InstanceId, is_within};
 
 mod clients;
+pub mod mrpack;
 pub mod names;
 mod others;
 pub mod phone;
@@ -161,6 +162,9 @@ pub struct Picked {
     path: PathBuf,
     zip: bool,
     items: Vec<Item>,
+    /// Files listed in a local `.mrpack`'s `modrinth.index.json`, resolved through
+    /// the catalog when the installation is applied.
+    pub(super) mrpack_files: Vec<mrpack::MrpackFile>,
     /// Prism's and MultiMC's jar mods in their order.
     jar_mods: Vec<JarModItem>,
     pub found: Found,
@@ -184,6 +188,11 @@ impl Picked {
     /// The folder or zip it was read from.
     pub fn path(&self) -> &Path {
         &self.path
+    }
+
+    /// Files named in a local `.mrpack`'s index, empty for other formats.
+    pub(crate) fn mrpack_files(&self) -> &[mrpack::MrpackFile] {
+        &self.mrpack_files
     }
 }
 
@@ -300,6 +309,9 @@ fn folder_entries(base: &Path, game: bool) -> LauncherResult<Vec<Entry>> {
 /// How the source holds the game's files.
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Layout {
+    /// A Modrinth `.mrpack` archive: `modrinth.index.json` plus `overrides/` and
+    /// `client-overrides/` under `root` (`""` or `x/`).
+    Mrpack { root: String },
     /// A Prism or MultiMC instance: its folder (`""` or `x/`), and its game
     /// folder within.
     Prism { instance: String, game: String },
@@ -329,6 +341,11 @@ fn layout(entries: &[Entry]) -> Option<Layout> {
     firsts.sort();
     firsts.dedup();
     tops.extend(firsts.into_iter().map(|f| format!("{f}/")));
+    for top in &tops {
+        if has(&format!("{top}modrinth.index.json")) {
+            return Some(Layout::Mrpack { root: top.clone() });
+        }
+    }
     for top in &tops {
         if has(&format!("{top}instance.cfg")) || has(&format!("{top}mmc-pack.json")) {
             let game = [".minecraft/", "minecraft/"]
@@ -372,7 +389,12 @@ fn layout(entries: &[Entry]) -> Option<Layout> {
 
 /// Where an entry goes in the game folder, if it is game content.
 fn destination(layout: &Layout, name: &str) -> Option<String> {
+    let allow_screenshots = !matches!(layout, Layout::Mrpack { .. });
     let to = match layout {
+        Layout::Mrpack { root } => name
+            .strip_prefix(&format!("{root}client-overrides/"))
+            .or_else(|| name.strip_prefix(&format!("{root}overrides/")))?
+            .to_owned(),
         Layout::Prism { game, .. } | Layout::Game(game) => {
             name.strip_prefix(game.as_str())?.to_owned()
         }
@@ -386,7 +408,8 @@ fn destination(layout: &Layout, name: &str) -> Option<String> {
             format!("mods/{rest}")
         }
     };
-    ((pack_path(&to) && !launchers_own(&to)) || screenshot(&to)).then_some(to)
+    ((pack_path(&to) && !launchers_own(&to)) || (allow_screenshots && screenshot(&to)))
+        .then_some(to)
 }
 
 /// The largest screenshot brought in.
@@ -414,6 +437,10 @@ fn launchers_own(to: &str) -> bool {
 /// left out of it).
 fn inside(layout: &Layout, name: &str) -> bool {
     match layout {
+        Layout::Mrpack { root } => {
+            name.starts_with(&format!("{root}overrides/"))
+                || name.starts_with(&format!("{root}client-overrides/"))
+        }
         Layout::Prism { game, .. } | Layout::Game(game) => name.starts_with(game.as_str()),
         Layout::Mods(prefix) => name
             .strip_prefix(prefix.as_str())
@@ -726,7 +753,8 @@ fn picked_from(
     layout: &Layout,
     profile: Option<Known>,
 ) -> LauncherResult<Picked> {
-    let mut items = Vec::new();
+    let mut items: Vec<Item> = Vec::new();
+    let mut mrpack_index_by_to: HashMap<String, (usize, bool)> = HashMap::new();
     let mut left_out = 0u64;
     let mut left = report::LeftOut::default();
     let mut bytes = 0u64;
@@ -738,6 +766,27 @@ fn picked_from(
             .filter(|to| !(screenshot(to) && entry.size > MAX_SCREENSHOT))
         {
             Some(to) => {
+                if let Layout::Mrpack { root } = layout {
+                    let is_client = entry.name.starts_with(&format!("{root}client-overrides/"));
+                    if let Some(&(pos, prev_client)) = mrpack_index_by_to.get(&to) {
+                        if is_client && !prev_client {
+                            bytes = bytes
+                                .saturating_sub(items[pos].size)
+                                .saturating_add(entry.size);
+                            items[pos] = Item {
+                                from: entry.from.clone(),
+                                to: to.clone(),
+                                size: entry.size,
+                            };
+                            mrpack_index_by_to.insert(to, (pos, true));
+                        }
+                        if bytes > MAX_TOTAL {
+                            return Err(too_large());
+                        }
+                        continue;
+                    }
+                    mrpack_index_by_to.insert(to.clone(), (items.len(), is_client));
+                }
                 bytes = bytes.saturating_add(entry.size);
                 items.push(Item {
                     from: entry.from.clone(),
@@ -754,26 +803,23 @@ fn picked_from(
             }
         }
     }
-    if items.is_empty() {
-        return Err(unreadable());
-    }
 
-    // Prism's own files.
-    let mut config = |name: &str| -> Option<String> {
+    // Small text metadata files inside the archive or folder (Prism's configs, `.mrpack` index).
+    let mut read_text = |name: &str, max_bytes: u64| -> Option<String> {
         let entry = entries.iter().find(|e| e.file && e.name == name)?;
-        if entry.size > MAX_CONFIG {
+        if entry.size > max_bytes {
             return None;
         }
         let mut out = String::new();
         match (&entry.from, archive.as_mut()) {
             (Origin::Zip(index), Some(archive)) => {
                 let file = archive.by_index(*index).ok()?;
-                file.take(MAX_CONFIG).read_to_string(&mut out).ok()?;
+                file.take(max_bytes).read_to_string(&mut out).ok()?;
             }
             (Origin::Path(p), _) => {
                 fs::File::open(p)
                     .ok()?
-                    .take(MAX_CONFIG)
+                    .take(max_bytes)
                     .read_to_string(&mut out)
                     .ok()?;
             }
@@ -782,6 +828,7 @@ fn picked_from(
         Some(out)
     };
     let mut jar_mods = Vec::new();
+    let mut mrpack_files = Vec::new();
     let fallback_name = path
         .file_stem()
         .and_then(|s| s.to_str())
@@ -789,7 +836,37 @@ fn picked_from(
         .filter(|n| !n.is_empty())
         .unwrap_or_else(|| "Imported".to_owned());
     let (format, name, game, loader, loader_hint) = match layout {
+        Layout::Mrpack { root } => {
+            let text = read_text(&format!("{root}modrinth.index.json"), mrpack::MAX_INDEX)
+                .ok_or_else(unreadable)?;
+            let parsed = mrpack::parse(&text)?;
+            left_out = left_out.saturating_add(parsed.left_out);
+            left.skins += parsed.left.skins;
+            left.launcher += parsed.left.launcher;
+            left.programs += parsed.left.programs;
+            left.logs += parsed.left.logs;
+            left.other += parsed.left.other;
+            left.client += parsed.left.client;
+            for file in parsed.files {
+                if mrpack_index_by_to.contains_key(&file.path) {
+                    continue;
+                }
+                bytes = bytes.saturating_add(file.size);
+                mrpack_files.push(file);
+                if items.len() + mrpack_files.len() > MAX_FILES || bytes > MAX_TOTAL {
+                    return Err(too_large());
+                }
+            }
+            (
+                "mrpack",
+                parsed.name.unwrap_or(fallback_name),
+                parsed.game,
+                parsed.loader,
+                parsed.loader_hint,
+            )
+        }
         Layout::Prism { instance, .. } => {
+            let mut config = |name: &str| read_text(name, MAX_CONFIG);
             let name = config(&format!("{instance}instance.cfg"))
                 .and_then(|c| instance_name(&c))
                 .or_else(|| {
@@ -814,6 +891,9 @@ fn picked_from(
             ("folder", name, None, None, None)
         }
     };
+    if items.is_empty() && mrpack_files.is_empty() {
+        return Err(unreadable());
+    }
     let (format, name, mut game, mut loader, loader_hint) = match &profile {
         Some(known) => (
             known.format,
@@ -829,7 +909,11 @@ fn picked_from(
         .iter()
         .filter(|i| i.to.starts_with("mods/") && i.to.to_ascii_lowercase().ends_with(".jar"))
         .collect();
-    let mods = u32::try_from(jars.len()).unwrap_or(u32::MAX);
+    let mrpack_mods = mrpack_files
+        .iter()
+        .filter(|f| f.path.starts_with("mods/") && f.path.to_ascii_lowercase().ends_with(".jar"))
+        .count();
+    let mods = u32::try_from(jars.len().saturating_add(mrpack_mods)).unwrap_or(u32::MAX);
     let mut guessed = false;
     // A profile says what it is: its mods are not asked, unless its file
     // does not say the game version.
@@ -889,7 +973,7 @@ fn picked_from(
             game,
             loader,
             guessed,
-            files: items.len() as u64,
+            files: (items.len() + mrpack_files.len()) as u64,
             bytes,
             mods,
             jar_mods: u32::try_from(jar_mods.len()).unwrap_or(u32::MAX),
@@ -897,6 +981,7 @@ fn picked_from(
             left,
         },
         items,
+        mrpack_files,
         jar_mods,
         loader_hint,
         instance: None,
@@ -1082,7 +1167,7 @@ fn prism_groups_near(path: &Path, dirs: &[PathBuf]) -> Vec<(String, String)> {
 
 /// The picked source with its files listed: read again when they were let go.
 pub fn listed(picked: Picked) -> LauncherResult<Picked> {
-    if !picked.items.is_empty() {
+    if !picked.items.is_empty() || !picked.mrpack_files.is_empty() {
         return Ok(picked);
     }
     let again = match &picked.profile {
@@ -1091,6 +1176,7 @@ pub fn listed(picked: Picked) -> LauncherResult<Picked> {
     };
     Ok(Picked {
         items: again.items,
+        mrpack_files: again.mrpack_files,
         jar_mods: again.jar_mods,
         zip: again.zip,
         found: Found {
@@ -1106,6 +1192,7 @@ pub fn listed(picked: Picked) -> LauncherResult<Picked> {
 /// the second pass brought in its worlds, screenshots and packs.
 pub fn listed_again(mut picked: Picked) -> LauncherResult<Picked> {
     picked.items = Vec::new();
+    picked.mrpack_files = Vec::new();
     picked.jar_mods = Vec::new();
     listed(picked)
 }
@@ -1660,23 +1747,6 @@ pub fn copy(
     cancel: &CancelToken,
     emit: &(dyn Fn(Progress) + Send + Sync),
 ) -> LauncherResult<Report> {
-    let total = picked.items.len() as u64;
-    let say = |files: u64, bytes: u64| {
-        emit(Progress {
-            instance_id: id.to_string(),
-            phase: "unpacking",
-            files,
-            total_files: total,
-            bytes,
-            total_bytes: picked.found.bytes,
-        });
-    };
-    let mut archive = if picked.zip {
-        let file = fs::File::open(&picked.path).map_err(|e| disk(&e))?;
-        Some(zip::ZipArchive::new(std::io::BufReader::new(file)).map_err(|_| unreadable())?)
-    } else {
-        None
-    };
     fs::create_dir_all(game).map_err(|e| disk(&e))?;
     let mut report = Report {
         files: 0,
@@ -1684,6 +1754,30 @@ pub fn copy(
         left_out: picked.found.left_out,
         turned_off: 0,
         jar_mods: 0,
+    };
+    if picked.items.is_empty() {
+        return Ok(report);
+    }
+    let total = picked.items.len() as u64;
+    let total_bytes: u64 = picked
+        .items
+        .iter()
+        .fold(0u64, |acc, i| acc.saturating_add(i.size));
+    let say = |files: u64, bytes: u64| {
+        emit(Progress {
+            instance_id: id.to_string(),
+            phase: "unpacking",
+            files,
+            total_files: total,
+            bytes,
+            total_bytes,
+        });
+    };
+    let mut archive = if picked.zip {
+        let file = fs::File::open(&picked.path).map_err(|e| disk(&e))?;
+        Some(zip::ZipArchive::new(std::io::BufReader::new(file)).map_err(|_| unreadable())?)
+    } else {
+        None
     };
     let mut copied = 0u64;
     let mut buffer = vec![0u8; 64 * 1024];

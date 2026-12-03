@@ -591,7 +591,9 @@
           "friends": "Vinir og spjall liggja niðri. Vandinn er hjá okkur, ekki hjá þér",
           "worlds": "Heimar með vinum liggja niðri. Vandinn er hjá okkur, ekki hjá þér",
           "mods": "Modasafnið liggur niðri. Vandinn er hjá okkur, ekki hjá þér",
-          "skins": "Ásýndir virka ekki núna. Vandinn er hjá okkur, ekki hjá þér"
+          "skins": "Ásýndir virka ekki núna. Vandinn er hjá okkur, ekki hjá þér",
+          "oauth": "Innskráning á Fenek-aðgang liggur niðri. Vandinn er hjá okkur, ekki hjá þér",
+          "updates": "Uppfærslur ræsiforritsins og spegilþjónninn liggja niðri. Vandinn er hjá okkur, ekki hjá þér"
         },
         "meaning": {
           "microsoft": "Þú getur ekki skráð þig inn eða breytt ásýndinni þinni eins og er.",
@@ -600,7 +602,9 @@
           "friends": "Allt annað í ræsiforritinu virkar enn.",
           "worlds": "Einspilun virkar enn.",
           "mods": "Mod sem þú hefur sett upp virka áfram.",
-          "skins": "Leikurinn virkar. Ásýndir birtast síðar."
+          "skins": "Leikurinn virkar. Ásýndir birtast síðar.",
+          "oauth": "Þú getur ekki skráð þig inn á Fenek-aðganginn þinn eins og er. Þú getur enn ræst uppsetta leiki.",
+          "updates": "Uppfærslur og niðurhal af spegilþjóninum eru ekki í boði eins og er. Uppsettir leikir virka enn."
         },
         "name": {
           "microsoft": "Microsoft-innskráning",
@@ -609,7 +613,9 @@
           "friends": "Vinir og spjall",
           "worlds": "Heimar með vinum",
           "mods": "Modasafn",
-          "skins": "Ásýndir"
+          "skins": "Ásýndir",
+          "oauth": "Fenek-aðgangur",
+          "updates": "Uppfærslur og spegilþjónn"
         },
         "severalTitle": "Nokkrar þjónustur liggja niðri núna",
         "severalLine": "Vandinn er ekki hjá þér. Netþjónninn okkar sér það sama.",
@@ -1779,7 +1785,17 @@
             "bad": "Þetta er ekki ásýnd. Myndin þarf að vera ferningur, 64, 128 eða 256 mynddílar á breidd, eða ræma með allt að 32 slíkum römmum."
           },
           "zoom": "Þysjun",
-          "more": "Meira"
+          "more": "Meira",
+          "paint": "Hvað á að mála",
+          "glow": {
+            "title": "Ljómi",
+            "level": "Birtustig",
+            "levelN": "Birtustig {n}",
+            "hint": "Lýsandi mynddílar sjást í myrkri, eins og augu köngulóar. Með blýantinum stillirðu hversu skært mynddíll lýsir, frá 1 upp í 15, en með strokleðrinu slekkurðu á ljómanum. Litur mynddílsins breytist ekki. Spilarar með mod ræsiforritsins sjá ljómann. Persónan hér sýnir ásýndina þína að nóttu til.",
+            "count": "{n, plural, one {# mynddíll lýsir} other {# mynddílar lýsa}}",
+            "none": "Ekkert lýsir enn.",
+            "clear": "Slökkva á öllu"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "bíður sendingar",
           "hereOnly": "aðeins á þessu tæki",
           "copy": "afrit frá {device}",
-          "copyElsewhere": "afrit frá öðru tæki"
+          "copyElsewhere": "afrit frá öðru tæki",
+          "open": "opinn á {device}",
+          "openElsewhere": "opinn í öðru tæki",
+          "openNotice": "Einn af þessum heimum er opinn í öðru tæki. Ef þú opnar hann líka hér verða bæði eintökin varðveitt."
         },
         "syncOff": "„{name}“ er nú aðeins geymt á þessu tæki. Afritið í skýinu verður áfram þar.",
         "syncOn": "„{name}“ samstillist aftur."
@@ -2552,7 +2571,14 @@
         "resourcepacks": "Efnispakkamappa",
         "shaderpacks": "Shaderamappa",
         "logs": "Annálamappa"
-      }
+      },
+      "phoneRenderer": "OpenGL-teiknivél",
+      "phoneRendererAuto": "Sjálfvirkt",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "Sjálfvirkt velur MobileGlues fyrir 1.17+ og GL4ES fyrir 1.16 og eldri modpakka. Breyttu þessu aðeins ef myndvillur koma upp í leiknum eða í modi.",
+      "phoneRendererWarnGl4es": "GL4ES styður aðeins OpenGL 2.1 — Minecraft 1.17+ þarf yfirleitt MobileGlues (eða Sjálfvirkt).",
+      "phoneRendererWarnMobileglues": "MobileGlues styður ekki föst teikniföll OpenGL 2.1 — skjárinn gæti verið auður í Minecraft 1.16 og eldri útgáfum. Notaðu GL4ES (eða Sjálfvirkt)."
     },
     "memory": {
       "recommended": "Ráðlagt: {mib, number, ::group-off} MiB: {reason}.",
@@ -2971,6 +2997,21 @@
         "title": "Mod er ósamhæft við Android",
         "cause": "{modId, select, none {Mod} other {Modið {modId}}} reyndi að hlaða inn forritasafni fyrir Linux á tölvum ({module}, þarf {library}), sem er ekki til staðar í Android.",
         "fix": "Slökktu á þessu modi eða fjarlægðu það — aðeins höfundur þess getur bætt við stuðningi við Android."
+      },
+      "phoneModAlign": {
+        "title": "Mod er ósamhæft við 16 KB Android-tæki",
+        "cause": "{modId, select, none {Mod} other {Modið {modId}}} inniheldur forritasafn ({module}) með 4 KB minnisjöfnun sem Android 15+ tæki með 16 KB minnisíðum geta ekki hlaðið.",
+        "fix": "Slökktu á þessu modi eða fjarlægðu það, eða prófaðu nýrri útgáfu með stuðningi við Android 15+."
+      },
+      "macModArch": {
+        "title": "Modið er fyrir aðra gerð Mac-örgjörva",
+        "cause": "{modId, select, none {Mod} other {Modið {modId}}} reyndi að hlaða inn hugbúnaðarsafni ({module}) fyrir {have}, en þessi Mac-tölva þarf {need}.",
+        "fix": "Slökkvið á þessu modi eða veljið útgáfu fyrir örgjörvann í Mac-tölvunni ykkar."
+      },
+      "platformModNative": {
+        "title": "Vélkóðasafn mods er ósamhæft þessu kerfi",
+        "cause": "{modId, select, none {Mod} other {Modið {modId}}} reyndi að hlaða vélkóðasafni ({module}) sem passar ekki við stýrikerfið eða örgjörvann í tölvunni.",
+        "fix": "Slökkvið á þessu modi eða fjarlægið það, eða veljið útgáfu sem hentar kerfinu."
       }
     },
     "reports": {
@@ -4466,7 +4507,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} inniheldur aðeins hugbúnaðarsöfn fyrir {platforms} og ræsist því ekki í síma."
+        "pcOnly": "{title} inniheldur aðeins hugbúnaðarsöfn fyrir {platforms} og ræsist því ekki í síma.",
+        "otherPlatform": "{title} inniheldur aðeins hugbúnaðarsöfn fyrir {platforms} og ræsist því hugsanlega ekki á þessari tölvu."
       },
       "launchCheck": {
         "title": "Leikurinn ræsist kannski ekki",
@@ -4494,17 +4536,17 @@
         "stepChoose": "Velja",
         "stepReview": "Athuga",
         "stepCopy": "Afrita",
-        "dropHere": "Dragðu möppu eða zip-skrá hingað",
+        "dropHere": "Dragðu möppu, zip-skrá eða .mrpack-skrá hingað",
         "dropOr": "eða",
         "dropRelease": "Slepptu til að skoða innihaldið",
-        "dropOne": "Slepptu aðeins einni möppu eða einni zip-skrá",
+        "dropOne": "Slepptu aðeins einni möppu, einni zip-skrá eða einni .mrpack-skrá",
         "fits": "Styður:",
         "gameFolder": "Leikjamappa/mods",
         "fitsMore": "{count} í viðbót",
         "untouched": "Upprunalegu skrárnar haldast óbreyttar. Allt er afritað í nýja uppsetningu.",
-        "pickZip": "Velja zip-skrá…",
+        "pickZip": "Velja zip eða .mrpack…",
         "pickFolder": "Velja möppu…",
-        "pickZipTitle": "Veldu útflutta uppsetningu (zip)",
+        "pickZipTitle": "Veldu útflutta uppsetningu (zip eða .mrpack)",
         "pickFolderTitle": "Veldu uppsetningarmöppu eða möppu með modum",
         "reading": "Skoða innihaldið…",
         "formats": {
@@ -4523,7 +4565,8 @@
           "badlion": "Leikjamappa úr Badlion Client",
           "zalith": "Modpakki úr Zalith Launcher",
           "fcl": "Modpakki úr Fold Craft Launcher",
-          "folder": "Mappa með modum"
+          "folder": "Mappa með modum",
+          "mrpack": "Modpakki frá Modrinth (.mrpack)"
         },
         "mods": "{count, plural, one {# mod} other {# mod}}",
         "files": "{count, plural, one {# skrá} other {# skrár}}",
@@ -4635,7 +4678,8 @@
           "free": "Þarf {need}, laust pláss á símanum: {free}",
           "short": "Ekki er pláss fyrir alla modpakkana, svo merkt er við þá sem komast fyrir.",
           "zone": "Veldu möppu eða zip-skrá"
-        }
+        },
+        "downloading": "Sæki mod"
       },
       "pack": {
         "install": "Setja upp",
@@ -4871,7 +4915,57 @@
         "publishGraphicsSmooth": "Höktlausasta spilun",
         "publishGraphicsHint": "Spilarar geta breytt þessu. Ef Vulkan virkar ekki notar ræsiforritið OpenGL í staðinn.",
         "packGraphics": "Grafík: {pc}",
-        "packGraphicsPhone": "Grafík: {pc}, í síma {phone}"
+        "packGraphicsPhone": "Grafík: {pc}, í síma {phone}",
+        "dropHint": "Slepptu til að bæta við modum, efnispökkum eða shaderum",
+        "dropAdded": "{count, plural, one {Skrá bætt við: {names}} other {{count} skrám bætt við: {names}}}",
+        "dropWrongLoader": "{count, plural, one {Skrá bætt við, en hún er fyrir annan modhleðara: {names}} other {Skrám bætt við, en þær eru fyrir annan modhleðara: {names}}}",
+        "dropBlocked": "{count, plural, one {Lokað á skrá þar sem hún er merkt sem skaðleg í safninu: {names}} other {Lokað á skrár þar sem þær eru merktar sem skaðlegar í safninu: {names}}}",
+        "dropUnsupported": "{count, plural, one {Skrá sleppt þar sem hún er ekki studd: {names}} other {Skrám sleppt þar sem þær eru ekki studdar: {names}}}",
+        "searchLabel": "Leita í uppsettum skrám",
+        "searchPlaceholder": "Leita eftir heiti eða skrá…",
+        "searchClear": "Hreinsa leit",
+        "filterLabel": "Sía",
+        "filterAll": "Allt ({count})",
+        "filterGroupStatus": "Staða",
+        "filterGroupFolder": "Flokkur",
+        "filterEnabled": "Virkt ({count})",
+        "filterDisabled": "Óvirkt ({count})",
+        "filterUpdates": "Uppfærslur í boði ({count})",
+        "filterPinned": "Fest ({count})",
+        "filterUnused": "Óþarft ({count})",
+        "filterByHand": "Bætt við handvirkt ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "Raða",
+        "sortDefault": "Sjálfgefin röð",
+        "sortName": "Heiti (A–Ö)",
+        "sortSize": "Stærð",
+        "sortDisabledFirst": "Óvirkt fyrst",
+        "sortUpdatesFirst": "Uppfærslur fyrst",
+        "moreActions": "Fleiri aðgerðir fyrir uppsettar skrár",
+        "bulkMoreActions": "Fleiri fjöldaaðgerðir",
+        "shownCount": "Sýni {shown} af {total}",
+        "resetFilters": "Endurstilla síur",
+        "nothingMatches": "Ekkert passar við þessar síur.",
+        "selectMode": "Velja",
+        "selectDone": "Lokið",
+        "selectItem": "Velja {name}",
+        "selectAllInFolder": "Velja allt ({count})",
+        "clearFolderSelection": "Afvelja allt",
+        "bulkRegion": "Fjöldaaðgerðir",
+        "selectedCount": "Valið: {count}",
+        "clearSelection": "Afvelja",
+        "bulkEnable": "Virkja",
+        "bulkDisable": "Gera óvirkt",
+        "bulkRemove": "Fjarlægja",
+        "bulkPin": "Festa valið",
+        "bulkUnpin": "Losa valið",
+        "bulkSaveFavs": "Vista valið í möppu",
+        "bulkConfirmRemove": "Fjarlægja ({count})",
+        "bulkRemoveQuestion": "{count, plural, one {Fjarlægja # valda skrá úr uppsetningunni? Fyrst verður tekið afrit af heimunum þínum.} other {Fjarlægja # valdar skrár úr uppsetningunni? Fyrst verður tekið eitt sameiginlegt afrit af heimunum þínum.}}",
+        "bulkNeededBy": "Önnur virk mod þurfa á sumum þeirra að halda: {names}. Þau fara ekki í gang án þeirra.",
+        "bulkInWorlds": "Kubbar úr þessum modum eru í þessum heimum: {worlds}. Ef modin vantar hverfa kubbarnir næst þegar leikurinn vistar heiminn.",
+        "bulkAlsoRemove": "Fjarlægja líka söfn sem aðeins þessi mod þurftu: {names}",
+        "bulkCheckingNeeds": "Athuga hvaða mod þurfa hvert annað…"
       },
       "catalog": {
         "requestsGroup": "Beiðnir þínar í safnið",
@@ -5441,7 +5535,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux í tölvu"
+          "linux": "Linux í tölvu",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "Þessi útgáfa inniheldur aðeins forritasöfn fyrir tölvur og fer því ekki í gang í þessum síma.",
         "graphicsPhone": "{pc}, í síma {phone}",
@@ -5478,7 +5582,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan-myndbirti",
           "desktop_gui": "skjáborðsglugga"
-        }
+        },
+        "platformFact": "Stýrikerfi",
+        "otherPlatform": "Önnur stýrikerfi",
+        "otherPlatformFact": "Keyrir hugsanlega ekki hér: inniheldur aðeins kerfissöfn fyrir {platforms}.",
+        "otherPlatformHere": "Þessi útgáfa inniheldur aðeins kerfissöfn fyrir {platforms} og keyrir því hugsanlega ekki á þessari tölvu. Þú getur samt prófað að setja hana upp eða valið aðra útgáfu.",
+        "osIncompatible": "Ekki fyrir þetta kerfi",
+        "osIncompatibleFact": "Merkt sem ósamhæft við stýrikerfið þitt.",
+        "osIncompatibleHere": "Þetta mod er merkt sem ósamhæft við stýrikerfið þitt og keyrir því hugsanlega ekki hér."
       }
     },
     "worlds": {
@@ -6434,7 +6545,9 @@
         "game": "Allir modpakkar verða að nota sömu Minecraft-útgáfu og sama modhleðara.",
         "loader": "Veldu modhleðara: Fabric, Quilt, Forge eða NeoForge.",
         "banned": "Þú getur bannað allt að 50 mod úr safninu.",
-        "server": "Eitthvað fór úrskeiðis. Reyndu aftur."
+        "server": "Eitthvað fór úrskeiðis. Reyndu aftur.",
+        "webhook": "Sláðu inn gildan Discord-vefkrækjutengil (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord tók ekki við prufuskilaboðunum. Athugaðu hvort vefkrækjan sé enn til."
       },
       "add": {
         "title": "Bæta við netþjóni",
@@ -6739,7 +6852,23 @@
           "joinArgs": "Ræsivalkostir",
           "copy": "Afrita: {what}",
           "copied": "Afritað"
-        }
+        },
+        "month": "Spilarar á 30 dögum",
+        "monthRange": "Á 30 dögum: {min, number} til {max, number}",
+        "monthEmpty": "Engir spilarar síðustu 30 daga",
+        "periodWeek": "7 dagar",
+        "periodMonth": "30 dagar",
+        "downSince": "Hefur ekki svarað síðan {since}",
+        "alertsTitle": "Tilkynningar um niðritíma (Discord)",
+        "alertsHint": "Límdu inn vefkrók fyrir Discord-rás til að fá tilkynningu ef netþjónninn svarar ekki tveimur athugunum í röð með klukkustundar millibili og þegar hann svarar aftur.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "Vista vefkrók",
+        "alertsTest": "Senda prufu",
+        "alertsRemove": "Fjarlægja vefkrók",
+        "alertsSaved": "Vefkrókur vistaður.",
+        "alertsTested": "Prufuskilaboð send á Discord.",
+        "alertsRemoved": "Vefkrókur fjarlægður.",
+        "alertsActive": "Tengdur: {masked}"
       },
       "build": {
         "title": "Modpakki netþjóns",
@@ -7320,6 +7449,34 @@
         "listSwitch": "Vinalisti",
         "acceptSwitch": "Taka við vinabeiðnum",
         "sameList": "Þetta er sami listi og í Minecraft 26.2 og nýrri útgáfum. Vinir sjá þig ekki á netinu bara af því að ræsiforritið er opið."
+      },
+      "emotes": {
+        "open": "Tjákn og límmiðar",
+        "stickersTab": "Fenek",
+        "emojiTab": "Tjákn",
+        "recent": "Nýlegt",
+        "addReaction": "Bæta við viðbragði",
+        "quickReactions": "Flýtiviðbrögð",
+        "moreReactions": "Fleiri viðbrögð",
+        "stickerPreview": "Límmiði"
+      },
+      "actions": {
+        "muteRoom": "Slökkva á tilkynningum",
+        "unmuteRoom": "Kveikja á tilkynningum",
+        "mutePrompt": "Slökkva á hljóði og tilkynningum:",
+        "mute1h": "1 klukkustund",
+        "mute8h": "8 klukkustundir",
+        "muteForever": "Þar til kveikt er aftur",
+        "roomMuted": "Slökkt á tilkynningum",
+        "reply": "Svara",
+        "replyingTo": "Svar til {nick}",
+        "replyDeleted": "Skilaboðum eytt",
+        "edit": "Breyta",
+        "editing": "Breyti skilaboðum",
+        "edited": "breytt",
+        "save": "Vista",
+        "delete": "Eyða",
+        "confirmDelete": "Eyða þessum skilaboðum hjá öllum?"
       }
     },
     "voice": {
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "Á macOS biður kerfið þig um að veita ræsiforritinu heimild í aðgengisstillingum. Án hennar virkar takkinn aðeins í glugga ræsiforritsins.",
         "pushKeyNone": "Veldu lykil. Hljóðneminn fer ekki í gang fyrr en þú hefur gert það.",
         "keyWindowOnly": "Kerfið leyfir ræsiforritinu ekki að nema þegar ýtt er á takkann í öðrum gluggum, svo hann virkar aðeins hér. Á macOS skaltu veita ræsiforritinu heimild í Kerfisstillingar → Persónuvernd og öryggi → Aðgengi.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "Sjálfvirk hljóðjöfnun",
+        "autoGainHint": "Hækkar mjúklega í lágværum hljóðnemum og deyfir skyndileg hróp.",
+        "hotkeys": "Flýtilyklar",
+        "muteKey": "Slökkva á hljóðnema",
+        "deafenKey": "Slökkva á hljóði",
+        "keyClear": "Hreinsa",
+        "hotkeysHint": "Ýttu á flýtilykilinn til að kveikja eða slökkva í símtali, líka inni í leiknum. Leikurinn bregst líka við takkanum."
       },
       "keys": {
         "left": "{key} (vinstri)",
@@ -8425,7 +8589,8 @@
           "world": "Heimur",
           "mod": "Mod",
           "resourcePack": "Efnispakki",
-          "skin": "Ásýnd"
+          "skin": "Ásýnd",
+          "shaderPack": "Shader-pakki"
         },
         "installPack": "Opna modpakka í safninu",
         "packNotInCatalog": "Þessi modpakki er ekki í safninu og ræsiforritið setur aðeins upp modpakka úr safninu.",
@@ -8442,7 +8607,39 @@
         "notOpened": "Ræsiforritið getur ekki opnað þessa skráargerð.",
         "noSpace": "Það er ekki nóg pláss í símanum fyrir þessa skrá.",
         "tooLarge": "Skráin er of stór fyrir ræsiforritið.",
-        "unreadable": "Ekki tókst að lesa skrána."
+        "unreadable": "Ekki tókst að lesa skrána.",
+        "addShaderPack": "Bæta við shader-pakka"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "Leikjamappa",
+          "mods": "Modmappa",
+          "saves": "Heimamappa",
+          "resourcepacks": "Efnispakkamappa",
+          "shaderpacks": "Shader-mappa",
+          "logs": "Annálamappa",
+          "screenshots": "Skjáskotamappa",
+          "config": "Stillingamappa",
+          "crashReports": "Hrunskýrslumappa"
+        },
+        "intro": "Kerfi símans leyfði ekki að opna skráastjórann beint. Þú getur opnað þessa möppu handvirkt í Skrám eða ZArchiver — ræsiforritið er þegar tengt við kerfisgeymslu Android.",
+        "pathLabel": "Slóð í skráastjóra",
+        "filesApp": "Skrár",
+        "appName": "Fenek Launcher",
+        "step1": "Opnaðu forritið Skrár (eða ZArchiver).",
+        "step2": "Veldu Fenek Launcher í hliðarvalmyndinni.",
+        "step3Root": "Opnaðu möppuna {target}.",
+        "step3Sub": "Opnaðu {target} → {subpath}.",
+        "addMod": "Bæta við .jar-skrá úr símanum",
+        "addingMod": "Bæti við…",
+        "pickModTitle": "Veldu mod (.jar)",
+        "modAdded": "Bætt við sem {name}.",
+        "retry": "Reyna aftur",
+        "retryFull": "Reyna að opna aftur",
+        "retrying": "Opna…",
+        "copyPath": "Afrita slóð",
+        "copied": "Afritað",
+        "close": "Loka"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "Stjórnborð ræsiforrits",
         "filterZip": "ZIP-safnskrá",
         "filterModrinthPack": "Modrinth-modpakki",
-        "filterCurseforgePack": "CurseForge-modpakki"
+        "filterCurseforgePack": "CurseForge-modpakki",
+        "filterImportArchive": "Modpakkar og ZIP-safnskrár"
       },
       "phoneEditor": {
         "done": "Lokið",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "Eyði gömlu gagnamöppunni",
     "Couldn’t save details of an interrupted operation.": "Ekki tókst að vista upplýsingar um aðgerðina sem var rofin.",
     "Couldn’t download {what} (HTTP {status}).": "Ekki tókst að sækja {what} (HTTP {status}).",
-    "Drag in just one folder or one zip.": "Dragðu hingað eina möppu eða eina zip-skrá.",
     "The map stopped drawing.": "Teikning kortsins stöðvaðist.",
     "Duplicating stopped.": "Tvíföldun var stöðvuð.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Hver JVM-stilling verður að byrja á „-“ og gildi hennar að koma á eftir „=“: {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "Skráalistinn fyrir flutninginn stemmir ekki við það sem herbergið gaf upp.",
     "The world handoff size does not match its files.": "Stærð heimsflutningsins stemmir ekki við stærð skráa hans.",
     "The world handoff was cancelled.": "Hætt var við flutning heimsins.",
-    "This world handoff uses an unsupported format.": "Þessi heimsflutningur er á sniði sem er ekki stutt."
+    "This world handoff uses an unsupported format.": "Þessi heimsflutningur er á sniði sem er ekki stutt.",
+    "This file isn’t a Minecraft mod (.jar).": "Þessi skrá er ekki Minecraft-mod (.jar).",
+    "Drag in just one folder, zip or .mrpack.": "Dragðu aðeins inn eina möppu, eina zip-skrá eða eina .mrpack-skrá.",
+    "Too many files selected.": "Of margar skrár valdar."
   }
 }

@@ -23,8 +23,8 @@ use crate::state::AppState;
 #[path = "write_tests.rs"]
 mod tests;
 
-/// Answers are small; "My servers" holds at most 10 servers with a week of hours.
-const MAX_ANSWER: usize = 512 * 1024;
+/// Answers are small; "My servers" holds at most 10 servers with 30 days of hours.
+const MAX_ANSWER: usize = 1024 * 1024;
 /// A banner as the service takes it.
 pub const MAX_BANNER: usize = 2 * 1024 * 1024;
 /// The hardest proof of work the launcher solves.
@@ -33,7 +33,7 @@ const MAX_MINE: usize = 10;
 const MAX_CLAIMS: usize = 3;
 const MAX_PEOPLE: usize = 5;
 const MAX_HISTORY: usize = 100;
-const MAX_HOURS: usize = 7 * 24 + 2;
+const MAX_HOURS: usize = 30 * 24 + 2;
 /// Times between 2020 and 2100.
 const FIRST_TIME: i64 = 1_577_836_800;
 const LAST_TIME: i64 = 4_102_444_800;
@@ -113,6 +113,10 @@ pub enum WriteProblem {
     Game,
     Loader,
     Banned,
+    /// Invalid Discord webhook URL.
+    Webhook,
+    /// Discord rejected or failed to receive the test webhook.
+    WebhookFailed,
     /// The service answered something the launcher does not take.
     Server,
 }
@@ -151,6 +155,8 @@ impl WriteProblem {
             "game" => Self::Game,
             "loader" => Self::Loader,
             "banned" => Self::Banned,
+            "webhook" => Self::Webhook,
+            "webhook_failed" => Self::WebhookFailed,
             _ if status == 401 => Self::SignedOut,
             _ if status == 429 => Self::Limit,
             _ if status >= 500 => Self::Offline,
@@ -415,6 +421,14 @@ pub struct MyPerson {
     pub me: bool,
 }
 
+/// Owner downtime/recovery alert status (Discord webhook token stays masked).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ServerAlerts {
+    pub enabled: bool,
+    pub masked: Option<String>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MyServer {
@@ -439,6 +453,7 @@ pub struct MyServer {
     pub online: Option<i64>,
     pub max: Option<i64>,
     pub licensed: Option<bool>,
+    pub down_since: Option<i64>,
     pub changes: Vec<MyChange>,
     pub history: Vec<MyEvent>,
     pub people: Vec<MyPerson>,
@@ -457,6 +472,7 @@ pub struct MyServer {
     /// What a Forge or NeoForge server listed when last asked, to compare
     /// with its builds (stage 5); None before.
     pub server_mods: Option<super::builds::ServerMods>,
+    pub alerts: ServerAlerts,
 }
 
 /// Views of its row, openings, runs, joins and ten minutes played, in
@@ -841,6 +857,9 @@ fn my_server(
             online: ping.map_or(Some(None), |p| count(p.get("online")))?,
             max: ping.map_or(Some(None), |p| count(p.get("max")))?,
             licensed: ping.map_or(Some(None), |p| opt_bool(p.get("licensed")))?,
+            down_since: ping.map_or(Some(None), |p| {
+                opt_time(p.get("down_since").or_else(|| p.get("downSince")))
+            })?,
             changes,
             history,
             people,
@@ -857,6 +876,7 @@ fn my_server(
             builds,
             join: super::builds::rules(value.get("join"))?,
             server_mods: super::builds::server_mods(value.get("serverMods")),
+            alerts: parse_alerts(value.get("alerts")),
         },
         pictures,
         build_pictures,
@@ -1248,6 +1268,73 @@ impl Writes {
         .map(|_| ())
     }
 
+    pub async fn set_alerts(
+        &self,
+        state: &AppState,
+        accounts: &dyn Accounts,
+        id: &str,
+        webhook: &str,
+    ) -> WriteResult<ServerAlerts> {
+        if !listing_id(id) {
+            return Err(WriteProblem::NotFound);
+        }
+        let webhook = webhook.trim();
+        if webhook.is_empty() || webhook.len() > 256 || webhook.chars().any(char::is_control) {
+            return Err(WriteProblem::Webhook);
+        }
+        let value = self
+            .call(
+                state,
+                accounts,
+                "PUT",
+                format!("/v1/listings/{id}/alerts"),
+                Some(json!({ "webhook": webhook })),
+            )
+            .await?;
+        Ok(parse_alerts(value.get("alerts")))
+    }
+
+    pub async fn delete_alerts(
+        &self,
+        state: &AppState,
+        accounts: &dyn Accounts,
+        id: &str,
+    ) -> WriteResult<ServerAlerts> {
+        if !listing_id(id) {
+            return Err(WriteProblem::NotFound);
+        }
+        let value = self
+            .call(
+                state,
+                accounts,
+                "DELETE",
+                format!("/v1/listings/{id}/alerts"),
+                None,
+            )
+            .await?;
+        Ok(parse_alerts(value.get("alerts")))
+    }
+
+    pub async fn test_alerts(
+        &self,
+        state: &AppState,
+        accounts: &dyn Accounts,
+        id: &str,
+    ) -> WriteResult<()> {
+        if !listing_id(id) {
+            return Err(WriteProblem::NotFound);
+        }
+        self.call(
+            state,
+            accounts,
+            "POST",
+            format!("/v1/listings/{id}/alerts/test"),
+            None,
+        )
+        .await
+        .map(|_| ())
+    }
+
     pub async fn vote(
         &self,
         state: &AppState,
@@ -1276,7 +1363,7 @@ impl Writes {
         })
     }
 
-    /// "My servers" with their pictures.
+    /// "My servers" with their pictures and up to 30 days of hourly history.
     pub async fn mine(
         &self,
         state: &AppState,
@@ -1285,7 +1372,7 @@ impl Writes {
     ) -> WriteResult<Mine> {
         let me = accounts.signed_in(state).ok_or(WriteProblem::SignedOut)?;
         let value = self
-            .call(state, accounts, "GET", "/v1/mine".to_owned(), None)
+            .call(state, accounts, "GET", "/v1/mine?days=30".to_owned(), None)
             .await?;
         let (mut mine, pictures) = mine(&value, &me).ok_or(WriteProblem::Server)?;
         for ((server, (icon, banner, waiting)), builds) in mine
@@ -1326,4 +1413,21 @@ impl Writes {
 /// A PNG or JPEG by its first bytes.
 pub fn picture(bytes: &[u8]) -> bool {
     bytes.starts_with(b"\x89PNG\r\n\x1a\n") || bytes.starts_with(&[0xFF, 0xD8, 0xFF])
+}
+
+fn parse_alerts(value: Option<&Value>) -> ServerAlerts {
+    let Some(obj) = value.and_then(Value::as_object) else {
+        return ServerAlerts::default();
+    };
+    let enabled = obj.get("enabled").and_then(Value::as_bool).unwrap_or(false);
+    let masked = obj
+        .get("masked")
+        .and_then(Value::as_str)
+        .filter(|s| {
+            s.starts_with("https://discord.com/api/webhooks/")
+                && s.chars().count() <= 128
+                && !s.chars().any(char::is_control)
+        })
+        .map(str::to_owned);
+    ServerAlerts { enabled, masked }
 }

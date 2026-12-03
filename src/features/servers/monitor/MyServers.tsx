@@ -391,11 +391,20 @@ const PACKS: [number, JoinWord][] = [
 const TAGS: JoinTag[] = ['site', 'discord', 'youtube', 'telegram', 'vk', 'qr'];
 
 function StatsTab({ server }: { server: MyServer }) {
+  const [range, setRange] = useState<'week' | 'month'>('week');
+  const hasMonth = server.hours.length > 7 * 24;
+  const shownHours = range === 'month' ? server.hours : server.hours.slice(-7 * 24);
   return (
     <div className={forms.form}>
       <Facts>
         <Fact term={y.online}>
-          {server.up === false ? m.down : server.online === null ? '—' : count(server.online)}
+          {server.up === false
+            ? server.downSince !== null
+              ? y.downSince({ since: dateOf(server.downSince, true) })
+              : m.down
+            : server.online === null
+              ? '—'
+              : count(server.online)}
         </Fact>
         <Fact term={y.votes}>{count(server.votes)}</Fact>
         <Fact term={y.uptime}>
@@ -409,10 +418,34 @@ function StatsTab({ server }: { server: MyServer }) {
       </Facts>
       <FromLauncher server={server} />
       {server.launcher !== null && <FromJoin funnel={server.launcher.funnel} />}
-      {server.hours.length > 1 && (
+      {shownHours.length > 1 && (
         <div>
-          <h4 className={styles.subTitle}>{y.week}</h4>
-          <Sparkline hours={server.hours} week />
+          <div className={forms.actions}>
+            <h4 className={styles.subTitle}>{range === 'month' ? y.month : y.week}</h4>
+            {hasMonth && (
+              <>
+                <Button
+                  size="small"
+                  variant={range === 'week' ? 'primary' : 'ghost'}
+                  onClick={() => {
+                    setRange('week');
+                  }}
+                >
+                  {y.periodWeek}
+                </Button>
+                <Button
+                  size="small"
+                  variant={range === 'month' ? 'primary' : 'ghost'}
+                  onClick={() => {
+                    setRange('month');
+                  }}
+                >
+                  {y.periodMonth}
+                </Button>
+              </>
+            )}
+          </div>
+          <Sparkline hours={shownHours} period={range} />
         </div>
       )}
       {server.history.length > 0 && (
@@ -438,11 +471,24 @@ function StatsTab({ server }: { server: MyServer }) {
   );
 }
 
-/** "Owners": who runs the server; the owner can take it off the catalog. */
-function PeopleTab({ server, onRemoved }: { server: MyServer; onRemoved: () => void }) {
+/** "Owners": who runs the server; the owner can configure Discord alerts or take it off the catalog. */
+function PeopleTab({
+  server,
+  onChanged,
+  onRemoved,
+}: {
+  server: MyServer;
+  onChanged: () => void;
+  onRemoved: () => void;
+}) {
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<MonitorProblem | null>(null);
+  const [webhook, setWebhook] = useState('');
+  const [alertBusy, setAlertBusy] = useState(false);
+  const [alertNotice, setAlertNotice] = useState<string | null>(null);
+  const [alertProblem, setAlertProblem] = useState<MonitorProblem | null>(null);
+  const webhookId = useId();
   const remove = async () => {
     setBusy(true);
     setProblem(null);
@@ -454,6 +500,48 @@ function PeopleTab({ server, onRemoved }: { server: MyServer; onRemoved: () => v
       setProblem(monitorProblem(error));
     } finally {
       setBusy(false);
+    }
+  };
+  const saveWebhook = async () => {
+    setAlertBusy(true);
+    setAlertProblem(null);
+    setAlertNotice(null);
+    try {
+      await ipc.monitorSetAlerts(server.id, webhook.trim());
+      setWebhook('');
+      setAlertNotice(y.alertsSaved);
+      onChanged();
+    } catch (error) {
+      setAlertProblem(monitorProblem(error));
+    } finally {
+      setAlertBusy(false);
+    }
+  };
+  const testWebhook = async () => {
+    setAlertBusy(true);
+    setAlertProblem(null);
+    setAlertNotice(null);
+    try {
+      await ipc.monitorTestAlerts(server.id);
+      setAlertNotice(y.alertsTested);
+    } catch (error) {
+      setAlertProblem(monitorProblem(error));
+    } finally {
+      setAlertBusy(false);
+    }
+  };
+  const removeWebhook = async () => {
+    setAlertBusy(true);
+    setAlertProblem(null);
+    setAlertNotice(null);
+    try {
+      await ipc.monitorDeleteAlerts(server.id);
+      setAlertNotice(y.alertsRemoved);
+      onChanged();
+    } catch (error) {
+      setAlertProblem(monitorProblem(error));
+    } finally {
+      setAlertBusy(false);
     }
   };
   return (
@@ -468,6 +556,72 @@ function PeopleTab({ server, onRemoved }: { server: MyServer; onRemoved: () => v
           </li>
         ))}
       </ul>
+      {server.role === 'owner' && (
+        <div className={forms.form}>
+          <label htmlFor={webhookId} className={styles.subTitle}>
+            {y.alertsTitle}
+          </label>
+          <p className={styles.muted}>{y.alertsHint}</p>
+          {server.alerts.enabled && server.alerts.masked !== null && (
+            <p className={styles.muted}>
+              {y.alertsActive({ masked: isolate(server.alerts.masked) })}
+            </p>
+          )}
+          <input
+            id={webhookId}
+            type="url"
+            dir="ltr"
+            className={forms.input}
+            value={webhook}
+            placeholder={y.alertsPlaceholder}
+            disabled={alertBusy}
+            onChange={(event) => {
+              setWebhook(event.target.value);
+              setAlertProblem(null);
+              setAlertNotice(null);
+            }}
+          />
+          <div className={forms.actions}>
+            <Button
+              size="small"
+              disabled={alertBusy || webhook.trim() === ''}
+              onClick={() => void saveWebhook()}
+            >
+              {y.alertsSave}
+            </Button>
+            {server.alerts.enabled && (
+              <>
+                <Button
+                  size="small"
+                  variant="ghost"
+                  disabled={alertBusy}
+                  onClick={() => void testWebhook()}
+                >
+                  {y.alertsTest}
+                </Button>
+                <Button
+                  size="small"
+                  variant="ghost"
+                  disabled={alertBusy}
+                  onClick={() => void removeWebhook()}
+                >
+                  {y.alertsRemove}
+                </Button>
+              </>
+            )}
+          </div>
+          {alertNotice !== null && (
+            <p className={styles.saveText} role="status">
+              {alertNotice}
+            </p>
+          )}
+          {alertProblem !== null && (
+            <p className={styles.error} role="alert">
+              {m.problems[alertProblem]}
+            </p>
+          )}
+        </div>
+      )}
       {server.role === 'owner' &&
         (asking ? (
           <Confirm
@@ -571,7 +725,7 @@ function Details({
                 ) : tab === 'builds' ? (
                   <BuildsTab server={server} onSaved={onChanged} />
                 ) : (
-                  <PeopleTab server={server} onRemoved={onRemoved} />
+                  <PeopleTab server={server} onChanged={onChanged} onRemoved={onRemoved} />
                 ))}
             </TabPanel>
           ))}
@@ -652,7 +806,7 @@ function MineCard({ server, onOpen }: { server: MyServer; onOpen: (tab: Tab) => 
                 {m.place({ place: server.place, category: m.category[server.category] })}
               </p>
             )}
-            {server.hours.length > 1 && <Sparkline hours={server.hours} week />}
+            {server.hours.length > 1 && <Sparkline hours={server.hours.slice(-7 * 24)} week />}
           </>
         )}
         {server.state === 'pending' && (

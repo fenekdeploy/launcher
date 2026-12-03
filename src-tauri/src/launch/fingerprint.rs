@@ -347,7 +347,13 @@ fn mods(game: &Path, known: &Known) -> Vec<ModPrint> {
         let old = known
             .mods
             .get(&relative)
-            .filter(|old| old.file.size == print.size && old.file.modified == print.modified);
+            // Size and time alone can miss a jar rewritten within the same millisecond
+            // (a test, a fast copy); the sum, taken above, settles it.
+            .filter(|old| {
+                old.file.size == print.size
+                    && old.file.modified == print.modified
+                    && same_bytes(&old.file, &print)
+            });
         let (id, version, packages) = match old {
             Some(old) => (old.id.clone(), old.version.clone(), old.packages.clone()),
             None => {

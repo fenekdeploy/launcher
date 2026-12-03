@@ -591,7 +591,9 @@
           "friends": "Bạn bè và trò chuyện đang gặp sự cố từ phía chúng tôi, không phải phía bạn",
           "worlds": "Thế giới cùng bạn bè đang gặp sự cố từ phía chúng tôi, không phải phía bạn",
           "mods": "Danh mục mod đang gặp sự cố từ phía chúng tôi, không phải phía bạn",
-          "skins": "Ngoại hình đang gặp sự cố từ phía chúng tôi, không phải phía bạn"
+          "skins": "Ngoại hình đang gặp sự cố từ phía chúng tôi, không phải phía bạn",
+          "oauth": "Đăng nhập tài khoản Fenek đang gặp sự cố từ phía chúng tôi, không phải phía bạn",
+          "updates": "Cập nhật trình khởi chạy và máy chủ tải dự phòng đang gặp sự cố từ phía chúng tôi, không phải phía bạn"
         },
         "meaning": {
           "microsoft": "Tạm thời bạn không thể đăng nhập hoặc đổi ngoại hình.",
@@ -600,7 +602,9 @@
           "friends": "Các phần khác của trình khởi chạy vẫn hoạt động.",
           "worlds": "Chơi đơn vẫn hoạt động.",
           "mods": "Các mod bạn đã cài vẫn hoạt động.",
-          "skins": "Trò chơi vẫn hoạt động; ngoại hình sẽ hiển thị sau."
+          "skins": "Trò chơi vẫn hoạt động; ngoại hình sẽ hiển thị sau.",
+          "oauth": "Tạm thời bạn không thể đăng nhập tài khoản Fenek. Các trò chơi đã cài vẫn khởi chạy được.",
+          "updates": "Tạm thời không thể cập nhật hoặc tải từ máy chủ dự phòng. Các trò chơi đã cài vẫn hoạt động."
         },
         "name": {
           "microsoft": "Đăng nhập Microsoft",
@@ -609,7 +613,9 @@
           "friends": "Bạn bè và trò chuyện",
           "worlds": "Thế giới cùng bạn bè",
           "mods": "Danh mục mod",
-          "skins": "Ngoại hình"
+          "skins": "Ngoại hình",
+          "oauth": "Tài khoản Fenek",
+          "updates": "Cập nhật và máy chủ dự phòng"
         },
         "severalTitle": "Một số dịch vụ đang gặp sự cố",
         "severalLine": "Không phải lỗi từ phía bạn: máy chủ của chúng tôi cũng gặp tình trạng này.",
@@ -1779,7 +1785,17 @@
             "bad": "Đây không phải ngoại hình. Cần ảnh vuông rộng 64, 128 hoặc 256 điểm ảnh, hoặc một dải gồm tối đa 32 khung hình như vậy."
           },
           "zoom": "Thu phóng",
-          "more": "Thêm"
+          "more": "Thêm",
+          "paint": "Vẽ gì",
+          "glow": {
+            "title": "Phát sáng",
+            "level": "Độ sáng",
+            "levelN": "Độ sáng {n}",
+            "hint": "Các pixel phát sáng sẽ hiện rõ trong bóng tối, như mắt nhện. Bút chì chỉnh độ sáng của pixel từ 1 đến 15, còn tẩy sẽ tắt phát sáng. Màu của pixel vẫn giữ nguyên. Người chơi có mod của trình khởi chạy sẽ thấy hiệu ứng phát sáng; nhân vật ở đây cho thấy ngoại hình của bạn vào ban đêm.",
+            "count": "{n, plural, other {# pixel phát sáng}}",
+            "none": "Chưa có gì phát sáng.",
+            "clear": "Tắt tất cả"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "đang chờ gửi",
           "hereOnly": "chỉ trên thiết bị này",
           "copy": "bản sao từ {device}",
-          "copyElsewhere": "bản sao từ thiết bị khác"
+          "copyElsewhere": "bản sao từ thiết bị khác",
+          "open": "đang mở trên {device}",
+          "openElsewhere": "đang mở trên thiết bị khác",
+          "openNotice": "Một trong các thế giới này đang mở trên thiết bị khác. Nếu bạn mở thế giới đó ở đây nữa, cả hai bản sẽ được giữ lại."
         },
         "syncOff": "{name} chỉ được lưu trên thiết bị này. Bản sao trên đám mây vẫn được giữ nguyên.",
         "syncOn": "{name} đã được bật lại đồng bộ."
@@ -2552,7 +2571,14 @@
         "resourcepacks": "Thư mục gói tài nguyên",
         "shaderpacks": "Thư mục shader",
         "logs": "Thư mục nhật ký"
-      }
+      },
+      "phoneRenderer": "Trình kết xuất OpenGL",
+      "phoneRendererAuto": "Tự động",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "Tự động chọn MobileGlues cho phiên bản 1.17 trở lên và GL4ES cho các modpack dùng phiên bản 1.16 trở xuống. Chỉ đổi nếu trò chơi hoặc mod hiển thị hình ảnh bị lỗi.",
+      "phoneRendererWarnGl4es": "GL4ES chỉ hỗ trợ OpenGL 2.1 — Minecraft 1.17 trở lên thường cần MobileGlues (hoặc Tự động).",
+      "phoneRendererWarnMobileglues": "MobileGlues không hỗ trợ các chức năng cố định của OpenGL 2.1 — Minecraft 1.16 trở xuống có thể chỉ hiện màn hình trống; hãy dùng GL4ES (hoặc Tự động)."
     },
     "memory": {
       "recommended": "Đề xuất: {mib, number, ::group-off} MiB cho {reason}.",
@@ -2971,6 +2997,21 @@
         "title": "Mod không tương thích với Android",
         "cause": "{modId, select, none {Một mod} other {Mod {modId}}} đã cố tải thư viện dành cho máy tính Linux ({module}, cần {library}), nhưng Android không có thư viện này.",
         "fix": "Bạn hãy tắt hoặc gỡ mod này — chỉ tác giả của mod mới có thể thêm hỗ trợ Android."
+      },
+      "phoneModAlign": {
+        "title": "Mod không tương thích với thiết bị Android 16 KB",
+        "cause": "{modId, select, none {Một mod} other {Mod {modId}}} có thư viện ({module}) được căn chỉnh theo 4 KB, nên các thiết bị Android 15+ dùng trang bộ nhớ 16 KB không thể tải thư viện này.",
+        "fix": "Hãy tắt hoặc gỡ mod này, hoặc tìm phiên bản mới hơn có hỗ trợ Android 15+."
+      },
+      "macModArch": {
+        "title": "Mod dành cho bộ xử lý Mac khác",
+        "cause": "{modId, select, none {Một mod} other {Mod {modId}}} đã thử tải thư viện ({module}) dành cho kiến trúc {have}, nhưng máy Mac này cần {need}.",
+        "fix": "Hãy tắt mod này hoặc chọn phiên bản dành cho bộ xử lý của máy Mac của bạn."
+      },
+      "platformModNative": {
+        "title": "Thư viện gốc của mod không tương thích với hệ thống này",
+        "cause": "{modId, select, none {Một mod} other {Mod {modId}}} đã cố tải thư viện gốc ({module}) không tương thích với hệ điều hành hoặc bộ xử lý của bạn.",
+        "fix": "Hãy tắt hoặc gỡ mod này, hoặc chọn phiên bản phù hợp với hệ thống của bạn."
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux trên máy tính"
+          "linux": "Linux trên máy tính",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "Phiên bản này chỉ có thư viện cho máy tính nên không thể khởi chạy trên điện thoại này.",
         "graphicsPhone": "{pc}, trên điện thoại {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "trình kết xuất Vulkan",
           "desktop_gui": "cửa sổ dành cho máy tính"
-        }
+        },
+        "platformFact": "Hệ điều hành",
+        "otherPlatform": "Hệ điều hành khác",
+        "otherPlatformFact": "Có thể không chạy trên máy này: chỉ có thư viện gốc dành cho {platforms}.",
+        "otherPlatformHere": "Phiên bản này chỉ có thư viện gốc dành cho {platforms} nên có thể không chạy trên máy tính này. Bạn vẫn có thể thử cài đặt hoặc chọn phiên bản khác.",
+        "osIncompatible": "Không dành cho hệ điều hành này",
+        "osIncompatibleFact": "Được đánh dấu là không tương thích với hệ điều hành của bạn.",
+        "osIncompatibleHere": "Mod này được đánh dấu là không tương thích với hệ điều hành của bạn nên có thể không chạy trên máy này."
       },
       "add": {
         "title": "Thêm {title} vào {name}",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} chỉ có thư viện cho {platforms}, nên mod này không thể chạy trên điện thoại."
+        "pcOnly": "{title} chỉ có thư viện cho {platforms}, nên mod này không thể chạy trên điện thoại.",
+        "otherPlatform": "{title} chỉ có thư viện gốc cho {platforms}, nên mod này có thể không chạy được trên máy tính này."
       },
       "launchCheck": {
         "title": "Trò chơi có thể không khởi động",
@@ -4690,17 +4749,17 @@
         "stepChoose": "Chọn",
         "stepReview": "Kiểm tra",
         "stepCopy": "Sao chép",
-        "dropHere": "Kéo thư mục hoặc tệp zip vào đây",
+        "dropHere": "Kéo thư mục, tệp zip hoặc .mrpack vào đây",
         "dropOr": "hoặc",
         "dropRelease": "Thả để xem bên trong",
-        "dropOne": "Chỉ thả một thư mục hoặc một tệp zip",
+        "dropOne": "Chỉ thả một thư mục, một tệp zip hoặc một tệp .mrpack",
         "fits": "Hỗ trợ:",
         "gameFolder": "Thư mục trò chơi/mods",
         "fitsMore": "và {count} loại khác",
         "untouched": "Các tệp gốc được giữ nguyên: mọi thứ sẽ được sao chép vào bản cài đặt mới.",
-        "pickZip": "Chọn tệp zip…",
+        "pickZip": "Chọn tệp zip hoặc .mrpack…",
         "pickFolder": "Chọn thư mục…",
-        "pickZipTitle": "Chọn bản cài đặt đã xuất (zip)",
+        "pickZipTitle": "Chọn bản cài đặt đã xuất (zip hoặc .mrpack)",
         "pickFolderTitle": "Chọn thư mục bản cài đặt hoặc thư mục mod",
         "reading": "Đang kiểm tra bên trong…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "Thư mục trò chơi Badlion Client",
           "zalith": "Modpack Zalith Launcher",
           "fcl": "Modpack Fold Craft Launcher",
-          "folder": "Thư mục mod"
+          "folder": "Thư mục mod",
+          "mrpack": "Modpack Modrinth (.mrpack)"
         },
         "mods": "{count, plural, other {# mod}}",
         "files": "{count, plural, other {# tệp}}",
@@ -4831,7 +4891,8 @@
           "free": "Cần {need}, điện thoại còn trống {free}",
           "short": "Không đủ chỗ cho tất cả modpack, nên chúng tôi chỉ đánh dấu những modpack có đủ chỗ để nhập.",
           "zone": "Chọn thư mục hoặc tệp zip"
-        }
+        },
+        "downloading": "Đang tải mod"
       },
       "pack": {
         "install": "Cài đặt",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "Mượt nhất",
         "publishGraphicsHint": "Người chơi có thể thay đổi tùy chọn này. Nếu Vulkan không hoạt động, trình khởi chạy sẽ dùng OpenGL.",
         "packGraphics": "Đồ họa: {pc}",
-        "packGraphicsPhone": "Đồ họa: {pc}, trên điện thoại: {phone}"
+        "packGraphicsPhone": "Đồ họa: {pc}, trên điện thoại: {phone}",
+        "dropHint": "Thả để thêm mod, gói tài nguyên hoặc shader",
+        "dropAdded": "{count, plural, other {Đã thêm {count} tệp: {names}}}",
+        "dropWrongLoader": "{count, plural, other {Đã thêm nhưng dành cho trình tải mod khác: {names}}}",
+        "dropBlocked": "{count, plural, other {Bị danh mục chặn vì có mã độc: {names}}}",
+        "dropUnsupported": "{count, plural, other {Đã bỏ qua tệp không được hỗ trợ: {names}}}",
+        "searchLabel": "Tìm tệp đã cài",
+        "searchPlaceholder": "Tìm theo tên hoặc tệp…",
+        "searchClear": "Xóa tìm kiếm",
+        "filterLabel": "Bộ lọc",
+        "filterAll": "Tất cả ({count})",
+        "filterGroupStatus": "Trạng thái",
+        "filterGroupFolder": "Mục",
+        "filterEnabled": "Đang bật ({count})",
+        "filterDisabled": "Đang tắt ({count})",
+        "filterUpdates": "Có bản cập nhật ({count})",
+        "filterPinned": "Đã ghim ({count})",
+        "filterUnused": "Không còn cần dùng ({count})",
+        "filterByHand": "Được thêm thủ công ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "Sắp xếp",
+        "sortDefault": "Mặc định",
+        "sortName": "Tên (A–Z)",
+        "sortSize": "Kích thước",
+        "sortDisabledFirst": "Đang tắt trước",
+        "sortUpdatesFirst": "Có cập nhật trước",
+        "moreActions": "Thao tác khác với tệp đã cài",
+        "bulkMoreActions": "Thao tác hàng loạt khác",
+        "shownCount": "Hiển thị {shown}/{total}",
+        "resetFilters": "Đặt lại bộ lọc",
+        "nothingMatches": "Không có kết quả phù hợp với bộ lọc hiện tại.",
+        "selectMode": "Chọn",
+        "selectDone": "Xong",
+        "selectItem": "Chọn {name}",
+        "selectAllInFolder": "Chọn tất cả ({count})",
+        "clearFolderSelection": "Bỏ chọn tất cả",
+        "bulkRegion": "Thao tác hàng loạt",
+        "selectedCount": "Đã chọn: {count}",
+        "clearSelection": "Bỏ chọn",
+        "bulkEnable": "Bật",
+        "bulkDisable": "Tắt",
+        "bulkRemove": "Xóa",
+        "bulkPin": "Ghim mục đã chọn",
+        "bulkUnpin": "Bỏ ghim mục đã chọn",
+        "bulkSaveFavs": "Lưu mục đã chọn vào thư mục",
+        "bulkConfirmRemove": "Xóa ({count})",
+        "bulkRemoveQuestion": "{count, plural, other {Xóa # tệp đã chọn khỏi bản cài đặt? Một bản sao lưu chung cho các thế giới sẽ được tạo trước khi xóa.}}",
+        "bulkNeededBy": "Một số mod đang bật cần dùng các tệp này: {names}. Nếu thiếu, các mod đó sẽ không chạy được.",
+        "bulkInWorlds": "Các thế giới sau có khối từ những mod này: {worlds}. Nếu thiếu các mod này, những khối đó sẽ biến mất vào lần tiếp theo trò chơi lưu thế giới.",
+        "bulkAlsoRemove": "Xóa cả thư viện chỉ những mod này cần dùng: {names}",
+        "bulkCheckingNeeds": "Đang kiểm tra phụ thuộc…"
       },
       "catalog": {
         "requestsGroup": "Yêu cầu bạn gửi cho danh mục",
@@ -6434,7 +6545,9 @@
         "game": "Tất cả modpack phải dùng cùng phiên bản Minecraft và cùng trình tải mod.",
         "loader": "Chọn trình tải mod: Fabric, Quilt, Forge hoặc NeoForge.",
         "banned": "Bạn có thể cấm tối đa 50 mod trong danh mục.",
-        "server": "Đã xảy ra lỗi. Hãy thử lại."
+        "server": "Đã xảy ra lỗi. Hãy thử lại.",
+        "webhook": "Nhập liên kết webhook Discord hợp lệ (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord không nhận tin nhắn thử nghiệm. Hãy kiểm tra xem webhook có bị xóa không."
       },
       "add": {
         "title": "Thêm máy chủ",
@@ -6739,7 +6852,23 @@
           "joinArgs": "Tùy chọn khởi chạy",
           "copy": "Sao chép: {what}",
           "copied": "Đã sao chép"
-        }
+        },
+        "month": "Người chơi trong 30 ngày",
+        "monthRange": "Trong 30 ngày: từ {min, number} đến {max, number}",
+        "monthEmpty": "Không có người chơi trong 30 ngày qua",
+        "periodWeek": "7 ngày",
+        "periodMonth": "30 ngày",
+        "downSince": "Không phản hồi từ {since}",
+        "alertsTitle": "Báo ngừng hoạt động (Discord)",
+        "alertsHint": "Dán webhook của kênh Discord để nhận thông báo khi máy chủ không phản hồi 2 lần kiểm tra liên tiếp (mỗi giờ một lần) và khi hoạt động trở lại.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "Lưu webhook",
+        "alertsTest": "Gửi thử",
+        "alertsRemove": "Xóa webhook",
+        "alertsSaved": "Đã lưu webhook.",
+        "alertsTested": "Đã gửi tin nhắn thử đến Discord.",
+        "alertsRemoved": "Đã xóa webhook.",
+        "alertsActive": "Đã kết nối: {masked}"
       },
       "build": {
         "title": "Modpack máy chủ",
@@ -7320,6 +7449,34 @@
         "listSwitch": "Danh sách bạn bè",
         "acceptSwitch": "Nhận lời mời kết bạn",
         "sameList": "Đây cũng là danh sách bạn bè trong Minecraft 26.2 trở lên. Bạn bè sẽ không thấy bạn trực tuyến chỉ vì bạn mở trình khởi chạy."
+      },
+      "emotes": {
+        "open": "Emoji và nhãn dán",
+        "stickersTab": "Fenek",
+        "emojiTab": "Emoji",
+        "recent": "Gần đây",
+        "addReaction": "Thêm cảm xúc",
+        "quickReactions": "Cảm xúc nhanh",
+        "moreReactions": "Thêm cảm xúc khác",
+        "stickerPreview": "Nhãn dán"
+      },
+      "actions": {
+        "muteRoom": "Tắt thông báo",
+        "unmuteRoom": "Bật thông báo",
+        "mutePrompt": "Tắt âm thanh và thông báo:",
+        "mute1h": "1 giờ",
+        "mute8h": "8 giờ",
+        "muteForever": "Đến khi bật lại",
+        "roomMuted": "Đã tắt thông báo",
+        "reply": "Trả lời",
+        "replyingTo": "Trả lời {nick}",
+        "replyDeleted": "Tin nhắn đã bị xóa",
+        "edit": "Sửa",
+        "editing": "Đang sửa tin nhắn",
+        "edited": "đã sửa",
+        "save": "Lưu",
+        "delete": "Xóa",
+        "confirmDelete": "Xóa tin nhắn này với mọi người?"
       }
     },
     "voice": {
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "Trên macOS, hệ thống sẽ yêu cầu bạn cấp quyền Trợ năng cho trình khởi chạy. Nếu không cấp quyền, phím chỉ hoạt động trong cửa sổ trình khởi chạy.",
         "pushKeyNone": "Hãy chọn một phím. Micrô sẽ không bật cho đến khi bạn chọn.",
         "keyWindowOnly": "Hệ thống không cho phép trình khởi chạy nhận thao tác nhấn phím trong các cửa sổ khác, nên phím chỉ hoạt động ở đây. Trên macOS, hãy cấp quyền cho trình khởi chạy tại Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Trợ năng.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "Tự động cân bằng âm lượng",
+        "autoGainHint": "Tăng nhẹ âm thanh từ micrô quá nhỏ và giảm tiếng hét đột ngột.",
+        "hotkeys": "Phím tắt",
+        "muteKey": "Tắt micrô",
+        "deafenKey": "Tắt âm thanh",
+        "keyClear": "Xóa",
+        "hotkeysHint": "Nhấn để bật hoặc tắt trong cuộc gọi, kể cả khi đang chơi. Trò chơi vẫn nhận thao tác nhấn phím này."
       },
       "keys": {
         "left": "{key} (trái)",
@@ -8425,7 +8589,8 @@
           "world": "Thế giới",
           "mod": "Mod",
           "resourcePack": "Gói tài nguyên",
-          "skin": "Ngoại hình"
+          "skin": "Ngoại hình",
+          "shaderPack": "Gói shader"
         },
         "installPack": "Mở modpack trong danh mục",
         "packNotInCatalog": "Modpack này không có trong danh mục. Trình khởi chạy chỉ cài được modpack từ danh mục.",
@@ -8442,7 +8607,39 @@
         "notOpened": "Trình khởi chạy không mở được loại tệp này.",
         "noSpace": "Điện thoại không đủ dung lượng cho tệp này.",
         "tooLarge": "Tệp quá lớn, trình khởi chạy không xử lý được.",
-        "unreadable": "Không đọc được tệp."
+        "unreadable": "Không đọc được tệp.",
+        "addShaderPack": "Thêm gói shader"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "Thư mục trò chơi",
+          "mods": "Thư mục mod",
+          "saves": "Thư mục thế giới",
+          "resourcepacks": "Thư mục gói tài nguyên",
+          "shaderpacks": "Thư mục shader",
+          "logs": "Thư mục nhật ký",
+          "screenshots": "Thư mục ảnh chụp màn hình",
+          "config": "Thư mục cấu hình",
+          "crashReports": "Thư mục báo cáo sự cố"
+        },
+        "intro": "Phần mềm hệ thống của điện thoại không cho phép mở trực tiếp trình quản lý tệp hệ thống. Bạn có thể tự mở thư mục này bằng ứng dụng Tệp hoặc ZArchiver — trình khởi chạy đã kết nối với bộ nhớ hệ thống Android.",
+        "pathLabel": "Đường dẫn trong trình quản lý tệp",
+        "filesApp": "Tệp",
+        "appName": "Fenek Launcher",
+        "step1": "Mở ứng dụng Tệp (hoặc ZArchiver).",
+        "step2": "Trong menu bên, chọn Fenek Launcher.",
+        "step3Root": "Mở thư mục {target}.",
+        "step3Sub": "Mở thư mục {target} → {subpath}.",
+        "addMod": "Thêm tệp .jar từ điện thoại",
+        "addingMod": "Đang thêm…",
+        "pickModTitle": "Chọn mod (.jar)",
+        "modAdded": "Đã thêm với tên {name}.",
+        "retry": "Thử lại",
+        "retryFull": "Thử mở lại",
+        "retrying": "Đang mở…",
+        "copyPath": "Sao chép đường dẫn",
+        "copied": "Đã sao chép",
+        "close": "Đóng"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "Console trình khởi chạy",
         "filterZip": "Tệp nén ZIP",
         "filterModrinthPack": "Modpack Modrinth",
-        "filterCurseforgePack": "Modpack CurseForge"
+        "filterCurseforgePack": "Modpack CurseForge",
+        "filterImportArchive": "Modpack và tệp nén ZIP"
       },
       "phoneEditor": {
         "done": "Xong",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "Xóa thư mục dữ liệu cũ",
     "Couldn’t save details of an interrupted operation.": "Không thể lưu thông tin về thao tác bị gián đoạn.",
     "Couldn’t download {what} (HTTP {status}).": "Không thể tải xuống {what} (HTTP {status}).",
-    "Drag in just one folder or one zip.": "Hãy kéo một thư mục hoặc một tệp zip vào đây.",
     "The map stopped drawing.": "Đã dừng vẽ bản đồ.",
     "Duplicating stopped.": "Đã dừng tạo bản sao.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Mỗi tùy chọn JVM phải bắt đầu bằng \"-\", giá trị phải nằm sau \"=\": {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "Danh sách tệp chuyển giao không khớp với thông tin phòng đã cung cấp.",
     "The world handoff size does not match its files.": "Dung lượng chuyển giao thế giới không khớp với dung lượng các tệp.",
     "The world handoff was cancelled.": "Đã hủy chuyển giao thế giới.",
-    "This world handoff uses an unsupported format.": "Lượt chuyển giao thế giới này dùng định dạng không được hỗ trợ."
+    "This world handoff uses an unsupported format.": "Lượt chuyển giao thế giới này dùng định dạng không được hỗ trợ.",
+    "This file isn’t a Minecraft mod (.jar).": "Tệp này không phải mod Minecraft (.jar).",
+    "Drag in just one folder, zip or .mrpack.": "Chỉ kéo vào một thư mục, một tệp zip hoặc một tệp .mrpack.",
+    "Too many files selected.": "Đã chọn quá nhiều tệp."
   }
 }

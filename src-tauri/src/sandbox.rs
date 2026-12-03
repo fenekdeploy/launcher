@@ -2457,8 +2457,10 @@ mod tests {
         };
         assert!(run_sh(format!("echo x > {}/options.txt", game.display())));
         assert!(run_sh(format!("read x < {}/lib.jar", libs.display())));
-        // Java reads its own /proc (its limits, maps, open files); on Linux, inside the
-        // walls, it is the game's own and shows none of the player's other processes.
+        // On Linux Java reads its own /proc (its limits, maps, open files); inside the
+        // walls it is the game's own and shows none of the player's other processes.
+        // macOS has no /proc.
+        #[cfg(target_os = "linux")]
         assert!(run_sh("read x < /proc/self/status".into()));
         #[cfg(target_os = "linux")]
         if game_sandbox::walls::work() {

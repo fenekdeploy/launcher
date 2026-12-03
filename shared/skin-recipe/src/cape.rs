@@ -646,6 +646,8 @@ struct Face {
     w: usize,
     h: usize,
     px: Vec<(Rgb, u8)>,
+    /// How much each pixel glows in the dark, 0–15.
+    glow: Vec<u8>,
 }
 
 impl Face {
@@ -656,6 +658,13 @@ impl Face {
     fn set(&mut self, x: usize, y: usize, value: (Rgb, u8)) {
         let w = self.w;
         self.px[y * w + x] = value;
+    }
+
+    /// Makes a pixel glow at least this much.
+    fn lit(&mut self, x: usize, y: usize, level: u8) {
+        let w = self.w;
+        let g = &mut self.glow[y * w + x];
+        *g = (*g).max(level);
     }
 }
 
@@ -873,6 +882,7 @@ impl Checked {
             w,
             h,
             px: Vec::with_capacity(w * h),
+            glow: vec![0; w * h],
         };
         for y in 0..h {
             for x in 0..w {
@@ -1092,8 +1102,14 @@ impl Checked {
                         continue;
                     }
                     match phase {
-                        0 => face.set(x, y, (c.mix(Rgb(255, 255, 240), 0.85), layer)),
-                        1 => face.set(x, y, (c.mix(Rgb(255, 255, 240), 0.4), layer)),
+                        0 => {
+                            face.set(x, y, (c.mix(Rgb(255, 255, 240), 0.85), layer));
+                            face.lit(x, y, 15);
+                        }
+                        1 => {
+                            face.set(x, y, (c.mix(Rgb(255, 255, 240), 0.4), layer));
+                            face.lit(x, y, 8);
+                        }
                         _ => {}
                     }
                 }
@@ -1124,8 +1140,10 @@ impl Checked {
                         let d = x as i64 + (y as i64) / 2 - pos;
                         if (0..=1).contains(&d) {
                             face.set(x, y, (c.shade(0.55), layer));
+                            face.lit(x, y, 12);
                         } else if d == 2 || d == -1 {
                             face.set(x, y, (c.shade(0.25), layer));
+                            face.lit(x, y, 6);
                         }
                     }
                 }
@@ -1140,8 +1158,11 @@ impl Checked {
                     let tall = (base + flick).round() as usize;
                     for k in 0..tall.min(h) {
                         let y = h - 1 - k;
-                        let tone = if k + 2 >= tall { self.trim } else { hot };
+                        let tip = k + 2 >= tall;
+                        let tone = if tip { self.trim } else { hot };
                         face.set(x, y, (tone, TRIM));
+                        // Fire glows: brightest at its root.
+                        face.lit(x, y, if tip { 11 } else { 15 });
                     }
                 }
             }
@@ -1167,6 +1188,7 @@ impl Checked {
                         let (c, layer) = face.get(x, y);
                         if layer == MARK {
                             face.set(x, y, (c.mix(c.shade(0.6), t), layer));
+                            face.lit(x, y, (t * 15.0).round() as u8);
                         }
                     }
                 }
@@ -1337,6 +1359,34 @@ impl Checked {
             }
         }
         (out, frames, ms)
+    }
+
+    /// The glow mask of `draw_at(size)`'s strip, one level per
+    /// pixel, or `None` when nothing glows: the fire, sparks, shine and
+    /// pulse of the animations, on the cape and the elytra alike.
+    pub fn glow_at(&self, size: usize) -> Option<Vec<u8>> {
+        let k = match size {
+            128 => 2,
+            256 => 4,
+            _ => 1,
+        };
+        let (frames, _) = timing(&self.r().animation);
+        let (bw, bh) = (W * k, H * k);
+        let mut out = vec![0u8; bw * bh * frames as usize];
+        for f in 0..frames {
+            let to = &mut out[f as usize * bw * bh..(f as usize + 1) * bw * bh];
+            for (face, (x0, y0)) in [
+                (self.face(FACE_H, f, frames), (1, 1)),
+                (self.face(WING_H, f, frames), (24, 2)),
+            ] {
+                for y in 0..face.h * k {
+                    for x in 0..face.w * k {
+                        to[(y0 * k + y) * bw + x0 * k + x] = face.glow[(y / k) * face.w + x / k];
+                    }
+                }
+            }
+        }
+        crate::glow::any(&out).then_some(out)
     }
 
     /// The cape's look, for telling apart two capes: the names and the
@@ -1673,5 +1723,37 @@ mod tests {
                 assert!(rgba.chunks(4).any(|p| p[3] == 255), "{shape} {emblem}");
             }
         }
+    }
+
+    #[test]
+    fn fire_and_sparks_glow_a_wave_does_not() {
+        let mut r = recipe();
+        for (animation, glows) in [
+            ("none", false),
+            ("wave", false),
+            ("flame", true),
+            ("twinkle", true),
+            ("shine", true),
+            ("pulse", true),
+        ] {
+            r.animation = animation.into();
+            let checked = r.check().expect(animation);
+            let (frames, _) = timing(animation);
+            for size in SIZES {
+                let mask = checked.glow_at(size);
+                assert_eq!(mask.is_some(), glows, "{animation} {size}");
+                if let Some(mask) = mask {
+                    let (rgba, f, _) = checked.draw_at(size);
+                    assert_eq!((mask.len() * 4, f), (rgba.len(), frames), "{animation}");
+                    assert!(mask.iter().all(|&l| l <= crate::glow::FULL));
+                }
+            }
+        }
+        // Fire glows brightest at its root, in the cape's bottom row.
+        r.animation = "flame".into();
+        let mask = r.check().expect("flame").glow_at(64).expect("a mask");
+        assert_eq!(mask[16 * W + 5], 15);
+        // The lining never glows.
+        assert_eq!(mask[5 * W + 14], 0);
     }
 }

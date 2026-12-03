@@ -14,6 +14,7 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.InnerClassNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
@@ -23,13 +24,17 @@ import org.objectweb.asm.tree.VarInsnNode;
  * "Stop the broken thing" in the game with no mod loader, on only with
  * {@code -Dfenekskins.guard}: the call that ticks an entity, a block entity or an
  * inventory item is swapped for a static hook that takes the same arguments and the
- * object whose method makes the call, as the loaders' {@code @Redirect} does.
+ * object whose method makes the call, as the loaders' {@code @Redirect} does. What glows
+ * in the dark is drawn by swaps of the same kind, always on: the call that draws
+ * the player or the cape becomes a hook that draws it and then its glow.
  *
  * <p>As with {@link AgentHooks#targets}, the names come from the remapped jar: a release
- * with the guard has {@code GuardTargets.targets}, whose calls go in threes. The first is
+ * with the guard has {@code GuardTargets.targets}, one with the glow
+ * {@code GlowTargets.targets} (and its nested classes' own), whose calls go in threes. The first is
  * the game's method the swap is in; the second the call swapped in it; the third the hook,
  * which takes the call's object (unless it is static), its arguments and then the object
- * the method runs on. A method of an interface means each class that names that interface
+ * the method runs on, and may take that method's own arguments after it (what the glow
+ * draws with). A method of an interface means each class that names that interface
  * itself, where the call may not be in all of them. No branches are added, so the stack
  * map frames stay valid once they keep {@code this} ({@link Agent#keep}).
  */
@@ -38,6 +43,7 @@ final class GuardAgent {
 
     static final String TARGETS = "to/fenek/skins/agent/GuardTargets";
     static final String PROPERTY = "fenekskins.guard";
+    static final String GLOW = "to/fenek/skins/agent/GlowTargets";
 
     /** A call swapped for a hook in a method of the game's. */
     static final class Swap {
@@ -55,25 +61,42 @@ final class GuardAgent {
         boolean anyImplementor() {
             return in.itf;
         }
+
+        /** The hook takes the method's own arguments too, after its object. */
+        boolean withArgs() {
+            int call = Type.getArgumentTypes(this.call.desc).length
+                    + (this.call.getOpcode() == Opcodes.INVOKESTATIC ? 0 : 1);
+            return Type.getArgumentTypes(hook.desc).length > call + 1;
+        }
     }
 
-    /** Adds the guard's transformer when the launcher turned the guard on and this jar has targets. */
+    /**
+     * Adds the transformer for the glow's swaps this jar has, and the guard's when the
+     * launcher turned the guard on.
+     */
     static void install(Instrumentation instrumentation) {
-        if (System.getProperty(PROPERTY) == null) {
-            return;
+        List<Swap> swaps = swaps(GLOW);
+        if (System.getProperty(PROPERTY) != null) {
+            List<Swap> guard = swaps(TARGETS);
+            if (guard.isEmpty()) {
+                System.err.println("Fenek Skins: this game has no guard; it runs unguarded");
+            }
+            swaps.addAll(guard);
         }
-        List<Swap> swaps = swaps();
-        if (swaps.isEmpty()) {
-            System.err.println("Fenek Skins: this game has no guard; it runs unguarded");
-            return;
+        if (!swaps.isEmpty()) {
+            instrumentation.addTransformer(new Transformer(swaps));
         }
-        instrumentation.addTransformer(new Transformer(swaps));
     }
 
     /** The swaps in {@code GuardTargets.targets}, as this jar has them; empty when there are none. */
     static List<Swap> swaps() {
+        return swaps(TARGETS);
+    }
+
+    /** The swaps in one targets class's {@code targets}, as this jar has them; empty when there are none. */
+    static List<Swap> swaps(String targets) {
         List<Swap> swaps = new ArrayList<>();
-        try (InputStream in = GuardAgent.class.getClassLoader().getResourceAsStream(TARGETS + ".class")) {
+        try (InputStream in = GuardAgent.class.getClassLoader().getResourceAsStream(targets + ".class")) {
             if (in == null) {
                 return swaps;
             }
@@ -82,6 +105,13 @@ final class GuardAgent {
             for (MethodNode method : node.methods) {
                 if (method.name.equals("targets")) {
                     swaps.addAll(read(method));
+                }
+            }
+            // A nested class of the game's kind names what only such a class can (a method
+            // of its own kind, through super), in its own targets.
+            for (InnerClassNode inner : node.innerClasses) {
+                if (inner.name.startsWith(targets + "$")) {
+                    swaps.addAll(swaps(inner.name));
                 }
             }
         } catch (IOException | RuntimeException e) {
@@ -113,7 +143,10 @@ final class GuardAgent {
         return swaps;
     }
 
-    /** Whether the hook is static, gives nothing back and takes what the call does and then the object. */
+    /**
+     * Whether the hook is static, gives nothing back and takes what the call does, then the
+     * object, then either nothing more or all of the method's own arguments.
+     */
     static boolean fits(Swap swap) {
         if (swap.hook.getOpcode() != Opcodes.INVOKESTATIC || swap.in.getOpcode() == Opcodes.INVOKESTATIC
                 || !Type.getReturnType(swap.hook.desc).equals(Type.VOID_TYPE)
@@ -126,8 +159,15 @@ final class GuardAgent {
         }
         wanted.addAll(Arrays.asList(Type.getArgumentTypes(swap.call.desc)));
         Type[] params = Type.getArgumentTypes(swap.hook.desc);
-        if (params.length != wanted.size() + 1 || params[params.length - 1].getSort() != Type.OBJECT) {
+        Type[] own = Type.getArgumentTypes(swap.in.desc);
+        int object = wanted.size();
+        if (params.length != object + 1 && (own.length == 0 || params.length != object + 1 + own.length)
+                || params[object].getSort() != Type.OBJECT) {
             return false;
+        }
+        if (params.length > object + 1) {
+            wanted.add(params[object]);
+            wanted.addAll(Arrays.asList(own));
         }
         for (int i = 0; i < wanted.size(); i++) {
             Type want = wanted.get(i);
@@ -180,7 +220,7 @@ final class GuardAgent {
                 }
                 return swapped;
             } catch (RuntimeException e) {
-                System.err.println("Fenek Skins: the guard left a class unchanged (" + e.getClass().getSimpleName()
+                System.err.println("Fenek Skins: a swap left a class unchanged (" + e.getClass().getSimpleName()
                         + ")");
                 return null;
             }
@@ -220,6 +260,13 @@ final class GuardAgent {
                             && call.name.equals(swap.call.name) && call.desc.equals(swap.call.desc)) {
                         InsnList hook = new InsnList();
                         hook.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                        if (swap.withArgs()) {
+                            int slot = 1;
+                            for (Type arg : Type.getArgumentTypes(method.desc)) {
+                                hook.add(new VarInsnNode(arg.getOpcode(Opcodes.ILOAD), slot));
+                                slot += arg.getSize();
+                            }
+                        }
                         hook.add(new MethodInsnNode(Opcodes.INVOKESTATIC, swap.hook.owner, swap.hook.name,
                                 swap.hook.desc, false));
                         method.instructions.insertBefore(call, hook);
@@ -228,13 +275,19 @@ final class GuardAgent {
                     }
                 }
                 if (here > 0) {
-                    method.maxStack += 1;
-                    Agent.keep(node, method, false);
+                    int loaded = 1;
+                    if (swap.withArgs()) {
+                        for (Type arg : Type.getArgumentTypes(method.desc)) {
+                            loaded += arg.getSize();
+                        }
+                    }
+                    method.maxStack += loaded;
+                    Agent.keep(node, method, swap.withArgs());
                     sites += here;
                 }
             }
             if (sites == 0 && !swap.anyImplementor()) {
-                System.err.println("Fenek Skins: the guard found no tick to swap; the class runs unguarded");
+                System.err.println("Fenek Skins: a call to swap was not found; the class is left unchanged");
                 return null;
             }
             total += sites;

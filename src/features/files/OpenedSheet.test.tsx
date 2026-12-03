@@ -138,6 +138,28 @@ describe('OpenedSheet', () => {
     });
   });
 
+  it('adds a shader pack into the chosen installation', async () => {
+    const calls = opened(
+      file({
+        kind: 'shaderPack',
+        loader: null,
+        name: 'BSL.zip',
+      }),
+    );
+    render(
+      <OpenedSheet
+        instances={[vanilla, fabric]}
+        onOpenPack={() => undefined}
+        onOpenSkins={() => undefined}
+      />,
+    );
+    expect(await screen.findByText(/Shader pack/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Add shader pack' }));
+    await waitFor(() => {
+      expect(calls.some((c) => c.cmd === 'phone_opened_add')).toBe(true);
+    });
+  });
+
   it('lists Quilt with Fabric for a Fabric mod', () => {
     expect(installationsFor([vanilla, quilt, fabric], 'fabric').map((i) => i.displayName)).toEqual([
       'Quilted',

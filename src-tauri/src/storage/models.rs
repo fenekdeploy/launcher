@@ -509,6 +509,8 @@ pub struct VoiceSettings {
     /// For voice activation: the level that opens the microphone, in dBFS.
     pub threshold_db: i32,
     pub noise_suppression: bool,
+    /// Automatic gain control: levels quiet and loud microphones.
+    pub auto_gain: bool,
     /// The microphone's and the speakers' volume, in percent (0 to 200).
     pub input_volume: u32,
     pub output_volume: u32,
@@ -517,6 +519,10 @@ pub struct VoiceSettings {
     pub relay_only: bool,
     /// The push-to-talk key's name (voice::key); none until one is chosen.
     pub push_key: Option<String>,
+    /// Global hotkey to toggle microphone mute during a call; none until chosen.
+    pub mute_key: Option<String>,
+    /// Global hotkey to toggle deafen during a call; none until chosen.
+    pub deafen_key: Option<String>,
 }
 
 impl VoiceSettings {
@@ -534,10 +540,13 @@ impl Default for VoiceSettings {
             activation: crate::voice::capture::Activation::Voice,
             threshold_db: -50,
             noise_suppression: true,
+            auto_gain: true,
             input_volume: 100,
             output_volume: 100,
             relay_only: false,
             push_key: None,
+            mute_key: None,
+            deafen_key: None,
         }
     }
 }
@@ -554,6 +563,13 @@ impl<'de> Deserialize<'de> for VoiceSettings {
                 .get(name)
                 .and_then(serde_json::Value::as_str)
                 .filter(|id| !id.is_empty() && id.len() <= Self::MAX_DEVICE)
+                .map(str::to_owned)
+        };
+        let key = |name: &str| {
+            fields
+                .get(name)
+                .and_then(serde_json::Value::as_str)
+                .filter(|key_name| crate::voice::key::PushKey::parse(key_name).is_some())
                 .map(str::to_owned)
         };
         let number = |name: &str| fields.get(name).and_then(serde_json::Value::as_i64);
@@ -582,14 +598,13 @@ impl<'de> Deserialize<'de> for VoiceSettings {
                 .filter(|v| Self::THRESHOLD_DB.contains(v))
                 .unwrap_or(default.threshold_db),
             noise_suppression: flag("noiseSuppression", default.noise_suppression),
+            auto_gain: flag("autoGain", default.auto_gain),
             input_volume: volume("inputVolume", default.input_volume),
             output_volume: volume("outputVolume", default.output_volume),
             relay_only: flag("relayOnly", default.relay_only),
-            push_key: fields
-                .get("pushKey")
-                .and_then(serde_json::Value::as_str)
-                .filter(|name| crate::voice::key::PushKey::parse(name).is_some())
-                .map(str::to_owned),
+            push_key: key("pushKey"),
+            mute_key: key("muteKey"),
+            deafen_key: key("deafenKey"),
         })
     }
 }
@@ -1278,6 +1293,14 @@ pub struct InstanceFile {
     /// player's choice; the launcher gives it only where the list offers it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub zink: bool,
+    /// Built-in OpenGL renderer override on Android (`auto` follows `Renderer::for_game`);
+    /// kept synchronized with legacy `zink`.
+    #[serde(
+        default,
+        deserialize_with = "crate::launch::phone::PhoneRendererChoice::read_lenient",
+        skip_serializing_if = "crate::launch::phone::PhoneRendererChoice::is_auto"
+    )]
+    pub phone_renderer: crate::launch::phone::PhoneRendererChoice,
     /// Add Fenek Skins to the game where a jar exists for it. On
     /// by default: a file without the field, from before it, reads as on, and
     /// only "off" is written.
@@ -1436,6 +1459,23 @@ impl InstanceFile {
             ),
             None => format!("Minecraft {}", self.version_id),
         }
+    }
+
+    /// Effective Android OpenGL renderer choice, honoring legacy `zink: true` files
+    /// written before `phone_renderer` existed.
+    pub fn effective_phone_renderer(&self) -> crate::launch::phone::PhoneRendererChoice {
+        use crate::launch::phone::PhoneRendererChoice;
+        if self.phone_renderer.is_auto() && self.zink {
+            PhoneRendererChoice::Zink
+        } else {
+            self.phone_renderer
+        }
+    }
+
+    /// Sets the Android OpenGL renderer choice and keeps legacy `zink` in sync.
+    pub fn set_phone_renderer(&mut self, choice: crate::launch::phone::PhoneRendererChoice) {
+        self.phone_renderer = choice;
+        self.zink = choice == crate::launch::phone::PhoneRendererChoice::Zink;
     }
 }
 
@@ -1946,6 +1986,7 @@ mod tests {
             phone_resolution: Default::default(),
             frames_resolution: None,
             zink: false,
+            phone_renderer: Default::default(),
             retina_off: false,
         };
         let json = serde_json::to_value(&instance).unwrap();
@@ -1954,8 +1995,17 @@ mod tests {
         // On is the default and is not written; a file from before the
         // switch existed reads as on.
         assert!(json.get("launcherSkins").is_none());
+        assert!(json.get("phoneRenderer").is_none());
         let back: InstanceFile = serde_json::from_value(json.clone()).unwrap();
         assert_eq!(back, instance);
+        // Legacy `zink: true` without `phoneRenderer` resolves to Zink.
+        let mut legacy = json.clone();
+        legacy["zink"] = serde_json::Value::Bool(true);
+        let legacy: InstanceFile = serde_json::from_value(legacy).unwrap();
+        assert_eq!(
+            legacy.effective_phone_renderer(),
+            crate::launch::phone::PhoneRendererChoice::Zink
+        );
         let off = InstanceFile {
             launcher_skins: false,
             own_game_settings: false,

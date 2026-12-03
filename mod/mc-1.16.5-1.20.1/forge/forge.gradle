@@ -23,6 +23,10 @@ sourceSets.main {
     java.srcDir "${projectDir}/../../common/src/main/java"
     java.srcDir "${projectDir}/../src/main/java"
     resources.srcDir "${projectDir}/../../common/src/main/resources"
+    // What glows in the dark.
+    java.srcDir "${projectDir}/../../common/src/glow/java"
+    java.srcDir "${projectDir}/../../common/src/glow-mixins/java"
+    resources.srcDir "${projectDir}/../../common/src/glow-mixins/resources"
     // "Stop the broken thing", on only with -Dfenekskins.guard.
     java.srcDir "${rootDir}/guard/mojang/java"
     java.srcDir "${rootDir}/guard/bound/java"
@@ -44,6 +48,7 @@ mixin {
     add sourceSets.main, 'fenekskins.refmap.json'
     config 'fenekskins.mixins.json'
     config 'fenekskins.guard.mixins.json'
+    config 'fenekskins.glow.mixins.json'
 }
 
 dependencies {
@@ -57,7 +62,7 @@ tasks.withType(JavaCompile).configureEach {
 
 jar {
     manifest {
-        attributes 'MixinConfigs': 'fenekskins.mixins.json,fenekskins.guard.mixins.json'
+        attributes 'MixinConfigs': 'fenekskins.mixins.json,fenekskins.guard.mixins.json,fenekskins.glow.mixins.json'
     }
 }
 
@@ -69,7 +74,7 @@ processResources {
         expand props
     }
     // Mixin finds the SRG names of our targets in the refmap only when the config names it.
-    filesMatching(['fenekskins.mixins.json', 'fenekskins.guard.mixins.json']) {
+    filesMatching(['fenekskins.mixins.json', 'fenekskins.guard.mixins.json', 'fenekskins.glow.mixins.json']) {
         filter { line -> line.replace('"package"', '"refmap": "fenekskins.refmap.json",\n  "package"') }
     }
 }

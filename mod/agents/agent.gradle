@@ -29,6 +29,14 @@ sourceSets.main {
     if (findProperty('chat_hooks')) {
         java.srcDir "${rootDir}/${chat_hooks}"
     }
+    // What glows in the dark: the swaps that draw it, where the release has them (`glow_targets`).
+    if (findProperty('glow_targets')) {
+        java.srcDir "${rootDir}/${glow_targets}"
+    }
+    // And the layer they call, where it is apart from the game layer (`glow_layer`).
+    if (findProperty('glow_layer')) {
+        java.srcDir "${rootDir}/${glow_layer}"
+    }
     java.srcDir "${rootDir}/agent/src/main/java"
     java.exclude 'to/fenek/skins/mixin/**'
     // "Stop the broken thing", on only with -Dfenekskins.guard: the hooks the

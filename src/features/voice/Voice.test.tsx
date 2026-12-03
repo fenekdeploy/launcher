@@ -427,7 +427,9 @@ describe('Settings → Voice', () => {
     expect(
       screen.getByText('Choose a key. Until you do, the microphone won’t turn on.'),
     ).toBeVisible();
-    const choose = screen.getByRole('button', { name: 'Choose a key' });
+    const choose = within(screen.getByRole('group', { name: 'Key' })).getByRole('button', {
+      name: 'Choose a key',
+    });
     fireEvent.click(choose);
     expect(screen.getByText(/Press a key or mouse button… Press/)).toBeVisible();
     // Escape cancels; a key the core cannot read is passed over.
@@ -511,5 +513,110 @@ describe('Settings → Voice', () => {
     });
     expect(await screen.findByRole('button', { name: 'Test microphone' })).toBeVisible();
     expect(screen.queryByText('The microphone or speakers were disconnected.')).toBeNull();
+  });
+
+  it('toggles automatic volume leveling and configures/clears mute and deafen hotkeys', async () => {
+    const calls = settings({ muteKey: 'M' });
+    const agc = screen.getByRole('switch', { name: /Automatic volume leveling/ });
+    expect(agc).toBeChecked();
+    fireEvent.click(agc);
+    await waitFor(() => {
+      expect(saved(calls)).toEqual([{ voice: { autoGain: false } }]);
+    });
+
+    const muteGroup = screen.getByRole('group', { name: 'Mute microphone' });
+    expect(muteGroup).toHaveTextContent('M');
+    fireEvent.click(within(muteGroup).getByRole('button', { name: 'Clear' }));
+    await waitFor(() => {
+      expect(saved(calls)).toContainEqual({ voice: { muteKey: '' } });
+    });
+
+    const deafenGroup = screen.getByRole('group', { name: 'Mute sound' });
+    fireEvent.click(within(deafenGroup).getByRole('button', { name: 'Choose a key' }));
+    fireEvent.keyDown(window, { code: 'F9' });
+    await waitFor(() => {
+      expect(saved(calls)).toContainEqual({ voice: { deafenKey: 'F9' } });
+    });
+  });
+
+  it('gates macOS Accessibility hint to macOS and hides push-to-talk and hotkeys on Android', () => {
+    const orig = Object.getOwnPropertyDescriptor(window.navigator, 'userAgent');
+    const setUA = (ua: string) => {
+      Object.defineProperty(window.navigator, 'userAgent', { value: ua, configurable: true });
+    };
+    try {
+      // Windows/Linux: PTT and Hotkeys visible, no macOS hint.
+      setUA('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36');
+      const win = render(
+        <VoiceSettings
+          settings={{
+            ...snapshotFixture().settings,
+            voice: { ...snapshotFixture().settings.voice, activation: 'push' },
+          }}
+        />,
+      );
+      expect(within(win.container).getByRole('radio', { name: 'Push to talk' })).toBeVisible();
+      expect(within(win.container).getByText('Hotkeys')).toBeVisible();
+      expect(within(win.container).queryByText(/On macOS, the system will ask/)).toBeNull();
+      win.unmount();
+
+      // macOS: macOS Accessibility hint visible once (never duplicated between PTT and Hotkeys).
+      setUA('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15');
+      const mac = render(
+        <VoiceSettings
+          settings={{
+            ...snapshotFixture().settings,
+            voice: { ...snapshotFixture().settings.voice, activation: 'push' },
+          }}
+        />,
+      );
+      expect(within(mac.container).getAllByText(/On macOS, the system will ask/)).toHaveLength(1);
+      mac.unmount();
+
+      // Android: no Push to talk, no Hotkeys panel, no macOS hint; saved 'push' falls back to Voice activity.
+      setUA('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Mobile');
+      const phone = render(
+        <VoiceSettings
+          settings={{
+            ...snapshotFixture().settings,
+            voice: { ...snapshotFixture().settings.voice, activation: 'push', pushKey: 'V' },
+          }}
+        />,
+      );
+      expect(within(phone.container).queryByRole('radio', { name: 'Push to talk' })).toBeNull();
+      expect(within(phone.container).queryByText('Hotkeys')).toBeNull();
+      expect(within(phone.container).queryByText(/On macOS, the system will ask/)).toBeNull();
+      expect(within(phone.container).getByRole('radio', { name: 'Voice activity' })).toBeChecked();
+      expect(
+        within(phone.container).getByRole('switch', { name: /Automatic volume leveling/ }),
+      ).toBeVisible();
+      phone.unmount();
+    } finally {
+      if (orig !== undefined) {
+        Object.defineProperty(window.navigator, 'userAgent', orig);
+      }
+    }
+  });
+
+  it('toggles mute and deafen from the window only when keyWindowOnly is active', async () => {
+    const { calls } = setup({}, view(), { muteKey: 'M', deafenKey: 'F9' });
+    await screen.findByRole('button', { name: /Friends and chats/ });
+    const sets = () => calls.filter((c) => c.cmd === 'voice_set').map((c) => c.args);
+    await act(async () => {
+      await emit('voice://state', inCall({ keyWindowOnly: false }));
+    });
+    // Global watcher handles keys when keyWindowOnly is false: window listener stays silent.
+    fireEvent.keyDown(window, { code: 'KeyM' });
+    fireEvent.keyDown(window, { code: 'F9' });
+    expect(sets()).toEqual([]);
+
+    await act(async () => {
+      await emit('voice://state', inCall({ keyWindowOnly: true }));
+    });
+    fireEvent.keyDown(window, { code: 'KeyM' });
+    fireEvent.keyDown(window, { code: 'F9' });
+    await waitFor(() => {
+      expect(sets()).toEqual([{ muted: true }, { deafened: true }]);
+    });
   });
 });

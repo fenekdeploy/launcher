@@ -135,10 +135,12 @@ export function RestorePointLine({
   instanceId,
   point,
   held,
+  onDone,
 }: {
   instanceId: string;
   point: ModsRestorePoint;
   held: boolean;
+  onDone: () => void;
 }) {
   const when = relativeTime(new Date(point.at * 1000).toISOString());
   return (
@@ -147,7 +149,7 @@ export function RestorePointLine({
         <span className={styles.lineTitle}>{(point.whole ? t.linePack : t.line)({ when })}</span>
         <span className={styles.muted}>{t.until({ date: pointDate(point.until) })}</span>
       </span>
-      <UndoChange instanceId={instanceId} point={point} held={held} />
+      <UndoChange instanceId={instanceId} point={point} held={held} onDone={onDone} />
     </div>
   );
 }

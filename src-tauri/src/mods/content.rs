@@ -47,8 +47,8 @@ const LOCK_FILE: &str = "content.lock.json";
 /// Files added with one install: the chosen one and all it needs. Each
 /// project is taken once, so a loop of dependencies ends.
 const MAX_PLAN: usize = 200;
-/// Files listed per folder.
-const MAX_LISTED: usize = 2000;
+/// Files listed per folder, and maximum paths accepted in a single batch mutation.
+pub const MAX_LISTED: usize = 2000;
 /// Files the catalog is asked to recognize at once.
 const MAX_IDENTIFY: usize = 1000;
 /// Files of one installation checked against the harmful list.
@@ -360,6 +360,64 @@ pub fn pin(root: &DataRoot, id: InstanceId, path: &str, on: bool) -> LauncherRes
     }
     save_lock(root, id, &lock)?;
     Ok(on)
+}
+
+/// Pins or unpins multiple files of an installation in a single lock pass.
+/// Validates every path before writing `content.lock.json` and returns how many
+/// canonical paths were processed.
+pub fn pin_many(
+    root: &DataRoot,
+    id: InstanceId,
+    paths: &[String],
+    on: bool,
+) -> LauncherResult<usize> {
+    if paths.len() > MAX_LISTED {
+        return Err(LauncherError::invalid_input("Too many files selected."));
+    }
+    let game = root.game_dir(id);
+    let mut seen = HashSet::new();
+    let mut wanted: Vec<String> = Vec::with_capacity(paths.len());
+    for raw in paths {
+        let canonical = enabled_form(raw);
+        if !pinnable(canonical) {
+            return Err(bad_path());
+        }
+        content_path(&game, canonical)?;
+        if seen.insert(canonical.to_owned()) {
+            wanted.push(canonical.to_owned());
+        }
+    }
+    if wanted.is_empty() {
+        return Ok(0);
+    }
+    let mut lock = load_lock(root, id);
+    let holding = pinned_now(&game, &lock);
+    lock.pinned
+        .retain(|p| holding.contains(&p.path) && !seen.contains(&p.path));
+    if on {
+        if lock.pinned.len() + wanted.len() > MAX_PINS {
+            return Err(LauncherError::invalid_input(
+                "This installation can’t have any more pinned files.",
+            ));
+        }
+        let mut added = Vec::with_capacity(wanted.len());
+        for path in &wanted {
+            let Some(now) = present(&game, path) else {
+                return Err(LauncherError::invalid_input(
+                    "This file isn’t in the installation.",
+                ));
+            };
+            let sha256 = super::pack::sha256_in(&game, &now, MAX_HASHED)
+                .ok_or_else(|| LauncherError::invalid_input("This file can’t be read."))?;
+            added.push(Pin {
+                path: path.clone(),
+                sha256,
+            });
+        }
+        lock.pinned.extend(added);
+    }
+    save_lock(root, id, &lock)?;
+    Ok(wanted.len())
 }
 
 /// Saves the lock after a publish (the installation remembers its pack).
@@ -1479,6 +1537,22 @@ pub fn check_folder(
     clashes: &[mod_meta::Clash],
     phone: bool,
 ) -> Vec<SetProblem> {
+    let host = if phone {
+        mod_meta::HostTarget::AndroidArm64
+    } else {
+        mod_meta::HostTarget::current()
+    };
+    check_folder_for(target, lock, local, clashes, host)
+}
+
+/// Same as [`check_folder`], evaluated against an explicit [`mod_meta::HostTarget`].
+pub fn check_folder_for(
+    target: &Target,
+    lock: &ContentLock,
+    local: &[LocalJar],
+    clashes: &[mod_meta::Clash],
+    host: mod_meta::HostTarget,
+) -> Vec<SetProblem> {
     let Some(setup) = target.setup() else {
         return Vec::new();
     };
@@ -1498,9 +1572,11 @@ pub fn check_folder(
         .iter()
         .map(|p| describe(p, title_of))
         .collect();
-    // On a phone, a turned-on mod whose native libraries are all for computers will
-    // not start (stage 7).
-    if phone {
+    // Flag turned-on mods whose bundled native libraries cannot load on this machine:
+    // strict on Android (`pc_only`, stage 7), and only strong mismatches on desktop
+    // (`other_platform`: same-OS arch mismatch or 2+ other desktop OSes, avoiding noise on
+    // single optional Windows `.dll` helpers).
+    if host.is_android() {
         problems.extend(
             local
                 .iter()
@@ -1521,6 +1597,27 @@ pub fn check_folder(
                         from: None,
                         loader: None,
                     })
+                }),
+        );
+    } else {
+        problems.extend(
+            local
+                .iter()
+                .filter(|j| !j.path.ends_with(DISABLED))
+                .filter_map(|j| match j.natives.compatibility(host) {
+                    mod_meta::NativeCompat::Incompatible {
+                        platforms,
+                        strong: true,
+                    } if !platforms.is_empty() => Some(SetProblem {
+                        kind: "other_platform".to_owned(),
+                        titles: vec![title_of(&j.path)],
+                        id: String::new(),
+                        versions: platforms.into_iter().map(str::to_owned).collect(),
+                        found: None,
+                        from: None,
+                        loader: None,
+                    }),
+                    _ => None,
                 }),
         );
     }
@@ -2472,6 +2569,23 @@ impl Installer {
         identified: &[Identified],
         path: &str,
     ) -> NeededBy {
+        self.needed_by_many(catalog, root, id, identified, &[path.to_owned()])
+            .await
+    }
+
+    /// Which remaining enabled mods need any of `paths` (as on disk), and which
+    /// launcher-installed libraries outside `paths` become unused without them.
+    pub async fn needed_by_many<C: Catalog>(
+        &self,
+        catalog: Option<&C>,
+        root: &DataRoot,
+        id: InstanceId,
+        identified: &[Identified],
+        paths: &[String],
+    ) -> NeededBy {
+        if paths.is_empty() {
+            return NeededBy::default();
+        }
         let view = list(root, id);
         let mut content_lock = load_lock(root, id);
         if let Some(catalog) = catalog {
@@ -2505,9 +2619,15 @@ impl Installer {
                 (noted.is_none() && cached.is_none()).then_some(version),
             ));
         }
-        let Some(target) = known.iter().position(|(k, _)| k.path == path) else {
+        let wanted: HashSet<&str> = paths.iter().map(String::as_str).collect();
+        let targets: HashSet<usize> = known
+            .iter()
+            .enumerate()
+            .filter_map(|(i, (k, _))| wanted.contains(k.path.as_str()).then_some(i))
+            .collect();
+        if targets.is_empty() {
             return NeededBy::default();
-        };
+        }
         // What the lock does not say, the catalog does.
         let asks: Vec<(usize, String)> = known
             .iter()
@@ -2536,30 +2656,40 @@ impl Installer {
             }
         }
         let known: Vec<KnownMod> = known.into_iter().map(|(k, _)| k).collect();
-        needs(&known, target)
+        needs_many(&known, &targets)
     }
 }
 
-/// Who needs `known[target]`, and what goes unused without it.
-fn needs(known: &[KnownMod], target: usize) -> NeededBy {
-    let gone_project = &known[target].project;
+/// Who outside `targets` needs any mod in `targets`, and what goes unused without them.
+fn needs_many(known: &[KnownMod], targets: &HashSet<usize>) -> NeededBy {
+    let gone_projects: HashSet<&str> = targets
+        .iter()
+        .filter_map(|&i| known.get(i))
+        .map(|k| k.project.as_str())
+        .collect();
     let mut needed_by: Vec<String> = known
         .iter()
         .enumerate()
-        .filter(|(i, k)| *i != target && k.on && k.project != *gone_project)
-        .filter(|(_, k)| k.requires.contains(gone_project))
+        .filter(|(i, k)| {
+            !targets.contains(i) && k.on && !gone_projects.contains(k.project.as_str())
+        })
+        .filter(|(_, k)| {
+            k.requires
+                .iter()
+                .any(|r| gone_projects.contains(r.as_str()))
+        })
         .map(|(_, k)| k.title.clone())
         .collect();
     needed_by.sort();
     needed_by.dedup();
-    // Going with it: the launcher's dependencies only it (or what goes with
-    // it) needs; one a mod turned off needs stays for when it is on again.
-    let mut going: HashSet<&str> = HashSet::from([gone_project.as_str()]);
+    // Going with them: the launcher's dependencies only they (or what goes with
+    // them) need; one a mod turned off needs stays for when it is on again.
+    let mut going: HashSet<&str> = gone_projects;
     let mut unused = Vec::new();
     loop {
         let mut more = false;
-        for k in known {
-            if !k.dependency || going.contains(k.project.as_str()) {
+        for (i, k) in known.iter().enumerate() {
+            if targets.contains(&i) || !k.dependency || going.contains(k.project.as_str()) {
                 continue;
             }
             let mut users = known
@@ -2652,13 +2782,58 @@ pub async fn updates<C: Catalog>(
     // Pinned files are not offered anything.
     let pinned = pinned_now(game, lock);
     items.retain(|(path, ..)| !pinned.contains(enabled_form(path)));
-    let mut offers = Vec::new();
+    let mut unique: Vec<(String, String, String, String)> = Vec::new();
     let mut asked: HashSet<String> = HashSet::new();
     for (path, project, version, kind) in items.into_iter().take(300) {
         // A mod and its data pack in a world are offered apart.
-        if !asked.insert(format!("{kind} {project}")) {
-            continue;
+        if asked.insert(format!("{kind} {project}")) {
+            unique.push((path, project, version, kind));
         }
+    }
+    if unique.is_empty() {
+        return Ok(Vec::new());
+    }
+    if unique
+        .iter()
+        .all(|(_, project, version, _)| super::our_id(project) && super::our_id(version))
+    {
+        let batch_asks: Vec<super::BatchUpdateAsk> = unique
+            .iter()
+            .map(|(_, project, version, kind)| super::BatchUpdateAsk {
+                project_id: project.clone(),
+                kind: kind.clone(),
+                version_id: version.clone(),
+            })
+            .collect();
+        if let Some(hits) = catalog
+            .batch_updates(&target.game, target.mod_loaders(), &batch_asks)
+            .await?
+        {
+            let by_key: HashMap<(&str, &str), &super::BatchUpdateHit> = hits
+                .iter()
+                .map(|h| ((h.kind.as_str(), h.project_id.as_str()), h))
+                .collect();
+            let mut offers = Vec::new();
+            for (path, project, version, kind) in unique {
+                if let Some((to_version_id, to_number)) = by_key
+                    .get(&(kind.as_str(), project.as_str()))
+                    .filter(|hit| hit.version_id != version)
+                    .map(|hit| (hit.version_id.clone(), hit.number.clone()))
+                {
+                    offers.push(UpdateOffer {
+                        path,
+                        project_id: project,
+                        from_version_id: version,
+                        to_version_id,
+                        to_number,
+                    });
+                }
+            }
+            return Ok(offers);
+        }
+    }
+    let mut offers = Vec::new();
+    for (path, project, version, kind) in unique {
         let list = fitting(catalog, &project, &kind, target).await?;
         let Some(newest) = best(&list) else {
             continue;
@@ -3012,25 +3187,102 @@ pub fn set_enabled(
     fs::rename(&from, &to).map_err(|e| LauncherError::from_io(&e, "Renaming the file"))
 }
 
+/// Turns multiple files on or off in one validated batch (adds or removes `.disabled`).
+/// Pre-validates every file and destination before renaming, and returns how many
+/// files actually changed state.
+pub fn set_enabled_many(
+    root: &DataRoot,
+    id: InstanceId,
+    paths: &[String],
+    enabled: bool,
+) -> LauncherResult<usize> {
+    if paths.len() > MAX_LISTED {
+        return Err(LauncherError::invalid_input("Too many files selected."));
+    }
+    let game = root.game_dir(id);
+    let mut seen_from = HashSet::new();
+    let mut seen_to = HashSet::new();
+    let mut moves: Vec<(PathBuf, PathBuf)> = Vec::with_capacity(paths.len());
+    for path in paths {
+        if !seen_from.insert(path.as_str()) {
+            continue;
+        }
+        let from = content_path(&game, path)?;
+        let meta = fs::symlink_metadata(&from).map_err(|_| no_such_file())?;
+        if !meta.is_file() {
+            return Err(bad_path());
+        }
+        let is_off = path.ends_with(DISABLED);
+        if is_off != enabled {
+            continue;
+        }
+        let to_relative = if enabled {
+            enabled_form(path).to_owned()
+        } else {
+            format!("{path}{DISABLED}")
+        };
+        let to = content_path(&game, &to_relative)?;
+        if !seen_to.insert(to_relative) || fs::symlink_metadata(&to).is_ok() {
+            return Err(LauncherError::invalid_input(
+                "A file with this name is already in the folder.",
+            ));
+        }
+        moves.push((from, to));
+    }
+    for (from, to) in &moves {
+        fs::rename(from, to).map_err(|e| LauncherError::from_io(&e, "Renaming the file"))?;
+    }
+    Ok(moves.len())
+}
+
 /// Deletes a file from a content folder and from the lock.
 pub fn remove(root: &DataRoot, id: InstanceId, path: &str) -> LauncherResult<()> {
-    let game = root.game_dir(id);
-    let target = content_path(&game, path)?;
-    let meta = fs::symlink_metadata(&target).map_err(|_| no_such_file())?;
-    if !meta.is_file() {
-        return Err(LauncherError::invalid_input(
-            "To remove folders, use the file manager.",
-        ));
+    remove_many(root, id, &[path.to_owned()])?;
+    Ok(())
+}
+
+/// Deletes multiple files from content folders and updates `content.lock.json` once.
+/// Pre-validates every path before deleting files, and returns how many files were deleted.
+pub fn remove_many(root: &DataRoot, id: InstanceId, paths: &[String]) -> LauncherResult<usize> {
+    if paths.len() > MAX_LISTED {
+        return Err(LauncherError::invalid_input("Too many files selected."));
     }
-    fs::remove_file(&target).map_err(|e| LauncherError::from_io(&e, "Deleting the file"))?;
+    let game = root.game_dir(id);
+    let mut seen = HashSet::new();
+    let mut targets: Vec<(PathBuf, String)> = Vec::with_capacity(paths.len());
+    for path in paths {
+        if !seen.insert(path.as_str()) {
+            continue;
+        }
+        let target = content_path(&game, path)?;
+        let meta = fs::symlink_metadata(&target).map_err(|_| no_such_file())?;
+        if !meta.is_file() {
+            return Err(LauncherError::invalid_input(
+                "To remove folders, use the file manager.",
+            ));
+        }
+        targets.push((target, enabled_form(path).to_owned()));
+    }
+    if targets.is_empty() {
+        return Ok(0);
+    }
+    for (target, _) in &targets {
+        fs::remove_file(target).map_err(|e| LauncherError::from_io(&e, "Deleting the file"))?;
+    }
+    let canonicals: HashSet<&str> = targets.iter().map(|(_, c)| c.as_str()).collect();
     let mut lock_file = load_lock(root, id);
-    let canonical = enabled_form(path);
-    let before = lock_file.items.len();
-    lock_file.items.retain(|i| i.path != canonical);
-    if lock_file.items.len() != before {
+    let items_before = lock_file.items.len();
+    let pins_before = lock_file.pinned.len();
+    lock_file
+        .items
+        .retain(|i| !canonicals.contains(i.path.as_str()));
+    lock_file
+        .pinned
+        .retain(|p| !canonicals.contains(p.path.as_str()));
+    if lock_file.items.len() != items_before || lock_file.pinned.len() != pins_before {
         save_lock(root, id, &lock_file)?;
     }
-    Ok(())
+    Ok(targets.len())
 }
 
 /// The installation and the data folder, or why there are none.

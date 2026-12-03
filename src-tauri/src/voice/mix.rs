@@ -68,6 +68,43 @@ pub fn limit(samples: &mut [f32]) {
     }
 }
 
+/// Direction of a local toggle confirmation chime.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Tone {
+    /// Sound or microphone turned back on (gentle ascending two-note chime).
+    On,
+    /// Sound or microphone turned off (gentle descending two-note chime).
+    Off,
+}
+
+/// Synthesizes a short (~90 ms, 48 kHz mono) click-free two-tone cue at −20 dBFS.
+pub fn chime(tone: Tone) -> Vec<f32> {
+    const RATE: f32 = super::codec::RATE as f32;
+    const HALF: usize = 2160; // 45 ms per note
+    const FADE: usize = 240; // 5 ms smooth ramp
+    const AMP: f32 = 0.10;
+    let (first, second) = match tone {
+        Tone::On => (440.0_f32, 590.0_f32),
+        Tone::Off => (520.0_f32, 390.0_f32),
+    };
+    let mut out = Vec::with_capacity(HALF * 2);
+    for freq in [first, second] {
+        for i in 0..HALF {
+            let env = if i < FADE {
+                0.5 - 0.5 * (std::f32::consts::PI * i as f32 / FADE as f32).cos()
+            } else if i >= HALF - FADE {
+                let left = HALF - 1 - i;
+                0.5 - 0.5 * (std::f32::consts::PI * left as f32 / FADE as f32).cos()
+            } else {
+                1.0
+            };
+            let t = i as f32 / RATE;
+            out.push((std::f32::consts::TAU * freq * t).sin() * AMP * env);
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -104,5 +141,16 @@ mod tests {
         limit(&mut sum);
         assert!(sum.iter().all(|s| s.abs() <= 1.0));
         assert!((sum[2] - 0.4).abs() < 1e-6, "quiet sound untouched");
+    }
+
+    #[test]
+    fn chime_is_short_quiet_and_click_free() {
+        for tone in [Tone::On, Tone::Off] {
+            let samples = chime(tone);
+            assert_eq!(samples.len(), 4320);
+            assert!(samples.iter().all(|s| s.is_finite() && s.abs() <= 0.11));
+            assert!(samples[0].abs() < 1e-6);
+            assert!(samples[samples.len() - 1].abs() < 1e-6);
+        }
     }
 }

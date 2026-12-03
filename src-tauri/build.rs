@@ -326,6 +326,7 @@ fn main() {
         "mods_install_world",
         "mods_import_pick",
         "mods_import_dropped",
+        "mods_content_drop",
         "mods_import_places",
         "mods_import_place",
         "mods_import_phone",

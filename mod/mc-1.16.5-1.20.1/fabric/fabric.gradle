@@ -25,6 +25,18 @@ sourceSets.main {
     resources.srcDir "${rootDir}/mc-1.16.5-1.20.1/fabric/src/main/resources"
 }
 
+// What glows in the dark: `glow` in a jar's gradle.properties names the folder of
+// the layer that draws it for that release (with a pose stack from 1.15 on, or GL's own
+// state before); the Mixins that add it to the game are the same for all.
+def glow = findProperty('glow')
+if (glow) {
+    sourceSets.main {
+        java.srcDir "${rootDir}/${glow}"
+        java.srcDir "${rootDir}/mc-1.16.5-1.20.1/common/src/glow-mixins/java"
+        resources.srcDir "${rootDir}/mc-1.16.5-1.20.1/common/src/glow-mixins/resources"
+    }
+}
+
 // "Stop the broken thing", on only with -Dfenekskins.guard: for the jar built
 // against a release with its hooks (1.17 on), whose gradle.properties set `guard`. Its own
 // Mixin config (guard/fabric-tickable) also guards 1.16, where the level ticks each
@@ -54,7 +66,8 @@ tasks.withType(JavaCompile).configureEach {
 processResources {
     inputs.property 'version', project.version
     inputs.property 'minecraft', fabric_range
-    def mixins = guard ? '"fenekskins.mixins.json", "fenekskins.guard.mixins.json"' : '"fenekskins.mixins.json"'
+    def mixins = '"fenekskins.mixins.json"' + (guard ? ', "fenekskins.guard.mixins.json"' : '') +
+            (glow ? ', "fenekskins.glow.mixins.json"' : '')
     inputs.property 'mixins', mixins
     filesMatching('fabric.mod.json') {
         expand version: project.version, minecraft: fabric_range, mixins: mixins

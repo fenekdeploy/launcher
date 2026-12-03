@@ -591,7 +591,9 @@
           "friends": "ระบบเพื่อนและแชตขัดข้อง ปัญหาอยู่ที่เรา ไม่ใช่คุณ",
           "worlds": "ตอนนี้เล่นโลกกับเพื่อนไม่ได้ ปัญหาอยู่ที่เรา ไม่ใช่คุณ",
           "mods": "แค็ตตาล็อกมอดขัดข้อง ปัญหาอยู่ที่เรา ไม่ใช่คุณ",
-          "skins": "ระบบสกินขัดข้อง ปัญหาอยู่ที่เรา ไม่ใช่คุณ"
+          "skins": "ระบบสกินขัดข้อง ปัญหาอยู่ที่เรา ไม่ใช่คุณ",
+          "oauth": "ตอนนี้เข้าสู่ระบบบัญชี Fenek ไม่ได้ ปัญหาอยู่ที่เรา ไม่ใช่คุณ",
+          "updates": "ระบบอัปเดตลอนเชอร์และเซิร์ฟเวอร์ดาวน์โหลดสำรองขัดข้อง ปัญหาอยู่ที่เรา ไม่ใช่คุณ"
         },
         "meaning": {
           "microsoft": "ตอนนี้ยังเข้าสู่ระบบหรือเปลี่ยนสกินไม่ได้",
@@ -600,7 +602,9 @@
           "friends": "ส่วนอื่นของลอนเชอร์ยังใช้งานได้",
           "worlds": "ยังเล่นคนเดียวได้",
           "mods": "มอดที่ติดตั้งไว้ยังใช้งานได้",
-          "skins": "ยังเล่นเกมได้ สกินจะแสดงในภายหลัง"
+          "skins": "ยังเล่นเกมได้ สกินจะแสดงในภายหลัง",
+          "oauth": "ตอนนี้ยังเข้าสู่ระบบบัญชี Fenek ไม่ได้ แต่ยังเปิดเกมที่ติดตั้งไว้ได้",
+          "updates": "ตอนนี้ยังอัปเดตและดาวน์โหลดผ่านเซิร์ฟเวอร์สำรองไม่ได้ แต่เกมที่ติดตั้งไว้ยังเล่นได้"
         },
         "name": {
           "microsoft": "เข้าสู่ระบบ Microsoft",
@@ -609,7 +613,9 @@
           "friends": "เพื่อนและแชต",
           "worlds": "โลกกับเพื่อน",
           "mods": "แค็ตตาล็อกมอด",
-          "skins": "สกิน"
+          "skins": "สกิน",
+          "oauth": "บัญชี Fenek",
+          "updates": "อัปเดตและเซิร์ฟเวอร์สำรอง"
         },
         "severalTitle": "ขณะนี้หลายบริการขัดข้อง",
         "severalLine": "ไม่ใช่ปัญหาที่เครื่องคุณ เซิร์ฟเวอร์ของเราก็พบปัญหาเดียวกัน",
@@ -1779,7 +1785,17 @@
             "bad": "นี่ไม่ใช่สกิน ต้องใช้ภาพสี่เหลี่ยมจัตุรัสกว้าง 64, 128 หรือ 256 พิกเซล หรือแถบภาพที่มีเฟรมขนาดดังกล่าวไม่เกิน 32 เฟรม"
           },
           "zoom": "ซูม",
-          "more": "เพิ่มเติม"
+          "more": "เพิ่มเติม",
+          "paint": "สิ่งที่จะวาด",
+          "glow": {
+            "title": "การเรืองแสง",
+            "level": "ความสว่าง",
+            "levelN": "ความสว่าง {n}",
+            "hint": "พิกเซลที่เรืองแสงจะมองเห็นได้ในที่มืดเหมือนตาแมงมุม ใช้ดินสอกำหนดความสว่างของพิกเซลได้ตั้งแต่ 1 ถึง 15 และใช้ยางลบปิดการเรืองแสง โดยสีของพิกเซลจะไม่เปลี่ยน ผู้เล่นที่มีมอดของลอนเชอร์จะเห็นการเรืองแสง ส่วนตัวละครตรงนี้จะแสดงสกินตอนกลางคืน",
+            "count": "{n, plural, other {มีพิกเซลเรืองแสง # พิกเซล}}",
+            "none": "ยังไม่มีส่วนที่เรืองแสง",
+            "clear": "ปิดทั้งหมด"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "รอส่ง",
           "hereOnly": "เฉพาะเครื่องนี้",
           "copy": "สำเนาจาก {device}",
-          "copyElsewhere": "สำเนาจากเครื่องอื่น"
+          "copyElsewhere": "สำเนาจากเครื่องอื่น",
+          "open": "เปิดอยู่บน {device}",
+          "openElsewhere": "เปิดอยู่บนอุปกรณ์อื่น",
+          "openNotice": "หนึ่งในโลกเหล่านี้เปิดอยู่บนอุปกรณ์อื่น ถ้าเปิดเล่นที่นี่ด้วย ระบบจะเก็บโลกไว้ทั้งสองสำเนา"
         },
         "syncOff": "เก็บ {name} ไว้เฉพาะเครื่องนี้แล้ว สำเนาบนคลาวด์ยังอยู่เหมือนเดิม",
         "syncOn": "กลับมาซิงค์ {name} แล้ว"
@@ -2552,7 +2571,14 @@
         "resourcepacks": "โฟลเดอร์รีซอร์ซแพ็ก",
         "shaderpacks": "โฟลเดอร์เชเดอร์",
         "logs": "โฟลเดอร์บันทึกเหตุการณ์"
-      }
+      },
+      "phoneRenderer": "ตัวเรนเดอร์ OpenGL",
+      "phoneRendererAuto": "อัตโนมัติ",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "โหมดอัตโนมัติจะเลือก MobileGlues สำหรับเวอร์ชัน 1.17 ขึ้นไป และ GL4ES สำหรับเวอร์ชัน 1.16 และมอดแพ็กรุ่นเก่า เปลี่ยนเฉพาะเมื่อเกมหรือมอดแสดงภาพผิดปกติ",
+      "phoneRendererWarnGl4es": "GL4ES รองรับแค่ OpenGL 2.1 โดยปกติ Minecraft เวอร์ชัน 1.17 ขึ้นไปต้องใช้ MobileGlues (หรือเลือกอัตโนมัติ)",
+      "phoneRendererWarnMobileglues": "MobileGlues ไม่รองรับฟังก์ชันแบบตายตัวของ OpenGL 2.1 ทำให้ Minecraft เวอร์ชัน 1.16 และเก่ากว่าอาจแสดงหน้าจอว่าง ให้ใช้ GL4ES (หรือเลือกอัตโนมัติ)"
     },
     "memory": {
       "recommended": "แนะนำ: {mib, number, ::group-off} MiB สำหรับ {reason}",
@@ -2971,6 +2997,21 @@
         "title": "มอดไม่รองรับ Android",
         "cause": "{modId, select, none {มอด} other {มอด {modId}}} พยายามโหลดไลบรารีสำหรับ Linux บนคอมพิวเตอร์ ({module} ซึ่งต้องใช้ {library}) แต่ Android ไม่มีไลบรารีนี้",
         "fix": "ปิดหรือลบมอดนี้ออก — มีเพียงผู้สร้างมอดเท่านั้นที่เพิ่มการรองรับ Android ได้"
+      },
+      "phoneModAlign": {
+        "title": "มอดไม่รองรับอุปกรณ์ Android แบบ 16 KB",
+        "cause": "{modId, select, none {มอดตัวหนึ่ง} other {มอด {modId}}} มีไลบรารี ({module}) ที่จัดแนวข้อมูลแบบ 4 KB ซึ่งอุปกรณ์ Android 15+ ที่ใช้หน้าหน่วยความจำขนาด 16 KB โหลดไม่ได้",
+        "fix": "ปิดหรือลบมอดนี้ หรือลองหาเวอร์ชันใหม่ที่รองรับ Android 15+"
+      },
+      "macModArch": {
+        "title": "มอดสร้างมาสำหรับโปรเซสเซอร์ Mac แบบอื่น",
+        "cause": "{modId, select, none {มอดตัวหนึ่ง} other {มอด {modId} }}พยายามโหลดไลบรารี ({module}) ที่สร้างมาสำหรับสถาปัตยกรรม {have} แต่ Mac เครื่องนี้ต้องใช้ {need}",
+        "fix": "ปิดมอดนี้ หรือเลือกเวอร์ชันที่รองรับโปรเซสเซอร์ของ Mac ที่คุณใช้"
+      },
+      "platformModNative": {
+        "title": "ไลบรารีเนทีฟของมอดไม่รองรับระบบนี้",
+        "cause": "{modId, select, none {มอดตัวหนึ่ง} other {มอด {modId}}} พยายามโหลดไลบรารีเนทีฟ ({module}) ที่ไม่รองรับระบบปฏิบัติการหรือหน่วยประมวลผลของคุณ",
+        "fix": "ปิดหรือลบมอดนี้ หรือเลือกเวอร์ชันที่รองรับระบบของคุณ"
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux บนคอมพิวเตอร์"
+          "linux": "Linux บนคอมพิวเตอร์",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "เวอร์ชันนี้มีไลบรารีสำหรับคอมพิวเตอร์เท่านั้น จึงเปิดบนโทรศัพท์เครื่องนี้ไม่ได้",
         "graphicsPhone": "{pc}, บนโทรศัพท์ {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "ตัวเรนเดอร์ Vulkan",
           "desktop_gui": "หน้าต่างสำหรับคอมพิวเตอร์"
-        }
+        },
+        "platformFact": "ระบบ",
+        "otherPlatform": "ระบบอื่น",
+        "otherPlatformFact": "อาจเปิดบนเครื่องนี้ไม่ได้ เพราะมีไลบรารีเนทีฟสำหรับ {platforms} เท่านั้น",
+        "otherPlatformHere": "เวอร์ชันนี้มีไลบรารีเนทีฟสำหรับ {platforms} เท่านั้น จึงอาจเปิดบนคอมพิวเตอร์เครื่องนี้ไม่ได้ แต่ยังลองติดตั้งหรือเลือกเวอร์ชันอื่นได้",
+        "osIncompatible": "ไม่รองรับระบบนี้",
+        "osIncompatibleFact": "มีการระบุว่าใช้กับระบบปฏิบัติการของคุณไม่ได้",
+        "osIncompatibleHere": "มอดนี้มีการระบุว่าใช้กับระบบปฏิบัติการของคุณไม่ได้ จึงอาจเปิดบนเครื่องนี้ไม่ได้"
       },
       "add": {
         "title": "เพิ่ม {title} ใน {name}",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} มีไลบรารีสำหรับ {platforms} เท่านั้น มอดนี้จึงใช้งานบนโทรศัพท์ไม่ได้"
+        "pcOnly": "{title} มีไลบรารีสำหรับ {platforms} เท่านั้น มอดนี้จึงใช้งานบนโทรศัพท์ไม่ได้",
+        "otherPlatform": "{title} มีไลบรารีเฉพาะระบบสำหรับ {platforms} เท่านั้น มอดนี้จึงอาจใช้งานบนคอมพิวเตอร์เครื่องนี้ไม่ได้"
       },
       "launchCheck": {
         "title": "เกมอาจเปิดไม่ได้",
@@ -4690,17 +4749,17 @@
         "stepChoose": "เลือก",
         "stepReview": "ตรวจสอบ",
         "stepCopy": "คัดลอก",
-        "dropHere": "ลากโฟลเดอร์หรือ zip มาที่นี่",
+        "dropHere": "ลากโฟลเดอร์, zip หรือ .mrpack มาที่นี่",
         "dropOr": "หรือ",
         "dropRelease": "ปล่อยเพื่อดูสิ่งที่อยู่ข้างใน",
-        "dropOne": "วางโฟลเดอร์เดียวหรือ zip ไฟล์เดียว",
+        "dropOne": "วางโฟลเดอร์, zip หรือ .mrpack เพียงรายการเดียว",
         "fits": "รองรับ:",
         "gameFolder": "โฟลเดอร์เกม/mods",
         "fitsMore": "อีก {count} รายการ",
         "untouched": "ไฟล์ต้นฉบับจะไม่เปลี่ยนแปลง ทุกอย่างจะถูกคัดลอกไปยังการติดตั้งใหม่",
-        "pickZip": "เลือก zip…",
+        "pickZip": "เลือก zip หรือ .mrpack…",
         "pickFolder": "เลือกโฟลเดอร์…",
-        "pickZipTitle": "เลือกการติดตั้งที่ส่งออกไว้ (zip)",
+        "pickZipTitle": "เลือกการติดตั้งที่ส่งออกไว้ (zip หรือ .mrpack)",
         "pickFolderTitle": "เลือกโฟลเดอร์การติดตั้งหรือโฟลเดอร์มอด",
         "reading": "กำลังตรวจสอบสิ่งที่อยู่ข้างใน…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "โฟลเดอร์เกม Badlion Client",
           "zalith": "มอดแพ็ก Zalith Launcher",
           "fcl": "มอดแพ็ก Fold Craft Launcher",
-          "folder": "โฟลเดอร์มอด"
+          "folder": "โฟลเดอร์มอด",
+          "mrpack": "มอดแพ็ก Modrinth (.mrpack)"
         },
         "mods": "{count, plural, other {# มอด}}",
         "files": "{count, plural, other {# ไฟล์}}",
@@ -4831,7 +4891,8 @@
           "free": "ต้องใช้ {need} โทรศัพท์มีพื้นที่ว่าง {free}",
           "short": "พื้นที่ไม่พอสำหรับทุกมอดแพ็ก จึงทำเครื่องหมายไว้เฉพาะชุดที่มีพื้นที่พอ",
           "zone": "เลือกโฟลเดอร์หรือ zip"
-        }
+        },
+        "downloading": "กำลังดาวน์โหลดมอด"
       },
       "pack": {
         "install": "ติดตั้ง",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "ลื่นไหลที่สุด",
         "publishGraphicsHint": "ผู้เล่นเปลี่ยนค่านี้ได้ หาก Vulkan ใช้งานไม่ได้ ลอนเชอร์จะใช้ OpenGL แทน",
         "packGraphics": "กราฟิก: {pc}",
-        "packGraphicsPhone": "กราฟิก: {pc}, บนโทรศัพท์ {phone}"
+        "packGraphicsPhone": "กราฟิก: {pc}, บนโทรศัพท์ {phone}",
+        "dropHint": "ปล่อยเพื่อเพิ่มมอด รีซอร์ซแพ็ก หรือเชเดอร์",
+        "dropAdded": "{count, plural, other {เพิ่มแล้ว {count} ไฟล์: {names}}}",
+        "dropWrongLoader": "{count, plural, other {เพิ่มแล้ว แต่เป็นไฟล์สำหรับตัวโหลดมอดอื่น: {names}}}",
+        "dropBlocked": "{count, plural, other {แค็ตตาล็อกบล็อกไฟล์เพราะเป็นอันตราย: {names}}}",
+        "dropUnsupported": "{count, plural, other {ข้ามไฟล์ที่ไม่รองรับแล้ว: {names}}}",
+        "searchLabel": "ค้นหาไฟล์ที่ติดตั้ง",
+        "searchPlaceholder": "ค้นหาจากชื่อหรือไฟล์…",
+        "searchClear": "ล้างการค้นหา",
+        "filterLabel": "ตัวกรอง",
+        "filterAll": "ทั้งหมด ({count})",
+        "filterGroupStatus": "สถานะ",
+        "filterGroupFolder": "หมวด",
+        "filterEnabled": "เปิดอยู่ ({count})",
+        "filterDisabled": "ปิดอยู่ ({count})",
+        "filterUpdates": "มีอัปเดต ({count})",
+        "filterPinned": "ปักหมุดไว้ ({count})",
+        "filterUnused": "ไม่จำเป็นแล้ว ({count})",
+        "filterByHand": "เพิ่มเอง ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "เรียงลำดับ",
+        "sortDefault": "ค่าเริ่มต้น",
+        "sortName": "ชื่อ (A–Z)",
+        "sortSize": "ขนาด",
+        "sortDisabledFirst": "ปิดอยู่ขึ้นก่อน",
+        "sortUpdatesFirst": "มีอัปเดตขึ้นก่อน",
+        "moreActions": "การทำงานอื่นสำหรับไฟล์ที่ติดตั้ง",
+        "bulkMoreActions": "การทำงานอื่นกับหลายไฟล์",
+        "shownCount": "แสดง {shown} จาก {total}",
+        "resetFilters": "รีเซ็ตตัวกรอง",
+        "nothingMatches": "ไม่พบรายการที่ตรงกับตัวกรองนี้",
+        "selectMode": "เลือก",
+        "selectDone": "เสร็จสิ้น",
+        "selectItem": "เลือก {name}",
+        "selectAllInFolder": "เลือกทั้งหมด ({count})",
+        "clearFolderSelection": "เลิกเลือกทั้งหมด",
+        "bulkRegion": "การทำงานกับหลายไฟล์",
+        "selectedCount": "เลือกแล้ว: {count}",
+        "clearSelection": "เลิกเลือก",
+        "bulkEnable": "เปิด",
+        "bulkDisable": "ปิด",
+        "bulkRemove": "ลบ",
+        "bulkPin": "ปักหมุดที่เลือก",
+        "bulkUnpin": "เลิกปักหมุดที่เลือก",
+        "bulkSaveFavs": "บันทึกที่เลือกลงโฟลเดอร์",
+        "bulkConfirmRemove": "ลบ ({count})",
+        "bulkRemoveQuestion": "{count, plural, other {ลบไฟล์ที่เลือก # ไฟล์ออกจากการติดตั้งไหม? ระบบจะสร้างข้อมูลสำรองของโลกทั้งหมดรวมกันหนึ่งชุดก่อนลบ}}",
+        "bulkNeededBy": "มอดอื่นที่เปิดใช้งานอยู่ต้องใช้บางไฟล์ที่เลือก: {names} ถ้าลบไฟล์เหล่านี้ มอดที่ต้องใช้จะเปิดไม่ได้",
+        "bulkInWorlds": "มีบล็อกจากมอดเหล่านี้อยู่ในโลก: {worlds} ถ้าลบมอด บล็อกเหล่านั้นจะหายไปเมื่อเกมบันทึกโลกครั้งถัดไป",
+        "bulkAlsoRemove": "ลบไลบรารีที่มีแค่มอดเหล่านี้ต้องใช้ด้วย: {names}",
+        "bulkCheckingNeeds": "กำลังตรวจสอบมอดที่ต้องใช้…"
       },
       "catalog": {
         "requestsGroup": "คำขอเพิ่มในแค็ตตาล็อกของคุณ",
@@ -6434,7 +6545,9 @@
         "game": "มอดแพ็กทั้งหมดต้องใช้ Minecraft เวอร์ชันเดียวกันและตัวโหลดมอดเดียวกัน",
         "loader": "เลือกตัวโหลดมอด: Fabric, Quilt, Forge หรือ NeoForge",
         "banned": "ห้ามใช้มอดจากแค็ตตาล็อกได้ไม่เกิน 50 มอด",
-        "server": "เกิดข้อผิดพลาด ลองอีกครั้ง"
+        "server": "เกิดข้อผิดพลาด ลองอีกครั้ง",
+        "webhook": "กรอกลิงก์เว็บฮุก Discord ที่ถูกต้อง (https://discord.com/api/webhooks/…)",
+        "webhook_failed": "Discord ไม่รับข้อความทดสอบ ตรวจสอบว่าเว็บฮุกยังไม่ถูกลบ"
       },
       "add": {
         "title": "เพิ่มเซิร์ฟเวอร์",
@@ -6739,7 +6852,23 @@
           "joinArgs": "ตัวเลือกการเริ่มเกม",
           "copy": "คัดลอก: {what}",
           "copied": "คัดลอกแล้ว"
-        }
+        },
+        "month": "ผู้เล่นใน 30 วัน",
+        "monthRange": "ใน 30 วัน: {min, number} ถึง {max, number}",
+        "monthEmpty": "ไม่มีผู้เล่นใน 30 วันที่ผ่านมา",
+        "periodWeek": "7 วัน",
+        "periodMonth": "30 วัน",
+        "downSince": "ไม่ตอบสนองตั้งแต่ {since}",
+        "alertsTitle": "แจ้งเตือนเซิร์ฟเวอร์ล่ม (Discord)",
+        "alertsHint": "วางเว็บฮุกของช่อง Discord เพื่อรับแจ้งเตือนเมื่อเซิร์ฟเวอร์ไม่ตอบสนองต่อการตรวจสอบรายชั่วโมง 2 ครั้งติดกัน และเมื่อกลับมาใช้งานได้อีกครั้ง",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "บันทึกเว็บฮุก",
+        "alertsTest": "ส่งข้อความทดสอบ",
+        "alertsRemove": "ลบเว็บฮุก",
+        "alertsSaved": "บันทึกเว็บฮุกแล้ว",
+        "alertsTested": "ส่งข้อความทดสอบไปยัง Discord แล้ว",
+        "alertsRemoved": "ลบเว็บฮุกแล้ว",
+        "alertsActive": "เชื่อมต่อแล้ว: {masked}"
       },
       "build": {
         "title": "มอดแพ็กเซิร์ฟเวอร์",
@@ -7320,6 +7449,34 @@
         "listSwitch": "รายชื่อเพื่อน",
         "acceptSwitch": "รับคำขอเป็นเพื่อน",
         "sameList": "นี่คือรายชื่อเดียวกับใน Minecraft 26.2 ขึ้นไป แค่เปิดลอนเชอร์ไว้จะไม่ทำให้เพื่อนเห็นว่าคุณออนไลน์"
+      },
+      "emotes": {
+        "open": "อีโมจิและสติกเกอร์",
+        "stickersTab": "เฟเน็ก",
+        "emojiTab": "อีโมจิ",
+        "recent": "ใช้ล่าสุด",
+        "addReaction": "เพิ่มรีแอ็กชัน",
+        "quickReactions": "รีแอ็กชันด่วน",
+        "moreReactions": "รีแอ็กชันเพิ่มเติม",
+        "stickerPreview": "สติกเกอร์"
+      },
+      "actions": {
+        "muteRoom": "ปิดการแจ้งเตือน",
+        "unmuteRoom": "เปิดการแจ้งเตือน",
+        "mutePrompt": "ปิดเสียงและการแจ้งเตือน:",
+        "mute1h": "1 ชั่วโมง",
+        "mute8h": "8 ชั่วโมง",
+        "muteForever": "จนกว่าจะเปิดอีกครั้ง",
+        "roomMuted": "ปิดการแจ้งเตือนแล้ว",
+        "reply": "ตอบกลับ",
+        "replyingTo": "ตอบกลับ {nick}",
+        "replyDeleted": "ข้อความถูกลบแล้ว",
+        "edit": "แก้ไข",
+        "editing": "กำลังแก้ไขข้อความ",
+        "edited": "แก้ไขแล้ว",
+        "save": "บันทึก",
+        "delete": "ลบ",
+        "confirmDelete": "ลบข้อความนี้สำหรับทุกคนไหม?"
       }
     },
     "voice": {
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "บน macOS ระบบจะขอให้คุณอนุญาตลอนเชอร์ในการตั้งค่าการช่วยการเข้าถึง หากไม่อนุญาต ปุ่มจะใช้ได้เฉพาะในหน้าต่างลอนเชอร์",
         "pushKeyNone": "เลือกปุ่มก่อน ไมโครโฟนจะยังไม่เปิดจนกว่าจะเลือกปุ่ม",
         "keyWindowOnly": "ระบบไม่อนุญาตให้ลอนเชอร์ตรวจจับการกดปุ่มในหน้าต่างอื่น ปุ่มจึงใช้ได้เฉพาะที่นี่ บน macOS ให้ไปอนุญาตลอนเชอร์ที่ การตั้งค่าระบบ → ความเป็นส่วนตัวและความปลอดภัย → การช่วยการเข้าถึง",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "ปรับระดับเสียงอัตโนมัติ",
+        "autoGainHint": "ค่อย ๆ เพิ่มเสียงไมโครโฟนที่เบา และลดเสียงตะโกนที่ดังขึ้นกะทันหัน",
+        "hotkeys": "ปุ่มลัด",
+        "muteKey": "ปิดไมโครโฟน",
+        "deafenKey": "ปิดเสียง",
+        "keyClear": "ล้าง",
+        "hotkeysHint": "กดเพื่อสลับเปิดหรือปิดระหว่างคุยสายได้ แม้กำลังเล่นเกมอยู่ เกมจะรับการกดปุ่มนี้ด้วย"
       },
       "keys": {
         "left": "{key} (ซ้าย)",
@@ -8425,7 +8589,8 @@
           "world": "โลก",
           "mod": "มอด",
           "resourcePack": "รีซอร์ซแพ็ก",
-          "skin": "สกิน"
+          "skin": "สกิน",
+          "shaderPack": "เชเดอร์"
         },
         "installPack": "เปิดมอดแพ็กในแค็ตตาล็อก",
         "packNotInCatalog": "มอดแพ็กนี้ไม่มีในแค็ตตาล็อก และลอนเชอร์ติดตั้งได้เฉพาะมอดแพ็กจากแค็ตตาล็อกเท่านั้น",
@@ -8442,7 +8607,39 @@
         "notOpened": "ลอนเชอร์เปิดไฟล์ประเภทนี้ไม่ได้",
         "noSpace": "โทรศัพท์มีพื้นที่ไม่พอสำหรับไฟล์นี้",
         "tooLarge": "ไฟล์มีขนาดใหญ่เกินกว่าที่ลอนเชอร์รองรับ",
-        "unreadable": "อ่านไฟล์ไม่ได้"
+        "unreadable": "อ่านไฟล์ไม่ได้",
+        "addShaderPack": "เพิ่มเชเดอร์"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "โฟลเดอร์เกม",
+          "mods": "โฟลเดอร์มอด",
+          "saves": "โฟลเดอร์โลก",
+          "resourcepacks": "โฟลเดอร์รีซอร์ซแพ็ก",
+          "shaderpacks": "โฟลเดอร์เชเดอร์",
+          "logs": "โฟลเดอร์บันทึก",
+          "screenshots": "โฟลเดอร์ภาพหน้าจอ",
+          "config": "โฟลเดอร์การตั้งค่า",
+          "crashReports": "โฟลเดอร์รายงานเกมแครช"
+        },
+        "intro": "เฟิร์มแวร์ของโทรศัพท์ไม่อนุญาตให้เปิดตัวจัดการไฟล์ของระบบโดยตรง คุณเปิดโฟลเดอร์นี้เองผ่านแอปไฟล์หรือ ZArchiver ได้ ลอนเชอร์เชื่อมต่อกับพื้นที่จัดเก็บของระบบ Android ไว้แล้ว",
+        "pathLabel": "เส้นทางในตัวจัดการไฟล์",
+        "filesApp": "ไฟล์",
+        "appName": "Fenek Launcher",
+        "step1": "เปิดแอปไฟล์ (หรือ ZArchiver)",
+        "step2": "เลือก Fenek Launcher ในเมนูด้านข้าง",
+        "step3Root": "เปิดโฟลเดอร์ {target}",
+        "step3Sub": "เปิดโฟลเดอร์ {target} → {subpath}",
+        "addMod": "เพิ่มไฟล์ .jar จากโทรศัพท์",
+        "addingMod": "กำลังเพิ่ม…",
+        "pickModTitle": "เลือกมอด (.jar)",
+        "modAdded": "เพิ่มเป็น {name} แล้ว",
+        "retry": "ลองอีกครั้ง",
+        "retryFull": "ลองเปิดอีกครั้ง",
+        "retrying": "กำลังเปิด…",
+        "copyPath": "คัดลอกเส้นทาง",
+        "copied": "คัดลอกแล้ว",
+        "close": "ปิด"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "คอนโซลลอนเชอร์",
         "filterZip": "ไฟล์ ZIP",
         "filterModrinthPack": "มอดแพ็ก Modrinth",
-        "filterCurseforgePack": "มอดแพ็ก CurseForge"
+        "filterCurseforgePack": "มอดแพ็ก CurseForge",
+        "filterImportArchive": "มอดแพ็กและไฟล์ ZIP"
       },
       "phoneEditor": {
         "done": "เสร็จสิ้น",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "การลบโฟลเดอร์ข้อมูลเก่า",
     "Couldn’t save details of an interrupted operation.": "บันทึกรายละเอียดของการทำงานที่ถูกขัดจังหวะไม่ได้",
     "Couldn’t download {what} (HTTP {status}).": "ดาวน์โหลด {what} ไม่สำเร็จ (HTTP {status})",
-    "Drag in just one folder or one zip.": "ลากโฟลเดอร์หนึ่งโฟลเดอร์หรือไฟล์ zip หนึ่งไฟล์มาวาง",
     "The map stopped drawing.": "การวาดแผนที่หยุดลงแล้ว",
     "Duplicating stopped.": "การทำสำเนาถูกหยุดแล้ว",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "ตัวเลือก JVM แต่ละตัวต้องขึ้นต้นด้วย \"-\" และระบุค่าหลัง \"=\": {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "รายการไฟล์ที่โอนไม่ตรงกับที่ห้องระบุไว้",
     "The world handoff size does not match its files.": "ขนาดการโอนโลกไม่ตรงกับขนาดไฟล์",
     "The world handoff was cancelled.": "ยกเลิกการโอนโลกแล้ว",
-    "This world handoff uses an unsupported format.": "การโอนโลกนี้ใช้รูปแบบที่ไม่รองรับ"
+    "This world handoff uses an unsupported format.": "การโอนโลกนี้ใช้รูปแบบที่ไม่รองรับ",
+    "This file isn’t a Minecraft mod (.jar).": "ไฟล์นี้ไม่ใช่มอด Minecraft (.jar)",
+    "Drag in just one folder, zip or .mrpack.": "ลากมาวางทีละโฟลเดอร์ หรือทีละไฟล์ zip หรือ .mrpack",
+    "Too many files selected.": "เลือกไฟล์มากเกินไป"
   }
 }

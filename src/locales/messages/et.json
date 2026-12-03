@@ -591,7 +591,9 @@
           "friends": "Sõbrad ja vestlus ei tööta. Viga on meie poolel",
           "worlds": "Sõpradega maailmad ei tööta. Viga on meie poolel",
           "mods": "Modide kataloog ei tööta. Viga on meie poolel",
-          "skins": "Välimused ei tööta. Viga on meie poolel"
+          "skins": "Välimused ei tööta. Viga on meie poolel",
+          "oauth": "Feneki kontole ei saa praegu sisse logida. Viga on meie, mitte teie poolel",
+          "updates": "Käivitaja uuendused ja allalaadimiste varuserver ei tööta praegu. Viga on meie, mitte teie poolel"
         },
         "meaning": {
           "microsoft": "Praegu ei saa sisse logida ega välimust muuta.",
@@ -600,7 +602,9 @@
           "friends": "Kõik muu käivitajas töötab endiselt.",
           "worlds": "Üksikmäng töötab endiselt.",
           "mods": "Paigaldatud modid töötavad edasi.",
-          "skins": "Mäng töötab, välimused ilmuvad hiljem."
+          "skins": "Mäng töötab, välimused ilmuvad hiljem.",
+          "oauth": "Praegu ei saa Feneki kontole sisse logida. Paigaldatud mängud käivituvad endiselt.",
+          "updates": "Uuendused ja varuserverist allalaadimine pole praegu saadaval. Paigaldatud mängud töötavad edasi."
         },
         "name": {
           "microsoft": "Microsofti kontole sisselogimine",
@@ -609,7 +613,9 @@
           "friends": "Sõbrad ja vestlus",
           "worlds": "Sõpradega maailmad",
           "mods": "Modide kataloog",
-          "skins": "Välimused"
+          "skins": "Välimused",
+          "oauth": "Feneki konto",
+          "updates": "Uuendused ja varuserver"
         },
         "severalTitle": "Mitu teenust on praegu maas",
         "severalLine": "Viga pole sinus: meie server näeb sama probleemi.",
@@ -1779,7 +1785,17 @@
             "bad": "See pole välimus. Vaja on ruudukujulist pilti laiusega 64, 128 või 256 pikslit või kuni 32 sellisest kaadrist koosnevat riba."
           },
           "zoom": "Suum",
-          "more": "Veel"
+          "more": "Veel",
+          "paint": "Mida joonistada",
+          "glow": {
+            "title": "Helendus",
+            "level": "Heledus",
+            "levelN": "Heledus {n}",
+            "hint": "Helendavad pikslid on pimedas näha nagu ämbliku silmad. Pliiatsiga saad määrata piksli helenduse tugevuse vahemikus 1–15 ja kustutuskummiga helenduse eemaldada. Piksli värv jääb samaks. Helendust näevad mängijad, kellel on käivitaja mod. Siinne tegelane näitab sinu välimust öösel.",
+            "count": "{n, plural, one {# piksel helendab} other {# pikslit helendab}}",
+            "none": "Miski ei helenda veel.",
+            "clear": "Kustuta helendus"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "ootab saatmist",
           "hereOnly": "ainult selles seadmes",
           "copy": "koopia seadmest {device}",
-          "copyElsewhere": "koopia teisest seadmest"
+          "copyElsewhere": "koopia teisest seadmest",
+          "open": "avatud seadmes {device}",
+          "openElsewhere": "avatud teises seadmes",
+          "openNotice": "Üks neist maailmadest on praegu teises seadmes avatud. Kui avad selle ka siin, säilivad mõlemad koopiad."
         },
         "syncOff": "„{name}“ jääb ainult sellesse seadmesse. Pilves olev koopia jääb alles.",
         "syncOn": "„{name}“ sünkroonitakse jälle."
@@ -2552,7 +2571,14 @@
         "resourcepacks": "Ressursipakkide kaust",
         "shaderpacks": "Shader'ite kaust",
         "logs": "Logide kaust"
-      }
+      },
+      "phoneRenderer": "OpenGL-i renderdaja",
+      "phoneRendererAuto": "Automaatne",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "Automaatrežiim valib versioonile 1.17+ MobileGluesi ning versioonile 1.16 ja vanematele modipakkidele GL4ES-i. Muuda seda ainult siis, kui mängu või mõne modi graafikas on vigu.",
+      "phoneRendererWarnGl4es": "GL4ES toetab ainult OpenGL 2.1 — Minecrafti versioonid 1.17+ vajavad tavaliselt MobileGluesi (või automaatrežiimi).",
+      "phoneRendererWarnMobileglues": "MobileGlues ei toeta OpenGL 2.1 fikseeritud funktsioone — Minecrafti versioonis 1.16 ja vanemates võib ekraan tühjaks jääda. Kasuta GL4ES-i (või automaatrežiimi)."
     },
     "memory": {
       "recommended": "Soovitatav: {mib, number, ::group-off} MiB ({reason}).",
@@ -2971,6 +2997,21 @@
         "title": "Mod ei ühildu Androidiga",
         "cause": "{modId, select, none {Üks mod} other {Mod {modId}}} proovis laadida Linuxi arvutitele mõeldud teeki ({module}, vajab teeki {library}), mida Androidis pole.",
         "fix": "Lülitage see mod välja või eemaldage see — Androidi toe saab lisada ainult modi autor."
+      },
+      "phoneModAlign": {
+        "title": "Mod ei ühildu 16 KB lehtedega Android-seadmetega",
+        "cause": "{modId, select, none {Mod} other {Mod {modId}}} sisaldab 4 KB joondusega teeki ({module}), mida 16 KB mälulehtedega Android 15+ seadmed ei saa laadida.",
+        "fix": "Lülitage see mod välja või eemaldage see või proovige uuemat versiooni, mis toetab Android 15+ seadmeid."
+      },
+      "macModArch": {
+        "title": "Mod on loodud teise Maci protsessori jaoks",
+        "cause": "{modId, select, none {Mod} other {Mod {modId}}} proovis laadida teeki ({module}), mis on loodud arhitektuurile {have}, kuid see Mac vajab arhitektuuri {need}.",
+        "fix": "Lülitage see mod välja või valige oma Maci protsessorile sobiv versioon."
+      },
+      "platformModNative": {
+        "title": "Modi platvormipõhine teek ei ühildu selle süsteemiga",
+        "cause": "{modId, select, none {Üks mod} other {Mod {modId}}} proovis laadida platvormipõhist teeki ({module}), mis ei ühildu teie operatsioonisüsteemi või protsessoriga.",
+        "fix": "Lülitage see mod välja, eemaldage see või valige oma süsteemile sobiv versioon."
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux arvutis"
+          "linux": "Linux arvutis",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "Selles versioonis on teegid ainult arvutitele, seega see siin telefonis ei käivitu.",
         "graphicsPhone": "{pc}, telefonis {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "Vulkani renderdaja",
           "desktop_gui": "arvutile mõeldud aknad"
-        }
+        },
+        "platformFact": "Süsteemid",
+        "otherPlatform": "Muud süsteemid",
+        "otherPlatformFact": "Ei pruugi siin käivituda: kaasas on ainult süsteemidele {platforms} mõeldud teegid.",
+        "otherPlatformHere": "See versioon sisaldab omateeke ainult platvormidele {platforms} ega pruugi selles arvutis käivituda. Võite selle sellegipoolest paigaldada või valida teise versiooni.",
+        "osIncompatible": "Ei sobi sellele süsteemile",
+        "osIncompatibleFact": "Märgitud teie operatsioonisüsteemiga ühildumatuks.",
+        "osIncompatibleHere": "See mod on märgitud teie operatsioonisüsteemiga ühildumatuks ega pruugi käivituda."
       },
       "add": {
         "title": "Lisa {title} paigaldusse {name}",
@@ -4662,7 +4720,8 @@
         },
         "pcOnly": "{title} sisaldab teeke ainult platvormidele {platforms}, seega telefonis see mod ei käivitu.",
         "wrongHere": "{title} vajab modi {mod}{versions}, kuid paigalduses on {found}.",
-        "breaksHere": "{title} ei tööta koos modiga {mod} {found}."
+        "breaksHere": "{title} ei tööta koos modiga {mod} {found}.",
+        "otherPlatform": "{title} sisaldab platvormipõhiseid teeke ainult platvormidele {platforms}, seega ei pruugi see mod selles arvutis käivituda."
       },
       "launchCheck": {
         "title": "Mäng ei pruugi käivituda",
@@ -4690,17 +4749,17 @@
         "stepChoose": "Vali",
         "stepReview": "Kontrolli",
         "stepCopy": "Kopeeri",
-        "dropHere": "Lohista siia kaust või zip",
+        "dropHere": "Lohistage siia kaust, zip või .mrpack",
         "dropOr": "või",
         "dropRelease": "Sisu vaatamiseks lase lahti",
-        "dropOne": "Lohista ainult üks kaust või zip",
+        "dropOne": "Lohista ainult üks kaust, zip või .mrpack",
         "fits": "Sobivad:",
         "gameFolder": "Mängukaust/mods",
         "fitsMore": "veel {count}",
         "untouched": "Algfailid jäävad muutmata: kõik kopeeritakse uude paigaldusse.",
-        "pickZip": "Vali zip…",
+        "pickZip": "Vali zip või .mrpack…",
         "pickFolder": "Vali kaust…",
-        "pickZipTitle": "Vali eksporditud paigaldus (zip)",
+        "pickZipTitle": "Valige eksporditud paigaldus (zip või .mrpack)",
         "pickFolderTitle": "Vali paigalduse või modide kaust",
         "reading": "Sisu kontrollimine…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "Badlion Clienti mängukaust",
           "zalith": "Zalith Launcheri modipakk",
           "fcl": "Fold Craft Launcheri modipakk",
-          "folder": "Modide kaust"
+          "folder": "Modide kaust",
+          "mrpack": "Modrinthi modipakk (.mrpack)"
         },
         "mods": "{count, plural, one {# mod} other {# modi}}",
         "files": "{count, plural, one {# fail} other {# faili}}",
@@ -4831,7 +4891,8 @@
           "free": "Vaja on {need}, telefonis on vaba {free}",
           "short": "Kõigile modipakkidele ei jätku ruumi. Märgitud on need, mis ära mahuvad.",
           "zone": "Vali kaust või zip"
-        }
+        },
+        "downloading": "Modide allalaadimine"
       },
       "pack": {
         "install": "Paigalda",
@@ -4951,7 +5012,7 @@
         "updateAll": "Uuenda kõiki ({count})",
         "updating": "Uuendamine: {done} / {total}…",
         "updatedAll": "Kõik on uuendatud.",
-        "updatedSome": "{failed, plural, one {# faili} other {# faili}} ei saanud automaatselt uuendada. Põhjuse nägemiseks ava projekt.",
+        "updatedSome": "{failed, plural, one {# faili} other {# faili}} ei saanud automaatselt uuendada. Põhjuse nägemiseks avage projekt.",
         "openFolder": "Ava modide kaust",
         "empty": "Siin pole veel midagi",
         "emptyHint": "Siia ilmuvad modid, ressursipakid ja shader'id, mille sellesse paigaldusse lisad. Leia neid kataloogist:",
@@ -5067,7 +5128,57 @@
         "publishGraphicsHint": "Mängijad saavad seda muuta. Kui Vulkan ei tööta, kasutab käivitaja OpenGL-i.",
         "packGraphics": "Graafika: {pc}",
         "packGraphicsPhone": "Graafika: {pc}, telefonis {phone}",
-        "toggle": "{name} on sees"
+        "toggle": "{name} on sees",
+        "dropHint": "Lase lahti, et lisada modid, ressursipakid või shader'id",
+        "dropAdded": "{count, plural, one {Lisatud fail: {names}} other {Lisatud {count} faili: {names}}}",
+        "dropWrongLoader": "{count, plural, one {Lisatud, kuid mõeldud teisele modilaadurile: {names}} other {Lisatud, kuid mõeldud teisele modilaadurile: {names}}}",
+        "dropBlocked": "{count, plural, one {Kataloog blokeeris ohtliku faili: {names}} other {Kataloog blokeeris ohtlikud failid: {names}}}",
+        "dropUnsupported": "{count, plural, one {Toetamata fail jäeti vahele: {names}} other {Toetamata failid jäeti vahele: {names}}}",
+        "searchLabel": "Otsi paigaldatud faile",
+        "searchPlaceholder": "Otsi nime või faili järgi…",
+        "searchClear": "Tühjenda otsing",
+        "filterLabel": "Filter",
+        "filterAll": "Kõik ({count})",
+        "filterGroupStatus": "Olek",
+        "filterGroupFolder": "Jaotis",
+        "filterEnabled": "Sees ({count})",
+        "filterDisabled": "Väljas ({count})",
+        "filterUpdates": "Uuendused saadaval ({count})",
+        "filterPinned": "Kinnitatud ({count})",
+        "filterUnused": "Pole enam vajalik ({count})",
+        "filterByHand": "Käsitsi lisatud ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "Sordi",
+        "sortDefault": "Vaikimisi järjestus",
+        "sortName": "Nimi (A–Z)",
+        "sortSize": "Suurus",
+        "sortDisabledFirst": "Väljalülitatud eespool",
+        "sortUpdatesFirst": "Uuendustega eespool",
+        "moreActions": "Muud toimingud paigaldatud failidega",
+        "bulkMoreActions": "Muud hulgitoimingud",
+        "shownCount": "Näidatud {shown} / {total}",
+        "resetFilters": "Lähtesta filtrid",
+        "nothingMatches": "Ükski fail ei vasta neile filtritele.",
+        "selectMode": "Vali",
+        "selectDone": "Valmis",
+        "selectItem": "Vali {name}",
+        "selectAllInFolder": "Vali kõik ({count})",
+        "clearFolderSelection": "Tühista kõik valikud",
+        "bulkRegion": "Hulgitoimingud",
+        "selectedCount": "Valitud: {count}",
+        "clearSelection": "Tühista valik",
+        "bulkEnable": "Lülita sisse",
+        "bulkDisable": "Lülita välja",
+        "bulkRemove": "Eemalda",
+        "bulkPin": "Kinnita valitud",
+        "bulkUnpin": "Vabasta valitud",
+        "bulkSaveFavs": "Salvesta valitud kausta",
+        "bulkConfirmRemove": "Eemalda ({count})",
+        "bulkRemoveQuestion": "{count, plural, one {Kas eemaldada paigaldusest # valitud fail? Enne tehakse maailmadest varukoopia.} other {Kas eemaldada paigaldusest # valitud faili? Enne tehakse maailmadest üks ühine varukoopia.}}",
+        "bulkNeededBy": "Mõnda neist vajavad teised sisselülitatud modid: {names}. Ilma vajalike modideta need ei käivitu.",
+        "bulkInWorlds": "Nende modide plokke leidub maailmades: {worlds}. Ilma nendeta kaovad plokid järgmisel korral, kui mäng maailma salvestab.",
+        "bulkAlsoRemove": "Eemalda ka teegid, mida vajasid ainult need modid: {names}",
+        "bulkCheckingNeeds": "Sõltuvuste kontrollimine…"
       },
       "catalog": {
         "requestsGroup": "Sinu kataloogitaotlused",
@@ -6434,7 +6545,9 @@
         "game": "Kõik modipakid peavad kasutama sama Minecrafti versiooni ja sama modilaadurit.",
         "loader": "Vali modilaadur: Fabric, Quilt, Forge või NeoForge.",
         "banned": "Saad keelata kuni 50 kataloogis olevat modi.",
-        "server": "Midagi läks valesti. Proovi uuesti."
+        "server": "Midagi läks valesti. Proovi uuesti.",
+        "webhook": "Sisestage kehtiv Discordi veebihaagi link (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord ei võtnud testsõnumit vastu. Kontrollige, et veebihaaki pole kustutatud."
       },
       "add": {
         "title": "Lisa server",
@@ -6739,7 +6852,23 @@
           "joinArgs": "Käivitussuvandid",
           "copy": "Kopeeri: {what}",
           "copied": "Kopeeritud"
-        }
+        },
+        "month": "Mängijaid 30 päeva jooksul",
+        "monthRange": "30 päeva: {min, number} kuni {max, number}",
+        "monthEmpty": "Viimase 30 päeva jooksul polnud mängijaid",
+        "periodWeek": "7 päeva",
+        "periodMonth": "30 päeva",
+        "downSince": "Ei vasta alates {since}",
+        "alertsTitle": "Katkestuste teated (Discord)",
+        "alertsHint": "Kleebi siia Discordi kanali veebikonks, et saada teade, kui server ei vasta kahele järjestikusele igatunnisele kontrollile ja kui see taas tööle hakkab.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "Salvesta veebikonks",
+        "alertsTest": "Saada test",
+        "alertsRemove": "Eemalda veebikonks",
+        "alertsSaved": "Veebikonks salvestatud.",
+        "alertsTested": "Testsõnum saadetud Discordi.",
+        "alertsRemoved": "Veebikonks eemaldatud.",
+        "alertsActive": "Ühendatud: {masked}"
       },
       "build": {
         "title": "Serveri modipakk",
@@ -7320,6 +7449,34 @@
         "listSwitch": "Sõbraloend",
         "acceptSwitch": "Võta sõbrakutseid vastu",
         "sameList": "See on sama loend mis Minecrafti versioonis 26.2 ja uuemates. Sõbrad ei näe sind võrgus pelgalt sellepärast, et käivitaja on avatud."
+      },
+      "emotes": {
+        "open": "Emojid ja kleepsud",
+        "stickersTab": "Fenek",
+        "emojiTab": "Emojid",
+        "recent": "Hiljutised",
+        "addReaction": "Lisa reaktsioon",
+        "quickReactions": "Kiirreaktsioonid",
+        "moreReactions": "Veel reaktsioone",
+        "stickerPreview": "Kleeps"
+      },
+      "actions": {
+        "muteRoom": "Lülita teavitused välja",
+        "unmuteRoom": "Lülita teavitused sisse",
+        "mutePrompt": "Vaigista vestluse heli ja teavitused:",
+        "mute1h": "1 tund",
+        "mute8h": "8 tundi",
+        "muteForever": "Alatiseks",
+        "roomMuted": "Teavitused on välja lülitatud",
+        "reply": "Vasta",
+        "replyingTo": "Vastus kasutajale {nick}",
+        "replyDeleted": "Sõnum on kustutatud",
+        "edit": "Muuda",
+        "editing": "Sõnumi muutmine",
+        "edited": "muudetud",
+        "save": "Salvesta",
+        "delete": "Kustuta",
+        "confirmDelete": "Kas kustutada see sõnum kõigi jaoks?"
       }
     },
     "voice": {
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "macOS palub sul anda käivitajale loa hõlbustussätetes (Accessibility). Ilma selleta töötab klahv ainult käivitaja aknas.",
         "pushKeyNone": "Vali klahv. Seni ei lülitu mikrofon sisse.",
         "keyWindowOnly": "Süsteem ei luba käivitajal teistes akendes klahvivajutusi tuvastada, seega töötab klahv ainult siin. macOS-is anna käivitajale luba: System Settings → Privacy & Security → Accessibility.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "Helitugevuse automaatühtlustus",
+        "autoGainHint": "Tõstab sujuvalt vaikse mikrofoni helitugevust ja summutab järske karjeid.",
+        "hotkeys": "Kiirklahvid",
+        "muteKey": "Lülita mikrofon välja",
+        "deafenKey": "Lülita heli välja",
+        "keyClear": "Eemalda",
+        "hotkeysHint": "Vajutage kõne ajal lülitamiseks, ka mängus. Klahvivajutus jõuab ka mänguni."
       },
       "keys": {
         "left": "{key} (vasak)",
@@ -8425,7 +8589,8 @@
           "world": "Maailm",
           "mod": "Mod",
           "resourcePack": "Ressursipakk",
-          "skin": "Välimus"
+          "skin": "Välimus",
+          "shaderPack": "Shader’ite pakk"
         },
         "installPack": "Ava modipakk kataloogis",
         "packNotInCatalog": "Seda modipakki pole kataloogis. Käivitaja paigaldab modipakke ainult kataloogist.",
@@ -8442,7 +8607,39 @@
         "notOpened": "Käivitaja ei saa seda tüüpi faili avada.",
         "noSpace": "Telefonis pole selle faili jaoks piisavalt ruumi.",
         "tooLarge": "Fail on käivitaja jaoks liiga suur.",
-        "unreadable": "Faili lugemine ebaõnnestus."
+        "unreadable": "Faili lugemine ebaõnnestus.",
+        "addShaderPack": "Lisa shader’ite pakk"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "Mängu kaust",
+          "mods": "Modide kaust",
+          "saves": "Maailmade kaust",
+          "resourcepacks": "Ressursipakkide kaust",
+          "shaderpacks": "Shader’ite kaust",
+          "logs": "Logide kaust",
+          "screenshots": "Kuvatõmmiste kaust",
+          "config": "Seadete kaust",
+          "crashReports": "Krahhiaruannete kaust"
+        },
+        "intro": "Telefoni püsivara ei lubanud süsteemi failihaldurit otse avada. Saate selle kausta ise avada rakenduses Failid või ZArchiver — käivitaja on juba Androidi süsteemse salvestusruumiga ühendatud.",
+        "pathLabel": "Asukoht failihalduris",
+        "filesApp": "Failid",
+        "appName": "Fenek Launcher",
+        "step1": "Avage rakendus Failid (või ZArchiver).",
+        "step2": "Valige külgmenüüst Fenek Launcher.",
+        "step3Root": "Avage kaust {target}.",
+        "step3Sub": "Avage kaust {target} → {subpath}.",
+        "addMod": "Lisa telefonist .jar-fail",
+        "addingMod": "Lisamine…",
+        "pickModTitle": "Valige mod (.jar)",
+        "modAdded": "Lisatud nimega {name}.",
+        "retry": "Proovi uuesti",
+        "retryFull": "Proovi uuesti avada",
+        "retrying": "Avamine…",
+        "copyPath": "Kopeeri asukoht",
+        "copied": "Kopeeritud",
+        "close": "Sulge"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "Käivitaja konsool",
         "filterZip": "ZIP-arhiiv",
         "filterModrinthPack": "Modrinthi modipakk",
-        "filterCurseforgePack": "CurseForge’i modipakk"
+        "filterCurseforgePack": "CurseForge’i modipakk",
+        "filterImportArchive": "Modipakid ja ZIP-arhiivid"
       },
       "phoneEditor": {
         "done": "Valmis",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "Vana andmekausta kustutamine",
     "Couldn’t save details of an interrupted operation.": "Katkestatud toimingu üksikasju ei õnnestunud salvestada.",
     "Couldn’t download {what} (HTTP {status}).": "{what} allalaadimine ebaõnnestus (HTTP {status}).",
-    "Drag in just one folder or one zip.": "Lohista siia üks kaust või üks zip-fail.",
     "The map stopped drawing.": "Kaardi joonistamine peatus.",
     "Duplicating stopped.": "Koopia loomine peatati.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Iga JVM-i parameeter peab algama märgiga „-”, väärtus tuleb kirjutada märgi „=” järele: {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "Üleantavate failide loend ei vasta toa lubatule.",
     "The world handoff size does not match its files.": "Maailma üleandmise maht ei vasta selle failide kogumahule.",
     "The world handoff was cancelled.": "Maailma üleandmine tühistati.",
-    "This world handoff uses an unsupported format.": "Selle maailma üleandmiseks kasutatakse toetamata vormingut."
+    "This world handoff uses an unsupported format.": "Selle maailma üleandmiseks kasutatakse toetamata vormingut.",
+    "This file isn’t a Minecraft mod (.jar).": "See fail ei ole Minecrafti mod (.jar).",
+    "Drag in just one folder, zip or .mrpack.": "Lohistage siia ainult üks kaust, zip- või .mrpack-fail.",
+    "Too many files selected.": "Valitud on liiga palju faile."
   }
 }

@@ -516,6 +516,41 @@ input[type='range'] {
   outline-offset: 1px;
 }
 
+.levelRow {
+  flex-wrap: nowrap;
+}
+
+.level {
+  flex: 1;
+  min-inline-size: 3rem;
+  accent-color: var(--color-accent);
+}
+
+/* The glow's levels, 1 to 15: the night's dark up to the day's haze. */
+.levels {
+  display: grid;
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.levelButton {
+  block-size: 1.25rem;
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 3px;
+  background: color-mix(
+    in srgb,
+    var(--color-stage-day-haze) var(--level),
+    var(--color-stage-night-sky)
+  );
+  cursor: pointer;
+}
+
+.levelButton[aria-pressed='true'] {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
 .setRow {
   display: grid;
   grid-template-columns: 4.5rem 1fr;

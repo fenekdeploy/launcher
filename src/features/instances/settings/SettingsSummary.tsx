@@ -9,6 +9,7 @@ import { numberLocale, strings } from '../../../lib/strings';
 import type { IconLook } from '../icons/installIcon';
 import { gameLabel } from '../loaderLabel';
 import { onPhone } from '../onPhone';
+import { effectivePhoneRenderer, phoneRendererLabel, phoneRendererOffered } from '../phoneRenderer';
 import { heapLabel } from './heapLabel';
 import styles from './InstanceSettings.module.css';
 import type { SettingsDraft, changedValues } from './useSettingsDraft';
@@ -180,6 +181,19 @@ export function SettingsSummary({
           hint={draft.javaMode === 'custom' ? t.javaOwn : t.javaFrom}
           changed={changed.java || changed.jvmArguments}
         />
+        {phoneRendererOffered(instance) &&
+          (changed.phoneRenderer || draft.phoneRenderer !== 'auto') && (
+            <Fact
+              icon="grid"
+              title={phoneRendererLabel(draft.phoneRenderer)}
+              hint={
+                changed.phoneRenderer
+                  ? t.was({ value: phoneRendererLabel(effectivePhoneRenderer(instance)) })
+                  : td.phoneRenderer
+              }
+              changed={changed.phoneRenderer}
+            />
+          )}
       </ul>
       {warnings !== null && (
         <Notice tone="warning">

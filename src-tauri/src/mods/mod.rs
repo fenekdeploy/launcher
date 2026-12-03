@@ -698,6 +698,22 @@ pub struct Version {
     /// suppressed by the catalog once a real phone check passes.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub phone_risks: Vec<&'static str>,
+    /// Exact native library targets carried by the main file (`windows-x64`, `macos-arm64`, ...).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub native_targets: Vec<&'static str>,
+    /// Manual per-OS incompatibility tags set in the catalog (`macos-arm64`, `android`, ...).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub incompatible_os: Vec<String>,
+    /// Compatibility with this machine (`ok`, `pc_only`, `likely_incompatible`, `os_incompatible`).
+    #[serde(skip_serializing_if = "is_compat_ok")]
+    pub native_compat: &'static str,
+    /// Platforms the mod carries natives for when `native_compat` flags a mismatch.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub native_platforms: Vec<&'static str>,
+}
+
+fn is_compat_ok(compat: &&str) -> bool {
+    *compat == "ok" || compat.is_empty()
 }
 
 /// The catalog's `pcOnly`: known words only, at most one each, and none at all when
@@ -729,6 +745,77 @@ fn phone_risks(value: &Value) -> Vec<&'static str> {
             .filter_map(Value::as_str),
     )
     .words()
+}
+
+/// Parses exact native targets and manual per-OS overrides from catalog version JSON,
+/// and evaluates compatibility against `host` using `mod_meta` as the single source of truth.
+fn native_info(
+    value: &Value,
+    host: mod_meta::HostTarget,
+) -> (
+    Vec<&'static str>,
+    Vec<String>,
+    &'static str,
+    Vec<&'static str>,
+) {
+    let raw_targets = value["nativeTargets"]
+        .as_array()
+        .filter(|arr| !arr.is_empty())
+        .or_else(|| {
+            value["files"]
+                .as_array()
+                .and_then(|files| {
+                    files
+                        .iter()
+                        .find(|f| f["primary"].as_bool() == Some(true))
+                        .or_else(|| files.first())
+                })
+                .and_then(|f| f["natives"].as_array())
+                .filter(|arr| !arr.is_empty())
+        })
+        .or_else(|| value["pcOnly"].as_array().filter(|arr| !arr.is_empty()));
+    let natives = mod_meta::Natives::from_words(
+        raw_targets
+            .into_iter()
+            .flatten()
+            .take(16)
+            .filter_map(Value::as_str),
+    );
+    let mut incompatible_os: Vec<String> = value["incompatibleOs"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .take(16)
+        .filter_map(Value::as_str)
+        .filter(|tag| mod_meta::OVERRIDE_TARGETS.contains(tag))
+        .map(str::to_owned)
+        .collect();
+    incompatible_os.sort();
+    incompatible_os.dedup();
+
+    let override_refs: Vec<&str> = incompatible_os.iter().map(String::as_str).collect();
+    let override_hit = override_refs.iter().any(|tag| host.matches_override(tag));
+    let (native_compat, native_platforms) =
+        match natives.compatibility_with_overrides(host, &override_refs) {
+            mod_meta::NativeCompat::Compatible => ("ok", Vec::new()),
+            mod_meta::NativeCompat::Incompatible { platforms, strong } => {
+                if !strong {
+                    ("ok", Vec::new())
+                } else if override_hit && (platforms.is_empty() || natives.supports(host)) {
+                    ("os_incompatible", Vec::new())
+                } else if host.is_android() {
+                    ("pc_only", platforms)
+                } else {
+                    ("likely_incompatible", platforms)
+                }
+            }
+        };
+    (
+        natives.words(),
+        incompatible_os,
+        native_compat,
+        native_platforms,
+    )
 }
 
 /// This version started over a loader and went into a world on the lab's phones.
@@ -843,6 +930,8 @@ impl Version {
             .as_str()
             .filter(|i| our_id(i))?
             .to_owned();
+        let (native_targets, incompatible_os, native_compat, native_platforms) =
+            native_info(value, mod_meta::HostTarget::current());
         Some(Self {
             id,
             project_id,
@@ -947,6 +1036,10 @@ impl Version {
                 .collect(),
             pc_only: pc_only(&value["pcOnly"]),
             phone_risks: phone_risks(&value["phoneRisks"]),
+            native_targets,
+            incompatible_os,
+            native_compat,
+            native_platforms,
         })
     }
 
@@ -1523,7 +1616,62 @@ pub trait Catalog: Send + Sync {
     ) -> impl Future<Output = LauncherResult<Vec<String>>> + Send {
         async { Ok(Vec::new()) }
     }
+    /// Batch update check (`POST /v1/updates`). Returns `Ok(None)` when the
+    /// catalog does not implement the endpoint yet, letting the caller fall
+    /// back to per-project `versions()`.
+    fn batch_updates(
+        &self,
+        _game: &str,
+        _loaders: &[&str],
+        _items: &[BatchUpdateAsk],
+    ) -> impl Future<Output = LauncherResult<Option<Vec<BatchUpdateHit>>>> + Send {
+        async { Ok(None) }
+    }
 }
+
+/// One installed item in a batch update check (`POST /v1/updates`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BatchUpdateAsk {
+    pub project_id: String,
+    pub kind: String,
+    pub version_id: String,
+}
+
+/// A newer fitting version returned by `POST /v1/updates`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BatchUpdateHit {
+    pub project_id: String,
+    pub kind: String,
+    pub version_id: String,
+    pub number: String,
+    pub published: i64,
+}
+
+impl BatchUpdateHit {
+    fn from(value: &Value) -> Option<Self> {
+        let project_id = value["project"].as_str().filter(|i| our_id(i))?.to_owned();
+        let kind = match value["kind"].as_str()? {
+            k @ ("mod" | "resourcepack" | "shader" | "datapack") => k.to_owned(),
+            _ => return None,
+        };
+        let version_id = value["versionId"]
+            .as_str()
+            .filter(|i| our_id(i))?
+            .to_owned();
+        let number = line(value["number"].as_str()?, 64);
+        let published = value["published"].as_i64()?;
+        Some(Self {
+            project_id,
+            kind,
+            version_id,
+            number,
+            published,
+        })
+    }
+}
+
+/// Items sent per `POST /v1/updates` call (~18 KiB JSON, below 32 KiB).
+const BATCH_UPDATES_CHUNK: usize = 150;
 
 /// The catalog's API.
 pub struct Client {
@@ -2298,6 +2446,74 @@ impl Catalog for Client {
             .flatten()
             .filter_map(|f| Found::from(f, &hashes))
             .collect())
+    }
+
+    async fn batch_updates(
+        &self,
+        game: &str,
+        loaders: &[&str],
+        items: &[BatchUpdateAsk],
+    ) -> LauncherResult<Option<Vec<BatchUpdateHit>>> {
+        if items.is_empty() {
+            return Ok(Some(Vec::new()));
+        }
+        if !game_version(game) || game.len() > 32 || game.contains(' ') {
+            return Ok(None);
+        }
+        let loaders: Vec<&str> = loaders
+            .iter()
+            .copied()
+            .filter(|l| loader(l))
+            .take(4)
+            .collect();
+        let mut hits = Vec::new();
+        for chunk in items.chunks(BATCH_UPDATES_CHUNK) {
+            let body: Vec<Value> = chunk
+                .iter()
+                .filter(|i| {
+                    our_id(&i.project_id)
+                        && our_id(&i.version_id)
+                        && matches!(
+                            i.kind.as_str(),
+                            "mod" | "resourcepack" | "shader" | "datapack"
+                        )
+                })
+                .map(|i| {
+                    json!({
+                        "project": i.project_id,
+                        "kind": i.kind,
+                        "version": i.version_id,
+                    })
+                })
+                .collect();
+            if body.is_empty() {
+                continue;
+            }
+            let (status, value) = Self::answer(
+                self.http.post(Self::url("/v1/updates")).json(&json!({
+                    "game": game,
+                    "loaders": loaders,
+                    "items": body,
+                })),
+                MAX_ANSWER_BYTES,
+            )
+            .await?;
+            if status == 404 || status == 405 {
+                return Ok(None);
+            }
+            if !(200..300).contains(&status) {
+                return Err(problem_of(status, &value));
+            }
+            let Some(list) = value["updates"].as_array() else {
+                return Err(server());
+            };
+            for item in list.iter().take(chunk.len()) {
+                if let Some(hit) = BatchUpdateHit::from(item) {
+                    hits.push(hit);
+                }
+            }
+        }
+        Ok(Some(hits))
     }
 
     async fn find(

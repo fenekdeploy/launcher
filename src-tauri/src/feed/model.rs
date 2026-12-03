@@ -1452,10 +1452,12 @@ pub const MAX_STATUS_BYTES: usize = 4 * 1024;
 const MAX_OUTAGES: usize = 16;
 
 /// The services feed.lapi.sh watches, by the ids it sends.
-pub const STATUS_SERVICES: [&str; 7] = [
+pub const STATUS_SERVICES: [&str; 9] = [
     "microsoft",
     "sessions",
     "files",
+    "oauth",
+    "updates",
     "friends",
     "worlds",
     "mods",

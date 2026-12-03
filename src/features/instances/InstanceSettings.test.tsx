@@ -610,4 +610,41 @@ describe('InstanceSettings shared values', () => {
       vi.restoreAllMocks();
     }
   });
+
+  it('lets experienced users pick a built-in Android OpenGL renderer and warns on legacy mismatch', async () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 15)');
+    try {
+      const calls = backend((cmd) =>
+        cmd === 'update_instance_settings' ? instanceFixture() : null,
+      );
+      render(
+        <InstanceSettings
+          instance={instanceFixture({
+            versionId: '1.12.2',
+            javaMajor: 8,
+            phoneRenderer: 'auto',
+            zink: false,
+          })}
+          memory={memory}
+          queued={false}
+          headingRef={createRef<HTMLHeadingElement>()}
+          onBack={vi.fn()}
+        />,
+      );
+      // Open "For the experienced"
+      fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+      expect(screen.getByRole('radio', { name: 'Auto' })).toBeChecked();
+      fireEvent.click(screen.getByRole('radio', { name: 'MobileGlues' }));
+      expect(screen.getByText(/MobileGlues lacks OpenGL 2\.1/)).toBeVisible();
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      await waitFor(() => {
+        expect(sent(calls, 'update_instance_settings').at(-1)).toMatchObject({
+          phoneRenderer: 'mobileglues',
+          zink: false,
+        });
+      });
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
 });

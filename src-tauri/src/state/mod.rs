@@ -1831,9 +1831,26 @@ impl AppState {
                         updated.sandbox.offline = offline;
                     }
                 }
-                // Only on a phone (stage 8); the launch checks whether it is offered.
-                if let Some(on) = payload.zink.filter(|_| crate::smooth::PHONE) {
-                    updated.zink = on;
+                // Only on a phone (stage 8 + built-in OpenGL renderer selector):
+                // `phone_renderer` is canonical and keeps legacy `zink` synchronized.
+                if crate::smooth::PHONE {
+                    if let Some(choice) = payload.phone_renderer {
+                        updated.set_phone_renderer(choice);
+                    } else if let Some(on) = payload.zink {
+                        if on {
+                            updated.set_phone_renderer(
+                                crate::launch::phone::PhoneRendererChoice::Zink,
+                            );
+                        } else if updated.effective_phone_renderer()
+                            == crate::launch::phone::PhoneRendererChoice::Zink
+                        {
+                            updated.set_phone_renderer(
+                                crate::launch::phone::PhoneRendererChoice::Auto,
+                            );
+                        } else {
+                            updated.zink = false;
+                        }
+                    }
                 }
                 // Only on a Mac; the player's choice wins over Smooth play's.
                 if let Some(on) = payload.retina.filter(|_| crate::retina::offered()) {
@@ -3073,18 +3090,23 @@ fn apply_voice_patch(
             Some(_) => Err(LauncherError::invalid_input("This is not a sound device.")),
         }
     };
-    let input = device(patch.input)?;
-    let output = device(patch.output)?;
-    let push_key = match patch.push_key {
-        None => None,
-        Some(name) if name.is_empty() => Some(None),
-        Some(name) if crate::voice::key::PushKey::parse(&name).is_some() => Some(Some(name)),
-        Some(_) => {
-            return Err(LauncherError::invalid_input(
+    let key = |value: Option<String>| -> LauncherResult<Option<Option<String>>> {
+        match value {
+            None => Ok(None),
+            Some(name) if name.is_empty() => Ok(Some(None)),
+            Some(name) if crate::voice::key::PushKey::parse(&name).is_some() => {
+                Ok(Some(Some(name)))
+            }
+            Some(_) => Err(LauncherError::invalid_input(
                 "This key can’t be read on this system.",
-            ));
+            )),
         }
     };
+    let input = device(patch.input)?;
+    let output = device(patch.output)?;
+    let push_key = key(patch.push_key)?;
+    let mute_key = key(patch.mute_key)?;
+    let deafen_key = key(patch.deafen_key)?;
     if patch
         .threshold_db
         .is_some_and(|db| !VoiceSettings::THRESHOLD_DB.contains(&db))
@@ -3110,6 +3132,9 @@ fn apply_voice_patch(
     if let Some(on) = patch.noise_suppression {
         voice.noise_suppression = on;
     }
+    if let Some(on) = patch.auto_gain {
+        voice.auto_gain = on;
+    }
     if let Some(volume) = patch.input_volume {
         voice.input_volume = volume;
     }
@@ -3121,6 +3146,12 @@ fn apply_voice_patch(
     }
     if let Some(key) = push_key {
         voice.push_key = key;
+    }
+    if let Some(key) = mute_key {
+        voice.mute_key = key;
+    }
+    if let Some(key) = deafen_key {
+        voice.deafen_key = key;
     }
     Ok(())
 }
@@ -3450,6 +3481,7 @@ fn new_instance(
         phone_resolution: data.settings.default_phone_resolution,
         frames_resolution: None,
         zink: false,
+        phone_renderer: Default::default(),
         retina_off: false,
         launcher_skins: true,
         own_game_settings: false,

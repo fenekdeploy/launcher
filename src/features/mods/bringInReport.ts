@@ -13,6 +13,7 @@ export const LAUNCHER_NAMES: Record<Exclude<ModsImportCheck['from'], null>, stri
   gdlauncher: 'GDLauncher',
   curseforge: 'CurseForge',
   modrinth: 'Modrinth App',
+  mrpack: 'Modrinth',
   hmcl: 'HMCL',
   pcl: 'PCL',
   lunar: 'Lunar Client',

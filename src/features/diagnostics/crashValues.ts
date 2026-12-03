@@ -34,6 +34,8 @@ const KEYS = [
   'position',
   'seconds',
   'exitCode',
+  'have',
+  'need',
 ] as const;
 
 /** Details formatted as numbers (MiB amounts and counts). */

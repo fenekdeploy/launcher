@@ -592,7 +592,59 @@ fn missing_lwjgl_native() {
         "java.lang.UnsatisfiedLinkError: Failed to locate library: liblwjgl.so",
     );
     assert_eq!(d.kind, CrashKind::MissingNativeLibrary);
+    assert_eq!(detail(&d, "library"), "liblwjgl.so");
     assert_eq!(d.actions, vec![CrashAction::Repair]);
+
+    let specific = run(
+        1,
+        "java.lang.UnsatisfiedLinkError: Failed to locate library: /data/app/~~abc==/to.fenek.launcher-xyz==/lib/arm64/liblwjgl_nfd.so",
+    );
+    assert_eq!(specific.kind, CrashKind::MissingNativeLibrary);
+    assert_eq!(detail(&specific, "library"), "liblwjgl_nfd.so");
+    assert!(!specific.ours);
+}
+
+#[test]
+fn android_startup_lwjgl_probes_do_not_hide_real_vulkan_opengl_crash() {
+    let out = output(
+        "java.lang.UnsatisfiedLinkError: no pojavexec in java.library.path: /data/app/~~abc==/to.fenek.launcher-xyz==/lib/arm64\n\
+         \tat java.base/java.lang.System.loadLibrary(System.java:1686)\n\
+         java.lang.UnsatisfiedLinkError: 'long org.lwjgl.vulkan.VK.getVulkanDriverHandle()'\n\
+         \tat knot//org.lwjgl.vulkan.VK.getVulkanDriverHandle(Native Method)\n\
+         Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.UnsatisfiedLinkError: /data/data/to.fenek.launcher/files/game-home/.cache/JNA/temp/jna12345.tmp: dlopen failed: library \"libc.so.6\" not found\n",
+    );
+    let rep = "---- Minecraft Crash Report ----\n\
+        Description: Initializing game\n\n\
+        java.lang.ExceptionInInitializerError\n\
+        \tat knot//net.irisshaders.iris.Iris.duringRenderSystemInit(Iris.java:155)\n\
+        Caused by: java.lang.IllegalStateException: No GLCapabilities instance set for the current thread.\n\
+        \tat knot//org.lwjgl.opengl.GL.checkCapabilities(GL.java:288)\n\
+        -- System Details --\n\
+        \tGraphics Backend: Vulkan\n";
+    let d = diagnose(&CrashInput {
+        crash_report: Some(RunFile {
+            name: "crash-test.txt",
+            text: rep,
+        }),
+        ..input(failed(255), &out)
+    })
+    .expect("diagnosis");
+    assert_eq!(d.kind, CrashKind::OpenglUnsupported);
+    assert_eq!(detail(&d, "api"), "opengl");
+    assert_eq!(detail(&d, "backend"), "vulkan");
+    assert!(!d.ours);
+}
+
+#[test]
+fn android_native_library_dir_path_is_not_tagged_as_ours() {
+    let d = run(
+        1,
+        "Caused by: java.lang.UnsatisfiedLinkError: /data/app/~~abc==/to.fenek.launcher-xyz==/lib/arm64/liblwjgl_shaderc.so: dlopen failed: library \"libshaderc.so\" not found\n\
+         \tat org.lwjgl.system.Library.loadNative(Library.java:100)",
+    );
+    assert_eq!(d.kind, CrashKind::MissingNativeLibrary);
+    assert_eq!(detail(&d, "library"), "libshaderc.so");
+    assert!(!d.ours, "nativeLibraryDir path must not count as our code");
 }
 
 // ------------------------------------------------------------- system ----
@@ -1587,4 +1639,80 @@ fn the_console_names_the_cause_mods_and_report() {
         "{line}"
     );
     assert!(line.len() <= "Crash: ticking_entity; shown by: ".len() + 300);
+}
+
+#[test]
+fn cross_platform_mod_native_unsatisfied_link_errors_are_diagnosed() {
+    let fail = ExitInfo {
+        code: Some(1),
+        signal: None,
+    };
+    // 1. Android 16 KB page alignment failure (both Bionic message shapes).
+    let align_log = output(
+        "java.lang.UnsatisfiedLinkError: dlopen failed: \"/data/user/0/app/files/.physics/libphysx.so\" is not 16 KB aligned\n",
+    );
+    let align_alt = output(
+        "java.lang.UnsatisfiedLinkError: /data/user/0/app/files/.physics/libphysx.so: dlopen failed: LOAD segment not aligned to 16 KB boundary\n",
+    );
+    for sample in [&align_log, &align_alt] {
+        let d = diagnose(&input(fail, sample)).expect("android_align");
+        assert_eq!(d.kind, CrashKind::ModFailedToLoad);
+        assert_eq!(
+            d.details.get("area").map(String::as_str),
+            Some("android_align")
+        );
+        assert_eq!(
+            d.details.get("module").map(String::as_str),
+            Some("libphysx.so")
+        );
+        assert_eq!(d.details.get("modId").map(String::as_str), Some("physics"));
+        assert_eq!(d.actions, vec![CrashAction::OpenMods]);
+    }
+
+    // 2. macOS Apple Silicon trying to load an Intel-only `.dylib`.
+    let mac_log = output(
+        "java.lang.UnsatisfiedLinkError: /Users/player/Library/Application Support/fenek/instances/modpack/.physx/libphysx_osx.dylib: dlopen(/Users/player/.../libphysx_osx.dylib, 0x0001): tried: '/Users/player/.../libphysx_osx.dylib' (mach-o file, but is an incompatible architecture (have 'x86_64', need 'arm64'))\n",
+    );
+    let d = diagnose(&input(fail, &mac_log)).expect("macos_arch");
+    assert_eq!(d.kind, CrashKind::ModFailedToLoad);
+    assert_eq!(
+        d.details.get("area").map(String::as_str),
+        Some("macos_arch")
+    );
+    assert_eq!(
+        d.details.get("module").map(String::as_str),
+        Some("libphysx_osx.dylib")
+    );
+    assert_eq!(d.details.get("have").map(String::as_str), Some("x86_64"));
+    assert_eq!(d.details.get("need").map(String::as_str), Some("arm64"));
+    assert_eq!(d.details.get("modId").map(String::as_str), Some("physx"));
+    assert_eq!(d.actions, vec![CrashAction::OpenMods]);
+
+    // 3. Windows ARM64 / wrong bitness mod `.dll`.
+    let win_log = output(
+        "java.lang.UnsatisfiedLinkError: C:\\Users\\player\\AppData\\Roaming\\fenek\\.voicechat\\opus_win.dll: %1 is not a valid Win32 application\n",
+    );
+    let d = diagnose(&input(fail, &win_log)).expect("platform_native win");
+    assert_eq!(d.kind, CrashKind::ModFailedToLoad);
+    assert_eq!(
+        d.details.get("area").map(String::as_str),
+        Some("platform_native")
+    );
+    assert_eq!(
+        d.details.get("module").map(String::as_str),
+        Some("opus_win.dll")
+    );
+    assert_eq!(
+        d.details.get("modId").map(String::as_str),
+        Some("voicechat")
+    );
+    assert_eq!(d.actions, vec![CrashAction::OpenMods]);
+
+    // 4. LWJGL native failure MUST still diagnose as MissingNativeLibrary (Repair), not a mod.
+    let lwjgl_log = output(
+        "java.lang.UnsatisfiedLinkError: /Users/player/natives/liblwjgl.dylib: dlopen(...): (mach-o file, but is an incompatible architecture (have 'x86_64', need 'arm64'))\n",
+    );
+    let d = diagnose(&input(fail, &lwjgl_log)).expect("lwjgl falls through");
+    assert_eq!(d.kind, CrashKind::MissingNativeLibrary);
+    assert_eq!(d.actions, vec![CrashAction::Repair]);
 }

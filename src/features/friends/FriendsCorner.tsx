@@ -37,7 +37,7 @@ import { matches } from './search';
 import { OnlineFaces, QuietFriends, Search } from './Side';
 import { playChime, unlockSoundOnFirstInput } from './sound';
 import { Spinner } from './Spinner';
-import { problemText, roomTitle, sanctionText, useFriends } from './useFriends';
+import { isRoomMuted, problemText, roomTitle, sanctionText, useFriends } from './useFriends';
 import { FirstFriend, GhostRows, MyNick, SignedOut } from './Welcome';
 import { IncomingCall, RailCall } from '../voice/CallParts';
 import { usePushToTalk } from '../voice/pushKey';
@@ -423,10 +423,11 @@ function VoiceCorner({
  */
 function useChime(view: FriendsView | null, settings: SettingsView, openRoom: string | null) {
   const me = view?.me?.id ?? null;
-  const latest = useRef({ me, settings, openRoom });
+  const rooms = view?.rooms;
+  const latest = useRef({ me, rooms, settings, openRoom });
   useEffect(() => {
-    latest.current = { me, settings, openRoom };
-  }, [me, settings, openRoom]);
+    latest.current = { me, rooms, settings, openRoom };
+  }, [me, rooms, settings, openRoom]);
   const requests = useRef<Set<string> | null>(null);
 
   useEffect(() => unlockSoundOnFirstInput(), []);
@@ -439,8 +440,10 @@ function useChime(view: FriendsView | null, settings: SettingsView, openRoom: st
   useEffect(
     () =>
       onFriendsMessage((message) => {
-        const { me, openRoom } = latest.current;
+        const { me, rooms, openRoom } = latest.current;
         if (message.sender === me) return;
+        const target = rooms?.find((r) => r.id === message.room);
+        if (target !== undefined && isRoomMuted(target)) return;
         if (message.room === openRoom && document.hasFocus()) return;
         if (wanted()) playChime();
       }),

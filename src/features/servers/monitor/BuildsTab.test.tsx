@@ -77,6 +77,7 @@ function server(overrides: Partial<MyServer> = {}): MyServer {
     online: 4,
     max: 20,
     licensed: false,
+    downSince: null,
     changes: [],
     history: [],
     people: [{ account: 'acc-1', role: 'owner', since: 1_800_000_000, me: true }],
@@ -90,6 +91,7 @@ function server(overrides: Partial<MyServer> = {}): MyServer {
     builds: [],
     join: { now: true, check: true, banned: [] },
     serverMods: null,
+    alerts: { enabled: false, masked: null },
     ...overrides,
   };
 }

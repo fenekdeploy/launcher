@@ -851,7 +851,7 @@ impl Saved {
     }
 
     /// The counts of each day into batches of at most 50 ads.
-    fn seal(&mut self, now: DateTime<Utc>, ui: &str) {
+    fn seal(&mut self, now: DateTime<Utc>, ui: &str, os: &str) {
         for (day, counts) in &mut self.days {
             let ads: Vec<Value> = std::mem::take(&mut counts.open)
                 .into_iter()
@@ -891,10 +891,18 @@ impl Saved {
                     .push(Waiting::new(day, Some(json!({ "ui": ui, "usage": open }))));
             }
         }
+        self.seal_newcomer(now, ui, os);
+        self.sealed = Some(now);
+    }
+
+    /// A newcomer's steps into their own batch as soon as any are reached,
+    /// without waiting an hour: a launcher sends at most five steps ever, and on
+    /// a phone the system may end the process without running `RunEvent::Exit`.
+    fn seal_newcomer(&mut self, now: DateTime<Utc>, ui: &str, os: &str) {
         let steps = std::mem::take(&mut self.steps_open);
         let today = now.date_naive();
         if !steps.is_empty() && usage::newcomer(self.cohort.as_deref(), today) {
-            let mut newcomer = json!({ "cohort": self.cohort, "steps": steps });
+            let mut newcomer = json!({ "cohort": self.cohort, "steps": steps, "os": os });
             if let Some(link) = self
                 .link
                 .as_deref()
@@ -907,12 +915,11 @@ impl Saved {
                 Some(json!({ "ui": ui, "newcomer": newcomer })),
             ));
         }
-        self.sealed = Some(now);
     }
 
     /// Today's ping, the counts of the past hour (`seal` at once), and
     /// nothing the service no longer takes.
-    fn tidy(&mut self, now: DateTime<Utc>, ui: &str, seal: bool) {
+    fn tidy(&mut self, now: DateTime<Utc>, ui: &str, os: &str, seal: bool) {
         let today = now.date_naive();
         let today_text = day_text(today);
         // The service takes pings of yesterday, today and tomorrow (clocks
@@ -930,7 +937,9 @@ impl Saved {
                 .sealed
                 .is_none_or(|at| at > now || (now - at).num_seconds() >= SEAL_EVERY_SECS);
         if due {
-            self.seal(now, ui);
+            self.seal(now, ui, os);
+        } else if !self.steps_open.is_empty() {
+            self.seal_newcomer(now, ui, os);
         }
         self.batches.retain(|b| {
             parse_day(&b.day).is_some_and(|d| (-1..=KEEP_DAYS).contains(&(today - d).num_days()))
@@ -2484,12 +2493,13 @@ impl Stats {
             return;
         };
         let (now, ui) = ((self.clock)(), ui_language(state));
+        let os = system::os(std::env::consts::OS);
         let merge = self.merge(state);
         let link = state.settings().link_code;
         self.edit(&root, |saved| {
             merge(saved, now.date_naive());
             saved.link = link;
-            saved.tidy(now, &ui, true);
+            saved.tidy(now, &ui, os, true);
             (true, ())
         });
     }
@@ -2578,13 +2588,14 @@ impl Stats {
             return;
         };
         let (now, ui) = ((self.clock)(), ui_language(state));
+        let os = system::os(std::env::consts::OS);
         let merge = self.merge(state);
         // The newcomer's steps are sealed here too: with the site's link, as at exit.
         let link = state.settings().link_code;
         let queue: Vec<(Kind, String)> = self.edit(&root, |saved| {
             merge(saved, now.date_naive());
             saved.link = link;
-            saved.tidy(now, &ui, false);
+            saved.tidy(now, &ui, os, false);
             let queue = saved
                 .pings
                 .iter()

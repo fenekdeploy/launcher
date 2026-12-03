@@ -12,6 +12,7 @@ import type {
   AppSnapshot,
   GameFolder,
   InstanceSummary,
+  ModsRestorePoint,
   QueuedOperation,
   RunSummary,
 } from '../../lib/contracts';
@@ -117,6 +118,9 @@ export function InstanceDetails({
   const { data, shots } = useInstanceData(instance);
   // "Put back as it was" for a week after a change of the mods.
   const point = useRestorePoint(instance.id, `${lastRun?.runId ?? ''}/${mine?.operationId ?? ''}`);
+  // The point just put back stays in sight with what was done, though it is gone.
+  const [undone, setUndone] = useState<{ id: string; point: ModsRestorePoint } | null>(null);
+  const shownPoint = point ?? (undone?.id === instance.id ? undone.point : null);
   // Mods and shader packs only matter with a mod loader; the worlds have their own row.
   const folders: ShownFolder[] =
     instance.loader === null
@@ -248,8 +252,15 @@ export function InstanceDetails({
           <p>{strings.crash.untrustedFix}</p>
         </Notice>
       )}
-      {point !== null && !crashed && (
-        <RestorePointLine instanceId={instance.id} point={point} held={busy} />
+      {shownPoint !== null && !crashed && (
+        <RestorePointLine
+          instanceId={instance.id}
+          point={shownPoint}
+          held={busy}
+          onDone={() => {
+            setUndone({ id: instance.id, point: shownPoint });
+          }}
+        />
       )}
       {children}
       <div className={styles.overview}>

@@ -99,6 +99,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "android-voice"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
 name = "android_system_properties"
 version = "0.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3096,9 +3103,10 @@ dependencies = [
 
 [[package]]
 name = "launcher"
-version = "1.0.3"
+version = "1.0.4"
 dependencies = [
  "android-tls",
+ "android-voice",
  "apk-mark",
  "arboard",
  "base64 0.22.1",

@@ -3,6 +3,7 @@
 // declared in one place.
 import { invoke as tauriInvoke } from '@tauri-apps/api/core';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
+import { showFolderFallback } from '../features/files/folderFallback';
 import { gameCover } from './gameCover';
 import { askPackUpdate, askToStart, playerReady } from './launchCheck';
 import { noteCommand } from './shownErrors';
@@ -70,6 +71,7 @@ import {
   type DataRisk,
   type ExportResult,
   type ExternalLink,
+  type FolderFallback,
   type GameFolder,
   type InstanceSummary,
   type LauncherError,
@@ -174,6 +176,7 @@ import {
   type BuildForm,
   type JoinRules,
   type MyServers,
+  type ServerAlerts,
   MONITOR_PROBLEMS,
   type AdEvent,
   type AdSpot,
@@ -331,6 +334,7 @@ import {
   type ModsFolderCheck,
   type ModsImportCreatePayload,
   type ModsImportBatch,
+  type ModsContentDropReport,
   type ModsImportCheck,
   type ModsImportPlace,
   type DroppedFile,
@@ -770,6 +774,9 @@ export const ipc = {
   /** The opened skin's file, for the wardrobe to check as a picked one. */
   phoneOpenedSkin: (sha1: string): Promise<PickedFile> =>
     invoke<PickedFile>('phone_opened_skin', { sha1 }),
+  /** Picks a .jar mod from the phone's file picker into the installation's mods folder. */
+  phonePickModFile: (instanceId: string, title?: string): Promise<string | null> =>
+    invoke<string | null>('phone_pick_mod_file', { instanceId, title }),
   /** A phone's share sheet for a screenshot. */
   shareScreenshot: (instanceId: string, file: string, requestId?: string): Promise<true> =>
     invoke('share_screenshot', { request: mutation({ instanceId, file }, requestId) }).then(
@@ -799,12 +806,16 @@ export const ipc = {
   removeInstanceJarMod: (instanceId: string, sha1: string): Promise<JarModsView> =>
     invoke<JarModsView>('instance_jar_mods_remove', { instanceId, sha1 }),
   /** The game folder, or one of its known folders. */
-  openInstanceFolder: (
+  openInstanceFolder: async (
     instanceId: string,
     requestId?: string,
     folder: GameFolder | null = null,
-  ): Promise<void> =>
-    invoke('open_instance_folder', { request: mutation({ instanceId, folder }, requestId) }),
+  ): Promise<void> => {
+    const fallback = await invoke<FolderFallback | null | undefined>('open_instance_folder', {
+      request: mutation({ instanceId, folder }, requestId),
+    });
+    if (fallback != null) showFolderFallback(fallback);
+  },
   /** Saves the diagnostic zip where the player picks; with `share`, a phone's share
    * sheet instead. */
   exportDiagnostics: (
@@ -1206,11 +1217,28 @@ export const ipc = {
   /** Up to 50 messages before `before`, oldest first. */
   friendsMessages: (room: string, before: number | null): Promise<ChatMessage[]> =>
     invoke<ChatMessage[]>('friends_messages', { room, before }),
-  friendsSend: (room: string, body: string): Promise<ChatMessage> =>
-    invoke<ChatMessage>('friends_send', { room, body }),
+  friendsSend: (room: string, body: string, replyTo?: number): Promise<ChatMessage> =>
+    invoke<ChatMessage>(
+      'friends_send',
+      replyTo === undefined ? { room, body } : { room, body, replyTo },
+    ),
   /** Sends a modpack's card by its code ("Invite friends"): friends only, 20 a day. */
   friendsSendPack: (room: string, code: string): Promise<ChatMessage> =>
     invoke<ChatMessage>('friends_send_pack', { room, code }),
+  /** Toggles a curated reaction (safe Unicode emoji or Fenek emote ID) on a message. */
+  friendsReact: (message: number, emoji: string): Promise<boolean> =>
+    invoke<boolean>('friends_react', { message, emoji }),
+  /** Sends a built-in Fenek sticker emote (`kind = "emote"`) to a room. */
+  friendsSendEmote: (room: string, emote: string): Promise<ChatMessage> =>
+    invoke<ChatMessage>('friends_send_emote', { room, emote }),
+  /** Sets per-room notification mute (`0` = unmuted, `-1` = forever, `>0` = Unix seconds). */
+  friendsSetRoomMute: (room: string, until: number): Promise<void> =>
+    invoke('friends_set_room_mute', { room, until }),
+  /** Edits the text of one's own message within the 15-minute window. */
+  friendsEdit: (message: number, body: string): Promise<ChatMessage> =>
+    invoke<ChatMessage>('friends_edit', { message, body }),
+  /** Deletes one's own message (excluding ended call records). */
+  friendsDelete: (message: number): Promise<void> => invoke('friends_delete', { message }),
   friendsRead: (room: string, upto: number): Promise<void> =>
     invoke('friends_read', { room, upto }),
   friendsReport: (message: number, reason: string): Promise<void> =>
@@ -1436,8 +1464,11 @@ export const ipc = {
   /** Picks an instance, game folder or mods folder (or a zip of one); null when closed. */
   modsImportPick: (folder: boolean, title: string): Promise<ModsImportBatch | null> =>
     invoke<ModsImportBatch | null>('mods_import_pick', { folder, title }),
-  /** Reads the one folder or zip dropped on the window. */
+  /** Reads the one folder, zip or.mrpack dropped on the window. */
   modsImportDropped: (): Promise<ModsImportBatch> => invoke<ModsImportBatch>('mods_import_dropped'),
+  /** Copies content files dropped on the Installed tab into mods, resourcepacks or shaderpacks. */
+  modsContentDrop: (instanceId: string): Promise<ModsContentDropReport> =>
+    invoke<ModsContentDropReport>('mods_content_drop', { instanceId }),
   /** Where Prism Launcher and MultiMC keep their instances on this computer. */
   modsImportPlaces: (): Promise<ModsImportPlace[]> =>
     invoke<ModsImportPlace[]>('mods_import_places'),
@@ -1724,6 +1755,16 @@ export const ipc = {
     requestId?: string,
   ): Promise<boolean> =>
     invoke<boolean>('mods_pin', { request: mutation({ instanceId, path, pinned }, requestId) }),
+  /** Pins or unpins multiple files in one lock pass. */
+  modsPinMany: (
+    instanceId: string,
+    paths: string[],
+    pinned: boolean,
+    requestId?: string,
+  ): Promise<number> =>
+    invoke<number>('mods_pin_many', {
+      request: mutation({ instanceId, paths, pinned }, requestId),
+    }),
   modsSetEnabled: (
     instanceId: string,
     path: string,
@@ -1731,6 +1772,16 @@ export const ipc = {
     requestId?: string,
   ): Promise<void> =>
     invoke('mods_set_enabled', { request: mutation({ instanceId, path, enabled }, requestId) }),
+  /** Turns multiple files on or off in one validated batch. */
+  modsSetEnabledMany: (
+    instanceId: string,
+    paths: string[],
+    enabled: boolean,
+    requestId?: string,
+  ): Promise<number> =>
+    invoke<number>('mods_set_enabled_many', {
+      request: mutation({ instanceId, paths, enabled }, requestId),
+    }),
   // "Find the culprit"; `bisect_changed` carries { instanceId, status }.
   bisectStatus: (instanceId: string): Promise<BisectStatus> =>
     invoke<BisectStatus>('bisect_status', { instanceId }),
@@ -1764,6 +1815,9 @@ export const ipc = {
     invoke<BisectStatus>('bisect_dismiss', { request: mutation({ instanceId }, requestId) }),
   modsNeededBy: (instanceId: string, path: string): Promise<ModsNeededBy> =>
     invoke<ModsNeededBy>('mods_needed_by', { instanceId, path }),
+  /** Group dependency check for multiple files about to be disabled or removed. */
+  modsNeededByMany: (instanceId: string, paths: string[]): Promise<ModsNeededBy> =>
+    invoke<ModsNeededBy>('mods_needed_by_many', { instanceId, paths }),
   /** What a mod needs and what needs it, read from the jars. */
   modsLinks: (instanceId: string, path: string): Promise<ModsLinks> =>
     invoke<ModsLinks>('mods_links', { instanceId, path }),
@@ -1775,6 +1829,16 @@ export const ipc = {
     requestId?: string,
   ): Promise<void> =>
     invoke('mods_remove', { request: mutation({ instanceId, path, withoutCopy }, requestId) }),
+  /** Deletes multiple files with a single world snapshot unless `withoutCopy`. */
+  modsRemoveMany: (
+    instanceId: string,
+    paths: string[],
+    withoutCopy = false,
+    requestId?: string,
+  ): Promise<number> =>
+    invoke<number>('mods_remove_many', {
+      request: mutation({ instanceId, paths, withoutCopy }, requestId),
+    }),
   /** Opens an https link in the system browser; ask the player first. */
   modsOpenLink: (url: string): Promise<void> => invoke('mods_open_link', { url }),
   // The start page feed. These reject with a FeedProblem string;
@@ -1862,6 +1926,11 @@ export const ipc = {
   monitorBuildPictureRemove: (id: string, n: number): Promise<{ waiting: string[] }> =>
     invoke<{ waiting: string[] }>('monitor_build_picture_remove', { id, n }),
   monitorRemove: (id: string): Promise<void> => invoke('monitor_remove', { id }),
+  monitorSetAlerts: (id: string, webhook: string): Promise<ServerAlerts> =>
+    invoke<ServerAlerts>('monitor_set_alerts', { id, webhook }),
+  monitorDeleteAlerts: (id: string): Promise<ServerAlerts> =>
+    invoke<ServerAlerts>('monitor_delete_alerts', { id }),
+  monitorTestAlerts: (id: string): Promise<void> => invoke('monitor_test_alerts', { id }),
   monitorVote: (id: string): Promise<{ votes: number }> =>
     invoke<{ votes: number }>('monitor_vote', { id }),
   /** A whole note; `original` asks for the source text instead of a translation. */
@@ -2012,7 +2081,12 @@ export const ipc = {
   worldsConsoleSend: (room: string, command: string): Promise<void> =>
     invoke('worlds_console_send', { room, command }),
   /** Shows a world kept here in the file manager. */
-  worldsOpenFolder: (world: string): Promise<void> => invoke('worlds_open_folder', { world }),
+  worldsOpenFolder: async (world: string): Promise<void> => {
+    const fallback = await invoke<FolderFallback | null | undefined>('worlds_open_folder', {
+      world,
+    });
+    if (fallback != null) showFolderFallback(fallback);
+  },
   /** Opens the folder of the deleted rooms' worlds. */
   worldsOpenDeleted: (): Promise<void> => invoke('worlds_open_deleted'),
   worldsInvite: (room: string, hours: number, uses: number): Promise<WorldsNewInvite> =>
@@ -2534,6 +2608,32 @@ export function onShotGot(
   handler: (got: { room: string; message: number; account: string }) => void,
 ): () => void {
   return listenTo('friends://shot-got', handler);
+}
+
+/** A member added or removed a reaction on a chat message. */
+export function onFriendsReaction(
+  handler: (reaction: {
+    room: string;
+    message: number;
+    account: string;
+    emoji: string;
+    added: boolean;
+  }) => void,
+): () => void {
+  return listenTo('friends://reaction', handler);
+}
+
+/** A message in a chat was edited by its author. */
+export function onFriendsEdited(
+  handler: (edited: {
+    room: string;
+    message: number;
+    body: string;
+    editedAt: number;
+    deviceCode?: boolean;
+  }) => void,
+): () => void {
+  return listenTo('friends://edited', handler);
 }
 
 /** Messages of a room whose sender spread one site to many rooms. */

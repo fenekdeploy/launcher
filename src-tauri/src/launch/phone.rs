@@ -524,6 +524,51 @@ impl TouchWords {
     }
 }
 
+/// Player-selected built-in OpenGL renderer on Android (`auto` follows [`Renderer::for_game`]).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum PhoneRendererChoice {
+    #[default]
+    Auto,
+    Mobileglues,
+    Gl4es,
+    Zink,
+}
+
+impl PhoneRendererChoice {
+    pub fn is_auto(&self) -> bool {
+        *self == Self::Auto
+    }
+
+    /// Whether an installation offers the built-in OpenGL renderer selector on a phone:
+    /// pre-26.2 (`java <= 21`, where the 26.2+ OpenGL/Vulkan selector is not shown).
+    pub fn offered(java_major: Option<u16>, graphics: crate::graphics::Record) -> bool {
+        Self::offered_for(crate::smooth::PHONE, java_major, graphics)
+    }
+
+    pub(crate) fn offered_for(
+        on_phone: bool,
+        java_major: Option<u16>,
+        graphics: crate::graphics::Record,
+    ) -> bool {
+        on_phone
+            && !graphics.offered
+            && !graphics.phone
+            && java_major.is_none_or(|major| major <= 21)
+    }
+
+    /// Lenient deserializer for persisted instance files: unknown or corrupt values fall back to `Auto`.
+    pub fn read_lenient<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let raw = Option::<serde_json::Value>::deserialize(deserializer)?;
+        Ok(raw
+            .and_then(|value| serde_json::from_value::<Self>(value).ok())
+            .unwrap_or(Self::Auto))
+    }
+}
+
 /// The OpenGL the game draws with: MobileGlues gives
 /// OpenGL 3.2 and newer, which 1.17 and later need; gl4es gives OpenGL 2.1 with the fixed
 /// pipeline the older versions draw with; zink, on an Adreno phone when the player picks
@@ -549,6 +594,27 @@ impl Renderer {
             Self::Mobileglues
         } else {
             Self::Gl4es
+        }
+    }
+
+    /// Resolves the base built-in OpenGL renderer for `choice`.
+    ///
+    /// `Zink` resolves to [`Self::for_game`] as its safe fallback; the caller upgrades the
+    /// launch via `phone_mesa` when a verified Mesa build is offered for this phone.
+    /// `Gl4es` is refused on Java > 21 (Minecraft 26.2+) so a manual override cannot break
+    /// versions that use the 26.2+ graphics backend selector.
+    pub fn resolve(
+        choice: PhoneRendererChoice,
+        java_major: u16,
+        loader: Option<crate::loader::LoaderKind>,
+    ) -> Self {
+        match choice {
+            PhoneRendererChoice::Auto | PhoneRendererChoice::Zink => {
+                Self::for_game(java_major, loader)
+            }
+            PhoneRendererChoice::Mobileglues => Self::Mobileglues,
+            PhoneRendererChoice::Gl4es if java_major <= 21 => Self::Gl4es,
+            PhoneRendererChoice::Gl4es => Self::for_game(java_major, loader),
         }
     }
 }
@@ -577,13 +643,20 @@ pub fn shown_text(text: &str) -> String {
 }
 
 /// The start screen's facts line: the version, then how the game draws when it says
-/// (Vulkan or OpenGL, as `--graphicsBackend` names it for 26.2+, or Zink).
-pub fn start_facts(version: &str, launch: &PhoneLaunch) -> String {
-    let graphics = match (launch.renderer, crate::graphics::named(&launch.args)) {
-        (Renderer::Zink, _) => Some("Zink"),
-        (_, Some(crate::graphics::Backend::Vulkan)) => Some("Vulkan"),
-        (_, Some(crate::graphics::Backend::Opengl)) => Some("OpenGL"),
-        (_, None) => None,
+/// (Vulkan or OpenGL, as `--graphicsBackend` names it for 26.2+, Zink, or an explicit
+/// built-in renderer override).
+pub fn start_facts(version: &str, launch: &PhoneLaunch, choice: PhoneRendererChoice) -> String {
+    let graphics = match (
+        launch.renderer,
+        choice,
+        crate::graphics::named(&launch.args),
+    ) {
+        (Renderer::Zink, _, _) => Some("Zink"),
+        (_, _, Some(crate::graphics::Backend::Vulkan)) => Some("Vulkan"),
+        (_, _, Some(crate::graphics::Backend::Opengl)) => Some("OpenGL"),
+        (Renderer::Mobileglues, PhoneRendererChoice::Mobileglues, None) => Some("MobileGlues"),
+        (Renderer::Gl4es, PhoneRendererChoice::Gl4es, None) => Some("GL4ES"),
+        (_, _, None) => None,
     };
     shown_text(&match graphics {
         Some(word) => format!("{version} · {word}"),
@@ -2260,24 +2333,119 @@ mod tests {
             Renderer::Mobileglues,
         )
         .unwrap();
-        assert_eq!(start_facts("Minecraft 1.21.4", &phone), "Minecraft 1.21.4");
+        assert_eq!(
+            start_facts("Minecraft 1.21.4", &phone, PhoneRendererChoice::Auto),
+            "Minecraft 1.21.4"
+        );
+        assert_eq!(
+            start_facts("Minecraft 1.21.4", &phone, PhoneRendererChoice::Mobileglues),
+            "Minecraft 1.21.4 · MobileGlues"
+        );
+        phone.renderer = Renderer::Gl4es;
+        assert_eq!(
+            start_facts("Minecraft 1.16.5", &phone, PhoneRendererChoice::Gl4es),
+            "Minecraft 1.16.5 · GL4ES"
+        );
+        assert_eq!(
+            start_facts("Minecraft 1.16.5", &phone, PhoneRendererChoice::Auto),
+            "Minecraft 1.16.5"
+        );
+        phone.renderer = Renderer::Mobileglues;
         phone.args = vec!["--graphicsBackend".into(), "vulkan".into()];
         assert_eq!(
-            start_facts("Minecraft 26.3", &phone),
+            start_facts("Minecraft 26.3", &phone, PhoneRendererChoice::Auto),
             "Minecraft 26.3 · Vulkan"
         );
         phone.args = vec!["--graphicsBackend=opengl".into()];
         assert_eq!(
-            start_facts("Minecraft 26.3", &phone),
+            start_facts("Minecraft 26.3", &phone, PhoneRendererChoice::Auto),
             "Minecraft 26.3 · OpenGL"
         );
         phone.args = vec!["--graphicsBackend".into(), "<b>".into()];
-        assert_eq!(start_facts("Minecraft 26.3", &phone), "Minecraft 26.3");
+        assert_eq!(
+            start_facts("Minecraft 26.3", &phone, PhoneRendererChoice::Auto),
+            "Minecraft 26.3"
+        );
         phone.renderer = Renderer::Zink;
         assert_eq!(
-            start_facts("Minecraft 1.20.1", &phone),
+            start_facts("Minecraft 1.20.1", &phone, PhoneRendererChoice::Zink),
             "Minecraft 1.20.1 · Zink"
         );
+    }
+
+    #[test]
+    fn phone_renderer_choice_resolves_and_guards_modern_java() {
+        use crate::loader::LoaderKind;
+        // Auto mirrors Renderer::for_game.
+        assert_eq!(
+            Renderer::resolve(PhoneRendererChoice::Auto, 21, Some(LoaderKind::Fabric)),
+            Renderer::Mobileglues
+        );
+        assert_eq!(
+            Renderer::resolve(PhoneRendererChoice::Auto, 8, None),
+            Renderer::Gl4es
+        );
+        assert_eq!(
+            Renderer::resolve(PhoneRendererChoice::Auto, 21, Some(LoaderKind::Cleanroom)),
+            Renderer::Gl4es
+        );
+        // Explicit built-in overrides.
+        assert_eq!(
+            Renderer::resolve(PhoneRendererChoice::Gl4es, 17, Some(LoaderKind::Fabric)),
+            Renderer::Gl4es
+        );
+        assert_eq!(
+            Renderer::resolve(PhoneRendererChoice::Mobileglues, 8, None),
+            Renderer::Mobileglues
+        );
+        // Java > 21 (Minecraft 26.2+) refuses GL4ES and falls back to for_game.
+        assert_eq!(
+            Renderer::resolve(PhoneRendererChoice::Gl4es, 25, None),
+            Renderer::Mobileglues
+        );
+        // Zink uses for_game as its base fallback before phone_mesa upgrades it.
+        assert_eq!(
+            Renderer::resolve(PhoneRendererChoice::Zink, 21, None),
+            Renderer::Mobileglues
+        );
+        assert_eq!(
+            Renderer::resolve(PhoneRendererChoice::Zink, 8, None),
+            Renderer::Gl4es
+        );
+        // Offered gate: phone only, pre-26.2, no 26.2+ graphics selector.
+        let plain = crate::graphics::Record::default();
+        assert!(!PhoneRendererChoice::offered_for(false, Some(21), plain));
+        assert!(PhoneRendererChoice::offered_for(true, Some(21), plain));
+        assert!(PhoneRendererChoice::offered_for(true, None, plain));
+        assert!(!PhoneRendererChoice::offered_for(true, Some(25), plain));
+        assert!(!PhoneRendererChoice::offered_for(
+            true,
+            Some(21),
+            crate::graphics::Record {
+                phone: true,
+                ..plain
+            }
+        ));
+        assert!(!PhoneRendererChoice::offered_for(
+            true,
+            Some(21),
+            crate::graphics::Record {
+                offered: true,
+                ..plain
+            }
+        ));
+        // Lenient deserialization falls back to Auto on unknown or corrupt values.
+        #[derive(Deserialize)]
+        struct Holder {
+            #[serde(default, deserialize_with = "PhoneRendererChoice::read_lenient")]
+            phone_renderer: PhoneRendererChoice,
+        }
+        let ok: Holder = serde_json::from_str(r#"{"phone_renderer":"gl4es"}"#).unwrap();
+        assert_eq!(ok.phone_renderer, PhoneRendererChoice::Gl4es);
+        let bad: Holder = serde_json::from_str(r#"{"phone_renderer":"custom.so"}"#).unwrap();
+        assert_eq!(bad.phone_renderer, PhoneRendererChoice::Auto);
+        let num: Holder = serde_json::from_str(r#"{"phone_renderer":42}"#).unwrap();
+        assert_eq!(num.phone_renderer, PhoneRendererChoice::Auto);
     }
 
     #[test]

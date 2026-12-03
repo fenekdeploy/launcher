@@ -591,7 +591,9 @@
           "friends": "Vänner och chatt fungerar inte. Felet ligger hos oss, inte hos dig",
           "worlds": "Världar med vänner fungerar inte. Felet ligger hos oss, inte hos dig",
           "mods": "Modkatalogen fungerar inte. Felet ligger hos oss, inte hos dig",
-          "skins": "Utseenden fungerar inte. Felet ligger hos oss, inte hos dig"
+          "skins": "Utseenden fungerar inte. Felet ligger hos oss, inte hos dig",
+          "oauth": "Inloggningen till Fenek-konton fungerar inte. Felet ligger hos oss, inte hos dig",
+          "updates": "Launcherns uppdateringar och spegelserver fungerar inte. Felet ligger hos oss, inte hos dig"
         },
         "meaning": {
           "microsoft": "Du kan inte logga in eller byta utseende just nu.",
@@ -600,7 +602,9 @@
           "friends": "Resten av launchern fungerar fortfarande.",
           "worlds": "Enspelarläge fungerar fortfarande.",
           "mods": "Moddar du har installerat fungerar fortfarande.",
-          "skins": "Spelet fungerar. Utseendena visas senare."
+          "skins": "Spelet fungerar. Utseendena visas senare.",
+          "oauth": "Du kan inte logga in på ditt Fenek-konto just nu. Installerade spel går fortfarande att starta.",
+          "updates": "Uppdateringar och nedladdningar från spegelservern är inte tillgängliga just nu. Installerade spel fungerar fortfarande."
         },
         "name": {
           "microsoft": "Microsoft-inloggning",
@@ -609,7 +613,9 @@
           "friends": "Vänner och chatt",
           "worlds": "Världar med vänner",
           "mods": "Modkatalog",
-          "skins": "Utseenden"
+          "skins": "Utseenden",
+          "oauth": "Fenek-konto",
+          "updates": "Uppdateringar och spegelserver"
         },
         "severalTitle": "Flera tjänster fungerar inte just nu",
         "severalLine": "Felet ligger inte hos dig. Vår server ser samma problem.",
@@ -1779,7 +1785,17 @@
             "bad": "Det här är inget utseende. Bilden måste vara kvadratisk och 64, 128 eller 256 pixlar bred, eller en remsa med högst 32 sådana bildrutor."
           },
           "zoom": "Zoom",
-          "more": "Mer"
+          "more": "Mer",
+          "paint": "Vad vill du måla?",
+          "glow": {
+            "title": "Självlysande",
+            "level": "Ljusstyrka",
+            "levelN": "Ljusstyrka {n}",
+            "hint": "Lysande pixlar syns i mörkret, precis som ögonen på en spindel. Med pennan ställer du in hur starkt en pixel lyser, från 1 till 15, och med suddgummit släcker du den. Pixelns färg ändras inte. Spelare med launcherns modd ser ljuset. Figuren här visar ditt utseende på natten.",
+            "count": "{n, plural, one {# pixel lyser} other {# pixlar lyser}}",
+            "none": "Inget lyser än.",
+            "clear": "Släck allt"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "väntar på att skickas",
           "hereOnly": "bara på den här enheten",
           "copy": "kopia från {device}",
-          "copyElsewhere": "kopia från en annan enhet"
+          "copyElsewhere": "kopia från en annan enhet",
+          "open": "öppen på {device}",
+          "openElsewhere": "öppen på en annan enhet",
+          "openNotice": "En av de här världarna är öppen på en annan enhet. Om du öppnar den här också sparas båda kopiorna."
         },
         "syncOff": "{name} finns nu bara på den här enheten. Kopian i molnet finns kvar där.",
         "syncOn": "{name} synkas igen."
@@ -2552,7 +2571,14 @@
         "resourcepacks": "Resurspaketsmapp",
         "shaderpacks": "Shadermapp",
         "logs": "Loggmapp"
-      }
+      },
+      "phoneRenderer": "OpenGL-renderare",
+      "phoneRendererAuto": "Auto",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "Auto väljer MobileGlues för 1.17+ och GL4ES för 1.16 och äldre modpaket. Ändra bara om spelet eller en mod visar grafikfel.",
+      "phoneRendererWarnGl4es": "GL4ES stöder bara OpenGL 2.1 — Minecraft 1.17+ behöver oftast MobileGlues (eller Auto).",
+      "phoneRendererWarnMobileglues": "MobileGlues saknar stöd för fasta grafikfunktioner i OpenGL 2.1 — i Minecraft 1.16 och äldre kan skärmen bli tom. Använd GL4ES (eller Auto)."
     },
     "memory": {
       "recommended": "Rekommenderat: {mib, number, ::group-off} MiB för {reason}.",
@@ -2971,6 +2997,21 @@
         "title": "En mod fungerar inte på Android",
         "cause": "{modId, select, none {En mod} other {Modden {modId}}} försökte läsa in ett bibliotek för Linux på datorer ({module}, kräver {library}) som inte finns på Android.",
         "fix": "Stäng av eller ta bort modden – bara den som har skapat den kan lägga till stöd för Android."
+      },
+      "phoneModAlign": {
+        "title": "En mod är inte kompatibel med Android-enheter med 16 KB",
+        "cause": "{modId, select, none {En mod} other {Modden {modId}}} innehåller ett bibliotek ({module}) med 4 KB-justering som inte kan läsas in på Android 15+-enheter med 16 KB-sidor.",
+        "fix": "Inaktivera eller ta bort modden, eller prova en nyare version med stöd för Android 15+."
+      },
+      "macModArch": {
+        "title": "En mod är byggd för en annan Mac-processor",
+        "cause": "{modId, select, none {En mod} other {Modden {modId}}} försökte läsa in ett bibliotek ({module}) för arkitekturen {have}, men den här Mac-datorn behöver {need}.",
+        "fix": "Stäng av modden eller välj en version för processorn i din Mac."
+      },
+      "platformModNative": {
+        "title": "En mods bibliotek är inte kompatibelt med systemet",
+        "cause": "{modId, select, none {En mod} other {Modden {modId}}} försökte läsa in ett systemspecifikt bibliotek ({module}) som inte passar ditt operativsystem eller din processor.",
+        "fix": "Stäng av eller ta bort modden, eller välj en version som passar ditt system."
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux på dator"
+          "linux": "Linux på dator",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "Den här versionen innehåller bara bibliotek för datorer och kan därför inte starta på den här telefonen.",
         "graphicsPhone": "{pc}, på telefon {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan-renderare",
           "desktop_gui": "fönster för datorer"
-        }
+        },
+        "platformFact": "System",
+        "otherPlatform": "Andra system",
+        "otherPlatformFact": "Kanske inte kan startas här: innehåller bara systemspecifika bibliotek för {platforms}.",
+        "otherPlatformHere": "Den här versionen innehåller bara systemspecifika bibliotek för {platforms} och kanske inte kan startas på den här datorn. Du kan ändå prova att installera den eller välja en annan version.",
+        "osIncompatible": "Inte för ditt system",
+        "osIncompatibleFact": "Markerad som inkompatibel med ditt operativsystem.",
+        "osIncompatibleHere": "Den här modden är markerad som inkompatibel med ditt operativsystem och kanske inte kan startas här."
       },
       "add": {
         "title": "Lägg till {title} i {name}",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} har bara bibliotek för {platforms}, så modden kan inte starta på en telefon."
+        "pcOnly": "{title} har bara bibliotek för {platforms}, så modden kan inte starta på en telefon.",
+        "otherPlatform": "{title} har bara plattformsspecifika bibliotek för {platforms}, så modden kanske inte kan starta på den här datorn."
       },
       "launchCheck": {
         "title": "Spelet kanske inte startar",
@@ -4690,17 +4749,17 @@
         "stepChoose": "Välj",
         "stepReview": "Kontrollera",
         "stepCopy": "Kopiera",
-        "dropHere": "Dra hit en mapp eller zip-fil",
+        "dropHere": "Dra hit en mapp, zip-fil eller .mrpack",
         "dropOr": "eller",
         "dropRelease": "Släpp för att se innehållet",
-        "dropOne": "Släpp bara en mapp eller zip-fil",
+        "dropOne": "Släpp bara en mapp, zip-fil eller .mrpack",
         "fits": "Fungerar med:",
         "gameFolder": "Spelmapp/mods",
         "fitsMore": "{count} till",
         "untouched": "Originalfilerna ändras inte. Allt kopieras till en ny installation.",
-        "pickZip": "Välj zip-fil…",
+        "pickZip": "Välj zip eller .mrpack…",
         "pickFolder": "Välj mapp…",
-        "pickZipTitle": "Välj en exporterad installation (zip)",
+        "pickZipTitle": "Välj en exporterad installation (zip eller .mrpack)",
         "pickFolderTitle": "Välj installations- eller modmapp",
         "reading": "Kontrollerar innehållet…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "Spelmapp från Badlion Client",
           "zalith": "Modpaket från Zalith Launcher",
           "fcl": "Modpaket från Fold Craft Launcher",
-          "folder": "Modmapp"
+          "folder": "Modmapp",
+          "mrpack": "Modpaket från Modrinth (.mrpack)"
         },
         "mods": "{count, plural, one {# mod} other {# moddar}}",
         "files": "{count, plural, one {# fil} other {# filer}}",
@@ -4831,7 +4891,8 @@
           "free": "{need} behövs, {free} ledigt på telefonen",
           "short": "Alla modpaket får inte plats. Vi har markerat dem som får plats.",
           "zone": "Välj mapp eller zip-fil"
-        }
+        },
+        "downloading": "Laddar ner moddar"
       },
       "pack": {
         "install": "Installera",
@@ -5067,7 +5128,57 @@
         "publishGraphicsSmooth": "Bäst flyt",
         "publishGraphicsHint": "Spelaren kan ändra detta. Om Vulkan inte fungerar använder launchern OpenGL i stället.",
         "packGraphics": "Grafik: {pc}",
-        "packGraphicsPhone": "Grafik: {pc}, på mobil {phone}"
+        "packGraphicsPhone": "Grafik: {pc}, på mobil {phone}",
+        "dropHint": "Släpp för att lägga till moddar, resurspaket eller shaders",
+        "dropAdded": "{count, plural, one {Tillagd fil: {names}} other {{count} filer tillagda: {names}}}",
+        "dropWrongLoader": "{count, plural, one {Tillagd, men gjord för en annan modladdare: {names}} other {Tillagda, men gjorda för en annan modladdare: {names}}}",
+        "dropBlocked": "{count, plural, one {Blockerad som skadlig av katalogen: {names}} other {Blockerade som skadliga av katalogen: {names}}}",
+        "dropUnsupported": "{count, plural, one {Hoppade över en fil som inte stöds: {names}} other {Hoppade över filer som inte stöds: {names}}}",
+        "searchLabel": "Sök bland installerade filer",
+        "searchPlaceholder": "Sök efter namn eller fil…",
+        "searchClear": "Rensa sökning",
+        "filterLabel": "Filter",
+        "filterAll": "Alla ({count})",
+        "filterGroupStatus": "Status",
+        "filterGroupFolder": "Kategori",
+        "filterEnabled": "På ({count})",
+        "filterDisabled": "Av ({count})",
+        "filterUpdates": "Uppdateringar finns ({count})",
+        "filterPinned": "Fästa ({count})",
+        "filterUnused": "Behövs inte ({count})",
+        "filterByHand": "Tillagda manuellt ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "Sortera",
+        "sortDefault": "Standardordning",
+        "sortName": "Namn (A–Ö)",
+        "sortSize": "Storlek",
+        "sortDisabledFirst": "Avstängda först",
+        "sortUpdatesFirst": "Uppdateringar först",
+        "moreActions": "Fler åtgärder för installerade filer",
+        "bulkMoreActions": "Fler gruppåtgärder",
+        "shownCount": "Visar {shown} av {total}",
+        "resetFilters": "Återställ filter",
+        "nothingMatches": "Inget matchar de här filtren.",
+        "selectMode": "Markera",
+        "selectDone": "Klart",
+        "selectItem": "Markera {name}",
+        "selectAllInFolder": "Markera alla ({count})",
+        "clearFolderSelection": "Avmarkera alla",
+        "bulkRegion": "Gruppåtgärder",
+        "selectedCount": "Markerade: {count}",
+        "clearSelection": "Avmarkera",
+        "bulkEnable": "Slå på",
+        "bulkDisable": "Stäng av",
+        "bulkRemove": "Ta bort",
+        "bulkPin": "Fäst markerade",
+        "bulkUnpin": "Lossa markerade",
+        "bulkSaveFavs": "Spara markerade i en mapp",
+        "bulkConfirmRemove": "Ta bort ({count})",
+        "bulkRemoveQuestion": "{count, plural, one {Vill du ta bort # markerad fil från installationen? En säkerhetskopia av dina världar skapas först.} other {Vill du ta bort # markerade filer från installationen? En gemensam säkerhetskopia av dina världar skapas först.}}",
+        "bulkNeededBy": "Andra påslagna moddar behöver några av dem: {names}. De moddarna kan inte starta utan dem.",
+        "bulkInWorlds": "Block från de här moddarna finns i världarna: {worlds}. Utan moddarna försvinner blocken nästa gång spelet sparar världen.",
+        "bulkAlsoRemove": "Ta även bort bibliotek som bara de här moddarna behöver: {names}",
+        "bulkCheckingNeeds": "Kontrollerar beroenden…"
       },
       "catalog": {
         "requestsGroup": "Dina katalogförfrågningar",
@@ -6434,7 +6545,9 @@
         "game": "Alla modpaket måste använda samma Minecraft-version och samma modladdare.",
         "loader": "Välj en modladdare: Fabric, Quilt, Forge eller NeoForge.",
         "banned": "Du kan förbjuda högst 50 moddar ur katalogen.",
-        "server": "Något gick fel. Försök igen."
+        "server": "Något gick fel. Försök igen.",
+        "webhook": "Ange en giltig länk till en Discord-webhook (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord tog inte emot testmeddelandet. Kontrollera att webhooken finns kvar."
       },
       "add": {
         "title": "Lägg till server",
@@ -6739,7 +6852,23 @@
           "joinArgs": "Startalternativ",
           "copy": "Kopiera: {what}",
           "copied": "Kopierat"
-        }
+        },
+        "month": "Spelare under 30 dagar",
+        "monthRange": "30 dagar: {min, number} till {max, number}",
+        "monthEmpty": "Inga spelare de senaste 30 dagarna",
+        "periodWeek": "7 dagar",
+        "periodMonth": "30 dagar",
+        "downSince": "Svarar inte sedan {since}",
+        "alertsTitle": "Driftavbrottslarm (Discord)",
+        "alertsHint": "Klistra in en webbhook för en Discord-kanal för att få ett meddelande om servern inte svarar vid två timkontroller i rad och när den är igång igen.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "Spara webbhook",
+        "alertsTest": "Skicka test",
+        "alertsRemove": "Ta bort webbhook",
+        "alertsSaved": "Webbhook sparad.",
+        "alertsTested": "Testmeddelande skickat till Discord.",
+        "alertsRemoved": "Webbhook borttagen.",
+        "alertsActive": "Ansluten: {masked}"
       },
       "build": {
         "title": "Serverns modpaket",
@@ -7320,6 +7449,34 @@
         "listSwitch": "Vänlista",
         "acceptSwitch": "Ta emot vänförfrågningar",
         "sameList": "Det här är samma lista som i Minecraft 26.2 och senare. Vänner ser dig inte som online bara för att launchern är öppen."
+      },
+      "emotes": {
+        "open": "Emojier och dekaler",
+        "stickersTab": "Fenek",
+        "emojiTab": "Emojier",
+        "recent": "Senaste",
+        "addReaction": "Lägg till reaktion",
+        "quickReactions": "Snabbreaktioner",
+        "moreReactions": "Fler reaktioner",
+        "stickerPreview": "Dekal"
+      },
+      "actions": {
+        "muteRoom": "Stäng av aviseringar",
+        "unmuteRoom": "Slå på aviseringar",
+        "mutePrompt": "Stäng av ljud och aviseringar:",
+        "mute1h": "1 timme",
+        "mute8h": "8 timmar",
+        "muteForever": "Tills de slås på",
+        "roomMuted": "Aviseringar avstängda",
+        "reply": "Svara",
+        "replyingTo": "Svar till {nick}",
+        "replyDeleted": "Meddelandet har raderats",
+        "edit": "Redigera",
+        "editing": "Redigerar meddelande",
+        "edited": "redigerat",
+        "save": "Spara",
+        "delete": "Radera",
+        "confirmDelete": "Radera meddelandet för alla?"
       }
     },
     "voice": {
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "På macOS ber systemet dig att ge launchern tillåtelse under Hjälpmedel i inställningarna. Utan det fungerar tangenten bara i launcherns fönster.",
         "pushKeyNone": "Välj en tangent. Innan du gör det kan mikrofonen inte slås på.",
         "keyWindowOnly": "Systemet tillåter inte att launchern känner av tangenten i andra fönster, så den fungerar bara här. På macOS ger du launchern tillåtelse under Systeminställningar → Integritet och säkerhet → Hjälpmedel.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "Automatisk volymutjämning",
+        "autoGainHint": "Höjer försiktigt ljudet från tysta mikrofoner och dämpar plötsliga skrik.",
+        "hotkeys": "Kortkommandon",
+        "muteKey": "Stäng av mikrofonen",
+        "deafenKey": "Stäng av ljudet",
+        "keyClear": "Rensa",
+        "hotkeysHint": "Tryck för att slå av eller på under ett samtal, även i spelet. Spelet reagerar också på knapptryckningen."
       },
       "keys": {
         "left": "{key} (vänster)",
@@ -8425,7 +8589,8 @@
           "world": "Värld",
           "mod": "Mod",
           "resourcePack": "Resurspaket",
-          "skin": "Utseende"
+          "skin": "Utseende",
+          "shaderPack": "Shaderpaket"
         },
         "installPack": "Öppna modpaketet i katalogen",
         "packNotInCatalog": "Det här modpaketet finns inte i katalogen. Launchern installerar bara modpaket från katalogen.",
@@ -8442,7 +8607,39 @@
         "notOpened": "Launchern kan inte öppna den här filtypen.",
         "noSpace": "Det finns inte tillräckligt med utrymme på telefonen för filen.",
         "tooLarge": "Filen är för stor för launchern.",
-        "unreadable": "Det gick inte att läsa filen."
+        "unreadable": "Det gick inte att läsa filen.",
+        "addShaderPack": "Lägg till shaderpaketet"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "Spelmapp",
+          "mods": "Modmapp",
+          "saves": "Världsmapp",
+          "resourcepacks": "Resurspaketsmapp",
+          "shaderpacks": "Shadermapp",
+          "logs": "Loggmapp",
+          "screenshots": "Skärmdumpsmapp",
+          "config": "Inställningsmapp",
+          "crashReports": "Kraschrapportsmapp"
+        },
+        "intro": "Telefonens systemprogramvara tillät inte att systemets filhanterare öppnades direkt. Du kan öppna mappen själv i Filer eller ZArchiver – launchern är redan ansluten till Androids systemlagring.",
+        "pathLabel": "Sökväg i filhanteraren",
+        "filesApp": "Filer",
+        "appName": "Fenek Launcher",
+        "step1": "Öppna appen Filer (eller ZArchiver).",
+        "step2": "Välj Fenek Launcher i sidomenyn.",
+        "step3Root": "Öppna mappen {target}.",
+        "step3Sub": "Öppna {target} → {subpath}.",
+        "addMod": "Lägg till .jar-fil från telefonen",
+        "addingMod": "Lägger till…",
+        "pickModTitle": "Välj en mod (.jar)",
+        "modAdded": "Tillagd som {name}.",
+        "retry": "Försök igen",
+        "retryFull": "Försök öppna igen",
+        "retrying": "Öppnar…",
+        "copyPath": "Kopiera sökväg",
+        "copied": "Kopierad",
+        "close": "Stäng"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "Launcherns konsol",
         "filterZip": "ZIP-arkiv",
         "filterModrinthPack": "Modrinth-modpaket",
-        "filterCurseforgePack": "CurseForge-modpaket"
+        "filterCurseforgePack": "CurseForge-modpaket",
+        "filterImportArchive": "Modpaket och ZIP-arkiv"
       },
       "phoneEditor": {
         "done": "Klar",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "Tar bort den gamla datamappen",
     "Couldn’t save details of an interrupted operation.": "Det gick inte att spara information om en avbruten åtgärd.",
     "Couldn’t download {what} (HTTP {status}).": "Det gick inte att ladda ner {what} (HTTP {status}).",
-    "Drag in just one folder or one zip.": "Dra in en mapp eller en zip-fil.",
     "The map stopped drawing.": "Kartritningen avbröts.",
     "Duplicating stopped.": "Dupliceringen avbröts.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Varje JVM-parameter måste börja med \"-\" och eventuella värden anges efter \"=\": {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "Överföringens fillista stämmer inte med vad rummet angav.",
     "The world handoff size does not match its files.": "Storleken på överföringen av världen stämmer inte med filernas storlek.",
     "The world handoff was cancelled.": "Överföringen av världen avbröts.",
-    "This world handoff uses an unsupported format.": "Överföringen av världen använder ett format som inte stöds."
+    "This world handoff uses an unsupported format.": "Överföringen av världen använder ett format som inte stöds.",
+    "This file isn’t a Minecraft mod (.jar).": "Den här filen är ingen Minecraft-modd (.jar).",
+    "Drag in just one folder, zip or .mrpack.": "Dra in bara en mapp, en zip-fil eller en .mrpack-fil.",
+    "Too many files selected.": "För många filer har valts."
   }
 }

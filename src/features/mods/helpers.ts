@@ -196,11 +196,12 @@ export function pcOnlyNames(platforms: readonly string[]): string {
 
 /** High-precision static bytecode risks surfaced as a soft hint only on unverified versions. */
 export function userFacingPhoneRisks(
-  version: Pick<ModsVersion, 'phone' | 'pcOnly' | 'phoneFail' | 'phoneRisks'>,
+  version: Pick<ModsVersion, 'phone' | 'pcOnly' | 'phoneFail' | 'phoneRisks' | 'nativeCompat'>,
 ): ('vulkan_only' | 'desktop_gui')[] {
   if (
     version.phone.length > 0 ||
     version.pcOnly.length > 0 ||
+    version.nativeCompat === 'os_incompatible' ||
     (version.phoneFail?.length ?? 0) > 0
   ) {
     return [];
@@ -243,6 +244,8 @@ export function describeProblem(problem: ModsSetProblem): string {
       return t.twice({ mod, files: problem.titles.map(isolate).join(', ') });
     case 'pc_only':
       return t.pcOnly({ title, platforms: pcOnlyNames(problem.versions) });
+    case 'other_platform':
+      return t.otherPlatform({ title, platforms: pcOnlyNames(problem.versions) });
     case 'other_loader': {
       const loader = problem.loader ?? '';
       return t.otherLoader({ title, loader: loaders[loader] ?? loader });

@@ -127,6 +127,47 @@ describe('bestVersion on a phone', () => {
     expect(bestVersion('mod', [broken, partial, working], fabric, false)?.id).toBe('1.0');
     expect(bestVersion('mod', [broken, partial], fabric, false)?.id).toBe('1.5');
   });
+
+  it('prefers desktop-compatible versions over likely_incompatible or os_incompatible ones', () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Macintosh; Mac OS X)');
+    const macIntelOnly = makeVersion('2.0', {
+      nativeTargets: ['macos-x64'],
+      nativeCompat: 'likely_incompatible',
+      nativePlatforms: ['macos-x64'],
+    });
+    const manualBlocked = makeVersion('1.9', {
+      incompatibleOs: ['macos-arm64'],
+      nativeCompat: 'os_incompatible',
+    });
+    const universal = makeVersion('1.5', {
+      nativeTargets: ['macos-x64', 'macos-arm64'],
+      nativeCompat: 'ok',
+    });
+    expect(bestVersion('mod', [macIntelOnly, manualBlocked, universal], fabric, false)?.id).toBe(
+      '1.5',
+    );
+    expect(bestVersion('mod', [macIntelOnly, manualBlocked], fabric, false)?.id).toBe('2.0');
+  });
+
+  it('deprioritizes manually marked os_incompatible versions on a phone even with a past pass', () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 15)');
+    const blocked = makeVersion('2.0', {
+      nativeCompat: 'os_incompatible',
+      incompatibleOs: ['android'],
+      phone: [
+        {
+          game: '1.21.4',
+          loader: 'fabric',
+          loaderVersion: '0.20.1',
+          phones: 2,
+          passed: 2,
+          at: 1_760_000_000,
+        },
+      ],
+    });
+    const clean = makeVersion('1.0');
+    expect(bestVersion('mod', [blocked, clean], fabric, false)?.id).toBe('1.0');
+  });
 });
 
 describe('userFacingPhoneRisks', () => {
@@ -147,7 +188,7 @@ describe('userFacingPhoneRisks', () => {
     ).toEqual([]);
   });
 
-  it('suppresses soft risks when real phone checks, pcOnly, or phoneFail exist', () => {
+  it('suppresses soft risks when real phone checks, pcOnly, os_incompatible, or phoneFail exist', () => {
     expect(
       userFacingPhoneRisks({
         phone: [
@@ -169,6 +210,14 @@ describe('userFacingPhoneRisks', () => {
         phone: [],
         pcOnly: ['windows'],
         phoneRisks: ['desktop_gui'],
+      }),
+    ).toEqual([]);
+    expect(
+      userFacingPhoneRisks({
+        phone: [],
+        pcOnly: [],
+        nativeCompat: 'os_incompatible',
+        phoneRisks: ['vulkan_only'],
       }),
     ).toEqual([]);
     expect(

@@ -9,28 +9,51 @@ export interface Rgba {
   a: number;
 }
 
-/** A square texture's pixels, four bytes each (RGBA), rows from the top. */
+/** The brightest glow level: as bright as in full light. */
+export const GLOW_FULL = 15;
+
+/**
+ * A square texture's pixels, four bytes each (RGBA), rows from the top, and how much
+ * each glows in the dark, 0 to 15. Words `0…n-1` are the colours and words
+ * `n…2n-1` the glow levels, so a step of the history keeps either the same way.
+ */
 export class Picture {
   readonly size: number;
   readonly data: Uint8ClampedArray;
+  readonly glow: Uint8Array;
 
-  constructor(size: number, data?: Uint8ClampedArray) {
+  constructor(size: number, data?: Uint8ClampedArray, glow?: Uint8Array) {
     if (!Number.isInteger(size) || size <= 0 || size > 1024) {
       throw new RangeError('a picture is 1 to 1024 pixels wide');
     }
     if (data !== undefined && data.length !== size * size * 4) {
       throw new RangeError('the pixels do not match the size');
     }
+    if (glow !== undefined && glow.length !== size * size) {
+      throw new RangeError('the glow does not match the size');
+    }
     this.size = size;
     this.data = data ?? new Uint8ClampedArray(size * size * 4);
+    this.glow = glow ?? new Uint8Array(size * size);
+    for (let i = 0; i < this.glow.length; i++) {
+      if ((this.glow[i] ?? 0) > GLOW_FULL) this.glow[i] = GLOW_FULL;
+    }
   }
 
   clone(): Picture {
-    return new Picture(this.size, this.data.slice());
+    return new Picture(this.size, this.data.slice(), this.glow.slice());
   }
 
-  /** One colour packed into a number (r in the lowest byte), for quick compares. */
+  /** How many pixels it has: the first glow word. */
+  get pixels(): number {
+    return this.size * this.size;
+  }
+
+  /** One colour packed into a number (r in the lowest byte), for quick compares; from
+   * `pixels` on, a pixel's glow level. */
   word(index: number): number {
+    const n = this.pixels;
+    if (index >= n) return this.glow[index - n] ?? 0;
     const i = index * 4;
     const d = this.data;
     return (
@@ -40,6 +63,11 @@ export class Picture {
   }
 
   setWord(index: number, word: number) {
+    const n = this.pixels;
+    if (index >= n) {
+      if (index < 2 * n) this.glow[index - n] = Math.min(Math.max(word, 0), GLOW_FULL);
+      return;
+    }
     const i = index * 4;
     this.data[i] = word & 255;
     this.data[i + 1] = (word >>> 8) & 255;
@@ -53,6 +81,19 @@ export class Picture {
 
   alpha(index: number): number {
     return this.data[index * 4 + 3] ?? 0;
+  }
+
+  /** A pixel's glow level, 0 to 15. */
+  level(index: number): number {
+    return this.glow[index] ?? 0;
+  }
+
+  /** Whether anything seen glows. */
+  glows(): boolean {
+    for (let i = 0; i < this.glow.length; i++) {
+      if ((this.glow[i] ?? 0) > 0 && this.alpha(i) > 0) return true;
+    }
+    return false;
   }
 }
 

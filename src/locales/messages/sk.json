@@ -591,7 +591,9 @@
           "friends": "Priatelia a chat nefungujú. Chyba je u nás, nie u teba",
           "worlds": "Svety s priateľmi nefungujú. Chyba je u nás, nie u teba",
           "mods": "Katalóg modov nefunguje. Chyba je u nás, nie u teba",
-          "skins": "Skiny nefungujú. Chyba je u nás, nie u teba"
+          "skins": "Skiny nefungujú. Chyba je u nás, nie u teba",
+          "oauth": "Prihlásenie do účtu Fenek teraz nefunguje. Chyba je u nás, nie u vás",
+          "updates": "Aktualizácie launchera a záložný server na sťahovanie teraz nefungujú. Chyba je u nás, nie u vás"
         },
         "meaning": {
           "microsoft": "Zatiaľ sa nedá prihlásiť ani zmeniť skin.",
@@ -600,7 +602,9 @@
           "friends": "Všetko ostatné v launcheri funguje.",
           "worlds": "Hra pre jedného hráča stále funguje.",
           "mods": "Nainštalované mody naďalej fungujú.",
-          "skins": "Hra funguje, skiny sa zobrazia neskôr."
+          "skins": "Hra funguje, skiny sa zobrazia neskôr.",
+          "oauth": "Zatiaľ sa nedá prihlásiť do účtu Fenek. Nainštalované hry sa stále dajú spustiť.",
+          "updates": "Aktualizácie a sťahovanie zo záložného servera sú zatiaľ nedostupné. Nainštalované hry naďalej fungujú."
         },
         "name": {
           "microsoft": "Prihlásenie cez Microsoft",
@@ -609,7 +613,9 @@
           "friends": "Priatelia a chat",
           "worlds": "Svety s priateľmi",
           "mods": "Katalóg modov",
-          "skins": "Skiny"
+          "skins": "Skiny",
+          "oauth": "Účet Fenek",
+          "updates": "Aktualizácie a záložný server"
         },
         "severalTitle": "Viaceré služby teraz nefungujú",
         "severalLine": "Chyba nie je u teba: náš server vidí rovnaký problém.",
@@ -1779,7 +1785,17 @@
             "bad": "Toto nie je skin. Musí to byť štvorcový obrázok so šírkou 64, 128 alebo 256 pixelov alebo pás najviac 32 takýchto snímok."
           },
           "zoom": "Priblíženie",
-          "more": "Viac"
+          "more": "Viac",
+          "paint": "Čo kresliť",
+          "glow": {
+            "title": "Žiarenie",
+            "level": "Jas",
+            "levelN": "Jas {n}",
+            "hint": "Žiariace pixely vidno v tme ako oči pavúka. Ceruzkou nastavíš, ako jasne pixel žiari, od 1 do 15, a gumou jeho žiarenie vypneš. Farba pixela sa pritom nezmení. Žiarenie vidia hráči s modom Launchera. Postava v náhľade ukazuje tvoj skin v noci.",
+            "count": "{n, plural, one {Žiari # pixel} few {Žiaria # pixely} many {Žiari # pixela} other {Žiari # pixelov}}",
+            "none": "Zatiaľ nič nežiari.",
+            "clear": "Vypnúť všetko"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "čaká na odoslanie",
           "hereOnly": "len na tomto zariadení",
           "copy": "kópia zo zariadenia {device}",
-          "copyElsewhere": "kópia z iného zariadenia"
+          "copyElsewhere": "kópia z iného zariadenia",
+          "open": "otvorený na {device}",
+          "openElsewhere": "otvorený na inom zariadení",
+          "openNotice": "Jeden z týchto svetov je teraz otvorený na inom zariadení. Ak ho otvoríš aj tu, zachovajú sa obe kópie."
         },
         "syncOff": "„{name}“ zostáva len na tomto zariadení. Kópia v cloude tam zostane.",
         "syncOn": "„{name}“ sa znova synchronizuje."
@@ -2552,7 +2571,14 @@
         "resourcepacks": "Priečinok zdrojových balíkov",
         "shaderpacks": "Priečinok shaderov",
         "logs": "Priečinok denníkov"
-      }
+      },
+      "phoneRenderer": "Renderer OpenGL",
+      "phoneRendererAuto": "Automaticky",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "Automaticky vyberie MobileGlues pre 1.17+ a GL4ES pre 1.16 a staršie modpacky. Toto nastavenie meňte len vtedy, ak hra alebo mod nesprávne vykresľuje grafiku.",
+      "phoneRendererWarnGl4es": "GL4ES podporuje iba OpenGL 2.1 — Minecraft 1.17+ zvyčajne potrebuje MobileGlues (alebo automatický výber).",
+      "phoneRendererWarnMobileglues": "MobileGlues nepodporuje pevné funkcie OpenGL 2.1 — v Minecrafte 1.16 a staršom sa môže zobraziť prázdna obrazovka. Použite GL4ES (alebo Automaticky)."
     },
     "memory": {
       "recommended": "Odporúčané: {mib, number, ::group-off} MiB – {reason}.",
@@ -2971,6 +2997,21 @@
         "title": "Mod nie je kompatibilný s Androidom",
         "cause": "{modId, select, none {Mod} other {Mod {modId}}} sa pokúsil načítať knižnicu pre počítačový Linux ({module}, vyžaduje {library}), ktorá v Androide nie je dostupná.",
         "fix": "Vypnite alebo odstráňte tento mod — podporu Androidu môže pridať iba jeho autor."
+      },
+      "phoneModAlign": {
+        "title": "Mod nie je kompatibilný s Androidom (16 kB)",
+        "cause": "{modId, select, none {Mod} other {Mod {modId}}} obsahuje knižnicu ({module}) so zarovnaním na 4 kB, ktorú zariadenia s Androidom 15+ a 16 kB pamäťovými stránkami nedokážu načítať.",
+        "fix": "Vypnite alebo odstráňte tento mod, prípadne skúste novšiu verziu s podporou Androidu 15+."
+      },
+      "macModArch": {
+        "title": "Mod je určený pre iný procesor Macu",
+        "cause": "{modId, select, none {Mod} other {Mod {modId}}} sa pokúsil načítať knižnicu ({module}) pre architektúru {have}, ale tento Mac potrebuje {need}.",
+        "fix": "Vypnite tento mod alebo vyberte verziu pre procesor vášho Macu."
+      },
+      "platformModNative": {
+        "title": "Natívna knižnica modu nie je kompatibilná s týmto systémom",
+        "cause": "{modId, select, none {Mod} other {Mod {modId}}} sa pokúsil načítať natívnu knižnicu ({module}), ktorá nie je určená pre váš operačný systém alebo procesor.",
+        "fix": "Vypnite alebo odstráňte tento mod, prípadne vyberte verziu pre váš systém."
       }
     },
     "reports": {
@@ -4563,7 +4604,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux na počítači"
+          "linux": "Linux na počítači",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "Táto verzia obsahuje knižnice len pre počítače, preto sa na tomto telefóne nespustí.",
         "graphicsPhone": "{pc}, na telefóne {phone}",
@@ -4600,7 +4651,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "vykresľovanie cez Vulkan",
           "desktop_gui": "okná pre počítače"
-        }
+        },
+        "platformFact": "Systémy",
+        "otherPlatform": "Iné systémy",
+        "otherPlatformFact": "Tu sa nemusí spustiť: obsahuje natívne knižnice iba pre {platforms}.",
+        "otherPlatformHere": "Táto verzia obsahuje natívne knižnice iba pre {platforms} a na tomto počítači sa nemusí spustiť. Aj tak ju môžete skúsiť nainštalovať alebo vybrať inú verziu.",
+        "osIncompatible": "Nie je pre tento systém",
+        "osIncompatibleFact": "Označený ako nekompatibilný s vaším operačným systémom.",
+        "osIncompatibleHere": "Tento mod je označený ako nekompatibilný s vaším operačným systémom a nemusí sa spustiť."
       },
       "add": {
         "title": "Pridať {title} do {name}",
@@ -4662,7 +4720,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} má knižnice len pre {platforms}, takže na telefóne sa mod nespustí."
+        "pcOnly": "{title} má knižnice len pre {platforms}, takže na telefóne sa mod nespustí.",
+        "otherPlatform": "{title} má natívne knižnice len pre {platforms}, takže na tomto počítači sa mod nemusí spustiť."
       },
       "launchCheck": {
         "title": "Hra sa nemusí spustiť",
@@ -4690,17 +4749,17 @@
         "stepChoose": "Výber",
         "stepReview": "Kontrola",
         "stepCopy": "Prenos",
-        "dropHere": "Pretiahni sem priečinok alebo zip",
+        "dropHere": "Pretiahnite sem priečinok, zip alebo .mrpack",
         "dropOr": "alebo",
         "dropRelease": "Pusti a pozri sa, čo je vnútri",
-        "dropOne": "Pusti sem len jeden priečinok alebo zip",
+        "dropOne": "Pretiahnite sem len jeden priečinok, zip alebo .mrpack",
         "fits": "Podporované:",
         "gameFolder": "Priečinok hry/mods",
         "fitsMore": "ďalších {count}",
         "untouched": "Pôvodné súbory sa nezmenia: všetko sa skopíruje do novej inštalácie.",
-        "pickZip": "Vybrať zip…",
+        "pickZip": "Vybrať zip alebo .mrpack…",
         "pickFolder": "Vybrať priečinok…",
-        "pickZipTitle": "Vyber exportovanú inštaláciu (zip)",
+        "pickZipTitle": "Vyberte exportovanú inštaláciu (zip alebo .mrpack)",
         "pickFolderTitle": "Vyber priečinok inštalácie alebo modov",
         "reading": "Kontroluje sa obsah…",
         "formats": {
@@ -4719,7 +4778,8 @@
           "badlion": "Priečinok hry Badlion Client",
           "zalith": "Modpack Zalith Launcher",
           "fcl": "Modpack Fold Craft Launcher",
-          "folder": "Priečinok s modmi"
+          "folder": "Priečinok s modmi",
+          "mrpack": "Modpack Modrinth (.mrpack)"
         },
         "mods": "{count, plural, one {# mod} few {# mody} many {# modu} other {# modov}}",
         "files": "{count, plural, one {# súbor} few {# súbory} many {# súboru} other {# súborov}}",
@@ -4831,7 +4891,8 @@
           "free": "Treba {need}, v telefóne je voľných {free}",
           "short": "Miesto nestačí na všetky modpacky, preto sú označené tie, ktoré sa zmestia.",
           "zone": "Vyber priečinok alebo zip"
-        }
+        },
+        "downloading": "Sťahujú sa mody"
       },
       "pack": {
         "install": "Inštalovať",
@@ -4951,7 +5012,7 @@
         "updateAll": "Aktualizovať všetko ({count})",
         "updating": "Aktualizuje sa {done} z {total}…",
         "updatedAll": "Všetko je aktualizované.",
-        "updatedSome": "{failed, plural, one {# súbor sa nepodarilo automaticky aktualizovať.} few {# súbory sa nepodarilo automaticky aktualizovať.} many {# súboru sa nepodarilo automaticky aktualizovať.} other {# súborov sa nepodarilo automaticky aktualizovať.}} Otvor projekt a zisti prečo.",
+        "updatedSome": "{failed, plural, one {# súbor sa nepodarilo automaticky aktualizovať.} few {# súbory sa nepodarilo automaticky aktualizovať.} many {# súboru sa nepodarilo automaticky aktualizovať.} other {# súborov sa nepodarilo automaticky aktualizovať.}} Otvorte projekt a zistite prečo.",
         "openFolder": "Otvoriť priečinok modov",
         "empty": "Zatiaľ tu nič nie je",
         "emptyHint": "Tu sa zobrazia mody, zdrojové balíky a shadery, ktoré pridáš do tejto inštalácie. Nájdeš ich v katalógu:",
@@ -5067,7 +5128,57 @@
         "publishGraphicsHint": "Hráči to môžu zmeniť. Ak Vulkan nefunguje, launcher použije OpenGL.",
         "packGraphics": "Grafika: {pc}",
         "packGraphicsPhone": "Grafika: {pc}, na telefóne {phone}",
-        "updatesFound": "{count, plural, one {Pre # súbor je dostupná aktualizácia.} few {Pre # súbory sú dostupné aktualizácie.} many {Pre # súboru sú dostupné aktualizácie.} other {Pre # súborov sú dostupné aktualizácie.}}"
+        "updatesFound": "{count, plural, one {Pre # súbor je dostupná aktualizácia.} few {Pre # súbory sú dostupné aktualizácie.} many {Pre # súboru sú dostupné aktualizácie.} other {Pre # súborov sú dostupné aktualizácie.}}",
+        "dropHint": "Pustením pridáte mody, zdrojové balíky alebo shadery",
+        "dropAdded": "{count, plural, one {Pridaný súbor: {names}} few {Pridané {count} súbory: {names}} many {Pridaných {count} súboru: {names}} other {Pridaných {count} súborov: {names}}}",
+        "dropWrongLoader": "{count, plural, one {Pridaný súbor je určený pre iný mod loader: {names}} few {Pridané súbory sú určené pre iný mod loader: {names}} many {Pridané súbory sú určené pre iný mod loader: {names}} other {Pridané súbory sú určené pre iný mod loader: {names}}}",
+        "dropBlocked": "{count, plural, one {Katalóg zablokoval škodlivý súbor: {names}} few {Katalóg zablokoval škodlivé súbory: {names}} many {Katalóg zablokoval škodlivé súbory: {names}} other {Katalóg zablokoval škodlivé súbory: {names}}}",
+        "dropUnsupported": "{count, plural, one {Vynechaný nepodporovaný súbor: {names}} few {Vynechané nepodporované súbory: {names}} many {Vynechané nepodporované súbory: {names}} other {Vynechané nepodporované súbory: {names}}}",
+        "searchLabel": "Hľadať v nainštalovaných súboroch",
+        "searchPlaceholder": "Hľadať podľa názvu alebo súboru…",
+        "searchClear": "Vymazať vyhľadávanie",
+        "filterLabel": "Filter",
+        "filterAll": "Všetky ({count})",
+        "filterGroupStatus": "Stav",
+        "filterGroupFolder": "Sekcia",
+        "filterEnabled": "Zapnuté ({count})",
+        "filterDisabled": "Vypnuté ({count})",
+        "filterUpdates": "Dostupné aktualizácie ({count})",
+        "filterPinned": "Pripnuté ({count})",
+        "filterUnused": "Už nie sú potrebné ({count})",
+        "filterByHand": "Pridané ručne ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "Zoradenie",
+        "sortDefault": "Predvolené poradie",
+        "sortName": "Názov (A–Z)",
+        "sortSize": "Veľkosť",
+        "sortDisabledFirst": "Najprv vypnuté",
+        "sortUpdatesFirst": "Najprv s aktualizáciami",
+        "moreActions": "Ďalšie akcie s nainštalovanými súbormi",
+        "bulkMoreActions": "Ďalšie hromadné akcie",
+        "shownCount": "Zobrazené: {shown} z {total}",
+        "resetFilters": "Obnoviť filtre",
+        "nothingMatches": "Aktuálnym filtrom nič nezodpovedá.",
+        "selectMode": "Vybrať",
+        "selectDone": "Hotovo",
+        "selectItem": "Vybrať {name}",
+        "selectAllInFolder": "Vybrať všetky ({count})",
+        "clearFolderSelection": "Zrušiť celý výber",
+        "bulkRegion": "Hromadné akcie",
+        "selectedCount": "Vybrané: {count}",
+        "clearSelection": "Zrušiť výber",
+        "bulkEnable": "Zapnúť",
+        "bulkDisable": "Vypnúť",
+        "bulkRemove": "Odstrániť",
+        "bulkPin": "Pripnúť vybrané",
+        "bulkUnpin": "Odopnúť vybrané",
+        "bulkSaveFavs": "Uložiť vybrané do priečinka",
+        "bulkConfirmRemove": "Odstrániť ({count})",
+        "bulkRemoveQuestion": "{count, plural, one {Odstrániť # vybraný súbor z inštalácie? Najprv sa vytvorí záloha svetov.} few {Odstrániť # vybrané súbory z inštalácie? Najprv sa vytvorí jedna spoločná záloha svetov.} many {Odstrániť # vybraného súboru z inštalácie? Najprv sa vytvorí jedna spoločná záloha svetov.} other {Odstrániť # vybraných súborov z inštalácie? Najprv sa vytvorí jedna spoločná záloha svetov.}}",
+        "bulkNeededBy": "Niektoré z nich sú potrebné pre iné zapnuté mody: {names}. Bez nich sa nespustia.",
+        "bulkInWorlds": "Bloky z týchto modov sa nachádzajú v týchto svetoch: {worlds}. Bez týchto modov bloky zmiznú pri ďalšom uložení sveta.",
+        "bulkAlsoRemove": "Odstrániť aj knižnice, ktoré potrebovali iba tieto mody: {names}",
+        "bulkCheckingNeeds": "Kontrolujú sa závislosti…"
       },
       "catalog": {
         "requestsGroup": "Tvoje žiadosti do katalógu",
@@ -6434,7 +6545,9 @@
         "game": "Všetky Modpacky musia používať rovnakú verziu Minecraftu a rovnaký Mod loader.",
         "loader": "Vyber Mod loader: Fabric, Quilt, Forge alebo NeoForge.",
         "banned": "Zakázať môžeš najviac 50 Modov z katalógu.",
-        "server": "Niečo sa pokazilo. Skús to znova."
+        "server": "Niečo sa pokazilo. Skús to znova.",
+        "webhook": "Zadajte platný odkaz na webhook Discordu (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord neprijal testovaciu správu. Skontrolujte, či webhook stále existuje."
       },
       "add": {
         "title": "Pridať server",
@@ -6739,7 +6852,23 @@
           "joinArgs": "Možnosti spustenia",
           "copy": "Kopírovať: {what}",
           "copied": "Skopírované"
-        }
+        },
+        "month": "Hráči za 30 dní",
+        "monthRange": "Za 30 dní: od {min, number} do {max, number}",
+        "monthEmpty": "Za posledných 30 dní neboli žiadni hráči",
+        "periodWeek": "7 dní",
+        "periodMonth": "30 dní",
+        "downSince": "Neodpovedá od {since}",
+        "alertsTitle": "Upozornenia na výpadky (Discord)",
+        "alertsHint": "Vložte webhook kanála Discord a dostanete upozornenie, keď server neodpovie pri 2 hodinových kontrolách za sebou a keď bude opäť dostupný.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "Uložiť webhook",
+        "alertsTest": "Odoslať test",
+        "alertsRemove": "Odstrániť webhook",
+        "alertsSaved": "Webhook bol uložený.",
+        "alertsTested": "Testovacia správa bola odoslaná na Discord.",
+        "alertsRemoved": "Webhook bol odstránený.",
+        "alertsActive": "Pripojený: {masked}"
       },
       "build": {
         "title": "Modpack servera",
@@ -7320,6 +7449,34 @@
         "listSwitch": "Zoznam priateľov",
         "acceptSwitch": "Prijímať žiadosti o priateľstvo",
         "sameList": "Je to ten istý zoznam ako v Minecrafte 26.2 a novšom. Samotné otvorenie launchera ťa priateľom nezobrazí ako online."
+      },
+      "emotes": {
+        "open": "Emoji a nálepky",
+        "stickersTab": "Fenek",
+        "emojiTab": "Emoji",
+        "recent": "Nedávne",
+        "addReaction": "Pridať reakciu",
+        "quickReactions": "Rýchle reakcie",
+        "moreReactions": "Ďalšie reakcie",
+        "stickerPreview": "Nálepka"
+      },
+      "actions": {
+        "muteRoom": "Vypnúť upozornenia",
+        "unmuteRoom": "Zapnúť upozornenia",
+        "mutePrompt": "Vypnúť zvuk a upozornenia:",
+        "mute1h": "1 hodina",
+        "mute8h": "8 hodín",
+        "muteForever": "Natrvalo",
+        "roomMuted": "Upozornenia vypnuté",
+        "reply": "Odpovedať",
+        "replyingTo": "Odpoveď pre {nick}",
+        "replyDeleted": "Správa odstránená",
+        "edit": "Upraviť",
+        "editing": "Úprava správy",
+        "edited": "upravené",
+        "save": "Uložiť",
+        "delete": "Odstrániť",
+        "confirmDelete": "Odstrániť túto správu všetkým?"
       }
     },
     "voice": {
@@ -7403,7 +7560,14 @@
         "pushKeyMac": "V systéme macOS dostaneš výzvu na povolenie prístupu pre launcher v nastaveniach Prístupnosti. Bez neho kláves funguje iba v okne launchera.",
         "pushKeyNone": "Vyber kláves. Dovtedy sa mikrofón nezapne.",
         "keyWindowOnly": "Systém nedovoľuje launcheru zaznamenať stlačenie klávesu v iných oknách, preto funguje iba tu. V systéme macOS povoľ launcheru prístup cez Systémové nastavenia → Súkromie a bezpečnosť → Prístupnosť.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "Automatické vyrovnávanie hlasitosti",
+        "autoGainHint": "Jemne zosilní tichý mikrofón a stlmí náhle výkriky.",
+        "hotkeys": "Klávesové skratky",
+        "muteKey": "Vypnúť mikrofón",
+        "deafenKey": "Vypnúť zvuk",
+        "keyClear": "Odstrániť",
+        "hotkeysHint": "Stlačením prepnete počas hovoru, aj keď ste v hre. Stlačenie klávesu zaregistruje aj hra."
       },
       "keys": {
         "left": "{key} (ľavý)",
@@ -8425,7 +8589,8 @@
           "world": "Svet",
           "mod": "Mod",
           "resourcePack": "Zdrojový balík",
-          "skin": "Skin"
+          "skin": "Skin",
+          "shaderPack": "Shadery"
         },
         "installPack": "Otvoriť modpack v katalógu",
         "packNotInCatalog": "Tento modpack nie je v katalógu a launcher inštaluje iba modpacky z katalógu.",
@@ -8442,7 +8607,39 @@
         "notOpened": "Launcher nedokáže otvoriť tento typ súboru.",
         "noSpace": "V telefóne nie je dosť miesta na tento súbor.",
         "tooLarge": "Súbor je pre launcher príliš veľký.",
-        "unreadable": "Súbor sa nepodarilo prečítať."
+        "unreadable": "Súbor sa nepodarilo prečítať.",
+        "addShaderPack": "Pridať shadery"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "Priečinok hry",
+          "mods": "Priečinok modov",
+          "saves": "Priečinok svetov",
+          "resourcepacks": "Priečinok zdrojových balíkov",
+          "shaderpacks": "Priečinok shaderov",
+          "logs": "Priečinok denníkov",
+          "screenshots": "Priečinok snímok obrazovky",
+          "config": "Priečinok nastavení",
+          "crashReports": "Priečinok hlásení o pádoch"
+        },
+        "intro": "Firmvér telefónu neumožnil priamo otvoriť systémového správcu súborov. Tento priečinok môžete otvoriť ručne cez aplikáciu Súbory alebo ZArchiver — launcher je už pripojený k systémovému úložisku Androidu.",
+        "pathLabel": "Cesta v správcovi súborov",
+        "filesApp": "Súbory",
+        "appName": "Fenek Launcher",
+        "step1": "Otvorte aplikáciu Súbory (alebo ZArchiver).",
+        "step2": "V bočnom menu vyberte Fenek Launcher.",
+        "step3Root": "Otvorte priečinok {target}.",
+        "step3Sub": "Otvorte priečinok {target} → {subpath}.",
+        "addMod": "Pridať súbor .jar z telefónu",
+        "addingMod": "Pridáva sa…",
+        "pickModTitle": "Vyberte mod (.jar)",
+        "modAdded": "Pridané ako {name}.",
+        "retry": "Skúsiť znova",
+        "retryFull": "Skúsiť znova otvoriť",
+        "retrying": "Otvára sa…",
+        "copyPath": "Kopírovať cestu",
+        "copied": "Skopírované",
+        "close": "Zavrieť"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "Konzola launchera",
         "filterZip": "Archív ZIP",
         "filterModrinthPack": "Modpack Modrinth",
-        "filterCurseforgePack": "Modpack CurseForge"
+        "filterCurseforgePack": "Modpack CurseForge",
+        "filterImportArchive": "Modpacky a archívy ZIP"
       },
       "phoneEditor": {
         "done": "Hotovo",
@@ -9128,7 +9326,6 @@
     "Deleting the old data folder": "Odstraňovanie starého priečinka s údajmi",
     "Couldn’t save details of an interrupted operation.": "Podrobnosti o prerušenej operácii sa nepodarilo uložiť.",
     "Couldn’t download {what} (HTTP {status}).": "Sťahovanie {what} zlyhalo (HTTP {status}).",
-    "Drag in just one folder or one zip.": "Potiahni sem jeden priečinok alebo jeden súbor ZIP.",
     "The map stopped drawing.": "Vykresľovanie mapy sa zastavilo.",
     "Duplicating stopped.": "Duplikovanie bolo zastavené.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Každý parameter JVM musí začínať znakom „-“, hodnota sa píše za „=“: {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "Zoznam prenášaných súborov nezodpovedá tomu, čo oznámila miestnosť.",
     "The world handoff size does not match its files.": "Veľkosť prenosu sveta nezodpovedá veľkosti jeho súborov.",
     "The world handoff was cancelled.": "Prenos sveta bol zrušený.",
-    "This world handoff uses an unsupported format.": "Tento prenos sveta používa nepodporovaný formát."
+    "This world handoff uses an unsupported format.": "Tento prenos sveta používa nepodporovaný formát.",
+    "This file isn’t a Minecraft mod (.jar).": "Tento súbor nie je mod pre Minecraft (.jar).",
+    "Drag in just one folder, zip or .mrpack.": "Presuňte sem iba jeden priečinok, súbor zip alebo .mrpack.",
+    "Too many files selected.": "Je vybraných príliš veľa súborov."
   }
 }

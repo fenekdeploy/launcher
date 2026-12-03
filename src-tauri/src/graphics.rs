@@ -460,19 +460,24 @@ pub fn preferred(text: &str) -> Option<Backend> {
         .flatten()
 }
 
-/// Whether a shader mod has a shaderpack on. Its jar must be in `mods/` (on): a
-/// settings file left behind by a removed mod does not count.
+/// Whether `jar` (a lowercase `.jar` file name in `mods/`) is the mod `name`
+/// (`iris.jar`, `iris-fabric-1.11.4+mc26.2.jar`, `oculus_mc26.2.jar`).
+fn mod_jar_named(jar: &str, name: &str) -> bool {
+    jar.strip_prefix(name)
+        .and_then(|rest| rest.as_bytes().first())
+        .is_some_and(|b| matches!(b, b'-' | b'_' | b'+' | b'.'))
+}
+
+/// Whether the installation needs OpenGL for shaders. Iris and Oculus hook
+/// `RenderSystem.initRenderer` and query `GL.getCapabilities()` during startup even
+/// before a shaderpack is turned on, so an enabled jar in `mods/` requires OpenGL on
+/// 26.2+; OptiFine checks `optionsshaders.txt`. A settings file left behind by a
+/// removed or disabled mod does not count.
 fn shaders(game: &Path) -> bool {
     let mods = mods_named(&game.join("mods"));
-    let iris_like = [("iris", "iris.properties"), ("oculus", "oculus.properties")]
+    let iris_like = ["iris", "oculus"]
         .iter()
-        .any(|(name, file)| {
-            mods.iter().any(|m| m.starts_with(name))
-                && read(&game.join("config").join(file)).is_some_and(|text| {
-                    value(&text, "enableShaders", '=') == Some("true")
-                        && value(&text, "shaderPack", '=').is_some_and(|pack| !pack.is_empty())
-                })
-        });
+        .any(|name| mods.iter().any(|m| mod_jar_named(m, name)));
     let optifine = mods.iter().any(|m| m.contains("optifine"))
         && read(&game.join("optionsshaders.txt")).is_some_and(|text| {
             value(&text, "shaderPack", '=')
@@ -874,27 +879,25 @@ mod tests {
         assert!(!folder(root).shaders);
         std::fs::write(root.join("mods/iris-fabric-1.9.6+mc26.3.jar.disabled"), b"").unwrap();
         assert!(!folder(root).shaders);
-        std::fs::write(root.join("mods/Iris-Fabric-1.9.6+mc26.3.jar"), b"").unwrap();
+        // Unrelated mod sharing the prefix must not count.
+        std::fs::write(root.join("mods/irish-hats-1.0.jar"), b"").unwrap();
+        assert!(!folder(root).shaders);
+        // An enabled Iris jar requires OpenGL even with shaders off or no config yet.
+        std::fs::remove_file(root.join("config/iris.properties")).unwrap();
+        std::fs::write(root.join("mods/Iris-Fabric-1.11.4+mc26.2.jar"), b"").unwrap();
         assert!(folder(root).shaders);
-        // Shaders off, or no pack.
         std::fs::write(
             root.join("config/iris.properties"),
             "enableShaders=false\nshaderPack=pack.zip\n",
         )
         .unwrap();
-        assert!(!folder(root).shaders);
-        std::fs::write(
-            root.join("config/iris.properties"),
-            "enableShaders=true\nshaderPack=\n",
-        )
-        .unwrap();
-        assert!(!folder(root).shaders);
-        // A huge file is not read.
-        let mut big = "enableShaders=true\nshaderPack=a.zip\n".to_owned();
-        big.push_str(&"#".repeat(usize::try_from(MAX_BYTES).unwrap()));
-        std::fs::write(root.join("config/iris.properties"), big).unwrap();
-        assert!(!folder(root).shaders);
-        // OptiFine.
+        assert!(folder(root).shaders);
+        std::fs::remove_file(root.join("mods/Iris-Fabric-1.11.4+mc26.2.jar")).unwrap();
+        // Oculus behaves the same way.
+        std::fs::write(root.join("mods/oculus-mc26.2-1.8.0.jar"), b"").unwrap();
+        assert!(folder(root).shaders);
+        std::fs::remove_file(root.join("mods/oculus-mc26.2-1.8.0.jar")).unwrap();
+        // OptiFine still checks optionsshaders.txt.
         std::fs::write(root.join("mods/OptiFine_26.3_HD_U_J1.jar"), b"").unwrap();
         std::fs::write(root.join("optionsshaders.txt"), "shaderPack=OFF\n").unwrap();
         assert!(!folder(root).shaders);

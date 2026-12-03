@@ -591,7 +591,9 @@
           "friends": "Döstlar va çat işlamayapti. Muammo bizda, sizda emas",
           "worlds": "Döstlar bilan olamlar işlamayapti. Muammo bizda, sizda emas",
           "mods": "Modlar katalogi işlamayapti. Muammo bizda, sizda emas",
-          "skins": "Qiyofalar işlamayapti. Muammo bizda, sizda emas"
+          "skins": "Qiyofalar işlamayapti. Muammo bizda, sizda emas",
+          "oauth": "Fenek akkauntiga kirish hozir ishlamayapti. Muammo bizda, sizda emas",
+          "updates": "Launcher yangilanishlari va yuklab olish zaxira serveri hozir ishlamayapti. Muammo bizda, sizda emas"
         },
         "meaning": {
           "microsoft": "Hozirça akkauntga kirib yoki qiyofani almaştirib bölmaydi.",
@@ -600,7 +602,9 @@
           "friends": "Launcherning qolgan qismlari işlayapti.",
           "worlds": "Yakka öyin hali ham işlayapti.",
           "mods": "Örnatilgan modlar işlaşda davom etadi.",
-          "skins": "Öyin işlayapti, qiyofalar keyinroq körinadi."
+          "skins": "Öyin işlayapti, qiyofalar keyinroq körinadi.",
+          "oauth": "Hozircha Fenek akkauntiga kirib bo‘lmaydi. O‘rnatilgan o‘yinlar hali ham ishga tushadi.",
+          "updates": "Hozircha yangilanishlar va zaxira serveridan yuklab olish imkonsiz. O‘rnatilgan o‘yinlar ishlashda davom etadi."
         },
         "name": {
           "microsoft": "Microsoft orqali kiriş",
@@ -609,7 +613,9 @@
           "friends": "Döstlar va çat",
           "worlds": "Döstlar bilan olamlar",
           "mods": "Modlar katalogi",
-          "skins": "Qiyofalar"
+          "skins": "Qiyofalar",
+          "oauth": "Fenek akkaunti",
+          "updates": "Yangilanishlar va zaxira serveri"
         },
         "severalTitle": "Hozir bir neçta xizmat işlamayapti",
         "severalLine": "Muammo sizda emas: serverimizda ham şunday.",
@@ -1779,7 +1785,17 @@
           "mirror": "Akslantirish: chap ↔ o‘ng",
           "onFigure": "Gavdaga chizish",
           "seeThrough": "Asosiy qatlamdagi {n, plural, one {# ta yarim shaffof piksel} other {# ta yarim shaffof piksel}} o‘yinda shaffof bo‘lmaydi.",
-          "saveAsk": "Asosiy qatlamda bo‘sh joylar bor. Ular o‘yinda qora bo‘lib ko‘rinadi."
+          "saveAsk": "Asosiy qatlamda bo‘sh joylar bor. Ular o‘yinda qora bo‘lib ko‘rinadi.",
+          "paint": "Nimani bo‘yash",
+          "glow": {
+            "title": "Yog‘du",
+            "level": "Yorqinlik",
+            "levelN": "Yorqinlik {n}",
+            "hint": "Yog‘du taratuvchi piksellar qorong‘ida o‘rgimchakning ko‘zlaridek ko‘rinadi. Qalam pikselning yorqinligini 1 dan 15 gacha belgilaydi, o‘chirg‘ich esa yog‘dusini o‘chiradi. Bunda pikselning rangi o‘zgarmaydi. Yog‘duni Launcher modi o‘rnatilgan o‘yinchilar ko‘radi. Bu yerdagi qahramon qiyofangiz tunda qanday ko‘rinishini ko‘rsatadi.",
+            "count": "{n, plural, one {# ta piksel yog‘du taratmoqda} other {# ta piksel yog‘du taratmoqda}}",
+            "none": "Hozircha hech narsa yog‘du taratmayapti.",
+            "clear": "Hammasini o‘chirish"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2539,7 +2555,10 @@
           "waiting": "yuborilishini kutmoqda",
           "hereOnly": "faqat shu qurilmada",
           "copy": "{device} qurilmasidan nusxa",
-          "copyElsewhere": "boshqa qurilmadan nusxa"
+          "copyElsewhere": "boshqa qurilmadan nusxa",
+          "open": "{device} qurilmasida oçiq",
+          "openElsewhere": "boşqa qurilmada oçiq",
+          "openNotice": "Bu olamlardan biri hozir boşqa qurilmada oçiq. Uni bu yerda ham oçsangiz, ikkala nusxasi ham saqlanadi."
         },
         "syncOff": "«{name}» faqat shu qurilmada qoladi. Bulutdagi nusxasi o‘z joyida qoladi.",
         "syncOn": "«{name}» yana sinxronlanadi."
@@ -2552,7 +2571,14 @@
         "resourcepacks": "Resurs töplamlari papkasi",
         "shaderpacks": "Şeyderlar papkasi",
         "logs": "Jurnallar papkasi"
-      }
+      },
+      "phoneRenderer": "OpenGL rendereri",
+      "phoneRendererAuto": "Avto",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "Avto 1.17+ uchun MobileGlues, 1.16 va eski mod to‘plamlari uchun GL4ES ni tanlaydi. Buni faqat o‘yin yoki mod tasvirni xato ko‘rsatsa o‘zgartiring.",
+      "phoneRendererWarnGl4es": "GL4ES faqat OpenGL 2.1 ni taqdim etadi — Minecraft 1.17+ uchun odatda MobileGlues (yoki Avto) kerak.",
+      "phoneRendererWarnMobileglues": "MobileGlues OpenGL 2.1 ning tayyor grafik funksiyalarini qo‘llab-quvvatlamaydi — Minecraft 1.16 va eski versiyalarda ekran bo‘sh qolishi mumkin. GL4ES (yoki Avto) dan foydalaning."
     },
     "memory": {
       "recommended": "Tavsiya: {mib, number, ::group-off} MiB — {reason}.",
@@ -2971,6 +2997,21 @@
         "title": "Mod Android bilan mos emas",
         "cause": "{modId, select, none {Bir mod} other {{modId} modi}} Linux kompyuterlari uchun kutubxonani yuklashga urindi ({module}, unga {library} kerak), ammo Android’da bu kutubxona yo‘q.",
         "fix": "Bu modni o‘chiring yoki olib tashlang — uni Android’da ishlaydigan qilish faqat muallifining qo‘lidan keladi."
+      },
+      "phoneModAlign": {
+        "title": "Mod 16 KB sahifali Android qurilmalariga mos emas",
+        "cause": "{modId, select, none {Mod tarkibida} other {{modId} modining tarkibida}} 4 KB chegaraga tekislangan kutubxona ({module}) bor. Uni 16 KB sahifali Android 15+ qurilmalari yuklay olmaydi.",
+        "fix": "Bu modni o‘chiring yoki olib tashlang yoxud Android 15+ uchun yangilangan yangi versiyasini sinab ko‘ring."
+      },
+      "macModArch": {
+        "title": "Mod boshqa Mac protsessori uchun yaratilgan",
+        "cause": "{modId, select, none {Mod} other {{modId} modi}} {have} arxitekturasi uchun yaratilgan kutubxonani ({module}) yuklashga urindi, lekin bu Mac uchun {need} kerak.",
+        "fix": "Bu modni o‘chiring yoki Mac’ingiz protsessoriga mos versiyasini tanlang."
+      },
+      "platformModNative": {
+        "title": "Mod kutubxonasi bu tizimga mos emas",
+        "cause": "{modId, select, none {Mod} other {{modId} modi}} operatsion tizimingiz yoki protsessoringizga mos kelmaydigan nativ kutubxonani ({module}) yuklashga urindi.",
+        "fix": "Bu modni o‘chiring yoki olib tashlang yoxud tizimingizga mos versiyasini tanlang."
       }
     },
     "reports": {
@@ -4505,7 +4546,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Kompyuterdagi Linux"
+          "linux": "Kompyuterdagi Linux",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "Bu versiyada faqat kompyuterlar uçun kutubxonalar bor, şu sababli bu telefonda işga tuşmaydi.",
         "graphicsPhone": "{pc}, telefonda {phone}",
@@ -4542,7 +4593,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan rendereri",
           "desktop_gui": "kompyuter oynalari"
-        }
+        },
+        "platformFact": "Tizimlar",
+        "otherPlatform": "Boshqa tizimlar",
+        "otherPlatformFact": "Bu yerda ishga tushmasligi mumkin: unda faqat {platforms} uchun tizim kutubxonalari bor.",
+        "otherPlatformHere": "Bu versiyada faqat {platforms} uchun tizim kutubxonalari bor, shuning uchun u bu kompyuterda ishga tushmasligi mumkin. Baribir o‘rnatib ko‘rishingiz yoki boshqa versiyani tanlashingiz mumkin.",
+        "osIncompatible": "Bu tizim uchun emas",
+        "osIncompatibleFact": "Operatsion tizimingizga mos emas deb belgilangan.",
+        "osIncompatibleHere": "Bu mod operatsion tizimingizga mos emas deb belgilangan va ishga tushmasligi mumkin."
       },
       "add": {
         "title": "{title} — {name}ga qöşiş",
@@ -4604,7 +4662,8 @@
           "neoforge": "NeoForge",
           "java": "Java"
         },
-        "pcOnly": "{title} faqat {platforms} uchun kutubxonalarga ega, shuning uchun mod telefonda ishga tushmaydi."
+        "pcOnly": "{title} faqat {platforms} uchun kutubxonalarga ega, shuning uchun mod telefonda ishga tushmaydi.",
+        "otherPlatform": "{title} faqat {platforms} uchun kutubxonalarga ega, shuning uchun mod bu kompyuterda ishga tushmasligi mumkin."
       },
       "launchCheck": {
         "title": "Öyin işga tuşmasligi mumkin",
@@ -4632,17 +4691,17 @@
         "stepChoose": "Tanlash",
         "stepReview": "Tekshirish",
         "stepCopy": "Köçirish",
-        "dropHere": "Papka yoki zipni bu yerga torting",
+        "dropHere": "Papka, zip yoki .mrpack faylini bu yerga torting",
         "dropOr": "yoki",
         "dropRelease": "Ichidagini körish uchun qöyib yuboring",
-        "dropOne": "Bitta papka yoki bitta zip kerak",
+        "dropOne": "Bitta papka, zip yoki .mrpack fayli kerak",
         "fits": "Mos keladi:",
         "gameFolder": "Öyin papkasi/mods",
         "fitsMore": "yana {count} ta",
         "untouched": "Asl fayllar o‘zgarmaydi: hammasi yangi o‘yin nusxasiga ko‘chiriladi.",
-        "pickZip": "Zip tanlash…",
+        "pickZip": "Zip yoki .mrpack tanlash…",
         "pickFolder": "Papka tanlash…",
-        "pickZipTitle": "Eksport qilingan o‘yin nusxasini (zip) tanlang",
+        "pickZipTitle": "Eksport qilingan o‘yin nusxasini (zip yoki .mrpack) tanlang",
         "pickFolderTitle": "O‘yin nusxasi yoki modlar papkasini tanlang",
         "reading": "Ichidagilar tekshirilmoqda…",
         "formats": {
@@ -4661,7 +4720,8 @@
           "badlion": "Badlion Client öyin papkasi",
           "zalith": "Zalith Launcher mod to‘plami",
           "fcl": "Fold Craft Launcher mod to‘plami",
-          "folder": "Modlar papkasi"
+          "folder": "Modlar papkasi",
+          "mrpack": "Modrinth mod to‘plami (.mrpack)"
         },
         "mods": "{count, plural, one {# ta mod} other {# ta mod}}",
         "files": "{count, plural, one {# ta fayl} other {# ta fayl}}",
@@ -4700,7 +4760,7 @@
         "chooseVersion": "Versiya tanlash",
         "had": "Allaqachon bor",
         "needVersion": "Belgilangan mod to‘plamlari uchun versiya tanlang.",
-        "bring": "{count, plural, one {# ta töplamni köçirish} other {# ta töplamni köçirish}}",
+        "bring": "{count, plural, one {# ta mod to‘plamini ko‘chirish} other {# ta mod to‘plamini ko‘chirish}}",
         "queue": "Mod to‘plami: {total} tadan {at}-si",
         "waiting": "Kutilmoqda",
         "now": "Hozir",
@@ -4773,7 +4833,8 @@
           "short": "Barcha mod to‘plamlariga joy yetmaydi: faqat sig‘adiganlari belgilandi.",
           "zone": "Papka yoki zip tanlang",
           "hintSafe": "Biz faqat {launcher} papkasini o‘qiymiz va unda hech narsani o‘zgartirmaymiz."
-        }
+        },
+        "downloading": "Modlar yuklab olinmoqda"
       },
       "pack": {
         "install": "Örnatiş",
@@ -5009,7 +5070,57 @@
         "publishGraphicsSmooth": "Eng ravon",
         "publishGraphicsHint": "O‘yinchilar buni o‘zgartira oladi. Vulkan ishlamasa, Launcher OpenGL’dan foydalanadi.",
         "packGraphics": "Grafika: {pc}",
-        "packGraphicsPhone": "Grafika: {pc}, telefonda {phone}"
+        "packGraphicsPhone": "Grafika: {pc}, telefonda {phone}",
+        "dropHint": "Modlar, resurs to‘plamlari yoki sheyderlarni qo‘shish uchun qo‘yib yuboring",
+        "dropAdded": "{count, plural, one {Fayl qo‘shildi: {names}} other {{count} ta fayl qo‘shildi: {names}}}",
+        "dropWrongLoader": "{count, plural, one {Qo‘shildi, lekin boshqa mod yuklagich uchun yaratilgan: {names}} other {Qo‘shildi, lekin boshqa mod yuklagich uchun yaratilgan: {names}}}",
+        "dropBlocked": "{count, plural, one {Katalog zararli deb blokladi: {names}} other {Katalog zararli deb blokladi: {names}}}",
+        "dropUnsupported": "{count, plural, one {Qo‘llab-quvvatlanmaydigan fayl o‘tkazib yuborildi: {names}} other {Qo‘llab-quvvatlanmaydigan fayllar o‘tkazib yuborildi: {names}}}",
+        "searchLabel": "O‘rnatilgan fayllarni qidirish",
+        "searchPlaceholder": "Nom yoki fayl bo‘yicha qidirish…",
+        "searchClear": "Qidiruvni tozalash",
+        "filterLabel": "Filtr",
+        "filterAll": "Barchasi ({count})",
+        "filterGroupStatus": "Holat",
+        "filterGroupFolder": "Bo‘lim",
+        "filterEnabled": "Yoqilgan ({count})",
+        "filterDisabled": "O‘chirilgan ({count})",
+        "filterUpdates": "Yangilanish bor ({count})",
+        "filterPinned": "Mahkamlangan ({count})",
+        "filterUnused": "Endi kerak emas ({count})",
+        "filterByHand": "Qo‘lda qo‘shilgan ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "Saralash",
+        "sortDefault": "Odatiy tartib",
+        "sortName": "Nom (A–Z)",
+        "sortSize": "Hajm bo‘yicha",
+        "sortDisabledFirst": "Avval o‘chirilganlar",
+        "sortUpdatesFirst": "Avval yangilanishi borlar",
+        "moreActions": "O‘rnatilgan fayllar bilan boshqa amallar",
+        "bulkMoreActions": "Boshqa guruhli amallar",
+        "shownCount": "{total} tadan {shown} tasi ko‘rsatilmoqda",
+        "resetFilters": "Filtrlarni tiklash",
+        "nothingMatches": "Bu filtrlarga mos hech narsa topilmadi.",
+        "selectMode": "Tanlash",
+        "selectDone": "Tayyor",
+        "selectItem": "{name} ni tanlash",
+        "selectAllInFolder": "Barini tanlash ({count})",
+        "clearFolderSelection": "Barcha tanlovni bekor qilish",
+        "bulkRegion": "Guruhli amallar",
+        "selectedCount": "Tanlangan: {count}",
+        "clearSelection": "Tanlovni bekor qilish",
+        "bulkEnable": "Yoqish",
+        "bulkDisable": "O‘chirib qo‘yish",
+        "bulkRemove": "O‘chirish",
+        "bulkPin": "Tanlanganlarni mahkamlash",
+        "bulkUnpin": "Tanlanganlarni bo‘shatish",
+        "bulkSaveFavs": "Tanlanganlarni papkaga saqlash",
+        "bulkConfirmRemove": "O‘chirish ({count})",
+        "bulkRemoveQuestion": "{count, plural, one {Tanlangan # ta fayl o‘yin nusxasidan o‘chirilsinmi? Avval olamlaringizning zaxira nusxasi yaratiladi.} other {Tanlangan # ta fayl o‘yin nusxasidan o‘chirilsinmi? Avval olamlaringizning bitta umumiy zaxira nusxasi yaratiladi.}}",
+        "bulkNeededBy": "Ulardan ayrimlari boshqa yoqilgan Modlarga kerak: {names}. Ularsiz bu Modlar ishga tushmaydi.",
+        "bulkInWorlds": "Bu Modlarning bloklari quyidagi Olamlarda bor: {worlds}. Modlar bo‘lmasa, o‘yin Olamni keyingi safar saqlaganda bu bloklar yo‘qoladi.",
+        "bulkAlsoRemove": "Faqat shu Modlarga kerak bo‘lgan kutubxonalarni ham o‘chirish: {names}",
+        "bulkCheckingNeeds": "Bog‘liqliklar tekshirilmoqda…"
       },
       "catalog": {
         "requestsGroup": "Katalogga so‘rovlaringiz",
@@ -6376,7 +6487,9 @@
         "game": "Barça Mod töplamlarida Minecraft versiyasi va Mod yuklagiç bir xil bölişi kerak.",
         "loader": "Mod yuklagiçni tanlang: Fabric, Quilt, Forge yoki NeoForge.",
         "banned": "Katalogdan köpi bilan 50 ta Modni taqiqlaş mumkin.",
-        "server": "Xatolik yuz berdi. Qayta urinib köring."
+        "server": "Xatolik yuz berdi. Qayta urinib köring.",
+        "webhook": "Yaroqli Discord vebxuki havolasini kiriting (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord sinov xabarini qabul qilmadi. Vebhuk o‘chirilmaganini tekshiring."
       },
       "add": {
         "title": "Server qo‘shish",
@@ -6681,7 +6794,23 @@
           "joinArgs": "İşga tuşiriş parametrlari",
           "copy": "Nusxalaş: {what}",
           "copied": "Nusxalandi"
-        }
+        },
+        "month": "30 kunlik öyinçilar",
+        "monthRange": "30 kunda: {min, number} dan {max, number} gaça",
+        "monthEmpty": "Sönggi 30 kunda öyinçilar bölmagan",
+        "periodWeek": "7 kun",
+        "periodMonth": "30 kun",
+        "downSince": "{since} dan beri javob bermayapti",
+        "alertsTitle": "Uziliş xabarlari (Discord)",
+        "alertsHint": "Server ketma-ket 2 ta soatlik tekshiruvga javob bermasa va qayta ishga tushganda xabarnoma olish uchun Discord kanali vebhukini joylang.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "Vebhukni saqlaş",
+        "alertsTest": "Sinab köriş",
+        "alertsRemove": "Vebhukni öçiriş",
+        "alertsSaved": "Vebhuk saqlandi.",
+        "alertsTested": "Discord’ga sinov xabari yuborildi.",
+        "alertsRemoved": "Vebhuk öçirildi.",
+        "alertsActive": "Ulangan: {masked}"
       },
       "build": {
         "title": "Server mod töplami",
@@ -7262,6 +7391,34 @@
         "listSwitch": "Döstlar röyxati",
         "acceptSwitch": "Döstlik sörovlarini qabul qilish",
         "sameList": "Bu Minecraft 26.2 va undan yangi versiyalardagi röyxatning özi. Faqat Launcher ochiqligi uchun döstlaringiz sizni «tarmoqda» deb körmaydi."
+      },
+      "emotes": {
+        "open": "Emoji va stikerlar",
+        "stickersTab": "Fenek",
+        "emojiTab": "Emoji",
+        "recent": "Oxirgilar",
+        "addReaction": "Reaksiya qo‘shish",
+        "quickReactions": "Tezkor reaksiyalar",
+        "moreReactions": "Yana reaksiyalar",
+        "stickerPreview": "Stiker"
+      },
+      "actions": {
+        "muteRoom": "Bildirishnomalarni o‘chirish",
+        "unmuteRoom": "Bildirishnomalarni yoqish",
+        "mutePrompt": "Ovoz va bildirishnomalarni o‘chirish:",
+        "mute1h": "1 soat",
+        "mute8h": "8 soat",
+        "muteForever": "Yoqilguncha",
+        "roomMuted": "Bildirishnomalar o‘chirilgan",
+        "reply": "Javob berish",
+        "replyingTo": "{nick} uchun javob",
+        "replyDeleted": "Xabar o‘chirilgan",
+        "edit": "Tahrirlash",
+        "editing": "Xabarni tahrirlash",
+        "edited": "tahrirlangan",
+        "save": "Saqlash",
+        "delete": "O‘chirish",
+        "confirmDelete": "Bu xabar hammadan o‘chirilsinmi?"
       }
     },
     "windowTitles": {
@@ -8263,7 +8420,8 @@
           "world": "Olam",
           "mod": "Mod",
           "resourcePack": "Resurs to‘plami",
-          "skin": "Qiyofa"
+          "skin": "Qiyofa",
+          "shaderPack": "Sheyderlar"
         },
         "installPack": "Mod töplamini katalogda oçiş",
         "packNotInCatalog": "Bu mod to‘plami katalogda yo‘q. Launcher faqat katalogdagi mod to‘plamlarini o‘rnatadi.",
@@ -8280,9 +8438,41 @@
         "notOpened": "Launcher bu turdagi faylni oça olmaydi.",
         "noSpace": "Telefonda bu fayl uchun joy yetarli emas.",
         "tooLarge": "Fayl Launcher uçun juda katta.",
-        "unreadable": "Faylni öqib bölmadi."
+        "unreadable": "Faylni öqib bölmadi.",
+        "addShaderPack": "Sheyderlarni qo‘shish"
       },
-      "share": "Ulaşiş"
+      "share": "Ulaşiş",
+      "folderFallback": {
+        "titles": {
+          "game": "O‘yin papkasi",
+          "mods": "Modlar papkasi",
+          "saves": "Olamlar papkasi",
+          "resourcepacks": "Resurs to‘plamlari papkasi",
+          "shaderpacks": "Sheyderlar papkasi",
+          "logs": "Loglar papkasi",
+          "screenshots": "Skrinshotlar papkasi",
+          "config": "Sozlamalar papkasi",
+          "crashReports": "Xatolik hisobotlari papkasi"
+        },
+        "intro": "Telefon tizimi fayl menejerini bevosita ochishga ruxsat bermadi. Bu papkani «Fayllar» yoki ZArchiver orqali o‘zingiz ochishingiz mumkin — Launcher allaqachon Android tizim xotirasiga ulangan.",
+        "pathLabel": "Fayl menejeridagi yo‘l",
+        "filesApp": "Fayllar",
+        "appName": "Fenek Launcher",
+        "step1": "«Fayllar» ilovasini (yoki ZArchiver’ni) oching.",
+        "step2": "Yon menyudan Fenek Launcher’ni tanlang.",
+        "step3Root": "{target} papkasini oching.",
+        "step3Sub": "{target} → {subpath} papkasini oching.",
+        "addMod": "Telefondan .jar fayl qo‘shish",
+        "addingMod": "Qo‘shilmoqda…",
+        "pickModTitle": "Modni tanlang (.jar)",
+        "modAdded": "{name} nomi bilan qo‘shildi.",
+        "retry": "Qayta urinish",
+        "retryFull": "Qayta ochib ko‘rish",
+        "retrying": "Ochilmoqda…",
+        "copyPath": "Yo‘lni nusxalash",
+        "copied": "Nusxalandi",
+        "close": "Yopish"
+      }
     },
     "parental": {
       "section": "Ota-onalar uchun",
@@ -8629,7 +8819,14 @@
         "pushKeyMac": "macOS tizimi Launcher uchun Maxsus imkoniyatlar sozlamalarida ruxsat so‘raydi. Ruxsatsiz tugma faqat Launcher oynasida ishlaydi.",
         "pushKeyNone": "Tugma tanlang. Tanlamaguningizcha mikrofon yoqilmaydi.",
         "keyWindowOnly": "Tizim Launcher boshqa oynalarda tugma bosilishini aniqlashiga ruxsat bermayapti, shuning uchun tugma faqat shu yerda ishlaydi. macOS tizimida Launcher uchun ruxsat bering: Tizim sozlamalari → Maxfiylik va xavfsizlik → Maxsus imkoniyatlar.",
-        "thresholdValue": "{value} dB"
+        "thresholdValue": "{value} dB",
+        "autoGain": "Ovozni avtomatik tekislash",
+        "autoGainHint": "Mikrofonning past ovozini asta ko‘taradi va to‘satdan yangragan qichqiriqlarni pasaytiradi.",
+        "hotkeys": "Tezkor tugmalar",
+        "muteKey": "Mikrofonni o‘chirish",
+        "deafenKey": "Ovozni o‘chirish",
+        "keyClear": "Olib tashlash",
+        "hotkeysHint": "Qo‘ng‘iroq paytida, hatto o‘yinda ham, yoqish yoki o‘chirish uchun bosing. Bu tugma o‘yinda ham ishlaydi."
       },
       "keys": {
         "left": "{key} (chap)",
@@ -8715,7 +8912,8 @@
         "consoleTitle": "Launcher konsoli",
         "filterZip": "ZIP arxivi",
         "filterModrinthPack": "Modrinth mod töplami",
-        "filterCurseforgePack": "CurseForge mod töplami"
+        "filterCurseforgePack": "CurseForge mod töplami",
+        "filterImportArchive": "Mod to‘plamlari va ZIP arxivlari"
       },
       "phoneEditor": {
         "done": "Tayyor",
@@ -9121,7 +9319,6 @@
     "Deleting the old data folder": "Eski ma’lumotlar jildini o‘chirish",
     "Couldn’t save details of an interrupted operation.": "Uzilgan amal haqidagi ma’lumotlarni saqlab bo‘lmadi.",
     "Couldn’t download {what} (HTTP {status}).": "{what} yuklab olinmadi (HTTP {status}).",
-    "Drag in just one folder or one zip.": "Bitta jild yoki bitta zip faylni bu yerga sudrab keling.",
     "The map stopped drawing.": "Xaritani chizish to‘xtadi.",
     "Duplicating stopped.": "Nusxa yaratish to‘xtatildi.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Har bir JVM parametri \"-\" bilan boshlanishi, qiymati esa \"=\" dan keyin yozilishi kerak: {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "Uzatilayotgan fayllar ro‘yxati xona bildirgan ro‘yxatga mos emas.",
     "The world handoff size does not match its files.": "Uzatiladigan olam hajmi uning fayllari hajmiga mos kelmaydi.",
     "The world handoff was cancelled.": "Olamni uzatish bekor qilindi.",
-    "This world handoff uses an unsupported format.": "Bu olam qo‘llab-quvvatlanmaydigan formatda uzatilyapti."
+    "This world handoff uses an unsupported format.": "Bu olam qo‘llab-quvvatlanmaydigan formatda uzatilyapti.",
+    "This file isn’t a Minecraft mod (.jar).": "Bu fayl Minecraft modi (.jar) emas.",
+    "Drag in just one folder, zip or .mrpack.": "Faqat bitta jild, zip yoki .mrpack faylini sudrab olib keling.",
+    "Too many files selected.": "Juda ko‘p fayl tanlangan."
   }
 }

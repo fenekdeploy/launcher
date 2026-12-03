@@ -1,6 +1,6 @@
 import buttons from '../../components/Button.module.css';
 import { onPhone } from '../instances/onPhone';
-import { MoreMenu } from '../../app/MoreMenu';
+import { MoreMenu, type MenuItem } from '../../app/MoreMenu';
 import { Loading, LoadingGrid } from '../../components/Loading';
 import { EmptyContent } from './EmptyContent';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
@@ -20,6 +20,7 @@ import type {
   ContentUpdate,
   ContentView,
   InstanceSummary,
+  ModsContentDropReport,
   ModsFolderCheck,
   ModsKind,
   ModsNeededBy,
@@ -27,11 +28,22 @@ import type {
   ModsPackNewest,
   ModsVersion,
 } from '../../lib/contracts';
+import { useFileDrop } from '../../lib/fileDrop';
 import { formatBytes } from '../../lib/format';
 import { describeIpcError, ipc } from '../../lib/ipc';
-import { strings } from '../../lib/strings';
+import { numberLocale, strings } from '../../lib/strings';
 import { useCommand } from '../../lib/useCommand';
 import { ProjectIcon } from './CatalogTile';
+import {
+  FOLDERS,
+  contentDisplayTitle,
+  countContentFilters,
+  filterAndSortContent,
+  isPinnable,
+  onPath,
+  type ContentFilter,
+  type ContentSort,
+} from './contentFilter';
 import { ExportDialog } from './ExportDialog';
 import { SaveInstalledDialog } from './favs/SaveInstalledDialog';
 import { ImportBand } from './ImportReport';
@@ -49,14 +61,8 @@ import catalog from './Catalog.module.css';
 import styles from './Mods.module.css';
 import { withCopy } from '../undo/copyGuard';
 
-const FOLDERS = ['mods', 'resourcepacks', 'shaderpacks', 'datapacks'] as const;
-
 /** A file's row stays while it is turned off or on (its path gains or loses ".disabled"). */
 const rowName = (item: ContentItem) => JSON.stringify([item.world, item.folder, item.name]);
-
-/** A path as when the file is on: an offer or a name found for a file follows it when it is turned off or on. */
-const onPath = (path: string) =>
-  path.endsWith('.disabled') ? path.slice(0, -'.disabled'.length) : path;
 
 /** Where an update stands while "Update all" runs. */
 interface Batch {
@@ -268,7 +274,7 @@ function Row({
               {t.links}
             </Button>
           )}
-          {!item.directory && (
+          {isPinnable(item) && (
             <Button
               size="small"
               variant="ghost"
@@ -391,7 +397,18 @@ export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision 
   const [exporting, setExporting] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [sharing, setSharing] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [savingProjects, setSavingProjects] = useState<string[] | null>(null);
+  // Search, filter, sort, and selection mode (Option A: explicit Select mode).
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<ContentFilter>('all');
+  const [sort, setSort] = useState<ContentSort>('default');
+  const [selectMode, setSelectMode] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const lastPicked = useRef<string | null>(null);
+  const [bulkAsking, setBulkAsking] = useState<'off' | 'remove' | null>(null);
+  const [bulkNeeds, setBulkNeeds] = useState<ModsNeededBy | null>(null);
+  const [bulkCheckingNeeds, setBulkCheckingNeeds] = useState(false);
+  const [bulkAlsoUnused, setBulkAlsoUnused] = useState(true);
   // The mod whose links are open.
   const [linksOf, setLinksOf] = useState<{ path: string; title: string } | null>(null);
   // Files the catalog has since marked as malware (stage 6).
@@ -461,7 +478,15 @@ export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision 
     load();
   }, [load, revision]);
 
-  const change = (action: Promise<void>) => {
+  const clearSelection = useCallback(() => {
+    setSelected(new Set());
+    lastPicked.current = null;
+    setBulkAsking(null);
+    setBulkNeeds(null);
+    setBulkCheckingNeeds(false);
+  }, []);
+
+  const change = (action: Promise<void>, resetSelection = false) => {
     // Only a change pressed from here hands the focus on after it (a mouse press in
     // WebKit leaves the focus on the page: it is not moved, nor the page scrolled).
     const fromHere = root.current?.contains(document.activeElement) === true;
@@ -469,6 +494,9 @@ export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision 
     setError(null);
     setBatch(null);
     action
+      .then(() => {
+        if (resetSelection) clearSelection();
+      })
       .catch((e: unknown) => {
         setError(describeIpcError(e));
       })
@@ -654,37 +682,321 @@ export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision 
   // Two files that share a name (one of them put there by hand) keep their own rows.
   const rowKey = (item: ContentItem) =>
     (rowNames.get(rowName(item)) ?? 0) > 1 ? item.path : rowName(item);
-  // The toolbar's actions, as buttons on a computer and some behind ⋯ on a phone.
   const phone = onPhone();
+  const locale = numberLocale();
+  const filterCtx = { updatesByPath: byPath, knownByPath, ownByPath, unusedNow };
+  const filterCounts = countContentFilters(items, filterCtx);
+  const filteredItems = filterAndSortContent(items, filterCtx, { query, filter, sort });
+  const nonEmptyFolders = FOLDERS.filter((f) => filterCounts.folders[f] > 0);
+  const activeFilters = query.trim() !== '' || filter !== 'all';
+  const visibleSelectableOrder = FOLDERS.flatMap((group) =>
+    filteredItems
+      .filter((item) => item.folder === group && !item.directory)
+      .map((item) => onPath(item.path)),
+  );
+  const selectedItems = items.filter((item) => !item.directory && selected.has(onPath(item.path)));
+  const disabledSelected = selectedItems.filter((item) => !item.enabled);
+  const enabledSelected = selectedItems.filter((item) => item.enabled);
+  const pinnableSelected = selectedItems.filter(isPinnable);
+  const anyUnpinnedSelected = pinnableSelected.some((item) => !item.pinned);
+  const catalogProjectsOf = (list: readonly ContentItem[]) =>
+    list.flatMap((item) => {
+      const project = item.projectId ?? knownByPath.get(onPath(item.path))?.projectId;
+      return project === undefined ? [] : [project];
+    });
+  const selectedCatalogProjects = catalogProjectsOf(selectedItems);
+
+  const togglePick = (item: ContentItem, shiftKey: boolean) => {
+    if (item.directory || waiting || own) return;
+    const key = onPath(item.path);
+    const anchor = lastPicked.current;
+    lastPicked.current = key;
+    setBulkAsking(null);
+    setBulkNeeds(null);
+    setSelected((prev) => {
+      const next = new Set(prev);
+      const wantOn = !next.has(key);
+      if (shiftKey && anchor !== null) {
+        const from = visibleSelectableOrder.indexOf(anchor);
+        const to = visibleSelectableOrder.indexOf(key);
+        if (from >= 0 && to >= 0) {
+          const [start, end] = from < to ? [from, to] : [to, from];
+          for (let i = start; i <= end; i += 1) {
+            const k = visibleSelectableOrder[i];
+            if (k !== undefined) {
+              if (wantOn) next.add(k);
+              else next.delete(k);
+            }
+          }
+          return next;
+        }
+      }
+      if (wantOn) next.add(key);
+      else next.delete(key);
+      return next;
+    });
+  };
+
+  const toggleFolderSelection = (folderItems: readonly ContentItem[]) => {
+    const keys = folderItems.filter((item) => !item.directory).map((item) => onPath(item.path));
+    if (keys.length === 0) return;
+    const allChosen = keys.every((k) => selected.has(k));
+    setBulkAsking(null);
+    setBulkNeeds(null);
+    setSelected((prev) => {
+      const next = new Set(prev);
+      for (const k of keys) {
+        if (allChosen) next.delete(k);
+        else next.add(k);
+      }
+      return next;
+    });
+  };
+
+  const askBulkNeeds = (modPaths: string[], then: (found: ModsNeededBy | null) => void) => {
+    if (modPaths.length === 0) {
+      then(null);
+      return;
+    }
+    setBulkCheckingNeeds(true);
+    void ipc
+      .modsNeededByMany(id, modPaths)
+      .catch(() => null)
+      .then((found) => {
+        setBulkCheckingNeeds(false);
+        then(found);
+      });
+  };
+
+  const runBulkEnable = () => {
+    if (waiting || own || disabledSelected.length === 0) return;
+    const paths = disabledSelected.map((item) => item.path);
+    change(
+      ipc.modsSetEnabledMany(id, paths, true).then(() => undefined),
+      true,
+    );
+  };
+
+  const runBulkDisable = () => {
+    if (waiting || own || bulkCheckingNeeds || enabledSelected.length === 0) return;
+    const paths = enabledSelected.map((item) => item.path);
+    const modPaths = enabledSelected
+      .filter((item) => item.folder === 'mods')
+      .map((item) => item.path);
+    askBulkNeeds(modPaths, (found) => {
+      if (found === null || (found.neededBy.length === 0 && (found.worlds ?? []).length === 0)) {
+        change(
+          ipc.modsSetEnabledMany(id, paths, false).then(() => undefined),
+          true,
+        );
+      } else {
+        setBulkNeeds(found);
+        setBulkAsking('off');
+      }
+    });
+  };
+
+  const runBulkPin = () => {
+    if (waiting || own || pinnableSelected.length === 0) return;
+    const paths = pinnableSelected.map((item) => item.path);
+    change(
+      ipc.modsPinMany(id, paths, anyUnpinnedSelected).then(() => undefined),
+      true,
+    );
+  };
+
+  const startBulkRemove = () => {
+    if (waiting || own || bulkCheckingNeeds || selectedItems.length === 0) return;
+    const modPaths = selectedItems
+      .filter((item) => item.folder === 'mods')
+      .map((item) => item.path);
+    askBulkNeeds(modPaths, (found) => {
+      setBulkNeeds(found);
+      setBulkAlsoUnused(true);
+      setBulkAsking('remove');
+    });
+  };
+
+  const [dropping, setDropping] = useState(false);
+  const [dropResult, setDropResult] = useState<{
+    id: string;
+    report: ModsContentDropReport;
+  } | null>(null);
+  const dropReport = dropResult?.id === id ? dropResult.report : null;
+  const dropOver = useFileDrop(root, {
+    enabled: !phone && !waiting && !own && !dropping && !instance.busy,
+    accepts: (carried) => carried.items > carried.folders,
+    onDrop: () => {
+      setDropping(true);
+      setError(null);
+      setDropResult(null);
+      void ipc
+        .modsContentDrop(id)
+        .then((report) => {
+          const any =
+            report.added.length +
+              report.blocked.length +
+              report.wrongLoader.length +
+              report.unsupported.length >
+            0;
+          if (any) setDropResult({ id, report });
+          if (report.added.length > 0) load(true);
+        })
+        .catch((e: unknown) => {
+          setError(describeIpcError(e));
+        })
+        .finally(() => {
+          setDropping(false);
+        });
+    },
+  });
+  const dropTone =
+    dropReport === null
+      ? 'info'
+      : dropReport.blocked.length > 0
+        ? 'danger'
+        : dropReport.wrongLoader.length > 0 || dropReport.unsupported.length > 0
+          ? 'warning'
+          : 'info';
   const openFolder = () => {
     if (!folder.pending) void folder.run();
   };
   const openExport = () => {
-    if (!own) setExporting(true);
+    if (!waiting && !own) setExporting(true);
   };
   const openPublish = () => {
-    if (!own) setPublishing(true);
+    if (!waiting && !own) setPublishing(true);
   };
-  const openSave = () => {
-    setSaving(true);
+  const openShare = () => {
+    if (!waiting && !own) setSharing(true);
   };
-  const shareButton = (
-    <Button
-      size="small"
-      disabled={waiting}
-      aria-disabled={own || undefined}
-      onClick={() => {
-        if (!own) setSharing(true);
-      }}
-    >
-      <Icon name="key" size={18} />
-      {t.shareCode}
-    </Button>
-  );
+  const openSaveAll = () => {
+    if (view !== null) setSavingProjects(catalogProjectsOf(items));
+  };
+  const openSaveSelected = () => {
+    if (selectedCatalogProjects.length > 0) setSavingProjects(selectedCatalogProjects);
+  };
+
+  const toolbarMoreEntries: MenuItem[] = [
+    ...(phone
+      ? [{ kind: 'item' as const, key: 'folder', label: t.openFolder, onSelect: openFolder }]
+      : []),
+    ...(!waiting
+      ? [
+          { kind: 'item' as const, key: 'export', label: t.export, onSelect: openExport },
+          { kind: 'item' as const, key: 'publish', label: t.publish, onSelect: openPublish },
+          { kind: 'item' as const, key: 'share', label: t.shareCode, onSelect: openShare },
+        ]
+      : []),
+    ...(view === null
+      ? []
+      : [
+          {
+            kind: 'item' as const,
+            key: 'save',
+            label: strings.mods.favs.saveInstalled,
+            onSelect: openSaveAll,
+          },
+        ]),
+  ];
+
+  const hasBulkMore = pinnableSelected.length > 0 || selectedCatalogProjects.length > 0;
+  const bulkMoreEntries: MenuItem[] = [
+    ...(pinnableSelected.length > 0
+      ? [
+          {
+            kind: 'item' as const,
+            key: 'pin',
+            label: anyUnpinnedSelected ? t.bulkPin : t.bulkUnpin,
+            onSelect: () => {
+              runBulkPin();
+            },
+          },
+        ]
+      : []),
+    ...(selectedCatalogProjects.length > 0
+      ? [
+          {
+            kind: 'item' as const,
+            key: 'favs',
+            label: t.bulkSaveFavs,
+            onSelect: () => {
+              openSaveSelected();
+            },
+          },
+        ]
+      : []),
+  ];
+
+  const bulkNeededBy =
+    bulkNeeds !== null && bulkNeeds.neededBy.length > 0 ? bulkNeeds.neededBy : null;
+  const bulkInWorlds =
+    bulkNeeds !== null && (bulkNeeds.worlds ?? []).length > 0 ? bulkNeeds.worlds : null;
+  const bulkUnused =
+    bulkAsking === 'remove' && bulkNeeds !== null && bulkNeeds.unused.length > 0
+      ? bulkNeeds.unused
+      : null;
   return (
-    <div ref={root} className={styles.installed}>
+    <div ref={root} className={styles.installed} data-over={dropOver !== null || undefined}>
+      {dropOver !== null && (
+        <div className={styles.dropHint} role="status">
+          <Icon name="downloads" size={18} />
+          <span>{t.dropHint}</span>
+        </div>
+      )}
       {instance.busy && <Notice tone="info">{t.busy}</Notice>}
       {error !== null && <Notice tone="danger">{error}</Notice>}
+      {dropReport !== null && (
+        <Notice
+          tone={dropTone}
+          actions={
+            <Button
+              size="small"
+              variant="ghost"
+              onClick={() => {
+                setDropResult(null);
+              }}
+            >
+              {strings.mods.bringIn.close}
+            </Button>
+          }
+        >
+          <div className={styles.dropLines}>
+            {dropReport.added.length > 0 && (
+              <p>
+                {t.dropAdded({
+                  count: dropReport.added.length,
+                  names: dropReport.added.map(isolate).join(', '),
+                })}
+              </p>
+            )}
+            {dropReport.wrongLoader.length > 0 && (
+              <p>
+                {t.dropWrongLoader({
+                  count: dropReport.wrongLoader.length,
+                  names: dropReport.wrongLoader.map(isolate).join(', '),
+                })}
+              </p>
+            )}
+            {dropReport.blocked.length > 0 && (
+              <p>
+                {t.dropBlocked({
+                  count: dropReport.blocked.length,
+                  names: dropReport.blocked.map(isolate).join(', '),
+                })}
+              </p>
+            )}
+            {dropReport.unsupported.length > 0 && (
+              <p>
+                {t.dropUnsupported({
+                  count: dropReport.unsupported.length,
+                  names: dropReport.unsupported.map(isolate).join(', '),
+                })}
+              </p>
+            )}
+          </div>
+        </Notice>
+      )}
       {duplicateRun?.step === 'done' && (
         <Notice tone="info">
           <p>
@@ -921,120 +1233,472 @@ export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision 
             {strings.duplicateInstance.firstOnDuplicate}
           </Button>
         )}
-        {phone ? (
-          // A phone: the code beside the check, the rest behind ⋯.
-          <>
-            {shareButton}
-            <MoreMenu
-              label={strings.nav.more}
-              icon={<Icon name="more" size={18} />}
-              iconOnly
-              caret={false}
-              current={false}
-              buttonClassName={[buttons.button, buttons.secondary, buttons.small].join(' ')}
-              entries={[
-                { kind: 'item', key: 'folder', label: t.openFolder, onSelect: openFolder },
-                { kind: 'item', key: 'export', label: t.export, onSelect: openExport },
-                { kind: 'item', key: 'publish', label: t.publish, onSelect: openPublish },
-                ...(view === null
-                  ? []
-                  : [
-                      {
-                        kind: 'item' as const,
-                        key: 'save',
-                        label: strings.mods.favs.saveInstalled,
-                        onSelect: openSave,
-                      },
-                    ]),
-              ]}
-            />
-          </>
-        ) : (
-          <>
-            <Button size="small" aria-disabled={folder.pending || undefined} onClick={openFolder}>
-              <Icon name="folder" size={18} />
-              {t.openFolder}
-            </Button>
-            <Button
-              size="small"
-              disabled={waiting}
-              aria-disabled={own || undefined}
-              onClick={openExport}
-            >
-              {t.export}
-            </Button>
-            <Button
-              size="small"
-              disabled={waiting}
-              aria-disabled={own || undefined}
-              onClick={openPublish}
-            >
-              {t.publish}
-            </Button>
-            {shareButton}
-            <Button size="small" disabled={view === null} onClick={openSave}>
-              <Icon name="bookmark" size={18} />
-              {strings.mods.favs.saveInstalled}
-            </Button>
-          </>
+        {!phone && (
+          <Button size="small" aria-disabled={folder.pending || undefined} onClick={openFolder}>
+            <Icon name="folder" size={18} />
+            {t.openFolder}
+          </Button>
+        )}
+        {toolbarMoreEntries.length > 0 && (
+          <MoreMenu
+            label={strings.nav.more}
+            ariaLabel={t.moreActions}
+            icon={<Icon name="more" size={18} />}
+            iconOnly={phone}
+            caret={false}
+            current={false}
+            buttonClassName={[buttons.button, buttons.secondary, buttons.small].join(' ')}
+            entries={toolbarMoreEntries}
+          />
         )}
         <p role="status" className={styles.toolbarStatus}>
           {status}
         </p>
       </div>
       {folder.error !== null && <Notice tone="danger">{folder.error}</Notice>}
+      {items.length > 0 && (
+        <div className={styles.contentControls} role="search" aria-label={t.searchLabel}>
+          <div className={styles.contentSearch}>
+            <Icon name="search" size={18} />
+            <input
+              type="search"
+              className={styles.contentSearchInput}
+              aria-label={t.searchLabel}
+              placeholder={t.searchPlaceholder}
+              value={query}
+              maxLength={100}
+              onChange={(event) => {
+                setQuery(event.target.value);
+              }}
+            />
+            {query !== '' && (
+              <button
+                type="button"
+                className={styles.contentSearchClear}
+                aria-label={t.searchClear}
+                onClick={() => {
+                  setQuery('');
+                }}
+              >
+                <Icon name="x" size={14} />
+              </button>
+            )}
+          </div>
+          <select
+            aria-label={t.filterLabel}
+            className={styles.contentSelect}
+            value={filter}
+            onChange={(event) => {
+              setFilter(event.target.value as ContentFilter);
+            }}
+          >
+            <option value="all">{t.filterAll({ count: filterCounts.all })}</option>
+            <optgroup label={t.filterGroupStatus}>
+              {(filterCounts.enabled > 0 || filter === 'enabled') && (
+                <option value="enabled">{t.filterEnabled({ count: filterCounts.enabled })}</option>
+              )}
+              {(filterCounts.disabled > 0 || filter === 'disabled') && (
+                <option value="disabled">
+                  {t.filterDisabled({ count: filterCounts.disabled })}
+                </option>
+              )}
+              {(filterCounts.updates > 0 || filter === 'updates') && (
+                <option value="updates">{t.filterUpdates({ count: filterCounts.updates })}</option>
+              )}
+              {(filterCounts.pinned > 0 || filter === 'pinned') && (
+                <option value="pinned">{t.filterPinned({ count: filterCounts.pinned })}</option>
+              )}
+              {(filterCounts.unused > 0 || filter === 'unused') && (
+                <option value="unused">{t.filterUnused({ count: filterCounts.unused })}</option>
+              )}
+              {(filterCounts.byHand > 0 || filter === 'byHand') && (
+                <option value="byHand">{t.filterByHand({ count: filterCounts.byHand })}</option>
+              )}
+            </optgroup>
+            {nonEmptyFolders.length > 1 && (
+              <optgroup label={t.filterGroupFolder}>
+                {nonEmptyFolders.map((group) => (
+                  <option key={group} value={`folder:${group}`}>
+                    {t.filterFolder({ name: t.folders[group], count: filterCounts.folders[group] })}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+          </select>
+          <select
+            aria-label={t.sortLabel}
+            className={styles.contentSelect}
+            value={sort}
+            onChange={(event) => {
+              setSort(event.target.value as ContentSort);
+            }}
+          >
+            <option value="default">{t.sortDefault}</option>
+            <option value="name">{t.sortName}</option>
+            <option value="size">{t.sortSize}</option>
+            <option value="disabledFirst">{t.sortDisabledFirst}</option>
+            <option value="updatesFirst">{t.sortUpdatesFirst}</option>
+          </select>
+          <Button
+            size="small"
+            variant={selectMode ? 'primary' : 'secondary'}
+            disabled={waiting}
+            onClick={() => {
+              if (selectMode) clearSelection();
+              setSelectMode((v) => !v);
+            }}
+          >
+            <Icon name="check" size={16} />
+            {selectMode ? t.selectDone : t.selectMode}
+          </Button>
+        </div>
+      )}
+      {items.length > 0 && activeFilters && (
+        <div className={styles.contentFilterSummary}>
+          <span>
+            {t.shownCount({
+              shown: filteredItems.length.toLocaleString(locale),
+              total: items.length.toLocaleString(locale),
+            })}
+          </span>
+          <Button
+            size="small"
+            variant="ghost"
+            onClick={() => {
+              setQuery('');
+              setFilter('all');
+            }}
+          >
+            {t.resetFilters}
+          </Button>
+        </div>
+      )}
       {view === null ? (
         error === null && <Loading label={strings.mods.loading} />
       ) : items.length === 0 ? (
         <EmptyContent instance={instance} onBrowse={onBrowse} />
+      ) : filteredItems.length === 0 ? (
+        <div className={styles.contentEmptyFilter}>
+          <p>{t.nothingMatches}</p>
+          <Button
+            size="small"
+            onClick={() => {
+              setQuery('');
+              setFilter('all');
+            }}
+          >
+            {t.resetFilters}
+          </Button>
+        </div>
       ) : (
         FOLDERS.map((group) => {
-          const inFolder = items.filter((i) => i.folder === group);
+          const inFolder = filteredItems.filter((i) => i.folder === group);
           if (inFolder.length === 0) return null;
+          const selectable = inFolder.filter((i) => !i.directory);
+          const allSelected =
+            selectable.length > 0 && selectable.every((i) => selected.has(onPath(i.path)));
           return (
-            <Panel key={group} title={t.folders[group]} level={3} count={inFolder.length}>
-              <ul className={styles.items}>
-                {inFolder.map((item) => (
-                  <Row
-                    key={rowKey(item)}
-                    item={item}
-                    update={byPath.get(item.path)}
-                    known={knownByPath.get(onPath(item.path))}
-                    own={ownByPath.get(onPath(item.path))}
-                    waiting={waiting}
-                    pending={own}
-                    onOpen={onOpen}
-                    onCheck={() => ipc.modsNeededBy(id, item.path)}
-                    onToggle={() => {
-                      change(ipc.modsSetEnabled(id, item.path, !item.enabled));
+            <Panel
+              key={group}
+              title={t.folders[group]}
+              level={3}
+              count={inFolder.length}
+              aside={
+                selectMode && selectable.length > 0 ? (
+                  <Button
+                    size="small"
+                    variant="ghost"
+                    disabled={waiting}
+                    aria-disabled={own || undefined}
+                    onClick={() => {
+                      if (!own) toggleFolderSelection(inFolder);
                     }}
-                    onRemove={(also) => {
-                      change(
-                        (async () => {
-                          await withCopy(id, (withoutCopy) =>
-                            ipc.modsRemove(id, item.path, withoutCopy),
-                          );
-                          for (const path of also) await ipc.modsRemove(id, path, true);
-                        })(),
-                      );
-                    }}
-                    onUpdate={(title) => {
-                      const offer = byPath.get(item.path);
-                      if (offer !== undefined) onUpdate(offer, title, item.world);
-                    }}
-                    onPin={() => {
-                      change(ipc.modsPin(id, item.path, !item.pinned).then(() => undefined));
-                    }}
-                    unusedLibrary={unusedNow.has(onPath(item.path))}
-                    onLinks={() => {
-                      setLinksOf({ path: item.path, title: lookOf(item.path)?.title ?? item.name });
-                    }}
-                  />
-                ))}
-              </ul>
+                  >
+                    {allSelected
+                      ? t.clearFolderSelection
+                      : t.selectAllInFolder({ count: selectable.length })}
+                  </Button>
+                ) : undefined
+              }
+            >
+              {selectMode ? (
+                <ul className={styles.pickList}>
+                  {inFolder.map((item) => {
+                    const knownItem = knownByPath.get(onPath(item.path));
+                    const ownItem = ownByPath.get(onPath(item.path));
+                    const title = contentDisplayTitle(item, knownItem, ownItem);
+                    const versionNumber =
+                      item.versionNumber ?? knownItem?.versionNumber ?? ownItem?.version ?? null;
+                    const source = item.source ?? knownItem?.source ?? null;
+                    const update = byPath.get(item.path);
+                    const unusedLibrary = unusedNow.has(onPath(item.path));
+                    const isSelected = !item.directory && selected.has(onPath(item.path));
+                    return (
+                      <li
+                        key={rowKey(item)}
+                        className={[
+                          styles.pickItem,
+                          isSelected && styles.pickItemSelected,
+                          item.directory && styles.pickItemDisabled,
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
+                        onClick={(event) => {
+                          togglePick(item, event.shiftKey);
+                        }}
+                      >
+                        <span className={styles.pickCheck}>
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            disabled={item.directory || waiting || own}
+                            aria-label={t.selectItem({ name: isolate(title) })}
+                            onChange={() => undefined}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              togglePick(item, event.shiftKey);
+                            }}
+                          />
+                        </span>
+                        <ProjectIcon
+                          hit={{
+                            icon: item.icon ?? knownItem?.icon ?? null,
+                            title,
+                            slug: item.name,
+                          }}
+                          className={styles.pickIcon}
+                        />
+                        <span className={styles.pickName}>
+                          <bdi>{title}</bdi>
+                          {versionNumber !== null && (
+                            <span className={styles.itemVersion}>
+                              <bdi>{versionNumber}</bdi>
+                            </span>
+                          )}
+                          {item.pinned && (
+                            <span className={styles.itemPin} title={t.pinnedHint}>
+                              <Icon name="pin" size={14} />
+                              <span className={catalog.visuallyHidden}>{t.pinnedHint}</span>
+                            </span>
+                          )}
+                          {!item.enabled && <Tag>{t.off}</Tag>}
+                          {item.dependency &&
+                            (unusedLibrary ? (
+                              <Tag tone="warning">{t.unusedLibrary}</Tag>
+                            ) : (
+                              <Tag>{t.dependency}</Tag>
+                            ))}
+                          {item.fromPack ? (
+                            <Tag>{t.fromPack}</Tag>
+                          ) : (
+                            item.projectId === null && <Tag>{t.byHand}</Tag>
+                          )}
+                          {update !== undefined && (
+                            <Tag tone="warning">
+                              {t.updateTo({ version: isolate(update.toNumber) })}
+                            </Tag>
+                          )}
+                        </span>
+                        <span className={styles.pickMeta}>
+                          {source !== null && `${isolate(strings.mods.sources[source])} · `}
+                          <bdi dir="ltr">{item.path}</bdi>
+                          {!item.directory && ` · ${isolate(formatBytes(item.size))}`}
+                          {item.world !== null && ` · ${t.inWorld({ world: isolate(item.world) })}`}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <ul className={styles.items}>
+                  {inFolder.map((item) => (
+                    <Row
+                      key={rowKey(item)}
+                      item={item}
+                      update={byPath.get(item.path)}
+                      known={knownByPath.get(onPath(item.path))}
+                      own={ownByPath.get(onPath(item.path))}
+                      waiting={waiting}
+                      pending={own}
+                      onOpen={onOpen}
+                      onCheck={() => ipc.modsNeededBy(id, item.path)}
+                      onToggle={() => {
+                        change(ipc.modsSetEnabled(id, item.path, !item.enabled));
+                      }}
+                      onRemove={(also) => {
+                        change(
+                          (async () => {
+                            await withCopy(id, (withoutCopy) =>
+                              ipc.modsRemove(id, item.path, withoutCopy),
+                            );
+                            for (const path of also) await ipc.modsRemove(id, path, true);
+                          })(),
+                        );
+                      }}
+                      onUpdate={(title) => {
+                        const offer = byPath.get(item.path);
+                        if (offer !== undefined) onUpdate(offer, title, item.world);
+                      }}
+                      onPin={() => {
+                        change(ipc.modsPin(id, item.path, !item.pinned).then(() => undefined));
+                      }}
+                      unusedLibrary={unusedNow.has(onPath(item.path))}
+                      onLinks={() => {
+                        setLinksOf({
+                          path: item.path,
+                          title: lookOf(item.path)?.title ?? item.name,
+                        });
+                      }}
+                    />
+                  ))}
+                </ul>
+              )}
             </Panel>
           );
         })
+      )}
+      {selectMode && selectedItems.length > 0 && (
+        <div className={styles.bulkBar} role="region" aria-label={t.bulkRegion}>
+          <div className={styles.bulkTop}>
+            <span className={styles.bulkCount}>
+              {t.selectedCount({ count: selectedItems.length })}
+            </span>
+            <Button size="small" variant="ghost" disabled={waiting} onClick={clearSelection}>
+              {t.clearSelection}
+            </Button>
+            {phone && hasBulkMore && (
+              <span className={styles.bulkMoreTop}>
+                <MoreMenu
+                  label={strings.nav.more}
+                  ariaLabel={t.bulkMoreActions}
+                  icon={<Icon name="more" size={18} />}
+                  iconOnly
+                  caret={false}
+                  current={false}
+                  buttonClassName={[buttons.button, buttons.secondary, buttons.small].join(' ')}
+                  menuClassName={styles.bulkMenuUp}
+                  entries={bulkMoreEntries}
+                />
+              </span>
+            )}
+            <div className={styles.bulkActions}>
+              {disabledSelected.length > 0 && (
+                <Button
+                  size="small"
+                  disabled={waiting}
+                  aria-disabled={own || bulkCheckingNeeds || undefined}
+                  onClick={runBulkEnable}
+                >
+                  {t.bulkEnable}
+                </Button>
+              )}
+              {enabledSelected.length > 0 && (
+                <Button
+                  size="small"
+                  disabled={waiting}
+                  aria-disabled={own || bulkCheckingNeeds || undefined}
+                  onClick={runBulkDisable}
+                >
+                  {t.bulkDisable}
+                </Button>
+              )}
+              <Button
+                size="small"
+                variant="danger"
+                disabled={waiting}
+                aria-disabled={own || bulkCheckingNeeds || undefined}
+                onClick={startBulkRemove}
+              >
+                <Icon name="trash" size={16} />
+                {t.bulkRemove}
+              </Button>
+              {!phone && hasBulkMore && (
+                <MoreMenu
+                  label={strings.nav.more}
+                  ariaLabel={t.bulkMoreActions}
+                  icon={<Icon name="more" size={18} />}
+                  iconOnly
+                  caret={false}
+                  current={false}
+                  buttonClassName={[buttons.button, buttons.secondary, buttons.small].join(' ')}
+                  menuClassName={styles.bulkMenuUp}
+                  entries={bulkMoreEntries}
+                />
+              )}
+            </div>
+          </div>
+          {bulkCheckingNeeds && (
+            <p role="status" className={styles.bulkStatus}>
+              {t.bulkCheckingNeeds}
+            </p>
+          )}
+          {bulkAsking !== null && (
+            <div className={styles.bulkConfirm}>
+              <Confirm
+                label={t.selectedCount({ count: selectedItems.length })}
+                action={
+                  bulkAsking === 'off'
+                    ? t.turnOffAnyway
+                    : t.bulkConfirmRemove({ count: selectedItems.length })
+                }
+                actionVariant={bulkAsking === 'off' ? 'primary' : 'danger'}
+                cancel={t.cancel}
+                pending={false}
+                held={waiting || own}
+                onYes={() => {
+                  const wanted = bulkAsking;
+                  const also =
+                    bulkUnused !== null && bulkAlsoUnused ? bulkUnused.map((u) => u.path) : [];
+                  setBulkAsking(null);
+                  setBulkNeeds(null);
+                  if (wanted === 'off') {
+                    const paths = enabledSelected.map((item) => item.path);
+                    change(
+                      ipc.modsSetEnabledMany(id, paths, false).then(() => undefined),
+                      true,
+                    );
+                  } else {
+                    const paths = [
+                      ...new Set([...selectedItems.map((item) => item.path), ...also]),
+                    ];
+                    change(
+                      withCopy(id, (withoutCopy) =>
+                        ipc.modsRemoveMany(id, paths, withoutCopy),
+                      ).then(() => undefined),
+                      true,
+                    );
+                  }
+                }}
+                onNo={() => {
+                  setBulkAsking(null);
+                  setBulkNeeds(null);
+                }}
+              >
+                {bulkAsking === 'remove' && (
+                  <p>{t.bulkRemoveQuestion({ count: selectedItems.length })}</p>
+                )}
+                {bulkNeededBy !== null && (
+                  <p>{t.bulkNeededBy({ names: bulkNeededBy.map(isolate).join(', ') })}</p>
+                )}
+                {bulkInWorlds && (
+                  <p>{t.bulkInWorlds({ worlds: bulkInWorlds.map(isolate).join(', ') })}</p>
+                )}
+                {bulkUnused !== null && (
+                  <Choice
+                    type="checkbox"
+                    checked={bulkAlsoUnused}
+                    title={t.bulkAlsoRemove({
+                      names: bulkUnused.map((u) => isolate(u.title)).join(', '),
+                    })}
+                    onChange={(event) => {
+                      setBulkAlsoUnused(event.target.checked);
+                    }}
+                  />
+                )}
+              </Confirm>
+            </div>
+          )}
+        </div>
       )}
       {enteringCode && pack !== null && (
         <PackCodeDialog
@@ -1080,15 +1744,12 @@ export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision 
           }}
         />
       )}
-      {saving && (
+      {savingProjects !== null && (
         <SaveInstalledDialog
           name={instance.displayName}
-          projects={items.flatMap((item) => {
-            const project = item.projectId ?? knownByPath.get(onPath(item.path))?.projectId;
-            return project === undefined ? [] : [project];
-          })}
+          projects={savingProjects}
           onClose={() => {
-            setSaving(false);
+            setSavingProjects(null);
           }}
         />
       )}

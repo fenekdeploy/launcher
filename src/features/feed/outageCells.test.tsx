@@ -99,6 +99,35 @@ describe('outage cards in the feed', () => {
     ]);
   });
 
+  it('shows Fenek account and updates/mirror outages and their recovery', async () => {
+    const oauth: Outage = { service: 'oauth', since: since(15) };
+    const updates: Outage = { service: 'updates', since: since(5) };
+    backend([[oauth], [updates], []]);
+    show();
+    const oauthCard = await screen.findByRole('article', {
+      name: 'Fenek account sign-in is down. It’s us, not you',
+    });
+    expect(
+      within(oauthCard).getByText(
+        /^You can’t sign in to your Fenek account right now\. Installed games still launch\. · since /,
+      ),
+    ).toBeVisible();
+    fireEvent.click(within(oauthCard).getByRole('button', { name: 'Check again' }));
+    const updatesCard = await screen.findByRole('article', {
+      name: 'Launcher updates and download mirror are down. It’s us, not you',
+    });
+    expect(updatesCard).toBeVisible();
+    expect(
+      await screen.findByRole('article', { name: 'Working again: Fenek account' }),
+    ).toBeVisible();
+    fireEvent.click(within(updatesCard).getByRole('button', { name: 'Check again' }));
+    expect(
+      await screen.findByRole('article', {
+        name: 'Working again: Fenek account, Updates and mirror',
+      }),
+    ).toBeVisible();
+  });
+
   it('hides an outage until it ends, not the next one', async () => {
     backend([[files]]);
     const first = show();

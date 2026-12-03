@@ -590,7 +590,9 @@
           "friends": "Друзі й чат не працюють. Проблема в нас, не у вас",
           "worlds": "Світи з друзями не працюють. Проблема в нас, не у вас",
           "mods": "Каталог модів не працює. Проблема в нас, не у вас",
-          "skins": "Скіни не працюють. Проблема в нас, не у вас"
+          "skins": "Скіни не працюють. Проблема в нас, не у вас",
+          "oauth": "Вхід до облікового запису Fenek не працює. Проблема в нас, не у вас",
+          "updates": "Оновлення лаунчера та дзеркало завантажень не працюють. Проблема в нас, не у вас"
         },
         "meaning": {
           "microsoft": "Увійти та змінити скін поки не можна.",
@@ -599,7 +601,9 @@
           "friends": "Решта функцій лаунчера працює.",
           "worlds": "Одиночна гра працює.",
           "mods": "Установлені моди й далі працюють.",
-          "skins": "Гра працює, скіни з’являться пізніше."
+          "skins": "Гра працює, скіни з’являться пізніше.",
+          "oauth": "Увійти до облікового запису Fenek поки не можна. Установлені ігри й далі запускаються.",
+          "updates": "Оновлення та завантаження з дзеркала поки недоступні. Установлені ігри й далі працюють."
         },
         "name": {
           "microsoft": "Вхід до Microsoft",
@@ -608,7 +612,9 @@
           "friends": "Друзі й чат",
           "worlds": "Світи з друзями",
           "mods": "Каталог модів",
-          "skins": "Скіни"
+          "skins": "Скіни",
+          "oauth": "Обліковий запис Fenek",
+          "updates": "Оновлення та дзеркало"
         },
         "severalTitle": "Зараз не працюють кілька сервісів",
         "severalLine": "Проблема не у вас: наш сервер бачить те саме.",
@@ -1757,7 +1763,17 @@
           },
           "keys": "Клавіші",
           "zoom": "Масштаб",
-          "more": "Ще"
+          "more": "Ще",
+          "paint": "Що малювати",
+          "glow": {
+            "title": "Світіння",
+            "level": "Яскравість",
+            "levelN": "Яскравість {n}",
+            "hint": "Пікселі, що світяться, видно в темряві, як очі павука. Олівець задає яскравість світіння пікселя від 1 до 15, а гумка вимикає світіння. Колір пікселя при цьому не змінюється. Світіння бачать гравці з модом лаунчера, а персонаж тут показує, як скін виглядає вночі.",
+            "count": "{n, plural, one {Світиться # піксель} few {Світяться # пікселі} many {Світяться # пікселів} other {Світиться # пікселя}}",
+            "none": "Ще нічого не світиться.",
+            "clear": "Вимкнути все"
+          }
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -2535,7 +2551,10 @@
           "waiting": "очікує на надсилання",
           "hereOnly": "лише на цьому пристрої",
           "copy": "копія з {device}",
-          "copyElsewhere": "копія з іншого пристрою"
+          "copyElsewhere": "копія з іншого пристрою",
+          "open": "відкрито на {device}",
+          "openElsewhere": "відкрито на іншому пристрої",
+          "openNotice": "Один із цих світів зараз відкрито на іншому пристрої. Якщо відкрити його й тут, збережуться обидві копії."
         },
         "syncOff": "«{name}» залишається лише на цьому пристрої. Копія у хмарі теж залишиться на місці.",
         "syncOn": "«{name}» знову синхронізується."
@@ -2552,7 +2571,14 @@
       "busy": "Інсталяція зайнята, тому зараз її налаштування змінити не можна.",
       "javaNone": "Вибирається під час установлення",
       "notesHint": "Це бачите лише ви: для чого ця інсталяція, які в ній моди й сервери та все, що варто запам’ятати.",
-      "graphicsByPack": "Задано автором збірки"
+      "graphicsByPack": "Задано автором збірки",
+      "phoneRenderer": "Рендерер OpenGL",
+      "phoneRendererAuto": "Авто",
+      "phoneRendererMobileglues": "MobileGlues",
+      "phoneRendererGl4es": "GL4ES",
+      "phoneRendererHint": "Авто вибирає MobileGlues для 1.17+, а GL4ES — для 1.16 і старіших збірок. Змінюйте лише тоді, коли гра або мод неправильно відображає графіку.",
+      "phoneRendererWarnGl4es": "GL4ES підтримує лише OpenGL 2.1 — для Minecraft 1.17+ зазвичай потрібен MobileGlues (або Авто).",
+      "phoneRendererWarnMobileglues": "MobileGlues не підтримує фіксовані функції OpenGL 2.1 — у Minecraft 1.16 і старіших версіях екран може бути порожнім. Використовуйте GL4ES (або Авто)."
     },
     "memory": {
       "recommended": "Рекомендовано {mib, number, ::group-off} МіБ: {reason}.",
@@ -2971,6 +2997,21 @@
         "title": "Мод несумісний з Android",
         "cause": "{modId, select, none {Мод} other {Мод {modId}}} спробував завантажити бібліотеку для ПК з Linux ({module}, потрібна {library}), якої немає в Android.",
         "fix": "Вимкніть або видаліть цей мод — додати підтримку Android може лише його автор."
+      },
+      "phoneModAlign": {
+        "title": "Мод несумісний з Android-пристроями (16 КБ)",
+        "cause": "{modId, select, none {Мод} other {Мод {modId}}} містить бібліотеку ({module}) з вирівнюванням 4 КБ, яку не можуть завантажити пристрої з Android 15+ і сторінками пам’яті розміром 16 КБ.",
+        "fix": "Вимкніть або видаліть цей мод чи спробуйте новішу версію з підтримкою Android 15+."
+      },
+      "macModArch": {
+        "title": "Мод створено для іншого процесора Mac",
+        "cause": "{modId, select, none {Мод} other {Мод {modId}}} спробував завантажити бібліотеку ({module}) для архітектури {have}, а цьому Mac потрібна {need}.",
+        "fix": "Вимкніть цей мод або виберіть версію для процесора вашого Mac."
+      },
+      "platformModNative": {
+        "title": "Бібліотека мода несумісна з цією системою",
+        "cause": "{modId, select, none {Мод} other {Мод {modId}}} спробував завантажити нативну бібліотеку ({module}), яка не підходить для вашої операційної системи або процесора.",
+        "fix": "Вимкніть або видаліть цей мод чи виберіть версію для вашої системи."
       }
     },
     "reports": {
@@ -4559,7 +4600,17 @@
         "pcOnlyPlatforms": {
           "windows": "Windows",
           "macos": "macOS",
-          "linux": "Linux на комп’ютері"
+          "linux": "Linux на комп’ютері",
+          "windows-x64": "Windows",
+          "windows-arm64": "Windows (ARM64)",
+          "macos-arm64": "macOS (Apple Silicon)",
+          "macos-x64": "macOS (Intel)",
+          "linux-x64": "Linux",
+          "linux-arm64": "Linux (ARM64)",
+          "linux-arm32": "Linux (ARM32)",
+          "android": "Android",
+          "android-arm64": "Android (ARM64)",
+          "android-arm32": "Android (ARM32)"
         },
         "pcOnlyHere": "У цій версії є бібліотеки лише для комп’ютерів, тому на цьому телефоні вона не запуститься.",
         "graphicsPhone": "{pc}, на телефоні {phone}",
@@ -4596,7 +4647,14 @@
         "phoneRiskReasons": {
           "vulkan_only": "рендерер Vulkan",
           "desktop_gui": "вікна для ПК"
-        }
+        },
+        "platformFact": "Системи",
+        "otherPlatform": "Інші системи",
+        "otherPlatformFact": "Може не запуститися тут: містить нативні бібліотеки лише для {platforms}.",
+        "otherPlatformHere": "Ця версія містить нативні бібліотеки лише для {platforms}, тому може не запуститися на цьому комп’ютері. Ви все одно можете встановити її або вибрати іншу версію.",
+        "osIncompatible": "Не для цієї системи",
+        "osIncompatibleFact": "Позначено як несумісний із вашою операційною системою.",
+        "osIncompatibleHere": "Цей мод позначено як несумісний із вашою операційною системою, тому він може не запуститися."
       },
       "add": {
         "title": "Додати {title} до «{name}»",
@@ -4658,7 +4716,8 @@
         "wrong": "Для {title} потрібен {mod}{versions}, але {from} має версію {found}.",
         "breaksHere": "{title} не працює разом із {mod} {found}.",
         "twice": "В інсталяції є кілька копій {mod}: {files}. Залиште одну з них.",
-        "otherLoader": "{title} створено для {loader}, а в цій інсталяції інший завантажувач модів."
+        "otherLoader": "{title} створено для {loader}, а в цій інсталяції інший завантажувач модів.",
+        "otherPlatform": "{title} містить нативні бібліотеки лише для {platforms}, тому на цьому комп’ютері мод може не запуститися."
       },
       "launchCheck": {
         "title": "Гра може не запуститися",
@@ -4686,16 +4745,16 @@
         "stepChoose": "Вибір",
         "stepReview": "Перевірка",
         "stepCopy": "Перенесення",
-        "dropHere": "Перетягніть сюди папку або zip",
+        "dropHere": "Перетягніть сюди папку, zip або .mrpack",
         "dropOr": "або",
         "dropRelease": "Відпустіть, щоб побачити вміст",
-        "dropOne": "Потрібна одна папка або один zip",
+        "dropOne": "Потрібна одна папка, один zip або один .mrpack",
         "fits": "Підходить:",
         "fitsMore": "ще {count}",
         "untouched": "Початкові файли не змінюються: усе копіюється в нову інсталяцію.",
-        "pickZip": "Вибрати zip…",
+        "pickZip": "Вибрати zip або .mrpack…",
         "pickFolder": "Вибрати папку…",
-        "pickZipTitle": "Виберіть експортовану інсталяцію (zip)",
+        "pickZipTitle": "Виберіть експортовану інсталяцію (zip або .mrpack)",
         "pickFolderTitle": "Виберіть папку інсталяції або папку з модами",
         "reading": "Перевіряємо вміст…",
         "formats": {
@@ -4714,7 +4773,8 @@
           "prism": "Інсталяція Prism Launcher або MultiMC",
           "minecraft": "Профіль Minecraft Launcher",
           "zalith": "Збірка Zalith Launcher",
-          "fcl": "Збірка Fold Craft Launcher"
+          "fcl": "Збірка Fold Craft Launcher",
+          "mrpack": "Збірка Modrinth (.mrpack)"
         },
         "mods": "{count, plural, few {# моди} many {# модів} one {# мод} other {# мода}}",
         "files": "{count, plural, few {# файли} many {# файлів} one {# файл} other {# файла}}",
@@ -4751,7 +4811,7 @@
         "chooseVersion": "Вибрати версію",
         "had": "Уже є",
         "needVersion": "Виберіть версію для позначених збірок.",
-        "bring": "{count, plural, few {Перенести # збірки} many {Перенести # збірок} one {Перенести # збірку} other {Перенести # збірки}}",
+        "bring": "{count, plural, one {Перенести # збірку} few {Перенести # збірки} many {Перенести # збірок} other {Перенести # збірки}}",
         "queue": "Збірка {at} із {total}",
         "waiting": "Очікує",
         "now": "Зараз",
@@ -4827,7 +4887,8 @@
         },
         "gameFolder": "Папка гри/mods",
         "noLoader": "Без завантажувача модів",
-        "manyFrom": "Prism Launcher або MultiMC"
+        "manyFrom": "Prism Launcher або MultiMC",
+        "downloading": "Завантажуємо моди"
       },
       "pack": {
         "install": "Встановити",
@@ -5063,7 +5124,57 @@
         "packOfferedShared": "Є новіша версія збірки.",
         "packCodeHint": "Код від друга, наприклад K7QM-3XRP, або посилання на нього. Підійде лише код цієї ж збірки. Надалі оновлення надходитимуть за ним.",
         "packCodeSaved": "Код збережено. Тепер оновлення збірки надходитимуть за ним.",
-        "packNamed": "Встановлено зі збірки {title}"
+        "packNamed": "Встановлено зі збірки {title}",
+        "dropHint": "Відпустіть, щоб додати моди, пакети ресурсів або шейдери",
+        "dropAdded": "{count, plural, one {Додано файл: {names}} few {Додано {count} файли: {names}} many {Додано {count} файлів: {names}} other {Додано {count} файла: {names}}}",
+        "dropWrongLoader": "{count, plural, one {Додано, але призначено для іншого завантажувача модів: {names}} few {Додано, але призначено для іншого завантажувача модів: {names}} many {Додано, але призначено для іншого завантажувача модів: {names}} other {Додано, але призначено для іншого завантажувача модів: {names}}}",
+        "dropBlocked": "{count, plural, one {Каталог заблокував шкідливий файл: {names}} few {Каталог заблокував шкідливі файли: {names}} many {Каталог заблокував шкідливі файли: {names}} other {Каталог заблокував шкідливі файли: {names}}}",
+        "dropUnsupported": "{count, plural, one {Пропущено непідтримуваний файл: {names}} few {Пропущено непідтримувані файли: {names}} many {Пропущено непідтримувані файли: {names}} other {Пропущено непідтримувані файли: {names}}}",
+        "searchLabel": "Пошук серед установлених файлів",
+        "searchPlaceholder": "Пошук за назвою чи файлом…",
+        "searchClear": "Очистити пошук",
+        "filterLabel": "Фільтр",
+        "filterAll": "Усі ({count})",
+        "filterGroupStatus": "Стан",
+        "filterGroupFolder": "Розділ",
+        "filterEnabled": "Увімкнені ({count})",
+        "filterDisabled": "Вимкнені ({count})",
+        "filterUpdates": "Є оновлення ({count})",
+        "filterPinned": "Закріплені ({count})",
+        "filterUnused": "Не потрібні ({count})",
+        "filterByHand": "Додані вручну ({count})",
+        "filterFolder": "{name} ({count})",
+        "sortLabel": "Сортування",
+        "sortDefault": "Типовий порядок",
+        "sortName": "Назва (А–Я)",
+        "sortSize": "Розмір",
+        "sortDisabledFirst": "Спочатку вимкнені",
+        "sortUpdatesFirst": "Спочатку з оновленнями",
+        "moreActions": "Інші дії з установленими файлами",
+        "bulkMoreActions": "Інші групові дії",
+        "shownCount": "Показано {shown} з {total}",
+        "resetFilters": "Скинути фільтри",
+        "nothingMatches": "За цими фільтрами нічого не знайдено.",
+        "selectMode": "Вибрати",
+        "selectDone": "Готово",
+        "selectItem": "Вибрати {name}",
+        "selectAllInFolder": "Вибрати всі ({count})",
+        "clearFolderSelection": "Зняти всі",
+        "bulkRegion": "Групові дії",
+        "selectedCount": "Вибрано: {count}",
+        "clearSelection": "Зняти",
+        "bulkEnable": "Увімкнути",
+        "bulkDisable": "Вимкнути",
+        "bulkRemove": "Видалити",
+        "bulkPin": "Закріпити вибрані",
+        "bulkUnpin": "Відкріпити вибрані",
+        "bulkSaveFavs": "Зберегти вибрані в теку",
+        "bulkConfirmRemove": "Видалити ({count})",
+        "bulkRemoveQuestion": "{count, plural, one {Видалити # вибраний файл з інсталяції? Перед видаленням буде створено резервну копію світів.} few {Видалити # вибрані файли з інсталяції? Перед видаленням буде створено одну спільну резервну копію світів.} many {Видалити # вибраних файлів з інсталяції? Перед видаленням буде створено одну спільну резервну копію світів.} other {Видалити # вибраного файла з інсталяції? Перед видаленням буде створено одну спільну резервну копію світів.}}",
+        "bulkNeededBy": "Деякі з них потрібні іншим увімкненим модам: {names}. Без них ці моди не запустяться.",
+        "bulkInWorlds": "Блоки з цих модів є в цих світах: {worlds}. Без цих модів блоки зникнуть, коли гра наступного разу збереже світ.",
+        "bulkAlsoRemove": "Також видалити бібліотеки, потрібні лише цим модам: {names}",
+        "bulkCheckingNeeds": "Перевіряємо залежності…"
       },
       "catalog": {
         "requestsGroup": "Ваші запити до каталогу",
@@ -6434,7 +6545,9 @@
         "game": "Усі збірки мають використовувати однакову версію Minecraft і той самий завантажувач модів.",
         "loader": "Виберіть завантажувач модів: Fabric, Quilt, Forge або NeoForge.",
         "banned": "Можна заборонити до 50 модів із каталогу.",
-        "server": "Щось пішло не так. Спробуйте ще раз."
+        "server": "Щось пішло не так. Спробуйте ще раз.",
+        "webhook": "Введіть коректне посилання на вебхук Discord (https://discord.com/api/webhooks/…).",
+        "webhook_failed": "Discord не прийняв тестове повідомлення. Перевірте, чи вебхук не видалено."
       },
       "add": {
         "title": "Додати сервер",
@@ -6739,7 +6852,23 @@
           "copy": "Копіювати: {what}",
           "copied": "Скопійовано",
           "bannedHint": "Лаунчер не вмикатиме їх в інсталяції цього сервера. Це не античит."
-        }
+        },
+        "month": "Гравців за 30 днів",
+        "monthRange": "За 30 днів: від {min, number} до {max, number}",
+        "monthEmpty": "За 30 днів гравців не було",
+        "periodWeek": "7 днів",
+        "periodMonth": "30 днів",
+        "downSince": "Не відповідає з {since}",
+        "alertsTitle": "Сповіщення про збої (Discord)",
+        "alertsHint": "Вставте вебхук каналу Discord, щоб отримувати сповіщення, коли сервер не відповість на 2 щогодинні перевірки поспіль і коли знову запрацює.",
+        "alertsPlaceholder": "https://discord.com/api/webhooks/…",
+        "alertsSave": "Зберегти вебхук",
+        "alertsTest": "Перевірити",
+        "alertsRemove": "Видалити вебхук",
+        "alertsSaved": "Вебхук збережено.",
+        "alertsTested": "Тестове повідомлення надіслано в Discord.",
+        "alertsRemoved": "Вебхук видалено.",
+        "alertsActive": "Підключено: {masked}"
       },
       "build": {
         "title": "Збірка сервера",
@@ -7320,7 +7449,35 @@
       "worldAskFacts": "Одноразовий код для входу у світ «{room}», дійсний 24 години",
       "askedToOpen": "{nick} просить відкрити світ «{name}»",
       "friendActions": "Дії: {nick}",
-      "projectShared": "{nick} ділиться знахідкою з каталогу"
+      "projectShared": "{nick} ділиться знахідкою з каталогу",
+      "emotes": {
+        "open": "Емодзі та наліпки",
+        "stickersTab": "Фенек",
+        "emojiTab": "Емодзі",
+        "recent": "Нещодавні",
+        "addReaction": "Додати реакцію",
+        "quickReactions": "Швидкі реакції",
+        "moreReactions": "Ще реакції",
+        "stickerPreview": "Наліпка"
+      },
+      "actions": {
+        "muteRoom": "Вимкнути сповіщення",
+        "unmuteRoom": "Увімкнути сповіщення",
+        "mutePrompt": "Вимкнути звук і сповіщення:",
+        "mute1h": "1 година",
+        "mute8h": "8 годин",
+        "muteForever": "До ввімкнення",
+        "roomMuted": "Сповіщення вимкнено",
+        "reply": "Відповісти",
+        "replyingTo": "Відповідь для {nick}",
+        "replyDeleted": "Повідомлення видалено",
+        "edit": "Змінити",
+        "editing": "Редагування",
+        "edited": "ред.",
+        "save": "Зберегти",
+        "delete": "Видалити",
+        "confirmDelete": "Видалити це повідомлення для всіх?"
+      }
     },
     "voice": {
       "call": "Зателефонувати",
@@ -7400,7 +7557,14 @@
         "pushKeyMac": "У macOS система попросить надати лаунчеру дозвіл у параметрах доступності. Без нього клавіша працюватиме лише у вікні лаунчера.",
         "pushKeyNone": "Виберіть клавішу. Без неї мікрофон не вмикатиметься.",
         "keyWindowOnly": "Система не дозволяє лаунчеру розпізнавати натискання клавіші в інших вікнах, тому вона працює лише тут. У macOS надайте лаунчеру дозвіл: Системні параметри → Приватність і безпека → Доступність.",
-        "thresholdValue": "{value} дБ"
+        "thresholdValue": "{value} дБ",
+        "autoGain": "Авторегулювання гучності",
+        "autoGainHint": "Плавно підсилює тихий звук мікрофона та приглушує різкі крики.",
+        "hotkeys": "Гарячі клавіші",
+        "muteKey": "Вимкнути мікрофон",
+        "deafenKey": "Вимкнути звук",
+        "keyClear": "Прибрати",
+        "hotkeysHint": "Натисніть, щоб перемкнути під час дзвінка, навіть у грі. Гра теж реагуватиме на це натискання."
       },
       "keys": {
         "left": "{key} (ліва)",
@@ -8425,7 +8589,8 @@
           "world": "Світ",
           "mod": "Мод",
           "resourcePack": "Пакет ресурсів",
-          "skin": "Скін"
+          "skin": "Скін",
+          "shaderPack": "Шейдери"
         },
         "installPack": "Відкрити збірку в каталозі",
         "packNotInCatalog": "Цієї збірки немає в каталозі, а лаунчер установлює збірки лише з каталогу.",
@@ -8442,7 +8607,39 @@
         "notOpened": "Лаунчер не може відкрити файл такого типу.",
         "noSpace": "На телефоні бракує місця для цього файлу.",
         "tooLarge": "Файл завеликий для лаунчера.",
-        "unreadable": "Не вдалося прочитати файл."
+        "unreadable": "Не вдалося прочитати файл.",
+        "addShaderPack": "Додати шейдери"
+      },
+      "folderFallback": {
+        "titles": {
+          "game": "Папка гри",
+          "mods": "Папка модів",
+          "saves": "Папка світів",
+          "resourcepacks": "Папка пакетів ресурсів",
+          "shaderpacks": "Папка шейдерів",
+          "logs": "Папка журналів",
+          "screenshots": "Папка знімків екрана",
+          "config": "Папка налаштувань",
+          "crashReports": "Папка звітів про збої"
+        },
+        "intro": "Прошивка телефона не дозволила відкрити системний файловий менеджер напряму. Ви можете відкрити цю папку вручну через «Файли» або ZArchiver — лаунчер уже підключено до системного сховища Android.",
+        "pathLabel": "Шлях у файловому менеджері",
+        "filesApp": "Файли",
+        "appName": "Fenek Launcher",
+        "step1": "Відкрийте застосунок «Файли» (або ZArchiver).",
+        "step2": "У бічному меню виберіть Fenek Launcher.",
+        "step3Root": "Відкрийте папку {target}.",
+        "step3Sub": "Відкрийте {target} → {subpath}.",
+        "addMod": "Додати файл .jar з телефона",
+        "addingMod": "Додаємо…",
+        "pickModTitle": "Виберіть мод (.jar)",
+        "modAdded": "Додано як {name}.",
+        "retry": "Повторити",
+        "retryFull": "Спробувати відкрити ще раз",
+        "retrying": "Відкриваємо…",
+        "copyPath": "Копіювати шлях",
+        "copied": "Скопійовано",
+        "close": "Закрити"
       }
     },
     "parental": {
@@ -8715,7 +8912,8 @@
         "consoleTitle": "Консоль лаунчера",
         "filterZip": "ZIP-архів",
         "filterModrinthPack": "Збірка Modrinth",
-        "filterCurseforgePack": "Збірка CurseForge"
+        "filterCurseforgePack": "Збірка CurseForge",
+        "filterImportArchive": "Збірки та ZIP-архіви"
       },
       "phoneEditor": {
         "done": "Готово",
@@ -9109,7 +9307,6 @@
     "Deleting the old data folder": "Видалення старої папки даних",
     "Couldn’t save details of an interrupted operation.": "Не вдалося зберегти відомості про перервану операцію.",
     "Couldn’t download {what} (HTTP {status}).": "Не вдалося завантажити {what} (HTTP {status}).",
-    "Drag in just one folder or one zip.": "Перетягніть одну папку або один zip.",
     "The map stopped drawing.": "Малювання мапи зупинилося.",
     "Duplicating stopped.": "Дублювання зупинено.",
     "Each JVM option must start with \"-\". Put any value after \"=\": {option}": "Кожен параметр JVM має починатися з «-», а значення слід писати після «=»: {option}",
@@ -9999,6 +10196,9 @@
     "The world handoff manifest does not match what the room promised.": "Список файлів для передавання не відповідає заявленому в кімнаті.",
     "The world handoff size does not match its files.": "Розмір передавання світу не збігається з розміром його файлів.",
     "The world handoff was cancelled.": "Передавання світу скасовано.",
-    "This world handoff uses an unsupported format.": "Формат цього передавання світу не підтримується."
+    "This world handoff uses an unsupported format.": "Формат цього передавання світу не підтримується.",
+    "This file isn’t a Minecraft mod (.jar).": "Цей файл — не мод Minecraft (.jar).",
+    "Drag in just one folder, zip or .mrpack.": "Перетягніть лише одну папку, zip або .mrpack.",
+    "Too many files selected.": "Вибрано забагато файлів."
   }
 }

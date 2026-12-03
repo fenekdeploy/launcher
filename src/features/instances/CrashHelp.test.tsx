@@ -851,6 +851,43 @@ describe('CrashHelp', () => {
     setLanguage('en');
   });
 
+  it('explains Android 16 KB alignment, macOS architecture, and platform native mod errors', async () => {
+    for (const tag of ['en', 'ru'] as const) {
+      setLanguage(tag === 'en' ? 'en' : await loadLanguage(tag));
+      const align = crashText({
+        kind: 'mod_failed_to_load',
+        details: { area: 'android_align', modId: 'physics', module: 'libphysx.so' },
+      });
+      expect(align.cause, tag).toContain('physics');
+      expect(align.cause, tag).toContain('libphysx.so');
+      expect(align.fix, tag).not.toMatch(/\{|\bnone\b/);
+
+      const mac = crashText({
+        kind: 'mod_failed_to_load',
+        details: {
+          area: 'macos_arch',
+          modId: 'physx',
+          module: 'libphysx_osx.dylib',
+          have: 'x86_64',
+          need: 'arm64',
+        },
+      });
+      expect(mac.cause, tag).toContain('physx');
+      expect(mac.cause, tag).toContain('x86_64');
+      expect(mac.cause, tag).toContain('arm64');
+      expect(mac.fix, tag).not.toMatch(/\{|\bnone\b/);
+
+      const win = crashText({
+        kind: 'mod_failed_to_load',
+        details: { area: 'platform_native', modId: 'voicechat', module: 'opus_win.dll' },
+      });
+      expect(win.cause, tag).toContain('voicechat');
+      expect(win.cause, tag).toContain('opus_win.dll');
+      expect(win.fix, tag).not.toMatch(/\{|\bnone\b/);
+    }
+    setLanguage('en');
+  });
+
   it('has a sentence for every cause in every language, with or without details', async () => {
     for (const tag of ['en', 'ru', 'ar']) {
       setLanguage(tag === 'en' ? 'en' : await loadLanguage(tag));

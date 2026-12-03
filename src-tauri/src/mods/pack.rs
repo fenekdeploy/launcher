@@ -125,7 +125,7 @@ pub const ROOT_FILES: &[&str] = &[
 ];
 
 /// Programs a pack never brings, wherever they would go.
-pub(super) const PROGRAMS: &[&str] = &[
+pub(crate) const PROGRAMS: &[&str] = &[
     "exe", "bat", "cmd", "com", "scr", "msi", "ps1", "psm1", "vbs", "vbe", "wsf", "lnk", "sh",
     "command", "dll", "so", "dylib", "jnilib", "reg", "hta", "cpl", "app",
 ];
