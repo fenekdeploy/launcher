@@ -2185,7 +2185,11 @@
         "preparing_loader": "Installatieprogramma van de Modloader uitvoeren",
         "finalizing": "Afronden",
         "cancel_requested": "Annuleren",
-        "awaiting_approval": "Wachten op je toestemming"
+        "awaiting_approval": "Wachten op je toestemming",
+        "preparing_pack": "Modpack voorbereiden",
+        "backing_up": "Back-up van de Installatie maken",
+        "downloading_mods": "Modpack downloaden",
+        "unpacking_pack": "Modpack uitpakken"
       },
       "progressLabel": "Downloadvoortgang",
       "bytes": "{done} van {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "Licenties van gamebibliotheken op deze telefoon",
       "gameVersions": "Versies en broncode",
       "versionLine": "Versie {version}, {profile, select, debug {debugbuild} other {releasebuild}}",
-      "discord": "Onze Discord"
+      "discord": "Onze Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Je kunt de game installeren, herstellen en starten. Zonder Microsoft-account start de game als de demoversie van Minecraft, ook als je bent ingelogd met een Launcher-account."
@@ -4668,8 +4673,6 @@
         "next": "Volgende",
         "cancel": "Annuleren",
         "planning": "Controleren wat hiervoor nodig is…",
-        "done": "{count, plural, one {# bestand staat klaar} other {# bestanden staan klaar}}. Alles werkt de volgende keer dat je het spel start.",
-        "close": "Sluiten",
         "misfit": {
           "no_loader": "Deze Installatie heeft geen Modloader.",
           "wrong_loader": "Deze versie is gemaakt voor een andere Modloader.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "Sommige bestanden worden eerst bij de bron gedownload. Dit kan een paar minuten duren.",
         "nothingToDo": "Alles staat al klaar.",
         "fetching": "De catalogus downloadt {count, plural, one {# bestand} other {# bestanden}} bij de bron…",
-        "downloading": "Downloaden: {files} van {total} bestanden",
-        "starting": "Starten…",
-        "progress": "Downloadvoortgang",
-        "stop": "Stoppen",
         "install": "Installeren",
         "turnOn": "Hiermee worden ook ingeschakeld: {names}",
         "held": "{title}: de catalogus controleert dit bestand op malware. Het kan daarom nog niet worden geïnstalleerd.",
@@ -4736,10 +4735,6 @@
         "title": "Kaart {title} toevoegen aan {name}",
         "becomes": "Dit wordt een nieuwe wereld: ‘{world}’ ({size}). Je eigen werelden blijven zoals ze zijn.",
         "fetchingHint": "De catalogus downloadt de kaart eerst van de bron. Dit kan een paar minuten duren.",
-        "fetching": "De catalogus downloadt de kaart van de bron…",
-        "downloading": "Kaart downloaden…",
-        "unpacking": "Wereld toevoegen…",
-        "done": "De kaart is nu de wereld ‘{world}’. Je vindt deze bij Eén speler.",
         "install": "Kaart toevoegen"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{on} van {total}",
           "done": "Klaar"
         },
-        "pinnedKept": "{count, plural, one {# vastgezet bestand is niet gewijzigd.} other {# vastgezette bestanden zijn niet gewijzigd.}}"
+        "pinnedKept": "{count, plural, one {# vastgezet bestand is niet gewijzigd.} other {# vastgezette bestanden zijn niet gewijzigd.}}",
+        "queueInBackground": "Op de achtergrond installeren"
       },
       "requests": {
         "hint": "Wat je aan de catalogus wilt laten toevoegen en hoe ver elke aanvraag is.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "Toestaan van deze bron",
         "allowBody": "Android vraagt dit maar één keer. Zet de schakelaar aan en ga terug. De update gaat vanzelf verder.",
         "openSettings": "Instellingen openen"
-      }
+      },
+      "installingNow": "Update installeren…",
+      "readyBarTitle": "Launcher {version} staat klaar",
+      "readyBarMandatory": "Verplichte update {version}",
+      "readyBarDetails": "Meer info",
+      "readyBarLater": "Later",
+      "misplacedNotice": "Verplaats de Launcher naar ‘Apps’, zodat deze zichzelf kan bijwerken.",
+      "moveToApplications": "Verplaatsen naar Apps",
+      "noticeApt": "Deze Launcher is geïnstalleerd vanuit een .deb-pakket met onze APT-pakketbron. Werk de Launcher bij via de terminal:",
+      "noticeDnf": "Deze Launcher is geïnstalleerd vanuit een .rpm-pakket met onze DNF-pakketbron. Werk de Launcher bij via de terminal:",
+      "noticeFlatpak": "Deze Launcher wordt beheerd door Flatpak. Werk de Launcher bij via je appwinkel of de terminal:",
+      "noticeExternal": "Deze Launcher wordt beheerd door de pakketbeheerder van je systeem. Werk de Launcher daar bij naar versie {version}.",
+      "commandLabel": "Terminalopdracht om de Launcher bij te werken",
+      "copy": "Kopiëren",
+      "copied": "Gekopieerd",
+      "downloadManually": "Pakket handmatig downloaden"
     },
     "downloads": {
       "title": "Downloads",
@@ -7090,7 +7101,7 @@
       "addToQueue": "In wachtrij zetten",
       "waitingForNetwork": "Wachten op een internetverbinding",
       "close": "Sluiten",
-      "state": "{kind, select, repair {Herstel} other {Installatie}}: {phase, select, resolving {versiegegevens lezen} checking_files {bestanden controleren} downloading {downloaden} extracting_runtime {Java voorbereiden} preparing_loader {Modloader installeren} finalizing {afronden} cancel_requested {annuleren} awaiting_approval {wachten op je toestemming} other {bezig}}",
+      "state": "{kind, select, repair {Herstel} other {Installatie}}: {phase, select, resolving {versiegegevens lezen} preparing_pack {Modpack voorbereiden} backing_up {Back-up van de Installatie maken} downloading_mods {Modpack downloaden} unpacking_pack {Modpack uitpakken} checking_files {bestanden controleren} downloading {downloaden} extracting_runtime {Java voorbereiden} preparing_loader {Modloader installeren} finalizing {afronden} cancel_requested {annuleren} awaiting_approval {wachten op je toestemming} other {bezig}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} van {total}, {rate}/s.",
       "transferNoSpeed": "{done} van {total}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "Verbinding met datalimiet: deze maand {used} gedownload.",
       "quiet": "Trager tijdens spelen",
       "faster": "Sneller",
-      "fasterTitle": "Op volle snelheid downloaden tot de huidige downloads klaar zijn"
+      "fasterTitle": "Op volle snelheid downloaden tot de huidige downloads klaar zijn",
+      "preparingPack": "Voorbereiden in de catalogus",
+      "preparingPackCount": "Voorbereiden in de catalogus: {kept} van {total}",
+      "retryWithoutCopy": "Opnieuw zonder kopie",
+      "content": {
+        "what": "{kind, select, mods {‘{title}’ toevoegen} world {Kaart ‘{title}’ toevoegen} update_all {{total, plural, one {# bestand} other {# bestanden}} bijwerken} mood_add {Modgroep ‘{title}’ toevoegen} fav_install {{total, plural, one {# project} other {# projecten}} uit favorieten installeren} other {Mods van de stemming bijwerken}}",
+        "phase": "{phase, select, fetching {De catalogus haalt de bestanden op} downloading {Downloaden} unpacking {Uitpakken} other {Starten}}",
+        "steps": "{done, number} van {total, number} klaar",
+        "stepsFailed": "{done, number} van {total, number} klaar, {failed, number} niet bijgewerkt",
+        "done": "{kind, select, mods {‘{title}’ toegevoegd.} world {Kaart toegevoegd als Wereld ‘{world}’.} update_all {{updated, number} van {total, number} bijgewerkt.} mood_add {Modgroep ‘{title}’ toegevoegd.} other {De Mods van de stemming zijn bijgewerkt.}}",
+        "favSkipped": "{count, plural, one {# project kon niet worden geïnstalleerd.} other {# projecten konden niet worden geïnstalleerd.}}",
+        "removeNamed": "‘{name}’ uit Downloads verwijderen",
+        "waiting": "{what}. Start zodra de huidige taak klaar is."
+      }
     },
     "friends": {
       "open": "Vrienden en chats",
@@ -7477,6 +7501,19 @@
         "save": "Opslaan",
         "delete": "Verwijderen",
         "confirmDelete": "Dit bericht voor iedereen verwijderen?"
+      },
+      "presence": {
+        "statusMenu": "Status",
+        "online": "Online",
+        "onlineHint": "Vrienden zien wanneer je online bent",
+        "dnd": "Niet storen",
+        "dndHint": "Geen geluiden, meldingen of beltonen",
+        "invisible": "Onzichtbaar",
+        "invisibleHint": "Voor vrienden lijk je offline",
+        "onServer": "Op {server}",
+        "shareServer": "Vrienden laten zien op welke server ik speel",
+        "shareServerHint": "Vrienden kunnen met één klik meespelen op je openbare server.",
+        "joinServer": "Meespelen op {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "Verbonden met vrienden",
         "channelName": "Op de achtergrond",
         "worldClosedIdle": "Wereld ‘{name}’ is gesloten: er was 30 minuten niemand. De wereld is opgeslagen.",
-        "whyAwake": "Vrienden spelen in een wereld die op deze computer openstaat"
+        "whyAwake": "Vrienden spelen in een wereld die op deze computer openstaat",
+        "updateReady": "Herstarten en bijwerken naar {version}",
+        "updateAvailable": "Update {version} beschikbaar"
       },
       "friends": {
         "calling": "belt u",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Niet meer tonen"
+    },
+    "rosetta": {
+      "title": "Installeer Rosetta 2 om deze versie te spelen",
+      "lead": "Oudere Minecraft-versies gebruiken op de Mac bibliotheken voor Intel. Installeer eenmalig Rosetta 2 van Apple om ze op een Mac met Apple silicon te kunnen spelen.",
+      "leadVersion": "Minecraft {version} gebruikt op de Mac bibliotheken voor Intel. Installeer eenmalig Rosetta 2 van Apple om deze versie op een Mac met Apple silicon te kunnen spelen.",
+      "stepOpen": "Open Terminal op je Mac.",
+      "stepRun": "Plak deze opdracht en voer hem uit. Bevestig daarna de installatie in de melding van Apple:",
+      "stepRetry": "Kom hier terug en klik op ‘Opnieuw proberen’. Je hoeft Rosetta 2 maar één keer te installeren.",
+      "commandLabel": "Terminal-opdracht om Rosetta 2 te installeren",
+      "copy": "Kopiëren",
+      "copied": "Gekopieerd",
+      "copyFailed": "Kopiëren van de opdracht is mislukt. Selecteer en kopieer de opdracht zelf.",
+      "openTerminal": "Open Terminal",
+      "tryAgain": "Opnieuw proberen",
+      "close": "Sluiten",
+      "howToInstall": "Zo installeer je Rosetta 2"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Voor deze Minecraft-versie zijn er geen installaties op basis van je stemming. Kies een andere versie.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Deze Minecraft-versie heeft een nieuwere Java-versie nodig dan de ingebouwde versie van de app.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "De metadata van deze Minecraft-versie hebben een indeling die de Launcher niet ondersteunt.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "De systeembibliotheken van deze Minecraft-versie zijn alleen beschikbaar voor Intel-Macs. Versies vanaf 1.19 werken op Apple silicon.",
     "This RTX Remix release is no longer available. Choose another version.": "Deze RTX Remix-release is niet meer beschikbaar. Kies een andere versie.",
     "This RTX Remix version isn’t available.": "Deze RTX Remix-versie is niet beschikbaar.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Dit account heeft nog geen Minecraft: Java Edition-profiel. Maak er een op minecraft.net en probeer het opnieuw.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "Dit is geen gewone map.",
     "This is not a room.": "Dit is geen kamer.",
     "This is not a server address.": "Dit is geen serveradres.",
-    "This is not a server from the catalog.": "Dit is geen server uit de catalogus.",
+    "This is not a server from the catalog.": "Deze server staat niet in de servercatalogus.",
     "This is not a server pack from the catalog.": "Dit is geen servermodpack uit de catalogus.",
     "This is not a sound device.": "Dit is geen geluidsapparaat.",
     "This isn’t a step in joining a server.": "Dit is geen stap bij het verbinden met een server.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "Deze wereldoverdracht gebruikt een niet-ondersteund formaat.",
     "This file isn’t a Minecraft mod (.jar).": "Dit bestand is geen Minecraft-mod (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Sleep maar één map, zip of .mrpack hierheen.",
-    "Too many files selected.": "Te veel bestanden geselecteerd."
+    "Too many files selected.": "Te veel bestanden geselecteerd.",
+    "Opening Terminal": "Terminal openen",
+    "Opening Terminal is only available on macOS.": "Je kunt Terminal alleen op macOS openen.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Deze Minecraft-versie heeft Rosetta 2 nodig op een Mac met Apple silicon. Open Terminal en voer dit commando uit: softwareupdate --install-rosetta. Probeer het daarna opnieuw.",
+    "Choose a name for the installation.": "Geef de Installatie een naam.",
+    "Choose an installation to update.": "Kies een Installatie om bij te werken.",
+    "Nothing is waiting to be taken out.": "Er is niets om te verwijderen.",
+    "Nothing is waiting to be tried again.": "Er is niets om opnieuw te proberen.",
+    "Saving the pending setup": "Uitgestelde installatie opslaan",
+    "The data folder isn’t ready yet.": "De gegevensmap is nog niet klaar.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "De Launcher is opnieuw gestart voordat de bestanden van dit modpack waren gekopieerd. Importeer het opnieuw.",
+    "The update was cancelled.": "De update is geannuleerd.",
+    "There is no pending modpack update to retry.": "Er staat geen modpackupdate klaar om opnieuw te proberen.",
+    "There is nothing to update.": "Er valt niets bij te werken.",
+    "This content cannot be added.": "Dit kan niet worden toegevoegd.",
+    "This installation no longer exists.": "Deze installatie bestaat niet meer.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "Er staat te veel in de wachtrij bij Downloads. Wacht tot een deel klaar is.",
+    "Wait until the builds in Downloads are imported.": "Wacht tot de modpacks uit Downloads zijn geïmporteerd."
   }
 }

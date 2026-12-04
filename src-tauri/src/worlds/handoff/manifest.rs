@@ -4,7 +4,8 @@
 //! Only safe relative subtrees are included:
 //! - `server/world/**` (excluding `session.lock`)
 //! - `server/config/**` (mod configs)
-//! - `pack/**` (mod jars and generation archives)
+//! - `pack/<sha256>` (the generation's mod jars and settings, by content;
+//!   checked against the catalog on the target before they are kept)
 //!
 //! Server secrets and host-bound state (`server.properties`, `whitelist.json`,
 //! `ops.json`, `eula.txt`, `logs/`, server JARs) are never transferred.
@@ -24,7 +25,7 @@ use crate::storage::atomic;
 use crate::storage::document::SCHEMA_VERSION;
 use crate::storage::paths::{DataRoot, WorldId, is_within};
 use crate::worlds::ops::Commands;
-use crate::worlds::pack::WorldPack;
+use crate::worlds::pack::{self, WorldPack};
 use crate::worlds::properties::WorldSettings;
 use crate::worlds::safety::{MAX_BYTES, MAX_FILES};
 use crate::worlds::tuple;
@@ -222,15 +223,47 @@ pub fn build_offer(root: &DataRoot, world_id: WorldId) -> LauncherResult<Offer> 
         &mut by_sha256,
         &mut total_bytes,
     )?;
-    if world.pack.is_some() {
-        collect_tree(
-            &world_root,
-            &root.world_pack_dir(world_id),
-            "pack",
-            &mut files,
-            &mut by_sha256,
-            &mut total_bytes,
-        )?;
+    if let Some(pack) = &world.pack {
+        // Only the generation's own files, by content; never the archives
+        // or anything else left in the folder. The target writes its own.
+        let pack_dir = root.world_pack_dir(world_id);
+        let mut sent = HashSet::new();
+        for file in &pack.files {
+            let sha = file.sha256.as_str();
+            if !sent.insert(sha) {
+                continue;
+            }
+            let full = pack_dir.join(sha);
+            let damaged = || {
+                LauncherError::new(
+                    ErrorCode::RepairRequired,
+                    "This world’s mods are damaged. Recreate the world from its installation.",
+                )
+            };
+            if !fs::symlink_metadata(&full).is_ok_and(|m| m.is_file()) {
+                return Err(damaged());
+            }
+            let (sha256, size) = sha256_file(&full)
+                .map_err(|e| LauncherError::from_io(&e, "Reading the world folder"))?;
+            if sha256 != sha || size != file.size {
+                return Err(damaged());
+            }
+            if files.len() >= MAX_FILES {
+                return Err(LauncherError::invalid_input(
+                    "This world has too many files.",
+                ));
+            }
+            total_bytes = total_bytes
+                .checked_add(size)
+                .filter(|b| *b <= MAX_BYTES)
+                .ok_or_else(|| LauncherError::invalid_input("This world is too big."))?;
+            by_sha256.entry(sha256.clone()).or_insert((full, size));
+            files.push(HandoffFile {
+                path: format!("pack/{sha256}"),
+                sha256,
+                size,
+            });
+        }
     }
 
     // Deterministic order so manifest_sha256 is reproducible.
@@ -242,6 +275,7 @@ pub fn build_offer(root: &DataRoot, world_id: WorldId) -> LauncherResult<Offer> 
     let pack = world.pack.map(|mut p| {
         p.server_manifest = None;
         p.source = None;
+        p.archive_sha256 = None;
         p
     });
     // Sanitize settings: new owner decides keep_open and commands explicitly.
@@ -319,7 +353,55 @@ pub fn validate_manifest(manifest: &HandoffManifest, expected_sha256: &str) -> L
             "The world handoff size does not match its files.",
         ));
     }
+    if !pack_matches(manifest) {
+        return Err(LauncherError::new(
+            ErrorCode::UnsupportedVersionMetadata,
+            "The world handoff contains an invalid file entry.",
+        ));
+    }
+    if let Some(pack) = &manifest.pack {
+        pack::check_supported(&pack.loader, &manifest.minecraft)?;
+    }
     Ok(())
+}
+
+/// The `pack/` entries are exactly the generation's files, each as
+/// `pack/<sha256>` with its size; a world without mods sends none.
+fn pack_matches(manifest: &HandoffManifest) -> bool {
+    let mut sent: HashMap<&str, u64> = HashMap::new();
+    for entry in &manifest.files {
+        if let Some(name) = entry.path.strip_prefix("pack/")
+            && (name != entry.sha256 || sent.insert(name, entry.size).is_some())
+        {
+            return false;
+        }
+    }
+    let Some(pack) = &manifest.pack else {
+        return sent.is_empty();
+    };
+    if pack.files.len() > MAX_FILES {
+        return false;
+    }
+    let mut wanted: HashMap<&str, u64> = HashMap::with_capacity(pack.files.len());
+    for file in &pack.files {
+        if *wanted.entry(file.sha256.as_str()).or_insert(file.size) != file.size {
+            return false;
+        }
+    }
+    wanted == sent
+}
+
+/// Checks a received generation before it is kept (blocking): what
+/// [`pack::received`] asks of its files, read from `blobs`. The catalog check
+/// is [`pack::check_catalog`], before this world is assembled.
+pub fn check_pack(manifest: &HandoffManifest, blobs: &Path) -> LauncherResult<()> {
+    match &manifest.pack {
+        Some(p) if !pack::received(p, blobs) => Err(LauncherError::new(
+            ErrorCode::UnsupportedVersionMetadata,
+            "The world handoff contains an invalid file entry.",
+        )),
+        _ => Ok(()),
+    }
 }
 
 /// Staging directory where received files are assembled before atomic rename.
@@ -358,6 +440,7 @@ pub fn assemble_world(
         .map_err(|e| LauncherError::from_io(&e, "Saving the world"))?;
 
     let assemble_res = (|| -> LauncherResult<WorldFile> {
+        check_pack(manifest, blobs)?;
         for entry in &manifest.files {
             if !valid_rel_path(&entry.path) {
                 return Err(LauncherError::new(
@@ -401,9 +484,10 @@ pub fn assemble_world(
         let pack = manifest.pack.clone().map(|mut p| {
             p.server_manifest = None;
             p.source = None;
+            p.archive_sha256 = None;
             p
         });
-        let world_file = WorldFile {
+        let mut world_file = WorldFile {
             schema_version: SCHEMA_VERSION,
             id: new_id,
             name: world::validate_name(&manifest.name)?,
@@ -433,6 +517,21 @@ pub fn assemble_world(
         let final_dir = root.world_dir(new_id);
         atomic::rename(&stage, &final_dir)
             .map_err(|e| LauncherError::from_io(&e, "Saving the world"))?;
+        // The generation's archive is written here from the checked files.
+        let archived = (|| -> LauncherResult<()> {
+            if let Some(p) = world_file.pack.clone() {
+                let sha = pack::rewrite_archive(root, &world_file, &p)?;
+                if let Some(kept) = world_file.pack.as_mut() {
+                    kept.archive_sha256 = Some(sha);
+                }
+                world::save(root, &world_file)?;
+            }
+            Ok(())
+        })();
+        if let Err(err) = archived {
+            let _ = fs::remove_dir_all(&final_dir);
+            return Err(err);
+        }
         Ok(world_file)
     })();
 

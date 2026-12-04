@@ -105,6 +105,7 @@ pub mod steam;
 pub mod storage;
 pub mod switches;
 pub mod sync;
+pub mod system_locale;
 #[cfg(all(test, unix))]
 mod test_script;
 pub mod touch_layout;
@@ -153,6 +154,61 @@ fn show_advancement(handle: &tauri::AppHandle, run_id: &str, title: &str) {
     });
 }
 
+/// Shows a clickable OS notification when background review polling finds new replies,
+/// respecting `chat_notifications`, Do Not Disturb, and window focus (if the launcher is
+/// already in front, the in-app banner and menu badge notify the player instead).
+fn notify_review_replies<R: tauri::Runtime>(
+    app: &tauri::AppHandle<R>,
+    outcome: &reviews::PollOutcome,
+) {
+    use tauri_plugin_notification::NotificationExt as _;
+    let settings = app.state::<AppState>().settings();
+    if !settings.chat_notifications {
+        return;
+    }
+    if app
+        .state::<Arc<friends::Friends>>()
+        .view()
+        .status
+        .as_deref()
+        == Some("dnd")
+    {
+        return;
+    }
+    if lifecycle::main_window_in_front(app) {
+        return;
+    }
+    let Some(newest) = outcome.fresh_replies.first() else {
+        return;
+    };
+    let count = u64::try_from(outcome.unseen.max(outcome.fresh_replies.len())).unwrap_or(1);
+    let title = i18n::fmt(
+        settings.language.as_str(),
+        "nav.newAnswers",
+        &[("count", i18n::Arg::Number(count))],
+    );
+    let title = if title.is_empty() {
+        "Fenek Launcher".to_owned()
+    } else {
+        title
+    };
+    let body: String = newest
+        .reply
+        .chars()
+        .map(|c| if c.is_control() { ' ' } else { c })
+        .take(160)
+        .collect::<String>()
+        .trim()
+        .to_owned();
+    let _ = app
+        .notification()
+        .builder()
+        .title(title)
+        .body(body)
+        .extra(clicked::KEY, clicked::Target::Reviews.extra())
+        .show();
+}
+
 struct TauriSink(tauri::AppHandle);
 
 impl EventSink for TauriSink {
@@ -170,6 +226,16 @@ impl install::service::StateAccess for TauriStateAccess {
         self.0.state::<AppState>().inner()
     }
 
+    fn prepare_instance<'a>(
+        &'a self,
+        ctx: install::service::PrepareContext<'a>,
+    ) -> install::service::BoxFuture<
+        'a,
+        error::LauncherResult<Option<install::service::PreparedInstance>>,
+    > {
+        Box::pin(commands::run_pending_setup(&self.0, ctx))
+    }
+
     /// A job that finished in the background brings back one window with its
     /// result, unless the user chose cancel-and-quit.
     fn operation_finished(&self) {
@@ -184,6 +250,28 @@ impl install::service::StateAccess for TauriStateAccess {
             controller.show_main_window(&self.0);
         }
     }
+
+    fn launch_after_install(&self, instance_id: storage::paths::InstanceId) {
+        let app = self.0.clone();
+        tauri::async_runtime::spawn(async move {
+            let Some(launcher_state) = app.try_state::<commands::Launcher>() else {
+                return;
+            };
+            let Ok(launcher) = launcher_state.get() else {
+                return;
+            };
+            let mode = launcher.mode_for(instance_id);
+            let req = uuid::Uuid::new_v4().to_string();
+            if let Err(err) = launcher
+                .launch_from(&req, instance_id, mode, None, None, None)
+                .await
+            {
+                app.state::<AppState>()
+                    .console()
+                    .warn(format!("Auto-launch after update skipped: {}", err.message));
+            }
+        });
+    }
 }
 
 /// Drives the main window around game runs exactly like the lifecycle harness.
@@ -193,6 +281,52 @@ impl install::service::StateAccess for TauriLaunchHost {
     fn app_state(&self) -> &AppState {
         self.0.state::<AppState>().inner()
     }
+}
+
+/// Computes and sends the current running game's legacy playing text and structured
+/// rich presence activity (with opt-in public server sharing) to the friends service.
+pub(crate) fn refresh_friends_presence<R: tauri::Runtime>(handle: &tauri::AppHandle<R>) {
+    let Some(friends_state) = handle.try_state::<Arc<friends::Friends>>() else {
+        return;
+    };
+    let friends = Arc::clone(&friends_state);
+    let state = handle.state::<AppState>();
+    let payload = state
+        .current_run()
+        .filter(|r| {
+            r.probe.is_none()
+                && !matches!(
+                    r.state,
+                    state::dto::RunState::Exited
+                        | state::dto::RunState::Failed
+                        | state::dto::RunState::Cancelled
+                        | state::dto::RunState::Stopped
+                )
+        })
+        .and_then(|run| {
+            let instance = state.instance(run.instance_id?)?;
+            let playing = friends::playing_text(&instance);
+            let server = state
+                .settings()
+                .friends_share_server
+                .then_some(run.server.as_deref())
+                .flatten();
+            let activity = friends::playing_activity(&instance, server);
+            Some((playing, activity))
+        });
+    let app = handle.clone();
+    tauri::async_runtime::spawn(async move {
+        match payload {
+            Some((playing, activity)) => {
+                friends
+                    .set_playing(&app, Some(playing), Some(activity))
+                    .await;
+            }
+            None => {
+                friends.set_playing(&app, None, None).await;
+            }
+        }
+    });
 }
 
 impl launch::service::LaunchHost for TauriLaunchHost {
@@ -248,13 +382,8 @@ impl launch::service::LaunchHost for TauriLaunchHost {
                 .state::<LifecycleController>()
                 .show_console_window(&self.0, false);
         }
-        // Friends see what the player plays while the game runs.
-        let playing = state
-            .current_run()
-            .filter(|r| r.run_id == run_id)
-            .and_then(|r| r.instance_id)
-            .and_then(|id| state.instance(id))
-            .map(|instance| friends::playing_text(&instance));
+        // Friends see what the player plays while the game runs (with opt-in server presence).
+        refresh_friends_presence(&self.0);
         // The player's Discord status shows the game.
         self.0.state::<Arc<discord::Presence>>().refresh(&state);
         // The first game of a launcher installed by a creator's code
@@ -267,13 +396,6 @@ impl launch::service::LaunchHost for TauriLaunchHost {
                     Arc::clone(&handle.state::<Arc<launcher_account::LauncherAccount>>());
                 earn.tell_arrival(&handle.state::<AppState>(), &*accounts, earn::Arrival::Play)
                     .await;
-            });
-        }
-        if let Some(playing) = playing {
-            let handle = self.0.clone();
-            tauri::async_runtime::spawn(async move {
-                let friends = Arc::clone(&handle.state::<Arc<friends::Friends>>());
-                friends.set_playing(&handle, Some(playing)).await;
             });
         }
         // On a phone the activity and its WebView stay behind the game's screen, and
@@ -290,8 +412,8 @@ impl launch::service::LaunchHost for TauriLaunchHost {
             .and_then(|id| state.instance(id))
             .and_then(|instance| instance.loader)
             .is_some_and(|loader| loader.kind == loader::LoaderKind::LabyMod);
-        match state.during_game_mode() {
-            storage::models::DuringGameMode::UnloadAndReturn => {}
+        let after_window = match state.during_game_mode() {
+            storage::models::DuringGameMode::UnloadAndReturn => AfterWindow::Unload,
             storage::models::DuringGameMode::KeepOpen => return,
             // LabyMod is watched to its end: what it started ends with it,
             // which needs the launcher, so it only steps aside. So is every game under
@@ -299,26 +421,21 @@ impl launch::service::LaunchHost for TauriLaunchHost {
             storage::models::DuringGameMode::CloseLauncher
                 if !labymod && !crate::parental::shared().has_pin() =>
             {
-                close_after_game_opens(self.0.clone(), run_id.to_owned());
-                return;
+                AfterWindow::Close
             }
-            storage::models::DuringGameMode::CloseLauncher => {}
+            storage::models::DuringGameMode::CloseLauncher => AfterWindow::Unload,
+        };
+        let controller = self.0.state::<LifecycleController>();
+        match after_window {
+            AfterWindow::Unload => controller.arm_unload(run_id),
+            AfterWindow::Close => controller.begin_window_wait(run_id),
         }
-        self.0.state::<LifecycleController>().arm_unload(run_id);
-        let handle = self.0.clone();
-        let run_id = run_id.to_owned();
-        std::thread::spawn(move || {
-            std::thread::sleep(lifecycle::SURVIVAL_INTERVAL);
-            let running = handle
-                .state::<AppState>()
-                .current_run()
-                .is_some_and(|r| r.run_id == run_id && r.state == state::dto::RunState::Running);
-            if running {
-                handle
-                    .state::<LifecycleController>()
-                    .unload_main_window(&handle, run_id);
-            }
-        });
+        wait_for_game_window(self.0.clone(), run_id.to_owned(), after_window);
+    }
+    fn game_window_opened(&self, run_id: &str) {
+        self.0
+            .state::<LifecycleController>()
+            .notify_window_opened(run_id);
     }
     fn process_exited(&self, run_id: &str) {
         self.0.state::<LifecycleController>().disarm_unload(run_id);
@@ -326,6 +443,7 @@ impl launch::service::LaunchHost for TauriLaunchHost {
     fn server_joined(&self, _run_id: &str) {
         let state = self.0.state::<AppState>();
         self.0.state::<Arc<discord::Presence>>().refresh(&state);
+        refresh_friends_presence(&self.0);
     }
     fn advancement_made(&self, run_id: &str, title: &str) {
         show_advancement(&self.0, run_id, title);
@@ -339,7 +457,7 @@ impl launch::service::LaunchHost for TauriLaunchHost {
         let handle = self.0.clone();
         tauri::async_runtime::spawn(async move {
             let friends = Arc::clone(&handle.state::<Arc<friends::Friends>>());
-            friends.set_playing(&handle, None).await;
+            friends.set_playing(&handle, None, None).await;
         });
         // Back up the worlds the session changed, if switched on; a crash
         // search's run opened none.
@@ -406,57 +524,123 @@ impl launch::service::LaunchHost for TauriLaunchHost {
     }
 }
 
-/// Longest wait for the game window before the launcher closes anyway.
-const CLOSE_AFTER_START_LIMIT: std::time::Duration = std::time::Duration::from_secs(60);
+/// What the launcher does once the game window is on screen.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum AfterWindow {
+    /// Default mode: destroy the webview while keeping supervision running.
+    Unload,
+    /// "Close the launcher after the game opens": quit once the window is up (or
+    /// unload only while in a voice call, then quit when the call ends).
+    Close,
+}
 
-/// "Close the launcher after the game opens": once the game's log shows its
-/// window (or after [`CLOSE_AFTER_START_LIMIT`] while it still runs), the
-/// launcher quits and leaves the game running. Its active-run record stays, so
-/// a launcher started before the game exits waits for it (launch::orphan). A
-/// game that ends first keeps the launcher open to show the result. During a
-/// call with friends only the window goes, and the launcher quits when
-/// the call ends; the window comes back if the game ends first.
-fn close_after_game_opens(handle: tauri::AppHandle, run_id: String) {
+/// Longest wait for the game window before the launcher unloads or closes anyway.
+const WINDOW_WAIT_LIMIT: std::time::Duration = std::time::Duration::from_secs(60);
+/// How often Windows checks for a visible top-level window in the game's process tree.
+const WINDOW_POLL_INTERVAL: std::time::Duration = std::time::Duration::from_millis(250);
+/// Brief settle time after the game window appears so it paints and takes focus before
+/// the launcher window disappears.
+const WINDOW_SETTLE_DELAY: std::time::Duration = std::time::Duration::from_millis(400);
+
+/// Waits until the game shows a visible window (OS window check on Windows, live log
+/// marker on all desktop platforms, or [`WINDOW_WAIT_LIMIT`] fallback), waits briefly
+/// so the transition has no blank desktop gap, then unloads the main window or exits.
+/// A game that exits first wakes the waiter immediately and keeps the launcher open.
+fn wait_for_game_window(handle: tauri::AppHandle, run_id: String, action: AfterWindow) {
     std::thread::spawn(move || {
         let started = std::time::Instant::now();
-        let in_call = || {
-            let voice = Arc::clone(&handle.state::<Arc<voice::call::Voice>>());
-            tauri::async_runtime::block_on(voice.room()).is_some()
-        };
-        let mut window_gone = false;
-        let log = handle.state::<AppState>().data_root().map(|root| {
-            root.run_logs(uuid::Uuid::parse_str(&run_id).unwrap_or_default())
-                .join("output.log")
-        });
-        loop {
-            std::thread::sleep(std::time::Duration::from_millis(500));
-            let state = handle.state::<AppState>();
-            let running = state
+        let still_running = || {
+            handle
+                .state::<AppState>()
                 .current_run()
-                .is_some_and(|r| r.run_id == run_id && r.state == state::dto::RunState::Running);
-            if !running {
+                .is_some_and(|r| r.run_id == run_id && r.state == state::dto::RunState::Running)
+        };
+        let mut window_up = false;
+        while still_running() {
+            if cfg!(windows)
+                && handle
+                    .state::<RunHandles>()
+                    .pid(&run_id)
+                    .is_some_and(lifecycle::close::has_visible_window_in_tree)
+            {
+                handle
+                    .state::<AppState>()
+                    .update_run(&run_id, |run| run.window_opened = true);
+                window_up = true;
+                break;
+            }
+            if started.elapsed() >= WINDOW_WAIT_LIMIT {
+                break;
+            }
+            let remaining = WINDOW_WAIT_LIMIT.saturating_sub(started.elapsed());
+            let step = WINDOW_POLL_INTERVAL.min(remaining);
+            match handle
+                .state::<LifecycleController>()
+                .wait_window_event(&run_id, step)
+            {
+                lifecycle::WindowWaitStatus::Opened => {
+                    window_up = true;
+                    break;
+                }
+                lifecycle::WindowWaitStatus::Ended => return,
+                lifecycle::WindowWaitStatus::Timeout => {}
+            }
+        }
+        if !still_running() {
+            return;
+        }
+        if window_up {
+            // Respect the survival floor so an instant post-log crash does not flicker the
+            // launcher window, and give the game window a moment to render its first frame.
+            let min_wait = lifecycle::SURVIVAL_INTERVAL.saturating_sub(started.elapsed());
+            let settle = WINDOW_SETTLE_DELAY.max(min_wait);
+            if !handle
+                .state::<LifecycleController>()
+                .wait_while_active(&run_id, settle)
+                || !still_running()
+            {
                 return;
             }
-            let window_up = log
-                .as_ref()
-                .and_then(|path| std::fs::read_to_string(path).ok())
-                .is_some_and(|text| launch::logs::shows_game_window(&text));
-            if window_up || started.elapsed() >= CLOSE_AFTER_START_LIMIT {
-                if in_call() {
-                    if !window_gone {
-                        window_gone = true;
-                        let controller = handle.state::<LifecycleController>();
-                        controller.arm_unload(&run_id);
-                        controller.unload_main_window(&handle, run_id.clone());
+        }
+        match action {
+            AfterWindow::Unload => {
+                handle
+                    .state::<LifecycleController>()
+                    .unload_main_window(&handle, run_id);
+            }
+            AfterWindow::Close => {
+                let in_call = || {
+                    let voice = Arc::clone(&handle.state::<Arc<voice::call::Voice>>());
+                    tauri::async_runtime::block_on(voice.room()).is_some()
+                };
+                let mut window_gone = false;
+                loop {
+                    if !still_running() {
+                        return;
                     }
-                    continue;
+                    if in_call() {
+                        if !window_gone {
+                            window_gone = true;
+                            let controller = handle.state::<LifecycleController>();
+                            controller.arm_unload(&run_id);
+                            controller.unload_main_window(&handle, run_id.clone());
+                        }
+                        if !handle
+                            .state::<LifecycleController>()
+                            .wait_while_active(&run_id, std::time::Duration::from_millis(500))
+                        {
+                            return;
+                        }
+                        continue;
+                    }
+                    handle
+                        .state::<AppState>()
+                        .console()
+                        .info("The game is running; the launcher closes as set in Settings");
+                    handle.state::<LifecycleController>().set_quit_intent();
+                    handle.exit(0);
+                    return;
                 }
-                state
-                    .console()
-                    .info("The game is running; the launcher closes as set in Settings");
-                handle.state::<LifecycleController>().set_quit_intent();
-                handle.exit(0);
-                return;
             }
         }
     });
@@ -582,6 +766,15 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         MemoryPolicy::detect(),
         Box::new(TauriSink(handle)),
     );
+    // On a clean first start (no settings.json yet), preselect the OS's
+    // preferred language so the welcome screen, RTL direction, and native
+    // texts open in the user's language on Android, macOS, Linux, and Windows.
+    // Explicit installer choices below still win on Windows.
+    if state.settings_is_new()
+        && let Some(language) = system_locale::initial_language()
+    {
+        state.apply_initial_language(language);
+    }
     // What the Windows installer chose, before the window's first look
     // and before the statistics start.
     let installer_turned_stats_off = app
@@ -647,6 +840,10 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
                 .warn("The launcher did not close normally last time; a record was kept");
         }
         state.console().attach_file(journal::LogFile::open(&logs));
+        let warn_handle = app.handle().clone();
+        console::set_warn_hook(move |line| {
+            warn_handle.state::<AppState>().console().warn(line);
+        });
         // Signs of life for the next start, and a launcher that stops answering.
         watchdog::start(app.handle().clone());
         #[cfg(all(debug_assertions, target_os = "android"))]
@@ -748,6 +945,13 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     // A start from a website link shows the window with the link's page, and
     // honours none of its other arguments.
     let args: Vec<String> = std::env::args().collect();
+    let tray_restart = app.state::<AppState>().data_root().is_some_and(|root| {
+        update::staged::take_start_in_tray(
+            root.path(),
+            app.package_info().version.to_string().as_str(),
+        )
+    });
+    let want_background = tray_restart || autostart::in_background(args.iter().cloned());
     if site_link::from_link(&args) {
         site_link::arrive(app.handle(), site_link::in_args(&args));
     } else if let Some(play) = site_link::play_in_args(&args) {
@@ -763,15 +967,17 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     } else if let Some(tile) = site_link::launcher_tile_in_args(&args) {
         // The launcher's own Steam tile: the big screen.
         site_link::arrive(app.handle(), Some(tile));
-    } else if tray::available() && autostart::in_background(args.iter().cloned()) {
-        app.state::<AppState>()
-            .console()
-            .info("Started with the system: only the tray icon is shown");
+    } else if tray::available() && want_background {
+        app.state::<AppState>().console().info(if tray_restart {
+            "Restarted into the tray after installing a launcher update"
+        } else {
+            "Started with the system: only the tray icon is shown"
+        });
         update::Updates::started_in_background(app.handle());
     } else {
-        if autostart::in_background(args.iter().cloned()) {
+        if want_background {
             app.state::<AppState>().console().warn(
-                "Started with the system, but the tray icon could not be made: the window opens",
+                "Started in the background, but the tray icon could not be made: the window opens",
             );
         }
         app.state::<LifecycleController>()
@@ -901,13 +1107,18 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         routes::on_change(move || shown.state::<AppState>().announce_runs());
         let handle = app.handle().clone();
         tauri::async_runtime::spawn(async move {
-            tokio::time::sleep(std::time::Duration::from_secs(20)).await;
-            let mut refreshed = false;
             let mut measured: Option<std::time::Instant> = handle
                 .state::<AppState>()
                 .data_root()
                 .filter(routes::probe::recently_measured)
                 .map(|_| std::time::Instant::now());
+            let initial_wait = if measured.is_some() {
+                std::time::Duration::from_secs(20)
+            } else {
+                std::time::Duration::from_secs(3)
+            };
+            routes::probe::wait_or_timeout(initial_wait).await;
+            let mut refreshed = false;
             let mut was_online = true;
             loop {
                 let state = handle.state::<AppState>();
@@ -931,7 +1142,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
                         measured = Some(std::time::Instant::now());
                     }
                 }
-                tokio::time::sleep(std::time::Duration::from_secs(60)).await;
+                routes::probe::wait_or_timeout(std::time::Duration::from_secs(60)).await;
             }
         });
     }
@@ -1032,7 +1243,9 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         });
     }
     // Reviews to the developers: sent only when the player presses
-    // Send; those that could not go yet wait in the outbox.
+    // Send; those that could not go yet wait in the outbox. When the player has
+    // an open review (`sent` or `read`), poll for replies every 30 min (zero
+    // network calls when no review is open) and push updates to the UI / OS.
     {
         let reviews = Arc::new(reviews::Reviews::new(Box::new(reviews::Http::new(
             &version,
@@ -1044,7 +1257,20 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             tokio::time::sleep(std::time::Duration::from_secs(30)).await;
             loop {
                 handle.state::<AppState>().wait_until_loud().await;
-                reviews.flush(&handle.state::<AppState>(), &*accounts).await;
+                let state = handle.state::<AppState>();
+                reviews.flush(&state, &*accounts).await;
+                if let Some(outcome) = reviews.poll_answers(&state, &*accounts).await {
+                    let _ = handle.emit_to(
+                        lifecycle::MAIN_WINDOW,
+                        reviews::UNSEEN_EVENT,
+                        outcome.unseen,
+                    );
+                    if !outcome.fresh_replies.is_empty() {
+                        notify_review_replies(&handle, &outcome);
+                        let ids: Vec<i64> = outcome.fresh_replies.iter().map(|r| r.id).collect();
+                        let _ = reviews.mark_notified(&state, &ids);
+                    }
+                }
                 reviews.wait(std::time::Duration::from_secs(600)).await;
             }
         });
@@ -1510,7 +1736,16 @@ pub fn run() {
                                 serde_json::json!({ "hosting": hosting }),
                             );
                         }
-                        lifecycle::CloseDecision::Keep => controller.main_window_closed(app, true),
+                        lifecycle::CloseDecision::Keep => {
+                            controller.main_window_closed(app, true);
+                            let updates = Arc::clone(app.state::<Arc<update::Updates>>().inner());
+                            if updates.is_ready() {
+                                let handle = app.clone();
+                                tauri::async_runtime::spawn_blocking(move || {
+                                    let _ = updates.install_for_tray_restart(&handle);
+                                });
+                            }
+                        }
                         lifecycle::CloseDecision::Close => {
                             controller.main_window_closed(app, false)
                         }
@@ -1526,6 +1761,13 @@ pub fn run() {
         .expect("error while building the Tauri application");
 
     app.run(|handle, event| match event {
+        // A restart after an update (`AppHandle::restart`) always goes through, even
+        // in the tray: held, the old version would go on over a replaced bundle and
+        // a later Quit would start the new one hidden (find-bugs P3).
+        RunEvent::ExitRequested {
+            code: Some(tauri::RESTART_EXIT_CODE),
+            ..
+        } => {}
         RunEvent::ExitRequested { api, .. } => {
             let controller = handle.state::<LifecycleController>();
             let supervising = handle.state::<AppState>().activity().is_busy();
@@ -1934,6 +2176,7 @@ fn every_command<R: tauri::Runtime>()
         commands::voice_peer_volume,
         commands::voice_test,
         commands::friends_set_visible,
+        commands::friends_set_status,
         commands::friends_decline_all,
         commands::friends_report_request,
         commands::launcher_account_export,
@@ -1954,9 +2197,7 @@ fn every_command<R: tauri::Runtime>()
         commands::mods_plan,
         commands::mods_check,
         commands::mods_folder_check,
-        commands::mods_install,
         commands::mods_world_plan,
-        commands::mods_install_world,
         commands::mods_import_pick,
         commands::mods_import_dropped,
         commands::content_drop::mods_content_drop,
@@ -1964,23 +2205,23 @@ fn every_command<R: tauri::Runtime>()
         commands::mods_import_place,
         commands::mods_import_phone,
         commands::dropped_files,
-        commands::mods_import_create,
-        commands::mods_import_apply,
         commands::mods_import_check,
         commands::mods_import_report,
         commands::mods_import_close,
         commands::mods_pack,
-        commands::mods_create_pack_instance,
         commands::mods_moods,
         commands::mods_mood_plan,
-        commands::mods_create_mood_instance,
-        commands::mods_apply_mood,
         commands::mods_mood_news,
-        commands::mods_mood_add,
         commands::mods_mood_decline,
-        commands::mods_mood_update,
-        commands::mods_apply_pack,
-        commands::mods_update_pack,
+        commands::mods_enqueue_pack_install,
+        commands::mods_retry_pack_without_copy,
+        commands::mods_queue_preparing_pack,
+        commands::mods_cancel_preparing_pack,
+        commands::content_queue::mods_enqueue_content,
+        commands::content_queue::mods_cancel_content,
+        commands::content_queue::mods_retry_content_without_copy,
+        commands::mods_enqueue_mood_install,
+        commands::mods_enqueue_import,
         commands::mods_export_pack,
         commands::mods_publish_check,
         commands::mods_share_check,
@@ -2003,7 +2244,6 @@ fn every_command<R: tauri::Runtime>()
         commands::favs::mods_favs_change,
         commands::favs::mods_fav_cards,
         commands::favs::mods_fav_plan,
-        commands::favs::mods_fav_install,
         commands::favs::mods_fav_undo,
         commands::favs::mods_fav_share,
         commands::favs::mods_fav_unshare,
@@ -2195,6 +2435,7 @@ fn every_command<R: tauri::Runtime>()
         commands::server_pack_preview,
         commands::server_pack_export,
         commands::server_pack_cancel,
+        commands::open_macos_terminal,
         #[cfg(debug_assertions)]
         commands::start_lifecycle_test,
         #[cfg(debug_assertions)]

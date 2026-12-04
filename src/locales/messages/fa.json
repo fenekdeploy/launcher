@@ -2185,7 +2185,11 @@
         "preparing_loader": "اجرای نصب‌کننده ماد لودر",
         "finalizing": "در حال پایان",
         "cancel_requested": "در حال لغو",
-        "awaiting_approval": "در انتظار تأیید شما"
+        "awaiting_approval": "در انتظار تأیید شما",
+        "preparing_pack": "آماده‌سازی مادپک",
+        "backing_up": "پشتیبان‌گیری از نمونه بازی",
+        "downloading_mods": "دانلود مادپک",
+        "unpacking_pack": "استخراج مادپک"
       },
       "progressLabel": "پیشرفت دانلود",
       "bytes": "{done} از {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "مجوز کتابخانه‌های بازی روی این گوشی",
       "gameVersions": "نسخه‌ها و کدهای منبع",
       "versionLine": "نسخه {version}، {profile, select, debug {ساخت اشکال‌زدایی} other {ساخت نهایی}}",
-      "discord": "Discord ما"
+      "discord": "Discord ما",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "می‌توانید بازی را نصب، تعمیر و اجرا کنید. بدون حساب Microsoft، بازی به‌صورت نسخه نمایشی Minecraft اجرا می‌شود، حتی اگر وارد حساب لانچر شده باشید."
@@ -4668,8 +4673,6 @@
         "next": "بعدی",
         "cancel": "لغو",
         "planning": "در حال بررسی پیش‌نیازها…",
-        "done": "{count, plural, one {# فایل در جای خود قرار گرفت} other {# فایل در جای خود قرار گرفت}}. دفعه بعد که بازی را اجرا کنید، فعال می‌شوند.",
-        "close": "بستن",
         "misfit": {
           "no_loader": "این نمونه بازی ماد لودر ندارد.",
           "wrong_loader": "این نسخه برای ماد لودر دیگری ساخته شده است.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "ابتدا بعضی فایل‌ها از منبعشان دانلود می‌شوند. این کار ممکن است چند دقیقه طول بکشد.",
         "nothingToDo": "همه‌چیز از قبل سر جایش است.",
         "fetching": "فهرست در حال دانلود {count, plural, one {# فایل} other {# فایل}} از منبع است…",
-        "downloading": "در حال دانلود: {files} از {total} فایل",
-        "starting": "در حال شروع…",
-        "progress": "پیشرفت دانلود",
-        "stop": "توقف",
         "install": "نصب",
         "turnOn": "این‌ها هم فعال می‌شوند: {names}",
         "held": "{title}: فهرست در حال بررسی این فایل برای شناسایی بدافزار است و فعلاً نمی‌توان آن را نصب کرد.",
@@ -4736,10 +4735,6 @@
         "title": "افزودن نقشه {title} به {name}",
         "becomes": "این نقشه به‌عنوان دنیای جدیدی به نام «{world}» ({size}) اضافه می‌شود. دنیاهای خودتان دست‌نخورده می‌مانند.",
         "fetchingHint": "ابتدا فهرست باید نقشه را از منبعش دانلود کند. این کار ممکن است چند دقیقه طول بکشد.",
-        "fetching": "فهرست در حال دانلود نقشه از منبع آن است…",
-        "downloading": "در حال دانلود نقشه…",
-        "unpacking": "در حال افزودن دنیا…",
-        "done": "نقشه حالا دنیای «{world}» است. آن را در بخش «تک‌نفره» پیدا می‌کنید.",
         "install": "افزودن نقشه"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{on} از {total}",
           "done": "تمام"
         },
-        "pinnedKept": "{count, plural, one {# فایل سنجاق‌شده تغییر نکرد.} other {# فایل سنجاق‌شده تغییر نکردند.}}"
+        "pinnedKept": "{count, plural, one {# فایل سنجاق‌شده تغییر نکرد.} other {# فایل سنجاق‌شده تغییر نکردند.}}",
+        "queueInBackground": "نصب در پس‌زمینه"
       },
       "requests": {
         "hint": "چیزهایی که درخواست کردید به فهرست اضافه شوند و وضعیت هر درخواست.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "اجازه نصب از این منبع",
         "allowBody": "Android فقط یک بار این اجازه را می‌خواهد. کلید را روشن کنید و برگردید. به‌روزرسانی خودکار ادامه پیدا می‌کند.",
         "openSettings": "باز کردن تنظیمات"
-      }
+      },
+      "installingNow": "در حال نصب به‌روزرسانی…",
+      "readyBarTitle": "لانچر {version} آماده نصب است",
+      "readyBarMandatory": "به‌روزرسانی الزامی {version}",
+      "readyBarDetails": "جزئیات",
+      "readyBarLater": "بعداً",
+      "misplacedNotice": "لانچر را به پوشه Applications منتقل کنید تا بتواند خودکار به‌روزرسانی شود.",
+      "moveToApplications": "انتقال به Applications",
+      "noticeApt": "این نسخه از بسته .deb همراه با مخزن APT ما نصب شده است. آن را در ترمینال به‌روزرسانی کنید:",
+      "noticeDnf": "این نسخه از بسته .rpm همراه با مخزن DNF ما نصب شده است. آن را در ترمینال به‌روزرسانی کنید:",
+      "noticeFlatpak": "این نسخه از طریق Flatpak نصب شده است. آن را در فروشگاه برنامه‌ها یا در ترمینال به‌روزرسانی کنید:",
+      "noticeExternal": "این نسخه از طریق مدیر بسته‌های سیستم به‌روزرسانی می‌شود. از همان‌جا لانچر را به نسخه {version} به‌روزرسانی کنید.",
+      "commandLabel": "دستور ترمینال برای به‌روزرسانی لانچر",
+      "copy": "کپی",
+      "copied": "کپی شد",
+      "downloadManually": "دانلود دستی بسته"
     },
     "downloads": {
       "title": "دانلودها",
@@ -7090,7 +7101,7 @@
       "addToQueue": "افزودن به صف",
       "waitingForNetwork": "منتظر اتصال به اینترنت",
       "close": "بستن",
-      "state": "{kind, select, repair {ترمیم} other {نصب}}: {phase, select, resolving {در حال خواندن اطلاعات نسخه} checking_files {در حال بررسی فایل‌ها} downloading {در حال دانلود} extracting_runtime {در حال آماده‌سازی Java} preparing_loader {در حال اجرای نصب‌کننده ماد لودر} finalizing {در حال اتمام} cancel_requested {در حال لغو} awaiting_approval {منتظر اجازه شما} other {در حال انجام}}",
+      "state": "{kind, select, repair {ترمیم} other {نصب}}: {phase, select, resolving {در حال خواندن اطلاعات نسخه} preparing_pack {در حال آماده‌سازی مادپک} backing_up {در حال تهیه نسخه پشتیبان از نمونه بازی} downloading_mods {در حال دانلود مادپک} unpacking_pack {در حال استخراج مادپک} checking_files {در حال بررسی فایل‌ها} downloading {در حال دانلود} extracting_runtime {در حال آماده‌سازی Java} preparing_loader {در حال اجرای نصب‌کننده ماد لودر} finalizing {در حال اتمام} cancel_requested {در حال لغو} awaiting_approval {منتظر اجازه شما} other {در حال انجام}}",
       "percentTail": "، {percent}%",
       "transfer": "{done} از {total}، {rate}/ثانیه.",
       "transferNoSpeed": "{done} از {total}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "اتصال حجمی: این ماه {used} دانلود شده است.",
       "quiet": "کندتر هنگام بازی",
       "faster": "سریع‌تر",
-      "fasterTitle": "دانلود با حداکثر سرعت تا پایان دانلودهای فعلی"
+      "fasterTitle": "دانلود با حداکثر سرعت تا پایان دانلودهای فعلی",
+      "preparingPack": "آماده‌سازی در فهرست",
+      "preparingPackCount": "آماده‌سازی در فهرست: {kept} از {total}",
+      "retryWithoutCopy": "تلاش دوباره بدون کپی",
+      "content": {
+        "what": "{kind, select, mods {در حال افزودن «{title}»} world {در حال افزودن نقشه «{title}»} update_all {در حال به‌روزرسانی {total, plural, one {# فایل} other {# فایل}}} mood_add {در حال افزودن گروه ماد «{title}»} fav_install {در حال نصب {total, plural, one {# پروژه} other {# پروژه}} از علاقه‌مندی‌ها} other {در حال به‌روزرسانی مادهای حال‌وهوا}}",
+        "phase": "{phase, select, fetching {فهرست در حال دریافت فایل‌هاست} downloading {در حال دانلود} unpacking {در حال استخراج} other {در حال شروع}}",
+        "steps": "{done, number} از {total, number} انجام شد",
+        "stepsFailed": "{done, number} از {total, number} انجام شد، {failed, number} مورد به‌روزرسانی نشد",
+        "done": "{kind, select, mods {«{title}» اضافه شد.} world {نقشه به‌عنوان دنیای «{world}» اضافه شد.} update_all {{updated, number} از {total, number} به‌روزرسانی شد.} mood_add {گروه ماد «{title}» اضافه شد.} other {مادهای حال‌وهوا به‌روز هستند.}}",
+        "favSkipped": "{count, plural, one {# پروژه نصب نشد.} other {# پروژه نصب نشد.}}",
+        "removeNamed": "حذف «{name}» از دانلودها",
+        "waiting": "{what}. پس از پایان کار فعلی شروع می‌شود."
+      }
     },
     "friends": {
       "open": "دوستان و چت‌ها",
@@ -7477,6 +7501,19 @@
         "save": "ذخیره",
         "delete": "حذف",
         "confirmDelete": "این پیام برای همه حذف شود؟"
+      },
+      "presence": {
+        "statusMenu": "وضعیت",
+        "online": "آنلاین",
+        "onlineHint": "دوستانتان می‌بینند که آنلاین هستید",
+        "dnd": "مزاحم نشوید",
+        "dndHint": "بدون صدا، اعلان و زنگ تماس",
+        "invisible": "نامرئی",
+        "invisibleHint": "دوستانتان شما را آفلاین می‌بینند",
+        "onServer": "در سرور {server}",
+        "shareServer": "دوستانم ببینند در کدام سرور بازی می‌کنم",
+        "shareServerHint": "دوستانتان می‌توانند با یک کلیک به سرور عمومی شما وصل شوند.",
+        "joinServer": "ورود به {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "متصل به دوستان",
         "channelName": "فعالیت در پس‌زمینه",
         "worldClosedIdle": "دنیای «{name}» بسته شد، چون ۳۰ دقیقه کسی در آن نبود. دنیا ذخیره شده است.",
-        "whyAwake": "دوستان در دنیایی بازی می‌کنند که روی این کامپیوتر میزبانی می‌شود"
+        "whyAwake": "دوستان در دنیایی بازی می‌کنند که روی این کامپیوتر میزبانی می‌شود",
+        "updateReady": "راه‌اندازی مجدد و به‌روزرسانی به {version}",
+        "updateAvailable": "به‌روزرسانی {version} در دسترس است"
       },
       "friends": {
         "calling": "دارد با شما تماس می‌گیرد",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "دیگر نشان نده"
+    },
+    "rosetta": {
+      "title": "برای اجرا، Rosetta 2 را نصب کنید",
+      "lead": "نسخه‌های قدیمی Minecraft در Mac از کتابخانه‌های Intel استفاده می‌کنند. یک بار Rosetta 2 اپل را نصب کنید تا این نسخه‌ها روی Apple Silicon اجرا شوند.",
+      "leadVersion": "Minecraft {version} در Mac از کتابخانه‌های Intel استفاده می‌کند. یک بار Rosetta 2 اپل را نصب کنید تا این نسخه روی Apple Silicon اجرا شود.",
+      "stepOpen": "Terminal را در Mac خود باز کنید.",
+      "stepRun": "این دستور را جای‌گذاری و اجرا کنید، سپس پیام تأیید نصب Apple را بپذیرید:",
+      "stepRetry": "به اینجا برگردید و «تلاش دوباره» را بزنید. Rosetta 2 فقط یک بار به نصب نیاز دارد.",
+      "commandLabel": "دستور نصب Rosetta 2 در Terminal",
+      "copy": "کپی",
+      "copied": "کپی شد",
+      "copyFailed": "دستور کپی نشد؛ آن را انتخاب و دستی کپی کنید.",
+      "openTerminal": "باز کردن Terminal",
+      "tryAgain": "تلاش دوباره",
+      "close": "بستن",
+      "howToInstall": "روش نصب Rosetta 2"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "برای این نسخه Minecraft نمونه بازی بر اساس حال‌وهوا وجود ندارد. نسخه دیگری انتخاب کنید.",
     "This Minecraft version needs a newer Java than the one built into the app.": "این نسخه Minecraft به Java جدیدتری نسبت به نسخه موجود در برنامه نیاز دارد.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "قالب اطلاعات این نسخه Minecraft در لانچر پشتیبانی نمی‌شود.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "کتابخانه‌های بومی این نسخه Minecraft فقط برای Macهای Intel موجودند. نسخه‌های 1.19 و جدیدتر روی Apple silicon اجرا می‌شوند.",
     "This RTX Remix release is no longer available. Choose another version.": "این نسخه RTX Remix دیگر ارائه نمی‌شود. نسخه دیگری انتخاب کنید.",
     "This RTX Remix version isn’t available.": "این نسخه RTX Remix ارائه نمی‌شود.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "این حساب هنوز نمایه Minecraft: Java Edition ندارد. در minecraft.net یک نمایه بسازید و دوباره امتحان کنید.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "قالب این انتقال دنیا پشتیبانی نمی‌شود.",
     "This file isn’t a Minecraft mod (.jar).": "این فایل ماد Minecraft (.jar) نیست.",
     "Drag in just one folder, zip or .mrpack.": "فقط یک پوشه یا یک فایل zip یا .mrpack را بکشید و رها کنید.",
-    "Too many files selected.": "تعداد فایل‌های انتخاب‌شده بیش از حد مجاز است."
+    "Too many files selected.": "تعداد فایل‌های انتخاب‌شده بیش از حد مجاز است.",
+    "Opening Terminal": "باز کردن ترمینال",
+    "Opening Terminal is only available on macOS.": "باز کردن ترمینال فقط در macOS امکان‌پذیر است.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "این نسخه Minecraft روی Apple Silicon به Rosetta 2 نیاز دارد. Terminal را باز کنید و دستور softwareupdate --install-rosetta را اجرا کنید، سپس دوباره تلاش کنید.",
+    "Choose a name for the installation.": "نامی برای نمونه بازی وارد کنید.",
+    "Choose an installation to update.": "یک نمونه بازی برای به‌روزرسانی انتخاب کنید.",
+    "Nothing is waiting to be taken out.": "چیزی برای برداشتن وجود ندارد.",
+    "Nothing is waiting to be tried again.": "چیزی برای تلاش دوباره وجود ندارد.",
+    "Saving the pending setup": "ذخیره نصب در انتظار",
+    "The data folder isn’t ready yet.": "پوشه داده‌ها هنوز آماده نیست.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "لانچر پیش از کپی شدن فایل‌های این مادپک دوباره راه‌اندازی شد. آن را دوباره وارد کنید.",
+    "The update was cancelled.": "به‌روزرسانی لغو شد.",
+    "There is no pending modpack update to retry.": "هیچ به‌روزرسانی معلقی برای مادپک وجود ندارد که دوباره امتحان شود.",
+    "There is nothing to update.": "چیزی برای به‌روزرسانی وجود ندارد.",
+    "This content cannot be added.": "نمی‌توان این محتوا را اضافه کرد.",
+    "This installation no longer exists.": "این نمونه بازی دیگر وجود ندارد.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "موارد زیادی در بخش دانلودها منتظرند. صبر کنید تا تعدادی از آن‌ها تمام شوند.",
+    "Wait until the builds in Downloads are imported.": "صبر کنید تا مادپک‌های پوشه «دانلودها» منتقل شوند."
   }
 }

@@ -105,10 +105,13 @@ export function useServerAdsState(
     if (inflight === undefined) {
       ask();
     } else {
-      // A prefetch that failed left nothing: the screen asks itself.
+      // A prefetch that failed left nothing new, only what an earlier read left: the
+      // screen asks itself.
       void inflight.then(() => {
         if (!on) return;
-        const fresh = remembered(place, count);
+        const known = last.get(place);
+        const fresh =
+          known !== undefined && Date.now() - known.at < FRESH_MS ? remembered(place, count) : null;
         if (fresh !== null) {
           setLoaded({ place, count, ads: fresh, state: 'ready' });
         } else {

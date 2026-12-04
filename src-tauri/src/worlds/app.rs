@@ -2541,12 +2541,13 @@ impl Worlds {
     pub async fn handoff_accept(
         self: &Arc<Self>,
         state: &AppState,
+        mods: &crate::mods::Mods,
         room_id: &str,
         handoff_id: &str,
     ) -> LauncherResult<LocalWorld> {
         #[cfg(target_os = "android")]
         {
-            let _ = (state, room_id, handoff_id);
+            let _ = (state, mods, room_id, handoff_id);
             Err(LauncherError::invalid_input(
                 "Host handoff isn’t available on a phone.",
             ))
@@ -2684,6 +2685,17 @@ impl Worlds {
                 renew_task.abort();
                 endpoint.close().await;
                 let manifest = fetched.map_err(handoff::take::Problem::error)?;
+
+                // The last host's mods are kept only by the rules for mods
+                // made here: each file checked against the bytes received,
+                // and every jar one the catalog has and does not hold back.
+                if let Some(p) = &manifest.pack {
+                    let (check, blobs_check) = (manifest.clone(), blobs.clone());
+                    blocking(move || handoff::manifest::check_pack(&check, &blobs_check)).await?;
+                    crate::mods::online(state)?;
+                    let harmful = mods.harmful().await?;
+                    pack::check_catalog(&mods.client, &harmful, p).await?;
+                }
 
                 // Assemble world into a fresh WorldId directory.
                 lock(&self.inner).handoff = Some(HandoffStatus {

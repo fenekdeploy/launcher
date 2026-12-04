@@ -2185,7 +2185,11 @@
         "preparing_loader": "மோட் லோடர் நிறுவி இயங்குகிறது",
         "finalizing": "முடிக்கப்படுகிறது",
         "cancel_requested": "ரத்தாகிறது",
-        "awaiting_approval": "உங்கள் அனுமதிக்காகக் காத்திருக்கிறது"
+        "awaiting_approval": "உங்கள் அனுமதிக்காகக் காத்திருக்கிறது",
+        "preparing_pack": "மோட்பேக் தயாராகிறது",
+        "backing_up": "விளையாட்டு அமைவின் காப்புப் பிரதி உருவாக்கப்படுகிறது",
+        "downloading_mods": "மோட்பேக் பதிவிறக்கப்படுகிறது",
+        "unpacking_pack": "மோட்பேக் பிரித்தெடுக்கப்படுகிறது"
       },
       "progressLabel": "பதிவிறக்க நிலை",
       "bytes": "{total}-இல் {done}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "இந்த மொபைலில் உள்ள விளையாட்டு நிரலகங்களின் உரிமங்கள்",
       "gameVersions": "பதிப்புகளும் மூலக் குறியீடும்",
       "versionLine": "பதிப்பு {version}, {profile, select, debug {பிழைதிருத்தக் கட்டமைப்பு} other {வெளியீட்டுக் கட்டமைப்பு}}",
-      "discord": "எங்கள் Discord"
+      "discord": "எங்கள் Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "விளையாட்டை நிறுவலாம், சரிசெய்யலாம், தொடங்கலாம். Microsoft கணக்கு இல்லாவிட்டால், லாஞ்சர் கணக்கில் உள்நுழைந்திருந்தாலும் Minecraft டெமோ பதிப்புதான் இயங்கும்."
@@ -4668,8 +4673,6 @@
         "next": "அடுத்து",
         "cancel": "ரத்து",
         "planning": "இதற்கு என்ன தேவை எனச் சரிபார்க்கிறது…",
-        "done": "{count, plural, one {# கோப்பு உரிய இடத்தில் உள்ளது} other {# கோப்புகள் உரிய இடத்தில் உள்ளன}}. அடுத்த முறை விளையாட்டைத் தொடங்கும்போது செயல்படும்.",
-        "close": "மூடு",
         "misfit": {
           "no_loader": "இந்த விளையாட்டு அமைவில் மோட் லோடர் இல்லை.",
           "wrong_loader": "இந்தப் பதிப்பு வேறொரு மோட் லோடருக்காக உருவாக்கப்பட்டது.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "சில கோப்புகள் முதலில் அவற்றின் மூலத்திலிருந்து பதிவிறக்கப்படும். இதற்குச் சில நிமிடங்கள் ஆகலாம்.",
         "nothingToDo": "எல்லாம் ஏற்கெனவே உரிய இடத்தில் உள்ளன.",
         "fetching": "பட்டியல் மூலத்திலிருந்து {count, plural, one {# கோப்பைப்} other {# கோப்புகளைப்}} பதிவிறக்குகிறது…",
-        "downloading": "பதிவிறக்கம்: {total} கோப்புகளில் {files}",
-        "starting": "தொடங்குகிறது…",
-        "progress": "பதிவிறக்க முன்னேற்றம்",
-        "stop": "நிறுத்து",
         "install": "நிறுவு",
         "turnOn": "இதனுடன் இயக்கப்படுபவை: {names}",
         "held": "{title}: தீங்கிழைக்கும் நிரல் உள்ளதா எனப் பட்டியல் இந்தக் கோப்பைச் சோதித்து வருகிறது. எனவே இப்போது இதை நிறுவ முடியாது.",
@@ -4736,10 +4735,6 @@
         "title": "{name}-இல் {title} வரைபடத்தைச் சேர்",
         "becomes": "இது “{world}” ({size}) என்ற புதிய உலகமாகச் சேர்க்கப்படும். உங்கள் மற்ற உலகங்கள் அப்படியே இருக்கும்.",
         "fetchingHint": "முதலில் பட்டியல் இந்த வரைபடத்தை அதன் மூலத்திலிருந்து பதிவிறக்கும். இதற்குச் சில நிமிடங்கள் ஆகலாம்.",
-        "fetching": "பட்டியல் வரைபடத்தை அதன் மூலத்திலிருந்து பதிவிறக்குகிறது…",
-        "downloading": "வரைபடம் பதிவிறக்கப்படுகிறது…",
-        "unpacking": "உலகம் சேர்க்கப்படுகிறது…",
-        "done": "வரைபடம் இப்போது “{world}” என்ற உலகமாகிவிட்டது. அதைத் தனிநபர் விளையாட்டில் காணலாம்.",
         "install": "வரைபடத்தைச் சேர்"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{total} இல் {on}",
           "done": "முடிந்தது"
         },
-        "pinnedKept": "{count, plural, one {பொருத்திவைத்த # கோப்பு மாற்றப்படவில்லை} other {பொருத்திவைத்த # கோப்புகள் மாற்றப்படவில்லை}}."
+        "pinnedKept": "{count, plural, one {பொருத்திவைத்த # கோப்பு மாற்றப்படவில்லை} other {பொருத்திவைத்த # கோப்புகள் மாற்றப்படவில்லை}}.",
+        "queueInBackground": "பின்னணியில் நிறுவு"
       },
       "requests": {
         "hint": "பட்டியலில் சேர்க்க நீங்கள் கேட்டவையும், ஒவ்வொரு கோரிக்கையின் தற்போதைய நிலையும்.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "இந்த மூலத்திலிருந்து நிறுவ அனுமதி",
         "allowBody": "Android இதை ஒருமுறை மட்டுமே கேட்கும். இந்த விருப்பத்தை இயக்கிவிட்டு, திரும்பி வாருங்கள். புதுப்பிப்பு தானாகவே தொடரும்.",
         "openSettings": "அமைப்புகளைத் திற"
-      }
+      },
+      "installingNow": "புதுப்பிப்பு நிறுவப்படுகிறது…",
+      "readyBarTitle": "லாஞ்சர் {version} நிறுவத் தயார்",
+      "readyBarMandatory": "கட்டாயப் புதுப்பிப்பு {version}",
+      "readyBarDetails": "விவரங்கள்",
+      "readyBarLater": "பிறகு",
+      "misplacedNotice": "லாஞ்சர் தானாகப் புதுப்பித்துக்கொள்ள, அதை Applications கோப்புறைக்கு நகர்த்துங்கள்.",
+      "moveToApplications": "Applications-க்கு நகர்த்து",
+      "noticeApt": "இந்த லாஞ்சர் எங்கள் APT களஞ்சியத்துடன் கூடிய .deb தொகுப்பிலிருந்து நிறுவப்பட்டது. முனையத்தில் இதைப் புதுப்பியுங்கள்:",
+      "noticeDnf": "இந்த லாஞ்சர் எங்கள் DNF களஞ்சியத்துடன் கூடிய .rpm தொகுப்பிலிருந்து நிறுவப்பட்டது. முனையத்தில் இதைப் புதுப்பியுங்கள்:",
+      "noticeFlatpak": "இந்த லாஞ்சர் Flatpak மூலம் நிறுவப்பட்டது. உங்கள் செயலிக் கடையிலோ முனையத்திலோ இதைப் புதுப்பியுங்கள்:",
+      "noticeExternal": "இந்த லாஞ்சரை உங்கள் கணினியின் தொகுப்பு மேலாளர் நிர்வகிக்கிறது. அதில் லாஞ்சரைப் பதிப்பு {version}-க்குப் புதுப்பியுங்கள்.",
+      "commandLabel": "லாஞ்சரைப் புதுப்பிப்பதற்கான முனையக் கட்டளை",
+      "copy": "நகலெடு",
+      "copied": "நகலெடுக்கப்பட்டது",
+      "downloadManually": "தொகுப்பைத் தனியாகப் பதிவிறக்கு"
     },
     "downloads": {
       "title": "பதிவிறக்கங்கள்",
@@ -7090,7 +7101,7 @@
       "addToQueue": "வரிசையில் சேர்",
       "waitingForNetwork": "இணைய இணைப்புக்காகக் காத்திருக்கிறது",
       "close": "மூடு",
-      "state": "{kind, select, repair {பழுதுபார்த்தல்} other {நிறுவல்}}: {phase, select, resolving {பதிப்பின் விவரங்களைப் படிக்கிறது} checking_files {கோப்புகளைச் சரிபார்க்கிறது} downloading {பதிவிறக்குகிறது} extracting_runtime {Java-வைத் தயார்செய்கிறது} preparing_loader {மோட் லோடரின் நிறுவி இயங்குகிறது} finalizing {முடிக்கிறது} cancel_requested {ரத்துசெய்கிறது} awaiting_approval {உங்கள் அனுமதிக்காகக் காத்திருக்கிறது} other {நடைபெறுகிறது}}",
+      "state": "{kind, select, repair {பழுதுபார்த்தல்} other {நிறுவல்}}: {phase, select, resolving {பதிப்பின் விவரங்களைப் படிக்கிறது} preparing_pack {மோட்பேக்கைத் தயார்செய்கிறது} backing_up {விளையாட்டு அமைவின் காப்புப் பிரதியை உருவாக்குகிறது} downloading_mods {மோட்பேக்கைப் பதிவிறக்குகிறது} unpacking_pack {மோட்பேக்கின் கோப்புகளைப் பிரித்தெடுக்கிறது} checking_files {கோப்புகளைச் சரிபார்க்கிறது} downloading {பதிவிறக்குகிறது} extracting_runtime {Java-வைத் தயார்செய்கிறது} preparing_loader {மோட் லோடரின் நிறுவி இயங்குகிறது} finalizing {முடிக்கிறது} cancel_requested {ரத்துசெய்கிறது} awaiting_approval {உங்கள் அனுமதிக்காகக் காத்திருக்கிறது} other {நடைபெறுகிறது}}",
       "percentTail": ", {percent}%",
       "transfer": "{total}-இல் {done}, {rate}/வி.",
       "transferNoSpeed": "{total}-இல் {done}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "அளவிட்ட இணைப்பு: இந்த மாதம் {used} பதிவிறக்கப்பட்டது.",
       "quiet": "விளையாடும்போது மெதுவாக",
       "faster": "வேகமாக",
-      "fasterTitle": "தற்போதைய பதிவிறக்கங்கள் முடியும் வரை முழு வேகத்தில் பதிவிறக்கு"
+      "fasterTitle": "தற்போதைய பதிவிறக்கங்கள் முடியும் வரை முழு வேகத்தில் பதிவிறக்கு",
+      "preparingPack": "பட்டியலில் தயாராகிறது",
+      "preparingPackCount": "பட்டியலில் தயாராகிறது: {total}-இல் {kept}",
+      "retryWithoutCopy": "பிரதியின்றி மீண்டும் முயல்",
+      "content": {
+        "what": "{kind, select, mods {“{title}” சேர்க்கப்படுகிறது} world {“{title}” வரைபடம் சேர்க்கப்படுகிறது} update_all {{total, plural, one {# கோப்பு புதுப்பிக்கப்படுகிறது} other {# கோப்புகள் புதுப்பிக்கப்படுகின்றன}}} mood_add {“{title}” மோட் தொகுதி சேர்க்கப்படுகிறது} fav_install {பிடித்தவற்றிலிருந்து {total, plural, one {# திட்டம் நிறுவப்படுகிறது} other {# திட்டங்கள் நிறுவப்படுகின்றன}}} other {மனநிலையின் மோட்கள் புதுப்பிக்கப்படுகின்றன}}",
+        "phase": "{phase, select, fetching {பட்டியல் கோப்புகளைப் பெறுகிறது} downloading {பதிவிறக்குகிறது} unpacking {கோப்புகளைப் பிரித்தெடுக்கிறது} other {தொடங்குகிறது}}",
+        "steps": "{total, number}-இல் {done, number} முடிந்தது",
+        "stepsFailed": "{total, number}-இல் {done, number} முடிந்தது, {failed, number} புதுப்பிக்க முடியவில்லை",
+        "done": "{kind, select, mods {“{title}” சேர்க்கப்பட்டது.} world {வரைபடம் “{world}” என்ற உலகமாகச் சேர்க்கப்பட்டது.} update_all {{total, number}-இல் {updated, number} புதுப்பிக்கப்பட்டது.} mood_add {“{title}” மோட் தொகுதி சேர்க்கப்பட்டது.} other {மனநிலையின் மோட்கள் புதுப்பிக்கப்பட்டன.}}",
+        "favSkipped": "{count, plural, one {# திட்டத்தை நிறுவ முடியவில்லை.} other {# திட்டங்களை நிறுவ முடியவில்லை.}}",
+        "removeNamed": "பதிவிறக்கங்களிலிருந்து “{name}” என்பதை அகற்று",
+        "waiting": "{what}. தற்போதைய பணி முடிந்ததும் தொடங்கும்."
+      }
     },
     "friends": {
       "open": "நண்பர்களும் அரட்டைகளும்",
@@ -7477,6 +7501,19 @@
         "save": "சேமி",
         "delete": "நீக்கு",
         "confirmDelete": "இந்தச் செய்தியை அனைவருக்கும் நீக்கவா?"
+      },
+      "presence": {
+        "statusMenu": "நிலை",
+        "online": "இணையத்தில்",
+        "onlineHint": "நீங்கள் இணையத்தில் இருப்பது நண்பர்களுக்குத் தெரியும்",
+        "dnd": "தொந்தரவு வேண்டாம்",
+        "dndHint": "ஒலிகள், அறிவிப்புகள், அழைப்பு மணிகள் வராது",
+        "invisible": "மறைநிலை",
+        "invisibleHint": "நீங்கள் இணையத்தில் இல்லாததுபோல் நண்பர்களுக்குத் தெரியும்",
+        "onServer": "{server} சர்வரில்",
+        "shareServer": "நான் விளையாடும் சர்வரை நண்பர்களுக்குக் காட்டு",
+        "shareServerHint": "நீங்கள் விளையாடும் பொது சர்வரில் நண்பர்கள் ஒரே கிளிக்கில் சேரலாம்.",
+        "joinServer": "{server} சர்வரில் சேர்"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "நண்பர்களுடன் இணைப்பில் உள்ளது",
         "channelName": "பின்னணியில் இயங்குதல்",
         "worldClosedIdle": "«{name}» உலகத்தில் 30 நிமிடங்களாக யாரும் இல்லாததால் அது மூடப்பட்டது. உலகம் சேமிக்கப்பட்டுள்ளது.",
-        "whyAwake": "இந்தக் கணினியில் திறந்துள்ள உலகத்தில் நண்பர்கள் விளையாடுகிறார்கள்"
+        "whyAwake": "இந்தக் கணினியில் திறந்துள்ள உலகத்தில் நண்பர்கள் விளையாடுகிறார்கள்",
+        "updateReady": "மறுதொடக்கம் செய்து {version} பதிப்புக்குப் புதுப்பி",
+        "updateAvailable": "{version} புதுப்பிப்பு கிடைக்கிறது"
       },
       "friends": {
         "calling": "உங்களை அழைக்கிறார்",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "மீண்டும் காட்ட வேண்டாம்"
+    },
+    "rosetta": {
+      "title": "விளையாட Rosetta 2-ஐ நிறுவுங்கள்",
+      "lead": "Mac-இல் பழைய Minecraft பதிப்புகள் Intel-க்கான நிரலகங்களைப் பயன்படுத்துகின்றன. அவை Apple silicon-இல் இயங்க, Apple-இன் Rosetta 2-ஐ ஒருமுறை நிறுவுங்கள்.",
+      "leadVersion": "Mac-இல் Minecraft {version}, Intel-க்கான நிரலகங்களைப் பயன்படுத்துகிறது. இந்தப் பதிப்பு Apple silicon-இல் இயங்க, Apple-இன் Rosetta 2-ஐ ஒருமுறை நிறுவுங்கள்.",
+      "stepOpen": "உங்கள் Mac-இல் Terminal-ஐத் திறக்கவும்.",
+      "stepRun": "இந்தக் கட்டளையை ஒட்டி இயக்கியதும், Apple கேட்கும்போது நிறுவலை உறுதிசெய்யுங்கள்:",
+      "stepRetry": "இங்கே திரும்பி வந்து, «மீண்டும் முயல்க» என்பதை அழுத்துங்கள். Rosetta 2-ஐ ஒருமுறை நிறுவினால் போதும்.",
+      "commandLabel": "Rosetta 2-ஐ நிறுவும் Terminal கட்டளை",
+      "copy": "நகலெடுக்க",
+      "copied": "நகலெடுக்கப்பட்டது",
+      "copyFailed": "கட்டளையை நகலெடுக்க முடியவில்லை — அதைத் தேர்ந்தெடுத்து நீங்களே நகலெடுங்கள்.",
+      "openTerminal": "Terminal-ஐத் திறக்க",
+      "tryAgain": "மீண்டும் முயல்க",
+      "close": "மூடுக",
+      "howToInstall": "Rosetta 2-ஐ நிறுவுவது எப்படி"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "இந்த Minecraft பதிப்புக்கு மனநிலைக்கேற்ற விளையாட்டு அமைவுகள் இல்லை. வேறொரு பதிப்பைத் தேர்ந்தெடுக்கவும்.",
     "This Minecraft version needs a newer Java than the one built into the app.": "இந்த Minecraft பதிப்புக்கு, செயலியில் உள்ளதைவிடப் புதிய Java தேவை.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "இந்த Minecraft பதிப்பின் விவரத் தரவு லாஞ்சர் ஆதரிக்காத வடிவத்தில் உள்ளது.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "இந்த Minecraft பதிப்பின் நேட்டிவ் நிரலகங்கள் Intel Mac கணினிகளுக்கு மட்டுமே உள்ளன. 1.19 மற்றும் அதற்குப் பிந்தைய பதிப்புகள் Apple silicon கணினிகளில் இயங்கும்.",
     "This RTX Remix release is no longer available. Choose another version.": "இந்த RTX Remix வெளியீடு இப்போது கிடைக்காது. வேறொரு பதிப்பைத் தேர்ந்தெடுக்கவும்.",
     "This RTX Remix version isn’t available.": "இந்த RTX Remix பதிப்பு கிடைக்காது.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "இந்தக் கணக்கில் இன்னும் Minecraft: Java Edition சுயவிவரம் இல்லை. minecraft.net தளத்தில் ஒன்றை உருவாக்கிவிட்டு மீண்டும் முயலவும்.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "இது சாதாரண கோப்புறை அல்ல.",
     "This is not a room.": "இது அறை அல்ல.",
     "This is not a server address.": "இது சர்வர் முகவரி அல்ல.",
-    "This is not a server from the catalog.": "இது பட்டியலில் உள்ள சர்வர் அல்ல.",
+    "This is not a server from the catalog.": "இந்த சர்வர் சர்வர் பட்டியலில் இல்லை.",
     "This is not a server pack from the catalog.": "இது பட்டியலில் உள்ள சர்வர் மோட்பேக் அல்ல.",
     "This is not a sound device.": "இது ஒலிச் சாதனம் அல்ல.",
     "This isn’t a step in joining a server.": "இது சர்வரில் சேர்வதற்கான படிநிலை அல்ல.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "இந்த உலகப் பரிமாற்றம் ஆதரிக்கப்படாத வடிவத்தைப் பயன்படுத்துகிறது.",
     "This file isn’t a Minecraft mod (.jar).": "இந்தக் கோப்பு Minecraft மோட் (.jar) அல்ல.",
     "Drag in just one folder, zip or .mrpack.": "ஒரே ஒரு கோப்புறை, zip அல்லது .mrpack கோப்பை மட்டும் இழுத்து விடுங்கள்.",
-    "Too many files selected.": "அளவுக்கு அதிகமான கோப்புகள் தேர்ந்தெடுக்கப்பட்டுள்ளன."
+    "Too many files selected.": "அளவுக்கு அதிகமான கோப்புகள் தேர்ந்தெடுக்கப்பட்டுள்ளன.",
+    "Opening Terminal": "டெர்மினல் திறக்கப்படுகிறது",
+    "Opening Terminal is only available on macOS.": "macOS-இல் மட்டுமே டெர்மினலைத் திறக்க முடியும்.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Apple silicon சாதனத்தில் இந்த Minecraft பதிப்பை இயக்க Rosetta 2 தேவை. Terminal-ஐத் திறந்து softwareupdate --install-rosetta என்ற கட்டளையை இயக்குங்கள். பிறகு மீண்டும் முயலுங்கள்.",
+    "Choose a name for the installation.": "விளையாட்டு அமைவுக்குப் பெயரை உள்ளிடவும்.",
+    "Choose an installation to update.": "புதுப்பிக்க வேண்டிய விளையாட்டு அமைவைத் தேர்ந்தெடுக்கவும்.",
+    "Nothing is waiting to be taken out.": "இங்கே அகற்ற எதுவும் இல்லை.",
+    "Nothing is waiting to be tried again.": "இங்கே மீண்டும் முயற்சிக்க எதுவும் இல்லை.",
+    "Saving the pending setup": "ஒத்திவைத்த நிறுவலைச் சேமித்தல்",
+    "The data folder isn’t ready yet.": "தரவுக் கோப்புறை இன்னும் தயாராகவில்லை.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "இந்த மோட்பேக்கின் கோப்புகள் நகலெடுக்கப்படும் முன்பே லாஞ்சர் மறுதொடங்கிவிட்டது. இதை மீண்டும் இறக்குமதி செய்யுங்கள்.",
+    "The update was cancelled.": "புதுப்பிப்பு ரத்துசெய்யப்பட்டது.",
+    "There is no pending modpack update to retry.": "மீண்டும் முயல நிலுவையில் மோட்பேக் புதுப்பிப்பு எதுவும் இல்லை.",
+    "There is nothing to update.": "புதுப்பிக்க எதுவும் இல்லை.",
+    "This content cannot be added.": "இதைச் சேர்க்க முடியாது.",
+    "This installation no longer exists.": "இந்த விளையாட்டு அமைவு இப்போது இல்லை.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "பதிவிறக்கங்களில் நிறைய வேலைகள் காத்திருக்கின்றன. சில முடியும் வரை காத்திருங்கள்.",
+    "Wait until the builds in Downloads are imported.": "பதிவிறக்கங்களில் உள்ள மோட்பேக்குகள் இறக்குமதியாகும் வரை காத்திருங்கள்."
   }
 }

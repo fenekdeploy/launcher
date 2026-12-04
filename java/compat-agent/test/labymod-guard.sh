@@ -59,6 +59,13 @@ has '[launcher-labymod] refused: native libvlc.so'
 has 'library refused'
 hasnt 'library opened'
 rm "$t/root/vlc/libvlc.so"
+# So is a versioned file of that name, which JNA takes when the plain one is missing.
+printf 'not a library' > "$t/root/vlc/libvlc.so.5"
+jopt="-Djna.library.path=$t/root/vlc" run "$t/list" pinned.jar
+has '[launcher-labymod] refused: native libvlc.so.5'
+has 'library refused'
+hasnt 'library opened'
+rm "$t/root/vlc/libvlc.so.5"
 
 run "$t/list" other.jar
 has '[launcher-labymod] refused: other.jar'

@@ -132,11 +132,6 @@ fn every_version_file_of_the_repository_plans_with_its_jars_on_our_server() {
                             .all(|l| { SourcePolicy::MojangArtifacts.check(&l.url).is_ok() })
                     );
                 }
-                // Apple silicon cannot run Intel-only natives, as for Mojang's
-                // own versions of those years.
-                Err(e)
-                    if os == MetaOs::Osx
-                        && e.code == crate::error::ErrorCode::UnsupportedPlatform => {}
                 Err(e) => failures.push(format!("{id} {os:?} {arch}: {:?}", e.code)),
             }
         }

@@ -2185,7 +2185,11 @@
         "preparing_loader": "Mod-Loader-Installer läuft",
         "finalizing": "Abschließen",
         "cancel_requested": "Wird abgebrochen",
-        "awaiting_approval": "Wartet auf deine Zustimmung"
+        "awaiting_approval": "Wartet auf deine Zustimmung",
+        "preparing_pack": "Modpack vorbereiten",
+        "backing_up": "Installation sichern",
+        "downloading_mods": "Modpack herunterladen",
+        "unpacking_pack": "Modpack entpacken"
       },
       "progressLabel": "Downloadfortschritt",
       "bytes": "{done} von {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "Spielbibliotheken auf diesem Handy: Lizenzen",
       "gameVersions": "Versionen und Quellcode",
       "versionLine": "Version {version}, {profile, select, debug {Debug-Build} other {Release-Build}}",
-      "discord": "Unser Discord"
+      "discord": "Unser Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Du kannst das Spiel installieren, reparieren und starten. Ohne Microsoft-Konto startet Minecraft als Demoversion – auch wenn du mit einem Launcher-Konto angemeldet bist."
@@ -4667,8 +4672,6 @@
         "next": "Weiter",
         "cancel": "Abbrechen",
         "planning": "Voraussetzungen werden geprüft…",
-        "done": "{count, plural, one {# Datei ist bereit. Sie funktioniert} other {# Dateien sind bereit. Sie funktionieren}} beim nächsten Spielstart.",
-        "close": "Schließen",
         "misfit": {
           "no_loader": "Diese Installation hat keinen Mod-Loader.",
           "wrong_loader": "Diese Version ist für einen anderen Mod-Loader gedacht.",
@@ -4686,10 +4689,6 @@
         "fetchingHint": "Einige Dateien werden zuerst von ihrer Quelle heruntergeladen. Das kann ein paar Minuten dauern.",
         "nothingToDo": "Alles ist schon vorhanden.",
         "fetching": "Der Katalog lädt {count, plural, one {# Datei} other {# Dateien}} von der Quelle herunter…",
-        "downloading": "Download: {files} von {total} Dateien",
-        "starting": "Wird gestartet…",
-        "progress": "Downloadfortschritt",
-        "stop": "Stoppen",
         "install": "Installieren",
         "turnOn": "Wird ebenfalls aktiviert: {names}",
         "held": "{title}: Der Katalog prüft diese Datei auf Schadsoftware. Sie kann deshalb noch nicht installiert werden.",
@@ -4735,10 +4734,6 @@
         "title": "Karte {title} zu {name} hinzufügen",
         "becomes": "Die Karte wird als neue Welt „{world}“ ({size}) hinzugefügt. Deine vorhandenen Welten bleiben unverändert.",
         "fetchingHint": "Der Katalog muss die Karte zuerst von ihrer Quelle herunterladen. Das kann ein paar Minuten dauern.",
-        "fetching": "Der Katalog lädt die Karte von ihrer Quelle herunter…",
-        "downloading": "Karte wird heruntergeladen…",
-        "unpacking": "Welt wird hinzugefügt…",
-        "done": "Die Karte ist jetzt die Welt „{world}“. Du findest sie unter „Einzelspieler“.",
         "install": "Karte hinzufügen"
       },
       "bringIn": {
@@ -4943,7 +4938,8 @@
         },
         "pinnedKept": "{count, plural, one {# angeheftete Datei wurde nicht geändert.} other {# angeheftete Dateien wurden nicht geändert.}}",
         "noLoader": "ohne Mod-Loader",
-        "done": "Das Modpack wurde als „{name}“ installiert. Klicke auf „Spielen“: Zuerst werden das Spiel und der Mod-Loader heruntergeladen."
+        "done": "Das Modpack wurde als „{name}“ installiert. Klicke auf „Spielen“: Zuerst werden das Spiel und der Mod-Loader heruntergeladen.",
+        "queueInBackground": "Im Hintergrund installieren"
       },
       "requests": {
         "hint": "Was du dir für den Katalog gewünscht hast und wie weit die einzelnen Anfragen sind.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "Dieser Quelle vertrauen",
         "allowBody": "Android fragt nur einmal danach. Aktiviere den Schalter und kehre zurück. Das Update wird automatisch fortgesetzt.",
         "openSettings": "Einstellungen öffnen"
-      }
+      },
+      "installingNow": "Update wird installiert…",
+      "readyBarTitle": "Launcher {version} ist bereit",
+      "readyBarMandatory": "Erforderliches Update {version}",
+      "readyBarDetails": "Details",
+      "readyBarLater": "Später",
+      "misplacedNotice": "Verschiebe den Launcher in den Ordner „Programme“, damit er sich selbst aktualisieren kann.",
+      "moveToApplications": "In „Programme“ verschieben",
+      "noticeApt": "Dieser Launcher wurde aus einem .deb-Paket mit unserem APT-Repository installiert. Aktualisiere ihn im Terminal:",
+      "noticeDnf": "Dieser Launcher wurde aus einem .rpm-Paket mit unserem DNF-Repository installiert. Aktualisiere ihn im Terminal:",
+      "noticeFlatpak": "Dieser Launcher wird über Flatpak verwaltet. Aktualisiere ihn im App-Store oder im Terminal:",
+      "noticeExternal": "Dieser Launcher wird über die Paketverwaltung deines Systems verwaltet. Aktualisiere ihn dort auf Version {version}.",
+      "commandLabel": "Terminalbefehl zum Aktualisieren des Launchers",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "downloadManually": "Paket manuell herunterladen"
     },
     "downloads": {
       "title": "Downloads",
@@ -7090,7 +7101,7 @@
       "addToQueue": "Einreihen",
       "waitingForNetwork": "Wartet auf eine Internetverbindung",
       "close": "Schließen",
-      "state": "{kind, select, repair {Reparatur} other {Installation}}: {phase, select, resolving {Versionsdaten werden gelesen} checking_files {Dateien werden geprüft} downloading {Download läuft} extracting_runtime {Java wird vorbereitet} preparing_loader {Mod-Loader wird installiert} finalizing {wird abgeschlossen} cancel_requested {wird abgebrochen} awaiting_approval {wartet auf deine Erlaubnis} other {wird ausgeführt}}",
+      "state": "{kind, select, repair {Reparatur} other {Installation}}: {phase, select, resolving {Versionsdaten werden gelesen} preparing_pack {Modpack wird vorbereitet} backing_up {Installation wird gesichert} downloading_mods {Modpack wird heruntergeladen} unpacking_pack {Modpack wird entpackt} checking_files {Dateien werden geprüft} downloading {Download läuft} extracting_runtime {Java wird vorbereitet} preparing_loader {Mod-Loader wird installiert} finalizing {wird abgeschlossen} cancel_requested {wird abgebrochen} awaiting_approval {wartet auf deine Erlaubnis} other {wird ausgeführt}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} von {total}, {rate}/s.",
       "transferNoSpeed": "{done} von {total}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "Getaktete Verbindung: Diesen Monat {used} heruntergeladen.",
       "quiet": "Beim Spielen langsamer",
       "faster": "Schneller",
-      "fasterTitle": "Mit voller Geschwindigkeit herunterladen, bis die aktuellen Downloads abgeschlossen sind"
+      "fasterTitle": "Mit voller Geschwindigkeit herunterladen, bis die aktuellen Downloads abgeschlossen sind",
+      "preparingPack": "Vorbereitung im Katalog",
+      "preparingPackCount": "Vorbereitung im Katalog: {kept} von {total}",
+      "retryWithoutCopy": "Ohne Kopie wiederholen",
+      "content": {
+        "what": "{kind, select, mods {„{title}“ wird hinzugefügt} world {Karte „{title}“ wird hinzugefügt} update_all {{total, plural, one {# Datei wird aktualisiert} other {# Dateien werden aktualisiert}}} mood_add {Modgruppe „{title}“ wird hinzugefügt} fav_install {{total, plural, one {# Projekt aus den Favoriten wird installiert} other {# Projekte aus den Favoriten werden installiert}}} other {Mods der Stimmung werden aktualisiert}}",
+        "phase": "{phase, select, fetching {Der Katalog ruft die Dateien ab} downloading {Download läuft} unpacking {Wird entpackt} other {Wird gestartet}}",
+        "steps": "{done, number} von {total, number} fertig",
+        "stepsFailed": "{done, number} von {total, number} fertig, {failed, number} konnten nicht aktualisiert werden",
+        "done": "{kind, select, mods {„{title}“ hinzugefügt.} world {Karte als Welt „{world}“ hinzugefügt.} update_all {{updated, number} von {total, number} aktualisiert.} mood_add {Modgruppe „{title}“ hinzugefügt.} other {Die Mods der Stimmung sind auf dem neuesten Stand.}}",
+        "favSkipped": "{count, plural, one {# Projekt konnte nicht installiert werden.} other {# Projekte konnten nicht installiert werden.}}",
+        "removeNamed": "„{name}“ aus den Downloads entfernen",
+        "waiting": "{what}. Startet, sobald der aktuelle Vorgang abgeschlossen ist."
+      }
     },
     "friends": {
       "open": "Freunde und Chats",
@@ -7477,6 +7501,19 @@
         "save": "Speichern",
         "delete": "Löschen",
         "confirmDelete": "Diese Nachricht für alle löschen?"
+      },
+      "presence": {
+        "statusMenu": "Status",
+        "online": "Online",
+        "onlineHint": "Freunde sehen, wenn du online bist",
+        "dnd": "Nicht stören",
+        "dndHint": "Keine Töne, Benachrichtigungen oder Klingeltöne",
+        "invisible": "Unsichtbar",
+        "invisibleHint": "Für Freunde erscheinst du offline",
+        "onServer": "Auf {server}",
+        "shareServer": "Freunden zeigen, auf welchem Server ich spiele",
+        "shareServerHint": "Freunde können deinem öffentlichen Server mit einem Klick beitreten.",
+        "joinServer": "{server} beitreten"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "Mit Freunden verbunden",
         "channelName": "Im Hintergrund",
         "worldClosedIdle": "Die Welt „{name}“ wurde geschlossen, weil 30 Minuten lang niemand darin war. Sie wurde gespeichert.",
-        "whyAwake": "Freunde spielen in einer Welt, die auf diesem Computer geöffnet ist"
+        "whyAwake": "Freunde spielen in einer Welt, die auf diesem Computer geöffnet ist",
+        "updateReady": "Neustarten und auf {version} aktualisieren",
+        "updateAvailable": "Update {version} verfügbar"
       },
       "friends": {
         "calling": "ruft Sie an",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Nicht mehr anzeigen"
+    },
+    "rosetta": {
+      "title": "Installiere Rosetta 2 zum Spielen",
+      "lead": "Ältere Minecraft-Versionen nutzen auf dem Mac Bibliotheken für Intel-Prozessoren. Installiere einmalig Rosetta 2 von Apple, damit sie auch auf Macs mit Apple-Chip laufen.",
+      "leadVersion": "Minecraft {version} nutzt auf dem Mac Bibliotheken für Intel-Prozessoren. Installiere einmalig Rosetta 2 von Apple, damit diese Version auch auf Macs mit Apple-Chip läuft.",
+      "stepOpen": "Öffne das Terminal auf deinem Mac.",
+      "stepRun": "Füge diesen Befehl ein und führe ihn aus. Bestätige dann die Installationsabfrage von Apple:",
+      "stepRetry": "Komm hierher zurück und klicke auf „Erneut versuchen“. Du musst Rosetta 2 nur einmal installieren.",
+      "commandLabel": "Terminal-Befehl zur Installation von Rosetta 2",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Der Befehl konnte nicht kopiert werden. Markiere und kopiere ihn selbst.",
+      "openTerminal": "Terminal öffnen",
+      "tryAgain": "Erneut versuchen",
+      "close": "Schließen",
+      "howToInstall": "So installierst du Rosetta 2"
     }
   },
   "errors": {
@@ -9845,7 +9900,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Für diese Minecraft-Version gibt es keine Installationen nach Stimmung. Wähle eine andere.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Diese Minecraft-Version braucht eine neuere Java-Version als die in der App enthaltene.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Die Metadaten dieser Minecraft-Version verwenden ein Format, das der Launcher nicht unterstützt.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Die nativen Bibliotheken dieser Minecraft-Version gibt es nur für Intel-Macs. Auf Macs mit Apple-Chip laufen Versionen ab 1.19.",
     "This RTX Remix version isn’t available.": "Diese RTX Remix-Version wird nicht angeboten.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Dieses Konto hat noch kein Profil für Minecraft: Java Edition. Erstelle eines auf minecraft.net und versuche es dann erneut.",
     "This account hasn’t accepted the Xbox terms yet. Sign in at xbox.com to accept them.": "Für dieses Konto wurden die Xbox-Nutzungsbedingungen noch nicht akzeptiert. Melde dich auf xbox.com an, um sie zu akzeptieren.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "Diese Weltübertragung verwendet ein nicht unterstütztes Format.",
     "This file isn’t a Minecraft mod (.jar).": "Diese Datei ist kein Minecraft-Mod (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Zieh nur einen Ordner, eine ZIP- oder eine .mrpack-Datei hierher.",
-    "Too many files selected.": "Zu viele Dateien ausgewählt."
+    "Too many files selected.": "Zu viele Dateien ausgewählt.",
+    "Opening Terminal": "Terminal wird geöffnet",
+    "Opening Terminal is only available on macOS.": "Das Terminal lässt sich nur unter macOS öffnen.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Diese Minecraft-Version benötigt auf Macs mit Apple-Chip Rosetta 2. Öffne „Terminal“ und führe diesen Befehl aus: softwareupdate --install-rosetta. Versuche es danach erneut.",
+    "Choose a name for the installation.": "Gib einen Namen für die Installation ein.",
+    "Choose an installation to update.": "Wähle die Installation, die du aktualisieren möchtest.",
+    "Nothing is waiting to be taken out.": "Hier gibt es nichts zu entfernen.",
+    "Nothing is waiting to be tried again.": "Hier gibt es nichts erneut zu versuchen.",
+    "Saving the pending setup": "Ausstehende Einrichtung speichern",
+    "The data folder isn’t ready yet.": "Der Datenordner ist noch nicht bereit.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Der Launcher wurde neu gestartet, bevor die Dateien dieses Modpacks kopiert waren. Importiere es erneut.",
+    "The update was cancelled.": "Das Update wurde abgebrochen.",
+    "There is no pending modpack update to retry.": "Es gibt kein ausstehendes Modpack-Update, das erneut versucht werden kann.",
+    "There is nothing to update.": "Es gibt nichts zu aktualisieren.",
+    "This content cannot be added.": "Dieser Inhalt kann nicht hinzugefügt werden.",
+    "This installation no longer exists.": "Diese Installation existiert nicht mehr.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "Unter Downloads wartet zu viel. Warte, bis ein Teil davon abgeschlossen ist.",
+    "Wait until the builds in Downloads are imported.": "Warte, bis die Modpacks aus „Downloads“ importiert wurden."
   }
 }

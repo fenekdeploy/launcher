@@ -125,9 +125,10 @@ function subjectOf(review: SentReview): string {
 
 /** Kind, category and subcategory: "A problem · Starting the game · Crashes". */
 function placeOf(review: SentReview): string {
+  const kind = (t.kinds as Record<string, string | undefined>)[review.kind];
   return [
-    t.kinds[review.kind],
-    categoryLabel(review.category),
+    ...(kind !== undefined ? [kind] : []),
+    ...(review.category !== '' ? [categoryLabel(review.category)] : []),
     ...(review.subcategory !== 'other' && review.subcategory !== ''
       ? [subLabel(review.subcategory)]
       : []),
@@ -219,6 +220,8 @@ interface ReviewsViewProps {
   snapshot: AppSnapshot;
   /** What the screen that opened this one knew. */
   prefill: ReviewPrefill | null;
+  /** Which tab opens first (defaults to `'new'`, or `'mine'` when opened for replies). */
+  initialTab?: ReviewsTab | undefined;
   /** How many answers are not read yet (the dot on More). */
   onUnseen: (count: number) => void;
   /** Back to where it was opened over, such as the welcome, which has no rail. */
@@ -229,9 +232,15 @@ interface ReviewsViewProps {
  * More → Leave a review: a new review with the player's latest reviews beside
  * it, and all their reviews with the answers under the second tab.
  */
-export function ReviewsView({ snapshot, prefill, onUnseen, onBack }: ReviewsViewProps) {
+export function ReviewsView({
+  snapshot,
+  prefill,
+  initialTab = 'new',
+  onUnseen,
+  onBack,
+}: ReviewsViewProps) {
   const id = useId();
-  const [tab, setTab] = useState<ReviewsTab>('new');
+  const [tab, setTab] = useState<ReviewsTab>(prefill !== null ? 'new' : initialTab);
   const [mine, setMine] = useState<MyReviews | null>(null);
   const [mineError, setMineError] = useState<string | null>(null);
   /** The review "Open" asked for, to be shown under My reviews. */

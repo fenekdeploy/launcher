@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { usePhoneBack } from '../../../app/useBackCloses';
-import { ProgressBar } from '../../../components/ProgressBar';
 import { Button } from '../../../components/Button';
 import { Field } from '../../../components/Field';
 import { Icon, type IconName } from '../../../components/Icon';
@@ -12,16 +11,13 @@ import { Tag } from '../../../components/Tag';
 import forms from '../../../components/forms.module.css';
 import type {
   ApprovalRequest,
-  InstanceSummary,
   ModsMood,
   ModsMoodBlock,
   ModsMoodChoice,
-  ModsMoodProgress,
-  ModsMoodSkipped,
   ModsMoods,
 } from '../../../lib/contracts';
 import { formatBytes, gameVersionName } from '../../../lib/format';
-import { describeIpcError, ipc, onModsMoodProgress } from '../../../lib/ipc';
+import { describeIpcError, ipc } from '../../../lib/ipc';
 import { appStore } from '../../../lib/store';
 import { strings } from '../../../lib/strings';
 import { ProjectIcon } from '../../mods/CatalogTile';
@@ -49,33 +45,22 @@ const NAME_MAX_LENGTH = 64;
 
 /**
  * Where making the installation is: the set checked (and, on a metered connection,
- * asked about), the installation made, its mods put in; stopped by an error, or done
- * with some mods left out.
+ * asked about), then created and queued into Downloads (mods + game/loader/Java).
  */
 type Run =
   | { step: 'idle' }
   | { step: 'checking' }
   | { step: 'asking'; key: string; approval: ApprovalRequest }
-  | { step: 'creating' }
-  | { step: 'installing'; instance: InstanceSummary; choice: ModsMoodChoice }
-  | { step: 'stopped'; instance: InstanceSummary; choice: ModsMoodChoice }
-  | { step: 'done'; instance: InstanceSummary; skipped: ModsMoodSkipped[] };
+  | { step: 'creating' };
 
 /** A choice as it is compared: the same blocks in the same order. */
 function keyOf(choice: ModsMoodChoice): string {
   return JSON.stringify([choice.game, choice.mood, choice.blocks]);
 }
 
-/** While these, the choice and the way back are locked. */
+/** While checking or queueing, the choice and the way back wait briefly. */
 function isBusy(run: Run): boolean {
-  return run.step === 'checking' || run.step === 'creating' || run.step === 'installing';
-}
-
-/** After these, the installation exists: the choice no longer changes it. */
-function isMade(
-  run: Run,
-): run is Extract<Run, { step: 'installing' } | { step: 'stopped' } | { step: 'done' }> {
-  return run.step === 'installing' || run.step === 'stopped' || run.step === 'done';
+  return run.step === 'checking' || run.step === 'creating';
 }
 
 interface MoodBuilderProps {
@@ -98,7 +83,6 @@ export function MoodBuilder({ initialMood = null, maxBlocks, onDone }: MoodBuild
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [game, setGame] = useState<string | null>(null);
   const { data, pending, error, retry } = useMoods(game);
-  // The way back waits while the installation is made and its mods go in.
   const [locked, setLocked] = useState(false);
   usePhoneBack(
     true,
@@ -193,7 +177,6 @@ function Builder({
   const [typedName, setTypedName] = useState('');
   const [run, setRun] = useState<Run>({ step: 'idle' });
   const [failure, setFailure] = useState<string | null>(null);
-  const [progress, setProgress] = useState<ModsMoodProgress | null>(null);
   // One installation however often Create is pressed; a new one after a refusal.
   const createRequest = useRef(crypto.randomUUID());
   const live = useRef(true);
@@ -204,41 +187,12 @@ function Builder({
     };
   }, []);
   const locked = isBusy(run);
-  const made = isMade(run);
-  const madeId = made ? run.instance.id : null;
   useEffect(() => {
     onLocked(locked);
   }, [locked, onLocked]);
-  useEffect(() => {
-    if (madeId === null) return undefined;
-    return onModsMoodProgress((p) => {
-      if (p.instanceId === madeId) setProgress(p);
-    });
-  }, [madeId]);
 
-  /** Puts the set's mods into the installation made for it. */
-  const apply = (instance: InstanceSummary, choice: ModsMoodChoice) => {
-    setFailure(null);
-    setProgress(null);
-    setRun({ step: 'installing', instance, choice });
-    ipc
-      .modsApplyMood({ instanceId: instance.id, ...choice })
-      .then((report) => {
-        if (!live.current) return;
-        // What is in already (a second try) is no news.
-        const skipped = report.skipped.filter((s) => s.reason !== 'there');
-        if (skipped.length === 0) onDone(instance.id);
-        else setRun({ step: 'done', instance, skipped });
-      })
-      .catch((e: unknown) => {
-        if (!live.current) return;
-        setFailure(describeIpcError(e));
-        setRun({ step: 'stopped', instance, choice });
-      });
-  };
-
-  /** Checks the set (asking first on a metered connection), makes the installation
-   * with its loader, then puts the mods in. */
+  /** Checks the set (asking first on a metered connection), then creates the installation
+   * and queues both its mods and Minecraft/loader/Java into Downloads. */
   const start = async (choice: ModsMoodChoice, displayName: string) => {
     setFailure(null);
     const key = keyOf(choice);
@@ -259,12 +213,13 @@ function Builder({
       }
     }
     setRun({ step: 'creating' });
-    let instance: InstanceSummary;
+    let instanceId: string;
     try {
-      instance = await ipc.modsCreateMoodInstance(
+      const queued = await ipc.modsEnqueueMoodInstall(
         { ...choice, displayName, surprise: surprised === JSON.stringify(choice.blocks) },
         createRequest.current,
       );
+      instanceId = queued.instance.id;
     } catch (e) {
       // A recorded failure would be replayed for the same request.
       createRequest.current = crypto.randomUUID();
@@ -280,13 +235,13 @@ function Builder({
     if (picture !== null) {
       await ipc
         .setInstanceIcon({
-          instanceId: instance.id,
+          instanceId,
           icon: { kind: 'art', key: picture, ground: GROUNDS[0] },
         })
         .catch(() => undefined);
     }
-    await ipc.setAppSettings({ selectedInstanceId: instance.id }).catch(() => undefined);
-    if (live.current) apply(instance, choice);
+    await ipc.setAppSettings({ selectedInstanceId: instanceId }).catch(() => undefined);
+    if (live.current) onDone(instanceId);
   };
 
   const rules = rulesOf(data, maxBlocks);
@@ -303,7 +258,7 @@ function Builder({
   const sum = totals(data, chosen);
   const loaderName = strings.loaders.names[data.loader];
   const name = typedName.trim() === '' ? defaultMoodName(mood, data.game) : typedName.trim();
-  const ready = mood !== null && chosen.length >= MIN_BLOCKS && !busy && !made;
+  const ready = mood !== null && chosen.length >= MIN_BLOCKS && !busy;
   // A download asked about is the one for this choice only.
   const asking =
     run.step === 'asking' &&
@@ -347,12 +302,12 @@ function Builder({
             options={data.games.map((g) => ({ value: g.game, label: g.game }))}
             value={data.game}
             pending={busy}
-            disabled={locked || made}
+            disabled={locked}
             onChange={onGame}
           />
         </div>
 
-        <fieldset className={styles.step} disabled={locked || made}>
+        <fieldset className={styles.step} disabled={locked}>
           <legend className={styles.stepTitle}>{t.moodStep}</legend>
           <div
             role="radiogroup"
@@ -373,11 +328,7 @@ function Builder({
           {mood !== null && <p className={styles.moodNote}>{noteOf(mood)}</p>}
         </fieldset>
 
-        <fieldset
-          className={styles.step}
-          aria-describedby={`${blocksId}-hint`}
-          disabled={locked || made}
-        >
+        <fieldset className={styles.step} aria-describedby={`${blocksId}-hint`} disabled={locked}>
           <legend className={styles.visuallyHidden}>{t.blocksStep}</legend>
           <div className={styles.stepHead}>
             <span className={styles.stepTitle} aria-hidden="true">
@@ -519,7 +470,7 @@ function Builder({
               autoComplete="off"
               spellCheck={false}
               dir="auto"
-              disabled={locked || made}
+              disabled={locked}
               onChange={(event) => {
                 setTypedName(event.target.value.slice(0, NAME_MAX_LENGTH));
               }}
@@ -527,94 +478,24 @@ function Builder({
           )}
         </Field>
         {asking !== null && <Approval approval={asking} />}
-        {run.step === 'installing' && (
-          <div role="status" className={styles.progress}>
-            <span>
-              {progress === null
-                ? strings.mods.add.starting
-                : t.installing({ done: progress.done, total: progress.total })}
-            </span>
-            {progress !== null && progress.total > 0 && (
-              <ProgressBar max={progress.total} value={progress.done} label={t.progress} />
-            )}
-          </div>
-        )}
-        {run.step === 'stopped' && <Notice tone="info">{t.stopped}</Notice>}
-        {run.step === 'done' && (
-          <Notice tone="warning">
-            <p>{t.skipped({ count: run.skipped.length })}</p>
-            <ul className={styles.skipped}>
-              {run.skipped.map((item, i) => (
-                <li key={`${String(i)}-${item.title}`} dir="auto">
-                  {item.title}
-                </li>
-              ))}
-            </ul>
-          </Notice>
-        )}
         {failure !== null && <Notice tone="danger">{failure}</Notice>}
         <div className={create.summaryFoot}>
-          {run.step === 'installing' ? (
-            <Button
-              size="large"
-              className={create.create}
-              onClick={() => {
-                void ipc.modsCancel(run.instance.id).catch(() => undefined);
-              }}
-            >
-              {strings.mods.add.stop}
-            </Button>
-          ) : run.step === 'stopped' ? (
-            <>
-              <Button
-                variant="primary"
-                size="large"
-                className={create.create}
-                onClick={() => {
-                  apply(run.instance, run.choice);
-                }}
-              >
-                <Icon name="refresh" size={18} />
-                {t.retry}
-              </Button>
-              <Button
-                className={create.create}
-                onClick={() => {
-                  onDone(run.instance.id);
-                }}
-              >
-                {t.open}
-              </Button>
-            </>
-          ) : run.step === 'done' ? (
-            <Button
-              variant="primary"
-              size="large"
-              className={create.create}
-              onClick={() => {
-                onDone(run.instance.id);
-              }}
-            >
-              {t.open}
-            </Button>
-          ) : (
-            <Button
-              variant="primary"
-              size="large"
-              type="submit"
-              className={create.create}
-              aria-disabled={locked || !ready || undefined}
-            >
-              <Icon name="plus" size={18} />
-              {run.step === 'checking'
-                ? t.checking
-                : run.step === 'creating'
-                  ? t.creating
-                  : asking !== null
-                    ? t.createAnyway
-                    : t.create}
-            </Button>
-          )}
+          <Button
+            variant="primary"
+            size="large"
+            type="submit"
+            className={create.create}
+            aria-disabled={locked || !ready || undefined}
+          >
+            <Icon name="plus" size={18} />
+            {run.step === 'checking'
+              ? t.checking
+              : run.step === 'creating'
+                ? t.creating
+                : asking !== null
+                  ? t.createAnyway
+                  : t.create}
+          </Button>
         </div>
       </aside>
     </form>

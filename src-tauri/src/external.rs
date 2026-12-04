@@ -30,6 +30,8 @@ pub enum ExternalLink {
     PublicMirror,
     /// Our community Discord server: the site's short link to its invite.
     Discord,
+    /// Our official subreddit (r/FenekLauncher): the site's short link.
+    Reddit,
 }
 
 impl ExternalLink {
@@ -47,6 +49,7 @@ impl ExternalLink {
             Self::Privacy => "privacy",
             Self::PublicMirror => "public_mirror",
             Self::Discord => "discord",
+            Self::Reddit => "reddit",
         }
     }
 
@@ -66,6 +69,7 @@ impl ExternalLink {
             Self::Privacy => "https://fenek.to/privacy/",
             Self::PublicMirror => crate::public_mirror::ABOUT,
             Self::Discord => "https://fenek.to/ds/",
+            Self::Reddit => "https://fenek.to/rd/",
         }
     }
 
@@ -150,9 +154,9 @@ const TELEGRAM_HOST: &str = "t.me";
 const VK_HOST: &str = "vk.com";
 const RUTUBE_HOST: &str = "rutube.ru";
 const CLIPS_HOST: &str = "clips.twitch.tv";
-/// The site's pages a fixed link opens: the terms, the privacy notice and the short link
-/// to our Discord server's invite.
-const SITE_PAGES: &[&str] = &["/terms/", "/privacy/", "/ds/"];
+/// The site's pages a fixed link opens: the terms, the privacy notice and the short links
+/// to our Discord server and official subreddit.
+const SITE_PAGES: &[&str] = &["/terms/", "/privacy/", "/ds/", "/rd/"];
 /// The site's languages the launcher knows (`shared/help-errors.json`, as the site's
 /// addresses write them): a help page opens in the launcher's language when the site has
 /// it, else in the source language.
@@ -448,6 +452,7 @@ mod tests {
             ExternalLink::Privacy,
             ExternalLink::PublicMirror,
             ExternalLink::Discord,
+            ExternalLink::Reddit,
         ] {
             assert!(check_allowed(link.url()).is_ok(), "{link:?}");
         }
@@ -715,6 +720,7 @@ mod tests {
             ExternalLink::Privacy,
             ExternalLink::PublicMirror,
             ExternalLink::Discord,
+            ExternalLink::Reddit,
         ];
         for link in all {
             assert_eq!(

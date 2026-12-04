@@ -21,6 +21,7 @@ import {
   type McSkinSource,
   type NickCheck,
   type NickView,
+  type PresenceMode,
   type McSkinView,
   type SetAdvancedLaunchPayload,
   type BisectChangedEvent,
@@ -82,7 +83,10 @@ import {
   type LoaderKind,
   type LoaderVersion,
   type MutationRequest,
+  type ModsImportQueued,
+  type ModsPackQueued,
   type OperationStarted,
+  type PreparingPackView,
   type PlanSummary,
   type QuitAction,
   type QuitResult,
@@ -121,6 +125,7 @@ import {
   VOICE_PROBLEMS,
   LAUNCHER_ACCOUNT_PROBLEMS,
   type ChatMessage,
+  type EditedMessage,
   type FriendAction,
   type FriendRequestResult,
   type FriendsProblem,
@@ -294,17 +299,15 @@ import {
   type LinksStep,
   type ModsPack,
   type ModsMoods,
-  type ModsMoodCreatePayload,
   type ModsMoodChoice,
   type ModsMoodNews,
   type ModsMoodPlan,
   type ModsMoodProgress,
-  type ModsMoodReport,
+  type ContentWork,
   type FavCards,
   type FavOp,
   type FavPick,
   type FavPlan,
-  type FavReport,
   type FavsView,
   type FavShared,
   type FavReady,
@@ -315,7 +318,6 @@ import {
   type ModsPackNewest,
   type ModsPackDue,
   type ModsChanges,
-  type ModsPackReport,
   type ModsExportChoice,
   type ModsExportFormat,
   type ModsExportResult,
@@ -332,7 +334,6 @@ import {
   type ModsUndone,
   type ModsSetProblem,
   type ModsFolderCheck,
-  type ModsImportCreatePayload,
   type ModsImportBatch,
   type ModsContentDropReport,
   type ModsImportCheck,
@@ -340,7 +341,6 @@ import {
   type DroppedFile,
   type FileDropSignal,
   type GameLanguages,
-  type ModsImportReport,
   type ModsWorldPayload,
   type ModsWorldPlan,
   type ModsProgress,
@@ -1266,6 +1266,8 @@ export const ipc = {
   friendsReportRequest: (id: string): Promise<void> => invoke('friends_report_request', { id }),
   friendsSetVisible: (visible: boolean): Promise<void> =>
     invoke('friends_set_visible', { visible }),
+  friendsSetStatus: (status: PresenceMode): Promise<void> =>
+    invoke('friends_set_status', { status }),
   // Voice calls with friends. These reject with a VoiceProblem string.
   voiceDevices: (): Promise<VoiceDevices> => invoke<VoiceDevices>('voice_devices'),
   voiceState: (): Promise<VoiceState> => invoke<VoiceState>('voice_state'),
@@ -1452,15 +1454,9 @@ export const ipc = {
     invoke<ModsImportRequest>('mods_choose', { request, source, id }),
   modsPlan: (payload: ModsInstallPayload): Promise<ModsPlan> =>
     invoke<ModsPlan>('mods_plan', { payload }),
-  /** How many files are in place; progress comes as `onModsProgress`. */
-  modsInstall: (payload: ModsInstallPayload, requestId?: string): Promise<number> =>
-    invoke<number>('mods_install', { request: mutation(payload, requestId) }),
   /** What adding a map as a new world will do. */
   modsWorldPlan: (payload: ModsWorldPayload): Promise<ModsWorldPlan> =>
     invoke<ModsWorldPlan>('mods_world_plan', { payload }),
-  /** Adds a map as a new world; its folder name. */
-  modsInstallWorld: (payload: ModsWorldPayload, requestId?: string): Promise<string> =>
-    invoke<string>('mods_install_world', { request: mutation(payload, requestId) }),
   /** Picks an instance, game folder or mods folder (or a zip of one); null when closed. */
   modsImportPick: (folder: boolean, title: string): Promise<ModsImportBatch | null> =>
     invoke<ModsImportBatch | null>('mods_import_pick', { folder, title }),
@@ -1483,17 +1479,6 @@ export const ipc = {
    * else their last `tailBytes` (0: nothing). Taken once. */
   droppedFiles: (maxBytes: number, tailBytes: number): Promise<DroppedFile[]> =>
     invoke<DroppedFile[]>('dropped_files', { maxBytes, tailBytes }),
-  /** Makes the installation for what was picked. */
-  modsImportCreate: (
-    payload: ModsImportCreatePayload,
-    requestId?: string,
-  ): Promise<InstanceSummary> =>
-    invoke<InstanceSummary>('mods_import_create', { request: mutation(payload, requestId) }),
-  /** Copies what was picked into the installation made for it. */
-  modsImportApply: (instanceId: string, requestId?: string): Promise<ModsImportReport> =>
-    invoke<ModsImportReport>('mods_import_apply', {
-      request: mutation({ instanceId }, requestId),
-    }),
   /**
    * What the catalog knows of a picked source before the copy; `deep` also asks it
    * to look for what it lacks, and for each mod by its ID for `game` and `loader`.
@@ -1517,85 +1502,101 @@ export const ipc = {
   /** The files of a ready modpack version the player may untick ("Pack mods"). */
   modsPackItems: (version: string): Promise<ModsPackItem[]> =>
     invoke<ModsPackItem[]>('mods_pack_items', { version }),
-  /** A new installation for a ready modpack (its files come with `modsApplyPack`). */
-  modsCreatePackInstance: (
-    payload: { version: string; displayName: string },
-    requestId?: string,
-  ): Promise<InstanceSummary> =>
-    invoke<InstanceSummary>('mods_create_pack_instance', {
-      request: mutation(payload, requestId),
-    }),
   /** What an installation by mood is made of for a game version, its first one by
    * default. */
   modsMoods: (game: string | null): Promise<ModsMoods> => invoke<ModsMoods>('mods_moods', { game }),
   /** What a chosen set would download, and on a metered connection why it asks first. */
   modsMoodPlan: (payload: ModsMoodChoice): Promise<ModsMoodPlan> =>
     invoke<ModsMoodPlan>('mods_mood_plan', { payload }),
-  /** A new installation of the base and the chosen blocks, with its loader; its files
-   * come with `modsApplyMood`. */
-  modsCreateMoodInstance: (
-    payload: ModsMoodCreatePayload,
-    requestId?: string,
-  ): Promise<InstanceSummary> =>
-    invoke<InstanceSummary>('mods_create_mood_instance', {
-      request: mutation(payload, requestId),
-    }),
-  /** Puts a mood's set into its installation; progress comes as `onModsProgress` for
-   * each version and `onModsMoodProgress` for the whole. */
-  modsApplyMood: (
-    payload: ModsMoodChoice & { instanceId: string },
-    requestId?: string,
-  ): Promise<ModsMoodReport> =>
-    invoke<ModsMoodReport>('mods_apply_mood', { request: mutation(payload, requestId) }),
   /** What an installation's page shows of its mood: a block to add, and how many of its
    * mods have another version in its set (stage 5). Offline it fails. */
   modsMoodNews: (instanceId: string): Promise<ModsMoodNews> =>
     invoke<ModsMoodNews>('mods_mood_news', { instanceId }),
-  /** "Add": the block goes in after a backup of the installation; progress as
-   * `modsApplyMood`. */
-  modsMoodAdd: (
-    payload: { instanceId: string; block: string; withoutCopy?: boolean },
-    requestId?: string,
-  ): Promise<ModsMoodReport> =>
-    invoke<ModsMoodReport>('mods_mood_add', { request: mutation(payload, requestId) }),
   /** "No, thanks": the block is never offered to this installation again. */
   modsMoodDecline: (
     payload: { instanceId: string; block: string },
     requestId?: string,
   ): Promise<void> => invoke('mods_mood_decline', { request: mutation(payload, requestId) }),
-  /** The installation's set updated as a pack's (after a backup; mods the player removed
-   * stay out); progress as `modsApplyMood`. */
-  modsMoodUpdate: (
-    payload: { instanceId: string; withoutCopy?: boolean },
-    requestId?: string,
-  ): Promise<ModsMoodReport> =>
-    invoke<ModsMoodReport>('mods_mood_update', { request: mutation(payload, requestId) }),
-  /** Puts a modpack's files into its installation; progress comes as `onModsProgress`. */
-  modsApplyPack: (
+  /** Non-blocking modpack install or update queued into InstallService / Downloads. */
+  modsEnqueuePackInstall: (
     payload: {
-      instanceId: string;
+      instanceId?: string | null;
+      displayName?: string | null;
       version: string;
       share?: string | null;
-      /** Unticked files, put in turned off; without it the optional ones are. */
       off?: string[] | null;
-    },
-    requestId?: string,
-  ): Promise<ModsPackReport> =>
-    invoke<ModsPackReport>('mods_apply_pack', { request: mutation(payload, requestId) }),
-  /** Updates an installation made from a modpack, after a backup of it. */
-  modsUpdatePack: (
-    payload: {
-      instanceId: string;
-      version: string;
-      share?: string | null;
-      /** Unticked files, put in turned off; without it the optional ones are. */
-      off?: string[] | null;
-      /** Without the copy of the installation first. */
+      update?: boolean;
       withoutCopy?: boolean;
+      launchAfter?: boolean;
     },
     requestId?: string,
-  ): Promise<ModsPackReport> =>
-    invoke<ModsPackReport>('mods_update_pack', { request: mutation(payload, requestId) }),
+  ): Promise<ModsPackQueued> =>
+    invoke<ModsPackQueued>('mods_enqueue_pack_install', { request: mutation(payload, requestId) }),
+  /** Retries a pending modpack update without making a pre-update backup. */
+  modsRetryPackWithoutCopy: (instanceId: string, requestId?: string): Promise<OperationStarted> =>
+    invoke<OperationStarted>('mods_retry_pack_without_copy', {
+      request: mutation({ instanceId }, requestId),
+    }),
+  /** Moves a catalog-preparing modpack into the background Downloads panel. */
+  modsQueuePreparingPack: (
+    payload: {
+      version: string;
+      title: string;
+      displayName: string;
+      share?: string | null;
+    },
+    requestId?: string,
+  ): Promise<PreparingPackView> =>
+    invoke<PreparingPackView>('mods_queue_preparing_pack', {
+      request: mutation(payload, requestId),
+    }),
+  /** Cancels or dismisses a background preparing-pack entry from Downloads. */
+  modsCancelPreparingPack: (id: string, requestId?: string): Promise<boolean> =>
+    invoke<boolean>('mods_cancel_preparing_pack', { request: mutation({ id }, requestId) }),
+  /**
+   * Queues content work on an installation: mods, a map, "Update all" or a mood's
+   * update. "Downloads" shows it; the job's id.
+   */
+  modsEnqueueContent: (
+    payload: { instanceId: string; title: string; work: ContentWork },
+    requestId?: string,
+  ): Promise<string> =>
+    invoke<string>('mods_enqueue_content', { request: mutation(payload, requestId) }),
+  /** Stops a waiting or running content job, or clears a finished one from "Downloads". */
+  modsCancelContent: (id: string, requestId?: string): Promise<boolean> =>
+    invoke<boolean>('mods_cancel_content', { request: mutation({ id }, requestId) }),
+  /** A content job whose copy of the worlds failed goes again without it. */
+  modsRetryContentWithoutCopy: (id: string, requestId?: string): Promise<string> =>
+    invoke<string>('mods_retry_content_without_copy', {
+      request: mutation({ id }, requestId),
+    }),
+  /** Creates a mood installation and queues mods + Minecraft/loader install in Downloads. */
+  modsEnqueueMoodInstall: (
+    payload: {
+      mood: string;
+      game: string;
+      blocks: string[];
+      displayName: string;
+      surprise?: boolean;
+    },
+    requestId?: string,
+  ): Promise<ModsPackQueued> =>
+    invoke<ModsPackQueued>('mods_enqueue_mood_install', {
+      request: mutation(payload, requestId),
+    }),
+  /** Creates one or more imported installations and queues copying + Minecraft/loader install in Downloads. */
+  modsEnqueueImport: (
+    builds: {
+      key: number;
+      displayName: string;
+      gameVersion: string;
+      loader: LoaderKind | null;
+    }[],
+    requestId?: string,
+  ): Promise<ModsImportQueued> =>
+    invoke<ModsImportQueued>('mods_enqueue_import', {
+      request: mutation({ builds }, requestId),
+    }),
   /** Saves an installation as a `.mrpack` or a CurseForge app zip where the player chooses. */
   modsExportPack: (
     instanceId: string,
@@ -1665,19 +1666,10 @@ export const ipc = {
     invoke<FavCards>('mods_fav_cards', { projects, instanceId }),
   modsFavPlan: (instanceId: string, picks: FavPick[]): Promise<FavPlan> =>
     invoke<FavPlan>('mods_fav_plan', { payload: { instanceId, picks } }),
-  /** Progress as `onModsProgress` for each file and `onModsMoodProgress` for the whole. */
-  modsFavInstall: (instanceId: string, picks: FavPick[], requestId?: string): Promise<FavReport> =>
-    invoke<FavReport>('mods_fav_install', {
-      request: mutation({ instanceId, picks }, requestId),
-    }),
-  modsFavUndo: (
-    instanceId: string,
-    paths: string[],
-    withoutCopy = false,
-    requestId?: string,
-  ): Promise<number> =>
+  /** Takes out what a finished folder's job in "Downloads" put in; how many came out. */
+  modsFavUndo: (id: string, withoutCopy = false, requestId?: string): Promise<number> =>
     invoke<number>('mods_fav_undo', {
-      request: mutation({ instanceId, paths, withoutCopy }, requestId),
+      request: mutation({ id, withoutCopy }, requestId),
     }),
   /** Shares a folder by a code, or changes whether its notes show. */
   modsFavShare: (folder: string, notes: boolean): Promise<FavsView> =>
@@ -1703,7 +1695,7 @@ export const ipc = {
   /** The best game versions and loaders for a new installation from a folder. */
   modsFavPairs: (projects: string[]): Promise<FavPairs> =>
     invoke<FavPairs>('mods_fav_pairs', { projects }),
-  /** A new installation for a folder; its files come with `modsFavInstall`. */
+  /** A new installation for a folder; its files come through the content queue. */
   modsCreateFavInstance: (
     payload: FavInstancePayload,
     requestId?: string,
@@ -2209,6 +2201,8 @@ export const ipc = {
   /** macOS: moves the launcher into «Applications»; on 'opening' it quits. */
   moveToApplications: (): Promise<MovedToApplications> =>
     invoke<MovedToApplications>('move_to_applications'),
+  /** macOS: opens Apple Terminal so an Apple silicon player can install Rosetta 2. */
+  openMacosTerminal: (): Promise<void> => invoke('open_macos_terminal'),
   /** Linux AppImage: 'ask' when the application menu entry should be offered. */
   appMenu: (): Promise<AppMenuOffer | null> => invoke<AppMenuOffer | null>('app_menu'),
   /** The website link the launcher was opened with, once; null when none waits. */
@@ -2472,6 +2466,13 @@ export function onSiteLink(handler: () => void): () => void {
   });
 }
 
+/** The tray menu's update item asked to open the update dialog. */
+export function onOpenUpdate(handler: () => void): () => void {
+  return listenTo<null>('launcher://open-update', () => {
+    handler();
+  });
+}
+
 /** The OS or the app menu asked to quit while the core supervises something. */
 export function onQuitRequested(handler: (hosting: boolean) => void): () => void {
   return listenTo<{ hosting?: boolean } | null>('quit_requested', (payload) => {
@@ -2586,6 +2587,11 @@ export function onNotificationClicked(handler: () => void): () => void {
   });
 }
 
+/** Background polling found an updated count of unread developer replies to reviews. */
+export function onReviewsUnseen(handler: (unseen: number) => void): () => void {
+  return listenTo<number>('reviews://unseen', handler);
+}
+
 /** A new message in one of the account's rooms (its own included). */
 export function onFriendsMessage(handler: (message: ChatMessage) => void): () => void {
   return listenTo('friends://message', handler);
@@ -2624,15 +2630,7 @@ export function onFriendsReaction(
 }
 
 /** A message in a chat was edited by its author. */
-export function onFriendsEdited(
-  handler: (edited: {
-    room: string;
-    message: number;
-    body: string;
-    editedAt: number;
-    deviceCode?: boolean;
-  }) => void,
-): () => void {
+export function onFriendsEdited(handler: (edited: EditedMessage) => void): () => void {
   return listenTo('friends://edited', handler);
 }
 

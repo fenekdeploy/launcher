@@ -743,6 +743,9 @@ pub struct Settings {
     /// A system notification for one while the launcher is not in front.
     #[serde(default = "on")]
     pub chat_notifications: bool,
+    /// Opt-in sharing of the public multiplayer server address in friends presence.
+    #[serde(default)]
+    pub friends_share_server: bool,
     /// A system notification to the owner when a friend wakes a world kept
     /// open.
     #[serde(default = "on")]
@@ -926,6 +929,7 @@ impl Default for Settings {
             skipped_version: None,
             chat_sound: true,
             chat_notifications: true,
+            friends_share_server: false,
             wake_notifications: true,
             launcher_account_offline: true,
             notoken_offline: true,

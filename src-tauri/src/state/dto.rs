@@ -498,6 +498,8 @@ pub struct SettingsPatch {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub chat_notifications: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub friends_share_server: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wake_notifications: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub launcher_account_offline: Option<bool>,
@@ -676,6 +678,7 @@ pub struct SettingsView {
     pub stats_notice_seen: bool,
     pub chat_sound: bool,
     pub chat_notifications: bool,
+    pub friends_share_server: bool,
     pub wake_notifications: bool,
     pub launcher_account_offline: bool,
     pub notoken_offline: bool,
@@ -746,6 +749,7 @@ impl SettingsView {
             stats_notice_seen: settings.stats_notice_read >= crate::stats::STATS_NOTICE,
             chat_sound: settings.chat_sound,
             chat_notifications: settings.chat_notifications,
+            friends_share_server: settings.friends_share_server,
             wake_notifications: settings.wake_notifications,
             launcher_account_offline: settings.launcher_account_offline,
             notoken_offline: settings.notoken_offline,
@@ -1210,6 +1214,9 @@ pub struct RunSummary {
     /// installation's card says the game was restarted in another graphics mode.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub graphics_restarted: bool,
+    /// True once the game's window has appeared (by OS window detection or log marker).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub window_opened: bool,
 }
 
 /// What a run of a crash search showed besides its end.
@@ -1336,6 +1343,10 @@ pub struct AppSnapshot {
     pub active_operation: Option<ActiveActivity>,
     /// Installs and repairs waiting their turn, first first.
     pub queue: Vec<QueuedOperation>,
+    /// Modpacks waiting in the background while the catalog prepares their files.
+    pub preparing_packs: Vec<PreparingPackView>,
+    /// Content work on installations: waiting, running, and the last ones over.
+    pub content_jobs: Vec<ContentJobView>,
     /// Whether the internet can be reached.
     pub network: NetworkStatus,
     /// Download hosts served by the mirror now.
@@ -1366,11 +1377,69 @@ pub struct AppSnapshot {
     pub recent_operations: Vec<OperationResult>,
 }
 
+/// A modpack being prepared on the catalog server in the background before its
+/// installation is queued in [`crate::install::service::InstallService`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PreparingPackView {
+    pub id: String,
+    pub version: String,
+    pub title: String,
+    pub display_name: String,
+    pub kept: u64,
+    pub total: u64,
+    /// `preparing` or `failed`.
+    pub state: String,
+    pub error: Option<String>,
+}
+
+/// A job of the content queue (`mods::queue`) as "Downloads" shows it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ContentJobView {
+    pub id: String,
+    pub instance_id: String,
+    /// `mods`, `world`, `update_all`, `mood_update`, `mood_add` or `fav_install`.
+    pub kind: String,
+    /// What it adds or updates, as the player saw it.
+    pub title: String,
+    /// `waiting`, `running`, `done` or `failed`.
+    pub state: String,
+    /// While running: `fetching`, `downloading` or `unpacking`, else none.
+    pub phase: Option<String>,
+    pub bytes: u64,
+    pub total_bytes: u64,
+    /// Steps of "Update all" or versions of a mood: done, of how many, and how
+    /// many could not go.
+    pub done: u64,
+    pub total: u64,
+    pub failed: u64,
+    /// A map's world folder once it is in.
+    pub world: Option<String>,
+    /// Why it failed; one failed at copying the worlds carries the copy step and
+    /// may go on without the copy.
+    pub error: Option<crate::error::LauncherError>,
+    /// The files a folder's job put in, for "Take out what went in".
+    #[serde(default)]
+    pub paths: Vec<String>,
+    /// How many of them came out again, once taken out.
+    #[serde(default)]
+    pub undone: Option<u64>,
+}
+
 /// Phase of an install or repair operation (doc 06 `InstallState`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum InstallState {
     Resolving,
+    /// Waiting for the catalog to prepare a modpack's files.
+    PreparingPack,
+    /// Backing up an installation before applying a modpack update.
+    BackingUp,
+    /// Downloading modpack / mood files into the installation.
+    DownloadingMods,
+    /// Unpacking modpack settings and overrides.
+    UnpackingPack,
     CheckingFiles,
     Downloading,
     ExtractingRuntime,
@@ -1419,6 +1488,17 @@ pub struct OperationProgress {
     pub timestamp: DateTime<Utc>,
 }
 
+/// Extra summary of a modpack install or update attached to [`OperationResult`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PackOutcome {
+    pub left_out: u64,
+    pub kept_yours: u64,
+    pub removed_by_you: u64,
+    pub pinned: u64,
+    pub updated: bool,
+}
+
 /// The one terminal outcome of an install/repair operation.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -1433,6 +1513,9 @@ pub struct OperationResult {
     pub downloaded_files: u64,
     pub network_bytes: u64,
     pub reused_files: u64,
+    /// Summary of a modpack step when the operation installed or updated one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pack: Option<PackOutcome>,
 }
 
 /// Events pushed to the webview. Each carries the epoch and the revision it
@@ -1478,6 +1561,8 @@ pub struct GameStateChanged {
     pub last_run: Option<RunSummary>,
     pub active_operation: Option<ActiveActivity>,
     pub queue: Vec<QueuedOperation>,
+    pub preparing_packs: Vec<PreparingPackView>,
+    pub content_jobs: Vec<ContentJobView>,
     pub network: NetworkStatus,
     pub mirrored_hosts: Vec<String>,
     pub public_mirror: bool,

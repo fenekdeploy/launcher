@@ -409,28 +409,21 @@ impl<R: Runtime> Local for Here<R> {
         if items.is_empty() {
             return;
         }
-        let app = self.app.clone();
-        let items = items.to_vec();
-        // One version after another, as the player adds them; one the
-        // catalog does not have, or that does not fit, is left out.
-        tauri::async_runtime::spawn(async move {
-            for item in items {
-                let _ = crate::commands::mods_install(
-                    app.clone(),
-                    crate::state::dto::MutationRequest {
-                        request_id: uuid::Uuid::new_v4().to_string(),
-                        payload: crate::commands::ModsInstallPayload {
-                            instance_id: id,
-                            version: item.version,
-                            world: None,
-                            replaces: None,
-                            without_copy: false,
-                        },
-                    },
-                )
-                .await;
-            }
-        });
+        // One version after another in the content queue, as the player adds
+        // them; one the catalog does not have, or that does not fit, is left out.
+        for item in items {
+            let _ = crate::commands::content_queue::enqueue_work(
+                &self.app,
+                id,
+                &item.project,
+                crate::mods::queue::ContentWork::Mods {
+                    version: item.version.clone(),
+                    world: None,
+                    replaces: None,
+                    without_copy: false,
+                },
+            );
+        }
     }
 
     fn played_here(&self) -> (NaiveDate, u64) {
@@ -723,6 +716,13 @@ impl AccountSync {
 
     async fn token<R: Runtime>(&self, app: &AppHandle<R>) -> Result<String, Problem> {
         account_token(app).await
+    }
+
+    /// Everything the sync service keeps about the signed-in account (GDPR export);
+    /// `None` when signed out or the service did not answer.
+    pub async fn export<R: Runtime>(&self, app: &AppHandle<R>) -> Option<serde_json::Value> {
+        let token = self.token(app).await.ok()?;
+        self.client.export(&token).await.ok()
     }
 
     /// Turns sync on here: registers this device, then runs a round.

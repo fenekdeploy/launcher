@@ -4,22 +4,9 @@
   font-size: var(--font-size-sm);
 }
 
-/* The last output lines: the game's text as it came, on the sunken ground. */
+/* Height limit for the shared LogLines block (more room in Diagnostics). */
 .output {
-  max-block-size: 8rem;
-  overflow: auto;
-  margin: 0;
-  padding: 0.625rem var(--space-3);
-  /* Transparent: the edge forced colors draw. */
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-sunken);
-  color: var(--color-text-2);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-xs);
-  line-height: 1.55;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  max-block-size: 12rem;
 }
 
 /* The facts take the focus when Stop goes. */

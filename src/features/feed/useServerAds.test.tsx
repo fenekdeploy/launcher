@@ -1,6 +1,6 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { ServerAd } from '../../lib/contracts';
 import { forgetServerAds, prefetchServerAds, useServerAdsState } from './useServerAds';
 
@@ -63,5 +63,48 @@ describe('server ads asked ahead', () => {
       expect(result.current).toEqual({ ads: [ad], state: 'ready' });
     });
     expect(asked).toBe(2);
+  });
+
+  it('asks itself when the prefetch it joined failed over an old answer', async () => {
+    forgetServerAds();
+    const old = { id: 'ad-old', endsAt: Date.now() / 1000 + 3600 } as ServerAd;
+    const ad = { id: 'ad-new', endsAt: Date.now() / 1000 + 3600 } as ServerAd;
+    let asked = 0;
+    let fail: (() => void) | undefined;
+    mockIPC((cmd) => {
+      if (cmd !== 'feed_server_ads') return null;
+      asked += 1;
+      if (asked === 1) return { ads: [old], stale: false };
+      if (asked === 2) {
+        return new Promise((_, reject) => {
+          fail = () => {
+            reject(new Error('offline'));
+          };
+        });
+      }
+      return { ads: [ad], stale: false };
+    });
+    prefetchServerAds('feed');
+    await waitFor(() => {
+      expect(asked).toBe(1);
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    // A minute later the old answer is past its freshness, and the next prefetch fails.
+    const later = Date.now() + 60_000;
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(later);
+    try {
+      prefetchServerAds('feed');
+      await waitFor(() => {
+        expect(fail).toBeDefined();
+      });
+      const { result } = renderHook(() => useServerAdsState('feed', 2));
+      fail?.();
+      await waitFor(() => {
+        expect(result.current).toEqual({ ads: [ad], state: 'ready' });
+      });
+      expect(asked).toBe(3);
+    } finally {
+      clock.mockRestore();
+    }
   });
 });

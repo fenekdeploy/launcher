@@ -1022,3 +1022,185 @@ fn a_finished_operation_clears_only_its_own_active_entry() {
     clear_active(&slot, "next");
     assert!(lock_or(&slot).is_none());
 }
+
+type PrepareFn = Box<
+    dyn Fn(PrepareContext<'_>) -> LauncherResult<Option<PreparedInstance>> + Send + Sync + 'static,
+>;
+
+struct HookState {
+    state: Arc<AppState>,
+    prepare: Mutex<Option<PrepareFn>>,
+    launched: Arc<Mutex<Vec<InstanceId>>>,
+}
+
+impl StateAccess for HookState {
+    fn app_state(&self) -> &AppState {
+        &self.state
+    }
+
+    fn prepare_instance<'a>(
+        &'a self,
+        ctx: PrepareContext<'a>,
+    ) -> BoxFuture<'a, LauncherResult<Option<PreparedInstance>>> {
+        let out = match lock_or(&self.prepare).as_ref() {
+            Some(f) => f(ctx),
+            None => Ok(None),
+        };
+        Box::pin(async move { out })
+    }
+
+    fn launch_after_install(&self, instance_id: InstanceId) {
+        lock_or(&self.launched).push(instance_id);
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn prepare_instance_runs_before_game_install_merges_stats_and_launches() {
+    let f = Fixture::new().await;
+    let launched = Arc::new(Mutex::new(Vec::new()));
+    let host = Arc::new(HookState {
+        state: Arc::clone(&f.state),
+        prepare: Mutex::new(Some(Box::new(|ctx| {
+            (ctx.phase)(InstallState::DownloadingMods, Some((1, 2)));
+            (ctx.phase)(InstallState::UnpackingPack, Some((2, 2)));
+            Ok(Some(PreparedInstance {
+                skip_game_install: false,
+                downloads: DownloadReport {
+                    downloaded_files: 3,
+                    network_bytes: 1234,
+                    reused_files: 1,
+                    ..DownloadReport::default()
+                },
+                pack: Some(crate::state::dto::PackOutcome {
+                    updated: false,
+                    kept_yours: 1,
+                    left_out: 2,
+                    removed_by_you: 0,
+                    pinned: 1,
+                }),
+                launch_after: true,
+            }))
+        }))),
+        launched: Arc::clone(&launched),
+    });
+    let service = InstallService::new(
+        host,
+        Arc::clone(&f.source) as Arc<dyn PlanSource>,
+        HttpTransport::loopback(),
+        fast_config(),
+    );
+
+    let a = f.create("Pack");
+    let started = service
+        .start(&Uuid::new_v4().to_string(), OperationKind::Install, a)
+        .unwrap();
+    let result = f.wait(&started.operation_id).await;
+    assert_eq!(result.outcome, Outcome::Succeeded, "{:?}", result.error);
+    assert_eq!(
+        result.downloaded_files, 10,
+        "3 pack files + 7 game/java files"
+    );
+    assert!(result.network_bytes >= 1234);
+    assert_eq!(result.reused_files, 1);
+    assert_eq!(
+        result.pack,
+        Some(crate::state::dto::PackOutcome {
+            updated: false,
+            kept_yours: 1,
+            left_out: 2,
+            removed_by_you: 0,
+            pinned: 1,
+        })
+    );
+    let phases: Vec<String> = f
+        .events
+        .named("operation_progress")
+        .iter()
+        .filter_map(|p| p["phase"].as_str().map(str::to_owned))
+        .collect();
+    assert!(phases.iter().any(|p| p == "downloading_mods"), "{phases:?}");
+    assert!(phases.iter().any(|p| p == "unpacking_pack"), "{phases:?}");
+    assert_eq!(
+        f.state.instance(a).unwrap().health,
+        InstallationHealth::Ready
+    );
+    assert_eq!(*lock_or(&launched), vec![a]);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn prepare_instance_skip_and_failure_preserve_ready_health() {
+    let f = Fixture::new().await;
+    let a = f.create("Pack");
+    assert_eq!(
+        f.run(OperationKind::Install, a).await.outcome,
+        Outcome::Succeeded
+    );
+    let resolves_before = f.source.resolves.load(Ordering::SeqCst);
+
+    let launched = Arc::new(Mutex::new(Vec::new()));
+    let host = Arc::new(HookState {
+        state: Arc::clone(&f.state),
+        prepare: Mutex::new(Some(Box::new(|ctx| {
+            (ctx.phase)(InstallState::BackingUp, None);
+            Ok(Some(PreparedInstance {
+                skip_game_install: true,
+                downloads: DownloadReport {
+                    downloaded_files: 2,
+                    network_bytes: 500,
+                    reused_files: 4,
+                    ..DownloadReport::default()
+                },
+                pack: Some(crate::state::dto::PackOutcome {
+                    updated: true,
+                    kept_yours: 2,
+                    left_out: 0,
+                    removed_by_you: 1,
+                    pinned: 0,
+                }),
+                launch_after: true,
+            }))
+        }))),
+        launched: Arc::clone(&launched),
+    });
+    let service = InstallService::new(
+        Arc::clone(&host) as Arc<dyn StateAccess>,
+        Arc::clone(&f.source) as Arc<dyn PlanSource>,
+        HttpTransport::loopback(),
+        fast_config(),
+    );
+
+    // Pack update whose Minecraft/loader lock still matches skips game install.
+    let started = service
+        .start(&Uuid::new_v4().to_string(), OperationKind::Install, a)
+        .unwrap();
+    let result = f.wait(&started.operation_id).await;
+    assert_eq!(result.outcome, Outcome::Succeeded, "{:?}", result.error);
+    assert_eq!(f.source.resolves.load(Ordering::SeqCst), resolves_before);
+    assert_eq!(result.downloaded_files, 2);
+    assert_eq!(result.reused_files, 4);
+    assert_eq!(
+        f.state.instance(a).unwrap().health,
+        InstallationHealth::Ready
+    );
+    assert_eq!(*lock_or(&launched), vec![a]);
+
+    // A failure during pre-install setup must not degrade Ready health or launch.
+    *lock_or(&host.prepare) = Some(Box::new(|_| {
+        Err(LauncherError::new(ErrorCode::ServiceUnavailable, "offline"))
+    }));
+    let started = service
+        .start(&Uuid::new_v4().to_string(), OperationKind::Install, a)
+        .unwrap();
+    let failed = f.wait(&started.operation_id).await;
+    assert_eq!(failed.outcome, Outcome::Failed);
+    assert_eq!(
+        f.state.instance(a).unwrap().health,
+        InstallationHealth::Ready,
+        "failed pre-install setup must keep Ready health intact"
+    );
+    assert_eq!(
+        *lock_or(&launched),
+        vec![a],
+        "failed update must not auto-launch"
+    );
+}

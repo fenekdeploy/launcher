@@ -7,6 +7,7 @@ pub(crate) mod shell;
 mod trust;
 mod uia;
 mod unwork;
+pub mod updating;
 mod window;
 mod work;
 

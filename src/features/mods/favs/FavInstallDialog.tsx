@@ -5,17 +5,17 @@ import { Notice } from '../../../components/Notice';
 import { ProgressBar } from '../../../components/ProgressBar';
 import forms from '../../../components/forms.module.css';
 import type {
+  ContentJobView,
   FavCard,
   FavPick,
   FavPlan,
   FavPlanItem,
-  FavReport,
   InstanceSummary,
 } from '../../../lib/contracts';
 import { formatBytes } from '../../../lib/format';
-import { describeIpcError, ipc, onModsMoodProgress } from '../../../lib/ipc';
+import { describeIpcError, ipc } from '../../../lib/ipc';
 import { strings } from '../../../lib/strings';
-import { withCopy } from '../../undo/copyGuard';
+import { enqueueContent, whenContentOver } from '../../downloads/contentJobs';
 import { ProjectIcon } from '../CatalogTile';
 import { targetOf } from './target';
 import styles from './Favs.module.css';
@@ -25,13 +25,15 @@ const MIB = 1024 * 1024;
 type Stage =
   | { step: 'planning' }
   | { step: 'plan'; plan: FavPlan }
-  | { step: 'installing'; plan: FavPlan }
-  | { step: 'done'; report: FavReport; undone: number | null };
+  | { step: 'installing'; plan: FavPlan; job: string | null }
+  | { step: 'done'; job: ContentJobView };
 
 /**
  * "Install the fitting ones": what each fitting project of the folder brings, what
- * it needs and what will not go in, then one queue for all of it through the usual
- * checks; at the end, what went in can be taken out again.
+ * it needs and what will not go in, then one job of the content queue for all of
+ * it through the usual checks. The dialog closes at once and "Downloads" shows the job,
+ * where what went in can be taken out again; with more actions (`after`) it stays to
+ * offer them once the job is over.
  */
 export function FavInstallDialog({
   instance,
@@ -53,7 +55,7 @@ export function FavInstallDialog({
   title?: string;
   /** Starts at once when the plan needs no question (a new installation from a folder). */
   autoStart?: boolean;
-  /** More actions once it went in. */
+  /** More actions once it went in: the dialog waits for the job to offer them. */
   after?: ReactNode;
 }) {
   const t = strings.mods.favs;
@@ -68,7 +70,6 @@ export function FavInstallDialog({
   const [stage, setStage] = useState<Stage>({ step: 'planning' });
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ done: number; total: number } | null>(null);
-  const [undoing, setUndoing] = useState(false);
   const started = useRef(false);
   const start = useRef<(plan: FavPlan) => void>(() => undefined);
 
@@ -102,27 +103,39 @@ export function FavInstallDialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [instance.id, picks]);
 
-  useEffect(
-    () =>
-      onModsMoodProgress((p) => {
-        if (p.instanceId === instance.id) setDone({ done: p.done, total: p.total });
-      }),
-    [instance.id],
-  );
-
   const install = (plan: FavPlan) => {
     setError(null);
-    setStage({ step: 'installing', plan });
+    setStage({ step: 'installing', plan, job: null });
     // Only what the plan found can go in: the rest is said already.
     const going = new Set(plan.items.map((i) => i.projectId));
-    ipc
-      .modsFavInstall(
-        instance.id,
-        picks.filter((p) => going.has(p.projectId)),
-      )
-      .then((report) => {
-        setStage({ step: 'done', report, undone: null });
-        onDone();
+    const chosen = picks.filter((p) => going.has(p.projectId));
+    enqueueContent(instance.id, title ?? instance.displayName, {
+      kind: 'fav_install',
+      picks: chosen,
+    })
+      .then((job) => {
+        const over = whenContentOver(job, (view) => {
+          setDone(view.total > 0 ? { done: view.done, total: view.total } : null);
+        });
+        void over.then(() => {
+          onDone();
+        });
+        // "Downloads" shows the job from here on.
+        if (after === undefined) {
+          onClose();
+          return;
+        }
+        setStage({ step: 'installing', plan, job });
+        void over.then((view) => {
+          if (view === null) {
+            onClose();
+          } else if (view.state === 'failed') {
+            setError(view.error === null ? null : describeIpcError(view.error));
+            setStage({ step: 'plan', plan });
+          } else {
+            setStage({ step: 'done', job: view });
+          }
+        });
       })
       .catch((e: unknown) => {
         setError(describeIpcError(e));
@@ -134,25 +147,8 @@ export function FavInstallDialog({
     start.current = install;
   });
 
-  const undo = (report: FavReport) => {
-    if (undoing) return;
-    setUndoing(true);
-    setError(null);
-    withCopy(instance.id, (withoutCopy) => ipc.modsFavUndo(instance.id, report.paths, withoutCopy))
-      .then((count) => {
-        setStage({ step: 'done', report, undone: count });
-        onDone();
-      })
-      .catch((e: unknown) => {
-        setError(describeIpcError(e));
-      })
-      .finally(() => {
-        setUndoing(false);
-      });
-  };
-
   const close = () => {
-    if (stage.step === 'installing' || undoing) return;
+    if (stage.step === 'installing') return;
     onClose();
   };
 
@@ -253,10 +249,11 @@ export function FavInstallDialog({
                 </Button>
               )}
               <Button
-                aria-disabled={stage.step === 'installing'}
+                aria-disabled={stage.step === 'installing' && stage.job === null}
                 onClick={() => {
                   if (stage.step === 'installing') {
-                    void ipc.modsCancel(instance.id).catch(() => undefined);
+                    if (stage.job !== null)
+                      void ipc.modsCancelContent(stage.job).catch(() => undefined);
                     return;
                   }
                   onClose();
@@ -270,35 +267,16 @@ export function FavInstallDialog({
         {stage.step === 'done' && (
           <>
             <Notice tone="info">
-              <p>
-                {stage.undone === null
-                  ? t.installedCount({ count: stage.report.added })
-                  : t.undone({ count: stage.undone })}
-              </p>
-              {stage.report.skipped.length > 0 && stage.undone === null && (
-                <p>{t.skipped({ names: stage.report.skipped.map((s) => s.title).join(', ') })}</p>
+              <p>{t.installedCount({ count: stage.job.done })}</p>
+              {stage.job.failed > 0 && (
+                <p>{strings.downloads.content.favSkipped({ count: stage.job.failed })}</p>
               )}
             </Notice>
-            {error !== null && <Notice tone="danger">{error}</Notice>}
             <div className={forms.actions}>
               {after}
-              <Button
-                variant={after === undefined ? 'primary' : 'secondary'}
-                aria-disabled={undoing}
-                onClick={close}
-              >
+              <Button variant="secondary" onClick={close}>
                 {t.close}
               </Button>
-              {stage.undone === null && stage.report.paths.length > 0 && (
-                <Button
-                  aria-disabled={undoing}
-                  onClick={() => {
-                    undo(stage.report);
-                  }}
-                >
-                  {t.undo}
-                </Button>
-              )}
             </div>
           </>
         )}

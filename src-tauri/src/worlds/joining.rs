@@ -212,6 +212,195 @@ const RECONNECT_MOST: Duration = Duration::from_secs(30);
 /// tried again.
 const HOST_GRACE: Duration = Duration::from_secs(if cfg!(test) { 1 } else { 120 });
 
+/// Minimum 2-second samples (~30 s) before emitting visit comfort statistics.
+const MIN_VISIT_SAMPLES: usize = 15;
+/// Maximum RTT samples kept per path (~20 min at 2 s intervals).
+const MAX_VISIT_SAMPLES: usize = 600;
+
+#[derive(Default)]
+struct PathAccum {
+    rtts: Vec<u32>,
+    seen: usize,
+    sent_delta: u64,
+    lost_delta: u64,
+}
+
+impl PathAccum {
+    fn push(&mut self, ms: Option<u32>, d_sent: u64, d_lost: u64) {
+        self.sent_delta = self.sent_delta.saturating_add(d_sent);
+        self.lost_delta = self.lost_delta.saturating_add(d_lost);
+        let Some(ms) = ms else { return };
+        self.seen += 1;
+        if self.rtts.len() < MAX_VISIT_SAMPLES {
+            self.rtts.push(ms);
+        } else {
+            let slot = self.seen.wrapping_mul(2_654_435_761) % MAX_VISIT_SAMPLES;
+            self.rtts[slot] = ms;
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct VisitSummary {
+    is_relay: bool,
+    quality: &'static str,
+    rtt: &'static str,
+    jitter: &'static str,
+    loss: &'static str,
+    city: &'static str,
+    is_laggy: bool,
+}
+
+struct VisitMetrics {
+    relay: PathAccum,
+    direct: PathAccum,
+    last_counters: Option<(u64, u64)>,
+    reconnects: u32,
+    ever_direct: bool,
+    fell_back_relay: bool,
+    relay_city: &'static str,
+    flushed: bool,
+}
+
+impl VisitMetrics {
+    fn new(relay_url: Option<&str>) -> Self {
+        Self {
+            relay: PathAccum::default(),
+            direct: PathAccum::default(),
+            last_counters: None,
+            reconnects: 0,
+            ever_direct: false,
+            fell_back_relay: false,
+            relay_city: relays::city_bucket(relay_url),
+            flushed: false,
+        }
+    }
+
+    /// Records one 2-second connection sample. Returns `true` once if the
+    /// connection fell back from a direct path to a relay.
+    fn record(&mut self, path: Option<PathKind>, sample: Sample, relay_url: Option<&str>) -> bool {
+        if relay_url.is_some() {
+            self.relay_city = relays::city_bucket(relay_url);
+        }
+        let mut fell_back_now = false;
+        match path {
+            Some(PathKind::Direct) => {
+                self.ever_direct = true;
+            }
+            Some(PathKind::Relay) if self.ever_direct && !self.fell_back_relay => {
+                self.fell_back_relay = true;
+                fell_back_now = true;
+            }
+            _ => {}
+        }
+        let (d_sent, d_lost) = match self.last_counters {
+            Some((prev_sent, prev_lost))
+                if sample.sent >= prev_sent && sample.lost >= prev_lost =>
+            {
+                let ds = sample.sent - prev_sent;
+                let dl = (sample.lost - prev_lost).min(ds);
+                (ds, dl)
+            }
+            _ => (0, 0),
+        };
+        self.last_counters = Some((sample.sent, sample.lost));
+        match path {
+            Some(PathKind::Relay) => self.relay.push(sample.ms, d_sent, d_lost),
+            Some(PathKind::Direct) => self.direct.push(sample.ms, d_sent, d_lost),
+            None => {}
+        }
+        fell_back_now
+    }
+
+    fn on_reconnect(&mut self, relay_url: Option<&str>) {
+        self.reconnects = self.reconnects.saturating_add(1);
+        self.last_counters = None;
+        if relay_url.is_some() {
+            self.relay_city = relays::city_bucket(relay_url);
+        }
+    }
+
+    fn summarize(&self) -> Option<VisitSummary> {
+        let total = self.relay.seen + self.direct.seen;
+        if total < MIN_VISIT_SAMPLES {
+            return None;
+        }
+        let is_relay = self.relay.seen * 2 >= total;
+        let acc = if is_relay { &self.relay } else { &self.direct };
+        if acc.rtts.is_empty() {
+            return None;
+        }
+        let mut sorted = acc.rtts.clone();
+        sorted.sort_unstable();
+        let p50 = sorted[(sorted.len() - 1) / 2];
+        let p95 = sorted[(sorted.len() * 95).div_ceil(100).saturating_sub(1)];
+        let jitter = p95.saturating_sub(p50);
+        let loss_pct = if acc.sent_delta > 0 {
+            (acc.lost_delta as f64 * 100.0) / (acc.sent_delta as f64)
+        } else {
+            0.0
+        };
+        let smooth = p50 < 100 && jitter < 30 && loss_pct < 1.0 && self.reconnects == 0;
+        let ok = p50 < 160 && jitter < 60 && loss_pct < 2.5 && self.reconnects <= 1;
+        let (quality, is_laggy) = match (is_relay, smooth, ok) {
+            (true, true, _) => ("relay_smooth", false),
+            (true, false, true) => ("relay_ok", false),
+            (true, false, false) => ("relay_laggy", true),
+            (false, true, _) => ("direct_smooth", false),
+            (false, false, true) => ("direct_ok", false),
+            (false, false, false) => ("direct_laggy", true),
+        };
+        Some(VisitSummary {
+            is_relay,
+            quality,
+            rtt: rtt_bucket(p50),
+            jitter: jitter_bucket(jitter),
+            loss: loss_bucket(loss_pct),
+            city: self.relay_city,
+            is_laggy,
+        })
+    }
+
+    fn take_summary(&mut self) -> Option<VisitSummary> {
+        if self.flushed {
+            return None;
+        }
+        self.flushed = true;
+        self.summarize()
+    }
+}
+
+fn rtt_bucket(ms: u32) -> &'static str {
+    match ms {
+        0..=49 => "<50",
+        50..=99 => "50-100",
+        100..=149 => "100-150",
+        150..=249 => "150-250",
+        _ => "250+",
+    }
+}
+
+fn jitter_bucket(ms: u32) -> &'static str {
+    match ms {
+        0..=14 => "<15",
+        15..=39 => "15-40",
+        40..=99 => "40-100",
+        _ => "100+",
+    }
+}
+
+fn loss_bucket(pct: f64) -> &'static str {
+    if pct < 0.5 {
+        "<0.5"
+    } else if pct < 2.0 {
+        "0.5-2"
+    } else if pct < 5.0 {
+        "2-5"
+    } else {
+        "5+"
+    }
+}
+
 struct Shared {
     client: Arc<WorldsClient>,
     room: String,
@@ -227,6 +416,8 @@ struct Shared {
     relay: Mutex<Option<String>>,
     /// The last looks at the connection, oldest first.
     samples: Mutex<std::collections::VecDeque<Sample>>,
+    /// Visit-wide anonymous comfort metrics, flushed once on leave/drop.
+    metrics: Mutex<VisitMetrics>,
     /// The tunnel was lost and is being opened again.
     reconnecting: Mutex<bool>,
     /// The room no longer lets this computer in: it stopped trying.
@@ -248,14 +439,33 @@ impl Shared {
             count_world("direct");
         }
     }
+
+    fn flush_visit_metrics(&self) {
+        let Some(summary) = lock(&self.metrics).take_summary() else {
+            return;
+        };
+        count_area(crate::stats::Area::WorldQuality, summary.quality);
+        if summary.is_relay {
+            count_area(crate::stats::Area::WorldRelayRtt, summary.rtt);
+            count_area(crate::stats::Area::WorldRelayJitter, summary.jitter);
+            count_area(crate::stats::Area::WorldRelayLoss, summary.loss);
+            count_area(crate::stats::Area::WorldRelayCity, summary.city);
+            if summary.is_laggy {
+                count_area(crate::stats::Area::WorldRelayCityLaggy, summary.city);
+            }
+        } else {
+            count_area(crate::stats::Area::WorldDirectRtt, summary.rtt);
+        }
+    }
 }
 
 /// A word of a visit for the anonymous statistics (stage 3).
 fn count_world(word: &str) {
-    crate::stats::count(&crate::stats::Note::Event {
-        area: crate::stats::Area::World,
-        word,
-    });
+    count_area(crate::stats::Area::World, word);
+}
+
+fn count_area(area: crate::stats::Area, word: &str) {
+    crate::stats::count(&crate::stats::Note::Event { area, word });
 }
 
 fn grant(ticket: TicketGrant) -> Grant {
@@ -330,6 +540,7 @@ impl Drop for RoomGuest {
     fn drop(&mut self) {
         self.keeper.abort();
         self.watcher.abort();
+        self.shared.flush_visit_metrics();
     }
 }
 
@@ -395,6 +606,7 @@ pub async fn join(
         .map_err(|_| LauncherError::from(Problem::Server))?;
     let connection = connect(&endpoint, host, route.address(&first)?).await?;
     let relay = route.relay(&first).map(|r| r.name);
+    let initial_metrics = VisitMetrics::new(relay.as_deref());
     let shared = Arc::new(Shared {
         client,
         room: room.id.clone(),
@@ -407,6 +619,7 @@ pub async fn join(
         path: Mutex::new(path_of(&connection)),
         relay: Mutex::new(relay),
         samples: Mutex::new(std::collections::VecDeque::with_capacity(SAMPLES)),
+        metrics: Mutex::new(initial_metrics),
         reconnecting: Mutex::new(false),
         gave_up: Mutex::new(false),
         went_direct: std::sync::atomic::AtomicBool::new(false),
@@ -460,12 +673,17 @@ async fn watch(
             lost = None;
             let now = path_of(&current);
             shared.saw(now);
+            let sample = sample_of(&current);
             {
                 let mut samples = lock(&shared.samples);
                 if samples.len() == SAMPLES {
                     samples.pop_front();
                 }
-                samples.push_back(sample_of(&current));
+                samples.push_back(sample);
+            }
+            let relay_now = lock(&shared.relay).clone();
+            if lock(&shared.metrics).record(now, sample, relay_now.as_deref()) {
+                count_world("fell_back_relay");
             }
             let changed = std::mem::replace(&mut *lock(&shared.path), now) != now;
             if changed {
@@ -481,9 +699,11 @@ async fn watch(
         match reconnect(&shared, &endpoint, &route).await {
             Ok((fresh, relay)) => {
                 *lock(&shared.path) = path_of(&fresh);
-                *lock(&shared.relay) = relay;
+                *lock(&shared.relay) = relay.clone();
                 // A new connection counts its packets from nothing.
                 lock(&shared.samples).clear();
+                lock(&shared.metrics).on_reconnect(relay.as_deref());
+                count_world("reconnected");
                 *lock(&connection) = fresh;
                 *lock(&shared.reconnecting) = false;
                 (shared.on_change)();
@@ -666,6 +886,7 @@ impl RoomGuest {
     pub async fn leave(self) {
         self.keeper.abort();
         self.watcher.abort();
+        self.shared.flush_visit_metrics();
         self.endpoint.close().await;
     }
 }
@@ -752,5 +973,177 @@ mod tests {
             route.address(&grant("junk", None)).unwrap_err(),
             Problem::Server
         );
+    }
+
+    #[test]
+    fn relay_urls_map_to_expected_city_buckets() {
+        assert_eq!(relays::city_bucket(Some("https://relay.lapi.sh")), "fra");
+        assert_eq!(
+            relays::city_bucket(Some("https://fra2.relay.lapi.sh/")),
+            "fra"
+        );
+        assert_eq!(
+            relays::city_bucket(Some("https://ist1.relay.lapi.sh")),
+            "ist"
+        );
+        assert_eq!(
+            relays::city_bucket(Some("https://gru1.relay.lapi.sh")),
+            "gru"
+        );
+        assert_eq!(
+            relays::city_bucket(Some("https://ams1.relay.lapi.sh")),
+            "ams"
+        );
+        assert_eq!(
+            relays::city_bucket(Some("https://hkg1.relay.lapi.sh")),
+            "hkg"
+        );
+        assert_eq!(
+            relays::city_bucket(Some("https://del1.relay.lapi.sh")),
+            "del"
+        );
+        assert_eq!(
+            relays::city_bucket(Some("https://dme1.relay.lapi.sh")),
+            "dme"
+        );
+        assert_eq!(
+            relays::city_bucket(Some("https://nyc1.relay.lapi.sh")),
+            "other"
+        );
+        assert_eq!(relays::city_bucket(None), "other");
+    }
+
+    #[test]
+    fn visit_metrics_ignores_short_visits_and_flushes_once() {
+        let mut m = VisitMetrics::new(Some("https://ist1.relay.lapi.sh"));
+        for i in 0..(MIN_VISIT_SAMPLES - 1) as u64 {
+            assert!(!m.record(
+                Some(PathKind::Relay),
+                Sample {
+                    ms: Some(45),
+                    sent: i * 100,
+                    lost: 0,
+                },
+                None,
+            ));
+        }
+        assert_eq!(m.summarize(), None, "under 30 s produces no summary");
+
+        // Reaching MIN_VISIT_SAMPLES yields a smooth relay visit.
+        m.record(
+            Some(PathKind::Relay),
+            Sample {
+                ms: Some(45),
+                sent: 2000,
+                lost: 0,
+            },
+            None,
+        );
+        let first = m.take_summary().unwrap();
+        assert_eq!(
+            first,
+            VisitSummary {
+                is_relay: true,
+                quality: "relay_smooth",
+                rtt: "<50",
+                jitter: "<15",
+                loss: "<0.5",
+                city: "ist",
+                is_laggy: false,
+            }
+        );
+        assert_eq!(m.take_summary(), None, "second flush is a no-op");
+    }
+
+    #[test]
+    fn visit_metrics_classifies_ok_laggy_fallback_and_reconnect_loss() {
+        // Direct -> Relay fallback is reported once, and 1 reconnect downgrades smooth -> ok.
+        let mut ok = VisitMetrics::new(Some("https://relay.lapi.sh"));
+        for i in 0..4u64 {
+            assert!(!ok.record(
+                Some(PathKind::Direct),
+                Sample {
+                    ms: Some(35),
+                    sent: i * 100,
+                    lost: 0,
+                },
+                None,
+            ));
+        }
+        assert!(
+            ok.record(
+                Some(PathKind::Relay),
+                Sample {
+                    ms: Some(70),
+                    sent: 400,
+                    lost: 0,
+                },
+                None,
+            ),
+            "first Direct -> Relay transition signals fallback"
+        );
+        ok.on_reconnect(Some("https://ams1.relay.lapi.sh"));
+        for i in 0..12u64 {
+            assert!(
+                !ok.record(
+                    Some(PathKind::Relay),
+                    Sample {
+                        ms: Some(75),
+                        sent: i * 200,
+                        lost: i * 2, // ~1% post-reconnect loss -> ~0.96% overall
+                    },
+                    None,
+                ),
+                "fallback fires at most once per visit"
+            );
+        }
+        let s = ok.summarize().unwrap();
+        assert_eq!(s.quality, "relay_ok");
+        assert_eq!(s.rtt, "50-100");
+        assert_eq!(s.jitter, "<15");
+        assert_eq!(s.loss, "0.5-2");
+        assert_eq!(s.city, "ams");
+        assert!(!s.is_laggy);
+
+        // High RTT + jitter + loss classifies as relay_laggy.
+        let mut laggy = VisitMetrics::new(Some("https://gru1.relay.lapi.sh"));
+        for i in 0..20u64 {
+            let ms = if i >= 18 { 310 } else { 180 };
+            laggy.record(
+                Some(PathKind::Relay),
+                Sample {
+                    ms: Some(ms),
+                    sent: i * 100,
+                    lost: i * 6, // 6% loss
+                },
+                None,
+            );
+        }
+        let l = laggy.summarize().unwrap();
+        assert_eq!(l.quality, "relay_laggy");
+        assert_eq!(l.rtt, "150-250");
+        assert_eq!(l.jitter, "100+");
+        assert_eq!(l.loss, "5+");
+        assert_eq!(l.city, "gru");
+        assert!(l.is_laggy);
+
+        // Dominant direct visit emits direct_smooth.
+        let mut direct = VisitMetrics::new(Some("https://relay.lapi.sh"));
+        for i in 0..16u64 {
+            direct.record(
+                Some(PathKind::Direct),
+                Sample {
+                    ms: Some(25),
+                    sent: i * 100,
+                    lost: 0,
+                },
+                None,
+            );
+        }
+        let d = direct.summarize().unwrap();
+        assert!(!d.is_relay);
+        assert_eq!(d.quality, "direct_smooth");
+        assert_eq!(d.rtt, "<50");
+        assert!(!d.is_laggy);
     }
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { VoiceSettings } from '../../lib/contracts';
+import { typing } from '../../lib/focus';
 import { ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { useVoice } from './useVoice';
@@ -189,8 +190,9 @@ export function usePushToTalk(voice: VoiceSettings) {
         void ipc.voiceSet({ deafened: next }).catch(() => undefined);
       }
     };
+    // A key typed into a field (the chat, a search) is a letter there, not a toggle.
     const down = (event: KeyboardEvent) => {
-      if (!event.repeat) trigger(keyName(event.code));
+      if (!event.repeat && !typing(event.target)) trigger(keyName(event.code));
     };
     const press = (event: MouseEvent) => {
       trigger(buttonName(event.button));

@@ -114,15 +114,33 @@ impl Lang {
         langs().iter().copied().find(|l| l.tag() == tag)
     }
 
+    /// From the ordered list of Windows' preferred UI locales:
+    /// the first matching supported catalog language, or the default fallback.
+    pub fn from_locales<I, S>(names: I) -> Self
+    where
+        I: IntoIterator<Item = S>,
+        S: AsRef<str>,
+    {
+        for name in names {
+            let tag = i18n_fmt::normalize_tag(name.as_ref());
+            if tag.is_empty() {
+                continue;
+            }
+            if let Some(found) = langs()
+                .iter()
+                .copied()
+                .find(|l| l.tag().eq_ignore_ascii_case(&tag))
+            {
+                return found;
+            }
+        }
+        Lang::En
+    }
+
     /// From the name of Windows' interface language ("pt-BR", "zh-TW", "sr-Latn-RS"):
     /// the closest supported catalog language, or the default fallback.
     pub fn from_locale(name: &str) -> Self {
-        let tag = i18n_fmt::normalize_tag(name);
-        langs()
-            .iter()
-            .copied()
-            .find(|l| l.tag().eq_ignore_ascii_case(&tag))
-            .unwrap_or(Lang::En)
+        Self::from_locales([name])
     }
 
     pub fn rtl(self) -> bool {
@@ -996,7 +1014,10 @@ mod tests {
             ("pt-PT", "pt-PT"),
             ("zh-TW", "zh-Hant"),
             ("zh-CN", "zh-Hans"),
+            ("zh-Hans-TW", "zh-Hans"),
             ("sr-Latn-RS", "sr-Latn"),
+            ("iw-IL", "he"),
+            ("in-ID", "id"),
             ("nn-NO", "nb"),
             ("de-AT", "de"),
         ];
@@ -1005,6 +1026,10 @@ mod tests {
                 assert_eq!(Lang::from_locale(locale), l, "{locale}");
             }
         }
+        assert_eq!(Lang::from_locales(["tt-RU", "ru-RU", "en-US"]), Lang::Ru);
+        assert_eq!(Lang::from_locales(["xx-YY", "ar-EG", "en-US"]), Lang::Ar);
+        assert_eq!(Lang::from_locales(["en-US", "ru-RU"]), Lang::En);
+        assert_eq!(Lang::from_locales(["xx-YY", ""]), Lang::En);
         let legal = legal(Lang::En, "Install");
         assert!(legal.iter().any(|s| s.link == Some(Action::Terms)));
         assert!(legal.iter().any(|s| s.link == Some(Action::Privacy)));

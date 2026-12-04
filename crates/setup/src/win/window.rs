@@ -540,6 +540,7 @@ impl App {
             run: true,
             uninstall: false,
             prepare: None,
+            updating: None,
             creator: self.base.creator.clone(),
             link: self.base.link.clone(),
         }

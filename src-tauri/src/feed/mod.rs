@@ -756,6 +756,7 @@ impl FeedService {
             .await
             .map_err(|e| {
                 if e.code == ErrorCode::NetworkError {
+                    crate::net::log_mapped_transport_failure("feed", &e);
                     FeedProblem::Offline
                 } else {
                     FeedProblem::Server

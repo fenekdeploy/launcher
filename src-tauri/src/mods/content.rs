@@ -2013,11 +2013,21 @@ impl Installer {
 
     /// Takes the installation for the crash search itself.
     pub fn claim_for_search(&self, id: InstanceId) -> LauncherResult<Claim<'_>> {
+        self.claim_with_cancel(id, CancelToken::new())
+    }
+
+    /// Claims `id` using an externally owned [`CancelToken`] (e.g. from
+    /// [`crate::install::service::InstallService`]), so cancelling either the
+    /// operation or the installation's content work stops the same token.
+    pub fn claim_with_cancel(
+        &self,
+        id: InstanceId,
+        cancel: CancelToken,
+    ) -> LauncherResult<Claim<'_>> {
         let mut running = lock(&self.running);
         if running.contains_key(&id) {
             return Err(busy());
         }
-        let cancel = CancelToken::new();
         running.insert(id, cancel.clone());
         Ok(Claim {
             installer: self,

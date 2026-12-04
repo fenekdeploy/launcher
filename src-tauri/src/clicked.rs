@@ -37,6 +37,8 @@ pub enum Target {
     Feed,
     /// The "Minecraft" tab of the friends.
     Minecraft,
+    /// The "My reviews" tab, after a developer replied to a review.
+    Reviews,
 }
 
 impl Target {
@@ -45,7 +47,9 @@ impl Target {
         let id = match self {
             Self::Project(id) => return Self::project(id).is_some(),
             Self::Chat(id) | Self::World(id) => id,
-            Self::Requests | Self::Chats | Self::Feed | Self::Minecraft => return true,
+            Self::Requests | Self::Chats | Self::Feed | Self::Minecraft | Self::Reviews => {
+                return true;
+            }
         };
         (1..=64).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
     }
@@ -126,9 +130,11 @@ mod tests {
             Target::Project("world/sky_block-2".into()),
             Target::Feed,
             Target::Minecraft,
+            Target::Reviews,
         ] {
             assert_eq!(Target::from_extra(&target.extra()), Some(target));
         }
+        assert_eq!(Target::Reviews.extra(), json!({ "kind": "reviews" }));
         assert_eq!(Target::Requests.extra(), json!({ "kind": "requests" }));
         assert_eq!(
             Target::Chat("a-1".into()).extra(),

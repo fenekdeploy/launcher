@@ -1,0 +1,33 @@
+/* Shared console-style log output rows (used in Diagnostics, Last run and Crash details). */
+.output {
+  overflow: auto;
+  margin: 0;
+  padding: var(--space-2) 0;
+  /* Transparent: the edge forced colors draw. */
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.line {
+  display: block;
+  padding: 0.125rem var(--space-3);
+}
+
+.line:hover {
+  background: var(--color-hover);
+}
+
+.line[data-level='warn'] {
+  color: var(--color-warning-text);
+}
+
+.line[data-level='error'] {
+  color: var(--color-danger-text);
+}

@@ -2185,7 +2185,11 @@
         "preparing_loader": "Đang chạy bộ cài trình tải mod",
         "finalizing": "Đang hoàn tất",
         "cancel_requested": "Đang hủy",
-        "awaiting_approval": "Đang chờ bạn cho phép"
+        "awaiting_approval": "Đang chờ bạn cho phép",
+        "preparing_pack": "Đang chuẩn bị modpack",
+        "backing_up": "Đang sao lưu bản cài đặt",
+        "downloading_mods": "Đang tải modpack",
+        "unpacking_pack": "Đang giải nén modpack"
       },
       "progressLabel": "Tiến trình tải xuống",
       "bytes": "{done} / {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "Giấy phép thư viện trò chơi trên điện thoại này",
       "gameVersions": "Phiên bản và mã nguồn",
       "versionLine": "Phiên bản {version}, {profile, select, debug {bản dựng gỡ lỗi} other {bản dựng phát hành}}",
-      "discord": "Discord của chúng tôi"
+      "discord": "Discord của chúng tôi",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Bạn có thể cài đặt, sửa chữa và khởi chạy trò chơi. Nếu không có tài khoản Microsoft, trò chơi sẽ chạy ở chế độ chơi thử Minecraft, ngay cả khi bạn đã đăng nhập bằng tài khoản Trình khởi chạy."
@@ -4668,8 +4673,6 @@
         "next": "Tiếp",
         "cancel": "Hủy",
         "planning": "Đang kiểm tra những gì cần có…",
-        "done": "{count, plural, other {# tệp đã được đặt đúng chỗ}}. Chúng sẽ hoạt động vào lần khởi chạy trò chơi tiếp theo.",
-        "close": "Đóng",
         "misfit": {
           "no_loader": "Bản cài đặt này không có trình tải mod.",
           "wrong_loader": "Phiên bản này dành cho trình tải mod khác.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "Một số tệp sẽ được tải từ nguồn trước. Quá trình này có thể mất vài phút.",
         "nothingToDo": "Mọi thứ đã ở đúng chỗ.",
         "fetching": "Danh mục đang tải {count, plural, other {# tệp}} từ nguồn…",
-        "downloading": "Đang tải: {files} trên {total} tệp",
-        "starting": "Đang bắt đầu…",
-        "progress": "Tiến trình tải xuống",
-        "stop": "Dừng",
         "install": "Cài đặt",
         "turnOn": "Đồng thời sẽ bật: {names}",
         "held": "{title}: danh mục đang kiểm tra mã độc trong tệp này nên chưa thể cài đặt.",
@@ -4736,10 +4735,6 @@
         "title": "Thêm bản đồ {title} vào {name}",
         "becomes": "Bản đồ sẽ được thêm thành thế giới mới “{world}” ({size}). Các thế giới hiện có của bạn sẽ được giữ nguyên.",
         "fetchingHint": "Danh mục cần tải bản đồ từ nguồn trước. Việc này có thể mất vài phút.",
-        "fetching": "Danh mục đang tải bản đồ từ nguồn…",
-        "downloading": "Đang tải bản đồ…",
-        "unpacking": "Đang thêm thế giới…",
-        "done": "Bản đồ đã trở thành thế giới “{world}”. Bạn có thể tìm thấy thế giới này trong mục Chơi đơn.",
         "install": "Thêm bản đồ"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{on}/{total}",
           "done": "Xong"
         },
-        "pinnedKept": "{count, plural, other {# tệp đã ghim được giữ nguyên}}."
+        "pinnedKept": "{count, plural, other {# tệp đã ghim được giữ nguyên}}.",
+        "queueInBackground": "Cài đặt ngầm"
       },
       "requests": {
         "hint": "Những gì bạn đã yêu cầu thêm vào danh mục và tiến độ của từng yêu cầu.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "Cho phép từ nguồn này",
         "allowBody": "Android chỉ hỏi một lần. Hãy bật công tắc rồi quay lại. Quá trình cập nhật sẽ tự tiếp tục.",
         "openSettings": "Mở cài đặt"
-      }
+      },
+      "installingNow": "Đang cài bản cập nhật…",
+      "readyBarTitle": "Trình khởi chạy {version} đã sẵn sàng để cài",
+      "readyBarMandatory": "Bản cập nhật bắt buộc {version}",
+      "readyBarDetails": "Chi tiết",
+      "readyBarLater": "Để sau",
+      "misplacedNotice": "Chuyển trình khởi chạy vào thư mục Ứng dụng để có thể tự cập nhật.",
+      "moveToApplications": "Chuyển vào Ứng dụng",
+      "noticeApt": "Bản trình khởi chạy này được cài từ gói .deb có kèm kho APT của chúng tôi. Hãy cập nhật bằng lệnh trong terminal:",
+      "noticeDnf": "Bản trình khởi chạy này được cài từ gói .rpm có kèm kho DNF của chúng tôi. Hãy cập nhật bằng lệnh trong terminal:",
+      "noticeFlatpak": "Bản trình khởi chạy này được cài qua Flatpak. Hãy cập nhật trong cửa hàng ứng dụng hoặc bằng lệnh trong terminal:",
+      "noticeExternal": "Bản trình khởi chạy này do trình quản lý gói của hệ thống quản lý. Hãy cập nhật lên phiên bản {version} tại đó.",
+      "commandLabel": "Lệnh terminal để cập nhật trình khởi chạy",
+      "copy": "Sao chép",
+      "copied": "Đã sao chép",
+      "downloadManually": "Tải gói thủ công"
     },
     "downloads": {
       "title": "Tải xuống",
@@ -7090,7 +7101,7 @@
       "addToQueue": "Thêm vào hàng đợi",
       "waitingForNetwork": "Đang chờ kết nối Internet",
       "close": "Đóng",
-      "state": "{kind, select, repair {Sửa chữa} other {Cài đặt}}: {phase, select, resolving {đang đọc thông tin phiên bản} checking_files {đang kiểm tra tệp} downloading {đang tải xuống} extracting_runtime {đang chuẩn bị Java} preparing_loader {đang chạy bộ cài trình tải mod} finalizing {đang hoàn tất} cancel_requested {đang hủy} awaiting_approval {đang chờ bạn cho phép} other {đang xử lý}}",
+      "state": "{kind, select, repair {Sửa chữa} other {Cài đặt}}: {phase, select, resolving {đang đọc thông tin phiên bản} preparing_pack {đang chuẩn bị modpack} backing_up {đang sao lưu bản cài đặt} downloading_mods {đang tải modpack} unpacking_pack {đang giải nén modpack} checking_files {đang kiểm tra tệp} downloading {đang tải xuống} extracting_runtime {đang chuẩn bị Java} preparing_loader {đang chạy bộ cài trình tải mod} finalizing {đang hoàn tất} cancel_requested {đang hủy} awaiting_approval {đang chờ bạn cho phép} other {đang xử lý}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} trên {total}, {rate}/s.",
       "transferNoSpeed": "{done} trên {total}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "Kết nối bằng lưu lượng truy cập được đo: đã tải {used} trong tháng này.",
       "quiet": "Chậm hơn khi chơi",
       "faster": "Nhanh hơn",
-      "fasterTitle": "Tải ở tốc độ tối đa cho đến khi các lượt tải hiện tại hoàn tất"
+      "fasterTitle": "Tải ở tốc độ tối đa cho đến khi các lượt tải hiện tại hoàn tất",
+      "preparingPack": "Đang chuẩn bị trên danh mục",
+      "preparingPackCount": "Đang chuẩn bị trên danh mục: {kept} trên {total}",
+      "retryWithoutCopy": "Thử lại không tạo bản sao",
+      "content": {
+        "what": "{kind, select, mods {Đang thêm “{title}”} world {Đang thêm bản đồ “{title}”} update_all {Đang cập nhật {total, plural, other {# tệp}}} mood_add {Đang thêm nhóm mod “{title}”} fav_install {Đang cài {total, plural, other {# dự án}} từ mục yêu thích} other {Đang cập nhật các mod theo tâm trạng}}",
+        "phase": "{phase, select, fetching {Danh mục đang lấy tệp} downloading {Đang tải xuống} unpacking {Đang giải nén} other {Đang bắt đầu}}",
+        "steps": "Đã xong {done, number} trên {total, number}",
+        "stepsFailed": "Đã xong {done, number} trên {total, number}, không cập nhật được {failed, number}",
+        "done": "{kind, select, mods {Đã thêm “{title}”.} world {Đã thêm bản đồ thành thế giới “{world}”.} update_all {Đã cập nhật {updated, number} trên {total, number}.} mood_add {Đã thêm nhóm mod “{title}”.} other {Các mod theo tâm trạng đã được cập nhật.}}",
+        "favSkipped": "{count, plural, other {Không cài được # dự án.}}",
+        "removeNamed": "Bỏ “{name}” khỏi Tải xuống",
+        "waiting": "{what}. Sẽ bắt đầu khi tác vụ hiện tại hoàn tất."
+      }
     },
     "friends": {
       "open": "Bạn bè và trò chuyện",
@@ -7477,6 +7501,19 @@
         "save": "Lưu",
         "delete": "Xóa",
         "confirmDelete": "Xóa tin nhắn này với mọi người?"
+      },
+      "presence": {
+        "statusMenu": "Trạng thái",
+        "online": "Trực tuyến",
+        "onlineHint": "Bạn bè thấy khi bạn trực tuyến",
+        "dnd": "Không làm phiền",
+        "dndHint": "Tắt âm thanh, thông báo và chuông cuộc gọi",
+        "invisible": "Ẩn",
+        "invisibleHint": "Bạn bè sẽ thấy bạn ngoại tuyến",
+        "onServer": "Trên máy chủ {server}",
+        "shareServer": "Cho bạn bè thấy máy chủ tôi đang chơi",
+        "shareServerHint": "Bạn bè có thể vào máy chủ công khai bạn đang chơi chỉ bằng một cú nhấp chuột.",
+        "joinServer": "Vào {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "channelName": "Chạy nền",
         "worldClosedIdle": "Thế giới «{name}» đã đóng vì không có ai trong 30 phút. Thế giới đã được lưu.",
         "keepFriends": "Đã kết nối với bạn bè",
-        "whyAwake": "Bạn bè đang chơi trong một thế giới được mở trên máy tính này"
+        "whyAwake": "Bạn bè đang chơi trong một thế giới được mở trên máy tính này",
+        "updateReady": "Khởi động lại để cập nhật lên {version}",
+        "updateAvailable": "Có bản cập nhật {version}"
       },
       "friends": {
         "calling": "đang gọi cho bạn",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Không hiện lại"
+    },
+    "rosetta": {
+      "title": "Cài Rosetta 2 để chơi phiên bản này",
+      "lead": "Các phiên bản Minecraft cũ trên Mac dùng thư viện dành cho Intel. Bạn chỉ cần cài Rosetta 2 của Apple một lần để chạy các phiên bản này trên máy dùng chip Apple silicon.",
+      "leadVersion": "Minecraft {version} trên Mac dùng thư viện dành cho Intel. Bạn chỉ cần cài Rosetta 2 của Apple một lần để chạy phiên bản này trên máy dùng chip Apple silicon.",
+      "stepOpen": "Mở Terminal trên máy Mac của bạn.",
+      "stepRun": "Dán và chạy lệnh sau, rồi xác nhận cài đặt khi Apple yêu cầu:",
+      "stepRetry": "Quay lại đây và nhấn «Thử lại». Bạn chỉ cần cài Rosetta 2 một lần.",
+      "commandLabel": "Lệnh Terminal để cài Rosetta 2",
+      "copy": "Sao chép",
+      "copied": "Đã sao chép",
+      "copyFailed": "Không sao chép được lệnh — bạn hãy chọn và sao chép thủ công.",
+      "openTerminal": "Mở Terminal",
+      "tryAgain": "Thử lại",
+      "close": "Đóng",
+      "howToInstall": "Cách cài Rosetta 2"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Phiên bản Minecraft này không có bản cài đặt theo tâm trạng. Hãy chọn phiên bản khác.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Phiên bản Minecraft này cần Java mới hơn bản tích hợp trong ứng dụng.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Dữ liệu mô tả phiên bản Minecraft này dùng định dạng mà trình khởi chạy không hỗ trợ.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Các thư viện gốc của phiên bản Minecraft này chỉ có cho máy Mac dùng chip Intel. Các phiên bản từ 1.19 trở lên chạy được trên Apple silicon.",
     "This RTX Remix release is no longer available. Choose another version.": "Bản phát hành RTX Remix này không còn được cung cấp. Hãy chọn phiên bản khác.",
     "This RTX Remix version isn’t available.": "Phiên bản RTX Remix này không được cung cấp.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Tài khoản này chưa có hồ sơ Minecraft: Java Edition. Hãy tạo hồ sơ tại minecraft.net rồi thử lại.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "Đây không phải thư mục thông thường.",
     "This is not a room.": "Đây không phải phòng.",
     "This is not a server address.": "Đây không phải địa chỉ máy chủ.",
-    "This is not a server from the catalog.": "Đây không phải máy chủ trong danh mục.",
+    "This is not a server from the catalog.": "Máy chủ này không có trong danh mục máy chủ.",
     "This is not a server pack from the catalog.": "Đây không phải modpack máy chủ trong danh mục.",
     "This is not a sound device.": "Đây không phải thiết bị âm thanh.",
     "This isn’t a step in joining a server.": "Đây không phải bước tham gia máy chủ.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "Lượt chuyển giao thế giới này dùng định dạng không được hỗ trợ.",
     "This file isn’t a Minecraft mod (.jar).": "Tệp này không phải mod Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Chỉ kéo vào một thư mục, một tệp zip hoặc một tệp .mrpack.",
-    "Too many files selected.": "Đã chọn quá nhiều tệp."
+    "Too many files selected.": "Đã chọn quá nhiều tệp.",
+    "Opening Terminal": "Mở Terminal",
+    "Opening Terminal is only available on macOS.": "Chỉ có thể mở Terminal trên macOS.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Phiên bản Minecraft này cần Rosetta 2 trên máy dùng chip Apple silicon. Hãy mở Terminal, chạy lệnh: softwareupdate --install-rosetta rồi thử lại.",
+    "Choose a name for the installation.": "Đặt tên cho bản cài đặt.",
+    "Choose an installation to update.": "Chọn bản cài đặt để cập nhật.",
+    "Nothing is waiting to be taken out.": "Không có gì để bỏ ra.",
+    "Nothing is waiting to be tried again.": "Không có gì để thử lại.",
+    "Saving the pending setup": "Đang lưu thiết lập đang chờ",
+    "The data folder isn’t ready yet.": "Thư mục dữ liệu chưa sẵn sàng.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Trình khởi chạy đã khởi động lại trước khi sao chép xong các tệp của modpack này. Hãy nhập lại modpack.",
+    "The update was cancelled.": "Đã hủy cập nhật.",
+    "There is no pending modpack update to retry.": "Không có bản cập nhật modpack nào đang chờ để thử lại.",
+    "There is nothing to update.": "Không có gì để cập nhật.",
+    "This content cannot be added.": "Không thể thêm nội dung này.",
+    "This installation no longer exists.": "Bản cài đặt này không còn tồn tại.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "Có quá nhiều mục đang chờ trong Tải xuống. Hãy đợi một số mục hoàn tất.",
+    "Wait until the builds in Downloads are imported.": "Hãy đợi đến khi nhập xong các modpack trong mục Tải xuống."
   }
 }

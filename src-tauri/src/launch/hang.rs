@@ -70,7 +70,6 @@ mod imp {
 
     pub fn snapshot(record: &ActiveRunRecord, logs: &Path) -> bool {
         use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         let Some(jcmd) = record
             .executable
             .parent()
@@ -81,7 +80,7 @@ mod imp {
         };
         let Ok(mut child) = Command::new(jcmd)
             .args([record.pid.to_string().as_str(), "Thread.print"])
-            .creation_flags(CREATE_NO_WINDOW)
+            .creation_flags(crate::lifecycle::child::WINDOWS_NO_WINDOW)
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())

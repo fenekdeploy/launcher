@@ -934,6 +934,8 @@ export interface SettingsView {
   chatSound: boolean;
   /** A system notification for one while the launcher is not in front. */
   chatNotifications: boolean;
+  /** Share the public multiplayer server address in friends presence (opt-in, default false). */
+  friendsShareServer: boolean;
   /** A system notification to the owner when a friend wakes a world kept open. */
   wakeNotifications: boolean;
   /** The launcher account plays offline in the full game instead of the demo
@@ -1228,6 +1230,9 @@ export type SteamOutcome = 'done' | 'steamOpen' | 'notFound' | 'unreadable' | 'f
 
 export type UpdatePhase = 'idle' | 'available' | 'downloading' | 'ready' | 'notice' | 'failed';
 
+/** How this copy of the launcher receives updates (`update::InstallKind`). */
+export type UpdateInstallKind = 'self' | 'deb' | 'rpm' | 'flatpak' | 'external';
+
 export interface UpdateView {
   /** This build has the update key and looks for updates. */
   configured: boolean;
@@ -1248,6 +1253,10 @@ export interface UpdateView {
   rolledBack: { failed: string; version: string } | null;
   /** A phone may not install apps from the launcher yet: show how to allow it. */
   needsPermission: boolean;
+  /** How this install receives updates (self-updating vs .deb/.rpm/Flatpak/external). */
+  installKind: UpdateInstallKind;
+  /** macOS: running from a read-only disk image or App Translocation, so self-updates wait. */
+  misplaced: AppPlace | null;
 }
 
 /** Origins with the mirror as fallback, the mirror first, or never the mirror. */
@@ -1459,6 +1468,22 @@ export const FRIENDS_PROBLEMS: readonly FriendsProblem[] = [
   'server',
 ];
 
+/** The signed-in player's chosen presence mode. */
+export type PresenceMode = 'online' | 'dnd' | 'invisible';
+
+/** Presence state visible to friends (invisible appears as offline). */
+export type FriendStatus = 'online' | 'dnd' | 'offline';
+
+/** Structured rich presence for what a friend is currently playing. */
+export interface FriendActivity {
+  kind: 'game' | 'world' | 'server';
+  version?: string | null;
+  loader?: LoaderKind | null;
+  worldRoom?: string | null;
+  worldName?: string | null;
+  server?: string | null;
+}
+
 /** Someone in a friends list; `at` is when (Unix seconds) they became one. */
 export interface FriendPerson {
   id: string;
@@ -1466,8 +1491,12 @@ export interface FriendPerson {
   at: number;
   /** A friend with the launcher open (unless they hide it). */
   online: boolean;
+  /** Online, do-not-disturb, or offline; older servers omit it. */
+  status?: FriendStatus;
   /** What a friend plays now, as their launcher names it. */
   playing: string | null;
+  /** Structured activity (world UUID, version/loader, or opted-in public server). */
+  activity?: FriendActivity | null;
 }
 
 /** A mute or ban a moderator put on the account; `until` 0 is for good. */
@@ -1518,6 +1547,17 @@ export interface ChatMessage {
   replyTo?: number;
   /** Snapshot preview of the replied-to message (or null when deleted/unavailable). */
   reply?: ReplyPreview | null;
+}
+
+/** A message its author edited, as the friends service says it. */
+export interface EditedMessage {
+  room: string;
+  message: number;
+  body: string;
+  editedAt: number;
+  /** Both warnings always come, so an edit clears one as well as sets it. */
+  deviceCode: boolean;
+  suspect: boolean;
 }
 
 /** Compact preview of a message referenced by `replyTo`. */
@@ -1704,6 +1744,8 @@ export interface FriendsView {
   unread: number;
   /** Friends see that this account is online. */
   visible: boolean;
+  /** Chosen presence mode (online, dnd, invisible); older cores omit it. */
+  status?: PresenceMode;
   sanction: FriendsSanction | null;
   problem: FriendsProblem | null;
 }
@@ -2281,7 +2323,8 @@ export type ExternalLink =
   | 'terms'
   | 'privacy'
   | 'public_mirror'
-  | 'discord';
+  | 'discord'
+  | 'reddit';
 
 /** Result of `export_diagnostics`. */
 export interface ExportResult {
@@ -2457,6 +2500,8 @@ export interface RunSummary {
   graphicsRetry?: boolean;
   /** This run started again after `graphicsRetry`. */
   graphicsRestarted?: boolean;
+  /** True once the game's window has appeared on screen. */
+  windowOpened?: boolean;
 }
 
 /** "Advanced launch": the game's priority, on Windows. */
@@ -2829,6 +2874,10 @@ export interface AppSnapshot {
   activeOperation: ActiveActivity | null;
   /** Installs and repairs waiting their turn, first first. */
   queue: QueuedOperation[];
+  /** Modpacks waiting in the background while the catalog prepares their files. */
+  preparingPacks?: PreparingPackView[];
+  /** Content work on installations: waiting, running and the last ones over. */
+  contentJobs?: ContentJobView[];
   /** Whether the internet can be reached. */
   network: NetworkStatus;
   /** Download hosts served by the mirror now. */
@@ -2855,9 +2904,74 @@ export interface AppSnapshot {
   recentOperations: OperationResult[];
 }
 
+/** A modpack waiting in the background while the catalog prepares its files. */
+export interface PreparingPackView {
+  id: string;
+  version: string;
+  title: string;
+  displayName: string;
+  kept: number;
+  total: number;
+  state: 'preparing' | 'failed';
+  error: string | null;
+}
+
+/** A newer version for one file of an installation, as "Update all" takes it. */
+export interface ContentUpdateStep {
+  /** The file now, relative to the game folder. */
+  path: string;
+  toVersionId: string;
+}
+
+/** What one job of the content queue does to its installation. */
+export type ContentWork =
+  | {
+      kind: 'mods';
+      version: string;
+      world?: string | null;
+      replaces?: string | null;
+      withoutCopy?: boolean;
+    }
+  | { kind: 'world'; version: string }
+  | { kind: 'update_all'; steps: ContentUpdateStep[] }
+  | { kind: 'mood_update'; withoutCopy?: boolean }
+  | { kind: 'mood_add'; block: string; withoutCopy?: boolean }
+  /** A favourites folder's fitting versions. */
+  | { kind: 'fav_install'; picks: FavPick[] };
+
+/** A job of the content queue as "Downloads" shows it. */
+export interface ContentJobView {
+  id: string;
+  instanceId: string;
+  kind: ContentWork['kind'];
+  /** What it adds or updates, as the player saw it. */
+  title: string;
+  state: 'waiting' | 'running' | 'done' | 'failed';
+  /** While running: what the catalog's files are doing. */
+  phase: 'fetching' | 'downloading' | 'unpacking' | null;
+  bytes: number;
+  totalBytes: number;
+  /** Steps of "Update all" or versions of a mood: done, of how many, and how many could not go. */
+  done: number;
+  total: number;
+  failed: number;
+  /** A map's world folder once it is in. */
+  world: string | null;
+  /** Why it failed; a failed copy of the worlds may go on without it. */
+  error: LauncherError | null;
+  /** The files a folder's job put in, for "Take out what went in". */
+  paths?: string[];
+  /** How many of them came out again, once taken out. */
+  undone?: number | null;
+}
+
 /** Phase of a running install or repair (doc 06 `InstallState`). */
 export type InstallState =
   | 'resolving'
+  | 'preparing_pack'
+  | 'backing_up'
+  | 'downloading_mods'
+  | 'unpacking_pack'
   | 'checking_files'
   | 'downloading'
   | 'extracting_runtime'
@@ -2906,6 +3020,15 @@ export interface QueuedOperation {
   queuedAt: string;
 }
 
+/** Extra summary attached to `OperationResult` when a modpack was installed or updated. */
+export interface PackOutcome {
+  leftOut: number;
+  keptYours: number;
+  removedByYou: number;
+  pinned: number;
+  updated: boolean;
+}
+
 /** The one terminal outcome of an install or repair. */
 export interface OperationResult {
   operationId: string;
@@ -2917,6 +3040,17 @@ export interface OperationResult {
   downloadedFiles: number;
   networkBytes: number;
   reusedFiles: number;
+  pack?: PackOutcome | null;
+}
+
+export interface ModsPackQueued {
+  instance: InstanceSummary;
+  operation: OperationStarted;
+}
+
+export interface ModsImportQueued {
+  instances: InstanceSummary[];
+  operations: OperationStarted[];
 }
 
 export interface OperationStarted {
@@ -3042,6 +3176,7 @@ export interface SettingsPatch {
   statsNoticeSeen?: boolean;
   chatSound?: boolean;
   chatNotifications?: boolean;
+  friendsShareServer?: boolean;
   wakeNotifications?: boolean;
   launcherAccountOffline?: boolean;
   notokenOffline?: boolean;
@@ -3268,6 +3403,8 @@ export interface GameStateChangedEvent extends EventEnvelope {
   lastRun: RunSummary | null;
   activeOperation: ActiveActivity | null;
   queue: QueuedOperation[];
+  preparingPacks?: PreparingPackView[];
+  contentJobs?: ContentJobView[];
   network: NetworkStatus;
   mirroredHosts: string[];
   publicMirror: boolean;
@@ -4271,14 +4408,6 @@ export interface FavPlan {
   approval: ApprovalRequest | null;
 }
 
-/** What putting a folder's versions in did. */
-export interface FavReport {
-  added: number;
-  skipped: ModsMoodSkipped[];
-  /** The files put in, for "Take out what went in". */
-  paths: string[];
-}
-
 export interface ModsSearchPage {
   total: number;
   hits: ModsHit[];
@@ -4890,14 +5019,6 @@ export interface ModsImportPlace {
   count: number;
 }
 
-export interface ModsImportCreatePayload {
-  /** Which of the picked instances. */
-  key: number;
-  displayName: string;
-  gameVersion: string;
-  loader: LoaderKind | null;
-}
-
 /** What bringing in copied. */
 export interface ModsImportReport {
   files: number;
@@ -5025,13 +5146,6 @@ export interface ModsMoodChoice {
   mood: string;
   game: string;
   blocks: string[];
-}
-
-/** What an installation by mood is made of. */
-export interface ModsMoodCreatePayload extends ModsMoodChoice {
-  displayName: string;
-  /** The blocks came from "Surprise me" (only counted). */
-  surprise?: boolean;
 }
 
 /** What a chosen set would download, asked before the installation is made. */
@@ -7050,7 +7164,8 @@ export type NotificationTarget =
   | { kind: 'chats' }
   | { kind: 'world'; id: string }
   | { kind: 'feed' }
-  | { kind: 'minecraft' };
+  | { kind: 'minecraft' }
+  | { kind: 'reviews' };
 
 /** How an advancement is drawn in the game. */
 export type AdvancementFrame = 'task' | 'goal' | 'challenge';

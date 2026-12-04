@@ -45,7 +45,7 @@ mod imp {
         SetInformationJobObject, TerminateJobObject,
     };
     use windows::Win32::System::Threading::{
-        CREATE_SUSPENDED, OpenThread, ResumeThread, THREAD_SUSPEND_RESUME,
+        CREATE_NO_WINDOW, CREATE_SUSPENDED, OpenThread, ResumeThread, THREAD_SUSPEND_RESUME,
     };
     use windows::core::PCWSTR;
 
@@ -61,7 +61,7 @@ mod imp {
     }
 
     pub fn start(command: &mut Command, flags: u32) -> std::io::Result<(Child, Handle)> {
-        command.creation_flags(flags | CREATE_SUSPENDED.0);
+        command.creation_flags(flags | CREATE_NO_WINDOW.0 | CREATE_SUSPENDED.0);
         let mut child = command.spawn()?;
         match hold(&child) {
             Ok(job) => Ok((child, job)),

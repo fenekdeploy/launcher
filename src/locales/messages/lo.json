@@ -2185,7 +2185,11 @@
         "preparing_loader": "ກຳລັງຕິດຕັ້ງຕົວໂຫຼດມອດ",
         "finalizing": "ກຳລັງເຮັດໃຫ້ສຳເລັດ",
         "cancel_requested": "ກຳລັງຍົກເລີກ",
-        "awaiting_approval": "ລໍຖ້າເຈົ້າອະນຸຍາດ"
+        "awaiting_approval": "ລໍຖ້າເຈົ້າອະນຸຍາດ",
+        "preparing_pack": "ກຳລັງກຽມມອດແພັກ",
+        "backing_up": "ກຳລັງສຳຮອງຂໍ້ມູນຊຸດເກມ",
+        "downloading_mods": "ກຳລັງດາວໂຫຼດມອດແພັກ",
+        "unpacking_pack": "ກຳລັງແຕກໄຟລ໌ມອດແພັກ"
       },
       "progressLabel": "ຄວາມຄືບໜ້າການດາວໂຫຼດ",
       "bytes": "{done} ຈາກ {total}",
@@ -3876,7 +3880,8 @@
       "gameLicenses": "ສັນຍາອະນຸຍາດຂອງໄລບຣາຣີເກມໃນໂທລະສັບນີ້",
       "gameVersions": "ລຸ້ນ ແລະ ຊອດໂຄດ",
       "versionLine": "ລຸ້ນ {version}, {profile, select, debug {ສະບັບດີບັກ} other {ສະບັບເຜີຍແຜ່}}",
-      "discord": "Discord ຂອງພວກເຮົາ"
+      "discord": "Discord ຂອງພວກເຮົາ",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "ເຈົ້າສາມາດຕິດຕັ້ງ, ສ້ອມແປງ ແລະ ເປີດເກມໄດ້. ຖ້າບໍ່ມີບັນຊີ Microsoft, ເກມຈະເປີດເປັນ Minecraft ລຸ້ນທົດລອງຫຼິ້ນ ເຖິງວ່າເຈົ້າຈະເຂົ້າສູ່ລະບົບດ້ວຍບັນຊີລັນເຊີແລ້ວກໍຕາມ."
@@ -4425,8 +4430,6 @@
         "next": "ຕໍ່ໄປ",
         "cancel": "ຍົກເລີກ",
         "planning": "ກຳລັງກວດວ່າຕ້ອງໃຊ້ຫຍັງແດ່…",
-        "done": "{count, plural, other {# ໄຟລ໌ພ້ອມແລ້ວ}}. ຈະໃຊ້ງານໄດ້ເມື່ອເປີດເກມຄັ້ງຕໍ່ໄປ.",
-        "close": "ປິດ",
         "misfit": {
           "no_loader": "ຊຸດເກມນີ້ບໍ່ມີຕົວໂຫຼດມອດ.",
           "wrong_loader": "ລຸ້ນນີ້ສ້າງມາສຳລັບຕົວໂຫຼດມອດອື່ນ.",
@@ -4444,10 +4447,6 @@
         "fetchingHint": "ບາງໄຟລ໌ຈະຖືກດາວໂຫຼດຈາກແຫຼ່ງກ່ອນ. ອາດໃຊ້ເວລາສອງສາມນາທີ.",
         "nothingToDo": "ທຸກຢ່າງພ້ອມແລ້ວ.",
         "fetching": "ລະບົບລາຍການກຳລັງດາວໂຫຼດ {count, plural, other {# ໄຟລ໌}} ຈາກແຫຼ່ງ…",
-        "downloading": "ກຳລັງດາວໂຫຼດ: {files} ຈາກ {total} ໄຟລ໌",
-        "starting": "ກຳລັງເລີ່ມ…",
-        "progress": "ຄວາມຄືບໜ້າການດາວໂຫຼດ",
-        "stop": "ຢຸດ",
         "install": "ຕິດຕັ້ງ",
         "turnOn": "ຈະເປີດໃຊ້ພ້ອມກັນ: {names}",
         "held": "{title}: ລະບົບລາຍການກຳລັງກວດຫາໂຄດອັນຕະລາຍໃນໄຟລ໌ນີ້ ຈຶ່ງຍັງຕິດຕັ້ງບໍ່ໄດ້.",
@@ -4493,10 +4492,6 @@
         "title": "ເພີ່ມແຜນທີ່ {title} ໃສ່ {name}",
         "becomes": "ແຜນທີ່ນີ້ຈະຖືກເພີ່ມເປັນໂລກໃໝ່ “{world}” ({size}). ໂລກທີ່ເຈົ້າມີຢູ່ຈະບໍ່ປ່ຽນແປງ.",
         "fetchingHint": "ລາຍການຕ້ອງດາວໂຫຼດແຜນທີ່ຈາກແຫຼ່ງຂອງມັນກ່ອນ. ອາດໃຊ້ເວລາສອງສາມນາທີ.",
-        "fetching": "ລາຍການກຳລັງດາວໂຫຼດແຜນທີ່ຈາກແຫຼ່ງຂອງມັນ…",
-        "downloading": "ກຳລັງດາວໂຫຼດແຜນທີ່…",
-        "unpacking": "ກຳລັງເພີ່ມໂລກ…",
-        "done": "ແຜນທີ່ກາຍເປັນໂລກ “{world}” ແລ້ວ. ເຈົ້າຈະພົບມັນໃນ “ຫຼິ້ນຄົນດຽວ”.",
         "install": "ເພີ່ມແຜນທີ່"
       },
       "bringIn": {
@@ -4701,7 +4696,8 @@
           "count": "{on} ຈາກ {total}",
           "done": "ສຳເລັດ"
         },
-        "pinnedKept": "{count, plural, other {ບໍ່ໄດ້ປ່ຽນແປງໄຟລ໌ທີ່ປັກໝຸດໄວ້ # ໄຟລ໌.}}"
+        "pinnedKept": "{count, plural, other {ບໍ່ໄດ້ປ່ຽນແປງໄຟລ໌ທີ່ປັກໝຸດໄວ້ # ໄຟລ໌.}}",
+        "queueInBackground": "ຕິດຕັ້ງໃນພື້ນຫຼັງ"
       },
       "requests": {
         "hint": "ສິ່ງທີ່ເຈົ້າຂໍໃຫ້ເພີ່ມໃສ່ລາຍການ ແລະ ຄວາມຄືບໜ້າຂອງແຕ່ລະຄຳຂໍ.",
@@ -6830,7 +6826,22 @@
         "allowSwitch": "ອະນຸຍາດຈາກແຫຼ່ງນີ້",
         "allowBody": "Android ຈະຂໍອະນຸຍາດພຽງຄັ້ງດຽວ. ເປີດສະວິດແລ້ວກັບຄືນມາ. ການອັບເດດຈະດຳເນີນຕໍ່ເອງ.",
         "openSettings": "ເປີດການຕັ້ງຄ່າ"
-      }
+      },
+      "installingNow": "ກຳລັງຕິດຕັ້ງອັບເດດ…",
+      "readyBarTitle": "ລັນເຊີ {version} ພ້ອມຕິດຕັ້ງແລ້ວ",
+      "readyBarMandatory": "ອັບເດດທີ່ຈຳເປັນ {version}",
+      "readyBarDetails": "ລາຍລະອຽດ",
+      "readyBarLater": "ໄວ້ພາຍຫຼັງ",
+      "misplacedNotice": "ໃຫ້ຍ້າຍລັນເຊີໄປໄວ້ໃນ Applications ເພື່ອໃຫ້ອັບເດດໄດ້ເອງ.",
+      "moveToApplications": "ຍ້າຍໄປ Applications",
+      "noticeApt": "ລັນເຊີນີ້ຕິດຕັ້ງຈາກແພັກເກດ .deb ທີ່ມີຄັງ APT ຂອງພວກເຮົາ. ໃຫ້ອັບເດດໃນເທີມິນໍດ້ວຍຄຳສັ່ງ:",
+      "noticeDnf": "ລັນເຊີນີ້ຕິດຕັ້ງຈາກແພັກເກດ .rpm ທີ່ມີຄັງ DNF ຂອງພວກເຮົາ. ໃຫ້ອັບເດດໃນເທີມິນໍດ້ວຍຄຳສັ່ງ:",
+      "noticeFlatpak": "ລັນເຊີນີ້ຕິດຕັ້ງຜ່ານ Flatpak. ໃຫ້ອັບເດດໃນຮ້ານແອັບ ຫຼື ໃນເທີມິນໍດ້ວຍຄຳສັ່ງ:",
+      "noticeExternal": "ລັນເຊີນີ້ອັບເດດຜ່ານຕົວຈັດການແພັກເກດຂອງລະບົບ. ໃຫ້ອັບເດດເປັນລຸ້ນ {version} ຜ່ານຕົວຈັດການນັ້ນ.",
+      "commandLabel": "ຄຳສັ່ງໃນເທີມິນໍເພື່ອອັບເດດລັນເຊີ",
+      "copy": "ຄັດລອກ",
+      "copied": "ຄັດລອກແລ້ວ",
+      "downloadManually": "ດາວໂຫຼດແພັກເກດເອງ"
     },
     "downloads": {
       "title": "ການດາວໂຫຼດ",
@@ -6847,7 +6858,7 @@
       "addToQueue": "ເພີ່ມໃສ່ຄິວ",
       "waitingForNetwork": "ກຳລັງລໍຖ້າການເຊື່ອມຕໍ່ອິນເຕີເນັດ",
       "close": "ປິດ",
-      "state": "{kind, select, repair {ການສ້ອມແປງ} other {ການຕິດຕັ້ງ}}: {phase, select, resolving {ກຳລັງອ່ານຂໍ້ມູນລຸ້ນ} checking_files {ກຳລັງກວດສອບໄຟລ໌} downloading {ກຳລັງດາວໂຫຼດ} extracting_runtime {ກຳລັງກຽມ Java} preparing_loader {ຕົວຕິດຕັ້ງຕົວໂຫຼດມອດກຳລັງເຮັດວຽກ} finalizing {ກຳລັງດຳເນີນຂັ້ນຕອນສຸດທ້າຍ} cancel_requested {ກຳລັງຍົກເລີກ} awaiting_approval {ກຳລັງລໍຖ້າການອະນຸຍາດຈາກເຈົ້າ} other {ກຳລັງດຳເນີນການ}}",
+      "state": "{kind, select, repair {ການສ້ອມແປງ} other {ການຕິດຕັ້ງ}}: {phase, select, resolving {ກຳລັງອ່ານຂໍ້ມູນລຸ້ນ} preparing_pack {ກຳລັງກຽມມອດແພັກ} backing_up {ກຳລັງສຳຮອງຂໍ້ມູນຊຸດເກມ} downloading_mods {ກຳລັງດາວໂຫຼດມອດແພັກ} unpacking_pack {ກຳລັງແຕກໄຟລ໌ມອດແພັກ} checking_files {ກຳລັງກວດສອບໄຟລ໌} downloading {ກຳລັງດາວໂຫຼດ} extracting_runtime {ກຳລັງກຽມ Java} preparing_loader {ຕົວຕິດຕັ້ງຕົວໂຫຼດມອດກຳລັງເຮັດວຽກ} finalizing {ກຳລັງດຳເນີນຂັ້ນຕອນສຸດທ້າຍ} cancel_requested {ກຳລັງຍົກເລີກ} awaiting_approval {ກຳລັງລໍຖ້າການອະນຸຍາດຈາກເຈົ້າ} other {ກຳລັງດຳເນີນການ}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} ຈາກ {total}, {rate}/ວິນາທີ.",
       "transferNoSpeed": "{done} ຈາກ {total}.",
@@ -6866,7 +6877,20 @@
       "meteredNoLimit": "ການເຊື່ອມຕໍ່ແບບຈຳກັດຂໍ້ມູນ: ເດືອນນີ້ດາວໂຫຼດແລ້ວ {used}.",
       "quiet": "ຊ້າລົງຂະນະຫຼິ້ນເກມ",
       "faster": "ໄວຂຶ້ນ",
-      "fasterTitle": "ດາວໂຫຼດເຕັມຄວາມໄວຈົນກວ່າການດາວໂຫຼດປັດຈຸບັນຈະສຳເລັດ"
+      "fasterTitle": "ດາວໂຫຼດເຕັມຄວາມໄວຈົນກວ່າການດາວໂຫຼດປັດຈຸບັນຈະສຳເລັດ",
+      "preparingPack": "ກຳລັງກຽມໃນລາຍການ",
+      "preparingPackCount": "ກຳລັງກຽມໃນລາຍການ: {kept} ຈາກ {total}",
+      "retryWithoutCopy": "ລອງໃໝ່ໂດຍບໍ່ສຳຮອງຂໍ້ມູນ",
+      "content": {
+        "what": "{kind, select, mods {ກຳລັງເພີ່ມ “{title}”} world {ກຳລັງເພີ່ມແຜນທີ່ “{title}”} update_all {ກຳລັງອັບເດດ {total, plural, other {# ໄຟລ໌}}} mood_add {ກຳລັງເພີ່ມກຸ່ມມອດ “{title}”} fav_install {ກຳລັງຕິດຕັ້ງ {total, plural, other {# ໂປຣເຈັກ}} ຈາກລາຍການໂປດ} other {ກຳລັງອັບເດດມອດຂອງອາລົມ}}",
+        "phase": "{phase, select, fetching {ລາຍການກຳລັງດຶງໄຟລ໌} downloading {ກຳລັງດາວໂຫຼດ} unpacking {ກຳລັງແຕກໄຟລ໌} other {ກຳລັງເລີ່ມ}}",
+        "steps": "ສຳເລັດ {done, number} ຈາກ {total, number}",
+        "stepsFailed": "ສຳເລັດ {done, number} ຈາກ {total, number}, ອັບເດດບໍ່ໄດ້ {failed, number}",
+        "done": "{kind, select, mods {ເພີ່ມ “{title}” ແລ້ວ.} world {ເພີ່ມແຜນທີ່ເປັນໂລກ “{world}” ແລ້ວ.} update_all {ອັບເດດແລ້ວ {updated, number} ຈາກ {total, number}.} mood_add {ເພີ່ມກຸ່ມມອດ “{title}” ແລ້ວ.} other {ອັບເດດມອດຂອງອາລົມແລ້ວ.}}",
+        "favSkipped": "{count, plural, other {ຕິດຕັ້ງບໍ່ໄດ້ # ໂປຣເຈັກ.}}",
+        "removeNamed": "ເອົາ “{name}” ອອກຈາກການດາວໂຫຼດ",
+        "waiting": "{what}. ຈະເລີ່ມເມື່ອວຽກປັດຈຸບັນສຳເລັດ."
+      }
     },
     "friends": {
       "tabs": {
@@ -7234,6 +7258,19 @@
         "save": "ບັນທຶກ",
         "delete": "ລຶບ",
         "confirmDelete": "ລຶບຂໍ້ຄວາມນີ້ສຳລັບທຸກຄົນບໍ?"
+      },
+      "presence": {
+        "statusMenu": "ສະຖານະ",
+        "online": "ອອນລາຍ",
+        "onlineHint": "ໝູ່ຈະເຫັນວ່າທ່ານອອນລາຍຢູ່",
+        "dnd": "ຫ້າມລົບກວນ",
+        "dndHint": "ປິດສຽງ, ການແຈ້ງເຕືອນ ແລະ ສຽງໂທເຂົ້າ",
+        "invisible": "ເຊື່ອງຕົວ",
+        "invisibleHint": "ໝູ່ຈະເຫັນວ່າທ່ານອອບລາຍ",
+        "onServer": "ຢູ່ເຊີບເວີ {server}",
+        "shareServer": "ໃຫ້ໝູ່ເຫັນເຊີບເວີທີ່ຂ້ອຍກຳລັງຫຼິ້ນ",
+        "shareServerHint": "ໝູ່ສາມາດເຂົ້າຮ່ວມເຊີບເວີສາທາລະນະທີ່ທ່ານຫຼິ້ນຢູ່ໄດ້ໃນຄລິກດຽວ.",
+        "joinServer": "ເຂົ້າຮ່ວມ {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "ເຊື່ອມຕໍ່ກັບໝູ່ຢູ່",
         "channelName": "ເຮັດວຽກເບື້ອງຫຼັງ",
         "worldClosedIdle": "ໂລກ «{name}» ຖືກປິດແລ້ວ ເພາະບໍ່ມີໃຜຢູ່ໃນໂລກເປັນເວລາ 30 ນາທີ. ບັນທຶກໂລກໄວ້ແລ້ວ.",
-        "whyAwake": "ໝູ່ກຳລັງຫຼິ້ນຢູ່ໃນໂລກທີ່ເປີດໄວ້ໃນຄອມເຄື່ອງນີ້"
+        "whyAwake": "ໝູ່ກຳລັງຫຼິ້ນຢູ່ໃນໂລກທີ່ເປີດໄວ້ໃນຄອມເຄື່ອງນີ້",
+        "updateReady": "ເປີດໃໝ່ເພື່ອອັບເດດເປັນ {version}",
+        "updateAvailable": "ມີອັບເດດ {version} ແລ້ວ"
       },
       "friends": {
         "calling": "ກຳລັງໂທຫາທ່ານ",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "ບໍ່ຕ້ອງສະແດງອີກ"
+    },
+    "rosetta": {
+      "title": "ຕິດຕັ້ງ Rosetta 2 ເພື່ອເປີດເກມ",
+      "lead": "Minecraft ລຸ້ນເກົ່າໃນ Mac ໃຊ້ໄລບຣາຣີສຳລັບ Intel. ກະລຸນາຕິດຕັ້ງ Rosetta 2 ຂອງ Apple ພຽງຄັ້ງດຽວ ເພື່ອໃຫ້ເປີດຫຼິ້ນໄດ້ໃນ Apple silicon.",
+      "leadVersion": "Minecraft {version} ໃນ Mac ໃຊ້ໄລບຣາຣີສຳລັບ Intel. ກະລຸນາຕິດຕັ້ງ Rosetta 2 ຂອງ Apple ພຽງຄັ້ງດຽວ ເພື່ອໃຫ້ເປີດຫຼິ້ນລຸ້ນນີ້ໄດ້ໃນ Apple silicon.",
+      "stepOpen": "ກະລຸນາເປີດ Terminal ໃນ Mac ຂອງທ່ານ.",
+      "stepRun": "ກະລຸນາວາງຄຳສັ່ງນີ້ແລ້ວເອີ້ນໃຊ້ ຈາກນັ້ນຢືນຢັນການຕິດຕັ້ງ:",
+      "stepRetry": "ກະລຸນາກັບມາບ່ອນນີ້ແລ້ວກົດ «ລອງອີກຄັ້ງ». Rosetta 2 ຕິດຕັ້ງພຽງຄັ້ງດຽວກໍພໍ.",
+      "commandLabel": "ຄຳສັ່ງ Terminal ສຳລັບຕິດຕັ້ງ Rosetta 2",
+      "copy": "ສຳເນົາ",
+      "copied": "ສຳເນົາແລ້ວ",
+      "copyFailed": "ສຳເນົາຄຳສັ່ງບໍ່ໄດ້ — ກະລຸນາເລືອກຂໍ້ຄວາມແລ້ວສຳເນົາເອງ.",
+      "openTerminal": "ເປີດ Terminal",
+      "tryAgain": "ລອງອີກຄັ້ງ",
+      "close": "ປິດ",
+      "howToInstall": "ວິທີຕິດຕັ້ງ Rosetta 2"
     }
   },
   "errors": {
@@ -9938,7 +9993,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Minecraft ລຸ້ນນີ້ບໍ່ມີຊຸດເກມຕາມອາລົມ. ໃຫ້ເລືອກລຸ້ນອື່ນ.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Minecraft ລຸ້ນນີ້ຕ້ອງການ Java ທີ່ໃໝ່ກວ່າລຸ້ນທີ່ມາພ້ອມແອັບ.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "ຂໍ້ມູນອະທິບາຍ Minecraft ລຸ້ນນີ້ໃຊ້ຮູບແບບທີ່ລັນເຊີບໍ່ຮອງຮັບ.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "ໄລບຣາຣີສະເພາະລະບົບຂອງ Minecraft ລຸ້ນນີ້ມີສຳລັບ Mac ທີ່ໃຊ້ Intel ເທົ່ານັ້ນ. ລຸ້ນ 1.19 ຂຶ້ນໄປໃຊ້ໄດ້ໃນ Apple silicon.",
     "This RTX Remix release is no longer available. Choose another version.": "ບໍ່ມີ RTX Remix ລຸ້ນນີ້ໃຫ້ໃຊ້ແລ້ວ: ໃຫ້ເລືອກລຸ້ນອື່ນ.",
     "This RTX Remix version isn’t available.": "ບໍ່ມີ RTX Remix ລຸ້ນນີ້ໃຫ້ໃຊ້.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "ບັນຊີນີ້ຍັງບໍ່ມີໂປຣໄຟລ໌ Minecraft: Java Edition. ສ້າງທີ່ minecraft.net ແລ້ວລອງໃໝ່.",
@@ -10028,7 +10082,7 @@
     "This is not a regular folder.": "ນີ້ບໍ່ແມ່ນໂຟນເດີປົກກະຕິ.",
     "This is not a room.": "ນີ້ບໍ່ແມ່ນຫ້ອງ.",
     "This is not a server address.": "ນີ້ບໍ່ແມ່ນທີ່ຢູ່ເຊີບເວີ.",
-    "This is not a server from the catalog.": "ນີ້ບໍ່ແມ່ນເຊີບເວີຈາກລາຍການ.",
+    "This is not a server from the catalog.": "ເຊີບເວີນີ້ບໍ່ມີໃນລາຍການເຊີບເວີ.",
     "This is not a server pack from the catalog.": "ນີ້ບໍ່ແມ່ນມອດແພັກເຊີບເວີຈາກລາຍການ.",
     "This is not a sound device.": "ນີ້ບໍ່ແມ່ນອຸປະກອນສຽງ.",
     "This isn’t a step in joining a server.": "ນີ້ບໍ່ແມ່ນຂັ້ນຕອນເຂົ້າຮ່ວມເຊີບເວີ.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "ການສົ່ງຕໍ່ໂລກນີ້ໃຊ້ຮູບແບບທີ່ບໍ່ຮອງຮັບ.",
     "This file isn’t a Minecraft mod (.jar).": "ໄຟລ໌ນີ້ບໍ່ແມ່ນມອດ Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "ລາກໂຟນເດີ, ໄຟລ໌ zip ຫຼື .mrpack ເຂົ້າມາພຽງອັນດຽວ.",
-    "Too many files selected.": "ເລືອກໄຟລ໌ຫຼາຍເກີນໄປ."
+    "Too many files selected.": "ເລືອກໄຟລ໌ຫຼາຍເກີນໄປ.",
+    "Opening Terminal": "ການເປີດ Terminal",
+    "Opening Terminal is only available on macOS.": "ເປີດ Terminal ໄດ້ສະເພາະໃນ macOS ເທົ່ານັ້ນ.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Minecraft ລຸ້ນນີ້ຕ້ອງໃຊ້ Rosetta 2 ໃນເຄື່ອງທີ່ໃຊ້ Apple silicon. ໃຫ້ເປີດ Terminal ແລ້ວແລ່ນຄຳສັ່ງ: softwareupdate --install-rosetta ຈາກນັ້ນລອງອີກຄັ້ງ.",
+    "Choose a name for the installation.": "ໃສ່ຊື່ຊຸດເກມ.",
+    "Choose an installation to update.": "ເລືອກຊຸດເກມທີ່ຈະອັບເດດ.",
+    "Nothing is waiting to be taken out.": "ບໍ່ມີຫຍັງໃຫ້ເອົາອອກຢູ່ນີ້.",
+    "Nothing is waiting to be tried again.": "ບໍ່ມີຫຍັງໃຫ້ລອງໃໝ່ຢູ່ນີ້.",
+    "Saving the pending setup": "ກຳລັງບັນທຶກການຕິດຕັ້ງທີ່ລໍຖ້າຢູ່",
+    "The data folder isn’t ready yet.": "ໂຟນເດີຂໍ້ມູນຍັງບໍ່ພ້ອມ.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "ລັນເຊີເລີ່ມໃໝ່ກ່ອນທີ່ຈະສຳເນົາໄຟລ໌ຂອງມອດແພັກນີ້ສຳເລັດ. ໃຫ້ນຳເຂົ້າອີກຄັ້ງ.",
+    "The update was cancelled.": "ຍົກເລີກການອັບເດດແລ້ວ.",
+    "There is no pending modpack update to retry.": "ບໍ່ມີການອັບເດດມອດແພັກທີ່ຄ້າງຢູ່ໃຫ້ລອງໃໝ່.",
+    "There is nothing to update.": "ບໍ່ມີຫຍັງຕ້ອງອັບເດດ.",
+    "This content cannot be added.": "ບໍ່ສາມາດເພີ່ມອັນນີ້ໄດ້.",
+    "This installation no longer exists.": "ບໍ່ມີຊຸດເກມນີ້ອີກແລ້ວ.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "ມີລາຍການລໍຖ້າດາວໂຫຼດຫຼາຍເກີນໄປ. ໃຫ້ລໍຖ້າບາງລາຍການສຳເລັດກ່ອນ.",
+    "Wait until the builds in Downloads are imported.": "ລໍຖ້າໃຫ້ນຳເຂົ້າມອດແພັກຈາກ «ດາວໂຫຼດ» ສຳເລັດກ່ອນ."
   }
 }

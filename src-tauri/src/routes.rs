@@ -644,6 +644,11 @@ pub fn view() -> RouteView {
     with(State::view)
 }
 
+/// Safe label of the route currently in use (`"cloudflare"` or the active edge id).
+pub fn active_way() -> String {
+    with(|state| state.current.as_deref().unwrap_or("cloudflare").to_owned())
+}
+
 /// The host of `service` on the way in use: the edge's name when the edge
 /// passes it, otherwise Cloudflare's.
 pub fn host(service: Service) -> String {

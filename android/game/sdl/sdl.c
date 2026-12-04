@@ -235,6 +235,8 @@ typedef struct window {
   EGLSurface surface;
   ANativeWindow *native;
   uint32_t generation;
+  int surface_failed;
+  int swap_failed_logged;
 } window;
 
 #define QUEUE 1024
@@ -281,6 +283,7 @@ static struct {
   PFNEGLINITIALIZEPROC Initialize;
   PFNEGLBINDAPIPROC BindAPI;
   PFNEGLCHOOSECONFIGPROC ChooseConfig;
+  PFNEGLGETCONFIGATTRIBPROC GetConfigAttrib;
   PFNEGLCREATEWINDOWSURFACEPROC CreateWindowSurface;
   PFNEGLCREATEPBUFFERSURFACEPROC CreatePbufferSurface;
   PFNEGLDESTROYSURFACEPROC DestroySurface;
@@ -290,6 +293,7 @@ static struct {
   PFNEGLSWAPBUFFERSPROC SwapBuffers;
   PFNEGLSWAPINTERVALPROC SwapInterval;
   PFNEGLQUERYSURFACEPROC QuerySurface;
+  PFNEGLGETERRORPROC GetError;
   PFNEGLGETPROCADDRESSPROC GetProcAddress;
   void *(*glx_get_proc_address)(const char *);
 } egl;
@@ -493,6 +497,7 @@ static int load_egl(void) {
   LOAD(Initialize, "eglInitialize");
   LOAD(BindAPI, "eglBindAPI");
   LOAD(ChooseConfig, "eglChooseConfig");
+  LOAD(GetConfigAttrib, "eglGetConfigAttrib");
   LOAD(CreateWindowSurface, "eglCreateWindowSurface");
   LOAD(CreatePbufferSurface, "eglCreatePbufferSurface");
   LOAD(DestroySurface, "eglDestroySurface");
@@ -502,6 +507,7 @@ static int load_egl(void) {
   LOAD(SwapBuffers, "eglSwapBuffers");
   LOAD(SwapInterval, "eglSwapInterval");
   LOAD(QuerySurface, "eglQuerySurface");
+  LOAD(GetError, "eglGetError");
   LOAD(GetProcAddress, "eglGetProcAddress");
 #undef LOAD
   *(void **)&egl.glx_get_proc_address =
@@ -509,22 +515,91 @@ static int load_egl(void) {
   return 1;
 }
 
+static int pick_egl_config(EGLDisplay display, const EGLint *attribs, EGLConfig *out) {
+  EGLConfig configs[64];
+  EGLint count = 0;
+  if (!egl.ChooseConfig(display, attribs, configs, 64, &count) || count < 1) return 0;
+  int best_index = -1;
+  int best_score = INT_MIN;
+  EGLint best_id = 0, best_r = 0, best_g = 0, best_b = 0, best_a = 0, best_d = 0, best_s = 0;
+  EGLint best_vis = 0, best_cav = 0;
+  for (EGLint i = 0; i < count; i++) {
+    EGLint cav = EGL_NONE, vis = 0, r = 0, g = 0, b = 0, a = 0, d = 0, s = 0, samples = 0, id = 0;
+    egl.GetConfigAttrib(display, configs[i], EGL_CONFIG_CAVEAT, &cav);
+    egl.GetConfigAttrib(display, configs[i], EGL_NATIVE_VISUAL_ID, &vis);
+    egl.GetConfigAttrib(display, configs[i], EGL_RED_SIZE, &r);
+    egl.GetConfigAttrib(display, configs[i], EGL_GREEN_SIZE, &g);
+    egl.GetConfigAttrib(display, configs[i], EGL_BLUE_SIZE, &b);
+    egl.GetConfigAttrib(display, configs[i], EGL_ALPHA_SIZE, &a);
+    egl.GetConfigAttrib(display, configs[i], EGL_DEPTH_SIZE, &d);
+    egl.GetConfigAttrib(display, configs[i], EGL_STENCIL_SIZE, &s);
+    egl.GetConfigAttrib(display, configs[i], EGL_SAMPLES, &samples);
+    egl.GetConfigAttrib(display, configs[i], EGL_CONFIG_ID, &id);
+    int score = d + s;
+    if (cav == EGL_NONE) score += 1000;
+    if (vis > 0) score += 500;
+    // WINDOW_FORMAT_RGBA_8888 (1) matches SurfaceHolder RGBA_8888 without driver conversion.
+    if (vis == WINDOW_FORMAT_RGBA_8888) score += 100;
+    if (r == 8 && g == 8 && b == 8 && a == 8) score += 200;
+    if (samples == 0) score += 100;
+    if (score > best_score) {
+      best_score = score;
+      best_index = i;
+      best_id = id;
+      best_r = r;
+      best_g = g;
+      best_b = b;
+      best_a = a;
+      best_d = d;
+      best_s = s;
+      best_vis = vis;
+      best_cav = cav;
+    }
+  }
+  if (best_index < 0) return 0;
+  *out = configs[best_index];
+  __android_log_print(
+      ANDROID_LOG_INFO, "game",
+      "sdl: egl config id=%d rgba=%d%d%d%d depth=%d stencil=%d visual=%d caveat=0x%x (of %d)",
+      best_id, best_r, best_g, best_b, best_a, best_d, best_s, best_vis, best_cav, count);
+  fprintf(
+      stderr,
+      "sdl: egl config id=%d rgba=%d%d%d%d depth=%d stencil=%d visual=%d caveat=0x%x (of %d)\n",
+      best_id, best_r, best_g, best_b, best_a, best_d, best_s, best_vis, best_cav, count);
+  fflush(stderr);
+  return 1;
+}
+
 static int start_egl(void) {
   if (sdl.display != EGL_NO_DISPLAY) return 1;
   EGLDisplay display = egl.GetDisplay(EGL_DEFAULT_DISPLAY);
-  if (display == EGL_NO_DISPLAY || !egl.Initialize(display, NULL, NULL)) return 0;
+  if (display == EGL_NO_DISPLAY || !egl.Initialize(display, NULL, NULL)) {
+    EGLint err = egl.GetError();
+    LOG_ERROR("sdl: eglInitialize failed: 0x%x", err);
+    fprintf(stderr, "sdl: eglInitialize failed: 0x%x\n", err);
+    fflush(stderr);
+    return 0;
+  }
   if (!egl.BindAPI(EGL_OPENGL_ES_API)) return 0;
+  const EGLint renderable = sdl.gl4es ? EGL_OPENGL_ES2_BIT : 0x40;
   const EGLint with_stencil[] = {EGL_SURFACE_TYPE, EGL_WINDOW_BIT | EGL_PBUFFER_BIT,
-                                 EGL_RENDERABLE_TYPE, 0x40,  // EGL_OPENGL_ES3_BIT
+                                 EGL_RENDERABLE_TYPE, renderable,
                                  EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8,
                                  EGL_ALPHA_SIZE, 8, EGL_DEPTH_SIZE, 24, EGL_STENCIL_SIZE, 8,
                                  EGL_NONE};
-  const EGLint without[] = {EGL_SURFACE_TYPE, EGL_WINDOW_BIT | EGL_PBUFFER_BIT,
-                            EGL_RENDERABLE_TYPE, 0x40, EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8,
+  const EGLint depth24[] = {EGL_SURFACE_TYPE, EGL_WINDOW_BIT | EGL_PBUFFER_BIT,
+                            EGL_RENDERABLE_TYPE, renderable, EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8,
                             EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8, EGL_DEPTH_SIZE, 24, EGL_NONE};
-  EGLint count = 0;
-  if ((!egl.ChooseConfig(display, with_stencil, &sdl.config, 1, &count) || count < 1) &&
-      (!egl.ChooseConfig(display, without, &sdl.config, 1, &count) || count < 1)) {
+  const EGLint depth16[] = {EGL_SURFACE_TYPE, EGL_WINDOW_BIT | EGL_PBUFFER_BIT,
+                            EGL_RENDERABLE_TYPE, renderable, EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8,
+                            EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8, EGL_DEPTH_SIZE, 16, EGL_NONE};
+  if (!pick_egl_config(display, with_stencil, &sdl.config) &&
+      !pick_egl_config(display, depth24, &sdl.config) &&
+      !pick_egl_config(display, depth16, &sdl.config)) {
+    EGLint err = egl.GetError();
+    LOG_ERROR("sdl: eglChooseConfig failed: 0x%x (renderable=0x%x)", err, renderable);
+    fprintf(stderr, "sdl: eglChooseConfig failed: 0x%x (renderable=0x%x)\n", err, renderable);
+    fflush(stderr);
     return 0;
   }
   sdl.display = display;
@@ -613,14 +688,41 @@ static void follow_window(window *w) {
   if (was_current) egl.MakeCurrent(sdl.display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
   if (w->surface != EGL_NO_SURFACE) egl.DestroySurface(sdl.display, w->surface);
   w->surface = EGL_NO_SURFACE;
+  w->surface_failed = 0;
   gamehost_window_release(w->native);
   w->generation = generation;
   w->native = gamehost_window_wait(0);
   if (w->native != NULL) {
+    EGLint format = 0;
+    int nw = ANativeWindow_getWidth(w->native);
+    int nh = ANativeWindow_getHeight(w->native);
+    if (egl.GetConfigAttrib(sdl.display, sdl.config, EGL_NATIVE_VISUAL_ID, &format) &&
+        format > 0) {
+      ANativeWindow_setBuffersGeometry(w->native, nw > 0 ? nw : 0, nh > 0 ? nh : 0, format);
+    }
     w->surface = egl.CreateWindowSurface(sdl.display, sdl.config, w->native, NULL);
+    if (w->surface == EGL_NO_SURFACE) {
+      EGLint err = egl.GetError();
+      LOG_ERROR("sdl: eglCreateWindowSurface failed: 0x%x (format=%d size=%dx%d)", err, format, nw,
+                nh);
+      fprintf(stderr, "sdl: eglCreateWindowSurface failed: 0x%x (format=%d size=%dx%d)\n", err,
+              format, nw, nh);
+      fflush(stderr);
+      // Retry once with native buffer size in case the driver rejected scaled dimensions.
+      ANativeWindow_setBuffersGeometry(w->native, 0, 0, format > 0 ? format : 0);
+      w->surface = egl.CreateWindowSurface(sdl.display, sdl.config, w->native, NULL);
+      if (w->surface == EGL_NO_SURFACE) {
+        EGLint retry_err = egl.GetError();
+        LOG_ERROR("sdl: eglCreateWindowSurface retry failed: 0x%x", retry_err);
+        fprintf(stderr, "sdl: eglCreateWindowSurface retry failed: 0x%x\n", retry_err);
+        fflush(stderr);
+        w->surface_failed = 1;
+      }
+    }
   }
   if (w->surface == EGL_NO_SURFACE) {
-    // No screen now (the game is in the background): a stand-in until it is back.
+    // No screen now (the game is in the background, or window surface creation failed):
+    // a stand-in keeps the context usable until a new surface arrives.
     gamehost_window_release(w->native);
     w->native = NULL;
     const EGLint one[] = {EGL_WIDTH, 1, EGL_HEIGHT, 1, EGL_NONE};
@@ -1798,11 +1900,19 @@ EXPORT bool SDL_GL_SwapWindow(void *w) {
   }
   gamehost_frame_swapping();
   if (!egl.SwapBuffers(sdl.display, d->surface)) {
+    if (!d->swap_failed_logged) {
+      EGLint err = egl.GetError();
+      LOG_ERROR("sdl: eglSwapBuffers failed: 0x%x", err);
+      fprintf(stderr, "sdl: eglSwapBuffers failed: 0x%x\n", err);
+      fflush(stderr);
+      d->swap_failed_logged = 1;
+    }
     // The window went away under the frame: the next call takes the new one.
     d->generation--;
     gamehost_frame_shown(0);
     return true;
   }
+  d->swap_failed_logged = 0;
   gamehost_frame_shown(1);
   if (!d->settled) {
     d->settled = 1;

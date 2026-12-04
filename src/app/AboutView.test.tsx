@@ -64,8 +64,13 @@ describe('AboutView', () => {
     await waitFor(() => {
       expect(link).toBe('discord');
     });
+    fireEvent.click(within(brand).getByRole('button', { name: 'Reddit' }));
+    await waitFor(() => {
+      expect(link).toBe('reddit');
+    });
     rerender(<AboutView snapshot={{ ...open, parental: { ...open.parental, on: true } }} />);
     expect(within(brand).queryByRole('button', { name: 'Our Discord' })).toBeNull();
+    expect(within(brand).queryByRole('button', { name: 'Reddit' })).toBeNull();
   });
 
   it('shows a phone build the game libraries and their licences when asked', async () => {

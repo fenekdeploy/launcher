@@ -112,6 +112,20 @@ describe('interface language', () => {
     expect(localizeError(disk)).toBe('حفظ الإعدادات: القرص ممتلئ. أفرغ بعض المساحة وحاول مجددًا.');
   });
 
+  it('uses the core bootLang hint only when localStorage has no saved language yet', () => {
+    window.localStorage.removeItem('launcher.language');
+    delete document.documentElement.dataset.bootLang;
+    expect(storedLanguage()).toBe('en');
+
+    document.documentElement.dataset.bootLang = 'ru';
+    expect(storedLanguage()).toBe('ru');
+
+    window.localStorage.setItem('launcher.language', 'ar');
+    expect(storedLanguage()).toBe('ar');
+
+    delete document.documentElement.dataset.bootLang;
+  });
+
   it('has the generated source catalog in step with the interface', () => {
     expect(Object.keys(english.errors).length).toBeGreaterThan(150);
     expect(english._meta).toEqual({ name: 'English', dir: 'ltr' });

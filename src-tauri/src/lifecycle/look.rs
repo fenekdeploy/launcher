@@ -39,10 +39,16 @@ pub fn first_look(theme: Theme, language: &str, system_dark: Option<bool>) -> Fi
         // The page follows the system through prefers-color-scheme.
         Theme::System => (system_dark.map(ground), None),
     };
-    let mut set = vec!["r.dataset.boot = ''"];
-    set.extend(chosen);
+    let boot_lang = crate::i18n::tag(language);
+    let mut set: Vec<String> = vec![
+        "r.dataset.boot = ''".to_owned(),
+        format!("r.dataset.bootLang = '{boot_lang}'"),
+    ];
+    if let Some(theme_stmt) = chosen {
+        set.push(theme_stmt.to_owned());
+    }
     if right_to_left(language) {
-        set.push("r.dir = 'rtl'");
+        set.push("r.dir = 'rtl'".to_owned());
     }
     // The script runs as the document is created, before its <html> element:
     // the marks go on as soon as the parser adds it, before the first paint.
@@ -143,24 +149,31 @@ mod tests {
         assert_eq!(light.ground, Some(LIGHT_GROUND));
         assert_eq!(light.window, Some(tauri::Theme::Light));
         assert!(light.script.contains("r.dataset.theme = 'light'"));
+        assert!(light.script.contains("r.dataset.bootLang = 'en'"));
         assert!(!light.script.contains("rtl"));
 
         let dark = first_look(Theme::Dark, "ar", None);
         assert_eq!(dark.ground, Some(DARK_GROUND));
         assert_eq!(dark.window, Some(tauri::Theme::Dark));
         assert!(dark.script.contains("r.dataset.theme = 'dark'"));
+        assert!(dark.script.contains("r.dataset.bootLang = 'ar'"));
         assert!(dark.script.contains("r.dir = 'rtl'"));
 
         // The system's theme: the page follows it on its own.
         let system = first_look(Theme::System, "ru", Some(true));
         assert_eq!(system.ground, Some(DARK_GROUND));
         assert!(!system.script.contains("dataset.theme"));
+        assert!(system.script.contains("r.dataset.bootLang = 'ru'"));
         assert_eq!(system.window, None);
         assert_eq!(
             first_look(Theme::System, "ru", Some(false)).ground,
             Some(LIGHT_GROUND)
         );
         assert_eq!(first_look(Theme::System, "en", None).ground, None);
+
+        // Unknown or untrusted language strings resolve to the static fallback tag.
+        let bad = first_look(Theme::System, "'; alert(1); //", None);
+        assert!(bad.script.contains("r.dataset.bootLang = 'en'"));
 
         for look in [light, dark, system] {
             assert!(look.script.contains("r.dataset.boot = ''"));

@@ -2185,7 +2185,11 @@
         "preparing_loader": "Nameščanje nalagalnika modov",
         "finalizing": "Zaključevanje",
         "cancel_requested": "Preklic",
-        "awaiting_approval": "Čakanje na tvojo odobritev"
+        "awaiting_approval": "Čakanje na tvojo odobritev",
+        "preparing_pack": "Priprava paketa modov",
+        "backing_up": "Varnostno kopiranje namestitve",
+        "downloading_mods": "Prenašanje paketa modov",
+        "unpacking_pack": "Razširjanje paketa modov"
       },
       "progressLabel": "Napredek prenosa",
       "bytes": "{done} od {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "Licence knjižnic igre na tem telefonu",
       "gameVersions": "Različice in izvorna koda",
       "versionLine": "Različica {version}, {profile, select, debug {razhroščevalna gradnja} other {končna gradnja}}",
-      "discord": "Naš Discord"
+      "discord": "Naš Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Igro lahko namestiš, popraviš in zaženeš. Brez Microsoftovega računa se igra zažene kot preizkusna različica Minecrafta, tudi če si prijavljen z računom zaganjalnika."
@@ -4668,8 +4673,6 @@
         "next": "Naprej",
         "cancel": "Prekliči",
         "planning": "Preverjanje, kaj je potrebno …",
-        "done": "{count, plural, one {# datoteka je na mestu} two {# datoteki sta na mestu} few {# datoteke so na mestu} other {# datotek je na mestu}}. Vse bo delovalo ob naslednjem zagonu igre.",
-        "close": "Zapri",
         "misfit": {
           "no_loader": "Ta namestitev nima nalagalnika modov.",
           "wrong_loader": "Ta različica je narejena za drug nalagalnik modov.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "Nekatere datoteke se bodo najprej prenesle iz vira. To lahko traja nekaj minut.",
         "nothingToDo": "Vse je že na mestu.",
         "fetching": "Katalog prenaša iz vira {count, plural, one {# datoteko} two {# datoteki} few {# datoteke} other {# datotek}} …",
-        "downloading": "Prenašanje: {files} od {total} datotek",
-        "starting": "Začenjanje …",
-        "progress": "Napredek prenosa",
-        "stop": "Ustavi",
         "install": "Namesti",
         "turnOn": "Hkrati se vklopijo: {names}",
         "held": "{title}: katalog preverja, ali datoteka vsebuje zlonamerno kodo, zato je za zdaj ni mogoče namestiti.",
@@ -4736,10 +4735,6 @@
         "title": "Dodaj zemljevid {title} v {name}",
         "becomes": "Dodan bo kot nov svet »{world}« ({size}). Tvoji obstoječi svetovi bodo ostali nespremenjeni.",
         "fetchingHint": "Katalog bo najprej prenesel zemljevid iz vira. To lahko traja nekaj minut.",
-        "fetching": "Katalog prenaša zemljevid iz vira…",
-        "downloading": "Prenašanje zemljevida…",
-        "unpacking": "Dodajanje sveta…",
-        "done": "Zemljevid je zdaj svet »{world}«. Najdeš ga pod »Enoigralstvo«.",
         "install": "Dodaj zemljevid"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{on} od {total}",
           "done": "Končano"
         },
-        "pinnedKept": "{count, plural, one {# pripeta datoteka je ostala nespremenjena} two {# pripeti datoteki sta ostali nespremenjeni} few {# pripete datoteke so ostale nespremenjene} other {# pripetih datotek je ostalo nespremenjenih}}."
+        "pinnedKept": "{count, plural, one {# pripeta datoteka je ostala nespremenjena} two {# pripeti datoteki sta ostali nespremenjeni} few {# pripete datoteke so ostale nespremenjene} other {# pripetih datotek je ostalo nespremenjenih}}.",
+        "queueInBackground": "Namesti v ozadju"
       },
       "requests": {
         "hint": "Kaj si želel dodati v katalog in kako napreduje posamezna zahteva.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "Dovoli iz tega vira",
         "allowBody": "Android za to vpraša samo enkrat. Vklopite stikalo in se vrnite. Posodobitev se bo nadaljevala samodejno.",
         "openSettings": "Odpri nastavitve"
-      }
+      },
+      "installingNow": "Nameščanje posodobitve…",
+      "readyBarTitle": "Zaganjalnik {version} je pripravljen",
+      "readyBarMandatory": "Obvezna posodobitev {version}",
+      "readyBarDetails": "Podrobnosti",
+      "readyBarLater": "Pozneje",
+      "misplacedNotice": "Premaknite zaganjalnik v mapo Aplikacije, da se bo lahko sam posodabljal.",
+      "moveToApplications": "Premakni v Aplikacije",
+      "noticeApt": "Ta kopija je nameščena iz paketa .deb z našim repozitorijem APT. Posodobite jo v terminalu:",
+      "noticeDnf": "Ta kopija je nameščena iz paketa .rpm z našim repozitorijem DNF. Posodobite jo v terminalu:",
+      "noticeFlatpak": "Ta kopija je nameščena prek sistema Flatpak. Posodobite jo v trgovini z aplikacijami ali v terminalu:",
+      "noticeExternal": "To kopijo posodablja sistemski upravljalnik paketov. V njem posodobite zaganjalnik na različico {version}.",
+      "commandLabel": "Ukaz za posodobitev zaganjalnika v terminalu",
+      "copy": "Kopiraj",
+      "copied": "Kopirano",
+      "downloadManually": "Ročno prenesi paket"
     },
     "downloads": {
       "title": "Prenosi",
@@ -7090,7 +7101,7 @@
       "addToQueue": "Dodaj v vrsto",
       "waitingForNetwork": "Čakanje na internetno povezavo",
       "close": "Zapri",
-      "state": "{kind, select, repair {Popravilo} other {Namestitev}}: {phase, select, resolving {branje podatkov o različici} checking_files {preverjanje datotek} downloading {prenašanje} extracting_runtime {priprava Jave} preparing_loader {izvajanje namestitvenega programa nalagalnika modov} finalizing {zaključevanje} cancel_requested {preklicevanje} awaiting_approval {čakanje na tvoje dovoljenje} other {v teku}}",
+      "state": "{kind, select, repair {Popravilo} other {Namestitev}}: {phase, select, resolving {branje podatkov o različici} preparing_pack {priprava paketa modov} backing_up {ustvarjanje varnostne kopije namestitve} downloading_mods {prenašanje paketa modov} unpacking_pack {razširjanje paketa modov} checking_files {preverjanje datotek} downloading {prenašanje} extracting_runtime {priprava Jave} preparing_loader {izvajanje namestitvenega programa nalagalnika modov} finalizing {zaključevanje} cancel_requested {preklicevanje} awaiting_approval {čakanje na tvoje dovoljenje} other {v teku}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} od {total}, {rate}/s.",
       "transferNoSpeed": "{done} od {total}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "Povezava z omejenim prenosom podatkov: ta mesec preneseno {used}.",
       "quiet": "Počasneje med igranjem",
       "faster": "Hitreje",
-      "fasterTitle": "Prenašaj s polno hitrostjo do konca trenutnih prenosov"
+      "fasterTitle": "Prenašaj s polno hitrostjo do konca trenutnih prenosov",
+      "preparingPack": "Priprava v katalogu",
+      "preparingPackCount": "Priprava v katalogu: {kept} od {total}",
+      "retryWithoutCopy": "Poskusi znova brez kopije",
+      "content": {
+        "what": "{kind, select, mods {Dodajamo »{title}«} world {Dodajamo zemljevid »{title}«} update_all {Posodabljamo {total, plural, one {# datoteko} two {# datoteki} few {# datoteke} other {# datotek}}} mood_add {Dodajamo skupino modov »{title}«} fav_install {Nameščamo {total, plural, one {# projekt} two {# projekta} few {# projekte} other {# projektov}} iz priljubljenih} other {Posodabljamo mode razpoloženja}}",
+        "phase": "{phase, select, fetching {Katalog pridobiva datoteke} downloading {Prenašanje} unpacking {Razširjanje} other {Začenjamo}}",
+        "steps": "Končano: {done, number} od {total, number}",
+        "stepsFailed": "Končano: {done, number} od {total, number}, neuspešne posodobitve: {failed, number}",
+        "done": "{kind, select, mods {»{title}« je dodan.} world {Zemljevid je dodan kot svet »{world}«.} update_all {Posodobljeno: {updated, number} od {total, number}.} mood_add {Skupina modov »{title}« je dodana.} other {Modi razpoloženja so posodobljeni.}}",
+        "favSkipped": "{count, plural, one {# projekta ni bilo mogoče namestiti.} two {# projektov ni bilo mogoče namestiti.} few {# projektov ni bilo mogoče namestiti.} other {# projektov ni bilo mogoče namestiti.}}",
+        "removeNamed": "Odstrani »{name}« iz prenosov",
+        "waiting": "{what}. Začne se, ko se trenutno opravilo konča."
+      }
     },
     "friends": {
       "open": "Prijatelji in klepeti",
@@ -7477,6 +7501,19 @@
         "save": "Shrani",
         "delete": "Izbriši",
         "confirmDelete": "Izbrišem to sporočilo za vse?"
+      },
+      "presence": {
+        "statusMenu": "Stanje",
+        "online": "Na spletu",
+        "onlineHint": "Prijatelji vidijo, da ste na spletu",
+        "dnd": "Ne moti",
+        "dndHint": "Brez zvokov, obvestil in zvonjenja",
+        "invisible": "Nevidno",
+        "invisibleHint": "Prijatelji vas vidijo kot brez povezave",
+        "onServer": "Na strežniku {server}",
+        "shareServer": "Prijateljem pokaži strežnik, na katerem igram",
+        "shareServerHint": "Prijatelji se lahko javnemu strežniku pridružijo z enim klikom.",
+        "joinServer": "Pridruži se {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "Povezava s prijatelji je vzpostavljena",
         "channelName": "V ozadju",
         "worldClosedIdle": "Svet »{name}« je zaprt, ker v njem 30 minut ni bilo nikogar. Svet je shranjen.",
-        "whyAwake": "Prijatelji igrajo v svetu, ki je odprt na tem računalniku"
+        "whyAwake": "Prijatelji igrajo v svetu, ki je odprt na tem računalniku",
+        "updateReady": "Znova zaženi in posodobi na {version}",
+        "updateAvailable": "Na voljo je posodobitev {version}"
       },
       "friends": {
         "calling": "vas kliče",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Ne prikaži več"
+    },
+    "rosetta": {
+      "title": "Za zagon namestite Rosetta 2",
+      "lead": "Starejše različice Minecrafta na računalnikih Mac uporabljajo knjižnice za Intel. Enkrat namestite Applovo orodje Rosetta 2, da bodo delovale tudi na računalnikih s čipi Apple silicon.",
+      "leadVersion": "Minecraft {version} na računalnikih Mac uporablja knjižnice za Intel. Enkrat namestite Applovo orodje Rosetta 2, da bo ta različica delovala tudi na računalnikih s čipi Apple silicon.",
+      "stepOpen": "Na svojem Macu odprite Terminal.",
+      "stepRun": "Prilepite in zaženite ta ukaz, nato potrdite namestitev:",
+      "stepRetry": "Vrnite se sem in pritisnite »Poskusi znova«. Rosetta 2 je treba namestiti le enkrat.",
+      "commandLabel": "Ukaz za namestitev Rosetta 2 v Terminalu",
+      "copy": "Kopiraj",
+      "copied": "Kopirano",
+      "copyFailed": "Ukaza ni bilo mogoče kopirati — označite ga in kopirajte ročno.",
+      "openTerminal": "Odpri Terminal",
+      "tryAgain": "Poskusi znova",
+      "close": "Zapri",
+      "howToInstall": "Kako namestiti Rosetta 2"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Za to različico Minecrafta ni namestitev po razpoloženju. Izberi drugo.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Ta različica Minecrafta potrebuje novejšo Javo od tiste, ki je vgrajena v aplikacijo.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Metapodatki te različice Minecrafta so v obliki, ki je zaganjalnik ne podpira.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Izvorne knjižnice te različice Minecrafta so na voljo le za Mace s procesorjem Intel. Na čipih Apple delujejo različice 1.19 in novejše.",
     "This RTX Remix release is no longer available. Choose another version.": "Ta izdaja RTX Remix ni več na voljo. Izberi drugo različico.",
     "This RTX Remix version isn’t available.": "Ta različica RTX Remix ni na voljo.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Ta račun še nima profila Minecraft: Java Edition. Ustvari ga na minecraft.net in poskusi znova.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "To ni običajna mapa.",
     "This is not a room.": "To ni soba.",
     "This is not a server address.": "To ni naslov strežnika.",
-    "This is not a server from the catalog.": "To ni strežnik iz kataloga.",
+    "This is not a server from the catalog.": "Tega strežnika ni v katalogu strežnikov.",
     "This is not a server pack from the catalog.": "To ni strežniški paket modov iz kataloga.",
     "This is not a sound device.": "To ni zvočna naprava.",
     "This isn’t a step in joining a server.": "To ni korak pri pridruževanju strežniku.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "Ta predaja sveta uporablja nepodprto obliko zapisa.",
     "This file isn’t a Minecraft mod (.jar).": "Ta datoteka ni mod za Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Povlecite samo eno mapo ali datoteko zip ali .mrpack.",
-    "Too many files selected.": "Izbranih je preveč datotek."
+    "Too many files selected.": "Izbranih je preveč datotek.",
+    "Opening Terminal": "Odpiranje Terminala",
+    "Opening Terminal is only available on macOS.": "Terminal lahko odpreš le v sistemu macOS.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Ta različica Minecrafta na računalnikih s čipom Apple potrebuje Rosetto 2. Odprite Terminal, zaženite ukaz softwareupdate --install-rosetta in poskusite znova.",
+    "Choose a name for the installation.": "Vnesite ime namestitve.",
+    "Choose an installation to update.": "Izberite namestitev za posodobitev.",
+    "Nothing is waiting to be taken out.": "Tukaj ni ničesar za odstranitev.",
+    "Nothing is waiting to be tried again.": "Tukaj ni ničesar za ponovni poskus.",
+    "Saving the pending setup": "Shranjevanje odložene namestitve",
+    "The data folder isn’t ready yet.": "Podatkovna mapa še ni pripravljena.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Zaganjalnik se je znova zagnal, še preden so se datoteke tega paketa modov kopirale. Znova ga uvozite.",
+    "The update was cancelled.": "Posodobitev je bila preklicana.",
+    "There is no pending modpack update to retry.": "Ni čakajoče posodobitve paketa modov, ki bi jo bilo mogoče znova poskusiti.",
+    "There is nothing to update.": "Ničesar ni za posodobitev.",
+    "This content cannot be added.": "Te vsebine ni mogoče dodati.",
+    "This installation no longer exists.": "Ta namestitev ne obstaja več.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "V prenosih čaka preveč stvari. Počakajte, da se del prenosov konča.",
+    "Wait until the builds in Downloads are imported.": "Počakajte, da se paketi modov iz Prenosov uvozijo."
   }
 }

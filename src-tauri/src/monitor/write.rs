@@ -967,6 +967,15 @@ impl Writes {
         Err(WriteProblem::from_code(status, code))
     }
 
+    /// Everything the server monitor keeps about the signed-in account (GDPR export);
+    /// `None` when signed out or the service did not answer.
+    pub async fn export(&self, state: &AppState, accounts: &dyn Accounts) -> Option<Value> {
+        self.call(state, accounts, "GET", "/v1/export".to_owned(), None)
+            .await
+            .ok()
+            .filter(Value::is_object)
+    }
+
     /// A challenge solved, for adding a server or voting.
     async fn proof(
         &self,

@@ -2185,7 +2185,11 @@
         "preparing_loader": "Се стартува инсталаторот на вчитувачот на модови",
         "finalizing": "Се завршува",
         "cancel_requested": "Се откажува",
-        "awaiting_approval": "Се чека твое одобрение"
+        "awaiting_approval": "Се чека твое одобрение",
+        "preparing_pack": "Се подготвува модпакот",
+        "backing_up": "Се создава резервна копија на инсталацијата",
+        "downloading_mods": "Се презема модпакот",
+        "unpacking_pack": "Се отпакува модпакот"
       },
       "progressLabel": "Напредок на преземањето",
       "bytes": "{done} од {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "Лиценци за библиотеките на играта на овој телефон",
       "gameVersions": "Верзии и изворен код",
       "versionLine": "Верзија {version}, {profile, select, debug {издание за дебагирање} other {продукциско издание}}",
-      "discord": "Нашиот Discord"
+      "discord": "Нашиот Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Можеш да ја инсталираш, поправиш и стартуваш играта. Без сметка на Microsoft, играта се стартува како демоверзија на Minecraft, дури и ако си најавен со сметка на лаунчерот."
@@ -4668,8 +4673,6 @@
         "next": "Следно",
         "cancel": "Откажи",
         "planning": "Се проверува што е потребно…",
-        "done": "{count, plural, one {# датотека е поставена} other {# датотеки се поставени}}. Ќе работат при следното стартување на играта.",
-        "close": "Затвори",
         "misfit": {
           "no_loader": "Оваа инсталација нема вчитувач на модови.",
           "wrong_loader": "Оваа верзија е направена за друг вчитувач на модови.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "Некои датотеки прво ќе се преземат од нивниот извор. Ова може да потрае неколку минути.",
         "nothingToDo": "Сè е веќе на место.",
         "fetching": "Каталогот презема {count, plural, one {# датотека} other {# датотеки}} од изворот…",
-        "downloading": "Преземање: {files} од {total} датотеки",
-        "starting": "Се започнува…",
-        "progress": "Напредок на преземањето",
-        "stop": "Запри",
         "install": "Инсталирај",
         "turnOn": "Ќе се вклучат и: {names}",
         "held": "{title}: каталогот ја проверува оваа датотека за злонамерен код, па засега не може да се инсталира.",
@@ -4736,10 +4735,6 @@
         "title": "Додај ја мапата {title} во {name}",
         "becomes": "Ќе се додаде како нов свет „{world}“ ({size}). Твоите постојни светови ќе останат непроменети.",
         "fetchingHint": "Каталогот прво ќе ја преземе мапата од изворот. Ова може да потрае неколку минути.",
-        "fetching": "Каталогот ја презема мапата од изворот…",
-        "downloading": "Се презема мапата…",
-        "unpacking": "Се додава светот…",
-        "done": "Мапата сега е светот „{world}“. Ќе го најдеш во „Игра за еден играч“.",
         "install": "Додај мапа"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{on} од {total}",
           "done": "Готово"
         },
-        "pinnedKept": "{count, plural, one {# прикачена датотека не е изменета.} other {# прикачени датотеки не се изменети.}}"
+        "pinnedKept": "{count, plural, one {# прикачена датотека не е изменета.} other {# прикачени датотеки не се изменети.}}",
+        "queueInBackground": "Инсталирај во заднина"
       },
       "requests": {
         "hint": "Што побара да се додаде во каталогот и до каде е секое барање.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "Дозволи од овој извор",
         "allowBody": "Android го бара ова само еднаш. Вклучете го прекинувачот и вратете се назад. Ажурирањето ќе продолжи само.",
         "openSettings": "Отвори поставки"
-      }
+      },
+      "installingNow": "Се инсталира ажурирањето…",
+      "readyBarTitle": "Лаунчер {version} е подготвен за инсталација",
+      "readyBarMandatory": "Задолжително ажурирање {version}",
+      "readyBarDetails": "Детали",
+      "readyBarLater": "Подоцна",
+      "misplacedNotice": "Преместете го лаунчерот во „Апликации“ за да може сам да се ажурира.",
+      "moveToApplications": "Премести во „Апликации“",
+      "noticeApt": "Оваа копија е инсталирана од пакет .deb со нашиот APT-репозиториум. Ажурирајте ја преку терминал:",
+      "noticeDnf": "Оваа копија е инсталирана од пакет .rpm со нашиот DNF-репозиториум. Ажурирајте ја преку терминал:",
+      "noticeFlatpak": "Оваа копија е инсталирана преку Flatpak. Ажурирајте ја во продавницата за апликации или преку терминал:",
+      "noticeExternal": "Оваа копија се ажурира преку системскиот управувач со пакети. Ажурирајте го лаунчерот таму на верзијата {version}.",
+      "commandLabel": "Команда во терминал за ажурирање на лаунчерот",
+      "copy": "Копирај",
+      "copied": "Копирано",
+      "downloadManually": "Преземи пакет рачно"
     },
     "downloads": {
       "title": "Преземања",
@@ -7090,7 +7101,7 @@
       "addToQueue": "Стави на чекање",
       "waitingForNetwork": "Се чека интернет-врска",
       "close": "Затвори",
-      "state": "{kind, select, repair {Поправка} other {Инсталација}}: {phase, select, resolving {се читаат податоците за верзијата} checking_files {се проверуваат датотеките} downloading {се презема} extracting_runtime {се подготвува Java} preparing_loader {се извршува инсталаторот на вчитувачот на модови} finalizing {се завршува} cancel_requested {се откажува} awaiting_approval {се чека твоја дозвола} other {се работи}}",
+      "state": "{kind, select, repair {Поправка} other {Инсталација}}: {phase, select, resolving {се читаат податоците за верзијата} preparing_pack {се подготвува модпакот} backing_up {се прави резервна копија на инсталацијата} downloading_mods {се презема модпакот} unpacking_pack {се отпакува модпакот} checking_files {се проверуваат датотеките} downloading {се презема} extracting_runtime {се подготвува Java} preparing_loader {се извршува инсталаторот на вчитувачот на модови} finalizing {се завршува} cancel_requested {се откажува} awaiting_approval {се чека твоја дозвола} other {се работи}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} од {total}, {rate}/s.",
       "transferNoSpeed": "{done} од {total}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "Врска со ограничен сообраќај: преземени се {used} овој месец.",
       "quiet": "Побавно додека играш",
       "faster": "Побрзо",
-      "fasterTitle": "Преземај со полна брзина додека не завршат тековните преземања"
+      "fasterTitle": "Преземај со полна брзина додека не завршат тековните преземања",
+      "preparingPack": "Подготовка во каталогот",
+      "preparingPackCount": "Подготовка во каталогот: {kept} од {total}",
+      "retryWithoutCopy": "Пробај пак без копија",
+      "content": {
+        "what": "{kind, select, mods {Се додава „{title}“} world {Се додава мапата „{title}“} update_all {Се ажурираат {total, plural, one {# датотека} other {# датотеки}}} mood_add {Се додава групата „{title}“} fav_install {Се инсталираат {total, plural, one {# проект} other {# проекти}} од омилените} other {Се ажурираат модовите на расположението}}",
+        "phase": "{phase, select, fetching {Каталогот ги презема датотеките} downloading {Преземање} unpacking {Отпакување} other {Започнување}}",
+        "steps": "Завршени: {done, number} од {total, number}",
+        "stepsFailed": "Завршени: {done, number} од {total, number}, неуспешни ажурирања: {failed, number}",
+        "done": "{kind, select, mods {Додадено е „{title}“.} world {Мапата е додадена како светот „{world}“.} update_all {Ажурирани: {updated, number} од {total, number}.} mood_add {Додадена е групата „{title}“.} other {Модовите на расположението се ажурирани.}}",
+        "favSkipped": "{count, plural, one {# проект не можеше да се инсталира.} other {# проекти не можеа да се инсталираат.}}",
+        "removeNamed": "Отстрани „{name}“ од Преземања",
+        "waiting": "{what}. Ќе започне кога ќе заврши тековната операција."
+      }
     },
     "friends": {
       "open": "Пријатели и разговори",
@@ -7477,6 +7501,19 @@
         "save": "Зачувај",
         "delete": "Избриши",
         "confirmDelete": "Да се избрише поракава за сите?"
+      },
+      "presence": {
+        "statusMenu": "Статус",
+        "online": "Онлајн",
+        "onlineHint": "Пријателите гледаат дека сте онлајн",
+        "dnd": "Не вознемирувај",
+        "dndHint": "Без звуци, известувања и ѕвонење",
+        "invisible": "Невидлив",
+        "invisibleHint": "Пријателите ќе ве гледаат како офлајн",
+        "onServer": "На серверот {server}",
+        "shareServer": "Прикажувај им го на пријателите серверот на кој играм",
+        "shareServerHint": "Пријателите ќе можат да се приклучат на јавниот сервер со еден клик.",
+        "joinServer": "Приклучи се на {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "Поврзан со пријателите",
         "channelName": "Работа во заднина",
         "worldClosedIdle": "Светот „{name}“ е затворен: немаше никој во него 30 минути. Светот е зачуван.",
-        "whyAwake": "Пријателите играат во свет отворен на овој компјутер"
+        "whyAwake": "Пријателите играат во свет отворен на овој компјутер",
+        "updateReady": "Рестартирај и ажурирај на {version}",
+        "updateAvailable": "Достапно е ажурирање {version}"
       },
       "friends": {
         "calling": "ве повикува",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Не прикажувај повторно"
+    },
+    "rosetta": {
+      "title": "Инсталирајте Rosetta 2 за да играте",
+      "lead": "Постарите верзии на Minecraft за Mac користат библиотеки за Intel. Инсталирајте ја Rosetta 2 од Apple само еднаш за да можат да работат на Apple Silicon.",
+      "leadVersion": "Minecraft {version} за Mac користи библиотеки за Intel. Инсталирајте ја Rosetta 2 од Apple само еднаш за да може оваа верзија да работи на Apple Silicon.",
+      "stepOpen": "Отворете Терминал на вашиот Mac.",
+      "stepRun": "Залепете ја и извршете ја оваа команда, па потврдете ја инсталацијата:",
+      "stepRetry": "Вратете се тука и притиснете „Обиди се повторно“. Rosetta 2 се инсталира само еднаш.",
+      "commandLabel": "Команда за инсталирање Rosetta 2 преку Терминал",
+      "copy": "Копирај",
+      "copied": "Копирано",
+      "copyFailed": "Командата не можеше да се копира — означете ја и копирајте ја рачно.",
+      "openTerminal": "Отвори Терминал",
+      "tryAgain": "Обиди се повторно",
+      "close": "Затвори",
+      "howToInstall": "Како да инсталирате Rosetta 2"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "За оваа верзија на Minecraft нема инсталации според расположение. Избери друга.",
     "This Minecraft version needs a newer Java than the one built into the app.": "На оваа верзија на Minecraft ѝ треба понова Java од вградената во апликацијата.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Метаподатоците за оваа верзија на Minecraft се во формат што лаунчерот не го поддржува.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Матичните библиотеки за оваа верзија на Minecraft постојат само за Mac со Intel. На Apple silicon работат верзиите од 1.19 натаму.",
     "This RTX Remix release is no longer available. Choose another version.": "Ова издание на RTX Remix повеќе не е достапно. Избери друга верзија.",
     "This RTX Remix version isn’t available.": "Оваа верзија на RTX Remix не е достапна.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Оваа сметка сè уште нема профил за Minecraft: Java Edition. Создај го на minecraft.net, па обиди се повторно.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "Ова не е обична папка.",
     "This is not a room.": "Ова не е соба.",
     "This is not a server address.": "Ова не е адреса на сервер.",
-    "This is not a server from the catalog.": "Ова не е сервер од каталогот.",
+    "This is not a server from the catalog.": "Овој сервер го нема во каталогот.",
     "This is not a server pack from the catalog.": "Ова не е модпак за сервер од каталогот.",
     "This is not a sound device.": "Ова не е уред за звук.",
     "This isn’t a step in joining a server.": "Ова не е чекор за приклучување на сервер.",
@@ -10199,6 +10253,21 @@
     "This world handoff uses an unsupported format.": "Овој пренос на светот користи неподдржан формат.",
     "This file isn’t a Minecraft mod (.jar).": "Оваа датотека не е мод за Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Повлечете само една папка, една zip или една .mrpack датотека.",
-    "Too many files selected.": "Избрани се премногу датотеки."
+    "Too many files selected.": "Избрани се премногу датотеки.",
+    "Opening Terminal": "Отворање на Терминал",
+    "Opening Terminal is only available on macOS.": "Терминал може да се отвори само на macOS.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "За оваа верзија на Minecraft на Apple Silicon е потребна Rosetta 2. Отворете Терминал, извршете ја командата: softwareupdate --install-rosetta и обидете се повторно.",
+    "Nothing is waiting to be taken out.": "Тука нема што да се отстрани.",
+    "Nothing is waiting to be tried again.": "Тука нема што да се проба повторно.",
+    "Saving the pending setup": "Зачувување на одложената инсталација",
+    "The data folder isn’t ready yet.": "Папката со податоци сѐ уште не е подготвена.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Лаунчерот се рестартираше пред да се копираат датотеките на овој модпак. Увезете го повторно.",
+    "The update was cancelled.": "Ажурирањето е откажано.",
+    "There is no pending modpack update to retry.": "Нема одложено ажурирање на модпак за повторен обид.",
+    "There is nothing to update.": "Нема што да се ажурира.",
+    "This content cannot be added.": "Оваа содржина не може да се додаде.",
+    "This installation no longer exists.": "Оваа инсталација веќе не постои.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "Има премногу преземања на чекање. Почекајте да завршат дел од нив.",
+    "Wait until the builds in Downloads are imported.": "Почекајте да се увезат модпаковите од „Преземања“."
   }
 }

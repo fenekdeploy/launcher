@@ -80,6 +80,14 @@ fn argument(tag: &str, inner: &str, args: &[(&str, Arg<'_>)]) -> Option<String> 
         };
         return format_select(tag, branches, choice, args);
     }
+    if let Some(after) = trimmed.strip_prefix("number")
+        && (after.is_empty() || after.trim_start().starts_with(','))
+    {
+        return Some(match value {
+            Arg::Number(n) => n.to_string(),
+            Arg::Text(t) => t.to_owned(),
+        });
+    }
     None
 }
 
@@ -150,22 +158,52 @@ fn format_select(
     fill(tag, body, args)
 }
 
-/// Normalizes a BCP-47 locale or language tag (`"pt-BR"`, `"zh-TW"`,
-/// `"sr-Latn-RS"`, `"xx_XX"`) to the canonical catalog tag it maps to.
+/// Normalizes a BCP-47 or POSIX locale tag (`"pt-BR"`, `"zh-TW"`, `"zh-Hans-TW"`,
+/// `"sr-Latn-RS"`, `"sr_RS.UTF-8@latin"`, `"iw-IL"`, `"ar-EG-u-nu-latn"`) to the
+/// canonical catalog tag it maps to, or an empty string for non-language locales
+/// such as `"C"`, `"POSIX"`, and `"und"`.
 pub fn normalize_tag(locale: &str) -> String {
     let trimmed = locale.trim();
-    let lower = trimmed.to_ascii_lowercase();
-    let parts: Vec<&str> = lower.split(['-', '_']).filter(|p| !p.is_empty()).collect();
+    let (before_at, modifier) = trimmed.split_once('@').unwrap_or((trimmed, ""));
+    let base = before_at.split('.').next().unwrap_or("");
+    let lower = base.to_ascii_lowercase();
+    let modifier_lower = modifier.to_ascii_lowercase();
+    let mut parts: Vec<&str> = Vec::new();
+    for (idx, part) in lower
+        .split(['-', '_'])
+        .filter(|p| !p.is_empty())
+        .enumerate()
+    {
+        // Stop at BCP-47 extension/private-use singletons (`-u-`, `-x-`, `-t-`)
+        // so extension subtags never confuse script or region checks.
+        if idx > 0 && part.len() == 1 {
+            break;
+        }
+        parts.push(part);
+    }
     let first = parts.first().copied().unwrap_or("");
     let has = |p: &str| parts.iter().skip(1).any(|x| *x == p);
+    let modifier_latin = modifier_lower == "latin";
+    let modifier_cyrillic = modifier_lower == "cyrillic";
     match first {
-        "zh" if has("hant") || has("tw") || has("hk") || has("mo") => "zh-Hant".to_owned(),
+        "" | "c" | "posix" | "und" => String::new(),
+        "zh" if has("hans") => "zh-Hans".to_owned(),
+        "zh" if has("hant") || has("cht") || has("tw") || has("hk") || has("mo") => {
+            "zh-Hant".to_owned()
+        }
         "zh" => "zh-Hans".to_owned(),
-        "sr" if has("latn") => "sr-Latn".to_owned(),
+        "sr" if (has("latn") || modifier_latin) && !(has("cyrl") || modifier_cyrillic) => {
+            "sr-Latn".to_owned()
+        }
+        "sr" => "sr".to_owned(),
         "pt" if has("br") || parts.len() == 1 => "pt-BR".to_owned(),
         "pt" => "pt-PT".to_owned(),
         "no" | "nn" | "nb" => "nb".to_owned(),
         "tl" | "fil" => "fil".to_owned(),
+        "iw" => "he".to_owned(),
+        "in" => "id".to_owned(),
+        "mo" => "ro".to_owned(),
+        "sh" => "sr-Latn".to_owned(),
         "be" | "ky" | "tg" => "ru".to_owned(),
         other => other.to_owned(),
     }
@@ -182,10 +220,25 @@ pub fn resolve_tag<'a>(locale: &str, supported: &[&'a str]) -> Option<&'a str> {
         return Some(exact);
     }
     let normalized = normalize_tag(trimmed);
+    if normalized.is_empty() {
+        return None;
+    }
     supported
         .iter()
         .copied()
         .find(|t| t.eq_ignore_ascii_case(&normalized))
+}
+
+/// Resolves an ordered list of preferred BCP-47 or POSIX locales against
+/// `supported` catalog tags, returning the first matching supported tag.
+pub fn resolve_first<'a, I, S>(locales: I, supported: &[&'a str]) -> Option<&'a str>
+where
+    I: IntoIterator<Item = S>,
+    S: AsRef<str>,
+{
+    locales
+        .into_iter()
+        .find_map(|locale| resolve_tag(locale.as_ref(), supported))
 }
 
 /// The CLDR cardinal plural category of a whole number `n` in language `tag`.
@@ -464,6 +517,15 @@ mod tests {
             .as_deref(),
             Some("Item Sky")
         );
+        assert_eq!(
+            fill(
+                "en",
+                "Give {suggested, number, ::group-off} MiB",
+                &[("suggested", Arg::Number(4096))]
+            )
+            .as_deref(),
+            Some("Give 4096 MiB")
+        );
         assert_eq!(fill("en", "unclosed {x", &[("x", Arg::Text("a"))]), None);
         assert_eq!(fill("en", "stray }", &[]), None);
         assert_eq!(fill("en", "missing {y}", &[("x", Arg::Text("a"))]), None);
@@ -480,23 +542,60 @@ mod tests {
     #[test]
     fn resolves_bcp47_tags() {
         let supported = [
-            "en", "ru", "ar", "de", "nb", "fil", "pt-BR", "pt-PT", "sr", "sr-Latn", "zh-Hans",
-            "zh-Hant",
+            "en", "ru", "ar", "de", "he", "id", "ro", "nb", "fil", "pt-BR", "pt-PT", "sr",
+            "sr-Latn", "zh-Hans", "zh-Hant",
         ];
         assert_eq!(resolve_tag("en", &supported), Some("en"));
         assert_eq!(resolve_tag("ru-RU", &supported), Some("ru"));
         assert_eq!(resolve_tag("be-BY", &supported), Some("ru"));
         assert_eq!(resolve_tag("ar-SA", &supported), Some("ar"));
+        assert_eq!(resolve_tag("ar-EG-u-nu-latn", &supported), Some("ar"));
         assert_eq!(resolve_tag("pt-BR", &supported), Some("pt-BR"));
         assert_eq!(resolve_tag("pt", &supported), Some("pt-BR"));
+        assert_eq!(resolve_tag("pt-u-ca-gregory", &supported), Some("pt-BR"));
         assert_eq!(resolve_tag("pt-PT", &supported), Some("pt-PT"));
         assert_eq!(resolve_tag("zh-TW", &supported), Some("zh-Hant"));
+        assert_eq!(resolve_tag("zh-HK", &supported), Some("zh-Hant"));
+        assert_eq!(resolve_tag("zh-CHT", &supported), Some("zh-Hant"));
         assert_eq!(resolve_tag("zh-CN", &supported), Some("zh-Hans"));
+        assert_eq!(resolve_tag("zh-Hans-TW", &supported), Some("zh-Hans"));
+        assert_eq!(resolve_tag("zh-Hans-HK", &supported), Some("zh-Hans"));
+        assert_eq!(resolve_tag("zh-Hant-CN", &supported), Some("zh-Hant"));
+        assert_eq!(
+            resolve_tag("zh-CN-u-rg-hkzzzz", &supported),
+            Some("zh-Hans")
+        );
         assert_eq!(resolve_tag("sr-Latn-RS", &supported), Some("sr-Latn"));
+        assert_eq!(
+            resolve_tag("sr_RS.UTF-8@latin", &supported),
+            Some("sr-Latn")
+        );
+        assert_eq!(resolve_tag("sr_RS@latin", &supported), Some("sr-Latn"));
+        assert_eq!(resolve_tag("sr_RS.UTF-8", &supported), Some("sr"));
+        assert_eq!(resolve_tag("sr-Cyrl-RS", &supported), Some("sr"));
+        assert_eq!(resolve_tag("sh-RS", &supported), Some("sr-Latn"));
+        assert_eq!(resolve_tag("iw-IL", &supported), Some("he"));
+        assert_eq!(resolve_tag("in-ID", &supported), Some("id"));
+        assert_eq!(resolve_tag("mo-MD", &supported), Some("ro"));
         assert_eq!(resolve_tag("nn-NO", &supported), Some("nb"));
         assert_eq!(resolve_tag("tl-PH", &supported), Some("fil"));
         assert_eq!(resolve_tag("de-AT", &supported), Some("de"));
+        assert_eq!(resolve_tag("C", &supported), None);
+        assert_eq!(resolve_tag("C.UTF-8", &supported), None);
+        assert_eq!(resolve_tag("POSIX", &supported), None);
+        assert_eq!(resolve_tag("und", &supported), None);
         assert_eq!(resolve_tag("xx-YY", &supported), None);
         assert_eq!(resolve_tag("", &supported), None);
+
+        assert_eq!(
+            resolve_first(["tt-RU", "ru-RU", "en-US"], &supported),
+            Some("ru")
+        );
+        assert_eq!(
+            resolve_first(["C.UTF-8", "sr_RS.UTF-8@latin", "en-US"], &supported),
+            Some("sr-Latn")
+        );
+        assert_eq!(resolve_first(["en-US", "ru-RU"], &supported), Some("en"));
+        assert_eq!(resolve_first(["xx-YY", "POSIX", ""], &supported), None);
     }
 }

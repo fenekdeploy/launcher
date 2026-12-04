@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it, vi } from 'vitest';
 import type { ModsFix, ModsPlan, ModsSetProblem } from '../../lib/contracts';
+import { contentQueue } from '../../test/contentQueue';
 import { instanceFixture } from '../../test/fixtures';
 import { ipc } from '../../lib/ipc';
 import { LaunchCheck } from './LaunchCheck';
@@ -65,6 +66,7 @@ function setup(
   const launches: unknown[] = [];
   const asked: unknown[] = [];
   let put = false;
+  const queue = contentQueue();
   mockIPC((cmd, args) => {
     if (cmd === 'mods_check') return put ? [] : problems;
     if (cmd === 'mods_fix') {
@@ -73,10 +75,11 @@ function setup(
       return fixes[id] ?? null;
     }
     if (cmd === 'mods_plan') return PLAN;
-    if (cmd === 'mods_install') {
+    if (cmd === 'mods_enqueue_content') {
       put = true;
-      return 1;
+      return queue.answers.mods_enqueue_content(args as Record<string, unknown>);
     }
+    if (cmd === 'get_app_snapshot') return queue.answers.get_app_snapshot();
     if (cmd === 'launch_game') {
       launches.push(args);
       return { runId: 'r' };
@@ -223,8 +226,8 @@ describe('the check before a launch', () => {
     expect(screen.getAllByRole('button', { name: /^Install / })).toHaveLength(1);
     expect(asked.sort()).toEqual(['cloth-config', 'nothing-here']);
     const add = await screen.findByRole('dialog', { name: 'Add Cloth Config to Survival' });
+    // The dialog closes at once; the queue puts the mod in.
     fireEvent.click(await within(add).findByRole('button', { name: 'Install' }));
-    fireEvent.click(await within(add).findByRole('button', { name: 'Close' }));
     // Read again: nothing in the way now, so it just plays.
     const check = await screen.findByRole('dialog', { name: 'Everything’s ready' });
     expect(launches).toHaveLength(0);

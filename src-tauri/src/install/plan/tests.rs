@@ -608,10 +608,20 @@ fn legacy_descriptors_plan_natives_and_launcher_jvm_arguments() {
     let mac = plan_legacy(MetaOs::Osx, "x86_64").unwrap();
     assert!(mac.natives[0].path.contains("5555"));
 
-    // Intel-only natives cannot run on Apple silicon.
+    // On Apple silicon, versions with Intel-only natives run x86_64 Java through Rosetta 2.
+    let mac_arm64 = plan_legacy(MetaOs::Osx, "arm64").unwrap();
+    assert_eq!(mac_arm64.runtime.os, crate::storage::paths::TargetOs::Mac);
     assert_eq!(
-        plan_legacy(MetaOs::Osx, "arm64").unwrap_err().code,
-        ErrorCode::UnsupportedPlatform
+        mac_arm64.runtime.arch,
+        crate::storage::paths::TargetArch::X64
+    );
+    assert!(mac_arm64.natives[0].path.contains("5555"));
+
+    // Modern 1.19+ descriptors with native macOS arm64 natives stay native Aarch64.
+    let modern_mac = plan(V1_21_1, "1.21.1", SHA_1_21_1, MetaOs::Osx, "arm64");
+    assert_eq!(
+        modern_mac.runtime.arch,
+        crate::storage::paths::TargetArch::Aarch64
     );
 }
 
@@ -1141,14 +1151,28 @@ fn cleanroom_s_whole_profile_replaces_every_game_library() {
             .any(|a| a == "-XstartOnFirstThread")
     );
     assert_eq!(mac.runtime.arch, crate::storage::paths::TargetArch::Aarch64);
-    // The game on its own still says it needs an Intel Mac.
+    // Loaders without native LWJGL 3 (e.g. Forge or Legacy Fabric on < 1.19) keep
+    // Intel-only natives and fall back to x86_64 via Rosetta 2 on Apple silicon.
     let mut forge = manifest.clone();
     forge.kind = LoaderKind::Forge;
     forge.whole_profile = false;
+    forge.libraries.clear();
     assert_eq!(
         game_context(&ctx(MetaOs::Osx, "arm64"), &forge).arch,
         "arm64"
     );
+    let forge_mac = apply_loader(
+        base(MetaOs::Osx, "arm64", &forge),
+        &forge,
+        &sha,
+        &ctx(MetaOs::Osx, "arm64"),
+    )
+    .unwrap();
+    assert_eq!(
+        forge_mac.runtime.arch,
+        crate::storage::paths::TargetArch::X64
+    );
+    assert!(forge_mac.natives[0].path.contains("5555"));
 
     // Cleanroom before 0.5.16 names the game's profile: the game keeps its
     // other libraries (authlib here), and only its LWJGL 2 and natives give way.

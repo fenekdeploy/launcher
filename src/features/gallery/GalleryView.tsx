@@ -29,7 +29,7 @@ import a11y from '../../components/a11y.module.css';
 import btn from '../../components/Button.module.css';
 import type { AppSnapshot, Gallery, InstanceSummary, Screenshot } from '../../lib/contracts';
 import { formatBytes } from '../../lib/format';
-import { focusLost } from '../../lib/focus';
+import { focusLost, typing } from '../../lib/focus';
 import { describeIpcError, ipc } from '../../lib/ipc';
 import { isolate, numberLocale, strings } from '../../lib/strings';
 import { calendarDays, daysAgo, shortWhen } from '../../lib/time';
@@ -109,14 +109,6 @@ const groupName = (instance: InstanceSummary) =>
 interface Shown {
   instanceId: string;
   file: string;
-}
-
-/** Arrow keys typed into a field elsewhere (the Ctrl K palette) move its caret, not the shots. */
-function typing(target: EventTarget | null): boolean {
-  return (
-    target instanceof HTMLElement &&
-    (target.isContentEditable || target.closest('input, textarea, select') !== null)
-  );
 }
 
 interface ViewerProps {

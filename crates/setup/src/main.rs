@@ -68,6 +68,9 @@ fn run(args: &args::Args) -> u8 {
         log::line(&format!("prepare exit={code}"));
         return code;
     }
+    if let Some(updating) = &args.updating {
+        return win::updating::run(args, updating);
+    }
     log::line(&format!(
         "start version={} silent={} uninstall={}",
         version::OURS,
@@ -161,7 +164,9 @@ fn main() -> ExitCode {
         Ok(mut args) => {
             // The uninstaller is this program without the package inside: opened by
             // itself (a double click in the folder), it removes.
-            args.uninstall |= payload::PACKAGE.is_empty() && named_uninstaller();
+            if args.updating.is_none() {
+                args.uninstall |= payload::PACKAGE.is_empty() && named_uninstaller();
+            }
             // A creator's link named the file.
             args.creator = creator::of_this_program();
             args.link = creator::link_of_this_program();

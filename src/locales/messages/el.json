@@ -2185,7 +2185,11 @@
         "preparing_loader": "Εγκατάσταση φορτωτή mod",
         "finalizing": "Ολοκλήρωση",
         "cancel_requested": "Ακύρωση",
-        "awaiting_approval": "Αναμονή έγκρισής σου"
+        "awaiting_approval": "Αναμονή έγκρισής σου",
+        "preparing_pack": "Προετοιμασία modpack",
+        "backing_up": "Αντίγραφο ασφαλείας εγκατάστασης",
+        "downloading_mods": "Λήψη modpack",
+        "unpacking_pack": "Αποσυμπίεση modpack"
       },
       "progressLabel": "Πρόοδος λήψης",
       "bytes": "{done} από {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "Άδειες βιβλιοθηκών παιχνιδιού σε αυτό το κινητό",
       "gameVersions": "Εκδόσεις και πηγαίος κώδικας",
       "versionLine": "Έκδοση {version}, {profile, select, debug {έκδοση εντοπισμού σφαλμάτων} other {έκδοση κυκλοφορίας}}",
-      "discord": "Το Discord μας"
+      "discord": "Το Discord μας",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Μπορείς να εγκαθιστάς, να επιδιορθώνεις και να ξεκινάς το παιχνίδι. Χωρίς λογαριασμό Microsoft, το παιχνίδι ξεκινά ως δοκιμαστική έκδοση του Minecraft, ακόμα κι αν έχεις συνδεθεί με λογαριασμό Launcher."
@@ -4668,8 +4673,6 @@
         "next": "Επόμενο",
         "cancel": "Ακύρωση",
         "planning": "Έλεγχος απαιτήσεων…",
-        "done": "{count, plural, one {# αρχείο είναι στη θέση του. Θα λειτουργήσει} other {# αρχεία είναι στη θέση τους. Θα λειτουργήσουν}} την επόμενη φορά που θα ξεκινήσεις το παιχνίδι.",
-        "close": "Κλείσιμο",
         "misfit": {
           "no_loader": "Αυτή η εγκατάσταση δεν έχει φορτωτή mod.",
           "wrong_loader": "Αυτή η έκδοση είναι για άλλον φορτωτή mod.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "Θα γίνει πρώτα λήψη ορισμένων αρχείων από την πηγή τους. Αυτό μπορεί να πάρει μερικά λεπτά.",
         "nothingToDo": "Όλα είναι ήδη στη θέση τους.",
         "fetching": "Ο κατάλογος κατεβάζει {count, plural, one {# αρχείο} other {# αρχεία}} από την πηγή…",
-        "downloading": "Λήψη: {files} από {total} αρχεία",
-        "starting": "Έναρξη…",
-        "progress": "Πρόοδος λήψης",
-        "stop": "Διακοπή",
         "install": "Εγκατάσταση",
         "turnOn": "Θα ενεργοποιηθούν επίσης: {names}",
         "held": "{title}: ο κατάλογος ελέγχει αυτό το αρχείο για κακόβουλο λογισμικό, οπότε δεν μπορεί να εγκατασταθεί ακόμα.",
@@ -4736,10 +4735,6 @@
         "title": "Προσθήκη χάρτη {title} στο {name}",
         "becomes": "Θα προστεθεί ως νέος κόσμος με όνομα «{world}» ({size}). Οι δικοί σου κόσμοι θα μείνουν όπως είναι.",
         "fetchingHint": "Ο κατάλογος θα κατεβάσει πρώτα τον χάρτη από την πηγή του. Αυτό μπορεί να πάρει λίγα λεπτά.",
-        "fetching": "Ο κατάλογος κατεβάζει τον χάρτη από την πηγή του…",
-        "downloading": "Λήψη χάρτη…",
-        "unpacking": "Προσθήκη κόσμου…",
-        "done": "Ο χάρτης είναι πλέον ο κόσμος «{world}». Θα τον βρεις στο «Παιχνίδι ενός παίκτη».",
         "install": "Προσθήκη χάρτη"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{on} από {total}",
           "done": "Έτοιμο"
         },
-        "pinnedKept": "{count, plural, one {# καρφιτσωμένο αρχείο δεν άλλαξε.} other {# καρφιτσωμένα αρχεία δεν άλλαξαν.}}"
+        "pinnedKept": "{count, plural, one {# καρφιτσωμένο αρχείο δεν άλλαξε.} other {# καρφιτσωμένα αρχεία δεν άλλαξαν.}}",
+        "queueInBackground": "Εγκατάσταση στο παρασκήνιο"
       },
       "requests": {
         "hint": "Όσα ζήτησες να προστεθούν στον κατάλογο και η πρόοδος κάθε αιτήματος.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "Να επιτρέπεται από αυτή την πηγή",
         "allowBody": "Το Android το ζητά μόνο μία φορά. Ενεργοποιήστε τον διακόπτη και γυρίστε πίσω. Η ενημέρωση θα συνεχιστεί αυτόματα.",
         "openSettings": "Άνοιγμα ρυθμίσεων"
-      }
+      },
+      "installingNow": "Εγκατάσταση ενημέρωσης…",
+      "readyBarTitle": "Το Launcher {version} είναι έτοιμο για εγκατάσταση",
+      "readyBarMandatory": "Υποχρεωτική ενημέρωση {version}",
+      "readyBarDetails": "Λεπτομέρειες",
+      "readyBarLater": "Αργότερα",
+      "misplacedNotice": "Μεταφέρετε το Launcher στις «Εφαρμογές» για να μπορεί να ενημερώνεται αυτόματα.",
+      "moveToApplications": "Μεταφορά στις Εφαρμογές",
+      "noticeApt": "Αυτό το αντίγραφο εγκαταστάθηκε από πακέτο .deb με το αποθετήριό μας APT. Ενημερώστε το από το τερματικό:",
+      "noticeDnf": "Αυτό το αντίγραφο εγκαταστάθηκε από πακέτο .rpm με το αποθετήριό μας DNF. Ενημερώστε το από το τερματικό:",
+      "noticeFlatpak": "Αυτό το αντίγραφο εγκαταστάθηκε μέσω Flatpak. Ενημερώστε το από το κατάστημα εφαρμογών ή από το τερματικό:",
+      "noticeExternal": "Αυτό το αντίγραφο του Launcher ενημερώνεται από τη διαχείριση πακέτων του συστήματός σας. Ενημερώστε το από εκεί στην έκδοση {version}.",
+      "commandLabel": "Εντολή τερματικού για ενημέρωση του Launcher",
+      "copy": "Αντιγραφή",
+      "copied": "Αντιγράφηκε",
+      "downloadManually": "Χειροκίνητη λήψη πακέτου"
     },
     "downloads": {
       "title": "Λήψεις",
@@ -7090,7 +7101,7 @@
       "addToQueue": "Στην ουρά",
       "waitingForNetwork": "Αναμονή σύνδεσης στο διαδίκτυο",
       "close": "Κλείσιμο",
-      "state": "{kind, select, repair {Επιδιόρθωση} other {Εγκατάσταση}}: {phase, select, resolving {ανάγνωση στοιχείων έκδοσης} checking_files {έλεγχος αρχείων} downloading {λήψη} extracting_runtime {προετοιμασία Java} preparing_loader {εκτέλεση προγράμματος εγκατάστασης φορτωτή mod} finalizing {ολοκλήρωση} cancel_requested {ακύρωση} awaiting_approval {αναμονή για την άδειά σου} other {σε εξέλιξη}}",
+      "state": "{kind, select, repair {Επιδιόρθωση} other {Εγκατάσταση}}: {phase, select, resolving {ανάγνωση στοιχείων έκδοσης} preparing_pack {προετοιμασία του modpack} backing_up {δημιουργία αντιγράφου ασφαλείας της εγκατάστασης} downloading_mods {λήψη του modpack} unpacking_pack {αποσυμπίεση του modpack} checking_files {έλεγχος αρχείων} downloading {λήψη} extracting_runtime {προετοιμασία Java} preparing_loader {εκτέλεση προγράμματος εγκατάστασης φορτωτή mod} finalizing {ολοκλήρωση} cancel_requested {ακύρωση} awaiting_approval {αναμονή για την άδειά σου} other {σε εξέλιξη}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} από {total}, {rate}/s.",
       "transferNoSpeed": "{done} από {total}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "Σύνδεση ογκοχρέωσης: λήψη {used} αυτόν τον μήνα.",
       "quiet": "Πιο αργά όσο παίζεις",
       "faster": "Πιο γρήγορα",
-      "fasterTitle": "Λήψη στη μέγιστη ταχύτητα μέχρι να ολοκληρωθούν οι τρέχουσες λήψεις"
+      "fasterTitle": "Λήψη στη μέγιστη ταχύτητα μέχρι να ολοκληρωθούν οι τρέχουσες λήψεις",
+      "preparingPack": "Προετοιμασία στον κατάλογο",
+      "preparingPackCount": "Προετοιμασία στον κατάλογο: {kept} από {total}",
+      "retryWithoutCopy": "Ξανά χωρίς αντίγραφο",
+      "content": {
+        "what": "{kind, select, mods {Προσθήκη του «{title}»} world {Προσθήκη του χάρτη «{title}»} update_all {Ενημέρωση {total, plural, one {# αρχείου} other {# αρχείων}}} mood_add {Προσθήκη της ομάδας mod «{title}»} fav_install {Εγκατάσταση {total, plural, one {# έργου} other {# έργων}} από τα αγαπημένα} other {Ενημέρωση των mod της διάθεσης}}",
+        "phase": "{phase, select, fetching {Ο κατάλογος ανακτά τα αρχεία} downloading {Λήψη} unpacking {Αποσυμπίεση} other {Εκκίνηση}}",
+        "steps": "Ολοκληρώθηκαν {done, number} από {total, number}",
+        "stepsFailed": "Ολοκληρώθηκαν {done, number} από {total, number}, δεν ενημερώθηκαν: {failed, number}",
+        "done": "{kind, select, mods {Προστέθηκε το «{title}».} world {Ο χάρτης προστέθηκε ως κόσμος «{world}».} update_all {Ενημερώθηκαν {updated, number} από {total, number}.} mood_add {Προστέθηκε η ομάδα mod «{title}».} other {Τα mod της διάθεσης ενημερώθηκαν.}}",
+        "favSkipped": "{count, plural, one {Δεν ήταν δυνατή η εγκατάσταση # έργου.} other {Δεν ήταν δυνατή η εγκατάσταση # έργων.}}",
+        "removeNamed": "Αφαίρεση του «{name}» από τις Λήψεις",
+        "waiting": "{what}. Θα ξεκινήσει μόλις ολοκληρωθεί η τρέχουσα εργασία."
+      }
     },
     "friends": {
       "open": "Φίλοι και συνομιλίες",
@@ -7477,6 +7501,19 @@
         "save": "Αποθήκευση",
         "delete": "Διαγραφή",
         "confirmDelete": "Να διαγραφεί αυτό το μήνυμα για όλους;"
+      },
+      "presence": {
+        "statusMenu": "Κατάσταση",
+        "online": "Σε σύνδεση",
+        "onlineHint": "Οι φίλοι σας βλέπουν ότι είστε σε σύνδεση",
+        "dnd": "Μην ενοχλείτε",
+        "dndHint": "Χωρίς ήχους, ειδοποιήσεις και κουδουνίσματα κλήσεων",
+        "invisible": "Αόρατος",
+        "invisibleHint": "Οι φίλοι σας θα σας βλέπουν εκτός σύνδεσης",
+        "onServer": "Στον διακομιστή {server}",
+        "shareServer": "Να βλέπουν οι φίλοι μου σε ποιον διακομιστή παίζω",
+        "shareServerHint": "Οι φίλοι σας μπορούν να συνδεθούν στον δημόσιο διακομιστή όπου παίζετε με ένα κλικ.",
+        "joinServer": "Σύνδεση στον {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "Σε σύνδεση με φίλους",
         "channelName": "Λειτουργία στο παρασκήνιο",
         "worldClosedIdle": "Ο κόσμος «{name}» έκλεισε: δεν ήταν κανείς μέσα για 30 λεπτά. Έχει αποθηκευτεί.",
-        "whyAwake": "Οι φίλοι παίζουν σε έναν κόσμο που φιλοξενείται σε αυτόν τον υπολογιστή"
+        "whyAwake": "Οι φίλοι παίζουν σε έναν κόσμο που φιλοξενείται σε αυτόν τον υπολογιστή",
+        "updateReady": "Επανεκκίνηση και ενημέρωση σε {version}",
+        "updateAvailable": "Διαθέσιμη ενημέρωση {version}"
       },
       "friends": {
         "calling": "σας καλεί",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Να μην εμφανιστεί ξανά"
+    },
+    "rosetta": {
+      "title": "Εγκαταστήστε το Rosetta 2 για να παίξετε",
+      "lead": "Οι παλιότερες εκδόσεις του Minecraft στο Mac χρησιμοποιούν βιβλιοθήκες για Intel. Εγκαταστήστε το Rosetta 2 της Apple μία φορά, ώστε να μπορούν να εκτελούνται σε Mac με Apple silicon.",
+      "leadVersion": "Το Minecraft {version} στο Mac χρησιμοποιεί βιβλιοθήκες για Intel. Εγκαταστήστε το Rosetta 2 της Apple μία φορά, ώστε να μπορεί να εκτελείται σε Mac με Apple silicon.",
+      "stepOpen": "Ανοίξτε το Τερματικό στο Mac σας.",
+      "stepRun": "Επικολλήστε και εκτελέστε την παρακάτω εντολή και μετά επιβεβαιώστε την εγκατάσταση:",
+      "stepRetry": "Επιστρέψτε εδώ και πατήστε «Δοκιμή ξανά». Το Rosetta 2 χρειάζεται να εγκατασταθεί μόνο μία φορά.",
+      "commandLabel": "Εντολή Τερματικού για εγκατάσταση του Rosetta 2",
+      "copy": "Αντιγραφή",
+      "copied": "Αντιγράφηκε",
+      "copyFailed": "Δεν ήταν δυνατή η αντιγραφή της εντολής — επιλέξτε την και αντιγράψτε την χειροκίνητα.",
+      "openTerminal": "Άνοιγμα Τερματικού",
+      "tryAgain": "Δοκιμή ξανά",
+      "close": "Κλείσιμο",
+      "howToInstall": "Πώς να εγκαταστήσετε το Rosetta 2"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Δεν υπάρχουν εγκαταστάσεις ανάλογα με τη διάθεση για αυτή την έκδοση Minecraft. Επίλεξε άλλη έκδοση.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Αυτή η έκδοση Minecraft χρειάζεται νεότερη Java από την ενσωματωμένη στην εφαρμογή.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Τα μεταδεδομένα αυτής της έκδοσης Minecraft έχουν μορφή που δεν υποστηρίζει ο Launcher.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Οι εγγενείς βιβλιοθήκες αυτής της έκδοσης Minecraft υπάρχουν μόνο για Mac με Intel. Σε Apple silicon λειτουργούν οι εκδόσεις από την 1.19 και μετά.",
     "This RTX Remix release is no longer available. Choose another version.": "Αυτή η κυκλοφορία RTX Remix δεν διατίθεται πλέον. Επίλεξε άλλη έκδοση.",
     "This RTX Remix version isn’t available.": "Αυτή η έκδοση RTX Remix δεν διατίθεται.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Αυτός ο λογαριασμός δεν έχει ακόμα προφίλ Minecraft: Java Edition. Δημιούργησε ένα στο minecraft.net και δοκίμασε ξανά.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "Αυτό δεν είναι κανονικός φάκελος.",
     "This is not a room.": "Αυτό δεν είναι δωμάτιο.",
     "This is not a server address.": "Αυτό δεν είναι διεύθυνση διακομιστή.",
-    "This is not a server from the catalog.": "Αυτός δεν είναι διακομιστής από τον κατάλογο.",
+    "This is not a server from the catalog.": "Αυτός ο διακομιστής δεν υπάρχει στον κατάλογο διακομιστών.",
     "This is not a server pack from the catalog.": "Αυτό δεν είναι modpack διακομιστή από τον κατάλογο.",
     "This is not a sound device.": "Αυτό δεν είναι συσκευή ήχου.",
     "This isn’t a step in joining a server.": "Αυτό δεν είναι βήμα σύνδεσης σε διακομιστή.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "Αυτή η μεταφορά κόσμου χρησιμοποιεί μη υποστηριζόμενη μορφή.",
     "This file isn’t a Minecraft mod (.jar).": "Αυτό το αρχείο δεν είναι mod του Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Σύρετε μόνο έναν φάκελο ή ένα αρχείο zip ή .mrpack.",
-    "Too many files selected.": "Επιλέχθηκαν πάρα πολλά αρχεία."
+    "Too many files selected.": "Επιλέχθηκαν πάρα πολλά αρχεία.",
+    "Opening Terminal": "Άνοιγμα Τερματικού",
+    "Opening Terminal is only available on macOS.": "Το Τερματικό ανοίγει μόνο σε macOS.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Αυτή η έκδοση του Minecraft χρειάζεται Rosetta 2 σε υπολογιστές με Apple silicon. Ανοίξτε το Τερματικό, εκτελέστε την εντολή softwareupdate --install-rosetta και δοκιμάστε ξανά.",
+    "Choose a name for the installation.": "Δώστε ένα όνομα στην εγκατάσταση.",
+    "Choose an installation to update.": "Επιλέξτε μια εγκατάσταση για ενημέρωση.",
+    "Nothing is waiting to be taken out.": "Δεν υπάρχει κάτι για αφαίρεση εδώ.",
+    "Nothing is waiting to be tried again.": "Δεν υπάρχει κάτι για νέα δοκιμή εδώ.",
+    "Saving the pending setup": "Αποθήκευση εγκατάστασης σε αναμονή",
+    "The data folder isn’t ready yet.": "Ο φάκελος δεδομένων δεν είναι ακόμη έτοιμος.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Το Launcher επανεκκινήθηκε πριν αντιγραφούν τα αρχεία αυτού του modpack. Κάντε ξανά την εισαγωγή του.",
+    "The update was cancelled.": "Η ενημέρωση ακυρώθηκε.",
+    "There is no pending modpack update to retry.": "Δεν υπάρχει εκκρεμής ενημέρωση modpack για επανάληψη.",
+    "There is nothing to update.": "Δεν υπάρχει κάτι για ενημέρωση.",
+    "This content cannot be added.": "Αυτό το περιεχόμενο δεν μπορεί να προστεθεί.",
+    "This installation no longer exists.": "Αυτή η εγκατάσταση δεν υπάρχει πια.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "Υπάρχουν πάρα πολλά σε αναμονή στις Λήψεις. Περιμένετε να ολοκληρωθούν μερικά.",
+    "Wait until the builds in Downloads are imported.": "Περιμένετε να ολοκληρωθεί η εισαγωγή των Modpack από τις «Λήψεις»."
   }
 }

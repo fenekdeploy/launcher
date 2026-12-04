@@ -22,6 +22,7 @@ import { around } from '../downloads/operationText';
 import { rememberChat, rememberedChat } from './chatMemory';
 import { isoTime, messageTime } from './chatTime';
 import { Confirm } from '../../components/Confirm';
+import { applyEdit } from './edits';
 import { EmojiPicker } from './EmojiPicker';
 import { EmoteGlyph } from './EmoteGlyph';
 import { applyReaction, isEmoteId, isJumboEmoji } from './emotes';
@@ -205,20 +206,7 @@ export function ChatView({
     // The author edited a message within the 15-minute window.
     const stopEdited = onFriendsEdited((edited) => {
       if (!live || edited.room !== room.id) return;
-      setMessages((current) =>
-        current.map((m) =>
-          m.id === edited.message
-            ? {
-                ...m,
-                body: edited.body,
-                editedAt: edited.editedAt,
-                ...(edited.deviceCode !== undefined ? { deviceCode: edited.deviceCode } : {}),
-              }
-            : m.replyTo === edited.message && m.reply != null
-              ? { ...m, reply: { ...m.reply, body: edited.body } }
-              : m,
-        ),
-      );
+      setMessages((current) => applyEdit(current, edited));
     });
     // The friends service saw its sender spread one site to many rooms.
     const stopSuspect = onFriendsSuspect((suspect) => {

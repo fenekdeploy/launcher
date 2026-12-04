@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.19.1'
+    id 'net.fabricmc.fabric-loom' version '1.19.7'
 }
 
 // The Java agent for Minecraft 26.3 with no mod loader: `-javaagent:` on the game's

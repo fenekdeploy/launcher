@@ -21,9 +21,9 @@ pub mod harness;
 #[cfg(feature = "fulltest")]
 pub mod fulltest;
 
-use std::sync::Mutex;
-use std::sync::PoisonError;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Condvar, Mutex, PoisonError};
+use std::time::Duration;
 
 use tauri::{AppHandle, Manager, Runtime, WebviewUrl, WebviewWindowBuilder};
 
@@ -177,6 +177,15 @@ impl RunHandles {
         // Waited for without the lock: Stop stays free meanwhile.
         closing?.answer()
     }
+
+    /// Root PID of `run_id` while its handle is active.
+    pub fn pid(&self, run_id: &str) -> Option<u32> {
+        let active = self.active.lock().unwrap_or_else(PoisonError::into_inner);
+        match active.as_ref() {
+            Some((id, supervised)) if id == run_id => Some(supervised.pid()),
+            _ => None,
+        }
+    }
 }
 
 /// Where a window's place is kept: in the data folder, when there is one.
@@ -232,6 +241,24 @@ fn monitors<R: Runtime>(app: &AppHandle<R>) -> Vec<(f64, f64, f64, f64)> {
         .collect()
 }
 
+/// Outcome of waiting for a running game's window signal.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WindowWaitStatus {
+    /// The game reported its window is opening.
+    Opened,
+    /// The run ended or was superseded by a newer run.
+    Ended,
+    /// Neither happened before the wait interval elapsed.
+    Timeout,
+}
+
+#[derive(Debug)]
+struct WindowWaitEntry {
+    run_id: String,
+    opened: bool,
+    ended: bool,
+}
+
 /// Tracks UI presence and the explicit quit intent.
 #[derive(Debug, Default)]
 pub struct LifecycleController {
@@ -241,6 +268,9 @@ pub struct LifecycleController {
     /// Identifier of the run whose start may unload the window. Cleared when the run
     /// ends so a delayed unload can never act after restoration.
     unload_owner: Mutex<Option<String>>,
+    /// Signals when the active game opens its window or exits, waking window-hide
+    /// waiters without polling files on disk.
+    window_wait: (Mutex<Option<WindowWaitEntry>>, Condvar),
     window_operations: AtomicU64,
     /// Where the console window stands now, kept when it closes.
     console_place: Mutex<Option<window_place::Place>>,
@@ -272,16 +302,138 @@ impl LifecycleController {
         self.unsaved.load(Ordering::SeqCst)
     }
 
+    /// Prepares the window-wait slot for `run_id`, preserving any early open/exit
+    /// signal that arrived before `run_started`.
+    pub fn begin_window_wait(&self, run_id: &str) {
+        let mut entry = self
+            .window_wait
+            .0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        if entry.as_ref().is_none_or(|e| e.run_id != run_id) {
+            *entry = Some(WindowWaitEntry {
+                run_id: run_id.to_owned(),
+                opened: false,
+                ended: false,
+            });
+            self.window_wait.1.notify_all();
+        }
+    }
+
     /// Marks `run_id` as allowed to unload the window once it survives startup.
     pub fn arm_unload(&self, run_id: &str) {
         *self
             .unload_owner
             .lock()
             .unwrap_or_else(PoisonError::into_inner) = Some(run_id.into());
+        self.begin_window_wait(run_id);
+    }
+
+    /// Records that `run_id` opened its graphical window and wakes any waiter.
+    pub fn notify_window_opened(&self, run_id: &str) {
+        let mut entry = self
+            .window_wait
+            .0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        match entry.as_mut() {
+            Some(existing) if existing.run_id == run_id => existing.opened = true,
+            _ => {
+                *entry = Some(WindowWaitEntry {
+                    run_id: run_id.to_owned(),
+                    opened: true,
+                    ended: false,
+                });
+            }
+        }
+        self.window_wait.1.notify_all();
+    }
+
+    /// Waits up to `timeout` for `run_id` to either open its window or exit.
+    pub fn wait_window_event(&self, run_id: &str, timeout: Duration) -> WindowWaitStatus {
+        let classify = |entry: &Option<WindowWaitEntry>| match entry.as_ref() {
+            Some(e) if e.run_id == run_id && e.ended => WindowWaitStatus::Ended,
+            Some(e) if e.run_id == run_id && e.opened => WindowWaitStatus::Opened,
+            Some(e) if e.run_id == run_id => WindowWaitStatus::Timeout,
+            _ => WindowWaitStatus::Ended,
+        };
+        let guard = self
+            .window_wait
+            .0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        let status = classify(&guard);
+        if status != WindowWaitStatus::Timeout || timeout.is_zero() {
+            return status;
+        }
+        let (guard, _) = self
+            .window_wait
+            .1
+            .wait_timeout(guard, timeout)
+            .unwrap_or_else(PoisonError::into_inner);
+        classify(&guard)
+    }
+
+    /// Waits `duration` unless `run_id` exits or is superseded earlier.
+    /// Returns `true` if `run_id` is still active when the duration finishes.
+    pub fn wait_while_active(&self, run_id: &str, duration: Duration) -> bool {
+        if duration.is_zero() {
+            let guard = self
+                .window_wait
+                .0
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            return guard
+                .as_ref()
+                .is_some_and(|e| e.run_id == run_id && !e.ended);
+        }
+        let deadline = std::time::Instant::now() + duration;
+        let mut guard = self
+            .window_wait
+            .0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        loop {
+            if !guard
+                .as_ref()
+                .is_some_and(|e| e.run_id == run_id && !e.ended)
+            {
+                return false;
+            }
+            let remaining = deadline.saturating_duration_since(std::time::Instant::now());
+            if remaining.is_zero() {
+                return true;
+            }
+            let (next, _) = self
+                .window_wait
+                .1
+                .wait_timeout(guard, remaining)
+                .unwrap_or_else(PoisonError::into_inner);
+            guard = next;
+        }
     }
 
     /// Invalidates any pending unload for `run_id`. Returns true if it was armed.
     pub fn disarm_unload(&self, run_id: &str) -> bool {
+        {
+            let mut entry = self
+                .window_wait
+                .0
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            match entry.as_mut() {
+                Some(existing) if existing.run_id == run_id => existing.ended = true,
+                None => {
+                    *entry = Some(WindowWaitEntry {
+                        run_id: run_id.to_owned(),
+                        opened: false,
+                        ended: true,
+                    });
+                }
+                Some(_) => {}
+            }
+            self.window_wait.1.notify_all();
+        }
         let mut owner = self
             .unload_owner
             .lock()
@@ -714,5 +866,37 @@ mod tests {
         assert!(!controller.quit_intended());
         controller.set_quit_intent();
         assert!(controller.quit_intended());
+    }
+
+    #[test]
+    fn window_wait_preserves_early_open_and_wakes_on_open_or_exit() {
+        let controller = LifecycleController::new();
+        // Open signal arriving before arm_unload is preserved.
+        controller.notify_window_opened("run-1");
+        controller.arm_unload("run-1");
+        assert_eq!(
+            controller.wait_window_event("run-1", Duration::from_millis(5)),
+            WindowWaitStatus::Opened
+        );
+        // Exit wakes wait_window_event and wait_while_active immediately.
+        controller.arm_unload("run-2");
+        assert_eq!(
+            controller.wait_window_event("run-2", Duration::from_millis(1)),
+            WindowWaitStatus::Timeout
+        );
+        controller.disarm_unload("run-2");
+        assert_eq!(
+            controller.wait_window_event("run-2", Duration::from_secs(5)),
+            WindowWaitStatus::Ended
+        );
+        assert!(!controller.wait_while_active("run-2", Duration::from_secs(5)));
+        // A newer run supersedes an older waiter.
+        controller.arm_unload("run-3");
+        controller.arm_unload("run-4");
+        assert_eq!(
+            controller.wait_window_event("run-3", Duration::from_secs(5)),
+            WindowWaitStatus::Ended
+        );
+        assert!(controller.wait_while_active("run-4", Duration::from_millis(5)));
     }
 }

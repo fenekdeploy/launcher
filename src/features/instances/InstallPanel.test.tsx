@@ -294,4 +294,30 @@ describe('InstallPanel', () => {
     );
     expect(screen.getByText('Waiting for an internet connection')).toBeVisible();
   });
+
+  it('does not show Mojang/Adoptium or loader source download notes for not_installed', () => {
+    backend();
+    const { rerender } = render(
+      <InstallPanel
+        instance={instanceFixture({ health: 'not_installed', loader: null })}
+        activeOperation={null}
+        progress={null}
+        recentOperations={[]}
+      />,
+    );
+    expect(screen.queryByText(/Mojang and Adoptium/i)).toBeNull();
+    rerender(
+      <InstallPanel
+        instance={instanceFixture({
+          health: 'not_installed',
+          loader: { kind: 'neoforge', version: '21.1.77' },
+        })}
+        activeOperation={null}
+        progress={null}
+        recentOperations={[]}
+      />,
+    );
+    expect(screen.queryByText(/Mojang and Adoptium/i)).toBeNull();
+    expect(screen.queryByText(/own servers/i)).toBeNull();
+  });
 });

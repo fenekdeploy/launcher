@@ -245,6 +245,23 @@ impl Closing {
     }
 }
 
+/// Windows `CreateProcess` flag that prevents allocating a visible console window
+/// (`conhost.exe` / Windows Terminal) for console-subsystem executables such as
+/// `java.exe`, `cmd.exe`, or `taskkill.exe`.
+pub const WINDOWS_NO_WINDOW: u32 = 0x0800_0000;
+
+/// Configures `command` so it never opens a visible console window on Windows.
+/// No-op on other platforms.
+pub fn no_window(command: &mut Command) {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt as _;
+        command.creation_flags(WINDOWS_NO_WINDOW);
+    }
+    #[cfg(not(windows))]
+    let _ = command;
+}
+
 /// Spawns `command` with piped output and supervises it on background threads.
 /// `on_process_exit` runs as soon as the process has exited, before the output
 /// drain; `on_exit` runs exactly once afterwards with the final outcome. Both run
@@ -255,8 +272,16 @@ pub fn spawn(
     on_process_exit: impl FnOnce() + Send + 'static,
     on_exit: impl FnOnce(ChildOutcome) + Send + 'static,
 ) -> std::io::Result<Supervised> {
-    spawn_inner(command, false, Tree::Alone, sink, on_process_exit, on_exit)
-        .map(|(supervised, _)| supervised)
+    spawn_inner(
+        command,
+        false,
+        Tree::Alone,
+        0,
+        sink,
+        on_process_exit,
+        on_exit,
+    )
+    .map(|(supervised, _)| supervised)
 }
 
 /// What else ends with a child.
@@ -270,9 +295,8 @@ pub enum Tree {
     /// Everything the child started ends with it, on a kill and when it exits by
     /// itself (LabyMod): a process group on Unix, a job on Windows. The
     /// child starts in the job, so nothing it starts can slip out before the job
-    /// holds it; `windows_flags` are its process creation flags there (the
-    /// command's own are replaced), unused elsewhere.
-    EndsWithChild { windows_flags: u32 },
+    /// holds it.
+    EndsWithChild,
 }
 
 /// [`spawn`] for a child that started its own process group (a command or a
@@ -284,8 +308,16 @@ pub fn spawn_grouped(
     on_process_exit: impl FnOnce() + Send + 'static,
     on_exit: impl FnOnce(ChildOutcome) + Send + 'static,
 ) -> std::io::Result<Supervised> {
-    spawn_inner(command, false, Tree::Group, sink, on_process_exit, on_exit)
-        .map(|(supervised, _)| supervised)
+    spawn_inner(
+        command,
+        false,
+        Tree::Group,
+        0,
+        sink,
+        on_process_exit,
+        on_exit,
+    )
+    .map(|(supervised, _)| supervised)
 }
 
 /// [`spawn`] with a piped stdin, for a child that takes console commands (a
@@ -296,18 +328,28 @@ pub fn spawn_with_stdin(
     on_process_exit: impl FnOnce() + Send + 'static,
     on_exit: impl FnOnce(ChildOutcome) + Send + 'static,
 ) -> std::io::Result<(Supervised, ChildStdin)> {
-    spawn_with_stdin_in(command, Tree::Alone, sink, on_process_exit, on_exit)
+    spawn_with_stdin_in(command, Tree::Alone, 0, sink, on_process_exit, on_exit)
 }
 
-/// [`spawn_with_stdin`], with what ends with the child.
+/// [`spawn_with_stdin`], with what ends with the child and extra Windows
+/// `CreateProcess` creation flags (always combined with [`WINDOWS_NO_WINDOW`]).
 pub fn spawn_with_stdin_in(
     command: Command,
     tree: Tree,
+    windows_flags: u32,
     sink: LineSink,
     on_process_exit: impl FnOnce() + Send + 'static,
     on_exit: impl FnOnce(ChildOutcome) + Send + 'static,
 ) -> std::io::Result<(Supervised, ChildStdin)> {
-    let (supervised, stdin) = spawn_inner(command, true, tree, sink, on_process_exit, on_exit)?;
+    let (supervised, stdin) = spawn_inner(
+        command,
+        true,
+        tree,
+        windows_flags,
+        sink,
+        on_process_exit,
+        on_exit,
+    )?;
     let stdin = stdin.ok_or_else(|| std::io::Error::other("stdin was not piped"))?;
     Ok((supervised, stdin))
 }
@@ -316,6 +358,7 @@ fn spawn_inner(
     mut command: Command,
     piped_stdin: bool,
     tree: Tree,
+    windows_flags: u32,
     sink: LineSink,
     on_process_exit: impl FnOnce() + Send + 'static,
     on_exit: impl FnOnce(ChildOutcome) + Send + 'static,
@@ -329,19 +372,31 @@ fn spawn_inner(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     #[cfg(unix)]
-    if matches!(tree, Tree::EndsWithChild { .. }) {
+    if tree == Tree::EndsWithChild {
         use std::os::unix::process::CommandExt;
         command.process_group(0);
     }
+    #[cfg(not(windows))]
+    let _ = windows_flags;
     let started = Instant::now();
+    // Supervised children always have piped stdio and never want a visible console
+    // window on Windows; enforcing `WINDOWS_NO_WINDOW` here guarantees wrappers or
+    // priority changes cannot accidentally clear it.
     // The job holds the child from its start, and what it starts; closing it ends them.
     #[cfg(windows)]
-    let (mut child, mut job) = match tree {
-        Tree::EndsWithChild { windows_flags } => {
-            let (child, job) = process_tree::Job::start(&mut command, windows_flags)?;
-            (child, Some(job))
+    let (mut child, mut job) = {
+        let flags = WINDOWS_NO_WINDOW | windows_flags;
+        match tree {
+            Tree::EndsWithChild => {
+                let (child, job) = process_tree::Job::start(&mut command, flags)?;
+                (child, Some(job))
+            }
+            Tree::Alone | Tree::Group => {
+                use std::os::windows::process::CommandExt as _;
+                command.creation_flags(flags);
+                (spawn_when_free(&mut command)?, None)
+            }
         }
-        _ => (spawn_when_free(&mut command)?, None),
     };
     #[cfg(not(windows))]
     let mut child = spawn_when_free(&mut command)?;
@@ -447,7 +502,7 @@ fn wait_or_kill(
     #[cfg(windows)] job: &mut Option<process_tree::Job>,
 ) -> Result<ExitStatus, String> {
     loop {
-        if matches!(tree, Tree::EndsWithChild { .. }) {
+        if tree == Tree::EndsWithChild {
             match exited_unreaped(child) {
                 Ok(true) => {
                     // The child is not yet reaped, so its id still names its group.
@@ -538,7 +593,6 @@ fn kill_group(pid: u32) {
 #[cfg(windows)]
 fn kill_group(pid: u32) {
     use std::os::windows::process::CommandExt;
-    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     let Some(root) = std::env::var_os("SystemRoot") else {
         return;
     };
@@ -547,7 +601,7 @@ fn kill_group(pid: u32) {
         .join("taskkill.exe");
     let _ = Command::new(program)
         .args(["/T", "/F", "/PID", &pid.to_string()])
-        .creation_flags(CREATE_NO_WINDOW)
+        .creation_flags(WINDOWS_NO_WINDOW)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -867,6 +921,7 @@ mod tests {
         let (supervised, _stdin) = spawn_with_stdin_in(
             command,
             tree,
+            0,
             Box::new(|_| {}),
             || {},
             move |outcome| {
@@ -893,11 +948,47 @@ mod tests {
     fn what_a_labymod_game_started_ends_with_it() {
         for crash in [false, true] {
             assert!(
-                !left_behind_outlives(Tree::EndsWithChild { windows_flags: 0 }, crash),
+                !left_behind_outlives(Tree::EndsWithChild, crash),
                 "a process the game started outlived the game (crash: {crash})"
             );
             // The same shell alone leaves it running: the check above means something.
             assert!(left_behind_outlives(Tree::Alone, crash), "crash: {crash}");
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn supervised_console_child_has_no_visible_window() {
+        use std::os::windows::process::CommandExt as _;
+        for tree in [Tree::Alone, Tree::Group, Tree::EndsWithChild] {
+            let mut command = Command::new("cmd.exe");
+            // Even if a caller explicitly cleared creation_flags, spawn_inner enforces
+            // WINDOWS_NO_WINDOW across all Tree modes.
+            command.creation_flags(0);
+            command.args(["/D", "/C", "echo ready & ping -n 3 127.0.0.1 >NUL"]);
+            let (line_tx, line_rx) = mpsc::channel();
+            let (exit_tx, exit_rx) = mpsc::channel();
+            let (supervised, _stdin) = spawn_with_stdin_in(
+                command,
+                tree,
+                0,
+                Box::new(move |line| {
+                    let _ = line_tx.send(line.text);
+                }),
+                || {},
+                move |outcome| {
+                    let _ = exit_tx.send(outcome);
+                },
+            )
+            .unwrap();
+            let first = line_rx.recv_timeout(Duration::from_secs(10)).unwrap();
+            assert_eq!(first.trim(), "ready");
+            assert!(
+                !crate::lifecycle::close::has_visible_window_in_tree(supervised.pid()),
+                "console child opened a visible window under {tree:?}"
+            );
+            let outcome = exit_rx.recv_timeout(Duration::from_secs(15)).unwrap();
+            assert!(outcome.status.unwrap().success());
         }
     }
 }

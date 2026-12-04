@@ -6,6 +6,7 @@ import { loadLanguage, setLanguage } from '../../lib/strings';
 import { snapshotFixture } from '../../test/fixtures';
 import { notesFor } from './notes';
 import { UpdateBadge } from './UpdateBadge';
+import { UpdateReadyBar } from './UpdateReadyBar';
 import { UpdateSettings } from './UpdateSettings';
 import { WhatsNew } from './WhatsNew';
 
@@ -123,7 +124,8 @@ describe('launcher updates', () => {
       <UpdateBadge update={view({ phase: 'available', mandatory: true })} />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Version 0.2.0 is available' }));
-    expect(screen.getByText('This update is required.')).toBeVisible();
+    expect(screen.getByRole('dialog', { name: 'Required update 0.2.0' })).toBeVisible();
+    expect(screen.queryByText('This update is required.')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Download' }));
     await waitFor(() => {
       expect(seen.some((c) => c.cmd === 'download_update')).toBe(true);
@@ -270,5 +272,93 @@ describe('launcher updates', () => {
     expect(
       screen.getByText('This version of the launcher doesn’t check for updates.'),
     ).toBeVisible();
+  });
+
+  it('auto-opens a mandatory update dialog on desktop unless a game is running', () => {
+    calls();
+    const { rerender } = render(
+      <UpdateBadge update={view({ phase: 'available', mandatory: true })} inGame />,
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
+    rerender(<UpdateBadge update={view({ phase: 'available', mandatory: true })} inGame={false} />);
+    expect(screen.getByRole('dialog', { name: 'Required update 0.2.0' })).toBeVisible();
+    expect(screen.queryByText('This update is required.')).toBeNull();
+  });
+
+  it('shows a dismissible desktop UpdateReadyBar with one-click Restart', async () => {
+    const seen = calls();
+    render(<UpdateReadyBar update={view({ phase: 'ready', downloaded: 10, total: 10 })} />);
+    expect(screen.getByText('Launcher 0.2.0 is ready')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Restart now' }));
+    await waitFor(() => {
+      expect(seen.some((c) => c.cmd === 'restart_to_update')).toBe(true);
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Later' }));
+    expect(screen.queryByText('Launcher 0.2.0 is ready')).toBeNull();
+  });
+
+  it('offers Move to Applications inside UpdateDialog when macOS app is misplaced', async () => {
+    const seen: { cmd: string; args: unknown }[] = [];
+    mockIPC((cmd, args) => {
+      seen.push({ cmd, args });
+      if (cmd === 'move_to_applications') return 'opening';
+      return null;
+    });
+    render(<UpdateBadge update={view({ phase: 'available', misplaced: 'diskImage' })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Version 0.2.0 is available' }));
+    expect(
+      screen.getByText('Move the launcher to Applications so it can update itself.'),
+    ).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Download' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Move to Applications' }));
+    await waitFor(() => {
+      expect(seen.some((c) => c.cmd === 'move_to_applications')).toBe(true);
+    });
+  });
+
+  it('shows copyable terminal commands for .deb, .rpm, and Flatpak notice updates', () => {
+    calls();
+    const { unmount } = render(
+      <UpdateBadge
+        update={view({
+          phase: 'notice',
+          installKind: 'deb',
+          downloadUrl: 'https://upd.lapi.sh/releases/0.2.0/x.deb',
+        })}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Version 0.2.0 is available' }));
+    expect(
+      screen.getByText('sudo apt update && sudo apt install --only-upgrade fenek-launcher'),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Download package manually' })).toBeVisible();
+    unmount();
+
+    const rpm = render(
+      <UpdateBadge
+        update={view({
+          phase: 'notice',
+          installKind: 'rpm',
+          downloadUrl: 'https://upd.lapi.sh/releases/0.2.0/x.rpm',
+        })}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Version 0.2.0 is available' }));
+    expect(screen.getByText('sudo dnf upgrade --refresh fenek-launcher')).toBeVisible();
+    rpm.unmount();
+
+    render(
+      <UpdateBadge
+        update={view({
+          phase: 'notice',
+          installKind: 'flatpak',
+          mandatory: true,
+          downloadUrl: null,
+        })}
+      />,
+    );
+    // Mandatory Flatpak notice auto-opens immediately.
+    expect(screen.getByText('flatpak update to.fenek.launcher')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Download package manually' })).toBeNull();
   });
 });

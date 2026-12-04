@@ -2185,7 +2185,11 @@
         "preparing_loader": "მოდების ჩამტვირთავის დაყენება",
         "finalizing": "დასრულება",
         "cancel_requested": "გაუქმება",
-        "awaiting_approval": "შენი ნებართვის მოლოდინში"
+        "awaiting_approval": "შენი ნებართვის მოლოდინში",
+        "preparing_pack": "მოდპაკის მომზადება",
+        "backing_up": "თამაშის ასლის სარეზერვო ასლის შექმნა",
+        "downloading_mods": "მოდპაკის ჩამოტვირთვა",
+        "unpacking_pack": "მოდპაკის ამოარქივება"
       },
       "progressLabel": "ჩამოტვირთვის პროგრესი",
       "bytes": "{total}-დან {done}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "ამ ტელეფონზე თამაშის ბიბლიოთეკების ლიცენზიები",
       "gameVersions": "ვერსიები და საწყისი კოდი",
       "versionLine": "ვერსია {version}, {profile, select, debug {გამართვის ვერსია} other {რელიზის ვერსია}}",
-      "discord": "ჩვენი Discord"
+      "discord": "ჩვენი Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "შეგიძლია თამაში დააყენო, აღადგინო და გაუშვა. Microsoft-ის ანგარიშის გარეშე Minecraft-ის დემოვერსია გაეშვება, მაშინაც კი, თუ ლაუნჩერის ანგარიშით ხარ შესული."
@@ -4668,8 +4673,6 @@
         "next": "შემდეგი",
         "cancel": "გაუქმება",
         "planning": "მოწმდება, რა არის საჭირო…",
-        "done": "{count, plural, one {# ფაილი ადგილზეა} other {# ფაილი ადგილზეა}}. თამაშის შემდეგ გაშვებაზე ამოქმედდება.",
-        "close": "დახურვა",
         "misfit": {
           "no_loader": "თამაშის ამ ასლში მოდების ჩამტვირთავი არ არის.",
           "wrong_loader": "ეს ვერსია მოდების სხვა ჩამტვირთავისთვისაა შექმნილი.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "ზოგი ფაილი ჯერ თავისი წყაროდან ჩამოიტვირთება. ამას შეიძლება რამდენიმე წუთი დასჭირდეს.",
         "nothingToDo": "ყველაფერი უკვე ადგილზეა.",
         "fetching": "კატალოგი წყაროდან ტვირთავს {count, plural, one {# ფაილს} other {# ფაილს}}…",
-        "downloading": "ჩამოტვირთვა: {files} / {total} ფაილი",
-        "starting": "იწყება…",
-        "progress": "ჩამოტვირთვის მიმდინარეობა",
-        "stop": "შეჩერება",
         "install": "დაყენება",
         "turnOn": "მასთან ერთად ჩაირთვება: {names}",
         "held": "{title}: კატალოგი ამ ფაილს მავნე კოდზე ამოწმებს, ამიტომ მისი დაყენება ჯერ არ შეიძლება.",
@@ -4736,10 +4735,6 @@
         "title": "რუკის {title} დამატება — {name}",
         "becomes": "რუკა დაემატება ახალ სამყაროდ — „{world}“ ({size}). შენი სხვა სამყაროები უცვლელი დარჩება.",
         "fetchingHint": "ჯერ კატალოგი რუკას მისი წყაროდან ჩამოტვირთავს. ამას შეიძლება რამდენიმე წუთი დასჭირდეს.",
-        "fetching": "კატალოგი რუკას მისი წყაროდან ტვირთავს…",
-        "downloading": "რუკა იტვირთება…",
-        "unpacking": "სამყარო ემატება…",
-        "done": "რუკა დაემატა სამყაროდ — „{world}“. მას „ერთმოთამაშიან თამაშში“ იპოვი.",
         "install": "რუკის დამატება"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{on} / {total}",
           "done": "მზადაა"
         },
-        "pinnedKept": "{count, plural, one {# მიმაგრებული ფაილი არ შეცვლილა} other {# მიმაგრებული ფაილი არ შეცვლილა}}."
+        "pinnedKept": "{count, plural, one {# მიმაგრებული ფაილი არ შეცვლილა} other {# მიმაგრებული ფაილი არ შეცვლილა}}.",
+        "queueInBackground": "ფონურად დაყენება"
       },
       "requests": {
         "hint": "რის დამატება მოითხოვეთ კატალოგში და რა ეტაპზეა თითოეული მოთხოვნა.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "ამ წყაროდან დაინსტალირების დაშვება",
         "allowBody": "Android ამ ნებართვას მხოლოდ ერთხელ ითხოვს. ჩართეთ გადამრთველი და უკან დაბრუნდით. განახლება თავისით გაგრძელდება.",
         "openSettings": "პარამეტრების გახსნა"
-      }
+      },
+      "installingNow": "განახლება ინსტალირდება…",
+      "readyBarTitle": "ლაუნჩერი {version} მზადაა დასაინსტალირებლად",
+      "readyBarMandatory": "აუცილებელი განახლება {version}",
+      "readyBarDetails": "ვრცლად",
+      "readyBarLater": "მოგვიანებით",
+      "misplacedNotice": "გადაიტანეთ ლაუნჩერი „პროგრამებში“, რომ ავტომატურად განახლდეს.",
+      "moveToApplications": "„პროგრამებში“ გადატანა",
+      "noticeApt": "ეს ასლი დაინსტალირებულია .deb პაკეტიდან, რომელსაც ჩვენი APT-რეპოზიტორია მოჰყვება. განაახლეთ ტერმინალიდან:",
+      "noticeDnf": "ეს ასლი დაინსტალირებულია .rpm პაკეტიდან, რომელსაც ჩვენი DNF-რეპოზიტორია მოჰყვება. განაახლეთ ტერმინალიდან:",
+      "noticeFlatpak": "ეს ასლი დაინსტალირებულია Flatpak-ით. განაახლეთ აპლიკაციების ცენტრიდან ან ტერმინალიდან:",
+      "noticeExternal": "ამ ასლს სისტემის პაკეტების მენეჯერი აახლებს. მისი მეშვეობით განაახლეთ ლაუნჩერი ვერსიამდე {version}.",
+      "commandLabel": "ტერმინალის ბრძანება ლაუნჩერის გასაახლებლად",
+      "copy": "კოპირება",
+      "copied": "კოპირებულია",
+      "downloadManually": "პაკეტის ხელით ჩამოტვირთვა"
     },
     "downloads": {
       "title": "ჩამოტვირთვები",
@@ -7090,7 +7101,7 @@
       "addToQueue": "რიგში დამატება",
       "waitingForNetwork": "ელოდება ინტერნეტთან კავშირს",
       "close": "დახურვა",
-      "state": "{kind, select, repair {აღდგენა} other {დაყენება}}: {phase, select, resolving {ვერსიის მონაცემების წაკითხვა} checking_files {ფაილების შემოწმება} downloading {ჩამოტვირთვა} extracting_runtime {Java-ს მომზადება} preparing_loader {მოდების ჩამტვირთავის დაყენება} finalizing {დასრულება} cancel_requested {გაუქმება} awaiting_approval {ელოდება შენს ნებართვას} other {მიმდინარეობს}}",
+      "state": "{kind, select, repair {აღდგენა} other {დაყენება}}: {phase, select, resolving {ვერსიის მონაცემების წაკითხვა} preparing_pack {მოდპაკის მომზადება} backing_up {თამაშის ასლის სარეზერვო ასლის შექმნა} downloading_mods {მოდპაკის ჩამოტვირთვა} unpacking_pack {მოდპაკის ამოარქივება} checking_files {ფაილების შემოწმება} downloading {ჩამოტვირთვა} extracting_runtime {Java-ს მომზადება} preparing_loader {მოდების ჩამტვირთავის დაყენება} finalizing {დასრულება} cancel_requested {გაუქმება} awaiting_approval {ელოდება შენს ნებართვას} other {მიმდინარეობს}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} / {total}, {rate}/წმ.",
       "transferNoSpeed": "{done} / {total}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "ლიმიტირებული კავშირი: ამ თვეში ჩამოიტვირთა {used}.",
       "quiet": "თამაშისას უფრო ნელა",
       "faster": "უფრო სწრაფად",
-      "fasterTitle": "სრული სიჩქარით ჩამოტვირთვა მიმდინარე ჩამოტვირთვების დასრულებამდე"
+      "fasterTitle": "სრული სიჩქარით ჩამოტვირთვა მიმდინარე ჩამოტვირთვების დასრულებამდე",
+      "preparingPack": "მომზადება კატალოგში",
+      "preparingPackCount": "მომზადება კატალოგში: {kept} / {total}",
+      "retryWithoutCopy": "გამეორება ასლის გარეშე",
+      "content": {
+        "what": "{kind, select, mods {„{title}“ ემატება} world {ემატება რუკა „{title}“} update_all {ახლდება {total, plural, one {# ფაილი} other {# ფაილი}}} mood_add {ემატება ჯგუფი „{title}“} fav_install {რჩეულებიდან ყენდება {total, plural, one {# პროექტი} other {# პროექტი}}} other {ახლდება განწყობის მოდები}}",
+        "phase": "{phase, select, fetching {კატალოგი ფაილებს იღებს} downloading {ჩამოტვირთვა} unpacking {ამოარქივება} other {დაწყება}}",
+        "steps": "მზადაა {done, number} / {total, number}",
+        "stepsFailed": "მზადაა {done, number} / {total, number}, ვერ განახლდა: {failed, number}",
+        "done": "{kind, select, mods {„{title}“ დაემატა.} world {რუკა დაემატა სამყაროდ „{world}“.} update_all {განახლდა {updated, number} / {total, number}.} mood_add {ჯგუფი „{title}“ დაემატა.} other {განწყობის მოდები განახლებულია.}}",
+        "favSkipped": "{count, plural, one {# პროექტის დაყენება ვერ მოხერხდა.} other {# პროექტის დაყენება ვერ მოხერხდა.}}",
+        "removeNamed": "„{name}“ ჩამოტვირთვებიდან ამოღება",
+        "waiting": "{what}. დაიწყება მიმდინარე მოქმედების დასრულების შემდეგ."
+      }
     },
     "friends": {
       "open": "მეგობრები და ჩატები",
@@ -7477,6 +7501,19 @@
         "save": "შენახვა",
         "delete": "წაშლა",
         "confirmDelete": "წაიშალოს ეს შეტყობინება ყველასთვის?"
+      },
+      "presence": {
+        "statusMenu": "სტატუსი",
+        "online": "ონლაინ",
+        "onlineHint": "მეგობრები ხედავენ, რომ ონლაინ ხართ",
+        "dnd": "არ შემაწუხოთ",
+        "dndHint": "ხმების, შეტყობინებებისა და ზარების გარეშე",
+        "invisible": "უხილავი",
+        "invisibleHint": "მეგობრებისთვის ოფლაინ გამოჩნდებით",
+        "onServer": "სერვერზე {server}",
+        "shareServer": "მეგობრებს ვაჩვენო სერვერი, რომელზეც ვთამაშობ",
+        "shareServerHint": "მეგობრები საჯარო სერვერს ერთი დაწკაპუნებით შემოუერთდებიან.",
+        "joinServer": "შეუერთდით {server}-ს"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "მეგობრებთან კავშირი აქტიურია",
         "channelName": "ფონური მუშაობა",
         "worldClosedIdle": "სამყარო «{name}» დაიხურა: 30 წუთის განმავლობაში შიგ არავინ იყო. სამყარო შენახულია.",
-        "whyAwake": "მეგობრები ამ კომპიუტერზე გახსნილ სამყაროში თამაშობენ"
+        "whyAwake": "მეგობრები ამ კომპიუტერზე გახსნილ სამყაროში თამაშობენ",
+        "updateReady": "გადატვირთვა და {version}-მდე განახლება",
+        "updateAvailable": "ხელმისაწვდომია განახლება {version}"
       },
       "friends": {
         "calling": "გირეკავთ",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "აღარ მაჩვენო"
+    },
+    "rosetta": {
+      "title": "გასაშვებად დააყენეთ Rosetta 2",
+      "lead": "Minecraft-ის ძველი ვერსიები Mac-ზე Intel-ის ბიბლიოთეკებს იყენებს. ერთხელ დააყენეთ Apple-ის Rosetta 2, რომ ისინი Apple Silicon-ზეც გაეშვას.",
+      "leadVersion": "Minecraft {version} Mac-ზე Intel-ის ბიბლიოთეკებს იყენებს. ერთხელ დააყენეთ Apple-ის Rosetta 2, რომ ეს ვერსია Apple Silicon-ზეც გაეშვას.",
+      "stepOpen": "თქვენს Mac-ზე გახსენით ტერმინალი.",
+      "stepRun": "ჩასვით და გაუშვით ეს ბრძანება, შემდეგ კი დაადასტურეთ დაყენება:",
+      "stepRetry": "დაბრუნდით აქ და დააჭირეთ „ხელახლა ცდას“. Rosetta 2-ის დაყენება მხოლოდ ერთხელაა საჭირო.",
+      "commandLabel": "ტერმინალის ბრძანება Rosetta 2-ის დასაყენებლად",
+      "copy": "კოპირება",
+      "copied": "დაკოპირებულია",
+      "copyFailed": "ბრძანება ვერ დაკოპირდა — მონიშნეთ და ხელით დააკოპირეთ.",
+      "openTerminal": "ტერმინალის გახსნა",
+      "tryAgain": "ხელახლა ცდა",
+      "close": "დახურვა",
+      "howToInstall": "როგორ დავაყენოთ Rosetta 2"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Minecraft-ის ამ ვერსიისთვის განწყობის მიხედვით თამაშის ასლები არ არის. აირჩიეთ სხვა ვერსია.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Minecraft-ის ამ ვერსიას აპში ჩაშენებულზე უფრო ახალი Java სჭირდება.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Minecraft-ის ამ ვერსიის აღწერის ფორმატს ლაუნჩერი არ უჭერს მხარს.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Minecraft-ის ამ ვერსიის სისტემური ბიბლიოთეკები მხოლოდ Intel-ზე მომუშავე Mac-ებისთვის არსებობს. Apple silicon-ზე მუშაობს 1.19 და უფრო ახალი ვერსიები.",
     "This RTX Remix release is no longer available. Choose another version.": "RTX Remix-ის ეს რელიზი აღარ არის ხელმისაწვდომი. აირჩიეთ სხვა ვერსია.",
     "This RTX Remix version isn’t available.": "RTX Remix-ის ეს ვერსია ხელმისაწვდომი არ არის.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "ამ ანგარიშს ჯერ არ აქვს Minecraft: Java Edition-ის პროფილი. შექმენით ის minecraft.net-ზე და სცადეთ ხელახლა.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "ეს ჩვეულებრივი საქაღალდე არ არის.",
     "This is not a room.": "ეს ოთახი არ არის.",
     "This is not a server address.": "ეს სერვერის მისამართი არ არის.",
-    "This is not a server from the catalog.": "ეს კატალოგის სერვერი არ არის.",
+    "This is not a server from the catalog.": "ეს სერვერი სერვერების კატალოგში არ არის.",
     "This is not a server pack from the catalog.": "ეს კატალოგის სერვერის მოდპაკი არ არის.",
     "This is not a sound device.": "ეს აუდიომოწყობილობა არ არის.",
     "This isn’t a step in joining a server.": "ეს სერვერზე შესვლის ნაბიჯი არ არის.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "სამყაროს ამ გადაცემის ფორმატი მხარდაჭერილი არ არის.",
     "This file isn’t a Minecraft mod (.jar).": "ეს ფაილი Minecraft-ის მოდი (.jar) არ არის.",
     "Drag in just one folder, zip or .mrpack.": "გადმოიტანეთ მხოლოდ ერთი საქაღალდე, zip ან .mrpack ფაილი.",
-    "Too many files selected.": "არჩეულია მეტისმეტად ბევრი ფაილი."
+    "Too many files selected.": "არჩეულია მეტისმეტად ბევრი ფაილი.",
+    "Opening Terminal": "ტერმინალის გახსნა",
+    "Opening Terminal is only available on macOS.": "ტერმინალის გახსნა მხოლოდ macOS-ზე შეიძლება.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Apple Silicon-ზე Minecraft-ის ამ ვერსიას Rosetta 2 სჭირდება. გახსენით ტერმინალი, გაუშვით ბრძანება: softwareupdate --install-rosetta და ხელახლა სცადეთ.",
+    "Choose a name for the installation.": "შეიყვანეთ თამაშის ასლის სახელი.",
+    "Choose an installation to update.": "აირჩიეთ თამაშის ასლი გასაახლებლად.",
+    "Nothing is waiting to be taken out.": "აქ მოსაშორებელი არაფერია.",
+    "Nothing is waiting to be tried again.": "აქ ხელახლა საცდელი არაფერია.",
+    "Saving the pending setup": "გადადებული დაყენების შენახვა",
+    "The data folder isn’t ready yet.": "მონაცემების საქაღალდე ჯერ მზად არ არის.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "ლაუნჩერი ამ მოდპაკის ფაილების კოპირების დასრულებამდე გადაიტვირთა. ხელახლა გადმოიტანეთ მოდპაკი.",
+    "The update was cancelled.": "განახლება გაუქმდა.",
+    "There is no pending modpack update to retry.": "ხელახლა საცდელად მოდპაკის გადადებული განახლება არ არის.",
+    "There is nothing to update.": "გასაახლებელი არაფერია.",
+    "This content cannot be added.": "ამის დამატება შეუძლებელია.",
+    "This installation no longer exists.": "თამაშის ეს ასლი აღარ არსებობს.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "ჩამოტვირთვების რიგში მეტისმეტად ბევრი რამაა. დაელოდეთ ნაწილის დასრულებას.",
+    "Wait until the builds in Downloads are imported.": "დაელოდეთ „ჩამოტვირთვებიდან“ მოდპაკების გადმოტანას."
   }
 }

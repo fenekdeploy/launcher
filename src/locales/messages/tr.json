@@ -2185,7 +2185,11 @@
         "preparing_loader": "Mod yükleyici kuruluyor",
         "finalizing": "Tamamlanıyor",
         "cancel_requested": "İptal ediliyor",
-        "awaiting_approval": "Onayın bekleniyor"
+        "awaiting_approval": "Onayın bekleniyor",
+        "preparing_pack": "Mod paketi hazırlanıyor",
+        "backing_up": "Kurulum yedekleniyor",
+        "downloading_mods": "Mod paketi indiriliyor",
+        "unpacking_pack": "Mod paketi arşivden çıkarılıyor"
       },
       "progressLabel": "İndirme durumu",
       "bytes": "{done} / {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "Bu telefondaki oyun kütüphanelerinin lisansları",
       "gameVersions": "Sürümler ve kaynak kodları",
       "versionLine": "Sürüm {version}, {profile, select, debug {hata ayıklama derlemesi} other {yayın derlemesi}}",
-      "discord": "Discord sunucumuz"
+      "discord": "Discord sunucumuz",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Oyunu yükleyebilir, onarabilir ve başlatabilirsin. Microsoft hesabı olmadan, Başlatıcı hesabınla oturum açmış olsan bile oyun Minecraft demo sürümü olarak açılır."
@@ -4668,8 +4673,6 @@
         "next": "İleri",
         "cancel": "İptal",
         "planning": "Gerekenler kontrol ediliyor…",
-        "done": "{count, plural, one {# dosya yerinde} other {# dosya yerinde}}. Oyunu bir sonraki başlatışında çalışacak.",
-        "close": "Kapat",
         "misfit": {
           "no_loader": "Bu kurulumda mod yükleyici yok.",
           "wrong_loader": "Bu sürüm başka bir mod yükleyici için yapılmış.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "Bazı dosyalar önce kaynaklarından indirilecek. Bu birkaç dakika sürebilir.",
         "nothingToDo": "Her şey zaten yerinde.",
         "fetching": "Katalog, kaynaktan {count, plural, one {# dosya} other {# dosya}} indiriyor…",
-        "downloading": "İndiriliyor: {files} / {total} dosya",
-        "starting": "Başlatılıyor…",
-        "progress": "İndirme ilerlemesi",
-        "stop": "Durdur",
         "install": "Yükle",
         "turnOn": "Bununla birlikte etkinleşecekler: {names}",
         "held": "{title}: Katalog bu dosyayı zararlı yazılımlara karşı kontrol ediyor. Bu yüzden dosya henüz yüklenemez.",
@@ -4736,10 +4735,6 @@
         "title": "{title} haritasını {name} içine ekle",
         "becomes": "“{world}” adlı yeni bir dünya olarak eklenecek ({size}). Mevcut dünyaların olduğu gibi kalacak.",
         "fetchingHint": "Katalog önce haritayı kaynağından indirecek. Bu işlem birkaç dakika sürebilir.",
-        "fetching": "Katalog haritayı kaynağından indiriyor…",
-        "downloading": "Harita indiriliyor…",
-        "unpacking": "Dünya ekleniyor…",
-        "done": "Harita artık “{world}” adlı bir dünya. Onu Tek Oyunculu bölümünde bulabilirsin.",
         "install": "Harita ekle"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{on} / {total}",
           "done": "Tamam"
         },
-        "pinnedKept": "{count, plural, one {Sabitlenmiş # dosya değiştirilmedi.} other {Sabitlenmiş # dosya değiştirilmedi.}}"
+        "pinnedKept": "{count, plural, one {Sabitlenmiş # dosya değiştirilmedi.} other {Sabitlenmiş # dosya değiştirilmedi.}}",
+        "queueInBackground": "Arka planda yükle"
       },
       "requests": {
         "hint": "Kataloğa eklenmesini istediklerin ve her isteğin ne aşamada olduğu.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "Bu kaynağa izin ver",
         "allowBody": "Android bunu yalnızca bir kez sorar. Anahtarı açıp geri dönün. Güncelleme kendiliğinden devam edecek.",
         "openSettings": "Ayarları aç"
-      }
+      },
+      "installingNow": "Güncelleme yükleniyor…",
+      "readyBarTitle": "Başlatıcı {version} yüklenmeye hazır",
+      "readyBarMandatory": "Zorunlu güncelleme {version}",
+      "readyBarDetails": "Ayrıntılar",
+      "readyBarLater": "Daha sonra",
+      "misplacedNotice": "Başlatıcının kendini güncelleyebilmesi için onu Uygulamalar klasörüne taşıyın.",
+      "moveToApplications": "Uygulamalar’a taşı",
+      "noticeApt": "Bu kopya, APT depomuzu içeren bir .deb paketinden yüklendi. Terminalde şu komutla güncelleyin:",
+      "noticeDnf": "Bu kopya, DNF depomuzu içeren bir .rpm paketinden yüklendi. Terminalde şu komutla güncelleyin:",
+      "noticeFlatpak": "Bu kopya Flatpak ile yüklendi. Uygulama mağazanızdan veya terminalde şu komutla güncelleyin:",
+      "noticeExternal": "Bu kopya, sisteminizin paket yöneticisiyle güncellenir. Başlatıcıyı oradan {version} sürümüne güncelleyin.",
+      "commandLabel": "Başlatıcıyı güncellemek için terminal komutu",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı",
+      "downloadManually": "Paketi elle indir"
     },
     "downloads": {
       "title": "İndirmeler",
@@ -7090,7 +7101,7 @@
       "addToQueue": "Sıraya ekle",
       "waitingForNetwork": "İnternet bağlantısı bekleniyor",
       "close": "Kapat",
-      "state": "{kind, select, repair {Onarım} other {Kurulum}}: {phase, select, resolving {sürüm bilgileri okunuyor} checking_files {dosyalar kontrol ediliyor} downloading {indiriliyor} extracting_runtime {Java hazırlanıyor} preparing_loader {mod yükleyicinin kurulum programı çalışıyor} finalizing {tamamlanıyor} cancel_requested {iptal ediliyor} awaiting_approval {iznin bekleniyor} other {işleniyor}}",
+      "state": "{kind, select, repair {Onarım} other {Kurulum}}: {phase, select, resolving {sürüm bilgileri okunuyor} preparing_pack {mod paketi hazırlanıyor} backing_up {kurulum yedekleniyor} downloading_mods {mod paketi indiriliyor} unpacking_pack {mod paketi arşivden çıkarılıyor} checking_files {dosyalar kontrol ediliyor} downloading {indiriliyor} extracting_runtime {Java hazırlanıyor} preparing_loader {mod yükleyicinin kurulum programı çalışıyor} finalizing {tamamlanıyor} cancel_requested {iptal ediliyor} awaiting_approval {iznin bekleniyor} other {işleniyor}}",
       "percentTail": ", %{percent}",
       "transfer": "{done} / {total}, {rate}/sn.",
       "transferNoSpeed": "{done} / {total}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "Tarifeli bağlantı: bu ay {used} indirildi.",
       "quiet": "Oynarken daha yavaş",
       "faster": "Daha hızlı",
-      "fasterTitle": "Mevcut indirmeler bitene kadar tam hızda indir"
+      "fasterTitle": "Mevcut indirmeler bitene kadar tam hızda indir",
+      "preparingPack": "Katalogda hazırlanıyor",
+      "preparingPackCount": "Katalogda hazırlanıyor: {kept} / {total}",
+      "retryWithoutCopy": "Yedeklemeden tekrar dene",
+      "content": {
+        "what": "{kind, select, mods {“{title}” ekleniyor} world {“{title}” haritası ekleniyor} update_all {{total, plural, one {# dosya} other {# dosya}} güncelleniyor} mood_add {“{title}” mod grubu ekleniyor} fav_install {Favorilerden {total, plural, one {# proje} other {# proje}} kuruluyor} other {Ruh halinin modları güncelleniyor}}",
+        "phase": "{phase, select, fetching {Katalog dosyaları alıyor} downloading {İndiriliyor} unpacking {Arşivden çıkarılıyor} other {Başlatılıyor}}",
+        "steps": "{done, number} / {total, number} tamamlandı",
+        "stepsFailed": "{done, number} / {total, number} tamamlandı, {failed, number} güncellenemedi",
+        "done": "{kind, select, mods {“{title}” eklendi.} world {Harita, “{world}” dünyası olarak eklendi.} update_all {{updated, number} / {total, number} güncellendi.} mood_add {“{title}” mod grubu eklendi.} other {Ruh halinin modları güncel.}}",
+        "favSkipped": "{count, plural, one {# proje kurulamadı.} other {# proje kurulamadı.}}",
+        "removeNamed": "“{name}” öğesini İndirmeler'den kaldır",
+        "waiting": "{what}. Mevcut işlem bitince başlayacak."
+      }
     },
     "friends": {
       "open": "Arkadaşlar ve sohbetler",
@@ -7477,6 +7501,19 @@
         "save": "Kaydet",
         "delete": "Sil",
         "confirmDelete": "Bu mesaj herkesten silinsin mi?"
+      },
+      "presence": {
+        "statusMenu": "Durum",
+        "online": "Çevrimiçi",
+        "onlineHint": "Arkadaşlarınız çevrimiçi olduğunuzu görür",
+        "dnd": "Rahatsız etmeyin",
+        "dndHint": "Sesler, bildirimler ve arama sesleri kapalı",
+        "invisible": "Görünmez",
+        "invisibleHint": "Arkadaşlarınıza çevrimdışı görünürsünüz",
+        "onServer": "{server} sunucusunda",
+        "shareServer": "Oynadığım sunucuyu arkadaşlarıma göster",
+        "shareServerHint": "Arkadaşlarınız, oynadığınız herkese açık sunucuya tek tıkla katılabilir.",
+        "joinServer": "{server} sunucusuna katıl"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "Arkadaşlarınla bağlantı kuruldu",
         "channelName": "Arka planda çalışma",
         "worldClosedIdle": "«{name}» dünyası 30 dakika boyunca kimse olmadığı için kapatıldı. Dünya kaydedildi.",
-        "whyAwake": "Arkadaşların bu bilgisayarda açılan bir dünyada oynuyor"
+        "whyAwake": "Arkadaşların bu bilgisayarda açılan bir dünyada oynuyor",
+        "updateReady": "{version} sürümüne güncellemek için yeniden başlat",
+        "updateAvailable": "{version} güncellemesi hazır"
       },
       "friends": {
         "calling": "sizi arıyor",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Bir daha gösterme"
+    },
+    "rosetta": {
+      "title": "Bu sürümü oynamak için Rosetta 2’yi yükleyin",
+      "lead": "Eski Minecraft sürümleri Mac’te Intel için hazırlanmış kitaplıklar kullanır. Bu sürümleri Apple Silicon’da çalıştırmak için Apple’ın Rosetta 2 yazılımını bir kez yüklemeniz yeterlidir.",
+      "leadVersion": "Minecraft {version}, Mac’te Intel için hazırlanmış kitaplıklar kullanır. Bu sürümü Apple Silicon’da çalıştırmak için Apple’ın Rosetta 2 yazılımını bir kez yüklemeniz yeterlidir.",
+      "stepOpen": "Mac’inizde Terminal’i açın.",
+      "stepRun": "Bu komutu yapıştırıp çalıştırın, ardından yüklemeyi onaylayın:",
+      "stepRetry": "Buraya dönüp “Tekrar dene”ye basın. Rosetta 2’yi yalnızca bir kez yüklemeniz gerekir.",
+      "commandLabel": "Rosetta 2’yi yüklemek için Terminal komutu",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı",
+      "copyFailed": "Komut kopyalanamadı. Komutu seçip kendiniz kopyalayın.",
+      "openTerminal": "Terminal’i aç",
+      "tryAgain": "Tekrar dene",
+      "close": "Kapat",
+      "howToInstall": "Rosetta 2 nasıl yüklenir?"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Bu Minecraft sürümü için ruh hâline göre kurulum yok. Başka bir sürüm seçin.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Bu Minecraft sürümü, uygulamadakinden daha yeni bir Java gerektiriyor.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Bu Minecraft sürümünün üst verileri, başlatıcının desteklemediği bir biçimde.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Bu Minecraft sürümünün yerel kitaplıkları yalnızca Intel işlemcili Mac'ler için mevcut. Apple çipli Mac'lerde 1.19 ve daha yeni sürümler çalışır.",
     "This RTX Remix release is no longer available. Choose another version.": "Bu RTX Remix sürümü artık sunulmuyor. Başka bir sürüm seçin.",
     "This RTX Remix version isn’t available.": "Bu RTX Remix sürümü sunulmuyor.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Bu hesabın henüz Minecraft: Java Edition profili yok. minecraft.net üzerinden bir profil oluşturup tekrar deneyin.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "Bu normal bir klasör değil.",
     "This is not a room.": "Bu bir oda değil.",
     "This is not a server address.": "Bu bir sunucu adresi değil.",
-    "This is not a server from the catalog.": "Bu, katalogdaki bir sunucu değil.",
+    "This is not a server from the catalog.": "Bu sunucu katalogda yok.",
     "This is not a server pack from the catalog.": "Bu, katalogdaki bir sunucu paketi değil.",
     "This is not a sound device.": "Bu bir ses aygıtı değil.",
     "This isn’t a step in joining a server.": "Bu, sunucuya katılma adımı değil.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "Bu dünya aktarımı desteklenmeyen bir biçim kullanıyor.",
     "This file isn’t a Minecraft mod (.jar).": "Bu dosya bir Minecraft modu (.jar) değil.",
     "Drag in just one folder, zip or .mrpack.": "Yalnızca bir klasör, zip veya .mrpack dosyası sürükleyin.",
-    "Too many files selected.": "Çok fazla dosya seçildi."
+    "Too many files selected.": "Çok fazla dosya seçildi.",
+    "Opening Terminal": "Terminal açılıyor",
+    "Opening Terminal is only available on macOS.": "Terminal yalnızca macOS'te açılabilir.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Bu Minecraft sürümü, Apple Silicon işlemcili Mac’lerde Rosetta 2 gerektirir. Terminal’i açıp softwareupdate --install-rosetta komutunu çalıştırın ve tekrar deneyin.",
+    "Choose a name for the installation.": "Kurulum için bir ad girin.",
+    "Choose an installation to update.": "Güncellenecek kurulumu seçin.",
+    "Nothing is waiting to be taken out.": "Burada kaldırılacak bir şey yok.",
+    "Nothing is waiting to be tried again.": "Burada yeniden denenecek bir şey yok.",
+    "Saving the pending setup": "Bekleyen kurulum kaydediliyor",
+    "The data folder isn’t ready yet.": "Veri klasörü henüz hazır değil.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Bu mod paketinin dosyaları kopyalanmadan başlatıcı yeniden başlatıldı. Mod paketini tekrar içe aktarın.",
+    "The update was cancelled.": "Güncelleme iptal edildi.",
+    "There is no pending modpack update to retry.": "Tekrar denenecek bekleyen bir mod paketi güncellemesi yok.",
+    "There is nothing to update.": "Güncellenecek bir şey yok.",
+    "This content cannot be added.": "Bu içerik eklenemez.",
+    "This installation no longer exists.": "Bu kurulum artık mevcut değil.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "İndirmelerde çok fazla işlem bekliyor. Bir kısmının bitmesini bekleyin.",
+    "Wait until the builds in Downloads are imported.": "İndirilenler'deki mod paketlerinin içe aktarılmasını bekleyin."
   }
 }

@@ -4,7 +4,6 @@ import { Field } from '../../components/Field';
 import { Icon } from '../../components/Icon';
 import { ArtPicture, InstanceTile } from '../../components/InstanceTile';
 import { Notice } from '../../components/Notice';
-import { ProgressBar } from '../../components/ProgressBar';
 import { Tag } from '../../components/Tag';
 import forms from '../../components/forms.module.css';
 import a11y from '../../components/a11y.module.css';
@@ -15,20 +14,18 @@ import type {
   ModsImportCheck,
   ModsImportFound,
   ModsImportPlace,
-  ModsImportReport,
-  ModsProgress,
 } from '../../lib/contracts';
 import { useFileDrop } from '../../lib/fileDrop';
 import { formatBytes } from '../../lib/format';
-import { describeIpcError, ipc, isLauncherError, onModsProgress } from '../../lib/ipc';
+import { describeIpcError, ipc } from '../../lib/ipc';
 import { isolate, strings } from '../../lib/strings';
-import { gameLabel, MOD_LOADER_KINDS } from '../instances/loaderLabel';
+import { MOD_LOADER_KINDS } from '../instances/loaderLabel';
 import { Dialog } from '../../components/Dialog';
 import type { InstallIconKey } from '../instances/icons/art';
 import own from './ImportDialog.module.css';
-import { ManyList, ManyQueue, ManyResults } from './ImportMany';
+import { ManyList } from './ImportMany';
 import { CatalogReport } from './ImportReport';
-import { LAUNCHER_NAMES, useImportReport } from './bringInReport';
+import { LAUNCHER_NAMES } from './bringInReport';
 import { nameOf, rowsOf, type Row } from './importRows';
 import { onPhone } from '../instances/onPhone';
 import { fitTicks, isPhoneLauncher } from './phoneMove';
@@ -43,15 +40,11 @@ type Stage =
   | { step: 'wrong'; place: ModsImportPlace }
   | { step: 'review'; found: ModsImportFound }
   | { step: 'creating'; found: ModsImportFound }
-  | { step: 'copying'; found: ModsImportFound; instance: InstanceSummary }
-  | { step: 'stopped'; found: ModsImportFound; instance: InstanceSummary }
-  | { step: 'done'; found: ModsImportFound; instance: InstanceSummary; report: ModsImportReport }
-  // Many builds of one launcher: checked, copied one after another, the result.
+  // Many builds of one launcher: checked, then queued together into Downloads.
   | { step: 'list' }
-  | { step: 'queue' }
-  | { step: 'results' };
+  | { step: 'creatingMany' };
 
-/** Which of the three steps a stage belongs to. */
+/** Which of the steps a stage belongs to. */
 function stepOf(stage: Stage): 0 | 1 | 2 {
   switch (stage.step) {
     case 'choose':
@@ -59,12 +52,8 @@ function stepOf(stage: Stage): 0 | 1 | 2 {
     case 'access':
     case 'wrong':
       return 0;
-    case 'review':
-    case 'creating':
-    case 'list':
-      return 1;
     default:
-      return 2;
+      return 1;
   }
 }
 
@@ -79,19 +68,6 @@ const GRID: readonly (InstallIconKey | null)[] = [
   'map',
   'diamond_ore',
   'piston',
-];
-
-/** The bench while files are copied: what is in place, a cell at a time. */
-const BENCH: readonly InstallIconKey[] = [
-  'chest',
-  'grass_block',
-  'crafting_table',
-  'cherry_leaves',
-  'bookshelf',
-  'map',
-  'diamond_ore',
-  'piston',
-  'barrel',
 ];
 
 const LAUNCHERS: Record<ModsImportPlace['launcher'], string> = {
@@ -154,52 +130,17 @@ const PLACE_ART: Record<ModsImportPlace['launcher'], InstallIconKey> = {
 /** The other launchers found last time, so the first step does not change size as it opens. */
 let placesSeen: ModsImportPlace[] = [];
 
-/** What came over, once the installation is made: the report with its buttons. */
-function DoneReport({
-  instance,
-  format,
-  copied,
-}: {
-  instance: InstanceSummary;
-  format: ModsImportFound['format'];
-  copied: number;
-}) {
-  const t = strings.mods.bringIn;
-  const { check, loaded, reload } = useImportReport(instance.id, 0);
-  return (
-    <>
-      <p className={own.doneLine} role="status">
-        <Icon name="check" size={18} />
-        <span>{t.done({ count: copied })}</span>
-      </p>
-      {/* Offline or unanswered: the line above is the whole result, as before. */}
-      {(!loaded || check !== null) && (
-        <div className={own.reportFill}>
-          <CatalogReport
-            check={check}
-            launcher={LAUNCHER_NAMES[format]}
-            instance={instance}
-            startOpen
-            onChanged={reload}
-          />
-        </div>
-      )}
-    </>
-  );
-}
-
 /**
  * Bringing in an installation from another launcher (Prism Launcher,
  * MultiMC, TLauncher, ATLauncher, GDLauncher, CurseForge, Modrinth) or a folder of
  * mods (stage 5): pick or drop it, or a launcher's folder of many
- * builds, check the version and loader, and the files are copied into new
- * installations. One window size for every step, so nothing moves between them.
+ * builds, check the version and loader, and queue them into Downloads (copying +
+ * Minecraft/loader/Java). One window size for every step, so nothing moves between them.
  */
 export function ImportDialog({
   existing = [],
   onClose,
   onDone,
-  onPlay,
   moveFrom,
 }: {
   /** Opens on Android's window for this phone launcher (the home card). */
@@ -207,9 +148,9 @@ export function ImportDialog({
   /** The installations here, to mark builds brought in before. */
   existing?: readonly InstanceSummary[];
   onClose: () => void;
-  /** The new installation, once its files are in. */
+  /** The new installation, once queued into Downloads. */
   onDone: (instanceId: string) => void;
-  /** Plays the new installation, as Play on the launch bar does. */
+  /** Kept for caller compatibility; play starts from the installation once Downloads finishes. */
   onPlay?: ((instanceId: string) => void) | undefined;
 }) {
   const t = strings.mods.bringIn;
@@ -222,7 +163,6 @@ export function ImportDialog({
   // Builds left unticked because the phone has no room for them.
   const [cut, setCut] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [progress, setProgress] = useState<ModsProgress | null>(null);
   const [name, setName] = useState('');
   const [game, setGame] = useState('');
   const [loader, setLoader] = useState<LoaderKind | 'none'>('none');
@@ -231,9 +171,6 @@ export function ImportDialog({
   const [rows, setRows] = useState<Row[]>([]);
   const [from, setFrom] = useState('');
   const [skipped, setSkipped] = useState(0);
-  // The installation the queue copies into now, and whether Stop was pressed.
-  const [current, setCurrent] = useState<string | null>(null);
-  const halt = useRef(false);
   // What the catalog knows of the source, before the copy: null while it is read,
   // 'failed' offline.
   const [check, setCheck] = useState<{
@@ -268,18 +205,6 @@ export function ImportDialog({
       })
       .catch(() => undefined);
   }, []);
-
-  const instanceId =
-    stage.step === 'copying' || stage.step === 'stopped' || stage.step === 'done'
-      ? stage.instance.id
-      : current;
-  useEffect(
-    () =>
-      onModsProgress((p) => {
-        if (p.instanceId === instanceId) setProgress(p);
-      }),
-    [instanceId],
-  );
 
   // The review step asks what the catalog knows, again when the version or loader changes
   // (a mod's other file is chosen for them).
@@ -398,34 +323,22 @@ export function ImportDialog({
   });
   const takes = over !== null && over.items === 1 && over.folders + over.zips === 1;
 
-  const copy = (found: ModsImportFound, instance: InstanceSummary) => {
-    setError(null);
-    setStage({ step: 'copying', found, instance });
-    ipc
-      .modsImportApply(instance.id)
-      .then((report) => {
-        setStage({ step: 'done', found, instance, report });
-        onDone(instance.id);
-      })
-      .catch((e: unknown) => {
-        setError(describeIpcError(e));
-        setStage({ step: 'stopped', found, instance });
-      });
-  };
-
   const create = (found: ModsImportFound) => {
     setError(null);
     setStage({ step: 'creating', found });
     ipc
-      .modsImportCreate({
-        key: found.key,
-        displayName: name.trim(),
-        gameVersion: game,
-        loader: loader === 'none' ? null : loader,
-      })
-      .then((instance) => {
-        setProgress(null);
-        copy(found, instance);
+      .modsEnqueueImport([
+        {
+          key: found.key,
+          displayName: name.trim(),
+          gameVersion: game,
+          loader: loader === 'none' ? null : loader,
+        },
+      ])
+      .then((queued) => {
+        const first = queued.instances[0];
+        if (first !== undefined) onDone(first.id);
+        onClose();
       })
       .catch((e: unknown) => {
         setError(describeIpcError(e));
@@ -433,67 +346,34 @@ export function ImportDialog({
       });
   };
 
-  const patch = (key: number, change: Partial<Row>) => {
-    setRows((all) => all.map((r) => (r.found.key === key ? { ...r, ...change } : r)));
-  };
-
-  /** Brings in the builds `keys` one after another; Stop ends the queue after the one copying. */
-  const bringMany = async (keys: number[]) => {
+  /** Queues all selected builds into InstallService / Downloads in order and closes. */
+  const bringMany = (keys: number[]) => {
     const queue = rows.filter((r) => keys.includes(r.found.key));
-    halt.current = false;
-    // Stop is pressed while the queue waits on the core.
-    const halted = () => halt.current;
+    if (queue.length === 0) return;
     setError(null);
-    setRows((all) =>
-      all.map((r) => (keys.includes(r.found.key) ? { ...r, state: 'waiting', error: null } : r)),
-    );
-    setStage({ step: 'queue' });
-    let last: string | null = null;
-    for (const row of queue) {
-      const key = row.found.key;
-      if (halted()) {
-        patch(key, { state: 'halt' });
-        continue;
-      }
-      patch(key, { state: 'now' });
-      setProgress(null);
-      try {
-        const instance =
-          row.instance ??
-          (await ipc.modsImportCreate({
-            key,
-            displayName: row.found.name,
-            gameVersion: row.game,
-            loader: row.found.loader,
-          }));
-        patch(key, { instance });
-        if (halted()) {
-          patch(key, { state: 'halt' });
-          continue;
-        }
-        setCurrent(instance.id);
-        await ipc.modsImportApply(instance.id);
-        patch(key, { state: 'done' });
-        last = instance.id;
-      } catch (e: unknown) {
-        const stopped = halted() || (isLauncherError(e) && e.code === 'OPERATION_CANCELLED');
-        patch(key, {
-          state: stopped ? 'halt' : 'failed',
-          error: stopped ? null : describeIpcError(e),
-        });
-        if (stopped) halt.current = true;
-      }
-      setCurrent(null);
-    }
-    if (last !== null) onDone(last);
-    setStage({ step: 'results' });
+    setStage({ step: 'creatingMany' });
+    ipc
+      .modsEnqueueImport(
+        queue.map((row) => ({
+          key: row.found.key,
+          displayName: row.found.name,
+          gameVersion: row.game,
+          loader: row.found.loader,
+        })),
+      )
+      .then((queued) => {
+        const last = queued.instances.at(-1);
+        if (last !== undefined) onDone(last.id);
+        onClose();
+      })
+      .catch((e: unknown) => {
+        setError(describeIpcError(e));
+        setStage({ step: 'list' });
+      });
   };
 
   const busy =
-    stage.step === 'reading' ||
-    stage.step === 'creating' ||
-    stage.step === 'copying' ||
-    stage.step === 'queue';
+    stage.step === 'reading' || stage.step === 'creating' || stage.step === 'creatingMany';
   const close = () => {
     if (!busy) onClose();
   };
@@ -502,20 +382,10 @@ export function ImportDialog({
   const at = stepOf(stage);
   const phone = onPhone();
   const found = 'found' in stage ? stage.found : null;
-  const instance = 'instance' in stage ? stage.instance : null;
-  // How far the copy is: the last count the core sent for this installation.
-  const shown = progress !== null && progress.totalFiles > 0 ? progress : null;
-  const filled =
-    shown === null
-      ? 0
-      : Math.min(BENCH.length, Math.floor((shown.files / shown.totalFiles) * BENCH.length));
 
   const steps = [t.stepChoose, t.stepReview, t.stepCopy];
-  const many = stage.step === 'list' || stage.step === 'queue' || stage.step === 'results';
+  const many = stage.step === 'list' || stage.step === 'creatingMany';
   const picked = rows.filter((r) => r.on);
-  const run = rows.filter((r) => r.state !== 'idle');
-  const now = run.findIndex((r) => r.state === 'now');
-  const left = run.filter((r) => r.state === 'failed' || r.state === 'halt');
 
   return (
     <Dialog title={t.title} onClose={close}>
@@ -739,7 +609,7 @@ export function ImportDialog({
           </>
         )}
 
-        {stage.step === 'list' && (
+        {(stage.step === 'list' || stage.step === 'creatingMany') && (
           <>
             <div className={[own.body, own.fill].join(' ')}>
               <ManyList rows={rows} from={from} skipped={skipped} games={games} onRows={setRows} />
@@ -758,15 +628,21 @@ export function ImportDialog({
               <span className={own.go}>
                 <Button
                   variant="primary"
-                  disabled={picked.length === 0 || picked.some((r) => r.game === '')}
+                  aria-disabled={stage.step === 'creatingMany' || undefined}
+                  disabled={
+                    picked.length === 0 ||
+                    picked.some((r) => r.game === '') ||
+                    stage.step === 'creatingMany'
+                  }
                   onClick={() => {
-                    void bringMany(picked.map((r) => r.found.key));
+                    if (stage.step === 'list') bringMany(picked.map((r) => r.found.key));
                   }}
                 >
-                  {t.bring({ count: picked.length })}
+                  {stage.step === 'creatingMany' ? t.creating : t.bring({ count: picked.length })}
                 </Button>
                 <Button
                   variant="ghost"
+                  disabled={stage.step === 'creatingMany'}
                   onClick={() => {
                     setStage({ step: 'choose' });
                   }}
@@ -783,151 +659,36 @@ export function ImportDialog({
           </>
         )}
 
-        {stage.step === 'queue' && (
-          <>
-            <div className={[own.body, own.fill].join(' ')}>
-              <div className={own.work}>
-                <div className={own.bench} aria-hidden="true">
-                  <div className={own.craft}>
-                    {BENCH.map((key, i) => (
-                      <span key={key} className={own.cell} data-on={i < filled || undefined}>
-                        {i < filled && <ArtPicture look={{ kind: 'art', key, ground: null }} />}
-                      </span>
-                    ))}
-                  </div>
-                  <Icon name="next" size={24} className={own.to} />
-                  <span className={own.slot} />
-                </div>
-                <div className={own.meter} role="status">
-                  <p className={own.meterHead}>
-                    <strong className={own.queueHead}>
-                      {t.queue({ at: Math.max(now, 0) + 1, total: run.length })}
-                      {now >= 0 && (
-                        <>
-                          : <bdi>{run[now]?.found.name}</bdi>
-                        </>
-                      )}
-                    </strong>
-                    {shown !== null && (
-                      <span className={own.count}>
-                        {t.copied({ files: shown.files, total: shown.totalFiles })}
-                      </span>
-                    )}
-                  </p>
-                  <ProgressBar
-                    value={shown === null ? null : shown.files}
-                    max={shown?.totalFiles}
-                    label={t.copying}
-                  />
-                  <p className={own.muted}>
-                    {shown !== null && shown.totalBytes > 0
-                      ? t.copiedBytes({
-                          bytes: isolate(formatBytes(shown.bytes)),
-                          total: isolate(formatBytes(shown.totalBytes)),
-                        })
-                      : t.creating}
-                  </p>
-                </div>
-              </div>
-              <ManyQueue rows={run} />
-            </div>
-            <div className={own.foot}>
-              <Button
-                onClick={() => {
-                  halt.current = true;
-                  if (current !== null) void ipc.modsCancel(current).catch(() => undefined);
-                }}
-              >
-                <Icon name="stop" size={18} />
-                {t.stop}
-              </Button>
-            </div>
-          </>
-        )}
-
-        {stage.step === 'results' && (
-          <>
-            <div className={[own.body, own.fill].join(' ')}>
-              <ManyResults
-                rows={run}
-                onPlay={
-                  onPlay === undefined
-                    ? undefined
-                    : (id) => {
-                        onClose();
-                        onPlay(id);
-                      }
-                }
-                onRetry={(key) => {
-                  void bringMany([key]);
-                }}
-              />
-            </div>
-            <div className={own.foot}>
-              <span className={own.go}>
-                <Button variant="primary" onClick={onClose}>
-                  {t.openAll}
-                </Button>
-                {left.length > 1 && (
-                  <Button
-                    onClick={() => {
-                      void bringMany(left.map((r) => r.found.key));
-                    }}
-                  >
-                    <Icon name="refresh" size={18} />
-                    {t.rest}
-                  </Button>
-                )}
-              </span>
-            </div>
-          </>
-        )}
-
         {found !== null && (
           <div className={[own.body, own.fill].join(' ')}>
             <div className={own.source}>
-              {stage.step === 'done' && instance !== null ? (
-                <InstanceTile id={instance.id} size={56} />
-              ) : (
-                <InstanceTile
-                  id=""
-                  size={56}
-                  look={{
-                    kind: 'art',
-                    key:
-                      found.format === 'folder'
-                        ? 'bookshelf'
-                        : found.format === 'mrpack'
-                          ? 'emerald_ore'
-                          : PLACE_ART[found.format],
-                    ground: null,
-                  }}
-                />
-              )}
+              <InstanceTile
+                id=""
+                size={56}
+                look={{
+                  kind: 'art',
+                  key:
+                    found.format === 'folder'
+                      ? 'bookshelf'
+                      : found.format === 'mrpack'
+                        ? 'emerald_ore'
+                        : PLACE_ART[found.format],
+                  ground: null,
+                }}
+              />
               <div className={own.who}>
                 <strong>
-                  <bdi>{instance?.displayName ?? nameOf(found)}</bdi>
+                  <bdi>{nameOf(found)}</bdi>
                 </strong>
-                {stage.step === 'done' && instance !== null ? (
-                  <span className={own.line}>
-                    <Tag tone="success">{t.ready}</Tag>
-                    <span className={own.muted}>
-                      <bdi>{gameLabel(instance)}</bdi>
-                    </span>
-                  </span>
-                ) : (
-                  <span className={own.muted}>{t.formats[found.format]}</span>
-                )}
+                <span className={own.muted}>{t.formats[found.format]}</span>
               </div>
-              {stage.step !== 'done' && (
-                <ul className={own.facts}>
-                  <li>{t.mods({ count: found.mods })}</li>
-                  <li>{t.files({ count: found.files })}</li>
-                  <li>
-                    <bdi>{formatBytes(found.bytes)}</bdi>
-                  </li>
-                </ul>
-              )}
+              <ul className={own.facts}>
+                <li>{t.mods({ count: found.mods })}</li>
+                <li>{t.files({ count: found.files })}</li>
+                <li>
+                  <bdi>{formatBytes(found.bytes)}</bdi>
+                </li>
+              </ul>
             </div>
 
             {(stage.step === 'review' || stage.step === 'creating') && (
@@ -1017,60 +778,6 @@ export function ImportDialog({
                 {error !== null && <Notice tone="danger">{error}</Notice>}
               </>
             )}
-
-            {stage.step === 'done' && (
-              <DoneReport
-                instance={stage.instance}
-                format={found.format}
-                copied={stage.report.files + stage.report.kept}
-              />
-            )}
-            {(stage.step === 'copying' || stage.step === 'stopped') && (
-              <div className={own.work} data-stopped={stage.step === 'stopped' || undefined}>
-                <div className={own.bench} aria-hidden="true">
-                  <div className={own.craft}>
-                    {BENCH.map((key, i) => (
-                      <span key={key} className={own.cell} data-on={i < filled || undefined}>
-                        {i < filled && <ArtPicture look={{ kind: 'art', key, ground: null }} />}
-                      </span>
-                    ))}
-                  </div>
-                  <Icon name="next" size={24} className={own.to} />
-                  <span className={own.slot} />
-                </div>
-                <div className={own.meter} role="status">
-                  <p className={own.meterHead}>
-                    <strong>
-                      {stage.step === 'stopped'
-                        ? t.halted
-                        : shown?.phase === 'downloading'
-                          ? t.downloading
-                          : t.copying}
-                    </strong>
-                    {shown !== null && (
-                      <span className={own.count}>
-                        {t.copied({ files: shown.files, total: shown.totalFiles })}
-                      </span>
-                    )}
-                  </p>
-                  <ProgressBar
-                    value={shown === null ? null : shown.files}
-                    max={shown?.totalFiles}
-                    label={shown?.phase === 'downloading' ? t.downloading : t.copying}
-                  />
-                  <p className={own.muted}>
-                    {stage.step === 'stopped'
-                      ? (error ?? t.stopped)
-                      : shown !== null && shown.totalBytes > 0
-                        ? t.copiedBytes({
-                            bytes: isolate(formatBytes(shown.bytes)),
-                            total: isolate(formatBytes(shown.totalBytes)),
-                          })
-                        : t.creating}
-                  </p>
-                </div>
-              </div>
-            )}
           </div>
         )}
 
@@ -1096,57 +803,6 @@ export function ImportDialog({
                 }}
               >
                 {t.another}
-              </Button>
-            </span>
-          </div>
-        )}
-        {stage.step === 'copying' && (
-          <div className={own.foot}>
-            <Button
-              onClick={() => {
-                void ipc.modsCancel(stage.instance.id).catch(() => undefined);
-              }}
-            >
-              <Icon name="stop" size={18} />
-              {t.stop}
-            </Button>
-          </div>
-        )}
-        {stage.step === 'stopped' && (
-          <div className={own.foot}>
-            <span className={own.go}>
-              <Button
-                variant="primary"
-                onClick={() => {
-                  copy(stage.found, stage.instance);
-                }}
-              >
-                <Icon name="refresh" size={18} />
-                {t.resume}
-              </Button>
-              <Button variant="ghost" onClick={onClose}>
-                {t.close}
-              </Button>
-            </span>
-          </div>
-        )}
-        {stage.step === 'done' && (
-          <div className={own.foot}>
-            <span className={own.go}>
-              {onPlay !== undefined && (
-                <Button
-                  variant="primary"
-                  onClick={() => {
-                    onClose();
-                    onPlay(stage.instance.id);
-                  }}
-                >
-                  <Icon name="play" size={18} />
-                  {t.play}
-                </Button>
-              )}
-              <Button variant={onPlay === undefined ? 'primary' : 'secondary'} onClick={onClose}>
-                {t.open}
               </Button>
             </span>
           </div>

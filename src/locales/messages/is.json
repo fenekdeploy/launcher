@@ -2185,7 +2185,11 @@
         "preparing_loader": "Keyri uppsetningarforrit modhleðara",
         "finalizing": "Lýk við",
         "cancel_requested": "Hætti við",
-        "awaiting_approval": "Bíð eftir leyfi frá þér"
+        "awaiting_approval": "Bíð eftir leyfi frá þér",
+        "preparing_pack": "Undirbý modpakkann",
+        "backing_up": "Tek afrit af uppsetningunni",
+        "downloading_mods": "Sæki modpakkann",
+        "unpacking_pack": "Afþjappa modpakkanum"
       },
       "progressLabel": "Framvinda niðurhals",
       "bytes": "{done} af {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "Leyfi fyrir forritasöfn leiksins í þessum síma",
       "gameVersions": "Útgáfur og frumkóði",
       "versionLine": "Útgáfa {version}, {profile, select, debug {aflúsunarsmíð} other {útgáfusmíð}}",
-      "discord": "Discordið okkar"
+      "discord": "Discordið okkar",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Þú getur sett upp, lagað og ræst leikinn. Án Microsoft-aðgangs ræsist leikurinn sem prufuútgáfa af Minecraft, jafnvel þótt þú sért skráð inn með aðgangi að ræsiforritinu."
@@ -4455,8 +4460,6 @@
         "next": "Áfram",
         "cancel": "Hætta við",
         "planning": "Athuga hvað þarf…",
-        "done": "{count, plural, one {# skrá er komin á sinn stað og verður virk næst þegar þú ræsir leikinn.} other {# skrár eru komnar á sinn stað og verða virkar næst þegar þú ræsir leikinn.}}",
-        "close": "Loka",
         "misfit": {
           "no_loader": "Þessi uppsetning er ekki með modhleðara.",
           "wrong_loader": "Þessi útgáfa er gerð fyrir annan modhleðara.",
@@ -4474,10 +4477,6 @@
         "fetchingHint": "Sumar skrár verða fyrst sóttar frá niðurhalsveitunni. Það getur tekið nokkrar mínútur.",
         "nothingToDo": "Allt er þegar á sínum stað.",
         "fetching": "Verið er að sækja {count, plural, one {# skrá} other {# skrár}} frá upprunaveitunni í skrána…",
-        "downloading": "Sæki: {files} af {total} skrám",
-        "starting": "Byrja…",
-        "progress": "Framvinda niðurhals",
-        "stop": "Stöðva",
         "install": "Setja upp",
         "turnOn": "Verður líka virkjað: {names}",
         "held": "{title}: verið er að athuga hvort þessi skrá innihaldi spillikóða. Ekki er hægt að setja hana upp á meðan.",
@@ -4523,10 +4522,6 @@
         "title": "Bæta kortinu {title} við {name}",
         "becomes": "Kortinu verður bætt við sem nýjum heimi, „{world}“ ({size}). Hinir heimarnir þínir haldast óbreyttir.",
         "fetchingHint": "Safnið þarf fyrst að sækja kortið frá upprunaveitunni. Það getur tekið nokkrar mínútur.",
-        "fetching": "Safnið er að sækja kortið frá upprunaveitunni…",
-        "downloading": "Sæki kortið…",
-        "unpacking": "Bæti heiminum við…",
-        "done": "Kortið er nú heimurinn „{world}“. Þú finnur hann undir „Einn leikmaður“.",
         "install": "Bæta við korti"
       },
       "bringIn": {
@@ -4731,7 +4726,8 @@
           "count": "{on} af {total}",
           "done": "Lokið"
         },
-        "pinnedKept": "{count, plural, one {# festri skrá var ekki breytt.} other {# festum skrám var ekki breytt.}}"
+        "pinnedKept": "{count, plural, one {# festri skrá var ekki breytt.} other {# festum skrám var ekki breytt.}}",
+        "queueInBackground": "Setja upp í bakgrunni"
       },
       "requests": {
         "hint": "Það sem þú hefur beðið um að bæta í safnið og staða hverrar beiðni.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "Leyfa frá þessum uppruna",
         "allowBody": "Android spyr aðeins einu sinni um þetta. Kveiktu á rofanum og farðu svo til baka. Uppfærslan heldur áfram sjálfkrafa.",
         "openSettings": "Opna stillingar"
-      }
+      },
+      "installingNow": "Set upp uppfærslu…",
+      "readyBarTitle": "Ræsiforrit {version} er tilbúið",
+      "readyBarMandatory": "Nauðsynleg uppfærsla {version}",
+      "readyBarDetails": "Nánar",
+      "readyBarLater": "Seinna",
+      "misplacedNotice": "Færðu ræsiforritið í möppuna „Forrit“ svo það geti uppfært sig sjálft.",
+      "moveToApplications": "Færa í „Forrit“",
+      "noticeApt": "Þetta eintak var sett upp úr .deb-pakka með APT-pakkasafninu okkar. Uppfærðu það í skjáhermi:",
+      "noticeDnf": "Þetta eintak var sett upp úr .rpm-pakka með DNF-pakkasafninu okkar. Uppfærðu það í skjáhermi:",
+      "noticeFlatpak": "Þetta eintak var sett upp með Flatpak. Uppfærðu það í forritaversluninni eða í skjáhermi:",
+      "noticeExternal": "Þetta eintak er uppfært með pakkastjóra kerfisins. Notaðu hann til að uppfæra ræsiforritið í útgáfu {version}.",
+      "commandLabel": "Skipun til að uppfæra ræsiforritið í skjáhermi",
+      "copy": "Afrita",
+      "copied": "Afritað",
+      "downloadManually": "Sækja pakka handvirkt"
     },
     "downloads": {
       "title": "Niðurhal",
@@ -7090,7 +7101,7 @@
       "addToQueue": "Setja í biðröð",
       "waitingForNetwork": "Bíð eftir nettengingu",
       "close": "Loka",
-      "state": "{kind, select, repair {Viðgerð} other {Uppsetning}}: {phase, select, resolving {les upplýsingar um útgáfu} checking_files {athugar skrár} downloading {sækir gögn} extracting_runtime {undirbýr Java} preparing_loader {keyrir uppsetningarforrit modhleðara} finalizing {klárar} cancel_requested {hættir við} awaiting_approval {bíður eftir leyfi frá þér} other {í vinnslu}}",
+      "state": "{kind, select, repair {Viðgerð} other {Uppsetning}}: {phase, select, resolving {les upplýsingar um útgáfu} preparing_pack {undirbýr modpakkann} backing_up {tekur afrit af uppsetningunni} downloading_mods {sækir modpakkann} unpacking_pack {afþjappar modpakkanum} checking_files {athugar skrár} downloading {sækir gögn} extracting_runtime {undirbýr Java} preparing_loader {keyrir uppsetningarforrit modhleðara} finalizing {klárar} cancel_requested {hættir við} awaiting_approval {bíður eftir leyfi frá þér} other {í vinnslu}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} af {total}, {rate}/s.",
       "transferNoSpeed": "{done} af {total}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "Gagnamæld tenging: {used} sótt í þessum mánuði.",
       "quiet": "Hægar meðan þú spilar",
       "faster": "Hraðar",
-      "fasterTitle": "Sækja á fullum hraða þar til núverandi niðurhali lýkur"
+      "fasterTitle": "Sækja á fullum hraða þar til núverandi niðurhali lýkur",
+      "preparingPack": "Undirbúningur í safninu",
+      "preparingPackCount": "Undirbúningur í safninu: {kept} af {total}",
+      "retryWithoutCopy": "Reyna aftur án afrits",
+      "content": {
+        "what": "{kind, select, mods {Bæti við „{title}“} world {Bæti við kortinu „{title}“} update_all {Uppfæri {total, plural, one {# skrá} other {# skrár}}} mood_add {Bæti við modhópnum „{title}“} fav_install {Set upp {total, plural, one {# verkefni} other {# verkefni}} úr eftirlætum} other {Uppfæri mod stemningarinnar}}",
+        "phase": "{phase, select, fetching {Safnið sækir skrárnar} downloading {Sæki gögn} unpacking {Afþjappa} other {Byrja}}",
+        "steps": "{done, number} af {total, number} lokið",
+        "stepsFailed": "{done, number} af {total, number} lokið, tókst ekki að uppfæra: {failed, number}",
+        "done": "{kind, select, mods {„{title}“ bætt við.} world {Kortinu var bætt við sem heiminum „{world}“.} update_all {Uppfærði {updated, number} af {total, number}.} mood_add {Modhópnum „{title}“ bætt við.} other {Mod stemningarinnar eru uppfærð.}}",
+        "favSkipped": "{count, plural, one {Ekki tókst að setja upp # verkefni.} other {Ekki tókst að setja upp # verkefni.}}",
+        "removeNamed": "Fjarlægja „{name}“ úr niðurhali",
+        "waiting": "{what}. Hefst þegar núverandi aðgerð lýkur."
+      }
     },
     "friends": {
       "open": "Vinir og spjall",
@@ -7477,6 +7501,19 @@
         "save": "Vista",
         "delete": "Eyða",
         "confirmDelete": "Eyða þessum skilaboðum hjá öllum?"
+      },
+      "presence": {
+        "statusMenu": "Staða",
+        "online": "Á netinu",
+        "onlineHint": "Vinir sjá þegar þú ert á netinu",
+        "dnd": "Ekki trufla",
+        "dndHint": "Engin hljóð, tilkynningar eða hringingar",
+        "invisible": "Ósýnilegur",
+        "invisibleHint": "Vinir sjá þig sem ótengdan",
+        "onServer": "Á netþjóninum {server}",
+        "shareServer": "Sýna vinum á hvaða netþjóni ég spila",
+        "shareServerHint": "Vinir geta tengst opna netþjóninum sem þú spilar á með einum smelli.",
+        "joinServer": "Tengjast {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "Í sambandi við vini",
         "channelName": "Í bakgrunni",
         "worldClosedIdle": "Heiminum „{name}“ var lokað því enginn hafði verið þar í 30 mínútur. Hann hefur verið vistaður.",
-        "whyAwake": "Vinir spila í heimi sem er opinn á þessari tölvu"
+        "whyAwake": "Vinir spila í heimi sem er opinn á þessari tölvu",
+        "updateReady": "Endurræsa og uppfæra í {version}",
+        "updateAvailable": "Uppfærsla {version} er tiltæk"
       },
       "friends": {
         "calling": "hringir í þig",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Ekki sýna aftur"
+    },
+    "rosetta": {
+      "title": "Settu upp Rosetta 2 til að spila þessa útgáfu",
+      "lead": "Eldri útgáfur Minecraft á Mac nota forritasöfn fyrir Intel. Settu upp Rosetta 2 frá Apple einu sinni svo þær geti keyrt á Apple Silicon.",
+      "leadVersion": "Minecraft {version} á Mac notar forritasöfn fyrir Intel. Settu upp Rosetta 2 frá Apple einu sinni svo útgáfan geti keyrt á Apple Silicon.",
+      "stepOpen": "Opnaðu Terminal á Mac-tölvunni þinni.",
+      "stepRun": "Límdu þessa skipun inn og keyrðu hana. Staðfestu síðan uppsetninguna:",
+      "stepRetry": "Komdu aftur hingað og ýttu á „Reyna aftur“. Aðeins þarf að setja Rosetta 2 upp einu sinni.",
+      "commandLabel": "Skipun í Terminal til að setja upp Rosetta 2",
+      "copy": "Afrita",
+      "copied": "Afritað",
+      "copyFailed": "Ekki tókst að afrita skipunina — veldu hana og afritaðu handvirkt.",
+      "openTerminal": "Opna Terminal",
+      "tryAgain": "Reyna aftur",
+      "close": "Loka",
+      "howToInstall": "Uppsetning Rosetta 2"
     }
   },
   "errors": {
@@ -9858,7 +9913,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Engar uppsetningar eftir skapi eru til fyrir þessa Minecraft-útgáfu. Veldu aðra.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Þessi Minecraft-útgáfa þarf nýrri Java-útgáfu en þá sem fylgir forritinu.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Lýsigögn þessarar Minecraft-útgáfu eru á sniði sem ræsiforritið styður ekki.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Kerfissöfn þessarar Minecraft-útgáfu eru aðeins til fyrir Mac með Intel-örgjörva. Útgáfa 1.19 og nýrri virka á Apple silicon.",
     "This RTX Remix release is no longer available. Choose another version.": "Þessi RTX Remix-útgáfa er ekki lengur í boði. Veldu aðra útgáfu.",
     "This RTX Remix version isn’t available.": "Þessi RTX Remix-útgáfa er ekki í boði.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Þessi aðgangur er ekki með Minecraft: Java Edition-notandasnið enn. Búðu það til á minecraft.net og reyndu svo aftur.",
@@ -9948,7 +10002,7 @@
     "This is not a regular folder.": "Þetta er ekki venjuleg mappa.",
     "This is not a room.": "Þetta er ekki herbergi.",
     "This is not a server address.": "Þetta er ekki vistfang netþjóns.",
-    "This is not a server from the catalog.": "Þetta er ekki netþjónn úr netþjónaskránni.",
+    "This is not a server from the catalog.": "Þessi netþjónn er ekki í netþjónaskránni.",
     "This is not a server pack from the catalog.": "Þetta er ekki netþjónspakki úr skránni.",
     "This is not a sound device.": "Þetta er ekki hljóðtæki.",
     "This isn’t a step in joining a server.": "Þetta er ekki skref í að tengjast netþjóni.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "Þessi heimsflutningur er á sniði sem er ekki stutt.",
     "This file isn’t a Minecraft mod (.jar).": "Þessi skrá er ekki Minecraft-mod (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Dragðu aðeins inn eina möppu, eina zip-skrá eða eina .mrpack-skrá.",
-    "Too many files selected.": "Of margar skrár valdar."
+    "Too many files selected.": "Of margar skrár valdar.",
+    "Opening Terminal": "Opna Terminal",
+    "Opening Terminal is only available on macOS.": "Aðeins er hægt að opna Terminal á macOS.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Þessi útgáfa af Minecraft þarf Rosetta 2 á tölvum með Apple Silicon. Opnaðu Terminal og keyrðu: softwareupdate --install-rosetta. Reyndu svo aftur.",
+    "Choose a name for the installation.": "Veldu heiti fyrir uppsetninguna.",
+    "Choose an installation to update.": "Veldu uppsetningu til að uppfæra.",
+    "Nothing is waiting to be taken out.": "Hér er ekkert til að fjarlægja.",
+    "Nothing is waiting to be tried again.": "Hér er ekkert til að reyna aftur.",
+    "Saving the pending setup": "Vista uppsetninguna sem bíður",
+    "The data folder isn’t ready yet.": "Gagnamappan er ekki tilbúin enn.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Ræsiforritið endurræstist áður en búið var að afrita skrár modpakkans. Flyttu hann inn aftur.",
+    "The update was cancelled.": "Hætt var við uppfærsluna.",
+    "There is no pending modpack update to retry.": "Engin uppfærsla á modpakka bíður þess að vera reynd aftur.",
+    "There is nothing to update.": "Ekkert þarf að uppfæra.",
+    "This content cannot be added.": "Ekki er hægt að bæta þessu efni við.",
+    "This installation no longer exists.": "Þessi uppsetning er ekki lengur til.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "Of margt bíður í niðurhali. Bíddu þar til hluti þess klárast.",
+    "Wait until the builds in Downloads are imported.": "Bíddu þar til búið er að flytja inn modpakkana úr Niðurhali."
   }
 }

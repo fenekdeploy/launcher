@@ -289,6 +289,36 @@ async fn a_launcher_failure_report_marks_the_record_sent() {
 }
 
 #[tokio::test]
+async fn a_deferred_launcher_failure_keeps_its_original_version() {
+    let (_dir, state, reports, fake) = setup(201);
+    let logs = state.data_root().unwrap().path().join("logs");
+    let failure = crate::journal::Failure::new(
+        crate::journal::FailureKind::Hang,
+        "1.0.0",
+        "the launcher stopped answering",
+    );
+    crate::journal::record(&logs, &failure).unwrap();
+    let preview = reports
+        .preview(
+            &state,
+            &Subject::Launcher {
+                failure_id: failure.id.clone(),
+            },
+            None,
+        )
+        .unwrap();
+    let names: Vec<String> = preview.files.iter().map(|f| f.name.clone()).collect();
+    reports
+        .send(&state, &preview.id, &names, "", None)
+        .await
+        .unwrap();
+    let sent = fake.sent.lock().unwrap();
+    assert_eq!(sent.len(), 1);
+    assert_eq!(sent[0].1["launcher"]["version"], "1.0.0");
+    assert_ne!(state.app_version(), "1.0.0");
+}
+
+#[tokio::test]
 async fn crash_statistics_no_longer_go_to_the_crash_service() {
     let (_dir, state, reports, fake) = setup(204);
     let event = Event {

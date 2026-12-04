@@ -888,12 +888,7 @@ fn command_for(words: &[String], facts: &Facts) -> Command {
     }
     command.envs(facts.vars());
     command.current_dir(&facts.game_dir);
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-        command.creation_flags(CREATE_NO_WINDOW);
-    }
+    crate::lifecycle::child::no_window(&mut command);
     #[cfg(unix)]
     {
         // Its own group: a timeout ends the script's children too.
@@ -1137,17 +1132,11 @@ fn effective(priority: Priority, smooth: bool) -> Priority {
     }
 }
 
-/// The game's process creation flags on Windows: its priority class with no window
-/// when the priority is not the usual one, or when the sandbox's own program starts
-/// it (`closed`), which passes its own on; none otherwise.
-pub fn creation_flags(checked: &Checked, smooth: bool, closed: bool) -> u32 {
-    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+/// The game's process creation flags on Windows: always without a console window,
+/// together with its effective priority class (`Normal`, `AboveNormal`, or `High`).
+pub fn creation_flags(checked: &Checked, smooth: bool) -> u32 {
     let priority = effective(checked.options.priority, smooth);
-    if closed || priority != Priority::Normal {
-        CREATE_NO_WINDOW | priority.class()
-    } else {
-        0
-    }
+    crate::lifecycle::child::WINDOWS_NO_WINDOW | priority.class()
 }
 
 /// `prefix… java args…`, with the same folder and environment changes.

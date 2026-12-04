@@ -5,10 +5,12 @@ import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.os.Handler
+import android.os.LocaleList
 import android.os.Looper
 import android.os.Process
 import android.view.accessibility.AccessibilityManager
 import android.webkit.WebView
+import java.util.Locale
 import to.fenek.launcher.LauncherExit
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
@@ -297,6 +299,38 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
     }
   }
 
+  // The phone's preferred BCP-47 languages in order, reading Activity configuration
+  // locales first (respects Android 13+ per-app locales and Android 8+ LocaleList),
+  // then LocaleList.getDefault() and Locale.getDefault().
+  @Command
+  fun locales(invoke: Invoke) {
+    try {
+      val seen = LinkedHashSet<String>()
+      fun add(locale: Locale?) {
+        if (locale == null || seen.size >= MAX_LOCALES) return
+        val tag = locale.toLanguageTag().trim()
+        if (tag.isNotEmpty() && !tag.equals("und", ignoreCase = true)) {
+          seen.add(tag)
+        }
+      }
+      fun addList(list: LocaleList?) {
+        if (list == null) return
+        for (i in 0 until list.size()) {
+          if (seen.size >= MAX_LOCALES) break
+          add(list[i])
+        }
+      }
+      addList(activity.resources.configuration.locales)
+      addList(LocaleList.getDefault())
+      add(Locale.getDefault())
+      val out = JSArray()
+      for (tag in seen) out.put(tag)
+      invoke.resolve(JSObject().put("locales", out))
+    } catch (e: Exception) {
+      invoke.reject(e.javaClass.simpleName)
+    }
+  }
+
   companion object {
     const val ACTION_WORLDS = "to.fenek.launcher.action.WORLDS"
     private const val LINK_HOST = "oauth.lapi.sh"
@@ -308,6 +342,7 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
     // The core's own bounds (game_licenses.rs).
     private const val MAX_TEXT = 512 * 1024
     private const val MAX_TOTAL = 8 * 1024 * 1024
+    private const val MAX_LOCALES = 16
   }
 
   private fun endLeftover(process: String) {

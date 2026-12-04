@@ -1,6 +1,7 @@
 package to.fenek.launcher.game
 
 import android.app.Activity
+import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Bundle
 import android.os.Process
@@ -18,6 +19,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import to.fenek.launcher.BuildConfig
 import java.io.File
+import java.io.FileOutputStream
 
 // The game's screen, in the app's own `:game` process (stage 3c):
 // a full-screen surface, and our Java runtime started in this process by
@@ -37,6 +39,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
   private var start: GameStart? = null
   // The run's folder once the launch is read: Stop writes the game's end there.
   @Volatile private var runDir: File? = null
+  @Volatile private var rendererName: String = "mobileglues"
   // The game's frame, percent of each side: the whole screen until the launch says.
   private var framePercent = GameFrame.WHOLE
   // What the surface was last set to: the screen's size and the percent.
@@ -58,6 +61,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     }
     val view = SurfaceView(this)
     surface = view
+    view.holder.setFormat(PixelFormat.RGBA_8888)
     view.holder.addCallback(this)
     // The frame follows the screen's size (a rotation, a folding phone opened).
     view.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> setFrame() }
@@ -338,6 +342,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
       }
     game?.let { written(File(it.run, "game.pid"), "${Process.myPid()}\n") }
     runDir = game?.run
+    rendererName = game?.renderer ?: "mobileglues"
     // The phone lab's check (no launch) has no installation to show.
     if (game == null) {
       runOnUiThread { leaveStart() }
@@ -644,14 +649,67 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     Log.i(TAG, "start screen: stopped")
     val run = runDir
     val code = if (start?.quiet == true) 1 else 0
+    val holder = surface.holder
+    val surfaceValid = holder.surface?.isValid == true
+    val frame = holder.surfaceFrame
+    val surfaceSize = "${frame.width()}x${frame.height()}"
+    val renderer = rendererName
     Thread {
-      if (run != null) written(File(run, "game.exit"), "$code\n")
+      if (run != null) {
+        if (code != 0) appendStartDiagnostics(File(run, "game.out"), renderer, surfaceValid, surfaceSize)
+        written(File(run, "game.exit"), "$code\n")
+      }
       runOnUiThread {
         GameKeep.keep(this, false)
         finishAndRemoveTask()
         Process.killProcess(Process.myPid())
       }
     }.start()
+  }
+
+  private fun appendStartDiagnostics(
+    out: File,
+    renderer: String,
+    surfaceValid: Boolean,
+    surfaceSize: String,
+  ) {
+    try {
+      val raw = IntArray(FpsMeter.SLICES * 2)
+      val filled =
+        try {
+          GameHost.frames(raw)
+        } catch (e: UnsatisfiedLinkError) {
+          -1
+        }
+      var totalFrames = 0
+      if (filled > 0) {
+        var i = 0
+        while (i < filled * 2) {
+          totalFrames += raw[i]
+          i += 2
+        }
+      }
+      val sb = StringBuilder()
+      sb.append("\n[launcher] start-screen-stop: renderer=").append(renderer)
+      sb.append(" surfaceValid=").append(surfaceValid)
+      sb.append(" surfaceSize=").append(surfaceSize)
+      sb.append(" frames=").append(totalFrames)
+      sb.append('\n')
+      val stacks = Thread.getAllStackTraces()
+      for ((thread, frames) in stacks) {
+        val name = thread.name
+        if (name != "Render thread" && name != "main" && !name.startsWith("Client")) continue
+        sb.append("[launcher] thread \"").append(name).append("\" state=").append(thread.state).append('\n')
+        for (el in frames.take(24)) {
+          sb.append("    at ").append(el.className).append('.').append(el.methodName)
+          if (el.lineNumber > 0) sb.append(':').append(el.lineNumber)
+          sb.append('\n')
+        }
+      }
+      FileOutputStream(out, true).use { it.write(sb.toString().toByteArray(Charsets.UTF_8)) }
+    } catch (e: Exception) {
+      Log.w(TAG, "start diagnostics not written: ${e.javaClass.simpleName}")
+    }
   }
 
   // The launcher learns why from the run's folder; the process then ends.

@@ -3,6 +3,7 @@ package to.fenek.launcher.files
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
@@ -331,9 +332,11 @@ class FilesPlugin(private val activity: Activity) : Plugin(activity) {
 
   /**
    * Opens an exposed game or world folder in Android's system file manager via our SAF
-   * DocumentsProvider. Tries generic directory VIEW first, then Google/AOSP DocumentsUI;
-   * if the device's firmware refuses all of them, returns `status = "fallback"` so the
-   * UI can show the guided bottom-sheet instead of a raw error.
+   * DocumentsProvider: the phone's own file manager for folders first (a system app, as
+   * on firmware with its own), then Google/AOSP DocumentsUI. The folder's rights go
+   * only to such a system app, named by package, never to whatever app claims folders;
+   * if none takes it, returns `status = "fallback"` so the UI can show the guided
+   * bottom-sheet instead of a raw error.
    */
   @Command
   fun openFolder(invoke: Invoke) {
@@ -350,26 +353,35 @@ class FilesPlugin(private val activity: Activity) : Plugin(activity) {
         Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
         Intent.FLAG_ACTIVITY_NEW_TASK
 
-    fun buildIntent(pkg: String?): Intent =
+    fun buildIntent(pkg: String): Intent =
       Intent(Intent.ACTION_VIEW).apply {
         setDataAndType(docUri, DocumentsContract.Document.MIME_TYPE_DIR)
         addFlags(baseFlags)
-        if (pkg != null) setPackage(pkg)
+        setPackage(pkg)
       }
+
+    /** The app that opens folders by default, when it came with the system. */
+    fun systemFolderApp(): String? {
+      val probe =
+        Intent(Intent.ACTION_VIEW).apply {
+          setDataAndType(docUri, DocumentsContract.Document.MIME_TYPE_DIR)
+        }
+      val info = context.packageManager.resolveActivity(probe, 0)?.activityInfo ?: return null
+      val system =
+        ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP
+      if (info.applicationInfo.flags and system == 0) return null
+      // The chooser, or this launcher itself: no file manager.
+      if (info.packageName == "android" || info.packageName == context.packageName) return null
+      return info.packageName
+    }
 
     activity.runOnUiThread {
       val candidates =
-        listOf(
-          buildIntent(null),
-          buildIntent("com.google.android.documentsui"),
-          buildIntent("com.android.documentsui"),
-        )
+        listOfNotNull(systemFolderApp(), "com.google.android.documentsui", "com.android.documentsui")
+          .distinct()
+          .map(::buildIntent)
       for (intent in candidates) {
         try {
-          val resolved = context.packageManager.resolveActivity(intent, 0)
-          if (resolved != null && resolved.activityInfo?.packageName == context.packageName) {
-            continue
-          }
           activity.startActivity(intent)
           invoke.resolve(JSObject().put("status", "opened"))
           return@runOnUiThread

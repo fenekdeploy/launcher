@@ -100,7 +100,7 @@ pub(crate) mod tests {
 
     const SHA1: &str = "499680d659b7a0ccb2fa9a809c345c5baf2ace7d";
 
-    fn summary(health: InstallationHealth) -> InstanceFile {
+    pub(crate) fn summary(health: InstallationHealth) -> InstanceFile {
         InstanceFile {
             schema_version: SCHEMA_VERSION,
             id: InstanceId::generate(),

@@ -2184,7 +2184,11 @@
         "preparing_loader": "Modローダーのインストーラーを実行中",
         "finalizing": "完了処理中",
         "cancel_requested": "キャンセル中",
-        "awaiting_approval": "許可待ち"
+        "awaiting_approval": "許可待ち",
+        "preparing_pack": "Modパックを準備中",
+        "backing_up": "インスタンスをバックアップ中",
+        "downloading_mods": "Modパックをダウンロード中",
+        "unpacking_pack": "Modパックを展開中"
       },
       "progressLabel": "ダウンロードの進み具合",
       "bytes": "{done} / {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "このスマホのゲームライブラリのライセンス",
       "gameVersions": "バージョンとソースコード",
       "versionLine": "バージョン {version}、{profile, select, debug {デバッグビルド} other {リリースビルド}}",
-      "discord": "公式Discord"
+      "discord": "公式Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "ゲームのインストール、修復、起動ができます。Microsoft アカウントがない場合は、ランチャーのアカウントでログインしていても、Minecraft の体験版が起動します。"
@@ -4668,8 +4673,6 @@
         "next": "次へ",
         "cancel": "キャンセル",
         "planning": "必要なものを確認中…",
-        "done": "{count, plural, other {#個のファイルを配置しました}}。次回ゲームを起動すると使えるようになります。",
-        "close": "閉じる",
         "misfit": {
           "no_loader": "このインスタンスにはModローダーがありません。",
           "wrong_loader": "このバージョンは別のModローダー用です。",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "一部のファイルは、まず配布元からダウンロードされます。数分かかる場合があります。",
         "nothingToDo": "すべて配置済みです。",
         "fetching": "カタログが配布元から{count, plural, other {#個のファイル}}をダウンロード中…",
-        "downloading": "ダウンロード中：{files}/{total}ファイル",
-        "starting": "開始中…",
-        "progress": "ダウンロードの進行状況",
-        "stop": "停止",
         "install": "インストール",
         "turnOn": "一緒に有効になるもの：{names}",
         "held": "{title}：カタログでこのファイルに有害なコードがないか確認中のため、まだインストールできません。",
@@ -4736,10 +4735,6 @@
         "title": "マップ「{title}」を「{name}」に追加",
         "becomes": "新しいワールド「{world}」（{size}）として追加されます。今あるワールドはそのまま残ります。",
         "fetchingHint": "まず、カタログが配布元からマップをダウンロードします。数分かかることがあります。",
-        "fetching": "カタログが配布元からマップをダウンロード中…",
-        "downloading": "マップをダウンロード中…",
-        "unpacking": "ワールドを追加中…",
-        "done": "マップをワールド「{world}」として追加しました。「シングルプレイ」から遊べます。",
         "install": "マップを追加"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{on} / {total}",
           "done": "完了"
         },
-        "pinnedKept": "{count, plural, other {固定された#個のファイルは変更しませんでした。}}"
+        "pinnedKept": "{count, plural, other {固定された#個のファイルは変更しませんでした。}}",
+        "queueInBackground": "バックグラウンドでインストール"
       },
       "requests": {
         "hint": "カタログへの追加をリクエストしたものと、その進み具合を確認できます。",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "この提供元のアプリを許可",
         "allowBody": "Androidでのこの確認は初回のみです。スイッチをオンにして元の画面に戻ってください。更新は自動で再開されます。",
         "openSettings": "設定を開く"
-      }
+      },
+      "installingNow": "更新をインストール中…",
+      "readyBarTitle": "ランチャー {version} の準備完了",
+      "readyBarMandatory": "必須の更新 {version}",
+      "readyBarDetails": "詳細",
+      "readyBarLater": "後で",
+      "misplacedNotice": "自動更新できるように、ランチャーを「アプリケーション」に移動してください。",
+      "moveToApplications": "「アプリケーション」に移動",
+      "noticeApt": "このランチャーは、公式APTリポジトリを含む.debパッケージからインストールされています。ターミナルで更新してください：",
+      "noticeDnf": "このランチャーは、公式DNFリポジトリを含む.rpmパッケージからインストールされています。ターミナルで更新してください：",
+      "noticeFlatpak": "このランチャーはFlatpakで管理されています。アプリストアかターミナルで更新してください：",
+      "noticeExternal": "このランチャーは、システムのパッケージマネージャーで管理されています。そちらでバージョン {version} に更新してください。",
+      "commandLabel": "ランチャーを更新するターミナルコマンド",
+      "copy": "コピー",
+      "copied": "コピーしました",
+      "downloadManually": "パッケージを手動ダウンロード"
     },
     "downloads": {
       "title": "ダウンロード",
@@ -7090,7 +7101,7 @@
       "addToQueue": "順番待ちに追加",
       "waitingForNetwork": "インターネット接続を待っています",
       "close": "閉じる",
-      "state": "{kind, select, repair {修復} other {インストール}}: {phase, select, resolving {バージョン情報を読み込み中} checking_files {ファイルを確認中} downloading {ダウンロード中} extracting_runtime {Javaを準備中} preparing_loader {Modローダーのインストーラーを実行中} finalizing {仕上げ中} cancel_requested {キャンセル中} awaiting_approval {許可を待っています} other {処理中}}",
+      "state": "{kind, select, repair {修復} other {インストール}}: {phase, select, resolving {バージョン情報を読み込み中} preparing_pack {Modパックを準備中} backing_up {インスタンスをバックアップ中} downloading_mods {Modパックをダウンロード中} unpacking_pack {Modパックを展開中} checking_files {ファイルを確認中} downloading {ダウンロード中} extracting_runtime {Javaを準備中} preparing_loader {Modローダーのインストーラーを実行中} finalizing {仕上げ中} cancel_requested {キャンセル中} awaiting_approval {許可を待っています} other {処理中}}",
       "percentTail": ", {percent}%",
       "transfer": "{total}中{done}、{rate}/秒。",
       "transferNoSpeed": "{total}中{done}。",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "従量制課金接続: 今月は{used}をダウンロード済み。",
       "quiet": "プレイ中は速度を制限",
       "faster": "速度アップ",
-      "fasterTitle": "現在のダウンロードが終わるまで最高速度でダウンロード"
+      "fasterTitle": "現在のダウンロードが終わるまで最高速度でダウンロード",
+      "preparingPack": "カタログで準備中",
+      "preparingPackCount": "カタログで準備中: {total}中{kept}",
+      "retryWithoutCopy": "バックアップなしで再試行",
+      "content": {
+        "what": "{kind, select, mods {「{title}」を追加中} world {マップ「{title}」を追加中} update_all {{total, plural, other {#ファイル}}を更新中} mood_add {Modグループ「{title}」を追加中} fav_install {お気に入りから{total, plural, other {#件のプロジェクト}}をインストール中} other {ムードのModを更新中}}",
+        "phase": "{phase, select, fetching {カタログでファイルを取得中} downloading {ダウンロード中} unpacking {展開中} other {開始中}}",
+        "steps": "{total, number}中{done, number}完了",
+        "stepsFailed": "{total, number}中{done, number}完了、{failed, number}件は更新できませんでした",
+        "done": "{kind, select, mods {「{title}」を追加しました。} world {マップをワールド「{world}」として追加しました。} update_all {{total, number}中{updated, number}を更新しました。} mood_add {Modグループ「{title}」を追加しました。} other {ムードのModを更新しました。}}",
+        "favSkipped": "{count, plural, other {#件のプロジェクトをインストールできませんでした。}}",
+        "removeNamed": "「{name}」をダウンロードから取り除く",
+        "waiting": "{what}。現在の処理が終わると開始します。"
+      }
     },
     "friends": {
       "open": "フレンドとチャット",
@@ -7477,6 +7501,19 @@
         "save": "保存",
         "delete": "削除",
         "confirmDelete": "このメッセージを全員のチャットから削除しますか？"
+      },
+      "presence": {
+        "statusMenu": "ステータス",
+        "online": "オンライン",
+        "onlineHint": "フレンドにオンライン状態が表示されます",
+        "dnd": "取り込み中",
+        "dndHint": "サウンド、通知、着信音をオフにします",
+        "invisible": "オフライン表示",
+        "invisibleHint": "フレンドにはオフラインと表示されます",
+        "onServer": "{server}でプレイ中",
+        "shareServer": "プレイ中のサーバーをフレンドに表示",
+        "shareServerHint": "公開サーバーなら、フレンドがワンクリックで参加できます。",
+        "joinServer": "{server}に参加"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "フレンドと接続中",
         "channelName": "バックグラウンド動作",
         "worldClosedIdle": "30分間誰もいなかったため、ワールド「{name}」を閉じました。ワールドは保存されています。",
-        "whyAwake": "このパソコンで公開中のワールドでフレンドがプレイしています"
+        "whyAwake": "このパソコンで公開中のワールドでフレンドがプレイしています",
+        "updateReady": "再起動して{version}に更新",
+        "updateAvailable": "更新版{version}があります"
       },
       "friends": {
         "calling": "から着信中",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "次回から表示しない"
+    },
+    "rosetta": {
+      "title": "起動にはRosetta 2が必要です",
+      "lead": "Mac版の古いMinecraftはIntel用のライブラリを使用しています。Appleシリコン搭載のMacで起動するには、AppleのRosetta 2をインストールしてください。インストールは一度だけで済みます。",
+      "leadVersion": "Mac版のMinecraft {version}はIntel用のライブラリを使用しています。Appleシリコン搭載のMacで起動するには、AppleのRosetta 2をインストールしてください。インストールは一度だけで済みます。",
+      "stepOpen": "Macで「ターミナル」を開いてください。",
+      "stepRun": "次のコマンドを貼り付けて実行し、確認が表示されたらインストールを許可してください。",
+      "stepRetry": "この画面に戻り、「再試行」を押してください。Rosetta 2のインストールは一度だけで済みます。",
+      "commandLabel": "Rosetta 2をインストールするターミナルコマンド",
+      "copy": "コピー",
+      "copied": "コピー済み",
+      "copyFailed": "コマンドをコピーできませんでした。コマンドを選択して手動でコピーしてください。",
+      "openTerminal": "ターミナルを開く",
+      "tryAgain": "再試行",
+      "close": "閉じる",
+      "howToInstall": "Rosetta 2のインストール方法"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "このMinecraftバージョンには、気分に合わせたインスタンスがありません。別のバージョンを選んでください。",
     "This Minecraft version needs a newer Java than the one built into the app.": "このMinecraftバージョンには、アプリ内蔵のものより新しいJavaが必要です。",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "このMinecraftバージョンのメタデータは、ランチャーが対応していない形式です。",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "このMinecraftバージョンのネイティブライブラリはIntel Mac用しかありません。Appleシリコンでは1.19以降のバージョンが動作します。",
     "This RTX Remix release is no longer available. Choose another version.": "このRTX Remixリリースは配信が終了しています。別のバージョンを選んでください。",
     "This RTX Remix version isn’t available.": "このRTX Remixバージョンは配信されていません。",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "このアカウントにはまだMinecraft: Java Editionのプロフィールがありません。minecraft.netで作成してから、もう一度お試しください。",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "これは通常のフォルダーではありません。",
     "This is not a room.": "これはルームではありません。",
     "This is not a server address.": "これはサーバーアドレスではありません。",
-    "This is not a server from the catalog.": "これはカタログ内のサーバーではありません。",
+    "This is not a server from the catalog.": "このサーバーはサーバーカタログにありません。",
     "This is not a server pack from the catalog.": "これはカタログ内のサーバーパックではありません。",
     "This is not a sound device.": "これはサウンドデバイスではありません。",
     "This isn’t a step in joining a server.": "これはサーバー参加の手順ではありません。",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "このワールドの転送形式には対応していません。",
     "This file isn’t a Minecraft mod (.jar).": "このファイルはMinecraftのMod（.jar）ではありません。",
     "Drag in just one folder, zip or .mrpack.": "フォルダー、zip、.mrpackのいずれか1つだけをドラッグしてください。",
-    "Too many files selected.": "選択したファイルが多すぎます。"
+    "Too many files selected.": "選択したファイルが多すぎます。",
+    "Opening Terminal": "ターミナルを開く",
+    "Opening Terminal is only available on macOS.": "ターミナルを開けるのはmacOSだけです。",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Appleシリコン搭載のMacでこのバージョンのMinecraftを遊ぶには、Rosetta 2が必要です。「ターミナル」を開いて softwareupdate --install-rosetta を実行し、もう一度お試しください。",
+    "Choose a name for the installation.": "インスタンスの名前を入力してください。",
+    "Choose an installation to update.": "更新するインスタンスを選んでください。",
+    "Nothing is waiting to be taken out.": "取り除くものはありません。",
+    "Nothing is waiting to be tried again.": "再試行するものはありません。",
+    "Saving the pending setup": "保留中のセットアップを保存中",
+    "The data folder isn’t ready yet.": "データフォルダーはまだ準備ができていません。",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "このModパックのファイルのコピーが終わる前に、ランチャーが再起動されました。もう一度インポートしてください。",
+    "The update was cancelled.": "更新はキャンセルされました。",
+    "There is no pending modpack update to retry.": "再試行できる保留中のModパックの更新はありません。",
+    "There is nothing to update.": "更新するものはありません。",
+    "This content cannot be added.": "このコンテンツは追加できません。",
+    "This installation no longer exists.": "このインスタンスはもう存在しません。",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "ダウンロード待ちの項目が多すぎます。いくつか完了するまでお待ちください。",
+    "Wait until the builds in Downloads are imported.": "「ダウンロード」のModパックのインポートが終わるまでお待ちください。"
   }
 }

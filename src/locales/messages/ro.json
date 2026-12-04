@@ -2185,7 +2185,11 @@
         "preparing_loader": "Se instalează Mod loaderul",
         "finalizing": "Se finalizează",
         "cancel_requested": "Se anulează",
-        "awaiting_approval": "Se așteaptă acordul tău"
+        "awaiting_approval": "Se așteaptă acordul tău",
+        "preparing_pack": "Se pregătește Modpackul",
+        "backing_up": "Se creează un Backup al Instalării",
+        "downloading_mods": "Se descarcă Modpackul",
+        "unpacking_pack": "Se dezarhivează Modpackul"
       },
       "progressLabel": "Progresul descărcării",
       "bytes": "{done} din {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "Licențele bibliotecilor jocului de pe acest telefon",
       "gameVersions": "Versiuni și surse",
       "versionLine": "Versiunea {version}, {profile, select, debug {compilare de depanare} other {compilare finală}}",
-      "discord": "Discordul nostru"
+      "discord": "Discordul nostru",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Poți instala, repara și porni jocul. Fără un cont Microsoft, jocul pornește în versiunea demo Minecraft, chiar dacă ești conectat cu un cont de Launcher."
@@ -4668,8 +4673,6 @@
         "next": "Înainte",
         "cancel": "Anulează",
         "planning": "Se verifică ce este necesar…",
-        "done": "{count, plural, one {# fișier este la locul lui} few {# fișiere sunt la locul lor} other {# de fișiere sunt la locul lor}}. Totul va funcționa la următoarea pornire a jocului.",
-        "close": "Închide",
         "misfit": {
           "no_loader": "Această instalare nu are un mod loader.",
           "wrong_loader": "Această versiune este făcută pentru alt mod loader.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "Unele fișiere vor fi descărcate mai întâi din sursă. Poate dura câteva minute.",
         "nothingToDo": "Totul este deja la locul lui.",
         "fetching": "Catalogul descarcă din sursă {count, plural, one {# fișier} few {# fișiere} other {# de fișiere}}…",
-        "downloading": "Se descarcă: {files} din {total} fișiere",
-        "starting": "Se pornește…",
-        "progress": "Progresul descărcării",
-        "stop": "Oprește",
         "install": "Instalează",
         "turnOn": "Se vor activa și: {names}",
         "held": "{title}: catalogul verifică acest fișier pentru cod malițios, deci nu poate fi instalat momentan.",
@@ -4736,10 +4735,6 @@
         "title": "Adaugă harta {title} în {name}",
         "becomes": "Va fi adăugată ca o lume nouă, „{world}” ({size}). Lumile tale existente vor rămâne neschimbate.",
         "fetchingHint": "Catalogul va descărca mai întâi harta de la sursă. Poate dura câteva minute.",
-        "fetching": "Catalogul descarcă harta de la sursă…",
-        "downloading": "Se descarcă harta…",
-        "unpacking": "Se adaugă lumea…",
-        "done": "Harta este acum lumea „{world}”. O găsești la „Un singur jucător”.",
         "install": "Adaugă harta"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{on} din {total}",
           "done": "Gata"
         },
-        "pinnedKept": "{count, plural, one {# fișier fixat nu a fost modificat.} few {# fișiere fixate nu au fost modificate.} other {# de fișiere fixate nu au fost modificate.}}"
+        "pinnedKept": "{count, plural, one {# fișier fixat nu a fost modificat.} few {# fișiere fixate nu au fost modificate.} other {# de fișiere fixate nu au fost modificate.}}",
+        "queueInBackground": "Instalează în fundal"
       },
       "requests": {
         "hint": "Ce ai cerut să fie adăugat în catalog și în ce stadiu este fiecare cerere.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "Permite din această sursă",
         "allowBody": "Android îți cere permisiunea o singură dată. Activează comutatorul și revino aici. Actualizarea va continua automat.",
         "openSettings": "Deschide setările"
-      }
+      },
+      "installingNow": "Se instalează actualizarea…",
+      "readyBarTitle": "Launcher {version} este gata de instalare",
+      "readyBarMandatory": "Actualizare obligatorie {version}",
+      "readyBarDetails": "Detalii",
+      "readyBarLater": "Mai târziu",
+      "misplacedNotice": "Mută Launcherul în „Aplicații”, ca să se poată actualiza automat.",
+      "moveToApplications": "Mută în Aplicații",
+      "noticeApt": "Această copie a fost instalată dintr-un pachet .deb cu depozitul nostru APT. Actualizeaz-o din terminal:",
+      "noticeDnf": "Această copie a fost instalată dintr-un pachet .rpm cu depozitul nostru DNF. Actualizeaz-o din terminal:",
+      "noticeFlatpak": "Această copie este gestionată prin Flatpak. Actualizeaz-o din magazinul de aplicații sau din terminal:",
+      "noticeExternal": "Această copie este gestionată de managerul de pachete al sistemului. Actualizează Launcherul de acolo la versiunea {version}.",
+      "commandLabel": "Comandă de terminal pentru actualizarea Launcherului",
+      "copy": "Copiază",
+      "copied": "Copiat",
+      "downloadManually": "Descarcă pachetul manual"
     },
     "downloads": {
       "title": "Descărcări",
@@ -7090,7 +7101,7 @@
       "addToQueue": "Pune în așteptare",
       "waitingForNetwork": "Se așteaptă o conexiune la internet",
       "close": "Închide",
-      "state": "{kind, select, repair {Reparare} other {Instalare}}: {phase, select, resolving {se citesc datele versiunii} checking_files {se verifică fișierele} downloading {se descarcă} extracting_runtime {se pregătește Java} preparing_loader {rulează programul de instalare pentru mod loader} finalizing {se finalizează} cancel_requested {se anulează} awaiting_approval {se așteaptă permisiunea ta} other {în curs}}",
+      "state": "{kind, select, repair {Reparare} other {Instalare}}: {phase, select, resolving {se citesc datele versiunii} preparing_pack {se pregătește modpack-ul} backing_up {se creează un backup al instalării} downloading_mods {se descarcă modpack-ul} unpacking_pack {se dezarhivează modpack-ul} checking_files {se verifică fișierele} downloading {se descarcă} extracting_runtime {se pregătește Java} preparing_loader {rulează programul de instalare pentru mod loader} finalizing {se finalizează} cancel_requested {se anulează} awaiting_approval {se așteaptă permisiunea ta} other {în curs}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} din {total}, {rate}/s.",
       "transferNoSpeed": "{done} din {total}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "Conexiune tarifată după utilizare: s-au descărcat {used} luna aceasta.",
       "quiet": "Mai lent în timpul jocului",
       "faster": "Mai rapid",
-      "fasterTitle": "Descarcă la viteză maximă până se termină descărcările curente"
+      "fasterTitle": "Descarcă la viteză maximă până se termină descărcările curente",
+      "preparingPack": "Se pregătește în catalog",
+      "preparingPackCount": "Se pregătește în catalog: {kept} din {total}",
+      "retryWithoutCopy": "Reîncearcă fără copie",
+      "content": {
+        "what": "{kind, select, mods {Se adaugă „{title}”} world {Se adaugă harta „{title}”} update_all {Se actualizează {total, plural, one {# fișier} few {# fișiere} other {# de fișiere}}} mood_add {Se adaugă grupul „{title}”} fav_install {Se instalează {total, plural, one {# proiect} few {# proiecte} other {# de proiecte}} din favorite} other {Se actualizează modurile dispoziției}}",
+        "phase": "{phase, select, fetching {Catalogul preia fișierele} downloading {Se descarcă} unpacking {Se dezarhivează} other {Se pornește}}",
+        "steps": "Finalizate: {done, number} din {total, number}",
+        "stepsFailed": "Finalizate: {done, number} din {total, number}, neactualizate: {failed, number}",
+        "done": "{kind, select, mods {S-a adăugat „{title}”.} world {Harta a fost adăugată ca lumea „{world}”.} update_all {Actualizate: {updated, number} din {total, number}.} mood_add {S-a adăugat grupul „{title}”.} other {Modurile dispoziției sunt la zi.}}",
+        "favSkipped": "{count, plural, one {# proiect nu a putut fi instalat.} few {# proiecte nu au putut fi instalate.} other {# de proiecte nu au putut fi instalate.}}",
+        "removeNamed": "Elimină „{name}” din Descărcări",
+        "waiting": "{what}. Va începe după terminarea operațiunii curente."
+      }
     },
     "friends": {
       "open": "Prieteni și chaturi",
@@ -7477,6 +7501,19 @@
         "save": "Salvează",
         "delete": "Șterge",
         "confirmDelete": "Ștergi acest mesaj pentru toți?"
+      },
+      "presence": {
+        "statusMenu": "Stare",
+        "online": "Online",
+        "onlineHint": "Prietenii văd când ești online",
+        "dnd": "Nu deranja",
+        "dndHint": "Fără sunete, notificări sau sonerii de apel",
+        "invisible": "Invizibil",
+        "invisibleHint": "Apari offline pentru prieteni",
+        "onServer": "Pe {server}",
+        "shareServer": "Arată-le prietenilor serverul pe care joc",
+        "shareServerHint": "Prietenii pot intra pe serverul public pe care joci cu un singur clic.",
+        "joinServer": "Intră pe {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "Conectat cu prietenii",
         "channelName": "În fundal",
         "worldClosedIdle": "Lumea „{name}” a fost închisă: nu a fost nimeni în ea timp de 30 de minute. Lumea a fost salvată.",
-        "whyAwake": "Prietenii se joacă într-o lume găzduită pe acest computer"
+        "whyAwake": "Prietenii se joacă într-o lume găzduită pe acest computer",
+        "updateReady": "Repornește pentru a actualiza la {version}",
+        "updateAvailable": "Actualizarea {version} este disponibilă"
       },
       "friends": {
         "calling": "vă sună",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Nu mai afișa"
+    },
+    "rosetta": {
+      "title": "Instalează Rosetta 2 ca să joci această versiune",
+      "lead": "Versiunile mai vechi de Minecraft folosesc biblioteci pentru Intel pe Mac. Instalează Rosetta 2 de la Apple o singură dată, ca să le poți rula pe un Mac cu cip Apple.",
+      "leadVersion": "Minecraft {version} folosește biblioteci pentru Intel pe Mac. Instalează Rosetta 2 de la Apple o singură dată, ca să poți rula această versiune pe un Mac cu cip Apple.",
+      "stepOpen": "Deschide Terminal pe Mac.",
+      "stepRun": "Lipește și execută această comandă, apoi confirmă instalarea:",
+      "stepRetry": "Revino aici și apasă „Reîncearcă”. Rosetta 2 trebuie instalat o singură dată.",
+      "commandLabel": "Comandă pentru instalarea Rosetta 2 în Terminal",
+      "copy": "Copiază",
+      "copied": "Copiat",
+      "copyFailed": "Nu s-a putut copia comanda — selecteaz-o și copiaz-o manual.",
+      "openTerminal": "Deschide Terminal",
+      "tryAgain": "Reîncearcă",
+      "close": "Închide",
+      "howToInstall": "Cum instalezi Rosetta 2"
     }
   },
   "errors": {
@@ -9857,7 +9912,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Nu există instalări după dispoziție pentru această versiune Minecraft. Alege altă versiune.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Această versiune Minecraft necesită o versiune Java mai nouă decât cea inclusă în aplicație.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Metadatele acestei versiuni Minecraft folosesc un format pe care launcherul nu îl acceptă.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Bibliotecile native ale acestei versiuni Minecraft există doar pentru Mac-uri cu Intel. Pe Apple silicon funcționează versiunea 1.19 și cele mai noi.",
     "This RTX Remix release is no longer available. Choose another version.": "Această versiune stabilă RTX Remix nu mai este disponibilă. Alege altă versiune.",
     "This RTX Remix version isn’t available.": "Această versiune RTX Remix nu este disponibilă.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Acest cont nu are încă un profil Minecraft: Java Edition. Creează unul pe minecraft.net, apoi încearcă din nou.",
@@ -9947,7 +10001,7 @@
     "This is not a regular folder.": "Acesta nu este un folder obișnuit.",
     "This is not a room.": "Aceasta nu este o cameră.",
     "This is not a server address.": "Aceasta nu este o adresă de server.",
-    "This is not a server from the catalog.": "Acesta nu este un server din catalog.",
+    "This is not a server from the catalog.": "Acest server nu este în catalog.",
     "This is not a server pack from the catalog.": "Acesta nu este un modpack de server din catalog.",
     "This is not a sound device.": "Acesta nu este un dispozitiv audio.",
     "This isn’t a step in joining a server.": "Acesta nu este un pas al conectării la un server.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "Acest transfer al lumii folosește un format neacceptat.",
     "This file isn’t a Minecraft mod (.jar).": "Acest fișier nu este un mod Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Trage aici un singur folder sau fișier zip ori .mrpack.",
-    "Too many files selected.": "Ai selectat prea multe fișiere."
+    "Too many files selected.": "Ai selectat prea multe fișiere.",
+    "Opening Terminal": "Se deschide Terminal",
+    "Opening Terminal is only available on macOS.": "Poți deschide Terminal doar pe macOS.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Această versiune de Minecraft are nevoie de Rosetta 2 pe Macurile cu cip Apple. Deschide Terminal și execută comanda: softwareupdate --install-rosetta, apoi încearcă din nou.",
+    "Choose a name for the installation.": "Introdu un nume pentru instalare.",
+    "Choose an installation to update.": "Alege o instalare de actualizat.",
+    "Nothing is waiting to be taken out.": "Nu ai nimic de eliminat aici.",
+    "Nothing is waiting to be tried again.": "Nu ai nimic de reîncercat aici.",
+    "Saving the pending setup": "Salvarea instalării în așteptare",
+    "The data folder isn’t ready yet.": "Folderul de date nu este încă pregătit.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Launcherul a repornit înainte să se termine copierea fișierelor acestui modpack. Importă-l din nou.",
+    "The update was cancelled.": "Actualizarea a fost anulată.",
+    "There is no pending modpack update to retry.": "Nu există nicio actualizare de modpack în așteptare pe care să o reîncerci.",
+    "There is nothing to update.": "Nu este nimic de actualizat.",
+    "This content cannot be added.": "Acest conținut nu poate fi adăugat.",
+    "This installation no longer exists.": "Această instalare nu mai există.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "Sunt prea multe descărcări în așteptare. Așteaptă să se termine o parte dintre ele.",
+    "Wait until the builds in Downloads are imported.": "Așteaptă să se importe modpackurile din „Descărcări”."
   }
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '../../components/Button';
 import { HelpTip } from '../../components/HelpTip';
 import { Icon } from '../../components/Icon';
+import { LogLines } from '../../components/LogLines';
 import { Notice } from '../../components/Notice';
 import { Panel } from '../../components/Panel';
 import { StatusBadge } from '../../components/StatusBadge';
@@ -557,9 +558,7 @@ export function CrashHelp({
         )}
         {facts !== '' && <p className={styles.muted}>{facts}</p>}
         {diagnosis.evidence.length > 0 && (
-          <pre className={styles.evidence} dir="ltr">
-            {diagnosis.evidence.join('\n')}
-          </pre>
+          <LogLines lines={diagnosis.evidence} className={styles.evidence} />
         )}
       </details>
       {point !== null && (

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import type { UpdateView } from '../../lib/contracts';
+import { onOpenUpdate } from '../../lib/ipc';
 import { onPhone } from '../../lib/phone';
 import { strings } from '../../lib/strings';
 import { PhoneUpdate } from './PhoneUpdate';
@@ -22,28 +23,47 @@ function inSheet(update: UpdateView): boolean {
 }
 
 /** In the header while an update is there or needs attention. On a phone its
- * sheet opens by itself once for each version and step in a run. */
-export function UpdateBadge({ update }: { update: UpdateView }) {
+ * sheet opens by itself once for each version and step in a run; on desktop, mandatory
+ * updates also open the dialog automatically once per version when no game is running. */
+export function UpdateBadge({ update, inGame = false }: { update: UpdateView; inGame?: boolean }) {
   const [open, setOpen] = useState(false);
   const shown = useRef(new Set<string>());
-  const { phase, version } = update;
+  const { mandatory, phase, version } = update;
+
+  // Tray menu click ("Update X.Y.Z available") opens the dialog right away.
   useEffect(() => {
-    if (!onPhone() || version === null || (phase !== 'available' && phase !== 'ready')) return;
-    const key = `${version}:${phase}`;
-    if (shown.current.has(key)) return;
-    const show = () => {
-      shown.current.add(key);
+    return onOpenUpdate(() => {
       setOpen(true);
-    };
-    if (phase === 'ready') {
-      show();
-      return;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (version === null) return;
+    if (onPhone()) {
+      if (phase !== 'available' && phase !== 'ready') return;
+      const key = `${version}:${phase}`;
+      if (shown.current.has(key)) return;
+      const show = () => {
+        shown.current.add(key);
+        setOpen(true);
+      };
+      if (phase === 'ready') {
+        show();
+        return;
+      }
+      const timer = window.setTimeout(show, OFFER_SETTLES_MS);
+      return () => {
+        window.clearTimeout(timer);
+      };
     }
-    const timer = window.setTimeout(show, OFFER_SETTLES_MS);
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [phase, version]);
+    if (!mandatory || inGame) return;
+    if (phase !== 'available' && phase !== 'ready' && phase !== 'notice') return;
+    const key = `mandatory:${version}:${phase}`;
+    if (shown.current.has(key)) return;
+    shown.current.add(key);
+    setOpen(true);
+  }, [inGame, mandatory, phase, version]);
+
   if (phase === 'idle' || version === null) return null;
   const label = {
     available: t.badge.available({ version }),
@@ -67,6 +87,7 @@ export function UpdateBadge({ update }: { update: UpdateView }) {
       >
         <Icon name="update" size={18} className={styles.badgeIcon} />
         <span className={styles.badgeLabel}>{label}</span>
+        <span className={styles.badgeDot} aria-hidden="true" />
       </button>
       {open &&
         (inSheet(update) ? (

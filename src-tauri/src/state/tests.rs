@@ -1603,6 +1603,7 @@ fn game_run(run_id: &str, started_at: chrono::DateTime<Utc>) -> RunSummary {
         untrusted: false,
         graphics_retry: false,
         graphics_restarted: false,
+        window_opened: false,
     }
 }
 

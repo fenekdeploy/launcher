@@ -92,11 +92,34 @@ describe('mainActionOf', () => {
     expect(
       of(ready, { activeOperation: { kind: 'launch', instanceId: ID, operationId: 'op-1' } }),
     ).toEqual({ kind: 'running', label: 'The game is running.', enabled: false });
-    const running = {
+    const starting = {
       ...snapshotFixture().currentRun,
       instanceId: ID,
+      windowOpened: false,
     } as AppSnapshot['currentRun'];
-    expect(of(ready, { currentRun: running }).kind).toBe('running');
+    expect(of(ready, { currentRun: starting })).toEqual({
+      kind: 'running',
+      label: 'Starting…',
+      enabled: false,
+    });
+    const opened = {
+      ...starting,
+      windowOpened: true,
+    } as AppSnapshot['currentRun'];
+    expect(of(ready, { currentRun: opened })).toEqual({
+      kind: 'running',
+      label: 'The game is running.',
+      enabled: false,
+    });
+    const runningCmd = {
+      ...starting,
+      runningCommand: true,
+    } as AppSnapshot['currentRun'];
+    expect(of(ready, { currentRun: runningCmd })).toEqual({
+      kind: 'running',
+      label: 'Running the command…',
+      enabled: false,
+    });
     const install = { kind: 'install' as const, instanceId: ID, operationId: 'op-2' };
     expect(of(instanceFixture(), { activeOperation: install })).toEqual({
       kind: 'busy',

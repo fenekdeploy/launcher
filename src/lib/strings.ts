@@ -148,10 +148,13 @@ export const LANGUAGE_STORAGE_KEY = 'launcher.language';
 
 export function storedLanguage(): string {
   try {
-    return window.localStorage.getItem(LANGUAGE_STORAGE_KEY) ?? ENGLISH;
+    const saved = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    if (saved !== null) return saved;
   } catch {
-    return ENGLISH;
+    // Storage is optional; fall through to the core's boot hint or the source language.
   }
+  const boot = document.documentElement.dataset.bootLang;
+  return boot !== undefined && boot.length > 0 ? boot : ENGLISH;
 }
 
 const formatters = new Map<string, IntlMessageFormat>();

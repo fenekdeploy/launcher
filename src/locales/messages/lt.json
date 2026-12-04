@@ -2185,7 +2185,11 @@
         "preparing_loader": "Veikia modų įkėliklio diegimo programa",
         "finalizing": "Baigiama",
         "cancel_requested": "Atšaukiama",
-        "awaiting_approval": "Laukiama jūsų leidimo"
+        "awaiting_approval": "Laukiama jūsų leidimo",
+        "preparing_pack": "Ruošiamas modų paketas",
+        "backing_up": "Kuriama atsarginė įdiegties kopija",
+        "downloading_mods": "Atsisiunčiamas modų paketas",
+        "unpacking_pack": "Išpakuojamas modų paketas"
       },
       "progressLabel": "Atsisiuntimo eiga",
       "bytes": "{done} iš {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "Žaidimo bibliotekų šiame telefone licencijos",
       "gameVersions": "Versijos ir pirminis kodas",
       "versionLine": "Versija {version}, {profile, select, debug {derinimo leidimas} other {galutinis leidimas}}",
-      "discord": "Mūsų Discord"
+      "discord": "Mūsų Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Gali įdiegti, taisyti ir paleisti žaidimą. Be „Microsoft“ paskyros paleidžiama demonstracinė „Minecraft“ versija, net jei esi prisijungęs prie paleidiklio paskyros."
@@ -4668,8 +4673,6 @@
         "next": "Toliau",
         "cancel": "Atšaukti",
         "planning": "Tikrinama, ko tam reikia…",
-        "done": "{count, plural, one {# failas jau vietoje} few {# failai jau vietoje} many {# failo jau vietoje} other {# failų jau vietoje}}. Jie veiks kitą kartą paleidus žaidimą.",
-        "close": "Užverti",
         "misfit": {
           "no_loader": "Šioje įdiegtyje nėra modų įkėliklio.",
           "wrong_loader": "Ši versija skirta kitam modų įkėlikliui.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "Kai kurie failai pirmiausia bus atsiųsti iš šaltinio. Tai gali užtrukti kelias minutes.",
         "nothingToDo": "Viskas jau vietoje.",
         "fetching": "Katalogas siunčiasi {count, plural, one {# failą} few {# failus} many {# failo} other {# failų}} iš šaltinio…",
-        "downloading": "Atsisiunčiama: {files} iš {total} failų",
-        "starting": "Pradedama…",
-        "progress": "Atsisiuntimo eiga",
-        "stop": "Stabdyti",
         "install": "Įdiegti",
         "turnOn": "Kartu bus įjungta: {names}",
         "held": "{title}: katalogas tikrina, ar faile nėra kenkėjiško kodo, todėl jo kol kas negalima įdiegti.",
@@ -4736,10 +4735,6 @@
         "title": "Pridėti žemėlapį „{title}“ į „{name}“",
         "becomes": "Jis bus pridėtas kaip naujas pasaulis „{world}“ ({size}). Tavo esami pasauliai liks nepakeisti.",
         "fetchingHint": "Pirmiausia katalogas atsisiųs žemėlapį iš jo šaltinio. Tai gali užtrukti kelias minutes.",
-        "fetching": "Katalogas siunčiasi žemėlapį iš jo šaltinio…",
-        "downloading": "Atsisiunčiamas žemėlapis…",
-        "unpacking": "Pridedamas pasaulis…",
-        "done": "Žemėlapis tapo pasauliu „{world}“. Jį rasi skiltyje „Vienas žaidėjas“.",
         "install": "Pridėti žemėlapį"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "done": "Baigta",
           "neededBy": "Reikalingas modui „{name}“ ir dar {count, plural, one {# modui} few {# modams} many {# modo} other {# modų}}."
         },
-        "pinnedKept": "{count, plural, one {# prisegtas failas nepakeistas} few {# prisegti failai nepakeisti} many {# prisegto failo nepakeista} other {# prisegtų failų nepakeista}}."
+        "pinnedKept": "{count, plural, one {# prisegtas failas nepakeistas} few {# prisegti failai nepakeisti} many {# prisegto failo nepakeista} other {# prisegtų failų nepakeista}}.",
+        "queueInBackground": "Įdiegti fone"
       },
       "requests": {
         "hint": "Ką prašei pridėti į katalogą ir kaip sekasi vykdyti kiekvieną užklausą.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "Leisti iš šio šaltinio",
         "allowBody": "Android to paprašys tik kartą. Įjunkite jungiklį ir grįžkite atgal. Naujinimas tęsis automatiškai.",
         "openSettings": "Atverti nustatymus"
-      }
+      },
+      "installingNow": "Diegiamas naujinimas…",
+      "readyBarTitle": "Paleidiklis {version} paruoštas diegti",
+      "readyBarMandatory": "Privalomas naujinimas {version}",
+      "readyBarDetails": "Išsamiau",
+      "readyBarLater": "Vėliau",
+      "misplacedNotice": "Perkelkite paleidiklį į aplanką „Programos“, kad jis galėtų atsinaujinti pats.",
+      "moveToApplications": "Perkelti į „Programos“",
+      "noticeApt": "Ši kopija įdiegta iš .deb paketo su mūsų APT saugykla. Atnaujinkite ją terminale:",
+      "noticeDnf": "Ši kopija įdiegta iš .rpm paketo su mūsų DNF saugykla. Atnaujinkite ją terminale:",
+      "noticeFlatpak": "Ši kopija įdiegta per Flatpak. Atnaujinkite ją programų parduotuvėje arba terminale:",
+      "noticeExternal": "Šią kopiją atnaujina sistemos paketų tvarkytuvė. Joje atnaujinkite paleidiklį į versiją {version}.",
+      "commandLabel": "Terminalo komanda paleidikliui atnaujinti",
+      "copy": "Kopijuoti",
+      "copied": "Nukopijuota",
+      "downloadManually": "Atsisiųsti paketą rankiniu būdu"
     },
     "downloads": {
       "title": "Atsisiuntimai",
@@ -7090,7 +7101,7 @@
       "addToQueue": "Pridėti į eilę",
       "waitingForNetwork": "Laukiama interneto ryšio",
       "close": "Uždaryti",
-      "state": "{kind, select, repair {Taisymas} other {Diegimas}}: {phase, select, resolving {skaitomi versijos metaduomenys} checking_files {tikrinami failai} downloading {atsisiunčiama} extracting_runtime {ruošiama Java} preparing_loader {veikia modų įkėliklio diegimo programa} finalizing {baigiama} cancel_requested {atšaukiama} awaiting_approval {laukiama tavo leidimo} other {vykdoma}}",
+      "state": "{kind, select, repair {Taisymas} other {Diegimas}}: {phase, select, resolving {skaitomi versijos metaduomenys} preparing_pack {ruošiamas modų paketas} backing_up {kuriama įdiegties atsarginė kopija} downloading_mods {atsisiunčiamas modų paketas} unpacking_pack {išpakuojamas modų paketas} checking_files {tikrinami failai} downloading {atsisiunčiama} extracting_runtime {ruošiama Java} preparing_loader {veikia modų įkėliklio diegimo programa} finalizing {baigiama} cancel_requested {atšaukiama} awaiting_approval {laukiama tavo leidimo} other {vykdoma}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} iš {total}, {rate}/s.",
       "transferNoSpeed": "{done} iš {total}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "Ribotas ryšys: šį mėnesį atsisiųsta {used}.",
       "quiet": "Žaidžiant lėčiau",
       "faster": "Greičiau",
-      "fasterTitle": "Siųstis visu greičiu, kol baigsis dabartiniai atsisiuntimai"
+      "fasterTitle": "Siųstis visu greičiu, kol baigsis dabartiniai atsisiuntimai",
+      "preparingPack": "Ruošiama kataloge",
+      "preparingPackCount": "Ruošiama kataloge: {kept} iš {total}",
+      "retryWithoutCopy": "Kartoti be kopijos",
+      "content": {
+        "what": "{kind, select, mods {Pridedama „{title}“} world {Pridedamas žemėlapis „{title}“} update_all {Atnaujinama {total, plural, one {# failas} few {# failai} many {# failo} other {# failų}}} mood_add {Pridedama modų grupė „{title}“} fav_install {Diegiama {total, plural, one {# projektas} few {# projektai} many {# projekto} other {# projektų}} iš mėgstamiausių} other {Atnaujinami nuotaikos modai}}",
+        "phase": "{phase, select, fetching {Katalogas gauna failus} downloading {Atsisiunčiama} unpacking {Išpakuojama} other {Pradedama}}",
+        "steps": "Baigta {done, number} iš {total, number}",
+        "stepsFailed": "Baigta {done, number} iš {total, number}, nepavyko atnaujinti: {failed, number}",
+        "done": "{kind, select, mods {„{title}“ pridėta.} world {Žemėlapis pridėtas kaip pasaulis „{world}“.} update_all {Atnaujinta {updated, number} iš {total, number}.} mood_add {Modų grupė „{title}“ pridėta.} other {Nuotaikos modai atnaujinti.}}",
+        "favSkipped": "Nepavyko įdiegti {count, plural, one {# projekto} few {# projektų} many {# projekto} other {# projektų}}.",
+        "removeNamed": "Pašalinti „{name}“ iš atsisiuntimų",
+        "waiting": "{what}. Prasidės, kai baigsis dabartinis veiksmas."
+      }
     },
     "friends": {
       "open": "Draugai ir pokalbiai",
@@ -7477,6 +7501,19 @@
         "save": "Išsaugoti",
         "delete": "Ištrinti",
         "confirmDelete": "Ištrinti šią žinutę visiems?"
+      },
+      "presence": {
+        "statusMenu": "Būsena",
+        "online": "Prisijungęs",
+        "onlineHint": "Draugai mato, kad esate prisijungę",
+        "dnd": "Netrukdyti",
+        "dndHint": "Be garsų, pranešimų ir skambučių",
+        "invisible": "Nematomas",
+        "invisibleHint": "Draugams atrodys, kad esate atsijungę",
+        "onServer": "Serveryje {server}",
+        "shareServer": "Rodyti draugams serverį, kuriame žaidžiu",
+        "shareServerHint": "Draugai galės vienu spustelėjimu prisijungti prie viešojo serverio, kuriame žaidžiate.",
+        "joinServer": "Prisijungti prie {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "Palaikomas ryšys su draugais",
         "channelName": "Veikimas fone",
         "worldClosedIdle": "Pasaulis „{name}“ uždarytas: jame 30 minučių nieko nebuvo. Pasaulis išsaugotas.",
-        "whyAwake": "Draugai žaidžia šiame kompiuteryje atvertame pasaulyje"
+        "whyAwake": "Draugai žaidžia šiame kompiuteryje atvertame pasaulyje",
+        "updateReady": "Paleisti iš naujo ir atnaujinti į {version}",
+        "updateAvailable": "Yra atnaujinimas {version}"
       },
       "friends": {
         "calling": "jums skambina",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Daugiau nerodyti"
+    },
+    "rosetta": {
+      "title": "Įdiekite Rosetta 2, kad galėtumėte žaisti",
+      "lead": "Senesnėse Minecraft versijose, skirtose Mac, naudojamos Intel bibliotekos. Vieną kartą įdiekite Apple sukurtą Rosetta 2, kad šios versijos veiktų kompiuteriuose su Apple lustais.",
+      "leadVersion": "Mac skirtoje Minecraft {version} versijoje naudojamos Intel bibliotekos. Vieną kartą įdiekite Apple sukurtą Rosetta 2, kad ši versija veiktų kompiuteriuose su Apple lustais.",
+      "stepOpen": "Mac kompiuteryje atverkite terminalą.",
+      "stepRun": "Įklijuokite ir paleiskite šią komandą, tada patvirtinkite diegimą:",
+      "stepRetry": "Grįžkite čia ir spauskite „Bandyti dar kartą“. Rosetta 2 pakanka įdiegti vieną kartą.",
+      "commandLabel": "Terminalo komanda Rosetta 2 įdiegti",
+      "copy": "Kopijuoti",
+      "copied": "Nukopijuota",
+      "copyFailed": "Nepavyko nukopijuoti komandos – pažymėkite ir nukopijuokite ją patys.",
+      "openTerminal": "Atverti terminalą",
+      "tryAgain": "Bandyti dar kartą",
+      "close": "Užverti",
+      "howToInstall": "Kaip įdiegti Rosetta 2"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Šiai Minecraft versijai nėra įdiegčių pagal nuotaiką. Pasirinkite kitą.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Šiai Minecraft versijai reikia naujesnės Java nei įtaisyta programėlėje.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Šios Minecraft versijos aprašo formatas nepalaikomas paleidiklyje.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Šios Minecraft versijos savosios bibliotekos yra tik Mac kompiuteriams su Intel procesoriais. Su Apple lustais veikia 1.19 ir naujesnės versijos.",
     "This RTX Remix release is no longer available. Choose another version.": "Ši išleista RTX Remix versija nebesiūloma. Pasirinkite kitą versiją.",
     "This RTX Remix version isn’t available.": "Ši RTX Remix versija nesiūloma.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Ši paskyra dar neturi Minecraft: Java Edition profilio. Sukurkite jį svetainėje minecraft.net ir bandykite dar kartą.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "Tai nėra įprastas aplankas.",
     "This is not a room.": "Tai nėra kambarys.",
     "This is not a server address.": "Tai nėra serverio adresas.",
-    "This is not a server from the catalog.": "Tai nėra serveris iš katalogo.",
+    "This is not a server from the catalog.": "Šio serverio nėra serverių kataloge.",
     "This is not a server pack from the catalog.": "Tai nėra serverio modų paketas iš katalogo.",
     "This is not a sound device.": "Tai nėra garso įrenginys.",
     "This isn’t a step in joining a server.": "Tai nėra prisijungimo prie serverio žingsnis.",
@@ -10199,6 +10253,21 @@
     "This world handoff uses an unsupported format.": "Šio pasaulio perdavimo formatas nepalaikomas.",
     "This file isn’t a Minecraft mod (.jar).": "Šis failas nėra „Minecraft“ modas (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Nuvilkite tik vieną aplanką, zip arba .mrpack failą.",
-    "Too many files selected.": "Pasirinkta per daug failų."
+    "Too many files selected.": "Pasirinkta per daug failų.",
+    "Opening Terminal": "Atveriamas terminalas",
+    "Opening Terminal is only available on macOS.": "Terminalą galima atverti tik macOS.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Šiai „Minecraft“ versijai kompiuteriuose su „Apple Silicon“ reikia „Rosetta 2“. Atidarykite programą „Terminal“, įvykdykite komandą softwareupdate --install-rosetta ir bandykite dar kartą.",
+    "Nothing is waiting to be taken out.": "Čia nėra ko pašalinti.",
+    "Nothing is waiting to be tried again.": "Čia nėra ko bandyti iš naujo.",
+    "Saving the pending setup": "Išsaugomas atidėtas diegimas",
+    "The data folder isn’t ready yet.": "Duomenų aplankas dar neparuoštas.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Paleidiklis pasileido iš naujo dar nenukopijavus šio modų paketo failų. Importuokite jį dar kartą.",
+    "The update was cancelled.": "Atnaujinimas atšauktas.",
+    "There is no pending modpack update to retry.": "Nėra atidėto modų paketo atnaujinimo, kurį būtų galima pakartoti.",
+    "There is nothing to update.": "Nėra ką atnaujinti.",
+    "This content cannot be added.": "Šio turinio pridėti negalima.",
+    "This installation no longer exists.": "Šios įdiegties nebėra.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "Atsisiuntimų eilėje per daug užduočių. Palaukite, kol dalis jų bus baigtos.",
+    "Wait until the builds in Downloads are imported.": "Palaukite, kol bus perkelti modų paketai iš skilties „Atsisiuntimai“."
   }
 }

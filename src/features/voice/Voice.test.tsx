@@ -618,5 +618,13 @@ describe('Settings → Voice', () => {
     await waitFor(() => {
       expect(sets()).toEqual([{ muted: true }, { deafened: true }]);
     });
+
+    // A letter typed into a field (the chat) is only a letter there.
+    const field = document.createElement('input');
+    document.body.append(field);
+    fireEvent.keyDown(field, { code: 'KeyM' });
+    field.remove();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(sets()).toEqual([{ muted: true }, { deafened: true }]);
   });
 });

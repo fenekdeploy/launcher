@@ -5,7 +5,9 @@
 use std::ffi::c_void;
 
 use windows::Win32::Foundation::{COLORREF, HWND};
-use windows::Win32::Globalization::{GetUserDefaultUILanguage, LCIDToLocaleName};
+use windows::Win32::Globalization::{
+    GetUserDefaultUILanguage, GetUserPreferredUILanguages, LCIDToLocaleName, MUI_LANGUAGE_NAME,
+};
 use windows::Win32::Graphics::Dwm::{DWMWINDOWATTRIBUTE, DwmSetWindowAttribute};
 use windows::Win32::Graphics::Gdi::{
     BI_RGB, BITMAPINFO, BITMAPINFOHEADER, DIB_RGB_COLORS, DeleteObject, GetDC, GetDIBits, ReleaseDC,
@@ -23,7 +25,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     DestroyIcon, GetIconInfo, HICON, ICONINFO, IMAGE_ICON, LR_DEFAULTCOLOR, LoadImageW,
     SW_SHOWNORMAL,
 };
-use windows::core::{HSTRING, PCWSTR, w};
+use windows::core::{HSTRING, PCWSTR, PWSTR, w};
 
 use crate::sys;
 use crate::ui::Color;
@@ -124,8 +126,14 @@ pub fn dark_mode() -> bool {
     ) == Some(0)
 }
 
-/// The language of Windows' own interface.
+/// The language of Windows' own interface: reads the ordered preferred UI
+/// language list (supports non-LCID locales and MUI fallback order on Windows
+/// 10/11), falling back to the single-LCID API if the list cannot be queried.
 pub fn system_lang() -> Lang {
+    let preferred = preferred_ui_languages();
+    if !preferred.is_empty() {
+        return Lang::from_locales(preferred);
+    }
     // SAFETY: no arguments.
     let id = unsafe { GetUserDefaultUILanguage() };
     let mut name = [0u16; 85];
@@ -136,6 +144,40 @@ pub fn system_lang() -> Lang {
         .saturating_sub(1)
         .min(name.len());
     Lang::from_locale(&String::from_utf16_lossy(&name[..len]))
+}
+
+fn preferred_ui_languages() -> Vec<String> {
+    let mut count: u32 = 0;
+    let mut len: u32 = 0;
+    // SAFETY: passing None asks Windows for the required UTF-16 buffer length.
+    let ok = unsafe { GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &mut count, None, &mut len) }
+        .is_ok();
+    if !ok || len == 0 || len > 4096 {
+        return Vec::new();
+    }
+    let Ok(cap) = usize::try_from(len) else {
+        return Vec::new();
+    };
+    let mut buf = vec![0u16; cap];
+    // SAFETY: `buf` is initialized with `len` UTF-16 code units as requested.
+    let ok = unsafe {
+        GetUserPreferredUILanguages(
+            MUI_LANGUAGE_NAME,
+            &mut count,
+            Some(PWSTR(buf.as_mut_ptr())),
+            &mut len,
+        )
+    }
+    .is_ok();
+    if !ok {
+        return Vec::new();
+    }
+    let used = usize::try_from(len).unwrap_or(0).min(buf.len());
+    buf[..used]
+        .split(|&ch| ch == 0)
+        .filter(|part| !part.is_empty())
+        .map(String::from_utf16_lossy)
+        .collect()
 }
 
 fn colorref(c: Color) -> COLORREF {

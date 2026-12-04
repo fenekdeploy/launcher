@@ -2185,7 +2185,11 @@
         "preparing_loader": "កំពុងដំឡើងកម្មវិធីផ្ទុកម៉ូដ",
         "finalizing": "កំពុងបញ្ចប់",
         "cancel_requested": "កំពុងបោះបង់",
-        "awaiting_approval": "កំពុងរង់ចាំការអនុញ្ញាតពីអ្នក"
+        "awaiting_approval": "កំពុងរង់ចាំការអនុញ្ញាតពីអ្នក",
+        "preparing_pack": "កំពុងរៀបចំកញ្ចប់ម៉ូដ",
+        "backing_up": "កំពុងបង្កើតច្បាប់ចម្លងបម្រុងទុកនៃច្បាប់ចម្លងហ្គេម",
+        "downloading_mods": "កំពុងទាញយកកញ្ចប់ម៉ូដ",
+        "unpacking_pack": "កំពុងពន្លាកញ្ចប់ម៉ូដ"
       },
       "progressLabel": "វឌ្ឍនភាពទាញយក",
       "bytes": "{done} ក្នុងចំណោម {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "អាជ្ញាបណ្ណបណ្ណាល័យហ្គេមលើទូរសព្ទនេះ",
       "gameVersions": "កំណែ និងកូដប្រភព",
       "versionLine": "កំណែ {version}, {profile, select, debug {សម្រាប់រកកំហុស} other {សម្រាប់ចេញផ្សាយ}}",
-      "discord": "Discord របស់យើង"
+      "discord": "Discord របស់យើង",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "អ្នកអាចដំឡើង ជួសជុល និងបើកហ្គេមបាន។ បើគ្មានគណនី Microsoft ទេ ហ្គេមនឹងបើកជាកំណែសាកល្បងលេង Minecraft ទោះបីជាអ្នកបានចូលគណនីកម្មវិធីបើកហ្គេមក៏ដោយ។"
@@ -4668,8 +4673,6 @@
         "next": "បន្ទាប់",
         "cancel": "បោះបង់",
         "planning": "កំពុងពិនិត្យមើលថាត្រូវការអ្វីខ្លះ…",
-        "done": "{count, plural, other {ឯកសារ # បានដាក់រួចរាល់}}។ វានឹងដំណើរការនៅពេលអ្នកបើកហ្គេមលើកក្រោយ។",
-        "close": "បិទ",
         "misfit": {
           "no_loader": "ច្បាប់ចម្លងហ្គេមនេះមិនមានកម្មវិធីផ្ទុកម៉ូដទេ។",
           "wrong_loader": "កំណែនេះបង្កើតឡើងសម្រាប់កម្មវិធីផ្ទុកម៉ូដផ្សេង។",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "ឯកសារមួយចំនួននឹងត្រូវទាញយកពីប្រភពរបស់វាជាមុន។ វាអាចចំណាយពេលពីរបីនាទី។",
         "nothingToDo": "អ្វីៗទាំងអស់មានរួចរាល់ហើយ។",
         "fetching": "បញ្ជីកំពុងទាញយក{count, plural, other {ឯកសារ #}} ពីប្រភព…",
-        "downloading": "កំពុងទាញយក៖ {files} ក្នុងចំណោមឯកសារ {total}",
-        "starting": "កំពុងចាប់ផ្ដើម…",
-        "progress": "វឌ្ឍនភាពទាញយក",
-        "stop": "បញ្ឈប់",
         "install": "ដំឡើង",
         "turnOn": "វាក៏នឹងបើក៖ {names}",
         "held": "{title}៖ បញ្ជីកំពុងពិនិត្យឯកសារនេះរកកូដព្យាបាទ ដូច្នេះមិនទាន់អាចដំឡើងវាបានទេ។",
@@ -4736,10 +4735,6 @@
         "title": "បន្ថែមផែនទី {title} ទៅ {name}",
         "becomes": "វានឹងត្រូវបានបន្ថែមជាពិភពលោកថ្មី «{world}» ({size})។ ពិភពលោកដែលអ្នកមានស្រាប់នឹងនៅដដែល។",
         "fetchingHint": "បញ្ជីត្រូវទាញយកផែនទីពីប្រភពរបស់វាជាមុនសិន។ វាអាចចំណាយពេលពីរបីនាទី។",
-        "fetching": "បញ្ជីកំពុងទាញយកផែនទីពីប្រភពរបស់វា…",
-        "downloading": "កំពុងទាញយកផែនទី…",
-        "unpacking": "កំពុងបន្ថែមពិភពលោក…",
-        "done": "ផែនទីនេះបានក្លាយជាពិភពលោក «{world}» ហើយ។ អ្នកអាចរកវាបាននៅក្នុង «លេងម្នាក់ឯង»។",
         "install": "បន្ថែមផែនទី"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{on} ក្នុងចំណោម {total}",
           "done": "រួចរាល់"
         },
-        "pinnedKept": "{count, plural, other {ឯកសារ # ដែលបានខ្ទាស់មិនត្រូវបានផ្លាស់ប្ដូរទេ}}។"
+        "pinnedKept": "{count, plural, other {ឯកសារ # ដែលបានខ្ទាស់មិនត្រូវបានផ្លាស់ប្ដូរទេ}}។",
+        "queueInBackground": "ដំឡើងនៅផ្ទៃខាងក្រោយ"
       },
       "requests": {
         "hint": "អ្វីដែលអ្នកបានស្នើឱ្យបន្ថែមទៅកាតាឡុក និងដំណើរការនៃសំណើនីមួយៗ។",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "អនុញ្ញាតពីប្រភពនេះ",
         "allowBody": "Android ស្នើសុំការអនុញ្ញាតនេះតែម្ដងប៉ុណ្ណោះ។ សូមបើកកុងតាក់នេះ រួចត្រឡប់មកវិញ។ ការធ្វើបច្ចុប្បន្នភាពនឹងបន្តដោយស្វ័យប្រវត្តិ។",
         "openSettings": "បើកការកំណត់"
-      }
+      },
+      "installingNow": "កំពុងដំឡើងបច្ចុប្បន្នភាព…",
+      "readyBarTitle": "កម្មវិធីបើកហ្គេម {version} រួចរាល់សម្រាប់ដំឡើង",
+      "readyBarMandatory": "បច្ចុប្បន្នភាពចាំបាច់ {version}",
+      "readyBarDetails": "ព័ត៌មានលម្អិត",
+      "readyBarLater": "ពេលក្រោយ",
+      "misplacedNotice": "សូមផ្លាស់ទីកម្មវិធីបើកហ្គេមទៅថត Applications ដើម្បីឱ្យវាអាចធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិ។",
+      "moveToApplications": "ផ្លាស់ទីទៅ Applications",
+      "noticeApt": "កម្មវិធីបើកហ្គេមនេះបានដំឡើងពីកញ្ចប់ .deb ជាមួយឃ្លាំង APT របស់យើង។ សូមធ្វើបច្ចុប្បន្នភាពវាក្នុងស្ថានីយបញ្ជា៖",
+      "noticeDnf": "កម្មវិធីបើកហ្គេមនេះបានដំឡើងពីកញ្ចប់ .rpm ជាមួយឃ្លាំង DNF របស់យើង។ សូមធ្វើបច្ចុប្បន្នភាពវាក្នុងស្ថានីយបញ្ជា៖",
+      "noticeFlatpak": "កម្មវិធីបើកហ្គេមនេះបានដំឡើងតាម Flatpak។ សូមធ្វើបច្ចុប្បន្នភាពវាក្នុងមជ្ឈមណ្ឌលកម្មវិធី ឬក្នុងស្ថានីយបញ្ជា៖",
+      "noticeExternal": "កម្មវិធីបើកហ្គេមនេះត្រូវបានធ្វើបច្ចុប្បន្នភាពដោយកម្មវិធីគ្រប់គ្រងកញ្ចប់របស់ប្រព័ន្ធអ្នក។ សូមធ្វើបច្ចុប្បន្នភាពនៅទីនោះ ដើម្បីដំឡើងកំណែ {version}។",
+      "commandLabel": "ពាក្យបញ្ជាក្នុងស្ថានីយបញ្ជាសម្រាប់ធ្វើបច្ចុប្បន្នភាពកម្មវិធីបើកហ្គេម",
+      "copy": "ចម្លង",
+      "copied": "ចម្លងរួចហើយ",
+      "downloadManually": "ទាញយកកញ្ចប់ដោយខ្លួនឯង"
     },
     "downloads": {
       "title": "ការទាញយក",
@@ -7090,7 +7101,7 @@
       "addToQueue": "បន្ថែមទៅជួរ",
       "waitingForNetwork": "កំពុងរង់ចាំការតភ្ជាប់អ៊ីនធឺណិត",
       "close": "បិទ",
-      "state": "{kind, select, repair {ការជួសជុល} other {ការដំឡើង}}៖ {phase, select, resolving {កំពុងអានព័ត៌មានកំណែ} checking_files {កំពុងពិនិត្យឯកសារ} downloading {កំពុងទាញយក} extracting_runtime {កំពុងរៀបចំ Java} preparing_loader {កំពុងដំណើរការកម្មវិធីដំឡើងកម្មវិធីផ្ទុកម៉ូដ} finalizing {កំពុងបញ្ចប់} cancel_requested {កំពុងបោះបង់} awaiting_approval {កំពុងរង់ចាំការអនុញ្ញាតពីអ្នក} other {កំពុងដំណើរការ}}",
+      "state": "{kind, select, repair {ការជួសជុល} other {ការដំឡើង}}៖ {phase, select, resolving {កំពុងអានព័ត៌មានកំណែ} preparing_pack {កំពុងរៀបចំកញ្ចប់ម៉ូដ} backing_up {កំពុងបង្កើតច្បាប់ចម្លងបម្រុងទុកនៃច្បាប់ចម្លងហ្គេម} downloading_mods {កំពុងទាញយកកញ្ចប់ម៉ូដ} unpacking_pack {កំពុងពន្លាកញ្ចប់ម៉ូដ} checking_files {កំពុងពិនិត្យឯកសារ} downloading {កំពុងទាញយក} extracting_runtime {កំពុងរៀបចំ Java} preparing_loader {កំពុងដំណើរការកម្មវិធីដំឡើងកម្មវិធីផ្ទុកម៉ូដ} finalizing {កំពុងបញ្ចប់} cancel_requested {កំពុងបោះបង់} awaiting_approval {កំពុងរង់ចាំការអនុញ្ញាតពីអ្នក} other {កំពុងដំណើរការ}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} ក្នុងចំណោម {total}, {rate}/វិ។",
       "transferNoSpeed": "{done} ក្នុងចំណោម {total}។",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "ការតភ្ជាប់មានកំណត់ទិន្នន័យ៖ ខែនេះបានទាញយក {used}។",
       "quiet": "យឺតជាងពេលកំពុងលេង",
       "faster": "លឿនជាង",
-      "fasterTitle": "ទាញយកក្នុងល្បឿនពេញរហូតដល់ការទាញយកបច្ចុប្បន្នបញ្ចប់"
+      "fasterTitle": "ទាញយកក្នុងល្បឿនពេញរហូតដល់ការទាញយកបច្ចុប្បន្នបញ្ចប់",
+      "preparingPack": "កំពុងរៀបចំនៅក្នុងកាតាឡុក",
+      "preparingPackCount": "កំពុងរៀបចំនៅក្នុងកាតាឡុក៖ {kept} ក្នុងចំណោម {total}",
+      "retryWithoutCopy": "សាកម្ដងទៀតដោយមិនចម្លង",
+      "content": {
+        "what": "{kind, select, mods {កំពុងបន្ថែម «{title}»} world {កំពុងបន្ថែមផែនទី «{title}»} update_all {កំពុងធ្វើបច្ចុប្បន្នភាពឯកសារ {total, plural, other {#}}} mood_add {កំពុងបន្ថែមក្រុមម៉ូដ «{title}»} fav_install {កំពុងដំឡើងគម្រោង {total, plural, other {#}} ពីបញ្ជីសំណព្វ} other {កំពុងធ្វើបច្ចុប្បន្នភាពម៉ូដតាមអារម្មណ៍}}",
+        "phase": "{phase, select, fetching {កាតាឡុកកំពុងយកឯកសារ} downloading {កំពុងទាញយក} unpacking {កំពុងពន្លា} other {កំពុងចាប់ផ្ដើម}}",
+        "steps": "រួចរាល់ {done, number} ក្នុងចំណោម {total, number}",
+        "stepsFailed": "រួចរាល់ {done, number} ក្នុងចំណោម {total, number} ហើយ {failed, number} មិនអាចធ្វើបច្ចុប្បន្នភាពបានទេ",
+        "done": "{kind, select, mods {បានបន្ថែម «{title}»។} world {បានបន្ថែមផែនទីជាពិភពលោក «{world}»។} update_all {បានធ្វើបច្ចុប្បន្នភាព {updated, number} ក្នុងចំណោម {total, number}។} mood_add {បានបន្ថែមក្រុមម៉ូដ «{title}»។} other {ម៉ូដតាមអារម្មណ៍ត្រូវបានធ្វើបច្ចុប្បន្នភាពហើយ។}}",
+        "favSkipped": "{count, plural, other {មិនអាចដំឡើងគម្រោង # បានទេ។}}",
+        "removeNamed": "ដក «{name}» ចេញពីការទាញយក",
+        "waiting": "{what}។ នឹងចាប់ផ្ដើមពេលប្រតិបត្តិការបច្ចុប្បន្នបញ្ចប់។"
+      }
     },
     "friends": {
       "open": "មិត្តភក្តិ និងការជជែក",
@@ -7477,6 +7501,19 @@
         "save": "រក្សាទុក",
         "delete": "លុប",
         "confirmDelete": "លុបសារនេះសម្រាប់អ្នកទាំងអស់គ្នា?"
+      },
+      "presence": {
+        "statusMenu": "ស្ថានភាព",
+        "online": "នៅលើអ៊ីនធឺណិត",
+        "onlineHint": "មិត្តភក្តិឃើញថាអ្នកនៅលើអ៊ីនធឺណិត",
+        "dnd": "កុំរំខាន",
+        "dndHint": "បិទសំឡេង ការជូនដំណឹង និងសំឡេងហៅចូល",
+        "invisible": "លាក់ខ្លួន",
+        "invisibleHint": "មិត្តភក្តិនឹងឃើញថាអ្នកមិននៅលើអ៊ីនធឺណិត",
+        "onServer": "នៅម៉ាស៊ីនមេ {server}",
+        "shareServer": "បង្ហាញមិត្តភក្តិពីម៉ាស៊ីនមេដែលខ្ញុំកំពុងលេង",
+        "shareServerHint": "មិត្តភក្តិអាចចូលម៉ាស៊ីនមេសាធារណៈដែលអ្នកកំពុងលេង ដោយចុចតែម្តង។",
+        "joinServer": "ចូល {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "បានភ្ជាប់ជាមួយមិត្តភក្តិ",
         "channelName": "ដំណើរការនៅផ្ទៃខាងក្រោយ",
         "worldClosedIdle": "ពិភពលោក «{name}» ត្រូវបានបិទ ព្រោះគ្មានអ្នកនៅក្នុងនោះអស់រយៈពេល 30 នាទី។ ពិភពលោកនេះត្រូវបានរក្សាទុកហើយ។",
-        "whyAwake": "មិត្តភក្តិកំពុងលេងក្នុងពិភពលោកដែលបើកនៅលើកុំព្យូទ័រនេះ"
+        "whyAwake": "មិត្តភក្តិកំពុងលេងក្នុងពិភពលោកដែលបើកនៅលើកុំព្យូទ័រនេះ",
+        "updateReady": "ចាប់ផ្ដើមឡើងវិញ ដើម្បីអាប់ដេតទៅ {version}",
+        "updateAvailable": "មានអាប់ដេត {version} ហើយ"
       },
       "friends": {
         "calling": "កំពុងហៅមកអ្នក",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "កុំបង្ហាញម្តងទៀត"
+    },
+    "rosetta": {
+      "title": "ដំឡើង Rosetta 2 ដើម្បីលេងកំណែនេះ",
+      "lead": "កំណែចាស់ៗរបស់ Minecraft នៅលើ Mac ប្រើបណ្ណាល័យសម្រាប់ Intel។ សូមដំឡើង Rosetta 2 របស់ Apple តែម្តង ដើម្បីឱ្យកំណែទាំងនោះអាចដំណើរការលើ Apple silicon បាន។",
+      "leadVersion": "Minecraft {version} នៅលើ Mac ប្រើបណ្ណាល័យសម្រាប់ Intel។ សូមដំឡើង Rosetta 2 របស់ Apple តែម្តង ដើម្បីឱ្យកំណែនេះអាចដំណើរការលើ Apple silicon បាន។",
+      "stepOpen": "សូមបើក Terminal នៅលើ Mac របស់អ្នក។",
+      "stepRun": "សូមបិទភ្ជាប់ និងដំណើរការពាក្យបញ្ជានេះ រួចយល់ព្រមដំឡើងតាមសាររបស់ Apple៖",
+      "stepRetry": "សូមត្រឡប់មកទីនេះវិញ ហើយចុច «ព្យាយាមម្តងទៀត»។ Rosetta 2 ត្រូវការដំឡើងតែម្តងប៉ុណ្ណោះ។",
+      "commandLabel": "ពាក្យបញ្ជា Terminal សម្រាប់ដំឡើង Rosetta 2",
+      "copy": "ចម្លង",
+      "copied": "បានចម្លង",
+      "copyFailed": "មិនអាចចម្លងពាក្យបញ្ជាបានទេ — សូមជ្រើសរើស ហើយចម្លងវាដោយខ្លួនឯង។",
+      "openTerminal": "បើក Terminal",
+      "tryAgain": "ព្យាយាមម្តងទៀត",
+      "close": "បិទ",
+      "howToInstall": "របៀបដំឡើង Rosetta 2"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "កំណែ Minecraft នេះមិនមានច្បាប់ចម្លងហ្គេមតាមអារម្មណ៍ទេ។ ជ្រើសរើសកំណែផ្សេង។",
     "This Minecraft version needs a newer Java than the one built into the app.": "កំណែ Minecraft នេះត្រូវការ Java ថ្មីជាងកំណែដែលភ្ជាប់មកជាមួយកម្មវិធី។",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "ទិន្នន័យពិពណ៌នាកំណែ Minecraft នេះប្រើទម្រង់ដែលកម្មវិធីបើកហ្គេមមិនគាំទ្រ។",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "បណ្ណាល័យដើមរបស់កំណែ Minecraft នេះមានសម្រាប់តែ Mac ដែលប្រើ Intel ប៉ុណ្ណោះ។ កំណែ 1.19 និងថ្មីជាងនេះអាចដំណើរការលើ Apple silicon បាន។",
     "This RTX Remix release is no longer available. Choose another version.": "កំណែផ្លូវការ RTX Remix នេះលែងមានផ្តល់ជូនហើយ៖ ជ្រើសរើសកំណែផ្សេង។",
     "This RTX Remix version isn’t available.": "កំណែ RTX Remix នេះមិនមានផ្តល់ជូនទេ។",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "គណនីនេះមិនទាន់មានប្រវត្តិរូប Minecraft: Java Edition ទេ។ បង្កើតវានៅ minecraft.net រួចព្យាយាមម្តងទៀត។",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "នេះមិនមែនជាថតធម្មតាទេ។",
     "This is not a room.": "នេះមិនមែនជាបន្ទប់ទេ។",
     "This is not a server address.": "នេះមិនមែនជាអាសយដ្ឋានម៉ាស៊ីនមេទេ។",
-    "This is not a server from the catalog.": "នេះមិនមែនជាម៉ាស៊ីនមេពីបញ្ជីម៉ាស៊ីនមេទេ។",
+    "This is not a server from the catalog.": "ម៉ាស៊ីនមេនេះមិនមានក្នុងបញ្ជីម៉ាស៊ីនមេទេ។",
     "This is not a server pack from the catalog.": "នេះមិនមែនជាកញ្ចប់ម៉ូដម៉ាស៊ីនមេពីកាតាឡុកទេ។",
     "This is not a sound device.": "នេះមិនមែនជាឧបករណ៍សំឡេងទេ។",
     "This isn’t a step in joining a server.": "នេះមិនមែនជាជំហាននៃការចូលម៉ាស៊ីនមេទេ។",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "ការផ្ទេរពិភពលោកនេះប្រើទម្រង់ដែលមិនត្រូវបានគាំទ្រ។",
     "This file isn’t a Minecraft mod (.jar).": "ឯកសារនេះមិនមែនជាម៉ូដ Minecraft (.jar) ទេ។",
     "Drag in just one folder, zip or .mrpack.": "សូមអូសចូលតែថតមួយ ឯកសារ zip មួយ ឬឯកសារ .mrpack មួយប៉ុណ្ណោះ។",
-    "Too many files selected.": "បានជ្រើសឯកសារច្រើនពេក។"
+    "Too many files selected.": "បានជ្រើសឯកសារច្រើនពេក។",
+    "Opening Terminal": "កំពុងបើក Terminal",
+    "Opening Terminal is only available on macOS.": "អាចបើក Terminal បានតែនៅលើ macOS ប៉ុណ្ណោះ។",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Minecraft កំណែនេះត្រូវការ Rosetta 2 ដើម្បីដំណើរការលើ Apple silicon។ សូមបើក Terminal ហើយដំណើរការពាក្យបញ្ជា៖ softwareupdate --install-rosetta រួចព្យាយាមម្ដងទៀត។",
+    "Choose a name for the installation.": "បញ្ចូលឈ្មោះសម្រាប់ច្បាប់ចម្លងហ្គេម។",
+    "Choose an installation to update.": "ជ្រើសរើសច្បាប់ចម្លងហ្គេមដែលចង់ធ្វើបច្ចុប្បន្នភាព។",
+    "Nothing is waiting to be taken out.": "នៅទីនេះមិនមានអ្វីត្រូវដកចេញទេ។",
+    "Nothing is waiting to be tried again.": "នៅទីនេះមិនមានអ្វីត្រូវសាកល្បងម្ដងទៀតទេ។",
+    "Saving the pending setup": "កំពុងរក្សាទុកការដំឡើងដែលបានពន្យារពេល",
+    "The data folder isn’t ready yet.": "ថតទិន្នន័យមិនទាន់រួចរាល់ទេ។",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "កម្មវិធីបើកហ្គេមបានចាប់ផ្ដើមឡើងវិញ មុនពេលចម្លងឯកសាររបស់កញ្ចប់ម៉ូដនេះរួច។ សូមនាំចូលវាម្ដងទៀត។",
+    "The update was cancelled.": "ការធ្វើបច្ចុប្បន្នភាពត្រូវបានបោះបង់។",
+    "There is no pending modpack update to retry.": "គ្មានការធ្វើបច្ចុប្បន្នភាពកញ្ចប់ម៉ូដដែលបានផ្អាកទុក ដើម្បីសាកល្បងម្ដងទៀតទេ។",
+    "There is nothing to update.": "គ្មានអ្វីត្រូវធ្វើបច្ចុប្បន្នភាពទេ។",
+    "This content cannot be added.": "មិនអាចបន្ថែមមាតិកានេះបានទេ។",
+    "This installation no longer exists.": "លែងមានច្បាប់ចម្លងហ្គេមនេះហើយ។",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "មានការទាញយកកំពុងរង់ចាំច្រើនពេក។ សូមរង់ចាំឱ្យការទាញយកមួយចំនួនបញ្ចប់សិន។",
+    "Wait until the builds in Downloads are imported.": "សូមរង់ចាំរហូតដល់កញ្ចប់ម៉ូដនៅក្នុង «ការទាញយក» ត្រូវបាននាំចូលរួចរាល់។"
   }
 }

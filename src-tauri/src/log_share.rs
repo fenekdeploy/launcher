@@ -216,7 +216,7 @@ impl LogShares {
                     add(crate::launch::crash::REPORT_COPY, &text);
                 }
                 if let Some(text) = crate::reports::read_text(&logs.join("output.log")) {
-                    add("latest.log", &text);
+                    add("latest.log", &crate::console::fold_text(&text));
                 }
                 let kept: Value =
                     crate::reports::read_text(&logs.join(crate::launch::crash::DIAGNOSIS_FILE))

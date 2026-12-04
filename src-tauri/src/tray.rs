@@ -191,7 +191,7 @@ pub fn start<R: Runtime>(app: &AppHandle<R>) {
         return;
     };
     let language = app.state::<AppState>().settings().language;
-    let Ok(menu) = menu(app, language.as_str(), None) else {
+    let Ok(menu) = menu(app, language.as_str(), None, None) else {
         return;
     };
     let mut builder = TrayIconBuilder::with_id(ID);
@@ -375,12 +375,52 @@ fn channel_name(language: &str) -> &'static str {
     crate::i18n::t(language, "tray.channelName")
 }
 
+/// Pending launcher update shown in the desktop tray menu.
+#[cfg(desktop)]
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct PendingUpdate {
+    version: String,
+    ready: bool,
+}
+
+#[cfg(desktop)]
+fn pending_update<R: Runtime>(app: &AppHandle<R>) -> Option<PendingUpdate> {
+    let view = app.state::<AppState>().update();
+    let version = view.version?;
+    match view.phase {
+        crate::update::Phase::Ready => Some(PendingUpdate {
+            version,
+            ready: true,
+        }),
+        crate::update::Phase::Available | crate::update::Phase::Notice => Some(PendingUpdate {
+            version,
+            ready: false,
+        }),
+        _ => None,
+    }
+}
+
+#[cfg(desktop)]
+fn update_line(language: &str, update: &PendingUpdate) -> String {
+    let key = if update.ready {
+        "tray.updateReady"
+    } else {
+        "tray.updateAvailable"
+    };
+    crate::i18n::fmt(
+        language,
+        key,
+        &[("version", crate::i18n::Arg::Text(&update.version))],
+    )
+}
+
 /// Makes the menu again when what it shows changed.
 #[cfg(desktop)]
 fn refresh<R: Runtime>(app: &AppHandle<R>) {
     let language = app.state::<AppState>().settings().language;
     let open = open_world(app);
-    let key = format!("{}\n{open:?}", language.as_str());
+    let update = pending_update(app);
+    let key = format!("{}\n{open:?}\n{update:?}", language.as_str());
     {
         let mut showing = SHOWING
             .get_or_init(Default::default)
@@ -396,14 +436,17 @@ fn refresh<R: Runtime>(app: &AppHandle<R>) {
         let Some(tray) = handle.tray_by_id(ID) else {
             return;
         };
-        if let Ok(menu) = menu(&handle, language.as_str(), open.as_ref()) {
+        if let Ok(menu) = menu(&handle, language.as_str(), open.as_ref(), update.as_ref()) {
             let _ = tray.set_menu(Some(menu));
         }
-        let tip = match &open {
-            Some(open) => format!("{NAME}\n{}", world_line(language.as_str(), open)),
-            None => NAME.to_owned(),
-        };
-        let _ = tray.set_tooltip(Some(tip));
+        let mut lines = vec![NAME.to_owned()];
+        if let Some(open) = &open {
+            lines.push(world_line(language.as_str(), open));
+        }
+        if let Some(update) = &update {
+            lines.push(update_line(language.as_str(), update));
+        }
+        let _ = tray.set_tooltip(Some(lines.join("\n")));
     });
 }
 
@@ -412,6 +455,7 @@ fn menu<R: Runtime>(
     app: &AppHandle<R>,
     language: &str,
     open: Option<&Open>,
+    update: Option<&PendingUpdate>,
 ) -> tauri::Result<Menu<R>> {
     let w = words(language);
     let menu = Menu::new(app)?;
@@ -423,6 +467,11 @@ fn menu<R: Runtime>(
         true,
         None::<&str>,
     )?)?;
+    if let Some(update) = update {
+        menu.append(&PredefinedMenuItem::separator(app)?)?;
+        let line = update_line(language, update);
+        menu.append(&MenuItem::with_id(app, "update", line, true, None::<&str>)?)?;
+    }
     if let Some(open) = open {
         menu.append(&PredefinedMenuItem::separator(app)?)?;
         let line = world_line(language, open);
@@ -451,6 +500,37 @@ fn on_menu<R: Runtime>(app: &AppHandle<R>, id: &str) {
             app.state::<Clicked>().put(Target::Chats);
             controller.show_main_window(app);
             let _ = app.emit_to(MAIN_WINDOW, EVENT, ());
+        }
+        "update" => {
+            // Installing reads and checks the package: off the main thread, so the
+            // window and the hang watch keep going (find-bugs P8). The window opens
+            // only when there is nothing ready or the install could not start.
+            if let Some(updates) = app
+                .try_state::<std::sync::Arc<crate::update::Updates>>()
+                .map(|u| std::sync::Arc::clone(&u))
+                && updates.is_ready()
+            {
+                let handle = app.clone();
+                tauri::async_runtime::spawn_blocking(move || {
+                    if updates.restart_now(&handle).is_err() {
+                        handle
+                            .state::<LifecycleController>()
+                            .show_main_window(&handle);
+                    }
+                });
+                return;
+            }
+            controller.show_main_window(app);
+            let handle = app.clone();
+            tauri::async_runtime::spawn(async move {
+                for _ in 0..20 {
+                    if handle.get_webview_window(MAIN_WINDOW).is_some() {
+                        break;
+                    }
+                    tokio::time::sleep(Duration::from_millis(100)).await;
+                }
+                let _ = handle.emit_to(MAIN_WINDOW, "launcher://open-update", ());
+            });
         }
         "close_world" => {
             if let Some(worlds) = app.try_state::<std::sync::Arc<crate::worlds::app::Worlds>>() {

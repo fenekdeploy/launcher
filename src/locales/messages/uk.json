@@ -2185,7 +2185,11 @@
         "preparing_loader": "Запуск інсталятора завантажувача модів",
         "finalizing": "Завершення",
         "cancel_requested": "Скасування",
-        "awaiting_approval": "Потрібен ваш дозвіл"
+        "awaiting_approval": "Потрібен ваш дозвіл",
+        "preparing_pack": "Підготовка збірки",
+        "backing_up": "Резервне копіювання інсталяції",
+        "downloading_mods": "Завантаження збірки",
+        "unpacking_pack": "Розпакування збірки"
       },
       "progressLabel": "Перебіг завантаження",
       "bytes": "{done} із {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "Ліцензії бібліотек гри на цьому телефоні",
       "gameVersions": "Версії та вихідний код",
       "versionLine": "Версія {version}, {profile, select, debug {налагоджувальна збірка} other {релізна збірка}}",
-      "discord": "Наш Discord"
+      "discord": "Наш Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Можна встановлювати, відновлювати й запускати гру. Без облікового запису Microsoft запускається демоверсія Minecraft, навіть якщо ви ввійшли в обліковий запис лаунчера."
@@ -4664,8 +4669,6 @@
         "next": "Далі",
         "cancel": "Скасувати",
         "planning": "Перевіряємо, що для цього потрібно…",
-        "done": "{count, plural, one {# файл на місці} few {# файли на місці} many {# файлів на місці} other {# файла на місці}}. Усе запрацює під час наступного запуску гри.",
-        "close": "Закрити",
         "misfit": {
           "no_loader": "У цій інсталяції немає завантажувача модів.",
           "wrong_loader": "Цю версію створено для іншого завантажувача модів.",
@@ -4683,10 +4686,6 @@
         "fetchingHint": "Частину файлів спершу буде завантажено з джерела. Це може зайняти кілька хвилин.",
         "nothingToDo": "Усе вже на місці.",
         "fetching": "Каталог завантажує з джерела {count, plural, few {# файли} many {# файлів} one {# файл} other {# файла}}…",
-        "downloading": "Завантажено файлів: {files} із {total}",
-        "starting": "Починаємо…",
-        "progress": "Перебіг завантаження",
-        "stop": "Зупинити",
         "install": "Встановити",
         "turnOn": "Також увімкнуться: {names}",
         "held": "{title}: каталог перевіряє цей файл на шкідливий код, тому встановити його поки не можна.",
@@ -4732,10 +4731,6 @@
         "title": "Додати карту {title} до «{name}»",
         "becomes": "Вона з’явиться як новий світ «{world}» ({size}). Твої світи залишаться без змін.",
         "fetchingHint": "Спочатку каталог завантажить карту з джерела. Це може тривати кілька хвилин.",
-        "fetching": "Каталог завантажує карту з джерела…",
-        "downloading": "Завантаження карти…",
-        "unpacking": "Додавання світу…",
-        "done": "Карту додано як світ «{world}». Ти знайдеш його в розділі «Одиночна гра».",
         "install": "Додати карту"
       },
       "bringIn": {
@@ -4940,7 +4935,8 @@
           "count": "{on} із {total}",
           "done": "Готово"
         },
-        "pinnedKept": "{count, plural, one {# закріплений файл не змінено.} few {# закріплені файли не змінено.} many {# закріплених файлів не змінено.} other {# закріпленого файла не змінено.}}"
+        "pinnedKept": "{count, plural, one {# закріплений файл не змінено.} few {# закріплені файли не змінено.} many {# закріплених файлів не змінено.} other {# закріпленого файла не змінено.}}",
+        "queueInBackground": "Встановити у фоні"
       },
       "requests": {
         "hint": "Що ви просили додати до каталогу та на якому етапі кожен запит.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "Дозволити з цього джерела",
         "allowBody": "Android запитує про це лише раз. Увімкніть перемикач і поверніться назад. Оновлення продовжиться автоматично.",
         "openSettings": "Відкрити налаштування"
-      }
+      },
+      "installingNow": "Установлення оновлення…",
+      "readyBarTitle": "Лаунчер {version} готовий до встановлення",
+      "readyBarMandatory": "Обов’язкове оновлення {version}",
+      "readyBarDetails": "Докладніше",
+      "readyBarLater": "Пізніше",
+      "misplacedNotice": "Перенесіть лаунчер у «Програми», щоб він міг оновлюватися сам.",
+      "moveToApplications": "Перенести в «Програми»",
+      "noticeApt": "Цю копію встановлено з пакунка .deb з нашим APT-репозиторієм. Оновіть її в терміналі:",
+      "noticeDnf": "Цю копію встановлено з пакунка .rpm з нашим DNF-репозиторієм. Оновіть її в терміналі:",
+      "noticeFlatpak": "Цю копію встановлено через Flatpak. Оновіть її в центрі програм або в терміналі:",
+      "noticeExternal": "Цю копію оновлює системний менеджер пакунків. Оновіть лаунчер у ньому до версії {version}.",
+      "commandLabel": "Команда в терміналі для оновлення лаунчера",
+      "copy": "Копіювати",
+      "copied": "Скопійовано",
+      "downloadManually": "Завантажити пакунок вручну"
     },
     "downloads": {
       "title": "Завантаження",
@@ -7090,7 +7101,7 @@
       "addToQueue": "Додати до черги",
       "waitingForNetwork": "Очікування підключення до інтернету",
       "close": "Закрити",
-      "state": "{kind, select, repair {Відновлення} other {Встановлення}}: {phase, select, resolving {читання опису версії} checking_files {перевірка файлів} downloading {завантаження} extracting_runtime {підготовка Java} preparing_loader {працює інсталятор завантажувача модів} finalizing {завершення} cancel_requested {скасування} awaiting_approval {очікування твого дозволу} other {виконується}}",
+      "state": "{kind, select, repair {Відновлення} other {Встановлення}}: {phase, select, resolving {читання опису версії} preparing_pack {підготовка збірки} backing_up {створення резервної копії інсталяції} downloading_mods {завантаження збірки} unpacking_pack {розпакування збірки} checking_files {перевірка файлів} downloading {завантаження} extracting_runtime {підготовка Java} preparing_loader {працює інсталятор завантажувача модів} finalizing {завершення} cancel_requested {скасування} awaiting_approval {очікування твого дозволу} other {виконується}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} із {total}, {rate}/с.",
       "transferNoSpeed": "{done} із {total}.",
@@ -7109,7 +7120,20 @@
       "faster": "Швидше",
       "fasterTitle": "Завантажувати на повній швидкості, доки не завершаться поточні завантаження",
       "startsAfter": "{kind, select, repair {Відновлення} other {Встановлення}}. Почнеться, коли завершиться поточна операція.",
-      "waitsForNetwork": "{kind, select, repair {Відновлення} other {Встановлення}}. Очікування підключення до інтернету."
+      "waitsForNetwork": "{kind, select, repair {Відновлення} other {Встановлення}}. Очікування підключення до інтернету.",
+      "preparingPack": "Підготовка в каталозі",
+      "preparingPackCount": "Підготовка в каталозі: {kept} із {total}",
+      "retryWithoutCopy": "Повторити без копії",
+      "content": {
+        "what": "{kind, select, mods {Додаємо «{title}»} world {Додаємо мапу «{title}»} update_all {Оновлюємо {total, plural, one {# файл} few {# файли} many {# файлів} other {# файла}}} mood_add {Додаємо блок «{title}»} fav_install {Встановлюємо {total, plural, one {# проєкт} few {# проєкти} many {# проєктів} other {# проєкту}} з обраного} other {Оновлюємо моди настрою}}",
+        "phase": "{phase, select, fetching {Каталог отримує файли} downloading {Завантаження} unpacking {Розпакування} other {Починаємо}}",
+        "steps": "Готово {done, number} із {total, number}",
+        "stepsFailed": "Готово {done, number} із {total, number}, не вдалося оновити: {failed, number}",
+        "done": "{kind, select, mods {Додано «{title}».} world {Мапу додано як світ «{world}».} update_all {Оновлено {updated, number} із {total, number}.} mood_add {Блок «{title}» додано.} other {Моди настрою оновлено.}}",
+        "favSkipped": "{count, plural, one {Не вдалося встановити # проєкт.} few {Не вдалося встановити # проєкти.} many {Не вдалося встановити # проєктів.} other {Не вдалося встановити # проєкту.}}",
+        "removeNamed": "Прибрати «{name}» із завантажень",
+        "waiting": "{what}. Почнеться, коли завершиться поточна операція."
+      }
     },
     "friends": {
       "open": "Друзі й чати",
@@ -7477,6 +7501,19 @@
         "save": "Зберегти",
         "delete": "Видалити",
         "confirmDelete": "Видалити це повідомлення для всіх?"
+      },
+      "presence": {
+        "statusMenu": "Статус",
+        "online": "У мережі",
+        "onlineHint": "Друзі бачать, що ви в мережі",
+        "dnd": "Не турбувати",
+        "dndHint": "Без звуків, сповіщень і дзвінків",
+        "invisible": "Невидимка",
+        "invisibleHint": "Для друзів ви будете не в мережі",
+        "onServer": "На сервері {server}",
+        "shareServer": "Показувати друзям сервер, на якому я граю",
+        "shareServerHint": "Друзі зможуть приєднатися до публічного сервера одним клацанням.",
+        "joinServer": "Зайти на {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "На зв’язку з друзями",
         "channelName": "Робота у фоні",
         "worldClosedIdle": "Світ «{name}» закрито: у ньому 30 хвилин нікого не було. Світ збережено.",
-        "whyAwake": "Друзі грають у світі, відкритому на цьому комп’ютері"
+        "whyAwake": "Друзі грають у світі, відкритому на цьому комп’ютері",
+        "updateReady": "Перезапустити й оновити до {version}",
+        "updateAvailable": "Доступне оновлення {version}"
       },
       "friends": {
         "calling": "телефонує вам",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Більше не показувати"
+    },
+    "rosetta": {
+      "title": "Установіть Rosetta 2 для запуску",
+      "lead": "Старі версії Minecraft на Mac використовують бібліотеки для Intel. Установіть Rosetta 2 від Apple один раз, щоб ці версії запускалися на Apple Silicon.",
+      "leadVersion": "Minecraft {version} на Mac використовує бібліотеки для Intel. Установіть Rosetta 2 від Apple один раз, щоб ця версія запускалася на Apple Silicon.",
+      "stepOpen": "Відкрийте «Термінал» на своєму Mac.",
+      "stepRun": "Вставте й виконайте цю команду, а потім підтвердьте встановлення:",
+      "stepRetry": "Поверніться сюди й натисніть «Повторити». Rosetta 2 потрібно встановити лише один раз.",
+      "commandLabel": "Команда Термінала для встановлення Rosetta 2",
+      "copy": "Копіювати",
+      "copied": "Скопійовано",
+      "copyFailed": "Не вдалося скопіювати команду — виділіть і скопіюйте її вручну.",
+      "openTerminal": "Відкрити Термінал",
+      "tryAgain": "Повторити",
+      "close": "Закрити",
+      "howToInstall": "Як установити Rosetta 2"
     }
   },
   "errors": {
@@ -9830,7 +9885,6 @@
     "This Minecraft version has no demo mode. Sign in with an account that owns Minecraft to play it.": "У цій версії Minecraft немає деморежиму. Щоб грати в неї, увійдіть в обліковий запис, на якому придбано Minecraft.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Цій версії Minecraft потрібна новіша Java, ніж вбудована в застосунок.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Опис цієї версії Minecraft має формат, який лаунчер не підтримує.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Нативні бібліотеки цієї версії Minecraft є лише для Mac з процесором Intel. На Apple silicon працюють версії від 1.19 і новіші.",
     "This RTX Remix release is no longer available. Choose another version.": "Цей випуск RTX Remix більше недоступний: виберіть іншу версію.",
     "This RTX Remix version isn’t available.": "Ця версія RTX Remix недоступна.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Цей обліковий запис ще не має профілю Minecraft: Java Edition. Створіть його на minecraft.net і спробуйте знову.",
@@ -9886,7 +9940,7 @@
     "This is not a regular folder.": "Це не звичайна папка.",
     "This is not a room.": "Це не кімната.",
     "This is not a server address.": "Це не адреса сервера.",
-    "This is not a server from the catalog.": "Це не сервер із каталогу.",
+    "This is not a server from the catalog.": "Цього сервера немає в каталозі серверів.",
     "This is not a server pack from the catalog.": "Це не збірка сервера з каталогу.",
     "This is not a sound device.": "Це не звуковий пристрій.",
     "This isn’t a step in joining a server.": "Це не крок входу на сервер.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "Формат цього передавання світу не підтримується.",
     "This file isn’t a Minecraft mod (.jar).": "Цей файл — не мод Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Перетягніть лише одну папку, zip або .mrpack.",
-    "Too many files selected.": "Вибрано забагато файлів."
+    "Too many files selected.": "Вибрано забагато файлів.",
+    "Opening Terminal": "Відкриття «Термінала»",
+    "Opening Terminal is only available on macOS.": "Відкрити «Термінал» можна лише на macOS.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Для цієї версії Minecraft на Apple silicon потрібна Rosetta 2. Відкрийте «Термінал», виконайте команду softwareupdate --install-rosetta і спробуйте знову.",
+    "Choose a name for the installation.": "Введіть назву інсталяції.",
+    "Choose an installation to update.": "Виберіть інсталяцію для оновлення.",
+    "Nothing is waiting to be taken out.": "Тут немає чого прибирати.",
+    "Nothing is waiting to be tried again.": "Тут немає чого пробувати знову.",
+    "Saving the pending setup": "Збереження відкладеного встановлення",
+    "The data folder isn’t ready yet.": "Папка даних ще не готова.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Лаунчер перезапустився до завершення копіювання файлів цієї збірки. Перенесіть її ще раз.",
+    "The update was cancelled.": "Оновлення скасовано.",
+    "There is no pending modpack update to retry.": "Немає відкладеного оновлення збірки для повторної спроби.",
+    "There is nothing to update.": "Немає чого оновлювати.",
+    "This content cannot be added.": "Це не можна додати.",
+    "This installation no longer exists.": "Цієї інсталяції більше немає.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "У завантаженнях забагато всього. Зачекайте, поки частина завершиться.",
+    "Wait until the builds in Downloads are imported.": "Дочекайтеся перенесення збірок із «Завантажень»."
   }
 }

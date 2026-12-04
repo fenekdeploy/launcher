@@ -8,7 +8,7 @@ import { hasPlayer } from '../features/accounts/players';
 import { RunStatus } from '../features/diagnostics/RunStatus';
 import { progressPercent } from '../lib/format';
 import { useShownError } from '../lib/useShownError';
-import { ipc, onGameShot, onSiteLink } from '../lib/ipc';
+import { ipc, onGameShot, onReviewsUnseen, onSiteLink } from '../lib/ipc';
 import {
   instanceLinkOf,
   isSiteLink,
@@ -82,6 +82,7 @@ import { ErrorBoundary } from '../features/reports/ErrorBoundary';
 import { FailureOffer } from '../features/reports/FailureOffer';
 import { DataPlaceNotice } from '../features/settings/DataPlaceNotice';
 import { UpdateBadge } from '../features/updates/UpdateBadge';
+import { UpdateReadyBar } from '../features/updates/UpdateReadyBar';
 import { WhatsNew } from '../features/updates/WhatsNew';
 import { DownloadManager } from '../features/downloads/DownloadManager';
 import { CreateSessionStore } from '../features/skins/createKit';
@@ -90,6 +91,7 @@ import { hideFriends, showFriends } from '../features/friends/showChat';
 import { LaunchCheck } from '../features/mods/LaunchCheck';
 import { PackUpdatePrompt } from '../features/mods/PackUpdatePrompt';
 import { MeteredApproval } from '../features/network/MeteredApproval';
+import { RosettaDialog } from '../features/diagnostics/RosettaDialog';
 import { AddToAppMenu } from '../features/updates/AddToAppMenu';
 import { SteamOffer } from '../features/steam/SteamOffer';
 import { BigScreen } from '../features/gamepad/bigscreen/BigScreen';
@@ -282,6 +284,10 @@ export function App() {
   /** A review asked for while the welcome is open: shown over it, with a way back. */
   const [welcomeReview, setWelcomeReview] = useState(false);
   const [unseenAnswers, setUnseenAnswers] = useState(0);
+  const [reviewsTab, setReviewsTab] = useState<'new' | 'mine'>('new');
+  const [reviewsOpenKey, setReviewsOpenKey] = useState(0);
+  const [dismissedAnswersFor, setDismissedAnswersFor] = useState(0);
+  const prevLauncherAccountRef = useRef<string | null | undefined>(undefined);
   // A moderator decided on one of the player's servers: a mark on Servers.
   const [serverNews, setServerNews] = useState(0);
   // Keeps the skin generator's variants across screen switches for the signed-in account.
@@ -786,6 +792,12 @@ export function App() {
       runPaletteNow(target, main);
     });
   };
+  const openReviewsMine = () => {
+    setReview(null);
+    setReviewsTab('mine');
+    setReviewsOpenKey((k) => k + 1);
+    navigate('reviews');
+  };
   const menuItems: MenuItem[] = menuEntries.map((entry, index) =>
     entry === 'separator'
       ? { kind: 'separator', key: `separator-${String(index)}` }
@@ -802,8 +814,13 @@ export function App() {
             key: entry,
             label: strings.nav[entry],
             current: view === entry,
+            ...(entry === 'reviews' && unseenAnswers > 0 ? { badge: unseenAnswers } : {}),
             onSelect: () => {
-              if (entry === 'reviews') setReview(null);
+              if (entry === 'reviews') {
+                setReview(null);
+                setReviewsTab(unseenAnswers > 0 ? 'mine' : 'new');
+                setReviewsOpenKey((k) => k + 1);
+              }
               navigate(entry);
             },
           },
@@ -812,8 +829,9 @@ export function App() {
   // The tab bar of a phone: the screens played most, and the drawer for the rest.
   const barTabs = tabs.filter((item) => PHONE_TABS.includes(item));
   const inDrawer = chosenView !== null && !barTabs.includes(view);
-  // Answers to reviews: asked at start (at most every 6 hours, by the core)
-  // and when a screen asks to write one.
+  // Answers to reviews: asked at start only when an open review exists (zero requests
+  // otherwise), pushed live via `reviews://unseen` when background polling finds replies,
+  // and synced once on sign-in to pull replies from other devices.
   const ready = state.status === 'ready';
   // Which tabs were opened today, a flag each (stage 3): never their
   // order, their time or each press.
@@ -829,7 +847,25 @@ export function App() {
         setUnseenAnswers(mine.unseen);
       })
       .catch(() => undefined);
+    return onReviewsUnseen((count) => {
+      setUnseenAnswers(count);
+    });
   }, [ready]);
+  useEffect(() => {
+    if (!ready) return;
+    const prev = prevLauncherAccountRef.current;
+    prevLauncherAccountRef.current = launcherAccountId;
+    // One-time sync only when the player actually signs in (null -> id or account switch),
+    // never on normal startup, so users without reviews make zero network requests.
+    if (prev !== undefined && prev !== launcherAccountId && launcherAccountId !== null) {
+      void ipc
+        .reviewsMine(true)
+        .then((mine) => {
+          setUnseenAnswers(mine.unseen);
+        })
+        .catch(() => undefined);
+    }
+  }, [ready, launcherAccountId]);
   // The player's servers in the catalog: asked at start and every hour while signed
   // in; «My servers» clears the mark once it has shown what was decided.
   const launcherAccount = snapshot?.account.launcherAccount.id ?? null;
@@ -1148,6 +1184,7 @@ export function App() {
                       onOpenFeed={() => {
                         navigate('feed');
                       }}
+                      onOpenReviews={openReviewsMine}
                       onOpenServer={(server, address) => {
                         navigate('servers');
                         setServerRequest(
@@ -1216,7 +1253,9 @@ export function App() {
                     menuClassName={styles.railMenu}
                   />
                 </nav>
-                {snapshot !== null && <UpdateBadge update={snapshot.update} />}
+                {snapshot !== null && (
+                  <UpdateBadge update={snapshot.update} inGame={snapshot.currentRun !== null} />
+                )}
                 {snapshot !== null ? (
                   <RailUser
                     account={snapshot.account}
@@ -1308,6 +1347,27 @@ export function App() {
                     ) : (
                       <>
                         <StorageIssues issues={state.snapshot.storageIssues} />
+                        <UpdateReadyBar
+                          update={state.snapshot.update}
+                          inGame={state.snapshot.currentRun !== null}
+                        />
+                        {unseenAnswers > 0 &&
+                          view !== 'reviews' &&
+                          dismissedAnswersFor < unseenAnswers && (
+                            <Notice
+                              tone="info"
+                              actions={
+                                <Button size="small" onClick={openReviewsMine}>
+                                  {strings.reviews.mineTab}
+                                </Button>
+                              }
+                              onDismiss={() => {
+                                setDismissedAnswersFor(unseenAnswers);
+                              }}
+                            >
+                              {strings.nav.newAnswers({ count: unseenAnswers })}
+                            </Notice>
+                          )}
                         {view === 'feed' && (
                           <FeedView
                             snapshot={state.snapshot}
@@ -1648,10 +1708,14 @@ export function App() {
                         )}
                         {view === 'reviews' && (
                           <ReviewsView
-                            key={review?.at ?? 0}
+                            key={`${String(review?.at ?? 0)}:${String(reviewsOpenKey)}`}
                             snapshot={state.snapshot}
                             prefill={review?.prefill ?? null}
-                            onUnseen={setUnseenAnswers}
+                            initialTab={reviewsTab}
+                            onUnseen={(count) => {
+                              setUnseenAnswers(count);
+                              if (count === 0) setDismissedAnswersFor(0);
+                            }}
                           />
                         )}
                       </>
@@ -1660,6 +1724,7 @@ export function App() {
                 </main>
 
                 {snapshot !== null && <MeteredApproval snapshot={snapshot} />}
+                {snapshot !== null && <RosettaDialog snapshot={snapshot} />}
                 {linksOpen && (
                   <SiteLinkCards
                     onOpen={(link) => {

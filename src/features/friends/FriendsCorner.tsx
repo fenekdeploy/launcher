@@ -8,12 +8,19 @@ import {
   useRef,
   useState,
 } from 'react';
+import { type MenuItem, MoreMenu } from '../../app/MoreMenu';
 import { usePhoneBack } from '../../app/useBackCloses';
 import { Button } from '../../components/Button';
 import { coveredByDialog, inDialog } from '../../components/dialogStack';
 import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
-import type { AppSnapshot, FriendsView, SettingsView, SiteLink } from '../../lib/contracts';
+import type {
+  AppSnapshot,
+  FriendsView,
+  PresenceMode,
+  SettingsView,
+  SiteLink,
+} from '../../lib/contracts';
 import { ipc, onFriendsMessage, onNotificationClicked } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { usePlayerHeads } from '../skins/usePlayerHeads';
@@ -37,7 +44,14 @@ import { matches } from './search';
 import { OnlineFaces, QuietFriends, Search } from './Side';
 import { playChime, unlockSoundOnFirstInput } from './sound';
 import { Spinner } from './Spinner';
-import { isRoomMuted, problemText, roomTitle, sanctionText, useFriends } from './useFriends';
+import {
+  isRoomMuted,
+  myPresenceMode,
+  problemText,
+  roomTitle,
+  sanctionText,
+  useFriends,
+} from './useFriends';
 import { FirstFriend, GhostRows, MyNick, SignedOut } from './Welcome';
 import { IncomingCall, RailCall } from '../voice/CallParts';
 import { usePushToTalk } from '../voice/pushKey';
@@ -98,6 +112,7 @@ export function FriendsCorner({
   onOpenProject,
   onOpenShare,
   onOpenFeed,
+  onOpenReviews,
   onPlayInstallation,
   onNewInstallation,
 }: {
@@ -115,6 +130,8 @@ export function FriendsCorner({
   onOpenShare?: (code: string) => void;
   /** Shows the feed, where a pack a friend updated is. */
   onOpenFeed?: () => void;
+  /** Shows "My reviews" when the player clicked a review-reply notification. */
+  onOpenReviews?: () => void;
   /** Shows a room in Worlds, such as one joined from a chat invite. */
   onOpenWorld: (room: string) => void;
   /** Shows Worlds, where a world for friends is made. */
@@ -171,9 +188,11 @@ export function FriendsCorner({
   // made the window anew came before this listened.
   const openWorldRef = useRef(onOpenWorld);
   const openFeedRef = useRef(onOpenFeed);
+  const openReviewsRef = useRef(onOpenReviews);
   useLayoutEffect(() => {
     openWorldRef.current = onOpenWorld;
     openFeedRef.current = onOpenFeed;
+    openReviewsRef.current = onOpenReviews;
   });
   useEffect(() => {
     let gone = false;
@@ -190,6 +209,11 @@ export function FriendsCorner({
           if (target.kind === 'feed') {
             setOpen(false);
             openFeedRef.current?.();
+            return;
+          }
+          if (target.kind === 'reviews') {
+            setOpen(false);
+            openReviewsRef.current?.();
             return;
           }
           if (target.kind === 'minecraft') {
@@ -291,7 +315,7 @@ export function FriendsCorner({
     <div ref={slot} className={styles.railSlot}>
       <VoiceCorner
         view={view}
-        ring={settings.chatSound}
+        ring={settings.chatSound && myPresenceMode(view) !== 'dnd'}
         openRoom={open && place.tab === 'chats' && !place.grouping ? place.room : null}
         onOpenChat={(room) => {
           setPlace({ tab: 'chats', room, grouping: false });
@@ -424,16 +448,18 @@ function VoiceCorner({
 function useChime(view: FriendsView | null, settings: SettingsView, openRoom: string | null) {
   const me = view?.me?.id ?? null;
   const rooms = view?.rooms;
-  const latest = useRef({ me, rooms, settings, openRoom });
+  const dnd = view !== null && myPresenceMode(view) === 'dnd';
+  const latest = useRef({ me, rooms, dnd, settings, openRoom });
   useEffect(() => {
-    latest.current = { me, rooms, settings, openRoom };
-  }, [me, rooms, settings, openRoom]);
+    latest.current = { me, rooms, dnd, settings, openRoom };
+  }, [me, rooms, dnd, settings, openRoom]);
   const requests = useRef<Set<string> | null>(null);
 
   useEffect(() => unlockSoundOnFirstInput(), []);
 
   const wanted = () => {
-    const { settings } = latest.current;
+    const { dnd, settings } = latest.current;
+    if (dnd) return false;
     return settings.chatSound && (document.hasFocus() || !settings.chatNotifications);
   };
 
@@ -763,13 +789,7 @@ function FriendsSheet({
         <h2 id={headingId} ref={heading} className={styles.title} tabIndex={-1}>
           {t.open}
         </h2>
-        {ready && view.me !== null && (
-          <span className={styles.me}>
-            <PlayerHead nick={view.me.nick} heads={heads} size={24} />
-            <bdi className={styles.nick}>{view.me.nick}</bdi>
-            <Presence person={{ online: view.connected && view.visible, playing: null }} />
-          </span>
-        )}
+        {ready && view.me !== null && <StatusPill me={view.me} view={view} heads={heads} />}
         <span className={styles.headGap} />
         {ready && (
           <Button
@@ -828,5 +848,88 @@ function FriendsSheet({
       )}
       {body}
     </section>
+  );
+}
+
+/** The signed-in player's nick and presence mode switcher (Online, Do not disturb, Invisible). */
+function StatusPill({
+  me,
+  view,
+  heads,
+}: {
+  me: { id: string; nick: string };
+  view: FriendsView;
+  heads: ReadonlyMap<string, string>;
+}) {
+  const mode = myPresenceMode(view);
+  const shownStatus = !view.connected
+    ? 'offline'
+    : mode === 'dnd'
+      ? 'dnd'
+      : mode === 'online'
+        ? 'online'
+        : 'offline';
+  const label = !view.connected
+    ? t.away
+    : mode === 'dnd'
+      ? t.presence.dnd
+      : mode === 'online'
+        ? t.presence.online
+        : t.presence.invisible;
+  const pick = (next: PresenceMode) => {
+    void ipc.friendsSetStatus(next).catch(() => undefined);
+  };
+  const entries: MenuItem[] = [
+    {
+      kind: 'item',
+      key: 'online',
+      label: t.presence.online,
+      hint: t.presence.onlineHint,
+      current: mode === 'online',
+      onSelect: () => {
+        pick('online');
+      },
+    },
+    {
+      kind: 'item',
+      key: 'dnd',
+      label: t.presence.dnd,
+      hint: t.presence.dndHint,
+      current: mode === 'dnd',
+      onSelect: () => {
+        pick('dnd');
+      },
+    },
+    {
+      kind: 'item',
+      key: 'invisible',
+      label: t.presence.invisible,
+      hint: t.presence.invisibleHint,
+      current: mode === 'invisible',
+      onSelect: () => {
+        pick('invisible');
+      },
+    },
+  ];
+  return (
+    <MoreMenu
+      label={`${t.presence.statusMenu}: ${label}`}
+      ariaLabel={`${me.nick} — ${t.presence.statusMenu}: ${label}`}
+      current={false}
+      caret
+      iconOnly
+      buttonClassName={styles.me}
+      icon={
+        <>
+          <PlayerHead nick={me.nick} heads={heads} size={24} />
+          <bdi className={styles.nick}>{me.nick}</bdi>
+          <Presence
+            person={{ online: shownStatus !== 'offline', status: shownStatus, playing: null }}
+            label={label}
+          />
+        </>
+      }
+      entries={entries}
+    />
   );
 }

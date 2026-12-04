@@ -22,7 +22,9 @@ pub mod links;
 pub mod markdown;
 pub mod mood;
 pub mod pack;
+pub mod pending;
 pub mod publish;
+pub mod queue;
 pub mod review;
 pub mod share;
 pub mod world;
@@ -1676,6 +1678,10 @@ const BATCH_UPDATES_CHUNK: usize = 150;
 /// The catalog's API.
 pub struct Client {
     http: reqwest::Client,
+    /// Dedicated execution client swapped out when a transport error occurs so
+    /// a wedged HTTP/2 connection pool on mobile does not persist until restart.
+    pool: std::sync::RwLock<reqwest::Client>,
+    app_version: String,
     /// The catalog's list of mods that do not start together, and when it
     /// was read.
     clashes: std::sync::Mutex<Option<(std::time::Instant, Vec<mod_meta::Clash>)>>,
@@ -1688,11 +1694,55 @@ const CLASHES_FRESH: std::time::Duration = std::time::Duration::from_secs(3600);
 
 impl Client {
     pub fn new(app_version: &str) -> Result<Self, String> {
+        let http = crate::launcher_account::our_client(app_version, &base())?;
         Ok(Self {
-            http: crate::launcher_account::our_client(app_version, &base())?,
+            pool: std::sync::RwLock::new(http.clone()),
+            http,
+            app_version: app_version.to_owned(),
             clashes: std::sync::Mutex::new(None),
             finds: std::sync::Mutex::new(HashMap::new()),
         })
+    }
+
+    fn pool_client(&self) -> reqwest::Client {
+        self.pool.read().unwrap_or_else(|e| e.into_inner()).clone()
+    }
+
+    fn reset_pool(&self) {
+        if let Ok(fresh) = crate::launcher_account::our_client(&self.app_version, &base())
+            && let Ok(mut guard) = self.pool.write()
+        {
+            *guard = fresh;
+        }
+    }
+
+    async fn execute(&self, request: reqwest::RequestBuilder) -> LauncherResult<reqwest::Response> {
+        let built = request
+            .header(reqwest::header::ACCEPT, "application/json")
+            .build()
+            .map_err(|e| {
+                crate::net::log_transport_failure("mods", &e);
+                network()
+            })?;
+        let retry = (built.method() == reqwest::Method::GET)
+            .then(|| built.try_clone())
+            .flatten();
+        match self.pool_client().execute(built).await {
+            Ok(response) => Ok(response),
+            Err(first) => {
+                if let Some(again) = retry {
+                    self.reset_pool();
+                    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+                    self.pool_client().execute(again).await.map_err(|e| {
+                        crate::net::log_transport_failure("mods", &e);
+                        network()
+                    })
+                } else {
+                    crate::net::log_transport_failure("mods", &first);
+                    Err(network())
+                }
+            }
+        }
     }
 
     /// The list of clashes last read, else the one built in; no network.
@@ -1703,16 +1753,15 @@ impl Client {
     }
 
     async fn send(&self, request: reqwest::RequestBuilder, max: usize) -> LauncherResult<Value> {
-        let response = request
-            .header(reqwest::header::ACCEPT, "application/json")
-            .send()
-            .await
-            .map_err(|_| network())?;
+        let response = self.execute(request).await?;
         let status = response.status().as_u16();
         let bytes = crate::launcher_account::body_within(response, max)
             .await
             .map_err(|e| match e {
-                crate::launcher_account::BodyError::Network => network(),
+                crate::launcher_account::BodyError::Network => {
+                    crate::routes::probe::failed();
+                    network()
+                }
                 crate::launcher_account::BodyError::TooLarge => server(),
             })?;
         let value: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
@@ -2198,11 +2247,17 @@ impl Client {
             .header(reqwest::header::ACCEPT, "application/json")
             .send()
             .await
-            .map_err(|_| network())?;
+            .map_err(|e| {
+                crate::net::log_transport_failure("mods", &e);
+                network()
+            })?;
         let status = response.status().as_u16();
         let bytes = crate::launcher_account::body_within(response, max)
             .await
-            .map_err(|_| network())?;
+            .map_err(|_| {
+                crate::routes::probe::failed();
+                network()
+            })?;
         Ok((
             status,
             serde_json::from_slice(&bytes).unwrap_or(Value::Null),
@@ -2698,6 +2753,14 @@ pub struct Mods {
     /// One change of the favourites at a time: a sync and a press
     /// never interleave over `favourites.json`.
     pub favs: tauri::async_runtime::Mutex<()>,
+    /// Cancel tokens for modpacks being prepared in the background on the catalog.
+    pub preparing: std::sync::Mutex<HashMap<String, crate::download::CancelToken>>,
+    /// Picked imports already queued in `InstallService`, kept isolated from
+    /// fresh picks if the player opens ImportDialog again.
+    pub queued_imports:
+        std::sync::Mutex<HashMap<crate::storage::paths::InstanceId, import::Picked>>,
+    /// Content work on installations waiting its turn in the background.
+    pub queue: queue::ContentQueue,
 }
 
 impl Mods {
@@ -2710,6 +2773,9 @@ impl Mods {
             harmful: std::sync::Mutex::new(None),
             icon: std::sync::Mutex::new(None),
             favs: tauri::async_runtime::Mutex::new(()),
+            preparing: std::sync::Mutex::new(HashMap::new()),
+            queued_imports: std::sync::Mutex::new(HashMap::new()),
+            queue: queue::ContentQueue::default(),
         })
     }
 

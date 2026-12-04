@@ -253,7 +253,6 @@ mod imp {
 
     pub fn record_of(pid: u32, started_at: DateTime<Utc>) -> Option<super::Record> {
         use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         let root = std::env::var_os("SystemRoot")?;
         let program = Path::new(&root).join("System32").join("wevtutil.exe");
         let query = format!(
@@ -262,7 +261,7 @@ mod imp {
         );
         let mut child = Command::new(program)
             .args(["qe", "Application", &query, "/f:xml", "/c:50"])
-            .creation_flags(CREATE_NO_WINDOW)
+            .creation_flags(crate::lifecycle::child::WINDOWS_NO_WINDOW)
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())

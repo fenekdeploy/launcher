@@ -2185,7 +2185,11 @@
         "preparing_loader": "د موډ لوډر نصبوونکی روان دی",
         "finalizing": "بشپړېږي",
         "cancel_requested": "لغوه کېږي",
-        "awaiting_approval": "ستاسو اجازې ته په تمه"
+        "awaiting_approval": "ستاسو اجازې ته په تمه",
+        "preparing_pack": "موډپک چمتو کېږي",
+        "backing_up": "د لوبې د کاپي بیک اپ جوړېږي",
+        "downloading_mods": "موډپک ډاونلوډ کېږي",
+        "unpacking_pack": "موډپک له کمپرسه ایستل کېږي"
       },
       "progressLabel": "د ډاونلوډ پرمختګ",
       "bytes": "له {total} څخه {done}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "په دې ټیلیفون کې د لوبې د کتابتونونو جوازونه",
       "gameVersions": "نسخې او سرچینې",
       "versionLine": "نسخه {version}، {profile, select, debug {د تېروتنو موندلو جوړښت} other {د خپرېدو جوړښت}}",
-      "discord": "زموږ Discord"
+      "discord": "زموږ Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "لوبه نصب، بېرته رغول او پیلولای شئ. د Microsoft له حساب پرته، د Minecraft ازمایښتي نسخه پیلېږي، که څه هم د لانچر حساب ته ننوتلي یاست."
@@ -4668,8 +4673,6 @@
         "next": "بل",
         "cancel": "لغوه",
         "planning": "ګورو چې دا څه ته اړتیا لري…",
-        "done": "{count, plural, one {# فایل په خپل ځای کې دی} other {# فایلونه په خپل ځای کې دي}}. د لوبې په بل ځل پیلولو سره به کار وکړي.",
-        "close": "تړل",
         "misfit": {
           "no_loader": "د لوبې دا کاپي موډ لوډر نه لري.",
           "wrong_loader": "دا نسخه د بل موډ لوډر لپاره جوړه شوې ده.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "ځینې فایلونه به لومړی له خپلې سرچینې ډاونلوډ شي. دا ښايي څو دقیقې وخت ونیسي.",
         "nothingToDo": "هر څه له مخکې په خپل ځای کې دي.",
         "fetching": "کټلاګ له سرچینې {count, plural, one {# فایل} other {# فایلونه}} ډاونلوډوي…",
-        "downloading": "ډاونلوډ: له {total} فایلونو څخه {files}",
-        "starting": "پیلېږي…",
-        "progress": "د ډاونلوډ بهیر",
-        "stop": "درول",
         "install": "نصبول",
         "turnOn": "له دې سره به دا هم فعال شي: {names}",
         "held": "{title}: کټلاګ دا فایل د زیانمن کوډ لپاره ګوري، نو تر اوسه یې نصبول ممکن نه دي.",
@@ -4736,10 +4735,6 @@
         "title": "د {title} نقشه {name} ته ورزیاته کړئ",
         "becomes": "دا به د «{world}» په نوم د نوې نړۍ په توګه ورزیاته شي ({size}). ستاسو شته نړۍ به هماغسې پاتې وي.",
         "fetchingHint": "کتلاګ به لومړی نقشه د هغې له سرچینې ډاونلوډ کړي. دا ښايي څو دقیقې وخت ونیسي.",
-        "fetching": "کتلاګ نقشه د هغې له سرچینې ډاونلوډ کوي…",
-        "downloading": "نقشه ډاونلوډ کېږي…",
-        "unpacking": "نړۍ ورزیاتېږي…",
-        "done": "نقشه اوس د «{world}» په نوم نړۍ ده. په «یوه کسیزه لوبه» کې یې موندلی شئ.",
         "install": "نقشه ورزیاتول"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "له {total} څخه {on}",
           "done": "بشپړ"
         },
-        "pinnedKept": "{count, plural, one {# ثابت شوی فایل بدل نه شو.} other {# ثابت شوي فایلونه بدل نه شول.}}"
+        "pinnedKept": "{count, plural, one {# ثابت شوی فایل بدل نه شو.} other {# ثابت شوي فایلونه بدل نه شول.}}",
+        "queueInBackground": "په شالید کې نصب"
       },
       "requests": {
         "hint": "هغه څه چې تاسو کتلاګ ته د زیاتولو غوښتنه کړې ده او هره غوښتنه تر کومه رسېدلې ده.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "له دې سرچینې د نصب اجازه",
         "allowBody": "Android دا اجازه یوازې یو ځل غواړي. سویچ چالان کړئ او بېرته راشئ. اوسمهالول به پخپله دوام وکړي.",
         "openSettings": "امستنې پرانیستل"
-      }
+      },
+      "installingNow": "اوسمهالنه نصبېږي…",
+      "readyBarTitle": "لانچر {version} نصب ته چمتو دی",
+      "readyBarMandatory": "اړینه اوسمهالنه {version}",
+      "readyBarDetails": "نور جزیات",
+      "readyBarLater": "وروسته",
+      "misplacedNotice": "لانچر د Applications پوښۍ ته ولېږدوئ، څو په خپله اوسمهال شي.",
+      "moveToApplications": "Applications ته لېږدول",
+      "noticeApt": "دا کاپي زموږ د APT زېرمتون لرونکې .deb کڅوړې څخه نصب شوې ده. په ټرمینل کې یې اوسمهاله کړئ:",
+      "noticeDnf": "دا کاپي زموږ د DNF زېرمتون لرونکې .rpm کڅوړې څخه نصب شوې ده. په ټرمینل کې یې اوسمهاله کړئ:",
+      "noticeFlatpak": "دا کاپي د Flatpak له لارې نصب شوې ده. د اپونو په پلورنځي یا ټرمینل کې یې اوسمهاله کړئ:",
+      "noticeExternal": "د لانچر دا کاپي ستاسو د سیسټم د کڅوړو د سمبالوونکي له لارې اوسمهالېږي. هلته لانچر {version} نسخې ته اوسمهال کړئ.",
+      "commandLabel": "د لانچر د اوسمهالولو لپاره د ټرمینل کمانډ",
+      "copy": "کاپي کول",
+      "copied": "کاپي شو",
+      "downloadManually": "په لاسي ډول د کڅوړې ډاونلوډ"
     },
     "downloads": {
       "title": "ډاونلوډونه",
@@ -7090,7 +7101,7 @@
       "addToQueue": "کتار ته زیاتول",
       "waitingForNetwork": "له انټرنېټ سره نښلېدو ته په تمه دی",
       "close": "تړل",
-      "state": "{kind, select, repair {رغول} other {نصبول}}: {phase, select, resolving {د نسخې معلومات لوستل کېږي} checking_files {فایلونه کتل کېږي} downloading {ډاونلوډېږي} extracting_runtime {Java چمتو کېږي} preparing_loader {د موډ لوډر نصبوونکی روان دی} finalizing {پای ته رسېږي} cancel_requested {لغوه کېږي} awaiting_approval {ستا اجازې ته په تمه دی} other {کار روان دی}}",
+      "state": "{kind, select, repair {رغول} other {نصبول}}: {phase, select, resolving {د نسخې معلومات لوستل کېږي} preparing_pack {موډپک چمتو کېږي} backing_up {د لوبې د کاپۍ بیک اپ جوړېږي} downloading_mods {موډپک ډاونلوډېږي} unpacking_pack {موډپک له ارشیفه ایستل کېږي} checking_files {فایلونه کتل کېږي} downloading {ډاونلوډېږي} extracting_runtime {Java چمتو کېږي} preparing_loader {د موډ لوډر نصبوونکی روان دی} finalizing {پای ته رسېږي} cancel_requested {لغوه کېږي} awaiting_approval {ستا اجازې ته په تمه دی} other {کار روان دی}}",
       "percentTail": ", {percent}%",
       "transfer": "له {total} څخه {done}، {rate}/ثانیه.",
       "transferNoSpeed": "له {total} څخه {done}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "محدوده اړیکه: په دې میاشت کې {used} ډاونلوډ شوي.",
       "quiet": "د لوبې پر مهال ورو",
       "faster": "چټک",
-      "fasterTitle": "تر هغو په بشپړ سرعت ډاونلوډ کول چې روان ډاونلوډونه بشپړ شي"
+      "fasterTitle": "تر هغو په بشپړ سرعت ډاونلوډ کول چې روان ډاونلوډونه بشپړ شي",
+      "preparingPack": "په کتلاګ کې چمتو کېږي",
+      "preparingPackCount": "په کتلاګ کې چمتو کېږي: له {total} څخه {kept}",
+      "retryWithoutCopy": "له کاپۍ پرته بیا هڅه",
+      "content": {
+        "what": "{kind, select, mods {«{title}» زیاتېږي} world {د «{title}» نقشه زیاتېږي} update_all {{total, plural, one {# فایل تازه کېږي} other {# فایلونه تازه کېږي}}} mood_add {د «{title}» ډله زیاتېږي} fav_install {له خوښو څخه {total, plural, one {# پروژه نصبېږي} other {# پروژې نصبېږي}}} other {د مزاج موډونه تازه کېږي}}",
+        "phase": "{phase, select, fetching {کتلاګ فایلونه رااخلي} downloading {ډاونلوډېږي} unpacking {له ارشیفه ایستل کېږي} other {پیل کېږي}}",
+        "steps": "له {total, number} څخه {done, number} بشپړ شوي",
+        "stepsFailed": "له {total, number} څخه {done, number} بشپړ شوي، {failed, number} تازه نه شول",
+        "done": "{kind, select, mods {«{title}» زیات شو.} world {نقشه د «{world}» نړۍ په نوم زیاته شوه.} update_all {له {total, number} څخه {updated, number} تازه شول.} mood_add {د «{title}» ډله زیاته شوه.} other {د مزاج موډونه تازه شول.}}",
+        "favSkipped": "{count, plural, one {# پروژه نصب نه شوه.} other {# پروژې نصب نه شوې.}}",
+        "removeNamed": "له ډاونلوډونو څخه «{name}» لرې کول",
+        "waiting": "{what}. د روان کار له پای ته رسېدو وروسته به پیل شي."
+      }
     },
     "friends": {
       "open": "ملګري او چټونه",
@@ -7477,6 +7501,19 @@
         "save": "خوندي کول",
         "delete": "ړنګول",
         "confirmDelete": "دا پیغام د ټولو لپاره ړنګ شي؟"
+      },
+      "presence": {
+        "statusMenu": "حالت",
+        "online": "آنلاین",
+        "onlineHint": "ملګري مو ویني چې آنلاین یاست",
+        "dnd": "مزاحمت مه کوئ",
+        "dndHint": "غږونه، خبرتیاوې او د زنګونو غږونه بندوي",
+        "invisible": "پټ",
+        "invisibleHint": "ملګرو ته به آفلاین ښکارئ",
+        "onServer": "په {server} سرور کې",
+        "shareServer": "ملګرو ته هغه سرور ښودل چې زه پکې لوبېږم",
+        "shareServerHint": "ملګري مو په یوه کلیک ستاسو عامه سرور ته ننوتلی شي.",
+        "joinServer": "{server} ته ننوتل"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "له ملګرو سره وصل دی",
         "channelName": "په شالید کې کار",
         "worldClosedIdle": "«{name}» نړۍ وتړل شوه: ۳۰ دقیقې پکې څوک نه وو. نړۍ خوندي شوې ده.",
-        "whyAwake": "ملګري په هغې نړۍ کې لوبې کوي چې په دې کمپیوټر کې پرانیستل شوې ده"
+        "whyAwake": "ملګري په هغې نړۍ کې لوبې کوي چې په دې کمپیوټر کې پرانیستل شوې ده",
+        "updateReady": "بیاچالان او {version} ته تازه کړه",
+        "updateAvailable": "اپډیټ {version} شته"
       },
       "friends": {
         "calling": "تاسو ته زنګ وهي",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "بیا یې مه ښیه"
+    },
+    "rosetta": {
+      "title": "د لوبې چلولو لپاره Rosetta 2 نصب کړئ",
+      "lead": "د Minecraft زړې نسخې په Mac کې د Intel کتابتونونه کاروي. د Apple Rosetta 2 یو ځل نصب کړئ، څو دا نسخې په Apple silicon وچلېږي.",
+      "leadVersion": "Minecraft {version} په Mac کې د Intel کتابتونونه کاروي. د Apple Rosetta 2 یو ځل نصب کړئ، څو دا نسخه په Apple silicon وچلېږي.",
+      "stepOpen": "په خپل Mac کې Terminal پرانیزئ.",
+      "stepRun": "دا کمانډ پیسټ او اجرا کړئ، بیا د نصب غوښتنه تایید کړئ:",
+      "stepRetry": "بېرته دلته راشئ او «بیا هڅه» کېکاږئ. Rosetta 2 یوازې یو ځل نصبولو ته اړتیا لري.",
+      "commandLabel": "د Rosetta 2 د نصب لپاره د Terminal کمانډ",
+      "copy": "کاپي",
+      "copied": "کاپي شو",
+      "copyFailed": "کمانډ کاپي نه شو — پخپله یې وټاکئ او کاپي یې کړئ.",
+      "openTerminal": "Terminal پرانیزئ",
+      "tryAgain": "بیا هڅه",
+      "close": "تړل",
+      "howToInstall": "Rosetta 2 څنګه نصب کړو"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "د Minecraft د دې نسخې لپاره د مزاج له مخې د لوبې کاپۍ نشته. بله نسخه وټاکئ.",
     "This Minecraft version needs a newer Java than the one built into the app.": "د Minecraft دا نسخه په اپ کې له شته Java څخه نوې Java ته اړتیا لري.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "د Minecraft د دې نسخې تشریحي معلومات په داسې بڼه دي چې لانچر یې نه شي لوستلی.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "د Minecraft د دې نسخې اصلي کتابتونونه یوازې د Intel لرونکو Mac کمپیوټرونو لپاره شته. 1.19 او تر هغې نوې نسخې په Apple silicon چلېږي.",
     "This RTX Remix release is no longer available. Choose another version.": "د RTX Remix دا ریلیز نور نه وړاندې کېږي: بله نسخه وټاکئ.",
     "This RTX Remix version isn’t available.": "د RTX Remix دا نسخه نه وړاندې کېږي.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "دا حساب لا د Minecraft: Java Edition پروفایل نه لري. په minecraft.net کې یې جوړ کړئ او بیا هڅه وکړئ.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "دا عادي پوښۍ نه ده.",
     "This is not a room.": "دا خونه نه ده.",
     "This is not a server address.": "دا د سرور پته نه ده.",
-    "This is not a server from the catalog.": "دا د لړلیک سرور نه دی.",
+    "This is not a server from the catalog.": "دا سرور د سرورونو په لړلیک کې نشته.",
     "This is not a server pack from the catalog.": "دا د لړلیک د سرور موډپک نه دی.",
     "This is not a sound device.": "دا غږیزه وسیله نه ده.",
     "This isn’t a step in joining a server.": "دا له سرور سره د یوځای کېدو پړاو نه دی.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "د نړۍ په دې لېږد کې داسې بڼه کارول شوې چې ملاتړ یې نه کېږي.",
     "This file isn’t a Minecraft mod (.jar).": "دا فایل د Minecraft موډ (.jar) نه دی.",
     "Drag in just one folder, zip or .mrpack.": "یوازې یو فولډر، یو zip یا یو .mrpack فایل راکش کړئ.",
-    "Too many files selected.": "ډېر زیات فایلونه ټاکل شوي دي."
+    "Too many files selected.": "ډېر زیات فایلونه ټاکل شوي دي.",
+    "Opening Terminal": "ټرمینل پرانیستل کېږي",
+    "Opening Terminal is only available on macOS.": "ټرمینل یوازې په macOS کې پرانیستلی شئ.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "د Minecraft دا نسخه په Apple silicon کې Rosetta 2 ته اړتیا لري. Terminal پرانیزئ او دا کمانډ وچلوئ: softwareupdate --install-rosetta، بیا هڅه وکړئ.",
+    "Choose a name for the installation.": "د لوبې د کاپي لپاره نوم ولیکئ.",
+    "Choose an installation to update.": "د اوسمهالولو لپاره د لوبې یوه کاپي وټاکئ.",
+    "Nothing is waiting to be taken out.": "دلته د لرې کولو لپاره څه نشته.",
+    "Nothing is waiting to be tried again.": "دلته د بیا هڅې لپاره څه نشته.",
+    "Saving the pending setup": "د ځنډول شوي نصب خوندي کول",
+    "The data folder isn’t ready yet.": "د معلوماتو پوښۍ لا چمتو نه ده.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "د دې موډپک د فایلونو تر کاپي کېدو مخکې لانچر بیا چالان شو. بیا یې راولېږدوئ.",
+    "The update was cancelled.": "اوسمهالول لغوه شول.",
+    "There is no pending modpack update to retry.": "د موډپک هېڅ ځنډول شوی اوسمهالول نشته چې بیا هڅه یې وشي.",
+    "There is nothing to update.": "د اوسمهالولو لپاره څه نشته.",
+    "This content cannot be added.": "دا نه شي ورزیاتېدای.",
+    "This installation no longer exists.": "د لوبې دا کاپي نور نشته.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "په ډاونلوډونو کې ډېر څه په تمه دي. صبر وکړئ چې یو څه یې بشپړ شي.",
+    "Wait until the builds in Downloads are imported.": "صبر وکړئ چې د «ډاونلوډونو» موډپکونه راولېږدول شي."
   }
 }

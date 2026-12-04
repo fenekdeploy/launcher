@@ -605,11 +605,50 @@ pub struct PublicClient {
     /// What it unpacks is bounded by `read_bounded`, which counts the unpacked
     /// bytes. Files never come through it: their sizes, ranges and hashes are
     /// of the bytes as stored, and jars and archives are packed already.
-    documents: reqwest::Client,
+    ///
+    /// Wrapped in an `RwLock` so a wedged HTTP/2 connection pool on mobile can
+    /// be replaced cleanly on transport failure without restarting the app.
+    documents: Arc<std::sync::RwLock<reqwest::Client>>,
+    app_version: String,
     policy: SourcePolicy,
     /// HTTPS to mirror.lapi.sh only, no redirects.
     mirror: reqwest::Client,
     routing: Arc<crate::mirror::Routing>,
+}
+
+/// Logs a safe, URL-free transport failure summary and notifies the route probe.
+pub fn log_transport_failure(service: &str, error: &reqwest::Error) {
+    crate::console::global_warn(format!(
+        "net [{service}] failed on route={} cause={} chain={}",
+        crate::routes::active_way(),
+        transport_cause(error),
+        transport_chain(error),
+    ));
+    crate::routes::probe::failed();
+}
+
+/// Logs a safe, URL-free transport failure already mapped into a [`LauncherError`]
+/// and notifies the route probe.
+pub fn log_mapped_transport_failure(service: &str, error: &LauncherError) {
+    let detail = |key: &str| {
+        error
+            .safe_details
+            .as_ref()
+            .and_then(|d| d.get(key))
+            .and_then(|v| match v {
+                SafeValue::Text(t) => Some(t.as_str()),
+                _ => None,
+            })
+            .unwrap_or("unknown")
+    };
+    crate::console::global_warn(format!(
+        "net [{service}] failed on route={} transport={} cause={} chain={}",
+        crate::routes::active_way(),
+        detail("transport"),
+        detail("cause"),
+        detail("chain"),
+    ));
+    crate::routes::probe::failed();
 }
 
 /// Worth asking again or asking the mirror: the request did not get an answer
@@ -804,6 +843,10 @@ impl PublicClient {
             .dns_resolver(Arc::new(PublicOnlyResolver))
             .connect_timeout(Duration::from_secs(15))
             .read_timeout(Duration::from_secs(60))
+            .tcp_keepalive(Duration::from_secs(30))
+            .http2_keep_alive_interval(Duration::from_secs(30))
+            .http2_keep_alive_timeout(Duration::from_secs(15))
+            .pool_idle_timeout(Duration::from_secs(45))
             .user_agent(format!("Launcher/{app_version}"))
             .build()
             .map_err(failed)?;
@@ -814,6 +857,10 @@ impl PublicClient {
             .dns_resolver(Arc::new(PublicOnlyResolver))
             .connect_timeout(Duration::from_secs(15))
             .read_timeout(Duration::from_secs(60))
+            .tcp_keepalive(Duration::from_secs(30))
+            .http2_keep_alive_interval(Duration::from_secs(30))
+            .http2_keep_alive_timeout(Duration::from_secs(15))
+            .pool_idle_timeout(Duration::from_secs(45))
             .user_agent(format!("Launcher/{app_version}"))
             .build()
             .map_err(failed)?;
@@ -823,11 +870,24 @@ impl PublicClient {
             .map_err(failed)?;
         Ok(Self {
             client,
-            documents,
+            documents: Arc::new(std::sync::RwLock::new(documents)),
+            app_version: app_version.to_owned(),
             policy,
             mirror,
             routing,
         })
+    }
+
+    /// Replaces the document HTTP client so any stale or wedged HTTP/2 pool
+    /// (for example after an Android radio/network hiccup) is dropped.
+    pub fn reset_documents(&self) {
+        if let Ok(fresh) = documents_builder(self.policy, &self.app_version)
+            .https_only(true)
+            .build()
+            && let Ok(mut guard) = self.documents.write()
+        {
+            *guard = fresh;
+        }
     }
 
     pub fn routing(&self) -> &Arc<crate::mirror::Routing> {
@@ -946,7 +1006,12 @@ impl PublicClient {
         if !self.policy.allows(url) {
             return Err(untrusted_url());
         }
-        Ok(self.documents.get(url.clone()))
+        let client = self
+            .documents
+            .read()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone();
+        Ok(client.get(url.clone()))
     }
 
     /// Starts a GET after checking the URL against the policy.
@@ -1004,14 +1069,25 @@ impl PublicClient {
 
     /// Fetches a small document from its origin with gzip enabled and a hard
     /// decompressed size limit (`documents` client + [`Self::read_bounded`]).
+    /// Retries once with a freshly rebuilt client pool on a transport error so
+    /// a wedged HTTP/2 connection cannot keep requests failing until restart.
     pub async fn fetch_document(
         &self,
         url: &Url,
-        prepare: impl FnOnce(reqwest::RequestBuilder) -> reqwest::RequestBuilder,
+        prepare: impl Fn(reqwest::RequestBuilder) -> reqwest::RequestBuilder,
         max_bytes: usize,
     ) -> LauncherResult<(reqwest::StatusCode, reqwest::header::HeaderMap, Vec<u8>)> {
         let request = prepare(self.document_get(url)?);
-        self.read_bounded(request, max_bytes, false).await
+        let first = self.read_bounded(request, max_bytes, false).await;
+        if let Err(ref error) = first
+            && error.code == ErrorCode::NetworkError
+        {
+            self.reset_documents();
+            tokio::time::sleep(Duration::from_millis(300)).await;
+            let retry = prepare(self.document_get(url)?);
+            return self.read_bounded(retry, max_bytes, false).await;
+        }
+        first
     }
 
     /// Reads an `ETag` header when it is short plain visible ASCII (`1..=128` bytes).
@@ -1083,6 +1159,10 @@ fn documents_builder(policy: SourcePolicy, app_version: &str) -> reqwest::Client
         .dns_resolver(Arc::new(PublicOnlyResolver))
         .connect_timeout(Duration::from_secs(15))
         .read_timeout(Duration::from_secs(60))
+        .tcp_keepalive(Duration::from_secs(30))
+        .http2_keep_alive_interval(Duration::from_secs(30))
+        .http2_keep_alive_timeout(Duration::from_secs(15))
+        .pool_idle_timeout(Duration::from_secs(45))
         .user_agent(format!("Launcher/{app_version}"))
 }
 
@@ -1154,30 +1234,25 @@ mod tests {
     /// bytes: a few KB that unpack to 16 MiB are given up at the bound.
     #[tokio::test]
     async fn documents_take_gzip_within_their_bound() {
-        let mut client = PublicClient::new(SourcePolicy::MojangMetadata, "test").unwrap();
+        let client = PublicClient::new(SourcePolicy::MojangMetadata, "test").unwrap();
         // The fixture is plain HTTP on 127.0.0.1: the same client otherwise.
-        client.documents = documents_builder(SourcePolicy::MojangMetadata, "test")
-            .build()
-            .unwrap();
+        *client.documents.write().unwrap() =
+            documents_builder(SourcePolicy::MojangMetadata, "test")
+                .build()
+                .unwrap();
         let json = format!("{{\"objects\":[{}]}}", vec!["{\"n\":1}"; 4000].join(","));
         let (address, asked) = packing_server(json.clone().into_bytes()).await;
         let url = Url::parse(&format!("{address}/v1/x")).unwrap();
-        let (status, _, body) = client
-            .get_bounded(client.documents.get(url), 1 << 20)
-            .await
-            .unwrap();
+        let req = client.documents.read().unwrap().get(url);
+        let (status, _, body) = client.get_bounded(req, 1 << 20).await.unwrap();
         assert_eq!(status, reqwest::StatusCode::OK);
         assert_eq!(body, json.as_bytes());
         assert_eq!(*asked.lock().unwrap(), [true]);
 
         let (address, _) = packing_server(vec![b' '; 16 << 20]).await;
         let url = Url::parse(&format!("{address}/v1/x")).unwrap();
-        assert!(
-            client
-                .get_bounded(client.documents.get(url), 1 << 20)
-                .await
-                .is_err()
-        );
+        let req = client.documents.read().unwrap().get(url);
+        assert!(client.get_bounded(req, 1 << 20).await.is_err());
     }
 
     #[tokio::test]

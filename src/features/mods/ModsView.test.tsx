@@ -16,6 +16,7 @@ import type {
   ModsVersionPage,
   ModsVersionsQuery,
 } from '../../lib/contracts';
+import { contentQueue } from '../../test/contentQueue';
 import { instanceFixture, snapshotFixture, yesterdayNoon } from '../../test/fixtures';
 import { PATIENCE_MS } from './AddToCatalog';
 import { cannotAdd, installKind } from './helpers';
@@ -429,7 +430,8 @@ describe('ModsView', () => {
   });
 
   it('opens a project and adds a version with what it needs', async () => {
-    const calls = setup(fresh);
+    const queue = contentQueue();
+    const calls = setup({ ...fresh, ...queue.answers });
     fireEvent.click(await screen.findByRole('button', { name: /^Sodium/ }));
     const article = await screen.findByRole('article', { name: 'Sodium' });
     expect(await within(article).findByText(/Not in the catalog yet/)).toBeVisible();
@@ -462,23 +464,26 @@ describe('ModsView', () => {
     expect(within(dialog).getByText(/Download size: 1.0 KiB/)).toBeVisible();
     expect(within(dialog).getByText('Will download from source')).toBeVisible();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Install' }));
-    expect(await within(dialog).findByText(/1 file is in place/)).toBeVisible();
-    const install = named('mods_install', calls)[0]?.args.request as {
-      payload: Record<string, unknown>;
-    };
-    expect(install.payload).toEqual({
-      instanceId: fabric.id,
-      version: VERSION,
-      world: null,
-      replaces: null,
-      withoutCopy: false,
+    // It goes to "Downloads": the dialog closes at once.
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Add Sodium to Modded' })).toBeNull();
     });
+    expect(queue.queued).toEqual([
+      {
+        instanceId: fabric.id,
+        title: 'Sodium',
+        work: { kind: 'mods', version: VERSION, world: null, replaces: null },
+      },
+    ]);
+    expect(named('mods_install', calls)).toHaveLength(0);
   });
 
   it('warns of what the mods’ files say and offers a version that runs', async () => {
     const OTHER = '00000000-0000-4000-8000-000000000099';
-    const calls = setup({
+    const queue = contentQueue();
+    setup({
       ...fresh,
+      ...queue.answers,
       mods_plan: (args) =>
         (args.payload as { version: string }).version === OTHER
           ? plan
@@ -529,11 +534,9 @@ describe('ModsView', () => {
     });
     expect(within(dialog).queryByText(/Fabric Loader/)).toBeNull();
     fireEvent.click(await within(dialog).findByRole('button', { name: 'Install' }));
-    expect(await within(dialog).findByText(/1 file is in place/)).toBeVisible();
-    const install = named('mods_install', calls)[0]?.args.request as {
-      payload: Record<string, unknown>;
-    };
-    expect(install.payload).toMatchObject({ version: OTHER });
+    await waitFor(() => {
+      expect(queue.queued[0]?.work).toMatchObject({ kind: 'mods', version: OTHER });
+    });
   });
 
   it('says why no version can be added', async () => {
@@ -556,6 +559,7 @@ describe('ModsView', () => {
   });
 
   it('adds a map as a new world', async () => {
+    const queue = contentQueue();
     const calls = setup({
       ...fresh,
       mods_project: () => ({ ...project, kind: 'world', title: 'Sky' }),
@@ -567,7 +571,7 @@ describe('ModsView', () => {
         },
       ],
       mods_world_plan: () => ({ name: 'Sky (2)', size: 2048, kept: false, approval: null }),
-      mods_install_world: () => 'Sky (2)',
+      ...queue.answers,
     });
     fireEvent.click(await screen.findByRole('button', { name: /^Sodium/ }));
     const article = await screen.findByRole('article', { name: 'Sky' });
@@ -578,15 +582,16 @@ describe('ModsView', () => {
     expect(await within(dialog).findByText(/new world, “Sky \(2\)” \(2.0 KiB\)/)).toBeVisible();
     expect(within(dialog).getByText(/The catalog needs to download the map/)).toBeVisible();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Add map' }));
-    expect(await within(dialog).findByText(/The map is now the world “Sky \(2\)”/)).toBeVisible();
+    // It goes to "Downloads": the dialog closes at once.
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Add the map Sky to Modded' })).toBeNull();
+    });
     expect(named('mods_world_plan', calls)[0]?.args).toEqual({
       payload: { instanceId: fabric.id, version: VERSION },
     });
-    const install = named('mods_install_world', calls)[0]?.args.request as {
-      payload: Record<string, unknown>;
-    };
-    expect(install.payload).toEqual({ instanceId: fabric.id, version: VERSION });
-    expect(named('mods_install', calls)).toHaveLength(0);
+    expect(queue.queued).toEqual([
+      { instanceId: fabric.id, title: 'Sky', work: { kind: 'world', version: VERSION } },
+    ]);
   });
 
   it('lists the versions made for the installation first, and filters them', async () => {
@@ -1084,21 +1089,20 @@ describe('ModsView', () => {
     // The first check and the first install wait for the test; so does the check after
     // "Update all", which then finds nothing.
     const answers: ((found: typeof offers) => void)[] = [];
+    // The queue's job is over when the test says.
+    const queue = contentQueue();
     let installed: () => void = () => undefined;
+    const over = new Promise<void>((resolve) => {
+      installed = resolve;
+    });
     const calls = setup(
       {
         mods_updates: () =>
           new Promise<typeof offers>((resolve) => {
             answers.push(resolve);
           }),
-        mods_install: () =>
-          named('mods_install', calls).length === 1
-            ? new Promise<number>((resolve) => {
-                installed = () => {
-                  resolve(1);
-                };
-              })
-            : 1,
+        ...queue.answers,
+        get_app_snapshot: () => over.then(queue.answers.get_app_snapshot),
       },
       'installed',
     );
@@ -1122,13 +1126,15 @@ describe('ModsView', () => {
     expect(all).toHaveFocus();
     fireEvent.click(all);
     await waitFor(() => {
-      expect(named('mods_install', calls)).toHaveLength(1);
+      expect(queue.queued).toHaveLength(1);
+    });
+    expect(queue.queued[0]?.work).toEqual({
+      kind: 'update_all',
+      steps: offers.map((o) => ({ path: o.path, toVersionId: o.toVersionId })),
     });
     installed();
     // While the check after it runs, the old offers are not said again.
     expect(await screen.findByText('Everything’s up to date.')).toHaveAttribute('role', 'status');
-    expect(named('mods_install', calls)).toHaveLength(2);
-    expect(named('mods_plan', calls)).toHaveLength(2);
     // Nothing is offered until the check answers: the button goes, and the focus goes
     // back to Check.
     expect(screen.queryByRole('button', { name: /Update all/ })).toBeNull();
@@ -1595,8 +1601,20 @@ describe('ModsView', () => {
       mods_project: () => packProject,
       mods_versions: () => [packVersion],
       mods_pack: pack,
-      mods_create_pack_instance: () => instanceFixture({ displayName: 'Pack 1.0' }),
-      mods_apply_pack: () => ({ files: 5, keptYours: 0, leftOut: 2, removed: 0, removedByYou: 0 }),
+      mods_enqueue_pack_install: () => ({
+        instance: instanceFixture({ displayName: 'Pack 1.0' }),
+        operation: { operationId: 'op-pack', queued: false },
+      }),
+      mods_queue_preparing_pack: () => ({
+        id: 'prep-1',
+        version: VERSION,
+        title: 'Pack',
+        displayName: 'My preparing pack',
+        kept: 0,
+        total: 0,
+        state: 'preparing',
+        error: null,
+      }),
     });
 
     it('offers a CurseForge modpack (a zip) for install too', async () => {
@@ -1620,7 +1638,7 @@ describe('ModsView', () => {
       expect(await screen.findByRole('dialog', { name: 'Install Pack' })).toBeVisible();
     });
 
-    it('installs a modpack as a new installation', async () => {
+    it('queues a modpack installation in the background and closes the dialog', async () => {
       const calls = setup(
         answers(() => ready),
         'modpack',
@@ -1649,24 +1667,48 @@ describe('ModsView', () => {
       expect(within(dialog).getByRole('button', { name: 'Install' })).toBeDisabled();
       fireEvent.change(name, { target: { value: 'My pack' } });
       fireEvent.click(within(dialog).getByRole('button', { name: 'Install' }));
-      expect(
-        await within(dialog).findByText(/The modpack is installed as “Pack 1.0”/),
-      ).toBeVisible();
-      expect(within(dialog).getByText(/2 files were skipped/)).toBeVisible();
-      const create = named('mods_create_pack_instance', calls)[0]?.args.request as {
+      await waitFor(() => {
+        expect(screen.queryByRole('dialog', { name: 'Install Pack' })).toBeNull();
+      });
+      const enqueued = named('mods_enqueue_pack_install', calls)[0]?.args.request as {
         payload: Record<string, unknown>;
       };
-      expect(create.payload).toEqual({ version: VERSION, displayName: 'My pack' });
-      const apply = named('mods_apply_pack', calls)[0]?.args.request as {
-        payload: Record<string, unknown>;
-      };
-      expect(apply.payload).toEqual({
-        instanceId: instanceFixture({}).id,
+      expect(enqueued.payload).toEqual({
+        displayName: 'My pack',
         version: VERSION,
+        update: false,
       });
     });
 
-    it('updates an installation made from a modpack, after a backup', async () => {
+    it('allows queueing a preparing modpack into background Downloads', async () => {
+      const preparing: ModsPack = { ...ready, state: 'working', kept: 5, total: 100 };
+      const calls = setup(
+        answers(() => preparing),
+        'modpack',
+      );
+      fireEvent.click(await screen.findByRole('button', { name: /^Sodium/ }));
+      const article = await screen.findByRole('article', { name: 'Pack' });
+      fireEvent.click(
+        await within(article).findByRole('button', { name: 'Install \u20681.0\u2069' }),
+      );
+      const dialog = await screen.findByRole('dialog', { name: 'Install Pack' });
+      const name = await within(dialog).findByLabelText('Installation name');
+      fireEvent.change(name, { target: { value: 'My preparing pack' } });
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Install in background' }));
+      await waitFor(() => {
+        expect(screen.queryByRole('dialog', { name: 'Install Pack' })).toBeNull();
+      });
+      const queued = named('mods_queue_preparing_pack', calls)[0]?.args.request as {
+        payload: Record<string, unknown>;
+      };
+      expect(queued.payload).toEqual({
+        version: VERSION,
+        title: 'Pack',
+        displayName: 'My preparing pack',
+      });
+    });
+
+    it('queues a modpack update in the background and closes the dialog', async () => {
       const NEWER = '00000000-0000-4000-8000-000000000011';
       const newer: ModsVersion = {
         ...packVersion,
@@ -1710,12 +1752,9 @@ describe('ModsView', () => {
               toNumber: '0.6.1',
             },
           ],
-          mods_update_pack: () => ({
-            files: 5,
-            keptYours: 2,
-            leftOut: 0,
-            removed: 1,
-            removedByYou: 1,
+          mods_enqueue_pack_install: () => ({
+            instance: fabric,
+            operation: { operationId: 'op-upd', queued: false },
           }),
         },
         'installed',
@@ -1739,16 +1778,18 @@ describe('ModsView', () => {
       expect(await within(dialog).findByText(/Before updating, the launcher will/)).toBeVisible();
       expect(within(dialog).queryByLabelText('Installation name')).toBeNull();
       fireEvent.click(within(dialog).getByRole('button', { name: 'Update' }));
-      expect(await within(dialog).findByText('The modpack was updated to 1.1.')).toBeVisible();
-      expect(within(dialog).getByText(/2 files you changed were left/)).toBeVisible();
-      // A mod the player removed stays out of the new version, and the dialog says so.
-      expect(within(dialog).getByText('1 mod you removed wasn’t added back.')).toBeVisible();
-      const update = named('mods_update_pack', calls)[0]?.args.request as {
+      await waitFor(() => {
+        expect(screen.queryByRole('dialog', { name: 'Update Pack' })).toBeNull();
+      });
+      const update = named('mods_enqueue_pack_install', calls)[0]?.args.request as {
         payload: Record<string, unknown>;
       };
-      expect(update.payload).toEqual({ instanceId: fabric.id, version: NEWER, withoutCopy: false });
-      expect(named('mods_apply_pack', calls)).toHaveLength(0);
-      expect(named('mods_create_pack_instance', calls)).toHaveLength(0);
+      expect(update.payload).toEqual({
+        instanceId: fabric.id,
+        version: NEWER,
+        update: true,
+        launchAfter: false,
+      });
     });
 
     it('asks for the code of a pack installed by one, and takes only its own', async () => {
@@ -2160,9 +2201,37 @@ describe('Catalog', () => {
       created: 0,
       finished: null,
     });
-    setup({
-      mods_imports: () => [request('queued'), request('importing'), request('ready')],
+    const base = snapshotFixture({ instances: [fabric] });
+    const signedSnapshot = {
+      ...base,
+      account: {
+        ...base.account,
+        launcherAccount: { ...base.account.launcherAccount, id: 'acct-1', nick: 'Alex' },
+      },
+    };
+    mockIPC((cmd) => {
+      if (cmd === 'mods_imports')
+        return [request('queued'), request('importing'), request('ready')];
+      if (cmd === 'mods_search') return page;
+      if (cmd === 'mods_content') return content;
+      if (cmd === 'mods_updates' || cmd === 'mods_identify' || cmd === 'mods_harmful') return [];
+      if (cmd === 'plugin:event|listen') return 1;
+      return null;
     });
+    function SignedHarness() {
+      const [section, setSection] = useState<ModsSection>('mod');
+      const [inst, setInst] = useState<string | null>(fabric.id);
+      return (
+        <ModsView
+          snapshot={signedSnapshot}
+          instanceId={inst}
+          section={section}
+          onSection={setSection}
+          onInstance={setInst}
+        />
+      );
+    }
+    render(<SignedHarness />);
     expect(
       await screen.findByRole('button', { name: 'My requests 2 requests are waiting' }),
     ).toBeVisible();
@@ -2172,6 +2241,12 @@ describe('Catalog', () => {
       'aria-pressed',
       'true',
     );
+  });
+
+  it('skips mods_imports on mount when signed out of launcher account', async () => {
+    const calls = setup({});
+    expect(await screen.findByRole('button', { name: 'Sodium' })).toBeVisible();
+    expect(named('mods_imports', calls)).toHaveLength(0);
   });
 
   it('reuses cached collections within the freshness window and refreshes once stale', async () => {
@@ -4255,6 +4330,7 @@ describe('Favourites', () => {
     });
     const LITHIUM = '00000000-0000-4000-8000-000000000002';
     const lithium = { ...card, id: LITHIUM, slug: 'lithium', title: 'Lithium', fit: null };
+    const queue = contentQueue(() => ({ done: 1, total: 1, paths: ['mods/sodium.jar'] }));
     const calls = setup(
       {
         mods_favs: () => favs([PROJECT, LITHIUM]),
@@ -4279,7 +4355,7 @@ describe('Favourites', () => {
           totalBytes: 1024,
           approval: null,
         }),
-        mods_fav_install: () => ({ added: 1, skipped: [], paths: ['mods/sodium.jar'] }),
+        ...queue.answers,
       },
       'favourites',
     );
@@ -4296,7 +4372,7 @@ describe('Favourites', () => {
     expect(within(dialog).getByLabelText('Installation name')).toHaveValue('Speed');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Create and install 2' }));
     await waitFor(() => {
-      expect(named('mods_fav_install', calls)).toHaveLength(1);
+      expect(named('mods_enqueue_content', calls)).toHaveLength(1);
     });
     expect(named('mods_create_fav_instance', calls)[0]?.args).toMatchObject({
       request: {
@@ -4304,11 +4380,24 @@ describe('Favourites', () => {
       },
     });
     // The new installation is asked of, then filled without another press.
-    expect(named('mods_fav_cards', calls).at(-1)?.args).toMatchObject({ instanceId: MADE.id });
-    expect(named('mods_fav_install', calls)[0]?.args).toMatchObject({
-      request: { payload: { instanceId: MADE.id } },
+    expect(named('mods_fav_cards', calls).map((c) => c.args)).toContainEqual(
+      expect.objectContaining({ instanceId: MADE.id }),
+    );
+    // Filled through the queue in "Downloads": the dialog closes at once.
+    expect(named('mods_enqueue_content', calls)[0]?.args).toMatchObject({
+      request: {
+        payload: {
+          instanceId: MADE.id,
+          work: {
+            kind: 'fav_install',
+            picks: [{ projectId: PROJECT, versionId: card.fit.versionId, title: 'Sodium' }],
+          },
+        },
+      },
     });
-    expect(await screen.findByText('1 project installed')).toBeVisible();
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: /^New installation from/ })).toBeNull();
+    });
   });
 
   it('moves a row of a folder by its menu, and only in a folder shown whole', async () => {

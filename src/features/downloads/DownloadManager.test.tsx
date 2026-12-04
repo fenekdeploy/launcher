@@ -425,4 +425,154 @@ describe('DownloadManager', () => {
       agent.mockRestore();
     }
   });
+
+  it('shows packs preparing in the catalog and lets the player cancel them', async () => {
+    const calls: { cmd: string; args: unknown }[] = [];
+    mockIPC((cmd, args) => {
+      calls.push({ cmd, args });
+      if (cmd === 'mods_cancel_preparing_pack') return true;
+      return null;
+    });
+    render(
+      <DownloadManager
+        snapshot={snapshotFixture({
+          preparingPacks: [
+            {
+              id: 'prep-1',
+              version: 'ver-pack-1',
+              title: 'Prominence II',
+              displayName: 'Prominence II',
+              state: 'preparing',
+              kept: 12,
+              total: 40,
+              error: null,
+            },
+          ],
+        })}
+      />,
+    );
+    const button = screen.getByRole('button', { name: 'Downloads' });
+    expect(button).toHaveAttribute('data-working', 'true');
+    expect(button).toHaveTextContent('1');
+    fireEvent.click(button);
+    expect(screen.getByText('Prominence II')).toBeVisible();
+    expect(screen.getByText('Preparing on the catalog: 12 of 40')).toBeVisible();
+    expect(screen.getByRole('progressbar', { name: 'Download progress' })).toHaveAttribute(
+      'value',
+      '12',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => {
+      expect(calls.find((c) => c.cmd === 'mods_cancel_preparing_pack')?.args).toMatchObject({
+        request: { payload: { id: 'prep-1' } },
+      });
+    });
+  });
+
+  it('shows pack summary notes and offers retry without copy on a world copy failure', async () => {
+    const calls: { cmd: string; args: unknown }[] = [];
+    mockIPC((cmd, args) => {
+      calls.push({ cmd, args });
+      if (cmd === 'mods_retry_pack_without_copy') {
+        return { operationId: 'op-retry', queued: false };
+      }
+      return null;
+    });
+    render(
+      <DownloadManager
+        snapshot={snapshotFixture({
+          instances: [a, b],
+          recentOperations: [
+            {
+              ...done,
+              operationId: 'op-pack-ok',
+              instanceId: a.id,
+              pack: { updated: true, keptYours: 2, leftOut: 1, removedByYou: 0, pinned: 1 },
+            },
+            {
+              ...done,
+              operationId: 'op-pack-copy-fail',
+              instanceId: b.id,
+              outcome: 'failed',
+              downloadedFiles: 0,
+              networkBytes: 0,
+              error: {
+                code: 'DISK_FULL',
+                message: 'Could not copy world',
+                retryable: false,
+                diagnosticId: 'diag-copy',
+                safeDetails: { step: 'worldCopy' },
+                operationId: 'op-pack-copy-fail',
+              },
+            },
+          ],
+        })}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Downloads' }));
+    const recent = screen.getByRole('list', { name: '' });
+    expect(text(recent)).toContain('2 files you changed were left as is.');
+    expect(text(recent)).toContain(
+      '1 file was skipped: they aren’t for the game, or they’re somewhere the modpack isn’t allowed to write to.',
+    );
+    expect(text(recent)).toContain('1 pinned file was not changed.');
+    fireEvent.click(screen.getByRole('button', { name: 'Try again without a copy' }));
+    await waitFor(() => {
+      expect(calls.find((c) => c.cmd === 'mods_retry_pack_without_copy')?.args).toMatchObject({
+        request: { payload: { instanceId: b.id } },
+      });
+    });
+  });
+
+  it('takes out what a folder put in from its finished row, once', async () => {
+    const calls: { cmd: string; args: unknown }[] = [];
+    mockIPC((cmd, args) => {
+      calls.push({ cmd, args });
+      if (cmd === 'mods_fav_undo') return 2;
+      if (cmd === 'get_app_snapshot') return snapshotFixture();
+      return null;
+    });
+    const job = {
+      id: 'job-fav',
+      instanceId: b.id,
+      kind: 'fav_install' as const,
+      title: 'Speed',
+      state: 'done' as const,
+      phase: null,
+      bytes: 0,
+      totalBytes: 0,
+      done: 2,
+      total: 3,
+      failed: 1,
+      world: null,
+      error: null,
+      paths: ['mods/sodium.jar', 'mods/lithium.jar'],
+      undone: null,
+    };
+    const { rerender } = render(
+      <DownloadManager snapshot={snapshotFixture({ instances: [a, b], contentJobs: [job] })} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Downloads' }));
+    expect(
+      screen.getByText('2 projects installed. 1 project couldn’t be installed.'),
+    ).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo install' }));
+    await waitFor(() => {
+      expect(calls.filter((c) => c.cmd === 'mods_fav_undo')).toHaveLength(1);
+    });
+    expect(calls.find((c) => c.cmd === 'mods_fav_undo')?.args).toMatchObject({
+      request: { payload: { id: 'job-fav', withoutCopy: false } },
+    });
+    // The core says how many came out: the row says so and offers nothing more.
+    rerender(
+      <DownloadManager
+        snapshot={snapshotFixture({
+          instances: [a, b],
+          contentJobs: [{ ...job, paths: [], undone: 2 }],
+        })}
+      />,
+    );
+    expect(screen.getByText('2 files removed.')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Undo install' })).toBeNull();
+  });
 });

@@ -2,13 +2,18 @@ import { useSyncExternalStore } from 'react';
 import type {
   ChatMessage,
   ChatRoom,
+  FriendActivity,
   FriendPerson,
+  FriendStatus,
   FriendsProblem,
   FriendsSanction,
   FriendsView,
+  PresenceMode,
   RoomMember,
 } from '../../lib/contracts';
 import { ipc, onFriendsState } from '../../lib/ipc';
+import { gameVersionName } from '../../lib/format';
+import { shownServerAddress } from '../../lib/serverAddress';
 import { numberLocale, strings } from '../../lib/strings';
 import { callLineText } from '../voice/callText';
 import { parseInvite } from './invite';
@@ -148,13 +153,56 @@ export function replyPreviewText(message: Pick<ChatMessage, 'body' | 'kind'>): s
   return message.body.replace(/\s+/g, ' ').trim();
 }
 
-/** "Playing Minecraft 1.21.1", "In the world Our base", "Online" or "Offline". */
-export function presenceText(person: Pick<FriendPerson, 'online' | 'playing'>): string {
+/** The signed-in player's presence mode, falling back to `visible` for older cores. */
+export function myPresenceMode(view: Pick<FriendsView, 'visible' | 'status'>): PresenceMode {
+  if (view.status === 'online' || view.status === 'dnd' || view.status === 'invisible') {
+    return view.status;
+  }
+  return view.visible ? 'online' : 'invisible';
+}
+
+/** A friend's effective presence status, falling back to `online` for older servers. */
+export function friendStatus(person: Pick<FriendPerson, 'online' | 'status'>): FriendStatus {
+  if (person.status === 'online' || person.status === 'dnd' || person.status === 'offline') {
+    return person.status;
+  }
+  return person.online ? 'online' : 'offline';
+}
+
+/** "Minecraft 1.21.4" or "Minecraft 1.21.4 · Fabric" from a structured activity. */
+export function activityGameLabel(
+  activity: Pick<FriendActivity, 'version' | 'loader'> | null | undefined,
+): string | null {
+  const version = activity?.version?.trim() ?? '';
+  if (version.length === 0) return null;
+  const game = strings.loaders.game({ version: gameVersionName(version) });
+  const loader = activity?.loader ?? null;
+  return loader === null ? game : `${game} · ${strings.loaders.names[loader]}`;
+}
+
+/** "In Our base", "On play.hypixel.net", "Playing Minecraft 1.21.4", "Do not disturb", "Online" or "Offline". */
+export function presenceText(
+  person: Pick<FriendPerson, 'online' | 'status' | 'playing' | 'activity'>,
+): string {
   const t = strings.friends;
-  if (!person.online) return t.away;
-  if (person.playing === null) return t.online;
-  const world = worldOfPresence(person.playing);
-  return world === null ? t.playing({ game: person.playing }) : t.inWorld({ name: world });
+  const status = friendStatus(person);
+  if (status === 'offline') return t.away;
+  const activity = person.activity ?? null;
+  if (activity !== null) {
+    if (activity.kind === 'world' && activity.worldName != null && activity.worldName.length > 0) {
+      return t.inWorld({ name: activity.worldName });
+    }
+    if (activity.kind === 'server' && activity.server != null && activity.server.length > 0) {
+      return t.presence.onServer({ server: shownServerAddress(activity.server) });
+    }
+    const game = activityGameLabel(activity);
+    if (game !== null) return t.playing({ game });
+  }
+  if (person.playing !== null) {
+    const world = worldOfPresence(person.playing);
+    return world === null ? t.playing({ game: person.playing }) : t.inWorld({ name: world });
+  }
+  return status === 'dnd' ? t.presence.dnd : t.online;
 }
 
 export function problemText(problem: FriendsProblem): string {

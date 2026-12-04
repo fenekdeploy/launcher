@@ -1263,3 +1263,92 @@ async fn solo_skips_uncatalogued_client_and_server_mods_and_reads_mods_toml() {
             .is_none()
     );
 }
+
+/// A file of a handed-over generation, received into `blobs` by SHA-256.
+fn received_file(blobs: &Path, path: &str, bytes: &[u8]) -> PackFile {
+    put(&blobs.join(sha256_of(bytes)), bytes);
+    let (sha1, sha512, sha256) = hashes_of(&blobs.join(sha256_of(bytes))).unwrap();
+    PackFile {
+        path: path.into(),
+        sha1: Sha1::parse(&sha1).unwrap(),
+        sha256: Sha256::parse(&sha256).unwrap(),
+        sha512,
+        size: bytes.len() as u64,
+        side: Side::Both,
+        side_from: SideFrom::Default,
+        project_id: None,
+        version_id: None,
+        title: None,
+        version_number: None,
+    }
+}
+
+#[tokio::test]
+async fn a_handed_over_generation_keeps_only_catalog_mods_and_bounded_settings() {
+    let dir = tempfile::tempdir().unwrap();
+    let blobs = dir.path().join("blobs");
+    let known = fabric_jar("known", None);
+    let mut catalog = Fake::default();
+    catalog.add(1, &known, "required", "required");
+    let pack = |files: Vec<PackFile>| WorldPack {
+        generation: 1,
+        loader: fabric(),
+        files,
+        made_at: Utc::now(),
+        archive_sha256: None,
+        server_manifest: None,
+        room: None,
+        source: None,
+    };
+    let good = received_file(&blobs, "mods/known.jar", &known);
+    let setting = received_file(&blobs, "config/known.toml", b"on = true\n");
+    let fine = pack(vec![good.clone(), setting.clone()]);
+    assert!(received(&fine, &blobs));
+    check_catalog(&catalog, &HashSet::new(), &fine)
+        .await
+        .unwrap();
+
+    // A jar the catalog does not have never reaches a game, nor one it
+    // holds back as harmful.
+    let stranger = received_file(&blobs, "mods/stranger.jar", &fabric_jar("stranger", None));
+    let unknown = pack(vec![good.clone(), stranger]);
+    assert!(received(&unknown, &blobs));
+    let refused = check_catalog(&catalog, &HashSet::new(), &unknown)
+        .await
+        .unwrap_err();
+    assert_eq!(refused.code, ErrorCode::InvalidInput);
+    let named = format!("{:?}", refused.text);
+    assert!(named.contains("stranger.jar") && !named.contains("known.jar,"));
+    let harmful = HashSet::from([good.sha1.as_str().to_owned()]);
+    assert!(check_catalog(&catalog, &harmful, &fine).await.is_err());
+
+    // Hashes are those of the bytes received: a SHA-1 of another file would
+    // slip past the harmful list.
+    let mut lying = good.clone();
+    lying.sha1 = Sha1::parse(&"0".repeat(40)).unwrap();
+    assert!(!received(&pack(vec![lying]), &blobs));
+    let mut absent = good.clone();
+    absent.sha256 = Sha256::parse(&"b".repeat(64)).unwrap();
+    assert!(!received(&pack(vec![absent]), &blobs));
+
+    // Only what a generation made here may hold.
+    for path in [
+        "mods/sub/x.jar",
+        "config/run.jar",
+        "config/run.exe",
+        "options.txt",
+        "saves/w/level.dat",
+        "../mods/x.jar",
+        "/mods/x.jar",
+    ] {
+        let mut f = setting.clone();
+        f.path = path.into();
+        assert!(!received(&pack(vec![f]), &blobs), "{path}");
+    }
+    let mut big = setting.clone();
+    big.size = MAX_OVERRIDE + 1;
+    assert!(!received(&pack(vec![big]), &blobs));
+    let mut twice = good.clone();
+    twice.path = "mods/KNOWN.jar".into();
+    assert!(!received(&pack(vec![good, twice]), &blobs));
+}

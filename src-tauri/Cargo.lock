@@ -981,6 +981,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "crash-analyze"
+version = "0.1.0"
+dependencies = [
+ "regex",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "crc32fast"
 version = "1.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3103,7 +3112,7 @@ dependencies = [
 
 [[package]]
 name = "launcher"
-version = "1.0.4"
+version = "1.0.5"
 dependencies = [
  "android-tls",
  "android-voice",
@@ -3114,6 +3123,7 @@ dependencies = [
  "chrono",
  "close-button",
  "cpal",
+ "crash-analyze",
  "data-place",
  "device_query",
  "fatal-alert",

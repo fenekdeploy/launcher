@@ -106,15 +106,17 @@ function setup(
   const onOpenAccounts = vi.fn();
   const onOpenWorld = vi.fn();
   const onOpenWorlds = vi.fn();
+  const onOpenReviews = vi.fn();
   render(
     <FriendsCorner
       snapshot={snapshot}
       onOpenAccounts={onOpenAccounts}
       onOpenWorld={onOpenWorld}
       onOpenWorlds={onOpenWorlds}
+      onOpenReviews={onOpenReviews}
     />,
   );
-  return { calls, onOpenAccounts, onOpenWorld, onOpenWorlds };
+  return { calls, onOpenAccounts, onOpenWorld, onOpenWorlds, onOpenReviews };
 }
 
 /** A press as a browser makes it: the button takes the focus, then the click. */
@@ -240,6 +242,16 @@ describe('friends corner', () => {
     });
     expect(calls.filter((c) => c.cmd === 'notification_clicked')).toHaveLength(5);
     expect(onOpenWorld).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens My reviews when a review-reply notification is clicked', async () => {
+    const clicks: unknown[] = [{ kind: 'reviews' }];
+    const { onOpenReviews } = setup(signedOut, {
+      notification_clicked: () => clicks.shift() ?? null,
+    });
+    await waitFor(() => {
+      expect(onOpenReviews).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('shows unread messages and requests on the button', async () => {
@@ -1944,6 +1956,71 @@ describe('friends corner', () => {
               (c.args as { room: string; emote: string }).emote === 'fenek_hi',
           ),
         ).toBe(true);
+      });
+    });
+  });
+
+  describe('rich presence and DND status', () => {
+    it('switches status from the header menu, joins a friend server in one click, and toggles server sharing', async () => {
+      const serverFriend = {
+        ...ALEX,
+        at: 1000,
+        online: true,
+        status: 'online' as const,
+        playing: 'Minecraft 1.21.1 · Fabric',
+        activity: {
+          kind: 'server' as const,
+          version: '1.21.1',
+          loader: 'fabric' as const,
+          server: 'play.hypixel.net',
+        },
+      };
+      const inst = instanceFixture({
+        id: 'inst-fabric-1211',
+        displayName: 'Fabric 1.21.1',
+        versionId: '1.21.1',
+        health: 'ready',
+        loader: { kind: 'fabric', version: '0.16.10' },
+      });
+      const { calls } = setup(
+        signedIn({ friends: [serverFriend], status: 'online' }),
+        {},
+        snapshotFixture({ instances: [inst] }),
+      );
+      const panel = await openPanel();
+
+      // Switch status to Do not disturb from the header status pill menu.
+      fireEvent.click(within(panel).getByRole('button', { name: /Status: Online/ }));
+      fireEvent.click(within(panel).getByRole('menuitem', { name: /Do not disturb/ }));
+      await waitFor(() => {
+        expect(calls.find((c) => c.cmd === 'friends_set_status')?.args).toEqual({ status: 'dnd' });
+      });
+
+      // One-click Join friend's public server launches the matching installation with server address.
+      fireEvent.click(within(panel).getByRole('button', { name: 'Join play.hypixel.net' }));
+      await waitFor(() => {
+        const launch = calls.find((c) => c.cmd === 'launch_game');
+        expect(launch?.args).toMatchObject({
+          request: {
+            payload: {
+              instanceId: 'inst-fabric-1211',
+              server: 'play.hypixel.net',
+            },
+          },
+        });
+      });
+
+      // Opt-in server sharing toggle in Friends tab defaults to OFF and patches friendsShareServer.
+      fireEvent.click(within(panel).getByRole('tab', { name: 'Friends' }));
+      const shareBox = within(panel).getByRole('checkbox', {
+        name: 'Show the server I’m playing on to friends',
+      });
+      expect(shareBox).not.toBeChecked();
+      fireEvent.click(shareBox);
+      await waitFor(() => {
+        const patch = calls.find((c) => c.cmd === 'set_app_settings')?.args as
+          { request?: { payload?: { friendsShareServer?: boolean } } } | undefined;
+        expect(patch?.request?.payload?.friendsShareServer).toBe(true);
       });
     });
   });

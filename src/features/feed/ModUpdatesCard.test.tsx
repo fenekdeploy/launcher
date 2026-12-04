@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FeedModUpdate, FeedUpdatesCard, MutationRequest } from '../../lib/contracts';
+import { contentQueue } from '../../test/contentQueue';
 import { instanceFixture } from '../../test/fixtures';
 import { ModUpdatesCard, PackUpdateCard } from './ModUpdatesCard';
 import { forgetUpdateRuns } from './updateRuns';
@@ -47,10 +48,20 @@ const point = {
 
 function backend(fail: Set<string> = new Set()) {
   const calls: { cmd: string; args: Record<string, unknown> }[] = [];
+  // The queue runs "Update all": a step whose version cannot go is counted.
+  const queue = contentQueue(({ work }) => {
+    const steps = work.kind === 'update_all' ? work.steps : [];
+    const failed = steps.filter((s) => fail.has(s.toVersionId)).length;
+    return { done: steps.length - failed, failed };
+  });
   mockIPC((cmd, payload) => {
     const args = (payload ?? {}) as Record<string, unknown>;
     calls.push({ cmd, args });
     switch (cmd) {
+      case 'mods_enqueue_content':
+        return queue.answers.mods_enqueue_content(args);
+      case 'get_app_snapshot':
+        return queue.answers.get_app_snapshot();
       case 'mods_plan': {
         const version = (args.payload as { version: string }).version;
         return {
@@ -60,8 +71,6 @@ function backend(fail: Set<string> = new Set()) {
           approval: null,
         };
       }
-      case 'mods_install':
-        return 1;
       case 'mods_restore_point':
         return point;
       case 'mods_restore_old':
@@ -113,17 +122,11 @@ describe('ModUpdatesCard', () => {
       'mods/mod-4.jar',
       'mods/mod-5.jar',
     ]);
-    // Kept first, then one file after another; the one that cannot go is left.
+    // Kept first, then the queue takes the files one after another.
     const order = calls
       .map((c) => c.cmd)
-      .filter((c) => c !== 'mods_plan' && c !== 'mods_restore_point');
-    expect(order).toEqual([
-      'mods_keep_old',
-      'mods_install',
-      'mods_install',
-      'mods_install',
-      'mods_install',
-    ]);
+      .filter((c) => c.startsWith('mods_') && c !== 'mods_plan' && c !== 'mods_restore_point');
+    expect(order).toEqual(['mods_keep_old', 'mods_enqueue_content']);
     expect(screen.getByText(/1 file was not updated/)).toBeInTheDocument();
     expect(on.onChanged).toHaveBeenCalled();
   });
@@ -148,7 +151,7 @@ describe('ModUpdatesCard', () => {
     render(<ModUpdatesCard card={cardWith()} instance={instance} held={false} {...actions()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Update all' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('No room.');
-    expect(calls).not.toContain('mods_install');
+    expect(calls).not.toContain('mods_enqueue_content');
     expect(screen.getByRole('button', { name: 'Update all' })).toBeEnabled();
   });
 

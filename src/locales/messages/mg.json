@@ -2022,7 +2022,11 @@
         "preparing_loader": "Mandeha ny mpametraka Mod loader",
         "finalizing": "Mamita",
         "cancel_requested": "Manafoana",
-        "awaiting_approval": "Miandry ny fanekenao"
+        "awaiting_approval": "Miandry ny fanekenao",
+        "preparing_pack": "Manomana ny Modpack",
+        "backing_up": "Manao Tahiry fiarovana ny Dika lalao",
+        "downloading_mods": "Mampidina ny Modpack",
+        "unpacking_pack": "Mamaha ny fonosan'ny Modpack"
       },
       "progressLabel": "Fizotry ny fampidinana",
       "bytes": "{done} amin'ny {total}",
@@ -3934,7 +3938,8 @@
       "gameLicenses": "Fahazoan-dalan'ny tranombokin'ny lalao amin'ity finday ity",
       "gameVersions": "Dika sy kaody loharano",
       "versionLine": "Dika {version}, {profile, select, debug {dika fitiliana olana} other {dika navoaka}}",
-      "discord": "Discord anay"
+      "discord": "Discord anay",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Afaka mametraka, manamboatra ary mandefa ny lalao ianao. Raha tsy mampiasa kaonty Microsoft ianao, dia ny dika andrana Minecraft no mandeha, na dia tafiditra amin'ny kaonty Launcher aza ianao."
@@ -4483,8 +4488,6 @@
         "next": "Manaraka",
         "cancel": "Ajanony",
         "planning": "Manamarina izay ilaina…",
-        "done": "{count, plural, one {Efa eo amin'ny toerany ny rakitra #} other {Efa eo amin'ny toerany ireo rakitra #}}. Hiasa izany rehefa manokatra ny lalao indray ianao.",
-        "close": "Akatona",
         "misfit": {
           "no_loader": "Tsy misy mod loader ity dika lalao ity.",
           "wrong_loader": "Natao ho an'ny mod loader hafa ity dika ity.",
@@ -4502,10 +4505,6 @@
         "fetchingHint": "Hampidinina avy amin'ny loharanony aloha ny rakitra sasany. Mety haharitra minitra vitsivitsy izany.",
         "nothingToDo": "Efa eo amin'ny toerany ny zava-drehetra.",
         "fetching": "Mampidina {count, plural, one {rakitra #} other {rakitra #}} avy amin'ny loharano ny katalaogy…",
-        "downloading": "Fampidinana: rakitra {files} amin'ny {total}",
-        "starting": "Manomboka…",
-        "progress": "Fizotry ny fampidinana",
-        "stop": "Atsaharo",
         "install": "Apetraho",
         "turnOn": "Hovelomina miaraka aminy koa: {names}",
         "held": "{title}: mbola manamarina raha misy kaody manimba ao amin'ity rakitra ity ny katalaogy, ka tsy mbola azo apetraka izy io.",
@@ -4551,10 +4550,6 @@
         "title": "Ampio ny sarintany {title} ao amin'ny {name}",
         "becomes": "Hampiana ho tontolo vaovao antsoina hoe «{world}» ({size}) izy io. Tsy hiova ny tontolonao efa misy.",
         "fetchingHint": "Hampidina ny sarintany avy amin'ny loharanony aloha ny katalaogy. Mety haharitra minitra vitsivitsy izany.",
-        "fetching": "Mampidina ny sarintany avy amin'ny loharanony ny katalaogy…",
-        "downloading": "Mampidina ny sarintany…",
-        "unpacking": "Manampy ny tontolo…",
-        "done": "Lasa tontolo antsoina hoe «{world}» izao ilay sarintany. Ho hitanao ao amin'ny «Milalao irery» izy io.",
         "install": "Ampio sarintany"
       },
       "bringIn": {
@@ -4759,7 +4754,8 @@
           "count": "{on} amin'ny {total}",
           "done": "Vita"
         },
-        "pinnedKept": "{count, plural, one {Rakitra # voapetaka no tsy novaina} other {Rakitra # voapetaka no tsy novaina}}."
+        "pinnedKept": "{count, plural, one {Rakitra # voapetaka no tsy novaina} other {Rakitra # voapetaka no tsy novaina}}.",
+        "queueInBackground": "Hametraka any ambadika"
       },
       "requests": {
         "hint": "Ireo nangatahinao hampidirina ao amin'ny katalaogy sy ny fandrosoan'ny fangatahana tsirairay.",
@@ -6888,7 +6884,22 @@
         "allowSwitch": "Hamela hametraka avy amin'ity loharano ity",
         "allowBody": "Indray mandeha ihany ny Android no mangataka izany. Alefaso ilay bokotra dia miverena. Hitohy ho azy ny fanavaozana.",
         "openSettings": "Hanokatra fikirakirana"
-      }
+      },
+      "installingNow": "Mametraka fanavaozana…",
+      "readyBarTitle": "Vonona hapetraka ny Launcher {version}",
+      "readyBarMandatory": "Fanavaozana tsy maintsy atao {version}",
+      "readyBarDetails": "Antsipiriany",
+      "readyBarLater": "Aoriana",
+      "misplacedNotice": "Afindrao ao amin'ny Applications ny Launcher mba hahafahany manavao tena.",
+      "moveToApplications": "Hamindra ao amin'ny Applications",
+      "noticeApt": "Avy amin'ny fonosana .deb miaraka amin'ny tahiry APT anay no nametrahana ity Launcher ity. Havaozy ao amin'ny terminal izy:",
+      "noticeDnf": "Avy amin'ny fonosana .rpm miaraka amin'ny tahiry DNF anay no nametrahana ity Launcher ity. Havaozy ao amin'ny terminal izy:",
+      "noticeFlatpak": "Flatpak no mitantana ity Launcher ity. Havaozy ao amin'ny fivarotana rindranasanao na ao amin'ny terminal izy:",
+      "noticeExternal": "Ny mpitantana fonosana ao amin'ny rafitrao no manavao ity Launcher ity. Havaozy ao ho dika {version} izy.",
+      "commandLabel": "Baiko ao amin'ny terminal hanavaozana ny Launcher",
+      "copy": "Handika",
+      "copied": "Voadika",
+      "downloadManually": "Hampidina samirery ny fonosana"
     },
     "downloads": {
       "title": "Fampidinana",
@@ -6905,7 +6916,7 @@
       "addToQueue": "Ampilaharo",
       "waitingForNetwork": "Miandry fifandraisana amin'ny Internet",
       "close": "Akatony",
-      "state": "{kind, select, repair {Fanamboarana} other {Fametrahana}}: {phase, select, resolving {mamaky ny mombamomba ny dika} checking_files {manamarina rakitra} downloading {mampidina} extracting_runtime {manomana Java} preparing_loader {mampandeha ny mpametraka Mod loader} finalizing {mamita} cancel_requested {manafoana} awaiting_approval {miandry ny fahazoan-dalanao} other {mandeha}}",
+      "state": "{kind, select, repair {Fanamboarana} other {Fametrahana}}: {phase, select, resolving {mamaky ny mombamomba ny dika} preparing_pack {manomana ny Modpack} backing_up {manao tahiry fiarovana ny dika lalao} downloading_mods {mampidina ny Modpack} unpacking_pack {mamoaka ny rakitry ny Modpack} checking_files {manamarina rakitra} downloading {mampidina} extracting_runtime {manomana Java} preparing_loader {mampandeha ny mpametraka Mod loader} finalizing {mamita} cancel_requested {manafoana} awaiting_approval {miandry ny fahazoan-dalanao} other {mandeha}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} amin'ny {total}, {rate}/s.",
       "transferNoSpeed": "{done} amin'ny {total}.",
@@ -6924,7 +6935,20 @@
       "meteredNoLimit": "Fifandraisana voafetra: {used} no voasintona tamin'ity volana ity.",
       "quiet": "Miadana kokoa rehefa milalao",
       "faster": "Haingana kokoa",
-      "fasterTitle": "Ampidino amin'ny hafainganam-pandeha ambony indrindra mandra-pahavitan'ny fampidinana mandeha izao"
+      "fasterTitle": "Ampidino amin'ny hafainganam-pandeha ambony indrindra mandra-pahavitan'ny fampidinana mandeha izao",
+      "preparingPack": "Manomana ao amin'ny katalaogy",
+      "preparingPackCount": "Manomana ao amin'ny katalaogy: {kept} amin'ny {total}",
+      "retryWithoutCopy": "Andramo indray tsy misy tahiry",
+      "content": {
+        "what": "{kind, select, mods {Manampy ny “{title}”} world {Manampy ny sarintany “{title}”} update_all {Manavao {total, plural, one {rakitra #} other {rakitra #}}} mood_add {Manampy ny vondrona “{title}”} fav_install {Mametraka {total, plural, one {tetikasa #} other {tetikasa #}} avy amin'ny ankafizina} other {Manavao ny Mod an'ilay toe-po}}",
+        "phase": "{phase, select, fetching {Maka ny rakitra ny katalaogy} downloading {Mampidina} unpacking {Mamoaka ny rakitra} other {Manomboka}}",
+        "steps": "Vita ny {done, number} amin'ny {total, number}",
+        "stepsFailed": "Vita ny {done, number} amin'ny {total, number}, tsy azo nohavaozina ny {failed, number}",
+        "done": "{kind, select, mods {Voampy ny “{title}”.} world {Voampy ho tontolo “{world}” ilay sarintany.} update_all {Nohavaozina ny {updated, number} amin'ny {total, number}.} mood_add {Voampy ny vondrona “{title}”.} other {Voaavao ny Mod an'ilay toe-po.}}",
+        "favSkipped": "{count, plural, one {Tsy azo napetraka ny tetikasa #.} other {Tsy azo napetraka ny tetikasa #.}}",
+        "removeNamed": "Esory ao amin'ny Fampidinana ny “{name}”",
+        "waiting": "{what}. Hanomboka rehefa vita ny asa mandeha izao."
+      }
     },
     "friends": {
       "open": "Namana sy resaka",
@@ -7292,6 +7316,19 @@
         "save": "Tehirizo",
         "delete": "Fafao",
         "confirmDelete": "Hofafana amin'ny rehetra ve ity hafatra ity?"
+      },
+      "presence": {
+        "statusMenu": "Sata",
+        "online": "An-tserasera",
+        "onlineHint": "Hitan'ny namanao fa an-tserasera ianao",
+        "dnd": "Aza manelingelina",
+        "dndHint": "Tsy misy feo, fampandrenesana na fanenon'ny antso",
+        "invisible": "Tsy hita",
+        "invisibleHint": "Hoatran'ny tsy an-tserasera ianao amin'ny namanao",
+        "onServer": "Ao amin'ny Serveur {server}",
+        "shareServer": "Asehoy amin'ny namako ny Serveur ilalaovako",
+        "shareServerHint": "Tsindry iray dia afaka miditra ao amin'ny Serveur ho an'ny rehetra ilalaovanao ny namanao.",
+        "joinServer": "Hiditra ao amin'ny {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "Mifandray amin'ny namana",
         "channelName": "Miasa any ambadika",
         "worldClosedIdle": "Nakatona ny Tontolo «{name}»: tsy nisy olona tao nandritra ny 30 minitra. Voatahiry izy io.",
-        "whyAwake": "Milalao ao amin'ny Tontolo misokatra amin'ity solosaina ity ny namana"
+        "whyAwake": "Milalao ao amin'ny Tontolo misokatra amin'ity solosaina ity ny namana",
+        "updateReady": "Avereno alefa mba hanavaozana ho {version}",
+        "updateAvailable": "Misy fanavaozana {version}"
       },
       "friends": {
         "calling": "miantso anao",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Aza aseho intsony"
+    },
+    "rosetta": {
+      "title": "Apetraho ny Rosetta 2 hilalaovana ity dika ity",
+      "lead": "Mampiasa biblioteka ho an'ny Intel ny dika Minecraft taloha amin'ny Mac. Apetraho indray mandeha ny Rosetta 2 an'i Apple mba hahafahan'ireo mandeha amin'ny Apple silicon.",
+      "leadVersion": "Mampiasa biblioteka ho an'ny Intel ny Minecraft {version} amin'ny Mac. Apetraho indray mandeha ny Rosetta 2 an'i Apple mba hahafahan'io dika io mandeha amin'ny Apple silicon.",
+      "stepOpen": "Sokafy ny Terminal amin'ny Mac-nareo.",
+      "stepRun": "Apetaho sy alefaso ity baiko ity, dia ekeo ny fametrahana rehefa mangataka izany i Apple:",
+      "stepRetry": "Miverena eto dia tsindrio ny «Andramo indray». Indray mandeha ihany no ilaina ametrahana ny Rosetta 2.",
+      "commandLabel": "Baiko Terminal hametrahana ny Rosetta 2",
+      "copy": "Adikao",
+      "copied": "Voadika",
+      "copyFailed": "Tsy voadika ilay baiko — safidio dia adikao mivantana.",
+      "openTerminal": "Sokafy ny Terminal",
+      "tryAgain": "Andramo indray",
+      "close": "Hidio",
+      "howToInstall": "Fomba fametrahana ny Rosetta 2"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Tsy misy dika lalao mifanaraka amin'ny toe-po ho an'ity dika Minecraft ity. Mifidiana hafa.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Mila Java vaovao kokoa noho ilay efa ao anatin'ny rindranasa ity dika Minecraft ity.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Mampiasa endrika tsy zakan'ny Launcher ny angona mamaritra ity dika Minecraft ity.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Ho an'ny Mac mampiasa Intel ihany ny tranomboky manokana ilain'ity dika Minecraft ity. Ny dika 1.19 sy vaovao kokoa no mandeha amin'ny Apple silicon.",
     "This RTX Remix release is no longer available. Choose another version.": "Tsy atolotra intsony ity dika ofisialy RTX Remix ity: mifidiana dika hafa.",
     "This RTX Remix version isn’t available.": "Tsy atolotra ity dika RTX Remix ity.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Tsy mbola manana mombamomba Minecraft: Java Edition ity kaonty ity. Mamoròna iray ao amin'ny minecraft.net dia andramo indray.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "Tsy lahatahiry tsotra ity.",
     "This is not a room.": "Tsy Efitrano ity.",
     "This is not a server address.": "Tsy adiresin'ny Serveur ity.",
-    "This is not a server from the catalog.": "Tsy serveur avy amin'ny katalaogy ity.",
+    "This is not a server from the catalog.": "Tsy ao amin'ny lisitry ny serveur ity serveur ity.",
     "This is not a server pack from the catalog.": "Tsy Modpack an'ny Serveur avy amin'ny katalaogy ity.",
     "This is not a sound device.": "Tsy fitaovana fanamafisam-peo ity.",
     "This isn’t a step in joining a server.": "Tsy dingana fidirana amin'ny Serveur ity.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "Endrika tsy tohanana no ampiasaina amin'ity famindrana tontolo ity.",
     "This file isn’t a Minecraft mod (.jar).": "Tsy Mod Minecraft (.jar) ity rakitra ity.",
     "Drag in just one folder, zip or .mrpack.": "Lahatahiry iray, zip iray na .mrpack iray ihany no tariho eto.",
-    "Too many files selected.": "Be loatra ny rakitra voafantina."
+    "Too many files selected.": "Be loatra ny rakitra voafantina.",
+    "Opening Terminal": "Manokatra Terminal",
+    "Opening Terminal is only available on macOS.": "Amin'ny macOS ihany no azo anokafana Terminal.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Mila Rosetta 2 ity dika Minecraft ity amin'ny Apple silicon. Sokafy ny Terminal ary alefaso ity baiko ity: softwareupdate --install-rosetta, dia andramo indray.",
+    "Choose a name for the installation.": "Omeo anarana ny Dika lalao.",
+    "Choose an installation to update.": "Misafidiana Dika lalao havaozina.",
+    "Nothing is waiting to be taken out.": "Tsy misy azo esorina eto.",
+    "Nothing is waiting to be tried again.": "Tsy misy azo andramana indray eto.",
+    "Saving the pending setup": "Fitahirizana ny fametrahana nahemotra",
+    "The data folder isn’t ready yet.": "Mbola tsy vonona ny lahatahiry misy angona.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Niverina natomboka ny Launcher talohan'ny nahavitan'ny fandikana ny rakitr'ity Modpack ity. Ampidiro indray izy ity.",
+    "The update was cancelled.": "Nofoanana ny fanavaozana.",
+    "There is no pending modpack update to retry.": "Tsy misy fanavaozana Modpack naato azo andramana indray.",
+    "There is nothing to update.": "Tsy misy havaozina.",
+    "This content cannot be added.": "Tsy azo ampiana ity atiny ity.",
+    "This installation no longer exists.": "Tsy misy intsony ity dika lalao ity.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "Be loatra ny fampidinana miandry. Andraso ho vita ny sasany.",
+    "Wait until the builds in Downloads are imported.": "Andraso ho vita ny fanafarana ireo Modpack ao amin'ny «Fampidinana»."
   }
 }

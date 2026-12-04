@@ -2185,7 +2185,11 @@
         "preparing_loader": "Мод ачаалагчийг суулгаж байна",
         "finalizing": "Дуусгаж байна",
         "cancel_requested": "Цуцалж байна",
-        "awaiting_approval": "Таны зөвшөөрлийг хүлээж байна"
+        "awaiting_approval": "Таны зөвшөөрлийг хүлээж байна",
+        "preparing_pack": "Модын багцыг бэлдэж байна",
+        "backing_up": "Суулгацын нөөцийг үүсгэж байна",
+        "downloading_mods": "Модын багцыг татаж байна",
+        "unpacking_pack": "Модын багцыг задалж байна"
       },
       "progressLabel": "Таталтын явц",
       "bytes": "{total}-аас {done}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "Энэ утсан дахь тоглоомын сангуудын лиценз",
       "gameVersions": "Хувилбар ба эх код",
       "versionLine": "Хувилбар {version}, {profile, select, debug {алдаа шалгах бүтээлт} other {нийтэд зориулсан бүтээлт}}",
-      "discord": "Манай Discord"
+      "discord": "Манай Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Тоглоомыг суулгаж, засварлаж, эхлүүлэх боломжтой. Microsoft бүртгэлгүй бол лаунчерын бүртгэлээр нэвтэрсэн байсан ч Minecraft-ын демо хувилбар ажиллана."
@@ -4668,8 +4673,6 @@
         "next": "Дараах",
         "cancel": "Цуцлах",
         "planning": "Юу хэрэгтэйг шалгаж байна…",
-        "done": "{count, plural, one {# файл бэлэн боллоо} other {# файл бэлэн боллоо}}. Тоглоомыг дараагийн удаа эхлүүлэхэд ажиллана.",
-        "close": "Хаах",
         "misfit": {
           "no_loader": "Энэ суулгацад мод ачаалагч алга.",
           "wrong_loader": "Энэ хувилбар өөр мод ачаалагчид зориулагдсан.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "Зарим файлыг эхлээд эх сурвалжаас нь татна. Хэдэн минут болж магадгүй.",
         "nothingToDo": "Бүх зүйл аль хэдийн бэлэн байна.",
         "fetching": "Каталог эх сурвалжаас {count, plural, one {# файл} other {# файл}} татаж байна…",
-        "downloading": "Татаж байна: {total} файлаас {files}",
-        "starting": "Эхэлж байна…",
-        "progress": "Таталтын явц",
-        "stop": "Зогсоох",
         "install": "Суулгах",
         "turnOn": "Хамт идэвхжих зүйлс: {names}",
         "held": "{title}: каталог энэ файлд хортой код байгаа эсэхийг шалгаж байгаа тул одоохондоо суулгах боломжгүй.",
@@ -4736,10 +4735,6 @@
         "title": "{title} газрын зургийг {name}-д нэмэх",
         "becomes": "«{world}» ({size}) нэртэй шинэ дэлхий болж нэмэгдэнэ. Бусад дэлхий тань өөрчлөгдөхгүй.",
         "fetchingHint": "Каталог эхлээд газрын зургийг эх сурвалжаас нь татна. Үүнд хэдэн минут зарцуулж магадгүй.",
-        "fetching": "Каталог газрын зургийг эх сурвалжаас нь татаж байна…",
-        "downloading": "Газрын зургийг татаж байна…",
-        "unpacking": "Дэлхийг нэмж байна…",
-        "done": "Газрын зураг «{world}» нэртэй дэлхий боллоо. Та үүнийг «Ганцаар тоглох» хэсгээс олно.",
         "install": "Газрын зураг нэмэх"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{total}-аас {on}",
           "done": "Болсон"
         },
-        "pinnedKept": "{count, plural, one {Тогтоосон # файлыг өөрчлөөгүй.} other {Тогтоосон # файлыг өөрчлөөгүй.}}"
+        "pinnedKept": "{count, plural, one {Тогтоосон # файлыг өөрчлөөгүй.} other {Тогтоосон # файлыг өөрчлөөгүй.}}",
+        "queueInBackground": "Цаана суулгах"
       },
       "requests": {
         "hint": "Каталогт нэмүүлэхээр хүссэн зүйлс болон хүсэлт бүрийн явц.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "Энэ эх сурвалжаас суулгахыг зөвшөөрөх",
         "allowBody": "Android үүнийг ганцхан удаа асууна. Сэлгүүрийг асаагаад буцаж ороорой. Шинэчлэлт өөрөө үргэлжилнэ.",
         "openSettings": "Тохиргоо нээх"
-      }
+      },
+      "installingNow": "Шинэчлэлт суулгаж байна…",
+      "readyBarTitle": "Лаунчер {version} суулгахад бэлэн",
+      "readyBarMandatory": "Заавал суулгах шинэчлэлт {version}",
+      "readyBarDetails": "Дэлгэрэнгүй",
+      "readyBarLater": "Дараа",
+      "misplacedNotice": "Лаунчерыг өөрөө шинэчлэгддэг болгохын тулд «Applications» хавтас руу зөөгөөрэй.",
+      "moveToApplications": "Applications руу зөөх",
+      "noticeApt": "Энэ лаунчерыг манай APT санг агуулсан .deb багцаас суулгасан байна. Терминалд дараах командыг оруулж шинэчлээрэй:",
+      "noticeDnf": "Энэ лаунчерыг манай DNF санг агуулсан .rpm багцаас суулгасан байна. Терминалд дараах командыг оруулж шинэчлээрэй:",
+      "noticeFlatpak": "Энэ лаунчерыг Flatpak-аар суулгасан байна. Аппын дэлгүүрээс эсвэл терминалд дараах командыг оруулж шинэчлээрэй:",
+      "noticeExternal": "Энэ лаунчерыг системийн багцын менежерээр шинэчилдэг. Тэндээс {version} хувилбар болгон шинэчлээрэй.",
+      "commandLabel": "Лаунчерыг шинэчлэх терминалын команд",
+      "copy": "Хуулах",
+      "copied": "Хуулсан",
+      "downloadManually": "Багцыг гараар татах"
     },
     "downloads": {
       "title": "Таталтууд",
@@ -7090,7 +7101,7 @@
       "addToQueue": "Дараалалд нэмэх",
       "waitingForNetwork": "Интернэт холболтыг хүлээж байна",
       "close": "Хаах",
-      "state": "{kind, select, repair {Засвар} other {Суулгалт}}: {phase, select, resolving {хувилбарын мэдээллийг уншиж байна} checking_files {файлуудыг шалгаж байна} downloading {татаж байна} extracting_runtime {Java-г бэлдэж байна} preparing_loader {мод ачаалагчийг суулгаж байна} finalizing {дуусгаж байна} cancel_requested {цуцалж байна} awaiting_approval {таны зөвшөөрлийг хүлээж байна} other {ажиллаж байна}}",
+      "state": "{kind, select, repair {Засвар} other {Суулгалт}}: {phase, select, resolving {хувилбарын мэдээллийг уншиж байна} preparing_pack {модын багцыг бэлдэж байна} backing_up {суулгацын нөөцийг үүсгэж байна} downloading_mods {модын багцыг татаж байна} unpacking_pack {модын багцыг задалж байна} checking_files {файлуудыг шалгаж байна} downloading {татаж байна} extracting_runtime {Java-г бэлдэж байна} preparing_loader {мод ачаалагчийг суулгаж байна} finalizing {дуусгаж байна} cancel_requested {цуцалж байна} awaiting_approval {зөвшөөрөл хүлээж байна} other {ажиллаж байна}}",
       "percentTail": ", {percent}%",
       "transfer": "{total}-аас {done}, {rate}/с.",
       "transferNoSpeed": "{total}-аас {done}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "Дата хязгаартай холболт: энэ сард {used} татсан.",
       "quiet": "Тоглож байх үед удаашруулна",
       "faster": "Хурдасгах",
-      "fasterTitle": "Одоогийн таталтуудыг дуустал дээд хурдаар татах"
+      "fasterTitle": "Одоогийн таталтуудыг дуустал дээд хурдаар татах",
+      "preparingPack": "Каталогт бэлдэж байна",
+      "preparingPackCount": "Каталогт бэлдэж байна: {total}-аас {kept}",
+      "retryWithoutCopy": "Хуулбаргүй дахин оролдох",
+      "content": {
+        "what": "{kind, select, mods {«{title}»-г нэмж байна} world {«{title}» газрын зургийг нэмж байна} update_all {{total, plural, one {# файлыг} other {# файлыг}} шинэчилж байна} mood_add {«{title}» модын бүлгийг нэмж байна} fav_install {Дуртайгаас {total, plural, one {# төсөл} other {# төсөл}} суулгаж байна} other {Тоглох хэв маягийн модуудыг шинэчилж байна}}",
+        "phase": "{phase, select, fetching {Каталог файлуудыг авч байна} downloading {Татаж байна} unpacking {Задалж байна} other {Эхэлж байна}}",
+        "steps": "{total, number}-аас {done, number} дууссан",
+        "stepsFailed": "{total, number}-аас {done, number} дууссан, {failed, number}-г шинэчилж чадсангүй",
+        "done": "{kind, select, mods {«{title}»-г нэмлээ.} world {Газрын зургийг «{world}» дэлхий болгон нэмлээ.} update_all {{total, number}-аас {updated, number}-г шинэчиллээ.} mood_add {«{title}» модын бүлгийг нэмлээ.} other {Тоглох хэв маягийн модууд шинэчлэгдлээ.}}",
+        "favSkipped": "{count, plural, one {# төслийг суулгаж чадсангүй.} other {# төслийг суулгаж чадсангүй.}}",
+        "removeNamed": "«{name}»-г таталтуудаас хасах",
+        "waiting": "{what}. Одоогийн үйлдэл дуусмагц эхэлнэ."
+      }
     },
     "friends": {
       "open": "Найзууд ба чат",
@@ -7477,6 +7501,19 @@
         "save": "Хадгалах",
         "delete": "Устгах",
         "confirmDelete": "Энэ зурвасыг бүх хүнд харагдахгүйгээр устгах уу?"
+      },
+      "presence": {
+        "statusMenu": "Төлөв",
+        "online": "Онлайн",
+        "onlineHint": "Найзууд тань таныг онлайн байгааг харна",
+        "dnd": "Бүү саад бол",
+        "dndHint": "Дуу, мэдэгдэл, дуудлагын хонхыг хаана",
+        "invisible": "Үл үзэгдэгч",
+        "invisibleHint": "Найзуудад тань офлайн гэж харагдана",
+        "onServer": "{server} серверт",
+        "shareServer": "Тоглож буй серверээ найзууддаа харуулах",
+        "shareServerHint": "Найзууд тань таны тоглож буй нээлттэй серверт нэг дараад л нэгдэнэ.",
+        "joinServer": "{server}-т нэгдэх"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "Найзуудтай холбогдсон",
         "channelName": "Далд ажиллах",
         "worldClosedIdle": "«{name}» дэлхийд 30 минутын турш хэн ч байгаагүй тул хадгалаад хаалаа.",
-        "whyAwake": "Энэ компьютер дээр нээсэн дэлхийд найзууд тоглож байна"
+        "whyAwake": "Энэ компьютер дээр нээсэн дэлхийд найзууд тоглож байна",
+        "updateReady": "Дахин асааж {version} руу шинэчлэх",
+        "updateAvailable": "{version} шинэчлэлт гарлаа"
       },
       "friends": {
         "calling": "тан руу залгаж байна",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Дахин бүү харуул"
+    },
+    "rosetta": {
+      "title": "Тоглохын тулд Rosetta 2 суулгана уу",
+      "lead": "Minecraft-ийн хуучин хувилбарууд Mac дээр Intel-д зориулсан сангууд ашигладаг. Тэдгээрийг Apple Silicon дээр ажиллуулахын тулд Apple-ийн Rosetta 2-ыг нэг удаа суулгана уу.",
+      "leadVersion": "Minecraft {version} нь Mac дээр Intel-д зориулсан сангууд ашигладаг. Энэ хувилбарыг Apple Silicon дээр ажиллуулахын тулд Apple-ийн Rosetta 2-ыг нэг удаа суулгана уу.",
+      "stepOpen": "Mac дээрээ Terminal-ыг нээнэ үү.",
+      "stepRun": "Энэ командыг буулгаж ажиллуулаад, суулгахыг зөвшөөрнө үү:",
+      "stepRetry": "Энд буцаж ирээд «Дахин оролдох»-ыг дарна уу. Rosetta 2-ыг нэг л удаа суулгахад хангалттай.",
+      "commandLabel": "Rosetta 2 суулгах Terminal-ын команд",
+      "copy": "Хуулах",
+      "copied": "Хууллаа",
+      "copyFailed": "Командыг хуулж чадсангүй — сонгоод гараар хуулна уу.",
+      "openTerminal": "Terminal нээх",
+      "tryAgain": "Дахин оролдох",
+      "close": "Хаах",
+      "howToInstall": "Rosetta 2 суулгах заавар"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Minecraft-ын энэ хувилбарт сэтгэл санаанд тохирсон суулгац алга. Өөр хувилбар сонгоно уу.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Minecraft-ын энэ хувилбарт апп доторх Java-гаас шинэ Java хэрэгтэй.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Minecraft-ын энэ хувилбарын мэдээлэл лаунчерын дэмждэггүй форматтай байна.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Minecraft-ын энэ хувилбарын системийн сангууд зөвхөн Intel-тэй Mac-д бий. Apple silicon дээр 1.19 болон түүнээс шинэ хувилбарууд ажиллана.",
     "This RTX Remix release is no longer available. Choose another version.": "RTX Remix-ийн энэ хувилбарыг түгээхээ больсон: өөр хувилбар сонгоно уу.",
     "This RTX Remix version isn’t available.": "RTX Remix-ийн энэ хувилбарыг түгээхгүй байна.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Энэ бүртгэл Minecraft: Java Edition профайлгүй байна. minecraft.net дээр профайл үүсгээд дахин оролдоно уу.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "Энэ дэлхийн дамжуулалт дэмжигдээгүй форматтай байна.",
     "This file isn’t a Minecraft mod (.jar).": "Энэ файл Minecraft мод (.jar) биш байна.",
     "Drag in just one folder, zip or .mrpack.": "Зөвхөн нэг хавтас, zip эсвэл .mrpack файл чирж оруулна уу.",
-    "Too many files selected.": "Хэт олон файл сонгосон байна."
+    "Too many files selected.": "Хэт олон файл сонгосон байна.",
+    "Opening Terminal": "Терминалыг нээх",
+    "Opening Terminal is only available on macOS.": "Терминалыг зөвхөн macOS дээр нээж болно.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Minecraft-ийн энэ хувилбарыг Apple Silicon дээр ажиллуулахад Rosetta 2 хэрэгтэй. Терминалыг нээж, softwareupdate --install-rosetta командыг ажиллуулаад дахин оролдоно уу.",
+    "Choose a name for the installation.": "Суулгацын нэрийг оруулна уу.",
+    "Choose an installation to update.": "Шинэчлэх суулгацаа сонгоно уу.",
+    "Nothing is waiting to be taken out.": "Эндээс хасах зүйл алга.",
+    "Nothing is waiting to be tried again.": "Энд дахин оролдох зүйл алга.",
+    "Saving the pending setup": "Хойшлуулсан суулгалтыг хадгалах",
+    "The data folder isn’t ready yet.": "Өгөгдлийн хавтас хараахан бэлэн болоогүй байна.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Энэ модын багцын файлуудыг хуулж дуусахаас өмнө лаунчер дахин ассан байна. Дахин импортлоно уу.",
+    "The update was cancelled.": "Шинэчлэл цуцлагдлаа.",
+    "There is no pending modpack update to retry.": "Дахин оролдохоор хүлээгдэж буй модын багцын шинэчлэл алга.",
+    "There is nothing to update.": "Шинэчлэх зүйл алга.",
+    "This content cannot be added.": "Үүнийг нэмэх боломжгүй.",
+    "This installation no longer exists.": "Энэ суулгац одоо байхгүй байна.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "Таталтууд дотор хэт олон зүйл хүлээгдэж байна. Заримыг нь дуусах хүртэл хүлээнэ үү.",
+    "Wait until the builds in Downloads are imported.": "«Таталтууд» дахь модын багцуудыг оруулж дуустал хүлээнэ үү."
   }
 }

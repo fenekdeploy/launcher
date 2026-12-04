@@ -2185,7 +2185,11 @@
         "preparing_loader": "Mod yuklagiç örnatilyapti",
         "finalizing": "Yakunlanyapti",
         "cancel_requested": "Bekor qilinyapti",
-        "awaiting_approval": "Ruxsatingiz kutilmoqda"
+        "awaiting_approval": "Ruxsatingiz kutilmoqda",
+        "preparing_pack": "Mod to‘plami tayyorlanyapti",
+        "backing_up": "O‘yin nusxasining zaxira nusxasi yaratilyapti",
+        "downloading_mods": "Mod töplami yuklab olinyapti",
+        "unpacking_pack": "Mod töplami arxivdan chiqarilyapti"
       },
       "progressLabel": "Yuklab oliş jarayoni",
       "bytes": "{total} dan {done}",
@@ -4061,7 +4065,8 @@
       "gameLicenses": "Bu telefondagi o‘yin kutubxonalari litsenziyalari",
       "gameVersions": "Versiyalar va manba kodlari",
       "versionLine": "Versiya {version}, {profile, select, debug {nosozliklarni aniqlash yig‘masi} other {reliz yig‘masi}}",
-      "discord": "Bizning Discord"
+      "discord": "Bizning Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "O‘yinni o‘rnatish, tiklash va ishga tushirish mumkin. Microsoft akkauntisiz, hatto Launcher akkauntiga kirgan bo‘lsangiz ham, Minecraft demo versiyasi ishga tushadi."
@@ -4610,8 +4615,6 @@
         "next": "Keyingi",
         "cancel": "Bekor qiliş",
         "planning": "Nimalar kerakligi tekşirilmoqda…",
-        "done": "{count, plural, one {# ta fayl joyida} other {# ta fayl joyida}}. Ular o‘yin keyingi safar ishga tushirilganda ishlaydi.",
-        "close": "Yopiş",
         "misfit": {
           "no_loader": "Bu öyin nusxasida mod yuklagiç yöq.",
           "wrong_loader": "Bu versiya boşqa mod yuklagiç uçun yaratilgan.",
@@ -4629,10 +4632,6 @@
         "fetchingHint": "Ayrim fayllar avval o‘z manbasidan yuklab olinadi. Bu bir necha daqiqa vaqt olishi mumkin.",
         "nothingToDo": "Hammasi allaqaçon joyida.",
         "fetching": "Katalog manbadan {count, plural, one {# ta fayl} other {# ta fayl}} yuklab olmoqda…",
-        "downloading": "Yuklab olinmoqda: {total} ta fayldan {files} tasi",
-        "starting": "Boşlanmoqda…",
-        "progress": "Yuklab oliş jarayoni",
-        "stop": "Töxtatiş",
         "install": "Örnatiş",
         "turnOn": "U bilan birga yoqiladi: {names}",
         "held": "{title}: katalog bu faylni zararli kodga tekshirmoqda, shu sababli uni hozircha o‘rnatib bo‘lmaydi.",
@@ -4678,10 +4677,6 @@
         "title": "{title} xaritasini {name} ga qöşiş",
         "becomes": "U «{world}» nomli yangi olam sifatida qöşiladi ({size}). Mavjud olamlaringiz özgarmaydi.",
         "fetchingHint": "Avval katalog xaritani manbasidan yuklab oladi. Bu bir neça daqiqa vaqt olişi mumkin.",
-        "fetching": "Katalog xaritani manbasidan yuklab olmoqda…",
-        "downloading": "Xarita yuklab olinmoqda…",
-        "unpacking": "Olam qöşilmoqda…",
-        "done": "Xarita endi «{world}» nomli olam böldi. Uni «Yakka öyin» bölimidan topasiz.",
         "install": "Xarita qöşiş"
       },
       "bringIn": {
@@ -4886,7 +4881,8 @@
           "count": "{total} tadan {on} ta",
           "done": "Tayyor"
         },
-        "pinnedKept": "{count, plural, one {# ta mahkamlangan fayl özgartirilmadi.} other {# ta mahkamlangan fayl özgartirilmadi.}}"
+        "pinnedKept": "{count, plural, one {# ta mahkamlangan fayl özgartirilmadi.} other {# ta mahkamlangan fayl özgartirilmadi.}}",
+        "queueInBackground": "Fonda o‘rnatish"
       },
       "requests": {
         "hint": "Katalogga qöşişni söragan loyihalaringiz va har bir sörovning holati.",
@@ -7015,7 +7011,22 @@
         "allowSwitch": "Bu manbadan o‘rnatishga ruxsat",
         "allowBody": "Android buni faqat bir marta so‘raydi. Tugmani yoqing va ortga qayting. Yangilanish o‘zi davom etadi.",
         "openSettings": "Sozlamalarni ochish"
-      }
+      },
+      "installingNow": "Yangilanish o‘rnatilmoqda…",
+      "readyBarTitle": "Launcher {version} o‘rnatishga tayyor",
+      "readyBarMandatory": "Majburiy yangilanish {version}",
+      "readyBarDetails": "Batafsil",
+      "readyBarLater": "Keyinroq",
+      "misplacedNotice": "Launcher o‘zi yangilanishi uchun uni «Applications» jildiga ko‘chiring.",
+      "moveToApplications": "«Applications»ga ko‘chirish",
+      "noticeApt": "Bu nusxa APT repozitoriymizga ulangan .deb paketidan o‘rnatilgan. Uni terminalda yangilang:",
+      "noticeDnf": "Bu nusxa DNF repozitoriymizga ulangan .rpm paketidan o‘rnatilgan. Uni terminalda yangilang:",
+      "noticeFlatpak": "Bu nusxa Flatpak orqali o‘rnatilgan. Uni ilovalar markazida yoki terminalda yangilang:",
+      "noticeExternal": "Bu nusxa tizimning paket menejeri orqali yangilanadi. Launcherni o‘sha yerda {version} versiyasiga yangilang.",
+      "commandLabel": "Launcherni yangilash uchun terminal buyrug‘i",
+      "copy": "Nusxalash",
+      "copied": "Nusxalandi",
+      "downloadManually": "Paketni qo‘lda yuklash"
     },
     "downloads": {
       "title": "Yuklamalar",
@@ -7032,7 +7043,7 @@
       "addToQueue": "Navbatga qöşiş",
       "waitingForNetwork": "Internetga ulanish kutilmoqda",
       "close": "Yopiş",
-      "state": "{kind, select, repair {Tiklash} other {O‘rnatish}}: {phase, select, resolving {versiya ma’lumotlari o‘qilmoqda} checking_files {fayllar tekshirilmoqda} downloading {yuklab olinmoqda} extracting_runtime {Java tayyorlanmoqda} preparing_loader {mod yuklagichni o‘rnatish dasturi ishlamoqda} finalizing {yakunlanmoqda} cancel_requested {bekor qilinmoqda} awaiting_approval {ruxsatingiz kutilmoqda} other {bajarilmoqda}}",
+      "state": "{kind, select, repair {Tiklaş} other {Örnatiş}}: {phase, select, resolving {versiya ma’lumotlari öqilmoqda} preparing_pack {mod töplami tayyorlanmoqda} backing_up {öyin nusxasining zaxira nusxasi yaratilmoqda} downloading_mods {mod töplami yuklab olinmoqda} unpacking_pack {mod töplami arxivdan çiqarilmoqda} checking_files {fayllar tekşirilmoqda} downloading {yuklab olinmoqda} extracting_runtime {Java tayyorlanmoqda} preparing_loader {mod yuklagiçni örnatiş dasturi işlamoqda} finalizing {yakunlanmoqda} cancel_requested {bekor qilinmoqda} awaiting_approval {ruxsatingiz kutilmoqda} other {bajarilmoqda}}",
       "percentTail": ", {percent}%",
       "transfer": "{total} dan {done}, {rate}/s.",
       "transferNoSpeed": "{total} dan {done}.",
@@ -7051,7 +7062,20 @@
       "meteredNoLimit": "Limitli ulaniş: bu oy {used} yuklab olindi.",
       "quiet": "Öyin paytida sekinroq",
       "faster": "Tezroq",
-      "fasterTitle": "Joriy yuklamalar tugagunça töliq tezlikda yuklab oliş"
+      "fasterTitle": "Joriy yuklamalar tugagunça töliq tezlikda yuklab oliş",
+      "preparingPack": "Katalogda tayyorlanmoqda",
+      "preparingPackCount": "Katalogda tayyorlanmoqda: {total} dan {kept}",
+      "retryWithoutCopy": "Nusxasiz qayta uriniş",
+      "content": {
+        "what": "{kind, select, mods {“{title}” qöşilmoqda} world {“{title}” xaritasi qöşilmoqda} update_all {{total, plural, one {# ta fayl} other {# ta fayl}} yangilanmoqda} mood_add {“{title}” guruhi qöşilmoqda} fav_install {Saralanganlardan {total, plural, one {# ta loyiha} other {# ta loyiha}} örnatilmoqda} other {Kayfiyat modlari yangilanmoqda}}",
+        "phase": "{phase, select, fetching {Katalog fayllarni olmoqda} downloading {Yuklab olinmoqda} unpacking {Arxivdan çiqarilmoqda} other {Boşlanmoqda}}",
+        "steps": "{total, number} dan {done, number} tasi tayyor",
+        "stepsFailed": "{total, number} dan {done, number} tasi tayyor, {failed, number} tasini yangilab bölmadi",
+        "done": "{kind, select, mods {“{title}” qöşildi.} world {Xarita “{world}” olami sifatida qöşildi.} update_all {{total, number} dan {updated, number} tasi yangilandi.} mood_add {“{title}” guruhi qöşildi.} other {Kayfiyat modlari yangilandi.}}",
+        "favSkipped": "{count, plural, one {# ta loyihani örnatib bölmadi.} other {# ta loyihani örnatib bölmadi.}}",
+        "removeNamed": "“{name}”ni yuklamalardan olib taşlaş",
+        "waiting": "{what}. Joriy amal tugagach boşlanadi."
+      }
     },
     "friends": {
       "open": "Döstlar va çatlar",
@@ -7419,6 +7443,19 @@
         "save": "Saqlash",
         "delete": "O‘chirish",
         "confirmDelete": "Bu xabar hammadan o‘chirilsinmi?"
+      },
+      "presence": {
+        "statusMenu": "Holat",
+        "online": "Onlayn",
+        "onlineHint": "Do‘stlaringiz onlayn ekaningizni ko‘radi",
+        "dnd": "Bezovta qilmang",
+        "dndHint": "Ovozlar, bildirishnomalar va qo‘ng‘iroqlar o‘chiriladi",
+        "invisible": "Ko‘rinmas",
+        "invisibleHint": "Do‘stlaringizga oflayn ko‘rinasiz",
+        "onServer": "{server} serverida",
+        "shareServer": "O‘ynayotgan serverimni do‘stlarimga ko‘rsatish",
+        "shareServerHint": "Do‘stlaringiz ochiq serveringizga bir bosishda ulana oladi.",
+        "joinServer": "{server} serveriga kirish"
       }
     },
     "windowTitles": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "Do‘stlar bilan aloqada",
         "channelName": "Fonda ishlash",
         "worldClosedIdle": "«{name}» olami yopildi: unda 30 daqiqa davomida hech kim bo‘lmadi. Olam saqlandi.",
-        "whyAwake": "Do‘stlar shu kompyuterda ochilgan olamda o‘ynayapti"
+        "whyAwake": "Do‘stlar shu kompyuterda ochilgan olamda o‘ynayapti",
+        "updateReady": "Qayta ishga tushirib, {version} versiyasiga yangilash",
+        "updateAvailable": "{version} yangilanishi mavjud"
       },
       "friends": {
         "calling": "sizga qo‘ng‘iroq qilyapti",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Boshqa ko‘rsatilmasin"
+    },
+    "rosetta": {
+      "title": "Ishga tushirish uchun Rosetta 2 o‘rnating",
+      "lead": "Minecraft’ning eski versiyalari Mac’da Intel uchun kutubxonalardan foydalanadi. Ular Apple Silicon’da ishlashi uchun Apple’ning Rosetta 2 dasturini bir marta o‘rnating.",
+      "leadVersion": "Minecraft {version} Mac’da Intel uchun kutubxonalardan foydalanadi. Bu versiya Apple Silicon’da ishlashi uchun Apple’ning Rosetta 2 dasturini bir marta o‘rnating.",
+      "stepOpen": "Mac’ingizda Terminal’ni oching.",
+      "stepRun": "Buyruqni joylashtirib, bajaring, keyin o‘rnatishni tasdiqlang:",
+      "stepRetry": "Shu yerga qaytib, «Qayta urinish» tugmasini bosing. Rosetta 2 dasturini faqat bir marta o‘rnatish kerak.",
+      "commandLabel": "Rosetta 2 o‘rnatish uchun Terminal buyrug‘i",
+      "copy": "Nusxalash",
+      "copied": "Nusxalandi",
+      "copyFailed": "Buyruqni nusxalab bo‘lmadi — uni belgilab, qo‘lda nusxalang.",
+      "openTerminal": "Terminal’ni ochish",
+      "tryAgain": "Qayta urinish",
+      "close": "Yopish",
+      "howToInstall": "Rosetta 2 qanday o‘rnatiladi"
     }
   },
   "errors": {
@@ -9849,7 +9904,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Minecraft’ning bu versiyasi uçun kayfiyatga mos öyin nusxalari yöq. Boşqa versiyani tanlang.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Minecraft’ning bu versiyasiga ilovaga örnatilgan Java’dan yangirog‘i kerak.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Minecraft’ning bu versiyasi haqidagi ma’lumotlar Launcher qöllamaydigan formatda.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Minecraft’ning bu versiyasi uçun tizim kutubxonalari faqat Intel protsessorli Mac’larda bor. Apple silicon’da 1.19 va undan yangi versiyalar işlaydi.",
     "This RTX Remix release is no longer available. Choose another version.": "Bu RTX Remix relizi endi mavjud emas: boşqa versiyani tanlang.",
     "This RTX Remix version isn’t available.": "Bu RTX Remix versiyasi mavjud emas.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Bu akkauntda hali Minecraft: Java Edition profili yöq. Uni minecraft.net saytida yarating, söng qayta urinib köring.",
@@ -9920,7 +9974,7 @@
     "This installation was created by a newer launcher.": "Bu öyin nusxasi Launcher’ning yangiroq versiyasida yaratilgan.",
     "This installation was made from another pack.": "Bu öyin nusxasi boshqa mod töplamidan yaratilgan.",
     "This installation was not made from a modpack.": "Bu öyin nusxasi mod töplamidan yaratilmagan.",
-    "This installation was not made from a mood, or it now has a different Minecraft version or mod loader.": "Bu öyin nusxasi kayfiyat asosida yaratilmagan yoki uning Minecraft versiyasi yoxud mod yuklagiçi özgargan.",
+    "This installation was not made from a mood, or it now has a different Minecraft version or mod loader.": "Bu o'yin nusxasi kayfiyat asosida yaratilmagan yoki uning Minecraft versiyasi yoxud mod yuklagichi o'zgargan.",
     "This installation didn’t come from a computer.": "Bu öyin nusxasi kompyuterdan köçirilmagan.",
     "This installation's command is new or has changed. Confirm it in the installation's settings, then play.": "Bu öyin nusxasining buyruği yangi yoki özgargan. Uni öyin nusxasi sozlamalarida tasdiqlang, keyin öynang.",
     "This installation’s folders are nested too deep to duplicate.": "Bu öyin nusxasidagi papkalar juda köp içma-iç joylaşgan. Uni nusxalab bölmaydi.",
@@ -9939,7 +9993,7 @@
     "This is not a regular folder.": "Bu oddiy papka emas.",
     "This is not a room.": "Bu xona emas.",
     "This is not a server address.": "Bu server manzili emas.",
-    "This is not a server from the catalog.": "Bu katalogdagi server emas.",
+    "This is not a server from the catalog.": "Bu server serverlar katalogida yoʻq.",
     "This is not a server pack from the catalog.": "Bu katalogdagi server töplami emas.",
     "This is not a sound device.": "Bu ovoz qurilmasi emas.",
     "This isn’t a step in joining a server.": "Bu serverga kirish bosqiçi emas.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "Bu olam qo‘llab-quvvatlanmaydigan formatda uzatilyapti.",
     "This file isn’t a Minecraft mod (.jar).": "Bu fayl Minecraft modi (.jar) emas.",
     "Drag in just one folder, zip or .mrpack.": "Faqat bitta jild, zip yoki .mrpack faylini sudrab olib keling.",
-    "Too many files selected.": "Juda ko‘p fayl tanlangan."
+    "Too many files selected.": "Juda ko‘p fayl tanlangan.",
+    "Opening Terminal": "Terminalni ochish",
+    "Opening Terminal is only available on macOS.": "Terminalni faqat macOS’da ochish mumkin.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Minecraft'ning bu versiyasi Apple Silicon'da ishlashi uchun Rosetta 2 kerak. Terminalni oching, softwareupdate --install-rosetta buyrug'ini bajaring va qayta urinib ko'ring.",
+    "Choose a name for the installation.": "Oʻyin nusxasi nomini kiriting.",
+    "Choose an installation to update.": "Yangilash uchun oʻyin nusxasini tanlang.",
+    "Nothing is waiting to be taken out.": "Bu yerda olib tashlaydigan hech narsa yo‘q.",
+    "Nothing is waiting to be tried again.": "Bu yerda qayta urinib ko‘radigan hech narsa yo‘q.",
+    "Saving the pending setup": "Keyinga qoldirilgan oʻrnatishni saqlash",
+    "The data folder isn’t ready yet.": "Ma'lumotlar jildi hali tayyor emas.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Launcher bu mod töplamining fayllari nusxalanib bölmasidan oldin qayta işga tuşdi. Uni qayta köçiring.",
+    "The update was cancelled.": "Yangilash bekor qilindi.",
+    "There is no pending modpack update to retry.": "Qayta urinish uchun kechiktirilgan modlar to'plami yangilanishi yo'q.",
+    "There is nothing to update.": "Yangilanadigan hech narsa yo'q.",
+    "This content cannot be added.": "Buni qo'shib bo'lmaydi.",
+    "This installation no longer exists.": "Bu o'yin nusxasi endi mavjud emas.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "Yuklab olishlar navbatida juda ko'p narsa bor. Bir qismi tugaguncha kuting.",
+    "Wait until the builds in Downloads are imported.": "«Yuklab olishlar»dagi mod to‘plamlari ko‘chirilguncha kuting."
   }
 }

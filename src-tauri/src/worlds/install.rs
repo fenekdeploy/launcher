@@ -62,13 +62,22 @@ pub fn plan(bytes: &[u8], entry: &CatalogEntry, ctx: &RuleContext) -> LauncherRe
     let jar = parsed
         .server
         .ok_or_else(|| descriptor::unsupported("downloads.server"))?;
-    let (os, arch) = runtime_target(ctx)?;
+    let (os, mut arch) = runtime_target(ctx)?;
+    let major = runtime_major(parsed.java_major);
+    // Mojang and Temurin do not publish macOS arm64 Java 8; on Apple silicon
+    // older world servers (1.7.10–1.16.5) run x86_64 Java 8 through Rosetta 2.
+    if os == crate::storage::paths::TargetOs::Mac
+        && arch == crate::storage::paths::TargetArch::Aarch64
+        && major <= 8
+    {
+        arch = crate::storage::paths::TargetArch::X64;
+    }
     Ok(ServerPlan {
         java_major: parsed.java_major,
         jar,
         mappings: parsed.server_mappings,
         runtime: RuntimeRequirement {
-            major: runtime_major(parsed.java_major),
+            major,
             os,
             arch,
             component: parsed.java_component,
@@ -136,6 +145,7 @@ pub async fn prepare<F: Fetch>(
 ) -> LauncherResult<(WorldFile, ServerJava)> {
     let mut world = world::load(root, world_id)?;
     let plan = server_plan(metadata, &world.minecraft).await?;
+    crate::runtime::rosetta::ensure_available(plan.runtime.os, plan.runtime.arch)?;
 
     let pinned = world
         .server
@@ -237,6 +247,7 @@ pub async fn prepare_parts<F: Fetch>(
     sink: &dyn ProgressSink,
 ) -> LauncherResult<Parts> {
     let plan = server_plan(metadata, minecraft).await?;
+    crate::runtime::rosetta::ensure_available(plan.runtime.os, plan.runtime.arch)?;
     let pin = ensure(root, executor, &plan, cancel, sink).await?;
     let package = source.runtime(&plan.runtime, java).await?;
     let runtime = runtimes
@@ -909,5 +920,33 @@ mod tests {
         std::fs::write(&path, b"not really a serveR").unwrap();
         assert!(!verify(&root, &pinned));
         assert!(pin(&root, &plan).is_err());
+    }
+
+    #[test]
+    fn apple_silicon_java_8_world_uses_x64_while_java_21_stays_native() {
+        let mac_arm64 = RuleContext::with_default_features(
+            crate::install::rules::MetaOs::Osx,
+            "arm64",
+            Some("15.0".to_owned()),
+        );
+        let modern = plan(V1_21_1, &mojang("1.21.1"), &mac_arm64).unwrap();
+        assert_eq!(modern.runtime.os, crate::storage::paths::TargetOs::Mac);
+        assert_eq!(
+            modern.runtime.arch,
+            crate::storage::paths::TargetArch::Aarch64
+        );
+
+        let mut old: serde_json::Value = serde_json::from_slice(V1_21_1).unwrap();
+        old["id"] = "1.12.2".into();
+        old["javaVersion"] = serde_json::json!({"component": "jre-legacy", "majorVersion": 8});
+        let legacy = super::plan(
+            &serde_json::to_vec(&old).unwrap(),
+            &mojang("1.12.2"),
+            &mac_arm64,
+        )
+        .unwrap();
+        assert_eq!(legacy.runtime.os, crate::storage::paths::TargetOs::Mac);
+        assert_eq!(legacy.runtime.major, 8);
+        assert_eq!(legacy.runtime.arch, crate::storage::paths::TargetArch::X64);
     }
 }

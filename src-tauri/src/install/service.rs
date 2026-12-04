@@ -275,12 +275,68 @@ impl PlanSource for LiveSource {
     }
 }
 
+/// Reports a non-download phase transition (and optional file counter) during pre-install setup.
+pub type PhaseCallback<'a> = dyn Fn(InstallState, Option<(u64, u64)>) + Send + Sync + 'a;
+
+/// An installation being installed (not only played) or waiting in the queue.
+fn busy_here(
+    state: &AppState,
+    queue: &[crate::state::dto::QueuedOperation],
+    instance_id: InstanceId,
+) -> LauncherResult<()> {
+    let active_here = state
+        .activity()
+        .current()
+        .is_some_and(|a| a.instance_id == Some(instance_id) && a.kind != OperationKind::Launch);
+    if active_here || queue.iter().any(|q| q.instance_id == instance_id) {
+        return Err(LauncherError::new(
+            ErrorCode::InstanceBusy,
+            "This installation is already being installed or waiting in the queue.",
+        ));
+    }
+    Ok(())
+}
+
+/// Progress and cancellation handles passed to [`StateAccess::prepare_instance`].
+pub struct PrepareContext<'a> {
+    pub root: &'a crate::storage::paths::DataRoot,
+    pub instance_id: InstanceId,
+    pub cancel: &'a CancelToken,
+    pub sink: &'a dyn ProgressSink,
+    pub phase: &'a PhaseCallback<'a>,
+}
+
+/// Summary returned by [`StateAccess::prepare_instance`] when a pending setup
+/// (such as a modpack install or update) ran before the game installation step.
+#[derive(Debug, Default)]
+pub struct PreparedInstance {
+    /// True when the instance already has the right Minecraft/loader lock and
+    /// needs no further game install or repair.
+    pub skip_game_install: bool,
+    pub downloads: DownloadReport,
+    pub pack: Option<crate::state::dto::PackOutcome>,
+    /// Launch the installation once the operation finishes (e.g. "Update and play").
+    pub launch_after: bool,
+}
+
 /// Access to the application state from background tasks.
 pub trait StateAccess: Send + Sync + 'static {
     fn app_state(&self) -> &AppState;
 
+    /// Runs any pending pre-install setup for an installation (modpack install
+    /// or update, mood, import) before Minecraft and the loader are installed.
+    fn prepare_instance<'a>(
+        &'a self,
+        _ctx: PrepareContext<'a>,
+    ) -> BoxFuture<'a, LauncherResult<Option<PreparedInstance>>> {
+        Box::pin(async { Ok(None) })
+    }
+
     /// An install or repair recorded its result; the UI host may need to show it.
     fn operation_finished(&self) {}
+
+    /// Starts the game after a background update/install that requested auto-launch.
+    fn launch_after_install(&self, _instance_id: InstanceId) {}
 }
 
 impl StateAccess for Arc<AppState> {
@@ -432,7 +488,7 @@ impl InstallService {
         state.announce_runs();
         state.publish_progress(lock_or(&progress).clone());
 
-        let operation = Operation {
+        let mut operation = Operation {
             host: Arc::clone(&self.host),
             source: Arc::clone(&self.source),
             executor: Executor::new(self.transport.clone(), root.clone(), self.config),
@@ -456,7 +512,11 @@ impl InstallService {
             // entry must stay.
             clear_active(&active, &own);
             drop(permit);
+            let launch_after = outcome.is_ok() && report.launch_after;
             operation.finish(outcome, report);
+            if launch_after {
+                operation.host.launch_after_install(operation.instance_id);
+            }
         });
 
         let started = OperationStarted {
@@ -497,16 +557,7 @@ impl InstallService {
             return self.start(request_id, kind, instance_id);
         }
         let instance = state.require_instance(instance_id)?;
-        let active_here = state
-            .activity()
-            .current()
-            .is_some_and(|a| a.instance_id == Some(instance_id) && a.kind != OperationKind::Launch);
-        if active_here || queue.iter().any(|q| q.instance_id == instance_id) {
-            return Err(LauncherError::new(
-                ErrorCode::InstanceBusy,
-                "This installation is already being installed or waiting in the queue.",
-            ));
-        }
+        busy_here(state, &queue, instance_id)?;
         let queued = crate::state::dto::QueuedOperation {
             queue_id: Uuid::new_v4().to_string(),
             instance_id,
@@ -537,16 +588,34 @@ impl InstallService {
         Ok(started)
     }
 
-    /// Removes a request from the queue. Returns false if it is not queued.
+    /// Refuses an installation that is already being installed or waits in the queue,
+    /// before its pending setup is saved.
+    pub fn ensure_not_queued(&self, instance_id: InstanceId) -> LauncherResult<()> {
+        let state = self.host.app_state();
+        let queue = state.queue();
+        busy_here(state, &queue, instance_id)
+    }
+
+    /// Removes a request from the queue. Returns false if it is not queued. A setup
+    /// waiting for that install (a pack's) goes with it.
     pub fn dequeue(&self, queue_id: &str) -> bool {
         let state = self.host.app_state();
         let mut queue = state.queue();
-        let before = queue.len();
+        let gone: Vec<InstanceId> = queue
+            .iter()
+            .filter(|q| q.queue_id == queue_id)
+            .map(|q| q.instance_id)
+            .collect();
         queue.retain(|q| q.queue_id != queue_id);
-        let removed = queue.len() != before;
+        let removed = !gone.is_empty();
         if removed {
             state.console().info("Removed from the download queue");
             state.set_queue(queue);
+            if let Ok(root) = state.require_data_root() {
+                for id in gone {
+                    crate::mods::pending::clear(&root, id);
+                }
+            }
         }
         removed
     }
@@ -652,7 +721,10 @@ impl ProgressSink for Forward<'_> {
         let mut update = lock_or(self.progress);
         update.phase = if self.cancel.is_cancelled() {
             InstallState::CancelRequested
-        } else if self.stage == InstallState::ExtractingRuntime {
+        } else if matches!(
+            self.stage,
+            InstallState::ExtractingRuntime | InstallState::DownloadingMods
+        ) {
             self.stage
         } else {
             match p.phase {
@@ -872,6 +944,12 @@ struct RunReport {
     /// Mojang's `lwjgl-vulkan` is on the classpath: a computer's OpenGL or Vulkan choice
     /// a phone's own.
     graphics: bool,
+    /// Summary of a modpack step when one ran before the game install.
+    pack: Option<crate::state::dto::PackOutcome>,
+    /// True when the operation reached the game install/repair phase.
+    game_touched: bool,
+    /// Auto-launch the installation after a successful update ("Update and play").
+    launch_after: bool,
 }
 
 impl Operation {
@@ -886,6 +964,24 @@ impl Operation {
         } else {
             phase
         };
+        self.state().publish_progress(update.clone());
+    }
+
+    fn phase_files(&self, phase: InstallState, counts: Option<(u64, u64)>) {
+        let mut update = lock_or(&self.progress);
+        update.phase = if self.cancel.is_cancelled() {
+            InstallState::CancelRequested
+        } else {
+            phase
+        };
+        if let Some((done, total)) = counts {
+            update.verified_files = done;
+            update.total_files = Some(total);
+            update.downloaded_bytes = 0;
+            update.total_download_bytes = None;
+            update.bytes_per_second = None;
+            update.current_files.clear();
+        }
         self.state().publish_progress(update.clone());
     }
 
@@ -908,13 +1004,46 @@ impl Operation {
         }
     }
 
-    async fn run(&self) -> (LauncherResult<()>, RunReport) {
+    async fn run(&mut self) -> (LauncherResult<()>, RunReport) {
         let mut report = RunReport::default();
         let result = self.run_inner(&mut report).await;
         (result, report)
     }
 
-    async fn run_inner(&self, report: &mut RunReport) -> LauncherResult<()> {
+    async fn run_inner(&mut self, report: &mut RunReport) -> LauncherResult<()> {
+        if self.kind == OperationKind::Install {
+            let sink = self.sink(InstallState::DownloadingMods);
+            let report_phase = |phase: InstallState, counts: Option<(u64, u64)>| {
+                self.phase_files(phase, counts);
+            };
+            let prepared = self
+                .host
+                .prepare_instance(PrepareContext {
+                    root: &self.root,
+                    instance_id: self.instance_id,
+                    cancel: &self.cancel,
+                    sink: &sink,
+                    phase: &report_phase,
+                })
+                .await?;
+            if let Some(prepared) = prepared {
+                report.downloads.downloaded_files += prepared.downloads.downloaded_files;
+                report.downloads.network_bytes += prepared.downloads.network_bytes;
+                report.downloads.committed_bytes += prepared.downloads.committed_bytes;
+                report.downloads.reused_files += prepared.downloads.reused_files;
+                report.pack = prepared.pack;
+                report.launch_after = prepared.launch_after;
+                if let Some(updated) = self.state().instance(self.instance_id) {
+                    self.version_id = updated.version_id;
+                    self.loader = updated.loader;
+                }
+                if prepared.skip_game_install {
+                    return Ok(());
+                }
+            }
+            self.check_cancel()?;
+        }
+        report.game_touched = true;
         let lock_state = reconcile::read_lock(&self.root.install_lock(self.instance_id))
             .map_err(|e| LauncherError::from_io(&e, "Reading the installation record"))?;
         match lock_state {
@@ -1003,6 +1132,12 @@ impl Operation {
                 }
             }
         };
+        crate::runtime::rosetta::ensure_available(plan.runtime.key.os, plan.runtime.key.arch)?;
+        if crate::runtime::rosetta::needed(plan.runtime.key.os, plan.runtime.key.arch) {
+            self.state()
+                .console()
+                .info("Using Intel (x86_64) Java through Rosetta 2 for this Minecraft version");
+        }
         let mut job = JobReceipt::start(
             &self.root,
             self.job,
@@ -1162,6 +1297,12 @@ impl Operation {
                 runtime
             }
         };
+        crate::runtime::rosetta::ensure_available(runtime.key.os, runtime.key.arch)?;
+        if crate::runtime::rosetta::needed(runtime.key.os, runtime.key.arch) {
+            self.state()
+                .console()
+                .info("Using Intel (x86_64) Java through Rosetta 2 for this Minecraft version");
+        }
         let installed = self
             .files_and_runtime(requests, &runtime, report, phone_stand_in(&game))
             .await?;
@@ -1330,7 +1471,15 @@ impl Operation {
         report
             .corrupt
             .extend(lock_or(&sink.corrupt).iter().cloned());
-        report.downloads = result?;
+        let done = result?;
+        report.downloads.unique_files += done.unique_files;
+        report.downloads.reused_files += done.reused_files;
+        report.downloads.downloaded_files += done.downloaded_files;
+        report.downloads.committed_bytes += done.committed_bytes;
+        report.downloads.network_bytes += done.network_bytes;
+        report.downloads.attempts += done.attempts;
+        report.downloads.retries += done.retries;
+        report.downloads.corrupt_paths.extend(done.corrupt_paths);
         self.check_cancel()?;
         // NVIDIA's RTX Remix: the pinned jar of the installation's release into
         // the launcher's own files, then NVIDIA's pack and world the player kept.
@@ -1415,7 +1564,8 @@ impl Operation {
         let committed = report.committed.is_some();
         let found_corrupt = !report.corrupt.is_empty();
         let kind = self.kind;
-        let installed_before = !committed && self.root.install_lock(self.instance_id).exists();
+        let installed_before =
+            report.game_touched && !committed && self.root.install_lock(self.instance_id).exists();
         let descriptor = report.committed.clone();
         let java = report.java.clone();
         let graphics = report.graphics;
@@ -1460,6 +1610,7 @@ impl Operation {
             downloaded_files: report.downloads.downloaded_files,
             network_bytes: report.downloads.network_bytes,
             reused_files: report.downloads.reused_files,
+            pack: report.pack,
         });
         self.host.operation_finished();
     }
@@ -1475,6 +1626,10 @@ impl Operation {
             Err(e) => {
                 let step = match lock_or(&self.progress).phase {
                     InstallState::Resolving => "resolve",
+                    InstallState::PreparingPack
+                    | InstallState::DownloadingMods
+                    | InstallState::UnpackingPack => "pack",
+                    InstallState::BackingUp => "backup",
                     InstallState::CheckingFiles | InstallState::Downloading => "files",
                     InstallState::ExtractingRuntime => "java",
                     InstallState::PreparingLoader => "loader",

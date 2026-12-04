@@ -2185,7 +2185,11 @@
         "preparing_loader": "മോഡ് ലോഡർ ഇൻസ്റ്റാളർ പ്രവർത്തിപ്പിക്കുന്നു",
         "finalizing": "പൂർത്തിയാക്കുന്നു",
         "cancel_requested": "റദ്ദാക്കുന്നു",
-        "awaiting_approval": "നിങ്ങളുടെ അനുമതി കാത്തിരിക്കുന്നു"
+        "awaiting_approval": "നിങ്ങളുടെ അനുമതി കാത്തിരിക്കുന്നു",
+        "preparing_pack": "മോഡ്‌പാക്ക് തയ്യാറാക്കുന്നു",
+        "backing_up": "ഇൻസ്റ്റലേഷന്റെ ബാക്കപ്പ് എടുക്കുന്നു",
+        "downloading_mods": "മോഡ്‌പാക്ക് ഡൗൺലോഡ് ചെയ്യുന്നു",
+        "unpacking_pack": "മോഡ്‌പാക്ക് അൺപാക്ക് ചെയ്യുന്നു"
       },
       "progressLabel": "ഡൗൺലോഡ് പുരോഗതി",
       "bytes": "{total}-ൽ {done}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "ഈ ഫോണിലെ ഗെയിം ലൈബ്രറികളുടെ ലൈസൻസുകൾ",
       "gameVersions": "പതിപ്പുകളും സോഴ്സ് കോഡും",
       "versionLine": "പതിപ്പ് {version}, {profile, select, debug {ഡീബഗ് ബിൽഡ്} other {റിലീസ് ബിൽഡ്}}",
-      "discord": "ഞങ്ങളുടെ Discord"
+      "discord": "ഞങ്ങളുടെ Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "നിങ്ങൾക്ക് ഗെയിം ഇൻസ്റ്റാൾ ചെയ്യാനും നന്നാക്കാനും തുടങ്ങാനും കഴിയും. Microsoft അക്കൗണ്ട് ഇല്ലെങ്കിൽ, ലോഞ്ചർ അക്കൗണ്ടിൽ സൈൻ ഇൻ ചെയ്താലും ഗെയിം Minecraft ഡെമോ ആയാണ് തുടങ്ങുക."
@@ -4668,8 +4673,6 @@
         "next": "അടുത്തത്",
         "cancel": "റദ്ദാക്കുക",
         "planning": "ഇതിന് എന്തൊക്കെ വേണമെന്ന് പരിശോധിക്കുന്നു…",
-        "done": "{count, plural, one {# ഫയൽ തയ്യാറാണ്} other {# ഫയലുകൾ തയ്യാറാണ്}}. അടുത്ത തവണ ഗെയിം തുടങ്ങുമ്പോൾ പ്രവർത്തിക്കും.",
-        "close": "അടയ്ക്കുക",
         "misfit": {
           "no_loader": "ഈ ഇൻസ്റ്റലേഷനിൽ മോഡ് ലോഡറില്ല.",
           "wrong_loader": "ഈ പതിപ്പ് മറ്റൊരു മോഡ് ലോഡറിന് വേണ്ടി തയ്യാറാക്കിയതാണ്.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "ചില ഫയലുകൾ ആദ്യം അവയുടെ ഉറവിടത്തിൽ നിന്ന് ഡൗൺലോഡ് ചെയ്യും. ഇതിന് കുറച്ച് മിനിറ്റ് എടുത്തേക്കാം.",
         "nothingToDo": "എല്ലാം ഇതിനകം തയ്യാറാണ്.",
         "fetching": "കാറ്റലോഗ് ഉറവിടത്തിൽ നിന്ന് {count, plural, one {# ഫയൽ} other {# ഫയലുകൾ}} ഡൗൺലോഡ് ചെയ്യുന്നു…",
-        "downloading": "ഡൗൺലോഡ് ചെയ്യുന്നു: {total} ഫയലുകളിൽ {files}",
-        "starting": "തുടങ്ങുന്നു…",
-        "progress": "ഡൗൺലോഡ് പുരോഗതി",
-        "stop": "നിർത്തുക",
         "install": "ഇൻസ്റ്റാൾ ചെയ്യുക",
         "turnOn": "ഇതിനൊപ്പം പ്രവർത്തനക്ഷമമാകും: {names}",
         "held": "{title}: ദോഷകരമായ കോഡ് ഉണ്ടോയെന്ന് കാറ്റലോഗ് ഈ ഫയൽ പരിശോധിക്കുകയാണ്. അതിനാൽ ഇപ്പോൾ ഇത് ഇൻസ്റ്റാൾ ചെയ്യാനാവില്ല.",
@@ -4736,10 +4735,6 @@
         "title": "{title} മാപ്പ് {name}-ൽ ചേർക്കുക",
         "becomes": "ഇത് “{world}” ({size}) എന്ന പുതിയ ലോകമായി ചേർക്കും. നിങ്ങളുടെ നിലവിലുള്ള ലോകങ്ങൾ അതേപടി തുടരും.",
         "fetchingHint": "ആദ്യം കാറ്റലോഗ് മാപ്പ് അതിന്റെ ഉറവിടത്തിൽ നിന്ന് ഡൗൺലോഡ് ചെയ്യും. ഇതിന് കുറച്ച് മിനിറ്റുകൾ എടുത്തേക്കാം.",
-        "fetching": "കാറ്റലോഗ് മാപ്പ് അതിന്റെ ഉറവിടത്തിൽ നിന്ന് ഡൗൺലോഡ് ചെയ്യുന്നു…",
-        "downloading": "മാപ്പ് ഡൗൺലോഡ് ചെയ്യുന്നു…",
-        "unpacking": "ലോകം ചേർക്കുന്നു…",
-        "done": "മാപ്പ് ഇപ്പോൾ “{world}” എന്ന ലോകമായി. ‘സിംഗിൾപ്ലെയർ’ എന്നതിൽ അത് കാണാം.",
         "install": "മാപ്പ് ചേർക്കുക"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{total}-ൽ {on}",
           "done": "പൂർത്തിയായി"
         },
-        "pinnedKept": "{count, plural, one {പിൻ ചെയ്ത # ഫയൽ മാറ്റിയില്ല.} other {പിൻ ചെയ്ത # ഫയലുകൾ മാറ്റിയില്ല.}}"
+        "pinnedKept": "{count, plural, one {പിൻ ചെയ്ത # ഫയൽ മാറ്റിയില്ല.} other {പിൻ ചെയ്ത # ഫയലുകൾ മാറ്റിയില്ല.}}",
+        "queueInBackground": "പശ്ചാത്തലത്തിൽ ഇൻസ്റ്റാൾ ചെയ്യുക"
       },
       "requests": {
         "hint": "കാറ്റലോഗിൽ ചേർക്കാൻ നിങ്ങൾ ആവശ്യപ്പെട്ടവയും ഓരോ അഭ്യർത്ഥനയുടെയും പുരോഗതിയും.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "ഈ ഉറവിടത്തിൽ നിന്ന് അനുവദിക്കുക",
         "allowBody": "Android ഇത് ഒരിക്കൽ മാത്രമേ ചോദിക്കൂ. സ്വിച്ച് ഓണാക്കി മടങ്ങിവരൂ. അപ്‌ഡേറ്റ് തനിയെ തുടരും.",
         "openSettings": "ക്രമീകരണങ്ങൾ തുറക്കുക"
-      }
+      },
+      "installingNow": "അപ്‌ഡേറ്റ് ഇൻസ്റ്റാൾ ചെയ്യുന്നു…",
+      "readyBarTitle": "ലോഞ്ചർ {version} ഇൻസ്റ്റാൾ ചെയ്യാൻ തയ്യാറാണ്",
+      "readyBarMandatory": "നിർബന്ധമായ അപ്‌ഡേറ്റ് {version}",
+      "readyBarDetails": "വിശദാംശങ്ങൾ",
+      "readyBarLater": "പിന്നീട്",
+      "misplacedNotice": "ലോഞ്ചർ സ്വയം അപ്‌ഡേറ്റ് ചെയ്യാനായി അത് Applications ഫോൾഡറിലേക്ക് മാറ്റുക.",
+      "moveToApplications": "Applications-ലേക്ക് മാറ്റുക",
+      "noticeApt": "ഞങ്ങളുടെ APT റിപ്പോസിറ്ററിയുള്ള .deb പാക്കേജിൽ നിന്നാണ് ഈ പകർപ്പ് ഇൻസ്റ്റാൾ ചെയ്തത്. ടെർമിനലിൽ അപ്‌ഡേറ്റ് ചെയ്യുക:",
+      "noticeDnf": "ഞങ്ങളുടെ DNF റിപ്പോസിറ്ററിയുള്ള .rpm പാക്കേജിൽ നിന്നാണ് ഈ പകർപ്പ് ഇൻസ്റ്റാൾ ചെയ്തത്. ടെർമിനലിൽ അപ്‌ഡേറ്റ് ചെയ്യുക:",
+      "noticeFlatpak": "ഈ പകർപ്പ് നിയന്ത്രിക്കുന്നത് Flatpak ആണ്. ആപ്പ് സ്റ്റോറിലോ ടെർമിനലിലോ അപ്‌ഡേറ്റ് ചെയ്യുക:",
+      "noticeExternal": "ലോഞ്ചറിന്റെ ഈ പകർപ്പ് അപ്‌ഡേറ്റ് ചെയ്യുന്നത് സിസ്റ്റത്തിലെ പാക്കേജ് മാനേജറാണ്. പതിപ്പ് {version} ഇൻസ്റ്റാൾ ചെയ്യാൻ അവിടെ ലോഞ്ചർ അപ്‌ഡേറ്റ് ചെയ്യുക.",
+      "commandLabel": "ലോഞ്ചർ അപ്‌ഡേറ്റ് ചെയ്യാനുള്ള ടെർമിനൽ കമാൻഡ്",
+      "copy": "പകർത്തുക",
+      "copied": "പകർത്തി",
+      "downloadManually": "പാക്കേജ് നേരിട്ട് ഡൗൺലോഡ് ചെയ്യുക"
     },
     "downloads": {
       "title": "ഡൗൺലോഡുകൾ",
@@ -7090,7 +7101,7 @@
       "addToQueue": "ക്യൂവിൽ ചേർക്കുക",
       "waitingForNetwork": "ഇന്റർനെറ്റ് കണക്ഷനായി കാത്തിരിക്കുന്നു",
       "close": "അടയ്ക്കുക",
-      "state": "{kind, select, repair {നന്നാക്കൽ} other {ഇൻസ്റ്റലേഷൻ}}: {phase, select, resolving {പതിപ്പിന്റെ വിവരങ്ങൾ വായിക്കുന്നു} checking_files {ഫയലുകൾ പരിശോധിക്കുന്നു} downloading {ഡൗൺലോഡ് ചെയ്യുന്നു} extracting_runtime {Java തയ്യാറാക്കുന്നു} preparing_loader {മോഡ് ലോഡർ ഇൻസ്റ്റാളർ പ്രവർത്തിക്കുന്നു} finalizing {പൂർത്തിയാക്കുന്നു} cancel_requested {റദ്ദാക്കുന്നു} awaiting_approval {നിങ്ങളുടെ അനുമതിക്കായി കാത്തിരിക്കുന്നു} other {പ്രവർത്തിക്കുന്നു}}",
+      "state": "{kind, select, repair {നന്നാക്കൽ} other {ഇൻസ്റ്റലേഷൻ}}: {phase, select, resolving {പതിപ്പിന്റെ വിവരങ്ങൾ വായിക്കുന്നു} preparing_pack {മോഡ്‌പാക്ക് തയ്യാറാക്കുന്നു} backing_up {ഇൻസ്റ്റലേഷന്റെ ബാക്കപ്പ് എടുക്കുന്നു} downloading_mods {മോഡ്‌പാക്ക് ഡൗൺലോഡ് ചെയ്യുന്നു} unpacking_pack {മോഡ്‌പാക്ക് അൺപാക്ക് ചെയ്യുന്നു} checking_files {ഫയലുകൾ പരിശോധിക്കുന്നു} downloading {ഡൗൺലോഡ് ചെയ്യുന്നു} extracting_runtime {Java തയ്യാറാക്കുന്നു} preparing_loader {മോഡ് ലോഡർ ഇൻസ്റ്റാളർ പ്രവർത്തിക്കുന്നു} finalizing {പൂർത്തിയാക്കുന്നു} cancel_requested {റദ്ദാക്കുന്നു} awaiting_approval {നിങ്ങളുടെ അനുമതിക്കായി കാത്തിരിക്കുന്നു} other {പ്രവർത്തിക്കുന്നു}}",
       "percentTail": ", {percent}%",
       "transfer": "{total}-ൽ {done}, {rate}/s.",
       "transferNoSpeed": "{total}-ൽ {done}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "മീറ്റേഡ് കണക്ഷൻ: ഈ മാസം {used} ഡൗൺലോഡ് ചെയ്തു.",
       "quiet": "കളിക്കുമ്പോൾ വേഗം കുറയ്ക്കും",
       "faster": "കൂടുതൽ വേഗത്തിൽ",
-      "fasterTitle": "ഇപ്പോഴത്തെ ഡൗൺലോഡുകൾ തീരുന്നതുവരെ പൂർണ്ണ വേഗത്തിൽ ഡൗൺലോഡ് ചെയ്യുക"
+      "fasterTitle": "ഇപ്പോഴത്തെ ഡൗൺലോഡുകൾ തീരുന്നതുവരെ പൂർണ്ണ വേഗത്തിൽ ഡൗൺലോഡ് ചെയ്യുക",
+      "preparingPack": "കാറ്റലോഗിൽ തയ്യാറാക്കുന്നു",
+      "preparingPackCount": "കാറ്റലോഗിൽ തയ്യാറാക്കുന്നു: {total}-ൽ {kept}",
+      "retryWithoutCopy": "പകർപ്പില്ലാതെ വീണ്ടും ശ്രമിക്കുക",
+      "content": {
+        "what": "{kind, select, mods {“{title}” ചേർക്കുന്നു} world {“{title}” മാപ്പ് ചേർക്കുന്നു} update_all {{total, plural, one {# ഫയൽ} other {# ഫയലുകൾ}} അപ്ഡേറ്റ് ചെയ്യുന്നു} mood_add {“{title}” മോഡ് കൂട്ടം ചേർക്കുന്നു} fav_install {പ്രിയപ്പെട്ടവയിൽ നിന്ന് {total, plural, one {# പ്രോജക്റ്റ്} other {# പ്രോജക്റ്റുകൾ}} ഇൻസ്റ്റാൾ ചെയ്യുന്നു} other {മൂഡിന്റെ മോഡുകൾ അപ്ഡേറ്റ് ചെയ്യുന്നു}}",
+        "phase": "{phase, select, fetching {കാറ്റലോഗ് ഫയലുകൾ ലഭ്യമാക്കുന്നു} downloading {ഡൗൺലോഡ് ചെയ്യുന്നു} unpacking {അൺപാക്ക് ചെയ്യുന്നു} other {തുടങ്ങുന്നു}}",
+        "steps": "{total, number}-ൽ {done, number} പൂർത്തിയായി",
+        "stepsFailed": "{total, number}-ൽ {done, number} പൂർത്തിയായി, {failed, number} അപ്ഡേറ്റ് ചെയ്യാനായില്ല",
+        "done": "{kind, select, mods {“{title}” ചേർത്തു.} world {മാപ്പ് “{world}” എന്ന ലോകമായി ചേർത്തു.} update_all {{total, number}-ൽ {updated, number} അപ്ഡേറ്റ് ചെയ്തു.} mood_add {“{title}” മോഡ് കൂട്ടം ചേർത്തു.} other {മൂഡിന്റെ മോഡുകൾ അപ്ഡേറ്റ് ചെയ്തിട്ടുണ്ട്.}}",
+        "favSkipped": "{count, plural, one {# പ്രോജക്റ്റ് ഇൻസ്റ്റാൾ ചെയ്യാനായില്ല.} other {# പ്രോജക്റ്റുകൾ ഇൻസ്റ്റാൾ ചെയ്യാനായില്ല.}}",
+        "removeNamed": "ഡൗൺലോഡുകളിൽ നിന്ന് “{name}” നീക്കുക",
+        "waiting": "{what}. ഇപ്പോഴത്തെ പ്രവർത്തനം തീരുമ്പോൾ തുടങ്ങും."
+      }
     },
     "friends": {
       "open": "സുഹൃത്തുക്കളും ചാറ്റുകളും",
@@ -7477,6 +7501,19 @@
         "save": "സേവ് ചെയ്യുക",
         "delete": "നീക്കം ചെയ്യുക",
         "confirmDelete": "ഈ സന്ദേശം എല്ലാവർക്കും വേണ്ടി നീക്കം ചെയ്യണോ?"
+      },
+      "presence": {
+        "statusMenu": "സ്റ്റാറ്റസ്",
+        "online": "ഓൺലൈൻ",
+        "onlineHint": "നിങ്ങൾ ഓൺലൈനിലാണെന്ന് സുഹൃത്തുക്കൾക്ക് കാണാം",
+        "dnd": "ശല്യപ്പെടുത്തരുത്",
+        "dndHint": "ശബ്ദങ്ങളും അറിയിപ്പുകളും കോൾ റിങ്ങുകളും നിശ്ശബ്ദമാക്കുക",
+        "invisible": "അദൃശ്യം",
+        "invisibleHint": "നിങ്ങൾ ഓഫ്‌ലൈനിലാണെന്ന് സുഹൃത്തുക്കൾക്ക് തോന്നും",
+        "onServer": "{server} സെർവറിൽ",
+        "shareServer": "ഞാൻ കളിക്കുന്ന സെർവർ സുഹൃത്തുക്കളെ കാണിക്കുക",
+        "shareServerHint": "നിങ്ങൾ കളിക്കുന്ന പൊതു സെർവറിൽ സുഹൃത്തുക്കൾക്ക് ഒറ്റ ക്ലിക്കിൽ ചേരാം.",
+        "joinServer": "{server}-ൽ ചേരുക"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "സുഹൃത്തുക്കളുമായി ബന്ധിപ്പിച്ചിരിക്കുന്നു",
         "channelName": "പശ്ചാത്തല പ്രവർത്തനം",
         "worldClosedIdle": "30 മിനിറ്റായി ആരുമില്ലാത്തതിനാൽ «{name}» ലോകം അടച്ചു. ലോകം സേവ് ചെയ്തിട്ടുണ്ട്.",
-        "whyAwake": "ഈ കമ്പ്യൂട്ടറിൽ തുറന്നിരിക്കുന്ന ലോകത്തിൽ സുഹൃത്തുക്കൾ കളിക്കുന്നു"
+        "whyAwake": "ഈ കമ്പ്യൂട്ടറിൽ തുറന്നിരിക്കുന്ന ലോകത്തിൽ സുഹൃത്തുക്കൾ കളിക്കുന്നു",
+        "updateReady": "{version}-ലേക്ക് അപ്‌ഡേറ്റ് ചെയ്യാൻ പുനരാരംഭിക്കുക",
+        "updateAvailable": "{version} അപ്‌ഡേറ്റ് ലഭ്യമാണ്"
       },
       "friends": {
         "calling": "നിങ്ങളെ വിളിക്കുന്നു",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "ഇനി കാണിക്കേണ്ട"
+    },
+    "rosetta": {
+      "title": "കളിക്കാൻ Rosetta 2 ഇൻസ്റ്റാൾ ചെയ്യുക",
+      "lead": "Mac-ലെ പഴയ Minecraft പതിപ്പുകൾ Intel ലൈബ്രറികളാണ് ഉപയോഗിക്കുന്നത്. അവ Apple silicon-ൽ പ്രവർത്തിക്കാൻ Apple-ന്റെ Rosetta 2 ഒരിക്കൽ ഇൻസ്റ്റാൾ ചെയ്യുക.",
+      "leadVersion": "Mac-ൽ Minecraft {version} ഉപയോഗിക്കുന്നത് Intel ലൈബ്രറികളാണ്. ഈ പതിപ്പ് Apple silicon-ൽ പ്രവർത്തിക്കാൻ Apple-ന്റെ Rosetta 2 ഒരിക്കൽ ഇൻസ്റ്റാൾ ചെയ്യുക.",
+      "stepOpen": "നിങ്ങളുടെ Mac-ൽ ടെർമിനൽ തുറക്കുക.",
+      "stepRun": "ഈ കമാൻഡ് പേസ്റ്റ് ചെയ്ത് പ്രവർത്തിപ്പിക്കുക. തുടർന്ന് Apple ആവശ്യപ്പെടുമ്പോൾ ഇൻസ്റ്റലേഷൻ സ്ഥിരീകരിക്കുക:",
+      "stepRetry": "ഇവിടെ തിരിച്ചെത്തി ‘വീണ്ടും ശ്രമിക്കുക’ അമർത്തുക. Rosetta 2 ഒരിക്കൽ മാത്രം ഇൻസ്റ്റാൾ ചെയ്താൽ മതി.",
+      "commandLabel": "Rosetta 2 ഇൻസ്റ്റാൾ ചെയ്യാനുള്ള ടെർമിനൽ കമാൻഡ്",
+      "copy": "പകർത്തുക",
+      "copied": "പകർത്തി",
+      "copyFailed": "കമാൻഡ് പകർത്താനായില്ല — അത് തിരഞ്ഞെടുത്ത് സ്വയം പകർത്തുക.",
+      "openTerminal": "ടെർമിനൽ തുറക്കുക",
+      "tryAgain": "വീണ്ടും ശ്രമിക്കുക",
+      "close": "അടയ്ക്കുക",
+      "howToInstall": "Rosetta 2 എങ്ങനെ ഇൻസ്റ്റാൾ ചെയ്യാം"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "ഈ Minecraft പതിപ്പിന് മൂഡിന് അനുസരിച്ചുള്ള ഇൻസ്റ്റലേഷനുകൾ ഇല്ല. മറ്റൊരു പതിപ്പ് തിരഞ്ഞെടുക്കുക.",
     "This Minecraft version needs a newer Java than the one built into the app.": "ഈ Minecraft പതിപ്പിന് ആപ്പിലുള്ളതിനേക്കാൾ പുതിയ Java വേണം.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "ഈ Minecraft പതിപ്പിന്റെ മെറ്റാഡാറ്റ ലോഞ്ചർ പിന്തുണയ്ക്കാത്ത ഫോർമാറ്റിലാണ്.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "ഈ Minecraft പതിപ്പിന്റെ നേറ്റീവ് ലൈബ്രറികൾ Intel Mac-കൾക്ക് മാത്രമേ ലഭ്യമുള്ളൂ. Apple silicon-ൽ 1.19 മുതലുള്ള പതിപ്പുകൾ പ്രവർത്തിക്കും.",
     "This RTX Remix release is no longer available. Choose another version.": "ഈ RTX Remix റിലീസ് ഇനി ലഭ്യമല്ല: മറ്റൊരു പതിപ്പ് തിരഞ്ഞെടുക്കുക.",
     "This RTX Remix version isn’t available.": "ഈ RTX Remix പതിപ്പ് ലഭ്യമല്ല.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "ഈ അക്കൗണ്ടിന് ഇതുവരെ Minecraft: Java Edition പ്രൊഫൈൽ ഇല്ല. minecraft.net-ൽ ഒന്ന് സൃഷ്ടിച്ച ശേഷം വീണ്ടും ശ്രമിക്കുക.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "ഇത് ഒരു സാധാരണ ഫോൾഡറല്ല.",
     "This is not a room.": "ഇത് ഒരു റൂമല്ല.",
     "This is not a server address.": "ഇത് ഒരു സെർവർ വിലാസമല്ല.",
-    "This is not a server from the catalog.": "ഇത് കാറ്റലോഗിലുള്ള സെർവറല്ല.",
+    "This is not a server from the catalog.": "ഈ സെർവർ സെർവർ കാറ്റലോഗിലില്ല.",
     "This is not a server pack from the catalog.": "ഇത് കാറ്റലോഗിലുള്ള സെർവർ മോഡ്‌പാക്കല്ല.",
     "This is not a sound device.": "ഇത് ഒരു ശബ്ദ ഉപകരണമല്ല.",
     "This isn’t a step in joining a server.": "ഇത് സെർവറിൽ ചേരുന്നതിന്റെ ഒരു ഘട്ടമല്ല.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "ലോകത്തിന്റെ ഈ കൈമാറ്റം പിന്തുണയ്ക്കാത്ത ഫോർമാറ്റിലാണ്.",
     "This file isn’t a Minecraft mod (.jar).": "ഈ ഫയൽ Minecraft മോഡ് (.jar) അല്ല.",
     "Drag in just one folder, zip or .mrpack.": "ഒരു ഫോൾഡറോ zip ഫയലോ .mrpack ഫയലോ മാത്രം വലിച്ചിടുക.",
-    "Too many files selected.": "വളരെയധികം ഫയലുകൾ തിരഞ്ഞെടുത്തിരിക്കുന്നു."
+    "Too many files selected.": "വളരെയധികം ഫയലുകൾ തിരഞ്ഞെടുത്തിരിക്കുന്നു.",
+    "Opening Terminal": "ടെർമിനൽ തുറക്കുന്നു",
+    "Opening Terminal is only available on macOS.": "macOS-ൽ മാത്രമേ ടെർമിനൽ തുറക്കാനാകൂ.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Apple silicon-ൽ Minecraft-ന്റെ ഈ പതിപ്പ് പ്രവർത്തിക്കാൻ Rosetta 2 ആവശ്യമാണ്. Terminal തുറന്ന് softwareupdate --install-rosetta എന്ന കമാൻഡ് പ്രവർത്തിപ്പിച്ച ശേഷം വീണ്ടും ശ്രമിക്കുക.",
+    "Choose a name for the installation.": "ഇൻസ്റ്റലേഷന്റെ പേര് നൽകുക.",
+    "Choose an installation to update.": "അപ്‌ഡേറ്റ് ചെയ്യേണ്ട ഇൻസ്റ്റലേഷൻ തിരഞ്ഞെടുക്കുക.",
+    "Nothing is waiting to be taken out.": "ഇവിടെ നീക്കം ചെയ്യാൻ ഒന്നുമില്ല.",
+    "Nothing is waiting to be tried again.": "ഇവിടെ വീണ്ടും ശ്രമിക്കാൻ ഒന്നുമില്ല.",
+    "Saving the pending setup": "പിന്നത്തേക്ക് മാറ്റിവെച്ച ഇൻസ്റ്റലേഷൻ സേവ് ചെയ്യുന്നു",
+    "The data folder isn’t ready yet.": "ഡാറ്റ ഫോൾഡർ ഇതുവരെ തയ്യാറായിട്ടില്ല.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "ഈ മോഡ്‌പാക്കിന്റെ ഫയലുകൾ പകർത്തിത്തീരുന്നതിന് മുമ്പ് ലോഞ്ചർ പുനരാരംഭിച്ചു. ഇത് വീണ്ടും ഇംപോർട്ട് ചെയ്യുക.",
+    "The update was cancelled.": "അപ്‌ഡേറ്റ് റദ്ദാക്കി.",
+    "There is no pending modpack update to retry.": "വീണ്ടും ശ്രമിക്കാൻ മാറ്റിവെച്ച മോഡ്‌പാക്ക് അപ്‌ഡേറ്റൊന്നുമില്ല.",
+    "There is nothing to update.": "അപ്‌ഡേറ്റ് ചെയ്യാൻ ഒന്നുമില്ല.",
+    "This content cannot be added.": "ഈ ഉള്ളടക്കം ചേർക്കാനാവില്ല.",
+    "This installation no longer exists.": "ഈ ഇൻസ്റ്റലേഷൻ ഇപ്പോൾ നിലവിലില്ല.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "ഡൗൺലോഡുകളിൽ വളരെയധികം ഇനങ്ങൾ കാത്തിരിപ്പിലാണ്. ചിലത് പൂർത്തിയാകുന്നതുവരെ കാത്തിരിക്കുക.",
+    "Wait until the builds in Downloads are imported.": "ഡൗൺലോഡുകളിലെ മോഡ്‌പാക്കുകൾ ഇംപോർട്ട് ചെയ്യുന്നതുവരെ കാത്തിരിക്കുക."
   }
 }

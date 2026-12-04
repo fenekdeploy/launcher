@@ -11,9 +11,10 @@ const MAX_VERSION: usize = 128;
 const MAX_RANGE: usize = 512;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-enum Part {
+enum Item {
     Num(u64),
     Word(String),
+    List(Vec<Item>),
 }
 
 /// Where a word stands against a release (Maven's order, with Minecraft's
@@ -32,9 +33,52 @@ fn rank(word: &str) -> u8 {
     }
 }
 
-/// A version cut into numbers and words; build metadata after `+` does not
-/// count. `None` for what is no version.
-fn parts(version: &str) -> Option<Vec<Part>> {
+/// A parsed version tree (Maven `ComparableVersion` shape) and whether its
+/// leading token was a word (so `"mc1.21-2.0"` vs `"2.0"` stays uncomparable).
+struct Parsed {
+    starts_with_word: bool,
+    items: Vec<Item>,
+}
+
+fn push_token(list: &mut Vec<Item>, token: &str, is_digit: bool) {
+    if token.is_empty() {
+        return;
+    }
+    list.push(if is_digit {
+        match token.parse::<u64>() {
+            Ok(n) => Item::Num(n),
+            Err(_) => Item::Word(token.to_ascii_lowercase()),
+        }
+    } else {
+        Item::Word(token.to_ascii_lowercase())
+    });
+}
+
+fn is_zero_item(item: &Item) -> bool {
+    match item {
+        Item::Num(0) => true,
+        Item::Word(w) => rank(w) == rank(""),
+        Item::List(xs) => xs.is_empty(),
+        _ => false,
+    }
+}
+
+fn normalize(list: &mut Vec<Item>) {
+    for item in list.iter_mut() {
+        if let Item::List(child) = item {
+            normalize(child);
+        }
+    }
+    while list.last().is_some_and(is_zero_item) {
+        list.pop();
+    }
+}
+
+/// A version parsed as a Maven `ComparableVersion` tree: `.` stays in the
+/// current list, while `-`, `_` and digit/letter transitions open a nested
+/// list (`1.21-87` → `[1, 21, [87]]`, `1.21.1-93` → `[1, 21, 1, [93]]`).
+/// Build metadata after `+` does not count. `None` for what is no version.
+fn parse(version: &str) -> Option<Parsed> {
     let version = version.trim();
     if version.is_empty()
         || version.len() > MAX_VERSION
@@ -48,66 +92,121 @@ fn parts(version: &str) -> Option<Vec<Part>> {
         .strip_prefix(['v', 'V'])
         .filter(|v| v.starts_with(|c: char| c.is_ascii_digit()))
         .unwrap_or(version);
-    let mut out = Vec::new();
-    for piece in version.split(['.', '-', '_']) {
-        let mut rest = piece;
-        while !rest.is_empty() {
-            let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
-            let (run, after) = if digits > 0 {
-                rest.split_at(digits)
-            } else {
-                rest.split_at(rest.bytes().take_while(|b| !b.is_ascii_digit()).count())
-            };
-            out.push(match run.parse() {
-                Ok(n) if digits > 0 => Part::Num(n),
-                _ => Part::Word(run.to_ascii_lowercase()),
-            });
-            rest = after;
+    if version.is_empty() {
+        return None;
+    }
+    let bytes = version.as_bytes();
+    let mut stack: Vec<Vec<Item>> = vec![Vec::new()];
+    let mut start = 0usize;
+    let mut in_digits: Option<bool> = None;
+    let mut saw_token = false;
+
+    for (i, &b) in bytes.iter().enumerate() {
+        if b == b'.' {
+            if let Some(d) = in_digits.take() {
+                push_token(stack.last_mut()?, &version[start..i], d);
+                saw_token = true;
+            }
+            start = i + 1;
+        } else if b == b'-' || b == b'_' {
+            if let Some(d) = in_digits.take() {
+                push_token(stack.last_mut()?, &version[start..i], d);
+                saw_token = true;
+            }
+            stack.push(Vec::new());
+            start = i + 1;
+        } else {
+            let d = b.is_ascii_digit();
+            match in_digits {
+                None => {
+                    start = i;
+                    in_digits = Some(d);
+                }
+                Some(prev) if prev != d => {
+                    push_token(stack.last_mut()?, &version[start..i], prev);
+                    saw_token = true;
+                    stack.push(Vec::new());
+                    start = i;
+                    in_digits = Some(d);
+                }
+                Some(_) => {}
+            }
         }
     }
-    (!out.is_empty()).then_some(out)
+    if let Some(d) = in_digits {
+        push_token(stack.last_mut()?, &version[start..], d);
+        saw_token = true;
+    }
+    if !saw_token {
+        return None;
+    }
+    while stack.len() > 1 {
+        let child = stack.pop()?;
+        stack.last_mut()?.push(Item::List(child));
+    }
+    let mut items = stack.pop()?;
+    let starts_with_word = matches!(items.first(), Some(Item::Word(_)));
+    normalize(&mut items);
+    Some(Parsed {
+        starts_with_word,
+        items,
+    })
 }
 
-fn compare_parts(a: &Part, b: &Part) -> Ordering {
+/// Compares an item against an absent (null) item in Maven order:
+/// `0`/`ga`/empty list equal null, pre-release words are less, numbers and
+/// unknown qualifiers (such as `-NEOFORGE`) are greater.
+fn cmp_vs_null(item: &Item) -> Ordering {
+    match item {
+        Item::Num(0) => Ordering::Equal,
+        Item::Num(_) => Ordering::Greater,
+        Item::Word(w) => rank(w).cmp(&rank("")),
+        Item::List(xs) => xs
+            .iter()
+            .map(cmp_vs_null)
+            .find(|o| *o != Ordering::Equal)
+            .unwrap_or(Ordering::Equal),
+    }
+}
+
+fn cmp_item(a: &Item, b: &Item) -> Ordering {
     match (a, b) {
-        (Part::Num(x), Part::Num(y)) => x.cmp(y),
-        (Part::Num(_), Part::Word(_)) => Ordering::Greater,
-        (Part::Word(_), Part::Num(_)) => Ordering::Less,
-        (Part::Word(x), Part::Word(y)) => match (rank(x), rank(y)) {
+        (Item::Num(x), Item::Num(y)) => x.cmp(y),
+        (Item::Num(_), Item::Word(_) | Item::List(_)) => Ordering::Greater,
+        (Item::Word(_) | Item::List(_), Item::Num(_)) => Ordering::Less,
+        (Item::Word(_), Item::List(_)) => Ordering::Less,
+        (Item::List(_), Item::Word(_)) => Ordering::Greater,
+        (Item::Word(x), Item::Word(y)) => match (rank(x), rank(y)) {
             (8, 8) => x.cmp(y),
             (r, s) => r.cmp(&s),
         },
+        (Item::List(x), Item::List(y)) => cmp_list(x, y),
     }
 }
 
-/// What a missing part counts as beside `other`: 0 beside a number, a
-/// release beside a word (`1.21` = `1.21.0`, `1.21-pre1` < `1.21`).
-fn padding(other: &Part) -> Part {
-    match other {
-        Part::Num(_) => Part::Num(0),
-        Part::Word(_) => Part::Word(String::new()),
+fn cmp_list(a: &[Item], b: &[Item]) -> Ordering {
+    for i in 0..a.len().max(b.len()) {
+        let order = match (a.get(i), b.get(i)) {
+            (Some(x), Some(y)) => cmp_item(x, y),
+            (Some(x), None) => cmp_vs_null(x),
+            (None, Some(y)) => cmp_vs_null(y).reverse(),
+            (None, None) => Ordering::Equal,
+        };
+        if order != Ordering::Equal {
+            return order;
+        }
     }
+    Ordering::Equal
 }
 
 /// Which of two versions is newer; `None` when they cannot be compared (not
 /// versions, or one starts with a word and the other with a number).
 pub fn compare(a: &str, b: &str) -> Option<Ordering> {
-    let (a, b) = (parts(a)?, parts(b)?);
-    if matches!(a[0], Part::Word(_)) != matches!(b[0], Part::Word(_)) {
+    let (a, b) = (parse(a)?, parse(b)?);
+    if a.starts_with_word != b.starts_with_word {
         return None;
     }
-    for i in 0..a.len().max(b.len()) {
-        let order = match (a.get(i), b.get(i)) {
-            (Some(x), Some(y)) => compare_parts(x, y),
-            (Some(x), None) => compare_parts(x, &padding(x)),
-            (None, Some(y)) => compare_parts(&padding(y), y),
-            (None, None) => Ordering::Equal,
-        };
-        if order != Ordering::Equal {
-            return Some(order);
-        }
-    }
-    Some(Ordering::Equal)
+    Some(cmp_list(&a.items, &b.items))
 }
 
 /// Whether `version` is in any of `ranges`, written for `loader`; no ranges:

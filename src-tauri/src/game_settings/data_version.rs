@@ -4,8 +4,11 @@
 
 use std::io::Read;
 
-use crate::storage::models::ArtifactRole;
-use crate::storage::paths::{DataRoot, InstanceId};
+use chrono::{DateTime, Utc};
+
+use crate::install::descriptor::MAX_DESCRIPTOR_BYTES;
+use crate::storage::models::{ArtifactRole, InstallLock};
+use crate::storage::paths::{DataRoot, InstanceId, SafeName};
 use crate::storage::reconcile::{self, LockState};
 
 /// The longest `version.json` read from a game jar.
@@ -28,14 +31,24 @@ const RELEASES: &[(&str, u32)] = &[
     ("1.13.2", 1631),
 ];
 
+/// Games released in this span write no `version:` line and keep sound and music
+/// as volumes: from Beta 1.1_01 to 1.9.4. It names the games no rule of
+/// [`of_name`] knows, such as April Fools versions and snapshots of those years.
+const NO_LINE_FROM: &str = "2010-12-21T22:00:00Z";
+const NO_LINE_UNTIL: &str = "2016-05-10T10:17:16Z";
+
 /// The number a new `options.txt` of this game starts with: `Some(0)` for a game
 /// before 1.10 that writes no line, `None` when not known (the launcher then makes
 /// no new file and waits for the game's own).
 pub fn of(root: &DataRoot, id: InstanceId, version_id: &str) -> Option<u32> {
-    if let Some(data) = from_jar(root, id) {
+    let lock = match reconcile::read_lock(&root.install_lock(id)) {
+        Ok(LockState::Complete(lock)) => Some(lock),
+        _ => None,
+    };
+    if let Some(data) = lock.as_ref().and_then(|lock| from_jar(root, lock)) {
         return Some(data);
     }
-    of_name(version_id)
+    of_name(version_id).or_else(|| lock.and_then(|lock| from_release_time(root, &lock)))
 }
 
 /// From the version's name alone.
@@ -59,10 +72,7 @@ pub fn of_name(version_id: &str) -> Option<u32> {
     None
 }
 
-fn from_jar(root: &DataRoot, id: InstanceId) -> Option<u32> {
-    let LockState::Complete(lock) = reconcile::read_lock(&root.install_lock(id)).ok()? else {
-        return None;
-    };
+fn from_jar(root: &DataRoot, lock: &InstallLock) -> Option<u32> {
     let client = lock
         .artifacts
         .iter()
@@ -88,6 +98,42 @@ fn from_jar(root: &DataRoot, id: InstanceId) -> Option<u32> {
         .read_to_string(&mut text)
         .ok()?;
     world_version(&text)
+}
+
+/// `Some(0)` for a game whose version file dates it between Beta 1.1_01 and 1.9.4.
+fn from_release_time(root: &DataRoot, lock: &InstallLock) -> Option<u32> {
+    let name = SafeName::parse(&lock.version_id).ok()?;
+    let file = std::fs::File::open(root.version_descriptor(&name, &lock.descriptor.sha1)).ok()?;
+    let mut text = String::new();
+    file.take(MAX_DESCRIPTOR_BYTES as u64 + 1)
+        .read_to_string(&mut text)
+        .ok()?;
+    if text.len() > MAX_DESCRIPTOR_BYTES {
+        return None;
+    }
+    released_without_line(&text).then_some(0)
+}
+
+/// Whether the `releaseTime` of a version file falls in the span of games that
+/// write no `version:` line.
+pub fn released_without_line(text: &str) -> bool {
+    let Ok(value) = serde_json::from_str::<serde_json::Value>(text) else {
+        return false;
+    };
+    let Some(time) = value
+        .get("releaseTime")
+        .and_then(serde_json::Value::as_str)
+        .filter(|t| t.len() <= 40)
+        .and_then(|t| DateTime::parse_from_rfc3339(t).ok())
+    else {
+        return false;
+    };
+    let time = time.with_timezone(&Utc);
+    let bound = |t: &str| DateTime::parse_from_rfc3339(t).map(|t| t.with_timezone(&Utc));
+    matches!(
+        (bound(NO_LINE_FROM), bound(NO_LINE_UNTIL)),
+        (Ok(from), Ok(until)) if from <= time && time <= until
+    )
 }
 
 /// `world_version` of a jar's `version.json`.

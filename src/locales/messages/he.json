@@ -2185,7 +2185,11 @@
         "preparing_loader": "מפעיל את מתקין טוען המודים",
         "finalizing": "מסיים",
         "cancel_requested": "מבטל",
-        "awaiting_approval": "ממתין לאישור שלך"
+        "awaiting_approval": "ממתין לאישור שלך",
+        "preparing_pack": "מכין את חבילת המודים",
+        "backing_up": "מגבה את ההתקנה",
+        "downloading_mods": "מוריד את חבילת המודים",
+        "unpacking_pack": "מחלץ את חבילת המודים"
       },
       "progressLabel": "התקדמות ההורדה",
       "bytes": "{done} מתוך {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "רישיונות ספריות המשחק בטלפון הזה",
       "gameVersions": "גרסאות וקוד מקור",
       "versionLine": "גרסה {version}, {profile, select, debug {מהדורת ניפוי שגיאות} other {מהדורה להפצה}}",
-      "discord": "ה־Discord שלנו"
+      "discord": "ה־Discord שלנו",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "אפשר להתקין, לתקן ולהפעיל את המשחק. בלי חשבון Microsoft, המשחק מופעל בגרסת ההדגמה של Minecraft, גם אם התחברתם לחשבון לאנצ'ר."
@@ -4668,8 +4673,6 @@
         "next": "הבא",
         "cancel": "ביטול",
         "planning": "בודק מה נדרש…",
-        "done": "{count, plural, one {קובץ # נמצא במקום} two {# קבצים נמצאים במקום} other {# קבצים נמצאים במקום}}. השינויים ייכנסו לתוקף בהפעלה הבאה של המשחק.",
-        "close": "סגירה",
         "misfit": {
           "no_loader": "אין טוען מודים בהתקנה הזו.",
           "wrong_loader": "הגרסה הזו מיועדת לטוען מודים אחר.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "חלק מהקבצים יורדו קודם מהמקור שלהם. זה עשוי לקחת כמה דקות.",
         "nothingToDo": "הכול כבר במקום.",
         "fetching": "הקטלוג מוריד מהמקור {count, plural, one {קובץ #} two {# קבצים} other {# קבצים}}…",
-        "downloading": "בהורדה: {files} מתוך {total} קבצים",
-        "starting": "מתחיל…",
-        "progress": "התקדמות ההורדה",
-        "stop": "עצירה",
         "install": "התקנה",
         "turnOn": "בנוסף יופעלו: {names}",
         "held": "{title}: הקטלוג בודק אם הקובץ הזה מכיל קוד זדוני, ולכן עדיין אי אפשר להתקין אותו.",
@@ -4736,10 +4735,6 @@
         "title": "הוספת המפה {title} ל־{name}",
         "becomes": "המפה תתווסף כעולם חדש בשם ״{world}״ ({size}). העולמות הקיימים שלך יישארו כמו שהם.",
         "fetchingHint": "קודם הקטלוג יוריד את המפה מהמקור שלה. זה עשוי לקחת כמה דקות.",
-        "fetching": "הקטלוג מוריד את המפה מהמקור שלה…",
-        "downloading": "מוריד את המפה…",
-        "unpacking": "מוסיף את העולם…",
-        "done": "המפה היא עכשיו עולם בשם ״{world}״. הוא יופיע תחת ״שחקן יחיד״.",
         "install": "הוספת מפה"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{on} מתוך {total}",
           "done": "סיום"
         },
-        "pinnedKept": "{count, plural, one {קובץ נעוץ אחד לא השתנה.} two {# קבצים נעוצים לא השתנו.} other {# קבצים נעוצים לא השתנו.}}"
+        "pinnedKept": "{count, plural, one {קובץ נעוץ אחד לא השתנה.} two {# קבצים נעוצים לא השתנו.} other {# קבצים נעוצים לא השתנו.}}",
+        "queueInBackground": "התקנה ברקע"
       },
       "requests": {
         "hint": "מה ביקשתם להוסיף לקטלוג, ומה המצב של כל בקשה.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "אישור התקנה ממקור זה",
         "allowBody": "Android מבקש את האישור הזה רק פעם אחת. יש להפעיל את המתג ולחזור לכאן. העדכון ימשיך אוטומטית.",
         "openSettings": "פתיחת ההגדרות"
-      }
+      },
+      "installingNow": "העדכון בהתקנה…",
+      "readyBarTitle": "לאנצ'ר {version} מוכן להתקנה",
+      "readyBarMandatory": "עדכון חובה {version}",
+      "readyBarDetails": "פרטים",
+      "readyBarLater": "מאוחר יותר",
+      "misplacedNotice": "יש להעביר את הלאנצ'ר לתיקיית ״יישומים״ כדי שיוכל להתעדכן אוטומטית.",
+      "moveToApplications": "העברה ל״יישומים״",
+      "noticeApt": "העותק הזה הותקן מחבילת .deb עם מאגר ה־APT שלנו. לעדכון, יש להריץ בטרמינל:",
+      "noticeDnf": "העותק הזה הותקן מחבילת .rpm עם מאגר ה־DNF שלנו. לעדכון, יש להריץ בטרמינל:",
+      "noticeFlatpak": "העותק הזה מותקן דרך Flatpak. אפשר לעדכן אותו בחנות היישומים או להריץ בטרמינל:",
+      "noticeExternal": "העותק הזה מתעדכן דרך מנהל החבילות של המערכת. יש לעדכן שם את הלאנצ'ר לגרסה {version}.",
+      "commandLabel": "פקודה לעדכון הלאנצ'ר בטרמינל",
+      "copy": "העתקה",
+      "copied": "הועתק",
+      "downloadManually": "הורדת חבילה ידנית"
     },
     "downloads": {
       "title": "הורדות",
@@ -7090,7 +7101,7 @@
       "addToQueue": "הוספה לתור",
       "waitingForNetwork": "בהמתנה לחיבור לאינטרנט",
       "close": "סגירה",
-      "state": "{kind, select, repair {תיקון} other {התקנה}}: {phase, select, resolving {קריאת פרטי הגרסה} checking_files {בדיקת קבצים} downloading {הורדה} extracting_runtime {הכנת Java} preparing_loader {הפעלת תוכנת ההתקנה של טוען המודים} finalizing {סיום} cancel_requested {ביטול} awaiting_approval {בהמתנה לאישור שלך} other {בתהליך}}",
+      "state": "{kind, select, repair {תיקון} other {התקנה}}: {phase, select, resolving {קריאת פרטי הגרסה} preparing_pack {הכנת חבילת המודים} backing_up {גיבוי ההתקנה} downloading_mods {הורדת חבילת המודים} unpacking_pack {חילוץ חבילת המודים} checking_files {בדיקת קבצים} downloading {הורדה} extracting_runtime {הכנת Java} preparing_loader {הפעלת תוכנת ההתקנה של טוען המודים} finalizing {סיום} cancel_requested {ביטול} awaiting_approval {בהמתנה לאישור שלך} other {בתהליך}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} מתוך {total}, {rate}/שנ׳.",
       "transferNoSpeed": "{done} מתוך {total}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "חיבור לפי שימוש: הורדו החודש {used}.",
       "quiet": "לאט יותר בזמן המשחק",
       "faster": "מהר יותר",
-      "fasterTitle": "הורדה במהירות מלאה עד לסיום ההורדות הנוכחיות"
+      "fasterTitle": "הורדה במהירות מלאה עד לסיום ההורדות הנוכחיות",
+      "preparingPack": "הכנה בקטלוג",
+      "preparingPackCount": "הכנה בקטלוג: {kept} מתוך {total}",
+      "retryWithoutCopy": "ניסיון חוזר ללא עותק",
+      "content": {
+        "what": "{kind, select, mods {הוספת ”{title}“} world {הוספת המפה ”{title}“} update_all {עדכון {total, plural, one {קובץ אחד} two {שני קבצים} other {# קבצים}}} mood_add {הוספת קבוצת המודים ”{title}“} fav_install {התקנת {total, plural, one {פרויקט אחד} two {שני פרויקטים} other {# פרויקטים}} מהמועדפים} other {עדכון המודים של מצב הרוח}}",
+        "phase": "{phase, select, fetching {הקטלוג אוסף את הקבצים} downloading {הורדה} unpacking {חילוץ} other {התחלה}}",
+        "steps": "הושלמו {done, number} מתוך {total, number}",
+        "stepsFailed": "הושלמו {done, number} מתוך {total, number}, לא עודכנו: {failed, number}",
+        "done": "{kind, select, mods {”{title}“ נוסף.} world {המפה נוספה כעולם ”{world}“.} update_all {עודכנו {updated, number} מתוך {total, number}.} mood_add {קבוצת המודים ”{title}“ נוספה.} other {המודים של מצב הרוח מעודכנים.}}",
+        "favSkipped": "{count, plural, one {לא ניתן היה להתקין פרויקט אחד.} two {לא ניתן היה להתקין שני פרויקטים.} other {לא ניתן היה להתקין # פרויקטים.}}",
+        "removeNamed": "הסרת ”{name}“ מההורדות",
+        "waiting": "{what}. הפעולה תתחיל כשהפעולה הנוכחית תסתיים."
+      }
     },
     "friends": {
       "open": "חברים וצ'אטים",
@@ -7477,6 +7501,19 @@
         "save": "שמירה",
         "delete": "מחיקה",
         "confirmDelete": "למחוק את ההודעה לכולם?"
+      },
+      "presence": {
+        "statusMenu": "סטטוס",
+        "online": "מחובר",
+        "onlineHint": "החברים רואים שאתם מחוברים",
+        "dnd": "נא לא להפריע",
+        "dndHint": "בלי צלילים, התראות וצלצולי שיחות",
+        "invisible": "בלתי נראה",
+        "invisibleHint": "החברים יראו אתכם כלא מחוברים",
+        "onServer": "בשרת {server}",
+        "shareServer": "להציג לחברים באיזה שרת אני משחק",
+        "shareServerHint": "החברים יוכלו להצטרף לשרת הציבורי שלכם בלחיצה אחת.",
+        "joinServer": "הצטרפות לשרת {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "מחובר לחברים",
         "channelName": "פעילות ברקע",
         "worldClosedIdle": "העולם «{name}» נסגר כי לא היה בו אף אחד במשך 30 דקות. העולם נשמר.",
-        "whyAwake": "חברים משחקים בעולם שפתוח במחשב הזה"
+        "whyAwake": "חברים משחקים בעולם שפתוח במחשב הזה",
+        "updateReady": "הפעלה מחדש ועדכון לגרסה {version}",
+        "updateAvailable": "עדכון {version} זמין"
       },
       "friends": {
         "calling": "מתקשר אליכם",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "לא להציג שוב"
+    },
+    "rosetta": {
+      "title": "התקינו את Rosetta 2 להפעלת הגרסה",
+      "lead": "גרסאות ישנות של Minecraft ב-Mac משתמשות בספריות שמיועדות למעבדי Intel. התקינו את Rosetta 2 של Apple פעם אחת כדי להפעיל אותן גם במחשבים עם Apple silicon.",
+      "leadVersion": "Minecraft {version} ב-Mac משתמשת בספריות שמיועדות למעבדי Intel. התקינו את Rosetta 2 של Apple פעם אחת כדי להפעיל את הגרסה גם במחשבים עם Apple silicon.",
+      "stepOpen": "פתחו את ״המסוף״ ב-Mac שלכם.",
+      "stepRun": "הדביקו והריצו את הפקודה הבאה, ואז אשרו את ההתקנה בחלונית של Apple:",
+      "stepRetry": "חזרו לכאן ולחצו על ״נסו שוב״. צריך להתקין את Rosetta 2 רק פעם אחת.",
+      "commandLabel": "פקודה להתקנת Rosetta 2 דרך המסוף",
+      "copy": "העתקה",
+      "copied": "הועתק",
+      "copyFailed": "לא הצלחנו להעתיק את הפקודה — סמנו והעתיקו אותה ידנית.",
+      "openTerminal": "פתיחת המסוף",
+      "tryAgain": "נסו שוב",
+      "close": "סגירה",
+      "howToInstall": "איך מתקינים את Rosetta 2"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "אין התקנות לפי מצב רוח לגרסת Minecraft הזאת. בחרו גרסה אחרת.",
     "This Minecraft version needs a newer Java than the one built into the app.": "גרסת Minecraft הזאת דורשת גרסת Java חדשה יותר מזו שמובנית באפליקציה.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "נתוני התיאור של גרסת Minecraft הזאת הם בפורמט שהלאנצ'ר לא תומך בו.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "הספריות המותאמות למערכת של גרסת Minecraft הזאת קיימות רק למחשבי Mac עם מעבדי Intel. גרסאות 1.19 ומעלה פועלות עם Apple silicon.",
     "This RTX Remix release is no longer available. Choose another version.": "הגרסה הרשמית הזאת של RTX Remix כבר לא זמינה. בחרו גרסה אחרת.",
     "This RTX Remix version isn’t available.": "גרסת RTX Remix הזאת לא זמינה.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "לחשבון הזה עדיין אין פרופיל Minecraft: Java Edition. צרו פרופיל באתר minecraft.net ונסו שוב.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "זאת לא תיקייה רגילה.",
     "This is not a room.": "זה לא חדר.",
     "This is not a server address.": "זאת לא כתובת שרת.",
-    "This is not a server from the catalog.": "זה לא שרת מהקטלוג.",
+    "This is not a server from the catalog.": "השרת הזה לא מופיע בקטלוג השרתים.",
     "This is not a server pack from the catalog.": "זאת לא חבילת מודים לשרת מהקטלוג.",
     "This is not a sound device.": "זה לא התקן שמע.",
     "This isn’t a step in joining a server.": "זה לא שלב בהתחברות לשרת.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "העברת העולם הזו משתמשת בפורמט לא נתמך.",
     "This file isn’t a Minecraft mod (.jar).": "הקובץ הזה אינו מוד של Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "גרור לכאן רק תיקייה אחת, קובץ zip אחד או קובץ .mrpack אחד.",
-    "Too many files selected.": "נבחרו יותר מדי קבצים."
+    "Too many files selected.": "נבחרו יותר מדי קבצים.",
+    "Opening Terminal": "פתיחת ״המסוף״",
+    "Opening Terminal is only available on macOS.": "אפשר לפתוח את ״המסוף״ רק ב־macOS.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "גרסת Minecraft הזו דורשת Rosetta 2 במחשבים עם שבב Apple Silicon. פתחו את ״המסוף״, הריצו את הפקודה: softwareupdate --install-rosetta ונסו שוב.",
+    "Choose a name for the installation.": "הזן שם להתקנה.",
+    "Choose an installation to update.": "בחר התקנה לעדכון.",
+    "Nothing is waiting to be taken out.": "אין כאן מה להסיר.",
+    "Nothing is waiting to be tried again.": "אין כאן מה לנסות שוב.",
+    "Saving the pending setup": "שמירת ההתקנה שנדחתה",
+    "The data folder isn’t ready yet.": "תיקיית הנתונים עדיין לא מוכנה.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "הלאנצ'ר הופעל מחדש לפני שהסתיימה העתקת הקבצים של חבילת המודים הזו. ייבאו אותה שוב.",
+    "The update was cancelled.": "העדכון בוטל.",
+    "There is no pending modpack update to retry.": "אין עדכון ממתין לחבילת מודים שאפשר לנסות שוב.",
+    "There is nothing to update.": "אין מה לעדכן.",
+    "This content cannot be added.": "אי אפשר להוסיף את התוכן הזה.",
+    "This installation no longer exists.": "ההתקנה הזו כבר לא קיימת.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "יותר מדי הורדות ממתינות. המתינו עד שחלק מהן יסתיימו.",
+    "Wait until the builds in Downloads are imported.": "יש להמתין עד שיסתיים ייבוא חבילות המודים מ״הורדות״."
   }
 }

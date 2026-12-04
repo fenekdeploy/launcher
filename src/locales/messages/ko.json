@@ -2185,7 +2185,11 @@
         "preparing_loader": "모드 로더 설치 프로그램 실행 중",
         "finalizing": "마무리 중",
         "cancel_requested": "취소 중",
-        "awaiting_approval": "승인 대기 중"
+        "awaiting_approval": "승인 대기 중",
+        "preparing_pack": "모드팩 준비 중",
+        "backing_up": "설치본 백업 중",
+        "downloading_mods": "모드팩 다운로드 중",
+        "unpacking_pack": "모드팩 압축 푸는 중"
       },
       "progressLabel": "다운로드 진행률",
       "bytes": "{total} 중 {done}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "이 휴대전화의 게임 라이브러리 라이선스",
       "gameVersions": "버전 및 소스 코드",
       "versionLine": "버전 {version}, {profile, select, debug {디버그 빌드} other {릴리스 빌드}}",
-      "discord": "공식 Discord"
+      "discord": "공식 Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "게임을 설치하고 복구하고 실행할 수 있어요. Microsoft 계정이 없으면 런처 계정으로 로그인해도 Minecraft 체험판으로 실행돼요."
@@ -4668,8 +4673,6 @@
         "next": "다음",
         "cancel": "취소",
         "planning": "필요한 항목 확인 중…",
-        "done": "{count, plural, other {파일 #개가 준비됐어요}}. 다음에 게임을 실행하면 적용돼요.",
-        "close": "닫기",
         "misfit": {
           "no_loader": "이 설치본에는 모드 로더가 없어요.",
           "wrong_loader": "이 버전은 다른 모드 로더용이에요.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "일부 파일은 먼저 출처에서 다운로드해요. 몇 분 정도 걸릴 수 있어요.",
         "nothingToDo": "모두 이미 준비돼 있어요.",
         "fetching": "카탈로그에서 출처의 {count, plural, other {파일 #개}} 다운로드 중…",
-        "downloading": "다운로드 중: {total}개 중 {files}개",
-        "starting": "시작 중…",
-        "progress": "다운로드 진행 상황",
-        "stop": "중지",
         "install": "설치",
         "turnOn": "함께 켜질 항목: {names}",
         "held": "{title}: 카탈로그에서 이 파일에 악성 코드가 있는지 검사 중이라 아직 설치할 수 없어요.",
@@ -4736,10 +4735,6 @@
         "title": "{name}에 {title} 맵 추가",
         "becomes": "새로운 세계 “{world}”({size})(으)로 추가돼요. 기존 세계는 그대로 유지돼요.",
         "fetchingHint": "먼저 카탈로그에서 원본 출처의 맵을 다운로드해요. 몇 분 정도 걸릴 수 있어요.",
-        "fetching": "카탈로그에서 원본 출처의 맵을 다운로드하는 중…",
-        "downloading": "맵 다운로드 중…",
-        "unpacking": "세계 추가 중…",
-        "done": "맵이 “{world}” 세계로 추가됐어요. 싱글플레이에서 찾을 수 있어요.",
         "install": "맵 추가"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{total}개 중 {on}개",
           "done": "완료"
         },
-        "pinnedKept": "{count, plural, other {고정한 파일 #개는 변경하지 않았어요.}}"
+        "pinnedKept": "{count, plural, other {고정한 파일 #개는 변경하지 않았어요.}}",
+        "queueInBackground": "백그라운드에서 설치"
       },
       "requests": {
         "hint": "카탈로그에 추가해 달라고 요청한 항목과 진행 상황을 확인하세요.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "이 출처 허용",
         "allowBody": "Android에서 한 번만 허용하면 돼요. 스위치를 켠 다음 돌아와 주세요. 업데이트가 자동으로 계속돼요.",
         "openSettings": "설정 열기"
-      }
+      },
+      "installingNow": "업데이트 설치 중…",
+      "readyBarTitle": "런처 {version} 설치 준비 완료",
+      "readyBarMandatory": "필수 업데이트 {version}",
+      "readyBarDetails": "자세히",
+      "readyBarLater": "나중에",
+      "misplacedNotice": "런처가 자동으로 업데이트될 수 있도록 응용 프로그램 폴더로 옮겨 주세요.",
+      "moveToApplications": "응용 프로그램으로 이동",
+      "noticeApt": "이 런처는 저희 APT 저장소의 .deb 패키지로 설치됐어요. 터미널에서 업데이트해 주세요:",
+      "noticeDnf": "이 런처는 저희 DNF 저장소의 .rpm 패키지로 설치됐어요. 터미널에서 업데이트해 주세요:",
+      "noticeFlatpak": "이 런처는 Flatpak으로 관리돼요. 앱 스토어나 터미널에서 업데이트해 주세요:",
+      "noticeExternal": "이 런처는 시스템의 패키지 관리자로 업데이트해요. 패키지 관리자에서 버전 {version}(으)로 업데이트해 주세요.",
+      "commandLabel": "런처 업데이트용 터미널 명령어",
+      "copy": "복사",
+      "copied": "복사됨",
+      "downloadManually": "패키지 직접 다운로드"
     },
     "downloads": {
       "title": "다운로드",
@@ -7090,7 +7101,7 @@
       "addToQueue": "대기열에 추가",
       "waitingForNetwork": "인터넷 연결 대기 중",
       "close": "닫기",
-      "state": "{kind, select, repair {복구} other {설치}}: {phase, select, resolving {버전 정보 읽는 중} checking_files {파일 확인 중} downloading {다운로드 중} extracting_runtime {Java 준비 중} preparing_loader {모드 로더 설치 프로그램 실행 중} finalizing {마무리 중} cancel_requested {취소 중} awaiting_approval {사용자 허용 대기 중} other {작업 중}}",
+      "state": "{kind, select, repair {복구} other {설치}}: {phase, select, resolving {버전 정보 읽는 중} preparing_pack {모드팩 준비 중} backing_up {설치본 백업 중} downloading_mods {모드팩 다운로드 중} unpacking_pack {모드팩 압축 푸는 중} checking_files {파일 확인 중} downloading {다운로드 중} extracting_runtime {Java 준비 중} preparing_loader {모드 로더 설치 프로그램 실행 중} finalizing {마무리 중} cancel_requested {취소 중} awaiting_approval {사용자 허용 대기 중} other {작업 중}}",
       "percentTail": ", {percent}%",
       "transfer": "{total} 중 {done}, {rate}/초.",
       "transferNoSpeed": "{total} 중 {done}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "데이터 통신 연결: 이번 달 {used} 다운로드.",
       "quiet": "게임 중에는 느리게",
       "faster": "더 빠르게",
-      "fasterTitle": "현재 다운로드가 끝날 때까지 최대 속도로 다운로드"
+      "fasterTitle": "현재 다운로드가 끝날 때까지 최대 속도로 다운로드",
+      "preparingPack": "카탈로그에서 준비 중",
+      "preparingPackCount": "카탈로그에서 준비 중: {total}개 중 {kept}개",
+      "retryWithoutCopy": "복사본 없이 재시도",
+      "content": {
+        "what": "{kind, select, mods {‘{title}’ 추가 중} world {‘{title}’ 맵 추가 중} update_all {파일 {total, plural, other {#개}} 업데이트 중} mood_add {‘{title}’ 모드 묶음 추가 중} fav_install {즐겨찾기에서 프로젝트 {total, plural, other {#개}} 설치 중} other {분위기의 모드 업데이트 중}}",
+        "phase": "{phase, select, fetching {카탈로그에서 파일을 가져오는 중} downloading {다운로드 중} unpacking {압축 푸는 중} other {시작 중}}",
+        "steps": "{total, number}개 중 {done, number}개 완료",
+        "stepsFailed": "{total, number}개 중 {done, number}개 완료, {failed, number}개 업데이트 실패",
+        "done": "{kind, select, mods {‘{title}’ 추가 완료.} world {맵을 ‘{world}’ 세계로 추가했어요.} update_all {{total, number}개 중 {updated, number}개 업데이트 완료.} mood_add {‘{title}’ 모드 묶음 추가 완료.} other {분위기의 모드를 업데이트했어요.}}",
+        "favSkipped": "{count, plural, other {프로젝트 #개를 설치하지 못했어요.}}",
+        "removeNamed": "다운로드에서 ‘{name}’ 제거",
+        "waiting": "{what}. 현재 작업이 끝나면 시작해요."
+      }
     },
     "friends": {
       "open": "친구 및 채팅",
@@ -7477,6 +7501,19 @@
         "save": "저장",
         "delete": "삭제",
         "confirmDelete": "모든 사람에게서 이 메시지를 삭제할까요?"
+      },
+      "presence": {
+        "statusMenu": "상태",
+        "online": "온라인",
+        "onlineHint": "친구에게 온라인 상태로 표시돼요",
+        "dnd": "방해 금지",
+        "dndHint": "소리, 알림, 전화 벨소리를 꺼요",
+        "invisible": "오프라인으로 표시",
+        "invisibleHint": "친구에게 오프라인 상태로 표시돼요",
+        "onServer": "{server} 서버에서 플레이 중",
+        "shareServer": "플레이 중인 서버를 친구에게 표시",
+        "shareServerHint": "공개 서버라면 친구가 클릭 한 번으로 접속할 수 있어요.",
+        "joinServer": "{server} 접속"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "친구와 연결됨",
         "channelName": "백그라운드 실행",
         "worldClosedIdle": "30분 동안 아무도 없어 ‘{name}’ 세계를 닫았어요. 세계는 저장됐어요.",
-        "whyAwake": "친구들이 이 컴퓨터에서 연 세계에서 플레이 중이에요"
+        "whyAwake": "친구들이 이 컴퓨터에서 연 세계에서 플레이 중이에요",
+        "updateReady": "재시작하고 {version}(으)로 업데이트",
+        "updateAvailable": "{version} 업데이트 가능"
       },
       "friends": {
         "calling": "전화가 왔어요",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "다시 표시하지 않기"
+    },
+    "rosetta": {
+      "title": "실행하려면 Rosetta 2를 설치하세요",
+      "lead": "Mac용 Minecraft의 이전 버전은 Intel용 라이브러리를 사용해요. Apple Silicon에서 실행하려면 Apple의 Rosetta 2를 한 번만 설치하면 돼요.",
+      "leadVersion": "Mac용 Minecraft {version}은 Intel용 라이브러리를 사용해요. Apple Silicon에서 실행하려면 Apple의 Rosetta 2를 한 번만 설치하면 돼요.",
+      "stepOpen": "Mac에서 터미널을 여세요.",
+      "stepRun": "아래 명령어를 붙여 넣고 실행한 다음, Apple의 안내에 따라 설치를 승인하세요.",
+      "stepRetry": "여기로 돌아와 ‘다시 시도’를 누르세요. Rosetta 2는 한 번만 설치하면 돼요.",
+      "commandLabel": "Rosetta 2 설치용 터미널 명령어",
+      "copy": "복사",
+      "copied": "복사됨",
+      "copyFailed": "명령어를 복사하지 못했어요. 명령어를 직접 선택해서 복사하세요.",
+      "openTerminal": "터미널 열기",
+      "tryAgain": "다시 시도",
+      "close": "닫기",
+      "howToInstall": "Rosetta 2 설치 방법"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "이 Minecraft 버전에는 기분별 설치본이 없어요. 다른 버전을 선택하세요.",
     "This Minecraft version needs a newer Java than the one built into the app.": "이 Minecraft 버전에는 앱에 내장된 Java보다 더 최신 버전이 필요해요.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "이 Minecraft 버전의 메타데이터는 런처가 지원하지 않는 형식이에요.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "이 Minecraft 버전의 네이티브 라이브러리는 Intel Mac용만 있어요. Apple Silicon에서는 1.19 이상 버전을 실행할 수 있어요.",
     "This RTX Remix release is no longer available. Choose another version.": "이 RTX Remix 릴리스는 더 이상 제공되지 않아요. 다른 버전을 선택하세요.",
     "This RTX Remix version isn’t available.": "이 RTX Remix 버전은 제공되지 않아요.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "이 계정에는 아직 Minecraft: Java Edition 프로필이 없어요. minecraft.net에서 프로필을 만든 다음 다시 시도하세요.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "일반 폴더가 아니에요.",
     "This is not a room.": "방이 아니에요.",
     "This is not a server address.": "서버 주소가 아니에요.",
-    "This is not a server from the catalog.": "서버 목록에 있는 서버가 아니에요.",
+    "This is not a server from the catalog.": "서버 목록에 없는 서버예요.",
     "This is not a server pack from the catalog.": "카탈로그에 있는 서버 모드팩이 아니에요.",
     "This is not a sound device.": "오디오 장치가 아니에요.",
     "This isn’t a step in joining a server.": "서버 접속 단계가 아니에요.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "이 세계 전송은 지원하지 않는 형식을 사용해요.",
     "This file isn’t a Minecraft mod (.jar).": "이 파일은 Minecraft 모드(.jar)가 아니에요.",
     "Drag in just one folder, zip or .mrpack.": "폴더, zip 또는 .mrpack 중 하나만 끌어다 놓으세요.",
-    "Too many files selected.": "파일을 너무 많이 선택했어요."
+    "Too many files selected.": "파일을 너무 많이 선택했어요.",
+    "Opening Terminal": "터미널 열기",
+    "Opening Terminal is only available on macOS.": "macOS에서만 터미널을 열 수 있어요.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Apple Silicon에서 이 Minecraft 버전을 실행하려면 Rosetta 2가 필요해요. 터미널을 열어 softwareupdate --install-rosetta 명령어를 실행한 다음 다시 시도해 주세요.",
+    "Choose a name for the installation.": "설치본 이름을 입력하세요.",
+    "Choose an installation to update.": "업데이트할 설치본을 선택하세요.",
+    "Nothing is waiting to be taken out.": "여기에는 제거할 항목이 없어요.",
+    "Nothing is waiting to be tried again.": "여기에는 다시 시도할 항목이 없어요.",
+    "Saving the pending setup": "대기 중인 설치 저장 중",
+    "The data folder isn’t ready yet.": "데이터 폴더가 아직 준비되지 않았어요.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "이 모드팩의 파일 복사가 끝나기 전에 런처가 다시 시작됐어요. 다시 가져와 주세요.",
+    "The update was cancelled.": "업데이트가 취소됐어요.",
+    "There is no pending modpack update to retry.": "다시 시도할 대기 중인 모드팩 업데이트가 없어요.",
+    "There is nothing to update.": "업데이트할 것이 없어요.",
+    "This content cannot be added.": "이 콘텐츠는 추가할 수 없어요.",
+    "This installation no longer exists.": "이 설치본은 더 이상 존재하지 않아요.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "다운로드에 대기 중인 항목이 너무 많아요. 일부가 끝날 때까지 기다려 주세요.",
+    "Wait until the builds in Downloads are imported.": "다운로드 폴더의 모드팩을 가져올 때까지 기다려 주세요."
   }
 }

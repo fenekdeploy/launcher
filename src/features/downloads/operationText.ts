@@ -48,6 +48,15 @@ export function resultLine(result: OperationResult, now = Date.now()): string {
       t.downloaded({ bytes: formatBytes(result.networkBytes), files: result.downloadedFiles }),
     );
   }
+  if (result.outcome === 'succeeded' && result.pack != null) {
+    const p = strings.mods.pack;
+    if (result.pack.keptYours > 0) sentences.push(p.keptYours({ count: result.pack.keptYours }));
+    if (result.pack.leftOut > 0) sentences.push(p.leftOut({ count: result.pack.leftOut }));
+    if (result.pack.removedByYou > 0) {
+      sentences.push(p.removedByYou({ count: result.pack.removedByYou }));
+    }
+    if (result.pack.pinned > 0) sentences.push(p.pinnedKept({ count: result.pack.pinned }));
+  }
   if (result.outcome === 'failed' && result.error !== null) {
     sentences.push(localizeError(result.error));
   }

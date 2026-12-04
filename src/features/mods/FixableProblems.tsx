@@ -65,7 +65,8 @@ function useFixes(instanceId: string, problems: ModsSetProblem[]): ReadonlyMap<s
  * The jars' problems with what the catalog can do about them: a missing
  * mod gets "Install", one of the wrong version "Update", and with several
  * "Install all missing" goes through them one after another. Each still shows
- * what it brings before it goes in; `onChanged` comes once the last one is done.
+ * what it brings before "Downloads" takes it; `onChanged` comes once the queue
+ * is through with all of them and any went in.
  */
 export function FixableProblems({
   instance,
@@ -81,14 +82,15 @@ export function FixableProblems({
   const t = strings.mods.problems;
   const found = useFixes(instance.id, problems);
   const [queue, setQueue] = useState<ModsFix[]>([]);
-  // Whether the dialog now open put its mod in, and whether any did.
+  // What the queue does with each mod queued from here, while the dialogs go on.
+  const queued = useRef<Promise<boolean>[]>([]);
+  // Whether the dialog now open queued its mod.
   const done = useRef(false);
-  const any = useRef(false);
   const fixes = [...found.values()];
   const updates = fixes.some((fix) => fix.installed !== null);
   const start = (list: ModsFix[]) => {
     done.current = false;
-    any.current = false;
+    queued.current = [];
     setQueue(list);
   };
   const current = queue[0];
@@ -131,19 +133,21 @@ export function FixableProblems({
             replaces: current.replaces,
             world: null,
           }}
-          onDone={() => {
+          onQueued={(over) => {
             done.current = true;
-            any.current = true;
+            queued.current.push(over);
           }}
           onClose={() => {
-            // Closed before its mod went in: the rest wait for another press.
+            // Closed without queueing its mod: the rest wait for another press.
             const next = done.current ? queue.slice(1) : [];
             done.current = false;
             setQueue(next);
-            if (next.length === 0 && any.current) {
-              any.current = false;
-              onChanged();
-            }
+            if (next.length > 0) return;
+            const all = queued.current;
+            queued.current = [];
+            void Promise.all(all).then((went) => {
+              if (went.some(Boolean)) onChanged();
+            });
           }}
         />
       )}

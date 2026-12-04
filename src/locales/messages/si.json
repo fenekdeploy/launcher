@@ -2185,7 +2185,11 @@
         "preparing_loader": "මොඩ් ලෝඩර් ස්ථාපකය ධාවනය කරමින්",
         "finalizing": "අවසන් කරමින්",
         "cancel_requested": "අවලංගු කරමින්",
-        "awaiting_approval": "ඔබේ අවසරය බලාපොරොත්තුවෙන්"
+        "awaiting_approval": "ඔබේ අවසරය බලාපොරොත්තුවෙන්",
+        "preparing_pack": "මොඩ් පැක් එක සූදානම් කරමින්",
+        "backing_up": "ක්‍රීඩා පිටපතේ උපස්ථයක් සාදමින්",
+        "downloading_mods": "මොඩ් පැක් එක බාගනිමින්",
+        "unpacking_pack": "මොඩ් පැක් එක දිගහරිමින්"
       },
       "progressLabel": "බාගැනීමේ ප්‍රගතිය",
       "bytes": "{total} න් {done}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "මෙම දුරකථනයේ ක්‍රීඩා කේත පුස්තකාලවල බලපත්‍ර",
       "gameVersions": "අනුවාද හා මූලාශ්‍ර කේත",
       "versionLine": "අනුවාදය {version}, {profile, select, debug {දෝෂ සෙවීමේ ගොඩනැගුම} other {නිකුතු ගොඩනැගුම}}",
-      "discord": "අපේ Discord"
+      "discord": "අපේ Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "ඔබට ක්‍රීඩාව ස්ථාපනය කරන්න, අලුත්වැඩියා කරන්න සහ දියත් කරන්න පුළුවන්. Microsoft ගිණුමක් නැත්නම්, ලෝන්චරයේ ගිණුමකට පිවිසී සිටියත් ක්‍රීඩාව දියත් වන්නේ Minecraft ආදර්ශ අනුවාදය ලෙසයි."
@@ -4668,8 +4673,6 @@
         "next": "ඊළඟ",
         "cancel": "අවලංගු කරන්න",
         "planning": "මෙයට අවශ්‍ය දේ පරීක්ෂා කරමින්…",
-        "done": "{count, plural, one {ගොනු #ක් නිසි තැන තිබෙනවා} other {ගොනු #ක් නිසි තැන තිබෙනවා}}. ඊළඟ වර ක්‍රීඩාව අරඹන විට ඒවා වැඩ කරයි.",
-        "close": "වසන්න",
         "misfit": {
           "no_loader": "මේ ක්‍රීඩා පිටපතේ මොඩ් ලෝඩර් එකක් නැහැ.",
           "wrong_loader": "මේ අනුවාදය සාදා ඇත්තේ වෙනත් මොඩ් ලෝඩර් එකකටයි.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "සමහර ගොනු මුලින් ඒවායේ මූලාශ්‍රයෙන් බාගනු ඇත. මෙයට විනාඩි කිහිපයක් ගත විය හැකියි.",
         "nothingToDo": "සියල්ල දැනටමත් නිසි තැන තිබෙනවා.",
         "fetching": "නාමාවලිය මූලාශ්‍රයෙන් {count, plural, one {ගොනු #ක්} other {ගොනු #ක්}} බාගනිමින්…",
-        "downloading": "බාගනිමින්: ගොනු {total}න් {files}ක්",
-        "starting": "අරඹමින්…",
-        "progress": "බාගැනීමේ ප්‍රගතිය",
-        "stop": "නවත්වන්න",
         "install": "ස්ථාපනය කරන්න",
         "turnOn": "මෙය සමඟ සක්‍රිය වන දේ: {names}",
         "held": "{title}: නාමාවලිය මේ ගොනුවේ අනිෂ්ට කේත තිබේදැයි පරීක්ෂා කරන නිසා එය තවම ස්ථාපනය කරන්න බැහැ.",
@@ -4736,10 +4735,6 @@
         "title": "{title} සිතියම {name} වෙත එක් කරන්න",
         "becomes": "එය “{world}” ({size}) නමින් නව ලෝකයක් ලෙස එක් වේවි. ඔබේ අනෙක් ලෝක වෙනස් වෙන්නේ නැහැ.",
         "fetchingHint": "මුලින්ම නාමාවලිය සිතියම එහි මූලාශ්‍රයෙන් බාගත කළ යුතුයි. මෙයට මිනිත්තු කිහිපයක් ගත විය හැකියි.",
-        "fetching": "නාමාවලිය සිතියම එහි මූලාශ්‍රයෙන් බාගනිමින්…",
-        "downloading": "සිතියම බාගනිමින්…",
-        "unpacking": "ලෝකය එක් කරමින්…",
-        "done": "සිතියම දැන් “{world}” ලෝකයයි. එය “තනි ක්‍රීඩක” යටතේ තියෙනවා.",
         "install": "සිතියම එක් කරන්න"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{total}න් {on}",
           "done": "හරි"
         },
-        "pinnedKept": "{count, plural, one {අමුණා ඇති ගොනු #ක් වෙනස් කළේ නැත.} other {අමුණා ඇති ගොනු #ක් වෙනස් කළේ නැත.}}"
+        "pinnedKept": "{count, plural, one {අමුණා ඇති ගොනු #ක් වෙනස් කළේ නැත.} other {අමුණා ඇති ගොනු #ක් වෙනස් කළේ නැත.}}",
+        "queueInBackground": "පසුබිමේ ස්ථාපනය"
       },
       "requests": {
         "hint": "නාමාවලියට එක් කරන්න ඔබ ඉල්ලූ දේවල් සහ එක් එක් ඉල්ලීමේ ප්‍රගතිය.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "මෙම මූලාශ්‍රයෙන් අවසර දෙන්න",
         "allowBody": "Android මෙය අසන්නේ එක් වරක් පමණයි. ස්විචය ක්‍රියාත්මක කර ආපසු එන්න. යාවත්කාලීන කිරීම ඉබේම ඉදිරියට යයි.",
         "openSettings": "සැකසුම් විවෘත කරන්න"
-      }
+      },
+      "installingNow": "යාවත්කාලීනය ස්ථාපනය කරමින්…",
+      "readyBarTitle": "ලෝන්චරය {version} ස්ථාපනයට සූදානම්",
+      "readyBarMandatory": "අත්‍යවශ්‍ය යාවත්කාලීනය {version}",
+      "readyBarDetails": "විස්තර",
+      "readyBarLater": "පසුව",
+      "misplacedNotice": "ලෝන්චරයට ස්වයංක්‍රීයව යාවත්කාලීන වීමට එය Applications ෆෝල්ඩරයට ගෙන යන්න.",
+      "moveToApplications": "Applications වෙත ගෙන යන්න",
+      "noticeApt": "මෙම පිටපත ස්ථාපනය කර ඇත්තේ අපේ APT ගබඩාව සහිත .deb පැකේජයකිනි. ටර්මිනලයෙන් එය යාවත්කාලීන කරන්න:",
+      "noticeDnf": "මෙම පිටපත ස්ථාපනය කර ඇත්තේ අපේ DNF ගබඩාව සහිත .rpm පැකේජයකිනි. ටර්මිනලයෙන් එය යාවත්කාලීන කරන්න:",
+      "noticeFlatpak": "මෙම පිටපත කළමනාකරණය කරන්නේ Flatpak මගිනි. යෙදුම් ගබඩාවෙන් හෝ ටර්මිනලයෙන් එය යාවත්කාලීන කරන්න:",
+      "noticeExternal": "මෙම පිටපත කළමනාකරණය කරන්නේ ඔබේ පද්ධතියේ පැකේජ කළමනාකරුයි. {version} අනුවාදය ස්ථාපනය කිරීමට එතැනින් ලෝන්චරය යාවත්කාලීන කරන්න.",
+      "commandLabel": "ලෝන්චරය යාවත්කාලීන කරන ටර්මිනල් විධානය",
+      "copy": "පිටපත් කරන්න",
+      "copied": "පිටපත් කළා",
+      "downloadManually": "පැකේජය අතින් බාගන්න"
     },
     "downloads": {
       "title": "බාගැනීම්",
@@ -7090,7 +7101,7 @@
       "addToQueue": "පෝලිමට එක් කරන්න",
       "waitingForNetwork": "අන්තර්ජාල සම්බන්ධතාවක් ලැබෙන තෙක් රැඳී සිටී",
       "close": "වසන්න",
-      "state": "{kind, select, repair {අලුත්වැඩියාව} other {ස්ථාපනය}}: {phase, select, resolving {අනුවාදයේ තොරතුරු කියවමින්} checking_files {ගොනු පරීක්ෂා කරමින්} downloading {බාගනිමින්} extracting_runtime {Java සූදානම් කරමින්} preparing_loader {මොඩ් ලෝඩර් ස්ථාපකය ක්‍රියාත්මක කරමින්} finalizing {අවසන් කරමින්} cancel_requested {අවලංගු කරමින්} awaiting_approval {ඔබේ අවසරය ලැබෙන තෙක් රැඳී සිටී} other {ක්‍රියාත්මක වෙමින්}}",
+      "state": "{kind, select, repair {අලුත්වැඩියාව} other {ස්ථාපනය}}: {phase, select, resolving {අනුවාදයේ තොරතුරු කියවමින්} preparing_pack {මොඩ් පැක් එක සූදානම් කරමින්} backing_up {ක්‍රීඩා පිටපතේ උපස්ථයක් සාදමින්} downloading_mods {මොඩ් පැක් එක බාගනිමින්} unpacking_pack {මොඩ් පැක් එක දිගහරිමින්} checking_files {ගොනු පරීක්ෂා කරමින්} downloading {බාගනිමින්} extracting_runtime {Java සූදානම් කරමින්} preparing_loader {මොඩ් ලෝඩර් ස්ථාපකය ක්‍රියාත්මක කරමින්} finalizing {අවසන් කරමින්} cancel_requested {අවලංගු කරමින්} awaiting_approval {ඔබේ අවසරය ලැබෙන තෙක් රැඳී සිටී} other {ක්‍රියාත්මක වෙමින්}}",
       "percentTail": ", {percent}%",
       "transfer": "{total} න් {done}, {rate}/තත්.",
       "transferNoSpeed": "{total} න් {done}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "දත්ත සීමා කළ සම්බන්ධතාව: මේ මාසයේ {used} බාගෙන ඇත.",
       "quiet": "ක්‍රීඩා කරන විට සෙමින්",
       "faster": "වේගයෙන්",
-      "fasterTitle": "දැනට ඇති බාගැනීම් අවසන් වන තෙක් උපරිම වේගයෙන් බාගන්න"
+      "fasterTitle": "දැනට ඇති බාගැනීම් අවසන් වන තෙක් උපරිම වේගයෙන් බාගන්න",
+      "preparingPack": "නාමාවලියේ සූදානම් කරමින්",
+      "preparingPackCount": "නාමාවලියේ සූදානම් කරමින්: {total} න් {kept}",
+      "retryWithoutCopy": "පිටපතක් නැතිව නැවත උත්සාහ කරන්න",
+      "content": {
+        "what": "{kind, select, mods {“{title}” එක් කරමින්} world {“{title}” සිතියම එක් කරමින්} update_all {{total, plural, one {ගොනු # ක්} other {ගොනු # ක්}} යාවත්කාලීන කරමින්} mood_add {“{title}” මොඩ් කණ්ඩායම එක් කරමින්} fav_install {ප්‍රියතමවලින් {total, plural, one {ව්‍යාපෘති # ක්} other {ව්‍යාපෘති # ක්}} ස්ථාපනය කරමින්} other {මනෝභාවයේ මොඩ් යාවත්කාලීන කරමින්}}",
+        "phase": "{phase, select, fetching {නාමාවලිය ගොනු ලබාගනිමින්} downloading {බාගනිමින්} unpacking {දිගහරිමින්} other {අරඹමින්}}",
+        "steps": "{total, number} න් {done, number} ක් අවසන්",
+        "stepsFailed": "{total, number} න් {done, number} ක් අවසන්, {failed, number} ක් යාවත්කාලීන කළ නොහැකි විය",
+        "done": "{kind, select, mods {“{title}” එක් කළා.} world {සිතියම “{world}” ලෝකය ලෙස එක් කළා.} update_all {{total, number} න් {updated, number} ක් යාවත්කාලීන කළා.} mood_add {“{title}” මොඩ් කණ්ඩායම එක් කළා.} other {මනෝභාවයේ මොඩ් යාවත්කාලීනයි.}}",
+        "favSkipped": "{count, plural, one {ව්‍යාපෘති # ක් ස්ථාපනය කළ නොහැකි විය.} other {ව්‍යාපෘති # ක් ස්ථාපනය කළ නොහැකි විය.}}",
+        "removeNamed": "“{name}” බාගැනීම්වලින් ඉවත් කරන්න",
+        "waiting": "{what}. දැන් සිදුවන කාර්යය අවසන් වූ පසු ඇරඹේ."
+      }
     },
     "friends": {
       "open": "යහළුවන් සහ චැට්",
@@ -7477,6 +7501,19 @@
         "save": "සුරකින්න",
         "delete": "මකන්න",
         "confirmDelete": "මේ පණිවිඩය හැමෝටම මකන්නද?"
+      },
+      "presence": {
+        "statusMenu": "තත්ත්වය",
+        "online": "සබැඳිව",
+        "onlineHint": "ඔබ සබැඳිව සිටින බව මිතුරන්ට පෙනේ",
+        "dnd": "බාධා නොකරන්න",
+        "dndHint": "ශබ්ද, දැනුම්දීම් සහ ඇමතුම් නාද නැත",
+        "invisible": "නොපෙනී සිටින්න",
+        "invisibleHint": "මිතුරන්ට ඔබ නොබැඳි ලෙස පෙනේ",
+        "onServer": "{server} සර්වරයේ",
+        "shareServer": "මම ක්‍රීඩා කරන සර්වරය මිතුරන්ට පෙන්වන්න",
+        "shareServerHint": "ඔබ ක්‍රීඩා කරන පොදු සර්වරයට එක ක්ලික් එකකින් එක් වීමට මිතුරන්ට හැකියි.",
+        "joinServer": "{server} වෙත එක්වන්න"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "යාළුවන් සමඟ සම්බන්ධයි",
         "channelName": "පසුබිමේ ක්‍රියාත්මකයි",
         "worldClosedIdle": "විනාඩි 30ක් කවුරුත් හිටියේ නැති නිසා «{name}» ලෝකය වැහුවා. එය සුරැකුවා.",
-        "whyAwake": "මේ පරිගණකයේ විවෘත කර ඇති ලෝකයක යාළුවන් ක්‍රීඩා කරනවා"
+        "whyAwake": "මේ පරිගණකයේ විවෘත කර ඇති ලෝකයක යාළුවන් ක්‍රීඩා කරනවා",
+        "updateReady": "{version} වෙත යාවත්කාලීන කිරීමට නැවත අරඹන්න",
+        "updateAvailable": "{version} යාවත්කාලීනය තිබෙනවා"
       },
       "friends": {
         "calling": "ඔබට ඇමතුමක් ගන්නවා",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "නැවත පෙන්වන්න එපා"
+    },
+    "rosetta": {
+      "title": "ක්‍රීඩා කිරීමට Rosetta 2 ස්ථාපනය කරන්න",
+      "lead": "Mac සඳහා ඇති පැරණි Minecraft අනුවාද Intel සඳහා සැකසූ ලයිබ්‍රරි භාවිත කරයි. ඒවා Apple silicon මත ධාවනය කිරීමට Apple වෙතින් ලබා දෙන Rosetta 2 එක් වරක් ස්ථාපනය කරන්න.",
+      "leadVersion": "Mac සඳහා ඇති Minecraft {version} අනුවාදය Intel සඳහා සැකසූ ලයිබ්‍රරි භාවිත කරයි. එය Apple silicon මත ධාවනය කිරීමට Apple වෙතින් ලබා දෙන Rosetta 2 එක් වරක් ස්ථාපනය කරන්න.",
+      "stepOpen": "ඔබේ Mac එකේ Terminal විවෘත කරන්න.",
+      "stepRun": "මේ විධානය අලවා ක්‍රියාත්මක කරන්න. ඉන්පසු Apple වෙතින් එන විමසුමේදී ස්ථාපනය තහවුරු කරන්න:",
+      "stepRetry": "ආපසු මෙතැනට ඇවිත් «නැවත උත්සාහ කරන්න» ඔබන්න. Rosetta 2 ස්ථාපනය කළ යුත්තේ එක් වරක් පමණයි.",
+      "commandLabel": "Rosetta 2 ස්ථාපනය කරන Terminal විධානය",
+      "copy": "පිටපත් කරන්න",
+      "copied": "පිටපත් කළා",
+      "copyFailed": "විධානය පිටපත් කිරීමට බැරි වුණා — එය තෝරා ඔබම පිටපත් කරන්න.",
+      "openTerminal": "Terminal විවෘත කරන්න",
+      "tryAgain": "නැවත උත්සාහ කරන්න",
+      "close": "වසන්න",
+      "howToInstall": "Rosetta 2 ස්ථාපනය කරන හැටි"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "මෙම Minecraft අනුවාදය සඳහා මනෝභාවයට ගැළපෙන ක්‍රීඩා පිටපත් නැහැ. වෙනත් අනුවාදයක් තෝරන්න.",
     "This Minecraft version needs a newer Java than the one built into the app.": "මෙම Minecraft අනුවාදයට යෙදුමේ ඇති Java අනුවාදයට වඩා අලුත් එකක් අවශ්‍යයි.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "මෙම Minecraft අනුවාදයේ විස්තර දත්ත තිබෙන්නේ ලෝන්චරය සහාය නොදක්වන ආකෘතියකයි.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "මෙම Minecraft අනුවාදයේ පද්ධතියට විශේෂිත ලයිබ්‍රරි ඇත්තේ Intel සහිත Mac සඳහා පමණයි. 1.19 සහ ඊට නව අනුවාද Apple silicon මත ධාවනය වෙනවා.",
     "This RTX Remix release is no longer available. Choose another version.": "මෙම RTX Remix නිකුතුව දැන් ලබා දෙන්නේ නැහැ: වෙනත් අනුවාදයක් තෝරන්න.",
     "This RTX Remix version isn’t available.": "මෙම RTX Remix අනුවාදය ලබා දෙන්නේ නැහැ.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "මෙම ගිණුමට Minecraft: Java Edition පැතිකඩක් තවම නැහැ. minecraft.net වෙතින් එකක් සාදා නැවත උත්සාහ කරන්න.",
@@ -9930,7 +9984,7 @@
     "This installation was created by a newer launcher.": "මෙම ක්‍රීඩා පිටපත සාදා ඇත්තේ ලෝන්චරයේ වඩා අලුත් අනුවාදයකිනි.",
     "This installation was made from another pack.": "මෙම ක්‍රීඩා පිටපත සාදා ඇත්තේ වෙනත් මොඩ් පැක් එකකිනි.",
     "This installation was not made from a modpack.": "මෙම ක්‍රීඩා පිටපත සාදා ඇත්තේ මොඩ් පැක් එකකින් නොවේ.",
-    "This installation was not made from a mood, or it now has a different Minecraft version or mod loader.": "මෙම ක්‍රීඩා පිටපත සාදා ඇත්තේ මනෝභාවයක් අනුව නොවේ, නැතහොත් දැන් එහි ඇත්තේ වෙනත් Minecraft අනුවාදයක් හෝ මොඩ් ලෝඩරයකි.",
+    "This installation was not made from a mood, or it now has a different Minecraft version or mod loader.": "මේ ක්‍රීඩා පිටපත සාදා ඇත්තේ මනෝභාවයක් අනුව නොවේ, නැතහොත් දැන් එහි ඇත්තේ වෙනත් Minecraft අනුවාදයක් හෝ මොඩ් ලෝඩරයක්.",
     "This installation didn’t come from a computer.": "මෙම ක්‍රීඩා පිටපත පරිගණකයකින් මාරු කළ එකක් නොවේ.",
     "This installation's command is new or has changed. Confirm it in the installation's settings, then play.": "මෙම ක්‍රීඩා පිටපතේ විධානය අලුත් එකක් හෝ වෙනස් වී ඇත. ක්‍රීඩා පිටපතේ සැකසුම් තුළ එය තහවුරු කර ක්‍රීඩා කරන්න.",
     "This installation’s folders are nested too deep to duplicate.": "මෙම ක්‍රීඩා පිටපතේ ෆෝල්ඩර එකක් තුළ තවත් එකක් ලෙස වැඩි ගැඹුරකට ඇති නිසා අනුපිටපත් කළ නොහැක.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "මෙය සාමාන්‍ය ෆෝල්ඩරයක් නොවේ.",
     "This is not a room.": "මෙය කාමරයක් නොවේ.",
     "This is not a server address.": "මෙය සර්වර් ලිපිනයක් නොවේ.",
-    "This is not a server from the catalog.": "මෙය නාමාවලියේ ඇති සර්වර් එකක් නොවේ.",
+    "This is not a server from the catalog.": "මේ සර්වර් එක සර්වර් නාමාවලියේ නැහැ.",
     "This is not a server pack from the catalog.": "මෙය නාමාවලියේ ඇති සර්වර් මොඩ් පැක් එකක් නොවේ.",
     "This is not a sound device.": "මෙය ශබ්ද උපාංගයක් නොවේ.",
     "This isn’t a step in joining a server.": "මෙය සර්වර් එකකට එක්වීමේ පියවරක් නොවේ.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "මේ ලෝකය මාරු කිරීමට භාවිත කරන ආකෘතියට සහාය දක්වන්නේ නැහැ.",
     "This file isn’t a Minecraft mod (.jar).": "මේ ගොනුව Minecraft මොඩ් එකක් (.jar) නොවේ.",
     "Drag in just one folder, zip or .mrpack.": "එක් ෆෝල්ඩරයක්, zip ගොනුවක් හෝ .mrpack ගොනුවක් පමණක් මෙතැනට ඇද දමන්න.",
-    "Too many files selected.": "ඕනෑවට වඩා ගොනු තෝරා තිබෙනවා."
+    "Too many files selected.": "ඕනෑවට වඩා ගොනු තෝරා තිබෙනවා.",
+    "Opening Terminal": "Terminal විවෘත කරමින්",
+    "Opening Terminal is only available on macOS.": "Terminal විවෘත කරන්න පුළුවන් macOS හි පමණයි.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Apple silicon මත මේ Minecraft අනුවාදය ධාවනය කිරීමට Rosetta 2 අවශ්‍යයි. Terminal විවෘත කර softwareupdate --install-rosetta විධානය ක්‍රියාත්මක කරන්න. ඉන්පසු නැවත උත්සාහ කරන්න.",
+    "Choose a name for the installation.": "ක්‍රීඩා පිටපතට නමක් ඇතුළත් කරන්න.",
+    "Choose an installation to update.": "යාවත්කාලීන කිරීමට ක්‍රීඩා පිටපතක් තෝරන්න.",
+    "Nothing is waiting to be taken out.": "මෙතැන ඉවත් කරන්න කිසිවක් නැහැ.",
+    "Nothing is waiting to be tried again.": "මෙතැන නැවත උත්සාහ කරන්න කිසිවක් නැහැ.",
+    "Saving the pending setup": "පසුවට තැබූ ස්ථාපනය සුරැකීම",
+    "The data folder isn’t ready yet.": "දත්ත ෆෝල්ඩරය තවම සූදානම් නැහැ.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "මේ මොඩ් පැක් එකේ ගොනු පිටපත් වීමට පෙර ලෝන්චරය නැවත ආරම්භ වුණා. එය නැවත ආයාත කරන්න.",
+    "The update was cancelled.": "යාවත්කාලීනය අවලංගු කළා.",
+    "There is no pending modpack update to retry.": "නැවත උත්සාහ කිරීමට කල් දැමූ මොඩ් පැක් යාවත්කාලීනයක් නැහැ.",
+    "There is nothing to update.": "යාවත්කාලීන කිරීමට කිසිවක් නැහැ.",
+    "This content cannot be added.": "මේ අන්තර්ගතය එක් කළ නොහැකියි.",
+    "This installation no longer exists.": "මේ ක්‍රීඩා පිටපත දැන් නැහැ.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "බාගැනීම්වල බොහෝ දේ රැඳී තිබෙනවා. ඒවායින් කොටසක් අවසන් වන තුරු රැඳී සිටින්න.",
+    "Wait until the builds in Downloads are imported.": "බාගැනීම්වල ඇති මොඩ් පැක් මාරු කර අවසන් වන තුරු රැඳී සිටින්න."
   }
 }

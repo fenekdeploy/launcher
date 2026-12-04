@@ -80,30 +80,13 @@ function Prompt({ question, instance }: { question: PackQuestion; instance: Inst
     }
     setUpdating(true);
   };
-  // After an update that moved the pack to another Minecraft version or loader, the
-  // installation needs an install: it starts, and Play is pressed again after it. A
-  // duplicate the update went into is selected and plays in place of the original.
+  // The update now runs in Downloads with `launchAfter: true`, so the launcher
+  // starts the game automatically once the update (and any new MC/loader) finishes.
   const updated = (id: string) => {
-    const other = id !== instance.id;
-    ipc
-      .getAppSnapshot()
-      .then(async (snapshot) => {
-        const now = snapshot.instances.find((i) => i.id === id);
-        if (other) {
-          question.answer(false);
-          await ipc.setAppSettings({ selectedInstanceId: id });
-          if (now !== undefined && now.health === 'not_installed') await ipc.installInstance(id);
-          else await ipc.launchGame(id);
-        } else if (now !== undefined && now.health === 'not_installed') {
-          void ipc.installInstance(instance.id).catch(() => undefined);
-          question.answer(false);
-        } else {
-          question.answer(true);
-        }
-      })
-      .catch(() => {
-        question.answer(!other);
-      });
+    if (id !== instance.id) {
+      void ipc.setAppSettings({ selectedInstanceId: id }).catch(() => undefined);
+    }
+    question.answer(false);
   };
 
   if (updating) {

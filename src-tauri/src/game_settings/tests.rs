@@ -359,6 +359,51 @@ fn data_versions_of_games_without_version_json() {
 }
 
 #[test]
+fn versions_no_rule_names_are_dated_by_their_version_file() {
+    use crate::storage::models::InstallationHealth;
+    use crate::storage::paths::SafeName;
+    use crate::storage::reconcile::tests::{lock_for, summary};
+
+    let (_dir, root) = root();
+    let at = |version: &str, time: &str| {
+        let mut instance = summary(InstallationHealth::Ready);
+        instance.id = id(9);
+        instance.version_id = version.to_owned();
+        let lock = lock_for(&instance);
+        let path = root.install_lock(instance.id);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        crate::storage::document::save(&path, &lock, None).unwrap();
+        let file =
+            root.version_descriptor(&SafeName::parse(version).unwrap(), &lock.descriptor.sha1);
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(
+            &file,
+            format!(r#"{{"id":"{version}","releaseTime":"{time}"}}"#),
+        )
+        .unwrap();
+        data_version::of(&root, instance.id, version)
+    };
+    // April Fools versions and snapshots of the years without the line.
+    assert_eq!(at("2.0-blue", "2013-04-01T17:40:00+00:00"), Some(0));
+    assert_eq!(at("1.RV-Pre1", "2016-03-31T16:18:53+00:00"), Some(0));
+    assert_eq!(at("13w01a", "2013-01-03T16:20:22+00:00"), Some(0));
+    assert_eq!(at("b1.1_01", "2010-12-21T22:00:00+00:00"), Some(0));
+    // Alpha and Beta 1.0 keep sound as switches; 1.10's snapshots write the line.
+    assert_eq!(at("a1.2.6", "2010-12-02T22:00:00+00:00"), None);
+    assert_eq!(at("b1.0.2", "2010-12-20T22:00:00+00:00"), None);
+    assert_eq!(at("16w20a", "2016-05-18T12:45:14+00:00"), None);
+    assert_eq!(at("1.12-pre3-1316", "2017-05-17T13:16:00+00:00"), None);
+    for junk in [
+        r#"{"releaseTime":"2013"}"#,
+        r#"{"releaseTime":2013}"#,
+        r#"{}"#,
+        "[",
+    ] {
+        assert!(!data_version::released_without_line(junk), "{junk}");
+    }
+}
+
+#[test]
 fn settings_go_from_one_installation_to_another_of_any_version() {
     let (_dir, root) = root();
     let (new, old) = (id(1), id(2));

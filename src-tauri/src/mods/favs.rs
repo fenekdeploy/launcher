@@ -42,6 +42,15 @@ const MAX_PENDING: usize = 5000;
 pub const MAX_CARDS: usize = 2000;
 /// Versions put into an installation at once.
 pub const MAX_INSTALL: usize = 100;
+
+/// A version of a folder the player chose to put in.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct FavPick {
+    pub project_id: String,
+    pub version_id: String,
+    pub title: String,
+}
 /// Friends' folders followed (the catalog's own bound).
 pub const MAX_FOLLOWS: usize = 50;
 /// The account's folder codes (the catalog's own bound).

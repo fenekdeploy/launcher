@@ -9,7 +9,7 @@ import styles from './Friends.module.css';
 import { PlayerHead, Presence } from './People';
 import { matches } from './search';
 import { useAction } from './useAction';
-import { worldOfPresence } from './worldInvite';
+import { friendStatus, presenceText } from './useFriends';
 
 const t = strings.friends;
 const n = strings.worlds.friendsNow;
@@ -77,30 +77,30 @@ export function OnlineFaces({
         {t.onlineCount({ count: online.length })}
       </h3>
       <ul className={styles.faceRow} aria-labelledby={labelId}>
-        {online.slice(0, MAX_FACES).map((person) => (
-          <li key={person.id}>
-            <button
-              type="button"
-              className={styles.face}
-              aria-label={n.messageNamed({ nick: person.nick })}
-              title={
-                person.playing === null
-                  ? person.nick
-                  : `${person.nick}: ${worldOfPresence(person.playing) ?? person.playing}`
-              }
-              aria-disabled={action.pending || undefined}
-              onClick={() => {
-                open(person);
-              }}
-            >
-              <span className={styles.faceHead}>
-                <PlayerHead nick={person.nick} heads={heads} size={36} />
-                <span className={styles.faceDot} aria-hidden="true" />
-              </span>
-              <bdi className={styles.faceNick}>{person.nick}</bdi>
-            </button>
-          </li>
-        ))}
+        {online.slice(0, MAX_FACES).map((person) => {
+          const status = friendStatus(person);
+          const info = presenceText(person);
+          return (
+            <li key={person.id}>
+              <button
+                type="button"
+                className={styles.face}
+                aria-label={n.messageNamed({ nick: person.nick })}
+                title={`${person.nick}: ${info}`}
+                aria-disabled={action.pending || undefined}
+                onClick={() => {
+                  open(person);
+                }}
+              >
+                <span className={styles.faceHead}>
+                  <PlayerHead nick={person.nick} heads={heads} size={36} />
+                  <span className={styles.faceDot} data-status={status} aria-hidden="true" />
+                </span>
+                <bdi className={styles.faceNick}>{person.nick}</bdi>
+              </button>
+            </li>
+          );
+        })}
       </ul>
       {action.error !== null && (
         <p className={styles.error} role="alert">

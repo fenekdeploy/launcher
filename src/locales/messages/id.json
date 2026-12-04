@@ -2185,7 +2185,11 @@
         "preparing_loader": "Menjalankan pemasang Mod Loader",
         "finalizing": "Menyelesaikan",
         "cancel_requested": "Membatalkan",
-        "awaiting_approval": "Menunggu izinmu"
+        "awaiting_approval": "Menunggu izinmu",
+        "preparing_pack": "Menyiapkan Modpack",
+        "backing_up": "Mencadangkan Instalasi",
+        "downloading_mods": "Mengunduh Modpack",
+        "unpacking_pack": "Mengekstrak Modpack"
       },
       "progressLabel": "Progres unduhan",
       "bytes": "{done} dari {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "Lisensi pustaka game di ponsel ini",
       "gameVersions": "Versi dan kode sumber",
       "versionLine": "Versi {version}, {profile, select, debug {build debug} other {build rilis}}",
-      "discord": "Discord kami"
+      "discord": "Discord kami",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Kamu bisa menginstal, memperbaiki, dan menjalankan game. Tanpa Akun Microsoft, game berjalan sebagai demo Minecraft, meskipun kamu sudah masuk dengan Akun Launcher."
@@ -4668,8 +4673,6 @@
         "next": "Lanjut",
         "cancel": "Batal",
         "planning": "Memeriksa apa yang dibutuhkan…",
-        "done": "{count, plural, other {# file sudah terpasang}}. File akan berfungsi saat kamu menjalankan game lagi.",
-        "close": "Tutup",
         "misfit": {
           "no_loader": "Instalasi ini tidak punya Mod Loader.",
           "wrong_loader": "Versi ini dibuat untuk Mod Loader lain.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "Beberapa file akan diunduh dari sumbernya terlebih dahulu. Ini bisa memakan waktu beberapa menit.",
         "nothingToDo": "Semuanya sudah terpasang.",
         "fetching": "Katalog sedang mengunduh {count, plural, other {# file}} dari sumbernya…",
-        "downloading": "Mengunduh: {files} dari {total} file",
-        "starting": "Memulai…",
-        "progress": "Progres unduhan",
-        "stop": "Hentikan",
         "install": "Pasang",
         "turnOn": "Ikut diaktifkan: {names}",
         "held": "{title}: katalog sedang memeriksa file ini untuk memastikan tidak ada malware, jadi file ini belum bisa dipasang.",
@@ -4736,10 +4735,6 @@
         "title": "Tambahkan peta {title} ke {name}",
         "becomes": "Peta ini akan ditambahkan sebagai Dunia baru, “{world}” ({size}). Dunia milikmu yang sudah ada tidak akan berubah.",
         "fetchingHint": "Katalog akan mengunduh peta dari sumbernya terlebih dahulu. Ini bisa memakan waktu beberapa menit.",
-        "fetching": "Katalog sedang mengunduh peta dari sumbernya…",
-        "downloading": "Mengunduh peta…",
-        "unpacking": "Menambahkan Dunia…",
-        "done": "Peta kini menjadi Dunia “{world}”. Kamu bisa menemukannya di Pemain Tunggal.",
         "install": "Tambah peta"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{on} dari {total}",
           "done": "Selesai"
         },
-        "pinnedKept": "{count, plural, other {# file yang disematkan tidak diubah}}."
+        "pinnedKept": "{count, plural, other {# file yang disematkan tidak diubah}}.",
+        "queueInBackground": "Pasang di latar belakang"
       },
       "requests": {
         "hint": "Proyek yang kamu minta untuk ditambahkan ke katalog dan perkembangan tiap permintaan.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "Izinkan dari sumber ini",
         "allowBody": "Android hanya meminta ini sekali. Aktifkan tombolnya, lalu kembali ke Launcher. Pembaruan akan berlanjut otomatis.",
         "openSettings": "Buka pengaturan"
-      }
+      },
+      "installingNow": "Memasang pembaruan…",
+      "readyBarTitle": "Launcher {version} siap dipasang",
+      "readyBarMandatory": "Pembaruan wajib {version}",
+      "readyBarDetails": "Detail",
+      "readyBarLater": "Nanti",
+      "misplacedNotice": "Pindahkan Launcher ke folder Aplikasi agar bisa diperbarui otomatis.",
+      "moveToApplications": "Pindahkan ke Aplikasi",
+      "noticeApt": "Launcher ini dipasang dari paket .deb dengan repositori APT kami. Perbarui lewat terminal:",
+      "noticeDnf": "Launcher ini dipasang dari paket .rpm dengan repositori DNF kami. Perbarui lewat terminal:",
+      "noticeFlatpak": "Launcher ini dikelola oleh Flatpak. Perbarui lewat toko aplikasi atau terminal:",
+      "noticeExternal": "Launcher ini dikelola oleh pengelola paket sistem. Perbarui lewat pengelola paket untuk memasang versi {version}.",
+      "commandLabel": "Perintah terminal untuk memperbarui Launcher",
+      "copy": "Salin",
+      "copied": "Disalin",
+      "downloadManually": "Unduh paket secara manual"
     },
     "downloads": {
       "title": "Unduhan",
@@ -7090,7 +7101,7 @@
       "addToQueue": "Antrekan",
       "waitingForNetwork": "Menunggu koneksi internet",
       "close": "Tutup",
-      "state": "{kind, select, repair {Perbaikan} other {Instalasi}}: {phase, select, resolving {membaca metadata versi} checking_files {memeriksa file} downloading {mengunduh} extracting_runtime {menyiapkan Java} preparing_loader {menjalankan pemasang Mod Loader} finalizing {menyelesaikan} cancel_requested {membatalkan} awaiting_approval {menunggu izinmu} other {memproses}}",
+      "state": "{kind, select, repair {Perbaikan} other {Instalasi}}: {phase, select, resolving {membaca metadata versi} preparing_pack {menyiapkan Modpack} backing_up {mencadangkan Instalasi} downloading_mods {mengunduh Modpack} unpacking_pack {mengekstrak Modpack} checking_files {memeriksa file} downloading {mengunduh} extracting_runtime {menyiapkan Java} preparing_loader {menjalankan pemasang Mod Loader} finalizing {menyelesaikan} cancel_requested {membatalkan} awaiting_approval {menunggu izinmu} other {memproses}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} dari {total}, {rate}/d.",
       "transferNoSpeed": "{done} dari {total}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "Koneksi terukur: {used} diunduh bulan ini.",
       "quiet": "Lebih lambat saat bermain",
       "faster": "Percepat",
-      "fasterTitle": "Unduh dengan kecepatan penuh hingga unduhan saat ini selesai"
+      "fasterTitle": "Unduh dengan kecepatan penuh hingga unduhan saat ini selesai",
+      "preparingPack": "Disiapkan di katalog",
+      "preparingPackCount": "Disiapkan di katalog: {kept} dari {total}",
+      "retryWithoutCopy": "Coba lagi tanpa salinan",
+      "content": {
+        "what": "{kind, select, mods {Menambahkan “{title}”} world {Menambahkan peta “{title}”} update_all {Memperbarui {total, plural, other {# file}}} mood_add {Menambahkan kelompok Mod “{title}”} fav_install {Memasang {total, plural, other {# proyek}} dari favorit} other {Memperbarui Mod suasana}}",
+        "phase": "{phase, select, fetching {Katalog sedang mengambil file} downloading {Mengunduh} unpacking {Mengekstrak} other {Memulai}}",
+        "steps": "{done, number} dari {total, number} selesai",
+        "stepsFailed": "{done, number} dari {total, number} selesai, {failed, number} gagal diperbarui",
+        "done": "{kind, select, mods {“{title}” ditambahkan.} world {Peta ditambahkan sebagai Dunia “{world}”.} update_all {{updated, number} dari {total, number} diperbarui.} mood_add {Kelompok Mod “{title}” ditambahkan.} other {Mod suasana sudah diperbarui.}}",
+        "favSkipped": "{count, plural, other {# proyek gagal dipasang.}}",
+        "removeNamed": "Hapus “{name}” dari Unduhan",
+        "waiting": "{what}. Akan dimulai setelah proses saat ini selesai."
+      }
     },
     "friends": {
       "open": "Teman dan chat",
@@ -7477,6 +7501,19 @@
         "save": "Simpan",
         "delete": "Hapus",
         "confirmDelete": "Hapus pesan ini untuk semua orang?"
+      },
+      "presence": {
+        "statusMenu": "Status",
+        "online": "Online",
+        "onlineHint": "Teman bisa melihat saat kamu online",
+        "dnd": "Jangan ganggu",
+        "dndHint": "Bisukan suara, notifikasi, dan dering panggilan",
+        "invisible": "Tak terlihat",
+        "invisibleHint": "Kamu terlihat offline bagi teman",
+        "onServer": "Di Server {server}",
+        "shareServer": "Tampilkan Server tempatku bermain ke teman",
+        "shareServerHint": "Teman bisa bergabung ke Server publik tempat kamu bermain dengan sekali klik.",
+        "joinServer": "Gabung ke {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "Terhubung dengan teman",
         "channelName": "Di latar belakang",
         "worldClosedIdle": "Dunia «{name}» ditutup karena kosong selama 30 menit. Dunia sudah disimpan.",
-        "whyAwake": "Teman sedang bermain di Dunia yang dibuka di komputer ini"
+        "whyAwake": "Teman sedang bermain di Dunia yang dibuka di komputer ini",
+        "updateReady": "Mulai ulang untuk memperbarui ke {version}",
+        "updateAvailable": "Pembaruan {version} tersedia"
       },
       "friends": {
         "calling": "sedang menelepon Anda",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Jangan tampilkan lagi"
+    },
+    "rosetta": {
+      "title": "Instal Rosetta 2 untuk main versi ini",
+      "lead": "Versi lama Minecraft di Mac menggunakan pustaka Intel. Cukup instal Rosetta 2 dari Apple sekali agar versi-versi itu bisa berjalan di Apple silicon.",
+      "leadVersion": "Minecraft {version} di Mac menggunakan pustaka Intel. Cukup instal Rosetta 2 dari Apple sekali agar versi ini bisa berjalan di Apple silicon.",
+      "stepOpen": "Buka Terminal di Mac kamu.",
+      "stepRun": "Tempel dan jalankan perintah ini, lalu setujui permintaan penginstalan dari Apple:",
+      "stepRetry": "Kembali ke sini dan tekan Coba lagi. Rosetta 2 cukup diinstal sekali saja.",
+      "commandLabel": "Perintah Terminal untuk menginstal Rosetta 2",
+      "copy": "Salin",
+      "copied": "Disalin",
+      "copyFailed": "Gagal menyalin perintah — pilih teksnya dan salin secara manual.",
+      "openTerminal": "Buka Terminal",
+      "tryAgain": "Coba lagi",
+      "close": "Tutup",
+      "howToInstall": "Cara menginstal Rosetta 2"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Tidak ada Instalasi berdasarkan suasana hati untuk versi Minecraft ini. Pilih versi lain.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Versi Minecraft ini memerlukan Java yang lebih baru daripada Java bawaan aplikasi.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Metadata versi Minecraft ini menggunakan format yang tidak didukung Launcher.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Pustaka native versi Minecraft ini hanya tersedia untuk Mac berbasis Intel. Versi 1.19 dan yang lebih baru bisa dijalankan di Apple silicon.",
     "This RTX Remix release is no longer available. Choose another version.": "Rilisan RTX Remix ini sudah tidak tersedia. Pilih versi lain.",
     "This RTX Remix version isn’t available.": "Versi RTX Remix ini tidak tersedia.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Akun ini belum memiliki profil Minecraft: Java Edition. Buat profil di minecraft.net, lalu coba lagi.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "Ini bukan folder biasa.",
     "This is not a room.": "Ini bukan Ruang.",
     "This is not a server address.": "Ini bukan alamat Server.",
-    "This is not a server from the catalog.": "Ini bukan Server dari katalog.",
+    "This is not a server from the catalog.": "Server ini tidak ada di katalog.",
     "This is not a server pack from the catalog.": "Ini bukan Modpack Server dari katalog.",
     "This is not a sound device.": "Ini bukan perangkat audio.",
     "This isn’t a step in joining a server.": "Ini bukan langkah untuk bergabung ke Server.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "Transfer Dunia ini menggunakan format yang tidak didukung.",
     "This file isn’t a Minecraft mod (.jar).": "File ini bukan Mod Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Seret satu folder, zip, atau .mrpack saja.",
-    "Too many files selected.": "Terlalu banyak file yang dipilih."
+    "Too many files selected.": "Terlalu banyak file yang dipilih.",
+    "Opening Terminal": "Membuka Terminal",
+    "Opening Terminal is only available on macOS.": "Terminal hanya bisa dibuka di macOS.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Versi Minecraft ini memerlukan Rosetta 2 di Apple silicon. Buka Terminal dan jalankan: softwareupdate --install-rosetta, lalu coba lagi.",
+    "Choose a name for the installation.": "Masukkan nama Instalasi.",
+    "Choose an installation to update.": "Pilih Instalasi yang ingin diperbarui.",
+    "Nothing is waiting to be taken out.": "Tidak ada yang perlu dikeluarkan.",
+    "Nothing is waiting to be tried again.": "Tidak ada yang perlu dicoba lagi.",
+    "Saving the pending setup": "Menyimpan penyiapan yang tertunda",
+    "The data folder isn’t ready yet.": "Folder data belum siap.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Launcher dimulai ulang sebelum file Modpack ini selesai disalin. Impor lagi.",
+    "The update was cancelled.": "Pembaruan dibatalkan.",
+    "There is no pending modpack update to retry.": "Tidak ada pembaruan Modpack tertunda yang bisa dicoba lagi.",
+    "There is nothing to update.": "Tidak ada yang perlu diperbarui.",
+    "This content cannot be added.": "Konten ini tidak bisa ditambahkan.",
+    "This installation no longer exists.": "Instalasi ini sudah tidak ada.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "Terlalu banyak antrean di Unduhan. Tunggu sampai sebagian selesai.",
+    "Wait until the builds in Downloads are imported.": "Tunggu hingga Modpack dari Unduhan selesai diimpor."
   }
 }

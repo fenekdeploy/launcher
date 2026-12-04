@@ -57,6 +57,15 @@ fn versions_compare_as_the_loaders_do() {
         ("20.4.80-beta", "20.4.80", Ordering::Less),
         ("v2.1", "2.0", Ordering::Greater),
         ("1.0.1", "1.0-beta", Ordering::Greater),
+        // Maven `<mc>-<mod>` versions: `.` stays in the current list while `-` opens a sublist.
+        ("1.21.1-93-NEOFORGE", "1.21-87-NEOFORGE", Ordering::Greater),
+        ("1.21.1-93-NEOFORGE", "1.21-87", Ordering::Greater),
+        ("1.21-87-NEOFORGE", "1.21-87", Ordering::Greater),
+        ("1.21-93-NEOFORGE", "1.21-87-NEOFORGE", Ordering::Greater),
+        ("1.21.1-3.8.3", "1.21-3.2.3", Ordering::Greater),
+        ("1.21.1-3.16.3", "1.21-3.4.4", Ordering::Greater),
+        ("1.21-ga", "1.21", Ordering::Equal),
+        ("1.21-0", "1.21", Ordering::Equal),
     ];
     for (a, b, want) in cases {
         assert_eq!(compare(a, b), Some(want), "{a} {b}");
@@ -92,6 +101,39 @@ fn maven_ranges_are_read() {
     assert_eq!(forge("[1.0,2.0),[3.0,)", "3.1"), Some(true));
     assert_eq!(forge(" [ 47 , ) ", "47.3.0"), Some(true));
     assert_eq!(forge("[47,)", "46.0.14"), Some(false));
+    // ATM10 real NeoForge ranges: `<mc>-<mod>` comparisons must not treat `-` as `.`.
+    assert_eq!(
+        allows(
+            Loader::NeoForge,
+            &strings(&["[1.21-87-NEOFORGE,)"]),
+            "1.21.1-93-NEOFORGE"
+        ),
+        Some(true)
+    );
+    assert_eq!(
+        allows(
+            Loader::NeoForge,
+            &strings(&["[1.21-87,)"]),
+            "1.21.1-93-NEOFORGE"
+        ),
+        Some(true)
+    );
+    assert_eq!(
+        allows(
+            Loader::NeoForge,
+            &strings(&["[1.21-3.2.3,)"]),
+            "1.21.1-3.8.3"
+        ),
+        Some(true)
+    );
+    assert_eq!(
+        allows(
+            Loader::NeoForge,
+            &strings(&["(,1.21-3.4.4]"]),
+            "1.21.1-3.16.3"
+        ),
+        Some(false)
+    );
     // A bare version only recommends itself.
     assert_eq!(forge("1.20.1", "1.21"), Some(true));
     assert_eq!(forge("*", "1.21"), Some(true));
@@ -361,6 +403,72 @@ versionRange="[5,)"
         )
         .is_empty()
     );
+}
+
+#[test]
+fn jarjar_library_container_without_root_toml_is_read() {
+    let inner_toml = r#"
+modLoader="kotlinforforge"
+loaderVersion="[5,)"
+[[mods]]
+modId="kotlinforforge"
+version="5.12.0"
+displayName="Kotlin For Forge"
+"#;
+    let inner_jar = zip_of(&[
+        ("META-INF/neoforge.mods.toml", inner_toml.as_bytes()),
+        ("META-INF/mods.toml", inner_toml.as_bytes()),
+    ]);
+    let meta = json!({"jars": [{"path": "META-INF/jarjar/thedarkcolour.kffmod-5.12.0.jar"}]});
+    let kff_container = zip_of(&[
+        (
+            "META-INF/MANIFEST.MF",
+            b"Manifest-Version: 1.0\r\nFMLModType: LIBRARY\r\n",
+        ),
+        ("META-INF/jarjar/metadata.json", meta.to_string().as_bytes()),
+        (
+            "META-INF/jarjar/thedarkcolour.kffmod-5.12.0.jar",
+            &inner_jar,
+        ),
+    ]);
+    let kff_read = read_bytes(&kff_container);
+    let loaders: Vec<Loader> = kff_read.iter().map(|m| m.loader).collect();
+    assert_eq!(loaders, [Loader::NeoForge, Loader::Forge]);
+    for m in &kff_read {
+        assert_eq!(m.mods.len(), 1);
+        assert_eq!(m.mods[0].id, "kotlinforforge");
+        assert_eq!(m.mods[0].version.as_deref(), Some("5.12.0"));
+        assert!(!m.mods[0].nested);
+    }
+
+    let consumer_toml = r#"
+[[mods]]
+modId="fzzy_config"
+version="0.7.7+fix1+1.21+neoforge"
+[[dependencies.fzzy_config]]
+modId="kotlinforforge"
+type="required"
+versionRange="[5.3.0,)"
+"#;
+    let consumer = read_bytes(&zip_of(&[(
+        "META-INF/neoforge.mods.toml",
+        consumer_toml.as_bytes(),
+    )]));
+    let setup = setup("1.21.1", Loader::NeoForge, Some("21.1.266"));
+    let problems = check(
+        &setup,
+        &[
+            Jar {
+                file: "kotlinforforge-5.12.0-all.jar",
+                manifests: &kff_read,
+            },
+            Jar {
+                file: "fzzy_config-0.7.7+fix1+1.21+neoforge.jar",
+                manifests: &consumer,
+            },
+        ],
+    );
+    assert!(problems.is_empty(), "{problems:?}");
 }
 
 #[test]

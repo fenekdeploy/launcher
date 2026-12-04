@@ -2188,7 +2188,11 @@
         "preparing_loader": "Идёт установка загрузчика модов",
         "finalizing": "Завершение",
         "cancel_requested": "Отмена",
-        "awaiting_approval": "Нужно ваше разрешение"
+        "awaiting_approval": "Нужно ваше разрешение",
+        "preparing_pack": "Подготовка модпака",
+        "backing_up": "Резервная копия установки",
+        "downloading_mods": "Скачивание модпака",
+        "unpacking_pack": "Распаковка модпака"
       },
       "progressLabel": "Ход загрузки",
       "bytes": "{done} из {total}",
@@ -4114,6 +4118,7 @@
     "about": {
       "title": "О программе",
       "discord": "Наш Discord",
+      "reddit": "Reddit",
       "sourceCode": "Исходный код",
       "license": "Лицензия: GNU AGPL-3.0. Код открыт: его можно изучать, менять и распространять, а изменённые версии, в том числе работающие как сервис, должны оставаться открытыми под той же лицензией.",
       "officialTitle": "Официальная информация о Minecraft",
@@ -4670,8 +4675,6 @@
         "next": "Далее",
         "cancel": "Отмена",
         "planning": "Проверяю, что для этого нужно…",
-        "done": "{count, plural, one {# файл на месте} few {# файла на месте} many {# файлов на месте} other {# файла на месте}}. Они заработают при следующем запуске игры.",
-        "close": "Закрыть",
         "misfit": {
           "no_loader": "В этой установке нет загрузчика модов.",
           "wrong_loader": "Эта версия сделана для другого загрузчика модов.",
@@ -4689,10 +4692,6 @@
         "fetchingHint": "Часть файлов сначала загрузится из источника. Это может занять несколько минут.",
         "nothingToDo": "Всё уже на месте.",
         "fetching": "Каталог загружает из источника {count, plural, one {# файл} few {# файла} many {# файлов} other {# файла}}…",
-        "downloading": "Скачано файлов: {files} из {total}",
-        "starting": "Начинаю…",
-        "progress": "Ход скачивания",
-        "stop": "Остановить",
         "install": "Установить",
         "turnOn": "Вместе с ним включатся: {names}",
         "held": "{title}: каталог проверяет этот файл на вредоносный код, поэтому установить его пока нельзя.",
@@ -4738,10 +4737,6 @@
         "title": "Добавить карту {title} в «{name}»",
         "becomes": "Она появится как новый мир «{world}» ({size}). Остальные миры не изменятся.",
         "fetchingHint": "Сначала каталог скачает карту из источника. Это может занять несколько минут.",
-        "fetching": "Каталог скачивает карту из источника…",
-        "downloading": "Скачиваю карту…",
-        "unpacking": "Добавляю мир…",
-        "done": "Готово: карта стала миром «{world}». Ищи его в «Одиночной игре».",
         "install": "Добавить карту"
       },
       "bringIn": {
@@ -4946,7 +4941,8 @@
           "count": "{on} из {total}",
           "done": "Готово"
         },
-        "pinnedKept": "{count, plural, one {# закреплённый файл не изменён} few {# закреплённых файла не изменены} many {# закреплённых файлов не изменены} other {# закреплённого файла не изменены}}."
+        "pinnedKept": "{count, plural, one {# закреплённый файл не изменён} few {# закреплённых файла не изменены} many {# закреплённых файлов не изменены} other {# закреплённого файла не изменены}}.",
+        "queueInBackground": "Установить в фоне"
       },
       "requests": {
         "hint": "Что вы просили добавить в каталог и как продвигается каждый запрос.",
@@ -6900,6 +6896,22 @@
         "shortcutFailed": "Не получилось создать ярлык."
       }
     },
+    "rosetta": {
+      "title": "Установите Rosetta 2 для запуска",
+      "lead": "Старые версии Minecraft на Mac используют библиотеки для Intel. Установите Rosetta 2 от Apple один раз, чтобы они запускались на Apple Silicon.",
+      "leadVersion": "Minecraft {version} на Mac использует библиотеки для Intel. Установите Rosetta 2 от Apple один раз, чтобы версия запускалась на Apple Silicon.",
+      "stepOpen": "Откройте «Терминал» на вашем Mac.",
+      "stepRun": "Вставьте и выполните команду, затем подтвердите установку:",
+      "stepRetry": "Вернитесь сюда и нажмите «Повторить». Устанавливать Rosetta 2 нужно только один раз.",
+      "commandLabel": "Команда для Терминала, чтобы установить Rosetta 2",
+      "copy": "Копировать",
+      "copied": "Скопировано",
+      "copyFailed": "Не получилось скопировать команду — выделите и скопируйте её вручную.",
+      "openTerminal": "Открыть Терминал",
+      "tryAgain": "Повторить",
+      "close": "Закрыть",
+      "howToInstall": "Как установить Rosetta 2"
+    },
     "metered": {
       "toggle": "Лимитное подключение",
       "toggleHint": "Спрашивать перед большими загрузками и следить за трафиком. Включите, если у вас мобильный интернет или тариф с ограничением трафика.",
@@ -7016,10 +7028,25 @@
       "readyBody": "Обновление загружено и проверено. Оно установится, когда вы закроете лаунчер. Или перезапустите лаунчер сейчас, чтобы установить его.",
       "readyShort": "Загружено. Установится, когда вы закроете лаунчер.",
       "restartNow": "Перезапустить сейчас",
+      "installingNow": "Устанавливаем обновление…",
+      "readyBarTitle": "Лаунчер {version} готов к установке",
+      "readyBarMandatory": "Обязательное обновление {version}",
+      "readyBarDetails": "Подробнее",
+      "readyBarLater": "Позже",
+      "misplacedNotice": "Перенесите лаунчер в «Программы», чтобы он мог обновляться сам.",
+      "moveToApplications": "Перенести в «Программы»",
       "readyShortPhone": "Загружено. Установится, когда вы нажмёте «Установить».",
       "install": "Установить",
       "later": "При закрытии лаунчера",
       "noticeBody": "Эту копию лаунчера обновляет системный менеджер пакетов. Загрузите новый пакет и установите его.",
+      "noticeApt": "Эта копия установлена из пакета .deb с нашим APT-репозиторием. Обновите её в терминале:",
+      "noticeDnf": "Эта копия установлена из пакета .rpm с нашим DNF-репозиторием. Обновите её в терминале:",
+      "noticeFlatpak": "Эта копия установлена через Flatpak. Обновите её в центре приложений или в терминале:",
+      "noticeExternal": "Эту копию обновляет системный менеджер пакетов. Обновите лаунчер там до версии {version}.",
+      "commandLabel": "Команда в терминале для обновления лаунчера",
+      "copy": "Копировать",
+      "copied": "Скопировано",
+      "downloadManually": "Скачать пакет вручную",
       "openDownload": "Загрузить новую версию",
       "tryAgain": "Повторить",
       "close": "Закрыть",
@@ -7093,7 +7120,7 @@
       "addToQueue": "Добавить в очередь",
       "waitingForNetwork": "Ждёт подключения к интернету",
       "close": "Закрыть",
-      "state": "{kind, select, repair {Восстановление} other {Установка}}: {phase, select, resolving {чтение описания версии} checking_files {проверка файлов} downloading {загрузка} extracting_runtime {подготовка Java} preparing_loader {работает установщик загрузчика модов} finalizing {завершение} cancel_requested {отмена} awaiting_approval {ждёт разрешения} other {выполняется}}",
+      "state": "{kind, select, repair {Восстановление} other {Установка}}: {phase, select, resolving {чтение описания версии} preparing_pack {подготовка модпака} backing_up {резервная копия установки} downloading_mods {скачивание модпака} unpacking_pack {распаковка модпака} checking_files {проверка файлов} downloading {загрузка} extracting_runtime {подготовка Java} preparing_loader {работает установщик загрузчика модов} finalizing {завершение} cancel_requested {отмена} awaiting_approval {ждёт разрешения} other {выполняется}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} из {total}, {rate}/с.",
       "transferNoSpeed": "{done} из {total}.",
@@ -7112,7 +7139,20 @@
       "meteredNoLimit": "Лимитное подключение: скачано в этом месяце {used}.",
       "quiet": "Медленнее, пока идёт игра",
       "faster": "Быстрее",
-      "fasterTitle": "Скачивать на полной скорости, пока не закончатся текущие загрузки"
+      "fasterTitle": "Скачивать на полной скорости, пока не закончатся текущие загрузки",
+      "preparingPack": "Подготовка в каталоге",
+      "preparingPackCount": "Подготовка в каталоге: {kept} из {total}",
+      "retryWithoutCopy": "Повторить без копии",
+      "content": {
+        "what": "{kind, select, mods {Добавляем «{title}»} world {Добавляем карту «{title}»} update_all {Обновляем {total, plural, one {# файл} few {# файла} many {# файлов} other {# файла}}} mood_add {Добавляем блок «{title}»} fav_install {Ставим {total, plural, one {# проект} few {# проекта} many {# проектов} other {# проекта}} из избранного} other {Обновляем моды настроения}}",
+        "phase": "{phase, select, fetching {Каталог забирает файлы} downloading {Загрузка} unpacking {Распаковка} other {Начинаем}}",
+        "steps": "Готово {done, number} из {total, number}",
+        "stepsFailed": "Готово {done, number} из {total, number}, не обновилось: {failed, number}",
+        "done": "{kind, select, mods {«{title}» добавлен.} world {Карта добавлена как мир «{world}».} update_all {Обновлено {updated, number} из {total, number}.} mood_add {Блок «{title}» добавлен.} other {Моды настроения обновлены.}}",
+        "favSkipped": "{count, plural, one {# проект не встал.} few {# проекта не встали.} many {# проектов не встали.} other {# проекта не встали.}}",
+        "removeNamed": "Убрать «{name}» из загрузок",
+        "waiting": "{what}. Начнётся, когда закончится текущая операция."
+      }
     },
     "friends": {
       "open": "Друзья и чаты",
@@ -7480,6 +7520,19 @@
         "save": "Сохранить",
         "delete": "Удалить",
         "confirmDelete": "Удалить это сообщение для всех?"
+      },
+      "presence": {
+        "statusMenu": "Статус",
+        "online": "В сети",
+        "onlineHint": "Друзья видят, что вы в сети",
+        "dnd": "Не беспокоить",
+        "dndHint": "Без звуков, уведомлений и звонков",
+        "invisible": "Невидимка",
+        "invisibleHint": "Для друзей вы будете не в сети",
+        "onServer": "На сервере {server}",
+        "shareServer": "Показывать друзьям сервер, на котором я играю",
+        "shareServerHint": "Друзья смогут подключиться к публичному серверу в один клик.",
+        "joinServer": "Зайти на {server}"
       }
     },
     "voice": {
@@ -8864,7 +8917,9 @@
         "keepFriends": "На связи с друзьями",
         "whyAwake": "Друзья играют в мире, который открыт на этом компьютере",
         "channelName": "Работа в фоне",
-        "worldClosedIdle": "Мир «{name}» закрыт: в нём 30 минут никого не было. Он сохранён."
+        "worldClosedIdle": "Мир «{name}» закрыт: в нём 30 минут никого не было. Он сохранён.",
+        "updateReady": "Перезапустить и обновить до {version}",
+        "updateAvailable": "Доступно обновление {version}"
       },
       "friends": {
         "calling": "звонит вам",
@@ -9264,6 +9319,8 @@
     "Couldn’t find a saved sign-in. Please sign in again.": "Не удалось найти сохранённые данные входа. Войдите снова.",
     "Notes can’t be longer than {max} characters.": "Заметки могут быть не длиннее {max} символов.",
     "Notes can’t contain control characters.": "В заметках не должно быть управляющих символов.",
+    "Nothing is waiting to be tried again.": "Здесь нечего пробовать снова.",
+    "Nothing is waiting to be taken out.": "Здесь нечего убирать.",
     "Opening the game folder": "Открытие папки игры",
     "Preparing assets stopped unexpectedly.": "Подготовка ресурсов неожиданно остановилась.",
     "Preparing native libraries stopped unexpectedly.": "Подготовка нативных библиотек неожиданно остановилась.",
@@ -9328,6 +9385,7 @@
     "The connection to the computer was lost. Scan the code again to continue.": "Связь с компьютером прервалась. Отсканируйте код снова, чтобы продолжить.",
     "Couldn’t save your data folder choice.": "Не удалось сохранить выбор папки данных.",
     "The data folder contains a symbolic link, so the data wasn’t copied.": "В папке данных есть символическая ссылка, поэтому данные не скопированы.",
+    "The data folder isn’t ready yet.": "Папка данных ещё не готова.",
     "The launcher's data folder has disappeared.": "Папка данных лаунчера пропала.",
     "The data folder was already moved. Restart the launcher to use it.": "Папка данных уже перенесена. Перезапустите лаунчер, чтобы использовать её.",
     "Couldn’t open the file manager.": "Не удалось открыть файловый менеджер.",
@@ -9356,6 +9414,7 @@
     "The launcher data directory path is invalid.": "Неверный путь к папке данных лаунчера.",
     "The launcher restarted while this game was running, so its output and exit code are not available. Installing and playing were blocked until it ended.": "Лаунчер перезапустился, пока игра работала, поэтому её вывод и код выхода недоступны. Установка и запуск были заблокированы до её завершения.",
     "The launcher stopped before this finished. Files it already checked were kept, so start it again to continue.": "Лаунчер остановился, не закончив операцию. Уже проверенные файлы сохранены — запустите её снова, чтобы продолжить.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Лаунчер перезапустился раньше, чем скопировались файлы этой сборки. Перенесите её ещё раз.",
     "The launcher couldn’t find its own folder.": "Лаунчер не нашёл свою папку.",
     "The mod loader installer stopped unexpectedly.": "Установщик загрузчика модов неожиданно остановился.",
     "The mod loader data is missing. Repair the installation.": "Нет данных загрузчика модов. Восстановите установку.",
@@ -9396,13 +9455,13 @@
     "This Minecraft version has no demo mode. Sign in with an account that owns Minecraft to play it.": "У этой версии Minecraft нет демо-режима. Чтобы играть в неё, войдите в аккаунт, которому принадлежит Minecraft.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Этой версии Minecraft нужна Java новее, чем встроенная в приложение.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Описание этой версии Minecraft использует формат, который лаунчер не поддерживает.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Нативные библиотеки этой версии Minecraft есть только для Mac на Intel. На Apple Silicon работают версии начиная с 1.19.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "У этого аккаунта ещё нет профиля Minecraft: Java Edition. Создайте его на minecraft.net и попробуйте снова.",
     "This account hasn’t accepted the Xbox terms yet. Sign in at xbox.com to accept them.": "Этот аккаунт ещё не принял условия Xbox. Войдите на xbox.com, чтобы принять их.",
     "This account needs age verification, or it has reached its time limit.": "Этому аккаунту нужно подтвердить возраст, или у него закончилось отведённое время.",
     "This child account must be added to a Microsoft family, or a parent must allow online play.": "Детский аккаунт нужно добавить в семью Microsoft, или родитель должен разрешить сетевую игру.",
     "This code has expired. Show a new one on the computer.": "Этот код больше не действует. Покажите новый на компьютере.",
     "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "Компьютер сообщает, что у него {physicalMib, number, ::group-off} МиБ памяти; после резерва для системы игре остаётся меньше {minHeapMib, number, ::group-off} МиБ.",
+    "This content cannot be added.": "Это нельзя добавить.",
     "This file was written by a newer launcher version (schema {schema}). It is kept unchanged and is read-only here; update the launcher to use it.": "Этот файл записан более новой версией лаунчера (схема {schema}). Он сохранён без изменений и здесь доступен только для чтения; обновите лаунчер, чтобы им пользоваться.",
     "This installation is busy. Wait for the current operation to finish.": "Установка занята. Дождитесь завершения текущей операции.",
     "This installation is too big for a phone.": "Установка больше, чем может взять телефон.",
@@ -9641,7 +9700,7 @@
     "This is not a room.": "Это не комната.",
     "This is not an account.": "Это не аккаунт.",
     "This is not an ad from the feed.": "Это не реклама из ленты.",
-    "This is not a server from the catalog.": "Это не сервер из мониторинга.",
+    "This is not a server from the catalog.": "Этого сервера нет в мониторинге серверов.",
     "This room's world is kept on another computer.": "Мир этой комнаты хранится на другом компьютере.",
     "Too many tries. Wait a minute and try again.": "Слишком много попыток. Подождите минуту и попробуйте снова.",
     "Stopped waiting for the world to load.": "Ожидание загрузки мира прервано.",
@@ -9781,6 +9840,7 @@
     "This key can’t be read on this system.": "В этой системе эту клавишу не удаётся распознать.",
     "The room ID isn’t valid.": "Неверный идентификатор комнаты.",
     "Too many worlds are already being watched.": "Уже отслеживается слишком много миров.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "В загрузках слишком много всего. Подождите, пока часть закончится.",
     "Saving files the update will replace": "Сохранение файлов, которые заменит обновление",
     "Restoring files from before the update": "Возврат файлов к состоянию до обновления",
     "Couldn’t save the list of saved files.": "Не удалось сохранить список сохранённых файлов.",
@@ -9854,7 +9914,7 @@
     "Saving the installation's mood": "Сохранение настроя установки",
     "The installation’s mood wasn’t fully saved.": "Настроение установки сохранено не полностью.",
     "This block can’t be added to this installation.": "Этот блок нельзя добавить в эту установку.",
-    "This installation was not made from a mood, or it now has a different Minecraft version or mod loader.": "Эта установка собрана не по настроению, или у неё теперь другая версия Minecraft или загрузчик модов.",
+    "This installation was not made from a mood, or it now has a different Minecraft version or mod loader.": "Эта установка создана не из настроения, или у неё теперь другая версия Minecraft или загрузчик модов.",
     "This installation is already looking for the mod that crashes the game.": "В этой установке уже идёт поиск мода, из-за которого падает игра.",
     "A search in this installation isn’t finished. Continue it first, or put the files back as they were.": "Поиск в этой установке не закончен: сначала продолжите его или верните файлы как было.",
     "There’s no sign-in waiting for a nick. Add your Microsoft account again.": "Нет входа, который ждёт ник. Добавьте аккаунт Microsoft снова.",
@@ -9952,6 +10012,7 @@
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which needs Java 8 for the phone. This version of the app does not have it yet: it comes with an update.": "Эта установка запускается через launchwrapper (Forge до 1.12.2, LiteLoader), которому нужна Java 8 для телефона. В этой версии приложения её пока нет: она придёт с обновлением.",
     "This installation starts through launchwrapper (Forge up to 1.12.2, LiteLoader), which runs on Java 8 only. Choose Java 8 for it, or Auto.": "Эта установка запускается через launchwrapper (Forge до 1.12.2, LiteLoader), а он работает только на Java 8. Выберите для неё Java 8 или «Авто».",
     "Wait for the game or the download to finish, then remove Java.": "Дождитесь, пока закончится игра или загрузка, потом удалите Java.",
+    "Wait until the builds in Downloads are imported.": "Подождите, пока сборки из «Загрузок» перенесутся.",
     "There’s no folder with this code. Check the code and try again.": "Папки с таким кодом нет. Проверьте код и попробуйте ещё раз.",
     "You’ve reached the limit of 20 folder codes. Delete one to share another folder.": "У вас уже 20 кодов папок — это предел. Удалите один, чтобы поделиться другой папкой.",
     "This isn’t a Modrinth collection link. Those look like modrinth.com/collection/…": "Это не ссылка на коллекцию Modrinth. Такие ссылки выглядят так: modrinth.com/collection/…",
@@ -10188,6 +10249,7 @@
     "The current host didn’t recognize this transfer.": "Текущий хост не узнал эту передачу.",
     "The current host refused the world handoff.": "Текущий хост отклонил передачу мира.",
     "The transferred world files failed verification.": "Переданные файлы мира не прошли проверку целостности.",
+    "The update was cancelled.": "Обновление отменено.",
     "The world handoff contains an invalid file entry.": "В передаче мира обнаружена недопустимая запись файла.",
     "The world handoff manifest does not match what the room promised.": "Список файлов передачи не совпадает с тем, что обещала комната.",
     "The world handoff size does not match its files.": "Размер передачи мира не совпадает с размером его файлов.",
@@ -10199,6 +10261,15 @@
     "Simulation distance must be between 4 and 12 chunks.": "Дальность симуляции должна быть от 4 до 12 чанков.",
     "That installation uses a different Minecraft version than the world.": "У этой установки другая версия Minecraft, не как у мира.",
     "A world’s view distance must be between 4 and 16 chunks.": "Дальность прорисовки мира должна быть от 4 до 16 чанков.",
-    "Too many files selected.": "Выбрано слишком много файлов."
+    "Too many files selected.": "Выбрано слишком много файлов.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Для этой версии Minecraft на Apple Silicon нужна Rosetta 2. Откройте «Терминал», выполните: softwareupdate --install-rosetta и попробуйте снова.",
+    "Opening Terminal is only available on macOS.": "Открыть «Терминал» можно только на macOS.",
+    "Opening Terminal": "Открытие «Терминала»",
+    "Choose a name for the installation.": "Введите название установки.",
+    "Choose an installation to update.": "Выберите установку для обновления.",
+    "Saving the pending setup": "Сохранение отложенной установки",
+    "There is no pending modpack update to retry.": "Нет отложенного обновления сборки для повтора.",
+    "There is nothing to update.": "Обновлять нечего.",
+    "This installation no longer exists.": "Эта установка больше не существует."
   }
 }

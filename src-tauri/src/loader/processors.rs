@@ -723,12 +723,7 @@ fn follow_command(
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-        command.creation_flags(CREATE_NO_WINDOW);
-    }
+    crate::lifecycle::child::no_window(&mut command);
     let mut child = crate::lifecycle::child::spawn_when_free(&mut command).map_err(|e| {
         crate::error::java_blocked(&e)
             .unwrap_or_else(|| LauncherError::from_io(&e, "Starting the mod loader installer"))

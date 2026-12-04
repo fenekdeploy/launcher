@@ -2185,7 +2185,11 @@
         "preparing_loader": "Pinapatakbo ang installer ng Mod Loader",
         "finalizing": "Tinatapos",
         "cancel_requested": "Kinakansela",
-        "awaiting_approval": "Hinihintay ang pahintulot mo"
+        "awaiting_approval": "Hinihintay ang pahintulot mo",
+        "preparing_pack": "Inihahanda ang Modpack",
+        "backing_up": "Gumagawa ng Backup ng Instance",
+        "downloading_mods": "Dina-download ang Modpack",
+        "unpacking_pack": "Ine-extract ang Modpack"
       },
       "progressLabel": "Usad ng download",
       "bytes": "{done} sa {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "Mga lisensiya ng game library sa teleponong ito",
       "gameVersions": "Mga bersiyon at source code",
       "versionLine": "Bersiyon {version}, {profile, select, debug {debug build} other {release build}}",
-      "discord": "Discord namin"
+      "discord": "Discord namin",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Puwede mong i-install, ayusin at simulan ang laro. Kung walang Microsoft Account, Minecraft demo ang mabubuksan kahit naka-sign in ka sa Account sa Launcher."
@@ -4668,8 +4673,6 @@
         "next": "Susunod",
         "cancel": "Kanselahin",
         "planning": "Sinusuri ang mga kailangan…",
-        "done": "{count, plural, one {Nakalagay na ang # file} other {Nakalagay na ang # na file}}. Gagana na sa susunod na pagbukas mo ng laro.",
-        "close": "Isara",
         "misfit": {
           "no_loader": "Walang Mod Loader ang Instance na ito.",
           "wrong_loader": "Para sa ibang Mod Loader ang bersiyong ito.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "Ida-download muna mula sa pinagmulan ang ilang file. Maaaring tumagal ito nang ilang minuto.",
         "nothingToDo": "Nasa lugar na ang lahat.",
         "fetching": "Dina-download ng katalogo ang {count, plural, one {# file} other {# na file}} mula sa pinagmulan…",
-        "downloading": "Dina-download: {files} sa {total} na file",
-        "starting": "Nagsisimula…",
-        "progress": "Usad ng download",
-        "stop": "Ihinto",
         "install": "I-install",
         "turnOn": "Sabay ding ia-activate: {names}",
         "held": "{title}: sinusuri pa ng katalogo kung may malware ang file na ito, kaya hindi pa ito mai-install.",
@@ -4736,10 +4735,6 @@
         "title": "Idagdag ang map na {title} sa {name}",
         "becomes": "Idaragdag ito bilang bagong Mundo na “{world}” ({size}). Hindi mababago ang mga dati mong Mundo.",
         "fetchingHint": "Ida-download muna ng katalogo ang map mula sa pinagmulan nito. Maaaring tumagal ito nang ilang minuto.",
-        "fetching": "Dina-download ng katalogo ang map mula sa pinagmulan nito…",
-        "downloading": "Dina-download ang map…",
-        "unpacking": "Idinaragdag ang Mundo…",
-        "done": "Ang map ay Mundo na ngayon na “{world}”. Makikita mo ito sa Singleplayer.",
         "install": "Idagdag ang map"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{on} sa {total}",
           "done": "Tapos"
         },
-        "pinnedKept": "{count, plural, one {Hindi binago ang # naka-pin na file.} other {Hindi binago ang # naka-pin na file.}}"
+        "pinnedKept": "{count, plural, one {Hindi binago ang # naka-pin na file.} other {Hindi binago ang # naka-pin na file.}}",
+        "queueInBackground": "I-install sa background"
       },
       "requests": {
         "hint": "Mga hiniling mong idagdag sa katalogo at ang progreso ng bawat kahilingan.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "Payagan mula sa source na ito",
         "allowBody": "Isang beses lang ito hihingin ng Android. I-on ang switch at bumalik dito. Kusang magpapatuloy ang update.",
         "openSettings": "Buksan ang settings"
-      }
+      },
+      "installingNow": "Ini-install ang update…",
+      "readyBarTitle": "Handa nang i-install ang Launcher {version}",
+      "readyBarMandatory": "Kailangang update {version}",
+      "readyBarDetails": "Mga Detalye",
+      "readyBarLater": "Mamaya",
+      "misplacedNotice": "Ilipat ang Launcher sa Applications para kusa itong makapag-update.",
+      "moveToApplications": "Ilipat sa Applications",
+      "noticeApt": "Na-install ang kopyang ito mula sa .deb package gamit ang aming APT repository. I-update ito sa terminal:",
+      "noticeDnf": "Na-install ang kopyang ito mula sa .rpm package gamit ang aming DNF repository. I-update ito sa terminal:",
+      "noticeFlatpak": "Na-install ang kopyang ito gamit ang Flatpak. I-update ito sa app store mo o sa terminal:",
+      "noticeExternal": "Ang package manager ng system mo ang nag-a-update ng kopyang ito. Doon mo i-update ang Launcher sa bersiyong {version}.",
+      "commandLabel": "Command sa terminal para i-update ang Launcher",
+      "copy": "Kopyahin",
+      "copied": "Nakopya na",
+      "downloadManually": "Manwal na i-download ang package"
     },
     "downloads": {
       "title": "Mga Download",
@@ -7090,7 +7101,7 @@
       "addToQueue": "Ipila",
       "waitingForNetwork": "Naghihintay ng koneksyon sa internet",
       "close": "Isara",
-      "state": "{kind, select, repair {Pag-ayos} other {Pag-install}}: {phase, select, resolving {binabasa ang impormasyon ng bersiyon} checking_files {sinusuri ang mga file} downloading {nagda-download} extracting_runtime {inihahanda ang Java} preparing_loader {pinapatakbo ang installer ng Mod Loader} finalizing {tinatapos} cancel_requested {kinakansela} awaiting_approval {hinihintay ang pahintulot mo} other {ginagawa}}",
+      "state": "{kind, select, repair {Pag-ayos} other {Pag-install}}: {phase, select, resolving {binabasa ang impormasyon ng bersiyon} preparing_pack {inihahanda ang Modpack} backing_up {gumagawa ng Backup ng Instance} downloading_mods {dina-download ang Modpack} unpacking_pack {ine-extract ang Modpack} checking_files {sinusuri ang mga file} downloading {nagda-download} extracting_runtime {inihahanda ang Java} preparing_loader {pinapatakbo ang installer ng Mod Loader} finalizing {tinatapos} cancel_requested {kinakansela} awaiting_approval {hinihintay ang pahintulot mo} other {ginagawa}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} sa {total}, {rate}/s.",
       "transferNoSpeed": "{done} sa {total}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "Metered na koneksyon: {used} ang na-download ngayong buwan.",
       "quiet": "Mas mabagal habang naglalaro",
       "faster": "Pabilisin",
-      "fasterTitle": "Mag-download sa buong bilis hanggang matapos ang mga kasalukuyang download"
+      "fasterTitle": "Mag-download sa buong bilis hanggang matapos ang mga kasalukuyang download",
+      "preparingPack": "Inihahanda sa katalogo",
+      "preparingPackCount": "Inihahanda sa katalogo: {kept} sa {total}",
+      "retryWithoutCopy": "Ulitin nang walang kopya",
+      "content": {
+        "what": "{kind, select, mods {Idinaragdag ang “{title}”} world {Idinaragdag ang map na “{title}”} update_all {Ina-update ang {total, plural, one {# file} other {# file}}} mood_add {Idinaragdag ang grupong “{title}”} fav_install {Ini-install ang {total, plural, one {# proyekto} other {# proyekto}} mula sa mga paborito} other {Ina-update ang mga Mod ng mood}}",
+        "phase": "{phase, select, fetching {Kinukuha ng katalogo ang mga file} downloading {Dina-download} unpacking {Ine-extract} other {Sinisimulan}}",
+        "steps": "Tapos na ang {done, number} sa {total, number}",
+        "stepsFailed": "Tapos na ang {done, number} sa {total, number}, hindi na-update ang {failed, number}",
+        "done": "{kind, select, mods {Naidagdag na ang “{title}”.} world {Naidagdag na ang map bilang Mundong “{world}”.} update_all {Na-update na ang {updated, number} sa {total, number}.} mood_add {Naidagdag na ang grupong “{title}”.} other {Na-update na ang mga Mod ng mood.}}",
+        "favSkipped": "{count, plural, one {Hindi na-install ang # proyekto.} other {Hindi na-install ang # proyekto.}}",
+        "removeNamed": "Alisin ang “{name}” sa Mga Download",
+        "waiting": "{what}. Magsisimula kapag natapos ang kasalukuyang gawain."
+      }
     },
     "friends": {
       "open": "Mga kaibigan at chat",
@@ -7477,6 +7501,19 @@
         "save": "I-save",
         "delete": "Burahin",
         "confirmDelete": "Burahin ang mensaheng ito para sa lahat?"
+      },
+      "presence": {
+        "statusMenu": "Status",
+        "online": "Online",
+        "onlineHint": "Nakikita ng mga kaibigan ninyo na online kayo",
+        "dnd": "Huwag istorbohin",
+        "dndHint": "Walang tunog, notification, o ring ng tawag",
+        "invisible": "Invisible",
+        "invisibleHint": "Lalabas kayong offline sa mga kaibigan ninyo",
+        "onServer": "Sa Server {server}",
+        "shareServer": "Ipakita sa mga kaibigan ang Server na nilalaruan ko",
+        "shareServerHint": "Makakasali ang mga kaibigan ninyo sa pampublikong Server sa isang click.",
+        "joinServer": "Sumali sa {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "Konektado sa mga kaibigan",
         "channelName": "Sa background",
         "worldClosedIdle": "Isinara ang Mundong «{name}» dahil walang tao rito sa loob ng 30 minuto. Naka-save ito.",
-        "whyAwake": "Naglalaro ang mga kaibigan sa Mundong nakabukas sa computer na ito"
+        "whyAwake": "Naglalaro ang mga kaibigan sa Mundong nakabukas sa computer na ito",
+        "updateReady": "I-restart at i-update sa {version}",
+        "updateAvailable": "May update na {version}"
       },
       "friends": {
         "calling": "tumatawag sa inyo",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Huwag nang ipakita"
+    },
+    "rosetta": {
+      "title": "I-install ang Rosetta 2 para makapaglaro",
+      "lead": "Gumagamit ng mga library para sa Intel ang mga lumang bersiyon ng Minecraft sa Mac. I-install ang Rosetta 2 ng Apple nang isang beses para gumana ang mga ito sa Apple silicon.",
+      "leadVersion": "Gumagamit ng mga library para sa Intel ang Minecraft {version} sa Mac. I-install ang Rosetta 2 ng Apple nang isang beses para gumana ito sa Apple silicon.",
+      "stepOpen": "Buksan ang Terminal sa inyong Mac.",
+      "stepRun": "I-paste at patakbuhin ang command na ito, saka kumpirmahin ang pag-install kapag hiniling ng Apple:",
+      "stepRetry": "Bumalik dito at pindutin ang “Subukan muli”. Isang beses lang kailangang i-install ang Rosetta 2.",
+      "commandLabel": "Command sa Terminal para i-install ang Rosetta 2",
+      "copy": "Kopyahin",
+      "copied": "Nakopya na",
+      "copyFailed": "Hindi makopya ang command — piliin at kopyahin ito nang manu-mano.",
+      "openTerminal": "Buksan ang Terminal",
+      "tryAgain": "Subukan muli",
+      "close": "Isara",
+      "howToInstall": "Paano i-install ang Rosetta 2"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Walang mga Instance na batay sa mood para sa bersiyong ito ng Minecraft. Pumili ng ibang bersiyon.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Kailangan ng bersiyong ito ng Minecraft ng mas bagong Java kaysa sa kasama ng app.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Gumagamit ang metadata ng bersiyong ito ng Minecraft ng format na hindi suportado ng Launcher.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Para lang sa mga Intel Mac ang mga native library ng bersiyong ito ng Minecraft. Gumagana sa Apple silicon ang bersiyong 1.19 at mas bago.",
     "This RTX Remix release is no longer available. Choose another version.": "Hindi na available ang Labas na Bersiyong ito ng RTX Remix: pumili ng ibang bersiyon.",
     "This RTX Remix version isn’t available.": "Hindi available ang bersiyong ito ng RTX Remix.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Wala pang Minecraft: Java Edition profile ang Account na ito. Gumawa nito sa minecraft.net, saka subukan ulit.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "Hindi ito karaniwang folder.",
     "This is not a room.": "Hindi ito Room.",
     "This is not a server address.": "Hindi ito address ng Server.",
-    "This is not a server from the catalog.": "Hindi ito Server mula sa katalogo.",
+    "This is not a server from the catalog.": "Wala sa katalogo ng mga Server ang Server na ito.",
     "This is not a server pack from the catalog.": "Hindi ito Modpack ng Server mula sa katalogo.",
     "This is not a sound device.": "Hindi ito audio device.",
     "This isn’t a step in joining a server.": "Hindi ito hakbang sa pagsali sa isang Server.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "Hindi suportado ang format ng paglilipat na ito ng Mundo.",
     "This file isn’t a Minecraft mod (.jar).": "Hindi Mod ng Minecraft (.jar) ang file na ito.",
     "Drag in just one folder, zip or .mrpack.": "Mag-drag ng isang folder, zip o .mrpack lang.",
-    "Too many files selected.": "Masyadong maraming napiling file."
+    "Too many files selected.": "Masyadong maraming napiling file.",
+    "Opening Terminal": "Binubuksan ang Terminal",
+    "Opening Terminal is only available on macOS.": "Sa macOS lang puwedeng buksan ang Terminal.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Kailangan ng Rosetta 2 para sa bersiyong ito ng Minecraft sa Apple silicon. Buksan ang Terminal at patakbuhin ang command na softwareupdate --install-rosetta, saka subukan ulit.",
+    "Choose a name for the installation.": "Maglagay ng pangalan para sa Instance.",
+    "Choose an installation to update.": "Pumili ng Instance na ia-update.",
+    "Nothing is waiting to be taken out.": "Walang aalisin dito.",
+    "Nothing is waiting to be tried again.": "Walang susubukan ulit dito.",
+    "Saving the pending setup": "Pag-save ng nakabinbing pag-install",
+    "The data folder isn’t ready yet.": "Hindi pa handa ang folder ng data.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Nag-restart ang Launcher bago matapos makopya ang mga file ng Modpack na ito. I-import ito ulit.",
+    "The update was cancelled.": "Kinansela ang update.",
+    "There is no pending modpack update to retry.": "Walang nakabinbing update ng Modpack na puwedeng subukan ulit.",
+    "There is nothing to update.": "Walang kailangang i-update.",
+    "This content cannot be added.": "Hindi maidagdag ang nilalamang ito.",
+    "This installation no longer exists.": "Wala na ang Instance na ito.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "Masyado nang maraming nakapila sa Mga Download. Hintaying matapos ang ilan.",
+    "Wait until the builds in Downloads are imported.": "Hintaying ma-import ang mga Modpack mula sa Mga Download."
   }
 }

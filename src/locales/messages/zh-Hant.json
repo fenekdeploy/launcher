@@ -2185,7 +2185,11 @@
         "preparing_loader": "執行模組載入器安裝程式",
         "finalizing": "完成中",
         "cancel_requested": "取消中",
-        "awaiting_approval": "等待你的許可"
+        "awaiting_approval": "等待你的許可",
+        "preparing_pack": "準備模組包",
+        "backing_up": "備份實例",
+        "downloading_mods": "下載模組包",
+        "unpacking_pack": "解壓縮模組包"
       },
       "progressLabel": "下載進度",
       "bytes": "{done} / {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "此手機上的遊戲程式庫授權條款",
       "gameVersions": "版本與原始碼",
       "versionLine": "版本 {version}，{profile, select, debug {偵錯組建} other {正式組建}}",
-      "discord": "我們的 Discord"
+      "discord": "我們的 Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "你可以安裝、修復及啟動遊戲。沒有 Microsoft 帳號時，即使已登入啟動器帳號，也只能遊玩 Minecraft 試玩版。"
@@ -4668,8 +4673,6 @@
         "next": "下一步",
         "cancel": "取消",
         "planning": "正在檢查所需項目…",
-        "done": "{count, plural, other {# 個檔案已就緒}}。下次啟動遊戲時就會生效。",
-        "close": "關閉",
         "misfit": {
           "no_loader": "這個實例沒有模組載入器。",
           "wrong_loader": "這個版本是為其他模組載入器製作的。",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "部分檔案會先從來源下載，可能需要幾分鐘。",
         "nothingToDo": "所有項目都已就緒。",
         "fetching": "目錄正在從來源下載 {count, plural, other {# 個檔案}}…",
-        "downloading": "下載中：{files} / {total} 個檔案",
-        "starting": "正在開始…",
-        "progress": "下載進度",
-        "stop": "停止",
         "install": "安裝",
         "turnOn": "將一併啟用：{names}",
         "held": "{title}：目錄正在檢查此檔案是否含有惡意程式碼，因此暫時無法安裝。",
@@ -4736,10 +4735,6 @@
         "title": "將地圖 {title} 加入 {name}",
         "becomes": "地圖會加入為新世界「{world}」（{size}）。你原有的世界不會改變。",
         "fetchingHint": "目錄會先從來源下載地圖，可能需要幾分鐘。",
-        "fetching": "目錄正在從來源下載地圖…",
-        "downloading": "正在下載地圖…",
-        "unpacking": "正在加入世界…",
-        "done": "地圖已成為世界「{world}」。你可以在「單人遊戲」中找到它。",
         "install": "加入地圖"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{on} / {total}",
           "done": "完成"
         },
-        "pinnedKept": "已釘選的 {count, plural, other {# 個檔案}}未變更。"
+        "pinnedKept": "已釘選的 {count, plural, other {# 個檔案}}未變更。",
+        "queueInBackground": "在背景安裝"
       },
       "requests": {
         "hint": "你申請加入目錄的項目，以及各項申請的處理進度。",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "允許這個來源的應用程式",
         "allowBody": "Android 只會詢問這一次。開啟開關後返回，更新就會自動繼續。",
         "openSettings": "開啟設定"
-      }
+      },
+      "installingNow": "正在安裝更新…",
+      "readyBarTitle": "啟動器 {version} 已可安裝",
+      "readyBarMandatory": "必要更新 {version}",
+      "readyBarDetails": "詳細資訊",
+      "readyBarLater": "稍後",
+      "misplacedNotice": "將啟動器移到「應用程式」，才能自動更新。",
+      "moveToApplications": "移到「應用程式」",
+      "noticeApt": "這份啟動器是透過包含我們 APT 套件庫的 .deb 套件安裝的。在終端機執行以下指令即可更新：",
+      "noticeDnf": "這份啟動器是透過包含我們 DNF 套件庫的 .rpm 套件安裝的。在終端機執行以下指令即可更新：",
+      "noticeFlatpak": "這份啟動器由 Flatpak 管理。請在應用程式商店更新，或在終端機執行以下指令：",
+      "noticeExternal": "這份啟動器由系統的套件管理員管理。到套件管理員將啟動器更新至版本 {version}。",
+      "commandLabel": "更新啟動器的終端機指令",
+      "copy": "複製",
+      "copied": "已複製",
+      "downloadManually": "手動下載套件"
     },
     "downloads": {
       "title": "下載",
@@ -7090,7 +7101,7 @@
       "addToQueue": "加入佇列",
       "waitingForNetwork": "等待網際網路連線",
       "close": "關閉",
-      "state": "{kind, select, repair {修復} other {安裝}}：{phase, select, resolving {正在讀取版本資訊} checking_files {正在檢查檔案} downloading {正在下載} extracting_runtime {正在準備 Java} preparing_loader {正在執行模組載入器安裝程式} finalizing {正在完成最後步驟} cancel_requested {正在取消} awaiting_approval {等待你的允許} other {處理中}}",
+      "state": "{kind, select, repair {修復} other {安裝}}：{phase, select, resolving {正在讀取版本資訊} preparing_pack {正在準備模組包} backing_up {正在備份實例} downloading_mods {正在下載模組包} unpacking_pack {正在解壓縮模組包} checking_files {正在檢查檔案} downloading {正在下載} extracting_runtime {正在準備 Java} preparing_loader {正在執行模組載入器安裝程式} finalizing {正在完成最後步驟} cancel_requested {正在取消} awaiting_approval {等待你的允許} other {處理中}}",
       "percentTail": "，{percent}%",
       "transfer": "{done} / {total}，{rate}/秒。",
       "transferNoSpeed": "{done} / {total}。",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "計量付費連線：本月已下載 {used}。",
       "quiet": "遊戲中降低下載速度",
       "faster": "加速",
-      "fasterTitle": "以全速下載，直到目前的下載項目全部完成"
+      "fasterTitle": "以全速下載，直到目前的下載項目全部完成",
+      "preparingPack": "目錄正在準備",
+      "preparingPackCount": "目錄正在準備：{kept} / {total}",
+      "retryWithoutCopy": "不建立副本並重試",
+      "content": {
+        "what": "{kind, select, mods {正在加入「{title}」} world {正在加入地圖「{title}」} update_all {正在更新 {total, plural, other {# 個檔案}}} mood_add {正在加入模組群組「{title}」} fav_install {正在安裝收藏中的 {total, plural, other {# 個項目}}} other {正在更新心情的模組}}",
+        "phase": "{phase, select, fetching {目錄正在取得檔案} downloading {正在下載} unpacking {正在解壓縮} other {正在開始}}",
+        "steps": "已完成 {done, number} / {total, number}",
+        "stepsFailed": "已完成 {done, number} / {total, number}，{failed, number} 個無法更新",
+        "done": "{kind, select, mods {已加入「{title}」。} world {已將地圖加入為世界「{world}」。} update_all {已更新 {updated, number} / {total, number}。} mood_add {已加入模組群組「{title}」。} other {心情的模組已更新。}}",
+        "favSkipped": "{count, plural, other {# 個項目無法安裝。}}",
+        "removeNamed": "將「{name}」從下載中移除",
+        "waiting": "{what}。目前的作業完成後就會開始。"
+      }
     },
     "friends": {
       "open": "好友與聊天",
@@ -7477,6 +7501,19 @@
         "save": "儲存",
         "delete": "刪除",
         "confirmDelete": "要為所有人刪除這則訊息嗎？"
+      },
+      "presence": {
+        "statusMenu": "狀態",
+        "online": "在線上",
+        "onlineHint": "好友能看到您在線上",
+        "dnd": "請勿打擾",
+        "dndHint": "關閉音效、通知和來電鈴聲",
+        "invisible": "隱身",
+        "invisibleHint": "向好友顯示為離線",
+        "onServer": "正在 {server} 遊玩",
+        "shareServer": "向好友顯示我正在玩的伺服器",
+        "shareServerHint": "好友只要按一下，就能加入您正在玩的公開伺服器。",
+        "joinServer": "加入 {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "已與好友連線",
         "channelName": "背景執行",
         "worldClosedIdle": "世界「{name}」已連續 30 分鐘無人遊玩，已儲存並關閉。",
-        "whyAwake": "好友正在這台電腦開放的世界中遊玩"
+        "whyAwake": "好友正在這台電腦開放的世界中遊玩",
+        "updateReady": "重新啟動並更新至 {version}",
+        "updateAvailable": "有可用更新：{version}"
       },
       "friends": {
         "calling": "正在打電話給您",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "不再顯示"
+    },
+    "rosetta": {
+      "title": "安裝 Rosetta 2 以啟動此版本",
+      "lead": "舊版 Minecraft 在 Mac 上使用 Intel 專用的程式庫。請安裝 Apple 的 Rosetta 2，讓這些版本能在搭載 Apple 晶片的 Mac 上執行。只需安裝一次即可。",
+      "leadVersion": "Minecraft {version} 在 Mac 上使用 Intel 專用的程式庫。請安裝 Apple 的 Rosetta 2，讓此版本能在搭載 Apple 晶片的 Mac 上執行。只需安裝一次即可。",
+      "stepOpen": "請在您的 Mac 上開啟「終端機」。",
+      "stepRun": "貼上並執行以下指令，再依照 Apple 的提示確認安裝：",
+      "stepRetry": "回到這裡並按下「重試」。Rosetta 2 只需安裝一次。",
+      "commandLabel": "安裝 Rosetta 2 的終端機指令",
+      "copy": "拷貝",
+      "copied": "已拷貝",
+      "copyFailed": "無法拷貝指令，請手動選取並拷貝。",
+      "openTerminal": "開啟終端機",
+      "tryAgain": "重試",
+      "close": "關閉",
+      "howToInstall": "如何安裝 Rosetta 2"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "這個 Minecraft 版本沒有依心情搭配的實例。請選擇其他版本。",
     "This Minecraft version needs a newer Java than the one built into the app.": "這個 Minecraft 版本需要比應用程式內建版本更新的 Java。",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "這個 Minecraft 版本的中繼資料格式不受啟動器支援。",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "這個 Minecraft 版本的原生程式庫僅適用於 Intel Mac。搭載 Apple 晶片的 Mac 可執行 1.19 或更新版本。",
     "This RTX Remix release is no longer available. Choose another version.": "這個 RTX Remix 發行版本已不再提供，請選擇其他版本。",
     "This RTX Remix version isn’t available.": "目前不提供這個 RTX Remix 版本。",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "這個帳號尚無 Minecraft: Java Edition 設定檔。請到 minecraft.net 建立後再試一次。",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "這不是一般資料夾。",
     "This is not a room.": "這不是房間。",
     "This is not a server address.": "這不是伺服器位址。",
-    "This is not a server from the catalog.": "這不是目錄中的伺服器。",
+    "This is not a server from the catalog.": "這個伺服器不在伺服器目錄中。",
     "This is not a server pack from the catalog.": "這不是目錄中的伺服器模組包。",
     "This is not a sound device.": "這不是音效裝置。",
     "This isn’t a step in joining a server.": "這不是加入伺服器的步驟。",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "這次傳送的世界使用不支援的格式。",
     "This file isn’t a Minecraft mod (.jar).": "這個檔案不是 Minecraft 模組（.jar）。",
     "Drag in just one folder, zip or .mrpack.": "一次只能拖入一個資料夾、zip 或 .mrpack 檔案。",
-    "Too many files selected.": "選取的檔案太多。"
+    "Too many files selected.": "選取的檔案太多。",
+    "Opening Terminal": "正在開啟「終端機」",
+    "Opening Terminal is only available on macOS.": "只有 macOS 能開啟「終端機」。",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "在搭載 Apple 晶片的 Mac 上執行這個 Minecraft 版本需要 Rosetta 2。請開啟「終端機」，執行 softwareupdate --install-rosetta 後再試一次。",
+    "Choose a name for the installation.": "請輸入實例名稱。",
+    "Choose an installation to update.": "請選擇要更新的實例。",
+    "Nothing is waiting to be taken out.": "這裡沒有可移除的項目。",
+    "Nothing is waiting to be tried again.": "這裡沒有可重試的項目。",
+    "Saving the pending setup": "儲存待完成的安裝作業",
+    "The data folder isn’t ready yet.": "資料資料夾尚未準備就緒。",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "模組包的檔案尚未複製完成，啟動器就重新啟動了。請重新匯入。",
+    "The update was cancelled.": "更新已取消。",
+    "There is no pending modpack update to retry.": "目前沒有可重試的模組包更新。",
+    "There is nothing to update.": "沒有需要更新的內容。",
+    "This content cannot be added.": "無法加入此內容。",
+    "This installation no longer exists.": "此實例已不存在。",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "等待下載的項目太多了。請等部分項目下載完成。",
+    "Wait until the builds in Downloads are imported.": "請等「下載」中的模組包匯入完成。"
   }
 }

@@ -642,6 +642,14 @@ fn generate_native_i18n() {
         if let Some(native) = parsed.get("ui").and_then(|ui| ui.get("native")) {
             flatten_strings(native, "", &mut flat);
         }
+        if let Some(new_answers) = parsed
+            .get("ui")
+            .and_then(|ui| ui.get("nav"))
+            .and_then(|nav| nav.get("newAnswers"))
+            .and_then(serde_json::Value::as_str)
+        {
+            flat.insert("nav.newAnswers".to_owned(), new_answers.to_owned());
+        }
         catalogs.push((tag.clone(), flat));
     }
 

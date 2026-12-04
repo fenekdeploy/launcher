@@ -502,6 +502,10 @@ pub(crate) fn our_client(app_version: &str, server: &str) -> Result<reqwest::Cli
         .https_only(server.starts_with("https://"))
         .connect_timeout(Duration::from_secs(15))
         .timeout(Duration::from_secs(30))
+        .tcp_keepalive(Duration::from_secs(30))
+        .http2_keep_alive_interval(Duration::from_secs(30))
+        .http2_keep_alive_timeout(Duration::from_secs(15))
+        .pool_idle_timeout(Duration::from_secs(45))
         .user_agent(format!("Launcher/{app_version}"))
         .build()
         .map_err(|_| "The HTTPS client could not be created.".to_owned())
@@ -537,8 +541,13 @@ pub(crate) async fn body_within(
 
 /// After the launcher account left this device (signed out, or deleted on
 /// the server): sync's state and the cloud sign-in belong to it and are
-/// forgotten, friends hear it is gone, picked skin files are dropped.
+/// forgotten, friends hear it is gone, picked skin files are dropped, its reviews
+/// leave the list.
 pub async fn account_left<R: Runtime>(app: &AppHandle<R>) {
+    if let Some(reviews) = app.try_state::<Arc<crate::reviews::Reviews>>() {
+        let reviews = Arc::clone(&reviews);
+        let _ = reviews.forget_account(&app.state::<AppState>()).await;
+    }
     if let Some(sync) = app.try_state::<Arc<crate::account_sync::service::AccountSync>>() {
         let sync = Arc::clone(&sync);
         sync.forget_here(app).await;
@@ -1702,6 +1711,26 @@ impl LauncherAccount {
         } else {
             Err(Answer { status, body }.problem())
         }
+    }
+
+    /// Everything the advertisers' cabinet keeps about the signed-in account,
+    /// proxied through oauth's `/v1/me/cabinet-export`.
+    pub async fn export_cabinet(&self, state: &AppState) -> Option<serde_json::Value> {
+        let token = self.access_token(state).await.ok()?;
+        let response = self
+            .http
+            .get(format!("{}/v1/me/cabinet-export", base()))
+            .bearer_auth(token.expose())
+            .header(reqwest::header::ACCEPT, "application/json")
+            .send()
+            .await
+            .ok()?;
+        if response.status().as_u16() != 200 {
+            return None;
+        }
+        let bytes = body_within(response, MAX_EXPORT_BYTES).await.ok()?;
+        let body: serde_json::Value = serde_json::from_slice(&bytes).ok()?;
+        body.is_object().then_some(body)
     }
 
     /// Signs out here: ends the session on the server (when it answers) and

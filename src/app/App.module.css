@@ -399,6 +399,28 @@
   display: block;
 }
 
+.menuItemWithBadge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.menuBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding-inline: 0.35rem;
+  border-radius: 999px;
+  background: var(--color-mint);
+  color: var(--color-on-accent, #0b1410);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  line-height: 1;
+}
+
 .menuHint {
   display: block;
   margin-block-start: 0.125rem;

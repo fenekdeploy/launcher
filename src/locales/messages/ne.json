@@ -2185,7 +2185,11 @@
         "preparing_loader": "मोड लोडरको इन्स्टलर चल्दैछ",
         "finalizing": "सकिँदैछ",
         "cancel_requested": "रद्द हुँदैछ",
-        "awaiting_approval": "तपाईंको अनुमति चाहिन्छ"
+        "awaiting_approval": "तपाईंको अनुमति चाहिन्छ",
+        "preparing_pack": "मोडप्याक तयार हुँदैछ",
+        "backing_up": "इन्स्टलेसनको ब्याकअप बन्दैछ",
+        "downloading_mods": "मोडप्याक डाउनलोड हुँदैछ",
+        "unpacking_pack": "मोडप्याकका फाइल निकालिँदैछन्"
       },
       "progressLabel": "डाउनलोडको प्रगति",
       "bytes": "{total} मध्ये {done}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "यस फोनमा भएका गेम लाइब्रेरीका इजाजतपत्रहरू",
       "gameVersions": "संस्करण र स्रोत कोड",
       "versionLine": "संस्करण {version}, {profile, select, debug {डिबग बिल्ड} other {रिलिज बिल्ड}}",
-      "discord": "हाम्रो Discord"
+      "discord": "हाम्रो Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "तपाईं खेल इन्स्टल गर्न, मर्मत गर्न र चलाउन सक्नुहुन्छ। Microsoft खाता छैन भने, लन्चर खातामा साइन इन गरेको भए पनि Minecraft को डेमो संस्करण चल्छ।"
@@ -4668,8 +4673,6 @@
         "next": "अर्को",
         "cancel": "रद्द",
         "planning": "यसलाई के चाहिन्छ भनेर जाँच गर्दै…",
-        "done": "{count, plural, one {# फाइल ठाउँमा छ। अर्को पटक खेल सुरु गर्दा यसले काम गर्नेछ।} other {# फाइलहरू ठाउँमा छन्। अर्को पटक खेल सुरु गर्दा यिनले काम गर्नेछन्।}}",
-        "close": "बन्द गर्नुहोस्",
         "misfit": {
           "no_loader": "यो इन्स्टलेसनमा मोड लोडर छैन।",
           "wrong_loader": "यो संस्करण अर्को मोड लोडरका लागि बनाइएको हो।",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "केही फाइलहरू पहिले तिनको स्रोतबाट डाउनलोड गरिनेछन्। यसमा केही मिनेट लाग्न सक्छ।",
         "nothingToDo": "सबै कुरा पहिल्यै ठाउँमा छन्।",
         "fetching": "क्याटलगले स्रोतबाट {count, plural, one {# फाइल} other {# फाइलहरू}} डाउनलोड गर्दै छ…",
-        "downloading": "डाउनलोड हुँदै: {total} मध्ये {files} फाइल",
-        "starting": "सुरु गर्दै…",
-        "progress": "डाउनलोड प्रगति",
-        "stop": "रोक्नुहोस्",
         "install": "इन्स्टल गर्नुहोस्",
         "turnOn": "यससँगै सक्रिय हुने: {names}",
         "held": "{title}: क्याटलगले यो फाइलमा हानिकारक कोड छ कि भनेर जाँच गर्दै छ, त्यसैले अहिले यसलाई इन्स्टल गर्न सकिँदैन।",
@@ -4736,10 +4735,6 @@
         "title": "{name} मा {title} नक्सा थप्नुहोस्",
         "becomes": "यो नयाँ वर्ल्ड “{world}” ({size}) का रूपमा थपिनेछ। तपाईंका अरू वर्ल्डहरू जस्ताको तस्तै रहनेछन्।",
         "fetchingHint": "क्याटलगले पहिले नक्सा यसको स्रोतबाट डाउनलोड गर्नुपर्छ। यसमा केही मिनेट लाग्न सक्छ।",
-        "fetching": "क्याटलगले नक्सा यसको स्रोतबाट डाउनलोड गर्दै छ…",
-        "downloading": "नक्सा डाउनलोड हुँदै छ…",
-        "unpacking": "वर्ल्ड थपिँदै छ…",
-        "done": "नक्सा अब “{world}” वर्ल्ड बनेको छ। यसलाई एकल खेलाडीमा भेट्नुहुनेछ।",
         "install": "नक्सा थप्नुहोस्"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{total} मध्ये {on}",
           "done": "सकियो"
         },
-        "pinnedKept": "{count, plural, one {पिन गरिएको # फाइल फेरिएन।} other {पिन गरिएका # फाइलहरू फेरिएनन्।}}"
+        "pinnedKept": "{count, plural, one {पिन गरिएको # फाइल फेरिएन।} other {पिन गरिएका # फाइलहरू फेरिएनन्।}}",
+        "queueInBackground": "पृष्ठभूमिमा इन्स्टल गर्नुहोस्"
       },
       "requests": {
         "hint": "तपाईंले क्याटलगमा के थप्न अनुरोध गर्नुभयो र हरेक अनुरोध कहाँसम्म पुग्यो।",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "यो स्रोतबाट इन्स्टल गर्न दिने",
         "allowBody": "Android ले यो अनुमति एक पटक मात्र माग्छ। स्विच अन गरेर फर्कनुहोस्। अपडेट आफैँ अघि बढ्नेछ।",
         "openSettings": "सेटिङ खोल्ने"
-      }
+      },
+      "installingNow": "अपडेट इन्स्टल हुँदै छ…",
+      "readyBarTitle": "लन्चर {version} इन्स्टल गर्न तयार छ",
+      "readyBarMandatory": "अनिवार्य अपडेट {version}",
+      "readyBarDetails": "विवरण",
+      "readyBarLater": "पछि",
+      "misplacedNotice": "लन्चर आफैँ अपडेट हुन सक्ने बनाउन यसलाई Applications फोल्डरमा सार्नुहोस्।",
+      "moveToApplications": "Applications मा सार्ने",
+      "noticeApt": "यो प्रति हाम्रो APT रिपोजिटरी भएको .deb प्याकेजबाट इन्स्टल गरिएको हो। टर्मिनलमा यसरी अपडेट गर्नुहोस्:",
+      "noticeDnf": "यो प्रति हाम्रो DNF रिपोजिटरी भएको .rpm प्याकेजबाट इन्स्टल गरिएको हो। टर्मिनलमा यसरी अपडेट गर्नुहोस्:",
+      "noticeFlatpak": "यो प्रति Flatpak मार्फत इन्स्टल गरिएको हो। आफ्नो एप स्टोरबाट वा टर्मिनलमा यसरी अपडेट गर्नुहोस्:",
+      "noticeExternal": "यो प्रति तपाईंको सिस्टमको प्याकेज म्यानेजरले अपडेट गर्छ। त्यहीँबाट लन्चरलाई संस्करण {version} मा अपडेट गर्नुहोस्।",
+      "commandLabel": "लन्चर अपडेट गर्ने टर्मिनल कमान्ड",
+      "copy": "कपी",
+      "copied": "कपी भयो",
+      "downloadManually": "प्याकेज आफैँ डाउनलोड गर्ने"
     },
     "downloads": {
       "title": "डाउनलोडहरू",
@@ -7090,7 +7101,7 @@
       "addToQueue": "पालोमा राख्नुहोस्",
       "waitingForNetwork": "इन्टरनेट जडान पर्खँदै",
       "close": "बन्द गर्नुहोस्",
-      "state": "{kind, select, repair {मर्मत} other {इन्स्टल}}: {phase, select, resolving {भर्सनको विवरण पढ्दै} checking_files {फाइलहरू जाँच्दै} downloading {डाउनलोड गर्दै} extracting_runtime {Java तयार गर्दै} preparing_loader {मोड लोडरको इन्स्टलर चलाउँदै} finalizing {पूरा गर्दै} cancel_requested {रद्द गर्दै} awaiting_approval {तपाईंको अनुमति पर्खँदै} other {काम हुँदै छ}}",
+      "state": "{kind, select, repair {मर्मत} other {इन्स्टल}}: {phase, select, resolving {भर्सनको विवरण पढ्दै} preparing_pack {मोडप्याक तयार गर्दै} backing_up {इन्स्टलेसनको ब्याकअप बनाउँदै} downloading_mods {मोडप्याक डाउनलोड गर्दै} unpacking_pack {मोडप्याकका फाइलहरू निकाल्दै} checking_files {फाइलहरू जाँच्दै} downloading {डाउनलोड गर्दै} extracting_runtime {Java तयार गर्दै} preparing_loader {मोड लोडरको इन्स्टलर चलाउँदै} finalizing {पूरा गर्दै} cancel_requested {रद्द गर्दै} awaiting_approval {तपाईंको अनुमति पर्खँदै} other {काम हुँदै छ}}",
       "percentTail": ", {percent}%",
       "transfer": "{total} मध्ये {done}, {rate}/सेकेन्ड।",
       "transferNoSpeed": "{total} मध्ये {done}।",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "सीमित डाटा जडान: यो महिना {used} डाउनलोड भयो।",
       "quiet": "खेल्दा सुस्त",
       "faster": "अझ छिटो",
-      "fasterTitle": "अहिलेका डाउनलोडहरू नसकिएसम्म पूरा गतिमा डाउनलोड गर्नुहोस्"
+      "fasterTitle": "अहिलेका डाउनलोडहरू नसकिएसम्म पूरा गतिमा डाउनलोड गर्नुहोस्",
+      "preparingPack": "क्याटलगमा तयार हुँदै",
+      "preparingPackCount": "क्याटलगमा तयार हुँदै: {total} मध्ये {kept}",
+      "retryWithoutCopy": "प्रतिलिपिबिना फेरि प्रयास गर्नुहोस्",
+      "content": {
+        "what": "{kind, select, mods {“{title}” थप्दै} world {“{title}” नक्सा थप्दै} update_all {{total, plural, one {# फाइल} other {# फाइल}} अपडेट गर्दै} mood_add {“{title}” मोड समूह थप्दै} fav_install {मनपर्नेबाट {total, plural, one {# प्रोजेक्ट} other {# प्रोजेक्ट}} इन्स्टल गर्दै} other {मुडका मोडहरू अपडेट गर्दै}}",
+        "phase": "{phase, select, fetching {क्याटलगले फाइलहरू ल्याउँदै छ} downloading {डाउनलोड हुँदै छ} unpacking {फाइलहरू निकाल्दै छ} other {सुरु हुँदै छ}}",
+        "steps": "{total, number} मध्ये {done, number} पूरा",
+        "stepsFailed": "{total, number} मध्ये {done, number} पूरा, {failed, number} अपडेट हुन सकेनन्",
+        "done": "{kind, select, mods {“{title}” थपियो।} world {नक्सा “{world}” वर्ल्डका रूपमा थपियो।} update_all {{total, number} मध्ये {updated, number} अपडेट भए।} mood_add {“{title}” मोड समूह थपियो।} other {मुडका मोडहरू अपडेट भए।}}",
+        "favSkipped": "{count, plural, one {# प्रोजेक्ट इन्स्टल हुन सकेन।} other {# प्रोजेक्ट इन्स्टल हुन सकेनन्।}}",
+        "removeNamed": "“{name}” लाई डाउनलोडहरूबाट हटाउनुहोस्",
+        "waiting": "{what}। अहिलेको काम सकिएपछि सुरु हुन्छ।"
+      }
     },
     "friends": {
       "open": "साथी र च्याट",
@@ -7477,6 +7501,19 @@
         "save": "सेभ गर",
         "delete": "मेटाऊ",
         "confirmDelete": "यो सन्देश सबैका लागि मेटाउने?"
+      },
+      "presence": {
+        "statusMenu": "स्थिति",
+        "online": "अनलाइन",
+        "onlineHint": "साथीहरूले तपाईं अनलाइन भएको देख्छन्",
+        "dnd": "बाधा नदिनुहोस्",
+        "dndHint": "आवाज, सूचनाहरू र कलको घण्टी बन्द",
+        "invisible": "अदृश्य",
+        "invisibleHint": "साथीहरूले तपाईंलाई अफलाइन देख्छन्",
+        "onServer": "{server} सर्भरमा",
+        "shareServer": "म खेलिरहेको सर्भर साथीहरूलाई देखाउने",
+        "shareServerHint": "साथीहरू एक क्लिकमै तपाईं खेलिरहेको सार्वजनिक सर्भरमा जोडिन सक्छन्।",
+        "joinServer": "{server} मा जोडिनुहोस्"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "साथीहरूसँग जोडिएको छ",
         "channelName": "पृष्ठभूमिमा चलिरहेको",
         "worldClosedIdle": "«{name}» वर्ल्ड बन्द गरियो: ३० मिनेटसम्म त्यहाँ कोही थिएन। वर्ल्ड सेभ गरिएको छ।",
-        "whyAwake": "साथीहरू यस कम्प्युटरमा खोलिएको वर्ल्डमा खेल्दै छन्"
+        "whyAwake": "साथीहरू यस कम्प्युटरमा खोलिएको वर्ल्डमा खेल्दै छन्",
+        "updateReady": "{version} मा अपडेट गर्न फेरि सुरु गर्नुहोस्",
+        "updateAvailable": "{version} अपडेट उपलब्ध छ"
       },
       "friends": {
         "calling": "तपाईंलाई कल गर्दै छन्",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "फेरि नदेखाउने"
+    },
+    "rosetta": {
+      "title": "खेल्न Rosetta 2 इन्स्टल गर्नुहोस्",
+      "lead": "Mac मा Minecraft का पुराना संस्करणहरूले Intel का लाइब्रेरीहरू प्रयोग गर्छन्। तिनलाई Apple silicon मा चलाउन Apple को Rosetta 2 एक पटक इन्स्टल गर्नुहोस्।",
+      "leadVersion": "Mac मा Minecraft {version} ले Intel का लाइब्रेरीहरू प्रयोग गर्छ। यसलाई Apple silicon मा चलाउन Apple को Rosetta 2 एक पटक इन्स्टल गर्नुहोस्।",
+      "stepOpen": "आफ्नो Mac मा Terminal खोल्नुहोस्।",
+      "stepRun": "यो कमान्ड पेस्ट गरेर चलाउनुहोस्, त्यसपछि Apple ले अनुमति माग्दा इन्स्टल गर्न सहमति दिनुहोस्:",
+      "stepRetry": "यहाँ फर्केर ‘फेरि प्रयास’ थिच्नुहोस्। Rosetta 2 एक पटक मात्र इन्स्टल गरे पुग्छ।",
+      "commandLabel": "Rosetta 2 इन्स्टल गर्ने Terminal कमान्ड",
+      "copy": "कपी",
+      "copied": "कपी भयो",
+      "copyFailed": "कमान्ड कपी हुन सकेन — आफैँ छानेर कपी गर्नुहोस्।",
+      "openTerminal": "Terminal खोल्नुहोस्",
+      "tryAgain": "फेरि प्रयास",
+      "close": "बन्द गर्नुहोस्",
+      "howToInstall": "Rosetta 2 कसरी इन्स्टल गर्ने"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Minecraft को यो संस्करणका लागि मुडअनुसारका इन्स्टलेसनहरू छैनन्। अर्को संस्करण छान्नुहोस्।",
     "This Minecraft version needs a newer Java than the one built into the app.": "Minecraft को यो संस्करणलाई एपमा भएको भन्दा नयाँ Java चाहिन्छ।",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Minecraft को यो संस्करणको मेटाडेटा लन्चरले समर्थन नगर्ने ढाँचामा छ।",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Minecraft को यो संस्करणका नेटिभ लाइब्रेरीहरू Intel भएका Mac का लागि मात्र छन्। Apple silicon मा 1.19 र त्यसपछिका संस्करणहरू चल्छन्।",
     "This RTX Remix release is no longer available. Choose another version.": "RTX Remix को यो रिलिज अब उपलब्ध छैन: अर्को संस्करण छान्नुहोस्।",
     "This RTX Remix version isn’t available.": "RTX Remix को यो संस्करण उपलब्ध छैन।",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "यो खातामा अझै Minecraft: Java Edition प्रोफाइल छैन। minecraft.net मा बनाएर फेरि प्रयास गर्नुहोस्।",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "यो सामान्य फोल्डर होइन।",
     "This is not a room.": "यो कोठा होइन।",
     "This is not a server address.": "यो सर्भरको ठेगाना होइन।",
-    "This is not a server from the catalog.": "यो सर्भर सूचीमा भएको सर्भर होइन।",
+    "This is not a server from the catalog.": "यो सर्भर सर्भर सूचीमा छैन।",
     "This is not a server pack from the catalog.": "यो क्याटलगको सर्भर मोडप्याक होइन।",
     "This is not a sound device.": "यो ध्वनि उपकरण होइन।",
     "This isn’t a step in joining a server.": "यो सर्भरमा जोडिने चरण होइन।",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "यो वर्ल्ड स्थानान्तरणमा प्रयोग भएको ढाँचालाई समर्थन गरिँदैन।",
     "This file isn’t a Minecraft mod (.jar).": "यो फाइल Minecraft मोड (.jar) होइन।",
     "Drag in just one folder, zip or .mrpack.": "एउटा मात्र फोल्डर, zip वा .mrpack तानेर ल्याउनुहोस्।",
-    "Too many files selected.": "धेरै फाइलहरू छानिएका छन्।"
+    "Too many files selected.": "धेरै फाइलहरू छानिएका छन्।",
+    "Opening Terminal": "टर्मिनल खोल्दै",
+    "Opening Terminal is only available on macOS.": "टर्मिनल macOS मा मात्र खोल्न सकिन्छ।",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Apple silicon मा Minecraft को यो संस्करण चलाउन Rosetta 2 चाहिन्छ। Terminal खोलेर यो कमान्ड चलाउनुहोस्: softwareupdate --install-rosetta अनि फेरि प्रयास गर्नुहोस्।",
+    "Choose a name for the installation.": "इन्स्टलेसनको नाम लेख्नुहोस्।",
+    "Choose an installation to update.": "अपडेट गर्ने इन्स्टलेसन छान्नुहोस्।",
+    "Nothing is waiting to be taken out.": "यहाँ हटाउनुपर्ने केही छैन।",
+    "Nothing is waiting to be tried again.": "यहाँ फेरि प्रयास गर्नुपर्ने केही छैन।",
+    "Saving the pending setup": "पछि गर्ने गरी राखिएको सेटअप सेभ गर्दै",
+    "The data folder isn’t ready yet.": "डाटा फोल्डर अझै तयार भएको छैन।",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "यस मोडप्याकका फाइलहरू प्रतिलिपि गरिसक्नुअघि नै लन्चर फेरि सुरु भयो। यसलाई फेरि आयात गर्नुहोस्।",
+    "The update was cancelled.": "अपडेट रद्द गरियो।",
+    "There is no pending modpack update to retry.": "फेरि प्रयास गर्न बाँकी रहेको मोडप्याक अपडेट छैन।",
+    "There is nothing to update.": "अपडेट गर्न केही छैन।",
+    "This content cannot be added.": "यो सामग्री थप्न सकिँदैन।",
+    "This installation no longer exists.": "यो इन्स्टलेसन अब छैन।",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "डाउनलोडमा धेरै काम बाँकी छन्। केही सकिउन्जेल पर्खनुहोस्।",
+    "Wait until the builds in Downloads are imported.": "«डाउनलोडहरू» का मोडप्याकहरू आयात नभएसम्म पर्खनुहोस्।"
   }
 }

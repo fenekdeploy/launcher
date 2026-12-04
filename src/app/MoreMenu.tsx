@@ -21,6 +21,8 @@ export type MenuItem =
       /** It removes or ends something: drawn in the danger color. */
       danger?: boolean;
       current?: boolean;
+      /** Unread count badge drawn at the inline end of the item (e.g. review replies). */
+      badge?: number;
       onSelect: () => void;
     }
   | { kind: 'separator'; key: string };
@@ -358,7 +360,11 @@ export function MoreMenu({
                 type="button"
                 role="menuitem"
                 tabIndex={-1}
-                className={[styles.menuItem, entry.danger === true && styles.menuDanger]
+                className={[
+                  styles.menuItem,
+                  entry.danger === true && styles.menuDanger,
+                  entry.badge !== undefined && entry.badge > 0 && styles.menuItemWithBadge,
+                ]
                   .filter(Boolean)
                   .join(' ')}
                 aria-current={entry.current === true ? 'page' : undefined}
@@ -370,12 +376,17 @@ export function MoreMenu({
                 }}
               >
                 {entry.hint === undefined ? (
-                  entry.label
+                  <span>{entry.label}</span>
                 ) : (
-                  <>
+                  <span>
                     <span className={styles.menuLabel}>{entry.label}</span>
                     <span className={styles.menuHint}>{entry.hint}</span>
-                  </>
+                  </span>
+                )}
+                {entry.badge !== undefined && entry.badge > 0 && (
+                  <span className={styles.menuBadge} aria-hidden="true">
+                    {entry.badge > 99 ? '99+' : entry.badge}
+                  </span>
                 )}
               </button>
             );

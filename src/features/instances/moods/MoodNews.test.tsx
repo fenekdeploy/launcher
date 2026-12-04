@@ -3,6 +3,7 @@ import { mockIPC } from '@tauri-apps/api/mocks';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ModsMoodBlock, ModsMoodNews, ModsMoodReport } from '../../../lib/contracts';
 import { isolate, strings } from '../../../lib/strings';
+import { contentQueue } from '../../../test/contentQueue';
 import { instanceFixture } from '../../../test/fixtures';
 import { MoodNews } from './MoodNews';
 
@@ -26,11 +27,13 @@ const instance = instanceFixture({ id: '11111111-2222-4333-8444-555555555555' })
 
 type Answer = ModsMoodNews | Error | (() => ModsMoodNews | Error);
 
-function setup(
-  news: Answer,
-  more: { add?: ModsMoodReport | Error; update?: ModsMoodReport; held?: boolean } = {},
-) {
+function setup(news: Answer, more: { update?: ModsMoodReport; held?: boolean } = {}) {
   const calls: { cmd: string; args: Record<string, unknown> }[] = [];
+  // The queue runs the update and counts what did not go in.
+  const queue = contentQueue(() => ({
+    failed: (more.update ?? { added: 2, skipped: [] }).skipped.filter((s) => s.reason !== 'there')
+      .length,
+  }));
   mockIPC((cmd, args) => {
     calls.push({ cmd, args: args as Record<string, unknown> });
     switch (cmd) {
@@ -39,11 +42,10 @@ function setup(
         if (found instanceof Error) throw found;
         return found;
       }
-      case 'mods_mood_add':
-        if (more.add instanceof Error) throw more.add;
-        return more.add ?? { added: 3, skipped: [] };
-      case 'mods_mood_update':
-        return more.update ?? { added: 2, skipped: [] };
+      case 'mods_enqueue_content':
+        return queue.answers.mods_enqueue_content(args as Record<string, unknown>);
+      case 'get_app_snapshot':
+        return queue.answers.get_app_snapshot();
       default:
         return null;
     }
@@ -78,12 +80,13 @@ describe('MoodNews', () => {
     added = true;
     fireEvent.click(screen.getByRole('button', { name: t.add }));
     await screen.findByText(t.added({ name: isolate('Block loot') }));
-    const add = named('mods_mood_add', calls)[0]?.args.request as {
-      requestId: string;
-      payload: unknown;
-    };
-    expect(add.payload).toEqual({ instanceId: instance.id, block: 'loot', withoutCopy: false });
-    expect(add.requestId).toMatch(/^[0-9a-f-]{36}$/);
+    // The block goes in through the queue in "Downloads".
+    const add = named('mods_enqueue_content', calls)[0]?.args.request as { payload: unknown };
+    expect(add.payload).toEqual({
+      instanceId: instance.id,
+      title: 'Block loot',
+      work: { kind: 'mood_add', block: 'loot' },
+    });
     expect(onChanged).toHaveBeenCalledTimes(1);
     // Asked again: nothing more is offered.
     await waitFor(() => {
@@ -108,7 +111,7 @@ describe('MoodNews', () => {
     });
     const declined = named('mods_mood_decline', calls)[0]?.args.request as { payload: unknown };
     expect(declined.payload).toEqual({ instanceId: instance.id, block: 'loot' });
-    expect(named('mods_mood_add', calls)).toHaveLength(0);
+    expect(named('mods_enqueue_content', calls)).toHaveLength(0);
     expect(onChanged).not.toHaveBeenCalled();
   });
 
@@ -121,17 +124,27 @@ describe('MoodNews', () => {
     expect(screen.getByText(t.updateHint({ count: 4 }))).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.updateRun }));
     await screen.findByText(`${t.updated} ${strings.instances.moods.skipped({ count: 1 })}`);
-    const update = named('mods_mood_update', calls)[0]?.args.request as { payload: unknown };
-    expect(update.payload).toEqual({ instanceId: instance.id, withoutCopy: false });
+    const update = named('mods_enqueue_content', calls)[0]?.args.request as { payload: unknown };
+    expect(update.payload).toEqual({
+      instanceId: instance.id,
+      title: expect.any(String) as string,
+      work: { kind: 'mood_update' },
+    });
     expect(onChanged).toHaveBeenCalledTimes(1);
   });
 
   it('shows the core’s refusal of a block', async () => {
-    const refusal = { code: 'INVALID_INPUT', message: 'This block cannot be added.' };
-    mockIPC((cmd) => {
+    const refusal = { code: 'INVALID_INPUT' as const, message: 'This block cannot be added.' };
+    // The queue ends the job with the core's refusal.
+    const queue = contentQueue(() => ({
+      state: 'failed',
+      error: { ...refusal, retryable: false, diagnosticId: 'd' },
+    }));
+    mockIPC((cmd, args) => {
       if (cmd === 'mods_mood_news') return { addon: block('loot'), updates: 0 };
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- mirrors the IPC error envelope
-      if (cmd === 'mods_mood_add') throw refusal;
+      if (cmd === 'mods_enqueue_content')
+        return queue.answers.mods_enqueue_content(args as Record<string, unknown>);
+      if (cmd === 'get_app_snapshot') return queue.answers.get_app_snapshot();
       return null;
     });
     render(<MoodNews instance={instance} revision={0} held={false} onChanged={vi.fn()} />);
@@ -148,8 +161,7 @@ describe('MoodNews', () => {
     fireEvent.click(screen.getByRole('button', { name: t.add }));
     fireEvent.click(screen.getByRole('button', { name: t.updateRun }));
     fireEvent.click(screen.getByRole('button', { name: t.decline }));
-    expect(named('mods_mood_add', calls)).toHaveLength(0);
-    expect(named('mods_mood_update', calls)).toHaveLength(0);
+    expect(named('mods_enqueue_content', calls)).toHaveLength(0);
     expect(named('mods_mood_decline', calls)).toHaveLength(0);
   });
 

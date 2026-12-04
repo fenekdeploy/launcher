@@ -380,6 +380,32 @@ mod tests {
     }
 
     #[test]
+    fn initial_os_language_applies_only_on_clean_start_and_yields_to_installer() {
+        let dir = temp();
+        let state = state_in(&dir);
+        assert!(state.settings_is_new(), "no settings.json on first launch");
+        state.apply_initial_language(Language::parse("ru").unwrap());
+        assert_eq!(state.settings().language.as_str(), "ru");
+        assert!(
+            !dir.join("settings.json").exists(),
+            "in-memory preselection does not write settings.json on its own"
+        );
+        // Explicit installer choice still overrides the OS language.
+        let choices = parse(br#"{"schemaVersion":1,"language":"ar"}"#).unwrap();
+        apply(&state, &choices);
+        assert_eq!(state.settings().language.as_str(), "ar");
+        drop(state);
+
+        // On subsequent starts, settings.json exists so OS language must not override it.
+        let again = state_in(&dir);
+        assert!(!again.settings_is_new());
+        again.apply_initial_language(Language::parse("de").unwrap());
+        assert_eq!(again.settings().language.as_str(), "ar");
+        drop(again);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn statistics_turned_off_by_the_player_stay_off() {
         let dir = temp();
         let state = state_in(&dir);

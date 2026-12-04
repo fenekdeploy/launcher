@@ -2185,7 +2185,11 @@
         "preparing_loader": "موڈ لوڈر کا انسٹالر چل رہا ہے",
         "finalizing": "مکمل ہو رہا ہے",
         "cancel_requested": "منسوخ ہو رہا ہے",
-        "awaiting_approval": "آپ کی اجازت کا انتظار ہے"
+        "awaiting_approval": "آپ کی اجازت کا انتظار ہے",
+        "preparing_pack": "موڈ پیک تیار ہو رہا ہے",
+        "backing_up": "انسٹالیشن کا بیک اپ بن رہا ہے",
+        "downloading_mods": "موڈ پیک ڈاؤن لوڈ ہو رہا ہے",
+        "unpacking_pack": "موڈ پیک کی فائلیں نکالی جا رہی ہیں"
       },
       "progressLabel": "ڈاؤن لوڈ کی پیش رفت",
       "bytes": "{total} میں سے {done}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "اس فون پر گیم لائبریریوں کے لائسنس",
       "gameVersions": "ورژن اور سورس کوڈ",
       "versionLine": "ورژن {version}، {profile, select, debug {ڈیبگ بلڈ} other {ریلیز بلڈ}}",
-      "discord": "ہمارا Discord"
+      "discord": "ہمارا Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "آپ گیم انسٹال، ٹھیک اور شروع کر سکتے ہیں۔ Microsoft اکاؤنٹ کے بغیر گیم Minecraft کے ڈیمو ورژن کے طور پر چلتی ہے، چاہے آپ لانچر اکاؤنٹ میں لاگ اِن ہوں۔"
@@ -4668,8 +4673,6 @@
         "next": "اگلا",
         "cancel": "منسوخ",
         "planning": "ضروری چیزیں چیک کی جا رہی ہیں…",
-        "done": "{count, plural, one {# فائل اپنی جگہ پر ہے۔ یہ اگلی بار گیم شروع کرنے پر کام کرے گی۔} other {# فائلیں اپنی جگہ پر ہیں۔ یہ اگلی بار گیم شروع کرنے پر کام کریں گی۔}}",
-        "close": "بند کریں",
         "misfit": {
           "no_loader": "اس انسٹالیشن میں کوئی موڈ لوڈر نہیں ہے۔",
           "wrong_loader": "یہ ورژن کسی اور موڈ لوڈر کے لیے بنایا گیا ہے۔",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "کچھ فائلیں پہلے ان کے ذریعے سے ڈاؤن لوڈ کی جائیں گی۔ اس میں چند منٹ لگ سکتے ہیں۔",
         "nothingToDo": "سب کچھ پہلے سے اپنی جگہ پر ہے۔",
         "fetching": "کیٹلاگ ذریعے سے {count, plural, one {# فائل} other {# فائلیں}} ڈاؤن لوڈ کر رہا ہے…",
-        "downloading": "ڈاؤن لوڈ: {total} میں سے {files} فائلیں",
-        "starting": "شروع ہو رہا ہے…",
-        "progress": "ڈاؤن لوڈ کی پیش رفت",
-        "stop": "روکیں",
         "install": "انسٹال کریں",
         "turnOn": "اس کے ساتھ یہ بھی فعال ہوں گے: {names}",
         "held": "{title}: کیٹلاگ اس فائل میں نقصان دہ کوڈ کی جانچ کر رہا ہے، اس لیے اسے ابھی انسٹال نہیں کیا جا سکتا۔",
@@ -4736,10 +4735,6 @@
         "title": "{name} میں نقشہ {title} شامل کریں",
         "becomes": "یہ ”{world}“ ({size}) نام کی نئی ورلڈ کے طور پر شامل ہوگا۔ آپ کی موجودہ ورلڈز جیسی ہیں ویسی ہی رہیں گی۔",
         "fetchingHint": "کیٹلاگ پہلے نقشے کو اس کے اصل ذریعے سے ڈاؤن لوڈ کرے گا۔ اس میں چند منٹ لگ سکتے ہیں۔",
-        "fetching": "کیٹلاگ نقشے کو اس کے اصل ذریعے سے ڈاؤن لوڈ کر رہا ہے…",
-        "downloading": "نقشہ ڈاؤن لوڈ ہو رہا ہے…",
-        "unpacking": "ورلڈ شامل ہو رہی ہے…",
-        "done": "نقشہ اب ”{world}“ نام کی ورلڈ بن گیا ہے۔ یہ آپ کو ”سنگل پلیئر“ میں ملے گی۔",
         "install": "نقشہ شامل کریں"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{total} میں سے {on}",
           "done": "ہو گیا"
         },
-        "pinnedKept": "{count, plural, one {# پن کی ہوئی فائل نہیں بدلی گئی۔} other {# پن کی ہوئی فائلیں نہیں بدلی گئیں۔}}"
+        "pinnedKept": "{count, plural, one {# پن کی ہوئی فائل نہیں بدلی گئی۔} other {# پن کی ہوئی فائلیں نہیں بدلی گئیں۔}}",
+        "queueInBackground": "پس منظر میں انسٹال کریں"
       },
       "requests": {
         "hint": "آپ نے کیٹلاگ میں کیا شامل کرنے کو کہا اور ہر درخواست کہاں تک پہنچی ہے۔",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "اس ذریعے سے اجازت دیں",
         "allowBody": "Android یہ اجازت صرف ایک بار مانگتا ہے۔ سوئچ آن کر کے واپس آئیں۔ اپ ڈیٹ خود ہی آگے جاری ہو جائے گی۔",
         "openSettings": "ترتیبات کھولیں"
-      }
+      },
+      "installingNow": "اپ ڈیٹ انسٹال ہو رہی ہے…",
+      "readyBarTitle": "لانچر {version} انسٹال ہونے کے لیے تیار ہے",
+      "readyBarMandatory": "ضروری اپ ڈیٹ {version}",
+      "readyBarDetails": "تفصیل",
+      "readyBarLater": "بعد میں",
+      "misplacedNotice": "لانچر کو Applications فولڈر میں منتقل کریں تاکہ یہ خود اپ ڈیٹ ہو سکے۔",
+      "moveToApplications": "Applications میں منتقل کریں",
+      "noticeApt": "یہ کاپی ہماری APT ریپوزٹری والے .deb پیکیج سے انسٹال ہوئی ہے۔ اسے ٹرمینل میں اپ ڈیٹ کریں:",
+      "noticeDnf": "یہ کاپی ہماری DNF ریپوزٹری والے .rpm پیکیج سے انسٹال ہوئی ہے۔ اسے ٹرمینل میں اپ ڈیٹ کریں:",
+      "noticeFlatpak": "یہ کاپی Flatpak کے ذریعے انسٹال ہوئی ہے۔ اسے اپنے ایپ اسٹور یا ٹرمینل میں اپ ڈیٹ کریں:",
+      "noticeExternal": "یہ کاپی آپ کے سسٹم کے پیکیج مینیجر سے اپ ڈیٹ ہوتی ہے۔ وہیں سے لانچر کو ورژن {version} پر اپ ڈیٹ کریں۔",
+      "commandLabel": "لانچر اپ ڈیٹ کرنے کی ٹرمینل کمانڈ",
+      "copy": "کاپی کریں",
+      "copied": "کاپی ہو گیا",
+      "downloadManually": "پیکیج خود ڈاؤن لوڈ کریں"
     },
     "downloads": {
       "title": "ڈاؤن لوڈز",
@@ -7090,7 +7101,7 @@
       "addToQueue": "قطار میں ڈالیں",
       "waitingForNetwork": "انٹرنیٹ کنکشن کا انتظار ہے",
       "close": "بند کریں",
-      "state": "{kind, select, repair {مرمت} other {انسٹالیشن}}: {phase, select, resolving {ورژن کی تفصیلات پڑھی جا رہی ہیں} checking_files {فائلیں چیک ہو رہی ہیں} downloading {ڈاؤن لوڈ ہو رہا ہے} extracting_runtime {Java تیار ہو رہا ہے} preparing_loader {موڈ لوڈر کا انسٹالر چل رہا ہے} finalizing {کام مکمل ہو رہا ہے} cancel_requested {منسوخ ہو رہا ہے} awaiting_approval {آپ کی اجازت کا انتظار ہے} other {کام جاری ہے}}",
+      "state": "{kind, select, repair {مرمت} other {انسٹالیشن}}: {phase, select, resolving {ورژن کی تفصیلات پڑھی جا رہی ہیں} preparing_pack {موڈ پیک تیار ہو رہا ہے} backing_up {انسٹالیشن کا بیک اپ بن رہا ہے} downloading_mods {موڈ پیک ڈاؤن لوڈ ہو رہا ہے} unpacking_pack {موڈ پیک کی فائلیں نکالی جا رہی ہیں} checking_files {فائلیں چیک ہو رہی ہیں} downloading {ڈاؤن لوڈ ہو رہا ہے} extracting_runtime {Java تیار ہو رہا ہے} preparing_loader {موڈ لوڈر کا انسٹالر چل رہا ہے} finalizing {کام مکمل ہو رہا ہے} cancel_requested {منسوخ ہو رہا ہے} awaiting_approval {آپ کی اجازت کا انتظار ہے} other {کام جاری ہے}}",
       "percentTail": ", {percent}%",
       "transfer": "{total} میں سے {done}، {rate}/سیکنڈ۔",
       "transferNoSpeed": "{total} میں سے {done}۔",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "میٹرڈ کنکشن: اس مہینے {used} ڈاؤن لوڈ ہوئے۔",
       "quiet": "کھیلتے وقت آہستہ",
       "faster": "تیز",
-      "fasterTitle": "موجودہ ڈاؤن لوڈز مکمل ہونے تک پوری رفتار سے ڈاؤن لوڈ کریں"
+      "fasterTitle": "موجودہ ڈاؤن لوڈز مکمل ہونے تک پوری رفتار سے ڈاؤن لوڈ کریں",
+      "preparingPack": "کیٹلاگ پر تیاری جاری ہے",
+      "preparingPackCount": "کیٹلاگ پر تیاری جاری ہے: {total} میں سے {kept}",
+      "retryWithoutCopy": "کاپی کے بغیر دوبارہ کوشش کریں",
+      "content": {
+        "what": "{kind, select, mods {”{title}“ شامل ہو رہا ہے} world {”{title}“ نقشہ شامل ہو رہا ہے} update_all {{total, plural, one {# فائل اپ ڈیٹ ہو رہی ہے} other {# فائلیں اپ ڈیٹ ہو رہی ہیں}}} mood_add {”{title}“ گروپ شامل ہو رہا ہے} fav_install {پسندیدہ میں سے {total, plural, one {# پروجیکٹ انسٹال ہو رہا ہے} other {# پروجیکٹس انسٹال ہو رہے ہیں}}} other {مزاج کے موڈز اپ ڈیٹ ہو رہے ہیں}}",
+        "phase": "{phase, select, fetching {کیٹلاگ فائلیں حاصل کر رہا ہے} downloading {ڈاؤن لوڈ ہو رہا ہے} unpacking {فائلیں نکالی جا رہی ہیں} other {شروع ہو رہا ہے}}",
+        "steps": "{total, number} میں سے {done, number} مکمل",
+        "stepsFailed": "{total, number} میں سے {done, number} مکمل، {failed, number} اپ ڈیٹ نہیں ہو سکیں",
+        "done": "{kind, select, mods {”{title}“ شامل ہو گیا۔} world {نقشہ ”{world}“ ورلڈ کے طور پر شامل ہو گیا۔} update_all {{total, number} میں سے {updated, number} اپ ڈیٹ ہو گئیں۔} mood_add {”{title}“ گروپ شامل ہو گیا۔} other {مزاج کے موڈز اپ ڈیٹ ہو گئے۔}}",
+        "favSkipped": "{count, plural, one {# پروجیکٹ انسٹال نہیں ہو سکا۔} other {# پروجیکٹس انسٹال نہیں ہو سکے۔}}",
+        "removeNamed": "”{name}“ کو ڈاؤن لوڈز سے ہٹائیں",
+        "waiting": "{what}۔ موجودہ کام ختم ہونے پر شروع ہوگا۔"
+      }
     },
     "friends": {
       "open": "دوست اور چیٹس",
@@ -7477,6 +7501,19 @@
         "save": "محفوظ کریں",
         "delete": "حذف کریں",
         "confirmDelete": "یہ پیغام سب کے لیے حذف کرنا ہے؟"
+      },
+      "presence": {
+        "statusMenu": "اسٹیٹس",
+        "online": "آن لائن",
+        "onlineHint": "دوستوں کو نظر آئے گا کہ آپ آن لائن ہیں",
+        "dnd": "تنگ نہ کریں",
+        "dndHint": "آوازیں، اطلاعات اور کال کی گھنٹیاں بند",
+        "invisible": "پوشیدہ",
+        "invisibleHint": "دوستوں کو آپ آف لائن نظر آئیں گے",
+        "onServer": "{server} سرور پر",
+        "shareServer": "دوستوں کو دکھائیں کہ میں کس سرور پر کھیل رہا ہوں",
+        "shareServerHint": "دوست ایک کلک میں آپ کے پبلک سرور میں شامل ہو سکیں گے۔",
+        "joinServer": "{server} میں شامل ہوں"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "دوستوں سے رابطہ قائم ہے",
         "channelName": "پس منظر میں چل رہا ہے",
         "worldClosedIdle": "ورلڈ «{name}» بند کر دیا گیا: 30 منٹ سے اس میں کوئی نہیں تھا۔ اسے محفوظ کر لیا گیا ہے۔",
-        "whyAwake": "دوست اس کمپیوٹر پر کھلے ہوئے ورلڈ میں کھیل رہے ہیں"
+        "whyAwake": "دوست اس کمپیوٹر پر کھلے ہوئے ورلڈ میں کھیل رہے ہیں",
+        "updateReady": "{version} پر اپ ڈیٹ کرنے کے لیے دوبارہ چلائیں",
+        "updateAvailable": "اپ ڈیٹ {version} دستیاب ہے"
       },
       "friends": {
         "calling": "آپ کو کال کر رہا ہے",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "دوبارہ نہ دکھائیں"
+    },
+    "rosetta": {
+      "title": "کھیلنے کے لیے Rosetta 2 انسٹال کریں",
+      "lead": "Mac پر Minecraft کے پرانے ورژن Intel کی لائبریریاں استعمال کرتے ہیں۔ انہیں Apple silicon پر چلانے کے لیے Apple کا Rosetta 2 ایک بار انسٹال کریں۔",
+      "leadVersion": "Mac پر Minecraft {version} میں Intel کی لائبریریاں استعمال ہوتی ہیں۔ اسے Apple silicon پر چلانے کے لیے Apple کا Rosetta 2 ایک بار انسٹال کریں۔",
+      "stepOpen": "اپنے Mac پر ٹرمینل کھولیں۔",
+      "stepRun": "یہ کمانڈ پیسٹ کرکے چلائیں، پھر Apple کے پیغام میں انسٹال کرنے کی تصدیق کریں:",
+      "stepRetry": "یہاں واپس آ کر «دوبارہ کوشش کریں» دبائیں۔ Rosetta 2 صرف ایک بار انسٹال کرنا ہوتا ہے۔",
+      "commandLabel": "Rosetta 2 انسٹال کرنے کی ٹرمینل کمانڈ",
+      "copy": "کاپی کریں",
+      "copied": "کاپی ہو گیا",
+      "copyFailed": "کمانڈ کاپی نہیں ہو سکی — اسے منتخب کرکے خود کاپی کریں۔",
+      "openTerminal": "ٹرمینل کھولیں",
+      "tryAgain": "دوبارہ کوشش کریں",
+      "close": "بند کریں",
+      "howToInstall": "Rosetta 2 کیسے انسٹال کریں"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Minecraft کے اس ورژن کے لیے مزاج کے مطابق انسٹالیشنز موجود نہیں ہیں۔ کوئی دوسرا ورژن منتخب کریں۔",
     "This Minecraft version needs a newer Java than the one built into the app.": "Minecraft کے اس ورژن کو ایپ میں شامل Java سے زیادہ نیا ورژن چاہیے۔",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Minecraft کے اس ورژن کا میٹا ڈیٹا ایسے فارمیٹ میں ہے جسے لانچر سپورٹ نہیں کرتا۔",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Minecraft کے اس ورژن کی نیٹو لائبریریاں صرف Intel والے Mac کے لیے ہیں۔ Apple silicon پر 1.19 اور اس کے بعد کے ورژن چلتے ہیں۔",
     "This RTX Remix release is no longer available. Choose another version.": "RTX Remix کی یہ ریلیز اب دستیاب نہیں ہے: کوئی دوسرا ورژن منتخب کریں۔",
     "This RTX Remix version isn’t available.": "RTX Remix کا یہ ورژن دستیاب نہیں ہے۔",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "اس اکاؤنٹ کی ابھی Minecraft: Java Edition پروفائل نہیں ہے۔ minecraft.net پر پروفائل بنائیں، پھر دوبارہ کوشش کریں۔",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "یہ عام فولڈر نہیں ہے۔",
     "This is not a room.": "یہ روم نہیں ہے۔",
     "This is not a server address.": "یہ سرور کا پتہ نہیں ہے۔",
-    "This is not a server from the catalog.": "یہ کیٹلاگ کا سرور نہیں ہے۔",
+    "This is not a server from the catalog.": "یہ سرور کیٹلاگ میں موجود نہیں ہے۔",
     "This is not a server pack from the catalog.": "یہ کیٹلاگ کا سرور پیک نہیں ہے۔",
     "This is not a sound device.": "یہ آڈیو ڈیوائس نہیں ہے۔",
     "This isn’t a step in joining a server.": "یہ سرور میں شامل ہونے کا مرحلہ نہیں ہے۔",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "ورلڈ کی اس منتقلی کا فارمیٹ سپورٹ نہیں کیا جاتا۔",
     "This file isn’t a Minecraft mod (.jar).": "یہ فائل Minecraft کا موڈ (.jar) نہیں ہے۔",
     "Drag in just one folder, zip or .mrpack.": "صرف ایک فولڈر، zip یا .mrpack فائل گھسیٹ کر لائیں۔",
-    "Too many files selected.": "بہت زیادہ فائلیں منتخب کی گئی ہیں۔"
+    "Too many files selected.": "بہت زیادہ فائلیں منتخب کی گئی ہیں۔",
+    "Opening Terminal": "ٹرمینل کھولنا",
+    "Opening Terminal is only available on macOS.": "ٹرمینل صرف macOS پر کھولا جا سکتا ہے۔",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Apple silicon پر Minecraft کے اس ورژن کے لیے Rosetta 2 درکار ہے۔ Terminal کھول کر یہ کمانڈ چلائیں: softwareupdate --install-rosetta، پھر دوبارہ کوشش کریں۔",
+    "Choose a name for the installation.": "انسٹالیشن کا نام درج کریں۔",
+    "Choose an installation to update.": "اپ ڈیٹ کرنے کے لیے انسٹالیشن منتخب کریں۔",
+    "Nothing is waiting to be taken out.": "یہاں ہٹانے کے لیے کچھ نہیں ہے۔",
+    "Nothing is waiting to be tried again.": "یہاں دوبارہ آزمانے کے لیے کچھ نہیں ہے۔",
+    "Saving the pending setup": "ملتوی سیٹ اپ محفوظ کرنا",
+    "The data folder isn’t ready yet.": "ڈیٹا فولڈر ابھی تیار نہیں ہے۔",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "اس موڈ پیک کی فائلیں کاپی ہونے سے پہلے ہی لانچر دوبارہ شروع ہو گیا۔ اسے دوبارہ امپورٹ کریں۔",
+    "The update was cancelled.": "اپ ڈیٹ منسوخ کر دی گئی۔",
+    "There is no pending modpack update to retry.": "کسی موڈ پیک کی اپ ڈیٹ زیرِ التوا نہیں جسے دوبارہ آزمایا جا سکے۔",
+    "There is nothing to update.": "اپ ڈیٹ کرنے کے لیے کچھ نہیں ہے۔",
+    "This content cannot be added.": "یہ مواد شامل نہیں کیا جا سکتا۔",
+    "This installation no longer exists.": "یہ انسٹالیشن اب موجود نہیں ہے۔",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "ڈاؤن لوڈز میں بہت سی چیزیں قطار میں ہیں۔ کچھ ڈاؤن لوڈ مکمل ہونے کا انتظار کریں۔",
+    "Wait until the builds in Downloads are imported.": "ڈاؤن لوڈز میں موجود موڈ پیکس کی منتقلی مکمل ہونے تک انتظار کریں۔"
   }
 }

@@ -1200,12 +1200,7 @@ fn labymod_under_the_parental_control_takes_the_signed_lists_jar() {
     // A LabyMod game whose agent jar comes only from the signed list (no built-in jar,
     // as for a game checked after this launcher was built) is allowed when that jar has
     // the parental control, and refused when it has not.
-    let game = crate::loader::labymod::list()
-        .parental
-        .first()
-        .cloned()
-        .unwrap();
-    let listed = |features: &[&str]| -> list::List {
+    let listed = |game: &str, features: &[&str]| -> list::List {
         serde_json::from_value(serde_json::json!({
             "kind": "skins-mod",
             "channel": "stable",
@@ -1222,9 +1217,25 @@ fn labymod_under_the_parental_control_takes_the_signed_lists_jar() {
         }))
         .unwrap()
     };
-    let parental = listed(&["parental"]);
+    // A new build ships with no game checked under parental control until the Game test
+    // passes on it again: then every game is refused, whatever the list's jar has.
+    let Some(game) = crate::loader::labymod::list().parental.first().cloned() else {
+        for game in crate::loader::labymod::game_versions() {
+            let parental = listed(&game, &["parental"]);
+            assert!(
+                !labymod_under_parental_in(&[], Some(&parental), &game),
+                "{game}"
+            );
+        }
+        return;
+    };
+    let parental = listed(&game, &["parental"]);
     assert!(labymod_under_parental_in(&[], Some(&parental), &game));
-    assert!(!labymod_under_parental_in(&[], Some(&listed(&[])), &game));
+    assert!(!labymod_under_parental_in(
+        &[],
+        Some(&listed(&game, &[])),
+        &game
+    ));
     assert!(!labymod_under_parental_in(&[], None, &game));
     // Never for a game LabyMod's agent was not checked in, whatever the list says.
     assert!(!labymod_under_parental_in(&[], Some(&parental), "1.2.5"));

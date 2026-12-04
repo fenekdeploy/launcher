@@ -190,13 +190,28 @@ async fn answers_are_fetched_and_seen() {
     assert_eq!(mine.unseen, 1);
     assert_eq!(mine.reviews[0].status, "answered");
     assert_eq!(mine.reviews[0].reply.as_deref(), Some("Fixed in 0.9.2[2J"));
-    let asked = fake.calls.lock().unwrap().last().unwrap().clone();
+    let status_calls: Vec<_> = fake
+        .calls
+        .lock()
+        .unwrap()
+        .iter()
+        .filter(|c| c.1 == "/v1/status")
+        .cloned()
+        .collect();
+    let anon_call = status_calls
+        .iter()
+        .find(|c| c.3.is_empty())
+        .expect("anonymous review checked without account Bearer header");
     assert_eq!(
-        asked.2["reviews"][0]["key"], KEY,
-        "the key goes in the body"
+        anon_call.2["reviews"][0]["key"], KEY,
+        "the key goes in the unauthenticated status request"
     );
+    // An account-linked check (if sent on refresh) never carries the anonymous key.
+    for auth_call in status_calls.iter().filter(|c| !c.3.is_empty()) {
+        assert_eq!(auth_call.2["reviews"], json!([]));
+    }
 
-    // Six hours have not passed: nothing is asked without a refresh.
+    // Thirty minutes have not passed and review is already answered: nothing is asked without a refresh.
     let before = fake.calls.lock().unwrap().len();
     reviews.mine(&state, &NoAccount, false).await.unwrap();
     assert_eq!(fake.calls.lock().unwrap().len(), before);
@@ -211,7 +226,7 @@ async fn answers_are_fetched_and_seen() {
         0
     );
 
-    reviews.delete(&state, 7).await.unwrap();
+    reviews.delete(&state, &NoAccount, 7).await.unwrap();
     let last = fake.calls.lock().unwrap().last().unwrap().clone();
     assert_eq!(
         (last.0.as_str(), last.1.as_str()),
@@ -549,4 +564,121 @@ fn a_games_links_and_pipes_are_never_read_into_the_logs() {
     let found = reviews.logs(&state, Some(&instance), None, None).unwrap();
     assert!(names(&found).contains(&"latest.log".to_owned()));
     assert!(system(&found).contains("Mods 1\n"));
+}
+
+#[tokio::test]
+async fn zero_network_calls_when_no_open_reviews() {
+    let (_dir, state, reviews, fake) = setup(201);
+    // Empty sent.json: neither mine(false) nor poll_answers makes any network call.
+    let mine = reviews.mine(&state, &NoAccount, false).await.unwrap();
+    assert_eq!(mine.unseen, 0);
+    assert!(mine.reviews.is_empty());
+    assert!(reviews.poll_answers(&state, &NoAccount).await.is_none());
+    assert!(fake.calls.lock().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn poll_answers_fetches_open_review_once_and_stops_after_answered() {
+    let (_dir, state, reviews, fake) = setup(201);
+    reviews
+        .send(&state, &NoAccount, draft(Vec::new()), None)
+        .await
+        .unwrap();
+    let calls_after_send = fake.calls.lock().unwrap().len();
+
+    // First poll runs immediately (checked is None) and sees a new reply.
+    *fake.statuses.lock().unwrap() = json!({ "reviews": [
+        { "id": 7, "received": 1_700_000_000, "status": "answered", "reply": "Fixed in 1.0.6", "replied": 1_800_000_000 }
+    ]});
+    let outcome = reviews
+        .poll_answers(&state, &NoAccount)
+        .await
+        .expect("open review reply reported");
+    assert_eq!(outcome.unseen, 1);
+    assert_eq!(
+        outcome.fresh_replies,
+        vec![FreshReply {
+            id: 7,
+            reply: "Fixed in 1.0.6".to_owned(),
+        }]
+    );
+    assert_eq!(fake.calls.lock().unwrap().len(), calls_after_send + 1);
+
+    // Marking notified prevents duplicate OS toasts; and because status is now
+    // `answered` (no open reviews), even forcing an old `checked` timestamp sends 0 calls.
+    reviews.mark_notified(&state, &[7]).unwrap();
+    let root = state.data_root().unwrap();
+    let mut file = read_sent(&root);
+    file.checked = Some(Utc::now() - chrono::Duration::hours(24));
+    write_sent(&root, &file).unwrap();
+
+    let calls_before = fake.calls.lock().unwrap().len();
+    assert!(reviews.poll_answers(&state, &NoAccount).await.is_none());
+    assert_eq!(fake.calls.lock().unwrap().len(), calls_before);
+}
+
+#[tokio::test]
+async fn cross_device_reviews_are_imported_on_refresh_and_deleted_by_account() {
+    let (_dir, state, reviews, fake) = setup(201);
+    *fake.statuses.lock().unwrap() = json!({ "reviews": [
+        {
+            "id": 42,
+            "received": 1_750_000_000,
+            "status": "answered",
+            "subject": "Crash on Android",
+            "reply": "Updated in 1.0.6",
+            "replied": 1_750_003_600
+        }
+    ]});
+    // Explicit refresh (e.g. one-time sync on sign-in or manual Refresh) pulls the
+    // account's reviews from other devices even when local sent.json is empty.
+    let mine = reviews.mine(&state, &NoAccount, true).await.unwrap();
+    assert_eq!(mine.unseen, 1);
+    assert_eq!(mine.reviews.len(), 1);
+    assert_eq!(mine.reviews[0].id, 42);
+    assert_eq!(mine.reviews[0].subject.as_deref(), Some("Crash on Android"));
+    assert_eq!(mine.reviews[0].reply.as_deref(), Some("Updated in 1.0.6"));
+    assert!(mine.reviews[0].account);
+
+    // Deleting a synced review (empty local key) authenticates with the account Bearer token.
+    reviews.delete(&state, &NoAccount, 42).await.unwrap();
+    let last = fake.calls.lock().unwrap().last().unwrap().clone();
+    assert_eq!(
+        (last.0.as_str(), last.1.as_str()),
+        ("DELETE", "/v1/reviews/42")
+    );
+    assert_eq!(
+        last.3,
+        vec![("authorization", "Bearer account-token".to_owned())]
+    );
+    assert!(
+        reviews
+            .mine(&state, &NoAccount, false)
+            .await
+            .unwrap()
+            .reviews
+            .is_empty()
+    );
+}
+
+#[tokio::test]
+async fn the_accounts_reviews_leave_with_it() {
+    let (_dir, state, reviews, _fake) = setup(201);
+    let root = state.require_data_root().unwrap();
+    let mut file = SentFile::default();
+    apply_status_items(
+        &mut file.reviews,
+        &json!({ "reviews": [{ "id": 3, "status": "answered", "reply": "Fixed.", "received": 1 }] }),
+        true,
+    );
+    let mut own = file.reviews[0].clone();
+    own.id = 4;
+    own.key = KEY.into();
+    own.account = false;
+    file.reviews.push(own);
+    write_sent(&root, &file).unwrap();
+
+    reviews.forget_account(&state).await.unwrap();
+    let left: Vec<i64> = read_sent(&root).reviews.iter().map(|r| r.id).collect();
+    assert_eq!(left, vec![4]);
 }

@@ -8,12 +8,10 @@ import type {
   InstanceSummary,
   ModsChanges,
   ModsPack,
-  ModsPackReport,
-  ModsProgress,
   ModsVersion,
 } from '../../lib/contracts';
 import { formatBytes, gameVersionName } from '../../lib/format';
-import { describeIpcError, ipc, onModsProgress } from '../../lib/ipc';
+import { describeIpcError, ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { Dialog } from '../../components/Dialog';
 import styles from './Mods.module.css';
@@ -21,8 +19,8 @@ import { markStep } from '../../lib/onboarding';
 import { PackChanges } from './PackChanges';
 import { PackPicker } from './PackPicker';
 import { type PackPick, startPick, ticked, unticked } from './packPick';
-import { withCopy } from '../undo/copyGuard';
 import { duplicateFirst } from '../instances/duplicateFirst';
+import { defaultPackName } from './helpers';
 
 const metered = strings.metered;
 const MIB = 1024 * 1024;
@@ -51,27 +49,13 @@ type Stage =
   | { step: 'preparing' }
   | { step: 'ready' }
   | { step: 'creating' }
-  | { step: 'duplicating'; name: string }
-  | { step: 'installing'; instance: InstanceSummary }
-  | { step: 'stopped'; instance: InstanceSummary }
-  | { step: 'done'; instance: InstanceSummary; report: ModsPackReport };
-
-function percent(progress: ModsProgress | null): number | null {
-  if (progress === null) return null;
-  if (progress.phase === 'downloading' && progress.totalBytes > 0) {
-    return Math.min(100, Math.floor((progress.bytes / progress.totalBytes) * 100));
-  }
-  if (progress.phase === 'unpacking' && progress.totalFiles > 0) {
-    return Math.min(100, Math.floor((progress.files / progress.totalFiles) * 100));
-  }
-  return null;
-}
+  | { step: 'duplicating'; name: string };
 
 /**
  * Installing a modpack as a new installation (stage 3): the catalog
  * prepares the pack's files, the player names the installation, and the
- * launcher creates it and puts the files in. With `updating`, the version
- * goes into that installation made from the same pack, after a backup.
+ * launcher queues it into Downloads (both pack files and Minecraft/loader).
+ * With `updating`, the version queues onto that installation after a backup.
  */
 export function PackDialog({
   title,
@@ -97,7 +81,7 @@ export function PackDialog({
   onClose: () => void;
   /** The installation the pack went into: the duplicate for "First on a duplicate". */
   onDone: (instanceId: string) => void;
-  /** Selects the duplicate an update went into; without it there is no such button. */
+  /** Selects the duplicate an update went into; without it there is no switch. */
   onOpenDuplicate?: ((instanceId: string) => void) | undefined;
 }) {
   const t = strings.mods.pack;
@@ -106,21 +90,15 @@ export function PackDialog({
   const [stage, setStage] = useState<Stage>({ step: 'preparing' });
   const [error, setError] = useState<string | null>(null);
   // A shared pack's version number is when it was shared: its name alone.
-  const [name, setName] = useState(
-    (share === null ? `${title} ${version.number}` : title).trim().slice(0, MAX_NAME),
-  );
-  const [progress, setProgress] = useState<ModsProgress | null>(null);
+  const [name, setName] = useState(() => defaultPackName(title, version.number, share, MAX_NAME));
   // What the player ticks before a new installation; null until the catalog
   // lists it, and then the pack goes in as the core decides (optional ones off).
   const [pick, setPick] = useState<PackPick | null>(null);
   const [picking, setPicking] = useState(false);
   const [picked, setPicked] = useState(false);
-  const instanceId =
-    stage.step === 'installing' || stage.step === 'stopped' || stage.step === 'done'
-      ? stage.instance.id
-      : null;
   // One installation however often the button is pressed.
   const createRequest = useRef(crypto.randomUUID());
+  const creating = useRef(false);
   // What the update changes, under the pack's line (stage 3); nothing when the
   // catalog cannot tell.
   const [changes, setChanges] = useState<ModsChanges | null>(null);
@@ -129,8 +107,6 @@ export function PackDialog({
   const [newOff, setNewOff] = useState<ReadonlySet<string> | null>(null);
   const updatingId = updating?.id ?? null;
   const [copied, setCopied] = useState<DuplicateProgress | null>(null);
-  // The duplicate the update went into ("First on a duplicate").
-  const [intoDuplicate, setIntoDuplicate] = useState<InstanceSummary | null>(null);
   useEffect(() => {
     if (updatingId === null || autoStart) return undefined;
     let live = true;
@@ -189,51 +165,52 @@ export function PackDialog({
     };
   }, [ready, updatingId, version.id]);
 
-  useEffect(() => {
-    if (instanceId === null) return undefined;
-    return onModsProgress((p) => {
-      if (p.instanceId === instanceId) setProgress(p);
-    });
-  }, [instanceId]);
-
-  const apply = (instance: InstanceSummary) => {
+  const enqueueUpdate = (instance: InstanceSummary, isDuplicate = false) => {
     setError(null);
-    setProgress(null);
-    setStage({ step: 'installing', instance });
-    const payload = {
-      instanceId: instance.id,
-      version: version.id,
-      ...(share === null ? {} : { share }),
-      ...(updating === null && pick !== null ? { off: unticked(pick) } : {}),
-      ...(updating !== null && newOff !== null ? { off: [...newOff].sort() } : {}),
-    };
-    (updating !== null
-      ? withCopy(instance.id, (withoutCopy) => ipc.modsUpdatePack({ ...payload, withoutCopy }))
-      : ipc.modsApplyPack(payload)
-    )
-      .then((report) => {
-        setStage({ step: 'done', instance, report });
-        onDone(instance.id);
+    setStage({ step: 'creating' });
+    ipc
+      .modsEnqueuePackInstall({
+        instanceId: instance.id,
+        version: version.id,
+        ...(share === null ? {} : { share }),
+        ...(newOff !== null ? { off: [...newOff].sort() } : {}),
+        update: true,
+        launchAfter: autoStart,
+      })
+      .then((queued) => {
+        if (isDuplicate) onOpenDuplicate?.(queued.instance.id);
+        onDone(queued.instance.id);
+        onClose();
       })
       .catch((e: unknown) => {
         setError(describeIpcError(e));
-        setStage({ step: 'stopped', instance });
+        setStage({ step: 'ready' });
       });
   };
 
   const install = () => {
+    if (creating.current) return;
+    creating.current = true;
     setError(null);
     setStage({ step: 'creating' });
     ipc
-      .modsCreatePackInstance(
-        { version: version.id, displayName: name.trim() },
+      .modsEnqueuePackInstall(
+        {
+          displayName: name.trim(),
+          version: version.id,
+          ...(share === null ? {} : { share }),
+          ...(pick !== null ? { off: unticked(pick) } : {}),
+          update: false,
+        },
         createRequest.current,
       )
-      .then((made) => {
+      .then((queued) => {
         markStep('mod');
-        apply(made);
+        onDone(queued.instance.id);
+        onClose();
       })
       .catch((e: unknown) => {
+        creating.current = false;
         // A recorded failure would be replayed for the same request.
         createRequest.current = crypto.randomUUID();
         setError(describeIpcError(e));
@@ -241,15 +218,34 @@ export function PackDialog({
       });
   };
 
-  // "First on a duplicate": the duplicate first, then the update goes into it.
+  const queuePreparing = () => {
+    if (creating.current) return;
+    creating.current = true;
+    setError(null);
+    ipc
+      .modsQueuePreparingPack({
+        version: version.id,
+        title,
+        displayName: name.trim(),
+        ...(share === null ? {} : { share }),
+      })
+      .then(() => {
+        onClose();
+      })
+      .catch((e: unknown) => {
+        creating.current = false;
+        setError(describeIpcError(e));
+      });
+  };
+
+  // "First on a duplicate": the duplicate first, then the update queues on it.
   const firstOnDuplicate = (original: InstanceSummary) => {
     setError(null);
     setCopied(null);
     setStage({ step: 'duplicating', name: original.displayName });
     duplicateFirst(original, setCopied)
       .then((made) => {
-        setIntoDuplicate(made);
-        apply(made);
+        enqueueUpdate(made, true);
       })
       .catch((e: unknown) => {
         setError(describeIpcError(e));
@@ -264,16 +260,14 @@ export function PackDialog({
     started.current = true;
     queueMicrotask(() => {
       if (duplicate) firstOnDuplicate(updating);
-      else apply(updating);
+      else enqueueUpdate(updating);
     });
   });
 
-  const busy =
-    stage.step === 'creating' || stage.step === 'installing' || stage.step === 'duplicating';
+  const busy = stage.step === 'creating' || stage.step === 'duplicating';
   const close = () => {
     if (!busy) onClose();
   };
-  const shown = percent(progress);
   const loaders = strings.loaders.names;
   const nameOk = name.trim().length > 0 && name.trim().length <= MAX_NAME;
 
@@ -305,15 +299,31 @@ export function PackDialog({
               <Notice tone="danger">{packFailure(pack.error)}</Notice>
             ) : (
               error === null && (
-                <p role="status">
-                  {pack !== null && pack.total > 0
-                    ? t.fetching({ kept: pack.kept, total: pack.total })
-                    : t.preparing}
-                </p>
+                <>
+                  <p role="status">
+                    {pack !== null && pack.total > 0
+                      ? t.fetching({ kept: pack.kept, total: pack.total })
+                      : t.preparing}
+                  </p>
+                  {updating === null && (
+                    <div className={styles.field}>
+                      <label htmlFor={nameId}>{t.name}</label>
+                      <input
+                        id={nameId}
+                        className={forms.input}
+                        value={name}
+                        maxLength={MAX_NAME}
+                        onChange={(event) => {
+                          setName(event.target.value);
+                        }}
+                      />
+                    </div>
+                  )}
+                </>
               )
             ))}
 
-          {stage.step !== 'preparing' && pack !== null && stage.step !== 'done' && (
+          {stage.step !== 'preparing' && pack !== null && (
             <>
               <p>
                 {strings.loaders.game({ version: gameVersionName(pack.game ?? '') })}
@@ -443,66 +453,21 @@ export function PackDialog({
             </div>
           )}
 
-          {stage.step === 'installing' && (
-            <div role="status" className={styles.progress}>
-              <p>
-                {progress?.phase === 'downloading'
-                  ? strings.mods.add.downloading({
-                      files: progress.files,
-                      total: progress.totalFiles,
-                    })
-                  : progress?.phase === 'unpacking'
-                    ? t.unpacking({ files: progress.files, total: progress.totalFiles })
-                    : strings.mods.add.starting}
-              </p>
-              {shown !== null && (
-                <ProgressBar max={100} value={shown} label={strings.mods.add.progress} />
-              )}
-            </div>
-          )}
-
-          {stage.step === 'stopped' && (
-            <Notice tone="info">{updating !== null ? t.updateStopped : t.stopped}</Notice>
-          )}
-
-          {stage.step === 'done' && (
-            <Notice tone="info">
-              <p>
-                {updating === null
-                  ? t.done({ name: stage.instance.displayName })
-                  : share === null
-                    ? t.updated({ version: version.number })
-                    : t.updatedShared}
-              </p>
-              {stage.report.keptYours > 0 && (
-                <p>{t.keptYours({ count: stage.report.keptYours })}</p>
-              )}
-              {stage.report.leftOut > 0 && <p>{t.leftOut({ count: stage.report.leftOut })}</p>}
-              {stage.report.removedByYou > 0 && (
-                <p>{t.removedByYou({ count: stage.report.removedByYou })}</p>
-              )}
-              {stage.report.pinned > 0 && <p>{t.pinnedKept({ count: stage.report.pinned })}</p>}
-              {intoDuplicate !== null && updating !== null && (
-                <p>
-                  {strings.duplicateInstance.updatedInDuplicate({
-                    name: intoDuplicate.displayName,
-                    original: updating.displayName,
-                  })}
-                </p>
-              )}
-            </Notice>
-          )}
-
           {error !== null && <Notice tone="danger">{error}</Notice>}
 
           <div className={forms.actions}>
+            {stage.step === 'preparing' && updating === null && pack?.state !== 'failed' && (
+              <Button variant="primary" disabled={!nameOk} onClick={queuePreparing}>
+                {t.queueInBackground}
+              </Button>
+            )}
             {stage.step === 'ready' &&
               (updating !== null ? (
                 <>
                   <Button
                     variant="primary"
                     onClick={() => {
-                      apply(updating);
+                      enqueueUpdate(updating);
                     }}
                   >
                     {t.updateStart}
@@ -520,15 +485,6 @@ export function PackDialog({
                   {t.start}
                 </Button>
               ))}
-            {stage.step === 'installing' && (
-              <Button
-                onClick={() => {
-                  void ipc.modsCancel(stage.instance.id).catch(() => undefined);
-                }}
-              >
-                {strings.mods.add.stop}
-              </Button>
-            )}
             {stage.step === 'duplicating' && updating !== null && (
               <Button
                 onClick={() => {
@@ -538,28 +494,9 @@ export function PackDialog({
                 {strings.duplicateInstance.stop}
               </Button>
             )}
-            {stage.step === 'done' && intoDuplicate !== null && onOpenDuplicate !== undefined && (
-              <Button
-                onClick={() => {
-                  onOpenDuplicate(intoDuplicate.id);
-                }}
-              >
-                {strings.duplicateInstance.openDuplicate}
-              </Button>
-            )}
-            {stage.step === 'stopped' && (
-              <Button
-                variant="primary"
-                onClick={() => {
-                  apply(stage.instance);
-                }}
-              >
-                {t.retry}
-              </Button>
-            )}
             {!busy && (
-              <Button variant={stage.step === 'done' ? 'primary' : 'secondary'} onClick={onClose}>
-                {stage.step === 'done' ? t.close : strings.mods.add.cancel}
+              <Button variant="secondary" onClick={onClose}>
+                {strings.mods.add.cancel}
               </Button>
             )}
           </div>

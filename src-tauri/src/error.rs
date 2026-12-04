@@ -299,6 +299,9 @@ pub fn blocked_by_antivirus(error: &std::io::Error) -> bool {
 /// Java was not allowed to start: antivirus software, or the system's
 /// security settings (a folder without execute permission, AppLocker).
 pub fn java_blocked(error: &std::io::Error) -> Option<LauncherError> {
+    if crate::runtime::rosetta::is_bad_arch(error) {
+        return Some(crate::runtime::rosetta::required_error());
+    }
     let antivirus = blocked_by_antivirus(error);
     (antivirus || error.kind() == std::io::ErrorKind::PermissionDenied).then(|| {
         LauncherError::new(

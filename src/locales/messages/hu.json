@@ -2185,7 +2185,11 @@
         "preparing_loader": "A modbetöltő telepítője fut",
         "finalizing": "Befejezés",
         "cancel_requested": "Megszakítás",
-        "awaiting_approval": "Jóváhagyásodra vár"
+        "awaiting_approval": "Jóváhagyásodra vár",
+        "preparing_pack": "Modcsomag előkészítése",
+        "backing_up": "Telepítés biztonsági mentése",
+        "downloading_mods": "Modcsomag letöltése",
+        "unpacking_pack": "Modcsomag kicsomagolása"
       },
       "progressLabel": "Letöltés állapota",
       "bytes": "{done} / {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "A játék programkönyvtárainak licencei ezen a telefonon",
       "gameVersions": "Verziók és forráskódok",
       "versionLine": "Verzió: {version}, {profile, select, debug {hibakeresési változat} other {kiadási változat}}",
-      "discord": "Discordunk"
+      "discord": "Discordunk",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Telepítheted, javíthatod és elindíthatod a játékot. Microsoft-fiók nélkül a Minecraft demóverziója indul el, akkor is, ha be vagy jelentkezve a Launcher-fiókodba."
@@ -4668,8 +4673,6 @@
         "next": "Tovább",
         "cancel": "Mégse",
         "planning": "Szükséges fájlok ellenőrzése…",
-        "done": "{count, plural, one {# fájl a helyén van. A játék következő indításakor már működni fog.} other {# fájl a helyén van. A játék következő indításakor már működni fognak.}}",
-        "close": "Bezárás",
         "misfit": {
           "no_loader": "Ebben a telepítésben nincs modbetöltő.",
           "wrong_loader": "Ez a verzió másik modbetöltőhöz készült.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "Néhány fájlt előbb le kell tölteni a forrásából. Ez eltarthat pár percig.",
         "nothingToDo": "Már minden a helyén van.",
         "fetching": "A katalógus {count, plural, one {# fájlt} other {# fájlt}} tölt le a forrásból…",
-        "downloading": "Letöltés: {files} / {total} fájl",
-        "starting": "Indítás…",
-        "progress": "Letöltés állapota",
-        "stop": "Leállítás",
         "install": "Telepítés",
         "turnOn": "Vele együtt bekapcsolódik: {names}",
         "held": "{title}: a katalógus kártevőket keres ebben a fájlban, ezért egyelőre nem telepíthető.",
@@ -4736,10 +4735,6 @@
         "title": "{title} térkép hozzáadása: {name}",
         "becomes": "Új világ lesz belőle „{world}” néven ({size}). A meglévő világaid változatlanok maradnak.",
         "fetchingHint": "A katalógus előbb letölti a térképet a forrásából. Ez néhány percig is eltarthat.",
-        "fetching": "A katalógus letölti a térképet a forrásából…",
-        "downloading": "Térkép letöltése…",
-        "unpacking": "Világ hozzáadása…",
-        "done": "A térkép mostantól „{world}” néven érhető el az Egyjátékos mód menüben.",
         "install": "Térkép hozzáadása"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{on} / {total}",
           "done": "Kész"
         },
-        "pinnedKept": "{count, plural, one {# rögzített fájl változatlan maradt} other {# rögzített fájl változatlan maradt}}."
+        "pinnedKept": "{count, plural, one {# rögzített fájl változatlan maradt} other {# rögzített fájl változatlan maradt}}.",
+        "queueInBackground": "Telepítés a háttérben"
       },
       "requests": {
         "hint": "Itt láthatod, mit kértél a katalógusba, és hol tartanak a kéréseid.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "Engedélyezés ebből a forrásból",
         "allowBody": "Az Android ezt csak egyszer kéri. Kapcsold be a kapcsolót, majd térj vissza ide. A frissítés magától folytatódik.",
         "openSettings": "Beállítások megnyitása"
-      }
+      },
+      "installingNow": "Frissítés telepítése…",
+      "readyBarTitle": "A Launcher {version} telepítésre kész",
+      "readyBarMandatory": "Kötelező frissítés: {version}",
+      "readyBarDetails": "Részletek",
+      "readyBarLater": "Később",
+      "misplacedNotice": "Helyezze át a Launchert az Alkalmazások mappába, hogy automatikusan frissülhessen.",
+      "moveToApplications": "Áthelyezés az Alkalmazásokba",
+      "noticeApt": "Ez a példány az APT-tárolónkat használó .deb csomagból lett telepítve. Frissítse a terminálban:",
+      "noticeDnf": "Ez a példány a DNF-tárolónkat használó .rpm csomagból lett telepítve. Frissítse a terminálban:",
+      "noticeFlatpak": "Ezt a példányt a Flatpak kezeli. Frissítse az alkalmazásboltban vagy a terminálban:",
+      "noticeExternal": "Ezt a példányt a rendszer csomagkezelője frissíti. Frissítse ott a Launchert a(z) {version} verzióra.",
+      "commandLabel": "Terminálparancs a Launcher frissítéséhez",
+      "copy": "Másolás",
+      "copied": "Másolva",
+      "downloadManually": "Csomag kézi letöltése"
     },
     "downloads": {
       "title": "Letöltések",
@@ -7090,7 +7101,7 @@
       "addToQueue": "Várólistára",
       "waitingForNetwork": "Várakozás internetkapcsolatra",
       "close": "Bezárás",
-      "state": "{kind, select, repair {Javítás} other {Telepítés}}: {phase, select, resolving {verzióadatok beolvasása} checking_files {fájlok ellenőrzése} downloading {letöltés} extracting_runtime {Java előkészítése} preparing_loader {a modbetöltő telepítőjének futtatása} finalizing {befejezés} cancel_requested {megszakítás} awaiting_approval {várakozás az engedélyedre} other {folyamatban}}",
+      "state": "{kind, select, repair {Javítás} other {Telepítés}}: {phase, select, resolving {verzióadatok beolvasása} preparing_pack {modcsomag előkészítése} backing_up {biztonsági mentés készítése a telepítésről} downloading_mods {modcsomag letöltése} unpacking_pack {modcsomag kicsomagolása} checking_files {fájlok ellenőrzése} downloading {letöltés} extracting_runtime {Java előkészítése} preparing_loader {a modbetöltő telepítőjének futtatása} finalizing {befejezés} cancel_requested {megszakítás} awaiting_approval {várakozás az engedélyedre} other {folyamatban}}",
       "percentTail": ", {percent}%",
       "transfer": "{total} – ebből kész: {done}, {rate}/s.",
       "transferNoSpeed": "{total} – ebből kész: {done}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "Forgalmi díjas kapcsolat: havi letöltés {used}.",
       "quiet": "Játék közben lassabban",
       "faster": "Gyorsabban",
-      "fasterTitle": "Letöltés teljes sebességgel a jelenlegi letöltések befejezéséig"
+      "fasterTitle": "Letöltés teljes sebességgel a jelenlegi letöltések befejezéséig",
+      "preparingPack": "Előkészítés a katalógusban",
+      "preparingPackCount": "Előkészítés a katalógusban: {total} – ebből kész: {kept}",
+      "retryWithoutCopy": "Újra mentés nélkül",
+      "content": {
+        "what": "{kind, select, mods {„{title}” hozzáadása} world {„{title}” térkép hozzáadása} update_all {{total, plural, one {# fájl} other {# fájl}} frissítése} mood_add {„{title}” modcsoport hozzáadása} fav_install {{total, plural, one {# projekt} other {# projekt}} telepítése a kedvencekből} other {A hangulat modjainak frissítése}}",
+        "phase": "{phase, select, fetching {A katalógus lekéri a fájlokat} downloading {Letöltés} unpacking {Kicsomagolás} other {Indítás}}",
+        "steps": "{total, number} – ebből kész: {done, number}",
+        "stepsFailed": "{total, number} – ebből kész: {done, number}, sikertelen frissítés: {failed, number}",
+        "done": "{kind, select, mods {„{title}” hozzáadva.} world {A térkép „{world}” világként hozzáadva.} update_all {{total, number} – ebből frissítve: {updated, number}.} mood_add {„{title}” modcsoport hozzáadva.} other {A hangulat modjai naprakészek.}}",
+        "favSkipped": "{count, plural, one {# projektet nem sikerült telepíteni.} other {# projektet nem sikerült telepíteni.}}",
+        "removeNamed": "„{name}” eltávolítása a letöltések közül",
+        "waiting": "{what}. A jelenlegi művelet befejezése után indul."
+      }
     },
     "friends": {
       "open": "Barátok és csevegések",
@@ -7477,6 +7501,19 @@
         "save": "Mentés",
         "delete": "Törlés",
         "confirmDelete": "Mindenkinél törlöd ezt az üzenetet?"
+      },
+      "presence": {
+        "statusMenu": "Állapot",
+        "online": "Elérhető",
+        "onlineHint": "A barátaid látják, ha elérhető vagy",
+        "dnd": "Ne zavarjanak",
+        "dndHint": "Hangok, értesítések és híváscsengés nélkül",
+        "invisible": "Láthatatlan",
+        "invisibleHint": "A barátaid számára nem leszel elérhető",
+        "onServer": "A(z) {server} szerveren",
+        "shareServer": "Barátaim láthatják, melyik szerveren játszom",
+        "shareServerHint": "A barátaid egyetlen kattintással csatlakozhatnak a nyilvános szerveredhez.",
+        "joinServer": "Csatlakozás: {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "Kapcsolatban a barátokkal",
         "channelName": "Működés a háttérben",
         "worldClosedIdle": "„{name}” bezárva, mert 30 percig senki sem játszott benne. A világot elmentettük.",
-        "whyAwake": "A barátaid az ezen a számítógépen megnyitott világban játszanak"
+        "whyAwake": "A barátaid az ezen a számítógépen megnyitott világban játszanak",
+        "updateReady": "Újraindítás és frissítés: {version}",
+        "updateAvailable": "Elérhető frissítés: {version}"
       },
       "friends": {
         "calling": "hívja Önt",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Ne jelenjen meg újra"
+    },
+    "rosetta": {
+      "title": "A verzióhoz Rosetta 2 szükséges",
+      "lead": "A Minecraft régebbi verziói Macen Intelhez készült programkönyvtárakat használnak. Telepítse az Apple Rosetta 2 szoftverét, hogy Apple Silicon chipes gépen is fussanak. Ezt csak egyszer kell megtennie.",
+      "leadVersion": "A Minecraft {version} Macen Intelhez készült programkönyvtárakat használ. Telepítse az Apple Rosetta 2 szoftverét, hogy Apple Silicon chipes gépen is fusson. Ezt csak egyszer kell megtennie.",
+      "stepOpen": "Nyissa meg a Terminált a Macen.",
+      "stepRun": "Illessze be és futtassa ezt a parancsot, majd erősítse meg a telepítést:",
+      "stepRetry": "Térjen vissza ide, és kattintson az „Újra” gombra. A Rosetta 2 szoftvert csak egyszer kell telepítenie.",
+      "commandLabel": "Terminálparancs a Rosetta 2 telepítéséhez",
+      "copy": "Másolás",
+      "copied": "Másolva",
+      "copyFailed": "Nem sikerült másolni a parancsot – jelölje ki, és másolja ki kézzel.",
+      "openTerminal": "Terminál megnyitása",
+      "tryAgain": "Újra",
+      "close": "Bezárás",
+      "howToInstall": "A Rosetta 2 telepítése"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Ehhez a Minecraft-verzióhoz nincsenek hangulat alapján összeállított telepítések. Válassz másikat.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Ehhez a Minecraft-verzióhoz az alkalmazásba építettnél újabb Java szükséges.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Ennek a Minecraft-verziónak a leíró adatai olyan formátumot használnak, amelyet a Launcher nem támogat.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Ennek a Minecraft-verziónak a natív programkönyvtárai csak Intel-alapú Machez érhetők el. Apple-chipes gépen az 1.19-es és újabb verziók futnak.",
     "This RTX Remix release is no longer available. Choose another version.": "Ez az RTX Remix-kiadás már nem érhető el. Válassz másik verziót.",
     "This RTX Remix version isn’t available.": "Ez az RTX Remix-verzió nem érhető el.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Ehhez a fiókhoz még nincs Minecraft: Java Edition-profil. Hozz létre egyet a minecraft.net oldalon, majd próbáld újra.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "Ez nem hagyományos mappa.",
     "This is not a room.": "Ez nem szoba.",
     "This is not a server address.": "Ez nem szervercím.",
-    "This is not a server from the catalog.": "Ez nem a katalógusban szereplő szerver.",
+    "This is not a server from the catalog.": "Ez a szerver nem szerepel a katalógusban.",
     "This is not a server pack from the catalog.": "Ez nem a katalógusban szereplő szervercsomag.",
     "This is not a sound device.": "Ez nem hangeszköz.",
     "This isn’t a step in joining a server.": "Ez nem a szerverhez csatlakozás egyik lépése.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "A világ átadása nem támogatott formátumot használ.",
     "This file isn’t a Minecraft mod (.jar).": "Ez a fájl nem Minecraft-mod (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Csak egy mappát, zipet vagy .mrpack fájlt húzz ide.",
-    "Too many files selected.": "Túl sok fájlt választottál ki."
+    "Too many files selected.": "Túl sok fájlt választottál ki.",
+    "Opening Terminal": "Terminál megnyitása",
+    "Opening Terminal is only available on macOS.": "A Terminált csak macOS-en nyithatod meg.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Ehhez a Minecraft-verzióhoz Apple Silicon gépen Rosetta 2 szükséges. Nyissa meg a Terminált, futtassa a softwareupdate --install-rosetta parancsot, majd próbálja újra.",
+    "Choose a name for the installation.": "Adj nevet a telepítésnek.",
+    "Choose an installation to update.": "Válaszd ki a frissítendő telepítést.",
+    "Nothing is waiting to be taken out.": "Itt nincs mit eltávolítani.",
+    "Nothing is waiting to be tried again.": "Itt nincs mit újrapróbálni.",
+    "Saving the pending setup": "A függőben lévő telepítés mentése",
+    "The data folder isn’t ready yet.": "Az adatmappa még nem áll készen.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "A Launcher újraindult, mielőtt befejeződött volna a modcsomag fájljainak másolása. Importáld újra.",
+    "The update was cancelled.": "A frissítés megszakítva.",
+    "There is no pending modpack update to retry.": "Nincs újrapróbálható, függőben lévő modcsomagfrissítés.",
+    "There is nothing to update.": "Nincs mit frissíteni.",
+    "This content cannot be added.": "Ez a tartalom nem adható hozzá.",
+    "This installation no longer exists.": "Ez a telepítés már nem létezik.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "Túl sok feladat vár a Letöltésekben. Várd meg, amíg néhány befejeződik.",
+    "Wait until the builds in Downloads are imported.": "Várja meg, amíg a Letöltésekben lévő modcsomagok importálása befejeződik."
   }
 }

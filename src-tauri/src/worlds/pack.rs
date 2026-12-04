@@ -1431,6 +1431,78 @@ pub fn place_client(root: &DataRoot, world: &WorldFile, game: &Path) -> Launcher
     }
 }
 
+/// Whether a generation handed over by its last host (blocking) holds only
+/// what a generation made here may: mod jars and bounded settings, each path
+/// once, and each file's size and hashes those of the bytes received into
+/// `blobs` by SHA-256. The catalog check follows in [`check_catalog`].
+pub fn received(pack: &WorldPack, blobs: &Path) -> bool {
+    if pack.files.len() > super::safety::MAX_FILES {
+        return false;
+    }
+    let mut paths = HashSet::with_capacity(pack.files.len());
+    let mut settings = 0u64;
+    for f in &pack.files {
+        if !allowed(&f.path) || !paths.insert(f.path.to_ascii_lowercase()) {
+            return false;
+        }
+        if !f.is_mod() {
+            settings = settings.saturating_add(f.size);
+            if f.size > MAX_OVERRIDE || settings > MAX_OVERRIDES {
+                return false;
+            }
+        }
+        let blob = blobs.join(f.sha256.as_str());
+        if !fs::symlink_metadata(&blob).is_ok_and(|m| m.is_file() && m.len() == f.size) {
+            return false;
+        }
+        match hashes_of(&blob) {
+            Ok((sha1, sha512, sha256))
+                if sha1 == f.sha1.as_str() && sha512 == f.sha512 && sha256 == f.sha256.as_str() => {
+            }
+            _ => return false,
+        }
+    }
+    true
+}
+
+/// Refuses a handed-over generation with a mod jar the catalog does not
+/// have, or holds back as harmful: the same rule as for a generation made
+/// here. `harmful` holds the SHA-1 of files the catalog holds back; the
+/// hashes were checked against the bytes by [`received`].
+pub async fn check_catalog<C: Catalog>(
+    catalog: &C,
+    harmful: &HashSet<String>,
+    pack: &WorldPack,
+) -> LauncherResult<()> {
+    let hashes: Vec<String> = pack.mods().map(|f| f.sha256.as_str().to_owned()).collect();
+    let mut known = HashSet::new();
+    for chunk in hashes.chunks(200) {
+        for f in catalog.lookup(chunk).await? {
+            known.insert(f.hash.to_ascii_lowercase());
+        }
+    }
+    let refused: Vec<String> = pack
+        .mods()
+        .filter(|f| harmful.contains(f.sha1.as_str()) || !known.contains(f.sha256.as_str()))
+        .map(|f| f.path.clone())
+        .collect();
+    if refused.is_empty() {
+        Ok(())
+    } else {
+        Err(refused_by_catalog(&refused))
+    }
+}
+
+/// Writes a handed-over generation's `.mrpack` from its files (blocking),
+/// as [`store`] does for one made here.
+pub fn rewrite_archive(
+    root: &DataRoot,
+    world: &WorldFile,
+    pack: &WorldPack,
+) -> LauncherResult<Sha256> {
+    write_archive(root, world, pack, Archive::Generation)
+}
+
 #[cfg(test)]
 #[path = "pack_tests.rs"]
 mod tests;

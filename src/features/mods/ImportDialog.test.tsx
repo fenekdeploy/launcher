@@ -1,5 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { emit } from '@tauri-apps/api/event';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it, vi } from 'vitest';
 import type { InstanceSummary, ModsImportFound } from '../../lib/contracts';
@@ -65,10 +64,11 @@ function setup(answers: Answers = {}, existing: InstanceSummary[] = []) {
           return { found: [found], skipped: 0 };
         case 'mods_import_places':
           return [];
-        case 'mods_import_create':
-          return instance;
-        case 'mods_import_apply':
-          return { files: 3, kept: 0, leftOut: 1, turnedOff: 0 };
+        case 'mods_enqueue_import':
+          return {
+            instances: [instance],
+            operations: [{ operationId: 'op-import', queued: false }],
+          };
         default:
           return null;
       }
@@ -86,8 +86,8 @@ const named = (cmd: string, calls: { cmd: string; args: Record<string, unknown> 
   calls.filter((c) => c.cmd === cmd);
 
 describe('ImportDialog', () => {
-  it('brings a folder of mods into a new installation', async () => {
-    const { calls, onDone, instance } = setup();
+  it('queues a folder of mods into Downloads and closes immediately', async () => {
+    const { calls, onDone, onClose, instance } = setup();
     fireEvent.click(screen.getByRole('button', { name: 'Choose a folder…' }));
     expect(await screen.findByText('Mods folder')).toBeVisible();
     for (const fact of ['2 mods', '3 files', '2.0 KiB'])
@@ -104,27 +104,25 @@ describe('ImportDialog', () => {
     fireEvent.change(screen.getByLabelText('Installation name'), { target: { value: ' Pack ' } });
     fireEvent.change(screen.getByLabelText('Mod loader'), { target: { value: 'quilt' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create installation' }));
-    expect(await screen.findByText(/3 files copied/)).toBeVisible();
-    expect(screen.getByText('Ready')).toBeVisible();
-    expect(screen.getByText('Brought')).toBeVisible();
-    const create = named('mods_import_create', calls)[0]?.args.request as {
-      payload: Record<string, unknown>;
-    };
-    expect(create.payload).toEqual({
-      key: 0,
-      displayName: 'Pack',
-      gameVersion: '1.20.1',
-      loader: 'quilt',
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalled();
     });
-    const apply = named('mods_import_apply', calls)[0]?.args.request as {
-      payload: Record<string, unknown>;
+    const enqueued = named('mods_enqueue_import', calls)[0]?.args.request as {
+      payload: { builds: Record<string, unknown>[] };
     };
-    expect(apply.payload).toEqual({ instanceId: instance.id });
+    expect(enqueued.payload.builds).toEqual([
+      {
+        key: 0,
+        displayName: 'Pack',
+        gameVersion: '1.20.1',
+        loader: 'quilt',
+      },
+    ]);
     expect(onDone).toHaveBeenCalledWith(instance.id);
   });
 
   it('asks for the version it could not tell, and stays when the dialog is closed', async () => {
-    const { calls } = setup({
+    setup({
       mods_import_pick: (args) =>
         args.folder === true ? null : { found: [{ ...found, game: null }], skipped: 0 },
     });
@@ -141,25 +139,30 @@ describe('ImportDialog', () => {
     await screen.findByRole('option', { name: '1.21.1' });
     fireEvent.change(screen.getByLabelText('Minecraft version'), { target: { value: '1.21.1' } });
     expect(create).toBeEnabled();
-    expect(named('mods_import_create', calls)).toHaveLength(0);
   });
 
-  it('offers to finish when copying stopped', async () => {
+  it('shows an error if queueing fails and lets the player retry', async () => {
     let tries = 0;
-    setup({
-      mods_import_apply: () => {
+    const { onDone, onClose, instance } = setup({
+      mods_enqueue_import: () => {
         tries += 1;
         return tries === 1
-          ? Promise.reject(new Error('The download was cancelled.'))
-          : { files: 1, kept: 2, leftOut: 0 };
+          ? Promise.reject(new Error('Could not resolve loader.'))
+          : {
+              instances: [instance],
+              operations: [{ operationId: 'op-retry', queued: false }],
+            };
       },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Choose a folder…' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Create installation' }));
-    expect(await screen.findByText('Copying stopped')).toBeVisible();
-    expect(screen.getByText('The download was cancelled.')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Copy the rest' }));
-    expect(await screen.findByText(/3 files copied/)).toBeVisible();
+    expect(await screen.findByText('Could not resolve loader.')).toBeVisible();
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Create installation' }));
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalled();
+    });
+    expect(onDone).toHaveBeenCalledWith(instance.id);
   });
 
   it('reads the folder dropped on its field, through the core', async () => {
@@ -187,9 +190,8 @@ describe('ImportDialog', () => {
     expect(named('mods_import_pick', calls)).toHaveLength(0);
   });
 
-  it('imports a dropped .mrpack and shows the downloading phase', async () => {
-    let finish: (report: unknown) => void = () => undefined;
-    const { instance } = setup({
+  it('queues a dropped .mrpack into Downloads and closes immediately', async () => {
+    const { calls, onDone, onClose, instance } = setup({
       mods_import_dropped: () => ({
         found: [
           {
@@ -203,38 +205,21 @@ describe('ImportDialog', () => {
         ],
         skipped: 0,
       }),
-      mods_import_apply: () =>
-        new Promise((resolve) => {
-          finish = resolve;
-        }),
     });
     const field = screen.getByText('Drag a folder, zip or .mrpack here').parentElement;
     if (field === null) throw new Error('no drop field');
     await dropOn(field, { items: 1, folders: 0, zips: 1 });
     expect(await screen.findByText('Modrinth modpack (.mrpack)')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Create installation' }));
-    await waitFor(async () => {
-      await act(async () => {
-        await emit('mods://progress', {
-          instanceId: instance.id,
-          phase: 'downloading',
-          files: 1,
-          totalFiles: 4,
-          bytes: 512,
-          totalBytes: 2048,
-        });
-      });
-      expect(screen.getByText('Downloading mods')).toBeVisible();
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalled();
     });
-    await act(async () => {
-      finish({ files: 4, kept: 0, leftOut: 0, turnedOff: 0 });
-      await Promise.resolve();
-    });
-    expect(await screen.findByText(/4 files copied/)).toBeVisible();
+    expect(onDone).toHaveBeenCalledWith(instance.id);
+    expect(named('mods_enqueue_import', calls)).toHaveLength(1);
   });
 
   it('says what it takes when more is dropped, as the core refuses it', async () => {
-    const { calls } = setup({
+    setup({
       mods_import_dropped: () => {
         // The Rust core rejects with a plain error envelope, not an Error instance.
         // eslint-disable-next-line @typescript-eslint/only-throw-error
@@ -248,60 +233,6 @@ describe('ImportDialog', () => {
     await dropOn(field, { items: 2, folders: 1, zips: 1 });
     expect(await screen.findByText('Drag in just one folder, zip or .mrpack.')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Choose a folder…' })).toBeVisible();
-    expect(named('mods_import_create', calls)).toHaveLength(0);
-  });
-
-  it('fills the bench as files are copied, then plays the new installation', async () => {
-    let finish: (report: unknown) => void = () => undefined;
-    const { onPlay, onClose, instance } = setup({
-      mods_import_apply: () =>
-        new Promise((resolve) => {
-          finish = resolve;
-        }),
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Choose a folder…' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Create installation' }));
-    expect(await screen.findByText('Copying files')).toBeVisible();
-    expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Copy');
-    // The dialog listens once its copy started; a slow runner may not listen yet
-    // at the first event, so it is sent again until the bench shows it.
-    await waitFor(async () => {
-      await act(async () => {
-        await emit('mods://progress', {
-          instanceId: instance.id,
-          phase: 'unpacking',
-          files: 2,
-          totalFiles: 3,
-          bytes: 1024,
-          totalBytes: 2048,
-        });
-      });
-      expect(screen.getByText('2 of 3')).toBeVisible();
-    });
-    // Another installation's copy is not this one's.
-    await act(async () => {
-      await emit('mods://progress', {
-        instanceId: 'other',
-        phase: 'unpacking',
-        files: 3,
-        totalFiles: 3,
-        bytes: 9,
-        totalBytes: 9,
-      });
-    });
-    expect(screen.getByText('2 of 3')).toBeVisible();
-    expect(screen.getByText('\u20681.0 KiB\u2069 of \u20682.0 KiB\u2069')).toBeVisible();
-    expect(screen.getByRole('progressbar', { name: 'Copying files' })).toHaveAttribute(
-      'value',
-      '2',
-    );
-    await act(async () => {
-      finish({ files: 3, kept: 0, leftOut: 1 });
-      await Promise.resolve();
-    });
-    fireEvent.click(await screen.findByRole('button', { name: 'Play' }));
-    expect(onClose).toHaveBeenCalled();
-    expect(onPlay).toHaveBeenCalledWith(instance.id);
   });
 
   const prism = (key: number, name: string, game: string | null): ModsImportFound => ({
@@ -314,9 +245,9 @@ describe('ImportDialog', () => {
     leftOut: 0,
   });
 
-  it('lists the builds of a launcher folder and brings in the checked ones in turn', async () => {
-    const instances = [instanceFixture({ id: 'i-0' }), instanceFixture({ id: 'i-1' })];
-    const { calls, onDone, onPlay, onClose } = setup(
+  it('lists the builds of a launcher folder and queues all checked ones in order', async () => {
+    const instances = [instanceFixture({ id: 'i-1' }), instanceFixture({ id: 'i-0' })];
+    const { calls, onDone, onClose } = setup(
       {
         mods_import_pick: () => ({
           found: [
@@ -326,10 +257,13 @@ describe('ImportDialog', () => {
           ],
           skipped: 1,
         }),
-        mods_import_create: (args) => {
-          const { payload } = args.request as { payload: { key: number } };
-          return instances[payload.key === 1 ? 1 : 0];
-        },
+        mods_enqueue_import: () => ({
+          instances,
+          operations: [
+            { operationId: 'op-1', queued: false },
+            { operationId: 'op-2', queued: true },
+          ],
+        }),
       },
       [instanceFixture({ displayName: 'old ', versionId: '1.8.9' })],
     );
@@ -354,19 +288,17 @@ describe('ImportDialog', () => {
     fireEvent.change(screen.getByLabelText('Choose version'), { target: { value: '1.21.1' } });
     expect(bring).toBeEnabled();
     fireEvent.click(bring);
-    expect(await screen.findByText('2 modpacks of 2 imported')).toBeVisible();
-    const creates = named('mods_import_create', calls).map(
-      (c) => (c.args.request as { payload: Record<string, unknown> }).payload,
-    );
-    expect(creates).toEqual([
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalled();
+    });
+    const enqueued = named('mods_enqueue_import', calls)[0]?.args.request as {
+      payload: { builds: Record<string, unknown>[] };
+    };
+    expect(enqueued.payload.builds).toEqual([
       { key: 1, displayName: 'Shaders', gameVersion: '1.21.1', loader: 'fabric' },
       { key: 0, displayName: 'Fabulous', gameVersion: '1.20.1', loader: 'fabric' },
     ]);
-    expect(named('mods_import_apply', calls)).toHaveLength(2);
     expect(onDone).toHaveBeenCalledWith('i-0');
-    fireEvent.click(screen.getAllByRole('button', { name: 'Play' })[0] as HTMLElement);
-    expect(onClose).toHaveBeenCalled();
-    expect(onPlay).toHaveBeenCalledWith('i-1');
   });
 
   it('offers the builds found where other launchers keep them', async () => {
@@ -386,37 +318,39 @@ describe('ImportDialog', () => {
     expect(named('mods_import_place', calls)[0]?.args).toEqual({ key: 0 });
   });
 
-  it('says why a build was not brought in and retries only that one', async () => {
+  it('shows an error if batch queueing fails and lets the player retry from the list', async () => {
     const instances = [instanceFixture({ id: 'i-0' }), instanceFixture({ id: 'i-1' })];
     let fail = true;
-    const { calls } = setup({
+    const { calls, onDone, onClose } = setup({
       mods_import_pick: () => ({
         found: [prism(0, 'One', '1.20.1'), prism(1, 'Two', '1.21.1')],
         skipped: 0,
       }),
-      mods_import_create: (args) => {
-        const { payload } = args.request as { payload: { key: number } };
-        return instances[payload.key];
-      },
-      mods_import_apply: (args) => {
-        const { payload } = args.request as { payload: { instanceId: string } };
-        if (payload.instanceId === 'i-1' && fail) {
+      mods_enqueue_import: () => {
+        if (fail) {
           fail = false;
           // eslint-disable-next-line @typescript-eslint/only-throw-error
           throw { code: 'INVALID_INPUT', message: 'Not enough space on the disk.' };
         }
-        return { files: 3, kept: 0, leftOut: 0 };
+        return {
+          instances,
+          operations: [
+            { operationId: 'op-0', queued: false },
+            { operationId: 'op-1', queued: true },
+          ],
+        };
       },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Choose a folder…' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Import 2 modpacks' }));
-    expect(await screen.findByText('1 modpack of 2 imported')).toBeVisible();
-    expect(screen.getByText(/Not enough space on the disk/)).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    expect(await screen.findByText('2 modpacks of 2 imported')).toBeVisible();
-    // The installation made the first time is filled, not made again.
-    expect(named('mods_import_create', calls)).toHaveLength(2);
-    expect(named('mods_import_apply', calls)).toHaveLength(3);
+    expect(await screen.findByText(/Not enough space on the disk/)).toBeVisible();
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Import 2 modpacks' }));
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalled();
+    });
+    expect(onDone).toHaveBeenCalledWith('i-1');
+    expect(named('mods_enqueue_import', calls)).toHaveLength(2);
   });
 
   it('lists the official launcher profiles, the latest release by what it is', async () => {
@@ -457,7 +391,7 @@ describe('ImportDialog', () => {
     expect(screen.getByText('TLauncher')).toBeVisible();
   });
 
-  it('says what the catalog knows before the copy, and offers what it found after it', async () => {
+  it('says what the catalog knows before queueing the import', async () => {
     const check = {
       from: null,
       known: 6,
@@ -477,10 +411,9 @@ describe('ImportDialog', () => {
       left: { skins: 1, launcher: 0, programs: 0, logs: 1, other: 0, client: 0 },
       looked: true,
     };
-    const { calls } = setup({
+    const { calls, onClose } = setup({
       mods_import_pick: () => ({ found: [{ ...found, format: 'tlauncher' }], skipped: 0 }),
       mods_import_check: () => check,
-      mods_import_report: () => ({ ...check, from: 'tlauncher' }),
     });
     fireEvent.click(screen.getByRole('button', { name: 'Choose a folder…' }));
     const summary = await screen.findByRole('button', { name: /In the catalog: 6 of 10/ });
@@ -504,12 +437,10 @@ describe('ImportDialog', () => {
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Create installation' }));
-    expect(await screen.findByText(/3 files copied/)).toBeVisible();
-    expect(await screen.findByRole('button', { name: 'Replace' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Add to the catalog' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Remove' })).toBeVisible();
-    expect(screen.getByText('Found, catalog is checking it')).toBeVisible();
-    expect(named('mods_import_report', calls).length).toBeGreaterThan(0);
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalled();
+    });
+    expect(named('mods_enqueue_import', calls)).toHaveLength(1);
   });
 
   it('counts what the catalog knows of each build in the list', async () => {

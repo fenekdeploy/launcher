@@ -2185,7 +2185,11 @@
         "preparing_loader": "Kör modladdarens installationsprogram",
         "finalizing": "Slutför",
         "cancel_requested": "Avbryter",
-        "awaiting_approval": "Väntar på ditt godkännande"
+        "awaiting_approval": "Väntar på ditt godkännande",
+        "preparing_pack": "Förbereder modpaketet",
+        "backing_up": "Säkerhetskopierar installationen",
+        "downloading_mods": "Laddar ned modpaketet",
+        "unpacking_pack": "Packar upp modpaketet"
       },
       "progressLabel": "Nedladdningsförlopp",
       "bytes": "{done} av {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "Licenser för spelbibliotek på telefonen",
       "gameVersions": "Versioner och källkod",
       "versionLine": "Version {version}, {profile, select, debug {felsökningsbygge} other {utgåvebygge}}",
-      "discord": "Vår Discord"
+      "discord": "Vår Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Du kan installera, reparera och starta spelet. Utan ett Microsoft-konto startar spelet som demoversionen av Minecraft, även om du är inloggad med ett konto i launchern."
@@ -4668,8 +4673,6 @@
         "next": "Nästa",
         "cancel": "Avbryt",
         "planning": "Kontrollerar vad som behövs…",
-        "done": "{count, plural, one {# fil är på plats och fungerar nästa gång du startar spelet.} other {# filer är på plats och fungerar nästa gång du startar spelet.}}",
-        "close": "Stäng",
         "misfit": {
           "no_loader": "Den här installationen har ingen modladdare.",
           "wrong_loader": "Den här versionen är gjord för en annan modladdare.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "Vissa filer laddas först ned från sin källa. Det kan ta några minuter.",
         "nothingToDo": "Allt är redan på plats.",
         "fetching": "Katalogen laddar ned {count, plural, one {# fil} other {# filer}} från källan…",
-        "downloading": "Laddar ned: {files} av {total} filer",
-        "starting": "Startar…",
-        "progress": "Nedladdningsförlopp",
-        "stop": "Stoppa",
         "install": "Installera",
         "turnOn": "Aktiveras samtidigt: {names}",
         "held": "{title}: katalogen kontrollerar filen för skadlig kod, så den kan inte installeras än.",
@@ -4736,10 +4735,6 @@
         "title": "Lägg till kartan {title} i {name}",
         "becomes": "Den läggs till som en ny värld, ”{world}” ({size}). Dina befintliga världar ändras inte.",
         "fetchingHint": "Katalogen behöver först ladda ner kartan från dess källa. Det kan ta några minuter.",
-        "fetching": "Katalogen laddar ner kartan från dess källa…",
-        "downloading": "Laddar ner kartan…",
-        "unpacking": "Lägger till världen…",
-        "done": "Kartan är nu världen ”{world}”. Du hittar den under Enspelarspel.",
         "install": "Lägg till karta"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{on} av {total}",
           "done": "Klart"
         },
-        "pinnedKept": "{count, plural, one {# låst fil ändrades inte.} other {# låsta filer ändrades inte.}}"
+        "pinnedKept": "{count, plural, one {# låst fil ändrades inte.} other {# låsta filer ändrades inte.}}",
+        "queueInBackground": "Installera i bakgrunden"
       },
       "requests": {
         "hint": "Det du har bett om att få tillagt i katalogen och hur långt varje förfrågan har kommit.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "Tillåt från den här källan",
         "allowBody": "Android frågar bara en gång. Slå på reglaget och gå tillbaka. Uppdateringen fortsätter automatiskt.",
         "openSettings": "Öppna inställningar"
-      }
+      },
+      "installingNow": "Installerar uppdatering…",
+      "readyBarTitle": "Launcher {version} är klar att installeras",
+      "readyBarMandatory": "Obligatorisk uppdatering {version}",
+      "readyBarDetails": "Läs mer",
+      "readyBarLater": "Senare",
+      "misplacedNotice": "Flytta launchern till Program så att den kan uppdateras automatiskt.",
+      "moveToApplications": "Flytta till Program",
+      "noticeApt": "Den här kopian installerades från ett .deb-paket med vårt APT-paketförråd. Uppdatera den i terminalen:",
+      "noticeDnf": "Den här kopian installerades från ett .rpm-paket med vårt DNF-paketförråd. Uppdatera den i terminalen:",
+      "noticeFlatpak": "Den här kopian hanteras av Flatpak. Uppdatera den i din appbutik eller i terminalen:",
+      "noticeExternal": "Den här kopian hanteras av systemets pakethanterare. Uppdatera launchern där till version {version}.",
+      "commandLabel": "Terminalkommando för att uppdatera launchern",
+      "copy": "Kopiera",
+      "copied": "Kopierat",
+      "downloadManually": "Ladda ner paket manuellt"
     },
     "downloads": {
       "title": "Nedladdningar",
@@ -7090,7 +7101,7 @@
       "addToQueue": "Lägg i kö",
       "waitingForNetwork": "Väntar på internetanslutning",
       "close": "Stäng",
-      "state": "{kind, select, repair {Reparation} other {Installation}}: {phase, select, resolving {läser versionsinformation} checking_files {kontrollerar filer} downloading {laddar ner} extracting_runtime {förbereder Java} preparing_loader {kör modladdarens installationsprogram} finalizing {slutför} cancel_requested {avbryter} awaiting_approval {väntar på ditt godkännande} other {arbetar}}",
+      "state": "{kind, select, repair {Reparation} other {Installation}}: {phase, select, resolving {läser versionsinformation} preparing_pack {förbereder modpaketet} backing_up {säkerhetskopierar installationen} downloading_mods {laddar ner modpaketet} unpacking_pack {packar upp modpaketet} checking_files {kontrollerar filer} downloading {laddar ner} extracting_runtime {förbereder Java} preparing_loader {kör modladdarens installationsprogram} finalizing {slutför} cancel_requested {avbryter} awaiting_approval {väntar på ditt godkännande} other {arbetar}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} av {total}, {rate}/s.",
       "transferNoSpeed": "{done} av {total}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "Anslutning med datapriser: {used} nedladdat den här månaden.",
       "quiet": "Långsammare medan du spelar",
       "faster": "Snabbare",
-      "fasterTitle": "Ladda ner med full hastighet tills de pågående nedladdningarna är klara"
+      "fasterTitle": "Ladda ner med full hastighet tills de pågående nedladdningarna är klara",
+      "preparingPack": "Förbereder i katalogen",
+      "preparingPackCount": "Förbereder i katalogen: {kept} av {total}",
+      "retryWithoutCopy": "Försök igen utan kopia",
+      "content": {
+        "what": "{kind, select, mods {Lägger till ”{title}”} world {Lägger till kartan ”{title}”} update_all {Uppdaterar {total, plural, one {# fil} other {# filer}}} mood_add {Lägger till modgruppen ”{title}”} fav_install {Installerar {total, plural, one {# projekt} other {# projekt}} från favoriter} other {Uppdaterar stämningens moddar}}",
+        "phase": "{phase, select, fetching {Katalogen hämtar filerna} downloading {Laddar ner} unpacking {Packar upp} other {Startar}}",
+        "steps": "{done, number} av {total, number} klara",
+        "stepsFailed": "{done, number} av {total, number} klara, {failed, number} kunde inte uppdateras",
+        "done": "{kind, select, mods {”{title}” har lagts till.} world {Kartan har lagts till som världen ”{world}”.} update_all {Uppdaterade {updated, number} av {total, number}.} mood_add {Modgruppen ”{title}” har lagts till.} other {Stämningens moddar är uppdaterade.}}",
+        "favSkipped": "{count, plural, one {# projekt kunde inte installeras.} other {# projekt kunde inte installeras.}}",
+        "removeNamed": "Ta bort ”{name}” från Nedladdningar",
+        "waiting": "{what}. Startar när den pågående åtgärden är klar."
+      }
     },
     "friends": {
       "open": "Vänner och chattar",
@@ -7477,6 +7501,19 @@
         "save": "Spara",
         "delete": "Radera",
         "confirmDelete": "Radera meddelandet för alla?"
+      },
+      "presence": {
+        "statusMenu": "Status",
+        "online": "Online",
+        "onlineHint": "Vänner ser att du är online",
+        "dnd": "Stör ej",
+        "dndHint": "Inga ljud, aviseringar eller ringsignaler",
+        "invisible": "Osynlig",
+        "invisibleHint": "Du visas som offline för vänner",
+        "onServer": "På {server}",
+        "shareServer": "Visa vänner vilken server jag spelar på",
+        "shareServerHint": "Vänner kan ansluta till den offentliga servern med ett klick.",
+        "joinServer": "Anslut till {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "Ansluten till vänner",
         "channelName": "I bakgrunden",
         "worldClosedIdle": "Världen ”{name}” stängdes eftersom ingen hade varit där på 30 minuter. Den har sparats.",
-        "whyAwake": "Vänner spelar i en värld som är öppen på den här datorn"
+        "whyAwake": "Vänner spelar i en värld som är öppen på den här datorn",
+        "updateReady": "Starta om och uppdatera till {version}",
+        "updateAvailable": "Uppdatering {version} är tillgänglig"
       },
       "friends": {
         "calling": "ringer dig",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Visa inte igen"
+    },
+    "rosetta": {
+      "title": "Installera Rosetta 2 för att spela",
+      "lead": "Äldre versioner av Minecraft använder Intel-bibliotek på Mac. Installera Apples Rosetta 2 så att de kan köras på en Mac med Apple-chip. Det behöver du bara göra en gång.",
+      "leadVersion": "Minecraft {version} använder Intel-bibliotek på Mac. Installera Apples Rosetta 2 så att versionen kan köras på en Mac med Apple-chip. Det behöver du bara göra en gång.",
+      "stepOpen": "Öppna Terminal på din Mac.",
+      "stepRun": "Klistra in och kör kommandot och bekräfta sedan installationen:",
+      "stepRetry": "Kom tillbaka hit och tryck på Försök igen. Rosetta 2 behöver bara installeras en gång.",
+      "commandLabel": "Terminalkommando för att installera Rosetta 2",
+      "copy": "Kopiera",
+      "copied": "Kopierat",
+      "copyFailed": "Det gick inte att kopiera kommandot – markera och kopiera det manuellt.",
+      "openTerminal": "Öppna Terminal",
+      "tryAgain": "Försök igen",
+      "close": "Stäng",
+      "howToInstall": "Så installerar du Rosetta 2"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Det finns inga humörbaserade installationer för den här Minecraft-versionen. Välj en annan.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Den här Minecraft-versionen behöver en nyare Java-version än den som är inbyggd i appen.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Den här Minecraft-versionens metadata har ett format som launchern inte stöder.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Den här Minecraft-versionens plattformsbibliotek finns bara för Mac med Intel-processor. Version 1.19 och senare fungerar på Mac med Apple-chip.",
     "This RTX Remix release is no longer available. Choose another version.": "Den här utgåvan av RTX Remix är inte längre tillgänglig. Välj en annan version.",
     "This RTX Remix version isn’t available.": "Den här RTX Remix-versionen är inte tillgänglig.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Det här kontot har ingen Minecraft: Java Edition-profil än. Skapa en på minecraft.net och försök sedan igen.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "Det här är inte en vanlig mapp.",
     "This is not a room.": "Det här är inte ett rum.",
     "This is not a server address.": "Det här är inte en serveradress.",
-    "This is not a server from the catalog.": "Det här är inte en server från katalogen.",
+    "This is not a server from the catalog.": "Den här servern finns inte i serverkatalogen.",
     "This is not a server pack from the catalog.": "Det här är inte ett serverpaket från katalogen.",
     "This is not a sound device.": "Det här är inte en ljudenhet.",
     "This isn’t a step in joining a server.": "Det här är inte ett steg i att ansluta till en server.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "Överföringen av världen använder ett format som inte stöds.",
     "This file isn’t a Minecraft mod (.jar).": "Den här filen är ingen Minecraft-modd (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Dra in bara en mapp, en zip-fil eller en .mrpack-fil.",
-    "Too many files selected.": "För många filer har valts."
+    "Too many files selected.": "För många filer har valts.",
+    "Opening Terminal": "Öppnar Terminal",
+    "Opening Terminal is only available on macOS.": "Terminal kan bara öppnas på macOS.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Den här Minecraft-versionen kräver Rosetta 2 på datorer med Apple Silicon. Öppna Terminal och kör: softwareupdate --install-rosetta. Försök sedan igen.",
+    "Choose a name for the installation.": "Ange ett namn på installationen.",
+    "Choose an installation to update.": "Välj en installation att uppdatera.",
+    "Nothing is waiting to be taken out.": "Det finns inget att ta bort här.",
+    "Nothing is waiting to be tried again.": "Det finns inget att försöka med igen här.",
+    "Saving the pending setup": "Sparar den väntande installationen",
+    "The data folder isn’t ready yet.": "Datamappen är inte klar än.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Launchern startades om innan modpaketets filer hade kopierats. Importera det igen.",
+    "The update was cancelled.": "Uppdateringen avbröts.",
+    "There is no pending modpack update to retry.": "Det finns ingen väntande modpaketsuppdatering att försöka med igen.",
+    "There is nothing to update.": "Det finns inget att uppdatera.",
+    "This content cannot be added.": "Det här innehållet kan inte läggas till.",
+    "This installation no longer exists.": "Den här installationen finns inte längre.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "För mycket väntar i Nedladdningar. Vänta tills en del är klart.",
+    "Wait until the builds in Downloads are imported.": "Vänta tills modpaketen i Nedladdningar har importerats."
   }
 }

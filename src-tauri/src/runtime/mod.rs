@@ -16,6 +16,7 @@ pub mod custom;
 pub mod extract;
 pub mod mojang;
 pub mod probe;
+pub mod rosetta;
 pub mod stamp;
 pub mod tree;
 

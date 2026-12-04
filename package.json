@@ -2,7 +2,7 @@
   "name": "launcher",
   "private": true,
   "license": "AGPL-3.0-only",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Independent desktop launcher for Minecraft: Java Edition (provisional name).",
   "type": "module",
   "engines": {
@@ -21,9 +21,9 @@
     "i18n": "node scripts/i18n.mjs",
     "i18n:check": "node scripts/i18n.mjs --check",
     "tauri": "tauri",
-    "rust:fmt": "cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check && cargo fmt --manifest-path crates/mod-meta/Cargo.toml -- --check && cargo fmt --manifest-path crates/setup/Cargo.toml -- --check && cargo fmt --manifest-path crates/data-place/Cargo.toml -- --check && cargo fmt --manifest-path crates/i18n-fmt/Cargo.toml -- --check && cargo fmt --manifest-path shared/skin-recipe/Cargo.toml -- --check && cargo fmt --manifest-path shared/apk-mark/Cargo.toml -- --check",
-    "rust:lint": "cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --locked -- -D warnings && cargo clippy --manifest-path crates/mod-meta/Cargo.toml --all-targets --locked -- -D warnings && cargo clippy --manifest-path crates/setup/Cargo.toml --all-targets --locked -- -D warnings && cargo clippy --manifest-path crates/data-place/Cargo.toml --all-targets --locked -- -D warnings && cargo clippy --manifest-path crates/i18n-fmt/Cargo.toml --all-targets --locked -- -D warnings && cargo clippy --manifest-path shared/skin-recipe/Cargo.toml --all-targets --locked -- -D warnings && cargo clippy --manifest-path shared/apk-mark/Cargo.toml --all-targets --locked -- -D warnings",
-    "rust:test": "cargo test --manifest-path src-tauri/Cargo.toml --locked && cargo test --manifest-path crates/mod-meta/Cargo.toml --locked && cargo test --manifest-path crates/setup/Cargo.toml --locked && cargo test --manifest-path crates/data-place/Cargo.toml --locked && cargo test --manifest-path crates/i18n-fmt/Cargo.toml --locked && cargo test --manifest-path shared/skin-recipe/Cargo.toml --locked && cargo test --manifest-path shared/apk-mark/Cargo.toml --locked",
+    "rust:fmt": "cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check && cargo fmt --manifest-path crates/mod-meta/Cargo.toml -- --check && cargo fmt --manifest-path crates/setup/Cargo.toml -- --check && cargo fmt --manifest-path crates/data-place/Cargo.toml -- --check && cargo fmt --manifest-path crates/i18n-fmt/Cargo.toml -- --check && cargo fmt --manifest-path shared/skin-recipe/Cargo.toml -- --check && cargo fmt --manifest-path shared/apk-mark/Cargo.toml -- --check && cargo fmt --manifest-path shared/crash-analyze/Cargo.toml -- --check",
+    "rust:lint": "cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --locked -- -D warnings && cargo clippy --manifest-path crates/mod-meta/Cargo.toml --all-targets --locked -- -D warnings && cargo clippy --manifest-path crates/setup/Cargo.toml --all-targets --locked -- -D warnings && cargo clippy --manifest-path crates/data-place/Cargo.toml --all-targets --locked -- -D warnings && cargo clippy --manifest-path crates/i18n-fmt/Cargo.toml --all-targets --locked -- -D warnings && cargo clippy --manifest-path shared/skin-recipe/Cargo.toml --all-targets --locked -- -D warnings && cargo clippy --manifest-path shared/apk-mark/Cargo.toml --all-targets --locked -- -D warnings && cargo clippy --manifest-path shared/crash-analyze/Cargo.toml --all-targets --locked -- -D warnings",
+    "rust:test": "cargo test --manifest-path src-tauri/Cargo.toml --locked && cargo test --manifest-path crates/mod-meta/Cargo.toml --locked && cargo test --manifest-path crates/setup/Cargo.toml --locked && cargo test --manifest-path crates/data-place/Cargo.toml --locked && cargo test --manifest-path crates/i18n-fmt/Cargo.toml --locked && cargo test --manifest-path shared/skin-recipe/Cargo.toml --locked && cargo test --manifest-path shared/apk-mark/Cargo.toml --locked && cargo test --manifest-path shared/crash-analyze/Cargo.toml --locked",
     "check": "npm run i18n:check && npm run typecheck && npm run lint && npm run format:check && npm test && npm run rust:fmt && npm run rust:lint && npm run rust:test"
   },
   "dependencies": {

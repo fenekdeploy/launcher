@@ -300,6 +300,8 @@ pub trait LaunchHost: StateAccess {
     }
     /// The process is running; schedule the window unload if configured.
     fn run_started(&self, run_id: &str);
+    /// The game's log reported its graphical window is opening (`logs::opens_game_window`).
+    fn game_window_opened(&self, _run_id: &str) {}
     /// The process exited; a pending unload must not happen.
     fn process_exited(&self, run_id: &str);
     /// Output drained and cleanup done; make sure one window shows the result.
@@ -635,6 +637,7 @@ impl LaunchService {
             untrusted: false,
             graphics_retry: false,
             graphics_restarted: false,
+            window_opened: true,
         });
         let host = Arc::clone(&self.host);
         let run_id = record.run_id.clone();
@@ -948,6 +951,7 @@ impl LaunchService {
             untrusted: false,
             graphics_retry: false,
             graphics_restarted: restarted,
+            window_opened: false,
         });
         state.console().info(match &mode {
             LaunchMode::NoToken(profile) if profile.is_full_game() => format!(
@@ -1600,6 +1604,12 @@ impl LaunchService {
                 LockState::Complete(lock) if lock.instance_id == instance_id => *lock,
                 _ => return Err(repair_needed("lock")),
             };
+            crate::runtime::rosetta::ensure_available(lock.os, lock.arch)?;
+            if crate::runtime::rosetta::needed(lock.os, lock.arch) {
+                self.host.app_state().console().info(
+                    "Running Intel (x86_64) Java through Rosetta 2 for this Minecraft version",
+                );
+            }
             // Locked files, and what a loader installer produced: existence and size
             // (full hashes are Repair's job).
             let mut files = lock.artifacts.clone();
@@ -2399,7 +2409,10 @@ impl LaunchService {
         .await
         .map_err(|_| LauncherError::internal("A Java check stopped unexpectedly."))?
         .map_err(|e| {
-            if e.code == ErrorCode::PermissionDenied {
+            if matches!(
+                e.code,
+                ErrorCode::PermissionDenied | ErrorCode::UnsupportedPlatform
+            ) {
                 return e;
             }
             let mut error = LauncherError::new(
@@ -2527,19 +2540,11 @@ impl LaunchService {
                 closed = applied.closed();
                 stands_in = applied.stands_in();
                 offline = applied.offline();
-                #[cfg(windows)]
-                let command = {
-                    use std::os::windows::process::CommandExt as _;
-                    let mut command = command;
-                    command
-                        .creation_flags(super::advanced::creation_flags(advanced, smooth, closed));
-                    command
-                };
                 (Start::Command(command, input, plan), grouped)
             }
             phone => (phone, false),
         };
-        let windows_flags = super::advanced::creation_flags(advanced, smooth, closed);
+        let windows_flags = super::advanced::creation_flags(advanced, smooth);
         let post_exit = advanced
             .post_exit
             .clone()
@@ -2609,7 +2614,8 @@ impl LaunchService {
         }
         let (sink_log, sink_tail) = (Arc::clone(&log), Arc::clone(&tail));
         let console_host = Arc::clone(&self.host);
-        let mut events = crate::console::GameLines::default();
+        let events = Arc::new(Mutex::new(crate::console::GameLines::default()));
+        let (sink_events, finish_events) = (Arc::clone(&events), events);
         // A question on the console repeats forever on the game's empty input;
         // after a few the launcher ends the game and explains it.
         let asked = Arc::new(std::sync::atomic::AtomicBool::new(false));
@@ -2646,6 +2652,8 @@ impl LaunchService {
         // probe run are not counted.
         let mut untrusted_seen = probe || cfg!(target_os = "android");
         let untrusted_run = run_id.to_owned();
+        let mut window_notified = false;
+        let window_run = run_id.to_owned();
         let sink = Box::new(move |line: OutputLine| {
             if !untrusted_seen && super::trust::is_pkix(&line.text) {
                 untrusted_seen = true;
@@ -2661,6 +2669,13 @@ impl LaunchService {
                     ms.min(crate::frames::MAX_BEHIND_LINE_MS),
                     std::sync::atomic::Ordering::Relaxed,
                 );
+            }
+            if !window_notified && super::logs::opens_game_window(&line.text) {
+                window_notified = true;
+                console_host
+                    .app_state()
+                    .update_run(&window_run, |run| run.window_opened = true);
+                console_host.game_window_opened(&window_run);
             }
             sink_clock.line(
                 &line.text,
@@ -2768,14 +2783,21 @@ impl LaunchService {
             let console = console_host.app_state().console();
             if line.stream == Stream::Stderr {
                 console.game(true, &text);
-            } else if let Some((level, folded)) = events.feed(&text) {
+                lock_or(&sink_log).write_line(&text);
+                lock_or(&sink_tail).push(OutputLine {
+                    stream: line.stream,
+                    text,
+                });
+            } else if let Some((level, folded)) = lock_or(&sink_events).feed(&text) {
                 console.game_event(level, &folded);
+                for sub in folded.split('\n') {
+                    lock_or(&sink_log).write_line(sub);
+                    lock_or(&sink_tail).push(OutputLine {
+                        stream: line.stream,
+                        text: sub.to_owned(),
+                    });
+                }
             }
-            lock_or(&sink_log).write_line(&text);
-            lock_or(&sink_tail).push(OutputLine {
-                stream: line.stream,
-                text,
-            });
         });
         let exited_host = Arc::clone(&self.host);
         let exited_id = run_id.to_owned();
@@ -2813,6 +2835,16 @@ impl LaunchService {
             let state = finish_host.app_state();
             if let Some(ad) = &finish_ad {
                 ad.ended(state);
+            }
+            if let Some((level, folded)) = lock_or(&finish_events).flush() {
+                state.console().game_event(level, &folded);
+                for sub in folded.split('\n') {
+                    lock_or(&log).write_line(sub);
+                    lock_or(&tail).push(OutputLine {
+                        stream: Stream::Stdout,
+                        text: sub.to_owned(),
+                    });
+                }
             }
             let lines: Vec<String> = lock_or(&tail).lines().map(|l| l.text.clone()).collect();
             let dropped = lock_or(&tail).dropped();
@@ -3215,7 +3247,7 @@ impl LaunchService {
             }
         };
         let tree = if whole_tree {
-            child::Tree::EndsWithChild { windows_flags }
+            child::Tree::EndsWithChild
         } else if grouped {
             child::Tree::Group
         } else {
@@ -3223,17 +3255,20 @@ impl LaunchService {
         };
         let supervised = match start {
             Start::Command(command, input, _) => {
-                let (supervised, mut stdin) =
-                    child::spawn_with_stdin_in(command, tree, sink, on_process_exit, on_exit)
-                        .map_err(|error| {
-                            crate::error::java_blocked(&error).unwrap_or_else(|| {
-                                LauncherError::new(
-                                    ErrorCode::GameSpawnFailed,
-                                    "Couldn’t start Java.",
-                                )
-                                .with_detail("ioKind", format!("{:?}", error.kind()))
-                            })
-                        })?;
+                let (supervised, mut stdin) = child::spawn_with_stdin_in(
+                    command,
+                    tree,
+                    windows_flags,
+                    sink,
+                    on_process_exit,
+                    on_exit,
+                )
+                .map_err(|error| {
+                    crate::error::java_blocked(&error).unwrap_or_else(|| {
+                        LauncherError::new(ErrorCode::GameSpawnFailed, "Couldn’t start Java.")
+                            .with_detail("ioKind", format!("{:?}", error.kind()))
+                    })
+                })?;
                 // The entry class reads the main class and game arguments to the
                 // end, then starts the game; a game that ends first only breaks the
                 // pipe.

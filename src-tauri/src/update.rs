@@ -14,6 +14,7 @@
 #[cfg(any(test, target_os = "android"))]
 pub mod phone;
 pub mod rollback;
+pub mod staged;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -54,6 +55,56 @@ pub fn public_key() -> Option<&'static str> {
     option_env!("LAUNCHER_UPDATE_PUBKEY").filter(|k| !k.trim().is_empty())
 }
 
+/// How this copy of the launcher receives updates, so the UI can show tailored
+/// guidance (copyable `apt`/`dnf`/`flatpak` command vs in-app install).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum InstallKind {
+    /// Self-updating binary (Windows NSIS, macOS `.app`, Linux AppImage, Android APK).
+    #[default]
+    #[serde(rename = "self")]
+    SelfUpdate,
+    /// Debian/Ubuntu `.deb` with our APT repository.
+    Deb,
+    /// Fedora/openSUSE/RHEL `.rpm` with our DNF repository.
+    Rpm,
+    /// Sandboxed Flatpak install (`flatpak update to.fenek.launcher`).
+    Flatpak,
+    /// Unbundled Linux install managed externally (e.g. AUR / system package).
+    External,
+}
+
+fn detect_install_kind(
+    flatpak: bool,
+    linux: bool,
+    bundle: Option<tauri::utils::config::BundleType>,
+    appimage: bool,
+) -> InstallKind {
+    if flatpak {
+        return InstallKind::Flatpak;
+    }
+    if !linux {
+        return InstallKind::SelfUpdate;
+    }
+    match bundle {
+        Some(tauri::utils::config::BundleType::Deb) => InstallKind::Deb,
+        Some(tauri::utils::config::BundleType::Rpm) => InstallKind::Rpm,
+        Some(tauri::utils::config::BundleType::AppImage) => InstallKind::SelfUpdate,
+        None if appimage => InstallKind::SelfUpdate,
+        _ => InstallKind::External,
+    }
+}
+
+/// The update delivery kind of this running build.
+pub fn current_install_kind() -> InstallKind {
+    detect_install_kind(
+        crate::app_menu::is_flatpak(),
+        cfg!(target_os = "linux"),
+        tauri::utils::platform::bundle_type(),
+        std::env::var_os("APPIMAGE").is_some(),
+    )
+}
+
 /// Whether this install receives binary updates from an external store or package
 /// manager without an updater manifest of its own (Flatpak, or a non-bundle Linux
 /// install such as AUR). `.deb` and `.rpm` keep `false` so the player still gets
@@ -64,7 +115,10 @@ fn externally_managed(
     bundle: Option<tauri::utils::config::BundleType>,
     appimage: bool,
 ) -> bool {
-    flatpak || (linux && bundle.is_none() && !appimage)
+    matches!(
+        detect_install_kind(flatpak, linux, bundle, appimage),
+        InstallKind::Flatpak | InstallKind::External
+    )
 }
 
 /// Whether this install should check `upd.lapi.sh` for launcher binary updates.
@@ -342,6 +396,11 @@ pub struct UpdateView {
     /// A phone may not install apps from the launcher yet: the player is shown how to
     /// allow it, and the install goes on when they come back.
     pub needs_permission: bool,
+    /// How this copy of the launcher receives updates (`self`, `deb`, `rpm`, `flatpak`, `external`).
+    pub install_kind: InstallKind,
+    /// macOS: set when the launcher runs from a disk image or App Translocation and
+    /// needs to move into Applications before it can self-update.
+    pub misplaced: Option<crate::app_place::Place>,
 }
 
 /// What the manifest offers this install.
@@ -696,11 +755,23 @@ async fn go_back<R: Runtime>(
     update.install(&bytes).map_err(|e| e.to_string())
 }
 
+/// A verified update ready to install; on desktop the payload normally lives on
+/// disk (`staged::keep`) rather than pinned in RAM, falling back to `Some(bytes)`
+/// only if disk staging failed.
+struct ReadyUpdate {
+    update: Update,
+    #[cfg_attr(
+        target_os = "android",
+        expect(dead_code, reason = "a phone keeps its checked APK in a file")
+    )]
+    bytes: Option<Vec<u8>>,
+}
+
 /// The downloaded update waiting for the launcher to close.
 #[derive(Default)]
 pub struct Updates {
     offered: Mutex<Option<Update>>,
-    ready: Mutex<Option<(Update, Vec<u8>)>>,
+    ready: Mutex<Option<ReadyUpdate>>,
     /// A check or download runs.
     busy: AtomicBool,
     /// The interface has shown in this run.
@@ -722,6 +793,11 @@ impl Drop for Busy<'_> {
 impl Updates {
     fn start(&self) -> Option<Busy<'_>> {
         (!self.busy.swap(true, Ordering::SeqCst)).then_some(Busy(&self.busy))
+    }
+
+    /// Whether a verified update is downloaded and waiting to be installed.
+    pub fn is_ready(&self) -> bool {
+        lock(&self.ready).is_some()
     }
 }
 
@@ -752,10 +828,19 @@ fn failure(state: &AppState, what: &str, error: &tauri_plugin_updater::Error) ->
     kind
 }
 
+/// Whether the player is currently sitting in a voice call (must never be
+/// interrupted by a background update restart).
+fn voice_in_call<R: Runtime>(app: &AppHandle<R>) -> bool {
+    app.try_state::<Arc<crate::voice::call::Voice>>()
+        .is_some_and(|voice| voice.state().room.is_some())
+}
+
 impl Updates {
     fn view(state: &AppState) -> UpdateView {
         let mut view = state.update();
         view.configured = self_update_configured();
+        view.install_kind = current_install_kind();
+        view.misplaced = crate::app_place::place();
         view
     }
 
@@ -765,12 +850,70 @@ impl Updates {
         state.set_update(view);
     }
 
+    /// Notice-only check for externally managed Linux builds (Flatpak / AUR):
+    /// surfaces an update ONLY when the channel marks it `mandatory` (or revokes
+    /// the running version), so players never stay stuck on a broken build.
+    async fn check_external_mandatory(&self, state: &AppState, key: &str, seed: u32) {
+        let settings = state.settings();
+        let Ok(client) =
+            crate::net::PublicClient::new(crate::net::SourcePolicy::Routes, state.app_version())
+        else {
+            return;
+        };
+        let endpoint = format!(
+            "{}/v1/{}/linux-x86_64-deb.json",
+            base(),
+            settings.update_channel.path()
+        );
+        let Ok(url) = url::Url::parse(&endpoint) else {
+            return;
+        };
+        let Ok((status, _, body)) = client.fetch_document(&url, |r| r, 256 * 1024).await else {
+            return;
+        };
+        if !status.is_success() {
+            return;
+        }
+        let Ok(manifest) = serde_json::from_slice::<Value>(&body) else {
+            return;
+        };
+        let current = state.app_version().to_owned();
+        let offer = decide(
+            &current,
+            &manifest,
+            seed,
+            settings.skipped_version.as_deref(),
+            &Trust {
+                channel: settings.update_channel.path(),
+                key: Some(key),
+            },
+        );
+        match offer {
+            Some(offer) if offer.mandatory => {
+                crate::stats::event(state, crate::stats::Area::Update, "found");
+                // Flatpak and the AUR update through their own stores: the manifest's
+                // link is a .deb, which is neither (find-bugs P14).
+                let download_url: Option<String> = None;
+                Self::set(state, |v| {
+                    v.phase = Phase::Notice;
+                    v.version = Some(offer.version.clone());
+                    v.notes = offer.notes.clone();
+                    v.mandatory = true;
+                    v.download_url = download_url;
+                    v.error = None;
+                });
+                state.console().info(format!(
+                    "Update: mandatory version {} is available",
+                    offer.version
+                ));
+            }
+            _ => self.nothing_offered(state),
+        }
+    }
+
     /// Asks the channel's manifest; `manual` reports a failure to the player.
     pub async fn check<R: Runtime>(&self, app: &AppHandle<R>, manual: bool) {
         let state = app.state::<AppState>();
-        if !self_update_configured() {
-            return;
-        }
         let Some(key) = public_key() else {
             return;
         };
@@ -796,6 +939,17 @@ impl Updates {
                 seed
             }
         };
+        if !self_update_configured() {
+            // Flatpak / AUR: binary self-updates stay off, but mandatory / revoked
+            // releases still surface as a clear notice.
+            if matches!(
+                current_install_kind(),
+                InstallKind::Flatpak | InstallKind::External
+            ) {
+                self.check_external_mandatory(&state, key, seed).await;
+            }
+            return;
+        }
         let endpoint = format!(
             "{}{}",
             base(),
@@ -820,17 +974,6 @@ impl Updates {
             Err(e) => Err(e),
         };
         let current = state.app_version().to_owned();
-        let found = found.map(|update| {
-            update.filter(|u| {
-                let fits = fits_here(u);
-                if !fits {
-                    state
-                        .console()
-                        .warn("Update: the offered file is signed for another install");
-                }
-                fits
-            })
-        });
         match found {
             Ok(Some(update)) => match decide(
                 &current,
@@ -843,8 +986,19 @@ impl Updates {
                 },
             ) {
                 Some(offer) => {
+                    // Notice-only manifests (.deb / .rpm) carry no binary signature;
+                    // installable offers must always carry a signature matching this
+                    // platform and version.
+                    if offer.installable && !fits_here(&update) {
+                        state
+                            .console()
+                            .warn("Update: the offered file is signed for another install");
+                        self.nothing_offered(&state);
+                        return;
+                    }
                     crate::stats::event(&state, crate::stats::Area::Update, "found");
                     let installable = offer.installable;
+                    let misplaced = crate::app_place::place();
                     Self::set(&state, |v| {
                         v.phase = if installable {
                             Phase::Available
@@ -855,6 +1009,7 @@ impl Updates {
                         v.notes = offer.notes.clone();
                         v.mandatory = offer.mandatory;
                         v.download_url = offer.download_url.clone();
+                        v.misplaced = misplaced;
                         v.error = None;
                     });
                     state
@@ -865,7 +1020,17 @@ impl Updates {
                         if self.take_kept(&state, &update) {
                             return;
                         }
+                        #[cfg(not(target_os = "android"))]
+                        if misplaced.is_none() && self.take_staged(&state, &update) {
+                            return;
+                        }
                         *lock(&self.offered) = Some(update);
+                        // On macOS, wait until the player moves the launcher out of its
+                        // disk image / App Translocation before downloading an update
+                        // that cannot overwrite the read-only bundle.
+                        if misplaced.is_some() {
+                            return;
+                        }
                         // A phone on mobile data downloads on a press only.
                         #[cfg(target_os = "android")]
                         let metered = settings.metered || phone::metered();
@@ -894,15 +1059,56 @@ impl Updates {
 
     /// The channel offers no version for this install now.
     fn nothing_offered(&self, state: &AppState) {
-        // An APK kept for a version no longer offered is not installed.
-        #[cfg(target_os = "android")]
+        // An APK or staged package kept for a version no longer offered is not installed.
         if let Some(root) = state.data_root() {
+            #[cfg(target_os = "android")]
             phone::forget(root.path());
+            #[cfg(not(target_os = "android"))]
+            staged::forget(root.path());
         }
         Self::set(state, |v| {
             v.phase = Phase::Idle;
             v.error = None;
         });
+    }
+
+    /// Desktop equivalent of [`Self::take_kept`]: promotes a previously staged
+    /// package for `update.version` directly to `Phase::Ready` without re-downloading.
+    #[cfg(not(target_os = "android"))]
+    fn take_staged(&self, state: &AppState, update: &Update) -> bool {
+        let Some(root) = state.data_root() else {
+            return false;
+        };
+        let kept = staged::kept(root.path());
+        if kept.as_deref() != Some(update.version.as_str()) {
+            if kept.is_some() {
+                staged::forget(root.path());
+            }
+            return false;
+        }
+        // Only a package that still matches this offer's signature waits as ready; a
+        // short or changed one goes, and the offer downloads again (find-bugs P11).
+        let checked = staged::read(root.path(), &update.version)
+            .ok()
+            .filter(|bytes| !bytes.is_empty() && update.verify(bytes).is_ok());
+        let Some(size) = checked.map(|bytes| bytes.len() as u64) else {
+            staged::forget(root.path());
+            return false;
+        };
+        state.console().info(format!(
+            "Update: version {} was already downloaded and waits to be installed",
+            update.version
+        ));
+        *lock(&self.ready) = Some(ReadyUpdate {
+            update: update.clone(),
+            bytes: None,
+        });
+        Self::set(state, |v| {
+            v.phase = Phase::Ready;
+            v.downloaded = size;
+            v.total = Some(size);
+        });
+        true
     }
 
     /// A phone that kept the checked APK of the offered version, downloaded before a
@@ -926,7 +1132,10 @@ impl Updates {
             "Update: version {} was downloaded and checked before; it waits for Install",
             update.version
         ));
-        *lock(&self.ready) = Some((update.clone(), Vec::new()));
+        *lock(&self.ready) = Some(ReadyUpdate {
+            update: update.clone(),
+            bytes: None,
+        });
         Self::set(state, |v| {
             v.phase = Phase::Ready;
             v.downloaded = size;
@@ -936,12 +1145,19 @@ impl Updates {
     }
 
     /// How long the launcher waits after its start before the first check: a phone
-    /// with a downloaded update offers it almost at once.
+    /// or desktop with a staged update offers it almost at once.
     pub fn first_wait(state: &AppState) -> Duration {
         #[cfg(target_os = "android")]
         if state
             .data_root()
             .is_some_and(|root| phone::kept(root.path()).is_some())
+        {
+            return Duration::from_secs(3);
+        }
+        #[cfg(not(target_os = "android"))]
+        if state
+            .data_root()
+            .is_some_and(|root| staged::kept(root.path()).is_some())
         {
             return Duration::from_secs(3);
         }
@@ -1034,7 +1250,7 @@ impl Updates {
                 // A phone keeps the checked APK in a file for Android's installer, not
                 // 100 MB in memory.
                 #[cfg(target_os = "android")]
-                let bytes = {
+                let ram_bytes: Option<Vec<u8>> = {
                     let kept = state
                         .data_root()
                         .ok_or_else(|| std::io::Error::other("no data folder"));
@@ -1051,10 +1267,29 @@ impl Updates {
                         });
                         return;
                     }
-                    Vec::new()
+                    None
+                };
+                // Desktop stages the verified payload on disk so it neither pins
+                // 60–100 MB in RAM while idling in the tray nor vanishes on reboot.
+                #[cfg(not(target_os = "android"))]
+                let ram_bytes: Option<Vec<u8>> = match state
+                    .data_root()
+                    .ok_or_else(|| std::io::Error::other("no data folder"))
+                    .and_then(|root| staged::keep(root.path(), &update.version, &bytes))
+                {
+                    Ok(_) => None,
+                    Err(e) => {
+                        state.console().warn(format!(
+                            "Update: staging on disk failed, keeping in memory: {e}"
+                        ));
+                        Some(bytes)
+                    }
                 };
                 crate::stats::event(&state, crate::stats::Area::Update, "downloaded");
-                *lock(&self.ready) = Some((update, bytes));
+                *lock(&self.ready) = Some(ReadyUpdate {
+                    update,
+                    bytes: ram_bytes,
+                });
                 Self::set(&state, |v| {
                     v.phase = Phase::Ready;
                     v.downloaded = size;
@@ -1071,6 +1306,21 @@ impl Updates {
         }
     }
 
+    /// Reads the ready package bytes (from RAM fallback or disk staging).
+    #[cfg(not(target_os = "android"))]
+    fn take_ready_bytes(state: &AppState, ready: ReadyUpdate) -> Result<(Update, Vec<u8>), String> {
+        let bytes = match ready.bytes {
+            Some(bytes) => bytes,
+            None => {
+                let root = state
+                    .data_root()
+                    .ok_or_else(|| "no data folder".to_owned())?;
+                staged::read(root.path(), &ready.update.version).map_err(|e| e.to_string())?
+            }
+        };
+        Ok((ready.update, bytes))
+    }
+
     /// Something runs that an install must not interrupt: a game, an install,
     /// or a world server, whose files must not change under it (W11).
     fn busy_now(state: &AppState) -> bool {
@@ -1078,59 +1328,145 @@ impl Updates {
     }
 
     /// When the launcher closes: installs a ready update unless a game or an
-    /// install runs. On Windows the installer takes over after this returns.
+    /// install runs. On Windows the installer takes over silently (`/S /UPDATE`).
     pub fn install_on_close(&self, state: &AppState) {
         // A phone installs only when the player presses «Install» and confirms.
-        if cfg!(target_os = "android") {
-            return;
+        #[cfg(target_os = "android")]
+        {
+            let _ = state;
         }
-        let Some((update, bytes)) = lock(&self.ready).take() else {
-            return;
-        };
-        if Self::busy_now(state) {
-            state.console().info(
-                "Update: a game, an install or a world is running; the update is fetched again and installed at a later close",
-            );
-            return;
-        }
-        state
-            .console()
-            .info(format!("Update: installing version {}", update.version));
-        Self::watch(state, &update.version);
-        if let Err(e) = update.restart_after_install(false).install(&bytes) {
+        #[cfg(not(target_os = "android"))]
+        {
+            let Some(ready) = lock(&self.ready).take() else {
+                return;
+            };
+            if Self::busy_now(state) {
+                state.console().info(
+                    "Update: a game, an install or a world is running; the staged update will be installed at a later close",
+                );
+                return;
+            }
+            let (update, bytes) = match Self::take_ready_bytes(state, ready) {
+                Ok(pair) => pair,
+                Err(e) => {
+                    state.console().warn(format!(
+                        "Update: could not read staged package on close: {e}"
+                    ));
+                    return;
+                }
+            };
             state
                 .console()
-                .warn(format!("Update: installing failed: {e}"));
-            crate::stats::event(state, crate::stats::Area::Update, "failed_install");
+                .info(format!("Update: installing version {}", update.version));
+            Self::watch(state, &update.version);
+            if let Err(e) = update.restart_after_install(false).install(&bytes) {
+                state
+                    .console()
+                    .warn(format!("Update: installing failed: {e}"));
+                crate::stats::event(state, crate::stats::Area::Update, "failed_install");
+            }
+        }
+    }
+
+    /// Called when the player closes the main window into the tray/Dock while a
+    /// verified update is ready and nothing active (game, install, world, voice call)
+    /// would be interrupted. Installs silently and restarts quietly back into the tray.
+    pub fn install_for_tray_restart<R: Runtime>(&self, app: &AppHandle<R>) -> bool {
+        #[cfg(target_os = "android")]
+        {
+            let _ = app;
+            false
+        }
+        #[cfg(not(target_os = "android"))]
+        {
+            let state = app.state::<AppState>();
+            if Self::busy_now(&state) || voice_in_call(app) {
+                return false;
+            }
+            let Some(ready) = lock(&self.ready).take() else {
+                return false;
+            };
+            let (update, bytes) = match Self::take_ready_bytes(&state, ready) {
+                Ok(pair) => pair,
+                Err(e) => {
+                    state.console().warn(format!(
+                        "Update: could not read staged package for tray restart: {e}"
+                    ));
+                    return false;
+                }
+            };
+            if let Some(root) = state.data_root() {
+                staged::mark_start_in_tray(root.path(), &update.version);
+            }
+            state.console().info(format!(
+                "Update: installing version {} silently while closing to tray",
+                update.version
+            ));
+            Self::watch(&state, &update.version);
+            match update.restart_after_install(true).install(&bytes) {
+                // Windows exits inside `install` and NSIS `/S /UPDATE /R` relaunches
+                // into the tray using the one-shot `start-in-tray` marker.
+                Ok(()) => {
+                    app.restart();
+                }
+                Err(e) => {
+                    if let Some(root) = state.data_root() {
+                        staged::drop_start_in_tray(root.path());
+                    }
+                    let message = failure(&state, "installing", &e);
+                    let download = Self::view(&state).download_url;
+                    Self::set(&state, |v| {
+                        v.phase = Phase::Failed;
+                        v.error = Some(message);
+                        v.download_url = download;
+                    });
+                    false
+                }
+            }
         }
     }
 
     /// "Restart now": installs the ready update and starts the new version.
     pub fn restart_now<R: Runtime>(&self, app: &AppHandle<R>) -> LauncherResult<()> {
         let state = app.state::<AppState>();
-        if Self::busy_now(&state) {
+        if Self::busy_now(&state) || voice_in_call(app) {
             return Err(LauncherError::new(
                 ErrorCode::AppBusy,
                 "Close the game and the world you’re hosting, wait for installs to finish, then restart the launcher to update.",
             ));
         }
-        if cfg!(target_os = "android") {
-            return self.install_on_phone(app);
+        #[cfg(target_os = "android")]
+        {
+            self.install_on_phone(app)
         }
-        let Some((update, bytes)) = lock(&self.ready).take() else {
-            return Err(LauncherError::invalid_input(
-                "No update has been downloaded.",
+        #[cfg(not(target_os = "android"))]
+        {
+            let Some(ready) = lock(&self.ready).take() else {
+                return Err(LauncherError::invalid_input(
+                    "No update has been downloaded.",
+                ));
+            };
+            let (update, bytes) = Self::take_ready_bytes(&state, ready).map_err(|_| {
+                Self::set(&state, |v| {
+                    v.phase = Phase::Failed;
+                    v.error = Some(UpdateError::Install);
+                });
+                LauncherError::new(
+                    ErrorCode::Internal,
+                    "Couldn’t install the update. Download it from the link instead.",
+                )
+            })?;
+            state.console().info(format!(
+                "Update: installing version {} and restarting",
+                update.version
             ));
-        };
-        state.console().info(format!(
-            "Update: installing version {} and restarting",
-            update.version
-        ));
-        Self::watch(&state, &update.version);
-        match update.install(&bytes) {
-            // Windows does not get here: its installer restarts the launcher.
-            Ok(()) => app.restart(),
-            Err(e) => {
+            Self::watch(&state, &update.version);
+            // The splash says the update is going in: only once the package is known
+            // to be good, or it would hang over a refused one (find-bugs P12).
+            if let Err(e) = update.verify(&bytes) {
+                if let Some(root) = state.data_root() {
+                    staged::forget(root.path());
+                }
                 let message = failure(&state, "installing", &e);
                 let download = Self::view(&state).download_url;
                 Self::set(&state, |v| {
@@ -1138,10 +1474,40 @@ impl Updates {
                     v.error = Some(message);
                     v.download_url = download;
                 });
-                Err(LauncherError::new(
+                return Err(LauncherError::new(
                     ErrorCode::Internal,
                     "Couldn’t install the update. Download it from the link instead.",
-                ))
+                ));
+            }
+            // On Windows, NSIS runs completely silently (`/S /UPDATE /R`). Show our
+            // branded native Workbench updating card until the updated launcher opens.
+            let settings = state.settings();
+            let dark = match settings.theme {
+                crate::storage::models::Theme::Dark => Some(true),
+                crate::storage::models::Theme::Light => Some(false),
+                crate::storage::models::Theme::System => None,
+            };
+            staged::spawn_windows_updating_splash(
+                &update.version,
+                settings.language.as_str(),
+                dark,
+            );
+            match update.install(&bytes) {
+                // Windows does not get here: its installer restarts the launcher.
+                Ok(()) => app.restart(),
+                Err(e) => {
+                    let message = failure(&state, "installing", &e);
+                    let download = Self::view(&state).download_url;
+                    Self::set(&state, |v| {
+                        v.phase = Phase::Failed;
+                        v.error = Some(message);
+                        v.download_url = download;
+                    });
+                    Err(LauncherError::new(
+                        ErrorCode::Internal,
+                        "Couldn’t install the update. Download it from the link instead.",
+                    ))
+                }
             }
         }
     }
@@ -1151,6 +1517,7 @@ impl Updates {
     /// until the new version is in: Android ends this process for it.
     /// The first press only asks whether the launcher may install apps; once the player
     /// has been shown how, the next press opens Android's page for it.
+    #[cfg_attr(not(target_os = "android"), allow(dead_code))]
     fn install_on_phone<R: Runtime>(&self, app: &AppHandle<R>) -> LauncherResult<()> {
         let ask = Self::view(&app.state::<AppState>()).needs_permission;
         self.hand_to_android(app, ask)
@@ -1168,7 +1535,7 @@ impl Updates {
         let state = app.state::<AppState>();
         let version = lock(&self.ready)
             .as_ref()
-            .map(|(update, _)| update.version.clone())
+            .map(|r| r.update.version.clone())
             .ok_or_else(|| LauncherError::invalid_input("No update has been downloaded."))?;
         let apk = state
             .data_root()
@@ -1216,6 +1583,7 @@ impl Updates {
     }
 
     /// The new version's starts are counted until one goes well.
+    #[cfg(not(target_os = "android"))]
     fn watch(state: &AppState, to: &str) {
         if let Some(root) = state.data_root()
             && let Err(e) =
@@ -1305,10 +1673,13 @@ impl Updates {
     /// this one, and records it.
     pub fn after_start(state: &AppState) {
         let version = state.app_version().to_owned();
-        // The APK of this version is in now; one of a newer version waits for the check.
-        #[cfg(target_os = "android")]
+        // The APK or staged desktop package of this version is in now; one of a newer
+        // version waits for the check.
         if let Some(root) = state.data_root() {
+            #[cfg(target_os = "android")]
             phone::tidy(root.path(), &version);
+            #[cfg(not(target_os = "android"))]
+            staged::tidy(root.path(), &version);
         }
         let rolled_back = state
             .data_root()
@@ -1727,5 +2098,46 @@ mod tests {
             false
         ));
         assert!(!externally_managed(false, false, None, false));
+    }
+
+    #[test]
+    fn install_kind_distinguishes_packages() {
+        use tauri::utils::config::BundleType;
+        assert_eq!(
+            detect_install_kind(true, true, None, false),
+            InstallKind::Flatpak
+        );
+        assert_eq!(
+            detect_install_kind(true, true, Some(BundleType::Deb), false),
+            InstallKind::Flatpak
+        );
+        assert_eq!(
+            detect_install_kind(false, true, Some(BundleType::Deb), false),
+            InstallKind::Deb
+        );
+        assert_eq!(
+            detect_install_kind(false, true, Some(BundleType::Rpm), false),
+            InstallKind::Rpm
+        );
+        assert_eq!(
+            detect_install_kind(false, true, None, false),
+            InstallKind::External
+        );
+        assert_eq!(
+            detect_install_kind(false, true, None, true),
+            InstallKind::SelfUpdate
+        );
+        assert_eq!(
+            detect_install_kind(false, true, Some(BundleType::AppImage), true),
+            InstallKind::SelfUpdate
+        );
+        assert_eq!(
+            detect_install_kind(false, false, Some(BundleType::Nsis), false),
+            InstallKind::SelfUpdate
+        );
+        assert_eq!(
+            detect_install_kind(false, false, Some(BundleType::App), false),
+            InstallKind::SelfUpdate
+        );
     }
 }

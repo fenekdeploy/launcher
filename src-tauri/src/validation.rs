@@ -9,6 +9,9 @@ use crate::error::{ErrorCode, LauncherError, LauncherResult};
 use crate::storage::models::Resolution;
 
 pub const MIN_HEAP_MIB: u32 = 1024;
+const ANDROID_LOW_RAM_MIN_HEAP_MIB: u32 = 768;
+const ANDROID_LOW_RAM_THRESHOLD_MIB: u64 = 3584;
+const ANDROID_MIN_RESERVE_MIB: u64 = 1024;
 pub const MAX_HEAP_CAP_MIB: u32 = 32 * 1024;
 pub const INITIAL_HEAP_MIB: u32 = 512;
 pub const MIN_WIDTH: u32 = 640;
@@ -35,20 +38,36 @@ pub struct MemoryPolicy {
 }
 
 impl MemoryPolicy {
-    /// Upper bound: `min(32768, physical − max(2048, 20 % of physical))` MiB.
+    /// Upper bound: `min(32768, physical − reserve)` MiB, using a smaller
+    /// system reserve on Android so 3 GB phones (~2740 MiB usable RAM after
+    /// kernel/GPU carveout) can still create and launch instances.
     pub fn from_physical_bytes(bytes: u64) -> LauncherResult<Self> {
+        Self::from_physical_bytes_for(bytes, cfg!(target_os = "android"))
+    }
+
+    pub(crate) fn from_physical_bytes_for(bytes: u64, mobile: bool) -> LauncherResult<Self> {
         let physical_mib = bytes / MIB;
-        let reserve = (physical_mib / 5).max(2048);
+        let (reserve, min_heap_mib) = if mobile {
+            let reserve = (physical_mib / 4).max(ANDROID_MIN_RESERVE_MIB);
+            let floor = if physical_mib < ANDROID_LOW_RAM_THRESHOLD_MIB {
+                ANDROID_LOW_RAM_MIN_HEAP_MIB
+            } else {
+                MIN_HEAP_MIB
+            };
+            (reserve, floor)
+        } else {
+            ((physical_mib / 5).max(2048), MIN_HEAP_MIB)
+        };
         let available = physical_mib.saturating_sub(reserve);
         let max_heap_mib =
             u32::try_from(available.min(u64::from(MAX_HEAP_CAP_MIB))).unwrap_or(MAX_HEAP_CAP_MIB);
-        if max_heap_mib < MIN_HEAP_MIB {
+        if max_heap_mib < min_heap_mib {
             return Err(LauncherError::templated(
                 ErrorCode::InsufficientMemory,
                 "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.",
                 crate::error::params([
                     ("physicalMib", physical_mib.into()),
-                    ("minHeapMib", MIN_HEAP_MIB.into()),
+                    ("minHeapMib", min_heap_mib.into()),
                 ]),
             )
             .with_detail(
@@ -57,16 +76,18 @@ impl MemoryPolicy {
             ));
         }
         let low_memory = physical_mib < LARGE_MACHINE_MIB;
-        let preferred = if low_memory {
+        let preferred = if mobile && physical_mib < 4096 {
+            1024
+        } else if low_memory {
             SMALL_MACHINE_DEFAULT_HEAP_MIB
         } else {
             LARGE_MACHINE_DEFAULT_HEAP_MIB
         };
         Ok(Self {
             physical_mib,
-            min_heap_mib: MIN_HEAP_MIB,
+            min_heap_mib,
             max_heap_mib,
-            recommended_heap_mib: preferred.clamp(MIN_HEAP_MIB, max_heap_mib),
+            recommended_heap_mib: preferred.clamp(min_heap_mib, max_heap_mib),
             low_memory,
         })
     }
@@ -370,9 +391,34 @@ mod tests {
 
     #[test]
     fn small_machines_get_a_clear_error() {
-        let error = MemoryPolicy::from_physical_bytes(3 * GIB - 1).unwrap_err();
+        let error = MemoryPolicy::from_physical_bytes_for(3 * GIB - 1, false).unwrap_err();
         assert_eq!(error.code, ErrorCode::InsufficientMemory);
-        assert!(MemoryPolicy::from_physical_bytes(3 * GIB).is_ok());
+        assert!(MemoryPolicy::from_physical_bytes_for(3 * GIB, false).is_ok());
+    }
+
+    #[test]
+    fn android_three_gib_phones_are_allowed() {
+        // Real 3 GB Android phones report ~2740 MiB after kernel/GPU carveout.
+        let phone3 = MemoryPolicy::from_physical_bytes_for(2740 * MIB, true).unwrap();
+        assert_eq!(phone3.min_heap_mib, 768);
+        assert_eq!(phone3.max_heap_mib, 1716);
+        assert_eq!(phone3.recommended_heap_mib, 1024);
+        assert!(phone3.validate_heap(768).is_ok());
+        assert!(phone3.validate_heap(1024).is_ok());
+
+        // 2 GB phone (~1850 MiB usable) still clears the 768 MiB floor.
+        let phone2 = MemoryPolicy::from_physical_bytes_for(1850 * MIB, true).unwrap();
+        assert_eq!(phone2.min_heap_mib, 768);
+        assert_eq!(phone2.max_heap_mib, 826);
+
+        // Truly tiny (<1.75 GiB usable) phones still get a clear error.
+        let tiny = MemoryPolicy::from_physical_bytes_for(1500 * MIB, true).unwrap_err();
+        assert_eq!(tiny.code, ErrorCode::InsufficientMemory);
+
+        // 4 GB phone (~3700 MiB usable) keeps the standard 1024 MiB floor.
+        let phone4 = MemoryPolicy::from_physical_bytes_for(3700 * MIB, true).unwrap();
+        assert_eq!(phone4.min_heap_mib, 1024);
+        assert_eq!(phone4.max_heap_mib, 2676);
     }
 
     #[test]

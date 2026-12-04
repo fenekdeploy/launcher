@@ -4077,7 +4077,8 @@
       "gameLicenses": "Осы телефондағы ойын кітапханаларының лицензиялары",
       "gameVersions": "Нұсқалар мен бастапқы код",
       "versionLine": "{version} нұсқасы, {profile, select, debug {жөндеу құрастырылымы} other {релиздік құрастырылым}}",
-      "discord": "Біздің Discord"
+      "discord": "Біздің Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Ойынды орнатуға, қалпына келтіруге және іске қосуға болады. Microsoft аккаунты болмаса, лаунчер аккаунтына кірсеңіз де, Minecraft демо нұсқасы іске қосылады."
@@ -4626,8 +4627,6 @@
         "next": "Келесі",
         "cancel": "Бас тарту",
         "planning": "Бұған не қажет екенін тексеріп жатырмыз…",
-        "done": "{count, plural, one {# файл орнында} other {# файл орнында}}. Ойынды келесі рет іске қосқанда жұмыс істейді.",
-        "close": "Жабу",
         "misfit": {
           "no_loader": "Бұл орнатылымда мод жүктегіш жоқ.",
           "wrong_loader": "Бұл нұсқа басқа мод жүктегішке арналған.",
@@ -4645,10 +4644,6 @@
         "fetchingHint": "Кейбір файлдар алдымен жүктеу көзінен жүктеледі. Бұған бірнеше минут кетуі мүмкін.",
         "nothingToDo": "Бәрі орнында.",
         "fetching": "Каталог жүктеу көзінен {count, plural, one {# файл} other {# файл}} жүктеп жатыр…",
-        "downloading": "Жүктелуде: {files} / {total} файл",
-        "starting": "Басталуда…",
-        "progress": "Жүктеу барысы",
-        "stop": "Тоқтату",
         "install": "Орнату",
         "turnOn": "Онымен бірге қосылады: {names}",
         "held": "{title}: каталог бұл файлды зиянды кодқа тексеріп жатыр, сондықтан оны әзірге орнату мүмкін емес.",
@@ -4694,10 +4689,6 @@
         "title": "{title} картасын «{name}» ішіне қосу",
         "becomes": "Ол «{world}» атты жаңа әлем ретінде қосылады ({size}). Қалған әлемдеріңіз өзгермейді.",
         "fetchingHint": "Алдымен каталог картаны бастапқы көзінен жүктейді. Бұған бірнеше минут кетуі мүмкін.",
-        "fetching": "Каталог картаны бастапқы көзінен жүктеп жатыр…",
-        "downloading": "Карта жүктеліп жатыр…",
-        "unpacking": "Әлем қосылып жатыр…",
-        "done": "Карта енді «{world}» әлемі болды. Оны «Жалғыз ойын» бөлімінен табасыз.",
         "install": "Карта қосу"
       },
       "bringIn": {
@@ -4902,7 +4893,8 @@
           "count": "{total} ішінен {on}",
           "done": "Дайын"
         },
-        "pinnedKept": "{count, plural, one {# бекітілген файл өзгертілмеді.} other {# бекітілген файл өзгертілмеді.}}"
+        "pinnedKept": "{count, plural, one {# бекітілген файл өзгертілмеді.} other {# бекітілген файл өзгертілмеді.}}",
+        "queueInBackground": "Фонда орнату"
       },
       "requests": {
         "hint": "Каталогқа не қосуды сұрағаныңыз және әр сұраудың орындалу барысы.",
@@ -7031,7 +7023,22 @@
         "allowSwitch": "Осы көзден орнатуға рұқсат беру",
         "allowBody": "Android мұны тек бір рет сұрайды. Ауыстырып-қосқышты қосып, кері оралыңыз. Жаңарту өздігінен жалғасады.",
         "openSettings": "Баптауларды ашу"
-      }
+      },
+      "installingNow": "Жаңарту орнатылуда…",
+      "readyBarTitle": "Лаунчер {version} орнатуға дайын",
+      "readyBarMandatory": "Міндетті жаңарту {version}",
+      "readyBarDetails": "Толығырақ",
+      "readyBarLater": "Кейінірек",
+      "misplacedNotice": "Лаунчер өздігінен жаңаруы үшін оны «Қолданбалар» қалтасына жылжытыңыз.",
+      "moveToApplications": "«Қолданбаларға» жылжыту",
+      "noticeApt": "Бұл көшірме біздің APT репозиторийіміз қосылған .deb пакетінен орнатылған. Оны терминалда жаңартыңыз:",
+      "noticeDnf": "Бұл көшірме біздің DNF репозиторийіміз қосылған .rpm пакетінен орнатылған. Оны терминалда жаңартыңыз:",
+      "noticeFlatpak": "Бұл көшірме Flatpak арқылы орнатылған. Оны қолданбалар орталығында немесе терминалда жаңартыңыз:",
+      "noticeExternal": "Бұл көшірме жүйенің пакет менеджері арқылы жаңартылады. Лаунчерді сол жерден {version} нұсқасына жаңартыңыз.",
+      "commandLabel": "Лаунчерді жаңартуға арналған терминал командасы",
+      "copy": "Көшіру",
+      "copied": "Көшірілді",
+      "downloadManually": "Пакетті қолмен жүктеу"
     },
     "downloads": {
       "title": "Жүктеулер",
@@ -7048,7 +7055,7 @@
       "addToQueue": "Кезекке қосу",
       "waitingForNetwork": "Интернетке қосылуды күтуде",
       "close": "Жабу",
-      "state": "{kind, select, repair {Қалпына келтіру} other {Орнату}}: {phase, select, resolving {нұсқа сипаттамасы оқылуда} checking_files {файлдар тексерілуде} downloading {жүктелуде} extracting_runtime {Java дайындалуда} preparing_loader {мод жүктегіштің орнатқышы жұмыс істеуде} finalizing {аяқталуда} cancel_requested {тоқтатылуда} awaiting_approval {рұқсатыңызды күтуде} other {орындалуда}}",
+      "state": "{kind, select, repair {Қалпына келтіру} other {Орнату}}: {phase, select, resolving {нұсқа сипаттамасы оқылуда} preparing_pack {мод жинағы дайындалуда} backing_up {орнатылымның сақтық көшірмесі жасалуда} downloading_mods {мод жинағы жүктелуде} unpacking_pack {мод жинағы мұрағаттан шығарылуда} checking_files {файлдар тексерілуде} downloading {жүктелуде} extracting_runtime {Java дайындалуда} preparing_loader {мод жүктегіштің орнатқышы жұмыс істеуде} finalizing {аяқталуда} cancel_requested {тоқтатылуда} awaiting_approval {рұқсат күтілуде} other {орындалуда}}",
       "percentTail": ", {percent}%",
       "transfer": "{total} ішінен {done}, {rate}/с.",
       "transferNoSpeed": "{total} ішінен {done}.",
@@ -7067,7 +7074,20 @@
       "meteredNoLimit": "Лимитті қосылым: осы айда {used} жүктелді.",
       "quiet": "Ойын кезінде баяуырақ",
       "faster": "Жылдамырақ",
-      "fasterTitle": "Ағымдағы жүктеулер аяқталғанша толық жылдамдықпен жүктеу"
+      "fasterTitle": "Ағымдағы жүктеулер аяқталғанша толық жылдамдықпен жүктеу",
+      "preparingPack": "Каталогта дайындалуда",
+      "preparingPackCount": "Каталогта дайындалуда: {total} ішінен {kept}",
+      "retryWithoutCopy": "Көшірмесіз қайталау",
+      "content": {
+        "what": "{kind, select, mods {«{title}» қосылуда} world {«{title}» картасы қосылуда} update_all {{total, plural, one {# файл} other {# файл}} жаңартылуда} mood_add {«{title}» модтар тобы қосылуда} fav_install {Таңдаулылардан {total, plural, one {# жоба} other {# жоба}} орнатылуда} other {Көңіл күй модтары жаңартылуда}}",
+        "phase": "{phase, select, fetching {Каталог файлдарды алуда} downloading {Жүктелуде} unpacking {Мұрағаттан шығарылуда} other {Басталуда}}",
+        "steps": "{total, number} ішінен {done, number} дайын",
+        "stepsFailed": "{total, number} ішінен {done, number} дайын, жаңартылмағаны: {failed, number}",
+        "done": "{kind, select, mods {«{title}» қосылды.} world {Карта «{world}» әлемі ретінде қосылды.} update_all {{total, number} ішінен {updated, number} жаңартылды.} mood_add {«{title}» модтар тобы қосылды.} other {Көңіл күй модтары жаңартылды.}}",
+        "favSkipped": "{count, plural, one {# жоба орнатылмады.} other {# жоба орнатылмады.}}",
+        "removeNamed": "«{name}» жүктеулерден алып тастау",
+        "waiting": "{what}. Ағымдағы әрекет аяқталғанда басталады."
+      }
     },
     "friends": {
       "open": "Достар мен чаттар",
@@ -7435,6 +7455,19 @@
         "save": "Сақтау",
         "delete": "Жою",
         "confirmDelete": "Бұл хабарлама барлығынан жойылсын ба?"
+      },
+      "presence": {
+        "statusMenu": "Күй",
+        "online": "Желіде",
+        "onlineHint": "Достарыңыз желіде екеніңізді көреді",
+        "dnd": "Мазаламау",
+        "dndHint": "Дыбыстар, хабарландырулар мен қоңыраулар өшіріледі",
+        "invisible": "Көрінбейтін",
+        "invisibleHint": "Достарыңызға желіде жоқ болып көрінесіз",
+        "onServer": "{server} серверінде",
+        "shareServer": "Ойнап отырған серверімді достарыма көрсету",
+        "shareServerHint": "Достарыңыз сіз ойнап отырған ашық серверге бір рет басып қосыла алады.",
+        "joinServer": "{server} серверіне кіру"
       }
     },
     "voice": {
@@ -8832,7 +8865,11 @@
         "preparing_loader": "Мод жүктегіш орнатылуда",
         "finalizing": "Аяқталуда",
         "cancel_requested": "Бас тартылуда",
-        "awaiting_approval": "Рұқсатыңыз қажет"
+        "awaiting_approval": "Рұқсатыңыз қажет",
+        "preparing_pack": "Мод жинағы дайындалуда",
+        "backing_up": "Орнатылымның сақтық көшірмесі жасалуда",
+        "downloading_mods": "Мод жинағы жүктелуде",
+        "unpacking_pack": "Мод жинағы ашылуда"
       },
       "progressLabel": "Жүктеу барысы",
       "bytes": "{total} ішінен {done}",
@@ -8861,7 +8898,9 @@
         "keepFriends": "Достармен байланыста",
         "channelName": "Фондық жұмыс",
         "worldClosedIdle": "«{name}» әлемі жабылды: онда 30 минут бойы ешкім болмады. Әлем сақталды.",
-        "whyAwake": "Достар осы компьютерде ашылған әлемде ойнап жатыр"
+        "whyAwake": "Достар осы компьютерде ашылған әлемде ойнап жатыр",
+        "updateReady": "Қайта іске қосып, {version} нұсқасына жаңарту",
+        "updateAvailable": "{version} жаңартуы қолжетімді"
       },
       "friends": {
         "calling": "сізге қоңырау шалып жатыр",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Қайта көрсетпеу"
+    },
+    "rosetta": {
+      "title": "Іске қосу үшін Rosetta 2 орнатыңыз",
+      "lead": "Minecraft ойынының ескі нұсқалары Mac жүйесінде Intel кітапханаларын қолданады. Оларды Apple Silicon процессорында іске қосу үшін Apple ұсынған Rosetta 2 бағдарламасын бір рет орнатыңыз.",
+      "leadVersion": "Minecraft {version} нұсқасы Mac жүйесінде Intel кітапханаларын қолданады. Оны Apple Silicon процессорында іске қосу үшін Apple ұсынған Rosetta 2 бағдарламасын бір рет орнатыңыз.",
+      "stepOpen": "Mac компьютеріңізде «Терминалды» ашыңыз.",
+      "stepRun": "Мына команданы қойып, орындаңыз, содан кейін орнатуды растаңыз:",
+      "stepRetry": "Осы жерге оралып, «Қайталау» түймесін басыңыз. Rosetta 2 бағдарламасын бір рет орнату жеткілікті.",
+      "commandLabel": "Rosetta 2 орнатуға арналған Терминал командасы",
+      "copy": "Көшіру",
+      "copied": "Көшірілді",
+      "copyFailed": "Команданы көшіру мүмкін болмады — оны белгілеп, қолмен көшіріңіз.",
+      "openTerminal": "Терминалды ашу",
+      "tryAgain": "Қайталау",
+      "close": "Жабу",
+      "howToInstall": "Rosetta 2 қалай орнатылады"
     }
   },
   "errors": {
@@ -9858,7 +9913,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Бұл Minecraft нұсқасы үшін көңіл күйге сай орнатылымдар жоқ. Басқа нұсқаны таңдаңыз.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Бұл Minecraft нұсқасына қолданбаға кіріктірілген Java-дан жаңарақ Java қажет.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Бұл Minecraft нұсқасының сипаттамасы лаунчер қолдамайтын пішімде.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Бұл Minecraft нұсқасының жүйелік кітапханалары тек Intel процессорлы Mac үшін бар. Apple silicon құрылғыларында 1.19 және одан жаңа нұсқалар жұмыс істейді.",
     "This RTX Remix release is no longer available. Choose another version.": "Бұл RTX Remix релизі енді қолжетімді емес: басқа нұсқаны таңдаңыз.",
     "This RTX Remix version isn’t available.": "Бұл RTX Remix нұсқасы қолжетімді емес.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Бұл аккаунтта әлі Minecraft: Java Edition профилі жоқ. Оны minecraft.net сайтында жасап, қайталап көріңіз.",
@@ -9948,7 +10002,7 @@
     "This is not a regular folder.": "Бұл кәдімгі бума емес.",
     "This is not a room.": "Бұл бөлме емес.",
     "This is not a server address.": "Бұл сервер мекенжайы емес.",
-    "This is not a server from the catalog.": "Бұл каталогтағы сервер емес.",
+    "This is not a server from the catalog.": "Бұл сервер каталогта жоқ.",
     "This is not a server pack from the catalog.": "Бұл каталогтағы сервердің мод жинағы емес.",
     "This is not a sound device.": "Бұл дыбыс құрылғысы емес.",
     "This isn’t a step in joining a server.": "Бұл серверге қосылу қадамы емес.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "Бұл әлемді тасымалдау пішіміне қолдау көрсетілмейді.",
     "This file isn’t a Minecraft mod (.jar).": "Бұл файл Minecraft моды (.jar) емес.",
     "Drag in just one folder, zip or .mrpack.": "Тек бір қалтаны, zip не .mrpack файлын сүйреп әкеліңіз.",
-    "Too many files selected.": "Тым көп файл таңдалған."
+    "Too many files selected.": "Тым көп файл таңдалған.",
+    "Opening Terminal": "Терминалды ашу",
+    "Opening Terminal is only available on macOS.": "Терминалды тек macOS жүйесінде ашуға болады.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Minecraft-тың бұл нұсқасын Apple Silicon құрылғысында іске қосу үшін Rosetta 2 қажет. Терминалды ашып, softwareupdate --install-rosetta командасын орындаңыз да, қайталап көріңіз.",
+    "Choose a name for the installation.": "Орнатылым атауын енгізіңіз.",
+    "Choose an installation to update.": "Жаңартылатын орнатылымды таңдаңыз.",
+    "Nothing is waiting to be taken out.": "Мұнда алып тастайтын ештеңе жоқ.",
+    "Nothing is waiting to be tried again.": "Мұнда қайта байқап көретін ештеңе жоқ.",
+    "Saving the pending setup": "Кейінге қалдырылған орнатуды сақтау",
+    "The data folder isn’t ready yet.": "Деректер қалтасы әлі дайын емес.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Бұл мод жинағының файлдары көшіріліп бітпей, лаунчер қайта іске қосылды. Оны қайта тасымалдаңыз.",
+    "The update was cancelled.": "Жаңарту тоқтатылды.",
+    "There is no pending modpack update to retry.": "Мод жинағының қайта бастайтын кейінге қалдырылған жаңартуы жоқ.",
+    "There is nothing to update.": "Жаңартатын ештеңе жоқ.",
+    "This content cannot be added.": "Мұны қосу мүмкін емес.",
+    "This installation no longer exists.": "Бұл орнатылым енді жоқ.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "Жүктеулерде кезекте тұрған нәрсе тым көп. Бір бөлігі аяқталғанша күтіңіз.",
+    "Wait until the builds in Downloads are imported.": "«Жүктеулердегі» мод жинақтары тасымалданғанша күтіңіз."
   }
 }

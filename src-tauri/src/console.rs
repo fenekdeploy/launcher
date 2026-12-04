@@ -185,7 +185,27 @@ impl Console {
     pub fn error(&self, text: impl AsRef<str>) {
         self.push(Source::Launcher, Level::Error, false, text.as_ref());
     }
+}
 
+type WarnHook = Box<dyn Fn(&str) + Send + Sync>;
+
+static WARN_HOOK: std::sync::OnceLock<WarnHook> = std::sync::OnceLock::new();
+
+/// Registers the launcher's console so background services without an
+/// [`AppState`] reference can still append warnings to `launcher.log`.
+pub fn set_warn_hook(hook: impl Fn(&str) + Send + Sync + 'static) {
+    let _ = WARN_HOOK.set(Box::new(hook));
+}
+
+/// Writes a warning line to the launcher console and `launcher.log` when
+/// initialized; a silent no-op in unit tests without a running app.
+pub fn global_warn(text: impl AsRef<str>) {
+    if let Some(hook) = WARN_HOOK.get() {
+        hook(text.as_ref());
+    }
+}
+
+impl Console {
     /// One redacted line of game output.
     pub fn game(&self, stderr: bool, text: &str) {
         self.push(Source::Game, game_level(text), stderr, text);
@@ -242,6 +262,10 @@ impl GameLines {
             }
             return None;
         }
+        if trimmed == EVENT_END {
+            // A stray closing tag (e.g. a log sliced mid-event) adds only XML noise.
+            return None;
+        }
         if trimmed.starts_with(EVENT_START) {
             if trimmed.ends_with(EVENT_END) {
                 return Some(fold(trimmed));
@@ -251,6 +275,35 @@ impl GameLines {
         }
         Some((game_level(line), line.to_owned()))
     }
+
+    /// Emits any unfinished pending event when the game stream closes.
+    pub fn flush(&mut self) -> Option<(Level, String)> {
+        let event = self.pending.take()?;
+        Some(fold(&event))
+    }
+}
+
+/// Folds any log4j XML events in `raw` into console-formatted lines using the
+/// same [`GameLines`] parser as the live console.
+pub fn fold_text(raw: &str) -> String {
+    if !raw.contains("<log4j:") && !raw.contains(EVENT_END) {
+        return raw.to_owned();
+    }
+    let mut parser = GameLines::default();
+    let mut out: Vec<String> = Vec::new();
+    for line in raw.lines() {
+        if let Some((_, folded)) = parser.feed(line) {
+            out.push(folded);
+        }
+    }
+    if let Some((_, folded)) = parser.flush() {
+        out.push(folded);
+    }
+    let mut joined = out.join("\n");
+    if raw.ends_with('\n') && !joined.is_empty() {
+        joined.push('\n');
+    }
+    joined
 }
 
 fn attribute<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
@@ -259,11 +312,13 @@ fn attribute<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
     Some(&tag[start..start + len])
 }
 
-fn cdata<'a>(event: &'a str, element: &str) -> Option<&'a str> {
+fn cdata(event: &str, element: &str) -> Option<String> {
     let open = format!("<log4j:{element}><![CDATA[");
     let start = event.find(&open)? + open.len();
-    let len = event[start..].find("]]>")?;
-    Some(&event[start..start + len])
+    let rest = &event[start..];
+    let close = format!("]]></log4j:{element}>");
+    let len = rest.find(&close).or_else(|| rest.find("]]>"))?;
+    Some(rest[..len].replace("]]]]><![CDATA[>", "]]>"))
 }
 
 fn unescape(text: &str) -> String {
@@ -449,5 +504,23 @@ mod tests {
     fn names_are_snake_case() {
         assert_eq!(name(&Level::Warn), "warn");
         assert_eq!(name(&Source::Game), "game");
+    }
+
+    #[test]
+    fn fold_text_and_flush_handle_xml_edges() {
+        let raw = concat!(
+            "</log4j:Event>\n",
+            "<log4j:Event logger=\"net.minecraft.client.renderer.texture.TextureAtlas\" timestamp=\"1796337619432\" level=\"INFO\" thread=\"Render thread\">\n",
+            "  <log4j:Message><![CDATA[Created: 1024x512x0 a]]]]><![CDATA[>b]]></log4j:Message>\n",
+            "</log4j:Event>\n",
+            "<log4j:Event logger=\"net.minecraft.Main\" timestamp=\"2\" level=\"ERROR\" thread=\"main\">\n",
+            "  <log4j:Message><![CDATA[Abrupt exit]]></log4j:Message>\n",
+        );
+        let folded = fold_text(raw);
+        assert_eq!(
+            folded,
+            "[Render thread/INFO] net.minecraft.client.renderer.texture.TextureAtlas: Created: 1024x512x0 a]]>b\n\
+             [main/ERROR] net.minecraft.Main: Abrupt exit\n"
+        );
     }
 }

@@ -448,22 +448,28 @@ pub fn plan_game_in(
 ) -> LauncherResult<GamePlan> {
     let descriptor: Descriptor = descriptor::parse(descriptor_bytes, version_id)?;
     let (os, mut arch) = runtime_target(ctx)?;
-    // Before 1.19 the native libraries exist only for x64. Windows on ARM
-    // runs those versions with x64 Java, which Windows 11 emulates.
-    if os == TargetOs::Windows && arch == TargetArch::Aarch64 && has_os_natives(&descriptor, ctx)? {
+    // Before 1.19 the native libraries exist only for x64. Windows on ARM runs
+    // those versions with x64 Java (Windows 11 emulation), and Apple silicon
+    // runs them with x64 Java through Rosetta 2.
+    let mut effective = ctx.clone();
+    if matches!(os, TargetOs::Windows | TargetOs::Mac)
+        && arch == TargetArch::Aarch64
+        && has_os_natives(&descriptor, ctx)?
+    {
         arch = TargetArch::X64;
+        effective.arch = "x86_64";
     }
     let (jvm_arguments, game_arguments) = match &descriptor.arguments {
         Arguments::Modern { jvm, game } => (
-            evaluate_arguments(jvm, ctx)?,
-            evaluate_arguments(game, ctx)?,
+            evaluate_arguments(jvm, &effective)?,
+            evaluate_arguments(game, &effective)?,
         ),
         Arguments::Legacy(text) => {
             let game = text
                 .split_whitespace()
                 .map(|arg| check_placeholders(arg).map(|()| arg.to_owned()))
                 .collect::<LauncherResult<Vec<_>>>()?;
-            (legacy_jvm_arguments(ctx), game)
+            (legacy_jvm_arguments(&effective), game)
         }
     };
     let mut seen = HashMap::new();
@@ -518,7 +524,7 @@ pub fn plan_game_in(
         Ok(planned)
     };
     for library in &descriptor.libraries {
-        if !rules::evaluate(library.rules.as_ref(), ctx)? {
+        if !rules::evaluate(library.rules.as_ref(), &effective)? {
             continue;
         }
         if let Some(jar) = &library.artifact {
@@ -533,15 +539,9 @@ pub fn plan_game_in(
             continue;
         };
         // No classifier for this OS: the library has no natives here.
-        let Some(template) = declared.classifiers.get(ctx.os.as_str()) else {
+        let Some(template) = declared.classifiers.get(effective.os.as_str()) else {
             continue;
         };
-        if ctx.os == MetaOs::Osx && ctx.arch == "arm64" {
-            return Err(LauncherError::new(
-                ErrorCode::UnsupportedPlatform,
-                "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.",
-            ));
-        }
         // Only 64-bit JVMs are supported.
         let classifier = template.replace("${arch}", "64");
         let jar = declared
@@ -752,6 +752,14 @@ pub fn apply_loader(
         plan.runtime.major = runtime_major(java.major);
         plan.runtime.component = java.component.clone();
     }
+    let effective = if plan.runtime.arch == TargetArch::X64 && ctx.arch == "arm64" {
+        RuleContext {
+            arch: "x86_64",
+            ..ctx.clone()
+        }
+    } else {
+        ctx.clone()
+    };
     let mut keys = HashSet::new();
     let mut loader_classpath: Vec<String> = Vec::new();
     let mut downloads = Vec::new();
@@ -761,22 +769,16 @@ pub fn apply_loader(
     let mut natives: Vec<NativeJar> = Vec::new();
     let mut native_keys: HashSet<String> = HashSet::new();
     for library in &manifest.libraries {
-        if !rules::evaluate(library.rules.as_ref(), ctx)? {
+        if !rules::evaluate(library.rules.as_ref(), &effective)? {
             continue;
         }
         let coordinate = Coordinate::parse(&library.name)?;
         let path = maven_path(&library.path);
         if let Some(exclude) = &library.natives {
-            // Legacy Fabric's LWJGL 2 has no Apple silicon build; Cleanroom's
-            // LWJGL 3 names one per processor.
-            if ctx.os == MetaOs::Osx
-                && ctx.arch == "arm64"
-                && manifest.kind != LoaderKind::Cleanroom
-            {
-                return Err(LauncherError::new(
-                    ErrorCode::UnsupportedPlatform,
-                    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.",
-                ));
+            // Legacy Fabric's LWJGL 2 has no Apple silicon build and runs with
+            // x64 Java through Rosetta 2; Cleanroom's LWJGL 3 stays native.
+            if ctx.os == MetaOs::Osx && ctx.arch == "arm64" && !manifest.kind.brings_lwjgl_3() {
+                plan.runtime.arch = TargetArch::X64;
             }
             let planned = loader_artifact(library, path.clone())?;
             native_keys.insert(format!("{}:{}", coordinate.group, coordinate.artifact));
@@ -928,13 +930,13 @@ pub fn apply_loader(
                 .collect::<LauncherResult<Vec<_>>>()?;
             // Cleanroom's `-XstartOnFirstThread` on macOS; Forge brings none.
             plan.jvm_arguments
-                .extend(evaluate_arguments(&manifest.jvm_arguments, ctx)?);
+                .extend(evaluate_arguments(&manifest.jvm_arguments, &effective)?);
         }
         None => {
             plan.jvm_arguments
-                .extend(evaluate_arguments(&manifest.jvm_arguments, ctx)?);
+                .extend(evaluate_arguments(&manifest.jvm_arguments, &effective)?);
             plan.game_arguments
-                .extend(evaluate_arguments(&manifest.game_arguments, ctx)?);
+                .extend(evaluate_arguments(&manifest.game_arguments, &effective)?);
         }
     }
     // Forge's bootstrap finds its libraries by `libraryDirectory` and otherwise

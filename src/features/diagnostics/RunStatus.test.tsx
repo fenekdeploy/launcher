@@ -249,4 +249,33 @@ describe('RunStatus', () => {
     expect(region).toHaveTextContent('SIG 9');
     expect(region).not.toHaveTextContent('The game closed with an error.');
   });
+
+  it('folds log4j XML into console-style lines with severity levels', () => {
+    const last: RunSummary = {
+      ...base,
+      state: 'exited',
+      durationMs: 5000,
+      outputTail: [
+        '</log4j:Event>',
+        '<log4j:Event logger="net.minecraft.client.renderer.texture.TextureAtlas" timestamp="1796337619432" level="INFO" thread="Render thread">',
+        '  <log4j:Message><![CDATA[Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas]]></log4j:Message>',
+        '</log4j:Event>',
+        '[Render thread/WARN] net.minecraft.Sound: muted',
+        '[Render thread/ERROR] net.minecraft.Main: failed',
+      ],
+    };
+    render(<RunStatus current={null} last={last} level={3} output="shown" />);
+    const region = screen.getByRole('region', { name: 'Last output lines' });
+    expect(region.textContent).not.toContain('<log4j:');
+    expect(region.textContent).not.toContain('</log4j:Event>');
+    const rows = Array.from(region.querySelectorAll('[data-level]'));
+    expect(rows.map((el) => [el.getAttribute('data-level'), el.textContent])).toEqual([
+      [
+        'info',
+        '[Render thread/INFO] net.minecraft.client.renderer.texture.TextureAtlas: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas',
+      ],
+      ['warn', '[Render thread/WARN] net.minecraft.Sound: muted'],
+      ['error', '[Render thread/ERROR] net.minecraft.Main: failed'],
+    ]);
+  });
 });

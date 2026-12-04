@@ -9,6 +9,7 @@ import java.lang.classfile.CodeElement;
 import java.lang.classfile.MethodModel;
 import java.lang.classfile.instruction.InvokeInstruction;
 import java.lang.constant.ClassDesc;
+import java.lang.constant.ConstantDescs;
 import java.lang.constant.MethodTypeDesc;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -89,6 +90,12 @@ class AgentTest {
                         code -> code.iconst_0().ireturn())
                 .withMethodBody("getProfilePermissions", MethodTypeDesc.of(RIGHTS, NAME), ClassFile.ACC_PUBLIC,
                         code -> code.aconst_null().athrow()))));
+        // Rights of its own under other types: no hook would keep the guest's rights, so left alone.
+        assertNull(Agent.integrated(ClassFile.of().build(ClassDesc.ofInternalName(Agent.INTEGRATED), cls -> cls
+                .withMethodBody("isPublished", MethodTypeDesc.ofDescriptor("()Z"), ClassFile.ACC_PUBLIC,
+                        code -> code.iconst_0().ireturn())
+                .withMethodBody("getProfilePermissions", MethodTypeDesc.of(ConstantDescs.CD_Object, NAME),
+                        ClassFile.ACC_PUBLIC, code -> code.aconst_null().areturn()))));
         // Not publishing at all: left alone.
         assertNull(Agent.integrated(ClassFile.of().build(ClassDesc.ofInternalName(Agent.INTEGRATED), cls -> { })));
 

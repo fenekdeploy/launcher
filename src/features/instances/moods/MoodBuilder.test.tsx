@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { ModsMoodPlan, ModsMoodReport, ModsMoods } from '../../../lib/contracts';
+import type { ModsMoodPlan, ModsMoods } from '../../../lib/contracts';
 import { strings } from '../../../lib/strings';
 import { instanceFixture } from '../../../test/fixtures';
 import { MoodBuilder } from './MoodBuilder';
@@ -51,7 +51,7 @@ const plan: ModsMoodPlan = {
   approval: null,
 };
 
-function setup(answers: { plan?: ModsMoodPlan; report?: ModsMoodReport; apply?: () => unknown }) {
+function setup(answers: { plan?: ModsMoodPlan; enqueue?: () => unknown }) {
   forgetMoods();
   const calls: { cmd: string; args: Record<string, unknown> }[] = [];
   const created = instanceFixture({ id: '11111111-2222-4333-8444-555555555555' });
@@ -62,10 +62,13 @@ function setup(answers: { plan?: ModsMoodPlan; report?: ModsMoodReport; apply?: 
         return moods;
       case 'mods_mood_plan':
         return answers.plan ?? plan;
-      case 'mods_create_mood_instance':
-        return created;
-      case 'mods_apply_mood':
-        return answers.apply?.() ?? answers.report ?? { added: 7, skipped: [] };
+      case 'mods_enqueue_mood_install':
+        return (
+          answers.enqueue?.() ?? {
+            instance: created,
+            operation: { operationId: 'op-mood', queued: false },
+          }
+        );
       default:
         return null;
     }
@@ -83,7 +86,7 @@ afterEach(() => {
 });
 
 describe('MoodBuilder', () => {
-  it('checks the set, creates the installation, then puts its mods in', async () => {
+  it('checks the set, queues the mood installation in Downloads, and opens it immediately', async () => {
     const { calls, onDone, created } = setup({});
     fireEvent.click(await screen.findByRole('button', { name: t.create }));
     await waitFor(() => {
@@ -92,16 +95,18 @@ describe('MoodBuilder', () => {
     const order = calls
       .map((c) => c.cmd)
       .filter((c) => c.startsWith('mods_') && c !== 'mods_moods');
-    expect(order).toEqual(['mods_mood_plan', 'mods_create_mood_instance', 'mods_apply_mood']);
+    expect(order).toEqual(['mods_mood_plan', 'mods_enqueue_mood_install']);
     const choice = { mood: 'adventure', game: '1.21.1', blocks: ['dungeons', 'structures'] };
     expect(named('mods_mood_plan', calls)[0]?.args.payload).toEqual(choice);
-    const create = named('mods_create_mood_instance', calls)[0]?.args.request as {
+    const enqueued = named('mods_enqueue_mood_install', calls)[0]?.args.request as {
       requestId: string;
       payload: unknown;
     };
-    expect(create.payload).toEqual({ ...choice, displayName: 'Adventure 1.21.1', surprise: false });
-    const apply = named('mods_apply_mood', calls)[0]?.args.request as { payload: unknown };
-    expect(apply.payload).toEqual({ ...choice, instanceId: created.id });
+    expect(enqueued.payload).toEqual({
+      ...choice,
+      displayName: 'Adventure 1.21.1',
+      surprise: false,
+    });
   });
 
   it('asks first on a metered connection and goes on when pressed again', async () => {
@@ -113,18 +118,18 @@ describe('MoodBuilder', () => {
     });
     fireEvent.click(await screen.findByRole('button', { name: t.create }));
     const again = await screen.findByRole('button', { name: t.createAnyway });
-    expect(named('mods_create_mood_instance', calls)).toHaveLength(0);
     fireEvent.click(again);
     await waitFor(() => {
       expect(onDone).toHaveBeenCalled();
     });
     expect(named('mods_mood_plan', calls)).toHaveLength(1);
+    expect(named('mods_enqueue_mood_install', calls)).toHaveLength(1);
   });
 
-  it('shows what was left out, and keeps the installation after an error', async () => {
+  it('shows an error if queueing fails and lets the player retry cleanly', async () => {
     let failing = true;
     const { calls, onDone, created } = setup({
-      apply: () => {
+      enqueue: () => {
         if (failing) {
           failing = false;
           // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- mirrors the IPC error envelope
@@ -135,16 +140,19 @@ describe('MoodBuilder', () => {
             diagnosticId: 'x',
           });
         }
-        return { added: 6, skipped: [{ title: 'Odd <b>mod</b>', reason: 'in_the_way' }] };
+        return {
+          instance: created,
+          operation: { operationId: 'op-mood-2', queued: false },
+        };
       },
     });
     fireEvent.click(await screen.findByRole('button', { name: t.create }));
-    fireEvent.click(await screen.findByRole('button', { name: t.retry }));
-    expect(await screen.findByText('Odd <b>mod</b>')).toBeTruthy();
-    expect(named('mods_create_mood_instance', calls)).toHaveLength(1);
-    expect(named('mods_apply_mood', calls)).toHaveLength(2);
+    expect(await screen.findByText('The catalog of mods could not be reached.')).toBeVisible();
     expect(onDone).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: t.open }));
-    expect(onDone).toHaveBeenCalledWith(created.id);
+    fireEvent.click(screen.getByRole('button', { name: t.create }));
+    await waitFor(() => {
+      expect(onDone).toHaveBeenCalledWith(created.id);
+    });
+    expect(named('mods_enqueue_mood_install', calls)).toHaveLength(2);
   });
 });

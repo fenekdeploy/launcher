@@ -353,6 +353,7 @@ pub(crate) async fn fetch(
         .await
         .map_err(|e| {
             if e.code == ErrorCode::NetworkError {
+                crate::net::log_mapped_transport_failure("ads_monitor", &e);
                 FeedProblem::Offline
             } else {
                 FeedProblem::Server

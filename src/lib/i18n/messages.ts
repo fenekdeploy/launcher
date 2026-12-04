@@ -2248,6 +2248,10 @@ export type Messages = {
       readonly finalizing: string;
       readonly cancel_requested: string;
       readonly awaiting_approval: string;
+      readonly preparing_pack: string;
+      readonly backing_up: string;
+      readonly downloading_mods: string;
+      readonly unpacking_pack: string;
     };
     readonly progressLabel: string;
     readonly bytes: (values: { done: string | number; total: string | number }) => string;
@@ -4290,6 +4294,7 @@ export type Messages = {
   readonly about: {
     readonly title: string;
     readonly discord: string;
+    readonly reddit: string;
     readonly sourceCode: string;
     readonly license: string;
     readonly officialTitle: string;
@@ -4885,8 +4890,6 @@ export type Messages = {
       readonly next: string;
       readonly cancel: string;
       readonly planning: string;
-      readonly done: (values: { count: number }) => string;
-      readonly close: string;
       readonly misfit: {
         readonly no_loader: string;
         readonly wrong_loader: string;
@@ -4904,10 +4907,6 @@ export type Messages = {
       readonly fetchingHint: string;
       readonly nothingToDo: string;
       readonly fetching: (values: { count: number }) => string;
-      readonly downloading: (values: { files: string | number; total: string | number }) => string;
-      readonly starting: string;
-      readonly progress: string;
-      readonly stop: string;
       readonly install: string;
       readonly turnOn: (values: { names: string | number }) => string;
       readonly held: (values: { title: string | number }) => string;
@@ -4975,10 +4974,6 @@ export type Messages = {
       readonly title: (values: { title: string | number; name: string | number }) => string;
       readonly becomes: (values: { world: string | number; size: string | number }) => string;
       readonly fetchingHint: string;
-      readonly fetching: string;
-      readonly downloading: string;
-      readonly unpacking: string;
-      readonly done: (values: { world: string | number }) => string;
       readonly install: string;
     };
     readonly bringIn: {
@@ -5188,6 +5183,7 @@ export type Messages = {
         readonly done: string;
       };
       readonly pinnedKept: (values: { count: number }) => string;
+      readonly queueInBackground: string;
     };
     readonly requests: {
       readonly hint: string;
@@ -7231,6 +7227,22 @@ export type Messages = {
       readonly shortcutFailed: string;
     };
   };
+  readonly rosetta: {
+    readonly title: string;
+    readonly lead: string;
+    readonly leadVersion: (values: { version: string | number }) => string;
+    readonly stepOpen: string;
+    readonly stepRun: string;
+    readonly stepRetry: string;
+    readonly commandLabel: string;
+    readonly copy: string;
+    readonly copied: string;
+    readonly copyFailed: string;
+    readonly openTerminal: string;
+    readonly tryAgain: string;
+    readonly close: string;
+    readonly howToInstall: string;
+  };
   readonly metered: {
     readonly toggle: string;
     readonly toggleHint: string;
@@ -7354,10 +7366,25 @@ export type Messages = {
     readonly readyBody: string;
     readonly readyShort: string;
     readonly restartNow: string;
+    readonly installingNow: string;
+    readonly readyBarTitle: (values: { version: string | number }) => string;
+    readonly readyBarMandatory: (values: { version: string | number }) => string;
+    readonly readyBarDetails: string;
+    readonly readyBarLater: string;
+    readonly misplacedNotice: string;
+    readonly moveToApplications: string;
     readonly readyShortPhone: string;
     readonly install: string;
     readonly later: string;
     readonly noticeBody: string;
+    readonly noticeApt: string;
+    readonly noticeDnf: string;
+    readonly noticeFlatpak: string;
+    readonly noticeExternal: (values: { version: string | number }) => string;
+    readonly commandLabel: string;
+    readonly copy: string;
+    readonly copied: string;
+    readonly downloadManually: string;
     readonly openDownload: string;
     readonly tryAgain: string;
     readonly close: string;
@@ -7455,6 +7482,28 @@ export type Messages = {
     readonly quiet: string;
     readonly faster: string;
     readonly fasterTitle: string;
+    readonly preparingPack: string;
+    readonly preparingPackCount: (values: {
+      kept: string | number;
+      total: string | number;
+    }) => string;
+    readonly retryWithoutCopy: string;
+    readonly content: {
+      readonly what: (values: { kind: string; title: string | number; total: number }) => string;
+      readonly phase: (values: { phase: string }) => string;
+      readonly steps: (values: { done: number; total: number }) => string;
+      readonly stepsFailed: (values: { done: number; total: number; failed: number }) => string;
+      readonly done: (values: {
+        kind: string;
+        title: string | number;
+        world: string | number;
+        updated: number;
+        total: number;
+      }) => string;
+      readonly favSkipped: (values: { count: number }) => string;
+      readonly removeNamed: (values: { name: string | number }) => string;
+      readonly waiting: (values: { what: string | number }) => string;
+    };
   };
   readonly friends: {
     readonly open: string;
@@ -7830,6 +7879,19 @@ export type Messages = {
       readonly save: string;
       readonly delete: string;
       readonly confirmDelete: string;
+    };
+    readonly presence: {
+      readonly statusMenu: string;
+      readonly online: string;
+      readonly onlineHint: string;
+      readonly dnd: string;
+      readonly dndHint: string;
+      readonly invisible: string;
+      readonly invisibleHint: string;
+      readonly onServer: (values: { server: string | number }) => string;
+      readonly shareServer: string;
+      readonly shareServerHint: string;
+      readonly joinServer: (values: { server: string | number }) => string;
     };
   };
   readonly voice: {
@@ -9244,6 +9306,8 @@ export type Messages = {
       readonly whyAwake: string;
       readonly channelName: string;
       readonly worldClosedIdle: (values: { name: string | number }) => string;
+      readonly updateReady: (values: { version: string | number }) => string;
+      readonly updateAvailable: (values: { version: string | number }) => string;
     };
     readonly friends: {
       readonly calling: string;

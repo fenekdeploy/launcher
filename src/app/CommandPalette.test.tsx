@@ -7,6 +7,7 @@ import type {
   AppSnapshot,
   ContentItem,
   ContentView,
+  ContentWork,
   InstanceSummary,
   ModsHit,
   ModsPlan,
@@ -15,6 +16,7 @@ import type {
   ModsVersion,
   MutationRequest,
 } from '../lib/contracts';
+import { appStore } from '../lib/store';
 import { setLanguage } from '../lib/strings';
 import { appInfoFixture, instanceFixture, snapshotFixture } from '../test/fixtures';
 import { App } from './App';
@@ -104,8 +106,40 @@ function backend(initial: AppSnapshot, options: Options = {}) {
           };
           return { ...ready, ...options.plan };
         }
-        case 'mods_install':
-          return 1;
+        case 'mods_enqueue_content': {
+          // The content queue puts it in at once; the store hears it.
+          const { request } = args as {
+            request: MutationRequest<{ instanceId: string; title: string; work: ContentWork }>;
+          };
+          const { instanceId, title, work } = request.payload;
+          const id = `job-${String(calls.length)}`;
+          snapshot = {
+            ...snapshot,
+            revision: snapshot.revision + 1,
+            contentJobs: [
+              ...(snapshot.contentJobs ?? []),
+              {
+                id,
+                instanceId,
+                kind: work.kind,
+                title,
+                state: 'done',
+                phase: null,
+                bytes: 0,
+                totalBytes: 0,
+                done: 0,
+                total: 0,
+                failed: 0,
+                world: null,
+                error: null,
+              },
+            ],
+          };
+          queueMicrotask(() => {
+            appStore.refresh();
+          });
+          return id;
+        }
         case 'update_instance_settings': {
           const { request } = args as { request: MutationRequest<{ instanceId: string }> };
           return snapshot.instances.find((i) => i.id === request.payload.instanceId) ?? null;
@@ -1060,10 +1094,12 @@ describe('CommandPalette actions in a row', () => {
     const payload = { instanceId: FABRIC.id, version: 'v-sodium', world: null, replaces: null };
     expect(args(calls, 'mods_plan')).toEqual([{ payload }]);
     expect(
-      args(calls, 'mods_install').map(
+      args(calls, 'mods_enqueue_content').map(
         (a) => (a as { request: MutationRequest<unknown> }).request.payload,
       ),
-    ).toEqual([payload]);
+    ).toEqual([
+      { instanceId: FABRIC.id, title: 'Sodium', work: { kind: 'mods', version: 'v-sodium' } },
+    ]);
     expect(palette()).toBeVisible();
   });
 
@@ -1084,7 +1120,7 @@ describe('CommandPalette actions in a row', () => {
     await waitFor(() => {
       expect(args(calls, 'mods_project')).toEqual([{ project: 'p-sodium', lang: null }]);
     });
-    expect(args(calls, 'mods_install')).toEqual([]);
+    expect(args(calls, 'mods_enqueue_content')).toEqual([]);
   });
 
   it('offers no adding when the chosen installation runs no mods', async () => {

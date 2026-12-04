@@ -111,6 +111,31 @@ pub const MOD_DATA_ROOTS: &[&str] = &[
     "blueprints",
     "contentScripts",
     "mystcraft",
+    // Modern CurseForge / Modrinth mod data folders (top-100 catalog audit):
+    "tacz",
+    "configureddefaults",
+    "modernfix",
+    "fancymenu_data",
+    "fancymenu_setups",
+    "fancymenu_instance_data",
+    "craftpresence",
+    "essential",
+    "maps",
+    "template",
+    "paintings",
+    "addonpacks",
+    "addons",
+    "bamopacks",
+    "generated_datapacks",
+    "global_data_packs",
+    "global_resource_packs",
+    "ftbteambases",
+    "shrines-saves",
+    "packcore",
+    "Zoesteria",
+    "quests_structures",
+    "configs",
+    "styles",
 ];
 
 /// Forge before 1.6 reads coremods from their own folder: jars, one level.
@@ -122,6 +147,11 @@ pub const ROOT_FILES: &[&str] = &[
     "optionsof.txt",
     "optionsshaders.txt",
     "servers.dat",
+    "paragliderSettings.nbt",
+    "emi.json",
+    "patchouli_data.json",
+    "knownkeys.txt",
+    "version_info.json",
 ];
 
 /// Programs a pack never brings, wherever they would go.
@@ -855,6 +885,28 @@ impl Installer {
         cancel: &CancelToken,
         emit: &(dyn Fn(Progress) + Send + Sync),
     ) -> LauncherResult<PackReport> {
+        let (report, _) = self
+            .apply_pack_with_sink(root, id, info, meta, picks, cancel, None, emit)
+            .await?;
+        Ok(report)
+    }
+
+    /// Like [`Self::apply_pack`], but forwards file downloads through `sink`
+    /// when provided (for [`crate::install::service::InstallService`], giving
+    /// speed, current file names and metered-connection approval) and returns
+    /// the [`crate::download::DownloadReport`] alongside [`PackReport`].
+    #[allow(clippy::too_many_arguments)]
+    pub async fn apply_pack_with_sink(
+        &self,
+        root: &DataRoot,
+        id: InstanceId,
+        info: &PackInfo,
+        meta: PackMeta,
+        picks: &PackPicks,
+        cancel: &CancelToken,
+        sink: Option<&dyn crate::download::ProgressSink>,
+        emit: &(dyn Fn(Progress) + Send + Sync),
+    ) -> LauncherResult<(PackReport, crate::download::DownloadReport)> {
         if !info.ready() {
             return Err(not_ready());
         }
@@ -964,12 +1016,13 @@ impl Installer {
             root.clone(),
             ExecutorConfig::default(),
         );
-        let sink = Sink {
+        let fallback_sink = Sink {
             instance: id.to_string(),
             emit,
         };
-        executor
-            .run(uuid::Uuid::new_v4(), requests.clone(), cancel, &sink)
+        let active_sink: &dyn crate::download::ProgressSink = sink.unwrap_or(&fallback_sink);
+        let downloads = executor
+            .run(uuid::Uuid::new_v4(), requests.clone(), cancel, active_sink)
             .await?;
         {
             let root = root.clone();
@@ -1103,7 +1156,7 @@ impl Installer {
             bytes: 0,
             total_bytes: 0,
         });
-        Ok(report)
+        Ok((report, downloads))
     }
 }
 
@@ -1649,15 +1702,35 @@ const EXPORT_FOLDERS: &[&str] = &[
     "shaderpacks",
     "config",
     "defaultconfigs",
+    "configureddefaults",
     "kubejs",
     "scripts",
+    "datapacks",
     "global_packs",
+    "global_data_packs",
+    "global_resource_packs",
+    "generated_datapacks",
     "openloader",
     "packmenu",
     "resources",
     "patchouli_books",
     "schematics",
     "customization",
+    "tacz",
+    "addonpacks",
+    "addons",
+    "bamopacks",
+    "maps",
+    "template",
+    "ftbteambases",
+    "fancymenu_data",
+    "fancymenu_instance_data",
+    "paintings",
+    "quests_structures",
+    "shrines-saves",
+    "packcore",
+    "configs",
+    "styles",
 ];
 /// The game's own settings, when asked (never `servers.dat`: the player's
 /// server list stays private).

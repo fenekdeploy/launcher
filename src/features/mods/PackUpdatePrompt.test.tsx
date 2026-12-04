@@ -87,8 +87,11 @@ function setup(
         return null;
       case 'mods_pack':
         return ready;
-      case 'mods_update_pack':
-        return { files: 2, keptYours: 0, leftOut: 0, removed: 0, removedByYou: 0 };
+      case 'mods_enqueue_pack_install': {
+        const req = (args as { request?: { payload?: { instanceId?: string } } }).request?.payload;
+        const target = req?.instanceId === duplicate.id ? duplicate : instance;
+        return { instance: target, operation: { operationId: 'op-pack', queued: false } };
+      }
       case 'get_app_snapshot':
         return snapshotFixture({ instances: [{ ...instance, health: after }, duplicate] });
       case 'install_instance':
@@ -166,10 +169,10 @@ describe('a new version of a pack by its code at Play', () => {
       payload: { instanceId: instance.id, declined: NEWER, auto: false },
     });
     expect(named('launch_game', calls)).toHaveLength(1);
-    expect(named('mods_update_pack', calls)).toHaveLength(0);
+    expect(named('mods_enqueue_pack_install', calls)).toHaveLength(0);
   });
 
-  it('updates by the code and then plays, keeping «Update without asking»', async () => {
+  it('queues background update with auto-launch, keeping «Update without asking»', async () => {
     const calls = setup(due);
     let started: Promise<unknown> = Promise.resolve();
     act(() => {
@@ -177,49 +180,53 @@ describe('a new version of a pack by its code at Play', () => {
     });
     fireEvent.click(await screen.findByRole('checkbox', { name: 'Always update without asking' }));
     fireEvent.click(screen.getByRole('button', { name: 'Update and play' }));
-    // The update runs in the dialog's effects: waited for outside `act`.
     await waitFor(() => {
-      expect(named('launch_game', calls)).toHaveLength(1);
+      expect(named('mods_enqueue_pack_install', calls)).toHaveLength(1);
     });
     await act(async () => {
-      await started;
+      expect(await started).toBeNull();
     });
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(named('mods_pack_answer', calls)[0]?.args).toEqual({
       payload: { instanceId: instance.id, auto: true },
     });
-    const update = named('mods_update_pack', calls)[0]?.args.request as {
+    const update = named('mods_enqueue_pack_install', calls)[0]?.args.request as {
       payload: Record<string, unknown>;
     };
     expect(update.payload).toEqual({
       instanceId: instance.id,
       version: NEWER,
       share: 'K7QM-3XRP',
-      withoutCopy: false,
+      update: true,
+      launchAfter: true,
     });
-    expect(named('launch_game', calls)).toHaveLength(1);
+    expect(named('launch_game', calls)).toHaveLength(0);
   });
 
-  it('with updates going in without asking, updates at once', async () => {
+  it('with updates going in without asking, queues update at once', async () => {
     const calls = setup({ ...due, auto: true });
+    let started: Promise<unknown> = Promise.resolve();
     act(() => {
-      void ipc.launchGame(instance.id, 'e');
+      started = ipc.launchGame(instance.id, 'e');
     });
     await waitFor(() => {
-      expect(named('launch_game', calls)).toHaveLength(1);
+      expect(named('mods_enqueue_pack_install', calls)).toHaveLength(1);
     });
-    expect(named('mods_update_pack', calls)).toHaveLength(1);
+    await act(async () => {
+      expect(await started).toBeNull();
+    });
     expect(named('mods_pack_changes', calls)).toHaveLength(0);
-    expect(named('launch_game', calls)).toHaveLength(1);
+    expect(named('launch_game', calls)).toHaveLength(0);
   });
 
-  it('installs the new Minecraft version first, and does not start yet', async () => {
+  it('queues single-pass update + install without starting the game early', async () => {
     const calls = setup({ ...due, auto: true }, 'not_installed');
     let started: Promise<unknown> = Promise.resolve();
     act(() => {
       started = ipc.launchGame(instance.id, 'f');
     });
     await waitFor(() => {
-      expect(named('install_instance', calls)).toHaveLength(1);
+      expect(named('mods_enqueue_pack_install', calls)).toHaveLength(1);
     });
     await act(async () => {
       expect(await started).toBeNull();
@@ -247,7 +254,7 @@ describe('a new version of a pack by its code at Play', () => {
     expect(named('mods_pack_answer', calls)).toHaveLength(0);
   });
 
-  it('first on a duplicate: updates the duplicate and plays it, the original stays', async () => {
+  it('first on a duplicate: duplicates, selects it, and queues update with auto-launch', async () => {
     const calls = setup(due);
     let started: Promise<unknown> = Promise.resolve();
     act(() => {
@@ -255,7 +262,7 @@ describe('a new version of a pack by its code at Play', () => {
     });
     fireEvent.click(await screen.findByRole('button', { name: 'Try on a duplicate first' }));
     await waitFor(() => {
-      expect(named('launch_game', calls)).toHaveLength(1);
+      expect(named('mods_enqueue_pack_install', calls)).toHaveLength(1);
     });
     await act(async () => {
       expect(await started).toBeNull();
@@ -270,14 +277,18 @@ describe('a new version of a pack by its code at Play', () => {
       screenshots: false,
       select: false,
     });
-    const update = named('mods_update_pack', calls)[0]?.args.request as {
+    const update = named('mods_enqueue_pack_install', calls)[0]?.args.request as {
       payload: Record<string, unknown>;
     };
-    expect(update.payload).toMatchObject({ instanceId: duplicate.id, share: 'K7QM-3XRP' });
-    const launched = named('launch_game', calls)[0]?.args.request as {
-      payload: Record<string, unknown>;
-    };
-    expect(launched.payload).toEqual({ instanceId: duplicate.id });
-    expect(named('set_app_settings', calls)).toHaveLength(1);
+    expect(update.payload).toMatchObject({
+      instanceId: duplicate.id,
+      share: 'K7QM-3XRP',
+      update: true,
+      launchAfter: true,
+    });
+    expect(named('set_app_settings', calls)[0]?.args).toMatchObject({
+      request: { payload: { selectedInstanceId: duplicate.id } },
+    });
+    expect(named('launch_game', calls)).toHaveLength(0);
   });
 });

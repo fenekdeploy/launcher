@@ -63,20 +63,20 @@ export function Notice({
   const classes = [styles.notice, styles[tone], buttons !== undefined && styles.withActions]
     .filter(Boolean)
     .join(' ');
-  const dismissLabel = strings.notice.dismiss;
+  const dismissLabel = dismissKey !== undefined ? strings.notice.dismiss : strings.dialogClose;
   return (
     <div className={classes} role={role}>
       <Icon name={icons[tone]} size={18} className={styles.icon} />
       <div className={styles.text}>{children}</div>
       {buttons !== undefined && <div className={styles.actions}>{buttons}</div>}
-      {dismissKey !== undefined && (
+      {(dismissKey !== undefined || onDismiss !== undefined) && (
         <button
           type="button"
           className={styles.dismiss}
           aria-label={dismissLabel}
           title={dismissLabel}
           onClick={() => {
-            dismissNotice(dismissKey);
+            if (dismissKey !== undefined) dismissNotice(dismissKey);
             onDismiss?.();
           }}
         >

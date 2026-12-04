@@ -62,11 +62,15 @@ export function mainActionOf(
   const health = instance.health;
 
   if (running) {
-    // The installation's command before the launch runs first.
+    // The installation's command before the launch runs first; then show
+    // "Starting…" while the launcher stays visible waiting for the game window.
+    const current = snapshot.currentRun?.instanceId === instance.id ? snapshot.currentRun : null;
     const label =
-      snapshot.currentRun?.instanceId === instance.id && snapshot.currentRun.runningCommand === true
+      current?.runningCommand === true
         ? t.runningCommand
-        : t.gameRunning;
+        : current !== null && current.windowOpened !== true
+          ? t.starting
+          : t.gameRunning;
     return { kind: 'running', label, enabled: false, command: null, queued };
   }
   if (mine !== null) {

@@ -544,6 +544,15 @@ impl Client {
             .map(drop)
     }
 
+    /// Everything the sync service keeps about the signed-in account (GDPR export).
+    pub async fn export(&self, token: &str) -> Result<Value, Problem> {
+        let answer = self.ok(token, "GET", "/v1/export", None).await?;
+        serde_json::from_slice::<Value>(&answer)
+            .ok()
+            .filter(Value::is_object)
+            .ok_or(Problem::Later)
+    }
+
     /// The items after revision `since`, page by page. Items of a kind this
     /// launcher does not know are left out; any other item outside the bounds
     /// makes the whole answer junk.

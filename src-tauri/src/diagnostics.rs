@@ -261,7 +261,13 @@ pub fn build(
                 continue;
             };
             let tail = &bytes[bytes.len().saturating_sub(MAX_LOG_BYTES)..];
-            let text = sanitize(&String::from_utf8_lossy(tail), home, data_root);
+            let raw = String::from_utf8_lossy(tail);
+            let folded = if name.starts_with("output") {
+                crate::console::fold_text(&raw)
+            } else {
+                raw.into_owned()
+            };
+            let text = sanitize(&folded, home, data_root);
             add(&format!("runs/{run_name}/{name}"), text.as_bytes())?;
         }
     }

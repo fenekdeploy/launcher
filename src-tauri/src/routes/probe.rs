@@ -125,9 +125,18 @@ fn failing_at(now: Instant) -> bool {
         >= FAILURES
 }
 
+/// Wakes the background route probe task when failures hit threshold or the
+/// user switches back to automatic route selection.
+static WAKE: std::sync::LazyLock<tokio::sync::Notify> =
+    std::sync::LazyLock::new(tokio::sync::Notify::new);
+
 /// A request to one of our services on the way in use got no answer.
 pub fn failed() {
-    failed_at(Instant::now());
+    let now = Instant::now();
+    failed_at(now);
+    if failing_at(now) {
+        WAKE.notify_one();
+    }
 }
 
 /// Whether the way in use failed [`FAILURES`] times within [`FAILURE_WINDOW`]:
@@ -142,6 +151,15 @@ static ASKED: AtomicBool = AtomicBool::new(false);
 /// Asks for a measurement at the next look.
 pub fn ask() {
     ASKED.store(true, Ordering::Relaxed);
+    WAKE.notify_one();
+}
+
+/// Waits until a probe wake-up arrives or `timeout` elapses.
+pub async fn wait_or_timeout(timeout: Duration) {
+    tokio::select! {
+        () = WAKE.notified() => {}
+        () = tokio::time::sleep(timeout) => {}
+    }
 }
 
 /// Whether a measurement was asked for since the last look.

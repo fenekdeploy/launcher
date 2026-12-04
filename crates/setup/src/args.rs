@@ -33,6 +33,24 @@ const MAX_VALUE: usize = 1024;
 /// More arguments than switches exist is not a command line of ours.
 const MAX_ARGS: usize = 16;
 
+/// Read-only updating splash shown while NSIS silently replaces the launcher on Windows.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Updating {
+    pub pid: u32,
+    pub version: String,
+    /// `Some(true)` = dark, `Some(false)` = light, `None` = system theme.
+    pub dark: Option<bool>,
+}
+
+/// Plain version text accepted by `--version` on the updating splash.
+fn valid_version(v: &str) -> bool {
+    (1..=40).contains(&v.len())
+        && v.bytes().next().is_some_and(|b| b.is_ascii_digit())
+        && v.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b".+-".contains(&b))
+        && !v.contains("..")
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Args {
     pub silent: bool,
@@ -50,6 +68,8 @@ pub struct Args {
     pub uninstall: bool,
     /// The elevated run that makes folders for the player.
     pub prepare: Option<Prepare>,
+    /// Branded updating splash shown while NSIS installs an update silently.
+    pub updating: Option<Updating>,
     /// The creator's code from this program's file name, never from the
     /// command line (`creator`).
     pub creator: Option<String>,
@@ -72,6 +92,7 @@ impl Default for Args {
             run: false,
             uninstall: false,
             prepare: None,
+            updating: None,
             creator: None,
             link: None,
         }
@@ -88,6 +109,10 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Args, ArgsError>
     let mut folders: Vec<String> = Vec::new();
     let mut grant: Option<String> = None;
     let mut others = false;
+    let mut updating_flag = false;
+    let mut updating_pid: Option<u32> = None;
+    let mut updating_version: Option<String> = None;
+    let mut updating_dark: Option<bool> = None;
     for (count, arg) in args.into_iter().enumerate() {
         if count >= MAX_ARGS {
             return Err(ArgsError("Too many arguments.".into()));
@@ -127,6 +152,31 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Args, ArgsError>
                 }
                 grant = Some(sid);
             }
+            "--updating" => flag(&mut updating_flag, true)?,
+            "--pid" => {
+                let raw = text()?;
+                let pid: u32 = raw
+                    .parse()
+                    .ok()
+                    .filter(|&p| p > 0)
+                    .ok_or_else(|| ArgsError("--pid needs a positive process id.".into()))?;
+                updating_pid = Some(pid);
+            }
+            "--version" => {
+                let version = text()?;
+                if !valid_version(&version) {
+                    return Err(ArgsError("--version is not a valid version.".into()));
+                }
+                updating_version = Some(version);
+            }
+            "--theme" => {
+                let theme = text()?;
+                updating_dark = match theme.as_str() {
+                    "dark" => Some(true),
+                    "light" => Some(false),
+                    _ => return Err(ArgsError("--theme must be light or dark.".into())),
+                };
+            }
             "--silent" => flag(&mut out.silent, true)?,
             "--no-stats" => flag(&mut out.no_stats, true)?,
             "--portable" => flag(&mut out.portable, true)?,
@@ -157,6 +207,10 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Args, ArgsError>
         out.prepare = Some(Prepare { grant, folders });
         return Ok(out);
     }
+    let any_updating = updating_flag
+        || updating_pid.is_some()
+        || updating_version.is_some()
+        || updating_dark.is_some();
     if !out.shortcuts {
         out.desktop_icon = false;
     }
@@ -173,6 +227,22 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Args, ArgsError>
         || !out.desktop_icon
         || !out.shortcuts
         || out.run;
+    if any_updating {
+        if !updating_flag || out.uninstall || out.silent || install_only {
+            return Err(ArgsError(
+                "--updating takes only --pid, --version, --lang and --theme.".into(),
+            ));
+        }
+        let (Some(pid), Some(version)) = (updating_pid, updating_version) else {
+            return Err(ArgsError("--updating needs --pid and --version.".into()));
+        };
+        out.updating = Some(Updating {
+            pid,
+            version,
+            dark: updating_dark,
+        });
+        return Ok(out);
+    }
     if out.uninstall && install_only {
         return Err(ArgsError(
             "--uninstall takes only --silent and --lang.".into(),
@@ -303,6 +373,38 @@ mod tests {
                 "--prepare-folder=C:\\c",
                 "--grant=S-1-5-21-1",
             ],
+        ] {
+            assert!(args(bad).is_err(), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn updating_mode_takes_pid_version_and_optional_lang_and_theme() {
+        let a = args(&[
+            "--updating",
+            "--pid=4242",
+            "--version=1.2.3-beta.1",
+            "--lang=ru",
+            "--theme=dark",
+        ])
+        .unwrap();
+        assert_eq!(
+            a.updating,
+            Some(Updating {
+                pid: 4242,
+                version: "1.2.3-beta.1".into(),
+                dark: Some(true),
+            })
+        );
+        assert_eq!(a.language, Some("ru"));
+        for bad in [
+            &["--updating"][..],
+            &["--updating", "--pid=0", "--version=1.0.0"],
+            &["--updating", "--pid=42", "--version=../1.0"],
+            &["--updating", "--pid=42", "--version=1.0.0", "--theme=blue"],
+            &["--updating", "--pid=42", "--version=1.0.0", "--uninstall"],
+            &["--updating", "--pid=42", "--version=1.0.0", "--silent"],
+            &["--pid=42", "--version=1.0.0"],
         ] {
             assert!(args(bad).is_err(), "{bad:?}");
         }

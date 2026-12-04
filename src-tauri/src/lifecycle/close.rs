@@ -12,6 +12,12 @@ pub fn ask(pid: u32) -> bool {
     imp::ask(pid)
 }
 
+/// Whether process `root_pid` or any of its descendants shows a visible top-level
+/// window on Windows; `false` elsewhere.
+pub fn has_visible_window_in_tree(root_pid: u32) -> bool {
+    imp::has_visible_window_in_tree(root_pid)
+}
+
 #[cfg(all(unix, not(target_os = "android")))]
 mod imp {
     pub fn ask(pid: u32) -> bool {
@@ -23,6 +29,10 @@ mod imp {
         };
         rustix::process::kill_process(pid, rustix::process::Signal::TERM).is_ok()
     }
+
+    pub fn has_visible_window_in_tree(_root_pid: u32) -> bool {
+        false
+    }
 }
 
 #[cfg(windows)]
@@ -33,12 +43,20 @@ mod imp {
     pub fn ask(pid: u32) -> bool {
         close_button::press(pid)
     }
+
+    pub fn has_visible_window_in_tree(root_pid: u32) -> bool {
+        close_button::has_visible_window_in_tree(root_pid)
+    }
 }
 
 /// A phone's game runs in the app's own process: it is not asked here.
 #[cfg(not(any(windows, all(unix, not(target_os = "android")))))]
 mod imp {
     pub fn ask(_pid: u32) -> bool {
+        false
+    }
+
+    pub fn has_visible_window_in_tree(_root_pid: u32) -> bool {
         false
     }
 }

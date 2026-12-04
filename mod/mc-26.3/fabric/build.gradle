@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.19.1'
+    id 'net.fabricmc.fabric-loom' version '1.19.7'
 }
 
 // Also built for the newest snapshot (mc-snapshot/fabric): its gradle.properties name the

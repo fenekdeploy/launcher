@@ -113,7 +113,7 @@ export function ModsView({
     initialFolder === null ? null : { id: initialFolder, key: 0 },
   );
   // Requests still on their way, for the count beside "My requests".
-  const [waiting, setWaiting] = useState(0);
+  const [waitingRaw, setWaitingRaw] = useState(0);
   const draftText = useRef('');
   const tabs = useRef<HTMLDivElement>(null);
   // The latest quick add; an answer to an earlier one, or one from before the player
@@ -125,13 +125,17 @@ export function ModsView({
     void loadFavs(true);
   }, []);
 
+  const launcherAccount = snapshot.account.launcherAccount;
+  const signedIn = launcherAccount.id !== null && !launcherAccount.needsSignIn;
+  const waiting = signedIn ? waitingRaw : 0;
   useEffect(() => {
+    if (!signedIn) return;
     let live = true;
     ipc
       .modsImports()
       .then((list) => {
         if (live && Array.isArray(list)) {
-          setWaiting(list.filter((request) => WAITING.has(request.state)).length);
+          setWaitingRaw(list.filter((request) => WAITING.has(request.state)).length);
         }
       })
       .catch(() => {
@@ -140,7 +144,7 @@ export function ModsView({
     return () => {
       live = false;
     };
-  }, []);
+  }, [signedIn]);
 
   const open = (projectId: string) => {
     setCatalogText(null);

@@ -45,7 +45,7 @@ pub fn facts() -> &'static Facts {
             } else {
                 bundle(tauri::utils::platform::bundle_type())
             },
-            language: language(sys_locale::get_locale().as_deref()),
+            language: language_from_preferred(&crate::system_locale::preferred()),
             time_zone: time_zone(iana_time_zone::get_timezone().ok().as_deref()),
             cores: cores(std::thread::available_parallelism().map_or(0, usize::from)),
         }
@@ -115,12 +115,29 @@ pub fn bundle(kind: Option<tauri::utils::config::BundleType>) -> &'static str {
 }
 
 /// The primary subtag of the system's locale: `de` of `de-AT` or
-/// `de_AT.UTF-8`.
+/// `de_AT.UTF-8`. Maps legacy Android/Java codes (`iw` → `he`, `in` → `id`) and
+/// rejects non-language locales (`C`, `POSIX`, `und`).
 pub fn language(locale: Option<&str>) -> String {
     locale
         .and_then(|l| l.split(['-', '_', '.', '@']).next())
         .map(str::to_ascii_lowercase)
-        .filter(|l| (2..=3).contains(&l.len()) && l.bytes().all(|b| b.is_ascii_lowercase()))
+        .map(|l| match l.as_str() {
+            "iw" => "he".to_owned(),
+            "in" => "id".to_owned(),
+            _ => l,
+        })
+        .filter(|l| {
+            (2..=3).contains(&l.len()) && l != "und" && l.bytes().all(|b| b.is_ascii_lowercase())
+        })
+        .unwrap_or_else(|| OTHER.to_owned())
+}
+
+/// Primary subtag of the first valid language in the ordered preferred locale list.
+pub fn language_from_preferred<S: AsRef<str>>(locales: &[S]) -> String {
+    locales
+        .iter()
+        .map(|l| language(Some(l.as_ref())))
+        .find(|code| code != OTHER)
         .unwrap_or_else(|| OTHER.to_owned())
 }
 
@@ -203,10 +220,20 @@ mod tests {
         assert_eq!(language(Some("ru-RU")), "ru");
         assert_eq!(language(Some("kk_KZ.UTF-8")), "kk");
         assert_eq!(language(Some("fil")), "fil");
+        assert_eq!(language(Some("iw-IL")), "he");
+        assert_eq!(language(Some("in-ID")), "id");
+        assert_eq!(language(Some("und")), "other");
         assert_eq!(language(Some("C")), "other");
         assert_eq!(language(Some("POSIX")), "other");
         assert_eq!(language(Some("ру-RU")), "other");
         assert_eq!(language(None), "other");
+        assert_eq!(
+            language_from_preferred(&["C.UTF-8", "ru-RU", "en-US"]),
+            "ru"
+        );
+        assert_eq!(language_from_preferred(&["und", "iw-IL"]), "he");
+        assert_eq!(language_from_preferred(&["C", "POSIX"]), "other");
+        assert_eq!(language_from_preferred::<&str>(&[]), "other");
         assert_eq!(time_zone(Some("Asia/Yekaterinburg")), "Asia/Yekaterinburg");
         assert_eq!(
             time_zone(Some("America/Argentina/Buenos_Aires")),

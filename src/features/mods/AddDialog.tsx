@@ -1,20 +1,19 @@
 import { Loading } from '../../components/Loading';
-import { ProgressBar } from '../../components/ProgressBar';
 import { useEffect, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Field } from '../../components/Field';
 import { Notice } from '../../components/Notice';
 import { StatusBadge } from '../../components/StatusBadge';
 import forms from '../../components/forms.module.css';
-import type { InstanceSummary, ModsKind, ModsPlan, ModsProgress } from '../../lib/contracts';
+import type { InstanceSummary, ModsKind, ModsPlan } from '../../lib/contracts';
 import { formatBytes } from '../../lib/format';
-import { describeIpcError, ipc, onModsProgress } from '../../lib/ipc';
+import { describeIpcError, ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { Dialog } from '../../components/Dialog';
 import styles from './Mods.module.css';
 import { Problems } from './Problems';
 import { markStep } from '../../lib/onboarding';
-import { withCopy } from '../undo/copyGuard';
+import { enqueueContent, whenContentOver } from '../downloads/contentJobs';
 
 const metered = strings.metered;
 const MIB = 1024 * 1024;
@@ -34,29 +33,23 @@ type Stage =
   | { step: 'world' }
   | { step: 'planning' }
   | { step: 'plan'; plan: ModsPlan }
-  | { step: 'installing'; plan: ModsPlan }
-  | { step: 'done'; count: number };
-
-function percent(progress: ModsProgress | null): number | null {
-  if (progress === null) return null;
-  if (progress.phase === 'downloading' && progress.totalBytes > 0) {
-    return Math.min(100, Math.floor((progress.bytes / progress.totalBytes) * 100));
-  }
-  return null;
-}
+  | { step: 'queueing'; plan: ModsPlan };
 
 /**
- * What adding a version to an installation brings (the mods it needs, what is
- * in the way), then the install with its progress.
+ * What adding a version to an installation brings (the mods it needs, what is in the
+ * way). Install queues it in "Downloads" and closes; `onQueued` hears
+ * whether it went in once the queue is through with it, and `onDone` hears once it is in.
  */
 export function AddDialog({
   target,
   onClose,
   onDone,
+  onQueued,
 }: {
   target: AddTarget;
   onClose: () => void;
-  onDone: () => void;
+  onDone?: () => void;
+  onQueued?: (over: Promise<boolean>) => void;
 }) {
   const t = strings.mods.add;
   const { instance } = target;
@@ -67,7 +60,6 @@ export function AddDialog({
   const [world, setWorld] = useState(target.world ?? '');
   const [stage, setStage] = useState<Stage>(choosing ? { step: 'world' } : { step: 'planning' });
   const [error, setError] = useState<string | null>(null);
-  const [progress, setProgress] = useState<ModsProgress | null>(null);
   // Another version of the project, when the plan offers one that runs here.
   const [versionId, setVersionId] = useState(target.versionId);
 
@@ -116,25 +108,25 @@ export function AddDialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(
-    () =>
-      onModsProgress((p) => {
-        if (p.instanceId === instance.id) setProgress(p);
-      }),
-    [instance.id],
-  );
-
   const install = (ready: ModsPlan) => {
     setError(null);
-    setProgress(null);
-    setStage({ step: 'installing', plan: ready });
-    withCopy(instance.id, (withoutCopy) =>
-      ipc.modsInstall({ ...payloadFor(versionId), withoutCopy }),
-    )
-      .then((count) => {
-        setStage({ step: 'done', count });
-        markStep('mod');
-        onDone();
+    setStage({ step: 'queueing', plan: ready });
+    const payload = payloadFor(versionId);
+    enqueueContent(instance.id, target.title, {
+      kind: 'mods',
+      version: payload.version,
+      world: payload.world,
+      replaces: payload.replaces,
+    })
+      .then((job) => {
+        const over = whenContentOver(job).then((last) => last?.state === 'done');
+        onQueued?.(over);
+        onClose();
+        void over.then((done) => {
+          if (!done) return;
+          markStep('mod');
+          onDone?.();
+        });
       })
       .catch((e: unknown) => {
         setError(describeIpcError(e));
@@ -143,7 +135,7 @@ export function AddDialog({
   };
 
   const close = () => {
-    if (stage.step === 'installing') return;
+    if (stage.step === 'queueing') return;
     onClose();
   };
 
@@ -197,11 +189,10 @@ export function AddDialog({
 
       {stage.step === 'planning' && <p role="status">{t.planning}</p>}
 
-      {(stage.step === 'plan' || stage.step === 'installing') && (
+      {(stage.step === 'plan' || stage.step === 'queueing') && (
         <PlanView
           plan={stage.plan}
-          installing={stage.step === 'installing'}
-          progress={progress}
+          queueing={stage.step === 'queueing'}
           error={error}
           onInstall={() => {
             install(stage.plan);
@@ -210,22 +201,8 @@ export function AddDialog({
             setVersionId(version);
             plan(version);
           }}
-          onCancel={() => {
-            void ipc.modsCancel(instance.id).catch(() => undefined);
-          }}
           onClose={onClose}
         />
-      )}
-
-      {stage.step === 'done' && (
-        <>
-          <Notice tone="info">{t.done({ count: stage.count })}</Notice>
-          <div className={forms.actions}>
-            <Button variant="primary" onClick={onClose}>
-              {t.close}
-            </Button>
-          </div>
-        </>
       )}
     </Dialog>
   );
@@ -245,32 +222,27 @@ const emptyPlan: ModsPlan = {
 
 function PlanView({
   plan,
-  installing,
-  progress,
+  queueing,
   error,
   onInstall,
   onInstead,
-  onCancel,
   onClose,
 }: {
   plan: ModsPlan;
-  installing: boolean;
-  progress: ModsProgress | null;
+  queueing: boolean;
   error: string | null;
   onInstall: () => void;
   onInstead: (version: string) => void;
-  onCancel: () => void;
   onClose: () => void;
 }) {
   const t = strings.mods.add;
   const ready = plan.items.length > 0 && plan.missing.length === 0 && plan.conflicts.length === 0;
   const needed = plan.items.some((i) => !i.present) || plan.turnOn.length > 0;
   const fetching = plan.items.some((i) => !i.kept && !i.present);
-  const shown = percent(progress);
   return (
     <>
       {plan.misfit !== null && <Notice tone="warning">{t.misfit[plan.misfit]}</Notice>}
-      {plan.instead !== null && !installing && (
+      {plan.instead !== null && !queueing && (
         <Notice tone="info">
           <p>{t.instead({ number: plan.instead.number })}</p>
           <Button
@@ -347,7 +319,7 @@ function PlanView({
         </p>
       )}
       {ready && !needed && <p className={styles.muted}>{t.nothingToDo}</p>}
-      {ready && needed && plan.approval !== null && !installing && (
+      {ready && needed && plan.approval !== null && (
         <Notice tone="warning">
           <p>
             <strong>{metered.approvalTitle({ size: formatBytes(plan.approval.bytes) })}</strong>
@@ -366,30 +338,19 @@ function PlanView({
           </p>
         </Notice>
       )}
-      {installing && (
-        <div role="status" className={styles.progress}>
-          <p>
-            {progress?.phase === 'fetching'
-              ? t.fetching({ count: progress.files })
-              : progress?.phase === 'downloading'
-                ? t.downloading({ files: progress.files, total: progress.totalFiles })
-                : t.starting}
-          </p>
-          {shown !== null && <ProgressBar max={100} value={shown} label={t.progress} />}
-        </div>
-      )}
       {error !== null && <Notice tone="danger">{error}</Notice>}
       <div className={forms.actions}>
-        {installing ? (
-          <Button onClick={onCancel}>{t.stop}</Button>
-        ) : (
-          <>
-            <Button variant="primary" disabled={!ready || !needed} onClick={onInstall}>
-              {t.install}
-            </Button>
-            <Button onClick={onClose}>{t.cancel}</Button>
-          </>
-        )}
+        <Button
+          variant="primary"
+          disabled={!ready || !needed}
+          aria-disabled={queueing || undefined}
+          onClick={() => {
+            if (!queueing) onInstall();
+          }}
+        >
+          {t.install}
+        </Button>
+        <Button onClick={onClose}>{t.cancel}</Button>
       </div>
     </>
   );

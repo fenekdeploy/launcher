@@ -808,3 +808,28 @@ fn a_linked_saves_folder_or_world_is_never_followed() {
     );
     assert_eq!(std::fs::read_dir(outside.path()).unwrap().count(), 1);
 }
+
+/// A pack's update from the queue runs inside its install: the copy before it
+/// is made under that install's permit, and only for that installation.
+#[test]
+fn a_copy_inside_the_installations_own_install_is_made() {
+    let (_dir, state, id) = setup();
+    world(&state, id, "My World", "v1");
+    let permit = state
+        .activity()
+        .try_acquire(OperationKind::Install, Some(id), "install-1")
+        .unwrap();
+    assert!(create(&state, id, Scope::Installation, Reason::BeforeUpdate).is_err());
+    let made =
+        create_in_own_install(&state, id, Scope::Installation, Reason::BeforeUpdate).unwrap();
+    assert_eq!(made.reason, Reason::BeforeUpdate);
+    drop(permit);
+    // Without that install running it is refused.
+    assert!(create_in_own_install(&state, id, Scope::Installation, Reason::BeforeUpdate).is_err());
+    let other = state
+        .activity()
+        .try_acquire(OperationKind::Install, None, "install-2")
+        .unwrap();
+    assert!(create_in_own_install(&state, id, Scope::Installation, Reason::BeforeUpdate).is_err());
+    drop(other);
+}

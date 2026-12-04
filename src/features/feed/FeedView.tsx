@@ -787,7 +787,20 @@ export function FeedView({
       {content ??
         (result?.problem != null ? (
           <Notice tone="danger">
-            <p>{t.problems[result.problem]}</p>
+            <span className={styles.noticeRow}>
+              <span>{t.problems[result.problem]}</span>
+              <Button
+                size="small"
+                onClick={() => {
+                  setToast(null);
+                  void fetchFeed(true).finally(() => {
+                    setRefreshes((count) => count + 1);
+                  });
+                }}
+              >
+                {t.tryAgain}
+              </Button>
+            </span>
           </Notice>
         ) : (
           <FeedLoading />

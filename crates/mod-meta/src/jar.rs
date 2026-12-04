@@ -81,6 +81,16 @@ fn read_within<R: Read + Seek>(jar: R, budget: &mut Budget) -> Vec<Manifest> {
             out.push(manifest);
         }
     }
+    // Library container jars (`FMLModType: LIBRARY`, e.g. `kotlinforforge-5.x-all.jar`)
+    // carry no root `mods.toml` and ship their actual mod jar(s) inside
+    // `META-INF/jarjar/metadata.json`. Because the outer jar declares no mod of its
+    // own, top-level mods found in its jarjar entries count as its own (`nested: false`).
+    if out.is_empty() {
+        let paths = jarjar_paths(&mut zip);
+        if !paths.is_empty() {
+            read_jarjar_container(&mut zip, paths, budget, &mut out);
+        }
+    }
     // OptiFine names itself nowhere a loader reads, but other mods do not
     // start with it: it goes by `optifine` for Forge and, through
     // OptiFabric, for Fabric.
@@ -112,6 +122,122 @@ fn optifine<R: Read + Seek>(zip: &zip::ZipArchive<R>) -> bool {
     zip.file_names()
         .flatten()
         .any(|name| name.starts_with("net/optifine/") || name.starts_with("optifine/"))
+}
+
+/// Nested jar paths declared by Forge / NeoForge `META-INF/jarjar/metadata.json`.
+fn jarjar_paths<R: Read + Seek>(zip: &mut zip::ZipArchive<R>) -> Vec<String> {
+    let Some(meta) = text(zip, "META-INF/jarjar/metadata.json") else {
+        return Vec::new();
+    };
+    let Ok(value) = serde_json::from_str::<Value>(&meta) else {
+        return Vec::new();
+    };
+    value["jars"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|j| j["path"].as_str().map(str::to_owned))
+        .take(MAX_NESTED)
+        .collect()
+}
+
+/// Reads a Forge/NeoForge library container jar that has no root `mods.toml`
+/// (such as `kotlinforforge-5.x-all.jar`), collecting top-level mods from its
+/// `META-INF/jarjar/metadata.json` entries into NeoForge and/or Forge manifests.
+fn read_jarjar_container<R: Read + Seek>(
+    zip: &mut zip::ZipArchive<R>,
+    paths: Vec<String>,
+    budget: &mut Budget,
+    out: &mut Vec<Manifest>,
+) {
+    let mut neoforge = Manifest {
+        loader: Loader::NeoForge,
+        mods: Vec::new(),
+        needs: Vec::new(),
+        breaks: Vec::new(),
+    };
+    let mut forge = Manifest {
+        loader: Loader::Forge,
+        mods: Vec::new(),
+        needs: Vec::new(),
+        breaks: Vec::new(),
+    };
+    let mut seen = std::collections::HashSet::new();
+    for path in paths {
+        if !seen.insert(path.clone()) {
+            continue;
+        }
+        if budget.spent() {
+            break;
+        }
+        budget.jars -= 1;
+        let Some(inner_bytes) = bytes(zip, &path, MAX_NESTED_SIZE.min(budget.bytes)) else {
+            continue;
+        };
+        budget.bytes -= inner_bytes.len() as u64;
+        let Ok(mut inner) = zip::ZipArchive::new(Cursor::new(inner_bytes)) else {
+            continue;
+        };
+        let had_neo_toml = {
+            let mut neo_reader = Reader {
+                budget: &mut *budget,
+                manifest: &mut neoforge,
+            };
+            neo_reader
+                .mods_toml(&mut inner, "META-INF/neoforge.mods.toml", false, 1)
+                .is_some()
+        };
+        let mut tmp = Manifest {
+            loader: Loader::Forge,
+            mods: Vec::new(),
+            needs: Vec::new(),
+            breaks: Vec::new(),
+        };
+        let mods_loader = {
+            let mut tmp_reader = Reader {
+                budget: &mut *budget,
+                manifest: &mut tmp,
+            };
+            tmp_reader.mods_toml(&mut inner, "META-INF/mods.toml", false, 1)
+        };
+        if let Some(loader) = mods_loader {
+            let target = if !had_neo_toml && loader == Loader::NeoForge {
+                &mut neoforge
+            } else {
+                &mut forge
+            };
+            merge_manifest(target, tmp);
+        }
+    }
+    if !neoforge.mods.is_empty() {
+        out.push(neoforge);
+    }
+    if !forge.mods.is_empty() {
+        out.push(forge);
+    }
+}
+
+fn merge_manifest(into: &mut Manifest, from: Manifest) {
+    for m in from.mods {
+        if into.mods.len() < MAX_MODS
+            && !into
+                .mods
+                .iter()
+                .any(|e| e.id == m.id && e.version == m.version)
+        {
+            into.mods.push(m);
+        }
+    }
+    for n in from.needs {
+        if into.needs.len() < MAX_NEEDS && !into.needs.contains(&n) {
+            into.needs.push(n);
+        }
+    }
+    for b in from.breaks {
+        if into.breaks.len() < MAX_NEEDS && !into.breaks.contains(&b) {
+            into.breaks.push(b);
+        }
+    }
 }
 
 /// Descriptors read together: a Quilt jar may hold Fabric jars, a Forge jar
@@ -609,16 +735,8 @@ impl Reader<'_> {
                 }
             }
         }
-        if let Some(meta) = text(zip, "META-INF/jarjar/metadata.json")
-            && let Ok(value) = serde_json::from_str::<Value>(&meta)
-        {
-            let paths = value["jars"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .filter_map(|j| j["path"].as_str().map(str::to_owned))
-                .take(MAX_NESTED)
-                .collect();
+        let paths = jarjar_paths(zip);
+        if !paths.is_empty() {
             self.nested(zip, paths, Family::Forge, depth);
         }
         Some(if neo { Loader::NeoForge } else { Loader::Forge })

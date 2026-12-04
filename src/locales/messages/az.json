@@ -2185,7 +2185,11 @@
         "preparing_loader": "Mod yükləyicisi quraşdırılır",
         "finalizing": "Tamamlanır",
         "cancel_requested": "Ləğv edilir",
-        "awaiting_approval": "İcazən gözlənilir"
+        "awaiting_approval": "İcazən gözlənilir",
+        "preparing_pack": "Mod paketi hazırlanır",
+        "backing_up": "Oyun nüsxəsinin ehtiyat nüsxəsi yaradılır",
+        "downloading_mods": "Mod paketi endirilir",
+        "unpacking_pack": "Mod paketi arxivdən çıxarılır"
       },
       "progressLabel": "Endirmənin gedişi",
       "bytes": "{done} / {total}",
@@ -4106,7 +4110,8 @@
       "gameLicenses": "Bu telefondakı oyun kitabxanalarının lisenziyaları",
       "gameVersions": "Versiyalar və mənbə kodları",
       "versionLine": "Versiya {version}, {profile, select, debug {sazlama versiyası} other {buraxılış versiyası}}",
-      "discord": "Discord kanalımız"
+      "discord": "Discord kanalımız",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Oyunu quraşdıra, bərpa edə və başlada bilərsən. Microsoft hesabın yoxdursa, Launcher hesabına daxil olsan belə, oyun Minecraft-ın demo versiyası kimi açılır."
@@ -4655,8 +4660,6 @@
         "next": "İrəli",
         "cancel": "Ləğv et",
         "planning": "Nə lazım olduğu yoxlanılır…",
-        "done": "{count, plural, one {# fayl yerindədir} other {# fayl yerindədir}}. Oyunu növbəti dəfə başlatdıqda işləyəcək.",
-        "close": "Bağla",
         "misfit": {
           "no_loader": "Bu oyun nüsxəsində mod yükləyicisi yoxdur.",
           "wrong_loader": "Bu versiya başqa mod yükləyicisi üçün hazırlanıb.",
@@ -4674,10 +4677,6 @@
         "fetchingHint": "Bəzi fayllar əvvəlcə mənbədən yüklənəcək. Bu, bir neçə dəqiqə çəkə bilər.",
         "nothingToDo": "Hər şey artıq yerindədir.",
         "fetching": "Kataloq mənbədən {count, plural, one {# fayl} other {# fayl}} yükləyir…",
-        "downloading": "Yüklənir: {total} fayldan {files}",
-        "starting": "Başlayır…",
-        "progress": "Yükləmə gedişatı",
-        "stop": "Dayandır",
         "install": "Quraşdır",
         "turnOn": "Bununla birlikdə aktivləşəcək: {names}",
         "held": "{title}: kataloq bu faylı zərərli kod üçün yoxlayır, ona görə də hələlik onu quraşdırmaq mümkün deyil.",
@@ -4723,10 +4722,6 @@
         "title": "{title} xəritəsini {name} nüsxəsinə əlavə et",
         "becomes": "Xəritə «{world}» adlı yeni dünya kimi əlavə ediləcək ({size}). Mövcud dünyalarınız dəyişməyəcək.",
         "fetchingHint": "Kataloq əvvəlcə xəritəni mənbəyindən endirəcək. Bu, bir neçə dəqiqə çəkə bilər.",
-        "fetching": "Kataloq xəritəni mənbəyindən endirir…",
-        "downloading": "Xəritə endirilir…",
-        "unpacking": "Dünya əlavə edilir…",
-        "done": "Xəritə artıq «{world}» dünyasıdır. Onu «Tək oyunçu» bölməsində tapa bilərsiniz.",
         "install": "Xəritə əlavə et"
       },
       "bringIn": {
@@ -4931,7 +4926,8 @@
           "count": "{total} ədəddən {on}",
           "done": "Hazırdır"
         },
-        "pinnedKept": "{count, plural, one {# sabitlənmiş fayl dəyişdirilmədi.} other {# sabitlənmiş fayl dəyişdirilmədi.}}"
+        "pinnedKept": "{count, plural, one {# sabitlənmiş fayl dəyişdirilmədi.} other {# sabitlənmiş fayl dəyişdirilmədi.}}",
+        "queueInBackground": "Arxa planda quraşdır"
       },
       "requests": {
         "hint": "Kataloqa əlavə edilməsini istədiyiniz layihələr və hər sorğunun gedişatı.",
@@ -7060,7 +7056,22 @@
         "allowSwitch": "Bu mənbədən quraşdırmağa icazə ver",
         "allowBody": "Android bunu yalnız bir dəfə soruşur. Keçidi aktivləşdirib geri qayıdın. Yeniləmə öz-özünə davam edəcək.",
         "openSettings": "Ayarları aç"
-      }
+      },
+      "installingNow": "Yeniləmə quraşdırılır…",
+      "readyBarTitle": "Launcher {version} quraşdırılmağa hazırdır",
+      "readyBarMandatory": "Məcburi yeniləmə {version}",
+      "readyBarDetails": "Ətraflı",
+      "readyBarLater": "Sonra",
+      "misplacedNotice": "Launcher-in avtomatik yenilənməsi üçün onu “Applications” qovluğuna köçürün.",
+      "moveToApplications": "“Applications”a köçür",
+      "noticeApt": "Bu nüsxə APT repozitoriyamızın daxil olduğu .deb paketindən quraşdırılıb. Terminalda yeniləyin:",
+      "noticeDnf": "Bu nüsxə DNF repozitoriyamızın daxil olduğu .rpm paketindən quraşdırılıb. Terminalda yeniləyin:",
+      "noticeFlatpak": "Bu nüsxə Flatpak vasitəsilə quraşdırılıb. Tətbiq mağazasında və ya terminalda yeniləyin:",
+      "noticeExternal": "Bu nüsxə sistemin paket meneceri ilə yenilənir. Oradan Launcher-i {version} versiyasına yeniləyin.",
+      "commandLabel": "Launcher-i yeniləmək üçün terminal əmri",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı",
+      "downloadManually": "Paketi əl ilə yüklə"
     },
     "downloads": {
       "title": "Yükləmələr",
@@ -7077,7 +7088,7 @@
       "addToQueue": "Növbəyə əlavə et",
       "waitingForNetwork": "İnternet bağlantısı gözlənilir",
       "close": "Bağla",
-      "state": "{kind, select, repair {Bərpa} other {Quraşdırma}}: {phase, select, resolving {versiya məlumatları oxunur} checking_files {fayllar yoxlanılır} downloading {yüklənir} extracting_runtime {Java hazırlanır} preparing_loader {mod yükləyicisinin quraşdırıcısı işləyir} finalizing {tamamlanır} cancel_requested {ləğv edilir} awaiting_approval {icazən gözlənilir} other {icra olunur}}",
+      "state": "{kind, select, repair {Bərpa} other {Quraşdırma}}: {phase, select, resolving {versiya məlumatları oxunur} preparing_pack {mod paketi hazırlanır} backing_up {oyun nüsxəsinin ehtiyat nüsxəsi yaradılır} downloading_mods {mod paketi yüklənir} unpacking_pack {mod paketi arxivdən çıxarılır} checking_files {fayllar yoxlanılır} downloading {yüklənir} extracting_runtime {Java hazırlanır} preparing_loader {mod yükləyicisinin quraşdırıcısı işləyir} finalizing {tamamlanır} cancel_requested {ləğv edilir} awaiting_approval {icazən gözlənilir} other {icra olunur}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} / {total}, {rate}/san.",
       "transferNoSpeed": "{done} / {total}.",
@@ -7096,7 +7107,20 @@
       "meteredNoLimit": "Limitli bağlantı: bu ay {used} yüklənib.",
       "quiet": "Oyun zamanı daha yavaş",
       "faster": "Daha sürətli",
-      "fasterTitle": "Cari yükləmələr bitənədək tam sürətlə yüklə"
+      "fasterTitle": "Cari yükləmələr bitənədək tam sürətlə yüklə",
+      "preparingPack": "Kataloqda hazırlanır",
+      "preparingPackCount": "Kataloqda hazırlanır: {kept} / {total}",
+      "retryWithoutCopy": "Nüsxəsiz yenidən sına",
+      "content": {
+        "what": "{kind, select, mods {“{title}” əlavə edilir} world {“{title}” xəritəsi əlavə edilir} update_all {{total, plural, one {# fayl} other {# fayl}} yenilənir} mood_add {“{title}” mod qrupu əlavə edilir} fav_install {Sevimlilərdən {total, plural, one {# layihə} other {# layihə}} quraşdırılır} other {Əhvalın modları yenilənir}}",
+        "phase": "{phase, select, fetching {Kataloq faylları əldə edir} downloading {Yüklənir} unpacking {Arxivdən çıxarılır} other {Başlanır}}",
+        "steps": "{done, number} / {total, number} tamamlandı",
+        "stepsFailed": "{done, number} / {total, number} tamamlandı, {failed, number} yenilənə bilmədi",
+        "done": "{kind, select, mods {“{title}” əlavə edildi.} world {Xəritə “{world}” dünyası kimi əlavə edildi.} update_all {{updated, number} / {total, number} yeniləndi.} mood_add {“{title}” mod qrupu əlavə edildi.} other {Əhvalın modları yeniləndi.}}",
+        "favSkipped": "{count, plural, one {# layihə quraşdırıla bilmədi.} other {# layihə quraşdırıla bilmədi.}}",
+        "removeNamed": "“{name}” yükləmələrdən çıxarılsın",
+        "waiting": "{what}. Cari əməliyyat bitəndə başlayacaq."
+      }
     },
     "friends": {
       "open": "Dostlar və çatlar",
@@ -7464,6 +7488,19 @@
         "save": "Saxla",
         "delete": "Sil",
         "confirmDelete": "Bu mesaj hamı üçün silinsin?"
+      },
+      "presence": {
+        "statusMenu": "Status",
+        "online": "Onlayn",
+        "onlineHint": "Dostlarınız onlayn olduğunuzu görür",
+        "dnd": "Narahat etməyin",
+        "dndHint": "Səslər, bildirişlər və zənglər susdurulur",
+        "invisible": "Görünməz",
+        "invisibleHint": "Dostlarınıza oflayn görünəcəksiniz",
+        "onServer": "{server} serverində",
+        "shareServer": "Oynadığım serveri dostlarıma göstər",
+        "shareServerHint": "Dostlarınız oynadığınız açıq serverə bir kliklə qoşula bilər.",
+        "joinServer": "{server} serverinə qoşul"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "Dostlarla əlaqədədir",
         "channelName": "Arxa planda",
         "worldClosedIdle": "«{name}» dünyası bağlandı: 30 dəqiqə ərzində orada heç kim olmayıb. Dünya yadda saxlanılıb.",
-        "whyAwake": "Dostlar bu kompüterdə açılmış dünyada oynayırlar"
+        "whyAwake": "Dostlar bu kompüterdə açılmış dünyada oynayırlar",
+        "updateReady": "Yenidən başlat və {version} versiyasına yenilə",
+        "updateAvailable": "{version} yeniləməsi mövcuddur"
       },
       "friends": {
         "calling": "sizə zəng edir",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Bir daha göstərmə"
+    },
+    "rosetta": {
+      "title": "Oynamaq üçün Rosetta 2 quraşdırın",
+      "lead": "Minecraft-ın köhnə versiyaları Mac-da Intel üçün kitabxanalardan istifadə edir. Onların Apple Silicon prosessorlarında işləməsi üçün Apple-ın Rosetta 2 proqramını bir dəfə quraşdırın.",
+      "leadVersion": "Minecraft {version} Mac-da Intel üçün kitabxanalardan istifadə edir. Bu versiyanın Apple Silicon prosessorlarında işləməsi üçün Apple-ın Rosetta 2 proqramını bir dəfə quraşdırın.",
+      "stepOpen": "Mac-da Terminalı açın.",
+      "stepRun": "Bu əmri yapışdırıb icra edin, sonra quraşdırmanı təsdiqləyin:",
+      "stepRetry": "Buraya qayıdıb «Yenidən cəhd et» düyməsinə basın. Rosetta 2-ni yalnız bir dəfə quraşdırmaq lazımdır.",
+      "commandLabel": "Rosetta 2-ni quraşdırmaq üçün Terminal əmri",
+      "copy": "Kopyala",
+      "copied": "Kopyalandı",
+      "copyFailed": "Əmri kopyalamaq alınmadı — onu seçib özünüz kopyalayın.",
+      "openTerminal": "Terminalı aç",
+      "tryAgain": "Yenidən cəhd et",
+      "close": "Bağla",
+      "howToInstall": "Rosetta 2 necə quraşdırılır"
     }
   },
   "errors": {
@@ -9858,7 +9913,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Bu Minecraft versiyası üçün əhvala uyğun oyun nüsxələri yoxdur. Başqa versiya seçin.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Bu Minecraft versiyasına tətbiqdəki Java-dan daha yenisi lazımdır.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Bu Minecraft versiyasının təsviri Launcher-in dəstəkləmədiyi formatdadır.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Bu Minecraft versiyasının sistem kitabxanaları yalnız Intel prosessorlu Mac-lar üçün mövcuddur. Apple silicon üzərində 1.19 və daha yeni versiyalar işləyir.",
     "This RTX Remix release is no longer available. Choose another version.": "Bu RTX Remix buraxılışı artıq təqdim edilmir: başqa versiya seçin.",
     "This RTX Remix version isn’t available.": "Bu RTX Remix versiyası təqdim edilmir.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Bu hesabın hələ Minecraft: Java Edition profili yoxdur. minecraft.net saytında profil yaradıb yenidən cəhd edin.",
@@ -9948,7 +10002,7 @@
     "This is not a regular folder.": "Bu, adi qovluq deyil.",
     "This is not a room.": "Bu, otaq deyil.",
     "This is not a server address.": "Bu, server ünvanı deyil.",
-    "This is not a server from the catalog.": "Bu server kataloqdan deyil.",
+    "This is not a server from the catalog.": "Bu server kataloqda yoxdur.",
     "This is not a server pack from the catalog.": "Bu, kataloqdan server mod paketi deyil.",
     "This is not a sound device.": "Bu, səs cihazı deyil.",
     "This isn’t a step in joining a server.": "Bu, serverə qoşulma addımı deyil.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "Bu dünyanın ötürmə formatı dəstəklənmir.",
     "This file isn’t a Minecraft mod (.jar).": "Bu fayl Minecraft modu (.jar) deyil.",
     "Drag in just one folder, zip or .mrpack.": "Yalnız bir qovluq, zip və ya .mrpack faylı sürükləyib buraxın.",
-    "Too many files selected.": "Həddən çox fayl seçilib."
+    "Too many files selected.": "Həddən çox fayl seçilib.",
+    "Opening Terminal": "Terminalın açılması",
+    "Opening Terminal is only available on macOS.": "Terminalı yalnız macOS-da açmaq olar.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Minecraft-ın bu versiyası Apple Silicon-da Rosetta 2 tələb edir. Terminalı açın, softwareupdate --install-rosetta əmrini yerinə yetirin və yenidən cəhd edin.",
+    "Choose a name for the installation.": "Oyun nüsxəsi üçün ad daxil edin.",
+    "Choose an installation to update.": "Yeniləmək üçün oyun nüsxəsi seçin.",
+    "Nothing is waiting to be taken out.": "Burada silinəcək heç nə yoxdur.",
+    "Nothing is waiting to be tried again.": "Burada yenidən sınanacaq heç nə yoxdur.",
+    "Saving the pending setup": "Təxirə salınmış quraşdırma saxlanılır",
+    "The data folder isn’t ready yet.": "Məlumat qovluğu hələ hazır deyil.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Bu mod paketinin faylları köçürülməmiş Launcher yenidən başladı. Onu yenidən idxal edin.",
+    "The update was cancelled.": "Yeniləmə ləğv edildi.",
+    "There is no pending modpack update to retry.": "Yenidən cəhd etmək üçün gözləyən mod paketi yeniləməsi yoxdur.",
+    "There is nothing to update.": "Yenilənəcək heç nə yoxdur.",
+    "This content cannot be added.": "Bu məzmunu əlavə etmək mümkün deyil.",
+    "This installation no longer exists.": "Bu oyun nüsxəsi artıq mövcud deyil.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "Yükləmələrdə həddən çox iş gözləyir. Bir qisminin bitməsini gözləyin.",
+    "Wait until the builds in Downloads are imported.": "«Yükləmələr»dəki mod paketlərinin köçürülməsini gözləyin."
   }
 }

@@ -386,3 +386,39 @@ pub fn running(exe: &Path) -> bool {
         })
     })
 }
+
+/// Whether `pid` is still running.
+pub fn pid_alive(pid: u32) -> bool {
+    // SAFETY: a query handle of our own, closed immediately.
+    unsafe {
+        let Ok(process) = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid) else {
+            return false;
+        };
+        let mut code = 0u32;
+        let alive = GetExitCodeProcess(process, &mut code).is_ok() && code == STILL_ACTIVE.0 as u32;
+        let _ = CloseHandle(process);
+        alive
+    }
+}
+
+/// Whether another process running `exe` (not `ignore_pid`) currently shows a visible
+/// top-level window. Used by `--updating` to dismiss the splash the moment the updated
+/// launcher opens.
+pub fn other_launcher_window_open(exe: &Path, ignore_pid: u32) -> bool {
+    let Ok(wanted) = std::fs::canonicalize(exe) else {
+        return false;
+    };
+    let name = exe.file_name();
+    windowed_processes().into_iter().any(|pid| {
+        pid != ignore_pid
+            && has_window(pid)
+            && process_image(pid).is_some_and(|image| {
+                let image = Path::new(&image);
+                image
+                    .file_name()
+                    .zip(name)
+                    .is_some_and(|(a, b)| a.eq_ignore_ascii_case(b))
+                    && std::fs::canonicalize(image).is_ok_and(|real| real == wanted)
+            })
+    })
+}

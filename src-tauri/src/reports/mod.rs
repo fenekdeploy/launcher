@@ -112,6 +112,10 @@ pub struct Preview {
     analyzer_version: u32,
     #[serde(skip)]
     failure_id: Option<String>,
+    /// Original launcher version of a deferred launcher crash/hang report so
+    /// sending an old failure after upgrading does not stamp the new version.
+    #[serde(skip)]
+    launcher_version: Option<String>,
 }
 
 /// The result of pressing Send.
@@ -787,7 +791,8 @@ impl Reports {
                     .unwrap_or(Value::Null);
                 let diagnosis: Option<crate::launch::crash::CrashDiagnosis> =
                     serde_json::from_value(kept["diagnosis"].clone()).ok();
-                let output = read_text(&logs.join("output.log"));
+                let output = read_text(&logs.join("output.log"))
+                    .map(|text| crate::console::fold_text(&text));
                 if let Some(text) = &output {
                     add_file("output.log", &start_and_end(text), false);
                 }
@@ -923,6 +928,7 @@ impl Reports {
                     summary,
                     analyzer_version: kept["analyzerVersion"].as_u64().map_or(0, |v| v as u32),
                     failure_id: None,
+                    launcher_version: None,
                 }
             }
             Subject::World { .. } => {
@@ -956,6 +962,7 @@ impl Reports {
                     summary: Value::Null,
                     analyzer_version: 0,
                     failure_id: None,
+                    launcher_version: None,
                 }
             }
             Subject::Launcher { failure_id } => {
@@ -988,6 +995,8 @@ impl Reports {
                     summary: json!({ "version": failure.version }),
                     analyzer_version: 0,
                     failure_id: Some(failure.id.clone()),
+                    launcher_version: (!failure.version.trim().is_empty())
+                        .then(|| failure.version.clone()),
                 }
             }
         };
@@ -1035,11 +1044,15 @@ impl Reports {
         let (note, _) = scrub::text(&note, &cx);
         let facts = crate::stats::system::facts();
         let settings = state.settings();
+        let launcher_version = preview
+            .launcher_version
+            .as_deref()
+            .unwrap_or_else(|| state.app_version());
         let body = json!({
             "schema": 1,
             "installId": state.install_id()?,
             "launcher": {
-                "version": state.app_version(),
+                "version": launcher_version,
                 "os": std::env::consts::OS,
                 "osVersion": facts.os_version,
                 "arch": std::env::consts::ARCH,

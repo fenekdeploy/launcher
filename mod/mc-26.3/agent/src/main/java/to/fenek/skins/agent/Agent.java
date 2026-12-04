@@ -154,6 +154,11 @@ public final class Agent {
         }
         String rights = "(" + NAME + ")" + RIGHTS;
         if (!declares(published, "getProfilePermissions", rights)) {
+            // Only a game without the method at all (26.1, 26.2) goes without the hook: one
+            // whose method changed its types would keep the guest's rights, so the door stays shut.
+            if (declaresAny(published, "getProfilePermissions")) {
+                return null;
+            }
             Invite.hook(Invite.PUBLISHED);
             Invite.hook(Invite.PERMISSIONS);
             return published;
@@ -390,6 +395,10 @@ public final class Agent {
     private static boolean declares(byte[] bytes, String name, String descriptor) {
         return ClassFile.of().parse(bytes).methods().stream()
                 .anyMatch(m -> m.methodName().equalsString(name) && m.methodType().equalsString(descriptor));
+    }
+
+    private static boolean declaresAny(byte[] bytes, String name) {
+        return ClassFile.of().parse(bytes).methods().stream().anyMatch(m -> m.methodName().equalsString(name));
     }
 
     private static byte[] rewrite(byte[] bytes, Predicate<MethodModel> methods, BiConsumer<CodeBuilder, CodeElement> edit) {

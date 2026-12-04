@@ -142,8 +142,8 @@ impl Transport for Http {
                         &url,
                         |mut req| {
                             req = req.timeout(Duration::from_secs(30));
-                            for (name, value) in headers {
-                                req = req.header(name, value);
+                            for (name, value) in &headers {
+                                req = req.header(*name, value);
                             }
                             req
                         },

@@ -58,6 +58,16 @@ pub const MAX_WORLDS: usize = 200;
 /// on without the copy.
 pub const COPY_STEP: &str = "worldCopy";
 
+/// Whether an error is a failed copy before a change, which the interface offers to
+/// go on without.
+pub fn is_copy_failure(error: &LauncherError) -> bool {
+    error
+        .safe_details
+        .as_ref()
+        .and_then(|d| d.get("step"))
+        .is_some_and(|step| *step == crate::error::SafeValue::from(COPY_STEP))
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct KeptWorld {

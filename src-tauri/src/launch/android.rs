@@ -163,6 +163,32 @@ pub fn screen_reader() -> Option<bool> {
     answer.get("on")?.as_bool()
 }
 
+/// The phone's preferred BCP-47 languages in order (`GamePlugin.locales`), reading
+/// `configuration.locales` and `LocaleList.getDefault()` so Android 8+ SELinux rules
+/// on `persist.sys.locale` never fall back to the factory `ro.product.locale`.
+pub fn locales() -> Option<Vec<String>> {
+    let answer = GAME
+        .get()?
+        .run_mobile_plugin::<serde_json::Value>("locales", serde_json::json!({}))
+        .ok()?;
+    let list = answer.get("locales")?.as_array()?;
+    let tags: Vec<String> = list
+        .iter()
+        .filter_map(|v| v.as_str())
+        .map(str::trim)
+        .filter(|s| {
+            !s.is_empty()
+                && s.len() <= 35
+                && !s.eq_ignore_ascii_case("und")
+                && s.bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+        })
+        .take(16)
+        .map(str::to_owned)
+        .collect();
+    (!tags.is_empty()).then_some(tags)
+}
+
 fn unavailable() -> LauncherError {
     LauncherError::new(ErrorCode::GameSpawnFailed, "Couldn’t open the game screen.")
 }

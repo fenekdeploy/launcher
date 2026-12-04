@@ -2,16 +2,19 @@ import { useEffect, useId, useState } from 'react';
 import { Button } from '../../components/Button';
 import { HelpTip } from '../../components/HelpTip';
 import { Icon } from '../../components/Icon';
-import type { FriendPerson, FriendsView, WorldsRoom } from '../../lib/contracts';
+import forms from '../../components/forms.module.css';
+import type { FriendActivity, FriendPerson, FriendsView, WorldsRoom } from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
 import { isolate, strings } from '../../lib/strings';
+import { useCommand } from '../../lib/useCommand';
 import { asked } from '../worlds/askedWorlds';
 import { openDirect } from './direct';
 import styles from './Friends.module.css';
 import type { GameForInvites } from './InviteCard';
-import { inviteBody } from './invite';
+import { installationsFor, inviteBody } from './invite';
 import { PlayerHead, Presence } from './People';
 import { useAction } from './useAction';
+import { activityGameLabel } from './useFriends';
 import { myRooms } from './worldAsks';
 import { sameWorld, worldAskBody, worldOfPresence } from './worldInvite';
 import { shownServerAddress } from '../../lib/serverAddress';
@@ -21,17 +24,116 @@ const n = strings.worlds.friendsNow;
 /** Friends shown at most; the Friends tab has them all. */
 const MAX_SHOWN = 5;
 
-/** In a world first, then in a game, then the rest; by nick within each. */
+function worldNameOf(person: FriendPerson): string | null {
+  const activity = person.activity ?? null;
+  if (activity?.kind === 'world' && activity.worldName != null && activity.worldName.length > 0) {
+    return activity.worldName;
+  }
+  return person.playing === null ? null : worldOfPresence(person.playing);
+}
+
+function serverOf(person: FriendPerson): string | null {
+  const activity = person.activity ?? null;
+  if (activity?.kind === 'server' && activity.server != null && activity.server.length > 0) {
+    return activity.server;
+  }
+  return null;
+}
+
+/** In a world first, then on a shared server, then in a game, then the rest; by nick within each. */
 function rank(person: FriendPerson): number {
-  if (person.playing === null) return 2;
-  return worldOfPresence(person.playing) === null ? 1 : 0;
+  if (worldNameOf(person) !== null) return 0;
+  if (serverOf(person) !== null) return 1;
+  if (person.playing !== null || person.activity?.kind === 'game') return 2;
+  return 3;
+}
+
+/** One-click join strip for a friend's opted-in public server presence. */
+function FriendServerPlace({
+  server,
+  activity,
+  game,
+}: {
+  server: string;
+  activity: FriendActivity;
+  game: GameForInvites;
+}) {
+  const gameMeta = activityGameLabel(activity);
+  const choices =
+    activity.version != null && activity.version.length > 0
+      ? installationsFor(
+          { server, version: activity.version, loader: activity.loader ?? null },
+          game.instances,
+        )
+      : game.instances;
+  const [chosen, setChosen] = useState(choices[0]?.id ?? '');
+  const join = useCommand((requestId: string, id: string) => ipc.launchGame(id, requestId, server));
+  const target = choices.some((c) => c.id === chosen) ? chosen : (choices[0]?.id ?? '');
+  const address = shownServerAddress(server);
+
+  return (
+    <>
+      <div className={styles.nowPlace}>
+        <Icon name="server" size={18} />
+        <span className={styles.nowPlaceBody}>
+          <bdi className={styles.nowPlaceName} dir="ltr">
+            {address}
+          </bdi>
+          {gameMeta !== null && <span className={styles.nowPlaceMeta}>{gameMeta}</span>}
+        </span>
+        {game.running ? (
+          <span className={styles.nowPlaceHint}>{t.gameRunning}</span>
+        ) : choices.length === 0 ? (
+          <span className={styles.nowPlaceHint}>
+            {t.noInstallation({ game: gameMeta ?? address })}
+          </span>
+        ) : (
+          <span className={styles.nowPlaceActions}>
+            {choices.length > 1 && (
+              <select
+                className={forms.select}
+                aria-label={t.joinWith}
+                value={target}
+                onChange={(event) => {
+                  setChosen(event.target.value);
+                }}
+              >
+                {choices.map((instance) => (
+                  <option key={instance.id} value={instance.id}>
+                    {instance.displayName}
+                  </option>
+                ))}
+              </select>
+            )}
+            <Button
+              size="small"
+              variant="primary"
+              aria-label={t.presence.joinServer({ server: address })}
+              disabled={target === ''}
+              aria-disabled={join.pending || undefined}
+              onClick={() => {
+                if (!join.pending && target !== '') void join.run(target);
+              }}
+            >
+              {join.pending ? t.joining : t.join}
+            </Button>
+          </span>
+        )}
+      </div>
+      {join.error !== null && (
+        <p className={styles.error} role="alert">
+          {join.error}
+        </p>
+      )}
+    </>
+  );
 }
 
 /**
  * The conversation pane with no chat chosen (variant 1 of the friends board): the
  * friends online now, each a press from a chat, their world (open it when it is the
- * player's, else ask for an invite) or the player's server; then the first friend
- * request with Accept and Decline.
+ * player's, else ask for an invite), their opted-in public server (one-click Join), or
+ * the player's server; then the first friend request with Accept and Decline.
  */
 export function NowOnline({
   view,
@@ -105,9 +207,18 @@ export function NowOnline({
         ) : (
           <ul className={styles.nowList}>
             {shown.map((person) => {
-              const world = person.playing === null ? null : worldOfPresence(person.playing);
-              const mine = world === null ? undefined : rooms.find((r) => sameWorld(r.name, world));
-              const key = `${person.id}/${world ?? ''}`;
+              const activity = person.activity ?? null;
+              const world = worldNameOf(person);
+              const worldRoomId = activity?.worldRoom ?? null;
+              const mine =
+                worldRoomId !== null
+                  ? rooms.find((r) => r.id === worldRoomId)
+                  : world === null
+                    ? undefined
+                    : rooms.find((r) => sameWorld(r.name, world));
+              const worldMeta = activity?.kind === 'world' ? activityGameLabel(activity) : null;
+              const server = serverOf(person);
+              const key = `${person.id}/${worldRoomId ?? world ?? ''}`;
               const invite = game.invite;
               return (
                 <li key={person.id} className={styles.nowCard}>
@@ -133,7 +244,12 @@ export function NowOnline({
                   {world !== null ? (
                     <div className={styles.nowPlace}>
                       <Icon name="worlds" size={18} />
-                      <bdi className={styles.nowPlaceName}>{world}</bdi>
+                      <span className={styles.nowPlaceBody}>
+                        <bdi className={styles.nowPlaceName}>{world}</bdi>
+                        {worldMeta !== null && (
+                          <span className={styles.nowPlaceMeta}>{worldMeta}</span>
+                        )}
+                      </span>
                       {mine !== undefined ? (
                         <Button
                           size="small"
@@ -174,6 +290,8 @@ export function NowOnline({
                         </Button>
                       )}
                     </div>
+                  ) : server !== null && activity !== null ? (
+                    <FriendServerPlace server={server} activity={activity} game={game} />
                   ) : (
                     invite !== null && (
                       <div className={styles.nowPlace}>

@@ -46,12 +46,7 @@ pub fn sanitized_command(program: &Path) -> Command {
         command.env_remove(name);
     }
     command.stdin(Stdio::null());
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-        command.creation_flags(CREATE_NO_WINDOW);
-    }
+    crate::lifecycle::child::no_window(&mut command);
     command
 }
 

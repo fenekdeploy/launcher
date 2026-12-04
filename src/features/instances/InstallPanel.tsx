@@ -17,7 +17,9 @@ import { useCommand } from '../../lib/useCommand';
 import styles from './Instances.module.css';
 import { localizeError } from '../../lib/strings';
 import { AsideApproval } from '../network/AsideApproval';
+import { isCopyFailure } from '../undo/copyGuard';
 import { ErrorHelp } from '../diagnostics/ErrorHelp';
+import { isRosettaRequired, openRosettaGuide } from '../diagnostics/rosettaStore';
 
 interface InstallPanelProps {
   instance: InstanceSummary;
@@ -64,19 +66,43 @@ function ProgressView({ progress }: { progress: OperationProgress }) {
   );
 }
 
-function ResultView({ result }: { result: OperationResult }) {
+function ResultView({
+  result,
+  onRetryWithoutCopy,
+  retrying,
+}: {
+  result: OperationResult;
+  onRetryWithoutCopy: (instanceId: string) => void;
+  retrying: boolean;
+}) {
   switch (result.outcome) {
-    case 'succeeded':
+    case 'succeeded': {
+      const p = strings.mods.pack;
       return (
         <Notice tone="info">
-          {t.result.succeeded({
-            kind: result.kind,
-            files: result.downloadedFiles,
-            bytes: formatBytes(result.networkBytes),
-            reused: result.reusedFiles,
-          })}
+          <p>
+            {t.result.succeeded({
+              kind: result.kind,
+              files: result.downloadedFiles,
+              bytes: formatBytes(result.networkBytes),
+              reused: result.reusedFiles,
+            })}
+          </p>
+          {result.pack != null && result.pack.keptYours > 0 && (
+            <p>{p.keptYours({ count: result.pack.keptYours })}</p>
+          )}
+          {result.pack != null && result.pack.leftOut > 0 && (
+            <p>{p.leftOut({ count: result.pack.leftOut })}</p>
+          )}
+          {result.pack != null && result.pack.removedByYou > 0 && (
+            <p>{p.removedByYou({ count: result.pack.removedByYou })}</p>
+          )}
+          {result.pack != null && result.pack.pinned > 0 && (
+            <p>{p.pinnedKept({ count: result.pack.pinned })}</p>
+          )}
         </Notice>
       );
+    }
     case 'cancelled':
       return <Notice tone="warning">{t.result.cancelled}</Notice>;
     case 'interrupted':
@@ -85,6 +111,31 @@ function ResultView({ result }: { result: OperationResult }) {
       return (
         <Notice tone="danger">
           <p>{result.error ? localizeError(result.error) : t.result.interrupted}</p>
+          {result.instanceId !== null && isCopyFailure(result.error) && (
+            <div className={forms.actions}>
+              <Button
+                size="small"
+                disabled={retrying}
+                onClick={() => {
+                  if (result.instanceId !== null) onRetryWithoutCopy(result.instanceId);
+                }}
+              >
+                {strings.downloads.retryWithoutCopy}
+              </Button>
+            </div>
+          )}
+          {isRosettaRequired(result.error) && (
+            <div className={forms.actions}>
+              <Button
+                size="small"
+                onClick={() => {
+                  openRosettaGuide(result.operationId);
+                }}
+              >
+                {strings.rosetta.howToInstall}
+              </Button>
+            </div>
+          )}
           <ErrorHelp
             code={result.error?.code}
             diagnosticId={result.error?.diagnosticId}
@@ -112,6 +163,9 @@ export function InstallPanel({
   const cancel = useCommand((requestId: string, operationId: string) =>
     ipc.cancelOperation(operationId, requestId),
   );
+  const retryWithoutCopy = useCommand((requestId: string, id: string) =>
+    ipc.modsRetryPackWithoutCopy(id, requestId),
+  );
   const mine = activeOperation?.instanceId === instance.id ? activeOperation : null;
   const otherBusy = activeOperation !== null && mine === null;
   const offline = network === 'offline';
@@ -124,16 +178,10 @@ export function InstallPanel({
   return (
     <div className={styles.state}>
       {restarted && <Notice tone="info">{t.graphicsRestarted}</Notice>}
-      {/* Ready, the words about repair wait behind the "?" of Verify files. */}
-      {health !== 'ready' && (
+      {/* Ready, the words about repair wait behind the "?" of Verify files; not_installed needs no source notice. */}
+      {health !== 'ready' && health !== 'not_installed' && (
         <p className={styles.explain}>
-          {t.explain[health]}
-          {health !== 'not_installed' && ` ${t.userData}`}
-        </p>
-      )}
-      {instance.loader !== null && health === 'not_installed' && (
-        <p className={styles.explain}>
-          {strings.loaders.sources({ loader: strings.loaders.names[instance.loader.kind] })}
+          {t.explain[health]} {t.userData}
         </p>
       )}
       {mine?.kind === 'launch' && <p role="status">{t.gameRunning}</p>}
@@ -157,7 +205,15 @@ export function InstallPanel({
           </div>
         </>
       )}
-      {mine === null && last !== null && <ResultView result={last} />}
+      {mine === null && last !== null && (
+        <ResultView
+          result={last}
+          retrying={retryWithoutCopy.pending}
+          onRetryWithoutCopy={(id) => {
+            if (!retryWithoutCopy.pending) void retryWithoutCopy.run(id);
+          }}
+        />
+      )}
       {offline && mine === null && <Notice tone="warning">{t.offline}</Notice>}
       {queued !== null ? (
         <Notice tone="info">

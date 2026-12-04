@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { emit } from '@tauri-apps/api/event';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { AppInfo, AppSnapshot, InstanceSummary, MutationRequest } from '../lib/contracts';
@@ -1330,5 +1331,65 @@ describe('App', () => {
       back.mockRestore();
       agent.mockRestore();
     }
+  });
+
+  it('shows a dismissible banner and menu badge when reviews://unseen arrives, and opens My reviews', async () => {
+    fakeBackend(
+      snapshotFixture({ settings: settingsWith({ startView: 'home' }) }),
+      appInfoFixture,
+      {
+        reviews_mine: () => ({
+          reviews: [
+            {
+              id: 7,
+              sentAt: '2026-10-17T00:00:00Z',
+              kind: 'bug',
+              category: 'launch',
+              subcategory: 'crashes',
+              subject: 'Crash on start',
+              excerpt: 'Details',
+              account: false,
+              status: 'answered',
+              reply: 'Fixed in the next release',
+              replied: '2026-10-17T01:00:00Z',
+              replySeen: false,
+            },
+          ],
+          unseen: 1,
+          waiting: 0,
+        }),
+        reviews_seen: () => null,
+      },
+    );
+    render(<App />);
+    await screen.findByRole('heading', { name: 'What do you want to play?' });
+
+    const main = screen.getByRole('main');
+
+    // Banner appears with the unread reply message.
+    const banner = await within(main).findByRole('status');
+    expect(within(banner).getByText('1 new reply to your review')).toBeVisible();
+
+    // MoreMenu shows the unread count badge directly on the Reviews entry.
+    fireEvent.click(screen.getByRole('button', { name: /More/ }));
+    const reviewItem = await screen.findByRole('menuitem', { name: /Leave a review/ });
+    expect(within(reviewItem).getByText('1')).toBeVisible();
+
+    // Dismissing hides the banner for count 1, and a live reviews://unseen(2) shows it again.
+    fireEvent.click(within(banner).getByRole('button', { name: 'Close' }));
+    expect(within(main).queryByText('1 new reply to your review')).toBeNull();
+    await act(async () => {
+      await emit('reviews://unseen', 2);
+    });
+    const updatedBanner = await within(main).findByRole('status');
+    expect(within(updatedBanner).getByText('2 new replies to your reviews')).toBeVisible();
+
+    // Clicking "My reviews" in the banner opens Reviews directly on the My reviews tab.
+    fireEvent.click(within(updatedBanner).getByRole('button', { name: 'My reviews' }));
+    expect(await screen.findByText('Fixed in the next release')).toBeVisible();
+    expect(screen.getByRole('tab', { name: /My reviews/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
   });
 });

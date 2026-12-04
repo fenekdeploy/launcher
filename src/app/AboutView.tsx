@@ -114,11 +114,14 @@ function Brand({
   info,
   reviews,
   discord,
+  reddit,
 }: {
   info: AppInfoState;
   reviews: boolean;
   /** Our community Discord server is open and parental control is off. */
   discord: boolean;
+  /** Our official subreddit is shown only when parental control is off. */
+  reddit: boolean;
 }) {
   const headingId = useId();
   return (
@@ -162,6 +165,7 @@ function Brand({
       {onPhone() && <GameLicensesDetails />}
       <div className={styles.actions}>
         {discord && <LinkButton link="discord" icon="discord" label={t.discord} />}
+        {reddit && <LinkButton link="reddit" icon="reddit" label={t.reddit} />}
         <LinkButton link="source_code" label={t.sourceCode} />
         {reviews && (
           <IconButton
@@ -192,6 +196,7 @@ export function AboutView({ snapshot }: { snapshot: AppSnapshot | null }) {
             info={state}
             reviews={snapshot !== null}
             discord={snapshot !== null && snapshot.discordCommunity && !snapshot.parental.on}
+            reddit={snapshot !== null && !snapshot.parental.on}
           />
           {/* The one place that says the launcher is independent of Mojang. */}
           <p className={styles.independent}>{strings.independentNotice}</p>

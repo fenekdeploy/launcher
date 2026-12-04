@@ -92,6 +92,42 @@ pub fn ours(name: &str) -> Option<Relay> {
     })
 }
 
+/// Maps a relay URL (e.g. `https://relay.lapi.sh`, `https://ist1.relay.lapi.sh`)
+/// to a fixed low-cardinality city code for anonymous comfort statistics.
+pub fn city_bucket(relay_url: Option<&str>) -> &'static str {
+    let Some(raw) = relay_url else {
+        return "other";
+    };
+    let host = raw
+        .trim()
+        .strip_prefix("https://")
+        .or_else(|| raw.trim().strip_prefix("http://"))
+        .unwrap_or(raw.trim())
+        .split('/')
+        .next()
+        .unwrap_or_default()
+        .split(':')
+        .next()
+        .unwrap_or_default();
+    if host == "relay.lapi.sh" {
+        return "fra";
+    }
+    let Some(sub) = host.strip_suffix(".relay.lapi.sh") else {
+        return "other";
+    };
+    let code: String = sub.chars().take_while(|c| c.is_ascii_lowercase()).collect();
+    match code.as_str() {
+        "fra" => "fra",
+        "ist" => "ist",
+        "gru" => "gru",
+        "ams" => "ams",
+        "hkg" => "hkg",
+        "del" => "del",
+        "dme" => "dme",
+        _ => "other",
+    }
+}
+
 /// Milliseconds to each relay, by the relay's listed address.
 pub type Times = BTreeMap<String, u32>;
 

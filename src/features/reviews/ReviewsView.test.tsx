@@ -689,6 +689,45 @@ describe('ReviewsView in concept A', () => {
       expect(calls.filter((c) => c.cmd === 'reviews_seen')).toHaveLength(1);
     });
   });
+
+  it('opens directly on My reviews when initialTab="mine" and renders synced cross-device reviews', async () => {
+    const calls = mock({
+      reviews_mine: {
+        reviews: [
+          {
+            ...ANSWERED,
+            id: 42,
+            kind: '' as SentReview['kind'],
+            category: 'other',
+            subcategory: '',
+            subject: 'Android crash',
+            excerpt: '',
+          },
+        ],
+        unseen: 1,
+        waiting: 0,
+      },
+      reviews_logs: logs,
+      reviews_seen: null,
+    });
+    render(
+      <ReviewsView
+        snapshot={snapshotFixture()}
+        prefill={null}
+        initialTab="mine"
+        onUnseen={() => undefined}
+      />,
+    );
+    expect(await screen.findByText('Android crash')).toBeVisible();
+    expect(await screen.findByText('Fixed in 0.9.2')).toBeVisible();
+    expect(screen.getByRole('tab', { name: /My reviews/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await waitFor(() => {
+      expect(calls.some((c) => c.cmd === 'reviews_seen')).toBe(true);
+    });
+  });
 });
 
 describe('openReview', () => {

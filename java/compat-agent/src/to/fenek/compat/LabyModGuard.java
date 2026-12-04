@@ -503,8 +503,11 @@ public final class LabyModGuard implements ClassFileTransformer {
     /**
      * Called through each bridge before JNA opens a library or adds a folder to search: a
      * path (a drive-relative {@code C:x} too) must be a pinned file, so a folder is always
-     * refused. A plain name is a system library, unless a file of that name waits in a
-     * folder of {@code jna.library.path}: that one must be pinned.
+     * refused. A plain name is a system library, unless a file JNA would take for it waits
+     * in a folder of {@code jna.library.path}: that one must be pinned. JNA tries the name
+     * itself, {@code lib<name>} and the platform's file name, then versioned files such as
+     * {@code lib<name>.so.5}, so every file named {@code <name>.*} or {@code lib<name>.*}
+     * there counts.
      */
     public static void checkJna(String name) {
         if (name == null) {
@@ -520,13 +523,27 @@ public final class LabyModGuard implements ClassFileTransformer {
             if (dir.isEmpty()) {
                 continue;
             }
-            for (String each : new String[] {file, name}) {
-                File f = new File(dir, each);
-                if (f.isFile()) {
-                    checkNative(f.getPath());
+            String[] names = new File(dir).list();
+            if (names == null) {
+                continue;
+            }
+            for (String each : names) {
+                if (jnaCandidate(each, name, file)) {
+                    File f = new File(dir, each);
+                    if (f.isFile()) {
+                        checkNative(f.getPath());
+                    }
                 }
             }
         }
+    }
+
+    /** Whether JNA could open this file of a search folder for the plain name. */
+    static boolean jnaCandidate(String each, String name, String file) {
+        return each.equals(name)
+                || each.equals(file)
+                || each.startsWith(name + ".")
+                || each.startsWith("lib" + name + ".");
     }
 
     /**

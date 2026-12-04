@@ -1199,7 +1199,10 @@ impl Skins {
             }
             Payload::Json(json) => request = request.json(&json),
         }
-        let response = request.send().await.map_err(|_| SkinsProblem::Network)?;
+        let response = request.send().await.map_err(|e| {
+            crate::net::log_transport_failure("skins", &e);
+            SkinsProblem::Network
+        })?;
         let status = response.status().as_u16();
         let bytes = body_within(response, MAX_ANSWER_BYTES)
             .await
@@ -1213,6 +1216,15 @@ impl Skins {
         } else {
             Err(problem_of(status, &value))
         }
+    }
+
+    /// Everything the skins service keeps about the signed-in account (GDPR export).
+    pub async fn export<R: Runtime>(&self, app: &AppHandle<R>) -> Option<Value> {
+        let token = self.token(app).await.ok()?;
+        self.call(&token, reqwest::Method::GET, "/v1/export", Payload::None)
+            .await
+            .ok()
+            .filter(Value::is_object)
     }
 
     /// "Create" (stage 3): a call whose refusals are answers the

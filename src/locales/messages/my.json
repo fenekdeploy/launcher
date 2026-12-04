@@ -2185,7 +2185,11 @@
         "preparing_loader": "မော့ဒ်လုဒ်ဒါ ထည့်သွင်းပရိုဂရမ် လုပ်ဆောင်နေသည်",
         "finalizing": "အပြီးသတ်နေသည်",
         "cancel_requested": "ပယ်ဖျက်နေသည်",
-        "awaiting_approval": "သင့်ခွင့်ပြုချက် စောင့်နေသည်"
+        "awaiting_approval": "သင့်ခွင့်ပြုချက် စောင့်နေသည်",
+        "preparing_pack": "မော့ဒ်ပက် ပြင်ဆင်နေသည်",
+        "backing_up": "ထည့်သွင်းမှုကို ဘက်ခ်အပ်လုပ်နေသည်",
+        "downloading_mods": "မော့ဒ်ပက် ဒေါင်းလုဒ်လုပ်နေသည်",
+        "unpacking_pack": "မော့ဒ်ပက် ဖြည်နေသည်"
       },
       "progressLabel": "ဒေါင်းလုဒ်တိုးတက်မှု",
       "bytes": "{total} အနက် {done}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "ဒီဖုန်းရှိ ဂိမ်းလိုက်ဘရီများ၏ လိုင်စင်များ",
       "gameVersions": "ဗားရှင်းနှင့် မူရင်းကုဒ်များ",
       "versionLine": "ဗားရှင်း {version}၊ {profile, select, debug {အမှားစစ်ဆေးရေးဘစ်လ်ဒ်} other {ထုတ်ဝေဘစ်လ်ဒ်}}",
-      "discord": "ကျွန်ုပ်တို့၏ Discord"
+      "discord": "ကျွန်ုပ်တို့၏ Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "ဂိမ်းကို ထည့်သွင်း၊ ပြုပြင်ပြီး ဖွင့်နိုင်ပါတယ်။ Microsoft အကောင့်မရှိရင် လောင်ချာအကောင့်နဲ့ ဝင်ထားလည်း Minecraft အစမ်းကစားဗားရှင်းပဲ ဖွင့်ပေးမှာပါ။"
@@ -4668,8 +4673,6 @@
         "next": "ရှေ့သို့",
         "cancel": "မလုပ်တော့",
         "planning": "ဘာတွေလိုအပ်လဲ စစ်ဆေးနေသည်…",
-        "done": "{count, plural, other {ဖိုင် # ခု နေရာတကျ ရောက်ပါပြီ}}။ နောက်တစ်ကြိမ် ဂိမ်းဖွင့်တဲ့အခါ အလုပ်လုပ်ပါမယ်။",
-        "close": "ပိတ်ရန်",
         "misfit": {
           "no_loader": "ဒီထည့်သွင်းမှုမှာ မော့ဒ်လုဒ်ဒါ မရှိပါ။",
           "wrong_loader": "ဒီဗားရှင်းက တခြားမော့ဒ်လုဒ်ဒါအတွက် လုပ်ထားတာပါ။",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "ဖိုင်တချို့ကို သူတို့ရဲ့ရင်းမြစ်ကနေ အရင် ဒေါင်းလုဒ်လုပ်ပါမယ်။ မိနစ်အနည်းငယ် ကြာနိုင်ပါတယ်။",
         "nothingToDo": "အားလုံး နေရာတကျ ရှိပြီးသားပါ။",
         "fetching": "ကတ်တလောက်က ရင်းမြစ်ထံမှ {count, plural, other {ဖိုင် # ခု}} ကို ဒေါင်းလုဒ်လုပ်နေသည်…",
-        "downloading": "ဒေါင်းလုဒ်လုပ်နေသည်: ဖိုင် {total} ခုအနက် {files} ခု",
-        "starting": "စတင်နေသည်…",
-        "progress": "ဒေါင်းလုဒ်အခြေအနေ",
-        "stop": "ရပ်ရန်",
         "install": "ထည့်သွင်းရန်",
         "turnOn": "အတူ ဖွင့်ပေးမည့်အရာများ: {names}",
         "held": "{title}: ကတ်တလောက်က ဒီဖိုင်မှာ အန္တရာယ်ရှိတဲ့ကုဒ် ပါမပါ စစ်ဆေးနေဆဲဖြစ်လို့ လောလောဆယ် ထည့်သွင်းလို့ မရသေးပါ။",
@@ -4736,10 +4735,6 @@
         "title": "{name} ထဲသို့ {title} မြေပုံထည့်ရန်",
         "becomes": "ဒီမြေပုံကို “{world}” ({size}) ဆိုတဲ့ ကမ္ဘာအသစ်အဖြစ် ထည့်ပေးပါမယ်။ ရှိပြီးသား ကမ္ဘာတွေကတော့ မူလအတိုင်း ရှိနေပါမယ်။",
         "fetchingHint": "အရင်ဆုံး ကတ်တလောက်က မြေပုံကို မူရင်းရင်းမြစ်ကနေ ဒေါင်းလုဒ်လုပ်ဖို့ လိုပါတယ်။ မိနစ်အနည်းငယ် ကြာနိုင်ပါတယ်။",
-        "fetching": "ကတ်တလောက်က မြေပုံကို မူရင်းရင်းမြစ်ကနေ ဒေါင်းလုဒ်လုပ်နေပါတယ်…",
-        "downloading": "မြေပုံကို ဒေါင်းလုဒ်လုပ်နေပါတယ်…",
-        "unpacking": "ကမ္ဘာကို ထည့်နေပါတယ်…",
-        "done": "မြေပုံက အခု “{world}” ကမ္ဘာ ဖြစ်သွားပါပြီ။ “တစ်ဦးတည်းကစားရန်” ထဲမှာ တွေ့နိုင်ပါတယ်။",
         "install": "မြေပုံထည့်ရန်"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{total} ခုအနက် {on} ခု",
           "done": "ပြီးပြီ"
         },
-        "pinnedKept": "{count, plural, other {ပင်ထိုးထားသော ဖိုင် # ခုကို မပြောင်းခဲ့ပါ}}။"
+        "pinnedKept": "{count, plural, other {ပင်ထိုးထားသော ဖိုင် # ခုကို မပြောင်းခဲ့ပါ}}။",
+        "queueInBackground": "နောက်ကွယ်တွင် ထည့်သွင်း"
       },
       "requests": {
         "hint": "စာရင်းထဲ ထည့်ပေးဖို့ တောင်းဆိုထားတာတွေနဲ့ တောင်းဆိုချက်တစ်ခုချင်းစီရဲ့ လက်ရှိအခြေအနေ။",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "ဤရင်းမြစ်မှ ထည့်သွင်းခွင့်ပြု",
         "allowBody": "Android က ဤခွင့်ပြုချက်ကို တစ်ကြိမ်သာ တောင်းပါသည်။ ခလုတ်ကို ဖွင့်ပြီး နောက်သို့ ပြန်လာပါ။ အပ်ဒိတ်ကို အလိုအလျောက် ဆက်လုပ်ပေးပါမည်။",
         "openSettings": "ဆက်တင်များဖွင့်"
-      }
+      },
+      "installingNow": "အပ်ဒိတ်ထည့်သွင်းနေသည်…",
+      "readyBarTitle": "လောင်ချာ {version} ထည့်သွင်းရန် အသင့်ဖြစ်ပါပြီ",
+      "readyBarMandatory": "မဖြစ်မနေ ထည့်သွင်းရမည့် အပ်ဒိတ် {version}",
+      "readyBarDetails": "အသေးစိတ်",
+      "readyBarLater": "နောက်မှ",
+      "misplacedNotice": "လောင်ချာက အလိုအလျောက် အပ်ဒိတ်လုပ်နိုင်ရန် Applications သို့ ရွှေ့ပါ။",
+      "moveToApplications": "Applications သို့ ရွှေ့",
+      "noticeApt": "ဤလောင်ချာကို ကျွန်ုပ်တို့၏ APT ရီပိုစစ်တိုရီပါသော .deb ပက်ကေ့ချ်မှ ထည့်သွင်းထားပါသည်။ တာမီနယ်တွင် အောက်ပါအတိုင်း အပ်ဒိတ်လုပ်ပါ:",
+      "noticeDnf": "ဤလောင်ချာကို ကျွန်ုပ်တို့၏ DNF ရီပိုစစ်တိုရီပါသော .rpm ပက်ကေ့ချ်မှ ထည့်သွင်းထားပါသည်။ တာမီနယ်တွင် အောက်ပါအတိုင်း အပ်ဒိတ်လုပ်ပါ:",
+      "noticeFlatpak": "ဤလောင်ချာကို Flatpak ဖြင့် ထည့်သွင်းထားပါသည်။ အက်ပ်စတိုးတွင်ဖြစ်စေ၊ တာမီနယ်တွင် အောက်ပါအတိုင်းဖြစ်စေ အပ်ဒိတ်လုပ်ပါ:",
+      "noticeExternal": "ဤလောင်ချာကို စနစ်၏ ပက်ကေ့ချ်မန်နေဂျာဖြင့် အပ်ဒိတ်လုပ်ရပါသည်။ ဗားရှင်း {version} ကို ထည့်သွင်းရန် ထိုပက်ကေ့ချ်မန်နေဂျာတွင် အပ်ဒိတ်လုပ်ပါ။",
+      "commandLabel": "လောင်ချာအပ်ဒိတ်လုပ်ရန် တာမီနယ်ကွန်မန်း",
+      "copy": "ကူးယူ",
+      "copied": "ကူးယူပြီးပြီ",
+      "downloadManually": "ပက်ကေ့ချ်ကို ကိုယ်တိုင်ဒေါင်းလုဒ်လုပ်"
     },
     "downloads": {
       "title": "ဒေါင်းလုဒ်များ",
@@ -7090,7 +7101,7 @@
       "addToQueue": "တန်းစီစာရင်းထဲထည့်",
       "waitingForNetwork": "အင်တာနက်ချိတ်ဆက်မှုကို စောင့်နေသည်",
       "close": "ပိတ်",
-      "state": "{kind, select, repair {ပြုပြင်ခြင်း} other {ထည့်သွင်းမှု}}: {phase, select, resolving {ဗားရှင်းအချက်အလက်ကို ဖတ်နေသည်} checking_files {ဖိုင်များကို စစ်ဆေးနေသည်} downloading {ဒေါင်းလုဒ်လုပ်နေသည်} extracting_runtime {Java ကို ပြင်ဆင်နေသည်} preparing_loader {မော့ဒ်လုဒ်ဒါ ထည့်သွင်းပရိုဂရမ်ကို လုပ်ဆောင်နေသည်} finalizing {အပြီးသတ်နေသည်} cancel_requested {ပယ်ဖျက်နေသည်} awaiting_approval {သင့်ခွင့်ပြုချက်ကို စောင့်နေသည်} other {လုပ်ဆောင်နေသည်}}",
+      "state": "{kind, select, repair {ပြုပြင်ခြင်း} other {ထည့်သွင်းမှု}}: {phase, select, resolving {ဗားရှင်းအချက်အလက်ကို ဖတ်နေသည်} preparing_pack {မော့ဒ်ပက်ကို ပြင်ဆင်နေသည်} backing_up {ထည့်သွင်းမှုကို ဘက်ခ်အပ်လုပ်နေသည်} downloading_mods {မော့ဒ်ပက်ကို ဒေါင်းလုဒ်လုပ်နေသည်} unpacking_pack {မော့ဒ်ပက်ကို ဖြည်နေသည်} checking_files {ဖိုင်များကို စစ်ဆေးနေသည်} downloading {ဒေါင်းလုဒ်လုပ်နေသည်} extracting_runtime {Java ကို ပြင်ဆင်နေသည်} preparing_loader {မော့ဒ်လုဒ်ဒါ ထည့်သွင်းပရိုဂရမ်ကို လုပ်ဆောင်နေသည်} finalizing {အပြီးသတ်နေသည်} cancel_requested {ပယ်ဖျက်နေသည်} awaiting_approval {သင့်ခွင့်ပြုချက်ကို စောင့်နေသည်} other {လုပ်ဆောင်နေသည်}}",
       "percentTail": ", {percent}%",
       "transfer": "{total} အနက် {done}၊ {rate}/s။",
       "transferNoSpeed": "{total} အနက် {done}။",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "ဒေတာကန့်သတ်ထားသော ချိတ်ဆက်မှု: ယခုလတွင် {used} ဒေါင်းလုဒ်လုပ်ပြီးပြီ။",
       "quiet": "ကစားနေစဉ် ပိုနှေးမည်",
       "faster": "ပိုမြန်မည်",
-      "fasterTitle": "လက်ရှိဒေါင်းလုဒ်များ ပြီးသည်အထိ အမြန်နှုန်းအပြည့်ဖြင့် ဒေါင်းလုဒ်လုပ်မည်"
+      "fasterTitle": "လက်ရှိဒေါင်းလုဒ်များ ပြီးသည်အထိ အမြန်နှုန်းအပြည့်ဖြင့် ဒေါင်းလုဒ်လုပ်မည်",
+      "preparingPack": "ကတ်တလောက်တွင် ပြင်ဆင်နေသည်",
+      "preparingPackCount": "ကတ်တလောက်တွင် ပြင်ဆင်နေသည်: {total} အနက် {kept}",
+      "retryWithoutCopy": "မိတ္တူမလုပ်ဘဲ ပြန်ကြိုးစား",
+      "content": {
+        "what": "{kind, select, mods {“{title}” ကို ထည့်နေသည်} world {“{title}” မြေပုံကို ထည့်နေသည်} update_all {{total, plural, other {ဖိုင် # ခုကို}} အပ်ဒိတ်လုပ်နေသည်} mood_add {“{title}” မော့ဒ်အုပ်စုကို ထည့်နေသည်} fav_install {အကြိုက်ဆုံးများထဲမှ {total, plural, other {ပရောဂျက် # ခုကို}} ထည့်သွင်းနေသည်} other {စိတ်ခံစားချက်၏ မော့ဒ်များကို အပ်ဒိတ်လုပ်နေသည်}}",
+        "phase": "{phase, select, fetching {ကတ်တလောက်က ဖိုင်များကို ရယူနေသည်} downloading {ဒေါင်းလုဒ်လုပ်နေသည်} unpacking {ဖြည်နေသည်} other {စတင်နေသည်}}",
+        "steps": "{total, number} အနက် {done, number} ပြီးပြီ",
+        "stepsFailed": "{total, number} အနက် {done, number} ပြီးပြီ၊ {failed, number} ကို အပ်ဒိတ်မလုပ်နိုင်ခဲ့ပါ",
+        "done": "{kind, select, mods {“{title}” ကို ထည့်ပြီးပြီ။} world {မြေပုံကို “{world}” ကမ္ဘာအဖြစ် ထည့်ပြီးပြီ။} update_all {{total, number} အနက် {updated, number} ကို အပ်ဒိတ်လုပ်ပြီးပြီ။} mood_add {“{title}” မော့ဒ်အုပ်စုကို ထည့်ပြီးပြီ။} other {စိတ်ခံစားချက်၏ မော့ဒ်များကို အပ်ဒိတ်လုပ်ပြီးပြီ။}}",
+        "favSkipped": "{count, plural, other {ပရောဂျက် # ခုကို ထည့်သွင်းမရခဲ့ပါ။}}",
+        "removeNamed": "“{name}” ကို ဒေါင်းလုဒ်များမှ ဖယ်ရှား",
+        "waiting": "{what}။ လက်ရှိလုပ်ဆောင်ချက်ပြီးလျှင် စတင်မည်။"
+      }
     },
     "friends": {
       "open": "သူငယ်ချင်းနှင့် ချတ်များ",
@@ -7477,6 +7501,19 @@
         "save": "သိမ်းရန်",
         "delete": "ဖျက်ရန်",
         "confirmDelete": "ဤမက်ဆေ့ချ်ကို အားလုံးအတွက် ဖျက်မလား?"
+      },
+      "presence": {
+        "statusMenu": "အခြေအနေ",
+        "online": "အွန်လိုင်း",
+        "onlineHint": "သင် အွန်လိုင်းရှိနေကြောင်း သူငယ်ချင်းများ မြင်ရပါမည်",
+        "dnd": "မနှောင့်ယှက်ပါနှင့်",
+        "dndHint": "အသံ၊ အသိပေးချက်နှင့် ခေါ်ဆိုသံများကို ပိတ်ထားပါမည်",
+        "invisible": "မမြင်ရအောင်နေမယ်",
+        "invisibleHint": "သူငယ်ချင်းများက သင့်ကို အော့ဖ်လိုင်းအဖြစ် မြင်ရပါမည်",
+        "onServer": "{server} ဆာဗာမှာ",
+        "shareServer": "ကစားနေသော ဆာဗာကို သူငယ်ချင်းများအား ပြသရန်",
+        "shareServerHint": "အများသုံးဆာဗာသို့ သူငယ်ချင်းများ တစ်ချက်နှိပ်ရုံဖြင့် ဝင်ရောက်နိုင်ပါမည်။",
+        "joinServer": "{server} ကို ဝင်မယ်"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "သူငယ်ချင်းများနှင့် ချိတ်ဆက်ထားသည်",
         "channelName": "နောက်ကွယ်တွင် လုပ်ဆောင်မှု",
         "worldClosedIdle": "ကမ္ဘာ «{name}» တွင် မိနစ် ၃၀ ကြာ မည်သူမျှ မရှိသဖြင့် ပိတ်လိုက်သည်။ ကမ္ဘာကို သိမ်းထားပြီးဖြစ်သည်။",
-        "whyAwake": "ဤကွန်ပျူတာတွင် ဖွင့်ထားသော ကမ္ဘာထဲ၌ သူငယ်ချင်းများ ကစားနေသည်"
+        "whyAwake": "ဤကွန်ပျူတာတွင် ဖွင့်ထားသော ကမ္ဘာထဲ၌ သူငယ်ချင်းများ ကစားနေသည်",
+        "updateReady": "ပြန်ဖွင့်ပြီး {version} သို့ အပ်ဒိတ်လုပ်ရန်",
+        "updateAvailable": "အပ်ဒိတ် {version} ရရှိနိုင်ပြီ"
       },
       "friends": {
         "calling": "သင့်ကို ဖုန်းခေါ်နေသည်",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "ထပ်မပြပါနှင့်"
+    },
+    "rosetta": {
+      "title": "ကစားရန် Rosetta 2 ကို ထည့်သွင်းပါ",
+      "lead": "Mac ပေါ်ရှိ Minecraft ဗားရှင်းအဟောင်းတွေက Intel အတွက် လိုင်ဘရီတွေကို အသုံးပြုပါတယ်။ Apple silicon ပေါ်မှာ ကစားနိုင်ဖို့ Apple ရဲ့ Rosetta 2 ကို တစ်ကြိမ်ပဲ ထည့်သွင်းပေးပါ။",
+      "leadVersion": "Mac ပေါ်ရှိ Minecraft {version} က Intel အတွက် လိုင်ဘရီတွေကို အသုံးပြုပါတယ်။ Apple silicon ပေါ်မှာ ကစားနိုင်ဖို့ Apple ရဲ့ Rosetta 2 ကို တစ်ကြိမ်ပဲ ထည့်သွင်းပေးပါ။",
+      "stepOpen": "Mac မှာ Terminal ကို ဖွင့်ပါ။",
+      "stepRun": "ဒီအမိန့်ကို ကူးထည့်ပြီး အလုပ်လုပ်ခိုင်းပါ။ ပြီးရင် Apple က ထည့်သွင်းဖို့ မေးလာတဲ့အခါ အတည်ပြုပေးပါ။",
+      "stepRetry": "ဒီနေရာကို ပြန်လာပြီး «ထပ်စမ်းမည်» ကို နှိပ်ပါ။ Rosetta 2 ကို တစ်ကြိမ်ပဲ ထည့်သွင်းဖို့ လိုပါတယ်။",
+      "commandLabel": "Rosetta 2 ထည့်သွင်းရန် Terminal အမိန့်",
+      "copy": "ကူးမည်",
+      "copied": "ကူးပြီးပါပြီ",
+      "copyFailed": "အမိန့်ကို ကူးလို့မရပါ — ကိုယ်တိုင် ရွေးပြီး ကူးပေးပါ။",
+      "openTerminal": "Terminal ဖွင့်မည်",
+      "tryAgain": "ထပ်စမ်းမည်",
+      "close": "ပိတ်မည်",
+      "howToInstall": "Rosetta 2 ထည့်သွင်းနည်း"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "ဒီ Minecraft ဗားရှင်းအတွက် စိတ်ခံစားချက်အလိုက် ထည့်သွင်းမှုတွေ မရှိပါ။ တခြားဗားရှင်း ရွေးပါ။",
     "This Minecraft version needs a newer Java than the one built into the app.": "ဒီ Minecraft ဗားရှင်းအတွက် အက်ပ်ထဲမှာ ပါပြီးသားထက် ပိုသစ်တဲ့ Java လိုပါတယ်။",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "ဒီ Minecraft ဗားရှင်းရဲ့ အချက်အလက်ဖော်ပြချက်က လောင်ချာမပံ့ပိုးတဲ့ ဖော်မတ်ကို သုံးထားပါတယ်။",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "ဒီ Minecraft ဗားရှင်းရဲ့ စနစ်သုံးလိုင်ဘရီတွေက Intel Mac တွေအတွက်ပဲ ရှိပါတယ်။ Apple silicon မှာ ဗားရှင်း 1.19 နဲ့ နောက်ပိုင်းဗားရှင်းတွေကို ကစားနိုင်ပါတယ်။",
     "This RTX Remix release is no longer available. Choose another version.": "ဒီ RTX Remix ထုတ်ဝေဗားရှင်းကို မပေးတော့ပါ။ တခြားဗားရှင်း ရွေးပါ။",
     "This RTX Remix version isn’t available.": "ဒီ RTX Remix ဗားရှင်းကို မပေးထားပါ။",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "ဒီအကောင့်မှာ Minecraft: Java Edition ပရိုဖိုင် မရှိသေးပါ။ minecraft.net မှာ ဖန်တီးပြီး ထပ်စမ်းကြည့်ပါ။",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "ဒါက ပုံမှန်ဖိုင်တွဲ မဟုတ်ပါ။",
     "This is not a room.": "ဒါက အခန်း မဟုတ်ပါ။",
     "This is not a server address.": "ဒါက ဆာဗာလိပ်စာ မဟုတ်ပါ။",
-    "This is not a server from the catalog.": "ဒါက ဆာဗာစာရင်းထဲက ဆာဗာ မဟုတ်ပါ။",
+    "This is not a server from the catalog.": "ဒီဆာဗာက ဆာဗာစာရင်းထဲမှာ မရှိပါ။",
     "This is not a server pack from the catalog.": "ဒါက ကက်တလောက်ထဲက ဆာဗာမော့ဒ်ပက် မဟုတ်ပါ။",
     "This is not a sound device.": "ဒါက အသံစက်ပစ္စည်း မဟုတ်ပါ။",
     "This isn’t a step in joining a server.": "ဒါက ဆာဗာဝင်ဖို့ အဆင့်တစ်ခု မဟုတ်ပါ။",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "ဒီကမ္ဘာလွှဲပြောင်းမှုက ပံ့ပိုးမထားတဲ့ ဖော်မတ်ကို သုံးထားပါတယ်။",
     "This file isn’t a Minecraft mod (.jar).": "ဒီဖိုင်က Minecraft မော့ဒ် (.jar) မဟုတ်ပါ။",
     "Drag in just one folder, zip or .mrpack.": "ဖိုင်တွဲ၊ zip သို့မဟုတ် .mrpack တစ်ခုတည်းကိုသာ ဆွဲထည့်ပါ။",
-    "Too many files selected.": "ရွေးထားတဲ့ ဖိုင်တွေ များလွန်းနေပါတယ်။"
+    "Too many files selected.": "ရွေးထားတဲ့ ဖိုင်တွေ များလွန်းနေပါတယ်။",
+    "Opening Terminal": "Terminal ဖွင့်ခြင်း",
+    "Opening Terminal is only available on macOS.": "macOS မှာပဲ Terminal ကို ဖွင့်နိုင်ပါတယ်။",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Apple silicon မှာ ဒီ Minecraft ဗားရှင်းကို ကစားဖို့ Rosetta 2 လိုပါတယ်။ Terminal ကိုဖွင့်ပြီး softwareupdate --install-rosetta လို့ ရိုက်ထည့်ပြီး run ပါ။ ပြီးရင် ထပ်စမ်းပါ။",
+    "Choose a name for the installation.": "ထည့်သွင်းမှုအတွက် အမည်တစ်ခု ရိုက်ထည့်ပါ။",
+    "Choose an installation to update.": "အပ်ဒိတ်လုပ်မည့် ထည့်သွင်းမှုတစ်ခု ရွေးပါ။",
+    "Nothing is waiting to be taken out.": "ဒီမှာ ဖယ်စရာ မရှိပါ။",
+    "Nothing is waiting to be tried again.": "ဒီမှာ ထပ်စမ်းစရာ မရှိပါ။",
+    "Saving the pending setup": "ဆိုင်းငံ့ထားသည့် ထည့်သွင်းမှုကို သိမ်းဆည်းခြင်း",
+    "The data folder isn’t ready yet.": "ဒေတာဖိုင်တွဲ အဆင်သင့် မဖြစ်သေးပါ။",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "ဒီမော့ဒ်ပက်ရဲ့ ဖိုင်တွေ ကူးယူလို့ မပြီးခင် လောင်ချာ ပြန်စသွားပါတယ်။ ထပ်တင်သွင်းပါ။",
+    "The update was cancelled.": "အပ်ဒိတ်လုပ်ခြင်းကို ပယ်ဖျက်လိုက်ပါပြီ။",
+    "There is no pending modpack update to retry.": "ပြန်စမ်းဖို့ ဆိုင်းငံ့ထားတဲ့ မော့ဒ်ပက်အပ်ဒိတ် မရှိပါ။",
+    "There is nothing to update.": "အပ်ဒိတ်လုပ်စရာ မရှိပါ။",
+    "This content cannot be added.": "ဒီအကြောင်းအရာကို ထည့်လို့ မရပါ။",
+    "This installation no longer exists.": "ဒီထည့်သွင်းမှု မရှိတော့ပါ။",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "ဒေါင်းလုဒ်များထဲမှာ စောင့်နေတဲ့အရာတွေ များလွန်းနေပါတယ်။ တချို့ ပြီးသွားတဲ့အထိ စောင့်ပါ။",
+    "Wait until the builds in Downloads are imported.": "ဒေါင်းလုဒ်များထဲက မော့ဒ်ပက်တွေကို တင်သွင်းပြီးတဲ့အထိ စောင့်ပါ။"
   }
 }

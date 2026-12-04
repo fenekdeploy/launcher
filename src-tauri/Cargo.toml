@@ -1,6 +1,6 @@
 [package]
 name = "launcher"
-version = "1.0.4"
+version = "1.0.5"
 description = "Independent desktop launcher for Minecraft: Java Edition"
 # The first author is the Linux package's maintainer, which Debian wants with a mail address.
 authors = ["Fenek Launcher contributors <support@fenek.to>"]
@@ -109,6 +109,8 @@ unicode-segmentation = "1.13.3"
 data-place = { path = "../crates/data-place" }
 # Shared ICU placeholder, select, and cardinal plural formatting.
 i18n-fmt = { path = "../crates/i18n-fmt" }
+# Shared Minecraft crash rules, metadata, and scrubber.
+crash-analyze = { path = "../shared/crash-analyze" }
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 # Desktop single-instance guard (mobile platforms manage task affinity natively) and the

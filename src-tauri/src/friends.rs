@@ -35,7 +35,7 @@ pub const SITE_LINKS_EVENT: &str = "friends://site-links";
 pub const SHOT_GOT_EVENT: &str = "friends://shot-got";
 /// A member added or removed a reaction: `{ room, message, account, emoji, added }`.
 pub const REACTION_EVENT: &str = "friends://reaction";
-/// The author edited a message: `{ room, message, body, editedAt, deviceCode? }`.
+/// The author edited a message: `{ room, message, body, editedAt, deviceCode, suspect }`.
 pub const EDITED_EVENT: &str = "friends://edited";
 /// Links one answer carries at most (the service keeps 20 an account).
 const MAX_SITE_LINKS: usize = 20;
@@ -102,6 +102,23 @@ pub enum FriendsProblem {
     Server,
 }
 
+/// Structured rich presence for what a friend is playing now.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FriendActivity {
+    pub kind: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub loader: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub world_room: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub world_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub server: Option<String>,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Person {
@@ -113,9 +130,15 @@ pub struct Person {
     /// A friend with the launcher open (unless they hide it).
     #[serde(default)]
     pub online: bool,
+    /// Online, do-not-disturb, or offline; omitted by older servers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub status: Option<String>,
     /// What the friend plays now, as their launcher names it.
     #[serde(default)]
     pub playing: Option<String>,
+    /// Structured rich presence activity (world UUID, version/loader, or opted-in server).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub activity: Option<FriendActivity>,
 }
 
 /// A mute or ban the owner put on the account.
@@ -244,6 +267,9 @@ pub struct FriendsView {
     pub unread: i64,
     /// Friends see that this account is online.
     pub visible: bool,
+    /// Chosen presence mode ("online" | "dnd" | "invisible").
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status: Option<String>,
     pub sanction: Option<Sanction>,
     pub problem: Option<FriendsProblem>,
 }
@@ -258,6 +284,8 @@ struct MeAnswer {
     nick: String,
     #[serde(default = "shown")]
     visible: bool,
+    #[serde(default)]
+    status: Option<String>,
     #[serde(default)]
     sanction: Option<Sanction>,
 }
@@ -334,6 +362,13 @@ fn apply_lists(
         (Ok(state), rooms @ (Ok(_) | Err(FriendsProblem::Server))) => {
             view.signed_in = true;
             view.visible = state.me.visible;
+            view.status = Some(state.me.status.unwrap_or_else(|| {
+                if state.me.visible {
+                    "online".to_owned()
+                } else {
+                    "invisible".to_owned()
+                }
+            }));
             view.sanction = state.me.sanction;
             view.me = Some(Member {
                 id: state.me.id,
@@ -374,8 +409,8 @@ fn apply_lists(
 pub struct Friends {
     http: reqwest::Client,
     view: Mutex<FriendsView>,
-    /// What the player plays now; told again after each reconnect.
-    playing: Mutex<Option<String>>,
+    /// What the player plays now (legacy text + structured activity); told again after each reconnect.
+    playing: Mutex<(Option<String>, Option<FriendActivity>)>,
     /// Wakes the live loop at once (sign-in, sign-out, back online).
     wake: tokio::sync::Notify,
     /// When each room (or request) last made a system notification: one per
@@ -392,7 +427,7 @@ impl Friends {
         Ok(Self {
             http,
             view: Mutex::new(FriendsView::default()),
-            playing: Mutex::new(None),
+            playing: Mutex::new((None, None)),
             wake: tokio::sync::Notify::new(),
             notified: Mutex::new(std::collections::HashMap::new()),
             calls: Mutex::new(std::collections::HashMap::new()),
@@ -627,9 +662,9 @@ impl Friends {
         // Projects sent from the website while this launcher was away.
         let _ = self.take_site_links(app).await;
         // The server forgets what we play when the connection drops.
-        let playing = lock(&self.playing).clone();
-        if playing.is_some() {
-            let _ = self.tell_playing(app, playing).await;
+        let (playing, activity) = lock(&self.playing).clone();
+        if playing.is_some() || activity.is_some() {
+            let _ = self.tell_playing(app, playing, activity).await;
         }
         let (mut out, mut incoming) = socket.split();
         loop {
@@ -767,37 +802,21 @@ impl Friends {
                 let _ = app.emit(REMOVED_EVENT, json!({ "room": room, "message": message }));
             }
             Some("edited") => {
-                let (Some(room), Some(message), Some(body), Some(edited_at)) = (
-                    event["room"]
-                        .as_str()
-                        .filter(|r| uuid::Uuid::parse_str(r).is_ok()),
-                    event["message"].as_i64(),
-                    event["body"].as_str(),
-                    event["editedAt"].as_i64(),
-                ) else {
+                let Some(edited) = edited_of(&event) else {
                     return;
                 };
-                let device_code = event["deviceCode"].as_bool() == Some(true);
                 self.set(app, |view| {
-                    if let Some(target) = view.rooms.iter_mut().find(|r| r.id == room)
+                    if let Some(target) = view.rooms.iter_mut().find(|r| r.id == edited.room)
                         && let Some(last) = target.last.as_mut()
-                        && last.id == message
+                        && last.id == edited.message
                     {
-                        last.body = body.to_owned();
-                        last.edited_at = edited_at;
-                        last.device_code = device_code;
+                        last.body.clone_from(&edited.body);
+                        last.edited_at = edited.edited_at;
+                        last.device_code = edited.device_code;
+                        last.suspect = edited.suspect;
                     }
                 });
-                let mut payload = json!({
-                    "room": room,
-                    "message": message,
-                    "body": body,
-                    "editedAt": edited_at,
-                });
-                if device_code {
-                    payload["deviceCode"] = json!(true);
-                }
-                let _ = app.emit(EDITED_EVENT, payload);
+                let _ = app.emit(EDITED_EVENT, edited);
             }
             Some("reaction") => {
                 let (Some(room), Some(message), Some(account), Some(emoji), Some(added)) = (
@@ -907,13 +926,24 @@ impl Friends {
                     return;
                 };
                 let online = event["online"].as_bool().unwrap_or(false);
+                let status = event["status"]
+                    .as_str()
+                    .filter(|s| matches!(*s, "online" | "dnd" | "offline"))
+                    .map(str::to_owned)
+                    .or_else(|| Some(if online { "online" } else { "offline" }.to_owned()));
                 let playing = event["playing"]
                     .as_str()
                     .map(|p| p.chars().take(60).collect::<String>());
+                let activity = event
+                    .get("activity")
+                    .filter(|v| !v.is_null())
+                    .and_then(|v| serde_json::from_value::<FriendActivity>(v.clone()).ok());
                 self.set(app, |view| {
                     if let Some(friend) = view.friends.iter_mut().find(|f| f.id == id) {
                         friend.online = online;
+                        friend.status = status;
                         friend.playing = playing.filter(|_| online);
+                        friend.activity = activity.filter(|_| online);
                     }
                 });
             }
@@ -1302,6 +1332,9 @@ impl Friends {
         if !app.state::<AppState>().settings().chat_notifications {
             return;
         }
+        if lock(&self.view).status.as_deref() == Some("dnd") {
+            return;
+        }
         if crate::lifecycle::main_window_in_front(app) {
             return;
         }
@@ -1330,12 +1363,17 @@ impl Friends {
         &self,
         app: &AppHandle<R>,
         playing: Option<String>,
+        activity: Option<FriendActivity>,
     ) -> Result<(), FriendsProblem> {
+        let body = match activity {
+            Some(act) => json!({ "playing": playing, "activity": act }),
+            None => json!({ "playing": playing }),
+        };
         self.call(
             app,
             reqwest::Method::POST,
             "/v1/presence/playing",
-            Some(json!({ "playing": playing })),
+            Some(body),
         )
         .await
         .map(drop)
@@ -1343,10 +1381,15 @@ impl Friends {
 
     /// The game started (`Some`, "Minecraft 1.21.1 · Fabric") or ended
     /// (`None`): friends see it while the live connection is open.
-    pub async fn set_playing<R: Runtime>(&self, app: &AppHandle<R>, playing: Option<String>) {
-        *lock(&self.playing) = playing.clone();
+    pub async fn set_playing<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        playing: Option<String>,
+        activity: Option<FriendActivity>,
+    ) {
+        *lock(&self.playing) = (playing.clone(), activity.clone());
         if lock(&self.view).connected {
-            let _ = self.tell_playing(app, playing).await;
+            let _ = self.tell_playing(app, playing, activity).await;
         }
     }
 
@@ -1391,7 +1434,42 @@ impl Friends {
             Some(json!({ "visible": visible })),
         )
         .await?;
-        self.set(app, |view| view.visible = visible);
+        self.set(app, |view| {
+            view.visible = visible;
+            let next = if visible {
+                if view.status.as_deref() == Some("dnd") {
+                    "dnd"
+                } else {
+                    "online"
+                }
+            } else {
+                "invisible"
+            };
+            view.status = Some(next.to_owned());
+        });
+        Ok(())
+    }
+
+    /// Sets the account's presence mode: "online", "dnd", or "invisible".
+    pub async fn set_status<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        status: &str,
+    ) -> Result<(), FriendsProblem> {
+        if !matches!(status, "online" | "dnd" | "invisible") {
+            return Err(FriendsProblem::Invalid);
+        }
+        self.call(
+            app,
+            reqwest::Method::POST,
+            "/v1/presence/status",
+            Some(json!({ "status": status })),
+        )
+        .await?;
+        self.set(app, |view| {
+            view.status = Some(status.to_owned());
+            view.visible = status != "invisible";
+        });
         Ok(())
     }
 
@@ -1897,6 +1975,125 @@ pub fn playing_text(instance: &crate::storage::models::InstanceFile) -> String {
     }
 }
 
+/// Validates a public Minecraft server `host[:port]` for opt-in presence sharing,
+/// rejecting IPv4 addresses that are not public (private, shared CGNAT and
+/// Tailscale, reserved) and local hostnames.
+fn clean_public_server(raw: &str) -> Option<String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() || trimmed.len() > 255 || !trimmed.is_ascii() {
+        return None;
+    }
+    let (host, port) = match trimmed.rsplit_once(':') {
+        Some((h, p)) => {
+            let num: u16 = p.parse().ok()?;
+            if num == 0 {
+                return None;
+            }
+            (h, Some(num))
+        }
+        None => (trimmed, None),
+    };
+    if host.is_empty()
+        || host.len() > 253
+        || host.starts_with('.')
+        || host.ends_with('.')
+        || host.contains("..")
+        || !host.contains('.')
+        || !host
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-')
+    {
+        return None;
+    }
+    if let Ok(ip) = host.parse::<std::net::Ipv4Addr>()
+        && !crate::net::is_public_ip(ip.into())
+    {
+        return None;
+    }
+    let lower = host.to_ascii_lowercase();
+    if lower.ends_with(".local") || lower.ends_with(".localhost") || lower.ends_with(".internal") {
+        return None;
+    }
+    Some(match port {
+        Some(p) => format!("{lower}:{p}"),
+        None => lower,
+    })
+}
+
+/// Structured rich presence for a running installation, optionally including a
+/// public multiplayer server when the player opted in (`friends_share_server`).
+pub fn playing_activity(
+    instance: &crate::storage::models::InstanceFile,
+    server_if_shared: Option<&str>,
+) -> FriendActivity {
+    use crate::loader::LoaderKind;
+    let loader = instance.loader.as_ref().and_then(|l| match l.kind {
+        LoaderKind::Fabric => Some("fabric".to_owned()),
+        LoaderKind::Forge => Some("forge".to_owned()),
+        LoaderKind::NeoForge => Some("neoforge".to_owned()),
+        LoaderKind::Quilt => Some("quilt".to_owned()),
+        _ => None,
+    });
+    let version = Some(instance.version_id.clone());
+    if let Some(room) = instance.world_room.as_deref() {
+        let name: String = instance.display_name.trim().chars().take(64).collect();
+        return FriendActivity {
+            kind: "world".to_owned(),
+            version,
+            loader,
+            world_room: Some(room.to_owned()),
+            world_name: (!name.is_empty()).then_some(name),
+            server: None,
+        };
+    }
+    if let Some(server) = server_if_shared.and_then(clean_public_server) {
+        return FriendActivity {
+            kind: "server".to_owned(),
+            version,
+            loader,
+            world_room: None,
+            world_name: None,
+            server: Some(server),
+        };
+    }
+    FriendActivity {
+        kind: "game".to_owned(),
+        version,
+        loader,
+        world_room: None,
+        world_name: None,
+        server: None,
+    }
+}
+
+/// A message its author edited, as the chat takes it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Edited {
+    room: String,
+    message: i64,
+    body: String,
+    edited_at: i64,
+    /// Both warnings always go, so an edit clears one as well as sets it.
+    device_code: bool,
+    suspect: bool,
+}
+
+/// Reads an `edited` event of the friends service; none when it is not one.
+fn edited_of(event: &Value) -> Option<Edited> {
+    Some(Edited {
+        room: event["room"]
+            .as_str()
+            .filter(|r| uuid::Uuid::parse_str(r).is_ok())?
+            .to_owned(),
+        message: event["message"].as_i64()?,
+        body: event["body"].as_str()?.to_owned(),
+        edited_at: event["editedAt"].as_i64()?,
+        device_code: event["deviceCode"].as_bool() == Some(true),
+        suspect: event["suspect"].as_bool() == Some(true),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2264,6 +2461,43 @@ mod tests {
     }
 
     #[test]
+    fn an_edit_says_both_warnings_set_or_cleared() {
+        let room = "6f1c2a7e-9a51-4d3e-8b8f-2a1d5c3e4f60";
+        let event = |flags: Value| {
+            let mut event = json!({
+                "type": "edited", "room": room, "message": 7,
+                "body": "free skins", "editedAt": 1_764_000_100,
+            });
+            for (key, value) in flags.as_object().unwrap() {
+                event[key] = value.clone();
+            }
+            event
+        };
+        let marked = edited_of(&event(json!({ "suspect": true, "deviceCode": true }))).unwrap();
+        assert!(marked.suspect && marked.device_code);
+        let out = serde_json::to_value(&marked).unwrap();
+        assert_eq!(out["suspect"], json!(true));
+        assert_eq!(out["deviceCode"], json!(true));
+        assert_eq!(out["editedAt"], json!(1_764_000_100));
+        // Cleared or left out: false, and still said, so the chat drops it.
+        for flags in [json!({ "suspect": false, "deviceCode": false }), json!({})] {
+            let out = serde_json::to_value(edited_of(&event(flags)).unwrap()).unwrap();
+            assert_eq!(out["suspect"], json!(false));
+            assert_eq!(out["deviceCode"], json!(false));
+        }
+        // Junk is no edit.
+        assert!(
+            edited_of(&json!({ "room": "not-a-room", "message": 7, "body": "x", "editedAt": 1 }))
+                .is_none()
+        );
+        assert!(
+            edited_of(&json!({ "room": room, "message": "7", "body": "x", "editedAt": 1 }))
+                .is_none()
+        );
+        assert!(edited_of(&json!({ "room": room, "message": 7, "editedAt": 1 })).is_none());
+    }
+
+    #[test]
     fn chat_message_preserves_device_code_flag() {
         let raw = json!({
             "id": 42,
@@ -2287,6 +2521,70 @@ mod tests {
                 .unwrap()
                 .get("deviceCode")
                 .is_none()
+        );
+    }
+
+    #[test]
+    fn clean_public_server_accepts_public_and_rejects_private_addresses() {
+        assert_eq!(
+            clean_public_server("Play.Hypixel.Net:25565").as_deref(),
+            Some("play.hypixel.net:25565")
+        );
+        assert_eq!(
+            clean_public_server("mc.example.org").as_deref(),
+            Some("mc.example.org")
+        );
+        for bad in [
+            "",
+            "localhost",
+            "127.0.0.1:25565",
+            "192.168.0.10",
+            "10.0.0.5:25565",
+            "172.16.1.1",
+            "100.64.0.1",
+            "100.101.102.103:25565",
+            "198.18.0.1",
+            "240.0.0.1",
+            "mybox.local",
+            "bad host.com",
+            "play.example.com:0",
+        ] {
+            assert!(clean_public_server(bad).is_none(), "expected reject: {bad}");
+        }
+    }
+
+    #[test]
+    fn apply_lists_preserves_dnd_status_and_friend_activity() {
+        let state = json!({
+            "me": { "id": "a", "nick": "Alice", "visible": true, "status": "dnd" },
+            "friends": [{
+                "id": "b",
+                "nick": "Bob",
+                "since": 5,
+                "online": true,
+                "status": "online",
+                "playing": "Minecraft 1.21.1 · Fabric",
+                "activity": {
+                    "kind": "server",
+                    "version": "1.21.1",
+                    "loader": "fabric",
+                    "server": "play.hypixel.net"
+                }
+            }],
+            "incoming": [], "outgoing": [], "blocked": []
+        });
+        let mut view = FriendsView::default();
+        assert_eq!(
+            apply_lists(&mut view, Ok(state), Ok(json!({ "rooms": [] }))),
+            Ok(())
+        );
+        assert_eq!(view.status.as_deref(), Some("dnd"));
+        assert!(view.visible);
+        let bob = &view.friends[0];
+        assert_eq!(bob.status.as_deref(), Some("online"));
+        assert_eq!(
+            bob.activity.as_ref().and_then(|a| a.server.as_deref()),
+            Some("play.hypixel.net")
         );
     }
 }

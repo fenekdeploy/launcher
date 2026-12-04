@@ -3,6 +3,7 @@ import { Button } from '../../../components/Button';
 import { Icon } from '../../../components/Icon';
 import { Notice } from '../../../components/Notice';
 import type {
+  ContentWork,
   InstanceSummary,
   ModsMoodNews,
   ModsMoodProgress,
@@ -15,7 +16,7 @@ import { ProjectIcon } from '../../mods/CatalogTile';
 import mods from '../../mods/Mods.module.css';
 import { noteOf, titleOf } from './useMoods';
 import styles from './MoodNews.module.css';
-import { withCopy } from '../../undo/copyGuard';
+import { enqueueContent, whenContentOver } from '../../downloads/contentJobs';
 
 const t = strings.instances.moods.news;
 
@@ -49,19 +50,22 @@ export function MoodNews({ instance, revision, held, onChanged }: MoodNewsProps)
   const [declined, setDeclined] = useState<ReadonlySet<string>>(new Set());
   const [said, setSaid] = useState<string | null>(null);
   const [progress, setProgress] = useState<ModsMoodProgress | null>(null);
-  const add = useCommand((requestId: string, block: string) =>
-    withCopy(id, (withoutCopy) =>
-      ipc.modsMoodAdd({ instanceId: id, block, withoutCopy }, withoutCopy ? undefined : requestId),
-    ),
-  );
   const decline = useCommand((requestId: string, block: string) =>
     ipc.modsMoodDecline({ instanceId: id, block }, requestId),
   );
-  const update = useCommand((requestId: string) =>
-    withCopy(id, (withoutCopy) =>
-      ipc.modsMoodUpdate({ instanceId: id, withoutCopy }, withoutCopy ? undefined : requestId),
-    ),
+  // A block and the set's update run in the content queue: "Downloads" shows
+  // them, and a failed copy of the worlds is offered again there without the copy.
+  const queued = async (title: string, work: ContentWork) => {
+    const job = await enqueueContent(id, title, work);
+    const last = await whenContentOver(job);
+    if (last?.state === 'failed' && last.error !== null)
+      throw Object.assign(new Error(last.error.message), last.error);
+    return last?.state === 'done' ? { skipped: last.failed } : undefined;
+  };
+  const add = useCommand((_requestId: string, block: string, title: string) =>
+    queued(title, { kind: 'mood_add', block }),
   );
+  const update = useCommand(() => queued('', { kind: 'mood_update' }));
   const running = add.pending || update.pending;
   const locked = held || running || instance.busy;
 
@@ -95,10 +99,10 @@ export function MoodNews({ instance, revision, held, onChanged }: MoodNewsProps)
   const error = add.error ?? update.error ?? decline.error;
   if (offered === null && updates === 0 && said === null && error === null) return null;
 
-  const done = (report: ModsMoodReport | undefined, line: string) => {
+  const done = (report: ModsMoodReport | { skipped: number } | undefined, line: string) => {
     setProgress(null);
     if (report === undefined) return;
-    const skipped = skippedOf(report);
+    const skipped = 'added' in report ? skippedOf(report) : report.skipped;
     setSaid(skipped > 0 ? `${line} ${strings.instances.moods.skipped({ count: skipped })}` : line);
     setAsked((n) => n + 1);
     onChanged();
@@ -147,7 +151,7 @@ export function MoodNews({ instance, revision, held, onChanged }: MoodNewsProps)
                 setSaid(null);
                 update.reset();
                 decline.reset();
-                void add.run(offered.key).then((report) => {
+                void add.run(offered.key, title).then((report) => {
                   done(report, t.added({ name: isolate(title) }));
                 });
               }}

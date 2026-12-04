@@ -61,11 +61,13 @@ impl StorageIssue {
     }
 }
 
-/// A loaded document plus whether this build may rewrite it.
+/// A loaded document plus whether this build may rewrite it and whether it
+/// started from defaults because no file existed on disk yet.
 #[derive(Debug)]
 pub struct LoadedDocument<T> {
     pub value: T,
     pub writable: bool,
+    pub is_new: bool,
     pub issue: Option<StorageIssue>,
 }
 
@@ -129,11 +131,13 @@ impl Store {
             Ok(Loaded::Valid(value)) => LoadedDocument {
                 value,
                 writable: true,
+                is_new: false,
                 issue: None,
             },
             Ok(Loaded::Missing) => LoadedDocument {
                 value: Settings::default(),
                 writable: true,
+                is_new: true,
                 issue: None,
             },
             Ok(Loaded::RecoveredFromBackup {
@@ -142,6 +146,7 @@ impl Store {
             }) => LoadedDocument {
                 value,
                 writable: true,
+                is_new: false,
                 issue: Some(StorageIssue::templated(
                     ErrorCode::StorageError,
                     "Settings were damaged and restored from the last good copy. The damaged \
@@ -156,6 +161,7 @@ impl Store {
                     Some(&self.root.settings_backup()),
                 ]),
                 writable: true,
+                is_new: false,
                 issue: Some(StorageIssue::templated(
                     ErrorCode::StorageError,
                     "Settings were damaged and have been reset to defaults. The damaged file \
@@ -173,11 +179,13 @@ impl Store {
             Ok(Loaded::UnsupportedSchema { found }) => LoadedDocument {
                 value: with_kept_stats(&[Some(&path)]),
                 writable: false,
+                is_new: false,
                 issue: Some(unsupported_issue(document, found)),
             },
             Err(error) => LoadedDocument {
                 value: with_kept_stats(&[Some(&self.root.settings_backup())]),
                 writable: false,
+                is_new: false,
                 issue: Some(StorageIssue {
                     template: None,
                     params: std::collections::BTreeMap::new(),
@@ -208,21 +216,25 @@ impl Store {
             Ok(Loaded::Valid(value)) => LoadedDocument {
                 value,
                 writable: true,
+                is_new: false,
                 issue: None,
             },
             Ok(Loaded::Missing) => LoadedDocument {
                 value: AccountsFile::default(),
                 writable: true,
+                is_new: true,
                 issue: None,
             },
             Ok(Loaded::RecoveredFromBackup { value, .. }) => LoadedDocument {
                 value,
                 writable: true,
+                is_new: false,
                 issue: None,
             },
             Ok(Loaded::Corrupt { .. }) => LoadedDocument {
                 value: AccountsFile::default(),
                 writable: true,
+                is_new: false,
                 issue: Some(StorageIssue {
                     template: None,
                     params: std::collections::BTreeMap::new(),
@@ -236,11 +248,13 @@ impl Store {
             Ok(Loaded::UnsupportedSchema { found }) => LoadedDocument {
                 value: AccountsFile::default(),
                 writable: false,
+                is_new: false,
                 issue: Some(unsupported_issue(document, found)),
             },
             Err(error) => LoadedDocument {
                 value: AccountsFile::default(),
                 writable: false,
+                is_new: false,
                 issue: Some(StorageIssue {
                     template: None,
                     params: std::collections::BTreeMap::new(),

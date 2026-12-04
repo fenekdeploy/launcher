@@ -34,7 +34,11 @@ export function toInt(text: string): number {
 export function progressPercent(progress: OperationProgress | null): number | null {
   if (progress === null) return null;
   const [done, all] =
-    progress.phase === 'checking_files'
+    progress.phase === 'checking_files' ||
+    progress.phase === 'unpacking_pack' ||
+    progress.phase === 'preparing_pack' ||
+    (progress.phase === 'downloading_mods' &&
+      (progress.totalDownloadBytes === null || progress.totalDownloadBytes === 0))
       ? [progress.verifiedFiles, progress.totalFiles]
       : [progress.downloadedBytes, progress.totalDownloadBytes];
   return all !== null && all > 0 ? Math.min(100, Math.floor((done / all) * 100)) : null;

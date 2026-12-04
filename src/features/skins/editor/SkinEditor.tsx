@@ -23,6 +23,7 @@ import { Notice } from '../../../components/Notice';
 import { Segmented } from '../../../components/Segmented';
 import a11y from '../../../components/a11y.module.css';
 import forms from '../../../components/forms.module.css';
+import { typing } from '../../../lib/focus';
 import type { Messages } from '../../../lib/strings';
 import { dataUrlBytes } from '../textures';
 import { type AnimationImport, animatedKind } from './animated';
@@ -645,16 +646,12 @@ export function SkinEditor({
 
   const onKey = (e: globalThis.KeyboardEvent) => {
     if (e.defaultPrevented) return;
-    const typing =
-      e.target instanceof HTMLInputElement ||
-      e.target instanceof HTMLTextAreaElement ||
-      e.target instanceof HTMLSelectElement ||
-      (e.target instanceof HTMLElement && e.target.isContentEditable);
+    const inField = typing(e.target);
     if (e.key === 'Alt') {
       setAltHeld(true);
       return;
     }
-    if ((e.ctrlKey || e.metaKey) && !typing) {
+    if ((e.ctrlKey || e.metaKey) && !inField) {
       const k = e.key.toLowerCase();
       if (k === 'z' && !e.shiftKey) {
         e.preventDefault();
@@ -665,7 +662,7 @@ export function SkinEditor({
       }
       return;
     }
-    if (typing || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (inField || e.altKey || e.ctrlKey || e.metaKey) return;
     const found = TOOLS.find((one) => one.key === e.key.toLowerCase());
     if (found !== undefined) setTool(found.id);
   };

@@ -48,8 +48,10 @@ const RECENT_DAYS: i64 = 7;
 const FAILURE_DAYS: i64 = 3;
 /// Unsent reviews older than this are dropped.
 const OUTBOX_DAYS: i64 = 30;
-/// Answers are asked for at most this often, unless the player asks.
-const CHECK_EVERY_HOURS: i64 = 6;
+/// Open reviews (`sent` or `read`) are checked for answers at most this often,
+/// unless the player explicitly refreshes. When no review is open, zero background
+/// requests are sent.
+const CHECK_OPEN_MINUTES: i64 = 30;
 /// The hardest challenge the launcher solves (the service's limit too).
 const MAX_BITS: u8 = 28;
 /// Reviews remembered in `sent.json`.
@@ -128,7 +130,11 @@ pub enum Delivery {
     Queued,
 }
 
-/// A review this computer sent, with what the service last said of it.
+/// Event pushed to the main window when background review polling finds updated unseen answers.
+pub const UNSEEN_EVENT: &str = "reviews://unseen";
+
+/// A review this computer sent (or synced from the signed-in account), with what the
+/// service last said of it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Sent {
@@ -155,6 +161,9 @@ pub struct Sent {
     /// The player has seen the current answer.
     #[serde(default)]
     pub reply_seen: bool,
+    /// A system notification was already shown for the current answer.
+    #[serde(default)]
+    pub reply_notified: bool,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -164,6 +173,28 @@ struct SentFile {
     checked: Option<DateTime<Utc>>,
     #[serde(default)]
     reviews: Vec<Sent>,
+}
+
+impl SentFile {
+    fn has_open(&self) -> bool {
+        self.reviews
+            .iter()
+            .any(|r| matches!(r.status.as_str(), "sent" | "read"))
+    }
+}
+
+/// A new or updated developer reply that has not triggered an OS notification yet.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FreshReply {
+    pub id: i64,
+    pub reply: String,
+}
+
+/// Result of a background review-answer check.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PollOutcome {
+    pub unseen: usize,
+    pub fresh_replies: Vec<FreshReply>,
 }
 
 /// The player's reviews, newest first, and how many answers are unread.
@@ -796,6 +827,7 @@ impl Reviews {
                         reply: None,
                         replied: None,
                         reply_seen: false,
+                        reply_notified: false,
                     },
                 );
                 file.reviews.truncate(MAX_SENT);
@@ -959,7 +991,8 @@ impl Reviews {
     }
 
     /// The player's reviews. Asks the service for answers when `refresh`, or
-    /// when a review is open and the last check is 6 hours old.
+    /// when a review is open (`sent` / `read`) and the last check is 30 minutes old.
+    /// Sends zero network requests when `refresh == false` and no review is open.
     pub async fn mine(
         &self,
         state: &AppState,
@@ -968,19 +1001,17 @@ impl Reviews {
     ) -> LauncherResult<Mine> {
         let root = state.require_data_root()?;
         let mut file = read_sent(&root);
-        let open = file
-            .reviews
-            .iter()
-            .any(|r| matches!(r.status.as_str(), "sent" | "read"));
+        let open = file.has_open();
         let due = file.checked.is_none_or(|at| {
-            Utc::now().signed_duration_since(at) > chrono::Duration::hours(CHECK_EVERY_HOURS)
+            Utc::now().signed_duration_since(at) > chrono::Duration::minutes(CHECK_OPEN_MINUTES)
         });
-        let linked = file.reviews.iter().any(|r| r.account);
-        if (refresh && (!file.reviews.is_empty() || linked) || open && due)
+        let signed_in = accounts.signed_in(state).is_some();
+        if ((refresh && (!file.reviews.is_empty() || signed_in)) || (open && due))
             && state.network() != crate::state::dto::NetworkStatus::Offline
         {
             let _busy = self.busy.lock().await;
-            if self.check(state, accounts, &mut file).await {
+            file = read_sent(&root);
+            if self.check(state, accounts, &mut file, refresh).await {
                 file.checked = Some(Utc::now());
                 write_sent(&root, &file)?;
             }
@@ -1008,6 +1039,96 @@ impl Reviews {
         })
     }
 
+    /// Background check for replies to open reviews (`sent` or `read`).
+    /// Returns `None` immediately with zero network requests when no review is open,
+    /// when offline, or when checked within [`CHECK_OPEN_MINUTES`].
+    pub async fn poll_answers(
+        &self,
+        state: &AppState,
+        accounts: &dyn Accounts,
+    ) -> Option<PollOutcome> {
+        let root = state.data_root()?;
+        if state.network() == crate::state::dto::NetworkStatus::Offline {
+            return None;
+        }
+        let initial = read_sent(&root);
+        if !initial.has_open() {
+            return None;
+        }
+        let is_due = |checked: Option<DateTime<Utc>>| {
+            checked.is_none_or(|at| {
+                Utc::now().signed_duration_since(at) > chrono::Duration::minutes(CHECK_OPEN_MINUTES)
+            })
+        };
+        if !is_due(initial.checked) {
+            return None;
+        }
+        let _busy = self.busy.lock().await;
+        let mut file = read_sent(&root);
+        if !file.has_open() || !is_due(file.checked) {
+            return None;
+        }
+        let before_unseen = file
+            .reviews
+            .iter()
+            .filter(|r| r.reply.is_some() && !r.reply_seen)
+            .count();
+        if !self.check(state, accounts, &mut file, false).await {
+            return None;
+        }
+        file.checked = Some(Utc::now());
+        if write_sent(&root, &file).is_err() {
+            return None;
+        }
+        let unseen = file
+            .reviews
+            .iter()
+            .filter(|r| r.reply.is_some() && !r.reply_seen)
+            .count();
+        let fresh_replies: Vec<FreshReply> = file
+            .reviews
+            .iter()
+            .filter_map(|r| {
+                if !r.reply_seen && !r.reply_notified {
+                    r.reply.as_ref().map(|reply| FreshReply {
+                        id: r.id,
+                        reply: reply.clone(),
+                    })
+                } else {
+                    None
+                }
+            })
+            .collect();
+        if fresh_replies.is_empty() && unseen == before_unseen {
+            return None;
+        }
+        Some(PollOutcome {
+            unseen,
+            fresh_replies,
+        })
+    }
+
+    /// Marks the given review IDs as having already shown an OS notification so the
+    /// same reply never triggers a duplicate toast after restart.
+    pub fn mark_notified(&self, state: &AppState, ids: &[i64]) -> LauncherResult<()> {
+        if ids.is_empty() {
+            return Ok(());
+        }
+        let root = state.require_data_root()?;
+        let mut file = read_sent(&root);
+        let mut changed = false;
+        for review in &mut file.reviews {
+            if ids.contains(&review.id) && !review.reply_notified {
+                review.reply_notified = true;
+                changed = true;
+            }
+        }
+        if changed {
+            write_sent(&root, &file)?;
+        }
+        Ok(())
+    }
+
     /// Everything the service keeps about the signed-in account's reviews
     /// none when signed out or the service did not answer.
     pub async fn export(&self, state: &AppState, accounts: &dyn Accounts) -> Option<Value> {
@@ -1025,59 +1146,99 @@ impl Reviews {
         }
     }
 
-    /// Asks the service for the reviews' states; true when it answered.
-    async fn check(&self, state: &AppState, accounts: &dyn Accounts, file: &mut SentFile) -> bool {
-        let mut headers = Vec::new();
-        if file.reviews.iter().any(|r| r.account)
-            && let Token::Token(token) = accounts.token(state).await
-        {
-            headers.push(("authorization", format!("Bearer {token}")));
-        }
-        let keys: Vec<Value> = file
+    /// Asks the service for the reviews' states; true when at least one request answered.
+    /// Anonymous reviews (`!account`) are never sent in the same HTTP request as the
+    /// account's Bearer token, preserving privacy.
+    async fn check(
+        &self,
+        state: &AppState,
+        accounts: &dyn Accounts,
+        file: &mut SentFile,
+        include_account: bool,
+    ) -> bool {
+        let anon_keys: Vec<Value> = file
             .reviews
             .iter()
-            .filter(|r| r.status != "gone")
+            .filter(|r| !r.account && !r.key.is_empty() && r.status != "gone")
             .take(50)
             .map(|r| json!({ "id": r.id, "key": r.key }))
             .collect();
-        let body = serde_json::to_vec(&json!({ "reviews": keys })).unwrap_or_default();
-        let Ok((200, answer)) = self
-            .transport
-            .call("POST", "/v1/status", Some(body), headers)
-            .await
-        else {
-            return false;
-        };
-        let answer: Value = serde_json::from_slice(&answer).unwrap_or(Value::Null);
-        for item in answer["reviews"].as_array().into_iter().flatten() {
-            let Some(id) = item["id"].as_i64() else {
-                continue;
-            };
-            let Some(review) = file.reviews.iter_mut().find(|r| r.id == id) else {
-                // A review linked to the account, sent from another computer:
-                // its key is not here, so only its state is shown.
-                continue;
-            };
-            let status = item["status"].as_str().unwrap_or("read");
-            if !matches!(status, "sent" | "read" | "answered" | "closed" | "gone") {
-                continue;
-            }
-            review.status = status.to_owned();
-            let reply: Option<String> = item["reply"].as_str().map(|r| {
-                r.chars()
-                    .filter(|c| !c.is_control() || *c == '\n')
-                    .take(5000)
-                    .collect()
-            });
-            if reply.is_some() && reply != review.reply {
-                review.reply = reply;
-                review.reply_seen = false;
-                review.replied = item["replied"]
-                    .as_i64()
-                    .and_then(|t| DateTime::from_timestamp(t, 0));
+        let account_keys: Vec<Value> = file
+            .reviews
+            .iter()
+            .filter(|r| r.account && !r.key.is_empty() && r.status != "gone")
+            .take(50)
+            .map(|r| json!({ "id": r.id, "key": r.key }))
+            .collect();
+        let has_account_reviews = file.reviews.iter().any(|r| r.account && r.status != "gone");
+        let ask_account =
+            accounts.signed_in(state).is_some() && (include_account || has_account_reviews);
+
+        let mut answered = false;
+
+        if !anon_keys.is_empty() {
+            let body = serde_json::to_vec(&json!({ "reviews": anon_keys })).unwrap_or_default();
+            if let Ok((200, raw)) = self
+                .transport
+                .call("POST", "/v1/status", Some(body), Vec::new())
+                .await
+            {
+                let parsed: Value = serde_json::from_slice(&raw).unwrap_or(Value::Null);
+                apply_status_items(&mut file.reviews, &parsed, false);
+                answered = true;
             }
         }
-        true
+
+        if ask_account {
+            let mut headers = Vec::new();
+            if let Token::Token(token) = accounts.token(state).await {
+                headers.push(("authorization", format!("Bearer {token}")));
+            }
+            if !headers.is_empty() || !account_keys.is_empty() {
+                let allow_import = !headers.is_empty();
+                let body =
+                    serde_json::to_vec(&json!({ "reviews": account_keys })).unwrap_or_default();
+                if let Ok((200, raw)) = self
+                    .transport
+                    .call("POST", "/v1/status", Some(body), headers)
+                    .await
+                {
+                    let parsed: Value = serde_json::from_slice(&raw).unwrap_or(Value::Null);
+                    apply_status_items(&mut file.reviews, &parsed, allow_import);
+                    answered = true;
+                }
+            }
+        } else if !account_keys.is_empty() {
+            // Signed out on this device, but still hold the local key of a previously
+            // account-linked review: query by key without Bearer.
+            let body = serde_json::to_vec(&json!({ "reviews": account_keys })).unwrap_or_default();
+            if let Ok((200, raw)) = self
+                .transport
+                .call("POST", "/v1/status", Some(body), Vec::new())
+                .await
+            {
+                let parsed: Value = serde_json::from_slice(&raw).unwrap_or(Value::Null);
+                apply_status_items(&mut file.reviews, &parsed, false);
+                answered = true;
+            }
+        }
+
+        answered
+    }
+
+    /// The launcher account left this device: its reviews, the ones sent here with it
+    /// and the ones brought from the service, leave the list, so the next player on a
+    /// shared computer does not read them. The account brings them back after a sign-in.
+    pub async fn forget_account(&self, state: &AppState) -> LauncherResult<()> {
+        let root = state.require_data_root()?;
+        let _busy = self.busy.lock().await;
+        let mut file = read_sent(&root);
+        let before = file.reviews.len();
+        file.reviews.retain(|r| !r.account);
+        if file.reviews.len() == before {
+            return Ok(());
+        }
+        write_sent(&root, &file)
     }
 
     /// The player has read the answers.
@@ -1086,12 +1247,19 @@ impl Reviews {
         let mut file = read_sent(&root);
         for review in &mut file.reviews {
             review.reply_seen = true;
+            review.reply_notified = true;
         }
         write_sent(&root, &file)
     }
 
-    /// Deletes a review on the service and here.
-    pub async fn delete(&self, state: &AppState, id: i64) -> LauncherResult<()> {
+    /// Deletes a review on the service and here. Uses the local key when present, or
+    /// the signed-in account's Bearer token for a review synced from another device.
+    pub async fn delete(
+        &self,
+        state: &AppState,
+        accounts: &dyn Accounts,
+        id: i64,
+    ) -> LauncherResult<()> {
         let root = state.require_data_root()?;
         let file = read_sent(&root);
         let review =
@@ -1099,15 +1267,34 @@ impl Reviews {
                 LauncherError::invalid_input("This review isn’t on this computer.")
             })?;
         let key = review.key.clone();
+        let account_linked = review.account;
+        let headers = if !key.is_empty() {
+            vec![("x-review-key", key)]
+        } else if account_linked {
+            match accounts.token(state).await {
+                Token::Token(token) => vec![("authorization", format!("Bearer {token}"))],
+                Token::SignedOut => {
+                    return Err(LauncherError::new(
+                        crate::error::ErrorCode::AuthReauthRequired,
+                        "Sign in to your launcher account again.",
+                    ));
+                }
+                Token::Later => {
+                    return Err(LauncherError::new(
+                        crate::error::ErrorCode::NetworkError,
+                        "The review service could not be reached. Try again later.",
+                    ));
+                }
+            }
+        } else {
+            return Err(LauncherError::invalid_input(
+                "This review isn’t on this computer.",
+            ));
+        };
         let _busy = self.busy.lock().await;
         let result = self
             .transport
-            .call(
-                "DELETE",
-                &format!("/v1/reviews/{id}"),
-                None,
-                vec![("x-review-key", key)],
-            )
+            .call("DELETE", &format!("/v1/reviews/{id}"), None, headers)
             .await;
         match result {
             Ok((204 | 404, _)) => {
@@ -1120,6 +1307,79 @@ impl Reviews {
                 "The review service could not be reached. Try again later.",
             )),
         }
+    }
+}
+
+fn sanitize_reply(raw: &str) -> String {
+    raw.chars()
+        .filter(|c| !c.is_control() || *c == '\n')
+        .take(5000)
+        .collect()
+}
+
+fn sanitize_subject(raw: &str) -> Option<String> {
+    let clean: String = raw
+        .chars()
+        .filter(|c| !c.is_control())
+        .take(MAX_SUBJECT_CHARS)
+        .collect();
+    let trimmed = clean.trim();
+    (!trimmed.is_empty()).then(|| trimmed.to_owned())
+}
+
+fn apply_status_items(reviews: &mut Vec<Sent>, answer: &Value, allow_import: bool) {
+    let mut imported = false;
+    for item in answer["reviews"].as_array().into_iter().flatten() {
+        let Some(id) = item["id"].as_i64() else {
+            continue;
+        };
+        let status = item["status"].as_str().unwrap_or("read");
+        if !matches!(status, "sent" | "read" | "answered" | "closed" | "gone") {
+            continue;
+        }
+        let reply = item["reply"].as_str().map(sanitize_reply);
+        let replied = item["replied"]
+            .as_i64()
+            .and_then(|t| DateTime::from_timestamp(t, 0));
+
+        if let Some(review) = reviews.iter_mut().find(|r| r.id == id) {
+            review.status = status.to_owned();
+            if reply.is_some() && reply != review.reply {
+                review.reply = reply;
+                review.reply_seen = false;
+                review.reply_notified = false;
+                review.replied = replied;
+            }
+        } else if allow_import && status != "gone" {
+            let sent_at = item["received"]
+                .as_i64()
+                .filter(|&t| t > 0)
+                .and_then(|t| DateTime::from_timestamp(t, 0))
+                .unwrap_or_else(Utc::now);
+            let subject = item["subject"].as_str().and_then(sanitize_subject);
+            let has_reply = reply.is_some();
+            reviews.push(Sent {
+                id,
+                key: String::new(),
+                sent_at,
+                kind: String::new(),
+                category: "other".to_owned(),
+                subcategory: String::new(),
+                subject,
+                excerpt: String::new(),
+                account: true,
+                status: status.to_owned(),
+                reply,
+                replied,
+                reply_seen: !has_reply,
+                reply_notified: !has_reply,
+            });
+            imported = true;
+        }
+    }
+    if imported {
+        reviews.sort_by(|a, b| b.sent_at.cmp(&a.sent_at).then_with(|| b.id.cmp(&a.id)));
+        reviews.truncate(MAX_SENT);
     }
 }
 

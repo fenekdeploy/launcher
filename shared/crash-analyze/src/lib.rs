@@ -1,0 +1,490 @@
+//! Shared Minecraft crash analyzer, metadata extractor, and log scrubber.
+//!
+//! Single source of truth used by:
+//! - Fenek Launcher (`src-tauri/src/launch/crash.rs`)
+//! - `crashlog.dev` server (`services/logs`)
+//! - Browser WASM Zero-Upload analyzer (`shared/crash-analyze-wasm`)
+
+#![forbid(unsafe_code)]
+
+pub mod kinds;
+pub mod meta;
+pub mod rules;
+pub mod scrub;
+pub mod server;
+
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
+
+pub use kinds::{
+    ANALYZER_VERSION, CLOSED_BY_PLAYER, CONSOLE_QUESTION_LIMIT, CoreDiagnosis, CrashAction,
+    CrashInput, CrashKind, CrashNote, ExitInfo, RunFile, closed_by_its_window, compute_signature,
+    is_console_question,
+};
+pub use meta::{GameMeta, LogLevel, ModEntry, count_levels, game_of, level};
+pub use rules::{
+    MAX_EVIDENCE, MAX_EVIDENCE_CHARS, SIGNED_KINDS, bundled_patterns, diagnose_text,
+    diagnose_text_with, diagnose_with, driver_vendor, heap_options,
+};
+pub use scrub::{
+    MAX_LINE_CHARS, MAX_NAME_CHARS, Refused, ScrubSummary, file_name, looks_like_log, prepare,
+    prepare_with_summary, scrub_text,
+};
+pub use server::{ServerCause, ServerDiagnosis, diagnose_server};
+
+/// Unified diagnosis produced by [`analyze_log`] for `crashlog.dev` and browser WASM.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UnifiedDiagnosis {
+    /// Canonical `snake_case` identifier (`CrashKind::as_str` or `ServerCause::as_str`).
+    pub kind: String,
+    /// `true` when `kind` is a dedicated-server [`ServerCause`]; `false` for [`CrashKind`].
+    pub server_cause: bool,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub details: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub evidence: Vec<String>,
+    /// 1-based line numbers in the log where each evidence snippet appears.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub evidence_lines: Vec<u32>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub suspects: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub signature: Option<String>,
+}
+
+/// Structured insights extracted from a raw or scrubbed log file.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LogInsights {
+    pub analyzer_version: u32,
+    pub lines: usize,
+    pub errors: usize,
+    pub warnings: usize,
+    pub game: GameMeta,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub diagnosis: Option<UnifiedDiagnosis>,
+}
+
+/// Finds 1-based line numbers in `text` corresponding to `evidence` lines.
+pub fn evidence_line_numbers(text: &str, evidence: &[String]) -> Vec<u32> {
+    if evidence.is_empty() {
+        return Vec::new();
+    }
+    let needles: Vec<&str> = evidence
+        .iter()
+        .map(|e| e.trim().trim_end_matches('…'))
+        .filter(|e| !e.is_empty())
+        .collect();
+    if needles.is_empty() {
+        return Vec::new();
+    }
+    let mut found = Vec::new();
+    for needle in needles {
+        for (idx, line) in text.lines().enumerate() {
+            let trimmed = line.trim();
+            if trimmed == needle || trimmed.contains(needle) {
+                let line_no = u32::try_from(idx + 1).unwrap_or(u32::MAX);
+                if !found.contains(&line_no) {
+                    found.push(line_no);
+                }
+                break;
+            }
+        }
+        if found.len() >= 5 {
+            break;
+        }
+    }
+    found
+}
+
+/// Runs metadata extraction, level counting, and unified client + server crash diagnosis.
+pub fn analyze_log(text: &str) -> LogInsights {
+    let lines = text.lines().count();
+    let (errors, warnings) = count_levels(text);
+    let game = game_of(text);
+    let client = diagnose_text(text);
+    let server = diagnose_server(text);
+
+    let diagnosis = match (client, server) {
+        (Some(c), Some(s))
+            if matches!(
+                c.kind,
+                CrashKind::GameCrash | CrashKind::Unknown | CrashKind::ServerHang
+            ) =>
+        {
+            Some(from_server(text, s))
+        }
+        (Some(c), _) => Some(from_client(text, c)),
+        (None, Some(s)) => Some(from_server(text, s)),
+        (None, None) => None,
+    };
+
+    LogInsights {
+        analyzer_version: ANALYZER_VERSION,
+        lines,
+        errors,
+        warnings,
+        game,
+        diagnosis,
+    }
+}
+
+fn from_client(text: &str, d: CoreDiagnosis) -> UnifiedDiagnosis {
+    let evidence_lines = evidence_line_numbers(text, &d.evidence);
+    UnifiedDiagnosis {
+        kind: d.kind.as_str().to_owned(),
+        server_cause: false,
+        details: d.details,
+        evidence: d.evidence,
+        evidence_lines,
+        suspects: d.suspects,
+        signature: (!d.signature.is_empty()).then_some(d.signature),
+    }
+}
+
+fn from_server(text: &str, d: ServerDiagnosis) -> UnifiedDiagnosis {
+    let evidence_lines = evidence_line_numbers(text, &d.evidence);
+    let sig = format!("server:{}", d.kind.as_str());
+    UnifiedDiagnosis {
+        kind: d.kind.as_str().to_owned(),
+        server_cause: true,
+        details: d.details,
+        evidence: d.evidence,
+        evidence_lines,
+        suspects: Vec::new(),
+        signature: Some(sig),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeSet;
+
+    use super::*;
+
+    #[test]
+    fn crash_kind_all_matches_help_crash_json() {
+        let raw = include_str!("../../help-crash.json");
+        let parsed: serde_json::Value = serde_json::from_str(raw).expect("valid help-crash.json");
+        let help_kinds: BTreeSet<String> = parsed["kinds"]
+            .as_array()
+            .expect("kinds array")
+            .iter()
+            .map(|v| v.as_str().expect("string kind").to_owned())
+            .collect();
+        let all_kinds: BTreeSet<String> = CrashKind::ALL
+            .iter()
+            .map(|k| k.as_str().to_owned())
+            .collect();
+        assert_eq!(
+            all_kinds, help_kinds,
+            "CrashKind::ALL must stay in exact 1:1 parity with shared/help-crash.json"
+        );
+    }
+
+    #[test]
+    fn patterns_are_read_and_compiled_once() {
+        assert!(std::ptr::eq(bundled_patterns(), bundled_patterns()));
+        let entries = vec![
+            ("graphics_driver".to_owned(), "(".to_owned()),
+            ("disk_full".to_owned(), r"No space left on (\w+)".to_owned()),
+        ];
+        let text = "[12:00:00] [main/ERROR]: No space left on device\n";
+        for _ in 0..3 {
+            let found = diagnose_text_with(text, &entries).map(|d| d.kind);
+            assert_eq!(found, diagnose_text_with(text, &entries).map(|d| d.kind));
+        }
+        // Many distinct patterns keep the cache within its bound and still work.
+        let many: Vec<(String, String)> = (0..600)
+            .map(|i| ("disk_full".to_owned(), format!("never-{i}-here")))
+            .collect();
+        assert_eq!(
+            diagnose_text_with(text, &many).map(|d| d.kind),
+            diagnose_text_with(text, &[]).map(|d| d.kind)
+        );
+        assert!(rules::compiled_count() <= 256);
+    }
+
+    #[test]
+    fn crash_kind_as_str_matches_serde() {
+        for &kind in CrashKind::ALL {
+            let serialized = serde_json::to_string(&kind).expect("serialize");
+            assert_eq!(serialized, format!("\"{}\"", kind.as_str()));
+            assert_eq!(CrashKind::from_str_name(kind.as_str()), Some(kind));
+        }
+    }
+
+    #[test]
+    fn server_cause_as_str_matches_serde() {
+        for &cause in ServerCause::ALL {
+            let serialized = serde_json::to_string(&cause).expect("serialize");
+            assert_eq!(serialized, format!("\"{}\"", cause.as_str()));
+        }
+    }
+
+    #[test]
+    fn analyze_fabric_missing_dependency_with_evidence_lines() {
+        let log = "\
+[12:00:00] [main/INFO]: Loading Minecraft 1.21.4 with Fabric Loader 0.16.10
+[12:00:00] [main/INFO]: Loading 42 mods:
+\t- fabric-api 0.114.0+1.21.4
+\t- sodium 0.6.5
+[12:00:01] [main/ERROR]: Incompatible mods found!
+net.fabricmc.loader.impl.FormattedException: Some of your mods are incompatible with the game or each other!
+\t- Mod 'Iris' (iris) 1.8.0 requires version 0.6.0 or later of fabric-api, which is missing!
+";
+        let insights = analyze_log(log);
+        assert_eq!(insights.game.version.as_deref(), Some("1.21.4"));
+        assert_eq!(
+            insights.game.loader.as_deref(),
+            Some("Fabric Loader 0.16.10")
+        );
+        assert_eq!(insights.game.mods, Some(42));
+        assert!(insights.game.mod_list.iter().any(|m| m.id == "sodium"));
+        let diag = insights.diagnosis.expect("diagnosis");
+        assert_eq!(diag.kind, "missing_dependency");
+        assert!(!diag.server_cause);
+        assert_eq!(diag.details.get("mod").map(String::as_str), Some("Iris"));
+        assert_eq!(
+            diag.details.get("dependencyId").map(String::as_str),
+            Some("fabric-api")
+        );
+        assert_eq!(diag.evidence_lines, vec![7]);
+    }
+
+    #[test]
+    fn analyze_paper_server_causes() {
+        let eula = "\
+[10:00:00 INFO]: Starting minecraft server version 1.21.4
+[10:00:01 INFO]: This server is running Paper version 1.21.4-180-main
+[10:00:01 WARN]: Failed to load eula.txt
+[10:00:01 INFO]: You need to agree to the EULA in order to run the server. Go to eula.txt for more info.
+";
+        let res = analyze_log(eula);
+        assert_eq!(res.game.environment.as_deref(), Some("server"));
+        assert_eq!(
+            res.diagnosis.as_ref().map(|d| d.kind.as_str()),
+            Some("server_eula")
+        );
+        assert!(res.diagnosis.as_ref().is_some_and(|d| d.server_cause));
+
+        let port = "\
+[10:00:00 INFO]: Starting Minecraft server on *:25565
+[10:00:01 WARN]: **** FAILED TO BIND TO PORT!
+[10:00:01 WARN]: The exception was: java.net.BindException: Address already in use
+";
+        let res = analyze_log(port);
+        let diag = res.diagnosis.expect("port diagnosis");
+        assert_eq!(diag.kind, "server_bind_port");
+        assert_eq!(diag.details.get("port").map(String::as_str), Some("25565"));
+
+        let watchdog = "\
+[10:00:00 INFO]: Starting minecraft server version 1.21.4
+[10:00:01 ERROR]: --- DO NOT REPORT THIS TO PAPER - THIS IS NOT A BUG OR A CRASH ---
+[10:00:01 ERROR]: The server has not responded for 60 seconds! Creating thread dump
+";
+        let res = analyze_log(watchdog);
+        let diag = res.diagnosis.expect("watchdog diagnosis");
+        assert_eq!(diag.kind, "server_watchdog");
+        assert_eq!(diag.details.get("seconds").map(String::as_str), Some("60"));
+
+        let plugin_dep = "\
+[10:00:01 ERROR]: Could not load 'plugins/EssentialsChat.jar' in folder 'plugins'
+org.bukkit.plugin.UnknownDependencyException: Unknown/missing dependency plugins: [Essentials]. Please download and install these plugins to run 'EssentialsChat'.
+";
+        let res = analyze_log(plugin_dep);
+        let diag = res.diagnosis.expect("plugin dep");
+        assert_eq!(diag.kind, "plugin_dependency");
+        assert_eq!(
+            diag.details.get("dependency").map(String::as_str),
+            Some("Essentials")
+        );
+    }
+
+    #[test]
+    fn analyze_hs_err_pid_graphics_driver() {
+        let hs = "\
+#
+# A fatal error has been detected by the Java Runtime Environment:
+#
+#  EXCEPTION_ACCESS_VIOLATION (0xc0000005) at pc=0x00007ffb12345678, pid=1234, tid=5678
+#
+# JRE version: OpenJDK Runtime Environment (21.0.5+11) (build 21.0.5+11-LTS)
+# Problematic frame:
+# C  [nvoglv64.dll+0x123456]
+#
+Native frames: (J=compiled Java code, j=interpreted, Vv=VM code, C=native code)
+C  [nvoglv64.dll+0x123456]
+";
+        assert!(looks_like_log(hs));
+        let res = analyze_log(hs);
+        let diag = res.diagnosis.expect("hs_err diagnosis");
+        assert_eq!(diag.kind, "graphics_driver");
+        assert_eq!(
+            diag.details.get("vendor").map(String::as_str),
+            Some("nvidia")
+        );
+        assert_eq!(
+            diag.details.get("module").map(String::as_str),
+            Some("nvoglv64.dll")
+        );
+    }
+
+    #[test]
+    fn healthy_log_has_no_diagnosis() {
+        let ok = "\
+[12:00:00] [main/INFO]: Loading Minecraft 1.21.4 with Fabric Loader 0.16.10
+[12:00:02] [Render thread/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com]
+[12:00:05] [Render thread/INFO]: Created: 1024x512x4 minecraft:textures/atlas/blocks.png-atlas
+[12:01:00] [Render thread/INFO]: Stopping!
+";
+        let res = analyze_log(ok);
+        assert!(res.diagnosis.is_none());
+        assert_eq!(res.errors, 0);
+        assert_eq!(res.warnings, 0);
+    }
+
+    #[test]
+    fn scrub_counts_and_redacts_secrets() {
+        let raw = "\
+[12:00:00] [main/INFO]: Setting user: StevePlayer
+[12:00:01] [main/INFO]: Connecting to play.secret-server.net, 25565
+[12:00:02] [main/INFO]: Token --accessToken eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijk
+[12:00:03] [main/INFO]: Home C:\\Users\\Alice\\AppData\\Roaming\\.minecraft
+[12:00:04] [main/INFO]: Contact alice@example.com from 203.0.113.42
+[12:00:05] [Render thread/INFO]: [CHAT] <StevePlayer> my password is 123
+";
+        let (clean, lines, summary) = prepare_with_summary(raw, 1024 * 1024).expect("valid log");
+        assert_eq!(lines, 6);
+        assert!(!clean.contains("StevePlayer"));
+        assert!(!clean.contains("play.secret-server.net"));
+        assert!(!clean.contains("eyJhbGciOiJIUzI1NiJ9"));
+        assert!(!clean.contains("Alice"));
+        assert!(!clean.contains("alice@example.com"));
+        assert!(!clean.contains("203.0.113.42"));
+        assert!(!clean.contains("my password is 123"));
+        assert_eq!(summary.chat, 1);
+        assert!(summary.tokens >= 1);
+        assert_eq!(summary.emails, 1);
+        assert_eq!(summary.ips, 1);
+        assert_eq!(summary.homes, 1);
+        assert_eq!(summary.nicks, 1);
+        assert_eq!(summary.servers, 1);
+    }
+
+    #[test]
+    fn scrub_redacts_external_urls_and_invites_while_keeping_ecosystem_hosts() {
+        let raw = "\
+[12:00:00] [main/INFO]: Loading Minecraft 1.21.4 with Fabric Loader 0.16.10
+[12:00:01] [Render thread/INFO]: Environment[sessionHost=https://sessionserver.mojang.com]
+[12:00:02] [main/INFO]: Mod homepage https://modrinth.com/mod/sodium and https://github.com/CaffeineMC/sodium/issues.
+[12:00:03] [main/INFO]: Download https://cdn.modrinth.com/f.jar?token=s3cr3t&v=2
+[12:00:04] [main/INFO]: Visit https://evil.example/free-nitro, http://198.51.100.4/drop.exe, and www.aпривет.рф/claim.
+[12:00:05] [main/INFO]: Phish https://modrinth.com@evil.example/steal and https://modrinth.com\\@evil.example/x
+[12:00:06] [main/INFO]: Join t.me/scam_group or discord.gg/fake-nitro or bit.ly/3abcXYZ!
+[12:00:07] [main/INFO]: Normal package net.minecraft.client.Minecraft and file:///tmp/a.jar
+[12:00:08] [main/INFO]: Line 9
+[12:00:09] [main/INFO]: Line 10
+[12:00:10] [main/INFO]: Line 11
+[12:00:11] [main/INFO]: Line 12
+[12:00:12] [main/INFO]: Line 13
+[12:00:13] [main/INFO]: Line 14
+[12:00:14] [main/INFO]: Line 15
+[12:00:15] [main/INFO]: Line 16
+[12:00:16] [main/INFO]: Line 17
+[12:00:17] [main/INFO]: Line 18
+[12:00:18] [main/INFO]: Line 19
+[12:00:19] [main/INFO]: Line 20
+[12:00:20] [main/INFO]: Line 21
+[12:00:21] [main/INFO]: Line 22
+[12:00:22] [main/INFO]: Line 23
+[12:00:23] [main/INFO]: Line 24
+[12:00:24] [main/INFO]: Line 25
+[12:00:25] [main/INFO]: Line 26
+[12:00:26] [main/INFO]: Line 27
+[12:00:27] [main/INFO]: Line 28
+[12:00:28] [main/INFO]: Line 29
+[12:00:29] [main/INFO]: Line 30
+[12:00:30] [main/INFO]: Line 31
+[12:00:31] [main/INFO]: Line 32
+[12:00:32] [main/INFO]: Line 33
+";
+        let (clean, _, summary) = prepare_with_summary(raw, 1024 * 1024).expect("valid log");
+        // Allowlisted hosts survive, with query secrets still redacted.
+        assert!(clean.contains("https://sessionserver.mojang.com"));
+        assert!(clean.contains("https://modrinth.com/mod/sodium"));
+        assert!(clean.contains("https://github.com/CaffeineMC/sodium/issues."));
+        assert!(clean.contains("https://cdn.modrinth.com/f.jar?token=<hidden>&v=2"));
+        assert!(clean.contains("net.minecraft.client.Minecraft"));
+
+        // External scam URLs, userinfo tricks, IP URLs, and chat invites are scrubbed.
+        for gone in [
+            "evil.example",
+            "198.51.100.4",
+            "drop.exe",
+            "привет",
+            "t.me/scam_group",
+            "discord.gg/fake-nitro",
+            "bit.ly/3abcXYZ",
+        ] {
+            assert!(!clean.contains(gone), "{gone} stayed in:\n{clean}");
+        }
+        assert!(clean.contains("Visit <url>, <url>, and <url>."));
+        assert!(clean.contains("Join <url> or <url> or <url>!"));
+        assert_eq!(summary.urls, 8);
+    }
+
+    #[test]
+    fn rejects_timestamp_stuffed_spam_and_high_density_link_dumps() {
+        let fake_timestamps = "\
+[12:00:00] Buy crypto now https://scam.example/1
+[12:00:01] Free nitro at t.me/scammer
+[12:00:02] Click here discord.gg/fake
+[12:00:03] Claim bonus www.phish.example
+";
+        assert!(!looks_like_log(fake_timestamps));
+        assert_eq!(
+            prepare_with_summary(fake_timestamps, 1024 * 1024),
+            Err(Refused::NotALog)
+        );
+
+        let spoofed_header_spam = "\
+[12:00:00] [main/INFO]: Loading Minecraft 1.21.4 with Fabric Loader 0.16.10
+[12:00:01] [main/INFO]: Free skin https://scam1.example/a
+[12:00:02] [main/INFO]: Free cape https://scam2.example/b
+[12:00:03] [main/INFO]: Join t.me/scam3
+[12:00:04] [main/INFO]: Join discord.gg/scam4
+[12:00:05] [main/INFO]: Claim bit.ly/scam5
+";
+        assert_eq!(
+            prepare_with_summary(spoofed_header_spam, 1024 * 1024),
+            Err(Refused::NotALog)
+        );
+    }
+
+    #[test]
+    fn glsl_es100_shader_is_opengl_unsupported() {
+        let log = "\
+[12:00:00] [Render thread/ERROR]: Couldn't compile vertex program (vanilla, blit_screen) : 0:8: L0001: Storage qualifier not allowed in GLSL ES version 100
+java.lang.RuntimeException: Could not preload blit shader
+\tat net.minecraft.class_757.<init>(class_757.java:320)
+";
+        let res = analyze_log(log);
+        let d = res.diagnosis.expect("should diagnose GLSL ES 100 failure");
+        assert_eq!(d.kind, "opengl_unsupported");
+    }
+
+    #[test]
+    fn mixin_mod_strips_arrow_annotation() {
+        let log = "\
+[12:00:00] [main/ERROR]: org.spongepowered.asm.mixin.transformer.throwables.MixinTransformerError: An unexpected critical error was encountered
+Caused by: org.spongepowered.asm.mixin.injection.throwables.InvalidInjectionException: Critical injection failure in net/minecraft/class_123 from mod wthit->@Accessor[FIELD_GETTER]
+";
+        let res = analyze_log(log);
+        let d = res.diagnosis.expect("should diagnose mixin_failed");
+        assert_eq!(d.kind, "mixin_failed");
+        assert_eq!(d.details.get("modId").map(String::as_str), Some("wthit"));
+    }
+}

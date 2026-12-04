@@ -2185,7 +2185,11 @@
         "preparing_loader": "మోడ్ లోడర్ ఇన్‌స్టాలర్ నడుస్తోంది",
         "finalizing": "పూర్తవుతోంది",
         "cancel_requested": "రద్దవుతోంది",
-        "awaiting_approval": "మీ అనుమతి కోసం వేచి ఉంది"
+        "awaiting_approval": "మీ అనుమతి కోసం వేచి ఉంది",
+        "preparing_pack": "మోడ్‌ప్యాక్ సిద్ధమవుతోంది",
+        "backing_up": "ఇన్‌స్టాలేషన్ బ్యాకప్ తయారవుతోంది",
+        "downloading_mods": "మోడ్‌ప్యాక్ డౌన్‌లోడ్ అవుతోంది",
+        "unpacking_pack": "మోడ్‌ప్యాక్ అన్‌ప్యాక్ అవుతోంది"
       },
       "progressLabel": "డౌన్‌లోడ్ పురోగతి",
       "bytes": "{total}లో {done}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "ఈ ఫోన్‌లోని గేమ్ లైబ్రరీల లైసెన్స్‌లు",
       "gameVersions": "వెర్షన్‌లు, సోర్స్ కోడ్",
       "versionLine": "వెర్షన్ {version}, {profile, select, debug {డీబగ్ బిల్డ్} other {విడుదల బిల్డ్}}",
-      "discord": "మా Discord"
+      "discord": "మా Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "మీరు గేమ్‌ను ఇన్‌స్టాల్ చేయవచ్చు, రిపేర్ చేయవచ్చు, ప్రారంభించవచ్చు. Microsoft ఖాతా లేకపోతే, లాంచర్ ఖాతాతో సైన్ ఇన్ చేసినా గేమ్ Minecraft డెమోగా మొదలవుతుంది."
@@ -4668,8 +4673,6 @@
         "next": "తర్వాత",
         "cancel": "రద్దు",
         "planning": "దీనికి ఏం కావాలో చూస్తున్నాం…",
-        "done": "{count, plural, one {# ఫైల్ సిద్ధంగా ఉంది} other {# ఫైళ్లు సిద్ధంగా ఉన్నాయి}}. మళ్లీ ఆటను ప్రారంభించినప్పుడు పనిచేస్తాయి.",
-        "close": "మూసివేయి",
         "misfit": {
           "no_loader": "ఈ ఇన్‌స్టాలేషన్‌లో మోడ్ లోడర్ లేదు.",
           "wrong_loader": "ఈ వెర్షన్ మరో మోడ్ లోడర్ కోసం తయారైంది.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "కొన్ని ఫైళ్లు ముందుగా వాటి మూలం నుంచి డౌన్‌లోడ్ అవుతాయి. దీనికి కొన్ని నిమిషాలు పట్టవచ్చు.",
         "nothingToDo": "అన్నీ ఇప్పటికే సిద్ధంగా ఉన్నాయి.",
         "fetching": "కేటలాగ్ మూలం నుంచి {count, plural, one {# ఫైల్‌ను} other {# ఫైళ్లను}} డౌన్‌లోడ్ చేస్తోంది…",
-        "downloading": "డౌన్‌లోడ్: {total} ఫైళ్లలో {files}",
-        "starting": "ప్రారంభిస్తున్నాం…",
-        "progress": "డౌన్‌లోడ్ పురోగతి",
-        "stop": "ఆపు",
         "install": "ఇన్‌స్టాల్ చేయి",
         "turnOn": "దీనితో పాటు ఆన్ అయ్యేవి: {names}",
         "held": "{title}: హానికరమైన కోడ్ ఉందేమోనని కేటలాగ్ ఈ ఫైల్‌ను తనిఖీ చేస్తోంది. కాబట్టి ప్రస్తుతానికి దీన్ని ఇన్‌స్టాల్ చేయలేరు.",
@@ -4736,10 +4735,6 @@
         "title": "{title} మ్యాప్‌ను {name}కు జోడించండి",
         "becomes": "ఇది “{world}” ({size}) అనే కొత్త ప్రపంచంగా జోడించబడుతుంది. మీ మిగతా ప్రపంచాలు అలాగే ఉంటాయి.",
         "fetchingHint": "ముందుగా కేటలాగ్ ఈ మ్యాప్‌ను దాని మూలం నుంచి డౌన్‌లోడ్ చేయాలి. దీనికి కొన్ని నిమిషాలు పట్టవచ్చు.",
-        "fetching": "కేటలాగ్ ఈ మ్యాప్‌ను దాని మూలం నుంచి డౌన్‌లోడ్ చేస్తోంది…",
-        "downloading": "మ్యాప్‌ను డౌన్‌లోడ్ చేస్తోంది…",
-        "unpacking": "ప్రపంచాన్ని జోడిస్తోంది…",
-        "done": "మ్యాప్ ఇప్పుడు “{world}” అనే ప్రపంచంగా మారింది. ఇది “సింగిల్ ప్లేయర్”లో కనిపిస్తుంది.",
         "install": "మ్యాప్ జోడించండి"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{total}లో {on}",
           "done": "పూర్తయింది"
         },
-        "pinnedKept": "{count, plural, one {పిన్ చేసిన # ఫైల్‌ను మార్చలేదు.} other {పిన్ చేసిన # ఫైళ్లను మార్చలేదు.}}"
+        "pinnedKept": "{count, plural, one {పిన్ చేసిన # ఫైల్‌ను మార్చలేదు.} other {పిన్ చేసిన # ఫైళ్లను మార్చలేదు.}}",
+        "queueInBackground": "బ్యాక్‌గ్రౌండ్‌లో ఇన్‌స్టాల్ చేయండి"
       },
       "requests": {
         "hint": "కేటలాగ్‌లో చేర్చమని మీరు కోరినవి, ప్రతి అభ్యర్థన ఎంతవరకు వచ్చిందో ఇక్కడ చూడండి.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "ఈ మూలం నుంచి అనుమతించు",
         "allowBody": "Android ఈ అనుమతిని ఒక్కసారే అడుగుతుంది. స్విచ్ ఆన్ చేసి వెనక్కి రండి. అప్‌డేట్ దానంతట అదే కొనసాగుతుంది.",
         "openSettings": "సెట్టింగ్‌లు తెరువు"
-      }
+      },
+      "installingNow": "అప్‌డేట్ ఇన్‌స్టాల్ అవుతోంది…",
+      "readyBarTitle": "లాంచర్ {version} ఇన్‌స్టాల్‌కు సిద్ధం",
+      "readyBarMandatory": "తప్పనిసరి అప్‌డేట్ {version}",
+      "readyBarDetails": "వివరాలు",
+      "readyBarLater": "తర్వాత",
+      "misplacedNotice": "లాంచర్‌ దానంతట అదే అప్‌డేట్ అవ్వాలంటే, దాన్ని Applications ఫోల్డర్‌కు తరలించండి.",
+      "moveToApplications": "Applications‌కు తరలించు",
+      "noticeApt": "ఈ కాపీ మా APT రిపాజిటరీ ఉన్న .deb ప్యాకేజీ నుంచి ఇన్‌స్టాల్ అయింది. టెర్మినల్‌లో ఇలా అప్‌డేట్ చేయండి:",
+      "noticeDnf": "ఈ కాపీ మా DNF రిపాజిటరీ ఉన్న .rpm ప్యాకేజీ నుంచి ఇన్‌స్టాల్ అయింది. టెర్మినల్‌లో ఇలా అప్‌డేట్ చేయండి:",
+      "noticeFlatpak": "ఈ కాపీ Flatpak ద్వారా ఇన్‌స్టాల్ అయింది. మీ యాప్ స్టోర్‌లో లేదా టెర్మినల్‌లో అప్‌డేట్ చేయండి:",
+      "noticeExternal": "ఈ కాపీని మీ సిస్టమ్ ప్యాకేజీ మేనేజర్ అప్‌డేట్ చేస్తుంది. అందులో లాంచర్‌ను వెర్షన్ {version}కు అప్‌డేట్ చేయండి.",
+      "commandLabel": "లాంచర్‌ను అప్‌డేట్ చేసే టెర్మినల్ కమాండ్",
+      "copy": "కాపీ",
+      "copied": "కాపీ అయింది",
+      "downloadManually": "ప్యాకేజీని మీరే డౌన్‌లోడ్ చేసుకోండి"
     },
     "downloads": {
       "title": "డౌన్‌లోడ్‌లు",
@@ -7090,7 +7101,7 @@
       "addToQueue": "వరుసలో చేర్చు",
       "waitingForNetwork": "ఇంటర్నెట్ కనెక్షన్ కోసం వేచి ఉంది",
       "close": "మూసివేయి",
-      "state": "{kind, select, repair {రిపేర్} other {ఇన్‌స్టాలేషన్}}: {phase, select, resolving {వెర్షన్ వివరాలను చదువుతోంది} checking_files {ఫైళ్లను తనిఖీ చేస్తోంది} downloading {డౌన్‌లోడ్ చేస్తోంది} extracting_runtime {Javaను సిద్ధం చేస్తోంది} preparing_loader {మోడ్ లోడర్ ఇన్‌స్టాలర్‌ను నడుపుతోంది} finalizing {పూర్తి చేస్తోంది} cancel_requested {రద్దు చేస్తోంది} awaiting_approval {మీ అనుమతి కోసం వేచి ఉంది} other {పని జరుగుతోంది}}",
+      "state": "{kind, select, repair {రిపేర్} other {ఇన్‌స్టాలేషన్}}: {phase, select, resolving {వెర్షన్ వివరాలను చదువుతోంది} preparing_pack {మోడ్‌ప్యాక్‌ను సిద్ధం చేస్తోంది} backing_up {ఇన్‌స్టాలేషన్ బ్యాకప్ తీస్తోంది} downloading_mods {మోడ్‌ప్యాక్‌ను డౌన్‌లోడ్ చేస్తోంది} unpacking_pack {మోడ్‌ప్యాక్‌ను అన్‌ప్యాక్ చేస్తోంది} checking_files {ఫైళ్లను తనిఖీ చేస్తోంది} downloading {డౌన్‌లోడ్ చేస్తోంది} extracting_runtime {Javaను సిద్ధం చేస్తోంది} preparing_loader {మోడ్ లోడర్ ఇన్‌స్టాలర్‌ను నడుపుతోంది} finalizing {పూర్తి చేస్తోంది} cancel_requested {రద్దు చేస్తోంది} awaiting_approval {అనుమతి కోసం వేచి ఉంది} other {పని జరుగుతోంది}}",
       "percentTail": ", {percent}%",
       "transfer": "{total}లో {done}, {rate}/సె.",
       "transferNoSpeed": "{total}లో {done}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "మీటర్డ్ కనెక్షన్: ఈ నెలలో {used} డౌన్‌లోడ్ అయింది.",
       "quiet": "ఆడుతున్నప్పుడు నెమ్మదిగా",
       "faster": "వేగంగా",
-      "fasterTitle": "ప్రస్తుత డౌన్‌లోడ్‌లు పూర్తయ్యే వరకు పూర్తి వేగంతో డౌన్‌లోడ్ చేయి"
+      "fasterTitle": "ప్రస్తుత డౌన్‌లోడ్‌లు పూర్తయ్యే వరకు పూర్తి వేగంతో డౌన్‌లోడ్ చేయి",
+      "preparingPack": "కేటలాగ్‌లో సిద్ధమవుతోంది",
+      "preparingPackCount": "కేటలాగ్‌లో సిద్ధమవుతోంది: {total}లో {kept}",
+      "retryWithoutCopy": "కాపీ లేకుండా మళ్లీ ప్రయత్నించు",
+      "content": {
+        "what": "{kind, select, mods {“{title}” జోడిస్తోంది} world {“{title}” మ్యాప్‌ను జోడిస్తోంది} update_all {{total, plural, one {# ఫైల్‌ను} other {# ఫైళ్లను}} అప్‌డేట్ చేస్తోంది} mood_add {“{title}” మోడ్‌ల సమూహాన్ని జోడిస్తోంది} fav_install {ఇష్టమైనవాటి నుంచి {total, plural, one {# ప్రాజెక్ట్‌ను} other {# ప్రాజెక్ట్‌లను}} ఇన్‌స్టాల్ చేస్తోంది} other {మూడ్‌లోని మోడ్‌లను అప్‌డేట్ చేస్తోంది}}",
+        "phase": "{phase, select, fetching {కేటలాగ్ ఫైళ్లను తెప్పిస్తోంది} downloading {డౌన్‌లోడ్ అవుతోంది} unpacking {అన్‌ప్యాక్ చేస్తోంది} other {మొదలవుతోంది}}",
+        "steps": "{total, number}లో {done, number} పూర్తయ్యాయి",
+        "stepsFailed": "{total, number}లో {done, number} పూర్తయ్యాయి, {failed, number} అప్‌డేట్ కాలేదు",
+        "done": "{kind, select, mods {“{title}” జోడించబడింది.} world {మ్యాప్ “{world}” అనే ప్రపంచంగా జోడించబడింది.} update_all {{total, number}లో {updated, number} అప్‌డేట్ అయ్యాయి.} mood_add {“{title}” మోడ్‌ల సమూహం జోడించబడింది.} other {మూడ్‌లోని మోడ్‌లు అప్‌డేట్ అయ్యాయి.}}",
+        "favSkipped": "{count, plural, one {# ప్రాజెక్ట్‌ను ఇన్‌స్టాల్ చేయలేకపోయింది.} other {# ప్రాజెక్ట్‌లను ఇన్‌స్టాల్ చేయలేకపోయింది.}}",
+        "removeNamed": "డౌన్‌లోడ్‌ల నుంచి “{name}” తీసివేయి",
+        "waiting": "{what}. ప్రస్తుత పని పూర్తయ్యాక మొదలవుతుంది."
+      }
     },
     "friends": {
       "open": "స్నేహితులు, చాట్‌లు",
@@ -7477,6 +7501,19 @@
         "save": "సేవ్ చేయి",
         "delete": "తొలగించు",
         "confirmDelete": "ఈ సందేశాన్ని అందరికీ తొలగించాలా?"
+      },
+      "presence": {
+        "statusMenu": "స్థితి",
+        "online": "ఆన్‌లైన్",
+        "onlineHint": "మీరు ఆన్‌లైన్‌లో ఉన్నట్లు స్నేహితులకు కనిపిస్తుంది",
+        "dnd": "అంతరాయం వద్దు",
+        "dndHint": "శబ్దాలు, నోటిఫికేషన్లు, కాల్ రింగ్‌లు రావు",
+        "invisible": "కనిపించవద్దు",
+        "invisibleHint": "స్నేహితులకు మీరు ఆఫ్‌లైన్‌లో ఉన్నట్లు కనిపిస్తుంది",
+        "onServer": "{server} సర్వర్‌లో",
+        "shareServer": "నేను ఆడుతున్న సర్వర్‌ను స్నేహితులకు చూపించు",
+        "shareServerHint": "మీరు ఆడుతున్న పబ్లిక్ సర్వర్‌లో స్నేహితులు ఒక్క క్లిక్‌తో చేరవచ్చు.",
+        "joinServer": "{server}లో చేరండి"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "స్నేహితులతో కనెక్ట్ అయి ఉంది",
         "channelName": "నేపథ్యంలో",
         "worldClosedIdle": "«{name}» ప్రపంచంలో 30 నిమిషాలుగా ఎవరూ లేకపోవడంతో మూసివేశాం. అది సేవ్ అయింది.",
-        "whyAwake": "ఈ కంప్యూటర్‌లో తెరిచిన ప్రపంచంలో స్నేహితులు ఆడుతున్నారు"
+        "whyAwake": "ఈ కంప్యూటర్‌లో తెరిచిన ప్రపంచంలో స్నేహితులు ఆడుతున్నారు",
+        "updateReady": "పునఃప్రారంభించి {version}కి అప్‌డేట్ చేయి",
+        "updateAvailable": "{version} అప్‌డేట్ అందుబాటులో ఉంది"
       },
       "friends": {
         "calling": "మీకు కాల్ చేస్తున్నారు",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "మళ్లీ చూపించవద్దు"
+    },
+    "rosetta": {
+      "title": "ఆడటానికి Rosetta 2 ఇన్‌స్టాల్ చేయండి",
+      "lead": "Macలో పాత Minecraft వెర్షన్‌లు Intel లైబ్రరీలను వాడతాయి. అవి Apple siliconలో పనిచేయడానికి Apple అందించే Rosetta 2ను ఒక్కసారి ఇన్‌స్టాల్ చేయండి.",
+      "leadVersion": "Macలో Minecraft {version} Intel లైబ్రరీలను వాడుతుంది. అది Apple siliconలో పనిచేయడానికి Apple అందించే Rosetta 2ను ఒక్కసారి ఇన్‌స్టాల్ చేయండి.",
+      "stepOpen": "మీ Macలో Terminal తెరవండి.",
+      "stepRun": "ఈ కమాండ్‌ను పేస్ట్ చేసి అమలు చేయండి, ఆపై Apple అడిగినప్పుడు దాన్ని నిర్ధారించండి:",
+      "stepRetry": "ఇక్కడికి తిరిగి వచ్చి «మళ్లీ ప్రయత్నించండి» నొక్కండి. Rosetta 2ను ఒక్కసారి ఇన్‌స్టాల్ చేస్తే చాలు.",
+      "commandLabel": "Rosetta 2 ఇన్‌స్టాల్ చేయడానికి Terminal కమాండ్",
+      "copy": "కాపీ చేయండి",
+      "copied": "కాపీ అయింది",
+      "copyFailed": "కమాండ్‌ను కాపీ చేయలేకపోయాం — దాన్ని ఎంచుకుని మీరే కాపీ చేయండి.",
+      "openTerminal": "Terminal తెరవండి",
+      "tryAgain": "మళ్లీ ప్రయత్నించండి",
+      "close": "మూసివేయండి",
+      "howToInstall": "Rosetta 2ను ఇన్‌స్టాల్ చేయడం ఎలా"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "ఈ Minecraft వెర్షన్‌కు మూడ్ ఆధారిత ఇన్‌స్టాలేషన్‌లు లేవు. వేరే వెర్షన్‌ను ఎంచుకోండి.",
     "This Minecraft version needs a newer Java than the one built into the app.": "ఈ Minecraft వెర్షన్‌కు యాప్‌లో ఉన్నదానికంటే కొత్త Java కావాలి.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "ఈ Minecraft వెర్షన్ మెటాడేటా ఫార్మాట్‌కు లాంచర్ మద్దతు లేదు.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "ఈ Minecraft వెర్షన్ నేటివ్ లైబ్రరీలు Intel Macల కోసం మాత్రమే ఉన్నాయి. Apple siliconలో 1.19, ఆ తర్వాతి వెర్షన్‌లు నడుస్తాయి.",
     "This RTX Remix release is no longer available. Choose another version.": "ఈ RTX Remix విడుదల ఇక అందుబాటులో లేదు: వేరే వెర్షన్‌ను ఎంచుకోండి.",
     "This RTX Remix version isn’t available.": "ఈ RTX Remix వెర్షన్ అందుబాటులో లేదు.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "ఈ ఖాతాకు ఇంకా Minecraft: Java Edition ప్రొఫైల్ లేదు. minecraft.netలో ఒకటి సృష్టించి, మళ్లీ ప్రయత్నించండి.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "ఇది సాధారణ ఫోల్డర్ కాదు.",
     "This is not a room.": "ఇది రూమ్ కాదు.",
     "This is not a server address.": "ఇది సర్వర్ చిరునామా కాదు.",
-    "This is not a server from the catalog.": "ఇది కేటలాగ్‌లోని సర్వర్ కాదు.",
+    "This is not a server from the catalog.": "ఈ సర్వర్ కేటలాగ్‌లో లేదు.",
     "This is not a server pack from the catalog.": "ఇది కేటలాగ్‌లోని సర్వర్ మోడ్‌ప్యాక్ కాదు.",
     "This is not a sound device.": "ఇది ఆడియో పరికరం కాదు.",
     "This isn’t a step in joining a server.": "ఇది సర్వర్‌లో చేరే దశ కాదు.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "ఈ ప్రపంచ బదిలీ ఫార్మాట్‌కు మద్దతు లేదు.",
     "This file isn’t a Minecraft mod (.jar).": "ఈ ఫైల్ Minecraft మోడ్ (.jar) కాదు.",
     "Drag in just one folder, zip or .mrpack.": "ఒక ఫోల్డర్, zip లేదా .mrpack మాత్రమే లాగి వదలండి.",
-    "Too many files selected.": "చాలా ఎక్కువ ఫైళ్లను ఎంచుకున్నారు."
+    "Too many files selected.": "చాలా ఎక్కువ ఫైళ్లను ఎంచుకున్నారు.",
+    "Opening Terminal": "Terminal తెరవడం",
+    "Opening Terminal is only available on macOS.": "macOSలో మాత్రమే Terminalను తెరవవచ్చు.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Apple siliconలో ఈ Minecraft వెర్షన్‌కు Rosetta 2 అవసరం. Terminal తెరిచి, softwareupdate --install-rosetta కమాండ్‌ను అమలు చేయండి. ఆ తర్వాత మళ్లీ ప్రయత్నించండి.",
+    "Choose a name for the installation.": "ఇన్‌స్టాలేషన్‌కు పేరు పెట్టండి.",
+    "Choose an installation to update.": "అప్‌డేట్ చేయాల్సిన ఇన్‌స్టాలేషన్‌ను ఎంచుకోండి.",
+    "Nothing is waiting to be taken out.": "ఇక్కడ తీసేయడానికి ఏమీ లేదు.",
+    "Nothing is waiting to be tried again.": "ఇక్కడ మళ్లీ ప్రయత్నించడానికి ఏమీ లేదు.",
+    "Saving the pending setup": "వాయిదా వేసిన సెటప్‌ను సేవ్ చేయడం",
+    "The data folder isn’t ready yet.": "డేటా ఫోల్డర్ ఇంకా సిద్ధంగా లేదు.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "ఈ మోడ్‌ప్యాక్ ఫైళ్లను కాపీ చేయడం పూర్తికాకముందే లాంచర్ మళ్లీ ప్రారంభమైంది. దీన్ని మళ్లీ ఇంపోర్ట్ చేయండి.",
+    "The update was cancelled.": "అప్‌డేట్ రద్దయింది.",
+    "There is no pending modpack update to retry.": "మళ్లీ ప్రయత్నించడానికి పెండింగ్‌లో ఉన్న మోడ్‌ప్యాక్ అప్‌డేట్ ఏదీ లేదు.",
+    "There is nothing to update.": "అప్‌డేట్ చేయడానికి ఏమీ లేదు.",
+    "This content cannot be added.": "ఈ కంటెంట్‌ను జోడించలేం.",
+    "This installation no longer exists.": "ఈ ఇన్‌స్టాలేషన్ ఇప్పుడు లేదు.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "డౌన్‌లోడ్‌లలో చాలా ఎక్కువ పనులు వేచి ఉన్నాయి. వాటిలో కొన్ని పూర్తయ్యే వరకు వేచి ఉండండి.",
+    "Wait until the builds in Downloads are imported.": "డౌన్‌లోడ్‌లలోని మోడ్‌ప్యాక్‌ల దిగుమతి పూర్తయ్యే వరకు వేచి ఉండండి."
   }
 }

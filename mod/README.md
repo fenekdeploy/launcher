@@ -436,6 +436,13 @@ without an update of their own. The list names each jar's game versions from
 test compares them): a new build goes into both. Pinning the release into the launcher's
 `JARS` table afterwards makes it the built-in fallback.
 
+A release makes new jars only where the code changed: every other build keeps the newest
+older release's jar, same name, bytes and inner version, carried into the new release
+(`.github/gradle/carry_over.py`, amendment 2026-12-03). So a release mixes file
+names (`fenekskins-forge-1.12.2-1.0.20.jar` beside `fenekskins-fabric-26.4-rc-1-1.0.24.jar`),
+and a jar's version says when its code last changed. A build stays reproducible: no
+timestamps, build ids or paths in a jar, or every release makes it anew.
+
 Every CI build checks each Gradle plugin and library against
 `gradle/verification-metadata.xml`, so a pull request that brings a new library (a new
 test build's Mojang libraries too) fails until its sums are in. Run the Skins mod

@@ -2185,7 +2185,11 @@
         "preparing_loader": "Menjalankan pemasang Pemuat Mod",
         "finalizing": "Menyiapkan",
         "cancel_requested": "Membatalkan",
-        "awaiting_approval": "Menunggu kebenaran anda"
+        "awaiting_approval": "Menunggu kebenaran anda",
+        "preparing_pack": "Menyediakan Pek Mod",
+        "backing_up": "Menyandarkan Pemasangan",
+        "downloading_mods": "Memuat turun Pek Mod",
+        "unpacking_pack": "Mengekstrak Pek Mod"
       },
       "progressLabel": "Kemajuan muat turun",
       "bytes": "{done} daripada {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "Lesen pustaka permainan pada telefon ini",
       "gameVersions": "Versi dan kod sumber",
       "versionLine": "Versi {version}, {profile, select, debug {binaan nyahpepijat} other {binaan terbitan}}",
-      "discord": "Discord kami"
+      "discord": "Discord kami",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Anda boleh memasang, membaiki dan melancarkan permainan. Tanpa akaun Microsoft, permainan akan berjalan sebagai demo Minecraft, walaupun anda sudah log masuk dengan akaun Pelancar."
@@ -4668,8 +4673,6 @@
         "next": "Seterusnya",
         "cancel": "Batal",
         "planning": "Menyemak apa yang diperlukan…",
-        "done": "{count, plural, other {# fail sudah tersedia}}. Fail ini akan berfungsi apabila anda memulakan permainan semula.",
-        "close": "Tutup",
         "misfit": {
           "no_loader": "Pemasangan ini tiada pemuat mod.",
           "wrong_loader": "Versi ini dibuat untuk pemuat mod lain.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "Sesetengah fail akan dimuat turun daripada sumbernya dahulu. Ini mungkin mengambil masa beberapa minit.",
         "nothingToDo": "Semuanya sudah tersedia.",
         "fetching": "Katalog sedang memuat turun {count, plural, other {# fail}} daripada sumber…",
-        "downloading": "Memuat turun: {files} daripada {total} fail",
-        "starting": "Memulakan…",
-        "progress": "Kemajuan muat turun",
-        "stop": "Henti",
         "install": "Pasang",
         "turnOn": "Turut akan diaktifkan: {names}",
         "held": "{title}: katalog sedang menyemak fail ini untuk mengesan perisian hasad, jadi fail ini belum boleh dipasang.",
@@ -4736,10 +4735,6 @@
         "title": "Tambah peta {title} ke {name}",
         "becomes": "Peta ini akan ditambah sebagai dunia baharu, “{world}” ({size}). Dunia anda yang sedia ada tidak akan berubah.",
         "fetchingHint": "Katalog perlu memuat turun peta daripada sumbernya dahulu. Ini mungkin mengambil masa beberapa minit.",
-        "fetching": "Katalog sedang memuat turun peta daripada sumbernya…",
-        "downloading": "Memuat turun peta…",
-        "unpacking": "Menambah dunia…",
-        "done": "Peta ini kini menjadi dunia “{world}”. Anda boleh menemuinya dalam Pemain Tunggal.",
         "install": "Tambah peta"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{on} daripada {total}",
           "done": "Selesai"
         },
-        "pinnedKept": "{count, plural, other {# fail yang dipinkan tidak diubah}}."
+        "pinnedKept": "{count, plural, other {# fail yang dipinkan tidak diubah}}.",
+        "queueInBackground": "Pasang di latar belakang"
       },
       "requests": {
         "hint": "Apa yang anda minta untuk ditambah ke katalog dan status setiap permintaan.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "Benarkan daripada sumber ini",
         "allowBody": "Android hanya meminta kebenaran ini sekali. Hidupkan suis, kemudian kembali ke sini. Kemas kini akan diteruskan secara automatik.",
         "openSettings": "Buka tetapan"
-      }
+      },
+      "installingNow": "Memasang kemas kini…",
+      "readyBarTitle": "Pelancar {version} sedia dipasang",
+      "readyBarMandatory": "Kemas kini wajib {version}",
+      "readyBarDetails": "Butiran",
+      "readyBarLater": "Kemudian",
+      "misplacedNotice": "Pindahkan Pelancar ke Applications supaya ia boleh dikemas kini secara automatik.",
+      "moveToApplications": "Pindah ke Applications",
+      "noticeApt": "Salinan ini dipasang daripada pakej .deb dengan repositori APT kami. Kemas kini melalui terminal:",
+      "noticeDnf": "Salinan ini dipasang daripada pakej .rpm dengan repositori DNF kami. Kemas kini melalui terminal:",
+      "noticeFlatpak": "Salinan ini diuruskan oleh Flatpak. Kemas kini melalui gedung aplikasi anda atau terminal:",
+      "noticeExternal": "Salinan ini diuruskan oleh pengurus pakej sistem anda. Kemas kini Pelancar ke versi {version} melalui pengurus pakej tersebut.",
+      "commandLabel": "Perintah terminal untuk mengemas kini Pelancar",
+      "copy": "Salin",
+      "copied": "Disalin",
+      "downloadManually": "Muat turun pakej secara manual"
     },
     "downloads": {
       "title": "Muat Turun",
@@ -7090,7 +7101,7 @@
       "addToQueue": "Tambah ke giliran",
       "waitingForNetwork": "Menunggu sambungan internet",
       "close": "Tutup",
-      "state": "{kind, select, repair {Pembaikan} other {Pemasangan}}: {phase, select, resolving {membaca maklumat versi} checking_files {menyemak fail} downloading {memuat turun} extracting_runtime {menyediakan Java} preparing_loader {menjalankan pemasang pemuat mod} finalizing {menyelesaikan proses} cancel_requested {membatalkan} awaiting_approval {menunggu kebenaran anda} other {sedang diproses}}",
+      "state": "{kind, select, repair {Pembaikan} other {Pemasangan}}: {phase, select, resolving {membaca maklumat versi} preparing_pack {menyediakan pek mod} backing_up {membuat sandaran pemasangan} downloading_mods {memuat turun pek mod} unpacking_pack {mengekstrak pek mod} checking_files {menyemak fail} downloading {memuat turun} extracting_runtime {menyediakan Java} preparing_loader {menjalankan pemasang pemuat mod} finalizing {menyelesaikan proses} cancel_requested {membatalkan} awaiting_approval {menunggu kebenaran anda} other {sedang diproses}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} daripada {total}, {rate}/s.",
       "transferNoSpeed": "{done} daripada {total}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "Sambungan bermeter: {used} dimuat turun bulan ini.",
       "quiet": "Lebih perlahan semasa bermain",
       "faster": "Lebih laju",
-      "fasterTitle": "Muat turun pada kelajuan penuh sehingga muat turun semasa selesai"
+      "fasterTitle": "Muat turun pada kelajuan penuh sehingga muat turun semasa selesai",
+      "preparingPack": "Penyediaan di katalog",
+      "preparingPackCount": "Penyediaan di katalog: {kept} daripada {total}",
+      "retryWithoutCopy": "Cuba lagi tanpa salinan",
+      "content": {
+        "what": "{kind, select, mods {Menambah “{title}”} world {Menambah peta “{title}”} update_all {Mengemas kini {total, plural, other {# fail}}} mood_add {Menambah kumpulan mod “{title}”} fav_install {Memasang {total, plural, other {# projek}} daripada kegemaran} other {Mengemas kini mod suasana}}",
+        "phase": "{phase, select, fetching {Katalog sedang mendapatkan fail} downloading {Memuat turun} unpacking {Mengekstrak} other {Memulakan}}",
+        "steps": "{done, number} daripada {total, number} selesai",
+        "stepsFailed": "{done, number} daripada {total, number} selesai, {failed, number} gagal dikemas kini",
+        "done": "{kind, select, mods {“{title}” telah ditambah.} world {Peta telah ditambah sebagai dunia “{world}”.} update_all {{updated, number} daripada {total, number} telah dikemas kini.} mood_add {Kumpulan mod “{title}” telah ditambah.} other {Mod suasana sudah dikemas kini.}}",
+        "favSkipped": "{count, plural, other {# projek tidak dapat dipasang.}}",
+        "removeNamed": "Alih keluar “{name}” daripada Muat Turun",
+        "waiting": "{what}. Akan bermula selepas operasi semasa selesai."
+      }
     },
     "friends": {
       "open": "Rakan dan sembang",
@@ -7477,6 +7501,19 @@
         "save": "Simpan",
         "delete": "Padam",
         "confirmDelete": "Padam mesej ini untuk semua orang?"
+      },
+      "presence": {
+        "statusMenu": "Status",
+        "online": "Dalam talian",
+        "onlineHint": "Rakan boleh lihat apabila anda dalam talian",
+        "dnd": "Jangan ganggu",
+        "dndHint": "Senyapkan bunyi, pemberitahuan dan deringan panggilan",
+        "invisible": "Halimunan",
+        "invisibleHint": "Anda kelihatan di luar talian kepada rakan",
+        "onServer": "Di pelayan {server}",
+        "shareServer": "Tunjukkan pelayan tempat saya bermain kepada rakan",
+        "shareServerHint": "Rakan boleh menyertai pelayan awam tempat anda bermain dengan satu klik.",
+        "joinServer": "Sertai {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "Disambungkan dengan rakan",
         "channelName": "Di latar belakang",
         "worldClosedIdle": "Dunia “{name}” ditutup kerana tiada sesiapa di dalamnya selama 30 minit. Dunia telah disimpan.",
-        "whyAwake": "Rakan sedang bermain dalam Dunia yang dihoskan pada komputer ini"
+        "whyAwake": "Rakan sedang bermain dalam Dunia yang dihoskan pada komputer ini",
+        "updateReady": "Mula semula untuk mengemas kini ke {version}",
+        "updateAvailable": "Kemas kini {version} tersedia"
       },
       "friends": {
         "calling": "sedang menghubungi anda",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Jangan tunjuk lagi"
+    },
+    "rosetta": {
+      "title": "Pasang Rosetta 2 untuk main versi ini",
+      "lead": "Versi lama Minecraft pada Mac menggunakan pustaka Intel. Pasang Rosetta 2 daripada Apple sekali sahaja supaya versi ini boleh dijalankan pada Apple silicon.",
+      "leadVersion": "Minecraft {version} pada Mac menggunakan pustaka Intel. Pasang Rosetta 2 daripada Apple sekali sahaja supaya versi ini boleh dijalankan pada Apple silicon.",
+      "stepOpen": "Buka Terminal pada Mac anda.",
+      "stepRun": "Tampal dan jalankan perintah ini, kemudian sahkan pemasangan apabila diminta oleh Apple:",
+      "stepRetry": "Kembali ke sini dan tekan Cuba lagi. Rosetta 2 hanya perlu dipasang sekali sahaja.",
+      "commandLabel": "Perintah Terminal untuk memasang Rosetta 2",
+      "copy": "Salin",
+      "copied": "Disalin",
+      "copyFailed": "Perintah tidak dapat disalin — pilih dan salin secara manual.",
+      "openTerminal": "Buka Terminal",
+      "tryAgain": "Cuba lagi",
+      "close": "Tutup",
+      "howToInstall": "Cara memasang Rosetta 2"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Tiada pemasangan mengikut suasana untuk versi Minecraft ini. Pilih versi lain.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Versi Minecraft ini memerlukan Java yang lebih baharu daripada yang terbina dalam aplikasi.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Metadata versi Minecraft ini menggunakan format yang tidak disokong oleh pelancar.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Pustaka natif versi Minecraft ini hanya tersedia untuk Mac Intel. Versi 1.19 dan lebih baharu boleh dijalankan pada Apple silicon.",
     "This RTX Remix release is no longer available. Choose another version.": "Terbitan RTX Remix ini tidak lagi ditawarkan: pilih versi lain.",
     "This RTX Remix version isn’t available.": "Versi RTX Remix ini tidak ditawarkan.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Akaun ini belum mempunyai profil Minecraft: Java Edition. Ciptanya di minecraft.net, kemudian cuba lagi.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "Ini bukan folder biasa.",
     "This is not a room.": "Ini bukan bilik.",
     "This is not a server address.": "Ini bukan alamat pelayan.",
-    "This is not a server from the catalog.": "Ini bukan pelayan daripada katalog.",
+    "This is not a server from the catalog.": "Pelayan ini tiada dalam katalog pelayan.",
     "This is not a server pack from the catalog.": "Ini bukan pek pelayan daripada katalog.",
     "This is not a sound device.": "Ini bukan peranti audio.",
     "This isn’t a step in joining a server.": "Ini bukan langkah untuk menyertai pelayan.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "Pemindahan dunia ini menggunakan format yang tidak disokong.",
     "This file isn’t a Minecraft mod (.jar).": "Fail ini bukan mod Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Seret satu folder, fail zip atau fail .mrpack sahaja.",
-    "Too many files selected.": "Terlalu banyak fail dipilih."
+    "Too many files selected.": "Terlalu banyak fail dipilih.",
+    "Opening Terminal": "Membuka Terminal",
+    "Opening Terminal is only available on macOS.": "Terminal hanya boleh dibuka pada macOS.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Versi Minecraft ini memerlukan Rosetta 2 pada Apple silicon. Buka Terminal dan jalankan: softwareupdate --install-rosetta, kemudian cuba lagi.",
+    "Choose a name for the installation.": "Masukkan nama pemasangan.",
+    "Choose an installation to update.": "Pilih pemasangan untuk dikemas kini.",
+    "Nothing is waiting to be taken out.": "Tiada apa-apa untuk dikeluarkan.",
+    "Nothing is waiting to be tried again.": "Tiada apa-apa untuk dicuba semula.",
+    "Saving the pending setup": "Menyimpan pemasangan yang ditangguhkan",
+    "The data folder isn’t ready yet.": "Folder data belum sedia.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Pelancar dimulakan semula sebelum fail pek mod ini sempat disalin. Import sekali lagi.",
+    "The update was cancelled.": "Kemas kini dibatalkan.",
+    "There is no pending modpack update to retry.": "Tiada kemas kini pek mod tertangguh untuk dicuba semula.",
+    "There is nothing to update.": "Tiada apa-apa untuk dikemas kini.",
+    "This content cannot be added.": "Kandungan ini tidak boleh ditambah.",
+    "This installation no longer exists.": "Pemasangan ini sudah tiada.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "Terlalu banyak muat turun menunggu dalam Muat Turun. Tunggu sehingga sebahagiannya selesai.",
+    "Wait until the builds in Downloads are imported.": "Tunggu sehingga pek mod dalam Muat Turun selesai diimport."
   }
 }

@@ -2240,6 +2240,113 @@ pub fn build(m: &Model, measure: &dyn Measure) -> Vec<Item> {
     o.items
 }
 
+/// Compact Workbench card shown on Windows while NSIS installs an update silently.
+pub const UPDATING_WIDTH: f32 = 400.0;
+pub const UPDATING_HEIGHT: f32 = 160.0;
+
+/// Pure layout for `--updating`: Fenek logo, localized title, target version, and the
+/// launcher's animated block progress bar.
+pub fn updating_items(theme: &Theme, lang: Lang, version: &str, phase: f32) -> Vec<Item> {
+    let w = lang.words();
+    let pad = 24.0;
+    let card = Rect::new(12.0, 12.0, UPDATING_WIDTH - 24.0, UPDATING_HEIGHT - 24.0);
+    let inner_x = card.x + pad;
+    let inner_w = card.w - 2.0 * pad;
+    let logo_size = 40.0;
+    let text_x = inner_x + logo_size + 14.0;
+    let text_w = (inner_x + inner_w - text_x).max(120.0);
+    let title_font = Font::new(17.0, Weight::Bold);
+    let sub_font = Font::new(13.0, Weight::Regular);
+    let top = card.y + 24.0;
+    let bar_y = card.bottom() - 28.0;
+
+    let mut items = vec![
+        Item {
+            rect: Rect::new(0.0, 0.0, UPDATING_WIDTH, UPDATING_HEIGHT),
+            kind: Kind::Box {
+                fill: Some(theme.bg),
+                stroke: None,
+                radius: 0.0,
+            },
+            action: None,
+            radius: 0.0,
+            clip: None,
+        },
+        Item {
+            rect: card,
+            kind: Kind::Box {
+                fill: Some(theme.surface),
+                stroke: Some(theme.border),
+                radius: 12.0,
+            },
+            action: None,
+            radius: 0.0,
+            clip: None,
+        },
+        Item {
+            rect: Rect::new(inner_x, top + 2.0, logo_size, logo_size),
+            kind: Kind::Logo,
+            action: None,
+            radius: 0.0,
+            clip: None,
+        },
+        Item {
+            rect: Rect::new(text_x, top, text_w, title_font.line()),
+            kind: Kind::Text {
+                spans: vec![Span::plain(w.working_update)],
+                font: title_font,
+                color: theme.text,
+                link: theme.accent_text,
+                align: Align::Start,
+                wrap: false,
+                own: None,
+            },
+            action: None,
+            radius: 0.0,
+            clip: None,
+        },
+        Item {
+            rect: Rect::new(
+                text_x,
+                top + title_font.line() + 2.0,
+                text_w,
+                sub_font.line(),
+            ),
+            kind: Kind::Text {
+                spans: vec![Span::plain(format!("{version} · {}", w.opening_lead))],
+                font: sub_font,
+                color: theme.muted,
+                link: theme.accent_text,
+                align: Align::Start,
+                wrap: false,
+                own: None,
+            },
+            action: None,
+            radius: 0.0,
+            clip: None,
+        },
+        Item {
+            rect: Rect::new(inner_x, bar_y, inner_w, super::BAR_HEIGHT),
+            kind: Kind::Progress {
+                value: None,
+                track: theme.border_soft,
+                fill: theme.accent,
+                phase,
+            },
+            action: None,
+            radius: 0.0,
+            clip: None,
+        },
+    ];
+    if lang.rtl() {
+        for item in &mut items {
+            item.rect = item.rect.mirrored(UPDATING_WIDTH);
+            item.clip = item.clip.map(|c| c.mirrored(UPDATING_WIDTH));
+        }
+    }
+    items
+}
+
 #[cfg(test)]
 pub mod tests {
     use super::*;
@@ -3060,5 +3167,27 @@ pub mod tests {
         assert_eq!(m.data.problem, Some(Problem::Path(PathProblem::Network)));
         m.show_problem(PlanError::ProgramNotEmpty);
         assert_eq!(m.program.problem, Some(Problem::NotEmpty));
+    }
+
+    #[test]
+    fn updating_card_fits_bounds_and_mirrors_rtl() {
+        let en = updating_items(theme::theme(false), Lang::En, "1.0.6", 0.35);
+        let ru = updating_items(theme::theme(true), Lang::Ru, "1.0.6", 0.35);
+        let ar = updating_items(theme::theme(false), Lang::Ar, "1.0.6", 0.35);
+        for items in [&en, &ru, &ar] {
+            assert!(items.iter().any(|i| i.kind == Kind::Logo));
+            assert!(
+                items
+                    .iter()
+                    .any(|i| matches!(i.kind, Kind::Progress { value: None, .. }))
+            );
+            for item in items {
+                assert!(item.rect.x >= 0.0 && item.rect.right() <= UPDATING_WIDTH + 0.01);
+                assert!(item.rect.y >= 0.0 && item.rect.bottom() <= UPDATING_HEIGHT + 0.01);
+            }
+        }
+        let logo_x = |items: &[Item]| items.iter().find(|i| i.kind == Kind::Logo).unwrap().rect.x;
+        assert!(logo_x(&en) < UPDATING_WIDTH / 2.0);
+        assert!(logo_x(&ar) > UPDATING_WIDTH / 2.0);
     }
 }

@@ -32,6 +32,7 @@
 
 /* Concept A: a notice block in the rail, above who plays. */
 .badge {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: var(--space-2);
@@ -63,6 +64,10 @@
   color: var(--color-mint);
 }
 
+.badgeDot {
+  display: none;
+}
+
 /* The icon-only rail of a narrow window (App.module.css). */
 @media (min-width: 601px) and (max-width: 1040px) {
   .badge {
@@ -78,6 +83,23 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+  .badgeDot {
+    display: block;
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 50%;
+    background: var(--color-mint);
+    box-shadow: 0 0 0 2px var(--color-rail-active);
+  }
+
+  :global([dir='rtl']) .badgeDot {
+    right: auto;
+    left: 0.25rem;
   }
 }
 
@@ -121,4 +143,92 @@
 .wide {
   flex: 1 1 auto;
   inline-size: 100%;
+}
+
+/* Linux package-managed update command (.deb / .rpm / Flatpak). */
+.commandBox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+}
+
+.commandCode {
+  flex: 1 1 0%;
+  min-inline-size: 0;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  line-height: 1.45;
+  color: var(--color-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* Desktop Workbench banner when an update is ready to install or mandatory. */
+.readyBar {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0.625rem var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 26%, var(--color-border));
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.readyBarMandatory {
+  border-color: color-mix(in srgb, var(--color-warning-text) 28%, var(--color-border));
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.readyBarRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.readyBarLead {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-inline-size: 0;
+  flex: 1 1 18rem;
+}
+
+.readyBarIcon {
+  flex: none;
+}
+
+.readyBarText {
+  display: grid;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.readyBarTitle {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.readyBarSub {
+  font-size: var(--font-size-xs);
+  line-height: 1.35;
+  opacity: 0.88;
+}
+
+.readyBarActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
 }

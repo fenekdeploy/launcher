@@ -25,9 +25,29 @@ pub const READY_MARKERS: &[&str] = &[
     "Starting up SoundSystem",
 ];
 
+/// Earlier log lines emitted right as the game creates its graphical window,
+/// before texture/sound loading finishes: LWJGL 3 backend init (1.14+), LWJGL 2
+/// display init (1.7–1.13), and Forge/NeoForge early loading screen (1.19.3+).
+/// Used to hide or close the launcher window promptly without waiting for full
+/// resource loading; `shows_game_window` keeps its stricter readiness meaning
+/// for stop-with-save and bisect.
+const WINDOW_OPEN_MARKERS: &[&str] = &[
+    "Backend library: LWJGL version",
+    "LWJGL Version:",
+    "ImmediateWindowHandler",
+    "EarlyDisplay",
+    "earlydisplay/",
+];
+
 /// Whether a run's log shows that the game window is up.
 pub fn shows_game_window(text: &str) -> bool {
     READY_MARKERS.iter().any(|m| text.contains(m))
+}
+
+/// Whether a run's log shows that the game window has opened (either an early
+/// graphical window marker or any [`READY_MARKERS`] line).
+pub fn opens_game_window(text: &str) -> bool {
+    shows_game_window(text) || WINDOW_OPEN_MARKERS.iter().any(|m| text.contains(m))
 }
 
 pub const MAX_FILE_BYTES: u64 = 10 * 1024 * 1024;
@@ -178,6 +198,41 @@ mod tests {
             "[INFO] [FabricLoader/GameProvider]: Loading Minecraft b1.7.3 with Fabric Loader 0.20.1"
         ));
         assert!(shows_game_window("Starting up SoundSystem..."));
+    }
+
+    #[test]
+    fn opens_game_window_matches_early_window_markers_without_pre_window_lines() {
+        // Printed before any graphical window exists.
+        assert!(!opens_game_window(
+            "[Render thread/INFO]: Setting user: Steve"
+        ));
+        assert!(!opens_game_window(
+            "[main/INFO]: Loading Minecraft 1.21.1 with Fabric Loader 0.16.5"
+        ));
+        // Modern LWJGL 3 (1.14+), legacy LWJGL 2 (1.7-1.13), Forge/NeoForge early display,
+        // and all READY_MARKERS lines.
+        assert!(opens_game_window(
+            "[Render thread/INFO]: Backend library: LWJGL version 3.3.3+5"
+        ));
+        assert!(opens_game_window(
+            "[Client thread/INFO]: LWJGL Version: 2.9.4"
+        ));
+        assert!(opens_game_window(
+            "[main/INFO] [earlydisplay/]: GL info: NVIDIA GeForce RTX"
+        ));
+        assert!(opens_game_window(
+            "[main/INFO] [net.minecraftforge.fml.earlydisplay.EarlyDisplay/]: Window ready"
+        ));
+        assert!(opens_game_window(
+            "[main/INFO]: ImmediateWindowHandler initialized"
+        ));
+        assert!(opens_game_window(
+            "[Render thread/INFO]: Created: 1024x512x4 minecraft:textures/atlas/blocks.png-atlas"
+        ));
+        // Stricter `shows_game_window` stays unchanged for early LWJGL lines.
+        assert!(!shows_game_window(
+            "[Render thread/INFO]: Backend library: LWJGL version 3.3.3+5"
+        ));
     }
 
     #[test]

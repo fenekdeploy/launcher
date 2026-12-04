@@ -2185,7 +2185,11 @@
         "preparing_loader": "Po instalohet ngarkuesi i modeve",
         "finalizing": "Po përfundon",
         "cancel_requested": "Po anulohet",
-        "awaiting_approval": "Në pritje të miratimit tënd"
+        "awaiting_approval": "Në pritje të miratimit tënd",
+        "preparing_pack": "Po përgatitet paketa e modeve",
+        "backing_up": "Po krijohet kopja rezervë e instalimit",
+        "downloading_mods": "Po shkarkohet paketa e modeve",
+        "unpacking_pack": "Po shpaketohet paketa e modeve"
       },
       "progressLabel": "Ecuria e shkarkimit",
       "bytes": "{done} nga {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "Licencat e bibliotekave të lojës në këtë telefon",
       "gameVersions": "Versionet dhe burimet",
       "versionLine": "Versioni {version}, {profile, select, debug {variant për korrigjimin e gabimeve} other {variant për publikim}}",
-      "discord": "Discord-i ynë"
+      "discord": "Discord-i ynë",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Mund ta instalosh, riparosh dhe nisësh lojën. Pa një llogari Microsoft, loja nis si version demo i Minecraft, edhe nëse ke hyrë me një llogari të Launcher-it."
@@ -4668,8 +4673,6 @@
         "next": "Vazhdo",
         "cancel": "Anulo",
         "planning": "Po kontrollohet çfarë nevojitet…",
-        "done": "{count, plural, one {# skedar është në vend. Do të funksionojë} other {# skedarë janë në vend. Do të funksionojnë}} herën tjetër që të hapësh lojën.",
-        "close": "Mbyll",
         "misfit": {
           "no_loader": "Ky instalim nuk ka ngarkues modesh.",
           "wrong_loader": "Ky version është krijuar për një ngarkues tjetër modesh.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "Disa skedarë do të shkarkohen fillimisht nga burimi i tyre. Kjo mund të zgjasë disa minuta.",
         "nothingToDo": "Gjithçka është tashmë në vend.",
         "fetching": "Katalogu po shkarkon {count, plural, one {# skedar} other {# skedarë}} nga burimi…",
-        "downloading": "Shkarkuar: {files} nga {total} skedarë",
-        "starting": "Po fillon…",
-        "progress": "Ecuria e shkarkimit",
-        "stop": "Ndalo",
         "install": "Instalo",
         "turnOn": "Bashkë me të do të aktivizohen: {names}",
         "held": "{title}: katalogu po e kontrollon këtë skedar për kod keqdashës, ndaj ende nuk mund të instalohet.",
@@ -4736,10 +4735,6 @@
         "title": "Shto hartën {title} te {name}",
         "becomes": "Do të shtohet si një botë e re, “{world}” ({size}). Botët e tua do të mbeten siç janë.",
         "fetchingHint": "Katalogu do ta shkarkojë fillimisht hartën nga burimi i saj. Kjo mund të zgjasë disa minuta.",
-        "fetching": "Katalogu po shkarkon hartën nga burimi i saj…",
-        "downloading": "Po shkarkohet harta…",
-        "unpacking": "Po shtohet bota…",
-        "done": "Harta tani është bota “{world}”. Do ta gjesh te “Një lojtar”.",
         "install": "Shto hartë"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{on} nga {total}",
           "done": "U krye"
         },
-        "pinnedKept": "{count, plural, one {# skedar i fiksuar nuk u ndryshua.} other {# skedarë të fiksuar nuk u ndryshuan.}}"
+        "pinnedKept": "{count, plural, one {# skedar i fiksuar nuk u ndryshua.} other {# skedarë të fiksuar nuk u ndryshuan.}}",
+        "queueInBackground": "Instalo në sfond"
       },
       "requests": {
         "hint": "Çfarë ke kërkuar të shtohet në katalog dhe deri ku ka arritur çdo kërkesë.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "Lejo nga ky burim",
         "allowBody": "Android e kërkon këtë vetëm një herë. Aktivizoni çelësin dhe kthehuni pas. Përditësimi do të vazhdojë vetë.",
         "openSettings": "Hap cilësimet"
-      }
+      },
+      "installingNow": "Po instalohet përditësimi…",
+      "readyBarTitle": "Launcher {version} është gati",
+      "readyBarMandatory": "Përditësim i detyrueshëm {version}",
+      "readyBarDetails": "Hollësi",
+      "readyBarLater": "Më vonë",
+      "misplacedNotice": "Zhvendoseni Launcher-in te dosja “Applications” që të përditësohet vetë.",
+      "moveToApplications": "Zhvendos te Applications",
+      "noticeApt": "Kjo kopje është instaluar nga një paketë .deb me depon tonë APT. Përditësojeni në terminal:",
+      "noticeDnf": "Kjo kopje është instaluar nga një paketë .rpm me depon tonë DNF. Përditësojeni në terminal:",
+      "noticeFlatpak": "Kjo kopje është instaluar përmes Flatpak. Përditësojeni në qendrën e aplikacioneve ose në terminal:",
+      "noticeExternal": "Kjo kopje përditësohet nga menaxhuesi i paketave të sistemit. Përditësojeni aty në versionin {version}.",
+      "commandLabel": "Komanda në terminal për të përditësuar Launcher-in",
+      "copy": "Kopjo",
+      "copied": "U kopjua",
+      "downloadManually": "Shkarko paketën manualisht"
     },
     "downloads": {
       "title": "Shkarkime",
@@ -7090,7 +7101,7 @@
       "addToQueue": "Shto në radhë",
       "waitingForNetwork": "Në pritje të lidhjes me internetin",
       "close": "Mbyll",
-      "state": "{kind, select, repair {Riparim} other {Instalim}}: {phase, select, resolving {po lexohen të dhënat e versionit} checking_files {po kontrollohen skedarët} downloading {po shkarkohet} extracting_runtime {po përgatitet Java} preparing_loader {po ekzekutohet instaluesi i ngarkuesit të modeve} finalizing {po përfundon} cancel_requested {po anulohet} awaiting_approval {në pritje të lejes sate} other {në proces}}",
+      "state": "{kind, select, repair {Riparim} other {Instalim}}: {phase, select, resolving {po lexohen të dhënat e versionit} preparing_pack {po përgatitet paketa e modeve} backing_up {po krijohet kopja rezervë e instalimit} downloading_mods {po shkarkohet paketa e modeve} unpacking_pack {po shpaketohet paketa e modeve} checking_files {po kontrollohen skedarët} downloading {po shkarkohet} extracting_runtime {po përgatitet Java} preparing_loader {po ekzekutohet instaluesi i ngarkuesit të modeve} finalizing {po përfundon} cancel_requested {po anulohet} awaiting_approval {në pritje të lejes sate} other {në proces}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} nga {total}, {rate}/s.",
       "transferNoSpeed": "{done} nga {total}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "Lidhje me trafik të kufizuar: u shkarkuan {used} këtë muaj.",
       "quiet": "Më ngadalë gjatë lojës",
       "faster": "Më shpejt",
-      "fasterTitle": "Shkarko me shpejtësi të plotë derisa të përfundojnë shkarkimet aktuale"
+      "fasterTitle": "Shkarko me shpejtësi të plotë derisa të përfundojnë shkarkimet aktuale",
+      "preparingPack": "Përgatitje në katalog",
+      "preparingPackCount": "Përgatitje në katalog: {kept} nga {total}",
+      "retryWithoutCopy": "Provo sërish pa kopje",
+      "content": {
+        "what": "{kind, select, mods {Po shtohet “{title}”} world {Po shtohet harta “{title}”} update_all {Po përditësohen {total, plural, one {# skedar} other {# skedarë}}} mood_add {Po shtohet grupi “{title}”} fav_install {Po instalohen {total, plural, one {# projekt} other {# projekte}} nga të preferuarat} other {Po përditësohen modet e atmosferës}}",
+        "phase": "{phase, select, fetching {Katalogu po merr skedarët} downloading {Po shkarkohet} unpacking {Po shpaketohet} other {Po nis}}",
+        "steps": "Përfunduar: {done, number} nga {total, number}",
+        "stepsFailed": "Përfunduar: {done, number} nga {total, number}, nuk u përditësuan: {failed, number}",
+        "done": "{kind, select, mods {U shtua “{title}”.} world {Harta u shtua si bota “{world}”.} update_all {U përditësuan {updated, number} nga {total, number}.} mood_add {U shtua grupi “{title}”.} other {Modet e atmosferës janë të përditësuara.}}",
+        "favSkipped": "{count, plural, one {# projekt nuk u instalua.} other {# projekte nuk u instaluan.}}",
+        "removeNamed": "Hiq “{name}” nga Shkarkimet",
+        "waiting": "{what}. Do të nisë kur të përfundojë veprimi aktual."
+      }
     },
     "friends": {
       "open": "Miq dhe biseda",
@@ -7477,6 +7501,19 @@
         "save": "Ruaj",
         "delete": "Fshi",
         "confirmDelete": "Ta fshish këtë mesazh për të gjithë?"
+      },
+      "presence": {
+        "statusMenu": "Statusi",
+        "online": "Në linjë",
+        "onlineHint": "Miqtë shohin kur jeni në linjë",
+        "dnd": "Mos shqetësoni",
+        "dndHint": "Pa tinguj, njoftime dhe zile thirrjesh",
+        "invisible": "I padukshëm",
+        "invisibleHint": "Miqve do t’u shfaqeni jashtë linje",
+        "onServer": "Në serverin {server}",
+        "shareServer": "T’u tregoj miqve serverin ku luaj",
+        "shareServerHint": "Miqtë mund të hyjnë në serverin tuaj publik me një klikim.",
+        "joinServer": "Hyni në {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "Në lidhje me miqtë",
         "channelName": "Në sfond",
         "worldClosedIdle": "Bota «{name}» u mbyll: nuk kishte njeri në të për 30 minuta. Bota u ruajt.",
-        "whyAwake": "Miqtë po luajnë në një botë të hapur në këtë kompjuter"
+        "whyAwake": "Miqtë po luajnë në një botë të hapur në këtë kompjuter",
+        "updateReady": "Rinis për të përditësuar në {version}",
+        "updateAvailable": "Përditësimi {version} është i disponueshëm"
       },
       "friends": {
         "calling": "po ju telefonon",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Mos e shfaq më"
+    },
+    "rosetta": {
+      "title": "Instaloni Rosetta 2 për të luajtur",
+      "lead": "Versionet e vjetra të Minecraft në Mac përdorin biblioteka për Intel. Instaloni Rosetta 2 nga Apple vetëm një herë që këto versione të mund të hapen në Apple silicon.",
+      "leadVersion": "Minecraft {version} në Mac përdor biblioteka për Intel. Instaloni Rosetta 2 nga Apple vetëm një herë që ky version të mund të hapet në Apple silicon.",
+      "stepOpen": "Hapni Terminal në Mac-un tuaj.",
+      "stepRun": "Ngjitni dhe ekzekutoni këtë komandë, pastaj konfirmoni instalimin:",
+      "stepRetry": "Kthehuni këtu dhe shtypni «Provoni sërish». Rosetta 2 duhet instaluar vetëm një herë.",
+      "commandLabel": "Komanda për instalimin e Rosetta 2 në Terminal",
+      "copy": "Kopjoni",
+      "copied": "U kopjua",
+      "copyFailed": "Komanda nuk u kopjua — përzgjidheni dhe kopjojeni manualisht.",
+      "openTerminal": "Hapni Terminal",
+      "tryAgain": "Provoni sërish",
+      "close": "Mbyllni",
+      "howToInstall": "Si të instaloni Rosetta 2"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Për këtë version të Minecraft nuk ka instalime sipas humorit. Zgjidh një tjetër.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Ky version i Minecraft kërkon një version të Java më të ri se ai i përfshirë në aplikacion.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Të dhënat përshkruese të këtij versioni të Minecraft përdorin një format që Launcher-i nuk e mbështet.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Bibliotekat vendase të këtij versioni të Minecraft ekzistojnë vetëm për Mac me Intel. Në Apple silicon punojnë versionet nga 1.19 e tutje.",
     "This RTX Remix release is no longer available. Choose another version.": "Ky version zyrtar i RTX Remix nuk ofrohet më: zgjidh një version tjetër.",
     "This RTX Remix version isn’t available.": "Ky version i RTX Remix nuk ofrohet.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Kjo llogari ende nuk ka profil Minecraft: Java Edition. Krijoje në minecraft.net, pastaj provo përsëri.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "Kjo nuk është dosje e zakonshme.",
     "This is not a room.": "Kjo nuk është dhomë.",
     "This is not a server address.": "Kjo nuk është adresë serveri.",
-    "This is not a server from the catalog.": "Ky nuk është server nga katalogu.",
+    "This is not a server from the catalog.": "Ky server nuk është në katalogun e serverëve.",
     "This is not a server pack from the catalog.": "Kjo nuk është paketë serveri nga katalogu.",
     "This is not a sound device.": "Kjo nuk është pajisje zanore.",
     "This isn’t a step in joining a server.": "Ky nuk është hap për t'u bashkuar me një server.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "Ky transferim i botës përdor një format të pambështetur.",
     "This file isn’t a Minecraft mod (.jar).": "Ky skedar nuk është mod Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Tërhiqni vetëm një dosje, një skedar zip ose një skedar .mrpack.",
-    "Too many files selected.": "Janë zgjedhur tepër skedarë."
+    "Too many files selected.": "Janë zgjedhur tepër skedarë.",
+    "Opening Terminal": "Po hapet Terminal",
+    "Opening Terminal is only available on macOS.": "Terminal mund të hapet vetëm në macOS.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Ky version i Minecraft kërkon Rosetta 2 në pajisjet me Apple Silicon. Hapni Terminalin dhe ekzekutoni komandën: softwareupdate --install-rosetta, pastaj provoni përsëri.",
+    "Choose a name for the installation.": "Shkruaj një emër për instalimin.",
+    "Choose an installation to update.": "Zgjidh një instalim për ta përditësuar.",
+    "Nothing is waiting to be taken out.": "Këtu nuk ka asgjë për të hequr.",
+    "Nothing is waiting to be tried again.": "Këtu nuk ka asgjë për të provuar sërish.",
+    "Saving the pending setup": "Ruajtja e instalimit të shtyrë",
+    "The data folder isn’t ready yet.": "Dosja e të dhënave nuk është ende gati.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Launcher-i u rinis para se të kopjoheshin skedarët e kësaj pakete modesh. Importojeni përsëri.",
+    "The update was cancelled.": "Përditësimi u anulua.",
+    "There is no pending modpack update to retry.": "Nuk ka përditësim të shtyrë të paketës së modeve për ta provuar përsëri.",
+    "There is nothing to update.": "Nuk ka asgjë për të përditësuar.",
+    "This content cannot be added.": "Kjo përmbajtje nuk mund të shtohet.",
+    "This installation no longer exists.": "Ky instalim nuk ekziston më.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "Ka shumë shkarkime në pritje. Prisni derisa të përfundojë një pjesë e tyre.",
+    "Wait until the builds in Downloads are imported.": "Prisni derisa të importohen paketat e modeve nga «Shkarkimet»."
   }
 }

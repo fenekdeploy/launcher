@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Confirm } from '../../components/Confirm';
 import { Fact, Facts } from '../../components/Facts';
+import { LogLines } from '../../components/LogLines';
 import { Notice } from '../../components/Notice';
 import { Panel } from '../../components/Panel';
 import { StateDot, type DotTone } from '../../components/StateDot';
@@ -13,6 +14,7 @@ import { ReportDialog } from '../reports/ReportDialog';
 import { crashTitle } from './crashText';
 import styles from './RunStatus.module.css';
 import { ErrorHelp } from './ErrorHelp';
+import { isRosettaRequired, openRosettaGuide } from './rosettaStore';
 
 const t = strings.runs;
 
@@ -177,7 +179,6 @@ export function RunStatus({
   if (last === null) return null;
   // A run that failed in preflight never had a process.
   const notStarted = last.state === 'failed' && last.durationMs === null;
-  const lines = last.outputTail.join('\n');
   return (
     <Panel title={t.lastTitle} level={level}>
       <div ref={lastFacts} className={styles.facts} tabIndex={-1}>
@@ -207,6 +208,18 @@ export function RunStatus({
         last.error !== null && (
           <Notice tone="danger">
             <p>{localizeError(last.error)}</p>
+            {isRosettaRequired(last.error) && (
+              <p>
+                <Button
+                  size="small"
+                  onClick={() => {
+                    openRosettaGuide(last.runId);
+                  }}
+                >
+                  {strings.rosetta.howToInstall}
+                </Button>
+              </p>
+            )}
             <ErrorHelp
               code={last.error.code}
               diagnosticId={last.error.diagnosticId}
@@ -247,16 +260,13 @@ export function RunStatus({
             {last.outputLinesDropped > 0 && (
               <p className={styles.muted}>{t.dropped({ count: last.outputLinesDropped })}</p>
             )}
-            {/* The game's own words: text only, scrolling from the keyboard too. */}
-            <pre
+            {/* The game's own words: console-formatted plain text, scrolling from the keyboard too. */}
+            <LogLines
+              lines={last.outputTail}
               className={styles.output}
-              dir="ltr"
-              tabIndex={0}
-              role="region"
-              aria-label={t.outputTitle}
-            >
-              {lines}
-            </pre>
+              label={t.outputTitle}
+              focusable
+            />
           </div>
         ) : (
           <details className={styles.folded}>
@@ -264,9 +274,7 @@ export function RunStatus({
             {last.outputLinesDropped > 0 && (
               <p className={styles.muted}>{t.dropped({ count: last.outputLinesDropped })}</p>
             )}
-            <pre className={styles.output} dir="ltr">
-              {lines}
-            </pre>
+            <LogLines lines={last.outputTail} className={styles.output} />
           </details>
         ))}
     </Panel>

@@ -317,6 +317,21 @@ export function FriendsTab({
             />
             {t.showOnline}
           </label>
+          <div className={styles.prefGroup}>
+            <label className={forms.choice}>
+              <input
+                type="checkbox"
+                checked={settings.friendsShareServer}
+                disabled={!settings.writable}
+                onChange={(event) => {
+                  const on = event.target.checked;
+                  void preferences.run(() => ipc.setAppSettings({ friendsShareServer: on }));
+                }}
+              />
+              {t.presence.shareServer}
+            </label>
+            <p className={styles.prefHint}>{t.presence.shareServerHint}</p>
+          </div>
           <label className={forms.choice}>
             <input
               type="checkbox"

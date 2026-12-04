@@ -2186,7 +2186,11 @@
         "preparing_loader": "تشغيل مثبّت محمّل التعديلات",
         "finalizing": "الإنهاء",
         "cancel_requested": "الإلغاء",
-        "awaiting_approval": "بانتظار إذنك"
+        "awaiting_approval": "بانتظار إذنك",
+        "preparing_pack": "تجهيز حزمة التعديلات",
+        "backing_up": "إنشاء نسخة احتياطية من التثبيت",
+        "downloading_mods": "تنزيل حزمة التعديلات",
+        "unpacking_pack": "فك ضغط حزمة التعديلات"
       },
       "progressLabel": "تقدّم التنزيل",
       "bytes": "{done} من {total}",
@@ -4120,7 +4124,8 @@
       "gameLicenses": "تراخيص مكتبات اللعبة على هذا الهاتف",
       "gameVersions": "الإصدارات والمصادر",
       "versionLine": "الإصدار {version}، {profile, select, debug {إصدار للتطوير} other {إصدار نهائي}}",
-      "discord": "مجتمعنا على Discord"
+      "discord": "مجتمعنا على Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "يمكنك تثبيت اللعبة وإصلاحها وتشغيلها. من دون حساب Microsoft، تعمل اللعبة كنسخة Minecraft التجريبية، حتى لو سجّلت الدخول بحساب المشغّل."
@@ -4668,8 +4673,6 @@
         "next": "التالي",
         "cancel": "إلغاء",
         "planning": "أتحقق مما يحتاجه هذا…",
-        "done": "{count, plural, zero {لا ملفات في مكانها} one {ملف واحد في مكانه} two {ملفان في مكانهما} few {# ملفات في مكانها} many {# ملفًا في مكانها} other {# ملف في مكانها}}. ستعمل عند التشغيل التالي للعبة.",
-        "close": "إغلاق",
         "misfit": {
           "no_loader": "لا محمّل تعديلات في هذا التثبيت.",
           "wrong_loader": "هذا الإصدار مخصّص لمحمّل تعديلات آخر.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "ستُنزَّل بعض الملفات من مصدرها أولًا. قد يستغرق ذلك بضع دقائق.",
         "nothingToDo": "كل شيء في مكانه.",
         "fetching": "يجلب الفهرس من المصدر {count, plural, zero {لا ملفات} one {ملفًا واحدًا} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}}…",
-        "downloading": "تنزيل الملفات: {files} من {total}",
-        "starting": "يبدأ…",
-        "progress": "تقدّم التنزيل",
-        "stop": "إيقاف",
         "install": "ثبّت",
         "turnOn": "سيُفعَّل أيضًا: {names}",
         "held": "{title}: يفحص الفهرس هذا الملف بحثًا عن برمجيات ضارة، لذا لا يمكن تثبيته حاليًا.",
@@ -4736,10 +4735,6 @@
         "title": "أضف الخريطة {title} إلى {name}",
         "becomes": "ستُضاف كعالم جديد باسم «{world}» ‏({size}). ستبقى عوالمك الحالية كما هي.",
         "fetchingHint": "يحتاج الدليل إلى تنزيل الخريطة من مصدرها أولًا. قد يستغرق ذلك بضع دقائق.",
-        "fetching": "ينزّل الدليل الخريطة من مصدرها…",
-        "downloading": "تنزيل الخريطة…",
-        "unpacking": "إضافة العالم…",
-        "done": "أصبحت الخريطة الآن عالمًا باسم «{world}». ستجده في «اللعب الفردي».",
         "install": "أضف الخريطة"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{on} من {total}",
           "done": "تم"
         },
-        "pinnedKept": "{count, plural, zero {لم تتغيّر أي ملفات مثبّتة} one {لم يتغيّر ملف واحد مثبّت} two {لم يتغيّر ملفان مثبّتان} few {لم تتغيّر # ملفات مثبّتة} many {لم يتغيّر # ملفًا مثبّتًا} other {لم يتغيّر # ملف مثبّت}}."
+        "pinnedKept": "{count, plural, zero {لم تتغيّر أي ملفات مثبّتة} one {لم يتغيّر ملف واحد مثبّت} two {لم يتغيّر ملفان مثبّتان} few {لم تتغيّر # ملفات مثبّتة} many {لم يتغيّر # ملفًا مثبّتًا} other {لم يتغيّر # ملف مثبّت}}.",
+        "queueInBackground": "تثبيت في الخلفية"
       },
       "requests": {
         "hint": "ما طلبت إضافته إلى الفهرس وإلى أين وصل كل طلب.",
@@ -7074,7 +7070,22 @@
         "allowSwitch": "السماح من هذا المصدر",
         "allowBody": "يطلب Android هذا الإذن مرة واحدة فقط. فعّل المفتاح ثم ارجع. سيستمر التحديث تلقائيًا.",
         "openSettings": "فتح الإعدادات"
-      }
+      },
+      "installingNow": "جارٍ تثبيت التحديث…",
+      "readyBarTitle": "المشغّل {version} جاهز للتثبيت",
+      "readyBarMandatory": "تحديث إلزامي {version}",
+      "readyBarDetails": "التفاصيل",
+      "readyBarLater": "لاحقًا",
+      "misplacedNotice": "انقل المشغّل إلى «التطبيقات» ليتمكن من تحديث نفسه.",
+      "moveToApplications": "نقل إلى «التطبيقات»",
+      "noticeApt": "ثُبِّتت هذه النسخة من حزمة .deb مع مستودع APT الخاص بنا. حدّثها عبر الطرفية:",
+      "noticeDnf": "ثُبِّتت هذه النسخة من حزمة .rpm مع مستودع DNF الخاص بنا. حدّثها عبر الطرفية:",
+      "noticeFlatpak": "ثُبِّتت هذه النسخة عبر Flatpak. حدّثها من متجر التطبيقات أو عبر الطرفية:",
+      "noticeExternal": "تُحدَّث هذه النسخة عبر مدير حزم النظام. استخدمه لتحديث المشغّل إلى الإصدار {version}.",
+      "commandLabel": "أمر تحديث المشغّل عبر الطرفية",
+      "copy": "نسخ",
+      "copied": "تم النسخ",
+      "downloadManually": "تنزيل الحزمة يدويًا"
     },
     "downloads": {
       "title": "التنزيلات",
@@ -7091,7 +7102,7 @@
       "addToQueue": "أضف إلى قائمة الانتظار",
       "waitingForNetwork": "بانتظار الاتصال بالإنترنت",
       "close": "إغلاق",
-      "state": "{kind, select, repair {الإصلاح} other {التثبيت}}: {phase, select, resolving {قراءة وصف الإصدار} checking_files {التحقق من الملفات} downloading {التنزيل} extracting_runtime {تجهيز Java} preparing_loader {تشغيل مثبّت محمّل التعديلات} finalizing {الإنهاء} cancel_requested {الإلغاء} awaiting_approval {بانتظار إذنك} other {قيد العمل}}",
+      "state": "{kind, select, repair {الإصلاح} other {التثبيت}}: {phase, select, resolving {قراءة وصف الإصدار} preparing_pack {تجهيز حزمة التعديلات} backing_up {إنشاء نسخة احتياطية من التثبيت} downloading_mods {تنزيل حزمة التعديلات} unpacking_pack {فك ضغط حزمة التعديلات} checking_files {التحقق من الملفات} downloading {التنزيل} extracting_runtime {تجهيز Java} preparing_loader {تشغيل مثبّت محمّل التعديلات} finalizing {الإنهاء} cancel_requested {الإلغاء} awaiting_approval {بانتظار إذنك} other {قيد العمل}}",
       "percentTail": "، {percent}٪",
       "transfer": "{done} من {total}، {rate}/ث.",
       "transferNoSpeed": "{done} من {total}.",
@@ -7110,7 +7121,20 @@
       "meteredNoLimit": "اتصال محدود البيانات: نُزِّل هذا الشهر {used}.",
       "quiet": "تقليل نشاط التنزيل أثناء اللعب",
       "faster": "أسرع",
-      "fasterTitle": "التنزيل بالسرعة الكاملة حتى تنتهي التنزيلات الحالية"
+      "fasterTitle": "التنزيل بالسرعة الكاملة حتى تنتهي التنزيلات الحالية",
+      "preparingPack": "تجهيز في الدليل",
+      "preparingPackCount": "تجهيز في الدليل: {kept} من {total}",
+      "retryWithoutCopy": "أعد المحاولة دون نسخة",
+      "content": {
+        "what": "{kind, select, mods {إضافة «{title}»} world {إضافة الخريطة «{title}»} update_all {تحديث {total, plural, zero {# ملف} one {ملف واحد} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}}} mood_add {إضافة المجموعة «{title}»} fav_install {تثبيت {total, plural, zero {# مشروع} one {مشروع واحد} two {مشروعين} few {# مشاريع} many {# مشروعًا} other {# مشروع}} من المفضلة} other {تحديث تعديلات الحالة المزاجية}}",
+        "phase": "{phase, select, fetching {يجلب الدليل الملفات} downloading {التنزيل} unpacking {فك الضغط} other {البدء}}",
+        "steps": "اكتمل {done, number} من {total, number}",
+        "stepsFailed": "اكتمل {done, number} من {total, number}، وتعذر تحديث {failed, number}",
+        "done": "{kind, select, mods {تمت إضافة «{title}».} world {تمت إضافة الخريطة كعالم باسم «{world}».} update_all {تم تحديث {updated, number} من {total, number}.} mood_add {تمت إضافة المجموعة «{title}».} other {تعديلات الحالة المزاجية محدّثة.}}",
+        "favSkipped": "{count, plural, zero {لم يتعذر تثبيت أي مشروع.} one {تعذر تثبيت مشروع واحد.} two {تعذر تثبيت مشروعين.} few {تعذر تثبيت # مشاريع.} many {تعذر تثبيت # مشروعًا.} other {تعذر تثبيت # مشروع.}}",
+        "removeNamed": "إزالة «{name}» من التنزيلات",
+        "waiting": "{what}. سيبدأ عند انتهاء العملية الحالية."
+      }
     },
     "friends": {
       "open": "الأصدقاء والمحادثات",
@@ -7478,6 +7502,19 @@
         "save": "حفظ",
         "delete": "حذف",
         "confirmDelete": "حذف هذه الرسالة للجميع؟"
+      },
+      "presence": {
+        "statusMenu": "الحالة",
+        "online": "متصل",
+        "onlineHint": "يرى الأصدقاء أنك متصل",
+        "dnd": "عدم الإزعاج",
+        "dndHint": "كتم الأصوات والإشعارات ورنين المكالمات",
+        "invisible": "مخفي",
+        "invisibleHint": "تظهر غير متصل للأصدقاء",
+        "onServer": "على الخادم {server}",
+        "shareServer": "إظهار الخادم الذي ألعب عليه للأصدقاء",
+        "shareServerHint": "يمكن للأصدقاء الانضمام إلى خادمك العام بنقرة واحدة.",
+        "joinServer": "انضم إلى {server}"
       }
     },
     "voice": {
@@ -8862,7 +8899,9 @@
         "keepFriends": "متصل بالأصدقاء",
         "channelName": "العمل في الخلفية",
         "worldClosedIdle": "أُغلق عالم «{name}» لأنه بقي خاليًا لمدة 30 دقيقة. حُفظ العالم.",
-        "whyAwake": "الأصدقاء يلعبون في عالم مفتوح على هذا الكمبيوتر"
+        "whyAwake": "الأصدقاء يلعبون في عالم مفتوح على هذا الكمبيوتر",
+        "updateReady": "إعادة التشغيل للتحديث إلى {version}",
+        "updateAvailable": "التحديث {version} متاح"
       },
       "friends": {
         "calling": "يتصل بك",
@@ -9173,6 +9212,22 @@
     },
     "notice": {
       "dismiss": "عدم الإظهار مجددًا"
+    },
+    "rosetta": {
+      "title": "ثبّت Rosetta 2 لتشغيل هذا الإصدار",
+      "lead": "تستخدم إصدارات Minecraft القديمة على Mac مكتبات مخصصة لمعالجات Intel. ثبّت Rosetta 2 من Apple مرة واحدة لتشغيلها على أجهزة بمعالجات Apple silicon.",
+      "leadVersion": "يستخدم Minecraft {version} على Mac مكتبات مخصصة لمعالجات Intel. ثبّت Rosetta 2 من Apple مرة واحدة لتشغيل هذا الإصدار على أجهزة بمعالجات Apple silicon.",
+      "stepOpen": "افتح «الوحدة الطرفية» على جهاز Mac لديك.",
+      "stepRun": "الصق هذا الأمر وشغّله، ثم أكّد التثبيت عند ظهور طلب Apple:",
+      "stepRetry": "عُد إلى هنا واضغط على «إعادة المحاولة». لا تحتاج إلى تثبيت Rosetta 2 إلا مرة واحدة.",
+      "commandLabel": "أمر تثبيت Rosetta 2 في الوحدة الطرفية",
+      "copy": "نسخ",
+      "copied": "تم النسخ",
+      "copyFailed": "تعذّر نسخ الأمر — حدّده وانسخه يدويًا.",
+      "openTerminal": "فتح الوحدة الطرفية",
+      "tryAgain": "إعادة المحاولة",
+      "close": "إغلاق",
+      "howToInstall": "كيفية تثبيت Rosetta 2"
     }
   },
   "errors": {
@@ -9357,7 +9412,7 @@
     "The launcher data directory path is invalid.": "مسار مجلد بيانات المشغّل غير صالح.",
     "The launcher restarted while this game was running, so its output and exit code are not available. Installing and playing were blocked until it ended.": "أُعيد تشغيل المشغّل أثناء عمل هذه اللعبة، لذا فمخرجاتها ورمز خروجها غير متاحين. حُظر التثبيت واللعب حتى انتهت.",
     "The launcher stopped before this finished. Files it already checked were kept, so start it again to continue.": "توقف المشغّل قبل انتهاء هذه العملية. احتُفظ بالملفات التي تم التحقق منها؛ ابدأها مجددًا للمتابعة.",
-    "The launcher couldn’t find its own folder.": "مجلد المشغّل نفسه غير معروف.",
+    "The launcher couldn’t find its own folder.": "تعذّر على المشغّل العثور على مجلده.",
     "The mod loader installer stopped unexpectedly.": "توقّف مثبّت مُحمِّل التعديلات على نحو غير متوقع.",
     "The mod loader data is missing. Repair the installation.": "سجل مُحمِّل التعديلات مفقود. أصلح التثبيت.",
     "The mod loader's published files changed since this installation was made. Create a new installation for this loader version.": "تغيّرت الملفات المنشورة لمُحمِّل التعديلات منذ إنشاء هذا التثبيت. أنشئ تثبيتًا جديدًا لهذا الإصدار من المُحمِّل.",
@@ -9397,7 +9452,6 @@
     "This Minecraft version has no demo mode. Sign in with an account that owns Minecraft to play it.": "ليس لإصدار Minecraft هذا وضع تجريبي. سجّل الدخول بحساب يملك Minecraft للعبه.",
     "This Minecraft version needs a newer Java than the one built into the app.": "يحتاج هذا الإصدار من Minecraft إلى Java أحدث من المضمّنة في التطبيق.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "يستخدم وصف إصدار Minecraft هذا تنسيقًا لا يدعمه المشغّل.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "المكتبات الأصلية لإصدار Minecraft هذا متوفرة لأجهزة Mac بمعالجات Intel فقط. تعمل الإصدارات من 1.19 فما فوق على Apple silicon.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "لا يملك هذا الحساب ملف Minecraft: Java Edition شخصيًا بعد. أنشئه على minecraft.net ثم حاول مجددًا.",
     "This account hasn’t accepted the Xbox terms yet. Sign in at xbox.com to accept them.": "لم يقبل هذا الحساب شروط Xbox. سجّل الدخول على xbox.com لقبولها.",
     "This account needs age verification, or it has reached its time limit.": "يحتاج هذا الحساب إلى التحقق من العمر، أو انتهى الوقت المخصص له.",
@@ -9639,7 +9693,7 @@
     "This is not a room.": "هذه ليست غرفة.",
     "This is not an account.": "هذا ليس حسابًا.",
     "This is not an ad from the feed.": "هذا ليس إعلانًا من الموجز.",
-    "This is not a server from the catalog.": "هذا ليس خادمًا من دليل الخوادم.",
+    "This is not a server from the catalog.": "هذا الخادم غير موجود في دليل الخوادم.",
     "This room's world is kept on another computer.": "عالم هذه الغرفة محفوظ على حاسوب آخر.",
     "Too many tries. Wait a minute and try again.": "محاولات كثيرة جدًا. انتظر دقيقة.",
     "Stopped waiting for the world to load.": "توقّف انتظار تحميل العالم.",
@@ -9677,7 +9731,7 @@
     "This is not a map.": "هذه ليست خريطة.",
     "This map's archive has no world the launcher can add.": "لا يحتوي أرشيف هذه الخريطة على عالم يمكن للمشغّل إضافته.",
     "This version has no map the launcher can add.": "لا يحتوي هذا الإصدار على خريطة يمكن للمشغّل إضافتها.",
-    "There are too many files to bring in here. Choose the installation itself or its mods folder.": "فيه ملفات أكثر من أن تُنقل. اختر النسخة نفسها أو مجلد تعديلاتها.",
+    "There are too many files to bring in here. Choose the installation itself or its mods folder.": "فيه ملفات أكثر من أن تُنقل. اختر التثبيت نفسه أو مجلد تعديلاته.",
     "Moving the installation": "نقل التثبيت",
     "Choose what to move first.": "اختر أولًا ما تريد نقله.",
     "There’s already an installation for this.": "أُنشئ تثبيت لهذا من قبل.",
@@ -9832,7 +9886,7 @@
     "One of these mods isn’t in the catalog anymore. Try again later or choose different blocks.": "أحد هذه التعديلات لم يعد في الكتالوج. حاول لاحقًا أو اختر مجموعات أخرى.",
     "A pack can include only one block that changes how worlds are made.": "يمكن أن تضم حزمة التعديلات مجموعة واحدة فقط تغيّر طريقة إنشاء العوالم.",
     "These blocks don’t work together. Choose another one.": "هذه المجموعات لا تتوافق معًا. اختر غيرها.",
-    "There are no mood-based installations for this Minecraft version. Choose another one.": "لا توجد تجميعات حسب المزاج لهذا الإصدار من Minecraft. اختر إصدارًا آخر.",
+    "There are no mood-based installations for this Minecraft version. Choose another one.": "لا توجد تثبيتات حسب المزاج لهذا الإصدار من Minecraft. اختر إصدارًا آخر.",
     "This mood needs a different Minecraft version or mod loader than this installation has.": "يحتاج هذا المزاج إلى إصدار Minecraft أو محمّل تعديلات غير الموجود في هذا التثبيت.",
     "This mood or Minecraft version is not in the catalog. Choose another one.": "هذا المزاج أو إصدار Minecraft غير موجود في الكتالوج. اختر غيره.",
     "This file can’t be read.": "تعذّرت قراءة هذا الملف.",
@@ -10200,6 +10254,23 @@
     "The world handoff was cancelled.": "أُلغي نقل العالم.",
     "This world handoff uses an unsupported format.": "تستخدم عملية نقل العالم هذه تنسيقًا غير مدعوم.",
     "This file isn’t a Minecraft mod (.jar).": "هذا الملف ليس تعديلًا لـMinecraft (.jar).",
-    "Too many files selected.": "تم تحديد ملفات أكثر من المسموح به."
+    "Too many files selected.": "تم تحديد ملفات أكثر من المسموح به.",
+    "Opening Terminal": "فتح «الوحدة الطرفية»",
+    "Opening Terminal is only available on macOS.": "لا يمكن فتح «الوحدة الطرفية» إلا على macOS.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "يحتاج إصدار Minecraft هذا إلى Rosetta 2 على أجهزة Apple silicon. افتح «الوحدة الطرفية» ونفّذ الأمر: softwareupdate --install-rosetta ثم حاول مرة أخرى.",
+    "Choose a name for the installation.": "أدخل اسمًا للتثبيت.",
+    "Choose an installation to update.": "اختر تثبيتًا لتحديثه.",
+    "Nothing is waiting to be taken out.": "لا يوجد ما يمكن إزالته هنا.",
+    "Nothing is waiting to be tried again.": "لا يوجد ما يمكن إعادة محاولته هنا.",
+    "Saving the pending setup": "حفظ التثبيت المؤجّل",
+    "The data folder isn’t ready yet.": "مجلد البيانات غير جاهز بعد.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "أُعيد تشغيل المشغّل قبل اكتمال نسخ ملفات حزمة التعديلات هذه. استوردها مرة أخرى.",
+    "The update was cancelled.": "أُلغي التحديث.",
+    "There is no pending modpack update to retry.": "لا يوجد تحديث مؤجّل لحزمة التعديلات لإعادة محاولته.",
+    "There is nothing to update.": "لا يوجد ما يحتاج إلى تحديث.",
+    "This content cannot be added.": "لا يمكن إضافة هذا المحتوى.",
+    "This installation no longer exists.": "لم يعد هذا التثبيت موجودًا.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "هناك الكثير من التنزيلات قيد الانتظار. انتظر حتى يكتمل بعضها.",
+    "Wait until the builds in Downloads are imported.": "انتظر حتى يكتمل استيراد حزم التعديلات من «التنزيلات»."
   }
 }

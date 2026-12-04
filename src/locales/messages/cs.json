@@ -2185,7 +2185,11 @@
         "preparing_loader": "Běží instalátor mod loaderu",
         "finalizing": "Dokončování",
         "cancel_requested": "Rušení",
-        "awaiting_approval": "Čekání na tvé schválení"
+        "awaiting_approval": "Čekání na tvé schválení",
+        "preparing_pack": "Příprava modpacku",
+        "backing_up": "Zálohování instalace",
+        "downloading_mods": "Stahování modpacku",
+        "unpacking_pack": "Rozbalování modpacku"
       },
       "progressLabel": "Průběh stahování",
       "bytes": "{done} z {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "Licence herních knihoven v tomto telefonu",
       "gameVersions": "Verze a zdrojové kódy",
       "versionLine": "Verze {version}, {profile, select, debug {ladicí sestavení} other {produkční sestavení}}",
-      "discord": "Náš Discord"
+      "discord": "Náš Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Můžeš instalovat, opravovat a spouštět hru. Bez účtu Microsoft se spustí demoverze Minecraftu, i když se přihlásíš k účtu Launcheru."
@@ -4668,8 +4673,6 @@
         "next": "Další",
         "cancel": "Zrušit",
         "planning": "Zjišťování, co je potřeba…",
-        "done": "{count, plural, one {# soubor je na místě} few {# soubory jsou na místě} many {# souboru je na místě} other {# souborů je na místě}}. Vše bude fungovat při příštím spuštění hry.",
-        "close": "Zavřít",
         "misfit": {
           "no_loader": "Tato instalace nemá mod loader.",
           "wrong_loader": "Tato verze je určená pro jiný mod loader.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "Některé soubory se nejdřív stáhnou ze svého zdroje. Může to trvat několik minut.",
         "nothingToDo": "Vše už je na místě.",
         "fetching": "Katalog stahuje ze zdroje {count, plural, one {# soubor} few {# soubory} many {# souboru} other {# souborů}}…",
-        "downloading": "Stahování: {files} z {total} souborů",
-        "starting": "Spouštění…",
-        "progress": "Průběh stahování",
-        "stop": "Zastavit",
         "install": "Nainstalovat",
         "turnOn": "Zároveň se zapnou: {names}",
         "held": "{title}: katalog tento soubor kontroluje na škodlivý kód, takže ho zatím nelze nainstalovat.",
@@ -4736,10 +4735,6 @@
         "title": "Přidat mapu {title} do {name}",
         "becomes": "Vznikne z ní nový svět „{world}“ ({size}). Tvoje ostatní světy zůstanou beze změny.",
         "fetchingHint": "Katalog nejdřív stáhne mapu z jejího zdroje. Může to trvat několik minut.",
-        "fetching": "Katalog stahuje mapu z jejího zdroje…",
-        "downloading": "Stahování mapy…",
-        "unpacking": "Přidávání světa…",
-        "done": "Mapa je teď světem „{world}“. Najdeš ho v nabídce „Hra jednoho hráče“.",
         "install": "Přidat mapu"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{on} z {total}",
           "done": "Hotovo"
         },
-        "pinnedKept": "{count, plural, one {# připnutý soubor zůstal beze změny} few {# připnuté soubory zůstaly beze změny} many {# připnutého souboru zůstalo beze změny} other {# připnutých souborů zůstalo beze změny}}."
+        "pinnedKept": "{count, plural, one {# připnutý soubor zůstal beze změny} few {# připnuté soubory zůstaly beze změny} many {# připnutého souboru zůstalo beze změny} other {# připnutých souborů zůstalo beze změny}}.",
+        "queueInBackground": "Instalovat na pozadí"
       },
       "requests": {
         "none": "Zatím žádné žádosti.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "Povolit z tohoto zdroje",
         "allowBody": "Android se zeptá jen jednou. Zapněte přepínač a vraťte se zpět. Aktualizace bude automaticky pokračovat.",
         "openSettings": "Otevřít nastavení"
-      }
+      },
+      "installingNow": "Instalace aktualizace…",
+      "readyBarTitle": "Launcher {version} je připravený k instalaci",
+      "readyBarMandatory": "Povinná aktualizace {version}",
+      "readyBarDetails": "Podrobnosti",
+      "readyBarLater": "Později",
+      "misplacedNotice": "Přesuňte Launcher do složky Aplikace, aby se mohl sám aktualizovat.",
+      "moveToApplications": "Přesunout do Aplikací",
+      "noticeApt": "Tato kopie byla nainstalována z balíčku .deb s naším repozitářem APT. Aktualizujte ji v terminálu:",
+      "noticeDnf": "Tato kopie byla nainstalována z balíčku .rpm s naším repozitářem DNF. Aktualizujte ji v terminálu:",
+      "noticeFlatpak": "Tato kopie je nainstalovaná přes Flatpak. Aktualizujte ji v centru aplikací nebo v terminálu:",
+      "noticeExternal": "Tuto kopii spravuje systémový správce balíčků. Aktualizujte v něm Launcher na verzi {version}.",
+      "commandLabel": "Příkaz pro aktualizaci Launcheru v terminálu",
+      "copy": "Kopírovat",
+      "copied": "Zkopírováno",
+      "downloadManually": "Stáhnout balíček ručně"
     },
     "downloads": {
       "title": "Stahování",
@@ -7090,7 +7101,7 @@
       "addToQueue": "Přidat do fronty",
       "waitingForNetwork": "Čeká na připojení k internetu",
       "close": "Zavřít",
-      "state": "{kind, select, repair {Oprava} other {Instalace}}: {phase, select, resolving {načítání údajů o verzi} checking_files {kontrola souborů} downloading {stahování} extracting_runtime {příprava Javy} preparing_loader {běží instalátor mod loaderu} finalizing {dokončování} cancel_requested {rušení} awaiting_approval {čekání na tvůj souhlas} other {probíhá}}",
+      "state": "{kind, select, repair {Oprava} other {Instalace}}: {phase, select, resolving {načítání údajů o verzi} preparing_pack {příprava modpacku} backing_up {zálohování instalace} downloading_mods {stahování modpacku} unpacking_pack {rozbalování modpacku} checking_files {kontrola souborů} downloading {stahování} extracting_runtime {příprava Javy} preparing_loader {běží instalátor mod loaderu} finalizing {dokončování} cancel_requested {rušení} awaiting_approval {čekání na tvůj souhlas} other {probíhá}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} z {total}, {rate}/s.",
       "transferNoSpeed": "{done} z {total}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "Připojení účtované podle objemu dat: tento měsíc staženo {used}.",
       "quiet": "Při hraní pomaleji",
       "faster": "Rychleji",
-      "fasterTitle": "Stahovat plnou rychlostí až do dokončení aktuálního stahování"
+      "fasterTitle": "Stahovat plnou rychlostí až do dokončení aktuálního stahování",
+      "preparingPack": "Příprava v katalogu",
+      "preparingPackCount": "Příprava v katalogu: {kept} z {total}",
+      "retryWithoutCopy": "Zkusit znovu bez kopie",
+      "content": {
+        "what": "{kind, select, mods {Přidávání „{title}“} world {Přidávání mapy „{title}“} update_all {Aktualizace {total, plural, one {# souboru} few {# souborů} many {# souboru} other {# souborů}}} mood_add {Přidávání skupiny „{title}“} fav_install {Instalace {total, plural, one {# projektu} few {# projektů} many {# projektu} other {# projektů}} z oblíbených} other {Aktualizace modů nálady}}",
+        "phase": "{phase, select, fetching {Katalog získává soubory} downloading {Stahování} unpacking {Rozbalování} other {Spouštění}}",
+        "steps": "Hotovo {done, number} z {total, number}",
+        "stepsFailed": "Hotovo {done, number} z {total, number}, nepodařilo se aktualizovat: {failed, number}",
+        "done": "{kind, select, mods {„{title}“ přidáno.} world {Mapa přidána jako svět „{world}“.} update_all {Aktualizováno {updated, number} z {total, number}.} mood_add {Skupina „{title}“ přidána.} other {Mody nálady jsou aktuální.}}",
+        "favSkipped": "{count, plural, one {# projekt se nepodařilo nainstalovat.} few {# projekty se nepodařilo nainstalovat.} many {# projektu se nepodařilo nainstalovat.} other {# projektů se nepodařilo nainstalovat.}}",
+        "removeNamed": "Odebrat „{name}“ ze stahování",
+        "waiting": "{what}. Začne po dokončení aktuální operace."
+      }
     },
     "friends": {
       "open": "Přátelé a chaty",
@@ -7477,6 +7501,19 @@
         "save": "Uložit",
         "delete": "Smazat",
         "confirmDelete": "Smazat tuto zprávu všem?"
+      },
+      "presence": {
+        "statusMenu": "Stav",
+        "online": "Online",
+        "onlineHint": "Přátelé vidí, že jste online",
+        "dnd": "Nerušit",
+        "dndHint": "Bez zvuků, oznámení a vyzvánění",
+        "invisible": "Neviditelný",
+        "invisibleHint": "Přátelům se budete zobrazovat jako offline",
+        "onServer": "Na serveru {server}",
+        "shareServer": "Ukazovat přátelům server, na kterém hraji",
+        "shareServerHint": "Přátelé se budou moct připojit k veřejnému serveru jedním kliknutím.",
+        "joinServer": "Připojit se k {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "Ve spojení s přáteli",
         "channelName": "Běh na pozadí",
         "worldClosedIdle": "Svět „{name}“ byl zavřen, protože v něm 30 minut nikdo nebyl. Je uložený.",
-        "whyAwake": "Přátelé hrají ve světě otevřeném na tomto počítači"
+        "whyAwake": "Přátelé hrají ve světě otevřeném na tomto počítači",
+        "updateReady": "Restartovat a aktualizovat na {version}",
+        "updateAvailable": "Dostupná aktualizace {version}"
       },
       "friends": {
         "calling": "vám volá",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Příště nezobrazovat"
+    },
+    "rosetta": {
+      "title": "Pro spuštění nainstalujte Rosetta 2",
+      "lead": "Starší verze Minecraftu na Macu používají knihovny pro Intel. Aby fungovaly i na čipech Apple, stačí jednou nainstalovat Rosetta 2 od Applu.",
+      "leadVersion": "Minecraft {version} na Macu používá knihovny pro Intel. Aby fungoval i na čipech Apple, stačí jednou nainstalovat Rosetta 2 od Applu.",
+      "stepOpen": "Otevřete na Macu Terminál.",
+      "stepRun": "Vložte a spusťte tento příkaz a poté potvrďte instalaci:",
+      "stepRetry": "Vraťte se sem a klikněte na „Zkusit znovu“. Rosetta 2 stačí nainstalovat jen jednou.",
+      "commandLabel": "Příkaz pro instalaci Rosetta 2 v Terminálu",
+      "copy": "Kopírovat",
+      "copied": "Zkopírováno",
+      "copyFailed": "Příkaz se nepodařilo zkopírovat — označte ho a zkopírujte ručně.",
+      "openTerminal": "Otevřít Terminál",
+      "tryAgain": "Zkusit znovu",
+      "close": "Zavřít",
+      "howToInstall": "Jak nainstalovat Rosetta 2"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Pro tuto verzi Minecraftu nejsou instalace podle nálady. Vyber jinou.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Tato verze Minecraftu potřebuje novější Javu, než je ta vestavěná v aplikaci.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Metadata této verze Minecraftu používají formát, který launcher nepodporuje.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Nativní knihovny této verze Minecraftu existují jen pro Macy s procesorem Intel. Na čipech Apple fungují verze 1.19 a novější.",
     "This RTX Remix release is no longer available. Choose another version.": "Toto vydání RTX Remix už není v nabídce. Vyber jinou verzi.",
     "This RTX Remix version isn’t available.": "Tato verze RTX Remix není v nabídce.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Tento účet ještě nemá profil Minecraft: Java Edition. Vytvoř ho na minecraft.net a zkus to znovu.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "Tohle není běžná složka.",
     "This is not a room.": "Tohle není místnost.",
     "This is not a server address.": "Tohle není adresa serveru.",
-    "This is not a server from the catalog.": "Tohle není server z katalogu.",
+    "This is not a server from the catalog.": "Tento server není v katalogu serverů.",
     "This is not a server pack from the catalog.": "Tohle není modpack serveru z katalogu.",
     "This is not a sound device.": "Tohle není zvukové zařízení.",
     "This isn’t a step in joining a server.": "Tohle není krok připojování k serveru.",
@@ -10199,6 +10253,23 @@
     "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Během předávání světa se přerušilo spojení s hostitelem. Pokračujte opětovným kliknutím na „Přijmout a stáhnout“.",
     "This file isn’t a Minecraft mod (.jar).": "Tento soubor není mod pro Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Přetáhněte jen jednu složku, jeden zip nebo jeden .mrpack.",
-    "Too many files selected.": "Je vybráno příliš mnoho souborů."
+    "Too many files selected.": "Je vybráno příliš mnoho souborů.",
+    "Opening Terminal": "Otevírání Terminálu",
+    "Opening Terminal is only available on macOS.": "Terminál lze otevřít jen na macOS.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Tato verze Minecraftu na čipech Apple vyžaduje Rosettu 2. Otevřete Terminál, spusťte příkaz softwareupdate --install-rosetta a zkuste to znovu.",
+    "Choose a name for the installation.": "Zadejte název instalace.",
+    "Choose an installation to update.": "Vyberte instalaci k aktualizaci.",
+    "Nothing is waiting to be taken out.": "Není tu co odebrat.",
+    "Nothing is waiting to be tried again.": "Není tu co zkusit znovu.",
+    "Saving the pending setup": "Ukládání odložené instalace",
+    "The data folder isn’t ready yet.": "Datová složka ještě není připravená.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Launcher se restartoval dřív, než se zkopírovaly soubory tohoto modpacku. Importujte ho znovu.",
+    "The update was cancelled.": "Aktualizace byla zrušena.",
+    "There is no pending modpack update to retry.": "Není tu žádná odložená aktualizace modpacku, kterou by šlo zopakovat.",
+    "There is nothing to update.": "Není co aktualizovat.",
+    "This content cannot be added.": "Tento obsah nelze přidat.",
+    "This installation no longer exists.": "Tato instalace už neexistuje.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "Ve stahování čeká příliš mnoho položek. Počkejte, až se část dokončí.",
+    "Wait until the builds in Downloads are imported.": "Počkejte, až se importují modpacky ze Stahování."
   }
 }

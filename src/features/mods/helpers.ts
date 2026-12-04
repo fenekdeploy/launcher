@@ -81,6 +81,36 @@ export function installable(kind: ModsKind): boolean {
   );
 }
 
+/**
+ * Builds the default installation name for a modpack without duplicating the
+ * pack title when a CurseForge version string already starts with it, and
+ * stripping trailing archive extensions (`.zip`, `.mrpack`).
+ */
+export function defaultPackName(
+  title: string,
+  versionNumber: string,
+  share: string | null,
+  maxLength = 64,
+): string {
+  const cleanTitle = title.trim();
+  if (share !== null) return cleanTitle.slice(0, maxLength);
+  const cleanVersion = versionNumber
+    .trim()
+    .replace(/\.(zip|mrpack)$/i, '')
+    .trim();
+  if (cleanVersion === '') return cleanTitle.slice(0, maxLength);
+  const lowerTitle = cleanTitle.toLowerCase();
+  const lowerVersion = cleanVersion.toLowerCase();
+  const startsWithTitle =
+    cleanTitle !== '' &&
+    lowerVersion.startsWith(lowerTitle) &&
+    (lowerVersion.length === lowerTitle.length ||
+      /^[\s\-_./([:]/.test(cleanVersion.slice(cleanTitle.length)));
+  return (startsWithTitle ? cleanVersion : `${cleanTitle} ${cleanVersion}`)
+    .trim()
+    .slice(0, maxLength);
+}
+
 /** The mods' loaders an installation's loader runs (Quilt runs Fabric's too; Legacy Fabric
  * runs only mods made for it). */
 const MOD_LOADERS: Record<LoaderKind, readonly string[]> = {

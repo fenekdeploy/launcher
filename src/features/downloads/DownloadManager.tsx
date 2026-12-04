@@ -6,9 +6,9 @@ import { Icon } from '../../components/Icon';
 import { InstanceTile } from '../../components/InstanceTile';
 import { ProgressBar } from '../../components/ProgressBar';
 import { StatusBadge, type StatusTone } from '../../components/StatusBadge';
-import type { AppSnapshot, OperationKind, Outcome } from '../../lib/contracts';
+import type { AppSnapshot, ContentJobView, OperationKind, Outcome } from '../../lib/contracts';
 import { formatBytes, progressPercent } from '../../lib/format';
-import { ipc } from '../../lib/ipc';
+import { describeIpcError, ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { trafficTotal } from '../../lib/traffic';
 import { useCommand } from '../../lib/useCommand';
@@ -20,6 +20,7 @@ import { sourceNames } from '../network/sourceNames';
 import { CloudMark } from '../sync/CloudMark';
 import { cloudName, speedText, unbroken } from '../sync/cloudName';
 import { useCloudTransfer } from '../sync/useCloudTransfer';
+import { isCopyFailure, withCopy } from '../undo/copyGuard';
 import { around, detailSentences, percentTail, resultLine, stateLine } from './operationText';
 import styles from './DownloadManager.module.css';
 
@@ -109,6 +110,50 @@ function MeteredLine({ limitMib }: { limitMib: number }) {
 }
 
 /** An installation's tile, or an empty outline once it was removed. */
+/** What a job of the content queue does, as its row says it. */
+function contentWhat(job: ContentJobView): string {
+  return t.content.what({ kind: job.kind, title: job.title, total: job.total });
+}
+
+/** How far a running job is: its steps, or its files' bytes. */
+function contentPercent(job: ContentJobView): number | null {
+  if (job.total > 0) return Math.min(100, Math.floor((job.done * 100) / job.total));
+  if (job.phase === 'downloading' && job.totalBytes > 0)
+    return Math.min(100, Math.floor((job.bytes * 100) / job.totalBytes));
+  return null;
+}
+
+function contentProgress(job: ContentJobView): string {
+  if (job.total > 0)
+    return job.failed > 0
+      ? t.content.stepsFailed({ done: job.done, total: job.total, failed: job.failed })
+      : t.content.steps({ done: job.done, total: job.total });
+  const percent = contentPercent(job);
+  return `${t.content.phase({ phase: job.phase ?? 'starting' })}${
+    percent === null ? '' : t.percentTail({ percent })
+  }`;
+}
+
+function contentDone(job: ContentJobView): string {
+  // A folder's job: what went in, or what came out again.
+  if (job.kind === 'fav_install') {
+    if (job.undone !== undefined && job.undone !== null)
+      return `${strings.mods.favs.undone({ count: job.undone })}.`;
+    const line = `${strings.mods.favs.installedCount({ count: job.done })}.`;
+    return job.failed > 0 ? `${line} ${t.content.favSkipped({ count: job.failed })}` : line;
+  }
+  const line = t.content.done({
+    kind: job.kind,
+    title: job.title,
+    world: job.world ?? '',
+    updated: Math.max(job.total - job.failed, 0),
+    total: job.total,
+  });
+  return (job.kind === 'mood_update' || job.kind === 'mood_add') && job.failed > 0
+    ? `${line} ${strings.instances.moods.skipped({ count: job.failed })}`
+    : line;
+}
+
 function Tile({ id }: { id: string | null }) {
   return id === null ? (
     <span className={styles.noTile} aria-hidden="true" />
@@ -146,6 +191,22 @@ export function DownloadManager({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const headingId = useId();
   const cancel = useCommand((requestId: string, id: string) => ipc.cancelOperation(id, requestId));
+  const cancelPreparing = useCommand((requestId: string, id: string) =>
+    ipc.modsCancelPreparingPack(id, requestId),
+  );
+  const retryWithoutCopy = useCommand((requestId: string, id: string) =>
+    ipc.modsRetryPackWithoutCopy(id, requestId),
+  );
+  const cancelContent = useCommand((requestId: string, id: string) =>
+    ipc.modsCancelContent(id, requestId),
+  );
+  const retryContent = useCommand((requestId: string, id: string) =>
+    ipc.modsRetryContentWithoutCopy(id, requestId),
+  );
+  // "Take out what went in" of a folder's job, kept first as any removal is.
+  const undoFav = useCommand((_requestId: string, job: ContentJobView) =>
+    withCopy(job.instanceId, (withoutCopy) => ipc.modsFavUndo(job.id, withoutCopy)),
+  );
   const faster = useCommand(() => ipc.fasterDownloads());
   const active =
     snapshot.activeOperation !== null && DOWNLOADS.includes(snapshot.activeOperation.kind)
@@ -155,6 +216,16 @@ export function DownloadManager({
     active !== null && snapshot.operationProgress?.operationId === active.operationId
       ? snapshot.operationProgress
       : null;
+  const preparingPacks = snapshot.preparingPacks ?? [];
+  const preparingLive = preparingPacks.filter((p) => p.state === 'preparing');
+  // The content queue: the job that runs, those waiting, and the last ones over.
+  const contentJobs = snapshot.contentJobs ?? [];
+  const contentRunning = contentJobs.find((j) => j.state === 'running') ?? null;
+  const contentWaiting = contentJobs.filter((j) => j.state === 'waiting');
+  const contentOver = contentJobs
+    .filter((j) => j.state === 'done' || j.state === 'failed')
+    .reverse()
+    .slice(0, 3);
   const { transfer, rate } = useCloudTransfer();
   const cloudPercent =
     transfer === null ? null : Math.floor((transfer.bytes * 100) / Math.max(transfer.total, 1));
@@ -171,6 +242,7 @@ export function DownloadManager({
     return same.length > 1 ? gameLabel(instance) : null;
   };
   const queue = snapshot.queue;
+  const waitingCount = queue.length + contentWaiting.length;
   const recent = snapshot.recentOperations.slice(0, 3);
   const offline = snapshot.network === 'offline';
   // A download that waits for permission asks in a dialog of its own; the
@@ -181,6 +253,7 @@ export function DownloadManager({
   // not read the focused row again at every percent.
   const shown = percent === null ? t.title : `${t.title} ${t.percent({ percent })}`;
   const details = detailSentences(progress);
+  const badgeCount = waitingCount + preparingLive.length + (contentRunning === null ? 0 : 1);
 
   useEffect(() => {
     if (open) headingRef.current?.focus();
@@ -326,9 +399,45 @@ export function DownloadManager({
           />
         </div>
       )}
-      {active === null && queue.length === 0 && transfer === null && (
-        <p className={styles.hint}>{t.none}</p>
-      )}
+      {active === null &&
+        queue.length === 0 &&
+        preparingPacks.length === 0 &&
+        contentJobs.length === 0 &&
+        transfer === null && <p className={styles.hint}>{t.none}</p>}
+      {preparingPacks.map((prep) => (
+        <div key={prep.id} className={styles.card}>
+          <div className={styles.row}>
+            <span className={styles.noTile} aria-hidden="true" />
+            <div className={styles.what}>
+              <p className={styles.name}>{prep.displayName}</p>
+              <p className={[styles.hint, styles.numbers].join(' ')}>
+                {prep.state === 'failed'
+                  ? (prep.error ?? strings.mods.pack.failures.other)
+                  : prep.total > 0
+                    ? t.preparingPackCount({ kept: prep.kept, total: prep.total })
+                    : t.preparingPack}
+              </p>
+            </div>
+            <Button
+              variant="secondary"
+              size="small"
+              aria-disabled={cancelPreparing.pending || undefined}
+              onClick={() => {
+                if (!cancelPreparing.pending) void cancelPreparing.run(prep.id);
+              }}
+            >
+              {prep.state === 'failed' ? t.remove : t.cancel}
+            </Button>
+          </div>
+          {prep.state === 'preparing' && prep.total > 0 && (
+            <ProgressBar
+              value={Math.min(prep.kept, prep.total)}
+              max={prep.total}
+              label={t.progress}
+            />
+          )}
+        </div>
+      ))}
       {active !== null && (
         <div className={styles.card}>
           <div className={styles.row}>
@@ -364,9 +473,36 @@ export function DownloadManager({
           {asking !== null && <AsideApproval operationId={asking} />}
         </div>
       )}
-      {queue.length > 0 && (
+      {contentRunning !== null && (
+        <div className={styles.card}>
+          <div className={styles.row}>
+            <Tile id={tileOf(contentRunning.instanceId)} />
+            <div className={styles.what}>
+              <p className={styles.name}>{nameLine(contentRunning.instanceId)}</p>
+              <p className={[styles.hint, styles.numbers].join(' ')}>
+                {contentWhat(contentRunning)}
+              </p>
+            </div>
+            <Button
+              variant="secondary"
+              size="small"
+              aria-disabled={cancelContent.pending || undefined}
+              onClick={() => {
+                if (!cancelContent.pending) void cancelContent.run(contentRunning.id);
+              }}
+            >
+              {t.cancel}
+            </Button>
+          </div>
+          <ProgressBar value={contentPercent(contentRunning)} label={t.progress} />
+          <p className={[styles.hint, styles.numbers].join(' ')}>
+            {contentProgress(contentRunning)}
+          </p>
+        </div>
+      )}
+      {waitingCount > 0 && (
         <div className={styles.group}>
-          <h3 className={styles.label}>{t.queue({ count: queue.length })}</h3>
+          <h3 className={styles.label}>{t.queue({ count: waitingCount })}</h3>
           <ol className={styles.list}>
             {queue.map((item) => (
               <li key={item.queueId} className={styles.row}>
@@ -392,13 +528,85 @@ export function DownloadManager({
                 </Button>
               </li>
             ))}
+            {contentWaiting.map((job) => (
+              <li key={job.id} className={styles.row}>
+                <Tile id={tileOf(job.instanceId)} />
+                <div className={styles.what}>
+                  <p className={styles.name}>{nameLine(job.instanceId)}</p>
+                  <p className={styles.hint}>{t.content.waiting({ what: contentWhat(job) })}</p>
+                </div>
+                <Button
+                  variant="secondary"
+                  size="small"
+                  aria-label={t.content.removeNamed({ name: fullName(job.instanceId) })}
+                  aria-disabled={cancelContent.pending || undefined}
+                  onClick={() => {
+                    if (!cancelContent.pending) void cancelContent.run(job.id);
+                  }}
+                >
+                  {t.remove}
+                </Button>
+              </li>
+            ))}
           </ol>
         </div>
       )}
-      {recent.length > 0 && (
+      {(recent.length > 0 || contentOver.length > 0) && (
         <div className={styles.group}>
           <h3 className={styles.label}>{t.recent}</h3>
           <ul className={styles.list}>
+            {contentOver.map((job) => (
+              <li key={job.id} className={styles.row}>
+                <Tile id={tileOf(job.instanceId)} />
+                <div className={styles.what}>
+                  <p className={styles.nameRow}>
+                    <span className={styles.name}>{nameLine(job.instanceId)}</span>
+                    <StatusBadge
+                      tone={job.state === 'done' ? 'success' : 'danger'}
+                      label={
+                        strings.diagnostics.outcome[job.state === 'done' ? 'succeeded' : 'failed']
+                      }
+                      dot={false}
+                    />
+                  </p>
+                  <p className={[styles.hint, styles.clamp].filter(Boolean).join(' ')}>
+                    {job.state === 'done'
+                      ? contentDone(job)
+                      : job.error === null
+                        ? contentWhat(job)
+                        : describeIpcError(job.error)}
+                  </p>
+                  {job.state === 'failed' && isCopyFailure(job.error) && (
+                    <Button
+                      variant="secondary"
+                      size="small"
+                      aria-disabled={retryContent.pending || undefined}
+                      onClick={() => {
+                        if (!retryContent.pending) void retryContent.run(job.id);
+                      }}
+                    >
+                      {t.retryWithoutCopy}
+                    </Button>
+                  )}
+                  {job.kind === 'fav_install' &&
+                    job.state === 'done' &&
+                    (job.undone ?? null) === null &&
+                    (job.paths ?? []).length > 0 && (
+                      <Button
+                        variant="secondary"
+                        size="small"
+                        aria-disabled={undoFav.pending || undefined}
+                        aria-busy={undoFav.pending || undefined}
+                        onClick={() => {
+                          if (!undoFav.pending) void undoFav.run(job);
+                        }}
+                      >
+                        {strings.mods.favs.undo}
+                      </Button>
+                    )}
+                </div>
+              </li>
+            ))}
             {recent.map((result) => (
               <li key={result.operationId} className={styles.row}>
                 <Tile id={tileOf(result.instanceId)} />
@@ -414,6 +622,22 @@ export function DownloadManager({
                   <p className={[styles.hint, styles.clamp].filter(Boolean).join(' ')}>
                     {resultLine(result)}
                   </p>
+                  {result.outcome === 'failed' &&
+                    result.instanceId !== null &&
+                    isCopyFailure(result.error) && (
+                      <Button
+                        variant="secondary"
+                        size="small"
+                        aria-disabled={retryWithoutCopy.pending || undefined}
+                        onClick={() => {
+                          if (!retryWithoutCopy.pending && result.instanceId !== null) {
+                            void retryWithoutCopy.run(result.instanceId);
+                          }
+                        }}
+                      >
+                        {t.retryWithoutCopy}
+                      </Button>
+                    )}
                 </div>
               </li>
             ))}
@@ -423,6 +647,11 @@ export function DownloadManager({
       {cancel.error !== null && (
         <p className={styles.error} role="alert">
           {cancel.error}
+        </p>
+      )}
+      {(cancelContent.error ?? retryContent.error ?? undoFav.error) !== null && (
+        <p className={styles.error} role="alert">
+          {cancelContent.error ?? retryContent.error ?? undoFav.error}
         </p>
       )}
       {faster.error !== null && (
@@ -460,7 +689,12 @@ export function DownloadManager({
         type="button"
         className={styles.railButton}
         data-working={
-          (active !== null && asking === null) || transfer !== null ? 'true' : undefined
+          (active !== null && asking === null) ||
+          preparingLive.length > 0 ||
+          contentRunning !== null ||
+          transfer !== null
+            ? 'true'
+            : undefined
         }
         data-asking={asking !== null ? 'true' : undefined}
         aria-label={t.title}
@@ -478,7 +712,7 @@ export function DownloadManager({
         <span className={styles.railLabel} aria-hidden="true">
           {shown}
         </span>
-        {queue.length > 0 && <span className={styles.badge}>{queue.length}</span>}
+        {badgeCount > 0 && <span className={styles.badge}>{badgeCount}</span>}
       </button>
     </div>
   );

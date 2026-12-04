@@ -2,7 +2,7 @@ import { Icon } from '../../components/Icon';
 import { SkinHead } from '../../components/SkinHead';
 import type { ChatRoom, FriendPerson, RoomMember } from '../../lib/contracts';
 import styles from './Friends.module.css';
-import { presenceText } from './useFriends';
+import { friendStatus, presenceText } from './useFriends';
 
 /** A player's face by nick: the head the core cut from their skin, or the default face. */
 export function PlayerHead({
@@ -49,13 +49,25 @@ export function RoomAvatar({
   );
 }
 
-/** A dot and "In the world Our base", "Playing …", "Online" or "Offline". */
-export function Presence({ person }: { person: Pick<FriendPerson, 'online' | 'playing'> }) {
+/** A dot and "In Our base", "On server", "Playing …", "Do not disturb", "Online" or "Offline". */
+export function Presence({
+  person,
+  label,
+}: {
+  person: Pick<FriendPerson, 'online' | 'status' | 'playing' | 'activity'>;
+  /** Optional explicit status text (e.g. "Invisible" for the player's own header pill). */
+  label?: string;
+}) {
+  const status = friendStatus(person);
   return (
-    <span className={styles.presence} data-online={person.online ? 'true' : undefined}>
+    <span
+      className={styles.presence}
+      data-online={status !== 'offline' ? 'true' : undefined}
+      data-status={status}
+    >
       <span className={styles.dot} aria-hidden="true" />
       <span className={styles.presenceText} dir="auto">
-        {presenceText(person)}
+        {label ?? presenceText(person)}
       </span>
     </span>
   );

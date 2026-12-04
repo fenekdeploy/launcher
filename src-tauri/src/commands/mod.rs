@@ -31,6 +31,7 @@ use crate::worlds::safety::export_file_name;
 
 pub mod account_sync;
 pub mod content_drop;
+pub mod content_queue;
 pub mod favs;
 pub mod keys;
 pub mod mc_friends;
@@ -1746,6 +1747,7 @@ pub fn set_app_settings<R: Runtime>(
         || request.payload.discord_build_name.is_some()
         || request.payload.discord_server.is_some()
         || request.payload.discord_advancement.is_some();
+    let friends_server = request.payload.friends_share_server.is_some();
     // Shared game settings: "Change" takes the values from that
     // installation first; turning them off puts each installation's own back.
     let shared = request.payload.game_settings.clone();
@@ -1766,6 +1768,9 @@ pub fn set_app_settings<R: Runtime>(
     // A game running now shows the new choice at once.
     if discord && let Some(presence) = app.try_state::<Arc<crate::discord::Presence>>() {
         presence.refresh(&state);
+    }
+    if friends_server {
+        crate::refresh_friends_presence(&app);
     }
     if let Some(before) = looks_before {
         count_theme(&state, &before, &view.appearance);
@@ -2472,7 +2477,7 @@ pub fn cancel_operation(
 pub struct Launcher(pub Option<Arc<crate::launch::service::LaunchService>>);
 
 impl Launcher {
-    fn get(&self) -> LauncherResult<&crate::launch::service::LaunchService> {
+    pub(crate) fn get(&self) -> LauncherResult<&crate::launch::service::LaunchService> {
         self.0
             .as_deref()
             .ok_or_else(LauncherError::storage_unavailable)
@@ -4025,7 +4030,10 @@ pub async fn reviews_seen<R: Runtime>(app: AppHandle<R>) -> LauncherResult<()> {
 /// Deletes one of the player's reviews, on the service too.
 #[tauri::command]
 pub async fn reviews_delete<R: Runtime>(app: AppHandle<R>, id: i64) -> LauncherResult<()> {
-    reviews_of(&app).delete(&app.state::<AppState>(), id).await
+    let accounts = launcher_account_of(&app);
+    reviews_of(&app)
+        .delete(&app.state::<AppState>(), &*accounts, id)
+        .await
 }
 
 fn earn_of<R: Runtime>(app: &AppHandle<R>) -> Arc<crate::earn::Earn> {
@@ -4571,12 +4579,27 @@ pub async fn launcher_account_export<R: Runtime>(
         "account": account.export(&state).await?,
     });
     // A service may be down; what the others keep still comes.
-    let (friends_data, worlds_data, mods_data, reviews_data, earn_data) = tokio::join!(
+    let account_sync = Arc::clone(&app.state::<Arc<crate::account_sync::service::AccountSync>>());
+    let (
+        friends_data,
+        worlds_data,
+        mods_data,
+        reviews_data,
+        earn_data,
+        skins_data,
+        sync_data,
+        monitor_data,
+        cabinet_data,
+    ) = tokio::join!(
         async { friends(&app).export(&app).await.ok() },
         async { worlds(&app).client.export().await.ok() },
         async { mods(&app).client.export(&app).await.ok() },
         async { reviews_of(&app).export(&state, account.as_ref()).await },
         async { earn_of(&app).export(&state, account.as_ref()).await },
+        async { skins(&app).export(&app).await },
+        async { account_sync.export(&app).await },
+        async { monitor_writes(&app).export(&state, account.as_ref()).await },
+        async { account.export_cabinet(&state).await },
     );
     for (name, value) in [
         ("friends", friends_data),
@@ -4584,6 +4607,10 @@ pub async fn launcher_account_export<R: Runtime>(
         ("mods", mods_data),
         ("reviews", reviews_data),
         ("earn", earn_data),
+        ("skins", skins_data),
+        ("sync", sync_data),
+        ("monitor", monitor_data),
+        ("cabinet", cabinet_data),
     ] {
         data[name] = value.unwrap_or(serde_json::Value::Null);
     }
@@ -4732,6 +4759,15 @@ pub async fn friends_set_visible<R: Runtime>(
     visible: bool,
 ) -> FriendsResult<()> {
     friends(&app).set_visible(&app, visible).await
+}
+
+/// Sets the account's presence mode ("online", "dnd", or "invisible").
+#[tauri::command]
+pub async fn friends_set_status<R: Runtime>(
+    app: AppHandle<R>,
+    status: String,
+) -> FriendsResult<()> {
+    friends(&app).set_status(&app, &status).await
 }
 
 #[tauri::command]
@@ -6007,23 +6043,22 @@ async fn read_mods_folder<R: Runtime>(
 /// How long the check before a launch waits for the catalog's list of clashes.
 const CLASHES_WAIT: std::time::Duration = std::time::Duration::from_secs(3);
 
-/// Installs a version (and the mods it needs) into an installation; progress
-/// comes as `mods://progress`. Returns how many files are in place.
-#[tauri::command]
-pub async fn mods_install<R: Runtime>(
-    app: AppHandle<R>,
-    request: MutationRequest<ModsInstallPayload>,
+/// Installs a version (and the mods it needs) into an installation, as a job of
+/// the content queue; progress goes to `emit`. Returns how many files
+/// are in place.
+async fn install_mods<R: Runtime>(
+    app: &AppHandle<R>,
+    payload: &ModsInstallPayload,
+    cancel: &crate::download::CancelToken,
+    emit: &(dyn Fn(crate::mods::content::Progress) + Send + Sync),
 ) -> LauncherResult<usize> {
-    use tauri::Emitter;
-    crate::state::ledger::validate_request_id(&request.request_id)?;
-    let payload = request.payload;
     let id = payload.instance_id;
-    let mods = mods(&app);
-    let claim = mods.content.claim(id)?;
+    let mods = mods(app);
+    let claim = mods.content.claim_with_cancel(id, cancel.clone())?;
     app.state::<AppState>()
         .activity()
         .ensure_instance_idle(id)?;
-    let (root, plan) = mods_plan_for(&app, &payload).await?;
+    let (root, plan) = mods_plan_for(app, payload).await?;
     // An update keeps what it replaces and copies the worlds first.
     let replaced: Vec<String> = plan
         .items
@@ -6052,13 +6087,9 @@ pub async fn mods_install<R: Runtime>(
         .filter(|i| !i.dependency && !i.present && i.replaces.is_none())
         .map(|i| i.project_id.clone())
         .collect();
-    let emitter = app.clone();
-    let emit = move |progress: crate::mods::content::Progress| {
-        let _ = emitter.emit(crate::mods::PROGRESS_EVENT, progress);
-    };
     let result = mods
         .content
-        .install(&mods.client, &root, id, plan, &claim.cancel, &emit)
+        .install(&mods.client, &root, id, plan, &claim.cancel, emit)
         .await;
     let state = app.state::<AppState>();
     if result.is_ok() {
@@ -6943,37 +6974,25 @@ pub async fn mods_world_plan<R: Runtime>(
     Ok(plan)
 }
 
-/// Adds a map from the catalog to an installation as a new world; progress
-/// comes as `mods://progress`. Returns the world's folder name.
-#[tauri::command]
-pub async fn mods_install_world<R: Runtime>(
-    app: AppHandle<R>,
-    request: MutationRequest<ModsWorldPayload>,
+/// Adds a map from the catalog to an installation as a new world, as a job of
+/// the content queue; progress goes to `emit`. Returns the world's
+/// folder name.
+async fn install_world<R: Runtime>(
+    app: &AppHandle<R>,
+    id: crate::storage::paths::InstanceId,
+    version: &str,
+    cancel: &crate::download::CancelToken,
+    emit: &(dyn Fn(crate::mods::content::Progress) + Send + Sync),
 ) -> LauncherResult<String> {
-    use tauri::Emitter;
-    crate::state::ledger::validate_request_id(&request.request_id)?;
-    let payload = request.payload;
-    let id = payload.instance_id;
-    let mods = mods(&app);
-    let claim = mods.content.claim(id)?;
+    let mods = mods(app);
+    let claim = mods.content.claim_with_cancel(id, cancel.clone())?;
     let state = app.state::<AppState>();
     state.activity().ensure_instance_idle(id)?;
     crate::mods::online(&state)?;
     let (root, _) = crate::mods::content::instance_of(&state, id)?;
-    let emitter = app.clone();
-    let emit = move |progress: crate::mods::content::Progress| {
-        let _ = emitter.emit(crate::mods::PROGRESS_EVENT, progress);
-    };
     let result = mods
         .content
-        .install_world(
-            &mods.client,
-            &root,
-            id,
-            &payload.version,
-            &claim.cancel,
-            &emit,
-        )
+        .install_world(&mods.client, &root, id, version, &claim.cancel, emit)
         .await;
     if result.is_ok() {
         crate::stats::note(
@@ -7012,13 +7031,24 @@ fn picked_import(
         .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
+fn queued_imports(
+    mods: &crate::mods::Mods,
+) -> std::sync::MutexGuard<
+    '_,
+    std::collections::HashMap<crate::storage::paths::InstanceId, crate::mods::import::Picked>,
+> {
+    mods.queued_imports
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
 fn nothing_picked() -> crate::error::LauncherError {
     crate::error::LauncherError::invalid_input("Choose what to move first.")
 }
 
 /// Picks a Prism Launcher or MultiMC instance or a folder of them, a game
 /// or mods folder, or a zip of one in the native dialog, and reads what it
-/// holds. The core keeps it for `mods_import_create`. `Ok(None)` when the
+/// holds. The core keeps it for `mods_enqueue_import`. `Ok(None)` when the
 /// dialog was closed.
 #[tauri::command]
 pub async fn mods_import_pick<R: Runtime>(
@@ -7179,8 +7209,12 @@ fn phone_mirror() -> std::sync::MutexGuard<'static, Option<crate::mods::import::
         .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
-/// Ends a move from a phone launcher: its copy leaves the cache.
-fn end_phone_move() {
+/// Ends a move from a phone launcher: its copy leaves the cache, unless builds read
+/// from it still wait in "Downloads" to be brought in.
+fn end_phone_move(mods: &crate::mods::Mods) {
+    if !queued_imports(mods).is_empty() {
+        return;
+    }
     if let Some(mirror) = phone_mirror().take() {
         mirror.remove();
         #[cfg(target_os = "android")]
@@ -7204,7 +7238,15 @@ pub async fn mods_import_phone<R: Runtime>(
             .checked_sub(PHONE_KEYS)
             .and_then(|i| phone_places().get(i as usize).copied())
             .ok_or_else(nothing_picked)?;
-        end_phone_move();
+        let ours = mods(&app);
+        // Builds read from the copy now may still wait in "Downloads": a new read would
+        // take that copy away from them.
+        if phone_mirror().is_some() && !queued_imports(&ours).is_empty() {
+            return Err(crate::error::LauncherError::invalid_input(
+                "Wait until the builds in Downloads are imported.",
+            ));
+        }
+        end_phone_move(&ours);
         let answer = tauri::async_runtime::spawn_blocking(move || read(launcher))
             .await
             .map_err(|_| crate::error::LauncherError::internal("Couldn’t open the file picker."))?
@@ -7253,7 +7295,7 @@ async fn read_import<R: Runtime>(
     path: std::path::PathBuf,
 ) -> LauncherResult<crate::mods::import::BatchView> {
     // Another pick ends a move from a phone launcher.
-    end_phone_move();
+    end_phone_move(&mods(app));
     let read = tauri::async_runtime::spawn_blocking(move || crate::mods::import::read_all(&path))
         .await
         .map_err(|_| {
@@ -7295,237 +7337,258 @@ pub struct ModsImportCreatePayload {
     pub loader: Option<crate::loader::LoaderKind>,
 }
 
-/// Makes the installation for what was picked: its game version and loader
-/// (the loader's version the source names, else the recommended one).
-#[tauri::command]
-pub async fn mods_import_create<R: Runtime>(
-    app: AppHandle<R>,
-    sources: State<'_, Sources>,
-    request: MutationRequest<ModsImportCreatePayload>,
-) -> LauncherResult<InstanceSummary> {
-    crate::state::ledger::validate_request_id(&request.request_id)?;
-    let payload = request.payload;
-    let key = payload.key;
-    let mods = mods(&app);
-    let (hint_kind, hint, count, group) = {
-        let picked = picked_import(&mods);
-        let picked = picked
-            .iter()
-            .find(|p| p.found.key == payload.key)
-            .ok_or_else(nothing_picked)?;
-        if picked.instance.is_some() {
-            return Err(crate::error::LauncherError::invalid_input(
-                "There’s already an installation for this.",
-            ));
-        }
-        (
-            picked.found.loader,
-            picked.loader_hint.clone(),
-            picked.found.mods,
-            picked.group.clone(),
-        )
-    };
-    if !crate::loader::valid_version(&payload.game_version) {
-        return Err(crate::error::LauncherError::invalid_input(
-            "Choose a Minecraft version.",
-        ));
-    }
-    let loader = match payload.loader {
-        Some(kind) => {
-            // Fabric on a release before 1.14 is Legacy Fabric.
-            let kind = kind.for_game(&payload.game_version);
-            let hint_kind = hint_kind.map(|k| k.for_game(&payload.game_version));
-            let list = sources
-                .get()?
-                .loader_versions(kind, &payload.game_version)
-                .await?;
-            let hint = hint.as_deref().filter(|_| hint_kind == Some(kind));
-            let version =
-                crate::mods::import::pick_loader_version(&list, hint).ok_or_else(|| {
-                    crate::error::LauncherError::invalid_input(
-                        "This mod loader has no version for this Minecraft version.",
-                    )
-                })?;
-            Some(crate::loader::LoaderChoice { kind, version })
-        }
-        None => None,
-    };
-    let create = MutationRequest {
-        request_id: request.request_id,
-        payload: CreateInstancePayload {
-            liteloader: false,
-            display_name: payload.display_name,
-            version_id: payload.game_version,
-            loader,
-        },
-    };
-    let summary = blocking(app.clone(), move |state| {
-        let summary = state.create_instance_with(create, count)?;
-        // The group its launcher had it in.
-        if let Some(group) = group {
-            state.place_imported(summary.id, &group);
-            return Ok(state
-                .snapshot()
-                .instances
-                .into_iter()
-                .find(|i| i.id == summary.id)
-                .unwrap_or(summary));
-        }
-        Ok(summary)
-    })
-    .await?;
-    if let Some(picked) = picked_import(&mods).iter_mut().find(|p| p.found.key == key) {
-        picked.instance = Some(summary.id);
-    }
-    Ok(summary)
-}
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ModsImportApplyPayload {
     pub instance_id: crate::storage::paths::InstanceId,
 }
 
-/// Copies what was picked into the installation made for it; progress comes
-/// as `mods://progress`. Again after a stop it finishes what is missing.
-#[tauri::command]
-pub async fn mods_import_apply<R: Runtime>(
-    app: AppHandle<R>,
-    request: MutationRequest<ModsImportApplyPayload>,
+/// Runs an imported build's `.mrpack` download + local file copy + jar-mod
+/// registration inside `InstallService`, forwarding live progress to `phase`.
+async fn run_import_apply_with_phase<R: Runtime>(
+    app: &AppHandle<R>,
+    mods: &crate::mods::Mods,
+    root: &crate::storage::paths::DataRoot,
+    id: crate::storage::paths::InstanceId,
+    picked: crate::mods::import::Picked,
+    cancel: &crate::download::CancelToken,
+    phase: &crate::install::service::PhaseCallback<'_>,
 ) -> LauncherResult<crate::mods::import::Report> {
     use tauri::Emitter;
-    crate::state::ledger::validate_request_id(&request.request_id)?;
-    let id = request.payload.instance_id;
-    let mods = mods(&app);
-    let picked = picked_import(&mods)
-        .iter()
-        .find(|p| p.instance == Some(id))
-        .cloned()
-        .ok_or_else(nothing_picked)?;
-    let claim = mods.content.claim(id)?;
     let state = app.state::<AppState>();
-    state.activity().ensure_instance_idle(id)?;
-    let (root, _) = crate::mods::content::instance_of(&state, id)?;
     let game = root.game_dir(id);
     let emitter = app.clone();
-    let cancel = claim.cancel.clone();
     let mrpack_files = picked.mrpack_files().to_vec();
-    let result: LauncherResult<crate::mods::import::Report> = async {
-        let dl_summary = if !mrpack_files.is_empty() {
-            crate::mods::online(&state)?;
-            let harmful = mods.harmful().await.map_err(|_| {
-                crate::error::LauncherError::new(
-                    ErrorCode::ServiceUnavailable,
-                    "Couldn’t check the catalog to see if this mod is safe. Try again when you’re online.",
-                )
-            })?;
-            let dl_emitter = emitter.clone();
-            let emit_dl = move |progress: crate::mods::content::Progress| {
-                let _ = dl_emitter.emit(crate::mods::PROGRESS_EVENT, progress);
-            };
-            crate::mods::import::mrpack::download(
-                &mods.client,
-                &mods.content,
-                &root,
-                id,
-                &mrpack_files,
-                &harmful,
-                &cancel,
-                &emit_dl,
+    let dl_summary = if !mrpack_files.is_empty() {
+        crate::mods::online(&state)?;
+        let harmful = mods.harmful().await.map_err(|_| {
+            crate::error::LauncherError::new(
+                ErrorCode::ServiceUnavailable,
+                "Couldn’t check the catalog to see if this mod is safe. Try again when you’re online.",
             )
-            .await?
-        } else {
-            crate::mods::import::mrpack::DownloadSummary::default()
+        })?;
+        let dl_emitter = emitter.clone();
+        let emit_dl = |progress: crate::mods::content::Progress| {
+            phase(
+                crate::state::dto::InstallState::DownloadingMods,
+                Some((progress.files, progress.total_files)),
+            );
+            let _ = dl_emitter.emit(crate::mods::PROGRESS_EVENT, progress);
         };
+        crate::mods::import::mrpack::download(
+            &mods.client,
+            &mods.content,
+            root,
+            id,
+            &mrpack_files,
+            &harmful,
+            cancel,
+            &emit_dl,
+        )
+        .await?
+    } else {
+        crate::mods::import::mrpack::DownloadSummary::default()
+    };
 
-        let copy_root = root.clone();
-        let copy_cancel = cancel.clone();
-        let copy_emitter = emitter.clone();
-        let (mut report, jar_mods, root) =
-            tauri::async_runtime::spawn_blocking(move || -> LauncherResult<_> {
-                let emit = move |progress: crate::mods::content::Progress| {
-                    let _ = copy_emitter.emit(crate::mods::PROGRESS_EVENT, progress);
-                };
-                // A build from a phone launcher: its worlds, screenshots and packs come from
-                // that launcher's folder now.
-                let mirror = phone_mirror().clone().filter(|m| m.holds(picked.path()));
-                if let Some(mirror) = &mirror {
-                    #[cfg(target_os = "android")]
-                    crate::file_dialog::phone_move::fill(&mirror.second_pass(picked.path()))
-                        .map_err(crate::file_dialog::FileProblem::launcher_error)?;
-                    #[cfg(not(target_os = "android"))]
-                    let _ = mirror;
-                }
-                // Listed again when a phone launcher's second pass ran: what it brought in was
-                // not there when the build was read.
-                let picked = if mirror.is_some() {
-                    crate::mods::import::listed_again(picked)?
-                } else {
-                    crate::mods::import::listed(picked)?
-                };
-                let mut report =
-                    crate::mods::import::copy(&picked, &game, id, &copy_cancel, &emit)?;
-                if let Some(mirror) = &mirror {
-                    mirror.moved(picked.path());
-                }
-                // Prism's and MultiMC's jar mods go to the installation's own list.
-                let (jar_mods, left) =
-                    crate::mods::import::take_jar_mods(&picked, &copy_root, id, &copy_cancel)?;
-                report.left_out += left;
-                // The band in its Installed tab says what came over.
-                let _ = crate::mods::import::report::save_record(&copy_root, id, &picked);
-                Ok((report, jar_mods, copy_root))
-            })
-            .await
-            .map_err(|_| {
-                crate::error::LauncherError::internal("A file operation stopped unexpectedly.")
-            })??;
-        report.files += dl_summary.files;
-        report.kept += dl_summary.kept;
-        report.left_out += dl_summary.left_out;
-        if jar_mods.is_empty() {
-            return Ok(report);
+    let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<(u64, u64)>();
+    let copy_root = root.clone();
+    let copy_cancel = cancel.clone();
+    let copy_emitter = emitter.clone();
+    let copy_task = tauri::async_runtime::spawn_blocking(move || -> LauncherResult<_> {
+        let emit = move |progress: crate::mods::content::Progress| {
+            let _ = tx.send((progress.files, progress.total_files));
+            let _ = copy_emitter.emit(crate::mods::PROGRESS_EVENT, progress);
+        };
+        // A build from a phone launcher: its worlds, screenshots and packs come from
+        // that launcher's folder now.
+        let mirror = phone_mirror().clone().filter(|m| m.holds(picked.path()));
+        if let Some(mirror) = &mirror {
+            #[cfg(target_os = "android")]
+            crate::file_dialog::phone_move::fill(&mirror.second_pass(picked.path()))
+                .map_err(crate::file_dialog::FileProblem::launcher_error)?;
+            #[cfg(not(target_os = "android"))]
+            let _ = mirror;
         }
+        let picked = if mirror.is_some() {
+            crate::mods::import::listed_again(picked)?
+        } else {
+            crate::mods::import::listed(picked)?
+        };
+        let mut report = crate::mods::import::copy(&picked, &game, id, &copy_cancel, &emit)?;
+        if let Some(mirror) = &mirror {
+            mirror.moved(picked.path());
+        }
+        let (jar_mods, left) =
+            crate::mods::import::take_jar_mods(&picked, &copy_root, id, &copy_cancel)?;
+        report.left_out += left;
+        let _ = crate::mods::import::report::save_record(&copy_root, id, &picked);
+        Ok((report, jar_mods))
+    });
+    while let Some((done, total)) = rx.recv().await {
+        phase(
+            crate::state::dto::InstallState::UnpackingPack,
+            Some((done, total)),
+        );
+    }
+    let (mut report, jar_mods) = copy_task.await.map_err(|_| {
+        crate::error::LauncherError::internal("A file operation stopped unexpectedly.")
+    })??;
+    report.files += dl_summary.files;
+    report.kept += dl_summary.kept;
+    report.left_out += dl_summary.left_out;
+    if !jar_mods.is_empty() {
         let ((), instance) = state.try_update_instance(id, |instance| {
             for item in jar_mods {
-                // Again after a stop: what came over then stays once.
                 if crate::jar_mods::add(&mut instance.jar_mods, item).is_ok() {
                     report.jar_mods += 1;
                 }
             }
             Ok(())
         })?;
-        crate::jar_mods::sweep(&root, id, &instance.jar_mods);
-        Ok(report)
+        crate::jar_mods::sweep(root, id, &instance.jar_mods);
     }
-    .await;
-    let phase = match &result {
-        Ok(_) => {
-            let mut left = picked_import(&mods);
-            left.retain(|p| p.instance != Some(id));
-            // The last build of a phone launcher's is in: its copy goes.
-            if left.is_empty() {
-                drop(left);
-                end_phone_move();
+    Ok(report)
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ModsEnqueueImportPayload {
+    pub builds: Vec<ModsImportCreatePayload>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ModsImportQueued {
+    pub instances: Vec<InstanceSummary>,
+    pub operations: Vec<crate::install::service::OperationStarted>,
+}
+
+/// Creates installations for one or more picked imports, records `PendingSetup::Import`,
+/// moves their source descriptors into `queued_imports`, and enqueues them in order
+/// in `InstallService` so files + Minecraft/loader/Java install in the background.
+#[tauri::command]
+pub async fn mods_enqueue_import<R: Runtime>(
+    app: AppHandle<R>,
+    sources: State<'_, Sources>,
+    installer: State<'_, Installer>,
+    request: MutationRequest<ModsEnqueueImportPayload>,
+) -> LauncherResult<ModsImportQueued> {
+    crate::state::ledger::validate_request_id(&request.request_id)?;
+    let builds = request.payload.builds;
+    if builds.is_empty() {
+        return Err(nothing_picked());
+    }
+    let mods = mods(&app);
+    let root = app
+        .state::<AppState>()
+        .data_root()
+        .ok_or_else(|| LauncherError::internal("The data folder isn’t ready yet."))?;
+    let service = installer.get()?;
+    let mut instances = Vec::with_capacity(builds.len());
+    let mut operations = Vec::with_capacity(builds.len());
+
+    for (idx, build) in builds.into_iter().enumerate() {
+        let key = build.key;
+        let (hint_kind, hint, count, group) = {
+            let picked = picked_import(&mods);
+            let picked = picked
+                .iter()
+                .find(|p| p.found.key == key)
+                .ok_or_else(nothing_picked)?;
+            if picked.instance.is_some() {
+                return Err(crate::error::LauncherError::invalid_input(
+                    "There’s already an installation for this.",
+                ));
             }
-            "done"
+            (
+                picked.found.loader,
+                picked.loader_hint.clone(),
+                picked.found.mods,
+                picked.group.clone(),
+            )
+        };
+        if !crate::loader::valid_version(&build.game_version) {
+            return Err(crate::error::LauncherError::invalid_input(
+                "Choose a Minecraft version.",
+            ));
         }
-        Err(e) if e.code == crate::error::ErrorCode::OperationCancelled => "cancelled",
-        Err(_) => "failed",
-    };
-    let _ = app.emit(
-        crate::mods::PROGRESS_EVENT,
-        crate::mods::content::Progress {
-            instance_id: id.to_string(),
-            phase,
-            files: 0,
-            total_files: 0,
-            bytes: 0,
-            total_bytes: 0,
-        },
-    );
-    drop(claim);
-    result
+        let loader = match build.loader {
+            Some(kind) => {
+                let kind = kind.for_game(&build.game_version);
+                let hint_kind = hint_kind.map(|k| k.for_game(&build.game_version));
+                let list = sources
+                    .get()?
+                    .loader_versions(kind, &build.game_version)
+                    .await?;
+                let hint = hint.as_deref().filter(|_| hint_kind == Some(kind));
+                let version =
+                    crate::mods::import::pick_loader_version(&list, hint).ok_or_else(|| {
+                        crate::error::LauncherError::invalid_input(
+                            "This mod loader has no version for this Minecraft version.",
+                        )
+                    })?;
+                Some(crate::loader::LoaderChoice { kind, version })
+            }
+            None => None,
+        };
+        let create_req_id = if idx == 0 {
+            request.request_id.clone()
+        } else {
+            uuid::Uuid::new_v4().to_string()
+        };
+        let create = MutationRequest {
+            request_id: create_req_id,
+            payload: CreateInstancePayload {
+                liteloader: false,
+                display_name: build.display_name,
+                version_id: build.game_version,
+                loader,
+            },
+        };
+        let summary = blocking(app.clone(), move |state| {
+            let summary = state.create_instance_with(create, count)?;
+            if let Some(group) = group {
+                state.place_imported(summary.id, &group);
+                return Ok(state
+                    .snapshot()
+                    .instances
+                    .into_iter()
+                    .find(|i| i.id == summary.id)
+                    .unwrap_or(summary));
+            }
+            Ok(summary)
+        })
+        .await?;
+
+        let taken = {
+            let mut list = picked_import(&mods);
+            let pos = list
+                .iter()
+                .position(|p| p.found.key == key)
+                .ok_or_else(nothing_picked)?;
+            let mut item = list.remove(pos);
+            item.instance = Some(summary.id);
+            item
+        };
+        queued_imports(&mods).insert(summary.id, taken);
+        let op = enqueue_with_setup(
+            service,
+            &root,
+            &uuid::Uuid::new_v4().to_string(),
+            summary.id,
+            &crate::mods::pending::PendingSetup::Import,
+        )
+        .inspect_err(|_| {
+            queued_imports(&mods).remove(&summary.id);
+        })?;
+        instances.push(summary);
+        operations.push(op);
+    }
+
+    Ok(ModsImportQueued {
+        instances,
+        operations,
+    })
 }
 
 /// What the catalog knows of a picked source's mods, resource packs and
@@ -7705,41 +7768,6 @@ pub struct ModsPackInstancePayload {
     pub display_name: String,
 }
 
-/// A new installation for a ready modpack: its game version, its loader, and
-/// memory for its mods. Its files come with `mods_apply_pack`.
-#[tauri::command]
-pub async fn mods_create_pack_instance<R: Runtime>(
-    app: AppHandle<R>,
-    request: MutationRequest<ModsPackInstancePayload>,
-) -> LauncherResult<InstanceSummary> {
-    crate::state::ledger::validate_request_id(&request.request_id)?;
-    crate::mods::online(&app.state::<AppState>())?;
-    let info = mods(&app)
-        .client
-        .pack(&request.payload.version, false)
-        .await?;
-    if !info.ready() {
-        return Err(crate::error::LauncherError::invalid_input(
-            "The catalog is still preparing this modpack. Try again soon.",
-        ));
-    }
-    let loader = info.loader_choice()?;
-    let game = info.game.clone().unwrap_or_default();
-    let create = MutationRequest {
-        request_id: request.request_id,
-        payload: CreateInstancePayload {
-            liteloader: false,
-            display_name: request.payload.display_name,
-            version_id: game,
-            loader,
-        },
-    };
-    blocking(app, move |state| {
-        state.create_instance_with(create, info.mods)
-    })
-    .await
-}
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ModsApplyPackPayload {
@@ -7891,14 +7919,43 @@ async fn run_pack<R: Runtime>(
     picks: crate::mods::pack::PackPicks,
     cancel: &crate::download::CancelToken,
 ) -> LauncherResult<crate::mods::pack::PackReport> {
+    let (report, _) =
+        run_pack_with_sink(app, mods, root, id, info, meta, picks, cancel, None, None).await?;
+    Ok(report)
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn run_pack_with_sink<R: Runtime>(
+    app: &AppHandle<R>,
+    mods: &crate::mods::Mods,
+    root: &crate::storage::paths::DataRoot,
+    id: crate::storage::paths::InstanceId,
+    info: &crate::mods::pack::PackInfo,
+    meta: crate::mods::pack::PackMeta,
+    picks: crate::mods::pack::PackPicks,
+    cancel: &crate::download::CancelToken,
+    sink: Option<&dyn crate::download::ProgressSink>,
+    phase: Option<&crate::install::service::PhaseCallback<'_>>,
+) -> LauncherResult<(
+    crate::mods::pack::PackReport,
+    crate::download::DownloadReport,
+)> {
     use tauri::Emitter;
     let emitter = app.clone();
     let emit = move |progress: crate::mods::content::Progress| {
+        if let Some(report_phase) = phase
+            && progress.phase == "unpacking"
+        {
+            report_phase(
+                crate::state::dto::InstallState::UnpackingPack,
+                Some((progress.files, progress.total_files)),
+            );
+        }
         let _ = emitter.emit(crate::mods::PROGRESS_EVENT, progress);
     };
     let result = mods
         .content
-        .apply_pack(root, id, info, meta, &picks, cancel, &emit)
+        .apply_pack_with_sink(root, id, info, meta, &picks, cancel, sink, &emit)
         .await;
     if result.is_ok() {
         // The phone's check may run the first time on a system build and wait up to its
@@ -7920,14 +7977,14 @@ async fn run_pack<R: Runtime>(
         take_pack_graphics(&app.state::<AppState>(), root, id, info, phone_refused);
     }
     if let Err(error) = &result {
-        let phase = if error.code == crate::error::ErrorCode::OperationCancelled {
+        let phase_name = if error.code == crate::error::ErrorCode::OperationCancelled {
             "cancelled"
         } else {
             "failed"
         };
         emit(crate::mods::content::Progress {
             instance_id: id.to_string(),
-            phase,
+            phase: phase_name,
             files: 0,
             total_files: 0,
             bytes: 0,
@@ -7937,79 +7994,802 @@ async fn run_pack<R: Runtime>(
     result
 }
 
-/// Puts a ready modpack's files and overrides into an installation made for
-/// it; progress comes as `mods://progress`. Again on the same installation it
-/// finishes what stopped, changing only what is still as the pack left it.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ModsEnqueuePackPayload {
+    /// Existing installation when updating a pack; `None` creates a new one.
+    #[serde(default)]
+    pub instance_id: Option<crate::storage::paths::InstanceId>,
+    /// Name for a new installation (used when `instance_id` is `None`).
+    #[serde(default)]
+    pub display_name: Option<String>,
+    pub version: String,
+    #[serde(default)]
+    pub share: Option<String>,
+    #[serde(default)]
+    pub off: Option<Vec<String>>,
+    #[serde(default)]
+    pub update: bool,
+    #[serde(default)]
+    pub without_copy: bool,
+    #[serde(default)]
+    pub launch_after: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ModsPackQueued {
+    pub instance: InstanceSummary,
+    pub operation: crate::install::service::OperationStarted,
+}
+
+/// Non-blocking modpack install or update: creates the installation when needed,
+/// persists `pending-setup.json` for crash/cancel resumability, and queues a
+/// single-pass `Install` operation in [`crate::install::service::InstallService`].
 #[tauri::command]
-pub async fn mods_apply_pack<R: Runtime>(
+pub async fn mods_enqueue_pack_install<R: Runtime>(
     app: AppHandle<R>,
-    request: MutationRequest<ModsApplyPackPayload>,
-) -> LauncherResult<crate::mods::pack::PackReport> {
+    request: MutationRequest<ModsEnqueuePackPayload>,
+) -> LauncherResult<ModsPackQueued> {
     crate::state::ledger::validate_request_id(&request.request_id)?;
     let payload = request.payload;
-    let id = payload.instance_id;
-    let mods = mods(&app);
-    let claim = mods.content.claim(id)?;
     let state = app.state::<AppState>();
-    state.activity().ensure_instance_idle(id)?;
     crate::mods::online(&state)?;
-    let (root, instance) = crate::mods::content::instance_of(&state, id)?;
-    let (info, _, meta) = pack_for(
-        &mods.client,
-        &instance,
-        &payload.version,
-        payload.share.as_deref(),
-        false,
-    )
-    .await?;
-    let chosen = payload
-        .off
-        .as_deref()
-        .map(|paths| crate::mods::pack::unticked(&info, paths))
-        .transpose()?;
-    let before = crate::mods::content::load_lock(&root, id).pack;
-    let off = crate::mods::pack::turned_off(
-        &mods.client,
-        &root.game_dir(id),
-        before.as_ref(),
-        &info,
-        chosen.as_ref(),
-    )
-    .await;
-    let held = crate::mods::pack::held_by_pins(
-        &mods.client,
-        &root.game_dir(id),
-        &crate::mods::content::load_lock(&root, id),
-        &info,
-    )
-    .await;
-    // A pack shared by a code is not on the catalog's pages: not counted.
-    let project = meta.project_id.clone();
-    let result = run_pack(
-        &app,
-        &mods,
-        &root,
-        id,
-        &info,
-        meta,
-        crate::mods::pack::PackPicks {
-            off,
-            held,
-            ..Default::default()
-        },
-        &claim.cancel,
-    )
-    .await;
-    drop(claim);
-    count_pack(&state, &result, "installed");
-    if result.is_ok() && payload.share.is_none() {
-        crate::stats::note(&state, &crate::stats::Note::Project { id: &project });
+    let installer_state = app.state::<Installer>();
+    let installer = installer_state.get()?;
+    let root = state.require_data_root()?;
+
+    let instance = if payload.update {
+        let id = payload
+            .instance_id
+            .ok_or_else(|| LauncherError::invalid_input("Choose an installation to update."))?;
+        let summary = state
+            .snapshot()
+            .instances
+            .into_iter()
+            .find(|i| i.id == id)
+            .ok_or_else(|| {
+                LauncherError::new(
+                    ErrorCode::InstanceNotFound,
+                    "This installation no longer exists.",
+                )
+            })?;
+        // Ensure this installation is actually a modpack before queueing.
+        if crate::mods::content::load_lock(&root, id).pack.is_none() {
+            return Err(LauncherError::invalid_input(
+                "This installation was not made from a modpack.",
+            ));
+        }
+        summary
+    } else {
+        let display_name = payload.display_name.unwrap_or_default().trim().to_owned();
+        let info = mods(&app).client.pack(&payload.version, false).await?;
+        if !info.ready() {
+            return Err(LauncherError::invalid_input(
+                "The catalog is still preparing this modpack. Try again soon.",
+            ));
+        }
+        let loader = info.loader_choice()?;
+        let game = info.game.clone().unwrap_or_default();
+        let create = MutationRequest {
+            request_id: request.request_id.clone(),
+            payload: CreateInstancePayload {
+                liteloader: false,
+                display_name,
+                version_id: game,
+                loader,
+            },
+        };
+        blocking(app.clone(), move |state| {
+            state.create_instance_with(create, info.mods)
+        })
+        .await?
+    };
+
+    let setup = crate::mods::pending::PendingSetup::Pack {
+        version: payload.version,
+        share: payload.share,
+        off: payload.off,
+        update: payload.update,
+        without_copy: payload.without_copy,
+        launch_after: payload.launch_after,
+    };
+    let install_req = format!("{}:install", request.request_id);
+    let operation = enqueue_with_setup(installer, &root, &install_req, instance.id, &setup)?;
+    Ok(ModsPackQueued {
+        instance,
+        operation,
+    })
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ModsRetryWithoutCopyPayload {
+    pub instance_id: crate::storage::paths::InstanceId,
+}
+
+/// Retries a pending modpack update whose pre-update backup failed with
+/// `without_copy = true`, re-queueing it in `InstallService`.
+#[tauri::command]
+pub async fn mods_retry_pack_without_copy<R: Runtime>(
+    app: AppHandle<R>,
+    request: MutationRequest<ModsRetryWithoutCopyPayload>,
+) -> LauncherResult<crate::install::service::OperationStarted> {
+    crate::state::ledger::validate_request_id(&request.request_id)?;
+    let id = request.payload.instance_id;
+    let state = app.state::<AppState>();
+    let root = state.require_data_root()?;
+    let installer_state = app.state::<Installer>();
+    let installer = installer_state.get()?;
+    let Some(mut setup) = crate::mods::pending::load(&root, id) else {
+        return Err(LauncherError::invalid_input(
+            "There is no pending modpack update to retry.",
+        ));
+    };
+    match &mut setup {
+        crate::mods::pending::PendingSetup::Pack { without_copy, .. } => {
+            *without_copy = true;
+        }
+        _ => {
+            return Err(LauncherError::invalid_input(
+                "There is no pending modpack update to retry.",
+            ));
+        }
     }
-    // Installed by a code: on its owner's list "Installed by" (stage 5).
-    if result.is_ok() && payload.share.is_some() {
-        crate::mods::share::say_listed(&app, id);
+    enqueue_with_setup(installer, &root, &request.request_id, id, &setup)
+}
+
+/// Saves an installation's pending setup and queues its install: refused, with nothing
+/// saved, while the installation is already being installed or waits in the queue, and
+/// the setup dropped again when the queue refuses it.
+fn enqueue_with_setup(
+    installer: &crate::install::service::InstallService,
+    root: &crate::storage::paths::DataRoot,
+    request_id: &str,
+    id: crate::storage::paths::InstanceId,
+    setup: &crate::mods::pending::PendingSetup,
+) -> LauncherResult<crate::install::service::OperationStarted> {
+    installer.ensure_not_queued(id)?;
+    crate::mods::pending::save(root, id, setup)?;
+    let started = installer.enqueue(
+        request_id,
+        crate::storage::models::OperationKind::Install,
+        id,
+    );
+    if started.is_err() {
+        crate::mods::pending::clear(root, id);
+    }
+    started
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ModsQueuePreparingPackPayload {
+    pub version: String,
+    pub title: String,
+    pub display_name: String,
+    #[serde(default)]
+    pub share: Option<String>,
+}
+
+/// Moves a modpack that the catalog is still preparing (`preparing`/`fetching`)
+/// into the background `Downloads` panel: polls the catalog every 3s, and once
+/// `ready` creates the installation and queues it into `InstallService`.
+#[tauri::command]
+pub async fn mods_queue_preparing_pack<R: Runtime>(
+    app: AppHandle<R>,
+    request: MutationRequest<ModsQueuePreparingPackPayload>,
+) -> LauncherResult<crate::state::dto::PreparingPackView> {
+    crate::state::ledger::validate_request_id(&request.request_id)?;
+    let payload = request.payload;
+    let state = app.state::<AppState>();
+    crate::mods::online(&state)?;
+    let _ = app.state::<Installer>().get()?;
+    let display_name = payload.display_name.trim().to_owned();
+    if display_name.is_empty() || display_name.chars().count() > 64 {
+        return Err(LauncherError::invalid_input(
+            "Choose a name for the installation.",
+        ));
+    }
+    if let Some(existing) = state
+        .preparing_packs()
+        .into_iter()
+        .find(|p| p.version == payload.version && p.state == "preparing")
+    {
+        return Ok(existing);
+    }
+    let id = uuid::Uuid::new_v4().to_string();
+    let cancel = crate::download::CancelToken::new();
+    let view = crate::state::dto::PreparingPackView {
+        id: id.clone(),
+        version: payload.version.clone(),
+        title: payload.title.clone(),
+        display_name: display_name.clone(),
+        kept: 0,
+        total: 0,
+        state: "preparing".to_owned(),
+        error: None,
+    };
+    {
+        let m = mods(&app);
+        m.preparing
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .insert(id.clone(), cancel.clone());
+    }
+    state.upsert_preparing_pack(view.clone());
+
+    let app_bg = app.clone();
+    let prep_id = id.clone();
+    let version = payload.version;
+    let title = payload.title;
+    let share = payload.share;
+    tauri::async_runtime::spawn(async move {
+        let mut first = true;
+        loop {
+            if cancel.is_cancelled() {
+                break;
+            }
+            let fetched = {
+                let m = mods(&app_bg);
+                tokio::select! {
+                    res = m.client.pack(&version, first) => res,
+                    () = cancel.cancelled() => break,
+                }
+            };
+            first = false;
+            match fetched {
+                // Stopped while the catalog answered: nothing is made.
+                _ if cancel.is_cancelled() => break,
+                Ok(info) if info.ready() => {
+                    let state = app_bg.state::<AppState>();
+                    let root = match state.require_data_root() {
+                        Ok(r) => r,
+                        Err(e) => {
+                            state.upsert_preparing_pack(crate::state::dto::PreparingPackView {
+                                id: prep_id.clone(),
+                                version: version.clone(),
+                                title: title.clone(),
+                                display_name: display_name.clone(),
+                                kept: info.kept,
+                                total: info.total,
+                                state: "failed".to_owned(),
+                                error: Some(e.message),
+                            });
+                            break;
+                        }
+                    };
+                    let created = async {
+                        let loader = info.loader_choice()?;
+                        let game = info.game.clone().unwrap_or_default();
+                        let create = MutationRequest {
+                            request_id: uuid::Uuid::new_v4().to_string(),
+                            payload: CreateInstancePayload {
+                                liteloader: false,
+                                display_name: display_name.clone(),
+                                version_id: game,
+                                loader,
+                            },
+                        };
+                        let made = blocking(app_bg.clone(), move |state| {
+                            state.create_instance_with(create, info.mods)
+                        })
+                        .await?;
+                        let setup = crate::mods::pending::PendingSetup::Pack {
+                            version: version.clone(),
+                            share: share.clone(),
+                            off: None,
+                            update: false,
+                            without_copy: false,
+                            launch_after: false,
+                        };
+                        let installer_state = app_bg.state::<Installer>();
+                        let installer = installer_state.get()?;
+                        enqueue_with_setup(
+                            installer,
+                            &root,
+                            &uuid::Uuid::new_v4().to_string(),
+                            made.id,
+                            &setup,
+                        )?;
+                        Ok::<_, LauncherError>(())
+                    }
+                    .await;
+                    match created {
+                        Ok(()) => {
+                            state.remove_preparing_pack(&prep_id);
+                        }
+                        Err(e) => {
+                            state.upsert_preparing_pack(crate::state::dto::PreparingPackView {
+                                id: prep_id.clone(),
+                                version: version.clone(),
+                                title: title.clone(),
+                                display_name: display_name.clone(),
+                                kept: info.kept,
+                                total: info.total,
+                                state: "failed".to_owned(),
+                                error: Some(e.message),
+                            });
+                        }
+                    }
+                    break;
+                }
+                Ok(info) if info.state == "failed" => {
+                    app_bg.state::<AppState>().upsert_preparing_pack(
+                        crate::state::dto::PreparingPackView {
+                            id: prep_id.clone(),
+                            version: version.clone(),
+                            title: title.clone(),
+                            display_name: display_name.clone(),
+                            kept: info.kept,
+                            total: info.total,
+                            state: "failed".to_owned(),
+                            error: info.error.or_else(|| Some("other".to_owned())),
+                        },
+                    );
+                    break;
+                }
+                Ok(info) => {
+                    app_bg.state::<AppState>().upsert_preparing_pack(
+                        crate::state::dto::PreparingPackView {
+                            id: prep_id.clone(),
+                            version: version.clone(),
+                            title: title.clone(),
+                            display_name: display_name.clone(),
+                            kept: info.kept,
+                            total: info.total,
+                            state: "preparing".to_owned(),
+                            error: None,
+                        },
+                    );
+                }
+                Err(e) => {
+                    app_bg.state::<AppState>().upsert_preparing_pack(
+                        crate::state::dto::PreparingPackView {
+                            id: prep_id.clone(),
+                            version: version.clone(),
+                            title: title.clone(),
+                            display_name: display_name.clone(),
+                            kept: 0,
+                            total: 0,
+                            state: "failed".to_owned(),
+                            error: Some(e.message),
+                        },
+                    );
+                    break;
+                }
+            }
+            tokio::select! {
+                () = tokio::time::sleep(std::time::Duration::from_secs(3)) => {}
+                () = cancel.cancelled() => break,
+            }
+        }
+        mods(&app_bg)
+            .preparing
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .remove(&prep_id);
+        if cancel.is_cancelled() {
+            app_bg.state::<AppState>().remove_preparing_pack(&prep_id);
+        }
+    });
+
+    Ok(view)
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ModsCancelPreparingPackPayload {
+    pub id: String,
+}
+
+/// Cancels or dismisses a background preparing-pack entry from `Downloads`.
+#[tauri::command]
+pub fn mods_cancel_preparing_pack<R: Runtime>(
+    app: AppHandle<R>,
+    request: MutationRequest<ModsCancelPreparingPackPayload>,
+) -> LauncherResult<bool> {
+    crate::state::ledger::validate_request_id(&request.request_id)?;
+    let id = &request.payload.id;
+    let token = mods(&app)
+        .preparing
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .remove(id);
+    if let Some(cancel) = token {
+        cancel.cancel();
+    }
+    Ok(app.state::<AppState>().remove_preparing_pack(id))
+}
+
+/// Executes any pending setup (`instances/<id>/pending-setup.json`) inside
+/// [`crate::install::service::InstallService`] before Minecraft, the loader and
+/// Java are installed.
+///
+/// A setup that failed or was stopped is dropped, so no later install of the
+/// installation carries it out unasked; only a failed copy before an update stays,
+/// for "Try again without a copy".
+pub async fn run_pending_setup<R: Runtime>(
+    app: &AppHandle<R>,
+    ctx: crate::install::service::PrepareContext<'_>,
+) -> LauncherResult<Option<crate::install::service::PreparedInstance>> {
+    let (root, id) = (ctx.root.clone(), ctx.instance_id);
+    let result = pending_setup(app, ctx).await;
+    if let Err(error) = &result
+        && !crate::mods::content::rollback::is_copy_failure(error)
+    {
+        crate::mods::pending::clear(&root, id);
     }
     result
+}
+
+async fn pending_setup<R: Runtime>(
+    app: &AppHandle<R>,
+    ctx: crate::install::service::PrepareContext<'_>,
+) -> LauncherResult<Option<crate::install::service::PreparedInstance>> {
+    let Some(setup) = crate::mods::pending::load(ctx.root, ctx.instance_id) else {
+        return Ok(None);
+    };
+    let id = ctx.instance_id;
+    let mods = mods(app);
+    let state = app.state::<AppState>();
+    let claim = mods.content.claim_with_cancel(id, ctx.cancel.clone())?;
+    let (root, instance) = crate::mods::content::instance_of(&state, id)?;
+
+    match setup {
+        crate::mods::pending::PendingSetup::Pack {
+            version,
+            share,
+            off,
+            update,
+            without_copy,
+            launch_after,
+        } => {
+            crate::mods::online(&state)?;
+            if update {
+                let Some(installed) = crate::mods::content::load_lock(&root, id).pack else {
+                    crate::mods::pending::clear(&root, id);
+                    return Err(LauncherError::invalid_input(
+                        "This installation was not made from a modpack.",
+                    ));
+                };
+                let share = share.or_else(|| installed.share.clone());
+                let (info, loader, meta) = pack_for(
+                    &mods.client,
+                    &instance,
+                    &version,
+                    share.as_deref(),
+                    share.is_some(),
+                )
+                .await?;
+                if meta.project_id != installed.project_id {
+                    crate::mods::pending::clear(&root, id);
+                    return Err(LauncherError::invalid_input(
+                        "This is a different modpack, not the one the installation was made from.",
+                    ));
+                }
+                let chosen = off
+                    .as_deref()
+                    .map(|paths| crate::mods::pack::unticked(&info, paths))
+                    .transpose()?;
+                if !without_copy {
+                    (ctx.phase)(crate::state::dto::InstallState::BackingUp, None);
+                }
+                copy_whole(app, id, without_copy, true).await?;
+                let before = crate::mods::content::load_lock(&root, id).pack;
+                let removed = match &before {
+                    Some(before) => {
+                        crate::mods::pack::removed_by_player(
+                            &mods.client,
+                            &root.game_dir(id),
+                            before,
+                            &info,
+                        )
+                        .await
+                    }
+                    None => Default::default(),
+                };
+                let off_set = crate::mods::pack::turned_off(
+                    &mods.client,
+                    &root.game_dir(id),
+                    before.as_ref(),
+                    &info,
+                    chosen.as_ref(),
+                )
+                .await;
+                let held = crate::mods::pack::held_by_pins(
+                    &mods.client,
+                    &root.game_dir(id),
+                    &crate::mods::content::load_lock(&root, id),
+                    &info,
+                )
+                .await;
+                let picks = crate::mods::pack::PackPicks {
+                    removed,
+                    off: off_set,
+                    held,
+                };
+                let res = run_pack_with_sink(
+                    app,
+                    &mods,
+                    &root,
+                    id,
+                    &info,
+                    meta,
+                    picks,
+                    &claim.cancel,
+                    Some(ctx.sink),
+                    Some(ctx.phase),
+                )
+                .await;
+                drop(claim);
+                count_pack(&state, &res, "updated");
+                let (report, downloads) = res?;
+                follow_pack_in_own_install(&state, &instance, info.game.as_deref(), loader)?;
+                crate::mods::pending::clear(&root, id);
+                if crate::mods::content::load_lock(&root, id)
+                    .pack
+                    .is_some_and(|p| p.share.is_some())
+                {
+                    crate::stats::event(&state, crate::stats::Area::Pack, "code_updated");
+                    crate::mods::share::say_listed(app, id);
+                }
+                // Skip Minecraft/loader install if the installation is already Ready
+                // and the existing lock still matches the updated version/loader.
+                let now_instance = state.instance(id);
+                let skip_game_install = now_instance.as_ref().is_some_and(|inst| {
+                    inst.health == crate::storage::models::InstallationHealth::Ready
+                        && matches!(
+                            crate::storage::reconcile::read_lock(&root.install_lock(id)),
+                            Ok(crate::storage::reconcile::LockState::Complete(lock))
+                                if lock.instance_id == id
+                                    && lock.version_id == inst.version_id
+                                    && lock.loader.as_ref().map(crate::storage::models::LockedLoader::choice) == inst.loader
+                        )
+                });
+                Ok(Some(crate::install::service::PreparedInstance {
+                    skip_game_install,
+                    downloads,
+                    pack: Some(crate::state::dto::PackOutcome {
+                        left_out: report.left_out,
+                        kept_yours: report.kept_yours,
+                        removed_by_you: report.removed_by_you,
+                        pinned: report.pinned,
+                        updated: true,
+                    }),
+                    launch_after,
+                }))
+            } else {
+                let (info, _, meta) =
+                    pack_for(&mods.client, &instance, &version, share.as_deref(), false).await?;
+                let chosen = off
+                    .as_deref()
+                    .map(|paths| crate::mods::pack::unticked(&info, paths))
+                    .transpose()?;
+                let before = crate::mods::content::load_lock(&root, id).pack;
+                let off_set = crate::mods::pack::turned_off(
+                    &mods.client,
+                    &root.game_dir(id),
+                    before.as_ref(),
+                    &info,
+                    chosen.as_ref(),
+                )
+                .await;
+                let held = crate::mods::pack::held_by_pins(
+                    &mods.client,
+                    &root.game_dir(id),
+                    &crate::mods::content::load_lock(&root, id),
+                    &info,
+                )
+                .await;
+                let project = meta.project_id.clone();
+                let res = run_pack_with_sink(
+                    app,
+                    &mods,
+                    &root,
+                    id,
+                    &info,
+                    meta,
+                    crate::mods::pack::PackPicks {
+                        off: off_set,
+                        held,
+                        ..Default::default()
+                    },
+                    &claim.cancel,
+                    Some(ctx.sink),
+                    Some(ctx.phase),
+                )
+                .await;
+                drop(claim);
+                count_pack(&state, &res, "installed");
+                let (report, downloads) = res?;
+                crate::mods::pending::clear(&root, id);
+                if share.is_none() {
+                    crate::stats::note(&state, &crate::stats::Note::Project { id: &project });
+                } else {
+                    crate::mods::share::say_listed(app, id);
+                }
+                Ok(Some(crate::install::service::PreparedInstance {
+                    skip_game_install: false,
+                    downloads,
+                    pack: Some(crate::state::dto::PackOutcome {
+                        left_out: report.left_out,
+                        kept_yours: report.kept_yours,
+                        removed_by_you: report.removed_by_you,
+                        pinned: report.pinned,
+                        updated: false,
+                    }),
+                    launch_after,
+                }))
+            }
+        }
+        crate::mods::pending::PendingSetup::Mood { mood, game, blocks } => {
+            use crate::mods::{content, mood as mood_mod};
+            crate::mods::online(&state)?;
+            let set = mods.client.mood_set(&mood, &game, &blocks).await?;
+            let target = content::Target::of(&instance);
+            if target.game != set.game || target.loader != Some(set.loader) {
+                crate::mods::pending::clear(&root, id);
+                return Err(LauncherError::invalid_input(
+                    "This mood needs a different Minecraft version or mod loader than this installation has.",
+                ));
+            }
+            let total = u64::try_from(set.picks.len()).unwrap_or(0);
+            (ctx.phase)(
+                crate::state::dto::InstallState::DownloadingMods,
+                Some((0, total)),
+            );
+            let result = mood_work_with_phase(
+                app,
+                &mods,
+                &root,
+                id,
+                &target,
+                MoodWork::Put(&set.picks),
+                &claim.cancel,
+                Some(ctx.phase),
+            )
+            .await;
+            drop(claim);
+            let report = result?;
+            let installed = installed_now(&root, id).await?;
+            let before = mood_mod::load_memory(&root, id).filter(|m| m.mood == mood);
+            let projects = mood_mod::remembered(
+                before.as_ref().map_or(&[][..], |m| &m.projects),
+                &set,
+                &installed,
+            );
+            let mut memory = mood_mod::MoodMemory::new(
+                &mood,
+                &set,
+                &blocks,
+                projects,
+                chrono::Utc::now().timestamp(),
+            );
+            if let Some(before) = before {
+                memory.declined = before.declined;
+            }
+            mood_mod::save_memory(&root, id, &memory)?;
+            crate::stats::event(&state, crate::stats::Area::MoodStep, "installed");
+            crate::mods::pending::clear(&root, id);
+            Ok(Some(crate::install::service::PreparedInstance {
+                skip_game_install: false,
+                downloads: crate::download::DownloadReport {
+                    downloaded_files: u64::from(report.added),
+                    ..crate::download::DownloadReport::default()
+                },
+                pack: None,
+                launch_after: false,
+            }))
+        }
+        crate::mods::pending::PendingSetup::RoomPack {
+            version,
+            sha256,
+            title,
+        } => {
+            use crate::mods::Catalog;
+            crate::mods::online(&state)?;
+            let changed = || {
+                crate::mods::pending::clear(&root, id);
+                room_pack_changed()
+            };
+            let info = mods.client.pack(&version, false).await?;
+            if !info.ready()
+                || info.archive.as_ref().map(|a| a.sha256.as_str()) != Some(sha256.as_str())
+                || info.game.as_deref() != Some(instance.version_id.as_str())
+            {
+                return Err(changed());
+            }
+            let loader = info.loader_choice()?.ok_or_else(changed)?;
+            if instance.loader.as_ref().map(|l| l.kind) != Some(loader.kind) {
+                return Err(changed());
+            }
+            let found = mods.client.version(&version).await?;
+            if found.id != version {
+                return Err(changed());
+            }
+            let meta = crate::mods::pack::PackMeta {
+                project_id: found.project_id.clone(),
+                version_id: found.id.clone(),
+                title,
+                version_number: crate::mods::line(&found.number, 128),
+                icon: None,
+                share: None,
+            };
+            let res = run_pack_with_sink(
+                app,
+                &mods,
+                &root,
+                id,
+                &info,
+                meta,
+                Default::default(),
+                &claim.cancel,
+                Some(ctx.sink),
+                Some(ctx.phase),
+            )
+            .await;
+            drop(claim);
+            count_pack(&state, &res, "installed");
+            let (report, downloads) = res?;
+            crate::mods::pending::clear(&root, id);
+            Ok(Some(crate::install::service::PreparedInstance {
+                skip_game_install: false,
+                downloads,
+                pack: Some(crate::state::dto::PackOutcome {
+                    left_out: report.left_out,
+                    kept_yours: report.kept_yours,
+                    removed_by_you: report.removed_by_you,
+                    pinned: report.pinned,
+                    updated: false,
+                }),
+                launch_after: false,
+            }))
+        }
+        crate::mods::pending::PendingSetup::Import => {
+            // What to bring in is known only to this run of the launcher: after a
+            // restart the build is picked again, and the empty installation never
+            // passes for brought in.
+            let Some(picked) = queued_imports(&mods).get(&id).cloned() else {
+                return Err(LauncherError::invalid_input(
+                    "The launcher was restarted before this build’s files were copied. Import it again.",
+                ));
+            };
+            let result = run_import_apply_with_phase(
+                app,
+                &mods,
+                &root,
+                id,
+                picked,
+                &claim.cancel,
+                ctx.phase,
+            )
+            .await;
+            drop(claim);
+            let report = result?;
+            {
+                let mut queued = queued_imports(&mods);
+                queued.remove(&id);
+                let none_queued = queued.is_empty();
+                drop(queued);
+                let none_picked = picked_import(&mods).is_empty();
+                if none_queued && none_picked {
+                    end_phone_move(&mods);
+                }
+            }
+            crate::mods::pending::clear(&root, id);
+            Ok(Some(crate::install::service::PreparedInstance {
+                skip_game_install: false,
+                downloads: crate::download::DownloadReport {
+                    downloaded_files: report.files,
+                    reused_files: report.kept,
+                    ..crate::download::DownloadReport::default()
+                },
+                pack: None,
+                launch_after: false,
+            }))
+        }
+    }
 }
 
 // ----- installations by mood -----
@@ -8115,15 +8895,15 @@ pub(crate) fn preferred_loader(
     Ok(choice)
 }
 
-/// A new installation for a mood's set: its game version, its loader at the
-/// version the new-installation form would pick, and memory for its mods
-/// The set is asked for first, which proves the choice was checked
-/// together; its files come with `mods_apply_mood`.
+/// Creates a mood installation, writes `PendingSetup::Mood`, and enqueues
+/// `OperationKind::Install` in `InstallService` so mods + Minecraft/loader/Java
+/// download together in the background Downloads panel.
 #[tauri::command]
-pub async fn mods_create_mood_instance<R: Runtime>(
+pub async fn mods_enqueue_mood_install<R: Runtime>(
     app: AppHandle<R>,
+    installer: State<'_, Installer>,
     request: MutationRequest<ModsMoodInstancePayload>,
-) -> LauncherResult<InstanceSummary> {
+) -> LauncherResult<ModsPackQueued> {
     crate::state::ledger::validate_request_id(&request.request_id)?;
     crate::mods::online(&app.state::<AppState>())?;
     let payload = request.payload;
@@ -8146,19 +8926,36 @@ pub async fn mods_create_mood_instance<R: Runtime>(
             loader: Some(loader),
         },
     };
-    let made = blocking(app.clone(), move |state| {
+    let instance = blocking(app.clone(), move |state| {
         state.create_instance_with(create, set.mods)
     })
-    .await;
-    if made.is_ok() {
-        count_mood_choice(
-            &app.state::<AppState>(),
-            &payload.mood,
-            payload.blocks.len(),
-            payload.surprise,
-        );
-    }
-    made
+    .await?;
+    count_mood_choice(
+        &app.state::<AppState>(),
+        &payload.mood,
+        payload.blocks.len(),
+        payload.surprise,
+    );
+    let root = app
+        .state::<AppState>()
+        .data_root()
+        .ok_or_else(|| LauncherError::internal("The data folder isn’t ready yet."))?;
+    let service = installer.get()?;
+    let operation = enqueue_with_setup(
+        service,
+        &root,
+        &uuid::Uuid::new_v4().to_string(),
+        instance.id,
+        &crate::mods::pending::PendingSetup::Mood {
+            mood: payload.mood,
+            game: payload.game,
+            blocks: payload.blocks,
+        },
+    )?;
+    Ok(ModsPackQueued {
+        instance,
+        operation,
+    })
 }
 
 /// The choice an installation by mood was made with: the mood by
@@ -8185,74 +8982,6 @@ pub struct ModsApplyMoodPayload {
     pub blocks: Vec<String>,
 }
 
-/// Puts a mood's set into an installation made for it, each version with
-/// what it needs, in the set's order; progress comes as `mods://progress` for
-/// each and `mods://mood` for the whole. A version that cannot go in is
-/// skipped with its reason; an error stops it, and once more it goes on from
-/// there (what went in is `there`). The installation remembers its mood
-/// (stage 5): the blocks, and the set's projects that are in it.
-#[tauri::command]
-pub async fn mods_apply_mood<R: Runtime>(
-    app: AppHandle<R>,
-    request: MutationRequest<ModsApplyMoodPayload>,
-) -> LauncherResult<crate::mods::mood::MoodReport> {
-    use crate::mods::{content, mood};
-    crate::state::ledger::validate_request_id(&request.request_id)?;
-    let payload = request.payload;
-    let id = payload.instance_id;
-    let mods = mods(&app);
-    let claim = mods.content.claim(id)?;
-    let state = app.state::<AppState>();
-    state.activity().ensure_instance_idle(id)?;
-    crate::mods::online(&state)?;
-    let (root, instance) = content::instance_of(&state, id)?;
-    let set = mods
-        .client
-        .mood_set(&payload.mood, &payload.game, &payload.blocks)
-        .await?;
-    let target = content::Target::of(&instance);
-    if target.game != set.game || target.loader != Some(set.loader) {
-        return Err(LauncherError::invalid_input(
-            "This mood needs a different Minecraft version or mod loader than this installation has.",
-        ));
-    }
-    let result = mood_work(
-        &app,
-        &mods,
-        &root,
-        id,
-        &target,
-        MoodWork::Put(&set.picks),
-        &claim.cancel,
-    )
-    .await;
-    if result.is_ok() {
-        // The same mood again keeps what the player declined, and the projects
-        // they removed stay removed.
-        let installed = installed_now(&root, id).await?;
-        let before = mood::load_memory(&root, id).filter(|m| m.mood == payload.mood);
-        let projects = mood::remembered(
-            before.as_ref().map_or(&[][..], |m| &m.projects),
-            &set,
-            &installed,
-        );
-        let mut memory = mood::MoodMemory::new(
-            &payload.mood,
-            &set,
-            &payload.blocks,
-            projects,
-            chrono::Utc::now().timestamp(),
-        );
-        if let Some(before) = before {
-            memory.declined = before.declined;
-        }
-        mood::save_memory(&root, id, &memory)?;
-        crate::stats::event(&state, crate::stats::Area::MoodStep, "installed");
-    }
-    drop(claim);
-    result
-}
-
 /// What goes into an installation by mood: a whole set, or what a newer set
 /// changes.
 enum MoodWork<'a> {
@@ -8273,7 +9002,8 @@ async fn installed_now(
 
 /// Puts a mood's versions in, with progress as `mods://progress` for each
 /// and `mods://mood` for the whole; an error says so on `mods://progress`.
-async fn mood_work<R: Runtime>(
+#[allow(clippy::too_many_arguments)]
+async fn mood_work_with_phase<R: Runtime>(
     app: &AppHandle<R>,
     mods: &Arc<crate::mods::Mods>,
     root: &crate::storage::paths::DataRoot,
@@ -8281,6 +9011,7 @@ async fn mood_work<R: Runtime>(
     target: &crate::mods::content::Target,
     work: MoodWork<'_>,
     cancel: &crate::download::CancelToken,
+    phase: Option<&crate::install::service::PhaseCallback<'_>>,
 ) -> LauncherResult<crate::mods::mood::MoodReport> {
     use crate::mods::{content, mood};
     use tauri::Emitter;
@@ -8296,6 +9027,12 @@ async fn mood_work<R: Runtime>(
     };
     let emitter = app.clone();
     let each = move |done: u32, total: u32| {
+        if let Some(report_phase) = phase {
+            report_phase(
+                crate::state::dto::InstallState::DownloadingMods,
+                Some((u64::from(done), u64::from(total))),
+            );
+        }
         let _ = emitter.emit(
             mood::MOOD_EVENT,
             mood::MoodProgress {
@@ -8452,23 +9189,22 @@ pub struct ModsMoodBlockPayload {
     pub without_copy: bool,
 }
 
-/// "Add" (stage 5): a block of the installation's own mood goes in.
-/// The whole installation is backed up first, as before a pack's
-/// update; then of the set of its blocks and the new one, as the catalog
-/// checked them together, what is new to the installation goes in as
-/// `mods_apply_mood` puts it: not what is there in another version (that is
-/// the set's update) nor what the player removed. Progress as there.
-#[tauri::command]
-pub async fn mods_mood_add<R: Runtime>(
-    app: AppHandle<R>,
-    request: MutationRequest<ModsMoodBlockPayload>,
+/// "Add" (stage 5): a block of the installation's own mood goes in, as the content
+/// queue runs it. The whole installation is backed up first, as
+/// before a pack's update; then of the set of its blocks and the new one, as the
+/// catalog checked them together, what is new to the installation goes in: not what
+/// is there in another version (that is the set's update) nor what the player removed.
+pub(crate) async fn mood_add<R: Runtime>(
+    app: &AppHandle<R>,
+    id: crate::storage::paths::InstanceId,
+    block: &str,
+    without_copy: bool,
+    cancel: &crate::download::CancelToken,
+    phase: &crate::install::service::PhaseCallback<'_>,
 ) -> LauncherResult<crate::mods::mood::MoodReport> {
     use crate::mods::{content, mood};
-    crate::state::ledger::validate_request_id(&request.request_id)?;
-    let payload = request.payload;
-    let id = payload.instance_id;
-    let mods = mods(&app);
-    let claim = mods.content.claim(id)?;
+    let mods = mods(app);
+    let claim = mods.content.claim_with_cancel(id, cancel.clone())?;
     let state = app.state::<AppState>();
     state.activity().ensure_instance_idle(id)?;
     crate::mods::online(&state)?;
@@ -8476,9 +9212,9 @@ pub async fn mods_mood_add<R: Runtime>(
     let mut memory = mood_of(&root, &instance)?;
     let lang = crate::i18n::tag(state.settings().language.as_str());
     let moods = mods.client.moods(Some(&memory.game), lang).await?;
-    mood::check_addon(&memory, &moods, &payload.block)?;
+    mood::check_addon(&memory, &moods, block)?;
     let mut blocks = memory.blocks.clone();
-    blocks.push(payload.block.clone());
+    blocks.push(block.to_owned());
     let set = mods
         .client
         .mood_set(&memory.mood, &memory.game, &blocks)
@@ -8489,17 +9225,18 @@ pub async fn mods_mood_add<R: Runtime>(
             "This mood needs a different Minecraft version or mod loader than this installation has.",
         ));
     }
-    copy_whole(&app, id, payload.without_copy).await?;
+    copy_whole(app, id, without_copy, false).await?;
     let installed = installed_now(&root, id).await?;
     let kept = mood::new_to(&set, &memory, &installed);
-    let result = mood_work(
-        &app,
+    let result = mood_work_with_phase(
+        app,
         &mods,
         &root,
         id,
         &target,
         MoodWork::Put(&kept.picks),
         &claim.cancel,
+        Some(phase),
     )
     .await;
     if result.is_ok() {
@@ -8562,32 +9299,22 @@ pub async fn mods_mood_decline<R: Runtime>(
     Ok(())
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct ModsMoodUpdatePayload {
-    pub instance_id: crate::storage::paths::InstanceId,
-    /// The player chose to go on without the copy.
-    #[serde(default)]
-    pub without_copy: bool,
-}
-
 /// "Update" (stage 5): the catalog's set of the installation's blocks
-/// goes in as a pack's update. The whole installation is backed up
-/// first; each mod with another version in the set is replaced the
-/// way a single update replaces it, only the launcher's own files and none
-/// the player pinned; mods the player removed do not come back; mods new to
-/// the set go in. Progress as `mods_apply_mood`.
-#[tauri::command]
-pub async fn mods_mood_update<R: Runtime>(
-    app: AppHandle<R>,
-    request: MutationRequest<ModsMoodUpdatePayload>,
+/// goes in as a pack's update, as a job of the content queue.
+/// The whole installation is backed up first; each mod with another
+/// version in the set is replaced the way a single update replaces it, only the
+/// launcher's own files and none the player pinned; mods the player removed do
+/// not come back; mods new to the set go in. `phase` hears versions done.
+async fn mood_update<R: Runtime>(
+    app: &AppHandle<R>,
+    id: crate::storage::paths::InstanceId,
+    without_copy: bool,
+    cancel: &crate::download::CancelToken,
+    phase: &crate::install::service::PhaseCallback<'_>,
 ) -> LauncherResult<crate::mods::mood::MoodReport> {
     use crate::mods::{content, mood};
-    crate::state::ledger::validate_request_id(&request.request_id)?;
-    let id = request.payload.instance_id;
-    let without_copy = request.payload.without_copy;
-    let mods = mods(&app);
-    let claim = mods.content.claim(id)?;
+    let mods = mods(app);
+    let claim = mods.content.claim_with_cancel(id, cancel.clone())?;
     let state = app.state::<AppState>();
     state.activity().ensure_instance_idle(id)?;
     crate::mods::online(&state)?;
@@ -8608,15 +9335,16 @@ pub async fn mods_mood_update<R: Runtime>(
     if !found.due() && found.new.is_empty() {
         return Ok(mood::MoodReport::default());
     }
-    copy_whole(&app, id, without_copy).await?;
-    let result = mood_work(
-        &app,
+    copy_whole(app, id, without_copy, false).await?;
+    let result = mood_work_with_phase(
+        app,
         &mods,
         &root,
         id,
         &target,
         MoodWork::Update(&found),
         &claim.cancel,
+        Some(phase),
     )
     .await;
     if result.is_ok() {
@@ -8637,6 +9365,7 @@ async fn copy_whole<R: Runtime>(
     app: &AppHandle<R>,
     id: crate::storage::paths::InstanceId,
     without_copy: bool,
+    own_install: bool,
 ) -> LauncherResult<()> {
     if without_copy {
         return Ok(());
@@ -8650,12 +9379,15 @@ async fn copy_whole<R: Runtime>(
             crate::backup::Store::new(root.path()).latest(id, &crate::backup::Scope::Installation);
         let need = crate::backup::Store::new_bytes_at_most(&game, latest.as_ref()).map_err(mark)?;
         crate::worlds::safety::ensure_space(root.path(), need).map_err(mark)?;
-        let made = crate::backup::create(
-            state,
-            id,
-            crate::backup::Scope::Installation,
-            crate::backup::Reason::BeforeUpdate,
-        )
+        let scope = crate::backup::Scope::Installation;
+        let reason = crate::backup::Reason::BeforeUpdate;
+        // Inside the installation's own install (a pending pack update) the
+        // install already holds the main permit.
+        let made = if own_install {
+            crate::backup::create_in_own_install(state, id, scope, reason)
+        } else {
+            crate::backup::create(state, id, scope, reason)
+        }
         .map_err(mark)?;
         crate::mods::content::rollback::save_whole(&root, &instance, &made)
     })
@@ -8672,89 +9404,6 @@ fn count_pack<T>(state: &AppState, result: &crate::error::LauncherResult<T>, don
         }
         Err(_) => {}
     }
-}
-
-/// Updates an installation made from a modpack to another version of the
-/// same pack. The whole installation is backed up first;
-/// the player's own changes stay, and the loader follows the pack.
-#[tauri::command]
-pub async fn mods_update_pack<R: Runtime>(
-    app: AppHandle<R>,
-    request: MutationRequest<ModsApplyPackPayload>,
-) -> LauncherResult<crate::mods::pack::PackReport> {
-    let id = request.payload.instance_id;
-    let result = update_pack(&app, request).await;
-    let state = app.state::<AppState>();
-    count_pack(&state, &result, "updated");
-    // Put in by its code (stage 4).
-    if result.is_ok()
-        && let Ok((root, _)) = crate::mods::content::instance_of(&state, id)
-        && crate::mods::content::load_lock(&root, id)
-            .pack
-            .is_some_and(|p| p.share.is_some())
-    {
-        crate::stats::event(&state, crate::stats::Area::Pack, "code_updated");
-        // The owner's list "Installed by" shows the new version (stage 5).
-        crate::mods::share::say_listed(&app, id);
-    }
-    result
-}
-
-async fn update_pack<R: Runtime>(
-    app: &AppHandle<R>,
-    request: MutationRequest<ModsApplyPackPayload>,
-) -> LauncherResult<crate::mods::pack::PackReport> {
-    let app = app.clone();
-    crate::state::ledger::validate_request_id(&request.request_id)?;
-    let payload = request.payload;
-    let id = payload.instance_id;
-    let mods = mods(&app);
-    let claim = mods.content.claim(id)?;
-    let state = app.state::<AppState>();
-    state.activity().ensure_instance_idle(id)?;
-    crate::mods::online(&state)?;
-    let (root, instance) = crate::mods::content::instance_of(&state, id)?;
-    let Some(installed) = crate::mods::content::load_lock(&root, id).pack else {
-        return Err(crate::error::LauncherError::invalid_input(
-            "This installation was not made from a modpack.",
-        ));
-    };
-    // A pack that came by a code is updated by it: it is not on the
-    // catalog's pages.
-    let share = payload.share.or_else(|| installed.share.clone());
-    let (info, loader, meta) = pack_for(
-        &mods.client,
-        &instance,
-        &payload.version,
-        share.as_deref(),
-        share.is_some(),
-    )
-    .await?;
-    if meta.project_id != installed.project_id {
-        return Err(crate::error::LauncherError::invalid_input(
-            "This is a different modpack, not the one the installation was made from.",
-        ));
-    }
-    let chosen = payload
-        .off
-        .as_deref()
-        .map(|paths| crate::mods::pack::unticked(&info, paths))
-        .transpose()?;
-    let report = pack_update(
-        &app,
-        &mods,
-        &root,
-        &instance,
-        &info,
-        loader,
-        meta,
-        Some(chosen),
-        payload.without_copy,
-        &claim.cancel,
-    )
-    .await?;
-    drop(claim);
-    Ok(report)
 }
 
 /// Another version of the pack into its installation: the whole
@@ -8775,7 +9424,7 @@ async fn pack_update<R: Runtime>(
     cancel: &crate::download::CancelToken,
 ) -> LauncherResult<crate::mods::pack::PackReport> {
     let id = instance.id;
-    copy_whole(app, id, without_copy).await?;
+    copy_whole(app, id, without_copy, false).await?;
     // Mods the player removed from the previous version stay out.
     let before = crate::mods::content::load_lock(root, id).pack;
     let removed = match &before {
@@ -8848,6 +9497,54 @@ fn follow_game<R: Runtime>(
     state
         .console()
         .info("Mods: an installation moved to its pack's Minecraft version; install to apply");
+    Ok(())
+}
+
+/// The installation moved to the pack's Minecraft version and loader inside its own
+/// install (a pending pack update): that install holds the installation, so no
+/// check for another operation, and it installs the new version right after.
+fn follow_pack_in_own_install(
+    state: &AppState,
+    instance: &crate::storage::models::InstanceFile,
+    game: Option<&str>,
+    loader: Option<crate::loader::LoaderChoice>,
+) -> LauncherResult<()> {
+    let kind_moved = loader.as_ref().map(|l| l.kind) != instance.loader.as_ref().map(|l| l.kind);
+    match game {
+        Some(game) if game != instance.version_id || kind_moved => {
+            if !crate::loader::valid_version(game) {
+                return Err(crate::error::LauncherError::invalid_input(
+                    "This modpack uses a Minecraft version the launcher doesn’t know.",
+                ));
+            }
+            if let Some(loader) = &loader {
+                loader.validate()?;
+            }
+            state.update_instance(instance.id, |i| {
+                i.version_id = game.to_owned();
+                i.loader = loader;
+                i.manifest_sha1 = None;
+                i.health = crate::storage::models::InstallationHealth::NotInstalled;
+            })?;
+        }
+        _ => {
+            let Some(loader) = loader.filter(|l| instance.loader.as_ref() != Some(l)) else {
+                return Ok(());
+            };
+            loader.validate()?;
+            state.update_instance(instance.id, |i| {
+                // LiteLoader goes next to Forge only.
+                if loader.kind != crate::loader::LoaderKind::Forge {
+                    i.liteloader = None;
+                }
+                i.loader = Some(loader);
+                i.health = crate::storage::models::InstallationHealth::NotInstalled;
+            })?;
+        }
+    }
+    state
+        .console()
+        .info("Mods: an installation follows its pack's Minecraft version and loader");
     Ok(())
 }
 
@@ -13529,7 +14226,7 @@ pub async fn worlds_handoff_accept<R: Runtime>(
     handoff: String,
 ) -> LauncherResult<crate::worlds::app::LocalWorld> {
     worlds(&app)
-        .handoff_accept(&app.state::<AppState>(), &room, &handoff)
+        .handoff_accept(&app.state::<AppState>(), &mods(&app), &room, &handoff)
         .await
 }
 
@@ -13772,31 +14469,23 @@ async fn room_pack_instance<R: Runtime>(
         }
         crate::worlds::pack::RoomStep::Install => {}
     }
-    let claim = mods.content.claim(id)?;
+    mods.content.ensure_idle(id)?;
     state.activity().ensure_instance_idle(id)?;
-    let meta = crate::mods::pack::PackMeta {
-        project_id: version.project_id.clone(),
-        version_id: version.id.clone(),
-        title: crate::mods::line(&room.name, 256),
-        version_number: crate::mods::line(&version.number, 128),
-        icon: None,
-        share: None,
-    };
-    run_pack(
-        app,
-        &mods,
+    // The pack goes in with Minecraft, the loader and Java in the queue of
+    // installs: the interface queues the installation next.
+    crate::mods::pending::save(
         &root,
         id,
-        &info,
-        meta,
-        Default::default(),
-        &claim.cancel,
-    )
-    .await?;
-    drop(claim);
+        &crate::mods::pending::PendingSetup::RoomPack {
+            version: version.id,
+            sha256: pack.sha256.clone(),
+            title: crate::mods::line(&room.name, 256),
+        },
+    )?;
+    let _ = ready;
     Ok(WorldsInstance {
         instance_id: id,
-        ready,
+        ready: false,
         consent: None,
     })
 }
@@ -13883,6 +14572,13 @@ pub async fn worlds_play<R: Runtime>(
     launcher
         .launch_joining(&request.request_id, instance.id, mode, None)
         .await
+}
+
+/// Opens Apple's Terminal app on macOS so a player on Apple silicon can paste
+/// and run `softwareupdate --install-rosetta`.
+#[tauri::command]
+pub fn open_macos_terminal() -> LauncherResult<()> {
+    crate::runtime::rosetta::open_terminal()
 }
 
 #[cfg(test)]

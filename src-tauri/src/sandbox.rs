@@ -669,31 +669,70 @@ mod imp {
         if std::fs::remove_dir_all(tmp).is_ok() {
             return true;
         }
-        let mut stack = vec![tmp.to_path_buf()];
+        use rustix::fs::{Mode, OFlags};
+        use std::os::fd::{AsRawFd, OwnedFd};
+        use std::sync::Arc;
+        // Each folder is opened from the one above it, held, without following a link:
+        // a folder the game swaps for a link while this runs fails to open and is passed
+        // by, so the walk never leaves `tmp` and no rights outside it change. A folder
+        // without rights cannot be read open, so it is opened as a path handle, its
+        // rights changed through that, and only then read through the same handle.
+        const HELD: OFlags = OFlags::PATH
+            .union(OFlags::DIRECTORY)
+            .union(OFlags::NOFOLLOW)
+            .union(OFlags::CLOEXEC);
+        let Ok(root) = rustix::fs::open(tmp, HELD, Mode::empty()) else {
+            return false;
+        };
+        let mut stack: Vec<(Option<Arc<OwnedFd>>, std::ffi::OsString)> =
+            vec![(None, std::ffi::OsString::new())];
+        let mut root = Some(root);
         let mut seen = 0;
-        while let Some(dir) = stack.pop() {
+        while let Some((parent, name)) = stack.pop() {
             seen += 1;
             if seen > 100_000 {
                 return false;
             }
-            // Opened without following a link, so its target's rights are never changed,
-            // and the rights given to the folder opened.
-            // A folder without rights cannot be read open, so it is held by its path
-            // handle and changed through that.
-            let Ok(opened) = rustix::fs::open(
-                &dir,
-                rustix::fs::OFlags::PATH
-                    | rustix::fs::OFlags::DIRECTORY
-                    | rustix::fs::OFlags::NOFOLLOW
-                    | rustix::fs::OFlags::CLOEXEC,
-                rustix::fs::Mode::empty(),
+            let opened = match parent {
+                None => match root.take() {
+                    Some(root) => root,
+                    None => continue,
+                },
+                Some(parent) => {
+                    match rustix::fs::openat(&*parent, name.as_os_str(), HELD, Mode::empty()) {
+                        Ok(opened) => opened,
+                        Err(_) => continue,
+                    }
+                }
+            };
+            let held = format!("/proc/self/fd/{}", opened.as_raw_fd());
+            let _ = std::fs::set_permissions(&held, std::fs::Permissions::from_mode(0o700));
+            // Through the handle, never the path: the same folder, wherever it is now.
+            let Ok(readable) = rustix::fs::open(
+                held.as_str(),
+                OFlags::RDONLY | OFlags::DIRECTORY | OFlags::CLOEXEC,
+                Mode::empty(),
             ) else {
                 continue;
             };
-            let held = format!("/proc/self/fd/{}", std::os::fd::AsRawFd::as_raw_fd(&opened));
-            let _ = std::fs::set_permissions(&held, std::fs::Permissions::from_mode(0o700));
-            if let Ok(entries) = std::fs::read_dir(&dir) {
-                stack.extend(entries.flatten().map(|e| e.path()));
+            let Ok(entries) = rustix::fs::Dir::read_from(&readable) else {
+                continue;
+            };
+            let opened = Arc::new(opened);
+            for entry in entries.flatten() {
+                let name = entry.file_name().to_bytes();
+                if name == b"." || name == b".." {
+                    continue;
+                }
+                if entry.file_type() == rustix::fs::FileType::Directory
+                    || entry.file_type() == rustix::fs::FileType::Unknown
+                {
+                    use std::os::unix::ffi::OsStrExt;
+                    stack.push((
+                        Some(Arc::clone(&opened)),
+                        std::ffi::OsStr::from_bytes(name).to_owned(),
+                    ));
+                }
             }
         }
         std::fs::remove_dir_all(tmp).is_ok()
@@ -1635,6 +1674,7 @@ mod imp {
             }
         };
         let mut wrapped = std::process::Command::new(exe);
+        crate::lifecycle::child::no_window(&mut wrapped);
         wrapped.arg(win::START_ARG).arg(name).arg("--");
         wrapped.arg(command.get_program());
         wrapped.args(command.get_args());
@@ -2857,6 +2897,57 @@ mod tests {
                 String::from_utf8_lossy(&out.stderr)
             );
         }
+    }
+
+    /// An `x86_64` Java runtime (used on Apple silicon for Minecraft < 1.19 through
+    /// Rosetta 2) must also start cleanly under the macOS sandbox profile. Needs
+    /// `SANDBOX_X64_JAVA_HOME` and Rosetta 2 installed.
+    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+    #[test]
+    #[ignore = "needs an x86_64 Java and Rosetta 2 on Apple silicon"]
+    fn x64_java_starts_in_sandbox_through_rosetta() {
+        let Ok(from) = std::env::var("SANDBOX_X64_JAVA_HOME").map(PathBuf::from) else {
+            return;
+        };
+        assert!(
+            crate::runtime::rosetta::installed(),
+            "Rosetta 2 must be installed to test x86_64 Java in the sandbox"
+        );
+        let root = tempfile::tempdir_in(std::env::var("HOME").unwrap()).unwrap();
+        let runtime = root.path().join("runtimes/java-x64");
+        let game = root.path().join("instances/a/.minecraft");
+        let run = root.path().join("runs/1");
+        for d in [runtime.parent().unwrap(), game.as_path(), run.as_path()] {
+            std::fs::create_dir_all(d).unwrap();
+        }
+        let copied = std::process::Command::new("/usr/bin/ditto")
+            .arg(&from)
+            .arg(&runtime)
+            .status()
+            .unwrap();
+        assert!(copied.success());
+        let java = runtime.join("bin/java");
+        let roots = Roots {
+            data: root.path().to_path_buf(),
+            shared: vec![root.path().join("shared")],
+        };
+        let folders = Folders::for_game(&game, &run, &java, &[], &roots);
+        let mut c = std::process::Command::new(&java);
+        c.args(["-XstartOnFirstThread", "-version"])
+            .current_dir(&game);
+        let on = Record {
+            on: true,
+            offline: false,
+        };
+        let (mut c, applied) = apply(c, on, &folders);
+        assert!(applied.closed());
+        let out = c.output().unwrap();
+        assert!(
+            out.status.success(),
+            "x86_64 java under Rosetta sandbox failed: {:?} {}",
+            out.status,
+            String::from_utf8_lossy(&out.stderr)
+        );
     }
 }
 

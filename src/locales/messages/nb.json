@@ -2185,7 +2185,11 @@
         "preparing_loader": "Kjører installasjonsprogrammet for modlasteren",
         "finalizing": "Fullfører",
         "cancel_requested": "Avbryter",
-        "awaiting_approval": "Venter på din godkjenning"
+        "awaiting_approval": "Venter på din godkjenning",
+        "preparing_pack": "Klargjør modpakken",
+        "backing_up": "Sikkerhetskopierer installasjonen",
+        "downloading_mods": "Laster ned modpakken",
+        "unpacking_pack": "Pakker ut modpakken"
       },
       "progressLabel": "Nedlastingsfremdrift",
       "bytes": "{done} av {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "Lisenser for spillbibliotekene på denne telefonen",
       "gameVersions": "Versjoner og kildekode",
       "versionLine": "Versjon {version}, {profile, select, debug {feilsøkingsbygg} other {utgivelsesbygg}}",
-      "discord": "Vår Discord"
+      "discord": "Vår Discord",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Du kan installere, reparere og starte spillet. Uten en Microsoft-konto starter spillet som demoversjonen av Minecraft, selv om du er logget inn med en Launcher-konto."
@@ -4668,8 +4673,6 @@
         "next": "Neste",
         "cancel": "Avbryt",
         "planning": "Sjekker hva som trengs…",
-        "done": "{count, plural, one {# fil er på plass. Den virker} other {# filer er på plass. De virker}} neste gang du starter spillet.",
-        "close": "Lukk",
         "misfit": {
           "no_loader": "Denne installasjonen har ingen modlaster.",
           "wrong_loader": "Denne versjonen er laget for en annen modlaster.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "Noen filer lastes først ned fra kilden. Dette kan ta noen minutter.",
         "nothingToDo": "Alt er allerede på plass.",
         "fetching": "Katalogen laster ned {count, plural, one {# fil} other {# filer}} fra kilden…",
-        "downloading": "Laster ned: {files} av {total} filer",
-        "starting": "Starter…",
-        "progress": "Nedlastingsfremdrift",
-        "stop": "Stopp",
         "install": "Installer",
         "turnOn": "Aktiveres samtidig: {names}",
         "held": "{title}: Katalogen sjekker filen for skadelig kode, så den kan ikke installeres ennå.",
@@ -4736,10 +4735,6 @@
         "title": "Legg til kartet {title} i {name}",
         "becomes": "Det legges til som en ny verden, «{world}» ({size}). Verdenene du har fra før, blir ikke endret.",
         "fetchingHint": "Katalogen må først laste ned kartet fra kilden. Dette kan ta noen minutter.",
-        "fetching": "Katalogen laster ned kartet fra kilden …",
-        "downloading": "Laster ned kartet …",
-        "unpacking": "Legger til verdenen …",
-        "done": "Kartet er nå verdenen «{world}». Du finner den under Enspiller.",
         "install": "Legg til kart"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{on} av {total}",
           "done": "Ferdig"
         },
-        "pinnedKept": "{count, plural, one {# låst fil ble ikke endret.} other {# låste filer ble ikke endret.}}"
+        "pinnedKept": "{count, plural, one {# låst fil ble ikke endret.} other {# låste filer ble ikke endret.}}",
+        "queueInBackground": "Installer i bakgrunnen"
       },
       "requests": {
         "hint": "Det du har bedt om å få lagt til i katalogen, og hvor langt hver forespørsel har kommet.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "Tillat fra denne kilden",
         "allowBody": "Android spør bare om dette én gang. Slå på bryteren og gå tilbake. Oppdateringen fortsetter av seg selv.",
         "openSettings": "Åpne innstillinger"
-      }
+      },
+      "installingNow": "Installerer oppdatering…",
+      "readyBarTitle": "Launcher {version} er klar",
+      "readyBarMandatory": "Påkrevd oppdatering {version}",
+      "readyBarDetails": "Detaljer",
+      "readyBarLater": "Senere",
+      "misplacedNotice": "Flytt launcheren til «Programmer», slik at den kan oppdatere seg selv.",
+      "moveToApplications": "Flytt til Programmer",
+      "noticeApt": "Denne kopien er installert fra en .deb-pakke med APT-pakkebrønnen vår. Oppdater den i en terminal:",
+      "noticeDnf": "Denne kopien er installert fra en .rpm-pakke med DNF-pakkebrønnen vår. Oppdater den i en terminal:",
+      "noticeFlatpak": "Denne kopien er installert via Flatpak. Oppdater den i appbutikken eller i en terminal:",
+      "noticeExternal": "Denne kopien oppdateres av systemets pakkebehandler. Oppdater launcheren til versjon {version} der.",
+      "commandLabel": "Terminalkommando for å oppdatere launcheren",
+      "copy": "Kopier",
+      "copied": "Kopiert",
+      "downloadManually": "Last ned pakken manuelt"
     },
     "downloads": {
       "title": "Nedlastinger",
@@ -7090,7 +7101,7 @@
       "addToQueue": "Legg i kø",
       "waitingForNetwork": "Venter på internettforbindelse",
       "close": "Lukk",
-      "state": "{kind, select, repair {Reparasjon} other {Installasjon}}: {phase, select, resolving {leser versjonsinformasjon} checking_files {sjekker filer} downloading {laster ned} extracting_runtime {klargjør Java} preparing_loader {kjører installasjonsprogrammet for modlasteren} finalizing {fullfører} cancel_requested {avbryter} awaiting_approval {venter på tillatelsen din} other {arbeider}}",
+      "state": "{kind, select, repair {Reparasjon} other {Installasjon}}: {phase, select, resolving {leser versjonsinformasjon} preparing_pack {klargjør modpakken} backing_up {sikkerhetskopierer installasjonen} downloading_mods {laster ned modpakken} unpacking_pack {pakker ut modpakken} checking_files {sjekker filer} downloading {laster ned} extracting_runtime {klargjør Java} preparing_loader {kjører installasjonsprogrammet for modlasteren} finalizing {fullfører} cancel_requested {avbryter} awaiting_approval {venter på tillatelsen din} other {arbeider}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} av {total}, {rate}/s.",
       "transferNoSpeed": "{done} av {total}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "Forbruksmålt tilkobling: {used} lastet ned denne måneden.",
       "quiet": "Tregere mens du spiller",
       "faster": "Raskere",
-      "fasterTitle": "Last ned med full hastighet til de pågående nedlastingene er ferdige"
+      "fasterTitle": "Last ned med full hastighet til de pågående nedlastingene er ferdige",
+      "preparingPack": "Klargjøres i katalogen",
+      "preparingPackCount": "Klargjøres i katalogen: {kept} av {total}",
+      "retryWithoutCopy": "Prøv igjen uten kopi",
+      "content": {
+        "what": "{kind, select, mods {Legger til «{title}»} world {Legger til kartet «{title}»} update_all {Oppdaterer {total, plural, one {# fil} other {# filer}}} mood_add {Legger til modgruppen «{title}»} fav_install {Installerer {total, plural, one {# prosjekt} other {# prosjekter}} fra favoritter} other {Oppdaterer moddene i stemningen}}",
+        "phase": "{phase, select, fetching {Katalogen henter filene} downloading {Laster ned} unpacking {Pakker ut} other {Starter}}",
+        "steps": "{done, number} av {total, number} fullført",
+        "stepsFailed": "{done, number} av {total, number} fullført, {failed, number} kunne ikke oppdateres",
+        "done": "{kind, select, mods {«{title}» er lagt til.} world {Kartet er lagt til som verdenen «{world}».} update_all {Oppdatert {updated, number} av {total, number}.} mood_add {Modgruppen «{title}» er lagt til.} other {Moddene i stemningen er oppdatert.}}",
+        "favSkipped": "{count, plural, one {# prosjekt kunne ikke installeres.} other {# prosjekter kunne ikke installeres.}}",
+        "removeNamed": "Fjern «{name}» fra nedlastinger",
+        "waiting": "{what}. Starter når den pågående oppgaven er ferdig."
+      }
     },
     "friends": {
       "open": "Venner og chatter",
@@ -7477,6 +7501,19 @@
         "save": "Lagre",
         "delete": "Slett",
         "confirmDelete": "Slette denne meldingen for alle?"
+      },
+      "presence": {
+        "statusMenu": "Status",
+        "online": "Pålogget",
+        "onlineHint": "Venner ser når du er pålogget",
+        "dnd": "Ikke forstyrr",
+        "dndHint": "Slå av lyder, varsler og ringelyder",
+        "invisible": "Usynlig",
+        "invisibleHint": "Du vises som frakoblet for venner",
+        "onServer": "På {server}",
+        "shareServer": "Vis venner hvilken server jeg spiller på",
+        "shareServerHint": "Venner kan bli med på den offentlige serveren din med ett klikk.",
+        "joinServer": "Bli med på {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "Koblet til venner",
         "channelName": "I bakgrunnen",
         "worldClosedIdle": "«{name}» ble lukket fordi ingen hadde vært der på 30 minutter. Verdenen er lagret.",
-        "whyAwake": "Venner spiller i en verden som er åpen på denne datamaskinen"
+        "whyAwake": "Venner spiller i en verden som er åpen på denne datamaskinen",
+        "updateReady": "Start på nytt og oppdater til {version}",
+        "updateAvailable": "Oppdatering {version} er tilgjengelig"
       },
       "friends": {
         "calling": "ringer deg",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Ikke vis igjen"
+    },
+    "rosetta": {
+      "title": "Installer Rosetta 2 for å spille",
+      "lead": "Eldre Minecraft-versjoner bruker Intel-biblioteker på Mac. Installer Rosetta 2 fra Apple for å kjøre dem på en Mac med Apple-chip. Dette trenger du bare å gjøre én gang.",
+      "leadVersion": "Minecraft {version} bruker Intel-biblioteker på Mac. Installer Rosetta 2 fra Apple for å kjøre denne versjonen på en Mac med Apple-chip. Dette trenger du bare å gjøre én gang.",
+      "stepOpen": "Åpne Terminal på Macen din.",
+      "stepRun": "Lim inn og kjør denne kommandoen, og bekreft deretter installasjonen:",
+      "stepRetry": "Kom tilbake hit og trykk på «Prøv igjen». Rosetta 2 trenger bare å installeres én gang.",
+      "commandLabel": "Terminal-kommando for å installere Rosetta 2",
+      "copy": "Kopier",
+      "copied": "Kopiert",
+      "copyFailed": "Kunne ikke kopiere kommandoen – marker og kopier den manuelt.",
+      "openTerminal": "Åpne Terminal",
+      "tryAgain": "Prøv igjen",
+      "close": "Lukk",
+      "howToInstall": "Slik installerer du Rosetta 2"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Denne Minecraft-versjonen har ingen humørbaserte installasjoner. Velg en annen.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Denne Minecraft-versjonen trenger en nyere Java-versjon enn den som er innebygd i appen.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Metadataene for denne Minecraft-versjonen bruker et format som launcheren ikke støtter.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "De plattformspesifikke bibliotekene for denne Minecraft-versjonen finnes bare for Mac med Intel-prosessor. Versjon 1.19 og nyere fungerer på Apple silicon.",
     "This RTX Remix release is no longer available. Choose another version.": "Denne RTX Remix-utgaven er ikke tilgjengelig lenger. Velg en annen versjon.",
     "This RTX Remix version isn’t available.": "Denne RTX Remix-versjonen er ikke tilgjengelig.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Denne kontoen har ingen Minecraft: Java Edition-profil ennå. Opprett en på minecraft.net og prøv igjen.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "Dette er ikke en vanlig mappe.",
     "This is not a room.": "Dette er ikke et rom.",
     "This is not a server address.": "Dette er ikke en serveradresse.",
-    "This is not a server from the catalog.": "Dette er ikke en server fra katalogen.",
+    "This is not a server from the catalog.": "Denne serveren finnes ikke i serverkatalogen.",
     "This is not a server pack from the catalog.": "Dette er ikke en servermodpakke fra katalogen.",
     "This is not a sound device.": "Dette er ikke en lydenhet.",
     "This isn’t a step in joining a server.": "Dette er ikke et trinn i tilkoblingen til en server.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "Denne overføringen av verdenen bruker et format som ikke støttes.",
     "This file isn’t a Minecraft mod (.jar).": "Denne filen er ikke en Minecraft-mod (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Dra inn bare én mappe, zip eller .mrpack.",
-    "Too many files selected.": "For mange filer valgt."
+    "Too many files selected.": "For mange filer valgt.",
+    "Opening Terminal": "Åpner Terminal",
+    "Opening Terminal is only available on macOS.": "Terminal kan bare åpnes på macOS.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Denne Minecraft-versjonen krever Rosetta 2 på Mac med Apple-chip. Åpne Terminal og kjør: softwareupdate --install-rosetta. Prøv deretter igjen.",
+    "Choose a name for the installation.": "Skriv inn et navn på installasjonen.",
+    "Choose an installation to update.": "Velg en installasjon som skal oppdateres.",
+    "Nothing is waiting to be taken out.": "Det er ingenting å fjerne her.",
+    "Nothing is waiting to be tried again.": "Det er ingenting å prøve på nytt her.",
+    "Saving the pending setup": "Lagring av den ventende installasjonen",
+    "The data folder isn’t ready yet.": "Datamappen er ikke klar ennå.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Launcheren startet på nytt før filene til denne modpakken var ferdig kopiert. Importer den på nytt.",
+    "The update was cancelled.": "Oppdateringen ble avbrutt.",
+    "There is no pending modpack update to retry.": "Det er ingen ventende modpakkeoppdatering å prøve på nytt.",
+    "There is nothing to update.": "Det er ingenting å oppdatere.",
+    "This content cannot be added.": "Dette innholdet kan ikke legges til.",
+    "This installation no longer exists.": "Denne installasjonen finnes ikke lenger.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "Det er for mye i kø under Nedlastinger. Vent til noe er ferdig.",
+    "Wait until the builds in Downloads are imported.": "Vent til modpakkene i Nedlastinger er importert."
   }
 }

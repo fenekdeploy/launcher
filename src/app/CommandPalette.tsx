@@ -21,6 +21,7 @@ import type {
   ModsHit,
 } from '../lib/contracts';
 import { describeIpcError, ipc } from '../lib/ipc';
+import { enqueueContent, whenContentOver } from '../features/downloads/contentJobs';
 import { markStep } from '../lib/onboarding';
 import { siteLinkOf } from '../lib/siteLinks';
 import { strings } from '../lib/strings';
@@ -695,7 +696,16 @@ export function CommandPalette({ snapshot, macos, onClose, onChoose }: CommandPa
         choose(entry, false);
         return;
       }
-      await ipc.modsInstall(payload);
+      // The content queue puts it in; "Downloads" shows it on the way.
+      const job = await enqueueContent(instance.id, entry.label, {
+        kind: 'mods',
+        version: payload.version,
+      });
+      const last = await whenContentOver(job);
+      if (last?.state !== 'done') {
+        setQuick(key, last?.error ? { kind: 'said', text: describeIpcError(last.error) } : null);
+        return;
+      }
       markStep('mod');
       setQuick(key, { kind: 'done' });
       setSaid(t.added);

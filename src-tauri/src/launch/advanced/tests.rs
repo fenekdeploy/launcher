@@ -969,3 +969,38 @@ fn under_the_parental_control_only_the_parents_yes_lets_a_command_run() {
     assert_eq!(view.unconfirmed, [CommandKind::PreLaunch]);
     assert!(for_launch(root, id, true).is_err());
 }
+
+#[test]
+fn creation_flags_always_include_no_window_for_every_priority_and_smooth() {
+    const NO_WINDOW: u32 = crate::lifecycle::child::WINDOWS_NO_WINDOW;
+    const NORMAL: u32 = 0x0000_0020;
+    const ABOVE_NORMAL: u32 = 0x0000_8000;
+    const HIGH: u32 = 0x0000_0080;
+
+    let cases = [
+        (Priority::Normal, false, NO_WINDOW | NORMAL),
+        (Priority::Normal, true, NO_WINDOW | ABOVE_NORMAL),
+        (Priority::AboveNormal, false, NO_WINDOW | ABOVE_NORMAL),
+        (Priority::AboveNormal, true, NO_WINDOW | ABOVE_NORMAL),
+        (Priority::High, false, NO_WINDOW | HIGH),
+        (Priority::High, true, NO_WINDOW | HIGH),
+    ];
+    for (priority, smooth, expected) in cases {
+        let checked = Checked {
+            options: Options {
+                priority,
+                ..Options::default()
+            },
+            pre_launch: None,
+            post_exit: None,
+            wrapper: None,
+        };
+        let flags = creation_flags(&checked, smooth);
+        assert_ne!(
+            flags & NO_WINDOW,
+            0,
+            "missing CREATE_NO_WINDOW for {priority:?} (smooth={smooth})"
+        );
+        assert_eq!(flags, expected, "{priority:?} (smooth={smooth})");
+    }
+}

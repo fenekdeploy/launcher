@@ -65,6 +65,7 @@ struct Data {
     data_root_path: Option<String>,
     settings: Settings,
     settings_writable: bool,
+    settings_is_new: bool,
     accounts: AccountsFile,
     instances: BTreeMap<InstanceId, InstanceFile>,
     issues: Vec<StorageIssue>,
@@ -72,6 +73,8 @@ struct Data {
     last_run: Option<RunSummary>,
     auth: AuthStatus,
     queue: Vec<QueuedOperation>,
+    preparing_packs: Vec<dto::PreparingPackView>,
+    content_jobs: Vec<dto::ContentJobView>,
     network: dto::NetworkStatus,
     update: crate::update::UpdateView,
     launcher_account: crate::launcher_account::Status,
@@ -119,6 +122,7 @@ impl AppState {
                 data_root_path,
                 settings: Settings::default(),
                 settings_writable: false,
+                settings_is_new: false,
                 accounts: AccountsFile::default(),
                 instances: BTreeMap::new(),
                 issues: Vec::new(),
@@ -126,6 +130,8 @@ impl AppState {
                 last_run: None,
                 auth: AuthStatus::signed_out(),
                 queue: Vec::new(),
+                preparing_packs: Vec::new(),
+                content_jobs: Vec::new(),
                 network: dto::NetworkStatus::Unknown,
                 update: crate::update::UpdateView::default(),
                 launcher_account: crate::launcher_account::Status::default(),
@@ -181,6 +187,7 @@ impl AppState {
                 let data = &mut inner.data;
                 data.settings = settings.value;
                 data.settings_writable = settings.writable;
+                data.settings_is_new = settings.is_new;
                 data.accounts = accounts.value.clone().migrated();
                 if data.accounts != accounts.value && accounts.writable {
                     // Best effort: the earlier format is read again next time.
@@ -359,6 +366,8 @@ impl AppState {
             instances,
             active_operation: active,
             queue: data.queue.clone(),
+            preparing_packs: data.preparing_packs.clone(),
+            content_jobs: data.content_jobs.clone(),
             network: data.network,
             mirrored_hosts: crate::mirror::shared().mirrored(),
             public_mirror: crate::public_mirror::shared().in_use(),
@@ -498,6 +507,8 @@ impl AppState {
                     last_run: data.last_run.clone(),
                     active_operation: self.activity.current(),
                     queue: data.queue.clone(),
+                    preparing_packs: data.preparing_packs.clone(),
+                    content_jobs: data.content_jobs.clone(),
                     network: data.network,
                     mirrored_hosts: crate::mirror::shared().mirrored(),
                     public_mirror: crate::public_mirror::shared().in_use(),
@@ -631,6 +642,99 @@ impl AppState {
             },
             Change::Runs,
         );
+    }
+
+    /// Modpacks currently waiting for the catalog server to prepare their files.
+    pub fn preparing_packs(&self) -> Vec<dto::PreparingPackView> {
+        self.lock().data.preparing_packs.clone()
+    }
+
+    /// Inserts or updates a background preparing-pack entry and announces it.
+    pub fn upsert_preparing_pack(&self, view: dto::PreparingPackView) {
+        self.publish(
+            |data| {
+                if let Some(slot) = data.preparing_packs.iter_mut().find(|p| p.id == view.id) {
+                    if *slot == view {
+                        return false;
+                    }
+                    *slot = view;
+                } else {
+                    data.preparing_packs.push(view);
+                }
+                true
+            },
+            Change::Runs,
+        );
+    }
+
+    /// Removes a background preparing-pack entry by ID and announces it.
+    pub fn remove_preparing_pack(&self, id: &str) -> bool {
+        let mut removed = false;
+        self.publish(
+            |data| {
+                let before = data.preparing_packs.len();
+                data.preparing_packs.retain(|p| p.id != id);
+                removed = data.preparing_packs.len() != before;
+                removed
+            },
+            Change::Runs,
+        );
+        removed
+    }
+
+    /// Inserts or updates a job of the content queue and announces it.
+    /// Only the last [`FINISHED_JOBS_KEPT`] finished jobs stay.
+    pub fn upsert_content_job(&self, view: dto::ContentJobView) {
+        self.publish(
+            |data| {
+                if let Some(slot) = data.content_jobs.iter_mut().find(|j| j.id == view.id) {
+                    if *slot == view {
+                        return false;
+                    }
+                    *slot = view;
+                } else {
+                    data.content_jobs.push(view);
+                }
+                let over = |j: &dto::ContentJobView| j.state == "done" || j.state == "failed";
+                let finished = data.content_jobs.iter().filter(|j| over(j)).count();
+                let mut drop = finished.saturating_sub(FINISHED_JOBS_KEPT);
+                data.content_jobs.retain(|j| {
+                    if drop > 0 && over(j) {
+                        drop -= 1;
+                        false
+                    } else {
+                        true
+                    }
+                });
+                true
+            },
+            Change::Runs,
+        );
+    }
+
+    /// A job of the content queue by id.
+    pub fn content_job(&self, id: &str) -> Option<dto::ContentJobView> {
+        self.lock()
+            .data
+            .content_jobs
+            .iter()
+            .find(|j| j.id == id)
+            .cloned()
+    }
+
+    /// Removes a job of the content queue by id and announces it.
+    pub fn remove_content_job(&self, id: &str) -> bool {
+        let mut removed = false;
+        self.publish(
+            |data| {
+                let before = data.content_jobs.len();
+                data.content_jobs.retain(|j| j.id != id);
+                removed = data.content_jobs.len() != before;
+                removed
+            },
+            Change::Runs,
+        );
+        removed
     }
 
     /// Whether the internet can be reached, as last checked.
@@ -850,6 +954,22 @@ impl AppState {
     /// The current settings.
     pub fn settings(&self) -> Settings {
         self.lock().data.settings.clone()
+    }
+
+    /// True when no `settings.json` existed on disk at startup (clean first launch).
+    pub fn settings_is_new(&self) -> bool {
+        self.lock().data.settings_is_new
+    }
+
+    /// Preselects the interface language on a clean first start in memory (before
+    /// `settings.json` has been written or welcome completed). Any later explicit
+    /// choice (such as Windows `install-choices.json` or the player's own change)
+    /// overrides it, and saving any setting persists it.
+    pub fn apply_initial_language(&self, language: crate::storage::models::Language) {
+        let mut inner = self.lock();
+        if inner.data.settings_is_new && !inner.data.settings.onboarding.welcome_done {
+            inner.data.settings.language = language;
+        }
     }
 
     pub fn app_version(&self) -> &str {
@@ -2858,6 +2978,9 @@ impl AppState {
                 if let Some(on) = patch.chat_notifications {
                     settings.chat_notifications = on;
                 }
+                if let Some(on) = patch.friends_share_server {
+                    settings.friends_share_server = on;
+                }
                 if let Some(on) = patch.wake_notifications {
                     settings.wake_notifications = on;
                 }
@@ -3156,6 +3279,9 @@ fn apply_voice_patch(
     Ok(())
 }
 
+/// Finished jobs of the content queue "Downloads" still lists.
+const FINISHED_JOBS_KEPT: usize = 5;
+
 enum Change {
     Instance(InstanceId),
     InstanceRemoved(InstanceId),
@@ -3230,6 +3356,7 @@ fn record_interrupted(
         downloaded_files: 0,
         network_bytes: 0,
         reused_files: 0,
+        pack: None,
     });
     data.recent_operations.truncate(RECENT_OPERATIONS);
 }

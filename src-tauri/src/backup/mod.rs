@@ -336,6 +336,34 @@ pub fn create(
     })
 }
 
+/// A copy made inside an install of the same installation, which already holds the main
+/// permit: a pack's update from the queue backs the installation up first.
+/// Refused unless that install is the one running, so nothing else skips the permit.
+pub fn create_in_own_install(
+    state: &AppState,
+    instance_id: InstanceId,
+    scope: Scope,
+    reason: Reason,
+) -> LauncherResult<SnapshotInfo> {
+    let ours = state
+        .activity()
+        .current()
+        .is_some_and(|a| a.kind == OperationKind::Install && a.instance_id == Some(instance_id));
+    if !ours {
+        return Err(LauncherError::new(
+            crate::error::ErrorCode::InstanceBusy,
+            "This installation is busy. Wait for the current operation to finish.",
+        ));
+    }
+    let root = state.require_data_root()?;
+    let instance = state.require_instance(instance_id)?;
+    let result = create_locked(state, &root, &instance, scope, reason);
+    if let Err(error) = &result {
+        state.console().warn(format!("Backup: {}", error.message));
+    }
+    result
+}
+
 /// A world folder name for a restored copy that does not exist yet.
 fn copy_name(saves: &Path, name: &str, at: chrono::DateTime<chrono::Utc>) -> String {
     let base = format!("{name} (backup {})", at.format("%Y-%m-%d %H-%M"));

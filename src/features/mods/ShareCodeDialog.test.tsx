@@ -247,7 +247,7 @@ describe('OpenCodeDialog', () => {
     expect(await screen.findByText(/This code is for Survival/)).toBeTruthy();
     expect(screen.getByText(/Sign in to your launcher account/)).toBeTruthy();
     await waitFor(() => {
-      expect(calls.map((c) => c.cmd)).not.toContain('mods_create_pack_instance');
+      expect(calls.map((c) => c.cmd)).not.toContain('mods_enqueue_pack_install');
     });
   });
 

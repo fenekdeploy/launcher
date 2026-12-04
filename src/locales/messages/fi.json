@@ -2185,7 +2185,11 @@
         "preparing_loader": "Suoritetaan modilataajan asennusohjelmaa",
         "finalizing": "Viimeistellään",
         "cancel_requested": "Peruutetaan",
-        "awaiting_approval": "Odotetaan lupaasi"
+        "awaiting_approval": "Odotetaan lupaasi",
+        "preparing_pack": "Valmistellaan modipakettia",
+        "backing_up": "Varmuuskopioidaan asennusta",
+        "downloading_mods": "Ladataan modipakettia",
+        "unpacking_pack": "Puretaan modipakettia"
       },
       "progressLabel": "Latauksen edistyminen",
       "bytes": "{done} / {total}",
@@ -4119,7 +4123,8 @@
       "gameLicenses": "Tämän puhelimen pelikirjastojen lisenssit",
       "gameVersions": "Versiot ja lähdekoodit",
       "versionLine": "Versio {version}, {profile, select, debug {virheenjäljitysversio} other {julkaisuversio}}",
-      "discord": "Discordimme"
+      "discord": "Discordimme",
+      "reddit": "Reddit"
     },
     "foundation": {
       "body": "Voit asentaa, korjata ja käynnistää pelin. Ilman Microsoft-tiliä peli käynnistyy Minecraftin demoversiona, vaikka olisit kirjautunut käynnistimen tilille."
@@ -4668,8 +4673,6 @@
         "next": "Seuraava",
         "cancel": "Peruuta",
         "planning": "Tarkistetaan, mitä tarvitaan…",
-        "done": "{count, plural, one {# tiedosto on paikallaan} other {# tiedostoa on paikallaan}}. Ne toimivat, kun käynnistät pelin seuraavan kerran.",
-        "close": "Sulje",
         "misfit": {
           "no_loader": "Tässä asennuksessa ei ole modilataajaa.",
           "wrong_loader": "Tämä versio on tehty toiselle modilataajalle.",
@@ -4687,10 +4690,6 @@
         "fetchingHint": "Osa tiedostoista ladataan ensin niiden lähteestä. Tämä voi kestää muutaman minuutin.",
         "nothingToDo": "Kaikki on jo paikallaan.",
         "fetching": "Luettelo lataa lähteestä {count, plural, one {# tiedoston} other {# tiedostoa}}…",
-        "downloading": "Ladataan: {files}/{total} tiedostoa",
-        "starting": "Aloitetaan…",
-        "progress": "Latauksen edistyminen",
-        "stop": "Pysäytä",
         "install": "Asenna",
         "turnOn": "Samalla otetaan käyttöön: {names}",
         "held": "{title}: luettelo tarkistaa tätä tiedostoa haitallisen koodin varalta, joten sitä ei voi vielä asentaa.",
@@ -4736,10 +4735,6 @@
         "title": "Lisää kartta {title} asennukseen {name}",
         "becomes": "Siitä tulee uusi maailma ”{world}” ({size}). Omat maailmasi pysyvät ennallaan.",
         "fetchingHint": "Luettelo lataa ensin kartan sen lähteestä. Tämä voi kestää muutaman minuutin.",
-        "fetching": "Luettelo lataa karttaa sen lähteestä…",
-        "downloading": "Ladataan karttaa…",
-        "unpacking": "Lisätään maailmaa…",
-        "done": "Kartta on nyt maailma ”{world}”. Löydät sen Yksinpeli-valikosta.",
         "install": "Lisää kartta"
       },
       "bringIn": {
@@ -4944,7 +4939,8 @@
           "count": "{on} / {total}",
           "done": "Valmis"
         },
-        "pinnedKept": "{count, plural, one {# kiinnitetty tiedosto säilytettiin ennallaan.} other {# kiinnitettyä tiedostoa säilytettiin ennallaan.}}"
+        "pinnedKept": "{count, plural, one {# kiinnitetty tiedosto säilytettiin ennallaan.} other {# kiinnitettyä tiedostoa säilytettiin ennallaan.}}",
+        "queueInBackground": "Asenna taustalla"
       },
       "requests": {
         "hint": "Mitä olet pyytänyt lisättäväksi luetteloon ja miten kukin pyyntö on edennyt.",
@@ -7073,7 +7069,22 @@
         "allowSwitch": "Salli tästä lähteestä",
         "allowBody": "Android kysyy tätä vain kerran. Laita kytkin päälle ja palaa takaisin. Päivitys jatkuu automaattisesti.",
         "openSettings": "Avaa asetukset"
-      }
+      },
+      "installingNow": "Asennetaan päivitystä…",
+      "readyBarTitle": "Käynnistin {version} on asennusvalmis",
+      "readyBarMandatory": "Pakollinen päivitys {version}",
+      "readyBarDetails": "Lisätiedot",
+      "readyBarLater": "Myöhemmin",
+      "misplacedNotice": "Siirrä käynnistin Apit-kansioon, jotta se voi päivittyä automaattisesti.",
+      "moveToApplications": "Siirrä Apit-kansioon",
+      "noticeApt": "Tämä käynnistin on asennettu .deb-paketista, joka sisältää APT-pakettivarastomme. Päivitä se päätteessä:",
+      "noticeDnf": "Tämä käynnistin on asennettu .rpm-paketista, joka sisältää DNF-pakettivarastomme. Päivitä se päätteessä:",
+      "noticeFlatpak": "Tämä käynnistin on asennettu Flatpakilla. Päivitä se sovelluskaupassa tai päätteessä:",
+      "noticeExternal": "Tämä käynnistin päivitetään järjestelmän paketinhallinnan kautta. Päivitä se siellä versioon {version}.",
+      "commandLabel": "Päätekomento käynnistimen päivittämiseen",
+      "copy": "Kopioi",
+      "copied": "Kopioitu",
+      "downloadManually": "Lataa paketti käsin"
     },
     "downloads": {
       "title": "Lataukset",
@@ -7090,7 +7101,7 @@
       "addToQueue": "Lisää jonoon",
       "waitingForNetwork": "Odotetaan internetyhteyttä",
       "close": "Sulje",
-      "state": "{kind, select, repair {Korjaus} other {Asennus}}: {phase, select, resolving {luetaan version tietoja} checking_files {tarkistetaan tiedostoja} downloading {ladataan} extracting_runtime {valmistellaan Javaa} preparing_loader {suoritetaan modilataajan asennusohjelmaa} finalizing {viimeistellään} cancel_requested {peruutetaan} awaiting_approval {odotetaan lupaasi} other {käynnissä}}",
+      "state": "{kind, select, repair {Korjaus} other {Asennus}}: {phase, select, resolving {luetaan version tietoja} preparing_pack {valmistellaan modipakettia} backing_up {varmuuskopioidaan asennusta} downloading_mods {ladataan modipakettia} unpacking_pack {puretaan modipakettia} checking_files {tarkistetaan tiedostoja} downloading {ladataan} extracting_runtime {valmistellaan Javaa} preparing_loader {suoritetaan modilataajan asennusohjelmaa} finalizing {viimeistellään} cancel_requested {peruutetaan} awaiting_approval {odotetaan lupaasi} other {käynnissä}}",
       "percentTail": ", {percent}%",
       "transfer": "{done} / {total}, {rate}/s.",
       "transferNoSpeed": "{done} / {total}.",
@@ -7109,7 +7120,20 @@
       "meteredNoLimit": "Käytön mukaan laskutettava yhteys: tässä kuussa ladattu {used}.",
       "quiet": "Hitaammin pelatessa",
       "faster": "Nopeammin",
-      "fasterTitle": "Lataa täydellä nopeudella, kunnes nykyiset lataukset valmistuvat"
+      "fasterTitle": "Lataa täydellä nopeudella, kunnes nykyiset lataukset valmistuvat",
+      "preparingPack": "Valmistellaan luettelossa",
+      "preparingPackCount": "Valmistellaan luettelossa: {kept} / {total}",
+      "retryWithoutCopy": "Yritä ilman kopiota",
+      "content": {
+        "what": "{kind, select, mods {Lisätään ”{title}”} world {Lisätään kartta ”{title}”} update_all {Päivitetään {total, plural, one {# tiedosto} other {# tiedostoa}}} mood_add {Lisätään modiryhmä ”{title}”} fav_install {Asennetaan suosikeista {total, plural, one {# projekti} other {# projektia}}} other {Päivitetään tunnelman modeja}}",
+        "phase": "{phase, select, fetching {Luettelo hakee tiedostoja} downloading {Ladataan} unpacking {Puretaan} other {Aloitetaan}}",
+        "steps": "Valmiina {done, number} / {total, number}",
+        "stepsFailed": "Valmiina {done, number} / {total, number}, päivitys epäonnistui: {failed, number}",
+        "done": "{kind, select, mods {”{title}” lisätty.} world {Kartta lisätty maailmaksi ”{world}”.} update_all {Päivitetty {updated, number} / {total, number}.} mood_add {Modiryhmä ”{title}” lisätty.} other {Tunnelman modit on päivitetty.}}",
+        "favSkipped": "{count, plural, one {# projektin asennus epäonnistui.} other {# projektin asennus epäonnistui.}}",
+        "removeNamed": "Poista ”{name}” latauksista",
+        "waiting": "{what}. Alkaa, kun nykyinen toiminto valmistuu."
+      }
     },
     "friends": {
       "open": "Kaverit ja chatit",
@@ -7477,6 +7501,19 @@
         "save": "Tallenna",
         "delete": "Poista",
         "confirmDelete": "Poistetaanko tämä viesti kaikilta?"
+      },
+      "presence": {
+        "statusMenu": "Tila",
+        "online": "Verkossa",
+        "onlineHint": "Kaverinne näkevät, kun olette verkossa",
+        "dnd": "Älä häiritse",
+        "dndHint": "Ei ääniä, ilmoituksia eikä puhelujen soittoääniä",
+        "invisible": "Näkymätön",
+        "invisibleHint": "Näytätte kavereillenne offline-tilassa",
+        "onServer": "Palvelimella {server}",
+        "shareServer": "Näytä kavereille, millä palvelimella pelaan",
+        "shareServerHint": "Kaverinne voivat liittyä julkiselle palvelimellenne yhdellä klikkauksella.",
+        "joinServer": "Liity palvelimelle {server}"
       }
     },
     "voice": {
@@ -8861,7 +8898,9 @@
         "keepFriends": "Yhteydessä kavereihin",
         "channelName": "Taustalla",
         "worldClosedIdle": "Maailma ”{name}” suljettiin, koska siellä ei ollut ketään 30 minuuttiin. Maailma on tallennettu.",
-        "whyAwake": "Kaverit pelaavat tällä tietokoneella jaetussa maailmassa"
+        "whyAwake": "Kaverit pelaavat tällä tietokoneella jaetussa maailmassa",
+        "updateReady": "Käynnistä uudelleen ja päivitä versioon {version}",
+        "updateAvailable": "Päivitys {version} saatavilla"
       },
       "friends": {
         "calling": "soittaa teille",
@@ -9172,6 +9211,22 @@
     },
     "notice": {
       "dismiss": "Älä näytä uudelleen"
+    },
+    "rosetta": {
+      "title": "Asenna Rosetta 2 käynnistystä varten",
+      "lead": "Minecraftin vanhat versiot käyttävät Macilla Intel-kirjastoja. Asenna Applen Rosetta 2 kerran, niin ne toimivat myös Applen sirulla varustetuissa Maceissa.",
+      "leadVersion": "Minecraft {version} käyttää Macilla Intel-kirjastoja. Asenna Applen Rosetta 2 kerran, niin versio toimii myös Applen sirulla varustetuissa Maceissa.",
+      "stepOpen": "Avaa Macin Pääte.",
+      "stepRun": "Liitä ja suorita tämä komento ja vahvista sitten asennus:",
+      "stepRetry": "Palaa tähän ja paina Yritä uudelleen. Rosetta 2 tarvitsee asentaa vain kerran.",
+      "commandLabel": "Päätteen komento Rosetta 2:n asentamiseen",
+      "copy": "Kopioi",
+      "copied": "Kopioitu",
+      "copyFailed": "Komennon kopiointi epäonnistui. Valitse ja kopioi se käsin.",
+      "openTerminal": "Avaa Pääte",
+      "tryAgain": "Yritä uudelleen",
+      "close": "Sulje",
+      "howToInstall": "Rosetta 2:n asennusohje"
     }
   },
   "errors": {
@@ -9859,7 +9914,6 @@
     "There are no mood-based installations for this Minecraft version. Choose another one.": "Tälle Minecraft-versiolle ei ole tunnelman mukaan valittavia asennuksia. Valitse toinen versio.",
     "This Minecraft version needs a newer Java than the one built into the app.": "Tämä Minecraft-versio tarvitsee uudemman Javan kuin sovellukseen sisältyvä Java.",
     "This Minecraft version’s metadata uses a format the launcher doesn’t support.": "Tämän Minecraft-version kuvaustiedot ovat muodossa, jota käynnistin ei tue.",
-    "This Minecraft version’s native libraries are only available for Intel Macs. Versions 1.19 and newer run on Apple silicon.": "Tämän Minecraft-version natiivikirjastot ovat saatavilla vain Intel-Maceille. Versio 1.19 ja sitä uudemmat toimivat Applen sirulla.",
     "This RTX Remix release is no longer available. Choose another version.": "Tämä RTX Remix -julkaisu ei ole enää saatavilla. Valitse toinen versio.",
     "This RTX Remix version isn’t available.": "Tämä RTX Remix -versio ei ole saatavilla.",
     "This account has no Minecraft: Java Edition profile yet. Create one at minecraft.net, then try again.": "Tällä tilillä ei vielä ole Minecraft: Java Edition -profiilia. Luo se osoitteessa minecraft.net ja yritä uudelleen.",
@@ -9949,7 +10003,7 @@
     "This is not a regular folder.": "Tämä ei ole tavallinen kansio.",
     "This is not a room.": "Tämä ei ole huone.",
     "This is not a server address.": "Tämä ei ole palvelimen osoite.",
-    "This is not a server from the catalog.": "Tämä ei ole luettelon palvelin.",
+    "This is not a server from the catalog.": "Tätä palvelinta ei ole palvelinluettelossa.",
     "This is not a server pack from the catalog.": "Tämä ei ole luettelon palvelinpaketti.",
     "This is not a sound device.": "Tämä ei ole äänilaite.",
     "This isn’t a step in joining a server.": "Tämä ei ole palvelimelle liittymisen vaihe.",
@@ -10199,6 +10253,23 @@
     "This world handoff uses an unsupported format.": "Tässä maailman siirrossa käytettyä muotoa ei tueta.",
     "This file isn’t a Minecraft mod (.jar).": "Tämä tiedosto ei ole Minecraft-modi (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Vedä tähän vain yksi kansio, zip tai .mrpack.",
-    "Too many files selected.": "Liian monta tiedostoa valittu."
+    "Too many files selected.": "Liian monta tiedostoa valittu.",
+    "Opening Terminal": "Avataan Päätettä",
+    "Opening Terminal is only available on macOS.": "Päätteen voi avata vain macOS:ssä.",
+    "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Tämä Minecraft-versio tarvitsee Rosetta 2:n Apple Silicon -laitteilla. Avaa Pääte ja suorita komento: softwareupdate --install-rosetta. Yritä sitten uudelleen.",
+    "Choose a name for the installation.": "Anna asennukselle nimi.",
+    "Choose an installation to update.": "Valitse päivitettävä asennus.",
+    "Nothing is waiting to be taken out.": "Täällä ei ole mitään poistettavaa.",
+    "Nothing is waiting to be tried again.": "Täällä ei ole mitään uudelleen yritettävää.",
+    "Saving the pending setup": "Odottavan asennuksen tallennus",
+    "The data folder isn’t ready yet.": "Datakansio ei ole vielä valmis.",
+    "The launcher was restarted before this build’s files were copied. Import it again.": "Käynnistin käynnistyi uudelleen ennen kuin tämän modipaketin tiedostot ehdittiin kopioida. Tuo se uudelleen.",
+    "The update was cancelled.": "Päivitys peruttiin.",
+    "There is no pending modpack update to retry.": "Yksikään modipaketin päivitys ei odota uudelleenyritystä.",
+    "There is nothing to update.": "Ei päivitettävää.",
+    "This content cannot be added.": "Tätä sisältöä ei voi lisätä.",
+    "This installation no longer exists.": "Tätä asennusta ei ole enää olemassa.",
+    "Too much is waiting in Downloads. Wait for some of it to finish.": "Latausjonossa on liikaa ladattavaa. Odota, että osa latauksista valmistuu.",
+    "Wait until the builds in Downloads are imported.": "Odota, kunnes modipaketit on tuotu Lataukset-kansiosta."
   }
 }

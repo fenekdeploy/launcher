@@ -117,7 +117,7 @@ pub const GAMES: [&str; 2] = ["modded", "plain"];
 /// Worlds with friends: rooms `created`, `hosted`, `joined`, visits that went
 /// `direct`, `gave_up`; a single-player world opened to friends and a
 /// guest who came into one, counted on its host's launcher.
-pub const WORLDS: [&str; 7] = [
+pub const WORLDS: [&str; 9] = [
     "created",
     "hosted",
     "joined",
@@ -125,7 +125,27 @@ pub const WORLDS: [&str; 7] = [
     "gave_up",
     "solo_opened",
     "solo_guest",
+    "reconnected",
+    "fell_back_relay",
 ];
+/// End-of-visit tunnel comfort summary for guest visits >= 30s.
+pub const WORLD_QUALITY: [&str; 6] = [
+    "relay_smooth",
+    "relay_ok",
+    "relay_laggy",
+    "direct_smooth",
+    "direct_ok",
+    "direct_laggy",
+];
+/// Median gameplay RTT buckets (ms) for a guest world visit.
+pub const WORLD_RTT: [&str; 5] = ["<50", "50-100", "100-150", "150-250", "250+"];
+/// RTT jitter (p95 - p50, ms) buckets for a relayed guest visit.
+pub const WORLD_JITTER: [&str; 4] = ["<15", "15-40", "40-100", "100+"];
+/// QUIC packet loss (%) buckets for a relayed guest visit.
+pub const WORLD_LOSS: [&str; 4] = ["<0.5", "0.5-2", "2-5", "5+"];
+/// Relay city codes for relayed guest visits.
+pub const WORLD_RELAY_CITIES: [&str; 8] =
+    ["fra", "ist", "gru", "ams", "hkg", "del", "dme", "other"];
 pub const WORLD_REFUSALS: [&str; 9] = [
     "bad_frame",
     "ticket_invalid",
@@ -584,7 +604,7 @@ pub const SPEED_FROM_BYTES: u64 = 20 * 1024 * 1024;
 
 /// The areas whose keys are words, with what one launcher counts of each
 /// word in a day at most: a tab opened or a check's finding counts once.
-pub const EVENT_AREAS: [(&str, &[&str], u32); 59] = [
+pub const EVENT_AREAS: [(&str, &[&str], u32); 66] = [
     ("update", &UPDATES, 10),
     ("tab", &TABS, 1),
     ("pack", &PACKS, 20),
@@ -644,6 +664,13 @@ pub const EVENT_AREAS: [(&str, &[&str], u32); 59] = [
     ("nick", &NICK, 20),
     ("route", &ROUTES, 30),
     ("route_day", &ROUTE_DAYS, 1),
+    ("world_quality", &WORLD_QUALITY, 50),
+    ("world_relay_rtt", &WORLD_RTT, 50),
+    ("world_direct_rtt", &WORLD_RTT, 50),
+    ("world_relay_jitter", &WORLD_JITTER, 50),
+    ("world_relay_loss", &WORLD_LOSS, 50),
+    ("world_relay_city", &WORLD_RELAY_CITIES, 50),
+    ("world_relay_city_laggy", &WORLD_RELAY_CITIES, 50),
 ];
 pub const MAX_CATALOG: u32 = 100;
 /// Crashes (moved here): sources, and what one launcher counts in a
@@ -864,6 +891,13 @@ pub enum Area {
     /// The data folder's place: `data_place::stats_word`, kept, moved, freed.
     DataPlace,
     Nick,
+    WorldQuality,
+    WorldRelayRtt,
+    WorldDirectRtt,
+    WorldRelayJitter,
+    WorldRelayLoss,
+    WorldRelayCity,
+    WorldRelayCityLaggy,
 }
 
 impl Area {
@@ -931,6 +965,13 @@ impl Area {
             Self::Parental => "parental",
             Self::DataPlace => "data_place",
             Self::Nick => "nick",
+            Self::WorldQuality => "world_quality",
+            Self::WorldRelayRtt => "world_relay_rtt",
+            Self::WorldDirectRtt => "world_direct_rtt",
+            Self::WorldRelayJitter => "world_relay_jitter",
+            Self::WorldRelayLoss => "world_relay_loss",
+            Self::WorldRelayCity => "world_relay_city",
+            Self::WorldRelayCityLaggy => "world_relay_city_laggy",
         }
     }
 }

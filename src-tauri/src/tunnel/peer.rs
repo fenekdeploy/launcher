@@ -151,13 +151,11 @@ mod imp {
 
     use super::{Owner, pid_in_netstat};
 
-    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-
     fn run(program: &str, args: &[&str]) -> Option<String> {
         let out = Command::new(program)
             .args(args)
             .stdin(Stdio::null())
-            .creation_flags(CREATE_NO_WINDOW)
+            .creation_flags(crate::lifecycle::child::WINDOWS_NO_WINDOW)
             .output()
             .ok()?;
         out.status

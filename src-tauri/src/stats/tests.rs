@@ -1357,6 +1357,11 @@ fn the_words_are_the_services() {
         ("PARENTAL", &usage::PARENTAL[..]),
         ("DATA_PLACE", &usage::DATA_PLACE[..]),
         ("NICK", &usage::NICK[..]),
+        ("WORLD_QUALITY", &usage::WORLD_QUALITY[..]),
+        ("WORLD_RTT", &usage::WORLD_RTT[..]),
+        ("WORLD_JITTER", &usage::WORLD_JITTER[..]),
+        ("WORLD_LOSS", &usage::WORLD_LOSS[..]),
+        ("WORLD_RELAY_CITIES", &usage::WORLD_RELAY_CITIES[..]),
     ] {
         assert_eq!(list(name), ours, "{name}");
     }
@@ -1434,6 +1439,11 @@ fn the_words_are_the_services() {
         ("PARENTAL", &usage::PARENTAL[..]),
         ("DATA_PLACE", &usage::DATA_PLACE[..]),
         ("NICK", &usage::NICK[..]),
+        ("WORLD_QUALITY", &usage::WORLD_QUALITY[..]),
+        ("WORLD_RTT", &usage::WORLD_RTT[..]),
+        ("WORLD_JITTER", &usage::WORLD_JITTER[..]),
+        ("WORLD_LOSS", &usage::WORLD_LOSS[..]),
+        ("WORLD_RELAY_CITIES", &usage::WORLD_RELAY_CITIES[..]),
     ];
     let ours: Vec<String> = usage::EVENT_AREAS
         .iter()

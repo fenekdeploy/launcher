@@ -8,13 +8,13 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, Runtime};
 
-use super::{MoodWork, blocking, installed_now, mods, mood_work};
+use super::{MoodWork, blocking, installed_now, mods, mood_work_with_phase};
 use crate::error::{LauncherError, LauncherResult};
 use crate::mods::content;
 use crate::mods::fav_import::FavCollection;
 use crate::mods::fav_new::{self, FavPairs};
 use crate::mods::fav_waits::{self, FavReady};
-use crate::mods::favs::{self, FavCards, FavOp, FavsView, MAX_INSTALL, MAX_OPS};
+use crate::mods::favs::{self, FavCards, FavOp, FavPick, FavsView, MAX_INSTALL, MAX_OPS};
 use crate::state::AppState;
 use crate::state::dto::{CreateInstancePayload, InstanceSummary, MutationRequest};
 use crate::stats::FavStep;
@@ -365,15 +365,6 @@ pub async fn mods_create_fav_instance<R: Runtime>(
     made
 }
 
-/// A version of a folder the player chose to put in.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct FavPick {
-    pub project_id: String,
-    pub version_id: String,
-    pub title: String,
-}
-
 fn picks_of(picks: Vec<FavPick>) -> LauncherResult<Vec<crate::mods::mood::MoodPick>> {
     let bad = || LauncherError::invalid_input("These versions can’t be installed.");
     if picks.is_empty() || picks.len() > MAX_INSTALL {
@@ -592,33 +583,33 @@ pub struct FavReport {
 }
 
 /// Puts the chosen versions in, one after another with what each needs, as
-/// an installation by mood is filled: progress on `mods://progress` for each
-/// file and `mods://mood` for the whole. One that cannot go in is skipped
-/// with its reason.
-#[tauri::command]
-pub async fn mods_fav_install<R: Runtime>(
-    app: AppHandle<R>,
-    request: MutationRequest<FavInstallPayload>,
+/// an installation by mood is filled: a job of the content queue, with
+/// progress on `mods://progress` for each file and the job's counts for the
+/// whole. One that cannot go in is skipped with its reason.
+pub(crate) async fn fav_install<R: Runtime>(
+    app: &AppHandle<R>,
+    id: InstanceId,
+    picks: Vec<FavPick>,
+    cancel: &crate::download::CancelToken,
+    phase: &crate::install::service::PhaseCallback<'_>,
 ) -> LauncherResult<FavReport> {
-    crate::state::ledger::validate_request_id(&request.request_id)?;
-    let payload = request.payload;
-    let picks = picks_of(payload.picks)?;
-    let id = payload.instance_id;
-    let mods = mods(&app);
-    let claim = mods.content.claim(id)?;
+    let picks = picks_of(picks)?;
+    let mods = mods(app);
+    let claim = mods.content.claim_with_cancel(id, cancel.clone())?;
     let state = app.state::<AppState>();
     state.activity().ensure_instance_idle(id)?;
     crate::mods::online(&state)?;
     let (root, instance) = content::instance_of(&state, id)?;
     let target = content::Target::of(&instance);
-    let result = mood_work(
-        &app,
+    let result = mood_work_with_phase(
+        app,
         &mods,
         &root,
         id,
         &target,
         MoodWork::Put(&picks),
         &claim.cancel,
+        Some(phase),
     )
     .await;
     drop(claim);
@@ -636,14 +627,15 @@ pub async fn mods_fav_install<R: Runtime>(
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct FavUndoPayload {
-    pub instance_id: InstanceId,
-    pub paths: Vec<String>,
+    /// The finished job of "Downloads" whose files come out.
+    pub id: String,
     #[serde(default)]
     pub without_copy: bool,
 }
 
-/// Takes out what a folder just put in ("Take out what went in"): only files
-/// the launcher's lock knows, kept first as any removal is.
+/// Takes out what a folder's job put in ("Take out what went in", from its row in
+/// "Downloads"): only files the job kept and the launcher's lock knows, kept first
+/// as any removal is. The row then says how many came out.
 #[tauri::command]
 pub async fn mods_fav_undo<R: Runtime>(
     app: AppHandle<R>,
@@ -651,29 +643,42 @@ pub async fn mods_fav_undo<R: Runtime>(
 ) -> LauncherResult<usize> {
     crate::state::ledger::validate_request_id(&request.request_id)?;
     let payload = request.payload;
-    let id = payload.instance_id;
+    let state = app.state::<AppState>();
+    let nothing = || LauncherError::invalid_input("Nothing is waiting to be taken out.");
+    let job = state
+        .content_job(&payload.id)
+        .filter(|j| j.kind == "fav_install" && j.state == "done" && j.undone.is_none())
+        .ok_or_else(nothing)?;
+    let id: InstanceId = job.instance_id.parse().map_err(|_| nothing())?;
     let mods = mods(&app);
     let _claim = mods.content.claim(id)?;
-    blocking(app, move |state| {
+    let kept = job.paths.clone();
+    let without_copy = payload.without_copy;
+    let count = blocking(app.clone(), move |state| {
         let (root, _) = content::instance_of(state, id)?;
         let lock = content::load_lock(&root, id);
         let known: HashSet<&str> = lock.items.iter().map(|e| e.path.as_str()).collect();
         let mut seen = HashSet::new();
-        let paths: Vec<String> = payload
-            .paths
+        let paths: Vec<String> = kept
             .into_iter()
             .filter(|p| known.contains(p.as_str()) && seen.insert(p.clone()))
             .collect();
         if paths.is_empty() {
             return Ok(0);
         }
-        super::keep_before_change(state, id, &paths, payload.without_copy)?;
+        super::keep_before_change(state, id, &paths, without_copy)?;
         for path in &paths {
             content::remove(&root, id, path)?;
         }
         Ok(paths.len())
     })
-    .await
+    .await?;
+    if let Some(mut view) = state.content_job(&payload.id) {
+        view.paths.clear();
+        view.undone = Some(u64::try_from(count).unwrap_or(u64::MAX));
+        state.upsert_content_job(view);
+    }
+    Ok(count)
 }
 
 #[cfg(test)]
