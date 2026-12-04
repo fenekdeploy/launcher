@@ -9980,7 +9980,7 @@
     "This installation was created by a newer launcher.": "Тази инсталация е създадена от по-нова версия на лаунчера.",
     "This installation was made from another pack.": "Тази инсталация е създадена от друг модпак.",
     "This installation was not made from a modpack.": "Тази инсталация не е създадена от модпак.",
-    "This installation was not made from a mood, or it now has a different Minecraft version or mod loader.": "Тази инсталация не е създадена по настроение или вече има друга версия на Minecraft или друг зареждач на модове.",
+    "This installation was not made from a mood, or it now has a different Minecraft version or mod loader.": "Тази инсталация не е създадена от настроение или вече има друга версия на Minecraft или друг зареждач на модове.",
     "This installation didn’t come from a computer.": "Тази инсталация не е прехвърлена от компютър.",
     "This installation's command is new or has changed. Confirm it in the installation's settings, then play.": "Командата на тази инсталация е нова или е променена. Потвърди я в настройките на инсталацията, за да играеш.",
     "This installation’s folders are nested too deep to duplicate.": "Папките на тази инсталация са вложени твърде дълбоко, за да бъде дублирана.",
@@ -10268,6 +10268,8 @@
     "This content cannot be added.": "Това съдържание не може да бъде добавено.",
     "This installation no longer exists.": "Тази инсталация вече не съществува.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "В „Изтегляния“ има твърде много чакащи задачи. Изчакайте част от тях да приключат.",
-    "Wait until the builds in Downloads are imported.": "Изчакайте модпаковете от „Изтегляния“ да се прехвърлят."
+    "Wait until the builds in Downloads are imported.": "Изчакайте модпаковете от „Изтегляния“ да се прехвърлят.",
+    "Choose a name for the installation.": "Въведи име за инсталацията.",
+    "Choose an installation to update.": "Избери инсталация за обновяване."
   }
 }

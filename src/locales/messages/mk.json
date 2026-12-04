@@ -10268,6 +10268,8 @@
     "This content cannot be added.": "Оваа содржина не може да се додаде.",
     "This installation no longer exists.": "Оваа инсталација веќе не постои.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Има премногу преземања на чекање. Почекајте да завршат дел од нив.",
-    "Wait until the builds in Downloads are imported.": "Почекајте да се увезат модпаковите од „Преземања“."
+    "Wait until the builds in Downloads are imported.": "Почекајте да се увезат модпаковите од „Преземања“.",
+    "Choose a name for the installation.": "Внеси име за инсталацијата.",
+    "Choose an installation to update.": "Избери инсталација за ажурирање."
   }
 }

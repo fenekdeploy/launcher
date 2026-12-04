@@ -190,7 +190,9 @@ jobs:
         include:
           - { name: macos-arm64, target: aarch64-apple-darwin }
           - { name: macos-x64, target: x86_64-apple-darwin }
-    runs-on: macos-15
+    # GitHub's Intel Mac: its Apple silicon pool has left jobs unacquired for hours since
+    # late 2026-11. Both targets build on it; the arm64 one cross-compiles.
+    runs-on: macos-15-intel
     timeout-minutes: 120
     permissions:
       contents: write

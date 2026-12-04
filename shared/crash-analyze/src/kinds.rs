@@ -292,6 +292,33 @@ impl CoreDiagnosis {
     }
 }
 
+/// A detail as one failure keeps it from run to run: a run of six or more digits, such
+/// as the random part of a native library unpacked to a temporary file
+/// (`libzstd-jni-1.5.7-1214623715671477172038.so`), becomes one `#`, so the same crash
+/// keeps one signature. Versions and shorter numbers stay.
+fn steady(value: &str) -> String {
+    fn flush(out: &mut String, digits: &mut String) {
+        if digits.len() >= 6 {
+            out.push('#');
+        } else {
+            out.push_str(digits);
+        }
+        digits.clear();
+    }
+    let mut out = String::with_capacity(value.len());
+    let mut digits = String::new();
+    for c in value.chars() {
+        if c.is_ascii_digit() {
+            digits.push(c);
+        } else {
+            flush(&mut out, &mut digits);
+            out.push(c);
+        }
+    }
+    flush(&mut out, &mut digits);
+    out
+}
+
 /// Shared signature computation so launcher and server always produce identical
 /// crash signatures for the same diagnosis.
 pub fn compute_signature(
@@ -317,7 +344,7 @@ pub fn compute_signature(
     ];
     let mut parts: Vec<String> = KEYS
         .iter()
-        .filter_map(|k| details.get(*k).map(|v| format!("{k}={v}")))
+        .filter_map(|k| details.get(*k).map(|v| format!("{k}={}", steady(v))))
         .collect();
     if parts.is_empty()
         && let Some(first) = evidence.first()

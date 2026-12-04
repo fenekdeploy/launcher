@@ -9984,7 +9984,7 @@
     "This installation was created by a newer launcher.": "Ši įdiegtis sukurta naujesne paleidiklio versija.",
     "This installation was made from another pack.": "Ši įdiegtis sukurta iš kito modų paketo.",
     "This installation was not made from a modpack.": "Ši įdiegtis sukurta ne iš modų paketo.",
-    "This installation was not made from a mood, or it now has a different Minecraft version or mod loader.": "Ši įdiegtis sukurta ne pagal nuotaiką arba dabar joje yra kita Minecraft versija ar kitas modų įkėliklis.",
+    "This installation was not made from a mood, or it now has a different Minecraft version or mod loader.": "Ši įdiegtis sukurta ne pagal nuotaiką arba dabar joje yra kita „Minecraft“ versija ar kitas modų įkėliklis.",
     "This installation didn’t come from a computer.": "Ši įdiegtis perkelta ne iš kompiuterio.",
     "This installation's command is new or has changed. Confirm it in the installation's settings, then play.": "Šios įdiegties komanda nauja arba pasikeitė. Patvirtinkite ją įdiegties nustatymuose, tada žaiskite.",
     "This installation’s folders are nested too deep to duplicate.": "Šios įdiegties aplankai sudėti per daug lygių vienas kitame, kad būtų galima ją dubliuoti.",
@@ -10268,6 +10268,8 @@
     "This content cannot be added.": "Šio turinio pridėti negalima.",
     "This installation no longer exists.": "Šios įdiegties nebėra.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Atsisiuntimų eilėje per daug užduočių. Palaukite, kol dalis jų bus baigtos.",
-    "Wait until the builds in Downloads are imported.": "Palaukite, kol bus perkelti modų paketai iš skilties „Atsisiuntimai“."
+    "Wait until the builds in Downloads are imported.": "Palaukite, kol bus perkelti modų paketai iš skilties „Atsisiuntimai“.",
+    "Choose a name for the installation.": "Įvesk įdiegties pavadinimą.",
+    "Choose an installation to update.": "Pasirink įdiegtį, kurią nori atnaujinti."
   }
 }

@@ -2577,7 +2577,10 @@ impl Stats {
     /// at the first failure; the next pass tries again.
     pub async fn send(&self, state: &AppState) {
         let _one = self.sending.lock().await;
-        if !state.settings().stats {
+        // The full test's build starts from an empty folder on our own machines, pass
+        // after pass: its starts are not players', as the update test and the
+        // phone lab turn the statistics off for theirs.
+        if cfg!(feature = "fulltest") || !state.settings().stats {
             self.drop_pending();
             return;
         }

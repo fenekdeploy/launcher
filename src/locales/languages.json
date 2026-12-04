@@ -21,7 +21,7 @@
     "tag": "bg",
     "name": "Български",
     "dir": "ltr",
-    "translated": 99
+    "translated": 100
   },
   {
     "tag": "bn",
@@ -33,7 +33,7 @@
     "tag": "bs",
     "name": "Bosanski",
     "dir": "ltr",
-    "translated": 99
+    "translated": 100
   },
   {
     "tag": "cs",
@@ -183,7 +183,7 @@
     "tag": "lt",
     "name": "Lietuvių",
     "dir": "ltr",
-    "translated": 99
+    "translated": 100
   },
   {
     "tag": "lv",
@@ -201,7 +201,7 @@
     "tag": "mk",
     "name": "Македонски",
     "dir": "ltr",
-    "translated": 99
+    "translated": 100
   },
   {
     "tag": "ml",

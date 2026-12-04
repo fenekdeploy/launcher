@@ -3432,7 +3432,7 @@
       ]
     }
   ],
-  "parental": [],
+  "parental": ["1.21.4"],
   "systems": ["linux", "windows"],
   "addons": [
     {

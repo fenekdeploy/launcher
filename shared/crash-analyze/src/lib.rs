@@ -185,6 +185,28 @@ mod tests {
     }
 
     #[test]
+    fn a_temporary_file_number_leaves_the_signature() {
+        let one = |module: &str| {
+            let details = std::collections::BTreeMap::from([
+                ("modId".to_owned(), "zstd".to_owned()),
+                ("module".to_owned(), module.to_owned()),
+                ("library".to_owned(), "libpthread.so.0".to_owned()),
+            ]);
+            compute_signature(CrashKind::ModFailedToLoad, false, &details, &[])
+        };
+        let first = one("libzstd-jni_dh-1.5.7-1214623715671477172038.so");
+        assert_eq!(first, one("libzstd-jni_dh-1.5.7-122100607405362566828.so"));
+        assert_eq!(
+            first,
+            "mod_failed_to_load:modId=zstd,module=libzstd-jni_dh-1.5.7-#.so,library=libpthread.so.0"
+        );
+        // Versions and short numbers stay as they were.
+        assert!(one("ig9icd64.dll").contains("module=ig9icd64.dll"));
+        assert!(one("lwjgl-20250101.so").contains("module=lwjgl-#.so"));
+        assert!(one("lwjgl-12345.so").contains("module=lwjgl-12345.so"));
+    }
+
+    #[test]
     fn patterns_are_read_and_compiled_once() {
         assert!(std::ptr::eq(bundled_patterns(), bundled_patterns()));
         let entries = vec![
