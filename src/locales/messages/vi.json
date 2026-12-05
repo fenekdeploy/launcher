@@ -247,7 +247,6 @@
         "open": "Mở",
         "recheck": "Kiểm tra lại",
         "recheckAt": "Kiểm tra lại sau {time}",
-        "linkChannel": "Liên kết kênh",
         "views": "{count, plural, other {# lượt xem}}",
         "earned": "đã kiếm được {amount}",
         "window": "Thời gian tính lượt xem",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Kênh của tôi",
-        "none": "Chưa có kênh nào. Hãy liên kết các kênh bạn dùng để đăng video. Chỉ video từ các kênh này mới được tính.",
         "noneQuiet": "Chưa có kênh nào. Kênh của bạn sẽ tự xuất hiện ở đây khi chúng tôi tìm thấy liên kết của bạn trong tiêu đề hoặc phần mô tả của video đầu tiên bạn thêm.",
-        "quiet": "Kênh mới sẽ được tự động thêm khi chúng tôi tìm thấy liên kết của bạn trong video. Bạn có thể có tối đa 10 kênh.",
-        "link": "Liên kết {platform}",
-        "soon": "{platform}: chưa hỗ trợ liên kết",
-        "opened": "Hãy đăng nhập vào {platform} trong cửa sổ trình duyệt vừa mở, rồi quay lại đây và làm mới.",
-        "refresh": "Làm mới",
-        "notReady": "Chưa hỗ trợ liên kết kênh {platform}."
+        "quiet": "Kênh mới sẽ được tự động thêm khi chúng tôi tìm thấy liên kết của bạn trong video. Bạn có thể có tối đa 10 kênh."
       },
       "next": {
-        "linkChannel": "Bước tiếp theo: liên kết kênh bạn dùng để đăng video.",
         "addVideo": "Bước tiếp theo: đăng video có đường liên kết của bạn trong phần mô tả rồi thêm video đó bên dưới.",
         "fix": "{count, plural, other {# video cần chỉnh sửa}}. Xem “Video của tôi”."
       },
       "kinds": {
         "vkpost": "Bài đăng VK",
         "twitchclip": "Clip Twitch"
+      },
+      "updateFirst": {
+        "title": "Cập nhật trình khởi chạy để kiếm tiền",
+        "lead": "Mục Kiếm tiền đã thay đổi sau khi phiên bản này ra mắt, nên mức giá và quy định ở đây có thể đã cũ. Số dư và video của bạn vẫn còn nguyên.",
+        "versions": "Bạn đang dùng {mine}. Mục Kiếm tiền cần phiên bản {needed} trở lên.",
+        "update": "Cập nhật",
+        "later": "Để sau"
       }
     },
     "palette": {
@@ -718,7 +717,8 @@
       "errorTitle": "Không thể kết nối với lõi trình khởi chạy",
       "retry": "Thử lại",
       "unavailableTitle": "Dữ liệu trình khởi chạy không khả dụng",
-      "noResponse": "Lõi trình khởi chạy không phản hồi."
+      "noResponse": "Lõi trình khởi chạy không phản hồi.",
+      "refused": "Không thực hiện được do lỗi của trình khởi chạy. Bạn hãy khởi động lại trình khởi chạy rồi thử lại, hoặc cập nhật trình khởi chạy."
     },
     "accountView": {
       "signInAgain": "Đăng nhập lại",
@@ -2581,7 +2581,6 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Tự động chọn MobileGlues cho phiên bản 1.17 trở lên và GL4ES cho các modpack dùng phiên bản 1.16 trở xuống. Chỉ đổi nếu trò chơi hoặc mod hiển thị hình ảnh bị lỗi.",
-      "phoneRendererWarnGl4es": "GL4ES chỉ hỗ trợ OpenGL 2.1 — Minecraft 1.17 trở lên thường cần MobileGlues (hoặc Tự động).",
       "phoneRendererWarnMobileglues": "MobileGlues không hỗ trợ các chức năng cố định của OpenGL 2.1 — Minecraft 1.16 trở xuống có thể chỉ hiện màn hình trống; hãy dùng GL4ES (hoặc Tự động)."
     },
     "memory": {
@@ -2860,23 +2859,24 @@
         }
       },
       "helper": {
-        "title": "Trợ lý",
-        "offer": "Không rõ đã xảy ra lỗi gì? Trợ lý AI sẽ đọc các dòng báo lỗi và gợi ý cách xử lý.",
-        "ask": "Hỏi trợ lý",
+        "title": "Fenek",
+        "offer": "Không rõ đã xảy ra lỗi gì? Fenek sẽ đọc các dòng báo lỗi và gợi ý cách xử lý.",
+        "ask": "Hỏi Fenek",
         "privacy": "Chỉ gửi các dòng báo lỗi trong nhật ký và danh sách mod, không kèm tên người chơi hay đường dẫn tệp của bạn.",
-        "reading": "Trợ lý đang đọc lỗi…",
+        "reading": "Fenek đang đọc lỗi…",
         "wait": "Thường mất chưa đến 20 giây.",
-        "answer": "Câu trả lời của trợ lý",
-        "ai": "Câu trả lời này do AI viết dựa trên các dòng báo lỗi và có thể không chính xác.",
+        "answer": "Fenek",
+        "ai": "Fenek là AI nên có thể nhầm lẫn.",
         "helped": "Có giúp ích không?",
         "yes": "Có",
         "no": "Không",
         "thanks": "Cảm ơn bạn đã phản hồi.",
-        "report": "Trợ lý không tìm ra nguyên nhân lần văng game này. Hãy gửi báo cáo để chúng tôi tự kiểm tra.",
-        "limit": "Bạn đã dùng hết lượt hỏi trợ lý hôm nay. Đăng nhập vào tài khoản trình khởi chạy để hỏi thêm 2 câu.",
-        "limitSigned": "Bạn đã dùng hết lượt hỏi trợ lý hôm nay. Hãy gửi báo cáo để chúng tôi tự kiểm tra.",
+        "report": "Fenek không tìm ra nguyên nhân lần văng game này. Hãy gửi báo cáo để chúng tôi tự kiểm tra.",
+        "limit": "Bạn đã dùng hết lượt hỏi về lỗi văng game hôm nay. Đăng nhập vào tài khoản trình khởi chạy để hỏi thêm 2 câu.",
+        "limitSigned": "Bạn đã dùng hết lượt hỏi về lỗi văng game hôm nay. Hãy gửi báo cáo để chúng tôi tự kiểm tra.",
         "signIn": "Đăng nhập",
-        "busy": "Trợ lý hiện đang quá tải. Hãy thử lại sau hoặc gửi báo cáo."
+        "busy": "Fenek hiện đang quá tải. Hãy thử lại sau hoặc gửi báo cáo.",
+        "more": "Hỏi thêm trong chat"
       },
       "search": {
         "title": "Tìm mod gây lỗi",
@@ -7514,6 +7514,66 @@
         "shareServer": "Cho bạn bè thấy máy chủ tôi đang chơi",
         "shareServerHint": "Bạn bè có thể vào máy chủ công khai bạn đang chơi chỉ bằng một cú nhấp chuột.",
         "joinServer": "Vào {server}"
+      },
+      "addOrGroup": "Thêm bạn hoặc tạo nhóm",
+      "fenek": {
+        "name": "Fenek",
+        "role": "Trợ lý AI của trình khởi chạy",
+        "preview": "Tôi có thể giúp về mod, lỗi văng game và chơi cùng bạn bè",
+        "tip": "Fenek là trợ lý AI và có thể trả lời sai. Bạn đừng gửi mật khẩu, địa chỉ email hay số điện thoại cho Fenek.",
+        "tipOk": "Đã hiểu",
+        "greeting": "Chào bạn! Tôi là Fenek. Bạn cứ hỏi về bản cài đặt, mod, chơi cùng bạn bè hay lỗi văng game, tôi sẽ tìm câu trả lời trong các trang trợ giúp của chúng tôi.",
+        "write": "Hỏi Fenek",
+        "send": "Gửi",
+        "typing": "Fenek đang nhập…",
+        "you": "Bạn, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Trợ giúp: {title}",
+        "actions": {
+          "open_mods": "Mở Mod",
+          "open_installations": "Mở Bản cài đặt",
+          "open_friends": "Mở Bạn bè",
+          "open_settings": "Mở Cài đặt",
+          "open_accounts": "Mở Tài khoản",
+          "ask_team": "Hỏi đội ngũ hỗ trợ"
+        },
+        "kinds": {
+          "fallback": "Tôi chưa trả lời được câu này. Bạn thử hỏi theo cách khác nhé.",
+          "safety": "Bạn nên nói chuyện này với một người lớn mà bạn tin tưởng. Nếu bạn thấy buồn, khó chịu hay sợ hãi, hãy nói với bố mẹ hoặc một người lớn quen biết khác nhé.",
+          "off": "Fenek đang nghỉ một chút. Bạn quay lại sau nhé."
+        },
+        "problems": {
+          "signed_out": "Bạn hãy đăng nhập vào tài khoản trình khởi chạy để hỏi Fenek.",
+          "network": "Không kết nối được với máy chủ. Bạn hãy kiểm tra kết nối mạng.",
+          "away": "Fenek hiện đang vắng mặt. Bạn quay lại sau nhé.",
+          "waiting": "Fenek vẫn đang trả lời câu hỏi trước của bạn.",
+          "limit": "Bạn đã hết lượt hỏi hôm nay. Hẹn bạn ngày mai nhé.",
+          "busy": "Đang có rất nhiều người chơi hỏi Fenek. Bạn thử lại sau một phút nhé.",
+          "slow": "Fenek chưa kịp trả lời. Bạn hỏi lại nhé.",
+          "muted": "Hiện bạn không được phép nhắn tin trong các cuộc trò chuyện.",
+          "banned": "Tài khoản của bạn đã bị chặn sử dụng trò chuyện.",
+          "email_not_confirmed": "Bạn hãy xác nhận email để hỏi Fenek.",
+          "invalid": "Không gửi được câu hỏi này. Bạn hãy viết ngắn hơn.",
+          "server": "Đã xảy ra lỗi. Bạn thử lại nhé."
+        },
+        "secret": "Tin nhắn có vẻ chứa mã hoặc mật khẩu. Fenek không cần những thông tin này nên tin nhắn chưa được gửi.",
+        "menu": "Thao tác trò chuyện với Fenek",
+        "report": "Báo cáo câu trả lời vừa rồi",
+        "reportHint": "Đội ngũ hỗ trợ sẽ kiểm tra câu trả lời và câu hỏi của bạn",
+        "reported": "Cảm ơn bạn! Đội ngũ hỗ trợ sẽ kiểm tra câu trả lời này.",
+        "clear": "Xóa cuộc trò chuyện",
+        "clearAsk": "Xóa cuộc trò chuyện với Fenek? Cuộc trò chuyện chỉ được lưu trên thiết bị này.",
+        "clearYes": "Xóa",
+        "cancel": "Hủy",
+        "crashAsk": "Hỏi Fenek",
+        "crashQuestion": "Game của tôi đã dừng: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Có vẻ do các mod: {mods}.",
+        "crashWhat": "Tôi nên làm gì?",
+        "suggest": "Đề xuất cho trang trợ giúp",
+        "suggestHint": "Chỉ câu hỏi này được gửi đến đội ngũ hỗ trợ, không kèm tên bạn hay phần còn lại của cuộc trò chuyện. Đội ngũ hỗ trợ sẽ dựa vào những câu hỏi như thế này để bổ sung câu trả lời vào các trang trợ giúp.",
+        "suggested": "Cảm ơn bạn! Đội ngũ hỗ trợ sẽ xem cần bổ sung gì vào các trang trợ giúp.",
+        "suggestedMark": "Đã gửi đến đội ngũ hỗ trợ"
       }
     },
     "voice": {
@@ -9213,20 +9273,19 @@
       "dismiss": "Không hiện lại"
     },
     "rosetta": {
-      "title": "Cài Rosetta 2 để chơi phiên bản này",
-      "lead": "Các phiên bản Minecraft cũ trên Mac dùng thư viện dành cho Intel. Bạn chỉ cần cài Rosetta 2 của Apple một lần để chạy các phiên bản này trên máy dùng chip Apple silicon.",
-      "leadVersion": "Minecraft {version} trên Mac dùng thư viện dành cho Intel. Bạn chỉ cần cài Rosetta 2 của Apple một lần để chạy phiên bản này trên máy dùng chip Apple silicon.",
-      "stepOpen": "Mở Terminal trên máy Mac của bạn.",
-      "stepRun": "Dán và chạy lệnh sau, rồi xác nhận cài đặt khi Apple yêu cầu:",
-      "stepRetry": "Quay lại đây và nhấn «Thử lại». Bạn chỉ cần cài Rosetta 2 một lần.",
-      "commandLabel": "Lệnh Terminal để cài Rosetta 2",
-      "copy": "Sao chép",
-      "copied": "Đã sao chép",
-      "copyFailed": "Không sao chép được lệnh — bạn hãy chọn và sao chép thủ công.",
-      "openTerminal": "Mở Terminal",
+      "title": "Phiên bản này cần Rosetta 2",
+      "lead": "Các phiên bản Minecraft cũ được làm cho máy Mac dùng chip Intel. Rosetta 2 của Apple giúp chạy các phiên bản này trên máy Mac này. Bạn chỉ cần cài một lần.",
+      "leadVersion": "Minecraft {version} được làm cho máy Mac dùng chip Intel. Rosetta 2 của Apple giúp chạy phiên bản này trên máy Mac này. Bạn chỉ cần cài một lần.",
       "tryAgain": "Thử lại",
-      "close": "Đóng",
-      "howToInstall": "Cách cài Rosetta 2"
+      "howToInstall": "Cài Rosetta 2",
+      "password": "Máy Mac sẽ yêu cầu nhập mật khẩu của máy. Nếu không biết mật khẩu, bạn hãy nhờ người lớn nhập giúp.",
+      "install": "Cài đặt",
+      "notNow": "Để sau",
+      "installing": "Đang cài Rosetta 2… Sau đó, quá trình cài đặt {name} sẽ tự động tiếp tục.",
+      "installingAlone": "Đang cài Rosetta 2…",
+      "cancelled": "Rosetta 2 chưa được cài vì cửa sổ nhập mật khẩu đã bị đóng.",
+      "failed": "Không thể cài Rosetta 2. Bạn hãy kiểm tra kết nối Internet rồi thử lại.",
+      "help": "Rosetta 2 là công cụ miễn phí của Apple giúp các ứng dụng dành cho máy Mac dùng chip Intel chạy trên máy Mac dùng chip Apple. Khi nhấn Cài đặt, bạn đồng ý với giấy phép của Apple dành cho công cụ này. Bạn cũng có thể tự cài Rosetta 2: mở Terminal rồi chạy lệnh {command}."
     }
   },
   "errors": {
@@ -10254,8 +10313,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Tệp này không phải mod Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Chỉ kéo vào một thư mục, một tệp zip hoặc một tệp .mrpack.",
     "Too many files selected.": "Đã chọn quá nhiều tệp.",
-    "Opening Terminal": "Mở Terminal",
-    "Opening Terminal is only available on macOS.": "Chỉ có thể mở Terminal trên macOS.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Phiên bản Minecraft này cần Rosetta 2 trên máy dùng chip Apple silicon. Hãy mở Terminal, chạy lệnh: softwareupdate --install-rosetta rồi thử lại.",
     "Choose a name for the installation.": "Đặt tên cho bản cài đặt.",
     "Choose an installation to update.": "Chọn bản cài đặt để cập nhật.",
@@ -10270,6 +10327,11 @@
     "This content cannot be added.": "Không thể thêm nội dung này.",
     "This installation no longer exists.": "Bản cài đặt này không còn tồn tại.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Có quá nhiều mục đang chờ trong Tải xuống. Hãy đợi một số mục hoàn tất.",
-    "Wait until the builds in Downloads are imported.": "Hãy đợi đến khi nhập xong các modpack trong mục Tải xuống."
+    "Wait until the builds in Downloads are imported.": "Hãy đợi đến khi nhập xong các modpack trong mục Tải xuống.",
+    "Installing Rosetta 2": "Đang cài đặt Rosetta 2",
+    "Rosetta 2 could not be installed.": "Không thể cài đặt Rosetta 2.",
+    "The Rosetta 2 install stopped.": "Quá trình cài đặt Rosetta 2 bị gián đoạn.",
+    "The Rosetta 2 install was cancelled.": "Đã hủy cài đặt Rosetta 2.",
+    "The game for this installation is running. Close it, then try again.": "Trò chơi của bản cài đặt này đang chạy. Hãy đóng trò chơi rồi thử lại."
   }
 }

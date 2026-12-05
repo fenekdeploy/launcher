@@ -247,7 +247,6 @@
         "open": "Megnyitás",
         "recheck": "Újraellenőrzés",
         "recheckAt": "Újraellenőrzés {time} után",
-        "linkChannel": "Csatorna társítása",
         "views": "{count, plural, one {# megtekintés} other {# megtekintés}}",
         "earned": "kereset: {amount}",
         "window": "Elszámolási időszak",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Csatornáim",
-        "none": "Még nincs csatornád. Kapcsold össze azokat a csatornákat, ahová a videóidat feltöltöd. Csak az ezekre feltöltött videók számítanak.",
         "noneQuiet": "Még nincs csatornád. A csatornád automatikusan megjelenik itt, ha megtaláljuk a linkedet az elsőként hozzáadott videó címében vagy leírásában.",
-        "quiet": "Az új csatornák automatikusan megjelennek, ha megtaláljuk a linkedet egy videóban. Legfeljebb 10 csatornád lehet.",
-        "link": "{platform} összekapcsolása",
-        "soon": "{platform}: az összekapcsolás még nem érhető el",
-        "opened": "Jelentkezz be a megnyílt böngészőben a(z) {platform} oldalán, majd térj vissza ide és frissíts.",
-        "refresh": "Frissítés",
-        "notReady": "A(z) {platform} csatornáit még nem tudod összekapcsolni."
+        "quiet": "Az új csatornák automatikusan megjelennek, ha megtaláljuk a linkedet egy videóban. Legfeljebb 10 csatornád lehet."
       },
       "next": {
-        "linkChannel": "Következő lépés: kapcsold hozzá a csatornádat, ahol közzéteszed a videóidat.",
         "addVideo": "Következő lépés: tegyél közzé egy videót a saját hivatkozásoddal a leírásában, és add hozzá alább.",
         "fix": "{count, plural, one {# videót kell javítanod.} other {# videót kell javítanod.}} Nézd meg a „Videóim” részt."
       },
       "kinds": {
         "vkpost": "VK-bejegyzések",
         "twitchclip": "Twitch-klipek"
+      },
+      "updateFirst": {
+        "title": "A pénzkereséshez frissítse a Launchert",
+        "lead": "A Pénzkeresés megváltozott e verzió megjelenése óta, így az itt látható árak és szabályok elavultak lehetnek. Az egyenlege és a videói megvannak.",
+        "versions": "Jelenlegi verzió: {mine}. A pénzkereséshez {needed} vagy újabb szükséges.",
+        "update": "Frissítés",
+        "later": "Később"
       }
     },
     "palette": {
@@ -718,7 +717,8 @@
       "errorTitle": "Nem sikerült kapcsolódni a Launcher magjához",
       "retry": "Újra",
       "unavailableTitle": "A Launcher adatai nem érhetők el",
-      "noResponse": "A Launcher magja nem válaszolt."
+      "noResponse": "A Launcher magja nem válaszolt.",
+      "refused": "A Launcher hibája miatt nem sikerült. Indítsa újra a Launchert, és próbálja meg még egyszer, vagy frissítse."
     },
     "accountView": {
       "signInAgain": "Újbóli bejelentkezés",
@@ -2581,7 +2581,6 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Az Automatikus beállítás az 1.17-es és újabb verziókhoz MobileGlues-t, az 1.16-os és régebbi modcsomagokhoz GL4ES-t választ. Csak akkor módosítsd, ha a játékban vagy egy modban megjelenítési hibákat tapasztalsz.",
-      "phoneRendererWarnGl4es": "A GL4ES csak az OpenGL 2.1-et támogatja — a Minecraft 1.17-es és újabb verzióihoz általában MobileGlues kell (vagy az Automatikus beállítás).",
       "phoneRendererWarnMobileglues": "A MobileGlues nem támogatja az OpenGL 2.1 rögzített funkcióit — a Minecraft 1.16-os és régebbi verzióiban emiatt üres maradhat a képernyő. Használd a GL4ES-t (vagy az Automatikus beállítást)."
     },
     "memory": {
@@ -2860,23 +2859,24 @@
         }
       },
       "helper": {
-        "title": "Segéd",
-        "offer": "Nem tudod, mi romlott el? Az MI-segéd elolvassa a hibaüzeneteket, és javaslatot tesz a megoldásra.",
-        "ask": "Segéd kérdezése",
+        "title": "Fenek",
+        "offer": "Nem tudod, mi romlott el? Fenek elolvassa a hibasorokat, és javaslatot tesz a megoldásra.",
+        "ask": "Kérdezd Feneket",
         "privacy": "Csak a napló hibasorait és a modlistát küldjük el, a játékosneved és a fájlok elérési útja nélkül.",
-        "reading": "A segéd olvassa a hibaüzenetet…",
+        "reading": "Fenek olvassa a hibaüzenetet…",
         "wait": "Általában 20 másodpercen belül kész.",
-        "answer": "A segéd válasza",
-        "ai": "Ezt a választ mesterséges intelligencia írta a hibasorok alapján, és tévedhet.",
+        "answer": "Fenek",
+        "ai": "Fenek mesterséges intelligencia, és tévedhet.",
         "helped": "Segített?",
         "yes": "Igen",
         "no": "Nem",
         "thanks": "Köszönjük a visszajelzést.",
-        "report": "A segéd nem tudta kideríteni az összeomlás okát. Küldj jelentést, és mi magunk nézünk utána.",
-        "limit": "Mára elfogytak a segédnek feltehető kérdéseid. Lépj be egy Launcher-fiókba, hogy még 2 kérdést feltehess.",
-        "limitSigned": "Mára elfogytak a segédnek feltehető kérdéseid. Küldj jelentést, és mi magunk nézünk utána.",
+        "report": "Fenek nem tudta kideríteni az összeomlás okát. Küldj jelentést, és mi magunk nézünk utána.",
+        "limit": "Mára elfogytak az összeomlásokról feltehető kérdéseid. Lépj be egy Launcher-fiókba, hogy még 2 kérdést feltehess.",
+        "limitSigned": "Mára elfogytak az összeomlásokról feltehető kérdéseid. Küldj jelentést, és mi magunk nézünk utána.",
         "signIn": "Belépés",
-        "busy": "A segéd most túlterhelt. Próbáld újra később, vagy küldj jelentést."
+        "busy": "Fenek most túlterhelt. Próbáld újra később, vagy küldj jelentést.",
+        "more": "Kérdezz még a chatben"
       },
       "search": {
         "title": "A hibás mod keresése",
@@ -7514,6 +7514,66 @@
         "shareServer": "Barátaim láthatják, melyik szerveren játszom",
         "shareServerHint": "A barátaid egyetlen kattintással csatlakozhatnak a nyilvános szerveredhez.",
         "joinServer": "Csatlakozás: {server}"
+      },
+      "addOrGroup": "Barát hozzáadása vagy csoport létrehozása",
+      "fenek": {
+        "name": "Fenek",
+        "role": "A Launcher MI-segédje",
+        "preview": "Segítek a modokkal, az összeomlásokkal és a közös játékkal kapcsolatban",
+        "tip": "Fenek egy MI-segéd, és tévedhet. Ne küldjön neki jelszót, e-mail-címet vagy telefonszámot.",
+        "tipOk": "Értem",
+        "greeting": "Üdv! Fenek vagyok. Kérdezzen a telepítésekről, a modokról, a közös játékról vagy az összeomlásokról, és megkeresem a választ a súgónkban.",
+        "write": "Kérdezzen Fenektől",
+        "send": "Küldés",
+        "typing": "Fenek gépel…",
+        "you": "Ön, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Súgó: {title}",
+        "actions": {
+          "open_mods": "Modok megnyitása",
+          "open_installations": "Telepítések megnyitása",
+          "open_friends": "Barátok megnyitása",
+          "open_settings": "Beállítások megnyitása",
+          "open_accounts": "Fiókok megnyitása",
+          "ask_team": "Kérdés a csapatnak"
+        },
+        "kinds": {
+          "fallback": "Erre nem tudtam válaszolni. Próbálja másképp feltenni a kérdést.",
+          "safety": "Erről érdemes egy olyan felnőttel beszélni, akiben megbízik. Ha rosszul érzi magát vagy fél, mondja el a szüleinek vagy egy másik ismerős felnőttnek.",
+          "off": "Fenek most pihen. Nézzen vissza kicsit később."
+        },
+        "problems": {
+          "signed_out": "Jelentkezzen be a Launcher-fiókjába, hogy kérdezhessen Fenektől.",
+          "network": "Nem sikerült kapcsolódni a szerverhez. Ellenőrizze az internetkapcsolatát.",
+          "away": "Fenek most nincs itt. Nézzen vissza kicsit később.",
+          "waiting": "Fenek még az előző kérdésére válaszol.",
+          "limit": "Mára elfogytak a kérdései. Jöjjön vissza holnap.",
+          "busy": "Most sok játékos kérdez Fenektől. Próbálja újra egy perc múlva.",
+          "slow": "Fenek nem válaszolt időben. Tegye fel újra a kérdést.",
+          "muted": "Most nem írhat a csevegésekbe.",
+          "banned": "Ezzel a fiókkal nem használhatók a csevegések.",
+          "email_not_confirmed": "Erősítse meg az e-mail-címét, hogy kérdezhessen Fenektől.",
+          "invalid": "Ezt a kérdést nem lehet elküldeni. Fogalmazzon rövidebben.",
+          "server": "Valami hiba történt. Próbálja újra."
+        },
+        "secret": "Ez kódnak vagy jelszónak tűnik. Feneknek nincs rá szüksége, ezért az üzenetet nem küldtük el.",
+        "menu": "Fenek-csevegés műveletei",
+        "report": "Utolsó válasz jelentése",
+        "reportHint": "A csapat ellenőrzi a választ és az Ön kérdését",
+        "reported": "Köszönjük! A csapat ellenőrizni fogja ezt a választ.",
+        "clear": "Beszélgetés törlése",
+        "clearAsk": "Törli a Fenekkel folytatott beszélgetést? Csak ezen az eszközön tároljuk.",
+        "clearYes": "Törlés",
+        "cancel": "Mégse",
+        "crashAsk": "Kérdés Feneknek",
+        "crashQuestion": "Leállt a játékom: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Úgy tűnik, ezek a modok okozzák: {mods}.",
+        "crashWhat": "Mit tegyek?",
+        "suggest": "Javaslat a súgóhoz",
+        "suggestHint": "Csak ezt a kérdést küldjük el a csapatnak, az Ön neve és a beszélgetés többi része nélkül. A csapat az ilyen kérdésekre adott válaszokkal bővíti a súgót.",
+        "suggested": "Köszönjük! A csapat megnézi, mivel érdemes bővíteni a súgót.",
+        "suggestedMark": "Elküldve a csapatnak"
       }
     },
     "voice": {
@@ -9214,19 +9274,18 @@
     },
     "rosetta": {
       "title": "A verzióhoz Rosetta 2 szükséges",
-      "lead": "A Minecraft régebbi verziói Macen Intelhez készült programkönyvtárakat használnak. Telepítse az Apple Rosetta 2 szoftverét, hogy Apple Silicon chipes gépen is fussanak. Ezt csak egyszer kell megtennie.",
-      "leadVersion": "A Minecraft {version} Macen Intelhez készült programkönyvtárakat használ. Telepítse az Apple Rosetta 2 szoftverét, hogy Apple Silicon chipes gépen is fusson. Ezt csak egyszer kell megtennie.",
-      "stepOpen": "Nyissa meg a Terminált a Macen.",
-      "stepRun": "Illessze be és futtassa ezt a parancsot, majd erősítse meg a telepítést:",
-      "stepRetry": "Térjen vissza ide, és kattintson az „Újra” gombra. A Rosetta 2 szoftvert csak egyszer kell telepítenie.",
-      "commandLabel": "Terminálparancs a Rosetta 2 telepítéséhez",
-      "copy": "Másolás",
-      "copied": "Másolva",
-      "copyFailed": "Nem sikerült másolni a parancsot – jelölje ki, és másolja ki kézzel.",
-      "openTerminal": "Terminál megnyitása",
+      "lead": "A Minecraft régebbi verziói Intel processzoros Macekhez készültek. Az Apple Rosetta 2 szoftverével ezen a Macen is futnak. Csak egyszer kell telepíteni.",
+      "leadVersion": "A Minecraft {version} Intel processzoros Macekhez készült. Az Apple Rosetta 2 szoftverével ezen a Macen is fut. Csak egyszer kell telepíteni.",
       "tryAgain": "Újra",
-      "close": "Bezárás",
-      "howToInstall": "A Rosetta 2 telepítése"
+      "howToInstall": "A Rosetta 2 telepítése",
+      "password": "A Mac kérni fogja a jelszavát. Ha nem tudja, kérjen meg egy felnőttet, hogy írja be.",
+      "install": "Telepítés",
+      "notNow": "Most nem",
+      "installing": "A Rosetta 2 telepítése folyamatban… Utána a(z) {name} telepítése automatikusan folytatódik.",
+      "installingAlone": "A Rosetta 2 telepítése folyamatban…",
+      "cancelled": "A Rosetta 2 nem települt, mert bezárták a jelszót kérő ablakot.",
+      "failed": "Nem sikerült telepíteni a Rosetta 2 szoftvert. Ellenőrizze az internetkapcsolatot, és próbálja újra.",
+      "help": "A Rosetta 2 az Apple ingyenes szoftvere, amellyel az Intel processzoros Macekhez készült alkalmazások Apple chipes Maceken is futnak. A Telepítés gombra kattintva elfogadja az Apple erre vonatkozó licencfeltételeit. A Rosetta 2 külön is telepíthető: nyissa meg a Terminált, és futtassa ezt a parancsot: {command}."
     }
   },
   "errors": {
@@ -10254,8 +10313,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Ez a fájl nem Minecraft-mod (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Csak egy mappát, zipet vagy .mrpack fájlt húzz ide.",
     "Too many files selected.": "Túl sok fájlt választottál ki.",
-    "Opening Terminal": "Terminál megnyitása",
-    "Opening Terminal is only available on macOS.": "A Terminált csak macOS-en nyithatod meg.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Ehhez a Minecraft-verzióhoz Apple Silicon gépen Rosetta 2 szükséges. Nyissa meg a Terminált, futtassa a softwareupdate --install-rosetta parancsot, majd próbálja újra.",
     "Choose a name for the installation.": "Adj nevet a telepítésnek.",
     "Choose an installation to update.": "Válaszd ki a frissítendő telepítést.",
@@ -10270,6 +10327,11 @@
     "This content cannot be added.": "Ez a tartalom nem adható hozzá.",
     "This installation no longer exists.": "Ez a telepítés már nem létezik.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Túl sok feladat vár a Letöltésekben. Várd meg, amíg néhány befejeződik.",
-    "Wait until the builds in Downloads are imported.": "Várja meg, amíg a Letöltésekben lévő modcsomagok importálása befejeződik."
+    "Wait until the builds in Downloads are imported.": "Várja meg, amíg a Letöltésekben lévő modcsomagok importálása befejeződik.",
+    "Installing Rosetta 2": "Rosetta 2 telepítése",
+    "Rosetta 2 could not be installed.": "Nem sikerült telepíteni a Rosetta 2-t.",
+    "The Rosetta 2 install stopped.": "A Rosetta 2 telepítése megszakadt.",
+    "The Rosetta 2 install was cancelled.": "A Rosetta 2 telepítését megszakították.",
+    "The game for this installation is running. Close it, then try again.": "Ebben a telepítésben éppen fut a játék. Zárd be, majd próbáld újra."
   }
 }

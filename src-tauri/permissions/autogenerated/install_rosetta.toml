@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-install-rosetta"
+description = "Enables the install_rosetta command without any pre-configured scope."
+commands.allow = ["install_rosetta"]
+
+[[permission]]
+identifier = "deny-install-rosetta"
+description = "Denies the install_rosetta command without any pre-configured scope."
+commands.deny = ["install_rosetta"]

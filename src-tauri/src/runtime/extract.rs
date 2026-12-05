@@ -82,7 +82,9 @@ pub fn normalize(raw: &str) -> LauncherResult<Vec<String>> {
 }
 
 /// Resolves a link target relative to the link's directory. `None` if it leaves
-/// the archive root or is absolute.
+/// the archive root or is absolute, or if a `..` follows a name: that name may be
+/// another link, which the disk would follow before going up, so the lexical answer
+/// would not be where the link leads.
 pub fn resolve_link(link: &[String], target: &str) -> Option<Vec<String>> {
     if target.is_empty()
         || target.starts_with('/')
@@ -93,13 +95,18 @@ pub fn resolve_link(link: &[String], target: &str) -> Option<Vec<String>> {
         return None;
     }
     let mut resolved: Vec<String> = link[..link.len() - 1].to_vec();
+    let mut named = false;
     for part in target.split('/') {
         match part {
             "" | "." => {}
+            ".." if named => return None,
             ".." => {
                 resolved.pop()?;
             }
-            other => resolved.push(other.to_owned()),
+            other => {
+                named = true;
+                resolved.push(other.to_owned());
+            }
         }
     }
     (!resolved.is_empty()).then_some(resolved)

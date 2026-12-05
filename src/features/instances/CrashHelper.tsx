@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import { Button } from '../../components/Button';
 import { HelpTip } from '../../components/HelpTip';
-import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
 import type { HelperOutcome } from '../../lib/contracts';
 import { describeIpcError, ipc } from '../../lib/ipc';
 import { language, strings } from '../../lib/strings';
+import { FenekAvatar } from '../friends/FenekChat';
 import styles from './CrashHelp.module.css';
 
 interface CrashHelperProps {
@@ -17,13 +17,16 @@ interface CrashHelperProps {
   onOutcome: (outcome: HelperOutcome | null) => void;
   /** The answer's one button, made by the crash window (its own actions). */
   action: ReactNode;
+  /** Opens Fenek's chat to ask more about this crash. */
+  onMore: () => void;
 }
 
 /**
- * "Ask the helper" (stage 3): the error's lines of this run and the
- * mod list go to the AI helper only when the player presses the button. Its
- * answer is plain text, checked by the core, with at most one of the crash
- * window's own buttons.
+ * Fenek on the crash card (stage 3): the error's lines of this run and the
+ * mod list go to the AI helper only when the player presses "Ask Fenek", which says what
+ * is sent behind its "?". Its answer is plain text, checked by the core, with at most
+ * one of the crash window's own buttons, and "Ask more in chat" carries it into Fenek's
+ * chat.
  */
 export function CrashHelper({
   instanceId,
@@ -33,6 +36,7 @@ export function CrashHelper({
   outcome,
   onOutcome,
   action,
+  onMore,
 }: CrashHelperProps) {
   const t = strings.crash.helper;
   const [asking, setAsking] = useState(false);
@@ -70,12 +74,17 @@ export function CrashHelper({
     return (
       <section className={styles.helper} aria-labelledby={`helper-${runId}`}>
         <h5 id={`helper-${runId}`} className={styles.helperTitle}>
-          <Icon name="stethoscope" size={16} /> {t.answer}
+          <FenekAvatar size={24} /> {t.answer}
         </h5>
         <p lang={outcome.lang} dir="auto">
           {outcome.cause}
         </p>
-        {action !== null && <div className={styles.actions}>{action}</div>}
+        <div className={styles.actions}>
+          {action}
+          <Button size="small" onClick={onMore}>
+            {t.more}
+          </Button>
+        </div>
         <div className={styles.helperNote}>
           <span className={styles.muted}>{t.ai}</span>
           {said === 'done' ? (
@@ -143,18 +152,19 @@ export function CrashHelper({
       <section aria-busy={asking || undefined}>
         <div className={styles.actions}>
           <Button size="small" disabled={asking} aria-busy={asking || undefined} onClick={ask}>
-            <Icon name="stethoscope" size={16} /> {asking ? t.reading : t.ask}
+            <FenekAvatar size={18} /> {asking ? t.reading : t.ask}
           </Button>
           {asking ? (
             <span className={styles.muted} role="status">
               {t.wait}
             </span>
           ) : (
-            <HelpTip label={t.title}>{t.offer}</HelpTip>
+            <HelpTip label={t.title}>
+              <p>{t.offer}</p>
+              <p>{t.privacy}</p>
+            </HelpTip>
           )}
         </div>
-        {/* What goes to the helper stays in sight before the press. */}
-        {!asking && <p className={styles.muted}>{t.privacy}</p>}
       </section>
       {outcome?.outcome === 'busy' && <Notice tone="warning">{t.busy}</Notice>}
       {error !== null && <Notice tone="danger">{error}</Notice>}

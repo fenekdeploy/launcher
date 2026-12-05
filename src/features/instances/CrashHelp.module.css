@@ -81,3 +81,13 @@
 .flush {
   margin-inline-start: calc(-1 * var(--space-3));
 }
+
+/* In the window after a crash: no frame of its own, the "⋯" at the end of the buttons. */
+.bare {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.menuEnd {
+  margin-inline-start: auto;
+}

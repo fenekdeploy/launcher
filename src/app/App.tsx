@@ -6,6 +6,8 @@ import { Notice } from '../components/Notice';
 import { StatusBadge } from '../components/StatusBadge';
 import { hasPlayer } from '../features/accounts/players';
 import { RunStatus } from '../features/diagnostics/RunStatus';
+import { crashToShow, markCrashShown } from './crashLanding';
+import { CrashSheet } from '../features/instances/CrashSheet';
 import { progressPercent } from '../lib/format';
 import { useShownError } from '../lib/useShownError';
 import { ipc, onGameShot, onReviewsUnseen, onSiteLink } from '../lib/ipc';
@@ -448,6 +450,28 @@ export function App() {
       if (ok && runs) setLaunchRequest({ instanceId: instance.id, at: Date.now() });
     });
   };
+  // A crash not seen yet: its installation, with the crash card in sight. A new window
+  // already opened there (startViewOf); a window kept through the run goes there now.
+  const crash = snapshot === null ? null : crashToShow(snapshot);
+  const crashRunId = crash?.runId ?? null;
+  const [revealCrash, setRevealCrash] = useState<{ runId: string; at: number } | null>(null);
+  const [crashSheet, setCrashSheet] = useState<string | null>(null);
+  const landOnCrash = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    landOnCrash.current =
+      crash === null
+        ? null
+        : () => {
+            markCrashShown(crash.runId);
+            void chooseInstallation(crash.instanceId);
+            if (view !== 'home') navigate('home');
+            setRevealCrash({ runId: crash.runId, at: Date.now() });
+            setCrashSheet(crash.runId);
+          };
+  });
+  useEffect(() => {
+    if (crashRunId !== null) landOnCrash.current?.();
+  }, [crashRunId]);
   // Direct3D 12 did not open the game in compatibility mode: LLVMpipe, at once.
   useCompatRetry(snapshot, playInstallation);
   // Play on the latest release while nothing is installed (the first-run board).
@@ -1203,6 +1227,7 @@ export function App() {
                       onOpenWorlds={() => {
                         navigate('worlds');
                       }}
+                      onOpenView={navigate}
                       onPlayInstallation={playInstallation}
                       onNewInstallation={() => {
                         // After navigate, which clears the request.
@@ -1530,6 +1555,7 @@ export function App() {
                             <InstancesView
                               key={`${String(visits)}:${String(createRequest?.at ?? 0)}:${String(settingsRequest ?? 0)}`}
                               snapshot={state.snapshot}
+                              revealCrash={revealCrash}
                               createRequest={createRequest}
                               settingsAsked={settingsRequest !== null}
                               quickPlay={quickPlay}
@@ -1701,6 +1727,8 @@ export function App() {
                         {view === 'earn' && (
                           <EarnView
                             account={state.snapshot.account.launcherAccount.id}
+                            update={state.snapshot.update}
+                            appVersion={state.snapshot.appVersion}
                             onOpenAccounts={() => {
                               navigate('account');
                             }}
@@ -1725,6 +1753,36 @@ export function App() {
 
                 {snapshot !== null && <MeteredApproval snapshot={snapshot} />}
                 {snapshot !== null && <RosettaDialog snapshot={snapshot} />}
+                {(() => {
+                  const run = snapshot?.lastRun ?? null;
+                  if (snapshot === null || run === null || run.runId !== crashSheet) return null;
+                  const { diagnosis } = run;
+                  const instance = snapshot.instances.find((i) => i.id === run.instanceId);
+                  if (diagnosis === null || instance === undefined) return null;
+                  const close = () => {
+                    setCrashSheet(null);
+                  };
+                  return (
+                    <CrashSheet
+                      instance={instance}
+                      run={{ ...run, diagnosis }}
+                      busy={snapshot.activeOperation !== null}
+                      onEditSettings={() => {
+                        close();
+                        setSettingsRequest(Date.now());
+                      }}
+                      onOpenBackups={() => {
+                        close();
+                        navigate('backups');
+                      }}
+                      onPlay={(instanceId) => {
+                        close();
+                        playInstallation(instanceId);
+                      }}
+                      onClose={close}
+                    />
+                  );
+                })()}
                 {linksOpen && (
                   <SiteLinkCards
                     onOpen={(link) => {

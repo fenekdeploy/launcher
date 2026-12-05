@@ -12,9 +12,9 @@
   "rejoin.why": "Server svijeta se srušio i domaćinov pokretač ga već ponovo pokreće.",
   "shot.copied": "Kopirano",
   "shot.copy": "Kopiraj",
-  "shot.copyHint": "Kopiraj sliku da je zalijepiš u Discord ili Telegram",
+  "shot.copyHint": "Kopiraj snimak ekrana da ga zalijepiš u Discord ili Telegram",
   "shot.failed": "Nije uspjelo",
   "shot.friend": "Prijatelju",
-  "shot.friendHint": "Pošalji sliku prijatelju putem pokretača",
+  "shot.friendHint": "Pošalji snimak ekrana prijatelju putem pokretača",
   "shot.silent": "Pokretač ne odgovara"
 }

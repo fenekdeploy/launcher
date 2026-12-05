@@ -18,7 +18,6 @@
       "mods": "Mod",
       "worlds": "Dunia",
       "servers": "Server",
-      "skins": "Rupa",
       "account": "Akun",
       "backups": "Cadangan",
       "screenshots": "Tangkapan Layar",
@@ -47,7 +46,8 @@
       "screens": "Bagian",
       "back": "Kembali",
       "discord": "Discord",
-      "discordLine": "Obrolan dan bantuan"
+      "discordLine": "Obrolan dan bantuan",
+      "skins": "Skin"
     },
     "earn": {
       "title": "Hasilkan",
@@ -247,7 +247,6 @@
         "open": "Buka",
         "recheck": "Periksa Lagi",
         "recheckAt": "Periksa lagi setelah {time}",
-        "linkChannel": "Tautkan Saluran",
         "views": "{count, plural, other {# penayangan}}",
         "earned": "didapat {amount}",
         "window": "Masa Penghitungan",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Kanal Saya",
-        "none": "Belum ada kanal. Hubungkan kanal tempat kamu mengunggah video. Hanya video dari kanal-kanal ini yang dihitung.",
         "noneQuiet": "Belum ada kanal. Kanalmu akan muncul di sini secara otomatis saat kami menemukan tautanmu di judul atau deskripsi video pertama yang kamu tambahkan.",
-        "quiet": "Kanal baru ditambahkan secara otomatis saat kami menemukan tautanmu di video. Kamu bisa punya hingga 10 kanal.",
-        "link": "Hubungkan {platform}",
-        "soon": "{platform}: belum bisa dihubungkan",
-        "opened": "Masuk ke {platform} di browser yang baru terbuka, lalu kembali ke sini dan muat ulang.",
-        "refresh": "Muat Ulang",
-        "notReady": "Kanal {platform} belum bisa dihubungkan."
+        "quiet": "Kanal baru ditambahkan secara otomatis saat kami menemukan tautanmu di video. Kamu bisa punya hingga 10 kanal."
       },
       "next": {
-        "linkChannel": "Langkah berikutnya: tautkan channel tempat kamu mengunggah video.",
         "addVideo": "Langkah berikutnya: publikasikan video dengan tautanmu di deskripsinya, lalu tambahkan video itu di bawah.",
         "fix": "{count, plural, other {# video perlu diperbaiki}}. Lihat “Video Saya”."
       },
       "kinds": {
         "vkpost": "Postingan VK",
         "twitchclip": "Klip Twitch"
+      },
+      "updateFirst": {
+        "title": "Perbarui Launcher untuk Cari Uang",
+        "lead": "Fitur Cari Uang sudah berubah sejak versi ini dirilis, jadi harga dan aturan di sini mungkin sudah tidak berlaku. Saldo dan video kamu tetap aman.",
+        "versions": "Versi kamu {mine}. Cari Uang perlu versi {needed} atau yang lebih baru.",
+        "update": "Perbarui",
+        "later": "Nanti"
       }
     },
     "palette": {
@@ -405,7 +404,6 @@
       "sideLabel": "Pembaruan, acara, dan tips",
       "cycleTarget": "Berikutnya: {version}",
       "cycleReleased": "{version} sudah rilis",
-      "cycleSnapshots": "{count, plural, other {# Citra}}",
       "cyclePre": "{count, plural, other {# Prarilis}}",
       "cycleRc": "{count, plural, other {# Kandidat Rilis}}",
       "cycleLatest": "Terbaru: {version}, {when}",
@@ -449,12 +447,12 @@
       },
       "kinds": {
         "release": "Rilisan",
-        "snapshot": "Citra",
         "pre": "Prarilis",
         "rc": "Kandidat Rilis",
         "news": "Berita",
         "video": "Video",
-        "stream": "Siaran Langsung"
+        "stream": "Siaran Langsung",
+        "snapshot": "Snapshot"
       },
       "serverAd": {
         "label": "Iklan",
@@ -591,20 +589,20 @@
           "friends": "Teman dan obrolan sedang bermasalah. Gangguan ada di pihak kami",
           "worlds": "Dunia bersama teman sedang bermasalah. Gangguan ada di pihak kami",
           "mods": "Katalog Mod sedang bermasalah. Gangguan ada di pihak kami",
-          "skins": "Rupa sedang bermasalah. Gangguan ada di pihak kami",
           "oauth": "Login Akun Fenek sedang bermasalah. Masalahnya ada di pihak kami, bukan di kamu",
-          "updates": "Pembaruan Launcher dan server unduhan cadangan sedang bermasalah. Masalahnya ada di pihak kami, bukan di kamu"
+          "updates": "Pembaruan Launcher dan server unduhan cadangan sedang bermasalah. Masalahnya ada di pihak kami, bukan di kamu",
+          "skins": "Skin sedang bermasalah. Masalahnya ada di pihak kami, bukan di kamu"
         },
         "meaning": {
-          "microsoft": "Untuk sementara, kamu tidak bisa login atau mengganti Rupa.",
           "sessions": "Mode pemain tunggal dan Dunia bersama teman tetap bisa dimainkan.",
           "files": "Launcher mengunduhnya dari server cadangan kami.",
           "friends": "Fitur Launcher lainnya tetap berfungsi.",
           "worlds": "Mode pemain tunggal tetap bisa dimainkan.",
           "mods": "Mod yang sudah dipasang tetap berfungsi.",
-          "skins": "Game tetap bisa dimainkan; Rupa akan muncul nanti.",
           "oauth": "Untuk sementara, kamu tidak bisa login ke Akun Fenek. Game yang sudah dipasang tetap bisa dijalankan.",
-          "updates": "Pembaruan dan unduhan dari server cadangan untuk sementara tidak tersedia. Game yang sudah dipasang tetap bisa dimainkan."
+          "updates": "Pembaruan dan unduhan dari server cadangan untuk sementara tidak tersedia. Game yang sudah dipasang tetap bisa dimainkan.",
+          "microsoft": "Untuk sementara, kamu tidak bisa login atau mengganti Skin.",
+          "skins": "Game tetap bisa dimainkan. Skin akan muncul nanti."
         },
         "name": {
           "microsoft": "Login Microsoft",
@@ -613,9 +611,9 @@
           "friends": "Teman dan obrolan",
           "worlds": "Dunia bersama teman",
           "mods": "Katalog Mod",
-          "skins": "Rupa",
           "oauth": "Akun Fenek",
-          "updates": "Pembaruan dan server cadangan"
+          "updates": "Pembaruan dan server cadangan",
+          "skins": "Skin"
         },
         "severalTitle": "Beberapa layanan sedang bermasalah",
         "severalLine": "Bukan karena kamu: server kami juga mendeteksi gangguan ini.",
@@ -711,14 +709,16 @@
         "newVersionLine": "Lebih baru dari Instalasi kamu saat ini",
         "newVersionInstall": "Pasang",
         "tipTurnOff": "Jangan tampilkan tips harian"
-      }
+      },
+      "cycleSnapshots": "{count, plural, other {# Snapshot}}"
     },
     "bootstrap": {
       "loading": "Memuat Launcher…",
       "errorTitle": "Gagal terhubung ke inti Launcher",
       "retry": "Coba lagi",
       "unavailableTitle": "Data Launcher tidak tersedia",
-      "noResponse": "Inti Launcher tidak merespons."
+      "noResponse": "Inti Launcher tidak merespons.",
+      "refused": "Gagal karena ada kesalahan pada Launcher. Mulai ulang Launcher dan coba lagi, atau perbarui Launcher."
     },
     "accountView": {
       "signInAgain": "Masuk lagi",
@@ -732,12 +732,12 @@
         "create_profile": "Buat profil Java",
         "xbox_profile": "Buka Akun Xbox",
         "family_settings": "Pengaturan keluarga Microsoft",
-        "minecraft_skin": "Ganti Rupa di minecraft.net",
         "minecraft_help": "Bantuan Minecraft",
         "minecraft_eula": "EULA Minecraft",
         "source_code": "Kode sumber",
         "terms": "Ketentuan penggunaan",
-        "privacy": "Kebijakan privasi"
+        "privacy": "Kebijakan privasi",
+        "minecraft_skin": "Ganti Skin di minecraft.net"
       },
       "stateTitle": {
         "signed_out": "Belum masuk",
@@ -806,7 +806,6 @@
       "addMicrosoft": "Akun Microsoft",
       "addMicrosoftHint": "Game lengkap jika kamu memiliki Minecraft. Kamu akan masuk melalui browser.",
       "addLauncher": "Akun Launcher",
-      "addLauncherHint": "Teman, obrolan, Dunia, dan Rupa. Gratis, hanya perlu email.",
       "addName": "Nama tanpa akun",
       "addNameHint": "Nama pemain apa saja untuk mode demo atau luring, tanpa perlu masuk.",
       "whoPlays": "Main sebagai siapa",
@@ -839,7 +838,6 @@
       "launcherSignInEnded": "Masuk lagi",
       "launcherSignInAgain": "Masuk lagi",
       "launcherBackAfterSignIn": "Teman dan obrolan bisa diakses lagi setelah kamu masuk.",
-      "launcherSkin": "Rupa dan jubah",
       "launcherFriends": "Teman",
       "launcherActions": "Lainnya: Akun Launcher",
       "launcherExportHint": "File berisi semua data tentang kamu yang disimpan Server",
@@ -871,15 +869,12 @@
         "adult_own_email": "Itu emailmu sendiri. Gunakan email orang tua atau orang dewasa lain."
       },
       "skins": {
-        "skin": "Rupa",
         "cape": "Jubah",
-        "noSkin": "Belum ada rupa, jadi rupa bawaan game ditampilkan.",
         "loading": "Memuat…",
         "model": "Lengan",
         "classic": "Klasik, lebar 4 piksel",
         "slim": "Ramping, lebar 3 piksel",
         "cancel": "Batal",
-        "skinRemoved": "Rupa dilepas.",
         "capeRemoved": "Jubah dilepas.",
         "tag": {
           "noMod": "Terlihat oleh pemain tanpa Mod"
@@ -887,8 +882,6 @@
         "before": "Sebelum",
         "stageLabel": "Karakter 3D. Seret atau gunakan tombol panah untuk memutar, gulir untuk memperbesar atau memperkecil, dan klik dua kali untuk mengatur ulang tampilan.",
         "flat": "3D tidak tersedia di komputer ini, jadi yang ditampilkan adalah tampilan datar.",
-        "flatSkinFront": "Rupa dari depan",
-        "flatSkinBack": "Rupa dari belakang",
         "flatCape": "Jubah dari belakang",
         "animations": {
           "label": "Pose",
@@ -921,8 +914,6 @@
         "backLabel": "Di punggung",
         "backCape": "Jubah",
         "backElytra": "Elitra",
-        "noModHint": "Pemain tanpa Mod Launcher melihat rupa bawaan game tanpa jubah. Model ini menunjukkan tampilannya.",
-        "plainFacts": "rupa bawaan",
         "facts": {
           "size": "{width}×{height}",
           "hd": "HD ×{scale}",
@@ -935,7 +926,6 @@
         "downloadModel": "Tampilan model",
         "downloadModelHint": "Gambar karakter dengan pose saat ini",
         "downloadSkin": "Asli",
-        "downloadSkinHint": "File rupa asli, tanpa perubahan",
         "downloadCape": "Jubah asli",
         "downloadCapeHint": "File jubah asli, tanpa perubahan",
         "pause": "Jeda",
@@ -950,11 +940,10 @@
           "capeCanvas": "Jubah dengan tata letak OptiFine dipindahkan ke kanvas {to} (sebelumnya {from}).",
           "leftover": "Bingkai tidak lengkap di bagian bawah dipotong: dari {from} menjadi {to}.",
           "holes": "{count, plural, other {# piksel kosong}} pada lapisan dasar diisi dengan warna piksel di sekitarnya. Tanpa ini, piksel tersebut akan terlihat hitam di game.",
-          "solidLayer": "Lapisan kedua yang berisi satu warna dihapus karena akan menutupi seluruh rupa di game.",
-          "compressed": "File disimpan ulang tanpa data tambahan agar ukurannya lebih kecil."
+          "compressed": "File disimpan ulang tanpa data tambahan agar ukurannya lebih kecil.",
+          "solidLayer": "Lapisan kedua dihapus karena hanya berisi satu warna penuh dan akan menutupi seluruh Skin di dalam game."
         },
         "picked": {
-          "titleSkin": "Rupa baru",
           "titleCape": "Jubah baru",
           "size": "Bingkai {width}×{height}",
           "sizeHd": "Bingkai {width}×{height}, HD ×{scale}",
@@ -977,51 +966,51 @@
           "play": "Putar",
           "previous": "Bingkai sebelumnya",
           "next": "Bingkai berikutnya",
-          "frameOf": "Bingkai {frame} dari {count} · {ms, number} ms"
+          "frameOf": "Bingkai {frame} dari {count} · {ms, number} ms",
+          "titleSkin": "Skin baru"
         },
         "problems": {
           "signed_out": "Sesi masukmu telah berakhir. Silakan masuk lagi.",
-          "network": "Tidak dapat terhubung ke Server rupa kami. Periksa koneksimu dan coba lagi.",
           "unreadable": "File tidak dapat dibaca.",
           "bad_png": "Ini bukan gambar PNG, GIF, APNG, JPEG, WebP, atau BMP, atau filenya rusak.",
-          "bad_size": "Ukuran ini tidak didukung. Bingkai rupa harus berukuran 64×64, 128×128, 256×256, atau 512×512 (atau setengah tingginya: 64×32 hingga 512×256, hanya satu bingkai). Bingkai jubah harus berukuran 64×32, 128×64, 256×128, atau 512×256.",
           "bad_frames": "Animasi harus berisi 1 hingga 32 bingkai, tersusun dari atas ke bawah.",
           "bad_frame_ms": "Durasi tiap bingkai harus 50 hingga 10000 milidetik.",
           "bad_model": "Pilih lengan klasik atau ramping.",
-          "too_large": "File terlalu besar: rupa maksimal 2 MB, jubah maksimal 1 MB, serta file GIF atau APNG maksimal 8 MB.",
           "too_many_frames": "Animasi terlalu panjang: maksimal 256 bingkai, atau lebih sedikit untuk bingkai besar (64 pada ukuran 512×512).",
           "rate_limited": "Terlalu banyak unggahan: maksimal 10 per jam. Coba lagi nanti.",
           "uploads_blocked": "Unggahan diblokir karena gambar dari Akun ini melanggar aturan. Kamu masih bisa memakai item dari lemari.",
           "invalid": "Pilih file lagi.",
           "not_saved": "Gambar tidak dapat disimpan di sana. Pilih folder lain.",
-          "not_found": "Tidak ada pemain dengan Nama Pemain itu yang memakai rupa atau jubah Launcher.",
-          "wardrobe_full": "Lemari penuh: maksimal 30 rupa, 10 jubah, dan 20 set. Hapus salah satu dan coba lagi.",
           "nothing_worn": "Kamu sedang tidak memakai apa pun, jadi tidak ada yang bisa disimpan.",
           "bad_name": "Nama maksimal 32 karakter, tanpa karakter tak terlihat atau karakter kontrol.",
           "gone": "Item ini sudah tidak ada di lemari karena telah dihapus dari komputer lain.",
           "already_sent": "Item ini sudah ada di katalog atau sedang menunggu peninjauan.",
           "too_many_waiting": "20 kirimanmu sudah menunggu peninjauan. Tunggu hingga moderator selesai memeriksanya.",
           "not_own": "Gambar ini sudah ditambahkan ke katalog oleh pembuat lain. Hanya pembuat tersebut yang bisa mengirimkannya.",
-          "server": "Terjadi masalah pada Server rupa. Coba lagi nanti.",
           "looks_like_cape": "Sepertinya ini jubah. Unggah di tab jubah.",
-          "looks_like_skin": "Sepertinya ini rupa. Unggah di tab rupa."
+          "network": "Tidak bisa terhubung ke Server Skin kami. Periksa koneksi kamu dan coba lagi.",
+          "bad_size": "Ukuran ini tidak didukung. Bingkai Skin harus berukuran 64×64, 128×128, 256×256, atau 512×512 (atau setengah tingginya: 64×32 hingga 512×256, hanya satu bingkai). Bingkai Jubah harus berukuran 64×32, 128×64, 256×128, atau 512×256.",
+          "too_large": "File terlalu besar. Batas ukuran Skin adalah 2 MB, Jubah 1 MB, dan file GIF atau APNG 8 MB.",
+          "not_found": "Tidak ada pemain dengan Nama Pemain itu yang memakai Skin atau Jubah Launcher.",
+          "wardrobe_full": "Lemari kamu penuh. Kapasitasnya 30 Skin, 10 Jubah, dan 20 set. Hapus salah satu lalu coba lagi.",
+          "server": "Ada masalah di Server Skin. Coba lagi nanti.",
+          "looks_like_skin": "Sepertinya ini Skin. Unggah di tab Skin."
         },
         "check": {
-          "skinWaiting": "Rupamu sedang diperiksa. Pemain lain bisa melihatnya setelah pemeriksaan, biasanya dalam satu menit.",
           "capeWaiting": "Jubahmu sedang diperiksa. Pemain lain bisa melihatnya setelah pemeriksaan, biasanya dalam satu menit.",
-          "skinHeld": "Rupamu menunggu keputusan moderator. Untuk sementara, hanya kamu yang bisa melihatnya.",
           "capeHeld": "Jubahmu menunggu keputusan moderator. Untuk sementara, hanya kamu yang bisa melihatnya.",
           "blockedUntil": "Unggahan diblokir hingga {when} karena gambar dari Akun ini melanggar aturan. Kamu masih bisa memakai item dari lemari.",
-          "blockedForever": "Unggahan diblokir karena gambar-gambar dari Akun ini melanggar aturan. Tim akan menentukan tindakan selanjutnya. Kamu masih bisa memakai item dari lemari."
+          "blockedForever": "Unggahan diblokir karena gambar-gambar dari Akun ini melanggar aturan. Tim akan menentukan tindakan selanjutnya. Kamu masih bisa memakai item dari lemari.",
+          "skinWaiting": "Skin kamu sedang diperiksa. Pemain lain bisa melihatnya setelah pemeriksaan selesai, biasanya dalam satu menit.",
+          "skinHeld": "Skin kamu menunggu keputusan moderator. Untuk sementara, hanya kamu yang bisa melihatnya."
         },
         "wardrobe": {
           "account": "Akun Launcher: {nick}",
-          "byNick": "Ambil rupa lewat Nama Pemain",
           "tabsLabel": "Lemari",
           "tabs": {
-            "skin": "Rupa",
             "cape": "Jubah",
-            "set": "Set"
+            "set": "Set",
+            "skin": "Skin"
           },
           "sort": "Urutkan",
           "sorts": {
@@ -1033,15 +1022,15 @@
           "saveSet": "Simpan yang dipakai sebagai set",
           "setSaved": "Disimpan sebagai set.",
           "upload": {
-            "skin": "Unggah rupa",
-            "cape": "Unggah jubah"
+            "cape": "Unggah jubah",
+            "skin": "Unggah Skin"
           },
           "uploadHint": "PNG, GIF, atau APNG. Kamu juga bisa menyeret file ke sini.",
           "byFriend": "Atau ambil lewat Nama Pemain teman",
           "unnamed": {
-            "skin": "Rupa dari {date}",
             "cape": "Jubah dari {date}",
-            "set": "Set dari {date}"
+            "set": "Set dari {date}",
+            "skin": "Skin dari {date}"
           },
           "wornTag": "Dipakai",
           "tryingTag": "Mencoba",
@@ -1059,9 +1048,9 @@
           "save": "Simpan",
           "slimArms": "Lengan ramping",
           "setOf": {
-            "both": "Rupa dan jubah",
-            "skin": "Hanya rupa",
-            "cape": "Hanya jubah"
+            "cape": "Hanya jubah",
+            "both": "Skin dan Jubah",
+            "skin": "Skin saja"
           },
           "wornNotKept": "Dipakai, tidak di lemari",
           "keepWorn": "Simpan ke lemari",
@@ -1070,17 +1059,17 @@
           "removed": "Dihapus dari lemari.",
           "worn": "Sudah dipakai. Pemain lain akan melihatnya saat bergabung, atau dalam 6 menit jika game sudah berjalan.",
           "empty": {
-            "skin": "Belum ada rupa di lemari.",
             "cape": "Belum ada jubah di lemari.",
-            "set": "Belum ada set: pakai rupa dan jubah, lalu simpan sebagai set."
+            "skin": "Belum ada Skin di lemari.",
+            "set": "Belum ada set. Pakai Skin dan Jubah, lalu simpan sebagai set."
           },
           "uploadsLeft": "Sisa unggahan jam ini: {left, number} dari {total, number}.",
           "uploadsReset": "Hitungan dimulai ulang dalam {minutes, number} menit.",
           "uploadsUnknown": "Maksimal 10 unggahan per jam.",
           "full": {
-            "skin": "Tidak ada lagi tempat untuk rupa di lemari. Hapus salah satu untuk menyimpan yang baru.",
             "cape": "Tidak ada lagi tempat untuk jubah di lemari. Hapus salah satu untuk menyimpan yang baru.",
-            "set": "Tidak ada lagi tempat untuk set di lemari. Hapus salah satu untuk menyimpan yang baru."
+            "set": "Tidak ada lagi tempat untuk set di lemari. Hapus salah satu untuk menyimpan yang baru.",
+            "skin": "Lemari sudah tidak muat untuk Skin lagi. Hapus satu agar bisa menyimpan yang baru."
           },
           "retry": "Coba lagi",
           "noPicture": "Gambar gagal dimuat.",
@@ -1091,11 +1080,12 @@
             "both": "Mencoba “{skin}” dan jubah “{cape}”",
             "set": "Mencoba set “{name}”",
             "text": "Ini baru percobaan, jadi pemain lain masih melihat yang sedang kamu pakai. Setelah menekan Pakai, tampilannya akan berubah dalam 6 menit di game yang sudah berjalan.",
-            "noSkin": "Set ini tidak berisi rupa, jadi rupa yang kamu pakai akan dilepas.",
             "noCape": "Set ini tidak berisi jubah, jadi jubah yang kamu pakai akan dilepas.",
             "cancel": "Batal",
-            "more": "Tindakan lain"
-          }
+            "more": "Tindakan lain",
+            "noSkin": "Set ini tidak berisi Skin, jadi Skin yang sedang kamu pakai akan dilepas."
+          },
+          "byNick": "Ambil Skin lewat Nama Pemain"
         },
         "newSkin": {
           "back": "Lemari",
@@ -1110,8 +1100,8 @@
           "keepAndWear": "Simpan dan pakai",
           "wearOnly": "Pakai",
           "fullNote": {
-            "skin": "Lemari sudah penuh untuk rupa. Rupa ini bisa dipakai, tetapi tidak bisa disimpan. Hapus salah satu rupa dari lemari untuk menyimpannya.",
-            "cape": "Lemari sudah penuh untuk jubah. Jubah ini bisa dipakai, tetapi tidak bisa disimpan. Hapus salah satu jubah dari lemari untuk menyimpannya."
+            "cape": "Lemari sudah penuh untuk jubah. Jubah ini bisa dipakai, tetapi tidak bisa disimpan. Hapus salah satu jubah dari lemari untuk menyimpannya.",
+            "skin": "Lemari kamu sudah tidak muat untuk Skin lagi. Skin ini bisa kamu pakai, tetapi tidak bisa disimpan. Hapus satu Skin dari lemari agar bisa menyimpannya."
           },
           "wornNotSaved": "Dipakai, tetapi tidak tersimpan di lemari.",
           "ms": "{ms, number} ms"
@@ -1126,7 +1116,6 @@
         "tryOn": {
           "wear": "Masuk dan pakai",
           "register": "Buat Akun",
-          "byNick": "Rupa dari Nama Pemain",
           "byNickPlaceholder": "Misalnya, nama teman",
           "tryNick": "Coba",
           "tabsLabel": "Yang dicoba",
@@ -1135,7 +1124,6 @@
           "classic": "Klasik",
           "hd": "HD",
           "tryOn": "Coba {name}",
-          "none": "Pilih Rupa untuk dicoba.",
           "names": {
             "fox": "Rubah",
             "knight": "Kesatria",
@@ -1153,24 +1141,25 @@
           "standard": "Standar",
           "noCape": "Tanpa jubah",
           "size": "{width} × {height}",
-          "byNickTried": "Rupa {nick}",
           "byNickCape": "Jubah {nick}",
           "path": {
-            "pathTitle": "Cara memakai rupa di game",
             "now": "Kamu di sini",
             "tryTitle": "Coba dulu",
-            "tryText": "Rupa dari kami, Rupa teman lewat Nama Pemain, atau file sendiri, termasuk HD hingga 512 piksel dan Rupa beranimasi.",
             "signTitle": "Masuk gratis",
             "signText": "Akun Launcher hanya perlu email. Tanpa biaya atau langganan.",
             "wearTitle": "Pakai",
             "wearText": "Lemari akan terbuka dengan pilihan yang tadi kamu coba. Tinggal tekan Pakai.",
             "playTitle": "Main",
-            "playText": "Semua yang bermain dengan Mod Launcher bisa melihat rupa dan jubahmu, baik di Dunia milikmu maupun di Server."
-          }
+            "pathTitle": "Cara memakai Skin di game",
+            "tryText": "Pilih Skin kami, Skin teman lewat Nama Pemain, atau file kamu sendiri, termasuk Skin HD hingga 512 piksel dan Skin beranimasi.",
+            "playText": "Semua pemain yang memakai Mod Launcher bisa melihat Skin dan Jubah kamu, baik di Dunia kamu maupun di Server."
+          },
+          "byNick": "Skin lewat Nama Pemain",
+          "none": "Pilih Skin untuk mencobanya.",
+          "byNickTried": "Skin milik {nick}"
         },
         "catalog": {
           "tab": "Katalog",
-          "label": "Katalog rupa dan jubah",
           "search": "Cari di katalog",
           "searchPlaceholder": "Misalnya, kesatria atau kucing",
           "kindLabel": "Yang dicari",
@@ -1201,13 +1190,11 @@
           "license": "Lisensi: {license}",
           "keep": "Ke lemari",
           "tryText": "Saat ini kamu baru mencobanya. Memakai dari katalog tidak mengurangi jatah unggahan.",
-          "signIn": "Untuk memakai Rupa dari katalog, masuk ke Akun Launcher.",
           "gone": "Item ini sudah tidak ada di katalog.",
           "send": {
             "menu": "Kirim ke katalog",
             "title": "Kirim ke katalog",
             "lead": "Moderator akan memeriksanya dulu. Setelah itu, semua pemain bisa menemukan, mencoba, dan memakainya.",
-            "remix": "Ini versi modifikasi dari “{title}”. Katalog akan mencantumkan kedua pembuatnya: kamu dan pembuat Rupa asli.",
             "name": "Nama di katalog",
             "style": "Gaya",
             "byNick": "Cantumkan Nama Pemain saya",
@@ -1217,13 +1204,13 @@
             "licenseHint": "Orang lain boleh memakai dan mengubahnya dengan mencantumkan pembuatnya. Jangan kirim karya orang lain, karena moderator akan menghapusnya.",
             "send": "Kirim",
             "sent": "Terkirim ke moderator. Pantau di katalog, pada “Kiriman saya”.",
-            "rateLimited": "Maksimal 10 kiriman per jam. Coba lagi nanti."
+            "rateLimited": "Maksimal 10 kiriman per jam. Coba lagi nanti.",
+            "remix": "Ini adalah hasil modifikasi Skin “{title}”. Katalog akan mencantumkan dua pembuatnya: kamu dan pembuat Skin asli."
           },
           "mine": {
             "open": "Kiriman saya",
             "back": "Seluruh katalog",
             "label": "Kiriman saya ke katalog",
-            "empty": "Belum ada kiriman. Untuk mengirim rupa, jubah, atau set, buka menu pada kartunya di lemari.",
             "loading": "Memuat kiriman saya…",
             "states": {
               "waiting": "Sedang ditinjau",
@@ -1234,7 +1221,8 @@
             "withdraw": "Tarik",
             "withdrawAria": "Tarik {name} dari katalog",
             "withdrawn": "Ditarik dari katalog.",
-            "limit": "Maksimal {count, number} kiriman bisa menunggu peninjauan sekaligus."
+            "limit": "Maksimal {count, number} kiriman bisa menunggu peninjauan sekaligus.",
+            "empty": "Belum ada yang dikirim. Untuk mengirim Skin, Jubah, atau set, buka menu pada kartunya di lemari."
           },
           "report": {
             "open": "Laporkan",
@@ -1246,11 +1234,12 @@
             "cancel": "Batal",
             "sent": "Terima kasih. Moderator akan memeriksanya.",
             "rateLimited": "Terlalu banyak laporan. Coba lagi nanti."
-          }
+          },
+          "label": "Katalog Skin dan Jubah",
+          "signIn": "Untuk memakai Skin dari katalog, masuk ke Akun Launcher kamu."
         },
         "create": {
           "tab": "Buat",
-          "describe": "Deskripsikan Rupa dengan kata-kata",
           "describeHint": "Maksimal 200 karakter. Jangan gunakan nama orang sungguhan. Teks dikirim ke OpenAI untuk membuat variasi dan tidak disimpan di mana pun.",
           "examplesLabel": "Contoh",
           "example1": "kesatria berbaju zirah hijau",
@@ -1258,9 +1247,7 @@
           "example3": "penyihir malam dengan bintang",
           "example4": "koki bertopi putih",
           "what": "Yang dibuat",
-          "whatSkin": "Rupa",
           "whatCape": "Jubah",
-          "whatSet": "Set: Rupa dan jubah",
           "style": "Gaya",
           "styleAny": "Bebas",
           "arms": "Lengan",
@@ -1275,7 +1262,6 @@
             "blink": "Berkedip",
             "glow": "Mata bercahaya"
           },
-          "modOnly": "Pemain dengan Mod Launcher bisa melihat HD dan animasi. Pemain lain melihat rupa ini pada ukuran 64×64 tanpa animasi.",
           "colors": "Warna utama",
           "colorsAi": "Pilihan AI",
           "colorsHint": "maksimal tiga",
@@ -1285,11 +1271,9 @@
           "ask": "Buat 4 variasi",
           "random": "Acak",
           "left": "Sisa {left} dari {day} deskripsi hari ini. “Acak”, “Serupa”, dan “Per bagian” tidak dibatasi.",
-          "unavailable": "Fitur deskripsi sedang dinonaktifkan. Pilih rupa acak dan susun dari bagian-bagiannya.",
           "waiting": "Membuat variasi…",
           "failed": "Gagal membuat variasi. Coba lagi atau gunakan “Acak”.",
           "limit": "Jatah deskripsi hari ini sudah habis. “Acak” dan “Per bagian” tidak dibatasi.",
-          "empty": "Deskripsikan Rupa atau tekan “Acak”. Variasinya akan muncul di sini.",
           "results": "Hasil",
           "resultsHint": "Tekan salah satu variasi untuk mencobanya",
           "variant": "Variasi {n}",
@@ -1299,7 +1283,6 @@
           "tryVariant": "Coba variasi {n}",
           "similar": "Serupa",
           "parts": "Per bagian",
-          "notice": "Kode kami menggambar dari bagian siap pakai. AI hanya memilih bagian dan warnanya. Setiap variasi diperiksa seperti rupa yang diunggah.",
           "partsTitle": "Variasi {n} per bagian",
           "back": "Semua variasi",
           "partsHint": "Lihat perubahan langsung di sebelah kiri. Tanpa AI dan tanpa batas.",
@@ -1307,9 +1290,7 @@
           "notFit": "Tidak cocok dengan warna ini",
           "trying": "Mencoba variasi {n}",
           "tryingChanged": "Mencoba variasi {n} dengan perubahanmu",
-          "tryingText": "Simpan agar tidak hilang, atau langsung pakai. Keduanya akan mengunggah rupa.",
           "keep": "Ke lemari",
-          "defaultName": "Rupa saya",
           "sections": {
             "head": "Kepala",
             "face": "Wajah",
@@ -1537,12 +1518,9 @@
           "colorNow": "saat ini",
           "tone": "rona {n}",
           "drawFailed": "Gagal menggambar variasi. Coba lagi.",
-          "newAccount": "Membuat Rupa lewat deskripsi bisa kamu lakukan sehari setelah mendaftar, atau langsung setelah kamu mengonfirmasi email. “Acak” dan “Per bagian” sudah bisa dipakai sekarang.",
           "rateLimited": "Terlalu banyak deskripsi dalam satu jam ini. Tunggu sebentar atau gunakan “Acak”.",
           "busy": "Banyak pemain sedang menggunakan fitur ini. Coba lagi satu menit lagi.",
           "refused": "Deskripsi ini tidak dapat digunakan. Deskripsikan karakter dengan cara lain, tanpa nama orang sungguhan atau karakter dari karya lain.",
-          "onlySkin": "Untuk saat ini, deskripsi hanya bisa membuat rupa. Jubah dan set akan hadir nanti.",
-          "wordsElsewhere": "Kamu bisa mendeskripsikan rupa dengan kata-kata di Launcher. Di sini, rupa disusun dari bagian buatan kami langsung di browser.",
           "emptyNoWords": "Tekan “Acak”, lalu variasinya akan muncul di sini.",
           "similarTried": "Seperti ini",
           "earlier": "Sebelumnya",
@@ -1554,11 +1532,8 @@
           "shade": "Saturasi dan kecerahan",
           "hue": "Rona",
           "hex": "HEX",
-          "describePlaceholder": "Jelaskan pakaian, rambut, atau aksesori secara rinci agar rupa yang dibuat sesuai keinginanmu.",
           "describeCape": "Jelaskan jubah dengan kata-kata",
           "describeCapePlaceholder": "Sebutkan warna, lambang, atau suasana yang kamu mau — detail yang jelas bikin jubah lebih menarik.",
-          "describeSet": "Jelaskan rupa dan jubah dengan kata-kata",
-          "describeSetPlaceholder": "Jelaskan pakaian, warna, dan lambang jubah yang serasi agar rupa dan jubah punya gaya yang sama.",
           "capeExample1": "langit malam dengan bulan sabit keemasan",
           "capeExample2": "panji kesatria merah menyala dengan pedang",
           "capeExample3": "jubah biru es dengan kepingan salju",
@@ -1567,7 +1542,6 @@
           "setExample2": "penyihir bintang berjubah biru tua",
           "setExample3": "rubah penjaga hutan bertema musim gugur dengan jubah bermotif daun",
           "setExample4": "pilot siber putih dan emas",
-          "skinAnimation": "Animasi rupa",
           "capeAnimation": "Animasi jubah",
           "capeAnimations": {
             "none": "Tidak ada",
@@ -1578,13 +1552,10 @@
             "pulse": "Denyut"
           },
           "modOnlyCape": "Pemain yang memakai mod dari launcher bisa melihat jubah HD dan animasinya. Pemain lain melihat jubah ini dalam resolusi 64 tanpa gerakan.",
-          "modOnlySet": "Pemain yang memakai mod dari launcher bisa melihat HD dan animasi. Pemain lain melihat rupa dan jubah dalam resolusi 64 tanpa gerakan.",
           "emptyCape": "Jelaskan jubah atau tekan “Acak”, lalu pilihan jubah akan muncul di sini.",
-          "emptySet": "Jelaskan rupa dan jubah atau tekan “Acak”, lalu set yang serasi akan muncul di sini.",
           "matchCape": "Cari jubah serasi",
           "partTarget": "Diedit",
           "tryingCapeText": "Simpan jubah agar bisa dipakai nanti, atau langsung pakai. Keduanya akan mengunggah jubah.",
-          "tryingSetText": "Simpan keduanya sebagai satu set, atau langsung pakai keduanya. Kedua pilihan akan mengunggah rupa dan jubah.",
           "defaultCapeName": "Jubahku",
           "defaultSetName": "Setku",
           "capeSections": {
@@ -1620,21 +1591,37 @@
             "3": "Pekat"
           },
           "capeOutlineOn": "Aktif",
-          "capeOutlineOff": "Nonaktif"
+          "capeOutlineOff": "Nonaktif",
+          "describe": "Jelaskan Skin dengan kata-kata",
+          "describePlaceholder": "Jelaskan pakaian, rambut, atau aksesori secara rinci agar Skin yang dihasilkan sesuai keinginan kamu.",
+          "describeSet": "Jelaskan Skin dan Jubah dengan kata-kata",
+          "describeSetPlaceholder": "Jelaskan pakaian, warna, dan lambang untuk Jubah agar Skin dan Jubah terlihat serasi.",
+          "whatSkin": "Skin",
+          "whatSet": "Set: Skin dan Jubah",
+          "skinAnimation": "Animasi Skin",
+          "modOnly": "Pemain dengan Mod Launcher bisa melihat HD dan animasi. Pemain lain melihat Skin ini dalam ukuran 64 piksel tanpa animasi.",
+          "modOnlySet": "Pemain dengan Mod Launcher bisa melihat HD dan animasi. Pemain lain melihat Skin dan Jubah dalam ukuran 64 piksel tanpa animasi.",
+          "unavailable": "Fitur deskripsi sedang dinonaktifkan. Coba Skin acak lalu susun dari bagian-bagiannya.",
+          "empty": "Jelaskan Skin atau tekan “Acak”. Pilihannya akan muncul di sini.",
+          "emptySet": "Jelaskan Skin dan Jubah atau tekan “Acak”. Pilihan set yang serasi akan muncul di sini.",
+          "notice": "Kode kami menyusun gambar dari bagian yang sudah tersedia. AI hanya memilih bagian dan warnanya. Setiap hasil diperiksa seperti Skin yang diunggah.",
+          "tryingText": "Simpan agar tidak hilang, atau langsung pakai. Keduanya akan mengunggah Skin.",
+          "tryingSetText": "Simpan keduanya sebagai set, atau langsung pakai. Keduanya akan mengunggah Skin dan Jubah.",
+          "defaultName": "Skin saya",
+          "newAccount": "Fitur membuat Skin lewat deskripsi terbuka sehari setelah kamu mendaftar, atau langsung setelah kamu mengonfirmasi email. “Acak” dan “Per Bagian” sudah bisa dipakai sekarang.",
+          "onlySkin": "Untuk saat ini, deskripsi hanya bisa menghasilkan Skin. Jubah dan set akan hadir nanti.",
+          "wordsElsewhere": "Kamu bisa membuat Skin lewat deskripsi di Launcher. Di sini, kamu menyusun Skin dari bagian yang kami sediakan langsung di browser."
         },
         "editor": {
-          "title": "Editor Rupa",
           "open": "Editor",
           "edit": "Edit",
           "remixOf": "Modifikasi dari “{title}”",
           "remixRule": "Kamu bisa mengirimnya ke katalog, dan kedua pembuat akan dicantumkan. Salinan persis tidak bisa dikirim, jadi ubah dulu sesuatu.",
           "back": "Kembali",
           "name": "Nama",
-          "defaultName": "Rupa saya",
           "draftSaved": "Draf tersimpan · {time}",
           "draftOff": "Draf tidak disimpan di perangkat ini",
           "size": "Ukuran",
-          "shrinkAsk": "Ubah lebar Rupa menjadi {size}? Setiap kotak {k}×{k} akan menjadi satu piksel.",
           "shrink": "Ubah ke {size}",
           "arms": "Lengan",
           "classic": "Klasik",
@@ -1643,7 +1630,6 @@
           "undo": "Urungkan · Ctrl Z",
           "redo": "Ulangi · Ctrl Shift Z",
           "openMenu": "Buka",
-          "newSkin": "Rupa Baru",
           "fromFile": "PNG dari disk…",
           "drafts": "Draf di perangkat ini",
           "noDrafts": "Belum ada draf.",
@@ -1696,7 +1682,6 @@
           "turnHint": "Seret di samping model untuk memutarnya. Gulir untuk mengatur zoom.",
           "unwrap": "Tekstur",
           "unwrapHint": "titik yang sama disorot pada model",
-          "unwrapLabel": "Tekstur Rupa: {size} kali {size} piksel",
           "unwrapKeys": "Gunakan tombol panah untuk menggeser bingkai di atas piksel. Tekan Enter atau Spasi untuk mewarnai bagian di dalamnya.",
           "frames": {
             "title": "Bingkai",
@@ -1754,7 +1739,6 @@
           "opacity": "Opasitas",
           "opacityHint": "Hanya lapisan luar yang bisa tembus pandang.",
           "recent": "Terbaru",
-          "skinColors": "Warna dalam Rupa ini. Klik dua kali pada satu warna untuk menggantinya di semua bagian.",
           "sets": "Palet",
           "setNames": {
             "skin": "Kulit",
@@ -1768,7 +1752,6 @@
           "holes": "{n, plural, other {# piksel transparan}} pada lapisan dasar akan menjadi hitam di dalam game.",
           "seeThrough": "{n, plural, other {# piksel semitransparan}} pada lapisan dasar akan terlihat tidak tembus pandang di dalam game.",
           "emptyOuter": "Lapisan luar kosong. Tidak masalah, lapisan ini untuk topi atau jaket.",
-          "clean": "Tidak ada masalah. Rupa siap dipakai.",
           "show": "Tampilkan",
           "fixHoles": "Isi dengan warna terdekat",
           "fileSize": "File: {kb} KB dari 2 MB",
@@ -1777,12 +1760,12 @@
           "saveAnyway": "Simpan apa adanya",
           "cancel": "Batal",
           "opened": {
-            "legacy": "Rupa lama ini berukuran 64×32. Kini ukurannya 64×64, dengan lengan dan kaki kiri disalin dari sisi kanan.",
-            "shrunk": "Rupa ini terlalu besar, jadi lebarnya diperkecil menjadi 256.",
             "animated": "Animasi dibuka dengan {n} bingkai.",
             "thinned": "File berisi {from} bingkai, tetapi hanya {to} yang dibuka. Sisanya dilewati dan durasinya ditambahkan ke bingkai di sebelahnya.",
             "firstOnly": "Browser ini tidak bisa membaca bingkai animasi, jadi hanya bingkai pertama yang dibuka.",
-            "bad": "Ini bukan Rupa. Gunakan gambar persegi dengan lebar 64, 128, atau 256 piksel, atau deretan maksimal 32 bingkai berukuran tersebut."
+            "legacy": "Skin lama berukuran 64×32 ini sudah diubah menjadi 64×64. Lengan dan kaki kiri disalin dari sisi kanan.",
+            "shrunk": "Skin ini terlalu besar, jadi lebarnya diperkecil menjadi 256 piksel.",
+            "bad": "Ini bukan Skin. Gunakan gambar persegi dengan lebar 64, 128, atau 256 piksel, atau deretan berisi hingga 32 bingkai berukuran tersebut."
           },
           "zoom": "Zoom",
           "more": "Lainnya",
@@ -1791,11 +1774,18 @@
             "title": "Pendar",
             "level": "Kecerahan",
             "levelN": "Kecerahan {n}",
-            "hint": "Piksel yang berpendar terlihat dalam gelap, seperti mata laba-laba. Pensil mengatur kecerahan pendar piksel dari 1 sampai 15, sedangkan penghapus mematikan pendarnya. Warna piksel tetap sama. Pendar terlihat oleh pemain yang memakai Mod Launcher. Karakter di sini menampilkan rupa kamu pada malam hari.",
             "count": "{n, plural, other {# piksel berpendar}}",
             "none": "Belum ada yang berpendar.",
-            "clear": "Matikan semua"
-          }
+            "clear": "Matikan semua",
+            "hint": "Piksel bercahaya terlihat dalam gelap, seperti mata laba-laba. Pensil mengatur kecerahan cahaya piksel dari 1 sampai 15, sedangkan penghapus mematikan cahayanya. Warna piksel tetap sama. Pemain dengan Mod Launcher bisa melihat cahaya ini. Karakter di sini menunjukkan Skin kamu pada malam hari."
+          },
+          "title": "Editor Skin",
+          "defaultName": "Skin saya",
+          "shrinkAsk": "Ubah lebar Skin menjadi {size}? Setiap kotak {k}×{k} akan menjadi satu piksel.",
+          "newSkin": "Skin baru",
+          "unwrapLabel": "Tekstur Skin: {size} kali {size} piksel",
+          "skinColors": "Warna pada Skin ini. Klik dua kali pada warna untuk menggantinya di seluruh Skin.",
+          "clean": "Tidak ada masalah. Skin siap dipakai."
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -1805,11 +1795,8 @@
           "worn": "Kini dipakai di Minecraft. Semua pemain di Server mana pun bisa melihatnya.",
           "wornOn": "Kini dipakai di Minecraft pada Akun {name}. Semua pemain di Server mana pun bisa melihatnya.",
           "wornEverywhere": "Kini dipakai di Launcher dan Minecraft.",
-          "smaller": "Minecraft hanya menerima rupa berukuran 64 × 64, jadi salinan bingkai pertama yang sudah diperkecil akan dikirim ke sana.",
           "account": "Akun Microsoft",
-          "skin": "Rupa",
           "now": "Kini di Minecraft",
-          "defaultSkin": "Rupa bawaan Minecraft",
           "keptAt": "Dilepas {date}",
           "putBack": "Pakai lagi",
           "putBackDone": "Dipakai lagi di Minecraft.",
@@ -1819,43 +1806,50 @@
           "capeOff": "Jubah di Minecraft dilepas.",
           "capeRule": "Di Minecraft, kamu hanya bisa memakai Jubah yang diberikan Mojang ke Akunmu. Kamu tidak bisa mengunggah Jubah sendiri ke sana. Jubah Launcher tetap ada di tab tersendiri.",
           "noCapes": "Akun ini tidak memiliki jubah Minecraft.",
-          "historyHint": "10 Rupa terakhir yang dipakai Akun ini di Minecraft disimpan di komputer ini.",
-          "changed": "Rupa telah diganti di minecraft.net atau Launcher lain.",
           "changedOk": "Mengerti",
-          "noAccount": "Tambahkan Akun Microsoft yang memiliki Minecraft di bagian “Akun” untuk memakai Rupa di Minecraft.",
           "loading": "Menghubungi Minecraft…",
           "retry": "Coba lagi",
-          "separate": "Rupa Launcher dan Rupa Minecraft terpisah: yang pertama terlihat oleh pemain dengan Mod Launcher, sedangkan yang kedua terlihat oleh semua pemain.",
           "problems": {
             "no_account": "Akun Microsoft ini sudah tidak ada di Launcher.",
             "sign_in": "Masuk lagi ke Akun Microsoft kamu di bagian “Akun”.",
             "network": "Tidak bisa terhubung ke layanan Minecraft. Periksa koneksimu dan coba lagi.",
             "no_minecraft": "Akun Microsoft ini tidak memiliki Minecraft.",
             "rate_limited": "Terlalu banyak percobaan. Coba lagi satu menit lagi.",
-            "refused": "Minecraft tidak menerima Rupa ini.",
-            "not_a_skin": "Ini tidak bisa dipakai sebagai Rupa Minecraft. Pilih yang lain.",
             "gone": "Ini sudah tidak ada di Akun.",
-            "server": "Layanan Minecraft sedang bermasalah. Coba lagi nanti."
-          }
+            "server": "Layanan Minecraft sedang bermasalah. Coba lagi nanti.",
+            "refused": "Minecraft tidak menerima Skin ini.",
+            "not_a_skin": "File ini tidak bisa dipakai sebagai Skin Minecraft. Pilih file lain."
+          },
+          "smaller": "Minecraft hanya menerima Skin berukuran 64 × 64, jadi yang dikirim adalah salinan bingkai pertama yang sudah diperkecil.",
+          "skin": "Skin",
+          "defaultSkin": "Skin bawaan Minecraft",
+          "historyHint": "10 Skin terakhir yang dipakai Akun ini di Minecraft disimpan di komputer ini.",
+          "changed": "Skin diubah lewat minecraft.net atau Launcher lain.",
+          "noAccount": "Tambahkan Akun Microsoft yang memiliki Minecraft di “Akun” agar kamu bisa memakai Skin di Minecraft itu sendiri.",
+          "separate": "Skin Launcher dan Skin Minecraft kamu terpisah. Skin Launcher terlihat oleh pemain dengan Mod Launcher, sedangkan Skin Minecraft terlihat oleh semua pemain."
         },
-        "viewOptions": "Pose, tampilan, dan latar"
+        "viewOptions": "Pose, tampilan, dan latar",
+        "skin": "Skin",
+        "noSkin": "Belum ada Skin, jadi yang ditampilkan adalah Skin bawaan game.",
+        "skinRemoved": "Skin dilepas.",
+        "flatSkinFront": "Skin dari depan",
+        "flatSkinBack": "Skin dari belakang",
+        "noModHint": "Pemain tanpa Mod Launcher melihat Skin bawaan game tanpa Jubah. Karakter ini menunjukkan tampilan yang mereka lihat.",
+        "plainFacts": "Skin bawaan game",
+        "downloadSkinHint": "File Skin asli, tanpa perubahan"
       },
       "hero": {
         "recommended": "Disarankan",
         "free": "Gratis, cukup pakai email",
         "lead": "Satu Akun untuk semua fitur tambahan Launcher di luar game. Akun ini tidak menggantikan Akun Microsoft: kamu tetap bisa bermain dengan Akun Microsoft atau cukup dengan Nama Pemain, tanpa Akun.",
-        "perkSkinTitle": "Rupamu di semua versi",
-        "perkSkinText": "Rupa HD hingga 512 px, bisa beranimasi juga. Semua pengguna Mod Launcher bisa melihatnya",
         "perkFriendsTitle": "Teman dan obrolan",
         "perkFriendsText": "Lihat siapa yang sedang bermain dan Dunia mana yang bisa kamu masuki",
         "perkWorldsTitle": "Dunia bersama teman",
         "perkWorldsText": "Bagikan Duniamu lewat kode, tanpa alamat IP atau membuka port",
         "perkEverywhereTitle": "Di semua komputer",
-        "perkEverywhereText": "Rupa, teman, dan Dunia milikmu ikut berpindah bersama Akunmu",
         "previewTitle": "Tampilanmu bagi teman",
         "previewNick": "Nama Pemainmu",
         "previewOnline": "Online",
-        "skinTile": "Rupa",
         "skinStandard": "Standar",
         "skinOwn": "Sendiri",
         "sets": "{count, plural, =0 {Belum ada set} other {# set di lemari}}",
@@ -1876,7 +1870,11 @@
         "noFriendsText": "Tambahkan teman lewat Nama Pemain untuk melihat di sini siapa yang sedang bermain dan di Dunia mana.",
         "addFriend": "Tambah teman",
         "nobodyTitle": "Tidak ada yang online",
-        "nobodyText": "Teman akan muncul di sini saat mereka membuka Launcher."
+        "nobodyText": "Teman akan muncul di sini saat mereka membuka Launcher.",
+        "perkSkinTitle": "Skin kamu di semua versi",
+        "perkEverywhereText": "Skin, teman, dan Dunia ikut ke mana pun kamu memakai Akunmu",
+        "skinTile": "Skin",
+        "perkSkinText": "HD hingga 512 px, bisa beranimasi juga. Siapa pun yang memakai Mod Launcher bisa melihatnya"
       },
       "ways": {
         "runTitle": "Cara menjalankan game",
@@ -1889,14 +1887,14 @@
         "rowGame": "Game lengkap",
         "rowServers": "Server daring",
         "rowWorlds": "Dunia bersama teman",
-        "rowSkin": "Rupa terlihat oleh semua",
         "rowFriends": "Teman dan obrolan",
         "yes": "Ya",
         "no": "Tidak",
         "demoOrOffline": "Demo atau luring",
         "withLauncher": "Dengan Akun Launcher",
         "skinPlain": "Standar",
-        "skinHd": "HD dan animasi"
+        "skinHd": "HD dan animasi",
+        "rowSkin": "Skin terlihat oleh semua"
       },
       "installPlayers": {
         "title": "Pemain tiap Instalasi",
@@ -1951,7 +1949,9 @@
           "server": "Layanan Minecraft sedang bermasalah. Coba lagi nanti."
         }
       },
-      "changeSkin": "Ubah rupa"
+      "addLauncherHint": "Teman, obrolan, Dunia, dan Skin. Gratis, cukup pakai email.",
+      "changeSkin": "Ubah Skin",
+      "launcherSkin": "Skin dan Jubah"
     },
     "phoneSignIn": {
       "title": "Masuk lewat ponsel",
@@ -2041,7 +2041,6 @@
         "ownText": "Bebas pilih versi, Mod Loader, nama, dan ikon",
         "version": "Versi",
         "release": "{version} · Rilisan",
-        "snapshot": "{version} · Citra",
         "name": "Nama",
         "picture": "Ikon",
         "pictureAuto": "Pilihan Launcher: {name}",
@@ -2060,7 +2059,8 @@
         "barLatest": "Rilisan terbaru · Instalasi dibuat saat pertama dimainkan",
         "about": "Sekitar {size}",
         "moodsTitle": "Sesuai suasana hati",
-        "moodsText": "Pilih cara bermain yang kamu mau, lalu Launcher akan memilihkan Mod"
+        "moodsText": "Pilih cara bermain yang kamu mau, lalu Launcher akan memilihkan Mod",
+        "snapshot": "{version} · Snapshot"
       },
       "newRowHint": "Bebas pilih versi, loader, dan ikon",
       "packNewer": "Pembaruan Modpack tersedia",
@@ -2213,10 +2213,10 @@
       "typesLabel": "Jenis versi",
       "versionTypes": {
         "release": "Rilisan",
-        "snapshot": "Citra",
         "old_beta": "Beta",
         "old_alpha": "Alpha",
-        "special": "Khusus"
+        "special": "Khusus",
+        "snapshot": "Snapshot"
       },
       "typeHints": {
         "snapshot": "Versi uji coba sebelum Rilisan. Versi ini bisa merusak Dunia, jadi buat Cadangan untuk Dunia yang penting bagimu.",
@@ -2277,7 +2277,6 @@
       "memoryTitle": "Memori {size}",
       "memoryHintFor": "Alasan pemilihan: {reason}",
       "memoryFixedHint": "Pengaturanmu untuk Instalasi baru",
-      "skinsHint": "Teman bisa melihat Rupa dan Jubahmu",
       "create": "Buat dan unduh",
       "creating": "Membuat…",
       "isolationShort": "Punya folder game sendiri. Versi tidak bisa diubah nanti.",
@@ -2287,7 +2286,8 @@
         "javaDownload": "Diunduh bersama game: {size}, cukup sekali untuk semua Instalasi sejenis",
         "javaBuiltin": "Sudah ada dalam aplikasi, tidak perlu diunduh",
         "javaKept": "Sudah ada di ponsel"
-      }
+      },
+      "skinsHint": "Temanmu bisa melihat Skin dan Jubahmu"
     },
     "loaders": {
       "loader": "Mod Loader",
@@ -2371,8 +2371,6 @@
       "notesSave": "Simpan Catatan",
       "fullscreen": "Mulai game dalam layar penuh",
       "openConsole": "Buka Konsol saat game dimulai",
-      "launcherSkins": "Rupa Launcher",
-      "launcherSkinsHint": "Menampilkan Rupa dan jubah Akun Launcher di game ini, termasuk yang HD dan beranimasi. Hanya berfungsi di versi game yang didukung.",
       "sharedGameSettings": "Pengaturan Game Bersama",
       "graphics": "Grafis",
       "graphicsGame": "Sesuai Game",
@@ -2581,8 +2579,9 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Otomatis memilih MobileGlues untuk 1.17+ dan GL4ES untuk Modpack versi 1.16 ke bawah. Ubah hanya jika tampilan game atau Mod bermasalah.",
-      "phoneRendererWarnGl4es": "GL4ES hanya mendukung OpenGL 2.1 — Minecraft 1.17+ biasanya perlu MobileGlues (atau Otomatis).",
-      "phoneRendererWarnMobileglues": "MobileGlues tidak mendukung fungsi tetap OpenGL 2.1 — layar Minecraft 1.16 ke bawah bisa kosong. Gunakan GL4ES (atau Otomatis)."
+      "phoneRendererWarnMobileglues": "MobileGlues tidak mendukung fungsi tetap OpenGL 2.1 — layar Minecraft 1.16 ke bawah bisa kosong. Gunakan GL4ES (atau Otomatis).",
+      "launcherSkins": "Skin Launcher",
+      "launcherSkinsHint": "Menampilkan Skin dan Jubah Akun Launcher di game ini, termasuk yang HD dan beranimasi. Hanya berfungsi di versi game yang didukung."
     },
     "memory": {
       "recommended": "Disarankan: {mib, number, ::group-off} MiB untuk {reason}.",
@@ -2609,7 +2608,6 @@
       "exitCode": "Kode keluar {code}",
       "signal": "Sinyal {signal}",
       "notes": "Temuan lain",
-      "untrustedTitle": "Antivirus menghalangi game mengakses Rupa dan Server",
       "untrustedFix": "Di antivirus, tambahkan Java ke pengecualian pemindaian HTTPS (koneksi aman), atau matikan pemindaian tersebut.",
       "repairStarted": "Perbaikan dimulai.",
       "updateMod": "Perbarui {title}",
@@ -2860,23 +2858,24 @@
         }
       },
       "helper": {
-        "title": "Asisten",
-        "offer": "Bingung apa yang salah? Asisten AI akan membaca baris error dan menyarankan langkah selanjutnya.",
-        "ask": "Tanya asisten",
+        "title": "Fenek",
+        "offer": "Bingung apa yang salah? Fenek akan membaca baris error dan menyarankan langkah selanjutnya.",
+        "ask": "Tanya Fenek",
         "privacy": "Hanya baris error dari log dan daftar Mod yang akan dikirim, tanpa Nama Pemain atau lokasi file kamu.",
-        "reading": "Asisten sedang membaca error…",
+        "reading": "Fenek sedang membaca error…",
         "wait": "Biasanya kurang dari 20 detik.",
-        "answer": "Jawaban asisten",
-        "ai": "Jawaban ini dibuat oleh AI berdasarkan baris error dan bisa saja salah.",
+        "answer": "Fenek",
+        "ai": "Fenek adalah AI dan bisa saja salah.",
         "helped": "Membantu?",
         "yes": "Ya",
         "no": "Tidak",
         "thanks": "Terima kasih, sudah dicatat.",
-        "report": "Asisten belum bisa menemukan penyebab crash ini. Kirim laporan agar kami bisa memeriksanya sendiri.",
-        "limit": "Jatah pertanyaanmu untuk asisten hari ini sudah habis. Masuk ke Akun Launcher untuk bertanya 2 kali lagi.",
-        "limitSigned": "Jatah pertanyaanmu untuk asisten hari ini sudah habis. Kirim laporan agar kami bisa memeriksanya sendiri.",
+        "report": "Fenek belum bisa menemukan penyebab crash ini. Kirim laporan agar kami bisa memeriksanya sendiri.",
+        "limit": "Jatah pertanyaanmu tentang crash hari ini sudah habis. Masuk ke Akun Launcher untuk bertanya 2 kali lagi.",
+        "limitSigned": "Jatah pertanyaanmu tentang crash hari ini sudah habis. Kirim laporan agar kami bisa memeriksanya sendiri.",
         "signIn": "Masuk",
-        "busy": "Asisten sedang sibuk. Coba lagi nanti atau kirim laporan."
+        "busy": "Fenek sedang sibuk. Coba lagi nanti atau kirim laporan.",
+        "more": "Tanya lagi di chat"
       },
       "search": {
         "title": "Cari penyebab",
@@ -2893,7 +2892,6 @@
         "suspects": "{suspects, plural, other {# Mod}} masih dicurigai. Jendela game akan terbuka dan tertutup sendiri, jadi kamu tidak perlu melakukan apa pun.",
         "stop": "Hentikan dan pulihkan",
         "asking": "Apakah game terbuka?",
-        "askingHint": "Mod Rupa tidak bisa memastikannya. Coba lihat jendela game.",
         "yes": "Ya, tutup",
         "no": "Tidak",
         "found": "Crash disebabkan oleh {name}",
@@ -2925,7 +2923,8 @@
         "resume": "Lanjutkan",
         "putBack": "Pulihkan seperti semula",
         "damaged": "Catatan pencarian rusak, jadi Launcher tidak bisa memulihkan Mod secara otomatis. Nama file Mod yang dinonaktifkan berakhiran .disabled. Aktifkan kembali Mod tersebut di tab Mod.",
-        "forget": "Lupakan pencarian"
+        "forget": "Lupakan pencarian",
+        "askingHint": "Mod Skin tidak bisa memastikannya. Cek jendela game."
       },
       "changes": {
         "title": "Perubahan sejak game terakhir berjalan normal",
@@ -3016,7 +3015,8 @@
         "title": "Pustaka native Mod tidak cocok dengan sistem ini",
         "cause": "{modId, select, none {Sebuah Mod} other {Mod {modId}}} mencoba memuat pustaka native ({module}) yang tidak cocok dengan sistem operasi atau prosesor kamu.",
         "fix": "Nonaktifkan atau hapus Mod ini, atau pilih versi lain yang cocok dengan sistem kamu."
-      }
+      },
+      "untrustedTitle": "Antivirus menghalangi game mengakses Skin dan Server"
     },
     "reports": {
       "offer": "Kirim laporan ke pengembang",
@@ -3165,11 +3165,11 @@
         "install": "Instalasi dan versi",
         "mods": "Mod",
         "accounts": "Akun dan masuk",
-        "skins": "Rupa",
         "friends": "Teman dan Dunia",
         "feed": "Berita",
         "launcher": "Launcher itu sendiri",
-        "other": "Lainnya"
+        "other": "Lainnya",
+        "skins": "Skin"
       },
       "subcategories": {
         "wont_start": "Game tidak bisa dimulai",
@@ -3188,9 +3188,6 @@
         "microsoft": "Akun Microsoft",
         "launcher_account": "Akun Launcher",
         "offline_demo": "Luring dan demo",
-        "not_visible": "Rupa tidak muncul",
-        "upload": "Mengunggah Rupa",
-        "hd_animated": "Rupa HD dan animasi",
         "chat": "Teman dan obrolan",
         "worlds_connect": "Bergabung ke Dunia",
         "worlds_play": "Bermain di Dunia bersama",
@@ -3202,7 +3199,10 @@
         "translation": "Terjemahan",
         "updates": "Pembaruan Launcher",
         "settings": "Pengaturan",
-        "performance": "Kecepatan dan memori"
+        "performance": "Kecepatan dan memori",
+        "not_visible": "Skin tidak muncul",
+        "upload": "Mengunggah Skin",
+        "hd_animated": "Skin HD dan animasi"
       },
       "removeFile": "Hapus {name}",
       "open": "Buka",
@@ -3639,9 +3639,9 @@
         "feed": "Berita",
         "home": "Instalasi",
         "mods": "Mod",
-        "skins": "Rupa",
         "account": "Akun",
-        "last": "Terakhir dibuka"
+        "last": "Terakhir dibuka",
+        "skins": "Skin"
       },
       "gameSettings": {
         "title": "Pengaturan Game Bersama",
@@ -3790,7 +3790,6 @@
       "showTitle": "Isi Berita",
       "enabled": "Tampilkan Berita",
       "enabledHint": "Nonaktif: tab Berita disembunyikan dan Launcher tidak meminta data apa pun dari Berita.",
-      "snapshots": "Citra, Prarilis, dan Kandidat Rilis",
       "shorts": "YouTube Shorts",
       "machineTranslation": "Terjemahan mesin untuk catatan perubahan dan berita",
       "machineTranslationHint": "Nonaktif: ditampilkan dalam bahasa Inggris.",
@@ -3879,7 +3878,8 @@
       "videoLangEmpty": "Belum ada bahasa yang dipilih — menggunakan bahasa antarmuka ({language}).",
       "videoLangLimit": "Sudah memilih maksimal {max, number} bahasa. Hapus satu untuk menambahkan bahasa lain.",
       "videoLangRemove": "Hapus {name}",
-      "videoLangInterfaceNote": "Video dan siaran langsung otomatis dipilih sesuai bahasa antarmuka kamu ({language})."
+      "videoLangInterfaceNote": "Video dan siaran langsung otomatis dipilih sesuai bahasa antarmuka kamu ({language}).",
+      "snapshots": "Snapshot, Prarilis, dan Kandidat Rilis"
     },
     "privacy": {
       "stats": "Statistik anonim",
@@ -3930,10 +3930,10 @@
       "discordServer": "Tampilkan Server",
       "discordServerHint": "Alamat Server rumah dan jaringan lokal tidak pernah ditampilkan.",
       "notice": {
-        "text": "Launcher mengirim statistik anonim tanpa ID apa pun: versi, sistem, negara, apa yang dijalankan dan bagaimana berakhirnya, Instalasi, pembaruan, tab, Mod, Dunia bersama teman dan panggilan, katalog Server, Rupa, tema, Berita, kecepatan Launcher, kode kesalahan, dan tayangan iklan.",
         "gotIt": "Mengerti",
         "settings": "Pengaturan",
-        "settingsLabel": "Pengaturan privasi"
+        "settingsLabel": "Pengaturan privasi",
+        "text": "Launcher mengirim statistik anonim tanpa ID: versi, sistem, negara, apa yang dijalankan dan bagaimana hasilnya, Instalasi, pembaruan, tab, Mod, Dunia bersama teman dan panggilan, katalog Server, Skin, tema, Berita, kecepatan Launcher, kode kesalahan, dan tayangan iklan."
       },
       "discordAdvancement": "Tampilkan kemajuan terakhir",
       "discordAdvancementHint": "Selama 10 menit setelah kamu meraih kemajuan, baris seperti “Terakhir: Berlian!” akan muncul di bawah game pada statusmu.",
@@ -4137,9 +4137,9 @@
       "TiB": "{value} TiB"
     },
     "gameVersion": {
-      "snapshot": "{version} Citra {n}",
       "pre": "{version} Prarilis {n}",
-      "rc": "{version} Kandidat Rilis {n}"
+      "rc": "{version} Kandidat Rilis {n}",
+      "snapshot": "{version} Snapshot {n}"
     },
     "systemInfo": {
       "title": "Inti Launcher",
@@ -4825,7 +4825,6 @@
         "rest": "Impor sisanya",
         "openAll": "Buka Instalasi",
         "latestRelease": "Rilisan terbaru",
-        "latestSnapshot": "Citra terbaru",
         "shared": "Berbagi folder game dengan profil lain",
         "report": {
           "checking": "Mencocokkan dengan katalog…",
@@ -4850,12 +4849,12 @@
           "left": "Tetap di {launcher}: {count, plural, other {# file}}",
           "leftFolder": "Tetap di folder asal: {count, plural, other {# file}}",
           "kinds": {
-            "skins": "Mod Rupa TLauncher: kami punya sendiri",
             "launcher": "Akun dan pengaturan Launcher: {count}",
             "programs": "Program dan pustaka: {count}",
             "logs": "Log dan laporan crash: {count}",
             "other": "File lain: {count}",
-            "client": "Mod dan add-on bawaan klien: hanya berfungsi di klien itu"
+            "client": "Mod dan add-on bawaan klien: hanya berfungsi di klien itu",
+            "skins": "Mod Skin TLauncher: kami punya sendiri"
           },
           "bandTitle": "Diimpor dari {launcher}",
           "bandFolder": "Diimpor dari folder",
@@ -4887,7 +4886,8 @@
           "short": "Ruang tidak cukup untuk semua Modpack. Hanya Modpack yang muat yang dicentang.",
           "zone": "Pilih folder atau zip"
         },
-        "downloading": "Mengunduh Mod"
+        "downloading": "Mengunduh Mod",
+        "latestSnapshot": "Snapshot terbaru"
       },
       "pack": {
         "install": "Pasang",
@@ -5779,8 +5779,6 @@
         "noVersion": "Tidak ada Instalasi",
         "modSource": "{name} · {game}",
         "version": "Versi Minecraft",
-        "snapshots": "Tampilkan Citra",
-        "snapshotsNote": "Citra adalah versi uji coba yang berubah setiap minggu dan bisa merusak Dunia. Dunia yang dibuat pada Citra tidak bisa dibuka di versi yang lebih lama, dan temanmu harus memakai Citra yang persis sama.",
         "special": "Tampilkan versi khusus",
         "specialGroup": "Khusus",
         "gameMode": "Mode permainan",
@@ -5819,7 +5817,9 @@
         "viewDistance": "Jarak pandang",
         "simulationDistance": "Jarak simulasi",
         "chunks": "{count, plural, other {# chunk}}",
-        "allowFlight": "Izinkan terbang (disarankan jika memakai Mod)"
+        "allowFlight": "Izinkan terbang (disarankan jika memakai Mod)",
+        "snapshots": "Tampilkan Snapshot",
+        "snapshotsNote": "Snapshot adalah versi uji coba yang berubah setiap minggu dan bisa merusak Dunia kamu. Dunia yang dibuat di Snapshot tidak bisa dibuka di versi yang lebih lama, dan teman kamu perlu memakai Snapshot yang persis sama."
       },
       "code": {
         "label": "Kode atau tautan undangan",
@@ -6115,12 +6115,12 @@
         "serversOfflineText": "Server akan muncul di sini saat Launcher kembali online.",
         "serversNone": "Belum ada Server untuk ditampilkan.",
         "moreTitle": "Manfaat lain Akun Launcher",
-        "skinsTitle": "Rupa dan jubah",
         "skinsText": "Tersedia dalam HD dan beranimasi, terlihat oleh semua pemain yang memakai Mod Launcher.",
         "friendsTitle": "Teman dan obrolan",
         "friendsText": "Lihat siapa yang sedang bermain dan Dunia mana yang bisa kamu masuki.",
         "reviewsTitle": "Ulasan dan katalog",
-        "reviewsText": "Beri penilaian untuk Mod dan tambahkan proyekmu sendiri ke katalog."
+        "reviewsText": "Beri penilaian untuk Mod dan tambahkan proyekmu sendiri ke katalog.",
+        "skinsTitle": "Skin dan Jubah"
       },
       "check": {
         "menu": "Cek koneksi",
@@ -7250,10 +7250,7 @@
       "newGroupNeeds": "Grup perlu setidaknya dua teman.",
       "preferences": "Pengaturan chat",
       "removeFriend": "Hapus pertemanan",
-      "reportSkin": "Laporkan Rupa",
       "reportSkinHint": "Akan kami periksa lagi",
-      "reportSkinSent": "Laporan tentang Rupa {nick} terkirim. Terima kasih!",
-      "reportSkinNone": "{nick} tidak punya Rupa dari Launcher yang bisa dilaporkan.",
       "requestsWaiting": "{count, plural, other {# permintaan pertemanan}}",
       "addToGroup": "Tambah",
       "previewWorldAsk": "Minta undangan Dunia",
@@ -7514,6 +7511,69 @@
         "shareServer": "Tampilkan Server tempatku bermain ke teman",
         "shareServerHint": "Teman bisa bergabung ke Server publik tempat kamu bermain dengan sekali klik.",
         "joinServer": "Gabung ke {server}"
+      },
+      "reportSkin": "Laporkan Skin",
+      "reportSkinSent": "Laporanmu tentang Skin {nick} sudah dikirim. Terima kasih!",
+      "reportSkinNone": "{nick} tidak punya Skin dari Launcher yang bisa dilaporkan.",
+      "addOrGroup": "Tambah teman atau buat grup",
+      "fenek": {
+        "name": "Fenek",
+        "role": "Asisten AI Launcher",
+        "preview": "Aku bisa bantu soal Mod, game yang tiba-tiba tertutup, dan main bareng teman",
+        "tip": "Fenek adalah asisten AI dan bisa salah. Jangan kirim kata sandi, alamat email, atau nomor telepon ke Fenek.",
+        "tipOk": "Mengerti",
+        "greeting": "Hai! Aku Fenek. Tanya aku soal Instalasi, Mod, main bareng teman, atau game yang tiba-tiba tertutup. Aku akan cari jawabannya di halaman bantuan kami.",
+        "write": "Tanya Fenek",
+        "send": "Kirim",
+        "typing": "Fenek sedang mengetik…",
+        "you": "Kamu, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Bantuan: {title}",
+        "actions": {
+          "open_mods": "Buka Mod",
+          "open_installations": "Buka Instalasi",
+          "open_friends": "Buka Teman",
+          "open_settings": "Buka Pengaturan",
+          "open_accounts": "Buka Akun",
+          "ask_team": "Tanya tim"
+        },
+        "kinds": {
+          "fallback": "Aku belum bisa menjawabnya. Coba tanyakan dengan cara lain.",
+          "safety": "Sebaiknya kamu bicarakan ini dengan orang dewasa yang kamu percaya. Kalau kamu merasa tidak baik-baik saja atau takut, ceritakan ke orang tua atau orang dewasa lain yang kamu kenal.",
+          "off": "Fenek sedang istirahat. Coba kembali sebentar lagi."
+        },
+        "problems": {
+          "signed_out": "Masuk ke Akun Launcher kamu untuk bertanya ke Fenek.",
+          "network": "Tidak bisa terhubung ke Server. Periksa koneksi internet kamu.",
+          "away": "Fenek sedang tidak ada. Coba kembali sebentar lagi.",
+          "waiting": "Fenek masih menjawab pertanyaan kamu sebelumnya.",
+          "limit": "Jatah pertanyaan hari ini sudah habis. Kembali lagi besok, ya.",
+          "busy": "Banyak pemain sedang bertanya ke Fenek. Coba lagi semenit lagi.",
+          "slow": "Fenek terlalu lama menjawab. Coba tanya lagi.",
+          "muted": "Kamu sedang tidak bisa mengirim pesan di chat.",
+          "banned": "Akun kamu tidak bisa menggunakan chat.",
+          "email_not_confirmed": "Konfirmasi email kamu untuk bertanya ke Fenek.",
+          "invalid": "Pertanyaan ini tidak bisa dikirim. Coba tulis lebih singkat.",
+          "server": "Ada yang bermasalah. Coba lagi."
+        },
+        "secret": "Sepertinya ini kode atau kata sandi. Fenek tidak membutuhkannya, jadi pesan ini tidak dikirim.",
+        "menu": "Opsi chat Fenek",
+        "report": "Laporkan jawaban terakhir",
+        "reportHint": "Tim akan memeriksa jawaban dan pertanyaan kamu",
+        "reported": "Terima kasih! Tim akan memeriksa jawaban ini.",
+        "clear": "Hapus percakapan",
+        "clearAsk": "Hapus percakapan kamu dengan Fenek? Percakapan ini hanya tersimpan di perangkat ini.",
+        "clearYes": "Hapus",
+        "cancel": "Batal",
+        "crashAsk": "Tanya Fenek",
+        "crashQuestion": "Gameku terhenti: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Sepertinya penyebabnya Mod ini: {mods}.",
+        "crashWhat": "Apa yang harus kulakukan?",
+        "suggest": "Usulkan untuk halaman bantuan",
+        "suggestHint": "Hanya pertanyaan ini yang dikirim ke tim, tanpa nama kamu atau isi chat lainnya. Tim akan menambahkan jawaban untuk pertanyaan seperti ini ke halaman bantuan.",
+        "suggested": "Terima kasih! Tim akan melihat apa yang perlu ditambahkan ke halaman bantuan.",
+        "suggestedMark": "Terkirim ke tim"
       }
     },
     "voice": {
@@ -7634,14 +7694,14 @@
       "accountRegister": "Buat Akun Launcher",
       "accountDelete": "Hapus Akun Launcher",
       "saveAccountData": "Simpan data Akun Launcher",
-      "pickSkin": "Pilih Rupa (PNG, GIF, APNG, JPEG, WebP atau BMP)",
       "pickCape": "Pilih Jubah (PNG, GIF, APNG, JPEG, WebP atau BMP)",
       "player": "Video",
       "saveSkinPicture": "Simpan gambar karakter",
-      "saveSkinFile": "Simpan file Rupa",
       "saveCapeFile": "Simpan file Jubah",
       "pickJarMod": "Pilih Mod jar (zip atau jar)",
-      "saveRecoveryCode": "Simpan kode pemulihan"
+      "saveRecoveryCode": "Simpan kode pemulihan",
+      "pickSkin": "Pilih Skin (PNG, GIF, APNG, JPEG, WebP atau BMP)",
+      "saveSkinFile": "Simpan file Skin"
     },
     "dates": {
       "dayTime": "{day}, {time}"
@@ -7930,7 +7990,6 @@
       "newName": "Tema saya",
       "play": "Main",
       "previewUpdate": "Pembaruan",
-      "previewSnapshot": "Citra 26w14a",
       "previewNews": "Berita",
       "previewBuild": "Bangunan minggu ini",
       "previewInstallation": "Bertahan Hidup",
@@ -8011,7 +8070,8 @@
       "changed": "Diubah",
       "revert": "Pulihkan",
       "revertFor": "Pulihkan: {part}",
-      "contrastTitle": "Kontras teks"
+      "contrastTitle": "Kontras teks",
+      "previewSnapshot": "Snapshot 26w14a"
     },
     "instanceSettings": {
       "title": "Pengaturan Instalasi",
@@ -8048,7 +8108,6 @@
       "javaCustom": "Java sendiri di komputer ini",
       "javaCustomHint": "Masukkan jalur filenya, lalu kami periksa versinya",
       "javaSource": "Unduh Java dari",
-      "skinsHint": "Teman bisa melihat Rupa dan Jubahmu",
       "advanced": "Lanjutan",
       "advancedHint": "Argumen Java dan game, sumber Java, prioritas, variabel lingkungan, dan perintah peluncuran",
       "advancedOpen": "Buka",
@@ -8103,9 +8162,10 @@
       "sandboxOff": "Nonaktif: Mod dalam Instalasi ini bisa mengakses semua file di komputer",
       "sandboxNone": "Tidak tersedia di komputer ini, jadi game dijalankan seperti biasa",
       "offline": "Tanpa jaringan",
-      "offlineHint": "Untuk bermain sendiri: game tidak terhubung ke internet, jadi Server dan Rupa teman tidak tersedia",
       "offlineNeedsSandbox": "Hanya berfungsi dalam Sandbox",
-      "offlineNone": "Tidak tersedia di komputer ini"
+      "offlineNone": "Tidak tersedia di komputer ini",
+      "skinsHint": "Temanmu bisa melihat Skin dan Jubahmu",
+      "offlineHint": "Untuk main sendiri: game tetap offline, jadi Server tidak bisa diakses dan Skin temanmu tidak terlihat"
     },
     "refreshing": {
       "busy": "Memperbarui…",
@@ -8132,23 +8192,19 @@
       "orSignIn": "atau masuk",
       "microsoftText": "Sudah beli game: game lengkap dan akses ke semua Server",
       "microsoftButton": "Masuk dengan Microsoft",
-      "launcherText": "Rupa HD, teman, obrolan, dan Dunia bersama teman tanpa mengatur port",
       "msWaitShort": "Selesaikan proses masuk di browser.",
       "nickNote": "Dengan Nama Pemain saja tanpa Akun, game berjalan dalam mode demo atau offline. Kamu bisa menambahkan Akun kapan saja.",
       "perkServers": "Semua Server",
       "doneTitle": "Kamu sudah masuk, {name}",
-      "msDoneLead": "Nama Pemain dan Rupamu diambil dari profil Minecraft. Ubah di minecraft.net, lalu Launcher akan memperbaruinya secara otomatis.",
       "msKind": "Akun Microsoft",
       "owned": "Java Edition sudah dibeli",
       "fullGame": "Game lengkap",
       "addLauncherTitle": "Akun Launcher (opsional)",
-      "addLauncherText": "Teman, obrolan, Dunia bersama teman tanpa mengatur port, dan Rupa HD dengan Nama Pemain ini. Kamu juga bisa menambahkannya nanti di Akun.",
       "add": "Tambah",
       "noGameTitle": "Sudah masuk, belum punya game",
       "noGameText": "Beli game dengan email lain? Masuk dengan Akun itu. Atau mainkan demo dengan Nama Pemainmu sendiri.",
       "noGameOther": "Masuk dengan Akun lain",
       "noGameName": "Main dengan Nama Pemain",
-      "laDoneLead": "Ini Nama Pemain dari Akun Launcher-mu. Rupa HD dan temanmu sudah terhubung dengannya.",
       "playMode": "Cara menjalankan game",
       "addMicrosoftTitle": "Sudah beli Minecraft?",
       "addMicrosoftText": "Masuk juga dengan Microsoft untuk mendapatkan game lengkap dan akses ke semua Server. Daftar temanmu tetap ada.",
@@ -8185,8 +8241,6 @@
         "installTodo": "Rilisan terbaru dalam satu klik",
         "modTitle": "Mod pertama",
         "modText": "Sodium bikin FPS jauh lebih tinggi",
-        "skinTitle": "Rupamu",
-        "skinText": "Coba Rupa siap pakai atau buatanmu",
         "worldTitle": "Dunia bersama teman",
         "worldText": "Bagikan Duniamu lewat kode, tanpa IP",
         "themeTitle": "Warna Launcher",
@@ -8196,7 +8250,9 @@
         "openWorlds": "Buka Dunia",
         "chooseTheme": "Pilih tema",
         "openAccounts": "Buka Akun",
-        "openInstallations": "Buka Instalasi"
+        "openInstallations": "Buka Instalasi",
+        "skinTitle": "Skin kamu",
+        "skinText": "Coba Skin yang tersedia atau milikmu sendiri"
       },
       "hints": {
         "gotIt": "Mengerti",
@@ -8205,16 +8261,20 @@
         "modsStep1": "Pilih Instalasi",
         "modsStep2": "Cari Mod atau Modpack",
         "modsStep3": "Tekan Pasang",
-        "skinsTitle": "Semua pengguna Mod Launcher bisa melihat Rupamu",
-        "skinsText": "Rupa HD hingga 512 px dan Rupa animasi bisa dipakai di versi mana pun. Koleksimu tersimpan di lemari pakaian.",
-        "skinsStep1": "Coba Rupa siap pakai atau buatanmu",
         "skinsStep2": "Tekan Pakai",
-        "skinsStep3": "Jalankan game"
+        "skinsStep3": "Jalankan game",
+        "skinsTitle": "Skin kamu terlihat oleh semua pengguna Mod Launcher",
+        "skinsText": "Skin HD hingga 512 px dan Skin animasi bisa dipakai di semua versi. Koleksimu tersimpan di lemari Skin.",
+        "skinsStep1": "Coba Skin yang tersedia atau milikmu sendiri"
       },
       "legal": "Dengan menggunakan Launcher, kamu menyetujui:",
       "terms": "Ketentuan Penggunaan",
       "privacy": "Kebijakan Privasi",
-      "packsLoading": "Memuat katalog…"
+      "packsLoading": "Memuat katalog…",
+      "launcherText": "Skin HD, teman, obrolan, dan Dunia bersama teman tanpa atur port",
+      "msDoneLead": "Nama Pemain dan Skin kamu diambil dari profil Minecraft. Ubah di minecraft.net, lalu Launcher akan memperbaruinya otomatis.",
+      "addLauncherText": "Teman, obrolan, Dunia bersama teman tanpa atur port, dan Skin HD dengan Nama Pemain ini. Kamu juga bisa menambahkannya nanti di Akun.",
+      "laDoneLead": "Ini Nama Pemain untuk Akun Launcher kamu. Skin HD dan daftar temanmu sudah terhubung dengannya."
     },
     "moveToApplications": {
       "title": "Pindahkan Launcher ke Aplikasi?",
@@ -8615,7 +8675,6 @@
       "share": "Bagikan",
       "shareZip": "Bagikan ZIP",
       "shareSkin": "Bagikan",
-      "shareSkinHint": "Kirim file Rupa ke aplikasi lain",
       "toGallery": "Simpan ke Galeri",
       "inGallery": "Di Galeri",
       "opened": {
@@ -8626,15 +8685,14 @@
           "world": "Dunia",
           "mod": "Mod",
           "resourcePack": "Paket Sumber",
-          "skin": "Rupa",
-          "shaderPack": "Shader"
+          "shaderPack": "Shader",
+          "skin": "Skin"
         },
         "installPack": "Buka Modpack di katalog",
         "packNotInCatalog": "Modpack ini tidak ada di katalog. Launcher hanya bisa memasang Modpack dari katalog.",
         "addWorld": "Tambah Dunia",
         "addMod": "Tambah Mod",
         "addResourcePack": "Tambah Paket Sumber",
-        "makeSkin": "Jadikan Rupa",
         "where": "Tambahkan ke Instalasi mana?",
         "notFromCatalog": "Bukan dari katalog",
         "noInstallations": "Buat Instalasi dulu.",
@@ -8645,7 +8703,8 @@
         "noSpace": "Ruang di ponsel tidak cukup untuk file ini.",
         "tooLarge": "File terlalu besar untuk Launcher.",
         "unreadable": "Tidak bisa membaca file.",
-        "addShaderPack": "Tambah Shader"
+        "addShaderPack": "Tambah Shader",
+        "makeSkin": "Pakai sebagai Skin"
       },
       "folderFallback": {
         "titles": {
@@ -8677,7 +8736,8 @@
         "copyPath": "Salin lokasi",
         "copied": "Disalin",
         "close": "Tutup"
-      }
+      },
+      "shareSkinHint": "Kirim file Skin ke aplikasi lain"
     },
     "parental": {
       "section": "Untuk orang tua",
@@ -9213,20 +9273,19 @@
       "dismiss": "Jangan tampilkan lagi"
     },
     "rosetta": {
-      "title": "Instal Rosetta 2 untuk main versi ini",
-      "lead": "Versi lama Minecraft di Mac menggunakan pustaka Intel. Cukup instal Rosetta 2 dari Apple sekali agar versi-versi itu bisa berjalan di Apple silicon.",
-      "leadVersion": "Minecraft {version} di Mac menggunakan pustaka Intel. Cukup instal Rosetta 2 dari Apple sekali agar versi ini bisa berjalan di Apple silicon.",
-      "stepOpen": "Buka Terminal di Mac kamu.",
-      "stepRun": "Tempel dan jalankan perintah ini, lalu setujui permintaan penginstalan dari Apple:",
-      "stepRetry": "Kembali ke sini dan tekan Coba lagi. Rosetta 2 cukup diinstal sekali saja.",
-      "commandLabel": "Perintah Terminal untuk menginstal Rosetta 2",
-      "copy": "Salin",
-      "copied": "Disalin",
-      "copyFailed": "Gagal menyalin perintah — pilih teksnya dan salin secara manual.",
-      "openTerminal": "Buka Terminal",
+      "title": "Versi ini perlu Rosetta 2",
+      "lead": "Versi lama Minecraft dibuat untuk Mac berbasis Intel. Rosetta 2 dari Apple memungkinkan versi-versi itu berjalan di Mac ini. Kamu cukup menginstalnya sekali.",
+      "leadVersion": "Minecraft {version} dibuat untuk Mac berbasis Intel. Rosetta 2 dari Apple memungkinkan versi ini berjalan di Mac ini. Kamu cukup menginstalnya sekali.",
       "tryAgain": "Coba lagi",
-      "close": "Tutup",
-      "howToInstall": "Cara menginstal Rosetta 2"
+      "howToInstall": "Instal Rosetta 2",
+      "password": "Mac akan meminta kata sandinya. Kalau kamu tidak tahu, minta orang dewasa untuk memasukkannya.",
+      "install": "Instal",
+      "notNow": "Nanti saja",
+      "installing": "Menginstal Rosetta 2… Setelah itu, pemasangan {name} akan berlanjut otomatis.",
+      "installingAlone": "Menginstal Rosetta 2…",
+      "cancelled": "Rosetta 2 tidak terinstal karena jendela kata sandi ditutup.",
+      "failed": "Rosetta 2 gagal diinstal. Periksa koneksi internet dan coba lagi.",
+      "help": "Rosetta 2 adalah alat gratis dari Apple agar aplikasi yang dibuat untuk Mac berbasis Intel bisa berjalan di Mac dengan chip Apple. Dengan menekan Instal, kamu menyetujui lisensi Apple untuk Rosetta 2. Kamu juga bisa menginstalnya sendiri: buka Terminal dan jalankan {command}."
     }
   },
   "errors": {
@@ -9946,7 +10005,6 @@
     "This file doesn’t look like a game log.": "File ini sepertinya bukan log game.",
     "This file isn’t in the installation anymore.": "File ini sudah tidak ada di Instalasi.",
     "This file isn’t a jar mod. Choose a .zip or .jar archive with the mod’s classes.": "File ini bukan Mod jar: pilih arsip .zip atau .jar yang berisi kelas Mod.",
-    "This file isn’t a skin.": "File ini bukan Rupa.",
     "This file isn’t in the installation’s content folders.": "File ini tidak ada di folder konten Instalasi.",
     "This file isn’t in the installation.": "File ini tidak ada di Instalasi.",
     "This file isn’t in the preview.": "File ini tidak ada di pratinjau.",
@@ -10254,8 +10312,6 @@
     "This file isn’t a Minecraft mod (.jar).": "File ini bukan Mod Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Seret satu folder, zip, atau .mrpack saja.",
     "Too many files selected.": "Terlalu banyak file yang dipilih.",
-    "Opening Terminal": "Membuka Terminal",
-    "Opening Terminal is only available on macOS.": "Terminal hanya bisa dibuka di macOS.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Versi Minecraft ini memerlukan Rosetta 2 di Apple silicon. Buka Terminal dan jalankan: softwareupdate --install-rosetta, lalu coba lagi.",
     "Choose a name for the installation.": "Masukkan nama Instalasi.",
     "Choose an installation to update.": "Pilih Instalasi yang ingin diperbarui.",
@@ -10270,6 +10326,12 @@
     "This content cannot be added.": "Konten ini tidak bisa ditambahkan.",
     "This installation no longer exists.": "Instalasi ini sudah tidak ada.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Terlalu banyak antrean di Unduhan. Tunggu sampai sebagian selesai.",
-    "Wait until the builds in Downloads are imported.": "Tunggu hingga Modpack dari Unduhan selesai diimpor."
+    "Wait until the builds in Downloads are imported.": "Tunggu hingga Modpack dari Unduhan selesai diimpor.",
+    "This file isn’t a skin.": "File ini bukan Skin.",
+    "Installing Rosetta 2": "Menginstal Rosetta 2",
+    "Rosetta 2 could not be installed.": "Rosetta 2 tidak bisa diinstal.",
+    "The Rosetta 2 install stopped.": "Pemasangan Rosetta 2 terhenti.",
+    "The Rosetta 2 install was cancelled.": "Pemasangan Rosetta 2 dibatalkan.",
+    "The game for this installation is running. Close it, then try again.": "Game dari Instalasi ini sedang berjalan. Tutup game, lalu coba lagi."
   }
 }

@@ -247,7 +247,6 @@
         "open": "Åbn",
         "recheck": "Tjek igen",
         "recheckAt": "Tjek igen efter {time}",
-        "linkChannel": "Tilknyt kanal",
         "views": "{count, plural, one {# visning} other {# visninger}}",
         "earned": "tjent {amount}",
         "window": "Tælleperiode",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Mine kanaler",
-        "none": "Ingen kanaler endnu. Tilknyt de kanaler, hvor du lægger dine videoer op. Kun videoer fra disse kanaler tæller med.",
         "noneQuiet": "Ingen kanaler endnu. Din kanal vises automatisk her, når vi finder dit link i titlen eller beskrivelsen på den første video, du tilføjer.",
-        "quiet": "Nye kanaler tilføjes automatisk, når vi finder dit link i en video. Du kan have op til 10 kanaler.",
-        "link": "Tilknyt {platform}",
-        "soon": "{platform}: tilknytning er ikke mulig endnu",
-        "opened": "Log ind på {platform} i det browservindue, der blev åbnet. Kom så tilbage, og tryk på Opdater.",
-        "refresh": "Opdater",
-        "notReady": "Det er endnu ikke muligt at tilknytte kanaler fra {platform}."
+        "quiet": "Nye kanaler tilføjes automatisk, når vi finder dit link i en video. Du kan have op til 10 kanaler."
       },
       "next": {
-        "linkChannel": "Næste trin: Tilknyt den kanal, hvor du lægger dine videoer op.",
         "addVideo": "Næste trin: Udgiv en video med dit link i beskrivelsen, og tilføj den nedenfor.",
         "fix": "{count, plural, one {# video skal rettes} other {# videoer skal rettes}}. Se “Mine videoer”."
       },
       "kinds": {
         "vkpost": "VK-opslag",
         "twitchclip": "Twitch-klip"
+      },
+      "updateFirst": {
+        "title": "Opdater launcheren for at bruge Tjen",
+        "lead": "Tjen er blevet ændret, siden denne version udkom, så priserne og reglerne her kan være forældede. Din saldo og dine videoer er stadig gemt.",
+        "versions": "Du har {mine}. Tjen kræver {needed} eller nyere.",
+        "update": "Opdater",
+        "later": "Senere"
       }
     },
     "palette": {
@@ -718,7 +717,8 @@
       "errorTitle": "Kunne ikke få kontakt til launcherens kerne",
       "retry": "Prøv igen",
       "unavailableTitle": "Launcherens data er ikke tilgængelige",
-      "noResponse": "Launcherens kerne svarede ikke."
+      "noResponse": "Launcherens kerne svarede ikke.",
+      "refused": "Det lykkedes ikke på grund af en fejl i selve launcheren. Genstart launcheren, og prøv igen, eller opdater den."
     },
     "accountView": {
       "signInAgain": "Log på igen",
@@ -2581,7 +2581,6 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Auto vælger MobileGlues til 1.17+ og GL4ES til 1.16 og ældre modpakker. Skift kun dette, hvis spillet eller et mod viser grafikfejl.",
-      "phoneRendererWarnGl4es": "GL4ES understøtter kun OpenGL 2.1 — Minecraft 1.17+ kræver normalt MobileGlues (eller Auto).",
       "phoneRendererWarnMobileglues": "MobileGlues understøtter ikke de faste grafikfunktioner i OpenGL 2.1 — i Minecraft 1.16 og ældre kan skærmen derfor være tom. Brug GL4ES (eller Auto)."
     },
     "memory": {
@@ -2860,23 +2859,24 @@
         }
       },
       "helper": {
-        "title": "Hjælper",
-        "offer": "Ved du ikke, hvad der gik galt? AI-hjælperen læser fejllinjerne og foreslår, hvad du kan gøre.",
-        "ask": "Spørg hjælperen",
+        "title": "Fenek",
+        "offer": "Ved du ikke, hvad der gik galt? Fenek læser fejllinjerne og foreslår, hvad du kan gøre.",
+        "ask": "Spørg Fenek",
         "privacy": "Kun fejllinjerne fra loggen og listen over mods bliver sendt, uden dit spillernavn eller filstier.",
-        "reading": "Hjælperen læser fejlen…",
+        "reading": "Fenek læser fejlen…",
         "wait": "Som regel under 20 sekunder.",
-        "answer": "Hjælperens svar",
-        "ai": "Svaret er skrevet af AI ud fra fejllinjerne og kan være forkert.",
+        "answer": "Fenek",
+        "ai": "Fenek er en AI og kan tage fejl.",
         "helped": "Hjalp det?",
         "yes": "Ja",
         "no": "Nej",
         "thanks": "Tak, det er noteret.",
-        "report": "Hjælperen kunne ikke finde ud af, hvorfor spillet gik ned. Send en rapport, så undersøger vi det selv.",
-        "limit": "Du har brugt alle dine spørgsmål til hjælperen i dag. Log ind på en launcherkonto for at stille 2 mere.",
-        "limitSigned": "Du har brugt alle dine spørgsmål til hjælperen i dag. Send en rapport, så undersøger vi det selv.",
+        "report": "Fenek kunne ikke finde ud af, hvorfor spillet gik ned. Send en rapport, så undersøger vi det selv.",
+        "limit": "Du har brugt alle dine spørgsmål om spilnedbrud i dag. Log ind på en launcherkonto for at stille 2 mere.",
+        "limitSigned": "Du har brugt alle dine spørgsmål om spilnedbrud i dag. Send en rapport, så undersøger vi det selv.",
         "signIn": "Log ind",
-        "busy": "Hjælperen er overbelastet lige nu. Prøv igen senere, eller send en rapport."
+        "busy": "Fenek er overbelastet lige nu. Prøv igen senere, eller send en rapport.",
+        "more": "Spørg mere i chatten"
       },
       "search": {
         "title": "Find synderen",
@@ -7514,6 +7514,66 @@
         "shareServer": "Vis mine venner, hvilken server jeg spiller på",
         "shareServerHint": "Dine venner kan tilslutte sig den offentlige server, du spiller på, med ét klik.",
         "joinServer": "Tilslut {server}"
+      },
+      "addOrGroup": "Tilføj en ven eller opret en gruppe",
+      "fenek": {
+        "name": "Fenek",
+        "role": "Launcherens AI-hjælper",
+        "preview": "Jeg kan hjælpe med mods, nedbrud og spil med venner",
+        "tip": "Fenek er en AI-hjælper og kan tage fejl. Send ikke adgangskoder, mailadresser eller telefonnumre til den.",
+        "tipOk": "Forstået",
+        "greeting": "Hej! Jeg er Fenek. Spørg mig om installationer, mods, spil med venner eller nedbrud, så finder jeg svaret i vores hjælpesider.",
+        "write": "Spørg Fenek",
+        "send": "Send",
+        "typing": "Fenek skriver…",
+        "you": "De, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Hjælp: {title}",
+        "actions": {
+          "open_mods": "Åbn Mods",
+          "open_installations": "Åbn Installationer",
+          "open_friends": "Åbn Venner",
+          "open_settings": "Åbn Indstillinger",
+          "open_accounts": "Åbn Konti",
+          "ask_team": "Spørg teamet"
+        },
+        "kinds": {
+          "fallback": "Det kunne jeg ikke svare på. Prøv at spørge på en anden måde.",
+          "safety": "Det er bedst at tale med en voksen, De stoler på, om det. Hvis De har det dårligt eller er bange, så fortæl det til Deres forældre eller en anden voksen, De kender.",
+          "off": "Fenek holder pause lige nu. Kig forbi lidt senere."
+        },
+        "problems": {
+          "signed_out": "Log ind på Deres Launcher-konto for at spørge Fenek.",
+          "network": "Kan ikke få forbindelse til serveren. Tjek Deres internetforbindelse.",
+          "away": "Fenek er her ikke lige nu. Kig forbi lidt senere.",
+          "waiting": "Fenek er stadig ved at besvare Deres sidste spørgsmål.",
+          "limit": "De har brugt dagens spørgsmål. Kom tilbage i morgen.",
+          "busy": "Mange spillere spørger Fenek lige nu. Prøv igen om et minut.",
+          "slow": "Fenek nåede ikke at svare i tide. Spørg igen.",
+          "muted": "De kan ikke skrive i chats lige nu.",
+          "banned": "Deres konto har ikke adgang til chats.",
+          "email_not_confirmed": "Bekræft Deres mailadresse for at spørge Fenek.",
+          "invalid": "Spørgsmålet kan ikke sendes. Skriv det kortere.",
+          "server": "Noget gik galt. Prøv igen."
+        },
+        "secret": "Det ligner en kode eller en adgangskode. Fenek har ikke brug for den, så beskeden blev ikke sendt.",
+        "menu": "Handlinger i Fenek-chatten",
+        "report": "Anmeld sidste svar",
+        "reportHint": "Teamet gennemgår svaret og Deres spørgsmål",
+        "reported": "Tak! Teamet vil gennemgå svaret.",
+        "clear": "Ryd samtalen",
+        "clearAsk": "Vil De rydde samtalen med Fenek? Den gemmes kun på denne enhed.",
+        "clearYes": "Ryd",
+        "cancel": "Annuller",
+        "crashAsk": "Spørg Fenek",
+        "crashQuestion": "Mit spil stoppede: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Det ser ud til at skyldes disse mods: {mods}.",
+        "crashWhat": "Hvad skal jeg gøre?",
+        "suggest": "Foreslå til hjælpesiderne",
+        "suggestHint": "Kun dette spørgsmål sendes til teamet, uden dit navn eller resten af samtalen. Teamet bruger den slags spørgsmål til at tilføje svar på hjælpesiderne.",
+        "suggested": "Tak! Teamet ser på, hvad der kan tilføjes på hjælpesiderne.",
+        "suggestedMark": "Sendt til teamet"
       }
     },
     "voice": {
@@ -9213,20 +9273,19 @@
       "dismiss": "Vis ikke igen"
     },
     "rosetta": {
-      "title": "Installer Rosetta 2 for at spille",
-      "lead": "Ældre versioner af Minecraft bruger biblioteker til Intel på Mac. Installer Apples Rosetta 2 én gang, så de kan køre på en Mac med Apple-chip.",
-      "leadVersion": "Minecraft {version} bruger biblioteker til Intel på Mac. Installer Apples Rosetta 2 én gang, så versionen kan køre på en Mac med Apple-chip.",
-      "stepOpen": "Åbn Terminal på din Mac.",
-      "stepRun": "Indsæt og kør denne kommando, og bekræft derefter installationen:",
-      "stepRetry": "Vend tilbage hertil, og tryk på »Prøv igen«. Rosetta 2 skal kun installeres én gang.",
-      "commandLabel": "Terminalkommando til at installere Rosetta 2",
-      "copy": "Kopiér",
-      "copied": "Kopieret",
-      "copyFailed": "Kunne ikke kopiere kommandoen – markér og kopiér den manuelt.",
-      "openTerminal": "Åbn Terminal",
+      "title": "Denne version kræver Rosetta 2",
+      "lead": "Ældre versioner af Minecraft er lavet til Mac med Intel-processor. Apples Rosetta 2 lader dem køre på denne Mac og skal kun installeres én gang.",
+      "leadVersion": "Minecraft {version} er lavet til Mac med Intel-processor. Apples Rosetta 2 lader versionen køre på denne Mac og skal kun installeres én gang.",
       "tryAgain": "Prøv igen",
-      "close": "Luk",
-      "howToInstall": "Sådan installerer du Rosetta 2"
+      "howToInstall": "Installer Rosetta 2",
+      "password": "Din Mac beder om sin adgangskode. Hvis du ikke kender den, så bed en voksen om at indtaste den.",
+      "install": "Installer",
+      "notNow": "Ikke nu",
+      "installing": "Installerer Rosetta 2… Installationen af {name} fortsætter automatisk bagefter.",
+      "installingAlone": "Installerer Rosetta 2…",
+      "cancelled": "Rosetta 2 blev ikke installeret, fordi vinduet til adgangskoden blev lukket.",
+      "failed": "Rosetta 2 kunne ikke installeres. Tjek internetforbindelsen, og prøv igen.",
+      "help": "Rosetta 2 er et gratis program fra Apple, som lader apps lavet til Mac med Intel-processor køre på Mac med Apple-chip. Når du trykker på Installer, accepterer du Apples licens til Rosetta 2. Du kan også installere det selv: Åbn Terminal, og kør {command}."
     }
   },
   "errors": {
@@ -10254,8 +10313,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Denne fil er ikke en Minecraft-mod (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Træk kun én mappe, zip-fil eller .mrpack-fil ind.",
     "Too many files selected.": "Der er valgt for mange filer.",
-    "Opening Terminal": "Åbner Terminal",
-    "Opening Terminal is only available on macOS.": "Du kan kun åbne Terminal på macOS.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Denne version af Minecraft kræver Rosetta 2 på en Mac med Apple-chip. Åbn Terminal, kør kommandoen softwareupdate --install-rosetta, og prøv igen.",
     "Choose a name for the installation.": "Giv installationen et navn.",
     "Choose an installation to update.": "Vælg en installation, der skal opdateres.",
@@ -10270,6 +10327,11 @@
     "This content cannot be added.": "Dette indhold kan ikke tilføjes.",
     "This installation no longer exists.": "Denne installation findes ikke længere.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Der er for meget i kø under Downloads. Vent, til noget af det er færdigt.",
-    "Wait until the builds in Downloads are imported.": "Vent, til modpakkerne i Downloads er importeret."
+    "Wait until the builds in Downloads are imported.": "Vent, til modpakkerne i Downloads er importeret.",
+    "Installing Rosetta 2": "Installerer Rosetta 2",
+    "Rosetta 2 could not be installed.": "Rosetta 2 kunne ikke installeres.",
+    "The Rosetta 2 install stopped.": "Installationen af Rosetta 2 blev afbrudt.",
+    "The Rosetta 2 install was cancelled.": "Installationen af Rosetta 2 blev annulleret.",
+    "The game for this installation is running. Close it, then try again.": "Spillet i denne installation kører. Luk det, og prøv igen."
   }
 }

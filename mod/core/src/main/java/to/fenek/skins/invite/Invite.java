@@ -62,6 +62,13 @@ public final class Invite {
      */
     static final Map<Channel, String> GUESTS = new ConcurrentHashMap<>();
     /**
+     * Guests whose connection closed, with when: the game may still run what they sent last
+     * on its own thread, a tick or more later, so they stay without rights a while yet.
+     */
+    static final Map<String, Long> LEFT = new ConcurrentHashMap<>();
+    /** How long a guest who left stays without rights. */
+    static final long LEFT_MS = 30_000L;
+    /**
      * Ports the game listens on that no gate could be put on: every connection to one is
      * closed, until the world is left and the game shuts its listener.
      */
@@ -123,7 +130,27 @@ public final class Invite {
 
     /** No rights at all for a guest who came through the door: the release's lowest permission level. */
     public static boolean guest(String nick) {
-        return nick != null && !GUESTS.isEmpty() && GUESTS.containsValue(nick);
+        if (nick == null) {
+            return false;
+        }
+        if (!GUESTS.isEmpty() && GUESTS.containsValue(nick)) {
+            return true;
+        }
+        Long left = LEFT.isEmpty() ? null : LEFT.get(nick);
+        return left != null && System.currentTimeMillis() - left < LEFT_MS;
+    }
+
+    /** A guest's connection closed: see {@link #LEFT}. */
+    static void left(Channel channel) {
+        String nick = GUESTS.get(channel);
+        if (nick == null) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        LEFT.values().removeIf(at -> now - at >= LEFT_MS);
+        // Marked as left before it stops being a guest: never a moment with neither.
+        LEFT.put(nick, now);
+        GUESTS.remove(channel);
     }
 
     /** An agent or a coremod rewrote this hook into the game ({@link #AUTH} and the others). */

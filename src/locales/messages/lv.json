@@ -247,7 +247,6 @@
         "open": "Atvērt",
         "recheck": "Pārbaudīt vēlreiz",
         "recheckAt": "Pārbaudīt vēlreiz pēc {time}",
-        "linkChannel": "Piesaistīt kanālu",
         "views": "{count, plural, zero {# skatījumu} one {# skatījums} other {# skatījumi}}",
         "earned": "nopelnīts {amount}",
         "window": "Uzskaites periods",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Mani kanāli",
-        "none": "Vēl nav kanālu. Piesaisti kanālus, kuros publicē savus video. Tiek ieskaitīti tikai šo kanālu video.",
         "noneQuiet": "Vēl nav kanālu. Tavs kanāls šeit parādīsies automātiski, kad atradīsim tavu saiti pirmā pievienotā video nosaukumā vai aprakstā.",
-        "quiet": "Jauni kanāli tiek pievienoti automātiski, kad video atrodam tavu saiti. Kopā var pievienot līdz 10 kanāliem.",
-        "link": "Piesaistīt {platform}",
-        "soon": "{platform}: piesaiste vēl nav pieejama",
-        "opened": "Atvērtajā pārlūka logā pieraksties {platform}, tad atgriezies šeit un nospied «Atsvaidzināt».",
-        "refresh": "Atsvaidzināt",
-        "notReady": "{platform} kanālu piesaiste vēl nav pieejama."
+        "quiet": "Jauni kanāli tiek pievienoti automātiski, kad video atrodam tavu saiti. Kopā var pievienot līdz 10 kanāliem."
       },
       "next": {
-        "linkChannel": "Nākamais solis: piesaisti kanālu, kurā publicē savus video.",
         "addVideo": "Nākamais solis: publicē video ar savu saiti aprakstā un pievieno to zemāk.",
         "fix": "Jālabo {count, plural, zero {# video} one {# video} other {# video}}. Skati sadaļu “Mani video”."
       },
       "kinds": {
         "vkpost": "VK ieraksti",
         "twitchclip": "Twitch klipi"
+      },
+      "updateFirst": {
+        "title": "Atjauniniet palaidēju, lai pelnītu",
+        "lead": "Kopš šīs versijas iznākšanas sadaļa „Nopelnīt” ir mainījusies, tāpēc šeit norādītās cenas vai noteikumi var būt novecojuši. Jūsu atlikums un video ir drošībā.",
+        "versions": "Jums ir {mine}, bet nepieciešama {needed} vai jaunāka versija.",
+        "update": "Atjaunināt",
+        "later": "Vēlāk"
       }
     },
     "palette": {
@@ -718,7 +717,8 @@
       "errorTitle": "Neizdevās sazināties ar palaidēja kodolu",
       "retry": "Mēģināt vēlreiz",
       "unavailableTitle": "Palaidēja dati nav pieejami",
-      "noResponse": "Palaidēja kodols neatbildēja."
+      "noResponse": "Palaidēja kodols neatbildēja.",
+      "refused": "Neizdevās palaidēja kļūdas dēļ. Restartējiet palaidēju un mēģiniet vēlreiz vai atjauniniet to."
     },
     "accountView": {
       "signInAgain": "Pierakstīties vēlreiz",
@@ -2418,7 +2418,6 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Automātiski tiek izvēlēts MobileGlues versijai 1.17 un jaunākām, bet GL4ES — modu pakām ar versiju 1.16 un vecākām. Mainiet šo iestatījumu tikai tad, ja spēlē vai modā ir attēlošanas kļūdas.",
-      "phoneRendererWarnGl4es": "GL4ES nodrošina tikai OpenGL 2.1 — Minecraft versijai 1.17 un jaunākām parasti vajadzīgs MobileGlues (vai iestatījums “Automātiski”).",
       "phoneRendererWarnMobileglues": "MobileGlues neatbalsta OpenGL 2.1 fiksētās funkcijas — Minecraft versijā 1.16 un vecākās ekrāns var būt tukšs. Izmantojiet GL4ES (vai iestatījumu “Automātiski”)."
     },
     "memory": {
@@ -2697,23 +2696,24 @@
         }
       },
       "helper": {
-        "title": "Palīgs",
-        "offer": "Nav skaidrs, kas nogāja greizi? MI palīgs izlasīs kļūdas rindas un ieteiks, ko darīt.",
-        "ask": "Jautāt palīgam",
+        "title": "Fenek",
+        "offer": "Nav skaidrs, kas nogāja greizi? Fenek izlasīs kļūdas rindas un ieteiks, ko darīt.",
+        "ask": "Jautāt Fenek",
         "privacy": "Tiks nosūtītas tikai kļūdas rindas no žurnāla un modu saraksts, bez tava segvārda un failu ceļiem.",
-        "reading": "Palīgs lasa kļūdu…",
+        "reading": "Fenek lasa kļūdu…",
         "wait": "Parasti līdz 20 sekundēm.",
-        "answer": "Palīga atbilde",
-        "ai": "Šo atbildi sagatavoja MI, balstoties uz kļūdas rindām. Tā var būt kļūdaina.",
+        "answer": "Fenek",
+        "ai": "Fenek ir MI un var kļūdīties.",
         "helped": "Vai palīdzēja?",
         "yes": "Jā",
         "no": "Nē",
         "thanks": "Paldies, ņemsim vērā.",
-        "report": "Palīgs nespēja noskaidrot avārijas iemeslu. Nosūti ziņojumu, un mēs paši to izpētīsim.",
-        "limit": "Šodien esi izmantojis visus jautājumus palīgam. Pieraksties palaidēja kontā, lai uzdotu vēl 2.",
-        "limitSigned": "Šodien esi izmantojis visus jautājumus palīgam. Nosūti ziņojumu, un mēs paši to izpētīsim.",
+        "report": "Fenek nespēja noskaidrot avārijas iemeslu. Nosūtiet ziņojumu, un mēs paši to izpētīsim.",
+        "limit": "Šodienas jautājumi par avārijām ir izlietoti. Pierakstieties palaidēja kontā, lai uzdotu vēl 2.",
+        "limitSigned": "Šodienas jautājumi par avārijām ir izlietoti. Nosūtiet ziņojumu, un mēs paši to izpētīsim.",
         "signIn": "Pierakstīties",
-        "busy": "Palīgs pašlaik ir pārslogots. Mēģini vēlāk vai nosūti ziņojumu."
+        "busy": "Fenek pašlaik ir pārslogots. Mēģiniet vēlāk vai nosūtiet ziņojumu.",
+        "more": "Jautāt vēl čatā"
       },
       "search": {
         "title": "Atrast vaininieku",
@@ -7339,6 +7339,66 @@
         "shareServer": "Rādīt draugiem serveri, kurā spēlēju",
         "shareServerHint": "Draugi varēs pievienoties publiskajam serverim ar vienu klikšķi.",
         "joinServer": "Pievienoties {server}"
+      },
+      "addOrGroup": "Pievienot draugu vai izveidot grupu",
+      "fenek": {
+        "name": "Fenek",
+        "role": "Palaidēja MI palīgs",
+        "preview": "Palīdzēšu ar modiem, spēles avārijām un spēlēšanu ar draugiem",
+        "tip": "Fenek ir MI palīgs un var kļūdīties. Nesūtiet tam paroles, e-pasta adreses vai tālruņa numurus.",
+        "tipOk": "Skaidrs",
+        "greeting": "Sveiki! Es esmu Fenek. Jautājiet par instalācijām, modiem, spēlēšanu ar draugiem vai spēles avārijām — atbildi meklēšu mūsu palīdzības lapās.",
+        "write": "Jautājiet Fenek",
+        "send": "Sūtīt",
+        "typing": "Fenek raksta…",
+        "you": "Jūs, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Palīdzība: {title}",
+        "actions": {
+          "open_mods": "Atvērt modus",
+          "open_installations": "Atvērt instalācijas",
+          "open_friends": "Atvērt draugus",
+          "open_settings": "Atvērt iestatījumus",
+          "open_accounts": "Atvērt kontus",
+          "ask_team": "Jautāt komandai"
+        },
+        "kinds": {
+          "fallback": "Neizdevās atbildēt. Pamēģiniet pajautāt citādi.",
+          "safety": "Par to labāk parunāt ar pieaugušo, kuram uzticaties. Ja jūtaties slikti vai ir bail, pastāstiet vecākiem vai citam pazīstamam pieaugušajam.",
+          "off": "Fenek pašlaik atpūšas. Ienāciet mazliet vēlāk."
+        },
+        "problems": {
+          "signed_out": "Lai pajautātu Fenek, pierakstieties savā palaidēja kontā.",
+          "network": "Neizdodas sazināties ar serveri. Pārbaudiet interneta savienojumu.",
+          "away": "Fenek pašlaik nav pieejams. Ienāciet mazliet vēlāk.",
+          "waiting": "Fenek vēl atbild uz iepriekšējo jautājumu.",
+          "limit": "Šodienas jautājumu limits ir sasniegts. Nāciet atkal rīt.",
+          "busy": "Pašlaik Fenek iztaujā ļoti daudzi spēlētāji. Mēģiniet vēlreiz pēc minūtes.",
+          "slow": "Fenek nepaspēja atbildēt. Pajautājiet vēlreiz.",
+          "muted": "Pašlaik jūs nevarat rakstīt tērzētavās.",
+          "banned": "Jūsu kontam ir liegta piekļuve tērzētavām.",
+          "email_not_confirmed": "Lai pajautātu Fenek, apstipriniet savu e-pasta adresi.",
+          "invalid": "Šo jautājumu nevar nosūtīt. Uzrakstiet īsāk.",
+          "server": "Kaut kas nogāja greizi. Mēģiniet vēlreiz."
+        },
+        "secret": "Izskatās pēc koda vai paroles. Fenek tas nav vajadzīgs, tāpēc ziņojums netika nosūtīts.",
+        "menu": "Fenek tērzēšanas darbības",
+        "report": "Sūdzēties par pēdējo atbildi",
+        "reportHint": "Komanda pārbaudīs atbildi un jūsu jautājumu",
+        "reported": "Paldies! Komanda pārbaudīs šo atbildi.",
+        "clear": "Notīrīt saraksti",
+        "clearAsk": "Notīrīt saraksti ar Fenek? Tā glabājas tikai šajā ierīcē.",
+        "clearYes": "Notīrīt",
+        "cancel": "Atcelt",
+        "crashAsk": "Jautāt Fenek",
+        "crashQuestion": "Spēle pārstāja darboties: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Šķiet, vainīgi ir šie modi: {mods}.",
+        "crashWhat": "Ko darīt?",
+        "suggest": "Ieteikt palīdzības lapām",
+        "suggestHint": "Komanda saņems tikai šo jautājumu, bez jūsu vārda un pārējās sarakstes. Atbildes uz šādiem jautājumiem komanda pievieno palīdzības lapām.",
+        "suggested": "Paldies! Komanda apskatīs, ko pievienot palīdzības lapām.",
+        "suggestedMark": "Nosūtīts komandai"
       }
     },
     "voice": {
@@ -9213,20 +9273,19 @@
       "dismiss": "Vairs nerādīt"
     },
     "rosetta": {
-      "title": "Instalējiet Rosetta 2, lai palaistu šo versiju",
-      "lead": "Vecākās Minecraft versijas Mac datoros izmanto Intel bibliotēkas. Vienreiz instalējiet Apple Rosetta 2, lai šīs versijas varētu palaist datoros ar Apple procesoru.",
-      "leadVersion": "Minecraft {version} Mac datoros izmanto Intel bibliotēkas. Vienreiz instalējiet Apple Rosetta 2, lai šo versiju varētu palaist datoros ar Apple procesoru.",
-      "stepOpen": "Atveriet Mac datora lietotni Terminal.",
-      "stepRun": "Ielīmējiet un izpildiet šo komandu, pēc tam apstipriniet instalēšanu:",
-      "stepRetry": "Atgriezieties šeit un nospiediet «Mēģināt vēlreiz». Rosetta 2 jāinstalē tikai vienu reizi.",
-      "commandLabel": "Terminal komanda Rosetta 2 instalēšanai",
-      "copy": "Kopēt",
-      "copied": "Nokopēts",
-      "copyFailed": "Neizdevās nokopēt komandu — atlasiet un nokopējiet to manuāli.",
-      "openTerminal": "Atvērt Terminal",
+      "title": "Šai versijai vajag Rosetta 2",
+      "lead": "Vecākās Minecraft versijas ir veidotas Mac datoriem ar Intel procesoru. Apple Rosetta 2 ļauj tās palaist šajā Mac datorā. Tā jāinstalē tikai vienreiz.",
+      "leadVersion": "Minecraft {version} ir veidots Mac datoriem ar Intel procesoru. Apple Rosetta 2 ļauj to palaist šajā Mac datorā. Tā jāinstalē tikai vienreiz.",
       "tryAgain": "Mēģināt vēlreiz",
-      "close": "Aizvērt",
-      "howToInstall": "Kā instalēt Rosetta 2"
+      "howToInstall": "Instalēt Rosetta 2",
+      "password": "Mac dators prasīs paroli. Ja to nezināt, palūdziet pieaugušajam to ievadīt.",
+      "install": "Instalēt",
+      "notNow": "Ne tagad",
+      "installing": "Notiek Rosetta 2 instalēšana… Pēc tam {name} instalēšana turpināsies automātiski.",
+      "installingAlone": "Notiek Rosetta 2 instalēšana…",
+      "cancelled": "Rosetta 2 netika instalēta, jo paroles ievades logs tika aizvērts.",
+      "failed": "Neizdevās instalēt Rosetta 2. Pārbaudiet interneta savienojumu un mēģiniet vēlreiz.",
+      "help": "Rosetta 2 ir Apple bezmaksas programma, kas ļauj Mac datoriem ar Intel procesoru veidotās lietotnes palaist Mac datoros ar Apple procesoru. Nospiežot «Instalēt», jūs piekrītat Apple licences noteikumiem. Rosetta 2 varat instalēt arī patstāvīgi: atveriet Terminal un izpildiet komandu {command}."
     }
   },
   "errors": {
@@ -10254,8 +10313,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Šis fails nav Minecraft mods (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Ievelciet tikai vienu mapi, zip vai .mrpack failu.",
     "Too many files selected.": "Atlasīts pārāk daudz failu.",
-    "Opening Terminal": "Atver termināli",
-    "Opening Terminal is only available on macOS.": "Termināli var atvērt tikai macOS.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Lai palaistu šo Minecraft versiju datorā ar Apple Silicon procesoru, nepieciešama Rosetta 2. Atveriet termināli, izpildiet komandu softwareupdate --install-rosetta un mēģiniet vēlreiz.",
     "Choose a name for the installation.": "Ievadiet instalācijas nosaukumu.",
     "Choose an installation to update.": "Izvēlieties instalāciju, kuru atjaunināt.",
@@ -10270,6 +10327,11 @@
     "This content cannot be added.": "Šo saturu nevar pievienot.",
     "This installation no longer exists.": "Šī instalācija vairs nepastāv.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Lejupielāžu rindā ir pārāk daudz uzdevumu. Uzgaidiet, līdz daļa no tiem būs pabeigta.",
-    "Wait until the builds in Downloads are imported.": "Uzgaidiet, līdz modu pakas no sadaļas «Lejupielādes» ir importētas."
+    "Wait until the builds in Downloads are imported.": "Uzgaidiet, līdz modu pakas no sadaļas «Lejupielādes» ir importētas.",
+    "Installing Rosetta 2": "Rosetta 2 instalēšana",
+    "Rosetta 2 could not be installed.": "Neizdevās instalēt Rosetta 2.",
+    "The Rosetta 2 install stopped.": "Rosetta 2 instalēšana pārtrūka.",
+    "The Rosetta 2 install was cancelled.": "Rosetta 2 instalēšana tika atcelta.",
+    "The game for this installation is running. Close it, then try again.": "Šīs instalācijas spēle ir palaista. Aizveriet to un mēģiniet vēlreiz."
   }
 }

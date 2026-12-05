@@ -6,24 +6,24 @@
   ],
   "builds": [
     {
-      "version": "50.6",
-      "commit": "b2a1f7e5",
+      "version": "50.7",
+      "commit": "9ca785c4",
       "channel": "production",
       "core": {
-        "sha1": "79d10a1da0516e79db07c674841ef5e37a8b2af5",
-        "sha256": "eae30e2841d990c71c5154bb739ae301edf09aae93a309ddee263746ec3359b8",
-        "size": 43859327
+        "sha1": "303a2fb17db535073f017c974fa693b2ac062a74",
+        "sha256": "f99eabdee7a773340fd17098ca05e9d7c5ee71d5280e571f632604eb4670763a",
+        "size": 43859507
       },
       "assets": {
         "shader": {
-          "sha1": "6f5d3e2febe7f5106ce76e5dcb56b2360b3837ee",
-          "sha256": "6c5f0f16d3bf33ca5675f34963ebd009f5baf918a451f5cf7d2eece8bfc54c7e",
+          "sha1": "9bcddf8f2d4ea96ba353fd2a71f235432ee08c98",
+          "sha256": "3592a8ae5478176cf74e0e3d032926d8cc3f2682a5dbd5b397c7b1faa5abf7bf",
           "size": 225248
         },
         "common": {
-          "sha1": "6fea79f61b65e05b843cf6a36c37539b11f31a67",
-          "sha256": "3b394888dd948df59eedaca1114e19f3b53d9aa0e58f37c4c520ff85c327c246",
-          "size": 34473151
+          "sha1": "95a819de00ab4cf9fb9a2ac988ea7f8e0a50a7d4",
+          "sha256": "675d4c33ae80c79131b3cb3cb58b6ed3d47a9c8641505d44de37f2ec309d9d94",
+          "size": 34473142
         },
         "fonts": {
           "sha1": "ff48448bd6b1d64d02b3d58aa6409baf83625d18",
@@ -31,9 +31,9 @@
           "size": 11381490
         },
         "vanilla-theme": {
-          "sha1": "583b92e4cae90f49b93d44b22d6f339a3eb82c93",
-          "sha256": "31fdc069a69dfa9c96c5a35f6c780ec93819d0fbdcf76895c9d52f013cbcf22a",
-          "size": 164436
+          "sha1": "eae1eb5ccce48596addf61b313822a9e980360f6",
+          "sha256": "7dd063d9af82081bf8ac5252b45a8d8b8aaa78aee51a7cc1ec90a1a718ae49a1",
+          "size": 164496
         },
         "fancy-theme": {
           "sha1": "f7cd7af0158a85fc36a27858df52c66ecf30741e",
@@ -41,9 +41,9 @@
           "size": 4586842
         },
         "i18n": {
-          "sha1": "3a4cc7907983f9065db629cb6e060fcbf1d4da59",
-          "sha256": "e8c4d770c5bf1b3330b55e1ded117034e919e99bc957b5282b18464ceef26be0",
-          "size": 997213
+          "sha1": "d3cc54a1b31a7f1e22388afe48d2247a87ee321e",
+          "sha256": "a74ff1abaafa575386601d9f680d0dedf0476ab737c38ed04470b3b0bff39c2b",
+          "size": 997248
         }
       },
       "games": [
@@ -51,8 +51,8 @@
           "game": "26.3",
           "java": 25,
           "profile": {
-            "sha1": "fcc2f6730e9b27f662414071f67b872fb6317815",
-            "sha256": "9a51ba700f810c616a6aa9d4800ee1539390daf6f2825f032af2dd2dfe97bf1a",
+            "sha1": "475f4b5dfd6f455f2a7bb7ca02b4f0641ff3ed18",
+            "sha256": "2cb8065b3ff9a524ea5f6279504968a705f4c652e807cfaf2d1d94566b578c87",
             "size": 26936
           }
         },
@@ -60,8 +60,8 @@
           "game": "26.2",
           "java": 25,
           "profile": {
-            "sha1": "07b51c268ff0f55a75262cb11e505ba746fdd853",
-            "sha256": "311bf8b62c5970dac3dba94335a213dc6cb42abaa5f1e2c0158c53d1354182b2",
+            "sha1": "6d2710462a000cdc72853920fc58f4d48ed6ffe2",
+            "sha256": "cb1f3a799b19f6d55193a0f0471b02e7d513ff3d3c701106f3ed81dcf78adc3f",
             "size": 25903
           }
         },
@@ -69,8 +69,8 @@
           "game": "26.1.2",
           "java": 25,
           "profile": {
-            "sha1": "308c5cbea11dbee29ac098bfd26be1d0357b0253",
-            "sha256": "1c8850b9c8ef6bac929dff30b5cbf4ebc9d7709401251f1fd3549bbeaeeaac98",
+            "sha1": "22de100c114b0f95f79a91503c9d95bcbe8ce14a",
+            "sha256": "f3bc75e0631a737250206b6cf5ee636a896ec9311480f70fc75e890cabc079d8",
             "size": 17046
           }
         },
@@ -78,8 +78,8 @@
           "game": "26.1.1",
           "java": 25,
           "profile": {
-            "sha1": "a4416c4fb0864174bdd7e9deb5ce4679c682fef1",
-            "sha256": "cff375e88730edcd347be1e85a7b4198ff91153554769a38acf2c9a68c30f9fe",
+            "sha1": "e7457f45a8fb1520971b828c226ed55d28a76ddc",
+            "sha256": "a5b1853985dd6fc5bc680d8f86d60aab9106371aeef02f2f4d18f43b0f951290",
             "size": 17046
           }
         },
@@ -87,8 +87,8 @@
           "game": "26.1",
           "java": 25,
           "profile": {
-            "sha1": "22b226baacf40b320f4ff36157e8cfcf6eaa8e01",
-            "sha256": "50e1df3aa2b6b148ce351ec8a575b05b8180d1e0b04de39a7fda539111658f60",
+            "sha1": "455bf6dba90caacc140160a176840c92a7ed8be3",
+            "sha256": "1bb99d54ec8d98546158b7044da689c043579b68c231cebed70a182b163f74e1",
             "size": 17040
           }
         },
@@ -96,8 +96,8 @@
           "game": "1.21.11",
           "java": 21,
           "profile": {
-            "sha1": "c06d7359daedd7663dc5f72533449870aff26cf8",
-            "sha256": "53580a3b4c190a578760ab6a20b3aa0fe8182ca40dd02c41a0a5b68e51539235",
+            "sha1": "b04b86b41ab5cfe029888af409ee34089626c50c",
+            "sha256": "a6a5298f08d058e6df43c69b1b70183d3f33c8d5751a00e2db870aa084cab6c9",
             "size": 16755
           }
         },
@@ -105,8 +105,8 @@
           "game": "1.21.10",
           "java": 21,
           "profile": {
-            "sha1": "e89bbd5b7fc6665c7d355af9c6e7e1cb24c342c5",
-            "sha256": "3378c949186676cbbd46a9719b744bd3b5cdb00b42dcdd9da2b75e2e36621906",
+            "sha1": "668c5ef5824d48462f78d41ef44575e41883a17e",
+            "sha256": "d0f9b83f10b710722fd56ad9854b99b3d06a8ff7f3843b7a5aee75d41391bd6f",
             "size": 17599
           }
         },
@@ -114,8 +114,8 @@
           "game": "1.21.8",
           "java": 21,
           "profile": {
-            "sha1": "dba918bcf3c747e9ef61df8c6bb60ac6bf4da728",
-            "sha256": "36b46c30d055c043144509e7a603be9f0c554868c44c26603efa34f7f7393ec7",
+            "sha1": "435e49d8495c63e9c6897efe5e682b85bd821862",
+            "sha256": "b389b8770a6e6c38c088c7a41c6ca09152cf866c82ccc601fbd6b03667050e75",
             "size": 16912
           }
         },
@@ -123,8 +123,8 @@
           "game": "1.21.5",
           "java": 21,
           "profile": {
-            "sha1": "1bdc528532a895233d9214a8d854fa99b5f60682",
-            "sha256": "80b7be3936d11c7709939546322dfd59930d9d40ceeb6ff317277c77a59e3798",
+            "sha1": "88bdec00b0d462e89b1f3ccc27be7595225a4f3e",
+            "sha256": "4672dc2b9f18300f5ddb38fd5da407c8d8f9ce6bbd07331d03e01a06886a53ad",
             "size": 16912
           }
         },
@@ -132,8 +132,8 @@
           "game": "1.21.4",
           "java": 21,
           "profile": {
-            "sha1": "31c9943d6b5aa4260aeb6f5d54d195543bd0042d",
-            "sha256": "ac5331a112f1530a30bf1757ccd10b29675dc6b8d3bad13695a310865f70cbd0",
+            "sha1": "c3f9f80e899856b6c7a2d592fc30ec1294075e52",
+            "sha256": "485f20f579d7760ede3fee01e2fcf2e9a4964c527cf4950b5c9c3eeaaa0a16fc",
             "size": 16907
           }
         },
@@ -141,8 +141,8 @@
           "game": "1.21.3",
           "java": 21,
           "profile": {
-            "sha1": "2a3cb7d5f84c3f692207e0f4cd8816a0e8ce0873",
-            "sha256": "b37ba06f8528d690c55aaf3e4cfae515eb61d7ea96074e2785bbf8b9b6f1008b",
+            "sha1": "2952026a2902a2be0dfd42f8c2e502413d3d1798",
+            "sha256": "a120a72ec3f2bab8267fbc973e334d57bab4bb19689ce8b96d7e948ffc1e4717",
             "size": 16867
           }
         },
@@ -150,8 +150,8 @@
           "game": "1.21.1",
           "java": 21,
           "profile": {
-            "sha1": "a159e848204fc4b6db070def4df8b0ea9011e1fc",
-            "sha256": "229d171039c67ccfa37c7736b5a06379862bb9b82cd5c78e168866a784663dc3",
+            "sha1": "945fcf5c8569f73f915d404374c6e0b61943bc56",
+            "sha256": "f9675079b98dd2849071bfdb30951ee4c422ebd13de9b28febb487bb649c6a0e",
             "size": 13146
           }
         },
@@ -159,8 +159,8 @@
           "game": "1.21",
           "java": 21,
           "profile": {
-            "sha1": "c2bf72d9f596ed73f40ac00f2fe96ef678a18ace",
-            "sha256": "0b49ac24c3d17d6a97f727ffdccbe50b60b3a88a21c9557cc40c489a9a99fc3e",
+            "sha1": "0b5090a5cf0ea77fb5513d43dac2d87cf9a07209",
+            "sha256": "7b3574453cdd637db764c3ecff88ec8165c813a561120400aaf341a77e176b3f",
             "size": 13135
           }
         },
@@ -168,8 +168,8 @@
           "game": "1.20.6",
           "java": 21,
           "profile": {
-            "sha1": "b20fa03a686ea02abb7182b8022a0af0484bb4e1",
-            "sha256": "76484519727431c1c89d9113792117fc343ceb7c1ed8efa4db4b3c256c7b995b",
+            "sha1": "bdfc96930503cc7a18b52d39ade6d9a6190a469a",
+            "sha256": "6168616491c5f11b0c59f837e390ddfa09fb3a1172ca659d53771312c3204f82",
             "size": 13141
           }
         },
@@ -177,8 +177,8 @@
           "game": "1.20.4",
           "java": 21,
           "profile": {
-            "sha1": "00606b07f56c05471a225a356a9a29efdc4dc4eb",
-            "sha256": "c514ea006d1f40f179c62fb1f5dcdf8096d0b320d344d2a9d49ba879f3dfa026",
+            "sha1": "cfbba674a1668c724cd7330bfa2dcd94be2532bc",
+            "sha256": "bf5a53acae357e604f40091cb3173541cb47c2a0b7e9f6bed6fa8c2282f5d956",
             "size": 12602
           }
         },
@@ -186,8 +186,8 @@
           "game": "1.20.1",
           "java": 21,
           "profile": {
-            "sha1": "75b627cd3c7223d393e44f45d4acd31d32279601",
-            "sha256": "b018336419b69fac75a2438b9d421de5f0bb730022da21a6ee5ba6fab5700cc0",
+            "sha1": "ad59545afa70a493a9232d876ec22cb00de0eec0",
+            "sha256": "5fd509668532c477ac38c0ba6453a78cc517db43d50eee7e5e2ef05a5280ca4a",
             "size": 12579
           }
         },
@@ -195,8 +195,8 @@
           "game": "1.19.4",
           "java": 21,
           "profile": {
-            "sha1": "be2475f529d20f35fc9f7f6270e663655f793b24",
-            "sha256": "31c9c12c2df57d651ea351ff71eea0244bc06eae5ab2db5b05e70575b6ff771e",
+            "sha1": "b61ad4e7c5c31cfa952591257a6c4390541de7a6",
+            "sha256": "11ba3e6052367bb171fead09b511d832152ff50279230a9f686485c07d750112",
             "size": 12040
           }
         },
@@ -1719,24 +1719,24 @@
       ]
     },
     {
-      "version": "50.4",
-      "commit": "516d255d",
+      "version": "50.6",
+      "commit": "b2a1f7e5",
       "channel": "production",
       "core": {
-        "sha1": "f5cdd85ba8c9392e60b3a7e471877ae70d3267df",
-        "sha256": "728e6ef3fd804d17d85913a82b473611f3d9f00374d299315c5c6fa342734642",
-        "size": 43543348
+        "sha1": "79d10a1da0516e79db07c674841ef5e37a8b2af5",
+        "sha256": "eae30e2841d990c71c5154bb739ae301edf09aae93a309ddee263746ec3359b8",
+        "size": 43859327
       },
       "assets": {
         "shader": {
-          "sha1": "7009a649670cac6f57aa59d4908397d28e5706b4",
-          "sha256": "f2e03e39d64ecac9f2d271223e4edc080cee228959737d9e70e23f9ffd2e16e4",
+          "sha1": "6f5d3e2febe7f5106ce76e5dcb56b2360b3837ee",
+          "sha256": "6c5f0f16d3bf33ca5675f34963ebd009f5baf918a451f5cf7d2eece8bfc54c7e",
           "size": 225248
         },
         "common": {
-          "sha1": "ae4d1aefe6015fa0dd9ea9f10edef59e8bf2f3b8",
-          "sha256": "1f4f1bdfc8c1794ce7c0a65120373bd78ce001fab14ef6f0c83e90f309af38b6",
-          "size": 34464374
+          "sha1": "6fea79f61b65e05b843cf6a36c37539b11f31a67",
+          "sha256": "3b394888dd948df59eedaca1114e19f3b53d9aa0e58f37c4c520ff85c327c246",
+          "size": 34473151
         },
         "fonts": {
           "sha1": "ff48448bd6b1d64d02b3d58aa6409baf83625d18",
@@ -1744,9 +1744,9 @@
           "size": 11381490
         },
         "vanilla-theme": {
-          "sha1": "53b228185b404918354619dcf407ba6b00beeb66",
-          "sha256": "a52cbfffc0ebd04c6aaf32018daea27b78615c530d81e6c7766d02007d1ed4d7",
-          "size": 164305
+          "sha1": "583b92e4cae90f49b93d44b22d6f339a3eb82c93",
+          "sha256": "31fdc069a69dfa9c96c5a35f6c780ec93819d0fbdcf76895c9d52f013cbcf22a",
+          "size": 164436
         },
         "fancy-theme": {
           "sha1": "f7cd7af0158a85fc36a27858df52c66ecf30741e",
@@ -1754,9 +1754,9 @@
           "size": 4586842
         },
         "i18n": {
-          "sha1": "f7b8d7af3223603b55de5b00424ed4ddf3fba0c1",
-          "sha256": "ff4b6468ff338387f850d0771750cc22c1e5734eb0e63db019b383d90c08cd37",
-          "size": 997940
+          "sha1": "3a4cc7907983f9065db629cb6e060fcbf1d4da59",
+          "sha256": "e8c4d770c5bf1b3330b55e1ded117034e919e99bc957b5282b18464ceef26be0",
+          "size": 997213
         }
       },
       "games": [
@@ -1764,198 +1764,198 @@
           "game": "26.3",
           "java": 25,
           "profile": {
-            "sha1": "bccb3a4061b9ca4dec3d99ee84b6450bd80ad523",
-            "sha256": "1cf94944061cf2e65d29d2690f5ef348a5d0aa0d2e9832f6f56c0b7d070110c4",
-            "size": 38545
+            "sha1": "fcc2f6730e9b27f662414071f67b872fb6317815",
+            "sha256": "9a51ba700f810c616a6aa9d4800ee1539390daf6f2825f032af2dd2dfe97bf1a",
+            "size": 26936
           }
         },
         {
           "game": "26.2",
           "java": 25,
           "profile": {
-            "sha1": "56a32922d73723f23b0f118c5bc6c5acabb80365",
-            "sha256": "56175485b874c56f61bfb1e5a06f3f8f85a81ff46e53de3f0e389a767dc426e0",
-            "size": 37034
+            "sha1": "07b51c268ff0f55a75262cb11e505ba746fdd853",
+            "sha256": "311bf8b62c5970dac3dba94335a213dc6cb42abaa5f1e2c0158c53d1354182b2",
+            "size": 25903
           }
         },
         {
           "game": "26.1.2",
           "java": 25,
           "profile": {
-            "sha1": "34721f2e687972de1c6d825eca718fa3939522a2",
-            "sha256": "da49ce6fa15b2fcd8a9ad0e543370a950bc7c5367d670d5bfb8d329db0775f47",
-            "size": 24137
+            "sha1": "308c5cbea11dbee29ac098bfd26be1d0357b0253",
+            "sha256": "1c8850b9c8ef6bac929dff30b5cbf4ebc9d7709401251f1fd3549bbeaeeaac98",
+            "size": 17046
           }
         },
         {
           "game": "26.1.1",
           "java": 25,
           "profile": {
-            "sha1": "9619f2caecb6a973456bd39c39cddc26f566ec56",
-            "sha256": "b41ec039df226a5530028f80c45eadef346e14dd8106a25e03472a33c8cabe06",
-            "size": 24137
+            "sha1": "a4416c4fb0864174bdd7e9deb5ce4679c682fef1",
+            "sha256": "cff375e88730edcd347be1e85a7b4198ff91153554769a38acf2c9a68c30f9fe",
+            "size": 17046
           }
         },
         {
           "game": "26.1",
           "java": 25,
           "profile": {
-            "sha1": "f9c50bad22e4673861ff01d6d39e4c38bf7cab2f",
-            "sha256": "e8159308f62049495d21889cf7b83e854240754313a3089e8f751017047f74cb",
-            "size": 24131
+            "sha1": "22b226baacf40b320f4ff36157e8cfcf6eaa8e01",
+            "sha256": "50e1df3aa2b6b148ce351ec8a575b05b8180d1e0b04de39a7fda539111658f60",
+            "size": 17040
           }
         },
         {
           "game": "1.21.11",
           "java": 21,
           "profile": {
-            "sha1": "96fdba5ec74c24281938f255632fcc9f30c8cf78",
-            "sha256": "14a6fc4a2c307e631a677fea02c2a1bbe378413eb7a33c8c60cc50bcc03f4d38",
-            "size": 23208
+            "sha1": "c06d7359daedd7663dc5f72533449870aff26cf8",
+            "sha256": "53580a3b4c190a578760ab6a20b3aa0fe8182ca40dd02c41a0a5b68e51539235",
+            "size": 16755
           }
         },
         {
           "game": "1.21.10",
           "java": 21,
           "profile": {
-            "sha1": "749dcc6ea8865522d30da69387911f69ab5b01ed",
-            "sha256": "c4b52fe46d40b1c7a43b4b816a649ea335b8908d92669788015a5fc9af0c41b2",
-            "size": 24288
+            "sha1": "e89bbd5b7fc6665c7d355af9c6e7e1cb24c342c5",
+            "sha256": "3378c949186676cbbd46a9719b744bd3b5cdb00b42dcdd9da2b75e2e36621906",
+            "size": 17599
           }
         },
         {
           "game": "1.21.8",
           "java": 21,
           "profile": {
-            "sha1": "23f16650e5b3ede79b2226e6096f16a131089a4e",
-            "sha256": "ee1081c69192533a02f1205a428281991d1c86551bb4767e905577705adac6c5",
-            "size": 23333
+            "sha1": "dba918bcf3c747e9ef61df8c6bb60ac6bf4da728",
+            "sha256": "36b46c30d055c043144509e7a603be9f0c554868c44c26603efa34f7f7393ec7",
+            "size": 16912
           }
         },
         {
           "game": "1.21.5",
           "java": 21,
           "profile": {
-            "sha1": "bbd3f34e945ad10d33183494a94facc278328c6e",
-            "sha256": "58dbc5e904bc29544990fc53fdc859c1570e87ca23eaa5ce4da43081b7d080a7",
-            "size": 23333
+            "sha1": "1bdc528532a895233d9214a8d854fa99b5f60682",
+            "sha256": "80b7be3936d11c7709939546322dfd59930d9d40ceeb6ff317277c77a59e3798",
+            "size": 16912
           }
         },
         {
           "game": "1.21.4",
           "java": 21,
           "profile": {
-            "sha1": "6af31fb72096ddb94b83e2eae9e8040ff9f71c80",
-            "sha256": "84c71413a8d7c23ccdfde076ef93f3756010d148686dcfa77af07334dc203f9f",
-            "size": 23328
+            "sha1": "31c9943d6b5aa4260aeb6f5d54d195543bd0042d",
+            "sha256": "ac5331a112f1530a30bf1757ccd10b29675dc6b8d3bad13695a310865f70cbd0",
+            "size": 16907
           }
         },
         {
           "game": "1.21.3",
           "java": 21,
           "profile": {
-            "sha1": "3f9e0620e5112988510037bc0b2db64a99f1b6eb",
-            "sha256": "4713a824e138139d32b643ba48f02264f8ad8cc1c2b5857d04cf44a6256e3810",
-            "size": 23288
+            "sha1": "2a3cb7d5f84c3f692207e0f4cd8816a0e8ce0873",
+            "sha256": "b37ba06f8528d690c55aaf3e4cfae515eb61d7ea96074e2785bbf8b9b6f1008b",
+            "size": 16867
           }
         },
         {
           "game": "1.21.1",
           "java": 21,
           "profile": {
-            "sha1": "6baa25229945e283b0fb6581f9c875b920a08a9d",
-            "sha256": "139bfb81bd34303ab38d49a542dd236cfa3a6a58ff8a249f21b9fc57b5b054ab",
-            "size": 18121
+            "sha1": "a159e848204fc4b6db070def4df8b0ea9011e1fc",
+            "sha256": "229d171039c67ccfa37c7736b5a06379862bb9b82cd5c78e168866a784663dc3",
+            "size": 13146
           }
         },
         {
           "game": "1.21",
           "java": 21,
           "profile": {
-            "sha1": "632d43452d9760fa480064cd1f47aef673293c1c",
-            "sha256": "f8cf33bc3ee136e1724efd7189b53fca813eb11c5e5d0039f34ff882e1806a07",
-            "size": 18110
+            "sha1": "c2bf72d9f596ed73f40ac00f2fe96ef678a18ace",
+            "sha256": "0b49ac24c3d17d6a97f727ffdccbe50b60b3a88a21c9557cc40c489a9a99fc3e",
+            "size": 13135
           }
         },
         {
           "game": "1.20.6",
           "java": 21,
           "profile": {
-            "sha1": "fb1731841318a88ee63d903970c12bf0cb4eafa1",
-            "sha256": "ac96c96a409aef80575a9822ebb150e13f30eb099d4a5c09f3f1d38813d97804",
-            "size": 18116
+            "sha1": "b20fa03a686ea02abb7182b8022a0af0484bb4e1",
+            "sha256": "76484519727431c1c89d9113792117fc343ceb7c1ed8efa4db4b3c256c7b995b",
+            "size": 13141
           }
         },
         {
           "game": "1.20.4",
           "java": 21,
           "profile": {
-            "sha1": "df16bbbb2f02afdf80a75524a182bfae4c43d571",
-            "sha256": "8e2c84da6685454a7efc3649f02e049143afae2db3786d6b89bcaffb09345fac",
-            "size": 17377
+            "sha1": "00606b07f56c05471a225a356a9a29efdc4dc4eb",
+            "sha256": "c514ea006d1f40f179c62fb1f5dcdf8096d0b320d344d2a9d49ba879f3dfa026",
+            "size": 12602
           }
         },
         {
           "game": "1.20.1",
           "java": 21,
           "profile": {
-            "sha1": "4d33053ad074d103c16be7551ab6cfb58d56f500",
-            "sha256": "5f676ffce37e4e638a92bd93e79d7a73ce9dbcb7fbe51f8b1324bfe819941bc2",
-            "size": 17354
+            "sha1": "75b627cd3c7223d393e44f45d4acd31d32279601",
+            "sha256": "b018336419b69fac75a2438b9d421de5f0bb730022da21a6ee5ba6fab5700cc0",
+            "size": 12579
           }
         },
         {
           "game": "1.19.4",
           "java": 21,
           "profile": {
-            "sha1": "078e4c3fdbfec2e5ba8233a63180feb6ef99f9cc",
-            "sha256": "1d6a23906c741d9d4049fb168f27a5418c146a8351ea1c9da437d46fbacd0592",
-            "size": 16351
+            "sha1": "be2475f529d20f35fc9f7f6270e663655f793b24",
+            "sha256": "31c9c12c2df57d651ea351ff71eea0244bc06eae5ab2db5b05e70575b6ff771e",
+            "size": 12040
           }
         },
         {
           "game": "1.18.2",
           "java": 21,
           "profile": {
-            "sha1": "c918bbefd004421e3b49fa5723bca44b76f7f864",
-            "sha256": "eab8ffefc7e26acf4d833175afa74731c4817d96c49c0373121fd7e078dc7ab3",
-            "size": 13557
+            "sha1": "29ee9def18d0cff5348869872edd148f1c6860ba",
+            "sha256": "11eb4fd1b0254201e974c8e43813b176c0cfb36fe8a9c3c7ac70e51801d32bf5",
+            "size": 9853
           }
         },
         {
           "game": "1.17.1",
           "java": 21,
           "profile": {
-            "sha1": "3e914294fc4e6c98f116a4ed491ee771cf4e61e3",
-            "sha256": "5deaf7b056429b93ec4f7c40ab18fadc10d2cd754f1d5039b99c5367bf487448",
-            "size": 13747
+            "sha1": "2d64d677cd52ad696457a97c0d395c138bfdd945",
+            "sha256": "50b68daef91d0402674cd5d3756d120b3eb592e15611d161c3ad522a0106b476",
+            "size": 9909
           }
         },
         {
           "game": "1.16.5",
           "java": 21,
           "profile": {
-            "sha1": "57bc6b46e56e406d15c0db7610ff0171607e4ecf",
-            "sha256": "d848762964addcf9b869591709fe2356da14594617cc79cf7e4920a2c78d25c9",
-            "size": 13358
+            "sha1": "60eaa1428e9cc24a84b33a64c69cc83b505d527c",
+            "sha256": "8f1b9ce48edf504db344687a00d7c29f324c453ae72f9c467b8c2372b33c0213",
+            "size": 9620
           }
         },
         {
           "game": "1.12.2",
           "java": 21,
           "profile": {
-            "sha1": "174897f3bc0ee10b5dd864822cb8ebd7ea006386",
-            "sha256": "610d789a76c597f10cb75187362717f299b41a9e902731fad744e152fc5198dd",
-            "size": 15092
+            "sha1": "e207bd139f8052c2180e6b57bc4c6ba97f3498f6",
+            "sha256": "751f6ec50c4386358efe3650ed8adc5f4715d255b3a664e4f3a7eb22df8a7e62",
+            "size": 11182
           }
         },
         {
           "game": "1.8.9",
           "java": 21,
           "profile": {
-            "sha1": "a146e6172f27036395c27a0470a86032b0fd635e",
-            "sha256": "afb6d927ba821d094ed12f3e9e8e58b56cba5d47c59016f4da1d35a1824c4d5c",
-            "size": 16764
+            "sha1": "bda4a228d821aebe6af985bd63dd98d2935b036f",
+            "sha256": "4c84788c050f9e899403de5b5af3d6d3b741888f4d15f4b7c9f72257cf0d75f4",
+            "size": 12323
           }
         }
       ],
@@ -3890,9 +3890,9 @@
     },
     {
       "namespace": "labyforge",
-      "sha1": "111f60708637e5d4dd9836acdb12bf44abfcee21",
-      "sha256": "86fa05ee209cc4e9b739c2e3dbc8bd689c16765ff9053128a52c12befc1f7f60",
-      "size": 3171308,
+      "sha1": "6da26135f8bce03c62b824a76b3f0ff18fae6b07",
+      "sha256": "c79cdd155b191ae0adde9808d9d0ac390f43c09fc7a5a5d510fd65ce71cf2ff5",
+      "size": 3498609,
       "libraries": [
         "com/github/jponge/lzma-java/1.3/lzma-java-1.3.jar",
         "trove/trove/1.0.2/trove-1.0.2.jar",
@@ -3928,6 +3928,14 @@
       ]
     },
     {
+      "namespace": "labyneoforge",
+      "sha1": "b0e0c2d8663a8e62a0ae9559ee9b505bd84dc1b8",
+      "sha256": "bf2ac8ef71332d849996b7ade685f633cbd1b41871bbc4faeaa7fa880172a5ed",
+      "size": 93192,
+      "libraries": ["org/tukaani/xz/1.10/xz-1.10.jar"],
+      "flag": "blocked"
+    },
+    {
       "namespace": "labysminimap",
       "sha1": "9d48ac7343c52a15fa48108c9e034aed917a53f6",
       "sha256": "dfb0e2fa3cd7bd612bd4022576d57e01931e8e6e7b33ce180d47831c5ed6a149",
@@ -3936,9 +3944,9 @@
     },
     {
       "namespace": "labyswaypoints",
-      "sha1": "505f7c0f9e1cd2ef61efdc119f7a63a167109723",
-      "sha256": "66d607db0586085c2fd3ee232c397ec7f3a8ccf62e14a3b0baf8c7a5d6ca9ca8",
-      "size": 280986,
+      "sha1": "04f5eae48423cce7971ac9b5019cf31235f8ee29",
+      "sha256": "3fc92f5b1e7075032334295afad1c73c5d830def6c55f5996833e6faee8fa7fb",
+      "size": 301041,
       "bundled": true,
       "libraries": ["net/labymod/serverapi/integration/waypoints/1.0.2/waypoints-1.0.2.jar"]
     },
@@ -5075,6 +5083,13 @@
       "sha1": "80229737f704b121a318bba5d5deacbcf395bc77",
       "sha256": "e7c2a48e8515ba1f49fa637d57b4e2f590b3f5bd97407ac699c3aa5efb1204a9",
       "size": 68605
+    },
+    {
+      "path": "org/tukaani/xz/1.10/xz-1.10.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/tukaani/xz/1.10/xz-1.10.jar",
+      "sha1": "1be8166f89e035a56c6bfc67dbc423996fe577e2",
+      "sha256": "95c63c1a55b22dd6453890a419cc1a640f790bbf7d8ae82db1e30aefefb08888",
+      "size": 168569
     },
     {
       "path": "trove/trove/1.0.2/trove-1.0.2.jar",

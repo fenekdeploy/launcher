@@ -20,6 +20,7 @@ import type {
   EarnLine,
   EarnRules,
   EarnView as View,
+  UpdateView,
 } from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
 import { PAGE_SCROLL_ID } from '../../lib/pageScroll';
@@ -31,16 +32,20 @@ import { count, earned, usd } from './money';
 import { PayoutDialog, PayoutsPanel } from './Payouts';
 import { leastFor, openPayout } from './payoutParts';
 import { ChannelsPanel, LinkPanel, NextStep, VideosPanel } from './Videos';
+import { UpdateFirst } from './UpdateFirst';
 import { countingViews } from './views';
 import styles from './Earn.module.css';
 
 interface EarnViewProps {
   /** The launcher account signed in now, if any. */
   account: string | null;
+  /** The launcher's own update, offered when the service needs a newer launcher. */
+  update: UpdateView;
+  appVersion: string;
   onOpenAccounts: () => void;
 }
 
-export function EarnView({ account, onOpenAccounts }: EarnViewProps) {
+export function EarnView({ account, update, appVersion, onOpenAccounts }: EarnViewProps) {
   const t = strings.earn;
   const { view, loading } = useEarn(account);
   const [page, setPage] = useState<'main' | 'rules'>('main');
@@ -62,6 +67,9 @@ export function EarnView({ account, onOpenAccounts }: EarnViewProps) {
         <Loading label={t.loading} />
       </Screen>
     );
+  }
+  if (view.outdated) {
+    return <UpdateFirst outdated={view.outdated} update={update} appVersion={appVersion} />;
   }
   const { rules, cabinet } = view;
   if (rules === null) {

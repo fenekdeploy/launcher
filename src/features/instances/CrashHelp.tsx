@@ -24,6 +24,8 @@ import { language, strings } from '../../lib/strings';
 import { useCommand } from '../../lib/useCommand';
 import { crashText } from '../diagnostics/crashText';
 import { AddDialog } from '../mods/AddDialog';
+import { askFenek } from '../friends/fenekStore';
+import { FenekAvatar } from '../friends/FenekChat';
 import { CrashChanges } from './CrashChanges';
 import { crashPlace } from './crashPlace';
 import { CrashHelper } from './CrashHelper';
@@ -59,6 +61,8 @@ interface CrashHelpProps {
   busy: boolean;
   /** Plays the installation, as Play on the launch bar does. */
   onPlay?: ((instanceId: string) => void) | undefined;
+  /** Without its own frame and title: the window after a crash is the card. */
+  bare?: boolean;
 }
 
 /** Why the last game of this installation stopped and what to do. */
@@ -69,6 +73,7 @@ export function CrashHelp({
   onOpenBackups,
   busy,
   onPlay,
+  bare = false,
 }: CrashHelpProps) {
   const diagnosis = run.diagnosis;
   // A crash the launcher could not explain teaches the analyser most: its report
@@ -405,6 +410,27 @@ export function CrashHelp({
       },
     },
   ];
+  /** Opens Fenek's chat with what the analysis found written in: the game, the
+   * cause and the mods it points at, never a file, a folder or a nick; Fenek's answer on
+   * the card, when there is one, joins the conversation. */
+  const askAboutCrash = () => {
+    const f = strings.friends.fenek;
+    const game = [instance.versionId, instance.loader?.kind].filter(Boolean).join(' ');
+    const mods = diagnosis.suspects
+      .filter((mod) => /^[\p{L}\p{N} _.+'’()-]{1,60}$/u.test(mod))
+      .slice(0, 5);
+    askFenek(
+      [
+        f.crashGame({ version: game }),
+        f.crashQuestion({ cause: text.title }),
+        mods.length > 0 && f.crashMods({ mods: mods.join(', ') }),
+        f.crashWhat,
+      ]
+        .filter(Boolean)
+        .join(' '),
+      answer?.cause ?? '',
+    );
+  };
   const fixText = solution === null ? (compatOffered ? t.compatFix : text.fix) : solution.text;
   const place = crashPlace(diagnosis);
   const facts = [
@@ -415,27 +441,19 @@ export function CrashHelp({
     .filter(Boolean)
     .join(' · ');
 
-  return (
-    // Inside the installation's section, under its name (h3).
-    <Panel
-      title={t.title}
-      level={4}
-      asideAtTitle
-      aside={
-        <span className={styles.aside}>
-          <StatusBadge tone="danger" label={text.title} dot={false} />
-          <MoreMenu
-            label={strings.instances.actions}
-            ariaLabel={strings.instances.actions}
-            icon={<Icon name="more" />}
-            caret={false}
-            current={false}
-            buttonClassName={instanceStyles.moreButton}
-            entries={menu}
-          />
-        </span>
-      }
-    >
+  const more = (
+    <MoreMenu
+      label={strings.instances.actions}
+      ariaLabel={strings.instances.actions}
+      icon={<Icon name="more" />}
+      caret={false}
+      current={false}
+      buttonClassName={instanceStyles.moreButton}
+      entries={menu}
+    />
+  );
+  const content = (
+    <>
       {/* One line: the cause; what to do waits behind "?". */}
       <p className={styles.lead}>
         {text.cause}{' '}
@@ -503,39 +521,50 @@ export function CrashHelp({
               </Button>
             ) : null
           }
+          onMore={askAboutCrash}
         />
       )}
       {/* Turning the sandbox off is never the main action: a harmful mod could
-          crash the game on purpose to make a child press it. */}
-      {(visible.length > 0 || reportFirst) && (
-        <div className={styles.actions}>
-          {visible.map((action, index) => (
-            <Button
-              key={action}
-              variant={index === 0 && action !== 'without_sandbox' ? 'primary' : 'secondary'}
-              size="small"
-              onClick={() => {
-                act(action);
-              }}
-              disabled={blocked(action)}
-              aria-busy={working === action || undefined}
-            >
-              {label(action)}
-            </Button>
-          ))}
-          {reportFirst && (
-            <Button
-              variant="primary"
-              size="small"
-              onClick={() => {
-                setReporting(true);
-              }}
-            >
-              {strings.reports.offer}
-            </Button>
-          )}
-        </div>
-      )}
+            crash the game on purpose to make a child press it. Fenek is always there to ask. */}
+      <div className={styles.actions}>
+        {visible.map((action, index) => (
+          <Button
+            key={action}
+            variant={index === 0 && action !== 'without_sandbox' ? 'primary' : 'secondary'}
+            size="small"
+            onClick={() => {
+              act(action);
+            }}
+            disabled={blocked(action)}
+            aria-busy={working === action || undefined}
+          >
+            {label(action)}
+          </Button>
+        ))}
+        {reportFirst && (
+          <Button
+            variant="primary"
+            size="small"
+            onClick={() => {
+              setReporting(true);
+            }}
+          >
+            {strings.reports.offer}
+          </Button>
+        )}
+        {/* One Fenek on the card: where the helper is offered it is Fenek, until it can
+            answer no more; none until the known solutions were looked in, so the button
+            does not change under the player's press. */}
+        {((looked && !offersHelper) ||
+          helper?.outcome === 'report' ||
+          helper?.outcome === 'limit') && (
+          <Button size="small" onClick={askAboutCrash}>
+            <FenekAvatar size={18} />
+            {strings.friends.fenek.crashAsk}
+          </Button>
+        )}
+        {bare && <span className={styles.menuEnd}>{more}</span>}
+      </div>
       {/* "Find the culprit" and the technical facts: folded. */}
       <CrashSearchOffer
         instanceId={instance.id}
@@ -641,6 +670,24 @@ export function CrashHelp({
           }}
         />
       )}
+    </>
+  );
+  // In the window after a crash the window itself is the card: its title says the cause.
+  if (bare) return <div className={styles.bare}>{content}</div>;
+  return (
+    // Inside the installation's section, under its name (h3).
+    <Panel
+      title={t.title}
+      level={4}
+      asideAtTitle
+      aside={
+        <span className={styles.aside}>
+          <StatusBadge tone="danger" label={text.title} dot={false} />
+          {more}
+        </span>
+      }
+    >
+      {content}
     </Panel>
   );
 }

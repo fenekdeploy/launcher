@@ -18,7 +18,7 @@
   "cloud_onedrive": "OneDrive में",
   "cloud_other": "क्लाउड फ़ोल्डर में",
   "cloud_yandex": "Yandex Disk में",
-  "count_backups": "{n, plural, one {# पूर्तिकर} other {# पूर्तिकर}}",
+  "count_backups": "{n, plural, one {# बैकअप} other {# बैकअप}}",
   "count_instances": "{n, plural, one {# इंस्टॉलेशन} other {# इंस्टॉलेशन}}",
   "count_screenshots": "{n, plural, one {# स्क्रीनशॉट} other {# स्क्रीनशॉट}}",
   "count_versions": "{n, plural, one {# संस्करण} other {# संस्करण}}",

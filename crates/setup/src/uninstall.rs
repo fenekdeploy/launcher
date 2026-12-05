@@ -276,9 +276,13 @@ pub fn clean_up_later(program: &str) {
         return;
     };
     let cmd = system_cmd();
-    let _ = Command::new(cmd)
+    // In System32: cmd looks for `ping` in its current folder first, and a temporary
+    // folder (C:\Windows\Temp when a management tool runs this as SYSTEM) is one any user
+    // may write a `ping.bat` into.
+    let folder = cmd.parent().map(Path::to_path_buf).unwrap_or_default();
+    let _ = Command::new(&cmd)
         .raw_arg(args)
-        .current_dir(std::env::temp_dir())
+        .current_dir(folder)
         .creation_flags(CREATE_NO_WINDOW.0)
         .spawn();
 }

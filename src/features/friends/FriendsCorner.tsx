@@ -22,12 +22,16 @@ import type {
   SiteLink,
 } from '../../lib/contracts';
 import { ipc, onFriendsMessage, onNotificationClicked } from '../../lib/ipc';
+import { onPhone } from '../../lib/phone';
 import { strings } from '../../lib/strings';
 import { usePlayerHeads } from '../skins/usePlayerHeads';
 import { ChatList } from './ChatList';
 import { ChatView } from './ChatView';
 import { ConfirmEmail } from './ConfirmEmail';
+import { FenekChat, FenekRow } from './FenekChat';
+import { FENEK } from './fenekStore';
 import { focusLost } from './focus';
+import { openReview } from '../reviews/openReview';
 import styles from './Friends.module.css';
 import { FriendsTab } from './FriendsTab';
 import type { GameForInvites, ServersForInvites } from './InviteCard';
@@ -115,9 +119,12 @@ export function FriendsCorner({
   onOpenReviews,
   onPlayInstallation,
   onNewInstallation,
+  onOpenView,
 }: {
   snapshot: AppSnapshot;
   onOpenAccounts: () => void;
+  /** Opens a screen one of Fenek's answers named. */
+  onOpenView?: (view: 'home' | 'mods' | 'settings') => void;
   /** Starts an installation through the launch bar ("Play together"). */
   onPlayInstallation?: (instanceId: string) => void;
   /** Opens the form of a new installation. */
@@ -312,7 +319,7 @@ export function FriendsCorner({
     .filter(Boolean)
     .join(', ');
   return (
-    <div ref={slot} className={styles.railSlot}>
+    <div ref={slot} className={styles.railSlot} data-sheet={open || undefined}>
       <VoiceCorner
         view={view}
         ring={settings.chatSound && myPresenceMode(view) !== 'dnd'}
@@ -357,6 +364,10 @@ export function FriendsCorner({
             onOpenWorlds={() => {
               setOpen(false);
               onOpenWorlds();
+            }}
+            onOpenView={(next) => {
+              setOpen(false);
+              onOpenView?.(next);
             }}
             mcPlay={
               onPlayInstallation === undefined || onNewInstallation === undefined
@@ -507,6 +518,7 @@ function FriendsSheet({
   onOpenAccounts,
   onOpenWorld,
   onOpenWorlds,
+  onOpenView,
   mcPlay,
   onClose,
 }: {
@@ -518,6 +530,7 @@ function FriendsSheet({
   onOpenAccounts: () => void;
   onOpenWorld: (room: string) => void;
   onOpenWorlds: () => void;
+  onOpenView: (view: 'home' | 'mods' | 'settings') => void;
   mcPlay: McPlay | undefined;
   onClose: () => void;
 }) {
@@ -574,7 +587,10 @@ function FriendsSheet({
   const chatOpen =
     !unconfirmed && view.signedIn && tab === 'chats' && !grouping && room !== undefined;
   const groupOpen = !unconfirmed && view.signedIn && tab === 'chats' && grouping;
-  usePhoneBack(!chatOpen && !groupOpen, onClose, 'overlay');
+  // Fenek, the AI helper, is a chat of its own, pinned first.
+  const fenekOpen = !unconfirmed && ready && tab === 'chats' && !grouping && place.room === FENEK;
+  const fenekShown = matches(strings.friends.fenek.name, query);
+  usePhoneBack(!chatOpen && !groupOpen && !fenekOpen, onClose, 'overlay');
   usePhoneBack(
     groupOpen,
     () => {
@@ -586,8 +602,20 @@ function FriendsSheet({
   const fewFriends = view.friends.length < 2;
   const nothingFound =
     query.trim().length > 0 &&
+    !fenekShown &&
     !view.rooms.some((r) => matches(roomTitle(r, view.me), query)) &&
     !view.friends.some((person) => matches(person.nick, query));
+
+  const addFriend = () => {
+    // With no friends the first step in the chats tab has the field.
+    if (view.friends.length === 0) show({ tab: 'chats', room: null, grouping: false });
+    else show({ tab: 'friends' });
+    setAddFocus(true);
+  };
+  const newGroup = () => {
+    if (fewFriends) setNeedsShown(true);
+    else show({ tab: 'chats', grouping: true });
+  };
 
   let body;
   if (unconfirmed) {
@@ -674,16 +702,34 @@ function FriendsSheet({
           {tab === 'chats' && (
             <div
               className={styles.split}
-              data-open={grouping || room !== undefined ? 'pane' : undefined}
+              data-open={grouping || room !== undefined || fenekOpen ? 'pane' : undefined}
             >
               <div className={styles.side}>
                 {view.friends.length === 0 && view.rooms.length === 0 ? (
-                  <GhostRows />
+                  <>
+                    {ready && (
+                      <FenekRow
+                        chosen={fenekOpen}
+                        onOpen={() => {
+                          openRoom(FENEK);
+                        }}
+                      />
+                    )}
+                    <GhostRows />
+                  </>
                 ) : (
                   <>
                     <Search value={query} onChange={setQuery} />
                     <OnlineFaces view={view} heads={heads} onOpen={openRoom} />
                     <div className={styles.chatList}>
+                      {ready && fenekShown && (
+                        <FenekRow
+                          chosen={fenekOpen}
+                          onOpen={() => {
+                            openRoom(FENEK);
+                          }}
+                        />
+                      )}
                       <ChatList
                         view={view}
                         heads={heads}
@@ -714,6 +760,25 @@ function FriendsSheet({
                         room: created ?? current.room,
                         grouping: false,
                       }));
+                    }}
+                  />
+                ) : fenekOpen && view.me !== null ? (
+                  <FenekChat
+                    key={view.me.id}
+                    account={view.me.id}
+                    onBack={() => {
+                      onPlace((current) => ({ ...current, room: null }));
+                    }}
+                    onAction={(action, question) => {
+                      if (action === 'open_mods') onOpenView('mods');
+                      else if (action === 'open_installations') onOpenView('home');
+                      else if (action === 'open_settings') onOpenView('settings');
+                      else if (action === 'open_accounts') onOpenAccounts();
+                      else if (action === 'open_friends') show({ tab: 'friends', room: null });
+                      else {
+                        onClose();
+                        openReview({ kind: 'question', message: question });
+                      }
                     }}
                   />
                 ) : room !== undefined ? (
@@ -791,37 +856,49 @@ function FriendsSheet({
         </h2>
         {ready && view.me !== null && <StatusPill me={view.me} view={view} heads={heads} />}
         <span className={styles.headGap} />
-        {ready && (
-          <Button
-            size="small"
-            onClick={() => {
-              // With no friends the first step in the chats tab has the field.
-              if (view.friends.length === 0) show({ tab: 'chats', room: null, grouping: false });
-              else show({ tab: 'friends' });
-              setAddFocus(true);
-            }}
-          >
-            <Icon name="plus" size={16} />
-            {t.addFriend}
-          </Button>
-        )}
-        {ready && (
-          <Button
-            ref={plus}
-            size="small"
-            className={styles.square}
-            aria-label={t.newGroup}
-            title={fewFriends ? t.newGroupNeeds : t.newGroup}
-            // Not yet for so few friends: a press says why.
-            aria-disabled={fewFriends || undefined}
-            data-unavailable={fewFriends || undefined}
-            onClick={() => {
-              if (fewFriends) setNeedsShown(true);
-              else show({ tab: 'chats', grouping: true });
-            }}
-          >
-            <Icon name="plus" size={18} />
-          </Button>
+        {ready && onPhone() ? (
+          // A phone has room for one button: "+" holds Add a friend and New group.
+          <MoreMenu
+            label={t.addOrGroup}
+            ariaLabel={t.addOrGroup}
+            icon={<Icon name="plus" size={18} />}
+            iconOnly
+            caret={false}
+            current={false}
+            buttonClassName={styles.plusMenu}
+            entries={[
+              { kind: 'item', key: 'add', label: t.addFriend, onSelect: addFriend },
+              {
+                kind: 'item',
+                key: 'group',
+                label: t.newGroup,
+                ...(fewFriends ? { hint: t.newGroupNeeds } : {}),
+                onSelect: newGroup,
+              },
+            ]}
+          />
+        ) : (
+          ready && (
+            <>
+              <Button size="small" onClick={addFriend}>
+                <Icon name="plus" size={16} />
+                {t.addFriend}
+              </Button>
+              <Button
+                ref={plus}
+                size="small"
+                className={styles.square}
+                aria-label={t.newGroup}
+                title={fewFriends ? t.newGroupNeeds : t.newGroup}
+                // Not yet for so few friends: a press says why.
+                aria-disabled={fewFriends || undefined}
+                data-unavailable={fewFriends || undefined}
+                onClick={newGroup}
+              >
+                <Icon name="plus" size={18} />
+              </Button>
+            </>
+          )
         )}
         <button
           type="button"

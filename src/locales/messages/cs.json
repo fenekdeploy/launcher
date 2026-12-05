@@ -247,7 +247,6 @@
         "open": "Otevřít",
         "recheck": "Znovu ověřit",
         "recheckAt": "Znovu ověřit po {time}",
-        "linkChannel": "Propojit kanál",
         "views": "{count, plural, one {# zhlédnutí} few {# zhlédnutí} many {# zhlédnutí} other {# zhlédnutí}}",
         "earned": "výdělek {amount}",
         "window": "Období počítání",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Moje kanály",
-        "none": "Zatím tu nejsou žádné kanály. Propoj kanály, na kterých zveřejňuješ videa. Počítají se jen videa z těchto kanálů.",
         "noneQuiet": "Zatím tu nejsou žádné kanály. Tvůj kanál se tu objeví automaticky, jakmile najdeme tvůj odkaz v názvu nebo popisu prvního přidaného videa.",
-        "quiet": "Nové kanály se přidávají automaticky, když ve videu najdeme tvůj odkaz. Můžeš mít celkem až 10 kanálů.",
-        "link": "Propojit {platform}",
-        "soon": "{platform}: propojení zatím není dostupné",
-        "opened": "Přihlas se na {platform} v právě otevřeném prohlížeči, pak se vrať a klikni na Obnovit.",
-        "refresh": "Obnovit",
-        "notReady": "Propojení kanálů {platform} zatím není dostupné."
+        "quiet": "Nové kanály se přidávají automaticky, když ve videu najdeme tvůj odkaz. Můžeš mít celkem až 10 kanálů."
       },
       "next": {
-        "linkChannel": "Další krok: propoj kanál, na kterém zveřejňuješ videa.",
         "addVideo": "Další krok: zveřejni video se svým odkazem v popisu a přidej ho níže.",
         "fix": "{count, plural, one {# video potřebuje} few {# videa potřebují} many {# videa potřebují} other {# videí potřebuje}} opravit. Podívej se do sekce „Moje videa“."
       },
       "kinds": {
         "vkpost": "Příspěvky na VK",
         "twitchclip": "Klipy z Twitche"
+      },
+      "updateFirst": {
+        "title": "Aktualizujte Launcher a vydělávejte",
+        "lead": "Sekce „Vydělat“ se od vydání této verze změnila, takže zdejší ceny a pravidla už nemusí platit. O zůstatek ani videa nepřijdete.",
+        "versions": "Máte verzi {mine}. Sekce „Vydělat“ vyžaduje verzi {needed} nebo novější.",
+        "update": "Aktualizovat",
+        "later": "Později"
       }
     },
     "palette": {
@@ -718,7 +717,8 @@
       "errorTitle": "Nepodařilo se spojit s jádrem launcheru",
       "retry": "Zkusit znovu",
       "unavailableTitle": "Data launcheru nejsou dostupná",
-      "noResponse": "Jádro launcheru neodpovědělo."
+      "noResponse": "Jádro launcheru neodpovědělo.",
+      "refused": "Kvůli chybě v launcheru se to nepodařilo. Restartujte launcher a zkuste to znovu, nebo ho aktualizujte."
     },
     "accountView": {
       "signInAgain": "Znovu se přihlásit",
@@ -2572,16 +2572,15 @@
       "folderMenu": {
         "mods": "Složka modů",
         "saves": "Složka světů",
-        "resourcepacks": "Složka balíčků modifikací",
         "shaderpacks": "Složka shaderů",
-        "logs": "Složka protokolů"
+        "logs": "Složka protokolů",
+        "resourcepacks": "Složka resource packů"
       },
       "phoneRenderer": "Vykreslovač OpenGL",
       "phoneRendererAuto": "Automaticky",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Automatická volba použije MobileGlues pro verze 1.17+ a GL4ES pro verzi 1.16 a starší modpacky. Nastavení měňte jen při chybách vykreslování ve hře nebo v modu.",
-      "phoneRendererWarnGl4es": "GL4ES podporuje jen OpenGL 2.1 — Minecraft 1.17+ obvykle potřebuje MobileGlues (nebo automatickou volbu).",
       "phoneRendererWarnMobileglues": "MobileGlues nepodporuje pevně dané vykreslovací funkce OpenGL 2.1 — v Minecraftu 1.16 a starších verzích se může zobrazit prázdná obrazovka. Použijte GL4ES (nebo automatickou volbu)."
     },
     "memory": {
@@ -2860,23 +2859,24 @@
         }
       },
       "helper": {
-        "title": "Pomocník",
-        "offer": "Nevíš, co se pokazilo? AI pomocník si přečte řádky s chybou a navrhne, co dělat.",
-        "ask": "Zeptat se pomocníka",
+        "title": "Fenek",
+        "offer": "Není jasné, co se pokazilo? Fenek si přečte řádky s chybou a navrhne, co dělat.",
+        "ask": "Zeptat se Feneka",
         "privacy": "Odešlou se jen řádky s chybou z protokolu a seznam modů, bez tvé přezdívky a cest k souborům.",
-        "reading": "Pomocník čte chybu…",
+        "reading": "Fenek čte chybu…",
         "wait": "Obvykle do 20 sekund.",
-        "answer": "Odpověď pomocníka",
-        "ai": "Tuto odpověď vytvořila AI podle řádků s chybou. Nemusí být správná.",
+        "answer": "Fenek",
+        "ai": "Fenek je AI a může se mýlit.",
         "helped": "Pomohlo to?",
         "yes": "Ano",
         "no": "Ne",
         "thanks": "Díky, bereme na vědomí.",
-        "report": "Pomocník si s tímto pádem neporadil. Pošli hlášení a podíváme se na to sami.",
-        "limit": "Dnešní limit otázek pro pomocníka je vyčerpaný. Přihlas se k účtu launcheru a můžeš položit ještě 2 otázky.",
-        "limitSigned": "Dnešní limit otázek pro pomocníka je vyčerpaný. Pošli hlášení a podíváme se na to sami.",
+        "report": "Fenek si s tímto pádem neporadil. Pošlete hlášení a podíváme se na to sami.",
+        "limit": "Dnešní limit otázek k pádům hry je vyčerpaný. Přihlaste se k účtu Launcheru a můžete položit ještě 2 otázky.",
+        "limitSigned": "Dnešní limit otázek k pádům hry je vyčerpaný. Pošlete hlášení a podíváme se na to sami.",
         "signIn": "Přihlásit se",
-        "busy": "Pomocník je právě přetížený. Zkus to později nebo pošli hlášení."
+        "busy": "Fenek je právě přetížený. Zkuste to později nebo pošlete hlášení.",
+        "more": "Zeptat se dál v chatu"
       },
       "search": {
         "title": "Najít viníka",
@@ -3218,11 +3218,9 @@
       "holds": "Složka hry této instalace zabírá {size}. Obsahuje i to, co jsi vytvořil nebo přidal:",
       "worlds": "{count, plural, one {# svět} few {# světy} many {# světa} other {# světů}} ({names})",
       "mods": "{count, plural, one {# mod} few {# mody} many {# modu} other {# modů}}",
-      "resourcePacks": "{count, plural, one {# balíček modifikací} few {# balíčky modifikací} many {# balíčku modifikací} other {# balíčků modifikací}}",
       "shaderPacks": "{count, plural, one {# balíček shaderů} few {# balíčky shaderů} many {# balíčku shaderů} other {# balíčků shaderů}}",
       "screenshots": "{count, plural, one {# snímek obrazovky} few {# snímky obrazovky} many {# snímku obrazovky} other {# snímků obrazovky}}",
       "offerBackup": "Vytvořit před odstraněním zálohu? Díky záloze celé instalace ji můžeš později obnovit v sekci „Zálohy“.",
-      "nothing": "Neobsahuje žádné světy, mody, balíčky modifikací ani snímky obrazovky.",
       "shared": "Herní soubory sdílené s ostatními instalacemi (knihovny, herní prostředky, Java) zůstanou zachovány.",
       "busy": "Počkej na dokončení probíhající operace nebo ukončení hry.",
       "backupAndDelete": "Zálohovat a odstranit",
@@ -3232,7 +3230,9 @@
       "deleted": "Instalace „{name}“ byla odstraněna.",
       "deletedWithBackup": "Instalace „{name}“ byla zálohována a odstraněna. Můžeš ji obnovit v sekci „Zálohy“.",
       "checking": "Kontrola obsahu složky…",
-      "retry": "Zkusit znovu"
+      "retry": "Zkusit znovu",
+      "resourcePacks": "{count, plural, one {# resource pack} few {# resource packy} many {# resource packu} other {# resource packů}}",
+      "nothing": "Neobsahuje žádné světy, mody, resource packy ani snímky obrazovky."
     },
     "steam": {
       "add": "Přidat do Steamu",
@@ -4220,7 +4220,6 @@
       "lastBackup": "Poslední záloha: {date}",
       "never": "Zatím bez zálohy",
       "whole": "Zálohovat celou instalaci",
-      "wholeHint": "Světy, mody, nastavení, balíčky modifikací a shadery této instalace.",
       "list": "Zálohy této instalace",
       "none": "Zatím žádné zálohy.",
       "scopeWorld": "Svět „{name}“",
@@ -4277,8 +4276,8 @@
       "parts": {
         "worlds": "Světy",
         "mods": "Mody",
-        "packs": "Balíčky modifikací a shadery",
-        "settings": "Nastavení"
+        "settings": "Nastavení",
+        "packs": "Resource packy a shadery"
       },
       "partsHint": {
         "worlds": "Každý zvlášť, podle dnů",
@@ -4309,7 +4308,8 @@
         "backHint": "Obnov svět nebo celou instalaci"
       },
       "deletedSpace": "{count, plural, one {# záloha · jejím smazáním se uvolní {size}} few {# zálohy · smazáním všech se uvolní {size}} many {# zálohy · smazáním všech se uvolní {size}} other {# záloh · smazáním všech se uvolní {size}}}",
-      "withoutCopy": "{count, plural, =0 {Žádné světy} one {# svět bez zálohy} few {# světy bez zálohy} many {# světa bez zálohy} other {# světů bez zálohy}}"
+      "withoutCopy": "{count, plural, =0 {Žádné světy} one {# svět bez zálohy} few {# světy bez zálohy} many {# světa bez zálohy} other {# světů bez zálohy}}",
+      "wholeHint": "Světy, mody, nastavení, resource packy a shadery této instalace."
     },
     "gallery": {
       "title": "Snímky obrazovky",
@@ -4414,14 +4414,14 @@
       "filterToggle": "Filtry",
       "sections": {
         "mod": "Mody",
-        "resourcepack": "Balíčky modifikací",
         "shader": "Shadery",
         "datapack": "Datové balíčky",
         "modpack": "Modpacky",
         "world": "Mapy",
         "installed": "Nainstalováno",
         "requests": "Moje žádosti",
-        "favourites": "Oblíbené"
+        "favourites": "Oblíbené",
+        "resourcepack": "Resource packy"
       },
       "sorts": {
         "relevance": "Relevance",
@@ -4526,10 +4526,10 @@
         "kinds": {
           "mod": "Mod",
           "modpack": "Modpack",
-          "resourcepack": "Balíček modifikací",
           "shader": "Shader",
           "datapack": "Datový balíček",
-          "world": "Mapa"
+          "world": "Mapa",
+          "resourcepack": "Resource pack"
         },
         "facts": {
           "downloads": "Stažení",
@@ -5011,12 +5011,11 @@
         "updatedSome": "{failed, plural, one {# soubor se nepodařilo automaticky aktualizovat.} few {# soubory se nepodařilo automaticky aktualizovat.} many {# souboru se nepodařilo automaticky aktualizovat.} other {# souborů se nepodařilo automaticky aktualizovat.}} Otevřete projekt a zjistěte proč.",
         "openFolder": "Otevřít složku modů",
         "empty": "Zatím tu nic není",
-        "emptyHint": "Tady se objeví mody, balíčky modifikací a shadery, které přidáš do této instalace. Najdeš je v katalogu:",
         "folders": {
           "mods": "Mody",
-          "resourcepacks": "Balíčky modifikací",
           "shaderpacks": "Shadery",
-          "datapacks": "Datové balíčky"
+          "datapacks": "Datové balíčky",
+          "resourcepacks": "Resource packy"
         },
         "off": "Vypnuto",
         "on": "Zapnuto",
@@ -5060,7 +5059,6 @@
         "publish": "Zveřejnit v katalogu",
         "shareCode": "Sdílet kódem",
         "publishTitle": "Zveřejnit modpack v katalogu",
-        "publishHint": "Modpack v katalogu hned uvidí všichni. Později ho můžeš skrýt. Mody, balíčky modifikací a shadery se berou z katalogu, takže v něm musí všechny být. Konfigurační soubory a nastavení se do modpacku zkopírují, kód a programy nikdy. Vypnuté soubory, protokoly a seznam serverů se vynechají. Komprimovaný modpack může mít nejvýše 512 MB.",
         "publishChecking": "Kontroluji soubory instalace…",
         "publishReady": "Připraveno: {linked} z katalogu, {bundled} ke zkopírování ({size}).",
         "publishMissing": "Tyto soubory nejsou v katalogu. Nejdřív je do něj přidej, nebo je odstraň:",
@@ -5099,7 +5097,6 @@
         "packHint": "Soubory modpacku se aktualizují spolu s ním. Mody, které jsi přidal navíc, zůstanou.",
         "removeQuestion": "Odstranit {name} z instalace? Soubor se smaže.",
         "chooseTitle": "Vybrat instalaci",
-        "chooseHint": "Tady se objeví její mody, balíčky modifikací a shadery. Můžeš je aktualizovat, vypnout nebo odstranit.",
         "noInstallations": "Zatím nemáš žádné instalace. Vytvoř nějakou v sekci „Instalace“ a její mody se objeví tady.",
         "packShared": "Nainstalováno z modpacku {title} pomocí kódu {code}",
         "packNewer": "Dostupná aktualizace",
@@ -5125,7 +5122,6 @@
         "publishGraphicsHint": "Hráči to mohou změnit. Pokud Vulkan nefunguje, launcher použije OpenGL.",
         "packGraphics": "Grafika: {pc}",
         "packGraphicsPhone": "Grafika: {pc}, na telefonu {phone}",
-        "dropHint": "Puštěním přidáte mody, balíčky modifikací nebo shadery",
         "dropAdded": "{count, plural, one {Přidán soubor: {names}} few {Přidány {count} soubory: {names}} many {Přidáno {count} souboru: {names}} other {Přidáno {count} souborů: {names}}}",
         "dropWrongLoader": "{count, plural, one {Soubor přidán, ale je určený pro jiný mod loader: {names}} few {Soubory přidány, ale jsou určené pro jiný mod loader: {names}} many {Soubory přidány, ale jsou určené pro jiný mod loader: {names}} other {Soubory přidány, ale jsou určené pro jiný mod loader: {names}}}",
         "dropBlocked": "{count, plural, one {Katalog zablokoval škodlivý soubor: {names}} few {Katalog zablokoval škodlivé soubory: {names}} many {Katalog zablokoval škodlivé soubory: {names}} other {Katalog zablokoval škodlivé soubory: {names}}}",
@@ -5174,7 +5170,11 @@
         "bulkNeededBy": "Některé z nich jsou potřeba pro další zapnuté mody: {names}. Bez nich se nespustí.",
         "bulkInWorlds": "Bloky z těchto modů jsou ve světech: {worlds}. Bez těchto modů bloky při příštím uložení světa zmizí.",
         "bulkAlsoRemove": "Odstranit i knihovny, které potřebovaly jen tyto mody: {names}",
-        "bulkCheckingNeeds": "Kontroluji závislosti…"
+        "bulkCheckingNeeds": "Kontroluji závislosti…",
+        "dropHint": "Puštěním přidáte mody, resource packy nebo shadery",
+        "emptyHint": "Zde se objeví mody, resource packy a shadery, které přidáte do této instalace. Najdete je v katalogu:",
+        "publishHint": "Modpack hned uvidí všichni v katalogu, později ho můžete skrýt. Mody, resource packy a shadery se berou z katalogu, takže v něm musí všechny být. Konfigurační soubory a nastavení se do modpacku zkopírují, kód a programy ale nikdy. Vypnuté soubory, protokoly a seznam serverů se vynechají. Po komprimaci může mít modpack nejvýše 512 MB.",
+        "chooseHint": "Zde se objeví její mody, resource packy a shadery. Můžete je tu aktualizovat, vypnout nebo odstranit."
       },
       "catalog": {
         "requestsGroup": "Tvé žádosti do katalogu",
@@ -5188,7 +5188,7 @@
           "datapack": "Všechny datové balíčky",
           "modpack": "Všechny modpacky",
           "world": "Všechny mapy",
-          "resourcepack": "Všechny balíčky modifikací"
+          "resourcepack": "Všechny resource packy"
         },
         "foundForBoth": "{count, plural, one {# projekt} few {# projekty} many {# projektu} other {# projektů}} pro Minecraft {game} a {loader}",
         "foundForGame": "{count, plural, one {# projekt} few {# projekty} many {# projektu} other {# projektů}} pro Minecraft {game}",
@@ -5330,12 +5330,10 @@
       "code": {
         "button": "Kód modpacku",
         "shareTitle": "Sdílet {name} kódem",
-        "shareHint": "Kamarád zadá kód na kartě Mody a získá stejné mody, balíčky modifikací a shadery z katalogu. Tvoje nastavení, světy a soubory, které nejsou v katalogu, zůstanou na tomto počítači. Kód se ukládá do tvého účtu, takže si tuto instalaci můžeš pořídit i na jiném svém počítači.",
         "checking": "Kontrolujeme soubory instalace…",
         "ready": "Pomocí kódu {count, plural, one {se bude sdílet # soubor z katalogu} few {se budou sdílet # soubory z katalogu} many {se bude sdílet # souboru z katalogu} other {se bude sdílet # souborů z katalogu}}.",
         "left": "Na tomto počítači {count, plural, one {zůstane # tvůj soubor} few {zůstanou # tvoje soubory} many {zůstane # tvého souboru} other {zůstane # tvých souborů}}.",
         "missing": "Tyto mody nejsou v katalogu. Nejdřív je přidej do katalogu, nebo je odeber:",
-        "nothing": "V této instalaci zatím nejsou žádné mody, balíčky modifikací ani shadery z katalogu.",
         "had": "Kód této instalace je {code}. Když ji pro kamarády aktualizuješ, kód zůstane stejný. Kamarádi, kteří už modpack mají, uvidí změny po kliknutí na Hrát.",
         "get": "Získat kód",
         "again": "Aktualizovat kamarádům",
@@ -5378,7 +5376,9 @@
         "inviteTitle": "Pozvat k modpacku",
         "inviteLead": "Kamarád dostane modpack v chatu a nainstaluje ho jedním kliknutím.",
         "inviteNoFriends": "Přidej si kamarády na kartě Přátelé, ať je můžeš zvát ke svým modpackům.",
-        "inviteNoLauncherHint": "Odkaz otevře modpack v Launcheru. Pokud kamarád Launcher nemá, otevře se stránka modpacku, kde si ho může stáhnout."
+        "inviteNoLauncherHint": "Odkaz otevře modpack v Launcheru. Pokud kamarád Launcher nemá, otevře se stránka modpacku, kde si ho může stáhnout.",
+        "shareHint": "Kamarád zadá kód na kartě Mody a získá stejné mody, resource packy a shadery z katalogu. Tvoje nastavení, světy a soubory, které nejsou v katalogu, zůstanou na tomto počítači. Kód se ukládá do tvého účtu, takže si tuto instalaci můžeš nainstalovat i na jiný svůj počítač.",
+        "nothing": "V této instalaci zatím nejsou žádné mody, resource packy ani shadery z katalogu."
       },
       "changes": {
         "game": "Minecraft",
@@ -5387,12 +5387,12 @@
         "added": "Přidáno: {count}",
         "updated": "Aktualizováno: {count}",
         "removed": "Odebráno: {count}",
-        "nothing": "Mody, balíčky modifikací a shadery zůstanou stejné.",
         "show": "Co se změnilo",
         "addedTitle": "Přidáno",
         "updatedTitle": "Aktualizováno",
         "removedTitle": "Odebráno",
-        "unnamed": "Soubor bez názvu"
+        "unnamed": "Soubor bez názvu",
+        "nothing": "Mody, resource packy a shadery zůstanou beze změny."
       },
       "packUpdate": {
         "title": "Modpack byl aktualizován",
@@ -5569,14 +5569,12 @@
         "packLead": "Modpack začíná jako instalace: launcher ji vytvoří ze složky a ty ji pak můžeš zveřejnit nebo uložit do souboru.",
         "pairsFinding": "Hledání nejlepší verze…",
         "pairsTitle": "Verze hry a mod loader",
-        "pairsHint": "{count, plural, one {Počítáno z # modu, balíčku modifikací nebo shaderu ve složce.} few {Počítáno ze # modů, balíčků modifikací a shaderů ve složce.} many {Počítáno z # modu, balíčku modifikací a shaderu ve složce.} other {Počítáno z # modů, balíčků modifikací a shaderů ve složce.}}",
         "pairName": "{target} · {count} z {total}",
         "pairBest": "nejlepší shoda",
         "pairLacks": "Chybí {names}",
         "pairLacksMore": "{count, plural, one {Chybí {names} a # další} few {Chybí {names} a # další} many {Chybí {names} a # dalšího} other {Chybí {names} a # dalších}}",
         "pairLacksCount": "{count, plural, one {# projekt nemá verzi} few {# projekty nemají verzi} many {# projektu nemá verzi} other {# projektů nemá verzi}}",
         "pairsNone": "Pro žádnou verzi hry není dostupný žádný projekt z této složky.",
-        "pairsNoneKind": "Ve složce nejsou žádné mody, balíčky modifikací ani shadery, které by šly přidat do instalace.",
         "newName": "Název instalace",
         "newCreating": "Vytváření instalace…",
         "newMake": "Vytvořit a instalovat {count}",
@@ -5585,7 +5583,9 @@
         "moveUp": "Posunout nahoru",
         "moveDown": "Posunout dolů",
         "dragHint": "Přetažením změníš pořadí",
-        "copyLink": "Kopírovat odkaz"
+        "copyLink": "Kopírovat odkaz",
+        "pairsHint": "{count, plural, one {Výpočet vychází z # modu, resource packu nebo shaderu ve složce.} few {Výpočet vychází z # modů, resource packů a shaderů ve složce.} many {Výpočet vychází z # modu, resource packu a shaderu ve složce.} other {Výpočet vychází z # modů, resource packů a shaderů ve složce.}}",
+        "pairsNoneKind": "Ve složce nejsou žádné mody, resource packy ani shadery, které lze přidat do instalace."
       }
     },
     "worlds": {
@@ -7514,6 +7514,66 @@
         "shareServer": "Ukazovat přátelům server, na kterém hraji",
         "shareServerHint": "Přátelé se budou moct připojit k veřejnému serveru jedním kliknutím.",
         "joinServer": "Připojit se k {server}"
+      },
+      "addOrGroup": "Přidat přítele nebo vytvořit skupinu",
+      "fenek": {
+        "name": "Fenek",
+        "role": "AI pomocník Launcheru",
+        "preview": "Pomůžu s mody, pády hry i hraním s přáteli",
+        "tip": "Fenek je AI pomocník a může se mýlit. Neposílejte mu hesla, e-mailové adresy ani telefonní čísla.",
+        "tipOk": "Rozumím",
+        "greeting": "Ahoj! Jsem Fenek. Ptejte se na instalace, mody, hraní s přáteli nebo pády hry. Odpověď najdu v naší nápovědě.",
+        "write": "Zeptejte se Feneka",
+        "send": "Odeslat",
+        "typing": "Fenek píše…",
+        "you": "Vy, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Nápověda: {title}",
+        "actions": {
+          "open_mods": "Otevřít Mody",
+          "open_installations": "Otevřít Instalace",
+          "open_friends": "Otevřít Přátele",
+          "open_settings": "Otevřít Nastavení",
+          "open_accounts": "Otevřít Účty",
+          "ask_team": "Zeptat se týmu"
+        },
+        "kinds": {
+          "fallback": "Na to se mi nepodařilo odpovědět. Zkuste se zeptat jinak.",
+          "safety": "O tom je lepší si promluvit s dospělým, kterému důvěřujete. Pokud je vám zle nebo máte strach, řekněte to rodičům nebo jinému dospělému, kterého znáte.",
+          "off": "Fenek teď odpočívá. Zkuste to o něco později."
+        },
+        "problems": {
+          "signed_out": "Pokud se chcete zeptat Feneka, přihlaste se ke svému účtu v Launcheru.",
+          "network": "Nedaří se připojit k serveru. Zkontrolujte připojení k internetu.",
+          "away": "Fenek tu teď není. Zkuste to o něco později.",
+          "waiting": "Fenek ještě odpovídá na předchozí otázku.",
+          "limit": "Dnešní limit otázek je vyčerpaný. Vraťte se zítra.",
+          "busy": "Fenekovi teď píše hodně hráčů. Zkuste to za minutu.",
+          "slow": "Fenek nestihl odpovědět. Zeptejte se znovu.",
+          "muted": "Momentálně nemůžete psát do chatů.",
+          "banned": "Váš účet má zablokovaný přístup k chatům.",
+          "email_not_confirmed": "Pokud se chcete zeptat Feneka, potvrďte svou e-mailovou adresu.",
+          "invalid": "Tuto otázku nelze odeslat. Zkuste ji zkrátit.",
+          "server": "Něco se pokazilo. Zkuste to znovu."
+        },
+        "secret": "Tohle vypadá jako kód nebo heslo. Fenek je nepotřebuje, proto zpráva nebyla odeslána.",
+        "menu": "Možnosti chatu s Fenekem",
+        "report": "Nahlásit poslední odpověď",
+        "reportHint": "Tým zkontroluje odpověď i vaši otázku",
+        "reported": "Děkujeme! Tým tuto odpověď zkontroluje.",
+        "clear": "Vymazat konverzaci",
+        "clearAsk": "Vymazat konverzaci s Fenekem? Je uložená jen na tomto zařízení.",
+        "clearYes": "Vymazat",
+        "cancel": "Zrušit",
+        "crashAsk": "Zeptat se Feneka",
+        "crashQuestion": "Hra se zastavila: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Vypadá to na problém s mody: {mods}.",
+        "crashWhat": "Co mám dělat?",
+        "suggest": "Navrhnout do nápovědy",
+        "suggestHint": "Tým dostane jen tuto otázku, bez vašeho jména a zbytku konverzace. Podle takových otázek pak doplňuje nápovědu.",
+        "suggested": "Děkujeme! Tým se podívá, co do nápovědy doplnit.",
+        "suggestedMark": "Odesláno týmu"
       }
     },
     "voice": {
@@ -8523,11 +8583,9 @@
       "update": "Aktualizovat",
       "versionNewest": "{version} · nejnovější",
       "materials": "Materiály NVIDIA",
-      "materialsHint": "Balíček modifikací s RTX texturami, zapne se automaticky · {size}",
       "world": "Ukázkový svět NVIDIA",
       "worldHint": "Přidá se mezi tvoje světy · {size}",
       "notInVersion": "V této verzi není",
-      "materialsCardHint": "Balíček modifikací NVIDIA je ve hře zapnutý. Vypni ho, pokud chceš hrát s běžnými texturami.",
       "worldCardHint": "Svět NVIDIA RTX Demo se objeví mezi tvými světy. Vypnutím této volby se svět nesmaže.",
       "create": "Vytvořit a stáhnout",
       "creating": "Vytváření…",
@@ -8545,7 +8603,9 @@
       "firstRun": "První spuštění",
       "firstRunHint": "U každé verze trvá poprvé déle: RTX se rozbaluje a sestavuje shadery",
       "speedMods": "Mody pro vyšší výkon",
-      "speedModsHint": "Sem se neinstalují: Sodium, Iris a podobné mody brání fungování RTX"
+      "speedModsHint": "Sem se neinstalují: Sodium, Iris a podobné mody brání fungování RTX",
+      "materialsHint": "Resource pack s RTX texturami, zapne se automaticky · {size}",
+      "materialsCardHint": "Resource pack NVIDIA je ve hře zapnutý. Pokud chcete hrát s běžnými texturami, vypněte ho."
     },
     "keyConflicts": {
       "title": "Kolize kláves",
@@ -8625,15 +8685,14 @@
           "pack": "Modpack",
           "world": "Svět",
           "mod": "Mod",
-          "resourcePack": "Balíček modifikací",
           "skin": "Vzhled postavy",
-          "shaderPack": "Shadery"
+          "shaderPack": "Shadery",
+          "resourcePack": "Resource pack"
         },
         "installPack": "Otevřít modpack v katalogu",
         "packNotInCatalog": "Tento modpack není v katalogu. Launcher instaluje jen modpacky z katalogu.",
         "addWorld": "Přidat svět",
         "addMod": "Přidat mod",
-        "addResourcePack": "Přidat balíček modifikací",
         "makeSkin": "Použít jako vzhled",
         "where": "Do které instalace?",
         "notFromCatalog": "Mimo katalog",
@@ -8645,19 +8704,20 @@
         "noSpace": "V telefonu není pro tento soubor dost místa.",
         "tooLarge": "Soubor je pro launcher příliš velký.",
         "unreadable": "Soubor se nepodařilo přečíst.",
-        "addShaderPack": "Přidat shadery"
+        "addShaderPack": "Přidat shadery",
+        "addResourcePack": "Přidat resource pack"
       },
       "folderFallback": {
         "titles": {
           "game": "Složka hry",
           "mods": "Složka modů",
           "saves": "Složka světů",
-          "resourcepacks": "Složka balíčků modifikací",
           "shaderpacks": "Složka shaderů",
           "logs": "Složka protokolů",
           "screenshots": "Složka snímků obrazovky",
           "config": "Složka nastavení",
-          "crashReports": "Složka hlášení o pádech"
+          "crashReports": "Složka hlášení o pádech",
+          "resourcepacks": "Složka resource packů"
         },
         "intro": "Firmware telefonu nedovolil přímo otevřít systémového správce souborů. Tuto složku můžete otevřít ručně v aplikaci Soubory nebo ZArchiver – launcher už je připojený k systémovému úložišti Androidu.",
         "pathLabel": "Cesta ve správci souborů",
@@ -9213,20 +9273,19 @@
       "dismiss": "Příště nezobrazovat"
     },
     "rosetta": {
-      "title": "Pro spuštění nainstalujte Rosetta 2",
-      "lead": "Starší verze Minecraftu na Macu používají knihovny pro Intel. Aby fungovaly i na čipech Apple, stačí jednou nainstalovat Rosetta 2 od Applu.",
-      "leadVersion": "Minecraft {version} na Macu používá knihovny pro Intel. Aby fungoval i na čipech Apple, stačí jednou nainstalovat Rosetta 2 od Applu.",
-      "stepOpen": "Otevřete na Macu Terminál.",
-      "stepRun": "Vložte a spusťte tento příkaz a poté potvrďte instalaci:",
-      "stepRetry": "Vraťte se sem a klikněte na „Zkusit znovu“. Rosetta 2 stačí nainstalovat jen jednou.",
-      "commandLabel": "Příkaz pro instalaci Rosetta 2 v Terminálu",
-      "copy": "Kopírovat",
-      "copied": "Zkopírováno",
-      "copyFailed": "Příkaz se nepodařilo zkopírovat — označte ho a zkopírujte ručně.",
-      "openTerminal": "Otevřít Terminál",
+      "title": "Tato verze potřebuje Rosetta 2",
+      "lead": "Starší verze Minecraftu byly vytvořeny pro Macy s procesory Intel. Díky Rosetta 2 od Applu poběží i na tomto Macu. Stačí ji nainstalovat jednou.",
+      "leadVersion": "Minecraft {version} byl vytvořen pro Macy s procesory Intel. Díky Rosetta 2 od Applu poběží i na tomto Macu. Stačí ji nainstalovat jednou.",
       "tryAgain": "Zkusit znovu",
-      "close": "Zavřít",
-      "howToInstall": "Jak nainstalovat Rosetta 2"
+      "howToInstall": "Nainstalovat Rosetta 2",
+      "password": "Mac vás požádá o heslo. Pokud ho neznáte, požádejte dospělého, aby ho zadal.",
+      "install": "Nainstalovat",
+      "notNow": "Teď ne",
+      "installing": "Instaluje se Rosetta 2… Poté bude instalace {name} automaticky pokračovat.",
+      "installingAlone": "Instaluje se Rosetta 2…",
+      "cancelled": "Rosetta 2 se nenainstalovala, protože bylo zavřeno okno pro zadání hesla.",
+      "failed": "Rosetta 2 se nepodařilo nainstalovat. Zkontrolujte připojení k internetu a zkuste to znovu.",
+      "help": "Rosetta 2 je bezplatný nástroj od Applu, díky kterému aplikace vytvořené pro Macy s procesory Intel fungují i na Macích s čipy Apple. Kliknutím na „Nainstalovat“ přijímáte licenční podmínky Applu pro tento nástroj. Rosetta 2 můžete nainstalovat i sami: otevřete Terminál a spusťte příkaz {command}."
     }
   },
   "errors": {
@@ -9968,7 +10027,6 @@
     "This installation has too many files to duplicate.": "Tato instalace má příliš mnoho souborů na vytvoření duplikátu.",
     "This installation has no game settings yet. Play it first.": "Tato instalace zatím nemá nastavení hry. Nejdřív si v ní zahraj.",
     "This installation has no mod loader.": "Tato instalace nemá mod loader.",
-    "This installation has no mods, resource packs or shaders from the catalog to share.": "V této instalaci nejsou žádné mody, balíčky modifikací ani shadery z katalogu, které by šlo sdílet.",
     "This installation is already being installed or waiting in the queue.": "Tato instalace se už instaluje nebo čeká ve frontě.",
     "This installation is already looking for the mod that crashes the game.": "V této instalaci už probíhá hledání modu, který způsobuje pád hry.",
     "This installation is busy. Wait for the current operation to finish.": "Instalace je zaneprázdněná. Počkej na dokončení probíhající operace.",
@@ -10254,8 +10312,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Tento soubor není mod pro Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Přetáhněte jen jednu složku, jeden zip nebo jeden .mrpack.",
     "Too many files selected.": "Je vybráno příliš mnoho souborů.",
-    "Opening Terminal": "Otevírání Terminálu",
-    "Opening Terminal is only available on macOS.": "Terminál lze otevřít jen na macOS.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Tato verze Minecraftu na čipech Apple vyžaduje Rosettu 2. Otevřete Terminál, spusťte příkaz softwareupdate --install-rosetta a zkuste to znovu.",
     "Choose a name for the installation.": "Zadejte název instalace.",
     "Choose an installation to update.": "Vyberte instalaci k aktualizaci.",
@@ -10270,6 +10326,12 @@
     "This content cannot be added.": "Tento obsah nelze přidat.",
     "This installation no longer exists.": "Tato instalace už neexistuje.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Ve stahování čeká příliš mnoho položek. Počkejte, až se část dokončí.",
-    "Wait until the builds in Downloads are imported.": "Počkejte, až se importují modpacky ze Stahování."
+    "Wait until the builds in Downloads are imported.": "Počkejte, až se importují modpacky ze Stahování.",
+    "This installation has no mods, resource packs or shaders from the catalog to share.": "V této instalaci nejsou žádné mody, resource packy ani shadery z katalogu, které by šlo sdílet.",
+    "Installing Rosetta 2": "Instalace Rosetta 2",
+    "Rosetta 2 could not be installed.": "Rosetta 2 se nepodařilo nainstalovat.",
+    "The Rosetta 2 install stopped.": "Instalace Rosetta 2 se přerušila.",
+    "The Rosetta 2 install was cancelled.": "Instalace Rosetta 2 byla zrušena.",
+    "The game for this installation is running. Close it, then try again.": "Hra z této instalace právě běží. Zavřete ji a zkuste to znovu."
   }
 }

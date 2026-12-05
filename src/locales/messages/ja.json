@@ -247,7 +247,6 @@
         "open": "開く",
         "recheck": "再確認",
         "recheckAt": "{time}以降に再確認",
-        "linkChannel": "チャンネル連携",
         "views": "{count, plural, other {#回視聴}}",
         "earned": "獲得額 {amount}",
         "window": "集計期間",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "マイチャンネル",
-        "none": "まだチャンネルがありません。動画を投稿しているチャンネルを連携してください。連携したチャンネルの動画だけが集計されます。",
         "noneQuiet": "まだチャンネルがありません。最初に追加した動画のタイトルや説明欄であなたのリンクが見つかると、チャンネルが自動でここに表示されます。",
-        "quiet": "動画内であなたのリンクが見つかると、新しいチャンネルが自動で追加されます。合計10チャンネルまで登録できます。",
-        "link": "{platform}を連携",
-        "soon": "{platform}：連携はまだ利用できません",
-        "opened": "開いたブラウザーで{platform}にログインしてから、ここに戻って更新してください。",
-        "refresh": "更新",
-        "notReady": "{platform}のチャンネル連携はまだ利用できません。"
+        "quiet": "動画内であなたのリンクが見つかると、新しいチャンネルが自動で追加されます。合計10チャンネルまで登録できます。"
       },
       "next": {
-        "linkChannel": "次のステップ：動画を投稿するチャンネルを連携しましょう。",
         "addVideo": "次のステップ：説明欄に自分のリンクを入れた動画を公開し、下に追加しましょう。",
         "fix": "{count, plural, other {#本の動画に修正が必要です。}}「自分の動画」を確認してください。"
       },
       "kinds": {
         "vkpost": "VKの投稿",
         "twitchclip": "Twitchのクリップ"
+      },
+      "updateFirst": {
+        "title": "「稼ぐ」を使うにはランチャーを更新してください",
+        "lead": "このバージョンの公開後に「稼ぐ」が変更されたため、ここに表示される価格やルールは古い可能性があります。残高と動画はそのまま残っています。",
+        "versions": "現在のバージョンは {mine} です。「稼ぐ」には {needed} 以降が必要です。",
+        "update": "更新",
+        "later": "後で"
       }
     },
     "palette": {
@@ -718,7 +717,8 @@
       "errorTitle": "ランチャーのコアに接続できませんでした",
       "retry": "再試行",
       "unavailableTitle": "ランチャーのデータを利用できません",
-      "noResponse": "ランチャーのコアから応答がありませんでした。"
+      "noResponse": "ランチャーのコアから応答がありませんでした。",
+      "refused": "ランチャーのエラーで処理できませんでした。ランチャーを再起動してもう一度試すか、アップデートしてください。"
     },
     "accountView": {
       "signInAgain": "再サインイン",
@@ -2581,7 +2581,6 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "自動では、1.17以降にはMobileGlues、1.16および古いModパックにはGL4ESを選びます。ゲームやModの表示に問題がある場合だけ変更してください。",
-      "phoneRendererWarnGl4es": "GL4ESはOpenGL 2.1にしか対応していません。Minecraft 1.17以降では通常、MobileGlues（または「自動」）が必要です。",
       "phoneRendererWarnMobileglues": "MobileGluesはOpenGL 2.1の固定機能に対応していないため、Minecraft 1.16以前では画面に何も表示されないことがあります。GL4ES（または「自動」）を使ってください。"
     },
     "memory": {
@@ -2860,23 +2859,24 @@
         }
       },
       "helper": {
-        "title": "ヘルパー",
-        "offer": "原因がわからないときは、AIヘルパーがエラーの内容を読み取り、対処方法を提案します。",
-        "ask": "ヘルパーに聞く",
+        "title": "フェネック",
+        "offer": "原因がわかりませんか？フェネックがエラーの行を読み取り、対処方法を提案します。",
+        "ask": "フェネックに聞く",
         "privacy": "送信されるのはログのエラー行とMod一覧だけです。プレイヤー名やファイルのパスは含まれません。",
-        "reading": "ヘルパーがエラーを確認中…",
+        "reading": "フェネックがエラーを確認中…",
         "wait": "通常20秒以内に終わります。",
-        "answer": "ヘルパーの回答",
-        "ai": "エラーの内容をもとにAIが作成した回答です。間違っている場合もあります。",
+        "answer": "フェネック",
+        "ai": "フェネックはAIなので、間違えることもあります。",
         "helped": "役に立ちましたか？",
         "yes": "はい",
         "no": "いいえ",
         "thanks": "ご協力ありがとうございます。",
-        "report": "ヘルパーではこのクラッシュの原因を特定できませんでした。レポートを送信していただければ、開発チームが直接調べます。",
-        "limit": "今日ヘルパーに質問できる回数を使い切りました。ランチャーのアカウントにログインすると、あと2回質問できます。",
-        "limitSigned": "今日ヘルパーに質問できる回数を使い切りました。レポートを送信していただければ、開発チームが直接調べます。",
+        "report": "フェネックではこのクラッシュの原因を特定できませんでした。レポートを送信していただければ、開発チームが直接調べます。",
+        "limit": "今日クラッシュについて質問できる回数を使い切りました。ランチャーのアカウントにログインすると、あと2回質問できます。",
+        "limitSigned": "今日クラッシュについて質問できる回数を使い切りました。レポートを送信していただければ、開発チームが直接調べます。",
         "signIn": "ログイン",
-        "busy": "現在ヘルパーにアクセスが集中しています。後でもう一度試すか、レポートを送信してください。"
+        "busy": "現在フェネックにアクセスが集中しています。後でもう一度試すか、レポートを送信してください。",
+        "more": "チャットでさらに質問"
       },
       "search": {
         "title": "原因を探す",
@@ -7514,6 +7514,66 @@
         "shareServer": "プレイ中のサーバーをフレンドに表示",
         "shareServerHint": "公開サーバーなら、フレンドがワンクリックで参加できます。",
         "joinServer": "{server}に参加"
+      },
+      "addOrGroup": "フレンド追加・グループ作成",
+      "fenek": {
+        "name": "フェネック",
+        "role": "ランチャーのAIアシスタント",
+        "preview": "Modやクラッシュ、フレンドとのプレイをお手伝いします",
+        "tip": "フェネックはAIアシスタントなので、間違えることもあります。パスワードやメールアドレス、電話番号は送らないでください。",
+        "tipOk": "わかりました",
+        "greeting": "こんにちは！フェネックです。インスタンスやMod、フレンドとのプレイ、クラッシュについて質問してください。ヘルプをもとにお答えします。",
+        "write": "フェネックに質問",
+        "send": "送信",
+        "typing": "フェネックが入力中…",
+        "you": "あなた、{time}",
+        "fenekAt": "フェネック、{time}",
+        "help": "ヘルプ：{title}",
+        "actions": {
+          "open_mods": "Modを開く",
+          "open_installations": "インスタンスを開く",
+          "open_friends": "フレンドを開く",
+          "open_settings": "設定を開く",
+          "open_accounts": "アカウントを開く",
+          "ask_team": "運営に質問"
+        },
+        "kinds": {
+          "fallback": "うまく答えられませんでした。聞き方を変えてみてください。",
+          "safety": "そのことは、信頼できる大人に相談してみてください。つらかったり怖かったりするときは、保護者や知っている大人に話してください。",
+          "off": "フェネックは今お休み中です。少し待ってからまた来てください。"
+        },
+        "problems": {
+          "signed_out": "フェネックに質問するには、ランチャーのアカウントにログインしてください。",
+          "network": "サーバーに接続できません。インターネット接続を確認してください。",
+          "away": "フェネックは今席を外しています。少し待ってからまた来てください。",
+          "waiting": "フェネックはまだ前の質問に回答中です。",
+          "limit": "今日の質問回数の上限に達しました。また明日来てください。",
+          "busy": "今はフェネックへの質問が集中しています。1分ほど待ってからもう一度お試しください。",
+          "slow": "フェネックの回答が間に合いませんでした。もう一度質問してください。",
+          "muted": "現在、チャットに書き込むことはできません。",
+          "banned": "このアカウントではチャットを利用できません。",
+          "email_not_confirmed": "フェネックに質問するには、メールアドレスの確認を済ませてください。",
+          "invalid": "この質問は送信できません。もう少し短くしてください。",
+          "server": "問題が発生しました。もう一度お試しください。"
+        },
+        "secret": "コードやパスワードのような内容が含まれています。フェネックには不要な情報なので、メッセージは送信されませんでした。",
+        "menu": "フェネックのチャット操作",
+        "report": "直前の回答を報告",
+        "reportHint": "運営が回答と質問を確認します",
+        "reported": "ありがとうございます！運営がこの回答を確認します。",
+        "clear": "会話を削除",
+        "clearAsk": "フェネックとの会話を削除しますか？会話はこの端末にのみ保存されています。",
+        "clearYes": "削除",
+        "cancel": "キャンセル",
+        "crashAsk": "フェネックに質問",
+        "crashQuestion": "ゲームが停止しました：{cause}。",
+        "crashGame": "Minecraft {version}。",
+        "crashMods": "原因の可能性があるMod：{mods}。",
+        "crashWhat": "どうすればいいですか？",
+        "suggest": "ヘルプに追加を提案",
+        "suggestHint": "この質問だけが運営に送信されます。名前や他の会話は送信されません。運営はこうした質問をもとに、ヘルプに回答を追加します。",
+        "suggested": "ありがとうございます！ヘルプに追加する内容を運営が検討します。",
+        "suggestedMark": "運営に送信済み"
       }
     },
     "voice": {
@@ -9213,20 +9273,19 @@
       "dismiss": "次回から表示しない"
     },
     "rosetta": {
-      "title": "起動にはRosetta 2が必要です",
-      "lead": "Mac版の古いMinecraftはIntel用のライブラリを使用しています。Appleシリコン搭載のMacで起動するには、AppleのRosetta 2をインストールしてください。インストールは一度だけで済みます。",
-      "leadVersion": "Mac版のMinecraft {version}はIntel用のライブラリを使用しています。Appleシリコン搭載のMacで起動するには、AppleのRosetta 2をインストールしてください。インストールは一度だけで済みます。",
-      "stepOpen": "Macで「ターミナル」を開いてください。",
-      "stepRun": "次のコマンドを貼り付けて実行し、確認が表示されたらインストールを許可してください。",
-      "stepRetry": "この画面に戻り、「再試行」を押してください。Rosetta 2のインストールは一度だけで済みます。",
-      "commandLabel": "Rosetta 2をインストールするターミナルコマンド",
-      "copy": "コピー",
-      "copied": "コピー済み",
-      "copyFailed": "コマンドをコピーできませんでした。コマンドを選択して手動でコピーしてください。",
-      "openTerminal": "ターミナルを開く",
+      "title": "このバージョンにはRosetta 2が必要です",
+      "lead": "古いバージョンのMinecraftはIntel搭載Mac向けに作られています。AppleのRosetta 2を使うと、このMacでも起動できます。インストールは一度だけで済みます。",
+      "leadVersion": "Minecraft {version}はIntel搭載Mac向けに作られています。AppleのRosetta 2を使うと、このMacでも起動できます。インストールは一度だけで済みます。",
       "tryAgain": "再試行",
-      "close": "閉じる",
-      "howToInstall": "Rosetta 2のインストール方法"
+      "howToInstall": "Rosetta 2をインストール",
+      "password": "Macのパスワードを求められます。わからない場合は、大人の人に入力してもらってください。",
+      "install": "インストール",
+      "notNow": "今はしない",
+      "installing": "Rosetta 2をインストール中… 完了すると、{name}のインストールが自動で再開されます。",
+      "installingAlone": "Rosetta 2をインストール中…",
+      "cancelled": "パスワードの入力画面が閉じられたため、Rosetta 2はインストールされませんでした。",
+      "failed": "Rosetta 2をインストールできませんでした。インターネット接続を確認して、もう一度お試しください。",
+      "help": "Rosetta 2は、Intel搭載Mac向けのアプリをAppleシリコン搭載のMacで動かすための、Appleの無料ツールです。「インストール」を押すと、Appleのライセンスに同意したことになります。自分でインストールする場合は、「ターミナル」を開いて {command} を実行してください。"
     }
   },
   "errors": {
@@ -10254,8 +10313,6 @@
     "This file isn’t a Minecraft mod (.jar).": "このファイルはMinecraftのMod（.jar）ではありません。",
     "Drag in just one folder, zip or .mrpack.": "フォルダー、zip、.mrpackのいずれか1つだけをドラッグしてください。",
     "Too many files selected.": "選択したファイルが多すぎます。",
-    "Opening Terminal": "ターミナルを開く",
-    "Opening Terminal is only available on macOS.": "ターミナルを開けるのはmacOSだけです。",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Appleシリコン搭載のMacでこのバージョンのMinecraftを遊ぶには、Rosetta 2が必要です。「ターミナル」を開いて softwareupdate --install-rosetta を実行し、もう一度お試しください。",
     "Choose a name for the installation.": "インスタンスの名前を入力してください。",
     "Choose an installation to update.": "更新するインスタンスを選んでください。",
@@ -10270,6 +10327,11 @@
     "This content cannot be added.": "このコンテンツは追加できません。",
     "This installation no longer exists.": "このインスタンスはもう存在しません。",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "ダウンロード待ちの項目が多すぎます。いくつか完了するまでお待ちください。",
-    "Wait until the builds in Downloads are imported.": "「ダウンロード」のModパックのインポートが終わるまでお待ちください。"
+    "Wait until the builds in Downloads are imported.": "「ダウンロード」のModパックのインポートが終わるまでお待ちください。",
+    "Installing Rosetta 2": "Rosetta 2のインストール",
+    "Rosetta 2 could not be installed.": "Rosetta 2をインストールできませんでした。",
+    "The Rosetta 2 install stopped.": "Rosetta 2のインストールが中断されました。",
+    "The Rosetta 2 install was cancelled.": "Rosetta 2のインストールがキャンセルされました。",
+    "The game for this installation is running. Close it, then try again.": "このインスタンスのゲームが起動中です。ゲームを終了してから、もう一度お試しください。"
   }
 }

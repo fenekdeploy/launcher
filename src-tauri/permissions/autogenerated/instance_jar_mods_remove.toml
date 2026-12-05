@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-instance-jar-mods-remove"
+description = "Enables the instance_jar_mods_remove command without any pre-configured scope."
+commands.allow = ["instance_jar_mods_remove"]
+
+[[permission]]
+identifier = "deny-instance-jar-mods-remove"
+description = "Denies the instance_jar_mods_remove command without any pre-configured scope."
+commands.deny = ["instance_jar_mods_remove"]

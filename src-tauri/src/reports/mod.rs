@@ -480,6 +480,14 @@ fn launch_facts(state: &AppState, instance: &crate::storage::models::InstanceFil
         "jvmArguments": instance.jvm_arguments,
         "gameArguments": instance.game_arguments,
         "fullscreen": instance.fullscreen,
+        // How the game draws: OpenGL or Vulkan where the game has the choice (the
+        // player's and the last run's), and on a phone the built-in OpenGL the player
+        // picked, so a picture that never came is read with its renderer.
+        "graphics": {
+            "choice": instance.graphics.choice,
+            "last": instance.graphics.last,
+        },
+        "phoneRenderer": crate::smooth::PHONE.then(|| instance.effective_phone_renderer()),
         "skinsMod": instance.launcher_skins.then_some(crate::skins_mod::MOD_VERSION),
         "smoothPlay": instance.smooth.as_ref().map(|r| json!({
             "tier": crate::console::name(&r.tier),
@@ -695,8 +703,8 @@ struct Pending {
 }
 
 /// Who and where to hide in what leaves the computer: the names of saved
-/// accounts and profiles, the home folder and the data folder (also used by
-/// reviews).
+/// accounts and profiles, the launcher account's nick, the home folder and the
+/// data folder (also used by reviews).
 pub(crate) fn scrub_context<'a>(
     state: &AppState,
     root: &'a DataRoot,
@@ -709,6 +717,7 @@ pub(crate) fn scrub_context<'a>(
         .chain(accounts.active.iter())
         .map(|a| a.profile_name.clone())
         .chain(accounts.notoken_profiles.iter().map(|p| p.name.clone()))
+        .chain(accounts.launcher_account.iter().map(|a| a.nick.clone()))
         .collect();
     scrub::Context {
         names,

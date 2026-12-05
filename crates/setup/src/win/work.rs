@@ -319,10 +319,10 @@ fn put_in_webview(shared: &Mutex<Shared>, cancel: &AtomicBool) -> Result<(), Sta
         &mut progress,
         &|| cancel.load(Ordering::SeqCst),
     );
-    let path = match fetched {
+    let (path, from_microsoft) = match fetched {
         Ok((path, from)) => {
             lock(shared).source = Webview::from_source(from);
-            path
+            (path, from == Some(0))
         }
         Err(NetError::Canceled) => return Err(Stage::Canceled),
         Err(NetError::Disk(e)) => {
@@ -344,7 +344,7 @@ fn put_in_webview(shared: &Mutex<Shared>, cancel: &AtomicBool) -> Result<(), Sta
     let Ok(locked) = locked.and_then(|f| {
         // Microsoft's, and the very installer asked for: a mirror broken into could
         // otherwise pass on any other program Microsoft signed.
-        if trust::signed_by_microsoft(&path, &f)
+        if trust::signed_by_microsoft(&path, &f, from_microsoft)
             && trust::original_name(&path).is_some_and(|n| n.eq_ignore_ascii_case(name))
         {
             Ok(f)

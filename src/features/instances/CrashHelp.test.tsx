@@ -5,6 +5,8 @@ import type { CrashDiagnosis, CrashKind, RunSummary } from '../../lib/contracts'
 import { loadLanguage, setLanguage } from '../../lib/strings';
 import { instanceFixture } from '../../test/fixtures';
 import { crashText } from '../diagnostics/crashText';
+import { onShowChat } from '../friends/showChat';
+import { handed } from '../friends/fenekStore';
 import { CrashHelp } from './CrashHelp';
 
 /** Opens "What to do", behind "?" after the cause. */
@@ -245,6 +247,34 @@ describe('CrashHelp', () => {
     // A refusal shows, not a silent button.
     fromMenu('More on the site');
     expect(await screen.findByRole('alert')).toBeVisible();
+  });
+
+  it('asks Fenek with the game, the cause and the mods, never a file', () => {
+    mockIPC(() => null);
+    const shown: string[] = [];
+    const stop = onShowChat((room) => shown.push(room));
+    render(
+      <CrashHelp
+        instance={instanceFixture({ id: 'i-1' })}
+        run={{
+          ...run,
+          diagnosis: { ...diagnosis, suspects: [...diagnosis.suspects, '../../evil/path.jar'] },
+        }}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Ask Fenek' }));
+    stop();
+    expect(shown).toEqual(['fenek']);
+    expect(handed()?.said).toBe('');
+    const question = handed()?.question ?? '';
+    expect(question).toContain(crashText(diagnosis).title);
+    expect(question).toContain('Alex’s Mobs (alexsmobs)');
+    expect(question).not.toContain('evil');
+    expect(question).not.toContain(diagnosis.report ?? 'x');
+    expect(question).toMatch(/What should I do\?$/);
   });
 
   it('offers the mod the game needs from the catalog, and only when it has one', async () => {
@@ -532,7 +562,7 @@ describe('CrashHelp', () => {
     expect(asked).not.toContain('crash_solution');
   });
 
-  it('asks the AI helper only on the press, and shows its checked answer', async () => {
+  it('asks Fenek about the error lines only on the press, and shows his checked answer', async () => {
     const calls: { cmd: string; args: unknown }[] = [];
     let answer: unknown = {
       outcome: 'answer',
@@ -565,12 +595,15 @@ describe('CrashHelp', () => {
         busy={false}
       />,
     );
-    const ask = await screen.findByRole('button', { name: 'Ask the helper' });
-    expect(
-      screen.getByText(
-        'Only the error lines from the log and your mod list are sent. Your nick and file paths aren’t.',
-      ),
-    ).toBeVisible();
+    // One Fenek on the card: his button asks about the error lines, and what is sent is
+    // behind its "?".
+    const ask = await screen.findByRole('button', { name: 'Ask Fenek' });
+    expect(screen.getAllByRole('button', { name: 'Ask Fenek' })).toHaveLength(1);
+    const sent =
+      'Only the error lines from the log and your mod list are sent. Your nick and file paths aren’t.';
+    expect(screen.queryByText(sent)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Help: Fenek' }));
+    expect(await screen.findByText(sent)).toBeVisible();
     expect(calls.some((c) => c.cmd === 'crash_ask')).toBe(false);
     fireEvent.click(ask);
     expect(
@@ -591,6 +624,16 @@ describe('CrashHelp', () => {
         'mods/sodium-0.6.jar',
       );
     });
+    // More in the chat: the answer joins Fenek's conversation, the crash is written in.
+    const shown: string[] = [];
+    const stop = onShowChat((room) => shown.push(room));
+    fireEvent.click(screen.getByRole('button', { name: 'Ask more in chat' }));
+    stop();
+    expect(shown).toEqual(['fenek']);
+    expect(handed()?.said).toBe(
+      'Sodium could not prepare the world with this Iris. Turn Sodium off.',
+    );
+    expect(handed()?.question).toMatch(/What should I do\?$/);
     fireEvent.click(screen.getByRole('button', { name: 'Yes' }));
     expect(await screen.findByText('Thanks for letting us know.')).toBeVisible();
     expect(calls.find((c) => c.cmd === 'send_explanation_feedback')?.args).toEqual({
@@ -601,7 +644,7 @@ describe('CrashHelp', () => {
     });
     view.unmount();
 
-    // The day's questions spent: signing in is offered, then asking again.
+    // The day's questions spent: signing in is offered, and the chat, then asking again.
     answer = { outcome: 'limit', signedIn: false };
     const again = render(
       <CrashHelp
@@ -612,17 +655,19 @@ describe('CrashHelp', () => {
         busy={false}
       />,
     );
-    fireEvent.click(await screen.findByRole('button', { name: 'Ask the helper' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Ask Fenek' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Sign in' }));
     expect(calls.some((c) => c.cmd === 'launcher_account_open')).toBe(true);
-    expect(await screen.findByRole('button', { name: 'Ask the helper' })).toBeVisible();
+    expect(await screen.findByRole('button', { name: 'Ask Fenek' })).toBeVisible();
     // Busy: the offer stays, with a warning.
     answer = { outcome: 'busy' };
-    fireEvent.click(screen.getByRole('button', { name: 'Ask the helper' }));
+    calls.length = 0;
+    fireEvent.click(screen.getByRole('button', { name: 'Ask Fenek' }));
     expect(
-      await screen.findByText('The helper is busy right now. Try again later or send a report.'),
+      await screen.findByText('Fenek is busy right now. Try again later or send a report.'),
     ).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Ask the helper' })).toBeEnabled();
+    expect(calls.filter((c) => c.cmd === 'crash_ask')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Ask Fenek' })).toBeEnabled();
     again.unmount();
 
     // Not for a cause the launcher explains, nor beside a known solution.
@@ -638,10 +683,12 @@ describe('CrashHelp', () => {
     await act(async () => {
       await Promise.resolve();
     });
-    expect(screen.queryByRole('button', { name: 'Ask the helper' })).toBeNull();
+    calls.length = 0;
+    fireEvent.click(screen.getByRole('button', { name: 'Ask Fenek' }));
+    expect(calls.some((c) => c.cmd === 'crash_ask')).toBe(false);
   });
 
-  it('says when the helper did not take the crash', async () => {
+  it('says when Fenek could not take the crash, and keeps the chat', async () => {
     mockIPC((cmd) => (cmd === 'crash_ask' ? { outcome: 'report' } : null));
     render(
       <CrashHelp
@@ -655,13 +702,18 @@ describe('CrashHelp', () => {
         busy={false}
       />,
     );
-    fireEvent.click(await screen.findByRole('button', { name: 'Ask the helper' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Ask Fenek' }));
     expect(
       await screen.findByText(
-        'The helper couldn’t figure out this crash. Send a report and we’ll look into it ourselves.',
+        'Fenek couldn’t figure out this crash. Send a report and we’ll look into it ourselves.',
       ),
     ).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Ask the helper' })).toBeNull();
+    // The chat stays open to the player.
+    const shown: string[] = [];
+    const stop = onShowChat((room) => shown.push(room));
+    fireEvent.click(screen.getByRole('button', { name: 'Ask Fenek' }));
+    stop();
+    expect(shown).toEqual(['fenek']);
   });
 
   it('starts the game again on the other backend in one click', async () => {

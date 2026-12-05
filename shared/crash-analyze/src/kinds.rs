@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 
 /// Bumped when the rules change, so reports and statistics say which rules
 /// explained a crash.
-pub const ANALYZER_VERSION: u32 = 6;
+pub const ANALYZER_VERSION: u32 = 8;
 
 /// After this many unanswered console questions the launcher ends the game.
 pub const CONSOLE_QUESTION_LIMIT: u32 = 3;

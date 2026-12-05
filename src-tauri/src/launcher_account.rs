@@ -544,10 +544,7 @@ pub(crate) async fn body_within(
 /// forgotten, friends hear it is gone, picked skin files are dropped, its reviews
 /// leave the list.
 pub async fn account_left<R: Runtime>(app: &AppHandle<R>) {
-    if let Some(reviews) = app.try_state::<Arc<crate::reviews::Reviews>>() {
-        let reviews = Arc::clone(&reviews);
-        let _ = reviews.forget_account(&app.state::<AppState>()).await;
-    }
+    forget_reviews(app).await;
     if let Some(sync) = app.try_state::<Arc<crate::account_sync::service::AccountSync>>() {
         let sync = Arc::clone(&sync);
         sync.forget_here(app).await;
@@ -557,6 +554,15 @@ pub async fn account_left<R: Runtime>(app: &AppHandle<R>) {
     }
     if let Some(skins) = app.try_state::<Arc<crate::skins::Skins>>() {
         skins.forget();
+    }
+}
+
+/// The reviews of the account that was signed in here leave the list: after a
+/// sign-out, and after another account signed in over it.
+async fn forget_reviews<R: Runtime>(app: &AppHandle<R>) {
+    if let Some(reviews) = app.try_state::<Arc<crate::reviews::Reviews>>() {
+        let reviews = Arc::clone(&reviews);
+        let _ = reviews.forget_account(&app.state::<AppState>()).await;
     }
 }
 
@@ -665,7 +671,9 @@ impl LauncherAccount {
         let state = app.state::<AppState>();
         let problem = match outcome {
             Ok(Some(tokens)) => {
-                self.signed_in(&state, tokens).await;
+                if self.signed_in(&state, tokens).await {
+                    forget_reviews(app).await;
+                }
                 // The account window, if it was left open, has nothing to do now.
                 if let Some(window) = app.get_webview_window(WINDOW) {
                     let _ = window.close();
@@ -1210,7 +1218,9 @@ impl LauncherAccount {
         match answer {
             Ok(answer) if answer.status == 200 => match serde_json::from_value(answer.body) {
                 Ok(tokens) => {
-                    self.signed_in(&state, tokens).await;
+                    if self.signed_in(&state, tokens).await {
+                        forget_reviews(app).await;
+                    }
                     self.stop_phone(&state);
                     // Friends connect at once.
                     if let Some(friends) = app.try_state::<Arc<crate::friends::Friends>>() {
@@ -1230,7 +1240,13 @@ impl LauncherAccount {
         }
     }
 
-    async fn signed_in(&self, state: &AppState, tokens: TokenAnswer) {
+    /// Keeps the new sign-in; `true` when it took the place of another account
+    /// signed in here.
+    async fn signed_in(&self, state: &AppState, tokens: TokenAnswer) -> bool {
+        let replaced = state
+            .accounts_file()
+            .launcher_account
+            .is_some_and(|old| old.id != tokens.account.id);
         self.keep_refresh_token(state, &tokens.refresh_token);
         *self.access.lock().await = Some(Access {
             token: SecretString::new(tokens.access_token),
@@ -1242,9 +1258,9 @@ impl LauncherAccount {
             nick: tokens.account.nick,
             email_verified: tokens.account.email_verified,
         };
-        state
-            .console()
-            .info(format!("Launcher account: signed in as {}", record.nick));
+        // Without the nick: the log goes into reports, and a report made after a sign-out
+        // no longer knows this name to hide it.
+        state.console().info("Launcher account: signed in");
         let saved = state.update_accounts_file(Box::new(move |file| {
             // Another account before: installations that played as it play
             // as the default now.
@@ -1267,6 +1283,7 @@ impl LauncherAccount {
             s.problem = saved.is_err().then_some(AccountProblem::Server);
         });
         self.keep_device(state, &account_id).await;
+        replaced
     }
 
     /// Keeps this launcher's key for the account with the service (stage
@@ -1384,6 +1401,7 @@ impl LauncherAccount {
         }
         let tokens: TokenAnswer =
             serde_json::from_value(answer.body).map_err(|_| AccountProblem::Server)?;
+        // The same account's tokens renewed: nothing of another one to forget.
         self.signed_in(state, tokens).await;
         Ok(())
     }
@@ -1475,10 +1493,7 @@ impl LauncherAccount {
         if let Some(account) = answer.body.get("account")
             && let Ok(account) = serde_json::from_value::<AccountAnswer>(account.clone())
         {
-            state.console().info(format!(
-                "Launcher account: the nick is now {}",
-                account.nick
-            ));
+            state.console().info("Launcher account: the nick changed");
             self.remember(state, &account);
         }
         if let Some(fresh) = answer.body.get("access_token").and_then(|t| t.as_str()) {

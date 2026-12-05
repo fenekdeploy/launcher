@@ -76,6 +76,42 @@ describe('launcher updates', () => {
     agent.mockRestore();
   });
 
+  it('offers a phone the update again once the game is over', async () => {
+    const agent = vi
+      .spyOn(navigator, 'userAgent', 'get')
+      .mockReturnValue('Mozilla/5.0 (Linux; Android 14)');
+    vi.resetModules();
+    const { UpdateBadge: PhoneBadge } = await import('./UpdateBadge');
+    calls();
+    const ready = view({ phase: 'ready', downloaded: 48_000_000, total: 48_000_000 });
+    const { rerender } = render(<PhoneBadge update={ready} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Later' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    // Closed once, it stays closed while nothing changes, and while the game plays.
+    rerender(<PhoneBadge update={{ ...ready }} />);
+    rerender(<PhoneBadge update={ready} inGame />);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    rerender(<PhoneBadge update={ready} />);
+    expect(screen.getByRole('dialog', { name: 'Version 0.2.0 is out' })).toBeVisible();
+    agent.mockRestore();
+  });
+
+  it('keeps a phone’s update sheet closed while the game plays', async () => {
+    const agent = vi
+      .spyOn(navigator, 'userAgent', 'get')
+      .mockReturnValue('Mozilla/5.0 (Linux; Android 14)');
+    vi.resetModules();
+    const { UpdateBadge: PhoneBadge } = await import('./UpdateBadge');
+    calls();
+    const ready = view({ phase: 'ready', downloaded: 48_000_000, total: 48_000_000 });
+    // The download ended during the game: the sheet waits for the game to end.
+    const { rerender } = render(<PhoneBadge update={ready} inGame />);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    rerender(<PhoneBadge update={ready} />);
+    expect(screen.getByRole('dialog', { name: 'Version 0.2.0 is out' })).toBeVisible();
+    agent.mockRestore();
+  });
+
   it('shows a phone how to allow installs, then opens Android’s page for it', async () => {
     const agent = vi
       .spyOn(navigator, 'userAgent', 'get')

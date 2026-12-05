@@ -109,6 +109,8 @@ mod kotlin {
     use tauri::Wry;
     use tauri::plugin::{Builder, PluginHandle, TauriPlugin};
 
+    use crate::stay::PhoneSide as _;
+
     static UPDATE: OnceLock<PluginHandle<Wry>> = OnceLock::new();
 
     /// The Kotlin side. No capability names it, so only the core reaches it.
@@ -145,7 +147,7 @@ mod kotlin {
         let update = UPDATE.get().ok_or("the phone's installer is not there")?;
         let path = apk.to_str().ok_or("the APK's path is not text")?;
         let answer = update
-            .run_mobile_plugin::<Answer>("install", serde_json::json!({ "path": path, "ask": ask }))
+            .ask::<Answer>("install", serde_json::json!({ "path": path, "ask": ask }))
             .map_err(|e| e.to_string())?;
         Ok(if answer.installing {
             Install::Asked
@@ -163,7 +165,7 @@ mod kotlin {
         }
         UPDATE.get().is_some_and(|update| {
             update
-                .run_mobile_plugin::<Answer>("metered", serde_json::json!({}))
+                .ask::<Answer>("metered", serde_json::json!({}))
                 .is_ok_and(|answer| answer.metered)
         })
     }

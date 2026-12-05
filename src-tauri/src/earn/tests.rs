@@ -196,6 +196,69 @@ async fn an_unreachable_service_hides_earn_and_is_asked_again() {
 }
 
 #[tokio::test]
+async fn an_older_launcher_is_asked_to_update() {
+    let (_dir, state, earn, fake, account) = setup(Some("a"));
+    fake.answer(
+        "/v1/rules",
+        426,
+        json!({ "error": "update", "minimum": "1.0.8", "open": true }),
+    );
+    let view = earn.view(&state, &account, false).await;
+    assert!(view.shown());
+    assert_eq!(
+        (view.rules.is_none(), view.cabinet.is_none(), view.problem),
+        (true, true, None)
+    );
+    assert_eq!(
+        view.outdated,
+        Some(Outdated {
+            minimum: "1.0.8".into(),
+            shown: true
+        })
+    );
+    // An open program needs no cabinet to show.
+    assert_eq!(fake.paths(), vec!["/v1/rules"]);
+
+    // Closed: the cabinet says whether a tester sees it.
+    fake.answer(
+        "/v1/rules",
+        426,
+        json!({ "error": "update", "minimum": "1.0.8", "open": false }),
+    );
+    fake.answer(
+        "/v1/me",
+        426,
+        json!({ "error": "update", "minimum": "1.0.8", "visible": true }),
+    );
+    assert!(earn.view(&state, &account, true).await.shown());
+    fake.answer(
+        "/v1/me",
+        426,
+        json!({ "error": "update", "minimum": "1.0.8", "visible": false }),
+    );
+    let view = earn.view(&state, &account, true).await;
+    assert!(!view.shown());
+    assert!(view.outdated.is_some());
+
+    // Junk in a 426 is an unreachable service, never an update to offer.
+    for junk in [
+        json!({ "error": "update", "minimum": "1.0", "open": true }),
+        json!({ "error": "update", "minimum": "1.0.8<b>", "open": true }),
+        json!({ "error": "update", "minimum": 108, "open": true }),
+        json!({ "error": "other", "minimum": "1.0.8", "open": true }),
+        json!("update"),
+    ] {
+        fake.answer("/v1/rules", 426, junk.clone());
+        let view = earn.view(&state, &account, true).await;
+        assert_eq!(
+            (view.outdated, view.problem),
+            (None, Some(Problem::Unreachable)),
+            "{junk}"
+        );
+    }
+}
+
+#[tokio::test]
 async fn rules_of_an_older_service_have_one_price() {
     let (_dir, state, earn, fake, account) = setup(Some("a"));
     let mut older = rules();
@@ -381,8 +444,8 @@ fn creator() -> Value {
     me["channels"] =
         json!([{ "platform": "youtube", "title": "Ann plays", "linked": 1_793_000_000 }]);
     me["platforms"] = json!([
-        { "id": "youtube", "link": true, "count": true },
-        { "id": "vk", "link": false, "count": false },
+        { "id": "youtube", "count": true },
+        { "id": "vk", "count": false },
     ]);
     me["videos"] = json!([video()]);
     me
@@ -435,10 +498,7 @@ async fn the_cabinet_carries_videos_channels_and_the_link() {
             "channels",
             json!([{ "platform": "vk", "title": "a\u{202E}b", "linked": 1_793_000_000 }]),
         ),
-        (
-            "platforms",
-            json!([{ "id": "tiktok", "link": true, "count": true }]),
-        ),
+        ("platforms", json!([{ "id": "tiktok", "count": true }])),
     ] {
         let mut junk = creator();
         junk[key] = value.clone();
@@ -544,62 +604,6 @@ fn only_the_programs_own_video_addresses_open() {
     }
 }
 
-#[test]
-fn a_sign_in_must_be_the_platforms_own_and_come_back_to_the_service() {
-    let back =
-        |p: &str| format!("redirect_uri=https%3A%2F%2Fearn.lapi.sh%2Fv1%2Flinks%2F{p}%2Fcallback");
-    assert!(
-        sign_in_url(
-            "youtube",
-            &format!(
-                "https://accounts.google.com/o/oauth2/v2/auth?client_id=x&{}",
-                back("youtube")
-            )
-        )
-        .is_some()
-    );
-    assert!(
-        sign_in_url(
-            "twitch",
-            &format!("https://id.twitch.tv/oauth2/authorize?{}", back("twitch"))
-        )
-        .is_some()
-    );
-    for (platform, url) in [
-        (
-            "youtube",
-            format!("https://id.vk.com/authorize?{}", back("youtube")),
-        ),
-        (
-            "vk",
-            format!("https://id.vk.com/authorize?{}", back("twitch")),
-        ),
-        (
-            "vk",
-            "https://id.vk.com/authorize?redirect_uri=https%3A%2F%2Fevil.example%2F".to_owned(),
-        ),
-        ("vk", format!("http://id.vk.com/authorize?{}", back("vk"))),
-        (
-            "vk",
-            format!("https://id.vk.com:8443/authorize?{}", back("vk")),
-        ),
-        (
-            "vk",
-            format!("https://u:p@id.vk.com/authorize?{}", back("vk")),
-        ),
-        (
-            "vk",
-            format!("https://id.vk.com/authorize/x?{}", back("vk")),
-        ),
-        (
-            "myspace",
-            format!("https://id.vk.com/authorize?{}", back("vk")),
-        ),
-    ] {
-        assert!(sign_in_url(platform, &url).is_none(), "{platform} {url}");
-    }
-}
-
 #[tokio::test]
 async fn sending_videos_and_checks_say_what_happened() {
     let (_dir, state, earn, fake, account) = setup(Some("a"));
@@ -667,44 +671,6 @@ async fn sending_videos_and_checks_say_what_happened() {
         earn.recheck(&state, &account, 7).await,
         VideoDone::SignedOut
     );
-}
-
-#[tokio::test]
-async fn linking_opens_only_the_platforms_sign_in() {
-    let (_dir, state, earn, fake, account) = setup(Some("a"));
-    let good = "https://id.twitch.tv/oauth2/authorize?client_id=x&redirect_uri=https%3A%2F%2Fearn.lapi.sh%2Fv1%2Flinks%2Ftwitch%2Fcallback&state=s";
-    fake.answer("/v1/links/twitch/start", 200, json!({ "url": good }));
-    assert_eq!(
-        earn.link_channel(&state, &account, "twitch")
-            .await
-            .unwrap()
-            .as_str(),
-        good
-    );
-    fake.answer(
-        "/v1/links/twitch/start",
-        200,
-        json!({ "url": "https://evil.example/?redirect_uri=x" }),
-    );
-    assert_eq!(
-        earn.link_channel(&state, &account, "twitch").await,
-        Err(LinkStart::Unreachable)
-    );
-    fake.answer(
-        "/v1/links/twitch/start",
-        503,
-        json!({ "error": "not-ready" }),
-    );
-    assert_eq!(
-        earn.link_channel(&state, &account, "twitch").await,
-        Err(LinkStart::NotReady)
-    );
-    let before = fake.paths().len();
-    assert_eq!(
-        earn.link_channel(&state, &account, "../me").await,
-        Err(LinkStart::NotReady)
-    );
-    assert_eq!(fake.paths().len(), before);
 }
 
 const TX: &str = "9f0c3a8e0b5d4c2a1f6e7d8c9b0a1f2e3d4c5b6a7f8e9d0c1b2a3f4e5d6c7b8a";

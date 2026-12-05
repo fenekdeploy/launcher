@@ -106,11 +106,16 @@ impl Jitter {
             return Next::Idle;
         }
         // Behind by much more than the wait (a burst after a stall): skip
-        // ahead so the delay does not stay.
+        // ahead so the delay does not stay. Frame by frame, never number by number:
+        // a friend's numbers far apart would make that thousands of steps.
         let mut next = next;
         while self.frames.len() > self.target + 3 {
-            self.frames.remove(&next);
-            next = next.wrapping_add(1);
+            let Some(oldest) = self.oldest() else {
+                break;
+            };
+            self.frames.remove(&oldest);
+            // Play on from the first frame kept, not through the gap before it.
+            next = self.oldest().unwrap_or(oldest.wrapping_add(1));
         }
         self.next = Some(next.wrapping_add(1));
         if let Some(opus) = self.frames.remove(&next) {
@@ -191,5 +196,23 @@ mod tests {
             jitter.insert(seq, packet(seq));
         }
         assert!(jitter.frames.len() <= HELD);
+    }
+
+    #[test]
+    fn numbers_far_apart_are_skipped_frame_by_frame() {
+        let mut jitter = Jitter::default();
+        for seq in 0..3 {
+            jitter.insert(seq, packet(seq));
+        }
+        assert_eq!(jitter.pop(), Next::Play(packet(0)));
+        // A friend sends numbers spread over the whole window ahead.
+        for k in 1..48u16 {
+            jitter.insert(k * 650, packet(k * 650));
+        }
+        let Next::Play(played) = jitter.pop() else {
+            panic!("plays on");
+        };
+        assert!(jitter.frames.len() <= jitter.target + 3);
+        assert!(u16::from_be_bytes([played[0], played[1]]) > 650);
     }
 }

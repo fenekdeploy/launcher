@@ -235,6 +235,9 @@ typedef struct window {
   EGLSurface surface;
   ANativeWindow *native;
   uint32_t generation;
+  // The last change of the screen's window that the log told, and whether it told any.
+  uint32_t generation_said;
+  int window_said;
   int surface_failed;
   int swap_failed_logged;
 } window;
@@ -733,6 +736,16 @@ static void follow_window(window *w) {
     egl.SwapInterval(sdl.display, sdl.swap_interval);
   }
   query_size(w);
+  if (!w->window_said || generation != w->generation_said) {
+    // Numbers only, once for each change of the screen's window, into the game's output
+    // (which a report carries, and Android's log shows): whether the game draws on the
+    // window or on the stand-in.
+    w->window_said = 1;
+    w->generation_said = generation;
+    fprintf(stderr, "sdl: window %d at change %u, %d %d\n", w->native != NULL, generation,
+            w->width, w->height);
+    fflush(stderr);
+  }
 }
 
 // ---------------------------------------------------------------------------------------

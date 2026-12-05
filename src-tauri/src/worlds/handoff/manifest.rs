@@ -485,6 +485,8 @@ pub fn assemble_world(
             p.server_manifest = None;
             p.source = None;
             p.archive_sha256 = None;
+            // The giver's room pack is theirs: the new host publishes its own.
+            p.room = None;
             p
         });
         let mut world_file = WorldFile {

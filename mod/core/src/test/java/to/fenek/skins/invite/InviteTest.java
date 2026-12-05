@@ -287,6 +287,7 @@ class InviteTest {
             Thread.sleep(10);
         }
         assertTrue(Invite.GUESTS.isEmpty(), "a closed guest connection is forgotten");
+        Invite.LEFT.clear();
     }
 
     private void request(String json) throws IOException {
@@ -569,7 +570,10 @@ class InviteTest {
             Thread.sleep(10);
         }
         assertFalse(Invite.published(false));
-        assertTrue(Invite.op(true, "Friend"), "the nick is forgotten once its connection closed");
+        // What the guest sent last may still run on the game's thread: no rights a while yet.
+        assertFalse(Invite.op(true, "Friend"), "a guest who just left has no rights yet");
+        Invite.LEFT.replaceAll((nick, at) -> at - Invite.LEFT_MS);
+        assertTrue(Invite.op(true, "Friend"), "the nick is forgotten a while after its connection closed");
         assertTrue(Invite.auth(true, new Login(connection)));
         try (Socket late = new Socket()) {
             late.connect(new InetSocketAddress("127.0.0.1", port), 1000);

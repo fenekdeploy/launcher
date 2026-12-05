@@ -61,11 +61,13 @@ final class Bridges {
      */
     static byte[] apply(byte[] bytes, boolean starts) throws IOException {
         ClassFile c = new ClassFile(bytes);
-        if (c.major < 49) {
-            return null;
-        }
         boolean onInterface = c.isInterface();
+        // An interface older than Java 8 cannot hold the bridges' static methods: one that
+        // makes a call the bridges take does not load at all, instead of loading unchecked.
         if (onInterface && c.major < 52) {
+            if (guarded(c, starts)) {
+                throw new IOException("an old interface with a guarded call");
+            }
             return null;
         }
         int bridgesMade = 0;
@@ -84,7 +86,7 @@ final class Bridges {
             }
             int original = c.addMethodRef(c.addClass(call[0]), call[1], call[2], false);
             ByteArrayOutputStream code = new ByteArrayOutputStream();
-            ask(c, code, call[3], onRuntime ? 1 : 0);
+            ask(c, code, call[3], onRuntime ? 1 : 0, "java/lang/String");
             if (onRuntime) {
                 code.write(0x2A);
                 code.write(0x2B);
@@ -126,7 +128,82 @@ final class Bridges {
             bridgesMade++;
         }
         bridgesMade += bridgeJna(c, onInterface);
+        bridgesMade += bridgeHidden(c, onInterface);
         return bridgesMade == 0 ? null : c.bytes();
+    }
+
+    /** Whether the class makes a call the bridges take. */
+    private static boolean guarded(ClassFile c, boolean starts) {
+        for (String[] call : LOADS) {
+            if (c.findMethodRef(call[0], call[1], call[2]) >= 0) {
+                return true;
+            }
+        }
+        for (int i = 0; starts && i < STARTS.length; i++) {
+            if (c.findMethodRef(STARTS[i][0], STARTS[i][1], STARTS[i][2]) >= 0) {
+                return true;
+            }
+        }
+        for (String[] call : JNA) {
+            if (!c.methodRefs(call[0], call[1]).isEmpty()) {
+                return true;
+            }
+        }
+        for (String[] call : HIDDEN) {
+            if (c.findMethodRef(LOOKUP, call[0], call[1]) >= 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static final String LOOKUP = "java/lang/invoke/MethodHandles$Lookup";
+
+    /**
+     * A hidden class is defined from bytes without a name, so no transform sees it: its
+     * bytes are checked before it is made, and one that makes a call the bridges take (a
+     * library load, a program start, JNA, another hidden class) is refused.
+     */
+    private static final String[][] HIDDEN = {
+        {"defineHiddenClass",
+            "([BZ[Ljava/lang/invoke/MethodHandles$Lookup$ClassOption;)"
+                    + "Ljava/lang/invoke/MethodHandles$Lookup;"},
+        {"defineHiddenClassWithClassData",
+            "([BLjava/lang/Object;Z[Ljava/lang/invoke/MethodHandles$Lookup$ClassOption;)"
+                    + "Ljava/lang/invoke/MethodHandles$Lookup;"},
+    };
+
+    private static int bridgeHidden(ClassFile c, boolean onInterface) throws IOException {
+        int made = 0;
+        for (int i = 0; i < HIDDEN.length; i++) {
+            int ref = c.findMethodRef(LOOKUP, HIDDEN[i][0], HIDDEN[i][1]);
+            if (ref < 0) {
+                continue;
+            }
+            String descriptor = "(L" + LOOKUP + ";" + HIDDEN[i][1].substring(1);
+            String name = "launcher$hidden" + i;
+            int bridge = c.addMethodRef(c.thisClass, name, descriptor, onInterface);
+            if (retargetAll(c, ref, bridge) == 0) {
+                continue;
+            }
+            int original = c.addMethodRef(c.addClass(LOOKUP), HIDDEN[i][0], HIDDEN[i][1], false);
+            ByteArrayOutputStream code = new ByteArrayOutputStream();
+            ask(c, code, "checkHidden", 1, "[B");
+            // The class is made from the copy the guard checked, never from the caller's
+            // array, which another thread could change after the check.
+            op(code, 0xC0, c.addClass("[B"));
+            code.write(0x4C);
+            for (int[] arg : ClassFile.arguments(descriptor)) {
+                code.write(ClassFile.loadOp(arg[1]));
+                code.write(arg[0]);
+            }
+            op(code, 0xB6, original);
+            code.write(0xB0);
+            add(c, name, descriptor, onInterface, ClassFile.codeAttribute(6,
+                    ClassFile.argumentSlots(descriptor, true), code.toByteArray()));
+            made++;
+        }
+        return made;
     }
 
     /**
@@ -160,7 +237,7 @@ final class Bridges {
                 java.util.List<int[]> args = ClassFile.arguments(descriptor);
                 for (int[] arg : args) {
                     if (arg[1] == 'S') {
-                        ask(c, code, "checkJna", arg[0]);
+                        ask(c, code, "checkJna", arg[0], "java/lang/String");
                     }
                 }
                 int slots = 0;
@@ -195,9 +272,12 @@ final class Bridges {
         return changed;
     }
 
-    /** {@code LabyModGuard.<check>(argument)} through reflection; it throws when refused. */
-    private static void ask(ClassFile c, ByteArrayOutputStream code, String check, int argument)
-            throws IOException {
+    /**
+     * {@code LabyModGuard.<check>(argument)} through reflection, the argument of the given
+     * type; it throws when refused. For an array the check's answer stays on the stack.
+     */
+    private static void ask(ClassFile c, ByteArrayOutputStream code, String check, int argument,
+            String type) throws IOException {
         int loaderClass = c.addClass("java/lang/ClassLoader");
         op(code, 0xB8, c.addMethodRef(loaderClass, "getSystemClassLoader",
                 "()Ljava/lang/ClassLoader;", false));
@@ -210,7 +290,14 @@ final class Bridges {
         op(code, 0xBD, classClass);
         code.write(0x59);
         code.write(0x03);
-        op(code, 0x13, c.addClass("java/lang/String"));
+        if (c.major >= 49) {
+            op(code, 0x13, c.addClass(type));
+        } else {
+            // A class file older than Java 5 has no class constants to load: name it.
+            op(code, 0x13, c.addString(type.replace('/', '.')));
+            op(code, 0xB8, c.addMethodRef(classClass, "forName",
+                    "(Ljava/lang/String;)Ljava/lang/Class;", false));
+        }
         code.write(0x53);
         op(code, 0xB6, c.addMethodRef(classClass, "getMethod",
                 "(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;", false));
@@ -224,7 +311,9 @@ final class Bridges {
         code.write(0x53);
         op(code, 0xB6, c.addMethodRef(c.addClass("java/lang/reflect/Method"), "invoke",
                 "(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;", false));
-        code.write(0x57);
+        if (!type.startsWith("[")) {
+            code.write(0x57);
+        }
     }
 
     private static void add(ClassFile c, String name, String descriptor, boolean onInterface,

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-enqueue-import"
+description = "Enables the mods_enqueue_import command without any pre-configured scope."
+commands.allow = ["mods_enqueue_import"]
+
+[[permission]]
+identifier = "deny-mods-enqueue-import"
+description = "Denies the mods_enqueue_import command without any pre-configured scope."
+commands.deny = ["mods_enqueue_import"]

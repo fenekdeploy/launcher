@@ -39,18 +39,33 @@ pub struct LoopbackServer {
 impl LoopbackServer {
     /// Binds 127.0.0.1 on an ephemeral port and, when available, ::1 on the same
     /// port, because `localhost` may resolve to either. Never binds 0.0.0.0.
+    /// A port another program already holds on ::1 is never used: the browser could
+    /// hand that program the answer, so another port is tried. Only a system
+    /// without IPv6 goes on with 127.0.0.1 alone.
     pub async fn bind() -> LauncherResult<Self> {
-        let v4 = TcpListener::bind(SocketAddr::from((Ipv4Addr::LOCALHOST, 0)))
-            .await
-            .map_err(|e| LauncherError::from_io(&e, "Getting ready to sign in"))?;
-        let port = v4
-            .local_addr()
-            .map_err(|e| LauncherError::from_io(&e, "Getting ready to sign in"))?
-            .port();
-        let v6 = TcpListener::bind(SocketAddr::from((Ipv6Addr::LOCALHOST, port)))
-            .await
-            .ok();
-        Ok(Self { v4, v6, port })
+        let mut last = None;
+        for _ in 0..8 {
+            let v4 = TcpListener::bind(SocketAddr::from((Ipv4Addr::LOCALHOST, 0)))
+                .await
+                .map_err(|e| LauncherError::from_io(&e, "Getting ready to sign in"))?;
+            let port = v4
+                .local_addr()
+                .map_err(|e| LauncherError::from_io(&e, "Getting ready to sign in"))?
+                .port();
+            match TcpListener::bind(SocketAddr::from((Ipv6Addr::LOCALHOST, port))).await {
+                Ok(v6) => {
+                    return Ok(Self {
+                        v4,
+                        v6: Some(v6),
+                        port,
+                    });
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::AddrInUse => last = Some(e),
+                Err(_) => return Ok(Self { v4, v6: None, port }),
+            }
+        }
+        let e = last.unwrap_or_else(|| std::io::ErrorKind::AddrInUse.into());
+        Err(LauncherError::from_io(&e, "Getting ready to sign in"))
     }
 
     pub fn port(&self) -> u16 {

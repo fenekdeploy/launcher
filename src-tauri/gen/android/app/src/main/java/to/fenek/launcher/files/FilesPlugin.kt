@@ -481,8 +481,18 @@ class FilesPlugin(private val activity: Activity) : Plugin(activity) {
       try {
         val input = context.contentResolver.openInputStream(uri) ?: throw IOException()
         input.use {
-          copyBounded(it, target, if (limit > 0) limit else Long.MAX_VALUE, size, onProgress)
+          copyBounded(
+            it,
+            target,
+            if (limit > 0) limit else Long.MAX_VALUE,
+            size,
+            onProgress,
+            room = cache,
+          )
         }
+      } catch (_: NoRoom) {
+        dir.deleteRecursively()
+        return JSObject().put("problem", "no_space")
       } catch (_: TooLarge) {
         dir.deleteRecursively()
         return JSObject().put("problem", "too_large")
@@ -498,25 +508,39 @@ class FilesPlugin(private val activity: Activity) : Plugin(activity) {
 
     internal class TooLarge : IOException()
 
-    private const val PROGRESS_STEP = 256L * 1024
+    internal class NoRoom : IOException()
 
-    /** Copies at most `limit` bytes, refusing more; how many it copied. */
+    private const val PROGRESS_STEP = 256L * 1024
+    // How often a copy into `room` looks at the free space again.
+    private const val ROOM_STEP = 16L * 1024 * 1024
+
+    /**
+     * Copies at most `limit` bytes, refusing more; how many it copied. With `room`, it also
+     * stops once that folder's disk has less than SPARE left, since a document's app may give
+     * no size, or a wrong one, before the copy.
+     */
     internal fun copyBounded(
       input: InputStream,
       target: File,
       limit: Long,
       totalHint: Long = -1L,
       onProgress: ((copied: Long, total: Long) -> Unit)? = null,
+      room: File? = null,
     ): Long {
       target.outputStream().use { out ->
         val buffer = ByteArray(BUFFER)
         var total = 0L
         var reported = 0L
+        var checked = 0L
         while (true) {
           val read = input.read(buffer)
           if (read < 0) break
           total += read
           if (total > limit) throw TooLarge()
+          if (room != null && total - checked >= ROOM_STEP) {
+            checked = total
+            if (room.usableSpace < SPARE) throw NoRoom()
+          }
           out.write(buffer, 0, read)
           if (onProgress != null && total - reported >= PROGRESS_STEP) {
             reported = total

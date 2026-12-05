@@ -557,6 +557,24 @@ impl PhoneRendererChoice {
             && java_major.is_none_or(|major| major <= 21)
     }
 
+    /// The choice as it applies to a game. GL4ES gives OpenGL 2.1, and a game that asks
+    /// for 3.2 (1.17 and newer) ends on its first shader with it, so it stands only where
+    /// [`Renderer::for_game`] gives the game GL4ES itself; on any other game a kept GL4ES
+    /// choice reads as `Auto`, and the selector does not offer it. Kept while the game's
+    /// Java is not known yet.
+    pub fn for_game(
+        self,
+        java_major: Option<u16>,
+        loader: Option<crate::loader::LoaderKind>,
+    ) -> Self {
+        match (self, java_major) {
+            (Self::Gl4es, Some(major)) if Renderer::for_game(major, loader) != Renderer::Gl4es => {
+                Self::Auto
+            }
+            _ => self,
+        }
+    }
+
     /// Lenient deserializer for persisted instance files: unknown or corrupt values fall back to `Auto`.
     pub fn read_lenient<'de, D>(deserializer: D) -> Result<Self, D::Error>
     where
@@ -601,20 +619,19 @@ impl Renderer {
     ///
     /// `Zink` resolves to [`Self::for_game`] as its safe fallback; the caller upgrades the
     /// launch via `phone_mesa` when a verified Mesa build is offered for this phone.
-    /// `Gl4es` is refused on Java > 21 (Minecraft 26.2+) so a manual override cannot break
-    /// versions that use the 26.2+ graphics backend selector.
+    /// `Gl4es` stands only on a game it draws ([`PhoneRendererChoice::for_game`]), so a
+    /// manual choice cannot end a game of 1.17 or newer on its first shader.
     pub fn resolve(
         choice: PhoneRendererChoice,
         java_major: u16,
         loader: Option<crate::loader::LoaderKind>,
     ) -> Self {
-        match choice {
+        match choice.for_game(Some(java_major), loader) {
             PhoneRendererChoice::Auto | PhoneRendererChoice::Zink => {
                 Self::for_game(java_major, loader)
             }
             PhoneRendererChoice::Mobileglues => Self::Mobileglues,
-            PhoneRendererChoice::Gl4es if java_major <= 21 => Self::Gl4es,
-            PhoneRendererChoice::Gl4es => Self::for_game(java_major, loader),
+            PhoneRendererChoice::Gl4es => Self::Gl4es,
         }
     }
 }
@@ -2391,17 +2408,43 @@ mod tests {
         );
         // Explicit built-in overrides.
         assert_eq!(
-            Renderer::resolve(PhoneRendererChoice::Gl4es, 17, Some(LoaderKind::Fabric)),
-            Renderer::Gl4es
-        );
-        assert_eq!(
             Renderer::resolve(PhoneRendererChoice::Mobileglues, 8, None),
             Renderer::Mobileglues
         );
-        // Java > 21 (Minecraft 26.2+) refuses GL4ES and falls back to for_game.
         assert_eq!(
-            Renderer::resolve(PhoneRendererChoice::Gl4es, 25, None),
-            Renderer::Mobileglues
+            Renderer::resolve(PhoneRendererChoice::Gl4es, 8, Some(LoaderKind::Forge)),
+            Renderer::Gl4es
+        );
+        // GL4ES stands only on a game it draws: 1.17 and newer ask for OpenGL 3.2 and
+        // ended on their first shader with it, so there the choice reads as Auto.
+        for (major, loader) in [
+            (16, None),
+            (17, Some(LoaderKind::Fabric)),
+            (21, None),
+            (25, None),
+        ] {
+            assert_eq!(
+                Renderer::resolve(PhoneRendererChoice::Gl4es, major, loader),
+                Renderer::Mobileglues,
+                "Java {major}"
+            );
+            assert_eq!(
+                PhoneRendererChoice::Gl4es.for_game(Some(major), loader),
+                PhoneRendererChoice::Auto
+            );
+        }
+        assert_eq!(
+            PhoneRendererChoice::Gl4es.for_game(Some(21), Some(LoaderKind::Cleanroom)),
+            PhoneRendererChoice::Gl4es
+        );
+        // Kept while the game's Java is not known, and no other choice changes.
+        assert_eq!(
+            PhoneRendererChoice::Gl4es.for_game(None, None),
+            PhoneRendererChoice::Gl4es
+        );
+        assert_eq!(
+            PhoneRendererChoice::Mobileglues.for_game(Some(8), None),
+            PhoneRendererChoice::Mobileglues
         );
         // Zink uses for_game as its base fallback before phone_mesa upgrades it.
         assert_eq!(

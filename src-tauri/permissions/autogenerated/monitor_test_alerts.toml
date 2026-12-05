@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-monitor-test-alerts"
+description = "Enables the monitor_test_alerts command without any pre-configured scope."
+commands.allow = ["monitor_test_alerts"]
+
+[[permission]]
+identifier = "deny-monitor-test-alerts"
+description = "Denies the monitor_test_alerts command without any pre-configured scope."
+commands.deny = ["monitor_test_alerts"]

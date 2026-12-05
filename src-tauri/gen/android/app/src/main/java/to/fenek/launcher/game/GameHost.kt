@@ -84,6 +84,15 @@ object GameHost {
   // running. Returns how many slices it filled.
   @JvmStatic external fun frames(out: IntArray): Int
 
+  // The whole run's frames, six ints: begun, shown, not shown (no window, or the screen
+  // refused), milliseconds a frame has been on its way (0: none is), whether the game has
+  // a window now, and how many windows it has had. Returns how many ints it filled.
+  @JvmStatic external fun swaps(out: IntArray): Int
+
+  // Prints the Java stacks of the game's drawing and starting threads onto its output and
+  // waits for them, a few seconds at most. False when none came.
+  @JvmStatic external fun stacks(): Boolean
+
   // The player left the game screen for good.
   @JvmStatic external fun close()
 }

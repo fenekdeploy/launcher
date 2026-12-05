@@ -520,7 +520,10 @@
     box-shadow: var(--shadow-float);
   }
 
-  .rail[data-open] {
+  /* The friends sheet lives in the rail: a chat asked for from another screen (a crash
+     card's "Ask Fenek", a friend's card in the Feed) shows with the drawer closed. */
+  .rail[data-open],
+  .rail:has([data-sheet]) {
     display: flex;
     animation: drawer-in calc(var(--motion-duration) * 1.5) ease-out;
   }

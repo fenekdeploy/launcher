@@ -31,6 +31,18 @@ use tauri::{AppHandle, Manager, Runtime, WebviewUrl, WebviewWindowBuilder};
 /// recreated window receives exactly the same permissions.
 pub const MAIN_WINDOW: &str = "main";
 
+/// Whether a system notification can be shown now. A phone shows one through the
+/// launcher's screen, and the kept process may have none
+/// (`crate::stay::screen_here`): asking then would end the process, so it is skipped.
+pub fn can_notify() -> bool {
+    #[cfg(target_os = "android")]
+    {
+        crate::stay::screen_here()
+    }
+    #[cfg(not(target_os = "android"))]
+    true
+}
+
 /// Whether the player looks at the launcher now: its main window focused and not
 /// minimised. A phone's window never says it is focused, so there the app's own
 /// screens being in front counts (`crate::stay::in_front`).

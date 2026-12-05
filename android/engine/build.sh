@@ -335,6 +335,20 @@ git -C "$src" apply --index "$here/lwjgl-build.diff"
   echo "::error::LWJGL 3.4.3 with the fork's changes is not the checked tree" >&2
   exit 1
 }
+# LWJGL opens the game's libraries (our GLFW and SDL stand-ins, OpenAL, the OpenGL
+# library) with a dlopen that the compiler turns into a jump: Android's linker then finds
+# the Java runtime's own code as the caller, which is no library. Before Android 11 it
+# loads for such a caller into a namespace apart from the app's, so the stand-in got a
+# second copy of the game host (libgamehost.so) that the game screen never gives a window
+# or input: the game started and drew nothing (a Galaxy S8 on Android 9). A real call
+# keeps the caller in LWJGL's library, which is in the app's namespace.
+dlopen_c="$src/modules/lwjgl/core/src/generated/c/linux/org_lwjgl_system_linux_DynamicLinkLoader.c"
+sed -i 's/^JNIEXPORT jlong JNICALL Java_org_lwjgl_system_linux_DynamicLinkLoader_ndlopen(/__attribute__((disable_tail_calls)) &/' \
+  "$dlopen_c"
+grep -q '^__attribute__((disable_tail_calls)) JNIEXPORT jlong JNICALL Java_org_lwjgl_system_linux_DynamicLinkLoader_ndlopen(' "$dlopen_c" || {
+  echo "::error::LWJGL's dlopen has moved" >&2
+  exit 1
+}
 # LWJGL 3.4 dropped the structs' mallocStack and callocStack, which the games built on
 # LWJGL 3.1 to 3.3 (Minecraft 1.13 to 1.18) call. They come back in the fork's generated
 # sources (its generator does not run here: the bin/ touch files below), each the same as
@@ -454,6 +468,13 @@ find "$src/bin/RELEASE" -name '*.jar' ! -name '*-natives-*' ! -name '*-sources.j
   ls "$lib" "$jars" >&2
   exit 1
 }
+# LWJGL's dlopen is a call that comes back (bl), never a jump (b): see above.
+"$toolchain/bin/llvm-objdump" -d --no-show-raw-insn \
+  --disassemble-symbols=Java_org_lwjgl_system_linux_DynamicLinkLoader_ndlopen "$lib/liblwjgl.so" |
+  grep -qE '^\s*[0-9a-f]+:\s+bl\s.*<dlopen@plt>' || {
+  echo "::error::LWJGL's dlopen is not a plain call: the linker would not see LWJGL as the caller" >&2
+  exit 1
+}
 # The structs got their old allocation methods, and GL11 kept LWJGL 2's shapes.
 javap -cp "$jars/lwjgl-glfw.jar" org.lwjgl.glfw.GLFWImage |
   grep -q 'mallocStack(int, org.lwjgl.system.MemoryStack)' || {
@@ -570,7 +591,7 @@ cp "$lib"/*.so "$pack/lib/"
 cp "$jars"/*.jar "$pack/lwjgl/"
 # Each part: name, version, where its source is and the commit or SHA-256 built.
 {
-  echo "lwjgl $LWJGL_VERSION $LWJGL_UPSTREAM $LWJGL_UPSTREAM_COMMIT with $LWJGL_REPO $LWJGL_COMMIT over $LWJGL_UPSTREAM_BASE, patch:android/engine/lwjgl-build.diff:sha256:$(sha256sum "$here/lwjgl-build.diff" | cut -d' ' -f1), tree $LWJGL_TREE, and the structs' mallocStack and callocStack (android/engine/build.sh)"
+  echo "lwjgl $LWJGL_VERSION $LWJGL_UPSTREAM $LWJGL_UPSTREAM_COMMIT with $LWJGL_REPO $LWJGL_COMMIT over $LWJGL_UPSTREAM_BASE, patch:android/engine/lwjgl-build.diff:sha256:$(sha256sum "$here/lwjgl-build.diff" | cut -d' ' -f1), tree $LWJGL_TREE, the structs' mallocStack and callocStack and a dlopen that is a call (android/engine/build.sh)"
   echo "openal-soft $OPENAL_TAG $OPENAL_REPO $OPENAL_COMMIT"
   echo "mobileglues - $MG_REPO $MG_COMMIT patch:android/engine/mobileglues.diff:sha256:$(sha256sum "$here/mobileglues.diff" | cut -d' ' -f1)"
   for submodule in "${MG_SUBMODULES[@]}"; do

@@ -419,9 +419,8 @@ fn keep_received(path: &std::path::Path, png: &[u8]) -> std::io::Result<()> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }
-    let part = path.with_extension("part");
-    std::fs::write(&part, png)?;
-    std::fs::rename(&part, path)
+    // A friend's picture: only this account reads it.
+    crate::storage::atomic::write_private(path, png)
 }
 
 /// Lets go of received copies older than seven days and of the oldest past

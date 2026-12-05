@@ -247,7 +247,6 @@
         "open": "Buksan",
         "recheck": "Suriin muli",
         "recheckAt": "Suriin muli pagkalipas ng {time}",
-        "linkChannel": "Iugnay ang channel",
         "views": "{count, plural, one {# panonood} other {# panonood}}",
         "earned": "kinita: {amount}",
         "window": "Panahon ng pagbibilang",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Mga channel ko",
-        "none": "Wala pang channel. I-link ang mga channel kung saan ka nagpo-post ng mga video. Mga video lang mula sa mga channel na ito ang mabibilang.",
         "noneQuiet": "Wala pang channel. Awtomatikong lalabas dito ang channel mo kapag nakita namin ang link mo sa pamagat o paglalarawan ng unang video na idinagdag mo.",
-        "quiet": "Awtomatikong idadagdag ang mga bagong channel kapag nakita namin ang link mo sa isang video. Hanggang 10 channel ang puwedeng idagdag sa kabuuan.",
-        "link": "I-link ang {platform}",
-        "soon": "{platform}: hindi pa puwedeng i-link",
-        "opened": "Mag-sign in sa {platform} sa bumukas na browser, pagkatapos ay bumalik dito at i-refresh.",
-        "refresh": "I-refresh",
-        "notReady": "Hindi pa puwedeng mag-link ng mga channel sa {platform}."
+        "quiet": "Awtomatikong idadagdag ang mga bagong channel kapag nakita namin ang link mo sa isang video. Hanggang 10 channel ang puwedeng idagdag sa kabuuan."
       },
       "next": {
-        "linkChannel": "Susunod: iugnay ang channel kung saan ka nagpo-post ng mga video.",
         "addVideo": "Susunod: mag-post ng video na may link mo sa paglalarawan nito at idagdag ang video sa ibaba.",
         "fix": "{count, plural, one {# video ang kailangang ayusin} other {# video ang kailangang ayusin}}. Tingnan ang “Mga video ko”."
       },
       "kinds": {
         "vkpost": "Mga post sa VK",
         "twitchclip": "Mga clip sa Twitch"
+      },
+      "updateFirst": {
+        "title": "I-update ang Launcher para kumita",
+        "lead": "Nagbago na ang “Kumita” mula nang lumabas ang bersiyong ito, kaya maaaring luma na ang mga presyo at patakaran dito. Ligtas pa rin ang inyong balanse at mga video.",
+        "versions": "Gamit ninyo ang {mine}. Kailangan ang {needed} o mas bago para sa Kumita.",
+        "update": "I-update",
+        "later": "Mamaya"
       }
     },
     "palette": {
@@ -718,7 +717,8 @@
       "errorTitle": "Hindi makakonekta sa core ng Launcher",
       "retry": "Subukan muli",
       "unavailableTitle": "Hindi available ang data ng Launcher",
-      "noResponse": "Hindi tumugon ang core ng Launcher."
+      "noResponse": "Hindi tumugon ang core ng Launcher.",
+      "refused": "Hindi natuloy dahil sa error sa Launcher mismo. I-restart ang Launcher at subukan muli, o i-update ito."
     },
     "accountView": {
       "signInAgain": "Mag-sign in muli",
@@ -2581,7 +2581,6 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Sa Awtomatiko, MobileGlues ang pinipili para sa 1.17+ at GL4ES para sa mga Modpack na 1.16 o mas luma. Baguhin lang ito kung may mali sa pag-display ng laro o ng isang Mod.",
-      "phoneRendererWarnGl4es": "OpenGL 2.1 lang ang suportado ng GL4ES — karaniwang kailangan ng Minecraft 1.17+ ang MobileGlues (o Awtomatiko).",
       "phoneRendererWarnMobileglues": "Walang suporta ang MobileGlues para sa fixed-function ng OpenGL 2.1 — maaaring walang lumabas sa screen sa Minecraft 1.16 o mas luma; gamitin ang GL4ES (o Awtomatiko)."
     },
     "memory": {
@@ -2860,23 +2859,24 @@
         }
       },
       "helper": {
-        "title": "Katulong",
-        "offer": "Hindi alam kung ano ang problema? Babasahin ng AI na katulong ang mga linya ng error at magmumungkahi ng gagawin.",
-        "ask": "Magtanong sa katulong",
+        "title": "Fenek",
+        "offer": "Hindi alam kung ano ang problema? Babasahin ng Fenek ang mga linya ng error at magmumungkahi ng gagawin.",
+        "ask": "Magtanong sa Fenek",
         "privacy": "Mga linya lang ng error mula sa log at listahan ng mga Mod mo ang ipapadala. Hindi kasama ang iyong Username o mga path ng file.",
-        "reading": "Binabasa ng katulong ang error…",
+        "reading": "Binabasa ng Fenek ang error…",
         "wait": "Karaniwang wala pang 20 segundo.",
-        "answer": "Sagot ng katulong",
-        "ai": "Ginawa ng AI ang sagot na ito batay sa mga linya ng error, at maaaring mali ito.",
+        "answer": "Fenek",
+        "ai": "AI ang Fenek at maaari itong magkamali.",
         "helped": "Nakatulong ba?",
         "yes": "Oo",
         "no": "Hindi",
         "thanks": "Salamat sa pagsabi sa amin.",
-        "report": "Hindi matukoy ng katulong ang sanhi ng pag-crash na ito. Magpadala ng ulat at kami mismo ang susuri.",
-        "limit": "Naubos mo na ang mga tanong sa katulong para sa araw na ito. Mag-sign in sa Account sa Launcher para makapagtanong ng 2 pa.",
-        "limitSigned": "Naubos mo na ang mga tanong sa katulong para sa araw na ito. Magpadala ng ulat at kami mismo ang susuri.",
+        "report": "Hindi matukoy ng Fenek ang sanhi ng pag-crash na ito. Magpadala ng ulat at kami mismo ang susuri.",
+        "limit": "Naubos mo na ang mga tanong tungkol sa pag-crash para sa araw na ito. Mag-sign in sa Account sa Launcher para makapagtanong ng 2 pa.",
+        "limitSigned": "Naubos mo na ang mga tanong tungkol sa pag-crash para sa araw na ito. Magpadala ng ulat at kami mismo ang susuri.",
         "signIn": "Mag-sign in",
-        "busy": "Napakaraming gumagamit ng katulong ngayon. Subukan ulit mamaya o magpadala ng ulat."
+        "busy": "Napakaraming gumagamit ng Fenek ngayon. Subukan ulit mamaya o magpadala ng ulat.",
+        "more": "Magtanong pa sa chat"
       },
       "search": {
         "title": "Hanapin ang sanhi",
@@ -7514,6 +7514,66 @@
         "shareServer": "Ipakita sa mga kaibigan ang Server na nilalaruan ko",
         "shareServerHint": "Makakasali ang mga kaibigan ninyo sa pampublikong Server sa isang click.",
         "joinServer": "Sumali sa {server}"
+      },
+      "addOrGroup": "Magdagdag ng kaibigan o gumawa ng grupo",
+      "fenek": {
+        "name": "Fenek",
+        "role": "AI na katulong sa Launcher",
+        "preview": "Tutulong ako sa mga Mod, pag-crash at paglalaro kasama ang mga kaibigan",
+        "tip": "AI na katulong si Fenek at puwede siyang magkamali. Huwag ninyong ipadala sa kanya ang mga password, email address o numero ng telepono.",
+        "tipOk": "Naintindihan ko",
+        "greeting": "Hi! Ako si Fenek. Magtanong kayo tungkol sa mga Instance, Mod, paglalaro kasama ang mga kaibigan o pag-crash, at hahanapin ko ang sagot sa aming mga pahina ng tulong.",
+        "write": "Tanungin si Fenek",
+        "send": "Ipadala",
+        "typing": "Nagta-type si Fenek…",
+        "you": "Kayo, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Tulong: {title}",
+        "actions": {
+          "open_mods": "Buksan ang mga Mod",
+          "open_installations": "Buksan ang mga Instance",
+          "open_friends": "Buksan ang mga Kaibigan",
+          "open_settings": "Buksan ang Mga Setting",
+          "open_accounts": "Buksan ang mga Account",
+          "ask_team": "Tanungin ang team"
+        },
+        "kinds": {
+          "fallback": "Hindi ko iyon nasagot. Subukan ninyong itanong sa ibang paraan.",
+          "safety": "Mas mabuting kausapin ninyo tungkol dito ang isang nakatatandang pinagkakatiwalaan ninyo. Kung masama ang pakiramdam ninyo o natatakot kayo, sabihin ito sa mga magulang ninyo o sa ibang nakatatandang kilala ninyo.",
+          "off": "Nagpapahinga ngayon si Fenek. Balik na lang kayo mamaya."
+        },
+        "problems": {
+          "signed_out": "Mag-sign in sa inyong Account sa Launcher para makapagtanong kay Fenek.",
+          "network": "Hindi makakonekta sa Server. Tingnan ang inyong koneksyon sa internet.",
+          "away": "Wala ngayon si Fenek. Balik na lang kayo mamaya.",
+          "waiting": "Sinasagot pa ni Fenek ang huli ninyong tanong.",
+          "limit": "Naubos na ang puwede ninyong itanong ngayong araw. Balik kayo bukas.",
+          "busy": "Maraming manlalaro ang nagtatanong kay Fenek ngayon. Subukan ulit pagkalipas ng isang minuto.",
+          "slow": "Masyadong natagalan si Fenek sa pagsagot. Magtanong ulit kayo.",
+          "muted": "Hindi kayo puwedeng mag-chat ngayon.",
+          "banned": "Hindi puwedeng gumamit ng chat ang inyong Account.",
+          "email_not_confirmed": "Kumpirmahin ang inyong email para makapagtanong kay Fenek.",
+          "invalid": "Hindi maipadala ang tanong na ito. Paikliin ninyo ito.",
+          "server": "Nagkaproblema. Subukan ulit."
+        },
+        "secret": "Mukhang code o password ito. Hindi ito kailangan ni Fenek, kaya hindi ipinadala ang mensahe.",
+        "menu": "Mga aksyon sa chat ni Fenek",
+        "report": "I-report ang huling sagot",
+        "reportHint": "Susuriin ng team ang sagot at ang inyong tanong",
+        "reported": "Salamat! Susuriin ng team ang sagot na ito.",
+        "clear": "Burahin ang usapan",
+        "clearAsk": "Burahin ang usapan ninyo ni Fenek? Sa device na ito lang ito naka-save.",
+        "clearYes": "Burahin",
+        "cancel": "Kanselahin",
+        "crashAsk": "Tanungin si Fenek",
+        "crashQuestion": "Huminto ang laro ko: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Mukhang ang problema ay nasa mga Mod na ito: {mods}.",
+        "crashWhat": "Ano ang dapat kong gawin?",
+        "suggest": "Imungkahi sa tulong",
+        "suggestHint": "Ang tanong na ito lang ang ipapadala sa team, hindi kasama ang inyong pangalan o ang iba pang mensahe sa chat. Gagamitin ng team ang mga tanong na tulad nito para magdagdag ng mga sagot sa mga pahina ng tulong.",
+        "suggested": "Salamat! Titingnan ng team kung ano ang maidaragdag sa mga pahina ng tulong.",
+        "suggestedMark": "Naipadala sa team"
       }
     },
     "voice": {
@@ -9213,20 +9273,19 @@
       "dismiss": "Huwag nang ipakita"
     },
     "rosetta": {
-      "title": "I-install ang Rosetta 2 para makapaglaro",
-      "lead": "Gumagamit ng mga library para sa Intel ang mga lumang bersiyon ng Minecraft sa Mac. I-install ang Rosetta 2 ng Apple nang isang beses para gumana ang mga ito sa Apple silicon.",
-      "leadVersion": "Gumagamit ng mga library para sa Intel ang Minecraft {version} sa Mac. I-install ang Rosetta 2 ng Apple nang isang beses para gumana ito sa Apple silicon.",
-      "stepOpen": "Buksan ang Terminal sa inyong Mac.",
-      "stepRun": "I-paste at patakbuhin ang command na ito, saka kumpirmahin ang pag-install kapag hiniling ng Apple:",
-      "stepRetry": "Bumalik dito at pindutin ang “Subukan muli”. Isang beses lang kailangang i-install ang Rosetta 2.",
-      "commandLabel": "Command sa Terminal para i-install ang Rosetta 2",
-      "copy": "Kopyahin",
-      "copied": "Nakopya na",
-      "copyFailed": "Hindi makopya ang command — piliin at kopyahin ito nang manu-mano.",
-      "openTerminal": "Buksan ang Terminal",
+      "title": "Kailangan ng bersiyong ito ang Rosetta 2",
+      "lead": "Ginawa ang mga lumang bersiyon ng Minecraft para sa mga Intel Mac. Sa tulong ng Rosetta 2 ng Apple, gagana ang mga ito sa Mac na ito. Isang beses lang itong kailangang i-install.",
+      "leadVersion": "Ginawa ang Minecraft {version} para sa mga Intel Mac. Sa tulong ng Rosetta 2 ng Apple, gagana ito sa Mac na ito. Isang beses lang kailangang i-install ang Rosetta 2.",
       "tryAgain": "Subukan muli",
-      "close": "Isara",
-      "howToInstall": "Paano i-install ang Rosetta 2"
+      "howToInstall": "I-install ang Rosetta 2",
+      "password": "Hihingin ng Mac ang password nito. Kung hindi ninyo alam ang password, magpatulong sa isang nakatatanda na ilagay ito.",
+      "install": "I-install",
+      "notNow": "Huwag muna",
+      "installing": "Ini-install ang Rosetta 2… Pagkatapos nito, awtomatikong magpapatuloy ang pag-install ng {name}.",
+      "installingAlone": "Ini-install ang Rosetta 2…",
+      "cancelled": "Hindi na-install ang Rosetta 2 dahil isinara ang window para sa password.",
+      "failed": "Hindi ma-install ang Rosetta 2. Tingnan kung may koneksiyon sa internet at subukan muli.",
+      "help": "Ang Rosetta 2 ay libreng programa ng Apple para gumana sa mga Mac na may Apple chip ang mga app na ginawa para sa mga Intel Mac. Sa pagpindot sa I-install, tinatanggap ninyo ang lisensiya ng Apple para dito. Maaari rin ninyo itong i-install nang mano-mano: buksan ang Terminal at patakbuhin ang {command}."
     }
   },
   "errors": {
@@ -10254,8 +10313,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Hindi Mod ng Minecraft (.jar) ang file na ito.",
     "Drag in just one folder, zip or .mrpack.": "Mag-drag ng isang folder, zip o .mrpack lang.",
     "Too many files selected.": "Masyadong maraming napiling file.",
-    "Opening Terminal": "Binubuksan ang Terminal",
-    "Opening Terminal is only available on macOS.": "Sa macOS lang puwedeng buksan ang Terminal.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Kailangan ng Rosetta 2 para sa bersiyong ito ng Minecraft sa Apple silicon. Buksan ang Terminal at patakbuhin ang command na softwareupdate --install-rosetta, saka subukan ulit.",
     "Choose a name for the installation.": "Maglagay ng pangalan para sa Instance.",
     "Choose an installation to update.": "Pumili ng Instance na ia-update.",
@@ -10270,6 +10327,11 @@
     "This content cannot be added.": "Hindi maidagdag ang nilalamang ito.",
     "This installation no longer exists.": "Wala na ang Instance na ito.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Masyado nang maraming nakapila sa Mga Download. Hintaying matapos ang ilan.",
-    "Wait until the builds in Downloads are imported.": "Hintaying ma-import ang mga Modpack mula sa Mga Download."
+    "Wait until the builds in Downloads are imported.": "Hintaying ma-import ang mga Modpack mula sa Mga Download.",
+    "Installing Rosetta 2": "Ini-install ang Rosetta 2",
+    "Rosetta 2 could not be installed.": "Hindi ma-install ang Rosetta 2.",
+    "The Rosetta 2 install stopped.": "Nahinto ang pag-install ng Rosetta 2.",
+    "The Rosetta 2 install was cancelled.": "Kinansela ang pag-install ng Rosetta 2.",
+    "The game for this installation is running. Close it, then try again.": "Bukas ang laro ng Instance na ito. Isara ito, saka subukan ulit."
   }
 }

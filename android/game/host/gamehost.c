@@ -68,14 +68,19 @@ static int pending_focus = -1;
 static int pending_close, dropped_input;
 // Whether the player ever left the game for good: no wait for a window after that.
 static int closed;
+// Whether this process's game was started here (GameHost.start).
+static atomic_bool started;
 
 static void set_window(ANativeWindow *next) {
   pthread_mutex_lock(&state_lock);
   if (window != NULL) ANativeWindow_release(window);
   window = next;
   window_generation++;
+  uint32_t change = window_generation;
   pthread_cond_broadcast(&state_changed);
   pthread_mutex_unlock(&state_lock);
+  // Numbers only: each time the screen gives the game a window or takes it away.
+  LOG("host: window %d, change %u", next != NULL, change);
 }
 
 static void push_event(const struct gamehost_event *event) {
@@ -107,7 +112,22 @@ static void deadline(struct timespec *until, double seconds) {
   }
 }
 
+// Whether this copy of the library is the one the game screen talks to: only that one
+// started the game. A second copy, which the linker loads for the game's stand-ins when it
+// takes them for a library apart from the app (Android 8 to 10 before LWJGL's dlopen was
+// a plain call), never gets the screen's window or the player's input:
+// the game would start and draw nothing. Said once, into the game's output (a report
+// carries it) and Android's log.
+static void one_copy(void) {
+  static atomic_int said;
+  if (atomic_load(&started) || atomic_exchange(&said, 1)) return;
+  LOG_ERROR("host: a second copy of the game host");
+  fprintf(stderr, "host: a second copy of the game host\n");
+  fflush(stderr);
+}
+
 EXPORT ANativeWindow *gamehost_window_wait(int wait_seconds) {
+  one_copy();
   struct timespec until;
   deadline(&until, wait_seconds > 0 ? wait_seconds : 0);
   pthread_mutex_lock(&state_lock);
@@ -327,11 +347,23 @@ static void frame_sliced(int64_t now, int64_t took) {
 }
 static void pace_frame(int64_t now, int64_t last);
 
+// The whole run's frames for the game screen's "stopped on the start screen" note
+// (GameHost.swaps): how many a stand-in began to send to the screen, how many of them
+// arrived, how many times the game had no window to draw on or the screen refused the
+// frame, and since when a frame is on its way (0: none is). A start screen that never
+// goes is then told apart: the game never drew, it never got its window, or the screen
+// took no frame.
+static _Atomic uint32_t swaps_begun, swaps_shown, swaps_unshown;
+static _Atomic int64_t swap_open_since;
+
 EXPORT void gamehost_frame_shown(int shown) {
+  atomic_store_explicit(&swap_open_since, 0, memory_order_relaxed);
   if (!shown) {
+    atomic_fetch_add_explicit(&swaps_unshown, 1, memory_order_relaxed);
     atomic_store_explicit(&frame_last, 0, memory_order_relaxed);
     return;
   }
+  atomic_fetch_add_explicit(&swaps_shown, 1, memory_order_relaxed);
   int64_t now = frame_clock();
   int64_t last = atomic_exchange_explicit(&frame_last, now, memory_order_relaxed);
   frame_sliced(now, last > 0 ? now - last : 0);
@@ -362,7 +394,10 @@ static _Atomic int64_t swapping_at;
 EXPORT int gamehost_refresh_rate(void) { return atomic_load(&refresh_hz); }
 
 EXPORT void gamehost_frame_swapping(void) {
-  atomic_store_explicit(&swapping_at, frame_clock(), memory_order_relaxed);
+  int64_t now = frame_clock();
+  atomic_store_explicit(&swapping_at, now, memory_order_relaxed);
+  atomic_fetch_add_explicit(&swaps_begun, 1, memory_order_relaxed);
+  atomic_store_explicit(&swap_open_since, now, memory_order_relaxed);
 }
 
 // Android's performance hints, looked up by name: the NDK has them from Android 13 (API
@@ -728,8 +763,6 @@ struct launch {
   char **args;
 };
 
-static atomic_bool started;
-
 static void finish(int code) {
   write_frames();
   drain_output();
@@ -745,13 +778,24 @@ static void JNICALL vm_exit(jint code) { finish((int)code); }
 static void JNICALL vm_abort(void) { finish(134); }
 
 // ---------------------------------------------------------------------------------------
-// Java stacks on request (the phone lab's builds: log_output). Android's own runtime takes
-// SIGQUIT in an app's process, so the VM's thread dump never comes; instead the lab
-// creates `<run>/game.stacks` and a thread here prints every Java thread's name, state
+// Java stacks on request. Android's own runtime takes SIGQUIT in an app's process, so the
+// VM's thread dump never comes; instead a thread here prints Java threads' names, states
 // and frames to the output, as `"name" STATE` and `\tat frame` lines. Class and method
-// names only.
+// names only. The phone lab's builds (log_output) ask by creating `<run>/game.stacks` and
+// get every thread; the game screen asks when the player stops a game that never left
+// its start screen (GameHost.stacks) and gets the threads that draw and start the game,
+// so a player's report says where the game stood.
 
 static char *stacks_path;
+// The game screen asked (1), and how many times its answer was printed.
+static atomic_int stacks_asked;
+static atomic_int stacks_printed;
+
+// The threads a short answer names: the one that draws and the ones that start the game.
+static int draws_or_starts(const char *name) {
+  return name != NULL && (strcmp(name, "Render thread") == 0 || strcmp(name, "main") == 0 ||
+                          strncmp(name, "Client", 6) == 0);
+}
 
 static jobject call_object(JNIEnv *env, jobject on, const char *class_name, const char *name,
                            const char *signature) {
@@ -769,7 +813,7 @@ static void print_string(JNIEnv *env, const char *before, jobject text) {
   if (chars) (*env)->ReleaseStringUTFChars(env, (jstring)text, chars);
 }
 
-static void print_stacks(JNIEnv *env) {
+static void print_stacks(JNIEnv *env, int every) {
   jclass thread_class = (*env)->FindClass(env, "java/lang/Thread");
   jmethodID all = thread_class ? (*env)->GetStaticMethodID(env, thread_class, "getAllStackTraces",
                                                            "()Ljava/util/Map;")
@@ -799,11 +843,12 @@ static void print_stacks(JNIEnv *env) {
     jobject state_name = state ? call_object(env, state, "java/lang/Enum", "name", "()Ljava/lang/String;") : NULL;
     const char *chars = name ? (*env)->GetStringUTFChars(env, (jstring)name, NULL) : NULL;
     const char *word = state_name ? (*env)->GetStringUTFChars(env, (jstring)state_name, NULL) : NULL;
-    printf("\"%s\" %s\n", chars ? chars : "?", word ? word : "?");
+    int wanted = every || draws_or_starts(chars);
+    if (wanted) printf("\"%s\" %s\n", chars ? chars : "?", word ? word : "?");
     if (chars) (*env)->ReleaseStringUTFChars(env, (jstring)name, chars);
     if (word) (*env)->ReleaseStringUTFChars(env, (jstring)state_name, word);
-    jsize depth = frames ? (*env)->GetArrayLength(env, frames) : 0;
-    for (jsize f = 0; f < depth && f < 24; f++) {
+    jsize depth = frames && wanted ? (*env)->GetArrayLength(env, frames) : 0;
+    for (jsize f = 0; f < depth && f < (every ? 24 : 40); f++) {
       jobject frame = (*env)->GetObjectArrayElement(env, frames, f);
       jobject text = frame ? call_object(env, frame, "java/lang/Object", "toString", "()Ljava/lang/String;") : NULL;
       print_string(env, "\tat ", text);
@@ -820,24 +865,31 @@ static void print_stacks(JNIEnv *env) {
 static void *stacks_watch(void *arg) {
   JavaVM *vm = (JavaVM *)arg;
   for (;;) {
-    sleep(1);
-    if (access(stacks_path, F_OK) != 0) continue;
-    unlink(stacks_path);
+    struct timespec pause = {0, 250 * 1000 * 1000};
+    nanosleep(&pause, NULL);
+    int screen = atomic_exchange(&stacks_asked, 0);
+    int lab = !screen && stacks_path != NULL && access(stacks_path, F_OK) == 0;
+    if (!screen && !lab) continue;
+    if (lab) unlink(stacks_path);
     JNIEnv *env = NULL;
     JavaVMAttachArgs attach = {.version = JNI_VERSION_1_6, .name = "stacks-watch", .group = NULL};
-    if ((*vm)->AttachCurrentThreadAsDaemon(vm, &env, &attach) != JNI_OK) continue;
-    (*env)->PushLocalFrame(env, 4096);
-    print_stacks(env);
-    (*env)->PopLocalFrame(env, NULL);
+    if ((*vm)->AttachCurrentThreadAsDaemon(vm, &env, &attach) == JNI_OK) {
+      (*env)->PushLocalFrame(env, 4096);
+      print_stacks(env, lab);
+      (*env)->PopLocalFrame(env, NULL);
+    }
+    if (screen) atomic_fetch_add(&stacks_printed, 1);
   }
   return NULL;
 }
 
 static void watch_stacks(JavaVM *vm) {
-  if (!log_output || exit_path == NULL) return;
-  size_t length = strlen(exit_path);
-  // `<run>/game.exit` → `<run>/game.stacks`.
-  if (length < 5 || asprintf(&stacks_path, "%.*s.stacks", (int)(length - 5), exit_path) < 0) return;
+  size_t length = exit_path ? strlen(exit_path) : 0;
+  // `<run>/game.exit` → `<run>/game.stacks`, for the lab's builds only.
+  if (log_output && length >= 5 &&
+      asprintf(&stacks_path, "%.*s.stacks", (int)(length - 5), exit_path) < 0) {
+    stacks_path = NULL;
+  }
   pthread_t watch;
   if (pthread_create(&watch, NULL, stacks_watch, vm) == 0) pthread_detach(watch);
 }
@@ -1281,6 +1333,56 @@ JNIEXPORT jint JNICALL Java_to_fenek_launcher_game_GameHost_frames(JNIEnv *env, 
   }
   (*env)->SetIntArrayRegion(env, out, 0, room * 2, values);
   return room;
+}
+
+// The whole run's frames for the "stopped on the start screen" note, into `out` (six
+// ints): frames begun, frames that reached the screen, times nothing was shown (no
+// window, or the screen refused), for how many milliseconds a frame has been on its way
+// (0: none is), whether the game has a window now, and how many windows it has had. The
+// ints it filled; 0 for no room.
+JNIEXPORT jint JNICALL Java_to_fenek_launcher_game_GameHost_swaps(JNIEnv *env, jclass clazz,
+                                                             jintArray out) {
+  (void)clazz;
+  if (out == NULL || (*env)->GetArrayLength(env, out) < 6) return 0;
+  int64_t open = atomic_load_explicit(&swap_open_since, memory_order_relaxed);
+  int64_t waited = open > 0 ? (frame_clock() - open) / 1000000 : 0;
+  pthread_mutex_lock(&state_lock);
+  int there = window != NULL;
+  pthread_mutex_unlock(&state_lock);
+  uint32_t counts[3] = {
+      atomic_load_explicit(&swaps_begun, memory_order_relaxed),
+      atomic_load_explicit(&swaps_shown, memory_order_relaxed),
+      atomic_load_explicit(&swaps_unshown, memory_order_relaxed),
+  };
+  jint values[6];
+  for (int i = 0; i < 3; i++) values[i] = counts[i] > INT32_MAX ? INT32_MAX : (jint)counts[i];
+  values[3] = waited < 0 ? 0 : waited > INT32_MAX ? INT32_MAX : (jint)waited;
+  values[4] = there;
+  uint32_t generation = gamehost_window_generation();
+  values[5] = generation > INT32_MAX ? INT32_MAX : (jint)generation;
+  (*env)->SetIntArrayRegion(env, out, 0, 6, values);
+  return 6;
+}
+
+// The Java stacks of the threads that draw and start the game, onto the game's output
+// (stacks_watch above). Waits for them for at most three seconds, then a moment more for
+// the output to reach its file; false when none came (the VM has not started, or holds
+// every thread).
+JNIEXPORT jboolean JNICALL Java_to_fenek_launcher_game_GameHost_stacks(JNIEnv *env, jclass clazz) {
+  (void)env;
+  (void)clazz;
+  int before = atomic_load(&stacks_printed);
+  atomic_store(&stacks_asked, 1);
+  struct timespec pause = {0, 100 * 1000 * 1000};
+  for (int i = 0; i < 30; i++) {
+    nanosleep(&pause, NULL);
+    if (atomic_load(&stacks_printed) != before) {
+      struct timespec written = {0, 300 * 1000 * 1000};
+      nanosleep(&written, NULL);
+      return JNI_TRUE;
+    }
+  }
+  return JNI_FALSE;
 }
 
 // The player pastes: the system's clipboard as UTF-8, before the Ctrl+V that asks for it.

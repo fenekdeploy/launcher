@@ -12,9 +12,11 @@ import type {
 import { RailEarn } from '../../app/RailEarn';
 import { resetEarn } from './earnStore';
 import { EarnView } from './EarnView';
-import { ChannelsPanel } from './Videos';
 import { count, earned, usd } from './money';
 import { parseDollars } from './payoutParts';
+import { snapshotFixture } from '../../test/fixtures';
+
+const UPDATE = snapshotFixture().update;
 
 type Call = { cmd: string; args: Record<string, unknown> };
 
@@ -155,9 +157,34 @@ describe('Earn in the rail', () => {
 });
 
 describe('Earn', () => {
+  it('asks an older launcher to update, with both versions and the update', async () => {
+    const calls = mock({
+      earn_view: {
+        rules: null,
+        cabinet: null,
+        problem: null,
+        outdated: { minimum: '1.0.8', shown: true },
+      },
+      check_for_update: null,
+    });
+    render(
+      <EarnView update={UPDATE} appVersion="1.0.7" account="a" onOpenAccounts={() => undefined} />,
+    );
+    expect(await screen.findByText('Update the launcher to use Earn')).toBeInTheDocument();
+    expect(screen.getByText('You have 1.0.7. Earn needs 1.0.8 or newer.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Update' }));
+    // No update known yet: the launcher looks for one and its dialog opens.
+    await waitFor(() => {
+      expect(calls.some((c) => c.cmd === 'check_for_update')).toBe(true);
+    });
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
   it('welcomes with the price and the calculation', async () => {
     mock({ earn_view: view() });
-    render(<EarnView account="a" onOpenAccounts={() => undefined} />);
+    render(
+      <EarnView update={UPDATE} appVersion="1.0.7" account="a" onOpenAccounts={() => undefined} />,
+    );
     expect(
       await screen.findByText(/get \u2068\$0\.30\u2069 for every 1,000 views/),
     ).toBeInTheDocument();
@@ -182,7 +209,9 @@ describe('Earn', () => {
       },
     };
     mock({ earn_view: view({ rules: kinds }) });
-    render(<EarnView account="a" onOpenAccounts={() => undefined} />);
+    render(
+      <EarnView update={UPDATE} appVersion="1.0.7" account="a" onOpenAccounts={() => undefined} />,
+    );
     expect(
       await screen.findByText(/get up to \u2068\$0\.30\u2069 for every 1,000 views/),
     ).toBeInTheDocument();
@@ -204,7 +233,9 @@ describe('Earn', () => {
       ratesPer1000Micro: { youtube: 300_000, shorts: 300_000, vk: 300_000, twitch: 300_000 },
     };
     mock({ earn_view: view({ rules: same }) });
-    render(<EarnView account="a" onOpenAccounts={() => undefined} />);
+    render(
+      <EarnView update={UPDATE} appVersion="1.0.7" account="a" onOpenAccounts={() => undefined} />,
+    );
     expect(
       await screen.findByText(/get \u2068\$0\.30\u2069 for every 1,000 views/),
     ).toBeInTheDocument();
@@ -218,6 +249,8 @@ describe('Earn', () => {
     });
     render(
       <EarnView
+        update={UPDATE}
+        appVersion="1.0.7"
         account={null}
         onOpenAccounts={() => {
           opened++;
@@ -233,7 +266,9 @@ describe('Earn', () => {
   it('joins from the rules with the version read and the age said', async () => {
     const answer: EarnJoined = { result: 'joined', view: view({ cabinet: joined }) };
     const calls = mock({ earn_view: view(), earn_join: answer });
-    render(<EarnView account="a" onOpenAccounts={() => undefined} />);
+    render(
+      <EarnView update={UPDATE} appVersion="1.0.7" account="a" onOpenAccounts={() => undefined} />,
+    );
     fireEvent.click(await screen.findByRole('button', { name: 'Start earning' }));
     expect(await screen.findByRole('heading', { name: 'Rules' })).toBeInTheDocument();
     expect(screen.getByText('We count views for 30 days')).toBeInTheDocument();
@@ -255,7 +290,14 @@ describe('Earn', () => {
     ] as const) {
       resetEarn();
       mock({ earn_view: view(), earn_join: { result } });
-      const { unmount } = render(<EarnView account="a" onOpenAccounts={() => undefined} />);
+      const { unmount } = render(
+        <EarnView
+          update={UPDATE}
+          appVersion="1.0.7"
+          account="a"
+          onOpenAccounts={() => undefined}
+        />,
+      );
       fireEvent.click(await screen.findByRole('button', { name: 'Start earning' }));
       fireEvent.click(await screen.findByRole('button', { name: 'Got it, let’s start' }));
       expect(await screen.findByText(text)).toBeInTheDocument();
@@ -265,14 +307,18 @@ describe('Earn', () => {
 
   it('asks to agree again when the rules changed', async () => {
     mock({ earn_view: view({ rules: { ...rules, terms: 2 }, cabinet: { ...joined, terms: 2 } }) });
-    render(<EarnView account="a" onOpenAccounts={() => undefined} />);
+    render(
+      <EarnView update={UPDATE} appVersion="1.0.7" account="a" onOpenAccounts={() => undefined} />,
+    );
     fireEvent.click(await screen.findByRole('button', { name: 'Read the new rules' }));
     expect(await screen.findByText('Rules version 2')).toBeInTheDocument();
   });
 
   it('offers to try again when the service is down', async () => {
     const calls = mock({ earn_view: { rules: null, cabinet: null, problem: 'unreachable' } });
-    render(<EarnView account="a" onOpenAccounts={() => undefined} />);
+    render(
+      <EarnView update={UPDATE} appVersion="1.0.7" account="a" onOpenAccounts={() => undefined} />,
+    );
     fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
     await waitFor(() => {
       expect(calls.filter((c) => c.cmd === 'earn_view').length).toBeGreaterThanOrEqual(3);
@@ -308,9 +354,9 @@ const creator = cabinet({
   link: 'https://go.fenek.to/r/abc2345',
   channels: [{ platform: 'youtube', title: 'Ann plays', linked: NOW - 86_400 * 3 }],
   platforms: [
-    { id: 'youtube', link: true, count: true },
-    { id: 'vk', link: false, count: false },
-    { id: 'twitch', link: true, count: true },
+    { id: 'youtube', count: true },
+    { id: 'vk', count: false },
+    { id: 'twitch', count: true },
   ],
   videos: [
     video(),
@@ -341,7 +387,9 @@ const creator = cabinet({
 describe('Earn videos', () => {
   it('shows the line to copy, the channels and each video with its state', async () => {
     mock({ earn_view: view({ cabinet: creator }) });
-    render(<EarnView account="a" onOpenAccounts={() => undefined} />);
+    render(
+      <EarnView update={UPDATE} appVersion="1.0.7" account="a" onOpenAccounts={() => undefined} />,
+    );
     expect(await screen.findByText('https://go.fenek.to/r/abc2345')).toBeInTheDocument();
     expect(screen.getByText('2 videos need fixing. Check “My videos”.')).toBeInTheDocument();
     expect(screen.getByText('Ann plays')).toBeInTheDocument();
@@ -377,7 +425,9 @@ describe('Earn videos', () => {
       earn_view: view({ cabinet: { ...creator, videos: [] } }),
       earn_add_video: () => answer,
     });
-    render(<EarnView account="a" onOpenAccounts={() => undefined} />);
+    render(
+      <EarnView update={UPDATE} appVersion="1.0.7" account="a" onOpenAccounts={() => undefined} />,
+    );
     const input = await screen.findByLabelText('Link to your video');
     expect(
       screen.getByText(
@@ -403,7 +453,9 @@ describe('Earn videos', () => {
 
   it('says what a new channel needs when there is none yet', async () => {
     mock({ earn_view: view({ cabinet: { ...creator, channels: [], videos: [] } }) });
-    render(<EarnView account="a" onOpenAccounts={() => undefined} />);
+    render(
+      <EarnView update={UPDATE} appVersion="1.0.7" account="a" onOpenAccounts={() => undefined} />,
+    );
     expect(await screen.findByText(/No channels yet\. Your channel will/)).toBeInTheDocument();
     // No step to link a channel first: adding a video is the next step.
     expect(screen.getByText(/^Next step: post a video/)).toBeInTheDocument();
@@ -415,7 +467,9 @@ describe('Earn videos', () => {
       earn_recheck: { result: 'wait', retryAt: NOW + 3600 },
       earn_open_video: null,
     });
-    render(<EarnView account="a" onOpenAccounts={() => undefined} />);
+    render(
+      <EarnView update={UPDATE} appVersion="1.0.7" account="a" onOpenAccounts={() => undefined} />,
+    );
     fireEvent.click(first(await screen.findAllByRole('button', { name: /Check again/ })));
     expect(await screen.findByText(/You can check again after/)).toBeInTheDocument();
     expect(calls.find((c) => c.cmd === 'earn_recheck')?.args).toEqual({ id: 8 });
@@ -425,22 +479,6 @@ describe('Earn videos', () => {
         platform: 'youtube',
         url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
       });
-    });
-  });
-
-  it('keeps the hidden platform sign-in working', async () => {
-    const calls = mock({ earn_link_channel: { result: 'opened' } });
-    render(<ChannelsPanel cabinet={creator} signIn />);
-    expect(screen.getByRole('button', { name: 'Link VK' })).toBeDisabled();
-    expect(screen.getByText(/VK: linking isn’t available yet/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Link Twitch' }));
-    expect(
-      await screen.findByText(
-        'Sign in to Twitch in the browser that just opened, then come back here and refresh.',
-      ),
-    ).toBeInTheDocument();
-    expect(calls.find((c) => c.cmd === 'earn_link_channel')?.args).toEqual({
-      platform: 'twitch',
     });
   });
 });
@@ -483,7 +521,9 @@ describe('Earn payouts', () => {
 
   it('waits for enough money, then asks for a payout on one form', async () => {
     mock({ earn_view: view({ cabinet: creator }) });
-    const { unmount } = render(<EarnView account="a" onOpenAccounts={() => undefined} />);
+    const { unmount } = render(
+      <EarnView update={UPDATE} appVersion="1.0.7" account="a" onOpenAccounts={() => undefined} />,
+    );
     expect(await screen.findByRole('button', { name: 'Withdraw' })).toBeDisabled();
     unmount();
 
@@ -500,7 +540,9 @@ describe('Earn payouts', () => {
       earn_view: view({ cabinet: rich }),
       earn_payout: () => answer,
     });
-    render(<EarnView account="a" onOpenAccounts={() => undefined} />);
+    render(
+      <EarnView update={UPDATE} appVersion="1.0.7" account="a" onOpenAccounts={() => undefined} />,
+    );
     fireEvent.click(await screen.findByRole('button', { name: 'Withdraw' }));
     const amount = await screen.findByLabelText('How much, in dollars');
     expect(amount).toHaveValue('30.00');
@@ -546,7 +588,9 @@ describe('Earn payouts', () => {
 
   it('asks for a memo only where the network has one', async () => {
     mock({ earn_view: view({ cabinet: rich }) });
-    render(<EarnView account="a" onOpenAccounts={() => undefined} />);
+    render(
+      <EarnView update={UPDATE} appVersion="1.0.7" account="a" onOpenAccounts={() => undefined} />,
+    );
     fireEvent.click(await screen.findByRole('button', { name: 'Withdraw' }));
     await screen.findByLabelText('Wallet address');
     expect(screen.queryByLabelText('Memo or comment')).not.toBeInTheDocument();
@@ -573,7 +617,9 @@ describe('Earn payouts', () => {
       earn_cancel_payout: { result: 'state' },
       earn_open_tx: null,
     });
-    render(<EarnView account="a" onOpenAccounts={() => undefined} />);
+    render(
+      <EarnView update={UPDATE} appVersion="1.0.7" account="a" onOpenAccounts={() => undefined} />,
+    );
     expect(await screen.findByText('\u206824\u2069 USDT sent')).toBeInTheDocument();
     expect(
       screen.getByText('The money is back in your balance. Reason: \u2068bought views\u2069'),

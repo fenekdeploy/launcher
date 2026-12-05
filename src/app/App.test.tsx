@@ -872,6 +872,62 @@ describe('App', () => {
     expect(quiet.some((c) => c.cmd.startsWith('feed_'))).toBe(false);
   });
 
+  it('comes back after a crash on its installation, with the crash card, once', async () => {
+    localStorage.clear();
+    const instance = instanceFixture({ id: 'i-crash', displayName: 'Crashed one' });
+    const crashed = snapshotFixture({
+      instances: [instance],
+      settings: settingsWith({ startView: 'feed', selectedInstanceId: instance.id }),
+      lastRun: {
+        runId: 'run-crash',
+        kind: 'game',
+        instanceId: instance.id,
+        state: 'failed',
+        startedAt: '2026-12-05T06:00:00Z',
+        endedAt: '2026-12-05T06:10:00Z',
+        exitCode: 1,
+        signal: null,
+        durationMs: 600_000,
+        error: null,
+        diagnosis: {
+          kind: 'out_of_memory',
+          details: {},
+          evidence: [],
+          suspects: [],
+          report: null,
+          actions: ['memory_settings'],
+          notes: [],
+        },
+        outputTail: [],
+        outputLinesDropped: 0,
+        loggingDegraded: false,
+        drainTimedOut: false,
+        server: null,
+      },
+    });
+    fakeBackend(crashed);
+    const { unmount } = render(<App />);
+    // A window says what happened and fixes it right there.
+    const window = await screen.findByRole('dialog', { name: 'The game ran out of memory' });
+    expect(within(window).getByText(/^Crashed one · Minecraft /)).toBeVisible();
+    expect(within(window).getByRole('button', { name: 'Memory settings' })).toBeVisible();
+    fireEvent.click(within(window).getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    // Behind it, the installation with its crash card.
+    expect(screen.getByRole('heading', { name: 'Why the game stopped' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Installations' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    unmount();
+    // The next window opens on the start screen as usual.
+    fakeBackend(crashed);
+    render(<App />);
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Feed' })).toHaveAttribute('aria-current', 'page');
+    });
+  });
+
   it('says under the feed that statistics are sent, and opens Privacy from there', async () => {
     const unseen = { stats: true, statsNoticeSeen: false };
     const calls = fakeBackend(

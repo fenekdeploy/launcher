@@ -18,7 +18,6 @@
       "mods": "Mod",
       "worlds": "Dunia",
       "servers": "Pelayan",
-      "skins": "Kekulit",
       "account": "Akaun",
       "backups": "Sandaran",
       "screenshots": "Tangkap Layar",
@@ -47,7 +46,8 @@
       "screens": "Bahagian",
       "back": "Kembali",
       "discord": "Discord",
-      "discordLine": "Sembang dan bantuan"
+      "discordLine": "Sembang dan bantuan",
+      "skins": "Skin"
     },
     "earn": {
       "title": "Jana Wang",
@@ -247,7 +247,6 @@
         "open": "Buka",
         "recheck": "Semak lagi",
         "recheckAt": "Semak lagi selepas {time}",
-        "linkChannel": "Pautkan saluran",
         "views": "{count, plural, other {# tontonan}}",
         "earned": "{amount} diperoleh",
         "window": "Tempoh kiraan",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Saluran saya",
-        "none": "Belum ada saluran. Pautkan saluran tempat anda menyiarkan video. Hanya video daripada saluran ini dikira.",
         "noneQuiet": "Belum ada saluran. Saluran anda akan muncul di sini secara automatik apabila kami menemui pautan anda dalam tajuk atau penerangan video pertama yang anda tambah.",
-        "quiet": "Saluran baharu ditambah secara automatik apabila kami menemui pautan anda dalam video. Anda boleh mempunyai sehingga 10 saluran.",
-        "link": "Pautkan {platform}",
-        "soon": "{platform}: pemautan belum tersedia",
-        "opened": "Log masuk ke {platform} dalam pelayar yang baru terbuka, kemudian kembali ke sini dan muat semula.",
-        "refresh": "Muat semula",
-        "notReady": "Anda belum boleh memautkan saluran {platform}."
+        "quiet": "Saluran baharu ditambah secara automatik apabila kami menemui pautan anda dalam video. Anda boleh mempunyai sehingga 10 saluran."
       },
       "next": {
-        "linkChannel": "Langkah seterusnya: pautkan saluran tempat anda menyiarkan video.",
         "addVideo": "Langkah seterusnya: siarkan video dengan pautan anda dalam penerangannya, kemudian tambah video itu di bawah.",
         "fix": "{count, plural, other {# video perlu diperbaiki}}. Lihat “Video saya”."
       },
       "kinds": {
         "vkpost": "Siaran VK",
         "twitchclip": "Klip Twitch"
+      },
+      "updateFirst": {
+        "title": "Kemas kini Pelancar untuk Jana Pendapatan",
+        "lead": "Ciri Jana Pendapatan telah berubah sejak versi ini dikeluarkan, jadi harga dan peraturan di sini mungkin sudah lapuk. Baki dan video anda masih selamat.",
+        "versions": "Anda menggunakan {mine}. Jana Pendapatan memerlukan {needed} atau lebih baharu.",
+        "update": "Kemas kini",
+        "later": "Nanti"
       }
     },
     "palette": {
@@ -405,7 +404,6 @@
       "sideLabel": "Kemas kini, acara dan petua",
       "cycleTarget": "Seterusnya: {version}",
       "cycleReleased": "{version} sudah tersedia",
-      "cycleSnapshots": "{count, plural, other {# petikan}}",
       "cyclePre": "{count, plural, other {# praterbitan}}",
       "cycleRc": "{count, plural, other {# calon terbitan}}",
       "cycleLatest": "Terkini: {version}, {when}",
@@ -449,12 +447,12 @@
       },
       "kinds": {
         "release": "Terbitan",
-        "snapshot": "Petikan",
         "pre": "Praterbitan",
         "rc": "Calon Terbitan",
         "news": "Berita",
         "video": "Video",
-        "stream": "Siaran Langsung"
+        "stream": "Siaran Langsung",
+        "snapshot": "Snapshot"
       },
       "serverAd": {
         "label": "Iklan",
@@ -591,20 +589,20 @@
           "friends": "Rakan dan sembang tergendala. Masalah di pihak kami, bukan anda",
           "worlds": "Dunia bersama rakan tergendala. Masalah di pihak kami, bukan anda",
           "mods": "Katalog Mod tergendala. Masalah di pihak kami, bukan anda",
-          "skins": "Kekulit tergendala. Masalah di pihak kami, bukan anda",
           "oauth": "Log masuk Akaun Fenek tergendala. Masalah di pihak kami, bukan anda",
-          "updates": "Kemas kini Pelancar dan pelayan cermin muat turun tergendala. Masalah di pihak kami, bukan anda"
+          "updates": "Kemas kini Pelancar dan pelayan cermin muat turun tergendala. Masalah di pihak kami, bukan anda",
+          "skins": "Skin tergendala. Masalah di pihak kami, bukan anda"
         },
         "meaning": {
-          "microsoft": "Anda tidak dapat log masuk atau menukar Kekulit buat sementara waktu.",
           "sessions": "Pemain Tunggal dan Dunia bersama rakan masih berfungsi.",
           "files": "Pelancar memuat turun fail daripada pelayan cermin kami sebagai ganti.",
           "friends": "Semua bahagian lain Pelancar masih berfungsi.",
           "worlds": "Pemain Tunggal masih berfungsi.",
           "mods": "Mod yang sudah dipasang masih berfungsi.",
-          "skins": "Permainan masih berfungsi; Kekulit akan muncul nanti.",
           "oauth": "Anda tidak dapat log masuk ke Akaun Fenek buat sementara waktu. Permainan yang sudah dipasang masih boleh dilancarkan.",
-          "updates": "Kemas kini dan muat turun melalui pelayan cermin tidak tersedia buat sementara waktu. Permainan yang sudah dipasang masih berfungsi."
+          "updates": "Kemas kini dan muat turun melalui pelayan cermin tidak tersedia buat sementara waktu. Permainan yang sudah dipasang masih berfungsi.",
+          "microsoft": "Anda tidak dapat log masuk atau menukar Skin buat sementara waktu.",
+          "skins": "Permainan masih berfungsi; Skin akan muncul kemudian."
         },
         "name": {
           "microsoft": "Log masuk Microsoft",
@@ -613,9 +611,9 @@
           "friends": "Rakan dan sembang",
           "worlds": "Dunia bersama rakan",
           "mods": "Katalog Mod",
-          "skins": "Kekulit",
           "oauth": "Akaun Fenek",
-          "updates": "Kemas kini dan pelayan cermin"
+          "updates": "Kemas kini dan pelayan cermin",
+          "skins": "Skin"
         },
         "severalTitle": "Beberapa perkhidmatan sedang tergendala",
         "severalLine": "Bukan masalah di pihak anda. Pelayan kami juga mengesan masalah yang sama.",
@@ -711,14 +709,16 @@
         "newVersionLine": "Lebih baharu daripada pemasangan semasa anda",
         "newVersionInstall": "Pasang",
         "tipTurnOff": "Jangan tunjuk petua harian"
-      }
+      },
+      "cycleSnapshots": "{count, plural, other {# snapshot}}"
     },
     "bootstrap": {
       "loading": "Memuatkan pelancar…",
       "errorTitle": "Gagal menghubungi teras pelancar",
       "retry": "Cuba lagi",
       "unavailableTitle": "Data pelancar tidak tersedia",
-      "noResponse": "Teras pelancar tidak memberikan respons."
+      "noResponse": "Teras pelancar tidak memberikan respons.",
+      "refused": "Tidak berjaya kerana ralat pada pelancar. Mulakan semula pelancar dan cuba lagi, atau kemas kini pelancar."
     },
     "accountView": {
       "signInAgain": "Daftar masuk semula",
@@ -732,12 +732,12 @@
         "create_profile": "Cipta profil Java",
         "xbox_profile": "Buka Akaun Xbox",
         "family_settings": "Tetapan keluarga Microsoft",
-        "minecraft_skin": "Tukar Kekulit di minecraft.net",
         "minecraft_help": "Bantuan Minecraft",
         "minecraft_eula": "EULA Minecraft",
         "source_code": "Kod sumber",
         "terms": "Syarat penggunaan",
-        "privacy": "Dasar privasi"
+        "privacy": "Dasar privasi",
+        "minecraft_skin": "Tukar Skin di minecraft.net"
       },
       "stateTitle": {
         "signed_out": "Belum daftar masuk",
@@ -806,7 +806,6 @@
       "addMicrosoft": "Akaun Microsoft",
       "addMicrosoftHint": "Permainan penuh jika anda memiliki Minecraft. Anda akan log masuk melalui pelayar.",
       "addLauncher": "Akaun Pelancar",
-      "addLauncherHint": "Rakan, sembang, dunia dan kekulit. Percuma dan hanya memerlukan e-mel.",
       "addName": "Nama sahaja",
       "addNameHint": "Sebarang nama panggilan untuk mod demo atau luar talian, tanpa perlu log masuk.",
       "whoPlays": "Main sebagai siapa",
@@ -839,7 +838,6 @@
       "launcherSignInEnded": "Log masuk semula",
       "launcherSignInAgain": "Log masuk semula",
       "launcherBackAfterSignIn": "Rakan dan sembang boleh diakses semula selepas anda log masuk.",
-      "launcherSkin": "Kekulit dan mantel",
       "launcherFriends": "Rakan",
       "launcherActions": "Lagi: akaun Pelancar",
       "launcherExportHint": "Fail dengan semua data tentang anda yang disimpan oleh pelayan",
@@ -871,15 +869,12 @@
         "held": "Akaun ini baru dipulihkan, jadi nama panggilannya tidak boleh ditukar selama 14 hari."
       },
       "skins": {
-        "skin": "Kekulit",
         "cape": "Jubah",
-        "noSkin": "Belum ada kekulit, jadi kekulit lalai permainan dipaparkan.",
         "loading": "Memuatkan…",
         "model": "Lengan",
         "classic": "Klasik, lebar 4 piksel",
         "slim": "Ramping, lebar 3 piksel",
         "cancel": "Batal",
-        "skinRemoved": "Kekulit ditanggalkan.",
         "capeRemoved": "Jubah ditanggalkan.",
         "tag": {
           "noMod": "Dilihat oleh pemain tanpa mod"
@@ -887,8 +882,6 @@
         "before": "Sebelum",
         "stageLabel": "Watak 3D. Seret atau gunakan kekunci anak panah untuk memutarnya, tatal untuk zum, dan klik dua kali untuk menetapkan semula paparan.",
         "flat": "3D tidak tersedia pada komputer ini, jadi paparan rata ditunjukkan.",
-        "flatSkinFront": "Kekulit dari depan",
-        "flatSkinBack": "Kekulit dari belakang",
         "flatCape": "Jubah dari belakang",
         "animations": {
           "label": "Gaya",
@@ -921,8 +914,6 @@
         "backLabel": "Di belakang",
         "backCape": "Jubah",
         "backElytra": "Elytra",
-        "noModHint": "Pemain tanpa mod pelancar melihat kekulit lalai permainan tanpa jubah. Watak ini menunjukkan apa yang mereka lihat.",
-        "plainFacts": "kekulit lalai",
         "facts": {
           "size": "{width}×{height}",
           "hd": "HD ×{scale}",
@@ -935,7 +926,6 @@
         "downloadModel": "Paparan model",
         "downloadModelHint": "Gambar watak dalam gaya semasanya",
         "downloadSkin": "Fail asal",
-        "downloadSkinHint": "Fail kekulit itu sendiri, tanpa perubahan",
         "downloadCape": "Fail asal jubah",
         "downloadCapeHint": "Fail jubah itu sendiri, tanpa perubahan",
         "pause": "Jeda",
@@ -950,11 +940,10 @@
           "capeCanvas": "Jubah dalam susun atur OptiFine dipindahkan ke kanvas {to} (asalnya {from}).",
           "leftover": "Bingkai tidak lengkap di bahagian bawah dipotong: {from} menjadi {to}.",
           "holes": "{count, plural, other {# piksel kosong}} pada lapisan asas diisi dengan warna piksel berdekatan kerana piksel ini akan kelihatan hitam dalam permainan.",
-          "solidLayer": "Lapisan kedua yang dipenuhi satu warna dibuang kerana lapisan itu akan menutupi seluruh kekulit dalam permainan.",
-          "compressed": "Fail disimpan semula tanpa data tambahan untuk mengecilkan saiznya."
+          "compressed": "Fail disimpan semula tanpa data tambahan untuk mengecilkan saiznya.",
+          "solidLayer": "Lapisan kedua dibuang kerana diisi satu warna penuh dan akan menutupi seluruh skin dalam permainan."
         },
         "picked": {
-          "titleSkin": "Kekulit baharu",
           "titleCape": "Jubah baharu",
           "size": "Bingkai {width}×{height}",
           "sizeHd": "Bingkai {width}×{height}, HD ×{scale}",
@@ -977,51 +966,51 @@
           "play": "Main",
           "previous": "Bingkai sebelumnya",
           "next": "Bingkai seterusnya",
-          "frameOf": "Bingkai {frame} daripada {count} · {ms, number} ms"
+          "frameOf": "Bingkai {frame} daripada {count} · {ms, number} ms",
+          "titleSkin": "Skin baharu"
         },
         "problems": {
           "signed_out": "Sesi log masuk anda telah tamat. Sila log masuk semula.",
-          "network": "Tidak dapat menghubungi pelayan kekulit kami. Semak sambungan anda dan cuba lagi.",
           "unreadable": "Fail tidak dapat dibaca.",
           "bad_png": "Ini bukan gambar PNG, GIF, APNG, JPEG, WebP atau BMP, atau fail ini rosak.",
-          "bad_size": "Saiz ini tidak disokong. Bingkai kekulit mestilah 64×64, 128×128, 256×256 atau 512×512 (atau separuh tingginya: 64×32 hingga 512×256, satu bingkai sahaja). Bingkai jubah mestilah 64×32, 128×64, 256×128 atau 512×256.",
           "bad_frames": "Animasi mesti mempunyai 1 hingga 32 bingkai, disusun dari atas ke bawah.",
           "bad_frame_ms": "Tempoh bingkai mestilah 50 hingga 10000 milisaat.",
           "bad_model": "Pilih lengan klasik atau ramping.",
-          "too_large": "Fail terlalu besar. Had saiz ialah 2 MB untuk kekulit, 1 MB untuk jubah dan 8 MB untuk fail GIF atau APNG.",
           "too_many_frames": "Animasi terlalu panjang: maksimum 256 bingkai, atau kurang untuk bingkai besar (64 pada 512×512).",
           "rate_limited": "Terlalu banyak muat naik: anda boleh memuat naik sehingga 10 kali sejam. Sila cuba lagi kemudian.",
           "uploads_blocked": "Muat naik disekat kerana gambar daripada akaun ini melanggar peraturan. Anda masih boleh memakai item daripada almari pakaian.",
           "invalid": "Pilih fail sekali lagi.",
           "not_saved": "Gambar tidak dapat disimpan di situ. Pilih folder lain.",
-          "not_found": "Tiada pemain dengan nama panggilan itu yang memakai kekulit atau jubah pelancar.",
-          "wardrobe_full": "Almari pakaian penuh: maksimum 30 kekulit, 10 jubah dan 20 set. Keluarkan sesuatu dan cuba lagi.",
           "nothing_worn": "Anda tidak memakai apa-apa sekarang, jadi tiada apa-apa untuk disimpan.",
           "bad_name": "Nama boleh mengandungi sehingga 32 aksara, tanpa aksara halimunan atau aksara kawalan.",
           "gone": "Item ini tiada lagi dalam almari pakaian: ia telah dikeluarkan pada komputer lain.",
           "already_sent": "Item ini sudah ada dalam katalog atau sedang menunggu semakan.",
           "too_many_waiting": "20 hantaran anda sedang menunggu semakan. Tunggu sehingga moderator selesai menyemaknya.",
           "not_own": "Pencipta lain sudah menambahkan gambar ini ke katalog. Hanya pencipta itu boleh menghantarnya.",
-          "server": "Ada masalah pada pelayan kekulit. Cuba lagi kemudian.",
           "looks_like_cape": "Ini nampaknya jubah. Muat naik pada tab jubah.",
-          "looks_like_skin": "Ini nampaknya kekulit. Muat naik pada tab kekulit."
+          "network": "Tidak dapat menghubungi pelayan skin kami. Semak sambungan anda dan cuba lagi.",
+          "bad_size": "Saiz ini tidak disokong. Bingkai skin mestilah 64×64, 128×128, 256×256 atau 512×512 (atau separuh tinggi: 64×32 hingga 512×256, satu bingkai sahaja). Bingkai jubah mestilah 64×32, 128×64, 256×128 atau 512×256.",
+          "too_large": "Fail terlalu besar. Had saiz ialah 2 MB untuk skin, 1 MB untuk jubah dan 8 MB untuk fail GIF atau APNG.",
+          "not_found": "Tiada pemain dengan nama panggilan itu yang memakai skin atau jubah pelancar.",
+          "wardrobe_full": "Almari pakaian anda penuh. Hadnya ialah 30 skin, 10 jubah dan 20 set. Buang sesuatu dan cuba lagi.",
+          "server": "Ada masalah pada pelayan skin. Cuba lagi nanti.",
+          "looks_like_skin": "Ini nampaknya skin. Muat naik di tab skin."
         },
         "check": {
-          "skinWaiting": "Kekulit anda sedang disemak. Pemain lain akan melihatnya selepas semakan, biasanya dalam masa seminit.",
           "capeWaiting": "Jubah anda sedang disemak. Pemain lain akan melihatnya selepas semakan, biasanya dalam masa seminit.",
-          "skinHeld": "Kekulit anda menunggu keputusan moderator. Buat masa ini, hanya anda yang boleh melihatnya.",
           "capeHeld": "Jubah anda menunggu keputusan moderator. Buat masa ini, hanya anda yang boleh melihatnya.",
           "blockedUntil": "Muat naik disekat sehingga {when} kerana gambar daripada akaun ini melanggar peraturan. Anda masih boleh memakai item daripada almari pakaian.",
-          "blockedForever": "Muat naik disekat kerana gambar daripada akaun ini melanggar peraturan. Pihak pentadbir akan menentukan tindakan seterusnya. Anda masih boleh memakai item daripada almari pakaian."
+          "blockedForever": "Muat naik disekat kerana gambar daripada akaun ini melanggar peraturan. Pihak pentadbir akan menentukan tindakan seterusnya. Anda masih boleh memakai item daripada almari pakaian.",
+          "skinWaiting": "Skin anda sedang diperiksa. Pemain lain akan melihatnya selepas pemeriksaan, biasanya dalam masa seminit.",
+          "skinHeld": "Skin anda menunggu keputusan moderator. Buat masa ini, hanya anda yang boleh melihatnya."
         },
         "wardrobe": {
           "account": "Akaun pelancar: {nick}",
-          "byNick": "Ambil kekulit ikut nama panggilan",
           "tabsLabel": "Almari pakaian",
           "tabs": {
-            "skin": "Kekulit",
             "cape": "Jubah",
-            "set": "Set"
+            "set": "Set",
+            "skin": "Skin"
           },
           "sort": "Isih",
           "sorts": {
@@ -1033,15 +1022,15 @@
           "saveSet": "Simpan yang dipakai sebagai set",
           "setSaved": "Disimpan sebagai set.",
           "upload": {
-            "skin": "Muat naik kekulit",
-            "cape": "Muat naik jubah"
+            "cape": "Muat naik jubah",
+            "skin": "Muat naik skin"
           },
           "uploadHint": "PNG, GIF atau APNG. Anda juga boleh menyeret fail ke sini.",
           "byFriend": "Atau ambil ikut nama panggilan rakan",
           "unnamed": {
-            "skin": "Kekulit dari {date}",
             "cape": "Jubah dari {date}",
-            "set": "Set dari {date}"
+            "set": "Set dari {date}",
+            "skin": "Skin bertarikh {date}"
           },
           "wornTag": "Dipakai",
           "tryingTag": "Mencuba",
@@ -1059,9 +1048,9 @@
           "save": "Simpan",
           "slimArms": "Lengan ramping",
           "setOf": {
-            "both": "Kekulit dan jubah",
-            "skin": "Kekulit sahaja",
-            "cape": "Jubah sahaja"
+            "cape": "Jubah sahaja",
+            "both": "Skin dan jubah",
+            "skin": "Skin sahaja"
           },
           "wornNotKept": "Dipakai, tiada dalam almari pakaian",
           "keepWorn": "Simpan dalam almari pakaian",
@@ -1070,17 +1059,17 @@
           "removed": "Dikeluarkan dari almari pakaian.",
           "worn": "Sudah dipakai. Pemain lain akan melihatnya apabila mereka menyertai permainan, atau dalam masa 6 minit jika permainan sedang berjalan.",
           "empty": {
-            "skin": "Belum ada kekulit dalam almari pakaian.",
             "cape": "Belum ada jubah dalam almari pakaian.",
-            "set": "Belum ada set. Pakai kekulit dan jubah, kemudian simpan sebagai set."
+            "skin": "Belum ada skin dalam almari pakaian.",
+            "set": "Belum ada set. Pakai skin dan jubah, kemudian simpan kedua-duanya sebagai satu set."
           },
           "uploadsLeft": "Baki muat naik untuk jam ini: {left, number} daripada {total, number}.",
           "uploadsReset": "Kiraan bermula semula dalam {minutes, number} min.",
           "uploadsUnknown": "Sehingga 10 muat naik sejam.",
           "full": {
-            "skin": "Tiada lagi ruang untuk kekulit dalam almari pakaian. Keluarkan satu untuk menyimpan yang baharu.",
             "cape": "Tiada lagi ruang untuk jubah dalam almari pakaian. Keluarkan satu untuk menyimpan yang baharu.",
-            "set": "Tiada lagi ruang untuk set dalam almari pakaian. Keluarkan satu untuk menyimpan yang baharu."
+            "set": "Tiada lagi ruang untuk set dalam almari pakaian. Keluarkan satu untuk menyimpan yang baharu.",
+            "skin": "Tiada ruang lagi untuk skin dalam almari pakaian. Buang satu untuk menyimpan skin baharu."
           },
           "retry": "Cuba lagi",
           "noPicture": "Gambar gagal dimuatkan.",
@@ -1091,11 +1080,12 @@
             "both": "Mencuba “{skin}” dan jubah “{cape}”",
             "set": "Mencuba set “{name}”",
             "text": "Anda hanya sedang mencuba, jadi pemain lain masih melihat apa yang sedang anda pakai. Selepas anda menekan Pakai, perubahan akan muncul dalam masa 6 minit dalam permainan yang sedang berjalan.",
-            "noSkin": "Set ini tiada kekulit, jadi kekulit yang sedang dipakai akan ditanggalkan.",
             "noCape": "Set ini tiada jubah, jadi jubah yang sedang dipakai akan ditanggalkan.",
             "cancel": "Batal",
-            "more": "Tindakan lain"
-          }
+            "more": "Tindakan lain",
+            "noSkin": "Set ini tiada skin, jadi skin yang sedang anda pakai akan ditanggalkan."
+          },
+          "byNick": "Ambil skin ikut nama panggilan"
         },
         "newSkin": {
           "back": "Almari pakaian",
@@ -1110,8 +1100,8 @@
           "keepAndWear": "Simpan dan pakai",
           "wearOnly": "Pakai",
           "fullNote": {
-            "skin": "Tiada lagi ruang untuk kekulit dalam almari pakaian, jadi anda boleh memakai kekulit ini tetapi tidak boleh menyimpannya. Keluarkan satu kekulit dari almari pakaian untuk menyimpannya.",
-            "cape": "Tiada lagi ruang untuk jubah dalam almari pakaian, jadi anda boleh memakai jubah ini tetapi tidak boleh menyimpannya. Keluarkan satu jubah dari almari pakaian untuk menyimpannya."
+            "cape": "Tiada lagi ruang untuk jubah dalam almari pakaian, jadi anda boleh memakai jubah ini tetapi tidak boleh menyimpannya. Keluarkan satu jubah dari almari pakaian untuk menyimpannya.",
+            "skin": "Tiada ruang lagi untuk skin dalam almari pakaian anda. Anda boleh memakai skin ini, tetapi tidak boleh menyimpannya. Untuk menyimpannya, buang satu skin daripada almari pakaian."
           },
           "wornNotSaved": "Sudah dipakai, tetapi tidak disimpan dalam almari pakaian.",
           "ms": "{ms, number} ms"
@@ -1126,7 +1116,6 @@
         "tryOn": {
           "wear": "Log masuk dan pakai",
           "register": "Cipta akaun",
-          "byNick": "Kekulit ikut nama pemain",
           "byNickPlaceholder": "Contohnya, nama panggilan kawan",
           "tryNick": "Cuba",
           "tabsLabel": "Apa nak dicuba",
@@ -1135,7 +1124,6 @@
           "classic": "Klasik",
           "hd": "HD",
           "tryOn": "Cuba {name}",
-          "none": "Pilih kekulit untuk dicuba.",
           "names": {
             "fox": "Rubah",
             "knight": "Kesateria",
@@ -1153,24 +1141,25 @@
           "standard": "Standard",
           "noCape": "Tiada mantel",
           "size": "{width} × {height}",
-          "byNickTried": "Kekulit {nick}",
           "byNickCape": "Mantel {nick}",
           "path": {
-            "pathTitle": "Cara memakai kekulit dalam permainan",
             "now": "Anda di sini",
             "tryTitle": "Cuba dulu",
-            "tryText": "Kekulit kami, kekulit kawan mengikut nama panggilan atau fail sendiri, termasuk HD hingga 512 piksel dan kekulit beranimasi.",
             "signTitle": "Log masuk percuma",
             "signText": "Akaun pelancar hanya memerlukan e-mel. Tiada bayaran atau langganan.",
             "wearTitle": "Pakai",
             "wearText": "Almari pakaian akan dibuka pada item yang anda cuba. Kemudian tekan Pakai.",
             "playTitle": "Main",
-            "playText": "Semua yang bermain dengan mod pelancar boleh melihat kekulit dan jubah anda, dalam dunia anda dan di pelayan."
-          }
+            "pathTitle": "Cara memakai skin dalam permainan",
+            "tryText": "Skin kami, skin rakan melalui nama panggilan atau fail anda sendiri, termasuk skin HD sehingga 512 piksel dan skin beranimasi.",
+            "playText": "Semua yang bermain dengan mod pelancar dapat melihat skin dan jubah anda, dalam dunia anda dan di pelayan."
+          },
+          "byNick": "Skin ikut nama panggilan pemain",
+          "none": "Pilih skin untuk dicuba.",
+          "byNickTried": "Skin {nick}"
         },
         "catalog": {
           "tab": "Katalog",
-          "label": "Katalog kekulit dan jubah",
           "search": "Cari dalam katalog",
           "searchPlaceholder": "Contohnya, kesateria atau kucing",
           "kindLabel": "Apa nak dicari",
@@ -1201,13 +1190,11 @@
           "license": "Lesen: {license}",
           "keep": "Ke almari",
           "tryText": "Anda baru mencubanya. Memakai item dari katalog tidak menggunakan kuota muat naik.",
-          "signIn": "Untuk memakai kekulit dari katalog, log masuk ke akaun pelancar anda.",
           "gone": "Item ini tiada lagi dalam katalog.",
           "send": {
             "menu": "Hantar ke katalog",
             "title": "Hantar ke katalog",
             "lead": "Moderator akan menyemaknya dahulu. Selepas itu, semua pemain boleh mencari, mencuba dan memakainya.",
-            "remix": "Ini olahan semula “{title}”. Katalog akan memaparkan kedua-dua pencipta: anda dan pencipta kekulit asal.",
             "name": "Nama dalam katalog",
             "style": "Gaya",
             "byNick": "Letak nama panggilan saya",
@@ -1217,13 +1204,13 @@
             "licenseHint": "Orang lain boleh memakai dan mengubahnya dengan menyatakan nama pencipta. Jangan hantar karya orang lain kerana moderator akan membuangnya.",
             "send": "Hantar",
             "sent": "Dihantar kepada moderator. Anda boleh menyemak statusnya di “Hantaran saya” dalam katalog.",
-            "rateLimited": "Anda boleh menghantar hingga 10 kali sejam. Cuba lagi nanti."
+            "rateLimited": "Anda boleh menghantar hingga 10 kali sejam. Cuba lagi nanti.",
+            "remix": "Ini ialah olahan semula skin “{title}”. Katalog akan memaparkan kedua-dua pencipta: anda dan pencipta skin asal."
           },
           "mine": {
             "open": "Hantaran saya",
             "back": "Seluruh katalog",
             "label": "Hantaran saya ke katalog",
-            "empty": "Belum ada hantaran. Untuk menghantar kekulit, jubah atau set, buka menu pada kadnya dalam almari pakaian.",
             "loading": "Memuatkan hantaran saya…",
             "states": {
               "waiting": "Dalam semakan",
@@ -1234,7 +1221,8 @@
             "withdraw": "Tarik balik",
             "withdrawAria": "Tarik balik {name} dari katalog",
             "withdrawn": "Ditarik balik dari katalog.",
-            "limit": "Sehingga {count, number} hantaran boleh menunggu semakan pada satu-satu masa."
+            "limit": "Sehingga {count, number} hantaran boleh menunggu semakan pada satu-satu masa.",
+            "empty": "Belum ada yang dihantar. Untuk menghantar skin, jubah atau set, buka menu pada kadnya dalam almari pakaian."
           },
           "report": {
             "open": "Lapor",
@@ -1246,11 +1234,12 @@
             "cancel": "Batal",
             "sent": "Terima kasih. Moderator akan menyemaknya.",
             "rateLimited": "Terlalu banyak laporan. Cuba lagi nanti."
-          }
+          },
+          "label": "Katalog skin dan jubah",
+          "signIn": "Untuk memakai skin daripada katalog, log masuk ke akaun pelancar anda."
         },
         "create": {
           "tab": "Cipta",
-          "describe": "Terangkan kekulit dengan kata-kata",
           "describeHint": "Hingga 200 aksara. Jangan guna nama orang sebenar. Teks dihantar ke OpenAI untuk menghasilkan pilihan dan tidak disimpan di mana-mana.",
           "examplesLabel": "Contoh",
           "example1": "kesateria berzirah hijau",
@@ -1258,9 +1247,7 @@
           "example3": "ahli sihir malam dengan bintang",
           "example4": "tukang masak bertopi putih",
           "what": "Apa nak dicipta",
-          "whatSkin": "Kekulit",
           "whatCape": "Mantel",
-          "whatSet": "Set: kekulit dan mantel",
           "style": "Gaya",
           "styleAny": "Apa-apa",
           "arms": "Lengan",
@@ -1275,7 +1262,6 @@
             "blink": "Berkelip",
             "glow": "Mata bercahaya"
           },
-          "modOnly": "Pemain dengan mod pelancar boleh melihat HD dan animasi. Pemain lain melihat kekulit ini pada saiz 64×64 tanpa animasi.",
           "colors": "Warna utama",
           "colorsAi": "Biar AI pilih",
           "colorsHint": "hingga tiga",
@@ -1285,11 +1271,9 @@
           "ask": "Hasilkan 4 pilihan",
           "random": "Rawak",
           "left": "Baki huraian hari ini: {left} daripada {day}. “Rawak”, “Serupa” dan “Ikut bahagian” tiada had.",
-          "unavailable": "Ciri huraian dimatikan buat masa ini. Pilih kekulit rawak dan binanya mengikut bahagian.",
           "waiting": "Menghasilkan pilihan…",
           "failed": "Tidak dapat menghasilkan pilihan. Cuba lagi atau guna “Rawak”.",
           "limit": "Huraian anda untuk hari ini sudah habis. “Rawak” dan “Ikut bahagian” tiada had.",
-          "empty": "Terangkan kekulit atau tekan “Rawak”. Pilihan akan muncul di sini.",
           "results": "Hasil",
           "resultsHint": "Tekan pilihan untuk mencubanya",
           "variant": "Pilihan {n}",
@@ -1299,7 +1283,6 @@
           "tryVariant": "Cuba pilihan {n}",
           "similar": "Serupa",
           "parts": "Ikut bahagian",
-          "notice": "Kod kami melukis gambar daripada bahagian siap sedia. AI hanya memilih bahagian dan warna. Setiap pilihan diperiksa seperti kekulit yang dimuat naik.",
           "partsTitle": "Pilihan {n} ikut bahagian",
           "back": "Semua pilihan",
           "partsHint": "Lihat perubahan terus di sebelah kiri. Tanpa AI dan tanpa had.",
@@ -1307,9 +1290,7 @@
           "notFit": "Tidak sepadan dengan warna ini",
           "trying": "Mencuba pilihan {n}",
           "tryingChanged": "Mencuba pilihan {n} dengan perubahan anda",
-          "tryingText": "Simpan untuk kegunaan nanti atau terus pakai. Kedua-duanya akan memuat naik kekulit.",
           "keep": "Ke almari",
-          "defaultName": "Kekulit saya",
           "sections": {
             "head": "Kepala",
             "face": "Muka",
@@ -1537,12 +1518,9 @@
           "colorNow": "semasa",
           "tone": "tona {n}",
           "drawFailed": "Tidak dapat melukis pilihan. Sila cuba lagi.",
-          "newAccount": "Ciri huraian kekulit dibuka sehari selepas pendaftaran, atau sebaik sahaja anda mengesahkan e-mel. “Rawak” dan “Ikut bahagian” sudah boleh digunakan.",
           "rateLimited": "Terlalu banyak huraian dalam sejam ini. Tunggu sebentar atau guna “Rawak”.",
           "busy": "Ramai pemain sedang menggunakan ciri ini. Cuba lagi dalam seminit.",
           "refused": "Huraian ini tidak dapat digunakan. Terangkan watak dengan cara lain, tanpa nama orang sebenar atau watak daripada karya lain.",
-          "onlySkin": "Buat masa ini, huraian hanya boleh menghasilkan kekulit. Jubah dan set akan ditambah kemudian.",
-          "wordsElsewhere": "Anda boleh menerangkan kekulit dengan kata-kata dalam pelancar. Di sini, kekulit dibina daripada bahagian kami terus dalam pelayar anda.",
           "emptyNoWords": "Tekan “Rawak” dan pilihan akan muncul di sini.",
           "similarTried": "Seperti ini",
           "earlier": "Terdahulu",
@@ -1554,11 +1532,8 @@
           "shade": "Ketepuan dan kecerahan",
           "hue": "Rona",
           "hex": "HEX",
-          "describePlaceholder": "Terangkan pakaian, rambut atau aksesori dengan terperinci supaya kekulit terhasil seperti yang anda bayangkan.",
           "describeCape": "Terangkan jubah dengan kata-kata",
           "describeCapePlaceholder": "Nyatakan warna, lambang atau suasana yang diingini — butiran yang jelas menjadikan jubah lebih menyerlah.",
-          "describeSet": "Terangkan kekulit dan jubah dengan kata-kata",
-          "describeSetPlaceholder": "Terangkan pakaian, warna dan lambang pada jubah supaya kekulit dan jubah tampil sedondon.",
           "capeExample1": "langit malam dengan bulan sabit keemasan",
           "capeExample2": "panji kesateria merah menyala dengan pedang",
           "capeExample3": "jubah biru ais dengan emping salji",
@@ -1567,7 +1542,6 @@
           "setExample2": "ahli sihir bintang berjubah biru tua",
           "setExample3": "renjer musang musim luruh dengan jubah bercorak daun",
           "setExample4": "juruterbang siber putih dan emas",
-          "skinAnimation": "Animasi kekulit",
           "capeAnimation": "Animasi jubah",
           "capeAnimations": {
             "none": "Tiada",
@@ -1578,13 +1552,10 @@
             "pulse": "Denyutan"
           },
           "modOnlyCape": "Pemain dengan mod pelancar dapat melihat HD dan animasi jubah. Pemain lain melihat jubah ini pada resolusi 64 tanpa gerakan.",
-          "modOnlySet": "Pemain dengan mod pelancar dapat melihat HD dan animasi. Pemain lain melihat kekulit dan jubah pada resolusi 64 tanpa gerakan.",
           "emptyCape": "Terangkan jubah atau tekan “Rawak”, dan pilihan jubah akan muncul di sini.",
-          "emptySet": "Terangkan kekulit dan jubah atau tekan “Rawak”, dan set sedondon akan muncul di sini.",
           "matchCape": "Padankan jubah",
           "partTarget": "Sedang disunting",
           "tryingCapeText": "Simpan jubah untuk kegunaan nanti, atau terus pakai. Kedua-duanya akan memuat naik jubah.",
-          "tryingSetText": "Simpan pasangan ini sebagai set, atau terus pakai kedua-duanya. Kedua-dua pilihan akan memuat naik kekulit dan jubah.",
           "defaultCapeName": "Jubah saya",
           "defaultSetName": "Set saya",
           "capeSections": {
@@ -1620,21 +1591,37 @@
             "3": "Pekat"
           },
           "capeOutlineOn": "Aktif",
-          "capeOutlineOff": "Nyahaktif"
+          "capeOutlineOff": "Nyahaktif",
+          "describe": "Terangkan skin dengan kata-kata",
+          "describePlaceholder": "Terangkan pakaian, rambut atau aksesori dengan terperinci supaya skin yang terhasil menepati bayangan anda.",
+          "describeSet": "Terangkan skin dan jubah dengan kata-kata",
+          "describeSetPlaceholder": "Nyatakan pakaian, warna dan lambang pada jubah dengan terperinci supaya skin dan jubah tampil sedondon.",
+          "whatSkin": "Skin",
+          "whatSet": "Set: skin dan jubah",
+          "skinAnimation": "Animasi skin",
+          "modOnly": "Pemain dengan mod pelancar dapat melihat HD dan animasi. Pemain lain melihat skin ini pada saiz 64 piksel tanpa animasi.",
+          "modOnlySet": "Pemain dengan mod pelancar dapat melihat HD dan animasi. Pemain lain melihat skin dan jubah pada saiz 64 piksel tanpa animasi.",
+          "unavailable": "Ciri penerangan dengan kata-kata dimatikan buat masa ini. Cuba skin rawak dan bina daripada bahagian yang tersedia.",
+          "empty": "Terangkan skin atau tekan “Rawak”. Pilihan skin akan muncul di sini.",
+          "emptySet": "Terangkan skin dan jubah atau tekan “Rawak”. Set yang sepadan akan muncul di sini.",
+          "notice": "Kod kami melukis gambar daripada bahagian siap sedia. AI hanya memilih bahagian dan warna. Setiap pilihan diperiksa seperti skin lain yang dimuat naik.",
+          "tryingText": "Simpan skin ini untuk digunakan kemudian, atau terus pakai. Kedua-dua tindakan akan memuat naik skin.",
+          "tryingSetText": "Simpan pasangan ini sebagai set, atau terus pakai kedua-duanya. Kedua-dua tindakan akan memuat naik skin dan jubah.",
+          "defaultName": "Skin saya",
+          "newAccount": "Ciri penerangan skin dengan kata-kata dibuka sehari selepas anda mendaftar, atau sebaik sahaja anda mengesahkan e-mel. “Rawak” dan “Ikut bahagian” sudah boleh digunakan.",
+          "onlySkin": "Buat masa ini, hanya skin boleh dihasilkan daripada penerangan. Jubah dan set akan menyusul nanti.",
+          "wordsElsewhere": "Anda boleh menerangkan skin dengan kata-kata dalam pelancar. Di sini, anda membina skin daripada bahagian kami terus dalam pelayar."
         },
         "editor": {
-          "title": "Penyunting kekulit",
           "open": "Penyunting",
           "edit": "Sunting",
           "remixOf": "Olahan semula “{title}”",
           "remixRule": "Anda boleh menghantarnya ke katalog dan kedua-dua pencipta akan dinamakan di sana. Salinan tepat tidak boleh dihantar, jadi ubah sesuatu dahulu.",
           "back": "Kembali",
           "name": "Nama",
-          "defaultName": "Kekulit saya",
           "draftSaved": "Draf disimpan · {time}",
           "draftOff": "Draf tidak disimpan pada peranti ini",
           "size": "Saiz",
-          "shrinkAsk": "Jadikan kekulit selebar {size}? Setiap petak {k}×{k} akan menjadi satu piksel.",
           "shrink": "Jadikan {size}",
           "arms": "Lengan",
           "classic": "Klasik",
@@ -1643,7 +1630,6 @@
           "undo": "Buat Asal · Ctrl Z",
           "redo": "Buat Semula · Ctrl Shift Z",
           "openMenu": "Buka",
-          "newSkin": "Kekulit baharu",
           "fromFile": "PNG dari cakera…",
           "drafts": "Draf pada peranti ini",
           "noDrafts": "Belum ada draf.",
@@ -1696,7 +1682,6 @@
           "turnHint": "Seret di sebelah model untuk memutarnya. Tatal untuk zum.",
           "unwrap": "Tekstur",
           "unwrapHint": "titik yang sama diserlahkan pada model",
-          "unwrapLabel": "Tekstur kekulit: {size} × {size} piksel",
           "unwrapKeys": "Gunakan kekunci anak panah untuk menggerakkan bingkai merentasi piksel. Tekan Enter atau Bar Ruang untuk mewarna di dalamnya.",
           "frames": {
             "title": "Bingkai",
@@ -1754,7 +1739,6 @@
           "opacity": "Kelegapan",
           "opacityHint": "Hanya lapisan luar boleh menjadi separa lut sinar.",
           "recent": "Terkini",
-          "skinColors": "Warna dalam kekulit ini. Klik dua kali pada warna untuk menggantikannya di seluruh kekulit.",
           "sets": "Set",
           "setNames": {
             "skin": "Kulit",
@@ -1768,7 +1752,6 @@
           "holes": "{n, plural, other {# piksel lutsinar}} pada lapisan asas akan menjadi hitam dalam permainan.",
           "seeThrough": "{n, plural, other {# piksel separa lut sinar}} pada lapisan asas akan kelihatan legap dalam permainan.",
           "emptyOuter": "Lapisan luar kosong. Itu tidak mengapa, lapisan ini untuk topi atau jaket.",
-          "clean": "Tiada masalah. Kekulit sudah sedia.",
           "show": "Tunjuk",
           "fixHoles": "Isi dengan warna terdekat",
           "fileSize": "Fail: {kb} KB daripada 2 MB",
@@ -1777,12 +1760,12 @@
           "saveAnyway": "Simpan seadanya",
           "cancel": "Batal",
           "opened": {
-            "legacy": "Ini kekulit lama bersaiz 64×32. Kini saiznya 64×64, dengan lengan dan kaki kiri disalin daripada yang kanan.",
-            "shrunk": "Kekulit ini lebih besar, jadi lebarnya dikecilkan kepada 256.",
             "animated": "Animasi dibuka dengan {n} bingkai.",
             "thinned": "Fail mengandungi {from} bingkai, tetapi hanya {to} dibuka. Yang lain dilangkau dan tempohnya ditambahkan pada bingkai bersebelahan.",
             "firstOnly": "Pelayar ini tidak dapat membaca bingkai animasi, jadi hanya bingkai pertama dibuka.",
-            "bad": "Ini bukan kekulit. Gunakan gambar segi empat sama selebar 64, 128 atau 256, atau jalur sehingga 32 bingkai sebegitu."
+            "legacy": "Skin lama 64×32 ini telah ditukar kepada 64×64. Lengan dan kaki kiri disalin daripada yang kanan.",
+            "shrunk": "Skin ini lebih besar, jadi lebarnya dikecilkan kepada 256.",
+            "bad": "Ini bukan skin. Gunakan gambar segi empat sama selebar 64, 128 atau 256 piksel, atau jalur yang mengandungi sehingga 32 bingkai sedemikian."
           },
           "zoom": "Zum",
           "more": "Lagi",
@@ -1791,11 +1774,18 @@
             "title": "Cahaya",
             "level": "Kecerahan",
             "levelN": "Kecerahan {n}",
-            "hint": "Piksel bercahaya kelihatan dalam gelap, seperti mata labah-labah. Pensel menetapkan kecerahan cahaya piksel dari 1 hingga 15, manakala pemadam mematikan cahayanya. Warna piksel tidak berubah. Pemain yang menggunakan mod pelancar boleh melihat cahaya ini. Watak di sini menunjukkan kekulit kamu pada waktu malam.",
             "count": "{n, plural, other {# piksel bercahaya}}",
             "none": "Belum ada yang bercahaya.",
-            "clear": "Padamkan semua"
-          }
+            "clear": "Padamkan semua",
+            "hint": "Piksel bercahaya kelihatan dalam gelap, seperti mata labah-labah. Pensel menetapkan kecerahan cahaya piksel dari 1 hingga 15, manakala pemadam mematikan cahayanya. Warna piksel tidak berubah. Pemain dengan mod pelancar dapat melihat cahaya ini; watak di sini menunjukkan skin anda pada waktu malam."
+          },
+          "title": "Penyunting skin",
+          "defaultName": "Skin saya",
+          "shrinkAsk": "Jadikan lebar skin {size}? Setiap petak {k}×{k} akan menjadi satu piksel.",
+          "newSkin": "Skin baharu",
+          "unwrapLabel": "Tekstur skin: {size} kali {size} piksel",
+          "skinColors": "Warna dalam skin ini. Klik dua kali pada satu warna untuk menggantikannya di seluruh skin.",
+          "clean": "Tiada masalah ditemui. Skin sudah sedia."
         },
         "minecraft": {
           "tab": "Minecraft",
@@ -1805,11 +1795,8 @@
           "worn": "Kini dipakai dalam Minecraft. Semua pemain dapat melihatnya di mana-mana pelayan.",
           "wornOn": "Kini dipakai dalam Minecraft pada akaun {name}. Semua pemain dapat melihatnya di mana-mana pelayan.",
           "wornEverywhere": "Kini dipakai dalam pelancar dan Minecraft.",
-          "smaller": "Minecraft hanya menerima kekulit 64 × 64, jadi salinan bingkai pertama yang dikecilkan akan dihantar ke sana.",
           "account": "Akaun Microsoft",
-          "skin": "Kekulit",
           "now": "Kini dalam Minecraft",
-          "defaultSkin": "Kekulit lalai Minecraft",
           "keptAt": "Ditanggalkan {date}",
           "putBack": "Pakai semula",
           "putBackDone": "Dipakai semula dalam Minecraft.",
@@ -1819,43 +1806,50 @@
           "capeOff": "Jubah dalam Minecraft ditanggalkan.",
           "capeRule": "Dalam Minecraft, anda hanya boleh memakai jubah yang diberikan oleh Mojang kepada akaun anda. Anda tidak boleh memuat naik jubah sendiri ke sana. Jubah pelancar kekal pada tabnya sendiri.",
           "noCapes": "Akaun ini tiada jubah Minecraft.",
-          "historyHint": "10 kekulit terakhir yang dipakai oleh akaun ini dalam Minecraft disimpan pada komputer ini.",
-          "changed": "Kekulit telah ditukar di minecraft.net atau dalam pelancar lain.",
           "changedOk": "Faham",
-          "noAccount": "Tambah akaun Microsoft yang memiliki Minecraft dalam “Akaun” untuk memakai kekulit dalam permainan Minecraft itu sendiri.",
           "loading": "Menghubungi Minecraft…",
           "retry": "Cuba lagi",
-          "separate": "Kekulit pelancar dan kekulit Minecraft berasingan. Pemain dengan mod pelancar melihat yang pertama, manakala semua pemain melihat yang kedua.",
           "problems": {
             "no_account": "Akaun Microsoft ini tiada lagi dalam pelancar.",
             "sign_in": "Daftar masuk semula ke akaun Microsoft anda dalam “Akaun”.",
             "network": "Tidak dapat menghubungi perkhidmatan Minecraft. Semak sambungan anda dan cuba lagi.",
             "no_minecraft": "Akaun Microsoft ini tidak memiliki Minecraft.",
             "rate_limited": "Terlalu banyak percubaan. Cuba lagi dalam seminit.",
-            "refused": "Minecraft tidak menerima kekulit ini.",
-            "not_a_skin": "Ini tidak boleh digunakan sebagai kekulit Minecraft. Pilih yang lain.",
             "gone": "Ini tiada lagi pada akaun.",
-            "server": "Perkhidmatan Minecraft sedang bermasalah. Cuba lagi nanti."
-          }
+            "server": "Perkhidmatan Minecraft sedang bermasalah. Cuba lagi nanti.",
+            "refused": "Minecraft tidak menerima skin ini.",
+            "not_a_skin": "Fail ini tidak sesuai dijadikan skin Minecraft. Pilih fail lain."
+          },
+          "smaller": "Minecraft hanya menerima skin 64 × 64, jadi salinan bingkai pertama yang dikecilkan akan dihantar.",
+          "skin": "Skin",
+          "defaultSkin": "Skin lalai Minecraft",
+          "historyHint": "10 skin terakhir yang dipakai oleh akaun ini dalam Minecraft disimpan pada komputer ini.",
+          "changed": "Skin telah ditukar di minecraft.net atau dalam pelancar lain.",
+          "noAccount": "Tambah akaun Microsoft yang memiliki Minecraft dalam “Akaun” untuk memakai skin dalam Minecraft sendiri.",
+          "separate": "Skin pelancar dan skin Minecraft anda berasingan. Pemain dengan mod pelancar melihat skin pertama, manakala semua pemain melihat skin kedua."
         },
-        "viewOptions": "Gaya, pandangan dan latar"
+        "viewOptions": "Gaya, pandangan dan latar",
+        "skin": "Skin",
+        "noSkin": "Belum ada skin, jadi skin lalai permainan ditunjukkan.",
+        "skinRemoved": "Skin ditanggalkan.",
+        "flatSkinFront": "Skin dari depan",
+        "flatSkinBack": "Skin dari belakang",
+        "noModHint": "Pemain tanpa mod pelancar melihat skin lalai permainan tanpa jubah. Watak ini menunjukkan apa yang mereka lihat.",
+        "plainFacts": "skin lalai permainan",
+        "downloadSkinHint": "Fail skin asal, tanpa perubahan"
       },
       "hero": {
         "recommended": "Disyorkan",
         "free": "Percuma, cuma perlu e-mel",
         "lead": "Satu Akaun untuk semua ciri tambahan Pelancar di luar permainan. Akaun ini tidak menggantikan Akaun Microsoft anda: anda masih boleh bermain dengan Akaun Microsoft atau hanya dengan nama, tanpa Akaun.",
-        "perkSkinTitle": "Kekulit anda di semua versi",
-        "perkSkinText": "Kekulit HD hingga 512 px, termasuk yang beranimasi. Semua pemain dengan Mod Pelancar boleh melihatnya",
         "perkFriendsTitle": "Rakan dan sembang",
         "perkFriendsText": "Lihat siapa sedang bermain dan Dunia mana yang boleh anda sertai",
         "perkWorldsTitle": "Dunia bersama rakan",
         "perkWorldsText": "Kongsi Dunia anda melalui kod, tanpa alamat IP atau port terbuka",
         "perkEverywhereTitle": "Di setiap komputer",
-        "perkEverywhereText": "Kekulit, rakan dan Dunia anda dibawa bersama Akaun anda",
         "previewTitle": "Beginilah rakan akan melihat anda",
         "previewNick": "Nama Panggilan anda",
         "previewOnline": "Dalam talian",
-        "skinTile": "Kekulit",
         "skinStandard": "Standard",
         "skinOwn": "Sendiri",
         "sets": "{count, plural, =0 {Belum ada set} other {# set dalam almari}}",
@@ -1876,7 +1870,11 @@
         "noFriendsText": "Tambah rakan melalui Nama Panggilan untuk melihat di sini siapa sedang bermain dan di Dunia mana.",
         "addFriend": "Tambah rakan",
         "nobodyTitle": "Tiada sesiapa dalam talian sekarang",
-        "nobodyText": "Rakan akan muncul di sini apabila mereka membuka Pelancar."
+        "nobodyText": "Rakan akan muncul di sini apabila mereka membuka Pelancar.",
+        "perkSkinTitle": "Skin anda dalam semua versi",
+        "perkEverywhereText": "Skin, rakan dan Dunia anda tersedia di mana-mana sahaja anda menggunakan Akaun anda",
+        "skinTile": "Skin",
+        "perkSkinText": "HD sehingga 512 px, malah boleh beranimasi. Semua yang menggunakan Mod Pelancar boleh melihatnya"
       },
       "ways": {
         "runTitle": "Cara memulakan permainan",
@@ -1889,14 +1887,14 @@
         "rowGame": "Permainan penuh",
         "rowServers": "Pelayan dalam talian",
         "rowWorlds": "Dunia bersama rakan",
-        "rowSkin": "Kekulit dilihat semua",
         "rowFriends": "Rakan dan sembang",
         "yes": "Ya",
         "no": "Tidak",
         "demoOrOffline": "Demo atau luar talian",
         "withLauncher": "Dengan akaun Pelancar",
         "skinPlain": "Biasa",
-        "skinHd": "HD dan animasi"
+        "skinHd": "HD dan animasi",
+        "rowSkin": "Skin dilihat semua pemain"
       },
       "installPlayers": {
         "title": "Pemain setiap pemasangan",
@@ -1951,7 +1949,9 @@
           "server": "Perkhidmatan Minecraft sedang bermasalah. Cuba lagi nanti."
         }
       },
-      "changeSkin": "Tukar kekulit"
+      "addLauncherHint": "Rakan, sembang, dunia dan skin. Percuma, hanya perlukan e-mel.",
+      "changeSkin": "Tukar skin",
+      "launcherSkin": "Skin dan jubah"
     },
     "phoneSignIn": {
       "title": "Log masuk dari telefon",
@@ -2041,7 +2041,6 @@
         "ownText": "Mana-mana versi, pemuat mod, nama dan ikon sendiri",
         "version": "Versi",
         "release": "{version} · terbitan",
-        "snapshot": "{version} · petikan",
         "name": "Nama",
         "picture": "Ikon",
         "pictureAuto": "Pilihan pelancar: {name}",
@@ -2060,7 +2059,8 @@
         "barLatest": "Terbitan terkini · pemasangan dicipta apabila anda mula bermain",
         "about": "Kira-kira {size}",
         "moodsTitle": "Ikut mood",
-        "moodsText": "Pilih cara anda mahu bermain, dan pelancar akan memilih modnya"
+        "moodsText": "Pilih cara anda mahu bermain, dan pelancar akan memilih modnya",
+        "snapshot": "{version} · snapshot"
       },
       "newRowHint": "Mana-mana versi, pemuat dan ikon",
       "packNewer": "Kemas kini pek mod tersedia",
@@ -2213,10 +2213,10 @@
       "typesLabel": "Jenis versi",
       "versionTypes": {
         "release": "Terbitan",
-        "snapshot": "Petikan",
         "old_beta": "Beta",
         "old_alpha": "Alpha",
-        "special": "Khas"
+        "special": "Khas",
+        "snapshot": "Snapshot"
       },
       "typeHints": {
         "snapshot": "Versi ujian sebelum terbitan penuh. Versi ini boleh merosakkan dunia, jadi buat sandaran dunia yang penting bagi anda.",
@@ -2277,7 +2277,6 @@
       "memoryTitle": "Memori {size}",
       "memoryHintFor": "Dipilih berdasarkan: {reason}",
       "memoryFixedHint": "Tetapan anda untuk pemasangan baharu",
-      "skinsHint": "Rakan boleh melihat kekulit dan jubah anda",
       "create": "Cipta dan muat turun",
       "creating": "Mencipta…",
       "isolationShort": "Ada folder permainan sendiri. Versi tidak boleh ditukar kemudian.",
@@ -2287,7 +2286,8 @@
         "javaDownload": "Dimuat turun bersama permainan: {size}, sekali sahaja untuk semua pemasangan seperti ini",
         "javaBuiltin": "Terbina dalam aplikasi, tidak perlu dimuat turun",
         "javaKept": "Sudah ada pada telefon"
-      }
+      },
+      "skinsHint": "Rakan anda boleh melihat skin dan jubah anda"
     },
     "loaders": {
       "loader": "Pemuat Mod",
@@ -2371,8 +2371,6 @@
       "notesSave": "Simpan nota",
       "fullscreen": "Mulakan permainan dalam skrin penuh",
       "openConsole": "Buka konsol apabila permainan bermula",
-      "launcherSkins": "Kekulit Pelancar",
-      "launcherSkinsHint": "Paparkan kekulit dan mantel akaun pelancar dalam permainan ini, termasuk yang HD dan beranimasi. Hanya berfungsi dalam versi permainan yang disokong.",
       "sharedGameSettings": "Tetapan permainan bersama",
       "graphics": "Grafik",
       "graphicsGame": "Ikut permainan",
@@ -2581,8 +2579,9 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Auto memilih MobileGlues untuk 1.17+ dan GL4ES untuk pek mod 1.16 dan lebih lama. Ubah hanya jika paparan permainan atau mod bermasalah.",
-      "phoneRendererWarnGl4es": "GL4ES hanya menyokong OpenGL 2.1 — Minecraft 1.17+ biasanya memerlukan MobileGlues (atau Auto).",
-      "phoneRendererWarnMobileglues": "MobileGlues tidak menyokong fungsi tetap OpenGL 2.1 — Minecraft 1.16 dan lebih lama mungkin memaparkan skrin kosong; gunakan GL4ES (atau Auto)."
+      "phoneRendererWarnMobileglues": "MobileGlues tidak menyokong fungsi tetap OpenGL 2.1 — Minecraft 1.16 dan lebih lama mungkin memaparkan skrin kosong; gunakan GL4ES (atau Auto).",
+      "launcherSkins": "Skin pelancar",
+      "launcherSkinsHint": "Memaparkan skin dan jubah akaun pelancar dalam permainan ini, termasuk yang HD dan beranimasi. Hanya berfungsi pada versi permainan yang disokong."
     },
     "memory": {
       "recommended": "Disyorkan: {mib, number, ::group-off} MiB untuk {reason}.",
@@ -2609,7 +2608,6 @@
       "exitCode": "Kod keluar {code}",
       "signal": "Isyarat {signal}",
       "notes": "Turut ditemui",
-      "untrustedTitle": "Antivirus menghalang permainan daripada memaparkan kekulit dan pelayan",
       "untrustedFix": "Dalam antivirus anda, tambah Java pada senarai pengecualian imbasan HTTPS (sambungan selamat), atau matikan imbasan itu.",
       "repairStarted": "Pembaikan dimulakan.",
       "updateMod": "Kemas kini {title}",
@@ -2860,23 +2858,24 @@
         }
       },
       "helper": {
-        "title": "Pembantu",
-        "offer": "Tak pasti apa yang silap? Pembantu AI akan membaca baris ralat dan mencadangkan apa yang boleh dibuat.",
-        "ask": "Tanya pembantu",
+        "title": "Fenek",
+        "offer": "Tak pasti apa yang silap? Fenek akan membaca baris ralat dan mencadangkan apa yang boleh dibuat.",
+        "ask": "Tanya Fenek",
         "privacy": "Hanya baris ralat daripada log dan senarai mod anda akan dihantar, tanpa nama panggilan atau laluan fail anda.",
-        "reading": "Pembantu sedang membaca ralat…",
+        "reading": "Fenek sedang membaca ralat…",
         "wait": "Biasanya kurang 20 saat.",
-        "answer": "Jawapan pembantu",
-        "ai": "Jawapan ini dijana oleh AI berdasarkan baris ralat dan mungkin salah.",
+        "answer": "Fenek",
+        "ai": "Fenek ialah AI dan boleh tersilap.",
         "helped": "Membantu?",
         "yes": "Ya",
         "no": "Tidak",
         "thanks": "Terima kasih, kami ambil maklum.",
-        "report": "Pembantu tidak dapat mengenal pasti punca ranap ini. Hantar laporan dan kami akan menyiasatnya sendiri.",
-        "limit": "Anda telah menggunakan semua soalan kepada pembantu untuk hari ini. Log masuk ke akaun pelancar untuk bertanya 2 soalan lagi.",
-        "limitSigned": "Anda telah menggunakan semua soalan kepada pembantu untuk hari ini. Hantar laporan dan kami akan menyiasatnya sendiri.",
+        "report": "Fenek tidak dapat mengenal pasti punca ranap ini. Hantar laporan dan kami akan menyiasatnya sendiri.",
+        "limit": "Anda telah menggunakan semua soalan tentang ranap untuk hari ini. Log masuk ke akaun pelancar untuk bertanya 2 soalan lagi.",
+        "limitSigned": "Anda telah menggunakan semua soalan tentang ranap untuk hari ini. Hantar laporan dan kami akan menyiasatnya sendiri.",
         "signIn": "Log masuk",
-        "busy": "Pembantu terlalu sibuk sekarang. Cuba lagi nanti atau hantar laporan."
+        "busy": "Fenek terlalu sibuk sekarang. Cuba lagi nanti atau hantar laporan.",
+        "more": "Tanya lagi dalam sembang"
       },
       "search": {
         "title": "Cari punca",
@@ -2893,7 +2892,6 @@
         "suspects": "{suspects, plural, other {# mod}} masih disyaki. Tetingkap permainan akan terbuka dan tertutup sendiri, jadi anda tidak perlu menekan apa-apa.",
         "stop": "Henti dan pulihkan",
         "asking": "Adakah permainan terbuka?",
-        "askingHint": "Mod kekulit tidak dapat menentukannya. Lihat tetingkap permainan.",
         "yes": "Ya, tutup",
         "no": "Tidak",
         "found": "{name} menyebabkan permainan ranap",
@@ -2925,7 +2923,8 @@
         "resume": "Sambung",
         "putBack": "Pulihkan seperti asal",
         "damaged": "Rekod carian rosak, jadi Pelancar tidak dapat memulihkan mod secara automatik. Mod yang dinyahaktifkan mempunyai .disabled di hujung nama failnya. Aktifkan semula mod tersebut dalam tab Mod.",
-        "forget": "Lupakan carian"
+        "forget": "Lupakan carian",
+        "askingHint": "Mod skin tidak dapat memastikannya. Lihat tetingkap permainan."
       },
       "changes": {
         "title": "Perubahan sejak kali terakhir bermain tanpa masalah",
@@ -3016,7 +3015,8 @@
         "title": "Pustaka natif mod tidak serasi dengan sistem ini",
         "cause": "{modId, select, none {Satu mod} other {Mod {modId}}} cuba memuatkan pustaka natif ({module}) yang tidak serasi dengan sistem pengendalian atau pemproses anda.",
         "fix": "Nyahaktifkan atau buang mod ini, atau pilih versi yang sesuai untuk sistem anda."
-      }
+      },
+      "untrustedTitle": "Antivirus menghalang permainan daripada memaparkan skin dan pelayan"
     },
     "reports": {
       "offer": "Hantar laporan kepada pembangun",
@@ -3165,11 +3165,11 @@
         "install": "Pemasangan dan versi",
         "mods": "Mod",
         "accounts": "Akaun dan log masuk",
-        "skins": "Kekulit",
         "friends": "Rakan dan Dunia",
         "feed": "Berita",
         "launcher": "Pelancar itu sendiri",
-        "other": "Lain-lain"
+        "other": "Lain-lain",
+        "skins": "Skin"
       },
       "subcategories": {
         "wont_start": "Permainan tidak bermula",
@@ -3188,9 +3188,6 @@
         "microsoft": "Akaun Microsoft",
         "launcher_account": "Akaun Pelancar",
         "offline_demo": "Luar talian dan demo",
-        "not_visible": "Kekulit tidak muncul",
-        "upload": "Memuat naik Kekulit",
-        "hd_animated": "Kekulit HD dan beranimasi",
         "chat": "Rakan dan sembang",
         "worlds_connect": "Menyertai Dunia",
         "worlds_play": "Bermain dalam Dunia bersama",
@@ -3202,7 +3199,10 @@
         "translation": "Terjemahan",
         "updates": "Kemas kini Pelancar",
         "settings": "Tetapan",
-        "performance": "Kelajuan dan memori"
+        "performance": "Kelajuan dan memori",
+        "not_visible": "Skin tidak muncul",
+        "upload": "Memuat naik Skin",
+        "hd_animated": "Skin HD dan beranimasi"
       },
       "removeFile": "Buang {name}",
       "open": "Buka",
@@ -3639,9 +3639,9 @@
         "feed": "Berita",
         "home": "Pemasangan",
         "mods": "Mod",
-        "skins": "Kekulit",
         "account": "Akaun",
-        "last": "Terakhir dibuka"
+        "last": "Terakhir dibuka",
+        "skins": "Skin"
       },
       "gameSettings": {
         "title": "Tetapan permainan bersama",
@@ -3790,7 +3790,6 @@
       "showTitle": "Kandungan Berita",
       "enabled": "Tunjukkan Berita",
       "enabledHint": "Dimatikan: tab Berita disembunyikan dan Pelancar tidak meminta apa-apa daripada Berita.",
-      "snapshots": "Petikan, Praterbitan dan Calon Terbitan",
       "shorts": "YouTube Shorts",
       "machineTranslation": "Nota tampalan dan berita terjemahan mesin",
       "machineTranslationHint": "Dimatikan: kandungan ini dipaparkan dalam bahasa Inggeris.",
@@ -3879,7 +3878,8 @@
       "videoLangEmpty": "Tiada bahasa dipilih — bahasa antara muka ({language}) digunakan.",
       "videoLangLimit": "Had {max, number} bahasa telah dicapai. Buang satu untuk menambah bahasa lain.",
       "videoLangRemove": "Buang {name}",
-      "videoLangInterfaceNote": "Video dan siaran langsung dipilih secara automatik mengikut bahasa antara muka anda ({language})."
+      "videoLangInterfaceNote": "Video dan siaran langsung dipilih secara automatik mengikut bahasa antara muka anda ({language}).",
+      "snapshots": "Snapshot, Praterbitan dan Calon Terbitan"
     },
     "privacy": {
       "stats": "Statistik tanpa nama",
@@ -3930,10 +3930,10 @@
       "discordServer": "Tunjukkan Pelayan",
       "discordServerHint": "Alamat Pelayan rumah dan Pelayan rangkaian setempat tidak akan ditunjukkan.",
       "notice": {
-        "text": "Pelancar menghantar statistik tanpa nama dan tanpa sebarang ID: versi, sistem, negara, apa yang dilancarkan dan hasilnya, Pemasangan, kemas kini, tab, Mod, Dunia yang dikongsi bersama rakan dan panggilan, katalog Pelayan, Kekulit, tema, Berita, kelajuan Pelancar, kod ralat dan paparan iklan.",
         "gotIt": "Faham",
         "settings": "Tetapan",
-        "settingsLabel": "Tetapan privasi"
+        "settingsLabel": "Tetapan privasi",
+        "text": "Pelancar menghantar statistik tanpa nama dan tanpa ID: versi, sistem, negara, apa yang dilancarkan dan hasilnya, Pemasangan, kemas kini, tab, Mod, Dunia bersama rakan dan panggilan, katalog Pelayan, Skin, tema, Berita, kelajuan Pelancar, kod ralat dan paparan iklan."
       },
       "discordAdvancement": "Tunjukkan kemajuan terkini",
       "discordAdvancementHint": "Selama 10 minit selepas anda memperoleh kemajuan, baris seperti “Terkini: Berlian!” akan muncul di bawah permainan dalam status anda.",
@@ -4137,9 +4137,9 @@
       "TiB": "{value} TiB"
     },
     "gameVersion": {
-      "snapshot": "{version} Petikan {n}",
       "pre": "{version} Praterbitan {n}",
-      "rc": "{version} Calon Terbitan {n}"
+      "rc": "{version} Calon Terbitan {n}",
+      "snapshot": "{version} Snapshot {n}"
     },
     "systemInfo": {
       "title": "Teras Pelancar",
@@ -4825,7 +4825,6 @@
         "rest": "Import selebihnya",
         "openAll": "Buka pemasangan",
         "latestRelease": "Terbitan terkini",
-        "latestSnapshot": "Petikan terkini",
         "shared": "Berkongsi folder permainan dengan profil lain",
         "report": {
           "checking": "Menyemak dengan katalog…",
@@ -4850,12 +4849,12 @@
           "left": "Kekal dalam {launcher}: {count, plural, other {# fail}}",
           "leftFolder": "Kekal dalam folder asal: {count, plural, other {# fail}}",
           "kinds": {
-            "skins": "Mod kekulit TLauncher: kami ada mod kekulit sendiri",
             "launcher": "Akaun dan tetapan pelancar: {count}",
             "programs": "Program dan pustaka: {count}",
             "logs": "Log dan laporan ranap: {count}",
             "other": "Fail lain: {count}",
-            "client": "Mod dan tambahan terbina dalam klien: hanya berfungsi dalam klien itu"
+            "client": "Mod dan tambahan terbina dalam klien: hanya berfungsi dalam klien itu",
+            "skins": "Mod skin TLauncher: kami ada mod sendiri"
           },
           "bandTitle": "Diimport dari {launcher}",
           "bandFolder": "Diimport dari folder",
@@ -4887,7 +4886,8 @@
           "short": "Ruang tidak cukup untuk semua pek mod, jadi hanya yang muat ditandai.",
           "zone": "Pilih folder atau zip"
         },
-        "downloading": "Memuat turun mod"
+        "downloading": "Memuat turun mod",
+        "latestSnapshot": "Snapshot terkini"
       },
       "pack": {
         "install": "Pasang",
@@ -5779,8 +5779,6 @@
         "noVersion": "Tiada pemasangan",
         "modSource": "{name} · {game}",
         "version": "Versi Minecraft",
-        "snapshots": "Tunjukkan petikan",
-        "snapshotsNote": "Petikan ialah versi ujian: ia berubah setiap minggu dan boleh merosakkan dunia. Dunia yang dicipta dalam petikan tidak boleh dibuka dalam versi lebih lama, dan rakan anda memerlukan petikan yang betul-betul sama.",
         "special": "Tunjukkan versi khas",
         "specialGroup": "Khas",
         "gameMode": "Mod permainan",
@@ -5819,7 +5817,9 @@
         "viewDistance": "Jarak pandangan",
         "simulationDistance": "Jarak simulasi",
         "chunks": "{count, plural, other {# cebisan}}",
-        "allowFlight": "Benarkan penerbangan (disyorkan untuk mod)"
+        "allowFlight": "Benarkan penerbangan (disyorkan untuk mod)",
+        "snapshots": "Tunjukkan snapshot",
+        "snapshotsNote": "Snapshot ialah versi ujian yang berubah setiap minggu dan boleh merosakkan dunia anda. Dunia yang dicipta dalam snapshot tidak boleh dibuka dalam versi lebih lama, dan rakan anda perlu menggunakan snapshot yang sama."
       },
       "code": {
         "label": "Kod atau pautan jemputan",
@@ -6115,12 +6115,12 @@
         "serversOfflineText": "Pelayan akan muncul di sini apabila Pelancar kembali dalam talian.",
         "serversNone": "Tiada Pelayan untuk dipaparkan sekarang.",
         "moreTitle": "Kelebihan lain Akaun Pelancar",
-        "skinsTitle": "Kekulit dan mantel",
         "skinsText": "HD dan beranimasi. Semua yang memasang Mod Pelancar boleh melihatnya.",
         "friendsTitle": "Kawan dan sembang",
         "friendsText": "Lihat siapa yang sedang bermain dan Dunia yang boleh anda sertai.",
         "reviewsTitle": "Ulasan dan katalog",
-        "reviewsText": "Beri penilaian untuk Mod dan tambah projek anda sendiri ke katalog."
+        "reviewsText": "Beri penilaian untuk Mod dan tambah projek anda sendiri ke katalog.",
+        "skinsTitle": "Skin dan Jubah"
       },
       "check": {
         "menu": "Semak sambungan",
@@ -7250,10 +7250,7 @@
       "newGroupNeeds": "Kumpulan memerlukan sekurang-kurangnya dua rakan.",
       "preferences": "Tetapan sembang",
       "removeFriend": "Buang daripada rakan",
-      "reportSkin": "Laporkan kekulit",
       "reportSkinHint": "Kami akan menyemaknya semula",
-      "reportSkinSent": "Laporan tentang kekulit {nick} telah dihantar. Terima kasih!",
-      "reportSkinNone": "{nick} tiada kekulit pelancar untuk dilaporkan.",
       "requestsWaiting": "{count, plural, other {# permintaan rakan}}",
       "addToGroup": "Tambah",
       "previewWorldAsk": "Permintaan jemputan dunia",
@@ -7514,6 +7511,69 @@
         "shareServer": "Tunjukkan pelayan tempat saya bermain kepada rakan",
         "shareServerHint": "Rakan boleh menyertai pelayan awam tempat anda bermain dengan satu klik.",
         "joinServer": "Sertai {server}"
+      },
+      "reportSkin": "Laporkan skin",
+      "reportSkinSent": "Laporan tentang skin {nick} telah dihantar. Terima kasih!",
+      "reportSkinNone": "{nick} tiada skin pelancar untuk dilaporkan.",
+      "addOrGroup": "Tambah rakan atau cipta kumpulan",
+      "fenek": {
+        "name": "Fenek",
+        "role": "Pembantu AI pelancar",
+        "preview": "Saya boleh bantu dengan mod, ranap dan bermain bersama rakan",
+        "tip": "Fenek ialah pembantu AI dan boleh tersilap. Jangan hantar kata laluan, alamat e-mel atau nombor telefon kepadanya.",
+        "tipOk": "Faham",
+        "greeting": "Hai! Saya Fenek. Tanyalah tentang pemasangan, mod, bermain bersama rakan atau masalah ranap. Saya akan cari jawapannya dalam panduan kami.",
+        "write": "Tanya Fenek",
+        "send": "Hantar",
+        "typing": "Fenek sedang menaip…",
+        "you": "Anda, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Bantuan: {title}",
+        "actions": {
+          "open_mods": "Buka Mod",
+          "open_installations": "Buka Pemasangan",
+          "open_friends": "Buka Rakan",
+          "open_settings": "Buka Tetapan",
+          "open_accounts": "Buka Akaun",
+          "ask_team": "Tanya pasukan"
+        },
+        "kinds": {
+          "fallback": "Saya tak dapat menjawab soalan itu. Cuba tanya dengan cara lain.",
+          "safety": "Perkara ini lebih baik dibincangkan dengan orang dewasa yang anda percayai. Jika anda rasa tak sihat, sedih atau takut, beritahu ibu bapa atau orang dewasa lain yang anda kenali.",
+          "off": "Fenek sedang berehat. Datang semula sebentar lagi."
+        },
+        "problems": {
+          "signed_out": "Log masuk ke akaun pelancar anda untuk bertanya kepada Fenek.",
+          "network": "Tak dapat menghubungi pelayan. Semak sambungan internet anda.",
+          "away": "Fenek tiada sekarang. Datang semula sebentar lagi.",
+          "waiting": "Fenek masih menjawab soalan anda yang tadi.",
+          "limit": "Had soalan hari ini sudah dicapai. Datang semula esok.",
+          "busy": "Ramai pemain sedang bertanya kepada Fenek. Cuba lagi dalam seminit.",
+          "slow": "Fenek mengambil masa terlalu lama untuk menjawab. Tanya sekali lagi.",
+          "muted": "Anda tak boleh menghantar mesej dalam sembang buat masa ini.",
+          "banned": "Akaun anda tak dibenarkan menggunakan sembang.",
+          "email_not_confirmed": "Sahkan alamat e-mel anda untuk bertanya kepada Fenek.",
+          "invalid": "Soalan ini tak dapat dihantar. Pendekkan soalan anda.",
+          "server": "Ada masalah berlaku. Cuba lagi."
+        },
+        "secret": "Ini nampak seperti kod atau kata laluan. Fenek tak memerlukannya, jadi mesej ini tidak dihantar.",
+        "menu": "Tindakan sembang Fenek",
+        "report": "Laporkan jawapan terakhir",
+        "reportHint": "Pasukan kami akan menyemak jawapan dan soalan anda",
+        "reported": "Terima kasih! Pasukan kami akan menyemak jawapan ini.",
+        "clear": "Kosongkan perbualan",
+        "clearAsk": "Kosongkan perbualan anda dengan Fenek? Perbualan ini hanya disimpan pada peranti ini.",
+        "clearYes": "Kosongkan",
+        "cancel": "Batal",
+        "crashAsk": "Tanya Fenek",
+        "crashQuestion": "Permainan saya terhenti: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Nampaknya berpunca daripada mod: {mods}.",
+        "crashWhat": "Apa yang patut saya buat?",
+        "suggest": "Cadangkan untuk panduan",
+        "suggestHint": "Hanya soalan ini akan dihantar kepada pasukan kami, tanpa nama anda atau mesej lain dalam sembang ini. Pasukan kami akan menambah jawapan untuk soalan seperti ini dalam panduan.",
+        "suggested": "Terima kasih! Pasukan kami akan semak apa yang boleh ditambah dalam panduan.",
+        "suggestedMark": "Dihantar kepada pasukan"
       }
     },
     "voice": {
@@ -7634,14 +7694,14 @@
       "accountRegister": "Cipta akaun Pelancar",
       "accountDelete": "Padam akaun Pelancar",
       "saveAccountData": "Simpan data akaun Pelancar",
-      "pickSkin": "Pilih Kekulit (PNG, GIF, APNG, JPEG, WebP atau BMP)",
       "pickCape": "Pilih mantel (PNG, GIF, APNG, JPEG, WebP atau BMP)",
       "player": "Video",
       "saveSkinPicture": "Simpan gambar watak",
-      "saveSkinFile": "Simpan fail Kekulit",
       "saveCapeFile": "Simpan fail Jubah",
       "pickJarMod": "Pilih Mod jar (zip atau jar)",
-      "saveRecoveryCode": "Simpan kod pemulihan"
+      "saveRecoveryCode": "Simpan kod pemulihan",
+      "pickSkin": "Pilih Skin (PNG, GIF, APNG, JPEG, WebP atau BMP)",
+      "saveSkinFile": "Simpan fail Skin"
     },
     "dates": {
       "dayTime": "{day}, {time}"
@@ -7930,7 +7990,6 @@
       "newName": "Tema saya",
       "play": "Main",
       "previewUpdate": "Kemas kini",
-      "previewSnapshot": "Petikan 26w14a",
       "previewNews": "Berita",
       "previewBuild": "Binaan minggu ini",
       "previewInstallation": "Kemandirian",
@@ -8011,7 +8070,8 @@
       "changed": "Diubah",
       "revert": "Pulihkan",
       "revertFor": "Pulihkan: {part}",
-      "contrastTitle": "Kontras teks"
+      "contrastTitle": "Kontras teks",
+      "previewSnapshot": "Snapshot 26w14a"
     },
     "instanceSettings": {
       "title": "Tetapan Pemasangan",
@@ -8048,7 +8108,6 @@
       "javaCustom": "Java sendiri pada komputer ini",
       "javaCustomHint": "Masukkan laluannya dan kami akan menyemak versinya",
       "javaSource": "Muat turun Java dari",
-      "skinsHint": "Rakan boleh melihat Kekulit dan Jubah anda",
       "advanced": "Lanjutan",
       "advancedHint": "Argumen Java dan permainan, sumber Java, keutamaan, pemboleh ubah persekitaran dan arahan pelancaran",
       "advancedOpen": "Buka",
@@ -8103,9 +8162,10 @@
       "sandboxOff": "Dimatikan: Mod dalam Pemasangan ini boleh mengakses semua fail pada komputer",
       "sandboxNone": "Tidak tersedia pada komputer ini, jadi permainan dibuka seperti biasa",
       "offline": "Luar talian",
-      "offlineHint": "Untuk bermain sendiri: permainan kekal luar talian, jadi Pelayan dan Kekulit rakan tidak akan berfungsi",
       "offlineNeedsSandbox": "Hanya berfungsi dalam kotak pasir",
-      "offlineNone": "Tidak tersedia pada komputer ini"
+      "offlineNone": "Tidak tersedia pada komputer ini",
+      "skinsHint": "Rakan anda boleh melihat Skin dan Jubah anda",
+      "offlineHint": "Untuk bermain seorang diri: permainan kekal di luar talian, jadi Pelayan dan Skin rakan tidak berfungsi"
     },
     "refreshing": {
       "busy": "Memuat semula…",
@@ -8132,23 +8192,19 @@
       "orSignIn": "atau log masuk",
       "microsoftText": "Anda memiliki permainan: permainan penuh dan semua pelayan",
       "microsoftButton": "Log masuk dengan Microsoft",
-      "launcherText": "Kekulit HD, rakan, sembang dan dunia bersama rakan tanpa tetapan port",
       "msWaitShort": "Selesaikan log masuk dalam pelayar anda.",
       "nickNote": "Dengan nama panggilan sahaja tanpa akaun, permainan berjalan dalam mod demo atau luar talian. Anda boleh menambah akaun pada bila-bila masa.",
       "perkServers": "Semua pelayan",
       "doneTitle": "Anda telah log masuk, {name}",
-      "msDoneLead": "Nama panggilan dan kekulit anda diambil daripada profil Minecraft anda. Tukarnya di minecraft.net dan pelancar akan mengemas kininya secara automatik.",
       "msKind": "Akaun Microsoft",
       "owned": "Java Edition dimiliki",
       "fullGame": "Permainan penuh",
       "addLauncherTitle": "Akaun pelancar (pilihan)",
-      "addLauncherText": "Rakan, sembang, dunia bersama rakan tanpa tetapan port dan kekulit HD dengan nama panggilan ini. Anda juga boleh menambahnya nanti di Akaun.",
       "add": "Tambah",
       "noGameTitle": "Sudah log masuk, tetapi belum beli permainan",
       "noGameText": "Beli permainan dengan e-mel lain? Log masuk dengan akaun itu. Atau main demo dengan nama panggilan sendiri.",
       "noGameOther": "Log masuk dengan akaun lain",
       "noGameName": "Main dengan nama panggilan",
-      "laDoneLead": "Ini nama panggilan akaun pelancar anda. Kekulit HD dan rakan anda sudah dipautkan kepadanya.",
       "playMode": "Cara menjalankan permainan",
       "addMicrosoftTitle": "Sudah beli Minecraft?",
       "addMicrosoftText": "Log masuk juga dengan Microsoft untuk permainan penuh dan akses ke semua pelayan. Rakan anda tetap kekal.",
@@ -8185,8 +8241,6 @@
         "installTodo": "Terbitan terkini dengan satu klik",
         "modTitle": "Mod pertama",
         "modText": "Sodium meningkatkan FPS dengan ketara",
-        "skinTitle": "Kekulit anda",
-        "skinText": "Cuba kekulit siap sedia atau milik sendiri",
         "worldTitle": "Dunia bersama rakan",
         "worldText": "Kongsi dunia anda melalui kod, tanpa IP",
         "themeTitle": "Warna pelancar",
@@ -8196,7 +8250,9 @@
         "openWorlds": "Buka Dunia",
         "chooseTheme": "Pilih tema",
         "openAccounts": "Buka Akaun",
-        "openInstallations": "Buka Pemasangan"
+        "openInstallations": "Buka Pemasangan",
+        "skinTitle": "Skin anda",
+        "skinText": "Cuba skin sedia ada atau skin sendiri"
       },
       "hints": {
         "gotIt": "Faham",
@@ -8205,16 +8261,20 @@
         "modsStep1": "Pilih pemasangan",
         "modsStep2": "Cari mod atau pek mod",
         "modsStep3": "Tekan Pasang",
-        "skinsTitle": "Semua yang menggunakan mod pelancar boleh melihat kekulit anda",
-        "skinsText": "Kekulit HD sehingga 512 px dan kekulit beranimasi boleh digunakan dalam sebarang versi. Set anda disimpan dalam almari pakaian.",
-        "skinsStep1": "Cuba kekulit siap sedia atau milik sendiri",
         "skinsStep2": "Tekan Pakai",
-        "skinsStep3": "Mulakan permainan"
+        "skinsStep3": "Mulakan permainan",
+        "skinsTitle": "Semua yang menggunakan mod pelancar boleh melihat skin anda",
+        "skinsText": "Skin HD sehingga 512 px dan skin beranimasi boleh digunakan dalam semua versi. Set anda disimpan dalam almari pakaian.",
+        "skinsStep1": "Cuba skin sedia ada atau skin sendiri"
       },
       "legal": "Dengan menggunakan pelancar, anda menerima:",
       "terms": "Syarat penggunaan",
       "privacy": "Dasar privasi",
-      "packsLoading": "Memuatkan katalog…"
+      "packsLoading": "Memuatkan katalog…",
+      "launcherText": "Skin HD, rakan, sembang dan dunia bersama rakan tanpa perlu tetapan port",
+      "msDoneLead": "Nama panggilan dan skin anda diambil daripada profil Minecraft anda. Tukar di minecraft.net dan pelancar akan mengemas kininya secara automatik.",
+      "addLauncherText": "Rakan, sembang, dunia bersama rakan tanpa perlu tetapan port, serta skin HD dengan nama panggilan ini. Anda juga boleh menambah akaun ini kemudian di Akaun.",
+      "laDoneLead": "Ini nama panggilan akaun pelancar anda. Skin HD dan rakan anda sudah dipautkan kepadanya."
     },
     "moveToApplications": {
       "title": "Pindahkan pelancar ke Applications?",
@@ -8615,7 +8675,6 @@
       "share": "Kongsi",
       "shareZip": "Kongsi zip",
       "shareSkin": "Kongsi",
-      "shareSkinHint": "Hantar fail kekulit ke aplikasi lain",
       "toGallery": "Simpan ke Galeri",
       "inGallery": "Dalam Galeri",
       "opened": {
@@ -8626,15 +8685,14 @@
           "world": "Dunia",
           "mod": "Mod",
           "resourcePack": "Pek Sumber",
-          "skin": "Kekulit",
-          "shaderPack": "Shader"
+          "shaderPack": "Shader",
+          "skin": "Skin"
         },
         "installPack": "Buka pek mod dalam katalog",
         "packNotInCatalog": "Pek mod ini tiada dalam katalog. Pelancar hanya boleh memasang pek mod daripada katalog.",
         "addWorld": "Tambah dunia",
         "addMod": "Tambah mod",
         "addResourcePack": "Tambah pek sumber",
-        "makeSkin": "Jadikan kekulit",
         "where": "Tambah ke pemasangan mana?",
         "notFromCatalog": "Bukan daripada katalog",
         "noInstallations": "Cipta pemasangan dahulu.",
@@ -8645,7 +8703,8 @@
         "noSpace": "Ruang pada telefon tidak mencukupi untuk fail ini.",
         "tooLarge": "Fail ini terlalu besar untuk pelancar.",
         "unreadable": "Gagal membaca fail.",
-        "addShaderPack": "Tambah shader"
+        "addShaderPack": "Tambah shader",
+        "makeSkin": "Jadikan skin"
       },
       "folderFallback": {
         "titles": {
@@ -8677,7 +8736,8 @@
         "copyPath": "Salin laluan",
         "copied": "Disalin",
         "close": "Tutup"
-      }
+      },
+      "shareSkinHint": "Hantar fail skin ke aplikasi lain"
     },
     "parental": {
       "section": "Untuk ibu bapa",
@@ -9213,20 +9273,19 @@
       "dismiss": "Jangan tunjuk lagi"
     },
     "rosetta": {
-      "title": "Pasang Rosetta 2 untuk main versi ini",
-      "lead": "Versi lama Minecraft pada Mac menggunakan pustaka Intel. Pasang Rosetta 2 daripada Apple sekali sahaja supaya versi ini boleh dijalankan pada Apple silicon.",
-      "leadVersion": "Minecraft {version} pada Mac menggunakan pustaka Intel. Pasang Rosetta 2 daripada Apple sekali sahaja supaya versi ini boleh dijalankan pada Apple silicon.",
-      "stepOpen": "Buka Terminal pada Mac anda.",
-      "stepRun": "Tampal dan jalankan perintah ini, kemudian sahkan pemasangan apabila diminta oleh Apple:",
-      "stepRetry": "Kembali ke sini dan tekan Cuba lagi. Rosetta 2 hanya perlu dipasang sekali sahaja.",
-      "commandLabel": "Perintah Terminal untuk memasang Rosetta 2",
-      "copy": "Salin",
-      "copied": "Disalin",
-      "copyFailed": "Perintah tidak dapat disalin — pilih dan salin secara manual.",
-      "openTerminal": "Buka Terminal",
+      "title": "Versi ini perlukan Rosetta 2",
+      "lead": "Versi lama Minecraft dibuat untuk Mac dengan cip Intel. Rosetta 2 daripada Apple membolehkannya dijalankan pada Mac ini dan hanya perlu dipasang sekali sahaja.",
+      "leadVersion": "Minecraft {version} dibuat untuk Mac dengan cip Intel. Rosetta 2 daripada Apple membolehkannya dijalankan pada Mac ini dan hanya perlu dipasang sekali sahaja.",
       "tryAgain": "Cuba lagi",
-      "close": "Tutup",
-      "howToInstall": "Cara memasang Rosetta 2"
+      "howToInstall": "Pasang Rosetta 2",
+      "password": "Mac akan meminta kata laluannya. Jika anda tidak tahu kata laluan itu, minta orang dewasa memasukkannya.",
+      "install": "Pasang",
+      "notNow": "Bukan sekarang",
+      "installing": "Sedang memasang Rosetta 2… Pemasangan {name} akan disambung secara automatik selepas itu.",
+      "installingAlone": "Sedang memasang Rosetta 2…",
+      "cancelled": "Rosetta 2 tidak dipasang kerana tetingkap kata laluan telah ditutup.",
+      "failed": "Rosetta 2 tidak dapat dipasang. Semak sambungan internet dan cuba lagi.",
+      "help": "Rosetta 2 ialah alat percuma daripada Apple yang membolehkan aplikasi untuk Mac dengan cip Intel dijalankan pada Mac dengan cip Apple. Dengan menekan Pasang, anda menerima lesen Apple untuk Rosetta 2. Anda juga boleh memasangnya sendiri: buka Terminal dan jalankan {command}."
     }
   },
   "errors": {
@@ -9946,7 +10005,6 @@
     "This file doesn’t look like a game log.": "Fail ini nampaknya bukan log permainan.",
     "This file isn’t in the installation anymore.": "Fail ini tiada lagi dalam pemasangan.",
     "This file isn’t a jar mod. Choose a .zip or .jar archive with the mod’s classes.": "Fail ini bukan mod jar: pilih arkib .zip atau .jar yang mengandungi kelas mod.",
-    "This file isn’t a skin.": "Fail ini bukan kekulit.",
     "This file isn’t in the installation’s content folders.": "Fail ini tiada dalam folder kandungan pemasangan.",
     "This file isn’t in the installation.": "Fail ini tiada dalam pemasangan.",
     "This file isn’t in the preview.": "Fail ini tiada dalam pratonton.",
@@ -10254,8 +10312,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Fail ini bukan mod Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Seret satu folder, fail zip atau fail .mrpack sahaja.",
     "Too many files selected.": "Terlalu banyak fail dipilih.",
-    "Opening Terminal": "Membuka Terminal",
-    "Opening Terminal is only available on macOS.": "Terminal hanya boleh dibuka pada macOS.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Versi Minecraft ini memerlukan Rosetta 2 pada Apple silicon. Buka Terminal dan jalankan: softwareupdate --install-rosetta, kemudian cuba lagi.",
     "Choose a name for the installation.": "Masukkan nama pemasangan.",
     "Choose an installation to update.": "Pilih pemasangan untuk dikemas kini.",
@@ -10270,6 +10326,12 @@
     "This content cannot be added.": "Kandungan ini tidak boleh ditambah.",
     "This installation no longer exists.": "Pemasangan ini sudah tiada.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Terlalu banyak muat turun menunggu dalam Muat Turun. Tunggu sehingga sebahagiannya selesai.",
-    "Wait until the builds in Downloads are imported.": "Tunggu sehingga pek mod dalam Muat Turun selesai diimport."
+    "Wait until the builds in Downloads are imported.": "Tunggu sehingga pek mod dalam Muat Turun selesai diimport.",
+    "This file isn’t a skin.": "Fail ini bukan skin.",
+    "Installing Rosetta 2": "Memasang Rosetta 2",
+    "Rosetta 2 could not be installed.": "Rosetta 2 tidak dapat dipasang.",
+    "The Rosetta 2 install stopped.": "Pemasangan Rosetta 2 terhenti.",
+    "The Rosetta 2 install was cancelled.": "Pemasangan Rosetta 2 dibatalkan.",
+    "The game for this installation is running. Close it, then try again.": "Permainan untuk pemasangan ini sedang berjalan. Tutup permainan, kemudian cuba lagi."
   }
 }

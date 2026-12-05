@@ -155,7 +155,7 @@ function NoteMeta({ card }: { card: NoteCard }) {
 /** The version on a picture, at its top start. */
 function VersionBadge({ version }: { version: string }) {
   return (
-    // "auto": "26.4 لقطة 4" reads from the right in a right-to-left language, a bare id from the left.
+    // "auto": "26.4 سنابشوت 4" reads from the right in a right-to-left language, a bare id from the left.
     <span className={[styles.chip, styles.chipVersion, styles.bottomStart].join(' ')} dir="auto">
       {gameVersionName(version)}
     </span>

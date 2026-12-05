@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-fenek-report"
+description = "Enables the fenek_report command without any pre-configured scope."
+commands.allow = ["fenek_report"]
+
+[[permission]]
+identifier = "deny-fenek-report"
+description = "Denies the fenek_report command without any pre-configured scope."
+commands.deny = ["fenek_report"]

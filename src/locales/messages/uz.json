@@ -247,7 +247,6 @@
         "open": "Ochish",
         "recheck": "Qayta tekshirish",
         "recheckAt": "{time} dan keyin tekshirish",
-        "linkChannel": "Kanalni ulash",
         "views": "{count, plural, one {# marta ko‘rilgan} other {# marta ko‘rilgan}}",
         "earned": "{amount} ishlab topildi",
         "window": "Hisoblash davri",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Kanallarim",
-        "none": "Hozircha kanallar yo‘q. Videolaringizni joylaydigan kanallarni ulang. Faqat shu kanallardagi videolar hisobga olinadi.",
         "noneQuiet": "Hozircha kanallar yo‘q. Birinchi qo‘shgan videoyingizning nomi yoki tavsifida havolangizni topishimiz bilan kanalingiz bu yerda o‘zi paydo bo‘ladi.",
-        "quiet": "Videoda havolangizni topsak, yangi kanallar o‘zi qo‘shiladi. Jami 10 tagacha kanal qo‘shish mumkin.",
-        "link": "{platform} — ulaş",
-        "soon": "{platform}: ulash hozircha mavjud emas",
-        "opened": "Ochilgan brauzerda {platform} akkauntingizga kiring, keyin bu yerga qaytib, yangilang.",
-        "refresh": "Yangilaş",
-        "notReady": "{platform} kanallarini hozircha ulab bo‘lmaydi."
+        "quiet": "Videoda havolangizni topsak, yangi kanallar o‘zi qo‘shiladi. Jami 10 tagacha kanal qo‘shish mumkin."
       },
       "next": {
-        "linkChannel": "Keyingi qadam: videolaringizni joylaydigan kanalni ulang.",
         "addVideo": "Keyingi qadam: tavsifida havolangiz bor video joylang va uni quyiga qo‘shing.",
         "fix": "{count, plural, one {# ta videoni tuzatish kerak} other {# ta videoni tuzatish kerak}}. «Videolarim» bo‘limiga qarang."
       },
       "kinds": {
         "vkpost": "VK postlari",
         "twitchclip": "Twitch kliplari"
+      },
+      "updateFirst": {
+        "title": "Pul ishlash uchun Launcherni yangilang",
+        "lead": "Bu versiya chiqqanidan beri «Pul ishlash» bo‘limi o‘zgardi. Bu yerdagi narxlar yoki qoidalar eskirgan bo‘lishi mumkin. Balansingiz va videolaringiz joyida.",
+        "versions": "Sizda {mine} versiyasi bor. {needed} yoki yangirog‘i kerak.",
+        "update": "Yangilash",
+        "later": "Keyinroq"
       }
     },
     "palette": {
@@ -718,7 +717,8 @@
       "errorTitle": "Launcher yadrosiga ulanib bo‘lmadi",
       "retry": "Qayta uriniş",
       "unavailableTitle": "Launcher ma’lumotlari mavjud emas",
-      "noResponse": "Launcher yadrosi javob bermadi."
+      "noResponse": "Launcher yadrosi javob bermadi.",
+      "refused": "Launcher ichidagi xato tufayli amalga oshmadi. Launcherni qayta ishga tushirib, yana urinib ko‘ring yoki uni yangilang."
     },
     "accountView": {
       "signInAgain": "Qayta kirish",
@@ -2581,7 +2581,6 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Avto 1.17+ uchun MobileGlues, 1.16 va eski mod to‘plamlari uchun GL4ES ni tanlaydi. Buni faqat o‘yin yoki mod tasvirni xato ko‘rsatsa o‘zgartiring.",
-      "phoneRendererWarnGl4es": "GL4ES faqat OpenGL 2.1 ni taqdim etadi — Minecraft 1.17+ uchun odatda MobileGlues (yoki Avto) kerak.",
       "phoneRendererWarnMobileglues": "MobileGlues OpenGL 2.1 ning tayyor grafik funksiyalarini qo‘llab-quvvatlamaydi — Minecraft 1.16 va eski versiyalarda ekran bo‘sh qolishi mumkin. GL4ES (yoki Avto) dan foydalaning."
     },
     "memory": {
@@ -2860,23 +2859,24 @@
         }
       },
       "helper": {
-        "title": "Yordamchi",
-        "offer": "Nima bo‘lganini tushunmadingizmi? Sun’iy intellektli yordamchi xato satrlarini o‘qib, nima qilishni tavsiya qiladi.",
-        "ask": "Yordamchidan so‘rash",
+        "title": "Fenek",
+        "offer": "Nima bo‘lganini tushunmadingizmi? Fenek xato satrlarini o‘qib, nima qilishni tavsiya qiladi.",
+        "ask": "Fenekdan so‘rash",
         "privacy": "Faqat jurnaldagi xato satrlari va modlar ro‘yxati yuboriladi. Nikingiz va fayl yo‘llari yuborilmaydi.",
-        "reading": "Yordamchi xatoni o‘qiyapti…",
+        "reading": "Fenek xatoni o‘qiyapti…",
         "wait": "Odatda 20 soniyadan kam vaqt oladi.",
-        "answer": "Yordamchining javobi",
-        "ai": "Bu javobni sun’iy intellekt xato satrlari asosida yozgan. Javob noto‘g‘ri bo‘lishi mumkin.",
+        "answer": "Fenek",
+        "ai": "Fenek — sun’iy intellekt, u ham xato qilishi mumkin.",
         "helped": "Yordam berdimi?",
         "yes": "Ha",
         "no": "Yo‘q",
         "thanks": "Rahmat, hisobga olamiz.",
-        "report": "Yordamchi o‘yin nega yopilib qolganini aniqlay olmadi. Hisobot yuboring, o‘zimiz tekshiramiz.",
-        "limit": "Bugun yordamchiga berishingiz mumkin bo‘lgan savollar tugadi. Yana 2 ta savol berish uchun Launcher akkauntingizga kiring.",
-        "limitSigned": "Bugun yordamchiga berishingiz mumkin bo‘lgan savollar tugadi. Hisobot yuboring, o‘zimiz tekshiramiz.",
+        "report": "Fenek o‘yin nega yopilib qolganini aniqlay olmadi. Hisobot yuboring, o‘zimiz tekshiramiz.",
+        "limit": "Bugun o‘yinning yopilib qolishi haqida berishingiz mumkin bo‘lgan savollar tugadi. Yana 2 ta savol berish uchun Launcher akkauntingizga kiring.",
+        "limitSigned": "Bugun o‘yinning yopilib qolishi haqida berishingiz mumkin bo‘lgan savollar tugadi. Hisobot yuboring, o‘zimiz tekshiramiz.",
         "signIn": "Kirish",
-        "busy": "Hozir yordamchi juda band. Keyinroq qayta urinib ko‘ring yoki hisobot yuboring."
+        "busy": "Hozir Fenek juda band. Keyinroq qayta urinib ko‘ring yoki hisobot yuboring.",
+        "more": "Chatda yana so‘rash"
       },
       "search": {
         "title": "Aybdorni topiş",
@@ -7456,6 +7456,66 @@
         "shareServer": "O‘ynayotgan serverimni do‘stlarimga ko‘rsatish",
         "shareServerHint": "Do‘stlaringiz ochiq serveringizga bir bosishda ulana oladi.",
         "joinServer": "{server} serveriga kirish"
+      },
+      "addOrGroup": "Doʻst qoʻshish yoki guruh yaratish",
+      "fenek": {
+        "name": "Fenek",
+        "role": "Launcher’ning SI yordamchisi",
+        "preview": "Modlar, o‘yin yopilib qolishi va do‘stlar bilan o‘ynashda yordam beraman",
+        "tip": "Fenek — sun’iy intellekt yordamchisi, u ham adashishi mumkin. Unga parol, elektron pochta manzili yoki telefon raqamingizni yubormang.",
+        "tipOk": "Tushunarli",
+        "greeting": "Salom! Men Fenekman. O‘yin nusxalari, modlar, do‘stlar bilan o‘ynash yoki o‘yinning to‘satdan yopilishi haqida so‘rang — yordam sahifalarimizdan javob topib beraman.",
+        "write": "Fenekdan so‘rang",
+        "send": "Yuborish",
+        "typing": "Fenek yozyapti…",
+        "you": "Siz, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Yordam: {title}",
+        "actions": {
+          "open_mods": "Modlarni ochish",
+          "open_installations": "O‘yin nusxalarini ochish",
+          "open_friends": "Do‘stlarni ochish",
+          "open_settings": "Sozlamalarni ochish",
+          "open_accounts": "Akkauntlarni ochish",
+          "ask_team": "Jamoadan so‘rash"
+        },
+        "kinds": {
+          "fallback": "Bu savolga javob topolmadim. Boshqacha so‘rab ko‘ring.",
+          "safety": "Bu haqda o‘zingiz ishonadigan katta odam bilan gaplashganingiz ma’qul. O‘zingizni yomon his qilsangiz yoki qo‘rqsangiz, ota-onangizga yoki boshqa tanish katta odamga ayting.",
+          "off": "Fenek hozir dam olyapti. Birozdan keyin qayting."
+        },
+        "problems": {
+          "signed_out": "Fenekdan so‘rash uchun Launcher akkauntingizga kiring.",
+          "network": "Server bilan aloqa yo‘q. Internetga ulanishingizni tekshiring.",
+          "away": "Fenek hozir joyida yo‘q. Birozdan keyin qayting.",
+          "waiting": "Fenek hali oldingi savolingizga javob beryapti.",
+          "limit": "Bugungi savollar chegarasiga yetdingiz. Ertaga qayting.",
+          "busy": "Hozir juda ko‘p o‘yinchi Fenekka savol beryapti. Bir daqiqadan keyin qayta urinib ko‘ring.",
+          "slow": "Fenek vaqtida javob berolmadi. Qayta so‘rang.",
+          "muted": "Hozir chatlarda yoza olmaysiz.",
+          "banned": "Akkauntingiz uchun chatlar yopilgan.",
+          "email_not_confirmed": "Fenekdan so‘rash uchun elektron pochta manzilingizni tasdiqlang.",
+          "invalid": "Bu savolni yuborib bo‘lmaydi. Qisqaroq yozing.",
+          "server": "Xatolik yuz berdi. Qayta urinib ko‘ring."
+        },
+        "secret": "Bu kod yoki parolga o‘xshaydi. Fenekka ular kerak emas, shuning uchun xabar yuborilmadi.",
+        "menu": "Fenek chati amallari",
+        "report": "Oxirgi javobdan shikoyat qilish",
+        "reportHint": "Jamoa javobni va savolingizni tekshiradi",
+        "reported": "Rahmat! Jamoa bu javobni tekshiradi.",
+        "clear": "Yozishmalarni tozalash",
+        "clearAsk": "Fenek bilan yozishmalar tozalansinmi? Ular faqat shu qurilmada saqlanadi.",
+        "clearYes": "Tozalash",
+        "cancel": "Bekor qilish",
+        "crashAsk": "Fenekdan so‘rash",
+        "crashQuestion": "O‘yinim to‘xtab qoldi: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Muammo shu modlarda bo‘lishi mumkin: {mods}.",
+        "crashWhat": "Nima qilsam bo‘ladi?",
+        "suggest": "Yordam sahifalariga taklif qilish",
+        "suggestHint": "Jamoaga faqat shu savol yuboriladi — ismingiz va qolgan yozishmalarsiz. Jamoa shunday savollarga javoblarni yordam sahifalariga qo‘shadi.",
+        "suggested": "Rahmat! Jamoa yordam sahifalariga nima qo‘shish kerakligini ko‘rib chiqadi.",
+        "suggestedMark": "Jamoaga yuborildi"
       }
     },
     "windowTitles": {
@@ -9213,20 +9273,19 @@
       "dismiss": "Boshqa ko‘rsatilmasin"
     },
     "rosetta": {
-      "title": "Ishga tushirish uchun Rosetta 2 o‘rnating",
-      "lead": "Minecraft’ning eski versiyalari Mac’da Intel uchun kutubxonalardan foydalanadi. Ular Apple Silicon’da ishlashi uchun Apple’ning Rosetta 2 dasturini bir marta o‘rnating.",
-      "leadVersion": "Minecraft {version} Mac’da Intel uchun kutubxonalardan foydalanadi. Bu versiya Apple Silicon’da ishlashi uchun Apple’ning Rosetta 2 dasturini bir marta o‘rnating.",
-      "stepOpen": "Mac’ingizda Terminal’ni oching.",
-      "stepRun": "Buyruqni joylashtirib, bajaring, keyin o‘rnatishni tasdiqlang:",
-      "stepRetry": "Shu yerga qaytib, «Qayta urinish» tugmasini bosing. Rosetta 2 dasturini faqat bir marta o‘rnatish kerak.",
-      "commandLabel": "Rosetta 2 o‘rnatish uchun Terminal buyrug‘i",
-      "copy": "Nusxalash",
-      "copied": "Nusxalandi",
-      "copyFailed": "Buyruqni nusxalab bo‘lmadi — uni belgilab, qo‘lda nusxalang.",
-      "openTerminal": "Terminal’ni ochish",
+      "title": "Bu versiyaga Rosetta 2 kerak",
+      "lead": "Minecraft’ning eski versiyalari Intel protsessorli Mac uchun yaratilgan. Apple’ning Rosetta 2 dasturi ularni bu Mac’da ishga tushirish imkonini beradi. Uni bir marta o‘rnatish kifoya.",
+      "leadVersion": "Minecraft {version} Intel protsessorli Mac uchun yaratilgan. Apple’ning Rosetta 2 dasturi uni bu Mac’da ishga tushirish imkonini beradi. Uni bir marta o‘rnatish kifoya.",
       "tryAgain": "Qayta urinish",
-      "close": "Yopish",
-      "howToInstall": "Rosetta 2 qanday o‘rnatiladi"
+      "howToInstall": "Rosetta 2 o‘rnatish",
+      "password": "Mac parolini kiritish so‘raladi. Uni bilmasangiz, kattalardan kiritib berishni so‘rang.",
+      "install": "O‘rnatish",
+      "notNow": "Hozir emas",
+      "installing": "Rosetta 2 o‘rnatilmoqda… Keyin {name} avtomatik ravishda o‘rnatilishda davom etadi.",
+      "installingAlone": "Rosetta 2 o‘rnatilmoqda…",
+      "cancelled": "Parol kiritish oynasi yopilgani uchun Rosetta 2 o‘rnatilmadi.",
+      "failed": "Rosetta 2 o‘rnatilmadi. Internetga ulanishni tekshiring va qayta urinib ko‘ring.",
+      "help": "Rosetta 2 — Apple’ning bepul dasturi. U Intel protsessorli Mac uchun yaratilgan ilovalarni Apple chipli Mac’da ishga tushirish imkonini beradi. «O‘rnatish» tugmasini bosish orqali Apple’ning ushbu dastur litsenziyasi shartlarini qabul qilasiz. Rosetta 2’ni o‘zingiz ham o‘rnatishingiz mumkin: Terminal’ni oching va {command} buyrug‘ini bajaring."
     }
   },
   "errors": {
@@ -10254,8 +10313,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Bu fayl Minecraft modi (.jar) emas.",
     "Drag in just one folder, zip or .mrpack.": "Faqat bitta jild, zip yoki .mrpack faylini sudrab olib keling.",
     "Too many files selected.": "Juda ko‘p fayl tanlangan.",
-    "Opening Terminal": "Terminalni ochish",
-    "Opening Terminal is only available on macOS.": "Terminalni faqat macOS’da ochish mumkin.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Minecraft'ning bu versiyasi Apple Silicon'da ishlashi uchun Rosetta 2 kerak. Terminalni oching, softwareupdate --install-rosetta buyrug'ini bajaring va qayta urinib ko'ring.",
     "Choose a name for the installation.": "Oʻyin nusxasi nomini kiriting.",
     "Choose an installation to update.": "Yangilash uchun oʻyin nusxasini tanlang.",
@@ -10270,6 +10327,11 @@
     "This content cannot be added.": "Buni qo'shib bo'lmaydi.",
     "This installation no longer exists.": "Bu o'yin nusxasi endi mavjud emas.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Yuklab olishlar navbatida juda ko'p narsa bor. Bir qismi tugaguncha kuting.",
-    "Wait until the builds in Downloads are imported.": "«Yuklab olishlar»dagi mod to‘plamlari ko‘chirilguncha kuting."
+    "Wait until the builds in Downloads are imported.": "«Yuklab olishlar»dagi mod to‘plamlari ko‘chirilguncha kuting.",
+    "Installing Rosetta 2": "Rosetta 2 o‘rnatilmoqda",
+    "Rosetta 2 could not be installed.": "Rosetta 2’ni o‘rnatib bo‘lmadi.",
+    "The Rosetta 2 install stopped.": "Rosetta 2’ni o‘rnatish uzilib qoldi.",
+    "The Rosetta 2 install was cancelled.": "Rosetta 2’ni o‘rnatish bekor qilindi.",
+    "The game for this installation is running. Close it, then try again.": "Bu öyin nusxasi işlayapti. Uni yoping va qayta urinib köring."
   }
 }

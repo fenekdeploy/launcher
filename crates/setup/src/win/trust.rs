@@ -137,12 +137,15 @@ pub fn open_locked(path: &Path) -> std::io::Result<File> {
 }
 
 /// Whether the file at `path`, opened with [`open_locked`], is signed by Microsoft, as
-/// above.
-pub fn signed_by_microsoft(path: &Path, file: &File) -> bool {
+/// above. Revocation lists that cannot be reached are let pass only for a file
+/// `from_microsoft` (fetched from Microsoft's own address): a copy from anywhere else is
+/// refused then, so a mirror broken into cannot pass on a file signed with a certificate
+/// Microsoft has revoked while the lists are blocked (external audit NV-16).
+pub fn signed_by_microsoft(path: &Path, file: &File, from_microsoft: bool) -> bool {
     let wide = HSTRING::from(path.as_os_str());
     let handle = HANDLE(file.as_raw_handle());
     let mut verified = verify(&wide, handle, WTD_REVOKE_WHOLECHAIN);
-    if REVOCATION_OFFLINE.contains(&(verified.status as u32)) {
+    if from_microsoft && REVOCATION_OFFLINE.contains(&(verified.status as u32)) {
         drop(verified);
         verified = verify(&wide, handle, WTD_REVOKE_NONE);
     }
@@ -231,7 +234,7 @@ mod tests {
     fn our_own_unsigned_build_is_not_microsoft() {
         let exe = std::env::current_exe().unwrap();
         let file = open_locked(&exe).unwrap();
-        assert!(!signed_by_microsoft(&exe, &file));
+        assert!(!signed_by_microsoft(&exe, &file, true));
         assert!(open_locked(Path::new(r"C:\no\such\file.exe")).is_err());
     }
 
@@ -274,7 +277,11 @@ mod tests {
         match found {
             Some(path) => {
                 let file = open_locked(&path).unwrap();
-                assert!(signed_by_microsoft(&path, &file), "{}", path.display());
+                assert!(
+                    signed_by_microsoft(&path, &file, true),
+                    "{}",
+                    path.display()
+                );
                 let name = path.file_name().unwrap().to_str().unwrap();
                 assert_eq!(
                     original_name(&path)

@@ -8,6 +8,7 @@
 //!   stands where a computer's system vault ([`super::vault::KeyringStore`]) stands, so a
 //!   sign-in outlives the app's process.
 
+use crate::stay::PhoneSide as _;
 use std::sync::OnceLock;
 
 use serde::Deserialize;
@@ -65,7 +66,7 @@ pub fn pages(url: &str, origin: &str, ground: Option<[u8; 3]>) -> Option<PagesEn
     });
     ACCOUNT
         .get()?
-        .run_mobile_plugin::<PagesEnd>(
+        .ask::<PagesEnd>(
             "pages",
             serde_json::json!({ "url": url, "origin": origin, "ground": ground }),
         )
@@ -81,7 +82,7 @@ struct HandoffEnd {
 pub fn handoff_browser(url: &str, origin: &str) -> Option<String> {
     ACCOUNT
         .get()?
-        .run_mobile_plugin::<HandoffEnd>(
+        .ask::<HandoffEnd>(
             "handoffBrowser",
             serde_json::json!({ "url": url, "origin": origin }),
         )
@@ -100,7 +101,7 @@ pub struct PhoneStore;
 impl SecretStore for PhoneStore {
     fn put(&self, key: &str, secret: &SecretString) -> LauncherResult<()> {
         plugin_handle()?
-            .run_mobile_plugin::<serde_json::Value>(
+            .ask::<serde_json::Value>(
                 "put",
                 serde_json::json!({ "key": key, "value": secret.expose() }),
             )
@@ -110,14 +111,14 @@ impl SecretStore for PhoneStore {
 
     fn get(&self, key: &str) -> LauncherResult<Option<SecretString>> {
         let kept = plugin_handle()?
-            .run_mobile_plugin::<Kept>("get", serde_json::json!({ "key": key }))
+            .ask::<Kept>("get", serde_json::json!({ "key": key }))
             .map_err(|_| unavailable())?;
         Ok(kept.value.map(SecretString::new))
     }
 
     fn delete(&self, key: &str) -> LauncherResult<()> {
         plugin_handle()?
-            .run_mobile_plugin::<serde_json::Value>("delete", serde_json::json!({ "key": key }))
+            .ask::<serde_json::Value>("delete", serde_json::json!({ "key": key }))
             .map(drop)
             .map_err(|_| {
                 LauncherError::new(

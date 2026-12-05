@@ -51,7 +51,6 @@ import {
   type CreateInstancePayload,
   type Delivery,
   type EarnJoined,
-  type EarnLinkStart,
   type EarnPayoutDone,
   type EarnPlatform,
   type EarnVideoDone,
@@ -110,6 +109,10 @@ import {
   type AccountSafetyView,
   type ComputerAsking,
   FRIENDS_PROBLEMS,
+  FENEK_PROBLEMS,
+  type FenekAnswer,
+  type FenekProblem,
+  type FenekTurn,
   MC_ACT_PROBLEMS,
   type McActProblem,
   type McFriendsAction,
@@ -1008,8 +1011,6 @@ export const ipc = {
     invoke<EarnVideoDone>('earn_add_video', { url }),
   earnRecheck: (id: number): Promise<EarnVideoDone> =>
     invoke<EarnVideoDone>('earn_recheck', { id }),
-  earnLinkChannel: (platform: EarnPlatform): Promise<EarnLinkStart> =>
-    invoke<EarnLinkStart>('earn_link_channel', { platform }),
   earnOpenVideo: (platform: EarnPlatform, url: string): Promise<void> =>
     invoke('earn_open_video', { platform, url }),
   earnPayout: (
@@ -1244,6 +1245,20 @@ export const ipc = {
   friendsReport: (message: number, reason: string): Promise<void> =>
     invoke('friends_report', { message, reason }),
   friendsDeclineAll: (): Promise<void> => invoke('friends_decline_all'),
+  // Fenek, the AI helper in Friends. These reject with a FenekProblem string.
+  /** Whether Fenek answers now. */
+  fenekStatus: (): Promise<boolean> => invoke<boolean>('fenek_status'),
+  /** Asks Fenek, with the conversation's latest turns. */
+  fenekAsk: (text: string, lang: string, earlier: FenekTurn[]): Promise<FenekAnswer> =>
+    invoke<FenekAnswer>('fenek_ask', { text, lang, earlier }),
+  /** Reports one of Fenek's answers, with the question before it. */
+  fenekReport: (question: string, answer: FenekAnswer): Promise<void> =>
+    invoke('fenek_report', { question, answer }),
+  /** Opens a help page of the site one of Fenek's answers named. */
+  /** Sends one question Fenek could not answer to the help's list, on the player's press. */
+  fenekSuggest: (question: string, lang: string): Promise<void> =>
+    invoke('fenek_suggest', { question, lang }),
+  fenekOpenHelp: (path: string): Promise<void> => invoke('fenek_open_help', { path }),
   // Screenshots to friends ("Screenshot to a friend"). These reject with a ShotProblem string.
   /** Sends a gallery screenshot into a chat: its message, as the chat shows it. */
   shotSend: (room: string, instanceId: string, file: string): Promise<ChatMessage> =>
@@ -2202,7 +2217,7 @@ export const ipc = {
   moveToApplications: (): Promise<MovedToApplications> =>
     invoke<MovedToApplications>('move_to_applications'),
   /** macOS: opens Apple Terminal so an Apple silicon player can install Rosetta 2. */
-  openMacosTerminal: (): Promise<void> => invoke('open_macos_terminal'),
+  installRosetta: (): Promise<void> => invoke('install_rosetta'),
   /** Linux AppImage: 'ask' when the application menu entry should be offered. */
   appMenu: (): Promise<AppMenuOffer | null> => invoke<AppMenuOffer | null>('app_menu'),
   /** The website link the launcher was opened with, once; null when none waits. */
@@ -2350,13 +2365,18 @@ export function isLauncherError(error: unknown): error is LauncherError {
   );
 }
 
+/** A command Tauri itself refused: not granted to the window, or not registered. */
+const TAURI_REFUSAL = /^(?:Command \S+ not (?:allowed by ACL|found)|\S+ not allowed\b)/;
+
 /** Converts an unknown IPC rejection into a message that is safe to show. */
 export function describeIpcError(error: unknown): string {
   if (isLauncherError(error) && error.message.length > 0) {
     return localizeError(error);
   }
   if (typeof error === 'string' && error.length > 0) {
-    return error;
+    // Tauri's own refusals ("Command … not allowed by ACL", "… not found") are not
+    // the core's errors and are not for players: they mean the launcher is broken.
+    return TAURI_REFUSAL.test(error) ? strings.bootstrap.refused : error;
   }
   if (error instanceof Error && error.message.length > 0) {
     return error.message;
@@ -2505,6 +2525,13 @@ export function accountProblem(error: unknown): LauncherAccountProblem {
   return typeof error === 'string' &&
     (LAUNCHER_ACCOUNT_PROBLEMS as readonly string[]).includes(error)
     ? (error as LauncherAccountProblem)
+    : 'server';
+}
+
+/** The FenekProblem a Fenek command rejected with (anything else: `server`). */
+export function fenekProblem(error: unknown): FenekProblem {
+  return typeof error === 'string' && (FENEK_PROBLEMS as readonly string[]).includes(error)
+    ? (error as FenekProblem)
     : 'server';
 }
 

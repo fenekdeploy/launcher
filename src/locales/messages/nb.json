@@ -18,7 +18,6 @@
       "mods": "Mods",
       "worlds": "Verdener",
       "servers": "Servere",
-      "skins": "Skall",
       "account": "Kontoer",
       "backups": "Sikkerhetskopier",
       "screenshots": "Skjermbilder",
@@ -47,7 +46,8 @@
       "screens": "Seksjoner",
       "back": "Tilbake",
       "discord": "Discord",
-      "discordLine": "Chat og hjelp"
+      "discordLine": "Chat og hjelp",
+      "skins": "Skins"
     },
     "earn": {
       "title": "Tjen",
@@ -247,7 +247,6 @@
         "open": "Åpne",
         "recheck": "Sjekk igjen",
         "recheckAt": "Sjekk igjen etter {time}",
-        "linkChannel": "Koble til kanal",
         "views": "{count, plural, one {# visning} other {# visninger}}",
         "earned": "tjent {amount}",
         "window": "Telleperiode",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Mine kanaler",
-        "none": "Ingen kanaler ennå. Koble til kanalene der du legger ut videoer. Bare videoer fra disse kanalene teller.",
         "noneQuiet": "Ingen kanaler ennå. Kanalen din vises her automatisk når vi finner lenken din i tittelen eller beskrivelsen til den første videoen du legger til.",
-        "quiet": "Nye kanaler legges til automatisk når vi finner lenken din i en video. Du kan ha opptil 10 kanaler.",
-        "link": "Koble til {platform}",
-        "soon": "{platform}: tilkobling er ikke tilgjengelig ennå",
-        "opened": "Logg inn på {platform} i nettleservinduet som ble åpnet, og kom så tilbake og oppdater.",
-        "refresh": "Oppdater",
-        "notReady": "Det er ikke mulig å koble til kanaler fra {platform} ennå."
+        "quiet": "Nye kanaler legges til automatisk når vi finner lenken din i en video. Du kan ha opptil 10 kanaler."
       },
       "next": {
-        "linkChannel": "Neste steg: Koble til kanalen der du legger ut videoene dine.",
         "addVideo": "Neste steg: Legg ut en video med lenken din i beskrivelsen, og legg den til nedenfor.",
         "fix": "{count, plural, one {# video må rettes} other {# videoer må rettes}}. Se «Mine videoer»."
       },
       "kinds": {
         "vkpost": "VK-innlegg",
         "twitchclip": "Twitch-klipp"
+      },
+      "updateFirst": {
+        "title": "Oppdater launcheren for å tjene penger",
+        "lead": "«Tjen penger» er endret siden denne versjonen kom ut, så prisene og reglene her kan være utdaterte. Saldoen og videoene dine er fortsatt på plass.",
+        "versions": "Du har {mine}. For å tjene penger trenger du {needed} eller nyere.",
+        "update": "Oppdater",
+        "later": "Senere"
       }
     },
     "palette": {
@@ -591,20 +590,20 @@
           "friends": "Venner og chat virker ikke. Feilen er hos oss, ikke deg",
           "worlds": "Verdener med venner virker ikke. Feilen er hos oss, ikke deg",
           "mods": "Modkatalogen virker ikke. Feilen er hos oss, ikke deg",
-          "skins": "Skall virker ikke. Feilen er hos oss, ikke deg",
           "oauth": "Pålogging til Fenek-konto virker ikke. Feilen er hos oss, ikke deg",
-          "updates": "Launcheroppdateringer og speilserveren virker ikke. Feilen er hos oss, ikke deg"
+          "updates": "Launcheroppdateringer og speilserveren virker ikke. Feilen er hos oss, ikke deg",
+          "skins": "Skins virker ikke. Feilen er hos oss, ikke deg"
         },
         "meaning": {
-          "microsoft": "Du kan ikke logge på eller bytte skall akkurat nå.",
           "sessions": "Enspiller og verdener med venner virker fortsatt.",
           "files": "Launcheren laster dem ned fra speilserveren vår i stedet.",
           "friends": "Resten av launcheren virker fortsatt.",
           "worlds": "Enspiller virker fortsatt.",
           "mods": "Modene du har installert, virker fortsatt.",
-          "skins": "Spillet virker. Skallene dukker opp senere.",
           "oauth": "Du kan ikke logge på Fenek-kontoen din akkurat nå. Installerte spill kan fortsatt startes.",
-          "updates": "Oppdateringer og nedlasting fra speilserveren er utilgjengelig akkurat nå. Installerte spill virker fortsatt."
+          "updates": "Oppdateringer og nedlasting fra speilserveren er utilgjengelig akkurat nå. Installerte spill virker fortsatt.",
+          "microsoft": "Du kan ikke logge på eller bytte skin akkurat nå.",
+          "skins": "Spillet virker. Skins dukker opp senere."
         },
         "name": {
           "microsoft": "Microsoft-pålogging",
@@ -613,9 +612,9 @@
           "friends": "Venner og chat",
           "worlds": "Verdener med venner",
           "mods": "Modkatalog",
-          "skins": "Skall",
           "oauth": "Fenek-konto",
-          "updates": "Oppdateringer og speilserver"
+          "updates": "Oppdateringer og speilserver",
+          "skins": "Skins"
         },
         "severalTitle": "Flere tjenester er nede nå",
         "severalLine": "Feilen er ikke hos deg. Serveren vår ser det samme.",
@@ -718,7 +717,8 @@
       "errorTitle": "Kunne ikke koble til launcherkjernen",
       "retry": "Prøv igjen",
       "unavailableTitle": "Launcherdata er utilgjengelige",
-      "noResponse": "Launcherkjernen svarte ikke."
+      "noResponse": "Launcherkjernen svarte ikke.",
+      "refused": "Det gikk ikke på grunn av en feil i selve launcheren. Start launcheren på nytt og prøv igjen, eller oppdater den."
     },
     "accountView": {
       "signInAgain": "Logg inn igjen",
@@ -732,12 +732,12 @@
         "create_profile": "Opprett Java-profil",
         "xbox_profile": "Åpne Xbox-konto",
         "family_settings": "Microsoft-familieinnstillinger",
-        "minecraft_skin": "Bytt skall på minecraft.net",
         "minecraft_help": "Minecraft-hjelp",
         "minecraft_eula": "Minecraft EULA",
         "source_code": "Kildekode",
         "terms": "Bruksvilkår",
-        "privacy": "Personvernerklæring"
+        "privacy": "Personvernerklæring",
+        "minecraft_skin": "Bytt skin på minecraft.net"
       },
       "stateTitle": {
         "signed_out": "Ikke innlogget",
@@ -806,7 +806,6 @@
       "addMicrosoft": "Microsoft-konto",
       "addMicrosoftHint": "Hele spillet hvis du eier Minecraft. Du logger inn i nettleseren.",
       "addLauncher": "Launcher-konto",
-      "addLauncherHint": "Venner, chatter, verdener og skall. Gratis – du trenger bare en e-postadresse.",
       "addName": "Navn uten konto",
       "addNameHint": "Valgfritt kallenavn for demo eller frakoblet modus, uten pålogging.",
       "whoPlays": "Hvem spiller",
@@ -839,7 +838,6 @@
       "launcherSignInEnded": "Logg inn igjen",
       "launcherSignInAgain": "Logg inn igjen",
       "launcherBackAfterSignIn": "Venner og chatter blir tilgjengelige igjen når du logger inn.",
-      "launcherSkin": "Skall og kappe",
       "launcherFriends": "Venner",
       "launcherActions": "Mer: Launcher-konto",
       "launcherExportHint": "En fil med alt serveren lagrer om deg",
@@ -871,15 +869,12 @@
         "held": "Du fikk nylig tilbake denne kontoen, så du kan ikke endre kallenavnet på 14 dager."
       },
       "skins": {
-        "skin": "Skall",
         "cape": "Kappe",
-        "noSkin": "Du har ikke noe skall ennå, så spillets standardskall vises.",
         "loading": "Laster…",
         "model": "Armer",
         "classic": "Klassiske, 4 piksler brede",
         "slim": "Smale, 3 piksler brede",
         "cancel": "Avbryt",
-        "skinRemoved": "Skallet er fjernet.",
         "capeRemoved": "Kappen er fjernet.",
         "tag": {
           "noMod": "Slik ser spillere uten modden deg"
@@ -887,8 +882,6 @@
         "before": "Før",
         "stageLabel": "Figur i 3D. Dra eller bruk piltastene for å snu den, bruk musehjulet for å zoome, og dobbeltklikk for å tilbakestille visningen.",
         "flat": "3D er ikke tilgjengelig på denne datamaskinen, så figuren vises i 2D.",
-        "flatSkinFront": "Skall forfra",
-        "flatSkinBack": "Skall bakfra",
         "flatCape": "Kappe bakfra",
         "animations": {
           "label": "Positur",
@@ -921,8 +914,6 @@
         "backLabel": "På ryggen",
         "backCape": "Kappe",
         "backElytra": "Elytra",
-        "noModHint": "Spillere uten launcherens mod ser spillets standardskall uten kappe. Denne figuren viser hvordan det ser ut.",
-        "plainFacts": "standardskall",
         "facts": {
           "size": "{width}×{height}",
           "hd": "HD ×{scale}",
@@ -935,7 +926,6 @@
         "downloadModel": "Modellvisning",
         "downloadModelHint": "Et bilde av figuren i gjeldende positur",
         "downloadSkin": "Originalfil",
-        "downloadSkinHint": "Selve skallfilen, uendret",
         "downloadCape": "Kappens originalfil",
         "downloadCapeHint": "Selve kappefilen, uendret",
         "pause": "Pause",
@@ -950,11 +940,10 @@
           "capeCanvas": "Kappen i OptiFine-oppsett ble flyttet til et lerret på {to} (var {from}).",
           "leftover": "Et ufullstendig bilde nederst ble skåret bort: {from} ble til {to}.",
           "holes": "Fylte {count, plural, one {# tom piksel} other {# tomme piksler}} i grunnlaget med farger fra nabopikslene for å unngå svarte hull i spillet.",
-          "solidLayer": "Fjernet et ensfarget andre lag, siden det ville ha dekket hele skallet i spillet.",
-          "compressed": "Filen ble lagret på nytt uten ekstra data for å gjøre den mindre."
+          "compressed": "Filen ble lagret på nytt uten ekstra data for å gjøre den mindre.",
+          "solidLayer": "Det andre laget hadde bare én farge og ville dekket hele skinet i spillet. Derfor er det fjernet."
         },
         "picked": {
-          "titleSkin": "Nytt skall",
           "titleCape": "Ny kappe",
           "size": "Bilde {width}×{height}",
           "sizeHd": "Bilde {width}×{height}, HD ×{scale}",
@@ -977,51 +966,51 @@
           "play": "Spill av",
           "previous": "Forrige bilde",
           "next": "Neste bilde",
-          "frameOf": "Bilde {frame} av {count} · {ms, number} ms"
+          "frameOf": "Bilde {frame} av {count} · {ms, number} ms",
+          "titleSkin": "Nytt skin"
         },
         "problems": {
           "signed_out": "Du er blitt logget ut. Logg inn på nytt.",
-          "network": "Får ikke kontakt med skallserveren vår. Sjekk tilkoblingen og prøv igjen.",
           "unreadable": "Kunne ikke lese filen.",
           "bad_png": "Dette er ikke et PNG-, GIF-, APNG-, JPEG-, WebP- eller BMP-bilde, eller filen er skadet.",
-          "bad_size": "Denne størrelsen støttes ikke. Et skallbilde må være 64×64, 128×128, 256×256 eller 512×512 (eller halvparten så høyt: 64×32 til 512×256, kun ett bilde). Et kappebilde må være 64×32, 128×64, 256×128 eller 512×256.",
           "bad_frames": "En animasjon må ha 1 til 32 bilder, plassert under hverandre.",
           "bad_frame_ms": "Et bilde må vare i 50 til 10000 millisekunder.",
           "bad_model": "Velg klassiske eller smale armer.",
-          "too_large": "Filen er for stor: skall kan være opptil 2 MB, kapper opptil 1 MB og GIF- eller APNG-filer opptil 8 MB.",
           "too_many_frames": "Animasjonen er for lang: den kan ha opptil 256 bilder, eller færre for store bilder (64 ved 512×512).",
           "rate_limited": "For mange opplastinger: du kan laste opp opptil 10 i timen. Prøv igjen senere.",
           "uploads_blocked": "Opplasting er sperret fordi et bilde på denne kontoen brøt reglene. Du kan fortsatt bruke ting fra garderoben.",
           "invalid": "Velg filen på nytt.",
           "not_saved": "Kunne ikke lagre bildet der. Velg en annen mappe.",
-          "not_found": "Ingen med det kallenavnet bruker et skall eller en kappe fra launcheren.",
-          "wardrobe_full": "Garderoben er full: maks 30 skall, 10 kapper og 20 sett. Fjern noe og prøv igjen.",
           "nothing_worn": "Du har ikke på deg noe nå, så det er ingenting å lagre.",
           "bad_name": "Et navn kan ha opptil 32 tegn, uten usynlige tegn eller kontrolltegn.",
           "gone": "Dette finnes ikke lenger i garderoben. Det ble fjernet på en annen datamaskin.",
           "already_sent": "Dette finnes allerede i katalogen eller venter på godkjenning.",
           "too_many_waiting": "20 av innsendingene dine venter allerede på godkjenning. Vent til moderatorene har sjekket dem.",
           "not_own": "En annen skaper har allerede lagt dette bildet til i katalogen. Bare den skaperen kan sende det inn.",
-          "server": "Noe gikk galt på skallserveren. Prøv igjen senere.",
           "looks_like_cape": "Dette ser ut som en kappe. Last den opp på kappefanen.",
-          "looks_like_skin": "Dette ser ut som et skall. Last det opp på skallfanen."
+          "network": "Får ikke kontakt med skinserveren vår. Sjekk tilkoblingen og prøv igjen.",
+          "bad_size": "Denne størrelsen støttes ikke. Et bilde i et skin må være 64×64, 128×128, 256×256 eller 512×512 (eller halvparten så høyt: fra 64×32 til 512×256, kun ett bilde). Et bilde i en kappe må være 64×32, 128×64, 256×128 eller 512×256.",
+          "too_large": "Filen er for stor. Skin kan være opptil 2 MB, kapper opptil 1 MB og GIF- eller APNG-filer opptil 8 MB.",
+          "not_found": "Ingen med det kallenavnet bruker skin eller kappe fra launcheren.",
+          "wardrobe_full": "Garderoben er full. Den har plass til 30 skin, 10 kapper og 20 sett. Fjern noe og prøv igjen.",
+          "server": "Noe gikk galt på skinserveren. Prøv igjen senere.",
+          "looks_like_skin": "Dette ser ut som et skin. Last det opp på skinfanen."
         },
         "check": {
-          "skinWaiting": "Skallet ditt sjekkes. Andre spillere vil se det etter sjekken, vanligvis innen ett minutt.",
           "capeWaiting": "Kappen din sjekkes. Andre spillere vil se den etter sjekken, vanligvis innen ett minutt.",
-          "skinHeld": "Skallet ditt venter på en avgjørelse fra en moderator. Inntil da kan bare du se det.",
           "capeHeld": "Kappen din venter på en avgjørelse fra en moderator. Inntil da kan bare du se den.",
           "blockedUntil": "Opplasting er sperret til {when} fordi et bilde fra denne kontoen brøt reglene. Du kan fortsatt bruke ting fra garderoben.",
-          "blockedForever": "Opplasting er sperret fordi bilder fra denne kontoen brøt reglene. Teamet avgjør hva som skjer videre. Du kan fortsatt bruke ting fra garderoben."
+          "blockedForever": "Opplasting er sperret fordi bilder fra denne kontoen brøt reglene. Teamet avgjør hva som skjer videre. Du kan fortsatt bruke ting fra garderoben.",
+          "skinWaiting": "Skinet ditt blir kontrollert. Andre spillere ser det etter kontrollen, vanligvis innen et minutt.",
+          "skinHeld": "Skinet ditt venter på en moderators avgjørelse. Inntil da er det bare du som ser det."
         },
         "wardrobe": {
           "account": "Launcherkonto: {nick}",
-          "byNick": "Hent skall med kallenavn",
           "tabsLabel": "Garderobe",
           "tabs": {
-            "skin": "Skall",
             "cape": "Kapper",
-            "set": "Sett"
+            "set": "Sett",
+            "skin": "Skin"
           },
           "sort": "Sorter",
           "sorts": {
@@ -1033,15 +1022,15 @@
           "saveSet": "Lagre antrekk som sett",
           "setSaved": "Lagret som sett.",
           "upload": {
-            "skin": "Last opp skall",
-            "cape": "Last opp kappe"
+            "cape": "Last opp kappe",
+            "skin": "Last opp skin"
           },
           "uploadHint": "PNG, GIF eller APNG. Du kan også slippe filen her.",
           "byFriend": "Eller hent med en venns kallenavn",
           "unnamed": {
-            "skin": "Skall fra {date}",
             "cape": "Kappe fra {date}",
-            "set": "Sett fra {date}"
+            "set": "Sett fra {date}",
+            "skin": "Skin fra {date}"
           },
           "wornTag": "I bruk",
           "tryingTag": "Prøver",
@@ -1059,9 +1048,9 @@
           "save": "Lagre",
           "slimArms": "Smale armer",
           "setOf": {
-            "both": "Skall og kappe",
-            "skin": "Bare skall",
-            "cape": "Bare kappe"
+            "cape": "Bare kappe",
+            "both": "Skin og kappe",
+            "skin": "Bare skin"
           },
           "wornNotKept": "I bruk, ikke i garderoben",
           "keepWorn": "Lagre i garderoben",
@@ -1070,17 +1059,17 @@
           "removed": "Fjernet fra garderoben.",
           "worn": "Tatt på. Andre spillere ser det når de blir med, eller innen 6 minutter i et spill som allerede er i gang.",
           "empty": {
-            "skin": "Ingen skall i garderoben ennå.",
             "cape": "Ingen kapper i garderoben ennå.",
-            "set": "Ingen sett ennå: ta på et skall og en kappe, og lagre dem som et sett."
+            "skin": "Ingen skin i garderoben ennå.",
+            "set": "Ingen sett ennå. Ta på et skin og en kappe, og lagre dem som et sett."
           },
           "uploadsLeft": "Opplastinger igjen denne timen: {left, number} av {total, number}.",
           "uploadsReset": "Telleren nullstilles om {minutes, number} min.",
           "uploadsUnknown": "Opptil 10 opplastinger i timen.",
           "full": {
-            "skin": "Det er ikke plass til flere skall i garderoben. Fjern ett for å lagre et nytt.",
             "cape": "Det er ikke plass til flere kapper i garderoben. Fjern en for å lagre en ny.",
-            "set": "Det er ikke plass til flere sett i garderoben. Fjern ett for å lagre et nytt."
+            "set": "Det er ikke plass til flere sett i garderoben. Fjern ett for å lagre et nytt.",
+            "skin": "Det er ikke plass til flere skin i garderoben. Fjern et for å lagre et nytt."
           },
           "retry": "Prøv igjen",
           "noPicture": "Bildet ble ikke lastet inn.",
@@ -1091,11 +1080,12 @@
             "both": "Prøver «{skin}» og kappen «{cape}»",
             "set": "Prøver settet «{name}»",
             "text": "Du prøver bare dette nå, så andre spillere ser fortsatt det du har på deg. Når du trykker på «Ta på», endres det innen 6 minutter i et spill som allerede er i gang.",
-            "noSkin": "Dette settet har ikke noe skall, så skallet du har på deg, blir tatt av.",
             "noCape": "Dette settet har ikke noen kappe, så kappen du har på deg, blir tatt av.",
             "cancel": "Avbryt",
-            "more": "Flere handlinger"
-          }
+            "more": "Flere handlinger",
+            "noSkin": "Dette settet har ikke noe skin, så skinet du har på deg, blir tatt av."
+          },
+          "byNick": "Hent skin etter kallenavn"
         },
         "newSkin": {
           "back": "Garderobe",
@@ -1110,8 +1100,8 @@
           "keepAndWear": "Lagre og ta på",
           "wearOnly": "Ta på",
           "fullNote": {
-            "skin": "Det er ikke plass til flere skall i garderoben. Du kan ta på dette, men ikke lagre det. Fjern et skall fra garderoben for å lagre det.",
-            "cape": "Det er ikke plass til flere kapper i garderoben. Du kan ta på denne, men ikke lagre den. Fjern en kappe fra garderoben for å lagre den."
+            "cape": "Det er ikke plass til flere kapper i garderoben. Du kan ta på denne, men ikke lagre den. Fjern en kappe fra garderoben for å lagre den.",
+            "skin": "Det er ikke plass til flere skin i garderoben. Du kan ta på dette, men ikke lagre det. Fjern et skin fra garderoben for å lagre det."
           },
           "wornNotSaved": "Tatt på, men ikke lagret i garderoben.",
           "ms": "{ms, number} ms"
@@ -1126,7 +1116,6 @@
         "tryOn": {
           "wear": "Logg inn og ta på",
           "register": "Opprett konto",
-          "byNick": "Skall fra kallenavn",
           "byNickPlaceholder": "For eksempel en venns kallenavn",
           "tryNick": "Prøv på",
           "tabsLabel": "Hva vil du prøve?",
@@ -1135,7 +1124,6 @@
           "classic": "Klassisk",
           "hd": "HD",
           "tryOn": "Prøv på {name}",
-          "none": "Velg et skall for å prøve det på.",
           "names": {
             "fox": "Rev",
             "knight": "Ridder",
@@ -1153,24 +1141,25 @@
           "standard": "Standard",
           "noCape": "Ingen kappe",
           "size": "{width} × {height}",
-          "byNickTried": "Skallet til {nick}",
           "byNickCape": "Kappen til {nick}",
           "path": {
-            "pathTitle": "Slik tar du på et skall i spillet",
             "now": "Du er her",
             "tryTitle": "Prøv det på",
-            "tryText": "Våre skall, en venns skall via kallenavn eller din egen fil, også HD opptil 512 piksler og animerte skall.",
             "signTitle": "Logg inn gratis",
             "signText": "Du trenger bare en e-postadresse for å opprette en konto i launcheren. Ingen betaling eller abonnement.",
             "wearTitle": "Ta det på",
             "wearText": "Garderoben åpnes med det du prøvde på. Så er det bare å trykke på «Ta på».",
             "playTitle": "Spill",
-            "playText": "Alle som spiller med launcherens mod, ser skallet og kappen din, både i verdenene dine og på servere."
-          }
+            "pathTitle": "Slik bruker du skin i spillet",
+            "tryText": "Våre skin, skinet til en venn via kallenavnet eller din egen fil – også HD opptil 512 piksler og animerte skin.",
+            "playText": "Alle som spiller med modden til launcheren, ser skinet og kappen din, både i verdenene dine og på servere."
+          },
+          "byNick": "Skin etter spillerens kallenavn",
+          "none": "Velg et skin for å prøve det på.",
+          "byNickTried": "Skinet til {nick}"
         },
         "catalog": {
           "tab": "Katalog",
-          "label": "Katalog med skall og kapper",
           "search": "Søk i katalogen",
           "searchPlaceholder": "For eksempel ridder eller katt",
           "kindLabel": "Ser etter",
@@ -1201,13 +1190,11 @@
           "license": "Lisens: {license}",
           "keep": "Til garderoben",
           "tryText": "Du prøver bare dette på. Å ta på noe fra katalogen bruker ingen opplastinger.",
-          "signIn": "Logg inn på kontoen din i launcheren for å ta på et skall fra katalogen.",
           "gone": "Dette finnes ikke lenger i katalogen.",
           "send": {
             "menu": "Send til katalogen",
             "title": "Send til katalogen",
             "lead": "Moderatorene sjekker det først. Deretter kan alle spillere finne det, prøve det og ta det på.",
-            "remix": "Dette er en bearbeiding av «{title}». Begge skaperne blir oppgitt i katalogen: du og den som laget det opprinnelige skallet.",
             "name": "Navn i katalogen",
             "style": "Stil",
             "byNick": "Signer med kallenavnet mitt",
@@ -1217,13 +1204,13 @@
             "licenseHint": "Andre kan bruke og endre det hvis de oppgir skaperen. Ikke send inn andres arbeid. Moderatorene vil fjerne det.",
             "send": "Send",
             "sent": "Sendt til moderatorene. Du kan følge med under «Mine bidrag» i katalogen.",
-            "rateLimited": "Du kan sende inn opptil 10 i timen. Prøv igjen senere."
+            "rateLimited": "Du kan sende inn opptil 10 i timen. Prøv igjen senere.",
+            "remix": "Dette er en omarbeiding av skinet «{title}». Begge skaperne blir oppført i katalogen: du og den som laget det opprinnelige skinet."
           },
           "mine": {
             "open": "Mine bidrag",
             "back": "Hele katalogen",
             "label": "Det jeg har sendt til katalogen",
-            "empty": "Du har ikke sendt inn noe ennå. Åpne menyen på kortet til et skall, en kappe eller et sett i garderoben for å sende det inn.",
             "loading": "Laster mine bidrag…",
             "states": {
               "waiting": "Til vurdering",
@@ -1234,7 +1221,8 @@
             "withdraw": "Trekk tilbake",
             "withdrawAria": "Trekk {name} tilbake fra katalogen",
             "withdrawn": "Trukket tilbake fra katalogen.",
-            "limit": "Opptil {count, number} bidrag kan være til vurdering samtidig."
+            "limit": "Opptil {count, number} bidrag kan være til vurdering samtidig.",
+            "empty": "Du har ikke sendt inn noe ennå. For å sende inn et skin, en kappe eller et sett åpner du menyen på kortet i garderoben."
           },
           "report": {
             "open": "Rapporter",
@@ -1246,11 +1234,12 @@
             "cancel": "Avbryt",
             "sent": "Takk. Moderatorene vil se på det.",
             "rateLimited": "For mange rapporter. Prøv igjen senere."
-          }
+          },
+          "label": "Skin- og kappekatalog",
+          "signIn": "Logg inn på launcherkontoen din for å bruke et skin fra katalogen."
         },
         "create": {
           "tab": "Lag",
-          "describe": "Beskriv skallet med ord",
           "describeHint": "Opptil 200 tegn. Ikke bruk navn på ekte personer. Teksten sendes til OpenAI for å finne på varianter og lagres ingen steder.",
           "examplesLabel": "Eksempler",
           "example1": "en ridder i grønn rustning",
@@ -1258,9 +1247,7 @@
           "example3": "en nattmagiker med stjerner",
           "example4": "en kokk med hvit lue",
           "what": "Hva vil du lage?",
-          "whatSkin": "Skall",
           "whatCape": "Kappe",
-          "whatSet": "Sett: skall og kappe",
           "style": "Stil",
           "styleAny": "Valgfri",
           "arms": "Armer",
@@ -1275,7 +1262,6 @@
             "blink": "Blinker",
             "glow": "Lysende øyne"
           },
-          "modOnly": "Spillere med launcherens mod ser HD og animasjon. Alle andre ser dette skallet i 64×64 uten bevegelse.",
           "colors": "Hovedfarger",
           "colorsAi": "La KI velge",
           "colorsHint": "opptil tre",
@@ -1285,11 +1271,9 @@
           "ask": "Finn på 4 varianter",
           "random": "Tilfeldig",
           "left": "{left} av {day} beskrivelser igjen i dag. «Tilfeldig», «Lignende» og «Fra deler» har ingen grense.",
-          "unavailable": "Beskrivelser med ord er slått av akkurat nå. Velg et tilfeldig skall og bygg det av deler.",
           "waiting": "Finner på varianter …",
           "failed": "Kunne ikke finne på varianter. Prøv igjen eller bruk «Tilfeldig».",
           "limit": "Du har brukt opp dagens beskrivelser. «Tilfeldig» og «Fra deler» har ingen grense.",
-          "empty": "Beskriv et skall eller trykk på «Tilfeldig», så vises variantene her.",
           "results": "Resultater",
           "resultsHint": "Trykk på en variant for å prøve den på",
           "variant": "Variant {n}",
@@ -1299,7 +1283,6 @@
           "tryVariant": "Prøv variant {n}",
           "similar": "Lignende",
           "parts": "Fra deler",
-          "notice": "Koden vår tegner bildene med ferdige deler. KI velger bare deler og farger. Hver variant sjekkes som alle andre opplastede skall.",
           "partsTitle": "Variant {n} fra deler",
           "back": "Alle varianter",
           "partsHint": "Se endringene med en gang til venstre. Uten KI og uten grenser.",
@@ -1307,9 +1290,7 @@
           "notFit": "Passer ikke til disse fargene",
           "trying": "Du prøver variant {n}",
           "tryingChanged": "Du prøver variant {n} med endringene dine",
-          "tryingText": "Lagre det for å beholde det, eller ta det på med en gang. Begge deler laster opp skallet.",
           "keep": "Til garderoben",
-          "defaultName": "Mitt skall",
           "sections": {
             "head": "Hode",
             "face": "Ansikt",
@@ -1537,12 +1518,9 @@
           "colorNow": "nåværende",
           "tone": "nyanse {n}",
           "drawFailed": "Kunne ikke tegne variantene. Prøv igjen.",
-          "newAccount": "Du kan beskrive skall med ord ett døgn etter registrering, eller straks du bekrefter e-postadressen din. «Tilfeldig» og «Fra deler» fungerer allerede nå.",
           "rateLimited": "For mange beskrivelser denne timen. Vent litt eller bruk «Tilfeldig».",
           "busy": "Mange spillere bruker dette akkurat nå. Prøv igjen om et minutt.",
           "refused": "Vi kunne ikke bruke denne beskrivelsen. Beskriv figuren på en annen måte, uten navn på ekte personer eller figurer fra andre verk.",
-          "onlySkin": "Foreløpig kan beskrivelser bare brukes til å lage skall. Kapper og sett kommer senere.",
-          "wordsElsewhere": "Du kan beskrive skall med ord i launcheren. Her settes skall sammen av delene våre rett i nettleseren.",
           "emptyNoWords": "Trykk på «Tilfeldig», så vises variantene her.",
           "similarTried": "Som denne",
           "earlier": "Tidligere",
@@ -1554,11 +1532,8 @@
           "shade": "Metning og lysstyrke",
           "hue": "Fargetone",
           "hex": "HEX",
-          "describePlaceholder": "Beskriv klær, frisyre og tilbehør i detalj – da blir skallet slik du vil ha det.",
           "describeCape": "Beskriv kappen med ord",
           "describeCapePlaceholder": "Beskriv fargene, symbolet eller stemningen du vil ha – tydelige detaljer gir kappen særpreg.",
-          "describeSet": "Beskriv skallet og kappen med ord",
-          "describeSetPlaceholder": "Beskriv antrekket, fargene og et symbol til kappen, så får skallet og kappen samme stil.",
           "capeExample1": "nattehimmel med en gyllen halvmåne",
           "capeExample2": "skarlagensrødt ridderbanner med et sverd",
           "capeExample3": "isblå kappe med et snøfnugg",
@@ -1567,7 +1542,6 @@
           "setExample2": "stjernemagiker i mørkeblå kappe",
           "setExample3": "høstrev på vandring med et blad på kappen",
           "setExample4": "hvit og gullfarget cyberpilot",
-          "skinAnimation": "Skallanimasjon",
           "capeAnimation": "Kappeanimasjon",
           "capeAnimations": {
             "none": "Ingen",
@@ -1578,13 +1552,10 @@
             "pulse": "Pulsering"
           },
           "modOnlyCape": "Spillere med Launcher-modden ser HD og kappeanimasjon. Alle andre ser kappen i 64 uten bevegelse.",
-          "modOnlySet": "Spillere med Launcher-modden ser HD og animasjon. Alle andre ser skallet og kappen i 64 uten bevegelse.",
           "emptyCape": "Beskriv en kappe eller trykk på «Tilfeldig», så dukker forslagene opp her.",
-          "emptySet": "Beskriv et skall og en kappe eller trykk på «Tilfeldig», så dukker matchende sett opp her.",
           "matchCape": "Finn en kappe",
           "partTarget": "Redigerer",
           "tryingCapeText": "Lagre kappen for å beholde den, eller ta den på med en gang. Kappen lastes opp i begge tilfeller.",
-          "tryingSetText": "Lagre paret som et sett, eller ta på begge med en gang. Skallet og kappen lastes opp i begge tilfeller.",
           "defaultCapeName": "Min kappe",
           "defaultSetName": "Mitt sett",
           "capeSections": {
@@ -1620,21 +1591,37 @@
             "3": "Dyp"
           },
           "capeOutlineOn": "På",
-          "capeOutlineOff": "Av"
+          "capeOutlineOff": "Av",
+          "describe": "Beskriv skinet med ord",
+          "describePlaceholder": "Beskriv klær, hår og tilbehør i detalj – da blir skinet slik du har tenkt deg.",
+          "describeSet": "Beskriv skinet og kappen med ord",
+          "describeSetPlaceholder": "Beskriv antrekket, fargene og et symbol til kappen, så lager vi skin og kappe i samme stil.",
+          "whatSkin": "Skin",
+          "whatSet": "Sett: skin og kappe",
+          "skinAnimation": "Skinanimasjon",
+          "modOnly": "Spillere med modden til launcheren ser HD og animasjon. Alle andre ser dette skinet i 64 pikslers bredde uten animasjon.",
+          "modOnlySet": "Spillere med modden til launcheren ser HD og animasjon. Alle andre ser skinet og kappen i 64 pikslers bredde uten animasjon.",
+          "unavailable": "Å lage skin fra beskrivelser er slått av akkurat nå. Prøv et tilfeldig skin og sett det sammen av deler.",
+          "empty": "Beskriv et skin eller trykk på «Tilfeldig», så dukker forslagene opp her.",
+          "emptySet": "Beskriv et skin og en kappe eller trykk på «Tilfeldig», så dukker matchende sett opp her.",
+          "notice": "Koden vår tegner bildene med ferdige deler. KI velger bare deler og farger. Hvert forslag blir kontrollert på samme måte som opplastede skin.",
+          "tryingText": "Lagre skinet for å beholde det, eller ta det på med én gang. Skinet lastes opp i begge tilfeller.",
+          "tryingSetText": "Lagre paret som et sett, eller ta på begge med én gang. Skinet og kappen lastes opp i begge tilfeller.",
+          "defaultName": "Mitt skin",
+          "newAccount": "Du kan lage skin fra beskrivelser ett døgn etter registrering, eller så snart du bekrefter e-postadressen din. «Tilfeldig» og «Av deler» kan du bruke allerede nå.",
+          "onlySkin": "Foreløpig kan du bare lage skin fra beskrivelser. Kapper og sett kommer senere.",
+          "wordsElsewhere": "Du kan beskrive et skin med ord i launcheren. Her setter du sammen skin av delene våre rett i nettleseren."
         },
         "editor": {
-          "title": "Skallredigering",
           "open": "Redigering",
           "edit": "Rediger",
           "remixOf": "En bearbeiding av «{title}»",
           "remixRule": "Du kan sende det til katalogen, der begge skaperne blir oppgitt. Du kan ikke sende inn en nøyaktig kopi, så endre noe først.",
           "back": "Tilbake",
           "name": "Navn",
-          "defaultName": "Mitt skall",
           "draftSaved": "Utkast lagret · {time}",
           "draftOff": "Utkast lagres ikke på denne enheten",
           "size": "Størrelse",
-          "shrinkAsk": "Gjøre skallet {size} bredt? Hver rute på {k}×{k} blir til én piksel.",
           "shrink": "Endre til {size}",
           "arms": "Armer",
           "classic": "Klassiske",
@@ -1643,7 +1630,6 @@
           "undo": "Angre · Ctrl Z",
           "redo": "Gjør om · Ctrl Shift Z",
           "openMenu": "Åpne",
-          "newSkin": "Nytt skall",
           "fromFile": "PNG fra disk…",
           "drafts": "Utkast på denne enheten",
           "noDrafts": "Ingen utkast ennå.",
@@ -1696,7 +1682,6 @@
           "turnHint": "Dra ved siden av figuren for å snu den. Rull for å zoome.",
           "unwrap": "Tekstur",
           "unwrapHint": "samme punkt er markert på figuren",
-          "unwrapLabel": "Skalltekstur: {size} ganger {size} piksler",
           "unwrapKeys": "Bruk piltastene til å flytte rammen over pikslene. Trykk på Enter eller mellomrom for å tegne inni den.",
           "frames": {
             "title": "Bilder",
@@ -1754,7 +1739,6 @@
           "opacity": "Ugjennomsiktighet",
           "opacityHint": "Bare det ytre laget kan være delvis gjennomsiktig.",
           "recent": "Siste",
-          "skinColors": "Fargene i skallet. Dobbeltklikk på en farge for å bytte den overalt.",
           "sets": "Sett",
           "setNames": {
             "skin": "Hud",
@@ -1768,7 +1752,6 @@
           "holes": "{n, plural, one {# gjennomsiktig piksel} other {# gjennomsiktige piksler}} i grunnlaget blir svarte i spillet.",
           "seeThrough": "{n, plural, one {# delvis gjennomsiktig piksel} other {# delvis gjennomsiktige piksler}} i grunnlaget blir ugjennomsiktige i spillet.",
           "emptyOuter": "Det ytre laget er tomt. Det er helt greit, det er til en hatt eller jakke.",
-          "clean": "Ingen problemer funnet. Skallet er klart.",
           "show": "Vis",
           "fixHoles": "Fyll med nabofargen",
           "fileSize": "Fil: {kb} KB av 2 MB",
@@ -1777,12 +1760,12 @@
           "saveAnyway": "Lagre likevel",
           "cancel": "Avbryt",
           "opened": {
-            "legacy": "Dette var et gammelt skall på 64×32. Det er nå 64×64, med venstre arm og bein kopiert fra høyre side.",
-            "shrunk": "Dette skallet var større, så bredden ble redusert til 256.",
             "animated": "Animasjon åpnet med {n} bilder.",
             "thinned": "Filen hadde {from} bilder, men bare {to} ble åpnet. Resten ble hoppet over, og tiden deres ble lagt til nabobildene.",
             "firstOnly": "Denne nettleseren kan ikke lese animasjonsbilder, så bare det første bildet ble åpnet.",
-            "bad": "Dette er ikke et skall. Du trenger et kvadratisk bilde med bredde 64, 128 eller 256, eller en stripe med opptil 32 slike bilder."
+            "legacy": "Dette var et gammelt skin på 64×32. Det er nå 64×64, med venstre arm og bein kopiert fra høyre side.",
+            "shrunk": "Dette skinet var større, så bredden er redusert til 256 piksler.",
+            "bad": "Dette er ikke et skin. Du trenger et kvadratisk bilde som er 64, 128 eller 256 piksler bredt, eller en stripe med opptil 32 slike bilder."
           },
           "zoom": "Zoom",
           "more": "Mer",
@@ -1791,25 +1774,26 @@
             "title": "Glød",
             "level": "Lysstyrke",
             "levelN": "Lysstyrke {n}",
-            "hint": "Lysende piksler synes i mørket, som øynene til en edderkopp. Blyanten bestemmer hvor sterkt en piksel lyser, fra 1 til 15, og viskelæret slår av gløden. Fargen på pikselen endres ikke. Spillere med launcherens mod ser gløden. Figuren her viser skallet ditt om natten.",
             "count": "{n, plural, one {# piksel lyser} other {# piksler lyser}}",
             "none": "Ingenting lyser ennå.",
-            "clear": "Slukk alt"
-          }
+            "clear": "Slukk alt",
+            "hint": "Lysende piksler synes i mørket, som øynene til en edderkopp. Blyanten bestemmer hvor sterkt en piksel lyser, fra 1 til 15, og viskelæret slår av lyset. Fargen på pikselen endres ikke. Spillere med modden til launcheren ser lyset. Figuren her viser skinet ditt om natten."
+          },
+          "title": "Skinredigering",
+          "defaultName": "Mitt skin",
+          "shrinkAsk": "Vil du gjøre skinet {size} piksler bredt? Hver rute på {k}×{k} blir til én piksel.",
+          "newSkin": "Nytt skin",
+          "unwrapLabel": "Skintekstur: {size} ganger {size} piksler",
+          "skinColors": "Fargene i dette skinet. Dobbeltklikk på en farge for å bytte den ut overalt.",
+          "clean": "Ingen problemer funnet. Skinet er klart."
         },
         "minecraft": {
           "tab": "Minecraft",
           "wear": "I Minecraft",
           "wearMenu": "Ta på i Minecraft",
           "wearEverywhere": "Ta på overalt",
-          "worn": "Skallet er tatt på i Minecraft. Alle spillere ser det på alle servere.",
-          "wornOn": "Skallet er tatt på i Minecraft på kontoen {name}. Alle spillere ser det på alle servere.",
-          "wornEverywhere": "Skallet er tatt på i launcheren og i Minecraft.",
-          "smaller": "Minecraft godtar bare skall på 64 × 64, så en nedskalert kopi av det første bildet blir sendt dit.",
           "account": "Microsoft-konto",
-          "skin": "Skall",
           "now": "Nå i Minecraft",
-          "defaultSkin": "Minecrafts standardskall",
           "keptAt": "Tatt av {date}",
           "putBack": "Ta på igjen",
           "putBackDone": "Tatt på igjen i Minecraft.",
@@ -1819,43 +1803,53 @@
           "capeOff": "Kappen er tatt av i Minecraft.",
           "capeRule": "I Minecraft kan du bare bruke kapper Mojang har gitt kontoen din. Du kan ikke laste opp dine egne der. Launcherens kapper ligger på sin egen fane.",
           "noCapes": "Denne kontoen har ingen Minecraft-kapper.",
-          "historyHint": "De siste 10 skallene kontoen brukte i Minecraft, lagres på denne datamaskinen.",
-          "changed": "Skallet ble byttet på minecraft.net eller i en annen launcher.",
           "changedOk": "Skjønner",
-          "noAccount": "Legg til en Microsoft-konto som eier Minecraft, under «Kontoer» for å bruke skall i selve Minecraft.",
           "loading": "Henter fra Minecraft…",
           "retry": "Prøv igjen",
-          "separate": "Skallet i launcheren og skallet i Minecraft er uavhengige. Spillere med launcherens modd ser det første, og alle ser det andre.",
           "problems": {
             "no_account": "Denne Microsoft-kontoen finnes ikke lenger i launcheren.",
             "sign_in": "Logg inn på Microsoft-kontoen din på nytt under «Kontoer».",
             "network": "Får ikke kontakt med Minecraft-tjenestene. Sjekk tilkoblingen og prøv igjen.",
             "no_minecraft": "Denne Microsoft-kontoen eier ikke Minecraft.",
             "rate_limited": "For mange forsøk. Prøv igjen om et minutt.",
-            "refused": "Minecraft godtok ikke dette skallet.",
-            "not_a_skin": "Dette kan ikke brukes som et Minecraft-skall. Velg et annet.",
             "gone": "Dette finnes ikke lenger på kontoen.",
-            "server": "Noe er galt med Minecraft-tjenestene. Prøv igjen senere."
-          }
+            "server": "Noe er galt med Minecraft-tjenestene. Prøv igjen senere.",
+            "refused": "Minecraft godtok ikke dette skinet.",
+            "not_a_skin": "Denne filen kan ikke brukes som Minecraft-skin. Velg en annen."
+          },
+          "smaller": "Minecraft godtar bare skin på 64 × 64, så en forminsket kopi av det første bildet blir sendt dit.",
+          "skin": "Skin",
+          "defaultSkin": "Standardskinet i Minecraft",
+          "historyHint": "De siste 10 skinene denne kontoen har brukt i Minecraft, lagres på denne datamaskinen.",
+          "changed": "Skinet ble endret på minecraft.net eller i en annen launcher.",
+          "noAccount": "Legg til en Microsoft-konto med Minecraft under «Kontoer» for å bruke skin i selve Minecraft.",
+          "separate": "Skinet i launcheren og skinet i Minecraft er uavhengige av hverandre. Spillere med modden til launcheren ser det første, og alle ser det andre.",
+          "worn": "Du bruker nå dette skinet i Minecraft. Alle spillere kan se det på alle servere.",
+          "wornOn": "Du bruker nå dette skinet i Minecraft med kontoen {name}. Alle spillere kan se det på alle servere.",
+          "wornEverywhere": "Du bruker nå skinet i launcheren og i Minecraft."
         },
-        "viewOptions": "Positur, visning og bakgrunn"
+        "viewOptions": "Positur, visning og bakgrunn",
+        "skin": "Skin",
+        "noSkin": "Du har ikke noe skin ennå, så spillets standardskin vises.",
+        "skinRemoved": "Skinet er fjernet.",
+        "flatSkinFront": "Skin forfra",
+        "flatSkinBack": "Skin bakfra",
+        "noModHint": "Spillere uten modden til launcheren ser spillets standardskin uten kappe. Figuren viser hvordan de ser deg.",
+        "plainFacts": "spillets standardskin",
+        "downloadSkinHint": "Selve skinfilen, uten endringer"
       },
       "hero": {
         "recommended": "Anbefalt",
         "free": "Gratis, du trenger bare en e-postadresse",
         "lead": "Én konto for alt launcheren tilbyr i tillegg til selve spillet. Den erstatter ikke Microsoft-kontoen din: Du kan fortsatt spille med en Microsoft-konto eller bare med et navn, helt uten konto.",
-        "perkSkinTitle": "Ditt skall i alle versjoner",
-        "perkSkinText": "HD-skall på opptil 512 px, også animerte. Alle med launcherens mod kan se dem",
         "perkFriendsTitle": "Venner og chat",
         "perkFriendsText": "Se hvem som spiller nå, og hvilken verden du kan bli med i",
         "perkWorldsTitle": "Verdener med venner",
         "perkWorldsText": "Del verdenen din med en kode, uten IP-adresse eller åpne porter",
         "perkEverywhereTitle": "På alle datamaskiner",
-        "perkEverywhereText": "Skall, venner og verdener følger med kontoen din",
         "previewTitle": "Slik ser vennene dine deg",
         "previewNick": "Ditt kallenavn",
         "previewOnline": "Pålogget",
-        "skinTile": "Skall",
         "skinStandard": "Standard",
         "skinOwn": "Ditt eget",
         "sets": "{count, plural, =0 {Ingen sett ennå} one {# sett i garderoben} other {# sett i garderoben}}",
@@ -1876,7 +1870,11 @@
         "noFriendsText": "Legg til en venn med kallenavn, så ser du her hvem som spiller, og i hvilken verden.",
         "addFriend": "Legg til venn",
         "nobodyTitle": "Ingen er pålogget nå",
-        "nobodyText": "Vennene dine vises her når de åpner launcheren."
+        "nobodyText": "Vennene dine vises her når de åpner launcheren.",
+        "perkSkinTitle": "Ditt skin i alle versjoner",
+        "perkEverywhereText": "Skinene, vennene og verdenene dine følger med kontoen din",
+        "skinTile": "Skin",
+        "perkSkinText": "HD opptil 512 px, også med animasjon. Alle med launcherens mod kan se det"
       },
       "ways": {
         "runTitle": "Hva du starter spillet med",
@@ -1889,14 +1887,14 @@
         "rowGame": "Hele spillet",
         "rowServers": "Nettservere",
         "rowWorlds": "Verdener med venner",
-        "rowSkin": "Alle ser skallet",
         "rowFriends": "Venner og chat",
         "yes": "Ja",
         "no": "Nei",
         "demoOrOffline": "Demo eller frakoblet",
         "withLauncher": "Med Launcher-konto",
         "skinPlain": "Standard",
-        "skinHd": "HD og animert"
+        "skinHd": "HD og animert",
+        "rowSkin": "Skin som alle ser"
       },
       "installPlayers": {
         "title": "Hvem som spiller i hver installasjon",
@@ -1951,7 +1949,9 @@
           "server": "Det er et problem med Minecraft-tjenestene. Prøv igjen senere."
         }
       },
-      "changeSkin": "Bytt skall"
+      "addLauncherHint": "Venner, chatter, verdener og skins. Det er gratis, og du trenger bare en e-postadresse.",
+      "changeSkin": "Bytt skin",
+      "launcherSkin": "Skin og kappe"
     },
     "phoneSignIn": {
       "title": "Logg inn fra mobilen",
@@ -2277,7 +2277,6 @@
       "memoryTitle": "{size} minne",
       "memoryHintFor": "Valgt ut fra: {reason}",
       "memoryFixedHint": "Din innstilling for nye installasjoner",
-      "skinsHint": "Venner ser skallet ditt og kappen din",
       "create": "Opprett og last ned",
       "creating": "Oppretter…",
       "isolationShort": "Har egen spillmappe. Versjonen kan ikke endres senere.",
@@ -2287,7 +2286,8 @@
         "javaDownload": "Lastes ned sammen med spillet: {size}, bare én gang for alle slike installasjoner",
         "javaBuiltin": "Innebygd i appen, trenger ikke å lastes ned",
         "javaKept": "Finnes på telefonen"
-      }
+      },
+      "skinsHint": "Vennene dine kan se skinet og kappen din"
     },
     "loaders": {
       "loader": "Modlaster",
@@ -2371,8 +2371,6 @@
       "notesSave": "Lagre notater",
       "fullscreen": "Start spillet i fullskjerm",
       "openConsole": "Åpne konsollen når spillet starter",
-      "launcherSkins": "Launcher-skall",
-      "launcherSkinsHint": "Viser skall og kapper fra launcher-kontoer i dette spillet, også HD og animerte varianter. Fungerer bare i spillversjoner som støttes.",
       "sharedGameSettings": "Felles spillinnstillinger",
       "graphics": "Grafikk",
       "graphicsGame": "Som i spillet",
@@ -2581,8 +2579,9 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Auto velger MobileGlues for 1.17+ og GL4ES for modpakker med 1.16 eller eldre. Endre dette bare hvis spillet eller en mod har grafikkfeil.",
-      "phoneRendererWarnGl4es": "GL4ES støtter bare OpenGL 2.1 – Minecraft 1.17+ trenger vanligvis MobileGlues (eller Auto).",
-      "phoneRendererWarnMobileglues": "MobileGlues mangler støtte for faste funksjoner i OpenGL 2.1 – Minecraft 1.16 og eldre kan derfor vise en tom skjerm. Bruk GL4ES (eller Auto)."
+      "phoneRendererWarnMobileglues": "MobileGlues mangler støtte for faste funksjoner i OpenGL 2.1 – Minecraft 1.16 og eldre kan derfor vise en tom skjerm. Bruk GL4ES (eller Auto).",
+      "launcherSkins": "Launcher-skins",
+      "launcherSkinsHint": "Viser skins og kapper fra Launcher-kontoer i dette spillet, også i HD og med animasjon. Fungerer bare i spillversjoner som støttes."
     },
     "memory": {
       "recommended": "Anbefalt: {mib, number, ::group-off} MiB for {reason}.",
@@ -2609,7 +2608,6 @@
       "exitCode": "Avslutningskode {code}",
       "signal": "Signal {signal}",
       "notes": "Også funnet",
-      "untrustedTitle": "Antivirusprogrammet ditt hindrer spillet i å se skall og servere",
       "untrustedFix": "Legg til Java som et unntak for HTTPS-skanning (sikre tilkoblinger) i antivirusprogrammet, eller slå av denne skanningen.",
       "repairStarted": "Reparasjon startet.",
       "updateMod": "Oppdater {title}",
@@ -2860,23 +2858,24 @@
         }
       },
       "helper": {
-        "title": "Hjelper",
-        "offer": "Usikker på hva som gikk galt? KI-hjelperen leser feilmeldingene og foreslår hva du kan gjøre.",
-        "ask": "Spør hjelperen",
+        "title": "Fenek",
+        "offer": "Usikker på hva som gikk galt? Fenek leser feilmeldingene og foreslår hva du kan gjøre.",
+        "ask": "Spør Fenek",
         "privacy": "Bare feilmeldingene fra loggen og modlisten sendes, uten kallenavnet ditt eller filstier.",
-        "reading": "Hjelperen leser feilen…",
+        "reading": "Fenek leser feilen…",
         "wait": "Vanligvis under 20 sekunder.",
-        "answer": "Hjelperens svar",
-        "ai": "Dette svaret er skrevet av KI ut fra feilmeldingene og kan være feil.",
+        "answer": "Fenek",
+        "ai": "Fenek er en KI og kan ta feil.",
         "helped": "Hjalp det?",
         "yes": "Ja",
         "no": "Nei",
         "thanks": "Takk for at du sa fra.",
-        "report": "Hjelperen kunne ikke finne ut av dette krasjet. Send en rapport, så ser vi på det selv.",
-        "limit": "Du har brukt opp spørsmålene dine til hjelperen for i dag. Logg inn på en launcherkonto for å stille 2 til.",
-        "limitSigned": "Du har brukt opp spørsmålene dine til hjelperen for i dag. Send en rapport, så ser vi på det selv.",
+        "report": "Fenek kunne ikke finne ut av dette krasjet. Send en rapport, så ser vi på det selv.",
+        "limit": "Du har brukt opp spørsmålene dine om krasj for i dag. Logg inn på en launcherkonto for å stille 2 til.",
+        "limitSigned": "Du har brukt opp spørsmålene dine om krasj for i dag. Send en rapport, så ser vi på det selv.",
         "signIn": "Logg inn",
-        "busy": "Hjelperen er overbelastet akkurat nå. Prøv igjen senere eller send en rapport."
+        "busy": "Fenek er overbelastet akkurat nå. Prøv igjen senere eller send en rapport.",
+        "more": "Spør mer i chatten"
       },
       "search": {
         "title": "Finn synderen",
@@ -2893,7 +2892,6 @@
         "suspects": "{suspects, plural, one {# mod er fortsatt mistenkt} other {# moder er fortsatt mistenkte}}. Spillvinduet åpnes og lukkes av seg selv, så du trenger ikke å gjøre noe.",
         "stop": "Stopp og tilbakestill",
         "asking": "Åpnet spillet seg?",
-        "askingHint": "Skallmoden kunne ikke avgjøre det. Se på spillvinduet.",
         "yes": "Ja, lukk det",
         "no": "Nei",
         "found": "{name} får spillet til å krasje",
@@ -2925,7 +2923,8 @@
         "resume": "Fortsett",
         "putBack": "Sett tilbake som før",
         "damaged": "Søkeloggen er skadet, så launcheren kan ikke sette modene tilbake automatisk. Moder som er slått av, har .disabled på slutten av filnavnet. Du kan slå dem på igjen i fanen Moder.",
-        "forget": "Glem søket"
+        "forget": "Glem søket",
+        "askingHint": "Skinmoden kunne ikke avgjøre det. Sjekk spillvinduet."
       },
       "changes": {
         "title": "Endringer siden spillet sist fungerte",
@@ -3016,7 +3015,8 @@
         "title": "Modbiblioteket er ikke kompatibelt med systemet",
         "cause": "{modId, select, none {En mod} other {Moden {modId}}} prøvde å laste inn et systemavhengig bibliotek ({module}) som ikke passer til operativsystemet eller prosessoren din.",
         "fix": "Deaktiver eller fjern denne moden, eller velg en versjon som passer til systemet ditt."
-      }
+      },
+      "untrustedTitle": "Antivirusprogrammet hindrer spillet i å vise skins og finne servere"
     },
     "reports": {
       "offer": "Send rapport til utviklerne",
@@ -3165,11 +3165,11 @@
         "install": "Installasjoner og versjoner",
         "mods": "Modder",
         "accounts": "Kontoer og innlogging",
-        "skins": "Skall",
         "friends": "Venner og verdener",
         "feed": "Nyhetsstrøm",
         "launcher": "Selve launcheren",
-        "other": "Annet"
+        "other": "Annet",
+        "skins": "Skins"
       },
       "subcategories": {
         "wont_start": "Spillet starter ikke",
@@ -3188,9 +3188,6 @@
         "microsoft": "Microsoft-konto",
         "launcher_account": "Launcherkonto",
         "offline_demo": "Frakoblet og demo",
-        "not_visible": "Skallet vises ikke",
-        "upload": "Opplasting av skall",
-        "hd_animated": "HD-skall og animerte skall",
         "chat": "Venner og chat",
         "worlds_connect": "Bli med i en verden",
         "worlds_play": "Spille i en delt verden",
@@ -3202,7 +3199,10 @@
         "translation": "Oversettelse",
         "updates": "Launcheroppdateringer",
         "settings": "Innstillinger",
-        "performance": "Hastighet og minne"
+        "performance": "Hastighet og minne",
+        "not_visible": "Skin vises ikke",
+        "upload": "Laste opp skin",
+        "hd_animated": "HD-skins og animerte skins"
       },
       "removeFile": "Fjern {name}",
       "open": "Åpne",
@@ -3639,9 +3639,9 @@
         "feed": "Nyhetsstrøm",
         "home": "Installasjoner",
         "mods": "Moder",
-        "skins": "Skall",
         "account": "Kontoer",
-        "last": "Sist åpnet"
+        "last": "Sist åpnet",
+        "skins": "Skins"
       },
       "gameSettings": {
         "title": "Felles spillinnstillinger",
@@ -3930,10 +3930,10 @@
       "discordServer": "Vis serveren",
       "discordServerHint": "Adresser til hjemmeservere og servere på lokalnett vises aldri.",
       "notice": {
-        "text": "Launcheren sender anonym statistikk uten ID: versjoner, system, land, hva som startes og hvordan det avsluttes, installasjoner, oppdateringer, faner, mods, delte verdener og samtaler, serverkatalogen, skall, temaer, nyhetsstrømmen, launcherens hastighet, feilkoder og annonsevisninger.",
         "gotIt": "Skjønner",
         "settings": "Innstillinger",
-        "settingsLabel": "Personverninnstillinger"
+        "settingsLabel": "Personverninnstillinger",
+        "text": "Launcheren sender anonym statistikk uten ID: versjoner, system, land, hva som startes og hvordan det går, installasjoner, oppdateringer, faner, mods, delte verdener og samtaler, serverkatalogen, skins, temaer, nyhetsstrømmen, launcherens hastighet, feilkoder og annonsevisninger."
       },
       "discordAdvancement": "Vis siste fremskritt",
       "discordAdvancementHint": "I 10 minutter etter at du får et fremskritt, vises en linje som «Siste: Diamanter!» under spillet i statusen din.",
@@ -4850,12 +4850,12 @@
           "left": "Blir igjen i {launcher}: {count, plural, one {# fil} other {# filer}}",
           "leftFolder": "Blir igjen i kildemappen: {count, plural, one {# fil} other {# filer}}",
           "kinds": {
-            "skins": "TLaunchers skallmod: Vi har vår egen",
             "launcher": "Kontoer og launcherinnstillinger: {count}",
             "programs": "Programmer og biblioteker: {count}",
             "logs": "Logger og krasjrapporter: {count}",
             "other": "Andre filer: {count}",
-            "client": "Klientens innebygde mods og tillegg: De virker bare i den klienten"
+            "client": "Klientens innebygde mods og tillegg: De virker bare i den klienten",
+            "skins": "Skinmod fra TLauncher: vi har vår egen"
           },
           "bandTitle": "Importert fra {launcher}",
           "bandFolder": "Importert fra en mappe",
@@ -6115,12 +6115,12 @@
         "serversOfflineText": "Servere vises her når launcheren er på nett igjen.",
         "serversNone": "Ingen servere å vise akkurat nå.",
         "moreTitle": "Flere fordeler med en launcherkonto",
-        "skinsTitle": "Skall og kapper",
         "skinsText": "I HD og med animasjon. Alle med launcherens mod kan se dem.",
         "friendsTitle": "Venner og chatter",
         "friendsText": "Se hvem som spiller nå, og hvilke verdener du kan bli med i.",
         "reviewsTitle": "Anmeldelser og katalog",
-        "reviewsText": "Vurder modder og legg til dine egne prosjekter i katalogen."
+        "reviewsText": "Vurder modder og legg til dine egne prosjekter i katalogen.",
+        "skinsTitle": "Skins og kapper"
       },
       "check": {
         "menu": "Tilkoblingssjekk",
@@ -7250,10 +7250,7 @@
       "newGroupNeeds": "En gruppe trenger minst to venner.",
       "preferences": "Chatinnstillinger",
       "removeFriend": "Fjern som venn",
-      "reportSkin": "Rapporter skall",
       "reportSkinHint": "Vi sjekker det på nytt",
-      "reportSkinSent": "Rapporten om skallet til {nick} er sendt. Takk!",
-      "reportSkinNone": "{nick} har ikke noe Launcher-skall å rapportere.",
       "requestsWaiting": "{count, plural, one {# venneforespørsel} other {# venneforespørsler}}",
       "addToGroup": "Legg til",
       "previewWorldAsk": "Ber om verdensinvitasjon",
@@ -7514,6 +7511,69 @@
         "shareServer": "Vis venner hvilken server jeg spiller på",
         "shareServerHint": "Venner kan bli med på den offentlige serveren din med ett klikk.",
         "joinServer": "Bli med på {server}"
+      },
+      "reportSkin": "Rapporter skin",
+      "reportSkinSent": "Rapporten din om skinet til {nick} er sendt. Takk!",
+      "reportSkinNone": "{nick} har ikke noe skin fra Launcheren som kan rapporteres.",
+      "addOrGroup": "Legg til venn eller opprett gruppe",
+      "fenek": {
+        "name": "Fenek",
+        "role": "Launcherens KI-hjelper",
+        "preview": "Jeg hjelper deg med mods, krasj og å spille med venner",
+        "tip": "Fenek er en KI-hjelper og kan ta feil. Ikke send passord, e-postadresser eller telefonnumre.",
+        "tipOk": "Skjønner",
+        "greeting": "Hei! Jeg er Fenek. Spør meg om installasjoner, mods, å spille med venner eller krasj, så finner jeg svar i hjelpesidene våre.",
+        "write": "Spør Fenek",
+        "send": "Send",
+        "typing": "Fenek skriver …",
+        "you": "Du, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Hjelp: {title}",
+        "actions": {
+          "open_mods": "Åpne Mods",
+          "open_installations": "Åpne Installasjoner",
+          "open_friends": "Åpne Venner",
+          "open_settings": "Åpne Innstillinger",
+          "open_accounts": "Åpne Kontoer",
+          "ask_team": "Spør teamet"
+        },
+        "kinds": {
+          "fallback": "Jeg klarte ikke å svare på det. Prøv å spørre på en annen måte.",
+          "safety": "Det er best å snakke med en voksen du stoler på om dette. Hvis du har det vondt eller er redd, si fra til foreldrene dine eller en annen voksen du kjenner.",
+          "off": "Fenek tar en pause akkurat nå. Kom tilbake litt senere."
+        },
+        "problems": {
+          "signed_out": "Logg inn på launcherkontoen din for å spørre Fenek.",
+          "network": "Får ikke kontakt med serveren. Sjekk internettforbindelsen din.",
+          "away": "Fenek er ikke her akkurat nå. Kom tilbake litt senere.",
+          "waiting": "Fenek svarer fortsatt på det forrige spørsmålet ditt.",
+          "limit": "Du har brukt opp dagens spørsmål. Kom tilbake i morgen.",
+          "busy": "Mange spillere spør Fenek akkurat nå. Prøv igjen om et minutt.",
+          "slow": "Fenek brukte for lang tid på å svare. Spør på nytt.",
+          "muted": "Du kan ikke skrive i chatter akkurat nå.",
+          "banned": "Kontoen din har ikke tilgang til chatter.",
+          "email_not_confirmed": "Bekreft e-postadressen din for å spørre Fenek.",
+          "invalid": "Spørsmålet kan ikke sendes. Skriv det kortere.",
+          "server": "Noe gikk galt. Prøv igjen."
+        },
+        "secret": "Dette ligner på en kode eller et passord. Fenek trenger ikke det, så meldingen ble ikke sendt.",
+        "menu": "Valg for Fenek-chatten",
+        "report": "Rapporter siste svar",
+        "reportHint": "Teamet sjekker svaret og spørsmålet ditt",
+        "reported": "Takk! Teamet vil sjekke dette svaret.",
+        "clear": "Tøm samtalen",
+        "clearAsk": "Vil du tømme samtalen med Fenek? Den lagres bare på denne enheten.",
+        "clearYes": "Tøm",
+        "cancel": "Avbryt",
+        "crashAsk": "Spør Fenek",
+        "crashQuestion": "Spillet mitt stoppet: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Det ser ut til å skyldes disse modene: {mods}.",
+        "crashWhat": "Hva skal jeg gjøre?",
+        "suggest": "Foreslå til hjelpesidene",
+        "suggestHint": "Bare dette spørsmålet sendes til teamet, uten navnet ditt eller resten av samtalen. Teamet legger til svar på slike spørsmål i hjelpesidene.",
+        "suggested": "Takk! Teamet vil se hva de kan legge til i hjelpesidene.",
+        "suggestedMark": "Sendt til teamet"
       }
     },
     "voice": {
@@ -7634,14 +7694,14 @@
       "accountRegister": "Opprett launcherkonto",
       "accountDelete": "Slett launcherkonto",
       "saveAccountData": "Lagre launcherkontodata",
-      "pickSkin": "Velg skall (PNG, GIF, APNG, JPEG, WebP eller BMP)",
       "pickCape": "Velg kappe (PNG, GIF, APNG, JPEG, WebP eller BMP)",
       "player": "Video",
       "saveSkinPicture": "Lagre bilde av figuren",
-      "saveSkinFile": "Lagre skallfilen",
       "saveCapeFile": "Lagre kappefilen",
       "pickJarMod": "Velg jar-mod (zip eller jar)",
-      "saveRecoveryCode": "Lagre gjenopprettingskoden"
+      "saveRecoveryCode": "Lagre gjenopprettingskoden",
+      "pickSkin": "Velg skin (PNG, GIF, APNG, JPEG, WebP eller BMP)",
+      "saveSkinFile": "Lagre skinfilen"
     },
     "dates": {
       "dayTime": "{day}, {time}"
@@ -8048,7 +8108,6 @@
       "javaCustom": "Egen Java på denne PC-en",
       "javaCustomHint": "Oppgi filbanen, så sjekker vi versjonen",
       "javaSource": "Last ned Java fra",
-      "skinsHint": "Venner ser skallet og kappen din",
       "advanced": "Avansert",
       "advancedHint": "Java- og spillargumenter, Java-kilde, prioritet, miljøvariabler og oppstartskommandoer",
       "advancedOpen": "Åpne",
@@ -8103,9 +8162,10 @@
       "sandboxOff": "Av: Moddene i denne installasjonen har tilgang til alle filene på datamaskinen",
       "sandboxNone": "Ikke tilgjengelig på denne datamaskinen, så spillet starter som vanlig",
       "offline": "Uten nett",
-      "offlineHint": "For å spille alene: Spillet kobler seg ikke til internett, så servere og venners skall fungerer ikke",
       "offlineNeedsSandbox": "Fungerer bare i sandkassen",
-      "offlineNone": "Ikke tilgjengelig på denne datamaskinen"
+      "offlineNone": "Ikke tilgjengelig på denne datamaskinen",
+      "skinsHint": "Vennene dine kan se skinet og kappen din",
+      "offlineHint": "For å spille alene: Spillet er frakoblet, så servere og vennenes skins fungerer ikke"
     },
     "refreshing": {
       "busy": "Oppdaterer…",
@@ -8132,23 +8192,19 @@
       "orSignIn": "eller logg inn",
       "microsoftText": "Du har kjøpt spillet: hele spillet og tilgang til alle servere",
       "microsoftButton": "Logg inn med Microsoft",
-      "launcherText": "HD-skall, venner, chat og verdener med venner uten å åpne porter",
       "msWaitShort": "Fullfør innloggingen i nettleseren.",
       "nickNote": "Med bare et kallenavn og ingen konto kjører spillet i demo- eller frakoblet modus. Du kan legge til en konto når som helst.",
       "perkServers": "Alle servere",
       "doneTitle": "Du er logget inn, {name}",
-      "msDoneLead": "Kallenavnet og skallet ditt hentes fra Minecraft-profilen din. Du endrer dem på minecraft.net, så henter launcheren endringene automatisk.",
       "msKind": "Microsoft-konto",
       "owned": "Java Edition kjøpt",
       "fullGame": "Hele spillet",
       "addLauncherTitle": "Launcherkonto (valgfritt)",
-      "addLauncherText": "Venner, chat, verdener med venner uten å åpne porter og et HD-skall med dette kallenavnet. Du kan også legge til kontoen senere under Kontoer.",
       "add": "Legg til",
       "noGameTitle": "Logget inn, men spillet er ikke kjøpt",
       "noGameText": "Kjøpte du spillet med en annen e-postadresse? Logg inn med den kontoen. Eller spill demoen med ditt eget kallenavn.",
       "noGameOther": "Logg inn med en annen konto",
       "noGameName": "Spill med kallenavn",
-      "laDoneLead": "Dette er kallenavnet på launcherkontoen din. HD-skallet og vennene dine er allerede knyttet til det.",
       "playMode": "Slik starter du spillet",
       "addMicrosoftTitle": "Har du kjøpt Minecraft?",
       "addMicrosoftText": "Logg også inn med Microsoft for å få hele spillet og tilgang til alle servere. Du beholder vennene dine.",
@@ -8185,8 +8241,6 @@
         "installTodo": "Nyeste utgave med ett klikk",
         "modTitle": "Første mod",
         "modText": "Sodium gir merkbart høyere FPS",
-        "skinTitle": "Ditt eget skall",
-        "skinText": "Prøv ferdige skall eller ditt eget",
         "worldTitle": "Verden med venner",
         "worldText": "Del verdenen din med en kode, uten IP-adresse",
         "themeTitle": "Launcherens farger",
@@ -8196,7 +8250,9 @@
         "openWorlds": "Åpne Verdener",
         "chooseTheme": "Velg tema",
         "openAccounts": "Åpne Kontoer",
-        "openInstallations": "Åpne Installasjoner"
+        "openInstallations": "Åpne Installasjoner",
+        "skinTitle": "Ditt eget skin",
+        "skinText": "Prøv ferdige skin eller ditt eget"
       },
       "hints": {
         "gotIt": "Skjønner",
@@ -8205,16 +8261,20 @@
         "modsStep1": "Velg installasjon",
         "modsStep2": "Finn en mod eller modpakke",
         "modsStep3": "Trykk på Installer",
-        "skinsTitle": "Alle med launcherens mod ser skallet ditt",
-        "skinsText": "HD-skall opptil 512 px og animerte skall fungerer i alle versjoner. Settene dine lagres i garderoben.",
-        "skinsStep1": "Prøv et ferdig skall eller ditt eget",
         "skinsStep2": "Trykk på Ta på",
-        "skinsStep3": "Start spillet"
+        "skinsStep3": "Start spillet",
+        "skinsTitle": "Alle med launcherens mod kan se skinet ditt",
+        "skinsText": "HD-skin på opptil 512 px og animerte skin fungerer i alle versjoner. Settene dine lagres i garderoben.",
+        "skinsStep1": "Prøv et ferdig skin eller ditt eget"
       },
       "legal": "Ved å bruke launcheren godtar du:",
       "terms": "Bruksvilkår",
       "privacy": "Personvernerklæring",
-      "packsLoading": "Laster inn katalogen…"
+      "packsLoading": "Laster inn katalogen…",
+      "launcherText": "HD-skin, venner, chat og verdener med venner uten portåpning",
+      "msDoneLead": "Kallenavnet og skinet ditt hentes fra Minecraft-profilen din. Endre dem på minecraft.net, så henter launcheren endringene automatisk.",
+      "addLauncherText": "Venner, chat, verdener med venner uten portåpning og et HD-skin med dette kallenavnet. Du kan også legge til kontoen senere under Kontoer.",
+      "laDoneLead": "Dette er kallenavnet til launcherkontoen din. HD-skinet og vennene dine er allerede knyttet til det."
     },
     "moveToApplications": {
       "title": "Flytte launcheren til Programmer?",
@@ -8615,7 +8675,6 @@
       "share": "Del",
       "shareZip": "Del zip-filen",
       "shareSkin": "Del",
-      "shareSkinHint": "Send skallfilen til en annen app",
       "toGallery": "Lagre i galleriet",
       "inGallery": "I galleriet",
       "opened": {
@@ -8626,15 +8685,14 @@
           "world": "Verden",
           "mod": "Mod",
           "resourcePack": "Ressurspakke",
-          "skin": "Skall",
-          "shaderPack": "Shaderpakke"
+          "shaderPack": "Shaderpakke",
+          "skin": "Skin"
         },
         "installPack": "Åpne modpakken i katalogen",
         "packNotInCatalog": "Denne modpakken finnes ikke i katalogen, og launcheren installerer bare modpakker fra katalogen.",
         "addWorld": "Legg til verden",
         "addMod": "Legg til mod",
         "addResourcePack": "Legg til ressurspakke",
-        "makeSkin": "Bruk som skall",
         "where": "Hvilken installasjon vil du legge den til i?",
         "notFromCatalog": "Ikke fra katalogen",
         "noInstallations": "Opprett en installasjon først.",
@@ -8645,7 +8703,8 @@
         "noSpace": "Det er ikke nok plass på telefonen til denne filen.",
         "tooLarge": "Filen er for stor for launcheren.",
         "unreadable": "Kunne ikke lese filen.",
-        "addShaderPack": "Legg til shaderpakke"
+        "addShaderPack": "Legg til shaderpakke",
+        "makeSkin": "Bruk som skin"
       },
       "folderFallback": {
         "titles": {
@@ -8677,7 +8736,8 @@
         "copyPath": "Kopier sti",
         "copied": "Kopiert",
         "close": "Lukk"
-      }
+      },
+      "shareSkinHint": "Send skinfilen til en annen app"
     },
     "parental": {
       "section": "For foreldre",
@@ -9213,20 +9273,19 @@
       "dismiss": "Ikke vis igjen"
     },
     "rosetta": {
-      "title": "Installer Rosetta 2 for å spille",
-      "lead": "Eldre Minecraft-versjoner bruker Intel-biblioteker på Mac. Installer Rosetta 2 fra Apple for å kjøre dem på en Mac med Apple-chip. Dette trenger du bare å gjøre én gang.",
-      "leadVersion": "Minecraft {version} bruker Intel-biblioteker på Mac. Installer Rosetta 2 fra Apple for å kjøre denne versjonen på en Mac med Apple-chip. Dette trenger du bare å gjøre én gang.",
-      "stepOpen": "Åpne Terminal på Macen din.",
-      "stepRun": "Lim inn og kjør denne kommandoen, og bekreft deretter installasjonen:",
-      "stepRetry": "Kom tilbake hit og trykk på «Prøv igjen». Rosetta 2 trenger bare å installeres én gang.",
-      "commandLabel": "Terminal-kommando for å installere Rosetta 2",
-      "copy": "Kopier",
-      "copied": "Kopiert",
-      "copyFailed": "Kunne ikke kopiere kommandoen – marker og kopier den manuelt.",
-      "openTerminal": "Åpne Terminal",
+      "title": "Denne versjonen trenger Rosetta 2",
+      "lead": "Eldre Minecraft-versjoner ble laget for Mac med Intel-prosessor. Rosetta 2 fra Apple lar dem kjøre på denne Macen. Du trenger bare å installere det én gang.",
+      "leadVersion": "Minecraft {version} ble laget for Mac med Intel-prosessor. Rosetta 2 fra Apple lar denne versjonen kjøre på denne Macen. Du trenger bare å installere det én gang.",
       "tryAgain": "Prøv igjen",
-      "close": "Lukk",
-      "howToInstall": "Slik installerer du Rosetta 2"
+      "howToInstall": "Installer Rosetta 2",
+      "password": "Macen vil be om passordet sitt. Hvis du ikke vet hva det er, kan du be en voksen om å skrive det inn.",
+      "install": "Installer",
+      "notNow": "Ikke nå",
+      "installing": "Installerer Rosetta 2… Etterpå fortsetter installasjonen av {name} automatisk.",
+      "installingAlone": "Installerer Rosetta 2…",
+      "cancelled": "Rosetta 2 ble ikke installert fordi passordvinduet ble lukket.",
+      "failed": "Kunne ikke installere Rosetta 2. Sjekk internettforbindelsen og prøv igjen.",
+      "help": "Rosetta 2 er et gratis verktøy fra Apple som lar apper laget for Mac med Intel-prosessor kjøre på Mac med Apple-chip. Når du trykker på «Installer», godtar du Apples lisensvilkår for Rosetta 2. Du kan også installere det selv: Åpne Terminal og kjør {command}."
     }
   },
   "errors": {
@@ -9946,7 +10005,6 @@
     "This file doesn’t look like a game log.": "Denne filen ser ikke ut som en spillogg.",
     "This file isn’t in the installation anymore.": "Denne filen finnes ikke lenger i installasjonen.",
     "This file isn’t a jar mod. Choose a .zip or .jar archive with the mod’s classes.": "Denne filen er ikke en jar-mod. Velg et .zip- eller .jar-arkiv med klassene til moden.",
-    "This file isn’t a skin.": "Denne filen er ikke et skall.",
     "This file isn’t in the installation’s content folders.": "Denne filen finnes ikke i installasjonens innholdsmapper.",
     "This file isn’t in the installation.": "Denne filen finnes ikke i installasjonen.",
     "This file isn’t in the preview.": "Denne filen finnes ikke i forhåndsvisningen.",
@@ -10254,8 +10312,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Denne filen er ikke en Minecraft-mod (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Dra inn bare én mappe, zip eller .mrpack.",
     "Too many files selected.": "For mange filer valgt.",
-    "Opening Terminal": "Åpner Terminal",
-    "Opening Terminal is only available on macOS.": "Terminal kan bare åpnes på macOS.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Denne Minecraft-versjonen krever Rosetta 2 på Mac med Apple-chip. Åpne Terminal og kjør: softwareupdate --install-rosetta. Prøv deretter igjen.",
     "Choose a name for the installation.": "Skriv inn et navn på installasjonen.",
     "Choose an installation to update.": "Velg en installasjon som skal oppdateres.",
@@ -10270,6 +10326,12 @@
     "This content cannot be added.": "Dette innholdet kan ikke legges til.",
     "This installation no longer exists.": "Denne installasjonen finnes ikke lenger.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Det er for mye i kø under Nedlastinger. Vent til noe er ferdig.",
-    "Wait until the builds in Downloads are imported.": "Vent til modpakkene i Nedlastinger er importert."
+    "Wait until the builds in Downloads are imported.": "Vent til modpakkene i Nedlastinger er importert.",
+    "This file isn’t a skin.": "Denne filen er ikke et skin.",
+    "Installing Rosetta 2": "Installerer Rosetta 2",
+    "Rosetta 2 could not be installed.": "Kunne ikke installere Rosetta 2.",
+    "The Rosetta 2 install stopped.": "Installeringen av Rosetta 2 ble avbrutt.",
+    "The Rosetta 2 install was cancelled.": "Installeringen av Rosetta 2 ble avbrutt av brukeren.",
+    "The game for this installation is running. Close it, then try again.": "Spillet kjører i denne installasjonen. Lukk det og prøv igjen."
   }
 }

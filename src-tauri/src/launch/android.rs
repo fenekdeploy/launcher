@@ -6,6 +6,7 @@
 //! follows those, and ends the game with a signal of its own (the same app, the same
 //! user), as it ends a game it started on a computer.
 
+use crate::stay::PhoneSide as _;
 use std::os::unix::process::ExitStatusExt;
 use std::path::{Path, PathBuf};
 use std::process::ExitStatus;
@@ -42,7 +43,7 @@ pub fn plugin() -> TauriPlugin<Wry> {
 /// Kotlin side answered; `crate::game_licenses` checks them before the page gets them.
 pub fn licenses() -> Option<serde_json::Value> {
     GAME.get()?
-        .run_mobile_plugin::<serde_json::Value>("licenses", serde_json::json!({}))
+        .ask::<serde_json::Value>("licenses", serde_json::json!({}))
         .ok()
 }
 
@@ -54,7 +55,7 @@ pub fn device() -> Option<phone::Device> {
         .get_or_init(|| {
             let answer = GAME
                 .get()?
-                .run_mobile_plugin::<serde_json::Value>("device", serde_json::json!({}))
+                .ask::<serde_json::Value>("device", serde_json::json!({}))
                 .ok()?;
             let gpu = answer.get("gpu")?.as_str()?;
             let android = answer.get("android")?.as_u64()?;
@@ -68,7 +69,7 @@ pub fn device() -> Option<phone::Device> {
 pub fn phone_model() -> Option<String> {
     let answer = GAME
         .get()?
-        .run_mobile_plugin::<serde_json::Value>("device", serde_json::json!({}))
+        .ask::<serde_json::Value>("device", serde_json::json!({}))
         .ok()?;
     let model = answer.get("model")?.as_str()?;
     crate::transfer::wire::clean_name(model, crate::transfer::wire::MAX_PHONE_NAME)
@@ -79,7 +80,7 @@ pub fn phone_model() -> Option<String> {
 fn exit_reason(pid: u32) -> Option<phone::PhoneExit> {
     let answer = GAME
         .get()?
-        .run_mobile_plugin::<phone::PhoneExit>("exitReason", serde_json::json!({ "pid": pid }))
+        .ask::<phone::PhoneExit>("exitReason", serde_json::json!({ "pid": pid }))
         .ok()?
         .checked()?;
     (answer.reason != "unknown").then_some(answer)
@@ -90,7 +91,7 @@ fn exit_reason(pid: u32) -> Option<phone::PhoneExit> {
 pub fn launcher_exit(pid: u32) -> Option<phone::LauncherExit> {
     let answer = GAME
         .get()?
-        .run_mobile_plugin::<phone::LauncherExit>("launcherExit", serde_json::json!({ "pid": pid }))
+        .ask::<phone::LauncherExit>("launcherExit", serde_json::json!({ "pid": pid }))
         .ok()?
         .checked()?;
     (answer.exit.reason != "unknown").then_some(answer)
@@ -104,7 +105,7 @@ const EXIT_REASON_WAIT: Duration = Duration::from_secs(2);
 pub fn wanted_screen() -> Option<&'static str> {
     let answer = GAME
         .get()?
-        .run_mobile_plugin::<serde_json::Value>("wantedScreen", serde_json::json!({}))
+        .ask::<serde_json::Value>("wantedScreen", serde_json::json!({}))
         .ok()?;
     (answer.get("screen")?.as_str()? == "worlds").then_some("worlds")
 }
@@ -114,7 +115,7 @@ pub fn wanted_screen() -> Option<&'static str> {
 pub fn wanted_link() -> Option<String> {
     let answer = GAME
         .get()?
-        .run_mobile_plugin::<serde_json::Value>("wantedLink", serde_json::json!({}))
+        .ask::<serde_json::Value>("wantedLink", serde_json::json!({}))
         .ok()?;
     crate::launcher_account::link_code(answer.get("code")?.as_str()?)
 }
@@ -124,7 +125,7 @@ pub fn wanted_link() -> Option<String> {
 pub fn wanted_take() -> Option<String> {
     let answer = GAME
         .get()?
-        .run_mobile_plugin::<serde_json::Value>("wantedTake", serde_json::json!({}))
+        .ask::<serde_json::Value>("wantedTake", serde_json::json!({}))
         .ok()?;
     let fragment = answer.get("fragment")?.as_str()?;
     crate::transfer::link::Link::parse_fragment(fragment).map(|_| fragment.to_owned())
@@ -135,7 +136,7 @@ pub fn wanted_take() -> Option<String> {
 pub fn system_build() -> Option<String> {
     let answer = GAME
         .get()?
-        .run_mobile_plugin::<serde_json::Value>("systemBuild", serde_json::json!({}))
+        .ask::<serde_json::Value>("systemBuild", serde_json::json!({}))
         .ok()?;
     let build = answer.get("build")?.as_str()?;
     (!build.is_empty() && build.len() <= 200 && build.bytes().all(|b| (b' '..=b'~').contains(&b)))
@@ -147,7 +148,7 @@ pub fn system_build() -> Option<String> {
 pub fn vulkan_answer() -> Option<String> {
     let answer = GAME
         .get()?
-        .run_mobile_plugin::<serde_json::Value>("vulkan", serde_json::json!({}))
+        .ask::<serde_json::Value>("vulkan", serde_json::json!({}))
         .ok()?;
     Some(answer.get("answer")?.as_str()?.to_owned())
 }
@@ -158,7 +159,7 @@ pub fn vulkan_answer() -> Option<String> {
 pub fn screen_reader() -> Option<bool> {
     let answer = GAME
         .get()?
-        .run_mobile_plugin::<serde_json::Value>("screenReader", serde_json::json!({}))
+        .ask::<serde_json::Value>("screenReader", serde_json::json!({}))
         .ok()?;
     answer.get("on")?.as_bool()
 }
@@ -169,7 +170,7 @@ pub fn screen_reader() -> Option<bool> {
 pub fn locales() -> Option<Vec<String>> {
     let answer = GAME
         .get()?
-        .run_mobile_plugin::<serde_json::Value>("locales", serde_json::json!({}))
+        .ask::<serde_json::Value>("locales", serde_json::json!({}))
         .ok()?;
     let list = answer.get("locales")?.as_array()?;
     let tags: Vec<String> = list
@@ -243,7 +244,7 @@ pub fn start(
 }
 
 fn start_screen<R: Runtime>(game: &PluginHandle<R>, launch: &str) -> LauncherResult<()> {
-    game.run_mobile_plugin::<serde_json::Value>("start", serde_json::json!({ "launch": launch }))
+    game.ask::<serde_json::Value>("start", serde_json::json!({ "launch": launch }))
         .map(|_| ())
         .map_err(|_| unavailable().with_detail("step", "screen".to_owned()))
 }
@@ -423,7 +424,7 @@ pub fn run_tool(
     if text.len() > MAX_TOOL {
         return Err(tool_unavailable().with_detail("step", "size".to_owned()));
     }
-    game.run_mobile_plugin::<serde_json::Value>("tool", serde_json::json!({ "launch": text }))
+    game.ask::<serde_json::Value>("tool", serde_json::json!({ "launch": text }))
         .map_err(|_| tool_unavailable().with_detail("step", "service".to_owned()))?;
     let pid_file = tool.run.join(phone::PID_FILE);
     let deadline = Instant::now() + PID_WAIT;

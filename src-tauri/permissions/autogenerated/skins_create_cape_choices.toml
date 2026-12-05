@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-skins-create-cape-choices"
+description = "Enables the skins_create_cape_choices command without any pre-configured scope."
+commands.allow = ["skins_create_cape_choices"]
+
+[[permission]]
+identifier = "deny-skins-create-cape-choices"
+description = "Denies the skins_create_cape_choices command without any pre-configured scope."
+commands.deny = ["skins_create_cape_choices"]

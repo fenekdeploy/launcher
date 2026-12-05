@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-friends-react"
+description = "Enables the friends_react command without any pre-configured scope."
+commands.allow = ["friends_react"]
+
+[[permission]]
+identifier = "deny-friends-react"
+description = "Denies the friends_react command without any pre-configured scope."
+commands.deny = ["friends_react"]

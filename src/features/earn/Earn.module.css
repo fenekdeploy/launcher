@@ -543,3 +543,38 @@
 .payoutActions {
   justify-content: flex-end;
 }
+
+/* "Update the launcher" when the service turns this version away. */
+.updateFirst {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  max-inline-size: 30rem;
+  margin: var(--space-8) auto 0;
+  padding: var(--space-6);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.updateFirstTitle {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-lg);
+}
+
+.updateFirstLead {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.updateFirstFacts {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-android] .updateFirst {
+  margin-block-start: var(--space-4);
+  padding: var(--space-4);
+}

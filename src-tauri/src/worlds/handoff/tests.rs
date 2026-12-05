@@ -58,7 +58,10 @@ async fn loopback_handoff_transfers_modded_world_and_resets_host_fields() {
         made_at: Utc::now(),
         archive_sha256: None,
         server_manifest: Some(crate::storage::paths::Sha1::parse(&"a".repeat(40)).unwrap()),
-        room: None,
+        room: Some(crate::worlds::pack::RoomPack {
+            version: "giver-version".into(),
+            sha256: crate::storage::paths::Sha256::parse(&"b".repeat(64)).unwrap(),
+        }),
         source: None,
     });
     world::save(&src_root, &src_world).unwrap();
@@ -190,6 +193,8 @@ async fn loopback_handoff_transfers_modded_world_and_resets_host_fields() {
     assert!(!assembled.settings.keep_open);
     assert_eq!(assembled.settings.commands, Commands::default());
     assert!(assembled.pack.as_ref().unwrap().server_manifest.is_none());
+    // The giver's room pack stays theirs: the new host publishes its own.
+    assert!(assembled.pack.as_ref().unwrap().room.is_none());
     assert_eq!(
         fs::read(
             dst_root

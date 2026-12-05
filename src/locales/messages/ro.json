@@ -247,7 +247,6 @@
         "open": "Deschide",
         "recheck": "Verifică iar",
         "recheckAt": "Verifică iar după {time}",
-        "linkChannel": "Asociază canalul",
         "views": "{count, plural, one {# vizualizare} few {# vizualizări} other {# de vizualizări}}",
         "earned": "câștigat: {amount}",
         "window": "Perioadă de numărare",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Canalele mele",
-        "none": "Nu ai încă niciun canal. Conectează canalele pe care publici videoclipuri. Doar videoclipurile de pe aceste canale sunt luate în calcul.",
         "noneQuiet": "Nu ai încă niciun canal. Canalul tău va apărea aici automat când găsim linkul tău în titlul sau descrierea primului videoclip pe care îl adaugi.",
-        "quiet": "Canalele noi sunt adăugate automat când găsim linkul tău într-un videoclip. Poți avea cel mult 10 canale.",
-        "link": "Conectează {platform}",
-        "soon": "{platform}: conectarea nu este încă disponibilă",
-        "opened": "Conectează-te la {platform} în fereastra de browser care s-a deschis, apoi revino și reîmprospătează.",
-        "refresh": "Reîmprospătează",
-        "notReady": "Conectarea canalelor {platform} nu este încă disponibilă."
+        "quiet": "Canalele noi sunt adăugate automat când găsim linkul tău într-un videoclip. Poți avea cel mult 10 canale."
       },
       "next": {
-        "linkChannel": "Pasul următor: conectează canalul pe care îți publici videoclipurile.",
         "addVideo": "Pasul următor: publică un videoclip cu linkul tău în descriere și adaugă-l mai jos.",
         "fix": "{count, plural, one {# videoclip trebuie corectat} few {# videoclipuri trebuie corectate} other {# de videoclipuri trebuie corectate}}. Vezi „Videoclipurile mele”."
       },
       "kinds": {
         "vkpost": "Postări VK",
         "twitchclip": "Clipuri Twitch"
+      },
+      "updateFirst": {
+        "title": "Actualizează Launcher-ul ca să câștigi",
+        "lead": "Secțiunea „Câștigă” s-a schimbat de la apariția acestei versiuni, așa că prețurile și regulile de aici ar putea fi învechite. Soldul și videoclipurile tale sunt în siguranță.",
+        "versions": "Ai versiunea {mine}. Pentru „Câștigă” ai nevoie de {needed} sau mai nouă.",
+        "update": "Actualizează",
+        "later": "Mai târziu"
       }
     },
     "palette": {
@@ -718,7 +717,8 @@
       "errorTitle": "Conectarea la nucleul Launcherului a eșuat",
       "retry": "Reîncearcă",
       "unavailableTitle": "Datele Launcherului nu sunt disponibile",
-      "noResponse": "Nucleul Launcherului nu a răspuns."
+      "noResponse": "Nucleul Launcherului nu a răspuns.",
+      "refused": "Nu a mers din cauza unei erori a Launcherului. Repornește Launcherul și încearcă din nou sau actualizează-l."
     },
     "accountView": {
       "signInAgain": "Conectează-te din nou",
@@ -2581,7 +2581,6 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Modul Automat alege MobileGlues pentru 1.17+ și GL4ES pentru modpackuri cu versiunea 1.16 sau mai veche. Schimbă această setare doar dacă jocul sau un mod are erori de afișare.",
-      "phoneRendererWarnGl4es": "GL4ES oferă doar OpenGL 2.1 — Minecraft 1.17+ are de obicei nevoie de MobileGlues (sau Automat).",
       "phoneRendererWarnMobileglues": "MobileGlues nu acceptă funcțiile fixe din OpenGL 2.1 — în Minecraft 1.16 și versiunile mai vechi, ecranul poate rămâne gol. Folosește GL4ES (sau Automat)."
     },
     "memory": {
@@ -2860,23 +2859,24 @@
         }
       },
       "helper": {
-        "title": "Asistent",
-        "offer": "Nu știi ce n-a mers? Asistentul AI va citi liniile cu erori și îți va sugera ce să faci.",
-        "ask": "Întreabă asistentul",
+        "title": "Fenek",
+        "offer": "Nu știi ce n-a mers? Fenek va citi liniile cu erori și îți va sugera ce să faci.",
+        "ask": "Întreabă-l pe Fenek",
         "privacy": "Vor fi trimise doar liniile cu erori din jurnal și lista de moduri, fără nickul tău sau căile către fișiere.",
-        "reading": "Asistentul citește eroarea…",
+        "reading": "Fenek citește eroarea…",
         "wait": "De obicei, sub 20 de secunde.",
-        "answer": "Răspunsul asistentului",
-        "ai": "Acest răspuns a fost generat de AI pe baza liniilor cu erori și poate fi greșit.",
+        "answer": "Fenek",
+        "ai": "Fenek este un AI și poate greși.",
         "helped": "Te-a ajutat?",
         "yes": "Da",
         "no": "Nu",
         "thanks": "Mulțumim, am notat.",
-        "report": "Asistentul nu a putut afla cauza acestei închideri neașteptate. Trimite un raport și vom investiga noi problema.",
-        "limit": "Ai folosit toate întrebările pentru asistent pe ziua de azi. Conectează-te la un cont de Launcher ca să mai poți pune 2 întrebări.",
-        "limitSigned": "Ai folosit toate întrebările pentru asistent pe ziua de azi. Trimite un raport și vom investiga noi problema.",
+        "report": "Fenek nu a putut afla cauza acestei închideri neașteptate. Trimite un raport și vom investiga noi problema.",
+        "limit": "Ai folosit toate întrebările despre închideri neașteptate pe ziua de azi. Conectează-te la un cont de Launcher ca să mai poți pune 2 întrebări.",
+        "limitSigned": "Ai folosit toate întrebările despre închideri neașteptate pe ziua de azi. Trimite un raport și vom investiga noi problema.",
         "signIn": "Conectare",
-        "busy": "Asistentul este suprasolicitat acum. Încearcă mai târziu sau trimite un raport."
+        "busy": "Fenek este ocupat acum. Încearcă mai târziu sau trimite un raport.",
+        "more": "Întreabă în chat"
       },
       "search": {
         "title": "Găsește vinovatul",
@@ -7514,6 +7514,66 @@
         "shareServer": "Arată-le prietenilor serverul pe care joc",
         "shareServerHint": "Prietenii pot intra pe serverul public pe care joci cu un singur clic.",
         "joinServer": "Intră pe {server}"
+      },
+      "addOrGroup": "Adaugă un prieten sau creează un grup",
+      "fenek": {
+        "name": "Fenek",
+        "role": "Asistent IA pentru Launcher",
+        "preview": "Te ajut cu moduri, blocări ale jocului și jocul cu prietenii",
+        "tip": "Fenek este un asistent IA și poate greși. Nu-i trimite parole, adrese de e-mail sau numere de telefon.",
+        "tipOk": "Am înțeles",
+        "greeting": "Salut! Sunt Fenek. Întreabă-mă despre instalări, moduri, jocul cu prietenii sau blocări ale jocului, iar eu voi căuta răspunsul în paginile noastre de ajutor.",
+        "write": "Întreabă-l pe Fenek",
+        "send": "Trimite",
+        "typing": "Fenek scrie…",
+        "you": "Tu, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Ajutor: {title}",
+        "actions": {
+          "open_mods": "Deschide Moduri",
+          "open_installations": "Deschide Instalări",
+          "open_friends": "Deschide Prieteni",
+          "open_settings": "Deschide Setări",
+          "open_accounts": "Deschide Conturi",
+          "ask_team": "Întreabă echipa"
+        },
+        "kinds": {
+          "fallback": "Nu am reușit să răspund. Încearcă să reformulezi întrebarea.",
+          "safety": "Despre asta ar fi bine să vorbești cu un adult în care ai încredere. Dacă te simți rău sau îți este frică, spune-le părinților sau altui adult pe care îl cunoști.",
+          "off": "Fenek ia o pauză acum. Revino puțin mai târziu."
+        },
+        "problems": {
+          "signed_out": "Conectează-te la contul tău de Launcher ca să-l întrebi pe Fenek.",
+          "network": "Nu se poate stabili conexiunea cu serverul. Verifică-ți conexiunea la internet.",
+          "away": "Fenek nu este aici acum. Revino puțin mai târziu.",
+          "waiting": "Fenek încă răspunde la întrebarea ta anterioară.",
+          "limit": "Ai atins limita de întrebări pentru azi. Revino mâine.",
+          "busy": "Mulți jucători îi pun întrebări lui Fenek acum. Încearcă din nou peste un minut.",
+          "slow": "Fenek nu a răspuns la timp. Întreabă-l din nou.",
+          "muted": "Momentan nu poți scrie pe chat.",
+          "banned": "Contul tău nu are acces la chaturi.",
+          "email_not_confirmed": "Confirmă-ți adresa de e-mail ca să-l întrebi pe Fenek.",
+          "invalid": "Întrebarea nu poate fi trimisă. Scrie-o mai pe scurt.",
+          "server": "Ceva nu a mers bine. Încearcă din nou."
+        },
+        "secret": "Pare să fie un cod sau o parolă. Fenek nu are nevoie de așa ceva, așa că mesajul nu a fost trimis.",
+        "menu": "Opțiuni chat Fenek",
+        "report": "Raportează ultimul răspuns",
+        "reportHint": "Echipa va verifica răspunsul și întrebarea ta",
+        "reported": "Mulțumim! Echipa va verifica acest răspuns.",
+        "clear": "Șterge conversația",
+        "clearAsk": "Ștergi conversația cu Fenek? Aceasta este păstrată doar pe acest dispozitiv.",
+        "clearYes": "Șterge",
+        "cancel": "Anulează",
+        "crashAsk": "Întreabă-l pe Fenek",
+        "crashQuestion": "Jocul meu s-a oprit: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Modurile care par să fie de vină: {mods}.",
+        "crashWhat": "Ce să fac?",
+        "suggest": "Propune pentru ajutor",
+        "suggestHint": "Doar această întrebare ajunge la echipă, fără numele tău sau restul conversației. Echipa adaugă în paginile de ajutor răspunsuri la astfel de întrebări.",
+        "suggested": "Mulțumim! Echipa va vedea ce să adauge în paginile de ajutor.",
+        "suggestedMark": "Trimis echipei"
       }
     },
     "voice": {
@@ -9213,20 +9273,19 @@
       "dismiss": "Nu mai afișa"
     },
     "rosetta": {
-      "title": "Instalează Rosetta 2 ca să joci această versiune",
-      "lead": "Versiunile mai vechi de Minecraft folosesc biblioteci pentru Intel pe Mac. Instalează Rosetta 2 de la Apple o singură dată, ca să le poți rula pe un Mac cu cip Apple.",
-      "leadVersion": "Minecraft {version} folosește biblioteci pentru Intel pe Mac. Instalează Rosetta 2 de la Apple o singură dată, ca să poți rula această versiune pe un Mac cu cip Apple.",
-      "stepOpen": "Deschide Terminal pe Mac.",
-      "stepRun": "Lipește și execută această comandă, apoi confirmă instalarea:",
-      "stepRetry": "Revino aici și apasă „Reîncearcă”. Rosetta 2 trebuie instalat o singură dată.",
-      "commandLabel": "Comandă pentru instalarea Rosetta 2 în Terminal",
-      "copy": "Copiază",
-      "copied": "Copiat",
-      "copyFailed": "Nu s-a putut copia comanda — selecteaz-o și copiaz-o manual.",
-      "openTerminal": "Deschide Terminal",
+      "title": "Această versiune are nevoie de Rosetta 2",
+      "lead": "Versiunile mai vechi de Minecraft au fost create pentru Mac-uri cu procesor Intel. Rosetta 2 de la Apple le permite să ruleze pe acest Mac și trebuie instalată o singură dată.",
+      "leadVersion": "Minecraft {version} a fost creat pentru Mac-uri cu procesor Intel. Rosetta 2 de la Apple îi permite să ruleze pe acest Mac și trebuie instalată o singură dată.",
       "tryAgain": "Reîncearcă",
-      "close": "Închide",
-      "howToInstall": "Cum instalezi Rosetta 2"
+      "howToInstall": "Instalează Rosetta 2",
+      "password": "Mac-ul îți va cere parola. Dacă nu o știi, roagă un adult să o introducă.",
+      "install": "Instalează",
+      "notNow": "Nu acum",
+      "installing": "Se instalează Rosetta 2… Apoi, instalarea pentru {name} va continua automat.",
+      "installingAlone": "Se instalează Rosetta 2…",
+      "cancelled": "Rosetta 2 nu s-a instalat deoarece fereastra pentru parolă a fost închisă.",
+      "failed": "Rosetta 2 nu s-a putut instala. Verifică conexiunea la internet și reîncearcă.",
+      "help": "Rosetta 2 este un program gratuit de la Apple care permite aplicațiilor create pentru Mac-uri cu procesor Intel să ruleze pe Mac-uri cu cip Apple. Apăsând „Instalează”, accepți licența Apple pentru acest program. Poți instala Rosetta 2 și manual: deschide Terminal și rulează {command}."
     }
   },
   "errors": {
@@ -10254,8 +10313,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Acest fișier nu este un mod Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Trage aici un singur folder sau fișier zip ori .mrpack.",
     "Too many files selected.": "Ai selectat prea multe fișiere.",
-    "Opening Terminal": "Se deschide Terminal",
-    "Opening Terminal is only available on macOS.": "Poți deschide Terminal doar pe macOS.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Această versiune de Minecraft are nevoie de Rosetta 2 pe Macurile cu cip Apple. Deschide Terminal și execută comanda: softwareupdate --install-rosetta, apoi încearcă din nou.",
     "Choose a name for the installation.": "Introdu un nume pentru instalare.",
     "Choose an installation to update.": "Alege o instalare de actualizat.",
@@ -10270,6 +10327,11 @@
     "This content cannot be added.": "Acest conținut nu poate fi adăugat.",
     "This installation no longer exists.": "Această instalare nu mai există.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Sunt prea multe descărcări în așteptare. Așteaptă să se termine o parte dintre ele.",
-    "Wait until the builds in Downloads are imported.": "Așteaptă să se importe modpackurile din „Descărcări”."
+    "Wait until the builds in Downloads are imported.": "Așteaptă să se importe modpackurile din „Descărcări”.",
+    "Installing Rosetta 2": "Se instalează Rosetta 2",
+    "Rosetta 2 could not be installed.": "Nu s-a putut instala Rosetta 2.",
+    "The Rosetta 2 install stopped.": "Instalarea Rosetta 2 s-a întrerupt.",
+    "The Rosetta 2 install was cancelled.": "Instalarea Rosetta 2 a fost anulată.",
+    "The game for this installation is running. Close it, then try again.": "Jocul din această instalare rulează. Închide-l și încearcă din nou."
   }
 }

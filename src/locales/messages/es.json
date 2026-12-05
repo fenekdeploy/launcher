@@ -246,7 +246,6 @@
         "open": "Abrir",
         "recheck": "Volver a comprobar",
         "recheckAt": "Comprobar después de {time}",
-        "linkChannel": "Vincular canal",
         "views": "{count, plural, one {# visualización} many {# visualizaciones} other {# visualizaciones}}",
         "earned": "has ganado {amount}",
         "window": "Periodo de recuento",
@@ -304,17 +303,10 @@
       },
       "channels": {
         "title": "Mis canales",
-        "none": "Aún no hay canales. Vincula los canales donde publicas tus vídeos. Solo cuentan los vídeos de esos canales.",
         "noneQuiet": "Aún no hay canales. Tu canal aparecerá aquí automáticamente cuando encontremos tu enlace en el título o la descripción del primer vídeo que añadas.",
-        "quiet": "Los canales nuevos se añaden automáticamente cuando encontramos tu enlace en un vídeo. Puedes tener hasta 10 canales.",
-        "link": "Vincular {platform}",
-        "soon": "{platform}: aún no se puede vincular",
-        "opened": "Inicia sesión en {platform} en la ventana del navegador que se ha abierto. Luego vuelve y pulsa Actualizar.",
-        "refresh": "Actualizar",
-        "notReady": "Aún no se pueden vincular canales de {platform}."
+        "quiet": "Los canales nuevos se añaden automáticamente cuando encontramos tu enlace en un vídeo. Puedes tener hasta 10 canales."
       },
       "next": {
-        "linkChannel": "Siguiente paso: vincula el canal donde publicas tus vídeos.",
         "addVideo": "Siguiente paso: publica un vídeo con tu enlace en la descripción y añádelo abajo.",
         "fix": "{count, plural, one {Tienes que corregir # vídeo} many {Tienes que corregir # vídeos} other {Tienes que corregir # vídeos}}. Consulta «Mis vídeos»."
       },
@@ -322,7 +314,14 @@
         "vkpost": "Publicaciones de VK",
         "twitchclip": "Clips de Twitch"
       },
-      "signInAgain": "Se ha cerrado tu sesión en la cuenta del launcher. Vuelve a iniciar sesión para ver tu saldo."
+      "signInAgain": "Se ha cerrado tu sesión en la cuenta del launcher. Vuelve a iniciar sesión para ver tu saldo.",
+      "updateFirst": {
+        "title": "Actualice el Launcher para ganar",
+        "lead": "La sección «Ganar» ha cambiado desde que salió esta versión, así que los precios y las reglas que aparecen aquí podrían estar desactualizados. Su saldo y sus vídeos siguen a salvo.",
+        "versions": "Tiene la versión {mine}. Para ganar necesita la {needed} o una posterior.",
+        "update": "Actualizar",
+        "later": "Más tarde"
+      }
     },
     "palette": {
       "find": "Buscar",
@@ -718,7 +717,8 @@
       "errorTitle": "No se ha podido conectar con el núcleo del Launcher",
       "retry": "Reintentar",
       "unavailableTitle": "Datos del Launcher no disponibles",
-      "noResponse": "El núcleo del Launcher no ha respondido."
+      "noResponse": "El núcleo del Launcher no ha respondido.",
+      "refused": "No ha funcionado por un error del propio Launcher. Reinícialo e inténtalo de nuevo, o actualízalo."
     },
     "accountView": {
       "signInAgain": "Volver a iniciar sesión",
@@ -2581,7 +2581,6 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "En automático se usa MobileGlues para 1.17 o posterior y GL4ES para 1.16 y modpacks antiguos. Cambie esta opción solo si el juego o algún mod muestra errores gráficos.",
-      "phoneRendererWarnGl4es": "GL4ES solo ofrece OpenGL 2.1. Minecraft 1.17 y las versiones posteriores suelen necesitar MobileGlues (o Auto).",
       "phoneRendererWarnMobileglues": "MobileGlues no admite las funciones fijas de OpenGL 2.1. En Minecraft 1.16 y versiones anteriores, la pantalla puede quedarse en blanco; usa GL4ES (o Auto)."
     },
     "memory": {
@@ -2859,23 +2858,24 @@
         }
       },
       "helper": {
-        "title": "Asistente",
-        "offer": "¿No sabes qué ha fallado? El asistente de IA leerá las líneas del error y te sugerirá qué hacer.",
-        "ask": "Preguntar al asistente",
-        "reading": "El asistente está leyendo el error…",
+        "title": "Fenek",
+        "offer": "¿No sabes qué ha fallado? Fenek leerá las líneas del error y te sugerirá qué hacer.",
+        "ask": "Preguntar a Fenek",
+        "reading": "Fenek está leyendo el error…",
         "wait": "Suele tardar menos de 20 segundos.",
-        "answer": "Respuesta del asistente",
-        "ai": "Esta respuesta la ha generado una IA a partir de las líneas del error y puede ser incorrecta.",
+        "answer": "Fenek",
+        "ai": "Fenek es una IA y puede equivocarse.",
         "helped": "¿Te ha servido?",
         "yes": "Sí",
         "no": "No",
         "thanks": "Gracias, lo tendremos en cuenta.",
-        "report": "El asistente no ha podido averiguar la causa de este cierre inesperado. Envía un informe y lo revisaremos nosotros.",
-        "limit": "Has agotado tus preguntas al asistente por hoy. Inicia sesión en una cuenta del Launcher para hacer 2 más.",
-        "limitSigned": "Has agotado tus preguntas al asistente por hoy. Envía un informe y lo revisaremos nosotros.",
+        "report": "Fenek no ha podido averiguar la causa de este cierre inesperado. Envía un informe y lo revisaremos nosotros.",
+        "limit": "Has agotado tus preguntas sobre cierres inesperados por hoy. Inicia sesión en una cuenta del Launcher para hacer 2 más.",
+        "limitSigned": "Has agotado tus preguntas sobre cierres inesperados por hoy. Envía un informe y lo revisaremos nosotros.",
         "signIn": "Iniciar sesión",
-        "busy": "El asistente está saturado ahora mismo. Inténtalo más tarde o envía un informe.",
-        "privacy": "Solo se enviarán las líneas del error del registro y la lista de mods, sin tu nick ni las rutas de los archivos."
+        "busy": "Fenek está saturado ahora mismo. Inténtalo más tarde o envía un informe.",
+        "privacy": "Solo se enviarán las líneas del error del registro y la lista de mods, sin tu nick ni las rutas de los archivos.",
+        "more": "Preguntar más en el chat"
       },
       "search": {
         "title": "Buscar al culpable",
@@ -7514,6 +7514,66 @@
         "shareServer": "Mostrar a mis amigos el servidor en el que juego",
         "shareServerHint": "Sus amigos podrán unirse al servidor público con un clic.",
         "joinServer": "Entrar en {server}"
+      },
+      "addOrGroup": "Añadir amigo o crear grupo",
+      "fenek": {
+        "name": "Fenek",
+        "role": "Asistente de IA del Launcher",
+        "preview": "Puedo ayudar con mods, cierres inesperados y partidas con amigos",
+        "tip": "Fenek es un asistente de IA y puede equivocarse. No le envíe contraseñas, direcciones de correo ni números de teléfono.",
+        "tipOk": "Entendido",
+        "greeting": "¡Hola! Soy Fenek. Pregúnteme sobre instalaciones, mods, partidas con amigos o cierres inesperados y buscaré la respuesta en nuestras páginas de ayuda.",
+        "write": "Pregunte a Fenek",
+        "send": "Enviar",
+        "typing": "Fenek está escribiendo…",
+        "you": "Usted, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Ayuda: {title}",
+        "actions": {
+          "open_mods": "Abrir Mods",
+          "open_installations": "Abrir Instalaciones",
+          "open_friends": "Abrir Amigos",
+          "open_settings": "Abrir Ajustes",
+          "open_accounts": "Abrir Cuentas",
+          "ask_team": "Preguntar al equipo"
+        },
+        "kinds": {
+          "fallback": "No he podido responder. Pruebe a preguntar de otra forma.",
+          "safety": "Es mejor hablar de eso con un adulto de confianza. Si se siente mal o tiene miedo, cuénteselo a sus padres o a otro adulto que conozca.",
+          "off": "Fenek está descansando. Vuelva un poco más tarde."
+        },
+        "problems": {
+          "signed_out": "Inicie sesión en su cuenta del Launcher para preguntar a Fenek.",
+          "network": "No se puede conectar con el servidor. Compruebe su conexión a internet.",
+          "away": "Fenek no está ahora mismo. Vuelva un poco más tarde.",
+          "waiting": "Fenek aún está respondiendo a su última pregunta.",
+          "limit": "Se han agotado las preguntas de hoy. Vuelva mañana.",
+          "busy": "Ahora mismo hay muchos jugadores preguntando a Fenek. Vuelva a intentarlo dentro de un minuto.",
+          "slow": "Fenek ha tardado demasiado en responder. Vuelva a preguntar.",
+          "muted": "Ahora mismo no puede escribir en los chats.",
+          "banned": "Su cuenta no tiene acceso a los chats.",
+          "email_not_confirmed": "Confirme su correo electrónico para preguntar a Fenek.",
+          "invalid": "No se puede enviar esta pregunta. Escríbala más corta.",
+          "server": "Algo ha salido mal. Vuelva a intentarlo."
+        },
+        "secret": "Parece un código o una contraseña. Fenek no los necesita, así que no se ha enviado el mensaje.",
+        "menu": "Acciones del chat de Fenek",
+        "report": "Denunciar la última respuesta",
+        "reportHint": "El equipo revisará la respuesta y su pregunta",
+        "reported": "¡Gracias! El equipo revisará esta respuesta.",
+        "clear": "Borrar conversación",
+        "clearAsk": "¿Quiere borrar su conversación con Fenek? Solo se guarda en este dispositivo.",
+        "clearYes": "Borrar",
+        "cancel": "Cancelar",
+        "crashAsk": "Preguntar a Fenek",
+        "crashQuestion": "El juego se ha detenido: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Parece que el problema está en estos mods: {mods}.",
+        "crashWhat": "¿Qué hago?",
+        "suggest": "Proponer para la ayuda",
+        "suggestHint": "Solo se enviará al equipo esta pregunta, sin su nombre ni el resto de la conversación. El equipo añade respuestas a preguntas como esta a las páginas de ayuda.",
+        "suggested": "¡Gracias! El equipo verá qué añadir a las páginas de ayuda.",
+        "suggestedMark": "Enviado al equipo"
       }
     },
     "voice": {
@@ -9213,20 +9273,19 @@
       "dismiss": "No volver a mostrar"
     },
     "rosetta": {
-      "title": "Instale Rosetta 2 para jugar",
-      "lead": "Las versiones antiguas de Minecraft para Mac usan bibliotecas para Intel. Solo tiene que instalar Rosetta 2 de Apple una vez para poder jugar en un Mac con chip de Apple.",
-      "leadVersion": "Minecraft {version} para Mac usa bibliotecas para Intel. Solo tiene que instalar Rosetta 2 de Apple una vez para poder jugar en un Mac con chip de Apple.",
-      "stepOpen": "Abra Terminal en su Mac.",
-      "stepRun": "Pegue y ejecute este comando y confirme la instalación cuando Apple se lo pida:",
-      "stepRetry": "Vuelva aquí y pulse «Reintentar». Solo es necesario instalar Rosetta 2 una vez.",
-      "commandLabel": "Comando de Terminal para instalar Rosetta 2",
-      "copy": "Copiar",
-      "copied": "Copiado",
-      "copyFailed": "No se ha podido copiar el comando. Selecciónelo y cópielo manualmente.",
-      "openTerminal": "Abrir Terminal",
+      "title": "Esta versión necesita Rosetta 2",
+      "lead": "Las versiones antiguas de Minecraft se crearon para Mac con procesador Intel. Rosetta 2 de Apple permite ejecutarlas en este Mac y solo hay que instalarla una vez.",
+      "leadVersion": "Minecraft {version} se creó para Mac con procesador Intel. Rosetta 2 de Apple permite ejecutarlo en este Mac y solo hay que instalarla una vez.",
       "tryAgain": "Reintentar",
-      "close": "Cerrar",
-      "howToInstall": "Cómo instalar Rosetta 2"
+      "howToInstall": "Instalar Rosetta 2",
+      "password": "El Mac le pedirá su contraseña. Si no la sabe, pídale a un adulto que la introduzca.",
+      "install": "Instalar",
+      "notNow": "Ahora no",
+      "installing": "Instalando Rosetta 2… Después, la instalación de {name} continuará automáticamente.",
+      "installingAlone": "Instalando Rosetta 2…",
+      "cancelled": "No se ha instalado Rosetta 2 porque se ha cerrado la ventana de la contraseña.",
+      "failed": "No se ha podido instalar Rosetta 2. Compruebe la conexión a internet y vuelva a intentarlo.",
+      "help": "Rosetta 2 es una herramienta gratuita de Apple que permite ejecutar aplicaciones creadas para Mac con procesador Intel en Mac con chip de Apple. Al pulsar «Instalar», acepta la licencia de Apple para Rosetta 2. También puede instalarla por su cuenta: abra Terminal y ejecute {command}."
     }
   },
   "errors": {
@@ -10254,8 +10313,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Este archivo no es un mod de Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Arrastre solo una carpeta, un zip o un .mrpack.",
     "Too many files selected.": "Has seleccionado demasiados archivos.",
-    "Opening Terminal": "Abrir Terminal",
-    "Opening Terminal is only available on macOS.": "Solo puedes abrir Terminal en macOS.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Esta versión de Minecraft necesita Rosetta 2 en equipos con chip de Apple. Abra Terminal, ejecute el comando softwareupdate --install-rosetta y vuelva a intentarlo.",
     "Choose a name for the installation.": "Escribe un nombre para la instalación.",
     "Choose an installation to update.": "Elige una instalación para actualizarla.",
@@ -10270,6 +10327,11 @@
     "This content cannot be added.": "No se puede añadir este contenido.",
     "This installation no longer exists.": "Esta instalación ya no existe.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Hay demasiadas descargas en espera. Espere a que terminen algunas.",
-    "Wait until the builds in Downloads are imported.": "Espere a que se importen los modpacks de «Descargas»."
+    "Wait until the builds in Downloads are imported.": "Espere a que se importen los modpacks de «Descargas».",
+    "Installing Rosetta 2": "Instalando Rosetta 2",
+    "Rosetta 2 could not be installed.": "No se ha podido instalar Rosetta 2.",
+    "The Rosetta 2 install stopped.": "Se ha interrumpido la instalación de Rosetta 2.",
+    "The Rosetta 2 install was cancelled.": "Se ha cancelado la instalación de Rosetta 2.",
+    "The game for this installation is running. Close it, then try again.": "El juego de esta instalación está en marcha. Ciérralo e inténtalo de nuevo."
   }
 }

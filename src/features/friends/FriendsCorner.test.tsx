@@ -12,6 +12,7 @@ import type {
 import { Dialog } from '../../components/Dialog';
 import { addDialog, removeDialog } from '../../components/dialogStack';
 import { instanceFixture, snapshotFixture } from '../../test/fixtures';
+import { FENEK_PICTURE } from './fenekStore';
 import { FriendsCorner } from './FriendsCorner';
 import { hideFriends, showChat } from './showChat';
 import { forgetMcFriendsView } from './useMcFriends';
@@ -273,7 +274,9 @@ describe('friends corner', () => {
     });
     expect(document.querySelector('img[src="x"], img[onerror]')).toBeNull();
     for (const img of document.querySelectorAll('img')) {
-      expect(img.getAttribute('src')).toMatch(/^\/emotes\/[a-z0-9_]+\.webp$/);
+      // The built-in emotes and Fenek's picture only.
+      if (img.getAttribute('src') !== FENEK_PICTURE)
+        expect(img.getAttribute('src')).toMatch(/^\/emotes\/[a-z0-9_]+\.webp$/);
     }
     expect(document.querySelector('script')).toBeNull();
     expect(within(history).getByText(HOSTILE)).toHaveAttribute('dir', 'auto');
@@ -1252,7 +1255,9 @@ describe('friends corner', () => {
     await waitFor(() => {
       expect(panel.querySelectorAll('img').length).toBeGreaterThan(0);
     });
-    for (const img of panel.querySelectorAll('img')) expect(img).toHaveAttribute('src', HEAD);
+    // Fenek's own picture aside.
+    for (const img of panel.querySelectorAll('img'))
+      if (img.getAttribute('src') !== FENEK_PICTURE) expect(img).toHaveAttribute('src', HEAD);
     expect(calls.filter((c) => c.cmd === 'skins_heads').map((c) => c.args)).toEqual([
       { nicks: ['Kira_7', 'Max_7', 'Steve_7'] },
     ]);

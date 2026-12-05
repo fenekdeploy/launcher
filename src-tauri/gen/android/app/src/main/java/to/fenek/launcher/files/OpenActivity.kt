@@ -71,15 +71,19 @@ class OpenActivity : Activity() {
       if (!rawName.isNullOrBlank()) latestName = FilesPlugin.cleanName(rawName)
       val answer =
         try {
-          FilesPlugin.copyIn(context, uri, OPENED_MAX, FilesPlugin.OPENED) { copied, total ->
-            latestCopied = copied
-            latestTotal = total
-            val now = SystemClock.uptimeMillis()
-            if (overlay != null && (now - lastPostedAt >= PROGRESS_INTERVAL_MS || (total > 0 && copied >= total))) {
-              lastPostedAt = now
-              mainHandler.post {
-                if (!done.get() && !isFinishing && !isDestroyed) {
-                  overlay?.update(latestName, latestCopied, latestTotal)
+          // One copy at a time: documents opened together wait their turn instead of
+          // filling the phone side by side (only the newest is kept anyway).
+          synchronized(COPYING) {
+            FilesPlugin.copyIn(context, uri, OPENED_MAX, FilesPlugin.OPENED) { copied, total ->
+              latestCopied = copied
+              latestTotal = total
+              val now = SystemClock.uptimeMillis()
+              if (overlay != null && (now - lastPostedAt >= PROGRESS_INTERVAL_MS || (total > 0 && copied >= total))) {
+                lastPostedAt = now
+                mainHandler.post {
+                  if (!done.get() && !isFinishing && !isDestroyed) {
+                    overlay?.update(latestName, latestCopied, latestTotal)
+                  }
                 }
               }
             }
@@ -360,6 +364,7 @@ class OpenActivity : Activity() {
     // The largest file opened from another app: an exported world or modpack (the core's
     // `IMPORT_ZIP_MAX`).
     const val OPENED_MAX = 8L * 1024 * 1024 * 1024
+    private val COPYING = Any()
     private const val SHOW_DELAY_MS = 200L
     private const val PROGRESS_INTERVAL_MS = 64L
     private const val ROUND_MS = 810L

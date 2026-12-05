@@ -27,7 +27,8 @@ export function EmojiPicker({
 }: {
   sending: boolean;
   onInsertEmoji: (emoji: string) => void;
-  onSendSticker: (emoteId: string) => void;
+  /** Absent where a sticker cannot go (Fenek's chat): only emojis are offered. */
+  onSendSticker?: (emoteId: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -65,10 +66,14 @@ export function EmojiPicker({
             rememberEmoji(emoji);
             onInsertEmoji(emoji);
           }}
-          onPickSticker={(id) => {
-            onSendSticker(id);
-            close(false);
-          }}
+          onPickSticker={
+            onSendSticker === undefined
+              ? undefined
+              : (id) => {
+                  onSendSticker(id);
+                  close(false);
+                }
+          }
         />
       )}
     </div>
@@ -123,10 +128,13 @@ function PickerPanel({
   anchor: React.RefObject<HTMLButtonElement | null>;
   onClose: (focusBack: boolean) => void;
   onPickUnicode: (emoji: string) => void;
-  onPickSticker: (emoteId: string) => void;
+  /** Absent: no stickers, only emojis. */
+  onPickSticker: ((emoteId: string) => void) | undefined;
 }) {
   const panel = useRef<HTMLDivElement>(null);
-  const [tab, setTab] = useState<'stickers' | 'emoji'>('stickers');
+  const [tab, setTab] = useState<'stickers' | 'emoji'>(
+    onPickSticker === undefined ? 'emoji' : 'stickers',
+  );
   const [stickerCat, setStickerCat] = useState(STICKER_CATEGORIES[0]?.id ?? 'fenek');
   const [emojiCat, setEmojiCat] = useState<string>('recent');
   const [recent, setRecent] = useState<string[]>(() => recentEmojis());
@@ -168,32 +176,34 @@ function PickerPanel({
         }
       }}
     >
-      <div className={styles.emoteModeTabs} role="tablist">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'stickers'}
-          className={styles.emoteModeTab}
-          onClick={() => {
-            setTab('stickers');
-          }}
-        >
-          <EmoteGlyph value="fenek_happy" size={18} />
-          <span>{t.stickersTab}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'emoji'}
-          className={styles.emoteModeTab}
-          onClick={() => {
-            setTab('emoji');
-          }}
-        >
-          <EmoteGlyph value="😄" size={16} />
-          <span>{t.emojiTab}</span>
-        </button>
-      </div>
+      {onPickSticker !== undefined && (
+        <div className={styles.emoteModeTabs} role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'stickers'}
+            className={styles.emoteModeTab}
+            onClick={() => {
+              setTab('stickers');
+            }}
+          >
+            <EmoteGlyph value="fenek_happy" size={18} />
+            <span>{t.stickersTab}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'emoji'}
+            className={styles.emoteModeTab}
+            onClick={() => {
+              setTab('emoji');
+            }}
+          >
+            <EmoteGlyph value="😄" size={16} />
+            <span>{t.emojiTab}</span>
+          </button>
+        </div>
+      )}
 
       {tab === 'stickers' ? (
         <>
@@ -223,7 +233,7 @@ function PickerPanel({
                   disabled={sending}
                   aria-label={emoteId.replaceAll('_', ' ')}
                   onClick={() => {
-                    onPickSticker(emoteId);
+                    onPickSticker?.(emoteId);
                   }}
                 >
                   <EmoteGlyph value={emoteId} size={44} />

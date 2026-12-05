@@ -15,7 +15,7 @@ public class Player {
             System.out.println("search path refused");
         }
         try {
-            NativeLibrary.getInstance("vlc");
+            NativeLibrary.getInstance(System.getProperty("test.jna", "vlc"));
         } catch (Throwable e) {
             System.out.println("library refused");
         }

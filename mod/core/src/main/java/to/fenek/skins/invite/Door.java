@@ -186,7 +186,7 @@ final class Door {
             Invite.GUESTS.put(channel, nick);
             if (channel.closeFuture().isDone()) {
                 // Closed before it was put: its listener has run already.
-                Invite.GUESTS.remove(channel);
+                Invite.left(channel);
             }
         }
         return true;
@@ -222,7 +222,7 @@ final class Door {
                     public void operationComplete(ChannelFuture future) {
                         connections.remove(child);
                         passed.remove(child);
-                        Invite.GUESTS.remove(child);
+                        Invite.left(child);
                     }
                 });
             }

@@ -45,6 +45,11 @@ pub enum Start {
     Normal,
     /// The first start of the new version: back up what it may change.
     First,
+    /// The update to `to` was handed to the installer and this is still the version
+    /// before, which never saw `to` start: it did not install.
+    NotInstalled {
+        to: String,
+    },
     /// Install `to` again: `failed` did not start.
     GoBack {
         to: String,
@@ -78,6 +83,12 @@ pub fn before_install(dir: &Path, from: &str, to: &str) -> std::io::Result<()> {
     )
 }
 
+/// The install failed in the launcher's sight: nothing is pending, and the next
+/// start has nothing to tell.
+pub fn not_installing(dir: &Path) {
+    let _ = std::fs::remove_file(dir.join(PENDING));
+}
+
 /// At start, before anything else: counts this start of a new version and
 /// says whether to go back.
 pub fn on_start(dir: &Path, current: &str) -> Start {
@@ -89,6 +100,11 @@ pub fn on_start(dir: &Path, current: &str) -> Start {
         // The update did not install, or another version was installed by
         // hand: nothing to watch.
         let _ = std::fs::remove_file(&path);
+        // Still the version it started from, with no start of the new one and no
+        // return from it: the installer never put it in place.
+        if pending.from == current && pending.starts == 0 && went_back(dir, current).is_none() {
+            return Start::NotInstalled { to: pending.to };
+        }
         return Start::Normal;
     }
     let failed_before = pending.starts;
@@ -200,6 +216,32 @@ mod tests {
         for _ in 0..5 {
             assert_eq!(on_start(dir, "0.3.0"), Start::Normal);
         }
+    }
+
+    #[test]
+    fn an_update_that_never_got_installed_is_told_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dir.path();
+        // Handed to the installer, and the version before starts again.
+        before_install(dir, "0.2.0", "0.3.0").unwrap();
+        assert_eq!(
+            on_start(dir, "0.2.0"),
+            Start::NotInstalled { to: "0.3.0".into() }
+        );
+        assert_eq!(on_start(dir, "0.2.0"), Start::Normal, "told once");
+
+        // An install that failed in the launcher's sight was told then.
+        before_install(dir, "0.2.0", "0.3.0").unwrap();
+        not_installing(dir);
+        assert_eq!(on_start(dir, "0.2.0"), Start::Normal);
+
+        // The new version started and the player put the old one back by hand, or
+        // another version came: neither is an install that did not happen.
+        before_install(dir, "0.2.0", "0.3.0").unwrap();
+        assert_eq!(on_start(dir, "0.3.0"), Start::First);
+        assert_eq!(on_start(dir, "0.2.0"), Start::Normal);
+        before_install(dir, "0.2.0", "0.3.0").unwrap();
+        assert_eq!(on_start(dir, "0.4.0"), Start::Normal);
     }
 
     #[test]

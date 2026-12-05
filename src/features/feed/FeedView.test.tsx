@@ -1572,8 +1572,8 @@ describe('FeedView', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'الموجز' })).toBeVisible();
     const chips = screen.getByRole('group', { name: 'ما يُعرض في الموجز' });
     expect(within(chips).getByRole('button', { name: 'الكل' })).toBeVisible();
-    // A version's name reads in the language's own direction: "26.4 لقطة 4" from the right.
-    expect((await screen.findAllByText('26.4 لقطة 4'))[0]).toHaveAttribute('dir', 'auto');
+    // A version's name reads in the language's own direction: "26.4 سنابشوت 4" from the right.
+    expect((await screen.findAllByText('26.4 سنابشوت 4'))[0]).toHaveAttribute('dir', 'auto');
   });
 });
 

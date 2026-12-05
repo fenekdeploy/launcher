@@ -14,6 +14,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
 import app.tauri.annotation.TauriPlugin
+import app.tauri.plugin.Channel
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
@@ -26,6 +27,12 @@ class StayArgs {
   var channel: String = ""
   // Whether a voice call is active and needs microphone access in the background.
   var microphone: Boolean = false
+}
+
+@InvokeArg
+class ScreenArgs {
+  // Where the core hears that the launcher's screen went or came back.
+  lateinit var channel: Channel
 }
 
 // The launcher kept while it is out of sight (stage 6, src-tauri/src/stay.rs). A
@@ -62,6 +69,17 @@ class StayPlugin(private val activity: Activity) : Plugin(activity) {
   @Command
   fun front(invoke: Invoke) {
     invoke.resolve(JSObject().put("front", front))
+  }
+
+  // The core's channel for `screen` below, given once at the start.
+  @Command
+  fun screen(invoke: Invoke) {
+    try {
+      told = invoke.parseArgs(ScreenArgs::class.java).channel
+      invoke.resolve()
+    } catch (e: Exception) {
+      invoke.reject(e.javaClass.simpleName)
+    }
   }
 
   @Command
@@ -111,6 +129,20 @@ class StayPlugin(private val activity: Activity) : Plugin(activity) {
   }
 
   companion object {
+    @Volatile private var told: Channel? = null
+
+    // The launcher's screen went for good (`here` false) or a new one is there. The kept
+    // process outlives its screen, and the core must not ask this side for anything
+    // while there is none: the call ends the process (src-tauri/src/stay.rs). The channel
+    // calls the core at once, on this thread.
+    fun screen(here: Boolean) {
+      try {
+        told?.send(JSObject().put("here", here))
+      } catch (e: Exception) {
+        // The core is not listening (yet): it takes the screen as there, as at the start.
+      }
+    }
+
     private const val PREFS = "stay"
     private const val ASKED = "asked_notifications"
     private const val ASK_CODE = 7301

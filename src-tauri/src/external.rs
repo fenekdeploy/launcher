@@ -126,13 +126,9 @@ const ALLOWED_HOSTS: &[&str] = &[
 const PUBLIC_MIRROR_PAGE: (&str, &str) = ("bmclapidoc.bangbang93.com", "/");
 const SIGN_IN_HOST: &str = "login.microsoftonline.com";
 const SIGN_IN_PATH: &str = "/consumers/oauth2/v2.0/authorize";
-/// The video platforms' sign-ins, for linking a channel to the creator
-/// program: each host only at its authorization path.
-const PLATFORM_SIGN_INS: &[(&str, &str)] = &[
-    ("accounts.google.com", "/o/oauth2/v2/auth"),
-    ("id.vk.com", "/authorize"),
-    ("id.twitch.tv", "/oauth2/authorize"),
-];
+/// Google's sign-in for connecting the worlds' cloud, only at its
+/// authorization path.
+const GOOGLE_SIGN_IN: (&str, &str) = ("accounts.google.com", "/o/oauth2/v2/auth");
 /// Block explorers, where a creator's payout is seen (stage 3): each
 /// host only under its transaction path (tronscan keeps the ID after `#`).
 const EXPLORERS: &[(&str, &str)] = &[
@@ -184,7 +180,7 @@ pub fn check_allowed(raw: &str) -> LauncherResult<Url> {
         && (url.path() == SOURCE_PATH || url.path().starts_with(&format!("{SOURCE_PATH}/")));
     let host_ok = ALLOWED_HOSTS.contains(&host)
         || (host == SIGN_IN_HOST && url.path() == SIGN_IN_PATH)
-        || PLATFORM_SIGN_INS.contains(&(host, url.path()))
+        || (host, url.path()) == GOOGLE_SIGN_IN
         || EXPLORERS.iter().any(|(h, path)| {
             host == *h && (url.path() == *path || (path.len() > 1 && url.path().starts_with(path)))
         })
@@ -478,17 +474,16 @@ mod tests {
             "https://rutube.ru/video/9ae8e8a6dc58bdad66190475f9872ecd/",
             "https://clips.twitch.tv/BraveTenderOwl-x_Y1",
             "https://accounts.google.com/o/oauth2/v2/auth?client_id=x",
-            "https://id.vk.com/authorize?client_id=x",
-            "https://id.twitch.tv/oauth2/authorize?client_id=x",
         ] {
             assert!(check_allowed(good).is_ok(), "{good}");
         }
         for bad in [
             "https://accounts.google.com/",
             "https://accounts.google.com/signin/v2/identifier",
-            "https://id.vk.com/account",
-            "https://id.twitch.tv/oauth2/token",
-            "https://id.twitch.tv/oauth2/authorize/../token",
+            // The video platforms' sign-ins are not opened (the creator
+            // program links channels by the link in a video).
+            "https://id.vk.com/authorize?client_id=x",
+            "https://id.twitch.tv/oauth2/authorize?client_id=x",
             "https://t.me/annplays",
             "https://t.me/c/1234567890/5",
             "https://t.me/annplays/42/1",

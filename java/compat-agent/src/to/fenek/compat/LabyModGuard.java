@@ -503,11 +503,13 @@ public final class LabyModGuard implements ClassFileTransformer {
     /**
      * Called through each bridge before JNA opens a library or adds a folder to search: a
      * path (a drive-relative {@code C:x} too) must be a pinned file, so a folder is always
-     * refused. A plain name is a system library, unless a file JNA would take for it waits
-     * in a folder of {@code jna.library.path}: that one must be pinned. JNA tries the name
-     * itself, {@code lib<name>} and the platform's file name, then versioned files such as
-     * {@code lib<name>.so.5}, so every file named {@code <name>.*} or {@code lib<name>.*}
-     * there counts.
+     * refused. A plain name is a system library, unless a file JNA or the system would take
+     * for it waits in a folder they search that LabyMod could write to: that one must be
+     * pinned. Those folders are JNA's own search paths, Java's library path and the working
+     * folder (the system's loader looks there on Windows), and on macOS the frameworks of
+     * the user and the computer. JNA tries the name itself, {@code lib<name>} and the
+     * platform's file name, then versioned files such as {@code lib<name>.so.5}, and the
+     * file systems of Windows and macOS ignore case, so every such file counts, in any case.
      */
     public static void checkJna(String name) {
         if (name == null) {
@@ -518,11 +520,30 @@ public final class LabyModGuard implements ClassFileTransformer {
             return;
         }
         String file = System.mapLibraryName(name);
-        String path = System.getProperty("jna.library.path", "");
-        for (String dir : path.split(java.util.regex.Pattern.quote(File.pathSeparator))) {
-            if (dir.isEmpty()) {
-                continue;
+        List<String> dirs = new ArrayList<>();
+        List<String> writable = new ArrayList<>();
+        for (int k = 0; k < JNA_PATHS.length; k++) {
+            String path = System.getProperty(JNA_PATHS[k], "");
+            for (String dir : path.split(java.util.regex.Pattern.quote(File.pathSeparator))) {
+                if (!dir.isEmpty()) {
+                    (k == 0 ? dirs : writable).add(dir);
+                }
             }
+        }
+        writable.add(System.getProperty("user.dir", "."));
+        String home = System.getProperty("user.home", "");
+        if (!home.isEmpty()) {
+            writable.add(home + "/Library/Frameworks");
+        }
+        writable.add("/Library/Frameworks");
+        // The system's own folders (JNA fills its platform path with them) hold libraries
+        // LabyMod opens by name and cannot write to: only a folder it can write to counts.
+        for (String dir : writable) {
+            if (new File(dir).canWrite()) {
+                dirs.add(dir);
+            }
+        }
+        for (String dir : dirs) {
             String[] names = new File(dir).list();
             if (names == null) {
                 continue;
@@ -533,17 +554,67 @@ public final class LabyModGuard implements ClassFileTransformer {
                     if (f.isFile()) {
                         checkNative(f.getPath());
                     }
+                } else if (each.equalsIgnoreCase(name + ".framework")) {
+                    File f = new File(new File(dir, each), name);
+                    if (f.exists()) {
+                        checkNative(f.getPath());
+                    }
                 }
             }
         }
     }
 
-    /** Whether JNA could open this file of a search folder for the plain name. */
+    /**
+     * The search paths of JNA and Java: in JNA's own every folder counts, in the others
+     * (which can hold the system's folders) only a folder the game can write to.
+     */
+    private static final String[] JNA_PATHS = {
+        "jna.library.path", "java.library.path", "jna.platform.library.path", "jna.boot.library.path",
+    };
+
+    /** A native library's file name: a known ending, then any version numbers. */
+    private static final java.util.regex.Pattern NATIVE_ENDING =
+            java.util.regex.Pattern.compile("\\.(so|dll|dylib|jnilib)(\\.[0-9]+)*");
+
+    /** Whether JNA or the system could open this file of a search folder for the plain name. */
     static boolean jnaCandidate(String each, String name, String file) {
-        return each.equals(name)
-                || each.equals(file)
-                || each.startsWith(name + ".")
-                || each.startsWith("lib" + name + ".");
+        String e = each.toLowerCase(java.util.Locale.ROOT);
+        String n = name.toLowerCase(java.util.Locale.ROOT);
+        if (e.equals(n) || e.equals(file.toLowerCase(java.util.Locale.ROOT))) {
+            return true;
+        }
+        for (String prefix : new String[] {n, "lib" + n}) {
+            if (e.startsWith(prefix) && NATIVE_ENDING.matcher(e.substring(prefix.length())).matches()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The largest hidden class a bridge lets through. */
+    private static final int MAX_HIDDEN = 4 << 20;
+
+    /**
+     * Called through each bridge before a hidden class is made: its bytes must make none of
+     * the calls the bridges take, since no transform sees a hidden class. Returns the copy
+     * that was checked, which the bridge makes the class from.
+     */
+    public static byte[] checkHidden(byte[] bytes) {
+        byte[] copy = bytes == null || bytes.length > MAX_HIDDEN ? null : bytes.clone();
+        boolean ok;
+        try {
+            ok = active != null && copy != null && Bridges.apply(copy.clone(), true) == null;
+        } catch (IOException | RuntimeException e) {
+            ok = false;
+        }
+        if (!ok) {
+            LabyModGuard guard = active;
+            if (guard == null || guard.told.add("hidden class")) {
+                System.out.println(REFUSED + "hidden class");
+            }
+            throw new SecurityException("a hidden class not checked by the launcher");
+        }
+        return copy;
     }
 
     /**

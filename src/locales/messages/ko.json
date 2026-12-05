@@ -247,7 +247,6 @@
         "open": "열기",
         "recheck": "다시 확인",
         "recheckAt": "{time} 이후 다시 확인",
-        "linkChannel": "채널 연결",
         "views": "{count, plural, other {조회수 #회}}",
         "earned": "수익 {amount}",
         "window": "집계 기간",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "내 채널",
-        "none": "아직 채널이 없어요. 영상을 올리는 채널을 연결해 주세요. 연결된 채널의 영상만 인정돼요.",
         "noneQuiet": "아직 채널이 없어요. 처음 추가한 영상의 제목이나 설명에서 내 링크가 확인되면 채널이 여기에 자동으로 표시돼요.",
-        "quiet": "영상에서 내 링크가 확인되면 새 채널이 자동으로 추가돼요. 채널은 최대 10개까지 등록할 수 있어요.",
-        "link": "{platform} 연결",
-        "soon": "{platform}: 아직 연결할 수 없어요",
-        "opened": "새로 열린 브라우저에서 {platform}에 로그인한 뒤, 여기로 돌아와서 새로고침해 주세요.",
-        "refresh": "새로고침",
-        "notReady": "아직 {platform} 채널은 연결할 수 없어요."
+        "quiet": "영상에서 내 링크가 확인되면 새 채널이 자동으로 추가돼요. 채널은 최대 10개까지 등록할 수 있어요."
       },
       "next": {
-        "linkChannel": "다음 단계: 동영상을 올리는 채널을 연결하세요.",
         "addVideo": "다음 단계: 설명에 내 링크를 넣어 동영상을 올리고, 아래에 추가하세요.",
         "fix": "{count, plural, other {동영상 #개를 수정해야 해요}}. ‘내 동영상’을 확인하세요."
       },
       "kinds": {
         "vkpost": "VK 게시물",
         "twitchclip": "Twitch 클립"
+      },
+      "updateFirst": {
+        "title": "수익을 얻으려면 런처를 업데이트하세요",
+        "lead": "이 버전이 나온 뒤 ‘수익 얻기’가 변경되어 여기에 표시된 가격이나 규칙이 오래된 것일 수 있어요. 잔액과 동영상은 그대로 보관되어 있어요.",
+        "versions": "현재 버전은 {mine}이에요. 수익 얻기를 이용하려면 {needed} 이상이 필요해요.",
+        "update": "업데이트",
+        "later": "나중에"
       }
     },
     "palette": {
@@ -718,7 +717,8 @@
       "errorTitle": "런처 코어에 연결할 수 없음",
       "retry": "다시 시도",
       "unavailableTitle": "런처 데이터를 사용할 수 없음",
-      "noResponse": "런처 코어가 응답하지 않아요."
+      "noResponse": "런처 코어가 응답하지 않아요.",
+      "refused": "런처 자체 오류로 실패했어요. 런처를 다시 시작한 뒤 다시 시도하거나 업데이트해 주세요."
     },
     "accountView": {
       "signInAgain": "다시 로그인",
@@ -2581,7 +2581,6 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "자동으로 설정하면 1.17 이상에서는 MobileGlues를, 1.16 이하 모드팩에서는 GL4ES를 사용해요. 게임이나 모드의 화면이 제대로 표시되지 않을 때만 바꾸세요.",
-      "phoneRendererWarnGl4es": "GL4ES는 OpenGL 2.1만 지원해요. Minecraft 1.17 이상에서는 보통 MobileGlues 또는 자동 설정이 필요해요.",
       "phoneRendererWarnMobileglues": "MobileGlues는 OpenGL 2.1의 고정 기능을 지원하지 않아 Minecraft 1.16 이하에서는 화면이 안 나올 수 있어요. GL4ES 또는 자동으로 설정하세요."
     },
     "memory": {
@@ -2860,23 +2859,24 @@
         }
       },
       "helper": {
-        "title": "도우미",
-        "offer": "무엇이 잘못됐는지 모르겠나요? AI 도우미가 오류 내용을 읽고 해결 방법을 제안해 드려요.",
-        "ask": "도우미에게 질문",
+        "title": "페넥",
+        "offer": "무엇이 잘못됐는지 모르겠나요? 페넥이 오류 내용을 읽고 해결 방법을 알려 드려요.",
+        "ask": "페넥에게 질문",
         "privacy": "로그의 오류 내용과 모드 목록만 전송돼요. 닉네임이나 파일 경로는 포함되지 않아요.",
-        "reading": "도우미가 오류를 확인하고 있어요…",
+        "reading": "페넥이 오류를 확인하고 있어요…",
         "wait": "보통 20초 안에 끝나요.",
-        "answer": "도우미의 답변",
-        "ai": "AI가 오류 내용을 바탕으로 작성한 답변이라 틀릴 수 있어요.",
+        "answer": "페넥",
+        "ai": "페넥은 AI라서 틀릴 수 있어요.",
         "helped": "도움이 됐나요?",
         "yes": "예",
         "no": "아니요",
         "thanks": "감사해요. 참고할게요.",
-        "report": "도우미가 게임이 갑자기 종료된 원인을 알아내지 못했어요. 보고서를 보내 주시면 저희가 직접 살펴볼게요.",
-        "limit": "오늘 도우미에게 질문할 수 있는 횟수를 모두 사용했어요. 런처 계정으로 로그인하면 2번 더 질문할 수 있어요.",
-        "limitSigned": "오늘 도우미에게 질문할 수 있는 횟수를 모두 사용했어요. 보고서를 보내 주시면 저희가 직접 살펴볼게요.",
+        "report": "페넥이 게임이 갑자기 종료된 원인을 알아내지 못했어요. 보고서를 보내 주시면 저희가 직접 살펴볼게요.",
+        "limit": "오늘 게임 오류에 관해 질문할 수 있는 횟수를 모두 사용했어요. 런처 계정으로 로그인하면 2번 더 질문할 수 있어요.",
+        "limitSigned": "오늘 게임 오류에 관해 질문할 수 있는 횟수를 모두 사용했어요. 보고서를 보내 주시면 저희가 직접 살펴볼게요.",
         "signIn": "로그인",
-        "busy": "지금은 도우미에게 요청이 너무 많이 몰렸어요. 나중에 다시 시도하거나 보고서를 보내 주세요."
+        "busy": "지금은 페넥에게 요청이 너무 많이 몰렸어요. 나중에 다시 시도하거나 보고서를 보내 주세요.",
+        "more": "채팅에서 더 질문하기"
       },
       "search": {
         "title": "문제 모드 찾기",
@@ -7514,6 +7514,66 @@
         "shareServer": "플레이 중인 서버를 친구에게 표시",
         "shareServerHint": "공개 서버라면 친구가 클릭 한 번으로 접속할 수 있어요.",
         "joinServer": "{server} 접속"
+      },
+      "addOrGroup": "친구 추가 또는 그룹 만들기",
+      "fenek": {
+        "name": "페넥",
+        "role": "런처 AI 도우미",
+        "preview": "모드, 게임 튕김, 친구와 함께하는 플레이를 도와드려요",
+        "tip": "페넥은 AI 도우미라 틀릴 수도 있어요. 비밀번호, 이메일 주소, 전화번호는 보내지 마세요.",
+        "tipOk": "알겠어요",
+        "greeting": "안녕하세요! 저는 페넥이에요. 설치본, 모드, 친구와 함께하는 플레이, 게임 튕김에 대해 물어보세요. 도움말에서 답을 찾아드릴게요.",
+        "write": "페넥에게 물어보세요",
+        "send": "보내기",
+        "typing": "페넥이 입력 중…",
+        "you": "나, {time}",
+        "fenekAt": "페넥, {time}",
+        "help": "도움말: {title}",
+        "actions": {
+          "open_mods": "모드 열기",
+          "open_installations": "설치본 열기",
+          "open_friends": "친구 열기",
+          "open_settings": "설정 열기",
+          "open_accounts": "계정 열기",
+          "ask_team": "팀에 문의하기"
+        },
+        "kinds": {
+          "fallback": "답을 찾지 못했어요. 다른 말로 물어보세요.",
+          "safety": "그 문제는 믿을 수 있는 어른과 이야기해 보세요. 힘들거나 무섭다면 부모님이나 아는 어른에게 말씀드려 보세요.",
+          "off": "페넥이 지금 쉬고 있어요. 잠시 후에 다시 와 주세요."
+        },
+        "problems": {
+          "signed_out": "페넥에게 물어보려면 런처 계정에 로그인하세요.",
+          "network": "서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.",
+          "away": "페넥이 지금 자리를 비웠어요. 잠시 후에 다시 와 주세요.",
+          "waiting": "페넥이 아직 이전 질문에 답하고 있어요.",
+          "limit": "오늘 질문할 수 있는 횟수를 모두 사용했어요. 내일 다시 와 주세요.",
+          "busy": "지금 많은 플레이어가 페넥에게 질문하고 있어요. 1분 후에 다시 시도해 주세요.",
+          "slow": "페넥이 제시간에 답하지 못했어요. 다시 물어보세요.",
+          "muted": "지금은 채팅에 메시지를 보낼 수 없어요.",
+          "banned": "이 계정은 채팅을 이용할 수 없어요.",
+          "email_not_confirmed": "페넥에게 물어보려면 이메일 인증을 해 주세요.",
+          "invalid": "이 질문은 보낼 수 없어요. 조금 더 짧게 써 주세요.",
+          "server": "문제가 발생했어요. 다시 시도해 주세요."
+        },
+        "secret": "코드나 비밀번호가 포함된 것 같아요. 페넥에게는 필요하지 않은 정보라 메시지를 보내지 않았어요.",
+        "menu": "페넥 채팅 메뉴",
+        "report": "마지막 답변 신고",
+        "reportHint": "팀에서 답변과 질문을 확인해요",
+        "reported": "감사해요! 팀에서 이 답변을 확인할게요.",
+        "clear": "대화 지우기",
+        "clearAsk": "페넥과 나눈 대화를 지울까요? 대화는 이 기기에만 저장돼요.",
+        "clearYes": "지우기",
+        "cancel": "취소",
+        "crashAsk": "페넥에게 묻기",
+        "crashQuestion": "게임이 멈췄어요: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "문제가 있는 것으로 보이는 모드: {mods}.",
+        "crashWhat": "어떻게 해야 하나요?",
+        "suggest": "도움말에 제안하기",
+        "suggestHint": "이 질문만 이름이나 다른 대화 내용 없이 팀에 전달돼요. 팀에서는 이런 질문을 바탕으로 도움말에 답을 추가해요.",
+        "suggested": "감사해요! 팀에서 도움말에 어떤 내용을 추가할지 살펴볼게요.",
+        "suggestedMark": "팀에 전달됨"
       }
     },
     "voice": {
@@ -9213,20 +9273,19 @@
       "dismiss": "다시 표시하지 않기"
     },
     "rosetta": {
-      "title": "실행하려면 Rosetta 2를 설치하세요",
-      "lead": "Mac용 Minecraft의 이전 버전은 Intel용 라이브러리를 사용해요. Apple Silicon에서 실행하려면 Apple의 Rosetta 2를 한 번만 설치하면 돼요.",
-      "leadVersion": "Mac용 Minecraft {version}은 Intel용 라이브러리를 사용해요. Apple Silicon에서 실행하려면 Apple의 Rosetta 2를 한 번만 설치하면 돼요.",
-      "stepOpen": "Mac에서 터미널을 여세요.",
-      "stepRun": "아래 명령어를 붙여 넣고 실행한 다음, Apple의 안내에 따라 설치를 승인하세요.",
-      "stepRetry": "여기로 돌아와 ‘다시 시도’를 누르세요. Rosetta 2는 한 번만 설치하면 돼요.",
-      "commandLabel": "Rosetta 2 설치용 터미널 명령어",
-      "copy": "복사",
-      "copied": "복사됨",
-      "copyFailed": "명령어를 복사하지 못했어요. 명령어를 직접 선택해서 복사하세요.",
-      "openTerminal": "터미널 열기",
+      "title": "이 버전에는 Rosetta 2가 필요해요",
+      "lead": "이전 버전의 Minecraft는 Intel Mac용으로 만들어졌어요. Apple의 Rosetta 2를 한 번만 설치하면 이 Mac에서도 실행할 수 있어요.",
+      "leadVersion": "Minecraft {version}은 Intel Mac용으로 만들어졌어요. Apple의 Rosetta 2를 한 번만 설치하면 이 Mac에서도 실행할 수 있어요.",
       "tryAgain": "다시 시도",
-      "close": "닫기",
-      "howToInstall": "Rosetta 2 설치 방법"
+      "howToInstall": "Rosetta 2 설치",
+      "password": "Mac에서 암호를 입력하라고 할 거예요. 암호를 모르면 어른에게 입력해 달라고 부탁하세요.",
+      "install": "설치",
+      "notNow": "나중에",
+      "installing": "Rosetta 2 설치 중… 완료되면 {name} 설치가 자동으로 이어져요.",
+      "installingAlone": "Rosetta 2 설치 중…",
+      "cancelled": "암호 입력 창을 닫아서 Rosetta 2가 설치되지 않았어요.",
+      "failed": "Rosetta 2를 설치하지 못했어요. 인터넷 연결을 확인하고 다시 시도하세요.",
+      "help": "Rosetta 2는 Intel Mac용 앱을 Apple 칩이 탑재된 Mac에서도 실행할 수 있게 해 주는 Apple의 무료 도구예요. ‘설치’를 누르면 Apple의 Rosetta 2 사용권 계약에 동의하게 돼요. 직접 설치하려면 터미널을 열고 {command} 명령어를 실행하세요."
     }
   },
   "errors": {
@@ -10254,8 +10313,6 @@
     "This file isn’t a Minecraft mod (.jar).": "이 파일은 Minecraft 모드(.jar)가 아니에요.",
     "Drag in just one folder, zip or .mrpack.": "폴더, zip 또는 .mrpack 중 하나만 끌어다 놓으세요.",
     "Too many files selected.": "파일을 너무 많이 선택했어요.",
-    "Opening Terminal": "터미널 열기",
-    "Opening Terminal is only available on macOS.": "macOS에서만 터미널을 열 수 있어요.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Apple Silicon에서 이 Minecraft 버전을 실행하려면 Rosetta 2가 필요해요. 터미널을 열어 softwareupdate --install-rosetta 명령어를 실행한 다음 다시 시도해 주세요.",
     "Choose a name for the installation.": "설치본 이름을 입력하세요.",
     "Choose an installation to update.": "업데이트할 설치본을 선택하세요.",
@@ -10270,6 +10327,11 @@
     "This content cannot be added.": "이 콘텐츠는 추가할 수 없어요.",
     "This installation no longer exists.": "이 설치본은 더 이상 존재하지 않아요.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "다운로드에 대기 중인 항목이 너무 많아요. 일부가 끝날 때까지 기다려 주세요.",
-    "Wait until the builds in Downloads are imported.": "다운로드 폴더의 모드팩을 가져올 때까지 기다려 주세요."
+    "Wait until the builds in Downloads are imported.": "다운로드 폴더의 모드팩을 가져올 때까지 기다려 주세요.",
+    "Installing Rosetta 2": "Rosetta 2 설치 중",
+    "Rosetta 2 could not be installed.": "Rosetta 2를 설치하지 못했어요.",
+    "The Rosetta 2 install stopped.": "Rosetta 2 설치가 중단됐어요.",
+    "The Rosetta 2 install was cancelled.": "Rosetta 2 설치가 취소됐어요.",
+    "The game for this installation is running. Close it, then try again.": "이 설치본의 게임이 실행 중이에요. 게임을 종료한 뒤 다시 시도해 주세요."
   }
 }

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-phone-pick-mod-file"
+description = "Enables the phone_pick_mod_file command without any pre-configured scope."
+commands.allow = ["phone_pick_mod_file"]
+
+[[permission]]
+identifier = "deny-phone-pick-mod-file"
+description = "Denies the phone_pick_mod_file command without any pre-configured scope."
+commands.deny = ["phone_pick_mod_file"]

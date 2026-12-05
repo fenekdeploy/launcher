@@ -2,15 +2,17 @@ import { useId, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
 import { Icon } from '../../components/Icon';
+import { Loading, LoadingGrid } from '../../components/Loading';
 import { Notice } from '../../components/Notice';
 import type { AppSnapshot, InstanceSummary } from '../../lib/contracts';
-import { describeIpcError, ipc } from '../../lib/ipc';
+import { ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { useCommand } from '../../lib/useCommand';
 import styles from './RosettaDialog.module.css';
 import {
   closeManualRosetta,
   dismissRosetta,
+  isRosettaCancelled,
   isRosettaRequired,
   ROSETTA_COMMAND,
   useRosettaDismissed,
@@ -28,10 +30,14 @@ function findRosettaTrigger(snapshot: AppSnapshot): RosettaTrigger | null {
   const candidates: Array<{ at: string; trigger: RosettaTrigger }> = [];
 
   const latestOp = snapshot.recentOperations[0];
+  // A game started after the failure means the player has moved on from it.
+  const movedOn = (at: string) =>
+    snapshot.lastRun !== null && snapshot.lastRun.startedAt.localeCompare(at) > 0;
   if (
     latestOp !== undefined &&
     latestOp.outcome === 'failed' &&
-    isRosettaRequired(latestOp.error)
+    isRosettaRequired(latestOp.error) &&
+    !movedOn(latestOp.finishedAt)
   ) {
     const instance =
       latestOp.instanceId === null
@@ -92,6 +98,9 @@ export function RosettaDialog({ snapshot }: { snapshot: AppSnapshot }) {
   );
 }
 
+/** Where the install stands: asked, running, or ended without Rosetta 2. */
+type Phase = 'ask' | 'installing' | 'cancelled' | 'failed';
+
 function RosettaModal({
   trigger,
   onClose,
@@ -101,9 +110,9 @@ function RosettaModal({
 }) {
   const t = strings.rosetta;
   const bodyId = useId();
-  const [copied, setCopied] = useState<'yes' | 'failed' | null>(null);
-  const [terminalError, setTerminalError] = useState<string | null>(null);
+  const [phase, setPhase] = useState<Phase>('ask');
 
+  // Once Rosetta 2 is there, what it blocked goes on by itself.
   const retry = useCommand(async (requestId: string) => {
     const instanceId = trigger?.instance?.id;
     if (trigger === null || instanceId === undefined) return;
@@ -117,95 +126,68 @@ function RosettaModal({
     onClose();
   });
 
-  const copyCommand = () => {
-    void navigator.clipboard.writeText(ROSETTA_COMMAND).then(
+  const install = () => {
+    setPhase('installing');
+    ipc.installRosetta().then(
       () => {
-        setCopied('yes');
+        if (trigger?.instance) void retry.run();
+        else onClose();
       },
-      () => {
-        setCopied('failed');
+      (reason: unknown) => {
+        setPhase(isRosettaCancelled(reason) ? 'cancelled' : 'failed');
       },
     );
   };
 
-  const openTerminal = () => {
-    setTerminalError(null);
-    ipc.openMacosTerminal().catch((reason: unknown) => {
-      setTerminalError(describeIpcError(reason));
-    });
-  };
-
+  const busy = (phase === 'installing' && retry.error === null) || retry.pending;
   const version = trigger?.instance?.versionId ?? null;
-  const canRetry = trigger?.instance !== null && trigger?.instance !== undefined;
+  const name = trigger?.instance?.displayName ?? null;
 
   return (
     // Opens automatically on error: focus the dialog container so a stray Enter never
-    // triggers Terminal or a retry accidentally.
+    // starts the install by accident.
     <Dialog
       title={t.title}
       describedBy={bodyId}
       initialFocus="dialog"
-      closable={!retry.pending}
+      closable={!busy}
       onClose={onClose}
+      help={<p>{t.help({ command: ROSETTA_COMMAND })}</p>}
     >
-      <p id={bodyId} className={styles.lead}>
-        {version === null ? t.lead : t.leadVersion({ version })}
+      <div className={styles.intro}>
+        <span className={styles.picture} aria-hidden="true">
+          <Icon name="apple" size={28} />
+        </span>
+        <p id={bodyId} className={styles.lead}>
+          {version === null ? t.lead : t.leadVersion({ version })}
+        </p>
+      </div>
+      <p className={styles.password}>
+        <Icon name="key" size={16} />
+        <span>{t.password}</span>
       </p>
 
-      <ol className={styles.steps}>
-        <li className={styles.step}>
-          <span className={styles.stepNumber} aria-hidden="true">
-            1
-          </span>
-          <div className={styles.stepBody}>
-            <p className={styles.stepText}>{t.stepOpen}</p>
-          </div>
-        </li>
-
-        <li className={styles.step}>
-          <span className={styles.stepNumber} aria-hidden="true">
-            2
-          </span>
-          <div className={styles.stepBody}>
-            <p className={styles.stepText}>{t.stepRun}</p>
-            <div className={styles.commandBox} role="group" aria-label={t.commandLabel}>
-              <div className={styles.commandLine} dir="ltr">
-                <span className={styles.prompt} aria-hidden="true">
-                  $
-                </span>
-                <code className={styles.command}>{ROSETTA_COMMAND}</code>
-              </div>
-              <Button size="small" className={styles.copyButton} onClick={copyCommand}>
-                <Icon name={copied === 'yes' ? 'check' : 'copy'} size={14} />
-                {copied === 'yes' ? t.copied : t.copy}
-              </Button>
-            </div>
-            {copied === 'failed' && <Notice tone="warning">{t.copyFailed}</Notice>}
-          </div>
-        </li>
-
-        <li className={styles.step}>
-          <span className={styles.stepNumber} aria-hidden="true">
-            3
-          </span>
-          <div className={styles.stepBody}>
-            <p className={styles.stepText}>{t.stepRetry}</p>
-          </div>
-        </li>
-      </ol>
-
-      {terminalError !== null && <Notice tone="danger">{terminalError}</Notice>}
+      {busy && (
+        <Loading size="inline" label={name === null ? t.installingAlone : t.installing({ name })} />
+      )}
+      {phase === 'cancelled' && <Notice tone="warning">{t.cancelled}</Notice>}
+      {phase === 'failed' && <Notice tone="danger">{t.failed}</Notice>}
       {retry.error !== null && <Notice tone="danger">{retry.error}</Notice>}
 
       <div className={styles.actions}>
-        <Button variant="primary" size="small" onClick={openTerminal}>
-          <Icon name="console" size={16} />
-          {t.openTerminal}
+        <span className={styles.spacer} aria-hidden="true" />
+        <Button variant="ghost" size="small" disabled={busy} onClick={onClose}>
+          {t.notNow}
         </Button>
-        {canRetry && (
+        {retry.error === null ? (
+          <Button variant="primary" size="small" disabled={busy} onClick={install}>
+            {busy ? <LoadingGrid /> : <Icon name="downloads" size={16} />}
+            {phase === 'ask' || phase === 'installing' ? t.install : t.tryAgain}
+          </Button>
+        ) : (
           <Button
+            variant="primary"
             size="small"
-            disabled={retry.pending}
             onClick={() => {
               void retry.run();
             }}
@@ -214,10 +196,6 @@ function RosettaModal({
             {t.tryAgain}
           </Button>
         )}
-        <span className={styles.spacer} aria-hidden="true" />
-        <Button variant="ghost" size="small" disabled={retry.pending} onClick={onClose}>
-          {t.close}
-        </Button>
       </div>
     </Dialog>
   );

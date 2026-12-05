@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-queue-preparing-pack"
+description = "Enables the mods_queue_preparing_pack command without any pre-configured scope."
+commands.allow = ["mods_queue_preparing_pack"]
+
+[[permission]]
+identifier = "deny-mods-queue-preparing-pack"
+description = "Denies the mods_queue_preparing_pack command without any pre-configured scope."
+commands.deny = ["mods_queue_preparing_pack"]

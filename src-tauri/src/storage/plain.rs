@@ -109,6 +109,17 @@ pub fn read_small(base: &Path, relative: &Path, max: u64) -> io::Result<Option<S
 /// folder or the file meanwhile is never followed or written through. `private`: only
 /// this account may read the file.
 pub fn replace(folder: &Path, name: &str, bytes: &[u8], private: bool) -> io::Result<()> {
+    replace_from(folder, name, &mut &bytes[..], private)
+}
+
+/// [`replace`] with what `from` reads, streamed: a large file (a mod, a pack the player
+/// adds) is never held whole in memory.
+pub fn replace_from(
+    folder: &Path,
+    name: &str,
+    from: &mut dyn Read,
+    private: bool,
+) -> io::Result<()> {
     if Path::new(name).components().count() != 1
         || !matches!(
             Path::new(name).components().next(),
@@ -117,7 +128,7 @@ pub fn replace(folder: &Path, name: &str, bytes: &[u8], private: bool) -> io::Re
     {
         return Err(refused());
     }
-    imp::replace(folder, name, bytes, private)
+    imp::replace(folder, name, from, private)
 }
 
 fn refused() -> io::Error {
@@ -183,8 +194,12 @@ mod imp {
         Ok(File::from(file))
     }
 
-    pub fn replace(folder: &Path, name: &str, bytes: &[u8], private: bool) -> io::Result<()> {
-        use std::io::Write;
+    pub fn replace(
+        folder: &Path,
+        name: &str,
+        from: &mut dyn io::Read,
+        private: bool,
+    ) -> io::Result<()> {
         let dir = rustix::fs::open(
             folder,
             OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC,
@@ -203,9 +218,8 @@ mod imp {
             mode,
         )?;
         let mut file = File::from(file);
-        let written = file
-            .write_all(bytes)
-            .and_then(|()| file.sync_all())
+        let written = io::copy(from, &mut file)
+            .and_then(|_| file.sync_all())
             .and_then(|()| {
                 rustix::fs::renameat(&dir, temp.as_str(), &dir, name).map_err(io::Error::from)
             });
@@ -281,8 +295,12 @@ mod imp {
     /// folder's own path and checked there again. A junction swapped in for the folder
     /// gets at most an empty file, which goes again.
     #[cfg(windows)]
-    pub fn replace(folder: &Path, name: &str, bytes: &[u8], private: bool) -> io::Result<()> {
-        use std::io::Write;
+    pub fn replace(
+        folder: &Path,
+        name: &str,
+        from: &mut dyn io::Read,
+        private: bool,
+    ) -> io::Result<()> {
         use std::os::windows::fs::OpenOptionsExt;
 
         use game_sandbox::windows::{delete_open, final_path, keep_private_open, rename_to};
@@ -308,7 +326,7 @@ mod imp {
                 keep_private_open(&file)
                     .map_err(|code| io::Error::other(format!("not kept private ({code})")))?;
             }
-            file.write_all(bytes)?;
+            io::copy(from, &mut file)?;
             file.sync_all()?;
             let now = final_path(&held).ok_or_else(super::refused)?;
             rename_to(&file, &now.join(name))?;
@@ -328,7 +346,12 @@ mod imp {
     }
 
     #[cfg(not(windows))]
-    pub fn replace(_folder: &Path, _name: &str, _bytes: &[u8], _private: bool) -> io::Result<()> {
+    pub fn replace(
+        _folder: &Path,
+        _name: &str,
+        _from: &mut dyn io::Read,
+        _private: bool,
+    ) -> io::Result<()> {
         Err(super::refused())
     }
 

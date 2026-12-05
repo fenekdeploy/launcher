@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-enqueue-mood-install"
+description = "Enables the mods_enqueue_mood_install command without any pre-configured scope."
+commands.allow = ["mods_enqueue_mood_install"]
+
+[[permission]]
+identifier = "deny-mods-enqueue-mood-install"
+description = "Denies the mods_enqueue_mood_install command without any pre-configured scope."
+commands.deny = ["mods_enqueue_mood_install"]

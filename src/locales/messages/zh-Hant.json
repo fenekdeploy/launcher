@@ -247,7 +247,6 @@
         "open": "開啟",
         "recheck": "重新檢查",
         "recheckAt": "{time} 後再檢查",
-        "linkChannel": "連結頻道",
         "views": "{count, plural, other {# 次觀看}}",
         "earned": "已賺取 {amount}",
         "window": "計算期間",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "我的頻道",
-        "none": "還沒有頻道。請連結你發布影片的頻道，只有這些頻道的影片才會列入計算。",
         "noneQuiet": "還沒有頻道。當我們在你加入的第一部影片的標題或說明中找到你的連結時，頻道就會自動顯示在這裡。",
-        "quiet": "當我們在影片中找到你的連結時，就會自動加入新頻道，最多可加入 10 個頻道。",
-        "link": "連結 {platform}",
-        "soon": "{platform}：尚未開放連結",
-        "opened": "請在剛開啟的瀏覽器中登入 {platform}，再回到這裡重新整理。",
-        "refresh": "重新整理",
-        "notReady": "目前尚未開放連結 {platform} 頻道。"
+        "quiet": "當我們在影片中找到你的連結時，就會自動加入新頻道，最多可加入 10 個頻道。"
       },
       "next": {
-        "linkChannel": "下一步：連結你發布影片的頻道。",
         "addVideo": "下一步：發布影片，在說明欄放上你的連結，再將影片新增到下方。",
         "fix": "{count, plural, other {# 部影片需要修正}}。請查看「我的影片」。"
       },
       "kinds": {
         "vkpost": "VK 貼文",
         "twitchclip": "Twitch 剪輯"
+      },
+      "updateFirst": {
+        "title": "更新啟動器以使用「賺取獎勵」",
+        "lead": "這個版本推出後，「賺取獎勵」功能已有變更，這裡的價格或規則可能已過時。您的餘額和影片都還在。",
+        "versions": "您目前使用的是 {mine}，需要 {needed} 或更新版本才能使用「賺取獎勵」。",
+        "update": "更新",
+        "later": "稍後"
       }
     },
     "palette": {
@@ -718,7 +717,8 @@
       "errorTitle": "無法連線至啟動器核心",
       "retry": "重試",
       "unavailableTitle": "無法取得啟動器資料",
-      "noResponse": "啟動器核心沒有回應。"
+      "noResponse": "啟動器核心沒有回應。",
+      "refused": "啟動器發生錯誤，無法完成操作。請重新啟動啟動器後再試一次，或更新啟動器。"
     },
     "accountView": {
       "signInAgain": "重新登入",
@@ -2581,7 +2581,6 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "自動模式會為 1.17 以上版本選用 MobileGlues，為 1.16 及更舊的模組包選用 GL4ES。只有遊戲或模組的畫面顯示異常時，才需要變更。",
-      "phoneRendererWarnGl4es": "GL4ES 僅支援 OpenGL 2.1，Minecraft 1.17 以上版本通常需要使用 MobileGlues（或「自動」）。",
       "phoneRendererWarnMobileglues": "MobileGlues 不支援 OpenGL 2.1 的固定功能管線，Minecraft 1.16 及更舊版本可能會出現空白畫面，請使用 GL4ES（或「自動」）。"
     },
     "memory": {
@@ -2860,23 +2859,24 @@
         }
       },
       "helper": {
-        "title": "小幫手",
-        "offer": "不知道哪裡出錯了？AI 小幫手會讀取錯誤訊息，建議你接下來怎麼做。",
-        "ask": "詢問小幫手",
+        "title": "芬尼克",
+        "offer": "不知道哪裡出錯了？芬尼克會讀取錯誤訊息，建議你接下來怎麼做。",
+        "ask": "問芬尼克",
         "privacy": "只會傳送記錄中的錯誤訊息和模組清單，不會包含你的玩家名稱或檔案路徑。",
-        "reading": "小幫手正在讀取錯誤訊息…",
+        "reading": "芬尼克正在讀取錯誤訊息…",
         "wait": "通常不到 20 秒。",
-        "answer": "小幫手的回答",
-        "ai": "這是 AI 根據錯誤訊息產生的回答，可能有誤。",
+        "answer": "芬尼克",
+        "ai": "芬尼克是 AI，也可能出錯。",
         "helped": "有幫上忙嗎？",
         "yes": "有",
         "no": "沒有",
         "thanks": "謝謝，已記下你的回饋。",
-        "report": "小幫手找不出這次當機的原因。請傳送回報，我們會親自查看。",
-        "limit": "你今天詢問小幫手的次數已用完。登入啟動器帳號，就能再問 2 次。",
-        "limitSigned": "你今天詢問小幫手的次數已用完。請傳送回報，我們會親自查看。",
+        "report": "芬尼克找不出這次當機的原因。請傳送回報，我們會親自查看。",
+        "limit": "你今天詢問當機問題的次數已用完。登入啟動器帳號，就能再問 2 次。",
+        "limitSigned": "你今天詢問當機問題的次數已用完。請傳送回報，我們會親自查看。",
         "signIn": "登入",
-        "busy": "小幫手目前忙不過來。請稍後再試，或傳送回報。"
+        "busy": "芬尼克目前忙不過來。請稍後再試，或傳送回報。",
+        "more": "在聊天室繼續問"
       },
       "search": {
         "title": "找出元兇",
@@ -7514,6 +7514,66 @@
         "shareServer": "向好友顯示我正在玩的伺服器",
         "shareServerHint": "好友只要按一下，就能加入您正在玩的公開伺服器。",
         "joinServer": "加入 {server}"
+      },
+      "addOrGroup": "新增好友或建立群組",
+      "fenek": {
+        "name": "芬尼克",
+        "role": "啟動器 AI 助手",
+        "preview": "模組、遊戲當掉或和朋友一起玩的問題，我都能幫忙",
+        "tip": "芬尼克是 AI 助手，也可能出錯。請勿傳送密碼、電子郵件地址或電話號碼給它。",
+        "tipOk": "知道了",
+        "greeting": "您好！我是芬尼克。有關實例、模組、和朋友一起玩或遊戲當掉的問題，都可以問我，我會從我們的說明文件中找答案。",
+        "write": "問問芬尼克",
+        "send": "傳送",
+        "typing": "芬尼克正在輸入…",
+        "you": "您，{time}",
+        "fenekAt": "芬尼克，{time}",
+        "help": "說明：{title}",
+        "actions": {
+          "open_mods": "開啟模組",
+          "open_installations": "開啟實例",
+          "open_friends": "開啟好友",
+          "open_settings": "開啟設定",
+          "open_accounts": "開啟帳號",
+          "ask_team": "詢問團隊"
+        },
+        "kinds": {
+          "fallback": "我沒能回答這個問題，請試著換個方式問。",
+          "safety": "這件事最好和您信任的大人聊聊。如果您感到難受或害怕，請告訴父母或其他認識的大人。",
+          "off": "芬尼克正在休息，請稍後再來。"
+        },
+        "problems": {
+          "signed_out": "請先登入啟動器帳號，才能向芬尼克提問。",
+          "network": "無法連線至伺服器，請檢查網路連線。",
+          "away": "芬尼克目前不在，請稍後再來。",
+          "waiting": "芬尼克還在回答您的上一個問題。",
+          "limit": "今天的提問次數已用完，請明天再來。",
+          "busy": "現在有很多玩家向芬尼克提問，請一分鐘後再試。",
+          "slow": "芬尼克回答逾時，請再問一次。",
+          "muted": "您目前無法在聊天室發言。",
+          "banned": "您的帳號無法使用聊天室。",
+          "email_not_confirmed": "請先驗證電子郵件地址，才能向芬尼克提問。",
+          "invalid": "這個問題無法傳送，請寫短一點。",
+          "server": "發生問題，請再試一次。"
+        },
+        "secret": "這看起來像是代碼或密碼。芬尼克不需要這些資訊，因此並未傳送訊息。",
+        "menu": "芬尼克聊天選項",
+        "report": "檢舉上一則回答",
+        "reportHint": "團隊會檢查回答和您的問題",
+        "reported": "謝謝！團隊會檢查這則回答。",
+        "clear": "清除對話",
+        "clearAsk": "要清除與芬尼克的對話嗎？對話只儲存在這部裝置上。",
+        "clearYes": "清除",
+        "cancel": "取消",
+        "crashAsk": "問問芬尼克",
+        "crashQuestion": "我的遊戲停止運作了：{cause}。",
+        "crashGame": "Minecraft {version}。",
+        "crashMods": "可能有問題的模組：{mods}。",
+        "crashWhat": "我該怎麼辦？",
+        "suggest": "建議加入說明文件",
+        "suggestHint": "只會將這個問題傳給團隊，不會附上您的姓名或其他對話內容。團隊會根據這類問題，在說明文件中補上解答。",
+        "suggested": "謝謝！團隊會看看說明文件可以補充哪些內容。",
+        "suggestedMark": "已傳送給團隊"
       }
     },
     "voice": {
@@ -9213,20 +9273,19 @@
       "dismiss": "不再顯示"
     },
     "rosetta": {
-      "title": "安裝 Rosetta 2 以啟動此版本",
-      "lead": "舊版 Minecraft 在 Mac 上使用 Intel 專用的程式庫。請安裝 Apple 的 Rosetta 2，讓這些版本能在搭載 Apple 晶片的 Mac 上執行。只需安裝一次即可。",
-      "leadVersion": "Minecraft {version} 在 Mac 上使用 Intel 專用的程式庫。請安裝 Apple 的 Rosetta 2，讓此版本能在搭載 Apple 晶片的 Mac 上執行。只需安裝一次即可。",
-      "stepOpen": "請在您的 Mac 上開啟「終端機」。",
-      "stepRun": "貼上並執行以下指令，再依照 Apple 的提示確認安裝：",
-      "stepRetry": "回到這裡並按下「重試」。Rosetta 2 只需安裝一次。",
-      "commandLabel": "安裝 Rosetta 2 的終端機指令",
-      "copy": "拷貝",
-      "copied": "已拷貝",
-      "copyFailed": "無法拷貝指令，請手動選取並拷貝。",
-      "openTerminal": "開啟終端機",
+      "title": "此版本需要 Rosetta 2",
+      "lead": "舊版 Minecraft 是為搭載 Intel 處理器的 Mac 設計的。安裝 Apple 的 Rosetta 2，就能在這部 Mac 上執行。只需安裝一次即可。",
+      "leadVersion": "Minecraft {version} 是為搭載 Intel 處理器的 Mac 設計的。安裝 Apple 的 Rosetta 2，就能在這部 Mac 上執行。只需安裝一次即可。",
       "tryAgain": "重試",
-      "close": "關閉",
-      "howToInstall": "如何安裝 Rosetta 2"
+      "howToInstall": "安裝 Rosetta 2",
+      "password": "Mac 會要求輸入登入密碼。如果您不知道密碼，請找大人幫忙輸入。",
+      "install": "安裝",
+      "notNow": "暫時不要",
+      "installing": "正在安裝 Rosetta 2…完成後會自動繼續安裝 {name}。",
+      "installingAlone": "正在安裝 Rosetta 2…",
+      "cancelled": "密碼視窗已關閉，因此未安裝 Rosetta 2。",
+      "failed": "無法安裝 Rosetta 2。請檢查網路連線後重試。",
+      "help": "Rosetta 2 是 Apple 提供的免費工具，可讓為 Intel Mac 設計的 App 在搭載 Apple 晶片的 Mac 上執行。按下「安裝」即表示您接受 Apple 的授權條款。您也可以自行安裝：開啟「終端機」並執行 {command}。"
     }
   },
   "errors": {
@@ -10254,8 +10313,6 @@
     "This file isn’t a Minecraft mod (.jar).": "這個檔案不是 Minecraft 模組（.jar）。",
     "Drag in just one folder, zip or .mrpack.": "一次只能拖入一個資料夾、zip 或 .mrpack 檔案。",
     "Too many files selected.": "選取的檔案太多。",
-    "Opening Terminal": "正在開啟「終端機」",
-    "Opening Terminal is only available on macOS.": "只有 macOS 能開啟「終端機」。",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "在搭載 Apple 晶片的 Mac 上執行這個 Minecraft 版本需要 Rosetta 2。請開啟「終端機」，執行 softwareupdate --install-rosetta 後再試一次。",
     "Choose a name for the installation.": "請輸入實例名稱。",
     "Choose an installation to update.": "請選擇要更新的實例。",
@@ -10270,6 +10327,11 @@
     "This content cannot be added.": "無法加入此內容。",
     "This installation no longer exists.": "此實例已不存在。",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "等待下載的項目太多了。請等部分項目下載完成。",
-    "Wait until the builds in Downloads are imported.": "請等「下載」中的模組包匯入完成。"
+    "Wait until the builds in Downloads are imported.": "請等「下載」中的模組包匯入完成。",
+    "Installing Rosetta 2": "安裝 Rosetta 2",
+    "Rosetta 2 could not be installed.": "無法安裝 Rosetta 2。",
+    "The Rosetta 2 install stopped.": "Rosetta 2 安裝已中斷。",
+    "The Rosetta 2 install was cancelled.": "Rosetta 2 安裝已取消。",
+    "The game for this installation is running. Close it, then try again.": "此實例的遊戲正在執行。請先關閉遊戲，再試一次。"
   }
 }

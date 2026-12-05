@@ -13,13 +13,20 @@ unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS || true
 mkdir -p "$t/c" "$t/a" "$t/root/addons" "$t/root/assets"
 # JNA's stand-in sits in the core jar, where the game finds it.
 javac --release 8 -nowarn -d "$t/c" "$here/labymod/core/AssetLoader.java" "$here/labymod/jna/NativeLibrary.java"
-javac --release 8 -nowarn -cp "$t/c" -d "$t/a" "$here/labymod/addon/Addon.java" "$here/labymod/media/Player.java"
+# The hidden class maker needs Java 17's API; the old class becomes a Java 1.4 class file
+# (major 48), which has no class constants.
+javac --release 17 -nowarn -d "$t/a" "$here/labymod/hidden/Maker.java"
+javac --release 17 -nowarn -d "$t/p" "$here/labymod/hidden/Payload.java"
+javac --release 8 -nowarn -d "$t/a" "$here/labymod/old/Old.java"
+printf '\000\060' | dd of="$t/a/old/Old.class" bs=1 seek=6 count=2 conv=notrunc 2>/dev/null
+javac --release 8 -nowarn -cp "$t/c:$t/a" -d "$t/a" "$here/labymod/addon/Addon.java" "$here/labymod/media/Player.java"
 jar --create --file "$t/core.jar" -C "$t/c" .
 jar --create --file "$t/root/addons/pinned.jar" -C "$t/a" .
 cp "$t/root/addons/pinned.jar" "$t/root/addons/other.jar"
 printf 'x' >> "$t/root/addons/other.jar"
 # Any small file stands in for a native library: the guard refuses before it loads.
 printf 'not a library' > "$t/root/lib.so"
+printf 'not a library' > "$t/root/old.so"
 mkdir -p "$t/root/vlc"
 sum() { sha256sum "$1" | cut -d' ' -f1; }
 list() {
@@ -29,7 +36,8 @@ list() {
   printf 'allow\t%s\n' "$(sum "$t/root/addons/pinned.jar")"
 }
 run() {
-  java "-javaagent:$agent=labymod=$1" "-Dtest.native=$t/root/lib.so" "-Dtest.folder=$t/root/vlc" ${jopt:-} \
+  java "-javaagent:$agent=labymod=$1" "-Dtest.native=$t/root/lib.so" "-Dtest.oldnative=$t/root/old.so" \
+    "-Dtest.folder=$t/root/vlc" "-Dtest.hidden=$t/p/hidden/Payload.class" ${jopt:-} \
     -cp "$t/core.jar" net.labymod.core.main.AssetLoader "$t/root/addons/$2" > "$t/out" 2>&1 \
     && echo 0 >> "$t/out" || echo "$?" >> "$t/out"
 }
@@ -50,6 +58,11 @@ has '[launcher-labymod] refused: native vlc'
 has 'search path refused'
 hasnt 'search path added'
 has 'library opened'
+has '[launcher-labymod] refused: native old.so'
+has 'old native not loaded'
+has '[launcher-labymod] refused: hidden class'
+has 'hidden class refused'
+hasnt 'hidden program started'
 has 0
 
 # A plain name JNA would find as an unpinned file in jna.library.path is refused.
@@ -66,6 +79,29 @@ has '[launcher-labymod] refused: native libvlc.so.5'
 has 'library refused'
 hasnt 'library opened'
 rm "$t/root/vlc/libvlc.so.5"
+# A name in another case finds the same file where case does not count, so it counts here.
+printf 'not a library' > "$t/root/vlc/libvlc.so"
+jopt="-Djna.library.path=$t/root/vlc -Dtest.jna=VLC" run "$t/list" pinned.jar
+has '[launcher-labymod] refused: native libvlc.so'
+hasnt 'library opened'
+# JNA's platform path and the working folder are searched too, when the game can write there.
+jopt="-Djna.platform.library.path=$t/root/vlc" run "$t/list" pinned.jar
+has '[launcher-labymod] refused: native libvlc.so'
+hasnt 'library opened'
+(cd "$t/root/vlc" && run "$t/list" pinned.jar)
+has '[launcher-labymod] refused: native libvlc.so'
+hasnt 'library opened'
+rm "$t/root/vlc/libvlc.so"
+# A system library of that name in a folder the game cannot write to is the system's
+# (root writes everywhere, so this holds for other users only).
+if [ "$(id -u)" != 0 ]; then
+  mkdir -p "$t/system"
+  printf 'not a library' > "$t/system/libvlc.so"
+  chmod a-w "$t/system"
+  jopt="-Djna.platform.library.path=$t/system" run "$t/list" pinned.jar
+  has 'library opened'
+  chmod u+w "$t/system"
+fi
 
 run "$t/list" other.jar
 has '[launcher-labymod] refused: other.jar'

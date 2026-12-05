@@ -247,7 +247,6 @@
         "open": "Aç",
         "recheck": "Yenidən yoxla",
         "recheckAt": "{time} vaxtından sonra yoxla",
-        "linkChannel": "Kanalı bağla",
         "views": "{count, plural, one {# baxış} other {# baxış}}",
         "earned": "qazanılıb: {amount}",
         "window": "Sayım müddəti",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Kanallarım",
-        "none": "Hələ kanal yoxdur. Video paylaşdığınız kanalları əlaqələndirin. Yalnız bu kanallardakı videolar sayılır.",
         "noneQuiet": "Hələ kanal yoxdur. Əlavə etdiyiniz ilk videonun adında və ya təsvirində linkinizi tapanda kanalınız avtomatik olaraq burada görünəcək.",
-        "quiet": "Videoda linkinizi tapanda yeni kanal avtomatik əlavə olunur. Ümumilikdə ən çox 10 kanal əlavə etmək olar.",
-        "link": "{platform} bağla",
-        "soon": "{platform}: əlaqələndirmə hələ mümkün deyil",
-        "opened": "Açılan brauzerdə {platform} hesabınıza daxil olun, sonra bura qayıdıb yeniləyin.",
-        "refresh": "Yenilə",
-        "notReady": "{platform} kanallarını əlaqələndirmək hələ mümkün deyil."
+        "quiet": "Videoda linkinizi tapanda yeni kanal avtomatik əlavə olunur. Ümumilikdə ən çox 10 kanal əlavə etmək olar."
       },
       "next": {
-        "linkChannel": "Növbəti addım: videolarınızı paylaşdığınız kanalı əlaqələndirin.",
         "addVideo": "Növbəti addım: təsvirində öz keçidiniz olan video paylaşın və onu aşağıya əlavə edin.",
         "fix": "{count, plural, one {# videoda düzəliş lazımdır} other {# videoda düzəliş lazımdır}}. “Videolarım” bölməsinə baxın."
       },
       "kinds": {
         "vkpost": "VK paylaşımları",
         "twitchclip": "Twitch klipləri"
+      },
+      "updateFirst": {
+        "title": "Qazanmaq üçün Launcher-i yeniləyin",
+        "lead": "Bu versiya çıxandan sonra “Qazanmaq” bölməsi dəyişib. Buradakı qiymət və qaydalar köhnəlmiş ola bilər. Balansınız və videolarınız yerindədir.",
+        "versions": "Sizdə {mine} var. Qazanmaq üçün {needed} və ya daha yeni versiya lazımdır.",
+        "update": "Yenilə",
+        "later": "Sonra"
       }
     },
     "palette": {
@@ -718,7 +717,8 @@
       "errorTitle": "Launcher-in nüvəsinə qoşulmaq olmadı",
       "retry": "Yenidən cəhd et",
       "unavailableTitle": "Launcher məlumatları əlçatan deyil",
-      "noResponse": "Launcher-in nüvəsi cavab vermədi."
+      "noResponse": "Launcher-in nüvəsi cavab vermədi.",
+      "refused": "Launcher-dəki xəta səbəbindən alınmadı. Launcher-i yenidən başladıb bir də cəhd edin və ya yeniləyin."
     },
     "accountView": {
       "signInAgain": "Yenidən daxil ol",
@@ -2581,7 +2581,6 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Avtomatik seçim 1.17+ üçün MobileGlues, 1.16 və daha köhnə mod paketləri üçün GL4ES seçir. Yalnız oyunda və ya modda görüntü xətaları varsa dəyişin.",
-      "phoneRendererWarnGl4es": "GL4ES yalnız OpenGL 2.1-i dəstəkləyir — Minecraft 1.17+ üçün adətən MobileGlues (və ya Avtomatik rejim) lazımdır.",
       "phoneRendererWarnMobileglues": "MobileGlues OpenGL 2.1-in sabit funksiyalarını dəstəkləmir — Minecraft 1.16 və daha köhnə versiyalarda ekran boş qala bilər; GL4ES-dən (və ya Avtomatik rejimdən) istifadə et."
     },
     "crash": {
@@ -2847,23 +2846,24 @@
         }
       },
       "helper": {
-        "title": "Köməkçi",
-        "offer": "Nə baş verdiyi aydın deyil? Süni intellekt köməkçisi xəta sətirlərini oxuyub nə etməli olduğunuzu deyəcək.",
-        "ask": "Köməkçidən soruş",
+        "title": "Fenek",
+        "offer": "Nə baş verdiyi aydın deyil? Fenek xəta sətirlərini oxuyub nə etməli olduğunuzu deyəcək.",
+        "ask": "Fenekdən soruşun",
         "privacy": "Yalnız jurnaldakı xəta sətirləri və mod siyahınız göndəriləcək. Nikiniz və fayl yolları göndərilməyəcək.",
-        "reading": "Köməkçi xətanı oxuyur…",
+        "reading": "Fenek xətanı oxuyur…",
         "wait": "Adətən 20 saniyədən az çəkir.",
-        "answer": "Köməkçinin cavabı",
-        "ai": "Bu cavabı süni intellekt xəta sətirlərinə əsasən yazıb və cavab səhv ola bilər.",
+        "answer": "Fenek",
+        "ai": "Fenek süni intellektdir və səhv edə bilər.",
         "helped": "Kömək etdi?",
         "yes": "Bəli",
         "no": "Xeyr",
         "thanks": "Sağ olun, nəzərə alacağıq.",
-        "report": "Köməkçi bu çökmənin səbəbini tapa bilmədi. Hesabat göndərin, özümüz araşdıraq.",
-        "limit": "Bu gün üçün köməkçiyə sual limitiniz bitib. Daha 2 sual vermək üçün Launcher hesabınıza daxil olun.",
-        "limitSigned": "Bu gün üçün köməkçiyə sual limitiniz bitib. Hesabat göndərin, özümüz araşdıraq.",
+        "report": "Fenek bu çökmənin səbəbini tapa bilmədi. Hesabat göndərin, özümüz araşdıraq.",
+        "limit": "Bu gün üçün çökmələrlə bağlı sual limitiniz bitib. Daha 2 sual vermək üçün Launcher hesabınıza daxil olun.",
+        "limitSigned": "Bu gün üçün çökmələrlə bağlı sual limitiniz bitib. Hesabat göndərin, özümüz araşdıraq.",
         "signIn": "Daxil ol",
-        "busy": "Hazırda köməkçiyə çox sorğu gəlir. Sonra yenidən cəhd edin və ya hesabat göndərin."
+        "busy": "Hazırda Fenekə çox sorğu gəlir. Sonra yenidən cəhd edin və ya hesabat göndərin.",
+        "more": "Çatda daha çox soruşun"
       },
       "search": {
         "title": "Səbəbkarı tap",
@@ -7501,6 +7501,66 @@
         "shareServer": "Oynadığım serveri dostlarıma göstər",
         "shareServerHint": "Dostlarınız oynadığınız açıq serverə bir kliklə qoşula bilər.",
         "joinServer": "{server} serverinə qoşul"
+      },
+      "addOrGroup": "Dost əlavə et və ya qrup yarat",
+      "fenek": {
+        "name": "Fenek",
+        "role": "Launcher-in süni intellekt köməkçisi",
+        "preview": "Modlar, oyunun çökməsi və dostlarla oynamaqla bağlı kömək edə bilərəm",
+        "tip": "Fenek süni intellekt köməkçisidir və səhv edə bilər. Ona şifrələrinizi, e-poçt ünvanınızı və telefon nömrənizi göndərməyin.",
+        "tipOk": "Aydındır",
+        "greeting": "Salam! Mən Fenekəm. Oyun nüsxələri, modlar, dostlarla oynamaq və ya oyunun çökməsi barədə soruşun, kömək səhifələrimizdən cavab tapım.",
+        "write": "Fenekdən soruşun",
+        "send": "Göndər",
+        "typing": "Fenek yazır…",
+        "you": "Siz, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Kömək: {title}",
+        "actions": {
+          "open_mods": "Modları aç",
+          "open_installations": "Oyun nüsxələrini aç",
+          "open_friends": "Dostları aç",
+          "open_settings": "Ayarları aç",
+          "open_accounts": "Hesabları aç",
+          "ask_team": "Komandadan soruş"
+        },
+        "kinds": {
+          "fallback": "Bu suala cavab tapa bilmədim. Sualı başqa cür verməyə çalışın.",
+          "safety": "Bu barədə etibar etdiyiniz bir böyüklə danışmaq daha yaxşı olar. Özünüzü pis hiss edirsinizsə və ya qorxursunuzsa, valideynlərinizə və ya tanıdığınız başqa bir böyüyə deyin.",
+          "off": "Fenek indi dincəlir. Bir az sonra yenidən gəlin."
+        },
+        "problems": {
+          "signed_out": "Fenekdən soruşmaq üçün Launcher hesabınıza daxil olun.",
+          "network": "Serverlə əlaqə yoxdur. İnternet bağlantınızı yoxlayın.",
+          "away": "Fenek hazırda burada deyil. Bir az sonra yenidən gəlin.",
+          "waiting": "Fenek hələ əvvəlki sualınıza cavab verir.",
+          "limit": "Bu günlük sual limitiniz bitdi. Sabah yenidən gəlin.",
+          "busy": "Hazırda çox oyunçu Fenekə sual verir. Bir dəqiqə sonra yenidən cəhd edin.",
+          "slow": "Fenek vaxtında cavab verə bilmədi. Yenidən soruşun.",
+          "muted": "Hazırda çatlarda yaza bilməzsiniz.",
+          "banned": "Hesabınız üçün çatlara giriş bağlanıb.",
+          "email_not_confirmed": "Fenekdən soruşmaq üçün e-poçt ünvanınızı təsdiqləyin.",
+          "invalid": "Bu sualı göndərmək olmur. Daha qısa yazın.",
+          "server": "Xəta baş verdi. Yenidən cəhd edin."
+        },
+        "secret": "Bu, koda və ya şifrəyə oxşayır. Fenekə bunlar lazım deyil, ona görə mesaj göndərilmədi.",
+        "menu": "Fenek çatı ilə əməliyyatlar",
+        "report": "Son cavabdan şikayət et",
+        "reportHint": "Komanda cavabı və sualınızı yoxlayacaq",
+        "reported": "Təşəkkürlər! Komanda bu cavabı yoxlayacaq.",
+        "clear": "Yazışmanı təmizlə",
+        "clearAsk": "Feneklə yazışma təmizlənsin? Yazışma yalnız bu cihazda saxlanılır.",
+        "clearYes": "Təmizlə",
+        "cancel": "Ləğv et",
+        "crashAsk": "Fenekdən soruş",
+        "crashQuestion": "Oyun dayandı: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Görünür, problem bu modlardadır: {mods}.",
+        "crashWhat": "Nə edim?",
+        "suggest": "Kömək səhifələri üçün təklif edin",
+        "suggestHint": "Komandaya yalnız bu sual göndəriləcək. Adınız və yazışmanın qalan hissəsi göndərilməyəcək. Komanda belə sualların cavablarını kömək səhifələrinə əlavə edir.",
+        "suggested": "Təşəkkürlər! Komanda kömək səhifələrinə nə əlavə edə biləcəyinə baxacaq.",
+        "suggestedMark": "Komandaya göndərildi"
       }
     },
     "voice": {
@@ -9213,20 +9273,19 @@
       "dismiss": "Bir daha göstərmə"
     },
     "rosetta": {
-      "title": "Oynamaq üçün Rosetta 2 quraşdırın",
-      "lead": "Minecraft-ın köhnə versiyaları Mac-da Intel üçün kitabxanalardan istifadə edir. Onların Apple Silicon prosessorlarında işləməsi üçün Apple-ın Rosetta 2 proqramını bir dəfə quraşdırın.",
-      "leadVersion": "Minecraft {version} Mac-da Intel üçün kitabxanalardan istifadə edir. Bu versiyanın Apple Silicon prosessorlarında işləməsi üçün Apple-ın Rosetta 2 proqramını bir dəfə quraşdırın.",
-      "stepOpen": "Mac-da Terminalı açın.",
-      "stepRun": "Bu əmri yapışdırıb icra edin, sonra quraşdırmanı təsdiqləyin:",
-      "stepRetry": "Buraya qayıdıb «Yenidən cəhd et» düyməsinə basın. Rosetta 2-ni yalnız bir dəfə quraşdırmaq lazımdır.",
-      "commandLabel": "Rosetta 2-ni quraşdırmaq üçün Terminal əmri",
-      "copy": "Kopyala",
-      "copied": "Kopyalandı",
-      "copyFailed": "Əmri kopyalamaq alınmadı — onu seçib özünüz kopyalayın.",
-      "openTerminal": "Terminalı aç",
+      "title": "Bu versiyaya Rosetta 2 lazımdır",
+      "lead": "Minecraft-ın köhnə versiyaları Intel prosessorlu Mac-lar üçün hazırlanıb. Apple-ın Rosetta 2 proqramı onları bu Mac-da işlətməyə imkan verir. Onu yalnız bir dəfə quraşdırmaq lazımdır.",
+      "leadVersion": "Minecraft {version} Intel prosessorlu Mac-lar üçün hazırlanıb. Apple-ın Rosetta 2 proqramı onu bu Mac-da işlətməyə imkan verir. Rosetta 2-ni yalnız bir dəfə quraşdırmaq lazımdır.",
       "tryAgain": "Yenidən cəhd et",
-      "close": "Bağla",
-      "howToInstall": "Rosetta 2 necə quraşdırılır"
+      "howToInstall": "Rosetta 2-ni quraşdır",
+      "password": "Mac parolunuzu istəyəcək. Parolu bilmirsinizsə, böyüklərdən birindən onu daxil etməsini xahiş edin.",
+      "install": "Quraşdır",
+      "notNow": "İndi yox",
+      "installing": "Rosetta 2 quraşdırılır… Sonra {name} quraşdırılması avtomatik davam edəcək.",
+      "installingAlone": "Rosetta 2 quraşdırılır…",
+      "cancelled": "Parol pəncərəsi bağlandığı üçün Rosetta 2 quraşdırılmadı.",
+      "failed": "Rosetta 2-ni quraşdırmaq mümkün olmadı. İnternet bağlantısını yoxlayın və yenidən cəhd edin.",
+      "help": "Rosetta 2 Apple-ın pulsuz proqramıdır. O, Intel prosessorlu Mac-lar üçün hazırlanmış tətbiqləri Apple çipli Mac-larda işlətməyə imkan verir. «Quraşdır» düyməsinə basmaqla Apple-ın bu proqram üçün lisenziya şərtlərini qəbul edirsiniz. Rosetta 2-ni özünüz də quraşdıra bilərsiniz: Terminalı açın və {command} əmrini icra edin."
     }
   },
   "errors": {
@@ -10254,8 +10313,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Bu fayl Minecraft modu (.jar) deyil.",
     "Drag in just one folder, zip or .mrpack.": "Yalnız bir qovluq, zip və ya .mrpack faylı sürükləyib buraxın.",
     "Too many files selected.": "Həddən çox fayl seçilib.",
-    "Opening Terminal": "Terminalın açılması",
-    "Opening Terminal is only available on macOS.": "Terminalı yalnız macOS-da açmaq olar.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Minecraft-ın bu versiyası Apple Silicon-da Rosetta 2 tələb edir. Terminalı açın, softwareupdate --install-rosetta əmrini yerinə yetirin və yenidən cəhd edin.",
     "Choose a name for the installation.": "Oyun nüsxəsi üçün ad daxil edin.",
     "Choose an installation to update.": "Yeniləmək üçün oyun nüsxəsi seçin.",
@@ -10270,6 +10327,11 @@
     "This content cannot be added.": "Bu məzmunu əlavə etmək mümkün deyil.",
     "This installation no longer exists.": "Bu oyun nüsxəsi artıq mövcud deyil.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Yükləmələrdə həddən çox iş gözləyir. Bir qisminin bitməsini gözləyin.",
-    "Wait until the builds in Downloads are imported.": "«Yükləmələr»dəki mod paketlərinin köçürülməsini gözləyin."
+    "Wait until the builds in Downloads are imported.": "«Yükləmələr»dəki mod paketlərinin köçürülməsini gözləyin.",
+    "Installing Rosetta 2": "Rosetta 2 quraşdırılır",
+    "Rosetta 2 could not be installed.": "Rosetta 2 quraşdırıla bilmədi.",
+    "The Rosetta 2 install stopped.": "Rosetta 2 quraşdırılması dayandı.",
+    "The Rosetta 2 install was cancelled.": "Rosetta 2 quraşdırılması ləğv edildi.",
+    "The game for this installation is running. Close it, then try again.": "Bu oyun nüsxəsi hazırda işləyir. Oyunu bağlayıb yenidən cəhd edin."
   }
 }

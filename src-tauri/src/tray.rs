@@ -270,12 +270,29 @@ pub fn start<R: Runtime>(app: &AppHandle<R>) {
             // What the phone shows now (notification line and microphone type); unknown
             // until it first answers.
             let mut shown: Option<(Option<String>, bool)> = None;
+            // Since when the launcher has neither a screen nor anything that keeps it.
+            let mut alone: Option<std::time::Instant> = None;
             let nudge = stay_nudge();
             loop {
                 let language = handle.state::<AppState>().settings().language;
                 let in_call = voice_in_call(&handle);
                 let line =
                     keeping(&handle, in_call).map(|keep| keep_line(language.as_str(), &keep));
+                // The screen went while the game played and the game has ended: the
+                // service cannot be told to end without a screen, so the launcher ends
+                // as it does when its screen closes with nothing running, and the
+                // service's notification goes with its process.
+                if crate::stay::screen_here() || line.is_some() {
+                    alone = None;
+                } else if left_alone(alone.get_or_insert_with(std::time::Instant::now).elapsed()) {
+                    handle
+                        .state::<AppState>()
+                        .console()
+                        .info("Launcher: no screen and nothing left to keep it, closing");
+                    handle.state::<LifecycleController>().set_quit_intent();
+                    handle.exit(0);
+                    return;
+                }
                 let next = (line.clone(), line.is_some() && in_call);
                 if shown.as_ref() != Some(&next) {
                     let (told, channel, mic) = (line, channel_name(language.as_str()), next.1);
@@ -298,6 +315,17 @@ pub fn start<R: Runtime>(app: &AppHandle<R>) {
     }
     #[cfg(not(target_os = "android"))]
     let _ = app;
+}
+
+/// How long a phone's launcher waits without a screen and with nothing to keep it before
+/// it ends: Android brings the launcher's screen back by itself right after the game's.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+const ALONE_WAIT: Duration = Duration::from_secs(15);
+
+/// Whether a phone's launcher, `alone` this long, ends.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+fn left_alone(alone: Duration) -> bool {
+    alone >= ALONE_WAIT
 }
 
 /// What keeps the launcher on a phone while it is out of sight.
@@ -650,6 +678,9 @@ fn tell_closed<R: Runtime>(app: &AppHandle<R>, name: &str, room: &str) {
 /// A notification about the world of `room`; a click opens its room.
 pub(crate) fn tell_world<R: Runtime>(app: &AppHandle<R>, room: &str, body: String) {
     use tauri_plugin_notification::NotificationExt as _;
+    if !crate::lifecycle::can_notify() {
+        return;
+    }
     let mut note = app.notification().builder().title(NAME).body(body);
     let target = Target::World(room.to_owned());
     if Target::from_extra(&target.extra()).is_some() {
@@ -817,6 +848,13 @@ fn configured_folders(dir: &Path) -> Vec<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_phone_alone_waits_for_its_screen_before_it_ends() {
+        assert!(!left_alone(Duration::ZERO));
+        assert!(!left_alone(ALONE_WAIT - Duration::from_millis(1)));
+        assert!(left_alone(ALONE_WAIT));
+    }
 
     #[test]
     fn a_phone_is_kept_for_the_most_telling_reason() {

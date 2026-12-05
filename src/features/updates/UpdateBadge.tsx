@@ -4,6 +4,7 @@ import type { UpdateView } from '../../lib/contracts';
 import { onOpenUpdate } from '../../lib/ipc';
 import { onPhone } from '../../lib/phone';
 import { strings } from '../../lib/strings';
+import { inSheet } from './phase';
 import { PhoneUpdate } from './PhoneUpdate';
 import { UpdateDialog } from './UpdateDialog';
 import styles from './Updates.module.css';
@@ -14,20 +15,16 @@ const t = strings.updates;
  * starts at once and the sheet opens when it is ready instead. */
 const OFFER_SETTLES_MS = 3000;
 
-/** A phone's sheet: the update while it is offered, downloads or is ready. */
-function inSheet(update: UpdateView): boolean {
-  return (
-    onPhone() &&
-    (update.phase === 'available' || update.phase === 'downloading' || update.phase === 'ready')
-  );
-}
-
 /** In the header while an update is there or needs attention. On a phone its
- * sheet opens by itself once for each version and step in a run; on desktop, mandatory
- * updates also open the dialog automatically once per version when no game is running. */
+ * sheet opens by itself once for each version and step in a run, never while the game
+ * plays (Install is refused then), and again after each game: a phone keeps the launcher
+ * for days, and an offer closed once would otherwise never come back. On desktop,
+ * mandatory updates also open the dialog automatically once per version when no game is
+ * running. */
 export function UpdateBadge({ update, inGame = false }: { update: UpdateView; inGame?: boolean }) {
   const [open, setOpen] = useState(false);
   const shown = useRef(new Set<string>());
+  const wasInGame = useRef(inGame);
   const { mandatory, phase, version } = update;
 
   // Tray menu click ("Update X.Y.Z available") opens the dialog right away.
@@ -38,9 +35,12 @@ export function UpdateBadge({ update, inGame = false }: { update: UpdateView; in
   }, []);
 
   useEffect(() => {
+    const gameEnded = wasInGame.current && !inGame;
+    wasInGame.current = inGame;
     if (version === null) return;
     if (onPhone()) {
-      if (phase !== 'available' && phase !== 'ready') return;
+      if (gameEnded) shown.current.clear();
+      if (inGame || (phase !== 'available' && phase !== 'ready')) return;
       const key = `${version}:${phase}`;
       if (shown.current.has(key)) return;
       const show = () => {

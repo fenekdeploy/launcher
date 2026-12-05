@@ -2,6 +2,7 @@
 //! (`to.fenek.launcher.files.FilesPlugin`). No capability names the plugin, so only the core
 //! reaches it.
 
+use crate::stay::PhoneSide as _;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
@@ -68,7 +69,7 @@ fn own_copy(path: &str) -> Option<PathBuf> {
 /// The system's dialog for one file; the path of its copy in the cache.
 pub fn pick(title: &str, filter: Filter, limit: u64) -> Result<Option<PathBuf>, FileProblem> {
     let answer: Answer = files()?
-        .run_mobile_plugin(
+        .ask(
             "pick",
             serde_json::json!({
                 "title": title,
@@ -97,7 +98,7 @@ impl Document {
         let me = self;
         let answer: Result<Answer, _> = FILES.get().ok_or(FileProblem::Failed).and_then(|files| {
             files
-                .run_mobile_plugin(
+                .ask(
                     "fill",
                     serde_json::json!({ "document": me.0, "path": path.to_string_lossy() }),
                 )
@@ -115,10 +116,8 @@ impl Document {
         let me = self;
         let _ = std::fs::remove_file(path);
         if let Some(files) = FILES.get() {
-            let _ = files.run_mobile_plugin::<serde_json::Value>(
-                "forget",
-                serde_json::json!({ "document": me.0 }),
-            );
+            let _ =
+                files.ask::<serde_json::Value>("forget", serde_json::json!({ "document": me.0 }));
         }
     }
 }
@@ -133,7 +132,7 @@ pub fn save(
     let _ = filter;
     let file_name = clean_name(file_name);
     let answer: Answer = files()?
-        .run_mobile_plugin(
+        .ask(
             "save",
             serde_json::json!({
                 "title": title,
@@ -168,7 +167,7 @@ pub fn save(
 /// Where the core writes a file to share, in the cache's `share` folder, and its name.
 pub fn share_place(file_name: &str) -> Result<(PathBuf, String), FileProblem> {
     let answer: Answer = files()?
-        .run_mobile_plugin(
+        .ask(
             "place",
             serde_json::json!({ "name": clean_name(file_name) }),
         )
@@ -197,7 +196,7 @@ pub fn share(path: &Path) -> Result<(), FileProblem> {
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
     let answer: Answer = files()?
-        .run_mobile_plugin(
+        .ask(
             "share",
             serde_json::json!({ "path": path.to_string_lossy(), "type": media_type_of(&name) }),
         )
@@ -227,7 +226,7 @@ pub fn gallery(path: &Path, name: &str) -> Result<ToGallery, FileProblem> {
         problem: Option<String>,
     }
     let answer: GalleryAnswer = files()?
-        .run_mobile_plugin(
+        .ask(
             "gallery",
             serde_json::json!({ "path": path.to_string_lossy(), "name": clean_name(name) }),
         )
@@ -247,10 +246,7 @@ pub fn gallery(path: &Path, name: &str) -> Result<ToGallery, FileProblem> {
 /// The file another app opened in the launcher last, once: its copy in the cache's
 /// `opened` folder, or why it could not be copied.
 pub fn opened() -> Option<Result<PathBuf, FileProblem>> {
-    let answer: Answer = files()
-        .ok()?
-        .run_mobile_plugin("opened", serde_json::json!({}))
-        .ok()?;
+    let answer: Answer = files().ok()?.ask("opened", serde_json::json!({})).ok()?;
     if let Some(word) = answer.problem {
         return Some(Err(problem(&word)));
     }
@@ -291,7 +287,7 @@ pub fn open_folder(path: &Path) -> Result<FolderOpenStatus, FileProblem> {
         status: Option<String>,
     }
     let answer: OpenFolderAnswer = files()?
-        .run_mobile_plugin(
+        .ask(
             "openFolder",
             serde_json::json!({ "path": path.to_string_lossy() }),
         )

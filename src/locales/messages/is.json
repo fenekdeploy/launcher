@@ -247,7 +247,6 @@
         "open": "Opna",
         "recheck": "Athuga aftur",
         "recheckAt": "Athuga aftur eftir {time}",
-        "linkChannel": "Tengja rás",
         "views": "{count, plural, one {# áhorf} other {# áhorf}}",
         "earned": "unnið inn: {amount}",
         "window": "Talningartímabil",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Rásirnar mínar",
-        "none": "Engar rásir enn. Tengdu rásirnar þar sem þú birtir myndböndin þín. Aðeins myndbönd af þessum rásum telja.",
         "noneQuiet": "Engar rásir enn. Rásin þín birtist hér sjálfkrafa þegar við finnum tengilinn þinn í titli eða lýsingu fyrsta myndbandsins sem þú bætir við.",
-        "quiet": "Nýjar rásir bætast sjálfkrafa við þegar við finnum tengilinn þinn í myndbandi. Þú getur haft allt að 10 rásir.",
-        "link": "Tengja {platform}",
-        "soon": "{platform}: tenging ekki í boði enn",
-        "opened": "Skráðu þig inn á {platform} í vafranum sem var að opnast. Komdu svo aftur hingað og endurhladdu.",
-        "refresh": "Endurhlaða",
-        "notReady": "Ekki er enn hægt að tengja rásir á {platform}."
+        "quiet": "Nýjar rásir bætast sjálfkrafa við þegar við finnum tengilinn þinn í myndbandi. Þú getur haft allt að 10 rásir."
       },
       "next": {
-        "linkChannel": "Næsta skref: tengdu rásina þar sem þú birtir myndböndin þín.",
         "addVideo": "Næsta skref: birtu myndband með tenglinum þínum í lýsingunni og bættu því við hér fyrir neðan.",
         "fix": "{count, plural, one {# myndband þarfnast lagfæringar} other {# myndbönd þarfnast lagfæringar}}. Sjá „Myndböndin mín“."
       },
       "kinds": {
         "vkpost": "VK-færslur",
         "twitchclip": "Twitch-klippur"
+      },
+      "updateFirst": {
+        "title": "Uppfærðu ræsiforritið til að vinna þér inn",
+        "lead": "„Afla tekna“ hefur breyst frá því að þessi útgáfa kom út, svo verð og reglur hér gætu verið úrelt. Inneignin og myndskeiðin eru enn á sínum stað.",
+        "versions": "Uppsett útgáfa er {mine}. „Afla tekna“ krefst {needed} eða nýrri útgáfu.",
+        "update": "Uppfæra",
+        "later": "Seinna"
       }
     },
     "palette": {
@@ -718,7 +717,8 @@
       "errorTitle": "Ekki náðist samband við kjarna ræsiforritsins",
       "retry": "Reyna aftur",
       "unavailableTitle": "Gögn ræsiforritsins eru ekki tiltæk",
-      "noResponse": "Kjarni ræsiforritsins svaraði ekki."
+      "noResponse": "Kjarni ræsiforritsins svaraði ekki.",
+      "refused": "Þetta tókst ekki vegna villu í ræsiforritinu. Endurræstu það og reyndu aftur eða uppfærðu það."
     },
     "accountView": {
       "signInAgain": "Skrá inn aftur",
@@ -2581,7 +2581,6 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Sjálfvirkt velur MobileGlues fyrir 1.17+ og GL4ES fyrir 1.16 og eldri modpakka. Breyttu þessu aðeins ef myndvillur koma upp í leiknum eða í modi.",
-      "phoneRendererWarnGl4es": "GL4ES styður aðeins OpenGL 2.1 — Minecraft 1.17+ þarf yfirleitt MobileGlues (eða Sjálfvirkt).",
       "phoneRendererWarnMobileglues": "MobileGlues styður ekki föst teikniföll OpenGL 2.1 — skjárinn gæti verið auður í Minecraft 1.16 og eldri útgáfum. Notaðu GL4ES (eða Sjálfvirkt)."
     },
     "memory": {
@@ -2860,23 +2859,24 @@
         }
       },
       "helper": {
-        "title": "Hjálpari",
-        "offer": "Veistu ekki hvað fór úrskeiðis? Gervigreindaraðstoðin les villulínurnar og stingur upp á hvað þú getur gert.",
-        "ask": "Spyrja hjálparann",
+        "title": "Fenek",
+        "offer": "Veistu ekki hvað fór úrskeiðis? Fenek les villulínurnar og stingur upp á hvað þú getur gert.",
+        "ask": "Spyrja Fenek",
         "privacy": "Aðeins villulínurnar úr annálnum og listinn þinn yfir mod verða sendar. Notandanafnið þitt og skráarslóðir verða ekki send.",
-        "reading": "Hjálparinn les villuna…",
+        "reading": "Fenek les villuna…",
         "wait": "Yfirleitt innan 20 sekúndna.",
-        "answer": "Svar aðstoðarinnar",
-        "ai": "Gervigreind samdi þetta svar út frá villulínunum og það gæti verið rangt.",
+        "answer": "Fenek",
+        "ai": "Fenek er gervigreind og getur gert mistök.",
         "helped": "Hjálpaði þetta?",
         "yes": "Já",
         "no": "Nei",
         "thanks": "Takk fyrir að láta okkur vita.",
-        "report": "Aðstoðin réð ekki við þetta hrun. Sendu skýrslu og við skoðum það sjálf.",
-        "limit": "Þú ert búin(n) með allar spurningarnar til aðstoðarinnar í dag. Skráðu þig inn á aðgang í ræsiforritinu til að spyrja 2 í viðbót.",
-        "limitSigned": "Þú ert búin(n) með allar spurningarnar til aðstoðarinnar í dag. Sendu skýrslu og við skoðum það sjálf.",
+        "report": "Fenek réð ekki við þetta hrun. Sendu skýrslu og við skoðum það sjálf.",
+        "limit": "Þú hefur notað allar spurningarnar þínar um hrun í dag. Skráðu þig inn á aðgang í ræsiforritinu til að spyrja 2 í viðbót.",
+        "limitSigned": "Þú hefur notað allar spurningarnar þínar um hrun í dag. Sendu skýrslu og við skoðum það sjálf.",
         "signIn": "Innskráning",
-        "busy": "Það er of mikið álag á aðstoðinni núna. Reyndu aftur síðar eða sendu skýrslu."
+        "busy": "Það er of mikið álag á Fenek núna. Reyndu aftur síðar eða sendu skýrslu.",
+        "more": "Spyrja meira í spjalli"
       },
       "search": {
         "title": "Finna sökudólginn",
@@ -7514,6 +7514,66 @@
         "shareServer": "Sýna vinum á hvaða netþjóni ég spila",
         "shareServerHint": "Vinir geta tengst opna netþjóninum sem þú spilar á með einum smelli.",
         "joinServer": "Tengjast {server}"
+      },
+      "addOrGroup": "Bæta við vini eða stofna hóp",
+      "fenek": {
+        "name": "Fenek",
+        "role": "Gervigreindaraðstoð ræsiforritsins",
+        "preview": "Ég get hjálpað með mod, hrun og að spila með vinum",
+        "tip": "Fenek er gervigreindaraðstoðarmaður og honum getur skjátlast. Ekki senda honum lykilorð, netföng eða símanúmer.",
+        "tipOk": "Skilið",
+        "greeting": "Hæ! Ég er Fenek. Spurðu mig um uppsetningar, mod, að spila með vinum eða hrun og ég leita að svari í hjálparsíðunum okkar.",
+        "write": "Spyrja Fenek",
+        "send": "Senda",
+        "typing": "Fenek er að skrifa…",
+        "you": "Þú, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Hjálp: {title}",
+        "actions": {
+          "open_mods": "Opna mod",
+          "open_installations": "Opna uppsetningar",
+          "open_friends": "Opna vini",
+          "open_settings": "Opna stillingar",
+          "open_accounts": "Opna aðganga",
+          "ask_team": "Spyrja teymið"
+        },
+        "kinds": {
+          "fallback": "Ég gat ekki svarað þessu. Prófaðu að orða spurninguna öðruvísi.",
+          "safety": "Það er best að ræða þetta við fullorðinn sem þú treystir. Ef þér líður illa eða þú ert hrædd/ur skaltu segja foreldrum þínum eða öðrum fullorðnum sem þú þekkir frá því.",
+          "off": "Fenek er í pásu núna. Kíktu aftur aðeins seinna."
+        },
+        "problems": {
+          "signed_out": "Skráðu þig inn á aðganginn þinn í ræsiforritinu til að spyrja Fenek.",
+          "network": "Ekki næst samband við netþjóninn. Athugaðu nettenginguna þína.",
+          "away": "Fenek er ekki við núna. Kíktu aftur aðeins seinna.",
+          "waiting": "Fenek er enn að svara síðustu spurningunni þinni.",
+          "limit": "Þú getur ekki spurt fleiri spurninga í dag. Komdu aftur á morgun.",
+          "busy": "Margir spilarar eru að spyrja Fenek núna. Reyndu aftur eftir mínútu.",
+          "slow": "Fenek náði ekki að svara í tæka tíð. Spurðu aftur.",
+          "muted": "Þú mátt ekki skrifa í spjallinu eins og er.",
+          "banned": "Aðgangurinn þinn hefur ekki aðgang að spjalli.",
+          "email_not_confirmed": "Staðfestu netfangið þitt til að spyrja Fenek.",
+          "invalid": "Ekki er hægt að senda þessa spurningu. Styttu hana.",
+          "server": "Eitthvað fór úrskeiðis. Reyndu aftur."
+        },
+        "secret": "Þetta lítur út fyrir að vera kóði eða lykilorð. Fenek þarf ekki slíkt, svo skilaboðin voru ekki send.",
+        "menu": "Aðgerðir fyrir Fenek-spjall",
+        "report": "Tilkynna síðasta svar",
+        "reportHint": "Teymið fer yfir svarið og spurninguna þína",
+        "reported": "Takk! Teymið fer yfir þetta svar.",
+        "clear": "Hreinsa samtalið",
+        "clearAsk": "Hreinsa samtalið við Fenek? Það er aðeins geymt á þessu tæki.",
+        "clearYes": "Hreinsa",
+        "cancel": "Hætta við",
+        "crashAsk": "Spyrja Fenek",
+        "crashQuestion": "Leikurinn minn stöðvaðist: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Vandinn virðist tengjast þessum modum: {mods}.",
+        "crashWhat": "Hvað á ég að gera?",
+        "suggest": "Senda ábendingu í hjálpina",
+        "suggestHint": "Aðeins þessi spurning er send til teymisins, án nafns þíns eða annarra skilaboða í samtalinu. Teymið bætir svörum við svona spurningum á hjálparsíðurnar.",
+        "suggested": "Takk! Teymið skoðar hverju má bæta við á hjálparsíðurnar.",
+        "suggestedMark": "Sent til teymisins"
       }
     },
     "voice": {
@@ -9213,20 +9273,19 @@
       "dismiss": "Ekki sýna aftur"
     },
     "rosetta": {
-      "title": "Settu upp Rosetta 2 til að spila þessa útgáfu",
-      "lead": "Eldri útgáfur Minecraft á Mac nota forritasöfn fyrir Intel. Settu upp Rosetta 2 frá Apple einu sinni svo þær geti keyrt á Apple Silicon.",
-      "leadVersion": "Minecraft {version} á Mac notar forritasöfn fyrir Intel. Settu upp Rosetta 2 frá Apple einu sinni svo útgáfan geti keyrt á Apple Silicon.",
-      "stepOpen": "Opnaðu Terminal á Mac-tölvunni þinni.",
-      "stepRun": "Límdu þessa skipun inn og keyrðu hana. Staðfestu síðan uppsetninguna:",
-      "stepRetry": "Komdu aftur hingað og ýttu á „Reyna aftur“. Aðeins þarf að setja Rosetta 2 upp einu sinni.",
-      "commandLabel": "Skipun í Terminal til að setja upp Rosetta 2",
-      "copy": "Afrita",
-      "copied": "Afritað",
-      "copyFailed": "Ekki tókst að afrita skipunina — veldu hana og afritaðu handvirkt.",
-      "openTerminal": "Opna Terminal",
+      "title": "Þessi útgáfa þarf Rosetta 2",
+      "lead": "Eldri útgáfur Minecraft voru gerðar fyrir Mac-tölvur með Intel-örgjörvum. Rosetta 2 frá Apple gerir þeim kleift að keyra á þessari Mac-tölvu og þarf aðeins að setja upp einu sinni.",
+      "leadVersion": "Minecraft {version} var gert fyrir Mac-tölvur með Intel-örgjörvum. Rosetta 2 frá Apple gerir því kleift að keyra á þessari Mac-tölvu og þarf aðeins að setja upp einu sinni.",
       "tryAgain": "Reyna aftur",
-      "close": "Loka",
-      "howToInstall": "Uppsetning Rosetta 2"
+      "howToInstall": "Setja upp Rosetta 2",
+      "password": "Mac-tölvan biður um lykilorðið sitt. Ef þú veist það ekki skaltu biðja fullorðinn um að slá það inn.",
+      "install": "Setja upp",
+      "notNow": "Ekki núna",
+      "installing": "Set upp Rosetta 2… Uppsetning á {name} heldur sjálfkrafa áfram að því loknu.",
+      "installingAlone": "Set upp Rosetta 2…",
+      "cancelled": "Rosetta 2 var ekki sett upp því glugganum sem bað um lykilorð var lokað.",
+      "failed": "Ekki tókst að setja upp Rosetta 2. Athugið nettenginguna og reynið aftur.",
+      "help": "Rosetta 2 er ókeypis forrit frá Apple sem gerir forritum fyrir Intel Mac-tölvur kleift að keyra á Mac-tölvum með Apple-örgjörvum. Með því að ýta á „Setja upp“ samþykkir þú leyfisskilmála Apple fyrir Rosetta 2. Þú getur líka sett það upp sjálf(ur): opnaðu Terminal og keyrðu {command}."
     }
   },
   "errors": {
@@ -10254,8 +10313,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Þessi skrá er ekki Minecraft-mod (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Dragðu aðeins inn eina möppu, eina zip-skrá eða eina .mrpack-skrá.",
     "Too many files selected.": "Of margar skrár valdar.",
-    "Opening Terminal": "Opna Terminal",
-    "Opening Terminal is only available on macOS.": "Aðeins er hægt að opna Terminal á macOS.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Þessi útgáfa af Minecraft þarf Rosetta 2 á tölvum með Apple Silicon. Opnaðu Terminal og keyrðu: softwareupdate --install-rosetta. Reyndu svo aftur.",
     "Choose a name for the installation.": "Veldu heiti fyrir uppsetninguna.",
     "Choose an installation to update.": "Veldu uppsetningu til að uppfæra.",
@@ -10270,6 +10327,11 @@
     "This content cannot be added.": "Ekki er hægt að bæta þessu efni við.",
     "This installation no longer exists.": "Þessi uppsetning er ekki lengur til.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Of margt bíður í niðurhali. Bíddu þar til hluti þess klárast.",
-    "Wait until the builds in Downloads are imported.": "Bíddu þar til búið er að flytja inn modpakkana úr Niðurhali."
+    "Wait until the builds in Downloads are imported.": "Bíddu þar til búið er að flytja inn modpakkana úr Niðurhali.",
+    "Installing Rosetta 2": "Set upp Rosetta 2",
+    "Rosetta 2 could not be installed.": "Ekki tókst að setja upp Rosetta 2.",
+    "The Rosetta 2 install stopped.": "Uppsetning Rosetta 2 stöðvaðist.",
+    "The Rosetta 2 install was cancelled.": "Hætt var við uppsetningu Rosetta 2.",
+    "The game for this installation is running. Close it, then try again.": "Leikurinn í þessari uppsetningu er í gangi. Lokaðu honum og reyndu aftur."
   }
 }

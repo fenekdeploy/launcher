@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.os.SystemClock
+import android.provider.Settings
 import android.util.Log
 import android.view.InputDevice
 import android.view.KeyEvent
@@ -47,8 +48,17 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
   // The screen's refresh rate and steady frames, once the launch is read.
   private var pace: GamePace? = null
 
+  // Started through the debug APK's alias for Firebase Test Lab (TestLoop) on another
+  // phone: closed at once, nothing set up.
+  private var refused = false
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    if (!startedHere()) {
+      refused = true
+      finish()
+      return
+    }
     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     if (Build.VERSION.SDK_INT >= 28) {
       window.attributes.layoutInDisplayCutoutMode =
@@ -128,6 +138,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     // Its settings open from the controls' settings (stage 5).
     controls.gamepad = gamepad
     clipboard = GameClipboard(this)
+    Log.i(TAG, "screen: opened, game started $started, kept state ${savedInstanceState != null}")
     if (started) return
     // Brought back (from the recent apps) after its process ended: the game is gone,
     // nothing to show. A new game screen has no saved state.
@@ -140,7 +151,10 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     Thread({ launch() }, "game-prepare").start()
   }
 
+  // The surface's life in Android's log, numbers only: a game that never draws on a phone
+  // is read from these lines and the host's "host: window" ones.
   override fun surfaceCreated(holder: SurfaceHolder) {
+    Log.i(TAG, "surface: created, valid ${holder.surface.isValid}")
     GameHost.setSurface(holder.surface)
     pace?.surface(holder.surface)
   }
@@ -176,11 +190,13 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
   }
 
   override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
+    Log.i(TAG, "surface: changed $width $height, format $format, valid ${holder.surface.isValid}")
     GameHost.setSurface(holder.surface)
     pace?.surface(holder.surface)
   }
 
   override fun surfaceDestroyed(holder: SurfaceHolder) {
+    Log.i(TAG, "surface: destroyed")
     pace?.surface(null)
     GameHost.setSurface(null)
   }
@@ -200,12 +216,14 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
   // The game keeps running while the player is in the launcher or elsewhere, silent.
   override fun onStart() {
     super.onStart()
+    Log.i(TAG, "screen: shown")
     gamepad.start()
     clipboard.start()
     if (started) GameHost.sound(openal(), true)
   }
 
   override fun onStop() {
+    Log.i(TAG, "screen: hidden")
     gamepad.stop()
     clipboard.stop()
     if (started) GameHost.sound(openal(), false)
@@ -221,7 +239,23 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     capture.follow(hasFocus && GameHost.grabbed())
   }
 
+  // Firebase Test Lab's Game Loop cannot hold DUMP, so the debug APK lets any app start
+  // the screen through the alias .game.TestLoop (its debug AndroidManifest.xml). Through
+  // it the screen runs only on Test Lab's own phones, which say so in a system setting
+  // that apps cannot write; it still takes nothing from whoever started it.
+  private fun startedHere(): Boolean {
+    if (componentName.className != "$packageName.game.TestLoop") return true
+    val testLab = Settings.System.getString(contentResolver, "firebase.test.lab") == "true"
+    Log.i(TAG, "screen: started for Test Lab, ${if (testLab) "on" else "not on"} its phone")
+    return testLab
+  }
+
   override fun onDestroy() {
+    if (refused) {
+      super.onDestroy()
+      return
+    }
+    Log.i(TAG, "screen: closed, for good $isFinishing")
     pace?.stop()
     if (isFinishing) {
       GameKeep.keep(this, false)
@@ -597,8 +631,21 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
           var size = -1L
           var grew = SystemClock.uptimeMillis()
           var said = false
+          val swaps = IntArray(6)
+          var turns = 0
           while (!isFinishing && !isDestroyed) {
             val now = SystemClock.uptimeMillis()
+            val counted =
+              try {
+                GameHost.swaps(swaps)
+              } catch (e: UnsatisfiedLinkError) {
+                0
+              }
+            if (counted >= 6) {
+              // Twice a minute, numbers only: whether the game draws, and on what.
+              if (turns % 120 == 119) Log.i(TAG, "start screen: ${swapWords(swaps)}")
+            }
+            turns++
             val length = output?.length() ?: 0L
             if (length != size) {
               size = length
@@ -632,6 +679,10 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
       .apply { isDaemon = true }
       .start()
   }
+
+  private fun swapWords(swaps: IntArray) =
+    "swaps begun=${swaps[0]} shown=${swaps[1]} notShown=${swaps[2]} waitingMs=${swaps[3]} " +
+      "window=${swaps[4]} windows=${swaps[5]}"
 
   private fun leaveStart() {
     val shown = start ?: return
@@ -689,26 +740,39 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
           i += 2
         }
       }
+      // The whole run, where the half minute above says nothing: whether the game ever
+      // drew, had a window, or waits for the screen to take a frame.
+      val swaps = IntArray(6)
+      val counted =
+        try {
+          GameHost.swaps(swaps)
+        } catch (e: UnsatisfiedLinkError) {
+          0
+        }
       val sb = StringBuilder()
       sb.append("\n[launcher] start-screen-stop: renderer=").append(renderer)
       sb.append(" surfaceValid=").append(surfaceValid)
       sb.append(" surfaceSize=").append(surfaceSize)
       sb.append(" frames=").append(totalFrames)
-      sb.append('\n')
-      val stacks = Thread.getAllStackTraces()
-      for ((thread, frames) in stacks) {
-        val name = thread.name
-        if (name != "Render thread" && name != "main" && !name.startsWith("Client")) continue
-        sb.append("[launcher] thread \"").append(name).append("\" state=").append(thread.state).append('\n')
-        for (el in frames.take(24)) {
-          sb.append("    at ").append(el.className).append('.').append(el.methodName)
-          if (el.lineNumber > 0) sb.append(':').append(el.lineNumber)
-          sb.append('\n')
-        }
+      if (counted == 6) {
+        sb.append(" begun=").append(swaps[0])
+        sb.append(" shown=").append(swaps[1])
+        sb.append(" notShown=").append(swaps[2])
+        sb.append(" waitingMs=").append(swaps[3])
+        sb.append(" window=").append(swaps[4] == 1)
+        sb.append(" windows=").append(swaps[5])
       }
+      sb.append('\n')
       FileOutputStream(out, true).use { it.write(sb.toString().toByteArray(Charsets.UTF_8)) }
     } catch (e: Exception) {
       Log.w(TAG, "start diagnostics not written: ${e.javaClass.simpleName}")
+    }
+    // Where the game's own threads stand, after the line above: Android's runtime does not
+    // see them, so the game's host prints them onto the same output.
+    try {
+      if (!GameHost.stacks()) Log.w(TAG, "start diagnostics: no Java stacks came")
+    } catch (e: UnsatisfiedLinkError) {
+      Log.w(TAG, "start diagnostics: no game host")
     }
   }
 

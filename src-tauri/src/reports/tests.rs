@@ -680,3 +680,25 @@ fn a_mods_hash_never_follows_a_link_or_waits_on_a_pipe() {
         .expect("a pipe is never waited on");
     assert_eq!(hashed, None);
 }
+
+/// The launcher account's nick is a name of the player's too: the launcher's log can
+/// hold it, so what leaves the computer has it replaced like a game nick.
+#[test]
+fn the_launcher_accounts_nick_is_hidden_like_a_game_nick() {
+    let (_dir, state, _reports, _fake) = setup(200);
+    state
+        .update_accounts_file(Box::new(|file| {
+            file.launcher_account = Some(crate::storage::models::LauncherAccountRecord {
+                id: "a1".into(),
+                nick: "Fennec_Fan".into(),
+                email_verified: true,
+            });
+        }))
+        .unwrap();
+    let root = state.require_data_root().unwrap();
+    let cx = scrub_context(&state, &root, None);
+    assert!(cx.names.iter().any(|name| name == "Fennec_Fan"));
+    let (out, counts) = scrub::text("Friends: Fennec_Fan is online", &cx);
+    assert!(!out.contains("Fennec_Fan"), "{out}");
+    assert!(counts.names >= 1);
+}

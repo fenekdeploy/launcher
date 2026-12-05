@@ -2151,10 +2151,14 @@ impl LaunchService {
                     error.kind()
                 ));
             }
-            if phone_renderer == super::phone::PhoneRendererChoice::Gl4es && plan.runtime.major > 21
+            if phone_renderer == super::phone::PhoneRendererChoice::Gl4es
+                && phone_renderer.for_game(
+                    Some(plan.runtime.major),
+                    plan.loader.as_ref().map(|loader| loader.kind),
+                ) != phone_renderer
             {
                 console.warn(
-                    "GL4ES is not supported on Java 22+ (Minecraft 26.2+): using the automatic renderer",
+                    "GL4ES gives OpenGL 2.1 and this game needs a newer one: using the automatic renderer",
                 );
             }
             let base_renderer = super::phone::Renderer::resolve(

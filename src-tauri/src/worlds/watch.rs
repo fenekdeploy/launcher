@@ -161,7 +161,7 @@ async fn look<R: Runtime>(app: &AppHandle<R>, worlds: &Worlds, seen: &mut Seen) 
         let _ = state.edit_settings(|s| s.worlds_watch.retain(|id| kept.contains(id)));
     }
     let opened = seen.newly_open(&rooms, &kept);
-    if opened.is_empty() {
+    if opened.is_empty() || !crate::lifecycle::can_notify() {
         return LookOutcome::Ok;
     }
     use tauri_plugin_notification::NotificationExt as _;

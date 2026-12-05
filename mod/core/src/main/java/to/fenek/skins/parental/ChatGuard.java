@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -212,8 +213,10 @@ public final class ChatGuard {
     }
 
     static Result check(Lists l, String line, String language) {
-        // Read as it shows: a character that draws nothing, or a colour code, never splits a word.
-        Result seen = checkVisible(l, visible(line), language);
+        // Read as it shows: a character that draws nothing, or a colour code, never splits a word,
+        // and a letter or space drawn another way (wide, styled, a blank of another kind) is read
+        // as the plain one.
+        Result seen = checkVisible(l, plain(visible(line)), language);
         if (seen.kind != Kind.KEPT) {
             return seen;
         }
@@ -263,6 +266,11 @@ public final class ChatGuard {
             k = next;
         }
         return out == null ? line : out.toString();
+    }
+
+    /** Letters and spaces in their plain forms: NFKC, and the dot alphabet's blank as a space. */
+    static String plain(String line) {
+        return Normalizer.normalize(line, Normalizer.Form.NFKC).replace('\u2800', ' ');
     }
 
     private static Result checkVisible(Lists l, String line, String language) {
@@ -365,7 +373,10 @@ public final class ChatGuard {
             while (end < n && hostChar(lower.charAt(end))) {
                 end++;
             }
-            if (isHost(l, trimEdges(lower.substring(k, end)))) {
+            String run = trimEdges(lower.substring(k, end));
+            // "www." anywhere in a name ("x-www.site", "orwww.site"), not only at its start.
+            int www = run.indexOf("www.");
+            if ((www >= 0 && www + 4 < run.length()) || isHost(l, run)) {
                 return true;
             }
             k = end;

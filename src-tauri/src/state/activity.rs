@@ -197,14 +197,26 @@ impl ActivityRegistry {
         slots.current.is_some() || slots.hosting.is_some()
     }
 
-    /// Fails with `INSTANCE_BUSY` when the given instance owns the permit.
+    /// Fails with `INSTANCE_BUSY` when the given instance owns the permit. While its
+    /// game runs, the message says so: on a phone the launcher's screen stays open
+    /// beside the game, and "wait for the current operation" left a player pressing
+    /// Install again and again.
     pub fn ensure_instance_idle(&self, instance_id: InstanceId) -> LauncherResult<()> {
         match self.current() {
-            Some(active) if active.instance_id == Some(instance_id) => Err(LauncherError::new(
-                ErrorCode::InstanceBusy,
-                "This installation is busy. Wait for the current operation to finish.",
-            )
-            .with_operation(active.operation_id)),
+            Some(active) if active.instance_id == Some(instance_id) => {
+                let error = if active.kind == OperationKind::Launch {
+                    LauncherError::new(
+                        ErrorCode::InstanceBusy,
+                        "The game for this installation is running. Close it, then try again.",
+                    )
+                } else {
+                    LauncherError::new(
+                        ErrorCode::InstanceBusy,
+                        "This installation is busy. Wait for the current operation to finish.",
+                    )
+                };
+                Err(error.with_operation(active.operation_id))
+            }
             _ => Ok(()),
         }
     }
@@ -305,6 +317,22 @@ mod tests {
             ErrorCode::InstanceBusy
         );
         assert!(registry.ensure_instance_idle(b).is_ok());
+    }
+
+    #[test]
+    fn a_running_game_is_named_as_what_keeps_the_installation_busy() {
+        let registry = ActivityRegistry::new();
+        let a = InstanceId::generate();
+        let _permit = registry
+            .try_acquire(OperationKind::Launch, Some(a), "run")
+            .unwrap();
+        let refused = registry.ensure_instance_idle(a).unwrap_err();
+        assert_eq!(refused.code, ErrorCode::InstanceBusy);
+        assert!(
+            refused
+                .message
+                .starts_with("The game for this installation is running.")
+        );
     }
 
     #[test]

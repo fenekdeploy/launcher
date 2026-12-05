@@ -247,7 +247,6 @@
         "open": "Aç",
         "recheck": "Tekrar kontrol et",
         "recheckAt": "{time} sonrası tekrar kontrol et",
-        "linkChannel": "Kanal bağla",
         "views": "{count, plural, one {# izlenme} other {# izlenme}}",
         "earned": "{amount} kazanıldı",
         "window": "Sayım süresi",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Kanallarım",
-        "none": "Henüz kanal yok. Videolarını paylaştığın kanalları bağla. Yalnızca bu kanallardaki videolar sayılır.",
         "noneQuiet": "Henüz kanal yok. Eklediğin ilk videonun başlığında veya açıklamasında bağlantını bulduğumuzda kanalın burada otomatik olarak görünecek.",
-        "quiet": "Bir videoda bağlantını bulduğumuzda yeni kanal otomatik olarak eklenir. Toplam en fazla 10 kanal eklenebilir.",
-        "link": "{platform} bağla",
-        "soon": "{platform}: bağlama henüz kullanılamıyor",
-        "opened": "Açılan tarayıcıda {platform} hesabına giriş yap, ardından buraya dönüp yenile.",
-        "refresh": "Yenile",
-        "notReady": "{platform} kanalları henüz bağlanamıyor."
+        "quiet": "Bir videoda bağlantını bulduğumuzda yeni kanal otomatik olarak eklenir. Toplam en fazla 10 kanal eklenebilir."
       },
       "next": {
-        "linkChannel": "Sonraki adım: Videolarını paylaştığın kanalı bağla.",
         "addVideo": "Sonraki adım: Açıklamasına kendi bağlantını eklediğin bir video paylaş ve videoyu aşağıya ekle.",
         "fix": "{count, plural, one {# videonun düzeltilmesi gerekiyor} other {# videonun düzeltilmesi gerekiyor}}. “Videolarım” bölümüne bak."
       },
       "kinds": {
         "vkpost": "VK gönderileri",
         "twitchclip": "Twitch klipleri"
+      },
+      "updateFirst": {
+        "title": "Kazanmak için başlatıcıyı güncelleyin",
+        "lead": "Bu sürüm çıktıktan sonra “Kazan” bölümü değişti. Buradaki fiyatlar ve kurallar güncelliğini yitirmiş olabilir. Bakiyeniz ve videolarınız güvende.",
+        "versions": "Sürümünüz: {mine}. Kazan için {needed} veya daha yenisi gerekiyor.",
+        "update": "Güncelle",
+        "later": "Daha sonra"
       }
     },
     "palette": {
@@ -718,7 +717,8 @@
       "errorTitle": "Başlatıcı çekirdeğine bağlanılamadı",
       "retry": "Tekrar dene",
       "unavailableTitle": "Başlatıcı verilerine erişilemiyor",
-      "noResponse": "Başlatıcı çekirdeği yanıt vermedi."
+      "noResponse": "Başlatıcı çekirdeği yanıt vermedi.",
+      "refused": "Başlatıcıdaki bir hata nedeniyle işlem tamamlanamadı. Başlatıcıyı yeniden başlatıp tekrar deneyin veya güncelleyin."
     },
     "accountView": {
       "signInAgain": "Yeniden giriş yap",
@@ -2581,7 +2581,6 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Otomatik, 1.17 ve sonrası için MobileGlues, 1.16 ve daha eski mod paketleri için GL4ES seçer. Bunu yalnızca oyunda veya bir modda görüntü hataları varsa değiştirin.",
-      "phoneRendererWarnGl4es": "GL4ES yalnızca OpenGL 2.1 desteği sunar. Minecraft 1.17+ için genellikle MobileGlues (veya Otomatik) gerekir.",
       "phoneRendererWarnMobileglues": "MobileGlues, OpenGL 2.1 sabit işlev desteği sunmaz. Minecraft 1.16 ve daha eski sürümlerde ekran boş kalabilir; GL4ES (veya Otomatik) kullanın."
     },
     "memory": {
@@ -2860,23 +2859,24 @@
         }
       },
       "helper": {
-        "title": "Yardımcı",
-        "offer": "Neyin ters gittiğini anlamadın mı? Yapay zekâ yardımcısı hata satırlarını okuyup ne yapabileceğini önerecek.",
-        "ask": "Yardımcıya sor",
+        "title": "Fenek",
+        "offer": "Neyin ters gittiği belli değil mi? Fenek hata satırlarını okuyup ne yapabileceğinizi önerecek.",
+        "ask": "Fenek'e sor",
         "privacy": "Yalnızca günlükteki hata satırları ve mod listen gönderilir. Kullanıcı adın ve dosya yolları gönderilmez.",
-        "reading": "Yardımcı hatayı okuyor…",
+        "reading": "Fenek hatayı okuyor…",
         "wait": "Genellikle 20 saniyeden kısa sürer.",
-        "answer": "Yardımcının yanıtı",
-        "ai": "Bu yanıt, hata satırlarına göre yapay zekâ tarafından yazıldı ve yanlış olabilir.",
+        "answer": "Fenek",
+        "ai": "Fenek bir yapay zekâdır ve yanılabilir.",
         "helped": "İşe yaradı mı?",
         "yes": "Evet",
         "no": "Hayır",
         "thanks": "Teşekkürler, not aldık.",
-        "report": "Yardımcı bu çökmenin nedenini bulamadı. Rapor gönder, kendimiz inceleyelim.",
-        "limit": "Bugün yardımcıya sorabileceğin soru hakkın bitti. 2 soru daha sormak için başlatıcı hesabına giriş yap.",
-        "limitSigned": "Bugün yardımcıya sorabileceğin soru hakkın bitti. Rapor gönder, kendimiz inceleyelim.",
+        "report": "Fenek bu çökmenin nedenini bulamadı. Rapor gönderin, kendimiz inceleyelim.",
+        "limit": "Bugün çökmeler hakkında sorabileceğiniz soru hakkınız bitti. 2 soru daha sormak için başlatıcı hesabınıza giriş yapın.",
+        "limitSigned": "Bugün çökmeler hakkında sorabileceğiniz soru hakkınız bitti. Rapor gönderin, kendimiz inceleyelim.",
         "signIn": "Giriş yap",
-        "busy": "Yardımcı şu anda çok yoğun. Daha sonra tekrar dene veya rapor gönder."
+        "busy": "Fenek şu anda çok yoğun. Daha sonra tekrar deneyin veya rapor gönderin.",
+        "more": "Sohbette daha fazla sor"
       },
       "search": {
         "title": "Suçluyu bul",
@@ -7514,6 +7514,66 @@
         "shareServer": "Oynadığım sunucuyu arkadaşlarıma göster",
         "shareServerHint": "Arkadaşlarınız, oynadığınız herkese açık sunucuya tek tıkla katılabilir.",
         "joinServer": "{server} sunucusuna katıl"
+      },
+      "addOrGroup": "Arkadaş ekle veya grup oluştur",
+      "fenek": {
+        "name": "Fenek",
+        "role": "Başlatıcının yapay zekâ yardımcısı",
+        "preview": "Modlar, çökmeler ve arkadaşlarla oynama konusunda yardımcı olabilirim",
+        "tip": "Fenek bir yapay zekâ yardımcısıdır ve yanılabilir. Ona şifre, e-posta adresi veya telefon numarası göndermeyin.",
+        "tipOk": "Anladım",
+        "greeting": "Merhaba! Ben Fenek. Kurulumlar, modlar, arkadaşlarla oynama veya çökmeler hakkında soru sorun, yardım sayfalarımızdan yanıtı bulayım.",
+        "write": "Fenek'e sorun",
+        "send": "Gönder",
+        "typing": "Fenek yazıyor…",
+        "you": "Siz, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Yardım: {title}",
+        "actions": {
+          "open_mods": "Modları aç",
+          "open_installations": "Kurulumları aç",
+          "open_friends": "Arkadaşları aç",
+          "open_settings": "Ayarları aç",
+          "open_accounts": "Hesapları aç",
+          "ask_team": "Ekibe sor"
+        },
+        "kinds": {
+          "fallback": "Bu soruya yanıt veremedim. Başka bir şekilde sormayı deneyin.",
+          "safety": "Bunu güvendiğiniz bir yetişkinle konuşmanız daha iyi olur. Kendinizi kötü hissediyorsanız veya korkuyorsanız anne babanıza ya da tanıdığınız başka bir yetişkine anlatın.",
+          "off": "Fenek şu an mola veriyor. Biraz sonra tekrar gelin."
+        },
+        "problems": {
+          "signed_out": "Fenek'e soru sormak için başlatıcı hesabınıza giriş yapın.",
+          "network": "Sunucuya bağlanılamıyor. İnternet bağlantınızı kontrol edin.",
+          "away": "Fenek şu an burada değil. Biraz sonra tekrar gelin.",
+          "waiting": "Fenek hâlâ önceki sorunuzu yanıtlıyor.",
+          "limit": "Bugünlük soru hakkınız bitti. Yarın tekrar gelin.",
+          "busy": "Şu an çok sayıda oyuncu Fenek'e soru soruyor. Bir dakika sonra tekrar deneyin.",
+          "slow": "Fenek zamanında yanıt veremedi. Tekrar sorun.",
+          "muted": "Şu an sohbetlere yazamazsınız.",
+          "banned": "Hesabınızın sohbetlere erişimi engellendi.",
+          "email_not_confirmed": "Fenek'e soru sormak için e-posta adresinizi doğrulayın.",
+          "invalid": "Bu soru gönderilemiyor. Daha kısa yazın.",
+          "server": "Bir sorun oluştu. Tekrar deneyin."
+        },
+        "secret": "Bu bir kod veya şifre gibi görünüyor. Fenek'in bunlara ihtiyacı olmadığı için mesaj gönderilmedi.",
+        "menu": "Fenek sohbeti işlemleri",
+        "report": "Son yanıtı şikâyet et",
+        "reportHint": "Ekip, yanıtı ve sorunuzu inceleyecek",
+        "reported": "Teşekkürler! Ekip bu yanıtı inceleyecek.",
+        "clear": "Sohbeti temizle",
+        "clearAsk": "Fenek ile sohbetiniz temizlensin mi? Bu sohbet yalnızca bu cihazda saklanır.",
+        "clearYes": "Temizle",
+        "cancel": "İptal",
+        "crashAsk": "Fenek'e sor",
+        "crashQuestion": "Oyunum durdu: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Sorun şu modlarda olabilir: {mods}.",
+        "crashWhat": "Ne yapmalıyım?",
+        "suggest": "Yardım sayfalarına öner",
+        "suggestHint": "Ekibe yalnızca bu soru gönderilir; adınız ve sohbetin geri kalanı gönderilmez. Ekip, bu tür soruların yanıtlarını yardım sayfalarına ekler.",
+        "suggested": "Teşekkürler! Ekip, yardım sayfalarına neler eklenebileceğine bakacak.",
+        "suggestedMark": "Ekibe gönderildi"
       }
     },
     "voice": {
@@ -9213,20 +9273,19 @@
       "dismiss": "Bir daha gösterme"
     },
     "rosetta": {
-      "title": "Bu sürümü oynamak için Rosetta 2’yi yükleyin",
-      "lead": "Eski Minecraft sürümleri Mac’te Intel için hazırlanmış kitaplıklar kullanır. Bu sürümleri Apple Silicon’da çalıştırmak için Apple’ın Rosetta 2 yazılımını bir kez yüklemeniz yeterlidir.",
-      "leadVersion": "Minecraft {version}, Mac’te Intel için hazırlanmış kitaplıklar kullanır. Bu sürümü Apple Silicon’da çalıştırmak için Apple’ın Rosetta 2 yazılımını bir kez yüklemeniz yeterlidir.",
-      "stepOpen": "Mac’inizde Terminal’i açın.",
-      "stepRun": "Bu komutu yapıştırıp çalıştırın, ardından yüklemeyi onaylayın:",
-      "stepRetry": "Buraya dönüp “Tekrar dene”ye basın. Rosetta 2’yi yalnızca bir kez yüklemeniz gerekir.",
-      "commandLabel": "Rosetta 2’yi yüklemek için Terminal komutu",
-      "copy": "Kopyala",
-      "copied": "Kopyalandı",
-      "copyFailed": "Komut kopyalanamadı. Komutu seçip kendiniz kopyalayın.",
-      "openTerminal": "Terminal’i aç",
+      "title": "Bu sürüm için Rosetta 2 gerekli",
+      "lead": "Eski Minecraft sürümleri Intel işlemcili Mac’ler için hazırlanmıştır. Apple’ın Rosetta 2 yazılımı, bu sürümlerin bu Mac’te çalışmasını sağlar. Yalnızca bir kez yüklemeniz yeterlidir.",
+      "leadVersion": "Minecraft {version}, Intel işlemcili Mac’ler için hazırlanmıştır. Apple’ın Rosetta 2 yazılımı, bu sürümün bu Mac’te çalışmasını sağlar. Yalnızca bir kez yüklemeniz yeterlidir.",
       "tryAgain": "Tekrar dene",
-      "close": "Kapat",
-      "howToInstall": "Rosetta 2 nasıl yüklenir?"
+      "howToInstall": "Rosetta 2’yi yükle",
+      "password": "Mac’iniz parolasını isteyecek. Parolayı bilmiyorsanız bir yetişkinden girmesini isteyin.",
+      "install": "Yükle",
+      "notNow": "Şimdi değil",
+      "installing": "Rosetta 2 yükleniyor… Ardından {name} kurulumu kendiliğinden devam edecek.",
+      "installingAlone": "Rosetta 2 yükleniyor…",
+      "cancelled": "Parola penceresi kapatıldığı için Rosetta 2 yüklenmedi.",
+      "failed": "Rosetta 2 yüklenemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+      "help": "Rosetta 2, Intel işlemcili Mac’ler için hazırlanmış uygulamaların Apple çipli Mac’lerde çalışmasını sağlayan ücretsiz bir Apple yazılımıdır. “Yükle”ye bastığınızda Apple’ın bu yazılıma ait lisansını kabul etmiş olursunuz. Rosetta 2’yi kendiniz de yükleyebilirsiniz: Terminal’i açıp {command} komutunu çalıştırın."
     }
   },
   "errors": {
@@ -10254,8 +10313,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Bu dosya bir Minecraft modu (.jar) değil.",
     "Drag in just one folder, zip or .mrpack.": "Yalnızca bir klasör, zip veya .mrpack dosyası sürükleyin.",
     "Too many files selected.": "Çok fazla dosya seçildi.",
-    "Opening Terminal": "Terminal açılıyor",
-    "Opening Terminal is only available on macOS.": "Terminal yalnızca macOS'te açılabilir.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Bu Minecraft sürümü, Apple Silicon işlemcili Mac’lerde Rosetta 2 gerektirir. Terminal’i açıp softwareupdate --install-rosetta komutunu çalıştırın ve tekrar deneyin.",
     "Choose a name for the installation.": "Kurulum için bir ad girin.",
     "Choose an installation to update.": "Güncellenecek kurulumu seçin.",
@@ -10270,6 +10327,11 @@
     "This content cannot be added.": "Bu içerik eklenemez.",
     "This installation no longer exists.": "Bu kurulum artık mevcut değil.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "İndirmelerde çok fazla işlem bekliyor. Bir kısmının bitmesini bekleyin.",
-    "Wait until the builds in Downloads are imported.": "İndirilenler'deki mod paketlerinin içe aktarılmasını bekleyin."
+    "Wait until the builds in Downloads are imported.": "İndirilenler'deki mod paketlerinin içe aktarılmasını bekleyin.",
+    "Installing Rosetta 2": "Rosetta 2 kuruluyor",
+    "Rosetta 2 could not be installed.": "Rosetta 2 yüklenemedi.",
+    "The Rosetta 2 install stopped.": "Rosetta 2 kurulumu yarıda kesildi.",
+    "The Rosetta 2 install was cancelled.": "Rosetta 2 kurulumu iptal edildi.",
+    "The game for this installation is running. Close it, then try again.": "Bu kurulumdaki oyun çalışıyor. Oyunu kapatıp tekrar deneyin."
   }
 }

@@ -1,4 +1,4 @@
-//! Log validation and 12-pattern secret scrubbing.
+//! Log validation and secret scrubbing.
 //!
 //! Shared identically between the `crashlog.dev` server (`services/logs`) and the
 //! browser WASM Zero-Upload preview (`shared/crash-analyze-wasm`).
@@ -120,11 +120,54 @@ static IPV6: LazyLock<Regex> = LazyLock::new(|| {
         r"(?i)\b(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}\b|\b(?:[0-9a-f]{1,4}:){1,6}:(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){0,5})?\b",
     )
 });
+/// Keys whose value is a credential, in `key=value`, `key: value` and JSON, in any
+/// letter case and with `_` or not: `refresh_token`, `refreshToken`, `RpsTicket`.
+const SECRET_KEYS: &str = concat!(
+    r"(?:access_?token|refresh_?token|id_?token|x_?token|session_?token|auth_?token",
+    r"|client_?secret|rps_?ticket|xbl_?ticket|ticket|invite_?code|rcon_?password|rcon\.password",
+    r"|secret_?key|endpoint_?key|api_?key|private_?key|session|password|passwd|secret|auth)",
+);
+/// A quote, or one escaped as JSON inside a string (`\"`).
+const QUOTE: &str = r#"(?:\\?["'])"#;
+/// The value of a key that is not quoted: up to a space, quote, separator or an escaped
+/// quote, and never into a mark this scrubber wrote.
+const BARE_VALUE: &str = r#"((?:[^\s"',;&\\<]|\\[^"'])+)"#;
+
 static SECRET_ARG: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r#"(?i)(--?(?:access|session|client|auth|xuid|uuid)?[_-]?(?:token|key|secret|id|password)[ =:,]+|\b(?:access_?token|session|password|passwd|secret|api_?key|auth(?:orization)?)["']?\s*[=:]\s*["']?(?:Bearer\s+)?)([^\s"',;&]+)"#,
-    )
+    re(&format!(
+        r#"(?i)(--?(?:access|refresh|session|client|auth|xuid|uuid|rcon|api)?[_-]?(?:token|key|secret|id|password)[ =:,]+|\b{SECRET_KEYS}{QUOTE}?\s*[=:]\s*{QUOTE}?(?:Bearer\s+)?){BARE_VALUE}"#
+    ))
 });
+/// A credential key's whole quoted value in JSON, spaces included, also when the JSON is
+/// itself escaped inside a string.
+static JSON_SECRET: LazyLock<Regex> = LazyLock::new(|| {
+    re(&format!(
+        r#"(?i)(\\?"{SECRET_KEYS}\\?"\s*:\s*\\?")((?:[^"\\<]|\\[^"])+)"#
+    ))
+});
+/// An `Authorization` header, whatever its scheme (`Bearer`, `Basic`, `Bot`, `Token`,
+/// `Digest`, `XBL3.0 x=<hash>;<token>`): its whole value. Quoted (JSON, also escaped), to
+/// the closing quote; as a plain header, to the end of the line.
+static AUTH_HEADER: LazyLock<Regex> = LazyLock::new(|| {
+    re(&format!(
+        r#"(?i)(\b(?:proxy-)?authorization{QUOTE}\s*[=:]\s*{QUOTE})((?:[^"'\r\n\\<]|\\[^"'])+)"#
+    ))
+});
+static AUTH_HEADER_PLAIN: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?i)(\b(?:proxy-)?authorization\s*[=:]\s*)([^\r\n<]+)"));
+/// A bearer token anywhere, also URL-encoded (`Bearer%20…`).
+static BEARER: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?i)\b(bearer(?:\s+|%20))[A-Za-z0-9._~+/=-]{8,}"));
+/// Xbox identity anywhere: `XBL3.0 x=<user hash>;<token>`.
+static XBL: LazyLock<Regex> = LazyLock::new(|| re(r#"(?i)\b(XBL3\.0(?:\s+|%20)x=)[^\s"'\\<]+"#));
+/// Microsoft compact tickets (`d=EwA…`, `t=EwA…`).
+static MS_TICKET: LazyLock<Regex> = LazyLock::new(|| re(r"\b([dt]=)EwA[A-Za-z0-9!*%._~+/=-]+"));
+/// A Discord bot token's shape: id, time and signature, dot-separated.
+static DISCORD_TOKEN: LazyLock<Regex> =
+    LazyLock::new(|| re(r"\b[MNO][A-Za-z0-9_-]{23,27}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,40}\b"));
+/// The OS account name as a Java property (`-Duser.name=…`).
+static USER_NAME_PROP: LazyLock<Regex> =
+    LazyLock::new(|| re(r#"(?i)((?:-D|\b)user\.name\s*[=:]\s*)("[^"]*"|[^\s,;"<]+)"#));
 static NICK: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(Setting user: |--username[ =,]+|\buser(?:name)?[=:] ?|Player name: )([A-Za-z0-9_]{1,16})")
 });
@@ -139,16 +182,19 @@ static QUERY_SECRET: LazyLock<Regex> = LazyLock::new(|| {
         r#"(?i)([?&](?:[a-z_]*token|[a-z_]*key|secret|sig|signature|auth|code|session|password)=)([^\s&#"']+)"#,
     )
 });
+/// A JWT's shape, wherever it starts (`%20eyJ…`, `=eyJ…`), with or without a signature.
 static JWT: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}"));
+    LazyLock::new(|| re(r"eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}(?:\.[A-Za-z0-9_-]*)?"));
 static KEY_RUN: LazyLock<Regex> = LazyLock::new(|| re(r"\b[A-Za-z0-9+/_-]{48,}={0,2}"));
 static HOME: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r#"(?i)([A-Z]:[\\/]+(?:Users|Documents and Settings)[\\/]+|/Users/|/home/|/storage/emulated/\d+/Android/data/)([^\\/:"'<>\r\n]+)"#,
     )
 });
-static UUID: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?i)\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b"));
+/// A UUID, with its dashes or without them (the game's own spelling).
+static UUID: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"(?i)\b[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}\b")
+});
 
 /// Why a text gets no link.
 #[derive(Debug, PartialEq, Eq)]
@@ -287,6 +333,15 @@ fn is_allowed_host(raw_url: &str) -> bool {
     })
 }
 
+/// Replaces every match of `pattern` with `with`, counting them in `count`.
+fn redact(out: &mut String, pattern: &Regex, with: &str, count: &mut u32) {
+    let found = pattern.find_iter(out).count();
+    if found > 0 {
+        *count = count.saturating_add(u32::try_from(found).unwrap_or(u32::MAX));
+        *out = pattern.replace_all(out, with).into_owned();
+    }
+}
+
 /// One line, scrubbed and cut to its bound, updating `summary`.
 fn scrub_line(text: &str, summary: &mut ScrubSummary) -> String {
     if CHAT.is_match(text) {
@@ -319,18 +374,22 @@ fn scrub_line(text: &str, summary: &mut ScrubSummary) -> String {
             })
             .into_owned();
     }
-    if JWT.is_match(&out) {
-        summary.tokens = summary
-            .tokens
-            .saturating_add(JWT.find_iter(&out).count() as u32);
-        out = JWT.replace_all(&out, "<token>").into_owned();
-    }
-    if SECRET_ARG.is_match(&out) {
-        summary.tokens = summary
-            .tokens
-            .saturating_add(SECRET_ARG.find_iter(&out).count() as u32);
-        out = SECRET_ARG.replace_all(&out, "${1}<hidden>").into_owned();
-    }
+    // Keyed values first, whole, then credentials by their shape anywhere.
+    redact(&mut out, &AUTH_HEADER, "${1}<hidden>", &mut summary.tokens);
+    redact(
+        &mut out,
+        &AUTH_HEADER_PLAIN,
+        "${1}<hidden>",
+        &mut summary.tokens,
+    );
+    redact(&mut out, &JSON_SECRET, "${1}<hidden>", &mut summary.tokens);
+    redact(&mut out, &SECRET_ARG, "${1}<hidden>", &mut summary.tokens);
+    redact(&mut out, &BEARER, "${1}<hidden>", &mut summary.tokens);
+    redact(&mut out, &XBL, "${1}<hidden>", &mut summary.tokens);
+    redact(&mut out, &MS_TICKET, "${1}<hidden>", &mut summary.tokens);
+    redact(&mut out, &JWT, "<token>", &mut summary.tokens);
+    redact(&mut out, &DISCORD_TOKEN, "<token>", &mut summary.tokens);
+    redact(&mut out, &USER_NAME_PROP, "${1}<user>", &mut summary.homes);
     if QUERY_SECRET.is_match(&out) {
         summary.tokens = summary
             .tokens
@@ -449,4 +508,151 @@ pub fn prepare_with_summary(
 pub fn prepare(text: &str, max_bytes: usize) -> Result<(String, usize), Refused> {
     let (out, lines, _) = prepare_with_summary(text, max_bytes)?;
     Ok((out, lines))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The scrubbed line when the made-up credential or name survived it.
+    fn leaks(line: &str, secret: &str) -> Option<String> {
+        let (out, _, _) = scrub_text(line);
+        out.contains(secret).then_some(out)
+    }
+
+    #[test]
+    fn authorization_headers_lose_their_whole_value() {
+        for (line, secret) in [
+            (
+                "Authorization: XBL3.0 x=1111222233334444;FakeXblTokenValue",
+                "FakeXblTokenValue",
+            ),
+            (
+                "Authorization: XBL3.0 x=1111222233334444;FakeXbl",
+                "1111222233334444",
+            ),
+            (
+                "Authorization: Basic ZmFrZXVzZXI6ZmFrZXB3",
+                "ZmFrZXVzZXI6ZmFrZXB3",
+            ),
+            ("authorization: Bot FakeBotTokenAbc.def", "FakeBotTokenAbc"),
+            ("Authorization: Token fake-api-token-1", "fake-api-token-1"),
+            (
+                r#"Authorization: Digest username="fakeuser", response="fakeresp""#,
+                "fakeresp",
+            ),
+            (
+                r#"{"Authorization":"Bearer fake-bearer-2"}"#,
+                "fake-bearer-2",
+            ),
+            (
+                r#"headers={\"Authorization\":\"Basic ZmFrZTpmYWtl\"}"#,
+                "ZmFrZTpmYWtl",
+            ),
+        ] {
+            assert_eq!(leaks(line, secret), None, "{line}");
+        }
+    }
+
+    #[test]
+    fn credential_shapes_go_wherever_they_stand() {
+        for (line, secret) in [
+            ("sent Bearer fakeBearerValue3 to host", "fakeBearerValue3"),
+            ("XBL3.0 x=5555666677778888;FakeXblLoose", "FakeXblLoose"),
+            ("cookie d=EwAFakeTicketValue!*%42 ok", "FakeTicketValue"),
+            ("t=EwAAnotherFakeTicket.value", "AnotherFakeTicket"),
+            (
+                "Bearer%20eyJhbGciOiJub25lIn0.eyJzdWIiOiJmYWtlIn0.fakesig",
+                "eyJzdWIiOiJmYWtlIn0",
+            ),
+            (
+                "url?x=1%3DeyJhbGciOiJub25lIn0.eyJzdWIiOiJmYWtlIn0.",
+                "eyJzdWIiOiJmYWtlIn0",
+            ),
+            (
+                "jwt_eyJhbGciOiJub25lIn0.eyJzdWIiOiJmYWtlIn0",
+                "eyJzdWIiOiJmYWtlIn0",
+            ),
+            (
+                // In pieces, so the push protection of the repository does not read
+                // the made-up token as a real one.
+                concat!(
+                    "token MTExMTExMTExMTExMTExMTExMTEx",
+                    ".GaBcDe.",
+                    "FakeDiscordSignaturePart0123"
+                ),
+                "FakeDiscordSignaturePart0123",
+            ),
+        ] {
+            assert_eq!(leaks(line, secret), None, "{line}");
+        }
+    }
+
+    #[test]
+    fn credential_keys_in_any_spelling_and_escaped_json() {
+        for (line, secret) in [
+            ("refresh_token=fake-refresh-1", "fake-refresh-1"),
+            (r#"{"refreshToken":"fake refresh 2"}"#, "refresh 2"),
+            (r#"{"RpsTicket": "fake-rps-3"}"#, "fake-rps-3"),
+            (r#"{"rconPassword":"fake-rcon-4"}"#, "fake-rcon-4"),
+            ("rcon.password=fake-rcon-5", "fake-rcon-5"),
+            ("--rconPassword fake-rcon-6", "fake-rcon-6"),
+            (
+                r#"body={\"accessToken\":\"fake-access-7\"}"#,
+                "fake-access-7",
+            ),
+            (r#"body={\"password\":\"fake pass 8\"}"#, "pass 8"),
+            (r#"{"inviteCode":"FakeInviteCode9"}"#, "FakeInviteCode9"),
+            (r#"{'secretKey': 'fake-key-10'}"#, "fake-key-10"),
+            ("client_secret: fake-client-11", "fake-client-11"),
+        ] {
+            assert_eq!(leaks(line, secret), None, "{line}");
+        }
+    }
+
+    #[test]
+    fn undashed_uuids_and_the_account_property_are_hidden() {
+        for (line, secret) in [
+            (
+                "UUID of player is 0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+                "0f1e2d3c",
+            ),
+            ("profile 0F1E2D3C-4B5A-6978-8796-A5B4C3D2E1F0", "0F1E2D3C"),
+            ("-Duser.name=FakeAccount -Xmx2G", "FakeAccount"),
+            (r#"-Duser.name="Fake Account" -Xmx2G"#, "Fake Account"),
+            ("user.name = FakeAccount2", "FakeAccount2"),
+        ] {
+            assert_eq!(leaks(line, secret), None, "{line}");
+        }
+        let (out, _, summary) = scrub_text("-Duser.name=FakeAccount -Xmx2G");
+        assert_eq!(out, "-Duser.name=<user> -Xmx2G\n");
+        assert_eq!(summary.homes, 1);
+    }
+
+    #[test]
+    fn ordinary_log_text_stays() {
+        for line in [
+            "[12:00:01] [main/INFO]: Loading Minecraft 1.21.1 with Fabric Loader 0.16.9",
+            "Basic shaders enabled",
+            "Bot spawned at 10, 64, 10",
+            "Mod 'GeckoLib 4' (geckolib) 4.8.4 requires version 0.92.0+1.20.1 of fabric-api",
+            "exit code=1 state=ready",
+            "[Render thread/INFO]: Backend library: LWJGL version 3.3.3",
+        ] {
+            let (out, _, summary) = scrub_text(line);
+            assert_eq!(out, format!("{line}\n"));
+            assert_eq!(summary.total(), 0, "{line}");
+        }
+    }
+
+    #[test]
+    fn a_secret_is_counted_once() {
+        let (out, _, summary) =
+            scrub_text(r#"{"accessToken":"eyJhbGciOiJub25lIn0.eyJzdWIiOiJmYWtlIn0.sig"}"#);
+        assert_eq!(out, "{\"accessToken\":\"<hidden>\"}\n");
+        assert_eq!(summary.tokens, 1);
+        let (out, _, summary) = scrub_text("Authorization: Bearer fakeBearerValue4");
+        assert_eq!(out, "Authorization: <hidden>\n");
+        assert_eq!(summary.tokens, 1);
+    }
 }

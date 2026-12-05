@@ -21,7 +21,6 @@
       "skins": "Izgledi",
       "account": "Računi",
       "backups": "Rezervne kopije",
-      "screenshots": "Slike",
       "themes": "Teme",
       "settings": "Postavke",
       "gtaRp": "GTA RP",
@@ -47,7 +46,8 @@
       "screens": "Odjeljci",
       "back": "Nazad",
       "discord": "Discord",
-      "discordLine": "Razgovor i pomoć"
+      "discordLine": "Razgovor i pomoć",
+      "screenshots": "Snimci ekrana"
     },
     "earn": {
       "title": "Zaradi",
@@ -247,7 +247,6 @@
         "open": "Otvori",
         "recheck": "Provjeri opet",
         "recheckAt": "Provjeri opet nakon {time}",
-        "linkChannel": "Poveži kanal",
         "views": "{count, plural, one {# pregled} few {# pregleda} other {# pregleda}}",
         "earned": "zarađeno {amount}",
         "window": "Period brojanja",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Moji kanali",
-        "none": "Još nema kanala. Poveži kanale na kojima objavljuješ videozapise. Računaju se samo videozapisi s tih kanala.",
         "noneQuiet": "Još nema kanala. Tvoj kanal će se ovdje pojaviti automatski kada pronađemo tvoj link u naslovu ili opisu prvog videozapisa koji dodaš.",
-        "quiet": "Novi kanali se dodaju automatski kada pronađemo tvoj link u videozapisu. Možeš imati ukupno do 10 kanala.",
-        "link": "Poveži {platform}",
-        "soon": "{platform}: povezivanje još nije dostupno",
-        "opened": "Prijavi se na {platform} u pregledniku koji se upravo otvorio, zatim se vrati ovdje i osvježi.",
-        "refresh": "Osvježi",
-        "notReady": "Povezivanje kanala s platforme {platform} još nije dostupno."
+        "quiet": "Novi kanali se dodaju automatski kada pronađemo tvoj link u videozapisu. Možeš imati ukupno do 10 kanala."
       },
       "next": {
-        "linkChannel": "Sljedeći korak: poveži kanal na kojem objavljuješ videe.",
         "addVideo": "Sljedeći korak: objavi video sa svojim linkom u opisu i dodaj ga ispod.",
         "fix": "{count, plural, one {# video treba ispraviti} few {# videa treba ispraviti} other {# videa treba ispraviti}}. Pogledaj „Moji videi“."
       },
       "kinds": {
         "vkpost": "VK objave",
         "twitchclip": "Twitch klipovi"
+      },
+      "updateFirst": {
+        "title": "Ažuriraj pokretač da zarađuješ",
+        "lead": "Odjeljak „Zaradi” promijenio se od izlaska ove verzije, pa su cijene i pravila ovdje možda zastarjeli. Tvoje stanje na računu i videozapisi su sačuvani.",
+        "versions": "Imaš verziju {mine}. Za odjeljak „Zaradi” treba ti {needed} ili novija.",
+        "update": "Ažuriraj",
+        "later": "Kasnije"
       }
     },
     "palette": {
@@ -576,11 +575,11 @@
       "memories": {
         "monthTitle": "Prije mjesec dana u „{name}“",
         "yearTitle": "Prije godinu dana u „{name}“",
-        "line": "{date} · još {count, plural, one {# slika} few {# slike} other {# slika}} od tog dana",
-        "open": "Otvori u slikama",
         "hide": "Sakrij",
-        "turnOff": "Ne prikazuj stare slike",
-        "alt": "Slika od {date}"
+        "line": "{date} · još {count, plural, one {# snimak ekrana} few {# snimka ekrana} other {# snimaka ekrana}} od tog dana",
+        "open": "Otvori u snimcima ekrana",
+        "turnOff": "Ne prikazuj stare snimke ekrana",
+        "alt": "Snimak ekrana od {date}"
       },
       "outages": {
         "since": "od {time}",
@@ -654,13 +653,13 @@
         "day": "{day}: {time}",
         "favorite": "{name} · {time}",
         "newWorlds": "{count, plural, one {# novi svijet} few {# nova svijeta} other {# novih svjetova}}",
-        "screenshots": "{count, plural, one {# slika} few {# slike} other {# slika}}",
         "advancements": "{count, plural, one {# napredak} few {# napretka} other {# napredaka}}",
         "friends": "{time} u svjetovima s prijateljima",
         "play": "Igraj {name}",
-        "shots": "Slike sedmice",
         "hide": "Sakrij",
-        "turnOff": "Ne prikazuj sedmične preglede"
+        "turnOff": "Ne prikazuj sedmične preglede",
+        "screenshots": "{count, plural, one {# snimak ekrana} few {# snimka ekrana} other {# snimaka ekrana}}",
+        "shots": "Snimci ekrana ove sedmice"
       },
       "waits": {
         "title": "{count, plural, one {Izašla je # verzija koju čekaš} few {Izašle su # verzije koje čekaš} other {Izašlo je # verzija koje čekaš}}",
@@ -700,9 +699,7 @@
         "serversOpen": "Otvorite",
         "serversMore": "Svi serveri",
         "serversTurnOff": "Ne prikazuj servere u „Za vas“",
-        "recentShotsTitle": "Nedavne slike: {count, number}",
         "recentShotsLine": "U posljednjih 14 dana",
-        "recentShotsOpen": "Otvorite slike",
         "channelsEmptyTitle": "Vaši YouTube i Twitch kanali",
         "channelsEmptyLine": "Dodajte omiljene autore ili označite kanale zvjezdicom ★ u novostima pa će se njihovi novi videozapisi i prijenosi uživo pojavljivati ovdje.",
         "channelsOpenSettings": "Upravljajte kanalima",
@@ -710,7 +707,9 @@
         "newVersionLine": "Noviji od vaših trenutnih instalacija",
         "newVersionInstall": "Instalirajte",
         "tipTurnOff": "Ne prikazuj savjete dana",
-        "channelsTurnOff": "Ne prikazuj vaše kanale u „Za vas“"
+        "channelsTurnOff": "Ne prikazuj vaše kanale u „Za vas“",
+        "recentShotsTitle": "Nedavni snimci ekrana: {count, number}",
+        "recentShotsOpen": "Otvori snimke ekrana"
       }
     },
     "bootstrap": {
@@ -718,7 +717,8 @@
       "errorTitle": "Povezivanje s jezgrom pokretača nije uspjelo",
       "retry": "Pokušaj ponovo",
       "unavailableTitle": "Podaci pokretača nisu dostupni",
-      "noResponse": "Jezgro pokretača nije odgovorilo."
+      "noResponse": "Jezgro pokretača nije odgovorilo.",
+      "refused": "Nije uspjelo zbog greške u pokretaču. Ponovo pokreni pokretač i pokušaj opet ili ga ažuriraj."
     },
     "accountView": {
       "signInAgain": "Prijavi se ponovo",
@@ -2176,7 +2176,6 @@
         "repair_required": "Neke datoteke su oštećene ili nedostaju. Popravak će ih zamijeniti.",
         "unsupported": "Ova instalacija je napravljena novijom verzijom pokretača."
       },
-      "userData": "Popravak nikada ne mijenja tvoje svjetove, slike ni postavke u mapi igre.",
       "phase": {
         "resolving": "Čitanje podataka o verziji",
         "checking_files": "Provjera datoteka",
@@ -2203,7 +2202,8 @@
       "gameRunning": "Igra je pokrenuta.",
       "runningCommand": "Izvršavanje naredbe…",
       "offline": "Nema internetske veze. Instalirane verzije se i dalje mogu pokrenuti, ali Microsoft računi se ne mogu provjeriti putem interneta, pa igra za više igrača i Realms možda neće raditi. Instalacije i popravci čekat će u redu dok se veza ne vrati.",
-      "graphicsRestarted": "Igra je ponovo pokrenuta u drugom grafičkom načinu rada."
+      "graphicsRestarted": "Igra je ponovo pokrenuta u drugom grafičkom načinu rada.",
+      "userData": "Popravak nikad ne mijenja tvoje svjetove, snimke ekrana ni postavke u fascikli igre."
     },
     "createForm": {
       "title": "Nova instalacija",
@@ -2417,11 +2417,9 @@
       "cancel": "Odustani",
       "counting": "Računanje veličine…",
       "taken": "Zauzeto {size}",
-      "holds": "{worlds, plural, =0 {Nema svjetova} one {# svijet} few {# svijeta} other {# svjetova}}, {shots, plural, =0 {nema slika} one {# slika} few {# slike} other {# slika}}",
       "worldsTitle": "Svjetovi",
       "worldsFolder": "Mapa svjetova",
       "worldsNone": "Još nema svjetova. Pojavit će se ovdje nakon prvog igranja.",
-      "shotsTitle": "Najnovije slike",
       "shotsAll": "Sve ({count, number})",
       "saves": {
         "allCount": "Svi svjetovi ({count, number})",
@@ -2581,8 +2579,9 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Automatski odabir koristi MobileGlues za 1.17+ i GL4ES za 1.16 i starije modpackove. Mijenjajte ovo samo ako igra ili mod ima greške u prikazu.",
-      "phoneRendererWarnGl4es": "GL4ES podržava samo OpenGL 2.1 — za Minecraft 1.17+ obično je potreban MobileGlues (ili opcija Automatski).",
-      "phoneRendererWarnMobileglues": "MobileGlues ne podržava fiksne funkcije OpenGL-a 2.1 — u Minecraftu 1.16 i starijim verzijama ekran može biti prazan. Koristite GL4ES (ili automatski odabir)."
+      "phoneRendererWarnMobileglues": "MobileGlues ne podržava fiksne funkcije OpenGL-a 2.1 — u Minecraftu 1.16 i starijim verzijama ekran može biti prazan. Koristite GL4ES (ili automatski odabir).",
+      "holds": "{worlds, plural, =0 {Nema svjetova} one {# svijet} few {# svijeta} other {# svjetova}}, {shots, plural, =0 {nema snimaka ekrana} one {# snimak ekrana} few {# snimka ekrana} other {# snimaka ekrana}}",
+      "shotsTitle": "Najnoviji snimci ekrana"
     },
     "memory": {
       "recommended": "Preporučeno: {mib, number, ::group-off} MiB za {reason}.",
@@ -2860,23 +2859,24 @@
         }
       },
       "helper": {
-        "title": "Pomoćnik",
-        "offer": "Nije jasno šta je pošlo po zlu? AI pomoćnik će pročitati redove s greškom i predložiti šta da uradiš.",
-        "ask": "Pitaj pomoćnika",
+        "title": "Fenek",
+        "offer": "Nije jasno šta je pošlo po zlu? Fenek će pročitati redove s greškom i predložiti šta da uradiš.",
+        "ask": "Pitaj Feneka",
         "privacy": "Šalju se samo redovi s greškom iz zapisa i spisak modova, bez tvog nadimka i putanja do datoteka.",
-        "reading": "Pomoćnik čita grešku…",
+        "reading": "Fenek čita grešku…",
         "wait": "Obično traje manje od 20 sekundi.",
-        "answer": "Odgovor pomoćnika",
-        "ai": "Ovaj odgovor je napisala umjetna inteligencija na osnovu redova s greškom i može biti pogrešan.",
+        "answer": "Fenek",
+        "ai": "Fenek je umjetna inteligencija i može pogriješiti.",
         "helped": "Je li pomoglo?",
         "yes": "Da",
         "no": "Ne",
         "thanks": "Hvala, zabilježeno.",
-        "report": "Pomoćnik nije uspio otkriti uzrok ovog pada igre. Pošalji izvještaj pa ćemo sami istražiti problem.",
-        "limit": "Za danas nemaš više pitanja za pomoćnika. Prijavi se na račun pokretača da postaviš još 2 pitanja.",
-        "limitSigned": "Za danas nemaš više pitanja za pomoćnika. Pošalji izvještaj pa ćemo sami istražiti problem.",
+        "report": "Fenek nije uspio otkriti uzrok ovog pada igre. Pošalji izvještaj pa ćemo sami istražiti problem.",
+        "limit": "Za danas nemaš više pitanja o padovima igre. Prijavi se na račun pokretača da postaviš još 2 pitanja.",
+        "limitSigned": "Za danas nemaš više pitanja o padovima igre. Pošalji izvještaj pa ćemo sami istražiti problem.",
         "signIn": "Prijavi se",
-        "busy": "Pomoćnik je trenutno preopterećen. Pokušaj kasnije ili pošalji izvještaj."
+        "busy": "Fenek je trenutno preopterećen. Pokušaj kasnije ili pošalji izvještaj.",
+        "more": "Pitaj još u chatu"
       },
       "search": {
         "title": "Pronađi krivca",
@@ -3124,7 +3124,6 @@
       "picture": "Priložena slika",
       "dropHere": "Prevuci slike i tekstualne datoteke ovdje",
       "chooseFiles": "odaberi datoteke",
-      "fromGallery": "iz slika igre",
       "includeLogs": "Priloži najnovije zapisnike",
       "findingLogs": "Tražimo zapisnike…",
       "logsFound": "Zapisnici su pronađeni. Uklonili smo nadimke, adrese, nazive svjetova i razgovore. Odznači sve što ne želiš poslati.",
@@ -3141,8 +3140,6 @@
       "pictureTooLarge": "Ova slika je prevelika. Ograničenje je 15 MB.",
       "pictureUnreadable": "Nije moguće pročitati ovu sliku.",
       "tooManyFiles": "{count, plural, one {Najviše # tekstualna datoteka.} few {Najviše # tekstualne datoteke.} other {Najviše # tekstualnih datoteka.}}",
-      "noScreenshots": "Još nema slika igre.",
-      "screenshotOf": "Slika iz {name}",
       "closeGallery": "Zatvori",
       "statuses": {
         "sent": "Poslan",
@@ -3210,7 +3207,10 @@
       "allMine": "Svi moji osvrti",
       "fresh": "Novi",
       "retry": "Pokušaj ponovo",
-      "needWords": "Prvo napišite nekoliko riječi."
+      "needWords": "Prvo napišite nekoliko riječi.",
+      "fromGallery": "iz snimaka ekrana",
+      "noScreenshots": "Još nema snimaka ekrana.",
+      "screenshotOf": "Snimak ekrana: {name}"
     },
     "deleteInstance": {
       "delete": "Izbriši instalaciju",
@@ -3220,9 +3220,7 @@
       "mods": "{count, plural, one {# mod} few {# moda} other {# modova}}",
       "resourcePacks": "{count, plural, one {# paket resursa} few {# paketa resursa} other {# paketa resursa}}",
       "shaderPacks": "{count, plural, one {# paket šejdera} few {# paketa šejdera} other {# paketa šejdera}}",
-      "screenshots": "{count, plural, one {# slika} few {# slike} other {# slika}}",
       "offerBackup": "Napraviti rezervnu kopiju prije brisanja? Uz kopiju cijele instalacije možeš je kasnije vratiti iz odjeljka „Rezervne kopije“.",
-      "nothing": "U njoj nema svjetova, modova, paketa resursa ni slika.",
       "shared": "Datoteke igre koje se dijele s drugim instalacijama (biblioteke, resursi, Java) bit će sačuvane.",
       "busy": "Sačekaj da se trenutna radnja ili igra završi.",
       "backupAndDelete": "Sačuvaj kopiju i izbriši",
@@ -3232,7 +3230,9 @@
       "deleted": "Instalacija „{name}“ je izbrisana.",
       "deletedWithBackup": "Napravljena je rezervna kopija instalacije „{name}“, a instalacija je izbrisana. Možeš je vratiti iz odjeljka „Rezervne kopije“.",
       "checking": "Provjera sadržaja mape…",
-      "retry": "Pokušaj ponovo"
+      "retry": "Pokušaj ponovo",
+      "screenshots": "{count, plural, one {# snimak ekrana} few {# snimka ekrana} other {# snimaka ekrana}}",
+      "nothing": "U njoj nema svjetova, modova, paketa resursa ni snimaka ekrana."
     },
     "steam": {
       "add": "Dodaj u Steam",
@@ -3330,8 +3330,6 @@
       "always": "Verzija, učitavač modova, modovi i postavke uvijek se kopiraju u duplikat.",
       "worlds": "Svjetovi",
       "worldsHint": "{count, plural, one {# svijet} few {# svijeta} other {# svjetova}} · {size}",
-      "screenshots": "Slike",
-      "screenshotsHint": "{count, plural, one {# slika} few {# slike} other {# slika}} · {size}",
       "none": "nema",
       "space": "Zauzet će oko {size}, a slobodno je {free}. Modovi iz kataloga su zajednički pa ne zauzimaju dodatni prostor.",
       "spaceUnknown": "Zauzet će oko {size}. Modovi iz kataloga su zajednički pa ne zauzimaju dodatni prostor.",
@@ -3348,7 +3346,9 @@
       "firstOnDuplicate": "Prvo isprobaj na duplikatu",
       "making": "Izrada duplikata „{name}“: {done} od {total}",
       "updatedInDuplicate": "Ažuriranje je instalirano u duplikat „{name}“. „{original}“ je ostala nepromijenjena.",
-      "openDuplicate": "Idi na duplikat"
+      "openDuplicate": "Idi na duplikat",
+      "screenshots": "Snimci ekrana",
+      "screenshotsHint": "{count, plural, one {# snimak ekrana} few {# snimka ekrana} other {# snimaka ekrana}} · {size}"
     },
     "serverPack": {
       "action": "Izvezi kao server",
@@ -3711,18 +3711,18 @@
           "temporary": "Privremene datoteke"
         },
         "hints": {
-          "installations": "Briše {count, plural, one {# instalaciju} few {sve # instalacije} other {svih # instalacija}} zajedno s mapama igre: svjetovima, modovima, postavkama i slikama.",
           "gameFiles": "{size}: biblioteke, resursi, Java i datoteke verzija koje instalacije dijele. Instalirane verzije ponovo će ih preuzeti pri sljedećem popravku.",
           "backups": "Briše {count, plural, one {# rezervnu kopiju} few {# rezervne kopije} other {# rezervnih kopija}} ({size}).",
           "accounts": "Odjavljuje te s {microsoft, plural, one {# Microsoft računa} few {# Microsoft računa} other {# Microsoft računa}} i uklanja {profiles, plural, one {# profil} few {# profila} other {# profila}} bez računa.",
           "settings": "Tema, zadane postavke za nove instalacije, izvor Jave, veza s ograničenim prometom i automatske rezervne kopije. Tvoj jezik, mapa podataka i postavka statistike ostaju nepromijenjeni.",
           "traffic": "Briše podatke o prometu zabilježenom ovog i prethodnih mjeseci.",
-          "temporary": "{size}: nedovršena preuzimanja, sličice i dnevnici igre."
+          "temporary": "{size}: nedovršena preuzimanja, sličice i dnevnici igre.",
+          "installations": "Briše {count, plural, one {# instalaciju} few {sve # instalacije} other {svih # instalacija}} zajedno s mapama igre: svjetovima, modovima, postavkama i snimcima ekrana."
         },
         "counting": {
-          "installations": "Briše sve instalacije zajedno s mapama igre: svjetovima, modovima, postavkama i slikama.",
           "backups": "Briše sve rezervne kopije.",
-          "accounts": "Odjavljuje te s Microsoft računa i uklanja profile bez računa."
+          "accounts": "Odjavljuje te s Microsoft računa i uklanja profile bez računa.",
+          "installations": "Briše sve instalacije zajedno s mapama igre: svjetovima, modovima, postavkama i snimcima ekrana."
         },
         "userData": "Ove instalacije sadrže stvari koje si napravio ili dodao:",
         "backUpFirst": "Napravi rezervne kopije prije brisanja (svaku u cijelosti; možeš ih vratiti u odjeljku Rezervne kopije)",
@@ -3738,7 +3738,6 @@
       },
       "leave": {
         "title": "Ukloni pokretač s ovog računara",
-        "lead": "Ovim se briše sve što pokretač čuva na ovom računaru: igre, modovi i svjetovi, postavke, prijave na račune, automatsko pokretanje, prečice i pločice u Steamu. Slike i svjetovi također će biti izbrisani, zato prvo sačuvaj sve što želiš zadržati.",
         "data": "Igre, modovi i svjetovi: {size} u {path}",
         "dataKept": "Fascikla s podacima {path} ne pripada pokretaču i neće biti izbrisana.",
         "uninstallerLead": "To radi Windowsov program za deinstalaciju. Pitat će te želiš li zadržati igre, modove i svjetove, a zatim ukloniti sve ostalo.",
@@ -3762,7 +3761,8 @@
         "copy": "Kopiraj",
         "copied": "Kopirano",
         "quit": "Zatvori pokretač",
-        "uninstallerOpened": "Program za deinstalaciju je otvoren. Prati korake do kraja."
+        "uninstallerOpened": "Program za deinstalaciju je otvoren. Prati korake do kraja.",
+        "lead": "Ovim se briše sve što pokretač čuva na ovom računaru: igre, modovi i svjetovi, postavke, prijave na račune, automatsko pokretanje, prečice i pločice u Steamu. I tvoji snimci ekrana i svjetovi bit će izbrisani, zato prvo sačuvaj sve što želiš zadržati."
       },
       "phoneJava": {
         "title": "Java na telefonu",
@@ -3802,8 +3802,6 @@
       "friendsHint": "Pozivi u svjetove, otvoreni svjetovi prijatelja i zahtjevi za prijateljstvo.",
       "worldBackups": "Podsjeti me na rezervne kopije svjetova",
       "worldBackupsHint": "Kartica kada za svijet u kojem si nedavno igrao već dvije sedmice nije napravljena rezervna kopija.",
-      "memories": "Slike iz prošlosti",
-      "memoriesHint": "Jednom sedmično, slika snimljena prije mjesec ili godinu dana.",
       "week": "Sedmični pregled",
       "weekHint": "Izračunava se samo na ovom računaru i nigdje se ne šalje.",
       "alerts": "Minecraft događaji i prekidi rada",
@@ -3879,7 +3877,9 @@
       "videoLangEmpty": "Nijedan jezik nije odabran — koristi se jezik interfejsa ({language}).",
       "videoLangLimit": "Odabran je najveći broj jezika: {max, number}. Uklonite jedan da dodate drugi.",
       "videoLangRemove": "Uklonite {name}",
-      "videoLangInterfaceNote": "Videozapisi i prijenosi automatski se biraju prema jeziku interfejsa ({language})."
+      "videoLangInterfaceNote": "Videozapisi i prijenosi automatski se biraju prema jeziku interfejsa ({language}).",
+      "memories": "Snimci ekrana iz prošlosti",
+      "memoriesHint": "Jednom sedmično — snimak ekrana napravljen prije mjesec ili godinu dana."
     },
     "privacy": {
       "stats": "Anonimna statistika",
@@ -4105,12 +4105,12 @@
       },
       "exportTitle": "Izvoz dijagnostike",
       "exportExplanation": "Kreira ZIP datoteku koju možeš priložiti zahtjevu za podršku. Sadrži podatke o pokretaču i sistemu, verzije i stanje instalacija, rezultate nedavnih operacija i izlazne zapise posljednja tri pokretanja koje je prikupio pokretač. Putanje do tvoje početne mape i mape pokretača se skraćuju, a tokeni za prijavu uklanjaju.",
-      "exportExcluded": "Nikad se ne uključuju: podaci o računima, tokeni za prijavu, datoteke s argumentima pokretanja, svjetovi, slike, postavke ni druge datoteke iz mapa igre.",
       "exportButton": "Izvezi…",
       "exported": "Sačuvano kao {name}. Provjeri datoteku prije slanja.",
       "exportCancelled": "Izvoz otkazan.",
       "running": "U toku",
-      "now": "sada"
+      "now": "sada",
+      "exportExcluded": "Nikad se ne uključuju: podaci o računima, tokeni za prijavu, datoteke s argumentima pokretanja, svjetovi, snimci ekrana, postavke i druge datoteke iz mapa igre."
     },
     "about": {
       "title": "O programu",
@@ -4312,12 +4312,8 @@
       }
     },
     "gallery": {
-      "title": "Slike",
-      "summary": "{count, plural, one {# slika} few {# slike} other {# slika}} · {size}",
       "all": "Sve slike",
-      "count": "{count, plural, one {# slika} few {# slike} other {# slika}}",
       "refresh": "Osvježi",
-      "open": "Otvori sliku od {date}",
       "details": "{date} · {size}",
       "dimensions": "{width} × {height}",
       "position": "{index, number} od {count, number}",
@@ -4327,13 +4323,9 @@
       "openFile": "Otvori u pregledniku slika",
       "reveal": "Prikaži u fascikli",
       "delete": "Izbriši",
-      "confirmDelete": "Izbrisati ovu sliku? Nećeš je moći vratiti.",
-      "deleted": "Slika je izbrisana.",
       "cancel": "Otkaži",
       "group": "{name}, {game}",
-      "loading": "Tražimo slike…",
       "installations": "Instalacije",
-      "storage": "Sve slike zauzimaju {size}",
       "noShots": "Nema slika",
       "pressF2": "Pritisni F2 u igri",
       "lastLine": "posljednja slika {date}",
@@ -4350,23 +4342,21 @@
       "day": "{day} · {count, plural, one {# slika} few {# slike} other {# slika}}",
       "keys": {
         "title": "Kako slikati",
-        "shot": "Slika",
         "shotHint": "Slika će se ovdje pojaviti sama",
         "hide": "Sakrij interfejs",
         "hideHint": "Sakrij ruku i trake",
         "camera": "Kamera",
-        "cameraHint": "Pogled straga i sprijeda"
+        "cameraHint": "Pogled straga i sprijeda",
+        "shot": "Snimak ekrana"
       },
       "first": {
         "title": "Napravi prvu sliku",
-        "text": "Pritisni F2 u igri. Slika će se sačuvati u fascikli instalacije i odmah pojaviti ovdje, s datumom i veličinom.",
         "others": "Posljednje slike iz drugih instalacija",
         "most": "{name} · {count, number}",
-        "otherOpen": "Otvori sliku instalacije {name} od {date}"
+        "text": "Pritisni F2 u igri. Snimak ekrana će se sačuvati u fascikli instalacije i odmah pojaviti ovdje, s datumom i veličinom.",
+        "otherOpen": "Otvori snimak ekrana instalacije {name} od {date}"
       },
       "start": {
-        "title": "Slike će se pojaviti nakon prve igre",
-        "text": "Slike iz svih instalacija automatski se skupljaju ovdje, razvrstane po instalacijama i danima.",
         "steps": "Kako radi",
         "create": "Napravi instalaciju",
         "createHint": "Bilo koja verzija i modovi",
@@ -4374,19 +4364,29 @@
         "pressHint": "Slika se čuva u fascikli instalacije",
         "look": "Pogledaj ih ovdje",
         "lookHint": "Otvori, prikaži u fascikli, izbriši",
-        "broughtIn": "Uvezene instalacije zadržavaju svoje slike"
+        "title": "Snimci ekrana će se pojaviti nakon prve igre",
+        "text": "Snimci ekrana iz svih tvojih instalacija automatski se skupljaju ovdje, poredani po instalacijama i danima.",
+        "broughtIn": "Uvezene instalacije zadržavaju svoje snimke ekrana"
       },
       "examples": "Ovako će izgledati",
       "example": "Primjer",
       "openExample": "Otvori primjer {index, number} od {count, number}",
       "credit": "Primjeri: slike autora Xbox México, licenca CC BY 3.0",
       "phone": {
-        "pressShot": "Dugme „Slika“ u igri",
         "shotHint": "U igri pod „Više“. Slika će se ovdje pojaviti sama",
         "hideHint": "Također pod „Više“: sakrij ruku i dugmad",
         "cameraHint": "Dugme u igri: pogled straga i sprijeda",
-        "firstText": "U igri pritisni dugme „Slika“ pod „Više“. Slika će se sačuvati u fascikli instalacije i odmah pojaviti ovdje, s datumom i veličinom."
-      }
+        "pressShot": "Dugme „Snimak ekrana“ u igri",
+        "firstText": "U igri dodirni dugme „Snimak ekrana“ u meniju „Još“. Snimak ekrana će se sačuvati u fascikli instalacije i odmah pojaviti ovdje, s datumom i veličinom."
+      },
+      "title": "Snimci ekrana",
+      "summary": "{count, plural, one {# snimak ekrana} few {# snimka ekrana} other {# snimaka ekrana}} · {size}",
+      "count": "{count, plural, one {# snimak ekrana} few {# snimka ekrana} other {# snimaka ekrana}}",
+      "open": "Otvori snimak ekrana od {date}",
+      "confirmDelete": "Izbrisati ovaj snimak ekrana? Nećeš ga moći vratiti.",
+      "deleted": "Snimak ekrana je izbrisan.",
+      "loading": "Tražim snimke ekrana…",
+      "storage": "Svi snimci ekrana zauzimaju {size}"
     },
     "mods": {
       "title": "Modovi",
@@ -7344,9 +7344,6 @@
         "openWorlds": "Otvori svjetove"
       },
       "shot": {
-        "from": "Slika od {nick}",
-        "mine": "Tvoja slika",
-        "loading": "Učitavanje slike…",
         "comingFrom": "Stiže kada {nick} bude na mreži",
         "waitFor": "Šalje se kada {nick} bude na mreži",
         "notYet": "Još nije primljena",
@@ -7354,44 +7351,47 @@
         "deliveredSome": "Primilo {got} od {count}",
         "retry": "Pokušaj ponovo",
         "facts": "{size} · {width} × {height}",
-        "open": "Otvori sliku",
         "save": "Sačuvaj",
         "saving": "Čuvanje…",
         "saved": "Sačuvano: {name}",
-        "saveTitle": "Sačuvaj sliku",
         "copy": "Kopiraj",
         "copied": "Kopirano",
         "close": "Zatvori",
-        "attach": "Pošalji sliku",
-        "recent": "Nedavne slike",
-        "noShots": "Još nema slika. Pritisni F2 u igri da napraviš sliku.",
-        "loadingShots": "Traženje slika…",
-        "shotFrom": "Slika, {date}",
-        "sending": "Slanje slike…",
-        "preview": "Slika",
         "problems": {
           "signedOut": "Prijavi se na svoj račun pokretača.",
           "network": "Nema veze s prijateljem ili serverom. Pokušaj kasnije.",
           "notFriends": "Više niste prijatelji.",
           "muted": "Trenutno ne možeš pisati u razgovorima.",
-          "tooMany": "Previše slika zaredom. Pokušaj malo kasnije.",
-          "unreadable": "Ova slika se ne može učitati.",
-          "mismatch": "Slika nije prošla provjeru pa nije prikazana.",
-          "expired": "Slika više nije dostupna: prošlo je 7 dana ili je izbrisana kod pošiljaoca.",
-          "invalid": "Ova slika nije dostupna.",
-          "server": "Nije uspjelo. Pokušaj ponovo."
+          "server": "Nije uspjelo. Pokušaj ponovo.",
+          "tooMany": "Prebrzo šalješ snimke ekrana. Pokušaj ponovo malo kasnije.",
+          "unreadable": "Ovaj snimak ekrana se ne može pročitati.",
+          "mismatch": "Ovaj snimak ekrana nije prošao provjeru pa je skriven.",
+          "expired": "Ovaj snimak ekrana više nije dostupan. Prošlo je 7 dana ili je obrisan kod pošiljaoca.",
+          "invalid": "Ovaj snimak ekrana nije dostupan."
         },
         "share": {
           "button": "Prijatelju",
-          "title": "Pošalji sliku",
           "lead": "Šalje se direktno prijatelju, bez naših servera.",
           "invite": "Pošalji",
           "inviteName": "Pošalji: {name}",
-          "signedOut": "Prijavi se na svoj račun pokretača da šalješ slike prijateljima.",
-          "noFriends": "Dodaj prijatelje na kartici Prijatelji da im šalješ slike.",
-          "noLauncherHint": "Dok je prijatelj ne primi, slika čeka na ovom računaru najviše 7 dana."
+          "title": "Pošalji snimak ekrana",
+          "signedOut": "Prijavi se na svoj račun pokretača da šalješ snimke ekrana prijateljima.",
+          "noFriends": "Dodaj prijatelje na kartici Prijatelji da im šalješ snimke ekrana.",
+          "noLauncherHint": "Snimak ekrana ostaje na ovom računaru dok ga prijatelj ne primi, najduže 7 dana."
         },
-        "noShotsPhone": "Još nema slika. Sliku u igri možeš napraviti dugmetom Slika u meniju Još."
+        "from": "Snimak ekrana od {nick}",
+        "mine": "Tvoj snimak ekrana",
+        "loading": "Učitavanje snimka ekrana…",
+        "open": "Otvori snimak ekrana",
+        "saveTitle": "Sačuvaj snimak ekrana",
+        "attach": "Pošalji snimak ekrana",
+        "recent": "Nedavni snimci ekrana",
+        "noShots": "Još nema snimaka ekrana. Pritisni F2 u igri da napraviš snimak.",
+        "loadingShots": "Traženje snimaka ekrana…",
+        "shotFrom": "Snimak ekrana, {date}",
+        "sending": "Slanje snimka ekrana…",
+        "preview": "Snimak ekrana",
+        "noShotsPhone": "Još nema snimaka ekrana. Da napraviš snimak u igri, pritisni dugme „Snimak ekrana“ pod „Više“."
       },
       "pack": {
         "shared": "{nick} te poziva u modpack",
@@ -7514,6 +7514,66 @@
         "shareServer": "Prikaži prijateljima server na kojem igram",
         "shareServerHint": "Prijatelji se mogu pridružiti vašem javnom serveru jednim klikom.",
         "joinServer": "Pridruži se serveru {server}"
+      },
+      "addOrGroup": "Dodaj prijatelja ili kreiraj grupu",
+      "fenek": {
+        "name": "Fenek",
+        "role": "AI pomoćnik pokretača",
+        "preview": "Pomažem s modovima, rušenjem igre i igranjem s prijateljima",
+        "tip": "Fenek je AI pomoćnik i može pogriješiti. Ne šalji mu lozinke, e-mail adrese ni brojeve telefona.",
+        "tipOk": "Jasno",
+        "greeting": "Zdravo! Ja sam Fenek. Pitaj me o instalacijama, modovima, igranju s prijateljima ili rušenju igre, a ja ću potražiti odgovor na našim stranicama za pomoć.",
+        "write": "Pitaj Feneka",
+        "send": "Pošalji",
+        "typing": "Fenek piše…",
+        "you": "Ti, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Pomoć: {title}",
+        "actions": {
+          "open_mods": "Otvori modove",
+          "open_installations": "Otvori instalacije",
+          "open_friends": "Otvori prijatelje",
+          "open_settings": "Otvori postavke",
+          "open_accounts": "Otvori račune",
+          "ask_team": "Pitaj tim"
+        },
+        "kinds": {
+          "fallback": "Nisam uspio odgovoriti na to pitanje. Pokušaj pitati drugačije.",
+          "safety": "O tome je najbolje razgovarati s odraslom osobom kojoj vjeruješ. Ako ti je loše ili te strah, reci roditeljima ili drugoj odrasloj osobi koju poznaješ.",
+          "off": "Fenek se trenutno odmara. Navrati malo kasnije."
+        },
+        "problems": {
+          "signed_out": "Prijavi se na svoj račun u pokretaču da pitaš Feneka.",
+          "network": "Nema veze sa serverom. Provjeri internetsku vezu.",
+          "away": "Fenek trenutno nije tu. Navrati malo kasnije.",
+          "waiting": "Fenek još odgovara na tvoje prethodno pitanje.",
+          "limit": "To je sve od pitanja za danas. Vrati se sutra.",
+          "busy": "Mnogo igrača trenutno postavlja pitanja Feneku. Pokušaj ponovo za minutu.",
+          "slow": "Fenek nije stigao odgovoriti na vrijeme. Pitaj ponovo.",
+          "muted": "Trenutno ne možeš pisati u chatovima.",
+          "banned": "Tvom računu nije dozvoljeno korištenje chatova.",
+          "email_not_confirmed": "Potvrdi svoju e-mail adresu da pitaš Feneka.",
+          "invalid": "Ovo pitanje se ne može poslati. Skrati ga.",
+          "server": "Nešto je pošlo po zlu. Pokušaj ponovo."
+        },
+        "secret": "Ovo liči na kod ili lozinku. Feneku to ne treba, pa poruka nije poslana.",
+        "menu": "Opcije chata s Fenekom",
+        "report": "Prijavi zadnji odgovor",
+        "reportHint": "Tim će pregledati odgovor i tvoje pitanje",
+        "reported": "Hvala! Tim će pregledati ovaj odgovor.",
+        "clear": "Obriši razgovor",
+        "clearAsk": "Obrisati razgovor s Fenekom? Čuva se samo na ovom uređaju.",
+        "clearYes": "Obriši",
+        "cancel": "Otkaži",
+        "crashAsk": "Pitaj Feneka",
+        "crashQuestion": "Igra mi se zaustavila: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Izgleda da je problem u ovim modovima: {mods}.",
+        "crashWhat": "Šta da radim?",
+        "suggest": "Predloži za pomoć",
+        "suggestHint": "Timu se šalje samo ovo pitanje, bez tvog imena i ostatka razgovora. Na osnovu takvih pitanja tim dodaje odgovore na stranice za pomoć.",
+        "suggested": "Hvala! Tim će pogledati šta može dodati na stranice za pomoć.",
+        "suggestedMark": "Poslano timu"
       }
     },
     "voice": {
@@ -8055,7 +8115,6 @@
       "advancedClose": "Sakrij",
       "summaryLabel": "Sažetak postavki",
       "mods": "{count, plural, =0 {bez modova} one {# mod} few {# moda} other {# modova}}",
-      "usedHint": "Igra, modovi, svjetovi i slike",
       "played": "Zadnje pokretanje: {when}",
       "neverPlayed": "Još nije pokrenuto",
       "playedHint": "Promjene će se primijeniti pri sljedećem pokretanju igre",
@@ -8105,7 +8164,8 @@
       "offline": "Bez mreže",
       "offlineHint": "Za samostalnu igru: igra ne pristupa internetu, pa serveri i izgledi prijatelja neće raditi",
       "offlineNeedsSandbox": "Radi samo uz izolaciju",
-      "offlineNone": "Nije dostupno na ovom računaru"
+      "offlineNone": "Nije dostupno na ovom računaru",
+      "usedHint": "Igra, modovi, svjetovi i snimci ekrana"
     },
     "refreshing": {
       "busy": "Osvježavanje…",
@@ -8590,7 +8650,6 @@
         "pickItem": "Odaberi blok",
         "command": "Unesi komandu",
         "socialInteractions": "Interakcije s igračima",
-        "screenshot": "Napravi sliku",
         "togglePerspective": "Promijeni perspektivu",
         "smoothCamera": "Filmska kamera",
         "fullscreen": "Prikaz preko cijelog ekrana",
@@ -8601,7 +8660,8 @@
         "advancements": "Napredak",
         "quickActions": "Brze radnje",
         "toggleGui": "Prikaži/Sakrij interfejs",
-        "hotbar": "Polje brze trake {n}"
+        "hotbar": "Polje brze trake {n}",
+        "screenshot": "Napravi snimak ekrana"
       },
       "keyNames": {
         "space": "Razmak",
@@ -8655,9 +8715,9 @@
           "resourcepacks": "Mapa paketa resursa",
           "shaderpacks": "Mapa šejdera",
           "logs": "Mapa zapisa",
-          "screenshots": "Mapa slika",
           "config": "Mapa postavki",
-          "crashReports": "Mapa izvještaja o rušenju"
+          "crashReports": "Mapa izvještaja o rušenju",
+          "screenshots": "Mapa snimaka ekrana"
         },
         "intro": "Sistemski softver telefona nije dozvolio direktno otvaranje upravitelja datoteka. Ovu mapu možete otvoriti ručno u aplikaciji Datoteke ili ZArchiver — pokretač je već povezan sa sistemskom pohranom Androida.",
         "pathLabel": "Putanja u upravitelju datoteka",
@@ -8905,7 +8965,6 @@
       "friends": {
         "calling": "vas zove",
         "siteLink": "S web-stranice pokretača",
-        "screenshot": "Poslao je sliku",
         "packInvite": "Poziva vas da instalirate modpack",
         "packUpdated": "Modpack je ažuriran",
         "friendRequest": "želi vas dodati za prijatelja",
@@ -8915,7 +8974,8 @@
         "inviteServer": "Poziv na server",
         "askWorld": "Traži poziv u svijet",
         "askOpenWorld": "Traži da otvorite svijet",
-        "catalogProject": "Iz kataloga modova"
+        "catalogProject": "Iz kataloga modova",
+        "screenshot": "Poslao je snimak ekrana"
       },
       "worlds": {
         "open": "Svijet je otvoren",
@@ -9016,7 +9076,6 @@
         "swap": "Zamijeni ruke",
         "players": "Igrači",
         "pick": "Uzmi blok",
-        "screenshot": "Slika",
         "hideHud": "Sakrij interfejs",
         "keyboard": "Tastatura",
         "edit": "Raspored",
@@ -9028,7 +9087,8 @@
         "pointer": "Pokazivač",
         "swimDown": "Zaroni",
         "flyDown": "Dolje",
-        "dismount": "Sjaši"
+        "dismount": "Sjaši",
+        "screenshot": "Snimak ekrana"
       },
       "phoneSettings": {
         "settings": "Postavke",
@@ -9132,7 +9192,7 @@
       },
       "files": {
         "portableMarker": "Ovaj pokretač čuva svoje podatke u folderu launcher-data pored sebe.\nIzbrišite ovu datoteku da biste ponovo koristili korisnički folder s podacima.\n",
-        "diagnosticsReadme": "Izvoz dijagnostike pokretača\n\nU arhivi se nalaze:\n- summary.json: verzija pokretača, operativni sistem, postavke, verzije i stanje instalacija,\n  rezultati nedavnih radnji i pokretanja, obavijesti o pohrani, stanje računa (bez podataka profila).\n- jobs.json: rezultati instaliranja i popravke (bez planova i spiskova datoteka).\n- runs/{run}/output*.log: izlaz igre koji je pokretač zabilježio pri posljednjim pokretanjima;\n  nakon rušenja i diagnosis.json (objašnjenje), crash-report.txt i\n  jvm-error.log (kopije izvještaja o rušenju igre iz kojih su uklonjeni osjetljivi podaci).\n- launcher.log: završni dio dnevnika samog pokretača.\n- launcher-crashes/*.json: problemi samog pokretača (greške, zamrzavanja, nepravilna zatvaranja).\n\nNikada se ne uključuju: zapisi računa, tokeni za prijavu, datoteke s argumentima pokretanja,\nzapisi o instaliranju, svjetovi, slike, postavke igre ni bilo koje druge datoteke iz foldera igre.\nPutanje do ličnog foldera i foldera s podacima pokretača su skraćene, a vrijednosti nalik tokenima zamijenjene su sa\n{redacted}. Pregledajte datoteke prije nego što ih podijelite.\n"
+        "diagnosticsReadme": "Izvoz dijagnostike pokretača\n\nSadržaj arhive:\n- summary.json: verzija pokretača, operativni sistem, postavke, verzije i stanje instalacija,\n  rezultati nedavnih radnji i pokretanja, obavijesti o pohrani, stanje računa (bez podataka profila).\n- jobs.json: rezultati instaliranja i popravki (bez planova i spiskova datoteka).\n- runs/{run}/output*.log: izlaz igre koji je pokretač zabilježio tokom posljednjih pokretanja;\n  nakon rušenja i diagnosis.json (objašnjenje), crash-report.txt i\n  jvm-error.log (kopije izvještaja o rušenju igre s uklonjenim osjetljivim podacima).\n- launcher.log: završni dio dnevnika samog pokretača.\n- launcher-crashes/*.json: problemi samog pokretača (greške, zamrzavanja, nepravilni završeci rada).\n\nNikad se ne uključuju: zapisi o računima, tokeni za prijavu, datoteke s argumentima pokretanja,\nzapisi o instaliranju, svjetovi, snimci ekrana, postavke igre ni bilo koje druge datoteke iz foldera igre.\nPutanje do početnog foldera i foldera s podacima pokretača su skraćene, a vrijednosti koje liče na tokene zamijenjene su sa\n{redacted}. Pregledaj datoteke prije nego što ih podijeliš.\n"
       },
       "customJava": {
         "title": "Pokrenuti ovu Javu?",
@@ -9213,20 +9273,19 @@
       "dismiss": "Ne prikazuj više"
     },
     "rosetta": {
-      "title": "Instalirajte Rosetta 2 za pokretanje",
-      "lead": "Starije verzije Minecrafta na Macu koriste biblioteke za Intel. Instalirajte Appleov Rosetta 2 samo jednom kako bi mogle raditi na Apple Silicon čipovima.",
-      "leadVersion": "Minecraft {version} na Macu koristi biblioteke za Intel. Instalirajte Appleov Rosetta 2 samo jednom kako bi ova verzija mogla raditi na Apple Silicon čipovima.",
-      "stepOpen": "Otvorite Terminal na svom Macu.",
-      "stepRun": "Zalijepite i pokrenite ovu naredbu, a zatim potvrdite instalaciju:",
-      "stepRetry": "Vratite se ovdje i pritisnite „Pokušaj ponovo“. Rosetta 2 trebate instalirati samo jednom.",
-      "commandLabel": "Naredba za instalaciju Rosetta 2 u Terminalu",
-      "copy": "Kopiraj",
-      "copied": "Kopirano",
-      "copyFailed": "Kopiranje naredbe nije uspjelo — označite je i kopirajte ručno.",
-      "openTerminal": "Otvori Terminal",
+      "title": "Ovoj verziji treba Rosetta 2",
+      "lead": "Starije verzije Minecrafta napravljene su za Mac računare s Intel procesorima. Appleova Rosetta 2 omogućava im da rade na ovom Macu, a treba je instalirati samo jednom.",
+      "leadVersion": "Minecraft {version} napravljen je za Mac računare s Intel procesorima. Appleova Rosetta 2 omogućava mu da radi na ovom Macu, a treba je instalirati samo jednom.",
       "tryAgain": "Pokušaj ponovo",
-      "close": "Zatvori",
-      "howToInstall": "Kako instalirati Rosetta 2"
+      "howToInstall": "Instaliraj Rosettu 2",
+      "password": "Mac će tražiti lozinku za tvoj računar. Ako je ne znaš, zamoli nekog odraslog da je unese.",
+      "install": "Instaliraj",
+      "notNow": "Ne sada",
+      "installing": "Instaliranje Rosette 2… Nakon toga će se instalacija za {name} automatski nastaviti.",
+      "installingAlone": "Instaliranje Rosette 2…",
+      "cancelled": "Rosetta 2 nije instalirana jer je prozor za unos lozinke zatvoren.",
+      "failed": "Nije uspjela instalacija Rosette 2. Provjeri internetsku vezu i pokušaj ponovo.",
+      "help": "Rosetta 2 je besplatan Appleov alat koji omogućava da aplikacije napravljene za Mac računare s Intel procesorima rade na Mac računarima s Apple čipovima. Klikom na „Instaliraj“ prihvataš Appleovu licencu za ovaj alat. Rosettu 2 možeš instalirati i samostalno: otvori Terminal i pokreni naredbu {command}."
     }
   },
   "errors": {
@@ -9375,7 +9434,6 @@
     "Creating the launcher data folder": "Kreiranje mape podataka pokretača",
     "Creating the new data folder": "Kreiranje nove mape podataka",
     "Creating the server pack": "Kreiranje serverskog modpacka",
-    "Deleting a screenshot": "Brisanje slike",
     "Deleting the file": "Brisanje datoteke",
     "Deleting the installation": "Brisanje instalacije",
     "Deleting the old data folder": "Brisanje stare mape s podacima",
@@ -9512,7 +9570,6 @@
     "RTX Remix runs on Windows only.": "RTX Remix radi samo na Windowsu.",
     "Reading RTX Remix": "Čitanje RTX Remixa",
     "RTX Remix stopped loading unexpectedly.": "Čitanje RTX Remixa neočekivano je prekinuto.",
-    "Reading a screenshot": "Čitanje slike",
     "Reading accounts": "Čitanje računa",
     "Reading an installation": "Čitanje instalacije",
     "Reading settings": "Čitanje postavki",
@@ -9797,7 +9854,6 @@
     "The saves folder isn’t a normal folder.": "Mapa svjetova nije obična mapa.",
     "That installation’s saves folder isn’t a folder.": "Mapa svjetova te instalacije nije mapa.",
     "This installation’s saves folder isn’t a folder.": "Mapa svjetova ove instalacije nije mapa.",
-    "Couldn’t open the screenshot.": "Nije moguće otvoriti sliku.",
     "The search was stopped.": "Pretraga je zaustavljena.",
     "The server check was cancelled.": "Provjera servera je otkazana.",
     "The server check was interrupted.": "Provjera servera je prekinuta.",
@@ -10060,11 +10116,6 @@
     "This room's world is kept on another computer.": "Svijet ove sobe čuva se na drugom računaru.",
     "This screen can’t open when the launcher starts.": "Ovaj odjeljak se ne može otvoriti pri pokretanju pokretača.",
     "This screen can’t be saved as the last one opened.": "Ovaj odjeljak se ne može zapamtiti kao posljednji otvoreni.",
-    "This screenshot does not exist.": "Ova slika ne postoji.",
-    "This screenshot isn’t a PNG image the launcher can read.": "Ova slika nije PNG slika koju pokretač može pročitati.",
-    "This screenshot is too big to copy.": "Ova slika je prevelika za kopiranje.",
-    "This screenshot name is invalid.": "Naziv ove slike nije važeći.",
-    "This screenshot no longer exists.": "Ova slika više ne postoji.",
     "This search can’t be done.": "Ova pretraga nije moguća.",
     "This server is not in the game's server list.": "Ovog servera nema na spisku servera igre.",
     "This sign-in was replaced by a newer account action.": "Ovu prijavu zamijenila je novija radnja s računom.",
@@ -10254,8 +10305,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Ova datoteka nije mod za Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Prevucite samo jednu mapu, zip ili .mrpack.",
     "Too many files selected.": "Odabrano je previše datoteka.",
-    "Opening Terminal": "Otvaranje Terminala",
-    "Opening Terminal is only available on macOS.": "Terminal se može otvoriti samo na macOS-u.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Za ovu verziju Minecrafta na računarima s Apple Silicon čipom potrebna je Rosetta 2. Otvorite Terminal, pokrenite komandu: softwareupdate --install-rosetta, pa pokušajte ponovo.",
     "Nothing is waiting to be taken out.": "Ovdje nema ničega za uklanjanje.",
     "Nothing is waiting to be tried again.": "Ovdje nema ničega za ponovni pokušaj.",
@@ -10270,6 +10319,19 @@
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Previše toga čeka u Preuzimanjima. Sačekajte da se dio preuzimanja završi.",
     "Wait until the builds in Downloads are imported.": "Sačekajte da se uvezu modpackovi iz Preuzimanja.",
     "Choose a name for the installation.": "Unesi naziv instalacije.",
-    "Choose an installation to update.": "Odaberi instalaciju za ažuriranje."
+    "Choose an installation to update.": "Odaberi instalaciju za ažuriranje.",
+    "Couldn’t open the screenshot.": "Snimak ekrana se ne može otvoriti.",
+    "Deleting a screenshot": "Brisanje snimka ekrana",
+    "Reading a screenshot": "Čitanje snimka ekrana",
+    "This screenshot does not exist.": "Ovaj snimak ekrana ne postoji.",
+    "This screenshot is too big to copy.": "Ovaj snimak ekrana je prevelik za kopiranje.",
+    "This screenshot isn’t a PNG image the launcher can read.": "Pokretač ne može pročitati ovaj snimak ekrana kao PNG sliku.",
+    "This screenshot name is invalid.": "Neispravan naziv snimka ekrana.",
+    "This screenshot no longer exists.": "Ovaj snimak ekrana više ne postoji.",
+    "Installing Rosetta 2": "Instaliranje Rosette 2",
+    "Rosetta 2 could not be installed.": "Nije uspjela instalacija Rosette 2.",
+    "The Rosetta 2 install stopped.": "Instalacija Rosetta 2 je prekinuta.",
+    "The Rosetta 2 install was cancelled.": "Instalacija Rosetta 2 je otkazana.",
+    "The game for this installation is running. Close it, then try again.": "Igra iz ove instalacije je pokrenuta. Zatvori je pa pokušaj ponovo."
   }
 }

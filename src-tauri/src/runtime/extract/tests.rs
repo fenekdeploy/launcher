@@ -138,6 +138,10 @@ fn link_targets_resolve_inside_the_root_only() {
     assert!(resolve_link(&link("jdk/a"), "/etc/passwd").is_none());
     assert!(resolve_link(&link("a"), "..").is_none());
     assert!(resolve_link(&link("jdk/a"), "C:\\x").is_none());
+    // Going up after a name: the name may be a link the disk follows first
+    // (`x/y/up -> ..`, then `x/y/up2 -> up/../..` leaves the root on disk).
+    assert!(resolve_link(&link("x/y/up2"), "up/../..").is_none());
+    assert!(resolve_link(&link("jdk/a"), "lib/../b").is_none());
 }
 
 #[cfg(unix)]

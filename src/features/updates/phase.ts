@@ -20,3 +20,11 @@ export function phaseText(update: UpdateView): string | null {
       return onPhone() ? t.readyPhone({ version }) : t.ready({ version });
   }
 }
+
+/** A phone's sheet: the update while it is offered, downloads or is ready. */
+export function inSheet(update: UpdateView): boolean {
+  return (
+    onPhone() &&
+    (update.phase === 'available' || update.phase === 'downloading' || update.phase === 'ready')
+  );
+}

@@ -1,0 +1,249 @@
+// The conversation with Fenek, the AI helper in Friends. It is kept only on this
+// device, per launcher account: the friends service keeps none of it, and each question
+// takes the latest turns with it, Fenek's with the service's marks.
+
+import type { FenekAction, FenekAnswer, FenekTurn } from '../../lib/contracts';
+import picture from './fenek.webp';
+import { showChat } from './showChat';
+
+/** Fenek's place among the chats; a real chat's id is a UUID. */
+export const FENEK = 'fenek';
+/** The picture of Fenek in the list and the chat. */
+export const FENEK_PICTURE = picture;
+/** Characters of a question at most, and of an answer (as the core checks them). */
+export const MAX_QUESTION = 500;
+const MAX_ANSWER = 700;
+const MAX_TITLE = 120;
+/** Lines kept on the device; the oldest go first. */
+const MAX_LINES = 100;
+/** Earlier turns a question takes with it. */
+const TURNS = 5;
+
+const ACTIONS: readonly FenekAction[] = [
+  'open_mods',
+  'open_installations',
+  'open_friends',
+  'open_settings',
+  'open_accounts',
+  'ask_team',
+];
+const KINDS: readonly FenekAnswer['kind'][] = ['words', 'fallback', 'safety', 'off'];
+
+/** One line of the conversation. */
+export interface FenekLine {
+  who: 'player' | 'fenek';
+  /** The player's words, or Fenek's; empty for a fixed text of the catalog. */
+  text: string;
+  /** When it was said (Unix milliseconds). */
+  at: number;
+  kind: FenekAnswer['kind'];
+  link: string;
+  title: string;
+  action: FenekAction | '';
+  mark: string;
+  /** The player reported this answer to the team. */
+  reported: boolean;
+  /** The player sent the question before this answer to the help's list. */
+  suggested: boolean;
+}
+
+export interface FenekConversation {
+  /** When the conversation began: the greeting's time. */
+  started: number;
+  lines: FenekLine[];
+}
+
+const key = (account: string) => `fenek.chat.${account}`;
+const TIP_KEY = 'fenek.tipSeen';
+
+const HELP = /^\/(?:[a-z][a-z0-9-]{1,7}\/)?help\/[A-Za-z0-9/_.-]*\/$/;
+const MARK = /^[0-9a-f]{32}$/;
+
+/** Characters as the core counts them (code points). */
+export function charCount(text: string): number {
+  return Array.from(text).length;
+}
+
+function bounded(value: unknown, max: number): string | null {
+  return typeof value === 'string' && value.length <= max * 2 && charCount(value) <= max
+    ? value
+    : null;
+}
+
+/** A stored line, checked again: the storage is the device's, not ours. */
+function lineOf(value: unknown): FenekLine | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const v = value as Record<string, unknown>;
+  const who = v.who === 'player' || v.who === 'fenek' ? v.who : null;
+  const text = bounded(v.text, who === 'player' ? MAX_QUESTION : MAX_ANSWER);
+  const at = typeof v.at === 'number' && Number.isFinite(v.at) ? v.at : null;
+  const kind = KINDS.find((k) => k === v.kind) ?? null;
+  if (who === null || text === null || at === null || kind === null) return null;
+  const link =
+    typeof v.link === 'string' && v.link.length <= 200 && HELP.test(v.link) ? v.link : '';
+  const title = link === '' ? '' : (bounded(v.title, MAX_TITLE) ?? '');
+  return {
+    who,
+    text: who === 'player' || kind === 'words' ? text : '',
+    at,
+    kind: who === 'player' ? 'words' : kind,
+    link: who === 'fenek' && title !== '' ? link : '',
+    title: who === 'fenek' && title !== '' ? title : '',
+    action: who === 'fenek' ? (ACTIONS.find((a) => a === v.action) ?? '') : '',
+    mark:
+      who === 'fenek' && kind === 'words' && typeof v.mark === 'string' && MARK.test(v.mark)
+        ? v.mark
+        : '',
+    reported: v.reported === true,
+    suggested: who === 'fenek' && v.suggested === true,
+  };
+}
+
+/** The account's conversation on this device, or a new one. */
+export function loadConversation(account: string, now = Date.now()): FenekConversation {
+  try {
+    const raw = window.localStorage.getItem(key(account));
+    if (raw !== null && raw.length <= 512 * 1024) {
+      const value: unknown = JSON.parse(raw);
+      if (typeof value === 'object' && value !== null) {
+        const v = value as Record<string, unknown>;
+        const lines = Array.isArray(v.lines) ? v.lines.slice(-MAX_LINES).map(lineOf) : [];
+        if (typeof v.started === 'number' && Number.isFinite(v.started)) {
+          return { started: v.started, lines: lines.filter((l) => l !== null) };
+        }
+      }
+    }
+  } catch {
+    // Storage that cannot be read starts a new conversation.
+  }
+  return { started: now, lines: [] };
+}
+
+/** Keeps the conversation on this device. */
+export function saveConversation(account: string, conversation: FenekConversation) {
+  try {
+    window.localStorage.setItem(
+      key(account),
+      JSON.stringify({ ...conversation, lines: conversation.lines.slice(-MAX_LINES) }),
+    );
+  } catch {
+    // A full storage keeps the conversation for this run only.
+  }
+}
+
+/** Changes the account's conversation as kept on this device, even after its chat
+ * closed (an answer that came late), and returns it as it is now. */
+export function changeConversation(
+  account: string,
+  change: (lines: FenekLine[]) => FenekLine[],
+): FenekConversation {
+  const kept = loadConversation(account);
+  const changed = { ...kept, lines: change(kept.lines) };
+  saveConversation(account, changed);
+  return changed;
+}
+
+/** Forgets the account's conversation on this device. */
+export function clearConversation(account: string) {
+  try {
+    window.localStorage.removeItem(key(account));
+  } catch {
+    // Nothing to forget.
+  }
+}
+
+/** The latest turns a question takes with it: the player's, and Fenek's own words. */
+export function earlierTurns(lines: readonly FenekLine[]): FenekTurn[] {
+  return lines
+    .filter((l) => l.who === 'player' || (l.kind === 'words' && l.mark !== ''))
+    .slice(-TURNS)
+    .map((l) => ({ who: l.who, text: l.text, mark: l.mark }));
+}
+
+/** Fenek's line of an answer. */
+export function answerLine(answer: FenekAnswer, at: number): FenekLine {
+  const words = answer.kind === 'words';
+  return {
+    who: 'fenek',
+    text: words ? answer.text : '',
+    at,
+    kind: answer.kind,
+    link: words ? answer.link : '',
+    title: words ? answer.title : '',
+    action: words ? answer.action : '',
+    mark: words ? answer.mark : '',
+    reported: false,
+    suggested: false,
+  };
+}
+
+/** The latest answer the player can report, and the question before it. */
+export function reportable(
+  lines: readonly FenekLine[],
+): { index: number; question: string } | null {
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = lines[i];
+    if (line === undefined || line.who !== 'fenek') continue;
+    if (line.kind !== 'words' || line.mark === '' || line.reported) return null;
+    const asked = lines
+      .slice(0, i)
+      .reverse()
+      .find((l) => l.who === 'player');
+    return { index: i, question: asked?.text ?? '' };
+  }
+  return null;
+}
+
+/** Whether the player put the tip away. */
+export function tipSeen(): boolean {
+  try {
+    return window.localStorage.getItem(TIP_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function putTipAway() {
+  try {
+    window.localStorage.setItem(TIP_KEY, '1');
+  } catch {
+    // Shown again next time.
+  }
+}
+
+/** What another screen hands to Fenek's chat: the question to write in, and what Fenek
+ * already said about it there (the crash card's answer), or empty. */
+export interface Handed {
+  question: string;
+  said: string;
+}
+
+let waiting: Handed | null = null;
+
+/** Opens the chat with Fenek with `question` written in, for the player to send; `said`,
+ * Fenek's answer on another screen, joins the conversation as Fenek's words without a
+ * mark, so it is shown but never sent back as Fenek's. */
+export function askFenek(question: string, said = '') {
+  waiting = {
+    question: Array.from(question).slice(0, MAX_QUESTION).join(''),
+    said: bounded(said, MAX_ANSWER) ?? '',
+  };
+  showChat(FENEK);
+}
+
+/** What another screen handed over, left in place until `takeHanded`. */
+export function handed(): Handed | null {
+  return waiting;
+}
+
+/** Takes what was handed over, once: false when it was already taken. */
+export function takeHanded(value: Handed): boolean {
+  if (waiting !== value) return false;
+  waiting = null;
+  return true;
+}
+
+/** Fenek's words said on another screen, as a line of the conversation. */
+export function saidLine(text: string, at: number): FenekLine | null {
+  return lineOf({ who: 'fenek', text, at, kind: 'words' });
+}

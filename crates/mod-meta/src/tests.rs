@@ -1790,6 +1790,41 @@ mod natives {
         );
     }
 
+    /// A stored (not deflated) archive whose entries' last byte is flipped after the
+    /// checksum was taken, so every read inflates the whole entry and then fails.
+    fn zip_with_bad_crcs(entries: &[(&str, &[u8])]) -> Vec<u8> {
+        use std::io::Write;
+        let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        let options = zip::write::SimpleFileOptions::default()
+            .compression_method(zip::CompressionMethod::Stored);
+        let mut ends = Vec::new();
+        for (name, bytes) in entries {
+            zip.start_file(*name, options).unwrap();
+            zip.write_all(bytes).unwrap();
+            ends.push(zip.get_ref().unwrap().get_ref().len() - 1);
+        }
+        let mut out = zip.finish().unwrap().into_inner();
+        for end in ends {
+            out[end] ^= 0xFF;
+        }
+        out
+    }
+
+    #[test]
+    fn reads_that_fail_their_check_are_charged_to_the_budget() {
+        let mut lib = elf(true, 183);
+        lib.resize(64 * 1024, 0x5A);
+        let mut nested = zip_of(&[("a.txt", b"hello")]);
+        nested.resize(48 * 1024, 0);
+        let broken = zip_with_bad_crcs(&[("natives/libbad.so", &lib), ("inner.jar", &nested)]);
+        // Both reads fail at the end, after the whole entry was inflated: the library is
+        // judged by its head alone, the nested jar is left out, and both are paid for.
+        assert_eq!(natives_bytes(&broken).words(), ["android-arm64"]);
+        let (elf_bytes, jar_bytes) = crate::natives::charged(&broken);
+        assert_eq!(elf_bytes, lib.len() as u64);
+        assert_eq!(jar_bytes, nested.len() as u64);
+    }
+
     /// A reader that says it is larger than any jar read, and reads nothing.
     struct Huge;
 

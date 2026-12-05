@@ -4081,30 +4081,6 @@ pub async fn earn_recheck<R: Runtime>(app: AppHandle<R>, id: i64) -> crate::earn
         .await
 }
 
-/// Opens the platform's sign-in in the system browser to link a channel; the
-/// platform sends the browser back to earn.lapi.sh, never to the launcher.
-#[tauri::command]
-pub async fn earn_link_channel<R: Runtime>(
-    app: AppHandle<R>,
-    platform: String,
-) -> crate::earn::LinkStart {
-    use tauri_plugin_opener::OpenerExt;
-    let accounts = launcher_account_of(&app);
-    let url = match earn_of(&app)
-        .link_channel(&app.state::<AppState>(), &*accounts, &platform)
-        .await
-    {
-        Ok(url) => url,
-        Err(refused) => return refused,
-    };
-    match external::check_allowed(url.as_str()) {
-        Ok(url) if app.opener().open_url(url.as_str(), None::<&str>).is_ok() => {
-            crate::earn::LinkStart::Opened
-        }
-        _ => crate::earn::LinkStart::Unreachable,
-    }
-}
-
 /// Opens one of the player's videos on its platform.
 #[tauri::command(async)]
 pub fn earn_open_video<R: Runtime>(
@@ -4777,6 +4753,71 @@ pub async fn friends_report<R: Runtime>(
     reason: String,
 ) -> FriendsResult<()> {
     friends(&app).report(&app, message, &reason).await
+}
+
+// Fenek, the AI helper, as a contact in Friends. The conversation stays in the
+// interface on this device; these only ask, report and open a help page.
+
+type FenekResult<T> = Result<T, crate::fenek::FenekProblem>;
+
+/// Whether Fenek answers now.
+#[tauri::command]
+pub async fn fenek_status<R: Runtime>(app: AppHandle<R>) -> FenekResult<bool> {
+    crate::fenek::status(&friends(&app), &app).await
+}
+
+/// Asks Fenek, with the conversation's latest turns: the answer, checked.
+#[tauri::command]
+pub async fn fenek_ask<R: Runtime>(
+    app: AppHandle<R>,
+    text: String,
+    lang: String,
+    earlier: Vec<crate::fenek::FenekTurn>,
+) -> FenekResult<crate::fenek::FenekAnswer> {
+    if text.len() > 8 * 1024 || lang.len() > 32 || earlier.len() > 200 {
+        return Err(crate::fenek::FenekProblem::Invalid);
+    }
+    let latest = &earlier[earlier.len().saturating_sub(crate::fenek::MAX_TURNS * 2)..];
+    crate::fenek::ask(&friends(&app), &app, &text, &lang, latest).await
+}
+
+/// Reports one of Fenek's answers to the team, with the question before it.
+#[tauri::command]
+pub async fn fenek_report<R: Runtime>(
+    app: AppHandle<R>,
+    question: String,
+    answer: crate::fenek::FenekAnswer,
+) -> FenekResult<()> {
+    if question.len() > 8 * 1024 || answer.text.len() > 8 * 1024 {
+        return Err(crate::fenek::FenekProblem::Invalid);
+    }
+    crate::fenek::report(&friends(&app), &app, &question, &answer).await
+}
+
+/// Sends one question Fenek could not answer to the help's list, on the
+/// player's press.
+#[tauri::command]
+pub async fn fenek_suggest<R: Runtime>(
+    app: AppHandle<R>,
+    question: String,
+    lang: String,
+) -> FenekResult<()> {
+    if question.len() > 8 * 1024 || lang.len() > 64 {
+        return Err(crate::fenek::FenekProblem::Invalid);
+    }
+    crate::fenek::suggest(&friends(&app), &app, &question, &lang).await
+}
+
+/// Opens a help page of our site that one of Fenek's answers named.
+#[tauri::command(async)]
+pub fn fenek_open_help<R: Runtime>(app: AppHandle<R>, path: String) -> LauncherResult<()> {
+    use tauri_plugin_opener::OpenerExt;
+    let url = crate::fenek::help_url(&path)
+        .ok_or_else(|| crate::error::LauncherError::internal("Couldn’t open your browser."))?;
+    let url = external::check_allowed(&url)?;
+    app.opener()
+        .open_url(url.as_str(), None::<&str>)
+        .map_err(|_| crate::error::LauncherError::internal("Couldn’t open your browser."))
 }
 
 // Screenshots to friends ("Screenshot to a friend", variant A). The picture goes
@@ -14574,11 +14615,13 @@ pub async fn worlds_play<R: Runtime>(
         .await
 }
 
-/// Opens Apple's Terminal app on macOS so a player on Apple silicon can paste
-/// and run `softwareupdate --install-rosetta`.
+/// Installs Apple's Rosetta 2 on Apple silicon through macOS's own password window
+/// Waits off the main thread for as long as the player and the download take.
 #[tauri::command]
-pub fn open_macos_terminal() -> LauncherResult<()> {
-    crate::runtime::rosetta::open_terminal()
+pub async fn install_rosetta() -> LauncherResult<()> {
+    tauri::async_runtime::spawn_blocking(crate::runtime::rosetta::install)
+        .await
+        .map_err(|_| LauncherError::internal("The Rosetta 2 install stopped."))?
 }
 
 #[cfg(test)]

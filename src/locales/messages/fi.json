@@ -247,7 +247,6 @@
         "open": "Avaa",
         "recheck": "Tarkista uudelleen",
         "recheckAt": "Tarkista uudelleen {time} jälkeen",
-        "linkChannel": "Yhdistä kanava",
         "views": "{count, plural, one {# katselukerta} other {# katselukertaa}}",
         "earned": "ansaittu {amount}",
         "window": "Laskentajakso",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Omat kanavat",
-        "none": "Ei vielä kanavia. Yhdistä kanavat, joilla julkaiset videoita. Vain näiden kanavien videot lasketaan mukaan.",
         "noneQuiet": "Ei vielä kanavia. Kanavasi ilmestyy tähän automaattisesti, kun löydämme linkkisi ensimmäisen lisäämäsi videon otsikosta tai kuvauksesta.",
-        "quiet": "Uudet kanavat lisätään automaattisesti, kun löydämme linkkisi videosta. Sinulla voi olla enintään 10 kanavaa.",
-        "link": "Yhdistä {platform}",
-        "soon": "{platform}: yhdistäminen ei ole vielä käytettävissä",
-        "opened": "Kirjaudu palveluun {platform} avautuneessa selainikkunassa. Palaa sitten takaisin ja päivitä.",
-        "refresh": "Päivitä",
-        "notReady": "Palvelun {platform} kanavia ei voi vielä yhdistää."
+        "quiet": "Uudet kanavat lisätään automaattisesti, kun löydämme linkkisi videosta. Sinulla voi olla enintään 10 kanavaa."
       },
       "next": {
-        "linkChannel": "Seuraava vaihe: yhdistä kanava, jolla julkaiset videoita.",
         "addVideo": "Seuraava vaihe: julkaise video, jonka kuvauksessa on oma linkkisi, ja lisää video alle.",
         "fix": "{count, plural, one {# video vaatii korjauksia} other {# videota vaatii korjauksia}}. Katso ”Omat videot”."
       },
       "kinds": {
         "vkpost": "VK-julkaisut",
         "twitchclip": "Twitch-klipit"
+      },
+      "updateFirst": {
+        "title": "Ansaitse vaatii käynnistimen päivityksen",
+        "lead": "Ansaitse-osio on muuttunut tämän version julkaisun jälkeen, joten tässä näkyvät hinnat ja säännöt voivat olla vanhentuneita. Saldo ja videot ovat tallessa.",
+        "versions": "Käytössä on {mine}. Ansaitse vaatii version {needed} tai uudemman.",
+        "update": "Päivitä",
+        "later": "Myöhemmin"
       }
     },
     "palette": {
@@ -718,7 +717,8 @@
       "errorTitle": "Yhteys käynnistimen ytimeen epäonnistui",
       "retry": "Yritä uudelleen",
       "unavailableTitle": "Käynnistimen tiedot eivät ole saatavilla",
-      "noResponse": "Käynnistimen ydin ei vastannut."
+      "noResponse": "Käynnistimen ydin ei vastannut.",
+      "refused": "Toiminto epäonnistui käynnistimen virheen vuoksi. Käynnistä käynnistin uudelleen ja yritä uudestaan tai päivitä se."
     },
     "accountView": {
       "signInAgain": "Kirjaudu uudelleen",
@@ -2581,7 +2581,6 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Automaattinen valitsee MobileGluesin versiolle 1.17 ja uudemmille sekä GL4ES:n versiolle 1.16 ja vanhemmille modipaketeille. Muuta tätä vain, jos pelin tai modin grafiikassa on virheitä.",
-      "phoneRendererWarnGl4es": "GL4ES tukee vain OpenGL 2.1:tä. Minecraft 1.17 ja uudemmat tarvitsevat yleensä MobileGluesin (tai automaattisen valinnan).",
       "phoneRendererWarnMobileglues": "MobileGlues ei tue OpenGL 2.1:n kiinteitä grafiikkatoimintoja. Minecraft 1.16:ssa ja vanhemmissa näyttö voi jäädä tyhjäksi. Käytä GL4ES:ää (tai automaattista valintaa)."
     },
     "memory": {
@@ -2860,23 +2859,24 @@
         }
       },
       "helper": {
-        "title": "Avustaja",
-        "offer": "Etkö tiedä, mikä meni pieleen? Tekoälyavustaja lukee virherivit ja ehdottaa, mitä voit tehdä.",
-        "ask": "Kysy avustajalta",
+        "title": "Fenek",
+        "offer": "Etkö tiedä, mikä meni pieleen? Fenek lukee virherivit ja ehdottaa, mitä voit tehdä.",
+        "ask": "Kysy Fenekiltä",
         "privacy": "Vain lokin virherivit ja modilista lähetetään. Nimimerkkiäsi ja tiedostopolkuja ei lähetetä.",
-        "reading": "Avustaja lukee virhettä…",
+        "reading": "Fenek lukee virhettä…",
         "wait": "Yleensä alle 20 sekuntia.",
-        "answer": "Avustajan vastaus",
-        "ai": "Tekoäly laati tämän vastauksen virherivien perusteella. Vastaus voi olla väärä.",
+        "answer": "Fenek",
+        "ai": "Fenek on tekoäly ja voi erehtyä.",
         "helped": "Oliko tästä apua?",
         "yes": "Kyllä",
         "no": "Ei",
         "thanks": "Kiitos palautteesta.",
-        "report": "Avustaja ei saanut selville kaatumisen syytä. Lähetä raportti, niin tutkimme asiaa itse.",
-        "limit": "Olet käyttänyt kaikki tämän päivän kysymykset avustajalle. Kirjaudu käynnistimen tilille, niin voit kysyä vielä 2 kysymystä.",
-        "limitSigned": "Olet käyttänyt kaikki tämän päivän kysymykset avustajalle. Lähetä raportti, niin tutkimme asiaa itse.",
+        "report": "Fenek ei saanut selville kaatumisen syytä. Lähetä raportti, niin tutkimme asiaa itse.",
+        "limit": "Olet käyttänyt kaikki tämän päivän kaatumisia koskevat kysymykset. Kirjaudu käynnistimen tilille, niin voit kysyä vielä 2 kysymystä.",
+        "limitSigned": "Olet käyttänyt kaikki tämän päivän kaatumisia koskevat kysymykset. Lähetä raportti, niin tutkimme asiaa itse.",
         "signIn": "Kirjaudu",
-        "busy": "Avustaja on juuri nyt ruuhkautunut. Yritä myöhemmin uudelleen tai lähetä raportti."
+        "busy": "Fenek on juuri nyt ruuhkautunut. Yritä myöhemmin uudelleen tai lähetä raportti.",
+        "more": "Kysy lisää chatissa"
       },
       "search": {
         "title": "Etsi syyllinen",
@@ -7514,6 +7514,66 @@
         "shareServer": "Näytä kavereille, millä palvelimella pelaan",
         "shareServerHint": "Kaverinne voivat liittyä julkiselle palvelimellenne yhdellä klikkauksella.",
         "joinServer": "Liity palvelimelle {server}"
+      },
+      "addOrGroup": "Lisää kaveri tai luo ryhmä",
+      "fenek": {
+        "name": "Fenek",
+        "role": "Käynnistimen tekoälyapuri",
+        "preview": "Autan modien, kaatumisten ja kavereiden kanssa pelaamisen kanssa",
+        "tip": "Fenek on tekoälyapuri ja voi erehtyä. Älkää lähettäkö sille salasanoja, sähköpostiosoitteita tai puhelinnumeroita.",
+        "tipOk": "Selvä",
+        "greeting": "Hei! Olen Fenek. Kysykää asennuksista, modeista, kavereiden kanssa pelaamisesta tai kaatumisista, niin etsin vastauksen ohjeistamme.",
+        "write": "Kysykää Fenekiltä",
+        "send": "Lähetä",
+        "typing": "Fenek kirjoittaa…",
+        "you": "Te, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Ohje: {title}",
+        "actions": {
+          "open_mods": "Avaa Modit",
+          "open_installations": "Avaa Asennukset",
+          "open_friends": "Avaa Kaverit",
+          "open_settings": "Avaa Asetukset",
+          "open_accounts": "Avaa Tilit",
+          "ask_team": "Kysy tiimiltä"
+        },
+        "kinds": {
+          "fallback": "En osannut vastata tähän. Kokeilkaa kysyä toisella tavalla.",
+          "safety": "Tästä kannattaa puhua luotettavan aikuisen kanssa. Jos teillä on paha olla tai teitä pelottaa, kertokaa vanhemmillenne tai toiselle tutulle aikuiselle.",
+          "off": "Fenek on nyt tauolla. Palatkaa vähän myöhemmin."
+        },
+        "problems": {
+          "signed_out": "Kirjautukaa käynnistimen tilillenne, niin voitte kysyä Fenekiltä.",
+          "network": "Palvelimeen ei saada yhteyttä. Tarkistakaa internetyhteytenne.",
+          "away": "Fenek ei ole nyt paikalla. Palatkaa vähän myöhemmin.",
+          "waiting": "Fenek vastaa vielä edelliseen kysymykseenne.",
+          "limit": "Päivän kysymysraja on täynnä. Palatkaa huomenna.",
+          "busy": "Monet pelaajat kysyvät juuri nyt Fenekiltä. Yrittäkää uudelleen minuutin kuluttua.",
+          "slow": "Fenek ei ehtinyt vastata. Kysykää uudelleen.",
+          "muted": "Ette voi tällä hetkellä kirjoittaa chateissa.",
+          "banned": "Tililtänne on estetty chattien käyttö.",
+          "email_not_confirmed": "Vahvistakaa sähköpostiosoitteenne, niin voitte kysyä Fenekiltä.",
+          "invalid": "Tätä kysymystä ei voi lähettää. Kirjoittakaa lyhyemmin.",
+          "server": "Jokin meni pieleen. Yrittäkää uudelleen."
+        },
+        "secret": "Viesti näyttää sisältävän koodin tai salasanan. Fenek ei tarvitse niitä, joten viestiä ei lähetetty.",
+        "menu": "Fenek-chatin toiminnot",
+        "report": "Ilmoita viimeisestä vastauksesta",
+        "reportHint": "Tiimi tarkistaa vastauksen ja kysymyksenne",
+        "reported": "Kiitos! Tiimi tarkistaa tämän vastauksen.",
+        "clear": "Tyhjennä keskustelu",
+        "clearAsk": "Tyhjennetäänkö keskustelu Fenekin kanssa? Se tallennetaan vain tälle laitteelle.",
+        "clearYes": "Tyhjennä",
+        "cancel": "Peruuta",
+        "crashAsk": "Kysy Fenekiltä",
+        "crashQuestion": "Pelini pysähtyi: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Syy näyttää olevan modeissa: {mods}.",
+        "crashWhat": "Mitä pitäisi tehdä?",
+        "suggest": "Ehdota ohjeisiin",
+        "suggestHint": "Tiimille lähetetään vain tämä kysymys ilman nimeänne tai muuta keskustelua. Tiimi täydentää ohjeita tällaisten kysymysten pohjalta.",
+        "suggested": "Kiitos! Tiimi katsoo, mitä ohjeisiin voisi lisätä.",
+        "suggestedMark": "Lähetetty tiimille"
       }
     },
     "voice": {
@@ -9213,20 +9273,19 @@
       "dismiss": "Älä näytä uudelleen"
     },
     "rosetta": {
-      "title": "Asenna Rosetta 2 käynnistystä varten",
-      "lead": "Minecraftin vanhat versiot käyttävät Macilla Intel-kirjastoja. Asenna Applen Rosetta 2 kerran, niin ne toimivat myös Applen sirulla varustetuissa Maceissa.",
-      "leadVersion": "Minecraft {version} käyttää Macilla Intel-kirjastoja. Asenna Applen Rosetta 2 kerran, niin versio toimii myös Applen sirulla varustetuissa Maceissa.",
-      "stepOpen": "Avaa Macin Pääte.",
-      "stepRun": "Liitä ja suorita tämä komento ja vahvista sitten asennus:",
-      "stepRetry": "Palaa tähän ja paina Yritä uudelleen. Rosetta 2 tarvitsee asentaa vain kerran.",
-      "commandLabel": "Päätteen komento Rosetta 2:n asentamiseen",
-      "copy": "Kopioi",
-      "copied": "Kopioitu",
-      "copyFailed": "Komennon kopiointi epäonnistui. Valitse ja kopioi se käsin.",
-      "openTerminal": "Avaa Pääte",
+      "title": "Tämä versio tarvitsee Rosetta 2:n",
+      "lead": "Minecraftin vanhat versiot on tehty Intel-Maceille. Applen Rosetta 2:n avulla ne toimivat myös tällä Macilla. Se tarvitsee asentaa vain kerran.",
+      "leadVersion": "Minecraft {version} on tehty Intel-Maceille. Applen Rosetta 2:n avulla se toimii myös tällä Macilla. Rosetta 2 tarvitsee asentaa vain kerran.",
       "tryAgain": "Yritä uudelleen",
-      "close": "Sulje",
-      "howToInstall": "Rosetta 2:n asennusohje"
+      "howToInstall": "Asenna Rosetta 2",
+      "password": "Mac pyytää salasanaansa. Jos et tiedä sitä, pyydä aikuista kirjoittamaan se.",
+      "install": "Asenna",
+      "notNow": "Ei nyt",
+      "installing": "Asennetaan Rosetta 2:ta… Sen jälkeen {name} jatkaa asentumista automaattisesti.",
+      "installingAlone": "Asennetaan Rosetta 2:ta…",
+      "cancelled": "Rosetta 2:ta ei asennettu, koska salasanaikkuna suljettiin.",
+      "failed": "Rosetta 2:n asennus epäonnistui. Tarkista nettiyhteys ja yritä uudelleen.",
+      "help": "Rosetta 2 on Applen ilmainen ohjelma, jonka avulla Intel-Maceille tehdyt sovellukset toimivat Applen sirulla varustetuissa Maceissa. Painamalla Asenna hyväksyt Applen lisenssiehdot. Voit asentaa Rosetta 2:n myös itse: avaa Pääte ja suorita komento {command}."
     }
   },
   "errors": {
@@ -10254,8 +10313,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Tämä tiedosto ei ole Minecraft-modi (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Vedä tähän vain yksi kansio, zip tai .mrpack.",
     "Too many files selected.": "Liian monta tiedostoa valittu.",
-    "Opening Terminal": "Avataan Päätettä",
-    "Opening Terminal is only available on macOS.": "Päätteen voi avata vain macOS:ssä.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Tämä Minecraft-versio tarvitsee Rosetta 2:n Apple Silicon -laitteilla. Avaa Pääte ja suorita komento: softwareupdate --install-rosetta. Yritä sitten uudelleen.",
     "Choose a name for the installation.": "Anna asennukselle nimi.",
     "Choose an installation to update.": "Valitse päivitettävä asennus.",
@@ -10270,6 +10327,11 @@
     "This content cannot be added.": "Tätä sisältöä ei voi lisätä.",
     "This installation no longer exists.": "Tätä asennusta ei ole enää olemassa.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Latausjonossa on liikaa ladattavaa. Odota, että osa latauksista valmistuu.",
-    "Wait until the builds in Downloads are imported.": "Odota, kunnes modipaketit on tuotu Lataukset-kansiosta."
+    "Wait until the builds in Downloads are imported.": "Odota, kunnes modipaketit on tuotu Lataukset-kansiosta.",
+    "Installing Rosetta 2": "Rosetta 2:n asennus",
+    "Rosetta 2 could not be installed.": "Rosetta 2:n asennus epäonnistui.",
+    "The Rosetta 2 install stopped.": "Rosetta 2:n asennus keskeytyi.",
+    "The Rosetta 2 install was cancelled.": "Rosetta 2:n asennus peruttiin.",
+    "The game for this installation is running. Close it, then try again.": "Tämän asennuksen peli on käynnissä. Sulje se ja yritä uudelleen."
   }
 }

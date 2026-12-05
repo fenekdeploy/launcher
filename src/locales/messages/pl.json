@@ -175,7 +175,6 @@
         "open": "Otwórz",
         "recheck": "Sprawdź znów",
         "recheckAt": "Sprawdź znów po {time}",
-        "linkChannel": "Połącz kanał",
         "views": "{count, plural, one {# wyświetlenie} few {# wyświetlenia} many {# wyświetleń} other {# wyświetlenia}}",
         "earned": "zarobiono {amount}",
         "window": "Okres zliczania",
@@ -233,17 +232,10 @@
       },
       "channels": {
         "title": "Moje kanały",
-        "none": "Nie masz jeszcze kanałów. Połącz kanały, na których publikujesz filmy. Liczą się tylko filmy z tych kanałów.",
         "noneQuiet": "Nie masz jeszcze kanałów. Twój kanał pojawi się tu automatycznie, gdy znajdziemy twój link w tytule lub opisie pierwszego dodanego filmu.",
-        "quiet": "Nowe kanały dodają się automatycznie, gdy znajdziemy twój link w filmie. Możesz mieć łącznie do 10 kanałów.",
-        "link": "Połącz {platform}",
-        "soon": "{platform}: łączenie jeszcze niedostępne",
-        "opened": "Zaloguj się do {platform} w otwartym właśnie oknie przeglądarki, a potem wróć i odśwież.",
-        "refresh": "Odśwież",
-        "notReady": "Łączenie kanałów {platform} nie jest jeszcze dostępne."
+        "quiet": "Nowe kanały dodają się automatycznie, gdy znajdziemy twój link w filmie. Możesz mieć łącznie do 10 kanałów."
       },
       "next": {
-        "linkChannel": "Następny krok: połącz kanał, na którym publikujesz filmy.",
         "addVideo": "Następny krok: opublikuj film ze swoim linkiem w opisie i dodaj go poniżej.",
         "fix": "{count, plural, one {# film wymaga poprawy} few {# filmy wymagają poprawy} many {# filmów wymaga poprawy} other {# filmu wymaga poprawy}}. Zobacz „Moje filmy”."
       },
@@ -284,6 +276,13 @@
         "withdrawNoCoins": "Monety do wypłat nie są jeszcze dostępne.",
         "withdrawRules": "Zaakceptuj nowe zasady, aby wypłacić pieniądze.",
         "paying": "{amount} w drodze"
+      },
+      "updateFirst": {
+        "title": "Zarabianie wymaga aktualizacji Launchera",
+        "lead": "Sekcja „Zarabianie” zmieniła się od wydania tej wersji, więc podane tu stawki i zasady mogą być nieaktualne. Saldo i filmy są bezpieczne.",
+        "versions": "Zainstalowana wersja to {mine}. Zarabianie wymaga wersji {needed} lub nowszej.",
+        "update": "Aktualizuj",
+        "later": "Później"
       }
     },
     "palette": {
@@ -680,7 +679,8 @@
       "errorTitle": "Nie udało się połączyć z rdzeniem Launchera",
       "retry": "Spróbuj ponownie",
       "unavailableTitle": "Dane Launchera są niedostępne",
-      "noResponse": "Rdzeń Launchera nie odpowiada."
+      "noResponse": "Rdzeń Launchera nie odpowiada.",
+      "refused": "Nie udało się z powodu błędu Launchera. Uruchom go ponownie i spróbuj jeszcze raz lub go zaktualizuj."
     },
     "accountView": {
       "signInAgain": "Zaloguj się ponownie",
@@ -2291,7 +2291,6 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Tryb Auto wybiera MobileGlues dla wersji 1.17+ oraz GL4ES dla modpacków w wersji 1.16 i starszych. Zmieniaj to ustawienie tylko wtedy, gdy gra lub mod ma błędy wyświetlania.",
-      "phoneRendererWarnGl4es": "GL4ES obsługuje tylko OpenGL 2.1 — Minecraft 1.17+ zwykle wymaga MobileGlues (lub trybu Auto).",
       "phoneRendererWarnMobileglues": "MobileGlues nie obsługuje stałych funkcji OpenGL 2.1 — w Minecraft 1.16 i starszych wersjach ekran może być pusty. Wybierz GL4ES (lub tryb Auto)."
     },
     "crash": {
@@ -2557,23 +2556,24 @@
         }
       },
       "helper": {
-        "title": "Pomocnik",
-        "offer": "Nie wiesz, co poszło nie tak? Pomocnik AI przeczyta komunikaty błędu i podpowie, co zrobić.",
-        "ask": "Zapytaj pomocnika",
+        "title": "Fenek",
+        "offer": "Nie wiesz, co poszło nie tak? Fenek przeczyta komunikaty błędu i podpowie, co zrobić.",
+        "ask": "Zapytaj Fenka",
         "privacy": "Wyślemy tylko wiersze dziennika z błędem i listę modów, bez twojego nicku i ścieżek do plików.",
-        "reading": "Pomocnik analizuje błąd…",
+        "reading": "Fenek analizuje błąd…",
         "wait": "Zwykle trwa to mniej niż 20 sekund.",
-        "answer": "Odpowiedź pomocnika",
-        "ai": "Tę odpowiedź przygotowała AI na podstawie komunikatów błędu. Może zawierać błędy.",
+        "answer": "Fenek",
+        "ai": "Fenek to AI i może się mylić.",
         "helped": "Pomogło?",
         "yes": "Tak",
         "no": "Nie",
         "thanks": "Dzięki, weźmiemy to pod uwagę.",
-        "report": "Pomocnik nie poradził sobie z tą awarią. Wyślij zgłoszenie, a sami się tym zajmiemy.",
-        "limit": "Dzienny limit pytań do pomocnika został wykorzystany. Zaloguj się na konto Launchera, aby zadać jeszcze 2 pytania.",
-        "limitSigned": "Dzienny limit pytań do pomocnika został wykorzystany. Wyślij zgłoszenie, a sami się tym zajmiemy.",
+        "report": "Fenek nie poradził sobie z tą awarią. Wyślij zgłoszenie, a sami się tym zajmiemy.",
+        "limit": "Dzisiejszy limit pytań o awarie został wykorzystany. Zaloguj się na konto Launchera, aby zadać jeszcze 2 pytania.",
+        "limitSigned": "Dzisiejszy limit pytań o awarie został wykorzystany. Wyślij zgłoszenie, a sami się tym zajmiemy.",
         "signIn": "Zaloguj się",
-        "busy": "Pomocnik jest teraz przeciążony. Spróbuj później lub wyślij zgłoszenie."
+        "busy": "Fenek jest teraz przeciążony. Spróbuj później lub wyślij zgłoszenie.",
+        "more": "Dopytaj na czacie"
       },
       "changes": {
         "title": "Co się zmieniło od ostatniej gry bez awarii",
@@ -6966,6 +6966,66 @@
         "shareServer": "Pokazuj znajomym serwer, na którym gram",
         "shareServerHint": "Znajomi mogą dołączyć do twojego publicznego serwera jednym kliknięciem.",
         "joinServer": "Dołącz do {server}"
+      },
+      "addOrGroup": "Dodaj znajomego lub utwórz grupę",
+      "fenek": {
+        "name": "Fenek",
+        "role": "Asystent AI Launchera",
+        "preview": "Pomogę z modami, awariami i grą ze znajomymi",
+        "tip": "Fenek to asystent AI i może się mylić. Proszę nie wysyłać mu haseł, adresów e-mail ani numerów telefonu.",
+        "tipOk": "Rozumiem",
+        "greeting": "Cześć! Jestem Fenek. Proszę pytać o instalacje, mody, grę ze znajomymi lub awarie — znajdę odpowiedź w naszej pomocy.",
+        "write": "Pytanie do Fenka",
+        "send": "Wyślij wiadomość",
+        "typing": "Fenek pisze…",
+        "you": "Użytkownik, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Pomoc: {title}",
+        "actions": {
+          "open_mods": "Otwórz: Mody",
+          "open_installations": "Otwórz: Instalacje",
+          "open_friends": "Otwórz: Znajomi",
+          "open_settings": "Otwórz: Ustawienia",
+          "open_accounts": "Otwórz: Konta",
+          "ask_team": "Zapytaj zespół"
+        },
+        "kinds": {
+          "fallback": "Nie udało mi się odpowiedzieć. Proszę zadać pytanie inaczej.",
+          "safety": "O tym warto porozmawiać z zaufaną dorosłą osobą. Jeśli dzieje się coś złego lub pojawia się strach, proszę powiedzieć o tym rodzicom lub innej znajomej osobie dorosłej.",
+          "off": "Fenek ma teraz przerwę. Proszę zajrzeć trochę później."
+        },
+        "problems": {
+          "signed_out": "Aby zapytać Fenka, proszę zalogować się na konto Launchera.",
+          "network": "Brak połączenia z serwerem. Proszę sprawdzić połączenie z internetem.",
+          "away": "Fenka teraz nie ma. Proszę zajrzeć trochę później.",
+          "waiting": "Fenek nadal odpowiada na poprzednie pytanie.",
+          "limit": "Limit pytań na dziś został wyczerpany. Proszę wrócić jutro.",
+          "busy": "Wielu graczy pyta teraz Fenka. Proszę spróbować za minutę.",
+          "slow": "Fenek nie zdążył odpowiedzieć. Proszę zapytać ponownie.",
+          "muted": "Możliwość pisania na czatach jest obecnie zablokowana.",
+          "banned": "To konto ma zablokowany dostęp do czatów.",
+          "email_not_confirmed": "Aby zapytać Fenka, proszę potwierdzić adres e-mail.",
+          "invalid": "Nie można wysłać tego pytania. Proszę je skrócić.",
+          "server": "Coś poszło nie tak. Proszę spróbować ponownie."
+        },
+        "secret": "To wygląda na kod lub hasło. Fenek ich nie potrzebuje, więc wiadomość nie została wysłana.",
+        "menu": "Opcje czatu z Fenkiem",
+        "report": "Zgłoś ostatnią odpowiedź",
+        "reportHint": "Zespół sprawdzi odpowiedź i zadane pytanie",
+        "reported": "Dziękujemy! Zespół sprawdzi tę odpowiedź.",
+        "clear": "Wyczyść rozmowę",
+        "clearAsk": "Wyczyścić rozmowę z Fenkiem? Jest zapisana tylko na tym urządzeniu.",
+        "clearYes": "Wyczyść rozmowę",
+        "cancel": "Anuluj",
+        "crashAsk": "Zapytaj Feneka",
+        "crashQuestion": "Gra przestała działać: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Wygląda na problem z modami: {mods}.",
+        "crashWhat": "Co zrobić?",
+        "suggest": "Zaproponuj do pomocy",
+        "suggestHint": "Do zespołu trafi tylko to pytanie, bez imienia i reszty rozmowy. Na podstawie takich pytań zespół uzupełnia strony pomocy.",
+        "suggested": "Dziękujemy! Zespół sprawdzi, co warto dodać do pomocy.",
+        "suggestedMark": "Wysłano do zespołu"
       }
     },
     "voice": {
@@ -9213,20 +9273,19 @@
       "dismiss": "Nie pokazuj ponownie"
     },
     "rosetta": {
-      "title": "Zainstaluj Rosettę 2, by uruchomić tę wersję",
-      "lead": "Starsze wersje Minecraft na Macu korzystają z bibliotek dla procesorów Intel. Zainstaluj Rosettę 2 od Apple, aby uruchamiać je na komputerach z układem Apple. Wystarczy zrobić to raz.",
-      "leadVersion": "Minecraft {version} na Macu korzysta z bibliotek dla procesorów Intel. Zainstaluj Rosettę 2 od Apple, aby uruchomić tę wersję na komputerze z układem Apple. Wystarczy zrobić to raz.",
-      "stepOpen": "Otwórz Terminal na Macu.",
-      "stepRun": "Wklej i wykonaj to polecenie, a następnie potwierdź instalację:",
-      "stepRetry": "Wróć tutaj i kliknij „Ponów”. Rosettę 2 wystarczy zainstalować raz.",
-      "commandLabel": "Polecenie instalacji Rosetty 2 w Terminalu",
-      "copy": "Kopiuj",
-      "copied": "Skopiowano",
-      "copyFailed": "Nie udało się skopiować polecenia — zaznacz je i skopiuj ręcznie.",
-      "openTerminal": "Otwórz Terminal",
+      "title": "Ta wersja wymaga Rosetty 2",
+      "lead": "Starsze wersje Minecraft powstały z myślą o Macach z procesorami Intel. Rosetta 2 od Apple pozwala uruchamiać je na tym Macu. Wystarczy zainstalować ją raz.",
+      "leadVersion": "Minecraft {version} powstał z myślą o Macach z procesorami Intel. Rosetta 2 od Apple pozwala uruchomić go na tym Macu. Wystarczy zainstalować ją raz.",
       "tryAgain": "Ponów",
-      "close": "Zamknij",
-      "howToInstall": "Jak zainstalować Rosettę 2"
+      "howToInstall": "Zainstaluj Rosettę 2",
+      "password": "Mac poprosi o hasło. Jeśli go nie znasz, poproś kogoś dorosłego o jego wpisanie.",
+      "install": "Zainstaluj",
+      "notNow": "Nie teraz",
+      "installing": "Instalowanie Rosetty 2… Potem instalacja {name} zostanie automatycznie wznowiona.",
+      "installingAlone": "Instalowanie Rosetty 2…",
+      "cancelled": "Nie zainstalowano Rosetty 2, ponieważ zamknięto okno z prośbą o hasło.",
+      "failed": "Nie udało się zainstalować Rosetty 2. Proszę sprawdzić połączenie z internetem i spróbować ponownie.",
+      "help": "Rosetta 2 to bezpłatne narzędzie Apple, które pozwala uruchamiać aplikacje przeznaczone dla Maców z procesorami Intel na Macach z układami Apple. Kliknięcie „Zainstaluj” oznacza akceptację licencji Apple na to narzędzie. Rosettę 2 można też zainstalować samodzielnie: proszę otworzyć Terminal i wykonać polecenie {command}."
     }
   },
   "errors": {
@@ -10254,8 +10313,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Ten plik nie jest modem do Minecrafta (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Przeciągnij tylko jeden folder, plik zip lub .mrpack.",
     "Too many files selected.": "Wybrano za dużo plików.",
-    "Opening Terminal": "Otwieranie Terminala",
-    "Opening Terminal is only available on macOS.": "Terminal można otworzyć tylko w macOS.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Ta wersja Minecraft wymaga Rosetty 2 na komputerach z czipem Apple. Otwórz Terminal, wpisz i wykonaj polecenie: softwareupdate --install-rosetta, a potem spróbuj ponownie.",
     "Choose a name for the installation.": "Wpisz nazwę instalacji.",
     "Choose an installation to update.": "Wybierz instalację do aktualizacji.",
@@ -10270,6 +10327,11 @@
     "This content cannot be added.": "Nie można tego dodać.",
     "This installation no longer exists.": "Ta instalacja już nie istnieje.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "W kolejce pobierania jest za dużo rzeczy. Poczekaj, aż część się pobierze.",
-    "Wait until the builds in Downloads are imported.": "Proszę poczekać, aż modpacki z „Pobranych” zostaną zaimportowane."
+    "Wait until the builds in Downloads are imported.": "Proszę poczekać, aż modpacki z „Pobranych” zostaną zaimportowane.",
+    "Installing Rosetta 2": "Instalowanie Rosetta 2",
+    "Rosetta 2 could not be installed.": "Nie udało się zainstalować Rosetta 2.",
+    "The Rosetta 2 install stopped.": "Instalacja Rosetta 2 została przerwana.",
+    "The Rosetta 2 install was cancelled.": "Anulowano instalację Rosetta 2.",
+    "The game for this installation is running. Close it, then try again.": "Gra z tej instalacji jest uruchomiona. Zamknij ją i spróbuj ponownie."
   }
 }

@@ -917,7 +917,14 @@ impl InstanceSummary {
                     .or(instance.java.as_ref().map(|java| java.major)),
                 instance.graphics,
             )
-            .then_some(instance.effective_phone_renderer()),
+            .then_some(
+                instance.effective_phone_renderer().for_game(
+                    instance
+                        .java_major
+                        .or(instance.java.as_ref().map(|java| java.major)),
+                    instance.loader.as_ref().map(|loader| loader.kind),
+                ),
+            ),
             retina: crate::retina::offered().then(|| !crate::retina::off(instance)),
             retina_scale: crate::retina::windows_scale().filter(|_| crate::retina::offered()),
             jvm_arguments: instance.jvm_arguments.clone(),

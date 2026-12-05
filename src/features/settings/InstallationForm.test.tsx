@@ -433,13 +433,28 @@ describe('InstallationForm', () => {
     });
     const shown = render(<Shown instance={modern} memory={snapshotFixture().memory} />);
     expect(screen.queryByRole('radio', { name: 'Zink' })).toBeNull();
+    // GL4ES gives OpenGL 2.1 only: 1.17 and newer ended on their first shader with it,
+    // so such a game is not offered it.
+    expect(screen.getByRole('radio', { name: 'MobileGlues' })).toBeVisible();
+    expect(screen.queryByRole('radio', { name: 'GL4ES' })).toBeNull();
+    shown.unmount();
+
+    const old = instanceFixture({
+      versionId: '1.12.2',
+      javaMajor: 8,
+      phoneRenderer: 'auto',
+      zink: null,
+    });
+    const classic = render(<Shown instance={old} memory={snapshotFixture().memory} />);
+    fireEvent.click(screen.getByRole('radio', { name: 'MobileGlues' }));
+    expect(screen.getByText(/MobileGlues lacks OpenGL 2\.1/)).toBeVisible();
     fireEvent.click(screen.getByRole('radio', { name: 'GL4ES' }));
-    expect(screen.getByText(/GL4ES only provides OpenGL 2\.1/)).toBeVisible();
+    expect(screen.queryByText(/MobileGlues lacks OpenGL 2\.1/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => {
-      expect(sentOf(calls)).toMatchObject({ instanceId: modern.id, phoneRenderer: 'gl4es' });
+      expect(sentOf(calls)).toMatchObject({ instanceId: old.id, phoneRenderer: 'gl4es' });
     });
-    shown.unmount();
+    classic.unmount();
 
     // Hidden on 26.2+ where OpenGL/Vulkan selector is shown instead.
     const nextGen = render(

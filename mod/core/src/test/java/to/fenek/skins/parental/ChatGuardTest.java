@@ -227,6 +227,24 @@ class ChatGuardTest {
         assertEquals(ChatGuard.Kind.KEPT, check("a\u00a0b\u00a0c").kind);
     }
 
+    @Test
+    void wide_styled_and_other_blank_forms_are_read_as_plain_letters_and_spaces() {
+        String hidden = "[\u0441\u0441\u044b\u043b\u043a\u0430 \u0441\u043a\u0440\u044b\u0442\u0430]";
+        // Wide letters and a wide dot.
+        assertEquals(hidden, check("\uff44\uff49\uff53\uff43\uff4f\uff52\uff44\uff0e\uff47\uff47/abc").text);
+        // Words between blanks of other kinds are words of their own.
+        for (String gap : new String[] {"\u00a0", "\u202f", "\u2007", "\u2800"}) {
+            ChatGuard.Result r = check("what" + gap + "the" + gap + "fuck");
+            assertEquals(ChatGuard.Kind.CHANGED, r.kind, "gap " + (int) gap.charAt(0));
+            assertTrue(r.text.endsWith("****"), r.text);
+            assertEquals(ChatGuard.Kind.CHANGED, check("go" + gap + "discord.gg/abc").kind);
+        }
+        // "www." inside a name.
+        assertEquals(hidden, check("orwww.example").text);
+        assertEquals(ChatGuard.Kind.KEPT, check("awww...").kind);
+        assertEquals(ChatGuard.Kind.KEPT, check("a\u00a0b\u00a0c").kind);
+    }
+
     /** A line read piece by piece, as the game draws each piece of a line on its own. */
     static ChatGuard.Result pieces(String... pieces) {
         StringBuilder b = new StringBuilder();

@@ -18,7 +18,6 @@
       "mods": "Modovi",
       "worlds": "Svjetovi",
       "servers": "Poslužitelji",
-      "skins": "Presvlake",
       "account": "Računi",
       "backups": "Sigurnosne kopije",
       "screenshots": "Snimke zaslona",
@@ -47,7 +46,8 @@
       "screens": "Odjeljci",
       "back": "Natrag",
       "discord": "Discord",
-      "discordLine": "Razgovor i pomoć"
+      "discordLine": "Razgovor i pomoć",
+      "skins": "Skinovi"
     },
     "earn": {
       "title": "Zaradi",
@@ -247,7 +247,6 @@
         "open": "Otvori",
         "recheck": "Provjeri opet",
         "recheckAt": "Provjeri opet nakon {time}",
-        "linkChannel": "Poveži kanal",
         "views": "{count, plural, one {# pregled} few {# pregleda} other {# pregleda}}",
         "earned": "zarađeno {amount}",
         "window": "Razdoblje brojanja",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Moji kanali",
-        "none": "Još nema kanala. Poveži kanale na kojima objavljuješ videozapise. Računaju se samo videozapisi s tih kanala.",
         "noneQuiet": "Još nema kanala. Tvoj će se kanal ovdje pojaviti automatski kad pronađemo tvoju poveznicu u naslovu ili opisu prvog videozapisa koji dodaš.",
-        "quiet": "Novi se kanali dodaju automatski kad pronađemo tvoju poveznicu u videozapisu. Možeš imati najviše 10 kanala.",
-        "link": "Poveži {platform}",
-        "soon": "{platform}: povezivanje još nije dostupno",
-        "opened": "Prijavi se na {platform} u prozoru preglednika koji se otvorio, a zatim se vrati i osvježi.",
-        "refresh": "Osvježi",
-        "notReady": "Povezivanje kanala s platforme {platform} još nije dostupno."
+        "quiet": "Novi se kanali dodaju automatski kad pronađemo tvoju poveznicu u videozapisu. Možeš imati najviše 10 kanala."
       },
       "next": {
-        "linkChannel": "Sljedeći korak: poveži kanal na kojem objavljuješ videozapise.",
         "addVideo": "Sljedeći korak: objavi videozapis sa svojom poveznicom u opisu i dodaj ga u nastavku.",
         "fix": "{count, plural, one {# videozapis treba} few {# videozapisa treba} other {# videozapisa treba}} ispraviti. Pogledaj „Moji videozapisi”."
       },
       "kinds": {
         "vkpost": "Objave na VK-u",
         "twitchclip": "Isječci s Twitcha"
+      },
+      "updateFirst": {
+        "title": "Ažurirajte Pokretač za zaradu",
+        "lead": "Odjeljak „Zaradi” promijenio se nakon izlaska ove verzije pa su cijene i pravila ovdje možda zastarjeli. Vaš saldo i videozapisi su sačuvani.",
+        "versions": "Imate verziju {mine}, a potrebna je {needed} ili novija.",
+        "update": "Ažuriraj",
+        "later": "Kasnije"
       }
     },
     "palette": {
@@ -591,20 +590,20 @@
           "friends": "Prijatelji i razgovor ne rade. Problem je kod nas, ne kod tebe",
           "worlds": "Svjetovi s prijateljima ne rade. Problem je kod nas, ne kod tebe",
           "mods": "Katalog modova ne radi. Problem je kod nas, ne kod tebe",
-          "skins": "Presvlake ne rade. Problem je kod nas, ne kod tebe",
           "oauth": "Prijava na Fenek račun trenutačno ne radi. Problem je kod nas, ne kod vas",
-          "updates": "Ažuriranja pokretača i zamjenski poslužitelj za preuzimanja trenutačno ne rade. Problem je kod nas, ne kod vas"
+          "updates": "Ažuriranja pokretača i zamjenski poslužitelj za preuzimanja trenutačno ne rade. Problem je kod nas, ne kod vas",
+          "skins": "Skinovi trenutačno ne rade. Problem je kod nas, ne kod vas"
         },
         "meaning": {
-          "microsoft": "Zasad se ne možeš prijaviti ni promijeniti presvlaku.",
           "sessions": "Samostalna igra i svjetovi s prijateljima i dalje rade.",
           "files": "Pokretač ih umjesto toga preuzima s našeg zamjenskog poslužitelja.",
           "friends": "Sve ostalo u pokretaču i dalje radi.",
           "worlds": "Samostalna igra i dalje radi.",
           "mods": "Instalirani modovi i dalje rade.",
-          "skins": "Igra radi, a presvlake će se pojaviti kasnije.",
           "oauth": "Zasad se ne možete prijaviti na svoj Fenek račun. Instalirane igre i dalje se mogu pokrenuti.",
-          "updates": "Ažuriranja i preuzimanja sa zamjenskog poslužitelja zasad nisu dostupni. Instalirane igre i dalje rade."
+          "updates": "Ažuriranja i preuzimanja sa zamjenskog poslužitelja zasad nisu dostupni. Instalirane igre i dalje rade.",
+          "microsoft": "Prijava i promjena skina zasad nisu dostupne.",
+          "skins": "Igra radi, skinovi će se pojaviti kasnije."
         },
         "name": {
           "microsoft": "Prijava putem Microsofta",
@@ -613,9 +612,9 @@
           "friends": "Prijatelji i razgovor",
           "worlds": "Svjetovi s prijateljima",
           "mods": "Katalog modova",
-          "skins": "Presvlake",
           "oauth": "Fenek račun",
-          "updates": "Ažuriranja i zamjenski poslužitelj"
+          "updates": "Ažuriranja i zamjenski poslužitelj",
+          "skins": "Skinovi"
         },
         "severalTitle": "Više usluga trenutačno ne radi",
         "severalLine": "Nije do tebe: i naš poslužitelj vidi isti problem.",
@@ -718,7 +717,8 @@
       "errorTitle": "Povezivanje s jezgrom pokretača nije uspjelo",
       "retry": "Pokušaj ponovo",
       "unavailableTitle": "Podaci pokretača nisu dostupni",
-      "noResponse": "Jezgra pokretača nije odgovorila."
+      "noResponse": "Jezgra pokretača nije odgovorila.",
+      "refused": "Nije uspjelo zbog pogreške u samom pokretaču. Ponovno ga pokrenite i pokušajte opet ili ga ažurirajte."
     },
     "accountView": {
       "signInAgain": "Prijavi se ponovno",
@@ -732,12 +732,12 @@
         "create_profile": "Izradi Java profil",
         "xbox_profile": "Otvori Xbox račun",
         "family_settings": "Microsoftove obiteljske postavke",
-        "minecraft_skin": "Promijeni presvlaku na minecraft.net",
         "minecraft_help": "Pomoć za Minecraft",
         "minecraft_eula": "Minecraft EULA",
         "source_code": "Izvorni kod",
         "terms": "Uvjeti korištenja",
-        "privacy": "Pravila privatnosti"
+        "privacy": "Pravila privatnosti",
+        "minecraft_skin": "Promijeni skin na minecraft.net"
       },
       "stateTitle": {
         "signed_out": "Nisi prijavljen",
@@ -806,7 +806,6 @@
       "addMicrosoft": "Microsoftov račun",
       "addMicrosoftHint": "Cijela igra ako imaš kupljen Minecraft. Prijava se otvara u pregledniku.",
       "addLauncher": "Račun pokretača",
-      "addLauncherHint": "Prijatelji, razgovori, svjetovi i presvlake. Besplatno, potrebna je samo adresa e-pošte.",
       "addName": "Ime bez računa",
       "addNameHint": "Bilo koji nadimak za demo ili izvanmrežno igranje, bez prijave.",
       "whoPlays": "Tko igra",
@@ -839,7 +838,6 @@
       "launcherSignInEnded": "Prijavi se ponovno",
       "launcherSignInAgain": "Prijavi se ponovno",
       "launcherBackAfterSignIn": "Prijatelji i razgovori ponovno će biti dostupni nakon prijave.",
-      "launcherSkin": "Presvlaka i plašt",
       "launcherFriends": "Prijatelji",
       "launcherActions": "Više: račun pokretača",
       "launcherExportHint": "Datoteka sa svime što poslužitelj čuva o tebi",
@@ -871,15 +869,12 @@
         "held": "Račun je nedavno vraćen, pa 14 dana nije moguće promijeniti nadimak."
       },
       "skins": {
-        "skin": "Presvlaka",
         "cape": "Plašt",
-        "noSkin": "Još nema presvlake pa se prikazuje zadana presvlaka igre.",
         "loading": "Učitavanje…",
         "model": "Ruke",
         "classic": "Obične, širine 4 piksela",
         "slim": "Tanke, širine 3 piksela",
         "cancel": "Odustani",
-        "skinRemoved": "Presvlaka je uklonjena.",
         "capeRemoved": "Plašt je uklonjen.",
         "tag": {
           "noMod": "Ovako te vide igrači bez moda"
@@ -887,8 +882,6 @@
         "before": "Prije",
         "stageLabel": "3D lik. Povuci za okretanje, kotačićem miša približi ili udalji prikaz, a dvostrukim klikom vrati početni prikaz. Lik možeš okretati i tipkama sa strelicama.",
         "flat": "3D prikaz nije dostupan na ovom računalu pa se prikazuje 2D slika.",
-        "flatSkinFront": "Presvlaka sprijeda",
-        "flatSkinBack": "Presvlaka straga",
         "flatCape": "Plašt straga",
         "animations": {
           "label": "Poza",
@@ -921,8 +914,6 @@
         "backLabel": "Na leđima",
         "backCape": "Plašt",
         "backElytra": "Elitre",
-        "noModHint": "Igrači bez moda pokretača vide zadanu presvlaku igre, bez plašta. Ovaj lik pokazuje kako to izgleda.",
-        "plainFacts": "zadana presvlaka igre",
         "facts": {
           "size": "{width}×{height}",
           "hd": "HD ×{scale}",
@@ -935,7 +926,6 @@
         "downloadModel": "Prikaz modela",
         "downloadModelHint": "Slika lika u trenutačnoj pozi",
         "downloadSkin": "Izvornik",
-        "downloadSkinHint": "Izvorna datoteka presvlake, bez izmjena",
         "downloadCape": "Izvornik plašta",
         "downloadCapeHint": "Izvorna datoteka plašta, bez izmjena",
         "pause": "Pauza",
@@ -950,11 +940,10 @@
           "capeCanvas": "Plašt u rasporedu OptiFine premješten je na platno veličine {to} (prije: {from}).",
           "leftover": "Nepotpuni kadar na dnu je odrezan: {from} → {to}.",
           "holes": "{count, plural, one {# prazan piksel osnovnog sloja obojen je bojom susjednih piksela jer bi u igri bio crn.} few {# prazna piksela osnovnog sloja obojena su bojom susjednih piksela jer bi u igri bila crna.} other {# praznih piksela osnovnog sloja obojeno je bojom susjednih piksela jer bi u igri bili crni.}}",
-          "solidLayer": "Drugi sloj ispunjen jednom bojom je uklonjen jer bi u igri potpuno prekrio presvlaku tom bojom.",
-          "compressed": "Datoteka je ponovno spremljena bez suvišnih podataka kako bi bila manja."
+          "compressed": "Datoteka je ponovno spremljena bez suvišnih podataka kako bi bila manja.",
+          "solidLayer": "Drugi sloj bio je ispunjen jednom bojom i u igri bi prekrio cijeli skin, pa je uklonjen."
         },
         "picked": {
-          "titleSkin": "Nova presvlaka",
           "titleCape": "Novi plašt",
           "size": "Kadar {width}×{height}",
           "sizeHd": "Kadar {width}×{height}, HD ×{scale}",
@@ -964,8 +953,6 @@
           "fromGif": "GIF je pretvoren u traku kadrova, a trajanja su preuzeta iz datoteke.",
           "fromApng": "APNG je pretvoren u traku kadrova, a trajanja su preuzeta iz datoteke.",
           "moreClamped": "{count, plural, one {Još # kadar prilagođen je trajanju od 50 do 10000 ms.} few {Još # kadra prilagođena su trajanju od 50 do 10000 ms.} other {Još # kadrova prilagođeno je trajanju od 50 do 10000 ms.}}",
-          "guessSlim": "Čini se da presvlaka u datoteci ima tanke ruke.",
-          "guessClassic": "Čini se da presvlaka u datoteci ima obične ruke.",
           "frames": "Kadrovi",
           "cycle": "{count, plural, one {# kadar} few {# kadra} other {# kadrova}}, ciklus {seconds, number} s",
           "same": "Isto trajanje za sve",
@@ -977,51 +964,53 @@
           "play": "Pokreni",
           "previous": "Prethodni kadar",
           "next": "Sljedeći kadar",
-          "frameOf": "Kadar {frame} od {count} · {ms, number} ms"
+          "frameOf": "Kadar {frame} od {count} · {ms, number} ms",
+          "titleSkin": "Novi skin",
+          "guessSlim": "Čini se da su ruke u ovoj datoteci tanke.",
+          "guessClassic": "Čini se da su ruke u ovoj datoteci obične."
         },
         "problems": {
           "signed_out": "Prijava je istekla. Prijavi se ponovno.",
-          "network": "Nije moguće povezati se s našim poslužiteljem presvlaka. Provjeri vezu i pokušaj ponovno.",
           "unreadable": "Datoteku nije moguće pročitati.",
           "bad_png": "Ovo nije slika u formatu PNG, GIF, APNG, JPEG, WebP ili BMP ili je datoteka oštećena.",
-          "bad_size": "Ova veličina nije podržana. Kadar presvlake mora biti 64×64, 128×128, 256×256 ili 512×512 (ili upola niži: od 64×32 do 512×256, samo jedan kadar). Kadar plašta mora biti 64×32, 128×64, 256×128 ili 512×256.",
           "bad_frames": "Animacija mora imati od 1 do 32 kadra, poredana odozgo prema dolje.",
           "bad_frame_ms": "Kadar mora trajati od 50 do 10000 milisekundi.",
           "bad_model": "Odaberi obične ili tanke ruke.",
-          "too_large": "Datoteka je prevelika: presvlaka može imati do 2 MB, plašt do 1 MB, a GIF ili APNG do 8 MB.",
           "too_many_frames": "Animacija je preduga: može imati najviše 256 kadrova, a za veće kadrove i manje (64 pri veličini 512×512).",
           "rate_limited": "Previše prijenosa: dopušteno je najviše 10 na sat. Pokušaj ponovno kasnije.",
           "uploads_blocked": "Prijenosi su blokirani jer je slika s ovog računa prekršila pravila. I dalje možeš nositi stvari iz garderobe.",
           "invalid": "Ponovno odaberi datoteku.",
           "not_saved": "Sliku nije moguće spremiti na to mjesto. Odaberi drugu mapu.",
-          "not_found": "Nitko s tim nadimkom ne nosi presvlaku ili plašt pokretača.",
-          "wardrobe_full": "Garderoba je puna: stane najviše 30 presvlaka, 10 plašteva i 20 kompleta. Ukloni nešto i pokušaj ponovno.",
           "nothing_worn": "Trenutačno ne nosiš ništa pa nema ničega za spremanje.",
           "bad_name": "Naziv može imati najviše 32 znaka, bez nevidljivih i kontrolnih znakova.",
           "gone": "Ovoga više nema u garderobi: uklonjeno je na drugom računalu.",
           "already_sent": "Ovo je već u katalogu ili čeka pregled.",
           "too_many_waiting": "Već 20 tvojih prijedloga čeka pregled. Pričekaj da ih moderatori pregledaju.",
           "not_own": "Ova je slika već u katalogu pod imenom drugog autora. Samo je taj autor može poslati.",
-          "server": "Nešto je pošlo po zlu na poslužitelju presvlaka. Pokušaj ponovno kasnije.",
           "looks_like_cape": "Čini se da je ovo plašt. Prenesi ga na kartici plašteva.",
-          "looks_like_skin": "Čini se da je ovo presvlaka. Prenesi je na kartici presvlaka."
+          "network": "Nema veze s našim poslužiteljem skinova. Provjerite vezu i pokušajte ponovno.",
+          "bad_size": "Ova veličina nije podržana. Kadar skina mora biti 64×64, 128×128, 256×256 ili 512×512 (ili upola niži: od 64×32 do 512×256, samo jedan kadar). Kadar plašta mora biti 64×32, 128×64, 256×128 ili 512×256.",
+          "too_large": "Datoteka je prevelika. Skin može imati do 2 MB, plašt do 1 MB, a GIF ili APNG do 8 MB.",
+          "not_found": "Nijedan igrač s tim nadimkom ne nosi skin ni plašt pokretača.",
+          "wardrobe_full": "Ormar je pun. U njega stane najviše 30 skinova, 10 plašteva i 20 kompleta. Uklonite nešto i pokušajte ponovno.",
+          "server": "Došlo je do pogreške na poslužitelju skinova. Pokušajte poslije.",
+          "looks_like_skin": "Ovo izgleda kao skin. Učitajte ga na kartici skinova."
         },
         "check": {
-          "skinWaiting": "Tvoja se presvlaka provjerava. Drugi će je igrači vidjeti nakon provjere, obično unutar minute.",
           "capeWaiting": "Tvoj se plašt provjerava. Drugi će ga igrači vidjeti nakon provjere, obično unutar minute.",
-          "skinHeld": "Tvoja presvlaka čeka odluku moderatora. Dotad je vidiš samo ti.",
           "capeHeld": "Tvoj plašt čeka odluku moderatora. Dotad ga vidiš samo ti.",
           "blockedUntil": "Prijenosi su blokirani do {when} jer je slika s ovog računa prekršila pravila. I dalje možeš nositi stvari iz garderobe.",
-          "blockedForever": "Prijenosi su blokirani jer su slike s ovog računa kršile pravila. Tim će odlučiti što dalje. I dalje možeš nositi stvari iz garderobe."
+          "blockedForever": "Prijenosi su blokirani jer su slike s ovog računa kršile pravila. Tim će odlučiti što dalje. I dalje možeš nositi stvari iz garderobe.",
+          "skinWaiting": "Skin se provjerava. Drugi će ga igrači vidjeti nakon provjere, obično u roku od jedne minute.",
+          "skinHeld": "Skin čeka odluku moderatora. Dotad ga vidite samo vi."
         },
         "wardrobe": {
           "account": "Račun pokretača: {nick}",
-          "byNick": "Uzmi presvlaku po nadimku",
           "tabsLabel": "Garderoba",
           "tabs": {
-            "skin": "Presvlake",
             "cape": "Plaštevi",
-            "set": "Kompleti"
+            "set": "Kompleti",
+            "skin": "Skinovi"
           },
           "sort": "Poredaj",
           "sorts": {
@@ -1033,15 +1022,15 @@
           "saveSet": "Spremi nošeno kao komplet",
           "setSaved": "Spremljeno kao komplet.",
           "upload": {
-            "skin": "Prenesi presvlaku",
-            "cape": "Prenesi plašt"
+            "cape": "Prenesi plašt",
+            "skin": "Učitaj skin"
           },
           "uploadHint": "PNG, GIF ili APNG; datoteku možeš i ispustiti ovdje.",
           "byFriend": "Ili uzmi po nadimku prijatelja",
           "unnamed": {
-            "skin": "Presvlaka od {date}",
             "cape": "Plašt od {date}",
-            "set": "Komplet od {date}"
+            "set": "Komplet od {date}",
+            "skin": "Skin od {date}"
           },
           "wornTag": "Nosiš",
           "tryingTag": "Isprobavanje",
@@ -1059,9 +1048,9 @@
           "save": "Spremi",
           "slimArms": "Tanke ruke",
           "setOf": {
-            "both": "Presvlaka i plašt",
-            "skin": "Samo presvlaka",
-            "cape": "Samo plašt"
+            "cape": "Samo plašt",
+            "both": "Skin i plašt",
+            "skin": "Samo skin"
           },
           "wornNotKept": "Nosiš, nije u garderobi",
           "keepWorn": "Spremi u garderobu",
@@ -1070,17 +1059,17 @@
           "removed": "Uklonjeno iz garderobe.",
           "worn": "Odjeveno. Drugi će igrači vidjeti promjenu kad se pridruže, a u već pokrenutoj igri unutar 6 minuta.",
           "empty": {
-            "skin": "U garderobi još nema presvlaka.",
             "cape": "U garderobi još nema plašteva.",
-            "set": "Još nema kompleta: odjeni presvlaku i plašt pa ih spremi kao komplet."
+            "skin": "U ormaru još nema skinova.",
+            "set": "Još nema kompleta. Stavite skin i plašt pa ih spremite kao komplet."
           },
           "uploadsLeft": "Preostalo prijenosa ovaj sat: {left, number} od {total, number}.",
           "uploadsReset": "Brojač se vraća na početak za {minutes, number} min.",
           "uploadsUnknown": "Najviše 10 prijenosa na sat.",
           "full": {
-            "skin": "U garderobi više nema mjesta za presvlake. Ukloni neku kako bi se mogla spremiti nova.",
             "cape": "U garderobi više nema mjesta za plašteve. Ukloni neki kako bi se mogao spremiti novi.",
-            "set": "U garderobi više nema mjesta za komplete. Ukloni neki kako bi se mogao spremiti novi."
+            "set": "U garderobi više nema mjesta za komplete. Ukloni neki kako bi se mogao spremiti novi.",
+            "skin": "U ormaru više nema mjesta za skinove. Uklonite jedan da biste spremili novi."
           },
           "retry": "Pokušaj ponovno",
           "noPicture": "Slika se nije učitala.",
@@ -1091,11 +1080,12 @@
             "both": "Isprobavaš „{skin}” i plašt „{cape}”",
             "set": "Isprobavaš komplet „{name}”",
             "text": "Ovo je samo isprobavanje pa drugi igrači i dalje vide ono što nosiš. Kad pritisneš „Odjeni”, promjena će se prikazati unutar 6 minuta u već pokrenutoj igri.",
-            "noSkin": "Ovaj komplet nema presvlaku pa će presvlaka koju nosiš biti skinuta.",
             "noCape": "Ovaj komplet nema plašt pa će plašt koji nosiš biti skinut.",
             "cancel": "Odustani",
-            "more": "Više radnji"
-          }
+            "more": "Više radnji",
+            "noSkin": "Ovaj komplet nema skin pa će se skin koji trenutačno nosite ukloniti."
+          },
+          "byNick": "Preuzmi skin po nadimku"
         },
         "newSkin": {
           "back": "Garderoba",
@@ -1110,8 +1100,8 @@
           "keepAndWear": "Spremi i odjeni",
           "wearOnly": "Odjeni",
           "fullNote": {
-            "skin": "U garderobi nema mjesta za presvlake. Ovu možeš odjenuti, ali ne i spremiti. Ukloni neku presvlaku iz garderobe da spremiš ovu.",
-            "cape": "U garderobi nema mjesta za plašteve. Ovaj možeš odjenuti, ali ne i spremiti. Ukloni neki plašt iz garderobe da spremiš ovaj."
+            "cape": "U garderobi nema mjesta za plašteve. Ovaj možeš odjenuti, ali ne i spremiti. Ukloni neki plašt iz garderobe da spremiš ovaj.",
+            "skin": "U ormaru nema mjesta za nove skinove, pa ovaj možete nositi, ali ne i spremiti. Da biste ga spremili, uklonite neki skin iz ormara."
           },
           "wornNotSaved": "Odjeveno, ali nije spremljeno u garderobu.",
           "ms": "{ms, number} ms"
@@ -1126,7 +1116,6 @@
         "tryOn": {
           "wear": "Prijavi se i odjeni",
           "register": "Izradi račun",
-          "byNick": "Presvlaka po nadimku",
           "byNickPlaceholder": "Na primjer, nadimak prijatelja",
           "tryNick": "Isprobaj",
           "tabsLabel": "Što isprobati",
@@ -1135,7 +1124,6 @@
           "classic": "Klasično",
           "hd": "HD",
           "tryOn": "Isprobaj „{name}”",
-          "none": "Odaberi presvlaku za isprobavanje.",
           "names": {
             "fox": "Lisica",
             "knight": "Vitez",
@@ -1153,24 +1141,25 @@
           "standard": "Standardno",
           "noCape": "Bez plašta",
           "size": "{width} × {height}",
-          "byNickTried": "Presvlaka igrača {nick}",
           "byNickCape": "Plašt igrača {nick}",
           "path": {
-            "pathTitle": "Kako odjenuti presvlaku u igri",
             "now": "Ovdje si",
             "tryTitle": "Isprobaj",
-            "tryText": "Naše presvlake, presvlaka prijatelja po nadimku ili tvoja datoteka, uključujući HD do 512 piksela i animirane presvlake.",
             "signTitle": "Prijavi se besplatno",
             "signText": "Za račun pokretača treba ti samo adresa e-pošte. Bez plaćanja i pretplate.",
             "wearTitle": "Odjeni",
             "wearText": "Garderoba će se otvoriti na onome što isprobavaš. Zatim samo pritisni „Odjeni”.",
             "playTitle": "Igraj",
-            "playText": "Tvoju presvlaku i plašt vide svi koji igraju s modom pokretača, u tvojim svjetovima i na poslužiteljima."
-          }
+            "pathTitle": "Kako nositi skin u igri",
+            "tryText": "Naši skinovi, skin prijatelja po nadimku ili vlastita datoteka, uključujući HD do 512 piksela i animirane skinove.",
+            "playText": "Vaš skin i plašt vide svi koji igraju s modom pokretača, u vašim svjetovima i na poslužiteljima."
+          },
+          "byNick": "Skin po nadimku igrača",
+          "none": "Odaberite skin za isprobavanje.",
+          "byNickTried": "Skin igrača {nick}"
         },
         "catalog": {
           "tab": "Katalog",
-          "label": "Katalog presvlaka i plašteva",
           "search": "Pretraži katalog",
           "searchPlaceholder": "Na primjer, vitez ili mačka",
           "kindLabel": "Što tražiti",
@@ -1201,13 +1190,11 @@
           "license": "Licenca: {license}",
           "keep": "U garderobu",
           "tryText": "Zasad samo isprobavaš. Odijevanje iz kataloga ne troši prijenose.",
-          "signIn": "Za odijevanje presvlake iz kataloga prijavi se na svoj račun pokretača.",
           "gone": "Ovoga više nema u katalogu.",
           "send": {
             "menu": "Pošalji u katalog",
             "title": "Pošalji u katalog",
             "lead": "Moderatori će prvo pregledati rad. Nakon toga svaki će ga igrač moći pronaći, isprobati i odjenuti.",
-            "remix": "Ovo je prerada presvlake „{title}”. U katalogu će biti navedena oba autora: ti i autor izvorne presvlake.",
             "name": "Naziv u katalogu",
             "style": "Stil",
             "byNick": "Potpiši mojim nadimkom",
@@ -1217,13 +1204,13 @@
             "licenseHint": "Drugi mogu nositi i mijenjati rad uz navođenje autora. Ne šalji tuđe radove jer će ih moderatori ukloniti.",
             "send": "Pošalji",
             "sent": "Poslano moderatorima. Status možeš pratiti u katalogu pod „Moji prijedlozi”.",
-            "rateLimited": "Možeš poslati najviše 10 radova na sat. Pokušaj poslije."
+            "rateLimited": "Možeš poslati najviše 10 radova na sat. Pokušaj poslije.",
+            "remix": "Ovo je prerada skina „{title}”. U katalogu će biti navedena oba autora: vi i autor izvornog skina."
           },
           "mine": {
             "open": "Moji prijedlozi",
             "back": "Cijeli katalog",
             "label": "Moji radovi poslani u katalog",
-            "empty": "Još ništa nije poslano. Za slanje presvlake, plašta ili kompleta otvori izbornik na njegovoj kartici u garderobi.",
             "loading": "Učitavanje prijedloga…",
             "states": {
               "waiting": "Na pregledu",
@@ -1234,7 +1221,8 @@
             "withdraw": "Povuci",
             "withdrawAria": "Povuci {name} iz kataloga",
             "withdrawn": "Povučeno iz kataloga.",
-            "limit": "Na pregledu istodobno može biti najviše {count, number} radova."
+            "limit": "Na pregledu istodobno može biti najviše {count, number} radova.",
+            "empty": "Još ništa nije poslano. Da biste poslali skin, plašt ili komplet, otvorite izbornik na njegovoj kartici u ormaru."
           },
           "report": {
             "open": "Prijavi",
@@ -1246,11 +1234,12 @@
             "cancel": "Odustani",
             "sent": "Hvala. Moderatori će pregledati rad.",
             "rateLimited": "Previše prijava. Pokušaj poslije."
-          }
+          },
+          "label": "Katalog skinova i plašteva",
+          "signIn": "Da biste nosili skin iz kataloga, prijavite se na svoj račun pokretača."
         },
         "create": {
           "tab": "Izradi",
-          "describe": "Opiši presvlaku riječima",
           "describeHint": "Do 200 znakova. Ne upotrebljavaj imena stvarnih osoba. Tekst se šalje OpenAI-ju za osmišljavanje varijanti i nigdje se ne pohranjuje.",
           "examplesLabel": "Primjeri",
           "example1": "vitez u zelenom oklopu",
@@ -1258,9 +1247,7 @@
           "example3": "noćni čarobnjak sa zvijezdama",
           "example4": "kuhar s bijelom kapom",
           "what": "Što izraditi",
-          "whatSkin": "Presvlaka",
           "whatCape": "Plašt",
-          "whatSet": "Komplet: presvlaka i plašt",
           "style": "Stil",
           "styleAny": "Bilo koji",
           "arms": "Ruke",
@@ -1275,7 +1262,6 @@
             "blink": "Treptanje",
             "glow": "Svjetleće oči"
           },
-          "modOnly": "HD i animaciju vide igrači s modom pokretača. Ostali vide nepomičnu presvlaku veličine 64×64.",
           "colors": "Glavne boje",
           "colorsAi": "Bira UI",
           "colorsHint": "do tri",
@@ -1285,11 +1271,9 @@
           "ask": "Osmisli 4 varijante",
           "random": "Nasumično",
           "left": "Danas preostaje {left} od {day} opisa. „Nasumično”, „Slično” i „Po dijelovima” nemaju ograničenje.",
-          "unavailable": "Opisivanje riječima trenutačno je isključeno. Uzmi nasumičnu presvlaku i sastavi je od dijelova.",
           "waiting": "Osmišljavanje varijanti…",
           "failed": "Nije uspjelo osmišljavanje varijanti. Pokušaj ponovno ili odaberi „Nasumično”.",
           "limit": "Svi današnji opisi su potrošeni. „Nasumično” i „Po dijelovima” nemaju ograničenje.",
-          "empty": "Opišite presvlaku ili pritisnite „Nasumično” i varijante će se pojaviti ovdje.",
           "results": "Rezultati",
           "resultsHint": "Pritisni varijantu da je isprobaš",
           "variant": "Varijanta {n}",
@@ -1299,7 +1283,6 @@
           "tryVariant": "Isprobaj varijantu {n}",
           "similar": "Slično",
           "parts": "Po dijelovima",
-          "notice": "Naš kod crta slike od gotovih dijelova, a umjetna inteligencija samo bira dijelove i boje. Svaka se varijanta provjerava kao i svaka prenesena presvlaka.",
           "partsTitle": "Varijanta {n} po dijelovima",
           "back": "Sve varijante",
           "partsHint": "Promjene odmah vidiš lijevo. Bez umjetne inteligencije i ograničenja.",
@@ -1307,9 +1290,7 @@
           "notFit": "Ne pristaje uz ove boje",
           "trying": "Isprobavaš varijantu {n}",
           "tryingChanged": "Isprobavaš varijantu {n} sa svojim izmjenama",
-          "tryingText": "Spremi je za poslije ili je odmah odjeni. U oba se slučaja presvlaka prenosi.",
           "keep": "U garderobu",
-          "defaultName": "Moja presvlaka",
           "sections": {
             "head": "Glava",
             "face": "Lice",
@@ -1537,12 +1518,9 @@
           "colorNow": "trenutačna",
           "tone": "nijansa {n}",
           "drawFailed": "Crtanje varijanti nije uspjelo. Pokušaj ponovno.",
-          "newAccount": "Opisivanje presvlake riječima otključava se dan nakon registracije ili odmah nakon potvrde e-pošte. „Nasumično” i „Po dijelovima” dostupni su već sada.",
           "rateLimited": "Previše opisa u ovom satu. Pričekajte malo ili odaberite „Nasumično”.",
           "busy": "Trenutačno ovo koristi mnogo igrača. Pokušaj ponovno za minutu.",
           "refused": "Ovaj opis nije prihvaćen. Opiši lik drukčije, bez imena stvarnih osoba ili likova iz drugih djela.",
-          "onlySkin": "Opisima se zasad mogu izrađivati samo presvlake. Plaštevi i kompleti dolaze poslije.",
-          "wordsElsewhere": "Presvlaku možeš opisati riječima u pokretaču. Ovdje se presvlake sastavljaju od naših dijelova izravno u pregledniku.",
           "emptyNoWords": "Pritisnite „Nasumično” i varijante će se pojaviti ovdje.",
           "similarTried": "Slično odabranom",
           "earlier": "Ranije",
@@ -1554,11 +1532,8 @@
           "shade": "Zasićenost i svjetlina",
           "hue": "Nijansa",
           "hex": "HEX",
-          "describePlaceholder": "Detaljno opišite odjeću, frizuru i dodatke kako bi presvlaka ispala baš onako kako ste zamislili.",
           "describeCape": "Opišite plašt riječima",
           "describeCapePlaceholder": "Navedite boje, simbol ili ugođaj koji želite — jasni detalji učinit će plašt upečatljivijim.",
-          "describeSet": "Opišite presvlaku i plašt riječima",
-          "describeSetPlaceholder": "Opišite odjeću, boje i simbol za plašt kako bi presvlaka i plašt bili u istom stilu.",
           "capeExample1": "noćno nebo sa zlatnim polumjesecom",
           "capeExample2": "grimizni viteški barjak s mačem",
           "capeExample3": "ledeno plavi plašt sa snježnom pahuljicom",
@@ -1567,7 +1542,6 @@
           "setExample2": "zvjezdani čarobnjak u tamnoplavom plaštu",
           "setExample3": "jesenska lisica s listom na plaštu",
           "setExample4": "bijelo-zlatni kiberpilot",
-          "skinAnimation": "Animacija presvlake",
           "capeAnimation": "Animacija plašta",
           "capeAnimations": {
             "none": "Nema",
@@ -1578,13 +1552,10 @@
             "pulse": "Pulsiranje"
           },
           "modOnlyCape": "HD i animaciju plašta vide igrači s modom pokretača. Ostali vide ovaj plašt u razlučivosti 64, bez animacije.",
-          "modOnlySet": "HD i animaciju vide igrači s modom pokretača. Ostali vide presvlaku i plašt u razlučivosti 64, bez animacije.",
           "emptyCape": "Opišite plašt ili pritisnite „Nasumično” i ovdje će se pojaviti prijedlozi.",
-          "emptySet": "Opišite presvlaku i plašt ili pritisnite „Nasumično” i ovdje će se pojaviti usklađeni kompleti.",
           "matchCape": "Uskladi plašt",
           "partTarget": "Uređivanje",
           "tryingCapeText": "Spremite plašt da ga sačuvate ili ga odmah odjenite. U oba će se slučaja plašt prenijeti.",
-          "tryingSetText": "Spremite presvlaku i plašt kao komplet ili odmah odjenite oboje. U oba će se slučaja presvlaka i plašt prenijeti.",
           "defaultCapeName": "Moj plašt",
           "defaultSetName": "Moj komplet",
           "capeSections": {
@@ -1620,21 +1591,36 @@
             "3": "Duboko"
           },
           "capeOutlineOn": "Uključeno",
-          "capeOutlineOff": "Isključeno"
+          "capeOutlineOff": "Isključeno",
+          "describe": "Opišite skin riječima",
+          "describePlaceholder": "Opišite odjeću, frizuru i dodatke što detaljnije kako bi skin izgledao baš onako kako ste zamislili.",
+          "describeSet": "Opišite skin i plašt riječima",
+          "describeSetPlaceholder": "Opišite odjeću, boje i simbol za plašt kako bismo izradili skin i plašt u istom stilu.",
+          "whatSkin": "Skin",
+          "whatSet": "Komplet: skin i plašt",
+          "skinAnimation": "Animacija skina",
+          "modOnly": "HD i animaciju vide igrači s modom pokretača. Ostali vide ovaj skin u širini od 64 piksela, bez animacije.",
+          "modOnlySet": "HD i animaciju vide igrači s modom pokretača. Ostali vide skin i plašt u širini od 64 piksela, bez animacije.",
+          "unavailable": "Izrada prema opisu trenutačno je isključena. Odaberite nasumični skin i složite ga od dijelova.",
+          "empty": "Opišite skin ili pritisnite „Nasumično” i ovdje će se pojaviti prijedlozi.",
+          "emptySet": "Opišite skin i plašt ili pritisnite „Nasumično” i ovdje će se pojaviti usklađeni kompleti.",
+          "notice": "Naš kod izrađuje slike od gotovih dijelova, a umjetna inteligencija samo bira dijelove i boje. Svaki se prijedlog provjerava kao i svaki učitani skin.",
+          "tryingText": "Spremite ga za kasnije ili ga odmah stavite. U oba će se slučaja skin učitati.",
+          "tryingSetText": "Spremite skin i plašt kao komplet ili ih odmah stavite. U oba će se slučaja učitati i skin i plašt.",
+          "defaultName": "Moj skin",
+          "newAccount": "Izrada skina prema opisu postaje dostupna dan nakon registracije ili odmah nakon potvrde adrese e-pošte. „Nasumično” i „Od dijelova” dostupni su već sada.",
+          "onlySkin": "Prema opisu zasad možete izraditi samo skin. Plaštevi i kompleti stižu poslije.",
+          "wordsElsewhere": "Skin možete opisati riječima u pokretaču. Ovdje skinove slažete od naših dijelova izravno u pregledniku."
         },
         "editor": {
-          "title": "Uređivač presvlaka",
           "open": "Uređivač",
           "edit": "Uredi",
-          "remixOf": "Prerada presvlake „{title}”",
           "remixRule": "Možeš je poslati u katalog, gdje će biti navedena oba autora. Ne možeš poslati istovjetnu kopiju pa prvo nešto promijeni.",
           "back": "Natrag",
           "name": "Naziv",
-          "defaultName": "Moja presvlaka",
           "draftSaved": "Skica spremljena · {time}",
           "draftOff": "Skice se ne spremaju na ovom uređaju",
           "size": "Veličina",
-          "shrinkAsk": "Postaviti širinu presvlake na {size}? Svaki kvadrat {k}×{k} postat će jedan piksel.",
           "shrink": "Postavi na {size}",
           "arms": "Ruke",
           "classic": "Klasične",
@@ -1643,7 +1629,6 @@
           "undo": "Poništi · Ctrl Z",
           "redo": "Ponovi · Ctrl Shift Z",
           "openMenu": "Otvori",
-          "newSkin": "Nova presvlaka",
           "fromFile": "PNG s diska…",
           "drafts": "Skice na ovom uređaju",
           "noDrafts": "Još nema skica.",
@@ -1696,7 +1681,6 @@
           "turnHint": "Povuci pokraj lika za okretanje. Pomiči kotačić miša za zumiranje.",
           "unwrap": "Tekstura",
           "unwrapHint": "ista je točka istaknuta na liku",
-          "unwrapLabel": "Tekstura presvlake: {size} × {size} piksela",
           "unwrapKeys": "Tipkama sa strelicama pomiči okvir po pikselima. Pritisni Enter ili razmaknicu za bojanje unutar okvira.",
           "frames": {
             "title": "Kadrovi",
@@ -1754,7 +1738,6 @@
           "opacity": "Neprozirnost",
           "opacityHint": "Samo vanjski sloj može biti poluproziran.",
           "recent": "Nedavne",
-          "skinColors": "Boje ove presvlake. Dvoklikom na boju zamijeni je posvuda.",
           "sets": "Skupovi",
           "setNames": {
             "skin": "Koža",
@@ -1768,7 +1751,6 @@
           "holes": "{n, plural, one {# prozirni piksel na osnovnom sloju bit će crn u igri.} few {# prozirna piksela na osnovnom sloju bit će crna u igri.} other {# prozirnih piksela na osnovnom sloju bit će crno u igri.}}",
           "seeThrough": "{n, plural, one {# poluprozirni piksel na osnovnom sloju bit će neproziran u igri.} few {# poluprozirna piksela na osnovnom sloju bit će neprozirna u igri.} other {# poluprozirnih piksela na osnovnom sloju bit će neprozirno u igri.}}",
           "emptyOuter": "Vanjski je sloj prazan. To je u redu, služi za šešir ili jaknu.",
-          "clean": "Nema problema, presvlaka je spremna.",
           "show": "Prikaži",
           "fixHoles": "Ispuni susjednom bojom",
           "fileSize": "Datoteka: {kb} KB od 2 MB",
@@ -1777,12 +1759,12 @@
           "saveAnyway": "Ipak spremi",
           "cancel": "Odustani",
           "opened": {
-            "legacy": "Ovo je bila stara presvlaka veličine 64×32. Sada je 64×64, a lijeva ruka i noga kopirane su s desnih.",
-            "shrunk": "Ova je presvlaka bila veća pa je smanjena na širinu od 256 piksela.",
             "animated": "Animacija je otvorena. Broj kadrova: {n}.",
             "thinned": "Broj kadrova u datoteci: {from}, otvoreno: {to}. Ostali su preskočeni, a njihovo je trajanje dodano susjednim kadrovima.",
             "firstOnly": "Ovaj preglednik ne može čitati kadrove animacije pa je otvoren samo prvi kadar.",
-            "bad": "Ovo nije presvlaka. Potrebna je kvadratna slika širine 64, 128 ili 256 piksela ili traka s najviše 32 takva kadra."
+            "legacy": "Stari skin veličine 64×32 pretvoren je u 64×64. Lijeva ruka i noga kopirane su s desne ruke i noge.",
+            "shrunk": "Skin je bio veći pa mu je širina smanjena na 256 piksela.",
+            "bad": "Ovo nije skin. Potrebna je kvadratna slika širine 64, 128 ili 256 piksela ili traka s najviše 32 takva kadra."
           },
           "zoom": "Zum",
           "more": "Više",
@@ -1791,71 +1773,83 @@
             "title": "Sjaj",
             "level": "Svjetlina",
             "levelN": "Svjetlina {n}",
-            "hint": "Svjetleći pikseli vide se u mraku, poput paukovih očiju. Olovkom određuješ koliko jako piksel svijetli, od 1 do 15, a gumicom gasiš njegov sjaj. Boja piksela pritom ostaje ista. Sjaj vide igrači s modom Pokretača, a lik ovdje prikazuje tvoju presvlaku noću.",
             "count": "{n, plural, one {Svijetli # piksel} few {Svijetle # piksela} other {Svijetli # piksela}}",
             "none": "Još ništa ne svijetli.",
-            "clear": "Ugasi sve"
-          }
+            "clear": "Ugasi sve",
+            "hint": "Svjetleći pikseli vide se u mraku, poput paukovih očiju. Olovkom se postavlja jačina svjetljenja piksela od 1 do 15, a gumicom se svjetljenje isključuje. Boja piksela pritom se ne mijenja. Svjetljenje vide igrači s modom pokretača, a lik ovdje prikazuje vaš skin noću."
+          },
+          "title": "Uređivač skinova",
+          "defaultName": "Moj skin",
+          "shrinkAsk": "Smanjiti širinu skina na {size}? Svaki kvadrat veličine {k}×{k} postat će jedan piksel.",
+          "newSkin": "Novi skin",
+          "unwrapLabel": "Tekstura skina: {size} × {size} piksela",
+          "skinColors": "Boje ovog skina. Dvaput kliknite boju da biste je svugdje zamijenili.",
+          "clean": "Nema problema. Skin je spreman.",
+          "remixOf": "Prerada skina „{title}”"
         },
         "minecraft": {
           "tab": "Minecraft",
           "wear": "U Minecraftu",
           "wearMenu": "Odjeni u Minecraftu",
           "wearEverywhere": "Odjeni svugdje",
-          "worn": "Sada nosiš ovu presvlaku u Minecraftu. Vide je svi igrači na svakom poslužitelju.",
-          "wornOn": "Sada nosiš ovu presvlaku u Minecraftu na računu {name}. Vide je svi igrači na svakom poslužitelju.",
-          "wornEverywhere": "Sada nosiš ovu presvlaku u pokretaču i u Minecraftu.",
-          "smaller": "Minecraft prihvaća samo presvlake veličine 64 × 64 pa će se tamo poslati smanjena kopija prvog kadra.",
           "account": "Microsoftov račun",
-          "skin": "Presvlaka",
           "now": "Sada u Minecraftu",
-          "defaultSkin": "Zadana presvlaka Minecrafta",
           "keptAt": "Skinuto {date}",
           "putBack": "Vrati",
-          "putBackDone": "Presvlaka je vraćena u Minecraft.",
           "cape": "Plašt",
           "noCape": "Bez plašta",
           "capeWorn": "Plašt je promijenjen u Minecraftu.",
           "capeOff": "Plašt je skinut u Minecraftu.",
           "capeRule": "U Minecraftu možeš nositi samo plašteve koje je Mojang dodijelio tvojem računu. Vlastiti se ne mogu prenijeti. Plaštevi pokretača ostaju na svojoj kartici.",
           "noCapes": "Ovaj račun nema plašteva za Minecraft.",
-          "historyHint": "Posljednjih 10 presvlaka koje je ovaj račun nosio u Minecraftu čuva se na ovom računalu.",
-          "changed": "Presvlaka je promijenjena na minecraft.net ili u drugom pokretaču.",
           "changedOk": "Jasno",
-          "noAccount": "Dodajte Microsoftov račun s Minecraftom u odjeljku „Računi” kako biste mogli nositi presvlake u samom Minecraftu.",
           "loading": "Dohvaćanje podataka iz Minecrafta…",
           "retry": "Pokušaj ponovno",
-          "separate": "Presvlaka pokretača i presvlaka Minecrafta odvojene su: prvu vide igrači s modom pokretača, a drugu svi igrači.",
           "problems": {
             "no_account": "Ovaj Microsoftov račun više nije u pokretaču.",
             "sign_in": "Ponovno se prijavite na Microsoftov račun u odjeljku „Računi”.",
             "network": "Nije moguće pristupiti uslugama Minecrafta. Provjeri vezu i pokušaj ponovno.",
             "no_minecraft": "Ovaj Microsoftov račun ne posjeduje Minecraft.",
             "rate_limited": "Previše pokušaja. Pokušaj ponovno za minutu.",
-            "refused": "Minecraft nije prihvatio ovu presvlaku.",
-            "not_a_skin": "Ova datoteka nije prikladna za presvlaku u Minecraftu. Odaberi drugu.",
             "gone": "Ovoga više nema na računu.",
-            "server": "Postoji problem s uslugama Minecrafta. Pokušaj ponovno kasnije."
-          }
+            "server": "Postoji problem s uslugama Minecrafta. Pokušaj ponovno kasnije.",
+            "refused": "Minecraft nije prihvatio ovaj skin.",
+            "not_a_skin": "Ova datoteka nije prikladna za skin Minecrafta. Odaberite drugu."
+          },
+          "smaller": "Minecraft prihvaća samo skinove veličine 64 × 64, pa će se poslati smanjena kopija prvog kadra.",
+          "skin": "Skin",
+          "defaultSkin": "Zadani skin Minecrafta",
+          "historyHint": "Na ovom se računalu čuva posljednjih 10 skinova koje je ovaj račun nosio u Minecraftu.",
+          "changed": "Skin je promijenjen na minecraft.net ili u drugom pokretaču.",
+          "noAccount": "Dodajte Microsoftov račun s Minecraftom u odjeljku „Računi” da biste nosili skinove u samom Minecraftu.",
+          "separate": "Skin pokretača i skin Minecrafta neovisni su. Prvi vide igrači s modom pokretača, a drugi vide svi.",
+          "worn": "Skin je postavljen u Minecraftu. Vide ga svi igrači na bilo kojem poslužitelju.",
+          "wornOn": "Skin je postavljen u Minecraftu na računu {name}. Vide ga svi igrači na bilo kojem poslužitelju.",
+          "wornEverywhere": "Skin je postavljen u Pokretaču i u Minecraftu.",
+          "putBackDone": "Skin je ponovno postavljen u Minecraftu."
         },
-        "viewOptions": "Poza, pogled i pozadina"
+        "viewOptions": "Poza, pogled i pozadina",
+        "skin": "Skin",
+        "noSkin": "Još nema skina pa se prikazuje zadani skin igre.",
+        "skinRemoved": "Skin je uklonjen.",
+        "flatSkinFront": "Skin sprijeda",
+        "flatSkinBack": "Skin straga",
+        "noModHint": "Igrači bez moda pokretača vide zadani skin igre i ne vide plašt. Ovaj lik pokazuje kako to izgleda.",
+        "plainFacts": "zadani skin igre",
+        "downloadSkinHint": "Izvorna datoteka skina, bez izmjena"
       },
       "hero": {
         "recommended": "Preporučeno",
         "free": "Besplatno, treba samo e-pošta",
         "lead": "Jedan račun za sve što pokretač nudi uz samu igru. Ne zamjenjuje Microsoftov račun: možeš igrati s Microsoftovim računom ili samo s nadimkom, bez računa.",
-        "perkSkinTitle": "Tvoja presvlaka u svakoj verziji",
-        "perkSkinText": "HD presvlake do 512 px, čak i animirane. Vide ih svi s modom pokretača",
         "perkFriendsTitle": "Prijatelji i chat",
         "perkFriendsText": "Pogledaj tko trenutačno igra i kojem se svijetu možeš pridružiti",
         "perkWorldsTitle": "Svjetovi s prijateljima",
         "perkWorldsText": "Podijeli svoj svijet kodom, bez IP adrese i otvaranja portova",
         "perkEverywhereTitle": "Na svakom računalu",
-        "perkEverywhereText": "Tvoje presvlake, prijatelji i svjetovi prate tvoj račun",
         "previewTitle": "Ovako će te vidjeti prijatelji",
         "previewNick": "Tvoj nadimak",
         "previewOnline": "Na mreži",
-        "skinTile": "Presvlaka",
         "skinStandard": "Standardna",
         "skinOwn": "Tvoja",
         "sets": "{count, plural, =0 {Još nema kompleta} one {# komplet u garderobi} few {# kompleta u garderobi} other {# kompleta u garderobi}}",
@@ -1876,7 +1870,11 @@
         "noFriendsText": "Dodaj prijatelja po nadimku i ovdje ćeš vidjeti tko igra i u kojem svijetu.",
         "addFriend": "Dodaj prijatelja",
         "nobodyTitle": "Nitko nije na mreži",
-        "nobodyText": "Prijatelji će se pojaviti ovdje kad otvore pokretač."
+        "nobodyText": "Prijatelji će se pojaviti ovdje kad otvore pokretač.",
+        "perkSkinTitle": "Tvoj skin u svakoj verziji",
+        "perkEverywhereText": "Tvoji skinovi, prijatelji i svjetovi prate te uz tvoj račun",
+        "skinTile": "Skin",
+        "perkSkinText": "HD do 512 px, čak i animiran. Vide ga svi koji imaju mod pokretača"
       },
       "ways": {
         "runTitle": "Kako pokrenuti igru",
@@ -1889,14 +1887,14 @@
         "rowGame": "Puna igra",
         "rowServers": "Mrežni poslužitelji",
         "rowWorlds": "Svjetovi s prijateljima",
-        "rowSkin": "Svi vide presvlaku",
         "rowFriends": "Prijatelji i razgovor",
         "yes": "Da",
         "no": "Ne",
         "demoOrOffline": "Demo ili izvanmrežno",
         "withLauncher": "Uz račun pokretača",
         "skinPlain": "Standardna",
-        "skinHd": "HD i animirana"
+        "skinHd": "HD i animirana",
+        "rowSkin": "Skin vidljiv svima"
       },
       "installPlayers": {
         "title": "Tko igra u kojoj instalaciji",
@@ -1951,7 +1949,9 @@
           "server": "Minecraftove usluge imaju poteškoća. Pokušaj kasnije."
         }
       },
-      "changeSkin": "Promijeni presvlaku"
+      "addLauncherHint": "Prijatelji, razgovori, svjetovi i skinovi. Besplatno, treba ti samo adresa e-pošte.",
+      "changeSkin": "Promijeni skin",
+      "launcherSkin": "Skin i plašt"
     },
     "phoneSignIn": {
       "title": "Prijava mobitelom",
@@ -2277,7 +2277,6 @@
       "memoryTitle": "{size} memorije",
       "memoryHintFor": "Razlog odabira: {reason}",
       "memoryFixedHint": "Tvoja postavka za nove instalacije",
-      "skinsHint": "Prijatelji vide tvoju presvlaku i plašt",
       "create": "Stvori i preuzmi",
       "creating": "Stvaramo…",
       "isolationShort": "Ima vlastitu mapu igre. Verziju poslije ne možeš promijeniti.",
@@ -2287,7 +2286,8 @@
         "javaDownload": "Preuzima se s igrom: {size}, samo jednom za sve takve instalacije",
         "javaBuiltin": "Ugrađena u aplikaciju, preuzimanje nije potrebno",
         "javaKept": "Već je na telefonu"
-      }
+      },
+      "skinsHint": "Vaši prijatelji vide vaš skin i plašt"
     },
     "loaders": {
       "loader": "Učitavač modova",
@@ -2371,8 +2371,6 @@
       "notesSave": "Spremi bilješke",
       "fullscreen": "Pokreni igru preko cijelog zaslona",
       "openConsole": "Otvori konzolu pri pokretanju igre",
-      "launcherSkins": "Presvlake pokretača",
-      "launcherSkinsHint": "U ovoj igri prikazuje presvlake i plašteve računa pokretača, uključujući HD i animirane. Radi samo u podržanim verzijama igre.",
       "sharedGameSettings": "Zajedničke postavke igre",
       "graphics": "Grafika",
       "graphicsGame": "Kao u igri",
@@ -2581,8 +2579,9 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Automatski odabir koristi MobileGlues za verzije 1.17+, a GL4ES za pakete modova za verziju 1.16 i starije. Ovu postavku treba mijenjati samo ako igra ili mod ima pogreške u prikazu.",
-      "phoneRendererWarnGl4es": "GL4ES podržava samo OpenGL 2.1 — za Minecraft 1.17+ obično je potreban MobileGlues (ili automatski odabir).",
-      "phoneRendererWarnMobileglues": "MobileGlues ne podržava fiksne funkcije OpenGL-a 2.1 — u Minecraftu 1.16 i starijim verzijama zaslon može ostati prazan. Obično je potreban GL4ES (ili automatski odabir)."
+      "phoneRendererWarnMobileglues": "MobileGlues ne podržava fiksne funkcije OpenGL-a 2.1 — u Minecraftu 1.16 i starijim verzijama zaslon može ostati prazan. Obično je potreban GL4ES (ili automatski odabir).",
+      "launcherSkins": "Skinovi pokretača",
+      "launcherSkinsHint": "U ovoj igri prikazuje skinove i plašteve računa pokretača, uključujući HD i animirane. Radi samo u podržanim verzijama igre."
     },
     "memory": {
       "recommended": "Preporučeno: {mib, number, ::group-off} MiB: {reason}.",
@@ -2609,7 +2608,6 @@
       "exitCode": "Izlazni kod {code}",
       "signal": "Signal {signal}",
       "notes": "Još je pronađeno",
-      "untrustedTitle": "Antivirus igri blokira pristup presvlakama i poslužiteljima",
       "untrustedFix": "U antivirusu dodaj Javu u iznimke za provjeru HTTPS-a (sigurnih veza) ili isključi tu provjeru.",
       "repairStarted": "Popravak je pokrenut.",
       "updateMod": "Ažuriraj {title}",
@@ -2860,23 +2858,24 @@
         }
       },
       "helper": {
-        "title": "Pomoćnik",
+        "title": "Fenek",
         "offer": "Ne znaš što je pošlo po zlu? AI pomoćnik pročitat će retke s pogreškama i predložiti što učiniti.",
-        "ask": "Pitaj pomoćnika",
+        "ask": "Pitaj Feneka",
         "privacy": "Poslat će se samo retci s pogreškama iz zapisnika i popis modova, bez tvog nadimka i putanja do datoteka.",
-        "reading": "Pomoćnik čita pogrešku…",
+        "reading": "Fenek čita pogrešku…",
         "wait": "Obično manje od 20 sekundi.",
-        "answer": "Odgovor pomoćnika",
-        "ai": "Ovaj je odgovor sastavila umjetna inteligencija na temelju redaka s pogreškama i može biti netočan.",
+        "answer": "Fenek",
+        "ai": "Fenek je umjetna inteligencija i može pogriješiti.",
         "helped": "Je li pomoglo?",
         "yes": "Da",
         "no": "Ne",
         "thanks": "Hvala, zabilježeno.",
         "report": "Pomoćnik nije uspio otkriti uzrok ovog pada igre. Pošalji izvješće i sami ćemo istražiti problem.",
-        "limit": "Za danas nemaš više pitanja za pomoćnika. Prijavi se na račun pokretača za još 2 pitanja.",
-        "limitSigned": "Za danas nemaš više pitanja za pomoćnika. Pošalji izvješće i sami ćemo istražiti problem.",
+        "limit": "Za danas nemate više pitanja o padovima igre. Prijavite se na račun pokretača za još 2 pitanja.",
+        "limitSigned": "Za danas nemate više pitanja o padovima igre. Pošaljite izvješće i sami ćemo istražiti problem.",
         "signIn": "Prijava",
-        "busy": "Pomoćnik je trenutačno preopterećen. Pokušaj poslije ili pošalji izvješće."
+        "busy": "Pomoćnik je trenutačno preopterećen. Pokušaj poslije ili pošalji izvješće.",
+        "more": "Pitaj još u chatu"
       },
       "search": {
         "title": "Pronađi krivca",
@@ -2893,7 +2892,6 @@
         "suspects": "{suspects, plural, one {Još je # mod sumnjiv} few {Još su # moda sumnjiva} other {Još je # modova sumnjivo}}. Prozor igre sam će se otvarati i zatvarati. Ne moraš ništa raditi.",
         "stop": "Zaustavi i vrati",
         "asking": "Je li se igra otvorila?",
-        "askingHint": "Mod za presvlake to nije mogao utvrditi. Pogledaj prozor igre.",
         "yes": "Da, zatvori je",
         "no": "Ne",
         "found": "Rušenje uzrokuje {name}",
@@ -2925,7 +2923,8 @@
         "resume": "Nastavi",
         "putBack": "Vrati na prijašnje",
         "damaged": "Zapis traženja je oštećen, pa pokretač ne može sam vratiti modove. Isključeni modovi imaju .disabled na kraju naziva datoteke. Možeš ih ponovno uključiti na kartici Modovi.",
-        "forget": "Zaboravi traženje"
+        "forget": "Zaboravi traženje",
+        "askingHint": "Mod za skinove to nije mogao utvrditi. Pogledajte prozor igre."
       },
       "changes": {
         "title": "Što se promijenilo od zadnjeg uspješnog igranja",
@@ -3016,7 +3015,8 @@
         "title": "Nativna biblioteka moda nije kompatibilna s ovim sustavom",
         "cause": "{modId, select, none {Mod} other {Mod {modId}}} pokušao je učitati nativnu biblioteku ({module}) koja ne odgovara vašem operacijskom sustavu ili procesoru.",
         "fix": "Isključite ili uklonite ovaj mod ili odaberite verziju za svoj sustav."
-      }
+      },
+      "untrustedTitle": "Antivirus blokira prikaz skinova i poslužitelja u igri"
     },
     "reports": {
       "offer": "Pošalji izvješće razvojnom timu",
@@ -3165,11 +3165,11 @@
         "install": "Instalacije i verzije",
         "mods": "Modovi",
         "accounts": "Računi i prijava",
-        "skins": "Presvlake",
         "friends": "Prijatelji i svjetovi",
         "feed": "Novosti",
         "launcher": "Sam pokretač",
-        "other": "Ostalo"
+        "other": "Ostalo",
+        "skins": "Skinovi"
       },
       "subcategories": {
         "wont_start": "Igra se ne pokreće",
@@ -3188,9 +3188,6 @@
         "microsoft": "Microsoftov račun",
         "launcher_account": "Račun pokretača",
         "offline_demo": "Izvanmrežno i demo",
-        "not_visible": "Presvlaka nije vidljiva",
-        "upload": "Prijenos presvlake",
-        "hd_animated": "HD i animirane presvlake",
         "chat": "Prijatelji i razgovori",
         "worlds_connect": "Pridruživanje svijetu",
         "worlds_play": "Igra u zajedničkom svijetu",
@@ -3202,7 +3199,10 @@
         "translation": "Prijevod",
         "updates": "Ažuriranja pokretača",
         "settings": "Postavke",
-        "performance": "Brzina i memorija"
+        "performance": "Brzina i memorija",
+        "not_visible": "Skin se ne prikazuje",
+        "upload": "Prijenos skina",
+        "hd_animated": "HD i animirani skinovi"
       },
       "removeFile": "Ukloni {name}",
       "open": "Otvori",
@@ -3639,9 +3639,9 @@
         "feed": "Novosti",
         "home": "Instalacije",
         "mods": "Modovi",
-        "skins": "Presvlake",
         "account": "Računi",
-        "last": "Zadnje otvoreno"
+        "last": "Zadnje otvoreno",
+        "skins": "Skinovi"
       },
       "gameSettings": {
         "title": "Zajedničke postavke igre",
@@ -3930,10 +3930,10 @@
       "discordServer": "Prikaži poslužitelj",
       "discordServerHint": "Adrese kućnih poslužitelja i poslužitelja na lokalnoj mreži nikad se ne prikazuju.",
       "notice": {
-        "text": "Pokretač šalje anonimnu statistiku bez ikakvog ID-ja: verzije, sustav, državu, što se pokreće i kako završava, instalacije, ažuriranja, kartice, modove, svjetove s prijateljima i pozive, katalog poslužitelja, presvlake, teme, novosti, brzinu pokretača, kodove pogrešaka i prikaze oglasa.",
         "gotIt": "Jasno",
         "settings": "Postavke",
-        "settingsLabel": "Postavke privatnosti"
+        "settingsLabel": "Postavke privatnosti",
+        "text": "Pokretač šalje anonimnu statistiku bez ID-ja: verzije, sustav, državu, što se pokreće i kako završava, instalacije, ažuriranja, kartice, modove, svjetove s prijateljima i pozive, katalog poslužitelja, skinove, teme, novosti, brzinu pokretača, kodove pogrešaka i prikaze oglasa."
       },
       "discordAdvancement": "Prikaži zadnji napredak",
       "discordAdvancementHint": "Kad ostvariš napredak, ispod igre u tvom statusu na 10 minuta pojavljuje se redak poput „Zadnje: Dijamanti!”.",
@@ -4850,12 +4850,12 @@
           "left": "Ostaje u {launcher}: {count, plural, one {# datoteka} few {# datoteke} other {# datoteka}}",
           "leftFolder": "Ostaje u izvornoj mapi: {count, plural, one {# datoteka} few {# datoteke} other {# datoteka}}",
           "kinds": {
-            "skins": "TLauncherov mod za presvlake: imamo vlastiti",
             "launcher": "Računi i postavke pokretača: {count}",
             "programs": "Programi i biblioteke: {count}",
             "logs": "Zapisnici i izvješća o rušenju: {count}",
             "other": "Ostale datoteke: {count}",
-            "client": "Ugrađeni modovi i dodaci klijenta: rade samo u tom klijentu"
+            "client": "Ugrađeni modovi i dodaci klijenta: rade samo u tom klijentu",
+            "skins": "TLauncherov mod za skinove: imamo svoj"
           },
           "bandTitle": "Uvezeno iz {launcher}",
           "bandFolder": "Uvezeno iz mape",
@@ -6115,12 +6115,12 @@
         "serversOfflineText": "Poslužitelji će se pojaviti ovdje kad pokretač ponovno bude na mreži.",
         "serversNone": "Trenutačno nema poslužitelja za prikaz.",
         "moreTitle": "Što još nudi račun pokretača",
-        "skinsTitle": "Presvlake i plaštevi",
         "skinsText": "U HD-u i s animacijama. Vide ih svi koji imaju mod pokretača.",
         "friendsTitle": "Prijatelji i razgovori",
         "friendsText": "Vidi tko trenutačno igra i kojim se svjetovima možeš pridružiti.",
         "reviewsTitle": "Recenzije i katalog",
-        "reviewsText": "Ocjenjuj modove i dodaj svoje projekte u katalog."
+        "reviewsText": "Ocjenjuj modove i dodaj svoje projekte u katalog.",
+        "skinsTitle": "Skinovi i plaštevi"
       },
       "check": {
         "menu": "Provjera veze",
@@ -7250,10 +7250,7 @@
       "newGroupNeeds": "Za grupu su potrebna barem dva prijatelja.",
       "preferences": "Postavke razgovora",
       "removeFriend": "Ukloni iz prijatelja",
-      "reportSkin": "Prijavi presvlaku",
       "reportSkinHint": "Ponovno ćemo je provjeriti",
-      "reportSkinSent": "Prijava presvlake igrača {nick} je poslana. Hvala!",
-      "reportSkinNone": "{nick} nema presvlaku u pokretaču koju možeš prijaviti.",
       "requestsWaiting": "{count, plural, one {# zahtjev za prijateljstvo} few {# zahtjeva za prijateljstvo} other {# zahtjeva za prijateljstvo}}",
       "addToGroup": "Dodaj",
       "previewWorldAsk": "Zahtjev za pozivnicu u svijet",
@@ -7514,6 +7511,69 @@
         "shareServer": "Pokaži prijateljima poslužitelj na kojem igram",
         "shareServerHint": "Prijatelji se mogu pridružiti vašem javnom poslužitelju jednim klikom.",
         "joinServer": "Pridruži se: {server}"
+      },
+      "reportSkin": "Prijavi skin",
+      "reportSkinSent": "Prijava skina igrača {nick} je poslana. Hvala!",
+      "reportSkinNone": "Igrač {nick} nema skin iz pokretača koji možeš prijaviti.",
+      "addOrGroup": "Dodaj prijatelja ili stvori grupu",
+      "fenek": {
+        "name": "Fenek",
+        "role": "AI pomoćnik pokretača",
+        "preview": "Pomažem s modovima, rušenjem igre i igranjem s prijateljima",
+        "tip": "Fenek je AI pomoćnik i može pogriješiti. Nemojte mu slati lozinke, e-adrese ni telefonske brojeve.",
+        "tipOk": "Jasno",
+        "greeting": "Bok! Ja sam Fenek. Pitajte me o instalacijama, modovima, igranju s prijateljima ili rušenju igre, a ja ću potražiti odgovor u našim uputama.",
+        "write": "Pitajte Feneka",
+        "send": "Pošalji",
+        "typing": "Fenek piše…",
+        "you": "Vi, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Pomoć: {title}",
+        "actions": {
+          "open_mods": "Otvori Modove",
+          "open_installations": "Otvori Instalacije",
+          "open_friends": "Otvori Prijatelje",
+          "open_settings": "Otvori Postavke",
+          "open_accounts": "Otvori Račune",
+          "ask_team": "Pitaj tim"
+        },
+        "kinds": {
+          "fallback": "Nisam uspio odgovoriti. Pokušajte postaviti pitanje drukčije.",
+          "safety": "O tome je najbolje razgovarati s odraslom osobom kojoj vjerujete. Ako vam je loše ili vas je strah, recite to roditeljima ili drugoj odrasloj osobi koju poznajete.",
+          "off": "Fenek se trenutačno odmara. Vratite se malo kasnije."
+        },
+        "problems": {
+          "signed_out": "Prijavite se na račun pokretača da biste pitali Feneka.",
+          "network": "Nema veze s poslužiteljem. Provjerite internetsku vezu.",
+          "away": "Fenek trenutačno nije tu. Vratite se malo kasnije.",
+          "waiting": "Fenek još odgovara na vaše prethodno pitanje.",
+          "limit": "Za danas ste potrošili sva pitanja. Vratite se sutra.",
+          "busy": "Mnogo igrača trenutačno postavlja pitanja Feneku. Pokušajte ponovno za minutu.",
+          "slow": "Fenek nije stigao odgovoriti. Pitajte ponovno.",
+          "muted": "Trenutačno ne možete pisati u chatovima.",
+          "banned": "Vašem računu nije dopušten pristup chatovima.",
+          "email_not_confirmed": "Potvrdite svoju e-adresu da biste pitali Feneka.",
+          "invalid": "Ovo se pitanje ne može poslati. Napišite ga kraće.",
+          "server": "Nešto je pošlo po zlu. Pokušajte ponovno."
+        },
+        "secret": "Ovo izgleda kao kod ili lozinka. Feneku to ne treba pa poruka nije poslana.",
+        "menu": "Radnje za chat s Fenekom",
+        "report": "Prijavi zadnji odgovor",
+        "reportHint": "Tim će provjeriti odgovor i vaše pitanje",
+        "reported": "Hvala! Tim će provjeriti ovaj odgovor.",
+        "clear": "Očisti razgovor",
+        "clearAsk": "Želite li izbrisati razgovor s Fenekom? Pohranjen je samo na ovom uređaju.",
+        "clearYes": "Očisti",
+        "cancel": "Odustani",
+        "crashAsk": "Pitaj Feneka",
+        "crashQuestion": "Igra se zaustavila: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Čini se da su uzrok modovi: {mods}.",
+        "crashWhat": "Što učiniti?",
+        "suggest": "Predloži za upute",
+        "suggestHint": "Timu će se poslati samo ovo pitanje, bez vašeg imena i ostatka razgovora. Na temelju takvih pitanja tim dodaje odgovore u upute.",
+        "suggested": "Hvala! Tim će pogledati što dodati u upute.",
+        "suggestedMark": "Poslano timu"
       }
     },
     "voice": {
@@ -7634,14 +7694,14 @@
       "accountRegister": "Izradi račun pokretača",
       "accountDelete": "Izbriši račun pokretača",
       "saveAccountData": "Spremi podatke računa pokretača",
-      "pickSkin": "Odaberite presvlaku (PNG, GIF, APNG, JPEG, WebP ili BMP)",
       "pickCape": "Odaberite plašt (PNG, GIF, APNG, JPEG, WebP ili BMP)",
       "player": "Video",
       "saveSkinPicture": "Spremi sliku lika",
-      "saveSkinFile": "Spremi datoteku presvlake",
       "saveCapeFile": "Spremi datoteku plašta",
       "pickJarMod": "Odaberite jar mod (zip ili jar)",
-      "saveRecoveryCode": "Spremi kod za oporavak"
+      "saveRecoveryCode": "Spremi kod za oporavak",
+      "pickSkin": "Odaberite skin (PNG, GIF, APNG, JPEG, WebP ili BMP)",
+      "saveSkinFile": "Spremi datoteku skina"
     },
     "dates": {
       "dayTime": "{day}, {time}"
@@ -8048,7 +8108,6 @@
       "javaCustom": "Vlastita Java na računalu",
       "javaCustomHint": "Unesi putanju pa ćemo provjeriti verziju",
       "javaSource": "Preuzmi Javu s",
-      "skinsHint": "Prijatelji vide tvoju presvlaku i plašt",
       "advanced": "Za iskusne",
       "advancedHint": "Argumenti Jave i igre, izvor Jave, prioritet, varijable okruženja i naredbe za pokretanje",
       "advancedOpen": "Otvori",
@@ -8103,9 +8162,10 @@
       "sandboxOff": "Isključeno: modovi u ovoj instalaciji imaju pristup svim datotekama na računalu",
       "sandboxNone": "Nije dostupno na ovom računalu pa se igra pokreće kao inače",
       "offline": "Bez mreže",
-      "offlineHint": "Za samostalno igranje: igra se ne povezuje s internetom pa poslužitelji i presvlake prijatelja neće raditi",
       "offlineNeedsSandbox": "Radi samo u izoliranom okruženju",
-      "offlineNone": "Nije dostupno na ovom računalu"
+      "offlineNone": "Nije dostupno na ovom računalu",
+      "skinsHint": "Vaš skin i plašt vide prijatelji",
+      "offlineHint": "Za samostalno igranje: igra se ne povezuje s internetom pa poslužitelji i skinovi prijatelja ne rade"
     },
     "refreshing": {
       "busy": "Osvježavanje…",
@@ -8132,23 +8192,19 @@
       "orSignIn": "ili se prijavi",
       "microsoftText": "Za kupljenu igru: puna igra i svi poslužitelji",
       "microsoftButton": "Prijava uz Microsoft",
-      "launcherText": "HD presvlaka, prijatelji, razgovor i zajednički svjetovi bez otvaranja portova",
       "msWaitShort": "Dovrši prijavu u pregledniku.",
       "nickNote": "Samo s nadimkom, bez računa, igra se pokreće u demoverziji ili izvanmrežno. Račun možeš dodati u bilo kojem trenutku.",
       "perkServers": "Svi poslužitelji",
       "doneTitle": "Prijava je uspjela, {name}",
-      "msDoneLead": "Tvoj nadimak i presvlaka preuzimaju se s profila za Minecraft. Mijenjaš ih na minecraft.net, a pokretač automatski preuzima promjene.",
       "msKind": "Microsoftov račun",
       "owned": "Java Edition kupljen",
       "fullGame": "Puna igra",
       "addLauncherTitle": "Račun pokretača (neobavezno)",
-      "addLauncherText": "Prijatelji, razgovor, zajednički svjetovi bez otvaranja portova i HD presvlaka uz ovaj nadimak. Račun možeš dodati i kasnije u odjeljku Računi.",
       "add": "Dodaj",
       "noGameTitle": "Prijava uspjela, ali igra nije kupljena",
       "noGameText": "Je li igra kupljena drugom adresom e-pošte? Prijavi se tim računom. Ili igraj demoverziju sa svojim nadimkom.",
       "noGameOther": "Prijava drugim računom",
       "noGameName": "Igraj s nadimkom",
-      "laDoneLead": "Ovo je nadimak tvog računa pokretača. Tvoja HD presvlaka i prijatelji već su povezani s njim.",
       "playMode": "Kako pokrenuti igru",
       "addMicrosoftTitle": "Imaš kupljen Minecraft?",
       "addMicrosoftText": "Prijavi se i Microsoftovim računom za punu igru i pristup svim poslužiteljima. Prijatelji ostaju s tobom.",
@@ -8185,8 +8241,6 @@
         "installTodo": "Najnovije izdanje jednim klikom",
         "modTitle": "Prvi mod",
         "modText": "Sodium znatno povećava FPS",
-        "skinTitle": "Tvoja presvlaka",
-        "skinText": "Isprobaj gotove presvlake ili svoju",
         "worldTitle": "Svijet s prijateljima",
         "worldText": "Podijeli svoj svijet uz kôd, bez IP adrese",
         "themeTitle": "Boje pokretača",
@@ -8196,7 +8250,9 @@
         "openWorlds": "Otvori Svjetove",
         "chooseTheme": "Odaberi temu",
         "openAccounts": "Otvori Račune",
-        "openInstallations": "Otvori Instalacije"
+        "openInstallations": "Otvori Instalacije",
+        "skinTitle": "Vlastiti skin",
+        "skinText": "Isprobajte gotove skinove ili svoj"
       },
       "hints": {
         "gotIt": "Jasno",
@@ -8205,16 +8261,20 @@
         "modsStep1": "Odaberi instalaciju",
         "modsStep2": "Pronađi mod ili paket modova",
         "modsStep3": "Pritisni Instaliraj",
-        "skinsTitle": "Tvoju presvlaku vide svi s modom pokretača",
-        "skinsText": "HD presvlake do 512 px i animirane presvlake rade u bilo kojoj verziji. Tvoji kompleti čuvaju se u garderobi.",
-        "skinsStep1": "Isprobaj gotovu presvlaku ili svoju",
         "skinsStep2": "Pritisni Odjeni",
-        "skinsStep3": "Pokreni igru"
+        "skinsStep3": "Pokreni igru",
+        "skinsTitle": "Skin vide svi s modom pokretača",
+        "skinsText": "HD skinovi do 512 px i animirani skinovi rade u svim verzijama. Vaše kombinacije spremaju se u garderobu.",
+        "skinsStep1": "Isprobajte gotov skin ili svoj"
       },
       "legal": "Upotrebom pokretača prihvaćaš:",
       "terms": "Uvjete korištenja",
       "privacy": "Pravila privatnosti",
-      "packsLoading": "Učitavanje kataloga…"
+      "packsLoading": "Učitavanje kataloga…",
+      "launcherText": "HD skin, prijatelji, chat i svjetovi s prijateljima bez otvaranja portova",
+      "msDoneLead": "Nadimak i skin preuzimaju se s vašeg profila za Minecraft. Promijenite ih na minecraft.net i pokretač će automatski preuzeti promjene.",
+      "addLauncherText": "Prijatelji, chat, svjetovi s prijateljima bez otvaranja portova i HD skin uz ovaj nadimak. Račun možete dodati i kasnije u odjeljku Računi.",
+      "laDoneLead": "Ovo je nadimak vašeg računa pokretača. Vaš HD skin i prijatelji već su povezani s njim."
     },
     "moveToApplications": {
       "title": "Premjestiti pokretač u Aplikacije?",
@@ -8615,7 +8675,6 @@
       "share": "Podijeli",
       "shareZip": "Podijeli ZIP",
       "shareSkin": "Podijeli",
-      "shareSkinHint": "Pošalji datoteku presvlake u drugu aplikaciju",
       "toGallery": "Spremi u galeriju",
       "inGallery": "U galeriji",
       "opened": {
@@ -8626,15 +8685,14 @@
           "world": "Svijet",
           "mod": "Mod",
           "resourcePack": "Paket resursa",
-          "skin": "Presvlaka",
-          "shaderPack": "Paket shadera"
+          "shaderPack": "Paket shadera",
+          "skin": "Skin"
         },
         "installPack": "Otvori paket modova u katalogu",
         "packNotInCatalog": "Ovaj paket modova nije u katalogu, a pokretač instalira samo pakete modova iz kataloga.",
         "addWorld": "Dodaj svijet",
         "addMod": "Dodaj mod",
         "addResourcePack": "Dodaj paket resursa",
-        "makeSkin": "Postavi kao presvlaku",
         "where": "U koju instalaciju dodati?",
         "notFromCatalog": "Nije iz kataloga",
         "noInstallations": "Najprije stvori instalaciju.",
@@ -8645,7 +8703,8 @@
         "noSpace": "Na telefonu nema dovoljno prostora za ovu datoteku.",
         "tooLarge": "Datoteka je prevelika za pokretač.",
         "unreadable": "Nije moguće pročitati datoteku.",
-        "addShaderPack": "Dodaj paket shadera"
+        "addShaderPack": "Dodaj paket shadera",
+        "makeSkin": "Postavi kao skin"
       },
       "folderFallback": {
         "titles": {
@@ -8677,7 +8736,8 @@
         "copyPath": "Kopiraj putanju",
         "copied": "Kopirano",
         "close": "Zatvori"
-      }
+      },
+      "shareSkinHint": "Pošalji datoteku skina u drugu aplikaciju"
     },
     "parental": {
       "section": "Za roditelje",
@@ -9213,20 +9273,19 @@
       "dismiss": "Ne prikazuj više"
     },
     "rosetta": {
-      "title": "Instalirajte Rosetta 2 za igranje",
-      "lead": "Starije verzije Minecrafta na Macu koriste biblioteke za Intelove procesore. Jednom instalirajte Appleovu Rosetta 2 kako bi mogle raditi na računalima s Appleovim čipom.",
-      "leadVersion": "Minecraft {version} na Macu koristi biblioteke za Intelove procesore. Jednom instalirajte Appleovu Rosetta 2 kako bi ta verzija mogla raditi na računalima s Appleovim čipom.",
-      "stepOpen": "Otvorite Terminal na svojem Macu.",
-      "stepRun": "Zalijepite i pokrenite ovu naredbu, a zatim potvrdite instalaciju:",
-      "stepRetry": "Vratite se ovamo i pritisnite „Pokušaj ponovno”. Rosetta 2 potrebno je instalirati samo jednom.",
-      "commandLabel": "Naredba za instalaciju Rosetta 2 u Terminalu",
-      "copy": "Kopiraj",
-      "copied": "Kopirano",
-      "copyFailed": "Nije uspjelo kopiranje naredbe — označite je i kopirajte ručno.",
-      "openTerminal": "Otvori Terminal",
+      "title": "Ova verzija treba Rosetta 2",
+      "lead": "Starije verzije Minecrafta napravljene su za Mac računala s Intelovim procesorima. Appleova Rosetta 2 omogućuje im rad na ovom Macu, a treba je instalirati samo jednom.",
+      "leadVersion": "Minecraft {version} napravljen je za Mac računala s Intelovim procesorima. Appleova Rosetta 2 omogućuje mu rad na ovom Macu, a treba je instalirati samo jednom.",
       "tryAgain": "Pokušaj ponovno",
-      "close": "Zatvori",
-      "howToInstall": "Kako instalirati Rosetta 2"
+      "howToInstall": "Instaliraj Rosetta 2",
+      "password": "Mac će zatražiti svoju lozinku. Ako je ne znate, zamolite odraslu osobu da je unese.",
+      "install": "Instaliraj",
+      "notNow": "Ne sada",
+      "installing": "Instalira se Rosetta 2… Nakon toga automatski se nastavlja instalacija: {name}.",
+      "installingAlone": "Instalira se Rosetta 2…",
+      "cancelled": "Rosetta 2 nije instalirana jer je prozor za unos lozinke zatvoren.",
+      "failed": "Rosetta 2 nije se mogla instalirati. Provjerite internetsku vezu i pokušajte ponovno.",
+      "help": "Rosetta 2 besplatan je Appleov program koji omogućuje pokretanje aplikacija za Mac s Intelovim procesorima na računalima Mac s Appleovim čipovima. Klikom na „Instaliraj” prihvaćate Appleovu licencu za taj program. Program Rosetta 2 možete instalirati i samostalno: otvorite Terminal i pokrenite naredbu {command}."
     }
   },
   "errors": {
@@ -9946,7 +10005,6 @@
     "This file doesn’t look like a game log.": "Ova datoteka ne izgleda kao zapisnik igre.",
     "This file isn’t in the installation anymore.": "Ove datoteke više nema u instalaciji.",
     "This file isn’t a jar mod. Choose a .zip or .jar archive with the mod’s classes.": "Ova datoteka nije jar mod: odaberi .zip ili .jar arhivu s klasama moda.",
-    "This file isn’t a skin.": "Ova datoteka nije presvlaka.",
     "This file isn’t in the installation’s content folders.": "Ova datoteka nije u mapama sadržaja instalacije.",
     "This file isn’t in the installation.": "Ova datoteka nije u instalaciji.",
     "This file isn’t in the preview.": "Ova datoteka nije u pretpregledu.",
@@ -10254,8 +10312,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Ova datoteka nije mod za Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Povucite samo jednu mapu ili jednu zip ili .mrpack datoteku.",
     "Too many files selected.": "Odabrano je previše datoteka.",
-    "Opening Terminal": "Otvaranje Terminala",
-    "Opening Terminal is only available on macOS.": "Terminal se može otvoriti samo na macOS-u.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Za ovu verziju Minecrafta na računalima s čipom Apple Silicon potrebna je Rosetta 2. Otvorite Terminal, pokrenite naredbu: softwareupdate --install-rosetta i pokušajte ponovno.",
     "Choose a name for the installation.": "Unesite naziv instalacije.",
     "Choose an installation to update.": "Odaberite instalaciju za ažuriranje.",
@@ -10270,6 +10326,12 @@
     "This content cannot be added.": "Ovaj sadržaj nije moguće dodati.",
     "This installation no longer exists.": "Ova instalacija više ne postoji.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Previše je preuzimanja na čekanju. Pričekajte da se dio njih dovrši.",
-    "Wait until the builds in Downloads are imported.": "Pričekajte da se uvezu paketi modova iz Preuzimanja."
+    "Wait until the builds in Downloads are imported.": "Pričekajte da se uvezu paketi modova iz Preuzimanja.",
+    "This file isn’t a skin.": "Ova datoteka nije skin.",
+    "Installing Rosetta 2": "Instaliranje Rosette 2",
+    "Rosetta 2 could not be installed.": "Nije uspjela instalacija Rosette 2.",
+    "The Rosetta 2 install stopped.": "Instalacija programa Rosetta 2 je prekinuta.",
+    "The Rosetta 2 install was cancelled.": "Instalacija programa Rosetta 2 je otkazana.",
+    "The game for this installation is running. Close it, then try again.": "Igra iz ove instalacije je pokrenuta. Zatvorite je pa pokušajte ponovno."
   }
 }

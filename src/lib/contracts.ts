@@ -1468,6 +1468,65 @@ export const FRIENDS_PROBLEMS: readonly FriendsProblem[] = [
   'server',
 ];
 
+/** What went wrong asking Fenek, the AI helper in Friends. */
+export type FenekProblem =
+  | 'signed_out'
+  | 'network'
+  | 'away'
+  | 'waiting'
+  | 'limit'
+  | 'busy'
+  | 'slow'
+  | 'muted'
+  | 'banned'
+  | 'email_not_confirmed'
+  | 'invalid'
+  | 'server';
+
+export const FENEK_PROBLEMS: readonly FenekProblem[] = [
+  'signed_out',
+  'network',
+  'away',
+  'waiting',
+  'limit',
+  'busy',
+  'slow',
+  'muted',
+  'banned',
+  'email_not_confirmed',
+  'invalid',
+  'server',
+];
+
+/** The launcher's buttons one of Fenek's answers may carry. */
+export type FenekAction =
+  | 'open_mods'
+  | 'open_installations'
+  | 'open_friends'
+  | 'open_settings'
+  | 'open_accounts'
+  | 'ask_team';
+
+/** A turn of the conversation with Fenek that a question takes with it. */
+export interface FenekTurn {
+  who: 'player' | 'fenek';
+  text: string;
+  /** The friends service's mark on Fenek's words; empty for the player's. */
+  mark: string;
+}
+
+/** Fenek's answer, checked by the core. */
+export interface FenekAnswer {
+  /** Words, or one of the catalog's fixed texts. */
+  kind: 'words' | 'fallback' | 'safety' | 'off';
+  text: string;
+  /** A help page of the site (`/<tag>/help/mods/`) and its title, or empty. */
+  link: string;
+  title: string;
+  action: FenekAction | '';
+  mark: string;
+}
+
 /** The signed-in player's chosen presence mode. */
 export type PresenceMode = 'online' | 'dnd' | 'invisible';
 
@@ -4057,7 +4116,6 @@ export interface EarnChannel {
 
 export interface EarnPlatformState {
   id: EarnPlatform;
-  link: boolean;
   count: boolean;
 }
 
@@ -4117,26 +4175,23 @@ export type EarnVideoDone =
         | 'unreachable';
     };
 
-/** What asking to link a channel came to. */
-export type EarnLinkStart = {
-  result:
-    | 'opened'
-    | 'notReady'
-    | 'closed'
-    | 'notJoined'
-    | 'blocked'
-    | 'signedOut'
-    | 'signInAgain'
-    | 'unreachable';
-};
-
 export type EarnProblem = 'signedOut' | 'signInAgain' | 'unreachable';
+
+/** The service turns this launcher away until it is updated. */
+export interface EarnOutdated {
+  /** The least version the service answers, `X.Y.Z`. */
+  minimum: string;
+  /** Earn shows in the rail: the program is open, or the player tests it. */
+  shown: boolean;
+}
 
 /** The rules and the player's cabinet, or why not. */
 export interface EarnView {
   rules: EarnRules | null;
   cabinet: EarnCabinet | null;
   problem: EarnProblem | null;
+  /** Set when the service asks for a newer launcher; rules and cabinet are then null. */
+  outdated?: EarnOutdated | null;
 }
 
 /** What joining the program came to. */

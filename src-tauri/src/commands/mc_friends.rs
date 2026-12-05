@@ -136,7 +136,10 @@ impl<R: Runtime> Host for TauriHost<R> {
         use tauri_plugin_notification::NotificationExt as _;
         let app = &self.0;
         let settings = app.state::<AppState>().settings();
-        if !settings.chat_notifications || crate::lifecycle::main_window_in_front(app) {
+        if !settings.chat_notifications
+            || crate::lifecycle::main_window_in_front(app)
+            || !crate::lifecycle::can_notify()
+        {
             return;
         }
         let (name, words) = match note {

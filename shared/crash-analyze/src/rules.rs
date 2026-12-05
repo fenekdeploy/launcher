@@ -3,7 +3,7 @@
 //! Every rule here is pure Rust over log lines, crash reports, and JVM error files so all
 //! surfaces classify crashes identically.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::LazyLock;
 
 use regex::Regex;
@@ -964,6 +964,23 @@ fn ran_on(cx: &Context) -> Option<GraphicsBackend> {
         .and_then(|c| GraphicsBackend::from_word(&c[1]))
 }
 
+/// The line a phone's game screen writes when the player stops a start screen that
+/// says the game is not responding, and the renderer it names.
+fn start_screen_stopped(cx: &Context) -> Option<(String, String)> {
+    static STOPPED: LazyLock<Regex> =
+        LazyLock::new(|| re(r"^\[launcher\] start-screen-stop: renderer=([a-z0-9]{1,16}) "));
+    cx.find(&STOPPED)
+        .map(|(line, c)| (line.clone(), c[1].to_owned()))
+}
+
+/// The phone's game host loaded twice: the game's copy never gets the
+/// screen's window, so the game starts and draws nothing.
+fn second_game_host(cx: &Context) -> Option<String> {
+    static SECOND: LazyLock<Regex> =
+        LazyLock::new(|| re(r"^host: a second copy of the game host$"));
+    cx.find(&SECOND).map(|(line, _)| line.clone())
+}
+
 /// Why each backend did not start (26.x lists them under the message).
 static BACKEND_TRIED: LazyLock<Regex> = LazyLock::new(|| {
     re(
@@ -1655,14 +1672,24 @@ fn exit_status(cx: &Context) -> CoreDiagnosis {
 
 /// Mods a crash report or stack trace points at.
 fn suspects(cx: &Context) -> Vec<String> {
+    suspects_in(cx.lines.iter().map(String::as_str))
+}
+
+/// The first `MAX_SUSPECTS` distinct mods the lines point at, in order. Stops reading
+/// at the bound, so a log of many distinct names costs one pass at most.
+fn suspects_in<'a>(lines: impl IntoIterator<Item = &'a str>) -> Vec<String> {
     // Forge and NeoForge: "Suspected Mods:" then "\tName (id), Version: 1.0".
     static LISTED: LazyLock<Regex> = LazyLock::new(|| {
         re(r"^\s*(?:Suspected Mods?:\s*)?(\S.*?) \(([a-z][a-z0-9_.-]*)\), Version: ")
     });
     static TRANSFORMER: LazyLock<Regex> =
         LazyLock::new(|| re(r"TRANSFORMER/([a-z][a-z0-9_.-]*)@[^/\s]+/"));
-    let mut found: Vec<(String, String)> = Vec::new();
-    for line in &cx.lines {
+    let mut seen: HashSet<String> = HashSet::with_capacity(MAX_SUSPECTS);
+    let mut found: Vec<String> = Vec::with_capacity(MAX_SUSPECTS);
+    for line in lines {
+        if found.len() >= MAX_SUSPECTS {
+            break;
+        }
         let entry = if let Some(c) = LISTED.captures(line) {
             Some((c[2].to_owned(), format!("{} ({})", &c[1], &c[2])))
         } else {
@@ -1676,13 +1703,12 @@ fn suspects(cx: &Context) -> Vec<String> {
                 id.as_str(),
                 "minecraft" | "forge" | "neoforge" | "fml" | "net.minecraftforge.forge"
             );
-            if !loader && !found.iter().any(|(known, _)| *known == id) {
-                found.push((id, shown));
+            if !loader && seen.insert(id) {
+                found.push(shown);
             }
         }
     }
-    found.truncate(MAX_SUSPECTS);
-    found.into_iter().map(|(_, shown)| shown).collect()
+    found
 }
 
 /// The skins mod's mod ID.
@@ -1814,6 +1840,27 @@ pub fn diagnose_with(
     {
         d.details
             .insert("backend".to_owned(), backend.word().to_owned());
+    }
+    // A phone's start screen the player stopped once the game no longer answered: told
+    // apart by what drew, so these do not share one signature with every exit nobody
+    // explained.
+    if d.kind == CrashKind::Unknown
+        && let Some((line, renderer)) = start_screen_stopped(&cx)
+    {
+        d.details
+            .insert("area".to_owned(), "start_screen".to_owned());
+        d.details.insert("module".to_owned(), renderer);
+        d.evidence.push(line);
+    }
+    // Whatever ended it, a game whose host loaded twice never had the screen: one
+    // signature of its own, whichever renderer it ran on.
+    if d.kind == CrashKind::Unknown
+        && let Some(line) = second_game_host(&cx)
+    {
+        d.details
+            .insert("area".to_owned(), "second_host".to_owned());
+        d.details.insert("module".to_owned(), "gamehost".to_owned());
+        d.evidence.push(line);
     }
     d.details.retain(|_, v| !v.is_empty());
     memory_set_by_options(&mut d, &cx, input.jvm_options);
@@ -1974,4 +2021,43 @@ pub fn diagnose_text_with(text: &str, patterns: &[(String, String)]) -> Option<C
         d.details.remove("suggested");
     }
     Some(d)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::cell::Cell;
+
+    use super::*;
+
+    #[test]
+    fn suspects_keep_order_skip_loaders_and_repeats() {
+        let lines = [
+            "Suspected Mods: Fake Mod (fakemod), Version: 1.0",
+            "\tFake Mod (fakemod), Version: 1.0",
+            "\tMinecraft (minecraft), Version: 1.21.1",
+            "at TRANSFORMER/othermod@2.0/net.example.Other.run(Other.java:1)",
+            "at TRANSFORMER/net.minecraftforge.forge@52.0/net.example.Forge.run(Forge.java:1)",
+        ];
+        assert_eq!(
+            suspects_in(lines),
+            vec!["Fake Mod (fakemod)".to_owned(), "othermod".to_owned()]
+        );
+    }
+
+    #[test]
+    fn suspects_stop_reading_at_their_bound() {
+        // A hostile log of many distinct names: reading must stop once the bound is
+        // reached, not run through (and compare against) every name.
+        let lines: Vec<String> = (0..100_000)
+            .map(|i| format!("\tFake Mod {i} (fakemod{i}), Version: 1.0"))
+            .collect();
+        let read = Cell::new(0usize);
+        let found = suspects_in(lines.iter().map(|l| {
+            read.set(read.get() + 1);
+            l.as_str()
+        }));
+        assert_eq!(found.len(), MAX_SUSPECTS);
+        assert_eq!(found[0], "Fake Mod 0 (fakemod0)");
+        assert!(read.get() <= MAX_SUSPECTS + 1, "read {} lines", read.get());
+    }
 }

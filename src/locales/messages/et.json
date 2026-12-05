@@ -247,7 +247,6 @@
         "open": "Ava",
         "recheck": "Kontrolli uuesti",
         "recheckAt": "Kontrolli pärast {time}",
-        "linkChannel": "Seo kanal",
         "views": "{count, plural, one {# vaatamine} other {# vaatamist}}",
         "earned": "teenitud {amount}",
         "window": "Arvestusperiood",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Minu kanalid",
-        "none": "Kanaleid veel pole. Seo kanalid, kuhu oma videoid postitad. Arvesse lähevad ainult nende kanalite videod.",
         "noneQuiet": "Kanaleid veel pole. Sinu kanal ilmub siia automaatselt, kui leiame sinu lingi esimese lisatud video pealkirjast või kirjeldusest.",
-        "quiet": "Uued kanalid lisatakse automaatselt, kui leiame videost sinu lingi. Kokku saab lisada kuni 10 kanalit.",
-        "link": "Seo {platform}",
-        "soon": "{platform}: sidumine pole veel saadaval",
-        "opened": "Logi avanenud brauseriaknas platvormile {platform} sisse, seejärel tule tagasi ja värskenda.",
-        "refresh": "Värskenda",
-        "notReady": "Platvormi {platform} kanaleid ei saa veel siduda."
+        "quiet": "Uued kanalid lisatakse automaatselt, kui leiame videost sinu lingi. Kokku saab lisada kuni 10 kanalit."
       },
       "next": {
-        "linkChannel": "Järgmine samm: seo kanal, kuhu oma videoid postitad.",
         "addVideo": "Järgmine samm: avalda video, mille kirjelduses on sinu link, ja lisa see allpool.",
         "fix": "{count, plural, one {# video vajab parandamist} other {# videot vajab parandamist}}. Vaata jaotist „Minu videod“."
       },
       "kinds": {
         "vkpost": "VK postitused",
         "twitchclip": "Twitchi klipid"
+      },
+      "updateFirst": {
+        "title": "Teenimiseks uuendage käivitajat",
+        "lead": "Jaotis „Teeni“ on pärast selle versiooni ilmumist muutunud, seega võivad siinsed hinnad ja reeglid olla aegunud. Teie saldo ja videod on alles.",
+        "versions": "Teil on {mine}, kuid vaja on versiooni {needed} või uuemat.",
+        "update": "Uuenda",
+        "later": "Hiljem"
       }
     },
     "palette": {
@@ -718,7 +717,8 @@
       "errorTitle": "Käivitaja tuumaga ei saanud ühendust",
       "retry": "Proovi uuesti",
       "unavailableTitle": "Käivitaja andmed pole saadaval",
-      "noResponse": "Käivitaja tuum ei vastanud."
+      "noResponse": "Käivitaja tuum ei vastanud.",
+      "refused": "Toiming ebaõnnestus käivitaja vea tõttu. Taaskäivitage käivitaja ja proovige uuesti või värskendage seda."
     },
     "accountView": {
       "signInAgain": "Logi uuesti sisse",
@@ -2581,7 +2581,6 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Automaatrežiim valib versioonile 1.17+ MobileGluesi ning versioonile 1.16 ja vanematele modipakkidele GL4ES-i. Muuda seda ainult siis, kui mängu või mõne modi graafikas on vigu.",
-      "phoneRendererWarnGl4es": "GL4ES toetab ainult OpenGL 2.1 — Minecrafti versioonid 1.17+ vajavad tavaliselt MobileGluesi (või automaatrežiimi).",
       "phoneRendererWarnMobileglues": "MobileGlues ei toeta OpenGL 2.1 fikseeritud funktsioone — Minecrafti versioonis 1.16 ja vanemates võib ekraan tühjaks jääda. Kasuta GL4ES-i (või automaatrežiimi)."
     },
     "memory": {
@@ -2860,23 +2859,24 @@
         }
       },
       "helper": {
-        "title": "Abiline",
-        "offer": "Ei tea, mis valesti läks? Tehisintellektiga abiline loeb veateate ridu ja soovitab, mida teha.",
-        "ask": "Küsi abiliselt",
+        "title": "Fenek",
+        "offer": "Ei tea, mis valesti läks? Fenek loeb veateate ridu ja soovitab, mida teha.",
+        "ask": "Küsi Fenekilt",
         "privacy": "Saadetakse ainult logi vearead ja modide loend, ilma sinu kasutajanime ja failiteedeta.",
-        "reading": "Abiline loeb veateadet…",
+        "reading": "Fenek loeb veateadet…",
         "wait": "Tavaliselt alla 20 sekundi.",
-        "answer": "Abilise vastus",
-        "ai": "Selle vastuse koostas tehisintellekt veateate ridade põhjal ja see võib olla vale.",
+        "answer": "Fenek",
+        "ai": "Fenek on tehisintellekt ja võib eksida.",
         "helped": "Kas sellest oli abi?",
         "yes": "Jah",
         "no": "Ei",
         "thanks": "Aitäh tagasiside eest.",
-        "report": "Abiline ei suutnud kokkujooksmise põhjust välja selgitada. Saada veaaruanne ja uurime seda ise.",
-        "limit": "Oled tänaseks kõik küsimused abilisele ära kasutanud. Logi käivitaja kontole sisse, et esitada veel 2 küsimust.",
-        "limitSigned": "Oled tänaseks kõik küsimused abilisele ära kasutanud. Saada veaaruanne ja uurime seda ise.",
+        "report": "Fenek ei suutnud kokkujooksmise põhjust välja selgitada. Saatke veaaruanne ja uurime seda ise.",
+        "limit": "Tänaseks on kõik küsimused kokkujooksmiste kohta ära kasutatud. Logige käivitaja kontole sisse, et esitada veel 2 küsimust.",
+        "limitSigned": "Tänaseks on kõik küsimused kokkujooksmiste kohta ära kasutatud. Saatke veaaruanne ja uurime seda ise.",
         "signIn": "Logi sisse",
-        "busy": "Abiline on praegu üle koormatud. Proovi hiljem uuesti või saada veaaruanne."
+        "busy": "Fenek on praegu üle koormatud. Proovige hiljem uuesti või saatke veaaruanne.",
+        "more": "Küsi vestluses lisa"
       },
       "search": {
         "title": "Leia süüdlane",
@@ -7514,6 +7514,66 @@
         "shareServer": "Näita sõpradele serverit, kus mängin",
         "shareServerHint": "Sõbrad saavad avaliku serveriga liituda ühe klõpsuga.",
         "joinServer": "Liitu serveriga {server}"
+      },
+      "addOrGroup": "Lisa sõber või loo rühm",
+      "fenek": {
+        "name": "Fenek",
+        "role": "Käivitaja tehisabiline",
+        "preview": "Aitan modide, mängu kokkujooksmise ja sõpradega mängimisega",
+        "tip": "Fenek on tehisabiline ja võib eksida. Ärge saatke talle paroole, e-posti aadresse ega telefoninumbreid.",
+        "tipOk": "Selge",
+        "greeting": "Tere! Mina olen Fenek. Küsige paigalduste, modide, sõpradega mängimise või mängu kokkujooksmise kohta ja ma otsin meie abilehtedelt vastuse.",
+        "write": "Küsige Fenekilt",
+        "send": "Saada",
+        "typing": "Fenek kirjutab…",
+        "you": "Teie, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Abi: {title}",
+        "actions": {
+          "open_mods": "Ava modid",
+          "open_installations": "Ava paigaldused",
+          "open_friends": "Ava sõbrad",
+          "open_settings": "Ava sätted",
+          "open_accounts": "Ava kontod",
+          "ask_team": "Küsi tiimilt"
+        },
+        "kinds": {
+          "fallback": "Ma ei osanud sellele vastata. Proovige küsida teisiti.",
+          "safety": "Sellest tasub rääkida täiskasvanuga, keda usaldate. Kui tunnete end halvasti või kardate, rääkige oma vanemate või mõne teise tuttava täiskasvanuga.",
+          "off": "Fenek puhkab praegu. Tulge veidi hiljem tagasi."
+        },
+        "problems": {
+          "signed_out": "Fenekilt küsimiseks logige oma käivitaja kontole sisse.",
+          "network": "Serveriga ei saa ühendust. Kontrollige internetiühendust.",
+          "away": "Fenekit pole praegu kohal. Tulge veidi hiljem tagasi.",
+          "waiting": "Fenek vastab veel teie eelmisele küsimusele.",
+          "limit": "Tänaseks on küsimuste piir täis. Tulge homme tagasi.",
+          "busy": "Praegu küsivad Fenekilt väga paljud mängijad. Proovige minuti pärast uuesti.",
+          "slow": "Fenek ei jõudnud õigel ajal vastata. Küsige uuesti.",
+          "muted": "Te ei saa praegu vestlustesse kirjutada.",
+          "banned": "Teie kontol on vestluste kasutamine keelatud.",
+          "email_not_confirmed": "Fenekilt küsimiseks kinnitage oma e-posti aadress.",
+          "invalid": "Seda küsimust ei saa saata. Kirjutage lühemalt.",
+          "server": "Midagi läks valesti. Proovige uuesti."
+        },
+        "secret": "See paistab olevat kood või parool. Fenek ei vaja neid, seega sõnumit ei saadetud.",
+        "menu": "Feneki vestluse toimingud",
+        "report": "Teata viimasest vastusest",
+        "reportHint": "Tiim vaatab vastuse ja teie küsimuse üle",
+        "reported": "Aitäh! Tiim vaatab selle vastuse üle.",
+        "clear": "Tühjenda vestlus",
+        "clearAsk": "Kas tühjendada vestlus Fenekiga? Seda hoitakse ainult selles seadmes.",
+        "clearYes": "Tühjenda",
+        "cancel": "Loobu",
+        "crashAsk": "Küsi Fenekilt",
+        "crashQuestion": "Mu mäng seiskus: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Paistab, et põhjus on neis modides: {mods}.",
+        "crashWhat": "Mida teha?",
+        "suggest": "Paku abilehtedele",
+        "suggestHint": "Tiimile saadetakse ainult see küsimus, ilma teie nime ja ülejäänud vestluseta. Selliste küsimuste põhjal täiendab tiim abilehti.",
+        "suggested": "Aitäh! Tiim vaatab, mida abilehtedele lisada.",
+        "suggestedMark": "Tiimile saadetud"
       }
     },
     "voice": {
@@ -9213,20 +9273,19 @@
       "dismiss": "Ära enam näita"
     },
     "rosetta": {
-      "title": "Paigaldage käivitamiseks Rosetta 2",
-      "lead": "Minecrafti vanemad versioonid kasutavad Macis Inteli teeke. Et need töötaksid ka Apple Siliconiga Macis, paigaldage Apple’i Rosetta 2. Seda on vaja teha vaid üks kord.",
-      "leadVersion": "Minecraft {version} kasutab Macis Inteli teeke. Et see töötaks ka Apple Siliconiga Macis, paigaldage Apple’i Rosetta 2. Seda on vaja teha vaid üks kord.",
-      "stepOpen": "Avage oma Macis Terminal.",
-      "stepRun": "Kleepige ja käivitage see käsk ning kinnitage paigaldamine:",
-      "stepRetry": "Tulge siia tagasi ja vajutage „Proovi uuesti“. Rosetta 2 tuleb paigaldada vaid üks kord.",
-      "commandLabel": "Terminali käsk Rosetta 2 paigaldamiseks",
-      "copy": "Kopeeri",
-      "copied": "Kopeeritud",
-      "copyFailed": "Käsu kopeerimine ebaõnnestus — valige ja kopeerige see käsitsi.",
-      "openTerminal": "Ava Terminal",
+      "title": "See versioon vajab Rosetta 2",
+      "lead": "Minecrafti vanemad versioonid on tehtud Inteli protsessoriga Macidele. Apple’i Rosetta 2 abil töötavad need ka selles Macis. See tuleb paigaldada vaid üks kord.",
+      "leadVersion": "Minecraft {version} on tehtud Inteli protsessoriga Macidele. Apple’i Rosetta 2 abil töötab see ka selles Macis. See tuleb paigaldada vaid üks kord.",
       "tryAgain": "Proovi uuesti",
-      "close": "Sulge",
-      "howToInstall": "Rosetta 2 paigaldamine"
+      "howToInstall": "Paigalda Rosetta 2",
+      "password": "Mac küsib teie parooli. Kui te seda ei tea, paluge mõnel täiskasvanul see sisestada.",
+      "install": "Paigalda",
+      "notNow": "Mitte praegu",
+      "installing": "Rosetta 2 paigaldamine… Seejärel jätkub {name} paigaldamine automaatselt.",
+      "installingAlone": "Rosetta 2 paigaldamine…",
+      "cancelled": "Rosetta 2 jäi paigaldamata, sest parooliaken suleti.",
+      "failed": "Rosetta 2 paigaldamine ebaõnnestus. Kontrollige internetiühendust ja proovige uuesti.",
+      "help": "Rosetta 2 on Apple’i tasuta programm, mille abil töötavad Inteli protsessoriga Macidele tehtud rakendused ka Apple’i kiibiga Macides. Nupule „Paigalda“ vajutades nõustute Apple’i litsentsitingimustega. Rosetta 2 saate ka ise paigaldada: avage Terminal ja käivitage käsk {command}."
     }
   },
   "errors": {
@@ -10254,8 +10313,6 @@
     "This file isn’t a Minecraft mod (.jar).": "See fail ei ole Minecrafti mod (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Lohistage siia ainult üks kaust, zip- või .mrpack-fail.",
     "Too many files selected.": "Valitud on liiga palju faile.",
-    "Opening Terminal": "Terminali avamine",
-    "Opening Terminal is only available on macOS.": "Terminali saab avada ainult macOS-is.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "See Minecrafti versioon vajab Apple Siliconi kiibiga arvutis Rosetta 2. Ava Terminal ja käivita käsk: softwareupdate --install-rosetta, seejärel proovi uuesti.",
     "Choose a name for the installation.": "Sisesta paigalduse nimi.",
     "Choose an installation to update.": "Vali paigaldus, mida uuendada.",
@@ -10270,6 +10327,11 @@
     "This content cannot be added.": "Seda sisu ei saa lisada.",
     "This installation no longer exists.": "Seda paigaldust pole enam olemas.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Allalaadimiste ootel on liiga palju asju. Oodake, kuni osa neist valmis saab.",
-    "Wait until the builds in Downloads are imported.": "Oodake, kuni jaotise „Allalaadimised” modipakid on imporditud."
+    "Wait until the builds in Downloads are imported.": "Oodake, kuni jaotise „Allalaadimised” modipakid on imporditud.",
+    "Installing Rosetta 2": "Rosetta 2 paigaldamine",
+    "Rosetta 2 could not be installed.": "Rosetta 2 paigaldamine ebaõnnestus.",
+    "The Rosetta 2 install stopped.": "Rosetta 2 paigaldamine katkes.",
+    "The Rosetta 2 install was cancelled.": "Rosetta 2 paigaldamine tühistati.",
+    "The game for this installation is running. Close it, then try again.": "Selle paigalduse mäng töötab. Sulgege see ja proovige uuesti."
   }
 }

@@ -13,7 +13,7 @@ use super::{blocking, mods};
 use crate::dropped::Dropped;
 use crate::error::{ErrorCode, LauncherError, LauncherResult};
 use crate::loader::LoaderKind;
-use crate::opened::{Kind, Loader, Sniffed, free_name, sniff};
+use crate::opened::{Kind, Loader, Sniffed, sniff};
 use crate::state::AppState;
 use crate::storage::paths::InstanceId;
 
@@ -129,25 +129,7 @@ fn apply_classified(
                 continue;
             }
         };
-        let dir = game.join(folder);
-        std::fs::create_dir_all(&dir)
-            .map_err(|e| LauncherError::from_io(&e, "Creating the folder for the file"))?;
-        let target = free_name(&dir, &file.name).ok_or_else(|| {
-            LauncherError::invalid_input("This folder has too many files with that name.")
-        })?;
-        let part = target.with_file_name(format!(
-            ".{}.part",
-            target
-                .file_name()
-                .and_then(|n| n.to_str())
-                .unwrap_or("file")
-        ));
-        std::fs::copy(&file.path, &part)
-            .and_then(|_| std::fs::rename(&part, &target))
-            .map_err(|e| {
-                let _ = std::fs::remove_file(&part);
-                LauncherError::from_io(&e, "Adding the file to the installation")
-            })?;
+        let target = crate::opened::put_in_game(game, folder, &file.path, &file.name)?;
         let final_name = target
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())

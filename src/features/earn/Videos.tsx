@@ -14,7 +14,6 @@ import { ProgressBar } from '../../components/ProgressBar';
 import { Tag, type TagTone } from '../../components/Tag';
 import type {
   EarnCabinet,
-  EarnLinkStart,
   EarnPlatform,
   EarnVideo,
   EarnVideoDone,
@@ -23,7 +22,7 @@ import type {
 import { ipc } from '../../lib/ipc';
 import { isolate, strings } from '../../lib/strings';
 import { shortWhen } from '../../lib/time';
-import { loadEarn, putEarn } from './earnStore';
+import { putEarn } from './earnStore';
 import { kindName } from './kinds';
 import { levelText } from './level';
 import { usd } from './money';
@@ -39,13 +38,6 @@ const PLATFORM_NAMES: Record<EarnPlatform, string> = {
   rutube: 'Rutube',
   twitchclip: 'Twitch',
 };
-const PLATFORMS: EarnPlatform[] = ['youtube', 'vk', 'twitch', 'telegram'];
-/**
- * Linking a channel through the platform's own sign-in. Hidden since channels
- * link quietly by the player's link; the code stays for the
- * day a platform needs it back.
- */
-const PLATFORM_SIGN_IN = false;
 const DAY = 86_400;
 /** The longest link the core sends. */
 const MAX_LINK = 500;
@@ -112,14 +104,7 @@ function doneText(done: EarnVideoDone): string | null {
 }
 
 /** The next thing the player should do, above everything else. */
-export function NextStep({
-  cabinet,
-  signIn = PLATFORM_SIGN_IN,
-}: {
-  cabinet: EarnCabinet;
-  /** Channels link through the platform's sign-in (hidden now). */
-  signIn?: boolean;
-}) {
+export function NextStep({ cabinet }: { cabinet: EarnCabinet }) {
   const t = strings.earn.next;
   const fix = cabinet.videos.filter((v) => v.state === 'fix').length;
   if (cabinet.status === 'blocked') return null;
@@ -127,13 +112,6 @@ export function NextStep({
     return (
       <Notice tone="warning">
         <p>{t.fix({ count: fix })}</p>
-      </Notice>
-    );
-  }
-  if (signIn && cabinet.channels.length === 0) {
-    return (
-      <Notice tone="info">
-        <p>{t.linkChannel}</p>
       </Notice>
     );
   }
@@ -187,49 +165,13 @@ export function LinkPanel({ link }: { link: string }) {
   );
 }
 
-/** The player's channels; with the platform sign-in, a button per platform to link one. */
-export function ChannelsPanel({
-  cabinet,
-  signIn = PLATFORM_SIGN_IN,
-}: {
-  cabinet: EarnCabinet;
-  /** Channels link through the platform's sign-in (hidden now). */
-  signIn?: boolean;
-}) {
+/** The player's channels, linked quietly by the link in their videos. */
+export function ChannelsPanel({ cabinet }: { cabinet: EarnCabinet }) {
   const t = strings.earn.channels;
-  const [busy, setBusy] = useState<EarnPlatform | null>(null);
-  const [said, setSaid] = useState<{ tone: 'info' | 'warning'; text: string } | null>(null);
-  const state = (p: EarnPlatform) => cabinet.platforms.find((s) => s.id === p);
-  const link = async (platform: EarnPlatform) => {
-    const name = PLATFORM_NAMES[platform];
-    setBusy(platform);
-    setSaid(null);
-    let started: EarnLinkStart;
-    try {
-      started = await ipc.earnLinkChannel(platform);
-    } catch {
-      started = { result: 'unreachable' };
-    }
-    setBusy(null);
-    switch (started.result) {
-      case 'opened':
-        setSaid({ tone: 'info', text: t.opened({ platform: name }) });
-        return;
-      case 'notReady':
-        setSaid({ tone: 'warning', text: t.notReady({ platform: name }) });
-        return;
-      case 'signedOut':
-      case 'signInAgain':
-        setSaid({ tone: 'warning', text: strings.earn.signInAgain });
-        return;
-      default:
-        setSaid({ tone: 'warning', text: strings.earn.videos.done[started.result] });
-    }
-  };
   return (
     <Panel title={t.title} count={cabinet.channels.length}>
       {cabinet.channels.length === 0 ? (
-        <p className={styles.muted}>{signIn ? t.none : t.noneQuiet}</p>
+        <p className={styles.muted}>{t.noneQuiet}</p>
       ) : (
         <ul className={styles.coins}>
           {cabinet.channels.map((channel) => (
@@ -243,51 +185,7 @@ export function ChannelsPanel({
           ))}
         </ul>
       )}
-      {!signIn && cabinet.channels.length > 0 && <p className={styles.small}>{t.quiet}</p>}
-      {signIn && (
-        <div className={styles.actions}>
-          {PLATFORMS.map((platform) => {
-            const ready = state(platform)?.link === true;
-            return (
-              <Button
-                key={platform}
-                size="small"
-                disabled={!ready || busy !== null}
-                title={ready ? undefined : t.soon({ platform: PLATFORM_NAMES[platform] })}
-                onClick={() => {
-                  void link(platform);
-                }}
-              >
-                <Icon name="link" size={16} />
-                {t.link({ platform: PLATFORM_NAMES[platform] })}
-              </Button>
-            );
-          })}
-        </div>
-      )}
-      {signIn && PLATFORMS.some((p) => state(p)?.link !== true) && (
-        <p className={styles.small}>
-          {PLATFORMS.filter((p) => state(p)?.link !== true)
-            .map((p) => t.soon({ platform: PLATFORM_NAMES[p] }))
-            .join(' · ')}
-        </p>
-      )}
-      {said !== null && (
-        <Notice tone={said.tone}>
-          <p>{said.text}</p>
-          {said.tone === 'info' && (
-            <RefreshButton
-              size="small"
-              label={t.refresh}
-              onRefresh={() =>
-                loadEarn(true).then(() => {
-                  setSaid(null);
-                })
-              }
-            />
-          )}
-        </Notice>
-      )}
+      {cabinet.channels.length > 0 && <p className={styles.small}>{t.quiet}</p>}
     </Panel>
   );
 }

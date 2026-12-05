@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The debug APK only: the phone lab starts the game's check with `am start`
-     (.github/android-lab/game.ps1). The activity reads nothing from its intent. Players
-     get debug APKs too, so only a caller with DUMP may start it: adb's shell has it,
-     other apps never get it. -->
+<!-- The debug APK only. The phone lab starts the game's check with `am start`
+     (.github/android-lab/game.ps1): players get debug APKs too, so only a caller with DUMP
+     may start GameActivity itself; adb's shell has it, other apps never get it.
+     Firebase Test Lab starts it as a Game Loop test, by its TEST_LOOP action
+     (.github/test-lab/run.mjs), from an app that cannot hold DUMP: the alias TestLoop
+     takes that action, and GameActivity runs through it only on Test Lab's phones
+     (GameActivity.startedHere). The activity reads nothing from its intent. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <application>
@@ -11,5 +14,15 @@
             android:exported="true"
             android:permission="android.permission.DUMP"
             tools:replace="android:exported" />
+        <activity-alias
+            android:name=".game.TestLoop"
+            android:targetActivity=".game.GameActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.intent.action.TEST_LOOP" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/javascript" />
+            </intent-filter>
+        </activity-alias>
     </application>
 </manifest>

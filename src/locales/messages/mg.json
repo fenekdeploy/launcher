@@ -247,7 +247,6 @@
         "open": "Hanokatra",
         "recheck": "Hanamarina indray",
         "recheckAt": "Hanamarina aorian'ny {time}",
-        "linkChannel": "Hampifandray fantsona",
         "views": "{count, plural, one {Fijerena #} other {Fijerena #}}",
         "earned": "azo: {amount}",
         "window": "Fotoana fanisana",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Fantsoko",
-        "none": "Mbola tsy misy fantsona. Ampifandraiso ireo fantsona amoahanao horonan-tsary. Ny horonan-tsary avy amin'ireo ihany no isaina.",
         "noneQuiet": "Mbola tsy misy fantsona. Hiseho ho azy eto ny fantsonao rehefa hitanay ao amin'ny lohateny na famaritana ny horonan-tsary voalohany ampidirinao ny rohinao.",
-        "quiet": "Miampy ho azy ny fantsona vaovao rehefa hitanay ao amin'ny horonan-tsary ny rohinao. Fantsona 10 no azo ampidirina raha be indrindra.",
-        "link": "Ampifandraiso {platform}",
-        "soon": "{platform}: mbola tsy azo ampifandraisina",
-        "opened": "Midira ao amin'ny {platform} amin'ilay mpitety tranonkala vao nisokatra, dia miverena eto ary havaozy.",
-        "refresh": "Havaozy",
-        "notReady": "Mbola tsy azo ampifandraisina ny fantsona {platform}."
+        "quiet": "Miampy ho azy ny fantsona vaovao rehefa hitanay ao amin'ny horonan-tsary ny rohinao. Fantsona 10 no azo ampidirina raha be indrindra."
       },
       "next": {
-        "linkChannel": "Dingana manaraka: ampifandraiso ny fantsona amoahanao ny horonan-tsarinao.",
         "addVideo": "Dingana manaraka: mamoaha horonan-tsary misy ny rohinao ao amin'ny famaritana azy, dia ampidiro eto ambany ilay horonan-tsary.",
         "fix": "{count, plural, one {Horonan-tsary # mila ahitsy} other {Horonan-tsary # mila ahitsy}}. Jereo ny “Horonan-tsariko”."
       },
       "kinds": {
         "vkpost": "Lahatsoratra VK",
         "twitchclip": "Klipy Twitch"
+      },
+      "updateFirst": {
+        "title": "Havaozy ny Launcher hahazoana vola",
+        "lead": "Niova ny «Hahazo vola» taorian'ny nivoahan'ity dika ity, ka mety efa lany andro ny vidiny sy ny fitsipika eto. Tsy misy atahorana ny vola ao amin'ny kaontinareo sy ny videonareo.",
+        "versions": "{mine} no eo aminareo. Mila {needed} na vaovao kokoa ny «Hahazo vola».",
+        "update": "Havaozy",
+        "later": "Aoriana"
       }
     },
     "palette": {
@@ -718,7 +717,8 @@
       "errorTitle": "Tsy afaka nifandray tamin'ny fototry ny Launcher",
       "retry": "Andramo indray",
       "unavailableTitle": "Tsy azo idirana ny angon'ny Launcher",
-      "noResponse": "Tsy namaly ny fototry ny Launcher."
+      "noResponse": "Tsy namaly ny fototry ny Launcher.",
+      "refused": "Tsy nety noho ny hadisoana tao amin'ny Launcher. Avereno alefa ny Launcher dia andramo indray, na havaozy."
     },
     "accountView": {
       "signInAgain": "Hiditra indray",
@@ -2418,7 +2418,6 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Ny safidy Ho azy dia mampiasa MobileGlues ho an'ny 1.17 no ho miakatra, ary GL4ES ho an'ny Modpack 1.16 no ho midina. Ovay raha misy lesoka amin'ny sary asehon'ny lalao na Mod ihany.",
-      "phoneRendererWarnGl4es": "OpenGL 2.1 ihany no tohanan'ny GL4ES — mila MobileGlues (na Ho azy) matetika ny Minecraft 1.17 no ho miakatra.",
       "phoneRendererWarnMobileglues": "Tsy manohana ny fiasa raikitra ao amin'ny OpenGL 2.1 ny MobileGlues — mety tsy hisy sary hiseho amin'ny Minecraft 1.16 no ho midina; ampiasao GL4ES (na Ho azy)."
     },
     "memory": {
@@ -2697,23 +2696,24 @@
         }
       },
       "helper": {
-        "title": "Mpanampy",
-        "offer": "Tsy fantatrao izay tsy nety? Hamaky ny andalana misy hadisoana ny mpanampy AI ary hanoro izay hatao.",
-        "ask": "Anontanio ny mpanampy",
+        "title": "Fenek",
+        "offer": "Tsy fantatrao izay tsy nety? Hamaky ny andalana misy hadisoana i Fenek ary hanoro izay hatao.",
+        "ask": "Anontanio i Fenek",
         "privacy": "Ny andalana misy hadisoana ao amin'ny raki-tatitra sy ny lisitry ny Mod ihany no halefa, fa tsy ny anaran'ny mpilalao na ny lalan'ny rakitra.",
-        "reading": "Mamaky ny hadisoana ny mpanampy…",
+        "reading": "Mamaky ny hadisoana i Fenek…",
         "wait": "Matetika latsaky ny 20 segondra.",
-        "answer": "Valin'ny mpanampy",
-        "ai": "AI no namorona ity valiny ity avy amin'ny andalana misy hadisoana, ka mety ho diso izy io.",
+        "answer": "Fenek",
+        "ai": "AI i Fenek ka mety ho diso.",
         "helped": "Nanampy ve?",
         "yes": "Eny",
         "no": "Tsia",
         "thanks": "Misaotra, voaray.",
-        "report": "Tsy hitan'ny mpanampy ny anton'ity fijanonana tampoka ity. Mandefasa tatitra dia izahay mihitsy no handinika azy.",
-        "limit": "Lany ny fanontaniana azonao apetraka amin'ny mpanampy androany. Midira amin'ny kaonty Launcher mba hametrahana fanontaniana 2 fanampiny.",
-        "limitSigned": "Lany ny fanontaniana azonao apetraka amin'ny mpanampy androany. Mandefasa tatitra dia izahay mihitsy no handinika azy.",
+        "report": "Tsy hitan'i Fenek ny anton'ity fijanonana tampoka ity. Mandefasa tatitra dia izahay mihitsy no handinika azy.",
+        "limit": "Lany ny fanontaniana azonao apetraka momba ny fijanonana tampoka androany. Midira amin'ny kaonty Launcher mba hametrahana fanontaniana 2 fanampiny.",
+        "limitSigned": "Lany ny fanontaniana azonao apetraka momba ny fijanonana tampoka androany. Mandefasa tatitra dia izahay mihitsy no handinika azy.",
         "signIn": "Hiditra",
-        "busy": "Be loatra ny fangatahana voarain'ny mpanampy izao. Andramo indray rehefa afaka kelikely na mandefasa tatitra."
+        "busy": "Be loatra ny fangatahana voarain'i Fenek izao. Andramo indray rehefa afaka kelikely na mandefasa tatitra.",
+        "more": "Manontania koa ao amin'ny chat"
       },
       "search": {
         "title": "Tadiavo ny antony",
@@ -7329,6 +7329,66 @@
         "shareServer": "Asehoy amin'ny namako ny Serveur ilalaovako",
         "shareServerHint": "Tsindry iray dia afaka miditra ao amin'ny Serveur ho an'ny rehetra ilalaovanao ny namanao.",
         "joinServer": "Hiditra ao amin'ny {server}"
+      },
+      "addOrGroup": "Manampia namana na mamoròna vondrona",
+      "fenek": {
+        "name": "Fenek",
+        "role": "Mpanampy AI an'ny Launcher",
+        "preview": "Afaka manampy amin'ny mod, lalao mikatona tampoka ary filalaovana miaraka amin'ny namana aho",
+        "tip": "Mpanampy AI i Fenek ka mety ho diso. Aza mandefa tenimiafina, adiresy mailaka na laharan-telefaonina aminy.",
+        "tipOk": "Mazava",
+        "greeting": "Manao ahoana! Izaho no Fenek. Anontanio ahy izay momba ny dika lalao, mod, filalaovana miaraka amin'ny namana na lalao mikatona tampoka, dia hitady valiny ao amin'ny pejy fanampianay aho.",
+        "write": "Anontanio i Fenek",
+        "send": "Alefa",
+        "typing": "Manoratra i Fenek…",
+        "you": "Ianao, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Fanampiana: {title}",
+        "actions": {
+          "open_mods": "Sokafy ny Mod",
+          "open_installations": "Sokafy ny Dika lalao",
+          "open_friends": "Sokafy ny Namana",
+          "open_settings": "Sokafy ny Fikirana",
+          "open_accounts": "Sokafy ny Kaonty",
+          "ask_team": "Anontanio ny ekipa"
+        },
+        "kinds": {
+          "fallback": "Tsy nahavaly izany aho. Andramo apetraka amin'ny fomba hafa ilay fanontaniana.",
+          "safety": "Aleo miresaka izany amin'ny olon-dehibe atokisanao. Raha tsy salama na matahotra ianao, dia lazao amin'ny ray aman-dreninao na olon-dehibe hafa fantatrao.",
+          "off": "Miala sasatra i Fenek izao. Miverena afaka kelikely."
+        },
+        "problems": {
+          "signed_out": "Midira amin'ny kaontinao ao amin'ny Launcher mba hanontany an'i Fenek.",
+          "network": "Tsy afaka mifandray amin'ny serveur. Hamarino ny fifandraisanao amin'ny Internet.",
+          "away": "Tsy eto i Fenek izao. Miverena afaka kelikely.",
+          "waiting": "Mbola mamaly ny fanontanianao teo aloha i Fenek.",
+          "limit": "Lany ny isan'ny fanontaniana azonao apetraka anio. Miverena rahampitso.",
+          "busy": "Maro be ny mpilalao manontany an'i Fenek izao. Andramo indray afaka iray minitra.",
+          "slow": "Ela loatra vao namaly i Fenek. Anontanio indray.",
+          "muted": "Tsy mahazo manoratra amin'ny resaka ianao izao.",
+          "banned": "Tsy mahazo mampiasa ny resaka ny kaontinao.",
+          "email_not_confirmed": "Hamarino ny adiresy mailakao mba hanontany an'i Fenek.",
+          "invalid": "Tsy azo alefa io fanontaniana io. Ataovy fohy kokoa.",
+          "server": "Nisy tsy nety. Andramo indray."
+        },
+        "secret": "Toa kaody na tenimiafina io. Tsy mila izany i Fenek, ka tsy nalefa ilay hafatra.",
+        "menu": "Safidy amin'ny resaka amin'i Fenek",
+        "report": "Tatero ny valiny farany",
+        "reportHint": "Hojeren'ny ekipa ilay valiny sy ny fanontanianao",
+        "reported": "Misaotra! Hojeren'ny ekipa io valiny io.",
+        "clear": "Fafao ny resaka",
+        "clearAsk": "Hofafana ve ny resakao amin'i Fenek? Eto amin'ity fitaovana ity ihany no itahirizana azy.",
+        "clearYes": "Fafao",
+        "cancel": "Aoka ihany",
+        "crashAsk": "Anontanio i Fenek",
+        "crashQuestion": "Nijanona ny lalaoko: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Toa avy amin'ireto mod ireto ny olana: {mods}.",
+        "crashWhat": "Inona no tokony hataoko?",
+        "suggest": "Aroso ho an'ny fanampiana",
+        "suggestHint": "Ity fanontaniana ity ihany no halefa any amin'ny ekipa, tsy miaraka amin'ny anaranao na ny resaka hafa. Miainga amin'ny fanontaniana toy izao ny ekipa mba hanampiana valiny ao amin'ny pejy fanampiana.",
+        "suggested": "Misaotra! Hojeren'ny ekipa izay azo ampiana ao amin'ny pejy fanampiana.",
+        "suggestedMark": "Nalefa any amin'ny ekipa"
       }
     },
     "voice": {
@@ -9213,20 +9273,19 @@
       "dismiss": "Aza aseho intsony"
     },
     "rosetta": {
-      "title": "Apetraho ny Rosetta 2 hilalaovana ity dika ity",
-      "lead": "Mampiasa biblioteka ho an'ny Intel ny dika Minecraft taloha amin'ny Mac. Apetraho indray mandeha ny Rosetta 2 an'i Apple mba hahafahan'ireo mandeha amin'ny Apple silicon.",
-      "leadVersion": "Mampiasa biblioteka ho an'ny Intel ny Minecraft {version} amin'ny Mac. Apetraho indray mandeha ny Rosetta 2 an'i Apple mba hahafahan'io dika io mandeha amin'ny Apple silicon.",
-      "stepOpen": "Sokafy ny Terminal amin'ny Mac-nareo.",
-      "stepRun": "Apetaho sy alefaso ity baiko ity, dia ekeo ny fametrahana rehefa mangataka izany i Apple:",
-      "stepRetry": "Miverena eto dia tsindrio ny «Andramo indray». Indray mandeha ihany no ilaina ametrahana ny Rosetta 2.",
-      "commandLabel": "Baiko Terminal hametrahana ny Rosetta 2",
-      "copy": "Adikao",
-      "copied": "Voadika",
-      "copyFailed": "Tsy voadika ilay baiko — safidio dia adikao mivantana.",
-      "openTerminal": "Sokafy ny Terminal",
+      "title": "Mila Rosetta 2 ity dika ity",
+      "lead": "Natao ho an'ny Mac mampiasa Intel ny dika Minecraft taloha. Ny Rosetta 2 an'i Apple no ahafahan'ireo mandeha amin'ity Mac ity. Indray mandeha ihany no mila mametraka azy.",
+      "leadVersion": "Natao ho an'ny Mac mampiasa Intel ny Minecraft {version}. Ny Rosetta 2 an'i Apple no ahafahany mandeha amin'ity Mac ity. Indray mandeha ihany no mila mametraka azy.",
       "tryAgain": "Andramo indray",
-      "close": "Hidio",
-      "howToInstall": "Fomba fametrahana ny Rosetta 2"
+      "howToInstall": "Apetraho ny Rosetta 2",
+      "password": "Hangataka ny tenimiafiny ny Mac. Raha tsy fantatrao izany, dia mangataha olon-dehibe hampiditra azy.",
+      "install": "Apetraho",
+      "notNow": "Aza aloha",
+      "installing": "Eo am-pametrahana ny Rosetta 2… Hitohy ho azy ny fametrahana ny {name} aorian'izay.",
+      "installingAlone": "Eo am-pametrahana ny Rosetta 2…",
+      "cancelled": "Tsy tafapetraka ny Rosetta 2 satria nakatona ny varavarankely fampidirana tenimiafina.",
+      "failed": "Tsy tafapetraka ny Rosetta 2. Hamarino ny fifandraisana amin'ny Internet dia andramo indray.",
+      "help": "Rindranasa maimaim-poana avy amin'i Apple ny Rosetta 2. Izy io no ahafahan'ny rindranasa natao ho an'ny Mac mampiasa Intel mandeha amin'ny Mac mampiasa puce Apple. Manaiky ny fahazoan-dalana avy amin'i Apple ianao rehefa manindry ny «Apetraho». Azonao apetraka samirery koa ny Rosetta 2: sokafy ny Terminal dia alefaso ny baiko {command}."
     }
   },
   "errors": {
@@ -10254,8 +10313,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Tsy Mod Minecraft (.jar) ity rakitra ity.",
     "Drag in just one folder, zip or .mrpack.": "Lahatahiry iray, zip iray na .mrpack iray ihany no tariho eto.",
     "Too many files selected.": "Be loatra ny rakitra voafantina.",
-    "Opening Terminal": "Manokatra Terminal",
-    "Opening Terminal is only available on macOS.": "Amin'ny macOS ihany no azo anokafana Terminal.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Mila Rosetta 2 ity dika Minecraft ity amin'ny Apple silicon. Sokafy ny Terminal ary alefaso ity baiko ity: softwareupdate --install-rosetta, dia andramo indray.",
     "Choose a name for the installation.": "Omeo anarana ny Dika lalao.",
     "Choose an installation to update.": "Misafidiana Dika lalao havaozina.",
@@ -10270,6 +10327,11 @@
     "This content cannot be added.": "Tsy azo ampiana ity atiny ity.",
     "This installation no longer exists.": "Tsy misy intsony ity dika lalao ity.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Be loatra ny fampidinana miandry. Andraso ho vita ny sasany.",
-    "Wait until the builds in Downloads are imported.": "Andraso ho vita ny fanafarana ireo Modpack ao amin'ny «Fampidinana»."
+    "Wait until the builds in Downloads are imported.": "Andraso ho vita ny fanafarana ireo Modpack ao amin'ny «Fampidinana».",
+    "Installing Rosetta 2": "Mametraka Rosetta 2",
+    "Rosetta 2 could not be installed.": "Tsy tafapetraka ny Rosetta 2.",
+    "The Rosetta 2 install stopped.": "Tapaka ny fametrahana Rosetta 2.",
+    "The Rosetta 2 install was cancelled.": "Nofoanana ny fametrahana Rosetta 2.",
+    "The game for this installation is running. Close it, then try again.": "Mbola mandeha ny lalao ao amin'ity dika lalao ity. Akatony aloha, dia andramo indray."
   }
 }

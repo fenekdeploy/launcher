@@ -49,6 +49,8 @@ interface InstancesViewProps {
   onOpenScreenshots?: ((instanceId: string) => void) | undefined;
   /** Plays an installation, as Play on the launch bar does (a brought-in one). */
   onPlay?: ((instanceId: string) => void) | undefined;
+  /** The run whose crash card is scrolled into sight: the launcher came back after it. */
+  revealCrash?: { runId: string; at: number } | null | undefined;
 }
 
 export interface CreateRequest {
@@ -78,6 +80,7 @@ export function InstancesView({
   onOpenPacks,
   onOpenScreenshots,
   onPlay,
+  revealCrash = null,
 }: InstancesViewProps) {
   const headingId = useId();
   const [creating, setCreating] = useState(
@@ -145,6 +148,14 @@ export function InstancesView({
     lastRun.diagnosis !== null
       ? { ...lastRun, diagnosis: lastRun.diagnosis }
       : null;
+  // The launcher came back after this crash: its card is brought into sight once.
+  const crashCard = useRef<HTMLDivElement>(null);
+  const revealAt = crashed !== null && crashed.runId === revealCrash?.runId ? revealCrash.at : null;
+  useEffect(() => {
+    const card = crashCard.current;
+    if (revealAt !== null && card !== null && typeof card.scrollIntoView === 'function')
+      card.scrollIntoView({ block: 'start' });
+  }, [revealAt]);
   const settingsOpen = editing && selected !== null;
   // The button pressed goes with the view it opened: the settings' title takes the focus,
   // and Back gives it to Installation settings.
@@ -423,15 +434,17 @@ export function InstancesView({
                 busy={snapshot.activeOperation !== null}
               />
               {crashed !== null && (
-                <CrashHelp
-                  key={`crash-${crashed.runId}`}
-                  instance={selected}
-                  run={crashed}
-                  onEditSettings={openSettings}
-                  onOpenBackups={onOpenBackups}
-                  busy={snapshot.activeOperation !== null}
-                  onPlay={onPlay}
-                />
+                <div ref={crashCard}>
+                  <CrashHelp
+                    key={`crash-${crashed.runId}`}
+                    instance={selected}
+                    run={crashed}
+                    onEditSettings={openSettings}
+                    onOpenBackups={onOpenBackups}
+                    busy={snapshot.activeOperation !== null}
+                    onPlay={onPlay}
+                  />
+                </div>
               )}
             </InstanceDetails>
           )}

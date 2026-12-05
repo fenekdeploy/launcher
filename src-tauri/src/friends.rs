@@ -485,6 +485,45 @@ impl Friends {
             .await
     }
 
+    /// A call whose refusal the caller reads itself, waiting up to `wait` for the
+    /// answer (Fenek's, takes longer than the client's usual 30 seconds).
+    pub(crate) async fn call_waiting<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        method: reqwest::Method,
+        path: &str,
+        body: Option<Value>,
+        wait: std::time::Duration,
+    ) -> Result<Result<Value, (u16, Value)>, FriendsProblem> {
+        let token = self.token(app).await?;
+        let mut request = self
+            .http
+            .request(method, format!("{}{path}", base()))
+            .bearer_auth(token)
+            .timeout(wait)
+            .header(reqwest::header::ACCEPT, "application/json");
+        if let Some(body) = body {
+            request = request.json(&body);
+        }
+        let response = request.send().await.map_err(|_| FriendsProblem::Network)?;
+        let status = response.status().as_u16();
+        let bytes = crate::launcher_account::body_within(response, 64 * 1024)
+            .await
+            .map_err(|e| match e {
+                crate::launcher_account::BodyError::Network => FriendsProblem::Network,
+                crate::launcher_account::BodyError::TooLarge => FriendsProblem::Server,
+            })?;
+        let value: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+        if status == 401 {
+            return Err(FriendsProblem::SignedOut);
+        }
+        Ok(if (200..300).contains(&status) {
+            Ok(value)
+        } else {
+            Err((status, value))
+        })
+    }
+
     /// A POST whose refusal the caller reads itself: the answer, or the
     /// status and body of a refusal.
     async fn call_status<R: Runtime>(
@@ -1335,7 +1374,7 @@ impl Friends {
         if lock(&self.view).status.as_deref() == Some("dnd") {
             return;
         }
-        if crate::lifecycle::main_window_in_front(app) {
+        if crate::lifecycle::main_window_in_front(app) || !crate::lifecycle::can_notify() {
             return;
         }
         {

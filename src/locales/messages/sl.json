@@ -247,7 +247,6 @@
         "open": "Odpri",
         "recheck": "Preveri znova",
         "recheckAt": "Preveri znova po {time}",
-        "linkChannel": "Poveži kanal",
         "views": "{count, plural, one {# ogled} two {# ogleda} few {# ogledi} other {# ogledov}}",
         "earned": "zaslužek: {amount}",
         "window": "Obdobje štetja",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Moji kanali",
-        "none": "Kanalov še ni. Poveži kanale, na katerih objavljaš videe. Štejejo le videi s teh kanalov.",
         "noneQuiet": "Kanalov še ni. Tvoj kanal se bo tu pojavil samodejno, ko v naslovu ali opisu prvega dodanega videa najdemo tvojo povezavo.",
-        "quiet": "Novi kanali se dodajo samodejno, ko v videu najdemo tvojo povezavo. Skupaj imaš lahko do 10 kanalov.",
-        "link": "Poveži {platform}",
-        "soon": "{platform}: povezovanje še ni na voljo",
-        "opened": "V brskalniku, ki se je pravkar odprl, se prijavi v {platform}, nato se vrni sem in osveži.",
-        "refresh": "Osveži",
-        "notReady": "Povezovanje kanalov {platform} še ni na voljo."
+        "quiet": "Novi kanali se dodajo samodejno, ko v videu najdemo tvojo povezavo. Skupaj imaš lahko do 10 kanalov."
       },
       "next": {
-        "linkChannel": "Naslednji korak: poveži kanal, na katerem objavljaš videe.",
         "addVideo": "Naslednji korak: objavi video s svojo povezavo v opisu in ga dodaj spodaj.",
         "fix": "{count, plural, one {# video je treba popraviti} two {# videa je treba popraviti} few {# videe je treba popraviti} other {# videov je treba popraviti}}. Glej »Moji videi«."
       },
       "kinds": {
         "vkpost": "Objave VK",
         "twitchclip": "Izseki Twitch"
+      },
+      "updateFirst": {
+        "title": "Za zaslužek posodobite zaganjalnik",
+        "lead": "Razdelek »Zaslužek« se je od izida te različice spremenil, zato so tukajšnje cene ali pravila morda zastareli. Vaše dobroimetje in videoposnetki so na varnem.",
+        "versions": "Imate različico {mine}, potrebujete pa {needed} ali novejšo.",
+        "update": "Posodobi",
+        "later": "Pozneje"
       }
     },
     "palette": {
@@ -718,7 +717,8 @@
       "errorTitle": "Povezava z jedrom zaganjalnika ni uspela",
       "retry": "Poskusi znova",
       "unavailableTitle": "Podatki zaganjalnika niso na voljo",
-      "noResponse": "Jedro zaganjalnika se ni odzvalo."
+      "noResponse": "Jedro zaganjalnika se ni odzvalo.",
+      "refused": "Ni uspelo zaradi napake v zaganjalniku. Znova zaženite zaganjalnik in poskusite še enkrat ali pa ga posodobite."
     },
     "accountView": {
       "signInAgain": "Znova se prijavi",
@@ -2581,7 +2581,6 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Samodejna izbira uporabi MobileGlues za različice 1.17+ in GL4ES za pakete modov z različico 1.16 ali starejšo. Spremenite le, če ima igra ali mod težave z izrisovanjem.",
-      "phoneRendererWarnGl4es": "GL4ES podpira le OpenGL 2.1 — Minecraft 1.17+ običajno potrebuje MobileGlues (ali samodejno izbiro).",
       "phoneRendererWarnMobileglues": "MobileGlues ne podpira fiksnih funkcij OpenGL 2.1 — v Minecraftu 1.16 in starejših različicah je lahko zaslon prazen. Uporabite GL4ES (ali samodejno izbiro)."
     },
     "memory": {
@@ -2860,23 +2859,24 @@
         }
       },
       "helper": {
-        "title": "Pomočnik",
-        "offer": "Ne veš, kaj je šlo narobe? Pomočnik z umetno inteligenco bo prebral vrstice z napakami in predlagal, kaj storiti.",
-        "ask": "Vprašaj pomočnika",
+        "title": "Fenek",
+        "offer": "Ne veste, kaj je šlo narobe? Fenek bo prebral vrstice z napakami in predlagal, kaj storiti.",
+        "ask": "Vprašaj Feneka",
         "privacy": "Poslane bodo le vrstice z napakami iz dnevnika in seznam modov, brez tvojega vzdevka ali poti do datotek.",
-        "reading": "Pomočnik bere napako…",
+        "reading": "Fenek bere napako…",
         "wait": "Običajno manj kot 20 sekund.",
-        "answer": "Odgovor pomočnika",
-        "ai": "Ta odgovor je na podlagi vrstic z napakami napisala umetna inteligenca, zato je lahko napačen.",
+        "answer": "Fenek",
+        "ai": "Fenek je umetna inteligenca in se lahko zmoti.",
         "helped": "Je pomagalo?",
         "yes": "Da",
         "no": "Ne",
         "thanks": "Hvala, bomo upoštevali.",
-        "report": "Pomočnik ni mogel ugotoviti vzroka te zrušitve. Pošlji poročilo in sami bomo preverili težavo.",
-        "limit": "Za danes si porabil vsa vprašanja za pomočnika. Prijavi se v račun zaganjalnika, da lahko zastaviš še 2.",
-        "limitSigned": "Za danes si porabil vsa vprašanja za pomočnika. Pošlji poročilo in sami bomo preverili težavo.",
+        "report": "Fenek ni mogel ugotoviti vzroka te zrušitve. Pošljite poročilo in sami bomo preverili težavo.",
+        "limit": "Za danes nimate več vprašanj o zrušitvah. Prijavite se v račun zaganjalnika, da lahko zastavite še 2.",
+        "limitSigned": "Za danes nimate več vprašanj o zrušitvah. Pošljite poročilo in sami bomo preverili težavo.",
         "signIn": "Prijava",
-        "busy": "Pomočnik je trenutno preobremenjen. Poskusi znova pozneje ali pošlji poročilo."
+        "busy": "Fenek je trenutno preobremenjen. Poskusite znova pozneje ali pošljite poročilo.",
+        "more": "Vprašaj še v klepetu"
       },
       "search": {
         "title": "Poišči krivca",
@@ -7514,6 +7514,66 @@
         "shareServer": "Prijateljem pokaži strežnik, na katerem igram",
         "shareServerHint": "Prijatelji se lahko javnemu strežniku pridružijo z enim klikom.",
         "joinServer": "Pridruži se {server}"
+      },
+      "addOrGroup": "Dodaj prijatelja ali ustvari skupino",
+      "fenek": {
+        "name": "Fenek",
+        "role": "Pomočnik zaganjalnika z UI",
+        "preview": "Pomagam z modi, sesutji in igranjem s prijatelji",
+        "tip": "Fenek je pomočnik z umetno inteligenco in se lahko zmoti. Ne pošiljajte mu gesel, e-poštnih naslovov ali telefonskih številk.",
+        "tipOk": "Razumem",
+        "greeting": "Živjo! Jaz sem Fenek. Vprašajte me o namestitvah, modih, igranju s prijatelji ali sesutjih in poiskal bom odgovor v naši pomoči.",
+        "write": "Vprašajte Feneka",
+        "send": "Pošlji",
+        "typing": "Fenek piše …",
+        "you": "Vi, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Pomoč: {title}",
+        "actions": {
+          "open_mods": "Odpri mode",
+          "open_installations": "Odpri namestitve",
+          "open_friends": "Odpri prijatelje",
+          "open_settings": "Odpri nastavitve",
+          "open_accounts": "Odpri račune",
+          "ask_team": "Vprašaj ekipo"
+        },
+        "kinds": {
+          "fallback": "Na to nisem znal odgovoriti. Poskusite vprašati drugače.",
+          "safety": "O tem se je bolje pogovoriti z odraslim, ki mu zaupate. Če vam je hudo ali vas je strah, povejte staršem ali drugemu odraslemu, ki ga poznate.",
+          "off": "Fenek si je vzel odmor. Oglasite se malo pozneje."
+        },
+        "problems": {
+          "signed_out": "Če želite vprašati Feneka, se prijavite v račun zaganjalnika.",
+          "network": "Ni povezave s strežnikom. Preverite internetno povezavo.",
+          "away": "Feneka trenutno ni tukaj. Oglasite se malo pozneje.",
+          "waiting": "Fenek še odgovarja na vaše prejšnje vprašanje.",
+          "limit": "Za danes ste porabili vsa vprašanja. Vrnite se jutri.",
+          "busy": "Feneka trenutno sprašuje veliko igralcev. Poskusite znova čez minuto.",
+          "slow": "Fenek ni pravočasno odgovoril. Vprašajte še enkrat.",
+          "muted": "Trenutno ne smete pisati v klepetih.",
+          "banned": "Vašemu računu je onemogočen dostop do klepetov.",
+          "email_not_confirmed": "Če želite vprašati Feneka, potrdite svoj e-poštni naslov.",
+          "invalid": "Tega vprašanja ni mogoče poslati. Napišite ga krajše.",
+          "server": "Nekaj je šlo narobe. Poskusite znova."
+        },
+        "secret": "To je videti kot koda ali geslo. Fenek tega ne potrebuje, zato sporočilo ni bilo poslano.",
+        "menu": "Dejanja klepeta s Fenekom",
+        "report": "Prijavi zadnji odgovor",
+        "reportHint": "Ekipa bo pregledala odgovor in vaše vprašanje",
+        "reported": "Hvala! Ekipa bo pregledala ta odgovor.",
+        "clear": "Počisti pogovor",
+        "clearAsk": "Želite počistiti pogovor s Fenekom? Shranjen je samo v tej napravi.",
+        "clearYes": "Počisti",
+        "cancel": "Prekliči",
+        "crashAsk": "Vprašaj Feneka",
+        "crashQuestion": "Igra se je ustavila: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Kaže, da so vzrok ti modi: {mods}.",
+        "crashWhat": "Kaj naj naredim?",
+        "suggest": "Predlagaj za pomoč",
+        "suggestHint": "Ekipa bo prejela samo to vprašanje, brez vašega imena in preostalega pogovora. Na podlagi takih vprašanj dopolnjuje strani s pomočjo.",
+        "suggested": "Hvala! Ekipa bo preverila, kaj dodati v pomoč.",
+        "suggestedMark": "Poslano ekipi"
       }
     },
     "voice": {
@@ -9213,20 +9273,19 @@
       "dismiss": "Ne prikaži več"
     },
     "rosetta": {
-      "title": "Za zagon namestite Rosetta 2",
-      "lead": "Starejše različice Minecrafta na računalnikih Mac uporabljajo knjižnice za Intel. Enkrat namestite Applovo orodje Rosetta 2, da bodo delovale tudi na računalnikih s čipi Apple silicon.",
-      "leadVersion": "Minecraft {version} na računalnikih Mac uporablja knjižnice za Intel. Enkrat namestite Applovo orodje Rosetta 2, da bo ta različica delovala tudi na računalnikih s čipi Apple silicon.",
-      "stepOpen": "Na svojem Macu odprite Terminal.",
-      "stepRun": "Prilepite in zaženite ta ukaz, nato potrdite namestitev:",
-      "stepRetry": "Vrnite se sem in pritisnite »Poskusi znova«. Rosetta 2 je treba namestiti le enkrat.",
-      "commandLabel": "Ukaz za namestitev Rosetta 2 v Terminalu",
-      "copy": "Kopiraj",
-      "copied": "Kopirano",
-      "copyFailed": "Ukaza ni bilo mogoče kopirati — označite ga in kopirajte ročno.",
-      "openTerminal": "Odpri Terminal",
+      "title": "Ta različica potrebuje Rosetta 2",
+      "lead": "Starejše različice Minecrafta so bile narejene za računalnike Mac s procesorji Intel. Applovo orodje Rosetta 2 jim omogoča delovanje na tem Macu. Namestiti ga je treba le enkrat.",
+      "leadVersion": "Minecraft {version} je bil narejen za računalnike Mac s procesorji Intel. Applovo orodje Rosetta 2 mu omogoča delovanje na tem Macu. Namestiti ga je treba le enkrat.",
       "tryAgain": "Poskusi znova",
-      "close": "Zapri",
-      "howToInstall": "Kako namestiti Rosetta 2"
+      "howToInstall": "Namesti Rosetta 2",
+      "password": "Mac bo zahteval geslo za računalnik. Če ga ne poznate, prosite odraslo osebo, naj ga vnese.",
+      "install": "Namesti",
+      "notNow": "Ne zdaj",
+      "installing": "Nameščanje orodja Rosetta 2… Nato se bo namestitev {name} samodejno nadaljevala.",
+      "installingAlone": "Nameščanje orodja Rosetta 2…",
+      "cancelled": "Orodje Rosetta 2 ni bilo nameščeno, ker je bilo okno za vnos gesla zaprto.",
+      "failed": "Orodja Rosetta 2 ni bilo mogoče namestiti. Preverite internetno povezavo in poskusite znova.",
+      "help": "Rosetta 2 je brezplačno Applovo orodje, ki aplikacijam za računalnike Mac s procesorji Intel omogoča delovanje na računalnikih Mac z Applovimi čipi. S klikom na »Namesti« sprejmete Applovo licenco za to orodje. Rosetta 2 lahko namestite tudi sami: odprite Terminal in zaženite {command}."
     }
   },
   "errors": {
@@ -10254,8 +10313,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Ta datoteka ni mod za Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Povlecite samo eno mapo ali datoteko zip ali .mrpack.",
     "Too many files selected.": "Izbranih je preveč datotek.",
-    "Opening Terminal": "Odpiranje Terminala",
-    "Opening Terminal is only available on macOS.": "Terminal lahko odpreš le v sistemu macOS.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Ta različica Minecrafta na računalnikih s čipom Apple potrebuje Rosetto 2. Odprite Terminal, zaženite ukaz softwareupdate --install-rosetta in poskusite znova.",
     "Choose a name for the installation.": "Vnesite ime namestitve.",
     "Choose an installation to update.": "Izberite namestitev za posodobitev.",
@@ -10270,6 +10327,11 @@
     "This content cannot be added.": "Te vsebine ni mogoče dodati.",
     "This installation no longer exists.": "Ta namestitev ne obstaja več.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "V prenosih čaka preveč stvari. Počakajte, da se del prenosov konča.",
-    "Wait until the builds in Downloads are imported.": "Počakajte, da se paketi modov iz Prenosov uvozijo."
+    "Wait until the builds in Downloads are imported.": "Počakajte, da se paketi modov iz Prenosov uvozijo.",
+    "Installing Rosetta 2": "Nameščanje Rosetta 2",
+    "Rosetta 2 could not be installed.": "Namestitev Rosette 2 ni uspela.",
+    "The Rosetta 2 install stopped.": "Namestitev Rosetta 2 se je prekinila.",
+    "The Rosetta 2 install was cancelled.": "Namestitev Rosetta 2 je bila preklicana.",
+    "The game for this installation is running. Close it, then try again.": "Igra v tej namestitvi je zagnana. Zaprite jo in poskusite znova."
   }
 }

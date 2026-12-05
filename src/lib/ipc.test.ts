@@ -2,6 +2,7 @@ import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it } from 'vitest';
 import { BACKEND_EVENT_NAMES } from './contracts';
 import { describeIpcError, ipc, isLauncherError, subscribeBackendEvents } from './ipc';
+import { strings } from './strings';
 
 describe('describeIpcError', () => {
   it('uses the message of a typed backend error', () => {
@@ -12,6 +13,10 @@ describe('describeIpcError', () => {
 
   it('passes through string rejections and Error messages', () => {
     expect(describeIpcError('not allowed')).toBe('not allowed');
+    expect(describeIpcError('Command install_rosetta not allowed by ACL')).toBe(
+      strings.bootstrap.refused,
+    );
+    expect(describeIpcError('Command missing_one not found')).toBe(strings.bootstrap.refused);
     expect(describeIpcError(new Error('boom'))).toBe('boom');
   });
 

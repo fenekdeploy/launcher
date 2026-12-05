@@ -50,7 +50,10 @@ export function putEarn(view: EarnView): void {
 
 /** Whether Earn shows in the rail: the program is open, or the player tests it. */
 export function earnShown(view: EarnView | null): boolean {
-  return view !== null && (view.rules?.open === true || view.cabinet?.visible === true);
+  return (
+    view !== null &&
+    (view.rules?.open === true || view.cabinet?.visible === true || view.outdated?.shown === true)
+  );
 }
 
 /** The program's view; asked again when `account` (the launcher account's ID) changes. */

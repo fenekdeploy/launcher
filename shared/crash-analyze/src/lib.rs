@@ -499,6 +499,51 @@ java.lang.RuntimeException: Could not preload blit shader
     }
 
     #[test]
+    fn a_stopped_start_screen_is_signed_by_its_renderer() {
+        let log = "\
+[Render thread/INFO] fuu: Created: 128x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+
+[launcher] start-screen-stop: renderer=mobileglues surfaceValid=true surfaceSize=1554x756 frames=0
+[launcher] thread \"main\" state=RUNNABLE
+";
+        let d = analyze_log(log)
+            .diagnosis
+            .expect("the launcher's line is evidence");
+        assert_eq!(d.kind, "unknown");
+        assert_eq!(
+            d.signature.as_deref(),
+            Some("unknown:module=mobileglues,area=start_screen")
+        );
+        assert!(d.evidence.iter().any(|line| line.contains("frames=0")));
+        // A renderer that is not a plain word is not taken.
+        let junk = "[launcher] start-screen-stop: renderer=Mobile/Glues surfaceValid=true";
+        assert!(analyze_log(junk).diagnosis.is_none());
+    }
+
+    #[test]
+    fn a_second_game_host_has_its_own_signature() {
+        let log = "\
+[Render thread/INFO] fuu: Created: 128x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+host: a second copy of the game host
+glfw: window 0 at change 0, 0 0
+
+[launcher] start-screen-stop: renderer=mobileglues surfaceValid=true surfaceSize=1554x756 frames=0
+";
+        let d = analyze_log(log)
+            .diagnosis
+            .expect("the host's line is evidence");
+        assert_eq!(d.kind, "unknown");
+        assert_eq!(
+            d.signature.as_deref(),
+            Some("unknown:module=gamehost,area=second_host")
+        );
+        assert!(d.evidence.iter().any(|line| line.contains("second copy")));
+        // Only the host's own whole line counts.
+        let quoted = "[Render thread/INFO] chat: host: a second copy of the game host!";
+        assert!(analyze_log(quoted).diagnosis.is_none());
+    }
+
+    #[test]
     fn mixin_mod_strips_arrow_annotation() {
         let log = "\
 [12:00:00] [main/ERROR]: org.spongepowered.asm.mixin.transformer.throwables.MixinTransformerError: An unexpected critical error was encountered

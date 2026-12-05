@@ -247,7 +247,6 @@
         "open": "Atidaryti",
         "recheck": "Tikrinti vėl",
         "recheckAt": "Tikrinti vėl po {time}",
-        "linkChannel": "Susieti kanalą",
         "views": "{count, plural, one {# peržiūra} few {# peržiūros} many {# peržiūros} other {# peržiūrų}}",
         "earned": "uždirbta {amount}",
         "window": "Skaičiavimo laikotarpis",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Mano kanalai",
-        "none": "Kanalų dar nėra. Susiek kanalus, kuriuose skelbi savo vaizdo įrašus. Įskaitomi tik šių kanalų įrašai.",
         "noneQuiet": "Kanalų dar nėra. Tavo kanalas čia atsiras automatiškai, kai pirmojo pridėto vaizdo įrašo pavadinime arba apraše rasime tavo nuorodą.",
-        "quiet": "Nauji kanalai pridedami automatiškai, kai vaizdo įraše randame tavo nuorodą. Gali turėti iki 10 kanalų.",
-        "link": "Susieti {platform}",
-        "soon": "{platform}: susiejimas dar negalimas",
-        "opened": "Atsidariusiame naršyklės lange prisijunk prie {platform}, tada grįžk ir atnaujink.",
-        "refresh": "Atnaujinti",
-        "notReady": "Susieti {platform} kanalų dar negalima."
+        "quiet": "Nauji kanalai pridedami automatiškai, kai vaizdo įraše randame tavo nuorodą. Gali turėti iki 10 kanalų."
       },
       "next": {
-        "linkChannel": "Kitas žingsnis: susiek kanalą, kuriame skelbi vaizdo įrašus.",
         "addVideo": "Kitas žingsnis: paskelbk vaizdo įrašą su savo nuoroda apraše ir pridėk jį žemiau.",
         "fix": "Reikia pataisyti {count, plural, one {# vaizdo įrašą} few {# vaizdo įrašus} many {# vaizdo įrašo} other {# vaizdo įrašų}}. Žiūrėk „Mano vaizdo įrašai“."
       },
       "kinds": {
         "vkpost": "VK įrašai",
         "twitchclip": "Twitch klipai"
+      },
+      "updateFirst": {
+        "title": "Atnaujink paleidiklį, kad galėtum užsidirbti",
+        "lead": "Nuo šios versijos išleidimo skiltis „Užsidirbti“ pasikeitė, todėl čia pateiktos kainos ir taisyklės gali būti pasenusios. Tavo likutis ir vaizdo įrašai saugūs.",
+        "versions": "Turi {mine}. Skilčiai „Užsidirbti“ reikia {needed} arba naujesnės versijos.",
+        "update": "Atnaujinti",
+        "later": "Vėliau"
       }
     },
     "palette": {
@@ -718,7 +717,8 @@
       "errorTitle": "Nepavyko prisijungti prie paleidiklio branduolio",
       "retry": "Bandyti dar kartą",
       "unavailableTitle": "Paleidiklio duomenys nepasiekiami",
-      "noResponse": "Paleidiklio branduolys neatsakė."
+      "noResponse": "Paleidiklio branduolys neatsakė.",
+      "refused": "Nepavyko dėl paleidiklio klaidos. Paleisk jį iš naujo ir bandyk dar kartą arba atnaujink."
     },
     "accountView": {
       "signInAgain": "Prisijungti vėl",
@@ -2581,7 +2581,6 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Automatiškai parenkamas MobileGlues 1.17 ir naujesnėms versijoms, o GL4ES – 1.16 ir senesniems modų paketams. Keiskite tik jei žaidimo ar modo vaizdas rodomas su klaidomis.",
-      "phoneRendererWarnGl4es": "GL4ES palaiko tik OpenGL 2.1 – Minecraft 1.17 ir naujesnėms versijoms paprastai reikia MobileGlues (arba parinkties „Automatiškai“).",
       "phoneRendererWarnMobileglues": "MobileGlues nepalaiko OpenGL 2.1 fiksuotųjų funkcijų, todėl Minecraft 1.16 ir senesnėse versijose ekranas gali likti tuščias. Rinkitės GL4ES (arba parinktį „Automatiškai“)."
     },
     "memory": {
@@ -2859,23 +2858,24 @@
         }
       },
       "helper": {
-        "title": "Pagalbininkas",
-        "offer": "Neaišku, kas nutiko? DI pagalbininkas perskaitys klaidos eilutes ir pasiūlys, ką daryti.",
-        "ask": "Klausti pagalbininko",
+        "title": "Fenek",
+        "offer": "Neaišku, kas nutiko? Fenek perskaitys klaidos eilutes ir pasiūlys, ką daryti.",
+        "ask": "Klausti Fenek",
         "privacy": "Bus siunčiamos tik klaidos eilutės iš žurnalo ir modų sąrašas, be tavo slapyvardžio ir failų kelių.",
-        "reading": "Pagalbininkas skaito klaidą…",
+        "reading": "Fenek skaito klaidą…",
         "wait": "Paprastai užtrunka iki 20 sekundžių.",
-        "answer": "Pagalbininko atsakymas",
-        "ai": "Šį atsakymą pagal klaidos eilutes parašė DI. Jis gali klysti.",
+        "answer": "Fenek",
+        "ai": "Fenek yra DI ir gali klysti.",
         "helped": "Ar padėjo?",
         "yes": "Taip",
         "no": "Ne",
         "thanks": "Ačiū, atsižvelgsime.",
-        "report": "Pagalbininkui nepavyko išsiaiškinti šios strigties priežasties. Siųsk ataskaitą – išnagrinėsime patys.",
-        "limit": "Šiandien jau išnaudojai visus klausimus pagalbininkui. Prisijunk prie paleidiklio paskyros ir galėsi užduoti dar 2.",
-        "limitSigned": "Šiandien jau išnaudojai visus klausimus pagalbininkui. Siųsk ataskaitą – išnagrinėsime patys.",
+        "report": "Fenek nepavyko išsiaiškinti šios strigties priežasties. Siųsk ataskaitą – išnagrinėsime patys.",
+        "limit": "Šiandien jau išnaudojai visus klausimus apie strigtis. Prisijunk prie paleidiklio paskyros ir galėsi užduoti dar 2.",
+        "limitSigned": "Šiandien jau išnaudojai visus klausimus apie strigtis. Siųsk ataskaitą – išnagrinėsime patys.",
         "signIn": "Prisijungti",
-        "busy": "Pagalbininkas šiuo metu perkrautas. Bandyk vėliau arba siųsk ataskaitą."
+        "busy": "Fenek šiuo metu perkrautas. Bandyk vėliau arba siųsk ataskaitą.",
+        "more": "Klausti pokalbyje"
       },
       "search": {
         "title": "Rasti kaltininką",
@@ -7514,6 +7514,66 @@
         "shareServer": "Rodyti draugams serverį, kuriame žaidžiu",
         "shareServerHint": "Draugai galės vienu spustelėjimu prisijungti prie viešojo serverio, kuriame žaidžiate.",
         "joinServer": "Prisijungti prie {server}"
+      },
+      "addOrGroup": "Pridėti draugą arba sukurti grupę",
+      "fenek": {
+        "name": "Fenek",
+        "role": "Paleidiklio DI pagalbininkas",
+        "preview": "Padėsiu su modais, žaidimo strigtimis ir žaidimu su draugais",
+        "tip": "Fenek yra DI pagalbininkas ir gali klysti. Nesiųsk jam slaptažodžių, el. pašto adresų ar telefono numerių.",
+        "tipOk": "Supratau",
+        "greeting": "Labas! Aš Fenek. Klausk apie įdiegtis, modus, žaidimą su draugais ar žaidimo strigtis – atsakymą rasiu mūsų žinyne.",
+        "write": "Paklausk „Fenek“",
+        "send": "Siųsti",
+        "typing": "Fenek rašo…",
+        "you": "Tu, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Žinynas: {title}",
+        "actions": {
+          "open_mods": "Atverti modus",
+          "open_installations": "Atverti įdiegtis",
+          "open_friends": "Atverti draugus",
+          "open_settings": "Atverti nustatymus",
+          "open_accounts": "Atverti paskyras",
+          "ask_team": "Paklausti komandos"
+        },
+        "kinds": {
+          "fallback": "Nepavyko atsakyti. Pabandyk paklausti kitaip.",
+          "safety": "Apie tai verta pasikalbėti su suaugusiuoju, kuriuo pasitiki. Jei tau bloga ar baisu, papasakok tėvams ar kitam pažįstamam suaugusiajam.",
+          "off": "Fenek dabar ilsisi. Užsuk kiek vėliau."
+        },
+        "problems": {
+          "signed_out": "Prisijunk prie savo paleidiklio paskyros, kad galėtum paklausti „Fenek“.",
+          "network": "Nepavyksta susisiekti su serveriu. Patikrink interneto ryšį.",
+          "away": "Fenek dabar nėra. Užsuk kiek vėliau.",
+          "waiting": "Fenek dar atsakinėja į tavo ankstesnį klausimą.",
+          "limit": "Šiandien jau išnaudojai visus klausimus. Grįžk rytoj.",
+          "busy": "Dabar labai daug žaidėjų klausinėja „Fenek“. Pabandyk po minutės.",
+          "slow": "Fenek nespėjo atsakyti. Paklausk dar kartą.",
+          "muted": "Šiuo metu negali rašyti pokalbiuose.",
+          "banned": "Tavo paskyrai uždrausta naudotis pokalbiais.",
+          "email_not_confirmed": "Patvirtink savo el. pašto adresą, kad galėtum paklausti „Fenek“.",
+          "invalid": "Šio klausimo išsiųsti nepavyks. Parašyk trumpiau.",
+          "server": "Kažkas nepavyko. Pabandyk dar kartą."
+        },
+        "secret": "Panašu į kodą ar slaptažodį. „Fenek“ jų nereikia, todėl žinutė neišsiųsta.",
+        "menu": "Pokalbio su „Fenek“ veiksmai",
+        "report": "Pranešti apie paskutinį atsakymą",
+        "reportHint": "Komanda patikrins atsakymą ir tavo klausimą",
+        "reported": "Ačiū! Komanda patikrins šį atsakymą.",
+        "clear": "Išvalyti pokalbį",
+        "clearAsk": "Išvalyti pokalbį su „Fenek“? Jis saugomas tik šiame įrenginyje.",
+        "clearYes": "Išvalyti",
+        "cancel": "Atšaukti",
+        "crashAsk": "Paklausti „Fenek“",
+        "crashQuestion": "Mano žaidimas nustojo veikti: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Panašu, kad kalti šie modai: {mods}.",
+        "crashWhat": "Ką daryti?",
+        "suggest": "Pasiūlyti žinynui",
+        "suggestHint": "Komandai bus nusiųstas tik šis klausimas, be tavo vardo ir likusio pokalbio. Pagal tokius klausimus komanda papildo žinyną atsakymais.",
+        "suggested": "Ačiū! Komanda pažiūrės, kuo papildyti žinyną.",
+        "suggestedMark": "Nusiųsta komandai"
       }
     },
     "voice": {
@@ -9213,20 +9273,19 @@
       "dismiss": "Daugiau nerodyti"
     },
     "rosetta": {
-      "title": "Įdiekite Rosetta 2, kad galėtumėte žaisti",
-      "lead": "Senesnėse Minecraft versijose, skirtose Mac, naudojamos Intel bibliotekos. Vieną kartą įdiekite Apple sukurtą Rosetta 2, kad šios versijos veiktų kompiuteriuose su Apple lustais.",
-      "leadVersion": "Mac skirtoje Minecraft {version} versijoje naudojamos Intel bibliotekos. Vieną kartą įdiekite Apple sukurtą Rosetta 2, kad ši versija veiktų kompiuteriuose su Apple lustais.",
-      "stepOpen": "Mac kompiuteryje atverkite terminalą.",
-      "stepRun": "Įklijuokite ir paleiskite šią komandą, tada patvirtinkite diegimą:",
-      "stepRetry": "Grįžkite čia ir spauskite „Bandyti dar kartą“. Rosetta 2 pakanka įdiegti vieną kartą.",
-      "commandLabel": "Terminalo komanda Rosetta 2 įdiegti",
-      "copy": "Kopijuoti",
-      "copied": "Nukopijuota",
-      "copyFailed": "Nepavyko nukopijuoti komandos – pažymėkite ir nukopijuokite ją patys.",
-      "openTerminal": "Atverti terminalą",
+      "title": "Šiai versijai reikia Rosetta 2",
+      "lead": "Senesnės Minecraft versijos sukurtos Mac kompiuteriams su Intel procesoriais. Apple sukurta Rosetta 2 leis joms veikti šiame Mac. Ją įdiegti reikia tik vieną kartą.",
+      "leadVersion": "Minecraft {version} sukurta Mac kompiuteriams su Intel procesoriais. Apple sukurta Rosetta 2 leis jai veikti šiame Mac. Ją įdiegti reikia tik vieną kartą.",
       "tryAgain": "Bandyti dar kartą",
-      "close": "Užverti",
-      "howToInstall": "Kaip įdiegti Rosetta 2"
+      "howToInstall": "Įdiegti Rosetta 2",
+      "password": "Mac paprašys kompiuterio slaptažodžio. Jei jo nežinai, paprašyk suaugusiojo jį įvesti.",
+      "install": "Įdiegti",
+      "notNow": "Ne dabar",
+      "installing": "Diegiama Rosetta 2… Tada {name} diegimas tęsis automatiškai.",
+      "installingAlone": "Diegiama Rosetta 2…",
+      "cancelled": "Rosetta 2 neįdiegta, nes slaptažodžio langas buvo uždarytas.",
+      "failed": "Nepavyko įdiegti Rosetta 2. Patikrink interneto ryšį ir bandyk dar kartą.",
+      "help": "Rosetta 2 – nemokama Apple programa, leidžianti Intel procesoriams skirtoms Mac programoms veikti Mac kompiuteriuose su Apple lustais. Paspaudęs „Įdiegti“, sutinki su jos Apple licencijos sąlygomis. Rosetta 2 gali įdiegti ir pats: atverk terminalą ir paleisk komandą {command}."
     }
   },
   "errors": {
@@ -10254,8 +10313,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Šis failas nėra „Minecraft“ modas (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Nuvilkite tik vieną aplanką, zip arba .mrpack failą.",
     "Too many files selected.": "Pasirinkta per daug failų.",
-    "Opening Terminal": "Atveriamas terminalas",
-    "Opening Terminal is only available on macOS.": "Terminalą galima atverti tik macOS.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Šiai „Minecraft“ versijai kompiuteriuose su „Apple Silicon“ reikia „Rosetta 2“. Atidarykite programą „Terminal“, įvykdykite komandą softwareupdate --install-rosetta ir bandykite dar kartą.",
     "Nothing is waiting to be taken out.": "Čia nėra ko pašalinti.",
     "Nothing is waiting to be tried again.": "Čia nėra ko bandyti iš naujo.",
@@ -10270,6 +10327,11 @@
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Atsisiuntimų eilėje per daug užduočių. Palaukite, kol dalis jų bus baigtos.",
     "Wait until the builds in Downloads are imported.": "Palaukite, kol bus perkelti modų paketai iš skilties „Atsisiuntimai“.",
     "Choose a name for the installation.": "Įvesk įdiegties pavadinimą.",
-    "Choose an installation to update.": "Pasirink įdiegtį, kurią nori atnaujinti."
+    "Choose an installation to update.": "Pasirink įdiegtį, kurią nori atnaujinti.",
+    "Installing Rosetta 2": "Rosetta 2 diegimas",
+    "Rosetta 2 could not be installed.": "Nepavyko įdiegti Rosetta 2.",
+    "The Rosetta 2 install stopped.": "„Rosetta 2“ diegimas nutrūko.",
+    "The Rosetta 2 install was cancelled.": "„Rosetta 2“ diegimas atšauktas.",
+    "The game for this installation is running. Close it, then try again.": "Šios įdiegties žaidimas paleistas. Uždaryk jį ir bandyk dar kartą."
   }
 }

@@ -178,19 +178,7 @@ fn add(state: &AppState, id: InstanceId, file: &OpenedFile) -> LauncherResult<St
             ));
         }
     };
-    let dir = game.join(folder);
-    std::fs::create_dir_all(&dir)
-        .map_err(|e| LauncherError::from_io(&e, "Creating the folder for the file"))?;
-    let target = crate::opened::free_name(&dir, &file.name).ok_or_else(|| {
-        LauncherError::invalid_input("This folder has too many files with that name.")
-    })?;
-    let part = target.with_extension("part");
-    std::fs::copy(&file.path, &part)
-        .and_then(|_| std::fs::rename(&part, &target))
-        .map_err(|e| {
-            let _ = std::fs::remove_file(&part);
-            LauncherError::from_io(&e, "Adding the file to the installation")
-        })?;
+    let target = crate::opened::put_in_game(&game, folder, &file.path, &file.name)?;
     state.console().info(match file.sniffed.kind {
         Kind::Mod => "Opened file: a mod was put in an installation",
         Kind::ShaderPack => "Opened file: a shader pack was put in an installation",

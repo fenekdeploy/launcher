@@ -288,6 +288,48 @@ impl Opened {
     }
 }
 
+/// Copies `source` into the game's `folder` (`mods`, a packs folder) under a free name
+/// from [`free_name`], and gives that name back. The game may have left a link or a
+/// junction for the folder or a file in it: the folder must be a real one, and
+/// the copy is written into it as it was opened, never through a link.
+pub fn put_in_game(
+    game: &Path,
+    folder: &str,
+    source: &Path,
+    name: &str,
+) -> crate::error::LauncherResult<PathBuf> {
+    use crate::error::LauncherError;
+    // The same words as a failed write: a planted link is not the player's doing.
+    let refused = || {
+        LauncherError::from_io(
+            &std::io::Error::other("not a plain folder"),
+            "Adding the file to the installation",
+        )
+    };
+    if !crate::sandbox::plain_way(game, &Path::new(folder).join("x")) {
+        return Err(refused());
+    }
+    let dir = game.join(folder);
+    std::fs::create_dir_all(&dir)
+        .map_err(|e| LauncherError::from_io(&e, "Creating the folder for the file"))?;
+    if !std::fs::symlink_metadata(&dir).is_ok_and(|m| m.is_dir()) {
+        return Err(refused());
+    }
+    let target = free_name(&dir, name).ok_or_else(|| {
+        LauncherError::invalid_input("This folder has too many files with that name.")
+    })?;
+    let leaf = target
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or_else(refused)?
+        .to_owned();
+    let mut from = std::fs::File::open(source)
+        .map_err(|e| LauncherError::from_io(&e, "Adding the file to the installation"))?;
+    crate::storage::plain::replace_from(&dir, &leaf, &mut from, false)
+        .map_err(|e| LauncherError::from_io(&e, "Adding the file to the installation"))?;
+    Ok(target)
+}
+
 /// A name for a file put in a folder of the game, never over another one: `name`, or
 /// `stem (2).ext` and so on.
 pub fn free_name(dir: &Path, name: &str) -> Option<PathBuf> {

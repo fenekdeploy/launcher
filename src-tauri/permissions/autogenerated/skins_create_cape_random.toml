@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-skins-create-cape-random"
+description = "Enables the skins_create_cape_random command without any pre-configured scope."
+commands.allow = ["skins_create_cape_random"]
+
+[[permission]]
+identifier = "deny-skins-create-cape-random"
+description = "Denies the skins_create_cape_random command without any pre-configured scope."
+commands.deny = ["skins_create_cape_random"]

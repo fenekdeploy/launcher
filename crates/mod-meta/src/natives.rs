@@ -1221,6 +1221,24 @@ pub fn natives_bytes(jar: &[u8]) -> Natives {
     natives(Cursor::new(jar))
 }
 
+/// The ARM ELF and nested jar bytes one walk of `jar` charges to its budget.
+#[cfg(test)]
+pub(crate) fn charged(jar: &[u8]) -> (u64, u64) {
+    let mut budget = Budget {
+        libraries: MAX_LIBRARIES,
+        elf_bytes: MAX_ARM_ELF_TOTAL,
+        jars: MAX_NESTED,
+        bytes: MAX_NESTED_TOTAL,
+    };
+    if let Ok(mut zip) = zip::ZipArchive::new(Cursor::new(jar)) {
+        walk(&mut zip, 0, &mut budget, &mut Natives::default());
+    }
+    (
+        MAX_ARM_ELF_TOTAL - budget.elf_bytes,
+        MAX_NESTED_TOTAL - budget.bytes,
+    )
+}
+
 struct Budget {
     libraries: usize,
     elf_bytes: u64,
@@ -1270,11 +1288,12 @@ fn walk<R: Read + Seek>(
             {
                 let rest = entry_size.saturating_sub(buf.len() as u64);
                 let before = buf.len();
-                if (&mut entry).take(rest + 1).read_to_end(&mut buf).is_ok()
-                    && (buf.len() - before) as u64 <= rest
-                {
-                    budget.elf_bytes = budget.elf_bytes.saturating_sub(buf.len() as u64);
-                } else {
+                let read = (&mut entry).take(rest + 1).read_to_end(&mut buf);
+                // What was inflated is charged whether or not the read held up: an entry
+                // that fails its check at the end (a bad CRC) cost as much as one that
+                // passed, and must not be free to repeat.
+                budget.elf_bytes = budget.elf_bytes.saturating_sub(buf.len() as u64);
+                if read.is_err() || (buf.len() - before) as u64 > rest {
                     buf.truncate(HEAD);
                 }
             }
@@ -1286,11 +1305,13 @@ fn walk<R: Read + Seek>(
             }
             budget.jars -= 1;
             let mut bytes = Vec::new();
-            match (&mut entry).take(size + 1).read_to_end(&mut bytes) {
+            let read = (&mut entry).take(size + 1).read_to_end(&mut bytes);
+            // Charged on failure too, like the libraries above.
+            budget.bytes = budget.bytes.saturating_sub(bytes.len() as u64);
+            match read {
                 Ok(n) if n as u64 <= size => {}
                 _ => continue,
             }
-            budget.bytes -= bytes.len() as u64;
             drop(entry);
             if let Ok(mut inner) = zip::ZipArchive::new(Cursor::new(bytes)) {
                 walk(&mut inner, depth + 1, budget, found);

@@ -269,7 +269,7 @@ pub struct Cabinet {
     pub link: Option<String>,
     #[serde(default)]
     pub channels: Vec<ChannelLink>,
-    /// Which platforms can be linked and counted now.
+    /// Which platforms are counted now.
     #[serde(default)]
     pub platforms: Vec<PlatformState>,
     #[serde(default)]
@@ -318,13 +318,12 @@ pub struct ChannelLink {
     pub linked: i64,
 }
 
-/// Whether a platform's channels can be linked (`link`) and its views
-/// counted (`count`) now: the service has its keys.
+/// Whether a platform's views are counted (`count`) now: the service has
+/// its keys.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PlatformState {
     pub id: String,
-    pub link: bool,
     pub count: bool,
 }
 
@@ -457,6 +456,16 @@ pub enum Problem {
     Unreachable,
 }
 
+/// The service answers only launchers from `minimum` on.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Outdated {
+    /// The least version answered, `X.Y.Z`.
+    pub minimum: String,
+    /// Earn shows in the rail: the program is open, or the player tests it.
+    pub shown: bool,
+}
+
 /// What the interface shows: the rules and the player's cabinet, or why not.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -464,6 +473,8 @@ pub struct EarnView {
     pub rules: Option<Rules>,
     pub cabinet: Option<Cabinet>,
     pub problem: Option<Problem>,
+    /// Set when this launcher is too old for the service; rules and cabinet are none.
+    pub outdated: Option<Outdated>,
 }
 
 impl EarnView {
@@ -471,7 +482,34 @@ impl EarnView {
     pub fn shown(&self) -> bool {
         self.rules.as_ref().is_some_and(|r| r.open)
             || self.cabinet.as_ref().is_some_and(|c| c.visible)
+            || self.outdated.as_ref().is_some_and(|o| o.shown)
     }
+}
+
+/// The service's 426 `update`: the least version and the flag named `flag`
+/// (`open` for the rules, `visible` for the cabinet). Junk is none.
+fn update_asked(body: &[u8], flag: &str) -> Option<(String, bool)> {
+    let answer: serde_json::Value = serde_json::from_slice(body).ok()?;
+    if answer["error"] != "update" {
+        return None;
+    }
+    let minimum = answer["minimum"].as_str()?;
+    let mut parts = minimum.split('.');
+    let fine = minimum.len() <= 14
+        && (0..3).all(|_| {
+            parts.next().is_some_and(|p| {
+                (1..=4).contains(&p.len()) && p.bytes().all(|b| b.is_ascii_digit())
+            })
+        })
+        && parts.next().is_none();
+    fine.then(|| (minimum.to_owned(), answer[flag].as_bool() == Some(true)))
+}
+
+/// The rules, or why there are none.
+enum RulesAnswer {
+    Rules(Rules),
+    Outdated(Outdated),
+    Unreachable,
 }
 
 /// What joining came to.
@@ -526,49 +564,6 @@ pub enum VideoDone {
     SignedOut,
     SignInAgain,
     Unreachable,
-}
-
-/// What asking to link a channel came to.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase", tag = "result")]
-pub enum LinkStart {
-    /// The platform's sign-in is open in the browser.
-    Opened,
-    NotReady,
-    Closed,
-    NotJoined,
-    Blocked,
-    SignedOut,
-    SignInAgain,
-    Unreachable,
-}
-
-/// The sign-in addresses of the platforms, exactly.
-const SIGN_INS: [(&str, &str, &str); 3] = [
-    ("youtube", "accounts.google.com", "/o/oauth2/v2/auth"),
-    ("vk", "id.vk.com", "/authorize"),
-    ("twitch", "id.twitch.tv", "/oauth2/authorize"),
-];
-
-/// The platform's sign-in the service gave, when it is that platform's
-/// own address and sends the player back to the service.
-pub fn sign_in_url(platform: &str, raw: &str) -> Option<url::Url> {
-    if raw.len() > 4096 {
-        return None;
-    }
-    let (_, host, path) = SIGN_INS.iter().find(|(p, _, _)| *p == platform)?;
-    let url = url::Url::parse(raw).ok()?;
-    let back = format!("{BASE}/v1/links/{platform}/callback");
-    (url.scheme() == "https"
-        && url.host_str() == Some(host)
-        && url.path() == *path
-        && url.port().is_none()
-        && url.username().is_empty()
-        && url.password().is_none()
-        && url
-            .query_pairs()
-            .any(|(k, v)| k == "redirect_uri" && v == back.as_str()))
-    .then_some(url)
 }
 
 /// One line of text as a person wrote it: no control or direction characters.
@@ -917,22 +912,41 @@ impl Earn {
     }
 
     async fn rules(&self) -> Option<Rules> {
+        match self.rules_answer().await {
+            RulesAnswer::Rules(rules) => Some(rules),
+            _ => None,
+        }
+    }
+
+    async fn rules_answer(&self) -> RulesAnswer {
         match self
             .transport
             .call("GET", "/v1/rules", None, Vec::new())
             .await
         {
-            Ok((200, body)) => parse(&body, Rules::sound),
-            _ => None,
+            Ok((200, body)) => {
+                parse(&body, Rules::sound).map_or(RulesAnswer::Unreachable, RulesAnswer::Rules)
+            }
+            Ok((426, body)) => match update_asked(&body, "open") {
+                Some((minimum, shown)) => RulesAnswer::Outdated(Outdated { minimum, shown }),
+                None => RulesAnswer::Unreachable,
+            },
+            _ => RulesAnswer::Unreachable,
         }
     }
 
-    /// The cabinet, or why there is none.
-    async fn cabinet(&self, token: &str) -> Result<Cabinet, Problem> {
+    /// The cabinet, or why there is none; `Ok(Err(visible))` when the service
+    /// wants a newer launcher, with whether this player sees Earn.
+    async fn cabinet(&self, token: &str) -> Result<Result<Cabinet, bool>, Problem> {
         let headers = vec![("authorization", format!("Bearer {token}"))];
         match self.transport.call("GET", "/v1/me", None, headers).await {
-            Ok((200, body)) => parse(&body, Cabinet::sound).ok_or(Problem::Unreachable),
+            Ok((200, body)) => parse(&body, Cabinet::sound)
+                .map(Ok)
+                .ok_or(Problem::Unreachable),
             Ok((401, _)) => Err(Problem::SignInAgain),
+            Ok((426, body)) => update_asked(&body, "visible")
+                .map(|(_, visible)| Err(visible))
+                .ok_or(Problem::Unreachable),
             _ => Err(Problem::Unreachable),
         }
     }
@@ -957,17 +971,38 @@ impl Earn {
     }
 
     async fn ask(&self, state: &AppState, accounts: &dyn Accounts) -> EarnView {
-        let (rules, token) = tokio::join!(self.rules(), accounts.token(state));
-        let Some(rules) = rules else {
-            return EarnView {
-                rules: None,
-                cabinet: None,
-                problem: Some(Problem::Unreachable),
-            };
+        let (rules, token) = tokio::join!(self.rules_answer(), accounts.token(state));
+        let rules = match rules {
+            RulesAnswer::Rules(rules) => rules,
+            RulesAnswer::Outdated(mut outdated) => {
+                // A tester sees Earn while it is closed: the cabinet says so.
+                if !outdated.shown
+                    && let Token::Token(token) = token
+                    && let Ok(Err(visible)) = self.cabinet(&token).await
+                {
+                    outdated.shown = visible;
+                }
+                return EarnView {
+                    rules: None,
+                    cabinet: None,
+                    problem: None,
+                    outdated: Some(outdated),
+                };
+            }
+            RulesAnswer::Unreachable => {
+                return EarnView {
+                    rules: None,
+                    cabinet: None,
+                    problem: Some(Problem::Unreachable),
+                    outdated: None,
+                };
+            }
         };
         let (cabinet, problem) = match token {
             Token::Token(token) => match self.cabinet(&token).await {
-                Ok(cabinet) => (Some(cabinet), None),
+                Ok(Ok(cabinet)) => (Some(cabinet), None),
+                // The minimum came between the two answers.
+                Ok(Err(_)) => (None, Some(Problem::Unreachable)),
                 Err(problem) => (None, Some(problem)),
             },
             Token::SignedOut => (None, Some(Problem::SignedOut)),
@@ -977,6 +1012,7 @@ impl Earn {
             rules: Some(rules),
             cabinet,
             problem,
+            outdated: None,
         }
     }
 
@@ -1017,6 +1053,10 @@ impl Earn {
                 }
             }
             Ok((401, _)) => Joined::SignInAgain,
+            Ok((426, _)) => {
+                self.forget();
+                Joined::Unreachable
+            }
             Ok((409, body)) if refused(&body) == "terms" => Joined::NewTerms {
                 view: self.view(state, accounts, true).await,
             },
@@ -1043,6 +1083,12 @@ impl Earn {
         let headers = vec![("authorization", format!("Bearer {token}"))];
         match self.transport.call("POST", path, body, headers).await {
             Ok((401, _)) => Err(Early::SignInAgain),
+            Ok((426, _)) => {
+                // The minimum came while the screen was open: the next view asks
+                // again and shows "Update the launcher".
+                self.forget();
+                Err(Early::Unreachable)
+            }
             Ok((status, body)) => {
                 let error = serde_json::from_slice::<serde_json::Value>(&body)
                     .ok()
@@ -1068,6 +1114,7 @@ impl Earn {
             problem: rules.is_none().then_some(Problem::Unreachable),
             rules,
             cabinet: Some(cabinet),
+            outdated: None,
         };
         self.remember(accounts.signed_in(state), &view);
         Some(view)
@@ -1226,43 +1273,6 @@ impl Earn {
             .post(state, accounts, &format!("/v1/videos/{id}/recheck"), None)
             .await;
         self.video_done(state, accounts, answer).await
-    }
-
-    /// The platform's sign-in for linking a channel, to open in the browser.
-    pub async fn link_channel(
-        &self,
-        state: &AppState,
-        accounts: &dyn Accounts,
-        platform: &str,
-    ) -> Result<url::Url, LinkStart> {
-        if !PLATFORMS.contains(&platform) {
-            return Err(LinkStart::NotReady);
-        }
-        let answer = self
-            .post(
-                state,
-                accounts,
-                &format!("/v1/links/{platform}/start"),
-                None,
-            )
-            .await;
-        let (status, error, body) = match answer {
-            Ok(answer) => answer,
-            Err(Early::SignedOut) => return Err(LinkStart::SignedOut),
-            Err(Early::SignInAgain) => return Err(LinkStart::SignInAgain),
-            Err(Early::Unreachable) => return Err(LinkStart::Unreachable),
-        };
-        match (status, error.as_str()) {
-            (200, _) => serde_json::from_slice::<serde_json::Value>(&body)
-                .ok()
-                .and_then(|v| v["url"].as_str().and_then(|u| sign_in_url(platform, u)))
-                .ok_or(LinkStart::Unreachable),
-            (503, _) => Err(LinkStart::NotReady),
-            (403, "not-joined") => Err(LinkStart::NotJoined),
-            (403, "blocked") => Err(LinkStart::Blocked),
-            (403, _) => Err(LinkStart::Closed),
-            _ => Err(LinkStart::Unreachable),
-        }
     }
 
     /// Everything the service keeps about the signed-in account; none

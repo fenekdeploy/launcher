@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-move-data-to-safety"
+description = "Enables the move_data_to_safety command without any pre-configured scope."
+commands.allow = ["move_data_to_safety"]
+
+[[permission]]
+identifier = "deny-move-data-to-safety"
+description = "Denies the move_data_to_safety command without any pre-configured scope."
+commands.deny = ["move_data_to_safety"]

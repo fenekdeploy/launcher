@@ -89,7 +89,7 @@ async fn look<R: Runtime>(app: &AppHandle<R>, feed: &FeedService, seen: &mut See
         return;
     };
     let new = seen.newly_live(&live);
-    if new.is_empty() || in_front(app) {
+    if new.is_empty() || in_front(app) || !crate::lifecycle::can_notify() {
         return;
     }
     use tauri_plugin_notification::NotificationExt as _;

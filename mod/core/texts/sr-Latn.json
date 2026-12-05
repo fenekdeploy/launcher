@@ -12,9 +12,9 @@
   "rejoin.why": "Server sveta se srušio i domaćinov Launcher ga već ponovo pokreće.",
   "shot.copied": "Kopirano",
   "shot.copy": "Kopiraj",
-  "shot.copyHint": "Kopiraj sliku da je nalepiš u Discord ili Telegram",
+  "shot.copyHint": "Kopiraj snimak ekrana da ga nalepiš u Discord ili Telegram",
   "shot.failed": "Nije uspelo",
   "shot.friend": "Prijatelju",
-  "shot.friendHint": "Pošalji sliku prijatelju preko launchera",
+  "shot.friendHint": "Pošalji snimak ekrana prijatelju preko Launchera",
   "shot.silent": "Launcher ne odgovara"
 }

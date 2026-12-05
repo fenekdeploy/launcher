@@ -839,7 +839,18 @@ impl AppState {
                 if status.login_error != data.auth.login_error
                     && let Some(error) = &status.login_error
                 {
-                    console.warn(format!("Sign-in: {}", error.message));
+                    // A network failure names the service and how it failed, in the
+                    // fixed words of `auth::http` (a report then says which step).
+                    let how = ["service", "transport"]
+                        .iter()
+                        .filter_map(|k| error.safe_details.as_ref()?.get(*k))
+                        .map(ToString::to_string)
+                        .collect::<Vec<_>>();
+                    if how.is_empty() {
+                        console.warn(format!("Sign-in: {}", error.message));
+                    } else {
+                        console.warn(format!("Sign-in: {} ({})", error.message, how.join(", ")));
+                    }
                 }
                 data.auth = status;
                 true

@@ -3,6 +3,7 @@
 //! [`crate::mods::import::phone`]. No capability names the plugin, so only the core
 //! reaches it.
 
+use crate::stay::PhoneSide as _;
 use std::path::PathBuf;
 use std::sync::OnceLock;
 
@@ -48,7 +49,7 @@ pub fn launchers() -> Vec<&'static str> {
     let Ok(handle) = kotlin() else {
         return Vec::new();
     };
-    let answer: Answer = match handle.run_mobile_plugin("launchers", serde_json::json!({})) {
+    let answer: Answer = match handle.ask("launchers", serde_json::json!({})) {
         Ok(answer) => answer,
         Err(_) => return Vec::new(),
     };
@@ -92,7 +93,7 @@ pub fn read(launcher: &'static str) -> Result<Read, FileProblem> {
         problem: Option<String>,
     }
     let answer: Answer = kotlin()?
-        .run_mobile_plugin("read", serde_json::json!({ "launcher": launcher }))
+        .ask("read", serde_json::json!({ "launcher": launcher }))
         .map_err(|_| FileProblem::Failed)?;
     if let Some(word) = answer.problem {
         return Err(problem(&word));
@@ -133,7 +134,7 @@ pub fn fill(paths: &[PathBuf]) -> Result<(), FileProblem> {
         .map(|p| p.to_string_lossy().into_owned())
         .collect();
     let answer: Answer = kotlin()?
-        .run_mobile_plugin("fill", serde_json::json!({ "paths": paths }))
+        .ask("fill", serde_json::json!({ "paths": paths }))
         .map_err(|_| FileProblem::Failed)?;
     match answer.problem {
         Some(word) => Err(problem(&word)),
@@ -144,6 +145,6 @@ pub fn fill(paths: &[PathBuf]) -> Result<(), FileProblem> {
 /// The move is over: the Kotlin side drops the copy and what it counted.
 pub fn forget() {
     if let Ok(handle) = kotlin() {
-        let _ = handle.run_mobile_plugin::<serde_json::Value>("forget", serde_json::json!({}));
+        let _ = handle.ask::<serde_json::Value>("forget", serde_json::json!({}));
     }
 }

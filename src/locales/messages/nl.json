@@ -247,7 +247,6 @@
         "open": "Openen",
         "recheck": "Opnieuw controleren",
         "recheckAt": "Opnieuw controleren na {time}",
-        "linkChannel": "Kanaal koppelen",
         "views": "{count, plural, one {# weergave} other {# weergaven}}",
         "earned": "{amount} verdiend",
         "window": "Telperiode",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Mijn kanalen",
-        "none": "Nog geen kanalen. Koppel de kanalen waarop je je video's plaatst. Alleen video's van deze kanalen tellen mee.",
         "noneQuiet": "Nog geen kanalen. Je kanaal verschijnt hier automatisch zodra we je link vinden in de titel of beschrijving van de eerste video die je toevoegt.",
-        "quiet": "Nieuwe kanalen worden automatisch toegevoegd zodra we je link in een video vinden. Je kunt maximaal 10 kanalen hebben.",
-        "link": "{platform} koppelen",
-        "soon": "{platform}: koppelen nog niet beschikbaar",
-        "opened": "Log in bij {platform} in het geopende browservenster. Kom daarna terug en klik op Vernieuwen.",
-        "refresh": "Vernieuwen",
-        "notReady": "Je kunt nog geen kanalen van {platform} koppelen."
+        "quiet": "Nieuwe kanalen worden automatisch toegevoegd zodra we je link in een video vinden. Je kunt maximaal 10 kanalen hebben."
       },
       "next": {
-        "linkChannel": "Volgende stap: koppel het kanaal waarop je je video's plaatst.",
         "addVideo": "Volgende stap: plaats een video met je eigen link in de beschrijving en voeg de video hieronder toe.",
         "fix": "{count, plural, one {# video moet worden aangepast} other {# video's moeten worden aangepast}}. Kijk bij ‘Mijn video's’."
       },
       "kinds": {
         "vkpost": "VK-berichten",
         "twitchclip": "Twitch-clips"
+      },
+      "updateFirst": {
+        "title": "Werk de Launcher bij om te verdienen",
+        "lead": "Verdienen is veranderd sinds deze versie uitkwam. De prijzen en regels hier kunnen dus verouderd zijn. Je saldo en video's zijn veilig.",
+        "versions": "Je hebt {mine}. Voor Verdienen heb je {needed} of nieuwer nodig.",
+        "update": "Bijwerken",
+        "later": "Later"
       }
     },
     "palette": {
@@ -718,7 +717,8 @@
       "errorTitle": "Geen verbinding met de Launcherkern",
       "retry": "Opnieuw",
       "unavailableTitle": "Launchergegevens niet beschikbaar",
-      "noResponse": "De Launcherkern reageerde niet."
+      "noResponse": "De Launcherkern reageerde niet.",
+      "refused": "Dat is niet gelukt door een fout in de Launcher. Start de Launcher opnieuw en probeer het nog eens, of werk hem bij."
     },
     "accountView": {
       "signInAgain": "Opnieuw aanmelden",
@@ -2581,7 +2581,6 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Automatisch kiest MobileGlues voor 1.17+ en GL4ES voor modpacks met 1.16 of ouder. Wijzig dit alleen als het spel of een mod weergavefouten heeft.",
-      "phoneRendererWarnGl4es": "GL4ES biedt alleen OpenGL 2.1. Voor Minecraft 1.17+ is meestal MobileGlues (of Automatisch) nodig.",
       "phoneRendererWarnMobileglues": "MobileGlues ondersteunt de vaste functies van OpenGL 2.1 niet. Bij Minecraft 1.16 en ouder kan het scherm daardoor leeg blijven. Gebruik GL4ES (of Automatisch)."
     },
     "memory": {
@@ -2860,23 +2859,24 @@
         }
       },
       "helper": {
-        "title": "Hulp",
-        "offer": "Weet je niet wat er misging? De AI-hulp leest de foutregels en stelt voor wat je kunt doen.",
-        "ask": "Vraag om hulp",
+        "title": "Fenek",
+        "offer": "Weet je niet wat er misging? Fenek leest de foutregels en stelt voor wat je kunt doen.",
+        "ask": "Vraag Fenek",
         "privacy": "Alleen de foutregels uit het logboek en je lijst met Mods worden verstuurd, zonder je Spelersnaam of bestandspaden.",
-        "reading": "De hulp leest de foutmelding…",
+        "reading": "Fenek leest de foutmelding…",
         "wait": "Meestal binnen 20 seconden.",
-        "answer": "Antwoord van de hulp",
-        "ai": "Dit antwoord is door AI geschreven op basis van de foutregels en kan onjuist zijn.",
+        "answer": "Fenek",
+        "ai": "Fenek is een AI en kan fouten maken.",
         "helped": "Heeft het geholpen?",
         "yes": "Ja",
         "no": "Nee",
         "thanks": "Bedankt, we nemen het mee.",
-        "report": "De hulp kon niet achterhalen wat deze crash veroorzaakte. Stuur een rapport, dan zoeken we het zelf uit.",
-        "limit": "Je hebt al je vragen aan de hulp voor vandaag gebruikt. Meld je aan met een Launcher-account om nog 2 vragen te stellen.",
-        "limitSigned": "Je hebt al je vragen aan de hulp voor vandaag gebruikt. Stuur een rapport, dan zoeken we het zelf uit.",
+        "report": "Fenek kon niet achterhalen wat deze crash veroorzaakte. Stuur een rapport, dan zoeken we het zelf uit.",
+        "limit": "Je hebt al je vragen over crashes voor vandaag gebruikt. Meld je aan met een Launcher-account om nog 2 vragen te stellen.",
+        "limitSigned": "Je hebt al je vragen over crashes voor vandaag gebruikt. Stuur een rapport, dan zoeken we het zelf uit.",
         "signIn": "Aanmelden",
-        "busy": "De hulp is nu overbelast. Probeer het later opnieuw of stuur een rapport."
+        "busy": "Fenek is nu overbelast. Probeer het later opnieuw of stuur een rapport.",
+        "more": "Verder vragen in de chat"
       },
       "search": {
         "title": "Zoek de boosdoener",
@@ -7514,6 +7514,66 @@
         "shareServer": "Vrienden laten zien op welke server ik speel",
         "shareServerHint": "Vrienden kunnen met één klik meespelen op je openbare server.",
         "joinServer": "Meespelen op {server}"
+      },
+      "addOrGroup": "Vriend toevoegen of groep aanmaken",
+      "fenek": {
+        "name": "Fenek",
+        "role": "AI-hulp van de Launcher",
+        "preview": "Ik help je met mods, crashes en samen spelen met vrienden",
+        "tip": "Fenek is een AI-hulp en kan fouten maken. Stuur geen wachtwoorden, e-mailadressen of telefoonnummers.",
+        "tipOk": "Begrepen",
+        "greeting": "Hoi! Ik ben Fenek. Stel me vragen over installaties, mods, samen spelen met vrienden of crashes. Ik zoek het antwoord op in onze hulppagina's.",
+        "write": "Vraag het Fenek",
+        "send": "Versturen",
+        "typing": "Fenek is aan het typen…",
+        "you": "Jij, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Hulp: {title}",
+        "actions": {
+          "open_mods": "Mods openen",
+          "open_installations": "Installaties openen",
+          "open_friends": "Vrienden openen",
+          "open_settings": "Instellingen openen",
+          "open_accounts": "Accounts openen",
+          "ask_team": "Vraag het team"
+        },
+        "kinds": {
+          "fallback": "Daar kon ik geen antwoord op geven. Probeer je vraag anders te stellen.",
+          "safety": "Daar kun je beter over praten met een volwassene die je vertrouwt. Voel je je slecht of ben je bang? Vertel het je ouders of een andere volwassene die je kent.",
+          "off": "Fenek neemt even pauze. Kom later terug."
+        },
+        "problems": {
+          "signed_out": "Log in op je Launcher-account om Fenek iets te vragen.",
+          "network": "Geen verbinding met de server. Controleer je internetverbinding.",
+          "away": "Fenek is er nu even niet. Kom later terug.",
+          "waiting": "Fenek beantwoordt je vorige vraag nog.",
+          "limit": "Je kunt vandaag geen vragen meer stellen. Kom morgen terug.",
+          "busy": "Veel spelers stellen Fenek nu vragen. Probeer het over een minuut opnieuw.",
+          "slow": "Fenek deed er te lang over om te antwoorden. Stel je vraag opnieuw.",
+          "muted": "Je mag nu geen chatberichten sturen.",
+          "banned": "Je account heeft geen toegang tot chats.",
+          "email_not_confirmed": "Bevestig je e-mailadres om Fenek iets te vragen.",
+          "invalid": "Deze vraag kan niet worden verstuurd. Maak je vraag korter.",
+          "server": "Er is iets misgegaan. Probeer het opnieuw."
+        },
+        "secret": "Dit lijkt op een code of wachtwoord. Fenek heeft dat niet nodig, dus je bericht is niet verstuurd.",
+        "menu": "Fenek-chatopties",
+        "report": "Laatste antwoord melden",
+        "reportHint": "Het team bekijkt het antwoord en je vraag",
+        "reported": "Bedankt! Het team zal dit antwoord bekijken.",
+        "clear": "Gesprek wissen",
+        "clearAsk": "Wil je je gesprek met Fenek wissen? Het wordt alleen op dit apparaat bewaard.",
+        "clearYes": "Wissen",
+        "cancel": "Annuleren",
+        "crashAsk": "Vraag het Fenek",
+        "crashQuestion": "Mijn spel is gestopt: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Het lijkt aan deze mods te liggen: {mods}.",
+        "crashWhat": "Wat moet ik doen?",
+        "suggest": "Voorstellen voor hulppagina's",
+        "suggestHint": "Alleen deze vraag gaat naar het team, zonder je naam of de rest van het gesprek. Het team vult de hulppagina's aan met antwoorden op dit soort vragen.",
+        "suggested": "Bedankt! Het team bekijkt wat er aan de hulppagina's kan worden toegevoegd.",
+        "suggestedMark": "Naar het team verstuurd"
       }
     },
     "voice": {
@@ -9213,20 +9273,19 @@
       "dismiss": "Niet meer tonen"
     },
     "rosetta": {
-      "title": "Installeer Rosetta 2 om deze versie te spelen",
-      "lead": "Oudere Minecraft-versies gebruiken op de Mac bibliotheken voor Intel. Installeer eenmalig Rosetta 2 van Apple om ze op een Mac met Apple silicon te kunnen spelen.",
-      "leadVersion": "Minecraft {version} gebruikt op de Mac bibliotheken voor Intel. Installeer eenmalig Rosetta 2 van Apple om deze versie op een Mac met Apple silicon te kunnen spelen.",
-      "stepOpen": "Open Terminal op je Mac.",
-      "stepRun": "Plak deze opdracht en voer hem uit. Bevestig daarna de installatie in de melding van Apple:",
-      "stepRetry": "Kom hier terug en klik op ‘Opnieuw proberen’. Je hoeft Rosetta 2 maar één keer te installeren.",
-      "commandLabel": "Terminal-opdracht om Rosetta 2 te installeren",
-      "copy": "Kopiëren",
-      "copied": "Gekopieerd",
-      "copyFailed": "Kopiëren van de opdracht is mislukt. Selecteer en kopieer de opdracht zelf.",
-      "openTerminal": "Open Terminal",
+      "title": "Deze versie heeft Rosetta 2 nodig",
+      "lead": "Oudere Minecraft-versies zijn gemaakt voor Macs met een Intel-processor. Met Rosetta 2 van Apple kun je ze op deze Mac spelen. Je hoeft het maar één keer te installeren.",
+      "leadVersion": "Minecraft {version} is gemaakt voor Macs met een Intel-processor. Met Rosetta 2 van Apple kun je deze versie op deze Mac spelen. Je hoeft het maar één keer te installeren.",
       "tryAgain": "Opnieuw proberen",
-      "close": "Sluiten",
-      "howToInstall": "Zo installeer je Rosetta 2"
+      "howToInstall": "Rosetta 2 installeren",
+      "password": "Je Mac vraagt om het wachtwoord van je Mac. Weet je het niet? Vraag dan een volwassene om het in te voeren.",
+      "install": "Installeren",
+      "notNow": "Niet nu",
+      "installing": "Rosetta 2 wordt geïnstalleerd… Daarna gaat de installatie van {name} vanzelf verder.",
+      "installingAlone": "Rosetta 2 wordt geïnstalleerd…",
+      "cancelled": "Rosetta 2 is niet geïnstalleerd omdat het wachtwoordvenster is gesloten.",
+      "failed": "Rosetta 2 kon niet worden geïnstalleerd. Controleer je internetverbinding en probeer het opnieuw.",
+      "help": "Rosetta 2 is een gratis programma van Apple waarmee apps voor Macs met een Intel-processor ook op Macs met een Apple-chip werken. Door op Installeren te klikken, ga je akkoord met de licentie van Apple voor Rosetta 2. Je kunt het ook zelf installeren: open Terminal en voer {command} uit."
     }
   },
   "errors": {
@@ -10254,8 +10313,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Dit bestand is geen Minecraft-mod (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Sleep maar één map, zip of .mrpack hierheen.",
     "Too many files selected.": "Te veel bestanden geselecteerd.",
-    "Opening Terminal": "Terminal openen",
-    "Opening Terminal is only available on macOS.": "Je kunt Terminal alleen op macOS openen.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Deze Minecraft-versie heeft Rosetta 2 nodig op een Mac met Apple silicon. Open Terminal en voer dit commando uit: softwareupdate --install-rosetta. Probeer het daarna opnieuw.",
     "Choose a name for the installation.": "Geef de Installatie een naam.",
     "Choose an installation to update.": "Kies een Installatie om bij te werken.",
@@ -10270,6 +10327,11 @@
     "This content cannot be added.": "Dit kan niet worden toegevoegd.",
     "This installation no longer exists.": "Deze installatie bestaat niet meer.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Er staat te veel in de wachtrij bij Downloads. Wacht tot een deel klaar is.",
-    "Wait until the builds in Downloads are imported.": "Wacht tot de modpacks uit Downloads zijn geïmporteerd."
+    "Wait until the builds in Downloads are imported.": "Wacht tot de modpacks uit Downloads zijn geïmporteerd.",
+    "Installing Rosetta 2": "Rosetta 2 installeren",
+    "Rosetta 2 could not be installed.": "Rosetta 2 kon niet worden geïnstalleerd.",
+    "The Rosetta 2 install stopped.": "De installatie van Rosetta 2 is onderbroken.",
+    "The Rosetta 2 install was cancelled.": "De installatie van Rosetta 2 is geannuleerd.",
+    "The game for this installation is running. Close it, then try again.": "Het spel draait nog voor deze installatie. Sluit het af en probeer het opnieuw."
   }
 }

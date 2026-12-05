@@ -9,6 +9,7 @@
 //! speakerphone unless a headset is connected) and attaches hardware acoustic echo
 //! cancellation to the input audio session.
 
+use crate::stay::PhoneSide as _;
 use std::sync::OnceLock;
 
 use tauri::Wry;
@@ -38,7 +39,7 @@ pub fn microphone_allowed() -> bool {
         .get()
         .and_then(|voice| {
             voice
-                .run_mobile_plugin::<Answer>("microphone", serde_json::json!({}))
+                .ask::<Answer>("microphone", serde_json::json!({}))
                 .ok()
         })
         .is_some_and(|answer| answer.allowed)
@@ -48,8 +49,7 @@ pub fn microphone_allowed() -> bool {
 /// when no wired, USB, or Bluetooth headset is connected.
 pub fn start_call_audio() {
     if let Some(voice) = VOICE.get() {
-        let _ =
-            voice.run_mobile_plugin::<serde_json::Value>("startCallAudio", serde_json::json!({}));
+        let _ = voice.ask::<serde_json::Value>("startCallAudio", serde_json::json!({}));
     }
 }
 
@@ -59,7 +59,7 @@ pub fn attach_echo_canceler(session_id: i32) {
         return;
     }
     if let Some(voice) = VOICE.get() {
-        let _ = voice.run_mobile_plugin::<serde_json::Value>(
+        let _ = voice.ask::<serde_json::Value>(
             "attachEchoCanceler",
             serde_json::json!({ "sessionId": session_id }),
         );
@@ -69,7 +69,6 @@ pub fn attach_echo_canceler(session_id: i32) {
 /// Releases the hardware echo canceller and restores Android's normal audio mode.
 pub fn stop_call_audio() {
     if let Some(voice) = VOICE.get() {
-        let _ =
-            voice.run_mobile_plugin::<serde_json::Value>("stopCallAudio", serde_json::json!({}));
+        let _ = voice.ask::<serde_json::Value>("stopCallAudio", serde_json::json!({}));
     }
 }

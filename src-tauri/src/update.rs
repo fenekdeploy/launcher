@@ -678,18 +678,39 @@ fn restore_before(root: &Path, failed: &str) -> std::io::Result<()> {
     Ok(())
 }
 
+/// What [`at_start`] found, for the launcher's log once it has one.
+pub struct StartNote {
+    pub line: String,
+    /// An update that was handed to the installer and is not there: counted with the
+    /// installs that failed, which a silent installer would otherwise hide.
+    pub not_installed: bool,
+}
+
 /// At start, before the settings are read (stage 2): counts the start of
 /// a new version and backs up what it may change; after the starts that did not
 /// go well, installs the version before and starts it, so this does not return.
-/// What went wrong on the way back is returned for the log.
-pub fn at_start<R: Runtime>(app: &AppHandle<R>, root: &Path) -> Option<String> {
+/// What went wrong on the way back, or an update that never got installed, is returned
+/// for the log.
+pub fn at_start<R: Runtime>(app: &AppHandle<R>, root: &Path) -> Option<StartNote> {
     let current = app.package_info().version.to_string();
     let dir = root.join(WHATS_NEW_DIR);
+    let problem = |line: String| StartNote {
+        line,
+        not_installed: false,
+    };
     match rollback::on_start(&dir, &current) {
         rollback::Start::Normal => None,
-        rollback::Start::First => back_up(root, &current)
-            .err()
-            .map(|e| format!("Update: copying the settings before {current} failed: {e}")),
+        rollback::Start::NotInstalled { to } => Some(StartNote {
+            line: format!(
+                "Update: version {to} was handed to the installer and did not install; this is still {current}"
+            ),
+            not_installed: true,
+        }),
+        rollback::Start::First => back_up(root, &current).err().map(|e| {
+            problem(format!(
+                "Update: copying the settings before {current} failed: {e}"
+            ))
+        }),
         rollback::Start::GoBack { to, failed } => {
             eprintln!("Version {failed} did not start; going back to {to}");
             let handle = app.clone();
@@ -702,9 +723,9 @@ pub fn at_start<R: Runtime>(app: &AppHandle<R>, root: &Path) -> Option<String> {
             match back {
                 // Windows does not get here: the installer starts the version.
                 Ok(()) => app.restart(),
-                Err(e) => Some(format!(
+                Err(e) => Some(problem(format!(
                     "Update: this version did not start before; going back failed: {e}"
-                )),
+                ))),
             }
         }
     }
@@ -801,6 +822,14 @@ impl Updates {
     }
 }
 
+/// An install that failed here is counted here: the next start does not count it again
+/// as an update that never got installed ([`at_start`]).
+fn not_installing(state: &AppState) {
+    if let Some(root) = state.data_root() {
+        rollback::not_installing(&root.path().join(WHATS_NEW_DIR));
+    }
+}
+
 /// What the player is told about an updater error; the details go to the log.
 fn failure(state: &AppState, what: &str, error: &tauri_plugin_updater::Error) -> UpdateError {
     state
@@ -819,7 +848,10 @@ fn failure(state: &AppState, what: &str, error: &tauri_plugin_updater::Error) ->
     let step = match what {
         "checking" => "failed_check",
         "downloading" => "failed_download",
-        _ => "failed_install",
+        _ => {
+            not_installing(state);
+            "failed_install"
+        }
     };
     crate::stats::event(state, crate::stats::Area::Update, step);
     if kind == UpdateError::Signature {
@@ -1242,10 +1274,6 @@ impl Updates {
                         serde_json::to_vec(&notes).unwrap_or_default(),
                     );
                 }
-                state.console().info(format!(
-                    "Update: version {} downloaded and checked; it installs when the launcher closes",
-                    update.version
-                ));
                 let size = bytes.len() as u64;
                 // A phone keeps the checked APK in a file for Android's installer, not
                 // 100 MB in memory.
@@ -1286,10 +1314,18 @@ impl Updates {
                     }
                 };
                 crate::stats::event(&state, crate::stats::Area::Update, "downloaded");
+                let version = update.version.clone();
                 *lock(&self.ready) = Some(ReadyUpdate {
                     update,
                     bytes: ram_bytes,
                 });
+                // Said only once the update is kept and ready: a close between the
+                // download's end and this point installs nothing, and the line before
+                // the package was on disk let the update test (and a quick player)
+                // close into that gap.
+                state.console().info(format!(
+                    "Update: version {version} downloaded and checked; it installs when the launcher closes"
+                ));
                 Self::set(&state, |v| {
                     v.phase = Phase::Ready;
                     v.downloaded = size;
@@ -1363,6 +1399,7 @@ impl Updates {
                 state
                     .console()
                     .warn(format!("Update: installing failed: {e}"));
+                not_installing(state);
                 crate::stats::event(state, crate::stats::Area::Update, "failed_install");
             }
         }

@@ -247,7 +247,6 @@
         "open": "Otvoriť",
         "recheck": "Znova overiť",
         "recheckAt": "Znova overiť po {time}",
-        "linkChannel": "Prepojiť kanál",
         "views": "{count, plural, one {# zhliadnutie} few {# zhliadnutia} many {# zhliadnutia} other {# zhliadnutí}}",
         "earned": "zarobené {amount}",
         "window": "Obdobie počítania",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Moje kanály",
-        "none": "Zatiaľ nemáš žiadne kanály. Prepoj kanály, na ktorých zverejňuješ videá. Počítajú sa len videá z týchto kanálov.",
         "noneQuiet": "Zatiaľ nemáš žiadne kanály. Tvoj kanál sa tu objaví automaticky, keď nájdeme tvoj odkaz v názve alebo popise prvého videa, ktoré pridáš.",
-        "quiet": "Nové kanály sa pridajú automaticky, keď vo videu nájdeme tvoj odkaz. Môžeš mať najviac 10 kanálov.",
-        "link": "Prepojiť {platform}",
-        "soon": "{platform}: prepojenie zatiaľ nie je dostupné",
-        "opened": "V práve otvorenom prehliadači sa prihlás na {platform}, potom sa vráť sem a klikni na Obnoviť.",
-        "refresh": "Obnoviť",
-        "notReady": "Prepojenie kanálov {platform} zatiaľ nie je dostupné."
+        "quiet": "Nové kanály sa pridajú automaticky, keď vo videu nájdeme tvoj odkaz. Môžeš mať najviac 10 kanálov."
       },
       "next": {
-        "linkChannel": "Ďalší krok: prepoj kanál, na ktorom zverejňuješ videá.",
         "addVideo": "Ďalší krok: zverejni video so svojím odkazom v popise a pridaj ho nižšie.",
         "fix": "{count, plural, one {# video treba opraviť} few {# videá treba opraviť} many {# videa treba opraviť} other {# videí treba opraviť}}. Pozri „Moje videá“."
       },
       "kinds": {
         "vkpost": "Príspevky na VK",
         "twitchclip": "Klipy na Twitchi"
+      },
+      "updateFirst": {
+        "title": "Ak chcete zarábať, aktualizujte Launcher",
+        "lead": "Sekcia „Zarábať“ sa od vydania tejto verzie zmenila, takže ceny a pravidlá tu už nemusia byť aktuálne. Váš zostatok aj videá sú v bezpečí.",
+        "versions": "Máte verziu {mine}. Na zarábanie potrebujete verziu {needed} alebo novšiu.",
+        "update": "Aktualizovať",
+        "later": "Neskôr"
       }
     },
     "palette": {
@@ -718,7 +717,8 @@
       "errorTitle": "Nepodarilo sa spojiť s jadrom launchera",
       "retry": "Skúsiť znova",
       "unavailableTitle": "Údaje launchera nie sú dostupné",
-      "noResponse": "Jadro launchera neodpovedalo."
+      "noResponse": "Jadro launchera neodpovedalo.",
+      "refused": "Nepodarilo sa to pre chybu v launcheri. Reštartujte launcher a skúste to znova alebo ho aktualizujte."
     },
     "accountView": {
       "signInAgain": "Prihlásiť sa znova",
@@ -2581,7 +2581,6 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Automaticky vyberie MobileGlues pre 1.17+ a GL4ES pre 1.16 a staršie modpacky. Toto nastavenie meňte len vtedy, ak hra alebo mod nesprávne vykresľuje grafiku.",
-      "phoneRendererWarnGl4es": "GL4ES podporuje iba OpenGL 2.1 — Minecraft 1.17+ zvyčajne potrebuje MobileGlues (alebo automatický výber).",
       "phoneRendererWarnMobileglues": "MobileGlues nepodporuje pevné funkcie OpenGL 2.1 — v Minecrafte 1.16 a staršom sa môže zobraziť prázdna obrazovka. Použite GL4ES (alebo Automaticky)."
     },
     "memory": {
@@ -2860,23 +2859,24 @@
         }
       },
       "helper": {
-        "title": "Pomocník",
-        "offer": "Nevieš, čo sa pokazilo? AI pomocník si prečíta chybové riadky a navrhne, čo urobiť.",
-        "ask": "Spýtať sa pomocníka",
+        "title": "Fenek",
+        "offer": "Nie je jasné, čo sa pokazilo? Fenek si prečíta chybové riadky a navrhne, čo urobiť.",
+        "ask": "Spýtať sa Feneka",
         "privacy": "Odošlú sa len chybové riadky zo záznamu a zoznam modov, bez tvojej prezývky a ciest k súborom.",
-        "reading": "Pomocník číta chybu…",
+        "reading": "Fenek číta chybu…",
         "wait": "Zvyčajne do 20 sekúnd.",
-        "answer": "Odpoveď pomocníka",
-        "ai": "Túto odpoveď vytvorila AI podľa chybových riadkov. Môže byť nesprávna.",
+        "answer": "Fenek",
+        "ai": "Fenek je AI a môže sa mýliť.",
         "helped": "Pomohlo to?",
         "yes": "Áno",
         "no": "Nie",
         "thanks": "Vďaka, berieme na vedomie.",
-        "report": "Pomocník si s týmto pádom hry neporadil. Pošli hlásenie a pozrieme sa na to sami.",
-        "limit": "Dnešný limit otázok pre pomocníka je vyčerpaný. Prihlás sa do účtu launchera a môžeš položiť ešte 2 otázky.",
-        "limitSigned": "Dnešný limit otázok pre pomocníka je vyčerpaný. Pošli hlásenie a pozrieme sa na to sami.",
+        "report": "Fenek si s týmto pádom hry neporadil. Pošlite hlásenie a pozrieme sa na to sami.",
+        "limit": "Dnešný limit otázok o pádoch hry je vyčerpaný. Prihláste sa do účtu Launchera a môžete položiť ešte 2 otázky.",
+        "limitSigned": "Dnešný limit otázok o pádoch hry je vyčerpaný. Pošlite hlásenie a pozrieme sa na to sami.",
         "signIn": "Prihlásiť sa",
-        "busy": "Pomocník je teraz preťažený. Skús to neskôr alebo pošli hlásenie."
+        "busy": "Fenek je teraz preťažený. Skúste to neskôr alebo pošlite hlásenie.",
+        "more": "Spýtať sa viac v čete"
       },
       "search": {
         "title": "Nájsť vinníka",
@@ -7514,6 +7514,66 @@
         "shareServer": "Ukázať priateľom server, na ktorom hrám",
         "shareServerHint": "Priatelia sa môžu pripojiť na verejný server jedným kliknutím.",
         "joinServer": "Pripojiť sa na {server}"
+      },
+      "addOrGroup": "Pridať priateľa alebo vytvoriť skupinu",
+      "fenek": {
+        "name": "Fenek",
+        "role": "AI pomocník Launchera",
+        "preview": "Pomôžem s modmi, pádmi hry aj hraním s priateľmi",
+        "tip": "Fenek je AI pomocník a môže sa mýliť. Neposielajte mu heslá, e-mailové adresy ani telefónne čísla.",
+        "tipOk": "Rozumiem",
+        "greeting": "Ahoj! Som Fenek. Pýtajte sa na inštalácie, mody, hranie s priateľmi alebo pády hry a nájdem odpoveď v našom pomocníkovi.",
+        "write": "Spýtajte sa Feneka",
+        "send": "Odoslať",
+        "typing": "Fenek píše…",
+        "you": "Vy, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Pomocník: {title}",
+        "actions": {
+          "open_mods": "Otvoriť Mody",
+          "open_installations": "Otvoriť Inštalácie",
+          "open_friends": "Otvoriť Priateľov",
+          "open_settings": "Otvoriť Nastavenia",
+          "open_accounts": "Otvoriť Účty",
+          "ask_team": "Spýtať sa tímu"
+        },
+        "kinds": {
+          "fallback": "Na toto sa mi nepodarilo odpovedať. Skúste sa spýtať inak.",
+          "safety": "O tomto je lepšie porozprávať sa s dospelým, ktorému dôverujete. Ak sa cítite zle alebo máte strach, povedzte to rodičom alebo inému dospelému, ktorého poznáte.",
+          "off": "Fenek teraz oddychuje. Vráťte sa o chvíľu."
+        },
+        "problems": {
+          "signed_out": "Ak sa chcete spýtať Feneka, prihláste sa do účtu Launchera.",
+          "network": "Nedá sa pripojiť k serveru. Skontrolujte internetové pripojenie.",
+          "away": "Fenek tu teraz nie je. Vráťte sa o chvíľu.",
+          "waiting": "Fenek ešte odpovedá na vašu predchádzajúcu otázku.",
+          "limit": "Na dnes ste už vyčerpali počet otázok. Vráťte sa zajtra.",
+          "busy": "Feneka sa teraz pýta veľa hráčov. Skúste to o minútu.",
+          "slow": "Fenek nestihol odpovedať. Spýtajte sa znova.",
+          "muted": "Teraz nemôžete písať v chatoch.",
+          "banned": "Váš účet má zablokovaný prístup k chatom.",
+          "email_not_confirmed": "Ak sa chcete spýtať Feneka, potvrďte svoju e-mailovú adresu.",
+          "invalid": "Túto otázku sa nedá odoslať. Napíšte ju kratšie.",
+          "server": "Niečo sa pokazilo. Skúste to znova."
+        },
+        "secret": "Vyzerá to ako kód alebo heslo. Fenek ich nepotrebuje, preto sa správa neodoslala.",
+        "menu": "Možnosti chatu s Fenekom",
+        "report": "Nahlásiť poslednú odpoveď",
+        "reportHint": "Tím skontroluje odpoveď aj vašu otázku",
+        "reported": "Ďakujeme! Tím túto odpoveď skontroluje.",
+        "clear": "Vymazať konverzáciu",
+        "clearAsk": "Vymazať konverzáciu s Fenekom? Je uložená iba v tomto zariadení.",
+        "clearYes": "Vymazať",
+        "cancel": "Zrušiť",
+        "crashAsk": "Spýtať sa Feneka",
+        "crashQuestion": "Hra sa mi zastavila: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Zrejme sú problémom tieto mody: {mods}.",
+        "crashWhat": "Čo mám robiť?",
+        "suggest": "Navrhnúť do pomocníka",
+        "suggestHint": "Tímu sa odošle iba táto otázka, bez vášho mena a zvyšku konverzácie. Podľa takýchto otázok tím dopĺňa odpovede do pomocníka.",
+        "suggested": "Ďakujeme! Tím sa pozrie, čo doplniť do pomocníka.",
+        "suggestedMark": "Odoslané tímu"
       }
     },
     "voice": {
@@ -9213,20 +9273,19 @@
       "dismiss": "Viac nezobrazovať"
     },
     "rosetta": {
-      "title": "Na spustenie nainštalujte Rosetta 2",
-      "lead": "Staršie verzie Minecraftu používajú na Macu knižnice pre Intel. Aby fungovali aj na čipoch Apple Silicon, stačí raz nainštalovať Rosetta 2 od Apple.",
-      "leadVersion": "Minecraft {version} používa na Macu knižnice pre Intel. Aby fungoval aj na čipoch Apple Silicon, stačí raz nainštalovať Rosetta 2 od Apple.",
-      "stepOpen": "Otvorte na Macu Terminál.",
-      "stepRun": "Vložte a spustite tento príkaz a potom potvrďte inštaláciu:",
-      "stepRetry": "Vráťte sa sem a kliknite na „Skúsiť znova“. Rosetta 2 stačí nainštalovať iba raz.",
-      "commandLabel": "Príkaz pre Terminál na inštaláciu Rosetta 2",
-      "copy": "Kopírovať",
-      "copied": "Skopírované",
-      "copyFailed": "Príkaz sa nepodarilo skopírovať — označte ho a skopírujte ručne.",
-      "openTerminal": "Otvoriť Terminál",
+      "title": "Táto verzia potrebuje Rosetta 2",
+      "lead": "Staršie verzie Minecraftu boli vytvorené pre Macy s procesormi Intel. Aby fungovali aj na tomto Macu, stačí raz nainštalovať Rosetta 2 od Apple.",
+      "leadVersion": "Minecraft {version} bol vytvorený pre Macy s procesormi Intel. Aby fungoval aj na tomto Macu, stačí raz nainštalovať Rosetta 2 od Apple.",
       "tryAgain": "Skúsiť znova",
-      "close": "Zavrieť",
-      "howToInstall": "Ako nainštalovať Rosetta 2"
+      "howToInstall": "Nainštalovať Rosetta 2",
+      "password": "Mac vás požiada o heslo. Ak ho nepoznáte, požiadajte dospelého, aby ho zadal.",
+      "install": "Nainštalovať",
+      "notNow": "Teraz nie",
+      "installing": "Inštaluje sa Rosetta 2… Potom bude inštalácia {name} automaticky pokračovať.",
+      "installingAlone": "Inštaluje sa Rosetta 2…",
+      "cancelled": "Rosetta 2 sa nenainštalovala, pretože sa zatvorilo okno na zadanie hesla.",
+      "failed": "Rosetta 2 sa nepodarilo nainštalovať. Skontrolujte internetové pripojenie a skúste to znova.",
+      "help": "Rosetta 2 je bezplatný nástroj od Apple, ktorý umožňuje spúšťať aplikácie vytvorené pre Macy s procesormi Intel aj na Macoch s čipmi Apple. Kliknutím na Nainštalovať prijímate licenčné podmienky Apple pre tento nástroj. Rosetta 2 môžete nainštalovať aj sami: otvorte Terminál a spustite príkaz {command}."
     }
   },
   "errors": {
@@ -10254,8 +10313,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Tento súbor nie je mod pre Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Presuňte sem iba jeden priečinok, súbor zip alebo .mrpack.",
     "Too many files selected.": "Je vybraných príliš veľa súborov.",
-    "Opening Terminal": "Otváranie Terminálu",
-    "Opening Terminal is only available on macOS.": "Terminál sa dá otvoriť iba v macOS.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Táto verzia Minecraftu potrebuje na počítačoch s čipom Apple Silicon Rosettu 2. Otvorte Terminál, spustite príkaz: softwareupdate --install-rosetta a skúste to znova.",
     "Choose a name for the installation.": "Zadajte názov inštalácie.",
     "Choose an installation to update.": "Vyberte inštaláciu na aktualizáciu.",
@@ -10270,6 +10327,11 @@
     "This content cannot be added.": "Tento obsah sa nedá pridať.",
     "This installation no longer exists.": "Táto inštalácia už neexistuje.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Na stiahnutie čaká príliš veľa položiek. Počkajte, kým sa časť z nich stiahne.",
-    "Wait until the builds in Downloads are imported.": "Počkajte, kým sa importujú modpacky z priečinka Stiahnuté súbory."
+    "Wait until the builds in Downloads are imported.": "Počkajte, kým sa importujú modpacky z priečinka Stiahnuté súbory.",
+    "Installing Rosetta 2": "Inštalovanie Rosetta 2",
+    "Rosetta 2 could not be installed.": "Rosetta 2 sa nepodarilo nainštalovať.",
+    "The Rosetta 2 install stopped.": "Inštalácia Rosetta 2 sa prerušila.",
+    "The Rosetta 2 install was cancelled.": "Inštalácia Rosetta 2 bola zrušená.",
+    "The game for this installation is running. Close it, then try again.": "Hra z tejto inštalácie je spustená. Zatvorte ju a skúste to znova."
   }
 }

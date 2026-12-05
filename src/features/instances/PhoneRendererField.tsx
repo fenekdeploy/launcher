@@ -8,7 +8,7 @@ import resetStyles from '../../components/ResetButton.module.css';
 import { Segmented } from '../../components/Segmented';
 import type { InstanceSummary, PhoneRendererChoice } from '../../lib/contracts';
 import { strings } from '../../lib/strings';
-import { phoneRendererMismatch, zinkOfferedFor } from './phoneRenderer';
+import { gl4esOfferedFor, phoneRendererMismatch, zinkOfferedFor } from './phoneRenderer';
 
 const t = strings.details;
 
@@ -24,7 +24,8 @@ interface PhoneRendererFieldProps {
 
 /**
  * Safe built-in OpenGL renderer selector for pre-26.2 Android installations
- * (`Auto / MobileGlues / GL4ES`, plus `Zink` where signed Mesa is offered).
+ * (`Auto / MobileGlues`, `GL4ES` for the games it draws, `Zink` where signed Mesa is
+ * offered).
  */
 export function PhoneRendererField({
   label,
@@ -42,7 +43,9 @@ export function PhoneRendererField({
   const options: { value: PhoneRendererChoice; label: string }[] = [
     { value: 'auto', label: t.phoneRendererAuto },
     { value: 'mobileglues', label: t.phoneRendererMobileglues },
-    { value: 'gl4es', label: t.phoneRendererGl4es },
+    ...(gl4esOfferedFor(instance)
+      ? [{ value: 'gl4es' as const, label: t.phoneRendererGl4es }]
+      : []),
     ...(zinkOffered ? [{ value: 'zink' as const, label: t.zinkName }] : []),
   ];
 
@@ -96,11 +99,6 @@ export function PhoneRendererField({
             setAskZink(false);
           }}
         />
-      )}
-      {mismatch === 'gl4esModern' && (
-        <Notice tone="warning" live={false}>
-          {t.phoneRendererWarnGl4es}
-        </Notice>
       )}
       {mismatch === 'mobilegluesLegacy' && (
         <Notice tone="warning" live={false}>

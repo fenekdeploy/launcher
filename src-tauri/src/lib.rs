@@ -31,6 +31,7 @@ pub mod earn;
 pub mod error;
 pub mod external;
 pub mod feed;
+pub mod fenek;
 pub mod file_dialog;
 pub mod frames;
 pub mod friends;
@@ -175,7 +176,7 @@ fn notify_review_replies<R: tauri::Runtime>(
     {
         return;
     }
-    if lifecycle::main_window_in_front(app) {
+    if lifecycle::main_window_in_front(app) || !lifecycle::can_notify() {
         return;
     }
     let Some(newest) = outcome.fresh_replies.first() else {
@@ -858,8 +859,11 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         if let Err(problem) = &tls {
             state.console().warn(problem);
         }
-        if let Some(problem) = going_back {
-            state.console().warn(problem);
+        if let Some(note) = going_back {
+            state.console().warn(note.line);
+            if note.not_installed {
+                stats::event(&state, stats::Area::Update, "failed_install");
+            }
         }
         state.console().info(format!(
             "Launcher {version} started ({} {})",
@@ -2077,7 +2081,6 @@ fn every_command<R: tauri::Runtime>()
         commands::earn_join,
         commands::earn_add_video,
         commands::earn_recheck,
-        commands::earn_link_channel,
         commands::earn_open_video,
         commands::earn_payout,
         commands::earn_cancel_payout,
@@ -2160,6 +2163,11 @@ fn every_command<R: tauri::Runtime>()
         commands::friends_send,
         commands::friends_read,
         commands::friends_report,
+        commands::fenek_status,
+        commands::fenek_ask,
+        commands::fenek_report,
+        commands::fenek_suggest,
+        commands::fenek_open_help,
         commands::voice_devices,
         commands::voice_state,
         commands::voice_calls,
@@ -2435,7 +2443,7 @@ fn every_command<R: tauri::Runtime>()
         commands::server_pack_preview,
         commands::server_pack_export,
         commands::server_pack_cancel,
-        commands::open_macos_terminal,
+        commands::install_rosetta,
         #[cfg(debug_assertions)]
         commands::start_lifecycle_test,
         #[cfg(debug_assertions)]

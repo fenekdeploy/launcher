@@ -247,7 +247,6 @@
         "open": "Hap",
         "recheck": "Kontrollo sërish",
         "recheckAt": "Kontrollo sërish pas {time}",
-        "linkChannel": "Lidh kanalin",
         "views": "{count, plural, one {# shikim} other {# shikime}}",
         "earned": "fituar {amount}",
         "window": "Periudha e numërimit",
@@ -305,23 +304,23 @@
       },
       "channels": {
         "title": "Kanalet e mia",
-        "none": "Nuk ke ende kanale. Lidh kanalet ku publikon videot e tua. Numërohen vetëm videot nga këto kanale.",
         "noneQuiet": "Nuk ke ende kanale. Kanali yt do të shfaqet këtu automatikisht kur të gjejmë lidhjen tënde në titullin ose përshkrimin e videos së parë që shton.",
-        "quiet": "Kanalet e reja shtohen automatikisht kur gjejmë lidhjen tënde në një video. Mund të kesh deri në 10 kanale gjithsej.",
-        "link": "Lidh {platform}",
-        "soon": "{platform}: lidhja ende nuk është e mundur",
-        "opened": "Hyr në {platform} në dritaren e shfletuesit që u hap, pastaj kthehu këtu dhe rifresko.",
-        "refresh": "Rifresko",
-        "notReady": "Ende nuk mund të lidhësh kanale nga {platform}."
+        "quiet": "Kanalet e reja shtohen automatikisht kur gjejmë lidhjen tënde në një video. Mund të kesh deri në 10 kanale gjithsej."
       },
       "next": {
-        "linkChannel": "Hapi tjetër: lidh kanalin ku publikon videot e tua.",
         "addVideo": "Hapi tjetër: publiko një video me lidhjen tënde në përshkrim dhe shtoje më poshtë.",
         "fix": "{count, plural, one {# video ka nevojë} other {# video kanë nevojë}} për korrigjim. Shiko “Videot e mia”."
       },
       "kinds": {
         "vkpost": "Postime në VK",
         "twitchclip": "Klipe në Twitch"
+      },
+      "updateFirst": {
+        "title": "Përditësoni Launcher-in për të fituar",
+        "lead": "Seksioni «Fitoni» ka ndryshuar që nga dalja e këtij versioni, ndaj çmimet dhe rregullat këtu mund të jenë të vjetruara. Gjendja e llogarisë dhe videot tuaja janë të sigurta.",
+        "versions": "Keni versionin {mine}. Seksioni «Fitoni» kërkon {needed} ose më të ri.",
+        "update": "Përditësoni",
+        "later": "Më vonë"
       }
     },
     "palette": {
@@ -718,7 +717,8 @@
       "errorTitle": "Lidhja me bërthamën e Launcher-it dështoi",
       "retry": "Provo sërish",
       "unavailableTitle": "Të dhënat e Launcher-it nuk janë të disponueshme",
-      "noResponse": "Bërthama e Launcher-it nuk u përgjigj."
+      "noResponse": "Bërthama e Launcher-it nuk u përgjigj.",
+      "refused": "Nuk u krye për shkak të një gabimi në vetë Launcher-in. Riniseni dhe provoni sërish, ose përditësojeni."
     },
     "accountView": {
       "signInAgain": "Hyr sërish",
@@ -2581,7 +2581,6 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Auto zgjedh MobileGlues për 1.17+ dhe GL4ES për paketat e modeve me versionin 1.16 ose më të vjetër. Ndryshojeni vetëm nëse loja ose një mod ka gabime në shfaqjen e grafikës.",
-      "phoneRendererWarnGl4es": "GL4ES ofron vetëm OpenGL 2.1 — Minecraft 1.17+ zakonisht kërkon MobileGlues (ose Auto).",
       "phoneRendererWarnMobileglues": "MobileGlues nuk i mbështet funksionet fikse të OpenGL 2.1 — në Minecraft 1.16 dhe versionet më të vjetra ekrani mund të shfaqet bosh; përdor GL4ES (ose Auto)."
     },
     "memory": {
@@ -2860,23 +2859,24 @@
         }
       },
       "helper": {
-        "title": "Ndihmës",
-        "offer": "Nuk e di çfarë shkoi keq? Ndihmësi me IA do të lexojë rreshtat e gabimit dhe do të sugjerojë çfarë të bësh.",
-        "ask": "Pyet ndihmësin",
+        "title": "Fenek",
+        "offer": "Nuk e dini çfarë shkoi keq? Fenek do të lexojë rreshtat e gabimit dhe do t'ju sugjerojë çfarë të bëni.",
+        "ask": "Pyet Fenek",
         "privacy": "Do të dërgohen vetëm rreshtat e gabimit nga regjistri dhe lista e modeve, pa nofkën tënde apo shtigjet e skedarëve.",
-        "reading": "Ndihmësi po lexon gabimin…",
+        "reading": "Fenek po lexon gabimin…",
         "wait": "Zakonisht më pak se 20 sekonda.",
-        "answer": "Përgjigjja e ndihmësit",
-        "ai": "Kjo përgjigje u shkrua nga IA bazuar në rreshtat e gabimit dhe mund të jetë e gabuar.",
+        "answer": "Fenek",
+        "ai": "Fenek është një IA dhe mund të gabojë.",
         "helped": "Të ndihmoi?",
         "yes": "Po",
         "no": "Jo",
         "thanks": "Faleminderit që na njoftove.",
-        "report": "Ndihmësi nuk arriti të kuptojë pse u mbyll loja. Dërgo një raport dhe do ta shqyrtojmë vetë.",
-        "limit": "I ke përdorur të gjitha pyetjet për ndihmësin për sot. Hyr në një llogari të Launcher-it për të bërë edhe 2 pyetje.",
-        "limitSigned": "I ke përdorur të gjitha pyetjet për ndihmësin për sot. Dërgo një raport dhe do ta shqyrtojmë vetë.",
+        "report": "Fenek nuk arriti të kuptojë pse u mbyll loja. Dërgoni një raport dhe do ta shqyrtojmë vetë.",
+        "limit": "I keni përdorur të gjitha pyetjet për mbylljet e lojës për sot. Hyni në një llogari të Launcher-it për të bërë edhe 2 pyetje.",
+        "limitSigned": "I keni përdorur të gjitha pyetjet për mbylljet e lojës për sot. Dërgoni një raport dhe do ta shqyrtojmë vetë.",
         "signIn": "Hyr",
-        "busy": "Ndihmësi është i mbingarkuar tani. Provo sërish më vonë ose dërgo një raport."
+        "busy": "Fenek është i mbingarkuar tani. Provoni sërish më vonë ose dërgoni një raport.",
+        "more": "Pyet më tej në bisedë"
       },
       "search": {
         "title": "Gjej fajtorin",
@@ -7514,6 +7514,66 @@
         "shareServer": "T’u tregoj miqve serverin ku luaj",
         "shareServerHint": "Miqtë mund të hyjnë në serverin tuaj publik me një klikim.",
         "joinServer": "Hyni në {server}"
+      },
+      "addOrGroup": "Shto mik ose krijo grup",
+      "fenek": {
+        "name": "Fenek",
+        "role": "Asistent IA i Launcher-it",
+        "preview": "Ju ndihmoj me modet, mbylljet e papritura dhe lojën me miqtë",
+        "tip": "Fenek është asistent me inteligjencë artificiale dhe mund të gabojë. Mos i dërgoni fjalëkalime, adresa emaili apo numra telefoni.",
+        "tipOk": "E kuptova",
+        "greeting": "Përshëndetje! Jam Fenek. Më pyesni për instalimet, modet, lojën me miqtë apo mbylljet e papritura dhe do t'ju ndihmoj duke u bazuar te faqet tona të ndihmës.",
+        "write": "Pyesni Fenek-un",
+        "send": "Dërgoni",
+        "typing": "Fenek po shkruan…",
+        "you": "Ju, {time}",
+        "fenekAt": "Fenek, {time}",
+        "help": "Ndihmë: {title}",
+        "actions": {
+          "open_mods": "Hapni modet",
+          "open_installations": "Hapni instalimet",
+          "open_friends": "Hapni miqtë",
+          "open_settings": "Hapni cilësimet",
+          "open_accounts": "Hapni llogaritë",
+          "ask_team": "Pyesni ekipin"
+        },
+        "kinds": {
+          "fallback": "Nuk arrita t'i përgjigjem kësaj pyetjeje. Provoni ta bëni ndryshe.",
+          "safety": "Për këtë është më mirë të flisni me një të rritur të cilit i besoni. Nëse ndiheni keq ose keni frikë, tregojuni prindërve ose një të rrituri tjetër që njihni.",
+          "off": "Fenek po pushon tani. Kthehuni pak më vonë."
+        },
+        "problems": {
+          "signed_out": "Hyni në llogarinë tuaj të Launcher-it për të pyetur Fenek-un.",
+          "network": "Nuk mund të lidhemi me serverin. Kontrolloni lidhjen me internetin.",
+          "away": "Fenek nuk është këtu tani. Kthehuni pak më vonë.",
+          "waiting": "Fenek ende po i përgjigjet pyetjes suaj të fundit.",
+          "limit": "Për sot i keni përdorur të gjitha pyetjet. Kthehuni nesër.",
+          "busy": "Shumë lojtarë po pyesin Fenek-un tani. Provoni sërish pas një minute.",
+          "slow": "Fenek nuk arriti të përgjigjej në kohë. Pyesni sërish.",
+          "muted": "Për momentin nuk mund të shkruani në biseda.",
+          "banned": "Llogaria juaj nuk mund t'i përdorë bisedat.",
+          "email_not_confirmed": "Konfirmoni adresën tuaj të emailit për të pyetur Fenek-un.",
+          "invalid": "Kjo pyetje nuk mund të dërgohet. Shkruajeni më shkurt.",
+          "server": "Diçka shkoi keq. Provoni sërish."
+        },
+        "secret": "Kjo duket si kod ose fjalëkalim. Fenek-ut nuk i duhen, ndaj mesazhi nuk u dërgua.",
+        "menu": "Veprimet e bisedës me Fenek-un",
+        "report": "Raportoni përgjigjen e fundit",
+        "reportHint": "Ekipi do të kontrollojë përgjigjen dhe pyetjen tuaj",
+        "reported": "Faleminderit! Ekipi do ta kontrollojë këtë përgjigje.",
+        "clear": "Pastroni bisedën",
+        "clearAsk": "Ta pastroni bisedën me Fenek-un? Ajo ruhet vetëm në këtë pajisje.",
+        "clearYes": "Pastroni",
+        "cancel": "Anuloni",
+        "crashAsk": "Pyesni Fenek-un",
+        "crashQuestion": "Loja u ndal: {cause}.",
+        "crashGame": "Minecraft {version}.",
+        "crashMods": "Duket se problemi vjen nga modet: {mods}.",
+        "crashWhat": "Çfarë të bëj?",
+        "suggest": "Propozoni për ndihmën",
+        "suggestHint": "Ekipit do t'i dërgohet vetëm kjo pyetje, pa emrin tuaj dhe pa pjesën tjetër të bisedës. Ekipi i plotëson faqet e ndihmës me përgjigje për pyetje të tilla.",
+        "suggested": "Faleminderit! Ekipi do të shohë çfarë të shtojë në faqet e ndihmës.",
+        "suggestedMark": "Iu dërgua ekipit"
       }
     },
     "voice": {
@@ -9213,20 +9273,19 @@
       "dismiss": "Mos e shfaq më"
     },
     "rosetta": {
-      "title": "Instaloni Rosetta 2 për të luajtur",
-      "lead": "Versionet e vjetra të Minecraft në Mac përdorin biblioteka për Intel. Instaloni Rosetta 2 nga Apple vetëm një herë që këto versione të mund të hapen në Apple silicon.",
-      "leadVersion": "Minecraft {version} në Mac përdor biblioteka për Intel. Instaloni Rosetta 2 nga Apple vetëm një herë që ky version të mund të hapet në Apple silicon.",
-      "stepOpen": "Hapni Terminal në Mac-un tuaj.",
-      "stepRun": "Ngjitni dhe ekzekutoni këtë komandë, pastaj konfirmoni instalimin:",
-      "stepRetry": "Kthehuni këtu dhe shtypni «Provoni sërish». Rosetta 2 duhet instaluar vetëm një herë.",
-      "commandLabel": "Komanda për instalimin e Rosetta 2 në Terminal",
-      "copy": "Kopjoni",
-      "copied": "U kopjua",
-      "copyFailed": "Komanda nuk u kopjua — përzgjidheni dhe kopjojeni manualisht.",
-      "openTerminal": "Hapni Terminal",
+      "title": "Ky version kërkon Rosetta 2",
+      "lead": "Versionet e vjetra të Minecraft janë krijuar për Mac me procesor Intel. Rosetta 2 nga Apple i lejon të punojnë në këtë Mac dhe duhet instaluar vetëm një herë.",
+      "leadVersion": "Minecraft {version} është krijuar për Mac me procesor Intel. Rosetta 2 nga Apple e lejon të punojë në këtë Mac dhe duhet instaluar vetëm një herë.",
       "tryAgain": "Provoni sërish",
-      "close": "Mbyllni",
-      "howToInstall": "Si të instaloni Rosetta 2"
+      "howToInstall": "Instaloni Rosetta 2",
+      "password": "Mac do t’ju kërkojë fjalëkalimin e vet. Nëse nuk e dini, kërkojini një të rrituri ta shkruajë.",
+      "install": "Instaloni",
+      "notNow": "Jo tani",
+      "installing": "Po instalohet Rosetta 2… Më pas, instalimi i {name} do të vazhdojë vetë.",
+      "installingAlone": "Po instalohet Rosetta 2…",
+      "cancelled": "Rosetta 2 nuk u instalua sepse u mbyll dritarja e fjalëkalimit.",
+      "failed": "Rosetta 2 nuk u instalua dot. Kontrolloni lidhjen me internetin dhe provoni sërish.",
+      "help": "Rosetta 2 është një program falas nga Apple që lejon aplikacionet e krijuara për Mac me procesor Intel të punojnë në Mac me çipa Apple. Duke shtypur «Instaloni», pranoni licencën e Apple për të. Mund ta instaloni edhe vetë: hapni Terminal dhe ekzekutoni {command}."
     }
   },
   "errors": {
@@ -10254,8 +10313,6 @@
     "This file isn’t a Minecraft mod (.jar).": "Ky skedar nuk është mod Minecraft (.jar).",
     "Drag in just one folder, zip or .mrpack.": "Tërhiqni vetëm një dosje, një skedar zip ose një skedar .mrpack.",
     "Too many files selected.": "Janë zgjedhur tepër skedarë.",
-    "Opening Terminal": "Po hapet Terminal",
-    "Opening Terminal is only available on macOS.": "Terminal mund të hapet vetëm në macOS.",
     "This Minecraft version needs Rosetta 2 on Apple silicon. Open Terminal and run: softwareupdate --install-rosetta, then try again.": "Ky version i Minecraft kërkon Rosetta 2 në pajisjet me Apple Silicon. Hapni Terminalin dhe ekzekutoni komandën: softwareupdate --install-rosetta, pastaj provoni përsëri.",
     "Choose a name for the installation.": "Shkruaj një emër për instalimin.",
     "Choose an installation to update.": "Zgjidh një instalim për ta përditësuar.",
@@ -10270,6 +10327,11 @@
     "This content cannot be added.": "Kjo përmbajtje nuk mund të shtohet.",
     "This installation no longer exists.": "Ky instalim nuk ekziston më.",
     "Too much is waiting in Downloads. Wait for some of it to finish.": "Ka shumë shkarkime në pritje. Prisni derisa të përfundojë një pjesë e tyre.",
-    "Wait until the builds in Downloads are imported.": "Prisni derisa të importohen paketat e modeve nga «Shkarkimet»."
+    "Wait until the builds in Downloads are imported.": "Prisni derisa të importohen paketat e modeve nga «Shkarkimet».",
+    "Installing Rosetta 2": "Instalimi i Rosetta 2",
+    "Rosetta 2 could not be installed.": "Rosetta 2 nuk u instalua dot.",
+    "The Rosetta 2 install stopped.": "Instalimi i Rosetta 2 u ndërpre.",
+    "The Rosetta 2 install was cancelled.": "Instalimi i Rosetta 2 u anulua.",
+    "The game for this installation is running. Close it, then try again.": "Loja e këtij instalimi është e hapur. Mbylleni dhe provoni përsëri."
   }
 }

@@ -163,6 +163,9 @@ fn look<R: Runtime>(app: &AppHandle<R>) {
         let _ = write(&root, &wait);
     }
     use tauri_plugin_notification::NotificationExt as _;
+    if !crate::lifecycle::can_notify() {
+        return;
+    }
     for reminder in tell {
         let minutes = starts_at(&reminder)
             .map_or(BEFORE_MINUTES, |starts| (starts - now).num_minutes() + 1)

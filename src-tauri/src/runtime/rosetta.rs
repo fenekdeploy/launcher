@@ -1,4 +1,4 @@
-//! Rosetta 2 detection and guidance on Apple silicon (`macOS arm64`).
+//! Rosetta 2 detection and install on Apple silicon (`macOS arm64`).
 //!
 //! Minecraft versions prior to 1.19 (and Java 8 world servers) ship native
 //! libraries and/or Java runtimes only for `x86_64` on macOS. On Apple silicon
@@ -77,26 +77,63 @@ pub fn ensure_available(os: TargetOs, arch: TargetArch) -> LauncherResult<()> {
     Ok(())
 }
 
-/// Opens Apple's Terminal app on macOS so the player can paste and run
-/// `softwareupdate --install-rosetta`. No user input is ever passed to `open`.
-pub fn open_terminal() -> LauncherResult<()> {
-    #[cfg(target_os = "macos")]
-    {
-        std::process::Command::new("/usr/bin/open")
-            .args(["-a", "Terminal"])
-            .stdin(std::process::Stdio::null())
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .spawn()
-            .map_err(|e| LauncherError::from_io(&e, "Opening Terminal"))?;
-        Ok(())
+/// The fixed AppleScript that installs Rosetta 2 as an administrator: macOS shows its own
+/// password window, and the player's press of Install in the launcher accepts Apple's
+/// licence. Nothing from the player or the network is ever put into it.
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+const INSTALL_SCRIPT: &str = "do shell script \"/usr/sbin/softwareupdate --install-rosetta --agree-to-license\" with administrator privileges";
+
+/// AppleScript's error number when the player closes the password window (`userCanceledErr`).
+const USER_CANCELED: &str = "(-128)";
+
+/// Safe error detail value: the player closed macOS's password window.
+pub const CANCELLED: &str = "rosetta_cancelled";
+
+/// Reads `osascript`'s outcome: success, the password window closed, or another failure.
+fn install_outcome(success: bool, stderr: &str) -> LauncherResult<()> {
+    if success {
+        return Ok(());
     }
-    #[cfg(not(target_os = "macos"))]
+    if stderr.contains(USER_CANCELED) {
+        return Err(LauncherError::new(
+            ErrorCode::OperationCancelled,
+            "The Rosetta 2 install was cancelled.",
+        )
+        .with_detail("reason", CANCELLED.to_owned()));
+    }
+    Err(LauncherError::new(
+        ErrorCode::UnsupportedPlatform,
+        "Rosetta 2 could not be installed.",
+    )
+    .with_detail("reason", REASON.to_owned()))
+}
+
+/// Installs Apple's Rosetta 2 through macOS's own administrator password window and
+/// waits for it. Blocks for as long as the player takes and the download lasts.
+pub fn install() -> LauncherResult<()> {
+    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
     {
-        Err(LauncherError::new(
-            ErrorCode::UnsupportedPlatform,
-            "Opening Terminal is only available on macOS.",
-        ))
+        if installed() {
+            return Ok(());
+        }
+        let output = std::process::Command::new("/usr/bin/osascript")
+            .args(["-e", INSTALL_SCRIPT])
+            .stdin(std::process::Stdio::null())
+            .output()
+            .map_err(|e| LauncherError::from_io(&e, "Installing Rosetta 2"))?;
+        // Only a bounded tail of the error is read, for AppleScript's error number.
+        let tail = &output.stderr[output.stderr.len().saturating_sub(512)..];
+        install_outcome(output.status.success(), &String::from_utf8_lossy(tail))?;
+        if installed() {
+            Ok(())
+        } else {
+            install_outcome(false, "")
+        }
+    }
+    #[cfg(not(all(target_os = "macos", target_arch = "aarch64")))]
+    {
+        let _ = install_outcome;
+        Ok(())
     }
 }
 
@@ -146,6 +183,20 @@ mod tests {
         assert!(!installed_in(&[a.as_path(), b.as_path()]));
         std::fs::write(&b, b"oah").unwrap();
         assert!(installed_in(&[a.as_path(), b.as_path()]));
+    }
+
+    #[test]
+    fn install_outcome_tells_a_closed_password_window_from_a_failure() {
+        assert!(install_outcome(true, "").is_ok());
+        let closed = install_outcome(false, "0:120: execution error: User canceled. (-128)")
+            .expect_err("closed");
+        assert_eq!(closed.code, ErrorCode::OperationCancelled);
+        assert_eq!(
+            closed.safe_details.as_ref().and_then(|d| d.get("reason")),
+            Some(&crate::error::SafeValue::Text(CANCELLED.to_owned()))
+        );
+        let failed = install_outcome(false, "softwareupdate: no network").expect_err("failed");
+        assert_eq!(failed.code, ErrorCode::UnsupportedPlatform);
     }
 
     #[test]

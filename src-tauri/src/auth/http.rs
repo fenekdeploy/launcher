@@ -190,8 +190,12 @@ async fn send(request: reqwest::RequestBuilder) -> LauncherResult<Response> {
 }
 
 fn map_transport_error(error: reqwest::Error) -> LauncherError {
-    // The error's Display can include the request URL; only its category is kept.
-    let kind = if error.is_timeout() {
+    // The error's Display can include the request URL; only its category is kept,
+    // with the service it was for and whether a certificate was refused, as fixed
+    // words: a player's report then says which step of the sign-in did not answer.
+    let kind = if certificate_refused(&error) {
+        "certificate"
+    } else if error.is_timeout() {
         "timeout"
     } else if error.is_connect() {
         "connect"
@@ -205,4 +209,90 @@ fn map_transport_error(error: reqwest::Error) -> LauncherError {
         "Couldn’t reach the sign-in service. Check your internet connection and try again.",
     )
     .with_detail("transport", kind)
+    .with_detail(
+        "service",
+        service_of(error.url().and_then(|u| u.host_str())),
+    )
+}
+
+/// The sign-in service a host belongs to, as a fixed word.
+fn service_of(host: Option<&str>) -> &'static str {
+    let Some(host) = host else {
+        return "unknown";
+    };
+    let host = host.to_ascii_lowercase();
+    let under = |domain: &str| host == domain || host.ends_with(&format!(".{domain}"));
+    if under("microsoftonline.com") || under("live.com") || under("microsoft.com") {
+        "microsoft"
+    } else if under("xboxlive.com") {
+        "xbox"
+    } else if under("minecraftservices.com") {
+        "minecraft"
+    } else if under("googleapis.com") || under("google.com") {
+        "google"
+    } else {
+        "other"
+    }
+}
+
+/// Whether the connection failed on the server's certificate (a wrong clock on the
+/// device, or something on the network that answers in the service's place).
+fn certificate_refused(error: &reqwest::Error) -> bool {
+    let mut source: Option<&(dyn std::error::Error + 'static)> = Some(error);
+    for _ in 0..16 {
+        let Some(e) = source else { break };
+        if e.downcast_ref::<rustls::Error>()
+            .is_some_and(|e| matches!(e, rustls::Error::InvalidCertificate(_)))
+        {
+            return true;
+        }
+        if let Some(io) = e.downcast_ref::<std::io::Error>()
+            && io
+                .get_ref()
+                .and_then(|inner| inner.downcast_ref::<rustls::Error>())
+                .is_some_and(|e| matches!(e, rustls::Error::InvalidCertificate(_)))
+        {
+            return true;
+        }
+        source = e.source();
+    }
+    false
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_host_is_named_by_its_service_only() {
+        assert_eq!(service_of(Some("login.microsoftonline.com")), "microsoft");
+        assert_eq!(service_of(Some("xsts.auth.xboxlive.com")), "xbox");
+        assert_eq!(service_of(Some("API.minecraftservices.com")), "minecraft");
+        assert_eq!(service_of(Some("oauth2.googleapis.com")), "google");
+        assert_eq!(service_of(Some("127.0.0.1")), "other");
+        // A look-alike is not the service.
+        assert_eq!(service_of(Some("xboxlive.com.example.net")), "other");
+        assert_eq!(service_of(Some("notxboxlive.com")), "other");
+        assert_eq!(service_of(None), "unknown");
+    }
+
+    #[tokio::test]
+    async fn a_refused_connection_says_where_and_how_without_the_address() {
+        // A port nothing listens on: the connection is refused at once.
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        drop(listener);
+        let client = reqwest::Client::new();
+        let error = client
+            .get(format!("http://127.0.0.1:{port}/token"))
+            .send()
+            .await
+            .unwrap_err();
+        let error = map_transport_error(error);
+        assert_eq!(error.code, ErrorCode::NetworkError);
+        let details = error.safe_details.unwrap();
+        assert_eq!(details["transport"].to_string(), "connect");
+        assert_eq!(details["service"].to_string(), "other");
+        assert!(!error.message.contains("127.0.0.1"));
+    }
 }

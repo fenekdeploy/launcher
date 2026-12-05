@@ -6,6 +6,7 @@
 import type { IconName } from '../components/Icon';
 import { lookup } from '../features/accounts/players';
 import type { AppSnapshot, RememberedView, SettingsView } from '../lib/contracts';
+import { crashToShow } from './crashLanding';
 
 /** Screens of the main window. */
 export type View =
@@ -113,6 +114,8 @@ export function rememberedView(view: View): RememberedView | null {
  */
 export function startViewOf(snapshot: AppSnapshot): View {
   if (snapshot.activeOperation !== null || snapshot.currentRun !== null) return 'home';
+  // A crash not seen yet opens its installation, where the crash card is.
+  if (crashToShow(snapshot) !== null) return 'home';
   const { account } = snapshot;
   if (lookup(account, account.defaultProfile) === null) return 'account';
   const { startView, lastView } = snapshot.settings;
