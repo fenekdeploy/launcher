@@ -73,15 +73,15 @@ final class Bridges {
         int bridgesMade = 0;
         for (int i = 0; i < LOADS.length; i++) {
             String[] call = LOADS[i];
-            int ref = c.findMethodRef(call[0], call[1], call[2]);
-            if (ref < 0) {
+            java.util.List<Integer> refs = c.findMethodRefs(call[0], call[1], call[2]);
+            if (refs.isEmpty()) {
                 continue;
             }
             boolean onRuntime = call[0].equals("java/lang/Runtime");
             String descriptor = onRuntime ? "(Ljava/lang/Runtime;Ljava/lang/String;)V" : STRING;
             String name = "launcher$" + i;
             int bridge = c.addMethodRef(c.thisClass, name, descriptor, onInterface);
-            if (retargetAll(c, ref, bridge) == 0) {
+            if (retargetEvery(c, refs, bridge) == 0) {
                 continue;
             }
             int original = c.addMethodRef(c.addClass(call[0]), call[1], call[2], false);
@@ -102,14 +102,14 @@ final class Bridges {
         }
         for (int i = 0; starts && i < STARTS.length; i++) {
             String[] call = STARTS[i];
-            int ref = c.findMethodRef(call[0], call[1], call[2]);
-            if (ref < 0) {
+            java.util.List<Integer> refs = c.findMethodRefs(call[0], call[1], call[2]);
+            if (refs.isEmpty()) {
                 continue;
             }
             String descriptor = call.length > 3 ? call[2] : "(L" + call[0] + ";" + call[2].substring(1);
             String name = "launcher$start" + i;
             int bridge = c.addMethodRef(c.thisClass, name, descriptor, onInterface);
-            if (retargetAll(c, ref, bridge) == 0) {
+            if (retargetEvery(c, refs, bridge) == 0) {
                 continue;
             }
             ByteArrayOutputStream code = new ByteArrayOutputStream();
@@ -176,14 +176,14 @@ final class Bridges {
     private static int bridgeHidden(ClassFile c, boolean onInterface) throws IOException {
         int made = 0;
         for (int i = 0; i < HIDDEN.length; i++) {
-            int ref = c.findMethodRef(LOOKUP, HIDDEN[i][0], HIDDEN[i][1]);
-            if (ref < 0) {
+            java.util.List<Integer> refs = c.findMethodRefs(LOOKUP, HIDDEN[i][0], HIDDEN[i][1]);
+            if (refs.isEmpty()) {
                 continue;
             }
             String descriptor = "(L" + LOOKUP + ";" + HIDDEN[i][1].substring(1);
             String name = "launcher$hidden" + i;
             int bridge = c.addMethodRef(c.thisClass, name, descriptor, onInterface);
-            if (retargetAll(c, ref, bridge) == 0) {
+            if (retargetEvery(c, refs, bridge) == 0) {
                 continue;
             }
             int original = c.addMethodRef(c.addClass(LOOKUP), HIDDEN[i][0], HIDDEN[i][1], false);
@@ -258,7 +258,44 @@ final class Bridges {
 
     /** Only {@code invokestatic} calls: JNA's are static, so a mismatch means not ours. */
     private static int retargetStatic(ClassFile c, int from, int to) throws IOException {
-        return retargetAll(c, from, to);
+        return retargetAll(c, from, to) + c.retargetHandles(from, to);
+    }
+
+    /**
+     * Every call site of a guarded method, through each of its references: calls in code and
+     * method handle constants (a method reference such as {@code System::load}).
+     */
+    private static int retargetEvery(ClassFile c, java.util.List<Integer> refs, int to)
+            throws IOException {
+        int changed = 0;
+        for (int ref : refs) {
+            changed += retargetAll(c, ref, to) + c.retargetHandles(ref, to);
+        }
+        return changed;
+    }
+
+    /**
+     * Ways to reach a method by name at run time. Pinned code is read before it is pinned;
+     * a hidden class's bytes are not, so a hidden class may use none of them.
+     */
+    private static final String[][] REFLECTIVE = {
+        {"java/lang/reflect/Method", "invoke"},
+        {LOOKUP, "findStatic"},
+        {LOOKUP, "findVirtual"},
+        {LOOKUP, "findSpecial"},
+        {LOOKUP, "findConstructor"},
+        {LOOKUP, "unreflect"},
+        {LOOKUP, "unreflectSpecial"},
+    };
+
+    /** Whether the class reaches a method by name at run time. */
+    static boolean reflective(ClassFile c) {
+        for (String[] call : REFLECTIVE) {
+            if (!c.methodRefs(call[0], call[1]).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static int retargetAll(ClassFile c, int from, int to) throws IOException {

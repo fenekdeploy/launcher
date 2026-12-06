@@ -868,7 +868,10 @@
         "adult_own_email": "Det er din egen mailadresse. Tilføj en forælders eller en anden voksens mailadresse i stedet.",
         "adult_kept": "Der er allerede tilføjet en voksens mailadresse. Fjern den først for at tilføje en anden.",
         "wrong_password": "Adgangskoden er forkert. Tjek den, og prøv igen.",
-        "held": "Du har for nylig fået kontoen tilbage, så spillernavnet kan ikke ændres i 14 dage."
+        "held": "Du har for nylig fået kontoen tilbage, så spillernavnet kan ikke ændres i 14 dage.",
+        "email_taken": "Mailadressen er allerede knyttet til en anden konto.",
+        "password_needed": "Indtast adgangskoden til din konto for at ændre din mailadresse.",
+        "second_factor": "Totrinsbekræftelse er slået til på din konto. Du skal derfor foretage denne ændring i kontoens sikkerhedsindstillinger på hjemmesiden."
       },
       "skins": {
         "skin": "Skin",
@@ -1951,7 +1954,15 @@
           "server": "Der er et problem med Minecrafts tjenester. Prøv igen senere."
         }
       },
-      "changeSkin": "Skift skin"
+      "changeSkin": "Skift skin",
+      "launcherEmailUnconfirmed": "ikke bekræftet endnu",
+      "launcherFixEmail": "Ret e-mail",
+      "launcherFixEmailTitle": "Ret din e-mailadresse",
+      "launcherFixEmailHelp": "Skrev du din e-mailadresse forkert, da du oprettede kontoen? Skriv den rigtige adresse, så sender vi et bekræftelseslink dertil. I de første 30 dage kan du gøre det én gang uden din adgangskode.",
+      "launcherEmailCurrent": "Nuværende: {email}",
+      "launcherEmailNew": "Ny e-mailadresse",
+      "launcherEmailSave": "Gem",
+      "launcherEmailFixed": "Vi har sendt et link til {email}. Åbn det for at bekræfte din e-mailadresse."
     },
     "phoneSignIn": {
       "title": "Log ind fra din telefon",

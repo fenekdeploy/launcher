@@ -46,12 +46,18 @@ public final class GlowLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         }
     }
 
-    /** The cape just drawn by its layer, again in its glow if it has one. */
+    /** The cape itself, waving: what the agents' cape hook calls before its glow. */
+    public static void cloak(PlayerModel<?> model, AbstractClientPlayer player, PoseStack pose,
+            VertexConsumer buffer, int light, int overlay, float walk, float ticks) {
+        WavyCape.render(player, pose, buffer, light, overlay, walk, ticks);
+    }
+
+    /** The cape just drawn by its layer, again in its glow if it has one, waving as it does. */
     public static void cape(PlayerModel<?> model, AbstractClientPlayer player, PoseStack pose,
             MultiBufferSource buffers) {
         VertexConsumer buffer = buffer(buffers, player.getSkin().capeTexture());
         if (buffer != null) {
-            model.renderCloak(pose, buffer, FenekSkins.FULL_LIGHT, OverlayTexture.NO_OVERLAY);
+            WavyCape.again(player, pose, buffer, FenekSkins.FULL_LIGHT, OverlayTexture.NO_OVERLAY);
         }
     }
 

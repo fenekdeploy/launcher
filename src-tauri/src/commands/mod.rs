@@ -4398,6 +4398,38 @@ pub async fn launcher_account_set_nick<R: Runtime>(
         .err()
 }
 
+/// The launcher account's own address, shown while it is put right.
+#[tauri::command]
+pub async fn launcher_account_email<R: Runtime>(
+    app: AppHandle<R>,
+) -> Result<String, crate::launcher_account::AccountProblem> {
+    let account = Arc::clone(&app.state::<Arc<crate::launcher_account::LauncherAccount>>());
+    account.email(&app.state::<AppState>()).await
+}
+
+/// Puts a new address on the launcher account (one typed wrong at
+/// registration): without the password first, then with it when the service
+/// wants it (`password_needed`). What went wrong comes back as a problem code.
+#[tauri::command]
+pub async fn launcher_account_set_email<R: Runtime>(
+    app: AppHandle<R>,
+    email: String,
+    password: String,
+) -> Option<crate::launcher_account::AccountProblem> {
+    if email.len() > 1024 {
+        return Some(crate::launcher_account::AccountProblem::EmailInvalid);
+    }
+    let account = Arc::clone(&app.state::<Arc<crate::launcher_account::LauncherAccount>>());
+    let problem = account
+        .set_email(&app.state::<AppState>(), &email, &password)
+        .await
+        .err();
+    if problem.is_none() {
+        friends(&app).wake();
+    }
+    problem
+}
+
 /// Reads the account from the server again (after the player confirmed the
 /// email in a browser); friends tries again with the fresh token. Whether the
 /// email is confirmed now, or what went wrong.
@@ -8135,8 +8167,20 @@ pub async fn mods_enqueue_pack_install<R: Runtime>(
         without_copy: payload.without_copy,
         launch_after: payload.launch_after,
     };
-    let install_req = format!("{}:install", request.request_id);
-    let operation = enqueue_with_setup(installer, &root, &install_req, instance.id, &setup)?;
+    // The install queue keeps its own record of requests, apart from the ledger that
+    // made the installation, so the same request ID serves both and a retry stays one.
+    let operation =
+        match enqueue_with_setup(installer, &root, &request.request_id, instance.id, &setup) {
+            Ok(operation) => operation,
+            Err(error) => {
+                if !payload.update {
+                    // A new installation the queue refused would stay behind empty.
+                    let id = instance.id;
+                    let _ = blocking(app.clone(), move |state| state.remove_instance(id)).await;
+                }
+                return Err(error);
+            }
+        };
     Ok(ModsPackQueued {
         instance,
         operation,

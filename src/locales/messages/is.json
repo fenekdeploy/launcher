@@ -868,7 +868,10 @@
         "adult_own_email": "Þetta er þitt eigið netfang. Bættu við netfangi foreldris eða annars fullorðins einstaklings í staðinn.",
         "adult_kept": "Netfangi fullorðins einstaklings hefur þegar verið bætt við. Fjarlægðu það fyrst til að bæta öðru við.",
         "wrong_password": "Lykilorðið er ekki rétt. Athugaðu það og reyndu aftur.",
-        "held": "Þú fékkst þennan aðgang nýlega aftur og því er ekki hægt að breyta notandanafninu í 14 daga."
+        "held": "Þú fékkst þennan aðgang nýlega aftur og því er ekki hægt að breyta notandanafninu í 14 daga.",
+        "email_taken": "Þetta netfang er þegar tengt öðrum aðgangi.",
+        "password_needed": "Sláðu inn lykilorð aðgangsins til að breyta netfanginu.",
+        "second_factor": "Kveikt er á tveggja þrepa auðkenningu fyrir aðganginn þinn. Gerðu þessa breytingu í öryggisstillingum aðgangsins á vefnum."
       },
       "skins": {
         "skin": "Ásýnd",
@@ -1951,7 +1954,15 @@
           "server": "Vandamál er hjá þjónustum Minecraft. Reyndu aftur síðar."
         }
       },
-      "changeSkin": "Breyta ásýnd"
+      "changeSkin": "Breyta ásýnd",
+      "launcherEmailUnconfirmed": "ekki enn staðfest",
+      "launcherFixEmail": "Leiðrétta netfang",
+      "launcherFixEmailTitle": "Leiðrétta netfangið þitt",
+      "launcherFixEmailHelp": "Slóstu netfangið rangt inn þegar þú stofnaðir aðganginn? Sláðu inn rétt netfang og við sendum staðfestingartengilinn þangað. Fyrstu 30 dagana geturðu gert þetta einu sinni án lykilorðs.",
+      "launcherEmailCurrent": "Núverandi: {email}",
+      "launcherEmailNew": "Nýtt netfang",
+      "launcherEmailSave": "Vista",
+      "launcherEmailFixed": "Við höfum sent tengil á {email}. Opnaðu hann til að staðfesta netfangið þitt."
     },
     "phoneSignIn": {
       "title": "Skrá inn úr síma",

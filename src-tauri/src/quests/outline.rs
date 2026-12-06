@@ -615,6 +615,7 @@ mod tests {
     }
 
     /// The format's own example (`shared/quests-outline.md`) reads.
+    #[cfg(dev_tree)] // its shared/ file stays in the development repository
     #[test]
     fn the_formats_example_reads() {
         let doc = include_str!("../../../shared/quests-outline.md");

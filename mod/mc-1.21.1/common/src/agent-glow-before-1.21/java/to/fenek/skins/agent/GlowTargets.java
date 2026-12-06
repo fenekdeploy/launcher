@@ -34,7 +34,7 @@ public final class GlowTargets {
             CapeLayer layer, PoseStack at, MultiBufferSource buffers, int lit, AbstractClientPlayer player,
             float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw,
             float headPitch) {
-        model.renderCloak(pose, buffer, light, overlay);
+        GlowLayer.cloak(model, player, pose, buffer, light, overlay, limbSwingAmount, ageInTicks);
         GlowLayer.cape(model, player, pose, buffers);
     }
 

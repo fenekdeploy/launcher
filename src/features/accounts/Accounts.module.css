@@ -158,6 +158,20 @@
   overflow-wrap: anywhere;
 }
 
+.emailWord {
+  white-space: nowrap;
+}
+
+/* A phone: the address on its line, the state under it. */
+:root[data-android] .emailState {
+  flex-basis: 100%;
+}
+
+:root[data-android] .emailWord {
+  flex-basis: 100%;
+  padding-inline-start: calc(16px + 0.375rem);
+}
+
 .kind,
 .meta {
   color: var(--color-text-muted);
@@ -471,6 +485,25 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   font-weight: 500;
+}
+
+/* An email not confirmed yet: the letter's icon and the address itself, then the state in
+   the warning tone, so a mistyped address shows on the card. */
+.emailState {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.375rem;
+  min-inline-size: 0;
+  color: var(--color-warning-text);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.emailAddress {
+  color: var(--color-text);
+  font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
 .accountMark {

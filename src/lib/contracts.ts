@@ -1311,7 +1311,10 @@ export type LauncherAccountProblem =
   | 'adult_own_email'
   | 'adult_kept'
   | 'wrong_password'
+  | 'email_taken'
+  | 'password_needed'
   | 'held'
+  | 'second_factor'
   | 'server';
 
 export const LAUNCHER_ACCOUNT_PROBLEMS: readonly LauncherAccountProblem[] = [
@@ -1329,7 +1332,10 @@ export const LAUNCHER_ACCOUNT_PROBLEMS: readonly LauncherAccountProblem[] = [
   'adult_own_email',
   'adult_kept',
   'wrong_password',
+  'email_taken',
+  'password_needed',
   'held',
+  'second_factor',
   'server',
 ];
 

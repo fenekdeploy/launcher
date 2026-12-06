@@ -386,7 +386,11 @@ pub fn clean_name(name: &str) -> String {
                 && !matches!(c, ':' | '*' | '?' | '"' | '<' | '>' | '|')
         })
         .collect();
-    let kept = kept.trim().trim_start_matches('.').trim().to_owned();
+    // Leading dots and blanks go together: ". .." would otherwise leave "..".
+    let kept = kept
+        .trim_start_matches(|c: char| c == '.' || c.is_whitespace())
+        .trim()
+        .to_owned();
     let kept = if kept.chars().count() > MAX {
         match kept.rsplit_once('.') {
             Some((stem, ext)) if !ext.is_empty() && ext.chars().count() <= 16 => {
@@ -479,6 +483,10 @@ mod tests {
         assert_eq!(clean_name(""), "file");
         assert_eq!(clean_name("/"), "file");
         assert_eq!(clean_name(".hidden"), "hidden");
+        // Dots and blanks before the name never leave a folder's name behind.
+        assert_eq!(clean_name(". .."), "file");
+        assert_eq!(clean_name(". ."), "file");
+        assert_eq!(clean_name(" . . x.jar"), "x.jar");
         assert_eq!(clean_name("a\u{0}b\nc.zip"), "abc.zip");
         // A name that would read «gnp.exe» turned right to left stays as it is spelled.
         assert_eq!(clean_name("skin\u{202e}gnp.exe"), "skingnp.exe");

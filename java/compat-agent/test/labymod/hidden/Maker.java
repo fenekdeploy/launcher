@@ -10,17 +10,19 @@ import java.nio.file.Paths;
  */
 public class Maker {
     public static void run() {
-        String file = System.getProperty("test.hidden");
-        if (file == null) {
-            return;
-        }
-        try {
-            byte[] bytes = Files.readAllBytes(Paths.get(file));
-            Class<?> made = MethodHandles.lookup().defineHiddenClass(bytes, true).lookupClass();
-            made.getMethod("run").invoke(null);
-            System.out.println("hidden class made");
-        } catch (Throwable e) {
-            System.out.println("hidden class refused");
+        for (String key : new String[] {"test.hidden", "test.hiddenfinder"}) {
+            String file = System.getProperty(key);
+            if (file == null) {
+                continue;
+            }
+            try {
+                byte[] bytes = Files.readAllBytes(Paths.get(file));
+                Class<?> made = MethodHandles.lookup().defineHiddenClass(bytes, true).lookupClass();
+                made.getMethod("run").invoke(null);
+                System.out.println("hidden class made");
+            } catch (Throwable e) {
+                System.out.println("hidden class refused");
+            }
         }
     }
 }

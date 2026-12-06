@@ -868,7 +868,10 @@
         "adult_own_email": "Ez a saját e-mail-címed. Add meg inkább egy szülőd vagy más felnőtt e-mail-címét.",
         "adult_kept": "Már megadtad egy felnőtt e-mail-címét. Előbb távolítsd el, ha másikat szeretnél megadni.",
         "wrong_password": "Hibás a jelszó. Ellenőrizd, és próbáld újra.",
-        "held": "Nemrég kaptad vissza ezt a fiókot, ezért 14 napig nem módosíthatod a játékosnevedet."
+        "held": "Nemrég kaptad vissza ezt a fiókot, ezért 14 napig nem módosíthatod a játékosnevedet.",
+        "email_taken": "Ez az e-mail-cím már egy másik fiókhoz tartozik.",
+        "password_needed": "Az e-mail-cím módosításához adja meg a fiók jelszavát.",
+        "second_factor": "A fiókodban be van kapcsolva a kétlépcsős azonosítás, ezért ezt a módosítást a weboldalon, a fiókod biztonsági beállításaiban végezheted el."
       },
       "skins": {
         "skin": "Kinézet",
@@ -1951,7 +1954,15 @@
           "server": "Gond van a Minecraft szolgáltatásaival. Próbáld újra később."
         }
       },
-      "changeSkin": "Kinézet cseréje"
+      "changeSkin": "Kinézet cseréje",
+      "launcherEmailUnconfirmed": "még nincs megerősítve",
+      "launcherFixEmail": "Cím javítása",
+      "launcherFixEmailTitle": "E-mail-cím javítása",
+      "launcherFixEmailHelp": "Elírtad az e-mail-címedet regisztrációkor? Add meg a helyes címet, és oda küldjük a megerősítő hivatkozást. Az első 30 napban ezt egyszer jelszó nélkül is megteheted.",
+      "launcherEmailCurrent": "Jelenlegi: {email}",
+      "launcherEmailNew": "Új e-mail-cím",
+      "launcherEmailSave": "Mentés",
+      "launcherEmailFixed": "Elküldtük a hivatkozást erre a címre: {email}. Nyisd meg az e-mail-címed megerősítéséhez."
     },
     "phoneSignIn": {
       "title": "Belépés telefonról",

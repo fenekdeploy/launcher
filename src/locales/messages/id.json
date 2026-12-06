@@ -866,7 +866,10 @@
         "adult_kept": "Email orang dewasa sudah ditambahkan. Hapus dulu untuk menambahkan yang lain.",
         "wrong_password": "Kata sandi salah. Periksa dan coba lagi.",
         "held": "Akun ini baru saja dipulihkan, jadi Nama Pemain tidak bisa diganti selama 14 hari.",
-        "adult_own_email": "Itu emailmu sendiri. Gunakan email orang tua atau orang dewasa lain."
+        "adult_own_email": "Itu emailmu sendiri. Gunakan email orang tua atau orang dewasa lain.",
+        "email_taken": "Email itu sudah dipakai Akun lain.",
+        "password_needed": "Masukkan kata sandi Akunmu untuk mengganti email.",
+        "second_factor": "Verifikasi dua langkah aktif di Akunmu. Lakukan perubahan ini lewat pengaturan keamanan Akun di situs web."
       },
       "skins": {
         "cape": "Jubah",
@@ -1951,7 +1954,15 @@
       },
       "addLauncherHint": "Teman, obrolan, Dunia, dan Skin. Gratis, cukup pakai email.",
       "changeSkin": "Ubah Skin",
-      "launcherSkin": "Skin dan Jubah"
+      "launcherSkin": "Skin dan Jubah",
+      "launcherEmailUnconfirmed": "belum terkonfirmasi",
+      "launcherFixEmail": "Perbaiki email",
+      "launcherFixEmailTitle": "Perbaiki email kamu",
+      "launcherFixEmailHelp": "Salah ketik alamat email saat mendaftar? Masukkan alamat yang benar, lalu kami akan mengirim tautan konfirmasi ke sana. Dalam 30 hari pertama, kamu bisa melakukannya sekali tanpa kata sandi.",
+      "launcherEmailCurrent": "Saat ini: {email}",
+      "launcherEmailNew": "Email baru",
+      "launcherEmailSave": "Simpan",
+      "launcherEmailFixed": "Tautan sudah dikirim ke {email}. Buka tautannya untuk mengonfirmasi email kamu."
     },
     "phoneSignIn": {
       "title": "Masuk lewat ponsel",

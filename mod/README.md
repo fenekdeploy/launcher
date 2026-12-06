@@ -40,6 +40,14 @@ none for them: a profile without textures whose UUID is not a Mojang one (versio
   `GlowTargets` are in each folder's `src/agent-glow` (`glow_targets` in
   `agents/<release>`); 1.7.10's names the renderers' protected methods from nested
   classes of their kind, which `GuardAgent` reads too.
+- The waving cape: `CapeWave` in `core/` gives the turn of each of the cape's 16
+  rows from the moment and the player's movement; `WavyCape` (`mc-26.3/screen`, the newest
+  test build's copy in `mc-snapshot/screen`, and one in each `common` of 1.21.2 to 1.21.11)
+  draws the game's cape box as those strips in place of the game's one board, from
+  `CapeLayerMixin`, the agents' cape hooks (`AgentHooks.cape`, `GlowTargets.cape`) and
+  `GlowLayer.cape`, so the glow waves with it. 1.21.2 to 1.21.8 draw the strips into the
+  cape's buffer at once; 1.20.2 to 1.21.1 (`mc-1.21.1/common`) draw it as a chain of 16
+  one-row model parts. Releases before 1.20.2 draw the cape as the game does.
 - `mc-<versions>/common/`: the game hook for the game versions in the folder's name,
   which share the same game code (a Mixin into `PlayerInfo.getSkin()`), written once in
   Mojang names. `mc-1.21.11` takes its code from `mc-26.3/common`.

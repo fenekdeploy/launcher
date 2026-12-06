@@ -8,7 +8,8 @@ name: Build
 # the ones players get, byte for byte; the Mac's and the phone's are signed afterwards by
 # the launcher's developers, and VERIFY.md shows how to compare a signed file with its
 # unsigned build. The steps are the build/ scripts, the same the developers' own builds
-# run.
+# run. The skins mod is built here too and compared with the jars players download
+# (skins-mod-check).
 
 on:
   push:
@@ -303,6 +304,154 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.release.outputs.tag }}
         run: gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber dist-packages/*
+
+  # The skins mod: the launcher gives players its jars from the update server, by a list
+  # signed with the launcher's update key. Here the mod is built again from this tag's
+  # mod/ code, one job per folder, and skins-mod-check compares the jars with the ones
+  # the list names (mod/skins-mod-list.json, the list of this mod/VERSION).
+  skins-mod-parts:
+    name: Skins mod's folders
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      parts: ${{ steps.parts.outputs.parts }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          ref: refs/tags/${{ needs.release.outputs.tag }}
+      - name: One job per folder
+        id: parts
+        working-directory: mod
+        run: echo "parts=$(ls -d mc-* agents | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+
+  skins-mod:
+    name: Skins mod ${{ matrix.part }}
+    needs: [release, skins-mod-parts]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.skins-mod-parts.outputs.parts) }}
+    defaults:
+      run:
+        working-directory: mod
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          ref: refs/tags/${{ needs.release.outputs.tag }}
+      # Java 8 builds the jars for 1.7.10 to 1.12.2, 17 those for 1.16 to 1.20.1 and 21
+      # those for 1.21.x; Gradle runs on 25.
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            17
+            21
+            25
+      # Gradle itself, the release gradle-wrapper.properties names, checked against its
+      # distributionSha256Sum (the wrapper's own jar is not run); every plugin and
+      # library is checked against gradle/verification-metadata.xml.
+      - name: Build
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          set -euo pipefail
+          props=gradle/wrapper/gradle-wrapper.properties
+          url=$(sed -n 's/^distributionUrl=//p' "$props" | sed 's/\\:/:/g')
+          sum=$(sed -n 's/^distributionSha256Sum=//p' "$props")
+          [[ "$url" =~ ^https://services\.gradle\.org/distributions/(gradle-[0-9]+(\.[0-9]+)*)-bin\.zip$ ]] ||
+            { echo "::error::not a Gradle release"; exit 1; }
+          name=${BASH_REMATCH[1]}
+          [[ "$sum" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Gradle's SHA-256 is not pinned"; exit 1; }
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/gradle.zip" "$url"
+          echo "$sum  $RUNNER_TEMP/gradle.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/$name/bin/gradle" --no-daemon --dependency-verification strict "-Ponly=$PART" build
+      - name: The jars
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/jars"
+          find . \( -path '*/build/libs/fenekskins-*.jar' -o -path '*/build/labymod/fenekskins-labymod-*.jar' \) \
+            ! -name '*-sources.jar' ! -name '*-dev.jar' ! -name '*-named.jar' \
+            -exec cp {} "$RUNNER_TEMP/jars/" \;
+          echo "jars built: $(find "$RUNNER_TEMP/jars" -name '*.jar' | wc -l)"
+          tar --sort=name -C "$RUNNER_TEMP/jars" -czf "$RUNNER_TEMP/skins-mod-built-$PART.tar.gz" .
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/jars/*.jar
+      - name: Into the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+          PART: ${{ matrix.part }}
+        run: gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber "$RUNNER_TEMP/skins-mod-built-$PART.tar.gz"
+
+  skins-mod-check:
+    name: Skins mod players get is the one built here
+    needs: [release, skins-mod]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          ref: refs/tags/${{ needs.release.outputs.tag }}
+      - name: The check's own tests
+        run: python3 -I -m unittest discover -s .github -p 'test_*.py'
+      # The list is the launcher's: signed with the update key, whose public half is in
+      # build/release.env, as the launcher checks it.
+      - name: The list's signature
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends minisign
+          work="$RUNNER_TEMP/list"
+          mkdir -p "$work"
+          sed -n 's/^LAUNCHER_UPDATE_PUBKEY=//p' build/release.env | base64 -d > "$work/key.pub"
+          python3 -I - mod/skins-mod-list.json "$work" <<'EOF'
+          import base64, json, pathlib, sys
+          envelope = json.loads(pathlib.Path(sys.argv[1]).read_text())
+          work = pathlib.Path(sys.argv[2])
+          (work / "list.json").write_text(envelope["list"])
+          (work / "list.json.minisig").write_bytes(base64.b64decode(envelope["signature"]))
+          EOF
+          minisign -V -p "$work/key.pub" -m "$work/list.json" -x "$work/list.json.minisig"
+      - name: The jars built here
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/built" "$RUNNER_TEMP/parts"
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p 'skins-mod-built-*.tar.gz' -D "$RUNNER_TEMP/parts"
+          for part in "$RUNNER_TEMP"/parts/*.tar.gz; do tar -xzf "$part" -C "$RUNNER_TEMP/built"; done
+      - name: Compare
+        run: |
+          set -o pipefail
+          status=0
+          python3 -I .github/skins-mod-check.py "$RUNNER_TEMP/built" "$RUNNER_TEMP/list/list.json" \
+            src-tauri/src/skins_mod.rs "$RUNNER_TEMP/served" | tee skins-mod-check.txt || status=$?
+          { echo '### Skins mod'; echo; echo '```'; cat skins-mod-check.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+      - name: Into the release
+        if: success() || failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: '[ ! -f skins-mod-check.txt ] || gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber skins-mod-check.txt'
 
   publish:
     name: Publish the release

@@ -10,6 +10,7 @@ import {
   sharePageOf,
   shownShareCode,
   siteLinkOf,
+  versionLinkOf,
 } from './siteLinks';
 import { ipc } from './ipc';
 import { loadAddedSiteLanguages, resetSiteLanguagesForTests, sitePageUrl } from './sitePage';
@@ -179,6 +180,17 @@ describe('share codes', () => {
     ]) {
       expect(readShareCode(junk)).toBeNull();
     }
+  });
+
+  it('opens only a game version the core passed', () => {
+    expect(versionLinkOf({ kind: 'version', slug: '26.4-rc-1' })).toBe('26.4-rc-1');
+    expect(versionLinkOf({ kind: 'version', slug: 'b1.7.3' })).toBe('b1.7.3');
+    for (const slug of ['', '.x', '-x', '1.21 9', '1/2', 'a'.repeat(65), 7]) {
+      expect(versionLinkOf({ kind: 'version', slug })).toBeNull();
+    }
+    expect(versionLinkOf({ kind: 'mod', slug: '1.21.9' })).toBeNull();
+    expect(versionLinkOf(null)).toBeNull();
+    expect(isSiteLink({ kind: 'version', slug: '1.21.9' })).toBe(false);
   });
 
   it('opens only a share link the core passed', () => {

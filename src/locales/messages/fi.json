@@ -868,7 +868,10 @@
         "adult_own_email": "Tämä on oma sähköpostiosoitteesi. Lisää sen sijaan vanhemman tai muun aikuisen sähköpostiosoite.",
         "adult_kept": "Aikuisen sähköpostiosoite on jo lisätty. Poista se ensin, jos haluat lisätä toisen.",
         "wrong_password": "Salasana on väärä. Tarkista se ja yritä uudelleen.",
-        "held": "Sait tilin hiljattain takaisin, joten sen nimimerkkiä ei voi vaihtaa 14 päivään."
+        "held": "Sait tilin hiljattain takaisin, joten sen nimimerkkiä ei voi vaihtaa 14 päivään.",
+        "email_taken": "Tämä sähköpostiosoite on jo käytössä toisella tilillä.",
+        "password_needed": "Vaihda sähköpostiosoite antamalla tilisi salasana.",
+        "second_factor": "Tililläsi on käytössä kaksivaiheinen vahvistus. Tee tämä muutos verkkosivustolla tilisi suojausasetuksissa."
       },
       "skins": {
         "skin": "Skini",
@@ -1951,7 +1954,15 @@
           "server": "Minecraftin palveluissa on ongelma. Yritä myöhemmin uudelleen."
         }
       },
-      "changeSkin": "Vaihda skini"
+      "changeSkin": "Vaihda skini",
+      "launcherEmailUnconfirmed": "ei vielä vahvistettu",
+      "launcherFixEmail": "Korjaa sähköposti",
+      "launcherFixEmailTitle": "Korjaa sähköpostiosoite",
+      "launcherFixEmailHelp": "Tuliko osoitteeseen kirjoitusvirhe, kun loit tilin? Anna oikea osoite, niin lähetämme vahvistuslinkin siihen. Ensimmäisten 30 päivän aikana voit tehdä tämän kerran ilman salasanaa.",
+      "launcherEmailCurrent": "Nykyinen: {email}",
+      "launcherEmailNew": "Uusi sähköpostiosoite",
+      "launcherEmailSave": "Tallenna",
+      "launcherEmailFixed": "Lähetimme linkin osoitteeseen {email}. Vahvista sähköpostiosoitteesi avaamalla linkki."
     },
     "phoneSignIn": {
       "title": "Kirjaudu puhelimella",

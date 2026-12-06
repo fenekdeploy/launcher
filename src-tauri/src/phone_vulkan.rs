@@ -770,6 +770,7 @@ mod tests {
         assert!(verified_in(Some(&empty)).is_empty());
     }
 
+    #[cfg(dev_tree)] // its shared/ file stays in the development repository
     #[test]
     fn the_repositorys_list_is_the_built_in_one() {
         let data: serde_json::Value =

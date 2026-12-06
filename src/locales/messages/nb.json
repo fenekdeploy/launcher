@@ -866,7 +866,10 @@
         "adult_own_email": "Dette er din egen e-postadresse. Legg til e-postadressen til en forelder eller en annen voksen i stedet.",
         "adult_kept": "En voksens e-postadresse er allerede lagt til. Fjern den først for å legge til en annen.",
         "wrong_password": "Passordet er feil. Sjekk det og prøv igjen.",
-        "held": "Du fikk nylig tilbake denne kontoen, så du kan ikke endre kallenavnet på 14 dager."
+        "held": "Du fikk nylig tilbake denne kontoen, så du kan ikke endre kallenavnet på 14 dager.",
+        "email_taken": "Denne e-postadressen er allerede knyttet til en annen konto.",
+        "password_needed": "Skriv inn passordet til kontoen for å endre e-postadressen.",
+        "second_factor": "Totrinnsbekreftelse er slått på for kontoen din. Gjør denne endringen i kontoens sikkerhetsinnstillinger på nettsiden."
       },
       "skins": {
         "cape": "Kappe",
@@ -1951,7 +1954,15 @@
       },
       "addLauncherHint": "Venner, chatter, verdener og skins. Det er gratis, og du trenger bare en e-postadresse.",
       "changeSkin": "Bytt skin",
-      "launcherSkin": "Skin og kappe"
+      "launcherSkin": "Skin og kappe",
+      "launcherEmailUnconfirmed": "ikke bekreftet ennå",
+      "launcherFixEmail": "Rett e-post",
+      "launcherFixEmailTitle": "Rett e-postadressen",
+      "launcherFixEmailHelp": "Skrev du feil i adressen da du registrerte deg? Skriv inn riktig adresse, så sender vi bekreftelseslenken dit. De første 30 dagene kan du gjøre dette én gang uten passord.",
+      "launcherEmailCurrent": "Nåværende: {email}",
+      "launcherEmailNew": "Ny e-postadresse",
+      "launcherEmailSave": "Lagre",
+      "launcherEmailFixed": "Vi har sendt en lenke til {email}. Åpne den for å bekrefte e-postadressen din."
     },
     "phoneSignIn": {
       "title": "Logg inn fra mobilen",

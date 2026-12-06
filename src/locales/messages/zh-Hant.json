@@ -868,7 +868,10 @@
         "adult_own_email": "這是您自己的電子郵件地址，請改填家長或其他成年人的電子郵件地址。",
         "adult_kept": "已新增成年人的電子郵件地址，請先移除，再新增其他地址。",
         "wrong_password": "密碼不正確，請檢查後再試一次。",
-        "held": "帳號最近才找回，因此 14 天內無法變更玩家名稱。"
+        "held": "帳號最近才找回，因此 14 天內無法變更玩家名稱。",
+        "email_taken": "這個電子郵件地址已由其他帳號使用。",
+        "password_needed": "請輸入帳號密碼以變更電子郵件地址。",
+        "second_factor": "帳號已啟用兩步驟驗證，請前往網站的帳號安全性設定進行這項變更。"
       },
       "skins": {
         "skin": "外觀",
@@ -1951,7 +1954,15 @@
           "server": "Minecraft 服務發生問題，請稍後再試。"
         }
       },
-      "changeSkin": "變更外觀"
+      "changeSkin": "變更外觀",
+      "launcherEmailUnconfirmed": "尚未驗證",
+      "launcherFixEmail": "更正電子郵件",
+      "launcherFixEmailTitle": "更正電子郵件地址",
+      "launcherFixEmailHelp": "註冊時填錯電子郵件地址了嗎？請輸入正確地址，我們會將驗證連結寄到那裡。註冊後的前 30 天內，可以免輸入密碼更正一次。",
+      "launcherEmailCurrent": "目前地址：{email}",
+      "launcherEmailNew": "新電子郵件地址",
+      "launcherEmailSave": "儲存",
+      "launcherEmailFixed": "已將連結寄到 {email}。請開啟連結，完成電子郵件驗證。"
     },
     "phoneSignIn": {
       "title": "使用手機登入",

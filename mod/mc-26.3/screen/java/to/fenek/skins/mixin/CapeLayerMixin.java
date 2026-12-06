@@ -2,6 +2,7 @@ package to.fenek.skins.mixin;
 
 import to.fenek.skins.game.Across;
 import to.fenek.skins.game.GlowLayer;
+import to.fenek.skins.game.WavyCape;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -14,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
- * The cape drawn as always, then again in its glow if it has one. 26.1 and 26.2
+ * The cape drawn waving ({@link WavyCape}), then again in its glow if it has one. 26.1 and 26.2
  * submit it with a crumbling overlay after it, 26.3 without: each release has one of the
  * two calls, so each hook is optional.
  */
@@ -27,7 +28,9 @@ abstract class CapeLayerMixin {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private void fenekskins$glow(SubmitNodeCollector collector, Model model, Object state, PoseStack pose,
             RenderType type, int light, int overlay, int outline) {
-        collector.submitModel(model, state, pose, type, light, overlay, outline);
+        if (!WavyCape.submit(collector, model, (AvatarRenderState) state, pose, type, light, overlay, outline)) {
+            collector.submitModel(model, state, pose, type, light, overlay, outline);
+        }
         GlowLayer.cape(collector, model, (AvatarRenderState) state, pose);
     }
 
@@ -37,7 +40,9 @@ abstract class CapeLayerMixin {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private void fenekskins$glowWithCrumbling(SubmitNodeCollector collector, Model model, Object state, PoseStack pose,
             RenderType type, int light, int overlay, int outline, ModelFeatureRenderer.CrumblingOverlay crumbling) {
-        Across.submitModel(collector, model, state, pose, type, light, overlay, outline, crumbling);
+        if (!WavyCape.submit(collector, model, (AvatarRenderState) state, pose, type, light, overlay, outline)) {
+            Across.submitModel(collector, model, state, pose, type, light, overlay, outline, crumbling);
+        }
         GlowLayer.cape(collector, model, (AvatarRenderState) state, pose);
     }
 }

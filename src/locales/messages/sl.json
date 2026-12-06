@@ -868,7 +868,10 @@
         "adult_own_email": "To je vaš lastni e-poštni naslov. Dodajte naslov starša ali druge odrasle osebe.",
         "adult_kept": "E-poštni naslov odrasle osebe je že dodan. Če želite dodati drugega, najprej odstranite tega.",
         "wrong_password": "Geslo ni pravilno. Preverite ga in poskusite znova.",
-        "held": "Račun je bil pred kratkim povrnjen, zato vzdevka 14 dni ni mogoče spremeniti."
+        "held": "Račun je bil pred kratkim povrnjen, zato vzdevka 14 dni ni mogoče spremeniti.",
+        "email_taken": "Ta e-poštni naslov je že povezan z drugim računom.",
+        "password_needed": "Za spremembo e-poštnega naslova vnesite geslo računa.",
+        "second_factor": "Za račun je vklopljeno preverjanje v dveh korakih. To spremembo lahko opraviš v varnostnih nastavitvah računa na spletni strani."
       },
       "skins": {
         "skin": "Izgled",
@@ -1951,7 +1954,15 @@
           "server": "Storitve Minecraft imajo težave. Poskusi pozneje."
         }
       },
-      "changeSkin": "Spremeni izgled"
+      "changeSkin": "Spremeni izgled",
+      "launcherEmailUnconfirmed": "še ni potrjen",
+      "launcherFixEmail": "Popravi e-naslov",
+      "launcherFixEmailTitle": "Popravi e-naslov",
+      "launcherFixEmailHelp": "Ste se pri registraciji zatipkali v e-naslovu? Vnesite pravi naslov in nanj vam bomo poslali potrditveno povezavo. V prvih 30 dneh lahko to enkrat storite brez gesla.",
+      "launcherEmailCurrent": "Trenutni: {email}",
+      "launcherEmailNew": "Nov e-naslov",
+      "launcherEmailSave": "Shrani",
+      "launcherEmailFixed": "Na {email} smo poslali povezavo. Odprite jo, da potrdite e-naslov."
     },
     "phoneSignIn": {
       "title": "Prijava prek telefona",

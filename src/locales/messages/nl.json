@@ -868,7 +868,10 @@
         "adult_kept": "Er is al een e-mailadres van een volwassene toegevoegd. Verwijder dat eerst om een ander toe te voegen.",
         "wrong_password": "Dat wachtwoord klopt niet. Controleer het en probeer het opnieuw.",
         "held": "Je hebt dit account pas teruggekregen. Daarom kun je de spelersnaam 14 dagen lang niet wijzigen.",
-        "adult_own_email": "Dat is je eigen e-mailadres. Voeg het e-mailadres van een ouder of een andere volwassene toe."
+        "adult_own_email": "Dat is je eigen e-mailadres. Voeg het e-mailadres van een ouder of een andere volwassene toe.",
+        "email_taken": "Dat e-mailadres is al gekoppeld aan een ander account.",
+        "password_needed": "Voer het wachtwoord van je account in om je e-mailadres te wijzigen.",
+        "second_factor": "Tweestapsverificatie staat aan voor je account. Voer deze wijziging door in de beveiligingsinstellingen van je account op de website."
       },
       "skins": {
         "skin": "Skin",
@@ -1951,7 +1954,15 @@
           "server": "Er is een probleem met de Minecraft-diensten. Probeer het later opnieuw."
         }
       },
-      "changeSkin": "Skin wijzigen"
+      "changeSkin": "Skin wijzigen",
+      "launcherEmailUnconfirmed": "nog niet bevestigd",
+      "launcherFixEmail": "E-mail corrigeren",
+      "launcherFixEmailTitle": "E-mailadres corrigeren",
+      "launcherFixEmailHelp": "Een typefout gemaakt in je e-mailadres bij het registreren? Vul het juiste adres in, dan sturen we daar een bevestigingslink naartoe. In de eerste 30 dagen kun je dit één keer zonder je wachtwoord doen.",
+      "launcherEmailCurrent": "Huidig: {email}",
+      "launcherEmailNew": "Nieuw e-mailadres",
+      "launcherEmailSave": "Opslaan",
+      "launcherEmailFixed": "We hebben een link naar {email} gestuurd. Open die om je e-mailadres te bevestigen."
     },
     "phoneSignIn": {
       "title": "Inloggen via je telefoon",

@@ -1098,6 +1098,16 @@ export const ipc = {
     invoke<LauncherAccountProblem | null>('launcher_account_set_nick', { nick }),
   launcherAccountResendConfirmation: (): Promise<LauncherAccountProblem | null> =>
     invoke<LauncherAccountProblem | null>('launcher_account_resend_confirmation'),
+  /** The account's own address, shown while it is put right. Rejects with a
+   * LauncherAccountProblem string. */
+  launcherAccountEmail: (): Promise<string> => invoke<string>('launcher_account_email'),
+  /** A new address for the account: `password` empty first; `password_needed`
+   * asks for it. The service sends the letter to confirm it there. */
+  launcherAccountSetEmail: (
+    email: string,
+    password: string,
+  ): Promise<LauncherAccountProblem | null> =>
+    invoke<LauncherAccountProblem | null>('launcher_account_set_email', { email, password }),
   /** Asks the server again; whether the email is confirmed now. Rejects with a
    * LauncherAccountProblem string. */
   launcherAccountRecheck: (): Promise<boolean> => invoke<boolean>('launcher_account_recheck'),

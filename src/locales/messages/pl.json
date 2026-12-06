@@ -830,7 +830,10 @@
         "adult_own_email": "To twój własny adres e-mail. Podaj adres rodzica lub innej osoby dorosłej.",
         "adult_kept": "Adres e-mail osoby dorosłej jest już dodany. Aby dodać inny, najpierw usuń obecny.",
         "wrong_password": "Hasło jest nieprawidłowe. Sprawdź je i spróbuj ponownie.",
-        "held": "Konto zostało niedawno odzyskane, więc przez 14 dni nie można zmienić jego nicku."
+        "held": "Konto zostało niedawno odzyskane, więc przez 14 dni nie można zmienić jego nicku.",
+        "email_taken": "Ten adres e-mail jest już przypisany do innego konta.",
+        "password_needed": "Aby zmienić adres e-mail, wpisz hasło do konta.",
+        "second_factor": "Na koncie jest włączona weryfikacja dwuetapowa. Tej zmiany możesz dokonać w ustawieniach bezpieczeństwa konta na stronie internetowej."
       },
       "skins": {
         "newSkin": {
@@ -1913,7 +1916,15 @@
         "nobodyTitle": "Nikt nie jest teraz online",
         "nobodyText": "Znajomi pojawią się tutaj, gdy otworzą Launcher."
       },
-      "changeSkin": "Zmień skórkę"
+      "changeSkin": "Zmień skórkę",
+      "launcherEmailUnconfirmed": "jeszcze niepotwierdzony",
+      "launcherFixEmail": "Popraw e-mail",
+      "launcherFixEmailTitle": "Popraw adres e-mail",
+      "launcherFixEmailHelp": "Literówka w adresie przy rejestracji? Wpisz poprawny adres, a wyślemy na niego link do potwierdzenia. Przez pierwsze 30 dni możesz to zrobić raz bez podawania hasła.",
+      "launcherEmailCurrent": "Obecny adres: {email}",
+      "launcherEmailNew": "Nowy adres e-mail",
+      "launcherEmailSave": "Zapisz",
+      "launcherEmailFixed": "Wysłaliśmy link na {email}. Otwórz go, aby potwierdzić adres e-mail."
     },
     "createForm": {
       "title": "Nowa instalacja",

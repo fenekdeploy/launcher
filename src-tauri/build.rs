@@ -244,6 +244,8 @@ fn main() {
         "launcher_account_sign_out",
         "launcher_account_set_nick",
         "launcher_account_resend_confirmation",
+        "launcher_account_email",
+        "launcher_account_set_email",
         "launcher_account_recheck",
         "account_safety",
         "account_safety_adult_email",

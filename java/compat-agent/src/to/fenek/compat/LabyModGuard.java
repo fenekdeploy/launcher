@@ -596,14 +596,18 @@ public final class LabyModGuard implements ClassFileTransformer {
 
     /**
      * Called through each bridge before a hidden class is made: its bytes must make none of
-     * the calls the bridges take, since no transform sees a hidden class. Returns the copy
+     * the calls the bridges take, by a call or a method reference, and reach no method by
+     * name (reflection, {@code Lookup.find*}), since no transform sees a hidden class. Returns the copy
      * that was checked, which the bridge makes the class from.
      */
     public static byte[] checkHidden(byte[] bytes) {
         byte[] copy = bytes == null || bytes.length > MAX_HIDDEN ? null : bytes.clone();
         boolean ok;
         try {
-            ok = active != null && copy != null && Bridges.apply(copy.clone(), true) == null;
+            ok = active != null
+                    && copy != null
+                    && Bridges.apply(copy.clone(), true) == null
+                    && !Bridges.reflective(new ClassFile(copy));
         } catch (IOException | RuntimeException e) {
             ok = false;
         }

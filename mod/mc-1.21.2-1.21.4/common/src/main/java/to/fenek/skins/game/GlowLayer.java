@@ -35,12 +35,16 @@ public final class GlowLayer extends RenderLayer<PlayerRenderState, PlayerModel>
         draw(model, pose, buffers, FenekSkins.glow(state.skin.texture()));
     }
 
-    /** The cape just drawn by its layer, again in its glow if it has one. */
+    /** The cape just drawn by its layer, again in its glow if it has one, waving as it does. */
     public static void cape(Model model, PlayerRenderState state, PoseStack pose, MultiBufferSource buffers) {
         if (state.skin == null || state.skin.capeTexture() == null) {
             return;
         }
-        draw(model, pose, buffers, FenekSkins.glow(state.skin.capeTexture()));
+        ResourceLocation glow = FenekSkins.glow(state.skin.capeTexture());
+        if (glow == null || !WavyCape.render(model, state, pose, buffers.getBuffer(RenderType.entityTranslucent(glow)),
+                FenekSkins.FULL_LIGHT, OverlayTexture.NO_OVERLAY)) {
+            draw(model, pose, buffers, glow);
+        }
     }
 
     private static void draw(Model model, PoseStack pose, MultiBufferSource buffers, ResourceLocation glow) {

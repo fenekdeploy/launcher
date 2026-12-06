@@ -867,7 +867,10 @@
         "adult_own_email": "Das ist deine eigene E-Mail-Adresse. Füge stattdessen die eines Elternteils oder eines anderen Erwachsenen hinzu.",
         "adult_kept": "Die E-Mail-Adresse eines Erwachsenen ist schon hinterlegt. Entferne sie zuerst, um eine andere hinzuzufügen.",
         "wrong_password": "Das Passwort stimmt nicht. Prüfe es und versuche es erneut.",
-        "held": "Du hast dieses Konto vor Kurzem zurückbekommen. Deshalb kannst du den Spielernamen 14 Tage lang nicht ändern."
+        "held": "Du hast dieses Konto vor Kurzem zurückbekommen. Deshalb kannst du den Spielernamen 14 Tage lang nicht ändern.",
+        "email_taken": "Diese E-Mail-Adresse wird schon für ein anderes Konto verwendet.",
+        "password_needed": "Gib dein Kontopasswort ein, um deine E-Mail-Adresse zu ändern.",
+        "second_factor": "Für dein Konto ist die zweistufige Überprüfung aktiviert. Nimm diese Änderung in den Sicherheitseinstellungen deines Kontos auf der Website vor."
       },
       "skins": {
         "skin": "Skin",
@@ -1951,7 +1954,15 @@
         "menuChange": "Spielernamen ändern"
       },
       "launcherChangeNick": "Spielername ändern",
-      "changeSkin": "Skin ändern"
+      "changeSkin": "Skin ändern",
+      "launcherEmailUnconfirmed": "noch nicht bestätigt",
+      "launcherFixEmail": "E-Mail korrigieren",
+      "launcherFixEmailTitle": "E-Mail-Adresse korrigieren",
+      "launcherFixEmailHelp": "Hast du dich bei der Registrierung vertippt? Gib die richtige E-Mail-Adresse ein. Wir senden dir den Bestätigungslink dorthin. In den ersten 30 Tagen kannst du das einmal ohne Passwort machen.",
+      "launcherEmailCurrent": "Aktuell: {email}",
+      "launcherEmailNew": "Neue E-Mail-Adresse",
+      "launcherEmailSave": "Speichern",
+      "launcherEmailFixed": "Wir haben einen Link an {email} gesendet. Öffne ihn, um deine E-Mail-Adresse zu bestätigen."
     },
     "phoneSignIn": {
       "title": "Mit dem Handy anmelden",

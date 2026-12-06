@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import to.fenek.skins.game.RestartScreen;
 import to.fenek.skins.game.SafeLine;
 import to.fenek.skins.game.ShotLine;
+import to.fenek.skins.game.WavyCape;
 import to.fenek.skins.invite.Invite;
 import java.net.SocketAddress;
 import net.minecraft.client.Minecraft;
@@ -102,11 +103,14 @@ public final class AgentHooks {
         return new GlowLayer((RenderLayerParent) renderer);
     }
 
-    /** A cape drawn as the game draws it, then again in its glow. */
+    /** A cape drawn waving ({@link WavyCape}), then again in its glow. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void cape(SubmitNodeCollector collector, Model model, Object state, PoseStack pose, RenderType type,
             int light, int overlay, int outline) {
-        collector.submitModel(model, state, pose, type, light, overlay, outline);
+        if (!(state instanceof AvatarRenderState avatar)
+                || !WavyCape.submit(collector, model, avatar, pose, type, light, overlay, outline)) {
+            collector.submitModel(model, state, pose, type, light, overlay, outline);
+        }
         if (state instanceof AvatarRenderState avatar) {
             GlowLayer.cape(collector, model, avatar, pose);
         }
@@ -116,7 +120,10 @@ public final class AgentHooks {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void capeWithCrumbling(SubmitNodeCollector collector, Model model, Object state, PoseStack pose,
             RenderType type, int light, int overlay, int outline, Object crumbling) {
-        Across.submitModel(collector, model, state, pose, type, light, overlay, outline, crumbling);
+        if (!(state instanceof AvatarRenderState avatar)
+                || !WavyCape.submit(collector, model, avatar, pose, type, light, overlay, outline)) {
+            Across.submitModel(collector, model, state, pose, type, light, overlay, outline, crumbling);
+        }
         if (state instanceof AvatarRenderState avatar) {
             GlowLayer.cape(collector, model, avatar, pose);
         }

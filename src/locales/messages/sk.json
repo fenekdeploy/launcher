@@ -868,7 +868,10 @@
         "adult_own_email": "Toto je vaša vlastná e-mailová adresa. Zadajte radšej adresu rodiča alebo iného dospelého.",
         "adult_kept": "E-mailová adresa dospelého je už pridaná. Ak chcete pridať inú, najprv odstráňte túto.",
         "wrong_password": "Heslo nie je správne. Skontrolujte ho a skúste to znova.",
-        "held": "Prístup k účtu bol nedávno obnovený, preto sa jeho prezývka 14 dní nedá zmeniť."
+        "held": "Prístup k účtu bol nedávno obnovený, preto sa jeho prezývka 14 dní nedá zmeniť.",
+        "email_taken": "Táto e-mailová adresa je už priradená k inému účtu.",
+        "password_needed": "Ak chcete zmeniť e-mailovú adresu, zadajte heslo účtu.",
+        "second_factor": "Účet má zapnuté dvojstupňové overenie. Túto zmenu treba vykonať v nastaveniach zabezpečenia účtu na webe."
       },
       "skins": {
         "skin": "Skin",
@@ -1951,7 +1954,15 @@
           "server": "Služby Minecraftu majú problém. Skús to neskôr."
         }
       },
-      "changeSkin": "Zmeniť skin"
+      "changeSkin": "Zmeniť skin",
+      "launcherEmailUnconfirmed": "ešte nie je potvrdený",
+      "launcherFixEmail": "Opraviť e-mail",
+      "launcherFixEmailTitle": "Opraviť e-mailovú adresu",
+      "launcherFixEmailHelp": "Pomýlili ste sa pri registrácii v e-mailovej adrese? Zadajte správnu a pošleme na ňu potvrdzovací odkaz. Počas prvých 30 dní to môžete urobiť raz bez hesla.",
+      "launcherEmailCurrent": "Aktuálna adresa: {email}",
+      "launcherEmailNew": "Nová adresa",
+      "launcherEmailSave": "Uložiť",
+      "launcherEmailFixed": "Poslali sme odkaz na {email}. Otvorte ho a potvrďte svoju e-mailovú adresu."
     },
     "phoneSignIn": {
       "title": "Prihlásenie cez telefón",

@@ -17,11 +17,11 @@ use windows::Win32::UI::WindowsAndMessaging::{
     CS_HREDRAW, CS_VREDRAW, CreateWindowExW, DefWindowProcW, DestroyIcon, DestroyWindow,
     DispatchMessageW, GWLP_USERDATA, GetClientRect, GetMessageW, GetSystemMetrics,
     GetWindowLongPtrW, HICON, ICON_BIG, ICON_SMALL, IDC_ARROW, KillTimer, LoadCursorW, MSG,
-    PostQuitMessage, RegisterClassExW, SM_CXSCREEN, SM_CYSCREEN, SW_SHOW, SWP_NOACTIVATE,
-    SWP_NOZORDER, SendMessageW, SetTimer, SetWindowLongPtrW, SetWindowPos, ShowWindow,
-    TranslateMessage, WM_CLOSE, WM_DESTROY, WM_DPICHANGED, WM_NCDESTROY, WM_PAINT, WM_SETICON,
-    WM_SETTINGCHANGE, WM_SIZE, WM_TIMER, WNDCLASSEXW, WS_CAPTION, WS_EX_APPWINDOW, WS_MINIMIZEBOX,
-    WS_OVERLAPPED, WS_SYSMENU,
+    PostMessageW, PostQuitMessage, RegisterClassExW, SM_CXSCREEN, SM_CYSCREEN, SW_SHOW,
+    SWP_NOACTIVATE, SWP_NOZORDER, SendMessageW, SetTimer, SetWindowLongPtrW, SetWindowPos,
+    ShowWindow, TranslateMessage, WM_APP, WM_CLOSE, WM_DESTROY, WM_DPICHANGED, WM_NCDESTROY,
+    WM_PAINT, WM_SETICON, WM_SETTINGCHANGE, WM_SIZE, WM_TIMER, WNDCLASSEXW, WS_CAPTION,
+    WS_EX_APPWINDOW, WS_MINIMIZEBOX, WS_OVERLAPPED, WS_SYSMENU,
 };
 use windows::core::{HSTRING, PCWSTR, w};
 
@@ -115,9 +115,11 @@ impl Splash {
         }
     }
 
+    /// Asks for the window to go once this message is handled: `DestroyWindow` here
+    /// would run `WM_NCDESTROY`, which frees this splash, while it is still borrowed.
     fn close(&self) {
-        // SAFETY: destroys our own window on its owning UI thread.
-        let _ = unsafe { DestroyWindow(self.hwnd) };
+        // SAFETY: posts a message to our own window.
+        let _ = unsafe { PostMessageW(Some(self.hwnd), WM_QUIT_SPLASH, WPARAM(0), LPARAM(0)) };
     }
 }
 
@@ -135,33 +137,39 @@ impl Drop for Splash {
     }
 }
 
+/// Destroys the window once the message that asked for it is done.
+const WM_QUIT_SPLASH: u32 = WM_APP + 1;
+
 unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     // SAFETY: pointer installed with SetWindowLongPtrW during `run` and reclaimed at WM_NCDESTROY.
     let ptr = unsafe { GetWindowLongPtrW(hwnd, GWLP_USERDATA) } as *mut Splash;
     if ptr.is_null() {
         return unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) };
     }
-    let splash = unsafe { &mut *ptr };
+    // Each arm borrows the splash only for its own work, never across a call that may
+    // send this window another message (`SetWindowPos`, `DestroyWindow`).
+    // SAFETY: the pointer is live until WM_NCDESTROY, and no other borrow is held.
+    let splash = || unsafe { &mut *ptr };
     match msg {
         WM_PAINT => {
             let mut ps = PAINTSTRUCT::default();
             // SAFETY: standard BeginPaint/EndPaint pair for our window.
             unsafe {
                 let _ = BeginPaint(hwnd, &mut ps);
-                splash.paint();
+                splash().paint();
                 let _ = EndPaint(hwnd, &ps);
             }
             LRESULT(0)
         }
         WM_TIMER if wparam.0 == TIMER => {
-            splash.tick();
+            splash().tick();
             LRESULT(0)
         }
         WM_SIZE => {
             let w = u32::from((lparam.0 & 0xffff) as u16).max(1);
             let h = u32::from(((lparam.0 >> 16) & 0xffff) as u16).max(1);
             let dpi = compat::window_dpi(hwnd).max(96);
-            splash.renderer.resize(w, h, dpi);
+            splash().renderer.resize(w, h, dpi);
             LRESULT(0)
         }
         WM_DPICHANGED => {
@@ -179,7 +187,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                     SWP_NOZORDER | SWP_NOACTIVATE,
                 )
             };
-            splash.renderer.resize(
+            splash().renderer.resize(
                 u32::try_from(suggested.right - suggested.left)
                     .unwrap_or(1)
                     .max(1),
@@ -190,19 +198,17 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             );
             LRESULT(0)
         }
-        WM_SETTINGCHANGE if splash.theme_override.is_none() => {
-            splash.theme = Splash::resolve_theme(None);
-            shell::title_bar(
-                hwnd,
-                splash.theme.dark,
-                splash.theme.bg,
-                splash.theme.border,
-            );
+        WM_SETTINGCHANGE if splash().theme_override.is_none() => {
+            let theme = Splash::resolve_theme(None);
+            splash().theme = theme;
+            shell::title_bar(hwnd, theme.dark, theme.bg, theme.border);
             let _ = unsafe { InvalidateRect(Some(hwnd), None, false) };
             LRESULT(0)
         }
-        WM_CLOSE => {
-            splash.close();
+        WM_CLOSE | WM_QUIT_SPLASH => {
+            // SAFETY: destroys our own window on its owning UI thread, with no borrow
+            // of the splash held.
+            let _ = unsafe { DestroyWindow(hwnd) };
             LRESULT(0)
         }
         WM_DESTROY => {

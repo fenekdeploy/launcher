@@ -868,7 +868,10 @@
         "adult_own_email": "See on teie enda e-posti aadress. Lisage selle asemel vanema või mõne teise täiskasvanu e-posti aadress.",
         "adult_kept": "Täiskasvanu e-posti aadress on juba lisatud. Uue lisamiseks eemaldage esmalt praegune.",
         "wrong_password": "See parool pole õige. Kontrollige seda ja proovige uuesti.",
-        "held": "Konto on hiljuti taastatud, seega ei saa selle kasutajanime 14 päeva jooksul muuta."
+        "held": "Konto on hiljuti taastatud, seega ei saa selle kasutajanime 14 päeva jooksul muuta.",
+        "email_taken": "See e-posti aadress on juba seotud teise kontoga.",
+        "password_needed": "E-posti aadressi muutmiseks sisestage konto parool.",
+        "second_factor": "Kontol on sisse lülitatud kaheastmeline kinnitamine. Seda muudatust saab teha veebisaidil konto turbesätetes."
       },
       "skins": {
         "skin": "Välimus",
@@ -1951,7 +1954,15 @@
           "server": "Minecrafti teenustes on tõrge. Proovi hiljem uuesti."
         }
       },
-      "changeSkin": "Muuda välimust"
+      "changeSkin": "Muuda välimust",
+      "launcherEmailUnconfirmed": "pole veel kinnitatud",
+      "launcherFixEmail": "Paranda e-posti",
+      "launcherFixEmailTitle": "Paranda e-posti aadressi",
+      "launcherFixEmailHelp": "Tegite registreerumisel aadressis vea? Sisestage õige aadress ja saadame kinnituslingi sinna. Esimese 30 päeva jooksul saab seda teha ühe korra ilma paroolita.",
+      "launcherEmailCurrent": "Praegune: {email}",
+      "launcherEmailNew": "Uus e-posti aadress",
+      "launcherEmailSave": "Salvesta",
+      "launcherEmailFixed": "Saatsime lingi aadressile {email}. Avage see oma e-posti kinnitamiseks."
     },
     "phoneSignIn": {
       "title": "Logi sisse telefonist",

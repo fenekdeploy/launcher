@@ -868,7 +868,10 @@
         "adult_own_email": "Tai jūsų pačių el. pašto adresas. Pridėkite vieno iš tėvų arba kito suaugusiojo el. pašto adresą.",
         "adult_kept": "Suaugusiojo el. pašto adresas jau pridėtas. Norėdami pridėti kitą, pirmiausia pašalinkite šį.",
         "wrong_password": "Neteisingas slaptažodis. Patikrinkite jį ir bandykite dar kartą.",
-        "held": "Paskyra neseniai grąžinta, todėl 14 dienų negalima keisti jos slapyvardžio."
+        "held": "Paskyra neseniai grąžinta, todėl 14 dienų negalima keisti jos slapyvardžio.",
+        "email_taken": "Šis el. pašto adresas jau susietas su kita paskyra.",
+        "password_needed": "Norėdamas pakeisti el. pašto adresą, įvesk paskyros slaptažodį.",
+        "second_factor": "Tavo paskyroje įjungtas patvirtinimas dviem veiksmais, todėl šį pakeitimą atlik svetainėje, paskyros saugumo nustatymuose."
       },
       "skins": {
         "skin": "Išvaizda",
@@ -1951,7 +1954,15 @@
           "server": "Sutriko Minecraft paslaugų veikimas. Bandyk vėliau."
         }
       },
-      "changeSkin": "Keisti išvaizdą"
+      "changeSkin": "Keisti išvaizdą",
+      "launcherEmailUnconfirmed": "dar nepatvirtintas",
+      "launcherFixEmail": "Taisyti el. paštą",
+      "launcherFixEmailTitle": "Taisyti el. pašto adresą",
+      "launcherFixEmailHelp": "Registruodamasis suklydai rašydamas el. pašto adresą? Įvesk teisingą adresą ir juo išsiųsime patvirtinimo nuorodą. Per pirmąsias 30 dienų po registracijos tai gali padaryti vieną kartą be slaptažodžio.",
+      "launcherEmailCurrent": "Dabartinis: {email}",
+      "launcherEmailNew": "Naujas el. paštas",
+      "launcherEmailSave": "Išsaugoti",
+      "launcherEmailFixed": "Išsiuntėme nuorodą adresu {email}. Atverk ją, kad patvirtintum el. paštą."
     },
     "phoneSignIn": {
       "title": "Prisijungti telefonu",

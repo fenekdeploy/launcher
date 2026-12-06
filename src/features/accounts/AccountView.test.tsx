@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type {
   AccountSummary,
   AppSnapshot,
@@ -626,6 +626,126 @@ describe('Accounts: the launcher account card', () => {
     fireEvent.click(within(card()).getByRole('button', { name: 'Resend email' }));
     await waitFor(() => {
       expect(named('launcher_account_resend_confirmation', calls)).toHaveLength(1);
+    });
+  });
+
+  describe('fixing a wrong email', () => {
+    /** The card of an account not confirmed yet; `answers` are what the service says to
+     * each new address, in turn. */
+    function fixing(answers: (string | null)[]) {
+      const calls: Calls = [];
+      mockIPC((cmd, args) => {
+        calls.push({ cmd, args });
+        if (cmd === 'launcher_account_email') return 'stve@exmaple.test';
+        if (cmd === 'launcher_account_set_email') return answers.shift() ?? null;
+        if (cmd === 'skins_microsoft_heads') return {};
+        return null;
+      });
+      render(
+        <AccountView
+          snapshot={snapshotWith({
+            ...players,
+            launcherAccount: launcher({ emailVerified: false }),
+          })}
+        />,
+      );
+      fireEvent.click(within(card()).getByRole('button', { name: 'Fix email' }));
+      return calls;
+    }
+
+    const dialog = () => screen.getByRole('dialog', { name: 'Fix your email' });
+
+    it('puts the right address in without the password, and says where the link went', async () => {
+      const calls = fixing([null]);
+      expect(await within(dialog()).findByText(/stve@exmaple\.test/)).toBeVisible();
+      const field = within(dialog()).getByRole('textbox', { name: 'New email' });
+      expect(field).toHaveFocus();
+      expect(within(dialog()).queryByLabelText(/password/i)).toBeNull();
+      fireEvent.change(field, { target: { value: '  steve@example.com ' } });
+      fireEvent.click(within(dialog()).getByRole('button', { name: 'Save' }));
+      expect(
+        await within(card()).findByText(/We've sent a link to .*steve@example\.com/),
+      ).toBeVisible();
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(named('launcher_account_set_email', calls).map((c) => c.args)).toEqual([
+        { email: 'steve@example.com', password: '' },
+      ]);
+    });
+
+    it('asks for the password when the service wants it, then sends it too', async () => {
+      const calls = fixing(['password_needed', 'wrong_password', null]);
+      const field = within(dialog()).getByRole('textbox', { name: 'New email' });
+      fireEvent.change(field, { target: { value: 'steve@example.com' } });
+      fireEvent.click(within(dialog()).getByRole('button', { name: 'Save' }));
+      const password = await within(dialog()).findByLabelText('Your launcher account password');
+      expect(
+        within(dialog()).getByText('Enter your account password to change your email.'),
+      ).toBeVisible();
+      await waitFor(() => {
+        expect(password).toHaveFocus();
+      });
+      // Nothing goes without the password once it is asked for.
+      fireEvent.click(within(dialog()).getByRole('button', { name: 'Save' }));
+      expect(named('launcher_account_set_email', calls)).toHaveLength(1);
+      fireEvent.change(password, { target: { value: 'wrong' } });
+      fireEvent.click(within(dialog()).getByRole('button', { name: 'Save' }));
+      expect(
+        await within(dialog()).findByText('That password isn’t right. Check it and try again.'),
+      ).toBeVisible();
+      expect(password).toHaveValue('');
+      fireEvent.change(password, { target: { value: 'right one' } });
+      fireEvent.click(within(dialog()).getByRole('button', { name: 'Save' }));
+      expect(await within(card()).findByText(/We've sent a link to/)).toBeVisible();
+      expect(named('launcher_account_set_email', calls).map((c) => c.args)).toEqual([
+        { email: 'steve@example.com', password: '' },
+        { email: 'steve@example.com', password: 'wrong' },
+        { email: 'steve@example.com', password: 'right one' },
+      ]);
+    });
+
+    it('says when the address is taken, and Cancel changes nothing', async () => {
+      const calls = fixing(['email_taken']);
+      const field = within(dialog()).getByRole('textbox', { name: 'New email' });
+      fireEvent.change(field, { target: { value: 'alex@example.com' } });
+      fireEvent.click(within(dialog()).getByRole('button', { name: 'Save' }));
+      expect(
+        await within(dialog()).findByText('That email is already used by another account.'),
+      ).toBeVisible();
+      expect(field).toHaveAttribute('aria-invalid', 'true');
+      fireEvent.click(within(dialog()).getByRole('button', { name: 'Cancel' }));
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(within(card()).queryByText(/We've sent a link/)).toBeNull();
+      expect(named('launcher_account_set_email', calls)).toHaveLength(1);
+    });
+
+    it("is in the card's ⋯ on a phone, where the card keeps two buttons", () => {
+      const agent = vi.spyOn(window.navigator, 'userAgent', 'get');
+      agent.mockReturnValue('Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36');
+      try {
+        mockIPC((cmd) => (cmd === 'launcher_account_email' ? 'stve@exmaple.test' : null));
+        render(
+          <AccountView
+            snapshot={snapshotWith({
+              ...players,
+              launcherAccount: launcher({ emailVerified: false }),
+            })}
+          />,
+        );
+        expect(within(card()).queryByRole('button', { name: 'Fix email' })).toBeNull();
+        choose('More: Fenek account', 'Fix email', card());
+        expect(dialog()).toBeVisible();
+      } finally {
+        agent.mockRestore();
+      }
+    });
+
+    it('sends nothing for an empty field', () => {
+      const calls = fixing([]);
+      fireEvent.change(within(dialog()).getByRole('textbox', { name: 'New email' }), {
+        target: { value: '   ' },
+      });
+      fireEvent.click(within(dialog()).getByRole('button', { name: 'Save' }));
+      expect(named('launcher_account_set_email', calls)).toHaveLength(0);
     });
   });
 

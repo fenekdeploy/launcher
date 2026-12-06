@@ -416,8 +416,8 @@ class FilesPlugin(private val activity: Activity) : Plugin(activity) {
       var kept =
         last
           .filter { c -> !c.isISOControl() && !direction(c) && c !in ":*?\"<>|" }
-          .trim()
-          .trimStart('.')
+          // Leading dots and blanks go together: ". .." would otherwise leave "..".
+          .trimStart { it == '.' || it.isWhitespace() }
           .trim()
       if (kept.codePointCount(0, kept.length) > 120) {
         val dot = kept.lastIndexOf('.')

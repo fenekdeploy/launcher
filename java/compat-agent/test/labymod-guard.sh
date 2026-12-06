@@ -16,7 +16,11 @@ javac --release 8 -nowarn -d "$t/c" "$here/labymod/core/AssetLoader.java" "$here
 # The hidden class maker needs Java 17's API; the old class becomes a Java 1.4 class file
 # (major 48), which has no class constants.
 javac --release 17 -nowarn -d "$t/a" "$here/labymod/hidden/Maker.java"
-javac --release 17 -nowarn -d "$t/p" "$here/labymod/hidden/Payload.java"
+javac --release 17 -nowarn -d "$t/p" "$here/labymod/hidden/Payload.java" "$here/labymod/hidden/Finder.java"
+# The twin: a method reference to System.load, and a call through a second copy of it.
+javac --release 8 -nowarn -d "$t/a" "$here/labymod/twin/Twin.java"
+javac --release 8 -nowarn -d "$t/tool" -sourcepath "$here/../src" "$here/labymod/tool/Twins.java"
+java -cp "$t/tool" to.fenek.compat.Twins "$t/a/twin/Twin.class"
 javac --release 8 -nowarn -d "$t/a" "$here/labymod/old/Old.java"
 printf '\000\060' | dd of="$t/a/old/Old.class" bs=1 seek=6 count=2 conv=notrunc 2>/dev/null
 javac --release 8 -nowarn -cp "$t/c:$t/a" -d "$t/a" "$here/labymod/addon/Addon.java" "$here/labymod/media/Player.java"
@@ -37,7 +41,8 @@ list() {
 }
 run() {
   java "-javaagent:$agent=labymod=$1" "-Dtest.native=$t/root/lib.so" "-Dtest.oldnative=$t/root/old.so" \
-    "-Dtest.folder=$t/root/vlc" "-Dtest.hidden=$t/p/hidden/Payload.class" ${jopt:-} \
+    "-Dtest.folder=$t/root/vlc" "-Dtest.hidden=$t/p/hidden/Payload.class" \
+    "-Dtest.hiddenfinder=$t/p/hidden/Finder.class" ${jopt:-} \
     -cp "$t/core.jar" net.labymod.core.main.AssetLoader "$t/root/addons/$2" > "$t/out" 2>&1 \
     && echo 0 >> "$t/out" || echo "$?" >> "$t/out"
 }
@@ -63,6 +68,10 @@ has 'old native not loaded'
 has '[launcher-labymod] refused: hidden class'
 has 'hidden class refused'
 hasnt 'hidden program started'
+hasnt 'hidden reflection ran'
+hasnt 'hidden class made'
+has 'referenced native refused'
+has 'twin native refused'
 has 0
 
 # A plain name JNA would find as an unpinned file in jna.library.path is refused.

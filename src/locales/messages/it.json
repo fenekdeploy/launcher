@@ -866,7 +866,10 @@
         "adult_own_email": "Questo è il tuo indirizzo email. Inserisci quello di un genitore o di un altro adulto.",
         "adult_kept": "Hai già aggiunto l'email di un adulto. Per aggiungerne un'altra, prima rimuovi questa.",
         "wrong_password": "La password non è corretta. Controllala e riprova.",
-        "held": "Hai recuperato da poco questo account, quindi per 14 giorni non puoi cambiarne il nickname."
+        "held": "Hai recuperato da poco questo account, quindi per 14 giorni non puoi cambiarne il nickname.",
+        "email_taken": "Questo indirizzo email è già associato a un altro account.",
+        "password_needed": "Per cambiare l'email, inserisci la password dell'account.",
+        "second_factor": "La verifica in due passaggi è attiva sul tuo account. Per questa modifica, vai nelle impostazioni di sicurezza dell'account sul sito."
       },
       "skins": {
         "cape": "Mantello",
@@ -1951,7 +1954,15 @@
       },
       "addLauncherHint": "Amici, chat, mondi e aspetti del personaggio. È gratis, basta un'email.",
       "launcherSkin": "Aspetto del personaggio e mantello",
-      "changeSkin": "Cambia aspetto del personaggio"
+      "changeSkin": "Cambia aspetto del personaggio",
+      "launcherEmailUnconfirmed": "non ancora confermata",
+      "launcherFixEmail": "Correggi email",
+      "launcherFixEmailTitle": "Correggi l'indirizzo email",
+      "launcherFixEmailHelp": "Hai sbagliato a scrivere l'indirizzo durante la registrazione? Inseriscine uno corretto e invieremo lì il link di conferma. Nei primi 30 giorni è possibile farlo una sola volta senza password.",
+      "launcherEmailCurrent": "Indirizzo attuale: {email}",
+      "launcherEmailNew": "Nuovo indirizzo",
+      "launcherEmailSave": "Salva",
+      "launcherEmailFixed": "Abbiamo inviato un link a {email}. Aprilo per confermare l'indirizzo email."
     },
     "phoneSignIn": {
       "title": "Accedi dal telefono",

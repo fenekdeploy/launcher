@@ -868,7 +868,10 @@
         "adult_own_email": "Sarili mong email iyan. Email ng magulang mo o ibang nakatatanda ang idagdag mo.",
         "adult_kept": "May email na ng nakatatanda. Alisin muna ito para makapagdagdag ng iba.",
         "wrong_password": "Hindi tama ang password. Tingnan kung tama ang nailagay mo at subukan ulit.",
-        "held": "Kakabawi mo lang sa Account na ito, kaya hindi puwedeng palitan ang Username nito sa loob ng 14 na araw."
+        "held": "Kakabawi mo lang sa Account na ito, kaya hindi puwedeng palitan ang Username nito sa loob ng 14 na araw.",
+        "email_taken": "Ginagamit na ng ibang Account ang email na iyan.",
+        "password_needed": "Ilagay ang password ng Account mo para mapalitan ang email mo.",
+        "second_factor": "Naka-on ang two-step verification ng Account mo. Gawin ang pagbabagong ito sa mga setting ng seguridad ng Account sa website."
       },
       "skins": {
         "skin": "Skin",
@@ -1951,7 +1954,15 @@
           "server": "May problema sa mga serbisyo ng Minecraft. Subukan ulit mamaya."
         }
       },
-      "changeSkin": "Palitan ang Skin"
+      "changeSkin": "Palitan ang Skin",
+      "launcherEmailUnconfirmed": "hindi pa kumpirmado",
+      "launcherFixEmail": "Itama ang email",
+      "launcherFixEmailTitle": "Itama ang email mo",
+      "launcherFixEmailHelp": "Nagkamali ka ba ng email noong gumawa ka ng Account? Ilagay ang tamang email at doon namin ipapadala ang link para kumpirmahin ito. Sa unang 30 araw, puwede mo itong gawin nang isang beses nang walang password.",
+      "launcherEmailCurrent": "Kasalukuyan: {email}",
+      "launcherEmailNew": "Bagong email",
+      "launcherEmailSave": "I-save",
+      "launcherEmailFixed": "Nagpadala na kami ng link sa {email}. Buksan ito para kumpirmahin ang email mo."
     },
     "phoneSignIn": {
       "title": "Mag-sign in sa phone",

@@ -866,7 +866,10 @@
         "adult_own_email": "To je vaša vlastita adresa e-pošte. Umjesto nje dodajte adresu roditelja ili druge odrasle osobe.",
         "adult_kept": "Adresa e-pošte odrasle osobe već je dodana. Prvo je uklonite kako biste dodali drugu.",
         "wrong_password": "Lozinka nije točna. Provjerite je i pokušajte ponovno.",
-        "held": "Račun je nedavno vraćen, pa 14 dana nije moguće promijeniti nadimak."
+        "held": "Račun je nedavno vraćen, pa 14 dana nije moguće promijeniti nadimak.",
+        "email_taken": "Ta je adresa e-pošte već povezana s drugim računom.",
+        "password_needed": "Za promjenu adrese e-pošte unesite lozinku računa.",
+        "second_factor": "Za račun je uključena provjera u dva koraka. Ovu promjenu moguće je napraviti u sigurnosnim postavkama računa na webu."
       },
       "skins": {
         "cape": "Plašt",
@@ -1951,7 +1954,15 @@
       },
       "addLauncherHint": "Prijatelji, razgovori, svjetovi i skinovi. Besplatno, treba ti samo adresa e-pošte.",
       "changeSkin": "Promijeni skin",
-      "launcherSkin": "Skin i plašt"
+      "launcherSkin": "Skin i plašt",
+      "launcherEmailUnconfirmed": "još nije potvrđena",
+      "launcherFixEmail": "Ispravi adresu",
+      "launcherFixEmailTitle": "Ispravi adresu e-pošte",
+      "launcherFixEmailHelp": "Potkrala vam se pogreška u adresi pri registraciji? Unesite točnu adresu i na nju ćemo poslati poveznicu za potvrdu. U prvih 30 dana to možete učiniti jednom bez lozinke.",
+      "launcherEmailCurrent": "Trenutačna adresa: {email}",
+      "launcherEmailNew": "Nova adresa e-pošte",
+      "launcherEmailSave": "Spremi",
+      "launcherEmailFixed": "Poslali smo poveznicu na {email}. Otvorite je kako biste potvrdili adresu e-pošte."
     },
     "phoneSignIn": {
       "title": "Prijava mobitelom",

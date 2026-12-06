@@ -868,7 +868,10 @@
         "adult_own_email": "Bu, sizin öz e-poçt ünvanınızdır. Valideyninizin və ya başqa bir böyüyün e-poçt ünvanını əlavə edin.",
         "adult_kept": "Bir böyüyün e-poçt ünvanı artıq əlavə edilib. Başqasını əlavə etmək üçün əvvəlcə bunu silin.",
         "wrong_password": "Parol düzgün deyil. Yoxlayıb yenidən cəhd edin.",
-        "held": "Bu hesab bu yaxınlarda geri qaytarıldığı üçün 14 gün ərzində nikini dəyişmək olmaz."
+        "held": "Bu hesab bu yaxınlarda geri qaytarıldığı üçün 14 gün ərzində nikini dəyişmək olmaz.",
+        "email_taken": "Bu e-poçt ünvanı artıq başqa hesaba bağlıdır.",
+        "password_needed": "E-poçt ünvanınızı dəyişmək üçün hesabınızın parolunu daxil edin.",
+        "second_factor": "Hesabınızda iki mərhələli doğrulama aktivdir. Bu dəyişikliyi saytda hesabınızın təhlükəsizlik ayarlarında edin."
       },
       "skins": {
         "skin": "Görünüş",
@@ -1951,7 +1954,15 @@
           "server": "Minecraft xidmətlərində problem var. Daha sonra cəhd edin."
         }
       },
-      "changeSkin": "Görünüşü dəyiş"
+      "changeSkin": "Görünüşü dəyiş",
+      "launcherEmailUnconfirmed": "hələ təsdiqlənməyib",
+      "launcherFixEmail": "E-poçtu düzəlt",
+      "launcherFixEmailTitle": "E-poçt ünvanını düzəlt",
+      "launcherFixEmailHelp": "Qeydiyyat zamanı ünvanı səhv yazmısınız? Düzgün ünvanı yazın, təsdiq keçidini ora göndərək. İlk 30 gün ərzində bunu bir dəfə parolsuz edə bilərsiniz.",
+      "launcherEmailCurrent": "Hazırkı ünvan: {email}",
+      "launcherEmailNew": "Yeni e-poçt",
+      "launcherEmailSave": "Saxla",
+      "launcherEmailFixed": "{email} ünvanına keçid göndərdik. E-poçtunuzu təsdiqləmək üçün həmin keçidi açın."
     },
     "phoneSignIn": {
       "title": "Telefonla daxil olun",

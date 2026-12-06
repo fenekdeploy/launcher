@@ -868,7 +868,10 @@
         "adult_own_email": "Esse é o seu próprio e-mail. Adicione o e-mail de um dos seus pais ou de outro adulto.",
         "adult_kept": "Já há um e-mail de adulto adicionado. Remova esse primeiro para adicionar outro.",
         "wrong_password": "A senha está incorreta. Confira e tente de novo.",
-        "held": "Você recuperou esta conta há pouco tempo, por isso não pode mudar o nick por 14 dias."
+        "held": "Você recuperou esta conta há pouco tempo, por isso não pode mudar o nick por 14 dias.",
+        "email_taken": "Esse e-mail já está vinculado a outra conta.",
+        "password_needed": "Digite a senha da sua conta para mudar o e-mail.",
+        "second_factor": "Sua conta está com a verificação em duas etapas ativada. Faça essa alteração nas configurações de segurança da conta no site."
       },
       "skins": {
         "skin": "Skin",
@@ -1951,7 +1954,15 @@
           "server": "Os serviços do Minecraft estão com problemas. Tente mais tarde."
         }
       },
-      "changeSkin": "Trocar skin"
+      "changeSkin": "Trocar skin",
+      "launcherEmailUnconfirmed": "ainda não confirmado",
+      "launcherFixEmail": "Corrigir e-mail",
+      "launcherFixEmailTitle": "Corrigir seu e-mail",
+      "launcherFixEmailHelp": "Digitou seu e-mail errado ao criar a conta? Informe o endereço certo e enviaremos o link de confirmação para ele. Nos primeiros 30 dias, você pode fazer isso uma vez sem precisar da senha.",
+      "launcherEmailCurrent": "Atual: {email}",
+      "launcherEmailNew": "Novo e-mail",
+      "launcherEmailSave": "Salvar",
+      "launcherEmailFixed": "Enviamos um link para {email}. Abra o link para confirmar seu e-mail."
     },
     "phoneSignIn": {
       "title": "Entrar pelo celular",

@@ -10,13 +10,16 @@
 //! [--build <build>]` on the command line does the same from a shortcut;
 //! `fenek://instance/<id>[?k=<key>]` opens one of the player's installations, and with
 //! its key from the installation's own shortcut starts its game (`instance_link`),
-//! as `--instance <id>` does from a Linux shortcut or a Steam tile.
+//! as `--instance <id>` does from a Linux shortcut or a Steam tile;
+//! `fenek://version/<id>` opens the new-installation form with that game version chosen,
+//! as the site's "Almost there!" after a version's download asks (its id as in Mojang's
+//! list; the form picks it only when the version list has it).
 //!
 //! Any web page, chat or letter can hold such a link, so a link is input from a
 //! stranger: it only opens a screen. Installing, starting the game or changing anything
 //! stays a button inside the launcher. A link holds a kind from a fixed list and a
-//! catalog slug, nothing else (no addresses, paths, versions or arguments); the page it
-//! opens is read from our catalog, never from the link. Links carry no secrets, since on
+//! catalog slug or a game version's id, nothing else (no addresses, paths or arguments);
+//! the page it opens is read from our catalog or the version list, never from the link. Links carry no secrets, since on
 //! Windows and Linux another program can take the scheme over; the one key, an
 //! installation's in its own shortcut, starts only that installation's game, which any
 //! program on the computer could start anyway.
@@ -95,6 +98,8 @@ const OPEN: &str = "open";
 const PLAY: &str = "play";
 /// The kind of an installation's link.
 pub const INSTANCE: &str = "instance";
+/// The kind of a game version's link: the new-installation form with it chosen.
+const VERSION: &str = "version";
 /// Where a link to play says it was put (shared/server-builds.json `froms`).
 const FROMS: &[&str] = &["site", "discord", "youtube", "telegram", "vk", "qr"];
 /// A play started from the command line: a shortcut or the owner's own button.
@@ -247,6 +252,18 @@ fn slug(text: &str) -> bool {
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'_' | b'-'))
 }
 
+/// A game version's id as Mojang's list names them (`1.21.9`, `26.4-rc-1`, `25w45a`,
+/// `b1.7.3`): letters, digits, dots, hyphens and underscores, a letter or digit first.
+fn version_id(text: &str) -> bool {
+    let bytes = text.as_bytes();
+    !bytes.is_empty()
+        && bytes.len() <= 64
+        && bytes[0].is_ascii_alphanumeric()
+        && bytes
+            .iter()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_'))
+}
+
 /// Whether `text` starts with the scheme (any case), as the system hands it over.
 fn ours(text: &str) -> bool {
     text.get(..SCHEME.len() + 1)
@@ -285,6 +302,9 @@ pub fn parse(text: &str) -> Option<SiteLink> {
     }
     if kind == SERVER {
         return server_number(name).then(|| SiteLink::new(SERVER, name.to_owned()));
+    }
+    if kind == VERSION {
+        return version_id(name).then(|| SiteLink::new(VERSION, name.to_owned()));
     }
     let (_, section) = KINDS.iter().find(|(k, _)| *k == kind)?;
     slug(name).then(|| SiteLink::new(section, name.to_owned()))
@@ -463,6 +483,41 @@ mod tests {
             from,
             ..SiteLink::new("play", number.to_owned())
         })
+    }
+
+    #[test]
+    fn reads_a_game_versions_link() {
+        for id in [
+            "26.4-rc-1",
+            "1.21.9",
+            "25w45a",
+            "b1.7.3",
+            "rd-132211",
+            "c0.30_01c",
+        ] {
+            assert_eq!(
+                parse(&format!("fenek://version/{id}")),
+                link("version", id),
+                "{id}"
+            );
+        }
+        assert_eq!(parse("fenek://version/1.21.9/"), link("version", "1.21.9"));
+        for bad in [
+            "fenek://version/",
+            "fenek://version/.hidden",
+            "fenek://version/-x",
+            "fenek://version/1.21 9",
+            "fenek://version/1.21%209",
+            "fenek://version/1.21.9/2",
+            "fenek://version/1.21.9?from=site",
+            "fenek://version/1.21.9#x",
+            "fenek://version/..",
+            "fenek://version/a\\b",
+            "fenek://VERSION/1.21.9",
+            &format!("fenek://version/{}", "a".repeat(65)),
+        ] {
+            assert_eq!(parse(bad), None, "{bad:?}");
+        }
     }
 
     #[test]

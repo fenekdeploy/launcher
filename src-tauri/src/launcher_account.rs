@@ -82,8 +82,15 @@ pub enum AccountProblem {
     AdultKept,
     /// The account's password typed for a change was not right.
     WrongPassword,
+    /// The new address is another account's.
+    EmailTaken,
+    /// The change was asked without the password, and it needs it.
+    PasswordNeeded,
     /// The account came back by a recovery lately: its nick stays.
     Held,
+    /// The account has 2FA, which the launcher does not ask for: the change
+    /// is made in the account's security settings on the web.
+    SecondFactor,
     Server,
 }
 
@@ -94,6 +101,37 @@ fn password_typed(password: &str) -> Result<(), AccountProblem> {
         Err(AccountProblem::WrongPassword)
     } else {
         Ok(())
+    }
+}
+
+/// The longest address the server takes (its `rules::EMAIL_MAX`).
+const EMAIL_MAX: usize = 254;
+
+/// A new address for the account, as typed: one word with an `@`, within the
+/// server's bound. The server checks the rest.
+fn email_typed(email: &str) -> Result<&str, AccountProblem> {
+    let email = email.trim();
+    if email.is_empty()
+        || email.len() > EMAIL_MAX
+        || !email.contains('@')
+        || email.chars().any(|c| c.is_whitespace() || c.is_control())
+    {
+        Err(AccountProblem::EmailInvalid)
+    } else {
+        Ok(email)
+    }
+}
+
+/// What a change of the address came to. Asked without the password, a
+/// refused password means the service wants it: the one change without it is
+/// spent or the account is not new.
+fn email_result(answer: &Answer, with_password: bool) -> Result<(), AccountProblem> {
+    if answer.status == 204 {
+        return Ok(());
+    }
+    match answer.problem() {
+        AccountProblem::WrongPassword if !with_password => Err(AccountProblem::PasswordNeeded),
+        problem => Err(problem),
     }
 }
 
@@ -477,7 +515,10 @@ impl Answer {
             (400 | 401, _) => AccountProblem::SignInAgain,
             (403, "wrong_password") => AccountProblem::WrongPassword,
             (403, "held") => AccountProblem::Held,
+            // No code is sent: an account with TOTP or a passkey asks on the web.
+            (403, "wrong_code" | "second_factor_on_web") => AccountProblem::SecondFactor,
             (409, "adult_kept") => AccountProblem::AdultKept,
+            (409, "email_taken") => AccountProblem::EmailTaken,
             (409, _) => AccountProblem::NickTaken,
             (422, "email") => AccountProblem::EmailInvalid,
             (422, "adult_own_email") => AccountProblem::AdultOwnEmail,
@@ -1079,6 +1120,8 @@ impl LauncherAccount {
             }
         };
         let (cancel_tx, cancel_rx) = tokio::sync::watch::channel(false);
+        // This attempt's own mark, to tell it from a newer sign-in's afterwards.
+        let mine = cancel_tx.subscribe();
         *lock(&self.handoff_cancel) = Some(cancel_tx);
         if app
             .opener()
@@ -1100,7 +1143,18 @@ impl LauncherAccount {
                 cancel_rx,
             )
             .await;
-        *lock(&self.handoff_cancel) = None;
+        {
+            let mut held = lock(&self.handoff_cancel);
+            // A newer sign-in started after this one was cancelled: its cancel and its
+            // spinner are its own.
+            if held
+                .as_ref()
+                .is_some_and(|tx| !tx.subscribe().same_channel(&mine))
+            {
+                return;
+            }
+            *held = None;
+        }
         if let Ok(crate::auth::loopback::Callback::Code(code)) = outcome {
             self.finish(app, code.expose(), expected_state.expose())
                 .await;
@@ -1532,6 +1586,53 @@ impl LauncherAccount {
         } else {
             Err(answer.problem())
         }
+    }
+
+    /// The account's own address, to show it while it is being put right:
+    /// never kept here or written to the log.
+    pub async fn email(&self, state: &AppState) -> Result<String, AccountProblem> {
+        let token = self.access_token(state).await?;
+        let answer = self
+            .send(
+                self.http
+                    .get(format!("{}/v1/me", base()))
+                    .bearer_auth(token.expose()),
+            )
+            .await?;
+        if answer.status != 200 {
+            return Err(answer.problem());
+        }
+        shown(answer.body.get("email"), EMAIL_MAX).ok_or(AccountProblem::Server)
+    }
+
+    /// Puts a new address on the account; the service sends the letter to
+    /// confirm it there. Without the password first: an address never
+    /// confirmed is put right without it once early on.
+    pub async fn set_email(
+        &self,
+        state: &AppState,
+        email: &str,
+        password: &str,
+    ) -> Result<(), AccountProblem> {
+        let email = email_typed(email)?;
+        let with_password = !password.is_empty();
+        if with_password {
+            password_typed(password)?;
+        }
+        let token = self.access_token(state).await?;
+        let answer = self
+            .send(
+                self.http
+                    .post(format!("{}/v1/me/email", base()))
+                    .bearer_auth(token.expose())
+                    .json(&serde_json::json!({ "email": email, "password": password })),
+            )
+            .await?;
+        email_result(&answer, with_password)?;
+        state.console().info("Launcher account: the email changed");
+        // What the service knows now (still not confirmed), read afresh.
+        let _ = self.recheck(state).await;
+        Ok(())
     }
 
     /// The account's "Account protection": its grown-up's email and
@@ -2009,6 +2110,14 @@ mod tests {
             read(answer(422, serde_json::json!({"error": "adult_own_email"}))),
             Err(AccountProblem::AdultOwnEmail)
         );
+        // An account with 2FA: the server asks for a code the launcher does
+        // not send, or sends a passkey-only account to the web.
+        for error in ["wrong_code", "second_factor_on_web"] {
+            assert_eq!(
+                read(answer(403, serde_json::json!({ "error": error }))),
+                Err(AccountProblem::SecondFactor)
+            );
+        }
     }
 
     #[test]
@@ -2362,6 +2471,111 @@ mod tests {
             },
         );
         assert!(!view.needs_sign_in, "nothing to sign in again to");
+    }
+
+    #[test]
+    fn a_new_address_is_bounded_before_it_is_sent() {
+        assert_eq!(
+            email_typed("  steve@example.com \n"),
+            Ok("steve@example.com")
+        );
+        let long = format!("{}@example.com", "a".repeat(EMAIL_MAX));
+        for junk in [
+            "",
+            "   ",
+            "steve",
+            "steve @example.com",
+            "steve@exa\u{0}mple.com",
+            "steve@example.com\r\nBcc: x@example.com",
+            "st\u{202e}eve@example.com\u{7}",
+            long.as_str(),
+        ] {
+            assert_eq!(
+                email_typed(junk),
+                Err(AccountProblem::EmailInvalid),
+                "{junk:?}"
+            );
+        }
+        // Exactly at the bound still goes.
+        let edge = format!("{}@b.c", "a".repeat(EMAIL_MAX - 4));
+        assert!(email_typed(&edge).is_ok());
+    }
+
+    #[test]
+    fn a_new_address_says_what_to_do() {
+        let answer = |status, error: &str| Answer {
+            status,
+            body: serde_json::json!({ "error": error }),
+        };
+        assert_eq!(email_result(&answer(204, ""), false), Ok(()));
+        assert_eq!(
+            email_result(&answer(403, "wrong_password"), false),
+            Err(AccountProblem::PasswordNeeded),
+            "asked without it: the password is wanted"
+        );
+        assert_eq!(
+            email_result(&answer(403, "wrong_password"), true),
+            Err(AccountProblem::WrongPassword)
+        );
+        assert_eq!(
+            email_result(&answer(409, "email_taken"), true),
+            Err(AccountProblem::EmailTaken)
+        );
+        assert_eq!(
+            email_result(&answer(422, "email"), false),
+            Err(AccountProblem::EmailInvalid)
+        );
+        assert_eq!(
+            email_result(&answer(429, "too_many"), false),
+            Err(AccountProblem::TooMany)
+        );
+        assert_eq!(
+            email_result(&answer(401, "unauthorized"), false),
+            Err(AccountProblem::SignInAgain)
+        );
+        assert_eq!(
+            email_result(&answer(403, "held"), true),
+            Err(AccountProblem::Held)
+        );
+        assert_eq!(
+            email_result(&answer(500, "server_error"), true),
+            Err(AccountProblem::Server)
+        );
+        // A 200 is not the service's yes.
+        assert_eq!(
+            email_result(&answer(200, ""), false),
+            Err(AccountProblem::Server)
+        );
+    }
+
+    /// Junk typed never reaches the network: no sign-in is needed to refuse it.
+    #[tokio::test]
+    async fn junk_is_refused_before_anything_is_sent() {
+        let dir = tempfile::tempdir().unwrap();
+        let state = AppState::initialize(
+            crate::storage::paths::DataRoot::new(dir.path().to_path_buf()),
+            "test",
+            crate::validation::MemoryPolicy::from_physical_bytes(16 << 30),
+            Box::new(crate::state::NoopSink),
+        );
+        let account =
+            LauncherAccount::new("test", Arc::new(crate::auth::vault::MemoryStore::default()))
+                .unwrap();
+        assert_eq!(
+            account.set_email(&state, "no address", "").await,
+            Err(AccountProblem::EmailInvalid)
+        );
+        assert_eq!(
+            account
+                .set_email(&state, "steve@example.com", &"p".repeat(1025))
+                .await,
+            Err(AccountProblem::WrongPassword)
+        );
+        // A good address goes on to the sign-in, which is not there.
+        assert_eq!(
+            account.set_email(&state, "steve@example.com", "").await,
+            Err(AccountProblem::SignInAgain)
+        );
     }
 
     /// A refresh in flight when the player signs out keeps a new token; the

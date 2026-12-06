@@ -868,7 +868,10 @@
         "adult_own_email": "본인의 이메일 주소예요. 부모님이나 다른 어른의 이메일 주소를 추가해 주세요.",
         "adult_kept": "어른의 이메일 주소가 이미 추가되어 있어요. 다른 주소를 추가하려면 먼저 기존 주소를 삭제해 주세요.",
         "wrong_password": "비밀번호가 맞지 않아요. 확인하고 다시 시도해 주세요.",
-        "held": "최근에 되찾은 계정이라 14일 동안은 닉네임을 바꿀 수 없어요."
+        "held": "최근에 되찾은 계정이라 14일 동안은 닉네임을 바꿀 수 없어요.",
+        "email_taken": "이미 다른 계정에서 사용 중인 이메일 주소예요.",
+        "password_needed": "이메일 주소를 바꾸려면 계정 비밀번호를 입력해 주세요.",
+        "second_factor": "계정에 2단계 인증이 켜져 있어요. 이 변경은 웹사이트의 계정 보안 설정에서 해 주세요."
       },
       "skins": {
         "skin": "스킨",
@@ -1951,7 +1954,15 @@
           "server": "Minecraft 서비스에 문제가 생겼어요. 나중에 다시 시도해 주세요."
         }
       },
-      "changeSkin": "스킨 변경"
+      "changeSkin": "스킨 변경",
+      "launcherEmailUnconfirmed": "아직 인증되지 않음",
+      "launcherFixEmail": "이메일 수정",
+      "launcherFixEmailTitle": "이메일 주소 수정",
+      "launcherFixEmailHelp": "가입할 때 이메일 주소를 잘못 입력했나요? 올바른 주소를 입력하면 그 주소로 인증 링크를 보내드려요. 가입 후 30일 동안은 한 번에 한해 비밀번호 없이 수정할 수 있어요.",
+      "launcherEmailCurrent": "현재 주소: {email}",
+      "launcherEmailNew": "새 이메일 주소",
+      "launcherEmailSave": "저장",
+      "launcherEmailFixed": "{email} 주소로 링크를 보냈어요. 링크를 열어 이메일을 인증하세요."
     },
     "phoneSignIn": {
       "title": "휴대폰으로 로그인",

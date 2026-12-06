@@ -868,7 +868,10 @@
         "adult_own_email": "To je vaša imejl adresa. Unesite adresu roditelja ili druge odrasle osobe.",
         "adult_kept": "Imejl adresa odrasle osobe je već dodata. Prvo je uklonite da biste dodali drugu.",
         "wrong_password": "Lozinka nije tačna. Proverite je i pokušajte ponovo.",
-        "held": "Nalog je nedavno vraćen, pa nadimak ne može da se promeni 14 dana."
+        "held": "Nalog je nedavno vraćen, pa nadimak ne može da se promeni 14 dana.",
+        "email_taken": "Ova imejl adresa je već povezana sa drugim nalogom.",
+        "password_needed": "Unesi lozinku naloga da promeniš imejl adresu.",
+        "second_factor": "Na tvom nalogu je uključena verifikacija u dva koraka. Ovu promenu napravi u bezbednosnim podešavanjima naloga na sajtu."
       },
       "skins": {
         "skin": "Izgled",
@@ -1951,7 +1954,15 @@
           "server": "Minecraft servisi imaju problem. Pokušaj kasnije."
         }
       },
-      "changeSkin": "Promeni izgled"
+      "changeSkin": "Promeni izgled",
+      "launcherEmailUnconfirmed": "još nije potvrđen",
+      "launcherFixEmail": "Ispravi imejl",
+      "launcherFixEmailTitle": "Ispravi imejl adresu",
+      "launcherFixEmailHelp": "Pogrešno si uneo adresu pri registraciji? Unesi tačnu i na nju ćemo poslati vezu za potvrdu. U prvih 30 dana to možeš da uradiš jednom bez lozinke.",
+      "launcherEmailCurrent": "Trenutna adresa: {email}",
+      "launcherEmailNew": "Nova imejl adresa",
+      "launcherEmailSave": "Sačuvaj",
+      "launcherEmailFixed": "Poslali smo vezu na {email}. Otvori je da potvrdiš imejl adresu."
     },
     "phoneSignIn": {
       "title": "Prijava preko telefona",

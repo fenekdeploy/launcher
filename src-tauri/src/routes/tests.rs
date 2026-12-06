@@ -311,6 +311,7 @@ fn the_names_are_the_servers() {
     assert!(server.contains("pub const VALID_SECONDS: u64 = 120 * 24 * 60 * 60;"));
 }
 
+#[cfg(dev_tree)]
 fn probe_bytes() -> Vec<u8> {
     use sha2::Digest as _;
     let mut bytes = Vec::with_capacity(262_144);
@@ -323,6 +324,7 @@ fn probe_bytes() -> Vec<u8> {
     bytes
 }
 
+#[cfg(dev_tree)] // its shared/ file stays in the development repository
 #[test]
 fn the_probe_is_the_one_the_format_names() {
     let bytes = probe_bytes();

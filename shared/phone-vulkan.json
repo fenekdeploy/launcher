@@ -1,5 +1,0 @@
-{
-  "about": "\"Smoothest\" on a phone: the graphics chip families whose 26.2+ games draw with the phone's own Vulkan driver when it has all the game needs, and rules of phones (models as the phone names itself, chip families, an Android range) it stays off for. Verified in the phone lab: Adreno 720, Mali-G720.",
-  "families": ["adreno-7xx", "mali-5th"],
-  "off": []
-}

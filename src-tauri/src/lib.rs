@@ -2107,6 +2107,8 @@ fn every_command<R: tauri::Runtime>()
         commands::launcher_account_sign_out,
         commands::launcher_account_set_nick,
         commands::launcher_account_resend_confirmation,
+        commands::launcher_account_email,
+        commands::launcher_account_set_email,
         commands::launcher_account_recheck,
         commands::account_safety,
         commands::account_safety_adult_email,

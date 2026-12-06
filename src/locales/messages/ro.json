@@ -868,7 +868,10 @@
         "adult_own_email": "Aceasta este propria dvs. adresă de e-mail. Adăugați adresa unui părinte sau a altui adult.",
         "adult_kept": "Adresa de e-mail a unui adult este deja adăugată. Eliminați-o mai întâi ca să adăugați alta.",
         "wrong_password": "Parola nu este corectă. Verificați-o și încercați din nou.",
-        "held": "Contul a fost recuperat recent, așa că nickul nu poate fi schimbat timp de 14 zile."
+        "held": "Contul a fost recuperat recent, așa că nickul nu poate fi schimbat timp de 14 zile.",
+        "email_taken": "Această adresă de e-mail este deja folosită de alt cont.",
+        "password_needed": "Introdu parola contului ca să schimbi adresa de e-mail.",
+        "second_factor": "Contul tău are activată verificarea în doi pași. Pentru această modificare, intră în setările de securitate ale contului de pe site."
       },
       "skins": {
         "skin": "Skin",
@@ -1951,7 +1954,15 @@
           "server": "Serviciile Minecraft au o problemă. Încearcă mai târziu."
         }
       },
-      "changeSkin": "Schimbă skinul"
+      "changeSkin": "Schimbă skinul",
+      "launcherEmailUnconfirmed": "încă neconfirmat",
+      "launcherFixEmail": "Corectează e-mailul",
+      "launcherFixEmailTitle": "Corectează adresa de e-mail",
+      "launcherFixEmailHelp": "Ai greșit adresa la înregistrare? Introdu adresa corectă și îți trimitem acolo linkul de confirmare. În primele 30 de zile, poți face asta o singură dată fără parolă.",
+      "launcherEmailCurrent": "Adresa actuală: {email}",
+      "launcherEmailNew": "Noua adresă de e-mail",
+      "launcherEmailSave": "Salvează",
+      "launcherEmailFixed": "Ți-am trimis un link la {email}. Deschide-l ca să-ți confirmi adresa de e-mail."
     },
     "phoneSignIn": {
       "title": "Conectare de pe telefon",

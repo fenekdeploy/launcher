@@ -189,6 +189,51 @@ final class ClassFile {
         return -1;
     }
 
+    /**
+     * Every method reference with this owner, name and descriptor: a class may hold the same
+     * one more than once, each a call site of its own.
+     */
+    List<Integer> findMethodRefs(String owner, String name, String descriptor) {
+        List<Integer> found = new ArrayList<>();
+        for (int i = 1; i < pool.size(); i++) {
+            if (tag(i) != 10) {
+                continue;
+            }
+            int[] r = refs(i);
+            int[] nt = refs(r[1]);
+            if (owner.equals(className(r[0]))
+                    && name.equals(utf8(nt[0]))
+                    && descriptor.equals(utf8(nt[1]))) {
+                found.add(i);
+            }
+        }
+        return found;
+    }
+
+    /**
+     * Points every method handle constant (a method reference such as {@code System::load},
+     * or a bootstrap argument) at method reference {@code from} to the static method
+     * {@code to} instead; returns how many. The static method takes the receiver first, so
+     * the handle's type stays the same.
+     */
+    int retargetHandles(int from, int to) {
+        int changed = 0;
+        for (int i = 1; i < pool.size(); i++) {
+            if (tag(i) != 15) {
+                continue;
+            }
+            byte[] raw = pool.get(i);
+            int index = ((raw[2] & 0xFF) << 8) | (raw[3] & 0xFF);
+            if (index == from) {
+                raw[1] = 6;
+                raw[2] = (byte) (to >> 8);
+                raw[3] = (byte) to;
+                changed++;
+            }
+        }
+        return changed;
+    }
+
     /** Every method reference with this owner and name: {@code [index, descriptor index]}. */
     List<int[]> methodRefs(String owner, String name) {
         List<int[]> found = new ArrayList<>();

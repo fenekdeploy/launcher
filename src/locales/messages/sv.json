@@ -868,7 +868,10 @@
         "adult_own_email": "Det är din egen e-postadress. Lägg till en förälders eller en annan vuxens e-postadress i stället.",
         "adult_kept": "En vuxens e-postadress har redan lagts till. Ta bort den först om du vill lägga till en annan.",
         "wrong_password": "Lösenordet stämmer inte. Kontrollera det och försök igen.",
-        "held": "Du fick nyligen tillbaka kontot, så det går inte att byta spelarnamn på 14 dagar."
+        "held": "Du fick nyligen tillbaka kontot, så det går inte att byta spelarnamn på 14 dagar.",
+        "email_taken": "E-postadressen används redan av ett annat konto.",
+        "password_needed": "Ange kontots lösenord för att byta e-postadress.",
+        "second_factor": "Tvåstegsverifiering är aktiverad för ditt konto. Gör den här ändringen i kontots säkerhetsinställningar på webbplatsen."
       },
       "skins": {
         "skin": "Utseende",
@@ -1951,7 +1954,15 @@
           "server": "Minecrafts tjänster har problem. Försök igen senare."
         }
       },
-      "changeSkin": "Byt utseende"
+      "changeSkin": "Byt utseende",
+      "launcherEmailUnconfirmed": "inte bekräftad än",
+      "launcherFixEmail": "Rätta e-postadress",
+      "launcherFixEmailTitle": "Rätta din e-postadress",
+      "launcherFixEmailHelp": "Skrev du fel adress när du skapade kontot? Ange rätt adress så skickar vi bekräftelselänken dit. Under de första 30 dagarna kan du göra det en gång utan lösenord.",
+      "launcherEmailCurrent": "Nuvarande: {email}",
+      "launcherEmailNew": "Ny e-postadress",
+      "launcherEmailSave": "Spara",
+      "launcherEmailFixed": "Vi har skickat en länk till {email}. Öppna den för att bekräfta din e-postadress."
     },
     "phoneSignIn": {
       "title": "Logga in via mobilen",

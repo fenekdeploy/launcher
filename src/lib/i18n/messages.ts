@@ -813,8 +813,16 @@ export type Messages = {
     readonly launcherWaiting: string;
     readonly launcherNick: string;
     readonly launcherEmailNotConfirmed: string;
+    readonly launcherEmailUnconfirmed: string;
     readonly launcherResend: string;
     readonly launcherResent: string;
+    readonly launcherFixEmail: string;
+    readonly launcherFixEmailTitle: string;
+    readonly launcherFixEmailHelp: string;
+    readonly launcherEmailCurrent: (values: { email: string | number }) => string;
+    readonly launcherEmailNew: string;
+    readonly launcherEmailSave: string;
+    readonly launcherEmailFixed: (values: { email: string | number }) => string;
     readonly launcherChangeNick: string;
     readonly launcherSaveNick: string;
     readonly launcherCancel: string;
@@ -840,6 +848,9 @@ export type Messages = {
       readonly adult_kept: string;
       readonly wrong_password: string;
       readonly held: string;
+      readonly email_taken: string;
+      readonly password_needed: string;
+      readonly second_factor: string;
       readonly server: string;
     };
     readonly launcherCheck: string;

@@ -215,6 +215,8 @@
     "allow-launcher-account-sign-out",
     "allow-launcher-account-set-nick",
     "allow-launcher-account-resend-confirmation",
+    "allow-launcher-account-email",
+    "allow-launcher-account-set-email",
     "allow-launcher-account-recheck",
     "allow-account-safety",
     "allow-account-safety-adult-email",

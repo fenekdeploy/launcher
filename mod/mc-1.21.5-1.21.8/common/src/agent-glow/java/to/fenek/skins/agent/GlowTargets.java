@@ -1,6 +1,7 @@
 package to.fenek.skins.agent;
 
 import to.fenek.skins.game.GlowLayer;
+import to.fenek.skins.game.WavyCape;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.EntityModel;
@@ -34,7 +35,9 @@ public final class GlowTargets {
     public static void cape(HumanoidModel<?> model, PoseStack pose, VertexConsumer buffer, int light, int overlay,
             CapeLayer layer, PoseStack at, MultiBufferSource buffers, int lit, PlayerRenderState state, float yRot,
             float xRot) {
-        model.renderToBuffer(pose, buffer, light, overlay);
+        if (!WavyCape.render(model, state, pose, buffer, light, overlay)) {
+            model.renderToBuffer(pose, buffer, light, overlay);
+        }
         GlowLayer.cape(model, state, pose, buffers);
     }
 

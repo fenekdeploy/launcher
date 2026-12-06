@@ -866,7 +866,10 @@
         "adult_own_email": "Itu e-mel anda sendiri. Masukkan e-mel ibu bapa atau orang dewasa lain.",
         "adult_kept": "E-mel orang dewasa sudah ditambahkan. Buang e-mel itu dahulu sebelum menambahkan yang lain.",
         "wrong_password": "Kata laluan itu tidak betul. Semak dan cuba lagi.",
-        "held": "Akaun ini baru dipulihkan, jadi nama panggilannya tidak boleh ditukar selama 14 hari."
+        "held": "Akaun ini baru dipulihkan, jadi nama panggilannya tidak boleh ditukar selama 14 hari.",
+        "email_taken": "Alamat e-mel itu sudah digunakan oleh akaun lain.",
+        "password_needed": "Masukkan kata laluan akaun anda untuk menukar e-mel.",
+        "second_factor": "Pengesahan dua langkah diaktifkan untuk akaun anda. Buat perubahan ini dalam tetapan keselamatan akaun di laman web."
       },
       "skins": {
         "cape": "Jubah",
@@ -1951,7 +1954,15 @@
       },
       "addLauncherHint": "Rakan, sembang, dunia dan skin. Percuma, hanya perlukan e-mel.",
       "changeSkin": "Tukar skin",
-      "launcherSkin": "Skin dan jubah"
+      "launcherSkin": "Skin dan jubah",
+      "launcherEmailUnconfirmed": "belum disahkan",
+      "launcherFixEmail": "Betulkan e-mel",
+      "launcherFixEmailTitle": "Betulkan alamat e-mel",
+      "launcherFixEmailHelp": "Tersalah taip alamat e-mel semasa mendaftar? Masukkan alamat yang betul dan kami akan menghantar pautan pengesahan ke situ. Dalam 30 hari pertama, anda boleh berbuat demikian sekali tanpa kata laluan.",
+      "launcherEmailCurrent": "Alamat semasa: {email}",
+      "launcherEmailNew": "E-mel baharu",
+      "launcherEmailSave": "Simpan",
+      "launcherEmailFixed": "Kami telah menghantar pautan ke {email}. Buka pautan itu untuk mengesahkan e-mel anda."
     },
     "phoneSignIn": {
       "title": "Log masuk dari telefon",

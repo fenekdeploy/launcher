@@ -628,6 +628,7 @@ mod tests {
         );
     }
 
+    #[cfg(dev_tree)] // its shared/ file stays in the development repository
     #[test]
     fn the_touch_controls_help_opens_in_the_launchers_language_and_no_other_page() {
         let shared: serde_json::Value =
@@ -698,6 +699,7 @@ mod tests {
         );
     }
 
+    #[cfg(dev_tree)] // its shared/ file stays in the development repository
     #[test]
     fn external_links_override_stays_strictly_on_the_built_in_host() {
         let shared: serde_json::Value =

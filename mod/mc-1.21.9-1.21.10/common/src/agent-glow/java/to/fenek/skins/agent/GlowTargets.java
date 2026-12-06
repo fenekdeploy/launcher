@@ -1,6 +1,7 @@
 package to.fenek.skins.agent;
 
 import to.fenek.skins.game.GlowLayer;
+import to.fenek.skins.game.WavyCape;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.RenderType;
@@ -34,7 +35,10 @@ public final class GlowTargets {
     @SuppressWarnings({"rawtypes", "unchecked"})
     public static void cape(SubmitNodeCollector collector, Model model, Object state, PoseStack pose, RenderType type,
             int light, int overlay, int outline, ModelFeatureRenderer.CrumblingOverlay crumbling, CapeLayer layer) {
-        collector.submitModel(model, state, pose, type, light, overlay, outline, crumbling);
+        if (!(state instanceof AvatarRenderState)
+                || !WavyCape.submit(collector, model, (AvatarRenderState) state, pose, type, light, overlay, outline)) {
+            collector.submitModel(model, state, pose, type, light, overlay, outline, crumbling);
+        }
         if (state instanceof AvatarRenderState) {
             GlowLayer.cape(collector, model, (AvatarRenderState) state, pose);
         }

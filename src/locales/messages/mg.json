@@ -868,7 +868,10 @@
         "adult_kept": "Efa nampiana ny adiresy mailakan'olon-dehibe iray. Esory aloha io vao manampy hafa.",
         "wrong_password": "Diso ilay tenimiafina. Hamarino ary andramo indray.",
         "adult_own_email": "Adiresy mailakao manokana io. Ampio kosa ny adiresy mailakan'ny ray aman-dreninao na olon-dehibe hafa.",
-        "held": "Vao haingana no tafaverina taminao ity kaonty ity, ka tsy azo ovaina mandritra ny 14 andro ny anaran'ny mpilalao."
+        "held": "Vao haingana no tafaverina taminao ity kaonty ity, ka tsy azo ovaina mandritra ny 14 andro ny anaran'ny mpilalao.",
+        "email_taken": "Efa ampiasain'ny kaonty hafa io adiresy mailaka io.",
+        "password_needed": "Ampidiro ny tenimiafin'ny kaontinao raha hanova ny adiresy mailakao.",
+        "second_factor": "Mandeha ny fanamarinana dingana roa amin'ny kaontinao. Ataovy ao amin'ny fikirakirana fiarovana ny kaontinao ao amin'ny tranonkala io fanovana io."
       },
       "skins": {
         "skin": "Skin",
@@ -1951,7 +1954,15 @@
           "server": "Misy olana amin'ny tolotra Minecraft. Andramo indray aoriana."
         }
       },
-      "changeSkin": "Hanova skin"
+      "changeSkin": "Hanova skin",
+      "launcherEmailUnconfirmed": "mbola tsy voamarina",
+      "launcherFixEmail": "Hanitsy mailaka",
+      "launcherFixEmailTitle": "Hanitsy adiresy mailaka",
+      "launcherFixEmailHelp": "Diso fanoratra ny adiresy tamin'ny fisoratana anarana? Ampidiro ny adiresy marina dia halefanay any ny rohy fanamarinana. Ao anatin'ny 30 andro voalohany, afaka manao izany indray mandeha tsy mila tenimiafina ianao.",
+      "launcherEmailCurrent": "Adiresy ankehitriny: {email}",
+      "launcherEmailNew": "Adiresy mailaka vaovao",
+      "launcherEmailSave": "Hitahiry",
+      "launcherEmailFixed": "Nandefa rohy tany amin'ny {email} izahay. Sokafy ilay rohy hanamarinana ny mailakao."
     },
     "phoneSignIn": {
       "title": "Hiditra amin'ny finday",

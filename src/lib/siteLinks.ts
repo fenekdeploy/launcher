@@ -131,6 +131,18 @@ export function openScreenOf(value: unknown): OpenScreen | null {
   return OPEN_SCREENS.find((screen) => screen === slug) ?? null;
 }
 
+/** A game version's id as the core passes it (`fenek://version/<id>`, site_link.rs
+ * `version_id`). */
+const VERSION_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+
+/** The game version a link from the core asks the new-installation form to choose, or
+ * null. The form picks it only when the version list has it. */
+export function versionLinkOf(value: unknown): string | null {
+  if (value === null || typeof value !== 'object') return null;
+  const { kind, slug } = value as { kind?: unknown; slug?: unknown };
+  return kind === 'version' && typeof slug === 'string' && VERSION_ID.test(slug) ? slug : null;
+}
+
 /** A pack's code as the core passes it (`mods::share`): eight symbols, no 0/O, 1/I/L. */
 export const SHARE_CODE = /^[2-9A-HJKMNP-Z]{8}$/;
 

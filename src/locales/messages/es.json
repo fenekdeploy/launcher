@@ -866,7 +866,10 @@
         "adult_own_email": "Ese es su propio correo. Añada el de su padre, su madre u otro adulto.",
         "adult_kept": "Ya se ha añadido el correo de un adulto. Para añadir otro, elimine primero el actual.",
         "wrong_password": "La contraseña no es correcta. Revísela e inténtelo de nuevo.",
-        "held": "La cuenta se ha recuperado hace poco, así que no se puede cambiar el nick durante 14 días."
+        "held": "La cuenta se ha recuperado hace poco, así que no se puede cambiar el nick durante 14 días.",
+        "email_taken": "Ese correo ya está vinculado a otra cuenta.",
+        "password_needed": "Para cambiar el correo, introduzca la contraseña de su cuenta.",
+        "second_factor": "La cuenta tiene activada la verificación en dos pasos. Este cambio se hace en los ajustes de seguridad de la cuenta en la web."
       },
       "skins": {
         "cape": "Capa",
@@ -1951,7 +1954,15 @@
       },
       "addLauncherHint": "Amigos, chats, mundos y aspectos. Es gratis, solo necesitas un correo electrónico.",
       "launcherSkin": "Aspecto y capa",
-      "changeSkin": "Cambiar aspecto"
+      "changeSkin": "Cambiar aspecto",
+      "launcherEmailUnconfirmed": "aún sin confirmar",
+      "launcherFixEmail": "Corregir correo",
+      "launcherFixEmailTitle": "Corregir tu correo",
+      "launcherFixEmailHelp": "¿Te equivocaste al escribir tu correo al registrarte? Introduce la dirección correcta y te enviaremos allí el enlace de confirmación. Durante los primeros 30 días puedes hacerlo una vez sin contraseña.",
+      "launcherEmailCurrent": "Actual: {email}",
+      "launcherEmailNew": "Nuevo correo",
+      "launcherEmailSave": "Guardar",
+      "launcherEmailFixed": "Te hemos enviado un enlace a {email}. Ábrelo para confirmar tu correo."
     },
     "phoneSignIn": {
       "title": "Inicia sesión desde el móvil",

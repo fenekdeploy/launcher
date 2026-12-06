@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -34,7 +35,7 @@ public final class GlowLayer extends RenderLayer<AvatarRenderState, PlayerModel>
         }
     }
 
-    /** The cape just drawn by its layer, again in its glow if it has one. */
+    /** The cape just drawn by its layer, again in its glow if it has one, waving as it does. */
     public static void cape(SubmitNodeCollector collector, Model<? super AvatarRenderState> model,
             AvatarRenderState state, PoseStack pose) {
         if (state.skin == null || state.skin.cape() == null) {
@@ -42,8 +43,12 @@ public final class GlowLayer extends RenderLayer<AvatarRenderState, PlayerModel>
         }
         Identifier glow = FenekSkins.glow(state.skin.cape().texturePath());
         if (glow != null) {
-            Across.submitModel(collector.order(1), model, state, pose, RenderTypes.entityTranslucent(glow),
-                    FenekSkins.FULL_LIGHT, OverlayTexture.NO_OVERLAY, 0);
+            RenderType type = RenderTypes.entityTranslucent(glow);
+            if (!WavyCape.submit(collector.order(1), model, state, pose, type, FenekSkins.FULL_LIGHT,
+                    OverlayTexture.NO_OVERLAY, 0)) {
+                Across.submitModel(collector.order(1), model, state, pose, type, FenekSkins.FULL_LIGHT,
+                        OverlayTexture.NO_OVERLAY, 0);
+            }
         }
     }
 }

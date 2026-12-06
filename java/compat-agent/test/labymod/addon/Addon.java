@@ -24,5 +24,6 @@ public class Addon {
         media.Player.run();
         old.Old.run();
         hidden.Maker.run();
+        twin.Twin.run();
     }
 }

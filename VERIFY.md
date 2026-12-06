@@ -49,6 +49,24 @@ bash build/verify-macos.sh Fenek-Launcher_${v}_aarch64.dmg unsigned-Fenek-Launch
 removes the signatures (`codesign --remove-signature` on every program and library, and
 the `_CodeSignature` folders) and compares what is left.
 
+## The skins mod
+
+The launcher adds its skins mod (`fenekskins-*.jar`, from [`mod/`](mod/)) to the game. It
+downloads the jars from the launcher's update server by a list signed with the launcher's
+update key, and checks each jar's SHA-256 against that list. The mod is built here too, for
+every version, from the tag's `mod/` code, and the Build workflow's `skins-mod-check` job
+compares those jars with the ones the list names
+([`.github/skins-mod-check.py`](.github/skins-mod-check.py)). A jar is either the same,
+byte for byte, or the jar of an older mod version whose code is the same, with only the
+version in the loader's metadata different: a mod release keeps such a jar instead of
+building a new one. The result is `skins-mod-check.txt` in the release; the jars built here
+are the `skins-mod-built-*.tar.gz` files, each jar attested:
+
+```sh
+tar -xzf skins-mod-built-mc-1.21.11.tar.gz
+gh attestation verify fenekskins-fabric-1.21.11-*.jar --repo fenekdeploy/launcher
+```
+
 ## Building it yourself
 
 The [`build/`](build/) scripts are the whole build, the same steps the workflow runs;

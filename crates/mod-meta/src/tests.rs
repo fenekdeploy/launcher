@@ -1942,6 +1942,42 @@ mod risk_tests {
             ["vulkan_only", "desktop_gl"]
         );
     }
+
+    /// A zip whose single entry claims `claimed` bytes in both headers but inflates
+    /// `real.len()` bytes.
+    fn lying_zip(name: &str, real: &[u8], claimed: u32) -> Vec<u8> {
+        let mut jar = zip_of(&[(name, real)]);
+        let local = jar.windows(4).position(|w| w == b"PK\x03\x04").unwrap();
+        jar[local + 22..local + 26].copy_from_slice(&claimed.to_le_bytes());
+        let central = jar.windows(4).position(|w| w == b"PK\x01\x02").unwrap();
+        jar[central + 24..central + 28].copy_from_slice(&claimed.to_le_bytes());
+        jar
+    }
+
+    fn walk_with(jar: &[u8], class_bytes: u64, jar_bytes: u64) -> crate::risk::Budget {
+        let mut budget = crate::risk::Budget {
+            classes: 1000,
+            class_bytes,
+            jars: 1000,
+            jar_bytes,
+        };
+        let mut state = crate::risk::ScanState::default();
+        let mut zip = zip::ZipArchive::new(std::io::Cursor::new(jar)).unwrap();
+        crate::risk::walk(&mut zip, 0, &mut budget, &mut state);
+        assert!(state.finish().is_empty());
+        budget
+    }
+
+    #[test]
+    fn an_entry_that_inflates_past_its_size_is_paid_for_and_stops_early() {
+        // Claims 100 bytes, holds 1 MiB: the read stops at the claim and fails its
+        // checksum, and the claim is still charged.
+        let big = vec![0u8; 1024 * 1024];
+        let class = lying_zip("a/Lie.class", &big, 100);
+        assert_eq!(walk_with(&class, 1000, 1000).class_bytes, 900);
+        let jar = lying_zip("META-INF/jars/lie.jar", &big, 100);
+        assert_eq!(walk_with(&jar, 1000, 1000).jar_bytes, 900);
+    }
 }
 
 #[test]

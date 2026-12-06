@@ -42,6 +42,12 @@ public final class GlowLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         }
     }
 
+    /** The cape itself, as the game draws it: what the agents' cape hook calls before its glow. */
+    public static void cloak(PlayerModel<?> model, AbstractClientPlayer player, PoseStack pose,
+            VertexConsumer buffer, int light, int overlay, float walk, float ticks) {
+        model.renderCloak(pose, buffer, light, overlay);
+    }
+
     /** The cape just drawn by its layer, again in its glow if it has one. */
     public static void cape(PlayerModel<?> model, AbstractClientPlayer player, PoseStack pose,
             MultiBufferSource buffers) {

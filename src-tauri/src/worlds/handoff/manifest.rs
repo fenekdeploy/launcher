@@ -472,10 +472,10 @@ pub fn assemble_world(
                 fs::create_dir_all(parent)
                     .map_err(|e| LauncherError::from_io(&e, "Saving the world"))?;
             }
-            if fs::hard_link(&blob, &dest).is_err() {
-                fs::copy(&blob, &dest)
-                    .map_err(|e| LauncherError::from_io(&e, "Saving the world"))?;
-            }
+            // A copy, never a hard link: two entries with the same bytes (a pack's
+            // config override and the server's copy of it) would share one file, and
+            // the server, which may write in `server/`, would change the pack's.
+            fs::copy(&blob, &dest).map_err(|e| LauncherError::from_io(&e, "Saving the world"))?;
         }
 
         let mut settings = manifest.settings.clone();

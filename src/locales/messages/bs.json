@@ -868,7 +868,10 @@
         "adult_own_email": "To je vaša adresa e-pošte. Dodajte adresu roditelja ili druge odrasle osobe.",
         "adult_kept": "Adresa e-pošte odrasle osobe je već dodana. Prvo je uklonite kako biste dodali drugu.",
         "wrong_password": "Lozinka nije ispravna. Provjerite je i pokušajte ponovo.",
-        "held": "Račun je nedavno vraćen, pa se nadimak ne može promijeniti 14 dana."
+        "held": "Račun je nedavno vraćen, pa se nadimak ne može promijeniti 14 dana.",
+        "email_taken": "Ova adresa e-pošte je već povezana s drugim računom.",
+        "password_needed": "Za promjenu adrese e-pošte unesi lozinku svog računa.",
+        "second_factor": "Na tvom računu je uključena provjera u dva koraka. Ovu promjenu napravi u sigurnosnim postavkama računa na web-stranici."
       },
       "skins": {
         "skin": "Izgled",
@@ -1951,7 +1954,15 @@
           "server": "Minecraft servisi imaju problem. Pokušaj kasnije."
         }
       },
-      "changeSkin": "Promijeni izgled"
+      "changeSkin": "Promijeni izgled",
+      "launcherEmailUnconfirmed": "još nije potvrđen",
+      "launcherFixEmail": "Ispravi e-mail",
+      "launcherFixEmailTitle": "Ispravi e-mail adresu",
+      "launcherFixEmailHelp": "Greška u adresi pri registraciji? Unesi ispravnu adresu i na nju ćemo poslati poveznicu za potvrdu. U prvih 30 dana to možeš uraditi jednom bez lozinke.",
+      "launcherEmailCurrent": "Trenutno: {email}",
+      "launcherEmailNew": "Nova e-mail adresa",
+      "launcherEmailSave": "Sačuvaj",
+      "launcherEmailFixed": "Poslali smo poveznicu na {email}. Otvori je da potvrdiš e-mail."
     },
     "phoneSignIn": {
       "title": "Prijava s telefona",

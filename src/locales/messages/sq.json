@@ -868,7 +868,10 @@
         "adult_own_email": "Ky është emaili juaj. Shtoni emailin e një prindi ose të një të rrituri tjetër.",
         "adult_kept": "Emaili i një të rrituri është shtuar tashmë. Hiqeni më parë që të shtoni një tjetër.",
         "wrong_password": "Fjalëkalimi nuk është i saktë. Kontrollojeni dhe provoni përsëri.",
-        "held": "Llogaria është rikthyer së fundmi, ndaj nofka nuk mund të ndryshohet për 14 ditë."
+        "held": "Llogaria është rikthyer së fundmi, ndaj nofka nuk mund të ndryshohet për 14 ditë.",
+        "email_taken": "Kjo adresë emaili është e lidhur me një llogari tjetër.",
+        "password_needed": "Për të ndryshuar emailin, shkruani fjalëkalimin e llogarisë.",
+        "second_factor": "Llogaria ka të aktivizuar verifikimin me dy hapa. Ky ndryshim bëhet te cilësimet e sigurisë së llogarisë në faqen e internetit."
       },
       "skins": {
         "skin": "Pamje",
@@ -1951,7 +1954,15 @@
           "server": "Shërbimet e Minecraft kanë një problem. Provo më vonë."
         }
       },
-      "changeSkin": "Ndrysho pamjen"
+      "changeSkin": "Ndrysho pamjen",
+      "launcherEmailUnconfirmed": "ende s’është konfirmuar",
+      "launcherFixEmail": "Korrigjo email-in",
+      "launcherFixEmailTitle": "Korrigjo adresën e email-it",
+      "launcherFixEmailHelp": "E shkruat gabim adresën gjatë regjistrimit? Shkruani adresën e saktë dhe do t’ju dërgojmë aty lidhjen e konfirmimit. Gjatë 30 ditëve të para, mund ta bëni këtë një herë pa fjalëkalim.",
+      "launcherEmailCurrent": "Adresa aktuale: {email}",
+      "launcherEmailNew": "Email-i i ri",
+      "launcherEmailSave": "Ruaj",
+      "launcherEmailFixed": "Dërguam një lidhje në {email}. Hapeni për të konfirmuar email-in."
     },
     "phoneSignIn": {
       "title": "Hyr nga telefoni",

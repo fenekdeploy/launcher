@@ -868,7 +868,10 @@
         "adult_own_email": "Tā ir jūsu pašu e-pasta adrese. Pievienojiet vecāka vai cita pieaugušā e-pasta adresi.",
         "adult_kept": "Pieaugušā e-pasta adrese jau ir pievienota. Lai pievienotu citu, vispirms noņemiet esošo.",
         "wrong_password": "Parole nav pareiza. Pārbaudiet to un mēģiniet vēlreiz.",
-        "held": "Konts nesen tika atgūts, tāpēc 14 dienas tā segvārdu nevar mainīt."
+        "held": "Konts nesen tika atgūts, tāpēc 14 dienas tā segvārdu nevar mainīt.",
+        "email_taken": "Šī e-pasta adrese jau ir piesaistīta citam kontam.",
+        "password_needed": "Lai mainītu e-pasta adresi, ievadiet konta paroli.",
+        "second_factor": "Kontam ir ieslēgta divpakāpju verifikācija. Šīs izmaiņas var veikt konta drošības iestatījumos tīmekļvietnē."
       },
       "skins": {
         "skin": "Izskats",
@@ -1951,7 +1954,15 @@
           "server": "Minecraft pakalpojumos radusies problēma. Mēģini vēlāk."
         }
       },
-      "changeSkin": "Mainīt izskatu"
+      "changeSkin": "Mainīt izskatu",
+      "launcherEmailUnconfirmed": "vēl nav apstiprināts",
+      "launcherFixEmail": "Labot e-pastu",
+      "launcherFixEmailTitle": "Labot e-pasta adresi",
+      "launcherFixEmailHelp": "Reģistrējoties kļūdījāties e-pasta adresē? Ievadiet pareizo adresi, un mēs uz to nosūtīsim apstiprinājuma saiti. Pirmajās 30 dienās to var izdarīt vienu reizi bez paroles.",
+      "launcherEmailCurrent": "Pašreizējā adrese: {email}",
+      "launcherEmailNew": "Jaunā e-pasta adrese",
+      "launcherEmailSave": "Saglabāt",
+      "launcherEmailFixed": "Nosūtījām saiti uz {email}. Atveriet to, lai apstiprinātu savu e-pasta adresi."
     },
     "phoneSignIn": {
       "title": "Pieraksties no tālruņa",

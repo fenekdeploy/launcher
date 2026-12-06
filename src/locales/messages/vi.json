@@ -868,7 +868,10 @@
         "adult_own_email": "Đây là email của chính bạn. Hãy thêm email của bố mẹ hoặc người lớn khác.",
         "adult_kept": "Đã thêm email của người lớn. Hãy xóa email này trước khi thêm email khác.",
         "wrong_password": "Mật khẩu không đúng. Hãy kiểm tra rồi thử lại.",
-        "held": "Tài khoản vừa được khôi phục nên bạn chưa thể đổi tên người chơi trong 14 ngày."
+        "held": "Tài khoản vừa được khôi phục nên bạn chưa thể đổi tên người chơi trong 14 ngày.",
+        "email_taken": "Email này đã được liên kết với tài khoản khác.",
+        "password_needed": "Hãy nhập mật khẩu tài khoản để đổi email.",
+        "second_factor": "Tài khoản đã bật xác minh hai bước. Hãy thực hiện thay đổi này trong phần cài đặt bảo mật tài khoản trên trang web."
       },
       "skins": {
         "skin": "Ngoại hình",
@@ -1951,7 +1954,15 @@
           "server": "Các dịch vụ Minecraft đang gặp sự cố. Hãy thử lại sau."
         }
       },
-      "changeSkin": "Đổi ngoại hình"
+      "changeSkin": "Đổi ngoại hình",
+      "launcherEmailUnconfirmed": "chưa được xác nhận",
+      "launcherFixEmail": "Sửa email",
+      "launcherFixEmailTitle": "Sửa địa chỉ email",
+      "launcherFixEmailHelp": "Bạn nhập nhầm địa chỉ email khi đăng ký? Hãy nhập địa chỉ đúng, chúng tôi sẽ gửi liên kết xác nhận đến đó. Trong 30 ngày đầu, bạn có thể sửa một lần mà không cần mật khẩu.",
+      "launcherEmailCurrent": "Hiện tại: {email}",
+      "launcherEmailNew": "Email mới",
+      "launcherEmailSave": "Lưu",
+      "launcherEmailFixed": "Đã gửi liên kết đến {email}. Hãy mở liên kết để xác nhận email của bạn."
     },
     "phoneSignIn": {
       "title": "Đăng nhập từ điện thoại",

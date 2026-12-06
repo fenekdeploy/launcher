@@ -868,7 +868,10 @@
         "adult_own_email": "这是您自己的邮箱，请改用家长或其他成年人的邮箱。",
         "adult_kept": "已添加成年人的邮箱。如需添加其他邮箱，请先移除当前邮箱。",
         "wrong_password": "密码不正确，请检查后重试。",
-        "held": "账户最近才找回，14 天内无法更改玩家名。"
+        "held": "账户最近才找回，14 天内无法更改玩家名。",
+        "email_taken": "这个邮箱已绑定其他账户。",
+        "password_needed": "如需更改邮箱，请输入账户密码。",
+        "second_factor": "账户已开启两步验证，请前往网站上的账户安全设置进行此项更改。"
       },
       "skins": {
         "skin": "皮肤",
@@ -1951,7 +1954,15 @@
           "server": "Minecraft 服务出现问题，请稍后重试。"
         }
       },
-      "changeSkin": "更换皮肤"
+      "changeSkin": "更换皮肤",
+      "launcherEmailUnconfirmed": "尚未验证",
+      "launcherFixEmail": "更正邮箱",
+      "launcherFixEmailTitle": "更正邮箱地址",
+      "launcherFixEmailHelp": "注册时填错了邮箱地址？请输入正确的地址，我们会向该邮箱发送验证链接。注册后的前 30 天内，可免密码更正一次。",
+      "launcherEmailCurrent": "当前邮箱：{email}",
+      "launcherEmailNew": "新邮箱地址",
+      "launcherEmailSave": "保存",
+      "launcherEmailFixed": "验证链接已发送至 {email}。请打开链接，完成邮箱验证。"
     },
     "phoneSignIn": {
       "title": "用手机登录",

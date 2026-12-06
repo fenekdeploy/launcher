@@ -868,7 +868,10 @@
         "adult_own_email": "C’est votre propre adresse e-mail. Ajoutez plutôt celle d’un parent ou d’un autre adulte.",
         "adult_kept": "L’adresse e-mail d’un adulte est déjà ajoutée. Supprimez-la avant d’en ajouter une autre.",
         "wrong_password": "Ce mot de passe est incorrect. Vérifiez-le et réessayez.",
-        "held": "Vous avez récupéré ce compte récemment. Son pseudo ne peut donc pas être modifié pendant 14 jours."
+        "held": "Vous avez récupéré ce compte récemment. Son pseudo ne peut donc pas être modifié pendant 14 jours.",
+        "email_taken": "Cette adresse e-mail est déjà associée à un autre compte.",
+        "password_needed": "Pour changer d’adresse e-mail, saisissez le mot de passe de votre compte.",
+        "second_factor": "La vérification en deux étapes est activée sur votre compte. Pour effectuer cette modification, rendez-vous dans les paramètres de sécurité de votre compte sur le site."
       },
       "skins": {
         "skin": "Skin",
@@ -1951,7 +1954,15 @@
           "server": "Les services Minecraft rencontrent un problème. Réessayez plus tard."
         }
       },
-      "changeSkin": "Changer de skin"
+      "changeSkin": "Changer de skin",
+      "launcherEmailUnconfirmed": "pas encore confirmée",
+      "launcherFixEmail": "Corriger l’e-mail",
+      "launcherFixEmailTitle": "Corriger votre adresse e-mail",
+      "launcherFixEmailHelp": "Une erreur dans votre adresse lors de l’inscription ? Saisissez la bonne adresse pour y recevoir le lien de confirmation. Pendant les 30 premiers jours, vous pouvez la corriger une fois sans mot de passe.",
+      "launcherEmailCurrent": "Adresse actuelle : {email}",
+      "launcherEmailNew": "Nouvelle adresse e-mail",
+      "launcherEmailSave": "Enregistrer",
+      "launcherEmailFixed": "Un lien a été envoyé à {email}. Ouvrez-le pour confirmer votre adresse e-mail."
     },
     "phoneSignIn": {
       "title": "Connexion par téléphone",

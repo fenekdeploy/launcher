@@ -18,6 +18,7 @@ import {
   playLinkOf,
   serverLinkOf,
   shareLinkOf,
+  versionLinkOf,
   type OpenScreen,
   type PlayLink,
 } from '../lib/siteLinks';
@@ -580,7 +581,16 @@ export function App() {
   const openShare = useRef<(code: string) => void>(() => undefined);
   const openScreen = useRef<(screen: OpenScreen) => void>(() => undefined);
   const openInstance = useRef<(link: InstanceLink) => void>(() => undefined);
+  const openVersion = useRef<(version: string) => void>(() => undefined);
   useEffect(() => {
+    // A game version's link from the site's "Almost there!": the new-installation form
+    // with it chosen, as the feed's Install opens it. Creating stays a press.
+    openVersion.current = (version) => {
+      leaveGuarded(() => {
+        navigate('home');
+        setCreateRequest({ version, loader: null, at: Date.now() });
+      });
+    };
     // An installation's shortcut or Steam tile: its page, and its game when the
     // core says the shortcut is the installation's own.
     openInstance.current = (link) => {
@@ -680,7 +690,9 @@ export function App() {
           const share = shareLinkOf(link);
           const screen = openScreenOf(link);
           const instance = instanceLinkOf(link);
+          const version = versionLinkOf(link);
           if (instance !== null) openInstance.current(instance);
+          else if (version !== null) openVersion.current(version);
           else if (server !== null) openServer.current(server, playLinkOf(link) ?? undefined);
           else if (share !== null) openShare.current(share);
           else if (screen !== null) openScreen.current(screen);

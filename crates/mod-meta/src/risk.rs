@@ -131,22 +131,22 @@ pub fn phone_risks_bytes(jar: &[u8]) -> PhoneRisks {
     phone_risks(Cursor::new(jar))
 }
 
-struct Budget {
-    classes: usize,
-    class_bytes: u64,
-    jars: usize,
-    jar_bytes: u64,
+pub(crate) struct Budget {
+    pub(crate) classes: usize,
+    pub(crate) class_bytes: u64,
+    pub(crate) jars: usize,
+    pub(crate) jar_bytes: u64,
 }
 
 #[derive(Default)]
-struct ScanState {
+pub(crate) struct ScanState {
     risks: PhoneRisks,
     has_bundled_native: bool,
     has_runtime_dl_class: bool,
 }
 
 impl ScanState {
-    fn finish(mut self) -> PhoneRisks {
+    pub(crate) fn finish(mut self) -> PhoneRisks {
         if self.has_runtime_dl_class && !self.has_bundled_native {
             self.risks.insert(PhoneRisk::RuntimeNativeDl);
         }
@@ -154,7 +154,7 @@ impl ScanState {
     }
 }
 
-fn walk<R: Read + Seek>(
+pub(crate) fn walk<R: Read + Seek>(
     zip: &mut zip::ZipArchive<R>,
     depth: usize,
     budget: &mut Budget,
@@ -189,12 +189,14 @@ fn walk<R: Read + Seek>(
                 continue;
             }
             budget.classes -= 1;
+            // The claimed size is paid before inflating: an entry that lies about its size
+            // or breaks off still inflated up to its claim, and must not do it for free.
+            budget.class_bytes -= size;
             let mut bytes = Vec::with_capacity(size.min(64 * 1024) as usize);
             match (&mut entry).take(size + 1).read_to_end(&mut bytes) {
                 Ok(n) if n as u64 <= size => {}
                 _ => continue,
             }
-            budget.class_bytes = budget.class_bytes.saturating_sub(bytes.len() as u64);
             scan_class_bytes(&bytes, state);
         } else if lower.ends_with(".jar") && depth + 1 < MAX_DEPTH {
             let size = entry.size();
@@ -202,12 +204,12 @@ fn walk<R: Read + Seek>(
                 continue;
             }
             budget.jars -= 1;
+            budget.jar_bytes -= size;
             let mut bytes = Vec::new();
             match (&mut entry).take(size + 1).read_to_end(&mut bytes) {
                 Ok(n) if n as u64 <= size => {}
                 _ => continue,
             }
-            budget.jar_bytes = budget.jar_bytes.saturating_sub(bytes.len() as u64);
             drop(entry);
             if let Ok(mut inner) = zip::ZipArchive::new(Cursor::new(bytes)) {
                 walk(&mut inner, depth + 1, budget, state);

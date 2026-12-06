@@ -8,11 +8,13 @@ import { StatusBadge } from '../../components/StatusBadge';
 import forms from '../../components/forms.module.css';
 import type { LauncherAccountProblem, LauncherAccountView } from '../../lib/contracts';
 import { accountProblem, ipc } from '../../lib/ipc';
+import { onPhone } from '../../lib/phone';
 import { strings } from '../../lib/strings';
 import { useCommand } from '../../lib/useCommand';
 import { showFriends } from '../friends/showChat';
 import styles from './Accounts.module.css';
 import { AccountSafetyDialog, SignOutDialog } from './AccountSafety';
+import { EmailFixDialog } from './EmailFixDialog';
 import { LauncherPitch } from './LauncherPitch';
 import { OnlineFriends, OwnFigure, ProfileTiles } from './LauncherProfile';
 import { useCloset, useProfileFriends } from './useProfile';
@@ -41,7 +43,8 @@ interface Props {
 
 /** The launcher account first on the screen (Accounts variant 1): signed
  * out, what it gives and Create / Sign in, which open its own window; signed in, its
- * figure, nick, skin, friends and worlds, email confirmation, and the rest in its ⋯.
+ * figure, nick, skin, friends and worlds, email confirmation (and a wrong address put
+ * right), and the rest in its ⋯.
  * Passwords are only typed on oauth.lapi.sh's pages, never here. */
 export function LauncherAccountCard({
   view,
@@ -68,6 +71,7 @@ export function LauncherAccountCard({
   const lastCheck = useRef(0);
   const [safety, setSafety] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [fixing, setFixing] = useState(false);
 
   /** Asks the server whether the email is confirmed now. Quiet: only the badge changes
    * (the automatic check when the launcher comes back). */
@@ -92,6 +96,23 @@ export function LauncherAccountCard({
   // Confirming happens in the browser: back in the launcher, look again (at most every
   // 15 seconds).
   const waiting = signedIn && !view.emailVerified && !view.needsSignIn;
+  // The address waiting to be confirmed, in sight on the card so a typo shows at once;
+  // read again after it is fixed. Never kept.
+  const [readAddress, setAddress] = useState<string | null>(null);
+  const address = waiting ? readAddress : null;
+  useEffect(() => {
+    if (!waiting) return undefined;
+    let live = true;
+    ipc.launcherAccountEmail().then(
+      (email) => {
+        if (live) setAddress(typeof email === 'string' && email !== '' ? email : null);
+      },
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [waiting, done]);
   const recheckRef = useRef(recheck);
   useEffect(() => {
     recheckRef.current = recheck;
@@ -124,7 +145,18 @@ export function LauncherAccountCard({
     }
   };
 
+  /** "Fix email": a button beside "Resend" on a computer, the ⋯'s first item on a phone,
+   * whose card keeps one primary and one other button. */
+  const fixEmail = () => {
+    setDone(null);
+    setProblem(null);
+    setFixing(true);
+  };
+
   const entries: MenuItem[] = [];
+  if (signedIn && !view.needsSignIn && !view.emailVerified && onPhone()) {
+    entries.push({ kind: 'item', key: 'email', label: a.launcherFixEmail, onSelect: fixEmail });
+  }
   if (signedIn && !view.needsSignIn) {
     entries.push(
       {
@@ -183,7 +215,19 @@ export function LauncherAccountCard({
   const badge = view.needsSignIn ? (
     <StatusBadge tone="warning" label={a.launcherSignInEnded} />
   ) : !view.emailVerified ? (
-    <StatusBadge tone="warning" label={a.launcherEmailNotConfirmed} />
+    <span className={styles.emailState}>
+      <Icon name="mail" size={16} />
+      {address === null ? (
+        a.launcherEmailNotConfirmed
+      ) : (
+        <>
+          <bdi className={styles.emailAddress} dir="ltr">
+            {address}
+          </bdi>
+          <span className={styles.emailWord}>{a.launcherEmailUnconfirmed}</span>
+        </>
+      )}
+    </span>
   ) : null;
 
   const windowBusy = view.signingIn || open.pending;
@@ -281,7 +325,24 @@ export function LauncherAccountCard({
           >
             {a.launcherResend}
           </Button>
+          {!onPhone() && (
+            <Button size="small" onClick={fixEmail}>
+              {a.launcherFixEmail}
+            </Button>
+          )}
         </div>
+        {fixing && (
+          <EmailFixDialog
+            onDone={(email) => {
+              setFixing(false);
+              // The address keeps its own direction in a right-to-left line.
+              setDone(a.launcherEmailFixed({ email: `\u2068${email}\u2069` }));
+            }}
+            onClose={() => {
+              setFixing(false);
+            }}
+          />
+        )}
       </>
     );
   } else {

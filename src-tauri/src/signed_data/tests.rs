@@ -295,6 +295,7 @@ fn the_launchers_jar_numbers_are_the_repositorys() {
     );
 }
 
+#[cfg(dev_tree)] // its shared/ file stays in the development repository
 #[test]
 fn mod_ids_from_the_server_are_plain_and_bounded() {
     let data = serde_json::json!([
@@ -335,6 +336,7 @@ fn a_checked_descriptor_from_the_server_counts_only_as_written() {
     assert!(!verified_versions::has_in(&fourth, "x", &a));
 }
 
+#[cfg(dev_tree)] // its shared/ file stays in the development repository
 #[test]
 fn a_threshold_from_the_server_counts_only_within_its_bounds() {
     use crate::smooth::{
@@ -634,6 +636,7 @@ fn priority1_kinds_match_the_update_service() {
     assert!(server.contains("list(\"languages\", 64,"));
 }
 
+#[cfg(dev_tree)] // its shared/ file stays in the development repository
 #[test]
 fn upstream_endpoints_locks_each_key_to_its_host_and_policy() {
     let file: Value =
@@ -729,6 +732,7 @@ fn upstream_endpoints_locks_each_key_to_its_host_and_policy() {
     }
 }
 
+#[cfg(dev_tree)] // its shared/ file stays in the development repository
 #[test]
 fn discord_config_supports_kill_switch_override_and_fallback() {
     let file: Value =

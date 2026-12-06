@@ -868,7 +868,10 @@
         "adult_own_email": "Bu öz poçta manzilingiz. Ota-onangiz yoki boşqa katta yoşli kişining poçta manzilini kiriting.",
         "adult_kept": "Katta yoşli kişining poçta manzili allaqaçon qöşilgan. Boşqasini qöşiş uçun avval bunisini olib taşlang.",
         "wrong_password": "Parol nötöğri. Uni tekşiring va qayta urinib köring.",
-        "held": "Akkaunt yaqinda qaytarilgani uchun 14 kun davomida nikni o‘zgartirib bo‘lmaydi."
+        "held": "Akkaunt yaqinda qaytarilgani uchun 14 kun davomida nikni o‘zgartirib bo‘lmaydi.",
+        "email_taken": "Bu pochta manzili allaqachon boshqa akkauntga bog‘langan.",
+        "password_needed": "Pochta manzilini o‘zgartirish uchun akkaunt parolini kiriting.",
+        "second_factor": "Akkauntingizda ikki bosqichli tasdiqlash yoqilgan. Bu o‘zgarishni saytdagi akkaunt xavfsizligi sozlamalarida kiriting."
       },
       "skins": {
         "skin": "Qiyofa",
@@ -1951,7 +1954,15 @@
           "server": "Minecraft xizmatlarida muammo bor. Keyinroq urinib ko‘ring."
         }
       },
-      "changeSkin": "Qiyofani o‘zgartirish"
+      "changeSkin": "Qiyofani o‘zgartirish",
+      "launcherEmailUnconfirmed": "hali tasdiqlanmagan",
+      "launcherFixEmail": "Emailni tuzatish",
+      "launcherFixEmailTitle": "Email manzilini tuzatish",
+      "launcherFixEmailHelp": "Ro‘yxatdan o‘tishda email manzilini xato yozdingizmi? To‘g‘ri manzilni kiriting, tasdiqlash havolasini o‘sha yerga yuboramiz. Dastlabki 30 kun ichida buni bir marta parolsiz qilishingiz mumkin.",
+      "launcherEmailCurrent": "Hozirgi manzil: {email}",
+      "launcherEmailNew": "Yangi email",
+      "launcherEmailSave": "Saqlash",
+      "launcherEmailFixed": "{email} manziliga havola yubordik. Emailni tasdiqlash uchun uni oching."
     },
     "phoneSignIn": {
       "title": "Telefondan kirish",
