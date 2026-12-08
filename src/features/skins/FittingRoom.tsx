@@ -23,6 +23,8 @@ import { numberLocale, strings } from '../../lib/strings';
 import { LauncherSignIn } from '../accounts/LauncherSignIn';
 import { NICK } from './ByNick';
 import { Catalog } from './Catalog';
+import { DecorPicker } from './Decor';
+import { decorTitle, handOverDecor, useDecorCatalog, useStageDecor } from './decorData';
 import { textureOf } from './closet';
 import { pickedOf } from './draft';
 import { MinecraftTab } from './MinecraftTab';
@@ -107,8 +109,9 @@ interface Choice {
   entry: CatalogEntry | null;
 }
 
-/** Where the cards come from: our own few, or the shared catalog. */
-type Source = 'ours' | 'catalog' | 'minecraft';
+/** Where the cards come from: our own few, the shared catalog, the player's
+ * Minecraft account or the 3D cosmetics. */
+type Source = 'ours' | 'catalog' | 'minecraft' | 'decor';
 
 function textureOfShowcase(item: Showcase): Texture {
   return {
@@ -191,6 +194,8 @@ export function FittingRoom({
   const [mcChosen, setMcChosen] = useState<string | null>(() => firstMcAccount(mcAccounts, played));
   const [mcChanges, setMcChanges] = useState(0);
   const [mcOutfit, setMcOutfit] = useState<Outfit | null>(null);
+  const [decorTried, setDecorTried] = useState<string[]>([]);
+  const decorCatalog = useDecorCatalog(source === 'decor' || decorTried.length > 0);
   const mcAccount =
     mcAccounts.find((a) => a.id === mcChosen) ??
     mcAccounts.find((a) => a.id === firstMcAccount(mcAccounts, played)) ??
@@ -200,6 +205,13 @@ export function FittingRoom({
   const plain = useMemo(() => plainSkin().toDataURL('image/png'), []);
 
   const shown = outfit[tab] ?? outfit[tab === 'skin' ? 'cape' : 'skin'];
+  const stageDecor = useStageDecor(
+    typeof decorCatalog === 'object' ? decorCatalog : null,
+    decorTried,
+    outfit.skin?.texture.src ?? plain,
+    outfit.skin?.texture.slim ?? false,
+  );
+  const decorShown = source === 'decor' && decorTried.length > 0;
   const stageOutfit: Outfit = {
     skin: outfit.skin?.texture ?? null,
     cape: outfit.cape?.texture ?? null,
@@ -264,6 +276,7 @@ export function FittingRoom({
   /** Before the account's window opens: what is shown goes with it to the wardrobe,
    * kept by the core as that kind's picked file. */
   const handOver = () => {
+    handOverDecor(decorTried);
     const choice = shown;
     if (choice === null) {
       onHandOver(null);
@@ -389,13 +402,14 @@ export function FittingRoom({
             }
             nick={null}
             frame={null}
+            decor={stageDecor}
             below={
               <div className={styles.fitWear}>
                 <p className={styles.fitName}>
                   <span id={stageId} className={styles.fitTitle} dir="auto">
-                    {shown?.name ?? t.standard}
+                    {decorShown ? decorTitle(decorTried) : (shown?.name ?? t.standard)}
                   </span>
-                  {shown !== null && (
+                  {shown !== null && !decorShown && (
                     <span className={styles.hint}>
                       {t.size({
                         width: String(shown.texture.width),
@@ -478,6 +492,7 @@ export function FittingRoom({
               options={[
                 { value: 'skin', label: s.wardrobe.tabs.skin },
                 { value: 'cape', label: s.wardrobe.tabs.cape },
+                { value: 'decor', label: s.decor.tab },
                 { value: 'catalog', label: c.tab },
                 ...(mcAccount === null
                   ? []
@@ -514,6 +529,17 @@ export function FittingRoom({
               changes={mcChanges}
               onDone={setMcDone}
             />
+          ) : source === 'decor' ? (
+            decorCatalog === 'failed' ? (
+              <Notice tone="warning">{s.problems.network}</Notice>
+            ) : decorCatalog === null ? null : (
+              <DecorPicker
+                catalog={decorCatalog}
+                tried={decorTried}
+                open={null}
+                onTry={setDecorTried}
+              />
+            )
           ) : source === 'catalog' ? (
             <>
               <p className={styles.hint}>{c.signIn}</p>

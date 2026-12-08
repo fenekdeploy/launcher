@@ -189,6 +189,7 @@ mod tests {
             path: path.to_owned(),
             manifests: vec![mod_meta::Manifest {
                 loader: mod_meta::Loader::Fabric,
+                mcmod: false,
                 mods: vec![mod_meta::Provided {
                     id: id.to_owned(),
                     version: Some("1.0.0".to_owned()),
@@ -278,6 +279,7 @@ mod tests {
                     incompatible_os: Vec::new(),
                     native_compat: "ok",
                     native_platforms: Vec::new(),
+                    pack_check: None,
                 })
                 .collect())
         }

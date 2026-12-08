@@ -139,6 +139,6 @@ case "$mojang" in
 esac
 case "$ours" in
   *ConcurrentModificationException*) echo "Forge 1.7 with the launcher's tweaker: still stops"; echo "$ours"; exit 1 ;;
-  *"Launcher: Forge's tweakers sorted for Java 8"*"game thread folder: "*) echo "Forge 1.7 with the launcher's tweaker: the game starts" ;;
+  *"Launcher: Forge's tweakers sorted for Java 8"*"Forge stand-in: terminal tweaker ran"*"game thread folder: "*) echo "Forge 1.7 with the launcher's tweaker: the game starts" ;;
   *) echo "Forge 1.7 with the launcher's tweaker: the game did not start"; echo "$ours"; exit 1 ;;
 esac

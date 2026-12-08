@@ -7,6 +7,7 @@
 
 pub mod cape;
 pub mod cape_make;
+pub mod decor_colour;
 pub mod glow;
 pub mod make;
 pub mod skin;

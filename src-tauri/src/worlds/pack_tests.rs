@@ -913,6 +913,7 @@ fn a_guest_agrees_once_per_pack_and_again_for_new_mods() {
         mods: files.iter().filter(|f| f.path.starts_with("mods/")).count() as u32,
         total_bytes: 0,
         approval: None,
+        check: None,
         files,
         archive: None,
         mod_ids: None,

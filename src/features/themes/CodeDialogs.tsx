@@ -75,9 +75,6 @@ export function ShareDialog({ theme, onClose }: { theme: OwnTheme; onClose: () =
           <Icon name={copied === 'yes' ? 'check' : 'copy'} size={16} />
           {copied === 'yes' ? t.copied : t.copyCode}
         </Button>
-        <Button size="small" onClick={onClose}>
-          {t.close}
-        </Button>
       </div>
     </Dialog>
   );

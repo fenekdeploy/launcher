@@ -199,8 +199,8 @@ export function SaveInfo({
           <WorldQuests instanceId={instanceId} world={world.folder} worldName={shown.name} />
         </>
       )}
-      <div className={dialog.actions}>
-        {quickPlay && (
+      {quickPlay && (
+        <div className={dialog.actions}>
           <Button
             variant="primary"
             size="small"
@@ -213,11 +213,8 @@ export function SaveInfo({
             <Icon name="play" size={16} />
             {t.play}
           </Button>
-        )}
-        <Button size="small" onClick={onClose}>
-          {t.info.close}
-        </Button>
-      </div>
+        </div>
+      )}
     </Dialog>
   );
 }

@@ -1,8 +1,10 @@
 package to.fenek.skins.agent;
 
+import to.fenek.skins.game.DecorLayer;
 import to.fenek.skins.game.GlowLayer;
 import to.fenek.skins.game.WavyCape;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.PlayerModel;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
@@ -15,7 +17,7 @@ import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 /**
  * What glows in the dark in the game with no loader, 1.21.2 to 1.21.4, as 1.21.5's:
  * the calls that draw a living thing and a cape become hooks that draw it as always and
- * then, for a player, its glow ({@link GuardAgent} swaps them, the hooks given the drawing
+ * then, for a player, its cosmetics and its glow ({@link GuardAgent} swaps them, the hooks given the drawing
  * method's own arguments; the loaders add {@link GlowLayer} instead).
  */
 public final class GlowTargets {
@@ -46,6 +48,9 @@ public final class GlowTargets {
             MultiBufferSource buffers, int lit) {
         model.renderToBuffer(pose, buffer, light, overlay, color);
         if (state instanceof PlayerRenderState) {
+            if (model instanceof PlayerModel) {
+                DecorLayer.render(pose, buffers, light, (PlayerRenderState) state, (PlayerModel) model);
+            }
             GlowLayer.body(model, (PlayerRenderState) state, pose, buffers);
         }
     }

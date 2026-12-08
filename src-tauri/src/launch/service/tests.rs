@@ -1418,3 +1418,27 @@ async fn a_game_without_network_opens_folders_but_no_pages() {
         }
     }
 }
+
+#[test]
+fn a_mac_lwjgl2_crash_before_the_window_starts_once_more() {
+    let mut run: RunSummary = serde_json::from_value(serde_json::json!({
+        "runId": "r", "kind": "game", "state": "failed", "startedAt": "2026-12-06T10:00:00Z",
+        "endedAt": null, "exitCode": null, "durationMs": null, "drainTimedOut": false,
+        "outputTail": [], "outputLinesDropped": 0, "error": null, "loggingDegraded": false,
+    }))
+    .expect("run");
+    let native = Some(CrashKind::NativeCrash);
+    // Only a game the core marked as LWJGL 2 on a Mac.
+    assert!(!mac_window_crash(&run, RunState::Failed, native));
+    run.mac_lwjgl2 = true;
+    assert!(mac_window_crash(&run, RunState::Failed, native));
+    // Another cause, a stop or a game whose window had opened is a crash as any other.
+    assert!(!mac_window_crash(
+        &run,
+        RunState::Failed,
+        Some(CrashKind::OutOfMemory)
+    ));
+    assert!(!mac_window_crash(&run, RunState::Stopped, native));
+    run.window_opened = true;
+    assert!(!mac_window_crash(&run, RunState::Failed, native));
+}

@@ -78,7 +78,7 @@ pub enum WriteProblem {
     /// Voted for it today already.
     Voted,
     /// Voting needs a confirmed email.
-    Email,
+    EmailNotConfirmed,
     /// Too many servers or codes.
     TooMany,
     /// The address was not proved yet.
@@ -132,7 +132,7 @@ impl WriteProblem {
             "not_found" => Self::NotFound,
             "yours" => Self::Yours,
             "voted" => Self::Voted,
-            "email" => Self::Email,
+            "email_not_confirmed" => Self::EmailNotConfirmed,
             "too_many" | "claims" => Self::TooMany,
             "not_verified" => Self::NotVerified,
             "not_found_there" => Self::NotThere,

@@ -211,6 +211,14 @@ pub struct LockedItem {
     /// Where the catalog took its version from (unknown in older locks).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<String>,
+    /// The friend who shared this player's own file, by nick.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from: Option<String>,
+    /// The share code of a player's own file the catalog still checks (stage
+    /// 2): while it is set, the installation plays only walled off, and each start
+    /// asks the code again (`mods::held`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub held_code: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -707,6 +715,11 @@ pub struct Plan {
     pub problems: Vec<SetProblem>,
     /// The version asked for does not run here, and this one does.
     pub instead: Option<Instead>,
+    /// A resource pack that lies on others (an add-on on its base pack): the
+    /// names of their files in `resourcepacks/`, the lowest first, the one asked
+    /// for last; turned on in this order with the install. Empty otherwise.
+    #[serde(skip)]
+    pub packs_on: Vec<String>,
 }
 
 /// A file turned off that an install turns on.
@@ -824,16 +837,18 @@ pub async fn checked_plan<C: Catalog>(
             turn_on: Vec::new(),
             problems: Vec::new(),
             instead: None,
+            packs_on: Vec::new(),
         },
         seen: HashSet::from([project.id.clone()]),
         queue: Vec::new(),
         clashes: Vec::new(),
+        packs: Vec::new(),
     };
     let setup = target.setup().filter(|_| planner.kind == "mod");
     // The version asked for does not run here: one that does, if any.
     if let Some(setup) = &setup
         && runs(&version, setup, None) == Some(false)
-        && let Some(other) = planner.choose(&project.id, None, None).await?
+        && let Some(other) = planner.choose(&project.id, None, None, "mod").await?
         && other.id != version.id
         && runs(&other, setup, None) == Some(true)
     {
@@ -843,6 +858,7 @@ pub async fn checked_plan<C: Catalog>(
         });
     }
     planner.queue.push(Queued {
+        kind: planner.kind.clone(),
         version,
         title: project.title.clone(),
         icon: project.icon.clone(),
@@ -850,6 +866,12 @@ pub async fn checked_plan<C: Catalog>(
         dependency: false,
     });
     planner.run().await?;
+    // An add-on and the packs it lies on, the lowest first.
+    if planner.kind == "resourcepack" && planner.packs.len() > 1 {
+        let mut packs = std::mem::take(&mut planner.packs);
+        packs.reverse();
+        planner.plan.packs_on = packs;
+    }
     if let Some(setup) = &setup {
         planner.settle(setup, local).await?;
     }
@@ -1010,8 +1032,9 @@ async fn choose<C: Catalog>(
     project: &str,
     want: Option<&Want<'_>>,
     near: Option<i64>,
+    kind: &str,
 ) -> LauncherResult<Option<Version>> {
-    let list = fitting(catalog, project, "mod", target).await?;
+    let list = fitting(catalog, project, kind, target).await?;
     let by = |v: &&Version| near.is_none_or(|at| v.published <= at.saturating_add(NEAR));
     let mut order: Vec<&Version> = Vec::new();
     for early in [true, false] {
@@ -1041,6 +1064,8 @@ async fn choose<C: Catalog>(
 
 /// A version waiting to go into the plan.
 struct Queued {
+    /// What it is (`mod`, `resourcepack`, …): where it goes.
+    kind: String,
     version: Version,
     title: String,
     icon: Option<String>,
@@ -1065,13 +1090,32 @@ struct Planner<'a, C> {
     queue: Vec<Queued>,
     /// Mods known not to start together, from the catalog.
     clashes: Vec<mod_meta::Clash>,
+    /// The resource packs' file names in the plan or there already, in the order
+    /// they came up: each before what it requires.
+    packs: Vec<String>,
+}
+
+/// The kinds whose required projects come with them: a resource pack or a shader
+/// may need a base pack or a mod as a mod needs a library.
+fn brings_requirements(kind: &str) -> bool {
+    matches!(kind, "mod" | "resourcepack" | "shader")
+}
+
+/// The kind a required project goes in as: its own, when it is one that goes
+/// beside the others (a base resource pack), else a mod.
+fn required_kind(kind: Option<&str>) -> &'static str {
+    match kind {
+        Some("resourcepack") => "resourcepack",
+        Some("shader") => "shader",
+        _ => "mod",
+    }
 }
 
 impl<C: Catalog> Planner<'_, C> {
     /// A project's file in the folder: the launcher's, else one of the
     /// player's the catalog recognized; as on disk now.
-    fn there(&self, project: &str) -> Option<(String, String)> {
-        if let Some(ours) = self.lock.of_project_in(project, &self.folder)
+    fn there(&self, project: &str, folder: &str) -> Option<(String, String)> {
+        if let Some(ours) = self.lock.of_project_in(project, folder)
             && let Some(path) = present(self.game, &ours.path)
         {
             return Some((path, ours.title.clone()));
@@ -1080,7 +1124,7 @@ impl<C: Catalog> Planner<'_, C> {
             .iter()
             .find(|i| {
                 i.project_id == project
-                    && in_folder(enabled_form(&i.path), &self.folder)
+                    && in_folder(enabled_form(&i.path), folder)
                     && self.game.join(&i.path).is_file()
             })
             .map(|i| {
@@ -1093,6 +1137,7 @@ impl<C: Catalog> Planner<'_, C> {
     async fn run(&mut self) -> LauncherResult<()> {
         let (game, lock) = (self.game, self.lock);
         while let Some(Queued {
+            kind,
             version,
             title,
             icon,
@@ -1105,8 +1150,13 @@ impl<C: Catalog> Planner<'_, C> {
                     "This needs too many other projects installed at once.",
                 ));
             }
-            let kind = if main { self.kind.as_str() } else { "mod" }.to_owned();
-            let folder = self.folder.clone();
+            let folder = if main {
+                self.folder.clone()
+            } else {
+                let folder = folder_of(&kind, None)?;
+                plain_folder(game, &folder)?;
+                folder
+            };
             let file = version
                 .main_file()
                 .filter(|f| catalog_file_name(&f.name, &kind))
@@ -1133,7 +1183,7 @@ impl<C: Catalog> Planner<'_, C> {
                     .replaces
                     .filter(|_| main)
                     .map(str::to_owned)
-                    .or_else(|| self.there(&version.project_id).map(|(p, _)| p))
+                    .or_else(|| self.there(&version.project_id, &folder).map(|(p, _)| p))
                     .map(|r| enabled_form(&r).to_owned()),
             }
             .filter(|p| in_folder(p, &folder))
@@ -1185,14 +1235,19 @@ impl<C: Catalog> Planner<'_, C> {
             if !same {
                 self.plan.total_bytes += file.size;
             }
-            if kind != "mod" {
+            if kind == "resourcepack" {
+                self.packs.push(file.name.clone());
+            }
+            if !brings_requirements(&kind) {
                 continue;
             }
             for needed in &version.dependencies {
                 match needed.kind.as_str() {
                     "incompatible" => {
-                        if let Some((path, title)) =
-                            needed.project_id.as_deref().and_then(|p| self.there(p))
+                        if let Some((path, title)) = needed
+                            .project_id
+                            .as_deref()
+                            .and_then(|p| self.there(p, &folder))
                         {
                             self.plan.conflicts.push(Conflict {
                                 path: enabled_form(&path).to_owned(),
@@ -1208,9 +1263,12 @@ impl<C: Catalog> Planner<'_, C> {
                                 needed.version_id.as_deref(),
                                 None,
                                 Some(version.published),
+                                &kind,
                             )
                             .await?;
                         }
+                        // A pack still goes in without what no page names.
+                        None if kind != "mod" => {}
                         None => self.plan.missing.push(Missing {
                             project_id: None,
                             title: None,
@@ -1223,28 +1281,45 @@ impl<C: Catalog> Planner<'_, C> {
         Ok(())
     }
 
-    /// Brings a project something needs: queued, unless it is there already
-    /// (turned on if off), its version out by `near` when one is (see [`choose`]).
-    /// Whether it is queued or turned on.
+    /// Brings a project something of kind `of` needs: queued, unless it is there
+    /// already (turned on if off), its version out by `near` when one is (see
+    /// [`choose`]). A mod's needs are mods; a pack's go in as what they are (an
+    /// add-on's base pack into `resourcepacks/`), and one that does not fit here
+    /// leaves the pack to go in as before. Whether it is queued or turned on.
     async fn require(
         &mut self,
         project_id: String,
         pinned: Option<&str>,
         want: Option<&Want<'_>>,
         near: Option<i64>,
+        of: &str,
     ) -> LauncherResult<bool> {
         if !self.seen.insert(project_id.clone()) {
             return Ok(false);
         }
+        let mut other = None;
+        let kind = if of == "mod" {
+            "mod"
+        } else {
+            other = self.catalog.project(&project_id).await.ok();
+            required_kind(other.as_ref().map(|p| p.kind.as_str()))
+        };
+        let folder = folder_of(kind, None)?;
         // There already: nothing to add; turned off, it is turned on.
-        if let Some((path, title)) = self.there(&project_id) {
+        if let Some((path, title)) = self.there(&project_id, &folder) {
+            if kind == "resourcepack" {
+                let name = path.rsplit('/').next().unwrap_or_default();
+                self.packs.push(enabled_form(name).to_owned());
+            }
             if path.ends_with(DISABLED) && !self.plan.turn_on.iter().any(|t| t.path == path) {
                 self.plan.turn_on.push(TurnOn { path, title });
                 return Ok(true);
             }
             return Ok(false);
         }
-        let other = self.catalog.project(&project_id).await.ok();
+        if other.is_none() {
+            other = self.catalog.project(&project_id).await.ok();
+        }
         let pinned = match pinned {
             Some(id) => self
                 .catalog
@@ -1254,12 +1329,12 @@ impl<C: Catalog> Planner<'_, C> {
                 // A pin is of the project named: a version of another project would
                 // come in under this one's name and replace that project's copy.
                 .filter(|v| v.project_id == project_id)
-                .filter(|v| misfit("mod", v, self.target).is_none()),
+                .filter(|v| misfit(kind, v, self.target).is_none()),
             None => None,
         };
         let chosen = match pinned {
             Some(v) => Some(v),
-            None => self.choose(&project_id, want, near).await?,
+            None => self.choose(&project_id, want, near, kind).await?,
         };
         // Looked up by what a jar needs: only a version known to give it.
         let chosen = chosen.filter(|v| {
@@ -1272,6 +1347,7 @@ impl<C: Catalog> Planner<'_, C> {
         match chosen {
             Some(version) => {
                 self.queue.push(Queued {
+                    kind: kind.to_owned(),
                     version,
                     title: other.as_ref().map(|p| p.title.clone()).unwrap_or_default(),
                     icon: other.as_ref().and_then(|p| p.icon.clone()),
@@ -1285,6 +1361,7 @@ impl<C: Catalog> Planner<'_, C> {
                 self.seen.remove(&project_id);
                 Ok(false)
             }
+            None if of != "mod" => Ok(false),
             None => {
                 self.plan.missing.push(Missing {
                     project_id: Some(project_id),
@@ -1303,8 +1380,9 @@ impl<C: Catalog> Planner<'_, C> {
         project: &str,
         want: Option<&Want<'_>>,
         near: Option<i64>,
+        kind: &str,
     ) -> LauncherResult<Option<Version>> {
-        choose(self.catalog, self.target, project, want, near).await
+        choose(self.catalog, self.target, project, want, near, kind).await
     }
 
     /// The set as it would be after the install: the folder's mods that are
@@ -1475,7 +1553,7 @@ impl<C: Catalog> Planner<'_, C> {
         }
         for project in found {
             if self
-                .require(project.clone(), None, Some(&want), None)
+                .require(project.clone(), None, Some(&want), None, "mod")
                 .await?
             {
                 if let Some(item) = self.plan.items.iter_mut().find(|i| i.path == file) {
@@ -1504,7 +1582,7 @@ impl<C: Catalog> Planner<'_, C> {
             loader: setup.loader,
         };
         let Some(version) = self
-            .choose(project, Some(&want), None)
+            .choose(project, Some(&want), None, "mod")
             .await?
             .filter(|v| runs(v, &setup, Some(&want)) == Some(true))
         else {
@@ -1517,6 +1595,7 @@ impl<C: Catalog> Planner<'_, C> {
         }
         let other = self.catalog.project(project).await.ok();
         self.queue.push(Queued {
+            kind: "mod".to_owned(),
             version,
             title: other.as_ref().map(|p| p.title.clone()).unwrap_or_default(),
             icon: other.as_ref().and_then(|p| p.icon.clone()),
@@ -1545,6 +1624,42 @@ pub fn check_folder(
     check_folder_for(target, lock, local, clashes, host)
 }
 
+/// The modpack's own mod files while every one of them is still there and on,
+/// as its author made and played it: what is between those alone is the
+/// author's choice (BattleArmory TACZ ships Fabric mods its Forge skips), not
+/// something in the way of the game starting. `None` without a pack, or once
+/// the player took one of its mods out.
+fn pack_as_shipped(lock: &ContentLock, local: &[LocalJar]) -> Option<HashSet<String>> {
+    let pack = lock.pack.as_ref()?;
+    let ours: HashSet<String> = pack
+        .files
+        .iter()
+        .chain(&pack.overrides)
+        .filter(|e| e.path.starts_with("mods/") && e.path.ends_with(".jar"))
+        .map(|e| e.path.clone())
+        .collect();
+    let on: HashSet<&str> = local
+        .iter()
+        .filter(|j| !j.path.ends_with(DISABLED))
+        .map(|j| j.path.as_str())
+        .collect();
+    ours.iter()
+        .all(|path| on.contains(path.as_str()))
+        .then_some(ours)
+}
+
+/// The files a problem is between.
+fn between(problem: &mod_meta::Problem) -> Vec<&String> {
+    use mod_meta::Problem as P;
+    match problem {
+        P::Missing { file, .. } | P::OtherLoader { file, .. } => vec![file],
+        P::Wrong { file, from, .. } | P::Breaks { file, from, .. } => {
+            std::iter::once(file).chain(from).collect()
+        }
+        P::Twice { files, .. } => files.iter().collect(),
+    }
+}
+
 /// Same as [`check_folder`], evaluated against an explicit [`mod_meta::HostTarget`].
 pub fn check_folder_for(
     target: &Target,
@@ -1568,14 +1683,20 @@ pub fn check_folder_for(
             manifests: &j.manifests,
         })
         .collect();
+    let shipped = pack_as_shipped(lock, local);
     let mut problems: Vec<SetProblem> = mod_meta::check_with(&setup, &jars, clashes)
         .iter()
+        .filter(|p| {
+            !shipped
+                .as_ref()
+                .is_some_and(|ours| between(p).into_iter().all(|f| ours.contains(f)))
+        })
         .map(|p| describe(p, title_of))
         .collect();
     // Flag turned-on mods whose bundled native libraries cannot load on this machine:
     // strict on Android (`pc_only`, stage 7), and only strong mismatches on desktop
-    // (`other_platform`: same-OS arch mismatch or 2+ other desktop OSes, avoiding noise on
-    // single optional Windows `.dll` helpers).
+    // (`other_platform`: this system's libraries only for another processor, where the
+    // mod needs one everywhere; libraries for other systems alone are often optional).
     if host.is_android() {
         problems.extend(
             local
@@ -1735,7 +1856,8 @@ pub async fn mod_fix<C: Catalog>(
         }
     }
     for project in projects.iter().take(5) {
-        let Some(version) = choose(catalog, target, project, Some(&want), None).await? else {
+        let Some(version) = choose(catalog, target, project, Some(&want), None, "mod").await?
+        else {
             continue;
         };
         if runs(&version, &setup, Some(&want)) == Some(false)
@@ -1799,7 +1921,7 @@ pub async fn replacement<C: Catalog>(
         }
     }
     for project in projects.iter().take(REPLACEMENTS_TRIED) {
-        let Ok(Some(version)) = choose(catalog, target, project, None, None).await else {
+        let Ok(Some(version)) = choose(catalog, target, project, None, None, "mod").await else {
             continue;
         };
         if runs(&version, &setup, None) == Some(false) {
@@ -2241,6 +2363,8 @@ impl Installer {
                 requires: Some(item.requires.clone()),
                 installed_at: now(),
                 source: item.source.clone(),
+                from: None,
+                held_code: None,
             });
         }
         // What it needs that was turned off.
@@ -2257,6 +2381,125 @@ impl Installer {
         save_lock(root, id, &lock_file)?;
         say("done", placed.len() as u64, placed.len() as u64);
         Ok(placed.len())
+    }
+
+    /// Puts a player's own file a friend shared into an installation,
+    /// checked against the catalog's sum, and remembers who it came from. The
+    /// catalog's versions do not list such a file: its code's answer carries it.
+    pub async fn install_shared(
+        &self,
+        root: &DataRoot,
+        id: InstanceId,
+        shared: &super::share::Share,
+        from: &str,
+        held: Option<(String, Vec<u8>)>,
+        cancel: &CancelToken,
+    ) -> LauncherResult<String> {
+        let file = shared.file.as_ref().ok_or_else(|| {
+            LauncherError::invalid_input("This code leads to a pack, not to a single file.")
+        })?;
+        // A served file comes from the files host by its sum; a held one
+        // (stage 2) as the bytes the catalog's grant gave, already checked.
+        let source_was_held = held.is_some();
+        let (sha, source) = match (&held, file.sha256.clone(), file.url.clone()) {
+            (Some((sha, _)), _, _) => (sha.clone(), None),
+            (None, Some(sha), Some(url)) => (sha, Some(url)),
+            _ => {
+                return Err(LauncherError::invalid_input(
+                    "This file is still being checked. Try again in a few minutes.",
+                ));
+            }
+        };
+        let folder = match file.kind.as_str() {
+            "mod" => "mods",
+            "resourcepack" => "resourcepacks",
+            "shader" => "shaderpacks",
+            _ => {
+                return Err(LauncherError::invalid_input(
+                    "This file can’t be added here.",
+                ));
+            }
+        };
+        let path = format!("{folder}/{}", file.name);
+        let game = root.game_dir(id);
+        content_path(&game, &path)?;
+        let lock_now = load_lock(root, id);
+        // Another file by that name stays: the player renames or removes it.
+        if let Some(there) = present(&game, &path) {
+            let same = lock_now
+                .at(&path)
+                .is_some_and(|o| o.project_id == shared.project);
+            if !same {
+                return Err(LauncherError::invalid_input(
+                    "A different file with this name is already in the installation.",
+                ));
+            }
+            let _ = there;
+        }
+        match (source, held) {
+            (Some(url), _) => {
+                let request = DownloadRequest {
+                    source: crate::net::SourcePolicy::ModsCatalog,
+                    url,
+                    path: format!("instances/{id}/game/{path}"),
+                    size: file.size,
+                    digest: Digest::Sha256(Sha256::parse(&sha)?),
+                    label: Some(file.name.clone()),
+                };
+                let executor = Executor::new(
+                    self.transport.clone(),
+                    root.clone(),
+                    ExecutorConfig::default(),
+                );
+                let quiet = |_: Progress| {};
+                let sink = Sink {
+                    instance: id.to_string(),
+                    emit: &quiet,
+                };
+                executor
+                    .run(uuid::Uuid::new_v4(), vec![request], cancel, &sink)
+                    .await?;
+            }
+            (None, Some((_, bytes))) => {
+                let into = game.join(folder);
+                std::fs::create_dir_all(&into).map_err(|_| {
+                    LauncherError::internal("The file couldn’t be added to this installation.")
+                })?;
+                crate::storage::plain::replace(&into, &file.name, &bytes, false).map_err(|_| {
+                    LauncherError::internal("The file couldn’t be added to this installation.")
+                })?;
+            }
+            (None, None) => {
+                return Err(LauncherError::internal(
+                    "The file couldn’t be added to this installation.",
+                ));
+            }
+        }
+        let mut lock_file = load_lock(root, id);
+        lock_file.items.retain(|i| {
+            i.path != path && !(i.project_id == shared.project && in_folder(&i.path, folder))
+        });
+        lock_file.items.push(LockedItem {
+            path: path.clone(),
+            sha256: sha,
+            size: file.size,
+            project_id: shared.project.clone(),
+            version_id: shared.version.clone(),
+            kind: file.kind.clone(),
+            title: shared.title.clone(),
+            version_number: String::new(),
+            published: shared.updated,
+            icon: file.icon.clone(),
+            dependency: false,
+            requires: Some(Vec::new()),
+            installed_at: now(),
+            source: Some("own".to_owned()),
+            from: Some(super::line(from, 32)).filter(|f| !f.is_empty()),
+            held_code: source_was_held.then(|| shared.code.clone()),
+        });
+        lock_file.schema_version = crate::storage::document::SCHEMA_VERSION;
+        save_lock(root, id, &lock_file)?;
+        Ok(path)
     }
 
     /// SHA-1 of a game folder's file, remembered while it does not change. The game
@@ -2903,6 +3146,10 @@ pub struct ContentItem {
     pub from_pack: bool,
     /// Pinned by the player: updates leave it as it is.
     pub pinned: bool,
+    /// The friend who shared this player's own file.
+    pub from: Option<String>,
+    /// The catalog still checks this own file: it plays only walled off.
+    pub held: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
@@ -2984,6 +3231,8 @@ fn scan(
             source: None,
             from_pack: false,
             pinned: false,
+            from: None,
+            held: false,
         });
     }
 }
@@ -3046,6 +3295,8 @@ pub fn list(root: &DataRoot, id: InstanceId) -> ContentView {
             item.icon = ours.icon.clone();
             item.dependency = ours.dependency;
             item.source = ours.source.clone().filter(|s| super::is_source(s));
+            item.from = ours.from.clone();
+            item.held = ours.held_code.is_some();
         }
     }
     items.sort_by(|a, b| {

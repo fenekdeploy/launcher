@@ -40,6 +40,7 @@ fn versioned(file: &str, id: &str, version: &str, needs: &[(&str, &[&str])]) -> 
         on: !file.ends_with(".disabled"),
         manifest: Some(Manifest {
             loader: Loader::Fabric,
+            mcmod: false,
             mods: vec![provided(id, Some(version), false)],
             needs: needs.iter().map(|(n, v)| need(id, n, v)).collect(),
             breaks: Vec::new(),
@@ -63,6 +64,8 @@ fn locked(path: &str, project: &str, title: &str, dependency: bool) -> LockedIte
         requires: None,
         installed_at: 0,
         source: None,
+        from: None,
+        held_code: None,
     }
 }
 
@@ -422,6 +425,15 @@ fn a_library_no_turned_on_mod_needs_is_unused_and_a_chosen_mod_never_is() {
         i
     });
     assert_eq!(unused(&jars, &lock2), ["mods/kotlin.jar"]);
+    // A mod a resource pack the launcher added needs stays too.
+    let mut lock3 = lock.clone();
+    lock3.items.push({
+        let mut i = locked("resourcepacks/fresh.zip", "FRESH", "Fresh", false);
+        i.kind = "resourcepack".to_owned();
+        i.requires = Some(vec!["KT".to_owned()]);
+        i
+    });
+    assert_eq!(unused(&jars, &lock3), ["mods/cloth.jar"]);
     // Nothing from the launcher: nothing to say.
     assert!(unused(&jars, &ContentLock::default()).is_empty());
 }

@@ -718,6 +718,54 @@ fn a_file_the_sandbox_kept_away() {
 }
 
 #[test]
+fn sandbox_benign_stderr_warnings_do_not_hide_real_crash() {
+    let lines = output(
+        "(process:123): dconf-CRITICAL **: unable to create directory '/home/user/.cache/dconf': Permission denied.  dconf will not work properly.\n\
+         Failed to create /home/user/.cache for shader cache (Permission denied)---disabling.\n\
+         Failed to create secure directory (/home/user/.config/pulse): Permission denied\n\
+         [main/WARN]: Caught java.io.FileNotFoundException: /home/user/.local/share/.i18n/pack.zip (Permission denied)",
+    );
+    let own = std::path::Path::new("/home/user/.local/share/launcher/instances/1/game");
+    // With a real crash report, earlier stderr/stdout Permission denied noise must not win.
+    let d = diagnose(&CrashInput {
+        sandbox: Some(own),
+        crash_report: Some(RunFile {
+            name: "crash-2026-12-07.txt",
+            text: "---- Minecraft Crash Report ----\nDescription: Rendering overlay\n\n\
+                   java.lang.IllegalStateException: Get shader program too early\n\
+                   \tat com.example.Mod.draw(Mod.java:10)\n",
+        }),
+        ..input(failed(255), &lines)
+    })
+    .expect("diagnosis");
+    assert_eq!(d.kind, CrashKind::GameCrash);
+
+    // Without a crash report, benign Mesa/Pulse/dconf lines alone must not become FileAccess.
+    let benign_only = output(
+        "Failed to create /home/user/.cache for shader cache (Permission denied)---disabling.\n\
+         Failed to create secure directory (/home/user/.config/pulse): Permission denied",
+    );
+    let d = diagnose(&CrashInput {
+        sandbox: Some(own),
+        ..input(failed(1), &benign_only)
+    })
+    .expect("diagnosis");
+    assert_eq!(d.kind, CrashKind::Unknown);
+
+    // A fatal FileNotFoundException (Permission denied) outside own under sandbox is SandboxDenied.
+    let fnf = output(
+        "java.io.FileNotFoundException: /home/user/.local/share/.i18n/pack.zip (Permission denied)\n\tat x.Y.z(Y.java:1)",
+    );
+    let d = diagnose(&CrashInput {
+        sandbox: Some(own),
+        ..input(failed(1), &fnf)
+    })
+    .expect("diagnosis");
+    assert_eq!(d.kind, CrashKind::SandboxDenied);
+    assert_eq!(detail(&d, "file"), "pack.zip");
+}
+
+#[test]
 fn signatures_carry_no_paths() {
     let d = run(
         -1,

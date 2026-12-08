@@ -491,6 +491,65 @@ fn old_forge_mods_name_themselves_in_mcmod_info() {
 }
 
 #[test]
+fn a_jar_for_old_and_new_forge_is_checked_by_what_the_game_reads() {
+    // Mouse Tweaks, Spartan Shields: one jar for 1.12.2 (`mcmod.info`) and later
+    // games (`mods.toml`, which asks for a newer Forge and game). Forge 1.12.2
+    // reads only the first (RLCraft asked "the game may not start" for them).
+    let toml = r#"
+modLoader="javafml"
+loaderVersion="[33,)"
+[[mods]]
+modId="mousetweaks"
+version="2.10.1"
+[[dependencies.mousetweaks]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.16.5]"
+side="BOTH"
+"#;
+    let info = json!([{"modid": "mousetweaks", "version": "2.10.1", "mcversion": "1.12.2"}]);
+    let read = read_bytes(&zip_of(&[
+        ("META-INF/mods.toml", toml.as_bytes()),
+        ("mcmod.info", info.to_string().as_bytes()),
+    ]));
+    assert_eq!(read.len(), 2);
+    assert!(!read[0].mcmod && read[1].mcmod);
+    assert!(read.iter().all(Manifest::is_clean));
+    let jar = [Jar {
+        file: "MouseTweaks-2.10.1-mc1.12.2.jar",
+        manifests: &read,
+    }];
+    let old = check(&setup("1.12.2", Loader::Forge, Some("14.23.5.2860")), &jar);
+    assert!(old.is_empty(), "{old:?}");
+    assert!(check(&setup("1.7.10", Loader::Forge, Some("10.13.4.1614")), &jar).is_empty());
+    // A newer game reads the toml, and what it asks still counts there.
+    let new = check(&setup("1.16.5", Loader::Forge, Some("36.2.39")), &jar);
+    assert!(new.is_empty(), "{new:?}");
+    let wrong = check(&setup("1.18.2", Loader::Forge, Some("40.2.0")), &jar);
+    assert!(
+        wrong
+            .iter()
+            .any(|p| matches!(p, Problem::Wrong { id, .. } if id == "minecraft")),
+        "{wrong:?}"
+    );
+    // A jar with `mcmod.info` alone is the old game's, read by every Forge as before.
+    let alone = read_bytes(&zip_of(&[("mcmod.info", info.to_string().as_bytes())]));
+    assert_eq!(alone.len(), 1);
+    assert!(alone[0].mcmod);
+    let jar = [Jar {
+        file: "old.jar",
+        manifests: &alone,
+    }];
+    assert!(check(&setup("1.12.2", Loader::Forge, None), &jar).is_empty());
+    assert!(for_loader(&alone, Loader::Forge, "1.20.1").is_some());
+    // The marker is not written when it is not set, so older answers read the same.
+    let json = serde_json::to_value(&read[0]).unwrap();
+    assert!(json.get("mcmod").is_none());
+    let back: Manifest = serde_json::from_value(json).unwrap();
+    assert!(!back.mcmod);
+}
+
+#[test]
 fn mods_name_themselves_in_every_descriptor() {
     let names = |jar: &[u8]| -> Vec<Option<String>> {
         read_bytes(jar)
@@ -1701,15 +1760,26 @@ mod natives {
             }
         );
 
-        // Windows + Linux (no macOS): 2+ other desktop OSes -> strong on macOS.
+        // Windows + Linux (no macOS): libraries for other systems alone are no
+        // sign the mod needs one on macOS (CorgiLib in All the Mods 9).
         let win_lin = Natives::from_words(["windows-x64", "linux-x64"]);
         assert_eq!(
             win_lin.compatibility(HostTarget::MacosArm64),
             NativeCompat::Incompatible {
                 platforms: vec!["windows", "linux"],
-                strong: true,
+                strong: false,
             }
         );
+        // CraftPresence: Discord's link needs a library on macOS and Linux only.
+        let craft = Natives::from_words(["macos-x64", "linux-x64"]);
+        assert!(matches!(
+            craft.compatibility(HostTarget::WindowsX64),
+            NativeCompat::Incompatible { strong: false, .. }
+        ));
+        assert!(matches!(
+            craft.compatibility(HostTarget::MacosArm64),
+            NativeCompat::Incompatible { strong: false, .. }
+        ));
         assert_eq!(
             win_lin.compatibility(HostTarget::LinuxX64),
             NativeCompat::Compatible
@@ -2010,4 +2080,136 @@ fn jars_inside_are_opened_once_each_from_a_budget_several_jars_share() {
     let read = crate::read_bytes_within(&a, &mut budget);
     assert!(read[0].mods.iter().any(|m| m.id == "outer"), "{read:?}");
     assert!(!read[0].mods.iter().any(|m| m.id == "a"), "{read:?}");
+}
+
+// ----- what popular modpacks ship (2026-12-06: ten of the catalog's top packs) -----
+
+fn forge_toml(id: &str, version: &str, deps: &str) -> Vec<u8> {
+    format!(
+        "modLoader=\"javafml\"\nloaderVersion=\"[47,)\"\n[[mods]]\nmodId=\"{id}\"\nversion=\"{version}\"\n{deps}"
+    )
+    .into_bytes()
+}
+
+#[test]
+fn dependencies_of_a_mod_the_jar_does_not_have_are_not_read() {
+    // Farsight names its mod `farsight_view` and its needs `farsight`: Forge never
+    // reads them, and the too-new Cupboard they ask for starts fine.
+    let deps = "[[dependencies.farsight]]\nmodId=\"cupboard\"\nmandatory=true\nversionRange=\"[1.20.2-1.5,)\"\n";
+    let farsight = read_bytes(&zip_of(&[(
+        "META-INF/mods.toml",
+        &forge_toml("farsight_view", "4.5", deps),
+    )]));
+    assert!(farsight[0].needs.iter().all(|n| n.id != "cupboard"));
+    let cupboard = read_bytes(&zip_of(&[(
+        "META-INF/mods.toml",
+        &forge_toml("cupboard", "1.20.1-2.7", ""),
+    )]));
+    let jars = [
+        Jar {
+            file: "farsight.jar",
+            manifests: &farsight,
+        },
+        Jar {
+            file: "cupboard.jar",
+            manifests: &cupboard,
+        },
+    ];
+    assert!(check(&setup("1.20.1", Loader::Forge, Some("47.4.0")), &jars).is_empty());
+}
+
+#[test]
+fn a_mods_toml_for_forge_and_neoforge_is_read_by_forge() {
+    // Terralith, Packet Fixer: optional entries for both loaders.
+    let deps = "[[dependencies.terralith]]\nmodId=\"forge\"\nmandatory=false\nversionRange=\"[46,)\"\n\
+                [[dependencies.terralith]]\nmodId=\"neoforge\"\nmandatory=false\nversionRange=\"[20.2,)\"\n";
+    let toml = forge_toml("terralith", "2.5.4", deps);
+    let read = read_bytes(&zip_of(&[
+        ("META-INF/neoforge.mods.toml", toml.as_slice()),
+        ("META-INF/mods.toml", toml.as_slice()),
+    ]));
+    let loaders: Vec<Loader> = read.iter().map(|m| m.loader).collect();
+    assert_eq!(loaders, [Loader::NeoForge, Loader::Forge]);
+    let jars = [Jar {
+        file: "terralith.jar",
+        manifests: &read,
+    }];
+    assert!(check(&setup("1.20.1", Loader::Forge, Some("47.4.0")), &jars).is_empty());
+}
+
+#[test]
+fn mcmod_info_names_no_game_and_no_twins() {
+    // ReAuth says `[1.12]`; WAIM and Career Bees both kept the example's
+    // `examplemod`. Forge 1.12.2 starts them all (StoneBlock, All the Mods 3).
+    let reauth = json!([{"modid": "reauth", "version": "4.0.7", "mcversion": "[1.12]"}]);
+    let example = json!([{"modid": "examplemod", "version": "1.0.0", "mcversion": "1.12.2"}]);
+    let a = read_bytes(&zip_of(&[("mcmod.info", reauth.to_string().as_bytes())]));
+    let b = read_bytes(&zip_of(&[("mcmod.info", example.to_string().as_bytes())]));
+    let c = read_bytes(&zip_of(&[("mcmod.info", example.to_string().as_bytes())]));
+    let jars = [
+        Jar {
+            file: "reauth.jar",
+            manifests: &a,
+        },
+        Jar {
+            file: "waim.jar",
+            manifests: &b,
+        },
+        Jar {
+            file: "careerbees.jar",
+            manifests: &c,
+        },
+    ];
+    assert!(check(&setup("1.12.2", Loader::Forge, Some("14.23.5.2860")), &jars).is_empty());
+}
+
+#[test]
+fn newer_forge_keeps_the_newest_of_two_copies() {
+    let old = read_bytes(&zip_of(&[(
+        "META-INF/mods.toml",
+        &forge_toml("computercraft", "1.113.1", ""),
+    )]));
+    let new = read_bytes(&zip_of(&[(
+        "META-INF/mods.toml",
+        &forge_toml("computercraft", "1.116.1", ""),
+    )]));
+    let jars = [
+        Jar {
+            file: "cc-1.113.1.jar",
+            manifests: &old,
+        },
+        Jar {
+            file: "cc-1.116.1.jar",
+            manifests: &new,
+        },
+    ];
+    // All the Mods 9 ships both; Forge 1.20.1 starts the newest.
+    assert!(check(&setup("1.20.1", Loader::Forge, Some("47.4.0")), &jars).is_empty());
+    assert!(check(&setup("1.20.1", Loader::NeoForge, Some("47.1.106")), &jars).is_empty());
+    // Older Forge stops on it.
+    assert!(
+        check(&setup("1.16.5", Loader::Forge, Some("36.2.0")), &jars)
+            .iter()
+            .any(|p| matches!(p, Problem::Twice { .. }))
+    );
+    // A copy that is not a jar's first mod is still one too many.
+    let two = format!(
+        "{}[[mods]]\nmodId=\"computercraft\"\nversion=\"1.0\"\n",
+        String::from_utf8(forge_toml("bundle", "1.0", "")).unwrap()
+    );
+    let bundle = read_bytes(&zip_of(&[("META-INF/mods.toml", two.as_bytes())]));
+    let jars = [
+        Jar {
+            file: "cc-1.116.1.jar",
+            manifests: &new,
+        },
+        Jar {
+            file: "bundle.jar",
+            manifests: &bundle,
+        },
+    ];
+    assert!(matches!(
+        check(&setup("1.20.1", Loader::Forge, Some("47.4.0")), &jars)[..],
+        [Problem::Twice { .. }]
+    ));
 }

@@ -29,6 +29,9 @@ function texts(kind: CrashKind, details: Record<string, string>): KindTexts {
       return strings.crash.platformModNative as unknown as KindTexts;
     }
   }
+  if (kind === 'native_crash' && details.area === 'macos_window') {
+    return strings.crash.macWindow;
+  }
   return strings.crash.kinds[kind] as unknown as KindTexts;
 }
 

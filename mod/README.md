@@ -48,6 +48,24 @@ none for them: a profile without textures whose UUID is not a Mojang one (versio
   `GlowLayer.cape`, so the glow waves with it. 1.21.2 to 1.21.8 draw the strips into the
   cape's buffer at once; 1.20.2 to 1.21.1 (`mc-1.21.1/common`) draw it as a chain of 16
   one-row model parts. Releases before 1.20.2 draw the cape as the game does.
+- Cosmetics: a profile's `decor` lists the items a player wears (`Decor` in
+  `core/`); `Skins` fetches each model (`DecorModel`, checked against its hash and bounds)
+  and texture (kind `DECOR`, a strip of square frames with its glow mask) and hands them
+  to the game's side through `Sink.decor`. `DecorModel.emit` gives every face of the item
+  at a moment: bones hung from the head, body or an arm, turned by the item's animation.
+  `DecorLayer` (`mc-26.3/screen`, copies in `mc-snapshot/screen`, `mc-1.21.11/common`
+  and each `mc-1.21.*` band, a render layer drawing into buffers from 1.21.2 to 1.21.8,
+  one-face cubes of the game's model parts drawn by `GlowLayer.body` in 1.20.2-1.21.1,
+  whole vertices from `GlowLayer.body` in 1.15-1.20.1, the parts and pose matrix found
+  by type there)
+  hangs them on the parts as they stand, again at full light where the glow mask lights
+  them; a helmet hides head items, elytra back items, invisibility all. The 26.x agent
+  adds the layer with `AgentHooks.decorLayer`, the 1.21.2-1.21.11 agents draw it from
+  `GlowTargets.body`, as do the 1.15-1.20.6 agents through `GlowLayer.body`. Releases
+  before 1.15 (GL's own matrix, no pose stack) send the faces to GL from their glow layer,
+  on each part's own move and turn: `mc-1.14.4-1.15.2/common/src/glow` for 1.14,
+  `mc-1.13.2/forge`, `mc-1.12.2/forge` for 1.8.9 to 1.12.2 (armour read by item number) and
+  `mc-1.7.10/forge`.
 - `mc-<versions>/common/`: the game hook for the game versions in the folder's name,
   which share the same game code (a Mixin into `PlayerInfo.getSkin()`), written once in
   Mojang names. `mc-1.21.11` takes its code from `mc-26.3/common`.

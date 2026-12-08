@@ -7,7 +7,8 @@ import type { AppSnapshot } from '../lib/contracts';
  * `fix.compatRetry`; the game then starts again by itself, once for that run, so a
  * player with an old card sees the game rather than an error. The same for a phone's
  * game on Vulkan that crashed or stayed black (`graphicsRetry`): the core has
- * kept OpenGL for that driver. Only a run that ended
+ * kept OpenGL for that driver. And a Mac's game on LWJGL 2 that crashed in macOS's window
+ * code before its window opened (`windowRetry`), a fault that comes and goes. Only a run that ended
  * while this window was open: a crash kept from an earlier start never starts a game.
  */
 export function useCompatRetry(
@@ -27,7 +28,9 @@ export function useCompatRetry(
     idle &&
     last.kind === 'game' &&
     last.probe === undefined &&
-    (last.diagnosis?.fix?.compatRetry === true || last.graphicsRetry === true) &&
+    (last.diagnosis?.fix?.compatRetry === true ||
+      last.graphicsRetry === true ||
+      last.windowRetry === true) &&
     last.endedAt !== null &&
     Date.parse(last.endedAt) >= opened
       ? last.runId

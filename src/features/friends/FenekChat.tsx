@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { type MenuItem, MoreMenu } from '../../app/MoreMenu';
 import { usePhoneBack } from '../../app/useBackCloses';
 import { Button } from '../../components/Button';
@@ -6,7 +6,15 @@ import { Confirm } from '../../components/Confirm';
 import { HelpTip } from '../../components/HelpTip';
 import { Icon } from '../../components/Icon';
 import forms from '../../components/forms.module.css';
-import type { FenekAction } from '../../lib/contracts';
+import { launcherName } from '../../app/guide';
+import { wayWords } from '../../app/guideWords';
+import type {
+  FenekAction,
+  FenekShot,
+  FenekWay,
+  InstanceSummary,
+  SiteLink,
+} from '../../lib/contracts';
 import { fenekProblem, ipc } from '../../lib/ipc';
 import { language, strings } from '../../lib/strings';
 import { isoTime, messageTime } from './chatTime';
@@ -30,9 +38,55 @@ import {
 } from './fenekStore';
 import styles from './Friends.module.css';
 import { EmojiPicker } from './EmojiPicker';
+import { FenekActCard } from './FenekActCard';
+import type { ActContext, ActHands } from './fenekActions';
 import { givesSecret } from './secrets';
 
 const t = strings.friends.fenek;
+
+/** "Show me: Settings › Language": the screen a step of the answer's help page shows,
+ * when this launcher shows it; `instead` (the answer's plain button) while the core looks
+ * it up and for a screen it does not show. */
+function ShowButton({
+  shot,
+  onShow,
+  instead,
+}: {
+  shot: FenekShot;
+  onShow: (way: FenekWay) => void;
+  instead: ReactNode;
+}) {
+  const [way, setWay] = useState<FenekWay | null>(null);
+  useEffect(() => {
+    let live = true;
+    ipc.fenekShowWay(shot).then(
+      (found) => {
+        if (live) setWay(found);
+      },
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [shot]);
+  if (way === null) return instead;
+  const words = wayWords(way.open, way.ring, launcherName);
+  const place = [words.path.at(-1), words.part].filter(
+    (w, i, all): w is string => typeof w === 'string' && all.indexOf(w) === i,
+  );
+  if (place.length === 0) return instead;
+  return (
+    <Button
+      size="small"
+      onClick={() => {
+        onShow(way);
+      }}
+    >
+      <Icon name="next" size={16} />
+      {t.show({ place: place.join(' › ') })}
+    </Button>
+  );
+}
 
 /** Fenek's picture, in the list and the chat. */
 export function FenekAvatar({ size }: { size: number }) {
@@ -85,11 +139,26 @@ function wordsOf(line: FenekLine): string {
 export function FenekChat({
   account,
   onAction,
+  onShow,
+  onProject,
+  actContext,
+  instances,
+  hands,
   onBack,
 }: {
   account: string;
   /** One of the launcher's buttons an answer carried was pressed. */
   onAction: (action: FenekAction, question: string) => void;
+  /** "Show me" was pressed: the way to the screen and the part to ring there. */
+  onShow: (way: FenekWay) => void;
+  /** An answer's catalog project was pressed: its page in Mods. */
+  onProject: (link: SiteLink) => void;
+  /** What an answer's action card reads: the settings and the installation chosen by Play. */
+  actContext: Omit<ActContext, 'project'>;
+  /** Every installation, for an action card's choice of one. */
+  instances: readonly InstanceSummary[];
+  /** What an answer's action hands over to the launcher (the install dialog). */
+  hands: ActHands;
   /** Back to the list of chats: on a phone the chat takes the whole sheet. */
   onBack?: () => void;
 }) {
@@ -169,6 +238,9 @@ export function FenekChat({
       mark: '',
       reported: false,
       suggested: false,
+      show: null,
+      project: null,
+      act: null,
     };
     keep((lines) => [...lines, asked]);
     setDraft('');
@@ -385,52 +457,94 @@ export function FenekChat({
               <p className={styles.bubble} dir="auto">
                 {wordsOf(line)}
               </p>
-              {!mine && (line.action !== '' || line.link !== '' || askable(index)) && (
-                <div className={styles.fenekLinks}>
-                  {line.action !== '' && (
-                    <Button
-                      size="small"
-                      onClick={() => {
-                        if (line.action !== '') onAction(line.action, questionBefore(index));
-                      }}
-                    >
-                      {t.actions[line.action]}
-                    </Button>
-                  )}
-                  {line.link !== '' && (
-                    <button
-                      type="button"
-                      className={styles.link}
-                      dir="auto"
-                      onClick={() => {
-                        setError(null);
-                        ipc.fenekOpenHelp(line.link).catch(() => {
-                          setError(t.problems.server);
-                        });
-                      }}
-                    >
-                      {t.help({ title: line.title })}
-                    </button>
-                  )}
-                  {askable(index) &&
-                    (line.suggested ? (
-                      <span className={styles.muted}>{t.suggestedMark}</span>
-                    ) : (
-                      <span className={styles.fenekSuggest}>
-                        <Button
-                          size="small"
-                          variant="ghost"
-                          onClick={() => {
-                            suggest(index);
-                          }}
-                        >
-                          {t.suggest}
-                        </Button>
-                        <HelpTip label={t.suggest}>{t.suggestHint}</HelpTip>
-                      </span>
-                    ))}
-                </div>
+              {!mine && line.act !== null && (
+                <FenekActCard
+                  act={line.act}
+                  context={{ ...actContext, project: line.project }}
+                  instances={instances}
+                  hands={hands}
+                />
               )}
+              {!mine &&
+                (line.action !== '' ||
+                  line.link !== '' ||
+                  line.show !== null ||
+                  (line.project !== null && line.act?.kind !== 'install') ||
+                  askable(index)) && (
+                  <div className={styles.fenekLinks}>
+                    {line.project !== null && line.act?.kind !== 'install' && (
+                      <Button
+                        size="small"
+                        onClick={() => {
+                          if (line.project !== null)
+                            onProject({ kind: line.project.kind, slug: line.project.slug });
+                        }}
+                      >
+                        <Icon name="mods" size={16} />
+                        <span dir="auto">{t.openProject({ title: line.project.title })}</span>
+                      </Button>
+                    )}
+                    {(() => {
+                      // The project's page stands in for a plain "Open Mods".
+                      const action =
+                        line.action === '' ||
+                        (line.project !== null && line.action === 'open_mods') ? null : (
+                          <Button
+                            size="small"
+                            onClick={() => {
+                              if (line.action !== '') onAction(line.action, questionBefore(index));
+                            }}
+                          >
+                            {t.actions[line.action]}
+                          </Button>
+                        );
+                      if (line.show === null) return action;
+                      // "Ask the team" stays beside the screen; a plain "Open …" gives way to it.
+                      return (
+                        <>
+                          <ShowButton
+                            shot={line.show}
+                            onShow={onShow}
+                            instead={line.action === 'ask_team' ? null : action}
+                          />
+                          {line.action === 'ask_team' && action}
+                        </>
+                      );
+                    })()}
+                    {line.link !== '' && (
+                      <button
+                        type="button"
+                        className={styles.link}
+                        dir="auto"
+                        onClick={() => {
+                          setError(null);
+                          ipc.fenekOpenHelp(line.link).catch(() => {
+                            setError(t.problems.server);
+                          });
+                        }}
+                      >
+                        {t.help({ title: line.title })}
+                      </button>
+                    )}
+                    {askable(index) &&
+                      (line.suggested ? (
+                        <span className={styles.muted}>{t.suggestedMark}</span>
+                      ) : (
+                        <span className={styles.fenekSuggest}>
+                          <Button
+                            size="small"
+                            variant="ghost"
+                            onClick={() => {
+                              suggest(index);
+                            }}
+                          >
+                            {t.suggest}
+                          </Button>
+                          <HelpTip label={t.suggest}>{t.suggestHint}</HelpTip>
+                        </span>
+                      ))}
+                  </div>
+                )}
             </li>
           );
         })}

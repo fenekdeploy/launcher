@@ -998,7 +998,8 @@ impl AppState {
     }
 
     /// Keeps what "Smooth play" changed in an installation, or clears it
-    /// The files and settings are changed by the caller first.
+    /// The files and settings are changed by the caller first. Cleared, it was
+    /// the player's switch: it never turns itself on there again.
     pub fn set_smooth(
         &self,
         instance_id: InstanceId,
@@ -1019,6 +1020,9 @@ impl AppState {
                 .get(&id)
                 .ok_or_else(LauncherError::instance_not_found)?;
             let mut updated = current.clone();
+            if payload.record.is_none() {
+                updated.smooth_declined = true;
+            }
             updated.smooth = payload.record;
             if updated != *current {
                 store.save_instance(&updated)?;
@@ -3597,6 +3601,7 @@ fn new_instance(
         custom_java: None,
         java_major: None,
         smooth: None,
+        smooth_declined: false,
         gamepad: None,
         rtx: None,
         frames: None,

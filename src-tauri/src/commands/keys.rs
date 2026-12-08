@@ -247,6 +247,7 @@ pub async fn key_fine(
                 key,
                 modifier,
                 actions,
+                pack: false,
             },
         )
         .map_err(|_| not_written())?;

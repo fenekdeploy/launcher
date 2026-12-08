@@ -153,21 +153,15 @@ export function ConfirmComputer({
         {step.approved ? c.approved : c.denied}
       </p>
     );
-    actions = (
-      <Button variant="primary" onClick={onClose}>
-        {c.close}
-      </Button>
-    );
   } else {
     body = <Notice tone="warning">{step.text}</Notice>;
-    actions = <Button onClick={onClose}>{c.close}</Button>;
   }
 
   return (
     <Dialog title={c.title} describedBy={leadId} onClose={onClose}>
       {body}
       {signIn.error !== null && <Notice tone="danger">{signIn.error}</Notice>}
-      <div className={forms.actions}>{actions}</div>
+      {actions !== undefined && <div className={forms.actions}>{actions}</div>}
     </Dialog>
   );
 }

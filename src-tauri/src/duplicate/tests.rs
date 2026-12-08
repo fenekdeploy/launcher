@@ -74,6 +74,8 @@ fn fill(root: &DataRoot, id: InstanceId) {
             requires: None,
             installed_at: 0,
             source: None,
+            from: None,
+            held_code: None,
         }],
         pack: None,
         published: Some("ourproject".into()),

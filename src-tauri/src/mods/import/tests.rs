@@ -844,6 +844,7 @@ async fn mrpack_resolve_uses_catalog_queues_missing_and_blocks_harmful() {
         incompatible_os: Vec::new(),
         native_compat: "ok",
         native_platforms: Vec::new(),
+        pack_check: None,
     };
 
     let mut found_map = HashMap::new();

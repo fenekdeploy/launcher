@@ -270,7 +270,6 @@ export function TakeFromComputer({
             >
               {t.play}
             </Button>
-            <Button onClick={onClose}>{t.close}</Button>
           </>
         ) : taking ? (
           <Button onClick={stop}>{t.stop}</Button>
@@ -281,7 +280,7 @@ export function TakeFromComputer({
                 {t.take}
               </Button>
             )}
-            <Button onClick={close}>{error === null ? t.cancel : t.close}</Button>
+            {error === null && <Button onClick={close}>{t.cancel}</Button>}
           </>
         )}
       </div>

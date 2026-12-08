@@ -433,11 +433,6 @@ export function LinksDialog({
             {column('neededBy', links.neededBy)}
           </div>
         )}
-        <div className={forms.actions}>
-          <Button variant="primary" onClick={onClose}>
-            {t.close}
-          </Button>
-        </div>
       </Dialog>
       {fix !== null && (
         <AddDialog

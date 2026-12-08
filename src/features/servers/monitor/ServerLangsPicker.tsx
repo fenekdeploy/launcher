@@ -117,7 +117,6 @@ export function ServerLangsPicker({
         <Dialog
           title={a.langs}
           wide
-          cross
           onClose={() => {
             setOpen(false);
           }}

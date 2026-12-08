@@ -5,6 +5,7 @@ import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
 import { Screen } from '../../components/Screen';
 import type {
+  Trophy,
   BasedOn,
   CatalogEntry,
   CatalogReportReason,
@@ -19,6 +20,7 @@ import type {
   WardrobeChange,
   WardrobeItem,
   WardrobeSet,
+  DecorMine,
 } from '../../lib/contracts';
 import { ipc, skinsProblem } from '../../lib/ipc';
 import { markStep } from '../../lib/onboarding';
@@ -26,6 +28,15 @@ import { strings } from '../../lib/strings';
 import { shortWhen } from '../../lib/time';
 import { ByNick } from './ByNick';
 import { Catalog } from './Catalog';
+import { DecorPicker, DecorStage } from './Decor';
+import { NO_LOOKS, trophiesOf, useTrophyView } from '../achievements/trophies';
+import {
+  decorName,
+  decorOpen as decorOpenFor,
+  decorTitle,
+  takeHandedDecor,
+  useDecorCatalog,
+} from './decorData';
 import { Create, type CreateStart, type CreateTrial } from './Create';
 import { CreateSessionStore } from './createKit';
 import { launcherCreate } from './launcherCreate';
@@ -46,7 +57,7 @@ import {
 } from './minecraft';
 import { ownSkinChanged } from './ownSkin';
 import { SendToCatalog, type ToSend } from './SendToCatalog';
-import { type Outfit, SkinStage } from './SkinStage';
+import type { Outfit } from './SkinStage';
 import styles from './Skins.module.css';
 import { type Texture, cutFrames, loadImage, looksSlim } from './textures';
 import { PICKED_NAME } from './fixFile';
@@ -81,8 +92,9 @@ const DROP_MAX_BYTES = 8 * 1024 * 1024;
 /** Files that can be dropped: the core checks what they really are. */
 
 /** The wardrobe's tabs, the catalog's and "Create", in their order. */
-type Tab = WardrobeTab | 'catalog' | 'create' | 'minecraft';
-const TABS: readonly Tab[] = [...WARDROBE_TABS, 'catalog', 'create', 'minecraft'];
+type Tab = WardrobeTab | 'decor' | 'catalog' | 'create' | 'minecraft';
+const NO_TROPHIES: readonly Trophy[] = [];
+const TABS: readonly Tab[] = [...WARDROBE_TABS, 'decor', 'catalog', 'create', 'minecraft'];
 
 /** The hashes whose pictures the screen shows: the character's first (and what is
  * tried on from the catalog), then the tab's cards in their order, then the rest. */
@@ -175,6 +187,32 @@ export function Wardrobe({
   const [trial, setTrial] = useState<Trial | null>(null);
   /** The catalog's tab is open (the closet's tab stays what it was). */
   const [catalogOpen, setCatalogOpen] = useState(handedEntry !== null);
+  // The 3D cosmetics: those tried on in the fitting room come along.
+  const [handedDecor] = useState(takeHandedDecor);
+  const [decorOpen, setDecorOpen] = useState(handedDecor.length > 0);
+  const [decorTried, setDecorTried] = useState<string[] | null>(
+    handedDecor.length > 0 ? handedDecor : null,
+  );
+  const [decorMine, setDecorMine] = useState<DecorMine | null>(null);
+  // Trophies: those tried on, and the achievements screen they come from.
+  const [trophyTried, setTrophyTried] = useState<Trophy[] | null>(null);
+  const trophyView = useTrophyView(decorOpen || (decorMine?.trophies.length ?? 0) > 0);
+  const decorCatalog = useDecorCatalog(
+    decorOpen || decorTried !== null || (decorMine?.worn.length ?? 0) > 0,
+  );
+  useEffect(() => {
+    let live = true;
+    ipc
+      .skinsDecorMine()
+      .then((mine) => {
+        if (live) setDecorMine(mine);
+      })
+      // Without them the stage shows none; the tab can still try them on.
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
   /** What is tried on from the catalog, instead of a trial of the wardrobe's. */
   const [fromCatalog, setFromCatalog] = useState<CatalogEntry | null>(handedEntry);
   /** "Create" is open, and has been (it keeps its variants from one visit to the next). */
@@ -1049,21 +1087,71 @@ export function Wardrobe({
           ? null
           : { skin: shown('skin'), cape: shown('cape') };
   const nothingWorn = closet.worn.skin === null && closet.worn.cape === null;
+  const decorWorn = decorMine?.worn ?? [];
+  const decorShown = decorTried ?? decorWorn;
+  const decorChanged =
+    decorTried !== null &&
+    (decorTried.length !== decorWorn.length || decorTried.some((id) => !decorWorn.includes(id)));
+  const decorItems =
+    typeof decorCatalog === 'object' && decorCatalog !== null ? decorCatalog.items : [];
+  const trophiesWorn = decorMine?.trophies ?? NO_TROPHIES;
+  const trophiesShown = trophyTried ?? trophiesWorn;
+  const trophyChanged =
+    trophyTried !== null &&
+    (trophyTried.length !== trophiesWorn.length ||
+      trophyTried.some((t) => !trophiesWorn.some((w) => w.of === t.of && w.place === t.place)));
+  const trophyEntries =
+    trophyView === null
+      ? null
+      : trophiesOf(trophyView.view, trophyView.name, (id) =>
+          decorItems.some((i) => i.achievement === id),
+        );
+  const decorLocked = [
+    ...(decorTried ?? [])
+      .filter((id) => {
+        const item = decorItems.find((i) => i.id === id);
+        return item !== undefined && !decorOpenFor(item, decorMine?.open ?? []);
+      })
+      .map(decorName),
+    ...(trophyTried ?? [])
+      .filter((t) => trophyEntries?.some((e) => e.of === t.of && !e.held) ?? false)
+      .map((t) => trophyEntries?.find((e) => e.of === t.of)?.name ?? s.decor.filters.trophies),
+  ];
+  /** Wears the cosmetics and trophies tried on: all of them and nothing else. */
+  const wearDecor = async () => {
+    if (busy || (decorTried === null && trophyTried === null)) return;
+    setBusy(true);
+    setProblem(null);
+    setDone(null);
+    try {
+      setDecorMine(await ipc.skinsDecorWear(decorTried ?? decorWorn, trophyTried ?? undefined));
+      setDecorTried(null);
+      setTrophyTried(null);
+      setDone(s.decor.worn);
+    } catch (e) {
+      setProblem(skinsProblem(e));
+    } finally {
+      setBusy(false);
+    }
+  };
   const sets = room(closet, 'set');
   const space = room(closet, tab);
-  const shownTab: Tab = catalogOpen
-    ? 'catalog'
-    : createOpen
-      ? 'create'
-      : mcOpen
-        ? 'minecraft'
-        : tab;
+  const shownTab: Tab = decorOpen
+    ? 'decor'
+    : catalogOpen
+      ? 'catalog'
+      : createOpen
+        ? 'create'
+        : mcOpen
+          ? 'minecraft'
+          : tab;
   const openTab = (next: Tab) => {
+    setDecorOpen(next === 'decor');
     setCatalogOpen(next === 'catalog');
     setCreateOpen(next === 'create');
     setMcOpen(next === 'minecraft');
     if (next === 'create') setCreateSeen(true);
-    else if (next !== 'catalog' && next !== 'minecraft') setTab(next);
+    else if (next !== 'catalog' && next !== 'minecraft' && next !== 'decor') setTab(next);
   };
   /** The skin tried on as Minecraft would take it: a texture of ours, by hash. */
   const mcSource = (texture: { hash: string; slim: boolean }): McSkinSource => ({
@@ -1315,9 +1403,19 @@ export function Wardrobe({
           />
         )}
         <div className={styles.wardrobeColumns}>
-          <SkinStage
+          <DecorStage
+            catalog={typeof decorCatalog === 'object' ? decorCatalog : null}
+            shownIds={decorShown}
+            wornIds={decorWorn}
+            shownTrophies={trophiesShown}
+            wornTrophies={trophiesWorn}
+            looks={trophyView?.view.collection ?? NO_LOOKS}
             worn={worn}
-            trial={mcOpen && trialOutfit === null ? mcOutfit : trialOutfit}
+            trial={
+              mcOpen && trialOutfit === null
+                ? mcOutfit
+                : (trialOutfit ?? (decorChanged || trophyChanged ? worn : null))
+            }
             nick={nick}
             frame={null}
             focusBack={showBack}
@@ -1382,7 +1480,12 @@ export function Wardrobe({
                       openTab(item);
                     }}
                   >
-                    {item === 'catalog' ? (
+                    {item === 'decor' ? (
+                      <>
+                        <Icon name="star" size={16} />
+                        {s.decor.tab}
+                      </>
+                    ) : item === 'catalog' ? (
                       <>
                         <Icon name="sparkles" size={16} />
                         {s.catalog.tab}
@@ -1407,7 +1510,7 @@ export function Wardrobe({
                 ))}
               </div>
             </div>
-            {!catalogOpen && !createOpen && !mcOpen && (
+            {!decorOpen && !catalogOpen && !createOpen && !mcOpen && (
               <div className={styles.sort} role="group" aria-labelledby={sortId}>
                 <span id={sortId} className={styles.hint}>
                   {w.sort}
@@ -1466,6 +1569,27 @@ export function Wardrobe({
                     onDone={setDone}
                   />
                 )
+              ) : decorOpen ? (
+                typeof decorCatalog === 'object' && decorCatalog !== null ? (
+                  <DecorPicker
+                    catalog={decorCatalog}
+                    tried={decorShown}
+                    open={decorMine?.open ?? []}
+                    onTry={setDecorTried}
+                    trophies={
+                      trophyEntries === null || trophyView === null
+                        ? null
+                        : {
+                            entries: trophyEntries,
+                            looks: trophyView.view.collection,
+                            tried: trophiesShown,
+                            onTry: setTrophyTried,
+                          }
+                    }
+                  />
+                ) : decorCatalog === 'failed' ? (
+                  <Notice tone="warning">{s.problems.network}</Notice>
+                ) : null
               ) : catalogOpen ? (
                 <Catalog
                   tried={fromCatalog?.id ?? null}
@@ -1541,6 +1665,20 @@ export function Wardrobe({
               blockedLine(closet.worn.uploads) === null && (
                 <p className={styles.hint}>{uploadsLine(closet.worn.uploads)}</p>
               )}
+            {(decorChanged || trophyChanged) && (
+              <TryBar
+                title={decorChanged ? decorTitle(decorTried) : s.decor.filters.trophies}
+                help={s.decor.tryingHelp}
+                notes={decorLocked.map((name) => s.decor.lockedNote({ name }))}
+                busy={busy}
+                onCancel={() => {
+                  setDecorTried(null);
+                  setTrophyTried(null);
+                }}
+                onWear={() => void wearDecor()}
+                more={[]}
+              />
+            )}
             {pieces !== null && trialTitle !== null && (
               <TryBar
                 title={trialTitle}

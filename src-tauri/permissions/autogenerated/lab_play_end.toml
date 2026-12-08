@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-lab-play-end"
+description = "Enables the lab_play_end command without any pre-configured scope."
+commands.allow = ["lab_play_end"]
+
+[[permission]]
+identifier = "deny-lab-play-end"
+description = "Denies the lab_play_end command without any pre-configured scope."
+commands.deny = ["lab_play_end"]

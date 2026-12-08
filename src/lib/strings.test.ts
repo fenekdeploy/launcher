@@ -6,6 +6,7 @@ import {
   LANGUAGES,
   language,
   languageMark,
+  listOf,
   loadLanguage,
   localizeError,
   setLanguage,
@@ -20,6 +21,13 @@ async function use(tag: string) {
 describe('interface language', () => {
   afterEach(() => {
     setLanguage('en');
+  });
+
+  it('lists items apart in every language, also where units join with a space', async () => {
+    expect(listOf(['Lithium', 'Sodium', 'C2ME'])).toBe('Lithium, Sodium, C2ME');
+    await use('ru');
+    expect(listOf(['Lithium', 'Sodium'])).not.toBe('Lithium Sodium');
+    expect(listOf(['Lithium', 'Sodium'])).toMatch(/^Lithium\S* \S+ Sodium$|^Lithium, Sodium$/);
   });
 
   it('is the source language unless chosen, with every language listed', () => {

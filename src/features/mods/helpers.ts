@@ -135,6 +135,11 @@ const MOD_LOADERS: Record<LoaderKind, readonly string[]> = {
   labymod: [],
 };
 
+/** Whether an installation runs mods made for `loader`, as the catalog names it. */
+export function runsModsOf(instance: InstanceSummary, loader: string): boolean {
+  return instance.loader !== null && MOD_LOADERS[instance.loader.kind].includes(loader);
+}
+
 /** At most this many game versions are named in a reason. */
 const GAMES_NAMED = 4;
 

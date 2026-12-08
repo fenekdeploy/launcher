@@ -87,11 +87,6 @@ export function ReportDialog({ subject, onClose, onSent }: ReportDialogProps) {
       {delivery !== null ? (
         <>
           <Notice tone="info">{delivery === 'sent' ? t.sent : t.queued}</Notice>
-          <div className={dialog.actions}>
-            <Button variant="primary" size="small" onClick={onClose}>
-              {t.close}
-            </Button>
-          </div>
         </>
       ) : (
         <>

@@ -17,6 +17,7 @@
 //! changed here too; every answer is checked before the page sees it.
 //! Nothing about a player, a nick included, goes into the log.
 
+pub mod decor;
 pub mod heads;
 pub mod mojang;
 
@@ -208,6 +209,8 @@ pub enum SkinsProblem {
     TooManyWaiting,
     /// A picture is someone else's in the catalog: only an author sends their own.
     NotOwn,
+    /// A cosmetic that is a reward or a gift the account has not got yet.
+    Locked,
     Server,
 }
 
@@ -229,6 +232,7 @@ fn problem_of(status: u16, body: &Value) -> SkinsProblem {
         (409, "already_sent") => SkinsProblem::AlreadySent,
         (409, "too_many_waiting") => SkinsProblem::TooManyWaiting,
         (409, "not_own") => SkinsProblem::NotOwn,
+        (403, "locked") => SkinsProblem::Locked,
         (404, "not_found") => SkinsProblem::Gone,
         (400 | 404, _) => SkinsProblem::Invalid,
         _ => SkinsProblem::Server,
@@ -1141,6 +1145,8 @@ pub struct Skins {
     /// The player's Microsoft accounts' heads, by profile ID: when asked,
     /// and the head (none for Mojang's default skin).
     microsoft: Mutex<HashMap<String, (Instant, Option<String>)>>,
+    /// The cosmetics' catalog and files.
+    decor: decor::Cache,
 }
 
 impl Skins {
@@ -1158,6 +1164,7 @@ impl Skins {
             lookups: Mutex::new(HashMap::new()),
             heads: Mutex::new(VecDeque::new()),
             microsoft: Mutex::new(HashMap::new()),
+            decor: decor::Cache::default(),
         })
     }
 

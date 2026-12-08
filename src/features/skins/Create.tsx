@@ -29,6 +29,7 @@ import {
 } from './createKit';
 import { ColorPicker } from './editor/ColorPicker';
 import { hexOf, parseHex } from './editor/picture';
+import { ConfirmEmail } from '../accounts/ConfirmEmail';
 import { SkinPreview } from './SkinPreview';
 import styles from './Skins.module.css';
 import type { Texture } from './textures';
@@ -428,6 +429,8 @@ function Composer({
   const [problem, setProblem] = useState<SkinsProblem | null>(null);
   /** Whether words are taken now; null until the service answers (or when it does not). */
   const [state, setState] = useState<SkinCreateState | null>(null);
+  /** Counts the times the state is read again (after "Check again" confirms the email). */
+  const [stateRead, setStateRead] = useState(0);
   /** The ask being made, followed until it is done. */
   const [asking, setAsking] = useState<string | null>(() => saved?.asking ?? null);
   /** Poll immediately when returning to an already-submitted ask. */
@@ -608,7 +611,7 @@ function Composer({
     return () => {
       live = false;
     };
-  }, [words]);
+  }, [words, stateRead]);
 
   // The ask is looked at every two seconds until it is done, failed or too old.
   useEffect(() => {
@@ -964,6 +967,10 @@ function Composer({
             : !kindAllowed
               ? c.onlySkin
               : null;
+
+  /** Words wait for a day-old account or a confirmed email. */
+  const waitsForEmail =
+    refusal === 'new_account' || (refusal === null && available && !state.allowed);
 
   const describeLabel =
     what === 'cape' ? c.describeCape : what === 'set' ? c.describeSet : c.describe;
@@ -1443,10 +1450,22 @@ function Composer({
           )}
         </div>
         {words === null && <p className={styles.hint}>{c.wordsElsewhere}</p>}
-        {words !== null && said !== null && (
-          <Notice tone={refusal === null ? 'info' : 'warning'} live={refusal !== null}>
-            {said}
-          </Notice>
+        {words !== null && said !== null && waitsForEmail ? (
+          // Words wait for a day-old account or a confirmed email: the confirm block.
+          <ConfirmEmail
+            text={said}
+            onConfirmed={() => {
+              setRefusal(null);
+              setStateRead((n) => n + 1);
+            }}
+          />
+        ) : (
+          words !== null &&
+          said !== null && (
+            <Notice tone={refusal === null ? 'info' : 'warning'} live={refusal !== null}>
+              {said}
+            </Notice>
+          )
         )}
       </div>
       {tunedVariant !== undefined && tunedIndex !== null ? (

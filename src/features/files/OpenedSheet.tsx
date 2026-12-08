@@ -63,11 +63,6 @@ export function OpenedSheet({
     return (
       <Dialog title={t.title} onClose={close}>
         <p className={dialog.body}>{text}</p>
-        <div className={dialog.actions}>
-          <Button size="small" onClick={close}>
-            {t.close}
-          </Button>
-        </div>
       </Dialog>
     );
   }
@@ -219,9 +214,11 @@ function OpenedFile({
             {button}
           </Button>
         )}
-        <Button size="small" disabled={busy} onClick={cancel}>
-          {done === null ? t.cancel : t.close}
-        </Button>
+        {done === null && (
+          <Button size="small" disabled={busy} onClick={cancel}>
+            {t.cancel}
+          </Button>
+        )}
       </div>
     </Dialog>
   );

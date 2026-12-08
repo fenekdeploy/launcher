@@ -21,7 +21,8 @@ import org.lwjgl.opengl.GL11;
 /**
  * What glows in the dark for Minecraft 1.8.9 to 1.12.2, in MCP names, as 1.14's
  * (GL's own state, no pose stack): the player drawn again over itself in its skin's glow, at
- * full light, with the level of each pixel as its alpha. Forge's entry point and the agent's
+ * full light, with the level of each pixel as its alpha, then the player's cosmetics
+ * ({@link DecorLayer}). Forge's entry point and the agent's
  * hook give each player renderer this layer ({@link #addTo}); the coremod and the agent send
  * the cape layer's draw of the cape through {@link #cape}.
  */
@@ -78,6 +79,8 @@ public final class GlowLayer implements LayerRenderer<AbstractClientPlayer> {
                     scale);
             unlit(light);
         }
+        // The cosmetics, on the parts as the model just stood.
+        DecorLayer.render(renderer.getMainModel(), player, scale);
     }
 
     @Override
@@ -97,7 +100,7 @@ public final class GlowLayer implements LayerRenderer<AbstractClientPlayer> {
     }
 
     /** Binds the glow and draws at full light from here; the light it drew with before. */
-    private static float[] lit(ResourceLocation glow) {
+    static float[] lit(ResourceLocation glow) {
         // The light it drew with: the lightmap's texture coordinates.
         FloatBuffer coords = BufferUtils.createFloatBuffer(16);
         GlStateManager.setActiveTexture(OpenGlHelper.lightmapTexUnit);
@@ -114,7 +117,7 @@ public final class GlowLayer implements LayerRenderer<AbstractClientPlayer> {
         return light;
     }
 
-    private static void unlit(float[] light) {
+    static void unlit(float[] light) {
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, light[0], light[1]);
         GlStateManager.alphaFunc(GREATER, DEFAULT_ALPHA);
         GlStateManager.disableBlend();

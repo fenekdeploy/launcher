@@ -20,10 +20,6 @@
   white-space: nowrap;
 }
 
-.grow {
-  flex: 1;
-}
-
 .actions {
   margin-block-start: var(--space-4);
 }

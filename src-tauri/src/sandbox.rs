@@ -354,6 +354,9 @@ fn arg_paths(arg: &str) -> Vec<PathBuf> {
 pub struct Plan {
     pub record: Record,
     pub folders: Folders,
+    /// The installation has a friend's file still being checked: the game
+    /// starts only closed in with the network closed too (`mods::held`).
+    pub held: bool,
 }
 
 /// What happened to one game's start.

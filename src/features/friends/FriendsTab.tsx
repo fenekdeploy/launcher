@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react';
+import { NickBadges } from '../achievements/NickBadges';
 import { type MenuItem, MoreMenu } from '../../app/MoreMenu';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
@@ -214,7 +215,10 @@ export function FriendsTab({
                 <div className={styles.person}>
                   <PlayerHead nick={person.nick} heads={heads} />
                   <span className={styles.who}>
-                    <span className={styles.nick}>{person.nick}</span>
+                    <span className={styles.nick}>
+                      {person.nick}
+                      <NickBadges badges={person.badges} />
+                    </span>
                     <Presence person={person} />
                   </span>
                   <span className={styles.actions}>

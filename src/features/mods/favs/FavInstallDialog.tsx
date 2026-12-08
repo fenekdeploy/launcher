@@ -272,12 +272,7 @@ export function FavInstallDialog({
                 <p>{strings.downloads.content.favSkipped({ count: stage.job.failed })}</p>
               )}
             </Notice>
-            <div className={forms.actions}>
-              {after}
-              <Button variant="secondary" onClick={close}>
-                {t.close}
-              </Button>
-            </div>
+            <div className={forms.actions}>{after}</div>
           </>
         )}
       </div>

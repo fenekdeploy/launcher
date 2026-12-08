@@ -135,7 +135,7 @@ export function FolderFallbackSheet() {
   };
 
   return (
-    <Dialog title={title} onClose={close} describedBy={introId} closable={!busy} cross sheet>
+    <Dialog title={title} onClose={close} describedBy={introId} closable={!busy} sheet>
       <p className={styles.subtitle}>
         <span className={styles.icon} aria-hidden="true">
           <Icon name="folder" />
@@ -257,14 +257,6 @@ export function FolderFallbackSheet() {
               {copied ? t.copied : t.copyPath}
             </Button>
           )}
-          <Button
-            variant="secondary"
-            className={styles.secondaryAction}
-            disabled={busy}
-            onClick={close}
-          >
-            {t.close}
-          </Button>
         </div>
       </div>
     </Dialog>

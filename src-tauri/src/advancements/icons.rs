@@ -194,6 +194,26 @@ pub fn draw(item: &str, read: &mut Read<'_>) -> Option<String> {
     }
 }
 
+/// A plain block's side and top faces, as `data:image/png` URLs, for a small
+/// cube of it (a trophy); none for anything else.
+pub fn faces(item: &str, read: &mut Read<'_>) -> Option<[String; 2]> {
+    let Some(Look::Block {
+        top,
+        left,
+        shaped: false,
+        ..
+    }) = look(item, read)
+    else {
+        return None;
+    };
+    let (side, rgba) = pixels(&left, read)?;
+    let (top_side, top_rgba) = pixels(&top, read)?;
+    Some([
+        sources::png_url(side, &rgba)?,
+        sources::png_url(top_side, &top_rgba)?,
+    ])
+}
+
 /// A texture named after the item, at most `most` px a side.
 fn named(item: &str, read: &mut Read<'_>, most: Option<u32>) -> Option<String> {
     let namespace = item.split(':').next()?;
@@ -363,6 +383,47 @@ mod tests {
         assert_eq!(looks(&f, "m:loop"), Some(Look::Unknown));
         assert_eq!(looks(&f, "m:bad"), Some(Look::Unknown));
         assert_eq!(looks(&f, "m:missing"), None);
+    }
+
+    #[test]
+    fn a_plain_block_gives_its_faces_and_nothing_else_does() {
+        use base64::Engine as _;
+        let png = |c: u8| {
+            let url = sources::png_url(16, &[c, c, c, 255].repeat(256)).unwrap();
+            let data = url.strip_prefix("data:image/png;base64,").unwrap();
+            base64::engine::general_purpose::STANDARD
+                .decode(data)
+                .unwrap()
+        };
+        let mut f = files(&[
+            (
+                "assets/m/models/item/log.json",
+                json!({"parent": "m:block/log"}),
+            ),
+            (
+                "assets/m/models/block/log.json",
+                json!({"parent": "minecraft:block/cube_column", "textures": {"end": "m:block/log_top", "side": "m:block/log"}}),
+            ),
+            (
+                "assets/m/models/item/stick.json",
+                json!({"parent": "item/generated", "textures": {"layer0": "m:item/stick"}}),
+            ),
+        ]);
+        f.insert("assets/m/textures/block/log.png".into(), png(90));
+        f.insert("assets/m/textures/block/log_top.png".into(), png(200));
+        f.insert("assets/m/textures/item/stick.png".into(), png(30));
+        let mut read = |_: &str, name: &str, _: u64| f.get(name).cloned();
+        let [side, top] = faces("m:log", &mut read).unwrap();
+        assert_eq!(
+            side,
+            sources::png_url(16, &[90, 90, 90, 255].repeat(256)).unwrap()
+        );
+        assert_eq!(
+            top,
+            sources::png_url(16, &[200, 200, 200, 255].repeat(256)).unwrap()
+        );
+        assert_eq!(faces("m:stick", &mut read), None);
+        assert_eq!(faces("m:missing", &mut read), None);
     }
 
     #[test]

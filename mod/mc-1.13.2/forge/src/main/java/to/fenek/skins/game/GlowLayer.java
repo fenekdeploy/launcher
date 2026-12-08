@@ -74,6 +74,8 @@ public final class GlowLayer implements LayerRenderer<AbstractClientPlayer> {
                     scale);
             unlit(player);
         }
+        // The cosmetics, on the parts as the model just stood.
+        DecorLayer.render(renderer.getMainModel(), player, scale);
     }
 
     @Override
@@ -92,7 +94,7 @@ public final class GlowLayer implements LayerRenderer<AbstractClientPlayer> {
         }
     }
 
-    private static void lit(ResourceLocation glow) {
+    static void lit(ResourceLocation glow) {
         Minecraft.getInstance().getTextureManager().bindTexture(glow);
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
@@ -102,7 +104,7 @@ public final class GlowLayer implements LayerRenderer<AbstractClientPlayer> {
         OpenGlHelper.glMultiTexCoord2f(OpenGlHelper.GL_TEXTURE1, 240.0F, 240.0F);
     }
 
-    private static void unlit(AbstractClientPlayer player) {
+    static void unlit(AbstractClientPlayer player) {
         int light = player.getBrightnessForRender();
         OpenGlHelper.glMultiTexCoord2f(OpenGlHelper.GL_TEXTURE1, light % 65536, light / 65536);
         GlStateManager.alphaFunc(GREATER, DEFAULT_ALPHA);

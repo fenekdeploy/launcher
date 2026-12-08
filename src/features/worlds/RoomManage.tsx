@@ -1053,7 +1053,7 @@ function ConsoleDialog({
 
   const live = hosted && running;
   return (
-    <Dialog title={m.consoleTitle} onClose={onClose} wide screen cross>
+    <Dialog title={m.consoleTitle} onClose={onClose} wide screen>
       <div className={styles.console}>
         <ol
           ref={log}

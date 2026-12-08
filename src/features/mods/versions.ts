@@ -89,14 +89,35 @@ export function bestVersion(
   return pick(preferred) ?? (strict ? undefined : pick(fitting));
 }
 
-/** A modpack's version to install: the newest release with an archive the catalog lets out. */
-export function bestPack(versions: readonly ModsVersion[]): ModsVersion | undefined {
+/**
+ * A modpack's version to install: the newest version with a passing launch
+ * check (`works`), or if the pack has not been checked yet, the newest release
+ * with an archive the catalog lets out. Never picks a version when checks have
+ * failed and no passing version exists.
+ */
+export function bestPack(
+  versions: readonly ModsVersion[],
+  newestWorking?: string | null,
+): ModsVersion | undefined {
   const ready = versions.filter(
     (version) =>
       version.files.some((file) => packArchive(file.name)) &&
       !version.files.some((file) => file.held),
   );
-  return ready.find((version) => version.channel === 'release') ?? ready[0];
+  const pickRelease = (list: readonly ModsVersion[]) =>
+    list.find((version) => version.channel === 'release') ?? list[0];
+  if (typeof newestWorking === 'string' && newestWorking !== '') {
+    const named = ready.find(
+      (version) => version.id === newestWorking && version.packCheck !== 'fails',
+    );
+    if (named !== undefined) return named;
+  }
+  const working = ready.filter((version) => version.packCheck === 'works');
+  if (working.length > 0) return pickRelease(working);
+  if (versions.some((version) => version.packCheck === 'fails')) {
+    return undefined;
+  }
+  return pickRelease(ready);
 }
 
 /** The oldest and newest releases of the game among these, for "from … to …". */
@@ -143,6 +164,9 @@ export function pageOf(answer: unknown): ModsVersionPage {
     versions: found.versions,
     games: Array.isArray(found.games) ? found.games : [],
     loaders: Array.isArray(found.loaders) ? found.loaders : [],
+    ...(typeof found.newestWorking === 'string' && found.newestWorking !== ''
+      ? { newestWorking: found.newestWorking }
+      : {}),
   };
 }
 
@@ -154,8 +178,9 @@ export async function versionsFor(
   projectId: string,
   game: string | null,
   pages = FIT_PAGES,
-): Promise<{ rows: ModsVersion[]; capped: boolean }> {
+): Promise<{ rows: ModsVersion[]; capped: boolean; newestWorking: string | null }> {
   const rows: ModsVersion[] = [];
+  let newestWorking: string | null = null;
   for (let page = 0; page < pages; page += 1) {
     const found = pageOf(
       await ipc.modsVersionsPage(projectId, {
@@ -166,12 +191,15 @@ export async function versionsFor(
         limit: PAGE_LIMIT,
       }),
     );
+    if (newestWorking === null && typeof found.newestWorking === 'string') {
+      newestWorking = found.newestWorking;
+    }
     rows.push(...found.versions.slice(0, PAGE_LIMIT));
     if (found.versions.length < PAGE_LIMIT || rows.length >= found.total) {
-      return { rows, capped: false };
+      return { rows, capped: false, newestWorking };
     }
   }
-  return { rows, capped: true };
+  return { rows, capped: true, newestWorking };
 }
 
 type Dependency = ModsVersion['dependencies'][number];

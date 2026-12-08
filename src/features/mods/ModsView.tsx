@@ -57,6 +57,8 @@ interface Props {
   linked?: boolean | undefined;
   /** A pack's code from a link (`fenek://share/<code>`): its dialog opens first. */
   initialShare?: string | null | undefined;
+  /** The friend who shared the code in a chat. */
+  initialShareFrom?: string | null | undefined;
   /** A favourites folder shown first, e.g. "Waiting for a version" from the feed. */
   initialFolder?: string | null | undefined;
 }
@@ -78,6 +80,7 @@ export function ModsView({
   initialProject = null,
   linked = false,
   initialShare = null,
+  initialShareFrom = null,
   initialFolder = null,
 }: Props) {
   const t = strings.mods;
@@ -102,8 +105,8 @@ export function ModsView({
   );
   const [catalogText, setCatalogText] = useState<string | null>(null);
   // The code dialog: open with a code from a link, or empty from its button.
-  const [coding, setCoding] = useState<{ code: string | null } | null>(
-    initialShare === null ? null : { code: initialShare },
+  const [coding, setCoding] = useState<{ code: string | null; from: string | null } | null>(
+    initialShare === null ? null : { code: initialShare, from: initialShareFrom },
   );
   const [link, setLink] = useState<string | null>(null);
   // Read the folder again after an install.
@@ -375,7 +378,7 @@ export function ModsView({
                       key: 'code',
                       label: t.code.button,
                       onSelect: () => {
-                        setCoding({ code: null });
+                        setCoding({ code: null, from: null });
                       },
                     },
                   ]}
@@ -528,6 +531,8 @@ export function ModsView({
       {coding !== null && (
         <OpenCodeDialog
           initialCode={coding.code}
+          from={coding.from}
+          instances={snapshot.instances}
           onClose={() => {
             setCoding(null);
           }}

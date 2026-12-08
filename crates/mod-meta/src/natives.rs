@@ -218,9 +218,12 @@ pub enum NativeCompat {
     /// No native libraries, or at least one library matches the host.
     Compatible,
     /// Native libraries exist and none match the host (or a server override applies).
-    /// `strong` is true on Android, on same-OS arch mismatch (e.g. `macos-x64` on Apple
-    /// Silicon), when 2+ other desktop OSes are shipped (indicating a mandatory native
-    /// dependency), or when a manual server override matched.
+    /// `strong` is true on Android, when the libraries for the host's OS are all for
+    /// another processor and the mod needs one everywhere (only `macos-x64`, or
+    /// every desktop system's, on Apple Silicon), or when a manual
+    /// server override matched. Libraries for other systems alone say nothing: a mod
+    /// often needs them only there (CraftPresence's Discord link, which Windows
+    /// makes without one).
     Incompatible {
         platforms: Vec<&'static str>,
         strong: bool,
@@ -1071,16 +1074,18 @@ impl Natives {
                 strong: true,
             };
         }
-        let mut other_desktop_families: Vec<&'static str> = Vec::new();
-        for p in &self.platforms {
-            if let Some(fam) = p.pc_display()
-                && fam != host_family
-                && !other_desktop_families.contains(&fam)
-            {
-                other_desktop_families.push(fam);
-            }
-        }
-        let strong = same_os_wrong_arch || other_desktop_families.len() >= 2;
+        // Wrong-processor libraries count when the mod plainly needs one on every
+        // system: all of them for this one, or some for each desktop system.
+        let desktop: BTreeSet<&str> = self
+            .platforms
+            .iter()
+            .filter_map(|p| p.pc_display())
+            .collect();
+        let strong = same_os_wrong_arch
+            && (self.platforms.iter().all(|p| p.os_family() == host_family)
+                || ["windows", "macos", "linux"]
+                    .iter()
+                    .all(|f| desktop.contains(f)));
         let platforms = self.display_platforms_for_host(host, same_os_wrong_arch);
         NativeCompat::Incompatible { platforms, strong }
     }

@@ -317,6 +317,14 @@ fn mod_ids_from_the_server_are_plain_and_bounded() {
     let file: Value =
         serde_json::from_str(include_str!("../../../shared/mod-knowledge.json")).unwrap();
     assert!(file["rtxConflicts"].is_array() && file["gamepadHas"].is_array());
+    // Screen-only key starts: plain, ending with a dot, never all of the game's keys.
+    let starts = serde_json::json!({"screenKeys": [
+        "key.rei.", "bqtweaker.key.", "key.", "key.mouse.", "key.jei.showRecipe", "a b.", 7
+    ]});
+    assert_eq!(
+        super::mod_knowledge::screen_keys_in(&starts),
+        ["key.rei.", "bqtweaker.key."]
+    );
 }
 
 #[test]
@@ -367,6 +375,9 @@ fn a_threshold_from_the_server_counts_only_within_its_bounds() {
         &crate::smooth::CPU_BEHIND_MS,
         &crate::smooth::MEMORY_BELOW_MIB,
         &crate::smooth::SLOW_FPS,
+        &crate::smooth::AUTO_FPS,
+        &crate::smooth::AUTO_LOW_FPS,
+        &crate::smooth::AUTO_MINUTES,
     ];
     // The repository's file holds every threshold with the launcher's own value, and
     // nothing else.
@@ -805,6 +816,11 @@ fn priority2_kinds_match_the_update_service() {
             "(\"upstream-endpoints\", 8 * 1024),",
         ),
         (DISCORD_CONFIG, 2 * 1024, "(\"discord-config\", 2 * 1024),"),
+        (
+            crate::achievements::book::KIND,
+            1024 * 1024,
+            "(\"achievements\", 1024 * 1024),",
+        ),
     ] {
         assert!(KINDS.contains(&(kind, max)), "{kind}");
         assert!(server.contains(expected), "{expected}");

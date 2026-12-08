@@ -10,8 +10,14 @@ import type { ModsImportRequest } from '../../lib/contracts';
 import { describeIpcError, ipc, isLauncherError } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { Dialog } from '../../components/Dialog';
+import { Icon } from '../../components/Icon';
 import { compact, failureText, ourPicture, stateTone } from './helpers';
 import styles from './Mods.module.css';
+
+/** Whether input looks like a URL rather than a search name (mirrors services/mods/src/input.rs). */
+function looksLikeUrl(text: string): boolean {
+  return text.includes('://') || text.startsWith('www.') || text.includes('.com/');
+}
 
 /** How often a request in progress is asked about. */
 export const POLL_MS = 3000;
@@ -226,6 +232,8 @@ export function AddToCatalog({
   );
 
   const waiting = state === 'queued' || state === 'importing';
+  const searchingByName = text !== '' && !looksLikeUrl(text);
+  const curseforgeUrl = text.toLowerCase().includes('curseforge.com/');
   return (
     <Dialog title={strings.mods.addToCatalog} onClose={onClose} wide>
       {request === null ? (
@@ -246,12 +254,13 @@ export function AddToCatalog({
               });
           }}
         >
-          <Field label={t.input} hint={t.inputHint}>
+          <Field label={t.input}>
             {(props) => (
               <input
                 {...props}
                 className={forms.input}
                 value={input}
+                placeholder={t.inputPlaceholder}
                 maxLength={512}
                 onChange={(event) => {
                   setInput(event.target.value);
@@ -259,22 +268,59 @@ export function AddToCatalog({
               />
             )}
           </Field>
+          <ul className={styles.sourceRules}>
+            <li className={styles.sourceRule} data-active={searchingByName || undefined}>
+              <span className={styles.sourceRuleIcon} aria-hidden="true">
+                <Icon name="search" size={16} />
+              </span>
+              <span className={styles.sourceRuleBody}>
+                <span className={styles.sourceRuleLine}>
+                  <span className={styles.sourceRuleName}>{strings.mods.sources.modrinth}</span>
+                  <span className={styles.sourceRuleWay}>{t.modrinthWay}</span>
+                </span>
+              </span>
+            </li>
+            <li className={styles.sourceRule} data-active={curseforgeUrl || undefined}>
+              <span className={styles.sourceRuleIcon} aria-hidden="true">
+                <Icon name="link" size={16} />
+              </span>
+              <span className={styles.sourceRuleBody}>
+                <span className={styles.sourceRuleLine}>
+                  <span className={styles.sourceRuleName}>{strings.mods.sources.curseforge}</span>
+                  <span className={styles.sourceRuleWay}>{t.curseforgeWay}</span>
+                </span>
+                <span className={styles.sourceRuleExample} dir="ltr">
+                  curseforge.com/minecraft/mc-mods/…
+                </span>
+              </span>
+            </li>
+          </ul>
           {sending && <Waiting label={t.adding} />}
           {error !== null && <SignInNotice error={error} />}
           <div className={forms.actions}>
             <Button type="submit" variant="primary" disabled={sending || text === ''}>
-              {t.send}
+              {searchingByName ? t.searchModrinth : t.send}
             </Button>
-            <Button onClick={onClose}>{t.close}</Button>
           </div>
         </form>
       ) : (
         <>
           <RequestProgress request={request} onChange={change} onOpen={onOpen} eager={patient} />
           {!(patient && waiting) && <p className={styles.muted}>{t.closeHint}</p>}
-          <div className={forms.actions}>
-            <Button onClick={onClose}>{t.close}</Button>
-          </div>
+          {request.state === 'failed' && (
+            <div className={forms.actions}>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setRequest(null);
+                  setInput('');
+                  setError(null);
+                }}
+              >
+                {t.tryLink}
+              </Button>
+            </div>
+          )}
         </>
       )}
     </Dialog>

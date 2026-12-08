@@ -137,7 +137,13 @@ export function languageMark(tag: string): string {
 
 /** Items of a line ("4 mods, 12 configs") with the commas of the interface language. */
 export function listOf(items: readonly string[]): string {
-  return new Intl.ListFormat(numberLocale(), { type: 'unit', style: 'short' }).format(items);
+  const locale = numberLocale();
+  const units = new Intl.ListFormat(locale, { type: 'unit', style: 'short' });
+  // Some languages join units with a bare space ("A B") or nothing, which runs longer
+  // items together: those join them as a sentence's list instead.
+  return /^A\s*B$/.test(units.format(['A', 'B']))
+    ? new Intl.ListFormat(locale, { type: 'conjunction', style: 'long' }).format(items)
+    : units.format(items);
 }
 
 /** A name, version, size or date kept whole inside a sentence of either direction. */
@@ -200,6 +206,18 @@ function render(tag: string, catalog: Catalog, message: string, values?: Values)
   if (asWritten(message)) return message;
   const result = formatter(localeOf(tag, catalog), message).format(values);
   return Array.isArray(result) ? result.join('') : String(result);
+}
+
+/** A message that came from elsewhere (the signed book), formatted for the current
+ * language; as it is when it does not parse. */
+export function formatSent(message: string, values?: Values): string {
+  if (asWritten(message)) return message;
+  try {
+    const result = formatter(current, message).format(values);
+    return Array.isArray(result) ? result.join('') : String(result);
+  } catch {
+    return message;
+  }
 }
 
 function at(tree: Tree, path: readonly string[]): string | Tree | undefined {

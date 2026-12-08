@@ -21,6 +21,7 @@ import { useCloset, useProfileFriends } from './useProfile';
 import { RowMenu } from './PlayersTable';
 import { useLauncherPhone } from './useLauncherPhone';
 import { useLauncherWindow } from './useLauncherWindow';
+import { AchievementsStrip } from '../achievements/AchievementsStrip';
 
 const a = strings.accounts;
 
@@ -356,6 +357,7 @@ export function LauncherAccountCard({
           onOpenSkins={onOpenSkins}
           onOpenWorlds={onOpenWorlds}
         />
+        <AchievementsStrip />
         <div className={styles.actions}>
           {onOpenSkins !== undefined && (
             <Button size="small" onClick={onOpenSkins}>

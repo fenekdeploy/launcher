@@ -52,6 +52,8 @@ fn locked(root: &DataRoot, id: InstanceId, path: &str, bytes: &[u8]) {
         requires: None,
         installed_at: 0,
         source: None,
+        from: None,
+        held_code: None,
     });
     save_lock(root, id, &lock).unwrap();
 }

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ModsVersion } from '../../lib/contracts';
 import { instanceFixture } from '../../test/fixtures';
 import { userFacingPhoneRisks } from './helpers';
-import { bestVersion, dayOf, shortDayOf } from './versions';
+import { bestPack, bestVersion, dayOf, pageOf, shortDayOf } from './versions';
 
 describe('dayOf', () => {
   const now = Date.UTC(2026, 9, 23);
@@ -240,5 +240,75 @@ describe('userFacingPhoneRisks', () => {
         phoneRisks: ['vulkan_only'],
       }),
     ).toEqual([]);
+  });
+});
+
+describe('bestPack', () => {
+  const makePackVersion = (id: string, overrides: Partial<ModsVersion> = {}): ModsVersion => ({
+    id,
+    projectId: 'pack-1',
+    number: id,
+    name: id,
+    changelog: [],
+    channel: 'release',
+    published: 1_760_000_000,
+    downloads: 100,
+    saved: 'all',
+    games: ['1.21.1'],
+    loaders: ['fabric'],
+    files: [
+      {
+        name: `${id}.mrpack`,
+        size: 2048,
+        sha256: null,
+        primary: true,
+        url: null,
+        held: false,
+        checked: true,
+      },
+    ],
+    dependencies: [],
+    goneAt: null,
+    source: 'modrinth',
+    phone: [],
+    pcOnly: [],
+    ...overrides,
+  });
+
+  it('keeps unchecked and queued packs working as before', () => {
+    const newer = makePackVersion('2.0', { packCheck: 'queued' });
+    const older = makePackVersion('1.0');
+    expect(bestPack([newer, older])?.id).toBe('2.0');
+  });
+
+  it('picks the newest passing version over newer failing or queued versions', () => {
+    const failedNew = makePackVersion('3.0', { packCheck: 'fails' });
+    const queuedNew = makePackVersion('2.5', { packCheck: 'queued' });
+    const worksNew = makePackVersion('2.0', { packCheck: 'works' });
+    const worksOld = makePackVersion('1.0', { packCheck: 'works' });
+    expect(bestPack([failedNew, queuedNew, worksNew, worksOld])?.id).toBe('2.0');
+  });
+
+  it('honors newestWorking when provided by the catalog versions page', () => {
+    const failedNew = makePackVersion('2.0', { packCheck: 'static_fail' });
+    const betaWorks = makePackVersion('1.5-beta', { channel: 'beta', packCheck: 'works' });
+    const releaseWorks = makePackVersion('1.0', { channel: 'release', packCheck: 'works' });
+    expect(bestPack([failedNew, betaWorks, releaseWorks], '1.5-beta')?.id).toBe('1.5-beta');
+    expect(
+      pageOf({ total: 3, versions: [], games: [], loaders: [], newestWorking: '1.5-beta' }),
+    ).toEqual({
+      total: 3,
+      versions: [],
+      games: [],
+      loaders: [],
+      newestWorking: '1.5-beta',
+    });
+  });
+
+  it('returns undefined when runtime checks have failed and no passing version exists', () => {
+    const failedNew = makePackVersion('2.0', { packCheck: 'fails' });
+    const queuedOld = makePackVersion('1.0', { packCheck: 'queued' });
+    expect(bestPack([failedNew, queuedOld])).toBeUndefined();
+    expect(bestPack([makePackVersion('1.0', { packCheck: 'static_fail' })])?.id).toBe('1.0');
   });
 });

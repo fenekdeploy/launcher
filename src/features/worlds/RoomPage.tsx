@@ -22,8 +22,9 @@ import type {
   WorldsRoomPage,
   WorldsState,
 } from '../../lib/contracts';
-import { ipc } from '../../lib/ipc';
+import { emailNotConfirmed, ipc } from '../../lib/ipc';
 import { numberLocale, strings } from '../../lib/strings';
+import { ConfirmEmail } from '../accounts/ConfirmEmail';
 import { PlayerHead, Presence } from '../friends/People';
 import { showChat } from '../friends/showChat';
 import { useAction } from '../friends/useAction';
@@ -814,6 +815,9 @@ function Invite({ room }: { room: string }) {
   const friends = useFriends();
   const [friend, setFriend] = useState('');
   const [sent, setSent] = useState<string | null>(null);
+  /** The friends service refused a send: the account's email is not confirmed yet. */
+  const [refusedEmail, setRefusedEmail] = useState(false);
+  const unconfirmed = refusedEmail || friends?.problem === 'email_not_confirmed';
   const people = friends?.signedIn === true ? friends.friends : [];
   const chosen = people.some((p) => p.id === friend) ? friend : (people[0]?.id ?? '');
 
@@ -848,7 +852,8 @@ function Invite({ room }: { room: string }) {
         setSent(person.nick);
       })
       .catch((e: unknown) => {
-        setError(worldsErrorText(e));
+        if (emailNotConfirmed(e)) setRefusedEmail(true);
+        else setError(worldsErrorText(e));
       })
       .finally(() => {
         setSending(false);
@@ -933,7 +938,14 @@ function Invite({ room }: { room: string }) {
               date: new Date(invite.invite.expires * 1000).toLocaleString(numberLocale()),
             })}
           </p>
-          {people.length > 0 && (
+          {unconfirmed ? (
+            <ConfirmEmail
+              text={strings.friends.emailNeeded}
+              onConfirmed={() => {
+                setRefusedEmail(false);
+              }}
+            />
+          ) : people.length > 0 ? (
             <div className={styles.inviteForm}>
               <Field label={t.invite.sendTo}>
                 {(field) => (
@@ -966,7 +978,7 @@ function Invite({ room }: { room: string }) {
                 {t.invite.send}
               </Button>
             </div>
-          )}
+          ) : null}
           <p className={styles.live} role="status">
             {sent === null ? '' : t.invite.sent({ nick: isolate(sent) })}
           </p>

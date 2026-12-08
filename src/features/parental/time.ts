@@ -56,3 +56,19 @@ export function playedShort(minutes: number): string {
 export function recoveryReady(code: string): boolean {
   return code.replace(/[^A-Z0-9]/gi, '').length === 16;
 }
+
+/** The most blocks a day's column holds. */
+const MOST_BLOCKS = 8;
+/** What one block can stand for, in minutes: the smallest that fits the week's longest day. */
+const BLOCK_STEPS = [15, 30, 60, 120, 240, 480, 1440];
+
+/** Minutes one block stands for this week. */
+export function blockMinutes(most: number): number {
+  return BLOCK_STEPS.find((step) => most / step <= MOST_BLOCKS) ?? 1440;
+}
+
+/** Blocks in a day's column: none for no play, at least one for any, at most `MOST_BLOCKS`. */
+export function blocksFor(minutes: number, step: number): number {
+  if (minutes <= 0) return 0;
+  return Math.min(MOST_BLOCKS, Math.max(1, Math.round(minutes / step)));
+}

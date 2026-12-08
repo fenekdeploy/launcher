@@ -5,6 +5,7 @@
 //! Module layout follows.
 
 pub mod account_sync;
+pub mod achievements;
 pub mod advancements;
 pub mod app_menu;
 pub mod app_place;
@@ -42,6 +43,7 @@ pub mod gamepad;
 pub mod gpu;
 pub mod graphics;
 pub mod guard;
+pub mod help_guide;
 pub mod i18n;
 pub mod icons;
 pub mod install;
@@ -68,11 +70,13 @@ pub mod net;
 pub mod nick;
 pub mod opened;
 pub mod parental;
+pub mod pc_fps;
 pub mod phone_fps;
 pub mod phone_mesa;
 pub mod phone_pace;
 pub mod phone_resolution;
 pub mod phone_vulkan;
+pub mod phone_webview;
 pub mod play_history;
 pub mod public_mirror;
 pub mod quests;
@@ -261,13 +265,39 @@ impl install::service::StateAccess for TauriStateAccess {
             let Ok(launcher) = launcher_state.get() else {
                 return;
             };
+            let state = app.state::<AppState>();
+            if let Some(root) = state.data_root() {
+                if let Some(mods_state) = app.try_state::<Arc<mods::Mods>>() {
+                    if let Err(err) = mods::held::check_before_launch(
+                        &mods_state.client,
+                        &root,
+                        instance_id,
+                        parental::shared().has_pin(),
+                    )
+                    .await
+                    {
+                        state
+                            .console()
+                            .warn(format!("Auto-launch after update skipped: {}", err.message));
+                        return;
+                    }
+                } else if parental::shared().has_pin()
+                    && mods::held::in_installation(&root, instance_id)
+                {
+                    let err = mods::held::parental_waits();
+                    state
+                        .console()
+                        .warn(format!("Auto-launch after update skipped: {}", err.message));
+                    return;
+                }
+            }
             let mode = launcher.mode_for(instance_id);
             let req = uuid::Uuid::new_v4().to_string();
             if let Err(err) = launcher
                 .launch_from(&req, instance_id, mode, None, None, None)
                 .await
             {
-                app.state::<AppState>()
+                state
                     .console()
                     .warn(format!("Auto-launch after update skipped: {}", err.message));
             }
@@ -855,6 +885,12 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         // model come from the app's Kotlin side, so they are asked once off the main thread.
         #[cfg(target_os = "android")]
         std::thread::spawn(phone_mesa::remember_phone);
+        // A WebView too old for the page leaves it white: a native screen says what to update.
+        #[cfg(target_os = "android")]
+        {
+            let handle = app.handle().clone();
+            std::thread::spawn(move || phone_webview::check(handle));
+        }
         #[cfg(target_os = "android")]
         if let Err(problem) = &tls {
             state.console().warn(problem);
@@ -1070,11 +1106,23 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             reports::forget_stats(&app.state::<AppState>());
         }
         stats::set_global(&stats);
+        // Achievements count some of the same words, on this computer only.
+        let handle = app.handle().clone();
+        achievements::start(
+            app.state::<AppState>().data_root(),
+            Box::new(move || {
+                let _ = handle.emit(achievements::CHANGED, ());
+            }),
+        );
         app.manage(Arc::clone(&stats));
         let handle = app.handle().clone();
         tauri::async_runtime::spawn(async move {
-            // Let the start settle (network check) first.
-            tokio::time::sleep(std::time::Duration::from_secs(45)).await;
+            // Send today's ping shortly after startup (and pre-solve its PoW even if
+            // offline) so quick exits and early crashes are still counted.
+            tokio::time::sleep(std::time::Duration::from_secs(3)).await;
+            stats.send_ping(&handle.state::<AppState>()).await;
+            // Let the rest of the start settle before sending heavier usage/ad batches.
+            tokio::time::sleep(std::time::Duration::from_secs(42)).await;
             loop {
                 // Not while a game with "Smooth play" runs.
                 handle.state::<AppState>().wait_until_loud().await;
@@ -1465,6 +1513,13 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
                 tauri::async_runtime::spawn(async move { auth.restore().await });
                 if let Some(friends) = handle.try_state::<Arc<friends::Friends>>() {
                     friends.wake();
+                }
+                if let Some(stats) = handle.try_state::<Arc<stats::Stats>>() {
+                    let stats = Arc::clone(&stats);
+                    let app_handle = handle.clone();
+                    tauri::async_runtime::spawn(async move {
+                        stats.send_ping(&app_handle.state::<AppState>()).await;
+                    });
                 }
             }
             monitor.next(state.network()).await;
@@ -1955,6 +2010,7 @@ fn every_command<R: tauri::Runtime>()
         commands::set_advanced_launch,
         commands::confirm_advanced_launch,
         commands::smooth_on,
+        commands::smooth_told,
         commands::rtx::rtx_check,
         commands::rtx::rtx_set_up,
         commands::rtx::rtx_reports,
@@ -2144,6 +2200,11 @@ fn every_command<R: tauri::Runtime>()
         commands::mc_skin::mc_skin_restore,
         commands::mc_skin::mc_skin_cape,
         commands::mc_skin::mc_skin_seen,
+        commands::achievements::achievements_check,
+        commands::achievements::achievements_view,
+        commands::achievements::achievements_picture,
+        commands::achievements::achievements_seen,
+        commands::achievements::achievements_show,
         commands::nick::nick_view,
         commands::nick::nick_check,
         commands::nick::nick_suggest,
@@ -2170,6 +2231,7 @@ fn every_command<R: tauri::Runtime>()
         commands::fenek_report,
         commands::fenek_suggest,
         commands::fenek_open_help,
+        commands::fenek_show_way,
         commands::voice_devices,
         commands::voice_state,
         commands::voice_calls,
@@ -2264,6 +2326,9 @@ fn every_command<R: tauri::Runtime>()
         commands::favs::mods_fav_pairs,
         commands::favs::mods_create_fav_instance,
         commands::mods_publish_icon,
+        commands::mods_own_file_draft,
+        commands::mods_own_file_share,
+        commands::mods_install_shared,
         commands::mods_publish,
         commands::mods_pack_hidden,
         commands::mods_report,
@@ -2292,6 +2357,12 @@ fn every_command<R: tauri::Runtime>()
         commands::mods_open_link,
         commands::skins_mine,
         commands::skins_texture,
+        commands::skins_decor_catalog,
+        commands::skins_decor_preview,
+        commands::skins_decor_model,
+        commands::skins_decor_texture,
+        commands::skins_decor_mine,
+        commands::skins_decor_wear,
         commands::skins_heads,
         commands::skins_by_nick,
         commands::skins_microsoft_heads,
@@ -2452,5 +2523,13 @@ fn every_command<R: tauri::Runtime>()
         commands::stop_lifecycle_test,
         #[cfg(debug_assertions)]
         commands::lab_launcher_sign_in,
+        #[cfg(debug_assertions)]
+        commands::lab_play::lab_play_take,
+        #[cfg(debug_assertions)]
+        commands::lab_play::lab_play_say,
+        #[cfg(debug_assertions)]
+        commands::lab_play::lab_play_world,
+        #[cfg(debug_assertions)]
+        commands::lab_play::lab_play_end,
     ]
 }

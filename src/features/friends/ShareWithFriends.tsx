@@ -12,8 +12,9 @@ import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import a11y from '../../components/a11y.module.css';
 import type { ChatRoom, FriendPerson, FriendsView } from '../../lib/contracts';
-import { ipc } from '../../lib/ipc';
+import { emailNotConfirmed, ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
+import { ConfirmEmail } from '../accounts/ConfirmEmail';
 import { usePlayerHeads } from '../skins/usePlayerHeads';
 import { openDirect } from './direct';
 import { PlayerHead, Presence } from './People';
@@ -255,12 +256,25 @@ function Friends({ view, share }: { view: FriendsView | null; share: Shared }) {
   const w = share.words;
   const [query, setQuery] = useState('');
   const [sent, setSent] = useState<ReadonlyMap<string, Sent>>(new Map());
+  /** A send was refused: the account's email is not confirmed yet. */
+  const [refusedEmail, setRefusedEmail] = useState(false);
   const friends = [...(view?.friends ?? [])].sort(
     (a, b) => Number(b.online) - Number(a.online) || a.nick.localeCompare(b.nick),
   );
   const heads = usePlayerHeads(friends.map((friend) => friend.nick));
   if (view === null) return <p className={styles.lead}>{t.loading}</p>;
   if (!view.signedIn) return <p className={styles.lead}>{w.signedOut}</p>;
+  if (refusedEmail || view.problem === 'email_not_confirmed') {
+    return (
+      <ConfirmEmail
+        text={strings.friends.emailNeeded}
+        onConfirmed={() => {
+          setRefusedEmail(false);
+          setSent(new Map());
+        }}
+      />
+    );
+  }
   const groups = view.rooms.filter((room) => room.kind === 'group');
   if (friends.length === 0 && groups.length === 0) {
     return <p className={styles.lead}>{w.noFriends}</p>;
@@ -283,8 +297,9 @@ function Friends({ view, share }: { view: FriendsView | null; share: Shared }) {
       .then(() => {
         mark('sent');
       })
-      .catch(() => {
+      .catch((e: unknown) => {
         mark('failed');
+        if (emailNotConfirmed(e)) setRefusedEmail(true);
       });
   };
 
@@ -435,7 +450,7 @@ function SendButton({
 }
 
 /** The page on the site, for friends without the launcher. */
-function LinkPart({ url, words }: { url: string; words: ShareWords }) {
+export function LinkPart({ url, words }: { url: string; words: ShareWords }) {
   const t = common();
   const [copied, setCopied] = useState(false);
   const shown = url.replace(/^https:\/\//, '');
@@ -473,4 +488,10 @@ function LinkPart({ url, words }: { url: string; words: ShareWords }) {
       </p>
     </div>
   );
+}
+
+/** The friends to send it to, inside another window (a shared file's last step). */
+export function FriendsPart({ share }: { share: Shared }) {
+  const view = useFriends();
+  return <Friends view={view} share={share} />;
 }

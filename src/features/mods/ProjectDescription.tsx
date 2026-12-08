@@ -172,14 +172,6 @@ export function PictureDialog({
             </button>
           </>
         )}
-        <span className={catalog.spacer} />
-        <button
-          type="button"
-          className={[catalog.smallButton, styles.ghostButton].join(' ')}
-          onClick={onClose}
-        >
-          {t.close}
-        </button>
       </div>
     </Dialog>
   );

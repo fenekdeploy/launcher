@@ -1,0 +1,129 @@
+{
+  "about": "What an answer of Fenek may offer to do in the launcher, checked by the bot, the friends service and the launcher alike (shared/fenek-act). The player presses to do it, the launcher checks it again and offers to undo it where it can; nothing deletes. `value` is what the action takes: a launcher language tag, memory in MiB (or auto), a mod's name in the chosen installation, a game for a new installation (a version, then maybe a loader), a window size (<width>x<height>), a new name for the installation, the name of a cosmetic, a cape or a world, one of a list, or nothing (\"\") for one that takes none or acts on the answer's catalog project (\"project\").",
+  "actions": {
+    "language": {
+      "value": "launcher-language"
+    },
+    "theme": {
+      "value": ["light", "dark", "system"]
+    },
+    "smooth_play": {
+      "value": ["on", "off"]
+    },
+    "install": {
+      "value": "project"
+    },
+    "memory": {
+      "value": "memory"
+    },
+    "gamepad": {
+      "value": ["on", "off"]
+    },
+    "compat_mode": {
+      "value": ["on", "off"]
+    },
+    "java": {
+      "value": ["8", "11", "16", "17", "21", "25"]
+    },
+    "disable_mod": {
+      "value": "mod-name"
+    },
+    "enable_mod": {
+      "value": "mod-name"
+    },
+    "repair": {
+      "value": ""
+    },
+    "open_folder": {
+      "value": [
+        "game",
+        "mods",
+        "config",
+        "crash-reports",
+        "logs",
+        "saves",
+        "resourcepacks",
+        "shaderpacks",
+        "screenshots"
+      ]
+    },
+    "new_installation": {
+      "value": "game"
+    },
+    "graphics": {
+      "value": ["opengl", "vulkan", "game"]
+    },
+    "update_mods": {
+      "value": ""
+    },
+    "copy_installation": {
+      "value": ""
+    },
+    "chat_sound": {
+      "value": ["on", "off"]
+    },
+    "notifications": {
+      "value": ["on", "off"]
+    },
+    "launcher_gamepad": {
+      "value": ["on", "off"]
+    },
+    "crash_window": {
+      "value": ""
+    },
+    "fullscreen": {
+      "value": ["on", "off"]
+    },
+    "console": {
+      "value": ["on", "off"]
+    },
+    "own_game_settings": {
+      "value": ["on", "off"]
+    },
+    "start_with_system": {
+      "value": ["on", "off"]
+    },
+    "discord_status": {
+      "value": ["on", "off"]
+    },
+    "metered": {
+      "value": ["on", "off"]
+    },
+    "window_size": {
+      "value": "size"
+    },
+    "rename_installation": {
+      "value": "installation-name"
+    },
+    "during_game": {
+      "value": ["keep_open", "unload_and_return", "close_launcher"]
+    },
+    "launcher_update": {
+      "value": ""
+    },
+    "backup_installation": {
+      "value": ""
+    },
+    "invite_friends": {
+      "value": ""
+    },
+    "pack_code": {
+      "value": ""
+    },
+    "bring_in": {
+      "value": ""
+    },
+    "diagnostics": {
+      "value": ""
+    },
+    "wear_cosmetic": {
+      "value": "name"
+    },
+    "backup_world": {
+      "value": "name"
+    },
+    "wear_cape": {
+      "value": "name"
+    }
+  }
+}

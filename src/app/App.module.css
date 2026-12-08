@@ -399,6 +399,22 @@
   display: block;
 }
 
+/* New achievements on the rail's Accounts, as the friends' count. */
+.railCount {
+  min-width: 1.25rem;
+  height: 1.25rem;
+  margin-inline-start: auto;
+  padding: 0 0.3rem;
+  border-radius: var(--radius-xs);
+  background: var(--color-mint);
+  color: var(--color-on-mint);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
 .menuItemWithBadge {
   display: flex;
   align-items: center;

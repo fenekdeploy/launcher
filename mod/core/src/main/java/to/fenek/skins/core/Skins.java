@@ -29,6 +29,13 @@ public final class Skins {
 
         /** This player wears nothing of ours any more. */
         void gone(String key);
+
+        /**
+         * This player's cosmetics, after {@link #ready}: each item's model and texture
+         * (PNG, checked), in the profile's order; empty when none. Releases that draw none
+         * leave it be.
+         */
+        default void decor(String key, Profile profile, List<DecorModel> models, List<byte[]> textures) {}
     }
 
     static final long FRESH_MS = 5 * 60_000L;
@@ -180,7 +187,23 @@ public final class Skins {
         try {
             byte[] skin = profile.skin == null ? null : fetch(profile.skin);
             byte[] cape = profile.cape == null ? null : fetch(profile.cape);
+            List<DecorModel> models = new ArrayList<>(profile.decor.size());
+            List<byte[]> textures = new ArrayList<>(profile.decor.size());
+            for (Decor decor : profile.decor) {
+                if (decor.trophy != null) {
+                    DecorModel model = Trophies.model(decor);
+                    if (model == null) {
+                        throw new IOException("trophy");
+                    }
+                    models.add(model);
+                    textures.add(Trophies.png(decor));
+                    continue;
+                }
+                models.add(model(decor.model));
+                textures.add(fetch(decor.texture));
+            }
             sink.ready(key, profile, skin, cape);
+            sink.decor(key, profile, models, textures);
             entry.profile = profile;
             done(entry, now + FRESH_MS);
         } catch (IOException | RuntimeException e) {
@@ -191,6 +214,21 @@ public final class Skins {
     private static void done(Entry entry, long next) {
         entry.next = next;
         entry.busy.set(false);
+    }
+
+    /** Models by hash, shared by everyone who wears the item. */
+    private final Map<String, DecorModel> models = new ConcurrentHashMap<>();
+
+    private DecorModel model(String hash) throws IOException {
+        DecorModel known = models.get(hash);
+        if (known == null) {
+            known = api.decorModel(hash);
+            if (models.size() > 512) {
+                models.clear();
+            }
+            models.put(hash, known);
+        }
+        return known;
     }
 
     private byte[] fetch(Texture texture) throws IOException {

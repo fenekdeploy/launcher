@@ -122,6 +122,8 @@ pub fn report_copy(png: Vec<u8>) -> Option<Vec<u8>> {
 #[serde(rename_all = "camelCase")]
 pub enum ShotProblem {
     SignedOut,
+    /// The account's email is not confirmed yet: the screen shows the confirm block.
+    EmailNotConfirmed,
     Network,
     /// They are no longer friends, or one blocked the other.
     NotFriends,
@@ -141,7 +143,8 @@ impl From<crate::friends::FriendsProblem> for ShotProblem {
     fn from(problem: crate::friends::FriendsProblem) -> Self {
         use crate::friends::FriendsProblem as F;
         match problem {
-            F::SignedOut | F::EmailNotConfirmed => Self::SignedOut,
+            F::SignedOut => Self::SignedOut,
+            F::EmailNotConfirmed => Self::EmailNotConfirmed,
             F::Network => Self::Network,
             F::NotFriends | F::YouBlocked => Self::NotFriends,
             F::Muted | F::Banned => Self::Muted,

@@ -222,7 +222,6 @@ export function ToPhone({ instance, onClose }: { instance: InstanceSummary; onCl
                 {t.newCode}
               </Button>
             )}
-            <Button onClick={close}>{t.close}</Button>
           </>
         )}
         {phase !== 'sending' && ended === null && code !== null && left > 0 && (

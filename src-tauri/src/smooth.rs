@@ -209,8 +209,10 @@ pub struct SmoothRecord {
     /// The games counted since the last step went in, toward its check.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trial: Option<Trial>,
-    /// Windows is asked for the fast graphics card for Java at launch.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    /// Read and dropped: records written before say whether Windows was asked for
+    /// the fast graphics card, which every game gets now. Goes once no launcher from
+    /// before is left on the stable channel.
+    #[serde(default, skip_serializing)]
     pub gpu: bool,
     /// Why parts were left out, in order.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -224,14 +226,15 @@ pub struct SmoothRecord {
     /// How the games ran with the steps it kept.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub after: Option<FrameSample>,
+    /// It turned itself on after a slow game, not by the player's switch.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub auto: bool,
+    /// The player answered the window that says it turned itself on.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub told: bool,
 }
 
 impl SmoothRecord {
-    /// Garbage collector options are put in at launch.
-    pub fn gc(&self) -> bool {
-        self.parts.iter().any(|p| p.gc)
-    }
-
     /// Every file it added.
     pub fn mods(&self) -> impl Iterator<Item = &AddedMod> {
         self.parts.iter().flat_map(|p| &p.mods)
@@ -242,14 +245,16 @@ impl SmoothRecord {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PartIn {
-    /// The plan's name of it (`c2me`, `gc`, `video`...).
+    /// The plan's name of it (`c2me`, `video`...).
     pub name: String,
     pub step: u8,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub mods: Vec<AddedMod>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub options: Vec<OptionChange>,
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    /// Read and dropped: a part of records written before put the collector
+    /// options in, which every game gets now. Goes with [`SmoothRecord::gpu`].
+    #[serde(default, skip_serializing)]
     pub gc: bool,
     /// The game's window draws without Retina on a Mac (`crate::retina`).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -367,6 +372,39 @@ pub const SLOW_FPS: Knob = Knob {
     min: 20,
     max: 240,
 };
+
+/// "Smooth play" turns itself on after a game that ran slower than this many frames a
+/// second. 1 here and in [`AUTO_LOW_FPS`] on the server stops it turning on by
+/// itself: no game counts under one frame a second.
+pub const AUTO_FPS: Knob = Knob {
+    name: "smoothAutoFps",
+    built_in: 45,
+    min: 1,
+    max: 240,
+};
+/// Or whose slowest 1% of frames came slower than this many a second.
+pub const AUTO_LOW_FPS: Knob = Knob {
+    name: "smoothAutoLowFps",
+    built_in: 25,
+    min: 1,
+    max: 240,
+};
+/// The counted minutes of play a game needs before it can turn it on: a short look at
+/// the menu or a world loading says little.
+pub const AUTO_MINUTES: Knob = Knob {
+    name: "smoothAutoMinutes",
+    built_in: 5,
+    min: 1,
+    max: 60,
+};
+
+/// Whether `last`, a game played without "Smooth play", ran slowly enough for it to turn
+/// itself on.
+pub fn auto_due(last: &FrameSample) -> bool {
+    !last.smooth
+        && u64::from(last.seconds) >= AUTO_MINUTES.get() * 60
+        && (u64::from(last.fps) < AUTO_FPS.get() || u64::from(last.low) < AUTO_LOW_FPS.get())
+}
 
 /// Whether the last counted game drew slowly; `false` without one.
 pub fn drawing_slow(last: Option<&FrameSample>) -> bool {
@@ -503,7 +541,9 @@ pub fn has_already(local: &[LocalJar], ids: &[String]) -> bool {
     optifine || ids.iter().any(|id| has(id))
 }
 
-/// Options for short garbage collection pauses. HotSpot takes them from Java 8
+/// Options for short garbage collection pauses, given to every game on a computer
+/// Java's own choice paused the weak laptop's game for up to 3.5 seconds, these
+/// for 0.4 to 0.6 with the same frames (2026-11-20). HotSpot takes them from Java 8
 /// to 25. G1 picks when to start marking itself: a fixed early start
 /// (`InitiatingHeapOccupancyPercent=15`) kept the collector running beside the game on a weak
 /// processor's few cores and doubled the server's tick there (the weak laptop, 2026-11-20).
@@ -528,9 +568,15 @@ pub fn own_gc(arguments: &[String]) -> bool {
 }
 
 /// The JVM options of a launch with the garbage collector options before the
-/// player's own; theirs come last, so they still win.
-pub fn with_gc(record: Option<&SmoothRecord>, arguments: Vec<String>) -> Vec<String> {
-    if !record.is_some_and(SmoothRecord::gc) || own_gc(&arguments) {
+/// player's own; theirs come last, so they still win, and a collector of their own
+/// keeps ours out. A phone's Java keeps its own collector: the phone lab never
+/// checked these there.
+pub fn with_gc(arguments: Vec<String>) -> Vec<String> {
+    with_gc_for(arguments, PHONE)
+}
+
+fn with_gc_for(arguments: Vec<String>, phone: bool) -> Vec<String> {
+    if phone || own_gc(&arguments) {
         return arguments;
     }
     GC_OPTIONS
@@ -565,8 +611,10 @@ fn rules_for(tier: Tier, phone: bool) -> &'static [(&'static str, Rule, bool)] {
             ("simulationDistance", Rule::AtMost(6), true),
             ("graphicsMode", Rule::AtMost(0), true),
             ("fancyGraphics", Rule::Off, false),
+            // Clouds are written quoted since 1.19 and bare before: only lowered where
+            // the game wrote the line itself.
             ("renderClouds", Rule::Clouds("false"), false),
-            ("entityShadows", Rule::Off, false),
+            ("entityShadows", Rule::Off, true),
             ("particles", Rule::AtLeast(1), true),
             ("biomeBlendRadius", Rule::AtMost(0), true),
         ],
@@ -736,15 +784,20 @@ fn lower_lines(
     Some((out, changes))
 }
 
-/// A phone's first game in an installation (stage 11): when the game has not
-/// written `options.txt` yet (a pack brings its own), the phone's settings for its
-/// tier go in, as the game's defaults would. The player changes them in the game as
-/// any other. True when the file was written.
-pub fn phone_first_options(game: &Path, tier: Tier) -> std::io::Result<bool> {
+/// The first game in an installation, on a phone (stage 11) or a computer
+/// when the game has not written `options.txt` yet (a pack brings its own),
+/// the settings for this device's tier go in, as the game's defaults would; a strong
+/// computer keeps the game's. The player changes them in the game as any other. True
+/// when the file was written.
+pub fn first_options(game: &Path, tier: Tier) -> std::io::Result<bool> {
+    first_options_for(game, tier, PHONE)
+}
+
+fn first_options_for(game: &Path, tier: Tier, phone: bool) -> std::io::Result<bool> {
     if read_options(game)?.is_some() {
         return Ok(false);
     }
-    let Some((out, _)) = lighten_for(None, tier, true) else {
+    let Some((out, _)) = lighten_for(None, tier, phone) else {
         return Ok(false);
     };
     std::fs::create_dir_all(game)?;
@@ -994,24 +1047,44 @@ mod tests {
     }
 
     #[test]
-    fn a_phones_first_game_gets_its_settings_and_a_written_file_is_left() {
+    fn a_first_game_gets_this_devices_settings_and_a_written_file_is_left() {
         let dir = tempfile::tempdir().unwrap();
         let game = dir.path().join("game");
-        assert!(phone_first_options(&game, Tier::Middle).unwrap());
+        assert!(first_options_for(&game, Tier::Middle, true).unwrap());
         let text = std::fs::read_to_string(game.join(OPTIONS)).unwrap();
         assert_eq!(value(&text, "renderDistance"), Some("8"));
         assert_eq!(value(&text, "maxFps"), Some("60"));
         // The game's (or a pack's) own file is never touched again.
         std::fs::write(game.join(OPTIONS), VANILLA).unwrap();
-        assert!(!phone_first_options(&game, Tier::Light).unwrap());
+        assert!(!first_options_for(&game, Tier::Light, true).unwrap());
+        assert!(!first_options_for(&game, Tier::Light, false).unwrap());
         assert_eq!(
             std::fs::read_to_string(game.join(OPTIONS)).unwrap(),
             VANILLA
         );
+        // A weak computer starts light, a middle one a little lighter, a strong one as
+        // the game would.
+        let light = dir.path().join("light");
+        assert!(first_options_for(&light, Tier::Light, false).unwrap());
+        let text = std::fs::read_to_string(light.join(OPTIONS)).unwrap();
+        assert_eq!(value(&text, "renderDistance"), Some("8"));
+        assert_eq!(value(&text, "simulationDistance"), Some("6"));
+        assert_eq!(value(&text, "graphicsMode"), Some("0"));
+        assert_eq!(value(&text, "entityShadows"), Some("false"));
+        assert_eq!(value(&text, "renderClouds"), None);
+        assert_eq!(value(&text, "maxFps"), None);
+        let middle = dir.path().join("middle");
+        assert!(first_options_for(&middle, Tier::Middle, false).unwrap());
+        let text = std::fs::read_to_string(middle.join(OPTIONS)).unwrap();
+        assert_eq!(value(&text, "renderDistance"), Some("12"));
+        assert_eq!(value(&text, "simulationDistance"), Some("8"));
+        let strong = dir.path().join("strong");
+        assert!(!first_options_for(&strong, Tier::Strong, false).unwrap());
+        assert!(!strong.join(OPTIONS).exists());
         // A file that is not a plain file is an error, not a write.
         let odd = dir.path().join("odd");
         std::fs::create_dir_all(odd.join(OPTIONS)).unwrap();
-        assert!(phone_first_options(&odd, Tier::Light).is_err());
+        assert!(first_options_for(&odd, Tier::Light, false).is_err());
     }
 
     #[test]
@@ -1046,6 +1119,8 @@ mod tests {
             removed: vec![],
             before: None,
             after: None,
+            auto: false,
+            told: false,
         }
     }
 
@@ -1074,15 +1149,26 @@ mod tests {
 
     #[test]
     fn the_collector_options_go_first_and_never_against_the_players_own() {
-        let on = record(vec![part("c2me", false), part("gc", true)]);
-        let args = with_gc(Some(&on), vec!["-Dx=1".to_owned()]);
+        let args = with_gc_for(vec!["-Dx=1".to_owned()], false);
         assert_eq!(args[0], "-XX:+UseG1GC");
+        assert_eq!(args.len(), GC_OPTIONS.len() + 1);
         assert_eq!(args.last().unwrap(), "-Dx=1");
         let own = vec!["-XX:+UseZGC".to_owned()];
-        assert_eq!(with_gc(Some(&on), own.clone()), own);
-        assert_eq!(with_gc(None, vec![]), Vec::<String>::new());
-        let off = record(vec![part("c2me", false)]);
-        assert!(with_gc(Some(&off), vec![]).is_empty());
+        assert_eq!(with_gc_for(own.clone(), false), own);
+        assert_eq!(with_gc_for(vec![], false).len(), GC_OPTIONS.len());
+        // A phone's Java keeps its own.
+        assert!(with_gc_for(vec![], true).is_empty());
+    }
+
+    #[test]
+    fn records_from_before_every_game_got_the_collector_still_read() {
+        let mut old = serde_json::to_value(record(vec![part("c2me", false)])).unwrap();
+        old["gpu"] = serde_json::json!(true);
+        old["parts"][0]["gc"] = serde_json::json!(true);
+        let read: SmoothRecord = serde_json::from_value(old).unwrap();
+        let again = serde_json::to_value(&read).unwrap();
+        assert!(again.get("gpu").is_none());
+        assert!(again["parts"][0].get("gc").is_none());
     }
 
     #[test]
@@ -1216,6 +1302,7 @@ mod tests {
             path: path.to_owned(),
             manifests: vec![mod_meta::Manifest {
                 loader: mod_meta::Loader::Fabric,
+                mcmod: false,
                 mods: vec![mod_meta::Provided {
                     id: id.to_owned(),
                     version: Some("1.0.0".to_owned()),
@@ -1251,5 +1338,27 @@ mod tests {
             &ids(&["sodium", "optifine"])
         ));
         assert!(!has_already(&[optifine], &ids(&["lithium"])));
+    }
+
+    #[test]
+    fn only_a_long_slow_game_without_it_turns_it_on_by_itself() {
+        let game = |fps, low, seconds, smooth| FrameSample {
+            at: Utc::now(),
+            seconds,
+            fps,
+            low,
+            stutters: 0,
+            smooth,
+            behind: 0,
+        };
+        // Under 45 frames a second, or the slowest 1% under 25, over five minutes.
+        assert!(auto_due(&game(30, 20, 600, false)));
+        assert!(auto_due(&game(90, 18, 300, false)));
+        // Fast enough both ways.
+        assert!(!auto_due(&game(45, 25, 600, false)));
+        // Too short a look to judge by.
+        assert!(!auto_due(&game(20, 10, 299, false)));
+        // A game it was already on in says nothing about turning it on.
+        assert!(!auto_due(&game(20, 10, 600, true)));
     }
 }

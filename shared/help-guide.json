@@ -1,0 +1,1319 @@
+{
+  "about": "The help's guides' screens: how the launcher reaches each, by its own words (the `ui` keys of the launcher's catalogs), and the parts its guides ring. The site takes its help pictures so, the site's demo shows them, and the launcher shows them when its helper answers from a help page. Signed as the `help-guide` kind.",
+  "screens": {
+    "installs": {
+      "about": "The row's name is its title and then the hint under it.",
+      "launcher": "installations",
+      "open": [{ "nav": "home" }],
+      "rings": {
+        "create": { "button": "instances.create", "starts": true },
+        "settings": { "button": "details.title" },
+        "actions": { "button": "instances.actions" },
+        "bringIn": { "button": "mods.bringIn.button" },
+        "play": { "button": "install.play" }
+      }
+    },
+    "installs-smooth": {
+      "about": "\"Smooth play\" on the installation, opened to what it will do, its switch pressed on (the landings for more FPS and a weak computer, the home page's block).",
+      "launcher": "installations",
+      "open": [{ "nav": "home" }, { "button": "smooth.title", "starts": true }],
+      "scroll": "smooth",
+      "rings": { "smooth": { "text": "smooth.title", "up": "row", "act": "on" } }
+    },
+    "installs-menu": {
+      "about": "The installation's \"⋯\": checking its files and its folders first, deleting it last.",
+      "launcher": "installations",
+      "open": [{ "nav": "home" }, { "button": "instances.actions" }],
+      "rings": {
+        "verify": { "text": "install.verify", "up": "menuItem" },
+        "folder": { "text": "details.folder.game", "up": "menuItem" }
+      }
+    },
+    "installs-menu-lower": {
+      "launcher": "installations",
+      "open": [{ "nav": "home" }, { "button": "instances.actions" }],
+      "scroll": "delete",
+      "rings": { "delete": { "text": "deleteInstance.delete", "up": "menuItem" } }
+    },
+    "bring-in": {
+      "launcher": "installations",
+      "open": [{ "nav": "home" }, { "button": "mods.bringIn.button" }],
+      "rings": { "pick": { "button": "mods.bringIn.pickFolder", "up": "zone" } }
+    },
+    "skins-out": {
+      "about": "Skins before the launcher account: the screens after it sign in.",
+      "launcher": "skins",
+      "open": [{ "nav": "skins" }],
+      "scroll": "wear",
+      "rings": { "wear": { "button": "accounts.skins.tryOn.wear" } }
+    },
+    "instance-settings": {
+      "launcher": "installation-settings",
+      "open": [{ "nav": "home" }, { "button": "details.title" }],
+      "rings": {
+        "memory": { "text": "instanceSettings.memory", "up": "group", "act": "drag" },
+        "java": { "text": "instanceSettings.java", "up": "group" },
+        "window": { "text": "instanceSettings.window", "up": "group" }
+      }
+    },
+    "instance-settings-lower": {
+      "about": "The same settings lower down: the launcher's skins and \"Save\".",
+      "launcher": "installation-settings",
+      "open": [{ "nav": "home" }, { "button": "details.title" }],
+      "scroll": "save",
+      "rings": {
+        "skins": { "text": "details.launcherSkins", "up": "toggleRow", "act": "on" },
+        "save": { "button": "instanceSettings.save" }
+      }
+    },
+    "instance-upkeep": {
+      "launcher": "installation-settings",
+      "open": [{ "nav": "home" }, { "button": "details.title" }],
+      "scroll": "similar",
+      "rings": {
+        "upkeep": { "text": "instanceSettings.upkeep", "up": "upkeep" },
+        "similar": { "text": "instanceSettings.similar", "up": "action" }
+      }
+    },
+    "instance-experts": {
+      "launcher": "installation-settings",
+      "open": [
+        { "nav": "home" },
+        { "button": "details.title" },
+        { "button": "instanceSettings.advancedOpen", "within": "toggleRow" }
+      ],
+      "scroll": "jvm",
+      "rings": {
+        "experts": { "text": "instanceSettings.advanced", "up": "toggleRow" },
+        "jvm": { "text": "details.jvmArguments", "up": "field", "act": { "type": "-XX:+UseG1GC" } },
+        "game": { "text": "details.gameArguments", "up": "field" }
+      }
+    },
+    "new-install": {
+      "launcher": "new-installation",
+      "open": [{ "nav": "home" }, { "button": "instances.create" }],
+      "rings": {
+        "types": { "role": "tablist" },
+        "search": { "label": "createForm.search", "act": { "type": "1.12.2" } },
+        "version": { "text": "createForm.latest", "up": "list" },
+        "loader": { "text": "loaders.loader", "up": "group" },
+        "create": { "button": "createForm.create" }
+      }
+    },
+    "new-install-moods": {
+      "about": "The installation by mood: its way in under the form, then its moods, then a mood's blocks (the first mood, \"As usual, only handier\", chosen).",
+      "launcher": "new-installation",
+      "open": [{ "nav": "home" }, { "button": "instances.create" }],
+      "scroll": "moods",
+      "rings": { "moods": { "button": "instances.moods.entryOpen" } }
+    },
+    "new-install-rtx": {
+      "about": "Minecraft with RTX: its way in under the form, then its page, which checks the computer before \"Create and download\" (the RTX landing's steps).",
+      "launcher": "new-installation",
+      "open": [{ "nav": "home" }, { "button": "instances.create" }],
+      "scroll": "rtx",
+      "rings": { "rtx": { "button": "rtx.entryOpen" } }
+    },
+    "rtx": {
+      "launcher": "new-installation",
+      "open": [{ "nav": "home" }, { "button": "instances.create" }, { "button": "rtx.entryOpen" }],
+      "rings": {
+        "computer": { "heading": "rtx.computer", "up": "section" },
+        "create": { "button": "rtx.create" }
+      }
+    },
+    "moods": {
+      "launcher": "new-installation",
+      "open": [
+        { "nav": "home" },
+        { "button": "instances.create" },
+        { "button": "instances.moods.entryOpen" }
+      ],
+      "rings": { "mood": { "text": "instances.moods.moodStep", "up": "step" } }
+    },
+    "moods-blocks": {
+      "launcher": "new-installation",
+      "open": [
+        { "nav": "home" },
+        { "button": "instances.create" },
+        { "button": "instances.moods.entryOpen" },
+        { "press": "mood" }
+      ],
+      "rings": {
+        "block": { "part": "block" },
+        "surprise": { "button": "instances.moods.surprise" },
+        "create": { "button": "instances.moods.create" }
+      }
+    },
+    "mods": {
+      "about": "The tile: its buttons show when the pointer is over it.",
+      "launcher": "mods",
+      "open": [{ "nav": "mods" }],
+      "rings": {
+        "installation": { "label": "mods.installation" },
+        "sections": { "role": "tablist" },
+        "modpacks": { "tab": "mods.sections.modpack" },
+        "search": { "label": "mods.search" },
+        "open": { "button": "mods.catalog.open", "up": "tile" },
+        "resourcepacks": { "tab": "mods.sections.resourcepack" }
+      }
+    },
+    "mods-project": {
+      "launcher": "mods",
+      "open": [
+        { "nav": "mods" },
+        { "choose": "mods.installation", "option": 2 },
+        { "button": "mods.catalog.open" }
+      ],
+      "rings": { "installation": { "label": "mods.installation" }, "add": { "part": "mainAction" } }
+    },
+    "mods-project-versions": {
+      "launcher": "mods",
+      "open": [
+        { "nav": "mods" },
+        { "button": "mods.project.backToResults", "optional": true },
+        { "button": "mods.catalog.open" }
+      ],
+      "scroll": "loaders",
+      "rings": { "loaders": { "part": "filters" } }
+    },
+    "mods-installed": {
+      "launcher": "mods",
+      "open": [
+        { "nav": "mods" },
+        { "choose": "mods.installation", "option": 2 },
+        { "tab": "mods.sections.installed" }
+      ],
+      "rings": {
+        "installed": { "tab": "mods.sections.installed" },
+        "check": { "button": "mods.content.check" },
+        "openFolder": { "button": "mods.content.openFolder" }
+      }
+    },
+    "mods-packs": {
+      "launcher": "mods",
+      "open": [{ "nav": "mods" }, { "tab": "mods.sections.modpack" }],
+      "scroll": "open",
+      "rings": { "open": { "button": "mods.catalog.open", "up": "tile" } }
+    },
+    "mods-pack": {
+      "launcher": "mods",
+      "open": [
+        { "nav": "mods" },
+        { "button": "mods.project.backToResults", "optional": true },
+        { "tab": "mods.sections.modpack" },
+        { "button": "mods.catalog.open" }
+      ],
+      "rings": { "install": { "part": "mainAction" } }
+    },
+    "mods-packs-install": {
+      "launcher": "mods",
+      "open": [
+        { "nav": "mods" },
+        { "button": "mods.project.backToResults", "optional": true },
+        { "tab": "mods.sections.modpack" },
+        { "button": "mods.catalog.open" },
+        { "press": "mainAction" }
+      ],
+      "rings": { "install": { "button": "mods.pack.start" } }
+    },
+    "mods-more": {
+      "about": "The catalog's \"More\": a friend's pack by its code among its items.",
+      "launcher": "mods",
+      "open": [{ "nav": "mods" }, { "button": "nav.more", "within": "pageHead" }],
+      "rings": { "code": { "text": "mods.code.button", "up": "menuItem" } }
+    },
+    "mods-code": {
+      "launcher": "mods",
+      "open": [
+        { "nav": "mods" },
+        { "button": "mods.project.backToResults", "optional": true },
+        { "button": "nav.more", "within": "pageHead" },
+        { "menu": "mods.code.button" }
+      ],
+      "rings": {
+        "code": { "label": "mods.code.label", "up": "shareFind", "act": { "type": "K7QM-3XRP" } }
+      }
+    },
+    "mods-code-found": {
+      "about": "A friend's code found: the demo knows one (DEMO_SHARE_CODE), which leads to its first modpack.",
+      "launcher": "mods",
+      "open": [
+        { "nav": "mods" },
+        { "button": "mods.project.backToResults", "optional": true },
+        { "button": "nav.more", "within": "pageHead" },
+        { "menu": "mods.code.button" },
+        { "fill": "mods.code.label", "value": "K7QM-3XRP" },
+        { "button": "mods.code.find", "within": "shareFind" }
+      ],
+      "rings": { "install": { "button": "mods.code.install" } }
+    },
+    "accounts": {
+      "launcher": "accounts",
+      "open": [{ "nav": "account" }],
+      "rings": {
+        "add": { "button": "accounts.addPlayer" },
+        "who": { "heading": "accounts.whoPlays", "up": "panel" },
+        "register": { "button": "accounts.launcherRegister" }
+      }
+    },
+    "accounts-add": {
+      "launcher": "accounts",
+      "open": [{ "nav": "account" }, { "button": "accounts.addPlayer" }],
+      "rings": { "kinds": { "role": "menu" } }
+    },
+    "accounts-installs": {
+      "launcher": "accounts",
+      "open": [{ "nav": "account" }],
+      "scroll": "installs",
+      "rings": { "installs": { "heading": "accounts.installPlayers.title", "up": "panel" } }
+    },
+    "accounts-launcher": {
+      "launcher": "accounts",
+      "open": [
+        { "nav": "account" },
+        { "button": "accounts.launcherSignIn", "within": "hero", "optional": true }
+      ],
+      "rings": {
+        "actions": { "button": "accounts.launcherActions" },
+        "skin": { "button": "accounts.launcherSkin" },
+        "confirmed": { "text": "accounts.launcherEmailConfirmed" }
+      }
+    },
+    "accounts-menu": {
+      "launcher": "accounts",
+      "open": [
+        { "nav": "account" },
+        { "button": "accounts.launcherSignIn", "within": "hero", "optional": true },
+        { "button": "accounts.launcherActions" }
+      ],
+      "rings": {
+        "export": { "text": "accounts.launcherExport", "up": "menuItem" },
+        "delete": { "text": "accounts.launcherDelete", "up": "menuItem" }
+      }
+    },
+    "backups": {
+      "launcher": "backups",
+      "open": [{ "nav": "backups" }],
+      "rings": { "whole": { "button": "backups.whole" } }
+    },
+    "backups-auto": {
+      "about": "Lower, under the installations: the automatic copies and how many are kept.",
+      "launcher": "backups",
+      "open": [{ "nav": "backups" }],
+      "scroll": "keep",
+      "rings": {
+        "auto": { "heading": "backups.auto", "up": "panel", "act": "on" },
+        "keep": { "label": "backups.keep", "up": "keep" }
+      }
+    },
+    "backups-restore": {
+      "about": "A copy of the whole installation, made here, and its \"Repair\".",
+      "launcher": "backups",
+      "open": [{ "nav": "backups" }, { "button": "backups.whole" }],
+      "rings": { "restore": { "button": "backups.restore" } }
+    },
+    "backups-deleted": {
+      "launcher": "backups",
+      "open": [{ "nav": "backups" }],
+      "scroll": "bringBack",
+      "rings": {
+        "deleted": { "heading": "backups.deletedTitle", "up": "panel" },
+        "bringBack": { "button": "backups.bringBack" }
+      }
+    },
+    "backups-returned": {
+      "about": "The deleted installation brought back: it is in \"Installations\" again. It comes back last in the list, after the demo's seven: scrolled up to show.",
+      "launcher": "installations",
+      "open": [{ "nav": "backups" }, { "button": "backups.bringBack" }, { "nav": "home" }],
+      "scroll": "returned",
+      "rings": { "returned": { "part": "row", "index": 7 } }
+    },
+    "worlds": {
+      "about": "A room opened by the screen before stays open: back to the rooms first.",
+      "launcher": "worlds",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "button": "worlds.back", "optional": true }
+      ],
+      "rings": {
+        "create": { "button": "worlds.create" },
+        "join": { "button": "worlds.joinByCode" },
+        "rooms": { "heading": "worlds.rooms", "up": "panel" },
+        "import": { "button": "worlds.import.open" },
+        "devices": { "button": "worlds.devices.open" },
+        "local": { "heading": "worlds.local.title", "up": "panel" }
+      }
+    },
+    "room": {
+      "launcher": "worlds",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "button": "worlds.back", "optional": true },
+        { "button": "worlds.details" }
+      ],
+      "rings": {
+        "join": { "button": "worlds.join" },
+        "members": { "heading": "worlds.members", "up": "panel" },
+        "actions": { "button": "worlds.roomActions" }
+      }
+    },
+    "room-check": {
+      "about": "The room's connection check, from the room's menu.",
+      "launcher": "worlds",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "button": "worlds.back", "optional": true },
+        { "button": "worlds.details" },
+        { "button": "worlds.roomActions" },
+        { "menu": "worlds.check.menu" }
+      ],
+      "rings": { "route": { "role": "dialog" }, "again": { "button": "worlds.check.again" } }
+    },
+    "worlds-privacy": {
+      "launcher": "worlds",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "button": "worlds.back", "optional": true }
+      ],
+      "scroll": "privacy",
+      "rings": { "privacy": { "heading": "worlds.privacy.title", "up": "panel", "act": "on" } }
+    },
+    "worlds-devices": {
+      "launcher": "worlds",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "button": "worlds.back", "optional": true },
+        { "button": "worlds.devices.open" }
+      ],
+      "rings": {
+        "current": { "text": "worlds.devices.current" },
+        "revoke": { "button": "worlds.devices.revoke" }
+      }
+    },
+    "room-own": {
+      "about": "The visitor's own world with mods (the demo seeds it), second in the rooms.",
+      "launcher": "worlds",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "button": "worlds.back", "optional": true },
+        { "button": "worlds.details", "index": 1 }
+      ],
+      "rings": {
+        "members": { "heading": "worlds.members", "up": "panel" },
+        "invite": { "heading": "worlds.invite.title", "up": "panel" },
+        "make": { "button": "worlds.invite.make" },
+        "host": { "button": "worlds.host" }
+      }
+    },
+    "room-own-lower": {
+      "about": "Lower on the own room's page: its mods and their update.",
+      "launcher": "worlds",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "button": "worlds.back", "optional": true },
+        { "button": "worlds.details", "index": 1 }
+      ],
+      "scroll": "update",
+      "rings": {
+        "mods": { "heading": "worlds.update.title", "up": "panel" },
+        "update": { "button": "worlds.update.open" }
+      }
+    },
+    "room-own-backups": {
+      "launcher": "worlds",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "button": "worlds.back", "optional": true },
+        { "button": "worlds.details", "index": 1 }
+      ],
+      "scroll": "backUp",
+      "rings": {
+        "backups": { "heading": "worlds.safety.title", "up": "panel" },
+        "backUp": { "button": "worlds.safety.backUp" }
+      }
+    },
+    "room-own-restore": {
+      "launcher": "worlds",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "button": "worlds.back", "optional": true },
+        { "button": "worlds.details", "index": 1 },
+        { "button": "worlds.safety.backUp" }
+      ],
+      "scroll": "restore",
+      "rings": { "restore": { "button": "backups.restore" } }
+    },
+    "room-own-update": {
+      "about": "\"Update the mods\" → \"Show the changes\" in the visitor's own world.",
+      "launcher": "worlds",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "button": "worlds.back", "optional": true },
+        { "button": "worlds.details", "index": 1 },
+        { "button": "worlds.update.open" },
+        { "button": "worlds.update.show" }
+      ],
+      "scroll": "apply",
+      "rings": { "apply": { "button": "worlds.update.apply" } }
+    },
+    "skins": {
+      "about": "Signed in, the screen is the wardrobe; \"Sign in and wear\" is pressed only when shown.",
+      "launcher": "skins",
+      "open": [{ "nav": "skins" }, { "button": "accounts.skins.tryOn.wear", "optional": true }],
+      "rings": {
+        "tabs": { "role": "tablist" },
+        "upload": { "part": "uploadButton" },
+        "catalog": { "tab": "accounts.skins.catalog.tab" },
+        "byNick": { "button": "accounts.skins.wardrobe.byNick" },
+        "editor": { "button": "accounts.skins.editor.open" },
+        "saveSet": { "button": "accounts.skins.wardrobe.saveSet" }
+      }
+    },
+    "skins-no-mod": {
+      "about": "Under the 3D figure: the skin as players without the launcher's mod see it.",
+      "launcher": "skins",
+      "open": [{ "nav": "skins" }, { "button": "accounts.skins.tryOn.wear", "optional": true }],
+      "scroll": "noMod",
+      "rings": { "noMod": { "text": "accounts.skins.noMod" } }
+    },
+    "skins-by-nick": {
+      "launcher": "skins",
+      "open": [
+        { "nav": "skins" },
+        { "button": "accounts.skins.tryOn.wear", "optional": true },
+        { "button": "accounts.skins.wardrobe.byNick" }
+      ],
+      "rings": {
+        "form": {
+          "label": "accounts.skins.byNick.nick",
+          "up": "byNick",
+          "act": { "type": "Kira_Mine" }
+        }
+      }
+    },
+    "skins-new": {
+      "about": "A skin taken by a nick: the demo's only player is the visitor, «Alex». The card's link always opens the form; the button above opens or closes it.",
+      "launcher": "skins",
+      "open": [
+        { "nav": "skins" },
+        { "button": "accounts.skins.tryOn.wear", "optional": true },
+        { "button": "accounts.skins.wardrobe.byFriend" },
+        { "fill": "accounts.skins.byNick.nick", "value": "Alex" },
+        { "button": "accounts.skins.byNick.take" }
+      ],
+      "rings": {
+        "keep": { "button": "accounts.skins.newSkin.keep" },
+        "wear": { "button": "accounts.skins.newSkin.keepAndWear" }
+      }
+    },
+    "skins-card": {
+      "about": "The menu of a card in the wardrobe. The screen before left a new skin open.",
+      "launcher": "skins",
+      "open": [
+        { "nav": "skins" },
+        { "button": "accounts.skins.tryOn.wear", "optional": true },
+        { "button": "accounts.skins.newSkin.back", "optional": true },
+        { "button": "accounts.skins.wardrobe.actions", "starts": true }
+      ],
+      "rings": {
+        "menu": { "role": "menu" },
+        "send": { "text": "accounts.skins.catalog.send.menu", "up": "menuItem" }
+      }
+    },
+    "skins-send": {
+      "launcher": "skins",
+      "open": [
+        { "nav": "skins" },
+        { "button": "accounts.skins.tryOn.wear", "optional": true },
+        { "button": "accounts.skins.wardrobe.actions", "starts": true },
+        { "menu": "accounts.skins.catalog.send.menu" }
+      ],
+      "rings": {
+        "name": { "label": "accounts.skins.catalog.send.name", "up": "field" },
+        "byNick": { "text": "accounts.skins.catalog.send.byNick", "up": "choice" },
+        "license": { "text": "accounts.skins.catalog.send.license", "up": "choice" },
+        "send": { "button": "accounts.skins.catalog.send.send" }
+      }
+    },
+    "skins-mine": {
+      "launcher": "skins",
+      "open": [
+        { "nav": "skins" },
+        { "button": "accounts.skins.tryOn.wear", "optional": true },
+        { "tab": "accounts.skins.catalog.tab" },
+        { "button": "accounts.skins.catalog.mine.open" }
+      ],
+      "rings": { "mine": { "label": "accounts.skins.catalog.mine.label" } }
+    },
+    "skin-editor": {
+      "about": "The screen before left a new skin open.",
+      "launcher": "skins",
+      "open": [
+        { "nav": "skins" },
+        { "button": "accounts.skins.tryOn.wear", "optional": true },
+        { "button": "accounts.skins.newSkin.back", "optional": true },
+        { "button": "accounts.skins.editor.open" }
+      ],
+      "rings": {
+        "tools": { "button": "accounts.skins.editor.pencil", "up": "tools" },
+        "unwrap": { "text": "accounts.skins.editor.unwrap", "up": "panel" },
+        "save": { "part": "barEnd" }
+      }
+    },
+    "servers": {
+      "about": "With a count after it when there are favorites (\"Favorites 4\").",
+      "launcher": "servers",
+      "open": [{ "nav": "servers" }],
+      "rings": {
+        "search": { "label": "servers.find" },
+        "favorite": { "button": "servers.favoriteAdd" },
+        "play": { "part": "playArea" },
+        "share": { "button": "servers.share.button" },
+        "favorites": { "text": "servers.favorites", "starts": true }
+      }
+    },
+    "servers-lower": {
+      "about": "Under the list: a server of one's own added for free.",
+      "launcher": "servers",
+      "open": [{ "nav": "servers" }],
+      "scroll": "add",
+      "rings": { "add": { "button": "servers.addFree" } }
+    },
+    "servers-share": {
+      "launcher": "servers",
+      "open": [{ "nav": "servers" }, { "button": "servers.share.button" }],
+      "rings": { "people": { "part": "people" }, "link": { "button": "servers.share.copyLink" } }
+    },
+    "servers-add": {
+      "about": "Adding asks for the launcher account, which a demo just opened has not signed in.",
+      "launcher": "servers",
+      "open": [
+        { "nav": "servers" },
+        { "button": "servers.addFree" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true }
+      ],
+      "rings": {
+        "address": {
+          "button": "monitor.add.check",
+          "up": "vstep",
+          "act": { "type": "play.example.net" }
+        },
+        "about": { "text": "monitor.add.stepAbout", "up": "vstep" },
+        "proof": { "text": "monitor.add.stepProof", "up": "vstep" }
+      }
+    },
+    "servers-add-send": {
+      "about": "Through the form as an owner goes; the screen before left the form open.",
+      "launcher": "servers",
+      "open": [
+        { "nav": "servers" },
+        { "button": "servers.addFree", "optional": true },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "fill": "monitor.add.address", "value": "play.example.net" },
+        { "button": "monitor.add.check" },
+        { "button": "monitor.add.next" },
+        { "fill": "monitor.add.name", "value": "Example" },
+        { "fill": "monitor.add.text", "value": "Survival, 1.21" },
+        { "button": "monitor.add.next" }
+      ],
+      "scroll": "send",
+      "rings": { "send": { "button": "monitor.add.send" } }
+    },
+    "friends": {
+      "about": "The rail's button names the unread messages after its words.",
+      "launcher": "friends",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "button": "friends.open", "starts": true }
+      ],
+      "rings": {
+        "add": { "button": "friends.addFriend" },
+        "newGroup": { "button": "friends.newGroup" },
+        "friendsTab": { "tab": "friends.tabs.friends" },
+        "search": { "label": "friends.search" },
+        "write": { "text": "friends.message" },
+        "yourNick": { "text": "friends.yourNick", "up": "myNick" }
+      }
+    },
+    "friends-group": {
+      "about": "The chats' list is the panel's first tab: this comes before \"Add a friend\" opens \"Friends\". The group's chat and its menu (the demo's group is a friend's: leaving it).",
+      "launcher": "friends",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "button": "friends.open", "starts": true },
+        { "tab": "friends.tabs.chats", "starts": true },
+        { "press": "roomRow", "within": "chatList", "index": 1 },
+        { "button": "friends.chatActions" }
+      ],
+      "rings": { "leave": { "text": "friends.leave", "up": "menuItem" } }
+    },
+    "friends-add": {
+      "launcher": "friends",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "button": "friends.open", "starts": true },
+        { "button": "friends.addFriend" }
+      ],
+      "rings": {
+        "send": { "part": "addFriend", "act": { "type": "Kira_Mine" } },
+        "tabs": { "role": "tablist" }
+      }
+    },
+    "friends-menu": {
+      "about": "A friend's menu: a call, a report.",
+      "launcher": "friends",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "button": "friends.open", "starts": true },
+        { "tab": "friends.tabs.friends" },
+        { "button": "friends.friendActions", "starts": true }
+      ],
+      "rings": {
+        "call": { "text": "voice.call", "up": "menuItem" },
+        "remove": { "text": "friends.removeFriend", "up": "menuItem" }
+      }
+    },
+    "settings": {
+      "about": "The tab says \"Language\" after its own word in another language.",
+      "launcher": "settings",
+      "open": [{ "nav": "settings" }],
+      "rings": {
+        "find": { "button": "palette.find" },
+        "language": { "tab": "settings.sections.language", "starts": true },
+        "startView": { "label": "settings.startView", "up": "field" },
+        "theme": { "text": "settings.theme", "up": "field" },
+        "duringGame": { "text": "settings.duringGame", "up": "choices" },
+        "close": { "text": "settings.closeWindow", "up": "choices" },
+        "autostart": { "text": "settings.startWithSystem", "up": "choice" }
+      }
+    },
+    "palette": {
+      "about": "The search over the launcher (Ctrl K).",
+      "launcher": "settings",
+      "open": [{ "nav": "settings" }, { "button": "palette.find" }],
+      "rings": { "field": { "label": "palette.title" }, "list": { "role": "listbox" } }
+    },
+    "more-menu": {
+      "about": "\"More\": the screens that do not fit the rail, \"Console\" and \"Leave a review\" among them.",
+      "launcher": "settings",
+      "open": [{ "nav": "home" }, { "button": "nav.more", "starts": true }],
+      "rings": { "console": { "text": "nav.console" }, "reviews": { "text": "nav.reviews" } }
+    },
+    "settings-data": {
+      "launcher": "settings",
+      "open": [{ "nav": "settings" }],
+      "scroll": "move",
+      "rings": {
+        "data": { "heading": "settings.dataLocation", "up": "panel" },
+        "move": { "button": "settings.dataFolder.choose" },
+        "portable": { "button": "settings.dataFolder.toPortable" }
+      }
+    },
+    "settings-updates": {
+      "launcher": "settings",
+      "open": [{ "nav": "settings" }],
+      "scroll": "check",
+      "rings": {
+        "updates": { "heading": "updates.settings.title", "up": "panel" },
+        "check": { "button": "updates.settings.check" },
+        "beta": { "text": "updates.settings.channel.title", "up": "field" }
+      }
+    },
+    "settings-feed": {
+      "launcher": "settings-feed",
+      "open": [{ "nav": "settings" }, { "tab": "settings.sections.feed" }],
+      "rings": { "enabled": { "text": "feedSettings.enabled", "up": "switch" } }
+    },
+    "settings-feed-hidden": {
+      "launcher": "settings-feed",
+      "open": [{ "nav": "settings" }, { "tab": "settings.sections.feed" }],
+      "scroll": "hidden",
+      "rings": { "hidden": { "text": "feedSettings.hidden", "up": "choices" } }
+    },
+    "settings-feed-channels": {
+      "launcher": "settings-feed",
+      "open": [{ "nav": "settings" }, { "tab": "settings.sections.feed" }],
+      "scroll": "channels",
+      "rings": {
+        "channels": { "text": "feedSettings.channels", "up": "choices" },
+        "language": { "heading": "feedSettings.videoLanguagesTitle", "up": "panel" }
+      }
+    },
+    "settings-privacy": {
+      "launcher": "settings-privacy",
+      "open": [{ "nav": "settings" }, { "tab": "settings.sections.privacy" }],
+      "rings": {
+        "stats": { "text": "privacy.stats", "up": "switch", "act": "off" },
+        "counted": { "text": "privacy.counted", "up": "columns" },
+        "sent": { "button": "privacy.whatIsSent" }
+      }
+    },
+    "settings-privacy-reports": {
+      "launcher": "settings-privacy",
+      "open": [{ "nav": "settings" }, { "tab": "settings.sections.privacy" }],
+      "scroll": "reports",
+      "rings": { "reports": { "heading": "privacy.reportsTitle", "up": "panel" } }
+    },
+    "settings-voice": {
+      "launcher": "settings-voice",
+      "open": [{ "nav": "settings" }, { "tab": "settings.sections.voice" }],
+      "rings": {
+        "devices": { "heading": "voice.settings.devices", "up": "panel", "act": "drag" },
+        "test": { "button": "voice.settings.test" },
+        "activation": { "heading": "voice.settings.activation", "up": "panel" },
+        "noise": { "text": "voice.settings.noise", "up": "switch" }
+      }
+    },
+    "settings-voice-network": {
+      "launcher": "settings-voice",
+      "open": [{ "nav": "settings" }, { "tab": "settings.sections.voice" }],
+      "scroll": "network",
+      "rings": { "network": { "heading": "voice.settings.network", "up": "panel", "act": "on" } }
+    },
+    "themes": {
+      "launcher": "themes",
+      "open": [{ "nav": "themes" }],
+      "rings": {
+        "mode": { "text": "themes.mode", "up": "modes" },
+        "ready": { "part": "tiles" },
+        "paste": { "button": "themes.pasteCode" },
+        "makeOwn": { "button": "themes.makeOwn" },
+        "every": { "text": "themes.every", "up": "box" }
+      }
+    },
+    "themes-create": {
+      "about": "The own themes' last tile, \"Create a theme\", lower down.",
+      "launcher": "themes",
+      "open": [{ "nav": "themes" }],
+      "scroll": "create",
+      "rings": { "create": { "button": "themes.create" } }
+    },
+    "earn": {
+      "about": "\"Earn\" shows for a launcher account; the demo's is a test account.",
+      "launcher": "earn",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "button": "earn.title", "starts": true }
+      ],
+      "rings": { "start": { "button": "earn.welcome.start" }, "rules": { "button": "earn.rules" } }
+    },
+    "earn-cabinet": {
+      "about": "Joined as a player joins: the rules read and agreed.",
+      "launcher": "earn",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "button": "earn.title", "starts": true },
+        { "button": "earn.welcome.start", "optional": true },
+        { "button": "earn.rulesPage.agree", "optional": true }
+      ],
+      "rings": {
+        "withdraw": { "button": "earn.cabinet.withdraw" },
+        "add": { "label": "earn.videos.addLabel" },
+        "link": { "heading": "earn.link.title", "up": "panel" },
+        "channels": { "heading": "earn.channels.title" }
+      }
+    },
+    "installs-repair": {
+      "about": "The screens with a scene come last: what a scene changes stays for the screens after.",
+      "launcher": "installations",
+      "open": [{ "nav": "home" }, { "scene": "repair" }],
+      "rings": { "repair": { "button": "install.repair" } }
+    },
+    "installs-crash": {
+      "launcher": "installations",
+      "open": [{ "nav": "home" }, { "scene": "crash" }],
+      "scroll": "memory",
+      "rings": {
+        "why": { "heading": "crash.title", "up": "panel" },
+        "memory": { "button": "crash.actions.memory_settings" }
+      }
+    },
+    "update-ready": {
+      "launcher": "settings",
+      "open": [{ "scene": "update" }, { "button": "updates.badge.ready", "starts": true }],
+      "rings": { "restart": { "button": "updates.restartNow" } }
+    },
+    "downloads-offline": {
+      "about": "\"Downloads\" with an install that waits for the internet, then one under way and another in the queue; the panel is closed again before the next screen.",
+      "launcher": "installations",
+      "open": [{ "nav": "home" }, { "scene": "offline" }, { "button": "downloads.title" }],
+      "rings": { "waits": { "button": "downloads.removeNamed", "starts": true, "up": "row" } }
+    },
+    "downloads-panel": {
+      "launcher": "installations",
+      "open": [
+        { "nav": "home" },
+        { "button": "downloads.close", "within": "panel", "optional": true },
+        { "scene": "downloading" },
+        { "button": "downloads.title" }
+      ],
+      "rings": {
+        "progress": { "button": "downloads.cancel", "up": "card" },
+        "queue": { "button": "downloads.removeNamed", "starts": true, "up": "row" },
+        "cancel": { "button": "downloads.cancel" }
+      }
+    },
+    "installs-failed": {
+      "launcher": "installations",
+      "open": [
+        { "nav": "home" },
+        { "button": "downloads.close", "within": "panel", "optional": true },
+        { "scene": "install-failed" }
+      ],
+      "rings": { "retry": { "button": "install.retry" } }
+    },
+    "installs-crash-mod": {
+      "about": "The installation with mods stopped for a mod, two mods, an old loader.",
+      "launcher": "installations",
+      "open": [{ "nav": "home" }, { "scene": "crash-mod" }],
+      "scroll": "disable",
+      "rings": {
+        "why": { "heading": "crash.title", "up": "panel" },
+        "disable": { "button": "crash.disableMod", "starts": true }
+      }
+    },
+    "installs-crash-mods": {
+      "launcher": "installations",
+      "open": [{ "nav": "home" }, { "scene": "crash-mods" }],
+      "scroll": "why",
+      "rings": { "why": { "heading": "crash.title", "up": "panel" } }
+    },
+    "installs-crash-changed": {
+      "about": "The landing for crashes: what changed since the last good game, and a crash in one world.",
+      "launcher": "installations",
+      "open": [{ "nav": "home" }, { "scene": "crash-changed" }],
+      "scroll": "changes",
+      "rings": { "changes": { "heading": "crash.changes.title", "up": "block" } }
+    },
+    "installs-crash-world": {
+      "launcher": "installations",
+      "open": [{ "nav": "home" }, { "scene": "crash-world" }],
+      "scroll": "why",
+      "rings": { "why": { "heading": "crash.title", "up": "panel" } }
+    },
+    "installs-crash-loader": {
+      "launcher": "installations",
+      "open": [{ "nav": "home" }, { "scene": "crash-loader" }],
+      "scroll": "loader",
+      "rings": { "loader": { "button": "crash.actions.loader_settings" } }
+    },
+    "mods-held": {
+      "about": "A newer version of a mod held by the catalog's check, seen without an installation chosen (with one, the versions for another game have no file shown).",
+      "launcher": "mods",
+      "open": [
+        { "nav": "home" },
+        { "scene": "mods" },
+        { "nav": "mods" },
+        { "button": "mods.project.backToResults", "optional": true },
+        { "choose": "mods.installation", "option": 0 },
+        { "tab": "mods.sections.mod" },
+        { "button": "mods.catalog.open" }
+      ],
+      "scroll": "held",
+      "rings": { "held": { "text": "mods.project.fileHeld" } }
+    },
+    "mods-updates": {
+      "about": "The installation with mods as a player has it: mods of the catalog a version behind, one put in by hand and one the catalog has since called malware.",
+      "launcher": "mods",
+      "open": [
+        { "nav": "home" },
+        { "scene": "mods" },
+        { "nav": "mods" },
+        { "button": "mods.project.backToResults", "optional": true },
+        { "choose": "mods.installation", "option": 2 },
+        { "tab": "mods.sections.installed" },
+        { "button": "mods.content.check" }
+      ],
+      "rings": {
+        "updateAll": { "button": "mods.content.updateAll", "starts": true },
+        "byHand": { "text": "mods.content.byHand" },
+        "harmful": { "text": "mods.content.harmfulTitle", "up": "notice" }
+      }
+    },
+    "mods-launch-check": {
+      "about": "\"Play\" with a mod that lacks one it needs: the launcher asks first. \"Update …\": the catalog's version for one the jars find too old (FixableProblems).",
+      "launcher": "installations",
+      "open": [{ "nav": "home" }, { "button": "install.play" }],
+      "rings": {
+        "check": { "role": "dialog" },
+        "fix": { "button": "mods.problems.update", "starts": true }
+      }
+    },
+    "bring-in-review": {
+      "about": "Another launcher's instance picked to bring in (the scene's pick): what the launcher read from it, before \"Create installation\". What stays in the other launcher ('s report: one line that opens).",
+      "launcher": "installations",
+      "open": [
+        { "nav": "home" },
+        { "scene": "bring-in" },
+        { "button": "mods.bringIn.button" },
+        { "button": "mods.bringIn.pickFolder" }
+      ],
+      "scroll": "leftOut",
+      "rings": {
+        "create": { "button": "mods.bringIn.create" },
+        "leftOut": { "part": "left", "index": -1 }
+      }
+    },
+    "chat-link": {
+      "about": "The friends' chats with links (`scam`): a friend's link and the safety tip, the link a hijacked account spread, the form to report it; a blocked person; the email not confirmed yet (`email`).",
+      "launcher": "friends",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "scene": "scam" },
+        { "button": "friends.open", "starts": true },
+        { "tab": "friends.tabs.chats", "starts": true },
+        { "press": "roomRow", "within": "chatList", "index": 0 }
+      ],
+      "hint": { "part": "safetyTip", "key": "friends.safety-tip" },
+      "rings": {
+        "tip": { "part": "safetyTip" },
+        "link": { "text": "friends.linkWarning", "up": "linkWarning" }
+      }
+    },
+    "chat-spread": {
+      "launcher": "friends",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "scene": "scam" },
+        { "button": "friends.open", "starts": true },
+        { "tab": "friends.tabs.chats", "starts": true },
+        { "press": "roomRow", "within": "chatList", "index": 1 }
+      ],
+      "rings": { "spread": { "part": "spreadBanner" } }
+    },
+    "chat-report": {
+      "launcher": "friends",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "scene": "scam" },
+        { "button": "friends.open", "starts": true },
+        { "tab": "friends.tabs.chats", "starts": true },
+        { "press": "roomRow", "within": "chatList", "index": 1 },
+        { "press": "report", "index": -1 },
+        { "choose": "friends.reportWhy", "option": 1 }
+      ],
+      "rings": { "reason": { "label": "friends.reportWhy" } }
+    },
+    "friends-blocked": {
+      "launcher": "friends",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "scene": "scam" },
+        { "button": "friends.open", "starts": true },
+        { "tab": "friends.tabs.friends" }
+      ],
+      "scroll": "unblock",
+      "rings": { "unblock": { "button": "friends.unblock" } }
+    },
+    "friends-email": {
+      "launcher": "friends",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "scene": "email" },
+        { "button": "friends.open", "starts": true }
+      ],
+      "rings": {
+        "check": { "button": "accounts.launcherCheck" },
+        "resend": { "button": "accounts.launcherResend" }
+      }
+    },
+    "skins-checking": {
+      "about": "The worn skin waiting for the check or for a moderator, and uploads closed.",
+      "launcher": "skins",
+      "open": [
+        { "scene": "skin-checking" },
+        { "nav": "skins" },
+        { "button": "accounts.skins.tryOn.wear", "optional": true }
+      ],
+      "rings": { "check": { "part": "checkNotes" } }
+    },
+    "skins-held": {
+      "about": "Away and back: the wardrobe is asked again, with this scene's check.",
+      "launcher": "skins",
+      "open": [
+        { "scene": "skin-held" },
+        { "nav": "home" },
+        { "nav": "skins" },
+        { "button": "accounts.skins.tryOn.wear", "optional": true }
+      ],
+      "rings": { "check": { "part": "checkNotes" } }
+    },
+    "skins-blocked": {
+      "about": "Away and back: the wardrobe is asked again, with this scene's check.",
+      "launcher": "skins",
+      "open": [
+        { "scene": "skin-blocked" },
+        { "nav": "home" },
+        { "nav": "skins" },
+        { "button": "accounts.skins.tryOn.wear", "optional": true }
+      ],
+      "rings": { "check": { "part": "checkNotes" } }
+    },
+    "earn-videos": {
+      "about": "\"Earn\" with videos not counted, each for its reason, and money to take out (`earn`); the payout form; a payout waiting to be sent (`earn-paid`).",
+      "launcher": "earn",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "scene": "earn" },
+        { "button": "earn.title", "starts": true },
+        { "button": "earn.welcome.start", "optional": true },
+        { "button": "earn.rulesPage.agree", "optional": true }
+      ],
+      "rings": {
+        "noLink": { "text": "earn.videos.problem.noLink" },
+        "later": { "button": "earn.videos.recheckAt", "starts": true }
+      }
+    },
+    "earn-videos-mid": {
+      "about": "The same videos lower down, then at the end.",
+      "launcher": "earn",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "scene": "earn" },
+        { "button": "earn.title", "starts": true },
+        { "button": "earn.welcome.start", "optional": true },
+        { "button": "earn.rulesPage.agree", "optional": true }
+      ],
+      "scroll": "beforeJoining",
+      "rings": {
+        "twoLinks": { "text": "earn.videos.problem.twoLinks" },
+        "beforeJoining": { "text": "earn.videos.problem.beforeJoining" },
+        "gone": { "text": "earn.videos.problem.gone" }
+      }
+    },
+    "earn-videos-more": {
+      "about": "The same videos lower down.",
+      "launcher": "earn",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "scene": "earn" },
+        { "button": "earn.title", "starts": true },
+        { "button": "earn.welcome.start", "optional": true },
+        { "button": "earn.rulesPage.agree", "optional": true }
+      ],
+      "scroll": "review",
+      "rings": {
+        "notYours": { "text": "earn.videos.problem.notYours" },
+        "review": { "text": "earn.videos.problem.review" }
+      }
+    },
+    "earn-payout": {
+      "launcher": "earn",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "scene": "earn" },
+        { "button": "earn.title", "starts": true },
+        { "button": "earn.welcome.start", "optional": true },
+        { "button": "earn.rulesPage.agree", "optional": true },
+        { "button": "earn.cabinet.withdraw" }
+      ],
+      "rings": { "address": { "label": "earn.payout.address" } }
+    },
+    "earn-paid": {
+      "about": "The scene's channel is linked, so the launcher says how the next ones come.",
+      "launcher": "earn",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "scene": "earn-paid" },
+        { "button": "earn.title", "starts": true },
+        { "button": "earn.welcome.start", "optional": true },
+        { "button": "earn.rulesPage.agree", "optional": true }
+      ],
+      "scroll": "cancel",
+      "rings": {
+        "cancel": { "button": "earn.payouts.cancel" },
+        "quiet": { "text": "earn.channels.quiet" }
+      }
+    },
+    "room-own-manage": {
+      "about": "The own world's mods updated from an installation whose mods bring another version of a server setting the host changed (`world-settings`): keep it or take the new one. \"World on duty\": the owner's switch in \"Room settings\".",
+      "launcher": "worlds",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "button": "worlds.back", "optional": true },
+        { "button": "worlds.details", "index": 1 }
+      ],
+      "scroll": "keepOpen",
+      "rings": { "keepOpen": { "text": "worlds.manage.keepOpen", "up": "manageRow", "act": "on" } }
+    },
+    "room-own-settings": {
+      "launcher": "worlds",
+      "open": [
+        { "scene": "world-settings" },
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "button": "worlds.back", "optional": true },
+        { "button": "worlds.details", "index": 1 },
+        { "button": "worlds.update.open" },
+        { "button": "worlds.update.show" }
+      ],
+      "scroll": "keep",
+      "rings": { "keep": { "text": "worlds.update.keepMine" } }
+    },
+    "backups-world": {
+      "about": "A world's backup of the chosen installation (`world-backup`): \"Restore as a copy\".",
+      "launcher": "backups",
+      "open": [{ "nav": "home" }, { "scene": "world-backup" }, { "nav": "backups" }],
+      "scroll": "copy",
+      "rings": { "copy": { "button": "backups.restoreCopy" } }
+    },
+    "room-asleep": {
+      "about": "A friend's world kept open and asleep (`world-asleep`): \"Asleep\" in the rooms, and the room's page, where \"Join\" wakes it.",
+      "launcher": "worlds",
+      "open": [
+        { "nav": "home" },
+        { "scene": "world-asleep" },
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "button": "worlds.back", "optional": true }
+      ],
+      "rings": { "sleeping": { "text": "worlds.sleepingNow", "index": 0 } }
+    },
+    "room-asleep-page": {
+      "launcher": "worlds",
+      "open": [
+        { "nav": "home" },
+        { "scene": "world-asleep" },
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "button": "worlds.back", "optional": true },
+        { "button": "worlds.details" }
+      ],
+      "scroll": "asleep",
+      "rings": {
+        "asleep": { "heading": "worlds.waiting.sleepingTitle", "up": "card" },
+        "join": { "button": "worlds.join" }
+      }
+    },
+    "pack-update-ask": {
+      "about": "An installation made from a friend's pack by its code: \"Play\" asks once about the pack's new version with what it changes (`pack-update`); the pack's card in \"Content\" with \"Update without asking\"; the code taken back (`pack-revoked`).",
+      "launcher": "installations",
+      "open": [{ "nav": "home" }, { "scene": "pack-update" }, { "button": "install.play" }],
+      "rings": { "ask": { "role": "dialog" }, "update": { "button": "mods.packUpdate.update" } }
+    },
+    "pack-update-content": {
+      "launcher": "mods",
+      "open": [
+        { "nav": "home" },
+        { "scene": "pack-update" },
+        { "nav": "mods" },
+        { "button": "mods.project.backToResults", "optional": true },
+        { "choose": "mods.installation", "option": 2 },
+        { "tab": "mods.sections.installed" }
+      ],
+      "rings": {
+        "card": { "part": "packCard" },
+        "auto": { "text": "mods.packUpdate.auto", "act": "on" }
+      }
+    },
+    "pack-revoked": {
+      "launcher": "mods",
+      "open": [
+        { "nav": "home" },
+        { "scene": "pack-revoked" },
+        { "nav": "mods" },
+        { "button": "mods.project.backToResults", "optional": true },
+        { "choose": "mods.installation", "option": 2 },
+        { "tab": "mods.sections.installed" }
+      ],
+      "rings": { "revoked": { "part": "packCard" } }
+    },
+    "signin-not-approved": {
+      "about": "A sign-in with Microsoft that did not end, and the browser that waits for it.",
+      "launcher": "accounts",
+      "open": [{ "nav": "account" }, { "scene": "signin-not-approved" }],
+      "rings": { "notice": { "part": "notice" } }
+    },
+    "signin-no-access": {
+      "launcher": "accounts",
+      "open": [{ "nav": "account" }, { "scene": "signin-no-access" }],
+      "rings": { "notice": { "part": "notice" } }
+    },
+    "signin-profile": {
+      "about": "The launcher asks for a nick at once.",
+      "launcher": "accounts",
+      "open": [{ "nav": "account" }, { "scene": "signin-profile" }],
+      "rings": { "notice": { "role": "dialog" } }
+    },
+    "signin-again": {
+      "launcher": "accounts",
+      "open": [{ "nav": "account" }, { "scene": "signin-again" }],
+      "rings": { "notice": { "part": "notice" } }
+    },
+    "signin-unavailable": {
+      "launcher": "accounts",
+      "open": [{ "nav": "account" }, { "scene": "signin-unavailable" }],
+      "rings": { "notice": { "part": "notice" } }
+    },
+    "signin-browser": {
+      "launcher": "accounts",
+      "open": [{ "nav": "account" }, { "scene": "signin-browser" }],
+      "rings": { "cancel": { "button": "accountView.cancel" } }
+    },
+    "installs-rtx": {
+      "about": "The installation Minecraft with RTX made, ready: \"Play\" (the RTX landing's last step).",
+      "launcher": "installations",
+      "open": [{ "nav": "home" }, { "scene": "rtx" }],
+      "rings": { "play": { "button": "install.play" } }
+    },
+    "installs-verify": {
+      "about": "A check of the files under way: its progress shows in the installation. After the scenes, from a calm launcher, so its \"Repair finished\" stays off the others.",
+      "launcher": "installations",
+      "open": [
+        { "nav": "home" },
+        { "scene": "calm" },
+        { "button": "instances.actions" },
+        { "menu": "install.verify", "starts": true }
+      ],
+      "rings": { "progress": { "part": "progress" } }
+    },
+    "first-run": {
+      "about": "The first start, last of all: the welcome covers the launcher until it is gone through.",
+      "launcher": "installations",
+      "open": [{ "scene": "first-run" }],
+      "rings": {
+        "language": { "label": "welcome.language" },
+        "microsoft": { "button": "welcome.microsoftButton" },
+        "nick": { "label": "welcome.nickLabel" }
+      }
+    },
+    "first-run-what": {
+      "about": "Its second step: what to play, after a nick.",
+      "launcher": "installations",
+      "open": [
+        { "scene": "first-run" },
+        { "fill": "welcome.nickLabel", "value": "Alex" },
+        { "button": "welcome.next" }
+      ],
+      "rings": { "start": { "button": "welcome.start" } }
+    }
+  }
+}

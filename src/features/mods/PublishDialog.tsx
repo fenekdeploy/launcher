@@ -10,13 +10,14 @@ import type {
   ModsPublished,
 } from '../../lib/contracts';
 import { formatBytes } from '../../lib/format';
-import { describeIpcError, ipc, onModsProgress } from '../../lib/ipc';
+import { describeIpcError, emailNotConfirmed, ipc, onModsProgress } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { Dialog } from '../../components/Dialog';
 import { Segmented } from '../../components/Segmented';
 import fieldStyles from '../../components/Field.module.css';
 import { backendNames } from '../../lib/graphics';
 import type { GraphicsChoice } from '../../lib/contracts';
+import { ConfirmEmail } from '../accounts/ConfirmEmail';
 import styles from './Mods.module.css';
 
 /** Paths shown in one list; the check names at most 50. */
@@ -77,6 +78,9 @@ export function PublishDialog({
   const [icon, setIcon] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** The catalog refused the publish for an unconfirmed email: its words, over the
+   * confirm block. */
+  const [confirm, setConfirm] = useState<string | null>(null);
   const [result, setResult] = useState<ModsPublished | null>(null);
   // How much of the pack has gone to the catalog.
   const [sending, setSending] = useState<{ bytes: number; total: number } | null>(null);
@@ -159,6 +163,7 @@ export function PublishDialog({
   const start = () => {
     setWorking(true);
     setError(null);
+    setConfirm(null);
     setResult(null);
     setSending(null);
     ipc
@@ -181,7 +186,8 @@ export function PublishDialog({
         if (answer.outcome === 'published') setIcon(null);
       })
       .catch((e: unknown) => {
-        setError(describeIpcError(e));
+        if (emailNotConfirmed(e)) setConfirm(describeIpcError(e));
+        else setError(describeIpcError(e));
       })
       .finally(() => {
         setWorking(false);
@@ -428,6 +434,7 @@ export function PublishDialog({
         </Notice>
       )}
       {error !== null && <Notice tone="danger">{error}</Notice>}
+      {confirm !== null && <ConfirmEmail text={confirm} onConfirmed={start} />}
       <div className={forms.actions}>
         <Button
           variant="primary"
@@ -436,7 +443,6 @@ export function PublishDialog({
         >
           {newPack ? t.publishStart : t.publishVersionStart}
         </Button>
-        {!working && <Button onClick={onClose}>{t.close}</Button>}
       </div>
     </Dialog>
   );

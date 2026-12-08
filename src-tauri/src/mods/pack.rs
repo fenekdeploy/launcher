@@ -270,6 +270,81 @@ pub struct PackArchive {
     pub url: url::Url,
 }
 
+/// Recorded self-fix for a catalog modpack version.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PackCheckFix {
+    /// Jar file name in `mods/` to install turned off (`.disabled`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub disable: Option<String>,
+    /// Minimum JVM heap memory in MiB required by this pack version.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub memory_mib: Option<u32>,
+    /// Required Java major version.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub java_major: Option<u16>,
+}
+
+impl PackCheckFix {
+    pub fn is_empty(&self) -> bool {
+        self.disable.is_none() && self.memory_mib.is_none() && self.java_major.is_none()
+    }
+
+    fn from_catalog(value: &Value) -> Option<Self> {
+        let obj = value.as_object()?;
+        let disable = obj
+            .get("disable")
+            .and_then(Value::as_str)
+            .filter(|jar| {
+                (5..=160).contains(&jar.len())
+                    && jar.to_ascii_lowercase().ends_with(".jar")
+                    && !jar.contains('/')
+                    && !jar.contains('\\')
+                    && !jar.contains("..")
+                    && jar.bytes().all(|b| b.is_ascii_graphic() || b == b' ')
+                    && pack_path(&format!("mods/{jar}"))
+            })
+            .map(str::to_owned);
+        let memory_mib = obj
+            .get("memoryMib")
+            .and_then(Value::as_u64)
+            .and_then(|v| u32::try_from(v).ok())
+            .filter(|m| (2048..=16_384).contains(m));
+        let java_major = obj
+            .get("javaMajor")
+            .and_then(Value::as_u64)
+            .and_then(|v| u16::try_from(v).ok())
+            .filter(|j| matches!(j, 8 | 11 | 16 | 17 | 21 | 25));
+        let fix = Self {
+            disable,
+            memory_mib,
+            java_major,
+        };
+        (!fix.is_empty()).then_some(fix)
+    }
+}
+
+/// Catalog launch verification state and optional self-fix for a pack version.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PackCheckInfo {
+    /// `queued`, `static_fail`, `works` or `fails`.
+    pub state: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fix: Option<PackCheckFix>,
+}
+
+impl PackCheckInfo {
+    fn from_catalog(value: &Value) -> Option<Self> {
+        let state = match value["state"].as_str()? {
+            s @ ("queued" | "static_fail" | "works" | "fails") => s.to_owned(),
+            _ => return None,
+        };
+        let fix = PackCheckFix::from_catalog(&value["fix"]);
+        Some(Self { state, fix })
+    }
+}
+
 /// A modpack version as the catalog has it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -291,6 +366,9 @@ pub struct PackInfo {
     pub total_bytes: u64,
     /// On a metered connection, why the download asks first.
     pub approval: Option<crate::state::dto::ApprovalRequest>,
+    /// Launch verification state and recorded self-fix from the catalog.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub check: Option<PackCheckInfo>,
     #[serde(skip)]
     pub files: Vec<PackFile>,
     #[serde(skip)]
@@ -332,11 +410,17 @@ impl PackInfo {
             mods: 0,
             total_bytes: 0,
             approval: None,
+            check: None,
             files: Vec::new(),
             archive: None,
             mod_ids: None,
             graphics: crate::graphics::PackGraphics::default(),
         }
+    }
+
+    /// Recorded self-fix from the catalog's launch check, if any.
+    pub fn check_fix(&self) -> Option<&PackCheckFix> {
+        self.check.as_ref()?.fix.as_ref()
     }
 
     /// Reads the catalog's answer. Anything that does not fit (a path, a
@@ -472,6 +556,7 @@ impl PackInfo {
                 .chain(archive.iter().map(|a| a.size))
                 .fold(0u64, u64::saturating_add),
             approval: None,
+            check: PackCheckInfo::from_catalog(&value["check"]),
             files,
             archive,
             mod_ids: mod_ids(&value["modIds"]),
@@ -503,12 +588,16 @@ impl PackInfo {
             "modloader" => LoaderKind::ModLoader,
             _ => return Err(bad_pack()),
         };
-        let version =
-            if kind == LoaderKind::Forge && !loader.version.starts_with(&format!("{game}-")) {
-                format!("{game}-{}", loader.version)
-            } else {
-                loader.version.clone()
-            };
+        let needs_game_prefix = (kind == LoaderKind::Forge
+            && !loader.version.starts_with(&format!("{game}-")))
+            || (kind == LoaderKind::NeoForge
+                && game == crate::loader::meta::NEOFORGE_LEGACY_GAME
+                && loader.version.starts_with("47.1."));
+        let version = if needs_game_prefix {
+            format!("{game}-{}", loader.version)
+        } else {
+            loader.version.clone()
+        };
         let choice = LoaderChoice { kind, version };
         choice.validate().map_err(|_| bad_pack())?;
         Ok(Some(choice))
@@ -943,13 +1032,22 @@ impl Installer {
             ours.entry(path).or_default().insert(sha);
         }
 
-        // What each listed file needs.
+        // What each listed file needs. Include any mod disabled by the
+        // catalog's recorded self-fix so fresh installs turn it off.
+        let fix_disable_path = info
+            .check_fix()
+            .and_then(|f| f.disable.as_deref())
+            .map(|jar| format!("mods/{jar}"));
+        let mut effective_off = picks.off.clone();
+        if let Some(path) = &fix_disable_path {
+            effective_off.insert(path.clone());
+        }
         let fates: Vec<Fate> = {
             let (game, files, removed, off, held) = (
                 game.clone(),
                 info.files.clone(),
                 picks.removed.clone(),
-                picks.off.clone(),
+                effective_off.clone(),
                 picks
                     .held
                     .iter()
@@ -1040,7 +1138,7 @@ impl Installer {
                     // A first install that stopped and goes on: what it put
                     // in before is turned off as unticked too.
                     let on = game.join(&file.path);
-                    if before.is_none() && picks.off.contains(&file.path) && !in_the_way(&on) {
+                    if before.is_none() && effective_off.contains(&file.path) && !in_the_way(&on) {
                         let off = game.join(format!("{}{DISABLED}", file.path));
                         if !off.exists() {
                             let _ = fs::rename(&on, &off);
@@ -1100,6 +1198,19 @@ impl Installer {
         report.kept_yours += unpacked.yours;
         report.left_out += unpacked.left_out;
 
+        // If the catalog's recorded self-fix disables a mod that came from the
+        // archive's overrides, turn it off on a fresh install.
+        if before.is_none()
+            && let Some(path) = &fix_disable_path
+            && crate::sandbox::plain_way(&game, Path::new(path))
+        {
+            let on = game.join(path);
+            let off = game.join(format!("{path}{DISABLED}"));
+            if fs::symlink_metadata(&on).is_ok_and(|m| m.is_file()) && !off.exists() {
+                let _ = fs::rename(&on, &off);
+            }
+        }
+
         // What the previous version brought and this one no longer has.
         let now: HashSet<String> = info
             .files
@@ -1148,6 +1259,28 @@ impl Installer {
         });
         lock.schema_version = crate::storage::document::SCHEMA_VERSION;
         save_lock(root, id, &lock)?;
+        // Keys the pack's own `options.txt` puts together are its author's,
+        // when that file is the one in place now.
+        let pack_options = lock.pack.as_ref().and_then(|p| {
+            p.overrides
+                .iter()
+                .find(|e| e.path == "options.txt")
+                .map(|e| e.sha256.clone())
+        });
+        if let Some(sha) = pack_options
+            && sha256_in(
+                &game,
+                "options.txt",
+                crate::game_settings::MAX_OPTIONS_BYTES,
+            )
+            .as_ref()
+                == Some(&sha)
+        {
+            let modifiers = crate::game_settings::keeps_modifiers(
+                info.loader_choice().ok().flatten().map(|c| c.kind),
+            );
+            let _ = crate::game_settings::conflicts::take_pack_keys(root, id, modifiers);
+        }
         emit(Progress {
             instance_id: id.to_string(),
             phase: "done",
@@ -1254,17 +1387,31 @@ pub async fn newest<C: super::Catalog>(
         Err(e) if e.message == super::not_found().message => return Ok(Newest::NeedsCode),
         Err(e) => return Err(e),
     };
-    Ok(
-        match versions
+    let is_ready = |v: &super::Version| {
+        v.files.iter().any(|f| pack_archive(&f.name)) && !v.files.iter().any(|f| f.held)
+    };
+    let current_pos = versions.iter().position(|v| v.id == pack.version_id);
+    let any_failed = versions
+        .iter()
+        .any(|v| v.pack_check.as_deref() == Some("fails"));
+    let chosen_pos = versions
+        .iter()
+        .position(|v| is_ready(v) && v.pack_check.as_deref() == Some("works"))
+        .or_else(|| {
+            (!any_failed)
+                .then(|| versions.iter().position(is_ready))
+                .flatten()
+        });
+    Ok(match chosen_pos {
+        // Versions are newest first; never offer the current version or an older one.
+        Some(pos) if current_pos.is_none_or(|cur| pos < cur) => versions
             .into_iter()
-            .find(|v| v.files.iter().any(|f| pack_archive(&f.name)))
-        {
-            Some(version) if version.id != pack.version_id => Newest::Newer {
+            .nth(pos)
+            .map_or(Newest::Latest, |version| Newest::Newer {
                 version: Box::new(version),
-            },
-            _ => Newest::Latest,
-        },
-    )
+            }),
+        _ => Newest::Latest,
+    })
 }
 
 /// Writes down the code an installation's pack came by; only for the pack
@@ -1979,7 +2126,18 @@ pub(crate) fn loader_dependency(game: &str, loader: &LoaderChoice) -> (&'static 
                 .unwrap_or(&loader.version)
                 .to_owned(),
         ),
-        LoaderKind::NeoForge => ("neoforge", loader.version.clone()),
+        LoaderKind::NeoForge => (
+            "neoforge",
+            if game == crate::loader::meta::NEOFORGE_LEGACY_GAME {
+                loader
+                    .version
+                    .strip_prefix(&format!("{game}-"))
+                    .unwrap_or(&loader.version)
+                    .to_owned()
+            } else {
+                loader.version.clone()
+            },
+        ),
         // Not in the format; other launchers skip what they do not know.
         LoaderKind::OptiFine => ("optifine", loader.version.clone()),
         LoaderKind::LiteLoader => ("liteloader", loader.version.clone()),

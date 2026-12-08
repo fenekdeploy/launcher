@@ -128,9 +128,6 @@ export function ServerPackDialog({
         ) : (
           <>
             <Notice tone="danger">{t.unavailable({ reason: error })}</Notice>
-            <div className={forms.actions}>
-              <Button onClick={onClose}>{t.close}</Button>
-            </div>
           </>
         )}
       </Dialog>
@@ -240,16 +237,13 @@ export function ServerPackDialog({
               <li>{t.step3}</li>
             </ol>
           </section>
-          <div className={forms.actions}>
-            <Button onClick={close}>{t.close}</Button>
-          </div>
         </div>
       </Dialog>
     );
   }
 
   return (
-    <Dialog title={t.title({ name: preview.name })} onClose={close} closable={!working} cross wide>
+    <Dialog title={t.title({ name: preview.name })} onClose={close} closable={!working} wide>
       <div className={styles.body}>
         <p className={styles.muted}>{t.intro}</p>
         <p>

@@ -47,6 +47,7 @@ export type Messages = {
     readonly openInstallations: string;
     readonly serversNews: string;
     readonly menu: string;
+    readonly update: string;
     readonly closeMenu: string;
     readonly screens: string;
     readonly back: string;
@@ -439,7 +440,6 @@ export type Messages = {
     readonly original: string;
     readonly translationMachine: string;
     readonly translationProofread: string;
-    readonly close: string;
     readonly readOnSite: string;
     readonly noteLoading: string;
     readonly sideLabel: string;
@@ -1062,6 +1062,7 @@ export type Messages = {
         readonly already_sent: string;
         readonly too_many_waiting: string;
         readonly not_own: string;
+        readonly locked: string;
         readonly server: string;
         readonly looks_like_cape: string;
         readonly looks_like_skin: string;
@@ -1907,6 +1908,184 @@ export type Messages = {
         };
       };
       readonly viewOptions: string;
+      readonly decor: {
+        readonly tab: string;
+        readonly filtersLabel: string;
+        readonly filters: {
+          readonly all: string;
+          readonly head: string;
+          readonly body: string;
+          readonly back: string;
+          readonly tail: string;
+          readonly trophies: string;
+        };
+        readonly unlocked: (values: { open: string | number; all: string | number }) => string;
+        readonly unlockedHelp: string;
+        readonly free: string;
+        readonly reward: string;
+        readonly special: string;
+        readonly trying: string;
+        readonly tryingMore: (values: { name: string | number; n: string | number }) => string;
+        readonly tryingNone: string;
+        readonly tryingHelp: string;
+        readonly lockedNote: (values: { name: string | number }) => string;
+        readonly worn: string;
+        readonly items: {
+          readonly fennec_ears: string;
+          readonly fox_ears: string;
+          readonly cat_ears: string;
+          readonly wolf_ears: string;
+          readonly bunny_ears: string;
+          readonly bear_ears: string;
+          readonly panda_ears: string;
+          readonly mouse_ears: string;
+          readonly deer_ears: string;
+          readonly elf_ears: string;
+          readonly antenna_bot: string;
+          readonly moth_feelers: string;
+          readonly crown_gold: string;
+          readonly crown_tiny: string;
+          readonly halo: string;
+          readonly horns_small: string;
+          readonly horns_ram: string;
+          readonly antlers: string;
+          readonly flower_wreath: string;
+          readonly sprout: string;
+          readonly mushroom_cap: string;
+          readonly party_hat: string;
+          readonly wizard_hat: string;
+          readonly beanie: string;
+          readonly cowboy_hat: string;
+          readonly top_hat: string;
+          readonly propeller_cap: string;
+          readonly chef_hat: string;
+          readonly pirate_hat: string;
+          readonly viking_helmet: string;
+          readonly headphones: string;
+          readonly frog_hat: string;
+          readonly round_glasses: string;
+          readonly sunglasses: string;
+          readonly star_glasses: string;
+          readonly monocle: string;
+          readonly goggles: string;
+          readonly masquerade: string;
+          readonly mustache: string;
+          readonly blush: string;
+          readonly angel_wings: string;
+          readonly dragon_wings: string;
+          readonly butterfly_wings: string;
+          readonly bat_wings: string;
+          readonly fairy_wings: string;
+          readonly phoenix_wings: string;
+          readonly mech_wings: string;
+          readonly crystal_wings: string;
+          readonly bee_wings: string;
+          readonly owl_wings: string;
+          readonly leaf_wings: string;
+          readonly paper_wings: string;
+          readonly snow_wings: string;
+          readonly heart_wings: string;
+          readonly cloud_wings: string;
+          readonly star_wings: string;
+          readonly backpack: string;
+          readonly jetpack: string;
+          readonly turtle_shell: string;
+          readonly guitar: string;
+          readonly gear_pack: string;
+          readonly lantern_pack: string;
+          readonly flower_basket: string;
+          readonly plush_bag: string;
+          readonly fox_tail: string;
+          readonly fennec_tail: string;
+          readonly cat_tail: string;
+          readonly wolf_tail: string;
+          readonly dragon_tail: string;
+          readonly squirrel_tail: string;
+          readonly bunny_tail: string;
+          readonly lizard_tail: string;
+          readonly peacock_tail: string;
+          readonly monkey_tail: string;
+          readonly fish_tail: string;
+          readonly comet_tail: string;
+          readonly scarf: string;
+          readonly bow_tie: string;
+          readonly medal: string;
+          readonly bell_collar: string;
+          readonly flower_lei: string;
+          readonly bandana: string;
+          readonly star_necklace: string;
+          readonly shoulder_owl: string;
+          readonly wristband: string;
+          readonly watch: string;
+          readonly belt_pouch: string;
+          readonly belt_lantern: string;
+          readonly santa_hat: string;
+          readonly snow_halo: string;
+          readonly pumpkin_hat: string;
+          readonly egg_basket: string;
+          readonly birthday_hat: string;
+          readonly firework_pack: string;
+          readonly beta_badge: string;
+          readonly blogger_mic: string;
+          readonly translator_book: string;
+          readonly builder_badge: string;
+          readonly fenek_plush: string;
+          readonly founder_pin: string;
+          readonly apple_brooch: string;
+          readonly kitten_buddy: string;
+          readonly nether_crown: string;
+          readonly portal_disc: string;
+          readonly potion_bandolier: string;
+          readonly breath_bottle: string;
+          readonly cake_hat: string;
+          readonly dragon_horns: string;
+          readonly effect_ring: string;
+          readonly egg_carrier: string;
+          readonly end_wings: string;
+          readonly explorer_pack: string;
+          readonly feather_plume: string;
+          readonly fire_orb: string;
+          readonly froglight_belt: string;
+          readonly golden_hoe: string;
+          readonly harvest_wreath: string;
+          readonly heavy_core: string;
+          readonly mob_buttons: string;
+          readonly nether_map: string;
+          readonly phantom_pair: string;
+          readonly pioneer_sash: string;
+          readonly puppy_pack: string;
+          readonly rocket_quiver: string;
+          readonly target_board: string;
+          readonly tear_jar: string;
+          readonly trim_pad: string;
+          readonly vault_key: string;
+          readonly wind_swirl: string;
+          readonly netherite_pads: string;
+          readonly sculk_pads: string;
+          readonly mini_golem: string;
+          readonly firefly_jar: string;
+          readonly corundum_crown: string;
+          readonly scroll_case: string;
+          readonly crow_buddy: string;
+          readonly infernal_wings: string;
+          readonly cincinnasite_pauldron: string;
+          readonly frozen_anchor: string;
+          readonly castle_banner: string;
+          readonly otherside_wings: string;
+          readonly wildfire_halo: string;
+          readonly biome_bracelet: string;
+          readonly bedroll_pack: string;
+          readonly structure_compass: string;
+          readonly rose_hairpin: string;
+          readonly candle_hat: string;
+          readonly chorus_wings: string;
+          readonly rainbow_leaf_wings: string;
+          readonly flower_pauldron: string;
+          readonly photo_camera: string;
+          readonly ribbon_bow: string;
+          readonly jousting_pennant: string;
+        };
+      };
     };
     readonly hero: {
       readonly recommended: string;
@@ -1997,7 +2176,6 @@ export type Messages = {
       readonly change: string;
       readonly later: string;
       readonly cancel: string;
-      readonly close: string;
       readonly now: (values: { name: string | number }) => string;
       readonly seen: string;
       readonly nextChange: (values: { date: string | number }) => string;
@@ -2022,6 +2200,11 @@ export type Messages = {
         readonly server: string;
       };
     };
+  };
+  readonly confirmEmail: {
+    readonly text: string;
+    readonly resent: string;
+    readonly openAccounts: string;
   };
   readonly phoneSignIn: {
     readonly title: string;
@@ -2058,7 +2241,6 @@ export type Messages = {
       readonly approved: string;
       readonly denied: string;
       readonly signInFirst: string;
-      readonly close: string;
       readonly callsItself: (values: { device: string | number }) => string;
       readonly countries: (values: { asked: string | number; here: string | number }) => string;
       readonly unknownCountry: string;
@@ -2565,7 +2747,6 @@ export type Messages = {
         readonly played: string;
         readonly last: string;
         readonly unknown: string;
-        readonly close: string;
         readonly reading: string;
       };
       readonly difficulties: {
@@ -2581,7 +2762,6 @@ export type Messages = {
         readonly added: (values: { name: string | number }) => string;
         readonly folder: string;
         readonly more: (values: { shown: number; total: number }) => string;
-        readonly close: string;
       };
       readonly remove: {
         readonly title: (values: { name: string | number }) => string;
@@ -2616,7 +2796,6 @@ export type Messages = {
         readonly zip: string;
         readonly on: (values: { pack: string | number }) => string;
         readonly off: (values: { pack: string | number }) => string;
-        readonly close: string;
       };
       readonly rules: {
         readonly title: string;
@@ -2973,6 +3152,11 @@ export type Messages = {
       }) => string;
       readonly fix: string;
     };
+    readonly macWindow: {
+      readonly title: string;
+      readonly cause: string;
+      readonly fix: string;
+    };
     readonly platformModNative: {
       readonly title: string;
       readonly cause: (values: { modId: string; module: string | number }) => string;
@@ -3162,7 +3346,6 @@ export type Messages = {
     readonly send: string;
     readonly sending: string;
     readonly cancel: string;
-    readonly close: string;
     readonly sent: string;
     readonly queued: string;
     readonly helped: string;
@@ -3548,7 +3731,6 @@ export type Messages = {
     readonly step1: string;
     readonly step2: (values: { java: string | number; start: string | number }) => string;
     readonly step3: string;
-    readonly close: string;
     readonly unavailable: (values: { reason: string | number }) => string;
     readonly readme: (values: {
       name: string | number;
@@ -3574,7 +3756,6 @@ export type Messages = {
     readonly dropped: string;
     readonly wrongSecrets: string;
     readonly newCode: string;
-    readonly close: string;
     readonly askTitle: string;
     readonly ask: (values: { phone: string | number; name: string | number }) => string;
     readonly give: string;
@@ -3624,7 +3805,6 @@ export type Messages = {
     readonly stopped: string;
     readonly done: (values: { name: string | number }) => string;
     readonly play: string;
-    readonly close: string;
     readonly pcOnly: (values: { count: number; list: string | number }) => string;
     readonly relay: string;
     readonly bigWorld: (values: { size: string | number; limit: string | number }) => string;
@@ -4517,7 +4697,6 @@ export type Messages = {
     readonly position: (values: { index: number; count: number }) => string;
     readonly previous: string;
     readonly next: string;
-    readonly close: string;
     readonly openFile: string;
     readonly reveal: string;
     readonly delete: string;
@@ -4715,6 +4894,7 @@ export type Messages = {
       readonly showAll: string;
       readonly held: string;
       readonly playerPack: string;
+      readonly madeByPlayer: string;
       readonly report: string;
       readonly reportReason: string;
       readonly reportReasons: {
@@ -4808,7 +4988,6 @@ export type Messages = {
       }) => string;
       readonly previousPicture: string;
       readonly nextPicture: string;
-      readonly close: string;
       readonly columns: {
         readonly version: string;
         readonly type: string;
@@ -5225,8 +5404,12 @@ export type Messages = {
       readonly open: string;
       readonly input: string;
       readonly inputHint: string;
+      readonly inputPlaceholder: string;
+      readonly modrinthWay: string;
+      readonly curseforgeWay: string;
+      readonly searchModrinth: string;
+      readonly tryLink: string;
       readonly send: string;
-      readonly close: string;
       readonly closeHint: string;
       readonly signIn: string;
     };
@@ -5255,7 +5438,6 @@ export type Messages = {
       readonly open: (values: { name: string | number }) => string;
       readonly path: string;
       readonly loading: string;
-      readonly close: string;
     };
     readonly content: {
       readonly busy: string;
@@ -5321,7 +5503,6 @@ export type Messages = {
         bundled: string | number;
         size: string | number;
       }) => string;
-      readonly close: string;
       readonly neededBy: (values: { names: string | number }) => string;
       readonly inWorlds: (values: { worlds: string | number }) => string;
       readonly turnOffAnyway: string;
@@ -5456,6 +5637,82 @@ export type Messages = {
       readonly bulkInWorlds: (values: { worlds: string | number }) => string;
       readonly bulkAlsoRemove: (values: { names: string | number }) => string;
       readonly bulkCheckingNeeds: string;
+      readonly fromFriend: (values: { nick: string | number }) => string;
+      readonly heldTip: string;
+    };
+    readonly ownShare: {
+      readonly button: string;
+      readonly titleMod: string;
+      readonly titleResourcepack: string;
+      readonly titleShader: string;
+      readonly kindMod: string;
+      readonly kindResourcepack: string;
+      readonly kindShader: string;
+      readonly reading: string;
+      readonly fenek: string;
+      readonly edit: string;
+      readonly undo: string;
+      readonly nameLabel: string;
+      readonly summaryLabel: string;
+      readonly picture: string;
+      readonly pictureTip: string;
+      readonly pictureFound: string;
+      readonly pictureFoundPhone: string;
+      readonly pictureOwn: string;
+      readonly pictureDrop: string;
+      readonly pictureRemove: string;
+      readonly pictureBad: string;
+      readonly who: string;
+      readonly friends: string;
+      readonly friendsTip: string;
+      readonly link: string;
+      readonly linkTip: string;
+      readonly all: string;
+      readonly allTip: string;
+      readonly share: string;
+      readonly sharing: string;
+      readonly cancel: string;
+      readonly doneMod: string;
+      readonly doneOther: string;
+      readonly checking: string;
+      readonly checkingTip: string;
+      readonly inviteTitle: string;
+      readonly inviteLead: string;
+      readonly inviteNoFriends: string;
+      readonly inviteNoLauncherHint: string;
+      readonly sameTitle: string;
+      readonly same: (values: { title: string | number }) => string;
+      readonly openCatalog: string;
+      readonly sayAi: string;
+      readonly copy: string;
+      readonly copied: string;
+      readonly gotIt: string;
+      readonly templateId: (values: { id: string | number }) => string;
+      readonly takenId: (values: { id: string | number; slug: string | number }) => string;
+      readonly renamePrompt: (values: {
+        id: string | number;
+        suggested: string | number;
+        game: string | number;
+        loader: string | number;
+      }) => string;
+      readonly wrongLoader: (values: { loader: string | number }) => string;
+      readonly wrongLoaderPrompt: (values: {
+        game: string | number;
+        loader: string | number;
+      }) => string;
+      readonly notAMod: string;
+      readonly notAModPrompt: (values: {
+        game: string | number;
+        loader: string | number;
+      }) => string;
+      readonly notAPack: string;
+      readonly notAPackPrompt: string;
+      readonly notAllowed: (values: { paths: string | number }) => string;
+      readonly notAllowedPrompt: (values: { paths: string | number }) => string;
+      readonly dangerous: string;
+      readonly dangerousPrompt: string;
+      readonly tooBig: string;
+      readonly words: string;
     };
     readonly catalog: {
       readonly requestsGroup: string;
@@ -5503,11 +5760,13 @@ export type Messages = {
         readonly 'popular-week': string;
         readonly new: string;
         readonly 'players-packs': string;
+        readonly 'by-players': string;
       };
       readonly presetNotes: {
         readonly 'popular-week': string;
         readonly new: (values: { days: number }) => string;
         readonly 'players-packs': string;
+        readonly 'by-players': string;
       };
       readonly add: string;
       readonly open: string;
@@ -5630,7 +5889,6 @@ export type Messages = {
       readonly copyLink: string;
       readonly copied: string;
       readonly copyFailed: string;
-      readonly close: string;
       readonly openTitle: string;
       readonly openHint: string;
       readonly label: string;
@@ -5664,6 +5922,11 @@ export type Messages = {
       readonly inviteLead: string;
       readonly inviteNoFriends: string;
       readonly inviteNoLauncherHint: string;
+      readonly fileInto: string;
+      readonly fileNoFit: (values: { loader: string | number }) => string;
+      readonly fileNoInstallations: string;
+      readonly fileWalled: string;
+      readonly fileWaits: string;
     };
     readonly changes: {
       readonly game: string;
@@ -5784,7 +6047,6 @@ export type Messages = {
       readonly skipped: (values: { names: string | number }) => string;
       readonly undo: string;
       readonly undone: (values: { count: number }) => string;
-      readonly close: string;
       readonly nothingToInstall: (values: { name: string | number }) => string;
       readonly share: string;
       readonly shareTitle: (values: { name: string | number }) => string;
@@ -6544,7 +6806,6 @@ export type Messages = {
       readonly copy: string;
       readonly copied: string;
       readonly copyHint: string;
-      readonly close: string;
       readonly fra: string;
       readonly ams: string;
       readonly ist: string;
@@ -6594,6 +6855,168 @@ export type Messages = {
     };
     readonly restartingNow: string;
   };
+  readonly achievements: {
+    readonly title: string;
+    readonly count: (values: { done: string | number; total: string | number }) => string;
+    readonly newCount: (values: { count: string | number }) => string;
+    readonly stripMore: (values: { game: string | number; mods: string | number }) => string;
+    readonly stripGame: (values: { game: string | number }) => string;
+    readonly open: string;
+    readonly fresh: string;
+    readonly tabs: string;
+    readonly tabLauncher: string;
+    readonly tabGame: string;
+    readonly tabMods: string;
+    readonly bar: string;
+    readonly show: string;
+    readonly showAll: string;
+    readonly showDone: string;
+    readonly showLeft: string;
+    readonly almost: string;
+    readonly more: (values: { count: string | number }) => string;
+    readonly noneGame: string;
+    readonly noneMods: string;
+    readonly noneHere: string;
+    readonly failed: string;
+    readonly earned: string;
+    readonly place: (values: {
+      world: string | number;
+      instance: string | number;
+      date: string | number;
+    }) => string;
+    readonly toastNew: string;
+    readonly toastAll: string;
+    readonly close: string;
+    readonly byNick: string;
+    readonly byNickHint: string;
+    readonly byNickFull: string;
+    readonly byNickFailed: string;
+    readonly byNickEmail: string;
+    readonly badgesLabel: (values: { names: string | number }) => string;
+    readonly rewards: {
+      readonly title: string;
+      readonly count: (values: { open: string | number; all: string | number }) => string;
+      readonly unlocked: string;
+      readonly reward: string;
+      readonly tryOn: string;
+      readonly opensLater: string;
+      readonly wear: string;
+      readonly worn: string;
+      readonly wearAll: string;
+      readonly wearInstead: string;
+      readonly later: string;
+      readonly newOne: string;
+      readonly newMany: (values: { count: number }) => string;
+      readonly newAchievements: (values: { count: number }) => string;
+      readonly moreRewards: (values: { count: number }) => string;
+      readonly moreAchievements: (values: { count: number }) => string;
+      readonly alsoEarned: (values: { names: string | number }) => string;
+      readonly choose: string;
+      readonly signIn: string;
+      readonly wearFailed: string;
+      readonly trophy: string;
+      readonly trophiesGot: (values: { count: number }) => string;
+      readonly wholeTab: string;
+    };
+    readonly groups: {
+      readonly start: string;
+      readonly play: string;
+      readonly friends: string;
+      readonly mods: string;
+      readonly helping: string;
+      readonly special: string;
+    };
+    readonly items: {
+      readonly first_game: {
+        readonly name: string;
+        readonly how: string;
+      };
+      readonly account: {
+        readonly name: string;
+        readonly how: string;
+      };
+      readonly first_mod: {
+        readonly name: string;
+        readonly how: string;
+      };
+      readonly hours_10: {
+        readonly name: string;
+        readonly how: (values: { count: number }) => string;
+      };
+      readonly hours_100: {
+        readonly name: string;
+        readonly how: (values: { count: number }) => string;
+      };
+      readonly streak_7: {
+        readonly name: string;
+        readonly how: (values: { count: number }) => string;
+      };
+      readonly snapshot: {
+        readonly name: string;
+        readonly how: string;
+      };
+      readonly old_version: {
+        readonly name: string;
+        readonly how: string;
+      };
+      readonly versions_5: {
+        readonly name: string;
+        readonly how: (values: { count: number }) => string;
+      };
+      readonly friend: {
+        readonly name: string;
+        readonly how: string;
+      };
+      readonly open_world: {
+        readonly name: string;
+        readonly how: string;
+      };
+      readonly joined_world: {
+        readonly name: string;
+        readonly how: string;
+      };
+      readonly screenshot: {
+        readonly name: string;
+        readonly how: string;
+      };
+      readonly create: {
+        readonly name: string;
+        readonly how: (values: { count: number }) => string;
+      };
+      readonly farmers_delight: {
+        readonly name: string;
+        readonly how: (values: { count: number }) => string;
+      };
+      readonly mods_50: {
+        readonly name: string;
+        readonly how: (values: { count: number }) => string;
+      };
+      readonly loaders: {
+        readonly name: string;
+        readonly how: (values: { count: number }) => string;
+      };
+      readonly report: {
+        readonly name: string;
+        readonly how: string;
+      };
+      readonly beta_tester: {
+        readonly name: string;
+        readonly how: string;
+      };
+      readonly blogger: {
+        readonly name: string;
+        readonly how: string;
+      };
+      readonly community: {
+        readonly name: string;
+        readonly how: string;
+      };
+      readonly artist: {
+        readonly name: string;
+        readonly how: string;
+      };
+    };
+  };
   readonly advancements: {
     readonly title: string;
     readonly count: (values: { done: string | number; total: string | number }) => string;
@@ -6617,7 +7040,6 @@ export type Messages = {
     readonly noneTaken: string;
     readonly notPlayed: string;
     readonly failed: string;
-    readonly close: string;
     readonly otherNick: (values: { nick: string | number }) => string;
     readonly moveTo: (values: { nick: string | number }) => string;
     readonly moveHere: string;
@@ -6651,7 +7073,6 @@ export type Messages = {
     readonly noneLeft: string;
     readonly noneDone: string;
     readonly notPlayed: string;
-    readonly close: string;
     readonly view: string;
     readonly viewList: string;
     readonly viewMap: string;
@@ -6858,7 +7279,7 @@ export type Messages = {
       readonly not_found: string;
       readonly yours: string;
       readonly voted: string;
-      readonly email: string;
+      readonly email_not_confirmed: string;
       readonly too_many: string;
       readonly not_verified: string;
       readonly not_there: string;
@@ -7397,7 +7818,6 @@ export type Messages = {
     readonly downloadManually: string;
     readonly openDownload: string;
     readonly tryAgain: string;
-    readonly close: string;
     readonly whatsNew: (values: { version: string | number }) => string;
     readonly gotIt: string;
     readonly manager: (values: { version: string | number }) => string;
@@ -7528,7 +7948,6 @@ export type Messages = {
       readonly minecraft: string;
     };
     readonly signedOut: string;
-    readonly goToAccounts: string;
     readonly offline: string;
     readonly noFriends: string;
     readonly noRequests: string;
@@ -7611,7 +8030,6 @@ export type Messages = {
     readonly spam: string;
     readonly declineAll: string;
     readonly emailNeeded: string;
-    readonly emailResent: string;
     readonly checking: string;
     readonly loadingMessages: string;
     readonly connecting: string;
@@ -7748,7 +8166,6 @@ export type Messages = {
       readonly saveTitle: string;
       readonly copy: string;
       readonly copied: string;
-      readonly close: string;
       readonly attach: string;
       readonly recent: string;
       readonly noShots: string;
@@ -7758,6 +8175,7 @@ export type Messages = {
       readonly preview: string;
       readonly problems: {
         readonly signedOut: string;
+        readonly emailNotConfirmed: string;
         readonly network: string;
         readonly notFriends: string;
         readonly muted: string;
@@ -7788,6 +8206,14 @@ export type Messages = {
       readonly mods: (values: { count: number }) => string;
       readonly preview: string;
       readonly invalid: string;
+      readonly sharedMod: (values: { nick: string | number }) => string;
+      readonly sharedResourcepack: (values: { nick: string | number }) => string;
+      readonly sharedShader: (values: { nick: string | number }) => string;
+      readonly youSharedFile: string;
+      readonly madeByPlayer: string;
+      readonly madeByPlayerTip: string;
+      readonly checking: string;
+      readonly checkingTip: string;
     };
     readonly deviceCodeWarning: string;
     readonly deviceCodeOwnWarning: string;
@@ -7917,6 +8343,8 @@ export type Messages = {
       readonly you: (values: { time: string | number }) => string;
       readonly fenekAt: (values: { time: string | number }) => string;
       readonly help: (values: { title: string | number }) => string;
+      readonly show: (values: { place: string | number }) => string;
+      readonly openProject: (values: { title: string | number }) => string;
       readonly actions: {
         readonly open_mods: string;
         readonly open_installations: string;
@@ -7962,6 +8390,146 @@ export type Messages = {
       readonly crashGame: (values: { version: string | number }) => string;
       readonly crashMods: (values: { mods: string | number }) => string;
       readonly crashWhat: string;
+      readonly act: {
+        readonly doIt: string;
+        readonly undo: string;
+        readonly done: string;
+        readonly language: (values: { name: string | number }) => string;
+        readonly languageNow: (values: { name: string | number }) => string;
+        readonly theme: (values: { name: string | number }) => string;
+        readonly themeNow: (values: { name: string | number }) => string;
+        readonly smoothOn: string;
+        readonly smoothOff: string;
+        readonly smoothOnDone: string;
+        readonly smoothOffDone: string;
+        readonly install: (values: { title: string | number }) => string;
+        readonly installDone: (values: { title: string | number }) => string;
+        readonly installNoFit: (values: { title: string | number }) => string;
+        readonly place: (values: { name: string | number; version: string | number }) => string;
+        readonly into: (values: { name: string | number; version: string | number }) => string;
+        readonly openProject: string;
+        readonly already: string;
+        readonly memory: (values: { amount: string | number }) => string;
+        readonly memoryAuto: string;
+        readonly memoryDone: (values: { amount: string | number }) => string;
+        readonly memoryAutoDone: string;
+        readonly gamepadOn: string;
+        readonly gamepadOff: string;
+        readonly gamepadOnDone: string;
+        readonly gamepadOffDone: string;
+        readonly compatOn: string;
+        readonly compatOff: string;
+        readonly compatOnDone: string;
+        readonly compatOffDone: string;
+        readonly java: (values: { major: string | number }) => string;
+        readonly javaDone: (values: { major: string | number }) => string;
+        readonly disableMod: (values: { name: string | number }) => string;
+        readonly enableMod: (values: { name: string | number }) => string;
+        readonly disableModDone: (values: { name: string | number }) => string;
+        readonly enableModDone: (values: { name: string | number }) => string;
+        readonly modMissing: (values: { name: string | number }) => string;
+        readonly repair: string;
+        readonly repairDone: string;
+        readonly gameFolder: string;
+        readonly folder: (values: { folder: string | number }) => string;
+        readonly opened: string;
+        readonly newInstallation: string;
+        readonly newInstallationDone: string;
+        readonly installFailed: (values: { title: string | number }) => string;
+        readonly chooseInstallation: string;
+        readonly installNoneFits: (values: { title: string | number }) => string;
+        readonly noInstallations: string;
+        readonly packWhere: string;
+        readonly pageOpened: string;
+        readonly graphicsOpengl: string;
+        readonly graphicsVulkan: string;
+        readonly graphicsGame: string;
+        readonly graphicsDone: (values: { name: string | number }) => string;
+        readonly graphicsGameDone: string;
+        readonly graphicsNotOffered: string;
+        readonly updateMods: string;
+        readonly updateModsDone: (values: { count: string | number }) => string;
+        readonly updateModsSome: (values: {
+          count: string | number;
+          failed: string | number;
+        }) => string;
+        readonly updateModsNone: string;
+        readonly copy: string;
+        readonly copyDone: (values: { name: string | number }) => string;
+        readonly chatSoundOn: string;
+        readonly chatSoundOff: string;
+        readonly chatSoundOnDone: string;
+        readonly chatSoundOffDone: string;
+        readonly notificationsOn: string;
+        readonly notificationsOff: string;
+        readonly notificationsOnDone: string;
+        readonly notificationsOffDone: string;
+        readonly padOn: string;
+        readonly padOff: string;
+        readonly padOnDone: string;
+        readonly padOffDone: string;
+        readonly crash: string;
+        readonly noCrash: string;
+        readonly memoryTooMuch: (values: { amount: string | number }) => string;
+        readonly newGame: (values: { version: string | number }) => string;
+        readonly newGameWith: (values: {
+          version: string | number;
+          loader: string | number;
+        }) => string;
+        readonly fullscreenOn: string;
+        readonly fullscreenOff: string;
+        readonly fullscreenOnDone: string;
+        readonly fullscreenOffDone: string;
+        readonly consoleOn: string;
+        readonly consoleOff: string;
+        readonly consoleOnDone: string;
+        readonly consoleOffDone: string;
+        readonly ownOn: string;
+        readonly ownOff: string;
+        readonly ownOnDone: string;
+        readonly ownOffDone: string;
+        readonly windowSize: (values: { size: string | number }) => string;
+        readonly windowSizeDone: (values: { size: string | number }) => string;
+        readonly rename: (values: { name: string | number }) => string;
+        readonly renameDone: (values: { name: string | number }) => string;
+        readonly duringGame: (values: { how: string | number }) => string;
+        readonly during: {
+          readonly keep_open: string;
+          readonly unload_and_return: string;
+          readonly close_launcher: string;
+        };
+        readonly startOn: string;
+        readonly startOff: string;
+        readonly startOnDone: string;
+        readonly startOffDone: string;
+        readonly discordOn: string;
+        readonly discordOff: string;
+        readonly discordOnDone: string;
+        readonly discordOffDone: string;
+        readonly meteredOn: string;
+        readonly meteredOff: string;
+        readonly meteredOnDone: string;
+        readonly meteredOffDone: string;
+        readonly launcherUpdate: string;
+        readonly launcherUpdateFound: (values: { version: string | number }) => string;
+        readonly launcherUpdateNone: string;
+        readonly backup: string;
+        readonly backupDone: string;
+        readonly inviteFriends: string;
+        readonly packCode: string;
+        readonly packCodeDone: (values: { code: string | number }) => string;
+        readonly bringIn: string;
+        readonly diagnostics: string;
+        readonly diagnosticsDone: string;
+        readonly wear: (values: { name: string | number }) => string;
+        readonly wearDone: (values: { name: string | number }) => string;
+        readonly cosmeticMissing: (values: { name: string | number }) => string;
+        readonly cosmeticLocked: (values: { name: string | number }) => string;
+        readonly capeMissing: (values: { name: string | number }) => string;
+        readonly backupWorld: (values: { name: string | number }) => string;
+        readonly backupWorldDone: (values: { name: string | number }) => string;
+        readonly worldMissing: (values: { name: string | number }) => string;
+      };
     };
   };
   readonly voice: {
@@ -7997,6 +8565,7 @@ export type Messages = {
     readonly hours: (values: { hours: string | number; minutes: string | number }) => string;
     readonly problems: {
       readonly signed_out: string;
+      readonly email_not_confirmed: string;
       readonly network: string;
       readonly not_friends: string;
       readonly muted: string;
@@ -8529,7 +9098,6 @@ export type Messages = {
     readonly similarHint: string;
     readonly deleteHint: string;
     readonly ownPicture: string;
-    readonly close: string;
     readonly memoryAuto: string;
     readonly memoryAutoHint: string;
     readonly phoneResolution: string;
@@ -8741,7 +9309,6 @@ export type Messages = {
     readonly noLoader: string;
     readonly offline: string;
     readonly noCopy: string;
-    readonly ownGc: string;
     readonly there: (values: { list: string | number }) => string;
     readonly noVersion: (values: { list: string | number }) => string;
     readonly notOnPhone: (values: { list: string | number }) => string;
@@ -8791,7 +9358,6 @@ export type Messages = {
       readonly lithium: string;
       readonly ferritecore: string;
       readonly c2me: string;
-      readonly gc: string;
       readonly video: string;
       readonly near: string;
       readonly distance: string;
@@ -8799,7 +9365,6 @@ export type Messages = {
       readonly other: (values: { name: string | number }) => string;
     };
     readonly modTech: (values: { count: number; list: string | number }) => string;
-    readonly gcTech: string;
     readonly videoTech: string;
     readonly retinaTech: (values: { size: string | number; retina: string | number }) => string;
     readonly retinaTechWindows: (values: {
@@ -8808,8 +9373,6 @@ export type Messages = {
     }) => string;
     readonly quiet: string;
     readonly quietTech: string;
-    readonly gpu: string;
-    readonly gpuTech: string;
     readonly removed: (values: { name: string | number }) => string;
     readonly removedTech: (values: { percent: string | number }) => string;
     readonly removedCrash: string;
@@ -8842,6 +9405,15 @@ export type Messages = {
       readonly openMaker: (values: { maker: string | number }) => string;
       readonly openWindows: string;
       readonly notNow: string;
+    };
+    readonly auto: {
+      readonly title: string;
+      readonly lead: (values: { fps: number; name: string | number }) => string;
+      readonly leadLow: (values: { fps: number; name: string | number }) => string;
+      readonly check: (values: { minutes: number }) => string;
+      readonly help: string;
+      readonly ok: string;
+      readonly back: string;
     };
   };
   readonly gamepad: {
@@ -9109,7 +9681,6 @@ export type Messages = {
       readonly noInstallations: string;
       readonly added: (values: { name: string | number }) => string;
       readonly cancel: string;
-      readonly close: string;
       readonly notOpened: string;
       readonly noSpace: string;
       readonly tooLarge: string;
@@ -9144,7 +9715,6 @@ export type Messages = {
       readonly retrying: string;
       readonly copyPath: string;
       readonly copied: string;
-      readonly close: string;
     };
   };
   readonly parental: {
@@ -9169,6 +9739,12 @@ export type Messages = {
     readonly to: string;
     readonly chatTitle: string;
     readonly chatSwitch: string;
+    readonly playersTitle: string;
+    readonly playersLabel: string;
+    readonly playersAll: string;
+    readonly playersFriends: string;
+    readonly playersPin: string;
+    readonly playersHelp: string;
     readonly pinTitle: string;
     readonly changePin: string;
     readonly turnOff: string;
@@ -9621,6 +10197,19 @@ export type Messages = {
         redacted: string | number;
       }) => string;
     };
+    readonly oldWebView: {
+      readonly title: string;
+      readonly body: string;
+      readonly facts: (values: {
+        name: string | number;
+        version: string | number;
+        min: string | number;
+      }) => string;
+      readonly store: string;
+      readonly settings: string;
+      readonly close: string;
+      readonly tip: string;
+    };
   };
   readonly accountSafety: {
     readonly password: string;
@@ -9659,7 +10248,6 @@ export type Messages = {
     readonly askMine: string;
     readonly askStopped: string;
     readonly more: (values: { name: string | number }) => string;
-    readonly close: string;
     readonly codeTitle: string;
     readonly codeLead: string;
     readonly codeWarning: string;

@@ -85,8 +85,47 @@ describe('PackShareCard', () => {
     expect(screen.getByText('Kira_Mine invites you to a modpack')).toBeVisible();
     expect(screen.getByText('Minecraft 1.21.1 · Fabric · 42 mods')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Install' }));
-    expect(open).toHaveBeenCalledWith('K7QM-3XRP');
+    expect(open).toHaveBeenCalledWith('K7QM-3XRP', 'Kira_Mine');
     expect(asked).toEqual(['K7QM3XRP']);
+  });
+
+  it('shows a mod a friend made, and installs it walled off while the catalog checks it', async () => {
+    const file = {
+      kind: 'mod' as const,
+      summary: 'Swords that set mobs on fire.',
+      icon: null,
+      checking: false,
+      name: 'fire.jar',
+      size: 48_000,
+    };
+    backend({ share: { ...SHARE, title: 'Fire Swords', mods: null, file } });
+    const open = vi.fn();
+    const { unmount } = render(
+      <PackShareCard code="K7QM3XRP" from="Kira_Mine" mine={false} onOpen={open} />,
+    );
+    expect(await screen.findByText('Fire Swords')).toBeVisible();
+    expect(screen.getByText('Kira_Mine shared a mod they made')).toBeVisible();
+    expect(screen.getByText('Mod · Minecraft 1.21.1 · Fabric')).toBeVisible();
+    expect(screen.getByText('Swords that set mobs on fire.')).toBeVisible();
+    expect(screen.getByText('Made by a player')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Install' }));
+    expect(open).toHaveBeenCalledWith('K7QM-3XRP', 'Kira_Mine');
+    unmount();
+    forgetSharedPacks();
+
+    // Still being checked: a computer installs it walled off, a phone waits.
+    backend({ share: { ...SHARE, title: 'Fire Swords', file: { ...file, checking: true } } });
+    const checked = render(
+      <PackShareCard code="K7QM3XRP" from="Kira_Mine" mine={false} onOpen={open} />,
+    );
+    expect(await screen.findByText('Being checked')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Install' })).toBeVisible();
+    checked.unmount();
+    const agent = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Android');
+    render(<PackShareCard code="K7QM3XRP" from="Kira_Mine" mine={false} onOpen={open} />);
+    expect(await screen.findByText('Being checked')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Install' })).toBeNull();
+    agent.mockRestore();
   });
 
   it('shows only what the catalog knows of it', async () => {

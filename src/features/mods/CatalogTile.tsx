@@ -95,11 +95,16 @@ export function CatalogTile({ hit, onAdd, busy = false, onOpen }: TileProps) {
             {hit.status === 'importing' ? (
               <StatusBadge tone="warning" label={t.importing} />
             ) : (
-              loaders.map((name) => (
-                <span key={name} className={styles.loaderChip}>
-                  {name}
-                </span>
-              ))
+              <>
+                {hit.sources.includes('own') && hit.kind !== 'modpack' && (
+                  <span className={styles.loaderChip}>{t.project.madeByPlayer}</span>
+                )}
+                {loaders.map((name) => (
+                  <span key={name} className={styles.loaderChip}>
+                    {name}
+                  </span>
+                ))}
+              </>
             )}
           </span>
           <span className={styles.downloads}>

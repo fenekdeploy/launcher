@@ -1,6 +1,8 @@
 package to.fenek.skins.game;
 
 import to.fenek.skins.core.Api;
+import to.fenek.skins.core.Decor;
+import to.fenek.skins.core.DecorModel;
 import to.fenek.skins.core.DiskCache;
 import to.fenek.skins.core.Glow;
 import to.fenek.skins.core.Nicks;
@@ -17,7 +19,9 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -56,6 +60,8 @@ public final class FenekSkins implements Skins.Sink {
     private final Skins skins;
     /** Nick key → what that player wears, ready to draw. Written on the render thread. */
     private final Map<String, Worn> worn = new ConcurrentHashMap<>();
+    /** Nick key → that player's cosmetics, ready to draw. Written on the render thread. */
+    private final Map<String, List<WornDecor>> decor = new ConcurrentHashMap<>();
     /** Texture hash → its frames and how many players wear it. Render thread only. */
     private final Map<String, Registered> registered = new HashMap<>();
     /**
@@ -250,7 +256,47 @@ public final class FenekSkins implements Skins.Sink {
 
     @Override
     public void gone(String key) {
-        Minecraft.getInstance().execute(() -> drop(worn.remove(key)));
+        Minecraft.getInstance().execute(() -> {
+            drop(worn.remove(key));
+            dropDecor(decor.remove(key));
+        });
+    }
+
+    @Override
+    public void decor(String key, Profile profile, List<DecorModel> models, List<byte[]> textures) {
+        Minecraft.getInstance().execute(() -> {
+            List<WornDecor> made = new ArrayList<>();
+            for (int i = 0; i < profile.decor.size(); i++) {
+                Decor one = profile.decor.get(i);
+                ResourceLocation[] frames = take(one.texture, textures.get(i));
+                if (frames != null) {
+                    made.add(new WornDecor(one, models.get(i), frames));
+                }
+            }
+            List<WornDecor> before = made.isEmpty() ? decor.remove(key) : decor.put(key, made);
+            dropDecor(before);
+        });
+    }
+
+    private void dropDecor(List<WornDecor> list) {
+        if (list != null) {
+            for (WornDecor one : list) {
+                release(one.decor.texture);
+            }
+        }
+    }
+
+    /**
+     * The cosmetics of the player with this nick, or an empty list. Called by the render
+     * layer on the render thread.
+     */
+    public static List<WornDecor> decorOf(String nick) {
+        FenekSkins self = instance;
+        if (self == null || nick == null || self.decor.isEmpty() || !Nicks.valid(nick)) {
+            return Collections.emptyList();
+        }
+        List<WornDecor> list = self.decor.get(Nicks.key(nick));
+        return list == null ? Collections.<WornDecor>emptyList() : list;
     }
 
     /** The frames of a texture, registered once however many players wear it. */

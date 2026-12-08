@@ -220,7 +220,6 @@ function ShotViewer({
   returnFocus: React.RefObject<HTMLButtonElement | null>;
   onClose: () => void;
 }) {
-  const close = useRef<HTMLButtonElement>(null);
   const [saving, setSaving] = useState(false);
   const [copying, setCopying] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -271,7 +270,7 @@ function ShotViewer({
       });
   };
   return (
-    <Dialog title={title} onClose={onClose} full initialFocus={close} returnFocus={returnFocus}>
+    <Dialog title={title} onClose={onClose} full returnFocus={returnFocus}>
       <figure className={styles.shotFigure}>
         <img className={styles.shotFull} src={picture} alt={title} />
       </figure>
@@ -321,9 +320,6 @@ function ShotViewer({
             {note?.text}
           </span>
         </div>
-        <Button ref={close} size="small" onClick={onClose}>
-          {t.close}
-        </Button>
       </footer>
     </Dialog>
   );

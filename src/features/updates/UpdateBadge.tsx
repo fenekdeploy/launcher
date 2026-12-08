@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import type { UpdateView } from '../../lib/contracts';
-import { onOpenUpdate } from '../../lib/ipc';
+import { ipc, onOpenUpdate } from '../../lib/ipc';
 import { onPhone } from '../../lib/phone';
 import { strings } from '../../lib/strings';
+import { useCommand } from '../../lib/useCommand';
 import { inSheet } from './phase';
 import { PhoneUpdate } from './PhoneUpdate';
 import { UpdateDialog } from './UpdateDialog';
@@ -23,6 +25,8 @@ const OFFER_SETTLES_MS = 3000;
  * running. */
 export function UpdateBadge({ update, inGame = false }: { update: UpdateView; inGame?: boolean }) {
   const [open, setOpen] = useState(false);
+  const download = useCommand(() => ipc.downloadUpdate());
+  const install = useCommand(() => ipc.restartToUpdate());
   const shown = useRef(new Set<string>());
   const wasInGame = useRef(inGame);
   const { mandatory, phase, version } = update;
@@ -75,20 +79,45 @@ export function UpdateBadge({ update, inGame = false }: { update: UpdateView; in
   const close = () => {
     setOpen(false);
   };
+  const badge = (
+    <button
+      type="button"
+      className={styles.badge}
+      title={label}
+      onClick={() => {
+        setOpen(true);
+      }}
+    >
+      <Icon name="update" size={18} className={styles.badgeIcon} />
+      <span className={styles.badgeLabel}>{label}</span>
+    </button>
+  );
+  // A phone's menu leads with the update and its one step (the Menu tab says Update).
+  const step =
+    !onPhone() || inGame
+      ? null
+      : phase === 'ready'
+        ? { label: t.install, command: install }
+        : phase === 'available'
+          ? { label: t.sheet.update, command: download }
+          : null;
   return (
     <>
-      <button
-        type="button"
-        className={styles.badge}
-        title={label}
-        onClick={() => {
-          setOpen(true);
-        }}
-      >
-        <Icon name="update" size={18} className={styles.badgeIcon} />
-        <span className={styles.badgeLabel}>{label}</span>
-        <span className={styles.badgeDot} aria-hidden="true" />
-      </button>
+      {step === null ? (
+        badge
+      ) : (
+        <div className={styles.badgeRow}>
+          {badge}
+          <Button
+            variant="primary"
+            size="small"
+            disabled={step.command.pending}
+            onClick={() => void step.command.run()}
+          >
+            {step.label}
+          </Button>
+        </div>
+      )}
       {open &&
         (inSheet(update) ? (
           <PhoneUpdate update={update} onClose={close} />

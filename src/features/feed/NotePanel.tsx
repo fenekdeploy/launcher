@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '../../components/Button';
+import { Icon } from '../../components/Icon';
 import { coveredByDialog } from '../../components/dialogStack';
 import { Notice } from '../../components/Notice';
 import { StatusBadge } from '../../components/StatusBadge';
@@ -185,8 +186,15 @@ export function NotePanel({
               )}
             </div>
           </div>
-          <Button ref={closeRef} onClick={onClose}>
-            {t.close}
+          <Button
+            ref={closeRef}
+            variant="ghost"
+            size="small"
+            aria-label={strings.dialogClose}
+            title={strings.dialogClose}
+            onClick={onClose}
+          >
+            <Icon name="x" size={18} />
           </Button>
         </header>
         {translatable && (

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-smooth-told"
+description = "Enables the smooth_told command without any pre-configured scope."
+commands.allow = ["smooth_told"]
+
+[[permission]]
+identifier = "deny-smooth-told"
+description = "Denies the smooth_told command without any pre-configured scope."
+commands.deny = ["smooth_told"]

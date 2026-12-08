@@ -676,6 +676,8 @@ mod tests {
             requires: None,
             installed_at: at,
             source: None,
+            from: None,
+            held_code: None,
         }
     }
 

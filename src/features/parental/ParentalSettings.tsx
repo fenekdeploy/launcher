@@ -6,9 +6,10 @@ import forms from '../../components/forms.module.css';
 import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
 import { Panel } from '../../components/Panel';
+import { Segmented } from '../../components/Segmented';
 import { Switch } from '../../components/Switch';
 import { Tag } from '../../components/Tag';
-import type { ParentalRules, ParentalView } from '../../lib/contracts';
+import type { ParentalRules, ParentalView, PlayersMods } from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { useCommand } from '../../lib/useCommand';
@@ -19,6 +20,15 @@ import { DAY_STEPS, LIMIT_STEPS, dayMinuteText, minutesText, useNow } from './ti
 import styles from './Parental.module.css';
 
 const t = strings.parental;
+
+const PLAYERS_MODS: readonly PlayersMods[] = ['all', 'friends', 'pin'];
+
+/** The parent's choice about other players' files, in words. */
+function playersWord(value: PlayersMods): string {
+  if (value === 'friends') return t.playersFriends;
+  if (value === 'pin') return t.playersPin;
+  return t.playersAll;
+}
 /** Two hours a day, what a new limit starts from. */
 const FIRST_LIMIT = 120;
 const FIRST_BEDTIME = { from: 21 * 60 + 30, to: 7 * 60 };
@@ -257,6 +267,9 @@ export function ParentalSettings({
             </Fact>
           )}
           <Fact term={t.chatTitle}>{rules.safeChat ? t.on : '—'}</Fact>
+          {rules.playersMods !== 'all' && (
+            <Fact term={t.playersTitle}>{playersWord(rules.playersMods)}</Fact>
+          )}
         </Facts>
         {dialogs}
       </Panel>
@@ -336,6 +349,17 @@ export function ParentalSettings({
           pending={busy}
           onChange={(on) => {
             change({ safeChat: on });
+          }}
+        />
+      </Panel>
+      <Panel title={t.playersTitle} level={3} help={t.playersHelp}>
+        <Segmented<PlayersMods>
+          label={t.playersLabel}
+          options={PLAYERS_MODS.map((value) => ({ value, label: playersWord(value) }))}
+          value={rules.playersMods}
+          pending={busy}
+          onChange={(playersMods) => {
+            change({ playersMods });
           }}
         />
       </Panel>

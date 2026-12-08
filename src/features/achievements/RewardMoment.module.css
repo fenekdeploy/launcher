@@ -1,0 +1,453 @@
+/* Achievements that bring cosmetics: the window, its stage, badges and reward rows. */
+.scrim {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--color-scrim);
+  animation: fade 180ms ease-out both;
+}
+
+.moment {
+  position: relative;
+  display: grid;
+  inline-size: min(30rem, calc(100vw - 2rem));
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-solid);
+  box-shadow: var(--shadow-float);
+  animation: rise 320ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  block-size: 300px;
+  overflow: hidden;
+  border-block-end: 1px solid var(--color-border-soft);
+  background-color: var(--color-surface-sunken);
+}
+
+.canvas {
+  position: relative;
+  z-index: 1;
+  animation: lift 520ms 120ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+.gotTag {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: var(--space-3);
+  inset-inline-start: var(--space-3);
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.momentHead {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+  padding-inline: var(--space-6);
+}
+
+.momentHeadText {
+  display: grid;
+  gap: 0.25rem;
+  padding-block-start: var(--space-3);
+  min-inline-size: 0;
+}
+
+.badgeHolder {
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-block-start: -52px;
+  position: relative;
+  z-index: 3;
+}
+
+.badgeHolder > span {
+  border: 4px solid var(--color-surface-solid);
+  border-radius: 50%;
+  background: var(--color-surface-solid);
+  box-shadow: var(--shadow-raised);
+  animation: pop 560ms 260ms cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+
+.momentBody {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-6) var(--space-6);
+}
+
+.momentTitle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-xl);
+}
+
+.momentHow {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.rewardThumb {
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.rewardText {
+  display: grid;
+  flex: 1;
+}
+
+.rewardLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.momentActions {
+  display: flex;
+  justify-self: stretch;
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+}
+
+.momentActions > button {
+  flex: 1;
+}
+
+.allLink {
+  justify-self: center;
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.close {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+/* The cubes. */
+.burst {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 45%;
+  inset-inline-start: 50%;
+  pointer-events: none;
+}
+
+.cube {
+  position: absolute;
+  border-radius: 2px;
+  animation: throw 1100ms cubic-bezier(0.15, 0.7, 0.4, 1) both;
+}
+
+.tone0 {
+  background: var(--color-mint);
+}
+.tone1 {
+  background: var(--color-drive-yellow);
+}
+.tone2 {
+  background: var(--color-accent);
+}
+.tone3 {
+  background: var(--art-sky);
+}
+
+:root[data-android] .scrim {
+  place-items: end stretch;
+}
+
+:root[data-android] .moment {
+  inline-size: 100%;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  animation-name: sheet;
+}
+
+:root[data-android] .stage {
+  block-size: 280px;
+}
+
+:root[data-android] .momentHead {
+  padding-inline: var(--space-4);
+}
+
+:root[data-android] .momentBody {
+  padding: var(--space-3) var(--space-4) var(--space-6);
+}
+
+:root[data-android] .momentActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  inline-size: 100%;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+}
+
+@keyframes sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes lift {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-12deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.12) rotate(4deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes throw {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0);
+  }
+  10% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), calc(var(--dy) + 60px)) rotate(var(--turn));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrim,
+  .moment,
+  .canvas,
+  .badgeHolder > span {
+    animation: none;
+  }
+  .burst {
+    display: none;
+  }
+}
+
+.badgeRow {
+  display: flex;
+  flex: none;
+}
+.badgeRow > .badgeHolder + .badgeHolder {
+  margin-inline-start: -18px;
+}
+.badgeRow > .badgeHolder:nth-child(2) > span {
+  transform: rotate(4deg);
+}
+.momentHead:has(.badgeRow) .momentHeadText {
+  align-self: center;
+  padding-block-start: var(--space-4);
+}
+.rewardList {
+  display: grid;
+  gap: var(--space-2);
+  inline-size: 100%;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  animation: lift 420ms 520ms ease-out both;
+}
+.rewardItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+}
+.rewardItem .rewardThumb {
+  inline-size: 44px;
+  block-size: 44px;
+}
+.alsoLine {
+  justify-self: start;
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+:root[data-android] .badgeRow > .badgeHolder + .badgeHolder {
+  margin-inline-start: -22px;
+}
+
+.rewardShown {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+  background: var(--color-surface);
+}
+.rewardItem {
+  cursor: pointer;
+}
+
+.tallMoment .stage {
+  block-size: 340px;
+}
+:root[data-android] .tallMoment .stage {
+  block-size: 300px;
+}
+.momentFoot {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0 var(--space-6) var(--space-6);
+}
+.momentBody:has(+ .momentFoot) {
+  padding-block-end: var(--space-2);
+}
+:root[data-android] .momentFoot {
+  padding: 0 var(--space-4) var(--space-6);
+}
+.tallMoment {
+  max-block-size: calc(100vh - 2rem);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+:root[data-android] .tallMoment {
+  max-block-size: calc(100vh - 1rem);
+}
+.stage.manyStage {
+  block-size: 280px;
+}
+:root[data-android] .stage.manyStage {
+  block-size: 240px;
+}
+.scrollBody {
+  overflow-y: auto;
+  min-block-size: 0;
+}
+.tallMoment .momentFoot {
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border-soft);
+}
+.plus {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+.moreRewards,
+.alsoLink {
+  justify-self: start;
+  border: 0;
+  padding: var(--space-1) 0;
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.alsoLink {
+  font-weight: 400;
+  color: var(--color-text-muted);
+  text-decoration: underline;
+}
+
+.momentBody > *,
+.rewardText {
+  min-inline-size: 0;
+}
+.rewardItem {
+  min-inline-size: 0;
+}
+.rewardShown {
+  outline-offset: -2px;
+}
+:root[data-android] .momentHead:has(.badgeRow) {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+:root[data-android] .momentHead:has(.badgeRow) .momentHeadText {
+  padding-block-start: 0;
+}
+:root[data-android] .tallMoment .momentActions {
+  grid-template-columns: 1fr;
+}
+.tallMoment .momentHead {
+  padding-block-end: var(--space-3);
+  border-block-end: 1px solid var(--color-border-soft);
+}
+.tallMoment .scrollBody {
+  padding-block-start: var(--space-1);
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.trophiesRow {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  cursor: default;
+}
+.trophyThumbs {
+  grid-template-columns: repeat(2, 20px);
+  gap: 2px;
+  align-content: center;
+  justify-content: center;
+}
+.trophyIcon {
+  image-rendering: pixelated;
+}

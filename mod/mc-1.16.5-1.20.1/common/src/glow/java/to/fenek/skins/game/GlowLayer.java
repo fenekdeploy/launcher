@@ -27,12 +27,15 @@ public final class GlowLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
     public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player,
             float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw,
             float headPitch) {
-        body(getParentModel(), player, pose, buffers);
+        body(getParentModel(), player, pose, buffers, light);
     }
 
-    /** The player just drawn, again in its skin's glow if it has one. */
+    /**
+     * The player just drawn, again in its skin's glow if it has one, then its cosmetics
+     * in the player's light. The agents of 1.15 to 1.20.6 share one call to it.
+     */
     public static void body(PlayerModel<?> model, AbstractClientPlayer player, PoseStack pose,
-            MultiBufferSource buffers) {
+            MultiBufferSource buffers, int light) {
         if (player.isInvisible()) {
             return;
         }
@@ -40,6 +43,7 @@ public final class GlowLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         if (buffer != null) {
             model.renderToBuffer(pose, buffer, FenekSkins.FULL_LIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
         }
+        DecorLayer.render(model, player, pose, buffers, light);
     }
 
     /** The cape itself, as the game draws it: what the agents' cape hook calls before its glow. */

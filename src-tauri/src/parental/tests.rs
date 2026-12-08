@@ -278,6 +278,29 @@ fn rules_change_only_after_the_pin() {
 }
 
 #[test]
+fn players_files_follow_the_parent_only_while_a_pin_is_set() {
+    let p = control(with(Rules {
+        players_mods: PlayersMods::Pin,
+        ..Rules::default()
+    }));
+    assert_eq!(p.players_mods(), PlayersMods::Pin);
+    assert_eq!(control(Stored::default()).players_mods(), PlayersMods::All);
+    // Rules without the choice read as allowed.
+    let old: Rules = serde_json::from_value(serde_json::json!({
+        "weekdayMinutes": null, "weekendMinutes": null, "bedtime": null, "safeChat": true,
+    }))
+    .unwrap();
+    assert_eq!(old.players_mods, PlayersMods::All);
+    assert!(
+        serde_json::from_value::<Rules>(serde_json::json!({
+            "weekdayMinutes": null, "weekendMinutes": null, "bedtime": null, "safeChat": true,
+            "playersMods": "everyone",
+        }))
+        .is_err()
+    );
+}
+
+#[test]
 fn a_new_pin_needs_the_old_one_or_the_recovery_code() {
     let p = control(Stored::default());
     assert!(
@@ -479,6 +502,7 @@ fn bedtime_pass_crossing_midnight_stays_active_past_00_00() {
                 to: 7 * 60,
             }),
             safe_chat: false,
+            players_mods: PlayersMods::All,
         },
         ..Stored::default()
     };
@@ -569,6 +593,7 @@ fn bedtime_uses_wall_clock_hour_and_minute_on_dst_days() {
                 to: 7 * 60,
             }),
             safe_chat: false,
+            players_mods: PlayersMods::All,
         },
         ..Stored::default()
     };

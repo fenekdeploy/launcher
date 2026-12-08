@@ -14,10 +14,12 @@ public final class Rules {
 
     public enum Kind {
         SKIN,
-        CAPE;
+        CAPE,
+        /** A cosmetic's texture: a strip of square frames, like a skin's. */
+        DECOR;
 
         public int maxBytes() {
-            return this == SKIN ? MAX_SKIN_BYTES : MAX_CAPE_BYTES;
+            return this == CAPE ? MAX_CAPE_BYTES : MAX_SKIN_BYTES;
         }
     }
 
@@ -36,7 +38,7 @@ public final class Rules {
         if (!width(width)) {
             return -1;
         }
-        return kind == Kind.SKIN ? width : width / 2;
+        return kind == Kind.CAPE ? width / 2 : width;
     }
 
     /**

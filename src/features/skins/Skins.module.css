@@ -2158,3 +2158,28 @@ button.cardTry:hover .cardPicture {
 :root[data-android] .fitNick {
   flex-wrap: nowrap;
 }
+
+/* A cosmetic's card: its picture in the middle, smaller than a character. */
+.decorPicture {
+  align-items: center;
+  padding: var(--space-6) var(--space-2) var(--space-2);
+}
+
+.decorImage {
+  inline-size: 6.5rem;
+  block-size: 6.5rem;
+  image-rendering: pixelated;
+}
+
+/* Not opened yet: still tried on, shown fainter. */
+.decorImage[data-locked] {
+  opacity: 0.55;
+  filter: grayscale(0.6);
+}
+
+.decorLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 1.125rem;
+}

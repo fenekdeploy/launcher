@@ -6,7 +6,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.os.SystemClock
-import android.provider.Settings
 import android.util.Log
 import android.view.InputDevice
 import android.view.KeyEvent
@@ -48,17 +47,8 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
   // The screen's refresh rate and steady frames, once the launch is read.
   private var pace: GamePace? = null
 
-  // Started through the debug APK's alias for Firebase Test Lab (TestLoop) on another
-  // phone: closed at once, nothing set up.
-  private var refused = false
-
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    if (!startedHere()) {
-      refused = true
-      finish()
-      return
-    }
     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     if (Build.VERSION.SDK_INT >= 28) {
       window.attributes.layoutInDisplayCutoutMode =
@@ -239,22 +229,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     capture.follow(hasFocus && GameHost.grabbed())
   }
 
-  // Firebase Test Lab's Game Loop cannot hold DUMP, so the debug APK lets any app start
-  // the screen through the alias .game.TestLoop (its debug AndroidManifest.xml). Through
-  // it the screen runs only on Test Lab's own phones, which say so in a system setting
-  // that apps cannot write; it still takes nothing from whoever started it.
-  private fun startedHere(): Boolean {
-    if (componentName.className != "$packageName.game.TestLoop") return true
-    val testLab = Settings.System.getString(contentResolver, "firebase.test.lab") == "true"
-    Log.i(TAG, "screen: started for Test Lab, ${if (testLab) "on" else "not on"} its phone")
-    return testLab
-  }
-
   override fun onDestroy() {
-    if (refused) {
-      super.onDestroy()
-      return
-    }
     Log.i(TAG, "screen: closed, for good $isFinishing")
     pace?.stop()
     if (isFinishing) {

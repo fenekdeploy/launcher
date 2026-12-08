@@ -72,12 +72,20 @@ fn the_table_names_every_release_jar_once() {
     assert_eq!(JARS.len(), BUILDS.len());
     for (jar, build) in JARS.iter().zip(BUILDS) {
         assert_eq!((jar.games, jar.target), (build.games, build.target));
-        assert_eq!(jar.file, build.file(MOD_VERSION));
+        // The LabyMod jar may come from a newer release than the rest (its own
+        // pin, checked by the parental Game test); every other jar is MOD_VERSION's.
+        let release = release_of(jar.file).unwrap();
+        if jar.target == Target::LabyMod {
+            assert!(version_at_least(release, Some(MOD_VERSION)), "{}", jar.file);
+        } else {
+            assert_eq!(release, MOD_VERSION, "{}", jar.file);
+        }
+        assert_eq!(jar.file, build.file(release));
         assert!(is_ours(jar.file));
         let url = jar.url();
         assert_eq!(
             url,
-            format!("https://upd.lapi.sh/skins-mod/{MOD_VERSION}/{}", jar.file)
+            format!("https://upd.lapi.sh/skins-mod/{release}/{}", jar.file)
         );
         assert!(SourcePolicy::SkinsMod.check(&url).is_ok(), "{url}");
         // Every released jar is filled in from the release's SHA256SUMS.

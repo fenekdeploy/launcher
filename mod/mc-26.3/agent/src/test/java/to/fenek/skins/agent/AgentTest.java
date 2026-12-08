@@ -136,15 +136,15 @@ class AgentTest {
     }
 
     @Test
-    void everyPlayerRendererGetsTheGlowLayer() {
+    void everyPlayerRendererGetsTheDecorAndGlowLayers() {
         ClassDesc avatar = ClassDesc.ofInternalName(Agent.AVATAR);
         byte[] renderer = ClassFile.of().build(avatar, cls -> cls
                 .withMethodBody("<init>", MethodTypeDesc.ofDescriptor("()V"), ClassFile.ACC_PUBLIC,
                         code -> code.aload(0).invokespecial(ClassDesc.of("java.lang.Object"), "<init>",
                                 MethodTypeDesc.ofDescriptor("()V")).return_()));
         byte[] hooked = Agent.glowLayer(renderer);
-        assertEquals(List.of("java/lang/Object.<init>", HOOKS + ".glowLayer", Agent.AVATAR + ".addLayer"),
-                calls(hooked, "<init>"));
+        assertEquals(List.of("java/lang/Object.<init>", HOOKS + ".decorLayer", Agent.AVATAR + ".addLayer",
+                HOOKS + ".glowLayer", Agent.AVATAR + ".addLayer"), calls(hooked, "<init>"));
         ClassFile.of().verify(hooked).forEach(error -> { throw error; });
     }
 

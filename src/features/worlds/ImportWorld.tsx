@@ -205,13 +205,8 @@ export function ImportWorld({ onClose, onImported, known, initial }: Props) {
           </div>
         </form>
       )}
-      {sources !== null && sources.length === 0 && (
-        <>
-          {error !== null && <Notice tone="danger">{error}</Notice>}
-          <div className={forms.actions}>
-            <Button onClick={onClose}>{strings.worlds.close}</Button>
-          </div>
-        </>
+      {sources !== null && sources.length === 0 && error !== null && (
+        <Notice tone="danger">{error}</Notice>
       )}
     </Dialog>
   );

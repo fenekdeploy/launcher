@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { UpdateView } from '../../lib/contracts';
@@ -69,6 +69,24 @@ describe('launcher updates', () => {
     expect(sheet).toHaveTextContent('downloaded');
     expect(sheet).toHaveTextContent('Faster downloads');
     expect(screen.queryByRole('button', { name: 'Restart now' })).toBeNull();
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Install' }));
+    await waitFor(() => {
+      expect(seen.some((c) => c.cmd === 'restart_to_update')).toBe(true);
+    });
+    agent.mockRestore();
+  });
+
+  it('leads a phone’s menu with the update and its Install, without a dot', async () => {
+    const agent = vi
+      .spyOn(navigator, 'userAgent', 'get')
+      .mockReturnValue('Mozilla/5.0 (Linux; Android 14)');
+    vi.resetModules();
+    const { UpdateBadge: PhoneBadge } = await import('./UpdateBadge');
+    const seen = calls();
+    const { container } = render(<PhoneBadge update={view({ phase: 'ready' })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Later' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(container.querySelector('[class*="Dot"]')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Install' }));
     await waitFor(() => {
       expect(seen.some((c) => c.cmd === 'restart_to_update')).toBe(true);
@@ -140,7 +158,7 @@ describe('launcher updates', () => {
     // An offer waits a moment: on Wi-Fi the download starts by itself instead.
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Version 0.2.0 is available' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Update' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Update' }));
     await waitFor(() => {
       expect(seen.some((c) => c.cmd === 'download_update')).toBe(true);
     });

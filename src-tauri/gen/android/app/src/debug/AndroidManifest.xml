@@ -2,10 +2,11 @@
 <!-- The debug APK only. The phone lab starts the game's check with `am start`
      (.github/android-lab/game.ps1): players get debug APKs too, so only a caller with DUMP
      may start GameActivity itself; adb's shell has it, other apps never get it.
-     Firebase Test Lab starts it as a Game Loop test, by its TEST_LOOP action
-     (.github/test-lab/run.mjs), from an app that cannot hold DUMP: the alias TestLoop
-     takes that action, and GameActivity runs through it only on Test Lab's phones
-     (GameActivity.startedHere). The activity reads nothing from its intent. -->
+     Firebase Test Lab starts the app as a Game Loop test, by its TEST_LOOP action
+     (.github/test-lab/run.mjs): the alias TestLoop takes that action for the launcher's
+     own screen, which then plays a real Minecraft version into a world by itself, only on
+     Test Lab's phones (LabPlay in src/debug). The launcher reads nothing else from that
+     intent. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <application>
@@ -15,8 +16,8 @@
             android:permission="android.permission.DUMP"
             tools:replace="android:exported" />
         <activity-alias
-            android:name=".game.TestLoop"
-            android:targetActivity=".game.GameActivity"
+            android:name=".TestLoop"
+            android:targetActivity=".MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="com.google.intent.action.TEST_LOOP" />

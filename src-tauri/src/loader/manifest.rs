@@ -697,7 +697,7 @@ pub fn installer_location(
     game: &str,
     version: &str,
 ) -> LauncherResult<(String, String)> {
-    let (repository, group, artifact) = match kind {
+    let (repository, group, artifact, maven_version) = match kind {
         LoaderKind::Forge => {
             if super::legacy_forge::jar_mod_game(game) {
                 return Err(LauncherError::internal("This loader has no installer."));
@@ -709,19 +709,38 @@ pub fn installer_location(
                     not_for_game(kind)
                 });
             }
-            (super::meta::forge_maven(), "net.minecraftforge", "forge")
+            (
+                super::meta::forge_maven(),
+                "net.minecraftforge",
+                "forge",
+                version.to_owned(),
+            )
         }
         LoaderKind::NeoForge if game == NEOFORGE_LEGACY_GAME => {
-            if !version.starts_with(&format!("{game}-")) {
+            let maven_version = if version.starts_with(&format!("{game}-")) {
+                version.to_owned()
+            } else if version.starts_with("47.1.") && valid_version(version) {
+                format!("{game}-{version}")
+            } else {
                 return Err(not_for_game(kind));
-            }
-            (super::meta::neoforge_maven(), "net.neoforged", "forge")
+            };
+            (
+                super::meta::neoforge_maven(),
+                "net.neoforged",
+                "forge",
+                maven_version,
+            )
         }
         LoaderKind::NeoForge => {
             if neoforge_game(version).as_deref() != Some(game) {
                 return Err(not_for_game(kind));
             }
-            (super::meta::neoforge_maven(), "net.neoforged", "neoforge")
+            (
+                super::meta::neoforge_maven(),
+                "net.neoforged",
+                "neoforge",
+                version.to_owned(),
+            )
         }
         LoaderKind::Cleanroom => {
             if game != CLEANROOM_GAME || !cleanroom_supported(version) {
@@ -731,6 +750,7 @@ pub fn installer_location(
                 super::meta::cleanroom_maven(),
                 "com.cleanroommc",
                 "cleanroom",
+                version.to_owned(),
             )
         }
         LoaderKind::Fabric
@@ -747,7 +767,7 @@ pub fn installer_location(
             return Err(LauncherError::internal("This loader has no installer."));
         }
     };
-    let coordinate = Coordinate::parse(&format!("{group}:{artifact}:{version}:installer"))?;
+    let coordinate = Coordinate::parse(&format!("{group}:{artifact}:{maven_version}:installer"))?;
     let path = coordinate.path();
     Ok((format!("{repository}/{path}"), path))
 }
@@ -1393,7 +1413,38 @@ impl Resolver<'_> {
         side: InstallSide,
     ) -> LauncherResult<LoaderManifest> {
         let (url, path) = installer_location(kind, game, version)?;
-        let sha1 = self.sidecar_sha1(&url).await?;
+        let (url, path, sha1) = match self.sidecar_sha1(&url).await {
+            Ok(sha1) => (url, path, sha1),
+            Err(first_err)
+                if kind == LoaderKind::Forge
+                    && !matches!(
+                        first_err.code,
+                        ErrorCode::RateLimited | ErrorCode::ServiceUnavailable
+                    ) =>
+            {
+                // Older Forge builds (1.7.2 through 1.12.2, including
+                // 1.7.10-10.13.4.1614 and 1.8.9-11.15.1.2318) live on Maven
+                // under a branch suffix (-1.7.10, -1.10.0, -mc172, etc.) that
+                // modpack manifests omit.
+                let candidate = super::meta::resolve_forge_build(self.loaders, game, version)
+                    .await
+                    .filter(|resolved| resolved != version)
+                    .or_else(|| {
+                        let suffixed = format!("{version}-{game}");
+                        (!version.ends_with(&format!("-{game}"))).then_some(suffixed)
+                    });
+                if let Some(resolved) = candidate
+                    && let Ok((resolved_url, resolved_path)) =
+                        installer_location(kind, game, &resolved)
+                    && let Ok(sha1) = self.sidecar_sha1(&resolved_url).await
+                {
+                    (resolved_url, resolved_path, sha1)
+                } else {
+                    return Err(first_err);
+                }
+            }
+            Err(err) => return Err(err),
+        };
         // Cleanroom publishes a SHA-256 too: both must match.
         let sha256 = match kind {
             LoaderKind::Cleanroom => Some(self.sidecar_sha256(&url).await?),
@@ -3407,5 +3458,118 @@ mod tests {
         let mut other = profile;
         other["libraries"][1] = lwjgl("0000000000000000000000000000000000000000");
         assert!(resolve(other).await.is_err());
+    }
+
+    #[test]
+    fn neoforge_1_20_1_accepts_short_47_1_versions() {
+        let (url, path) = installer_location(LoaderKind::NeoForge, "1.20.1", "47.1.106").unwrap();
+        assert_eq!(
+            url,
+            "https://maven.neoforged.net/releases/net/neoforged/forge/1.20.1-47.1.106/forge-1.20.1-47.1.106-installer.jar"
+        );
+        assert_eq!(
+            path,
+            "net/neoforged/forge/1.20.1-47.1.106/forge-1.20.1-47.1.106-installer.jar"
+        );
+        let wrong = installer_location(LoaderKind::NeoForge, "1.20.1", "21.1.0").unwrap_err();
+        assert_eq!(wrong.code, ErrorCode::InvalidInput);
+    }
+
+    #[tokio::test]
+    async fn forge_installer_resolves_maven_branch_suffix_when_unsuffixed_404s() {
+        use std::collections::HashMap;
+
+        struct MapFetch(HashMap<String, Vec<u8>>);
+        impl Fetch for MapFetch {
+            fn fetch<'a>(
+                &'a self,
+                url: &'a str,
+                _etag: Option<&'a str>,
+                _last_modified: Option<&'a str>,
+                _max_bytes: usize,
+            ) -> crate::catalog::source::FetchFuture<'a> {
+                Box::pin(async move {
+                    match self.0.get(url) {
+                        Some(body) => Ok(crate::catalog::source::Fetched {
+                            not_modified: false,
+                            etag: None,
+                            last_modified: None,
+                            body: body.clone(),
+                        }),
+                        None => Err(LauncherError::new(
+                            ErrorCode::UnsupportedVersionMetadata,
+                            "A metadata file is larger than the launcher allows.",
+                        )),
+                    }
+                })
+            }
+        }
+
+        use std::io::Write as _;
+
+        let dir = tempfile::tempdir().unwrap();
+        let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+        let profile = serde_json::json!({
+            "install": {
+                "path": "net.minecraftforge:forge:1.7.10-10.13.4.1614-1.7.10",
+                "filePath": "forge-1.7.10-10.13.4.1614-1.7.10-universal.jar",
+                "minecraft": "1.7.10",
+                "logo": "/big_logo.png",
+            },
+            "versionInfo": {
+                "id": "1.7.10-Forge10.13.4.1614-1.7.10",
+                "inheritsFrom": "1.7.10",
+                "jar": "1.7.10",
+                "mainClass": "net.minecraft.launchwrapper.Launch",
+                "minecraftArguments": "--username ${auth_player_name} --tweakClass cpw.mods.fml.common.launcher.FMLTweaker",
+                "libraries": [
+                    {"name": "net.minecraftforge:forge:1.7.10-10.13.4.1614-1.7.10", "url": "https://maven.minecraftforge.net/"},
+                    {"name": "net.minecraft:launchwrapper:1.12", "serverreq": true}
+                ]
+            }
+        });
+        let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
+        let options = zip::write::SimpleFileOptions::default();
+        zip.start_file("install_profile.json", options).unwrap();
+        zip.write_all(profile.to_string().as_bytes()).unwrap();
+        zip.start_file("forge-1.7.10-10.13.4.1614-1.7.10-universal.jar", options)
+            .unwrap();
+        zip.write_all(b"universal").unwrap();
+        let installer = zip.finish().unwrap().into_inner();
+        let installer_sha1 = sha1_hex(&installer);
+        let lw_jar = b"launchwrapper".to_vec();
+        let lw_sha1 = sha1_hex(&lw_jar);
+
+        let mut files = HashMap::new();
+        files.insert(
+            "https://files.minecraftforge.net/net/minecraftforge/forge/maven-metadata.json"
+                .to_owned(),
+            br#"{"1.7.10":["1.7.10-10.13.4.1614-1.7.10"]}"#.to_vec(),
+        );
+        let suffixed_url = "https://maven.minecraftforge.net/net/minecraftforge/forge/1.7.10-10.13.4.1614-1.7.10/forge-1.7.10-10.13.4.1614-1.7.10-installer.jar";
+        files.insert(format!("{suffixed_url}.sha1"), installer_sha1.into_bytes());
+        files.insert(suffixed_url.to_owned(), installer);
+        let lw_url = "https://libraries.minecraft.net/net/minecraft/launchwrapper/1.12/launchwrapper-1.12.jar";
+        files.insert(format!("{lw_url}.sha1"), lw_sha1.into_bytes());
+        files.insert(lw_url.to_owned(), lw_jar);
+
+        let fetch = MapFetch(files);
+        let resolver = Resolver {
+            loaders: &fetch,
+            mojang: &fetch,
+            optifine: None,
+            root: &root,
+        };
+        let choice = LoaderChoice {
+            kind: LoaderKind::Forge,
+            version: "1.7.10-10.13.4.1614".into(),
+        };
+        let (manifest, _) = resolver.resolve(&choice, "1.7.10").await.unwrap();
+        // Preserves the requested choice version so InstallLock matches on subsequent launches.
+        assert_eq!(manifest.version, "1.7.10-10.13.4.1614");
+        assert_eq!(
+            manifest.installer.as_ref().unwrap().path,
+            "net/minecraftforge/forge/1.7.10-10.13.4.1614-1.7.10/forge-1.7.10-10.13.4.1614-1.7.10-installer.jar"
+        );
     }
 }

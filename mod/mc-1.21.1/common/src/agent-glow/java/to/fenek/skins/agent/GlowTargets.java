@@ -45,7 +45,7 @@ public final class GlowTargets {
             PoseStack at, MultiBufferSource buffers, int lit) {
         model.renderToBuffer(pose, buffer, light, overlay, color);
         if (entity instanceof AbstractClientPlayer && model instanceof PlayerModel) {
-            GlowLayer.body((PlayerModel<?>) model, (AbstractClientPlayer) entity, pose, buffers);
+            GlowLayer.body((PlayerModel<?>) model, (AbstractClientPlayer) entity, pose, buffers, light);
         }
     }
 }

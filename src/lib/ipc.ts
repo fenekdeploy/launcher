@@ -10,6 +10,8 @@ import { noteCommand } from './shownErrors';
 import { language, localizeError } from './strings';
 import { strings } from './strings';
 import {
+  type AchievementsCheck,
+  type AchievementsView,
   type ServerPackPreview,
   type ServerPackRequest,
   type ServerPackResult,
@@ -111,6 +113,8 @@ import {
   FRIENDS_PROBLEMS,
   FENEK_PROBLEMS,
   type FenekAnswer,
+  type FenekShot,
+  type FenekWay,
   type FenekProblem,
   type FenekTurn,
   MC_ACT_PROBLEMS,
@@ -158,6 +162,9 @@ import {
   type SkinsProblem,
   type Wardrobe,
   type Closet,
+  type DecorCatalog,
+  type DecorMine,
+  type Trophy,
   type WardrobeChange,
   type CatalogMineChange,
   type CatalogPage,
@@ -329,6 +336,9 @@ import {
   type ModsShare,
   type ModsShareCheck,
   type ModsShareMembers,
+  type ModsOwnFileDraft,
+  type ModsOwnFileForm,
+  type ModsOwnFileShared,
   type ModsPublished,
   type ModsPublishForm,
   type ModsReportReason,
@@ -586,6 +596,8 @@ export const ipc = {
     invoke<InstanceSummary>('smooth_on', { request: mutation(payload, requestId) }),
   smoothOff: (payload: SmoothPayload, requestId?: string): Promise<InstanceSummary> =>
     invoke<InstanceSummary>('smooth_off', { request: mutation(payload, requestId) }),
+  smoothTold: (payload: SmoothPayload, requestId?: string): Promise<InstanceSummary> =>
+    invoke<InstanceSummary>('smooth_told', { request: mutation(payload, requestId) }),
   smoothNeed: (instanceId: string): Promise<SmoothPreview> =>
     invoke<SmoothPreview>('smooth_need', { instanceId }),
   driverOffer: (): Promise<DriverOffer | null> => invoke<DriverOffer | null>('driver_offer'),
@@ -1269,6 +1281,9 @@ export const ipc = {
   fenekSuggest: (question: string, lang: string): Promise<void> =>
     invoke('fenek_suggest', { question, lang }),
   fenekOpenHelp: (path: string): Promise<void> => invoke('fenek_open_help', { path }),
+  /** The way to the screen an answer shows, or null for one this launcher does not show. */
+  fenekShowWay: (shot: FenekShot): Promise<FenekWay | null> =>
+    invoke<FenekWay | null>('fenek_show_way', { shot }),
   // Screenshots to friends ("Screenshot to a friend"). These reject with a ShotProblem string.
   /** Sends a gallery screenshot into a chat: its message, as the chat shows it. */
   shotSend: (room: string, instanceId: string, file: string): Promise<ChatMessage> =>
@@ -1313,6 +1328,21 @@ export const ipc = {
   skinsMine: (): Promise<Wardrobe> => invoke<Wardrobe>('skins_mine'),
   /** A worn texture by its hash, as a `data:` URL. */
   skinsTexture: (hash: string): Promise<string> => invoke<string>('skins_texture', { hash }),
+  // 3D cosmetics.
+  skinsDecorCatalog: (): Promise<DecorCatalog> => invoke<DecorCatalog>('skins_decor_catalog'),
+  /** A cosmetic's card picture, as a `data:` URL. */
+  skinsDecorPreview: (hash: string): Promise<string> =>
+    invoke<string>('skins_decor_preview', { hash }),
+  /** A cosmetic's model: the JSON the mod reads, checked again by `parseDecorModel`. */
+  skinsDecorModel: (hash: string): Promise<unknown> =>
+    invoke<unknown>('skins_decor_model', { hash }),
+  /** A cosmetic's texture as a `data:` URL, in the colours it takes on this skin. */
+  skinsDecorTexture: (id: string, skin: string | null): Promise<string> =>
+    invoke<string>('skins_decor_texture', { id, skin }),
+  skinsDecorMine: (): Promise<DecorMine> => invoke<DecorMine>('skins_decor_mine'),
+  /** Wears these cosmetics and nothing else. */
+  skinsDecorWear: (ids: string[], trophies?: Trophy[]): Promise<DecorMine> =>
+    invoke<DecorMine>('skins_decor_wear', { ids, trophies: trophies ?? null }),
   /** Other players' heads by nick (up to 200): a square PNG `data:` URL, or null
    * for a nick without a skin of ours. */
   skinsHeads: (nicks: string[]): Promise<Record<string, string | null>> =>
@@ -1646,6 +1676,15 @@ export const ipc = {
     icon: boolean;
     asNew: boolean;
   }): Promise<ModsPublished> => invoke<ModsPublished>('mods_publish', { payload }),
+  /** What the share form of a player's own file starts with. */
+  modsOwnFileDraft: (instanceId: string, path: string): Promise<ModsOwnFileDraft> =>
+    invoke<ModsOwnFileDraft>('mods_own_file_draft', { instanceId, path }),
+  /** Shares a player's own file with friends, by a link or with everyone. */
+  modsOwnFileShare: (payload: {
+    instanceId: string;
+    path: string;
+    form: ModsOwnFileForm;
+  }): Promise<ModsOwnFileShared> => invoke<ModsOwnFileShared>('mods_own_file_share', { payload }),
   /** What sharing an installation by a short code would carry. */
   modsShareCheck: (instanceId: string): Promise<ModsShareCheck> =>
     invoke<ModsShareCheck>('mods_share_check', { instanceId }),
@@ -1654,6 +1693,12 @@ export const ipc = {
     invoke<ModsShare>('mods_share', { instanceId }),
   /** Where a friend's code leads. */
   modsShared: (code: string): Promise<ModsShare> => invoke<ModsShare>('mods_shared', { code }),
+  /** Puts a player's own file a friend shared by code into an installation. */
+  modsInstallShared: (payload: {
+    instanceId: string;
+    code: string;
+    from: string;
+  }): Promise<string> => invoke<string>('mods_install_shared', { payload }),
   /** The newest version of the pack an installation was made from. */
   modsPackNewest: (instanceId: string): Promise<ModsPackNewest> =>
     invoke<ModsPackNewest>('mods_pack_newest', { instanceId }),
@@ -2258,6 +2303,20 @@ export const ipc = {
   steamFix: (close: boolean): Promise<SteamOutcome> => invoke<SteamOutcome>('steam_fix', { close }),
   /** Whether to offer the launcher's own tile once (SteamOS); `decline` stops the offer. */
   steamOffer: (decline: boolean): Promise<boolean> => invoke<boolean>('steam_offer', { decline }),
+  /** Works out what is earned now; null before a data folder is chosen. */
+  achievementsCheck: (language: string): Promise<AchievementsCheck | null> =>
+    invoke<AchievementsCheck | null>('achievements_check', { language }),
+  /** The achievements screen in the launcher's language. */
+  achievementsView: (language: string): Promise<AchievementsView | null> =>
+    invoke<AchievementsView | null>('achievements_view', { language }),
+  /** The player opened the achievements: what was new is seen. */
+  /** An achievement's drawing the signed book brought, as a `data:` URL. */
+  achievementsPicture: (id: string, moving: boolean): Promise<string | null> =>
+    invoke<string | null>('achievements_picture', { id, moving }),
+  achievementsSeen: (): Promise<null> => invoke<null>('achievements_seen'),
+  /** Shows up to three of the account's achievements to its friends by the nick; rejects with a
+   * FriendsProblem string. */
+  achievementsShow: (ids: string[]): Promise<null> => invoke<null>('achievements_show', { ids }),
   /** A single-player world's advancements; null before 1.12 or before install. */
   worldAdvancements: (
     instanceId: string,
@@ -2465,6 +2524,13 @@ function listenTo<T>(name: string, handler: (payload: T) => void): () => void {
   };
 }
 
+/** Something may have been earned: a word the achievements count was noted. */
+export function onAchievementsChanged(handler: () => void): () => void {
+  return listenTo<null>('achievements://changed', () => {
+    handler();
+  });
+}
+
 /** How far the server pack being made is. */
 export function onServerPackStage(handler: (stage: ServerPackStage) => void): () => void {
   return listenTo<ServerPackStage>('server-pack://stage', handler);
@@ -2549,6 +2615,14 @@ export function friendsProblem(error: unknown): FriendsProblem {
   return typeof error === 'string' && (FRIENDS_PROBLEMS as readonly string[]).includes(error)
     ? (error as FriendsProblem)
     : 'server';
+}
+
+/** Whether a service refused because the account's email is not confirmed yet
+ * a problem word of friends, monitor or voice, or
+ * a core error that names the refusal. The screen then shows the confirm block. */
+export function emailNotConfirmed(error: unknown): boolean {
+  if (error === 'email_not_confirmed') return true;
+  return isLauncherError(error) && error.safeDetails?.refusal === 'email_not_confirmed';
 }
 
 /** The ShotProblem a screenshot command rejected with (anything else: `server`). */

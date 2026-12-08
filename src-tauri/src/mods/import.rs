@@ -1229,19 +1229,16 @@ pub(super) fn profile_version(
         return tail(rest, LoaderKind::Quilt);
     }
     if let Some(version) = id.strip_prefix("neoforge-") {
-        // 21.1.77 is for 1.21.1, 20.4.237 for 1.20.4, 21.0.x for 1.21.
-        let game = inherits.and_then(valid).or_else(|| {
-            let mut parts = version.split('.');
-            let major: u32 = parts.next()?.parse().ok()?;
-            let minor: u32 = parts.next()?.parse().ok()?;
-            (20..=21).contains(&major).then(|| {
-                if minor == 0 {
-                    format!("1.{major}")
-                } else {
-                    format!("1.{major}.{minor}")
-                }
-            })
-        });
+        // 21.1.77 is for 1.21.1, 26.1.2.122 is for 26.1.2, and 47.1.x is for 1.20.1.
+        let game = inherits
+            .and_then(valid)
+            .or_else(|| crate::loader::meta::neoforge_game(version))
+            .or_else(|| {
+                (version.starts_with("47.1.")
+                    || version
+                        .starts_with(&format!("{}-", crate::loader::meta::NEOFORGE_LEGACY_GAME)))
+                .then(|| crate::loader::meta::NEOFORGE_LEGACY_GAME.to_owned())
+            });
         return (game, Some(LoaderKind::NeoForge), Some(version.to_owned()));
     }
     if let Some((game, rest)) = id.split_once("-forge") {
@@ -1628,12 +1625,20 @@ pub fn pick_loader_version(
     list: &[crate::loader::meta::LoaderVersion],
     hint: Option<&str>,
 ) -> Option<String> {
-    if let Some(hint) = hint
-        && let Some(found) = list
+    if let Some(hint) = hint {
+        if let Some(found) = list
             .iter()
             .find(|v| v.id == hint || v.label == hint || v.id.ends_with(&format!("-{hint}")))
-    {
-        return Some(found.id.clone());
+        {
+            return Some(found.id.clone());
+        }
+        let prefix = format!("{hint}-");
+        if let Some(found) = list
+            .iter()
+            .find(|v| v.id.starts_with(&prefix) || v.label.starts_with(&prefix))
+        {
+            return Some(found.id.clone());
+        }
     }
     list.iter()
         .find(|v| v.recommended)

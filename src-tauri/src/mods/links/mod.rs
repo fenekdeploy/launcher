@@ -686,6 +686,22 @@ pub fn unused(jars: &[Jar], lock: &ContentLock) -> Vec<String> {
     for &j in &stack {
         needed[j] = true;
     }
+    // And what a resource pack or shader the launcher added needs (a pack's mod).
+    let by_packs = lock
+        .items
+        .iter()
+        .filter(|i| i.kind != "mod")
+        .flat_map(|i| i.requires.iter().flatten().take(64))
+        .filter_map(|p| by_project.get(p.as_str()))
+        .flatten()
+        .copied()
+        .collect::<Vec<_>>();
+    for j in by_packs {
+        if !needed[j] {
+            needed[j] = true;
+            stack.push(j);
+        }
+    }
     while let Some(j) = stack.pop() {
         if !jars[j].on {
             continue;

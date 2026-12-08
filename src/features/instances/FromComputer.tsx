@@ -269,11 +269,9 @@ export function UpdateFromComputer({
                 {t.doUpdate}
               </Button>
             )}
-            <Button onClick={close}>
-              {canUpdate || (offer === null && error === null)
-                ? strings.takeFromComputer.cancel
-                : strings.takeFromComputer.close}
-            </Button>
+            {(canUpdate || (offer === null && error === null)) && (
+              <Button onClick={close}>{strings.takeFromComputer.cancel}</Button>
+            )}
           </>
         )}
       </div>
@@ -430,16 +428,16 @@ export function WorldToComputer({
             {t.give}
           </Button>
         )}
-        <Button
-          onClick={() => {
-            if (giving) stopped.current = true;
-            close();
-          }}
-        >
-          {given !== null || (error !== null && worlds === null)
-            ? strings.takeFromComputer.close
-            : strings.takeFromComputer.cancel}
-        </Button>
+        {given === null && (error === null || worlds !== null) && (
+          <Button
+            onClick={() => {
+              if (giving) stopped.current = true;
+              close();
+            }}
+          >
+            {strings.takeFromComputer.cancel}
+          </Button>
+        )}
       </div>
     </Dialog>
   );

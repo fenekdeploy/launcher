@@ -66,8 +66,6 @@ pub enum Part {
         projects: Vec<String>,
         has: Vec<String>,
     },
-    /// The garbage collector options for short pauses.
-    Gc,
     /// The video settings lowered by how strong the computer is (`smooth::Tier`).
     Video,
     /// Lines held at most at a value.
@@ -164,9 +162,6 @@ fn part(value: &Value) -> Option<Part> {
             projects: names(object.get("mods"), MAX_PROJECTS, 64)?,
             has: names(object.get("has"), MAX_IDS, 64)?,
         });
-    }
-    if object.contains_key("gc") {
-        return (only(&["gc"]) && object.get("gc")? == &Value::Bool(true)).then_some(Part::Gc);
     }
     if object.contains_key("video") {
         return (only(&["video"]) && object.get("video")? == &Value::Bool(true))
@@ -283,7 +278,8 @@ mod tests {
             "c2me",
             "a weak processor starts with C2ME (n6000, 2026-11-20)"
         );
-        assert!(matches!(plan.part("gc"), Some(Part::Gc)));
+        // Every game has the collector options: no part puts them in.
+        assert!(plan.part("gc").is_none());
         assert_eq!(
             plan.part("near"),
             Some(&Part::Options(vec![("simulationDistance".to_owned(), 5)]))
@@ -316,7 +312,7 @@ mod tests {
                 .any(|n| n == "retina")
         );
         assert!(first.iter().any(|n| n == "renderer"));
-        assert!(plan.offered("gc", "1.8.9"));
+        assert!(plan.offered("video", "1.8.9"));
     }
 
     type Change = Box<dyn Fn(&mut Value)>;
@@ -325,8 +321,9 @@ mod tests {
     fn junk_plans_are_refused() {
         let cases: Vec<Change> = vec![
             Box::new(|d| d["extra"] = json!(1)),
-            Box::new(|d| d["parts"]["gc"] = json!({"gc": false})),
-            Box::new(|d| d["parts"]["gc"] = json!({"gc": true, "x": 1})),
+            Box::new(|d| d["parts"]["gc"] = json!({"gc": true})),
+            Box::new(|d| d["parts"]["video"] = json!({"video": false})),
+            Box::new(|d| d["parts"]["video"] = json!({"video": true, "x": 1})),
             Box::new(|d| d["parts"]["retina"] = json!({"retina": false})),
             Box::new(|d| d["parts"]["retina"] = json!({"retina": "off"})),
             Box::new(|d| d["parts"]["retina"] = json!({"retina": true, "scale": 2})),
@@ -336,20 +333,20 @@ mod tests {
                     json!({"options": [{"key": "simulationDistance", "atMost": 2}]})
             }),
             Box::new(|d| d["parts"]["near"] = json!({"options": []})),
-            Box::new(|d| d["parts"]["Bad Name"] = json!({"gc": true})),
+            Box::new(|d| d["parts"]["Bad Name"] = json!({"video": true})),
             Box::new(|d| d["parts"]["c2me"] = json!({"mods": ["../x"], "has": ["c2me"]})),
             Box::new(|d| d["parts"]["c2me"] = json!({"mods": [], "has": ["c2me"]})),
             Box::new(|d| d["parts"]["c2me"] = json!({"mods": ["c2me-fabric"]})),
             Box::new(|d| d["parts"]["c2me"] = json!({"java": ["-XX:+Bad"]})),
             Box::new(|d| d["bottlenecks"]["cpu"] = json!([["missing"]])),
-            Box::new(|d| d["bottlenecks"]["cpu"] = json!([["gc"], ["gc"]])),
+            Box::new(|d| d["bottlenecks"]["cpu"] = json!([["video"], ["video"]])),
             Box::new(|d| d["bottlenecks"]["cpu"] = json!([])),
             Box::new(|d| {
                 d["bottlenecks"].as_object_mut().unwrap().remove("memory");
             }),
-            Box::new(|d| d["bottlenecks"]["sound"] = json!([["gc"]])),
+            Box::new(|d| d["bottlenecks"]["sound"] = json!([["video"]])),
             Box::new(|d| {
-                d["bottlenecks"]["gpu"] = serde_json::to_value(vec![vec!["gc"]; 9]).unwrap()
+                d["bottlenecks"]["gpu"] = serde_json::to_value(vec![vec!["video"]; 9]).unwrap()
             }),
             Box::new(|d| d["drivers"]["intel"] = json!("https://www.amd.com/en/support")),
             Box::new(|d| d["drivers"]["intel"] = json!("http://www.intel.com/detect")),

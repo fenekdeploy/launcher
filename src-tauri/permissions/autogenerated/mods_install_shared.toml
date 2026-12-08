@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-install-shared"
+description = "Enables the mods_install_shared command without any pre-configured scope."
+commands.allow = ["mods_install_shared"]
+
+[[permission]]
+identifier = "deny-mods-install-shared"
+description = "Denies the mods_install_shared command without any pre-configured scope."
+commands.deny = ["mods_install_shared"]

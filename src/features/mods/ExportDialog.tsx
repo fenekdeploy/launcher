@@ -143,7 +143,6 @@ export function ExportDialog({
             {strings.phoneFiles.share}
           </Button>
         )}
-        {!working && <Button onClick={onClose}>{t.close}</Button>}
       </div>
     </Dialog>
   );

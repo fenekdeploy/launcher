@@ -14,7 +14,7 @@ export function forgetCollections() {
   categoryCountsRead.clear();
 }
 
-const PRESETS = ['popular-week', 'new', 'players-packs'] as const;
+const PRESETS = ['popular-week', 'new', 'players-packs', 'by-players'] as const;
 type Preset = (typeof PRESETS)[number];
 const isPreset = (id: string): id is Preset => (PRESETS as readonly string[]).includes(id);
 

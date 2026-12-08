@@ -22,6 +22,7 @@ import { ShareWithFriends } from '../friends/ShareWithFriends';
 import shareStyles from '../friends/ShareWithFriends.module.css';
 import { PackChanges } from './PackChanges';
 import { PackDialog } from './PackDialog';
+import { SharedFileOffer } from './SharedFileOffer';
 import { CodeFolder } from './favs/CodeFolder';
 import { readShared } from './favs/friends';
 import type { FavShared } from '../../lib/contracts';
@@ -351,7 +352,6 @@ export function ShareCodeDialog({
             {check?.code != null ? t.again : t.get}
           </Button>
         )}
-        {!working && <Button onClick={onClose}>{t.close}</Button>}
       </div>
     </Dialog>
   );
@@ -379,11 +379,17 @@ function renderHad(code: string) {
  */
 export function OpenCodeDialog({
   initialCode = null,
+  from = null,
+  instances = [],
   onClose,
   onInstance,
   onFolder,
 }: {
   initialCode?: string | null;
+  /** The friend who shared the code in a chat. */
+  from?: string | null;
+  /** Where a player's own file can go. */
+  instances?: readonly InstanceSummary[];
   onClose: () => void;
   onInstance: (instanceId: string) => void;
   /** A favourites folder's code was followed or saved: show that folder. */
@@ -453,10 +459,16 @@ export function OpenCodeDialog({
 
   const install = (share: ModsShare) => {
     setError(null);
+    // A player's own file has no version in the catalog: its code shows it.
     ipc
-      .modsVersion(share.version)
-      .then((version) => {
-        setInstalling({ share, version });
+      .modsShared(share.code)
+      .then(async (full) => {
+        if (full.file !== undefined) {
+          setFolder(null);
+          setFound(full);
+          return;
+        }
+        setInstalling({ share, version: await ipc.modsVersion(share.version) });
       })
       .catch((e: unknown) => {
         setError(describeIpcError(e));
@@ -528,7 +540,19 @@ export function OpenCodeDialog({
           <Notice tone="danger">{error}</Notice>
         </div>
       )}
-      {found !== null && (
+      {found?.file !== undefined && (
+        <SharedFileOffer
+          share={found}
+          file={found.file}
+          from={from}
+          instances={instances}
+          onInstalled={(id) => {
+            onClose();
+            onInstance(id);
+          }}
+        />
+      )}
+      {found !== null && found.file === undefined && (
         <div className={styles.shareCard}>
           <p>{t.found({ title: found.title })}</p>
           <div className={forms.actions}>
@@ -617,9 +641,6 @@ export function OpenCodeDialog({
           </ul>
         </>
       )}
-      <div className={forms.actions}>
-        <Button onClick={onClose}>{t.close}</Button>
-      </div>
     </Dialog>
   );
 }

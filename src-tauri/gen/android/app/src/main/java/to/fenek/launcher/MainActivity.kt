@@ -12,6 +12,17 @@ class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     // A crash in the app's own code is kept for the next start's record.
     LauncherExit.keepCrashes(applicationContext)
+    // Firebase Test Lab's Game Loop: the debug build plays a game by itself on Test Lab's
+    // phones (LabPlay in src/debug). A release build has no such class.
+    if (BuildConfig.DEBUG) {
+      try {
+        Class.forName("to.fenek.launcher.LabPlay")
+          .getMethod("take", android.app.Activity::class.java)
+          .invoke(null, this)
+      } catch (e: ReflectiveOperationException) {
+        android.util.Log.w("game", "lab play: not taken")
+      }
+    }
     // Light icons on the rail's dark green, which also fills the bars' strips.
     val bars = SystemBarStyle.dark(getColor(R.color.system_bars))
     enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)

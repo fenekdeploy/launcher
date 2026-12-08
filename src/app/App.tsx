@@ -8,9 +8,10 @@ import { hasPlayer } from '../features/accounts/players';
 import { RunStatus } from '../features/diagnostics/RunStatus';
 import { crashToShow, markCrashShown } from './crashLanding';
 import { CrashSheet } from '../features/instances/CrashSheet';
+import { onOpenCrashSheet } from '../features/instances/crashSheetOpen';
 import { progressPercent } from '../lib/format';
 import { useShownError } from '../lib/useShownError';
-import { ipc, onGameShot, onReviewsUnseen, onSiteLink } from '../lib/ipc';
+import { ipc, onAchievementsChanged, onGameShot, onReviewsUnseen, onSiteLink } from '../lib/ipc';
 import {
   instanceLinkOf,
   isSiteLink,
@@ -62,6 +63,8 @@ import { OpenedSheet } from '../features/files/OpenedSheet';
 import { RailDiscord } from './RailDiscord';
 import { RailEarn } from './RailEarn';
 import { RailUser } from './RailUser';
+import { AchievementToast } from '../features/achievements/AchievementToast';
+import { checkAchievements, useAchievements } from '../features/achievements/achievements';
 import {
   AboutView,
   AccountView,
@@ -93,6 +96,7 @@ import { FriendsCorner } from '../features/friends/FriendsCorner';
 import { hideFriends, showFriends } from '../features/friends/showChat';
 import { LaunchCheck } from '../features/mods/LaunchCheck';
 import { PackUpdatePrompt } from '../features/mods/PackUpdatePrompt';
+import { SmoothAutoWindow } from '../features/instances/SmoothAutoWindow';
 import { MeteredApproval } from '../features/network/MeteredApproval';
 import { RosettaDialog } from '../features/diagnostics/RosettaDialog';
 import { AddToAppMenu } from '../features/updates/AddToAppMenu';
@@ -217,6 +221,7 @@ function usePhone(): boolean {
 
 export function App() {
   const state = useAppStore();
+  const achievements = useAchievements();
   // The Rust core's build profile: a debug core is a development build even
   // when its frontend was bundled.
   const { state: appInfo } = useAppInfo();
@@ -248,7 +253,11 @@ export function App() {
     linked?: boolean;
   } | null>(null);
   // A pack's code from a link (`fenek://share/<code>`): Mods opens its dialog.
-  const [modsShare, setModsShare] = useState<{ code: string; at: number } | null>(null);
+  const [modsShare, setModsShare] = useState<{
+    code: string;
+    from?: string | null;
+    at: number;
+  } | null>(null);
   // A favourites folder to show first: "Waiting for a version" from the feed.
   const [modsFolder, setModsFolder] = useState<{ id: string; at: number } | null>(null);
   // An installation's screenshots asked for from its page: Screenshots opens on it.
@@ -296,6 +305,11 @@ export function App() {
   // Keeps the skin generator's variants across screen switches for the signed-in account.
   const [skinCreateSession] = useState(() => new CreateSessionStore());
   const snapshot = state.status === 'ready' ? state.snapshot : null;
+  // A phone's Menu tab says Update while a launcher update can be installed.
+  const updateWaits =
+    snapshot !== null &&
+    snapshot.update.version !== null &&
+    ['available', 'downloading', 'ready'].includes(snapshot.update.phase);
   const launcherAccountId =
     snapshot !== null &&
     snapshot.account.launcherAccount.id !== null &&
@@ -473,6 +487,29 @@ export function App() {
   useEffect(() => {
     if (crashRunId !== null) landOnCrash.current?.();
   }, [crashRunId]);
+  // Fenek's card opens the window of the last crash again.
+  const lastRunId = snapshot?.lastRun?.runId ?? null;
+  useEffect(
+    () =>
+      onOpenCrashSheet(() => {
+        if (lastRunId !== null) setCrashSheet(lastRunId);
+      }),
+    [lastRunId],
+  );
+  // Achievements: checked once the launcher is ready, after each game and when a
+  // word they count is noted.
+  const coreReady = snapshot !== null;
+  const gameEnded = snapshot?.lastRun?.endedAt ?? null;
+  useEffect(() => {
+    if (coreReady) void checkAchievements();
+  }, [coreReady, gameEnded]);
+  useEffect(
+    () =>
+      onAchievementsChanged(() => {
+        void checkAchievements();
+      }),
+    [],
+  );
   // Direct3D 12 did not open the game in compatibility mode: LLVMpipe, at once.
   useCompatRetry(snapshot, playInstallation);
   // Play on the latest release while nothing is installed (the first-run board).
@@ -578,7 +615,7 @@ export function App() {
   // second. While the welcome is open the link waits in the core.
   const openLink = useRef<(link: SiteLink) => void>(() => undefined);
   const openServer = useRef<(server: SharedServer, play?: PlayLink) => void>(() => undefined);
-  const openShare = useRef<(code: string) => void>(() => undefined);
+  const openShare = useRef<(code: string, from?: string) => void>(() => undefined);
   const openScreen = useRef<(screen: OpenScreen) => void>(() => undefined);
   const openInstance = useRef<(link: InstanceLink) => void>(() => undefined);
   const openVersion = useRef<(version: string) => void>(() => undefined);
@@ -668,9 +705,9 @@ export function App() {
         .catch(() => undefined);
     };
     // A pack's code: its dialog in Mods shows the pack; installing stays a press.
-    openShare.current = (code) => {
+    openShare.current = (code, from) => {
       navigate('mods');
-      setModsShare({ code, at: Date.now() });
+      setModsShare({ code, from: from ?? null, at: Date.now() });
     };
     openLink.current = (link) => {
       navigate('mods');
@@ -1080,6 +1117,14 @@ export function App() {
 
   return (
     <InstanceIconsProvider instances={snapshot?.instances ?? NO_INSTANCES}>
+      <AchievementToast
+        onOpen={() => {
+          navigate('account');
+        }}
+        onCosmetics={() => {
+          navigate('skins');
+        }}
+      />
       <SnowProvider value={snow}>
         {welcome ? (
           <>
@@ -1133,6 +1178,10 @@ export function App() {
                   <Icon name="x" />
                 </button>
               </div>
+              {/* A phone's drawer leads with a waiting launcher update. */}
+              {phone && snapshot !== null && (
+                <UpdateBadge update={snapshot.update} inGame={snapshot.currentRun !== null} />
+              )}
               {/* Find: the command palette, outside the main nav (it is not a screen). */}
               <button
                 type="button"
@@ -1214,8 +1263,8 @@ export function App() {
                       onOpenProject={(link) => {
                         openLink.current(link);
                       }}
-                      onOpenShare={(code) => {
-                        openShare.current(code);
+                      onOpenShare={(code, from) => {
+                        openShare.current(code, from);
                       }}
                       onOpenFeed={() => {
                         navigate('feed');
@@ -1241,10 +1290,10 @@ export function App() {
                       }}
                       onOpenView={navigate}
                       onPlayInstallation={playInstallation}
-                      onNewInstallation={() => {
+                      onNewInstallation={(version = null, loader = null, bringIn = false) => {
                         // After navigate, which clears the request.
                         navigate('home');
-                        setCreateRequest({ version: null, loader: null, at: Date.now() });
+                        setCreateRequest({ version, loader, bringIn, at: Date.now() });
                       }}
                     />
                   )}
@@ -1261,6 +1310,16 @@ export function App() {
                     >
                       <Icon name={VIEW_ICONS[item]} />
                       <span className={styles.navLabel}>{strings.nav[item]}</span>
+                      {item === 'account' && achievements.unseen > 0 && (
+                        <span className={styles.railCount}>
+                          <span aria-hidden="true">
+                            {achievements.unseen > 99 ? '99+' : achievements.unseen}
+                          </span>
+                          <span className={styles.visuallyHidden}>
+                            {strings.achievements.newCount({ count: achievements.unseen })}
+                          </span>
+                        </span>
+                      )}
                     </button>
                   ))}
                   {snapshot !== null && (
@@ -1290,7 +1349,7 @@ export function App() {
                     menuClassName={styles.railMenu}
                   />
                 </nav>
-                {snapshot !== null && (
+                {!phone && snapshot !== null && (
                   <UpdateBadge update={snapshot.update} inGame={snapshot.currentRun !== null} />
                 )}
                 {snapshot !== null ? (
@@ -1611,6 +1670,7 @@ export function App() {
                             key={`${String(visits)}:${String(modsProject?.at ?? 0)}:${String(modsShare?.at ?? 0)}:${String(modsFolder?.at ?? 0)}`}
                             initialProject={modsProject?.id ?? null}
                             initialShare={modsShare?.code ?? null}
+                            initialShareFrom={modsShare?.from ?? null}
                             initialFolder={modsFolder?.id ?? null}
                             linked={modsProject?.linked === true}
                             snapshot={state.snapshot}
@@ -1803,6 +1863,7 @@ export function App() {
                   />
                 )}
                 {snapshot !== null && <PackUpdatePrompt instances={snapshot.instances} />}
+                {snapshot !== null && <SmoothAutoWindow instances={snapshot.instances} />}
                 <LaunchCheck
                   instances={snapshot?.instances ?? []}
                   onOpenMods={(instanceId) => {
@@ -1873,14 +1934,15 @@ export function App() {
                       setDrawerOpen(true);
                     }}
                   >
-                    <Icon name="more" />
+                    <Icon name={updateWaits ? 'update' : 'more'} />
                     <span className={styles.tabLabel}>
-                      {inDrawer ? strings.nav[view] : strings.nav.menu}
+                      {updateWaits
+                        ? strings.nav.update
+                        : inDrawer
+                          ? strings.nav[view]
+                          : strings.nav.menu}
                     </span>
-                    {(unseenAnswers > 0 ||
-                      (snapshot !== null && snapshot.update.phase !== 'idle')) && (
-                      <span className={styles.tabDot} aria-hidden="true" />
-                    )}
+                    {unseenAnswers > 0 && <span className={styles.tabDot} aria-hidden="true" />}
                   </button>
                 </nav>
               )}

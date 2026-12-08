@@ -209,6 +209,85 @@
   gap: var(--space-3);
 }
 
+/* Source rules inside "Add to the catalog": makes clear that name search is Modrinth-only
+   while CurseForge requires a direct project page link. */
+.sourceRules {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sourceRule {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  transition:
+    border-color var(--motion-duration) ease-out,
+    background-color var(--motion-duration) ease-out;
+}
+
+.sourceRule[data-active='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.sourceRuleIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-block-start: 0.1rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}
+
+.sourceRule[data-active='true'] .sourceRuleIcon {
+  background: var(--color-surface);
+  color: var(--color-accent-text);
+}
+
+.sourceRuleBody {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.sourceRuleLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.sourceRuleName {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.sourceRuleWay {
+  color: var(--color-text-2);
+}
+
+.sourceRule[data-active='true'] .sourceRuleWay {
+  color: var(--color-accent-text);
+}
+
+.sourceRuleExample {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  overflow-wrap: anywhere;
+}
+
 /* A project's poster, across the top of its card. */
 .banner {
   flex: 1 0 100%;
@@ -689,6 +768,34 @@
 
 .shareCard > p {
   margin: 0;
+}
+
+/* A player's own file behind a code. */
+.sharedFileHead {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.sharedFileIcon {
+  flex: none;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border-radius: var(--radius-sm);
+  image-rendering: pixelated;
+}
+
+.sharedFileText {
+  display: grid;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.sharedFileTags {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
 }
 
 .shareCode {

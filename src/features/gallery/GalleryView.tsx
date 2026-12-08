@@ -148,7 +148,6 @@ function Viewer({
   friendFor,
 }: ViewerProps) {
   const shot = shots[index];
-  const closeRef = useRef<HTMLButtonElement>(null);
   const deleteRef = useRef<HTMLButtonElement>(null);
   const figureRef = useRef<HTMLElement>(null);
   const stripRef = useRef<HTMLUListElement>(null);
@@ -166,7 +165,7 @@ function Viewer({
     flushSync(() => {
       setConfirming(false);
     });
-    if (had) (deleteRef.current ?? closeRef.current)?.focus();
+    if (had) deleteRef.current?.focus();
   };
   const count = shots.length;
   // While a delete goes, the viewer stays on its shot: what follows it is shown next.
@@ -221,7 +220,7 @@ function Viewer({
       title={groupName(instance)}
       onClose={onClose}
       full
-      initialFocus={asking ? 'dialog' : closeRef}
+      initialFocus={asking ? 'dialog' : undefined}
       returnFocus={returnFocus}
     >
       <div className={styles.viewerHead}>
@@ -363,9 +362,6 @@ function Viewer({
               {t.delete}
             </Button>
           )}
-          <Button ref={closeRef} size="small" onClick={onClose}>
-            {t.close}
-          </Button>
         </div>
       </footer>
       <LiveStatus>{copiedNote ?? message}</LiveStatus>
@@ -467,7 +463,6 @@ function ExampleViewer({
   onMove: (index: number) => void;
   onClose: () => void;
 }) {
-  const closeRef = useRef<HTMLButtonElement>(null);
   const figureRef = useRef<HTMLElement>(null);
   const count = EXAMPLES.length;
   const go = (next: number) => {
@@ -501,13 +496,7 @@ function ExampleViewer({
   if (src === undefined) return null;
   const label = (at: number) => t.openExample({ index: at + 1, count });
   return (
-    <Dialog
-      title={t.examples}
-      onClose={onClose}
-      full
-      initialFocus={closeRef}
-      returnFocus={returnFocus}
-    >
+    <Dialog title={t.examples} onClose={onClose} full returnFocus={returnFocus}>
       <div className={styles.viewerHead}>
         <p className={styles.meta}>{t.credit}</p>
         <span className={styles.position}>{t.position({ index: index + 1, count })}</span>
@@ -555,12 +544,6 @@ function ExampleViewer({
           </li>
         ))}
       </ul>
-      <footer className={styles.viewerActions}>
-        <span />
-        <Button ref={closeRef} size="small" onClick={onClose}>
-          {t.close}
-        </Button>
-      </footer>
     </Dialog>
   );
 }

@@ -23,7 +23,7 @@ pub mod sources;
 pub mod text;
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
@@ -430,13 +430,25 @@ fn draw_icons(shown: &[Shown], game: &mut Source, mods: &mut [Source]) -> BTreeM
     draw_items(items, game, mods)
 }
 
-/// Icons of `items` drawn from the game's jar and the mods' jars, at most
+/// Icons of `items`, as the game draws them in a slot; at most
 /// [`MAX_ICONS`].
 fn draw_items<'a>(
     items: impl Iterator<Item = &'a str>,
     game: &mut Source,
     mods: &mut [Source],
 ) -> BTreeMap<String, String> {
+    each_item(items, game, mods, self::icons::draw)
+}
+
+/// What `make` gives for each of `items` (at most [`MAX_ICONS`]), reading a
+/// mod's files from its own jar and the game's from the game's; a datapack
+/// has no textures.
+fn each_item<'a, T>(
+    items: impl Iterator<Item = &'a str>,
+    game: &mut Source,
+    mods: &mut [Source],
+    make: impl Fn(&str, &mut self::icons::Read<'_>) -> Option<T>,
+) -> BTreeMap<String, T> {
     // The namespaces each mod jar has assets of, read once.
     let spaces: Vec<HashSet<String>> = mods
         .iter()
@@ -447,8 +459,6 @@ fn draw_items<'a>(
                 .collect()
         })
         .collect();
-    // A mod's files are in its own jar, the game's in the game's; a
-    // datapack has no textures.
     let mut read = |namespace: &str, name: &str, most: u64| -> Option<Vec<u8>> {
         if namespace == "minecraft" {
             return game.read(name, most);
@@ -458,18 +468,38 @@ fn draw_items<'a>(
             .filter(|(_, has)| has.contains(namespace))
             .find_map(|(m, _)| m.read(name, most))
     };
-    let mut icons = BTreeMap::new();
+    let mut made = BTreeMap::new();
     let mut tried: HashSet<&str> = HashSet::new();
     for item in items {
-        if icons.len() >= MAX_ICONS || !tried.insert(item) {
+        if made.len() >= MAX_ICONS || !tried.insert(item) {
             continue;
         }
-        let drawn = self::icons::draw(item, &mut read);
-        if let Some(png) = drawn {
-            icons.insert(item.to_owned(), png);
+        if let Some(one) = make(item, &mut read) {
+            made.insert(item.to_owned(), one);
         }
     }
-    icons
+    made
+}
+
+/// The side and top faces of each plain block of `items` (`namespace:path`
+/// ids) in the inputs' game and mod jars, for the small cube a trophy of it
+/// is; other items are left out.
+pub fn block_faces(inputs: &Inputs, items: &[String]) -> BTreeMap<String, [String; 2]> {
+    let Some(mut game) = Source::open(&inputs.game_jar) else {
+        return BTreeMap::new();
+    };
+    let mut mods: Vec<Source> = inputs
+        .mod_jars
+        .iter()
+        .take(MAX_MODS)
+        .filter_map(|p| Source::open(p))
+        .collect();
+    each_item(
+        items.iter().map(String::as_str),
+        &mut game,
+        &mut mods,
+        self::icons::faces,
+    )
 }
 
 /// Items as an installation shows them, for another reader of its files
@@ -670,72 +700,115 @@ impl Progress {
             .map(|(i, _)| i)
     }
 
-    /// Advancements done whose last criterion was taken at `since` or later.
-    fn done_since(&self, since: i64) -> impl Iterator<Item = &str> {
+    /// The advancements done, each with when its last criterion was taken.
+    fn done_at(&self) -> impl Iterator<Item = (&str, Option<i64>)> {
         self.taken
             .iter()
-            .filter(move |(_, (done, _, at))| *done && at.is_some_and(|at| at >= since))
-            .map(|(id, _)| id.as_str())
+            .filter(|(_, (done, _, _))| *done)
+            .map(|(id, (_, _, at))| (id.as_str(), *at))
     }
 }
 
-/// Player files of a world's game written since a game started, at most.
+/// Player files of a world read in one look, at most.
 const MAX_PLAYERS_SINCE: usize = 16;
 
-/// How many advancements a game of an installation took, from its start
-/// (Unix seconds): those shown in the game whose last criterion is that
-/// recent, over the worlds and player files the game wrote since. Only the
-/// count leaves; recipes and advancements without `display` are not counted.
-pub fn taken_since(
+/// One advancement a player has, as a world's player file says.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Done {
+    /// The world's folder in `saves`.
+    pub world: String,
+    pub id: String,
+    /// When its last criterion was taken (Unix seconds), when the file says.
+    pub at: Option<i64>,
+    /// Taken by one of the `players` asked about, not by someone else in the world.
+    pub mine: bool,
+}
+
+/// The advancements the `players` (by UUID) have in the worlds of an
+/// installation: only those shown in the game (recipes and advancements
+/// without `display` are left out). With `since` (Unix seconds), every player
+/// file written since then is read, the others' too (`mine` tells them apart):
+/// the worlds a game just played.
+/// The world's own datapacks are not looked at, so their advancements are
+/// left out too.
+pub fn done_in(
     root: &crate::storage::paths::DataRoot,
     instance: crate::storage::paths::InstanceId,
-    since: i64,
-) -> u16 {
+    players: &[uuid::Uuid],
+    since: Option<i64>,
+) -> Vec<Done> {
     let game_dir = root.game_dir(instance);
-    let started =
-        SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(since.max(0).unsigned_abs());
-    let mut count = 0usize;
+    let started = since.map(|since| {
+        SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(since.max(0).unsigned_abs())
+    });
+    let names: HashSet<String> = players
+        .iter()
+        .map(|uuid| format!("{}.json", uuid.hyphenated()))
+        .collect();
+    let mut out = Vec::new();
     for world in crate::backup::worlds(&game_dir).iter().take(MAX_DATAPACKS) {
         let Ok(save) = crate::worlds::saves::world_dir(&game_dir, world) else {
             continue;
         };
         // Each file is opened through no link, its time read from the
         // handle: a pipe or a link the game left there is never waited on.
-        let files: Vec<fs::File> = PLAYER_DIRS
+        let mut candidates: Vec<(std::path::PathBuf, bool)> = PLAYER_DIRS
             .iter()
             .filter(|dir| crate::sandbox::plain_way(&save, &Path::new(dir).join("x")))
             .flat_map(|dir| {
                 entries(&save.join(dir), &[".json"], false, 1000)
                     .into_iter()
-                    .filter_map(|p| Some(Path::new(dir).join(p.file_name()?)))
+                    .filter_map(|p| {
+                        let name = p.file_name()?.to_str()?.to_owned();
+                        let mine = names.contains(&name);
+                        (mine || since.is_some()).then(|| (Path::new(dir).join(&name), mine))
+                    })
             })
-            .filter_map(|relative| crate::worlds::saves::open_in(&save, &relative).ok()?)
-            .filter(|file| {
-                file.metadata()
-                    .and_then(|m| m.modified())
-                    .is_ok_and(|at| at >= started)
+            .collect();
+        // The player's own first, when the world had many.
+        candidates.sort_by_key(|(_, mine)| !mine);
+        let files: Vec<(fs::File, bool)> = candidates
+            .into_iter()
+            .filter_map(|(relative, mine)| {
+                Some((crate::worlds::saves::open_in(&save, &relative).ok()??, mine))
+            })
+            .filter(|(file, _)| {
+                started.is_none_or(|started| {
+                    file.metadata()
+                        .and_then(|m| m.modified())
+                        .is_ok_and(|at| at >= started)
+                })
             })
             .take(MAX_PLAYERS_SINCE)
             .collect();
         if files.is_empty() {
             continue;
         }
-        let Some(catalog) = inputs_for(root, instance, &save, "en").and_then(|i| catalog(&i))
+        let Some(catalog) = inputs_for(root, instance, &save, "en")
+            .map(|inputs| Inputs {
+                datapacks: Vec::new(),
+                ..inputs
+            })
+            .and_then(|i| catalog(&i))
         else {
             continue;
         };
         let shown: HashSet<&str> = catalog.shown.iter().map(|s| s.id.as_str()).collect();
-        for file in files {
+        for (file, mine) in files {
             if let Some(bytes) = read_progress(file) {
                 let progress = Progress::parse(&bytes);
-                count += progress
-                    .done_since(since)
-                    .filter(|id| shown.contains(id))
-                    .count();
+                out.extend(progress.done_at().filter(|(id, _)| shown.contains(id)).map(
+                    |(id, at)| Done {
+                        world: world.clone(),
+                        id: id.to_owned(),
+                        at,
+                        mine,
+                    },
+                ));
             }
         }
     }
-    u16::try_from(count).unwrap_or(u16::MAX)
+    out
 }
 
 /// Where a save keeps its players' advancements: `players/advancements` since

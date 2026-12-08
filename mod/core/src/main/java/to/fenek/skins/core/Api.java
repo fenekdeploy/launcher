@@ -121,7 +121,8 @@ public final class Api {
 
     /** The PNG of a texture, checked against its hash and its declared size. */
     public byte[] texture(Texture texture) throws IOException {
-        byte[] png = request("GET", "/v1/textures/" + texture.hash, null, texture.kind.maxBytes());
+        String path = texture.kind == Rules.Kind.DECOR ? "/v1/decor/files/" : "/v1/textures/";
+        byte[] png = request("GET", path + texture.hash, null, texture.kind.maxBytes());
         if (png == null) {
             throw new IOException("texture not found");
         }
@@ -129,6 +130,19 @@ public final class Api {
             throw new IOException("texture does not match its description");
         }
         return png;
+    }
+
+    /** A cosmetic's model, checked against its hash. */
+    public DecorModel decorModel(String hash) throws IOException {
+        byte[] body = request("GET", "/v1/decor/files/" + hash, null, DecorModel.MAX_BYTES);
+        if (body == null || !sha256(body).equals(hash)) {
+            throw new IOException("model does not match its hash");
+        }
+        DecorModel model = DecorModel.parse(json(body));
+        if (model == null) {
+            throw new IOException("model breaks the rules");
+        }
+        return model;
     }
 
     /** Whether these bytes are the texture described: its hash, and a PNG of its size. */

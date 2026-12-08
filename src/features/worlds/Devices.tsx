@@ -2,7 +2,6 @@ import { Loading } from '../../components/Loading';
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Notice } from '../../components/Notice';
-import forms from '../../components/forms.module.css';
 import type { WorldsDevice } from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
 import { numberLocale, strings } from '../../lib/strings';
@@ -111,9 +110,6 @@ export function Devices({ onClose }: Props) {
           ))}
         </ul>
       )}
-      <div className={forms.actions}>
-        <Button onClick={onClose}>{strings.worlds.close}</Button>
-      </div>
     </Dialog>
   );
 }

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Button } from '../../../components/Button';
 import { Dialog } from '../../../components/Dialog';
 import dialog from '../../../components/Dialog.module.css';
 import { Notice } from '../../../components/Notice';
@@ -98,11 +97,6 @@ export function SaveDatapacks({
         </p>
       )}
       {error !== null && <Notice tone="danger">{error}</Notice>}
-      <div className={dialog.actions}>
-        <Button size="small" onClick={onClose}>
-          {t.close}
-        </Button>
-      </div>
     </Dialog>
   );
 }

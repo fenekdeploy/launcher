@@ -25,6 +25,41 @@ use crate::error::{ErrorCode, LauncherError, LauncherResult};
 use crate::storage::paths::{DataRoot, InstanceId};
 use tauri::{AppHandle, Runtime};
 
+/// The catalog's grant to a held own file: its own path `/v1/held/<64 hex>`,
+/// never another host, and the file's SHA-256.
+fn held_grant(value: &Value) -> Option<(String, String)> {
+    let hex64 =
+        |t: &str| t.len() == 64 && t.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'));
+    let path = value["url"].as_str()?;
+    let grant = path.strip_prefix("/v1/held/")?;
+    let sha256 = value["sha256"].as_str()?;
+    (hex64(grant) && hex64(sha256)).then(|| (path.to_owned(), sha256.to_owned()))
+}
+
+/// What the catalog's refusal of a held own file means to the player.
+fn held_problem(status: u16, value: &Value) -> LauncherError {
+    match (status, value["error"].as_str().unwrap_or_default()) {
+        (401, _) => super::signed_out(),
+        (403, "not_a_friend") => LauncherError::invalid_input(
+            "Until the check is done, only the friends of the player who shared this file can install it.",
+        ),
+        (403, _) | (409, _) => LauncherError::invalid_input(
+            "This file is still being checked. Try again in a few minutes.",
+        ),
+        (429, "held_full") => LauncherError::new(
+            ErrorCode::RateLimited,
+            "Many players already downloaded this file before it was checked. Wait until the check is done.",
+        ),
+        (429, _) => LauncherError::new(
+            ErrorCode::RateLimited,
+            "Too many requests to the catalog in a short time. Try again later.",
+        ),
+        (404, _) => unknown(),
+        (410, _) => gone(),
+        _ => server(),
+    }
+}
+
 /// The symbols of a code (services/mods/src/share.rs).
 const ALPHABET: &[u8] = b"23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 const LENGTH: usize = 8;
@@ -73,6 +108,78 @@ pub struct Share {
     pub game: Option<String>,
     pub loader: Option<String>,
     pub mods: Option<u32>,
+    /// A player's own file shared by this code, rather than a pack.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub file: Option<SharedFile>,
+}
+
+/// A player's own mod, resource pack or shader behind a code, as the
+/// catalog describes it for a friend's card and install.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SharedFile {
+    /// `mod`, `resourcepack` or `shader`.
+    pub kind: String,
+    pub summary: String,
+    /// The project's picture, from the catalog's own files.
+    pub icon: Option<String>,
+    /// The catalog still checks the file: it has no address yet.
+    pub checking: bool,
+    pub name: String,
+    pub size: u64,
+    /// SHA-256 and the address of a served file, which match each other.
+    #[serde(skip)]
+    pub sha256: Option<String>,
+    #[serde(skip)]
+    pub url: Option<url::Url>,
+}
+
+/// The longest summary a card shows.
+const MAX_SUMMARY: usize = 300;
+/// The largest own file believed (services/mods `player::MAX_FILE`).
+const MAX_FILE: u64 = 91 * 1024 * 1024;
+
+impl SharedFile {
+    fn from(value: &Value) -> Option<Self> {
+        let kind = value["kind"]
+            .as_str()
+            .filter(|k| matches!(*k, "mod" | "resourcepack" | "shader"))?;
+        let file = &value["file"];
+        let name = file["name"].as_str()?;
+        let wanted = if kind == "mod" { ".jar" } else { ".zip" };
+        if !super::content::plain_name(name) || !name.to_ascii_lowercase().ends_with(wanted) {
+            return None;
+        }
+        let size = file["size"].as_u64().filter(|n| *n > 0 && *n <= MAX_FILE)?;
+        let checking = value["checking"].as_bool().unwrap_or(true);
+        // A served file's address must be the catalog's own, named by its sum.
+        let (sha256, url) = match (file["sha256"].as_str(), file["url"].as_str()) {
+            (Some(sha), Some(url)) if !checking => {
+                let sha = sha.to_ascii_lowercase();
+                if sha.len() != 64 || !sha.bytes().all(|b| b.is_ascii_hexdigit()) {
+                    return None;
+                }
+                let url = super::our_file(url, &sha)?;
+                (Some(sha), Some(url))
+            }
+            _ => (None, None),
+        };
+        let icon = value["icon"]
+            .as_str()
+            .and_then(|i| url::Url::parse(i).ok())
+            .filter(|u| crate::net::SourcePolicy::ModsCatalog.allows(u))
+            .map(String::from);
+        Some(Self {
+            kind: kind.to_owned(),
+            summary: line(value["summary"].as_str().unwrap_or_default(), MAX_SUMMARY),
+            icon,
+            checking: url.is_none(),
+            name: name.to_owned(),
+            size,
+            sha256,
+            url,
+        })
+    }
 }
 
 /// The longest game version or loader name believed.
@@ -96,7 +203,7 @@ fn game_word(value: &Value) -> Option<String> {
 pub const CHECKED: usize = 20;
 
 impl Share {
-    fn from(value: &Value) -> Option<Self> {
+    pub(crate) fn from(value: &Value) -> Option<Self> {
         let code = read_code(value["code"].as_str()?)?;
         let version = value["version"].as_str().filter(|v| our_id(v))?;
         let project = value["project"].as_str().filter(|p| our_id(p))?;
@@ -116,6 +223,11 @@ impl Share {
             mods: value["mods"]
                 .as_u64()
                 .and_then(|n| u32::try_from(n.min(100_000)).ok()),
+            file: if value["file"].is_object() {
+                Some(SharedFile::from(value)?)
+            } else {
+                None
+            },
         })
     }
 }
@@ -220,6 +332,67 @@ impl Client {
             }
         }
         Ok(found)
+    }
+
+    /// A held own file's bytes (stage 2): the catalog gives a friend a
+    /// short-lived address of its own service, and the bytes must have the
+    /// SHA-256 it names and the size the code's answer said. Returns the SHA-256.
+    pub async fn held_file<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        code: &str,
+        size: u64,
+    ) -> LauncherResult<(String, Vec<u8>)> {
+        let code = read_code(code).ok_or_else(unknown)?;
+        let token = self.token(app).await?;
+        let response = self
+            .execute(
+                self.http
+                    .post(Self::url(&format!("/v1/shares/{code}/held")))
+                    .bearer_auth(token),
+            )
+            .await?;
+        let status = response.status().as_u16();
+        let bytes = crate::launcher_account::body_within(response, MAX_ANSWER_BYTES)
+            .await
+            .map_err(|_| server())?;
+        let value: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+        if status != 200 {
+            return Err(held_problem(status, &value));
+        }
+        let (path, sha256) = held_grant(&value).ok_or_else(server)?;
+        let response = self.execute(self.http.get(Self::url(&path))).await?;
+        if response.status().as_u16() == 410 {
+            return Err(gone());
+        }
+        if !response.status().is_success() {
+            return Err(server());
+        }
+        let limit = usize::try_from(size).map_err(|_| server())?;
+        let bytes = crate::launcher_account::body_within(response, limit)
+            .await
+            .map_err(|_| server())?;
+        use sha2::Digest as _;
+        if bytes.len() as u64 != size || hex::encode(sha2::Sha256::digest(&bytes)) != sha256 {
+            return Err(server());
+        }
+        Ok((sha256, bytes.to_vec()))
+    }
+
+    /// Where a code leads now, or `None` when it leads nowhere any more (removed
+    /// or blocked): a held own file's check at each start (`mods::held`).
+    pub async fn shared_now(&self, code: &str) -> LauncherResult<Option<Share>> {
+        let code = read_code(code).ok_or_else(unknown)?;
+        let (status, value) = Self::answer(
+            self.http.get(Self::url(&format!("/v1/shares/{code}"))),
+            MAX_ANSWER_BYTES,
+        )
+        .await?;
+        match status {
+            200 => Share::from(&value).map(Some).ok_or_else(server),
+            404 | 410 => Ok(None),
+            _ => Err(server()),
+        }
     }
 
     /// Where a code leads; open to anyone who has it.
@@ -577,6 +750,63 @@ mod tests {
             &"-".repeat(40),
         ] {
             assert_eq!(read_code(junk), None, "{junk:?}");
+        }
+    }
+
+    #[test]
+    fn a_players_file_is_believed_only_as_the_catalog_serves_it() {
+        let sha = "ab".repeat(32);
+        let mut value = json!({
+            "code": "K7QM3XRP",
+            "version": "0190a000-0000-7000-8000-000000000001",
+            "project": "0190a000-0000-7000-8000-000000000002",
+            "title": "Fire Swords", "created": 5,
+            "kind": "mod", "summary": "Hot\nswords", "checking": false,
+            "icon": format!("https://{}/f/{sha}/icon.png", super::super::FILES_HOST),
+            "file": {
+                "name": "fire-swords-1.0.jar", "size": 48000, "sha256": sha,
+                "url": format!("https://{}/f/{sha}/fire-swords-1.0.jar", super::super::FILES_HOST),
+            },
+        });
+        let file = Share::from(&value).unwrap().file.unwrap();
+        assert_eq!(file.kind, "mod");
+        assert_eq!(file.summary, "Hot swords");
+        assert!(!file.checking);
+        assert_eq!(file.sha256.as_deref(), Some(sha.as_str()));
+        assert!(file.url.is_some() && file.icon.is_some());
+
+        // Still being checked: no address, whatever the answer says.
+        value["checking"] = json!(true);
+        let file = Share::from(&value).unwrap().file.unwrap();
+        assert!(file.checking && file.url.is_none() && file.sha256.is_none());
+        value["checking"] = json!(false);
+
+        // An address elsewhere, or not named by the file's sum, is no file.
+        let mut elsewhere = value.clone();
+        elsewhere["file"]["url"] = json!(format!("https://evil.example/f/{sha}/x.jar"));
+        assert!(Share::from(&elsewhere).is_none());
+        let mut other_sum = value.clone();
+        other_sum["file"]["sha256"] = json!("cd".repeat(32));
+        assert!(Share::from(&other_sum).is_none());
+        // A foreign icon is left out, not believed.
+        let mut icon = value.clone();
+        icon["icon"] = json!("https://evil.example/i.png");
+        assert!(Share::from(&icon).unwrap().file.unwrap().icon.is_none());
+        for (key, bad) in [("kind", json!("datapack")), ("kind", json!("modpack"))] {
+            let mut v = value.clone();
+            v[key] = bad;
+            assert!(Share::from(&v).is_none(), "{key}");
+        }
+        for (key, bad) in [
+            ("name", json!("../mods/x.jar")),
+            ("name", json!("x.exe")),
+            ("name", json!(".jar")),
+            ("size", json!(0)),
+            ("size", json!(200_000_000u64)),
+        ] {
+            let mut v = value.clone();
+            v["file"][key] = bad;
+            assert!(Share::from(&v).is_none(), "{key}");
         }
     }
 

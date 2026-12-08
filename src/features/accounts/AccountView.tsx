@@ -1,5 +1,5 @@
 import { onPhone } from '../instances/onPhone';
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { MoreMenu, type MenuItem } from '../../app/MoreMenu';
 import buttons from '../../components/Button.module.css';
 import { Icon } from '../../components/Icon';
@@ -26,6 +26,13 @@ import { Links, PlayersTable } from './PlayersTable';
 import { useMicrosoftHeads } from './useMicrosoftHeads';
 import { ErrorHelp } from '../diagnostics/ErrorHelp';
 import { SignOutDialog } from './AccountSafety';
+import { AchievementsScreen } from '../achievements/AchievementsScreen';
+import { AchievementsStrip } from '../achievements/AchievementsStrip';
+import {
+  checkAchievements,
+  closeAchievements,
+  useAchievements,
+} from '../achievements/achievements';
 
 const t = strings.accountView;
 const a = strings.accounts;
@@ -121,6 +128,13 @@ export function AccountView({
   onOpenWorlds?: () => void;
 }) {
   const { account } = snapshot;
+  const achievements = useAchievements();
+  // Opened: what may be earned now (friends, the account) is looked at; left: the screen
+  // of achievements closes with it.
+  useEffect(() => {
+    void checkAchievements();
+    return closeAchievements;
+  }, []);
   const configured = snapshot.microsoftClientId === 'configured_unverified';
   const signIn = useCommand((requestId: string) => ipc.beginLogin(requestId));
   const cancel = useCommand((requestId: string, operationId: string) =>
@@ -223,6 +237,7 @@ export function AccountView({
     </>
   );
 
+  if (achievements.page) return <AchievementsScreen />;
   if (first) {
     return (
       <Screen title={strings.nav.account} headingRef={heading}>
@@ -294,6 +309,7 @@ export function AccountView({
       }
     >
       {notices}
+      {!ownIn && <AchievementsStrip />}
       <LauncherAccountCard
         view={own}
         texture={texture}

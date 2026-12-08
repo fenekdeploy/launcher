@@ -14,7 +14,8 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * What glows in the dark for Minecraft 1.20.2 to 1.21.1: the player drawn again over
- * itself in its skin's glow, at full light. One jar serves releases whose model draws with
+ * itself in its skin's glow, at full light. The player's cosmetics are drawn here too,
+ * so every loader and agent that adds this layer draws them. One jar serves releases whose model draws with
  * a different colour argument, so the model's parts are drawn one by one, a call all of
  * them share.
  */
@@ -27,15 +28,19 @@ public final class GlowLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
     public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player,
             float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw,
             float headPitch) {
-        body(getParentModel(), player, pose, buffers);
+        body(getParentModel(), player, pose, buffers, light);
     }
 
-    /** The player just drawn, again in its skin's glow if it has one. */
+    /**
+     * The player just drawn: its cosmetics ({@link DecorLayer}), then the player again in its
+     * skin's glow if it has one.
+     */
     public static void body(PlayerModel<?> model, AbstractClientPlayer player, PoseStack pose,
-            MultiBufferSource buffers) {
+            MultiBufferSource buffers, int light) {
         if (player.isInvisible()) {
             return;
         }
+        DecorLayer.render(model, player, pose, buffers, light);
         VertexConsumer buffer = buffer(buffers, player.getSkin().texture());
         if (buffer != null) {
             for (ModelPart part : new ModelPart[] {model.head, model.hat, model.body, model.rightArm, model.leftArm,

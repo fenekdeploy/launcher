@@ -516,10 +516,12 @@ pub fn problem(status: u16, code: &str) -> Option<LauncherError> {
         (409, "version_exists") => LauncherError::invalid_input(
             "A version with this number has already been published. Use a higher number.",
         ),
+        // The detail lets the dialog show the confirm block with this text.
         (403, "email_not_confirmed") => LauncherError::new(
             ErrorCode::AuthForbidden,
             "You need a confirmed email to publish modpacks. Open the email we sent you, or send it again in Accounts.",
-        ),
+        )
+        .with_detail("refusal", "email_not_confirmed"),
         (410, _) => LauncherError::invalid_input(
             "The catalog removed this pack, so it can no longer get new versions.",
         ),
@@ -547,6 +549,9 @@ pub fn problem(status: u16, code: &str) -> Option<LauncherError> {
         (400, "too_long") => {
             LauncherError::invalid_input("One of the modpack’s texts is too long.")
         }
+        (400, "words") => LauncherError::invalid_input(
+            "The modpack’s name or description has words or a link that can’t be shown to everyone. Change them and publish again.",
+        ),
         (400, "bad_icon") => LauncherError::invalid_input(
             "The icon must be a PNG, JPEG or WebP picture no larger than 2048 pixels.",
         ),

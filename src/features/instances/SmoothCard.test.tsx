@@ -35,7 +35,6 @@ const record: SmoothRecord = {
       step: 0,
       mods: [{ path: 'mods/c2me.jar', title: 'C2ME', number: '0.4.0' }],
     },
-    { name: 'gc', step: 0, gc: true },
     {
       name: 'video',
       step: 0,
@@ -51,7 +50,6 @@ const record: SmoothRecord = {
   next: 1,
   upcoming: ['ferritecore'],
   trial: { step: 0, seconds: 240, need: 600 },
-  gpu: true,
   skipped: [
     { part: 'lithium', reason: 'there' },
     { part: 'entityculling', reason: 'not_on_phone' },
@@ -66,7 +64,7 @@ function settled(over: Partial<SmoothRecord>): SmoothRecord {
   delete done.trial;
   return done;
 }
-const preview: SmoothPreview = { need: 'cpu', slow: false, first: ['c2me', 'gc', 'video', 'near'] };
+const preview: SmoothPreview = { need: 'cpu', slow: false, first: ['c2me', 'video', 'near'] };
 
 describe('SmoothCard', () => {
   afterEach(async () => {
@@ -108,7 +106,7 @@ describe('SmoothCard', () => {
     mockIPC((cmd) => {
       calls.push(cmd);
       if (cmd === 'smooth_need')
-        return { need: 'nodriver', slow: false, first: ['renderer', 'gc', 'video'] };
+        return { need: 'nodriver', slow: false, first: ['renderer', 'video'] };
       if (cmd === 'driver_offer') return { install: true, maker: 'intel' };
       return null;
     });
@@ -175,7 +173,6 @@ describe('SmoothCard', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/Particles: Decreased/)).toBeInTheDocument();
     expect(screen.getByText(/simulation distance: 12 → 5/)).toBeInTheDocument();
-    expect(screen.getByText('The game runs on the powerful graphics card')).toBeInTheDocument();
     expect(screen.getByText('The launcher stays out of the game’s way')).toBeInTheDocument();
     expect(screen.getByText("Next we'll try")).toBeInTheDocument();
     expect(screen.getByText(/The game needs less memory, mod FerriteCore/)).toBeInTheDocument();

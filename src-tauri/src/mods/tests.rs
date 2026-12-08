@@ -755,6 +755,26 @@ fn searches_are_checked_and_bounded() {
     assert_eq!(pairs["limit"], "50");
     assert_eq!(pairs["offset"], "10000");
     assert!(!pairs.contains_key("phone"));
+    assert!(!pairs.contains_key("players"));
+    // Players' projects are left out only on the parent's word, never the interface's.
+    let hidden = SearchQuery {
+        no_players: true,
+        ..Default::default()
+    };
+    assert_eq!(
+        hidden
+            .url()
+            .unwrap()
+            .query_pairs()
+            .find(|(k, _)| k == "players")
+            .map(|(_, v)| v.into_owned()),
+        Some("0".to_owned())
+    );
+    let asked: SearchQuery = serde_json::from_value(serde_json::json!({ "text": "" })).unwrap();
+    assert!(!asked.no_players);
+    assert!(
+        serde_json::from_value::<SearchQuery>(serde_json::json!({ "noPlayers": false })).is_err()
+    );
     let phone = SearchQuery {
         phone: true,
         ..Default::default()
@@ -860,10 +880,11 @@ fn a_publish_answer_without_words_keeps_its_status_and_plain_word() {
         let error = publish_problem(500, &json!({ "error": junk }));
         assert_eq!(details(&error), json!({"catalogStatus": 500}));
     }
-    // Answers with words of their own carry nothing more.
+    // Answers with words of their own carry no status; an unconfirmed email says so,
+    // for the confirm block.
     let error = publish_problem(403, &json!({"error": "email_not_confirmed"}));
     assert_eq!(error.code, crate::error::ErrorCode::AuthForbidden);
-    assert!(error.safe_details.is_none());
+    assert_eq!(details(&error), json!({"refusal": "email_not_confirmed"}));
 }
 
 // ----- content paths and names -----
@@ -1165,6 +1186,8 @@ fn locked(path: &str, project: u8, version: u8) -> LockedItem {
         requires: None,
         installed_at: 0,
         source: None,
+        from: None,
+        held_code: None,
     }
 }
 
@@ -1939,8 +1962,9 @@ fn on_a_phone_a_mod_with_libraries_only_for_computers_is_named() {
         .is_empty()
     );
 
-    // On macOS Apple Silicon: a mod shipping Windows+Linux (2+ other desktop OSes) or
-    // macOS Intel only triggers `other_platform`, while a single Windows `.dll` does not.
+    // On macOS Apple Silicon: a mod shipping macOS Intel only triggers
+    // `other_platform`; Windows and Linux libraries alone, or a single Windows `.dll`,
+    // do not.
     let desktop_local = [
         jar("mods/phys.jar", "phys", &["windows-x64", "linux-x64"]),
         jar("mods/intel.jar", "intel", &["macos-x64"]),
@@ -1970,10 +1994,92 @@ fn on_a_phone_a_mod_with_libraries_only_for_computers_is_named() {
         .collect();
     assert_eq!(
         mac_found,
-        [
-            ("other_platform", "phys.jar", vec!["windows", "linux"]),
-            ("other_platform", "intel.jar", vec!["macos-x64"]),
-        ]
+        [("other_platform", "intel.jar", vec!["macos-x64"])]
+    );
+}
+
+#[test]
+fn what_a_modpack_ships_as_it_is_is_no_problem() {
+    // BattleArmory TACZ ships a Fabric mod its Forge skips, and Cataclysm without
+    // the library it asks for: the author's choice, played as it is.
+    let forge = |path: &str, id: &str, needs: &str| content::LocalJar {
+        natives: mod_meta::Natives::default(),
+        path: path.to_owned(),
+        manifests: serde_json::from_value(json!([{
+            "loader": "forge",
+            "mods": [{"id": id, "version": "1.0"}],
+            "needs": if needs.is_empty() {
+                json!([])
+            } else {
+                json!([{"by": id, "id": needs, "versions": []}])
+            },
+        }]))
+        .unwrap(),
+    };
+    let fabric_only = content::LocalJar {
+        natives: mod_meta::Natives::default(),
+        path: "mods/lights.jar".to_owned(),
+        manifests: serde_json::from_value(fabric_jar("lights", "1", &[])).unwrap(),
+    };
+    let target = Target {
+        game: "1.20.1".to_owned(),
+        loader: Some(crate::loader::LoaderKind::Forge),
+        loader_version: Some("1.20.1-47.4.0".to_owned()),
+    };
+    let entry = |path: &str| super::pack::PackEntry {
+        path: path.to_owned(),
+        sha256: "0".repeat(64),
+    };
+    let lock = ContentLock {
+        pack: Some(super::pack::PackLock {
+            project_id: id(10),
+            version_id: id(11),
+            title: "Pack".to_owned(),
+            version_number: "1".to_owned(),
+            icon: None,
+            files: vec![entry("mods/cataclysm.jar"), entry("mods/lights.jar")],
+            overrides: vec![entry("config/x.toml")],
+            installed_at: 0,
+            share: None,
+            auto_update: false,
+            declined: None,
+            unfollowed: false,
+            listed: None,
+        }),
+        ..ContentLock::default()
+    };
+    let host = mod_meta::HostTarget::WindowsX64;
+    let mut local = vec![
+        forge("mods/cataclysm.jar", "cataclysm", "lionfishapi"),
+        fabric_only.clone(),
+    ];
+    assert!(content::check_folder_for(&target, &lock, &local, &[], host).is_empty());
+    // A mod the player adds is checked as any.
+    local.push(forge("mods/added.jar", "added", "nothere"));
+    let kinds = |found: Vec<content::SetProblem>| -> Vec<String> {
+        found.into_iter().map(|p| p.kind).collect()
+    };
+    assert_eq!(
+        kinds(content::check_folder_for(&target, &lock, &local, &[], host)),
+        ["missing"]
+    );
+    // Once a mod of the pack is out, the set is no longer the author's.
+    local[1].path = "mods/lights.jar.disabled".to_owned();
+    assert_eq!(
+        kinds(content::check_folder_for(&target, &lock, &local, &[], host)),
+        ["missing", "missing"]
+    );
+    // Without a pack, everything is said.
+    local[1].path = "mods/lights.jar".to_owned();
+    assert_eq!(
+        kinds(content::check_folder_for(
+            &target,
+            &ContentLock::default(),
+            &local,
+            &[],
+            host
+        )),
+        ["missing", "missing", "other_loader"]
     );
 }
 
@@ -1984,8 +2090,9 @@ fn native_info_distinguishes_optional_dll_mandatory_mismatch_and_manual_override
         super::native_info(&win_linux, mod_meta::HostTarget::MacosArm64);
     assert_eq!(targets, ["windows-x64", "linux-x64"]);
     assert!(overrides.is_empty());
-    assert_eq!(compat, "likely_incompatible");
-    assert_eq!(platforms, ["windows", "linux"]);
+    // Libraries for other systems alone say nothing about this one (CorgiLib).
+    assert_eq!(compat, "ok");
+    assert!(platforms.is_empty());
 
     // Single Windows `.dll` stays quiet on macOS, but flags Windows ARM64 and Android.
     let single_win = json!({ "nativeTargets": ["windows-x64"] });
@@ -2345,6 +2452,113 @@ async fn packs_may_not_fit_with_a_warning() {
     .unwrap();
     assert_eq!(plan.misfit, Some(Misfit::WrongGame));
     assert_eq!(plan.items[0].path, "resourcepacks/faithful.zip");
+}
+
+#[tokio::test]
+async fn an_add_on_brings_its_base_pack_and_lies_on_it() {
+    let mut fake = Fake::default();
+    fake.add_project(1, "resourcepack", "Golden Days Alpha");
+    fake.add_project(2, "resourcepack", "Golden Days Base");
+    fake.add_project(3, "mod", "Entity Texture Features");
+    fake.add_project(4, "mod", "Gone");
+    let addon = fake.add_version(
+        10,
+        1,
+        "golden-alpha.zip",
+        json!({"loaders": ["minecraft"], "dependencies": [
+            {"kind": "required", "projectId": id(2)},
+            {"kind": "required", "projectId": id(3)},
+            {"kind": "required", "projectId": id(4)},
+            {"kind": "required"},
+        ]}),
+    );
+    fake.add_version(20, 2, "golden-base.zip", json!({"loaders": ["minecraft"]}));
+    fake.add_version(30, 3, "etf.jar", json!({}));
+    let dir = tempfile::tempdir().unwrap();
+    let plan = content::plan(
+        &fake,
+        dir.path(),
+        &fabric(),
+        &ContentLock::default(),
+        &wanted(&addon),
+        &[],
+    )
+    .await
+    .unwrap();
+    // What has no version here, or no page, leaves the pack to go in as before.
+    assert!(plan.ready(), "{plan:?}");
+    let mut paths: Vec<(&str, &str, bool)> = plan
+        .items
+        .iter()
+        .map(|i| (i.path.as_str(), i.kind.as_str(), i.dependency))
+        .collect();
+    paths.sort();
+    assert_eq!(
+        paths,
+        [
+            ("mods/etf.jar", "mod", true),
+            ("resourcepacks/golden-alpha.zip", "resourcepack", false),
+            ("resourcepacks/golden-base.zip", "resourcepack", true),
+        ]
+    );
+    assert_eq!(plan.packs_on, ["golden-base.zip", "golden-alpha.zip"]);
+
+    // Without a loader the mod cannot come; the base still does.
+    let vanilla = Target {
+        game: "1.21.1".to_owned(),
+        loader: None,
+        loader_version: None,
+    };
+    let plan = content::plan(
+        &fake,
+        dir.path(),
+        &vanilla,
+        &ContentLock::default(),
+        &wanted(&addon),
+        &[],
+    )
+    .await
+    .unwrap();
+    assert!(plan.ready(), "{plan:?}");
+    let names: Vec<&str> = plan.items.iter().map(|i| i.file_name.as_str()).collect();
+    assert_eq!(names, ["golden-alpha.zip", "golden-base.zip"]);
+}
+
+#[tokio::test]
+async fn a_base_pack_there_already_is_turned_on_under_the_add_on() {
+    let mut fake = Fake::default();
+    fake.add_project(1, "resourcepack", "Golden Days Alpha");
+    fake.add_project(2, "resourcepack", "Golden Days Base");
+    let addon = fake.add_version(
+        10,
+        1,
+        "golden-alpha.zip",
+        json!({"loaders": ["minecraft"], "dependencies": [
+            {"kind": "required", "projectId": id(2)},
+        ]}),
+    );
+    fake.add_version(20, 2, "golden-base.zip", json!({"loaders": ["minecraft"]}));
+    let dir = tempfile::tempdir().unwrap();
+    touch(dir.path(), "resourcepacks/golden-base.zip.disabled");
+    let mut lock = ContentLock::default();
+    let mut base = locked("resourcepacks/golden-base.zip", 2, 20);
+    base.kind = "resourcepack".to_owned();
+    lock.items.push(base);
+    let plan = content::plan(&fake, dir.path(), &fabric(), &lock, &wanted(&addon), &[])
+        .await
+        .unwrap();
+    let names: Vec<&str> = plan.items.iter().map(|i| i.file_name.as_str()).collect();
+    assert_eq!(names, ["golden-alpha.zip"]);
+    assert_eq!(plan.turn_on.len(), 1);
+    assert_eq!(plan.packs_on, ["golden-base.zip", "golden-alpha.zip"]);
+
+    // A pack on its own is left for the player to turn on, as before.
+    fake.add_project(5, "resourcepack", "Faithful");
+    let alone = fake.add_version(50, 5, "faithful.zip", json!({"loaders": ["minecraft"]}));
+    let plan = content::plan(&fake, dir.path(), &fabric(), &lock, &wanted(&alone), &[])
+        .await
+        .unwrap();
+    assert!(plan.packs_on.is_empty());
 }
 
 #[tokio::test]
@@ -3306,6 +3520,14 @@ mod packs {
         let choice = good.loader_choice().unwrap().unwrap();
         assert_eq!(choice.kind, LoaderKind::Forge);
         assert_eq!(choice.version, "1.20.1-47.2.0");
+        let neo_legacy = PackInfo::from(&info(
+            vec![file_json("mods/a.jar", jar)],
+            archive,
+            json!({ "kind": "neoforge", "version": "47.1.106" }),
+        ));
+        let neo_choice = neo_legacy.loader_choice().unwrap().unwrap();
+        assert_eq!(neo_choice.kind, LoaderKind::NeoForge);
+        assert_eq!(neo_choice.version, "1.20.1-47.1.106");
         assert_eq!(good.graphics, crate::graphics::PackGraphics::default());
         // The author's graphics: only the two words; junk installs all the same.
         let mut answer = info(vec![file_json("mods/a.jar", jar)], archive, Value::Null);
@@ -3983,6 +4205,7 @@ mod packs {
         // The other loaders the app installs, by its names.
         for (kind, version, id) in [
             (LoaderKind::NeoForge, "21.1.262", "neoforge-21.1.262"),
+            (LoaderKind::NeoForge, "1.20.1-47.1.106", "neoforge-47.1.106"),
             (LoaderKind::Fabric, "0.16.14", "fabric-0.16.14"),
             (LoaderKind::Quilt, "0.29.2", "quilt-0.29.2"),
         ] {
@@ -4475,6 +4698,115 @@ mod packs {
         assert!(content::load_lock(&root, id).pack.is_none());
         assert!(!root.instance_dir(id).join("pack").exists());
     }
+
+    #[test]
+    fn pack_info_parses_check_fix_strictly() {
+        let mut raw = info(vec![], &mrpack(&[], None), Value::Null);
+        raw["check"] = json!({
+            "state": "works",
+            "fix": {
+                "memoryMib": 6144,
+                "javaMajor": 21,
+                "disable": "broken-mod.jar"
+            }
+        });
+        let pack = PackInfo::from(&raw);
+        let check = pack.check.as_ref().expect("check parsed");
+        assert_eq!(check.state, "works");
+        let fix = pack.check_fix().expect("fix parsed");
+        assert_eq!(fix.memory_mib, Some(6144));
+        assert_eq!(fix.java_major, Some(21));
+        assert_eq!(fix.disable.as_deref(), Some("broken-mod.jar"));
+
+        // Invalid fix fields are dropped rather than breaking the pack.
+        raw["check"] = json!({
+            "state": "works",
+            "fix": {
+                "memoryMib": 128,
+                "javaMajor": 99,
+                "disable": "../evil.jar"
+            }
+        });
+        let pack = PackInfo::from(&raw);
+        assert!(pack.ready());
+        assert!(pack.check_fix().is_none());
+    }
+
+    #[tokio::test]
+    async fn apply_pack_turns_off_mod_named_by_check_fix() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+        let id = InstanceId::generate();
+        let installer = content::Installer::new("0.0.0-test").unwrap();
+
+        let bad_bytes = b"bad-mod-jar";
+        let good_bytes = b"good-mod-jar";
+        let archive = mrpack(&[("overrides/mods/ov-bad.jar", b"ov-bad-jar")], None);
+        let mut raw = info(
+            vec![
+                file_json("mods/bad.jar", bad_bytes),
+                file_json("mods/good.jar", good_bytes),
+            ],
+            &archive,
+            Value::Null,
+        );
+        raw["check"] = json!({
+            "state": "works",
+            "fix": { "disable": "bad.jar" }
+        });
+        let pack = PackInfo::from(&raw);
+        put(&root.instance_dir(id).join("pack/archive.mrpack"), &archive);
+        put(&root.game_dir(id).join("mods/bad.jar"), bad_bytes);
+        put(&root.game_dir(id).join("mods/good.jar"), good_bytes);
+
+        installer
+            .apply_pack(
+                &root,
+                id,
+                &pack,
+                meta(10),
+                &crate::mods::pack::PackPicks::default(),
+                &CancelToken::new(),
+                &|_| {},
+            )
+            .await
+            .unwrap();
+        assert!(!root.game_dir(id).join("mods/bad.jar").exists());
+        assert!(root.game_dir(id).join("mods/bad.jar.disabled").is_file());
+        assert!(root.game_dir(id).join("mods/good.jar").is_file());
+
+        // Override jar disabled on fresh install.
+        let id2 = InstanceId::generate();
+        raw["check"] = json!({
+            "state": "works",
+            "fix": { "disable": "ov-bad.jar" }
+        });
+        let pack2 = PackInfo::from(&raw);
+        put(
+            &root.instance_dir(id2).join("pack/archive.mrpack"),
+            &archive,
+        );
+        put(&root.game_dir(id2).join("mods/bad.jar"), bad_bytes);
+        put(&root.game_dir(id2).join("mods/good.jar"), good_bytes);
+        installer
+            .apply_pack(
+                &root,
+                id2,
+                &pack2,
+                meta(10),
+                &crate::mods::pack::PackPicks::default(),
+                &CancelToken::new(),
+                &|_| {},
+            )
+            .await
+            .unwrap();
+        assert!(!root.game_dir(id2).join("mods/ov-bad.jar").exists());
+        assert!(
+            root.game_dir(id2)
+                .join("mods/ov-bad.jar.disabled")
+                .is_file()
+        );
+    }
 }
 
 #[tokio::test]
@@ -4844,6 +5176,28 @@ mod imports {
         assert_eq!(
             import::pick_loader_version(&forge, Some("1.0")).as_deref(),
             Some("1.20.1-47.3.0")
+        );
+        let suffixed = [
+            v(
+                "1.7.10-10.13.4.1614-1.7.10",
+                "10.13.4.1614-1.7.10",
+                true,
+                true,
+            ),
+            v(
+                "1.7.10-10.13.4.1558-1.7.10",
+                "10.13.4.1558-1.7.10",
+                false,
+                false,
+            ),
+        ];
+        assert_eq!(
+            import::pick_loader_version(&suffixed, Some("10.13.4.1558")).as_deref(),
+            Some("1.7.10-10.13.4.1558-1.7.10")
+        );
+        assert_eq!(
+            import::pick_loader_version(&suffixed, Some("1.7.10-10.13.4.1558")).as_deref(),
+            Some("1.7.10-10.13.4.1558-1.7.10")
         );
         let fabric = [
             v("0.17.0-beta", "0.17.0-beta", false, false),
@@ -5265,7 +5619,7 @@ mod imports {
             Option<LoaderKind>,
             Option<&'a str>,
         );
-        let cases: [Case; 9] = [
+        let cases: [Case; 12] = [
             ("1.21.1", None, Some("1.21.1"), None, None),
             (
                 "fabric-loader-0.16.9-1.21.1",
@@ -5308,6 +5662,27 @@ mod imports {
                 Some("1.20.2"),
                 Some(LoaderKind::NeoForge),
                 Some("20.2.86"),
+            ),
+            (
+                "neoforge-26.1.2.122",
+                None,
+                Some("26.1.2"),
+                Some(LoaderKind::NeoForge),
+                Some("26.1.2.122"),
+            ),
+            (
+                "neoforge-26.3.0.88",
+                None,
+                Some("26.3"),
+                Some(LoaderKind::NeoForge),
+                Some("26.3.0.88"),
+            ),
+            (
+                "neoforge-47.1.106",
+                None,
+                Some("1.20.1"),
+                Some(LoaderKind::NeoForge),
+                Some("47.1.106"),
             ),
             ("1.20.1-OptiFine_HD_U_I6", None, Some("1.20.1"), None, None),
             ("My pack", Some("1.19.2"), Some("1.19.2"), None, None),
@@ -6541,6 +6916,7 @@ mod shared_packs {
                 game: None,
                 loader: None,
                 mods: None,
+                file: None,
             },
         );
         fake
@@ -6589,6 +6965,7 @@ mod shared_packs {
             custom_java: None,
             java_major: None,
             smooth: None,
+            smooth_declined: false,
             gamepad: None,
             rtx: None,
             frames: None,
@@ -8254,4 +8631,139 @@ async fn needed_by_many_ignores_co_selected_dependents_and_finds_shared_unused_l
         .await;
     assert_eq!(res_all.needed_by, vec!["Other App"]);
     assert!(res_all.unused.is_empty());
+}
+
+/// A code's answer for a player's own file, served or still checked.
+fn shared_file(checking: bool) -> share::Share {
+    let sha = "ab".repeat(32);
+    share::Share::from(&json!({
+        "code": "K7QM3XRP",
+        "version": "0190a000-0000-7000-8000-000000000001",
+        "project": "0190a000-0000-7000-8000-000000000002",
+        "title": "Fire Swords", "created": 5,
+        "kind": "mod", "summary": "", "checking": checking,
+        "file": {
+            "name": "fire-swords.jar", "size": 48000, "sha256": sha,
+            "url": format!("https://{}/f/{sha}/fire-swords.jar", super::FILES_HOST),
+        },
+    }))
+    .unwrap()
+}
+
+#[tokio::test]
+async fn a_shared_file_is_installed_only_when_served_and_its_name_is_free() {
+    let (_dir, root, instance_id) = instance();
+    let game = root.game_dir(instance_id);
+    let installer = content::Installer::new("0.0.0-test").unwrap();
+    let cancel = crate::download::CancelToken::new();
+    // Still being checked: nothing to download yet.
+    let error = installer
+        .install_shared(
+            &root,
+            instance_id,
+            &shared_file(true),
+            "Kira",
+            None,
+            &cancel,
+        )
+        .await
+        .unwrap_err();
+    assert!(error.message.contains("being checked"), "{error:?}");
+    // The player's own file by that name stays where it is.
+    fs::create_dir_all(game.join("mods")).unwrap();
+    fs::write(game.join("mods/fire-swords.jar"), b"mine").unwrap();
+    let error = installer
+        .install_shared(
+            &root,
+            instance_id,
+            &shared_file(false),
+            "Kira",
+            None,
+            &cancel,
+        )
+        .await
+        .unwrap_err();
+    assert!(error.message.contains("already"), "{error:?}");
+    assert_eq!(
+        fs::read(game.join("mods/fire-swords.jar")).unwrap(),
+        b"mine"
+    );
+    // A pack's code is no single file.
+    let mut pack = shared_file(false);
+    pack.file = None;
+    assert!(
+        installer
+            .install_shared(&root, instance_id, &pack, "Kira", None, &cancel)
+            .await
+            .is_err()
+    );
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn a_shared_file_never_follows_a_link_in_place_of_the_mods_folder() {
+    let (_dir, root, instance_id) = instance();
+    let game = root.game_dir(instance_id);
+    let outside = tempfile::tempdir().unwrap();
+    fs::create_dir_all(&game).unwrap();
+    let _ = fs::remove_dir_all(game.join("mods"));
+    std::os::unix::fs::symlink(outside.path(), game.join("mods")).unwrap();
+    let installer = content::Installer::new("0.0.0-test").unwrap();
+    let cancel = crate::download::CancelToken::new();
+    assert!(
+        installer
+            .install_shared(
+                &root,
+                instance_id,
+                &shared_file(false),
+                "Kira",
+                None,
+                &cancel
+            )
+            .await
+            .is_err()
+    );
+    // Nor do a held file's bytes.
+    let held = Some(("cd".repeat(32), b"jar".to_vec()));
+    assert!(
+        installer
+            .install_shared(
+                &root,
+                instance_id,
+                &shared_file(true),
+                "Kira",
+                held,
+                &cancel
+            )
+            .await
+            .is_err()
+    );
+    assert_eq!(fs::read_dir(outside.path()).unwrap().count(), 0);
+}
+
+#[tokio::test]
+async fn a_held_file_is_placed_from_its_checked_bytes_and_keeps_its_code() {
+    let (_dir, root, instance_id) = instance();
+    let game = root.game_dir(instance_id);
+    let installer = content::Installer::new("0.0.0-test").unwrap();
+    let cancel = crate::download::CancelToken::new();
+    let held = Some(("cd".repeat(32), b"jar bytes".to_vec()));
+    let path = installer
+        .install_shared(
+            &root,
+            instance_id,
+            &shared_file(true),
+            "Kira",
+            held,
+            &cancel,
+        )
+        .await
+        .unwrap();
+    assert_eq!(path, "mods/fire-swords.jar");
+    assert_eq!(fs::read(game.join(&path)).unwrap(), b"jar bytes");
+    let lock = content::load_lock(&root, instance_id);
+    let item = lock.at(&path).unwrap();
+    assert_eq!(item.held_code.as_deref(), Some("K7QM-3XRP"));
+    assert_eq!(item.sha256, "cd".repeat(32));
+    assert_eq!(item.from.as_deref(), Some("Kira"));
 }

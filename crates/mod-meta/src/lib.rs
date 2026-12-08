@@ -88,6 +88,10 @@ fn is_false(b: &bool) -> bool {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Manifest {
     pub loader: Loader,
+    /// Read from `mcmod.info`, which only Forge before 1.13 reads: a jar made for
+    /// both keeps it beside its `mods.toml`, which those games never read.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub mcmod: bool,
     /// The mods in the jar: its own first, then those of jars inside it.
     pub mods: Vec<Provided>,
     /// What those mods need to start.

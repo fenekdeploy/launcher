@@ -228,7 +228,7 @@ fn assets(dir: &Path) -> (PathBuf, PathBuf) {
     (index, objects)
 }
 
-fn inputs(dir: &Path, language: &str) -> Inputs {
+pub(crate) fn inputs(dir: &Path, language: &str) -> Inputs {
     Inputs {
         game_jar: game_jar(dir),
         assets: Some(assets(dir)),
@@ -779,7 +779,11 @@ fn what_a_game_took_is_told_by_the_criteria_times() {
     let since = chrono::DateTime::parse_from_rfc3339("2026-11-14T09:30:00Z")
         .unwrap()
         .timestamp();
-    let mut taken: Vec<_> = progress.done_since(since).collect();
+    let mut taken: Vec<_> = progress
+        .done_at()
+        .filter(|(_, at)| at.is_some_and(|at| at >= since))
+        .map(|(id, _)| id)
+        .collect();
     taken.sort_unstable();
     // 12:30 +0300 is 09:30 UTC; not done or undated ones never count.
     assert_eq!(

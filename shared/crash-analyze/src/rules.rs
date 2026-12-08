@@ -1399,6 +1399,17 @@ fn native(cx: &Context) -> Option<CoreDiagnosis> {
     Some(d)
 }
 
+/// Non-fatal desktop-library stderr messages emitted when Linux Landlock blocks
+/// writes to `$HOME/.cache` or `$HOME/.config/pulse`: never the cause of a crash.
+fn is_benign_access_warning(line: &str) -> bool {
+    line.contains("dconf-CRITICAL")
+        || line.contains("dconf-WARNING")
+        || line.contains("for shader cache (Permission denied)")
+        || line.contains("Failed to create secure directory (")
+        || line.contains("Fontconfig error:")
+        || line.contains("Fontconfig warning:")
+}
+
 fn system(cx: &Context) -> Option<CoreDiagnosis> {
     static DISK: LazyLock<Regex> = LazyLock::new(|| {
         re(
@@ -1407,14 +1418,31 @@ fn system(cx: &Context) -> Option<CoreDiagnosis> {
     });
     static ACCESS: LazyLock<Regex> = LazyLock::new(|| {
         re(
-            r"AccessDeniedException: (\S+)|FileSystemException: (\S+?): The process cannot access the file|being used by another process|Permission denied",
+            r"AccessDeniedException: (\S+)|FileSystemException: (\S+?): The process cannot access the file|FileNotFoundException: ([^\n(]+?)\s*\(Permission denied\)|being used by another process|Permission denied",
         )
     });
     if let Some((line, _)) = cx.find(&DISK) {
         return Some(diagnosis(CrashKind::DiskFull, &[], vec![line]));
     }
-    if let Some((line, c)) = cx.find(&ACCESS) {
-        let path = c.get(1).or(c.get(2)).map(|m| m.as_str());
+    // When the game wrote a crash report, its fatal exception lives there: an
+    // earlier caught Permission denied warning in stdout/stderr must not hide it.
+    let search_lines: &[String] = if cx.report.is_empty() {
+        &cx.lines
+    } else {
+        &cx.report
+    };
+    let found = search_lines.iter().find_map(|line| {
+        if is_benign_access_warning(line) {
+            return None;
+        }
+        ACCESS.captures(line).map(|c| (line.clone(), c))
+    });
+    if let Some((line, c)) = found {
+        let path = c
+            .get(1)
+            .or(c.get(2))
+            .or(c.get(3))
+            .map(|m| m.as_str().trim());
         // In the sandbox: a refused file outside the game's folder. Only its name
         // is kept, as for any file here.
         if let (Some(own), Some(path)) = (&cx.sandbox, path) {

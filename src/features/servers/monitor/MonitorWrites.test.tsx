@@ -802,6 +802,29 @@ describe('votes in the catalog', () => {
     expect(sent(calls, 'monitor_vote')).toHaveLength(2);
   });
 
+  it('shows the confirm block for an unconfirmed email and votes once it is confirmed', async () => {
+    let votes = 0;
+    const calls = backend({
+      monitor_page: () => ({ servers: [one], ads: [], total: 1, page: 1, pages: 1, moved: 0 }),
+      monitor_categories: () => [],
+      monitor_server: () => details,
+      monitor_vote: () => {
+        votes += 1;
+        return votes === 1 ? 'email_not_confirmed' : { votes: 4 };
+      },
+      launcher_account_recheck: () => true,
+    });
+    render(<MonitorView snapshot={signedIn()} onBack={() => {}} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'More about Server 1' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Vote' }));
+    expect(await screen.findByText('Only accounts with a confirmed email can vote.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Resend email' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+    expect(await screen.findByText(/^Thanks! Votes: .?4.?$/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Check again' })).toBeNull();
+    expect(sent(calls, 'monitor_vote')).toHaveLength(2);
+  });
+
   it('opens «My servers» and «Add a server» from the catalog', async () => {
     backend({
       monitor_page: () => ({ servers: [], ads: [], total: 0, page: 1, pages: 1, moved: 0 }),

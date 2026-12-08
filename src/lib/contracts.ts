@@ -6,6 +6,8 @@
 // and in dto.rs on incompatible changes; the two ship in one binary, so it records
 // the version rather than being checked at run time.
 
+import type { GuideRing, GuideStep } from '../app/guideWords';
+
 export const API_SCHEMA_VERSION = 1;
 
 /** Whether a project-owned Microsoft public-client ID was supplied at build time. */
@@ -468,10 +470,10 @@ export interface SmoothOption {
 
 /** A part left out, and why. */
 export interface SmoothSkipped {
-  /** The plan's name of the part (`renderer`, `c2me`, `gc`, `video`...). */
+  /** The plan's name of the part (`renderer`, `c2me`, `video`...). */
   part: string;
   /**
-   * `there`, `no_version`, `not_on_phone`, `in_the_way`, `no_loader`, `offline`, `own_gc`,
+   * `there`, `no_version`, `not_on_phone`, `in_the_way`, `no_loader`, `offline`,
    * `light_already`, `no_copy` (the worlds could not be copied first) or `unknown`.
    */
   reason: string;
@@ -486,7 +488,6 @@ export interface SmoothPart {
   step: number;
   mods?: SmoothMod[];
   options?: SmoothOption[];
-  gc?: boolean;
   /** The game's window without Retina on a Mac. */
   retina?: boolean;
 }
@@ -619,14 +620,16 @@ export interface SmoothRecord {
   upcoming?: string[];
   /** The check of the last step, while it counts. */
   trial?: SmoothTrial;
-  /** Windows is asked for the fast graphics card for Java at launch. */
-  gpu?: boolean;
   skipped?: SmoothSkipped[];
   removed?: SmoothRemoved[];
   /** The last counted game before it was turned on. */
   before?: FrameSample;
   /** How the games ran with the steps it kept. */
   after?: FrameSample;
+  /** It turned itself on after a slow game. */
+  auto?: boolean;
+  /** The player answered the window that says so. */
+  told?: boolean;
 }
 
 export interface SmoothPayload {
@@ -1051,6 +1054,7 @@ export interface VoiceDevices {
 /** Why a call or the microphone check failed. */
 export type VoiceProblem =
   | 'signed_out'
+  | 'email_not_confirmed'
   | 'network'
   | 'not_friends'
   | 'muted'
@@ -1067,6 +1071,7 @@ export type VoiceProblem =
 
 export const VOICE_PROBLEMS: readonly VoiceProblem[] = [
   'signed_out',
+  'email_not_confirmed',
   'network',
   'not_friends',
   'muted',
@@ -1531,6 +1536,84 @@ export interface FenekAnswer {
   title: string;
   action: FenekAction | '';
   mark: string;
+  /** The launcher's screen and part a step of the answer's help page shows ("Show me"),
+   * only one the core shows. */
+  show?: FenekShot | null;
+  /** The catalog project the player asked about: its page opens in Mods. */
+  project?: FenekProject | null;
+  /** What the launcher may do on the player's press (`shared/fenek-actions.json`). */
+  act?: FenekAct | null;
+}
+
+/** What one of Fenek's answers offers to do in the launcher, the player pressing first. */
+export interface FenekAct {
+  kind: FenekActKind;
+  /** A launcher language's tag, a theme, `on` or `off`, memory in MiB or `auto`, a Java
+   * version, a mod's name, a game folder, a way to draw or a game for a new installation
+   * (`<version>` or `<version> <loader>`); empty for an action that takes none. */
+  value: string;
+  /** The installation the player named for it; left out for the one chosen. */
+  place?: string;
+}
+
+export type FenekActKind =
+  | 'language'
+  | 'theme'
+  | 'smooth_play'
+  | 'install'
+  | 'memory'
+  | 'gamepad'
+  | 'compat_mode'
+  | 'java'
+  | 'disable_mod'
+  | 'enable_mod'
+  | 'repair'
+  | 'open_folder'
+  | 'new_installation'
+  | 'graphics'
+  | 'update_mods'
+  | 'copy_installation'
+  | 'chat_sound'
+  | 'notifications'
+  | 'launcher_gamepad'
+  | 'crash_window'
+  | 'fullscreen'
+  | 'window_size'
+  | 'console'
+  | 'own_game_settings'
+  | 'rename_installation'
+  | 'during_game'
+  | 'start_with_system'
+  | 'discord_status'
+  | 'metered'
+  | 'launcher_update'
+  | 'backup_installation'
+  | 'invite_friends'
+  | 'pack_code'
+  | 'bring_in'
+  | 'diagnostics'
+  | 'wear_cosmetic'
+  | 'wear_cape'
+  | 'backup_world';
+
+/** A catalog project one of Fenek's answers offers. */
+export interface FenekProject {
+  kind: ModsKind;
+  slug: string;
+  title: string;
+}
+
+/** A guide's screen and the part of it to ring (shared/help-guide.json). */
+export interface FenekShot {
+  screen: string;
+  ring: string;
+}
+
+/** The way to a screen Fenek shows, as the core keeps it: only steps that open things. */
+export interface FenekWay {
+  launcher: string;
+  open: GuideStep[];
+  ring: GuideRing;
 }
 
 /** The signed-in player's chosen presence mode. */
@@ -1562,6 +1645,8 @@ export interface FriendPerson {
   playing: string | null;
   /** Structured activity (world UUID, version/loader, or opted-in public server). */
   activity?: FriendActivity | null;
+  /** The achievements a friend shows by the nick, by id. */
+  badges?: string[];
 }
 
 /** A mute or ban a moderator put on the account; `until` 0 is for good. */
@@ -1636,6 +1721,7 @@ export interface ReplyPreview {
 /** Why a screenshot could not be sent or fetched ("Screenshot to a friend"). */
 export type ShotProblem =
   | 'signedOut'
+  | 'emailNotConfirmed'
   | 'network'
   | 'notFriends'
   | 'muted'
@@ -1648,6 +1734,7 @@ export type ShotProblem =
 
 export const SHOT_PROBLEMS: readonly ShotProblem[] = [
   'signedOut',
+  'emailNotConfirmed',
   'network',
   'notFriends',
   'muted',
@@ -1813,6 +1900,8 @@ export interface FriendsView {
   status?: PresenceMode;
   sanction: FriendsSanction | null;
   problem: FriendsProblem | null;
+  /** The achievements this account shows its friends by the nick; older cores omit it. */
+  badges?: string[];
 }
 
 export type FriendAction = 'accept' | 'decline' | 'cancel' | 'remove' | 'block' | 'unblock';
@@ -1844,6 +1933,8 @@ export type SkinsProblem =
   | 'already_sent'
   | 'too_many_waiting'
   | 'not_own'
+  /** A cosmetic that is a reward or a gift the account has not got yet. */
+  | 'locked'
   /** The page's own (fixFile.ts), never the core's: a cape given as a skin, and the
    * other way round. */
   | 'looks_like_cape'
@@ -1873,10 +1964,90 @@ export const SKINS_PROBLEMS: readonly SkinsProblem[] = [
   'already_sent',
   'too_many_waiting',
   'not_own',
+  'locked',
   'looks_like_cape',
   'looks_like_skin',
   'server',
 ];
+
+/** Where a 3D cosmetic sits. */
+export type DecorSlot =
+  'head' | 'face' | 'neck' | 'shoulder' | 'chest' | 'back' | 'waist' | 'arm' | 'tail';
+
+/** One item of the cosmetics' catalog; files are named by their SHA-256. */
+export interface DecorItem {
+  id: string;
+  slot: DecorSlot;
+  /** Free for all, a reward for playing, given by hand, or a trophy's own shape. */
+  unlock: 'free' | 'reward' | 'special' | 'trophy';
+  /** What opens it: a launcher achievement, an advancement or a whole tab
+   * (`tab:` and its root advancement). */
+  achievement: string | null;
+  /** Whether it takes the skin's colours, or keeps its own. */
+  autoColour: boolean;
+  preview: string;
+  model: string;
+  /** The model for slim (3-pixel) arms, for an arm or shoulder item that has one. */
+  slim: string | null;
+  texture: {
+    hash: string;
+    width: number;
+    height: number;
+    frames: number;
+    frameMs: number[];
+  };
+  slots: string | null;
+  /** A trophy item's place. */
+  place: 'head' | 'chest' | 'back' | 'hip' | null;
+  /** A hip trophy item's model for the other hip; `left`: the item as drawn (`model`)
+   * hangs on the left hip. */
+  otherHip: { model: string; left: boolean } | null;
+}
+
+export interface DecorCatalog {
+  /** What a player picks to wear. */
+  items: DecorItem[];
+  /** The trophies' own shapes, worn only as a trophy. */
+  trophyItems: DecorItem[];
+  /** What a trophy looks like by its game's item: `items` by ID, then the first of
+   * `rules` whose ending ends the item's path (or is all of it, without the `_`), then
+   * `default`. A shape is `back`, `charm` or a trophy item's ID. */
+  trophyForms: TrophyForms;
+}
+
+export interface TrophyForms {
+  items: Record<string, string>;
+  rules: [string, string][];
+  default: string;
+}
+
+/** The cosmetics the account wears, and the reward and special ones opened for it. */
+export interface DecorMine {
+  worn: string[];
+  open: string[];
+  trophies: Trophy[];
+}
+
+/** Where a trophy sits, one in each; its shape decides where. */
+export type TrophyPlace = 'head' | 'chest' | 'back' | 'hip_right' | 'hip_left';
+export const TROPHY_PLACES: readonly TrophyPlace[] = [
+  'head',
+  'chest',
+  'back',
+  'hip_right',
+  'hip_left',
+];
+/** The most trophies worn at once. */
+export const MAX_TROPHIES = 3;
+
+/** A worn trophy: a game's item in small 3D, for an achievement or advancement held. */
+export interface Trophy {
+  /** The launcher achievement or the advancement it is for. */
+  of: string;
+  /** The game's item it shows (`minecraft:diamond`). */
+  item: string;
+  place: TrophyPlace;
+}
 
 /** A worn texture: a vertical strip of `frames` frames. */
 export interface WornTexture {
@@ -2565,6 +2736,11 @@ export interface RunSummary {
   graphicsRetry?: boolean;
   /** This run started again after `graphicsRetry`. */
   graphicsRestarted?: boolean;
+  /** A Mac's game on LWJGL 2 crashed in macOS's window code before its window opened: it
+   * starts once more by itself. */
+  windowRetry?: boolean;
+  /** This run started again after `windowRetry`. */
+  windowRestarted?: boolean;
   /** True once the game's window has appeared on screen. */
   windowOpened?: boolean;
 }
@@ -4645,7 +4821,12 @@ export interface ModsVersion {
   nativeCompat?: 'ok' | 'pc_only' | 'likely_incompatible' | 'os_incompatible';
   /** Platforms the mod carries natives for when `nativeCompat` flags a mismatch. */
   nativePlatforms?: string[];
+  /** Catalog launch check state for a modpack version. */
+  packCheck?: ModsPackCheck | null;
 }
+
+/** Catalog launch check state for a modpack version. */
+export type ModsPackCheck = 'queued' | 'static_fail' | 'works' | 'fails';
 
 /** Soft Android bytecode risk flags detected statically from `.class` constant pools. */
 export type ModsPhoneRisk = 'vulkan_only' | 'desktop_gui' | 'desktop_gl' | 'runtime_native_dl';
@@ -4735,6 +4916,8 @@ export interface ModsVersionPage {
   /** The game versions (newest first) and loaders of all its versions: the filters' choices. */
   games: string[];
   loaders: string[];
+  /** Newest modpack version with a passing launch check (`works`), if any. */
+  newestWorking?: string | null;
 }
 
 export interface ModsCandidate {
@@ -5270,6 +5453,10 @@ export interface ContentItem {
   source: ModsSource | null;
   /** The modpack the installation was made from brought it. */
   fromPack: boolean;
+  /** The friend who shared this player's own file. */
+  from?: string | null;
+  /** The catalog still checks this own file: it plays only walled off. */
+  held?: boolean;
   /** Pinned by the player: updates leave it as it is. */
   pinned: boolean;
 }
@@ -5407,6 +5594,19 @@ export interface ModsShare {
   game?: string | null;
   loader?: string | null;
   mods?: number | null;
+  /** A player's own file this code leads to, rather than a pack. */
+  file?: ModsSharedFile;
+}
+
+/** A player's own mod, resource pack or shader behind a code. */
+export interface ModsSharedFile {
+  kind: 'mod' | 'resourcepack' | 'shader';
+  summary: string;
+  icon: string | null;
+  /** The catalog still checks it: it can't be installed yet. */
+  checking: boolean;
+  name: string;
+  size: number;
 }
 
 /** Who has the pack of the account's code ("Installed by"): friends by nick, the rest counted. */
@@ -6111,7 +6311,7 @@ export type MonitorProblem =
   | 'not_found'
   | 'yours'
   | 'voted'
-  | 'email'
+  | 'email_not_confirmed'
   | 'too_many'
   | 'not_verified'
   | 'not_there'
@@ -6146,7 +6346,7 @@ export const MONITOR_PROBLEMS: readonly MonitorProblem[] = [
   'not_found',
   'yours',
   'voted',
-  'email',
+  'email_not_confirmed',
   'too_many',
   'not_verified',
   'not_there',
@@ -7406,6 +7606,90 @@ export interface WorldAdvancements {
   playerName: string | null;
 }
 
+/** What a check of the achievements found (`achievements_check`). */
+export interface AchievementsCheck {
+  /** The launcher's achievements earned by this check, in the book's order. */
+  fresh: { id: string; icon: string; need: number; trophy: string | null }[];
+  /** Earned or taken since the player last looked. */
+  unseen: number;
+  /** The launcher's achievements earned, of all. */
+  earned: number;
+  total: number;
+  /** The game's and the mods' advancements ever taken. */
+  game: number;
+  mods: number;
+  /** The last earned, newest first: [id, icon]. */
+  latest: [string, string][];
+  /** Every achievement's icon by id, for the badges friends show by the nick. */
+  icons?: Record<string, string>;
+  /** What the signed book brings for achievements newer than this launcher. */
+  sent: Record<string, AchievementSent>;
+}
+
+/** An achievement newer than this launcher, as the signed book brings it: its
+ * words in the asked language and whether it has drawings (`achievements_picture`). */
+export interface AchievementSent {
+  name: string;
+  /** How it is earned: a message with `{count}`. */
+  how: string;
+  picture: boolean;
+  moving: boolean;
+}
+
+/** One of the launcher's own achievements. */
+export interface AchievementItem {
+  id: string;
+  /** A chat emote's id. */
+  icon: string;
+  /** Unix seconds. */
+  earnedAt: number | null;
+  /** What its rule needs (hours, games, friends): its text names it as `count`. */
+  need: number;
+  /** [now, needed] for one that needs more than one and is not earned yet. */
+  progress: [number, number] | null;
+  /** For a simple one, the game's item its trophy shows; a hard one opens a cosmetic. */
+  trophy: string | null;
+}
+
+export interface AchievementGroup {
+  id: string;
+  items: AchievementItem[];
+}
+
+/** The game's or the mods' advancements ever taken. */
+export interface AdvancementSide {
+  done: number;
+  total: number;
+  tabs: AdvancementTab[];
+}
+
+/** Where and when an advancement was first taken. */
+export interface AdvancementPlace {
+  /** Unix seconds. */
+  at: number;
+  instance: string;
+  world: string;
+}
+
+/** The achievements screen (`achievements_view`). */
+export interface AchievementsView {
+  groups: AchievementGroup[];
+  collection: {
+    game: AdvancementSide;
+    mods: AdvancementSide;
+    /** Item ID to a `data:image/png` URL the core drew. */
+    icons: Record<string, string>;
+    /** For the items of `icons` that are plain blocks: their side and top, as
+     * `data:image/png` URLs, for a trophy's small cube. */
+    blocks: Record<string, [string, string]>;
+  };
+  places: Record<string, AdvancementPlace>;
+  /** Earned or taken after this (Unix seconds) is new to the player. */
+  seenUntil: number;
+  /** What the signed book brings for achievements newer than this launcher. */
+  sent: Record<string, AchievementSent>;
+}
+
 /** What kind of thing the guard stopped (variant C). */
 export type StoppedKind = 'entity' | 'block' | 'item';
 
@@ -7517,14 +7801,28 @@ export interface ParentalRules {
   bedtime: { from: DayMinute; to: DayMinute } | null;
   /** Swear words, links and scam lines hidden in the game's chat on other servers. */
   safeChat: boolean;
+  /**
+   * Files other players made: `all` allowed, `friends` only what friends send
+   * (none from the catalog), `pin` a parent's PIN before each is installed.
+   */
+  playersMods: PlayersMods;
 }
+
+/** Who a child may take other players' own files from. */
+export type PlayersMods = 'all' | 'friends' | 'pin';
 
 /** Parental control while no PIN is set. */
 export const PARENTAL_OFF: ParentalView = {
   on: false,
   unlockedUntil: null,
   waitUntil: null,
-  rules: { weekdayMinutes: null, weekendMinutes: null, bedtime: null, safeChat: false },
+  rules: {
+    weekdayMinutes: null,
+    weekendMinutes: null,
+    bedtime: null,
+    safeChat: false,
+    playersMods: 'all',
+  },
   todayMinutes: 0,
   extraMinutes: 0,
   leftMinutes: null,
@@ -7702,3 +8000,31 @@ export interface SyncParts {
   /** Single-player worlds, through the player's cloud; needs `installs`. */
   worlds: boolean;
 }
+
+/** What the share form of a player's own file starts with: Fenek's reading of the file. */
+export interface ModsOwnFileDraft {
+  kind: 'mod' | 'resourcepack' | 'shader';
+  fileName: string;
+  size: number;
+  title: string;
+  summary: string;
+  /** `data:` addresses of pictures found in the file, the best first. */
+  pictures: string[];
+}
+
+/** Who gets a player's own file. */
+export type ModsOwnFileWho = 'friends' | 'link' | 'all';
+
+export interface ModsOwnFileForm {
+  title: string;
+  summary: string;
+  who: ModsOwnFileWho;
+  /** A `data:` address of the picture, or null for none. */
+  picture: string | null;
+}
+
+/** What the catalog answered to a player's own file. */
+export type ModsOwnFileShared =
+  | { outcome: 'shared'; projectId: string; versionId: string; code: string; checking: boolean }
+  | { outcome: 'inCatalog'; projectId: string; slug: string; title: string }
+  | { outcome: 'refused'; code: string; paths: string[] };

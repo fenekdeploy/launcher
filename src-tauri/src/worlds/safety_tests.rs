@@ -46,6 +46,7 @@ fn instance(id: InstanceId, loader: Option<crate::loader::LoaderChoice>) -> Inst
         custom_java: None,
         java_major: None,
         smooth: None,
+        smooth_declined: false,
         gamepad: None,
         rtx: None,
         frames: None,

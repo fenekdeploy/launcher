@@ -497,7 +497,31 @@ fn is_public_v4(v4: Ipv4Addr) -> bool {
         || a >= 240) // reserved
 }
 
-/// DNS resolver that refuses non-public answers for source hosts.
+/// True for an address in `198.18.0.0/15`, where a VPN in fake-IP mode (Clash,
+/// sing-box, Xray, Surge) answers every name and then carries the connection to
+/// the real host by its name. The range is for benchmarking and is never a home
+/// or company network, so it reaches nothing but such a VPN.
+fn is_fake_ip(ip: IpAddr) -> bool {
+    let v4 = match ip {
+        IpAddr::V4(v4) => v4,
+        IpAddr::V6(v6) => match v6.to_ipv4_mapped() {
+            Some(v4) => v4,
+            None => return false,
+        },
+    };
+    let [a, b, _, _] = v4.octets();
+    a == 198 && (b == 18 || b == 19)
+}
+
+/// An address a source host's name may lead to: a public one, or a fake-IP
+/// VPN's. The client is HTTPS only and checks the host's certificate, so a
+/// fake-IP answer still reaches only the named host.
+fn source_host_address_allowed(ip: IpAddr) -> bool {
+    is_public_ip(ip) || is_fake_ip(ip)
+}
+
+/// DNS resolver that refuses non-public answers for source hosts (a fake-IP
+/// VPN's answers are taken: [`source_host_address_allowed`]).
 #[derive(Debug, Default)]
 struct PublicOnlyResolver;
 
@@ -511,7 +535,10 @@ impl Resolve for PublicOnlyResolver {
                 || is_onedrive_content_host(&host)
                 || crate::routes::is_edge_host(&host)
             {
-                addrs.into_iter().filter(|a| is_public_ip(a.ip())).collect()
+                addrs
+                    .into_iter()
+                    .filter(|a| source_host_address_allowed(a.ip()))
+                    .collect()
             } else {
                 addrs
             };
@@ -1584,6 +1611,31 @@ mod tests {
         ] {
             assert!(is_public_ip(public.parse().unwrap()), "{public}");
         }
+    }
+
+    #[test]
+    fn source_hosts_take_a_fake_ip_vpn_s_answers_and_nothing_else_private() {
+        for fake in ["198.18.0.1", "198.19.255.254", "::ffff:198.18.3.7"] {
+            assert!(source_host_address_allowed(fake.parse().unwrap()), "{fake}");
+        }
+        for refused in [
+            "127.0.0.1",
+            "10.1.2.3",
+            "192.168.1.1",
+            "169.254.169.254",
+            "100.64.0.1",
+            "::1",
+            "fc00::1",
+            "::ffff:10.0.0.1",
+        ] {
+            assert!(
+                !source_host_address_allowed(refused.parse().unwrap()),
+                "{refused}"
+            );
+        }
+        assert!(source_host_address_allowed("140.82.112.3".parse().unwrap()));
+        // Redirects of the public mirror go to any name, so they stay public only.
+        assert!(!is_public_ip("198.18.0.1".parse().unwrap()));
     }
 
     #[test]

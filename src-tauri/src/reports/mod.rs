@@ -495,8 +495,6 @@ fn launch_facts(state: &AppState, instance: &crate::storage::models::InstanceFil
             "parts": r.parts.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(),
             "removed": r.removed.iter().map(|p| p.part.as_str()).collect::<Vec<_>>(),
             "mods": r.mods().map(|m| format!("{} {}", m.title, m.number)).collect::<Vec<_>>(),
-            "gc": r.gc(),
-            "gpu": r.gpu,
             "options": r.parts.iter().map(|p| p.options.len()).sum::<usize>(),
         })),
         "gamepad": instance.gamepad.as_ref().map(|g| g.part.clone()),

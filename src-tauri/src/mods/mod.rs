@@ -17,10 +17,12 @@ pub mod fav_new;
 pub mod fav_waits;
 pub mod favs;
 pub mod feed_updates;
+pub mod held;
 pub mod import;
 pub mod links;
 pub mod markdown;
 pub mod mood;
+pub mod own_file;
 pub mod pack;
 pub mod pending;
 pub mod publish;
@@ -115,7 +117,7 @@ fn server() -> LauncherError {
     )
 }
 
-fn not_found() -> LauncherError {
+pub(crate) fn not_found() -> LauncherError {
     LauncherError::new(
         ErrorCode::InvalidInput,
         "This project or version is not in the catalog.",
@@ -712,6 +714,9 @@ pub struct Version {
     /// Platforms the mod carries natives for when `native_compat` flags a mismatch.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub native_platforms: Vec<&'static str>,
+    /// Catalog launch check state for a modpack version (`queued`, `static_fail`, `works`, `fails`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pack_check: Option<String>,
 }
 
 fn is_compat_ok(compat: &&str) -> bool {
@@ -1042,6 +1047,10 @@ impl Version {
             incompatible_os,
             native_compat,
             native_platforms,
+            pack_check: match value["packCheck"].as_str() {
+                Some(s @ ("queued" | "static_fail" | "works" | "fails")) => Some(s.to_owned()),
+                _ => None,
+            },
         })
     }
 
@@ -1295,6 +1304,9 @@ pub struct SearchQuery {
     /// The interface's language: hits' summaries come translated into it
     /// when the catalog has them (others are not sent).
     pub lang: Option<String>,
+    /// No players' projects: the parent chose so, never the interface.
+    #[serde(skip)]
+    pub no_players: bool,
 }
 
 impl SearchQuery {
@@ -1309,6 +1321,9 @@ impl SearchQuery {
         let mut url = url::Url::parse(&format!("{}{path}", base())).map_err(|_| bad())?;
         {
             let mut q = url.query_pairs_mut();
+            if self.no_players {
+                q.append_pair("players", "0");
+            }
             let text = line(&self.text, 200);
             if !text.is_empty() {
                 q.append_pair("q", &text);
@@ -1542,6 +1557,9 @@ pub struct VersionPage {
     /// whatever the query: what its filters can choose from.
     pub games: Vec<String>,
     pub loaders: Vec<String>,
+    /// Newest version of a modpack with a passing launch check (`works`), if any.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub newest_working: Option<String>,
 }
 
 /// Text the player typed into "Add to the catalog": one line, at most 512
@@ -1887,6 +1905,7 @@ impl Client {
         game: Option<&str>,
         loader_name: Option<&str>,
         lang: &str,
+        no_players: bool,
     ) -> LauncherResult<Vec<Collection>> {
         let bad = || LauncherError::invalid_input("This search can’t be done.");
         if !KINDS.contains(&kind_name)
@@ -1907,6 +1926,9 @@ impl Client {
             }
             if let Some(lang) = asked_lang(lang) {
                 q.append_pair("lang", lang);
+            }
+            if no_players {
+                q.append_pair("players", "0");
             }
         }
         let value = self.send(self.http.get(url), MAX_ANSWER_BYTES).await?;
@@ -1971,6 +1993,10 @@ impl Client {
             versions,
             games: list_of(&value["games"], game_version),
             loaders: list_of(&value["loaders"], loader),
+            newest_working: value["newestWorking"]
+                .as_str()
+                .filter(|i| our_id(i))
+                .map(str::to_owned),
         })
     }
 
@@ -2092,6 +2118,10 @@ pub struct OwnPack {
 impl OwnPack {
     fn from(value: &Value) -> Option<Self> {
         let id = value["id"].as_str().filter(|i| our_id(i))?;
+        // A player's own file is not a pack.
+        if value["kind"].as_str().is_some_and(|k| k != "modpack") {
+            return None;
+        }
         let status = value["status"]
             .as_str()
             .filter(|s| matches!(*s, "ready" | "hidden" | "removed" | "importing"))?;

@@ -124,6 +124,7 @@ fn version(name: &str, games: &[&str], channel: &str) -> Version {
         incompatible_os: Vec::new(),
         native_compat: "ok",
         native_platforms: Vec::new(),
+        pack_check: None,
     }
 }
 

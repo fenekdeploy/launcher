@@ -1,0 +1,130 @@
+{
+  "about": "The launcher's own achievements: groups in the order the screen shows them, each item with its picture (a chat emote), the rule that earns it and, for a simple one, the game's item its trophy shows (a hard one opens a cosmetic instead, named by the cosmetic). An item's name and how-to live in the launcher's language catalogs (achievements.items.<id>); an item marked ship: true also goes out with them and its drawings, for launchers built before it.",
+  "groups": [
+    {
+      "id": "start",
+      "items": [
+        {
+          "id": "first_game",
+          "icon": "fenek_party",
+          "trophy": "minecraft:grass_block",
+          "rule": { "kind": "games", "count": 1 }
+        },
+        {
+          "id": "account",
+          "icon": "fenek_hug",
+          "trophy": "minecraft:name_tag",
+          "rule": { "kind": "account" }
+        },
+        {
+          "id": "first_mod",
+          "icon": "fenek_nerdy",
+          "trophy": "minecraft:enchanted_book",
+          "rule": { "kind": "mods", "count": 1 }
+        }
+      ]
+    },
+    {
+      "id": "play",
+      "items": [
+        { "id": "hours_10", "icon": "fenek_flex", "rule": { "kind": "hours", "count": 10 } },
+        { "id": "hours_100", "icon": "fenek_hot", "rule": { "kind": "hours", "count": 100 } },
+        { "id": "streak_7", "icon": "fenek_starry", "rule": { "kind": "streak", "count": 7 } },
+        {
+          "id": "snapshot",
+          "icon": "fenek_idea",
+          "trophy": "minecraft:spyglass",
+          "rule": { "kind": "snapshot" }
+        },
+        {
+          "id": "old_version",
+          "icon": "fenek_mindblown",
+          "trophy": "minecraft:clock",
+          "rule": { "kind": "old_version", "below": 8 }
+        },
+        { "id": "versions_5", "icon": "fenek_dizzy", "rule": { "kind": "versions", "count": 5 } }
+      ]
+    },
+    {
+      "id": "friends",
+      "items": [
+        {
+          "id": "friend",
+          "icon": "fenek_hi",
+          "trophy": "minecraft:cake",
+          "rule": { "kind": "friends", "count": 1 }
+        },
+        {
+          "id": "open_world",
+          "icon": "fenek_love_hands",
+          "trophy": "minecraft:oak_door",
+          "rule": {
+            "kind": "event",
+            "area": "world",
+            "words": ["hosted", "solo_opened"],
+            "count": 1
+          }
+        },
+        {
+          "id": "joined_world",
+          "icon": "fenek_wink",
+          "trophy": "minecraft:compass",
+          "rule": { "kind": "event", "area": "world", "words": ["joined", "direct"], "count": 1 }
+        },
+        {
+          "id": "screenshot",
+          "icon": "fenek_peek",
+          "trophy": "minecraft:painting",
+          "rule": {
+            "kind": "event",
+            "area": "screenshot",
+            "words": ["sent_gallery", "sent_game"],
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "mods",
+      "items": [
+        {
+          "id": "create",
+          "icon": "mech_piston",
+          "rule": { "kind": "mod_hours", "mod": "create", "count": 10 }
+        },
+        {
+          "id": "farmers_delight",
+          "icon": "fenek_chef_kiss",
+          "rule": { "kind": "mod_hours", "mod": "farmersdelight", "count": 10 }
+        },
+        { "id": "mods_50", "icon": "mech_backpack", "rule": { "kind": "mods", "count": 50 } },
+        { "id": "loaders", "icon": "block_workbench", "rule": { "kind": "loaders", "count": 4 } }
+      ]
+    },
+    {
+      "id": "helping",
+      "items": [
+        {
+          "id": "report",
+          "icon": "fenek_salute",
+          "trophy": "minecraft:bell",
+          "rule": {
+            "kind": "event",
+            "area": "report",
+            "words": ["sent_game", "sent_launcher"],
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "special",
+      "items": [
+        { "id": "beta_tester", "icon": "react_medal", "rule": { "kind": "hand" } },
+        { "id": "blogger", "icon": "play_photo", "rule": { "kind": "hand" } },
+        { "id": "community", "icon": "fenek_angel", "rule": { "kind": "hand" } },
+        { "id": "artist", "icon": "play_wizard", "rule": { "kind": "hand" } }
+      ]
+    }
+  ]
+}

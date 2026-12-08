@@ -22,7 +22,13 @@ function listen(answers: Record<string, unknown>): Calls {
 const locked: ParentalView = {
   ...PARENTAL_OFF,
   on: true,
-  rules: { weekdayMinutes: 120, weekendMinutes: 180, bedtime: null, safeChat: true },
+  rules: {
+    weekdayMinutes: 120,
+    weekendMinutes: 180,
+    bedtime: null,
+    safeChat: true,
+    playersMods: 'friends',
+  },
   todayMinutes: 80,
 };
 

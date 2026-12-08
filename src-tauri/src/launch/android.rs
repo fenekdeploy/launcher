@@ -47,6 +47,26 @@ pub fn licenses() -> Option<serde_json::Value> {
         .ok()
 }
 
+/// The phone's WebView, its name and version (`GamePlugin.webView`); None when it does not
+/// answer.
+pub fn web_view() -> Option<(String, String)> {
+    let answer = GAME
+        .get()?
+        .ask::<serde_json::Value>("webView", serde_json::json!({}))
+        .ok()?;
+    let name = answer.get("name")?.as_str()?.to_owned();
+    let version = answer.get("version")?.as_str()?.to_owned();
+    Some((name, version))
+}
+
+/// Puts the "update your phone's browser" screen over the page (`GamePlugin.oldWebView`),
+/// with `words` from `crate::phone_webview::words`.
+pub fn old_web_view(words: serde_json::Value) {
+    if let Some(game) = GAME.get() {
+        let _ = game.ask::<serde_json::Value>("oldWebView", words);
+    }
+}
+
 /// The phone's graphics chip and Android version (stage 10, `GamePlugin.device`),
 /// asked once and kept; None when the phone does not answer.
 pub fn device() -> Option<phone::Device> {

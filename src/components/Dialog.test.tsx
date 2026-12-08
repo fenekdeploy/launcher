@@ -96,7 +96,8 @@ describe('Dialog', () => {
 
   it('keeps Tab and Shift+Tab inside', () => {
     const { dialog } = mount();
-    const first = screen.getByRole('button', { name: 'First' });
+    // The close cross by the title is the first stop.
+    const first = screen.getByRole('button', { name: 'Close' });
     const last = screen.getByRole('button', { name: 'Cancel' });
     last.focus();
     fireEvent.keyDown(last, { key: 'Tab' });
@@ -358,7 +359,7 @@ describe('Dialog', () => {
     const second = screen.getByRole('button', { name: 'Second' });
     second.focus();
     fireEvent.keyDown(second, { key: 'Tab' });
-    expect(screen.getByRole('button', { name: 'First' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
   });
 
   it('skips controls a disabled fieldset holds', () => {
@@ -367,10 +368,10 @@ describe('Dialog', () => {
         <fieldset disabled>
           <input type="checkbox" aria-label="File" />
         </fieldset>
-        <button type="button">Close</button>
+        <button type="button">Done</button>
       </Dialog>,
     );
-    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Done' })).toHaveFocus();
   });
 });
 
@@ -378,7 +379,7 @@ describe('Dialog close cross', () => {
   it('closes from the cross, which never takes the first focus', () => {
     const onClose = vi.fn();
     const { rerender } = render(
-      <Dialog title="Export" onClose={onClose} cross>
+      <Dialog title="Export" onClose={onClose}>
         <button type="button">Save</button>
       </Dialog>,
     );
@@ -387,7 +388,7 @@ describe('Dialog close cross', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     // While something runs that must not be left, the cross waits too.
     rerender(
-      <Dialog title="Export" onClose={onClose} cross closable={false}>
+      <Dialog title="Export" onClose={onClose} closable={false}>
         <button type="button">Save</button>
       </Dialog>,
     );

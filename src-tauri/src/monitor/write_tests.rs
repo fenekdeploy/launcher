@@ -377,7 +377,11 @@ async fn refusals_come_back_as_fixed_words() {
         (401, json!({ "error": "token" }), WriteProblem::SignedOut),
         (409, json!({ "error": "voted" }), WriteProblem::Voted),
         (403, json!({ "error": "yours" }), WriteProblem::Yours),
-        (403, json!({ "error": "email" }), WriteProblem::Email),
+        (
+            403,
+            json!({ "error": "email_not_confirmed" }),
+            WriteProblem::EmailNotConfirmed,
+        ),
         (429, json!({ "error": "limit" }), WriteProblem::Limit),
         (
             503,

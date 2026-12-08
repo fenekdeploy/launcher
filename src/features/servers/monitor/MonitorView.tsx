@@ -62,6 +62,7 @@ import type { PlayLink } from '../../../lib/siteLinks';
 import { Sparkline } from './Sparkline';
 import { useMonitorDetails, useMonitorMenu, useMonitorPage, useReleases } from './useMonitor';
 import { ServersEmpty } from '../ServersEmpty';
+import { ConfirmEmail } from '../../accounts/ConfirmEmail';
 import styles from './Monitor.module.css';
 
 const m = strings.monitor;
@@ -751,26 +752,38 @@ function Vote({
       setState({ kind: 'refused', problem: monitorProblem(error) });
     });
   };
+  const unconfirmed = state.kind === 'refused' && state.problem === 'email_not_confirmed';
   return (
-    <div className={styles.vote}>
-      <Button
-        variant="secondary"
-        size="small"
-        aria-disabled={state.kind === 'voted' || undefined}
-        onClick={vote}
-      >
-        <Icon name={state.kind === 'voted' ? 'check' : 'heart'} size={16} />
-        {m.vote}
-      </Button>
-      <span className={styles.voteLine} role="status">
-        {state.kind === 'voted'
-          ? m.voted({ votes })
-          : state.kind === 'refused'
-            ? m.problems[state.problem]
-            : ''}
-      </span>
-      {children}
-    </div>
+    <>
+      <div className={styles.vote}>
+        <Button
+          variant="secondary"
+          size="small"
+          aria-disabled={state.kind === 'voted' || undefined}
+          onClick={vote}
+        >
+          <Icon name={state.kind === 'voted' ? 'check' : 'heart'} size={16} />
+          {m.vote}
+        </Button>
+        <span className={styles.voteLine} role="status">
+          {state.kind === 'voted'
+            ? m.voted({ votes })
+            : state.kind === 'refused' && !unconfirmed
+              ? m.problems[state.problem]
+              : ''}
+        </span>
+        {children}
+      </div>
+      {unconfirmed && (
+        <ConfirmEmail
+          text={m.problems.email_not_confirmed}
+          onConfirmed={() => {
+            setState({ kind: 'idle' });
+            vote();
+          }}
+        />
+      )}
+    </>
   );
 }
 

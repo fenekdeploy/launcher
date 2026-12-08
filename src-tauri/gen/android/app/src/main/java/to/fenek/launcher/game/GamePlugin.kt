@@ -12,6 +12,7 @@ import android.view.accessibility.AccessibilityManager
 import android.webkit.WebView
 import java.util.Locale
 import to.fenek.launcher.LauncherExit
+import to.fenek.launcher.OldWebView
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
 import app.tauri.annotation.TauriPlugin
@@ -23,6 +24,17 @@ import app.tauri.plugin.Plugin
 @InvokeArg
 class StartArgs {
   lateinit var launch: String
+}
+
+@InvokeArg
+class OldWebViewArgs {
+  lateinit var title: String
+  lateinit var body: String
+  lateinit var facts: String
+  lateinit var store: String
+  lateinit var settings: String
+  lateinit var close: String
+  lateinit var tip: String
 }
 
 @InvokeArg
@@ -297,6 +309,30 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
     } catch (e: Exception) {
       invoke.reject(e.javaClass.simpleName)
     }
+  }
+
+  // The phone's WebView: its package, its name and its version.
+  // The core compares the version; the page may not run at all.
+  @Command
+  fun webView(invoke: Invoke) {
+    try {
+      val (pkg, name, version) = OldWebView.current(activity) ?: return invoke.reject("none")
+      invoke.resolve(JSObject().put("package", pkg).put("name", name).put("version", version))
+    } catch (e: Exception) {
+      invoke.reject(e.javaClass.simpleName)
+    }
+  }
+
+  // The "update your phone's browser" screen over the white page, with the core's words in
+  // the launcher's language. The package to open is read here again, never taken from them.
+  @Command
+  fun oldWebView(invoke: Invoke) {
+    val args = invoke.parseArgs(OldWebViewArgs::class.java)
+    val pkg = OldWebView.current(activity)?.first ?: return invoke.reject("none")
+    val words =
+      OldWebView.Words(args.title, args.body, args.facts, args.store, args.settings, args.close, args.tip)
+    activity.runOnUiThread { OldWebView.show(activity, words, pkg) }
+    invoke.resolve()
   }
 
   // The phone's preferred BCP-47 languages in order, reading Activity configuration

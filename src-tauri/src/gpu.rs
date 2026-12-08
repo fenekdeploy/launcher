@@ -1,12 +1,12 @@
-//! The fast graphics card for the game while "Smooth play" is on.
+//! The fast graphics card for every game (for all games since).
 //!
 //! On a laptop with two graphics chips Windows can start Java on the slow one.
 //! Windows → Settings → Display → Graphics keeps a choice per program under
 //! `HKCU\Software\Microsoft\DirectX\UserGpuPreferences`; the launcher writes
 //! "high performance" there for the Java it starts, only where the player has
-//! no choice of their own, and remembers which values are its own. Turning
-//! "Smooth play" off in the last installation takes back only those, and only
-//! while they still say what the launcher wrote.
+//! no choice of their own, and remembers which values are its own. Removing the
+//! launcher takes back only those, and only while they still say what the launcher
+//! wrote.
 
 use std::io;
 use std::path::Path;
@@ -160,7 +160,7 @@ pub fn prefer_for(root: &DataRoot, java: &Path) -> Option<io::Result<Outcome>> {
     Some(outcome)
 }
 
-/// Once no installation has "Smooth play" on: the launcher's choices go.
+/// When the launcher is removed: the launcher's choices go.
 pub fn release_all(root: &DataRoot) -> Option<io::Result<usize>> {
     let choices = system()?;
     let _busy = BUSY

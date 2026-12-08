@@ -1360,7 +1360,7 @@ describe('ModsView', () => {
     await fromCatalogMenu('Add to the catalog');
     const dialog = screen.getByRole('dialog', { name: 'Add to the catalog' });
     expect(within(dialog).getByLabelText('Link or name')).toHaveValue('sodium');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Add' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Search on Modrinth' }));
     expect(await within(dialog).findByText('Choose a project')).toBeVisible();
     // The catalog's copies of its icon and poster.
     expect(dialog.querySelectorAll(`img[src="${PICTURE}"]`)).toHaveLength(2);
@@ -1371,6 +1371,46 @@ describe('ModsView', () => {
       source: 'modrinth',
       id: 'AANobbMI',
     });
+  });
+
+  it('shows Modrinth vs CurseForge rules, switches CTA for names, and lets players retry with a link', async () => {
+    const failed: ModsImportRequest = {
+      id: '00000000-0000-4000-8000-000000000097',
+      input: 'Pawbound Companions (Borya)',
+      state: 'failed',
+      error: 'nothing_found',
+      projectId: null,
+      candidates: [],
+      created: 1,
+      finished: 2,
+    };
+    setup({ mods_import: () => failed });
+    await screen.findByLabelText('Search');
+    await fromCatalogMenu('Add to the catalog');
+    const dialog = screen.getByRole('dialog', { name: 'Add to the catalog' });
+    expect(within(dialog).getByText('By name or link')).toBeVisible();
+    expect(within(dialog).getByText('Link to the project page only')).toBeVisible();
+    expect(within(dialog).getByText('curseforge.com/minecraft/mc-mods/…')).toBeVisible();
+
+    const input = within(dialog).getByLabelText('Link or name');
+    expect(within(dialog).getByRole('button', { name: 'Add' })).toBeDisabled();
+
+    fireEvent.change(input, { target: { value: 'Pawbound Companions (Borya)' } });
+    const searchBtn = within(dialog).getByRole('button', { name: 'Search on Modrinth' });
+    expect(searchBtn).toBeEnabled();
+
+    fireEvent.change(input, {
+      target: { value: 'https://www.curseforge.com/minecraft/mc-mods/pawbound-companions' },
+    });
+    expect(within(dialog).getByRole('button', { name: 'Add' })).toBeEnabled();
+
+    fireEvent.change(input, { target: { value: 'Pawbound Companions (Borya)' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Search on Modrinth' }));
+    expect(
+      await within(dialog).findByText(/Nothing found on Modrinth with that name/i),
+    ).toBeVisible();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Paste a link' }));
+    expect(within(dialog).getByLabelText('Link or name')).toHaveValue('');
   });
 
   it('waits for a request with a spinner, then says the dialog can be closed', async () => {
@@ -1523,8 +1563,8 @@ describe('ModsView', () => {
     });
     fireEvent.click(await screen.findByRole('button', { name: /^Sodium/ }));
     const article = await screen.findByRole('article', { name: 'Sodium' });
-    // Marked as a player's pack, not one of a catalog's projects.
-    expect(within(article).getByText('Player’s pack')).toBeVisible();
+    // Marked as made by a player, not one of a catalog's projects.
+    expect(within(article).getByText('Made by a player')).toBeVisible();
     fireEvent.click(within(article).getByRole('button', { name: 'Report' }));
     const form = within(article).getByRole('form', { name: 'Report' });
     fireEvent.change(within(form).getByLabelText('Reason'), { target: { value: 'stolen' } });
@@ -1545,7 +1585,7 @@ describe('ModsView', () => {
     fireEvent.click(await screen.findByRole('button', { name: /^Sodium/ }));
     const article = await screen.findByRole('article', { name: 'Sodium' });
     expect(within(article).queryByRole('button', { name: 'Report' })).toBeNull();
-    expect(within(article).queryByText('Player’s pack')).toBeNull();
+    expect(within(article).queryByText('Made by a player')).toBeNull();
   });
 
   it('offers to sign in when the launcher account is needed', async () => {

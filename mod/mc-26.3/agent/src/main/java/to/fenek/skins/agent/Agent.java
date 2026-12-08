@@ -308,19 +308,21 @@ public final class Agent {
     }
 
     /**
-     * {@code AvatarRenderer}'s constructors end by adding the layer that draws what glows in the
-     * dark, as the loaders' {@code AvatarRendererMixin} does.
+     * {@code AvatarRenderer}'s constructors end by adding the layers that draw cosmetics
+     * and what glows in the dark, as the loaders' {@code AvatarRendererMixin} does.
      */
     static byte[] glowLayer(byte[] bytes) {
         AtomicInteger sites = new AtomicInteger();
         ClassDesc self = ClassDesc.ofInternalName(AVATAR);
         byte[] out = rewrite(bytes, model -> model.methodName().equalsString("<init>"), (code, element) -> {
             if (element instanceof ReturnInstruction) {
-                code.aload(0);
-                code.aload(0);
-                code.invokestatic(HOOKS, "glowLayer", MethodTypeDesc.ofDescriptor("(Ljava/lang/Object;)" + LAYER));
-                code.invokevirtual(self, "addLayer", MethodTypeDesc.ofDescriptor("(" + LAYER + ")Z"));
-                code.pop();
+                for (String hook : new String[] {"decorLayer", "glowLayer"}) {
+                    code.aload(0);
+                    code.aload(0);
+                    code.invokestatic(HOOKS, hook, MethodTypeDesc.ofDescriptor("(Ljava/lang/Object;)" + LAYER));
+                    code.invokevirtual(self, "addLayer", MethodTypeDesc.ofDescriptor("(" + LAYER + ")Z"));
+                    code.pop();
+                }
                 sites.incrementAndGet();
             }
             code.with(element);

@@ -17,7 +17,8 @@ import net.minecraft.resources.ResourceLocation;
 /**
  * What glows in the dark for Minecraft 1.14 to 1.14.4, which draw with GL's own
  * state and no pose stack: the player drawn again over itself in its skin's glow, at full
- * light, as the game's own glowing eyes are, with the level of each pixel as its alpha.
+ * light, as the game's own glowing eyes are, with the level of each pixel as its alpha;
+ * then the player's cosmetics ({@link DecorLayer}).
  */
 public final class GlowLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     /** A cape's size in the game's units, as its layer draws it. */
@@ -43,6 +44,8 @@ public final class GlowLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
             getParentModel().render(player, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
             unlit(player);
         }
+        // The cosmetics, on the parts as the model just stood.
+        DecorLayer.render(getParentModel(), player, scale);
     }
 
     @Override
@@ -101,7 +104,7 @@ public final class GlowLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         }
     }
 
-    private static void lit(ResourceLocation glow) {
+    static void lit(ResourceLocation glow) {
         Minecraft.getInstance().getTextureManager().bind(glow);
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
@@ -111,7 +114,7 @@ public final class GlowLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         GLX.glMultiTexCoord2f(GLX.GL_TEXTURE1, 240.0F, 240.0F);
     }
 
-    private static void unlit(AbstractClientPlayer player) {
+    static void unlit(AbstractClientPlayer player) {
         int light = player.getLightColor();
         GLX.glMultiTexCoord2f(GLX.GL_TEXTURE1, light % 65536, light / 65536);
         GlStateManager.alphaFunc(GREATER, DEFAULT_ALPHA);

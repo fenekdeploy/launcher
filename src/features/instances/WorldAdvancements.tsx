@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useEffect, useId, useState } from 'react';
 import { Button } from '../../components/Button';
 import a11y from '../../components/a11y.module.css';
@@ -153,7 +154,7 @@ export function WorldAdvancements({
           <ul className={styles.list}>
             {next.map((item) => (
               <li key={item.id}>
-                <Card item={item} icons={found.icons} plain />
+                <AdvancementCard item={item} icons={found.icons} plain />
               </li>
             ))}
           </ul>
@@ -253,7 +254,7 @@ export function AllAdvancements({
                 <ul className={[styles.list, styles.grid].join(' ')}>
                   {items.map((item) => (
                     <li key={item.id}>
-                      <Card item={item} icons={data.icons} />
+                      <AdvancementCard item={item} icons={data.icons} />
                     </li>
                   ))}
                 </ul>
@@ -262,9 +263,6 @@ export function AllAdvancements({
           )}
         </TabPanel>
       ))}
-      <div className={styles.actions}>
-        <Button onClick={onClose}>{t.close}</Button>
-      </div>
     </Dialog>
   );
 }
@@ -300,16 +298,22 @@ export function Picture({
   );
 }
 
-/** One advancement: its picture, title with its kind, description, and a mark when taken. */
-function Card({
+/** One advancement: its picture, title with its kind, description, and a mark when taken.
+ * The achievements screen shows it too, with where and when it was taken. */
+export function AdvancementCard({
   item,
   icons,
   plain = false,
+  place,
+  reward,
 }: {
   item: AdvancementItem;
   icons: Record<string, string>;
   /** In "What's next": none is taken, so no mark and no grey. */
   plain?: boolean;
+  /** Where and when it was first taken: the world, the installation and the day. */
+  place?: string | undefined;
+  reward?: ReactNode;
 }) {
   const secret = item.title === null;
   return (
@@ -326,6 +330,11 @@ function Card({
         <span className={styles.description} dir="auto">
           {secret ? t.secretHint : item.description}
         </span>
+        {place !== undefined && (
+          <span className={styles.place} dir="auto">
+            {place}
+          </span>
+        )}
         {item.parts !== null &&
           !item.done &&
           (item.left !== undefined && item.left.length > 0 && !plain ? (
@@ -357,7 +366,8 @@ function Card({
             </span>
           ))}
       </div>
-      {item.done && !plain && (
+      {reward}
+      {item.done && !plain && reward === undefined && (
         <span className={styles.done}>
           <Icon name="check" />
           <span className={a11y.visuallyHidden}>{t.taken}</span>

@@ -181,7 +181,6 @@ export function FavShareDialog({ folder, onClose }: { folder: FavFolder; onClose
               {t.deleteCode}
             </Button>
           )}
-          <Button onClick={onClose}>{t.close}</Button>
         </div>
       </div>
     </Dialog>

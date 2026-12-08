@@ -43,7 +43,7 @@ public final class GlowTargets {
             float yaw, float partialTick, PoseStack at, MultiBufferSource buffers, int lit) {
         model.renderToBuffer(pose, buffer, light, overlay, red, green, blue, alpha);
         if (entity instanceof AbstractClientPlayer && model instanceof PlayerModel) {
-            GlowLayer.body((PlayerModel<?>) model, (AbstractClientPlayer) entity, pose, buffers);
+            GlowLayer.body((PlayerModel<?>) model, (AbstractClientPlayer) entity, pose, buffers, light);
         }
     }
 }

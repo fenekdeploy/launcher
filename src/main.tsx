@@ -1,3 +1,5 @@
+// First of all: what an old Android WebView lacks (before any other module runs).
+import './lib/oldWebView';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
@@ -66,6 +68,8 @@ async function windowContent() {
   ]);
   // A main window that freezes is noticed and reloaded by the core.
   startAliveSignal();
+  // Debug builds on Firebase Test Lab's phones play the real game once.
+  if (onPhone()) void import('./app/labPlay').then(({ labPlay }) => labPlay());
   // An error in drawing the window shows a notice, never an empty window.
   return (
     <ErrorBoundary>

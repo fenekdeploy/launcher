@@ -36,8 +36,6 @@ interface DialogProps {
   initialFocus?: RefObject<HTMLElement | null> | 'dialog' | undefined;
   /** Escape closes it. False while something runs that must not be left. */
   closable?: boolean;
-  /** A close cross beside the title, for a dialog whose buttons do not close it. */
-  cross?: boolean;
   /** What takes the focus back when it closes, while it is there: by default what opened
    * it (a viewer gives it to the picture it showed last). */
   returnFocus?: RefObject<HTMLElement | null> | undefined;
@@ -83,7 +81,6 @@ export function Dialog({
   describedBy,
   initialFocus,
   closable = true,
-  cross = false,
   returnFocus,
   help,
   screen = false,
@@ -128,11 +125,12 @@ export function Dialog({
     const target =
       chosen instanceof HTMLElement && box.contains(chosen) && !chosen.matches(':disabled')
         ? chosen
-        : // The title row's controls (the close cross or back arrow, the "?") only when
-          // nothing else is there: an Enter must not close it, a focused "?" would open.
+        : // Never the title row's controls (the close cross or back arrow, the "?"): an
+          // Enter must not close it, a focused "?" would open. With nothing else, the
+          // dialog itself until a control shows up.
           ([...box.querySelectorAll<HTMLElement>(CONTROL)].find(
             (control) => control.closest('[data-head]') === null,
-          ) ?? box.querySelector<HTMLElement>(CONTROL));
+          ) ?? null);
     waiting.current = target === null;
     (target ?? box).focus();
   }, []);
@@ -261,7 +259,9 @@ export function Dialog({
           .join(' ')}
         onKeyDown={onKeyDown}
       >
-        {cross && !asScreen ? (
+        {/* Every window closes by its cross too; a phone screen by
+            its back arrow. */}
+        {!asScreen ? (
           <div className={styles.head} data-head>
             {heading}
             <button

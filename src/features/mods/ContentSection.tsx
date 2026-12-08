@@ -32,6 +32,7 @@ import { useFileDrop } from '../../lib/fileDrop';
 import { formatBytes } from '../../lib/format';
 import { describeIpcError, ipc } from '../../lib/ipc';
 import { numberLocale, strings } from '../../lib/strings';
+import { HelpTip } from '../../components/HelpTip';
 import { useCommand } from '../../lib/useCommand';
 import { ProjectIcon } from './CatalogTile';
 import {
@@ -49,6 +50,7 @@ import { SaveInstalledDialog } from './favs/SaveInstalledDialog';
 import { ImportBand } from './ImportReport';
 import { PublishDialog } from './PublishDialog';
 import { ShareCodeDialog } from './ShareCodeDialog';
+import { ShareOwnFileDialog } from './ShareOwnFileDialog';
 import { isolate } from './helpers';
 import { PackCodeDialog } from './PackCodeDialog';
 import { PackDialog } from './PackDialog';
@@ -76,6 +78,17 @@ type DuplicateRun =
   | { step: 'copying'; bytes: number; totalBytes: number }
   | { step: 'updating'; done: number; total: number }
   | { step: 'done'; duplicate: InstanceSummary; failed: number };
+
+/** A file in the game folder's own content folders, not a modpack's: the player's to share. */
+function isOwnFile(item: ContentItem): boolean {
+  if (item.directory || item.fromPack || item.world !== null || item.projectId !== null)
+    return false;
+  const name = item.name.toLowerCase();
+  if (item.folder === 'mods') return name.endsWith('.jar');
+  return (
+    (item.folder === 'resourcepacks' || item.folder === 'shaderpacks') && name.endsWith('.zip')
+  );
+}
 
 /** A shared pack's version number is when it was shared (`share::meta`), not a name. */
 function shareTime(number: string): boolean {
@@ -108,6 +121,7 @@ function Row({
   onPin,
   unusedLibrary,
   onLinks,
+  onShare,
 }: {
   item: ContentItem;
   update: ContentUpdate | undefined;
@@ -132,6 +146,8 @@ function Row({
   unusedLibrary: boolean;
   /** Opens what the mod needs and what needs it. */
   onLinks: () => void;
+  /** Shares a file the player made or added by hand with friends. */
+  onShare: () => void;
 }) {
   const t = strings.mods.content;
   // Asking before turning a mod off (when others need it) or removing a file.
@@ -192,6 +208,7 @@ function Row({
   const versionNumber = item.versionNumber ?? known?.versionNumber ?? own?.version ?? null;
   const project = item.projectId ?? known?.projectId ?? null;
   const source = item.source ?? known?.source ?? null;
+  const shareable = project === null && isOwnFile(item);
   return (
     <li className={styles.item}>
       <ProjectIcon
@@ -214,13 +231,25 @@ function Row({
         {!item.enabled && <Tag>{t.off}</Tag>}
         {item.dependency &&
           (unusedLibrary ? <Tag tone="warning">{t.unusedLibrary}</Tag> : <Tag>{t.dependency}</Tag>)}
-        {item.fromPack ? <Tag>{t.fromPack}</Tag> : item.projectId === null && <Tag>{t.byHand}</Tag>}
+        {item.from != null ? (
+          <Tag>{t.fromFriend({ nick: isolate(item.from) })}</Tag>
+        ) : item.fromPack ? (
+          <Tag>{t.fromPack}</Tag>
+        ) : (
+          item.projectId === null && <Tag>{t.byHand}</Tag>
+        )}
+        {item.held === true && (
+          <>
+            <Tag tone="warning">{strings.friends.pack.checking}</Tag>
+            <HelpTip label={strings.friends.pack.checking}>{t.heldTip}</HelpTip>
+          </>
+        )}
         {update !== undefined && (
           <Tag tone="warning">{t.updateTo({ version: isolate(update.toNumber) })}</Tag>
         )}
       </span>
       <span className={styles.itemMeta}>
-        {source !== null && `${isolate(strings.mods.sources[source])} · `}
+        {source !== null && source !== 'own' && `${isolate(strings.mods.sources[source])} · `}
         <bdi dir="ltr">{item.path}</bdi>
         {/* "1.3 MiB" stays whole right to left. */}
         {!item.directory && ` · ${isolate(formatBytes(item.size))}`}
@@ -258,7 +287,7 @@ function Row({
               {t.update}
             </Button>
           )}
-          {project !== null && (
+          {project !== null && source !== 'own' && (
             <Button
               size="small"
               aria-describedby={titleId}
@@ -267,6 +296,19 @@ function Row({
               }}
             >
               {t.open}
+            </Button>
+          )}
+          {shareable && (
+            <Button
+              size="small"
+              aria-describedby={titleId}
+              aria-label={onPhone() ? strings.mods.ownShare.button : undefined}
+              title={onPhone() ? strings.mods.ownShare.button : undefined}
+              disabled={waiting}
+              onClick={onShare}
+            >
+              <Icon name="share" size={16} />
+              {!onPhone() && strings.mods.ownShare.button}
             </Button>
           )}
           {isMod && (
@@ -411,6 +453,8 @@ export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision 
   const [bulkAlsoUnused, setBulkAlsoUnused] = useState(true);
   // The mod whose links are open.
   const [linksOf, setLinksOf] = useState<{ path: string; title: string } | null>(null);
+  // The player's own file being shared, as `<folder>/<file name>`.
+  const [sharingFile, setSharingFile] = useState<string | null>(null);
   // Files the catalog has since marked as malware (stage 6).
   const [harmful, setHarmful] = useState<string[]>([]);
   const folder = useCommand((requestId: string) => ipc.openInstanceFolder(id, requestId, 'mods'));
@@ -1500,7 +1544,9 @@ export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision 
                           )}
                         </span>
                         <span className={styles.pickMeta}>
-                          {source !== null && `${isolate(strings.mods.sources[source])} · `}
+                          {source !== null &&
+                            source !== 'own' &&
+                            `${isolate(strings.mods.sources[source])} · `}
                           <bdi dir="ltr">{item.path}</bdi>
                           {!item.directory && ` · ${isolate(formatBytes(item.size))}`}
                           {item.world !== null && ` · ${t.inWorld({ world: isolate(item.world) })}`}
@@ -1548,6 +1594,9 @@ export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision 
                           path: item.path,
                           title: lookOf(item.path)?.title ?? item.name,
                         });
+                      }}
+                      onShare={() => {
+                        setSharingFile(`${item.folder}/${item.name}`);
                       }}
                     />
                   ))}
@@ -1766,6 +1815,19 @@ export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision 
           instance={instance}
           onClose={() => {
             setSharing(false);
+          }}
+        />
+      )}
+      {sharingFile !== null && (
+        <ShareOwnFileDialog
+          instance={instance}
+          path={sharingFile}
+          onClose={() => {
+            setSharingFile(null);
+          }}
+          onOpenProject={(projectId) => {
+            setSharingFile(null);
+            onOpen(projectId);
           }}
         />
       )}

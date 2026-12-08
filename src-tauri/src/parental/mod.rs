@@ -61,6 +61,21 @@ pub struct Rules {
     pub weekend_minutes: Option<u32>,
     pub bedtime: Option<Bedtime>,
     pub safe_chat: bool,
+    /// Files other players made.
+    #[serde(default)]
+    pub players_mods: PlayersMods,
+}
+
+/// Who a child may take other players' own files from: `all`; `friends`,
+/// none from the catalog; `pin`, none from the catalog and a parent's PIN before a
+/// friend's is installed.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum PlayersMods {
+    #[default]
+    All,
+    Friends,
+    Pin,
 }
 
 impl Rules {
@@ -549,6 +564,16 @@ impl Parental {
     /// The control as the interface shows it; `running` is the open game's start.
     pub fn view(&self, running: Option<i64>) -> ParentalView {
         Self::view_of(&mut self.lock(), running)
+    }
+
+    /// What the parent chose about other players' files; `All` while no PIN is set.
+    pub fn players_mods(&self) -> PlayersMods {
+        let inner = self.lock();
+        if inner.stored.pin.is_some() {
+            inner.stored.rules.players_mods
+        } else {
+            PlayersMods::All
+        }
     }
 
     /// Safe chat is on (the mod is told before each game).

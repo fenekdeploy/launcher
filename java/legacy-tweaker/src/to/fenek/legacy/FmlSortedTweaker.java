@@ -26,6 +26,11 @@ import net.minecraft.launchwrapper.LaunchClassLoader;
 public final class FmlSortedTweaker implements ITweaker {
     /** Forge's sorting tweaker. */
     static final String FORGE_SORTING = "cpw.mods.fml.common.launcher.FMLInjectionAndSortingTweaker";
+    /** Forge 1.7's terminal tweaker, normally queued by {@code FMLInjectionAndSortingTweaker.acceptOptions}. */
+    static final String FORGE_TERMINAL = "cpw.mods.fml.common.launcher.TerminalTweaker";
+
+    private boolean sorted;
+    private ClassLoader forgeLoader;
 
     @SuppressWarnings("unchecked")
     public FmlSortedTweaker() {
@@ -55,8 +60,9 @@ public final class FmlSortedTweaker implements ITweaker {
                     return;
                 }
             }
+            ClassLoader loader = forge.get(0).getClass().getClassLoader();
             Class<?> manager = Class.forName(
-                    "cpw.mods.fml.relauncher.CoreModManager", false, forge.get(0).getClass().getClassLoader());
+                    "cpw.mods.fml.relauncher.CoreModManager", false, loader);
             Method sort = manager.getMethod("sortTweakList");
             List<ITweaker> copy = new ArrayList<ITweaker>(tweaks);
             blackboard.put("Tweaks", copy);
@@ -76,6 +82,8 @@ public final class FmlSortedTweaker implements ITweaker {
             for (ITweaker tweak : forge) {
                 run.setBoolean(tweak, true);
             }
+            sorted = true;
+            forgeLoader = loader;
             System.out.println("Launcher: Forge's tweakers sorted for Java 8");
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             System.out.println("Launcher: Forge's tweakers left as they are: " + e.getClass().getName());
@@ -83,7 +91,25 @@ public final class FmlSortedTweaker implements ITweaker {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public void acceptOptions(List<String> args, File gameDir, File assetsDir, String profile) {
+        if (!sorted) {
+            return;
+        }
+        sorted = false;
+        Object pending = Launch.blackboard.get("TweakClasses");
+        if (!(pending instanceof List)) {
+            return;
+        }
+        try {
+            Class.forName(FORGE_TERMINAL, false, forgeLoader);
+        } catch (ClassNotFoundException | LinkageError e) {
+            return;
+        }
+        List<String> classes = (List<String>) pending;
+        if (!classes.contains(FORGE_TERMINAL)) {
+            classes.add(FORGE_TERMINAL);
+        }
     }
 
     @Override

@@ -152,6 +152,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Where and when it was taken, on the achievements screen. */
+.place {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  overflow-wrap: anywhere;
+}
+
 /* The parts left of one with many: a count that opens the list. */
 .left > summary {
   inline-size: fit-content;
@@ -195,12 +202,6 @@
 .done {
   flex: none;
   color: var(--color-accent-text);
-}
-
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-block-start: var(--space-3);
 }
 
 /* The offer to move advancements from another nick. */

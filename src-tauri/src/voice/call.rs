@@ -35,6 +35,8 @@ const ME: &str = "me";
 #[serde(rename_all = "snake_case")]
 pub enum VoiceProblem {
     SignedOut,
+    /// The account's email is not confirmed yet.
+    EmailNotConfirmed,
     Network,
     NotFriends,
     Muted,
@@ -68,7 +70,8 @@ impl From<crate::friends::FriendsProblem> for VoiceProblem {
     fn from(problem: crate::friends::FriendsProblem) -> Self {
         use crate::friends::FriendsProblem as F;
         match problem {
-            F::SignedOut | F::Banned | F::EmailNotConfirmed => Self::SignedOut,
+            F::SignedOut | F::Banned => Self::SignedOut,
+            F::EmailNotConfirmed => Self::EmailNotConfirmed,
             F::Network => Self::Network,
             F::NotFriends | F::YouBlocked => Self::NotFriends,
             F::Muted => Self::Muted,

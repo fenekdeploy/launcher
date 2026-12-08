@@ -452,6 +452,7 @@ fn not_in_the_way_holds_until_another_action_comes() {
                 "key.create.rotate_menu".to_owned(),
                 "key.jei.showRecipe".to_owned(),
             ],
+            pack: false,
         },
     )
     .unwrap();
@@ -489,6 +490,7 @@ fn a_damaged_fine_file_reads_as_none_and_stays_bounded() {
                 key: format!("key.keyboard.k{i}"),
                 modifier: None,
                 actions: vec!["key.a".to_owned(), "key.b".to_owned()],
+                pack: false,
             },
         )
         .unwrap();
@@ -505,16 +507,19 @@ fn a_damaged_fine_file_reads_as_none_and_stays_bounded() {
             key: "key.keyboard.r\n".to_owned(),
             modifier: None,
             actions: vec!["key.a".to_owned(), "key.b".to_owned()],
+            pack: false,
         },
         FineEntry {
             key: "key.keyboard.r".to_owned(),
             modifier: Some("HYPER".to_owned()),
             actions: vec!["key.a".to_owned(), "key.b".to_owned()],
+            pack: false,
         },
         FineEntry {
             key: "key.keyboard.r".to_owned(),
             modifier: None,
             actions: vec!["key.a".to_owned()],
+            pack: false,
         },
     ] {
         assert!(add_fine(&root, id(), entry).is_err());
@@ -597,4 +602,113 @@ fn a_linked_mods_folder_lends_no_names() {
             .flat_map(|c| &c.actions)
             .all(|a| a.name.as_deref() != Some("Show Recipe"))
     );
+}
+
+#[test]
+fn a_screen_key_beside_walking_is_no_conflict() {
+    // Just Enough Items works only on screens: its bookmark on A does not get in the
+    // way of walking left; its recipe key on R does get in the way of a mod's key there.
+    let text = "version:3955\n\
+key_key.left:key.keyboard.a\n\
+key_key.jei.bookmark:key.keyboard.a\n\
+key_key.jei.showRecipe:key.keyboard.r\n\
+key_key.dragon.breath:key.keyboard.r\n\
+key_key.jei.recipeBack:key.keyboard.backspace\n\
+key_key.questbook.back:key.keyboard.backspace\n\
+key_key.jei.showUses:key.keyboard.u\n\
+key_key.use:key.keyboard.u\n";
+    let (read, _) = bound(text, false);
+    let found = ids(&groups_with(&read, &[]));
+    assert_eq!(
+        found.iter().map(|(k, _)| k.as_str()).collect::<Vec<_>>(),
+        ["key.keyboard.backspace", "key.keyboard.r", "key.keyboard.u"],
+        "{found:?}"
+    );
+    // A signed start makes another mod's keys screen-only too.
+    let more = ["key.questbook.".to_owned()];
+    let found = ids(&groups_with(&read, &more));
+    assert_eq!(
+        found.iter().map(|(k, _)| k.as_str()).collect::<Vec<_>>(),
+        ["key.keyboard.backspace", "key.keyboard.r", "key.keyboard.u"]
+    );
+    // Walking left with a mod's key on A is still one.
+    let both = format!("{text}key_key.mod.dash:key.keyboard.a\n");
+    let (read, _) = bound(&both, false);
+    let found = ids(&groups_with(&read, &[]));
+    assert_eq!(
+        found[0],
+        (
+            "key.keyboard.a".to_owned(),
+            vec![
+                "key.jei.bookmark".to_owned(),
+                "key.left".to_owned(),
+                "key.mod.dash".to_owned()
+            ]
+        )
+    );
+}
+
+#[test]
+fn a_packs_own_conflicts_are_its_authors() {
+    // RLCraft's options.txt puts sneaking, climbing and carrying on Shift.
+    let (_dir, root) = root();
+    let pack = "key_key.sneak:42\nkey_key.climb.desc:42\nkey_key.carry.desc:42\n\
+key_key.dragon_strike:45\nkey_key.unhook:45\n";
+    put(&root, pack);
+    take_pack_keys(&root, id(), true).unwrap();
+    let after = view(&root, id(), true, false).unwrap();
+    assert!(after.conflicts.is_empty(), "{:?}", after.conflicts);
+    // Not the player's mark: nothing is counted as one.
+    assert_eq!(after.fine, 0);
+    // The player's own mark beside them counts.
+    put(
+        &root,
+        &format!("{pack}key_key.a.one:19\nkey_key.b.two:19\n"),
+    );
+    let shown = view(&root, id(), true, false).unwrap();
+    assert_eq!(shown.conflicts.len(), 1);
+    add_fine(
+        &root,
+        id(),
+        FineEntry {
+            key: "key.keyboard.r".to_owned(),
+            modifier: None,
+            actions: vec!["key.a.one".to_owned(), "key.b.two".to_owned()],
+            pack: false,
+        },
+    )
+    .unwrap();
+    let marked = view(&root, id(), true, false).unwrap();
+    assert!(marked.conflicts.is_empty());
+    assert_eq!(marked.fine, 1);
+    // A mod the player adds onto Shift brings that key back, with every action on it.
+    put(
+        &root,
+        &format!("{pack}key_key.a.one:19\nkey_key.b.two:19\nkey_key.mine.dash:42\n"),
+    );
+    let back = view(&root, id(), true, false).unwrap();
+    assert_eq!(back.conflicts.len(), 1);
+    assert_eq!(back.conflicts[0].actions.len(), 4);
+    // An update of the pack replaces what the last one brought; the player's mark stays.
+    // Its new `options.txt` takes the old one's place.
+    put(
+        &root,
+        "key_key.sneak:42\nkey_key.slide.desc:42\nkey_key.dragon_strike:45\nkey_key.unhook:45\n",
+    );
+    take_pack_keys(&root, id(), true).unwrap();
+    let fine = read_fine(&root, id());
+    assert_eq!(fine.iter().filter(|e| e.pack).count(), 2);
+    assert!(fine.iter().any(|e| !e.pack && e.key == "key.keyboard.r"));
+    assert!(
+        !fine
+            .iter()
+            .any(|e| e.actions.contains(&"key.climb.desc".to_owned()))
+    );
+    let updated = view(&root, id(), true, false).unwrap();
+    assert!(updated.conflicts.is_empty());
+    assert_eq!(updated.fine, 0);
+    // The mark is kept in the file only when set.
+    let text = fs::read_to_string(root.instance_dir(id()).join(FINE_FILE)).unwrap();
+    assert_eq!(text.matches("\"pack\":true").count(), 2);
+    assert!(!text.contains("\"pack\":false"));
 }

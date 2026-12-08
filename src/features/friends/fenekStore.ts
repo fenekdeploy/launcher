@@ -2,7 +2,16 @@
 // device, per launcher account: the friends service keeps none of it, and each question
 // takes the latest turns with it, Fenek's with the service's marks.
 
-import type { FenekAction, FenekAnswer, FenekTurn } from '../../lib/contracts';
+import type {
+  FenekAct,
+  FenekAction,
+  FenekAnswer,
+  FenekProject,
+  FenekShot,
+  FenekTurn,
+  ModsKind,
+} from '../../lib/contracts';
+import { actOf } from './fenekActions';
 import picture from './fenek.webp';
 import { showChat } from './showChat';
 
@@ -45,6 +54,12 @@ export interface FenekLine {
   reported: boolean;
   /** The player sent the question before this answer to the help's list. */
   suggested: boolean;
+  /** The launcher's screen the answer shows ("Show me"), or null. */
+  show: FenekShot | null;
+  /** The catalog project the answer offers, or null. */
+  project: FenekProject | null;
+  /** What the answer offers to do in the launcher, or null. */
+  act: FenekAct | null;
 }
 
 export interface FenekConversation {
@@ -58,6 +73,46 @@ const TIP_KEY = 'fenek.tipSeen';
 
 const HELP = /^\/(?:[a-z][a-z0-9-]{1,7}\/)?help\/[A-Za-z0-9/_.-]*\/$/;
 const MARK = /^[0-9a-f]{32}$/;
+/** A guide's name: the core checks it again before it shows anything. */
+const GUIDE_NAME = /^[A-Za-z0-9._-]{1,80}$/;
+
+const PROJECT_KINDS: readonly ModsKind[] = [
+  'mod',
+  'modpack',
+  'resourcepack',
+  'shader',
+  'datapack',
+  'world',
+];
+const SLUG = /^[a-z0-9_-]{1,64}$/;
+
+/** A catalog project to open, or null for anything else. */
+export function projectOf(value: unknown): FenekProject | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { kind, slug, title } = value as Record<string, unknown>;
+  const known = PROJECT_KINDS.find((k) => k === kind);
+  const named = bounded(title, MAX_TITLE);
+  return known !== undefined &&
+    typeof slug === 'string' &&
+    SLUG.test(slug) &&
+    named !== null &&
+    named.trim() !== '' &&
+    !named.includes('\n')
+    ? { kind: known, slug, title: named }
+    : null;
+}
+
+/** A screen to show, or null for anything else. */
+export function shotOf(value: unknown): FenekShot | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { screen, ring } = value as Record<string, unknown>;
+  return typeof screen === 'string' &&
+    typeof ring === 'string' &&
+    GUIDE_NAME.test(screen) &&
+    GUIDE_NAME.test(ring)
+    ? { screen, ring }
+    : null;
+}
 
 /** Characters as the core counts them (code points). */
 export function charCount(text: string): number {
@@ -96,6 +151,9 @@ function lineOf(value: unknown): FenekLine | null {
         : '',
     reported: v.reported === true,
     suggested: who === 'fenek' && v.suggested === true,
+    show: who === 'fenek' && kind === 'words' ? shotOf(v.show) : null,
+    project: who === 'fenek' && kind === 'words' ? projectOf(v.project) : null,
+    act: who === 'fenek' && kind === 'words' ? actOf(v.act, projectOf(v.project) !== null) : null,
   };
 }
 
@@ -174,6 +232,9 @@ export function answerLine(answer: FenekAnswer, at: number): FenekLine {
     mark: words ? answer.mark : '',
     reported: false,
     suggested: false,
+    show: words ? shotOf(answer.show) : null,
+    project: words ? projectOf(answer.project) : null,
+    act: words ? actOf(answer.act, projectOf(answer.project) !== null) : null,
   };
 }
 

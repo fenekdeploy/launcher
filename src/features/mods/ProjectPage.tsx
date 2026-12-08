@@ -219,6 +219,28 @@ export function ProjectPage({
       return found;
     }),
   );
+  // Newest passing version of a modpack when it sits past the first page of versions.
+  const missingWorking =
+    kind === 'modpack' &&
+    rows !== null &&
+    rows.newestWorking !== null &&
+    !rows.rows.some((version) => version.id === rows.newestWorking)
+      ? rows.newestWorking
+      : null;
+  const workingPack = useAnswer<ModsVersion>(missingWorking, () =>
+    ipc.modsVersion(missingWorking ?? '').then((found) => {
+      const value = found as Partial<ModsVersion> | null;
+      if (
+        value === null ||
+        typeof value !== 'object' ||
+        value.id !== missingWorking ||
+        !Array.isArray(value.files)
+      ) {
+        throw new Error('version');
+      }
+      return found;
+    }),
+  );
 
   // The tile pressed is gone: the focus starts on the project's name.
   useEffect(() => {
@@ -300,7 +322,14 @@ export function ProjectPage({
           ? [{ state: 'loading' }, null]
           : [{ state: 'pack', version: undefined, reason: t.loadFailed }, null];
       }
-      const pack = bestPack(rows.rows);
+      if (missingWorking !== null && workingPack === null) {
+        return [{ state: 'loading' }, null];
+      }
+      const extra = workingPack?.error === undefined ? workingPack?.value : undefined;
+      const pack = bestPack(
+        extra === undefined ? rows.rows : [extra, ...rows.rows],
+        rows.newestWorking,
+      );
       return [{ state: 'pack', version: pack }, pack ?? null];
     }
     if (instance === null) return [{ state: 'choose' }, null];

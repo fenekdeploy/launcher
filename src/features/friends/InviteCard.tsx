@@ -28,7 +28,7 @@ export interface GameForInvites {
   /** Shows a catalog project a friend shared in Mods; without it its card only tells. */
   openProject?: ((link: SiteLink) => void) | undefined;
   /** Shows a modpack shared by its code in Mods; without it its card only tells. */
-  openShare?: ((code: string) => void) | undefined;
+  openShare?: ((code: string, from?: string) => void) | undefined;
 }
 
 /** What a shared server's card plays with, and how it shows the server in full. */

@@ -1,7 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import { Button } from '../../../components/Button';
 import { Dialog } from '../../../components/Dialog';
-import dialog from '../../../components/Dialog.module.css';
 import { Icon } from '../../../components/Icon';
 import type { IconChoice, InstanceSummary } from '../../../lib/contracts';
 import { ipc } from '../../../lib/ipc';
@@ -215,16 +213,6 @@ export function PictureField({
               ))}
             </ul>
           )}
-          <div className={dialog.actions}>
-            <Button
-              size="small"
-              onClick={() => {
-                setWorlds(null);
-              }}
-            >
-              {t.close}
-            </Button>
-          </div>
         </Dialog>
       )}
     </div>

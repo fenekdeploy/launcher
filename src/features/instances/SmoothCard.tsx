@@ -11,42 +11,22 @@ import type {
   FrameSample,
   GraphicsBackend,
   InstanceSummary,
-  Resolution,
   SmoothNeed,
-  SmoothOption,
-  SmoothPart,
   SmoothPreview,
   SmoothRecord,
 } from '../../lib/contracts';
 import { backendNames, fasterBackend } from '../../lib/graphics';
 import { ipc } from '../../lib/ipc';
 import { onPhone } from '../../lib/phone';
-import { listOf, strings } from '../../lib/strings';
+import { strings } from '../../lib/strings';
 import { useCommand } from '../../lib/useCommand';
 import styles from './SmoothCard.module.css';
 import { DriverButton } from './DriverButton';
 import { OptionRow } from './OptionRow';
-import { bare, perMinute, smootherLine } from './smoothText';
+import { perMinute, smootherLine } from './smoothText';
+import { joined, MOD_NAMES, partPlain, planned, putIn, type Item } from './smoothParts';
 
 const t = strings.smooth;
-
-/** A line: the plain words, then the technical part in grey after "·". */
-type Item = { key: string; icon: IconName; plain: string; tech: string; tone?: 'undo' | 'next' };
-
-/** The speed mods of the plan's parts, before they are in (their titles once they are). */
-const MOD_NAMES: Record<string, string> = {
-  renderer: 'Sodium',
-  lithium: 'Lithium',
-  ferritecore: 'FerriteCore',
-  entityculling: 'EntityCulling',
-  c2me: 'C2ME',
-};
-
-/** The lines of options.txt the plan's `options` parts hold. */
-const OPTION_PARTS: Record<string, string> = {
-  near: 'simulationDistance',
-  distance: 'renderDistance',
-};
 
 /** What the card names: the bottleneck, or "spare" for drawing on a computer whose last
  * game did not draw slowly, where nothing was found to hold it back. */
@@ -59,133 +39,6 @@ const NEED_ICONS: Record<ShownNeed, IconName> = {
   memory: 'memory',
   spare: 'gauge',
 };
-
-/** A value of options.txt as the game's menu calls it. */
-function optionValue(key: string, raw: string): string {
-  const value = bare(raw);
-  const v = t.values;
-  switch (key) {
-    case 'graphicsMode':
-      return value === '0' ? v.fast : value === '1' ? v.fancy : value === '2' ? v.fabulous : value;
-    case 'fancyGraphics':
-      return value === 'true' ? v.fancy : value === 'false' ? v.fast : value;
-    case 'renderClouds':
-      return value === 'true'
-        ? v.cloudsOn
-        : value === 'fast'
-          ? v.cloudsFast
-          : value === 'false'
-            ? v.cloudsOff
-            : value;
-    case 'entityShadows':
-      return value === 'true' ? v.yes : value === 'false' ? v.no : value;
-    case 'maxFps':
-      // The game's slider writes 260 for no limit.
-      return value === '260' ? v.fpsUnlimited : value;
-    case 'particles':
-      return value === '0'
-        ? v.particlesAll
-        : value === '1'
-          ? v.particlesDecreased
-          : value === '2'
-            ? v.particlesMinimal
-            : value;
-    default:
-      return value;
-  }
-}
-
-function optionName(key: string): string {
-  const names: Record<string, string> = t.keys;
-  return names[key] ?? key;
-}
-
-function changeLine(option: SmoothOption): string {
-  const name = optionName(option.key);
-  const set = optionValue(option.key, option.set);
-  return option.was === null
-    ? t.changeNew({ name, set })
-    : t.change({ name, was: optionValue(option.key, option.was), set });
-}
-
-/** Items of a line, with the commas of the language. */
-const joined = listOf;
-
-/** A technical part after "·" starts in lower case, its arrows keep their values. */
-function techText(text: string): string {
-  const lang = document.documentElement.lang || undefined;
-  return (text.charAt(0).toLocaleLowerCase(lang) + text.slice(1)).replace(
-    / (→|←) /g,
-    '\u00a0$1\u00a0',
-  );
-}
-
-function partPlain(name: string): string {
-  const plain = (t.parts as Record<string, unknown>)[name];
-  return name !== 'other' && typeof plain === 'string' ? plain : t.parts.other({ name });
-}
-
-/**
- * The window at fewer pixels and at the screen's full ones: two by two on a Mac's
- * Retina, the screen's scale (`percent`) on Windows.
- */
-function retinaTech(window: Resolution, percent: number | null): string {
-  const size = (scale: number) =>
-    `${String(Math.round(window.width * scale))}×${String(Math.round(window.height * scale))}`;
-  return percent === null
-    ? t.retinaTech({ size: size(1), retina: size(2) })
-    : t.retinaTechWindows({ size: size(1), full: size(percent / 100) });
-}
-
-function partIcon(name: string): IconName {
-  if (name === 'gc') return 'memory';
-  if (name === 'retina') return 'image';
-  if (name === 'video' || name in OPTION_PARTS) return 'sliders';
-  return 'mods';
-}
-
-/** A part by its name alone: in the plan, not in yet. */
-function planned(name: string, window: Resolution, percent: number | null, tone?: 'next'): Item {
-  const mod = MOD_NAMES[name];
-  const option = OPTION_PARTS[name];
-  const tech =
-    mod !== undefined
-      ? t.modTech({ count: 1, list: mod })
-      : name === 'gc'
-        ? t.gcTech
-        : name === 'video'
-          ? t.videoTech
-          : name === 'retina'
-            ? retinaTech(window, percent)
-            : option !== undefined
-              ? techText(optionName(option))
-              : name;
-  return {
-    key: `${tone ?? 'plan'}-${name}`,
-    icon: tone === 'next' ? 'clock' : partIcon(name),
-    plain: partPlain(name),
-    tech,
-    ...(tone === undefined ? {} : { tone }),
-  };
-}
-
-/** A part as it went in: its mods with their versions, its settings before and after. */
-function putIn(part: SmoothPart, window: Resolution, percent: number | null): Item {
-  const mods = part.mods ?? [];
-  const options = part.options ?? [];
-  const tech =
-    mods.length > 0
-      ? t.modTech({
-          count: mods.length,
-          list: joined(mods.map((m) => `${m.title} ${m.number}`)),
-        })
-      : part.gc === true
-        ? t.gcTech
-        : part.retina === true
-          ? retinaTech(window, percent)
-          : techText(joined(options.map(changeLine)));
-  return { key: `in-${part.name}`, icon: 'check', plain: partPlain(part.name), tech };
-}
 
 /** Notes on the parts left out, one line each. */
 function skippedLines(record: SmoothRecord): string[] {
@@ -204,7 +57,6 @@ function skippedLines(record: SmoothRecord): string[] {
   if (unchecked !== '') lines.push(t.notOnPhone({ list: unchecked }));
   const away = names('in_the_way');
   if (away !== '') lines.push(t.inTheWay({ list: away }));
-  if (skipped.some((s) => s.reason === 'own_gc')) lines.push(t.ownGc);
   if (skipped.some((s) => s.reason === 'light_already')) {
     lines.push(record.tier === 'strong' ? t.strong : t.lightAlready);
   }
@@ -438,9 +290,6 @@ export function SmoothCard({ instance }: { instance: InstanceSummary }) {
       ? (preview?.first ?? []).map((name) => planned(name, instance.resolution, scale))
       : [
           ...(record.parts ?? []).map((part) => putIn(part, instance.resolution, scale)),
-          ...(record.gpu === true
-            ? [{ key: 'gpu', icon: 'check' as const, plain: t.gpu, tech: t.gpuTech }]
-            : []),
           { key: 'quiet', icon: 'check', plain: t.quiet, tech: t.quietTech },
         ];
   const tail: Item[] =

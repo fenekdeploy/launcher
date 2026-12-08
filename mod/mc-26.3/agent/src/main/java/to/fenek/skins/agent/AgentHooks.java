@@ -3,6 +3,7 @@ package to.fenek.skins.agent;
 import to.fenek.skins.game.Across;
 import to.fenek.skins.game.InviteHost;
 import to.fenek.skins.game.FenekSkins;
+import to.fenek.skins.game.DecorLayer;
 import to.fenek.skins.game.GlowLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.Model;
@@ -95,6 +96,12 @@ public final class AgentHooks {
      */
     public static Screen restart(Screen next, Object owner) {
         return RestartScreen.instead(Minecraft.getInstance(), next);
+    }
+
+    /** The cosmetics layer for a player renderer being made. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static RenderLayer decorLayer(Object renderer) {
+        return new DecorLayer((RenderLayerParent) renderer);
     }
 
     /** The glow layer for a player renderer being made. */

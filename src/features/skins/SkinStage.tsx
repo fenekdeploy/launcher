@@ -19,6 +19,7 @@ import { strings } from '../../lib/strings';
 import { onPhone } from '../instances/onPhone';
 import { SkinPreview } from './SkinPreview';
 import { Toggle } from './Toggle';
+import type { StageDecor } from './decor3d';
 import styles from './Skins.module.css';
 import {
   type BodyAnimation,
@@ -240,7 +241,7 @@ function useStage(
   return { stage, failed };
 }
 
-interface Props {
+export interface SkinStageProps {
   /** What is worn on the account now. */
   worn: Outfit;
   /** What is being tried on (a picked file), or null. */
@@ -255,13 +256,29 @@ interface Props {
   headEnd?: ReactNode;
   /** Increment to turn the 3D camera toward the back (e.g. when trying on a cape). */
   focusBack?: number;
+  /** The 3D cosmetics shown on the character, and those worn now (the
+   * "before" figure's). */
+  decor?: readonly StageDecor[];
+  wornDecor?: readonly StageDecor[];
 }
 
 export type Back = 'cape' | 'elytra';
 
+const NO_DECOR: readonly StageDecor[] = [];
+
 /** The character and how it is shown: pose, angle, background, layers,
  * before and after, how players without the mod see it, a picture of it. */
-export function SkinStage({ worn, trial, nick, frame, below, headEnd, focusBack = 0 }: Props) {
+export function SkinStage({
+  worn,
+  trial,
+  nick,
+  frame,
+  below,
+  headEnd,
+  focusBack = 0,
+  decor = NO_DECOR,
+  wornDecor = NO_DECOR,
+}: SkinStageProps) {
   const s = strings.accounts.skins;
   const [animation, setAnimation] = useState<BodyAnimation>('idle');
   const [view, setView] = useState<ViewAngle | null>('spin');
@@ -330,6 +347,7 @@ export function SkinStage({ worn, trial, nick, frame, below, headEnd, focusBack 
     nameTag: nameTag && nick !== null ? nick : null,
     frame,
     moving: !paused,
+    decor: noMod ? NO_DECOR : decor,
   };
   useEffect(() => {
     main.stage?.set(scene);
@@ -342,6 +360,7 @@ export function SkinStage({ worn, trial, nick, frame, below, headEnd, focusBack 
       cape: wornCape,
       nameTag: null,
       frame: null,
+      decor: wornDecor,
     });
   });
 

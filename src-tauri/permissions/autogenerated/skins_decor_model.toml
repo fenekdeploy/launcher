@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-skins-decor-model"
+description = "Enables the skins_decor_model command without any pre-configured scope."
+commands.allow = ["skins_decor_model"]
+
+[[permission]]
+identifier = "deny-skins-decor-model"
+description = "Denies the skins_decor_model command without any pre-configured scope."
+commands.deny = ["skins_decor_model"]

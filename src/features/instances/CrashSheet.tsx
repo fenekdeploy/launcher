@@ -35,7 +35,6 @@ export function CrashSheet({
       title={crashText(run.diagnosis).title}
       wide
       sheet
-      cross
       initialFocus="dialog"
       onClose={onClose}
     >

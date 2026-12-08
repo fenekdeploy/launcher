@@ -1221,6 +1221,17 @@ pub struct RunSummary {
     /// installation's card says the game was restarted in another graphics mode.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub graphics_restarted: bool,
+    /// A Mac's game on LWJGL 2 crashed in macOS's own code before its window opened, a
+    /// fault of old LWJGL under Rosetta that comes and goes: the interface starts it once
+    /// more by itself, with no crash to explain.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub window_retry: bool,
+    /// This run is the one that started again after [`Self::window_retry`]: its crash shows.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub window_restarted: bool,
+    /// The game is on LWJGL 2 on a Mac (the core's own note, never sent).
+    #[serde(skip)]
+    pub mac_lwjgl2: bool,
     /// True once the game's window has appeared (by OS window detection or log marker).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub window_opened: bool,

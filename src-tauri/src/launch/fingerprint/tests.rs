@@ -28,6 +28,7 @@ fn instance() -> InstanceFile {
         custom_java: None,
         java_major: Some(25),
         smooth: None,
+        smooth_declined: false,
         gamepad: None,
         rtx: None,
         frames: None,

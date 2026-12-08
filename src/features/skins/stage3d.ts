@@ -2,6 +2,7 @@
 // loaded from the network). Textures come in as canvases cut from the core's
 // `data:` URLs; their frames change here by the wall clock, as in the game.
 import type { PlayerAnimation, SkinViewer } from 'skinview3d';
+import { DecorOnStage, type StageDecor } from './decor3d';
 import { frameAt } from './textures';
 
 export type BodyAnimation = 'idle' | 'walk' | 'run' | 'wave' | 'crouch' | 'hit' | 'fly';
@@ -45,9 +46,12 @@ export interface Scene {
   /** False while paused (at first so with the setting "reduce motion"): nothing
    * moves by itself, and an animated texture holds the frame it was on. */
   moving: boolean;
+  /** The 3D cosmetics worn or tried on; none when left out. */
+  decor?: readonly StageDecor[];
 }
 
 type Library = typeof import('skinview3d');
+type Three = typeof import('three');
 
 /** Whether this webview can draw WebGL at all; asked before loading three.js. */
 export function webglAvailable(): boolean {
@@ -90,6 +94,7 @@ function animationOf(lib: Library, id: BodyAnimation): PlayerAnimation {
 export class Stage3D {
   private readonly lib: Library;
   private readonly viewer: SkinViewer;
+  private readonly decor: DecorOnStage;
   private scene: Scene | null = null;
   private view: ViewAngle = 'spin';
   private hovered = false;
@@ -102,9 +107,16 @@ export class Stage3D {
     this.viewer.renderPaused = document.hidden;
   };
 
-  private constructor(lib: Library, canvas: HTMLCanvasElement, width: number, height: number) {
+  private constructor(
+    lib: Library,
+    three: Three,
+    canvas: HTMLCanvasElement,
+    width: number,
+    height: number,
+  ) {
     this.lib = lib;
     this.viewer = new lib.SkinViewer({ canvas, width, height, zoom: 0.7 });
+    this.decor = new DecorOnStage(three, this.viewer.playerObject);
     this.viewer.autoRotateSpeed = 0.6;
     this.timer = setInterval(() => {
       this.showFrames(false);
@@ -115,8 +127,8 @@ export class Stage3D {
 
   /** Loads three.js and makes the character; throws when WebGL does not start. */
   static async create(canvas: HTMLCanvasElement, width: number, height: number): Promise<Stage3D> {
-    const lib = await import('skinview3d');
-    return new Stage3D(lib, canvas, width, height);
+    const [lib, three] = await Promise.all([import('skinview3d'), import('three')]);
+    return new Stage3D(lib, three, canvas, width, height);
   }
 
   /** Shows a scene; only what changed is redone. */
@@ -145,6 +157,7 @@ export class Stage3D {
       before?.back !== next.back ||
       before.animation !== next.animation ||
       before.cape?.key !== next.cape?.key;
+    if (before?.decor !== next.decor) this.decor.set(next.decor ?? []);
     this.showFrames(forceSkin, forceCape);
     if (before?.layer2 !== next.layer2 || forceSkin) {
       v.playerObject.skin.setOuterLayerVisible(next.layer2);
@@ -159,6 +172,12 @@ export class Stage3D {
       this.viewer.resetCameraPose();
     }
     this.applyRotation();
+  }
+
+  /** How near the camera is (skinview3d's zoom, 0.7 at first): less shows room around the
+   * character for wings and tall hats. */
+  setZoom(zoom: number) {
+    this.viewer.zoom = zoom;
   }
 
   /** Turns the character by a step (the arrow keys); it stops spinning. */
@@ -208,6 +227,7 @@ export class Stage3D {
   dispose() {
     clearInterval(this.timer);
     document.removeEventListener('visibilitychange', this.onVisibility);
+    this.decor.dispose();
     this.viewer.dispose();
   }
 
@@ -253,5 +273,6 @@ export class Stage3D {
         this.shownCape = key;
       }
     }
+    this.decor.pose((this.stillAt ?? now) / 1000, pick);
   }
 }

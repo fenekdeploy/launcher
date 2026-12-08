@@ -296,6 +296,7 @@ fn jar_with(ids: &[&str], path: &str) -> LocalJar {
         path: path.to_owned(),
         manifests: vec![mod_meta::Manifest {
             loader: mod_meta::Loader::Fabric,
+            mcmod: false,
             mods: ids
                 .iter()
                 .map(|id| mod_meta::Provided {

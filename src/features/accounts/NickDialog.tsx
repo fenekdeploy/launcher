@@ -362,15 +362,17 @@ export function NickDialog({ profileId, head = null, onClose }: Props) {
                 {changing ? n.change : n.create}
               </Button>
             )}
-            <Button
-              size="small"
-              aria-disabled={sending || undefined}
-              onClick={() => {
-                if (!sending) onClose();
-              }}
-            >
-              {locked ? n.close : changing ? n.cancel : n.later}
-            </Button>
+            {!locked && (
+              <Button
+                size="small"
+                aria-disabled={sending || undefined}
+                onClick={() => {
+                  if (!sending) onClose();
+                }}
+              >
+                {changing ? n.cancel : n.later}
+              </Button>
+            )}
           </div>
         </form>
       )}

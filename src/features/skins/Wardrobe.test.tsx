@@ -261,6 +261,7 @@ describe('the wardrobe', () => {
       'Skins 2',
       'Capes 1',
       'Sets 1',
+      'Cosmetics',
       'Catalog',
       'Create',
       'Minecraft',
@@ -328,7 +329,9 @@ describe('the wardrobe', () => {
     fireEvent.keyDown(screen.getByRole('tab', { name: 'Create' }), { key: 'ArrowLeft' });
     expect(screen.getByRole('tab', { name: 'Catalog' })).toHaveFocus();
     expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Catalog');
-    fireEvent.keyDown(screen.getByRole('tab', { name: 'Catalog' }), { key: 'Home' });
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Catalog' }), { key: 'ArrowLeft' });
+    expect(screen.getByRole('tab', { name: 'Cosmetics' })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Cosmetics' }), { key: 'Home' });
     expect(screen.getByRole('tab', { name: 'Skins 0' })).toHaveFocus();
     expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Skins 0');
   });
@@ -407,6 +410,81 @@ describe('the wardrobe', () => {
       <SkinsView snapshot={{ ...base, account: { ...base.account, launcherAccount: view() } }} />,
     );
     expect(await screen.findByText('You’ve been signed out. Please sign in again.')).toBeVisible();
+  });
+});
+
+describe('cosmetics', () => {
+  const HASH = (n: number) => String(n).repeat(64).slice(0, 64);
+  const decorItem = (id: string, slot: string, unlock = 'free', n = 1) => ({
+    id,
+    slot,
+    unlock,
+    autoColour: true,
+    preview: HASH(n),
+    slim: null,
+    model: HASH(n + 1),
+    texture: { hash: HASH(n + 2), width: 16, height: 16, frames: 1, frameMs: [] },
+    slots: null,
+  });
+  const catalog = {
+    items: [
+      decorItem('angel_wings', 'back', 'free', 1),
+      decorItem('dragon_wings', 'back', 'reward', 4),
+      decorItem('fox_ears', 'head', 'free', 7),
+    ],
+  };
+
+  it('tries cosmetics on, one per slot, and wears the open ones through the account', async () => {
+    const calls = await setup({
+      skins_decor_catalog: catalog,
+      skins_decor_mine: { worn: [], open: [], trophies: [] },
+      skins_decor_preview: PNG,
+      skins_decor_texture: PNG,
+      skins_decor_wear: (args: Record<string, unknown>) => ({
+        worn: args.ids,
+        open: [],
+        trophies: [],
+      }),
+    });
+    fireEvent.click(screen.getByRole('tab', { name: 'Cosmetics' }));
+    expect(await screen.findByText('2 of 3 unlocked')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Try on Dragon wings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Try on Fox ears' }));
+    let bar = screen.getByRole('region', { name: 'Trying on' });
+    expect(within(bar).getByText('Dragon wings + 1 more')).toBeVisible();
+    expect(within(bar).getByText(/Dragon wings isn't unlocked yet/)).toBeVisible();
+    // Another item of the same slot takes the first one's place.
+    fireEvent.click(screen.getByRole('button', { name: 'Try on Angel wings' }));
+    expect(screen.getByRole('button', { name: 'Try on Dragon wings' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    bar = screen.getByRole('region', { name: 'Trying on' });
+    expect(within(bar).getByText('Fox ears + 1 more')).toBeVisible();
+    fireEvent.click(within(bar).getByRole('button', { name: 'Wear' }));
+    await waitFor(() => {
+      expect(status()).toHaveTextContent(/Cosmetics are on/);
+    });
+    expect(named(calls, 'skins_decor_wear').map((c) => c.args.ids)).toEqual([
+      ['fox_ears', 'angel_wings'],
+    ]);
+    expect(screen.queryByRole('region', { name: 'Trying on' })).not.toBeInTheDocument();
+  });
+
+  it('says when a cosmetic is not open for the account', async () => {
+    await setup({
+      skins_decor_catalog: catalog,
+      skins_decor_mine: { worn: [], open: [], trophies: [] },
+      skins_decor_wear: 'locked',
+    });
+    fireEvent.click(screen.getByRole('tab', { name: 'Cosmetics' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Try on Dragon wings' }));
+    fireEvent.click(
+      within(screen.getByRole('region', { name: 'Trying on' })).getByRole('button', {
+        name: 'Wear',
+      }),
+    );
+    expect(await screen.findByText(/This one isn't unlocked yet/)).toBeVisible();
   });
 });
 

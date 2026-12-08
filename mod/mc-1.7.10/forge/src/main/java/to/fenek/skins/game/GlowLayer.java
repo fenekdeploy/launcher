@@ -35,6 +35,10 @@ public final class GlowLayer {
             model.render(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
             unlit(light);
         }
+        // The cosmetics, on the parts as the model just stood.
+        if (model instanceof ModelBiped) {
+            DecorLayer.render((ModelBiped) model, (AbstractClientPlayer) entity, scale);
+        }
     }
 
     /** The player renderer's draw of the cape: the cape as always, then again in its glow if it has one. */
@@ -49,7 +53,7 @@ public final class GlowLayer {
     }
 
     /** Binds the glow and draws at full light from here; the light it drew with before. */
-    private static float[] lit(ResourceLocation glow) {
+    static float[] lit(ResourceLocation glow) {
         // The light it drew with: the lightmap's texture coordinates.
         FloatBuffer coords = BufferUtils.createFloatBuffer(16);
         OpenGlHelper.setActiveTexture(OpenGlHelper.lightmapTexUnit);
@@ -66,7 +70,7 @@ public final class GlowLayer {
         return light;
     }
 
-    private static void unlit(float[] light) {
+    static void unlit(float[] light) {
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, light[0], light[1]);
         GL11.glAlphaFunc(GL11.GL_GREATER, DEFAULT_ALPHA);
         GL11.glDisable(GL11.GL_BLEND);

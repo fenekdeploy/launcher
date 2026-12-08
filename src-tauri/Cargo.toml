@@ -1,6 +1,6 @@
 [package]
 name = "launcher"
-version = "1.0.8"
+version = "1.0.9"
 description = "Independent desktop launcher for Minecraft: Java Edition"
 # The first author is the Linux package's maintainer, which Debian wants with a mail address.
 authors = ["Fenek Launcher contributors <support@fenek.to>"]
@@ -74,6 +74,7 @@ keep-awake = { path = "../crates/keep-awake" }
 fatal-alert = { path = "../crates/fatal-alert" }
 # A panic's stack as module offsets, read on the server with the kept symbols.
 stack-frames = { path = "../crates/stack-frames" }
+fenek-act = { path = "../shared/fenek-act" }
 skin-recipe = { path = "../shared/skin-recipe" }
 # A short link's code in the APK from the site.
 apk-mark = { path = "../shared/apk-mark" }

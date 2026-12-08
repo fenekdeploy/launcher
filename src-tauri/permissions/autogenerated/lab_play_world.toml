@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-lab-play-world"
+description = "Enables the lab_play_world command without any pre-configured scope."
+commands.allow = ["lab_play_world"]
+
+[[permission]]
+identifier = "deny-lab-play-world"
+description = "Denies the lab_play_world command without any pre-configured scope."
+commands.deny = ["lab_play_world"]

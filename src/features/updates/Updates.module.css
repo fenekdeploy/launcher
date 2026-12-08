@@ -64,8 +64,14 @@
   color: var(--color-mint);
 }
 
-.badgeDot {
-  display: none;
+.badgeRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.badgeRow > .badge {
+  flex: 1;
 }
 
 /* The icon-only rail of a narrow window (App.module.css). */
@@ -83,23 +89,6 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-
-  .badgeDot {
-    display: block;
-    position: absolute;
-    top: 0.25rem;
-    right: 0.25rem;
-    width: 0.4375rem;
-    height: 0.4375rem;
-    border-radius: 50%;
-    background: var(--color-mint);
-    box-shadow: 0 0 0 2px var(--color-rail-active);
-  }
-
-  :global([dir='rtl']) .badgeDot {
-    right: auto;
-    left: 0.25rem;
   }
 }
 

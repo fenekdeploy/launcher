@@ -1,7 +1,13 @@
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it } from 'vitest';
 import { BACKEND_EVENT_NAMES } from './contracts';
-import { describeIpcError, ipc, isLauncherError, subscribeBackendEvents } from './ipc';
+import {
+  describeIpcError,
+  emailNotConfirmed,
+  ipc,
+  isLauncherError,
+  subscribeBackendEvents,
+} from './ipc';
 import { strings } from './strings';
 
 describe('describeIpcError', () => {
@@ -24,6 +30,38 @@ describe('describeIpcError', () => {
     expect(describeIpcError(undefined)).toBe('The launcher core didn’t respond.');
     expect(describeIpcError({})).toBe('The launcher core didn’t respond.');
     expect(describeIpcError('')).toBe('The launcher core didn’t respond.');
+  });
+});
+
+describe('emailNotConfirmed', () => {
+  const core = (safeDetails?: Record<string, string>) => ({
+    code: 'AUTH_FORBIDDEN',
+    message: 'No.',
+    retryable: false,
+    diagnosticId: 'd',
+    safeDetails,
+  });
+
+  it('knows the refusal as a problem word and as a core error', () => {
+    expect(emailNotConfirmed('email_not_confirmed')).toBe(true);
+    expect(emailNotConfirmed(core({ refusal: 'email_not_confirmed' }))).toBe(true);
+  });
+
+  it('is false for anything else', () => {
+    for (const other of [
+      'signed_out',
+      'email',
+      'EMAIL_NOT_CONFIRMED',
+      undefined,
+      null,
+      {},
+      core(),
+      core({ refusal: 'other' }),
+      core({ catalogError: 'email_not_confirmed' }),
+      { safeDetails: { refusal: 'email_not_confirmed' } },
+    ]) {
+      expect(emailNotConfirmed(other)).toBe(false);
+    }
   });
 });
 

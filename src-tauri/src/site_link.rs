@@ -104,7 +104,7 @@ const VERSION: &str = "version";
 const FROMS: &[&str] = &["site", "discord", "youtube", "telegram", "vk", "qr"];
 /// A play started from the command line: a shortcut or the owner's own button.
 const SHORTCUT: &str = "shortcut";
-/// The screens a help guide opens (`site/scripts/live-check.mjs` HELP_GUIDE `launcher`,
+/// The screens a help guide opens (`shared/help-guide.json` `launcher`,
 /// `src/lib/siteLinks.ts` OPEN_SCREENS). Opening one changes nothing.
 const SCREENS: &[&str] = &[
     "installations",

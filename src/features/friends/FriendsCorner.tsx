@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { runGuide } from '../../app/guide';
 import { type MenuItem, MoreMenu } from '../../app/MoreMenu';
 import { usePhoneBack } from '../../app/useBackCloses';
 import { Button } from '../../components/Button';
@@ -16,7 +17,11 @@ import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
 import type {
   AppSnapshot,
+  FenekProject,
   FriendsView,
+  InstanceSummary,
+  LoaderKind,
+  ModsVersion,
   PresenceMode,
   SettingsView,
   SiteLink,
@@ -27,9 +32,15 @@ import { strings } from '../../lib/strings';
 import { usePlayerHeads } from '../skins/usePlayerHeads';
 import { ChatList } from './ChatList';
 import { ChatView } from './ChatView';
-import { ConfirmEmail } from './ConfirmEmail';
+import { ConfirmEmail } from '../accounts/ConfirmEmail';
+import { type AddTarget, AddDialog } from '../mods/AddDialog';
+import { installKind } from '../mods/helpers';
+import { PackDialog } from '../mods/PackDialog';
+import { bestPack, bestVersion } from '../mods/versions';
 import { FenekChat, FenekRow } from './FenekChat';
+import type { InstallEnd } from './fenekActions';
 import { FENEK } from './fenekStore';
+import { openCrashSheet } from '../instances/crashSheetOpen';
 import { focusLost } from './focus';
 import { openReview } from '../reviews/openReview';
 import styles from './Friends.module.css';
@@ -71,7 +82,7 @@ function gameForInvites(
   openWorld: (room: string) => void,
   servers?: ServersForInvites,
   openProject?: (link: SiteLink) => void,
-  openShare?: (code: string) => void,
+  openShare?: (code: string, from?: string) => void,
 ): GameForInvites {
   const run = snapshot.currentRun;
   const running =
@@ -128,13 +139,18 @@ export function FriendsCorner({
   /** Starts an installation through the launch bar ("Play together"). */
   onPlayInstallation?: (instanceId: string) => void;
   /** Opens the form of a new installation. */
-  onNewInstallation?: () => void;
+  /** Opens the form of a new installation, with a game when one is given. */
+  onNewInstallation?: (
+    version?: string | null,
+    loader?: LoaderKind | null,
+    bringIn?: boolean,
+  ) => void;
   /** Shows a server a friend shared in Servers. */
   onOpenServer?: (server: SharedServer, address: string) => void;
   /** Shows a catalog project a friend shared in Mods. */
   onOpenProject?: (link: SiteLink) => void;
   /** Shows a modpack a friend shared by its code in Mods, to install. */
-  onOpenShare?: (code: string) => void;
+  onOpenShare?: (code: string, from?: string) => void;
   /** Shows the feed, where a pack a friend updated is. */
   onOpenFeed?: () => void;
   /** Shows "My reviews" when the player clicked a review-reply notification. */
@@ -174,9 +190,9 @@ export function FriendsCorner({
         },
     onOpenShare === undefined
       ? undefined
-      : (code) => {
+      : (code, from) => {
           setOpen(false);
-          onOpenShare(code);
+          onOpenShare(code, from);
         },
   );
   const view = useFriends();
@@ -353,6 +369,8 @@ export function FriendsCorner({
           <FriendsSheet
             view={view}
             settings={settings}
+            crashed={(snapshot.lastRun?.diagnosis ?? null) !== null}
+            memoryMax={snapshot.memory.policy?.maxHeapMib ?? null}
             game={game}
             place={place}
             onPlace={setPlace}
@@ -379,9 +397,9 @@ export function FriendsCorner({
                       setOpen(false);
                       onPlayInstallation(id);
                     },
-                    onCreate: () => {
+                    onCreate: (version, loader, bringIn) => {
                       setOpen(false);
-                      onNewInstallation();
+                      onNewInstallation(version, loader, bringIn);
                     },
                   }
             }
@@ -512,6 +530,8 @@ function nicksOf(view: FriendsView): string[] {
 function FriendsSheet({
   view,
   settings,
+  crashed,
+  memoryMax,
   game,
   place,
   onPlace,
@@ -524,6 +544,10 @@ function FriendsSheet({
 }: {
   view: FriendsView;
   settings: SettingsView;
+  /** The last game crashed: its window can open again. */
+  crashed: boolean;
+  /** The most memory this computer can give a game, in MiB. */
+  memoryMax: number | null;
   game: GameForInvites;
   place: Place;
   onPlace: Dispatch<SetStateAction<Place>>;
@@ -534,6 +558,19 @@ function FriendsSheet({
   mcPlay: McPlay | undefined;
   onClose: () => void;
 }) {
+  // The install dialog an action of Fenek's opened, over the sheet.
+  const [adding, setAdding] = useState<AddTarget | null>(null);
+  const [packing, setPacking] = useState<{ title: string; version: ModsVersion } | null>(null);
+  // How the install a Fenek card opened ends: told to the card once.
+  const installEnd = useRef<((end: InstallEnd | Promise<InstallEnd>) => void) | null>(null);
+  const chosenInstance = game.instances.find((i) => i.id === settings.selectedInstanceId) ?? null;
+  const openProject = (link: SiteLink) => {
+    if (game.openProject !== undefined) game.openProject(link);
+    else {
+      onClose();
+      onOpenView('mods');
+    }
+  };
   const sheet = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const plus = useRef<HTMLButtonElement>(null);
@@ -619,7 +656,7 @@ function FriendsSheet({
 
   let body;
   if (unconfirmed) {
-    body = <ConfirmEmail onOpenAccounts={onOpenAccounts} />;
+    body = <ConfirmEmail text={strings.friends.emailNeeded} onOpenAccounts={onOpenAccounts} />;
   } else if (!view.signedIn) {
     // Minecraft's own friends need no launcher account: with a Microsoft account
     // saved, the sheet is their list, under a word on what signing in adds.
@@ -780,6 +817,65 @@ function FriendsSheet({
                         openReview({ kind: 'question', message: question });
                       }
                     }}
+                    onProject={openProject}
+                    actContext={{ settings, instance: chosenInstance, crashed, memoryMax }}
+                    instances={game.instances}
+                    hands={{
+                      openCrash: () => {
+                        onClose();
+                        openCrashSheet();
+                      },
+                      newInstallation: (version, loader) => {
+                        if (mcPlay !== undefined) mcPlay.onCreate(version, loader);
+                        else onOpenView('home');
+                      },
+                      bringIn: () => {
+                        if (mcPlay !== undefined) mcPlay.onCreate(null, null, true);
+                        else onOpenView('home');
+                      },
+                      openWorlds: onOpenWorlds,
+                      installPack: async (project) => {
+                        const versions = await ipc.modsVersions(project.slug, '', null);
+                        const pack = bestPack(versions);
+                        if (pack === undefined) return 'nofit';
+                        return new Promise((resolve) => {
+                          // Done once the pack made its installation; closed, nothing happened.
+                          installEnd.current = resolve;
+                          setPacking({ title: project.title, version: pack });
+                        });
+                      },
+                      openProject: (project) => {
+                        openProject({ kind: project.kind, slug: project.slug });
+                      },
+                      fitting: async (project) => {
+                        const versions = await ipc.modsVersions(project.slug, null, null);
+                        return game.instances.filter(
+                          (instance) => versionFor(project, versions, instance) !== undefined,
+                        );
+                      },
+                      install: async (project, instance) => {
+                        const versions = await ipc.modsVersions(project.slug, null, null);
+                        const chosen = versionFor(project, versions, instance);
+                        if (chosen === undefined) return 'nofit';
+                        return new Promise((resolve) => {
+                          // Queued, it ends when the job does; closed first, nothing happened.
+                          installEnd.current = resolve;
+                          setAdding({
+                            instance,
+                            versionId: chosen.id,
+                            title: project.title,
+                            kind: installKind(project.kind, chosen),
+                            replaces: null,
+                            world: null,
+                          });
+                        });
+                      },
+                    }}
+                    onShow={(way) => {
+                      // The chat makes room, then the guide opens the screen and rings the part.
+                      onClose();
+                      void runGuide(way.open, way.ring);
+                    }}
                   />
                 ) : room !== undefined ? (
                   <ChatView
@@ -842,90 +938,132 @@ function FriendsSheet({
   }
 
   return (
-    <section
-      ref={sheet}
-      className={styles.sheet}
-      aria-labelledby={headingId}
-      onFocus={(event) => {
-        lastFocus.current = event.target instanceof HTMLElement ? event.target : null;
-      }}
-    >
-      <div className={styles.head}>
-        <h2 id={headingId} ref={heading} className={styles.title} tabIndex={-1}>
-          {t.open}
-        </h2>
-        {ready && view.me !== null && <StatusPill me={view.me} view={view} heads={heads} />}
-        <span className={styles.headGap} />
-        {ready && onPhone() ? (
-          // A phone has room for one button: "+" holds Add a friend and New group.
-          <MoreMenu
-            label={t.addOrGroup}
-            ariaLabel={t.addOrGroup}
-            icon={<Icon name="plus" size={18} />}
-            iconOnly
-            caret={false}
-            current={false}
-            buttonClassName={styles.plusMenu}
-            entries={[
-              { kind: 'item', key: 'add', label: t.addFriend, onSelect: addFriend },
-              {
-                kind: 'item',
-                key: 'group',
-                label: t.newGroup,
-                ...(fewFriends ? { hint: t.newGroupNeeds } : {}),
-                onSelect: newGroup,
-              },
-            ]}
-          />
-        ) : (
-          ready && (
-            <>
-              <Button size="small" onClick={addFriend}>
-                <Icon name="plus" size={16} />
-                {t.addFriend}
-              </Button>
-              <Button
-                ref={plus}
-                size="small"
-                className={styles.square}
-                aria-label={t.newGroup}
-                title={fewFriends ? t.newGroupNeeds : t.newGroup}
-                // Not yet for so few friends: a press says why.
-                aria-disabled={fewFriends || undefined}
-                data-unavailable={fewFriends || undefined}
-                onClick={newGroup}
-              >
-                <Icon name="plus" size={18} />
-              </Button>
-            </>
-          )
+    <>
+      <section
+        ref={sheet}
+        className={styles.sheet}
+        aria-labelledby={headingId}
+        onFocus={(event) => {
+          lastFocus.current = event.target instanceof HTMLElement ? event.target : null;
+        }}
+      >
+        <div className={styles.head}>
+          <h2 id={headingId} ref={heading} className={styles.title} tabIndex={-1}>
+            {t.open}
+          </h2>
+          {ready && view.me !== null && <StatusPill me={view.me} view={view} heads={heads} />}
+          <span className={styles.headGap} />
+          {ready && onPhone() ? (
+            // A phone has room for one button: "+" holds Add a friend and New group.
+            <MoreMenu
+              label={t.addOrGroup}
+              ariaLabel={t.addOrGroup}
+              icon={<Icon name="plus" size={18} />}
+              iconOnly
+              caret={false}
+              current={false}
+              buttonClassName={styles.plusMenu}
+              entries={[
+                { kind: 'item', key: 'add', label: t.addFriend, onSelect: addFriend },
+                {
+                  kind: 'item',
+                  key: 'group',
+                  label: t.newGroup,
+                  ...(fewFriends ? { hint: t.newGroupNeeds } : {}),
+                  onSelect: newGroup,
+                },
+              ]}
+            />
+          ) : (
+            ready && (
+              <>
+                <Button size="small" onClick={addFriend}>
+                  <Icon name="plus" size={16} />
+                  {t.addFriend}
+                </Button>
+                <Button
+                  ref={plus}
+                  size="small"
+                  className={styles.square}
+                  aria-label={t.newGroup}
+                  title={fewFriends ? t.newGroupNeeds : t.newGroup}
+                  // Not yet for so few friends: a press says why.
+                  aria-disabled={fewFriends || undefined}
+                  data-unavailable={fewFriends || undefined}
+                  onClick={newGroup}
+                >
+                  <Icon name="plus" size={18} />
+                </Button>
+              </>
+            )
+          )}
+          <button
+            type="button"
+            className={styles.close}
+            aria-label={t.close}
+            title={t.close}
+            onClick={onClose}
+          >
+            <Icon name="x" size={18} />
+          </button>
+        </div>
+        {needsShown && fewFriends && (
+          <p className={styles.muted} role="status">
+            {t.newGroupNeeds}
+          </p>
         )}
-        <button
-          type="button"
-          className={styles.close}
-          aria-label={t.close}
-          title={t.close}
-          onClick={onClose}
-        >
-          <Icon name="x" size={18} />
-        </button>
-      </div>
-      {needsShown && fewFriends && (
-        <p className={styles.muted} role="status">
-          {t.newGroupNeeds}
-        </p>
+        {view.sanction !== null && <Notice tone="warning">{sanctionText(view.sanction)}</Notice>}
+        {view.signedIn && view.problem !== null ? (
+          !unconfirmed && <Notice tone="warning">{problemText(view.problem)}</Notice>
+        ) : view.signedIn && view.me === null ? (
+          <Spinner label={t.connecting} />
+        ) : (
+          view.signedIn && !view.connected && <Notice tone="info">{t.offline}</Notice>
+        )}
+        {body}
+      </section>
+      {packing !== null && (
+        <PackDialog
+          title={packing.title}
+          version={packing.version}
+          onDone={() => {
+            installEnd.current?.('done');
+            installEnd.current = null;
+            setPacking(null);
+          }}
+          onClose={() => {
+            installEnd.current?.('closed');
+            installEnd.current = null;
+            setPacking(null);
+          }}
+        />
       )}
-      {view.sanction !== null && <Notice tone="warning">{sanctionText(view.sanction)}</Notice>}
-      {view.signedIn && view.problem !== null ? (
-        !unconfirmed && <Notice tone="warning">{problemText(view.problem)}</Notice>
-      ) : view.signedIn && view.me === null ? (
-        <Spinner label={t.connecting} />
-      ) : (
-        view.signedIn && !view.connected && <Notice tone="info">{t.offline}</Notice>
+      {adding !== null && (
+        <AddDialog
+          target={adding}
+          onQueued={(over) => {
+            installEnd.current?.(over.then((done) => (done ? 'done' : 'failed')));
+            installEnd.current = null;
+          }}
+          onClose={() => {
+            installEnd.current?.('closed');
+            installEnd.current = null;
+            setAdding(null);
+          }}
+        />
       )}
-      {body}
-    </section>
+    </>
   );
+}
+
+/** The version of a catalog project an install from Fenek's card puts into the
+ * installation, or undefined when none fits it. */
+function versionFor(
+  project: FenekProject,
+  versions: readonly ModsVersion[],
+  instance: InstanceSummary,
+): ModsVersion | undefined {
+  return bestVersion(project.kind, versions, instance, project.kind === 'datapack', true);
 }
 
 /** The signed-in player's nick and presence mode switcher (Online, Do not disturb, Invisible). */

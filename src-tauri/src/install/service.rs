@@ -581,11 +581,33 @@ impl InstallService {
             }
         ));
         state.set_queue(queue);
-        lock_or(&self.requests).seen.insert(
+        let mut requests = lock_or(&self.requests);
+        requests.order.push_back(request_id.to_owned());
+        requests.seen.insert(
             request_id.to_owned(),
             (format!("queue:{instance_id}"), started.clone()),
         );
+        while requests.order.len() > REMEMBERED_REQUESTS {
+            if let Some(old) = requests.order.pop_front() {
+                requests.seen.remove(&old);
+            }
+        }
         Ok(started)
+    }
+
+    /// Returns the operation already started or queued for `request_id` on
+    /// `instance_id`, so a retry replays it instead of clashing with itself.
+    pub fn seen_request(
+        &self,
+        request_id: &str,
+        instance_id: InstanceId,
+    ) -> Option<OperationStarted> {
+        let suffix = format!(":{instance_id}");
+        lock_or(&self.requests)
+            .seen
+            .get(request_id)
+            .filter(|(fingerprint, _)| fingerprint.ends_with(&suffix))
+            .map(|(_, started)| started.clone())
     }
 
     /// Refuses an installation that is already being installed or waits in the queue,

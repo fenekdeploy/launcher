@@ -1204,3 +1204,54 @@ async fn prepare_instance_skip_and_failure_preserve_ready_health() {
         "failed update must not auto-launch"
     );
 }
+
+#[tokio::test]
+async fn pack_install_retry_replays_operation_without_error_or_removal() {
+    let f = Fixture::new().await;
+    // Hold offline so the first enqueue queues the installation and keeps it busy.
+    f.state
+        .set_network(crate::state::dto::NetworkStatus::Offline);
+    let root = f.state.require_data_root().unwrap();
+    let req_id = Uuid::new_v4().to_string();
+    let create = || crate::state::dto::MutationRequest {
+        request_id: req_id.clone(),
+        payload: crate::state::dto::CreateInstancePayload {
+            liteloader: false,
+            display_name: "Retry Pack".into(),
+            version_id: "1.21.4".into(),
+            loader: None,
+        },
+    };
+    let created = f.state.create_instance_with(create(), 10).unwrap();
+    let setup = crate::mods::pending::PendingSetup::Pack {
+        version: "ver-1".into(),
+        share: None,
+        off: None,
+        update: false,
+        without_copy: false,
+        launch_after: false,
+    };
+
+    let first = crate::commands::enqueue_with_setup(&f.service, &root, &req_id, created.id, &setup)
+        .unwrap();
+    assert!(first.queued);
+
+    // Retry with the same request_id: ledger replays the existing instance, and
+    // enqueue_with_setup returns the same operation without hitting ensure_not_queued.
+    let replayed = f.state.create_instance_with(create(), 10).unwrap();
+    assert_eq!(replayed.id, created.id);
+    let second =
+        crate::commands::enqueue_with_setup(&f.service, &root, &req_id, replayed.id, &setup)
+            .unwrap();
+    assert_eq!(second, first);
+    assert!(f.state.instance(created.id).is_some());
+    assert!(crate::mods::pending::load(&root, created.id).is_some());
+
+    // A distinct request_id for the same busy installation is still refused.
+    let other_req = Uuid::new_v4().to_string();
+    assert!(
+        crate::commands::enqueue_with_setup(&f.service, &root, &other_req, created.id, &setup)
+            .is_err()
+    );
+    assert!(f.state.instance(created.id).is_some());
+}

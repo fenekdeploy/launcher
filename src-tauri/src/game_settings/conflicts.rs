@@ -204,12 +204,52 @@ pub struct View {
     pub fine: usize,
 }
 
+/// The game's actions that work only in the world, never on a screen: Forge gives them
+/// its in-game context, and nothing a screen does with the same key gets in their way.
+const IN_WORLD: &[&str] = &[
+    "key.forward",
+    "key.left",
+    "key.back",
+    "key.right",
+    "key.jump",
+    "key.sneak",
+    "key.sprint",
+    "key.attack",
+    "key.chat",
+    "key.playerlist",
+    "key.command",
+    "key.togglePerspective",
+    "key.smoothCamera",
+];
+
+/// Actions that work only on a screen such as the inventory, by the start of their ID:
+/// every key of Just Enough Items. More come signed (`shared/mod-knowledge.json`).
+const ON_SCREEN: &[&str] = &["key.jei."];
+
+/// Whether an action works only on a screen.
+fn on_screen(id: &str, more: &[String]) -> bool {
+    ON_SCREEN.iter().any(|p| id.starts_with(p)) || more.iter().any(|p| id.starts_with(p.as_str()))
+}
+
+/// Whether two actions on one key get in each other's way: not two of the game's own (it
+/// makes those itself), and not one on a screen with one in the world only (Just Enough
+/// Items' bookmark on A beside walking left).
+fn clash(a: &str, b: &str, more: &[String]) -> bool {
+    let apart = |x: &str, y: &str| on_screen(x, more) && IN_WORLD.contains(&y);
+    !(vanilla(a) && vanilla(b)) && !apart(a, b) && !apart(b, a)
+}
+
 /// A conflict: its key, modifier and the sorted set of its actions.
 type Group = ((String, Option<String>), Vec<String>);
 
-/// The conflicts of a file's bound actions, sorted by key: groups of two or more,
-/// not of the game's own actions alone (the game makes those itself).
+/// The conflicts of a file's bound actions, sorted by key: the actions on one key where
+/// two of them [`clash`].
 pub fn groups(bound: &[Bound]) -> Vec<Group> {
+    groups_with(bound, &crate::signed_data::mod_knowledge::screen_keys())
+}
+
+/// [`groups`] with `more` screen-only action ID starts.
+pub fn groups_with(bound: &[Bound], more: &[String]) -> Vec<Group> {
     let mut by_key: BTreeMap<(String, Option<String>), BTreeSet<String>> = BTreeMap::new();
     for one in bound {
         by_key
@@ -219,7 +259,11 @@ pub fn groups(bound: &[Bound]) -> Vec<Group> {
     }
     by_key
         .into_iter()
-        .filter(|(_, ids)| ids.len() > 1 && !ids.iter().all(|id| vanilla(id)))
+        .filter(|(_, ids)| {
+            ids.iter()
+                .enumerate()
+                .any(|(i, a)| ids.iter().skip(i + 1).any(|b| clash(a, b, more)))
+        })
         .map(|(key, ids)| (key, ids.into_iter().collect()))
         .collect()
 }
@@ -241,6 +285,10 @@ pub struct FineEntry {
     #[serde(default)]
     pub modifier: Option<String>,
     pub actions: Vec<String>,
+    /// The modpack's own `options.txt` put these actions on one key: its author meant
+    /// it (RLCraft's Shift for sneaking and climbing), so the player is not asked.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub pack: bool,
 }
 
 fn fine_well_formed(entry: &FineEntry) -> bool {
@@ -283,6 +331,10 @@ pub fn add_fine(root: &DataRoot, id: InstanceId, entry: FineEntry) -> io::Result
     let mut fine = read_fine(root, id);
     fine.retain(|e| !(e.key == entry.key && e.modifier == entry.modifier));
     fine.push(entry);
+    write_fine(root, id, fine)
+}
+
+fn write_fine(root: &DataRoot, id: InstanceId, mut fine: Vec<FineEntry>) -> io::Result<()> {
     while fine.len() > MAX_FINE {
         fine.remove(0);
     }
@@ -290,10 +342,37 @@ pub fn add_fine(root: &DataRoot, id: InstanceId, entry: FineEntry) -> io::Result
     crate::storage::atomic::write(&root.instance_dir(id).join(FINE_FILE), &text)
 }
 
-fn is_fine(fine: &[FineEntry], group: &Group) -> bool {
+/// Takes the conflicts of the `options.txt` a modpack just put in as its author's: they
+/// replace what an earlier version of the pack brought, and the player's own marks stay.
+/// Read after the pack's files are in, before the game first writes the file.
+pub fn take_pack_keys(root: &DataRoot, id: InstanceId, modifiers: bool) -> io::Result<()> {
+    let text = super::read_options(&root.game_dir(id))?.unwrap_or_default();
+    let (bound, _) = bound(&text, modifiers);
+    let mut fine: Vec<FineEntry> = read_fine(root, id)
+        .into_iter()
+        .filter(|e| !e.pack)
+        .collect();
+    for ((key, modifier), actions) in groups(&bound) {
+        let entry = FineEntry {
+            key,
+            modifier,
+            actions,
+            pack: true,
+        };
+        if !fine_well_formed(&entry) {
+            continue;
+        }
+        // The pack's own come first, so the player's newest marks are kept longest.
+        fine.retain(|e| !(e.key == entry.key && e.modifier == entry.modifier));
+        fine.insert(0, entry);
+    }
+    write_fine(root, id, fine)
+}
+
+fn fine_of<'a>(fine: &'a [FineEntry], group: &Group) -> Option<&'a FineEntry> {
     let ((key, modifier), ids) = group;
     fine.iter()
-        .any(|e| &e.key == key && &e.modifier == modifier && &e.actions == ids)
+        .find(|e| &e.key == key && &e.modifier == modifier && &e.actions == ids)
 }
 
 /// A file read whole when it is a plain file of at most `max` bytes, in UTF-8.
@@ -604,10 +683,11 @@ pub fn view(root: &DataRoot, id: InstanceId, modifiers: bool, running: bool) -> 
         let mut shown = Vec::new();
         let mut count = 0;
         for group in all {
-            if is_fine(&fine, &group) {
-                count += 1;
-            } else {
-                shown.push(group);
+            match fine_of(&fine, &group) {
+                // The pack's author meant it: not the player's mark, not counted.
+                Some(entry) if entry.pack => {}
+                Some(_) => count += 1,
+                None => shown.push(group),
             }
         }
         (shown, count)

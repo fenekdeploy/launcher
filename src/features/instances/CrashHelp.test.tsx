@@ -936,6 +936,18 @@ describe('CrashHelp', () => {
       expect(win.cause, tag).toContain('voicechat');
       expect(win.cause, tag).toContain('opus_win.dll');
       expect(win.fix, tag).not.toMatch(/\{|\bnone\b/);
+
+      // A Mac's old game whose window did not open: its own words, not the native crash's.
+      const window = crashText({
+        kind: 'native_crash',
+        details: { area: 'macos_window', module: 'CoreFoundation', signal: 'SIGSEGV' },
+      });
+      const native = crashText({
+        kind: 'native_crash',
+        details: { module: 'CoreFoundation', signal: 'SIGSEGV' },
+      });
+      expect(window.title, tag).not.toBe(native.title);
+      expect(window.fix, tag).not.toMatch(/\{|\bnone\b/);
     }
     setLanguage('en');
   });

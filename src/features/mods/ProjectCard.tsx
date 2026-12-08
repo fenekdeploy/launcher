@@ -157,7 +157,11 @@ export function ProjectCard({
 
       <ul className={styles.chips}>
         <li className={catalog.chip}>{t.kinds[project.kind]}</li>
-        {own && <li className={catalog.chip}>{t.playerPack}</li>}
+        {own && (
+          <li className={catalog.chip}>
+            {project.kind === 'modpack' ? t.playerPack : t.madeByPlayer}
+          </li>
+        )}
         {project.status === 'importing' && (
           <li className={[catalog.chip, styles.chipWarning].join(' ')}>{strings.mods.importing}</li>
         )}

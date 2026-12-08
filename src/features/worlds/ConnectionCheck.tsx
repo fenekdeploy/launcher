@@ -611,10 +611,6 @@ export function ConnectionCheck({
           <Icon name={copied ? 'check' : 'copy'} />
           <span role="status">{copied ? t.copied : t.copy}</span>
         </Button>
-        <span className={styles.grow} />
-        <Button variant="primary" onClick={onClose}>
-          {t.close}
-        </Button>
       </div>
     </Dialog>
   );

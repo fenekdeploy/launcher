@@ -91,6 +91,10 @@ pub const KINDS: &[(&str, u64)] = &[
     ("upstream-endpoints", 8 * 1024),
     // Discord Rich Presence kill-switch and optional App ID: `shared/discord-config.json`.
     ("discord-config", 2 * 1024),
+    // The launcher's own achievements and their rules: `shared/achievements.json`.
+    ("achievements", 1024 * 1024),
+    // The help's guides' screens Fenek shows: `shared/help-guide.json`.
+    ("help-guide", 96 * 1024),
 ];
 /// The phone's Javas.
 pub const PHONE_RUNTIMES: &str = "phone-runtimes";
@@ -144,6 +148,8 @@ pub const SERVER_BUILDS: &str = "server-builds";
 pub const UPSTREAM_ENDPOINTS: &str = "upstream-endpoints";
 /// Discord Rich Presence configuration.
 pub const DISCORD_CONFIG: &str = "discord-config";
+/// The help's guides' screens.
+pub const HELP_GUIDE: &str = "help-guide";
 /// Where they are on the update server: `<PATH_PREFIX><kind>.json`.
 pub const PATH_PREFIX: &str = "/v1/signed/";
 /// The serial index on the update server (`{"serials": {"<kind>": <serial>}}`).
@@ -635,7 +641,8 @@ fn ids_of(value: Option<&Value>) -> Vec<String> {
 /// Mod IDs the launcher knows more of than it was built with (`shared/mod-knowledge.json`).
 /// Every list only adds to the built-in one, and each makes the launcher more careful:
 /// a renderer RTX Remix does not start beside, a mod that means the folder has a
-/// controller mod already, so none is added. Smooth play's own come with its plan
+/// controller mod already, so none is added. `screenKeys` only keeps a key conflict
+/// out of sight, and only one beside walking or attacking. Smooth play's own come with its plan
 /// (`smooth_plan`).
 pub mod mod_knowledge {
     use serde_json::Value;
@@ -659,6 +666,43 @@ pub mod mod_knowledge {
     /// More mod IDs that mean the folder has a controller mod already.
     pub fn gamepad_has() -> Vec<String> {
         list(&["gamepadHas"])
+    }
+
+    /// More starts of key action IDs that work only on a screen such as the inventory
+    /// a conflict of theirs with walking or attacking is none.
+    pub fn screen_keys() -> Vec<String> {
+        let Some(data) = super::current(super::MOD_KNOWLEDGE) else {
+            return Vec::new();
+        };
+        screen_keys_in(&data)
+    }
+
+    /// The starts `data` holds: plain, with a dot, at most 64 of 64 characters.
+    pub(crate) fn screen_keys_in(data: &Value) -> Vec<String> {
+        data.get("screenKeys")
+            .and_then(Value::as_array)
+            .map(|starts| {
+                starts
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .filter(|s| screen_key_ok(s))
+                    .take(super::MAX_IDS)
+                    .map(str::to_owned)
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    /// A start such as `key.jei.`: letters, digits, `.`, `_` and `-`, ending with a dot,
+    /// so it never stands for one whole action of the game's own.
+    pub(crate) fn screen_key_ok(start: &str) -> bool {
+        (3..=64).contains(&start.len())
+            && start.ends_with('.')
+            && !start.starts_with('.')
+            && start
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b".-_".contains(&b))
+            && !["key.", "key.keyboard.", "key.mouse."].contains(&start)
     }
 }
 

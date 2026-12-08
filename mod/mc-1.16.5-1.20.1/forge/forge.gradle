@@ -60,6 +60,22 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
+// Mixin writes the refmap's classes in the order the compiler met them, which follows the
+// order a file system lists the sources in. Sorted, the same sources make the same jar on
+// every machine, so the public build's jar matches the one players download.
+tasks.named('compileJava') {
+    doLast {
+        fileTree(layout.buildDirectory) { include '**/fenekskins.refmap.json' }.each { file ->
+            def sorted
+            sorted = { value ->
+                value instanceof Map ? new TreeMap(value.collectEntries { k, v -> [k, sorted(v)] }) : value
+            }
+            def json = sorted(new groovy.json.JsonSlurper().parse(file))
+            file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json)) + '\n'
+        }
+    }
+}
+
 jar {
     manifest {
         attributes 'MixinConfigs': 'fenekskins.mixins.json,fenekskins.guard.mixins.json,fenekskins.glow.mixins.json'

@@ -439,16 +439,6 @@ export function InstanceSaves({
             <p className={dialog.hint}>{t.all.more({ shown: list.length, total: saves.total })}</p>
           )}
           {question}
-          <div className={dialog.actions}>
-            <Button
-              size="small"
-              onClick={() => {
-                setAll(false);
-              }}
-            >
-              {t.all.close}
-            </Button>
-          </div>
         </Dialog>
       )}
       {renaming !== null && (

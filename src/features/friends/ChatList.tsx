@@ -1,4 +1,5 @@
 import type { ChatRoom, FriendsView } from '../../lib/contracts';
+import { NickBadges } from '../achievements/NickBadges';
 import { Icon } from '../../components/Icon';
 import { strings } from '../../lib/strings';
 import { isoTime, listTime } from './chatTime';
@@ -58,6 +59,15 @@ export function ChatList({
                 <span className={styles.roomLine}>
                   <span className={styles.roomName} dir="auto">
                     {roomTitle(room, view.me)}
+                    {room.kind === 'direct' && (
+                      <NickBadges
+                        badges={
+                          view.friends.find((f) =>
+                            room.members.some((m) => m.id === f.id && m.id !== view.me?.id),
+                          )?.badges
+                        }
+                      />
+                    )}
                     {muted && (
                       <span
                         className={styles.mutedBell}

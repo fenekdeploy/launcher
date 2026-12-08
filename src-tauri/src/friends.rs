@@ -139,6 +139,9 @@ pub struct Person {
     /// Structured rich presence activity (world UUID, version/loader, or opted-in server).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub activity: Option<FriendActivity>,
+    /// The achievements a friend shows by the nick, by id.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub badges: Vec<String>,
 }
 
 /// A mute or ban the owner put on the account.
@@ -272,6 +275,8 @@ pub struct FriendsView {
     pub status: Option<String>,
     pub sanction: Option<Sanction>,
     pub problem: Option<FriendsProblem>,
+    /// The achievements this account shows its friends by the nick.
+    pub badges: Vec<String>,
 }
 
 fn shown() -> bool {
@@ -288,6 +293,8 @@ struct MeAnswer {
     status: Option<String>,
     #[serde(default)]
     sanction: Option<Sanction>,
+    #[serde(default)]
+    badges: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -370,6 +377,7 @@ fn apply_lists(
                 }
             }));
             view.sanction = state.me.sanction;
+            view.badges = state.me.badges;
             view.me = Some(Member {
                 id: state.me.id,
                 nick: state.me.nick,
@@ -2200,6 +2208,7 @@ mod tests {
             custom_java: None,
             java_major: None,
             smooth: None,
+            smooth_declined: false,
             gamepad: None,
             rtx: None,
             frames: None,

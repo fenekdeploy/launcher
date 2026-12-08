@@ -105,9 +105,11 @@ export function PackCodeDialog({
           <Notice tone="danger">{error}</Notice>
         </div>
       )}
-      <div className={forms.actions}>
-        <Button onClick={onClose}>{saved ? strings.mods.code.close : t.cancel}</Button>
-      </div>
+      {!saved && (
+        <div className={forms.actions}>
+          <Button onClick={onClose}>{t.cancel}</Button>
+        </div>
+      )}
     </Dialog>
   );
 }

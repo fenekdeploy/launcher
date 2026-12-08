@@ -58,6 +58,7 @@ fn read_within<R: Read + Seek>(jar: R, budget: &mut Budget) -> Vec<Manifest> {
     ] {
         let mut manifest = Manifest {
             loader: Loader::Forge,
+            mcmod: false,
             mods: Vec::new(),
             needs: Vec::new(),
             breaks: Vec::new(),
@@ -72,12 +73,17 @@ fn read_within<R: Read + Seek>(jar: R, budget: &mut Budget) -> Vec<Manifest> {
             "mcmod.info" => reader.mcmod(&mut zip).then_some(Loader::Forge),
             toml => reader.mods_toml(&mut zip, toml, false, 0),
         };
-        // `mods.toml` beside `neoforge.mods.toml` counts for Forge only, and
-        // `mcmod.info` only without either.
+        // `mods.toml` beside `neoforge.mods.toml` counts for Forge only. `mcmod.info`
+        // is kept beside a Forge `mods.toml` too, marked: Forge before 1.13 reads it
+        // alone, and a jar made for both says nothing of the old games in its toml.
+        let mcmod = descriptor == "mcmod.info";
         if let Some(loader) = loader
-            && !out.iter().any(|m| m.loader == loader && m.loader.maven())
+            && !out
+                .iter()
+                .any(|m| m.loader == loader && m.loader.maven() && m.mcmod == mcmod)
         {
             manifest.loader = loader;
+            manifest.mcmod = mcmod;
             out.push(manifest);
         }
     }
@@ -98,6 +104,7 @@ fn read_within<R: Read + Seek>(jar: R, budget: &mut Budget) -> Vec<Manifest> {
         for loader in [Loader::Forge, Loader::Fabric] {
             out.push(Manifest {
                 loader,
+                mcmod: false,
                 mods: vec![Provided {
                     id: OPTIFINE.to_owned(),
                     version: None,
@@ -152,12 +159,14 @@ fn read_jarjar_container<R: Read + Seek>(
 ) {
     let mut neoforge = Manifest {
         loader: Loader::NeoForge,
+        mcmod: false,
         mods: Vec::new(),
         needs: Vec::new(),
         breaks: Vec::new(),
     };
     let mut forge = Manifest {
         loader: Loader::Forge,
+        mcmod: false,
         mods: Vec::new(),
         needs: Vec::new(),
         breaks: Vec::new(),
@@ -189,6 +198,7 @@ fn read_jarjar_container<R: Read + Seek>(
         };
         let mut tmp = Manifest {
             loader: Loader::Forge,
+            mcmod: false,
             mods: Vec::new(),
             needs: Vec::new(),
             breaks: Vec::new(),
@@ -684,8 +694,37 @@ impl Reader<'_> {
         let typed_only = name.ends_with("neoforge.mods.toml");
         let mut neo = typed_only;
         if let Some(deps) = table.get("dependencies").and_then(toml::Value::as_table) {
+            // A `mods.toml` is NeoForge's only when it needs NeoForge and names no
+            // Forge: a jar for both says so with optional entries for each
+            // (Terralith, Packet Fixer), and Forge reads it.
+            if !typed_only {
+                let entries = || {
+                    deps.values()
+                        .take(MAX_MODS)
+                        .filter_map(toml::Value::as_array)
+                        .flatten()
+                        .take(MAX_MODS * MAX_NEEDS)
+                };
+                let named = |dep: &toml::Value, id: &str| {
+                    dep.get("modId").and_then(toml::Value::as_str) == Some(id)
+                };
+                let needs_neo = entries().any(|dep| {
+                    named(dep, "neoforge")
+                        && dep.get("mandatory").and_then(toml::Value::as_bool) != Some(false)
+                        && dep
+                            .get("type")
+                            .and_then(toml::Value::as_str)
+                            .is_none_or(|t| t.eq_ignore_ascii_case("required"))
+                });
+                neo = needs_neo && !entries().any(|dep| named(dep, "forge"));
+            }
             for (owner, list) in deps.iter().take(MAX_MODS) {
-                let by = clean_id(owner).unwrap_or_else(|| ids[0].clone());
+                // The loader reads only the tables of the jar's own mods: Farsight's
+                // `dependencies.farsight` for its mod `farsight_view` asks for a
+                // Cupboard too new, and Forge starts it anyway (All the Mods 9).
+                let Some(by) = clean_id(owner).filter(|o| ids.contains(o)) else {
+                    continue;
+                };
                 for dep in list.as_array().into_iter().flatten().take(MAX_NEEDS) {
                     let Some(other) = dep
                         .get("modId")
@@ -694,7 +733,6 @@ impl Reader<'_> {
                     else {
                         continue;
                     };
-                    neo |= other == "neoforge";
                     let kind = match dep.get("type").and_then(toml::Value::as_str) {
                         Some(t) => t.to_ascii_lowercase(),
                         None if !typed_only

@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import { NickBadges } from '../achievements/NickBadges';
 import { Button } from '../../components/Button';
 import { HelpTip } from '../../components/HelpTip';
 import { Icon } from '../../components/Icon';
@@ -225,7 +226,10 @@ export function NowOnline({
                   <div className={styles.nowWho}>
                     <PlayerHead nick={person.nick} heads={heads} size={36} />
                     <span className={styles.who}>
-                      <bdi className={styles.nick}>{person.nick}</bdi>
+                      <span className={styles.nick}>
+                        <bdi>{person.nick}</bdi>
+                        <NickBadges badges={person.badges} />
+                      </span>
                       <Presence person={person} />
                     </span>
                     <Button

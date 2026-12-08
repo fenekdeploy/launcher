@@ -382,13 +382,21 @@ pub(in crate::mods) fn version_file(
         }
     }
     if let Some((kind, v)) = found {
-        // Forge's `1.20.1-47.2.0` also names the game.
+        // Forge's `1.20.1-47.2.0` and legacy NeoForge's `1.20.1-47.1.106` name the game;
+        // modern NeoForge (`21.1.77`, `26.1.2.122`) encodes it in the version prefix.
         if game.is_none() && kind == LoaderKind::Forge {
             game = v
                 .split_once('-')
                 .map(|(g, _)| g)
                 .filter(|g| valid_version(g))
                 .map(str::to_owned);
+        }
+        if game.is_none() && kind == LoaderKind::NeoForge {
+            game = crate::loader::meta::neoforge_game(&v).or_else(|| {
+                (v.starts_with("47.1.")
+                    || v.starts_with(&format!("{}-", crate::loader::meta::NEOFORGE_LEGACY_GAME)))
+                .then(|| crate::loader::meta::NEOFORGE_LEGACY_GAME.to_owned())
+            });
         }
         if kind == LoaderKind::Cleanroom {
             game = Some(crate::loader::meta::CLEANROOM_GAME.to_owned());

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-skins-decor-mine"
+description = "Enables the skins_decor_mine command without any pre-configured scope."
+commands.allow = ["skins_decor_mine"]
+
+[[permission]]
+identifier = "deny-skins-decor-mine"
+description = "Denies the skins_decor_mine command without any pre-configured scope."
+commands.deny = ["skins_decor_mine"]

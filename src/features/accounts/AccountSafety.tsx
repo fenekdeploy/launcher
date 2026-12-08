@@ -444,9 +444,6 @@ export function AccountSafetyDialog({
       )}
       {sent !== null && <p role="status">{t.adultSent({ email: sent })}</p>}
       {problem !== null && <Notice tone="warning">{problem}</Notice>}
-      <div className={forms.actions}>
-        <Button onClick={onClose}>{t.close}</Button>
-      </div>
     </Dialog>
   );
 }
@@ -613,33 +610,27 @@ export function RecoveryAsk({ ask, onClose }: { ask: AccountRecoveryAsk; onClose
         </>
       )}
       {problem !== null && <Notice tone="warning">{problem}</Notice>}
-      <div className={forms.actions}>
-        {stopped ? (
-          <Button variant="primary" onClick={onClose}>
-            {t.close}
+      {!stopped && (
+        <div className={forms.actions}>
+          <Button
+            variant="primary"
+            onClick={() => {
+              setProblem(null);
+              ipc.accountSafetyStopRecovery(ask.id).then(
+                () => {
+                  setStopped(true);
+                },
+                (e: unknown) => {
+                  setProblem(problemText(e));
+                },
+              );
+            }}
+          >
+            {t.askStop}
           </Button>
-        ) : (
-          <>
-            <Button
-              variant="primary"
-              onClick={() => {
-                setProblem(null);
-                ipc.accountSafetyStopRecovery(ask.id).then(
-                  () => {
-                    setStopped(true);
-                  },
-                  (e: unknown) => {
-                    setProblem(problemText(e));
-                  },
-                );
-              }}
-            >
-              {t.askStop}
-            </Button>
-            <Button onClick={onClose}>{t.askMine}</Button>
-          </>
-        )}
-      </div>
+          <Button onClick={onClose}>{t.askMine}</Button>
+        </div>
+      )}
     </Dialog>
   );
 }

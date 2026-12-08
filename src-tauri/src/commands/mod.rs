@@ -30,10 +30,13 @@ use crate::state::dto::{
 use crate::worlds::safety::export_file_name;
 
 pub mod account_sync;
+pub mod achievements;
 pub mod content_drop;
 pub mod content_queue;
 pub mod favs;
 pub mod keys;
+#[cfg(debug_assertions)]
+pub mod lab_play;
 pub mod mc_friends;
 pub mod mc_skin;
 pub mod nick;
@@ -2567,6 +2570,17 @@ pub async fn launch_game(
         });
     // Not while mods are being put into its game folder.
     mods.content.ensure_idle(id)?;
+    // A friend's file still being checked (stage 2): asked again at each
+    // start; one found harmful is removed and the player told.
+    if let Some(root) = state.data_root() {
+        crate::mods::held::check_before_launch(
+            &mods.client,
+            &root,
+            id,
+            crate::parental::shared().has_pin(),
+        )
+        .await?;
+    }
     #[cfg(debug_assertions)]
     let mode = crate::launch::notoken::NoTokenProfile::from_env()
         .map(crate::launch::service::LaunchMode::NoToken)
@@ -4840,6 +4854,13 @@ pub async fn fenek_suggest<R: Runtime>(
     crate::fenek::suggest(&friends(&app), &app, &question, &lang).await
 }
 
+/// The way to the launcher's screen one of Fenek's answers shows, and the part to ring
+/// there; None for one the launcher does not show (`help_guide`).
+#[tauri::command]
+pub fn fenek_show_way(shot: crate::help_guide::Shot) -> Option<crate::help_guide::Way> {
+    crate::help_guide::way(&shot)
+}
+
 /// Opens a help page of our site that one of Fenek's answers named.
 #[tauri::command(async)]
 pub fn fenek_open_help<R: Runtime>(app: AppHandle<R>, path: String) -> LauncherResult<()> {
@@ -5152,6 +5173,62 @@ pub async fn skins_mine<R: Runtime>(app: AppHandle<R>) -> SkinsResult<crate::ski
 #[tauri::command]
 pub async fn skins_texture<R: Runtime>(app: AppHandle<R>, hash: String) -> SkinsResult<String> {
     skins(&app).texture(&hash).await
+}
+
+/// The cosmetics' catalog: anyone may look.
+#[tauri::command]
+pub async fn skins_decor_catalog<R: Runtime>(
+    app: AppHandle<R>,
+) -> SkinsResult<crate::skins::decor::DecorCatalog> {
+    skins(&app).decor_catalog().await
+}
+
+/// A cosmetic's picture for its card, as a `data:` URL.
+#[tauri::command]
+pub async fn skins_decor_preview<R: Runtime>(
+    app: AppHandle<R>,
+    hash: String,
+) -> SkinsResult<String> {
+    skins(&app).decor_preview(&hash).await
+}
+
+/// A cosmetic's model, for the stage.
+#[tauri::command]
+pub async fn skins_decor_model<R: Runtime>(
+    app: AppHandle<R>,
+    hash: String,
+) -> SkinsResult<serde_json::Value> {
+    skins(&app).decor_model(&hash).await
+}
+
+/// A cosmetic's texture as a `data:` URL, coloured for the skin on the stage.
+#[tauri::command]
+pub async fn skins_decor_texture<R: Runtime>(
+    app: AppHandle<R>,
+    id: String,
+    skin: Option<String>,
+) -> SkinsResult<String> {
+    skins(&app).decor_texture(&id, skin.as_deref()).await
+}
+
+/// The cosmetics the account wears, and those opened for it.
+#[tauri::command]
+pub async fn skins_decor_mine<R: Runtime>(
+    app: AppHandle<R>,
+) -> SkinsResult<crate::skins::decor::DecorMine> {
+    skins(&app).decor_mine(&app).await
+}
+
+/// Wears these cosmetics and nothing else, and these trophies when given.
+#[tauri::command]
+pub async fn skins_decor_wear<R: Runtime>(
+    app: AppHandle<R>,
+    ids: Vec<String>,
+    trophies: Option<Vec<crate::skins::decor::Trophy>>,
+) -> SkinsResult<crate::skins::decor::DecorMine> {
+    skins(&app)
+        .decor_wear(&app, &ids, trophies.as_deref())
+        .await
 }
 
 /// Other players' heads by nick, for friends, rooms and chats: a square PNG
@@ -5717,7 +5794,14 @@ pub async fn mods_search<R: Runtime>(
     query: crate::mods::SearchQuery,
 ) -> LauncherResult<crate::mods::SearchPage> {
     crate::mods::online(&app.state::<AppState>())?;
-    mods(&app).client.search(&query).await
+    mods(&app).client.search(&players_hidden(query)).await
+}
+
+/// A catalog search without players' projects when a parent chose so.
+fn players_hidden(mut query: crate::mods::SearchQuery) -> crate::mods::SearchQuery {
+    query.no_players =
+        crate::parental::shared().players_mods() != crate::parental::PlayersMods::All;
+    query
 }
 
 /// How many projects a search finds in each category of its kind, the
@@ -5728,7 +5812,7 @@ pub async fn mods_categories<R: Runtime>(
     query: crate::mods::SearchQuery,
 ) -> LauncherResult<Vec<crate::mods::CategoryCount>> {
     crate::mods::online(&app.state::<AppState>())?;
-    mods(&app).client.categories(&query).await
+    mods(&app).client.categories(&players_hidden(query)).await
 }
 
 /// Up to five projects like one, for a game version and a loader.
@@ -5771,7 +5855,13 @@ pub async fn mods_collections<R: Runtime>(
     let lang = crate::i18n::tag(state.settings().language.as_str());
     mods(&app)
         .client
-        .collections(&kind, game.as_deref(), loader.as_deref(), lang)
+        .collections(
+            &kind,
+            game.as_deref(),
+            loader.as_deref(),
+            lang,
+            crate::parental::shared().players_mods() != crate::parental::PlayersMods::All,
+        )
         .await
 }
 
@@ -5795,10 +5885,17 @@ pub async fn mods_project<R: Runtime>(
     lang: Option<String>,
 ) -> LauncherResult<crate::mods::Project> {
     crate::mods::online(&app.state::<AppState>())?;
-    mods(&app)
+    let found = mods(&app)
         .client
         .project_in(&project, lang.as_deref())
-        .await
+        .await?;
+    // A player's project the parent hid from the catalog opens no
+    // page, even by a link.
+    let hidden = crate::parental::shared().players_mods() != crate::parental::PlayersMods::All;
+    if hidden && found.sources.iter().any(|s| s.source == "own") {
+        return Err(crate::mods::not_found());
+    }
+    Ok(found)
 }
 
 /// A project's versions for a game version and loader, newest first.
@@ -6160,11 +6257,28 @@ async fn install_mods<R: Runtime>(
         .filter(|i| !i.dependency && !i.present && i.replaces.is_none())
         .map(|i| i.project_id.clone())
         .collect();
+    let packs_on = plan.packs_on.clone();
     let result = mods
         .content
         .install(&mods.client, &root, id, plan, &claim.cancel, emit)
         .await;
     let state = app.state::<AppState>();
+    // An add-on goes on over the base pack it brought, as the game would need them.
+    if result.is_ok() && !packs_on.is_empty() {
+        let turned = blocking(app.clone(), move |state| {
+            let (root, instance) = crate::mods::content::instance_of(state, id)?;
+            let data = crate::game_settings::data_version::of(&root, id, &instance.version_id);
+            crate::game_settings::packs::turn_on(&root, id, data, &packs_on).map_err(|_| {
+                crate::error::LauncherError::internal("A file operation stopped unexpectedly.")
+            })
+        })
+        .await;
+        if turned.is_err() {
+            state
+                .console()
+                .warn("Resource packs: options.txt was left as it is");
+        }
+    }
     if result.is_ok() {
         for (kind, source) in &asked {
             crate::stats::note(
@@ -6465,19 +6579,6 @@ async fn smooth_parts_in<R: Runtime>(
                     Err(reason) => skipped.push(Skipped::new(name, reason)),
                 }
             }
-            Some(Part::Gc) => {
-                let own = crate::runtime::custom::parse_jvm_arguments(&instance.jvm_arguments)
-                    .map(|a| smooth::own_gc(&a))
-                    .unwrap_or(true);
-                if own {
-                    skipped.push(Skipped::new(name, "own_gc"));
-                } else {
-                    parts.push(PartIn {
-                        gc: true,
-                        ..new(name)
-                    });
-                }
-            }
             // The window at fewer pixels: nothing on a computer without the setting,
             // on a game before LWJGL 3, or with it off already; nothing to undo but the part.
             Some(Part::Retina) => {
@@ -6518,13 +6619,27 @@ pub async fn smooth_on<R: Runtime>(
     app: AppHandle<R>,
     request: MutationRequest<crate::state::dto::SmoothPayload>,
 ) -> LauncherResult<InstanceSummary> {
-    use crate::smooth;
     crate::state::ledger::validate_request_id(&request.request_id)?;
     let id = request.payload.instance_id;
     let state = app.state::<AppState>();
     let mods = mods(&app);
     let claim = mods.content.claim(id)?;
     state.activity().ensure_instance_idle(id)?;
+    let result = smooth_turn_on(&app, &claim, id, false).await;
+    drop(claim);
+    result
+}
+
+/// Puts in the first step of "Smooth play" under `claim`: by the player's switch, or by
+/// itself after a slow game (`auto`).
+async fn smooth_turn_on<R: Runtime>(
+    app: &AppHandle<R>,
+    claim: &crate::mods::content::Claim<'_>,
+    id: crate::storage::paths::InstanceId,
+    auto: bool,
+) -> LauncherResult<InstanceSummary> {
+    use crate::smooth;
+    let state = app.state::<AppState>();
     let (root, instance) = crate::mods::content::instance_of(&state, id)?;
     if instance.smooth.is_some() {
         return Ok(InstanceSummary::new(&instance, false));
@@ -6540,7 +6655,7 @@ pub async fn smooth_on<R: Runtime>(
     let need = smooth::bottleneck(instance.compat.on, mib, threads, instance.frames.as_ref());
     let plan = crate::smooth_plan::current();
     let (parts, skipped) = smooth_step_in(
-        &app,
+        app,
         &root,
         &instance,
         &plan,
@@ -6560,18 +6675,41 @@ pub async fn smooth_on<R: Runtime>(
         next: 1,
         upcoming: plan.shown(need, 1, &instance.version_id),
         trial: Some(smooth::Trial::new(0)),
-        gpu: cfg!(windows),
+        gpu: false,
         skipped,
         removed: Vec::new(),
         before: instance.frames.filter(|sample| !sample.smooth),
         after: None,
+        auto,
+        told: false,
     };
     let result = state.set_smooth(id, Some(record.clone()));
     if result.is_err() {
         let _ = run_blocking(move || smooth_undo(&root, id, &record.parts)).await;
     }
-    drop(claim);
     result
+}
+
+/// The player answered the window that says "Smooth play" turned itself on:
+/// it is not shown again.
+#[tauri::command]
+pub async fn smooth_told<R: Runtime>(
+    app: AppHandle<R>,
+    request: MutationRequest<crate::state::dto::SmoothPayload>,
+) -> LauncherResult<InstanceSummary> {
+    crate::state::ledger::validate_request_id(&request.request_id)?;
+    let id = request.payload.instance_id;
+    blocking(app, move |state| {
+        let instance = state.require_instance(id)?;
+        match instance.smooth.clone() {
+            Some(mut record) if !record.told => {
+                record.told = true;
+                state.set_smooth(id, Some(record))
+            }
+            _ => Ok(InstanceSummary::new(&instance, false)),
+        }
+    })
+    .await
 }
 
 fn smooth_threads() -> usize {
@@ -6657,10 +6795,18 @@ pub async fn smooth_after_game<R: Runtime>(
             || (record.trial.is_none()
                 && plan.step(record.need, usize::from(record.next)).is_some())
     };
+    // A slow game without it, where the player never turned it off: it turns itself on
+    // Not after a crash, whose frames say little.
+    let auto = |i: &crate::storage::models::InstanceFile| {
+        !crashed
+            && i.smooth.is_none()
+            && !i.smooth_declined
+            && i.rtx.is_none()
+            && i.frames.as_ref().is_some_and(smooth::auto_due)
+    };
     if !state
         .instance(id)
-        .and_then(|i| i.smooth)
-        .is_some_and(|r| due(&r))
+        .is_some_and(|i| auto(&i) || i.smooth.as_ref().is_some_and(&due))
     {
         return Ok(());
     }
@@ -6680,6 +6826,16 @@ pub async fn smooth_after_game<R: Runtime>(
             Err(error) => return Err(error),
         }
     };
+    if state.instance(id).is_some_and(|i| auto(&i)) {
+        let result = smooth_turn_on(&app, &claim, id, true).await;
+        if result.is_ok() {
+            state
+                .console()
+                .info("Smooth play: turned on by itself after a slow game");
+        }
+        drop(claim);
+        return result.map(|_| ());
+    }
     let (root, instance) = crate::mods::content::instance_of(&state, id)?;
     let Some(mut record) = instance.smooth.clone().filter(|r| due(r)) else {
         return Ok(());
@@ -6794,23 +6950,6 @@ pub async fn smooth_off<R: Runtime>(
         .await?
         .map_err(|e| crate::error::LauncherError::from_io(&e, "Restoring the video settings"))?;
     let result = state.set_smooth(id, None);
-    // The last installation with it: the fast graphics card choices go too.
-    let still = state
-        .instance_ids()
-        .into_iter()
-        .filter_map(|other| state.instance(other))
-        .any(|other| other.smooth.as_ref().is_some_and(|r| r.gpu));
-    if result.is_ok() && !still {
-        match run_blocking(move || crate::gpu::release_all(&root)).await {
-            Ok(Some(Ok(gone))) if gone > 0 => state.console().info(format!(
-                "Smooth play: {gone} graphics card choices given back to Windows"
-            )),
-            Ok(Some(Err(_))) => state
-                .console()
-                .warn("Smooth play: the graphics card choice could not be given back"),
-            _ => {}
-        }
-    }
     drop(claim);
     result
 }
@@ -7979,6 +8118,41 @@ fn take_pack_graphics(
     });
 }
 
+/// Applies the catalog's recorded self-fix (memory and Java major) to an
+/// installation after installing or updating a modpack version.
+/// Never lowers a player's higher memory setting or overwrites an explicit
+/// Java major choice.
+fn take_pack_fix(
+    state: &AppState,
+    id: crate::storage::paths::InstanceId,
+    info: &crate::mods::pack::PackInfo,
+) {
+    let Some(fix) = info.check_fix() else {
+        return;
+    };
+    if fix.memory_mib.is_none() && fix.java_major.is_none() {
+        return;
+    }
+    let bounds = crate::validation::MemoryPolicy::detect().ok();
+    let _ = state.update_instance(id, |i| {
+        if let Some(mib) = fix.memory_mib {
+            let clamped = match &bounds {
+                Some(policy) => mib.clamp(policy.min_heap_mib, policy.max_heap_mib),
+                None => mib,
+            };
+            if i.max_heap_mib < clamped {
+                i.max_heap_mib = clamped;
+                i.memory_auto = false;
+            }
+        }
+        if let Some(major) = fix.java_major
+            && i.java_major.is_none()
+        {
+            i.java_major = Some(major);
+        }
+    });
+}
+
 /// Puts a pack's files in with progress as `mods://progress`, and says when
 /// it stopped.
 #[allow(clippy::too_many_arguments)]
@@ -8047,7 +8221,9 @@ async fn run_pack_with_sink<R: Runtime>(
         } else {
             false
         };
-        take_pack_graphics(&app.state::<AppState>(), root, id, info, phone_refused);
+        let state = app.state::<AppState>();
+        take_pack_graphics(&state, root, id, info, phone_refused);
+        take_pack_fix(&state, id, info);
     }
     if let Err(error) = &result {
         let phase_name = if error.code == crate::error::ErrorCode::OperationCancelled {
@@ -8112,7 +8288,7 @@ pub async fn mods_enqueue_pack_install<R: Runtime>(
     let installer = installer_state.get()?;
     let root = state.require_data_root()?;
 
-    let instance = if payload.update {
+    let (instance, created_now) = if payload.update {
         let id = payload
             .instance_id
             .ok_or_else(|| LauncherError::invalid_input("Choose an installation to update."))?;
@@ -8133,7 +8309,7 @@ pub async fn mods_enqueue_pack_install<R: Runtime>(
                 "This installation was not made from a modpack.",
             ));
         }
-        summary
+        (summary, false)
     } else {
         let display_name = payload.display_name.unwrap_or_default().trim().to_owned();
         let info = mods(&app).client.pack(&payload.version, false).await?;
@@ -8154,7 +8330,10 @@ pub async fn mods_enqueue_pack_install<R: Runtime>(
             },
         };
         blocking(app.clone(), move |state| {
-            state.create_instance_with(create, info.mods)
+            let before: std::collections::HashSet<_> = state.instance_ids().into_iter().collect();
+            let summary = state.create_instance_with(create, info.mods)?;
+            let created_now = !before.contains(&summary.id);
+            Ok((summary, created_now))
         })
         .await?
     };
@@ -8173,10 +8352,21 @@ pub async fn mods_enqueue_pack_install<R: Runtime>(
         match enqueue_with_setup(installer, &root, &request.request_id, instance.id, &setup) {
             Ok(operation) => operation,
             Err(error) => {
-                if !payload.update {
-                    // A new installation the queue refused would stay behind empty.
+                if created_now {
+                    // Only remove a brand-new installation that has no active or queued work.
                     let id = instance.id;
-                    let _ = blocking(app.clone(), move |state| state.remove_instance(id)).await;
+                    let _ = blocking(app.clone(), move |state| {
+                        let busy = state
+                            .activity()
+                            .current()
+                            .is_some_and(|a| a.instance_id == Some(id))
+                            || state.queue().iter().any(|q| q.instance_id == id);
+                        if !busy {
+                            let _ = state.remove_instance(id);
+                        }
+                        Ok(())
+                    })
+                    .await;
                 }
                 return Err(error);
             }
@@ -8224,16 +8414,19 @@ pub async fn mods_retry_pack_without_copy<R: Runtime>(
     enqueue_with_setup(installer, &root, &request.request_id, id, &setup)
 }
 
-/// Saves an installation's pending setup and queues its install: refused, with nothing
-/// saved, while the installation is already being installed or waits in the queue, and
-/// the setup dropped again when the queue refuses it.
-fn enqueue_with_setup(
+/// Saves an installation's pending setup and queues its install: replays a seen
+/// request ID before checking busy state, refuses while the installation is already
+/// being installed or waits in the queue, and drops the setup if the queue refuses.
+pub(crate) fn enqueue_with_setup(
     installer: &crate::install::service::InstallService,
     root: &crate::storage::paths::DataRoot,
     request_id: &str,
     id: crate::storage::paths::InstanceId,
     setup: &crate::mods::pending::PendingSetup,
 ) -> LauncherResult<crate::install::service::OperationStarted> {
+    if let Some(started) = installer.seen_request(request_id, id) {
+        return Ok(started);
+    }
     installer.ensure_not_queued(id)?;
     crate::mods::pending::save(root, id, setup)?;
     let started = installer.enqueue(
@@ -8630,6 +8823,7 @@ async fn pending_setup<R: Runtime>(
                                 if lock.instance_id == id
                                     && lock.version_id == inst.version_id
                                     && lock.loader.as_ref().map(crate::storage::models::LockedLoader::choice) == inst.loader
+                                    && inst.java_major.is_none_or(|j| j == lock.java_major)
                         )
                 });
                 Ok(Some(crate::install::service::PreparedInstance {
@@ -9996,6 +10190,82 @@ pub async fn mods_publish<R: Runtime>(
     Ok(published)
 }
 
+/// What the share form of a player's own file starts with: the name,
+/// words and pictures Fenek found in the file.
+#[tauri::command]
+pub async fn mods_own_file_draft<R: Runtime>(
+    app: AppHandle<R>,
+    instance_id: crate::storage::paths::InstanceId,
+    path: String,
+) -> LauncherResult<crate::mods::own_file::Draft> {
+    let state = app.state::<AppState>();
+    let (root, _) = crate::mods::content::instance_of(&state, instance_id)?;
+    let game_dir = root.game_dir(instance_id);
+    tauri::async_runtime::spawn_blocking(move || {
+        let (file, kind, name) = crate::mods::own_file::resolve(&game_dir, &path)?;
+        crate::mods::own_file::draft(file, kind, &name)
+    })
+    .await
+    .map_err(|_| crate::error::LauncherError::internal("Couldn’t read the file."))?
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ModsOwnFileSharePayload {
+    pub instance_id: crate::storage::paths::InstanceId,
+    pub path: String,
+    pub form: crate::mods::own_file::ShareForm,
+}
+
+/// Shares a player's own file with friends, by a link or with everyone
+/// the catalog checks it and answers with its code, the catalog's
+/// own project for a file it has, or why it refused.
+#[tauri::command]
+pub async fn mods_own_file_share<R: Runtime>(
+    app: AppHandle<R>,
+    payload: ModsOwnFileSharePayload,
+) -> LauncherResult<crate::mods::own_file::Shared> {
+    use crate::mods::own_file;
+    crate::mods::online(&app.state::<AppState>())?;
+    let state = app.state::<AppState>();
+    let id = payload.instance_id;
+    let (root, instance) = crate::mods::content::instance_of(&state, id)?;
+    let game_dir = root.game_dir(id);
+    let (file, kind, name) = own_file::resolve(&game_dir, &payload.path)?;
+    let loader = instance.loader.as_ref().map(|l| l.kind.as_str());
+    let meta = own_file::meta(&payload.form, kind, &instance.version_id, loader)?;
+    let icon = payload
+        .form
+        .picture
+        .as_deref()
+        .map(own_file::picture_bytes)
+        .transpose()?;
+    let envelope = own_file::PartFile::unique(&root.instance_dir(id));
+    {
+        let out_path = envelope.path().to_path_buf();
+        let upload = own_file::upload_name(&name, kind);
+        tauri::async_runtime::spawn_blocking(move || {
+            own_file::envelope(
+                &out_path,
+                file,
+                &upload,
+                &meta,
+                icon.as_ref().map(|(b, n)| (b.as_slice(), *n)),
+            )
+        })
+        .await
+        .map_err(|_| crate::error::LauncherError::internal("Couldn’t prepare the file."))??;
+    }
+    let shared = mods(&app)
+        .client
+        .share_own_file(&app, envelope.path())
+        .await?;
+    if matches!(shared, own_file::Shared::Shared { .. }) {
+        state.console().info("Mods: a player's own file was shared");
+    }
+    Ok(shared)
+}
+
 /// What sharing an installation by a code would carry: only files the
 /// catalog has go, named by their hashes (the comparison with other
 /// launchers, stage 2).
@@ -10155,6 +10425,76 @@ pub async fn mods_shared<R: Runtime>(
 ) -> LauncherResult<crate::mods::share::Share> {
     crate::mods::online(&app.state::<AppState>())?;
     mods(&app).client.shared(&code).await
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ModsInstallSharedPayload {
+    pub instance_id: crate::storage::paths::InstanceId,
+    pub code: String,
+    /// The friend's nick, as the chat shows it.
+    pub from: String,
+}
+
+/// Puts a player's own file a friend shared by code into an
+/// installation; returns its path in the game folder.
+#[tauri::command]
+pub async fn mods_install_shared<R: Runtime>(
+    app: AppHandle<R>,
+    payload: ModsInstallSharedPayload,
+) -> LauncherResult<String> {
+    crate::mods::online(&app.state::<AppState>())?;
+    // The parent asked for the PIN before another player's file: the
+    // interface asks for it and tries again.
+    let parental = crate::parental::shared();
+    if parental.players_mods() == crate::parental::PlayersMods::Pin && !parental.unlocked() {
+        return Err(LauncherError::new(
+            crate::error::ErrorCode::PermissionDenied,
+            "A parent’s PIN is needed to install a file another player made.",
+        )
+        .with_detail("parental", "pin"));
+    }
+    let id = payload.instance_id;
+    let mods = mods(&app);
+    let claim = mods.content.claim(id)?;
+    app.state::<AppState>()
+        .activity()
+        .ensure_instance_idle(id)?;
+    let shared = mods.client.shared(&payload.code).await?;
+    let (root, instance) = crate::mods::content::instance_of(&app.state::<AppState>(), id)?;
+    if let Some(file) = &shared.file
+        && file.kind == "mod"
+    {
+        let target = crate::mods::content::Target::of(&instance);
+        let fits = shared
+            .loader
+            .as_deref()
+            .is_none_or(|l| target.mod_loaders().contains(&l));
+        if !fits {
+            return Err(LauncherError::invalid_input(
+                "This mod is made for a different mod loader than this installation’s.",
+            ));
+        }
+    }
+    // A file still being checked (stage 2): only where the sandbox closes the
+    // network, never under parental controls, by the catalog's grant to a friend.
+    let held = match &shared.file {
+        Some(file) if file.checking => {
+            crate::mods::held::may_install(crate::parental::shared().has_pin())?;
+            Some(
+                mods.client
+                    .held_file(&app, &payload.code, file.size)
+                    .await?,
+            )
+        }
+        _ => None,
+    };
+    let path = mods
+        .content
+        .install_shared(&root, id, &shared, &payload.from, held, &claim.cancel)
+        .await?;
+    drop(claim);
+    Ok(path)
 }
 
 /// The newest version of the pack an installation was made from: by the
@@ -14649,6 +14989,15 @@ pub async fn worlds_play<R: Runtime>(
         }
         instance
     };
+    if let Some(root) = state.data_root() {
+        crate::mods::held::check_before_launch(
+            &mods.client,
+            &root,
+            instance.id,
+            crate::parental::shared().has_pin(),
+        )
+        .await?;
+    }
     let mode = crate::launch::service::LaunchMode::World(crate::launch::service::WorldPlay {
         nick,
         port,

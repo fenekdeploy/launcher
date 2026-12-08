@@ -312,6 +312,7 @@ pub async fn loader_versions(
                     .and_then(|p| p.pointer(&format!("/promos/{game}-{suffix}")))
                     .and_then(Value::as_str)
                     .map(|v| format!("{game}-{v}"))
+                    .map(|base| pick_forge_build(&builds, game, &base).unwrap_or(base))
             };
             let first_recommended = promoted("recommended");
             let recommended = first_recommended.clone().or_else(|| promoted("latest"));
@@ -458,6 +459,47 @@ async fn forge_metadata(fetcher: &dyn Fetch) -> LauncherResult<Vec<(String, Vec<
             (game.clone(), builds)
         })
         .collect())
+}
+
+/// Whether a Forge Maven build id (`1.7.10-10.13.4.1614-1.7.10`) matches a
+/// base `{game}-{ver}` id (`1.7.10-10.13.4.1614`), either exactly or with a
+/// Forge branch suffix (`-1.7.10`, `-1.10.0`, `-mc172`, `-new`, etc.).
+pub(super) fn forge_matches(build: &str, base: &str) -> bool {
+    build == base
+        || build
+            .strip_prefix(base)
+            .is_some_and(|rest| rest.starts_with('-'))
+}
+
+/// Picks the exact Forge Maven build id from a game's metadata list for a
+/// requested `{game}-{ver}` id that may omit Forge's branch suffix.
+/// Prefers an exact match, then `{requested}-{game}`, then the latest matching
+/// suffixed build in metadata order.
+pub(super) fn pick_forge_build(builds: &[String], game: &str, requested: &str) -> Option<String> {
+    if let Some(exact) = builds.iter().find(|b| b.as_str() == requested) {
+        return Some(exact.clone());
+    }
+    let game_suffixed = format!("{requested}-{game}");
+    if let Some(same_game) = builds.iter().find(|b| b.as_str() == game_suffixed) {
+        return Some(same_game.clone());
+    }
+    builds
+        .iter()
+        .rev()
+        .find(|b| forge_matches(b, requested))
+        .cloned()
+}
+
+/// Resolves a Forge `{game}-{ver}` id that lacks its Maven branch suffix
+/// against Forge's `maven-metadata.json`.
+pub(super) async fn resolve_forge_build(
+    fetcher: &dyn Fetch,
+    game: &str,
+    requested: &str,
+) -> Option<String> {
+    let metadata = forge_metadata(fetcher).await.ok()?;
+    let (_, builds) = metadata.iter().find(|(g, _)| g == game)?;
+    pick_forge_build(builds, game, requested)
 }
 
 /// Forge calls every build before a game version's recommended build a beta
@@ -712,5 +754,112 @@ mod tests {
         assert!(!forge_supported("1.12.2", "1.12.2-"));
         assert!(!forge_supported("1.12.2", "1.12.2-../../x"));
         assert!(!forge_supported("1.12.2", "1.12.2-14 23"));
+    }
+
+    #[test]
+    fn forge_build_matching_handles_branch_suffixes() {
+        let builds_1710: Vec<String> = [
+            "1.7.10-10.13.4.1558-1.7.10",
+            "1.7.10-10.13.4.1614-1.7.10",
+            "1.7.10-10.13.4.1614-new",
+            "1.7.10-10.13.4.1492-1.7.10",
+        ]
+        .into_iter()
+        .map(str::to_owned)
+        .collect();
+        // Prefers -{game} when both -{game} and another branch exist.
+        assert_eq!(
+            pick_forge_build(&builds_1710, "1.7.10", "1.7.10-10.13.4.1614").as_deref(),
+            Some("1.7.10-10.13.4.1614-1.7.10")
+        );
+        // Exact match wins when caller already gave a branch suffix.
+        assert_eq!(
+            pick_forge_build(&builds_1710, "1.7.10", "1.7.10-10.13.4.1614-new").as_deref(),
+            Some("1.7.10-10.13.4.1614-new")
+        );
+        // Does not falsely match a longer build number prefix (10.13.4.161 vs 10.13.4.1614).
+        assert_eq!(
+            pick_forge_build(&builds_1710, "1.7.10", "1.7.10-10.13.4.161"),
+            None
+        );
+
+        let builds_110: Vec<String> = ["1.10-12.18.0.2000-1.10.0"]
+            .into_iter()
+            .map(str::to_owned)
+            .collect();
+        assert_eq!(
+            pick_forge_build(&builds_110, "1.10", "1.10-12.18.0.2000").as_deref(),
+            Some("1.10-12.18.0.2000-1.10.0")
+        );
+
+        let builds_172: Vec<String> = ["1.7.2-10.12.2.1161-mc172"]
+            .into_iter()
+            .map(str::to_owned)
+            .collect();
+        assert_eq!(
+            pick_forge_build(&builds_172, "1.7.2", "1.7.2-10.12.2.1161").as_deref(),
+            Some("1.7.2-10.12.2.1161-mc172")
+        );
+    }
+
+    #[tokio::test]
+    async fn forge_versions_mark_suffixed_promoted_builds_recommended_and_stable() {
+        struct Stub;
+        impl Fetch for Stub {
+            fn fetch<'a>(
+                &'a self,
+                url: &'a str,
+                _etag: Option<&'a str>,
+                _last_modified: Option<&'a str>,
+                _max_bytes: usize,
+            ) -> crate::catalog::source::FetchFuture<'a> {
+                Box::pin(async move {
+                    let body = if url.ends_with("maven-metadata.json") {
+                        br#"{
+                            "1.7.10": [
+                                "1.7.10-10.13.4.1558-1.7.10",
+                                "1.7.10-10.13.4.1614-1.7.10"
+                            ],
+                            "1.10": [
+                                "1.10-12.18.0.1999-1.10.0",
+                                "1.10-12.18.0.2000-1.10.0"
+                            ]
+                        }"#
+                        .to_vec()
+                    } else {
+                        br#"{
+                            "promos": {
+                                "1.7.10-recommended": "10.13.4.1614",
+                                "1.10-latest": "12.18.0.2000"
+                            }
+                        }"#
+                        .to_vec()
+                    };
+                    Ok(crate::catalog::source::Fetched {
+                        not_modified: false,
+                        etag: None,
+                        last_modified: None,
+                        body,
+                    })
+                })
+            }
+        }
+
+        let v1710 = loader_versions(&Stub, LoaderKind::Forge, "1.7.10")
+            .await
+            .unwrap();
+        assert_eq!(v1710.len(), 2);
+        assert_eq!(v1710[0].id, "1.7.10-10.13.4.1614-1.7.10");
+        assert!(v1710[0].recommended);
+        assert!(v1710[0].stable);
+        assert_eq!(v1710[1].id, "1.7.10-10.13.4.1558-1.7.10");
+        assert!(!v1710[1].recommended);
+        assert!(!v1710[1].stable);
+
+        let v110 = loader_versions(&Stub, LoaderKind::Forge, "1.10")
+            .await
+            .unwrap();
+        assert_eq!(v110[0].id, "1.10-12.18.0.2000-1.10.0");
+        assert!(v110[0].recommended);
     }
 }

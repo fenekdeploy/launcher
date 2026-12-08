@@ -1334,6 +1334,11 @@ fn the_words_are_the_services() {
         ("FPS_HEAT", &crate::phone_fps::HEAT[..]),
         ("FPS_MEMORY", &crate::phone_fps::MEMORY[..]),
         ("FPS_MODS", &crate::phone_fps::MODS[..]),
+        ("PC_SYSTEMS", &crate::pc_fps::SYSTEMS[..]),
+        ("PC_TIERS", &crate::pc_fps::TIERS[..]),
+        ("PC_CARDS", &crate::pc_fps::CARDS[..]),
+        ("PC_FPS_RANGES", &crate::pc_fps::FPS[..]),
+        ("PC_SMOOTH", &crate::pc_fps::SMOOTH[..]),
         ("PHONE_PACES", &usage::PHONE_PACES[..]),
         ("REPORTS", &usage::REPORTS[..]),
         ("MOODS", &usage::MOODS[..]),
@@ -2738,4 +2743,128 @@ async fn the_send_soon_after_start_names_the_short_link_too() {
         newcomer.iter().all(|b| b["newcomer"]["link"] == "tt2"),
         "{newcomer:?}"
     );
+}
+
+#[tokio::test]
+async fn send_ping_delivers_only_the_ping_without_duplicating_later_send() {
+    let (_dir, state, stats, fake, _clock) = setup();
+    stats.init(&state);
+    stats.ad_event(&state, "42", AdEvent::Shown);
+    state
+        .edit_settings(|s| {
+            s.onboarding.welcome_done = true;
+        })
+        .unwrap();
+
+    stats.send_ping(&state).await;
+    let pings = fake.bodies("/v1/ping");
+    assert_eq!(pings.len(), 1);
+    assert_eq!(pings[0]["first"], json!(["day", "week", "month", "ever"]));
+    assert!(fake.bodies("/v1/counts").is_empty());
+
+    // Calling send_ping again the same day does nothing, and the regular send delivers
+    // only the counts/newcomer batches without sending a second ping.
+    stats.send_ping(&state).await;
+    stats.send(&state).await;
+    assert_eq!(fake.bodies("/v1/ping").len(), 1);
+    assert!(!fake.bodies("/v1/counts").is_empty());
+}
+
+#[tokio::test]
+async fn send_ping_precomputes_pow_while_offline_and_reuses_it_online() {
+    let (_dir, state, stats, fake, _clock) = setup();
+    stats.init(&state);
+    state.set_network(NetworkStatus::Offline);
+
+    stats.send_ping(&state).await;
+    assert_eq!(fake.count(), 0);
+    let saved = on_disk(&state);
+    assert_eq!(saved.pings.len(), 1);
+    let (done_bits, solved_nonce) = saved.pings[0]
+        .work
+        .clone()
+        .expect("offline send_ping should precompute proof of work");
+    assert_eq!(done_bits, 8);
+    let saved_batch = saved.pings[0].batch.clone();
+
+    state.set_network(NetworkStatus::Online);
+    stats.send_ping(&state).await;
+    let pings = fake.bodies("/v1/ping");
+    assert_eq!(pings.len(), 1);
+    assert_eq!(pings[0]["batch"], saved_batch);
+    assert_eq!(pings[0]["nonce"], solved_nonce);
+    assert!(worked(&pings[0], 8));
+}
+
+#[tokio::test]
+async fn send_ping_does_nothing_when_statistics_are_off() {
+    let (_dir, state, stats, fake, _clock) = setup();
+    stats.init(&state);
+    set(
+        &state,
+        SettingsPatch {
+            stats: Some(false),
+            ..SettingsPatch::default()
+        },
+    );
+    stats.send_ping(&state).await;
+    assert_eq!(fake.count(), 0);
+    assert!(on_disk(&state).pings.is_empty());
+}
+
+#[tokio::test]
+async fn note_played_persists_before_game_exit_and_does_not_duplicate_on_ended() {
+    let (_dir, state, stats, fake, clock) = setup();
+    stats.init(&state);
+    state
+        .edit_settings(|s| {
+            s.onboarding.welcome_done = true;
+            s.link_code = Some("tt2".to_owned());
+        })
+        .unwrap();
+    stats.note(&Note::Installed { repair: false });
+    stats.note(&Note::Started {
+        version: "1.21.4",
+        loader: None,
+    });
+
+    // Simulate the 10-minute timer firing while the game is still running.
+    stats.note_played(&state);
+
+    // Even if the process dies immediately afterward (no seal/Note::Ended), a fresh Stats
+    // instance reading the saved file still delivers the persisted "played" step.
+    let time = clock.clone();
+    let restarted = Stats::with_clock(
+        Box::new(fake.clone()),
+        Box::new(move || *time.0.lock().unwrap()),
+    );
+    restarted.send(&state).await;
+    let newcomer = sent_with(&fake, "newcomer");
+    assert_eq!(newcomer.len(), 1, "{newcomer:?}");
+    let steps = newcomer[0]["newcomer"]["steps"].as_array().unwrap();
+    assert!(steps.iter().any(|s| s == "launch"), "{steps:?}");
+    assert!(steps.iter().any(|s| s == "played"), "{steps:?}");
+    assert_eq!(newcomer[0]["newcomer"]["link"], "tt2");
+
+    // If the game later exits cleanly with >= 10 minutes, "played" is not sent a second time.
+    restarted.note(&Note::Ended {
+        version: "1.21.4",
+        loader: None,
+        ending: Ending::Exit,
+        minutes: 25,
+    });
+    restarted.seal(&state);
+    restarted.send(&state).await;
+    assert_eq!(sent_with(&fake, "newcomer").len(), 1);
+}
+
+#[tokio::test]
+async fn note_played_does_nothing_when_statistics_are_off() {
+    let (_dir, state, stats, fake, _clock) = setup();
+    stats.init(&state);
+    state.edit_settings(|s| s.stats = false).unwrap();
+
+    stats.note_played(&state);
+    stats.send(&state).await;
+    assert!(sent_with(&fake, "newcomer").is_empty());
 }

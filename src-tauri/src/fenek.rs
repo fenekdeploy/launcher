@@ -102,6 +102,51 @@ pub struct FenekAnswer {
     /// The launcher's button, or empty.
     pub action: String,
     pub mark: String,
+    /// The launcher's screen and part a step of the answer's help page shows ("Show
+    /// me"), only one the launcher shows (`help_guide`).
+    #[serde(default)]
+    pub show: Option<crate::help_guide::Shot>,
+    /// The catalog project the player asked about: its page opens in Mods.
+    #[serde(default)]
+    pub project: Option<FenekProject>,
+    /// What the launcher may do on the player's press (`shared/fenek-actions.json`).
+    #[serde(default)]
+    pub act: Option<fenek_act::Act>,
+}
+
+/// A catalog project an answer offers.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FenekProject {
+    /// `mod`, `modpack`, `resourcepack`, `shader`, `datapack` or `world`.
+    pub kind: String,
+    pub slug: String,
+    pub title: String,
+}
+
+/// The catalog's kinds whose pages the launcher opens.
+const PROJECT_KINDS: [&str; 6] = [
+    "mod",
+    "modpack",
+    "resourcepack",
+    "shader",
+    "datapack",
+    "world",
+];
+
+/// The answer's project, when its kind, slug and title fit.
+fn project_of(value: &Value) -> Option<FenekProject> {
+    let kind = value["kind"].as_str()?;
+    let slug = value["slug"].as_str()?;
+    let title = clean(value["title"].as_str()?, MAX_TITLE)?;
+    let slug_ok = (1..=64).contains(&slug.len())
+        && slug
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-' || b == b'_');
+    (PROJECT_KINDS.contains(&kind) && slug_ok && !title.contains('\n')).then(|| FenekProject {
+        kind: kind.to_owned(),
+        slug: slug.to_owned(),
+        title,
+    })
 }
 
 /// The launcher's buttons an answer may carry.
@@ -185,6 +230,7 @@ pub fn answer_of(value: &Value) -> FenekAnswer {
                 (true, Some(title)) if !title.contains('\n') => (field("link").to_owned(), title),
                 _ => (String::new(), String::new()),
             };
+            let project = project_of(&value["project"]);
             FenekAnswer {
                 kind: "words".to_owned(),
                 text,
@@ -200,10 +246,87 @@ pub fn answer_of(value: &Value) -> FenekAnswer {
                 } else {
                     String::new()
                 },
+                show: shot_of(&value["show"]),
+                act: act_of(&value["act"], project.is_some()),
+                project,
             }
         }
         _ => fallback,
     }
+}
+
+/// The answer's action, when it is one of ours with what it takes.
+fn act_of(value: &Value, has_project: bool) -> Option<fenek_act::Act> {
+    serde_json::from_value::<fenek_act::Act>(value.clone())
+        .ok()
+        .filter(|a| a.fits(has_project))
+}
+
+/// The answer's screen to show, when the launcher shows it.
+fn shot_of(value: &Value) -> Option<crate::help_guide::Shot> {
+    let shot = crate::help_guide::Shot {
+        screen: value["screen"].as_str()?.to_owned(),
+        ring: value["ring"].as_str()?.to_owned(),
+    };
+    crate::help_guide::way(&shot).map(|_| shot)
+}
+
+/// The facts of the player's game a question takes, so Fenek answers for their game: the
+/// system, the launcher's version, and the chosen installation's Minecraft version, its
+/// loader and how many mods its folder has. Nothing that names the player or a file; none
+/// when a fact does not fit.
+fn game_facts<R: Runtime>(app: &AppHandle<R>) -> Option<fenek_act::Game> {
+    use tauri::Manager as _;
+    let os = if crate::smooth::PHONE {
+        "android"
+    } else if cfg!(windows) {
+        "windows"
+    } else if cfg!(target_os = "macos") {
+        "macos"
+    } else {
+        "linux"
+    };
+    let mut game = fenek_act::Game {
+        os: os.to_owned(),
+        launcher: app.package_info().version.to_string(),
+        version: None,
+        loader: None,
+        mods: None,
+    };
+    let state = app.try_state::<crate::state::AppState>()?;
+    if let Some(instance) = state
+        .settings()
+        .selected_instance_id
+        .and_then(|id| state.instance(id))
+    {
+        game.version = Some(instance.version_id.clone());
+        game.loader = instance
+            .loader
+            .as_ref()
+            .and_then(|l| serde_json::to_value(l.kind).ok())
+            .and_then(|v| v.as_str().map(str::to_owned));
+        game.mods = state
+            .data_root()
+            .map(|root| mods_in(&root.game_dir(instance.id).join("mods")));
+    }
+    game.fits().then_some(game)
+}
+
+/// The mod files turned on in a folder (`.jar`), counted up to a bound.
+fn mods_in(folder: &std::path::Path) -> u32 {
+    std::fs::read_dir(folder)
+        .map(|entries| {
+            entries
+                .flatten()
+                .filter(|e| {
+                    e.path()
+                        .extension()
+                        .is_some_and(|x| x.eq_ignore_ascii_case("jar"))
+                })
+                .take(fenek_act::MAX_MODS as usize)
+                .count() as u32
+        })
+        .unwrap_or(0)
 }
 
 /// The latest turns a question takes with it, each bounded; Fenek's only with a mark.
@@ -261,7 +384,10 @@ pub async fn ask<R: Runtime>(
     let (Some(text), true) = (clean(text, MAX_QUESTION), lang_ok(lang)) else {
         return Err(FenekProblem::Invalid);
     };
-    let body = json!({ "text": text, "lang": lang, "turns": turns_for(earlier) });
+    let mut body = json!({ "text": text, "lang": lang, "turns": turns_for(earlier) });
+    if let Some(game) = game_facts(app) {
+        body["game"] = json!(game);
+    }
     match friends
         .call_waiting(
             app,
@@ -371,11 +497,40 @@ mod tests {
     }
 
     #[test]
+    fn only_turned_on_mod_files_are_counted() {
+        let dir = tempfile::tempdir().unwrap();
+        for name in ["a.jar", "b.JAR", "c.jar.disabled", "notes.txt"] {
+            std::fs::write(dir.path().join(name), b"x").unwrap();
+        }
+        assert_eq!(mods_in(dir.path()), 2);
+        assert_eq!(mods_in(&dir.path().join("missing")), 0);
+    }
+
+    #[test]
+    fn an_action_passes_only_when_it_fits() {
+        assert!(act_of(&json!({ "kind": "theme", "value": "dark" }), false).is_some());
+        assert!(act_of(&json!({ "kind": "language", "value": "de" }), false).is_some());
+        for odd in [
+            json!({ "kind": "install", "value": "" }),
+            json!({ "kind": "theme", "value": "pink" }),
+            json!({ "kind": "delete_world", "value": "" }),
+            json!({ "kind": "theme", "value": "dark", "more": 1 }),
+            json!("theme"),
+            Value::Null,
+        ] {
+            assert!(act_of(&odd, false).is_none(), "{odd}");
+        }
+    }
+
+    #[test]
     fn an_answer_is_checked_again() {
         let mark = "0123456789abcdef0123456789abcdef";
         let got = answer_of(&json!({
             "kind": "words", "text": " Open Mods. ", "link": "/ru/help/mods/", "title": "Mods",
             "action": "open_mods", "mark": mark,
+            "show": { "screen": "instance-settings", "ring": "memory" },
+            "project": { "kind": "modpack", "slug": "rlcraft", "title": "RLCraft" },
+            "act": { "kind": "install", "value": "" },
         }));
         assert_eq!(
             got,
@@ -386,16 +541,38 @@ mod tests {
                 title: "Mods".into(),
                 action: "open_mods".into(),
                 mark: mark.into(),
+                show: Some(crate::help_guide::Shot {
+                    screen: "instance-settings".into(),
+                    ring: "memory".into(),
+                }),
+                project: Some(FenekProject {
+                    kind: "modpack".into(),
+                    slug: "rlcraft".into(),
+                    title: "RLCraft".into(),
+                }),
+                act: Some(fenek_act::Act {
+                    kind: "install".into(),
+                    value: String::new(),
+                    ..Default::default()
+                }),
             }
         );
         // A page that is not our help, a button we do not have, a broken mark: dropped.
         let odd = answer_of(&json!({
             "kind": "words", "text": "Hi", "link": "https://evil.example/", "title": "x",
             "action": "run", "mark": "zz",
+            "show": { "screen": "mods-launch-check", "ring": "check" },
+            "project": { "kind": "plugin", "slug": "../x", "title": "X" },
         }));
         assert_eq!(
-            (odd.link.as_str(), odd.action.as_str(), odd.mark.as_str()),
-            ("", "", "")
+            (
+                odd.link.as_str(),
+                odd.action.as_str(),
+                odd.mark.as_str(),
+                odd.show,
+                odd.project
+            ),
+            ("", "", "", None, None)
         );
         for bad in [
             json!({ "kind": "words", "text": "" }),

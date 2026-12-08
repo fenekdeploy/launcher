@@ -13,8 +13,9 @@ mod/ code:
   version in the loader's metadata would change (.github/gradle/carry_over.py), so the
   file players get carries the older version and is otherwise this build, entry by entry.
 
-The frame counter (fenekskins-frames) is in no list: the launcher pins its file, SHA-256
-and size in src-tauri/src/skins_mod.rs (`FRAMES`), and it is checked the same way.
+The frame counter (fenekskins-frames) and the LabyMod jar are in no list: the launcher
+pins their file, SHA-256 and size in src-tauri/src/skins_mod.rs (`FRAMES`, and the
+`Target::LabyMod` rows of `JARS`), and they are checked the same way.
 
 Anything else, a jar missing on either side, or a download that does not match the list
 fails. Prints jar names, fixed words and counts only.
@@ -65,16 +66,29 @@ def read_list(path):
     return version, out
 
 
-def pinned_frames(source):
-    """`(build, file, sha256, size)` of the launcher's pinned frame counter."""
-    match = re.search(
+def pinned(source):
+    """`[(build, file, sha256, size)]` the launcher pins: the frame counter and LabyMod's jar."""
+    text = source.read_text()
+    found = re.findall(
         r'pub const FRAMES: Jar = Jar \{[^}]*?file: "([^"]+)",\s*sha256: "([0-9a-f]{64})",\s*size: ([0-9]{1,9}),',
-        source.read_text(),
+        text,
     )
-    parsed = carry_over.build_and_version(match.group(1)) if match else None
-    if parsed is None:
+    if len(found) != 1:
         raise ValueError("the launcher pins no frame counter")
-    return parsed[0], match.group(1), match.group(2), int(match.group(3))
+    labymod = re.findall(
+        r'target: Target::LabyMod,\s*file: "([^"]+)",\s*sha256: "([0-9a-f]{64})",\s*size: ([0-9]{1,9}),',
+        text,
+    )
+    if not labymod:
+        raise ValueError("the launcher pins no LabyMod jar")
+    found += labymod
+    out = []
+    for file, sha, size in found:
+        parsed = carry_over.build_and_version(file)
+        if parsed is None:
+            raise ValueError("the launcher pins a jar that is not well formed")
+        out.append((parsed[0], file, sha, int(size)))
+    return out
 
 
 def download(file, release, size, folder):
@@ -134,8 +148,8 @@ def main(argv):
         return 2
     folder = pathlib.Path(argv[4])
     folder.mkdir(parents=True, exist_ok=True)
-    pinned = [pinned_frames(pathlib.Path(argv[3]))]
-    same, same_but_version, problems = check(pathlib.Path(argv[1]), pathlib.Path(argv[2]), folder, pinned)
+    pinned_jars = pinned(pathlib.Path(argv[3]))
+    same, same_but_version, problems = check(pathlib.Path(argv[1]), pathlib.Path(argv[2]), folder, pinned_jars)
     for line in problems:
         print(line)
     print(f"the same bytes: {same}, the same but an older version: {same_but_version}, problems: {len(problems)}")

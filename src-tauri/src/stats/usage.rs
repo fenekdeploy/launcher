@@ -167,8 +167,9 @@ pub const VOICE: [&str; 8] = [
     "signed_out",
     "device",
 ];
-pub const VOICE_PROBLEMS: [&str; 14] = [
+pub const VOICE_PROBLEMS: [&str; 15] = [
     "signed_out",
+    "email_not_confirmed",
     "network",
     "not_friends",
     "muted",
@@ -859,6 +860,8 @@ pub enum Area {
     PhoneResolution,
     /// How a phone's game ran: `phone_fps::key`.
     PhoneFps,
+    /// How a computer's game ran: `pc_fps::key`.
+    PcFps,
     /// How a phone's 26.2+ game drew: `phone_vulkan::count::key`.
     PhoneVulkan,
     PhonePace,
@@ -935,6 +938,7 @@ impl Area {
             Self::PhoneModCrash => "phone_mod_crash",
             Self::PhoneResolution => "phone_resolution",
             Self::PhoneFps => "phone_fps",
+            Self::PcFps => "pc_fps",
             Self::PhoneVulkan => "phone_vulkan",
             Self::PhonePace => "phone_pace",
             Self::Report => "report",
@@ -1016,6 +1020,8 @@ pub fn event_cap(key: &str) -> Option<u32> {
         }
         // How a phone's game ran: nine words, each of its own list.
         "phone_fps" => crate::phone_fps::fine(word).then_some(MAX_RUNS),
+        // How a computer's game ran: nine words, each of its own list.
+        "pc_fps" => crate::pc_fps::fine(word).then_some(MAX_RUNS),
         // How a phone's 26.2+ game drew: eight plain words, 20 a day.
         "phone_vulkan" => crate::phone_vulkan::count::fine(word).then_some(MAX_PHONE_VULKAN),
         // Android per-GPU mod crash (Layer 4): counted at most once per launcher-day per key.

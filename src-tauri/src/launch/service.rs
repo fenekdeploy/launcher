@@ -637,6 +637,9 @@ impl LaunchService {
             untrusted: false,
             graphics_retry: false,
             graphics_restarted: false,
+            window_retry: false,
+            window_restarted: false,
+            mac_lwjgl2: false,
             window_opened: true,
         });
         let host = Arc::clone(&self.host);
@@ -875,10 +878,10 @@ impl LaunchService {
         if with_friends {
             world_play_allowed(state)?;
         }
-        let jvm_arguments = crate::smooth::with_gc(
-            instance.smooth.as_ref(),
-            runtime::custom::parse_jvm_arguments(&instance.jvm_arguments)?,
-        );
+        // Short collector pauses for every game.
+        let jvm_arguments = crate::smooth::with_gc(runtime::custom::parse_jvm_arguments(
+            &instance.jvm_arguments,
+        )?);
         // A world launch goes straight into its local listener and never
         // takes typed game arguments.
         let game_arguments = if let LaunchMode::World(play) = &mode {
@@ -921,9 +924,11 @@ impl LaunchService {
         let cancel = CancelToken::new();
         *lock_or(&self.pending) = Some((run_id.clone(), cancel.clone()));
         // The start right after a phone's Vulkan crashed or stayed black.
-        let restarted = state
+        let last = state
             .last_run()
-            .is_some_and(|run| run.instance_id == Some(instance_id) && run.graphics_retry);
+            .filter(|run| run.instance_id == Some(instance_id));
+        let restarted = last.as_ref().is_some_and(|run| run.graphics_retry);
+        let window_restarted = last.as_ref().is_some_and(|run| run.window_retry);
         state.begin_run(RunSummary {
             run_id: run_id.clone(),
             kind: RunKind::Game,
@@ -951,6 +956,9 @@ impl LaunchService {
             untrusted: false,
             graphics_retry: false,
             graphics_restarted: restarted,
+            window_retry: false,
+            window_restarted,
+            mac_lwjgl2: false,
             window_opened: false,
         });
         state.console().info(match &mode {
@@ -968,15 +976,15 @@ impl LaunchService {
             LaunchMode::World(_) => "Launch into a world with friends".to_owned(),
         });
 
-        // A phone's first game in an installation starts with the settings for this
-        // phone (stage 11), before the shared settings fill in the rest.
-        if crate::smooth::PHONE {
-            let tier = crate::smooth::this_phone_tier(state.physical_mib());
+        // The first game in an installation starts with the settings for this phone or
+        // computer (stage 11), before the shared settings fill in the rest.
+        {
+            let threads = std::thread::available_parallelism().map_or(0, usize::from);
+            let tier = crate::smooth::device_tier(state.physical_mib(), threads);
             let game = root.game_dir(instance_id);
-            let done = tokio::task::spawn_blocking(move || {
-                crate::smooth::phone_first_options(&game, tier)
-            })
-            .await;
+            let done =
+                tokio::task::spawn_blocking(move || crate::smooth::first_options(&game, tier))
+                    .await;
             let word = match tier {
                 crate::smooth::Tier::Light => "light",
                 crate::smooth::Tier::Middle => "middle",
@@ -985,11 +993,11 @@ impl LaunchService {
             match done {
                 Ok(Ok(true)) => state
                     .console()
-                    .info(format!("Phone settings: {word} for this phone, written")),
+                    .info(format!("First settings: {word} for this device, written")),
                 Ok(Ok(false)) => {}
                 _ => state
                     .console()
-                    .warn("Phone settings: options.txt was left as it is"),
+                    .warn("First settings: options.txt was left as it is"),
             }
         }
 
@@ -1408,22 +1416,22 @@ impl LaunchService {
             }
         };
 
-        // "Smooth play" on Windows: the fast graphics card for this Java,
-        // asked before the game starts since Windows reads it then.
-        if instance.smooth.as_ref().is_some_and(|r| r.gpu) {
+        // The fast graphics card for this Java on Windows (every game since),
+        //asked before the game starts since Windows reads it then.
+        if cfg!(windows) {
             let (data, program) = (root.clone(), java.clone());
             let asked =
                 tokio::task::spawn_blocking(move || crate::gpu::prefer_for(&data, &program)).await;
             match asked {
                 Ok(Some(Ok(crate::gpu::Outcome::Set))) => state
                     .console()
-                    .info("Smooth play: Windows starts this Java on the fast graphics card"),
+                    .info("Graphics card: Windows starts this Java on the fast one"),
                 Ok(Some(Ok(crate::gpu::Outcome::Theirs))) => state
                     .console()
-                    .info("Smooth play: this Java keeps the graphics card chosen in Windows"),
+                    .info("Graphics card: this Java keeps the one chosen in Windows"),
                 Ok(Some(Err(_))) => state
                     .console()
-                    .warn("Smooth play: the graphics card choice could not be written"),
+                    .warn("Graphics card: the choice could not be written"),
                 _ => {}
             }
         }
@@ -1584,6 +1592,16 @@ impl LaunchService {
             jar_mods,
             sandbox,
         } = settings;
+        // A friend's file still being checked: walled off without the network,
+        // never where there is no sandbox (a phone), and never while parental controls are on.
+        let held = crate::mods::held::in_installation(root, instance_id);
+        if held && !crate::sandbox::OFFERED {
+            return Err(crate::mods::held::not_walled());
+        }
+        if held && crate::parental::shared().has_pin() {
+            return Err(crate::mods::held::parental_waits());
+        }
+        let sandbox = crate::mods::held::forced(sandbox, held);
         // Fresh access check (or the no-token profile); without it Java is never
         // started. It goes out while the files are checked.
         let mut identity: BoxFuture<'_, LauncherResult<LaunchIdentity>> = match &mode {
@@ -2140,6 +2158,11 @@ impl LaunchService {
                 LauncherError::internal("Preparing native libraries stopped unexpectedly.")
             })??;
         }
+        if cfg!(target_os = "macos") && super::phone::lwjgl2(&plan.libraries) {
+            self.host
+                .app_state()
+                .update_run(&run.to_string(), |summary| summary.mac_lwjgl2 = true);
+        }
         if phone {
             if super::phone::forge_splash(
                 plan.loader.as_ref().map(|loader| loader.kind),
@@ -2300,6 +2323,7 @@ impl LaunchService {
         let plan = crate::sandbox::Plan {
             record: sandbox,
             folders,
+            held,
         };
         Ok(Prepared {
             start: Start::Command(command, input, plan),
@@ -2519,6 +2543,11 @@ impl LaunchService {
                         ErrorCode::GameAlreadyRunning,
                         "Another installation is already running in the sandbox. Close it first.",
                     ));
+                }
+                if plan.held && !crate::mods::held::walled(applied) {
+                    // Never a held file outside the walls.
+                    state.console().info(applied.words());
+                    return Err(crate::mods::held::not_walled());
                 }
                 if applied == crate::sandbox::Applied::Refused {
                     // Never without the sandbox the player chose.
@@ -2827,9 +2856,34 @@ impl LaunchService {
                 .name("game-links".into())
                 .spawn(move || watch_links(&running, &*host, &links_run, &links_game, offline));
         }
+        // Record the "played" newcomer step after 10 minutes of active play so an abrupt
+        // exit (e.g. Android swiping the app away or LMK) still counts the session.
+        let played_stop = if !probe && let Ok(rt) = tokio::runtime::Handle::try_current() {
+            let (tx, rx) = tokio::sync::oneshot::channel::<()>();
+            let running = Arc::clone(&game_running);
+            let host = Arc::clone(&self.host);
+            rt.spawn(async move {
+                tokio::select! {
+                    _ = rx => {}
+                    _ = tokio::time::sleep(std::time::Duration::from_secs(
+                        u64::from(crate::stats::usage::PLAYED_MINUTES) * 60,
+                    )) => {
+                        if running.load(std::sync::atomic::Ordering::Relaxed) {
+                            crate::stats::played(host.app_state());
+                        }
+                    }
+                }
+            });
+            Some(tx)
+        } else {
+            None
+        };
         let exited_running = Arc::clone(&game_running);
         let on_process_exit = move || {
             exited_running.store(false, std::sync::atomic::Ordering::Relaxed);
+            if let Some(tx) = played_stop {
+                let _ = tx.send(());
+            }
             exited_host.process_exited(&exited_id);
         };
         let on_exit = move |outcome: child::ChildOutcome| {
@@ -2980,6 +3034,28 @@ impl LaunchService {
                 }
                 None => (run_state, error, diagnosis, false),
             };
+            // A Mac's game on LWJGL 2 that crashed in native code before its window
+            // opened: macOS's window code under Rosetta, now and then. It starts once
+            // more by itself; a second such crash says so plainly.
+            let this_run = state.current_run().filter(|run| run.run_id == finish_id);
+            let mut diagnosis = diagnosis;
+            let mac_window = this_run.as_ref().is_some_and(|run| {
+                mac_window_crash(run, run_state, diagnosis.as_ref().map(|d| d.kind))
+            });
+            if mac_window && let Some(d) = diagnosis.as_mut() {
+                d.details
+                    .insert("area".to_owned(), "macos_window".to_owned());
+            }
+            let window_retry =
+                mac_window && !probe && this_run.as_ref().is_some_and(|run| !run.window_restarted);
+            let (run_state, error, diagnosis) = if window_retry {
+                state.console().warn(
+                    "The game crashed before its window opened on macOS: starting it once more",
+                );
+                (RunState::Stopped, None, None)
+            } else {
+                (run_state, error, diagnosis)
+            };
             // How the run ended and how long it lasted, for the anonymous
             // statistics.
             if let Some(instance) = state.instance(instance_id).filter(|_| !probe) {
@@ -3091,6 +3167,25 @@ impl LaunchService {
                         crate::stats::event(state, crate::stats::Area::PhoneFps, &word);
                     }
                 }
+                // And how it ran on a computer: the same kind of fixed words.
+                if !crate::smooth::PHONE
+                    && !probe
+                    && let Some(instance) = state.instance(instance_id)
+                {
+                    let threads = std::thread::available_parallelism().map_or(0, usize::from);
+                    let game = crate::pc_fps::Game {
+                        tier: crate::smooth::device_tier(physical_mib, threads),
+                        card: crate::pc_fps::card_here(instance.compat.on),
+                        version: &instance.version_id,
+                        vulkan: instance.graphics.last == Some(crate::graphics::Backend::Vulkan),
+                        sample: &sample,
+                        mods: instance.loader.is_some() && has_mods(&game_dir),
+                        smooth,
+                    };
+                    if let Some(word) = crate::pc_fps::key(&game) {
+                        crate::stats::event(state, crate::stats::Area::PcFps, &word);
+                    }
+                }
                 let _ = state.update_instance(instance_id, |i| {
                     i.frames = Some(sample);
                     // A game toward the check of the last step.
@@ -3163,9 +3258,10 @@ impl LaunchService {
                 .iter()
                 .filter(|world| !worlds_before.contains(world))
                 .count();
-            // Advancements the game took: a count only.
+            // Advancements the game took, remembered by the achievements.
             let advancements = (!probe).then(|| {
-                crate::advancements::taken_since(
+                crate::achievements::after_game(
+                    state,
                     &finish_root,
                     instance_id,
                     finished_at.timestamp() - i64::from(seconds),
@@ -3223,6 +3319,7 @@ impl LaunchService {
                 run.signal = exit.and_then(|e| e.signal);
                 run.diagnosis = diagnosis;
                 run.graphics_retry = graphics_retry;
+                run.window_retry = window_retry;
                 run.thread_snapshot = stopped
                     && (super::hang::has_snapshot(&lines)
                         || crash_logs.join(super::hang::THREADS_FILE).is_file());
@@ -3625,6 +3722,18 @@ fn survivor_entry(
         with_friends: false,
         advancements: 0,
     }
+}
+
+/// Whether a Mac's game on LWJGL 2 crashed in native code before its window opened.
+fn mac_window_crash(
+    run: &RunSummary,
+    state: RunState,
+    kind: Option<super::crash::CrashKind>,
+) -> bool {
+    run.mac_lwjgl2
+        && !run.window_opened
+        && state == RunState::Failed
+        && kind == Some(super::crash::CrashKind::NativeCrash)
 }
 
 #[cfg(test)]

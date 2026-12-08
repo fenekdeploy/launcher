@@ -60,15 +60,17 @@ class SkinsModCheck(unittest.TestCase):
     def run_check(self):
         return check.check(self.built, self.list, self.down, fetch=self.fetch)
 
-    def test_the_launchers_frame_counter_pin_is_read(self):
+    def test_the_launchers_pins_are_read(self):
         source = next(
             root / "src-tauri" / "src" / "skins_mod.rs"
             for root in (here.parent, here.parents[2])
             if (root / "src-tauri").is_dir()
         )
-        build, file, sha, size = check.pinned_frames(source)
-        self.assertEqual(build, "fenekskins-frames")
-        self.assertTrue(file.startswith("fenekskins-frames-") and len(sha) == 64 and size > 0)
+        pins = check.pinned(source)
+        self.assertEqual(pins[0][0], "fenekskins-frames")
+        self.assertTrue(any(build.startswith("fenekskins-labymod-") for build, *_ in pins))
+        for build, file, sha, size in pins:
+            self.assertTrue(file.startswith(build + "-") and len(sha) == 64 and size > 0)
 
     def test_a_pinned_jar_is_checked_too(self):
         jar(self.built / "fenekskins-frames-1.0.28.jar", "1.0.28")

@@ -106,7 +106,7 @@ export function UpdateDialog({ update, onClose }: { update: UpdateView; onClose:
   const error = download.error ?? restart.error ?? check.error ?? open.error;
 
   return (
-    // Close (or Later) takes the focus: Enter never restarts the launcher by accident.
+    // Later takes the focus: Enter never restarts the launcher by accident.
     <Dialog
       title={
         update.version === null
@@ -212,9 +212,11 @@ export function UpdateDialog({ update, onClose }: { update: UpdateView; onClose:
             {t.tryAgain}
           </Button>
         )}
-        <Button ref={closeRef} size="small" onClick={onClose}>
-          {update.phase === 'ready' ? t.later : t.close}
-        </Button>
+        {update.phase === 'ready' && (
+          <Button ref={closeRef} size="small" onClick={onClose}>
+            {t.later}
+          </Button>
+        )}
       </div>
     </Dialog>
   );

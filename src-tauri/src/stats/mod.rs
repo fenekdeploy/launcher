@@ -917,21 +917,31 @@ impl Saved {
         }
     }
 
+    /// Keeps recent pending pings and queues today's ping when it has not been sent yet.
+    /// Returns whether `self.pings` changed.
+    fn ensure_ping(&mut self, today: NaiveDate) -> bool {
+        let today_text = day_text(today);
+        let before = self.pings.len();
+        // The service takes pings of yesterday, today and tomorrow (clocks differ).
+        self.pings.retain(|p| {
+            parse_day(&p.day).is_some_and(|d| (-1..=1).contains(&(today - d).num_days()))
+        });
+        let mut changed = self.pings.len() != before;
+        if self.sent_day.as_deref() != Some(today_text.as_str())
+            && !self.pings.iter().any(|p| p.day == today_text)
+        {
+            self.pings.push(Waiting::new(&today_text, None));
+            changed = true;
+        }
+        changed
+    }
+
     /// Today's ping, the counts of the past hour (`seal` at once), and
     /// nothing the service no longer takes.
     fn tidy(&mut self, now: DateTime<Utc>, ui: &str, os: &str, seal: bool) {
         let today = now.date_naive();
         let today_text = day_text(today);
-        // The service takes pings of yesterday, today and tomorrow (clocks
-        // differ).
-        self.pings.retain(|p| {
-            parse_day(&p.day).is_some_and(|d| (-1..=1).contains(&(today - d).num_days()))
-        });
-        if self.sent_day.as_deref() != Some(today_text.as_str())
-            && !self.pings.iter().any(|p| p.day == today_text)
-        {
-            self.pings.push(Waiting::new(&today_text, None));
-        }
+        self.ensure_ping(today);
         let due = seal
             || self
                 .sealed
@@ -1298,11 +1308,32 @@ pub fn set_global(stats: &Arc<Stats>) {
 /// Counts something about the launcher's own use, unless the player turned
 /// the statistics off.
 pub fn note(state: &AppState, note: &Note) {
+    heard(note);
     if !state.settings().stats {
         return;
     }
     if let Some(stats) = GLOBAL.get() {
         stats.note(note);
+    }
+}
+
+/// Records that a running game reached [`usage::PLAYED_MINUTES`] minutes of play
+/// and persists the `"played"` newcomer step immediately so an abrupt exit (such as
+/// Android swiping the app away or LMK) does not lose it.
+pub fn played(state: &AppState) {
+    if !state.settings().stats {
+        return;
+    }
+    if let Some(stats) = GLOBAL.get() {
+        stats.note_played(state);
+    }
+}
+
+/// The achievements count some words, kept on this computer only and so
+/// even with the statistics off.
+fn heard(note: &Note) {
+    if let Note::Event { area, word } = note {
+        crate::achievements::heard(area.name(), word);
     }
 }
 
@@ -1377,6 +1408,7 @@ pub fn route_day(state: &AppState, edge: bool) {
 /// thread): in memory only, joining the file at the next pass only while the
 /// statistics are on.
 pub fn count(note: &Note) {
+    heard(note);
     if let Some(stats) = GLOBAL.get() {
         stats.note(note);
     }
@@ -2247,6 +2279,60 @@ impl Stats {
         }
     }
 
+    /// Records the `"played"` newcomer step while a game is still running and persists
+    /// any reached newcomer steps into a sealed batch immediately so an abrupt process
+    /// exit (e.g. Android swiping away or LMK) cannot drop them.
+    pub fn note_played(&self, state: &AppState) {
+        if !state.settings().stats {
+            return;
+        }
+        let Some(root) = state.data_root() else {
+            return;
+        };
+        let mut reached = std::mem::take(&mut *lock(&self.reached));
+        if !reached.contains(&"played") {
+            reached.push("played");
+        }
+        let settings = state.settings();
+        if settings.onboarding.welcome_done {
+            reached.push("welcome");
+        }
+        let accounts = state.accounts_file();
+        if !accounts.accounts.is_empty()
+            || accounts.launcher_account.is_some()
+            || !accounts.notoken_profiles.is_empty()
+        {
+            reached.push("account");
+        }
+        let (now, ui) = ((self.clock)(), ui_language(state));
+        let today = now.date_naive();
+        let os = system::os(std::env::consts::OS);
+        let link = settings.link_code;
+        self.edit(&root, |saved| {
+            if !usage::newcomer(saved.cohort.as_deref(), today) {
+                return (false, ());
+            }
+            let mut added = false;
+            for step in reached {
+                if !saved.steps.iter().any(|s| s == step) {
+                    saved.steps.push(step.to_owned());
+                    saved.steps_open.push(step.to_owned());
+                    added = true;
+                }
+            }
+            if !added {
+                return (false, ());
+            }
+            saved.steps = steps_of(&saved.steps);
+            saved.steps_open = steps_of(&saved.steps_open);
+            saved.link = link;
+            saved.seal_newcomer(now, &ui, os);
+            let extra = saved.batches.len().saturating_sub(MAX_BATCHES);
+            saved.batches.drain(..extra);
+            (true, ())
+        });
+    }
+
     /// What waits in memory joins the file, while the statistics are on;
     /// else it goes. The welcome and an account count as a newcomer's steps
     /// when they are there.
@@ -2626,6 +2712,88 @@ impl Stats {
         }
     }
 
+    /// Prepares today's ping in the background (collecting system facts and solving its
+    /// proof of work even while offline) and sends pending pings right away when online,
+    /// without sealing or sending heavier usage/ad batches.
+    pub async fn send_ping(&self, state: &AppState) {
+        let _one = self.sending.lock().await;
+        if cfg!(feature = "fulltest") || !state.settings().stats {
+            self.drop_pending();
+            return;
+        }
+        let Some(root) = state.data_root() else {
+            return;
+        };
+        let today = (self.clock)().date_naive();
+        let queue: Vec<String> = self.edit(&root, |saved| {
+            let changed = saved.ensure_ping(today);
+            let queue = saved.pings.iter().map(|w| w.batch.clone()).collect();
+            (changed, queue)
+        });
+        if queue.is_empty() {
+            return;
+        }
+        let Ok(facts) = tokio::task::spawn_blocking(system::facts).await else {
+            return;
+        };
+        for batch in &queue {
+            if !state.settings().stats {
+                return;
+            }
+            if self.ensure_work(&root, Kind::Ping, batch).await.is_none() {
+                return;
+            }
+        }
+        if !state.settings().stats || state.network() == NetworkStatus::Offline {
+            return;
+        }
+        let about = about(state, facts);
+        for batch in queue {
+            if !self.deliver(state, &root, Kind::Ping, &batch, &about).await {
+                break;
+            }
+        }
+    }
+
+    /// Returns the solved nonce for a queued ping or batch, computing and storing it when
+    /// missing or below the current difficulty.
+    async fn ensure_work(
+        &self,
+        root: &DataRoot,
+        kind: Kind,
+        batch: &str,
+    ) -> Option<(Waiting, String)> {
+        let (waiting, bits) = self.look(root, |saved| {
+            let list = match kind {
+                Kind::Ping => &saved.pings,
+                Kind::Counts => &saved.batches,
+            };
+            let bits = saved.bits.unwrap_or(DEFAULT_BITS);
+            list.iter()
+                .find(|w| w.batch == batch)
+                .cloned()
+                .map(|w| (w, bits))
+        })?;
+        let nonce = match &waiting.work {
+            Some((done, nonce)) if *done >= bits => nonce.clone(),
+            _ => {
+                let (b, day) = (waiting.batch.clone(), waiting.day.clone());
+                let nonce = tokio::task::spawn_blocking(move || solve(&b, &day, bits))
+                    .await
+                    .ok()?;
+                self.edit(root, |saved| match saved.waiting(kind, batch) {
+                    Some(w) => {
+                        w.work = Some((bits, nonce.clone()));
+                        (true, ())
+                    }
+                    None => (false, ()),
+                });
+                nonce
+            }
+        };
+        Some((waiting, nonce))
+    }
+
     /// One ping or batch: its work, then the request. False to stop the
     /// pass and try later.
     async fn deliver(
@@ -2638,39 +2806,20 @@ impl Stats {
     ) -> bool {
         // A second round when the service asks for more work.
         for _ in 0..2 {
-            let found = self.look(root, |saved| {
-                let list = match kind {
-                    Kind::Ping => &saved.pings,
-                    Kind::Counts => &saved.batches,
-                };
-                let bits = saved.bits.unwrap_or(DEFAULT_BITS);
-                list.iter()
-                    .find(|w| w.batch == batch)
-                    .cloned()
-                    .map(|w| (w, bits))
-            });
-            let Some((waiting, bits)) = found else {
-                return true;
-            };
-            let nonce = match &waiting.work {
-                Some((done, nonce)) if *done >= bits => nonce.clone(),
-                _ => {
-                    let (b, day) = (waiting.batch.clone(), waiting.day.clone());
-                    let Ok(nonce) =
-                        tokio::task::spawn_blocking(move || solve(&b, &day, bits)).await
-                    else {
-                        return false;
+            let Some((waiting, nonce)) = self.ensure_work(root, kind, batch).await else {
+                // Already removed (e.g. stats turned off) or worker failed.
+                let still_queued = self.look(root, |saved| {
+                    let list = match kind {
+                        Kind::Ping => &saved.pings,
+                        Kind::Counts => &saved.batches,
                     };
-                    self.edit(root, |saved| match saved.waiting(kind, batch) {
-                        Some(w) => {
-                            w.work = Some((bits, nonce.clone()));
-                            (true, ())
-                        }
-                        None => (false, ()),
-                    });
-                    nonce
-                }
+                    list.iter().any(|w| w.batch == batch)
+                });
+                return !still_queued;
             };
+            if !state.settings().stats {
+                return false;
+            }
             let body = match kind {
                 Kind::Ping => self.look(root, |saved| {
                     ping_body(saved, &waiting, Some(nonce.as_str()), about)

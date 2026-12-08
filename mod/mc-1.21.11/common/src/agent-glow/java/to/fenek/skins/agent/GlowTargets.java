@@ -1,9 +1,11 @@
 package to.fenek.skins.agent;
 
+import to.fenek.skins.game.DecorLayer;
 import to.fenek.skins.game.GlowLayer;
 import to.fenek.skins.game.WavyCape;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.Model;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.CapeLayer;
@@ -16,7 +18,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 /**
  * What glows in the dark in the game with no loader, 1.21.11, as 1.21.9's: the calls
  * that draw a living thing and a cape become hooks that draw it as always and then, for a
- * player, its glow ({@link GuardAgent} swaps them; the loaders add {@link GlowLayer} instead).
+ * player, its cosmetics and its glow ({@link GuardAgent} swaps them; the loaders add {@link GlowLayer} instead).
  */
 public final class GlowTargets {
     private GlowTargets() {}
@@ -50,6 +52,9 @@ public final class GlowTargets {
             ModelFeatureRenderer.CrumblingOverlay crumbling, LivingEntityRenderer renderer) {
         collector.submitModel(model, state, pose, type, light, overlay, color, sprite, outline, crumbling);
         if (state instanceof AvatarRenderState) {
+            if (model instanceof PlayerModel) {
+                DecorLayer.submit(pose, collector, light, (AvatarRenderState) state, (PlayerModel) model);
+            }
             GlowLayer.body(collector, model, (AvatarRenderState) state, pose);
         }
     }

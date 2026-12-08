@@ -1,8 +1,9 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { FenekAnswer, FriendsView } from '../../lib/contracts';
-import { snapshotFixture } from '../../test/fixtures';
+import type { AppSnapshot, FenekAct, FenekAnswer, FriendsView } from '../../lib/contracts';
+import { instanceFixture, snapshotFixture } from '../../test/fixtures';
+import { runGuide } from '../../app/guide';
 import { FriendsCorner } from './FriendsCorner';
 import {
   askFenek,
@@ -12,6 +13,12 @@ import {
   reportable,
   takeHanded,
 } from './fenekStore';
+
+// The guide looks for the launcher's screens for seconds; the chat only hands it the way.
+vi.mock('../../app/guide', async (real) => ({
+  ...(await real<typeof import('../../app/guide')>()),
+  runGuide: vi.fn(() => Promise.resolve(true)),
+}));
 
 const ME = { id: '00000000-0000-4000-8000-000000000001', nick: 'Steve_2' };
 const MARK = '0123456789abcdef0123456789abcdef';
@@ -48,7 +55,10 @@ function words(overrides: Partial<FenekAnswer> = {}): FenekAnswer {
 }
 
 /** Answers the core's commands; a function answer may throw a problem string. */
-function setup(answers: Record<string, (args: unknown) => unknown> = {}) {
+function setup(
+  answers: Record<string, (args: unknown) => unknown> = {},
+  snapshot: AppSnapshot = snapshotFixture(),
+) {
   const calls: { cmd: string; args: unknown }[] = [];
   mockIPC(
     (cmd, args) => {
@@ -62,16 +72,18 @@ function setup(answers: Record<string, (args: unknown) => unknown> = {}) {
     { shouldMockEvents: true },
   );
   const onOpenView = vi.fn();
+  const onOpenProject = vi.fn();
   render(
     <FriendsCorner
-      snapshot={snapshotFixture()}
+      snapshot={snapshot}
+      onOpenProject={onOpenProject}
       onOpenAccounts={vi.fn()}
       onOpenWorld={vi.fn()}
       onOpenWorlds={vi.fn()}
       onOpenView={onOpenView}
     />,
   );
-  return { calls, onOpenView };
+  return { calls, onOpenView, onOpenProject };
 }
 
 async function openFenek() {
@@ -118,6 +130,179 @@ describe('Fenek in Friends', () => {
     });
     fireEvent.click(within(panel).getByRole('button', { name: 'Open Mods' }));
     expect(onOpenView).toHaveBeenCalledWith('mods');
+  });
+
+  it('shows the screen an answer names: the chat closes and the part is ringed', async () => {
+    const { calls } = setup({
+      fenek_ask: () =>
+        words({ action: 'open_settings', show: { screen: 'settings', ring: 'language' } }),
+      fenek_show_way: () => ({
+        launcher: 'settings',
+        open: [{ nav: 'settings' }],
+        ring: { tab: 'settings.sections.language', starts: true },
+      }),
+    });
+    const panel = await openFenek();
+    ask(panel, 'How do I change the language?');
+    const show = await within(panel).findByRole('button', { name: 'Show me: Settings › Language' });
+    expect(calls.find((c) => c.cmd === 'fenek_show_way')?.args).toEqual({
+      shot: { screen: 'settings', ring: 'language' },
+    });
+    // The screen's button stands in for the plain "Open Settings".
+    expect(within(panel).queryByRole('button', { name: 'Open Settings' })).toBeNull();
+    fireEvent.click(show);
+    await waitFor(() => {
+      expect(screen.queryByRole('region', { name: 'Friends and chats' })).toBeNull();
+    });
+    expect(runGuide).toHaveBeenCalledWith([{ nav: 'settings' }], {
+      tab: 'settings.sections.language',
+      starts: true,
+    });
+    expect(loadConversation(ME.id).lines[1]?.show).toEqual({
+      screen: 'settings',
+      ring: 'language',
+    });
+  });
+
+  it('does what an answer offers on a press, and undoes it', async () => {
+    const theme = snapshotFixture().settings.theme;
+    const { calls } = setup({
+      fenek_ask: () =>
+        words({ action: '', link: '', title: '', act: { kind: 'theme', value: 'dark' } }),
+      set_app_settings: () => snapshotFixture().settings,
+    });
+    const panel = await openFenek();
+    ask(panel, 'Make it dark');
+    fireEvent.click(await within(panel).findByRole('button', { name: 'Do it' }));
+    const undo = await within(panel).findByRole('button', { name: 'Undo' });
+    const sets = () =>
+      calls
+        .filter((c) => c.cmd === 'set_app_settings')
+        .map((c) => (c.args as { request: { payload: unknown } }).request.payload);
+    expect(sets()).toEqual([{ theme: 'dark' }]);
+    fireEvent.click(undo);
+    expect(await within(panel).findByRole('button', { name: 'Do it' })).toBeVisible();
+    expect(sets()).toEqual([{ theme: 'dark' }, { theme }]);
+  });
+
+  it('offers an install only into an installation the project fits', async () => {
+    const { calls, onOpenProject } = setup({
+      fenek_ask: () =>
+        words({
+          action: '',
+          project: { kind: 'mod', slug: 'sodium', title: 'Sodium' },
+          act: { kind: 'install', value: '' },
+        }),
+      mods_versions: () => [],
+    });
+    const panel = await openFenek();
+    ask(panel, 'Install sodium');
+    // No version fits any installation: the card says so and offers the page instead.
+    expect(await within(panel).findByText('Install Sodium')).toBeVisible();
+    expect(
+      await within(panel).findByText("Sodium doesn't fit any of your installations"),
+    ).toBeVisible();
+    expect(within(panel).queryByRole('button', { name: 'Do it' })).toBeNull();
+    expect(within(panel).queryByRole('button', { name: 'Open Sodium' })).toBeNull();
+    fireEvent.click(within(panel).getByRole('button', { name: 'Open its page' }));
+    expect(onOpenProject).toHaveBeenCalledWith({ kind: 'mod', slug: 'sodium' });
+    expect(calls.filter((c) => c.cmd === 'mods_versions')).toHaveLength(1);
+  });
+
+  it('asks to choose an installation and lists only those the project fits', async () => {
+    const survival = instanceFixture({
+      id: 'survival',
+      displayName: 'Survival',
+      loader: { kind: 'fabric', version: '0.16.14' },
+    });
+    const plain = instanceFixture({ id: 'plain', displayName: 'Plain' });
+    const { calls } = setup(
+      {
+        fenek_ask: () =>
+          words({
+            action: '',
+            project: { kind: 'mod', slug: 'sodium', title: 'Sodium' },
+            act: { kind: 'install', value: '' },
+          }),
+        mods_versions: () => [
+          {
+            id: 'v1',
+            projectId: 'p1',
+            number: '0.6.0',
+            name: 'Sodium 0.6.0',
+            changelog: [],
+            channel: 'release',
+            published: 1_760_000_000,
+            downloads: 100,
+            saved: 'none',
+            games: ['1.21.1'],
+            loaders: ['fabric'],
+            files: [
+              {
+                name: 'sodium.jar',
+                size: 1024,
+                sha256: null,
+                primary: true,
+                url: null,
+                held: false,
+                checked: false,
+              },
+            ],
+            dependencies: [],
+            goneAt: null,
+            source: null,
+            phone: [],
+            pcOnly: [],
+          },
+        ],
+      },
+      { ...snapshotFixture(), instances: [survival, plain] },
+    );
+    const panel = await openFenek();
+    ask(panel, 'Install sodium');
+    fireEvent.click(await within(panel).findByRole('button', { name: 'Choose an installation' }));
+    expect(within(panel).getByRole('menuitem', { name: /Survival/ })).toBeVisible();
+    expect(within(panel).queryByRole('menuitem', { name: /Plain/ })).toBeNull();
+    fireEvent.click(within(panel).getByRole('menuitem', { name: /Survival/ }));
+    expect(within(panel).getByText(/Into Survival/)).toBeVisible();
+    fireEvent.click(within(panel).getByRole('button', { name: 'Do it' }));
+    await waitFor(() => {
+      expect(calls.filter((c) => c.cmd === 'mods_versions')).toHaveLength(2);
+    });
+    expect(await screen.findByRole('dialog')).toBeVisible();
+  });
+
+  it('drops an action that is not ours', async () => {
+    setup({
+      fenek_ask: () => words({ act: { kind: 'delete_world', value: '' } as unknown as FenekAct }),
+    });
+    const panel = await openFenek();
+    ask(panel, 'Delete my world');
+    expect(await within(panel).findByText(/Open Mods, find the mod/)).toBeVisible();
+    expect(within(panel).queryByRole('button', { name: 'Do it' })).toBeNull();
+  });
+
+  it('opens the catalog page of the project the player asked about', async () => {
+    const { onOpenProject } = setup({
+      fenek_ask: () => words({ project: { kind: 'modpack', slug: 'rlcraft', title: 'RLCraft' } }),
+    });
+    const panel = await openFenek();
+    ask(panel, 'How do I get RLCraft?');
+    fireEvent.click(await within(panel).findByRole('button', { name: 'Open RLCraft' }));
+    expect(onOpenProject).toHaveBeenCalledWith({ kind: 'modpack', slug: 'rlcraft' });
+    // The project's page stands in for a plain "Open Mods".
+    expect(screen.queryByRole('button', { name: 'Open Mods' })).toBeNull();
+  });
+
+  it('shows no screen button when this launcher does not show that screen', async () => {
+    setup({
+      fenek_ask: () => words({ show: { screen: 'gone', ring: 'x' } }),
+      fenek_show_way: () => null,
+    });
+    const panel = await openFenek();
+    ask(panel, 'How do I add mods?');
+    expect(await within(panel).findByRole('button', { name: 'Open Mods' })).toBeVisible();
+    expect(within(panel).queryByRole('button', { name: /^Show me/ })).toBeNull();
   });
 
   it('opens the help page through the core and keeps the conversation on the device', async () => {

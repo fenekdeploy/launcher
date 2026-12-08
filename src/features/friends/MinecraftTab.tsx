@@ -9,6 +9,7 @@ import { Notice } from '../../components/Notice';
 import { Switch } from '../../components/Switch';
 import type {
   InstanceSummary,
+  LoaderKind,
   McActProblem,
   McFriend,
   McFriendsAction,
@@ -61,8 +62,9 @@ export interface McPlay {
   running: boolean;
   /** Starts an installation through the launch bar. */
   onPlay: (instanceId: string) => void;
-  /** Opens the form of a new installation. */
-  onCreate: () => void;
+  /** Opens the form of a new installation, with a game when one is given, or bringing
+   * one in from another launcher. */
+  onCreate: (version?: string | null, loader?: LoaderKind | null, bringIn?: boolean) => void;
 }
 
 /**

@@ -1649,6 +1649,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "fenek-act"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "fiat-crypto"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3112,7 +3120,7 @@ dependencies = [
 
 [[package]]
 name = "launcher"
-version = "1.0.8"
+version = "1.0.9"
 dependencies = [
  "android-tls",
  "android-voice",
@@ -3127,6 +3135,7 @@ dependencies = [
  "data-place",
  "device_query",
  "fatal-alert",
+ "fenek-act",
  "flate2",
  "futures-util",
  "game-sandbox",

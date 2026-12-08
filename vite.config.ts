@@ -8,6 +8,10 @@ import react from '@vitejs/plugin-react';
 // unset elsewhere.
 const symbols = process.env.LAUNCHER_SYMBOLS;
 const debug = process.env.TAURI_ENV_DEBUG === 'true';
+// The code of the Android page reaches back to the WebView of Android 8 phones that never
+// updated it (Firebase Test Lab's Pixel 3 on Android 9 left the page white on `??`, its
+// WebView older than Chrome 80); syntax is lowered only, the styles keep their own target.
+const ANDROID_CODE = 'chrome64';
 
 /** Moves the hidden source maps out of `dist` before Tauri builds it into the
  *  launcher: players get no maps, the crash service reads them from the kept ones. */
@@ -53,6 +57,14 @@ export default defineConfig({
     // `:lang(…)` lists of right-to-left tags, which an older Android WebView drops whole, so marks and
     // menus lost their side there.
     target:
+      process.env.TAURI_ENV_PLATFORM === 'windows'
+        ? 'chrome105'
+        : process.env.TAURI_ENV_PLATFORM === 'android'
+          ? ANDROID_CODE
+          : 'safari13',
+    // Android's styles stay at chrome87 whatever the code's target, so a newer phone gets
+    // the same styles byte for byte.
+    cssTarget:
       process.env.TAURI_ENV_PLATFORM === 'windows'
         ? 'chrome105'
         : process.env.TAURI_ENV_PLATFORM === 'android'

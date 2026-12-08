@@ -10,7 +10,7 @@ use serde::Serialize;
 use crate::storage::document::SCHEMA_VERSION;
 
 /// Version of the policy content, bumped whenever entries change.
-pub const POLICY_VERSION: u32 = 7;
+pub const POLICY_VERSION: u32 = 8;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -42,9 +42,9 @@ pub const SUPPORTED_VERSIONS: &[SupportedVersion] = &[
         status: QualificationStatus::PendingVerification,
         expected_java_major: 21,
         accepted_descriptor_sha1: &[
+            "3db6737517608bbcc32910cb67f8c0db02d3e688",
             "c2edce3f2e7ea75b0bb0cdf778c6876aa00f2b14",
             "ff28881989ffb510d0a02b605b0aeff6aebc314b",
-            "dfd8a7b2515a97eeea2c32af7645bc7794911eec",
         ],
     },
     SupportedVersion {

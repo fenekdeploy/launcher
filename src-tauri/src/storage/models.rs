@@ -1231,6 +1231,9 @@ pub struct InstanceFile {
     /// What "Smooth play" changed, until it is turned off.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub smooth: Option<crate::smooth::SmoothRecord>,
+    /// The player turned "Smooth play" off here: it never turns itself on again.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub smooth_declined: bool,
     /// What "Gamepad" added, until it is turned off.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub gamepad: Option<crate::gamepad::GamepadRecord>,
@@ -1966,6 +1969,7 @@ mod tests {
             custom_java: None,
             java_major: None,
             smooth: None,
+            smooth_declined: false,
             gamepad: None,
             rtx: None,
             frames: None,

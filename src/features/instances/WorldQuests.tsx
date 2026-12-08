@@ -362,9 +362,6 @@ export function AllQuests({
           )}
         </TabPanel>
       ))}
-      <div className={styles.actions}>
-        <Button onClick={onClose}>{t.close}</Button>
-      </div>
     </Dialog>
   );
 }

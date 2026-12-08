@@ -21,6 +21,7 @@ pub mod gamepad;
 pub mod keys;
 pub mod language;
 pub mod options;
+pub mod packs;
 pub mod servers;
 
 #[cfg(test)]
@@ -39,7 +40,7 @@ use options::{Form, Group, Lines};
 
 const OPTIONS: &str = "options.txt";
 /// The longest `options.txt` read (the game's own is a few kilobytes).
-const MAX_OPTIONS_BYTES: u64 = 256 * 1024;
+pub(crate) const MAX_OPTIONS_BYTES: u64 = 256 * 1024;
 /// The most settings kept: vanilla has about 150, mods add their keys.
 const MAX_VALUES: usize = 2048;
 
